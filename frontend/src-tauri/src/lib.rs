@@ -19,6 +19,7 @@
 //! installing has to stop the backend first, which only this side can do.
 
 pub mod backend;
+pub mod presence;
 pub mod updater;
 
 use tauri::{Manager, RunEvent, WindowEvent};
@@ -39,11 +40,14 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(updater::Pending::default())
+        .manage(presence::Saved::default())
         .invoke_handler(tauri::generate_handler![
             updater::update_info,
             updater::update_check,
             updater::update_download,
             updater::update_install,
+            presence::shell_window,
+            presence::control_mode,
         ])
         .setup(|app| {
             let handle = app.handle();

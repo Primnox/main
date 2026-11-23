@@ -15,9 +15,12 @@ import {
 import { ArrowClockwiseRegular, DismissRegular, PanelLeftExpand20Regular } from '@fluentui/react-icons';
 import { FluentRail, FluentTitleBar, type RailView } from '@primnox/ui';
 import { useChat } from './data/useChat';
+import { ControlPanel } from './ControlPanel';
+import { useControlMode, useMissedNotes, useShellRegistration } from './useControlMode';
 import { GlobalSearch } from './GlobalSearch';
 import { RecentsPanel } from './RecentsPanel';
 import { ChatView } from './views/ChatView';
+import { CodeView } from './views/CodeView';
 import { ProjectsView } from './views/ProjectsView';
 import { MemoryView } from './views/MemoryView';
 import { NotesView } from './views/NotesView';
@@ -43,6 +46,7 @@ const OPEN_ERROR_TITLE_MAX = 48;
 
 const VIEW_TITLES: Record<RailView, string> = {
   chats: 'Chats',
+  code: 'Code',
   projects: 'Projects',
   study: 'Study',
   memory: 'Memory',
@@ -201,6 +205,12 @@ function Shell() {
     });
   const chat = useChat();
   const { conversations, folders, conversationsLoaded, listError, openError, state, openConversation, newChat } = chat;
+  /* While Primnox controls another window, this window is a compact panel on
+     top of it (ControlPanel); the backend hands the foreground back to it after
+     any action that had to take it. */
+  const control = useControlMode(state);
+  useShellRegistration(state.connected);
+  useMissedNotes(state, chat.sendMessage);
   const listFailed = !!listError && !conversationsLoaded;
   const retryOpen = () => {
     if (!conversationsLoaded) {
@@ -339,6 +349,18 @@ function Shell() {
     </FluentRail>
   );
 
+  if (control.compact && state.id) {
+    return (
+      <ControlPanel
+        state={state}
+        live={control.live}
+        onCancel={chat.cancelTurn}
+        onSend={chat.sendMessage}
+        onExpand={control.expand}
+      />
+    );
+  }
+
   return (
     <div className={styles.frame}>
       <FluentTitleBar
@@ -447,6 +469,14 @@ function Shell() {
                   onOpenDocument={(id) => {
                     setDocumentId(id);
                     navigate('notes');
+                  }}
+                />
+              )}
+              {activeView === 'code' && (
+                <CodeView
+                  onManageModels={() => {
+                    setSettingsTab('Models');
+                    setSettingsOpen(true);
                   }}
                 />
               )}

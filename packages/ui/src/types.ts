@@ -32,6 +32,9 @@ export type ToolCall = {
   summary?: string;
   /** Pages a web tool searched or opened, for the context panel's Links. */
   links?: { title: string; url: string }[];
+  /** When the call arrived, in seconds, live only: lets the computer-use panel
+   *  put it in order with the window actions, which carry their own time. */
+  at?: number;
 };
 
 /** One entry in an asset's lineage. `asset_id` repeats once a version has been
@@ -175,6 +178,10 @@ export type Turn = {
      limit, or stopped a repeated tool call. Said beside the reply rather than
      inside it, so it is not copied as the assistant's words. */
   notices?: TurnNotice[];
+  /* Corrections the user sent while this turn was working, delivered into it
+     with its next tool result (backend kernel/steering.py). Events only, so a
+     reload drops them from view; the model already had them. */
+  notes?: TurnNote[];
   /* Set when the anti-drift check judged the finished reply may not answer what
      was asked. Said beside the reply and offered a focused retry; the reply
      itself is never rewritten, and nothing here is persisted, so a reload
@@ -187,6 +194,10 @@ export type Turn = {
 };
 
 export type TurnNotice = { code: string; message: string };
+
+/* pending: sent, not read yet. delivered: in front of the model. missed: the
+   turn ended first, and the note goes out as an ordinary message instead. */
+export type TurnNote = { id: string; text: string; status: 'pending' | 'delivered' | 'missed' };
 
 /* `checks` names the failed checks (format, grounded, focus, convention,
    citation, answers, contradiction); `reasons` says what each one found. */

@@ -352,8 +352,13 @@ def _list_folder(args: dict, ctx: ToolContext) -> dict:
         path, _ = resolve(args.get("path") or "")
     except Refused as exc:
         return {"status": "error", "summary": str(exc), "output": str(exc)}
+    if path.is_file():
+        # Measured: "list_folder Documents/cua_scn/expenses.csv" answered "is not
+        # a folder", and the model spent another call on read_file. It wanted
+        # the file, so it gets the file.
+        return _read_file({"path": args.get("path")}, ctx)
     if not path.is_dir():
-        message = f"{shown(path)} is not a folder."
+        message = (f"{shown(path)} does not exist. List its parent folder to see what is there.")
         return {"status": "error", "summary": message, "output": message}
     needle = (args.get("find") or "").strip().lower()
     entries = sorted(path.iterdir(), key=lambda p: (not p.is_dir(), p.name.lower()))

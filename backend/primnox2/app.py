@@ -70,8 +70,17 @@ _DEV_ORIGINS = {
 }
 
 
+# The terminal client (primnox2/cli.py). /ws refuses an upgrade with no
+# Origin, and the CLI is not a browser, so it names itself. No web page can
+# send this: a browser always attaches the page's own origin, and no page is
+# served from a `primnox-cli:` scheme. A local process could already send any
+# Origin it liked, so admitting this one widens nothing.
+_CLI_ORIGINS = {"primnox-cli://localhost"}
+
+
 def allowed_origins(frozen: bool) -> set[str]:
-    return set(_APP_ORIGINS) if frozen else _APP_ORIGINS | _DEV_ORIGINS
+    base = set(_APP_ORIGINS) if frozen else _APP_ORIGINS | _DEV_ORIGINS
+    return base | _CLI_ORIGINS
 
 
 def allowed_hosts(testing: bool) -> list[str]:
@@ -547,9 +556,15 @@ async def health() -> dict:
 
 # ── Conversations and turns ──────────────────────────────────────────────────
 @app.get("/conversations")
-async def list_conversations(archived: bool = False) -> dict:
-    return {"conversations": turns.list_conversations(archived=archived),
-            "folders": turns.list_folders()}
+async def list_conversations(archived: bool = False, include_code: bool = False) -> dict:
+    # Code sessions have their own list in the Code tab (/code/sessions).
+    # Shown here too, they filled Recents with "fix the failing test" beside
+    # the chats, and opening one in the chat view hid its folder.
+    convs = turns.list_conversations(archived=archived)
+    if not include_code:
+        hidden = code_sessions.ids()
+        convs = [c for c in convs if c["id"] not in hidden]
+    return {"conversations": convs, "folders": turns.list_folders()}
 
 
 @app.get("/usage")
@@ -825,6 +840,37 @@ async def take_back_control(conversation_id: str) -> dict:
         return {"ok": True, "released": 0}
     from .computer import session as computer_sessions
     return {"ok": True, "released": computer_sessions.take_back(conversation_id)}
+
+
+@app.post("/computer/shell")
+async def register_shell(request: Request) -> dict:
+    """The desktop shell says which window is Primnox, so an action that had
+    to take the foreground can hand it back to Primnox and a borrowed-mouse
+    gesture can step around its panel (computer/presence.py). Sent again on
+    every reconnect: a restarted backend has forgotten it."""
+    if not tools.COMPUTER_USE:
+        return {"ok": True, "registered": False}
+    body = await _json(request)
+    from .computer import presence
+    return {"ok": True, "registered": presence.register(body.get("hwnd") or 0)}
+
+
+@app.post("/turns/{turn_id}/notes")
+async def steer_turn(turn_id: str, request: Request) -> dict:
+    """A correction typed while a turn is working, delivered into that turn
+    with its next tool result (kernel/steering.py). 409 when the turn is not
+    running any more: the client sends it as an ordinary message instead."""
+    from .kernel import steering
+    body = await _json(request)
+    text = (body.get("text") or "").strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="text is required")
+    note = steering.add(turn_id, text)
+    if note is None:
+        raise HTTPException(status_code=409, detail="That reply has finished; send this as a new message.")
+    bus.emit("turn.note", {"note_id": note["id"], "text": note["text"], "status": "pending"},
+             conversation_id=turns.conversation_of(turn_id), turn_id=turn_id)
+    return {"ok": True, "note_id": note["id"]}
 
 
 @app.post("/turns/{turn_id}/retry-focused")
@@ -1311,6 +1357,12 @@ async def list_tools() -> dict:
 from .integrations.routes import router as _integrations_router  # noqa: E402
 
 app.include_router(_integrations_router)
+
+# The Code tab: sessions bound to a project folder (coding/).
+from .coding import sessions as code_sessions  # noqa: E402
+from .coding.routes import router as _coding_router  # noqa: E402
+
+app.include_router(_coding_router)
 
 
 # ── Model profiles ───────────────────────────────────────────────────────────

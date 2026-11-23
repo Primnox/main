@@ -937,3 +937,13 @@ CREATE INDEX IF NOT EXISTS idx_drift_checks_scope ON drift_checks(scope_kind, sc
 CREATE INDEX IF NOT EXISTS idx_drift_checks_created ON drift_checks(created_at)
     WHERE deleted_at IS NULL;
 
+
+-- A Code session: a conversation bound to a project folder on this machine
+-- (primnox2/coding). The folder is what the code_* tools are confined to, and
+-- the conversation row is everything else, so a code session is an ordinary
+-- conversation in every other respect: turns, events, memory, usage.
+CREATE TABLE IF NOT EXISTS code_sessions (
+    conversation_id TEXT    PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
+    folder          TEXT    NOT NULL,
+    created_at      INTEGER NOT NULL
+);

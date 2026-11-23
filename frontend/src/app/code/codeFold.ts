@@ -1,0 +1,227 @@
+import type { CrsEvent } from '../../lib/crs';
+
+/* A Code session's transcript as ordered steps, the way it happened.
+ *
+ * The chat's fold (lib/crs.ts::reduce) keeps one reply string per turn and the
+ * tool calls in a separate list, which is right for a chat and wrong here: a
+ * coding turn is "read, think, edit, run, explain", and the order IS the story.
+ * So this keeps one list of items per turn, appended as events arrive. Same
+ * events, same append-only rule; only the shape of the state differs.
+ */
+
+export type ToolItem = {
+  k: 'tool';
+  name: string;
+  args: Record<string, any>;
+  status: 'running' | 'success' | 'error';
+  summary?: string;
+  diff?: string;
+  path?: string;
+  output: string[];
+};
+export type PermissionItem = {
+  k: 'permission';
+  id: string;
+  action: string;
+  detail: string;
+  code?: string;
+  options: { id: string; label: string }[];
+  resolved: string | null;
+};
+export type QuestionItem = {
+  k: 'question';
+  id: string;
+  question: string;
+  options: { id: string; label: string; description?: string }[];
+  answered: string | null;
+};
+export type Item =
+  | { k: 'text'; text: string }
+  | { k: 'thinking'; text: string }
+  | ToolItem
+  | PermissionItem
+  | QuestionItem
+  | { k: 'notice'; text: string }
+  | { k: 'files'; files: { id: string; name: string; kind: string }[] };
+
+export type CodeTurn = {
+  id: string;
+  userText: string;
+  status: string;
+  items: Item[];
+  error: { message: string; retryable: boolean } | null;
+  startedAt: number;
+};
+
+export type CodeState = { turns: CodeTurn[]; cursor: number };
+
+export const emptyCode = (): CodeState => ({ turns: [], cursor: 0 });
+
+const MAX_OUTPUT_LINES = 300;
+const FINAL = new Set(['completed', 'failed', 'cancelled']);
+export const isFinal = (status: string) => FINAL.has(status);
+
+function patchTurn(state: CodeState, id: string, fn: (t: CodeTurn) => CodeTurn): CodeState {
+  const i = state.turns.findIndex((t) => t.id === id);
+  if (i === -1) return state;
+  const turns = [...state.turns];
+  turns[i] = fn(turns[i]);
+  return { ...state, turns };
+}
+
+/* The last running tool step, of this name when one is given. */
+function lastRunning(items: Item[], name?: string): number {
+  for (let i = items.length - 1; i >= 0; i--) {
+    const it = items[i];
+    if (it.k === 'tool' && it.status === 'running' && (!name || it.name === name)) return i;
+  }
+  return -1;
+}
+
+export function foldCode(state: CodeState, e: CrsEvent): CodeState {
+  const seq = e.sequence;
+  const s = seq != null && seq > state.cursor ? { ...state, cursor: seq } : state;
+  const id = e.turn_id;
+  if (!id) return s;
+  const p = e.payload ?? {};
+
+  if (e.kind === 'turn.created') {
+    if (s.turns.some((t) => t.id === id)) return s;
+    return {
+      ...s,
+      turns: [...s.turns, {
+        id, userText: p.user_message?.text ?? '', status: 'queued', items: [], error: null,
+        startedAt: e.ts || Date.now(),
+      }],
+    };
+  }
+
+  return patchTurn(s, id, (t) => {
+    const items = t.items;
+    const last = items[items.length - 1];
+    switch (e.kind) {
+      case 'turn.status':
+        return { ...t, status: p.status ?? t.status };
+      case 'token': {
+        const text = p.text ?? '';
+        if (!text) return t;
+        if (last?.k === 'text') return { ...t, items: [...items.slice(0, -1), { k: 'text', text: last.text + text }] };
+        return { ...t, items: [...items, { k: 'text', text }] };
+      }
+      case 'thinking': {
+        const text = p.text ?? '';
+        if (!text) return t;
+        if (last?.k === 'thinking') return { ...t, items: [...items.slice(0, -1), { k: 'thinking', text: last.text + text }] };
+        return { ...t, items: [...items, { k: 'thinking', text }] };
+      }
+      case 'tool.call':
+        return {
+          ...t,
+          items: [...items, { k: 'tool', name: p.name ?? 'tool', args: p.arguments ?? {}, status: 'running', output: [] }],
+        };
+      case 'tool.result': {
+        const i = lastRunning(items, p.name);
+        if (i === -1) return t;
+        const prev = items[i] as ToolItem;
+        /* A command that ran reports success with its exit code; a non-zero
+           exit still reads as a failed step. */
+        const failed = p.status === 'error' || p.status === 'failed' || p.status === 'denied'
+          || (typeof p.exit_code === 'number' && p.exit_code !== 0);
+        const next: ToolItem = {
+          ...prev,
+          status: failed ? 'error' : 'success',
+          summary: p.summary, diff: p.diff, path: p.path,
+          /* The live lines stop after a cap, and a reopened session has only
+             what the result carried. */
+          output: prev.output.length ? prev.output : (p.output_tail ? String(p.output_tail).split('\n') : []),
+        };
+        return { ...t, items: items.map((it, j) => (j === i ? next : it)) };
+      }
+      case 'code.output':
+      case 'sandbox.stdout':
+      case 'sandbox.stderr': {
+        const i = lastRunning(items);
+        if (i === -1) return t;
+        const prev = items[i] as ToolItem;
+        const output = [...prev.output, String(p.line ?? '')].slice(-MAX_OUTPUT_LINES);
+        return { ...t, items: items.map((it, j) => (j === i ? { ...prev, output } : it)) };
+      }
+      case 'permission.request':
+        if (p.auto || items.some((it) => it.k === 'permission' && it.id === p.job_id)) return t;
+        return {
+          ...t,
+          items: [...items, {
+            k: 'permission', id: p.job_id, action: p.action ?? '', detail: p.detail ?? '', code: p.code,
+            options: p.options ?? [], resolved: null,
+          }],
+        };
+      case 'permission.resolved':
+        return {
+          ...t,
+          items: items.map((it) => (it.k === 'permission' && it.id === p.job_id ? { ...it, resolved: p.choice } : it)),
+        };
+      case 'question.asked':
+        if (items.some((it) => it.k === 'question' && it.id === p.job_id)) return t;
+        return {
+          ...t,
+          items: [...items, { k: 'question', id: p.job_id, question: p.question ?? '', options: p.options ?? [], answered: null }],
+        };
+      case 'question.resolved':
+        return {
+          ...t,
+          items: items.map((it) => (it.k === 'question' && it.id === p.job_id ? { ...it, answered: p.choice } : it)),
+        };
+      case 'asset.ready': {
+        const file = { id: p.asset_id, name: p.name ?? 'file', kind: p.kind ?? '' };
+        if (!file.id || /^[a-z0-9_]+-output\.txt$/.test(file.name)) return t;
+        const at = items.findIndex((it) => it.k === 'files');
+        if (at === -1) return { ...t, items: [...items, { k: 'files', files: [file] }] };
+        const box = items[at] as { k: 'files'; files: { id: string; name: string; kind: string }[] };
+        if (box.files.some((f) => f.id === file.id)) return t;
+        return { ...t, items: items.map((it, j) => (j === at ? { ...box, files: [...box.files, file] } : it)) };
+      }
+      case 'turn.notice':
+      case 'drift.notice':
+        return p.message ? { ...t, items: [...items, { k: 'notice', text: String(p.message) }] } : t;
+      case 'turn.completed': {
+        const final = p.assistant_message?.text ?? '';
+        const hasText = items.some((it) => it.k === 'text' && it.text.trim());
+        return {
+          ...t,
+          status: 'completed',
+          items: !hasText && final ? [...items, { k: 'text', text: final }] : items,
+        };
+      }
+      case 'turn.failed':
+        return { ...t, status: 'failed', error: { message: p.message ?? p.code ?? 'The reply failed.', retryable: !!p.retryable } };
+      case 'turn.cancelled':
+        return { ...t, status: 'cancelled' };
+      default:
+        return t;
+    }
+  });
+}
+
+/* Turns the events no longer hold (retention, or a session older than the
+   events kept) come from the state read: the question, the final reply and
+   its files. */
+export function mergeHistory(state: CodeState, rows: any[]): CodeState {
+  const known = new Set(state.turns.map((t) => t.id));
+  const missing: CodeTurn[] = rows
+    .filter((r) => r.turn_id && !known.has(r.turn_id))
+    .map((r) => {
+      const items: Item[] = [];
+      const reply = r.assistant_message?.text;
+      if (reply) items.push({ k: 'text', text: reply });
+      if (r.assets?.length) items.push({ k: 'files', files: r.assets });
+      return {
+        id: r.turn_id, userText: r.user_message?.text ?? '', status: r.status, items,
+        error: r.error ? { message: r.error.message, retryable: !!r.error.retryable } : null,
+        startedAt: r.user_message?.created_at ?? 0,
+      };
+    });
+  if (!missing.length) return state;
+  const order = new Map(rows.map((r, i) => [r.turn_id, i]));
+  const turns = [...state.turns, ...missing].sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+  return { ...state, turns };
+}

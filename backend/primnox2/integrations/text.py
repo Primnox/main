@@ -32,6 +32,9 @@ def html_to_text(html: str, *, markdown: bool = True) -> tuple[str, str]:
     for tag in soup(["script", "style", "noscript", "template", "svg", "iframe", "form",
                      "nav", "footer", "aside"]):
         tag.decompose()
+    for tag in soup.select('[role="navigation"], [role="banner"], [role="search"], [role="contentinfo"]'):
+        tag.decompose()
+    _drop_language_menus(soup)
     roots = _content_roots(soup)
     if markdown:
         from markdownify import markdownify
@@ -42,6 +45,27 @@ def html_to_text(html: str, *, markdown: bool = True) -> tuple[str, str]:
     text = re.sub(r"[ \t]+\n", "\n", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return title, text.strip()
+
+
+def _drop_language_menus(soup) -> None:
+    """Remove "read this page in another language" menus.
+
+    Measured 2026-11-22: fetch_url on en.wikipedia.org/wiki/Alan_Turing showed
+    12,000 characters that were all the 164-entry language menu, which sits
+    inside `<main>`; the article itself was cut off, unseen. Such menus mark
+    every link with `hreflang` or `lang` (164 of 164 there), which content lists
+    do not. Dropping link-dense lists in general was tried and rejected: on
+    "List of programming languages" it removed the E, O and S sections.
+    """
+    for block in soup.find_all(["ul", "ol"]):
+        if getattr(block, "decomposed", False):
+            continue
+        links = block.find_all("a")
+        if len(links) < 10:
+            continue
+        tagged = sum(1 for a in links if a.get("hreflang") or a.get("lang"))
+        if tagged / len(links) >= 0.8:
+            block.decompose()
 
 
 def _content_roots(soup) -> list:
@@ -56,7 +80,10 @@ def _content_roots(soup) -> list:
     articles = [a for a in soup.find_all("article") if a.find_parent("article") is None]
     if articles:
         return articles
-    main = soup.find("main")
+    # role="main" too: Sphinx docs (docs.python.org and most library docs) mark
+    # the page body that way, and without it the fallback below picked one
+    # section, 7,626 characters of the pathlib page.
+    main = soup.find("main") or soup.find(attrs={"role": "main"})
     if main is not None:
         return [main]
     best, best_len = None, 0

@@ -162,6 +162,14 @@ def _fetch_url(args: dict, ctx: ToolContext) -> dict:
     if not enabled():
         return _off()
     url = str(args["url"]).strip()
+    if url.lower().startswith("file:"):
+        # Measured: "file:///C:/Users/…/Documents/cua_scn/note.txt" was refused
+        # as "only http and https". The user meant their own file, so read it
+        # the way read_file would, under the same folder rules.
+        from urllib.parse import urlsplit
+        from urllib.request import url2pathname
+        from ..tools import files
+        return files._read_file({"path": url2pathname(urlsplit(url).path)}, ctx)
     if "://" not in url:
         url = "https://" + url
 
@@ -235,7 +243,8 @@ def _bot_check(url: str) -> dict:
     return {"status": "error", "summary": "the site asked for a browser check",
             "output": f"{url} answered with a \"checking your browser\" page instead of its content. Pages are "
                       "read directly from this computer, and this site only serves people in a full browser. "
-                      "Tell the user; web_search may find the same text elsewhere."}
+                      "Do not retry fetch_url on it. web_search may find the same text elsewhere; if the user "
+                      "has the page open in their browser, read_window on that window reads what they see."}
 
 
 register(ToolSpec(

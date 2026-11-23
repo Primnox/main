@@ -285,6 +285,13 @@ ALWAYS_ADVERTISED = frozenset({
     # sandbox and told the user their files were out of reach.
     "list_folder",
     "change_files",
+    # Current facts. The prompt tells every model to look up weather, news and
+    # prices rather than answer from memory, but while a window was under
+    # control these were narrowed away, so the rule named tools the model
+    # could not see (found 2026-11-23). Not near-synonyms of any desktop tool,
+    # so they add no confusion; and only listed while web access is on.
+    "web_search",
+    "fetch_url",
 })
 
 

@@ -36,6 +36,10 @@ CONVERSATION_KINDS = {
     # How a turn ended when that is not the reply itself — a step limit, a
     # tool call that could not be read. Stored with the turn (chat/turns.py).
     "turn.notice",
+    # A correction the user typed while the turn was working (kernel/
+    # steering.py): {"note_id", "text", "status": pending | delivered | missed}.
+    # Missed means the turn ended before reading it; the client resends it.
+    "turn.note",
     # A local-model turn waiting for a free Ollama slot: {"ahead": n}, then
     # {"ahead": 0} when its request is sent (models/local_slots.py).
     "turn.waiting",
@@ -54,6 +58,10 @@ CONVERSATION_KINDS = {
     # these the way it already renders tokens.
     "sandbox.created", "sandbox.stdout", "sandbox.stderr", "sandbox.progress",
     "sandbox.snapshot", "sandbox.completed", "sandbox.failed", "sandbox.destroyed",
+    # A Code session's command output, line by line (coding/tools.py code_run).
+    # Unregistered, the first line raised in the reader thread and every line
+    # after it was lost: a failing `npx tsc --noEmit` showed "(no output)".
+    "code.output",
     # Planner mode (ARCH §5.5): the model's plan is a first-class event, not
     # prose to be scraped out of the token stream.
     "plan.proposed",

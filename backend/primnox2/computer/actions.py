@@ -76,7 +76,7 @@ import win32con
 import win32gui
 import win32process
 
-from . import targets, tree
+from . import presence, targets, tree
 
 _u32 = ctypes.windll.user32
 
@@ -354,13 +354,7 @@ def type_characters(target: targets.Target, element: tree.Element, text: str, *,
         win32api.keybd_event(win32con.VK_CONTROL, 0, win32con.KEYEVENTF_KEYUP, 0)
     _send_unicode(text)
     time.sleep(0.15)
-    restored = False
-    if previous and previous != target.hwnd and win32gui.IsWindow(previous):
-        try:
-            win32gui.SetForegroundWindow(previous)
-            restored = True
-        except Exception:
-            restored = False
+    restored = presence.give_back(previous, target.hwnd)
     note = "" if restored else " (the window kept focus)"
     return f"typed {_short(text)!r} into {element.name or element.role} in the foreground{note}"
 
@@ -785,13 +779,9 @@ def _press_focused(target: targets.Target, names: list[str],
             win32api.keybd_event(modifier, 0, win32con.KEYEVENTF_KEYUP, 0)
 
     time.sleep(0.1)
-    restored = False
-    if previous and previous != target.hwnd and win32gui.IsWindow(previous):
-        try:
-            win32gui.SetForegroundWindow(previous)
-            restored = True
-        except Exception:
-            restored = False
+    # Back to where the user was, or to Primnox when the target was already
+    # in front — so the step list and the Stop button stay where they are.
+    restored = presence.give_back(previous, target.hwnd)
 
     note = "" if restored else " (the window kept focus — restore it yourself)"
     return f"pressed {'+'.join(names)} in the foreground{note}"

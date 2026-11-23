@@ -15,6 +15,7 @@ import re
 from ..assets import service as assets
 from ..knowledge import graph as knowledge, live as live_graph
 from ..sandbox import manager, permissions as sandbox_permissions
+from ..storage import db
 from ..workspaces import service as workspaces
 from .registry import HIGH, LOW, MEDIUM, ToolContext, ToolSpec, register
 
@@ -178,9 +179,42 @@ register(ToolSpec(
     handler=lambda args, ctx: _execute_code("node", args["code"], ctx, sandbox_permissions.SAFE),
 ))
 
+# Measured 2026-11-21/22: 6 of 6 run_shell calls failed, each after the user
+# had approved it. tasklist / Get-Process (the sandbox cannot see processes),
+# `echo 936 > C:\Users\…\Documents\…` (it cannot reach the user's folders) and
+# PowerShell pipelines (it runs cmd.exe). Each has a tool that does the job, so
+# these are refused before the approval prompt, naming that tool.
+_SYSTEM_COMMANDS = re.compile(
+    r"\b(tasklist|taskkill|wmic|systeminfo|get-process|get-ciminstance|get-wmiobject|"
+    r"get-psdrive|get-volume|get-counter|typeperf|fsutil\s+volume)\b", re.I)
+_POWERSHELL = re.compile(r"(^|[|;&]\s*)(get|set|new|remove|select|where|sort|format|invoke|"
+                         r"start|stop|test|out|write)-[a-z]+|\$_|@\{", re.I)
+_USER_FOLDERS = re.compile(r"\\users\\[^\\]+\\(desktop|documents|downloads|pictures|music|videos)"
+                           r"|(^|[\s\"'])(%userprofile%|~)[\\/]", re.I)
+
+
+def _shell_precheck(args: dict, ctx: ToolContext) -> str | None:
+    command = str(args.get("command") or "")
+    if _SYSTEM_COMMANDS.search(command):
+        return ("The shell runs in a sandbox that cannot see this computer's processes, memory, "
+                "disks or services. Use system_info: it reads memory, CPU, disk space, battery "
+                "and the programs using the most memory.")
+    if _USER_FOLDERS.search(command):
+        return ("The shell runs in a sandbox that cannot reach the user's folders. To write, "
+                "copy, move or delete files there use change_files; to look use list_folder "
+                "or read_file.")
+    if _POWERSHELL.search(command):
+        return ("run_shell runs cmd.exe, not PowerShell, so this syntax fails. Use cmd syntax, "
+                "or do it in Python with run_python.")
+    return None
+
+
 register(ToolSpec(
     name="run_shell",
-    description="Run a shell command. Use only when Python cannot do the job.",
+    description=("Run a cmd.exe command (not PowerShell) in the sandbox, which cannot see the "
+                 "user's folders, processes or other apps. Use only when Python cannot do the job: "
+                 "system_info for memory/CPU/disk/processes, change_files for the user's files."),
+    precheck=_shell_precheck,
     parameters={"command": {"type": "string", "required": True,
                             "description": "The command line to run."}},
     # Shell reaches the wider machine, so it sits in the limited tier and its
@@ -227,10 +261,29 @@ register(ToolSpec(
 ))
 
 
+def _asset_named(name: str, ctx: ToolContext) -> dict | None:
+    """The newest asset in this conversation stored under `name`.
+
+    Large tool output is archived as an asset called e.g.
+    "read_workspace-output.txt", and models ask for it by that name. Measured
+    2026-11-22: read_asset and read_result were both called with the filename
+    and both answered "no such …", so the output was lost to the turn.
+    """
+    if not name or not ctx.conversation_id:
+        return None
+    row = db.connect().execute(
+        "SELECT a.id FROM assets a JOIN turn_assets ta ON ta.asset_id = a.id"
+        " JOIN turns t ON t.id = ta.turn_id"
+        " WHERE t.conversation_id = ? AND a.original_name = ?"
+        " ORDER BY a.created_at DESC LIMIT 1", (ctx.conversation_id, name)).fetchone()
+    return assets.get(row[0]) if row else None
+
+
 def _read_asset(args: dict, ctx: ToolContext) -> dict:
-    asset = assets.get(args["asset_id"])
+    asset = assets.get(args["asset_id"]) or _asset_named(str(args["asset_id"]).strip(), ctx)
     if asset is None:
-        return {"status": "error", "summary": "no such asset", "output": ""}
+        return {"status": "error", "summary": "no such asset",
+                "output": "Pass the asset id (asset_…) or the exact file name shown in this chat."}
     if asset["status"] != "ready":
         # §2.6 — never proceed with empty content for an unready asset.
         return {"status": "error",
@@ -276,6 +329,9 @@ def _read_result(args: dict, ctx: ToolContext) -> dict:
                 "output": "Pass the res_… id from the observation."}
 
     info = result_store.info(result_id)
+    if info is None and _asset_named(result_id, ctx) is not None:
+        # A saved output's file name, not a res_ handle: read the file.
+        return _read_asset({"asset_id": result_id}, ctx)
     if info is None:
         return {"status": "error", "summary": "no such result",
                 "output": f"{result_id} is not in the result store. It may "

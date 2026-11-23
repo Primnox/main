@@ -28,6 +28,8 @@ import {
   CalendarLtr24Regular,
   ChatAdd24Regular,
   ChevronDown20Regular,
+  Code24Filled,
+  Code24Regular,
   Folder24Filled,
   Folder24Regular,
   HatGraduation24Filled,
@@ -63,8 +65,9 @@ const CalendarLtr = bundleIcon(CalendarLtr24Filled, CalendarLtr24Regular);
 const Book = bundleIcon(Book24Filled, Book24Regular);
 const HatGraduation = bundleIcon(HatGraduation24Filled, HatGraduation24Regular);
 const BrainCircuit = bundleIcon(BrainCircuit24Filled, BrainCircuit24Regular);
+const Code = bundleIcon(Code24Filled, Code24Regular);
 
-export type RailView = 'chats' | 'projects' | 'study' | 'memory' | 'notes' | 'calendar' | 'library';
+export type RailView = 'chats' | 'code' | 'projects' | 'study' | 'memory' | 'notes' | 'calendar' | 'library';
 
 /* Grouped rather than one flat list: the destinations split cleanly into
  * things you keep (Projects/Notes/Calendar/Library) and what Primnox keeps
@@ -73,6 +76,7 @@ const SECTIONS: { heading: string; items: { view: RailView; label: string; icon:
   {
     heading: 'Workspace',
     items: [
+      { view: 'code', label: 'Code', icon: <Code /> },
       { view: 'projects', label: 'Projects', icon: <Folder /> },
       { view: 'study', label: 'Study', icon: <HatGraduation /> },
       { view: 'notes', label: 'Notes', icon: <Note /> },

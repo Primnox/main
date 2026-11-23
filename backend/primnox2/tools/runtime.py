@@ -283,7 +283,10 @@ def _focus(conversation_id: "str | None", user_text: "str | None" = None) -> "st
 def _advertised(name: str) -> bool:
     """Whether the catalogue lists `name` right now."""
     spec = get(name)
-    return spec is not None and spec.is_available()
+    if spec is None or not spec.is_available():
+        return False
+    from ..coding import tools as code_tools
+    return not (code_tools.ACTIVE.get() is not None and name in code_tools.HIDDEN_IN_CODE)
 
 
 def _last_exchange(conversation_id: str) -> "list[str]":
@@ -339,6 +342,31 @@ def system_prompt(*, incognito: bool = False,
                   conversation_id: "str | None" = None,
                   request: "str | None" = None,
                   user_text: "str | None" = None) -> str:
+    """The tool grammar and catalogue for one turn; see _system_prompt.
+
+    A Code session (primnox2/coding) changes two things. Its code_* tools are
+    advertised, which they are only while `coding.tools.ACTIVE` names the
+    session's folder, so an ordinary chat never sees them. And the prompt says
+    which folder the work is in.
+    """
+    from ..coding import sessions as code_sessions
+    from ..coding import tools as code_tools
+
+    folder = None if incognito else code_sessions.folder_for(conversation_id)
+    token = code_tools.ACTIVE.set(folder)
+    try:
+        prompt = _system_prompt(incognito=incognito, conversation_id=conversation_id,
+                                request=request, user_text=user_text, code_folder=folder)
+    finally:
+        code_tools.ACTIVE.reset(token)
+    return prompt + code_tools.prompt_block(folder) if folder else prompt
+
+
+def _system_prompt(*, incognito: bool = False,
+                   conversation_id: "str | None" = None,
+                   request: "str | None" = None,
+                   user_text: "str | None" = None,
+                   code_folder=None) -> str:
     """The grammar injected for every model (ARCH §5.3).
 
     The sandbox's library list is included because a model that does not know
@@ -356,7 +384,16 @@ def system_prompt(*, incognito: bool = False,
     would silently re-enable the semantic path everywhere `user_text` is
     passed.
     """
-    focus = _focus(conversation_id, user_text)
+    # A Code session is about its folder, not windows on screen: the desktop
+    # tools and their three-call lesson are left out, as on any turn that
+    # gives no sign of wanting them, and so are the chat's known-folder file
+    # tools (coding/tools.py HIDDEN_IN_CODE).
+    focus = "no_desktop" if code_folder else _focus(conversation_id, user_text)
+    only = _shortlist(request)
+    if code_folder:
+        from ..coding.tools import HIDDEN_IN_CODE
+        only = [s.name for s in all_specs()
+                if s.name not in HIDDEN_IN_CODE and (only is None or s.name in only)]
     prompt = (
         "You can use tools. To call one, reply with exactly this block and nothing else:\n\n"
         '<tool name="TOOL_NAME">\n{"argument": "value"}\n</tool>\n\n'
@@ -407,7 +444,7 @@ def system_prompt(*, incognito: bool = False,
         "downloadable file. Do not tell them a filesystem path; just name the file.\n\n"
         "Available tools:\n" + describe_for_prompt(
             exclude_persistent=incognito, focus=focus,
-            only=_shortlist(request))
+            only=only)
     )
 
     # The desktop tools get a shape as well as a description, and only they do.
@@ -614,6 +651,12 @@ def system_prompt(*, incognito: bool = False,
         live.append("current facts (weather, news, prices, scores, anything newer than your training): "
                     "web_search, then fetch_url")
     rules = "Never answer these from memory, use a tool: " + "; ".join(live) + ". " if live else ""
+    if _advertised("web_search"):
+        # Searching when stuck, not only for current facts: see _when_stuck.
+        rules += ("When something fails and you cannot tell why (an error you do not recognise, "
+                  "an app ignoring clicks or keys, a dialog or screen you did not expect), look it "
+                  "up with web_search before retrying the same thing or giving up, and tell the "
+                  "user in one line what you are looking up. ")
     if not (_advertised("web_search") or _advertised("fetch_url")):
         rules += ("You cannot look up live facts (weather, news, today's prices) here: say so and "
                   "where to check, rather than giving remembered figures as current. ")
@@ -1266,6 +1309,16 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
                           f"request in detail: {type(exc).__name__}.)")
         else:
             detail = spec.manifest.describe() if spec.manifest else spec.description
+        # The card's code block. A code_* tool supplies its own: for an edit,
+        # the diff it is about to make, which is the thing being approved.
+        preview = getattr(spec, "preview", None)
+        if preview is not None:
+            try:
+                code = preview(arguments, ctx)
+            except Exception as exc:
+                code = f"(Could not show the change: {type(exc).__name__}: {exc})"
+        else:
+            code = None if spec.prompt is not None else _preview(arguments)
         choice = broker.request(
             # `id(arguments)` was a memory address, and CPython reuses one as
             # soon as the previous dict is collected — so two questions in one
@@ -1277,7 +1330,7 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
             # be read under the boilerplate it was written to replace.
             detail=(detail if spec.prompt is not None else
                     f"{spec.description}\n\n{detail}"),
-            code=None if spec.prompt is not None else _preview(arguments),
+            code=code,
             turn_id=ctx.turn_id, conversation_id=ctx.conversation_id,
             reusable=_reusable(spec), should_cancel=ctx.should_cancel,
             always_ask=spec.always_ask,
@@ -1318,14 +1371,23 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         result = dict(result)
         result["output"] = "\n".join([result.get("output") or "", *notes]).strip()
 
-    _promote_large_output(name, result, ctx)
+    result = _when_stuck(name, result, ctx)
+
+    # A code_* tool's output goes to the model whole (scheduler _CODE_WHOLE),
+    # so filing it as an asset only bought an ingest job and a knowledge-index
+    # job per file read.
+    if not getattr(spec, "inline_output", False):
+        _promote_large_output(name, result, ctx)
 
     payload = {
         "job_id": ctx.job_id, "name": name,
         "status": result.get("status", "success"),
         "summary": result.get("summary", ""),
     }
-    for key in ("result_ref", "workspace_id", "execution_id", "changes", "links"):
+    # `diff`, `path`, `exit_code`: what a Code session's screen draws for an
+    # edit or a command (primnox2/coding/tools.py).
+    for key in ("result_ref", "workspace_id", "execution_id", "changes", "links",
+                "diff", "path", "exit_code", "output_tail"):
         if result.get(key):
             payload[key] = result[key]
     if ctx.conversation_id:
@@ -1382,6 +1444,56 @@ def _preview(arguments: dict) -> str:
             body = str(arguments[key])
             return body if len(body) <= 1500 else body[:1500] + "\n…"
     return json.dumps(arguments)[:800]
+
+
+# ── When stuck, look it up ───────────────────────────────────────────────────
+# Measured 2026-11-22 over every stored turn: 9 turns hit an error from a
+# program or tool, and none of them searched the web afterwards. They retried
+# the same thing, guessed, or gave up ("I couldn't produce deck.pptx", "Stopped:
+# too many tool steps"). A person who does not understand an error looks it up.
+# The general rule is in the system prompt; this says it at the moment it
+# applies, in the tool result, which is where a model actually acts on it.
+_CODE_TOOLS = {"run_python", "run_node", "run_shell", "run_workspace_script"}
+_NO_NUDGE = {"web_search", "fetch_url", "ask_user", "read_result", "read_asset"}
+_failures: dict[str, int] = {}
+_ERRORISH = re.compile(r"Error|Exception|error:|failed|Failed")
+_FRAME = re.compile(r"\s*(at |File \"|Traceback|\^)")
+
+
+def _error_line(output: str) -> str:
+    """The line that names the error: Python puts it last, Node first, and both
+    surround it with stack frames, which are no use as a search query."""
+    lines = [l.strip() for l in output.strip().splitlines()[-60:]]
+    named = [l for l in lines if _ERRORISH.search(l) and not _FRAME.match(l)]
+    line = named[-1] if named else ""
+    return re.sub(r"^Unhandled promise rejection:\s*", "", line)[:160]
+
+
+def _when_stuck(name: str, result: dict, ctx: ToolContext) -> dict:
+    if result.get("status") != "error" or name in _NO_NUDGE or not _advertised("web_search"):
+        return result
+    key = ctx.turn_id or ctx.conversation_id or ""
+    count = _failures[key] = _failures.get(key, 0) + 1
+    if len(_failures) > 500:                      # one entry per turn; keep it bounded
+        for stale in list(_failures)[:250]:
+            _failures.pop(stale, None)
+
+    hint = ""
+    output = str(result.get("output") or "")
+    line = _error_line(output) if name in _CODE_TOOLS else ""
+    if line and count == 1:
+        hint = (f"If you cannot explain this error from what you know, search it before "
+                f"changing the code again: web_search \"{line}\" with the library or program "
+                "name, then read a result with fetch_url.")
+    elif count == 2:
+        hint = ("That is the second thing to fail in this turn. If you do not know why, stop "
+                "retrying: web_search the app or program name with the exact message or what "
+                "you see happening (e.g. \"Calculator ignores key presses sent in background\"), "
+                "read a result with fetch_url, and try the fix it describes. Tell the user in one "
+                "line what you are looking up.")
+    if not hint:
+        return result
+    return {**result, "output": (output + "\n\n" + hint).strip()}
 
 
 def _error(name: str, code: str, message: str) -> dict:

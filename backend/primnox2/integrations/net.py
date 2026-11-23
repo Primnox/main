@@ -128,10 +128,28 @@ def _check_public(url: str) -> None:
 
 
 def fetch_public(url: str, *, max_bytes: int) -> tuple[httpx.Response, bytes]:
-    """GET a public URL, following redirects one checked hop at a time."""
+    """GET a public URL, following redirects one checked hop at a time.
+
+    Asks as a browser first, since many sites refuse anything else. A 403 to
+    that is retried once under Primnox's own name: Wikimedia (and others with
+    a robot policy) refuse clients that claim to be Chrome without behaving
+    like it, and serve the page to one that says what it is. Measured
+    2026-11-22: en.wikipedia.org/wiki/Alan_Turing gave 403 with the browser
+    string and 200 (1.3 MB) with USER_AGENT. This identifies honestly; it does
+    not get past a bot check, which is reported as one (web.is_bot_check).
+    """
+    resp, body = _fetch_as(url, BROWSER_UA, max_bytes)
+    if resp.status_code == 403:
+        honest, honest_body = _fetch_as(url, USER_AGENT, max_bytes)
+        if honest.status_code < 400:
+            return honest, honest_body
+    return resp, body
+
+
+def _fetch_as(url: str, user_agent: str, max_bytes: int) -> tuple[httpx.Response, bytes]:
     current = url
     with httpx.Client(timeout=TIMEOUT_S, follow_redirects=False,
-                      headers={"User-Agent": BROWSER_UA, "Accept-Language": "en"}) as client:
+                      headers={"User-Agent": user_agent, "Accept-Language": "en"}) as client:
         for _ in range(MAX_REDIRECTS + 1):
             _check_public(current)
             try:

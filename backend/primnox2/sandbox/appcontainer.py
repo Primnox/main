@@ -507,6 +507,23 @@ _NODE_CHILD_PROCESS_SHIM = r"""
 """
 
 
+# An error thrown inside an async function (every pptxgenjs deck script is one)
+# becomes an unhandled rejection, and Node reports that through its own path,
+# not process.stderr.write, so the capture above never saw it. Measured
+# 2026-11-22: a volcano deck exited with code 1 and printed nothing at all; the
+# model had no error to read and spent its remaining steps guessing.
+_NODE_ASYNC_ERRORS = r"""
+process.on('unhandledRejection', (e) => {
+  process.stderr.write('Unhandled promise rejection: ' + String((e && e.stack) || e) + '\n');
+  process.exitCode = 1;
+});
+process.on('uncaughtException', (e) => {
+  process.stderr.write(String((e && e.stack) || e) + '\n');
+  process.exit(1);
+});
+"""
+
+
 def _node_executable() -> str:
     from shutil import which
     return which("node") or "node.exe"
@@ -559,7 +576,7 @@ def build_command(runtime: str, code: str, session_dir: Path) -> str:
             "if (typeof e === 'function') e(); else if (typeof cb === 'function') cb(); return true; };\n"
             "process.stderr.write = (c, e, cb) => { fs.writeSync(__err, c); "
             "if (typeof e === 'function') e(); else if (typeof cb === 'function') cb(); return true; };\n"
-            + _NODE_CHILD_PROCESS_SHIM +
+            + _NODE_CHILD_PROCESS_SHIM + _NODE_ASYNC_ERRORS +
             "try {\n"
             f"  require(String.raw`{script}`);\n"
             "} catch (e) {\n"

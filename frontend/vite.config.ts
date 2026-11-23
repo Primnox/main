@@ -47,7 +47,17 @@ export default defineConfig({
   // Serving from source means Vite reads files above its own root, which it
   // refuses by default. The repo root is the narrowest allowance that covers
   // packages/ui without opening the filesystem generally.
-  server: { port: 5273, strictPort: true, fs: { allow: [repoRoot] } },
+  //
+  // src-tauri is Rust, and its target/ holds cargo's build outputs. Watched,
+  // a Tauri build running beside the dev server locked a build-script .exe
+  // under the watcher and Vite died with EBUSY (measured 2026-11-23). Tauri's
+  // own template ignores it for the same reason.
+  server: {
+    port: 5273,
+    strictPort: true,
+    fs: { allow: [repoRoot] },
+    watch: { ignored: ['**/src-tauri/**'] },
+  },
   build: {
     rollupOptions: {
       input: {

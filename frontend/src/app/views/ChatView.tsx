@@ -242,7 +242,15 @@ const useStyles = makeStyles({
   },
   runFailed: { color: tokens.colorPaletteRedForeground1 },
   failedTag: { color: tokens.colorPaletteRedForeground1 },
+  /* A correction sent from the computer-use panel while the turn worked. */
+  noteRow: { color: tokens.colorNeutralForeground3 },
 });
+
+const NOTE_FATE: Record<string, string> = {
+  pending: 'on its way',
+  delivered: 'read before the next step',
+  missed: 'sent as a new message',
+};
 
 /* An attachment is on the server the moment it is chosen (upload returns as
    soon as the bytes are hashed; extraction is a job). `localId` keys the chip
@@ -999,6 +1007,11 @@ export function ChatView({
                       session={s}
                       onTakeBack={state.id ? takeBackFor(state.id) : undefined}
                     />
+                  ))}
+                  {(t.notes ?? []).map((n) => (
+                    <Caption1 key={n.id} block className={styles.noteRow}>
+                      You, while it worked: “{n.text}” · {NOTE_FATE[n.status] ?? n.status}
+                    </Caption1>
                   ))}
                   {t.toolCalls
                     .filter((c) => !COMPUTER_TOOLS.has(c.name))

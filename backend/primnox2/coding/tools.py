@@ -1,0 +1,494 @@
+"""The code_* tools: look at, search and change files in a code session's
+folder, and run commands there.
+
+These act on the user's real project, not the sandbox, so the folder is the
+boundary and it is enforced on every call: a path is resolved (symlinks and
+junctions included) and refused unless it lands inside the session's folder.
+
+Approvals follow from what each tool can do:
+  code_list / code_read / code_search   read only, never ask.
+  code_edit / code_write                change files: ask unless approvals are
+                                        `all`, and the card shows the diff.
+  code_run                              runs PowerShell on this machine with
+                                        no sandbox around it, so it asks every
+                                        time, whatever the approval setting.
+"""
+from __future__ import annotations
+
+import contextvars
+import difflib
+import fnmatch
+import os
+import re
+import shutil
+import subprocess
+import threading
+import time
+from collections import deque
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Callable
+
+from ..kernel.events import bus
+from ..tools.registry import HIGH, LOW, MEDIUM, ToolContext, ToolSpec, register
+from . import sessions
+
+# The folder of the code session whose prompt is being built. Set by
+# tools/runtime.py::system_prompt for the length of that call; the code tools
+# are advertised only while it is set, so an ordinary chat never sees them.
+ACTIVE: "contextvars.ContextVar[Path | None]" = contextvars.ContextVar("primnox_code_folder", default=None)
+
+# The chat's own file tools (tools/files.py), which only reach the six known
+# folders. Advertised in a code session they compete with the code_* tools:
+# measured on a real repo, the first call of the first turn was read_file on
+# README.md, which failed, then the model corrected itself to code_read.
+HIDDEN_IN_CODE = frozenset({"list_folder", "read_file", "search_files", "change_files"})
+
+SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "env", "__pycache__", ".mypy_cache",
+             ".pytest_cache", ".ruff_cache", "dist", "build", ".next", "target", ".idea", ".vs",
+             ".worktrees", ".turbo", ".cache", ".gradle", "coverage"}
+MAX_LIST = 400
+MAX_READ_LINES = 800
+MAX_FILE_BYTES = 2_000_000
+MAX_MATCHES = 200
+MAX_OUTPUT_CHARS = 24_000
+MAX_DIFF_CHARS = 40_000
+RUN_TIMEOUT_S = 300
+STREAMED_LINES = 400        # live output lines sent to the screen; the model gets the tail regardless
+
+
+@dataclass
+class CodeToolSpec(ToolSpec):
+    # The approval card's code block, given the arguments and the context:
+    # for an edit, the diff it would make. tools/runtime.py reads it.
+    preview: "Callable[[dict, ToolContext], str] | None" = None
+    # Output is sent to the model whole and not filed as an asset.
+    inline_output: bool = True
+
+
+class Refused(Exception):
+    """A call that cannot run, worded for the model."""
+
+
+def _result(status: str, summary: str, output: str = "", **extra) -> dict:
+    return {"status": status, "summary": summary, "output": output, **extra}
+
+
+def _root(ctx: ToolContext) -> Path:
+    folder = sessions.folder_for(ctx.conversation_id)
+    if folder is None:
+        raise Refused("The code_* tools work only in a Code session, and this conversation is "
+                      "not one. Tell the user to open a Code session on their project folder.")
+    if not folder.is_dir():
+        raise Refused(f"The session's folder {folder} no longer exists.")
+    return Path(os.path.realpath(folder))
+
+
+def _inside(root: Path, rel: str | None) -> Path:
+    raw = (rel or ".").strip().strip('"') or "."
+    p = Path(raw)
+    real = Path(os.path.realpath(p if p.is_absolute() else root / p))
+    try:
+        real.relative_to(root)
+    except ValueError:
+        raise Refused(f"{raw} is outside the project folder ({root}). Use a path inside it, "
+                      "relative to the folder.")
+    return real
+
+
+def _rel(root: Path, path: Path) -> str:
+    try:
+        r = path.relative_to(root).as_posix()
+    except ValueError:
+        return str(path)
+    return r or "."
+
+
+def _walk(start: Path):
+    if start.is_file():
+        yield start
+        return
+    for dirpath, dirnames, filenames in os.walk(start):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        for name in sorted(filenames):
+            yield Path(dirpath) / name
+
+
+def _text(path: Path) -> tuple[str, bool]:
+    """(text with \\n line ends, whether the file used \\r\\n)."""
+    data = path.read_bytes()
+    if b"\x00" in data[:8192]:
+        raise Refused(f"{path.name} is a binary file.")
+    text = data.decode("utf-8", errors="replace")
+    crlf = "\r\n" in text
+    return text.replace("\r\n", "\n"), crlf
+
+
+def _write(path: Path, text: str, crlf: bool) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = text.replace("\n", "\r\n") if crlf else text
+    path.write_bytes(data.encode("utf-8"))
+
+
+def _diff(rel: str, before: str, after: str) -> tuple[str, int, int]:
+    lines = list(difflib.unified_diff(before.splitlines(keepends=True), after.splitlines(keepends=True),
+                                      fromfile=f"a/{rel}", tofile=f"b/{rel}", n=3))
+    added = sum(1 for ln in lines if ln.startswith("+") and not ln.startswith("+++"))
+    removed = sum(1 for ln in lines if ln.startswith("-") and not ln.startswith("---"))
+    text = "".join(ln if ln.endswith("\n") else ln + "\n" for ln in lines)
+    if len(text) > MAX_DIFF_CHARS:
+        text = text[:MAX_DIFF_CHARS] + "\n… diff truncated\n"
+    return text, added, removed
+
+
+def _guard(fn):
+    def run(args: dict, ctx: ToolContext) -> dict:
+        try:
+            return fn(args, ctx)
+        except Refused as exc:
+            return _result("error", str(exc), str(exc))
+        except OSError as exc:
+            return _result("error", f"{type(exc).__name__}: {exc}", str(exc))
+    return run
+
+
+# ── Reading ──────────────────────────────────────────────────────────────────
+@_guard
+def _list(args: dict, ctx: ToolContext) -> dict:
+    root = _root(ctx)
+    start = _inside(root, args.get("path"))
+    pattern = (args.get("pattern") or "").strip()
+    if not start.exists():
+        raise Refused(f"{_rel(root, start)} does not exist.")
+    out: list[str] = []
+    if pattern:
+        pat = pattern.replace("\\", "/")
+        for f in _walk(start):
+            rel = _rel(root, f)
+            if fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(f.name, pat) or fnmatch.fnmatch(rel, f"*/{pat}"):
+                out.append(rel)
+                if len(out) >= MAX_LIST:
+                    break
+        summary = f"{len(out)} file(s) matching {pattern}"
+    else:
+        if start.is_file():
+            raise Refused(f"{_rel(root, start)} is a file; read it with code_read.")
+        for child in sorted(start.iterdir(), key=lambda p: (not p.is_dir(), p.name.lower())):
+            if child.is_dir():
+                out.append(_rel(root, child) + "/" + ("  (skipped in searches)" if child.name in SKIP_DIRS else ""))
+            else:
+                try:
+                    size = child.stat().st_size
+                except OSError:
+                    size = 0
+                out.append(f"{_rel(root, child)}  ({size:,} bytes)")
+            if len(out) >= MAX_LIST:
+                break
+        summary = f"{len(out)} entries in {_rel(root, start)}"
+    more = "\n… more not shown; narrow it with a pattern" if len(out) >= MAX_LIST else ""
+    return _result("success", summary, "\n".join(out) + more)
+
+
+@_guard
+def _read(args: dict, ctx: ToolContext) -> dict:
+    root = _root(ctx)
+    path = _inside(root, args.get("path"))
+    rel = _rel(root, path)
+    if not path.is_file():
+        raise Refused(f"{rel} is not a file." if path.exists() else f"{rel} does not exist.")
+    if path.stat().st_size > MAX_FILE_BYTES:
+        raise Refused(f"{rel} is {path.stat().st_size:,} bytes, too big to read whole. Use code_search.")
+    text, _ = _text(path)
+    lines = text.split("\n")
+    offset = max(1, int(args.get("offset") or 1))
+    limit = min(MAX_READ_LINES, max(1, int(args.get("limit") or MAX_READ_LINES)))
+    chunk = lines[offset - 1: offset - 1 + limit]
+    body = "\n".join(f"{n:>5}  {ln}" for n, ln in enumerate(chunk, start=offset))
+    end = offset + len(chunk) - 1
+    rest = f"\n… {len(lines) - end} more lines; read on with offset={end + 1}" if end < len(lines) else ""
+    return _result("success", f"Read {rel} (lines {offset}–{end} of {len(lines)})", body + rest,
+                   path=rel)
+
+
+@_guard
+def _search(args: dict, ctx: ToolContext) -> dict:
+    root = _root(ctx)
+    start = _inside(root, args.get("path"))
+    try:
+        rx = re.compile(args.get("pattern") or "", re.IGNORECASE if args.get("ignore_case") else 0)
+    except re.error as exc:
+        raise Refused(f"That pattern is not a valid regular expression: {exc}")
+    glob = (args.get("glob") or "").strip()
+    hits: list[str] = []
+    files = 0
+    for f in _walk(start):
+        if glob and not fnmatch.fnmatch(f.name, glob):
+            continue
+        try:
+            if f.stat().st_size > MAX_FILE_BYTES:
+                continue
+            text, _ = _text(f)
+        except (OSError, Refused):
+            continue
+        found = False
+        for n, ln in enumerate(text.split("\n"), start=1):
+            if rx.search(ln):
+                hits.append(f"{_rel(root, f)}:{n}: {ln.strip()[:200]}")
+                found = True
+                if len(hits) >= MAX_MATCHES:
+                    break
+        files += found
+        if len(hits) >= MAX_MATCHES:
+            break
+    more = "\n… more matches not shown; narrow the pattern or path" if len(hits) >= MAX_MATCHES else ""
+    return _result("success", f"{len(hits)} match(es) in {files} file(s)",
+                   ("\n".join(hits) or "no matches") + more)
+
+
+# ── Changing files ───────────────────────────────────────────────────────────
+def _plan_edit(args: dict, ctx: ToolContext) -> tuple[Path, str, str, str, bool]:
+    """(path, rel, before, after, crlf), or Refused. Shared by the precheck,
+    the approval preview and the edit itself, so what is approved is what runs."""
+    root = _root(ctx)
+    path = _inside(root, args.get("path"))
+    rel = _rel(root, path)
+    if not path.is_file():
+        raise Refused(f"{rel} does not exist. To make a new file use code_write.")
+    before, crlf = _text(path)
+    old = (args.get("old_text") or "").replace("\r\n", "\n")
+    new = (args.get("new_text") or "").replace("\r\n", "\n")
+    if not old:
+        raise Refused("old_text is empty. Give the exact text to replace.")
+    count = before.count(old)
+    if count == 0:
+        raise Refused(f"old_text was not found in {rel}. Read the file again with code_read and copy "
+                      "the text exactly, indentation included.")
+    if count > 1 and not args.get("replace_all"):
+        raise Refused(f"old_text appears {count} times in {rel}. Include more surrounding lines so it "
+                      "matches once, or set replace_all to true.")
+    after = before.replace(old, new) if args.get("replace_all") else before.replace(old, new, 1)
+    return path, rel, before, after, crlf
+
+
+def _edit_precheck(args: dict, ctx: ToolContext) -> str | None:
+    try:
+        _plan_edit(args, ctx)
+    except Refused as exc:
+        return str(exc)
+    return None
+
+
+def _edit_preview(args: dict, ctx: ToolContext) -> str:
+    _, rel, before, after, _ = _plan_edit(args, ctx)
+    return _diff(rel, before, after)[0]
+
+
+@_guard
+def _edit(args: dict, ctx: ToolContext) -> dict:
+    path, rel, before, after, crlf = _plan_edit(args, ctx)
+    _write(path, after, crlf)
+    diff, added, removed = _diff(rel, before, after)
+    return _result("success", f"Edited {rel} (+{added} −{removed})", diff, diff=diff, path=rel)
+
+
+def _plan_write(args: dict, ctx: ToolContext) -> tuple[Path, str, str | None, str, bool]:
+    root = _root(ctx)
+    path = _inside(root, args.get("path"))
+    rel = _rel(root, path)
+    if path.is_dir():
+        raise Refused(f"{rel} is a folder.")
+    content = (args.get("content") or "").replace("\r\n", "\n")
+    if path.is_file():
+        before, crlf = _text(path)
+        return path, rel, before, content, crlf
+    return path, rel, None, content, False
+
+
+def _write_precheck(args: dict, ctx: ToolContext) -> str | None:
+    try:
+        _plan_write(args, ctx)
+    except Refused as exc:
+        return str(exc)
+    return None
+
+
+def _write_preview(args: dict, ctx: ToolContext) -> str:
+    _, rel, before, after, _ = _plan_write(args, ctx)
+    return _diff(rel, before or "", after)[0]
+
+
+@_guard
+def _write_file(args: dict, ctx: ToolContext) -> dict:
+    path, rel, before, after, crlf = _plan_write(args, ctx)
+    _write(path, after, crlf)
+    diff, added, removed = _diff(rel, before or "", after)
+    if before is None:
+        summary = f"Created {rel} ({after.count(chr(10)) + (0 if after.endswith(chr(10)) else 1)} lines)"
+    else:
+        summary = f"Rewrote {rel} (+{added} −{removed})"
+    return _result("success", summary, diff, diff=diff, path=rel)
+
+
+# ── Running commands ─────────────────────────────────────────────────────────
+def _shell() -> list[str]:
+    exe = shutil.which("pwsh") or shutil.which("powershell") or "powershell"
+    return [exe, "-NoProfile", "-NonInteractive", "-Command"]
+
+
+def _kill_tree(proc: subprocess.Popen) -> None:
+    try:
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)],
+                       capture_output=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        proc.kill()
+
+
+@_guard
+def _run(args: dict, ctx: ToolContext) -> dict:
+    root = _root(ctx)
+    command = (args.get("command") or "").strip()
+    if not command:
+        raise Refused("command is empty.")
+    # UTF-8 out, or a non-ASCII file name arrives as "?"; no progress bars,
+    # which are drawn with cursor moves the transcript cannot show.
+    script = ("$ProgressPreference='SilentlyContinue'; "
+              "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; " + command)
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    started = time.monotonic()
+    proc = subprocess.Popen(_shell() + [script], cwd=str(root), stdin=subprocess.DEVNULL,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            env={**os.environ, "PRIMNOX_CODE": "1"}, creationflags=flags)
+    tail: deque[str] = deque(maxlen=2000)
+    streamed = [0]
+
+    def pump() -> None:
+        assert proc.stdout is not None
+        for raw in iter(proc.stdout.readline, b""):
+            line = raw.decode("utf-8", errors="replace").rstrip("\r\n")
+            tail.append(line)
+            if ctx.conversation_id and streamed[0] < STREAMED_LINES:
+                streamed[0] += 1
+                # The screen's copy only. A failure here must never stop this
+                # thread: it is also what collects the output the model reads.
+                try:
+                    bus.emit("code.output", {"job_id": ctx.job_id, "line": line},
+                             conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
+                except Exception:
+                    streamed[0] = STREAMED_LINES
+
+    reader = threading.Thread(target=pump, name="code-run-output", daemon=True)
+    reader.start()
+    stopped = ""
+    while proc.poll() is None:
+        if ctx.should_cancel():
+            stopped = "cancelled"
+        elif time.monotonic() - started > RUN_TIMEOUT_S:
+            stopped = f"stopped after {RUN_TIMEOUT_S}s"
+        if stopped:
+            _kill_tree(proc)
+            break
+        time.sleep(0.2)
+    proc.wait(timeout=15)
+    reader.join(timeout=5)
+    output = "\n".join(tail)
+    if len(output) > MAX_OUTPUT_CHARS:
+        output = "… earlier output cut\n" + output[-MAX_OUTPUT_CHARS:]
+    secs = time.monotonic() - started
+    code = proc.returncode
+    # The last lines travel with the result, for the screen: the live lines
+    # stop after STREAMED_LINES, and a session reopened later has only this.
+    shown = "\n".join(list(tail)[-60:])
+    if stopped:
+        return _result("error", f"{stopped} · {secs:.0f}s", output, exit_code=code, output_tail=shown)
+    # "success" whenever the command ran, whatever it exited with. A failing
+    # test run is information, not a broken tool, and the scheduler refuses
+    # to repeat an identical call whose last status was "error" — which
+    # blocked re-running the tests after a fix. The exit code says how it went.
+    return _result("success", f"exit {code} · {secs:.1f}s", output or "(no output)",
+                   exit_code=code, output_tail=shown)
+
+
+def _run_precheck(args: dict, ctx: ToolContext) -> str | None:
+    try:
+        _root(ctx)
+    except Refused as exc:
+        return str(exc)
+    return None if (args.get("command") or "").strip() else "command is empty."
+
+
+# ── Registration ─────────────────────────────────────────────────────────────
+def _active() -> bool:
+    return ACTIVE.get() is not None
+
+
+def _spec(**kw) -> None:
+    register(CodeToolSpec(group="code", available=_active, **kw))
+
+
+_spec(name="code_list",
+      description="List a folder of the project, or find files by glob pattern "
+                  "(e.g. \"*.py\", \"src/**/*.ts\"). Paths are relative to the project folder.",
+      parameters={"path": {"type": "string", "description": "Folder to list (default: the project root)"},
+                  "pattern": {"type": "string", "description": "Optional glob to find files recursively"}},
+      handler=_list, danger=LOW)
+
+_spec(name="code_read",
+      description="Read a file in the project, with line numbers. Long files: use offset/limit.",
+      parameters={"path": {"type": "string", "required": True, "description": "File path"},
+                  "offset": {"type": "integer", "description": "First line to read (1-based)"},
+                  "limit": {"type": "integer", "description": f"How many lines (max {MAX_READ_LINES})"}},
+      handler=_read, danger=LOW)
+
+_spec(name="code_search",
+      description="Search file contents in the project with a regular expression. Returns "
+                  "file:line: text for each match.",
+      parameters={"pattern": {"type": "string", "required": True, "description": "Regular expression"},
+                  "path": {"type": "string", "description": "Folder or file to search (default: whole project)"},
+                  "glob": {"type": "string", "description": "Only files whose name matches, e.g. \"*.py\""},
+                  "ignore_case": {"type": "boolean", "description": "Case-insensitive"}},
+      handler=_search, danger=LOW)
+
+_spec(name="code_edit",
+      description="Change a file by replacing exact text. old_text must match the file exactly "
+                  "(indentation included) and only once, unless replace_all is true. Read the file first.",
+      parameters={"path": {"type": "string", "required": True, "description": "File path"},
+                  "old_text": {"type": "string", "required": True, "description": "Exact text to replace"},
+                  "new_text": {"type": "string", "required": True, "description": "Replacement text"},
+                  "replace_all": {"type": "boolean", "description": "Replace every occurrence"}},
+      handler=_edit, danger=MEDIUM, precheck=_edit_precheck, preview=_edit_preview,
+      prompt=lambda a: f"Edit {a.get('path')}")
+
+_spec(name="code_write",
+      description="Create a file in the project, or replace a whole file's contents. "
+                  "Prefer code_edit for changes to an existing file.",
+      parameters={"path": {"type": "string", "required": True, "description": "File path"},
+                  "content": {"type": "string", "required": True, "description": "The complete file contents"}},
+      handler=_write_file, danger=MEDIUM, precheck=_write_precheck, preview=_write_preview,
+      prompt=lambda a: f"Write {a.get('path')}")
+
+_spec(name="code_run",
+      description="Run a PowerShell command in the project folder on the user's computer (tests, "
+                  "builds, git, package managers). The user approves each command. Output is returned.",
+      parameters={"command": {"type": "string", "required": True, "description": "PowerShell command"}},
+      handler=_run, danger=HIGH, always_ask=True, precheck=_run_precheck,
+      preview=lambda a, ctx: a.get("command") or "",
+      prompt=lambda a: "Run this command in the project folder")
+
+
+def prompt_block(folder: Path) -> str:
+    """What a code session adds to the system prompt (tools/runtime.py)."""
+    return (
+        "\n\nThis is a Code session. You are working in the user's project folder:\n"
+        f"  {folder}\n"
+        "Work on it with the code_* tools. They act on the real files; the sandbox "
+        "(run_python, run_shell) cannot see this folder, so do not use it for project work.\n"
+        "- Look before you change anything: code_list, code_search, code_read.\n"
+        "- Change files with code_edit (exact text, enough context to match once) or code_write "
+        "for new files.\n"
+        "- Run tests, builds and git with code_run (PowerShell, in the project folder). The user "
+        "approves each command, so run what is needed, not exploratory one-liners.\n"
+        "- Paths are relative to the project folder.\n"
+        "- After changing code, check it: run the tests or the program if there is a way to.\n"
+        "- When you are done, say briefly what you changed and what you ran, with the result. "
+        "Do not paste whole files back."
+    )

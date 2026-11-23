@@ -40,6 +40,12 @@ tauri-plugin-updater = "2"
 tauri-plugin-single-instance = "2"
 base64 = "0.22"
 
+# The target window's rectangle, read in this process's own DPI-aware pixels so
+# the computer-use panel can sit clear of it (src/presence.rs). Already in the
+# tree through Tauri; only these two features are added.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
+
 [profile.release]
 codegen-units = 1
 lto = true

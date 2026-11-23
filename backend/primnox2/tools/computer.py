@@ -33,13 +33,14 @@ guess would eventually click Send in the wrong application.
 from __future__ import annotations
 
 import difflib
+import re
 import time
 
 import win32gui
 
 from ..assets import service as assets
 from ..computer import (actions, apps, browser_tabs, chromium, cua_driver, failures, grants,
-                        input_watch, observed, operations, recovery,
+                        input_watch, observed, operations, presence, recovery,
                         session as sessions, targets, tree, vision, waiting,
                         workflows)
 from .registry import HIGH, LOW, ToolContext, ToolSpec, register
@@ -465,9 +466,15 @@ def _list_apps(args: dict, ctx: ToolContext) -> dict:
 
 def _launch_app(args: dict, ctx: ToolContext) -> dict:
     name = (args.get("name") or "").strip()
+    previous = presence.foreground()
     try:
         app = apps.resolve(name)
         windows = apps.launch(app)
+        # Measured: from a dev shell nothing launched took the foreground. From
+        # the desktop app the backend is the foreground process's child, which
+        # Windows lets hand the foreground on, so a new window can open over
+        # the Primnox panel the user is watching. Given back if it did.
+        presence.after_launch(previous, [w.hwnd for w in windows])
     except apps.Refused as exc:
         return _fail(str(exc), failures.PERMISSION_DENIED)
     except apps.NotFound as exc:
@@ -1848,7 +1855,12 @@ def _drag_at(args: dict, ctx: ToolContext) -> dict:
                               gesture, at=(left + x1, top + y1),
                               route=actions.ROUTE_FOREGROUND)
 
-        done, stopped = _holding_input(strokes, one, _hold_seconds(len(strokes)))
+        # The Primnox panel steps out of the strokes' way, and the foreground
+        # comes back to it after the last one.
+        areas = [presence.gesture_area((left + s["from"][0], top + s["from"][1]),
+                                       (left + s["to"][0], top + s["to"][1])) for s in strokes]
+        with presence.borrowing(target.hwnd, areas):
+            done, stopped = _holding_input(strokes, one, _hold_seconds(len(strokes)))
         if stopped:
             return _fail(_taken_back_note(len(done), len(strokes)), failures.USER_INTERVENED)
         return _ok(f"made {len(done)} drag(s) in {target.title}",
@@ -1948,7 +1960,59 @@ register(ToolSpec(
 ))
 
 
+def _key_token(token: str) -> bool:
+    """A key, a combination ('ctrl+l'), or a run of characters ('482')."""
+    low = token.lower()
+    if low in actions.VK or low in actions.MODIFIERS or set(low) <= actions._CHARACTER_KEYS:
+        return True
+    parts = [p for p in re.split(r"[+\-]", low) if p]
+    return bool(parts) and "+" in low and all(
+        p in actions.VK or p in actions.MODIFIERS or len(p) == 1 for p in parts)
+
+
+def _key_sequence(raw: str) -> list[str]:
+    """Split "ctrl+l mail.google.com enter" into its steps.
+
+    Measured 2026-11-21/22: 8 of 42 press_keys calls failed, every one a mixed
+    string. "ctrl+l enter" was read as ONE shortcut ("got ['l', 'enter']") and
+    "mail.google.com enter" as a key named 'mail.google.com'. What was meant is
+    a sequence: shortcuts pressed, text typed, in order. A plain run like
+    "4 8 2 enter" is left whole, since press_keys already presses it in order.
+    """
+    tokens = raw.replace(",", " ").split()
+    if len(tokens) < 2:
+        return [raw]
+    mixed = any("+" in t.strip("+") for t in tokens) or any(not _key_token(t) for t in tokens)
+    return tokens if mixed else [raw]
+
+
+def _press_sequence(steps: list[str], args: dict, ctx: ToolContext) -> dict:
+    """Each step through the ordinary press or type path, so focus rules and
+    verification apply to every one of them. Stops at the first failure and
+    says which steps already ran."""
+    done: list[str] = []
+    for step in steps:
+        if _key_token(step):
+            result = _press_keys(dict(args, keys=step), ctx)
+        else:
+            result = _type_into({"window": args.get("window"), "text": step,
+                                 "take_focus": args.get("take_focus")}, ctx)
+        if result.get("status") != "success":
+            ran = f" Already done: {'; '.join(done)}." if done else ""
+            return dict(result, summary=f"step {len(done) + 1} of {len(steps)} ({step!r}) failed: "
+                                        f"{result.get('summary')}{ran}",
+                        output=f"{result.get('output')}{ran}")
+        done.append(result.get("summary") or step)
+    return _ok(f"{len(steps)} steps: " + "; ".join(done),
+               "\n".join(f"{i}. {s}" for i, s in enumerate(done, 1))
+               + "\nRead the window to confirm the result.")
+
+
 def _press_keys(args: dict, ctx: ToolContext) -> dict:
+    steps = _key_sequence((args.get("keys") or "").strip())
+    if len(steps) > 1 or (steps[0] and " " not in steps[0] and not _key_token(steps[0])):
+        return _press_sequence(steps, args, ctx)
+
     def run() -> dict:
         active = _session(ctx, args)
         raw = args.get("keys") or ""
@@ -2007,7 +2071,10 @@ register(ToolSpec(
                  "description": "A key ('enter', 'f2'), a combination "
                                 "('ctrl+s', 'ctrl+shift+end'), or several keys "
                                 "pressed in order, separated by spaces: "
-                                "'4 8 2 multiply 3 7 enter', or just '482'."},
+                                "'4 8 2 multiply 3 7 enter', or just '482'. Text "
+                                "and shortcuts can be mixed, run in order: "
+                                "'ctrl+l example.org enter' presses ctrl+l, "
+                                "types example.org, then presses enter."},
         "take_focus": {"type": "boolean", "required": False,
                        "description": "Permit bringing the window to the front "
                                       "if the background route is refused, "

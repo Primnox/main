@@ -208,6 +208,7 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
         ...t,
         toolCalls: [...t.toolCalls, {
           name: e.payload.name, status: 'running', arguments: e.payload.arguments,
+          at: Date.now() / 1000,
         }],
       })) };
 
@@ -377,6 +378,20 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
         ...t,
         notices: [...(t.notices ?? []), { code: e.payload.code, message: e.payload.message }],
       })) };
+
+    /* A correction sent mid-turn: announced as pending, then once more as
+       delivered (or missed), which updates the same note. */
+    case 'turn.note':
+      return { ...s, turns: upsert(s.turns, id, t => {
+        const notes = t.notes ?? [];
+        const status = e.payload.status as 'pending' | 'delivered' | 'missed';
+        return {
+          ...t,
+          notes: notes.some(n => n.id === e.payload.note_id)
+            ? notes.map(n => n.id === e.payload.note_id ? { ...n, status } : n)
+            : [...notes, { id: e.payload.note_id, text: String(e.payload.text ?? ''), status }],
+        };
+      }) };
 
     case 'drift.notice':
       return { ...s, turns: upsert(s.turns, id, t => ({
@@ -652,6 +667,16 @@ const post = (path: string, body?: unknown): Promise<Account> =>
     ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
   }).then(json);
 
+/** A row of GET /code/sessions — coding/sessions.py::list_sessions. */
+export type CodeSessionRow = {
+  id: string;
+  title: string;
+  folder: string;
+  created_at: number;
+  updated_at: number;
+  turn_count: number;
+};
+
 /** A row of GET /assets — assets/service.py::list_assets. */
 export type AssetRow = {
   id: string;
@@ -889,6 +914,24 @@ export const api = {
   cancel: (turnId: string) => fetch(`${API}/turns/${turnId}`, { method: 'DELETE' }).then(json),
   takeBackControl: (conversationId: string) =>
     fetch(`${API}/conversations/${conversationId}/computer`, { method: 'DELETE' }).then(json),
+  /** A correction for a turn that is still working. 'finished' when the turn
+   *  has ended (409): the caller sends the text as a new message instead. */
+  sendNote: async (turnId: string, text: string): Promise<'accepted' | 'finished'> => {
+    const r = await fetch(`${API}/turns/${turnId}/notes`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+    if (r.status === 409) return 'finished';
+    await json(r);
+    return 'accepted';
+  },
+  /** Which window is Primnox, so the backend can give it the foreground back
+   *  after an action that had to take it (computer/presence.py). */
+  registerShell: (hwnd: number) =>
+    fetch(`${API}/computer/shell`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hwnd }),
+    }).then(json),
   /** §5.2.3 — creates a new turn referencing the failed one, never reopens it. */
   retry: (turnId: string) => fetch(`${API}/turns/${turnId}/retry`, { method: 'POST' }).then(json),
   /** Same question again, held to what was asked. A new turn, like retry. */
@@ -1041,6 +1084,21 @@ export const api = {
   },
   searchFacts: (query: string, limit = 8): Promise<{ facts: Fact[] }> =>
     fetch(`${API}/facts/search?q=${encodeURIComponent(query)}&limit=${limit}`).then(json),
+
+  /* The Code tab (backend primnox2/coding): conversations bound to a project
+     folder, where the code_* tools read, edit and run in that folder. */
+  codeSessions: (): Promise<{ sessions: CodeSessionRow[]; recent_folders: string[] }> =>
+    fetch(`${API}/code/sessions`).then(json),
+  createCodeSession: (folder: string): Promise<CodeSessionRow> =>
+    fetch(`${API}/code/sessions`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ folder }),
+    }).then(json),
+  /* Opens the native folder dialog on this machine; null when cancelled. */
+  pickCodeFolder: (): Promise<{ folder: string | null }> =>
+    fetch(`${API}/code/pick-folder`, { method: 'POST' }).then(json),
+  codeEvents: (id: string): Promise<{ events: CrsEvent[]; head: number; truncated: boolean }> =>
+    fetch(`${API}/code/sessions/${id}/events`).then(json),
 
   resolvePermission: (requestId: string, choice: string) =>
     fetch(`${API}/permissions/${requestId}`, {

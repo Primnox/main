@@ -26,7 +26,7 @@ import win32gui
 from PIL import ImageChops
 
 from ..assets import service as assets
-from ..computer import actions, cua_driver, failures, input_watch, shapes, targets, tree, vision
+from ..computer import actions, cua_driver, failures, input_watch, presence, shapes, targets, tree, vision
 from . import computer as computer_tools
 from .registry import HIGH, ToolContext, ToolSpec, register
 
@@ -278,7 +278,10 @@ def _draw(args: dict, ctx: ToolContext) -> dict:
             spills: list[str] = []
             # Tool and colour choices go through UIA, so the hold covers them too:
             # the user's clicks are held back from the first choice to the last stroke.
-            with input_watch.holding_input(computer_tools._hold_seconds(total) + 2 * len(steps)) as held:
+            # The strokes all land on the canvas, so the Primnox panel keeps off
+            # it, and the foreground comes back to it when the drawing is done.
+            with presence.borrowing(target.hwnd, [canvas.bounds]), \
+                    input_watch.holding_input(computer_tools._hold_seconds(total) + 2 * len(steps)) as held:
                 for step in steps:
                     snapshot = active.read_tree()
                     _primary_colour(active, snapshot)

@@ -25,6 +25,7 @@ from ..skills import loader as skills
 from ..tools import observations
 from ..tools.registry import READING_TOOLS, SIGHT_TOOLS
 from ..storage import db
+from . import steering
 from .events import bus
 
 # Shares the routing tree so one logger name turns on the whole story of
@@ -700,6 +701,13 @@ class Scheduler:
                 sent_text += (f"\n\n{call['name']} has now failed {failing_streak[call['name']]} "
                               "times in a row. Trying more variations will not help: answer "
                               "the user with what failed and why, or use a different tool.")
+            # What the user typed while this step ran (steering.py). After the
+            # result, so the model reads what happened and then the correction.
+            notes = steering.take(turn_id)
+            for note in notes:
+                bus.emit("turn.note", {"note_id": note["id"], "text": note["text"],
+                                       "status": "delivered"},
+                         conversation_id=conversation_id, turn_id=turn_id)
             messages.append({"role": "assistant", "content": reply})
             # The ledger decides ONCE, here, whether this result is sent whole
             # or as a compact observation, and the decision is never revisited.
@@ -715,9 +723,12 @@ class Scheduler:
             # one, two, four and eight steps. The excess over linear is
             # entirely earlier results being re-sent, and this is what stops
             # that growing.
+            # A note goes after the ledger's decision, never into it: a result
+            # compacted to a stub would have taken the user's words with it.
             messages.append({
                 "role": "user",
-                "content": ledger.record(sent_text, sent, whole=_sent_whole(call["name"])),
+                "content": ledger.record(sent_text, sent, whole=_sent_whole(call["name"]))
+                           + (steering.wrap(notes) if notes else ""),
             })
 
         if ended_early in ("step_limit", "repeating") and not cancelled():
@@ -1080,7 +1091,10 @@ def _sent_whole(name: str) -> bool:
     """Whether a result must reach the model intact rather than as a stub: a
     reading tool's output is the answer, and a desktop read's is the refs the
     next action needs (registry.SIGHT_TOOLS)."""
-    return name in READING_TOOLS or name in SIGHT_TOOLS
+    # A Code session's tools too: a file read or a test run IS what the model
+    # asked for, and compacting it into a stub cost a read_result round trip
+    # per file, measured on the first real-repo session.
+    return name in READING_TOOLS or name in SIGHT_TOOLS or name in _CODE_WHOLE
 
 
 # Tools that watch something change. Calling one twice with the same arguments
@@ -1089,7 +1103,13 @@ _OBSERVING = frozenset({
     "list_windows", "read_window", "read_page", "wait_for", "read_workspace",
     "read_result", "read_asset", "recall_memory", "recall_conversation",
     "search_assets", "graph_query",
+    # Code sessions: re-reading a file after editing it, and running the same
+    # tests again after a fix, are the work, not a loop.
+    "code_read", "code_list", "code_search", "code_run",
 })
+
+_CODE_WHOLE = frozenset({"code_read", "code_list", "code_search", "code_run",
+                         "code_edit", "code_write"})
 
 
 def _call_key(call: dict) -> str:
@@ -1385,8 +1405,30 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
     return "internal", "Something went wrong generating the reply.", True
 
 
+def _run_chat_taking_notes(self: Scheduler, job: dict) -> None:
+    """A chat turn that accepts the user's notes while it runs (steering.py).
+
+    Whatever it never read is announced as missed when it ends, and the
+    client sends each as a follow-up message instead."""
+    turn_id = job["turn_id"]
+    steering.open_turn(turn_id)
+    try:
+        Scheduler._run_chat(self, job)
+    finally:
+        missed = steering.close(turn_id)
+        if missed:
+            try:
+                conversation_id = json.loads(job["payload"]).get("conversation_id")
+                for note in missed:
+                    bus.emit("turn.note", {"note_id": note["id"], "text": note["text"],
+                                           "status": "missed"},
+                             conversation_id=conversation_id, turn_id=turn_id)
+            except Exception:                           # noqa: BLE001 — a deleted chat has nowhere to say it
+                _routing_log.debug("turn %s: missed notes not announced", turn_id, exc_info=True)
+
+
 HANDLERS: dict[str, object] = {
-    "chat.reply": Scheduler._run_chat,
+    "chat.reply": _run_chat_taking_notes,
 }
 
 
