@@ -282,6 +282,15 @@ POSITIVE_NAMES = [
     "Tariq", "Yasmin", "Rania", "Mehmet", "Elif", "Bilal", "Sana", "Ritu", "Anil",
     "Sunil", "Rekha", "Geeta", "Mahesh", "Ramesh", "Suresh", "Kumar", "Vani",
     "Madhavi", "Lalitha", "Revathi", "Murali", "Balaji", "Subbu", "Chitra",
+    # Round 3. Round 2 still leaked bench_scrubber's lowercase "wei", "mei",
+    # "ingrid" and "kwame": short or non-English names, which in lowercase look
+    # like the romanised words the adapter learned to leave alone. Names of the
+    # same kinds — never those four, which bench_scrubber measures — so the
+    # model learns the class rather than the benchmark.
+    "Jun", "Lei", "Hao", "Yan", "Ling", "Fang", "Jie", "Xin", "Bao", "Qing", "Tao",
+    "Hui", "Kofi", "Ama", "Kwesi", "Adwoa", "Chidi", "Emeka", "Zola", "Sipho",
+    "Nia", "Femi", "Astrid", "Sigrid", "Lars", "Henrik", "Freya", "Anneli", "Mats",
+    "Solveig", "Yusuf", "Layla", "Hamza", "Samir", "Nadia", "Rui", "Ines", "Tiago",
 ]
 
 NAME_TEMPLATES = {
@@ -343,6 +352,13 @@ LOWERCASE_NAME_TEMPLATES = {
         "{n} asked whether {n}'s laptop got fixed",
         "{G} {n}, {n} here again",
         "ping {n}, {n} knows the password reset flow",
+        # English chat lines, lowercase, the name first — the shape that leaked.
+        "{n} texted me just now",
+        "{n} emailed me the slides.",
+        "{n} replied to the thread.",
+        "{n} messaged me. {n} is stuck on the build.",
+        "{n} rang back. then {n} sent the file.",
+        "{n} left a voicemail",
     ],
     "eval": [
         "{n} is on leave",

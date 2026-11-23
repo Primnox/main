@@ -348,7 +348,7 @@ def main() -> int:
     ap.add_argument("--eval-translit", type=int, default=300, help="held-out source rows per script")
     ap.add_argument("--replay-en", type=int, default=3000)
     ap.add_argument("--replay-other", type=int, default=400, help="per non-English replay language")
-    ap.add_argument("--replay-lower", type=int, default=1500,
+    ap.add_argument("--replay-lower", type=int, default=3000,
                     help="lowercased English replay rows, labelled from the cased original")
     ap.add_argument("--eval-en", type=int, default=400)
     ap.add_argument("--eval-other", type=int, default=100)

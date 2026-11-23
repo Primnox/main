@@ -2137,224 +2137,268 @@
 {"text": "Aditya didi ne approve kar diya", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Aditya"}
 {"text": "aditya thinks aditya can finish it", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 14, "end": 20, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Aditya"}
 {"text": "aditya sent a voice note", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Aditya"}
-{"text": "ishaan here, can you help?", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Ishaan"}
-{"text": "forward this to ishaan please", "spans": [{"start": 16, "end": 22, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Ishaan"}
-{"text": "Ishaan didi ne approve kar diya", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Ishaan"}
-{"text": "ishaan is out sick, ping someone else", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Ishaan"}
-{"text": "ishaan and sakura reviewed it", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 11, "end": 17, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Ishaan"}
+{"text": "forward this to Ishaan please", "spans": [{"start": 16, "end": 22, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Ishaan"}
+{"text": "chhan ishaan! long time", "spans": [{"start": 6, "end": 12, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Ishaan"}
+{"text": "Ishaan is out sick, ping someone else", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Ishaan"}
+{"text": "ishaan didi ne approve kar diya", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Ishaan"}
+{"text": "ishaan and tao reviewed it", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 11, "end": 14, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Ishaan"}
 {"text": "ishaan se pooch ke batao", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Ishaan"}
-{"text": "Neha said the demo went well", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Neha"}
+{"text": "neha said the demo went well", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Neha"}
+{"text": "maraming salamat neha! long time", "spans": [{"start": 17, "end": 21, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Neha"}
 {"text": "neha here, can you help?", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Neha"}
-{"text": "prego Neha! long time", "spans": [{"start": 6, "end": 10, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Neha"}
-{"text": "I'm Neha, nice to meet you", "spans": [{"start": 4, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Neha"}
+{"text": "forward this to Neha please", "spans": [{"start": 16, "end": 20, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Neha"}
+{"text": "neha thinks neha can finish it", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}, {"start": 12, "end": 16, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Neha"}
 {"text": "neha sent a voice note", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Neha"}
-{"text": "neha se pooch ke batao", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Neha"}
-{"text": "Karthik is out sick, ping someone else", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Karthik"}
-{"text": "Karthik didi ne approve kar diya", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Karthik"}
-{"text": "karthik se baat karke batata hoon", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Karthik"}
-{"text": "macha Karthik! long time", "spans": [{"start": 6, "end": 13, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Karthik"}
-{"text": "karthik se pooch ke batao", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Karthik"}
+{"text": "karthik here, can you help?", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Karthik"}
+{"text": "forward this to Karthik please", "spans": [{"start": 16, "end": 23, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Karthik"}
+{"text": "I'm Karthik, nice to meet you", "spans": [{"start": 4, "end": 11, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Karthik"}
+{"text": "Karthik said the demo went well", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Karthik"}
 {"text": "karthik thinks karthik can finish it", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}, {"start": 15, "end": 22, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Karthik"}
-{"text": "lakshmi is out sick, ping someone else", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Lakshmi"}
-{"text": "lakshmi se baat karke batata hoon", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Lakshmi"}
-{"text": "lakshmi here, can you help?", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Lakshmi"}
-{"text": "aniyo Lakshmi! long time", "spans": [{"start": 6, "end": 13, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Lakshmi"}
-{"text": "lakshmi is on leave", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Lakshmi"}
-{"text": "lakshmi sent a voice note", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Lakshmi"}
+{"text": "karthik se pooch ke batao", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Karthik"}
+{"text": "Lakshmi said the demo went well", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Lakshmi"}
+{"text": "Lakshmi se baat karke batata hoon", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Lakshmi"}
+{"text": "qué tal Lakshmi! long time", "spans": [{"start": 8, "end": 15, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Lakshmi"}
+{"text": "forward this to Lakshmi please", "spans": [{"start": 16, "end": 23, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Lakshmi"}
+{"text": "lakshmi and sipho reviewed it", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}, {"start": 12, "end": 17, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Lakshmi"}
+{"text": "lakshmi se pooch ke batao", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Lakshmi"}
+{"text": "venkat didi ne approve kar diya", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Venkat"}
+{"text": "Venkat said the demo went well", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Venkat"}
 {"text": "venkat here, can you help?", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Venkat"}
-{"text": "venkat se baat karke batata hoon", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Venkat"}
-{"text": "venkat said the demo went well", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Venkat"}
-{"text": "venkat is out sick, ping someone else", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Venkat"}
+{"text": "Venkat se baat karke batata hoon", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Venkat"}
+{"text": "venkat and karthik reviewed it", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 11, "end": 18, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Venkat"}
 {"text": "venkat se pooch ke batao", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Venkat"}
-{"text": "venkat thinks venkat can finish it", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 14, "end": 20, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Venkat"}
-{"text": "divya here, can you help?", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Divya"}
-{"text": "majama Divya! long time", "spans": [{"start": 7, "end": 12, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Divya"}
-{"text": "Divya se baat karke batata hoon", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Divya"}
-{"text": "forward this to divya please", "spans": [{"start": 16, "end": 21, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Divya"}
-{"text": "divya thinks divya can finish it", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}, {"start": 13, "end": 18, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Divya"}
-{"text": "divya sent a voice note", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Divya"}
-{"text": "majama Harsha! long time", "spans": [{"start": 7, "end": 13, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Harsha"}
-{"text": "harsha is out sick, ping someone else", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Harsha"}
+{"text": "divya didi ne approve kar diya", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Divya"}
+{"text": "I'm divya, nice to meet you", "spans": [{"start": 4, "end": 9, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Divya"}
+{"text": "divya said the demo went well", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Divya"}
+{"text": "divya is out sick, ping someone else", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Divya"}
+{"text": "divya se pooch ke batao", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Divya"}
+{"text": "divya and mo reviewed it", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}, {"start": 10, "end": 12, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Divya"}
 {"text": "I'm Harsha, nice to meet you", "spans": [{"start": 4, "end": 10, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Harsha"}
-{"text": "Harsha said the demo went well", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Harsha"}
-{"text": "harsha and ishaan reviewed it", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 11, "end": 17, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Harsha"}
-{"text": "harsha is on leave", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Harsha"}
-{"text": "nikhil here, can you help?", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Nikhil"}
-{"text": "nikhil se baat karke batata hoon", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Nikhil"}
-{"text": "bhaiya nikhil! long time", "spans": [{"start": 7, "end": 13, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Nikhil"}
+{"text": "Harsha is out sick, ping someone else", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Harsha"}
+{"text": "harsha didi ne approve kar diya", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Harsha"}
+{"text": "harsha here, can you help?", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Harsha"}
+{"text": "harsha sent a voice note", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Harsha"}
+{"text": "harsha se pooch ke batao", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Harsha"}
 {"text": "Nikhil didi ne approve kar diya", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Nikhil"}
-{"text": "nikhil and arnav reviewed it", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 11, "end": 16, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Nikhil"}
+{"text": "nikhil here, can you help?", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Nikhil"}
+{"text": "nikhil is out sick, ping someone else", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Nikhil"}
+{"text": "forward this to Nikhil please", "spans": [{"start": 16, "end": 22, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Nikhil"}
 {"text": "nikhil is on leave", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Nikhil"}
-{"text": "arnav here, can you help?", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Arnav"}
-{"text": "I'm arnav, nice to meet you", "spans": [{"start": 4, "end": 9, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Arnav"}
+{"text": "nikhil se pooch ke batao", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Nikhil"}
+{"text": "Arnav said the demo went well", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Arnav"}
+{"text": "Arnav didi ne approve kar diya", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Arnav"}
+{"text": "mai pen rai arnav! long time", "spans": [{"start": 12, "end": 17, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Arnav"}
 {"text": "Arnav se baat karke batata hoon", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Arnav"}
-{"text": "arnav said the demo went well", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Arnav"}
-{"text": "arnav and murali reviewed it", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}, {"start": 10, "end": 16, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Arnav"}
 {"text": "arnav thinks arnav can finish it", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}, {"start": 13, "end": 18, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Arnav"}
-{"text": "forward this to Gaurav please", "spans": [{"start": 16, "end": 22, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Gaurav"}
-{"text": "gaurav here, can you help?", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Gaurav"}
-{"text": "gaurav is out sick, ping someone else", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Gaurav"}
-{"text": "Gaurav se baat karke batata hoon", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Gaurav"}
-{"text": "gaurav se pooch ke batao", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Gaurav"}
-{"text": "gaurav and suresh reviewed it", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 11, "end": 17, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Gaurav"}
-{"text": "Zoya didi ne approve kar diya", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Zoya"}
-{"text": "zoya here, can you help?", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Zoya"}
+{"text": "arnav se pooch ke batao", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Arnav"}
+{"text": "gaurav didi ne approve kar diya", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Gaurav"}
+{"text": "Gaurav said the demo went well", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Gaurav"}
+{"text": "Gaurav is out sick, ping someone else", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Gaurav"}
+{"text": "chaliye Gaurav! long time", "spans": [{"start": 8, "end": 14, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Gaurav"}
+{"text": "gaurav and neha reviewed it", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 11, "end": 15, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Gaurav"}
+{"text": "gaurav thinks gaurav can finish it", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 14, "end": 20, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Gaurav"}
+{"text": "Zoya se baat karke batata hoon", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Zoya"}
+{"text": "I'm Zoya, nice to meet you", "spans": [{"start": 4, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Zoya"}
 {"text": "forward this to Zoya please", "spans": [{"start": 16, "end": 20, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Zoya"}
-{"text": "Zoya is out sick, ping someone else", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Zoya"}
-{"text": "zoya thinks zoya can finish it", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}, {"start": 12, "end": 16, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Zoya"}
-{"text": "zoya is on leave", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Zoya"}
-{"text": "I'm Manpreet, nice to meet you", "spans": [{"start": 4, "end": 12, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Manpreet"}
-{"text": "manpreet didi ne approve kar diya", "spans": [{"start": 0, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Manpreet"}
-{"text": "Manpreet said the demo went well", "spans": [{"start": 0, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Manpreet"}
+{"text": "sayonara Zoya! long time", "spans": [{"start": 9, "end": 13, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Zoya"}
+{"text": "zoya sent a voice note", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Zoya"}
+{"text": "zoya and ishaan reviewed it", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}, {"start": 9, "end": 15, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Zoya"}
+{"text": "Manpreet se baat karke batata hoon", "spans": [{"start": 0, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Manpreet"}
 {"text": "forward this to Manpreet please", "spans": [{"start": 16, "end": 24, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Manpreet"}
-{"text": "manpreet thinks manpreet can finish it", "spans": [{"start": 0, "end": 8, "label": "FIRSTNAME"}, {"start": 16, "end": 24, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Manpreet"}
-{"text": "manpreet sent a voice note", "spans": [{"start": 0, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Manpreet"}
-{"text": "sakura here, can you help?", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Sakura"}
-{"text": "forward this to sakura please", "spans": [{"start": 16, "end": 22, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Sakura"}
-{"text": "sakura is out sick, ping someone else", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Sakura"}
-{"text": "Sakura se baat karke batata hoon", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Sakura"}
+{"text": "I'm Manpreet, nice to meet you", "spans": [{"start": 4, "end": 12, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Manpreet"}
+{"text": "manpreet is out sick, ping someone else", "spans": [{"start": 0, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Manpreet"}
+{"text": "manpreet se pooch ke batao", "spans": [{"start": 0, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Manpreet"}
+{"text": "manpreet is on leave", "spans": [{"start": 0, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Manpreet"}
+{"text": "avunu Sakura! long time", "spans": [{"start": 6, "end": 12, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Sakura"}
+{"text": "sakura didi ne approve kar diya", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Sakura"}
+{"text": "forward this to Sakura please", "spans": [{"start": 16, "end": 22, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Sakura"}
+{"text": "sakura said the demo went well", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Sakura"}
+{"text": "sakura is on leave", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Sakura"}
 {"text": "sakura se pooch ke batao", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Sakura"}
-{"text": "sakura sent a voice note", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Sakura"}
-{"text": "forward this to Eva please", "spans": [{"start": 16, "end": 19, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Eva"}
-{"text": "Eva se baat karke batata hoon", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Eva"}
+{"text": "Eva is out sick, ping someone else", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Eva"}
 {"text": "I'm Eva, nice to meet you", "spans": [{"start": 4, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Eva"}
-{"text": "Eva didi ne approve kar diya", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Eva"}
-{"text": "eva thinks eva can finish it", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 11, "end": 14, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Eva"}
+{"text": "forward this to Eva please", "spans": [{"start": 16, "end": 19, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Eva"}
+{"text": "eva here, can you help?", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Eva"}
 {"text": "eva se pooch ke batao", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Eva"}
+{"text": "eva and sipho reviewed it", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 8, "end": 13, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Eva"}
+{"text": "mo is out sick, ping someone else", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Mo"}
 {"text": "mo here, can you help?", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Mo"}
-{"text": "Mo didi ne approve kar diya", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Mo"}
-{"text": "Mo said the demo went well", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Mo"}
-{"text": "I'm Mo, nice to meet you", "spans": [{"start": 4, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Mo"}
+{"text": "mo said the demo went well", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Mo"}
+{"text": "mo didi ne approve kar diya", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Mo"}
 {"text": "mo se pooch ke batao", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Mo"}
-{"text": "mo and venkat reviewed it", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}, {"start": 7, "end": 13, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Mo"}
-{"text": "I'm Yu, nice to meet you", "spans": [{"start": 4, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Yu"}
-{"text": "forward this to Yu please", "spans": [{"start": 16, "end": 18, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Yu"}
+{"text": "mo and leo reviewed it", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}, {"start": 7, "end": 10, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Mo"}
 {"text": "Yu said the demo went well", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Yu"}
-{"text": "Yu didi ne approve kar diya", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Yu"}
+{"text": "yu didi ne approve kar diya", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Yu"}
+{"text": "Yu is out sick, ping someone else", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Yu"}
+{"text": "Yu se baat karke batata hoon", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Yu"}
 {"text": "yu is on leave", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Yu"}
-{"text": "yu se pooch ke batao", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Yu"}
-{"text": "Lu said the demo went well", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Lu"}
-{"text": "kolay gelsin Lu! long time", "spans": [{"start": 13, "end": 15, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Lu"}
+{"text": "yu sent a voice note", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Yu"}
+{"text": "lu said the demo went well", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Lu"}
+{"text": "lu se baat karke batata hoon", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Lu"}
+{"text": "lu here, can you help?", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Lu"}
 {"text": "Lu didi ne approve kar diya", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Lu"}
-{"text": "Lu is out sick, ping someone else", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Lu"}
 {"text": "lu is on leave", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Lu"}
 {"text": "lu se pooch ke batao", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Lu"}
-{"text": "ola is out sick, ping someone else", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ola"}
 {"text": "Ola se baat karke batata hoon", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ola"}
-{"text": "I'm ola, nice to meet you", "spans": [{"start": 4, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ola"}
+{"text": "Ola is out sick, ping someone else", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ola"}
 {"text": "forward this to Ola please", "spans": [{"start": 16, "end": 19, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ola"}
-{"text": "ola sent a voice note", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Ola"}
-{"text": "ola and karthik reviewed it", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 8, "end": 15, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Ola"}
-{"text": "uma here, can you help?", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Uma"}
-{"text": "Uma se baat karke batata hoon", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Uma"}
-{"text": "uma is out sick, ping someone else", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Uma"}
-{"text": "Uma didi ne approve kar diya", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Uma"}
-{"text": "uma is on leave", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Uma"}
-{"text": "uma se pooch ke batao", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Uma"}
-{"text": "forward this to Ira please", "spans": [{"start": 16, "end": 19, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ira"}
-{"text": "Ira is out sick, ping someone else", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ira"}
-{"text": "Ira didi ne approve kar diya", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ira"}
+{"text": "I'm Ola, nice to meet you", "spans": [{"start": 4, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ola"}
+{"text": "ola thinks ola can finish it", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 11, "end": 14, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Ola"}
+{"text": "ola is on leave", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Ola"}
+{"text": "forward this to uma please", "spans": [{"start": 16, "end": 19, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Uma"}
+{"text": "Uma is out sick, ping someone else", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Uma"}
+{"text": "I'm uma, nice to meet you", "spans": [{"start": 4, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Uma"}
+{"text": "Uma said the demo went well", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Uma"}
+{"text": "uma and aditya reviewed it", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 8, "end": 14, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Uma"}
+{"text": "uma sent a voice note", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Uma"}
 {"text": "ira here, can you help?", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ira"}
-{"text": "ira se pooch ke batao", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Ira"}
+{"text": "Ira se baat karke batata hoon", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ira"}
+{"text": "ira is out sick, ping someone else", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ira"}
+{"text": "Ira didi ne approve kar diya", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ira"}
 {"text": "ira is on leave", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Ira"}
-{"text": "g'day Ava! long time", "spans": [{"start": 6, "end": 9, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ava"}
-{"text": "ava here, can you help?", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ava"}
+{"text": "ira se pooch ke batao", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Ira"}
 {"text": "forward this to Ava please", "spans": [{"start": 16, "end": 19, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ava"}
-{"text": "Ava se baat karke batata hoon", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ava"}
+{"text": "Ava is out sick, ping someone else", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ava"}
+{"text": "Ava didi ne approve kar diya", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ava"}
+{"text": "ava here, can you help?", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Ava"}
+{"text": "ava se pooch ke batao", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Ava"}
 {"text": "ava is on leave", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Ava"}
-{"text": "ava thinks ava can finish it", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 11, "end": 14, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Ava"}
-{"text": "Leo is out sick, ping someone else", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Leo"}
-{"text": "chaliye Leo! long time", "spans": [{"start": 8, "end": 11, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Leo"}
-{"text": "leo said the demo went well", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Leo"}
+{"text": "g'day Leo! long time", "spans": [{"start": 6, "end": 9, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Leo"}
 {"text": "leo here, can you help?", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Leo"}
-{"text": "leo and murali reviewed it", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 8, "end": 14, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Leo"}
-{"text": "leo sent a voice note", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Leo"}
-{"text": "zia is out sick, ping someone else", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Zia"}
-{"text": "I'm Zia, nice to meet you", "spans": [{"start": 4, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Zia"}
-{"text": "Zia said the demo went well", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Zia"}
-{"text": "forward this to zia please", "spans": [{"start": 16, "end": 19, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Zia"}
-{"text": "zia thinks zia can finish it", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 11, "end": 14, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Zia"}
-{"text": "zia se pooch ke batao", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Zia"}
-{"text": "Thandiwe se baat karke batata hoon", "spans": [{"start": 0, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Thandiwe"}
+{"text": "forward this to Leo please", "spans": [{"start": 16, "end": 19, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Leo"}
+{"text": "Leo se baat karke batata hoon", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Leo"}
+{"text": "leo is on leave", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Leo"}
+{"text": "leo thinks leo can finish it", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 11, "end": 14, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Leo"}
+{"text": "Zia is out sick, ping someone else", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Zia"}
+{"text": "chaliye Zia! long time", "spans": [{"start": 8, "end": 11, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Zia"}
+{"text": "zia said the demo went well", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Zia"}
+{"text": "zia here, can you help?", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Zia"}
+{"text": "zia and murali reviewed it", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 8, "end": 14, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Zia"}
+{"text": "zia sent a voice note", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Zia"}
+{"text": "thandiwe is out sick, ping someone else", "spans": [{"start": 0, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Thandiwe"}
+{"text": "I'm Thandiwe, nice to meet you", "spans": [{"start": 4, "end": 12, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Thandiwe"}
 {"text": "Thandiwe said the demo went well", "spans": [{"start": 0, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Thandiwe"}
-{"text": "forward this to Thandiwe please", "spans": [{"start": 16, "end": 24, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Thandiwe"}
-{"text": "thandiwe here, can you help?", "spans": [{"start": 0, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Thandiwe"}
+{"text": "forward this to thandiwe please", "spans": [{"start": 16, "end": 24, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Thandiwe"}
+{"text": "thandiwe thinks thandiwe can finish it", "spans": [{"start": 0, "end": 8, "label": "FIRSTNAME"}, {"start": 16, "end": 24, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Thandiwe"}
 {"text": "thandiwe se pooch ke batao", "spans": [{"start": 0, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Thandiwe"}
-{"text": "thandiwe sent a voice note", "spans": [{"start": 0, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Thandiwe"}
-{"text": "inès here, can you help?", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Inès"}
 {"text": "Inès se baat karke batata hoon", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Inès"}
-{"text": "I'm Inès, nice to meet you", "spans": [{"start": 4, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Inès"}
-{"text": "forward this to inès please", "spans": [{"start": 16, "end": 20, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Inès"}
-{"text": "inès thinks inès can finish it", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}, {"start": 12, "end": 16, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Inès"}
-{"text": "inès is on leave", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Inès"}
-{"text": "tariq said the demo went well", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Tariq"}
-{"text": "Tariq is out sick, ping someone else", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Tariq"}
-{"text": "achla Tariq! long time", "spans": [{"start": 6, "end": 11, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Tariq"}
+{"text": "Inès said the demo went well", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Inès"}
+{"text": "forward this to Inès please", "spans": [{"start": 16, "end": 20, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Inès"}
+{"text": "inès here, can you help?", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Inès"}
+{"text": "inès se pooch ke batao", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Inès"}
+{"text": "inès sent a voice note", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Inès"}
+{"text": "tariq here, can you help?", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Tariq"}
 {"text": "Tariq se baat karke batata hoon", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Tariq"}
+{"text": "I'm Tariq, nice to meet you", "spans": [{"start": 4, "end": 9, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Tariq"}
+{"text": "forward this to tariq please", "spans": [{"start": 16, "end": 21, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Tariq"}
 {"text": "tariq thinks tariq can finish it", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}, {"start": 13, "end": 18, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Tariq"}
-{"text": "tariq and aniketh reviewed it", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}, {"start": 10, "end": 17, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Tariq"}
-{"text": "I'm Yasmin, nice to meet you", "spans": [{"start": 4, "end": 10, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Yasmin"}
-{"text": "Yasmin didi ne approve kar diya", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Yasmin"}
-{"text": "forward this to Yasmin please", "spans": [{"start": 16, "end": 22, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Yasmin"}
+{"text": "tariq is on leave", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Tariq"}
+{"text": "yasmin said the demo went well", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Yasmin"}
+{"text": "Yasmin is out sick, ping someone else", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Yasmin"}
+{"text": "achla Yasmin! long time", "spans": [{"start": 6, "end": 12, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Yasmin"}
 {"text": "Yasmin se baat karke batata hoon", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Yasmin"}
-{"text": "yasmin se pooch ke batao", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Yasmin"}
-{"text": "yasmin and murali reviewed it", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 11, "end": 17, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Yasmin"}
-{"text": "forward this to Elif please", "spans": [{"start": 16, "end": 20, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Elif"}
-{"text": "Elif is out sick, ping someone else", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Elif"}
+{"text": "yasmin thinks yasmin can finish it", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 14, "end": 20, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Yasmin"}
+{"text": "yasmin and aniketh reviewed it", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 11, "end": 18, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Yasmin"}
 {"text": "I'm Elif, nice to meet you", "spans": [{"start": 4, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Elif"}
+{"text": "Elif didi ne approve kar diya", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Elif"}
+{"text": "forward this to Elif please", "spans": [{"start": 16, "end": 20, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Elif"}
 {"text": "Elif se baat karke batata hoon", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Elif"}
-{"text": "elif sent a voice note", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Elif"}
-{"text": "elif is on leave", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Elif"}
+{"text": "elif se pooch ke batao", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Elif"}
+{"text": "elif and murali reviewed it", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}, {"start": 9, "end": 15, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Elif"}
+{"text": "forward this to Rekha please", "spans": [{"start": 16, "end": 21, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Rekha"}
 {"text": "Rekha is out sick, ping someone else", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Rekha"}
-{"text": "Rekha didi ne approve kar diya", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Rekha"}
-{"text": "rekha here, can you help?", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Rekha"}
+{"text": "I'm Rekha, nice to meet you", "spans": [{"start": 4, "end": 9, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Rekha"}
 {"text": "Rekha se baat karke batata hoon", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Rekha"}
+{"text": "rekha sent a voice note", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Rekha"}
 {"text": "rekha is on leave", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Rekha"}
-{"text": "rekha and ava reviewed it", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}, {"start": 10, "end": 13, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Rekha"}
-{"text": "dude suresh! long time", "spans": [{"start": 5, "end": 11, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Suresh"}
-{"text": "forward this to Suresh please", "spans": [{"start": 16, "end": 22, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Suresh"}
-{"text": "suresh didi ne approve kar diya", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Suresh"}
 {"text": "Suresh is out sick, ping someone else", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Suresh"}
-{"text": "suresh sent a voice note", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Suresh"}
-{"text": "suresh se pooch ke batao", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Suresh"}
-{"text": "aiya Murali! long time", "spans": [{"start": 5, "end": 11, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Murali"}
-{"text": "I'm murali, nice to meet you", "spans": [{"start": 4, "end": 10, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Murali"}
-{"text": "murali said the demo went well", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Murali"}
-{"text": "Murali se baat karke batata hoon", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Murali"}
-{"text": "murali thinks murali can finish it", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 14, "end": 20, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Murali"}
+{"text": "Suresh didi ne approve kar diya", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Suresh"}
+{"text": "suresh here, can you help?", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Suresh"}
+{"text": "Suresh se baat karke batata hoon", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Suresh"}
+{"text": "suresh is on leave", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Suresh"}
+{"text": "suresh and ava reviewed it", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 11, "end": 14, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Suresh"}
+{"text": "hwaiting murali! long time", "spans": [{"start": 9, "end": 15, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Murali"}
+{"text": "forward this to Murali please", "spans": [{"start": 16, "end": 22, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Murali"}
+{"text": "murali didi ne approve kar diya", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Murali"}
+{"text": "Murali is out sick, ping someone else", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Murali"}
 {"text": "murali sent a voice note", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Murali"}
-{"text": "Patna wale office mein Sakura se milo", "spans": [{"start": 0, "end": 5, "label": "CITY"}, {"start": 23, "end": 29, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "mujhe 81794 55438 pe message karo", "spans": [{"start": 6, "end": 17, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Tirupati wale office mein Suresh se milo", "spans": [{"start": 0, "end": 8, "label": "CITY"}, {"start": 26, "end": 32, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "hum log Nashik shift ho rahe hain", "spans": [{"start": 8, "end": 14, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "mujhe 65835 77945 pe message karo", "spans": [{"start": 6, "end": 17, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Eva ka email eva@example.org hai", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 13, "end": 28, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Divya ka email divya63@example.org hai", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}, {"start": 15, "end": 34, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "hum log Mysuru shift ho rahe hain", "spans": [{"start": 8, "end": 14, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Yasmin ka email yasmin27@example.net hai", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 16, "end": 36, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "suresh82@example.net pe details bhej dena", "spans": [{"start": 0, "end": 20, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "ira.r@mail.example.com pe details bhej dena", "spans": [{"start": 0, "end": 22, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "yasmin.k@example.org pe details bhej dena", "spans": [{"start": 0, "end": 20, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "murali se pooch ke batao", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Murali"}
+{"text": "aiya Hao! long time", "spans": [{"start": 5, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Hao"}
+{"text": "I'm hao, nice to meet you", "spans": [{"start": 4, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Hao"}
+{"text": "hao said the demo went well", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Hao"}
+{"text": "Hao se baat karke batata hoon", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Hao"}
+{"text": "hao thinks hao can finish it", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 11, "end": 14, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Hao"}
+{"text": "hao sent a voice note", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Hao"}
+{"text": "forward this to Ling please", "spans": [{"start": 16, "end": 20, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Ling"}
+{"text": "Ling said the demo went well", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Ling"}
+{"text": "ling didi ne approve kar diya", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Ling"}
+{"text": "Ling is out sick, ping someone else", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Ling"}
+{"text": "ling se pooch ke batao", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Ling"}
+{"text": "ling and murali reviewed it", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}, {"start": 9, "end": 15, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Ling"}
+{"text": "Fang didi ne approve kar diya", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Fang"}
+{"text": "bhaiya Fang! long time", "spans": [{"start": 7, "end": 11, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Fang"}
+{"text": "Fang said the demo went well", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Fang"}
+{"text": "I'm Fang, nice to meet you", "spans": [{"start": 4, "end": 8, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Fang"}
+{"text": "fang is on leave", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Fang"}
+{"text": "fang thinks fang can finish it", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}, {"start": 12, "end": 16, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Fang"}
+{"text": "forward this to Tao please", "spans": [{"start": 16, "end": 19, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Tao"}
+{"text": "jinjja Tao! long time", "spans": [{"start": 7, "end": 10, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Tao"}
+{"text": "Tao se baat karke batata hoon", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Tao"}
+{"text": "tao said the demo went well", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Tao"}
+{"text": "tao se pooch ke batao", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Tao"}
+{"text": "tao thinks tao can finish it", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 11, "end": 14, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Tao"}
+{"text": "Sipho is out sick, ping someone else", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Sipho"}
+{"text": "Sipho didi ne approve kar diya", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Sipho"}
+{"text": "Sipho se baat karke batata hoon", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Sipho"}
+{"text": "forward this to Sipho please", "spans": [{"start": 16, "end": 21, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Sipho"}
+{"text": "sipho se pooch ke batao", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Sipho"}
+{"text": "sipho sent a voice note", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Sipho"}
+{"text": "Nia se baat karke batata hoon", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Nia"}
+{"text": "houdu Nia! long time", "spans": [{"start": 6, "end": 9, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Nia"}
+{"text": "nia said the demo went well", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Nia"}
+{"text": "I'm Nia, nice to meet you", "spans": [{"start": 4, "end": 7, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Nia"}
+{"text": "nia and mo reviewed it", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 8, "end": 10, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Nia"}
+{"text": "nia is on leave", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Nia"}
+{"text": "salaam Freya! long time", "spans": [{"start": 7, "end": 12, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Freya"}
+{"text": "forward this to Freya please", "spans": [{"start": 16, "end": 21, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Freya"}
+{"text": "Freya said the demo went well", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Freya"}
+{"text": "freya here, can you help?", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "name", "target": "Freya"}
+{"text": "freya thinks freya can finish it", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}, {"start": 13, "end": 18, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Freya"}
+{"text": "freya is on leave", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Freya"}
+{"text": "Rui didi ne approve kar diya", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Rui"}
+{"text": "yassou Rui! long time", "spans": [{"start": 7, "end": 10, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Rui"}
+{"text": "Rui is out sick, ping someone else", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Rui"}
+{"text": "forward this to rui please", "spans": [{"start": 16, "end": 19, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "short_name", "target": "Rui"}
+{"text": "rui is on leave", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Rui"}
+{"text": "rui sent a voice note", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}], "kind": "name_positive", "group": "lowercase_name", "target": "Rui"}
+{"text": "Patna wale office mein Murali se milo", "spans": [{"start": 0, "end": 5, "label": "CITY"}, {"start": 23, "end": 29, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "mujhe +91-6611291629 pe message karo", "spans": [{"start": 6, "end": 20, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Ola ka email ola@mail.example.com hai", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 13, "end": 33, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "ishaan.work@mail.example.com pe details bhej dena", "spans": [{"start": 0, "end": 28, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "mo.work@mail.example.com pe details bhej dena", "spans": [{"start": 0, "end": 24, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Kolkata wale office mein Tao se milo", "spans": [{"start": 0, "end": 7, "label": "CITY"}, {"start": 25, "end": 28, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "hum log Patna shift ho rahe hain", "spans": [{"start": 8, "end": 13, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "hum log Mysuru shift ho rahe hain", "spans": [{"start": 8, "end": 14, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Tariq ka email tariq@example.com hai", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}, {"start": 15, "end": 32, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "hum log Ranchi shift ho rahe hain", "spans": [{"start": 8, "end": 14, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "mujhe 69320 59754 pe message karo", "spans": [{"start": 6, "end": 17, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "mujhe 91674 13444 pe message karo", "spans": [{"start": 6, "end": 17, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "murali@mail.example.com pe details bhej dena", "spans": [{"start": 0, "end": 23, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Ishaan ka email ishaan13@example.net hai", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 16, "end": 36, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Ola ka email ola@example.com hai", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 13, "end": 28, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "aniketh.s@example.org pe details bhej dena", "spans": [{"start": 0, "end": 21, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "lu.dev@example.com pe details bhej dena", "spans": [{"start": 0, "end": 18, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "harsha.r@example.net pe details bhej dena", "spans": [{"start": 0, "end": 20, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Patna wale office mein Harsha se milo", "spans": [{"start": 0, "end": 5, "label": "CITY"}, {"start": 23, "end": 29, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "aniketh50@mail.example.com pe details bhej dena", "spans": [{"start": 0, "end": 26, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Suresh ka email suresh@example.org hai", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 16, "end": 34, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Kolkata wale office mein Ishaan se milo", "spans": [{"start": 0, "end": 7, "label": "CITY"}, {"start": 25, "end": 31, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "sipho@example.net pe details bhej dena", "spans": [{"start": 0, "end": 17, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "hum log Patna shift ho rahe hain", "spans": [{"start": 8, "end": 13, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "hum log Kolkata shift ho rahe hain", "spans": [{"start": 8, "end": 15, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "yu@mail.example.com pe details bhej dena", "spans": [{"start": 0, "end": 19, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "rui@mail.example.com pe details bhej dena", "spans": [{"start": 0, "end": 20, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "Pune wale office mein Manpreet se milo", "spans": [{"start": 0, "end": 4, "label": "CITY"}, {"start": 22, "end": 30, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Lakshmi ka email lakshmi65@example.net hai", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}, {"start": 17, "end": 38, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Nia ka email nia14@example.net hai", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 13, "end": 30, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "Udaipur wale office mein Mo se milo", "spans": [{"start": 0, "end": 7, "label": "CITY"}, {"start": 25, "end": 27, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "mujhe +91 84535 98471 pe message karo", "spans": [{"start": 6, "end": 21, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "Suresh ka email suresh.r@example.net hai", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 16, "end": 36, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "manpreet@mail.example.com pe details bhej dena", "spans": [{"start": 0, "end": 25, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "venkat25@mail.example.com pe details bhej dena", "spans": [{"start": 0, "end": 25, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "mujhe 8283908370 pe message karo", "spans": [{"start": 6, "end": 16, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Pune wale office mein Arnav se milo", "spans": [{"start": 0, "end": 4, "label": "CITY"}, {"start": 22, "end": 27, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "mujhe 65283 90837 pe message karo", "spans": [{"start": 6, "end": 17, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Fang ka email fang65@example.net hai", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}, {"start": 14, "end": 32, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "mujhe +91 71015 43563 pe message karo", "spans": [{"start": 6, "end": 21, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "Harsha ka email harsha58@example.net hai", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 16, "end": 36, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "yu@example.net pe details bhej dena", "spans": [{"start": 0, "end": 14, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
@@ -2364,52 +2408,56 @@
 {"text": "Nashik wale office mein Zia se milo", "spans": [{"start": 0, "end": 6, "label": "CITY"}, {"start": 24, "end": 27, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "mujhe +91-7867871186 pe message karo", "spans": [{"start": 6, "end": 20, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "harsha92@example.org pe details bhej dena", "spans": [{"start": 0, "end": 20, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Zoya ka email zoya.r@example.org hai", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}, {"start": 14, "end": 32, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Ranchi wale office mein Neha se milo", "spans": [{"start": 0, "end": 6, "label": "CITY"}, {"start": 24, "end": 28, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Harsha ka email harsha@example.com hai", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 16, "end": 34, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Sakura ka email sakura@mail.example.com hai", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 16, "end": 39, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "venkat.work@example.com pe details bhej dena", "spans": [{"start": 0, "end": 23, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Fang ka email fang@example.com hai", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}, {"start": 14, "end": 30, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Kolkata wale office mein Nia se milo", "spans": [{"start": 0, "end": 7, "label": "CITY"}, {"start": 25, "end": 28, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Suresh ka email suresh.s@example.net hai", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 16, "end": 36, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "rui@example.org pe details bhej dena", "spans": [{"start": 0, "end": 15, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Nashik wale office mein Rui se milo", "spans": [{"start": 0, "end": 6, "label": "CITY"}, {"start": 24, "end": 27, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "lu91@example.org pe details bhej dena", "spans": [{"start": 0, "end": 16, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "mujhe 60804 15155 pe message karo", "spans": [{"start": 6, "end": 17, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Nashik wale office mein Aniketh se milo", "spans": [{"start": 0, "end": 6, "label": "CITY"}, {"start": 24, "end": 31, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Pune wale office mein Thandiwe se milo", "spans": [{"start": 0, "end": 4, "label": "CITY"}, {"start": 22, "end": 30, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Venkat ka email venkat79@example.net hai", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 16, "end": 36, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "divya.k@mail.example.com pe details bhej dena", "spans": [{"start": 0, "end": 24, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "aditya.work@example.org pe details bhej dena", "spans": [{"start": 0, "end": 23, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "mo23@example.net pe details bhej dena", "spans": [{"start": 0, "end": 16, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "tariq@example.com pe details bhej dena", "spans": [{"start": 0, "end": 17, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Ira ka email ira14@example.net hai", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 13, "end": 30, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "mujhe 72074 32649 pe message karo", "spans": [{"start": 6, "end": 17, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "hum log Ranchi shift ho rahe hain", "spans": [{"start": 8, "end": 14, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "mujhe 65580 60379 pe message karo", "spans": [{"start": 6, "end": 17, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "zoya.r@example.org pe details bhej dena", "spans": [{"start": 0, "end": 18, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "yu.s@example.com pe details bhej dena", "spans": [{"start": 0, "end": 16, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "hum log Patna shift ho rahe hain", "spans": [{"start": 8, "end": 13, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "mujhe 67549 73300 pe message karo", "spans": [{"start": 6, "end": 17, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Ranchi wale office mein Venkat se milo", "spans": [{"start": 0, "end": 6, "label": "CITY"}, {"start": 24, "end": 30, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "zoya@example.org pe details bhej dena", "spans": [{"start": 0, "end": 16, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Mo ka email mo.k@example.com hai", "spans": [{"start": 0, "end": 2, "label": "FIRSTNAME"}, {"start": 12, "end": 28, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Ranchi wale office mein Lakshmi se milo", "spans": [{"start": 0, "end": 6, "label": "CITY"}, {"start": 24, "end": 31, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "harsha.r@example.org pe details bhej dena", "spans": [{"start": 0, "end": 20, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "mujhe +91 67834 11400 pe message karo", "spans": [{"start": 6, "end": 21, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Ranchi wale office mein Harsha se milo", "spans": [{"start": 0, "end": 6, "label": "CITY"}, {"start": 24, "end": 30, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "mujhe 6452221528 pe message karo", "spans": [{"start": 6, "end": 16, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Nashik wale office mein Eva se milo", "spans": [{"start": 0, "end": 6, "label": "CITY"}, {"start": 24, "end": 27, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Nikhil ka email nikhil39@example.com hai", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 16, "end": 36, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "hum log Udaipur shift ho rahe hain", "spans": [{"start": 8, "end": 15, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "mujhe 64595 87003 pe message karo", "spans": [{"start": 6, "end": 17, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "hum log Nashik shift ho rahe hain", "spans": [{"start": 8, "end": 14, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "mujhe 8415363180 pe message karo", "spans": [{"start": 6, "end": 16, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Nashik wale office mein Yasmin se milo", "spans": [{"start": 0, "end": 6, "label": "CITY"}, {"start": 24, "end": 30, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "mujhe 7873109010 pe message karo", "spans": [{"start": 6, "end": 16, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "mujhe +91 80082 15359 pe message karo", "spans": [{"start": 6, "end": 21, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Mysuru wale office mein Lu se milo", "spans": [{"start": 0, "end": 6, "label": "CITY"}, {"start": 24, "end": 26, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "rui.r@example.com pe details bhej dena", "spans": [{"start": 0, "end": 17, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Yasmin ka email yasmin.s@example.com hai", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 16, "end": 36, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "mujhe 6415521895 pe message karo", "spans": [{"start": 6, "end": 16, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "hum log Pune shift ho rahe hain", "spans": [{"start": 8, "end": 12, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Pune wale office mein Fang se milo", "spans": [{"start": 0, "end": 4, "label": "CITY"}, {"start": 22, "end": 26, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Tirupati wale office mein Nikhil se milo", "spans": [{"start": 0, "end": 8, "label": "CITY"}, {"start": 26, "end": 32, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "mujhe +91 95976 04423 pe message karo", "spans": [{"start": 6, "end": 21, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "hum log Tirupati shift ho rahe hain", "spans": [{"start": 8, "end": 16, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Leo ka email leo64@example.org hai", "spans": [{"start": 0, "end": 3, "label": "FIRSTNAME"}, {"start": 13, "end": 30, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Patna wale office mein Zoya se milo", "spans": [{"start": 0, "end": 5, "label": "CITY"}, {"start": 23, "end": 27, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "hum log Tirupati shift ho rahe hain", "spans": [{"start": 8, "end": 16, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "suresh.dev@example.org pe details bhej dena", "spans": [{"start": 0, "end": 22, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Rekha ka email rekha@example.net hai", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}, {"start": 15, "end": 32, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Nashik wale office mein Gaurav se milo", "spans": [{"start": 0, "end": 6, "label": "CITY"}, {"start": 24, "end": 30, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Tariq ka email tariq86@example.net hai", "spans": [{"start": 0, "end": 5, "label": "FIRSTNAME"}, {"start": 15, "end": 34, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "mujhe +91-7493396538 pe message karo", "spans": [{"start": 6, "end": 20, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "lu@example.com pe details bhej dena", "spans": [{"start": 0, "end": 14, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "neha.s@example.com pe details bhej dena", "spans": [{"start": 0, "end": 18, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "ins.r@example.net pe details bhej dena", "spans": [{"start": 0, "end": 17, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "hum log Tirupati shift ho rahe hain", "spans": [{"start": 8, "end": 16, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "hum log Patna shift ho rahe hain", "spans": [{"start": 8, "end": 13, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "hum log Tirupati shift ho rahe hain", "spans": [{"start": 8, "end": 16, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "Tirupati wale office mein Zia se milo", "spans": [{"start": 0, "end": 8, "label": "CITY"}, {"start": 26, "end": 29, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "yu.dev@example.org pe details bhej dena", "spans": [{"start": 0, "end": 18, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Ishaan ka email ishaan31@mail.example.com hai", "spans": [{"start": 0, "end": 6, "label": "FIRSTNAME"}, {"start": 16, "end": 41, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "hum log Kolkata shift ho rahe hain", "spans": [{"start": 8, "end": 15, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "hum log Patna shift ho rahe hain", "spans": [{"start": 8, "end": 13, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "harsha@example.com pe details bhej dena", "spans": [{"start": 0, "end": 18, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "Ranchi wale office mein Sakura se milo", "spans": [{"start": 0, "end": 6, "label": "CITY"}, {"start": 24, "end": 30, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Ling ka email ling@example.net hai", "spans": [{"start": 0, "end": 4, "label": "FIRSTNAME"}, {"start": 14, "end": 30, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "tariq.s@example.org pe details bhej dena", "spans": [{"start": 0, "end": 19, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Pune wale office mein Arnav se milo", "spans": [{"start": 0, "end": 4, "label": "CITY"}, {"start": 22, "end": 27, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "ins86@mail.example.com pe details bhej dena", "spans": [{"start": 0, "end": 22, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Ranchi wale office mein Ira se milo", "spans": [{"start": 0, "end": 6, "label": "CITY"}, {"start": 24, "end": 27, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "mujhe 9578515492 pe message karo", "spans": [{"start": 6, "end": 16, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "hum log Tirupati shift ho rahe hain", "spans": [{"start": 8, "end": 16, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "Aniketh ka email aniketh53@example.org hai", "spans": [{"start": 0, "end": 7, "label": "FIRSTNAME"}, {"start": 17, "end": 38, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "rekha77@example.net pe details bhej dena", "spans": [{"start": 0, "end": 19, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
 {"text": "manpreet.work@example.org pe details bhej dena", "spans": [{"start": 0, "end": 25, "label": "EMAIL"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
-{"text": "hum log Kolkata shift ho rahe hain", "spans": [{"start": 8, "end": 15, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "hum log Udaipur shift ho rahe hain", "spans": [{"start": 8, "end": 15, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "mujhe +91-6977460072 pe message karo", "spans": [{"start": 6, "end": 20, "label": "PHONENUMBER"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "hum log Tirupati shift ho rahe hain", "spans": [{"start": 8, "end": 16, "label": "CITY"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Udaipur wale office mein Tao se milo", "spans": [{"start": 0, "end": 7, "label": "CITY"}, {"start": 25, "end": 28, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
+{"text": "Patna wale office mein Rekha se milo", "spans": [{"start": 0, "end": 5, "label": "CITY"}, {"start": 23, "end": 28, "label": "FIRSTNAME"}], "kind": "romanised_pii", "group": "romanised_pii", "target": ""}
