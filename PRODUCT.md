@@ -132,8 +132,17 @@ Known gaps, stated rather than hidden:
 - **Claim 1, romanised text.** Measured through the Privacy Mirror on held-out
   data, about half of the PII in romanised Hindi (49%) and Telugu (44%) still
   reaches the cloud model, and greetings like `namaste` are redacted as names
-  (70–84%). A LoRA adapter for the name model is being trained and measured
-  (`docs/PII_ADAPTER.md`). It is not wired in yet.
+  (70–84%). A LoRA adapter cuts romanised name leaks on that data from 46% to
+  5% (Hindi) and from 40% to 8% (Telugu), but on the red team it leaks slightly
+  more than the base model (140 against 130 of 633), so it is not shipped
+  (`docs/PII_ADAPTER.md`).
+- **Claim 1, the red team.** 560 held-out edge cases (`docs/PII_REDTEAM.md`):
+  130 of 633 PII values reach the provider through `main`'s mirror. Phone
+  numbers have no pattern backstop, Indian IDs (PAN, UPI) have none, 12 of 18
+  native-script names leak, and an NBSP or zero-width character inside a name
+  hides part of it from the model. About half of the leaks are values the model
+  found only in part, or found and the mirror then discarded (its
+  word-fragment check, and overlapping labels resolved before gating).
 - **Claim 4, sign-in.** The app needs one sign-in, online, before first use.
   After that it runs offline, but "no cloud account" is not true of a fresh
   install.

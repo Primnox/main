@@ -55,7 +55,7 @@ GitHub, Google, Notion, Slack and the web.
 - **Loopback only.** The backend listens on your own machine and nowhere else.
 - **One account, one sign-in.** You sign in once (email or GitHub). After that Primnox opens straight into your chats, even offline. Backup to your own GitHub repository is optional and encrypted.
 
-**What isn't good enough yet:** the Privacy Mirror misses a lot of PII in **romanised** Hindi and Telugu (about half on our held-out test), and it redacts greetings like "namaste" as if they were names. Work to fix this is in [docs/PII_ADAPTER.md](docs/PII_ADAPTER.md).
+**What isn't good enough yet:** the Privacy Mirror misses a lot of PII in **romanised** Hindi and Telugu (about half on our held-out test), and it redacts greetings like "namaste" as if they were names. A red team of 560 edge cases finds about 1 in 5 PII values getting through overall: phone numbers, Indian IDs, names in Indian scripts, names split by invisible characters, long lists of names. About half of those the model found only in part, or found and the mirror then threw away. See [docs/PII_REDTEAM.md](docs/PII_REDTEAM.md) and [docs/PII_ADAPTER.md](docs/PII_ADAPTER.md).
 
 ---
 
