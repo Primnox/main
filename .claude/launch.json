@@ -2,6 +2,40 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "primnox-live-backend",
+      "runtimeExecutable": "C:/project/backend/venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "C:/project/backend/run.py"
+      ],
+      "port": 4109
+    },
+    {
+      "name": "primnox-live-backend-cloud",
+      "runtimeExecutable": "C:/project/backend/venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "C:/project/.claude/worktrees/elegant-jang-3a68c5/.worktrees/memory-agent-cloud/backend/run.py"
+      ],
+      "env": {
+        "PRIMNOX2_MEMORY_AGENT_MODEL": "omniroute:openrouter/qwen/qwen3.8-flash",
+        "PRIMNOX2_MEMORY_VERIFY_MODEL": "omniroute:openrouter/qwen/qwen3.8-flash"
+      },
+      "port": 4109
+    },
+    {
+      "name": "primnox-live-frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/project/frontend",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5173"
+      ],
+      "port": 5173
+    },
+    {
       "name": "primnox-v2-backend",
       "runtimeExecutable": "python",
       "runtimeArgs": [
