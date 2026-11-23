@@ -211,18 +211,28 @@ def _post_openai(model: str, old: str, new: str) -> tuple[str, list]:
     return content, (choice.get("logprobs") or {}).get("content") or []
 
 
+def _context() -> int:
+    from ..settings import tunables
+    return int(tunables.get("models.ollama_context"))
+
+
 def _post_ollama(old: str, new: str) -> tuple[str, list]:
     host = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
     if "://" not in host:
         host = f"http://{host}"
     body = json.dumps({
         "model": model_name(), "stream": False, "format": "json", "think": False,
-        "logprobs": True, "top_logprobs": 5, "options": {"temperature": 0},
+        "logprobs": True, "top_logprobs": 5,
+        # The same num_ctx as chat, Study and the memory head. Left out, Ollama
+        # loaded the model at its own default here and back at the chat's size
+        # on the next reply: a reload each way, for every check.
+        "options": {"temperature": 0, "num_ctx": _context()},
         "messages": [{"role": "system", "content": _SYSTEM},
                      {"role": "user", "content": f"OLD: {old}\nNEW: {new}"}],
     }).encode()
     req = urllib.request.Request(f"{host}/api/chat", data=body, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
+    from ..models import local_slots
+    with local_slots.slot(), urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
         reply = json.loads(r.read())
     return (reply.get("message") or {}).get("content") or "", reply.get("logprobs") or []
 

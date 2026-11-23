@@ -98,21 +98,30 @@ def _balances(n: dict | None, out: dict) -> dict:
     return out
 
 
-def _state(tree: dict | None) -> dict:
-    return {"tree": tree, "balance": _balances(tree, {})}
+def _state(tree: dict | None, balanced: bool = True) -> dict:
+    # balanced=False is a plain binary search tree: no rotations, and no
+    # balance factors to draw or to state — a BST lesson never mentions them.
+    return {"tree": tree, "balance": _balances(tree, {}) if balanced else {}, "balanced": balanced}
 
 
 class AvlEngine(Engine):
     name = "avl"
     ops = frozenset({"insert", "delete"})
 
-    def initial(self, keys: list[int] | None = None) -> dict | EngineError:
+    def initial(self, keys: list[int] | None = None, balanced: bool = True) -> dict | EngineError:
         """An empty tree, or one built from `keys` without tracing the build:
         a lesson that starts from "here is a tree" should not replay how it
-        got there."""
+        got there.
+
+        `balanced` is False for a plain binary search tree. Study run,
+        2026-11-19: a beginner BST lesson was planned on this engine (the only
+        tree) and showed AVL balance numbers nobody explained; keys inserted
+        in order would have shown rotations a BST never does."""
         if keys is not None and not isinstance(keys, list):
             return EngineError(f"keys must be a list of whole numbers; got {keys!r}.")
-        state = _state(None)
+        if not isinstance(balanced, bool):
+            return EngineError(f"balanced must be true or false; got {balanced!r}.")
+        state = _state(None, balanced)
         for key in keys or []:
             steps = self.op_insert(state, key)
             if isinstance(steps, EngineError):
@@ -126,15 +135,17 @@ class AvlEngine(Engine):
             return bad
         tree = state["tree"]
         if _find(tree, key) is not None:
-            return EngineError(f"{key} is already in the tree. AVL trees keep each key once.",
+            return EngineError(f"{key} is already in the tree. This tree keeps each key once.",
                                "insert")
+        balanced = state.get("balanced", True)
         path = _path(tree, key)
         tree = _insert(tree, key)
         walk = (f" Walk {' → '.join(str(k) for k in path)}, then place it." if path
                 else " It becomes the root.")
-        steps = [Step(_state(tree), "insert", f"Insert {key}.{walk}", (f"n{key}",),
+        steps = [Step(_state(tree, balanced), "insert", f"Insert {key}.{walk}", (f"n{key}",),
                       {"key": key, "path": path})]
-        self._rebalance(tree, path, steps)
+        if balanced:
+            self._rebalance(tree, path, steps)
         return steps
 
     def op_delete(self, state: dict, key: int) -> list[Step] | EngineError:
@@ -154,15 +165,17 @@ class AvlEngine(Engine):
             recheck = [successor if k == key else k for k in _path(tree, successor)[:-1]]
         else:
             recheck = path[:-1]
+        balanced = state.get("balanced", True)
         tree = _delete(tree, key)
         text = f"Delete {key}."
         changed: tuple = (f"n{key}",)
         if successor is not None:
             text += f" Its in-order successor, {successor}, takes its place."
             changed += (f"n{successor}",)
-        steps = [Step(_state(tree), "delete", text, changed,
+        steps = [Step(_state(tree, balanced), "delete", text, changed,
                       {"key": key, "successor": successor})]
-        self._rebalance(tree, recheck, steps)
+        if balanced:
+            self._rebalance(tree, recheck, steps)
         return steps
 
     @staticmethod

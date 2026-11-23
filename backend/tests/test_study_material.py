@@ -175,7 +175,11 @@ class Model:
                                                                      "label": "rotate"}}]},
                        "beat_goals": []}
             return JsonResult(outline, None, json.dumps(outline), 1, 1, "fake")
-        data = {"say": "One rotation puts the tree back in balance.", "draw": [], "connect": [],
+        # A different caption each beat: the same one twice is refused as a repeat.
+        says = ("One rotation puts the tree back in balance.",
+                "Afterwards no node's two subtrees differ in height by more than one.")
+        self.narrated = getattr(self, "narrated", 0) + 1
+        data = {"say": says[(self.narrated - 1) % len(says)], "draw": [], "connect": [],
                 "highlight": [], "defines": [],
                 "sources": [{"asset_id": self.asset_id, "page": 2,
                              "quote": "a single rotation restores the balance of an AVL tree"}]}

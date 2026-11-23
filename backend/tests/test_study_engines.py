@@ -142,7 +142,7 @@ def test_avl_rejects_a_non_integer_key():
 
 
 # ── sorting and search (task 3) ──────────────────────────────────────────────
-@pytest.mark.parametrize("algorithm", ["insertion", "merge", "quick"])
+@pytest.mark.parametrize("algorithm", ["insertion", "merge", "quick", "bubble", "selection"])
 @pytest.mark.parametrize("seed", range(25))
 def test_every_sort_ends_sorted_and_keeps_the_same_values(algorithm, seed):
     rng = random.Random(seed)
@@ -168,6 +168,35 @@ def test_a_compare_step_names_the_two_positions():
     steps = eng.apply(eng.initial(array=[2, 1]), "sort", {"algorithm": "insertion"})
     cmp = next(s for s in steps if s.kind == "compare")
     assert set(cmp.changed) == {"i0", "i1"}
+
+
+# Live run, 2026-11-20: "selection sort" was drawn as three labelled boxes,
+# not an array, because the engine had no selection sort; bubble sort is
+# the other one nearly every course starts with.
+def test_bubble_sort_passes_until_a_pass_makes_no_swap():
+    eng = engines.get("sorting")
+    steps = eng.apply(eng.initial(array=[3, 1, 2]), "sort", {"algorithm": "bubble"})
+    assert [s.kind for s in steps if s.kind in ("swap", "pass")][:2] == ["swap", "swap"]
+    passes = [s for s in steps if s.kind == "pass"]
+    assert len(passes) == 2 and "no swaps" in passes[-1].event.lower()
+    assert steps[-1].state["array"] == [1, 2, 3]
+
+
+def test_bubble_sort_on_a_sorted_array_stops_after_one_pass():
+    eng = engines.get("sorting")
+    steps = eng.apply(eng.initial(array=[1, 2, 3, 4]), "sort", {"algorithm": "bubble"})
+    assert not [s for s in steps if s.kind == "swap"]
+    assert len([s for s in steps if s.kind == "pass"]) == 1
+
+
+def test_selection_sort_finds_the_smallest_then_swaps_it_into_place():
+    eng = engines.get("sorting")
+    steps = eng.apply(eng.initial(array=[4, 2, 3, 1]), "sort", {"algorithm": "selection"})
+    first_swap = next(s for s in steps if s.kind == "swap")
+    assert first_swap.state["array"][0] == 1 and "1" in first_swap.event
+    assert set(first_swap.changed) == {"i0", "i3"}
+    placed = [s for s in steps if s.kind == "placed"]
+    assert len(placed) == 3
 
 
 def test_an_unknown_sort_is_an_error_value():
@@ -296,3 +325,105 @@ def test_an_unknown_param_is_named_in_the_error():
     result = engines.run("search", [("binary_search", {"target": 5})], array=[1, 5], target=5)
     assert isinstance(result, engines.EngineError)
     assert "target" in result.message and "array" in result.message
+
+
+# ── a plain binary search tree ───────────────────────────────────────────────
+# Study run, 2026-11-19: "how inserting into a binary search tree works" was
+# planned on the AVL engine (the only tree), so a beginner BST lesson carried
+# unexplained balance numbers on every node — and keys inserted in order would
+# have shown AVL rotations, which a plain BST never does.
+
+def test_an_unbalanced_tree_never_rotates():
+    steps = engines.run("avl", [("insert", {"key": k}) for k in (1, 2, 3)], balanced=False)
+    assert [s.kind for s in steps] == ["insert", "insert", "insert"]
+    tree = steps[-1].state["tree"]
+    assert tree["key"] == 1 and tree["right"]["key"] == 2 and tree["right"]["right"]["key"] == 3
+
+
+def test_the_default_tree_still_rebalances():
+    steps = engines.run("avl", [("insert", {"key": k}) for k in (1, 2, 3)])
+    assert "rotate_left" in [s.kind for s in steps]
+    assert steps[-1].state["tree"]["key"] == 2
+
+
+def test_an_unbalanced_tree_carries_no_balance_and_says_so():
+    state = engines.run("avl", [("insert", {"key": 5}), ("insert", {"key": 3})], balanced=False)[-1].state
+    assert state["balanced"] is False and state["balance"] == {}
+
+
+def test_an_unbalanced_delete_does_not_rebalance():
+    ops = [("insert", {"key": k}) for k in (5, 3, 8, 9)] + [("delete", {"key": 3})]
+    steps = engines.run("avl", ops, balanced=False)
+    assert not any(s.kind.startswith("rotate") for s in steps)
+    assert steps[-1].state["tree"]["key"] == 5
+
+
+# ── DFS says what the stack does ─────────────────────────────────────────────
+# Study run, 2026-11-19: six DFS steps in a row read "Visit X and go as deep as
+# possible before backing up." — never the push, never the back-up after a dead
+# end, which is the idea the lesson exists to teach.
+
+_DFS = dict(nodes=["a", "b", "c", "d", "e", "f"],
+            edges=[["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"]])
+
+
+def test_dfs_names_what_it_pushes_and_what_is_on_top():
+    visits = [s for s in engines.run("graph", [("dfs", {"start": "a"})], **_DFS) if s.kind == "visit"]
+    assert visits[0].event == "Visit a. Push c, b onto the stack; b is on top."
+
+
+def test_dfs_says_when_it_backs_up_and_to_what():
+    visits = [s for s in engines.run("graph", [("dfs", {"start": "a"})], **_DFS) if s.kind == "visit"]
+    at_f = next(s for s in visits if s.data["node"] == "f")
+    assert at_f.event == "Visit f. Nothing new to push, so back up to c on top of the stack."
+    assert len({s.event for s in visits}) == len(visits)
+
+
+# ── a stack and a queue side by side ─────────────────────────────────────────
+# "queue vs stack" was asked live three times and could only ever draw one of
+# them. kind "both" takes the same values into each, so a removal shows the
+# stack giving back the newest while the queue gives back the oldest.
+def _both(*ops):
+    return engines.run("linear", list(ops), kind="both", items=[])
+
+
+def test_both_take_the_same_values_and_give_back_opposite_ends():
+    steps = _both(("add", {"value": "a"}), ("add", {"value": "b"}), ("add", {"value": "c"}),
+                  ("remove", {}))
+    last = steps[-1]
+    assert last.kind == "remove"
+    assert last.data == {"stack_value": "c", "queue_value": "a"}
+    assert last.state["stack"] == ["a", "b"] and last.state["queue"] == ["b", "c"]
+    assert "newest" in last.event and "oldest" in last.event
+
+
+def test_in_both_push_and_enqueue_touch_only_their_own_side():
+    steps = _both(("push", {"value": 1}), ("enqueue", {"value": 2}))
+    assert steps[-1].state["stack"] == [1] and steps[-1].state["queue"] == [2]
+
+
+def test_removing_from_an_empty_pair_is_an_error_value():
+    assert isinstance(_both(("remove", {})), EngineError)
+
+
+def test_add_and_remove_belong_to_both_only():
+    assert isinstance(engines.run("linear", [("add", {"value": 1})], kind="stack", items=[]), EngineError)
+
+
+def test_the_pair_is_laid_out_stack_left_queue_right_with_their_rules_as_titles():
+    from primnox2.study import layout
+    state = {"kind": "both", "stack": ["a", "b", "c"], "queue": ["a", "b", "c"]}
+    placed = {p.id: p for p in layout._linear(state)}
+    stack = [placed[f"st:{k}"] for k in range(3)]
+    queue = [placed[f"qu:{k}"] for k in range(3)]
+    assert max(p.x + p.w for p in stack) < min(p.x for p in queue)
+    assert stack[2].y < stack[0].y                 # newest on top
+    assert queue[0].x < queue[2].x                 # oldest at the front
+    assert "newest" in placed["t:stack"].text and "oldest" in placed["t:queue"].text
+
+
+def test_the_tutor_names_the_end_that_comes_out_next():
+    from primnox2.study import ask
+    state = {"kind": "both", "stack": ["a", "b"], "queue": ["a", "b"]}
+    assert "newest" in ask.describe("linear", state, {"id": "st:1"})
+    assert "oldest" in ask.describe("linear", state, {"id": "qu:0"})

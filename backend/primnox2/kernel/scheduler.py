@@ -22,8 +22,8 @@ from ..chat import ephemeral, turns
 from ..ids import JOB, new_id
 from ..models import gateway, local_slots
 from ..skills import loader as skills
-from ..tools import observations
-from ..tools.registry import READING_TOOLS, SIGHT_TOOLS
+from ..tools import native_calls, observations
+from ..tools.registry import READING_TOOLS, SIGHT_TOOLS, get as get_tool
 from ..storage import db
 from . import steering
 from .events import bus
@@ -387,6 +387,14 @@ class Scheduler:
         bundle = context.build(conversation_id, payload["text"],
                                turn_id=turn_id, extra_system=preamble)
         messages = list(bundle.messages)
+        if bundle.prompt_cut:
+            # Said, not just done: the model reads part of the message, and the
+            # person should know which part before trusting the answer.
+            kept, total = bundle.prompt_cut
+            turns.add_notice(turn_id, "prompt_truncated",
+                             f"Your message was too long for this model, so only "
+                             f"{max(1, round(100 * kept / total))}% of it was sent: the start "
+                             f"and the end, with the middle left out.")
 
         if cancelled():
             turns.finish_cancelled(turn_id, "")
@@ -478,11 +486,13 @@ class Scheduler:
                          conversation_id=conversation_id, turn_id=turn_id)
 
             step_scrub_map: list = []
+            step_thinking: list[str] = []
             shown_before = len(visible_total)
             reply, stopped = self._stream_once(job, turn_id, conversation_id,
                                                messages, visible_total, totals,
                                                scrub_map_out=step_scrub_map,
-                                               model_profile=payload.get("model_profile"))
+                                               model_profile=payload.get("model_profile"),
+                                               thinking_out=step_thinking)
             if stopped:
                 return
             raw_total.append(reply)
@@ -521,6 +531,24 @@ class Scheduler:
             call = ask if ask is not None else (calls[0] if calls else None)
             skipped_for_answer = ([c["name"] for c in calls if c is not ask]
                                   if ask is not None else [])
+            if call is None and step_thinking:
+                # gpt-oss on Groq ends its REASONING with the tool block and then
+                # replies "Your mom's birthday has been saved." with nothing run.
+                # The call it meant is that block; the reply came before it ran.
+                found = tools.call_in_reasoning("".join(step_thinking))
+                if found is not None:
+                    call, reply = found
+                    del visible_total[shown_before:]
+                    _routing_log.info("turn %s: tool call %s taken from the model's reasoning",
+                                      turn_id, call["name"])
+            if call is not None:
+                # A call with no markup of its own (bare JSON, `name(k=v)`)
+                # cannot be held back while it streams, so it comes out of the
+                # step's shown text once it is known to be a call.
+                shown = "".join(visible_total[shown_before:])
+                cleaned = native_calls.strip(shown)
+                if cleaned != shown:
+                    visible_total[shown_before:] = [cleaned.rstrip()] if cleaned.strip() else []
             if call is None:
                 claim = (None if claim_challenged or step >= max_steps
                          else _unbacked_claim(reply, conversation_id,
@@ -547,6 +575,22 @@ class Scheduler:
                                      + "\n\nThe request is still: " + payload["text"]})
                     _routing_log.info("turn %s claimed %r with no tool behind it; challenged",
                                       turn_id, claim)
+                    continue
+                unmet = (None if claim_challenged or step >= max_steps
+                         else _unmet_request(payload["text"], reply, incognito=incognito,
+                                             saved_memory=saved_memory, changed_agenda=changed_agenda,
+                                             changed_document=changed_document, made_file=bool(sandbox_made)))
+                if unmet:
+                    claim_challenged = True
+                    del visible_total[shown_before:]
+                    messages.append({"role": "assistant", "content": reply})
+                    messages.append({"role": "user", "content":
+                                     f"[check] The user asked for this, and `{unmet}` does it, but no "
+                                     "tool was called in this turn, so it has not happened. Call it now, "
+                                     "or tell the user plainly that it was not done. The user did not "
+                                     "see your reply above, so do not refer to it."
+                                     + "\n\nThe request is still: " + payload["text"]})
+                    _routing_log.info("turn %s asked for %s and got no tool call; challenged", turn_id, unmet)
                     continue
                 break
 
@@ -883,7 +927,8 @@ class Scheduler:
                      messages: list[dict], visible_total: list[str],
                      totals: dict | None = None,
                      scrub_map_out: list | None = None,
-                     model_profile: str | None = None) -> tuple[str, bool]:
+                     model_profile: str | None = None,
+                     thinking_out: list | None = None) -> tuple[str, bool]:
         """One model call. Returns (raw reply, turn_ended?).
 
         Protocol markup is kept out of the token stream: the user reads prose,
@@ -931,6 +976,8 @@ class Scheduler:
         def on_thinking(piece: str) -> None:
             nonlocal thinking_last_flush
             thinking_buf.append(piece)
+            if thinking_out is not None:
+                thinking_out.append(piece)
             if time.time() - thinking_last_flush > FLUSH_INTERVAL_S or len(thinking_buf) >= FLUSH_TOKENS:
                 flush_thinking()
                 thinking_last_flush = time.time()
@@ -1225,7 +1272,9 @@ _DOCUMENT_CLAIM = re.compile(
 #     at all, since after a real file or calendar change it is true.
 _MEMORY_ACTIONS = frozenset({"remember"})
 _MEMORY_CLAIM = re.compile(
-    r"\bi(?:'ll| will) (?:remember|keep (?:that|it|this) in mind|not forget)\b|"
+    # "these/them/those/all of that" too: relay run, "I'll keep these in mind"
+    # over a flight, a birthday and an allergy, nothing called, a new chat blank.
+    r"\bi(?:'ll| will) (?:remember|keep (?:that|it|this|these|them|those|all (?:of )?(?:that|this|these|them)) in mind|not forget)\b|"
     r"\bi won'?t forget\b|"
     r"\b(?:saved|stored|noted|filed|added|committed)\b[^.!?\n]{0,30}\b(?:to|in|into) (?:my|your|long-term) memor(?:y|ies)\b|"
     r"\bi(?:'ve| have) (?:remembered|memori[sz]ed|made a note of)\b",
@@ -1254,6 +1303,63 @@ _AGENDA_CLAIM = re.compile(
     r"(?:added|scheduled|booked|created|set|moved|updated|deleted|cancell?ed)\b|"
     r"\breminder(?:'s| is| has been)? set\b|\bset (?:a|the|your) reminder\b|\bi(?:'ll| will) remind you\b",
     re.IGNORECASE)
+
+
+# Something the person plainly asked for, by the tool that does it. The claim
+# checks above key on the reply's wording, which a lazy reply escapes: on the
+# relay, "remember my moms bday is march 3" got "Noted: your mom's birthday is
+# March 3." and "remind me to call the dentist tmrw at 10" got "I can't set
+# that reminder", both with the tool offered and never called, so a new chat
+# knew nothing. These key on the request instead.
+_LEAD = (r"^\W*(?:(?:pls|please|plz|hey|ok|okay|also|and|so|yo|oh)\W+)*"
+         r"(?:(?:can|could|would|will) (?:you|u)\W+(?:pls\W+|please\W+)?)?")
+_ASKED_FOR = (
+    # The message's own first words only: a pasted email's "Remember the
+    # meeting moved to 3pm" is the email talking, not a request to save it.
+    ("remember", re.compile(
+        _LEAD + r"(?:remember|memori[sz]e|note down)\b(?!\s+(?:when|how|what|where|who|why|if|whether)\b)"
+        r"|\bdon'?t forget (?:that|my|this)\b|\bkeep (?:this|that|it) in mind\b|\bfor future chats\b",
+        re.IGNORECASE)),
+    # "remind me what the capital of Australia is" asks to be told, not reminded.
+    ("calendar_add", re.compile(
+        r"\bremind me\b(?!\s+(?:again\s+)?(?:what|how|who|why|which|whether|if|of|where|when)\b)"
+        r"|\b(?:set|add|make|create|schedule) (?:a |an |my )?(?:reminder|appointment|event|meeting)\b"
+        r"|\b(?:put|add) (?:it |this |that )?(?:on|in|to) (?:my |the )?calendar\b",
+        re.IGNORECASE)),
+    # Adding to a list the person keeps. "make me a list of movie ideas" wants
+    # the list in the reply, so making a list is not on its own a request to store one.
+    ("create_workspace", re.compile(
+        r"\b(?:add|put)\b[^.!?\n]{0,60}\b(?:to|on|in|onto) (?:my|the) (?:[\w-]+ )?(?:list|notes?)\b"
+        r"|\b(?:make|start|create) (?:me )?(?:a|my) (?:[\w-]+ )?note\b",
+        re.IGNORECASE)),
+    # "make me a csv of …" answered with the rows typed into the chat: nothing
+    # to download. The file has to be the thing asked for, not a formula or a
+    # setting in the app.
+    ("run_python", re.compile(
+        _LEAD + r"(?:make|create|give|generate|export|save|turn|put|convert)\b[^.!?\n]{0,50}"
+        r"\b(?:a|an|as|into|to|in|the) (?:csv|xlsx|excel (?:file|sheet|spreadsheet)|spreadsheet|pdf|docx|"
+        r"word (?:doc|document|file)|pptx|powerpoint)\b"
+        r"(?!\s+(?:formulas?|functions?|shortcuts?|settings?|macros?|tips?|tricks?|templates? (?:site|website)))",
+        re.IGNORECASE)),
+)
+# A question about these things is not a request to do them.
+_QUESTION_LEAD = re.compile(
+    r"^\W*(?:what|what'?s|whats|how|why|which|who|where|when|should|shall|is|are|do|does|did)\b", re.IGNORECASE)
+
+
+def _unmet_request(user_text: str, reply: str, *, incognito: bool, saved_memory: bool,
+                   changed_agenda: bool, changed_document: bool, made_file: bool = False) -> "str | None":
+    """The tool for something the person plainly asked for, when no tool of that kind
+    succeeded this turn. None in incognito (those tools are not offered) and when the
+    reply ends by asking the person something, which is a fair answer to any of them."""
+    if incognito or (reply or "").rstrip().endswith("?") or _QUESTION_LEAD.match(user_text or ""):
+        return None
+    done = {"remember": saved_memory, "calendar_add": changed_agenda, "create_workspace": changed_document,
+            "run_python": made_file}
+    for tool, asked in _ASKED_FOR:
+        if not done[tool] and asked.search(user_text or "") and get_tool(tool) is not None:
+            return tool
+    return None
 
 
 def _first_claim(reply: str, *patterns) -> "str | None":
@@ -1350,6 +1456,28 @@ def _served_locally() -> bool:
     return any(h in base for h in ("127.0.0.1", "localhost", "[::1]"))
 
 
+_TRY_AGAIN_IN = re.compile(r"try again in\s+(?:(\d+)h)?\s*(?:(\d+)m(?!s))?\s*(?:([\d.]+)s)?", re.IGNORECASE)
+
+
+def _rate_limit_message(exc: Exception) -> str:
+    """How long the provider said to wait, and whether it is a daily cap. Measured
+    on Groq's free tier: "Give it a moment" was shown for a 23-minute wait on a
+    used-up daily token limit, and for every turn after it."""
+    failure = getattr(exc, "primnox_failure", None) or getattr(exc.__cause__, "primnox_failure", None)
+    said = (getattr(failure, "message", "") or str(exc)).lower()
+    wait = getattr(failure, "retry_after_s", None)
+    if wait is None and (m := _TRY_AGAIN_IN.search(said)) and any(m.groups()):
+        h, mins, secs = m.groups()
+        wait = int(h or 0) * 3600 + int(mins or 0) * 60 + float(secs or 0)
+    daily = any(k in said for k in ("per day", "(tpd)", "(rpd)", "daily"))
+    lead = ("This model's daily limit with the provider is used up" if daily
+            else "The provider is rate-limiting this key")
+    if not wait:
+        return f"{lead}. Give it a moment." if not daily else f"{lead}. Pick another model in Settings to keep going."
+    rest = " Pick another model in Settings to keep going now." if daily or wait >= 120 else ""
+    return f"{lead}. It says to try again in about {gateway.human_wait(wait)}.{rest}"
+
+
 def _classify(exc: Exception) -> tuple[str, str, bool]:
     """CRS §10.2 — map a provider failure to an actionable, honest error.
 
@@ -1374,7 +1502,7 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
                 "isn't allowed to use this model — check the key's permissions, or the "
                 "base URL if you're going through a proxy.", False)
     if "429" in text or "rate limit" in text:
-        return "provider_rate_limited", "The provider is rate-limiting us. Give it a moment.", True
+        return "provider_rate_limited", _rate_limit_message(exc), True
     if "402" in text or "quota" in text or "billing" in text or "insufficient" in text:
         return "provider_quota", "The provider says this account is out of quota.", False
     if "404" in text or "model_not_found" in text:

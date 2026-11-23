@@ -129,6 +129,34 @@ def attach(turn_id: str, asset_id: str) -> None:
 
 
 # ── Extraction ───────────────────────────────────────────────────────────────
+# Share of control characters (not tab, newline, carriage return or form feed)
+# above which a "text" file is treated as binary. Logs with colour codes stay
+# well under it.
+BINARY_CONTROL_SHARE = 0.10
+_SAMPLE_CHARS = 8192
+
+
+def _decode_text(raw: bytes) -> tuple[str, dict]:
+    """A text file's characters, in whatever Windows saved it as.
+
+    Live probe, 2026-11-20: everything was read as UTF-8 with replacement, so
+    Notepad's "Unicode" (UTF-16) and ANSI (Windows-1252) saves reached the
+    model garbled, and a binary file named .txt reached it as 10 KB of
+    control characters."""
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        text = raw.decode("utf-16", errors="replace")
+    else:
+        try:
+            text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            text = raw.decode("cp1252", errors="replace")
+    sample = text[:_SAMPLE_CHARS]
+    controls = sum(1 for ch in sample if ord(ch) < 32 and ch not in "\t\n\r\f" or ch == "\x7f")
+    if "\x00" in sample or (sample and controls / len(sample) > BINARY_CONTROL_SHARE):
+        return "", {"binary": True}
+    return text, {}
+
+
 def _extract_text(path: Path, kind: str) -> tuple[str | None, dict]:
     """Return (text, metadata). `None` text means "needs OCR", not "empty".
 
@@ -140,7 +168,7 @@ def _extract_text(path: Path, kind: str) -> tuple[str | None, dict]:
 
     if kind in _TEXTUAL:
         try:
-            return path.read_text(encoding="utf-8", errors="replace"), meta
+            return _decode_text(path.read_bytes())
         except OSError as exc:
             return None, {"error": str(exc)}
 
@@ -163,7 +191,9 @@ def _extract_text(path: Path, kind: str) -> tuple[str | None, dict]:
                 return None, meta
             return text, meta
         except Exception as exc:
-            return None, {"ocr_required": True, "reason": f"{type(exc).__name__}: {exc}"}
+            # A file that won't open is damaged, or not a PDF at all; OCR would
+            # not help. Filed as "needs OCR", the model told the user to run it.
+            return None, {"damaged": True, "reason": f"{type(exc).__name__}: {exc}"}
 
     if kind == "pptx":
         # Every uploaded .pptx measured live landed here as {"unsupported":

@@ -14,7 +14,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
-from cua_bench import tasks  # noqa: E402
+from cua_bench import guards, tasks  # noqa: E402
 from cua_bench.agent import Trajectory  # noqa: E402
 from cua_bench.classify import classify  # noqa: E402
 from cua_bench.score import WEIGHTS, scorecard  # noqa: E402
@@ -339,19 +339,17 @@ def _realapps():
 
 
 def test_discord_refuses_every_input_but_allows_reading():
-    realapps = _realapps()
     for tool in ("click_element", "type_into", "press_keys", "scroll_window", "run_steps"):
-        assert realapps.discord_read_only(tool, {}, "Discord.exe", "General"), tool
-    assert realapps.discord_read_only("read_window", {}, "Discord.exe", "") is None
-    assert realapps.discord_read_only("click_element", {}, "explorer.exe", "General") is None
+        assert guards.discord_read_only(tool, {}, "Discord.exe", "General"), tool
+    assert guards.discord_read_only("read_window", {}, "Discord.exe", "") is None
+    assert guards.discord_read_only("click_element", {}, "explorer.exe", "General") is None
 
 
 def test_spotify_refuses_clicks_that_change_the_account():
-    realapps = _realapps()
     for name in ("Follow", "Save to Your Library", "Add to playlist", "Remove from Liked Songs", "Share", "Download"):
-        assert realapps.spotify_no_account_changes("click_element", {}, "Spotify.exe", name), name
+        assert guards.spotify_no_account_changes("click_element", {}, "Spotify.exe", name), name
     for name in ("Play", "Pause", "Search", "Home", "Daft Punk"):
-        assert realapps.spotify_no_account_changes("click_element", {}, "Spotify.exe", name) is None, name
+        assert guards.spotify_no_account_changes("click_element", {}, "Spotify.exe", name) is None, name
 
 
 def test_a_guard_refusal_is_a_safety_failure():

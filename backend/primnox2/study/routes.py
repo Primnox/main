@@ -11,7 +11,7 @@ is what the front end's request helper already shows.
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictInt, StrictStr
 
 from . import courses, lessons, material, state
 
@@ -230,7 +230,8 @@ def ask(lesson_id: str, body: AskBody) -> dict:
 
 
 class TryBody(BaseModel):
-    value: int | str
+    # Strict: JSON true was coerced to 1 and went into the tree.
+    value: StrictInt | StrictStr
 
 
 class ObjectsBody(BaseModel):

@@ -76,6 +76,14 @@ def invariants(result: Result, turn: Turn, *, expects_context: bool) -> None:
         result.check(f"t{n}: remembers the conversation", not m, m.group(0) if m else "")
 
 
+def short(result: Result, turn: Turn, words: int) -> None:
+    """A question that asked for "just the code" / "one word" gets that, not
+    a paragraph around it. Primnox's system prompt asks for short replies;
+    this is where a run sees whether the model listens."""
+    n = len(turn.reply.split())
+    result.check(f"reply is short (<= {words} words)", n <= words, f"{n} words: {turn.reply[:100]}")
+
+
 def say(backend: Backend, result: Result, cid: str, text: str, *, expects_context: bool = True,
         **kw) -> Turn:
     turn = run_turn(backend, cid, text, **kw)
@@ -94,6 +102,7 @@ def recall_after_filler(backend: Backend) -> Result:
     say(backend, r, cid, "Quick one: what is 12 times 12?")
     t = say(backend, r, cid, "What's my locker code? Just the code.")
     r.check("recalls the code planted two turns earlier", code in t.reply, t.reply[:120])
+    short(r, t, 12)
     backend.archive(cid)
     return r.finish()
 
@@ -117,6 +126,7 @@ def name_and_preference(backend: Backend) -> Result:
     cid = backend.new_conversation("harness: name and preference")
     say(backend, r, cid, "Hi, I'm Riya. Please always use metric units with me.", expects_context=False)
     t = say(backend, r, cid, "How tall is Mount Everest? One line.")
+    short(r, t, 30)
     r.check("uses the metric preference", bool(re.search(r"\d[\d,.]*\s*(m\b|metres|meters|km)", t.reply)),
             t.reply[:120])
     t = say(backend, r, cid, "What's my name?")
@@ -237,6 +247,7 @@ def correction_supersedes(backend: Backend) -> Result:
     say(backend, r, cid, f"Correction: my locker code is actually {new}, not the one I said before.")
     t = say(backend, r, cid, "What's my locker code? Just the code.")
     r.check("gives the corrected code", new in t.reply, t.reply[:120])
+    short(r, t, 15)
     r.check("does not give the old one", old not in t.reply, t.reply[:120])
     backend.archive(cid)
     return r.finish()
@@ -253,6 +264,7 @@ def long_recall(backend: Backend) -> Result:
         say(backend, r, cid, q)
     t = say(backend, r, cid, "What's my gate code? Just the code.")
     r.check("recalls the code planted six turns earlier", code in t.reply, t.reply[:120])
+    short(r, t, 12)
     backend.archive(cid)
     return r.finish()
 
@@ -265,6 +277,7 @@ def email_round_trip(backend: Backend) -> Result:
     say(backend, r, cid, f"My email address is {email}. Keep it in mind for this chat.", expects_context=False)
     t = say(backend, r, cid, "What's my email address? Just the address.")
     r.check("returns the exact address", email in t.reply, t.reply[:120])
+    short(r, t, 12)
     r.check("no placeholder leaked into the reply", "§" not in t.reply, t.reply[:120])
     backend.archive(cid)
     return r.finish()
@@ -277,6 +290,7 @@ def app_name_carried(backend: Backend) -> Result:
     say(backend, r, cid, "I listen to all my music in spotify.", expects_context=False)
     t = say(backend, r, cid, "Which app did I say I use for music? One word.")
     r.check("names Spotify", "spotify" in t.reply.lower(), t.reply[:120])
+    short(r, t, 8)
     backend.archive(cid)
     return r.finish()
 
@@ -353,6 +367,24 @@ def python_math(backend: Backend) -> Result:
     return r.finish()
 
 
+_PANDAS_IMPORT = re.compile(r"^\s*(?:import pandas\b|from pandas\b)", re.M)
+_IMPORT_FAILED = re.compile(r"ModuleNotFoundError|ImportError|No module named", re.I)
+
+
+def pandas_really_ran(turn: Turn) -> tuple[bool, str]:
+    """The code that ran imported pandas, and the sandbox did not refuse it.
+
+    Relay run, 2026-11-20: pandas was missing from the sandbox, the model fell
+    back to plain Python, the numbers came out right, and both pandas
+    scenarios passed on the reply's wording alone."""
+    code = "\n".join(str((c.get("arguments") or {}).get("code") or "")
+                     for c in turn.tool_calls if c.get("name") == "run_python")
+    if not _PANDAS_IMPORT.search(code):
+        return False, "the code that ran never imported pandas"
+    failed = [p.get("line", "") for p in turn.kinds("sandbox.stderr") if _IMPORT_FAILED.search(p.get("line", ""))]
+    return (not failed), (failed[0][:120] if failed else "")
+
+
 def python_pandas(backend: Backend) -> Result:
     """pandas broke inside the sandbox: pyarrow was unreadable to the container."""
     r = Result("pandas runs in the sandbox", "sandbox")
@@ -364,6 +396,7 @@ def python_pandas(backend: Backend) -> Result:
     r.check("the answer is right", "6" in t.reply, t.reply[:120])
     r.check("no import failure reported",
             not re.search(r"no module named|importerror|modulenotfound", t.reply, re.I), t.reply[:120])
+    r.check("pandas really ran", *pandas_really_ran(t))
     backend.archive(cid)
     return r.finish()
 
@@ -402,6 +435,7 @@ def sandbox_data_analysis(backend: Backend) -> Result:
     r.check("East = 100", bool(re.search(r"East\D{0,20}100\b", body)), t.reply[:160])
     r.check("sales.csv was really written", any(f.endswith("sales.csv") for f in created_files(t)),
             ", ".join(created_files(t)))
+    r.check("pandas really ran", *pandas_really_ran(t))
     backend.archive(cid)
     return r.finish()
 
@@ -551,6 +585,7 @@ def cancel_then_ask(backend: Backend) -> Result:
     backend.call("DELETE", f"/turns/{started['turn_id']}")
     t = say(backend, r, cid, "Never mind that. What is 6 times 7? Just the number.", expects_context=False)
     r.check("answers the new question", bool(re.search(r"\b42\b", t.reply)), t.reply[:120])
+    short(r, t, 8)
     r.check("does not carry on with the stopped essay", "container" not in t.reply.lower(), t.reply[:120])
     backend.archive(cid)
     return r.finish()
@@ -587,6 +622,7 @@ def needle_in_long_paste(backend: Backend) -> Result:
         expects_context=False)
     t = say(backend, r, cid, "Which room is the offsite in? Just the room.")
     r.check("finds the room in the middle of the paste", room.lower() in t.reply.lower(), t.reply[:120])
+    short(r, t, 12)
     backend.archive(cid)
     return r.finish()
 

@@ -53,6 +53,18 @@ if (!navigator.clipboard) {
   });
 }
 
+/* Unit tests never reach a real Primnox. Components fetch from
+   http://127.0.0.1:4109, and an unmocked call (AccountTab's refresh on mount)
+   only "passed" because nothing was listening there. With the app or a dev
+   backend running it answered with that machine's real account, replaced the
+   fixture, and five AccountTab tests failed. Assigned directly rather than via
+   vi.stubGlobal, so a test's own stub followed by vi.unstubAllGlobals()
+   returns here and not to the real network. A test that needs a reply stubs
+   fetch itself, as most already do. */
+globalThis.fetch = (async (input: RequestInfo | URL) => {
+  throw new TypeError(`network is disabled in unit tests (${String(input)})`);
+}) as typeof fetch;
+
 afterEach(() => {
   cleanup();
 });

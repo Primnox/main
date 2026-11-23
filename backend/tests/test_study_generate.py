@@ -285,3 +285,48 @@ def test_a_search_prediction_says_what_it_is_looking_for():
     ask = next(s for s in steps if s.kind == "mid")
     reveal = steps[steps.index(ask) + 1]
     assert skeleton.predict("search", ask, reveal)["question"].startswith("We're looking for 23.")
+
+
+# Live run, 2026-11-20: "प्रकाश संश्लेषण क्या है" (what is photosynthesis) got a
+# lesson entirely in English, with no word about it: no prompt said which
+# language to write in. Each stage now says to follow the learner's.
+def test_every_study_prompt_says_to_write_in_the_learners_language():
+    from primnox2.study import ask, lessons, prompts
+    outline = prompts.outline_messages("प्रकाश संश्लेषण क्या है", level="beginner", brief=None,
+                                       sources=None, max_objects=8, max_beats=6)
+    narrations = [prompts.narration_messages(title="t", level="beginner", brief=None, goal="g",
+                                             steps=[], drawn=[], sources=None, max_words=40,
+                                             can_draw=can_draw) for can_draw in (True, False)]
+    board = ask.board_at(lessons.create("AVL rotations", quick=True)["lesson"], 0)
+    tutor = ask.messages(board, "ye kya hai?", [], 60)
+    for msgs in (outline, *narrations, tutor):
+        assert "language" in msgs[0]["content"].lower(), msgs[0]["content"][:120]
+
+
+# Live run, 2026-11-20: a diagram's asked-about arrow is a step of its own (the
+# question comes before it), and the model narrated it by describing the part
+# again — "Water comes up from the roots…", then "Water flows from the roots…".
+# An arrow-only step is told it is about the arrow.
+def test_an_arrow_only_diagram_step_is_told_to_explain_the_link():
+    parts = ["sun", "leaf", "water", "sugar"]
+    ops = [{"op": "add", "args": {"id": parts[0], "label": "Sunlight"}}]
+    for prev, part in zip(parts, parts[1:]):
+        ops += [{"op": "add", "args": {"id": part, "label": part.title()}},
+                {"op": "connect", "args": {"from": prev, "to": part, "label": "feeds"}}]
+    outline = {"title": "Photosynthesis", "concepts": [], "beat_goals": [],
+               "engine": {"name": "diagram", "params": {}, "ops": ops}}
+    words = ["Sunlight reaches green cells first.", "Leaves hold tiny openings underneath.",
+             "Roots pull moisture upward steadily.", "Sugar stores energy for later growth.",
+             "Chlorophyll absorbs mostly red light.", "Oxygen leaves through those openings.",
+             "Night pauses the light reactions.", "Starch keeps surplus sugar safely."]
+    script = Script([outline], [narration(w) for w in words])
+    result = generate.generate_plan("photosynthesis", limits=limits(), call=script)
+    from primnox2.study import engines
+    steps = engines.run("diagram", [(o["op"], o["args"]) for o in ops])
+    arrow_only = [b for b in result.plan["beats"]
+                  if all(steps[k].kind == "connect" for k in range(b["steps"][0], b["steps"][1] + 1))]
+    assert arrow_only, [b["steps"] for b in result.plan["beats"]]
+    hinted = [m for schema, m in script.calls if schema is not plan_schema.OUTLINE_SCHEMA
+              and "describing the parts again" in m[1]["content"]]
+    assert len(hinted) == len(arrow_only)
+    assert all("arrow" in m[1]["content"].lower() for m in hinted)

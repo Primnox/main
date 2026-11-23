@@ -1137,7 +1137,10 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
     # tests monkeypatch `routing.chain` to expect.
     chain_call = (routing.chain(policy.max_attempts, override_profile=override_profile)
                  if override_profile else routing.chain(policy.max_attempts))
-    for cand in _pinned_first(chain_call, pin_label):
+    queue = list(_pinned_first(chain_call, pin_label))
+    waited_out: set = set()
+    while queue:
+        cand = queue.pop(0)
         if tried >= policy.max_attempts:
             log.warning("attempt budget of %d exhausted; %s and anything after it "
                         "will not be tried", policy.max_attempts, cand.label)
@@ -1234,6 +1237,8 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         except BaseException as exc:                          # noqa: BLE001
             elapsed = (time.time() - started) * 1000
             failure = failures.from_exception(exc, cand.label, cand.model)
+            # The body is read once, above; the turn's error message needs what it said.
+            exc.primnox_failure = failure
             health.record_failure(cand.key, failure, lockout)
             note(provider=cand.label, model=cand.model, status="failed",
                  reason=failure.type, retryable=failure.retryable,
@@ -1241,6 +1246,21 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
             if first_failure is None:
                 first_failure, first_exception = failure, exc
 
+            # A per-minute limit that clears in seconds is waited out once, on the
+            # same route, before giving up on it: measured on Groq's free tier
+            # (8,000 tokens a minute, ~5,000 per request), every turn that used a
+            # tool made its second request inside the minute, was told "try again
+            # in 7-26s", and failed outright.
+            if (failure.type == failures.RATE_LIMIT and failure.retry_after_s is not None
+                    and failure.retry_after_s <= SHORT_RATE_WAIT_S and cand.key not in waited_out
+                    and not health.is_open(cand.key)):
+                waited_out.add(cand.key)
+                log.warning("%s asked to wait %.0fs; waiting, then trying it again",
+                            cand.label, failure.retry_after_s)
+                if _wait_out(failure.retry_after_s, on_wait):
+                    tried -= 1
+                    queue.insert(0, cand)
+                    continue
             if override_profile and failure.type == failures.UNKNOWN:
                 log.error("%s failed with an unclassified error and the user pinned "
                           "this profile; not failing over: %s", cand.label, failure.message[:300])
@@ -1286,6 +1306,16 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         benched = [a for a in attempts if a.get("reason") == "circuit_open"]
         if benched:
             first = benched[0]
+            said = (first.get("error") or "").lower()
+            if "429" in said or "rate limit" in said or "too many requests" in said:
+                # The provider's own JSON (cut mid-word, with the account's org
+                # id in it) was the message here; it says nothing a person needs.
+                daily = any(k in said for k in ("per day", "(tpd)", "(rpd)", "daily"))
+                raise ProviderBenched(
+                    f"{first['provider']} ({first['model']}) hit the provider's "
+                    f"{'daily ' if daily else ''}rate limit, so Primnox is holding off for about "
+                    f"{human_wait(first.get('opens_in_s') or 0)}. It will try again by itself; "
+                    "pick another model in Settings to keep going now.")
             why = ((first.get("error") or "").strip().splitlines() or [""])[0][:160]
             raise ProviderBenched(
                 f"{first['provider']} ({first['model']}) is paused for about "
@@ -1303,6 +1333,31 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         f"All {len(attempts)} providers failed this turn. "
         f"{label}: {first_exception}"
     ) from first_exception
+
+
+def human_wait(seconds: float) -> str:
+    """A wait as a person says it: seconds, minutes or hours."""
+    if seconds < 90:
+        return f"{max(1, round(seconds))} seconds"
+    minutes = round(seconds / 60)
+    return f"{minutes} minutes" if minutes < 90 else f"{round(seconds / 3600)} hours"
+
+
+# Longest provider-requested wait sat out inside a turn. Per-minute limits
+# clear in seconds; anything longer is a daily cap or an outage, and the turn
+# says so instead of hanging.
+SHORT_RATE_WAIT_S = 30.0
+
+
+def _wait_out(seconds: float, on_wait: "Callable[[int], bool] | None") -> bool:
+    """Sleep `seconds` (plus a beat), asking `on_wait` whether the turn is still
+    wanted. False if it was stopped meanwhile."""
+    deadline = time.time() + seconds + 0.5
+    while time.time() < deadline:
+        if on_wait is not None and not on_wait(0):
+            return False
+        time.sleep(min(0.5, max(0.0, deadline - time.time())))
+    return True
 
 
 class ProviderBenched(RuntimeError):

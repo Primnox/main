@@ -453,6 +453,18 @@ class TestSnapshots:
             (tmp_path / name).write_text("plumbing")
         assert snapshots.is_empty(snapshots.diff(before, snapshots.snapshot(tmp_path)))
 
+    def test_the_scratch_folder_is_not_output(self, tmp_path):
+        """Seen in a relay run: a chart came back with matplotlib's font cache
+        (MPLCONFIGDIR points into temp/) listed as a file the model made."""
+        before = snapshots.snapshot(tmp_path)
+        (tmp_path / "temp").mkdir()
+        (tmp_path / "temp" / "fontlist-v3.11.0.json").write_text("{}")
+        (tmp_path / "chart.png").write_bytes(b"png")
+        (tmp_path / "output").mkdir()
+        (tmp_path / "output" / "temp.csv").write_text("a,b")
+        created = snapshots.diff(before, snapshots.snapshot(tmp_path))["created"]
+        assert created == ["chart.png", "output/temp.csv"], created
+
 
 # ── Permission broker ────────────────────────────────────────────────────────
 def _status(turn_id: str) -> str | None:

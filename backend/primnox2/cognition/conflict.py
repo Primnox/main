@@ -227,13 +227,17 @@ def _opening(text: str):
     return None
 
 
+_DISCOURSE = re.compile(r"^(?:(?:actually|correction|update|oh|wait|sorry|no|ok|okay|so|well|btw|fyi)\b[\W_]*)+", re.I)
+
+
 def _about(text: str, other: str = ""):
     """Who a statement is about, when it says: ("relation", rel, name),
     ("name", words, followed_by_is, mentions_the_user) or ("user",).
 
     A leading word that also appears in lower case in either text ("Coffee's
-    out" beside "…filter coffee") is a common word, not a name."""
-    t = text.strip()
+    out" beside "…filter coffee") is a common word, not a name, and neither is
+    a leading "Actually" or "Oh wait"."""
+    t = _DISCOURSE.sub("", text.strip())
     rel = _RELATION_RE.match(t)
     if rel:
         return "relation", _kin(rel.group("rel")), (rel.group("name") or "").lower()
@@ -424,7 +428,10 @@ def is_refinement(a: str, b: str) -> bool:
     Postgres 16". A refinement is new information, not a duplicate and not a
     contradiction: both rows should survive. Recognised by the whole
     difference between the two being tokens that carry a digit (a version, a
-    quantity, a year)."""
+    quantity, a year). A sentence that denies something ("March 4, not March
+    3") corrects rather than adds."""
+    if bool(_NEGATION.search(a)) != bool(_NEGATION.search(b)):
+        return False
     diff = _content(a) ^ _content(b)
     return bool(diff) and all(any(ch.isdigit() for ch in w) for w in diff)
 
@@ -485,10 +492,22 @@ def _attribute_key(text: str):
 # high-confidence set of shapes where two statements about the SAME key with
 # DIFFERENT values are a contradiction even when the values share no words
 # ("favourite language is Python" vs "favourite language is Rust").
+#
+# A personal attribute with one value at a time is the same shape, and the
+# owner is part of the key: "mom's birthday" and "dad's birthday" are two
+# slots. Measured on the relay with embeddings off (the default): "my mom's
+# birthday is March 3" then "… is March 4, not March 3" kept both, and so did
+# "my locker code is 4412" then "… is 5521", so the old value was still
+# offered as current.
 _SLOT_RE = re.compile(
-    r"^(?:my |the user's |user'?s? |i'?m? |i am |the )?"
+    r"^(?:(?:actually|correction|update|oh|wait|sorry|no|ok|okay)\W+)*"
+    r"(?:my |the user's |user'?s? |i'?m? |i am |the )?"
     r"(?P<key>favou?rite [a-z ]{2,25}?|name|"
     r"(?:daily |monthly |total |travel |weekly )?budget|diet|deadline|"
+    r"(?:[a-z]+['’]s )?(?:birthday|b-?day|anniversary|age|address|phone number|(?:mobile|cell) number|"
+    r"email address|locker (?:code|number)|(?:door|gate|alarm|garage) code|pin(?: code)?|"
+    r"zip(?: code)?|post ?code|(?:shoe|dress|ring|shirt) size|blood type|height|weight|"
+    r"(?:licen[cs]e|number|car) plate|wi-?fi (?:password|name)|room number|desk number)|"
     r"(?:main |primary |default |preferred )?"
     r"(?:language|editor|ide|database|db|browser|os|operating system|shell|"
     r"distro|framework|city|country|location|timezone|time zone|role|title|"
@@ -504,8 +523,8 @@ def _slot(text: str):
     m = _SLOT_RE.match(text.strip())
     if not m:
         return None
-    norm = lambda s: re.sub(r"\s+", " ", s.strip().lower())
-    return norm(m.group("key")), norm(m.group("val"))
+    norm = lambda s: re.sub(r"\s+", " ", s.strip().lower().replace("’", "'"))
+    return re.sub(r"\bb-?day\b", "birthday", norm(m.group("key"))), norm(m.group("val"))
 
 
 # Two memories in this band are plausibly about the same thing — close
@@ -664,6 +683,13 @@ class ConflictResult:
     reason: str = ""
 
 
+# Topics where a liking ("I like X") is one of several tastes, while what the
+# person does or has ("I drink coffee every morning") is still one value.
+TASTE_TOPICS = frozenset({"coffee"})
+_LIKING = re.compile(r"\b(?:i|we)\s+(?:really\s+|also\s+)?(?:like|love|enjoy|adore)\b", re.I)
+_FAVOURITE = re.compile(r"\bfavou?rite\b", re.I)
+
+
 def resolve(
     new_text: str,
     candidates: list[dict],
@@ -738,6 +764,13 @@ def resolve(
         if new_topic and old_topic:
             if new_topic != old_topic or additive:
                 return False
+            # Liking one drink, then another, is two tastes, not a change:
+            # "I like tea" then "I like coffee" forgot the tea. A drink goes
+            # only when the person says it changed (switched, no longer,
+            # hate it now, a new favourite, how they take it).
+            if (new_topic in TASTE_TOPICS and _LIKING.search(new_text) and _LIKING.search(old)
+                    and not new_reversal and not _FAVOURITE.search(new_text)):
+                return False
             if _topics.is_multi_valued(new_topic):
                 # A second medication is added, not swapped in. Only a
                 # statement that stops or replaces THAT drug retires it.
@@ -793,7 +826,11 @@ def resolve(
 
         # A refinement ("Postgres" -> "Postgres 16") is new information: it is
         # neither the same fact nor a competing one, so it must not supersede.
-        if is_refinement(new_text, old):
+        # Unless both say "key is value" with the same key: then a different
+        # number is the new value ("locker code is 4412" -> "… is 5521").
+        old_slot = _slot(old)
+        if is_refinement(new_text, old) and not (
+                new_slot and old_slot and new_slot[0] == old_slot[0] and new_slot[1] != old_slot[1]):
             continue
 
         # Different named subjects, or different named scopes, are different

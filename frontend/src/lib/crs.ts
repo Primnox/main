@@ -567,6 +567,15 @@ const json = async (r: Response) => {
     } catch {
       detail = undefined;
     }
+    // FastAPI's request validator answers with a list of problems; the first
+    // one, named by its field, is what the person can act on.
+    if (Array.isArray(detail)) {
+      const first = detail[0] as { loc?: unknown; msg?: unknown } | undefined;
+      const loc = Array.isArray(first?.loc) ? first.loc : [];
+      const field = loc.length ? String(loc[loc.length - 1]).replace(/_/g, ' ') : '';
+      const msg = typeof first?.msg === 'string' ? first.msg : '';
+      throw new ApiError(msg ? (field ? `${field}: ${msg}` : msg) : `${r.status} ${r.statusText}`, r.status, null);
+    }
     if (detail && typeof detail === 'object') {
       const { code, message } = detail as { code?: unknown; message?: unknown };
       throw new ApiError(

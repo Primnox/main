@@ -16,12 +16,17 @@ NARRATION_SCHEMA = {"type": "object",
                     "required": list(NARRATION_KEYS)}
 
 ENGINE_CATALOG = """Engines (the drawing is computed by these; pick one, or null):
-- avl: an AVL tree. params {"keys": [whole numbers]} for a starting tree, or {}.
+- avl: a binary search tree. params {"keys": [whole numbers]} for a starting tree, or {}.
+  It is AVL-balanced (rotations, balance numbers) unless params has "balanced": false — use
+  false for a plain binary search tree lesson, where nothing rotates.
   ops: insert {"key": n}, delete {"key": n}.
-- sorting: params {"array": [numbers]}. ops: sort {"algorithm": "insertion" | "merge" | "quick"}.
+- sorting: params {"array": [numbers]}. ops: sort {"algorithm": "insertion" | "merge" | "quick" | "bubble" | "selection"}.
 - search: params {"array": [numbers in sorted order]}. ops: binary_search {"target": n}.
-- linear: params {"kind": "stack" | "queue", "items": []}.
+- linear: params {"kind": "stack" | "queue" | "both", "items": []}.
   ops: push {"value": x} and pop {} for a stack; enqueue {"value": x} and dequeue {} for a queue.
+  To compare a stack with a queue, use "both": a stack and a queue side by side. ops: add
+  {"value": x} puts x into each, remove {} takes one out of each (the stack gives back the newest,
+  the queue the oldest). Add three or four values, then remove twice.
 - graph: params {"nodes": ["a", "b", ...], "edges": [["a", "b"], ...], "directed": false}.
   ops: bfs {"start": node}, dfs {"start": node}.
 - diagram: parts and the arrows between them, for how something is built or how it flows
@@ -67,6 +72,14 @@ def _sources_block(sources: list[dict] | None, limit: int = SOURCE_CHARS) -> str
     return "\n\n".join(parts)
 
 
+# A Hindi topic came back as an English lesson: nothing said which language.
+# Ids, code and the engine's computed lines stay as they are.
+LANGUAGE_RULE = ("Write in the language the topic is written in, and keep to it for the "
+                 "title, every beat goal and every label.")
+NARRATION_LANGUAGE_RULE = ("Write in the language of the lesson's title and beat goal, "
+                           "even where the computed lines are in English.")
+
+
 def outline_messages(topic: str, *, level: str, brief: str | None, sources: list[dict] | None,
                      max_objects: int, max_beats: int) -> list[dict]:
     system = (
@@ -79,7 +92,7 @@ def outline_messages(topic: str, *, level: str, brief: str | None, sources: list
         f"the learner watches each step; use params for a starting structure only when building "
         f"it isn't the point. Use at most {max_objects} operations or items. "
         f"Give up to {max_beats} beat_goals: one short line each on what that part teaches. "
-        f"{_LEVELS.get(level, _LEVELS['beginner'])} Reply with JSON only.")
+        f"{_LEVELS.get(level, _LEVELS['beginner'])} {LANGUAGE_RULE} Reply with JSON only.")
     if brief:
         system += f"\n\nKeep in mind:\n{brief}"
     user = f"Topic: {topic}\n\n{_sources_block(sources, limit=800)}"
@@ -107,7 +120,8 @@ def narration_messages(*, title: str, level: str, brief: str | None, goal: str,
         f"A {' or '.join(sorted(shapes.TRANSIENT))} is wiped when this beat ends, so use it for a "
         f"remark about this moment; use a box for something later beats should still show. "
         f"List any technical term you explain in 'defines'. Cite a source only by quoting its "
-        f"exact words. Reply with JSON only: say, draw, connect, highlight, sources, defines.")
+        f"exact words. {NARRATION_LANGUAGE_RULE} Reply with JSON only: say, draw, connect, "
+        f"highlight, sources, defines.")
     if brief:
         system += f"\n\nKeep in mind:\n{brief}"
     lines = [f"Lesson: {title}"]
@@ -133,8 +147,8 @@ def _narration_words_only(*, title: str, level: str, brief: str | None, goal: st
         f"repeating what earlier beats said. {_LEVELS.get(level, _LEVELS['beginner'])}\n\n"
         "Don't add drawn items: leave draw and connect empty. You may list drawn ids in "
         "'highlight' to point at them. List any technical term you explain in 'defines'. Cite a "
-        "source only by quoting its exact words. Reply with JSON only: say, draw, connect, "
-        "highlight, sources, defines.")
+        "source only by quoting its exact words. " + NARRATION_LANGUAGE_RULE + " Reply with "
+        "JSON only: say, draw, connect, highlight, sources, defines.")
     if computed:
         system += ("\n\nEvery line of working is computed. Explain why each move is made; don't work "
                    "anything out yourself, and use only the numbers listed below. Never say what a "

@@ -235,6 +235,7 @@ async def _startup() -> None:
     # it to answer takes seconds, and none of that belongs on the event loop.
     _spawn_omniroute_once()
     _spawn_local_model_warm_once()
+    _spawn_retrieval_warm_once()
 
     # A packaged backend that was killed outright left the Cua Driver's cursor
     # on screen (it lives in the driver's process). Dev runs and tests start
@@ -401,6 +402,30 @@ def _spawn_local_model_warm_once() -> None:
 
 _omniroute_started = False
 _omniroute_lock = threading.Lock()
+
+
+_retrieval_warm_started = False
+_retrieval_warm_lock = threading.Lock()
+
+
+def _spawn_retrieval_warm_once() -> None:
+    """Start loading the tool shortlist's encoder with the app, once.
+
+    retrieval.warm() said it was called at startup, and nothing called it.
+    Memory search shares this encoder (memory/embeddings.py) and answers by
+    word matching until it is up, so it stayed lexical until something
+    happened to ask. Loading runs on its own thread inside warm().
+    PRIMNOX2_TOOL_RETRIEVAL_WARM=0 skips it (the test suite, which starts the
+    app hundreds of times)."""
+    global _retrieval_warm_started
+    if os.environ.get("PRIMNOX2_TOOL_RETRIEVAL_WARM") == "0":
+        return
+    with _retrieval_warm_lock:
+        if _retrieval_warm_started:
+            return
+        _retrieval_warm_started = True
+    from .tools import retrieval
+    retrieval.warm()
 
 
 def _spawn_omniroute_once() -> None:
@@ -586,10 +611,13 @@ async def search(q: str = "") -> dict:
 @app.post("/conversations")
 async def create_conversation(request: Request) -> dict:
     body = await _json(request)
-    return turns.create_conversation(
-        title=body.get("title", "New Chat"),
-        incognito=bool(body.get("incognito", False)),
-    )
+    try:
+        return turns.create_conversation(
+            title=body.get("title", "New Chat"),
+            incognito=bool(body.get("incognito", False)),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @app.patch("/conversations/{conversation_id}")
@@ -639,7 +667,7 @@ async def list_folders() -> dict:
 async def create_folder(request: Request) -> dict:
     body = await _json(request)
     try:
-        return turns.create_folder(body.get("name", ""))
+        return turns.create_folder(_text_field(body, "name"))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
@@ -648,7 +676,7 @@ async def create_folder(request: Request) -> dict:
 async def rename_folder(folder_id: str, request: Request) -> dict:
     body = await _json(request)
     try:
-        return turns.rename_folder(folder_id, body.get("name", ""))
+        return turns.rename_folder(folder_id, _text_field(body, "name"))
     except KeyError:
         raise HTTPException(status_code=404, detail="no such folder")
     except ValueError as exc:
@@ -750,7 +778,7 @@ async def contradictions(conversation_id: str) -> dict:
 @app.post("/conversations/{conversation_id}/turns")
 async def create_turn(conversation_id: str, request: Request) -> dict:
     body = await _json(request)
-    text = (body.get("text") or "").strip()
+    text = _text_field(body)
     if not text:
         raise HTTPException(status_code=400, detail="text is required")
     if not _conversation_exists(conversation_id):
@@ -795,7 +823,8 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
     # generated, not to the turn row itself. Optional and best-effort: an
     # unset or unrecognised profile name degrades to the normal active
     # provider (`routing.head_candidate_for()`), never a 400.
-    model_profile = (body.get("model_profile") or "").strip() or None
+    raw_profile = body.get("model_profile")
+    model_profile = (raw_profile.strip() or None) if isinstance(raw_profile, str) else None
     scheduler.enqueue(turn["turn_id"], "chat.reply",
                       {"conversation_id": conversation_id, "text": text,
                        "model_profile": model_profile})
@@ -1386,7 +1415,7 @@ async def save_model_profile(request: Request) -> dict:
 @app.post("/models/{name}/model")
 async def choose_model(name: str, request: Request) -> dict:
     body = await _json(request)
-    model = (body.get("model") or "").strip()
+    model = _text_field(body, "model")
     if not model:
         raise HTTPException(status_code=400, detail="model is required")
     try:
@@ -1589,7 +1618,7 @@ async def reset_model_health(request: Request) -> dict:
     """Forget what routing believes — for someone who has just fixed the thing
     a breaker is waiting out and does not want to wait for the cooldown."""
     body = await _json(request)
-    key = (body.get("key") or "").strip() or None
+    key = _text_field(body, "key") or None
     from .models import health as model_health_state
     cleared = model_health_state.reset(key)
     return {"cleared": cleared, "circuits": model_health_state.snapshot()}
@@ -1646,6 +1675,8 @@ async def read_settings() -> dict:
 @app.patch("/settings")
 async def write_settings(request: Request) -> dict:
     body = await _json(request)
+    if not isinstance(body.get("settings") or {}, dict):
+        raise HTTPException(status_code=400, detail="settings must be an object of name: value")
     result = settings_service.set_many(body.get("settings") or {})
     if body.get("api_key") is not None:
         settings_service.set_api_key(body["api_key"])
@@ -1690,7 +1721,7 @@ async def vault_setup(request: Request) -> dict:
     if vault.is_enabled(db_path):
         raise HTTPException(status_code=409, detail="Vault is already enabled")
     body = await _json(request)
-    mnemonic = (body.get("mnemonic") or "").strip() or None
+    mnemonic = _text_field(body, "mnemonic") or None
     try:
         phrase = vault.setup_vault(db_path, mnemonic)
     except ValueError as exc:
@@ -1741,7 +1772,7 @@ async def apply_memory_recheck() -> dict:
 @app.post("/memories")
 async def create_memory(request: Request) -> dict:
     body = await _json(request)
-    text = (body.get("text") or "").strip()
+    text = _text_field(body)
     if not text:
         raise HTTPException(status_code=400, detail="text is required")
     try:
@@ -1764,8 +1795,11 @@ async def edit_memory(memory_id: str, request: Request) -> dict:
         if not memory.restore(memory_id):
             raise HTTPException(status_code=404, detail=memory_id)
         return {"id": memory_id, "restored": True}
+    text = _text_field(body)
+    if not text:
+        raise HTTPException(status_code=400, detail="text is required")
     try:
-        updated = memory.update(memory_id, body.get("text") or "")
+        updated = memory.update(memory_id, text)
     except (memory.MemoryTooLong, memory.MemoryRejected) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     if not updated:
@@ -1832,7 +1866,7 @@ async def knowledge_index(request: Request) -> dict:
     it (CRS §2.2, ambient work).
     """
     body = await _json(request)
-    target = (body.get("target") or "").strip()
+    target = _text_field(body, "target")
     if not target:
         raise HTTPException(status_code=400, detail="target is required")
     path = Path(target).expanduser()
@@ -1842,7 +1876,7 @@ async def knowledge_index(request: Request) -> dict:
         raise HTTPException(status_code=503,
                             detail="graphify is not installed (pip install graphifyy)")
 
-    scope = (body.get("scope") or "").strip() or f"dir:{path.name}"
+    scope = _text_field(body, "scope") or f"dir:{path.name}"
     job_id = knowledge_service.request_build(path, scope=scope)
     return {"job_id": job_id, "scope": scope, "target": str(path)}
 
@@ -1902,7 +1936,22 @@ async def knowledge_view(scope: str, limit: int | None = None) -> HTMLResponse:
 
 
 async def _json(request: Request) -> dict:
+    """The request's JSON object; {} for no body or one that isn't JSON. A
+    body that IS JSON but not an object (a list, a string) is refused: every
+    route reads it with .get(), so it was an HTTP 500 with no reason given."""
     try:
-        return await request.json()
+        body = await request.json()
     except Exception:
         return {}
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="Send a JSON object.")
+    return body
+
+
+def _text_field(body: dict, key: str = "text") -> str:
+    """body[key], stripped; "" when absent. A number or list there was an
+    HTTP 500 from .strip()."""
+    value = body.get(key)
+    if value is not None and not isinstance(value, str):
+        raise HTTPException(status_code=400, detail=f"{key} must be a string")
+    return (value or "").strip()

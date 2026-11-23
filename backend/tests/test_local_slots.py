@@ -235,3 +235,117 @@ def test_stop_while_waiting_cancels_without_ever_sending_the_request(monkeypatch
     assert wait_for_turn(first) == "completed"
     time.sleep(0.5)
     assert state["total"] == 1                      # only the first was ever sent
+
+
+# ── every local-model call takes a slot, not just chat ──────────────────────
+# User report, 2026-11-20 ("kv splitting has a bug"), confirmed in the code:
+# only chat streams and the drift judges went through the gate. Study's lesson
+# planner (oneshot), the memory head, the memory agent and the memory verifier
+# posted to Ollama directly — so with one slot a memory call slipped in beside
+# a chat reply and Ollama queued one of them silently (the thing the gate
+# exists to prevent), and with N slots Primnox sent N chats plus those.
+
+def test_a_thread_already_holding_a_slot_can_take_it_again_without_deadlock():
+    gate = local_slots.Gate(lambda: 1)
+    gate.acquire(reentrant=True)
+    done = threading.Event()
+
+    def nested():
+        gate.acquire(reentrant=True)    # same thread: let through
+        gate.release()
+        done.set()
+    nested()
+    assert done.is_set()
+    gate.release()
+    assert gate.snapshot()["busy"] == 0
+
+
+def test_another_thread_still_waits_for_a_held_slot():
+    gate = local_slots.Gate(lambda: 1)
+    gate.acquire()
+    got = threading.Event()
+    threading.Thread(target=lambda: (gate.acquire(), got.set(), gate.release()), daemon=True).start()
+    assert not got.wait(0.5)
+    gate.release()
+    assert got.wait(3)
+
+
+def _hold_the_only_slot(monkeypatch):
+    monkeypatch.setattr(local_slots, "GATE", local_slots.Gate(lambda: 1))
+    local_slots.GATE.acquire()          # a chat reply is streaming
+
+
+def test_a_study_planning_call_waits_for_the_slot_a_chat_reply_holds(monkeypatch):
+    from primnox2.models import oneshot
+    _hold_the_only_slot(monkeypatch)
+    sent = threading.Event()
+
+    def post(url, payload, timeout):
+        sent.set()
+        return {"message": {"content": "{}"}}
+
+    worker = threading.Thread(target=lambda: oneshot.complete_json(
+        [{"role": "user", "content": "plan"}], {"type": "object"}, model="gemma4:e2b",
+        base_url="http://127.0.0.1:11434", post=post), daemon=True)
+    worker.start()
+    assert not sent.wait(0.6), "the Study call reached Ollama while the only slot was busy"
+    local_slots.GATE.release()
+    assert sent.wait(3)
+
+
+def test_memory_calls_wait_for_the_slot_too(monkeypatch):
+    from primnox2.memory import head, verifier
+    _hold_the_only_slot(monkeypatch)
+    calls = []
+
+    class Reply:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return json.dumps({"message": {"content": "{}"}}).encode()
+
+    def urlopen(req, timeout=None):
+        calls.append(json.loads(req.data))
+        return Reply()
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    threads = [threading.Thread(target=lambda: head._post("/api/chat", {"model": "m"}), daemon=True),
+               threading.Thread(target=lambda: verifier._post_ollama("old", "new"), daemon=True)]
+    for t in threads:
+        t.start()
+    time.sleep(0.6)
+    assert calls == [], "a memory call reached Ollama while the only slot was busy"
+    local_slots.GATE.release()
+    for t in threads:
+        t.join(3)
+    assert len(calls) == 2
+
+
+def test_the_verifier_loads_the_model_at_the_context_everything_else_uses(monkeypatch):
+    """Without num_ctx Ollama loads the model at its own default, then reloads it
+    at the chat's size on the next reply — and back again on the next check."""
+    from primnox2.memory import verifier
+    from primnox2.settings import tunables
+    sent = {}
+
+    class Reply:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return json.dumps({"message": {"content": "{}"}}).encode()
+
+    def urlopen(req, timeout=None):
+        sent.update(json.loads(req.data))
+        return Reply()
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    verifier._post_ollama("old", "new")
+    assert sent["options"]["num_ctx"] == int(tunables.get("models.ollama_context"))

@@ -3,13 +3,15 @@
 The supervisor tracks stdout, stderr, wall time and the process tree, and kills
 the whole tree when an execution runs past its timeout or is cancelled.
 
-Two backends:
+Three backends:
 
-    appcontainer   real isolation — a distinct AppContainer SID,
+    appcontainer   Windows: real isolation — a distinct AppContainer SID,
                    deny-by-default filesystem, no network capability at all.
+    bubblewrap     Linux: real isolation — namespaces, a fresh read-only root,
+                   no network. What it enforces is measured in bubblewrap.py.
     unsandboxed    plain subprocess, NO isolation whatsoever.
 
-The second is refused unless `PRIMNOX2_ALLOW_UNSANDBOXED=1` is set.
+The last is refused unless `PRIMNOX2_ALLOW_UNSANDBOXED=1` is set.
 
 That refusal is the important line in this file. If isolation is unavailable,
 the honest options are "don't run it" or "run it with the user's full
@@ -20,6 +22,7 @@ record stores which backend actually ran, so nothing downstream has to guess.
 from __future__ import annotations
 
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -28,7 +31,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from . import appcontainer
+from . import appcontainer, bubblewrap
 from .interpreter import python_executable
 from .permissions import Manifest
 from .workspace import SCRIPT_NAMES
@@ -41,6 +44,12 @@ MAX_STREAM_CHARS = 2 * 1024 * 1024
 KILL_GRACE_S = 5.0
 
 APPCONTAINER, UNSANDBOXED = "appcontainer", "unsandboxed"
+BUBBLEWRAP = bubblewrap.BACKEND
+
+# How often a running execution's directory is measured against disk_mb.
+DISK_POLL_S = 0.5
+
+_DISK_EXCEEDED = "execution exceeded its declared disk limit of {mb}MB and was stopped"
 
 _backend_cache: dict[str, str | None] = {}
 
@@ -75,10 +84,13 @@ def available_backend(refresh: bool = False) -> str | None:
 
     value: str | None = None
     try:
-        # ensure_provisioned, not configured(): it also re-grants the
-        # interpreter when its packages or its location changed.
-        if appcontainer.ensure_provisioned():
-            value = APPCONTAINER
+        if os.name == "nt":
+            # ensure_provisioned, not configured(): it also re-grants the
+            # interpreter when its packages or its location changed.
+            if appcontainer.ensure_provisioned():
+                value = APPCONTAINER
+        elif bubblewrap.available():
+            value = BUBBLEWRAP
     except Exception:
         # A failure to establish isolation is never a reason to fall back to
         # running unisolated. That decision belongs to the env var alone.
@@ -105,8 +117,11 @@ def run(
         return ExecResult(
             backend=UNSANDBOXED,
             error=(
-                "No isolation backend is available. AppContainer could not be "
-                "provisioned, and running model-generated code without isolation "
+                "No isolation backend is available. "
+                + ("AppContainer could not be provisioned"
+                   if os.name == "nt" else
+                   "bubblewrap (bwrap) is missing or cannot create a sandbox here")
+                + ", and running model-generated code without isolation "
                 "is refused. Set PRIMNOX2_ALLOW_UNSANDBOXED=1 only on a machine "
                 "you are willing to run untrusted code on."
             ),
@@ -114,6 +129,9 @@ def run(
     if backend == APPCONTAINER:
         return _run_appcontainer(directory, runtime, manifest, on_stdout, on_stderr,
                                  should_cancel)
+    if backend == BUBBLEWRAP:
+        return _run_bubblewrap(directory, runtime, manifest, on_stdout, on_stderr,
+                               should_cancel)
     return _run_plain(directory, runtime, manifest, on_stdout, on_stderr, should_cancel)
 
 
@@ -204,6 +222,13 @@ def _kill_tree(proc: subprocess.Popen) -> None:
                            capture_output=True, timeout=KILL_GRACE_S)
         except Exception:
             pass
+    else:
+        # Every POSIX launch starts its own session (_supervise), so its process
+        # group is the execution's and never the backend's own.
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
     try:
         proc.kill()
     except Exception:
@@ -220,7 +245,7 @@ def _command(runtime: str, directory: Path) -> list[str]:
         return [python_executable(), "-I", "-u", str(script)]
     if runtime == "node":
         return ["node", "--preserve-symlinks", "--preserve-symlinks-main", str(script)]
-    return ["cmd.exe", "/c", str(script)]
+    return ["cmd.exe", "/c", str(script)] if os.name == "nt" else ["/bin/sh", str(script)]
 
 
 def _run_plain(directory, runtime, manifest, on_stdout, on_stderr, should_cancel) -> ExecResult:
@@ -230,15 +255,49 @@ def _run_plain(directory, runtime, manifest, on_stdout, on_stderr, should_cancel
     manifest's memory, disk or filesystem policy — there is no Job Object and
     no security boundary here, which is exactly why it is gated.
     """
+    return _supervise(_command(runtime, directory), directory, manifest, backend=UNSANDBOXED,
+                      label=runtime, on_stdout=on_stdout, on_stderr=on_stderr,
+                      should_cancel=should_cancel)
+
+
+def _run_bubblewrap(directory, runtime, manifest, on_stdout, on_stderr,
+                    should_cancel=None) -> ExecResult:
+    """Isolated execution on Linux. Unlike AppContainer, the std handles can be
+    attached, so output streams line by line as it is printed."""
+    try:
+        cmd, env = bubblewrap.command(directory, runtime, manifest)
+    except bubblewrap.Unavailable as exc:
+        return ExecResult(backend=BUBBLEWRAP, error=str(exc))
+    return _supervise(cmd, directory, manifest, backend=BUBBLEWRAP, label=runtime, env=env,
+                      on_stdout=on_stdout, on_stderr=on_stderr, should_cancel=should_cancel,
+                      watch_disk=True)
+
+
+def _dir_bytes(directory: Path) -> int:
+    total = 0
+    for root, _dirs, files in os.walk(directory):
+        for name in files:
+            try:
+                total += os.lstat(os.path.join(root, name)).st_size
+            except OSError:
+                pass
+    return total
+
+
+def _supervise(cmd: list[str], directory: Path, manifest: Manifest, *, backend: str, label: str,
+               env: dict | None = None, on_stdout=None, on_stderr=None, should_cancel=None,
+               watch_disk: bool = False) -> ExecResult:
+    """Launch, stream both pipes, and stop on timeout, cancel or disk overrun."""
     started = time.time()
     try:
         proc = subprocess.Popen(
-            _command(runtime, directory), cwd=str(directory),
+            cmd, cwd=str(directory), env=env,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL,
             text=True, encoding="utf-8", errors="replace", bufsize=1,
+            **({} if os.name == "nt" else {"start_new_session": True}),
         )
     except (OSError, FileNotFoundError) as exc:
-        return ExecResult(backend=UNSANDBOXED, error=f"could not start {runtime}: {exc}",
+        return ExecResult(backend=backend, error=f"could not start {label}: {exc}",
                           duration_ms=int((time.time() - started) * 1000))
 
     out_buf: list[str] = []
@@ -252,7 +311,9 @@ def _run_plain(directory, runtime, manifest, on_stdout, on_stderr, should_cancel
         t.start()
 
     deadline = started + manifest.timeout_s
-    timed_out = cancelled = False
+    disk_limit = int(manifest.disk_mb) * 1024 * 1024 if watch_disk and manifest.disk_mb else None
+    next_disk_check = started + DISK_POLL_S
+    timed_out = cancelled = disk_exceeded = False
     while True:
         if proc.poll() is not None:
             break
@@ -260,6 +321,12 @@ def _run_plain(directory, runtime, manifest, on_stdout, on_stderr, should_cancel
             timed_out = True
             _kill_tree(proc)
             break
+        if disk_limit and time.time() >= next_disk_check:
+            next_disk_check = time.time() + DISK_POLL_S
+            if _dir_bytes(directory) > disk_limit:
+                disk_exceeded = True
+                _kill_tree(proc)
+                break
         # CRS §9.2 — a cancellation checkpoint on the poll loop, so stop takes
         # effect while the process is still running.
         if should_cancel is not None and should_cancel():
@@ -271,9 +338,15 @@ def _run_plain(directory, runtime, manifest, on_stdout, on_stderr, should_cancel
     for t in threads:
         t.join(timeout=KILL_GRACE_S)
 
+    # A burst that finished between polls is caught here, after the fact —
+    # the run fails rather than being presented as a success.
+    if disk_limit and not disk_exceeded and _dir_bytes(directory) > disk_limit:
+        disk_exceeded = True
+
     return ExecResult(
         exit_code=proc.returncode, stdout="".join(out_buf), stderr="".join(err_buf),
-        backend=UNSANDBOXED, timed_out=timed_out, cancelled=cancelled,
+        backend=backend, timed_out=timed_out, cancelled=cancelled,
+        error=_DISK_EXCEEDED.format(mb=manifest.disk_mb) if disk_exceeded else None,
         duration_ms=int((time.time() - started) * 1000),
         truncated=budget_out[0] <= 0 or budget_err[0] <= 0,
     )

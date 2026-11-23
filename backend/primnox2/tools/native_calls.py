@@ -1,0 +1,338 @@
+"""Tool calls written in a model's own trained syntax instead of Primnox's.
+
+Primnox speaks a text protocol (`<tool name="x">{…}</tool>`) and never passes
+`tools` to the provider. A model that drifts back to the template it was
+trained on — Qwen's `<tool_call>`, Kimi's section tokens, Mistral's
+`[TOOL_CALLS]`, Llama's bare JSON — names the right tool with the right
+arguments and was read as prose: the turn ended with nothing done, which looks
+from outside exactly like a model too weak to act.
+
+Every form is anchored to a REGISTERED tool name, so prose cannot match by
+accident. The forms with no markup of their own (bare JSON, a Python-style
+call, ReAct) are accepted only as the whole reply or its end, where a model
+that is calling stops; a model explaining a call keeps talking after it.
+"""
+from __future__ import annotations
+
+import ast
+import json
+import re
+from typing import Iterator
+
+from .registry import get, tool_names
+
+Found = tuple[int, int, str, dict]          # start, end, tool name, arguments
+
+# For StreamFilter: each opener and what ends it. END never occurs, so a block
+# opened by a marker with no closer of its own runs to the end of the reply.
+END = "\x00"
+_BARS = ("｜", "|")
+STREAM_BLOCKS: dict[str, tuple[str, ...]] = {
+    "<tool_call>": ("</tool_call>",),
+    "<function_calls>": ("</function_calls>",),
+    "<minimax:tool_call>": ("</minimax:tool_call>",),
+    '<invoke name="': ("</invoke>",),
+    "<|tool_calls_section_begin|>": ("<|tool_calls_section_end|>", END),
+    "<|tool_call_begin|>": ("<|tool_call_end|>",),
+    "[TOOL_CALLS]": (END,),
+    "<|python_tag|>": ("<|eom_id|>", "<|eot_id|>", END),
+    "<|tool_call|>": ("<|/tool_call|>", END),
+    "<|channel|>commentary to=": ("<|call|>", END),
+    "```tool_code": ("```",),
+    **{f"<{b}tool▁calls▁begin{b}>": (f"<{b}tool▁calls▁end{b}>", END) for b in _BARS},
+    **{f"<{b}tool▁call▁begin{b}>": (f"<{b}tool▁call▁end{b}>",) for b in _BARS},
+}
+# Closers that are markup wherever they appear. A fence is not: it closes every
+# ordinary code block too.
+BARE_CLOSERS = tuple(dict.fromkeys(
+    c for closers in STREAM_BLOCKS.values() for c in closers if c not in (END, "```")))
+
+_NAME = r"[A-Za-z_][\w.-]*"
+_B, _S = r"[｜|]", r"[▁_]"
+_DECODER = json.JSONDecoder(strict=False)
+_FENCE_OPEN = re.compile(r"\s*(```(?:json)?\s*)?")
+_FENCE_CLOSE = re.compile(r"\s*```")
+
+_TOOL_CALL = re.compile(r"<tool_call>(.*?)(</tool_call>|$)", re.S)
+_QWEN_FUNCTION = re.compile(r"\s*<function=([^>\s]+)>(.*?)</function>\s*$", re.S)
+_QWEN_PARAM = re.compile(r"<parameter=([^>\s]+)>(.*?)</parameter>", re.S)
+_GLM_PAIR = re.compile(r"<arg_key>(.*?)</arg_key>\s*<arg_value>(.*?)</arg_value>", re.S)
+_INVOKE = re.compile(r'<invoke\s+name="([^"]+)"\s*>(.*?)</invoke>', re.S)
+_INVOKE_PARAM = re.compile(r'<parameter\s+name="([^"]+)"[^>]*>(.*?)</parameter>', re.S)
+_KIMI = re.compile(rf"<\|tool_call_begin\|>\s*(?:functions\.)?({_NAME}?)(?::\d+)?\s*<\|tool_call_argument_begin\|>")
+_KIMI_BARE = re.compile(r"(?<![\w.])functions\.([A-Za-z_][\w-]*):\d+\s*(?=\{)")
+_KIMI_END = re.compile(r"\s*<\|tool_call_end\|>")
+_DEEPSEEK = re.compile(rf"<{_B}tool{_S}call{_S}begin{_B}>\s*(?:function\s*<{_B}tool{_S}sep{_B}>\s*({_NAME})"
+                       rf"|({_NAME})\s*<{_B}tool{_S}sep{_B}>)")
+_DEEPSEEK_END = re.compile(rf"\s*<{_B}tool{_S}call{_S}end{_B}>")
+_MISTRAL = re.compile(rf"\[TOOL_CALLS\]\s*(?:({_NAME})\s*(?:\[CALL_ID\]\s*\w+\s*)?\[ARGS\])?")
+_JSON_MARKER = re.compile(r"<\|python_tag\|>|<\|tool_call\|>|\bAction:\s*(?=```)")
+_JSON_MARKER_END = re.compile(r"\s*(?:<\|/tool_call\|>|<\|eom_id\|>|<\|eot_id\|>)")
+_HARMONY = re.compile(r"(?:<\|start\|>\s*assistant\s*)?(?:<\|channel\|>\s*\w+\s*)?"
+                      r"to=functions\.([A-Za-z_][\w-]*)[^<{]*(?:<\|constrain\|>\s*\w+\s*)?<\|message\|>")
+_HARMONY_END = re.compile(r"\s*<\|call\|>")
+_REACT = re.compile(rf"^[ \t]*Action:[ \t]*({_NAME})[ \t]*\n[ \t]*Action Input:[ \t]*", re.M)
+_TOOL_CODE = re.compile(r"```tool_code[ \t]*\n(.*?)\n?```", re.S)
+_TRAILING_FENCE = re.compile(r"```(?:json|tool_call|tool)?[ \t]*\n((?:(?!```).)*?)\n?```\s*$", re.S)
+# Markup with no arguments of its own, removed with the calls it wraps.
+_WRAPPERS = re.compile(
+    rf"</?(?:function_calls|minimax:tool_call)>|<\|tool_calls_section_(?:begin|end)\|>"
+    rf"|<{_B}tool{_S}calls{_S}(?:begin|end){_B}>|<\|(?:eom_id|eot_id|call|end)\|>")
+
+_NAME_KEYS = ("name", "tool_name", "tool", "function", "action", "recipient_name")
+_ARG_KEYS = ("arguments", "parameters", "args", "input", "tool_input", "action_input", "params")
+# Anything else in the object means it is data that mentions a tool — a list of
+# tools with descriptions, say — not a call.
+_CALL_KEYS = frozenset({*_NAME_KEYS, *_ARG_KEYS, "type", "id", "call_id", "index"})
+
+
+def parse(text: str) -> dict | None:
+    """The first native call in `text`, as {"name", "arguments"}, or None."""
+    found = [f for f in (next(finder(text, set(tool_names())), None) for finder in _FINDERS) if f]
+    if not found:
+        return None
+    _, _, name, arguments = min(found, key=lambda f: f[0])
+    return {"name": name, "arguments": arguments}
+
+
+def strip(text: str) -> str:
+    """`text` without any native call or the markup around it."""
+    text = text or ""
+    names = set(tool_names())
+    spans = sorted((f[0], f[1]) for finder in _FINDERS for f in finder(text, names))
+    out, at = [], 0
+    for start, end in spans:
+        if start >= at:
+            out.append(text[at:start])
+            at = end
+        elif end > at:
+            at = end
+    out.append(text[at:])
+    return _WRAPPERS.sub("", "".join(out))
+
+
+# ── finders: each yields every call of its form ─────────────────────────────
+def _tool_call_blocks(text: str, names: set[str]) -> Iterator[Found]:
+    """Hermes/Qwen JSON, Qwen3-Coder `<function=…>` and GLM `<arg_key>` bodies."""
+    for m in _TOOL_CALL.finditer(text):
+        body, closed = m.group(1).strip(), bool(m.group(2))
+        call = None
+        if body.startswith(("{", "[")):
+            try:
+                value = json.loads(body, strict=False) if not closed else _DECODER.raw_decode(body)[0]
+            except json.JSONDecodeError:
+                value = None          # cut off mid-JSON: running half a call is worse than none
+            call = _from_json(value, names)
+        elif (fn := _QWEN_FUNCTION.match(body)) and fn.group(1) in names:
+            call = fn.group(1), {k: _typed(fn.group(1), k, v) for k, v in _QWEN_PARAM.findall(fn.group(2))}
+        elif closed and (head := re.match(rf"\s*({_NAME})", body)) and head.group(1) in names:
+            name, rest = head.group(1), body[head.end():].strip()
+            if not rest:
+                call = name, {}
+            elif rest.startswith("{"):
+                call = _from_args(name, rest)
+            elif pairs := _GLM_PAIR.findall(rest):
+                call = name, {k.strip(): _typed(name, k.strip(), v) for k, v in pairs}
+        if call:
+            yield m.start(), m.end(), *call
+
+
+def _invokes(text: str, names: set[str]) -> Iterator[Found]:
+    """Claude- and MiniMax-style `<invoke name="…"><parameter name="…">`."""
+    for m in _INVOKE.finditer(text):
+        name = m.group(1)
+        if name not in names:
+            continue
+        params = _INVOKE_PARAM.findall(m.group(2))
+        if params:
+            yield m.start(), m.end(), name, {k: _typed(name, k, v) for k, v in params}
+        elif call := (_from_args(name, m.group(2).strip()) if m.group(2).strip() else (name, {})):
+            yield m.start(), m.end(), *call
+
+
+def _json_after(pattern: re.Pattern, closer: "re.Pattern | None"):
+    """A marker naming the tool, followed by its JSON arguments."""
+    def finder(text: str, names: set[str]) -> Iterator[Found]:
+        for m in pattern.finditer(text):
+            name = next((g for g in m.groups() if g), None)
+            value, end = _json_at(text, m.end())
+            if value is None:
+                continue
+            call = _from_args(name, value) if name else _from_json(value, names)
+            if call and call[0] in names:
+                if closer is not None and (c := closer.match(text, end)):
+                    end = c.end()
+                yield m.start(), end, *call
+    return finder
+
+
+def _react(text: str, names: set[str]) -> Iterator[Found]:
+    for m in _REACT.finditer(text):
+        name = m.group(1)
+        if name not in names:
+            continue
+        value, end = _json_at(text, m.end())
+        if value is None:
+            key = _sole_string(name)
+            raw = text[m.end():].split("\nObservation", 1)[0].strip()
+            if key and raw:
+                yield m.start(), len(text), name, {key: raw}
+            continue
+        if _ends_reply(text, end) and (call := _from_args(name, value)):
+            yield m.start(), end, *call
+
+
+def _tool_code(text: str, names: set[str]) -> Iterator[Found]:
+    """Gemma's ```tool_code fence."""
+    for m in _TOOL_CODE.finditer(text):
+        if call := _pythonic(m.group(1), names):
+            yield m.start(), m.end(), *call
+
+
+def _whole_reply(text: str, names: set[str]) -> Iterator[Found]:
+    """A reply that IS a call: bare or fenced JSON, or `[name(k=v)]`."""
+    stripped = text.strip()
+    start = len(text) - len(text.lstrip())
+    if stripped.startswith(("{", "[")):
+        call = _from_json(_loads(stripped), names) or _pythonic(stripped, names)
+        if call:
+            yield start, len(text), *call
+            return
+    if re.match(rf"{_NAME}\s*\(", stripped) and (call := _pythonic(stripped, names)):
+        yield start, len(text), *call
+        return
+    fence = _TRAILING_FENCE.search(text)
+    if fence and (call := _from_json(_loads(fence.group(1)), names)):
+        yield fence.start(), len(text), *call
+
+
+_FINDERS = (
+    _tool_call_blocks,
+    _invokes,
+    _json_after(_KIMI, _KIMI_END),
+    _json_after(_KIMI_BARE, _KIMI_END),
+    _json_after(_DEEPSEEK, _DEEPSEEK_END),
+    _json_after(_MISTRAL, None),
+    _json_after(_JSON_MARKER, _JSON_MARKER_END),
+    _json_after(_HARMONY, _HARMONY_END),
+    _react,
+    _tool_code,
+    _whole_reply,
+)
+
+
+# ── helpers ──────────────────────────────────────────────────────────────────
+def _loads(raw: str):
+    try:
+        return json.loads(raw, strict=False)
+    except json.JSONDecodeError:
+        return None
+
+
+def _json_at(text: str, i: int):
+    """The JSON value at text[i], skipping whitespace and a ```json fence, and where it ends."""
+    opened = _FENCE_OPEN.match(text, i)
+    try:
+        value, end = _DECODER.raw_decode(text, opened.end())
+    except json.JSONDecodeError:
+        return None, i
+    if opened.group(1) and (closed := _FENCE_CLOSE.match(text, end)):
+        end = closed.end()
+    return value, end
+
+
+def _ends_reply(text: str, end: int) -> bool:
+    rest = text[end:].strip()
+    return not rest or rest.startswith("Observation")
+
+
+def _from_json(value, names: set[str]) -> "tuple[str, dict] | None":
+    """A call from the JSON shapes models use: {"name", "arguments"} and its synonyms,
+    OpenAI's {"type": "function", "function": {…}}, or a list of either."""
+    if isinstance(value, list):
+        value = value[0] if value else None
+    if not isinstance(value, dict):
+        return None
+    if isinstance(value.get("function"), dict):
+        return _from_json(value["function"], names)
+    name = next((value[k] for k in _NAME_KEYS if isinstance(value.get(k), str)), None)
+    name = _bare_name(name) if name else None
+    if name not in names or not set(value) <= _CALL_KEYS:
+        return None
+    args = next((value[k] for k in _ARG_KEYS if k in value), {})
+    return _from_args(name, args)
+
+
+def _from_args(name: str, args) -> "tuple[str, dict] | None":
+    name = _bare_name(name)
+    if isinstance(args, str):
+        parsed = _loads(args)
+        if isinstance(parsed, dict):
+            args = parsed
+        elif key := _sole_string(name):
+            args = {key: args}
+    if args is None:
+        args = {}
+    return (name, args) if isinstance(args, dict) else None
+
+
+def _bare_name(name: str) -> str:
+    for prefix in ("functions.", "default_api."):
+        if name.startswith(prefix):
+            return name[len(prefix):]
+    return name
+
+
+def _typed(name: str, key: str, raw: str):
+    """A parameter given as text, converted the way the tool's schema expects."""
+    raw = raw[1:] if raw.startswith("\n") else raw
+    raw = raw[:-1] if raw.endswith("\n") else raw
+    spec = get(name)
+    if spec is not None and (spec.parameters.get(key) or {}).get("type", "string") == "string":
+        return raw
+    value = raw.strip()
+    parsed = _loads(value)
+    return parsed if parsed is not None or value == "null" else value
+
+
+def _sole_string(name: str) -> str | None:
+    from .runtime import _sole_string_parameter
+    return _sole_string_parameter(name)
+
+
+_JSON_WORDS = {"true": True, "false": False, "null": None}
+
+
+def _literal(node: ast.AST):
+    if isinstance(node, ast.Name) and node.id in _JSON_WORDS:
+        return _JSON_WORDS[node.id]
+    return ast.literal_eval(node)
+
+
+def _pythonic(src: str, names: set[str]) -> "tuple[str, dict] | None":
+    """`name(k=v)`, `[name(k=v)]` or `print(default_api.name(k=v))`, read without running it."""
+    try:
+        node = ast.parse(src.strip(), mode="eval").body
+    except SyntaxError:
+        return None
+    if isinstance(node, ast.List) and node.elts:
+        node = node.elts[0]
+    if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "print"
+            and len(node.args) == 1):
+        node = node.args[0]
+    if not isinstance(node, ast.Call):
+        return None
+    func = node.func
+    name = func.id if isinstance(func, ast.Name) else func.attr if isinstance(func, ast.Attribute) else None
+    if name not in names:
+        return None
+    try:
+        args = {kw.arg: _literal(kw.value) for kw in node.keywords if kw.arg}
+        if node.args:
+            key = _sole_string(name)
+            if len(node.args) != 1 or not key:
+                return None
+            args[key] = _literal(node.args[0])
+    except (ValueError, TypeError, SyntaxError):
+        return None
+    return name, args

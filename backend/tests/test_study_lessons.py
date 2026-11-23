@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from primnox2.models.oneshot import JsonResult
 from primnox2.storage import db
-from primnox2.study import lessons, plan_schema, routes, validate
+from primnox2.study import engines, lessons, plan_schema, routes, validate
 
 OUTLINE = {"title": "AVL rotations", "concepts": ["AVL tree"],
            "engine": {"name": "avl", "params": {},
@@ -75,6 +75,34 @@ def test_topics_find_the_right_built_in_lesson(topic, key):
     assert lessons.match_built_in(topic) == key
 
 
+# Live run, 2026-11-20: when the model can't write a lesson, the topic picks a
+# built-in one — by keyword. "partition of india" got Quick sort, "earth's
+# rotation" AVL rotations, "graphing y = x^2" Breadth-first search, "bubble
+# sort" Insertion sort, each labelled "this is the built-in one". A weak
+# local model fails often, so that is a wrong lesson handed to a student.
+@pytest.mark.parametrize("topic", [
+    "partition of india 1947", "earth's rotation and day/night", "pivot tables in excel",
+    "graphing y = x^2 - 4", "bar graph vs histogram", "full stack web development",
+    "what is stack overflow", "priority queue with a heap", "heap sort", "topological sort",
+    "what sort of rock is granite", "binary search tree insert", "backtracking n-queens",
+    "dijkstra shortest path", "undo in a text editor", "recursion factorial",
+])
+def test_a_topic_that_only_shares_a_word_gets_no_built_in_lesson(topic):
+    assert lessons.match_built_in(topic) is None
+
+
+@pytest.mark.parametrize("topic,key", [
+    ("bubble sort??", "bubble_sort"), ("selection sort pls", "selection_sort"),
+    ("how does a stack work", "stack"), ("bfs on a graph", "bfs"),
+    ("queue vs stack", "stack_vs_queue"), ("binary search on a sorted list", "binary_search"),
+    ("difference between a stack and a queue", "stack_vs_queue"), ("stacks and queues", "stack_vs_queue"),
+    ("how does a queue work", "queue"),
+    ("AVL tree rotations", "avl"), ("merge sort step by step", "merge_sort"),
+])
+def test_what_students_type_still_finds_its_lesson(topic, key):
+    assert lessons.match_built_in(topic) == key
+
+
 def test_a_quick_lesson_opens_ready_in_the_shape_the_renderer_plays(client):
     r = client.post("/lessons", json={"topic": "AVL rotations", "quick": True})
     assert r.status_code == 200, r.text
@@ -110,7 +138,9 @@ def test_a_model_lesson_is_saved_beat_by_beat_and_ends_ready():
 def test_a_model_lesson_with_computed_captions_is_ready_and_says_how_many():
     out = lessons.create("AVL rotations", background=False, call=Model(bad_narration=True))
     assert out["status"] == "ready"
-    assert f"{out['beats']} of {out['beats']} steps use Primnox's own captions" in out["reason"]
+    # Said to a student, so no "captions" or "checks" jargon (live run, 2026-11-20).
+    assert f"{out['beats']} of {out['beats']} steps use simpler wording from Primnox" in out["reason"]
+    assert "captions" not in out["reason"]
 
 
 def test_when_the_model_is_down_a_known_topic_falls_back_to_the_built_in_lesson():
@@ -125,6 +155,20 @@ def test_when_the_model_is_down_an_unknown_topic_fails_with_a_reason():
     assert out["status"] == "failed"
     assert "Ollama" in out["reason"]
     assert out["lesson"] is None
+
+
+# Live run, 2026-11-20: with a cloud model active, a lesson failed with "...the
+# active model is in the cloud. Choose a local model in Settings › Models.).
+# Check that Ollama is running, then try again." — two fixes that contradict.
+def test_with_no_local_model_the_reason_is_just_what_to_change():
+    from primnox2.models import oneshot
+    out = lessons.create("photosynthesis", background=False, call=Model(fail=oneshot.CLOUD_IS_ACTIVE))
+    assert out["status"] == "failed"
+    assert out["reason"] == oneshot.CLOUD_IS_ACTIVE
+    fell_back = lessons.create("binary search", background=False, call=Model(fail=oneshot.NO_LOCAL_MODEL))
+    assert fell_back["status"] == "fallback"
+    assert fell_back["reason"].startswith(oneshot.NO_LOCAL_MODEL) and "built-in" in fell_back["reason"]
+    assert "Ollama" not in fell_back["reason"] and "couldn't write" not in fell_back["reason"]
 
 
 def test_a_lesson_left_generating_by_a_closed_app_becomes_partial_or_failed():
@@ -356,3 +400,53 @@ def test_keys_the_learner_could_not_have_been_shown_are_refused(client):
 def test_state_of_an_unknown_lesson_is_not_found(client):
     assert client.get("/lessons/ls_missing/state").status_code == 404
     assert client.post("/lessons/ls_missing/state/remove", json={"key": "goal"}).status_code == 404
+
+
+# ── built-in sort lessons read as a lesson, not a log ───────────────────────
+# Live run, 2026-11-20: a selection-sort step listed four "Compare …" lines and
+# lost the swap and "Position 0 is final" to the word limit; bubble sort's
+# "Pass 1 done" landed in a step of its own after a 40-word run of compares;
+# the selection array was sorted two steps early; the last step said "Sorted."
+def _says(key):
+    return [b["say"] for b in lessons.built_in_plan(key, "beginner")["beats"]]
+
+
+def test_each_selection_step_says_which_position_it_settled():
+    says = _says("selection_sort")
+    assert all("is final" in s for s in says[:-1]), says
+
+
+def test_each_bubble_pass_is_one_step_with_its_swaps():
+    says = _says("bubble_sort")
+    assert all("Pass" in s for s in says[:-1]), says
+    assert not [s for s in says if s.startswith("Pass")], says
+
+
+@pytest.mark.parametrize("key", ["bubble_sort", "selection_sort", "insertion_sort"])
+def test_a_sort_lesson_ends_by_showing_the_sorted_values(key):
+    last = _says(key)[-1]
+    assert "sorted" in last.lower() and "1, 2, 3, 4, 5" in last
+
+
+def test_the_selection_example_needs_every_swap():
+    spec = lessons.BUILT_IN["selection_sort"]["engine"]
+    steps = engines.run("sorting", [("sort", {"algorithm": "selection"})], **spec["params"])
+    assert len([s for s in steps if s.kind == "swap"]) == len(spec["params"]["array"]) - 1
+
+
+
+def test_the_stack_vs_queue_lesson_asks_what_the_stack_gives_back():
+    plan = lessons.built_in_plan("stack_vs_queue", "beginner")
+    asks = [b["predict"] for b in plan["beats"] if b["predict"]]
+    assert asks, [b["say"] for b in plan["beats"]]
+    ask = asks[0]
+    assert "stack" in ask["question"].lower()
+    assert "newest" in ask["choices"][ask["answer"]]["text"]
+    assert validate.validate(plan).ok
+
+
+def test_each_removal_in_the_stack_vs_queue_lesson_shows_two_different_values():
+    spec = lessons.BUILT_IN["stack_vs_queue"]["engine"]
+    steps = engines.run("linear", [(o["op"], o["args"]) for o in spec["ops"]], **spec["params"])
+    removals = [s.data for s in steps if s.kind == "remove"]
+    assert removals and all(r["stack_value"] != r["queue_value"] for r in removals)

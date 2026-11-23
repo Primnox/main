@@ -17,6 +17,7 @@ be a JSON document.
 from __future__ import annotations
 
 import json
+import os
 import re
 from datetime import datetime
 
@@ -26,6 +27,7 @@ from ..kernel.events import bus
 from ..skills import loader as skills
 from ..sandbox import permissions as sandbox_permissions
 from . import builtins  # noqa: F401  — registers the builtin tools on import
+from . import native_calls
 from . import files  # noqa: F401  — the user's own folders
 from . import user_tools  # noqa: F401  — tools Primnox saved for itself
 from . import system_info  # noqa: F401  — the PC's live memory, CPU, disk, battery
@@ -60,6 +62,17 @@ from .permissions import ALLOW_ONCE, ALLOW_TURN, DENY, broker
 from .registry import HIGH, LOW, ToolContext, all_specs, describe_for_prompt, get, tool_names
 
 _TOOL_BLOCK = re.compile(r'<tool\s+name="([^"]+)"\s*>(.*?)</tool>', re.S)
+
+# Which OS the sandbox is, for the model. Linux (bubblewrap) has a /tmp, but it
+# is a small in-memory scratch area thrown away after the run, so files written
+# there are never shown to the user — the rule is the same, the reason differs.
+_SANDBOX_OS_LINE = (
+    "- The sandbox is Windows. `/tmp` does not exist — do not use it, and do "
+    "not use absolute paths.\n"
+    if os.name == "nt" else
+    "- The sandbox is Linux, and run_shell runs `sh`. Do not write to `/tmp` or "
+    "absolute paths — only the current directory is kept.\n"
+)
 _PLAN_BLOCK = re.compile(r"<plan>\s*(.*?)\s*</plan>", re.S)
 _FENCE = re.compile(r"^```[a-zA-Z0-9_+-]*\s*\n?(.*?)\n?```$", re.S)
 
@@ -148,6 +161,7 @@ class StreamFilter:
         for bar in ("｜｜", "｜", "|"):
             self._CLOSE[f"<{bar}DSML{bar}"] = tuple(
                 f"</{bar}DSML{bar}{gap}{end}>" for end in ("calls", "invoke") for gap in (" ", ""))
+        self._CLOSE.update(native_calls.STREAM_BLOCKS)
         self._OPEN = tuple(self._CLOSE)
         # Every closer, checked for on its own — not just as the thing that
         # ends a block this filter itself opened.
@@ -162,7 +176,8 @@ class StreamFilter:
         # job is "the user reads prose, not protocol markup", and an orphan
         # closer is exactly as much protocol markup as a matched pair is.
         self._BARE_CLOSERS = tuple(dict.fromkeys(
-            c for v in self._CLOSE.values() for c in ((v,) if isinstance(v, str) else v)))
+            c for v in self._CLOSE.values() for c in ((v,) if isinstance(v, str) else v)
+            if c not in (native_calls.END, "```")))
         self._MAX_PARTIAL = max(len(o) for o in (*self._OPEN, *self._BARE_CLOSERS)) - 1
 
     def feed(self, chunk: str) -> str:
@@ -196,7 +211,14 @@ class StreamFilter:
                 self._buf = self._buf[i + len(closer):]
                 continue
             if hits:
-                i, opener = min(hits)
+                # `<tool` is also the start of `<tool_call>`: at one position the
+                # longest opener wins, and one that could still grow waits.
+                i, opener = min(hits, key=lambda h: (h[0], -len(h[1])))
+                tail = self._buf[i:]
+                if any(len(o) > len(tail) and o.startswith(tail) for o in self._OPEN):
+                    out.append(self._buf[:i])
+                    self._buf = tail
+                    return "".join(out)
                 out.append(self._buf[:i])
                 self._buf = self._buf[i + len(opener):]
                 self._closing = self._CLOSE[opener]
@@ -394,7 +416,15 @@ def _system_prompt(*, incognito: bool = False,
         from ..coding.tools import HIDDEN_IN_CODE
         only = [s.name for s in all_specs()
                 if s.name not in HIDDEN_IN_CODE and (only is None or s.name in only)]
-    prompt = (
+    # Said every turn, either way. The memory guide warns that "an incognito
+    # chat saves nothing", and with no word on which kind this was, a small
+    # model told an ordinary chat "Memory is off in this incognito chat".
+    mode = ("This chat is incognito: nothing from it is saved to memory, so there are no "
+            "memory tools. If asked to remember something, say it won't be kept after this chat.\n\n"
+            if incognito else
+            "This chat is not incognito: when the user asks you to remember something, save it "
+            "with `remember`.\n\n")
+    prompt = mode + (
         "You can use tools. To call one, reply with exactly this block and nothing else:\n\n"
         '<tool name="TOOL_NAME">\n{"argument": "value"}\n</tool>\n\n'
         "For run_python and run_shell, put the code straight in the block with "
@@ -438,8 +468,7 @@ def _system_prompt(*, incognito: bool = False,
         "Writing files:\n"
         "- Write to the CURRENT directory with a plain relative filename, e.g. "
         '`open("report.pdf", "wb")`.\n'
-        "- The sandbox is Windows. `/tmp` does not exist — do not use it, and do "
-        "not use absolute paths.\n"
+        + _SANDBOX_OS_LINE +
         "- Anything you write is captured automatically and shown to the user as a "
         "downloadable file. Do not tell them a filesystem path; just name the file.\n\n"
         "Available tools:\n" + describe_for_prompt(
@@ -980,6 +1009,11 @@ def parse_calls(text: str) -> list[dict]:
         last_end = end
     if calls:
         return calls
+    # A call written in the model's own syntax (bare JSON, `name(k=v)`),
+    # from main: tried only when no marked-up call was found.
+    native = native_calls.parse(text)
+    if native is not None:
+        return [native]
     # Last resort, and only when the BODY is complete — see `_unterminated`.
     opener = _unterminated().search(text)
     if opener is not None and _looks_complete(opener.group(2)):
@@ -997,6 +1031,28 @@ def parse_call(text: str) -> dict | None:
     swallowed."""
     calls = parse_calls(text)
     return calls[0] if calls else None
+
+
+# How far from the end of a model's reasoning its tool block may sit and still
+# be the call it settled on: a closing sentence or a stray token, not more
+# thinking that may have changed its mind.
+REASONING_CALL_SLACK = 80
+
+
+def call_in_reasoning(thinking: str) -> "tuple[dict, str] | None":
+    """The tool call a reasoning model wrote as the LAST thing in its reasoning
+    instead of in its reply, and the block itself. A block followed by more
+    thinking is a draft, not a decision."""
+    text = (thinking or "").rstrip()
+    blocks = list(_TOOL_BLOCK.finditer(text))
+    if not blocks:
+        return None
+    last = blocks[-1]
+    if (len(text) - last.end() > REASONING_CALL_SLACK or last.group(1) not in tool_names()
+            or (last.group(2).strip() and not _looks_complete(last.group(2)))):
+        return None
+    call = _parse_body(last.group(1), last.group(2))
+    return None if call.get("malformed") else (call, last.group(0))
 
 
 # DeepSeek's own tool-call markup ("DSML"), which it falls back to whenever it
@@ -1219,7 +1275,7 @@ def visible_text(text: str) -> str:
     without = _DSML_INVOKE.sub("", without)
     without = _DSML_ANY.sub("", without)
     without = _XML_INVOKE.sub("", without)
-    return without.strip()
+    return native_calls.strip(without).strip()
 
 
 def needs_permission(spec) -> bool:
