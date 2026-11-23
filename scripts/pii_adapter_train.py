@@ -19,24 +19,22 @@ plus the classifier head — the head has to move because the decision being
 corrected IS the head's, and rank-8 updates to attention alone would be asking
 the model to re-weight evidence it is not allowed to relabel.
 
-THIS NEEDS A GPU. Measured on torch 2.12.0+cpu with 6 threads: 70 SECONDS per
-step, on a batch of 8 sequences averaging 17 tokens. Two epochs over this
-corpus is roughly 2,000 steps, so a real run is about a day — which is not a
-slow run, it is a run nobody will ever finish. The base model is 184M params
-and every step still walks the whole encoder backwards; LoRA shrinks the
-weights being updated, not the graph being differentiated.
-
-On any CUDA device the same run is minutes. Nothing else about the script
-changes: it resolves the base model from the hub when the vendored copy is
-absent, so a fresh clone is enough.
+IT DOES NOT NEED A GPU. This used to say 70 seconds per step on CPU, and that
+was the dtype, not the CPU: the vendored model in backend/models/pii is stored
+fp16, transformers loads a checkpoint in its stored dtype, and fp16 on CPU is
+pathologically slow. Loaded fp32 (pii_model.load_model), a batch of 16 is about
+2 seconds on 4 cores — two epochs over the corpus is a run of an hour or two,
+not a day. On a CUDA device it is minutes.
 
 Usage:
-    python scripts/pii_adapter_data.py --rows 8000        # only if data/ is empty
-    python scripts/pii_adapter_train.py --epochs 2 --batch 32
+    python scripts/pii_adapter_data.py          # only if data/ is empty
+    python scripts/pii_adapter_train.py --epochs 2 --batch 16
+    python scripts/pii_adapter_eval.py --adapter backend/models/pii-adapter ...
 
-Then evaluate against the failure set before trusting it — the corpus is
-synthetic-adjacent and a model that has learned "greetings are never names"
-too well will start leaking the short real ones (Li, Xi, Wu, Bo).
+Then evaluate before trusting it (pii_adapter_eval.py) — a model that has
+learned "greetings are never names" too well will start leaking the short
+real ones (Li, Xi, Wu, Bo), and one trained only on romanised text has nothing
+holding English still. The eval checks both.
 """
 from __future__ import annotations
 
@@ -44,19 +42,18 @@ import argparse
 import json
 import pathlib
 import random
+import re
 import sys
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
+sys.path.insert(0, str(ROOT / "scripts"))
 
-# The vendored copy when it is there, the hub id when it is not. `backend/models/`
-# is gitignored, so a fresh clone — which is what a GPU box is — has no local
-# weights and would otherwise fail on a path that only exists on the machine
-# the corpus happened to be built on.
-_LOCAL_MODEL = ROOT / "backend" / "models" / "pii"
-HUB_MODEL = "Isotonic/deberta-v3-base_finetuned_ai4privacy_v2"
-BASE_MODEL = str(_LOCAL_MODEL) if (_LOCAL_MODEL / "config.json").exists() else HUB_MODEL
+from pii_model import BASE_MODEL, load_model  # noqa: E402
+
 MAX_LEN = 256
+_FIRST_RUN = re.compile(r"\w+")
 
 
 def load_rows(path: pathlib.Path) -> list[dict]:
@@ -70,6 +67,21 @@ def encode(rows: list[dict], tokenizer, label2id: dict[str, int]) -> list[dict]:
     "Aniketh" is three pieces and any word-level alignment would have to guess
     where they start. The offsets are the ground truth the tokenizer itself
     used, so a span lands on exactly the pieces it covers.
+
+    WHICH PIECES ARE B- AND WHICH ARE I- follows the base model, not the
+    textbook. Measured on its raw output, every piece up to the end of the
+    span's first run of letters/digits is B-, everything after is I-:
+
+        A·nike·th            B B B          (not B I I)
+        +·91 98·765 432·10   B B I I I I
+        221·B Baker Street   B B | B I
+        12·:·11 PM           B I I I
+        came·lia·.·m·@·...   B B I I I ...
+
+    Labelling "nike" I- would teach the model a different scheme as a side
+    effect of teaching it about greetings — and the mirror's score gates read
+    the aggregated entity, whose score is computed differently for a B-B-B run
+    than for a B-I-I one. The adapter should change WHAT is PII, not that.
     """
     out: list[dict] = []
     dropped = 0
@@ -83,17 +95,27 @@ def encode(rows: list[dict], tokenizer, label2id: dict[str, int]) -> list[dict]:
         for span in row["spans"]:
             begin, finish, label = span["start"], span["end"], span["label"]
             b_id = label2id.get(f"B-{label}")
-            i_id = label2id.get(f"I-{label}")
-            if b_id is None or i_id is None:
+            # SEX and ORDINALDIRECTION have a B- tag and no I- tag in this
+            # model — it only ever emits them as one piece. Requiring both used
+            # to drop every row containing one (530 of them, among them every
+            # "mera ling M hai"); a continuation piece takes the B- tag, which
+            # is the only thing the model could have said there.
+            i_id = label2id.get(f"I-{label}", b_id)
+            if b_id is None:
                 ok = False
                 break
+            run = _FIRST_RUN.search(text, begin, finish)
+            b_until = run.end() if run else begin + 1
             first = True
             for idx, (start, end) in enumerate(offsets):
                 if end <= start:             # special token
                     continue
                 if start >= finish or end <= begin:
                     continue
-                labels[idx] = b_id if first else i_id
+                piece_start = max(start, begin)
+                while piece_start < end - 1 and text[piece_start].isspace():
+                    piece_start += 1
+                labels[idx] = b_id if (first or piece_start < b_until) else i_id
                 first = False
             if first:                        # span fell outside the window
                 ok = False
@@ -125,9 +147,7 @@ def main() -> int:
 
     import torch
     from torch.utils.data import DataLoader
-    from transformers import (AutoConfig, AutoTokenizer,
-                              AutoModelForTokenClassification,
-                              DataCollatorForTokenClassification)
+    from transformers import AutoConfig, DataCollatorForTokenClassification
     from peft import LoraConfig, get_peft_model, TaskType
 
     random.seed(args.seed)
@@ -136,7 +156,7 @@ def main() -> int:
     rows = load_rows(ROOT / args.data)
     print("corpus rows:", len(rows))
 
-    tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL)
+    model, tokenizer = load_model()          # fp32 — see the module docstring
     config = AutoConfig.from_pretrained(BASE_MODEL)
     label2id = {name: int(idx) for idx, name in config.id2label.items()}
 
@@ -146,7 +166,6 @@ def main() -> int:
     holdout, train_rows = encoded[:split], encoded[split:]
     print("train %d | holdout %d" % (len(train_rows), len(holdout)))
 
-    model = AutoModelForTokenClassification.from_pretrained(BASE_MODEL)
     lora = LoraConfig(
         task_type=TaskType.TOKEN_CLS,
         r=args.rank,
@@ -170,9 +189,18 @@ def main() -> int:
     schedule = torch.optim.lr_scheduler.OneCycleLR(
         optimiser, max_lr=args.lr, total_steps=max(steps, 1), pct_start=0.1)
 
+    out_dir = ROOT / args.out
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    def save() -> None:
+        # Adapter weights and config only. The tokenizer is the base model's,
+        # unchanged, and copying it here would be 10 MB of duplicate.
+        model.save_pretrained(str(out_dir))
+
     model.train()
     step = 0
     done = False
+    started = time.time()
     for epoch in range(int(args.epochs) + 1):
         if done:
             break
@@ -186,10 +214,14 @@ def main() -> int:
             optimiser.zero_grad()
             step += 1
             if step % 25 == 0:
-                print("  step %4d/%d  loss %.4f" % (step, steps, loss.item()), flush=True)
+                print("  step %4d/%d  loss %.4f  %.0fs" % (step, steps, loss.item(),
+                                                          time.time() - started), flush=True)
             if step >= steps:
                 done = True
                 break
+        save()  # every epoch, so a run that dies late is not a run lost
+        print(f"  epoch {epoch + 1} saved -> {out_dir}", flush=True)
+        model.train()
 
     model.eval()
     correct = total = 0
@@ -201,10 +233,7 @@ def main() -> int:
             total += mask.sum().item()
     print("holdout token accuracy: %.4f (%d tokens)" % (correct / max(total, 1), total))
 
-    out_dir = ROOT / args.out
-    out_dir.mkdir(parents=True, exist_ok=True)
-    model.save_pretrained(str(out_dir))
-    tokenizer.save_pretrained(str(out_dir))
+    save()
     size = sum(f.stat().st_size for f in out_dir.rglob("*") if f.is_file())
     print("saved adapter -> %s  (%.1f MB)" % (out_dir, size / 1e6))
     return 0
