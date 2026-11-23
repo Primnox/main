@@ -39,7 +39,11 @@ def html_to_text(html: str, *, markdown: bool = True) -> tuple[str, str]:
     if markdown:
         from markdownify import markdownify
 
-        text = "\n\n---\n\n".join(markdownify(str(r), heading_style="ATX", strip=["img"]) for r in roots)
+        # Underscores unescaped: "with\_suffix" is how markdownify writes the
+        # identifier, so searching a docs page for with_suffix missed its own
+        # heading and a #fragment could not be found (2026-11-23).
+        text = "\n\n---\n\n".join(markdownify(str(r), heading_style="ATX", strip=["img"],
+                                              escape_underscores=False) for r in roots)
     else:
         text = "\n\n".join(r.get_text("\n") for r in roots)
     text = re.sub(r"[ \t]+\n", "\n", text)

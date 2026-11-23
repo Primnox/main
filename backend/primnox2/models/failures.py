@@ -48,6 +48,14 @@ _AUTH_RE = re.compile(r"invalid.*(key|token)|unauthori[sz]ed|forbidden")
 _TIMEOUT_RE = re.compile(r"timeout|timed out|etimedout")
 _RATE_RE = re.compile(r"rate.?limit|too many requests|retry.?after")
 _QUOTA_RE = re.compile(r"quota|insufficient balance|credits exhausted|balance is \$0")
+# Out of credit or plan allowance, said in words rather than with a 429.
+# Measured 2026-11-23: Aerolink answered "No active free usage is available on
+# this account. Add balance or buy a plan" as HTTP 400, which read as a
+# malformed request and stopped the chain before the local model, so two turns
+# failed that Ollama would have answered; the Claude Code bridge said "You've
+# hit your 5-hour limit" as HTTP 502.
+_BILLING_RE = re.compile(r"no active (free )?usage|add balance|buy a plan|payment required|billing|"
+                         r"out of credits?|hit your [\w -]{0,20}limit|usage limit")
 _INVALID_RE = re.compile(r"invalid request|malformed|unsupported parameter")
 _MODEL_RE = re.compile(r"model unavailable|model not found|unknown model")
 _NETWORK_RE = re.compile(r"network|econnreset|econnrefused|enotfound|fetch failed|socket")
@@ -90,6 +98,10 @@ def classify(provider: str, model: str = "", status: int | None = None,
     if status in (401, 403) or _AUTH_RE.search(normalized):
         kind = (PERMISSION_ERROR if status == 403 or "permission" in normalized
                 else AUTHENTICATION_ERROR)
+    elif status == 402 or _BILLING_RE.search(normalized):
+        # Before the 400 and 5xx rules: an empty balance is not the request's
+        # fault, and another provider can answer it.
+        kind = QUOTA_EXHAUSTED
     elif status in (408, 504) or _TIMEOUT_RE.search(normalized):
         kind, retryable = TIMEOUT, True
     elif status == 429 or _RATE_RE.search(normalized):

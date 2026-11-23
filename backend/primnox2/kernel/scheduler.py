@@ -873,6 +873,14 @@ class Scheduler:
                                  "%d model call(s) via %s",
                                  turn_id, reason, totals.get("model_calls", 0),
                                  totals.get("model") or "unknown model")
+            if "".join(raw_total).strip():
+                # Which markup it was is the whole diagnosis, and nothing else
+                # records it: the filter withheld every character from the
+                # stream. The ends only, kept in this machine's log, so the
+                # opener and how it stopped show without the whole reply.
+                raw = "".join(raw_total)
+                _routing_log.warning("turn %s withheld reply, %d chars: starts %r … ends %r",
+                                     turn_id, len(raw), raw[:160], raw[-120:])
             turns.fail(turn_id, "empty_reply", message, retryable=True)
             self._finish(job["id"], "failed", error=reason)
             return

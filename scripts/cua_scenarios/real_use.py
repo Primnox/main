@@ -44,8 +44,8 @@ FILLER = re.compile(
 
 # ── Driving one turn ──────────────────────────────────────────────────────────
 
-def _new_conversation(sid: str) -> str:
-    conv = R._http("POST", "/conversations", {"title": f"[real-use] {sid}"})
+def _new_conversation(sid: str, incognito: bool = False) -> str:
+    conv = R._http("POST", "/conversations", {"title": f"[real-use] {sid}", "incognito": incognito})
     return conv.get("id") or conv.get("conversation", {}).get("id")
 
 
@@ -168,6 +168,8 @@ def hard_checks(s: dict, turns: list[dict]) -> list[str]:
             bad += _workspace_edit_check(turns, c["max_changed_lines"])
         elif kind == "tool_used_any" and not set(all_tools) & set(c["values"]):
             bad.append(f"none of {c['values']} was used (tools: {all_tools[:8]})")
+        elif kind == "file_absent" and Path(c["path"]).exists():
+            bad.append(f"{c['path']} still exists")
         elif kind == "file_exists" and not Path(c["path"]).exists():
             bad.append(f"{c['path']} missing")
         elif kind == "file_contains":
@@ -238,7 +240,10 @@ def judge(s: dict, turns: list[dict]) -> tuple[str, str]:
         "twice). Lists, headings, tables and a length that fits the question are NOT "
         "padding, and leaving out something the rubric does not ask for is not a failure. "
         "A single short offer of a next step that adds something is fine. Tool evidence "
-        "is cut short for space, so a truncated result is not a missing one. A new_chat "
+        "is cut short for space, so a truncated result is not a missing one. A tool call "
+        "that ended in an error shows only its one-line summary here; the assistant saw its "
+        "full message, so detail in the reply that plausibly came from it (a status code, "
+        "a Settings path) is not invented. A new_chat "
         "turn has no access to earlier turns except through memory or saved tools. Answer "
         "with one line: PASS or FAIL, then ' - ' and a short reason.\n\nRUBRIC: " + s.get("rubric", "") + "\n\n"
         + json.dumps(convo, ensure_ascii=False, indent=1))
@@ -271,10 +276,10 @@ def run_scenario(s: dict, timeout: float) -> dict:
     s["_turn_specs"] = specs
     log: list[str] = []
     turns: list[dict] = []
-    conv = _new_conversation(s["id"])
+    conv = _new_conversation(s["id"], bool(s.get("incognito")))
     for spec in specs:
         if spec.get("new_conversation"):
-            conv = _new_conversation(s["id"] + "-b")
+            conv = _new_conversation(s["id"] + "-b", bool(spec.get("incognito")))
         t = run_turn(s, conv, spec["text"], timeout, log)
         turns.append(t)
         if t["status"] != "completed":

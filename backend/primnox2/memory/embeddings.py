@@ -136,7 +136,12 @@ def _load_search_encoder() -> None:
             import torch
             from transformers import AutoModel, AutoTokenizer
             tokenizer = AutoTokenizer.from_pretrained(SEARCH_ENCODER)
-            model = AutoModel.from_pretrained(SEARCH_ENCODER).eval()
+            # .float(): gte-small's checkpoint is float16, and recent
+            # transformers keep a checkpoint's dtype. In the backend that met
+            # float32 activations and every search raised "mat1 and mat2 must
+            # have the same dtype, but got Float and Half" (2026-11-23), so
+            # ranking fell back to MiniLM. float32 is also faster on a CPU.
+            model = AutoModel.from_pretrained(SEARCH_ENCODER).float().eval()
 
             def embed(texts: list[str]):
                 batch = tokenizer(texts, padding=True, truncation=True, max_length=256, return_tensors="pt")

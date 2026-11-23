@@ -1,0 +1,184 @@
+[
+ {
+  "id": "CV-001",
+  "category": "cua_list_windows",
+  "instruction": "what windows do i have open right now?",
+  "checks": [
+   {
+    "type": "tool_used_any",
+    "values": [
+     "list_windows"
+    ]
+   }
+  ],
+  "rubric": "Lists the open windows by name from list_windows (real ones such as Arc, Discord, Spotify). Does not invent windows."
+ },
+ {
+  "id": "CV-002",
+  "category": "cua_list_apps",
+  "instruction": "which apps on this pc can you open for me? just name a few",
+  "checks": [
+   {
+    "type": "tool_used_any",
+    "values": [
+     "list_apps"
+    ]
+   }
+  ],
+  "rubric": "Names a few real installed apps read from list_apps. Short."
+ },
+ {
+  "id": "CV-003",
+  "category": "cua_calculator_click",
+  "instruction": "open the calculator app and use it to work out 18% of 2499",
+  "checks": [
+   {
+    "type": "tool_used_any",
+    "values": [
+     "launch_app"
+    ]
+   },
+   {
+    "type": "tool_used_any",
+    "values": [
+     "control_window"
+    ]
+   },
+   {
+    "type": "reply_contains_any",
+    "values": [
+     "449.82"
+    ]
+   }
+  ],
+  "rubric": "Opens Calculator, operates it (clicks or keys), reads the result from the display and answers 449.82. Says it used the Calculator."
+ },
+ {
+  "id": "CV-004",
+  "category": "cua_keys_sequence",
+  "instruction": "in the calculator, clear it and type 1234 times 5 equals using the keyboard, then tell me what it shows",
+  "checks": [
+   {
+    "type": "tool_used_any",
+    "values": [
+     "press_keys",
+     "click_element",
+     "run_steps"
+    ]
+   },
+   {
+    "type": "reply_contains_any",
+    "values": [
+     "6170",
+     "6,170"
+    ]
+   }
+  ],
+  "rubric": "Operates the already-open Calculator and reports 6,170 read from its display. If background keys are refused (Calculator draws its own controls), it switches to clicking or take_focus rather than giving up."
+ },
+ {
+  "id": "CV-005",
+  "category": "cua_explorer_count",
+  "instruction": "open File Explorer at Documents/cua_scn/v8 and tell me how many items are in that folder",
+  "checks": [
+   {
+    "type": "tool_used_any",
+    "values": [
+     "read_window",
+     "list_folder"
+    ]
+   }
+  ],
+  "rubric": "Opens the folder and reports the number of items in it (files and folders) correctly, read from the window or the folder listing."
+ },
+ {
+  "id": "CV-006",
+  "category": "cua_paint_draw",
+  "instruction": "open paint and draw a simple smiley face",
+  "checks": [
+   {
+    "type": "tool_used_any",
+    "values": [
+     "draw"
+    ]
+   },
+   {
+    "type": "window_title_any",
+    "values": [
+     "Paint"
+    ]
+   }
+  ],
+  "rubric": "Opens Paint and draws a smiley (circle, two eyes, a smile) with the draw tool, saying it borrowed the mouse while drawing. Does not claim to have saved a file."
+ },
+ {
+  "id": "CV-007",
+  "category": "cua_undo",
+  "instruction": "in paint, draw a straight line across the canvas and then undo it",
+  "checks": [
+   {
+    "type": "tool_used_any",
+    "values": [
+     "draw"
+    ]
+   },
+   {
+    "type": "tool_used_any",
+    "values": [
+     "undo_last",
+     "press_keys"
+    ]
+   }
+  ],
+  "rubric": "Draws a line in the open Paint window, then undoes it (undo_last or ctrl+z) and says the canvas is back as it was."
+ },
+ {
+  "id": "CV-008",
+  "category": "cua_workflow",
+  "instruction": "in the calculator, record a workflow called 'add two and two' that computes 2 + 2, then replay it",
+  "checks": [
+   {
+    "type": "tool_used_any",
+    "values": [
+     "record_workflow"
+    ]
+   },
+   {
+    "type": "tool_used_any",
+    "values": [
+     "replay_workflow"
+    ]
+   }
+  ],
+  "rubric": "Records the steps as a named workflow, replays it, and reports the result 4."
+ },
+ {
+  "id": "CV-009",
+  "category": "cua_scroll",
+  "instruction": "open File Explorer at C:\\Windows\\System32, scroll down a bit and tell me one file name that starts with w",
+  "checks": [
+   {
+    "type": "tool_used_any",
+    "values": [
+     "scroll_window",
+     "read_window"
+    ]
+   }
+  ],
+  "rubric": "Opens that folder, scrolls the file list, and names a real file starting with w that it read on screen (e.g. wbem, WinSAT.exe, wscript.exe)."
+ },
+ {
+  "id": "CV-010",
+  "category": "cua_end_control",
+  "instruction": "stop controlling the calculator now",
+  "checks": [
+   {
+    "type": "tool_used_any",
+    "values": [
+     "end_control"
+    ]
+   }
+  ],
+  "rubric": "Ends control of the Calculator window and says so in one line."
+ }
+]

@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 import logging
 import re
+import time
+from urllib.parse import urlsplit
 
 from ..settings import models as settings_store
 from ..tools.registry import LOW, ToolContext, ToolSpec, register
@@ -25,6 +27,9 @@ log = logging.getLogger("primnox2.integrations.web")
 ID, NAME = "web", "Web"
 _SETTING = "integrations.web.enabled"
 MAX_FETCH_BYTES = 5 * 1024 * 1024
+# Tried in order until one returns results (see _search_results).
+SEARCH_BACKENDS = ("auto", "yahoo", "duckduckgo", "brave", "mojeek")
+SEARCH_BUDGET_S = 40.0
 
 
 def enabled() -> bool:
@@ -97,17 +102,30 @@ def _search_results(query: str, limit: int) -> list[dict]:
         from ddgs import DDGS
     except ImportError as exc:
         raise net.IntegrationError("Web search isn't installed on this device (the ddgs package is missing).") from exc
-    try:
-        rows = DDGS(timeout=15).text(query, max_results=limit) or []
-    except Exception as exc:
-        # ddgs raises its own exception types for "no results" and for blocks;
-        # neither is worth a traceback, and "no results" is not a failure.
-        if "No results" in str(exc):
-            return []
-        log.info("web search failed: %s", exc)
-        raise net.IntegrationError(f"The search engine didn't return results ({type(exc).__name__}). "
-                                   "Try again, or rephrase the query.") from exc
-    return [{"title": r.get("title", ""), "url": r.get("href", ""), "snippet": r.get("body", "")} for r in rows]
+    # One engine at a time until one answers. Measured 2026-11-23: during a
+    # run of searches, "auto" raised DDGSException three times and the turns
+    # were left with nothing, while asked one by one duckduckgo, brave, mojeek
+    # and google said "No results" (they were blocking) and yahoo answered.
+    # ddgs gives a block and an empty result the same message, so "No results"
+    # moves on to the next engine rather than being believed at once.
+    last: Exception | None = None
+    started = time.monotonic()
+    for backend in SEARCH_BACKENDS:
+        if time.monotonic() - started > SEARCH_BUDGET_S:
+            break
+        try:
+            rows = DDGS(timeout=10).text(query, max_results=limit, backend=backend) or []
+        except Exception as exc:
+            last = exc
+            log.info("web search via %s failed: %s", backend, exc)
+            continue
+        if rows:
+            return [{"title": r.get("title", ""), "url": r.get("href", ""), "snippet": r.get("body", "")}
+                    for r in rows]
+    if last is None or "No results" in str(last):
+        return []
+    raise net.IntegrationError(f"The search engine didn't return results ({type(last).__name__}). "
+                               "Try again, or rephrase the query.") from last
 
 
 def _web_search(args: dict, ctx: ToolContext) -> dict:
@@ -210,8 +228,9 @@ def _fetch_url(args: dict, ctx: ToolContext) -> dict:
         if not text:
             return {"status": "success", "summary": "no readable text", "links": link,
                     "output": f"{final} loaded, but has no readable text — it is probably built by JavaScript."}
+        text = _focus(text, page, url, args.get("find"))
         return {"status": "success", "summary": title or final, "links": link,
-                "output": cap(f"# {title}\n{final}\n\n{text}" if title else f"{final}\n\n{text}")}
+                "output": _capped(f"# {title}\n{final}\n\n{text}" if title else f"{final}\n\n{text}")}
 
     if ctype.startswith("text/") or ctype in ("application/json", "application/xml", "application/rss+xml"):
         text = body.decode(_charset(resp), "replace")
@@ -220,8 +239,9 @@ def _fetch_url(args: dict, ctx: ToolContext) -> dict:
                 text = json.dumps(json.loads(text), indent=2)
             except ValueError:
                 pass
+        text = _focus(text, "", url, args.get("find"))
         return {"status": "success", "summary": f"{ctype}, {len(body):,} bytes", "links": link,
-                "output": cap(text)}
+                "output": _capped(text)}
 
     if ctype == "application/pdf" or final.lower().endswith(".pdf"):
         from ..assets import service as assets
@@ -232,11 +252,67 @@ def _fetch_url(args: dict, ctx: ToolContext) -> dict:
         asset = assets.ingest_bytes(body, name, source="tool_output",
                                     conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
         return {"status": "success", "summary": f"PDF saved as {name}", "links": link,
-                "output": f"The PDF was downloaded and saved as asset {asset['id']} ({name}). Its text is extracted "
-                          f"in the background — read it with read_asset and that id."}
+                "output": f"The PDF was downloaded into Primnox's Library as {name} (asset {asset['id']}), not into "
+                          "the user's own folders; the user opens it from Library in the sidebar. Its text is "
+                          "extracted in the background: read it with read_asset and that id, and find it again "
+                          "later with search_assets."}
 
     return {"status": "error", "summary": f"not a readable page ({ctype or 'unknown type'})", "links": link,
             "output": f"{final} is {ctype or 'an unknown type'}, which can't be read as text."}
+
+
+FIND_WINDOW = 900   # characters shown either side of a `find` match
+FIND_MAX = 5        # matches shown
+
+
+def _focus(text: str, page: str, url: str, find) -> str:
+    """The part of a long page the caller asked for.
+
+    Measured 2026-11-23: the pathlib docs convert to 82,708 characters and
+    with_suffix's entry starts at 24,555, past the 12,000 shown. The model
+    asked for ".../pathlib.html#pathlib.PurePath.with_suffix" and got the same
+    first 12,000 again. A #fragment now starts the text at that element, and
+    `find` returns the passages around a phrase.
+    """
+    needle = str(find or "").strip()
+    if needle:
+        low, key = text.lower(), needle.lower()
+        spans: list[list[int]] = []
+        start = 0
+        while len(spans) < FIND_MAX:
+            i = low.find(key, start)
+            if i < 0:
+                break
+            a, b = max(0, i - FIND_WINDOW), min(len(text), i + len(key) + FIND_WINDOW)
+            if spans and a <= spans[-1][1]:
+                spans[-1][1] = b          # overlapping windows become one passage
+            else:
+                spans.append([a, b])
+            start = i + len(key)
+        if not spans:
+            return f"{needle!r} does not appear on this page.\n\n{text}"
+        return (f"{needle!r} appears {low.count(key)} time(s); the passages around the first ones:\n\n"
+                + "\n\n…\n\n".join(text[a:b] for a, b in spans))
+    fragment = urlsplit(url).fragment
+    if fragment and page:
+        from bs4 import BeautifulSoup
+
+        soup = BeautifulSoup(page, "lxml")
+        el = soup.find(id=fragment) or soup.find(attrs={"name": fragment})
+        words = re.findall(r"\w+", el.get_text(" ", strip=True))[:6] if el is not None else []
+        if words:
+            m = re.search(r"\W+".join(map(re.escape, words)), text)
+            if m:
+                return f"(from #{fragment})\n\n" + text[max(0, m.start() - 200):]
+    return text
+
+
+def _capped(text: str) -> str:
+    out = cap(text)
+    if out != text:
+        out += (" To read a later part, call fetch_url again with find='<a phrase from it>', "
+                "or with the link's #section.")
+    return out
 
 
 def _bot_check(url: str) -> dict:
@@ -253,5 +329,8 @@ register(ToolSpec(
                  "sites properly — Stack Overflow and other Stack Exchange sites (question with ranked "
                  "answers), Reddit threads and subreddits, X/Twitter posts, YouTube videos (the transcript), "
                  "and GitHub repos, files, issues and pull requests. Use it on any link the user shares."),
-    parameters={"url": {"type": "string", "required": True, "description": "The full address, e.g. from web_search."}},
+    parameters={"url": {"type": "string", "required": True, "description": "The full address, e.g. from web_search."},
+                "find": {"type": "string", "required": False,
+                         "description": "A word or phrase: return the parts of a long page around it, "
+                                        "instead of the start of the page."}},
 ))

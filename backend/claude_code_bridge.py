@@ -180,6 +180,14 @@ def _parse_calls(text: str) -> tuple[str, list[dict]]:
             "function": {"name": name.strip(), "arguments": json.dumps(args, ensure_ascii=False)},
         })
         invoked = True
+    if not calls and ("<tool_call" in text or "invoke name=" in text):
+        # Markup came back and none of it parsed. Primnox then withholds the
+        # markup and fails the turn as "an unfinished tool call", so the text
+        # is the only evidence of why. Kept locally, never sent anywhere.
+        fd, path = tempfile.mkstemp(prefix="claude-bridge-unparsed-", suffix=".txt")
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+        log.warning("tool markup in a %d-char reply did not parse; saved to %s", len(text), path)
     rest = TOOL_CALL_RE.sub("", text) if calls else text
     if invoked:
         rest = INVOKE_RE.sub("", rest)

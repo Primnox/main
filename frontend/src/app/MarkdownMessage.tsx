@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import ReactMarkdown from 'react-markdown';
+import { useMemo, useRef, useState } from 'react';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -221,6 +221,100 @@ export function MarkdownMessage({ text, turnId, streaming = false }: { text: str
     target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
+  /* Built once per (styles, streaming, turnId). Inline, every render made new
+     component types, so react-markdown remounted each custom renderer on every
+     re-render of the chat. A DiagramBlock was rebuilt ~9 times a second while
+     idle, reset to "Drawing…" each time, and never finished: measured
+     2026-11-23 on a passport flowchart that mermaid draws in 130 ms. */
+  const components = useMemo<Components>(() => ({
+      h1: ({ children }) => <Subtitle1 as="h1" block id={headingId(children)} className={styles.h1}>{children}</Subtitle1>,
+      h2: ({ children, className }) =>
+        className?.includes('sr-only') ? (
+          <h2 className={styles.srOnly}>{children}</h2>
+        ) : (
+          <Subtitle2 as="h2" block id={headingId(children)} className={styles.h2}>
+            {children}
+          </Subtitle2>
+        ),
+      h3: ({ children }) => <Body1Strong as="h3" block id={headingId(children)} className={styles.h3}>{children}</Body1Strong>,
+      h4: ({ children }) => <Body1Strong as="h4" block className={styles.h4}>{children}</Body1Strong>,
+      h5: ({ children }) => <Body1Strong as="h5" block className={styles.h4}>{children}</Body1Strong>,
+      h6: ({ children }) => <Body1Strong as="h6" block className={styles.h4}>{children}</Body1Strong>,
+      p: ({ children }) => <Body1 as="p" block className={styles.p}>{children}</Body1>,
+      ul: ({ children, className }) => (
+        <ul className={className?.includes('contains-task-list') ? `${styles.list} ${styles.taskList}` : styles.list}>{children}</ul>
+      ),
+      ol: ({ children, start }) => (
+        <ol className={styles.list} start={start}>
+          {children}
+        </ol>
+      ),
+      li: ({ children }) => (
+        <li className={styles.li}>
+          <Body1>{children}</Body1>
+        </li>
+      ),
+      blockquote: ({ children }) => <div className={styles.quote}>{children}</div>,
+      hr: () => <hr className={styles.hr} />,
+      a: ({ children, href, ...rest }) => {
+        if (href?.startsWith('#')) {
+          return (
+            <Link
+              href={href}
+              onClick={(e) => {
+                e.preventDefault();
+                jumpTo(href);
+              }}
+              aria-describedby={(rest as { 'aria-describedby'?: string })['aria-describedby']}
+            >
+              {children}
+            </Link>
+          );
+        }
+        return (
+          <Link href={href} target="_blank" rel="noreferrer">
+            {children}
+          </Link>
+        );
+      },
+      img: ({ src, alt }) => <ReplyImage src={src} alt={alt} className={styles.image} />,
+      kbd: ({ children }) => <kbd className={styles.kbd}>{children}</kbd>,
+      details: ({ children }) => <details className={styles.details}>{children}</details>,
+      section: ({ children, className }) => (
+        <section className={className?.includes('footnotes') ? styles.footnotes : className}>{children}</section>
+      ),
+      table: ({ children }) => (
+        <div className={styles.tableWrap}>
+          <Table size="small" className={styles.table}>{children}</Table>
+        </div>
+      ),
+      thead: ({ children }) => <TableHeader>{children}</TableHeader>,
+      tbody: ({ children }) => <TableBody>{children}</TableBody>,
+      tr: ({ children }) => <TableRow>{children}</TableRow>,
+      // GFM column alignment (:--, :-:, --:) arrives as a style; it was
+      // dropped, so every column rendered left-aligned.
+      th: ({ children, style }) => (
+        <TableHeaderCell className={styles.cell} style={{ textAlign: style?.textAlign }}>
+          {children}
+        </TableHeaderCell>
+      ),
+      td: ({ children, style }) => (
+        <TableCell className={styles.cell} style={{ textAlign: style?.textAlign }}>
+          {children}
+        </TableCell>
+      ),
+      code: ({ inline, className, children }) => {
+        const code = String(children).replace(/\n$/, '');
+        if (inline) return <code className={styles.inlineCode}>{children}</code>;
+        const language = /language-([\w#+-]+)/.exec(className ?? '')?.[1] ?? '';
+        if (language === 'mermaid') return <DiagramBlock source={code} streaming={streaming} />;
+        return <CodeBlock language={language} code={code} />;
+      },
+      // react-markdown wraps fenced code in <pre><code>; CodeBlock already
+      // renders its own <pre>, so this one must not nest another.
+      pre: ({ children }) => <>{children}</>,
+  }), [styles, streaming, turnId]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div className={styles.root} ref={rootRef} dir="auto">
       <ReactMarkdown
@@ -228,94 +322,7 @@ export function MarkdownMessage({ text, turnId, streaming = false }: { text: str
         // Order matters: raw HTML is parsed, then sanitised, and only then is
         // math rendered, so KaTeX's own markup is not stripped by the allowlist.
         rehypePlugins={[rehypeRaw, [rehypeSanitize, SANITIZE_SCHEMA], rehypeKatex]}
-        components={{
-          h1: ({ children }) => <Subtitle1 as="h1" block id={headingId(children)} className={styles.h1}>{children}</Subtitle1>,
-          h2: ({ children, className }) =>
-            className?.includes('sr-only') ? (
-              <h2 className={styles.srOnly}>{children}</h2>
-            ) : (
-              <Subtitle2 as="h2" block id={headingId(children)} className={styles.h2}>
-                {children}
-              </Subtitle2>
-            ),
-          h3: ({ children }) => <Body1Strong as="h3" block id={headingId(children)} className={styles.h3}>{children}</Body1Strong>,
-          h4: ({ children }) => <Body1Strong as="h4" block className={styles.h4}>{children}</Body1Strong>,
-          h5: ({ children }) => <Body1Strong as="h5" block className={styles.h4}>{children}</Body1Strong>,
-          h6: ({ children }) => <Body1Strong as="h6" block className={styles.h4}>{children}</Body1Strong>,
-          p: ({ children }) => <Body1 as="p" block className={styles.p}>{children}</Body1>,
-          ul: ({ children, className }) => (
-            <ul className={className?.includes('contains-task-list') ? `${styles.list} ${styles.taskList}` : styles.list}>{children}</ul>
-          ),
-          ol: ({ children, start }) => (
-            <ol className={styles.list} start={start}>
-              {children}
-            </ol>
-          ),
-          li: ({ children }) => (
-            <li className={styles.li}>
-              <Body1>{children}</Body1>
-            </li>
-          ),
-          blockquote: ({ children }) => <div className={styles.quote}>{children}</div>,
-          hr: () => <hr className={styles.hr} />,
-          a: ({ children, href, ...rest }) => {
-            if (href?.startsWith('#')) {
-              return (
-                <Link
-                  href={href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    jumpTo(href);
-                  }}
-                  aria-describedby={(rest as { 'aria-describedby'?: string })['aria-describedby']}
-                >
-                  {children}
-                </Link>
-              );
-            }
-            return (
-              <Link href={href} target="_blank" rel="noreferrer">
-                {children}
-              </Link>
-            );
-          },
-          img: ({ src, alt }) => <ReplyImage src={src} alt={alt} className={styles.image} />,
-          kbd: ({ children }) => <kbd className={styles.kbd}>{children}</kbd>,
-          details: ({ children }) => <details className={styles.details}>{children}</details>,
-          section: ({ children, className }) => (
-            <section className={className?.includes('footnotes') ? styles.footnotes : className}>{children}</section>
-          ),
-          table: ({ children }) => (
-            <div className={styles.tableWrap}>
-              <Table size="small" className={styles.table}>{children}</Table>
-            </div>
-          ),
-          thead: ({ children }) => <TableHeader>{children}</TableHeader>,
-          tbody: ({ children }) => <TableBody>{children}</TableBody>,
-          tr: ({ children }) => <TableRow>{children}</TableRow>,
-          // GFM column alignment (:--, :-:, --:) arrives as a style; it was
-          // dropped, so every column rendered left-aligned.
-          th: ({ children, style }) => (
-            <TableHeaderCell className={styles.cell} style={{ textAlign: style?.textAlign }}>
-              {children}
-            </TableHeaderCell>
-          ),
-          td: ({ children, style }) => (
-            <TableCell className={styles.cell} style={{ textAlign: style?.textAlign }}>
-              {children}
-            </TableCell>
-          ),
-          code: ({ inline, className, children }) => {
-            const code = String(children).replace(/\n$/, '');
-            if (inline) return <code className={styles.inlineCode}>{children}</code>;
-            const language = /language-([\w#+-]+)/.exec(className ?? '')?.[1] ?? '';
-            if (language === 'mermaid') return <DiagramBlock source={code} streaming={streaming} />;
-            return <CodeBlock language={language} code={code} />;
-          },
-          // react-markdown wraps fenced code in <pre><code>; CodeBlock already
-          // renders its own <pre>, so this one must not nest another.
-          pre: ({ children }) => <>{children}</>,
-        }}
+        components={components}
       >
         {protectCurrency(text)}
       </ReactMarkdown>

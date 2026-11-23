@@ -228,6 +228,17 @@ def _reddit(host: str, parts, ctx) -> dict | None:
                         "Reddit refused to show this to an anonymous reader. Tell the user they can paste their "
                         "Reddit cookie in Settings › Integrations › Reddit to let Primnox read it as them. "
                         "Meanwhile web_search with site:reddit.com may find the text.")
+        if "404" in str(exc):
+            # Measured 2026-11-23 over Cloudflare WARP: every subreddit's RSS,
+            # r/python included, came back 404 with an empty feed, and its JSON
+            # as a "blocked by network security" page. Reported as "doesn't
+            # exist", the model told the user a real subreddit was missing.
+            return _err("Reddit returned nothing",
+                        "Reddit returned nothing for this (HTTP 404). It does that both for something that doesn't "
+                        "exist and when it blocks the network this computer is on, which a VPN commonly causes, "
+                        "so do not say it doesn't exist. Tell the user Reddit couldn't be read from here; they can "
+                        "paste their Reddit cookie in Settings › Integrations › Reddit. web_search with "
+                        "site:reddit.com may find the posts meanwhile.")
         return catalog.failure(exc)
 
 
@@ -619,8 +630,45 @@ def _github(host: str, parts, ctx) -> dict | None:
                 args["path"] = "/".join(rest[2:])
             return github._read_repo(args, ctx)
     except net.IntegrationError as exc:
-        return catalog.failure(exc)
+        # Unauthenticated, the API allows 60 calls an hour per address, and a
+        # busy afternoon spends them. Measured 2026-11-23: "how many stars does
+        # psf/requests have" failed three ways (API 403, rate limit, search)
+        # while github.com itself served the page fine. A repo that does not
+        # exist is still reported as missing.
+        page_has_it = not rest or rest[0] in ("blob", "tree")
+        if "404" in str(exc) or "doesn't exist" in str(exc) or not page_has_it:
+            return catalog.failure(exc)
+        log.info("github api failed, reading the page instead: %s", exc)
+        return _github_page(repo, parts.geturl())
     return None
+
+
+_GH_COUNT = r"(\d[\d.,]*k?)\s*</strong>\s*{}"
+
+
+def _github_page(repo: str, url: str) -> dict:
+    """A repository read from its public page: description, stars, forks and
+    the README, which is what the page shows without the API."""
+    from .text import html_to_text
+
+    try:
+        resp, body = net.fetch_public(url, max_bytes=3_000_000)
+    except net.IntegrationError as exc:
+        return catalog.failure(exc)
+    if resp.status_code == 404:
+        return _err("repository not found", f"github.com/{repo} doesn't exist, or it is private.")
+    page = body.decode("utf-8", "replace")
+    title, readme = html_to_text(page)
+    desc = re.search(r'<meta name="description" content="([^"]*)"', page)
+    description = htmllib.unescape(desc.group(1)).split(" Contribute to ")[0] if desc else ""
+    stars = re.search(r'"stargazerCount":\s*(\d+)', page)
+    stars_text = f"{int(stars.group(1)):,}" if stars else (
+        (re.search(_GH_COUNT.format("stars?"), page) or [None, "unknown"])[1])
+    forks = re.search(_GH_COUNT.format("forks?"), page)
+    head = [f"# {repo}", url, description,
+            f"Stars: {stars_text} · Forks: {forks.group(1) if forks else 'unknown'}",
+            "(read from the github.com page; the GitHub API was unavailable)", "", readme]
+    return _ok(f"{repo}: {stars_text} stars", "\n".join(h for h in head if h is not None), url, title)
 
 
 # ── feeds ────────────────────────────────────────────────────────────────────

@@ -140,7 +140,10 @@ def _build_encoder():
     from transformers import AutoModel, AutoTokenizer
 
     tokenizer = AutoTokenizer.from_pretrained(ENCODER)
-    model = AutoModel.from_pretrained(ENCODER)
+    # float32 whatever the checkpoint ships as: a float16 checkpoint on CPU is
+    # the "Float and Half" crash the Privacy Mirror and the memory search
+    # encoder both hit (see memory/embeddings.py).
+    model = AutoModel.from_pretrained(ENCODER).float()
     model.eval()
 
     def embed(texts: list[str]):

@@ -16,11 +16,14 @@ changes nothing, so it runs without a permission prompt.
 """
 from __future__ import annotations
 
+import time
+
 import psutil
 
 from .registry import LOW, ToolContext, ToolSpec, register
 
 TOP_PROCESSES = 8
+CPU_SAMPLE_S = 0.5
 PARTS = ("memory", "cpu", "disk", "battery", "processes")
 
 
@@ -73,7 +76,39 @@ def _processes() -> str:
         totals[name] = totals.get(name, 0) + mem.rss
     top = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)[:TOP_PROCESSES]
     rows = ", ".join(f"{n} {v / 2**20:,.0f} MB" for n, v in top)
-    return f"Top programs by memory: {rows}."
+    return f"Top programs by memory: {rows}.\n{_cpu_by_program()}"
+
+
+def _cpu_by_program() -> str:
+    """Which programs are using the CPU, as a share of the whole machine.
+
+    Measured 2026-11-23: "is my cpu maxed out, whats using it" got the overall
+    load and then a memory ranking, because nothing here sampled CPU per
+    program. A per-process figure needs two readings, so this takes one 0.5 s
+    sample across every process at once.
+    """
+    procs = list(psutil.process_iter(["name"]))
+    for p in procs:
+        try:
+            p.cpu_percent(None)
+        except (psutil.Error, OSError):
+            pass
+    time.sleep(CPU_SAMPLE_S)
+    cores = psutil.cpu_count(logical=True) or 1
+    totals: dict[str, float] = {}
+    for p in procs:
+        name = (p.info.get("name") or "").removesuffix(".exe")
+        if not name or name == "System Idle Process":
+            continue
+        try:
+            totals[name] = totals.get(name, 0.0) + p.cpu_percent(None) / cores
+        except (psutil.Error, OSError):
+            continue
+    busy = [(n, v) for n, v in sorted(totals.items(), key=lambda kv: kv[1], reverse=True) if v >= 0.5]
+    if not busy:
+        return "Top programs by CPU: nothing is using more than 0.5% of the CPU right now."
+    return "Top programs by CPU (share of the whole machine): " + ", ".join(
+        f"{n} {v:.0f}%" for n, v in busy[:TOP_PROCESSES]) + "."
 
 
 _READERS = {"memory": _memory, "cpu": _cpu, "disk": _disk, "battery": _battery, "processes": _processes}
@@ -93,7 +128,7 @@ def _system_info(args: dict, ctx: ToolContext) -> dict:
 register(ToolSpec(
     name="system_info",
     description=("Read this computer's live state: memory in use, CPU load, free disk space per drive, "
-                 "battery, and the programs using the most memory. Use it for 'my PC is slow', "
+                 "battery, and the programs using the most memory and CPU. Use it for 'my PC is slow', "
                  "'how much space is left', 'battery?'. Read-only; it changes nothing."),
     parameters={
         "parts": {"type": "array", "required": False,

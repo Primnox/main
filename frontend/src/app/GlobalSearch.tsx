@@ -201,7 +201,9 @@ export function GlobalSearch({
             key: a.id,
             icon: <img src={fileIcon(a.kind, a.original_name)} alt="" aria-hidden="true" className={styles.fileIcon} />,
             text: a.original_name,
-            meta: fileKindLabel(a.kind, a.original_name),
+            // The date too: five decks all named deck.pptx read as five copies
+            // of one file when the only line under each said "PowerPoint".
+            meta: `${fileKindLabel(a.kind, a.original_name)} · ${new Date(a.created_at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`,
             run: () => setPreview({ id: a.id, name: a.original_name }),
           })),
       },
