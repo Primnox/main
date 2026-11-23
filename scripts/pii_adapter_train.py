@@ -220,7 +220,11 @@ def main() -> int:
                 done = True
                 break
         save()  # every epoch, so a run that dies late is not a run lost
-        print(f"  epoch {epoch + 1} saved -> {out_dir}", flush=True)
+        # ...and each epoch kept on its own, so the eval can pick the epoch
+        # that passes rather than whichever came last.
+        kept = out_dir.parent / f"{out_dir.name}-epoch{epoch + 1}"
+        model.save_pretrained(str(kept))
+        print(f"  epoch {epoch + 1} saved -> {out_dir} and {kept}", flush=True)
         model.train()
 
     model.eval()

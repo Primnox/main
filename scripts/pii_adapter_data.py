@@ -199,8 +199,18 @@ def _mask_spans(record: dict, *, mapped: bool) -> list[dict] | None:
     return sorted(spans, key=lambda s: s["start"])
 
 
-def transliterated_row(record: dict, lang: str, *, doubled: bool, mapped: bool = True) -> dict | None:
-    """Romanise the context, keep the PII values byte-for-byte."""
+# Name labels whose value may be lowercased in training. In these rows the
+# romanised context is all lowercase and the names arrive capitalised, so with
+# nothing else the model learns "capital letter = name" — the first adapter
+# run did, and lowercase names leaked (bench_scrubber single_lower 1/30 ->
+# 17/30). Lowercasing the names in half the rows takes that cue away.
+_CASE_FREE_LABELS = {"FIRSTNAME", "LASTNAME", "MIDDLENAME"}
+
+
+def transliterated_row(record: dict, lang: str, *, doubled: bool, mapped: bool = True,
+                       lower_names: bool = False) -> dict | None:
+    """Romanise the context, keep the PII values byte-for-byte (names
+    lowercased when `lower_names`, which is the only change ever made to one)."""
     text = record.get("source_text") or ""
     spans = _mask_spans(record, mapped=mapped)
     if not text or not spans:
@@ -215,6 +225,8 @@ def transliterated_row(record: dict, lang: str, *, doubled: bool, mapped: bool =
         out.append(romanise(text[cursor:span["start"]], doubled=doubled))
         start = sum(len(p) for p in out)
         value = text[span["start"]:span["end"]]
+        if lower_names and span["label"] in _CASE_FREE_LABELS and len(value.lower()) == len(value):
+            value = value.lower()
         out.append(value)
         new_spans.append({"start": start, "end": start + len(value),
                           "label": span["label"], "value": value})
@@ -270,11 +282,26 @@ def _predict(pipe, texts: list[str]) -> list[list[dict]]:
     return out
 
 
-def replay_rows(pipe, texts: list[tuple[str, str]]) -> list[dict]:
+def replay_rows(pipe, texts: list[tuple[str, str]], n_lower: int) -> list[dict]:
+    """The base model's own labels, plus case-invariance copies.
+
+    A lowercase copy is labelled with what the base model said about the
+    ORIGINAL, properly cased sentence — not with what it says about the
+    lowercase one. So it teaches exactly one thing: a name typed in lowercase
+    is still the name it was. Offsets carry over because only rows whose
+    length lowercasing does not change are copied.
+    """
     preds = _predict(pipe, [t for t, _ in texts])
-    return [{"text": text, "spans": [{k: s[k] for k in ("start", "end", "label")} for s in spans],
-             "kind": "replay", "group": lang}
-            for (text, lang), spans in zip(texts, preds)]
+    rows = []
+    lowered = 0
+    for (text, lang), spans in zip(texts, preds):
+        clean = [{k: s[k] for k in ("start", "end", "label")} for s in spans]
+        rows.append({"text": text, "spans": clean, "kind": "replay", "group": lang})
+        if lang == "en" and lowered < n_lower and spans and len(text.lower()) == len(text):
+            rows.append({"text": text.lower(), "spans": clean, "kind": "replay_lower",
+                         "group": lang})
+            lowered += 1
+    return rows
 
 
 def audit(pipe, rows: list[dict], title: str) -> None:
@@ -319,8 +346,10 @@ def main() -> int:
     ap.add_argument("--hi-rows", type=int, default=4000, help="Hindi source rows (x2 spellings)")
     ap.add_argument("--te-rows", type=int, default=1500, help="Telugu source rows (x2 spellings)")
     ap.add_argument("--eval-translit", type=int, default=300, help="held-out source rows per script")
-    ap.add_argument("--replay-en", type=int, default=1200)
-    ap.add_argument("--replay-other", type=int, default=200, help="per non-English replay language")
+    ap.add_argument("--replay-en", type=int, default=3000)
+    ap.add_argument("--replay-other", type=int, default=400, help="per non-English replay language")
+    ap.add_argument("--replay-lower", type=int, default=1500,
+                    help="lowercased English replay rows, labelled from the cased original")
     ap.add_argument("--eval-en", type=int, default=400)
     ap.add_argument("--eval-other", type=int, default=100)
     ap.add_argument("--out", default="data/pii_adapter.jsonl")
@@ -353,7 +382,10 @@ def main() -> int:
         lang = str(record.get("language", "")).lower()
         if lang in SCRIPTS:
             if used[("train", lang)] < quota_train[lang]:
-                built = [transliterated_row(record, lang, doubled=d) for d in (False, True)]
+                # The second spelling of every other row gets lowercase names.
+                lower = used[("train", lang)] % 2 == 1
+                built = [transliterated_row(record, lang, doubled=d, lower_names=d and lower)
+                         for d in (False, True)]
                 if all(built):
                     train.extend(built)
                     used[("train", lang)] += 1
@@ -397,7 +429,7 @@ def main() -> int:
         from pii_model import load_pipeline
         print("\nloading the base model for replay labels and the audit…", flush=True)
         pipe = load_pipeline()
-        train.extend(replay_rows(pipe, replay_texts))
+        train.extend(replay_rows(pipe, replay_texts, args.replay_lower))
         audit(pipe, edge_train, "edge cases, train")
         audit(pipe, edge_eval, "edge cases, eval")
 

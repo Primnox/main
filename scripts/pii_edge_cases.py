@@ -319,6 +319,40 @@ NAME_TEMPLATES = {
     ],
 }
 
+# Lowercase names and a name said twice in one sentence. The first adapter run
+# learned "lowercase = not a name" — every greeting it was taught to leave
+# alone is lowercase — and bench_scrubber's "jake called me." shape went from
+# 1/30 leaked to 17/30. These are the counterweight. They are deliberately NOT
+# the benchmark's own sentences ("{n} called me.", "I told {N} that {N} was
+# right.") so the benchmark stays a held-out measurement of the same failure.
+LOWERCASE_NAME_TEMPLATES = {
+    "train": [
+        "{n} rang me about the invoice",
+        "{n} says the build is green",
+        "{n} will be late, start without them",
+        "i talked to {n} about it",
+        "{n} and i fixed it together",
+        "{n} ne bola tha ki ho jayega",
+        "{n} ko call karo",
+        "{n} ka phone aaya tha",
+        "{n} bhi aa raha hai",
+        "tell {n} i said hi",
+        "{n} and {m} are both coming",
+        "{n} aur {m} aa rahe hain",
+        "{N} said {N} would handle the deploy",
+        "{n} asked whether {n}'s laptop got fixed",
+        "{G} {n}, {n} here again",
+        "ping {n}, {n} knows the password reset flow",
+    ],
+    "eval": [
+        "{n} is on leave",
+        "{n} sent a voice note",
+        "{n} se pooch ke batao",
+        "{n} thinks {n} can finish it",
+        "{n} and {m} reviewed it",
+    ],
+}
+
 # ── romanised PII ────────────────────────────────────────────────────────────
 CITIES = ["Pune", "Chennai", "Hyderabad", "Bengaluru", "Kolkata", "Jaipur",
           "Lucknow", "Indore", "Kochi", "Nagpur", "Mysuru", "Vijayawada", "Surat",
@@ -495,13 +529,23 @@ def build(split: str, rng: random.Random) -> list[dict]:
              if n.casefold() not in bench_names and n not in DUAL_USE
              and _hash_bucket(n) == split]
     per_name = 6 if split == "train" else 4
+    per_name_lower = 4 if split == "train" else 2
     for name in names:
         group = "short_name" if len(name) <= 3 else "name"
+        other = rng.choice([n for n in names if n != name])
+        values = {"{N}": (name, "FIRSTNAME"), "{n}": (name.casefold(), "FIRSTNAME"),
+                  "{m}": (other.casefold(), "FIRSTNAME"),
+                  "{G}": (rng.choice(greet_words), None)}
         for template in rng.sample(NAME_TEMPLATES[split], k=per_name):
-            text, spans = fill(template, {"{N}": (name, "FIRSTNAME"),
-                                          "{n}": (name.casefold(), "FIRSTNAME"),
-                                          "{G}": (rng.choice(greet_words), None)})
+            # A third of the capitalised sentences are typed in lowercase,
+            # because that is how people type names in chat.
+            if "{N}" in template and rng.random() < 0.33:
+                template = template.replace("{N}", "{n}")
+            text, spans = fill(template, values)
             add(text, spans, "name_positive", group, name)
+        for template in rng.sample(LOWERCASE_NAME_TEMPLATES[split], k=per_name_lower):
+            text, spans = fill(template, values)
+            add(text, spans, "name_positive", "lowercase_name", name)
 
     # 5. romanised PII
     cities = [c for c in CITIES if _hash_bucket(c) == split]
