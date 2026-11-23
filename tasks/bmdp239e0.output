@@ -1,0 +1,20 @@
+== ms_r10f
+SHA a9872026af6985b85982c9def37dbefe22bf3339 left ['system_one/data/train_rows.jsonl']
+30
+369
+ system_one/run_llm_pieces.py                       |    7 +
+ system_one/train_laya.py                           |    2 +-
+ 30 files changed, 8381 insertions(+), 19005 deletions(-)
+remote: 
+remote: Create a pull request for 'backup/2026-11-24/ms_r10f' on GitHub by visiting:        
+remote:      https://github.com/Primnox/Memory-system/pull/new/backup/2026-11-24/ms_r10f        
+remote: 
+To https://github.com/Primnox/Memory-system
+ * [new branch]      a9872026af6985b85982c9def37dbefe22bf3339 -> backup/2026-11-24/ms_r10f
+== ms_r10w
+SHA f49cb3f4f087e0a5ce0d77f4bf3f50ed0a91ed0d left ['system_one/data/train_rows.jsonl']
+28
+369
+ system_one/run_llm_pieces.py                       |    7 +
+ system_one/train_laya.py                           |    2 +-
+ 28 files changed, 633 insertions(+), 19005 deletions(-)

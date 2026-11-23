@@ -1,0 +1,4 @@
+RE-002: JUDGED_PASS (95.4+25.2s) PASS - Turn 1 reads the skill files and then creates the deck without stopping to ask. Turn 2 edits only slide 2 via update_workspace, and the timeline dates in the reply check out. The edit's full content is truncated i
+{'PASS': 0, 'JUDGED_PASS': 1, 'FAIL': 0, 'JUDGED_FAIL': 0, 'MANUAL': 0} -> C:\project\scripts\cua_scenarios\results\real-20261122-185404.md
+
+[exited with code 0]

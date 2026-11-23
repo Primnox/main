@@ -1,0 +1,32 @@
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+tests/test_computer_take_back.py::test_stopping_the_reply_lets_go_of_its_windows
+tests/test_computer_take_back.py::test_stopping_the_reply_lets_go_of_its_windows
+  C:\project\backend\venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+tests/test_computer_take_back.py::test_stopping_the_reply_lets_go_of_its_windows
+  C:\project\backend\primnox2\app.py:239: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_computer_cua_defects.py::test_renaming_a_file_in_real_explorer
+FAILED tests/test_computer_refs.py::test_a_re_read_of_an_unchanged_window_costs_less_than_the_tree
+FAILED tests/test_computer_trust.py::test_hostile_content_is_flagged_and_still_shown
+FAILED tests/test_computer_use.py::test_an_unknown_ref_names_the_real_ones - ...
+4 failed, 345 passed, 11 skipped, 5 warnings in 181.86s (0:03:01)
+
+[exited with code 0]

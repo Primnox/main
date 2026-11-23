@@ -1,0 +1,13 @@
+
+>>> write an email to my landlord about the leaking kitchen tap
+  [question] Write it here, or should I take over and fill it in for you? | options: ['Write it here', "Take over: open Gmail and fill it in (I won't press Send)", 'Take over: use the app I have open', 'None of these'] | picked: Write it here
+  status: completed | tools: ['ask_user'] | served: active
+  reply: Subject: Leaking kitchen tap – repair request /  / Hi [Landlord's name], /  / The kitchen tap at [property address] has started leaking. [It drips constantly / leaks at the base when in use.] I'd like to get it repaired before it gets worse or causes water damage or a higher water bill. /  / Could you arrange for a plumber to take a look, or let me know if you'd prefer I book one? I'm available [days/times] and can give access, or I can send a photo or short video of the leak if that helps. /  / Please let me know when you expect to get this sorted. /  / Thanks, / Zorblax / aniketh.test@example.com / +91 98765 43210
+
+>>> Use Python to count the vowels in a piece of text, test it on "banana split", then save it as a tool so you can reuse it.
+  [permission] run_python
+  [permission] save_tool
+  status: completed | tools: ['run_python', 'save_tool'] | served: active
+  reply: "banana split" has 4 vowels. I saved the function as `my_count_vowels`, and its test run on that text also returned 4.
+
+[exited with code 0]

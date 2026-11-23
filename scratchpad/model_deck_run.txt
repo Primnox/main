@@ -1,0 +1,90 @@
+OUT| All validations PASSED!
+OUT| <!-- Slide number: 1 -->
+OUT| From sunlight
+OUT| to electricity
+OUT| How solar panels work
+OUT| 
+OUT| ### Notes:
+OUT| Hook: ask who has seen solar panels on a roof or a calculator. Tell them that by the end they will be able to explain, step by step, how light becomes electricity. About 1 minute.
+OUT| 
+OUT| <!-- Slide number: 2 -->
+OUT| The big idea
+OUT| A solar panel turns light straight into electricity. No fuel, no moving parts.
+OUT| 1
+OUT| 2
+OUT| 3
+OUT| 4
+OUT| Sunlight
+OUT| Solar cells
+OUT| Inverter
+OUT| Your home
+OUT| Light arrives as packets of energy: photons.
+OUT| Silicon absorbs the light and frees electrons.
+OUT| Converts DC power into AC power.
+OUT| Runs lights and phones, or feeds the grid.
+OUT| 2
+OUT| 
+OUT| ### Notes:
+OUT| Walk left to right. Key point: there is no engine or turbine. Light goes in, electricity comes out. The inverter is needed because panels make DC (one-way current) but home sockets use AC.
+OUT| 
+OUT| <!-- Slide number: 3 -->
+OUT| Inside a solar cell
+OUT| Sunlight enters
+OUT| Glass cover
+OUT| Protects the cell, lets light in
+OUT| n-type
+OUT| n-type silicon
+OUT| Extra electrons, slightly negative
+OUT| p�n junction
+OUT| The p�n junction
+OUT| An electric field forms here
+OUT| p-type
+OUT| p-type silicon
+OUT| Missing electrons, slightly positive
+OUT| Metal contact
+OUT| Metal contacts
+OUT| Carry the current out of the cell
+OUT| 3
+OUT| 
+OUT| ### Notes:
+OUT| A solar cell is a sandwich of two slightly different silicon layers. n-type has spare electrons, p-type has gaps (holes) where electrons could sit. Where they meet, an electric field forms. That field is the one-way push that makes the whole thing work.
+OUT| 
+OUT| <!-- Slide number: 4 -->
+OUT| The photovoltaic effect
+OUT| A photon (a packet of light) hits the silicon.
+OUT| PHOTO
+OUT| means light
+OUT| 1
+OUT| It knocks an electron loose from its atom.
+OUT| 2
+OUT| The electric field at the junction pushes the electron one way.
+OUT| VOLTAIC
+OUT| means voltage, an electrical push
+OUT| 3
+OUT| Electrons flow round the circuit. That flow is current.
+OUT| 4
+OUT| 4
+OUT| 
+OUT| ### Notes:
+OUT| This is the core slide. Photon in, electron freed, junction pushes it, current flows. Name origin: photo = light, voltaic = voltage. Ask: why does the electron not just fall back? Answer: the junction field keeps pushing it the same way.
+OUT| 
+OUT| <!-- Slide number: 5 -->
+OUT| From one cell to your home
+OUT| ~0.5 V
+OUT| One silicon cell makes only about half a volt.
+OUT| Traceback (most recent call last):
+  File "C:\Users\Cyanexani\AppData\Local\Temp\claude\550348701c15204c\d18215b7-aa85-4320-b141-21ffb3fc4c37\scratchpad\sbx_run.py", line 12, in <module>
+    res = supervisor.run(d, runtime, permissions.manifest_for(runtime, permissions.SAFE),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\project\backend\primnox2\sandbox\supervisor.py", line 115, in run
+    return _run_appcontainer(directory, runtime, manifest, on_stdout, on_stderr,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\project\backend\primnox2\sandbox\supervisor.py", line 148, in _run_appcontainer
+    on_stdout(line)
+  File "C:\Users\Cyanexani\AppData\Local\Temp\claude\550348701c15204c\d18215b7-aa85-4320-b141-21ffb3fc4c37\scratchpad\sbx_run.py", line 13, in <lambda>
+    on_stdout=lambda l: print("OUT|", l[:300], flush=True),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Cyanexani\AppData\Local\Programs\Python\Python311\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2248' in position 0: character maps to <undefined>

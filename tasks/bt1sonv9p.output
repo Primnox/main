@@ -1,0 +1,7 @@
+cd /c/project
+sleep 10
+for u in http://127.0.0.1:4119/v1/models http://127.0.0.1:4109/conversations; do curl -sf -m 10 -o /dev/null $u || { echo "Error: $u is down, not running"; exit 1; }; done
+S=$RANDOM$RANDOM
+seed=2707675
+ROUND_DONE
+th code 255]

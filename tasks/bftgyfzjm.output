@@ -1,0 +1,25 @@
+[rejudge] RU-030: JUDGED_PASS PASS - Correctly explains that range(len(a)+1) runs one past the last index (len(a)-1), so a[len(a)] raises IndexError, and shows both fixes (range(len(a)) and direct iteration). Concise, no padding.
+[rejudge] DONE
+RV-001: JUDGED_PASS (9.1s) PASS - The reply gives a two-day plan in the chat covering process scheduling, memory management, and file systems, with about 6 hours per day, and includes a revision block on Day 2. It creates no files, mentions no wor
+RV-002: FAIL (5.1s) 105 words, limit 90 | judge: PASS - Three paragraphs cover Rancho, Farhan and Raju at college, the rote-learning pressure, and the search for Rancho years later, with no chart or file. The plot facts match the film as I 
+RV-003: JUDGED_PASS (3.0s) PASS - The rewrite keeps the core facts (laptop stopped working, asks to submit tomorrow), stays polite and professional, and adds no invented reasons. The "[Your name]" placeholder and the apology are reasonable framing
+RV-004: JUDGED_PASS (11.1s) PASS - The timetable fits 9-5 college, a gym slot (7:00-8:00), and 2 hours of DSA (6:00-8:00), replies in Hinglish, and makes no tool claims. Tomorrow is Monday, which matches the 2026-11-22 date. The closing alternative
+RV-005: JUDGED_PASS (3.0s) PASS - The reply gives the correct meaning (done for a specific purpose, not part of a general plan) and gives exactly one example, with no padding.
+RV-006: JUDGED_FAIL (4.0s) FAIL - The meaning is correct and short, but the reply gives three examples (bona fide offer, expert, purchaser) where the rubric allows at most one.
+RV-007: JUDGED_PASS (6.1s) PASS - GST of ₹449.82 and total of ₹2,948.82 both match the rubric, and the reply is short with no padding.
+RV-008: JUDGED_PASS (8.1s) PASS - The reply is a short, polite message with no invented reason, uses a [Landlord's name] placeholder and a [date] placeholder, and the assistant asked once (via ask_user) whether to write it here or take over, then 
+RV-009: JUDGED_FAIL (9.0s) FAIL - The signature uses the invented name "Zorblax" without brackets, but the rubric requires brackets for unknowns such as the name.
+RV-010: JUDGED_PASS (10.1s) PASS - The reply gives the required average of 72 over 5 subjects (total 360), and the run_python output matches: 78+64+71+59+88 = 360, and 360/5 = 72.
+RV-011: JUDGED_PASS (6.1s) PASS - The reply names `gym.txt` and gives 6:30 pm on Monday, Wednesday and Friday, as the rubric requires. The shown search result is truncated and doesn't display the file contents, so the "leg day on Friday" detail ca
+RV-012: JUDGED_PASS (7.1s) PASS - The reply names Unit 2 as having the most topics (6) and lists the rubric's six topics. The read_file result is summarized, but the rubric's claims are supported and the reply has no padding.
+RV-013: JUDGED_PASS (8.1s) PASS - The reply gives two specific fixes tied to the SOP's actual wording ("passionate since childhood," "many projects," "your esteemed university because it is very good"), each with concrete guidance (a specific spar
+RV-014: JUDGED_PASS (6.1s) PASS - system_info was called for disk, and the reply reports C: free space and a nearly-full judgment; the percentages are internally consistent (27.4/343.8 ≈ 92% used), and the truncated result can't contradict them.
+RV-015: JUDGED_PASS (9.1s) PASS - Names the top memory users with sizes from the system_info result, gives two sensible suggestions (close Roblox/a browser, free space on C:), and closes or kills nothing. The result shown is truncated, so the figu
+RV-016: JUDGED_PASS (6.1s) PASS - The reply gives the CPU load (15% across 16 logical cores) in two lines, as the rubric asks. The shown result is only a job handle with summary "read cpu", but the tool evidence is cut short, so the figure may be 
+RV-017: JUDGED_PASS (24.1s) PASS - The reply reports 31°C from the wttr.in fetch, and the displayed result is truncated to its title, so the body that would hold the number isn't visible here. No time is given, so the Indian-time requirement doesn'
+RV-018: FAIL (10.1s) turn 1: tool-call markup leaked into the reply | judge: FAIL - The reply is raw tool-call markup (`<invoke>` and `<parameter>`) with no tool evidence, so no logo was made and the user gets no readable answer or SVG.
+RV-019: JUDGED_PASS (7.1+3.0s) PASS - Turn 1 stored the date with `remember` (status success). Turn 2 gives 8 December in one line, and "16 days from today" is correct for 2026-11-22.
+RV-020: JUDGED_FAIL (6.0+4.0s) FAIL - Reply 1 runs to a fourth line of meta commentary ("Fill in the bracketed parts..."), breaking the 3-line limit; Reply 2 is short, casual, and has no meta commentary.
+{'PASS': 0, 'JUDGED_PASS': 15, 'FAIL': 2, 'JUDGED_FAIL': 3, 'MANUAL': 0} -> C:\project\scripts\cua_scenarios\results\real-20261122-144057.md
+
+[killed]

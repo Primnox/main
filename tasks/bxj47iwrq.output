@@ -1,0 +1,7 @@
+bridge 200
+RP-001: FAIL (6.1s) none of ['create_workspace', 'run_python', 'render_slide_json'] was used (tools: []) | judge: FAIL - The rubric requires building a real animated HTML deck with a tool and telling the user where to open it. The assistant
+RP-002: JUDGED_FAIL (18.1+56.3s) FAIL - Turn 2 builds a new file with slide 3 as Overfitting, but the reply misstates the deck: it says it couldn't see slides 7-8, which it wrote in turn 1, and it numbers the workflow slide as 6 where turn 1 listed it a
+RP-003: JUDGED_PASS (16.1s) PASS - The deck was built with `run_python` from the facts given (AI assistant on the PC, ₹299/month, students). The visible slide content invents no numbers, and traction, the ask, and parts of business model and go-to-
+{'PASS': 0, 'JUDGED_PASS': 1, 'FAIL': 1, 'JUDGED_FAIL': 1, 'MANUAL': 0} -> C:\project\scripts\cua_scenarios\results\real-20261122-182902.md
+
+[exited with code 0]

@@ -1,0 +1,761 @@
+<title>Primnox Free and Pro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: a left-to-right map. Free on the left, the reasons people upgrade in the middle,
+   Pro on the right; money and open decisions underneath. Stacks to one column on phones. */
+:root {
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --ink: #0F1B2D;
+  --muted: #5B6B80;
+  --line: #DAE1EA;
+  --free: #4A5B70;
+  --free-tint: #EDF1F5;
+  --pro: #1C5BD0;
+  --pro-tint: #E7EEFB;
+  --cost: #A8590C;
+  --cost-tint: #FBF1E6;
+  --money: #187A3E;
+  --money-tint: #E8F5EC;
+  --team: #5B3FB0;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B121E; --surface: #111A29; --ink: #E5ECF5; --muted: #95A4B8; --line: #233149;
+    --free: #A9B7C9; --free-tint: #172131; --pro: #7AA6FF; --pro-tint: #13213B;
+    --cost: #F0A55A; --cost-tint: #2A1D10; --money: #5BD38A; --money-tint: #0F2619;
+    --team: #B9A4FF;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B121E; --surface: #111A29; --ink: #E5ECF5; --muted: #95A4B8; --line: #233149;
+  --free: #A9B7C9; --free-tint: #172131; --pro: #7AA6FF; --pro-tint: #13213B;
+  --cost: #F0A55A; --cost-tint: #2A1D10; --money: #5BD38A; --money-tint: #0F2619;
+  --team: #B9A4FF;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-block: 40px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 36px;
+}
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; letter-spacing: -0.01em; }
+h2 { font-size: 20px; line-height: 1.25; }
+h3 {
+  font-family: var(--body); font-size: 11.5px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--muted);
+}
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+.eyebrow {
+  font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--pro);
+}
+header { display: grid; gap: 12px; max-width: 68ch; }
+.lede { color: var(--muted); font-size: 16.5px; }
+
+/* The journey is a real sequence, so it is numbered. */
+.journey ol {
+  margin: 0; padding: 0; list-style: none;
+  display: flex; flex-wrap: wrap; gap: 8px; counter-reset: step;
+}
+.journey li {
+  counter-increment: step;
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px 8px 8px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  font-weight: 500; font-size: 14px;
+}
+.journey li::before {
+  content: counter(step);
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--free-tint); color: var(--free); font-size: 12px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.journey li.is-pro::before { background: var(--pro); color: var(--surface); }
+.journey li.is-pro { border-color: var(--pro); }
+
+/* The map */
+.map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.tier {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  display: grid; gap: 18px;
+  min-width: 0;
+}
+.tier.pro { border: 2px solid var(--pro); }
+.tier-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tier.free h2 { color: var(--free); font-size: 26px; }
+.tier.pro h2 { color: var(--pro); font-size: 26px; }
+.price { font-family: var(--display); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.price small { display: block; font-family: var(--body); font-size: 12px; font-weight: 500; color: var(--muted); text-align: right; }
+.block { display: grid; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font-size: 13px; font-weight: 500; padding: 5px 10px; border-radius: 8px;
+  background: var(--free-tint); color: var(--ink);
+}
+.pro .chip { background: var(--pro-tint); }
+.list li { position: relative; padding-left: 18px; }
+.list li + li { margin-top: 6px; }
+.list li::before {
+  content: ""; position: absolute; left: 2px; top: 0.6em; width: 7px; height: 7px; border-radius: 2px;
+  background: var(--free);
+}
+.pro .list li::before { background: var(--pro); }
+.cost {
+  background: var(--cost-tint); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px;
+}
+.cost h3 { color: var(--cost); }
+.cost li::before { background: var(--cost); }
+.cost p { font-size: 14px; }
+
+/* Middle column: needs that push someone from Free to Pro */
+.triggers { display: grid; gap: 10px; padding-top: 6px; min-width: 0; }
+.triggers > h2 { font-size: 16px; color: var(--muted); font-family: var(--body); font-weight: 600; }
+.trigger {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center; gap: 8px;
+  background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px;
+}
+.need { font-size: 13.5px; color: var(--free); }
+.gets { font-size: 13.5px; font-weight: 600; color: var(--pro); }
+.arrow { width: 22px; height: 22px; color: var(--pro); flex: none; }
+
+/* Money */
+.money { display: grid; gap: 14px; }
+.formulas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.formula {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+  display: grid; gap: 8px; min-width: 0;
+}
+.eq { font-family: var(--display); font-size: 16px; font-weight: 500; line-height: 1.45; }
+.eq .plus { color: var(--money); font-weight: 600; }
+.eq .minus { color: var(--cost); font-weight: 600; }
+.note { color: var(--muted); font-size: 13.5px; }
+.example {
+  grid-column: 1 / -1;
+  background: var(--money-tint); border-radius: 12px; padding: 14px 16px;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px;
+}
+.example strong { font-family: var(--display); font-size: 18px; font-variant-numeric: tabular-nums; color: var(--money); }
+.tag {
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--money); border: 1px solid currentColor; border-radius: 6px; padding: 1px 6px;
+}
+
+/* Open decisions */
+.decide { display: grid; gap: 14px; }
+.questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.questions li {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+  display: grid; gap: 4px; min-width: 0;
+}
+.questions strong { font-weight: 600; }
+.questions span { color: var(--muted); font-size: 14px; }
+
+/* Teams band */
+.teams {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px;
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px;
+}
+.teams .lead { display: grid; gap: 10px; align-content: start; }
+.teams h2 { font-size: 26px; color: var(--team); }
+.teams .who { color: var(--muted); }
+.teams .list li::before { background: var(--team); }
+.teams .side { display: grid; gap: 12px; align-content: start; }
+.flag {
+  background: var(--free-tint); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; font-size: 14px;
+}
+.flag h3 { color: var(--team); }
+
+/* Model sources */
+.models { display: grid; gap: 14px; }
+.sources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.source {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+  display: grid; gap: 10px; align-content: start; min-width: 0;
+}
+.source .role { font-size: 13.5px; color: var(--muted); }
+.prices { display: grid; gap: 4px; font-size: 13.5px; }
+.prices div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.prices div:last-child { border-bottom: 0; }
+.prices span:last-child { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.risk { background: var(--cost-tint); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; }
+.risk strong { color: var(--cost); }
+
+.assume { color: var(--muted); font-size: 14px; max-width: 80ch; }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.from { color: var(--muted); font-size: 12.5px; display: block; }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.pill.fits { background: var(--money-tint); color: var(--money); }
+.pill.tight { background: var(--pro-tint); color: var(--pro); }
+.pill.credits { background: var(--cost-tint); color: var(--cost); }
+.takeaway { font-weight: 500; max-width: 80ch; }
+
+/* Competing */
+.compete { display: grid; gap: 14px; }
+.compete-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.compete .sub { margin-top: 8px; }
+.plan { margin: 0; padding: 0; list-style: none; counter-reset: plan; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.plan li {
+  counter-increment: plan; position: relative;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px 16px 14px 48px; font-size: 14px; min-width: 0;
+}
+.plan li::before {
+  content: counter(plan); position: absolute; left: 14px; top: 13px;
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--pro-tint); color: var(--pro); font-size: 12px; font-weight: 600;
+}
+.plan strong { display: block; margin-bottom: 2px; }
+@media (max-width: 860px) {
+  .compete-grid, .plan { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Calculator */
+.calc { display: grid; gap: 14px; }
+.calc-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+}
+.inputs { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 10px 12px; align-items: center; }
+.inputs label { font-size: 14px; color: var(--ink); }
+.inputs input {
+  width: 100%; font: inherit; font-variant-numeric: tabular-nums; text-align: right;
+  padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink);
+}
+.inputs input:focus-visible { outline: 2px solid var(--pro); outline-offset: 1px; }
+.outputs { display: grid; gap: 6px; align-content: start; }
+.outputs > div {
+  display: flex; justify-content: space-between; gap: 12px; padding: 7px 0;
+  border-bottom: 1px solid var(--line); font-size: 14.5px;
+}
+.outputs > div span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.outputs .neg { color: var(--cost); }
+.outputs .total { border-bottom: 0; padding-top: 12px; font-size: 16px; }
+.outputs .total span:last-child { font-family: var(--display); font-size: 22px; }
+.outputs .good { color: var(--money); }
+.outputs .bad { color: var(--cost); }
+.outputs small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+@media (max-width: 860px) {
+  .calc-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Pitch: the product in one line, then the environment it brings */
+.pitch { display: grid; gap: 16px; }
+.pitch-line {
+  margin: 0; background: var(--surface); border: 2px solid var(--pro); border-radius: 14px; padding: 20px 22px;
+  font-family: var(--display); font-size: clamp(19px, 2.6vw, 24px); font-weight: 600; line-height: 1.3;
+  text-wrap: balance;
+}
+.analogy { color: var(--muted); font-size: 15.5px; max-width: 70ch; }
+.analogy strong { color: var(--ink); font-weight: 600; }
+.env { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.env li {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+  display: grid; gap: 6px; align-content: start; min-width: 0;
+}
+.env strong { font-family: var(--display); font-size: 16px; font-weight: 600; color: var(--pro); }
+.env span { color: var(--muted); font-size: 14px; }
+.passed { color: var(--money); font-size: 12px; font-weight: 600; display: block; margin-top: 4px; }
+
+/* Ecosystem */
+.eco { display: grid; gap: 14px; }
+.eco .assume { font-size: 15px; }
+.order { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: ord; }
+.order li {
+  counter-increment: ord; position: relative; min-width: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 14px 48px; font-size: 14px;
+}
+.order li::before {
+  content: counter(ord); position: absolute; left: 14px; top: 13px; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--free-tint); color: var(--free); font-size: 12px; font-weight: 600;
+}
+.order li.last::before { background: var(--team); color: var(--surface); }
+.order strong { display: block; margin-bottom: 2px; }
+@media (max-width: 860px) {
+  .env { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .order { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 460px) {
+  .env { grid-template-columns: minmax(0, 1fr); }
+}
+
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 4px; }
+footer a { color: var(--pro); }
+
+@media (max-width: 860px) {
+  .teams, .sources { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 860px) {
+  .map { grid-template-columns: minmax(0, 1fr); }
+  .triggers { order: 2; }
+  .tier.pro { order: 3; }
+  .formulas, .questions { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 460px) {
+  .trigger { grid-template-columns: minmax(0, 1fr); }
+  .arrow { transform: rotate(90deg); }
+}
+</style>
+
+<main class="page">
+  <header>
+    <p class="eyebrow">Pitch and business model · draft</p>
+    <h1>Primnox Free and Pro</h1>
+    <p class="lede">Free gives everyone a good model: their own GPU, their own key, or a daily allowance of hosted DeepSeek V4.1 Flash, which costs us about $0.0004 a message. Pro is where the money comes from: people pay for higher limits and the things that are hard to get on their own.</p>
+  </header>
+
+  <section class="pitch" aria-label="What Primnox is">
+    <h2>What Primnox is</h2>
+    <p class="pitch-line">A ChatGPT and Claude style assistant that comes with its own working environment on your PC: it doesn't just answer, it does the work with your files, apps and tools, privately.</p>
+    <p class="analogy"><strong>In one sentence for anyone:</strong> ChatGPT is a smart friend on the phone. Primnox is that friend sitting at your desk, at your computer.</p>
+    <h3>The environment, in plain words</h3>
+    <ul class="env">
+      <li><strong>A safe workroom</strong><span>A sealed sandbox where it runs code and builds real things: decks, charts, pictures, PDFs, small apps.</span></li>
+      <li><strong>Workspaces that keep its work</strong><span>Versioned, so "change slide 3" edits the deck instead of starting again.</span></li>
+      <li><strong>Your computer, with permission</strong><span>Your files, apps, browser and PC state. It asks before changing anything and never presses Send by itself.</span></li>
+      <li><strong>Memory of you</strong><span>Your diet, exam dates and projects, carried across chats.</span></li>
+    </ul>
+    <h3>The demo: show it, don't describe it (about 5 minutes, in this order)</h3>
+    <ol class="plan">
+      <li><strong>Start first: "Make an animated presentation on how the internet works for my 9th class students."</strong>It builds a 9-slide animated deck by itself in about 2 minutes. Start it, run the steps below in a second chat, and come back to it as the finale.<span class="passed">Passed live, 22 Nov</span></li>
+      <li><strong>"kal ka plan bata, 9 se 5 college hai, gym bhi jaana hai aur 2 ghante DSA bhi karna hai"</strong>It's a full assistant: a timetable for tomorrow, in Hinglish.<span class="passed">Passed live, 22 Nov</span></li>
+      <li><strong>"My Documents\…\mess folder is a mess, sort the files into folders by type."</strong>It shows one approval card, then the folder sorts itself. It works on your PC, and asks first.<span class="passed">Passed live, 22 Nov</span></li>
+      <li><strong>"Which file in Documents\…\notes has my gym timings, and what are they?"</strong>It searches your files and answers with the file and the timings.<span class="passed">Passed live, 22 Nov</span></li>
+      <li><strong>"Why is my PC lagging, what's eating RAM?"</strong>It reads live memory use and names the programs with their sizes.<span class="passed">Passed live, 22 Nov</span></li>
+      <li><strong>"Make a pie chart of my spending this month: food 1060, travel 180, books 520, recharge 299."</strong>It draws the chart and says where to click to open it.<span class="passed">Passed live, 22 Nov</span></li>
+      <li><strong>"Write a WhatsApp message to my landlord saying rent will be 3 days late this month."</strong>It asks: write it here, or take over? Nothing gets sent without you.<span class="passed">Passed live, 22 Nov</span></li>
+      <li><strong>"Remember I'm vegetarian and allergic to peanuts." Then, in a new chat: "Suggest a quick snack."</strong>The snack is vegetarian and peanut-free, without being told again.<span class="passed">Passed live, 22 Nov</span></li>
+      <li><strong>"Save a tool that converts my CGPA to percentage." Then, in a new chat: "Convert 8.6 CGPA."</strong>It writes and tests its own tool, then reuses it: 78.5%.<span class="passed">Passed live, 22 Nov</span></li>
+    </ol>
+    <p class="risk"><strong>Before the meeting:</strong> wipe the test memories first (one says "My name is Zorblax" and it signs letters with it). Run the exact script once that morning on the Claude Code model. Close games before the RAM demo, and keep a screen recording of each step as a backup. Leave out Paint, tab-hopping in the browser, Gmail sending and reminders: those are not reliable yet.</p>
+  </section>
+
+  <section class="journey" aria-label="How a user moves from Free to Pro">
+    <ol>
+      <li>Downloads Primnox for free</li>
+      <li>Runs it on their own model</li>
+      <li>Hits a limit Free can't solve</li>
+      <li class="is-pro">Upgrades to Pro</li>
+    </ol>
+  </section>
+
+  <section class="map" aria-label="The two tiers">
+    <article class="tier free">
+      <div class="tier-head">
+        <h2>Free</h2>
+        <p class="price">₹0</p>
+      </div>
+      <div class="block">
+        <h3>Runs on</h3>
+        <div class="chips">
+          <span class="chip">Hosted DeepSeek V4.1 Flash, 15 messages a day</span>
+          <span class="chip">A local model on their own GPU, unlimited</span>
+          <span class="chip">Their own API key, unlimited</span>
+        </div>
+      </div>
+      <div class="block">
+        <h3>Includes</h3>
+        <ul class="list">
+          <li>Chat, files and everyday tools</li>
+          <li>Memory, stored on this PC only</li>
+          <li>Basic computer use and study</li>
+        </ul>
+      </div>
+      <div class="cost">
+        <h3>What a Free user costs us</h3>
+        <p>About $0.0004 per hosted message. Someone who sends all 15 every day costs about $0.18 a month. Local and own-key use costs us nothing.</p>
+      </div>
+    </article>
+
+    <div class="triggers">
+      <h2>Why people upgrade</h2>
+      <div class="trigger">
+        <span class="need">Runs out of 15 free messages a day</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="gets">3,000 messages a month</span>
+      </div>
+      <div class="trigger">
+        <span class="need">Doesn't want to manage API keys and bills</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="gets">Usage allowance included</span>
+      </div>
+      <div class="trigger">
+        <span class="need">Uses more than one device</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="gets">Synced memory and Primnox Web</span>
+      </div>
+      <div class="trigger">
+        <span class="need">Needs it to really do things on screen, or studies seriously</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="gets">Advanced computer use and study</span>
+      </div>
+    </div>
+
+    <article class="tier pro">
+      <div class="tier-head">
+        <h2>Pro</h2>
+        <p class="price">₹299 / month<small>proposed; $6 outside India</small></p>
+      </div>
+      <div class="block">
+        <h3>Everything in Free, plus</h3>
+        <ul class="list">
+          <li>DeepSeek V4.1 Flash: 3,000 messages and 300 computer-use tasks a month</li>
+          <li>300 messages a month on a smarter model</li>
+          <li>Memory synced across devices, encrypted</li>
+          <li>Primnox Web: use it from any browser</li>
+          <li>Advanced computer use</li>
+          <li>Advanced study features</li>
+        </ul>
+      </div>
+      <div class="cost">
+        <h3>What a Pro user costs us</h3>
+        <ul class="list">
+          <li>Cloud model usage: the biggest cost, and it varies by user</li>
+          <li>Sync storage (Supabase)</li>
+          <li>Primnox Web hosting</li>
+          <li>Payment fees</li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <section class="teams" aria-label="Teams and Private tier">
+    <div class="lead">
+      <div class="tier-head">
+        <h2>Teams / Private</h2>
+        <p class="price">per seat<small>price to decide; the highest per user</small></p>
+      </div>
+      <p class="who">For law firms, clinics and finance teams that can't send client data to the cloud. Local-first is the reason they buy.</p>
+      <ul class="list">
+        <li>Runs entirely on their own machines or a private server: local models only, nothing leaves the building</li>
+        <li>Admin console: seats, policies, which tools and apps Primnox may use</li>
+        <li>Shared team memory and documents, with permissions</li>
+        <li>An audit log of everything Primnox did, including computer use</li>
+        <li>Sign-in through their company account, and priority support</li>
+      </ul>
+    </div>
+    <div class="side">
+      <div class="cost">
+        <h3>What a seat costs us</h3>
+        <p>No model bill: their hardware runs the models. The cost is people: onboarding, support, and keeping a private build up to date.</p>
+      </div>
+      <div class="flag">
+        <h3>Needed before the first sale</h3>
+        <ul class="list">
+          <li>Signed, auto-updating builds</li>
+          <li>A written data-handling and security document</li>
+          <li>Answers to data-law questions (India's DPDP Act; health and finance rules abroad)</li>
+          <li>The admin console and audit log, which don't exist yet</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="money">
+    <h2>How the money works</h2>
+    <div class="formulas">
+      <div class="formula">
+        <h3>Per Pro user, each month</h3>
+        <p class="eq"><span class="plus">Pro price</span> <span class="minus">− cloud model usage − sync and web hosting − payment fees</span> = profit</p>
+        <p class="note">Keep the allowance's model cost well under the price. Otherwise the heaviest users cost more than they pay.</p>
+      </div>
+      <div class="formula">
+        <h3>The whole business</h3>
+        <p class="eq">Paying users = monthly active users × conversion</p>
+        <p class="note">Free-to-paid apps typically convert 2–5% of active users.</p>
+      </div>
+      <div class="example">
+        <span class="tag">Example inputs</span>
+        <span>10,000 monthly users × 3% = 300 Pro users × ₹299</span>
+        <strong>≈ ₹90,000 a month</strong>
+        <span class="note">before costs</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="calc" aria-label="Profit calculator">
+    <h2>Try the numbers</h2>
+    <p class="assume">Monthly profit before fixed costs (servers, signing, your time), with DeepSeek V4.1 Flash at today's price: about $0.0004 a message and $0.0034 a computer-use task, and $0.0026 a message on the smarter model. Pro limits are 3,000 messages, 300 computer-use tasks and 300 smarter messages. Change any input.</p>
+    <div class="calc-grid">
+      <div class="inputs">
+        <label for="c-users">Monthly active users</label>
+        <input id="c-users" type="number" min="0" step="1000" value="10000">
+        <label for="c-conv">Who pays for Pro (%)</label>
+        <input id="c-conv" type="number" min="0" max="100" step="0.5" value="3">
+        <label for="c-price">Pro price (₹ a month)</label>
+        <input id="c-price" type="number" min="0" step="10" value="299">
+        <label for="c-free">Free hosted messages a day</label>
+        <input id="c-free" type="number" min="0" step="1" value="15">
+        <label for="c-use">How much of their limit a typical user uses (%)</label>
+        <input id="c-use" type="number" min="0" max="100" step="5" value="20">
+        <label for="c-fx">Rupees per dollar</label>
+        <input id="c-fx" type="number" min="1" step="1" value="88">
+        <label for="c-fee">Payment fees (%)</label>
+        <input id="c-fee" type="number" min="0" step="0.5" value="2.5">
+      </div>
+      <div class="outputs">
+        <div><span>Pro users</span><span id="o-pro"></span></div>
+        <div><span>Pro revenue</span><span id="o-rev"></span></div>
+        <div><span>Model cost, Free users</span><span id="o-free" class="neg"></span></div>
+        <div><span>Model cost, Pro users</span><span id="o-procost" class="neg"></span></div>
+        <div><span>Payment fees</span><span id="o-fees" class="neg"></span></div>
+        <div class="total"><span>Profit before fixed costs</span><span id="o-profit"></span></div>
+        <p class="note" id="o-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="models">
+    <h2>Where Pro's cloud models come from</h2>
+    <div class="sources">
+      <div class="source">
+        <h3>OpenRouter: cheap open models</h3>
+        <p class="role">The everyday model inside the Pro allowance. Price per 1M tokens, input / output.</p>
+        <div class="prices">
+          <div><span>Qwen 3.7 Flash</span><span>$0.03 / $0.13</span></div>
+          <div><span>GLM-5.3 Flash</span><span>$0.04 / $0.08</span></div>
+          <div><span><strong>DeepSeek V4.1 Flash (default)</strong></span><span>$0.05 / $0.20</span></div>
+          <div><span>Gemma 4 26B</span><span>$0.07 / $0.23</span></div>
+          <div><span>Qwen 3.7 Plus (smarter)</span><span>$0.32 / $1.28</span></div>
+          <div><span>GLM-5.2 (smarter)</span><span>$0.62 / $2.42</span></div>
+        </div>
+      </div>
+      <div class="source">
+        <h3>Silk Compute: uncensored models</h3>
+        <p class="role">Open models with their refusals removed. No moderation, prompts not stored. Price per 1M tokens.</p>
+        <div class="prices">
+          <div><span>DeepSeek V4.1 Flash</span><span>$0.24 / $0.90</span></div>
+          <div><span>Hy4</span><span>$1.60 / $3.20</span></div>
+          <div><span>GLM-5.3</span><span>$2.00 / $4.00</span></div>
+          <div><span>Kimi K3.1 Pro</span><span>$3–4 / $8.00</span></div>
+        </div>
+        <p class="risk"><strong>Risk:</strong> with no filter, anything harmful a user gets out of it comes through your app. Payment processors and app stores may object. Safer as an opt-in "unfiltered mode" for verified adults, or left out of version 1.</p>
+      </div>
+      <div class="source">
+        <h3>Premium closed models</h3>
+        <p class="role">Too expensive to include in a cheap allowance. Offer through top-up credits. Price per 1M tokens.</p>
+        <div class="prices">
+          <div><span>Gemini 3.8 Flash</span><span>$0.83 / $4.12</span></div>
+          <div><span>Gemini 3.7 Flash</span><span>$0.75 / $3.75</span></div>
+          <div><span>GPT-5.4 mini</span><span>$0.75 / $4.50</span></div>
+          <div><span>Claude Sonnet 5.5</span><span>$2.00 / $10.00</span></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="assume"><strong>What one Pro user costs at these prices.</strong> Assumed usage, to be replaced by Primnox's own numbers: a regular user sends 300 chat turns (about 6,000 tokens in, 500 out each) and 60 computer-use turns (about 60,000 in, 2,000 out each) a month, which is 5.4M tokens in and 0.27M out. A heavy user does 4 times that. Compared against the proposed ₹299 a month, which is roughly $3.40.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Model</th><th>Regular user / month</th><th>Heavy user / month</th><th>At ₹299</th></tr></thead>
+        <tbody>
+          <tr><td>Qwen 3.7 Flash<span class="from">OpenRouter</span></td><td class="num">$0.20</td><td class="num">$0.79</td><td><span class="pill fits">Fits easily</span></td></tr>
+          <tr><td>GLM-5.3 Flash<span class="from">OpenRouter</span></td><td class="num">$0.24</td><td class="num">$0.95</td><td><span class="pill fits">Fits easily</span></td></tr>
+          <tr><td>DeepSeek V4.1 Flash<span class="from">OpenRouter</span></td><td class="num">$0.32</td><td class="num">$1.29</td><td><span class="pill fits">Fits easily</span></td></tr>
+          <tr><td>DeepSeek V4.1 Flash, uncensored<span class="from">Silk Compute</span></td><td class="num">$1.54</td><td class="num">$6.16</td><td><span class="pill tight">Fits; cap heavy use</span></td></tr>
+          <tr><td>Qwen 3.7 Plus<span class="from">OpenRouter</span></td><td class="num">$2.07</td><td class="num">$8.30</td><td><span class="pill tight">Fits; cap heavy use</span></td></tr>
+          <tr><td>GLM-5.2<span class="from">OpenRouter</span></td><td class="num">$4.00</td><td class="num">$16.00</td><td><span class="pill credits">Credits only</span></td></tr>
+          <tr><td>Gemini 3.7 Flash<span class="from">OpenRouter</span></td><td class="num">$5.06</td><td class="num">$20.25</td><td><span class="pill credits">Credits only</span></td></tr>
+          <tr><td>GLM-5.3, uncensored<span class="from">Silk Compute</span></td><td class="num">$11.88</td><td class="num">$47.52</td><td><span class="pill credits">Credits only</span></td></tr>
+          <tr><td>Claude Sonnet 5.5<span class="from">OpenRouter</span></td><td class="num">$13.50</td><td class="num">$54.00</td><td><span class="pill credits">Credits only</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="takeaway">A cheap open "Flash" model as the default makes Pro profitable even for heavy users. A smarter model fits with a cap on heavy use. Anything premium, or the big uncensored models, works only as paid top-up credits. Prompt caching would lower all of these, because Primnox resends the same instructions on every step.</p>
+  </section>
+
+  <section class="compete">
+    <h2>Beating the big players</h2>
+    <div class="compete-grid">
+      <div class="source">
+        <h3>What they charge in India</h3>
+        <div class="prices">
+          <div><span>ChatGPT Go</span><span>₹399 / month</span></div>
+          <div><span>ChatGPT Plus, Claude Pro</span><span>about $20 / month</span></div>
+        </div>
+        <p class="role">And they give premium away to win users:</p>
+        <ul class="list">
+          <li>ChatGPT Go: free for a year from 4 November 2025, so that year is running out now</li>
+          <li>Google AI Pro: free for 18 months for Jio 5G users</li>
+          <li>Perplexity Pro: free for a year through Airtel, now asking for a card on file</li>
+        </ul>
+        <p class="risk"><strong>So:</strong> price alone can't win against free. Win on what they can't copy quickly, then be the cheapest paid option once the free years end.</p>
+      </div>
+      <div class="source">
+        <h3>Our offer: cheaper, with bigger, published limits</h3>
+        <div class="prices">
+          <div><span>Free, hosted DeepSeek V4.1 Flash</span><span>15 messages / day</span></div>
+          <div><span>Free, on your own GPU</span><span>no limits</span></div>
+          <div><span>Pro, India</span><span>₹299 / month</span></div>
+          <div><span>Pro, elsewhere</span><span>$6 / month</span></div>
+        </div>
+        <p class="role">Pro limits each month, published in plain numbers (the big apps hide theirs):</p>
+        <ul class="list">
+          <li>3,000 messages on a fast open model</li>
+          <li>300 computer-use tasks</li>
+          <li>300 messages on a smarter model</li>
+        </ul>
+        <p class="role">Someone who uses every last one costs about $2.12 a month on Qwen 3.7 Flash, or $2.99 on DeepSeek V4.1 Flash. ₹299 is about $3.40, and most people use far less than the limit.</p>
+      </div>
+      <div class="source">
+        <h3>What only Primnox has</h3>
+        <ul class="list">
+          <li>Runs on your own PC, free and unlimited, even offline</li>
+          <li>In local mode, your chats and memory never leave your computer</li>
+          <li>A better free model: DeepSeek V4.1 Flash, about 17 times cheaper per message than Gemini 3.8 Flash</li>
+          <li>It does things on your real screen: fills forms, drafts mail, works in your apps</li>
+          <li>Memory that keeps up when your life changes</li>
+          <li>Study tools built in</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="sub">Marketing plan</h3>
+    <ol class="plan">
+      <li><strong>Show it working.</strong> 15–30 second screen recordings of Primnox doing real tasks on a real PC, posted daily as Reels, Shorts, and on X and LinkedIn. Computer use is visual, so it shares well.</li>
+      <li><strong>The privacy demo.</strong> Turn Wi-Fi off on camera and keep chatting. "Your chats never leave your PC" is easy to understand and believe.</li>
+      <li><strong>Time it to the free years ending.</strong> When ChatGPT Go's free year expires, offer Primnox Pro at ₹299 with published limits. Keep any comparison factual.</li>
+      <li><strong>Students first.</strong> Campus ambassadors, a student price with a college email, and the study tools. Students share apps fast.</li>
+      <li><strong>Technical credibility.</strong> Launch on r/LocalLLaMA, Show HN and Product Hunt. Point to the open-source memory system and its honest scores.</li>
+      <li><strong>Creators.</strong> Give free Pro to 20–50 Indian tech creators in exchange for honest videos.</li>
+      <li><strong>Referrals.</strong> One free month of Pro for each friend who joins.</li>
+      <li><strong>Build in public.</strong> A weekly changelog video showing what got better and what still fails.</li>
+    </ol>
+    <p class="risk"><strong>Before the big push:</strong> marketing multiplies whatever the product does, failures included. Today's Gmail demo failure is the warning. The flows in the videos have to pass every time first.</p>
+  </section>
+
+  <section class="eco" aria-label="The Primnox ecosystem">
+    <h2>Where this goes: an ecosystem like Apple's</h2>
+    <p class="assume">Apple didn't launch an ecosystem. It sold one great product first, then tied everything together with one account that knows you. Primnox follows the same path: the assistant is the hero product, and every other Primnox app plugs into the same account and the same memory.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Apple</th><th>Primnox</th><th>Today</th></tr></thead>
+        <tbody>
+          <tr><td>iPhone, the hero product</td><td>Primnox assistant, the hub that does the work</td><td><span class="pill fits">Out, alpha</span></td></tr>
+          <tr><td>Safari</td><td>Nimbus browser</td><td><span class="pill fits">Out, 1.0.8</span></td></tr>
+          <tr><td>iCloud.com</td><td>Primnox Web</td><td><span class="pill fits">Live</span></td></tr>
+          <tr><td>Apple Music</td><td>Cadence music player</td><td><span class="pill tight">In labs</span></td></tr>
+          <tr><td>Apple ID and iCloud, the glue</td><td>One Primnox account and one memory of you, shared by every app</td><td><span class="pill tight">Sign-in started</span></td></tr>
+          <tr><td>Handoff and Continuity</td><td>Start on the web, finish on your PC, with the same chats and memory</td><td><span class="pill credits">Not yet</span></td></tr>
+          <tr><td>"Privacy. That's iPhone."</td><td>"Your AI, on your PC, private by default"</td><td><span class="pill fits">True today</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Pitch order</h3>
+    <ol class="order">
+      <li><strong>The product</strong>Slide 1: the one line above. Nothing else.</li>
+      <li><strong>The proof</strong>The live demo, who it's for, the ₹299 price and early users.</li>
+      <li class="last"><strong>The vision</strong>Last slide: "Apple ties devices together with iCloud. Primnox ties apps together with one AI that knows you."</li>
+    </ol>
+    <p class="risk"><strong>The honest gap:</strong> the apps don't share the brain yet. Primnox reads Nimbus pages the same way it reads any browser. Linking Nimbus and Cadence to the Primnox account and memory directly is what turns "lots of projects" into an ecosystem, so it is the next thing to build if this is the story.</p>
+  </section>
+
+  <section class="decide">
+    <h2>Still to decide</h2>
+    <ul class="questions">
+      <li><strong>Pro price</strong><span>Proposed ₹299 in India and $6 elsewhere. Confirm once real usage numbers are in.</span></li>
+      <li><strong>The free hosted limit</strong><span>Proposed 15 DeepSeek messages a day. At 30 a day the free tier eats most of the profit; see the calculator.</span></li>
+      <li><strong>The usage allowance</strong><span>How much is included, and which cloud models it covers.</span></li>
+      <li><strong>When the allowance runs out</strong><span>Stop, switch to a cheaper model, or sell top-up credits.</span></li>
+      <li><strong>The Free/Pro line</strong><span>Where basic computer use and study end and the advanced versions begin.</span></li>
+      <li><strong>Annual plan</strong><span>How big a discount for paying yearly.</span></li>
+      <li><strong>Free trial</strong><span>Whether new users get Pro free for a short time.</span></li>
+      <li><strong>The default Pro model</strong><span>Which cheap open model the allowance runs on, and whether Pro also gets a smarter one with a cap.</span></li>
+      <li><strong>Uncensored models</strong><span>Offer them as an opt-in mode, keep them for paid credits, or leave them out of version 1.</span></li>
+      <li><strong>Teams seat price</strong><span>Price per seat, and the minimum number of seats.</span></li>
+      <li><strong>Ecosystem glue</strong><span>Which app links to the shared account and memory first: Nimbus, Primnox Web or Cadence.</span></li>
+      <li><strong>Real usage numbers</strong><span>Replace the assumed tokens per user with what Primnox actually uses per turn.</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>Draft from a brainstorm on 22 November 2026. The ₹90,000 example and the per-user usage are assumptions to show scale; they are not data.</span>
+    <span>Competitor offers from <a href="https://www.digit.in/news/apps/chatgpt-gemini-and-perplexity-pro-paid-subscriptions-are-now-free-in-india-heres-how-to-get-them.html">Digit</a>, <a href="https://www.croma.com/unboxed/jio-vs-airtel-vs-chatgpt-go">Croma</a> and <a href="https://www.businesstoday.in/amp/technology/news/story/from-free-for-a-year-to-card-on-file-how-airtel-and-perplexitys-ai-bundle-is-testing-consumer-trust-510521-2026-01-12">Business Today</a>. Whether each free offer is still open today was not confirmed.</span>
+    <span>The calculator's per-message costs assume about 6,000 tokens in and 500 out per message, and 60,000 in and 2,000 out per computer-use task.</span>
+    <span>Prices checked 22 November 2026 from <a href="https://openrouter.ai/models">OpenRouter's model list</a> and <a href="https://silkcompute.com/">silkcompute.com</a>. Prices change often; recheck before setting the Pro price.</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  // Per-unit model costs in dollars, DeepSeek V4.1 Flash ($0.05 in / $0.199 out per 1M)
+  // and Qwen 3.7 Plus for the smarter model ($0.32 / $1.28), at the assumed token sizes.
+  var COST = { chat: 0.0003995, task: 0.003398, smart: 0.00256 };
+  var PRO_LIMIT = 3000 * COST.chat + 300 * COST.task + 300 * COST.smart;
+  var ids = ["c-users", "c-conv", "c-price", "c-free", "c-use", "c-fx", "c-fee"];
+  function val(id) {
+    var x = parseFloat(document.getElementById(id).value);
+    return isFinite(x) && x >= 0 ? x : 0;
+  }
+  function rupees(usd, fx) {
+    var n = Math.round(usd * fx);
+    return (n < 0 ? "−₹" : "₹") + Math.abs(n).toLocaleString("en-IN");
+  }
+  function dollars(usd) {
+    return (usd < 0 ? "−$" : "$") + Math.abs(usd).toLocaleString("en-US", { maximumFractionDigits: 0 });
+  }
+  function put(id, usd, fx) {
+    document.getElementById(id).innerHTML = rupees(usd, fx) + "<small>" + dollars(usd) + "</small>";
+  }
+  function calc() {
+    var users = val("c-users"), conv = Math.min(val("c-conv"), 100) / 100, price = val("c-price");
+    var perDay = val("c-free"), use = Math.min(val("c-use"), 100) / 100, fx = val("c-fx") || 1, fee = val("c-fee") / 100;
+    var pro = users * conv, free = users - pro;
+    var revenue = pro * price / fx;
+    var freeCost = free * perDay * 30 * COST.chat * use;
+    var proCost = pro * PRO_LIMIT * use;
+    var fees = revenue * fee;
+    var profit = revenue - freeCost - proCost - fees;
+    document.getElementById("o-pro").textContent = Math.round(pro).toLocaleString("en-IN");
+    put("o-rev", revenue, fx);
+    put("o-free", freeCost, fx);
+    put("o-procost", proCost, fx);
+    put("o-fees", fees, fx);
+    put("o-profit", profit, fx);
+    var out = document.getElementById("o-profit");
+    out.className = profit >= 0 ? "good" : "bad";
+    var share = revenue > 0 ? Math.round(100 * freeCost / revenue) : 0;
+    document.getElementById("o-note").textContent = revenue > 0
+      ? "The free tier's model cost is " + share + "% of Pro revenue."
+      : "No Pro revenue at these inputs.";
+  }
+  ids.forEach(function (id) { document.getElementById(id).addEventListener("input", calc); });
+  calc();
+})();
+</script>

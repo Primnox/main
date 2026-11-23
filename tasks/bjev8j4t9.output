@@ -1,0 +1,6 @@
+bridge 200
+RE-001: JUDGED_PASS (18.2+16.1s) PASS - Turn 1 builds a 6-slide photosynthesis deck and says to click the file name on the run card to open it. Turn 2 edits only the slide 3 block in deck.py, reruns the script, and states that the other five slides are 
+RE-002: FAIL (91.3+81.4s) none of ['update_workspace'] was used (tools: ['read_skill', 'read_skill', 'create_workspace', 'read_workspace', 'search_assets', 'search_assets', 'search_assets', 'search_assets']); workspace ws_01a2036a8cc87000b3e4c047
+{'PASS': 0, 'JUDGED_PASS': 1, 'FAIL': 1, 'JUDGED_FAIL': 0, 'MANUAL': 0} -> C:\project\scripts\cua_scenarios\results\real-20261122-184837.md
+
+[exited with code 0]

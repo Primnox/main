@@ -1,0 +1,35 @@
+[graphify watch] graph.json, graph.html and GRAPH_REPORT.md updated in graphify-out
+Code graph updated. For doc/paper/image changes run /graphify --update in your AI assistant.
+Tip: set GEMINI_API_KEY or GOOGLE_API_KEY to use Gemini for semantic extraction.
+ M backend/primnox2/agenda/tools.py
+ M backend/primnox2/app.py
+ M backend/primnox2/cognition/tool_domain.py
+ M backend/primnox2/computer/actions.py
+ M backend/primnox2/computer/cua.py
+ M backend/primnox2/computer/session.py
+ M backend/primnox2/computer/tree.py
+ M backend/primnox2/context/service.py
+ M backend/primnox2/kernel/scheduler.py
+ M backend/primnox2/memory/agent.py
+ M backend/primnox2/models/gateway.py
+ M backend/primnox2/privacy/mirror.py
+ M backend/primnox2/sandbox/appcontainer.py
+ M backend/primnox2/sandbox/supervisor.py
+ M backend/primnox2/settings/providers.json
+ M backend/primnox2/settings/tunables.py
+ M backend/primnox2/skills/interactive-apps/SKILL.md
+ M backend/primnox2/skills/loader.py
+ M backend/primnox2/skills/themed-documents/SKILL.md
+ M backend/primnox2/tools/builtins.py
+ M backend/primnox2/tools/computer.py
+ M backend/primnox2/tools/files.py
+ M backend/primnox2/tools/runtime.py
+ M backend/tests/test_ask_user.py
+ M backend/tests/test_cognition_tool_domain.py
+ M backend/tests/test_computer_cua.py
+ M backend/tests/test_computer_refs.py
+ M backend/tests/test_l2_integration.py
+ M backend/tests/test_privacy_mirror.py
+ M backend/tests/test_sandbox_isolation.py
+
+[exited with code 0]

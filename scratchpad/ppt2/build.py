@@ -1,0 +1,12 @@
+import sys; sys.path.insert(0, r"C:\project\backend\primnox2\sandbox")
+import importlib.util
+spec = importlib.util.spec_from_file_location("primnox_docs", r"C:\project\backend\primnox2\sandbox\doc_themes.py")
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+d = m.Deck("ppt2/test.pptx", theme="midnight", title="Machine Learning Basics", subtitle="Core concepts, methods and workflow")
+d.bullets("What is Machine Learning?", ["Systems that learn patterns from data instead of explicit rules","Improves with experience and more examples","Powers search, recommendations, speech and vision"])
+d.compare("Overfitting","What goes wrong",["Model memorises noise in the training data","Very low training error, high error on new data","Usually caused by too complex a model or too little data"],"How to prevent it",["Get more training data","Simplify the model or add regularisation","Use cross-validation and early stopping"])
+d.table("Common Algorithms",[["Algorithm","Type","Typical use"],["Linear regression","Supervised","Price prediction"],["Decision tree","Supervised","Classification"],["K-means","Unsupervised","Customer segmentation"],["Neural network","Supervised","Image and speech"]])
+d.chart("Typical Data Split",["Train","Validation","Test"],{"Share":[70,15,15]},kind="doughnut")
+d.chart("Accuracy by model",["Linear","Tree","Neural"],{"2024":[72,81,90],"2025":[75,84,93]},kind="bar")
+d.bullets("Key Challenges",["Poor or biased data","Overfitting and underfitting","Models that are hard to interpret","Drift after deployment","Cost of labelled data and compute at scale","Privacy and regulation"])
+print(d.save())

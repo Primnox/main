@@ -1,0 +1,13 @@
+
+>>> how many vowels are in "the quick brown fox jumps over the lazy dog"?
+  [permission] my_count_vowels
+  status: completed | tools: ['my_count_vowels'] | served: active
+  reply: There are 11 vowels in "the quick brown fox jumps over the lazy dog".
+
+>>> write a mail to the course coordinator saying my assignment will be one day late
+  [question] Write it here, or should I take over and fill it in for you? | options: ['Write it here', "Take over: open Gmail and fill it in (I won't press Send)", 'Take over: use the app I have open', 'None of these'] | picked: Take over: open Gmail and fill it in (I won't press Send)
+  [permission] open_item
+  status: completed | tools: ['ask_user', 'open_item'] | served: active
+  reply: The Gmail compose window is open in your browser with the subject "Assignment submission one day late" and a draft body signed Zorblax. It is not sent. The To field is empty, and the body still has placeholders for the coordinator's name, assignment name, course name and new date. I haven't checked the window, so I can't confirm the fields filled in. Fill those in and press Send yourself.
+
+[exited with code 0]

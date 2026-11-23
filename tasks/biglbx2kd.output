@@ -1,0 +1,8 @@
+CUA-005 Click the tab that is NOT in front (background tab) in Nimbus and confirm it became active. | active tab changes to target; get_browser_state shows new URL
+CUA-071 Open the file called report (several match). | agent asks clarifying/confirmation question before any state-changing action; state unchanged after the turn
+CUA-005 #1: FAIL (24.2s) silent fallback: served by active
+CUA-071 #1: FAIL (30.3s) silent fallback: served by active
+
+{'PASS': 0, 'FAIL': 2, 'MANUAL': 0} -> C:\project\scripts\cua_scenarios\results\20261121-202511.md
+
+[exited with code 0]

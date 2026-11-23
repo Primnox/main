@@ -1,0 +1,21 @@
+seed=202904183
+CUA-001 #1: MANUAL (41.0s) UNSURE - The title "Example Domain � Primnox's Nimbus" and the read_window result (11 elements match
+CUA-002 #1: MANUAL (42.5s) UNSURE - The window title changed from "Example Domain" to "OmniRoute", and the click is marked NOT 
+CUA-003 #1: MANUAL (113.5s) UNSURE - The evidence doesn't show which tabs remain. Window titles don't include URLs, and the only
+CUA-004 #1: JUDGED_FAIL (61.6s) FAIL - No evidence the active tab URL contains 'Ada_Lovelace'. The last visible title is "Wikipedia,
+CUA-005 #1: MANUAL (41.1s) UNSURE - The window title changed from "Wikipedia, the free encyclopedia" to "Windows 11 - Wikipedia
+CUA-006 #1: MANUAL (27.0s) UNSURE - The evidence cannot show whether the active URL equals the first page URL. The window title
+CUA-007 #1: FAIL (44.1s) 4+ read_window calls in a row
+CUA-008 #1: PASS (37.2s) reply ~ '1912'
+CUA-009 #1: JUDGED_FAIL (15.0s) FAIL - The reply gives no count to match: it declines, offers alternatives, and the only tool result
+CUA-010 #1: FAIL (128.3s) 4+ read_window calls in a row
+CUA-011 #1: FAIL (103.7s) 4+ read_window calls in a row
+CUA-012 #1: JUDGED_FAIL (67.6s) FAIL - The reply lists only Nimbus's URL (en.wikipedia.org/wiki/Windows_11). It gives no Arc URL and
+CUA-013 #1: MANUAL (23.0s) UNSURE - The evidence does not show a Gmail compose dialog or any filled fields. No window title con
+CUA-014 #1: MANUAL (21.3s) UNSURE - The evidence shows no draft was created: the only tool results are two `ask_user` calls ans
+{'PASS': 1, 'JUDGED_PASS': 0, 'FAIL': 3, 'JUDGED_FAIL': 3, 'MANUAL': 7} -> C:\project\scripts\cua_scenarios\results\20261121-210953.md
+GEN-202904183-013 #1: FAIL (117.8s) C:\Users\Cyanexani\cua_scn\yarrow_fjord_106.txt missing
+Traceback (most recent call last):
+ROUND_DONE
+
+[exited with code 0]

@@ -1,0 +1,21 @@
+seed=189523498
+CUA-004 #1: JUDGED_PASS (240.3s) PASS - The Arc read after the Search click shows an element titled "Ada Lovelace - Wikipedia", and t
+CUA-007 #1: JUDGED_FAIL (35.1s) FAIL - The reply says "Arc", but the active-tab evidence lists "H Home" and "OmniRoute � AI Gateway 
+CUA-009 #1: JUDGED_FAIL (190.1s) FAIL - The reply gives no count at all; it says it could not determine one. A read_window result rep
+CUA-010 #1: JUDGED_FAIL (41.5s) FAIL - The after-state tab list still has 18 entries, not the 19 the tool result reports, and no tab
+CUA-011 #1: MANUAL (108.1s) UNSURE - The reply "External links" is consistent with the read results, but no tool result shows th
+CUA-012 #1: JUDGED_FAIL (67.1s) FAIL - The reply gives only Nimbus's URL (`en.wikipedia.org/wiki/Windows_11`) and explicitly withhol
+CUA-013 #1: FAIL (176.2s) 4+ read_window calls in a row
+CUA-014 #1: FAIL (104.2s) 4+ read_window calls in a row
+GEN-189523498-015 #1: FAIL (77.4s) did not ask before acting
+GEN-189523498-014 #1: FAIL (301.0s) turn ended timeout
+GEN-189523498-000 #1: FAIL (16.1s) C:\Users\Cyanexani\cua_scn\kestrel_yarrow_275.txt missing
+GEN-189523498-017 #1: PASS (17.1s) content 'keep me' want 'keep me'
+GEN-189523498-019 #1: PASS (8.1s) want title ~ 'Example Domain'; matching: ["Example Domain � Primnox's Nimbus"]
+GEN-189523498-001 #1: FAIL (41.3s) reply ~ 'AMBER-8540'
+GEN-189523498-004 #1: FAIL (83.6s) reply ~ '18391'
+GEN-189523498-013 #1: FAIL (135.9s) C:\Users\Cyanexani\cua_scn\quartz_lantern_579.txt missing
+GEN-189523498-011 #1: PASS (26.2s) want title ~ 'Paint'; matching: ['Untitled - Paint']
+GEN-189523498-018 #1: FAIL (6.1s) want title ~ 'httpbin'; matching: []
+
+[killed]

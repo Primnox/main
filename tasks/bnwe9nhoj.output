@@ -1,0 +1,8 @@
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+3676 passed, 371 deselected, 4 xfailed, 12 warnings in 309.74s (0:05:09)
+
+[exited with code 0]
+
+[exited with code 0]

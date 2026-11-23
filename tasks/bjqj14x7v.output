@@ -1,0 +1,54 @@
+project [Primnox/main.git]: snapshot -> backup/2026-11-24/project (8cc979c)
+chat-brief-builder-f034d8 [Primnox/main.git]: pushed branch claude/chat-brief-builder-f034d8 (2 commits)
+drift-narration-level-checks-a4b11b [Primnox/main.git]: pushed branch claude/drift-narration-level-checks-a4b11b (1 commits)
+drift-notices-diagnostics-4d124a [Primnox/main.git]: pushed branch claude/drift-notices-diagnostics-4d124a (1 commits)
+eager-chaplygin-4f9fff [Primnox/main.git]: pushed branch claude/eager-chaplygin-4f9fff (1 commits)
+elegant-jang-3a68c5: FAILED git push -q --force: e:      https://github.com/Primnox/main/security/dependabot        
+remote: 
+To https://github.com/Primnox/main.git
+ ! [remote rejected] cdfc13a0bb37a337ae1775320be6dab2a3985929 -> backup/2026-11-24/elegant-jang-3a68c5 (failed)
+error: failed to push some refs to 'https://github.com/Primnox/main.git'
+memory-gemma [Primnox/main.git]: pushed branch exp/memory-gemma-judge (5 commits)
+study-atlas-you-a39e2a [Primnox/main.git]: pushed branch claude/study-atlas-you-a39e2a (1 commits)
+study-codelab-import-f0951f [Primnox/main.git]: pushed branch claude/study-codelab-import-f0951f (1 commits)
+study-practice-review-exam-00099f [Primnox/main.git]: pushed branch claude/study-practice-review-exam-00099f (2 commits)
+vigorous-ishizaka-1d670b: FAILED git push -q --force:    https://github.com/Primnox/main/security/dependabot        
+remote: 
+To https://github.com/Primnox/main.git
+ ! [remote rejected] 81ba4defce82311ff339429528d3cde6e9034753 -> backup/2026-11-24/vigorous-ishizaka-1d670b (failed)
+error: failed to push some refs to 'https://github.com/Primnox/main.git'
+anti-drift-harness: FAILED git push -q origin: 25 low). To find out more, visit:        
+remote:      https://github.com/Primnox/main/security/dependabot        
+remote: 
+To https://github.com/Primnox/main.git
+ ! [remote rejected] HEAD -> feature/anti-drift-harness (failed)
+error: failed to push some refs to 'https://github.com/Primnox/main.git'
+bench-ollama-loopback [Primnox/main.git]: snapshot -> backup/2026-11-24/bench-ollama-loopback (2ad98dc)
+cleanup [Primnox/main.git]: pushed branch chore/repo-cleanup (2 commits)
+deck-builder [Primnox/main.git]: pushed branch feature/deck-builder (1 commits)
+empty-reply [Primnox/main.git]: pushed branch fix/empty-reply-last-call (2 commits)
+pc-bench [Primnox/main.git]: snapshot -> backup/2026-11-24/pc-bench (995a738)
+study-drawing-pipeline [Primnox/main.git]: nothing to snapshot after exclusions
+primnox-main [Primnox/main.git]: snapshot -> backup/2026-11-24/primnox-main (2a2c2a7)
+klattendance [Cyanexani/klattendance.git]: snapshot -> backup/2026-11-24/klattendance (f821b6a)
+politics [cyanexani/politics]: snapshot -> backup/2026-11-24/politics (8033c45)
+nimbus-source [Primnox/nimbus-source.git]: snapshot -> backup/2026-11-24/nimbus-source (401ceaf)
+nimbus-p1-win [Primnox/nimbus-source.git]: snapshot -> backup/2026-11-24/nimbus-p1-win (35e1c9e)
+ms0 [Primnox/Memory-system]: snapshot -> backup/2026-11-24/ms0 (6021293)
+ms_r10f: FAILED git push -q --force: 9e3897606d25c7665.pack'        
+error: remote unpack failed: index-pack failed
+To https://github.com/Primnox/Memory-system
+ ! [remote rejected] 16c5336cd8ad36938a0aaaca8daf2839565f6645 -> backup/2026-11-24/ms_r10f (failed)
+error: failed to push some refs to 'https://github.com/Primnox/Memory-system'
+ms_r10w: FAILED git push -q --force: 8ab990187c2f3d43b.pack'        
+error: remote unpack failed: index-pack failed
+To https://github.com/Primnox/Memory-system
+ ! [remote rejected] 76b00d51c5965f4ec07a292fc209b64ed3e2869d -> backup/2026-11-24/ms_r10w (failed)
+error: failed to push some refs to 'https://github.com/Primnox/Memory-system'
+stale_ms_r10f_2: FAILED git push -q --force: 570ef0864.pack'        
+error: remote unpack failed: index-pack failed
+To https://github.com/Primnox/Memory-system
+ ! [remote rejected] b5d4f7fe4649a92024dbba8604b5c9b80bc98bea -> backup/2026-11-24/stale_ms_r10f_2 (failed)
+error: failed to push some refs to 'https://github.com/Primnox/Memory-system'
+
+[exited with code 0]

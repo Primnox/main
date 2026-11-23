@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "C:\project\scripts\privacy_model\train.py", line 156, in <module>
+    main()
+  File "C:\project\scripts\privacy_model\train.py", line 86, in main
+    train, val, test, hard = (load(DATA / f"{s}.jsonl") for s in ("train", "val", "test")) + [load(HERE / "hard_test.jsonl")]
+                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+TypeError: unsupported operand type(s) for +: 'generator' and 'list'
+
+[exited with code 0]

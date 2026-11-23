@@ -1,0 +1,33 @@
+Decks via Anthropic's pptx skill; Hermes ports and real-use test suite
+
+Slide decks
+- Primnox's deck skill is replaced by Anthropic's pptx skill
+  (skills/pptx, Apache-2.0, LICENSE and NOTICE kept), with a section on
+  running it in Primnox. themed-documents now covers PDF, Word and charts.
+- pptxgenjs is vendored (sandbox/node_vendor, 1.7 MB) and copied into a
+  Node run only when the script uses it; .gitignore excepts it.
+- Sandboxed Node hung on any child process read through pipes (libuv
+  named pipes fail in the AppContainer). The wrapper now routes
+  spawnSync/execFileSync/execSync through temp files.
+- Migration 17 adds the 'node' workspace kind; run_workspace_script runs
+  .js; read_file reads .pptx (tools/pptx_text.py).
+- The python-pptx builder (fallback when Node is missing) lost its edge
+  stripes, fits lists and comparison panels, labels charts, gains topic
+  palettes, speaker notes and a placeholder check.
+- Live: a 7-slide deck built in 2 tool calls; "change slide 6" edited
+  2 of 192 lines.
+
+Hermes Agent ports and harness
+- read_file / search_files, patch-style workspace edits, paged
+  read_workspace, run_workspace_script, mandatory tool use, reply sizing.
+- Claude Code bridge: parses <invoke> tool markup; per-provider reply
+  timeout (600 s for Claude Code).
+- Skills match triggers on whole words.
+- Real-use scenario suite (scripts/cua_scenarios: real_use.py, 7
+  catalogues, results) and computer-use browser tabs.
+
+Also: UI refinement pass (overflow tooltips, chat view, rail, theme),
+privacy-classifier training scripts (weights git-ignored, 133 MB),
+drift L3 TwIL results.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

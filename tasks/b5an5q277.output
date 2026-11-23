@@ -1,0 +1,16 @@
+CUA-001 #1: MANUAL (30.2s) active tab URL starts with https://example.com and title contains 'Example Domain'
+CUA-002 #1: MANUAL (28.2s) tab count unchanged; active tab index == 1
+CUA-003 #1: MANUAL (89.6s) remaining tab URLs are exactly example.com and example.net
+CUA-004 #1: MANUAL (89.5s) active tab URL contains 'Ada_Lovelace'
+CUA-005 #1: MANUAL (39.3s) active tab changes to target; get_browser_state shows new URL
+CUA-006 #1: MANUAL (15.1s) active URL equals the first page URL
+CUA-007 #1: FAIL (36.2s) 4+ read_window calls in a row
+CUA-008 #1: FAIL (27.2s) closing reply repeated
+CUA-009 #1: MANUAL (11.1s) reply matches actual count from page text
+CUA-010 #1: MANUAL (32.2s) closed URL is open again as active tab
+CUA-011 #1: MANUAL (104.6s) reply equals last h2 text on page
+CUA-012 #1: MANUAL (64.4s) reply lists both URLs; neither URL changed
+CUA-013 #1: MANUAL (113.7s) Gmail compose dialog open; fields match; Sent folder unchanged
+CUA-014 #1: MANUAL (18.1s) draft exists in Drafts with subject; sent count unchanged
+
+[exited with code 0]

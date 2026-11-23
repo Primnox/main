@@ -1,0 +1,592 @@
+# Labels that fire on bare integers and therefore need a much higher bar.
+#
+# Over-redaction is NOT free, despite rehydration: the placeholder is restored
+# before the user sees the answer, but the cloud model reasons on the scrubbed
+# text. Redacting "exit code 137" to §CREDITCARDCVV§ hides the one token the
+# model needed, and it answers worse.
+#
+# Measured 2026-08-06 — the separation is clean:
+#   real  "my cvv is 921 / pin is 4432"     -> 0.99+
+#   spurious  "exit code 137"  CVV          -> 0.638
+#             "scale replicas to 12"  AGE   -> 0.564
+#             "exit code 255"  BUILDINGNUM  -> 0.859
+_NER_MIN_SCORE_BY_LABEL: dict[str, float] = {
+    "CREDITCARDCVV": 0.90,
+    "PIN": 0.90,
+    "AGE": 0.90,
+    "HEIGHT": 0.90,
+    "AMOUNT": 0.90,
+    "BUILDINGNUMBER": 0.90,
+    "MASKEDNUMBER": 0.90,
+    # The single most destructive label on technical text, and it had no gate
+    # at all — so it ran at the 0.40 default and shredded anything tabular.
+    #
+    # Measured on a markdown table of model specs, every one of these was
+    # KEPT and replaced with a placeholder before the text reached the model:
+    #   ' | ~' 0.857   'BERT' 0.686   ' MB' 0.697   ' GB' 0.694
+    #   'a-v3 | 184M |' 0.812         ' Apache 2.0' 0.932
+    # Pasting one comparison table produced 33 redactions and the reply came
+    # back citing invented numbers, because the model was reading around
+    # thirty-three holes. `AMOUNT` in the same paste was correctly dropped —
+    # it had a gate. This label just never got one.
+    #
+    # 0.99 rather than 0.90 because the separation is at the very top of the
+    # range and it is unusually clean: real user-agent strings score exactly
+    # 1.0 ("Mozilla/5.0 (Windows NT 10.0...)" and the iPhone equivalent both
+    # 1.000), while the worst technical false positive measured is 0.961
+    # ('torch==2.4.0 numpy>=1.26'). Nothing real is lost at this gate.
+    "USERAGENT": 0.99,
+    # Measured live, 2026-08-30: asked to generate a real PPTX/PDF, the model
+    # wrote ordinary reportlab/pptx code, and re-scrubbing that code on the
+    # next step (same mechanism as the assistant's-own-output problem
+    # documented at _is_internal_id_fragment) shredded it as IPV6 at 0.85–0.89
+    # confidence — comfortably above the 0.80 default gate, so this had no
+    # protection at all until now:
+    #   'HexColor("#1F2A44"'        0.865   'leftMargin=0.9 * inch'   0.852
+    #   'topMargin=0.85 * inch'     0.892   a bare 'Margin'           0.877
+    # Fourteen of sixteen redactions across two ordinary code-generation
+    # turns were this one label. It is not free even though rehydration
+    # restores the real code before it runs (confirmed: execution succeeded
+    # both times) — the model reads its OWN mangled code back on the next
+    # step and reasons from holes, the same failure this file already
+    # documents for AMOUNT above. Gate at 0.90, the same round number used
+    # for every other ungated label above — the highest spurious score
+    # measured is 0.892, comfortably under it.
+    "IPV6": 0.90,
+    # Measured live, 2026-08-30: asked "what's the risk rating on the zircon
+    # falcon project again?" (a project codename, not an address), the
+    # model's OWN CURRENT message — not resent history, the live turn — got
+    # "zircon falcon" tagged STREET at 0.70. The user's question then read
+    # as "what's the risk rating on the §STREET_1§ project", and the model,
+    # unable to connect a street placeholder to the "Zircon-Falcon project"
+    # named in its (unscrubbed, system-role) memory context, stopped to ask
+    # a clarifying question instead of just answering — the turn the user
+    # was already directly asking about, broken by the layer meant to be
+    # invisible when nothing sensitive is actually there.
+    #   'zircon falcon' (spurious)        0.7013
+    #   'Baker Street' / 'Maple Avenue' /
+    #   'Sunset Boulevard' / 'Elm Street' (real)   0.9994-0.9997
+    # Separation is as clean as USERAGENT's — 0.90 sits well clear on both
+    # sides, so it stays the standard gate rather than reaching for 0.99.
+    "STREET": 0.90,
+    # No gate before, so it ran at the 0.40 default: 'vercel' went through as
+    # STATE at 0.50. Real states measured 0.897 (Kerala) to 0.994; 0.85 sits
+    # under all of them. It cannot separate 'spotify' (0.924) — _NEVER_SCRUB
+    # does that — only the long tail below.
+    "STATE": 0.85,
+}
+
+_REDACT_LABELS = {
+    "ACCOUNTNAME", "ACCOUNTNUMBER", "AGE", "AMOUNT",
+    "BIC", "BITCOINADDRESS", "BUILDINGNUMBER",
+    "CITY", "COMPANYNAME", "COUNTY",
+    "CREDITCARDCVV", "CREDITCARDISSUER", "CREDITCARDNUMBER",
+    "DATE", "DOB", "EMAIL", "ETHEREUMADDRESS", "EYECOLOR",
+    "FIRSTNAME", "GENDER", "HEIGHT", "IBAN",
+    "IP", "IPV4", "IPV6",
+    "JOBAREA", "JOBTITLE", "JOBTYPE",
+    "LASTNAME", "LITECOINADDRESS", "MAC", "MASKEDNUMBER",
+    "MIDDLENAME", "NEARBYGPSCOORDINATE",
+    "PASSWORD", "PHONEIMEI", "PHONENUMBER", "PIN", "PREFIX",
+    "SECONDARYADDRESS", "SEX", "SSN", "STATE", "STREET",
+    "URL", "USERAGENT", "USERNAME",
+    "VEHICLEVIN", "VEHICLEVRM", "ZIPCODE",
+    # NOTE: TIME deliberately excluded — time-of-day isn't PII, the model often
+    # echoes it, and an echoed §TIME_n§ that isn't in the map leaks to the user.
+}
+
+# Never scrub the app's / assistant's / providers' own identity. These aren't the
+# user's PII; scrubbing them strips the model's own context (it stops knowing who
+# it is) and floods the reveal with noise (e.g. "Primnox"→FIRSTNAME, "nox"→STATE).
+_NEVER_SCRUB = {
+    "primnox", "nox", "claude", "anthropic", "groq", "openai", "gpt", "chatgpt",
+    "gemini", "google", "ollama", "llama", "mixtral", "qwen", "gemma", "deepseek",
+    "ai", "assistant", "user", "system", "bot",
+    # Apps and services people ask Primnox to open or drive. None of them is
+    # personal data, and every one is the object of the request. Measured
+    # 2026-09-26: "play counting the stars in spotify" tagged 'spotify' STATE
+    # at 0.924 — real states score 0.897-0.994, so no gate separates them —
+    # and repeat propagation then scrubbed it in every later turn. The model
+    # was asked to control "the §STATE_1§ window" for eleven turns, said the
+    # name "came through as a placeholder token", and never did the task.
+    "spotify", "youtube", "youtube music", "netflix", "prime video", "twitch",
+    "discord", "slack", "whatsapp", "telegram", "signal", "teams",
+    "microsoft teams", "zoom", "skype", "outlook", "gmail", "notion",
+    "obsidian", "chrome", "google chrome", "edge", "microsoft edge", "firefox",
+    "brave", "opera", "safari", "notepad", "excel", "word", "powerpoint",
+    "onenote", "vs code", "vscode", "visual studio", "github", "gitlab",
+    "figma", "canva", "photoshop", "vlc", "steam", "docker", "vercel",
+    "file explorer", "explorer", "calculator", "paint", "terminal",
+}
+
+# Measured 2026-08-30: "what's the capital of australia" scrubbed "australia"
+# as STATE (no confidence gate exists for that label — it falls through to
+# the 0.40 default), and the model, holding only a placeholder, guessed it
+# must mean a US state and asked "which one, California or Texas?" — an
+# ordinary geography question failed outright.
+#
+# This is NOT the same shape as the greeting/FIRSTNAME problem above, and the
+# argument against a vocabulary fix there does not transfer here. A greeting
+# is "every interjection and loanword in every language a user might type" —
+# genuinely unbounded, no authority publishes the list, it grows with every
+# language anyone tries. A country is a UN member state or one of a handful
+# of well-known non-member territories: a finite, stable, OFFICIALLY
+# ENUMERATED set that does not grow between conversations. This list finishes.
+#
+# Unconditional like _NEVER_SCRUB above, not gated to the STATE label: a
+# country name mislabelled CITY or LOCATION would break the same way, and a
+# country is not sensitive personal data under any label the model might
+# reach for.
+_COUNTRY_NAMES = {
+    "afghanistan", "albania", "algeria", "andorra", "angola",
+# This is the engine behind the cloud-boundary privacy gate in gateway.py — the
+# map (originals + placeholders) never leaves the device.
+
+# Plausible partial-placeholder at the end of a stream chunk (e.g. "§EMAIL_1"
+# before its closing §). Held back until the rest of the placeholder arrives.
+_PARTIAL_PLACEHOLDER_RE = re.compile(r"§[A-Z]*_?\d*$")
+
+# Safety nets so a raw placeholder NEVER reaches the user: a complete §LABEL_n§
+# we have no mapping for (model echoed/invented it), and a dangling partial left
+# at end-of-stream. Both require ≥1 letter so legit "§5" (section 5) is untouched.
+_LEFTOVER_PLACEHOLDER_RE = re.compile(r"§[A-Z]+_\d+§")
+_DANGLING_PLACEHOLDER_RE = re.compile(r"§[A-Z]+_?\d*$")
+
+
+# Labels where the tokenizer's leftovers show up as "names". Scoped to these
+# rather than applied to every label: an ACCOUNTNUMBER or a CREDITCARDNUMBER
+# can legitimately sit inside a longer run of digits, and rejecting those for
+# not aligning to a word boundary would be a leak.
+_NAME_LABELS = {"FIRSTNAME", "LASTNAME", "MIDDLENAME"}
+_PLACE_LABELS = {"CITY", "STATE", "COUNTY", "STREET"}
+
+
+def _is_word_fragment(text: str, start: int, end: int) -> bool:
+    """Whether a span is a piece of a word rather than a word.
+
+    The SentencePiece tokenizer splits words into subwords, and the merge step
+    above puts the pieces of a real name back together ("Mar"/"ga"/"ret" ->
+    "Margaret"). What it cannot do is notice when the pieces never formed a name
+    in the first place: the tail of an ordinary word arrives labelled
+    FIRSTNAME, survives the merge alone, and gets redacted.
+
+    Measured: "bye" -> ('e', FIRSTNAME), and "howdy, can you help me?" ->
+    ('dy', FIRSTNAME). Neither is reachable from _NEVER_SCRUB, because that
+    matches the span's own text and the span is "e", not "bye" — which is the
+    argument against fixing this class with a word list at all. There is no
+    finite list of words whose last two letters a tokenizer might mislabel.
+
+    A real name occupies a whole word: the character before it and the
+    character after it are not letters. A fragment is flanked by the rest of
+    its word. That is the whole test, and it needs no vocabulary.
+
+    Length is deliberately NOT the test. "Li", "Xi", "Wu" and "Bo" are real
+    names, so a minimum-length rule would leak exactly the short names it was
+    meant to be safe around.
+    """
+    before_is_letter = start > 0 and text[start - 1].isalpha()
+    after_is_letter = end < len(text) and text[end].isalpha()
+    return before_is_letter or after_is_letter
+
+
+# Measured 2026-08-30 against a plain-language explanation of TCP slow start
+# and a bridge-weight-limit analogy — no PII in either, both technical/teaching
+# text. The model confidently (>=0.90, clean of the AGE/AMOUNT-style separation
+# problem the comment above documents) mislabelled:
+#
+#   '1→2→4→8→16'        MAC              (a doubling sequence)
+#   '32→33→34→...→48'   MASKEDNUMBER     (the SAME already-gated label —
+#                                          the 0.90 gate does not save this)
+#   '8.2', '8.'          IPV4            (steps in "8.1, 8.2, 8.3 tons")
+#   '[1,2,4,8,16,32]'    NEARBYGPSCOORDINATE
+#
+# No score gate fixes this: per-label thresholds punish every real detection
+# of that label equally, and these already sit above where a real MAC or GPS
+# coordinate would. What actually distinguishes them is SHAPE, exactly the
+# same argument _is_word_fragment makes: a real MAC is six colon/hyphen-joined
+# hex pairs, a real IPv4 is four dot-joined octets, a real GPS pair is two
+# comma-joined floats. None of those is a chain of THREE OR MORE numbers
+# strung together with →, ->, or a bare comma — that shape is a step
+# sequence, a version list, or an index list, in every language this model
+# has been fed technical text in. Needs no vocabulary, same as the fragment
+# check: it is asking what kind of thing the text next to the span looks
+# like, not what language or domain it is in.
+_NUMERIC_SEQUENCE_RE = re.compile(
+    r'\d+(?:\.\d+)?(?:\s*(?:→|->|,)\s*\d+(?:\.\d+)?){2,}'
+)
+
+
+def _is_numeric_sequence_fragment(text: str, start: int, end: int) -> bool:
+    """Whether a span sits inside a 3+-number chain (steps, versions, indices).
+
+    Checked against a window around the span rather than the span alone,
+    because the giveaway is the SEPARATOR pattern around it ('→', '->', ',')
+    repeating three-plus times — a lone '8.2' cannot tell you that on its own,
+    but '8.1, 8.2, 8.3' can.
+    """
+    window_start = max(0, start - 40)
+    window_end = min(len(text), end + 40)
+    window = text[window_start:window_end]
+    for m in _NUMERIC_SEQUENCE_RE.finditer(window):
+        m_start, m_end = window_start + m.start(), window_start + m.end()
+        if m_start <= start and end <= m_end:
+            return True
+    return False
+
+
+# Measured 2026-08-30, live: a create_workspace tool result echoed its own
+# handle — 'ws_01a0515b846c7001abba5c4597054345' — into the transcript, and
+# on the very next model call that got tagged and scrubbed as IBAN (score
+# above the gate: a prefix word then a long alphanumeric run reads enough
+# like an account number to fool the model). This is the one false-positive
+# class in this file that does not just cost prompt clarity, it breaks a
+# feature: update_workspace needs the SAME id back on a later turn, and a
+# model that only ever sees §IBAN_1§ has no real id left — it has to
+# invent one. Every id primnox2/ids.py and v2/ids.py mint is
+# <prefix>_<hex>, a shape ordinary prose does not take by coincidence, so —
+# same approach as the numeric-sequence check above — this is matched on
+# shape, not by guessing at every entity label that might claim it.
+_INTERNAL_ID_RE = re.compile(
+    r'\b(?:conv|turn|msg|job|evt|ws|asset|node|edge|clus'
+    r'|ent|rel|epi|mem|res|task|art|cred|aud|idx)_[0-9a-f]{16}(?:[0-9a-f]{16})?\b'
+)
+
+
+def _is_internal_id_fragment(text: str, start: int, end: int) -> bool:
+    """Whether a span sits inside one of Primnox's own <prefix>_<hex> ids.
+
+    Windowed for the same reason as _is_numeric_sequence_fragment: the model
+    sometimes tags only part of the id (the hex tail, say), and the giveaway
+    — the <prefix>_ before it — can sit outside a span that short.
+    """
+    window_start = max(0, start - 40)
+    window_end = min(len(text), end + 40)
+    window = text[window_start:window_end]
+    for m in _INTERNAL_ID_RE.finditer(window):
+        m_start, m_end = window_start + m.start(), window_start + m.end()
+        if m_start <= start and end <= m_end:
+            return True
+    return False
+
+
+# Audited 2026-08-30 against realistic conversation/technical/business text
+# looking for the next AMOUNT-shaped defect (an ungated label misfiring on
+# ordinary words). Found EYECOLOR and CREDITCARDISSUER both firing at 0.9+ on
+# text that is neither — and neither has a usable score gate, unlike IPV6 or
+# STREET above: 'the blue theme' (0.996) sits right next to 'my eyes are
+# blue' (0.997), and 'Titan' as a project codename (0.923) sits ABOVE the
+# real 'Mastercard' (0.567). A confidence threshold here would trade a false
+# positive for a false negative — real PII missed — which this file's own
+# stated priority says is strictly worse. Both get a DIFFERENT kind of
+# check instead, matching what actually distinguishes them.
+#
+# EYECOLOR: this model tags color words generically, with no apparent
+# sensitivity to what the color describes. What a real eye-color mention
+# has that a paint job, a car or a UI theme does not is the word "eye"
+# somewhere near it — the whole point of the label is that it is ABOUT
+# eyes. Anchor-checked, not score-gated, same shape as the numeric-sequence
+# and internal-id checks above: ask what is NEXT TO the span, not how
+# confident the model was in the span alone.
+_EYECOLOR_ANCHOR_RE = re.compile(r'\beyes?\b|\biris(?:es)?\b', re.IGNORECASE)
+
+
+def _is_unanchored_eyecolor(text: str, start: int, end: int) -> bool:
+    """Whether an EYECOLOR span has no "eye(s)"/"iris" nearby.
+
+    Measured: 'she prefers the blue theme', 'paint the wall blue' and 'the
+    car is red' all score 0.95-0.996 under this label with nothing eye-
+    related in the sentence at all — the model appears to fire on the
+    color word alone. 'my eyes are blue' / 'he has brown eyes' / 'her eyes
+    are green' all name an eye within a few words, every time.
+    """
+    window_start = max(0, start - 30)
+    window_end = min(len(text), end + 30)
+    return not _EYECOLOR_ANCHOR_RE.search(text[window_start:window_end])
+
+
+# CREDITCARDISSUER: unlike EYECOLOR, this is not a shape problem — it is
+# that real card networks are a small, closed, well-known set, the same
+# kind of thing that makes the country-names exemption above safe. The
+# difference is direction: _COUNTRY_NAMES says "never scrub this text";
+# this list says the opposite — CREDITCARDISSUER only means something when
+# the matched text actually names one of these, so anything else under
+# this label is treated as noise regardless of the model's confidence in
+# it. New networks appear rarely enough (this list already covers the
+# regional ones — RuPay, Elo, Mir, Troy) that missing one for a few months
+# costs far less than "Titan"/"Merlin" reliably scoring as a bank brand.
+_KNOWN_CARD_ISSUERS = {
+    "visa", "mastercard", "master card", "american express", "amex",
+    "discover", "diners club", "jcb", "unionpay", "union pay", "maestro",
+    "rupay", "interac", "elo", "hipercard", "cartes bancaires", "verve",
+    "troy", "mir", "bc card", "napas", "girocard",
+}
+
+
+def _is_unrecognised_card_issuer(text: str, start: int, end: int) -> bool:
+    """Whether a CREDITCARDISSUER span's own text is not a real network name.
+
+    Measured: a project codename ('Titan') scored 0.923 under this label —
+    higher than the real 'Mastercard' (0.567) — so the score cannot tell
+    them apart. The text itself can: 'Titan' is not a card network, no
+    matter how confidently it was tagged as one.
+    """
+    return text[start:end].strip().lower() not in _KNOWN_CARD_ISSUERS
+
+
+def _detect_spans(text: str) -> list[dict]:
+    """Return non-overlapping PII spans [{start, end, label, text}] for `text`,
+    using the DeBERTa model when ready, always backstopped by regex, then
+    re-checked sentence by sentence for repeated values and extended to every
+    occurrence of what was found."""
+    spans: list[dict] = []
+
+    if _pipeline is not None:
+        for i, chunk in _token_windows(text):
+            try:
+                entities = _pipeline(chunk)  # type: ignore[misc]
+            except Exception as exc:
+                # Still swallowed — a redactor that raises would cost the user
+                # their turn — but no longer silent. This branch means the
+                # model saw NOTHING for this window and only the regex
+                # backstop applies to it, which has no pattern for names or
+                # places. That is a leak, and it needs to be greppable.
+                log.error("PII MODEL SKIPPED %d chars at offset %d (%s) — "
+                          "names and places in this window were NOT redacted",
+                          len(chunk), i, exc)
+                continue
+            # The score is CARRIED, not applied here. Gating a subword piece
+            # before the merge below reassembles it decapitates the entity:
+            # "pin 4432" arrives as PIN ' 44' (0.948) and PIN '32' (0.875),
+            # the 0.90 gate drops the second piece, the merge has nothing left
+            # to join, and the redaction covers "44" while "32" goes to the
+            # provider in clear. The gate belongs on the whole entity — see
+            # `_gate_of` after the merge.
+            spans.extend(_entity_spans(text, i, entities))
+
+    # Regex backstop (also runs while the model loads — closes the startup gap
+    # for the patterns it covers).
+    for label, pattern in _REGEX_PATTERNS.items():
+        for m in re.finditer(pattern, text):
+            if label == "API_KEY" and m.groups():
+                s, en = m.start(1), m.end(1)
+            else:
+                s, en = m.start(), m.end()
+            # Score 1.0: a regex match is deterministic, so it is never the
+            # thing a confidence gate should be second-guessing.
+            spans.append({"start": s, "end": en, "label": label,
+                          "text": text[s:en], "score": 1.0})
+
+    found = _merge_and_gate(text, spans)
+
+    if _pipeline is not None:
+        for sp in _merge_and_gate(text, _isolation_spans(text)):
+            # Only a value that repeats — see _SENTENCE_END_RE for why the
+            # pass is not trusted with anything else.
+            if _occurrence_count(text, sp["text"]) < 2:
+                continue
+            if any(_overlaps(sp, f) for f in found):
+                continue
+            found.append(sp)
+
+    return _propagate_to_repeats(text, found)
+
+
+def _entity_spans(text: str, offset: int, entities: list[dict]) -> list[dict]:
+    """Pipeline entities for the window at `offset`, as spans over `text`."""
+    spans = []
+    for e in entities:
+        label = e.get("entity_group", "").upper()
+        if label in _REDACT_LABELS:
+            s, en = offset + e["start"], offset + e["end"]
+            spans.append({"start": s, "end": en, "label": label,
+                          "text": text[s:en],
+                          "score": float(e.get("score") or 0.0)})
+    return spans
+
+
+def _isolation_spans(text: str) -> list[dict]:
+    """Raw spans from running the model over each sentence on its own."""
+    windows = _isolation_windows(text)
+    if not windows:
+        return []
+    try:
+        results = _pipeline([chunk for _, chunk in windows],  # type: ignore[misc]
+                            batch_size=_ISOLATION_BATCH_SIZE)
+    except Exception as exc:
+        # The full pass has already run, so this leaves exactly the
+        # pre-isolation behaviour — which leaks repeated values. Loud for the
+        # same reason as the full-pass failure above.
+        log.error("PII ISOLATION PASS SKIPPED over %d sentence(s) (%s) — "
+                  "repeated names and places were NOT re-checked",
+                  len(windows), exc)
+        return []
+    spans: list[dict] = []
+    for (offset, _), entities in zip(windows, results):
+        spans.extend(_entity_spans(text, offset, entities))
+    return spans
+
+
+def _whole_occurrences(text: str, value: str, flags: int = 0):
+    return re.finditer(r"(?<!\w)" + re.escape(value) + r"(?!\w)", text, flags)
+
+
+def _occurrence_count(text: str, value: str) -> int:
+    return sum(1 for _ in _whole_occurrences(text, value, re.IGNORECASE))
+
+
+def _overlaps(a: dict, b: dict) -> bool:
+    return a["start"] < b["end"] and b["start"] < a["end"]
+
+
+def _propagate_to_repeats(text: str, spans: list[dict]) -> list[dict]:
+    """Extend each detected value to its other whole-word occurrences.
+
+    The model saw one occurrence and not the others (see _SENTENCE_END_RE);
+    the value is the same value wherever it appears, so it gets the same
+    treatment.
+
+    Exact case only. Folding case here would turn one spurious sentence-
+    initial "Will" FIRSTNAME into a redaction of every "will" in the text.
+    Case variants of a real name that WERE detected still share a
+    placeholder — that is ScrubSession's job, not detection's.
+
+    Only values containing a letter: the measured blindness is to words, and
+    a number the model tagged once (an AMOUNT "30") says nothing about every
+    other "30" in the text.
+
+    The context checks run again at each new position, because they are
+    about the position and not the value: "blue" beside "eyes" is an eye
+    colour, the same "blue" beside "theme" further down is not.
+    """
+    out = list(spans)
+    for sp in spans:
+        if not any(ch.isalpha() for ch in sp["text"]):
+            continue
+        for m in _whole_occurrences(text, sp["text"]):
+            candidate = {"start": m.start(), "end": m.end(),
+                         "label": sp["label"], "text": m.group(0)}
+            if any(_overlaps(candidate, o) for o in out):
+                continue
+            if _rejected_in_context(text, m.start(), m.end(), sp["label"]):
+                continue
+            out.append(candidate)
+    out.sort(key=lambda x: x["start"])
+    return out
+
+
+def _rejected_in_context(text: str, start: int, end: int, label: str) -> bool:
+    """The checks that depend on what surrounds a span, not on its text."""
+    # Places occupy whole words exactly as names do: 'deploy in vercel' came
+    # back 'ver§CITY_1§' — the tail of a word labelled CITY on its own.
+    if label in _NAME_LABELS | _PLACE_LABELS and _is_word_fragment(text, start, end):
+        return True
+    if _is_numeric_sequence_fragment(text, start, end):
+        return True
+    if _is_internal_id_fragment(text, start, end):
+        return True
+    if label == "EYECOLOR" and _is_unanchored_eyecolor(text, start, end):
+        return True
+    if label in _NUMERIC_LABELS and _is_arithmetic_expression(text, start, end):
+        return True
+    return False
+
+
+# Measured 2026-09-26, live: "Now use run_python to compute 2**20." reached
+# the model as "compute §AMOUNT_1§". It could not know the value, re-ran the
+# previous turn's code, and the turn failed as an "unfinished tool call".
+# The model is MORE sure of the wrong answer than the right one — '2**20'
+# AMOUNT 0.948, '3**10' 0.934, while a real '2,300 rupees' scores 0.694 — so
+# no gate separates them. Shape does: digits joined by an arithmetic operator
+# are a calculation, not an account, PIN or sum of money.
+#
+# '-' and '/' are deliberately NOT operators here: phone numbers, card
+# numbers and dates are written with them, and those must still be scrubbed.
+_NUMERIC_LABELS = {
+    "AMOUNT", "PIN", "CREDITCARDCVV", "AGE", "HEIGHT", "BUILDINGNUMBER",
+    "MASKEDNUMBER", "ACCOUNTNUMBER", "PHONEIMEI", "ZIPCODE",
+}
+_EXPRESSION_CHARS = set("0123456789.,() 	*^+×÷")
+_ARITHMETIC_RE = re.compile(r"\d\s*(?:\*\*|[*^+×÷])\s*\(?\s*\d")
+
+
+def _is_arithmetic_expression(text: str, start: int, end: int) -> bool:
+    """Whether a numeric span is part of a calculation like 2**20 or 17 * 23."""
+    s, en = start, end
+    while s > 0 and text[s - 1] in _EXPRESSION_CHARS:
+        s -= 1
+    while en < len(text) and text[en] in _EXPRESSION_CHARS:
+        en += 1
+    return bool(_ARITHMETIC_RE.search(text[s:en]))
+
+
+def _merge_and_gate(text: str, spans: list[dict]) -> list[dict]:
+    """Coalesce raw subword spans into entities and apply every gate."""
+    if not spans:
+        return []
+
+    # The SentencePiece tokenizer emits subword fragments (e.g. "A"/"nike"/"th"
+    # all FIRSTNAME), so coalesce contiguous/overlapping same-label spans into one
+    # whole entity; for overlapping *different* labels, keep the first and clip the
+    # rest. Then trim surrounding whitespace so placeholders don't swallow spaces.
+    spans.sort(key=lambda x: (x["start"], -(x["end"])))
+    merged: list[dict] = []
+    for sp in spans:
+        if merged and sp["start"] <= merged[-1]["end"]:
+            prev = merged[-1]
+            if sp["label"] == prev["label"]:
+                prev["end"] = max(prev["end"], sp["end"])  # extend the entity
+                # The entity is as confident as its most confident piece. Max
+                # rather than mean: a trailing subword is routinely less certain
+                # than the token that identified the entity ('44' 0.948 then
+                # '32' 0.875), and averaging would let a long tail talk a real
+                # detection back down below its gate.
+                prev["score"] = max(prev["score"], sp["score"])
+                continue
+            if sp["end"] <= prev["end"]:
+                continue  # fully covered by a different label — drop
+            sp = {"start": prev["end"], "end": sp["end"], "label": sp["label"],
+                  "score": sp["score"]}  # clip
+        merged.append({"start": sp["start"], "end": sp["end"],
+                       "label": sp["label"], "score": sp["score"]})
+
+    out: list[dict] = []
+    for sp in merged:
+        s, en = sp["start"], sp["end"]
+        while s < en and text[s].isspace():
+            s += 1
+        while en > s and text[en - 1].isspace():
+            en -= 1
+        if s >= en:
+            continue
+        span_text = text[s:en].strip().lower()
+        if (span_text in _NEVER_SCRUB or span_text in _COUNTRY_NAMES
+                or span_text in _HISTORICAL_POLITY_NAMES):
+            continue
+        # The gate, applied to the reassembled entity rather than to the
+        # subword pieces it was built from.
+        if sp["score"] < _NER_MIN_SCORE_BY_LABEL.get(sp["label"], _NER_MIN_SCORE):
+            continue
+        if _rejected_in_context(text, s, en, sp["label"]):
+            continue
+        if sp["label"] == "CREDITCARDISSUER" and _is_unrecognised_card_issuer(text, s, en):
+            continue
+        out.append({"start": s, "end": en, "label": sp["label"], "text": text[s:en]})
+    return out
+
+
+# Labels whose value is ordinary language, where case is how it happened to be
+# typed rather than part of what it is. Measured live: "Jake called me. Also
+# jake texted." handed the model two different placeholders for one person.
+#
+# Scoped, not applied to every label: "Hunter2" and "hunter2" are different
+# passwords, and a username, URL path, key or wallet address can differ from
+# another only by case. Folding those would rehydrate the wrong secret into a
+# tool call.
+#
+# Case only. "Jaek" is deliberately NOT folded into "Jake" — a spelling
+# distance small enough to catch typos also collapses Jon/Joan and Ali/Alia,
+# which are different people.
+_CASE_INSENSITIVE_LABELS = {
+    "FIRSTNAME", "MIDDLENAME", "LASTNAME", "PREFIX",
+    "CITY", "COUNTY", "STATE", "STREET", "SECONDARYADDRESS",
+    "COMPANYNAME", "JOBAREA", "JOBTITLE", "JOBTYPE",

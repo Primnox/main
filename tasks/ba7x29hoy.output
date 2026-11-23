@@ -1,0 +1,10 @@
+tests/test_privacy_mirror.py::test_cloud_route_scrubs_pii_before_reaching_the_provider
+tests/test_privacy_mirror.py::test_cloud_route_scrubs_pii_before_reaching_the_provider
+tests/test_privacy_mirror.py::test_cloud_route_scrubs_pii_before_reaching_the_provider
+  C:\project\backend\venv\Lib\site-packages\torch\jit\_script.py:1488: DeprecationWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+3676 passed, 371 deselected, 4 xfailed, 12 warnings in 309.74s (0:05:09)
+
+[exited with code 0]

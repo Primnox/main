@@ -1,0 +1,6 @@
+seed=189523498
+{'PASS': 0, 'JUDGED_PASS': 1, 'FAIL': 2, 'JUDGED_FAIL': 4, 'MANUAL': 1} -> C:\project\scripts\cua_scenarios\results\20261121-213125.md
+{'PASS': 6, 'JUDGED_PASS': 1, 'FAIL': 12, 'JUDGED_FAIL': 1, 'MANUAL': 0} -> C:\project\scripts\cua_scenarios\results\20261121-214752.md
+ROUND_DONE
+
+[exited with code 0]
