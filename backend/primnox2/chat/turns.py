@@ -126,6 +126,20 @@ def add_notice(turn_id: str, code: str, message: str) -> None:
 
 
 # ── Conversations ────────────────────────────────────────────────────────────
+USER_TITLE_MAX = 200
+
+
+def _clean_title(title) -> str:
+    """A title as text on one line, at most USER_TITLE_MAX characters; "" if blank.
+    A number or a list was stored as is on create (the sidebar got 123) and
+    was an HTTP 500 on rename."""
+    if title is None:
+        return ""
+    if not isinstance(title, str):
+        raise ValueError("a chat title must be text")
+    return " ".join(title.split())[:USER_TITLE_MAX]
+
+
 def create_conversation(title: str = "New Chat", incognito: bool = False) -> dict:
     """CRS §11.2.1 — an incognito conversation writes no row, here or anywhere.
 
@@ -134,6 +148,7 @@ def create_conversation(title: str = "New Chat", incognito: bool = False) -> dic
     caller and only has to be forgotten once: the HTTP layer forgot it, and the
     first turn of every incognito conversation died on a foreign key.
     """
+    title = _clean_title(title) or "New Chat"
     cid, ts = new_id(CONV), now_ms()
     if incognito:
         return {**ephemeral.register_conversation(cid, title), "incognito": True}
@@ -317,21 +332,21 @@ def maybe_autotitle(conversation_id: str, text: str) -> str | None:
 
 
 def rename_conversation(conversation_id: str, title: str) -> dict:
-    title = (title or "").strip()
+    title = _clean_title(title)
     if not title:
         raise ValueError("a conversation needs a title")
     if ephemeral.is_incognito(conversation_id):
         record = ephemeral.conversation(conversation_id)
         if record is None:
             raise KeyError(conversation_id)
-        ephemeral.rename_conversation(conversation_id, title[:200])
-        return {"id": conversation_id, "title": title[:200]}
+        ephemeral.rename_conversation(conversation_id, title)
+        return {"id": conversation_id, "title": title}
     with db.tx() as c:
         cur = c.execute("UPDATE conversations SET title = ? WHERE id = ?",
-                        (title[:200], conversation_id))
+                        (title, conversation_id))
         if cur.rowcount == 0:
             raise KeyError(conversation_id)
-    return {"id": conversation_id, "title": title[:200]}
+    return {"id": conversation_id, "title": title}
 
 
 def set_pinned(conversation_id: str, pinned: bool) -> dict:

@@ -34,7 +34,8 @@ export function engineTitle(lesson: StudyLesson): string {
     case 'avl': return 'AVL tree';
     case 'search': return 'Binary search';
     case 'graph': return 'Graph';
-    case 'linear': return engine.params?.kind === 'queue' ? 'Queue' : 'Stack';
+    case 'linear': return engine.params?.kind === 'queue' ? 'Queue'
+      : engine.params?.kind === 'both' ? 'Stack and queue' : 'Stack';
     case 'sorting': {
       const algo = String(engine.ops?.[0]?.args?.algorithm ?? 'insertion');
       return `${algo[0].toUpperCase()}${algo.slice(1)} sort`;

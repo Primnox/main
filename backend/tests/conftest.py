@@ -41,8 +41,17 @@ _COMPUTER_AVAILABLE = (
     and os.environ.get("PRIMNOX_SKIP_COMPUTER") != "1"
 )
 
+# Not named test_computer_*, but each imports a desktop module (win32api,
+# win32con or ctypes.windll) at module scope, so on Linux/macOS they broke
+# collection and interrupted the whole run. Ignored only where the desktop stack
+# is missing; on Windows they stay in the default suite, unmarked.
+_DESKTOP_IMPORTING_TESTS = [
+    "test_cua_bench.py", "test_cua_loop_fixes.py", "test_draw_checks.py", "test_glow.py",
+    "test_input_watch.py", "test_open_item.py", "test_shutdown_release.py",
+]
+
 if not _COMPUTER_AVAILABLE:
-    collect_ignore_glob = ["test_computer_*.py", "test_tool_surface.py"]
+    collect_ignore_glob = ["test_computer_*.py", "test_tool_surface.py", *_DESKTOP_IMPORTING_TESTS]
 
 
 def pytest_collection_modifyitems(config, items):
@@ -99,6 +108,9 @@ os.environ["PRIMNOX2_MEMORY_AGENT"] = "0"
 # turn. Pinned off so no test depends on the shipped default; the tests that
 # exercise them turn them on themselves.
 os.environ["PRIMNOX2_DRIFT_CHAT_CHECKS"] = "0"
+# The app warms the tool shortlist's encoder at startup; tests that need it
+# load it themselves (tests/test_tool_retrieval_notes.py).
+os.environ["PRIMNOX2_TOOL_RETRIEVAL_WARM"] = "0"
 
 from primnox2 import paths                                    # noqa: E402
 from primnox2.chat import turns                               # noqa: E402

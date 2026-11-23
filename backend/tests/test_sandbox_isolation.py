@@ -8,6 +8,7 @@ of these claims were true in the docstrings and false on the machine.
 """
 from __future__ import annotations
 
+import os
 import threading
 import time
 
@@ -156,6 +157,8 @@ print("VALUES:", [v for v in os.environ.values() if "MUST-NOT-LEAK" in v])
         f"provider credentials leaked into the sandbox:\n{r['stdout']}"
 
 
+@pytest.mark.skipif(hasattr(os, "getuid") and os.getuid() == 0,
+                    reason="Linux kernel exempts root from RLIMIT_NPROC (bubblewrap.py docstring)")
 def test_fork_bomb_is_capped_by_the_job_object(sandbox_ready):
     r = run('''
 import subprocess, sys

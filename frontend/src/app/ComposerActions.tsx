@@ -31,20 +31,31 @@ import {
   WindowNew20Regular,
 } from '@fluentui/react-icons';
 import { api } from '../lib/crs';
+import { useElementWidth } from './useWidth';
 
 const useStyles = makeStyles({
-  row: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, minWidth: 0 },
+  row: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS, minWidth: 0 },
   spacer: { flex: 1, minWidth: 0 },
   hiddenInput: { display: 'none' },
   // May shrink (the model name truncates); the buttons either side may not.
   extras: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, minWidth: 0, color: tokens.colorNeutralForeground3 },
+  /* Too narrow for privacy + model beside Send: they take their own line under
+     the buttons. Inline, they pushed Send past the composer's edge, where it
+     could not be seen or clicked. */
+  extrasBelow: { order: 1, flexBasis: '100%', justifyContent: 'flex-end' },
+  fixed: { flexShrink: 0 },
   // The home composer's controls are the larger, rounder set from the
   // reference: 44px circles and pill-shaped outline buttons.
   circleLarge: { minWidth: '44px', width: '44px', height: '44px' },
   pillLarge: { height: '44px', paddingLeft: tokens.spacingHorizontalL, paddingRight: tokens.spacingHorizontalL, fontWeight: tokens.fontWeightRegular },
-  pill: { fontWeight: tokens.fontWeightRegular },
+  pill: { fontWeight: tokens.fontWeightRegular, flexShrink: 0 },
   send: { flex: 'none' },
 });
+
+/* Below this width of the button row the status extras move under it. Measured
+   at 390px: attach, Tools and Send take ~210px of a ~240px row, and the
+   privacy badge plus model name need ~190px more. */
+const EXTRAS_INLINE_MIN = 460;
 
 /* The tools a turn can be pointed at, each mapped to the backend tool that
  * does it. An entry only appears when GET /tools lists that tool, so the menu
@@ -114,6 +125,8 @@ export function ComposerActions({
   const inputRef = useRef<HTMLInputElement>(null);
   const [available, setAvailable] = useState<Set<string> | null>(null);
   const large = size === 'large';
+  const rowRef = useRef<HTMLDivElement>(null);
+  const extrasBelow = useElementWidth(rowRef) < EXTRAS_INLINE_MIN;
 
   useEffect(() => {
     api
@@ -126,7 +139,7 @@ export function ComposerActions({
   const groups = (['Make', 'Find', 'Act'] as const).map((g) => [g, offered.filter((t) => t.group === g)] as const).filter(([, items]) => items.length);
 
   return (
-    <div className={styles.row}>
+    <div className={styles.row} ref={rowRef}>
       <input
         ref={inputRef}
         type="file"
@@ -144,7 +157,7 @@ export function ComposerActions({
           appearance="outline"
           shape="circular"
           icon={<Add20Regular />}
-          className={mergeClasses(large && styles.circleLarge)}
+          className={mergeClasses(styles.fixed, large && styles.circleLarge)}
           disabledFocusable={!!attachDisabledReason}
           onClick={() => inputRef.current?.click()}
           aria-label="Attach files"
@@ -204,7 +217,7 @@ export function ComposerActions({
       </Menu>
 
       <div className={styles.spacer} />
-      {extras && <div className={styles.extras}>{extras}</div>}
+      {extras && <div className={mergeClasses(styles.extras, extrasBelow && styles.extrasBelow)}>{extras}</div>}
 
       {/* Stop stays while a reply runs, even once a follow-up is being typed —
           it used to turn back into Send at the first keystroke, and then

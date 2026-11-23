@@ -27,7 +27,7 @@ from .validate import matches
 _STARTS = {
     "avl": {"insert", "delete"},
     "search": {"start", "mid"},
-    "linear": {"push", "pop", "enqueue", "dequeue"},
+    "linear": {"push", "pop", "enqueue", "dequeue", "add", "remove"},
     "graph": {"start", "visit"},
     "sorting": set(),
     "sequence": {"send"},
@@ -48,11 +48,11 @@ _REVEALS = {
 # Every boundary of a diagram or sequence could ask something, and a question
 # at every step is a quiz, not a lesson: these keep at most this many,
 # spread through the lesson.
-_PREDICTION_CAP = {"diagram": 3, "sequence": 3, "maths": 3}
+_PREDICTION_CAP = {"diagram": 3, "sequence": 3, "maths": 3, "linear": 3}
 MAX_CHOICES = 3
 # A beat ends after these: sorting groups compares and swaps up to the moment
 # a stretch of the array is settled.
-_ENDS = {"sorting": {"placed", "merged"}}
+_ENDS = {"sorting": {"placed", "merged", "pass"}}
 MAX_STEPS_PER_BEAT = 8
 
 
@@ -67,8 +67,10 @@ def partition(engine: str, steps: list[Step], *, max_beats: int) -> list[list[in
     for i, step in enumerate(steps):
         begins_reveal = step.kind in reveals and (i == 0 or steps[i - 1].kind not in reveals)
         begins_after = step.kind in then and i > 0 and steps[i - 1].kind in after
-        if current and (step.kind in starts or begins_reveal or begins_after
-                        or len(current) >= MAX_STEPS_PER_BEAT):
+        # A full beat still takes the step that ends it: a bubble pass of
+        # eight compares and swaps kept its "Pass 1 done" for a beat of its own.
+        full = len(current) >= MAX_STEPS_PER_BEAT and step.kind not in ends
+        if current and (step.kind in starts or begins_reveal or begins_after or full):
             beats.append(current)
             current = []
         current.append(i)
@@ -94,17 +96,36 @@ def _cap(beats: list[list[int]], steps: list[Step], reveals: set, max_beats: int
     return beats
 
 
+# Steps a caption can do without when it runs long: the looking, not the
+# doing. A live selection-sort step spent its 40 words on four "Compare …"
+# lines, and the swap and "Position 0 is final" — what the step was for —
+# fell off the end.
+ROUTINE = frozenset({"compare"})
+
+
 def caption(steps: list[Step], max_words: int) -> str:
-    """The computed caption: the engine's own sentences, cut at a sentence
-    boundary to fit the word limit."""
+    """The computed caption: the engine's own sentences, in order, within the
+    word limit. Over it, routine sentences go first, earliest first, so the
+    step keeps what it did; then it is cut at a sentence boundary."""
+    sentences = [(s.kind, part) for s in steps
+                 for part in s.event.replace(". ", ".\n").split("\n") if part.strip()]
+
+    def words(items):
+        return len(" ".join(t for _, t in items).split())
+
+    while words(sentences) > max_words:
+        routine = next((i for i, (k, _) in enumerate(sentences) if k in ROUTINE), None)
+        if routine is None or len(sentences) == 1:
+            break
+        del sentences[routine]
     out: list[str] = []
-    for sentence in " ".join(s.event for s in steps).replace(". ", ".\n").split("\n"):
+    for _, sentence in sentences:
         if len(" ".join(out + [sentence]).split()) > max_words and out:
             break
         out.append(sentence)
     text = " ".join(out).strip()
-    words = text.split()
-    return " ".join(words[:max_words]) if len(words) > max_words else text
+    words_ = text.split()
+    return " ".join(words_[:max_words]) if len(words_) > max_words else text
 
 
 def _avl_child(state: dict, key: int, side: str) -> int | None:
@@ -157,6 +178,13 @@ def predict(engine: str, ask_step: Step, reveal: Step) -> dict | None:
         question = f"What does {reveal.data['from_label']} connect to next?{how}"
         choices = [{"text": p["label"], "expect": {"kind": "connect", "to": p["id"]}}
                    for p in parts if p["id"] in keep]
+    elif engine == "linear" and reveal.kind == "remove" and len(ask_step.state.get("stack") or []) >= 2:
+        # The comparison itself: the same values went into both, so which one
+        # the stack gives back is the whole difference.
+        stack = ask_step.state["stack"]
+        question = "One item comes out of each now. What does the stack give back?"
+        choices = [{"text": f"{stack[0]}, the oldest", "expect": {"kind": "remove", "stack_value": stack[0]}},
+                   {"text": f"{stack[-1]}, the newest", "expect": {"kind": "remove", "stack_value": stack[-1]}}]
     elif engine == "sequence" and reveal.kind == "send":
         question = "Who sends the next message?"
         choices = [{"text": a, "expect": {"kind": "send", "from": a}}
@@ -189,6 +217,8 @@ def build(engine_name: str | None, engine: dict | None, *, beat_goals: list[str]
         asks = [predict(engine_name, steps[g[-1]], steps[groups[k + 1][0]]) if k + 1 < len(groups) else None
                 for k, g in enumerate(groups)]
         asks = _spread(asks, _PREDICTION_CAP.get(engine_name))
+        if engine_name in _JOIN_UNASKED:
+            groups, asks = _join_unasked(groups, asks, steps, _REVEALS[engine_name])
         for group, ask in zip(groups, asks):
             beat_steps = [steps[i] for i in group]
             beats.append(_beat(caption(beat_steps, max_words), [group[0], group[-1]], ask))
@@ -199,6 +229,29 @@ def build(engine_name: str | None, engine: dict | None, *, beat_goals: list[str]
             beats.append(_beat(" ".join(words[:max_words]) or title, None, None))
     return {"schema_version": SCHEMA_VERSION, "title": title, "level": level,
             "concepts": list(concepts), "engine": engine, "beats": beats}
+
+
+# A diagram's arrows are their own beats so a question can come before them,
+# but only a few beats ask one (_PREDICTION_CAP). An arrow nobody was asked
+# about stays with the parts before it: live, WW1 and photosynthesis came out
+# as ten steps in pairs — the box, then its arrow — and a small model wrote the
+# same caption for both ("alliances were promises…", "countries had signed
+# defence promises…").
+_JOIN_UNASKED = {"diagram"}
+
+
+def _join_unasked(groups: list[list[int]], asks: list, steps: list[Step],
+                  reveals: set) -> tuple[list[list[int]], list]:
+    out_groups: list[list[int]] = []
+    out_asks: list = []
+    for group, ask in zip(groups, asks):
+        if out_groups and out_asks[-1] is None and steps[group[0]].kind in reveals:
+            out_groups[-1] = out_groups[-1] + list(group)
+            out_asks[-1] = ask       # the joined beat ends where this one did
+        else:
+            out_groups.append(list(group))
+            out_asks.append(ask)
+    return out_groups, out_asks
 
 
 def _spread(asks: list, cap: int | None) -> list:

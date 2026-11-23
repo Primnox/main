@@ -35,7 +35,8 @@ const useStyles = makeStyles({
     ':hover': { color: tokens.colorNeutralForeground1, backgroundColor: tokens.colorSubtleBackgroundHover },
     ':focus-visible': { outline: `${tokens.strokeWidthThick} solid ${tokens.colorStrokeFocus2}` },
   },
-  // A long profile name gives way before the send button does.
+  // A long profile name gives way before the send button does, ending in an
+  // ellipsis with the full name on hover (main's fix, same aim).
   triggerLabel: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   chevron: { flex: 'none' },
   itemModel: {
@@ -94,7 +95,7 @@ export function ModelPicker({ onManage }: { onManage?: () => void } = {}) {
       }}
     >
       <MenuTrigger disableButtonEnhancement>
-        <button type="button" className={styles.trigger} aria-label={`Model: ${active?.name ?? 'choose a model'}`}>
+        <button type="button" className={styles.trigger} title={active?.name ?? 'Model'} aria-label={`Model: ${active?.name ?? 'choose a model'}`}>
           <Text className={styles.triggerLabel}>{active?.name ?? 'Model'}</Text>
           <ChevronDownRegular fontSize={12} className={styles.chevron} />
         </button>

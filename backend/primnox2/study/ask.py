@@ -89,13 +89,14 @@ def describe(engine: str | None, state: dict | None, obj: dict) -> str:
         info = _avl_nodes(state.get("tree")).get(key)
         if info is None:
             return f"{oid}: key {key}, no longer in the tree."
+        balanced = state.get("balanced", True)
         bal = state.get("balance", {}).get(str(key), 0)
         parts = [f"{oid}: key {key}",
                  "the root" if info["parent"] is None else f"child of {info['parent']}",
-                 f"balance {_signed(bal)} (left height minus right height)",
+                 *([f"balance {_signed(bal)} (left height minus right height)"] if balanced else []),
                  f"left child {info['left']}" if info["left"] is not None else "no left child",
                  f"right child {info['right']}" if info["right"] is not None else "no right child"]
-        if abs(bal) > 1:
+        if balanced and abs(bal) > 1:
             parts.append("out of balance")
         return ", ".join(parts) + "."
     if engine in ("sorting", "search") and oid.startswith("i"):
@@ -113,6 +114,17 @@ def describe(engine: str | None, state: dict | None, obj: dict) -> str:
         at = state.get(name)
         return f"{oid}: the {name} pointer, at position {at}." if at is not None \
             else f"{oid}: the {name} pointer, not set."
+    if engine == "linear" and oid.startswith(("st:", "qu:")):
+        side = "stack" if oid.startswith("st:") else "queue"
+        items = state.get(side) or []
+        i = int(oid.split(":", 1)[1])
+        value = items[i] if i < len(items) else None
+        end = ""
+        if items and side == "stack" and i == len(items) - 1:
+            end = ", the top of the stack: the newest, so it comes out next"
+        elif items and side == "queue" and i == 0:
+            end = ", the front of the queue: the oldest, so it comes out next"
+        return f"{oid}: {side} item {value}{end}."
     if engine == "linear" and oid.startswith("i"):
         i = int(oid[1:])
         items = state.get("items") or []
@@ -293,7 +305,8 @@ def messages(board: Board, question: str, selected: list[str], max_words: int,
         system += ("claims: each statement you make about the lesson's material is a claim. Give it "
                    "source 'page' with its asset_id, page and a quote copied exactly from that page, "
                    "or source 'general' if it is common knowledge the material does not state.\n")
-    system += "Reply with JSON only: answer, on_topic, refers_to, claims."
+    system += ("Answer in the language the learner's question is written in.\n"
+               "Reply with JSON only: answer, on_topic, refers_to, claims.")
     if open_prediction:
         # Predicting before the reveal is where the learning is; a tutor that
         # answers the prediction for the learner removes it.
@@ -421,8 +434,12 @@ def answer(board: Board, question: str, selected: list[str], *, max_words: int,
     # Facts instead of an unchecked answer.
     focus = [s for s in selected if s in board.facts]
     facts = [board.facts[s] for s in focus] or [f"The step on screen: {board.caption}"]
-    lead = ("Your local model couldn't answer just now" + (f" ({error})" if error else "")
-            if error else "I couldn't give a checked answer to that")
+    # A setup error is already a sentence saying what to change; anything else
+    # goes in brackets. Facts end in a full stop of their own.
+    lead = (error if error in oneshot.SETUP_ERRORS
+            else f"Your local model couldn't answer just now ({error.rstrip('.')})." if error
+            else "I couldn't give a checked answer to that.")
+    shown = " ".join(f if f.endswith((".", "!", "?")) else f + "." for f in facts)
     ask_back = "" if focus else " Can you point at the part of the drawing you mean?"
-    return Answer(f"{lead}. Here is what the board shows: " + " ".join(facts) + "." + ask_back,
+    return Answer(f"{lead} Here is what the board shows: {shown}{ask_back}",
                   True, focus, False, repairs, error, trail, False)

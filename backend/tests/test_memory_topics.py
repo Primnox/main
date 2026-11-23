@@ -292,3 +292,27 @@ def test_a_new_value_for_the_same_attribute_is_an_update():
 def test_a_place_is_a_value_not_a_scope():
     # "in" is deliberately not a scoping word: moving cities is an update.
     assert _decide("I live in Berlin.", "I live in Lisbon.") == "supersede"
+
+
+# Live probe, 2026-11-20: "I like tea" and later "I like coffee" forgot the tea,
+# though "I like pizza" then "I like sushi" keeps both. Liking a drink is a
+# taste, not the one drink someone has; it goes only when they say it changed.
+@pytest.mark.parametrize("old,new", [
+    ("I like tea", "I like coffee"),
+    ("I like green tea", "I like black tea"),
+    ("I love espresso", "I enjoy a cold brew"),
+])
+def test_liking_another_drink_keeps_both(old, new):
+    assert _decide(new, old) == "new"
+
+
+@pytest.mark.parametrize("old,new", [
+    ("I drink coffee every morning", "I switched to tea"),
+    ("I drink coffee every morning", "I don't drink coffee anymore"),
+    ("My favourite drink is tea", "My favourite drink is coffee"),
+    ("I take my coffee black", "I take my coffee with oat milk"),
+    ("I like tea", "I hate tea now"),
+    ("I like coffee", "I don't like coffee anymore"),
+])
+def test_saying_the_drink_changed_still_replaces_it(old, new):
+    assert _decide(new, old) == "supersede"

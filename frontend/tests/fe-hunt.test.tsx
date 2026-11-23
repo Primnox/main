@@ -214,18 +214,32 @@ describe('turn endings', () => {
 
 // ── permissions ──────────────────────────────────────────────────────────────
 describe('the permission card', () => {
-  it('shows the code as code, and an automatic grant without its internal id', () => {
+  it('shows the code as code', () => {
     const code = 'def f(n):\n    return n\nprint(f(17))';
     const { container } = render(
       <PrimnoxFluentProvider>
         <PermissionPrompt
-          request={{ id: 'p1', action: 'run_python', detail: 'Runs Python.', code, options: [], auto: true, resolved: 'allow_auto' }}
+          request={{ id: 'p1', action: 'run_python', detail: 'Runs Python.', code,
+                     options: [{ id: 'allow', label: 'Allow' }, { id: 'deny', label: "Don't allow" }] }}
           onResolve={async () => {}}
         />
       </PrimnoxFluentProvider>,
     );
     expect(container.querySelector('pre')?.textContent).toBe(code);
-    expect(screen.getByText('Allowed automatically')).toBeInTheDocument();
+  });
+
+  /* Since b749b64 an automatic grant renders no card at all — the execution row
+     already shows what ran — so its internal id can't leak into the chat. */
+  it('renders nothing for an automatic grant, so its internal id never shows', () => {
+    const { container } = render(
+      <PrimnoxFluentProvider>
+        <PermissionPrompt
+          request={{ id: 'p1', action: 'run_python', detail: 'Runs Python.', code: 'print(1)', options: [], auto: true, resolved: 'allow_auto' }}
+          onResolve={async () => {}}
+        />
+      </PrimnoxFluentProvider>,
+    );
+    expect(container.textContent).toBe('');
     expect(container.textContent).not.toContain('allow_auto');
   });
 

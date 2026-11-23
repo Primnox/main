@@ -141,6 +141,7 @@ def _tree(state: dict) -> tuple[list[Placed], list[Link]]:
     links: list[Link] = []
     order = [0]
     balance = state.get("balance") or {}
+    show_balance = state.get("balanced", True)
 
     def walk(node, depth, parent):
         if node is None:
@@ -150,8 +151,8 @@ def _tree(state: dict) -> tuple[list[Placed], list[Link]]:
         objects.append(Placed(f"n{node['key']}", "tree_node",
                               MARGIN + order[0] * TREE_GAP_X, MARGIN + depth * TREE_GAP_Y,
                               w, h, str(node["key"]),
-                              badge=f"+{bal}" if bal > 0 else str(bal),
-                              tone="alert" if abs(bal) > 1 else ""))
+                              badge=(f"+{bal}" if bal > 0 else str(bal)) if show_balance else "",
+                              tone="alert" if show_balance and abs(bal) > 1 else ""))
         order[0] += 1
         walk(node["right"], depth + 1, node)
         if parent is not None:
@@ -204,7 +205,37 @@ def _search(state: dict, max_shown: int) -> list[Placed]:
     return cells + pointers
 
 
+# A stack and a queue side by side: the stack a column on the left, newest at
+# the top; the queue a row on the right, oldest at the front (left). Each has
+# its rule as its title, since that rule is the whole comparison.
+PAIR_GAP = 48
+PAIR_TITLE_GAP = 10
+
+
+def _pair(state: dict) -> list[Placed]:
+    stack, queue = state.get("stack") or [], state.get("queue") or []
+    _, label_h = _size("label")
+    fw, fh = _size("stack_frame")
+    sw, sh = _size("queue_slot")
+    titles = ("Stack: newest on top" if stack else "Stack: empty",
+              "Queue: oldest at the front" if queue else "Queue: empty")
+    stack_w = max(fw, len(titles[0]) * GRAPH_CHAR_W + GRAPH_PAD_X)
+    top = MARGIN + label_h + PAIR_TITLE_GAP
+    out = [Placed("t:stack", "label", MARGIN, MARGIN, stack_w, label_h, titles[0])]
+    base = top + max(len(stack) - 1, 0) * (fh + CELL_GAP)
+    out += [Placed(f"st:{k}", "stack_frame", MARGIN, base - k * (fh + CELL_GAP), fw, fh, str(v))
+            for k, v in enumerate(stack)]
+    qx = MARGIN + stack_w + PAIR_GAP
+    queue_w = max(len(queue) * (sw + CELL_GAP) - CELL_GAP, len(titles[1]) * GRAPH_CHAR_W + GRAPH_PAD_X)
+    out.append(Placed("t:queue", "label", qx, MARGIN, queue_w, label_h, titles[1]))
+    out += [Placed(f"qu:{k}", "queue_slot", qx + k * (sw + CELL_GAP), top, sw, sh, str(v))
+            for k, v in enumerate(queue)]
+    return out
+
+
 def _linear(state: dict) -> list[Placed]:
+    if state.get("kind") == "both":
+        return _pair(state)
     items = state.get("items") or []
     if state.get("kind") == "queue":
         w, h = _size("queue_slot")
@@ -253,9 +284,53 @@ def _graph(state: dict) -> tuple[list[Placed], list[Link]]:
             objects.append(Placed(f"v:{n}", "graph_node", x, MARGIN + depth * (h + TREE_GAP_Y), w, h, n,
                                   badge=str(order.index(n) + 1) if n in order else "", tone=tone))
             x += w + TREE_GAP_X
+    if state.get("holder"):
+        top = max((o.y + o.h for o in objects), default=MARGIN) + HOLDER_GAP_Y
+        objects += _holder_row(state["holder"], list(state.get("frontier") or []), top)
     directed = bool(state.get("directed"))
     links = [Link(f"v:{a}", f"v:{b}", directed=directed) for a, b in edges]
     return objects, links
+
+
+HOLDER_GAP_Y = 40
+HOLDER_MAX_SHOWN = 8
+
+
+def _holder_row(holder: str, items: list, top: float) -> list[Placed]:
+    """The search's queue or stack as a row of slots under the graph.
+
+    The captions are about it — "Add d to the back of the queue" — and node
+    tones alone cannot show that c is ahead of d. A queue reads front first,
+    with the front marked; a stack reads bottom to top, with the top marked.
+    Empty, it says so: that is the moment the search ends."""
+    w, h = _size("queue_slot")
+    text = f"{holder}:" if items else f"{holder}: empty"
+    label_w = len(text) * GRAPH_CHAR_W + GRAPH_PAD_X
+    row = [Placed("h:label", "label", MARGIN, top, label_w, h, text)]
+    shown = items if len(items) <= HOLDER_MAX_SHOWN else items[:HOLDER_MAX_SHOWN - 1]
+    x = MARGIN + label_w + CELL_GAP
+    shape = "stack_frame" if holder == "stack" else "queue_slot"
+    slots = []
+    for k, item in enumerate(shown):
+        slots.append(Placed(f"h:{k}", shape, x, top, w, h, str(item)))
+        x += w + CELL_GAP
+    row += slots
+    if len(shown) < len(items):
+        row.append(Placed("h:more", "label", x, top, w, h, f"+{len(items) - len(shown)}"))
+    # The front of a queue, or the top of a stack, marked by a label of its
+    # own just above that slot. As the slot's badge it was drawn at the
+    # top-right (shapes.tsx), over the gap before the next slot, and a
+    # student read the second item as the front (Study re-check, 2026-11-20).
+    end = (slots[0] if holder == "queue" else slots[-1]) if slots and (
+        holder == "queue" or len(shown) == len(items)) else None
+    if end is not None:
+        row.append(Placed("h:end", "label", end.x, end.y - HOLDER_MARK_H - HOLDER_MARK_GAP,
+                          end.w, HOLDER_MARK_H, "front" if holder == "queue" else "top"))
+    return row
+
+
+HOLDER_MARK_H = 16
+HOLDER_MARK_GAP = 4
 
 
 def part_lines(label: str) -> list[str]:
@@ -337,25 +412,60 @@ def _diagram(state: dict) -> tuple[list[Placed], list[Link]]:
     size = {p: _part_size(label[p]) for p in ids}
     height = {r: sum(size[p][1] for p in m) + DIAGRAM_GAP_Y * (len(m) - 1) for r, m in columns.items()}
     tallest = max(height.values(), default=0)
-    objects: list[Placed] = []
-    x = MARGIN
-    fresh = state.get("fresh")
-    for r in sorted(columns):
-        members = columns[r]
-        width = max(size[p][0] for p in members)
-        y = MARGIN + (tallest - height[r]) / 2
-        for p in members:
-            w, h = size[p]
-            objects.append(Placed(f"d:{p}", "part", x + (width - w) / 2, y, w, h, label[p]))
-            y += h + DIAGRAM_GAP_Y
+    ranks = sorted(columns)
+    widths = {r: max(size[p][0] for p in columns[r]) for r in ranks}
+    gaps = {}
+    for r in ranks:
         # Room for the labels on the arrows leaving this column.
         out_labels = [len(l["label"]) for l in links if rank.get(l["from"]) == r and l["label"]]
-        gap = max(DIAGRAM_GAP_X, max(out_labels, default=0) * LINK_LABEL_CHAR_W + LINK_LABEL_PAD)
-        x += width + gap
+        gaps[r] = max(DIAGRAM_GAP_X, max(out_labels, default=0) * LINK_LABEL_CHAR_W + LINK_LABEL_PAD)
+    rows = _diagram_rows(ranks, widths, gaps, tallest)
+    objects: list[Placed] = []
+    fresh = state.get("fresh")
+    for line, line_ranks in enumerate(rows):
+        x = MARGIN
+        top = MARGIN + line * (tallest + DIAGRAM_ROW_GAP)
+        for r in line_ranks:
+            members = columns[r]
+            y = top + (tallest - height[r]) / 2
+            for p in members:
+                w, h = size[p]
+                objects.append(Placed(f"d:{p}", "part", x + (widths[r] - w) / 2, y, w, h, label[p]))
+                y += h + DIAGRAM_GAP_Y
+            x += widths[r] + gaps[r]
     drawn = [Link(f"d:{l['from']}", f"d:{l['to']}", l["label"], directed=True,
                   tone="now" if fresh == f"link:{i}" else "")
              for i, l in enumerate(links)]
     return objects, drawn
+
+
+# A single row of parts is naturally wide (about 108px tall), and four parts
+# in a row read well; the fold is for the long flows that become a strip.
+DIAGRAM_MAX_ASPECT = 6.0
+DIAGRAM_WRAP_MIN = 5
+DIAGRAM_ROW_GAP = 56
+
+
+def _diagram_rows(ranks: list[int], widths: dict, gaps: dict, tallest: float) -> list[list[int]]:
+    """The flow's columns in one row, or folded into rows like lines of text
+    when one row would be too wide for its height.
+
+    Study run, 2026-11-19: key → hash → index → bucket → value drew as a
+    926x108 strip, which the stage shrinks to a sliver to fit. Rows read left
+    to right and top to bottom; the arrow from a row's end to the next row's
+    start still joins them."""
+    def width_of(line: list[int]) -> float:
+        return MARGIN * 2 + sum(widths[r] for r in line) + sum(gaps[r] for r in line[:-1])
+
+    if len(ranks) < DIAGRAM_WRAP_MIN:
+        return [ranks]
+    for count in range(1, len(ranks) + 1):
+        per_row = -(-len(ranks) // count)
+        lines = [ranks[i:i + per_row] for i in range(0, len(ranks), per_row)]
+        total_h = MARGIN * 2 + len(lines) * tallest + (len(lines) - 1) * DIAGRAM_ROW_GAP
+        if max(width_of(l) for l in lines) / total_h <= DIAGRAM_MAX_ASPECT or per_row <= 2:
+            return lines
+    return [ranks]
 
 
 def _sequence(state: dict) -> tuple[list[Placed], list[Link]]:

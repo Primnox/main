@@ -5,7 +5,7 @@ import { onDeviceFor } from '@primnox/ui';
 import { api } from '../lib/crs';
 
 const useStyles = makeStyles({
-  badge: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS },
+  badge: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS, whiteSpace: 'nowrap', flexShrink: 0 },
   on: { color: tokens.colorPaletteGreenForeground1 },
   off: { color: tokens.colorPaletteRedForeground1 },
   local: { color: tokens.colorNeutralForeground3 },
@@ -52,7 +52,11 @@ export function PrivacyBadge({ compact = false }: { compact?: boolean } = {}) {
           setState({ kind: 'local', profile: name });
           return;
         }
-        setState({ kind: s.stored?.['privacy.mirror_enabled'] === 'on' ? 'on' : 'off', profile: name });
+        // An absent value is on — the gateway's own default, and Settings →
+        // Privacy reads it the same way. Requiring a stored 'on' told every
+        // fresh install "Not protected" while each turn was being scrubbed.
+        const mirror = s.stored?.['privacy.mirror_enabled'] ?? 'on';
+        setState({ kind: mirror !== 'off' ? 'on' : 'off', profile: name });
       })
       .catch(() => {
         // Unknown is not "off". Saying nothing is honest; claiming protection

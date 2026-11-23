@@ -693,7 +693,11 @@ register(ToolSpec(
                  "this session but is not a lasting fact about the user. Use "
                  "this instead of `remember` for anything that stops mattering "
                  "once the task is done — 'the deploy is scheduled for Friday' "
-                 "belongs here, 'prefers concise answers' belongs in `remember`."),
+                 "belongs here, 'prefers concise answers' belongs in `remember`. "
+                 # Relay run: "make a note of my groceries" went here, the reply
+                 # said "Noted", and nothing reached Notes — the user assumed saved.
+                 "Not for a note or list the user asks you to make — that is "
+                 "create_workspace, which they can open later in Notes."),
     parameters={
         "kind": {"type": "string", "required": True,
                  "description": "goal, question, assumption, fact, or task_state."},
@@ -999,7 +1003,10 @@ register(ToolSpec(
                  "docs, apps. Use this when nothing exists yet and you have "
                  "no workspace id. To change something you already made, use "
                  "update_workspace. To read back what is in one, use "
-                 "read_workspace — read_asset is for the user's own uploads."),
+                 "read_workspace — read_asset is for the user's own uploads. "
+                 "A note or list the user asks you to make or keep ('make a note "
+                 "of…', 'jot down…') is one too: kind markdown. It is saved and "
+                 "shows in Notes, where they can open it later."),
     parameters={
         "kind": {"type": "string", "required": True,
                  "description": "react | python | node | markdown | html | notebook | doc | shell"},

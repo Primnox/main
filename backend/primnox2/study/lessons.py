@@ -24,6 +24,7 @@ import threading
 from ..ids import new_id
 from ..storage import db
 from ..cognition import drift
+from ..models import oneshot
 from . import ask as asking, courses, engines, material, service, skeleton, validate
 from .plan_schema import LEVELS
 
@@ -67,6 +68,12 @@ BUILT_IN: dict[str, dict] = {
     "insertion_sort": {"title": "Insertion sort", "concepts": ["insertion sort"],
                        "engine": {"name": "sorting", "params": {"array": [5, 2, 4, 1, 3]},
                                   "ops": _ops("sort", "algorithm", ("insertion",))}},
+    "bubble_sort": {"title": "Bubble sort", "concepts": ["bubble sort", "adjacent swaps", "passes"],
+                    "engine": {"name": "sorting", "params": {"array": [5, 1, 4, 2, 3]},
+                               "ops": _ops("sort", "algorithm", ("bubble",))}},
+    "selection_sort": {"title": "Selection sort", "concepts": ["selection sort", "minimum"],
+                       "engine": {"name": "sorting", "params": {"array": [5, 3, 4, 1, 2]},
+                                  "ops": _ops("sort", "algorithm", ("selection",))}},
     "bfs": {"title": "Breadth-first search", "concepts": ["graph", "breadth-first search", "queue"],
             "engine": {"name": "graph",
                        "params": {"nodes": ["a", "b", "c", "d", "e", "f"],
@@ -82,30 +89,50 @@ BUILT_IN: dict[str, dict] = {
     "stack": {"title": "Stacks: last in, first out", "concepts": ["stack", "push", "pop"],
               "engine": {"name": "linear", "params": {"kind": "stack", "items": []},
                          "ops": _ops("push", "value", ("a", "b", "c")) + [{"op": "pop", "args": {}}]}},
+    "stack_vs_queue": {"title": "Stack vs queue", "concepts": ["stack", "queue", "LIFO", "FIFO"],
+                       "engine": {"name": "linear", "params": {"kind": "both", "items": []},
+                                  # Four in, two out: each removal differs (d and a,
+                                  # then c and b). With three, the second gave b twice.
+                                  "ops": _ops("add", "value", ("a", "b", "c", "d"))
+                                  + [{"op": "remove", "args": {}}, {"op": "remove", "args": {}}]}},
     "queue": {"title": "Queues: first in, first out", "concepts": ["queue", "enqueue", "dequeue"],
               "engine": {"name": "linear", "params": {"kind": "queue", "items": []},
                          "ops": _ops("enqueue", "value", (1, 2, 3)) + [{"op": "dequeue", "args": {}}]}},
 }
 
-# Order matters: "quick sort" must not match the generic "sort", and
-# "depth-first search on a graph" must not match the generic "graph".
+# Which built-in lesson a topic asks for: the quick chips, and the fallback
+# when the model can't write a lesson. Order matters: "quick sort" must not
+# match the generic "sort", and "depth-first search on a graph" must not
+# match "graph". Each pattern names the lesson itself, not a word it shares
+# with other subjects — a live run handed "partition of india" Quick sort and
+# "earth's rotation" AVL rotations — and the second pattern rules out topics
+# that use the word for something else.
+_OTHER_SORTS = (r"\b(heap|counting|radix|bucket|shell|tim|topological|cocktail|bogo|gnome|"
+                r"pancake|comb|cycle|tree)[- ]?sort")
 _MATCH = [
-    ("avl", r"\bavl\b|rotation|self[- ]balanc|balanced (binary )?tree"),
-    ("binary_search", r"binary search|bisect"),
-    ("merge_sort", r"merge ?sort"),
-    ("quick_sort", r"quick ?sort|partition|pivot"),
-    ("insertion_sort", r"insertion ?sort|\bsort"),
-    ("dfs", r"\bdfs\b|depth[- ]first|backtrack"),
-    ("bfs", r"\bbfs\b|breadth[- ]first|shortest (path|hop)|\bgraph"),
-    ("queue", r"\bqueue|fifo|first in,? first out"),
-    ("stack", r"\bstack|lifo|last in,? first out|undo|call stack|recursion"),
+    ("avl", r"\bavl\b|self[- ]balanc|tree rotation|rotations? in (an? )?(avl|bst|binary)|"
+            r"balanced (binary )?(search )?tree", None),
+    ("binary_search", r"binary search|bisect", r"binary search tree|\bbst\b"),
+    ("merge_sort", r"merge ?sort", None),
+    ("quick_sort", r"quick ?sort|lomuto|hoare partition", None),
+    ("bubble_sort", r"bubble ?sort", None),
+    ("selection_sort", r"selection ?sort", None),
+    ("insertion_sort", r"insertion ?sort|\bsort(ing)?\b(?!\s+of\b)", _OTHER_SORTS),
+    ("dfs", r"\bdfs\b|depth[- ]first", None),
+    ("bfs", r"\bbfs\b|breadth[- ]first|shortest hop|unweighted graph|graph (traversal|search)|"
+            r"level[- ]order", None),
+    ("stack_vs_queue", r"\b(stacks?|lifo)\b.*\b(queues?|fifo)\b|\b(queues?|fifo)\b.*\b(stacks?|lifo)\b",
+     r"priority queue|message queue|full[- ]stack|tech(nology)? stack|call stack"),
+    ("queue", r"\bqueues?\b|fifo|first in,? first out", r"priority queue|message queue"),
+    ("stack", r"\bstacks?\b|lifo|last in,? first out",
+     r"full[- ]stack|tech(nology)? stack|stack ?overflow|stack exchange|haystack"),
 ]
 
 
 def match_built_in(topic: str) -> str | None:
     text = topic.lower()
-    for key, pattern in _MATCH:
-        if re.search(pattern, text):
+    for key, pattern, unless in _MATCH:
+        if re.search(pattern, text) and not (unless and re.search(unless, text)):
             return key
     return None
 
@@ -361,21 +388,28 @@ def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = 
             reason = out["reason"]
             if out["fallback_beats"]:
                 reason = (f"{out['fallback_beats']} of {len(out['plan']['beats'])} steps use "
-                          f"Primnox's own captions, because the model's didn't pass the checks.")
+                          f"simpler wording from Primnox, because the model's own didn't pass "
+                          f"its accuracy checks.")
             _update(lesson_id, title=out["plan"]["title"][:120],
                     status=_OUTCOME_STATUS[out["outcome"]], reason=reason,
                     lesson_json=json.dumps({**service.assemble(out["plan"], sources or None),
                                             "material": sources}))
             return
         key = match_built_in(topic)
+        # No local model to call is a setting to change, said on its own; the
+        # model failing is when "check that Ollama is running" helps.
+        setup = out["reason"] in oneshot.SETUP_ERRORS
         if key is not None:
             _finish_built_in(lesson_id, key, depth, status="fallback",
-                             reason=f"Your local model couldn't write this lesson "
-                                    f"({out['reason']}), so this is the built-in one.")
+                             reason=(f"{out['reason']} Until then, this is the built-in lesson."
+                                     if setup else
+                                     f"Your local model couldn't write this lesson "
+                                     f"({out['reason']}), so this is the built-in one."))
         else:
             _update(lesson_id, status="failed",
-                    reason=f"Your local model couldn't write this lesson ({out['reason']}). "
-                           f"Check that Ollama is running, then try again.")
+                    reason=(out["reason"] if setup else
+                            f"Your local model couldn't write this lesson ({out['reason']}). "
+                            f"Check that Ollama is running, then try again."))
     except Exception as exc:
         log.exception("lesson %s failed", lesson_id)
         _update(lesson_id, status="failed", reason=f"Something went wrong writing this lesson ({exc}).")
@@ -523,7 +557,7 @@ def delete_branch(lesson_id: str, branch_id: str) -> bool:
 # The op a learner's value runs as, per engine; engines not listed don't take
 # a value (a sort has nothing to add, a traversal no key to insert).
 TRY_OPS = {"avl": ("insert", "key"), "search": ("binary_search", "target")}
-TRY_LABELS = {"avl": "Insert", "search": "Find", "stack": "Push", "queue": "Enqueue"}
+TRY_LABELS = {"avl": "Insert", "search": "Find", "stack": "Push", "queue": "Enqueue", "both": "Add"}
 
 
 def _try_value_kind(lesson: dict | None) -> str | None:
@@ -533,6 +567,11 @@ def _try_value_kind(lesson: dict | None) -> str | None:
     if name == "linear":
         return TRY_LABELS[(engine.get("params") or {}).get("kind", "stack")]
     return TRY_LABELS.get(name) if name in TRY_OPS else None
+
+
+# A learner's own value goes in a node or a cell; a 31-digit key went in and
+# could not be read there.
+TRY_VALUE_MAX = 99_999
 
 
 def try_value(lesson_id: str, value) -> dict | None:
@@ -551,7 +590,8 @@ def try_value(lesson_id: str, value) -> dict | None:
     engine = dict(lesson["engine"])
     name = engine["name"]
     if name == "linear":
-        op, arg = ("push", "value") if kind == "Push" else ("enqueue", "value")
+        op, arg = {"Push": ("push", "value"), "Enqueue": ("enqueue", "value"),
+                   "Add": ("add", "value")}[kind]
         value = str(value).strip()[:12]
         if not value:
             raise LessonError("Type a value to add.")
@@ -564,6 +604,9 @@ def try_value(lesson_id: str, value) -> dict | None:
                 raise LessonError("Type a whole number.") from exc
         if isinstance(value, bool) or not isinstance(value, int):
             raise LessonError("Type a whole number.")
+        if abs(value) > TRY_VALUE_MAX:
+            raise LessonError(f"Use a number between -{TRY_VALUE_MAX:,} and {TRY_VALUE_MAX:,}, "
+                              f"so it fits in the drawing.")
     from ..settings import tunables
     old_ops = list(engine.get("ops") or [])
     if len(old_ops) >= int(tunables.get("drawing.max_objects")):

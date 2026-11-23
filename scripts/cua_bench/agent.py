@@ -263,7 +263,7 @@ class Run:
         guard = getattr(self.variant, "guard", None)
         if guard is None:
             return None
-        from .realapps import check_guard
+        from .guards import check_guard
         return check_guard(guard, name, arguments, self.conversation)
 
     def new_events(self) -> list[dict]:

@@ -53,7 +53,12 @@ def capacity() -> int:
 
 
 class Gate:
-    """First come, first served, at most `capacity()` requests in flight."""
+    """First come, first served, at most `capacity()` requests in flight.
+
+    `reentrant=True` lets a thread that already holds a slot through without
+    taking another: a drift judge holds one around a call that takes its own
+    (models/oneshot.py), and with one slot it would wait forever on itself.
+    Each thread keeps a stack, so every release undoes exactly its acquire."""
 
     def __init__(self, capacity_of: Callable[[], int] = capacity) -> None:
         self._capacity = capacity_of
@@ -61,8 +66,18 @@ class Gate:
         self._busy = 0
         self._line: list[int] = []
         self._next = 0
+        self._held = threading.local()
 
-    def acquire(self, on_wait: OnWait | None = None) -> None:
+    def _stack(self) -> list[bool]:
+        if not hasattr(self._held, "stack"):
+            self._held.stack = []
+        return self._held.stack
+
+    def acquire(self, on_wait: OnWait | None = None, *, reentrant: bool = False) -> None:
+        stack = self._stack()
+        if reentrant and stack:
+            stack.append(True)          # nested: no new slot, nothing to free later
+            return
         waited = False
         with self._cv:
             ticket = self._next
@@ -84,10 +99,14 @@ class Gate:
             finally:
                 self._line.remove(ticket)
                 self._cv.notify_all()
+        stack.append(False)
         if waited and on_wait is not None:
             on_wait(0)
 
     def release(self) -> None:
+        stack = self._stack()
+        if stack and stack.pop():
+            return                      # the matching acquire took no slot
         with self._cv:
             self._busy = max(0, self._busy - 1)
             self._cv.notify_all()
@@ -98,6 +117,23 @@ class Gate:
 
 
 GATE = Gate()
+
+
+class slot:
+    """`with local_slots.slot():` around any one request to the local model.
+
+    Chat streams went through the gate and nothing else did: Study's planner
+    (models/oneshot.py), the memory head, agent and verifier posted to Ollama
+    directly, so they took slots the gate did not know were taken and Ollama
+    queued the overflow silently — the thing this module exists to stop."""
+
+    def __enter__(self):
+        GATE.acquire(reentrant=True)
+        return self
+
+    def __exit__(self, *exc):
+        GATE.release()
+        return False
 
 
 def gated(open_stream: Callable[[], Iterator[str]], on_wait: OnWait | None = None) -> Iterator[str]:

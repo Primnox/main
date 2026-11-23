@@ -172,3 +172,18 @@ def test_asking_a_lesson_writes_each_attempt_and_the_summary_counts_them(monkeyp
     summary = TestClient(app).get("/drift/summary?days=30").json()
     assert summary["checks"]["grounded"]["failed"] >= 1
     assert summary["checks"]["answers"]["not_judged"] >= 1
+
+
+# Live run, 2026-11-20: with no model to answer, the board-facts fallback read
+# "i4: position 4 holds 5.." — every fact already ends in a full stop, and the
+# join added another — and a setup error sat in brackets mid-sentence.
+def test_the_facts_fallback_reads_as_clean_sentences(board):
+    from primnox2.models import oneshot
+    out = ask.answer(board, "why", ["n30"], max_words=90, repair_rounds=0,
+                     call=Script(oneshot.NO_LOCAL_MODEL))
+    assert ".." not in out.answer and ".)" not in out.answer
+    assert out.answer.startswith(oneshot.NO_LOCAL_MODEL)
+    nothing_picked = ask.answer(board, "wat", [], max_words=90, repair_rounds=0,
+                                call=Script("connection refused"))
+    assert ".." not in nothing_picked.answer
+    assert "(connection refused)" in nothing_picked.answer

@@ -229,6 +229,59 @@ def test_graph_nodes_show_visit_order_and_the_frontier():
     assert nodes["v:b"].tone == "frontier" and nodes["v:b"].badge == ""
 
 
+_BFS_GRAPH = dict(nodes=["a", "b", "c", "d", "e", "f"],
+                  edges=[["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"]])
+
+
+def _holder(objects):
+    slots = sorted((o for o in objects if o.id.startswith("h:") and o.shape in ("queue_slot", "stack_frame")),
+                   key=lambda o: o.x)
+    label = next((o for o in objects if o.id == "h:label"), None)
+    return [o.text for o in slots], label, slots
+
+
+def _assert_marker_over(objects, slot, text):
+    """Study re-check, 2026-11-20: 'front' was the slot's badge, drawn at its
+    top-right (shapes.tsx), over the gap before the next slot — a reader took
+    the second item for the front. The marker is now a label of its own, its
+    left edge on the slot's, just above it, and no slot carries a badge."""
+    marker = next((o for o in objects if o.id == "h:end"), None)
+    assert marker is not None and marker.text == text
+    assert marker.x == slot.x and marker.y + marker.h <= slot.y and slot.y - marker.y <= 30
+    assert all(not o.badge for o in objects if o.id.startswith("h:") and o.id != "h:end")
+
+
+def test_bfs_draws_its_queue_in_order_under_the_graph():
+    """Drawing-harness run, 2026-11-19: the caption said "Visit b. Add d to the
+    back of the queue" and nothing on the canvas was a queue — only node tones,
+    which cannot show that c is ahead of d."""
+    steps = engines.run("graph", [("bfs", {"start": "a"})], **_BFS_GRAPH)
+    visit_b = next(s for s in steps if s.kind == "visit" and s.data.get("node") == "b")
+    objects, _ = layout.engine_scene("graph", visit_b.state)
+    texts, label, slots = _holder(objects)
+    assert texts == ["c", "d"]
+    assert label is not None and label.text.startswith("queue")
+    _assert_marker_over(objects, slots[0], "front")
+    graph_bottom = max(o.y + o.h for o in objects if o.shape == "graph_node")
+    assert all(s.y >= graph_bottom for s in slots)
+    _assert_no_overlap(objects)
+
+
+def test_dfs_draws_its_stack_with_the_top_marked():
+    steps = engines.run("graph", [("dfs", {"start": "a"})], **_BFS_GRAPH)
+    first_visit = next(s for s in steps if s.kind == "visit")
+    texts, label, slots = _holder(layout.engine_scene("graph", first_visit.state)[0])
+    assert texts == first_visit.state["frontier"] and label.text.startswith("stack")
+    _assert_marker_over(layout.engine_scene("graph", first_visit.state)[0], slots[-1], "top")
+    assert all(s.shape == "stack_frame" for s in slots)
+
+
+def test_a_finished_search_says_its_queue_is_empty():
+    steps = engines.run("graph", [("bfs", {"start": "a"})], **_BFS_GRAPH)
+    texts, label, _ = _holder(layout.engine_scene("graph", steps[-1].state)[0])
+    assert texts == [] and label.text == "queue: empty"
+
+
 def test_directed_graph_edges_say_so_and_long_names_get_wider_nodes():
     state = engines.run("graph", [("dfs", {"start": "intro"})], nodes=["intro", "algorithms"],
                         edges=[["intro", "algorithms"]], directed=True)[-1].state
@@ -243,3 +296,38 @@ def test_each_frame_names_the_engine_step_it_shows():
     kinds = [f.kind for beat in frames for f in beat]
     assert kinds == [s.kind for steps in report.beat_steps for s in steps]
     assert "rotate_right" in kinds and frames[0][0].to_dict()["kind"] == "insert"
+
+
+def test_a_plain_bst_draws_no_balance_numbers():
+    state = engines.run("avl", [("insert", {"key": k}) for k in (8, 3, 10)], balanced=False)[-1].state
+    nodes = layout.engine_scene("avl", state)[0]
+    assert all(o.badge == "" and o.tone == "" for o in nodes)
+
+
+def _chain(n):
+    ids = ["key", "hash", "index", "bucket", "value", "result", "done"][:n]
+    ops = []
+    for i, p in enumerate(ids):
+        ops.append(("add", {"id": p, "label": p.title()}))
+        if i:
+            ops.append(("connect", {"from": ids[i - 1], "to": p, "label": ""}))
+    return engines.run("diagram", ops)[-1].state
+
+
+def test_a_long_flow_wraps_into_rows_instead_of_a_strip():
+    """Study run, 2026-11-19: 'why are hash tables fast' drew key → hash →
+    index → bucket → value in one row, a 926x108 strip the stage shrinks to a
+    sliver; the drawing harness flagged it as squashed (aspect 8.6)."""
+    objects, links = layout.engine_scene("diagram", _chain(5))
+    width = max(o.x + o.w for o in objects) + layout.MARGIN
+    height = max(o.y + o.h for o in objects) + layout.MARGIN
+    assert width / height <= 3.5, (width, height)
+    _assert_no_overlap(objects)
+    # Still reads like text: left to right, then the next row down.
+    order = sorted(objects, key=lambda o: (round(o.y), o.x))
+    assert [o.text for o in order] == ["Key", "Hash", "Index", "Bucket", "Value"]
+
+
+def test_a_short_flow_stays_on_one_row():
+    objects, _ = layout.engine_scene("diagram", _chain(3))
+    assert len({round(o.y) for o in objects}) == 1

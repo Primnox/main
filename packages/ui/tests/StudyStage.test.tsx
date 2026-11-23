@@ -9,6 +9,7 @@ import type { ReactElement } from 'react';
 import { PrimnoxFluentProvider } from '../src/components/PrimnoxFluentProvider';
 import {
   StudyStage,
+  engineTitle,
   ellipsePath,
   linePath,
   rectPath,
@@ -444,3 +445,13 @@ describe('strokes', () => {
     expect(screen.queryByRole('button', { name: /axis|grid|factor/ })).toBeNull();
   });
 });
+
+describe('engineTitle', () => {
+  it('names a stack, a queue, and the two side by side', () => {
+    const lesson = (kind: string) => ({ ...sampleAvlLesson, engine: { name: 'linear', params: { kind } } }) as StudyLesson;
+    expect(engineTitle(lesson('stack'))).toBe('Stack');
+    expect(engineTitle(lesson('queue'))).toBe('Queue');
+    expect(engineTitle(lesson('both'))).toBe('Stack and queue');
+  });
+});
+

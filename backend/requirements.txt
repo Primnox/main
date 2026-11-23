@@ -53,6 +53,13 @@ openpyxl
 reportlab
 matplotlib
 
+# Data work in the code sandbox. The sandbox's capability probe
+# (sandbox/capabilities.py) and the harness's sandbox suite both treat pandas
+# as standard, and "total this column per region" is the most common thing
+# asked of run_python — but it was never listed, so a fresh install had none
+# and the model quietly fell back to hand-written loops (relay run, 2026-11-20).
+pandas
+
 # Computer Use (primnox2/computer/) — Windows only, and the only block here
 # that is optional at runtime: tools/runtime.py wraps the import and degrades to
 # COMPUTER_USE = False, so a machine without these loses the desktop tools and

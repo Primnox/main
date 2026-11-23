@@ -115,7 +115,7 @@ def guarded(monkeypatch):
                     handler=lambda args, ctx: calls.append(args) or {"status": "success", "summary": "clicked"})
     registry.register(spec)
     monkeypatch.setattr(benchmark, "_guard_function", lambda name: object())
-    monkeypatch.setattr("cua_bench.realapps.check_guard",
+    monkeypatch.setattr("cua_bench.guards.check_guard",
                         lambda guard, name, args, conversation_id: "Discord is read-only in this benchmark")
     yield calls
     benchmark._guards.clear()

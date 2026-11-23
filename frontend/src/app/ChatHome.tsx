@@ -125,7 +125,7 @@ const useStyles = makeStyles({
   pink: { color: tokens.colorPalettePinkForeground2 },
   gold: { color: tokens.colorPaletteMarigoldForeground2 },
   cardText: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
-  cardLabel: { fontSize: tokens.fontSizeBase400, lineHeight: tokens.lineHeightBase400, fontWeight: tokens.fontWeightMedium },
+  cardLabel: { fontSize: tokens.fontSizeBase400, lineHeight: tokens.lineHeightBase400, fontWeight: tokens.fontWeightMedium, overflowWrap: 'anywhere' },
   cardHint: { color: tokens.colorNeutralForeground3 },
   cardArrow: { display: 'flex', flex: 'none', color: tokens.colorNeutralForeground2, marginTop: '2px' },
   /* Under the cards, on the composer's left edge. It used to sit alone in the

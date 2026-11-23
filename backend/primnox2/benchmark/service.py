@@ -312,9 +312,9 @@ def set_guard(conversation_id: str, name: str | None) -> None:
 def _guard_function(name: str):
     if str(SCRIPTS) not in sys.path:
         sys.path.insert(0, str(SCRIPTS))
-    from cua_bench import realapps
-    guard = getattr(realapps, name, None)
-    if guard is None or name not in realapps.GUARDS:
+    from cua_bench import guards
+    guard = getattr(guards, name, None)
+    if guard is None or name not in guards.GUARDS:
         raise BenchmarkError(f"no guard called {name!r}")
     return guard
 
@@ -324,8 +324,8 @@ def refusal_for(name: str, arguments: dict, conversation_id: str | None) -> str 
     guard_name = _guards.get(conversation_id or "")
     if not guard_name:
         return None
-    from cua_bench import realapps
-    return realapps.check_guard(_guard_function(guard_name), name, arguments or {}, conversation_id)
+    from cua_bench import guards
+    return guards.check_guard(_guard_function(guard_name), name, arguments or {}, conversation_id)
 
 
 def release(conversation_id: str) -> int:

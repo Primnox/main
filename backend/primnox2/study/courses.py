@@ -26,6 +26,8 @@ SUBJECTS: dict[str, str] = {
 }
 NAME_MAX = 80
 CODE_MAX = 16
+# 2200-01-01 UTC in ms. Past SQLite's 64-bit integers a date was an HTTP 500.
+EXAM_AT_MAX = 7_258_118_400_000
 
 
 class CourseError(ValueError):
@@ -60,7 +62,8 @@ def _clean(name, code, subject, exam_at) -> tuple[str, str, str, int | None]:
         raise CourseError(f"Keep the course code under {CODE_MAX} characters, like “MA 204”.")
     if subject not in SUBJECTS:
         raise CourseError(f"Subject must be one of: {', '.join(SUBJECTS)}.")
-    if exam_at is not None and (isinstance(exam_at, bool) or not isinstance(exam_at, int) or exam_at < 0):
+    if exam_at is not None and (isinstance(exam_at, bool) or not isinstance(exam_at, int)
+                                or not 0 <= exam_at <= EXAM_AT_MAX):
         raise CourseError("The exam date must be a time in milliseconds, or empty.")
     return name, code, subject, exam_at
 

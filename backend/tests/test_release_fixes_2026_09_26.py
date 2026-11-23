@@ -10,6 +10,8 @@ from primnox2.kernel import scheduler
 from primnox2.models import gateway
 from primnox2.sandbox import interpreter
 
+windows_only = pytest.mark.skipif(sys.platform != "win32", reason="Computer Use is Windows-only")
+
 GATEWAY_URL = "http://127.0.0.1:20128/v1"
 
 
@@ -206,6 +208,7 @@ def test_deepseek_dsml_tool_calls_run_and_never_show(reply, name, args):
     assert "DSML" not in shown and "｜" not in shown
 
 
+@windows_only
 def test_a_window_showing_only_its_title_bar_is_blind():
     """A Tk window's UIA tree was its title bar and nothing else. Its
     Minimise/Maximise/Close are actionable, so it read as sighted and the
@@ -250,6 +253,7 @@ def _final_text(conversation_id: str, turn_id: str) -> str:
     return (row.get("assistant_message") or {}).get("text") or ""
 
 
+@windows_only
 def test_a_screen_action_claimed_without_a_tool_is_challenged(conversation, scripted, monkeypatch):
     """qwen2.5:7b said 'The Harness Player app has been paused.' and called
     nothing; the player was still playing. The claim is taken out and the
@@ -269,8 +273,10 @@ def test_a_screen_action_claimed_without_a_tool_is_challenged(conversation, scri
 
 def test_a_claim_with_no_desktop_in_play_is_left_alone(conversation, scripted, monkeypatch):
     from conftest import run_turn, wait_for_turn
-    from primnox2.computer import session as sessions
-    monkeypatch.setattr(sessions, "live", lambda cid: False)
+    from primnox2.tools import runtime
+    if runtime.COMPUTER_USE:
+        from primnox2.computer import session as sessions
+        monkeypatch.setattr(sessions, "live", lambda cid: False)
     state = scripted("Your reminder has been paused until Monday.")
     tid = run_turn(conversation, "pause my reminder")
     assert wait_for_turn(tid) == "completed"
@@ -345,6 +351,22 @@ def test_i_will_remember_is_a_claim_too(conversation, scripted):
     tid = run_turn(conversation, "my sister is called Lena")
     assert wait_for_turn(tid) == "completed"
     assert "I'll remember" not in _final_text(conversation, tid) and state["n"] == 2
+
+
+@pytest.mark.parametrize("claim", [
+    # Relay run, 2026-11-19: asked to keep a flight, a birthday and an allergy
+    # in mind, the model said this, called nothing, and a new chat had none of it.
+    "Got it, Rohan. I'll keep these in mind: flight 6:45am Dec 3, Karan's birthday March 17.",
+    "Sure, I'll keep them in mind.",
+    "I will keep all of that in mind for you.",
+])
+def test_keeping_several_things_in_mind_is_a_claim_too(conversation, scripted, claim):
+    from conftest import run_turn, wait_for_turn
+    state = scripted(claim, "That's only in this chat - I haven't saved it for future chats.")
+    tid = run_turn(conversation, "3 things to keep in mind: my flight, karan's bday, my allergy")
+    assert wait_for_turn(tid) == "completed"
+    text = _final_text(conversation, tid)
+    assert claim not in text and "only in this chat" in text and state["n"] == 2
 
 
 def test_a_save_backed_by_remember_is_left_alone(conversation, scripted):

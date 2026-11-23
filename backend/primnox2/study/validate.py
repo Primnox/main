@@ -166,6 +166,9 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
     on_board: set[str] = set()
     defined: set[str] = set()
     worked = set(_ANY_NUMBER)
+    earlier_gists: list[set[str]] = []
+    target = next((s.data.get("target") for group in report.beat_steps for s in group
+                   if s.data.get("target") is not None), None)
     for n, beat in enumerate(plan.beats, 1):
         beat_steps = report.beat_steps[n - 1] if n - 1 < len(report.beat_steps) else []
         if beat_steps:
@@ -241,6 +244,21 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
         if words > max_words:
             add(Finding("narration", f"Beat {n}'s caption is {words} words; keep it to "
                                      f"{max_words} or fewer.", n))
+        if engine_name == "search":
+            for problem in _search_claims(beat, beat_steps, target):
+                add(Finding("narration", f"Beat {n} {problem}", n))
+        if engine_name in engines.GENERAL or engine_name is None:
+            gist = _gist(beat.say)
+            # A caption that says its own beat's computed steps ("Client sends
+            # ACK to Server") is the engine talking, not padding.
+            own = _gist(" ".join(s.event for s in beat_steps))
+            restates_own = bool(beat_steps) and _repeats(gist, own)
+            again = None if restates_own else next(
+                (m for m, earlier in enumerate(earlier_gists, 1) if _repeats(gist, earlier)), None)
+            if again is not None:
+                add(Finding("narration", f"Beat {n}'s caption repeats beat {again}. Say what this "
+                                         f"beat adds instead.", n))
+            earlier_gists.append(gist)
         # The prompt lists drawn ids to highlight, and a model will sometimes
         # write one into the sentence ("each term of f:0").
         leaked = sorted(i for i in shapes.engine_object_ids(engine_name, state) if ":" in i
@@ -273,6 +291,68 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
         # predictions
         if beat.predict is not None:
             _check_predict(n, beat, plan, report)
+
+
+# A diagram or sequence caption is all the model's words, so one that says
+# what an earlier one said is padding: live, photosynthesis steps 3, 4 and 5
+# each said carbon dioxide is "the third/last ingredient". Compared on the
+# words that carry meaning; a caption this much the same is a repeat.
+REPEAT_OVERLAP = 0.7
+_GIST_MIN_WORDS = 4
+_FILLER = frozenset({
+    "the", "and", "that", "this", "with", "from", "when", "then", "than", "into", "also", "just",
+    "have", "has", "are", "was", "were", "will", "they", "them", "their", "there", "which", "what",
+    "each", "every", "for", "its", "not", "but", "you", "your", "can", "one", "all", "any", "more",
+    "most", "how", "why", "who", "here", "now", "is", "it", "so", "as", "of", "to", "in", "on",
+})
+
+
+# Words split at spaces and punctuation, not at \w: \w breaks Devanagari at
+# every vowel sign ("कार्बन" came out as "क", "र", "बन").
+_WORD_BREAK = re.compile(r"[\s.,;:!?\u0964\u0965\"'\u201c\u201d\u2018\u2019()\[\]{}\u2026\u2014\u2013/-]+")
+
+
+def _gist(text: str) -> set[str]:
+    return {w for w in _WORD_BREAK.split(text.lower()) if len(w) >= 3 and w not in _FILLER}
+
+
+def _repeats(a: set[str], b: set[str]) -> bool:
+    if len(a) < _GIST_MIN_WORDS or len(b) < _GIST_MIN_WORDS:
+        return False
+    return len(a & b) / len(a | b) >= REPEAT_OVERLAP
+
+
+# Binary search: what the middle is, compared with the target, is the answer
+# a prediction asks for and the one fact the board computes. Live, a step that
+# asked "Position 6 holds 38. What happens next?" said "it is bigger than the
+# target": the answer given away, and wrong (38 < 40).
+_MORE = r"(?:bigger|larger|greater|higher|more)"
+_LESS = r"(?:smaller|less|lower)"
+
+
+def _compares(text: str, word: str, target) -> bool:
+    than = r"than (?:the )?target"
+    if target is not None:
+        than += rf"|than {re.escape(str(target))}\b"
+    return re.search(rf"\b{word}\s+(?:{than})", text) is not None
+
+
+def _search_claims(beat, beat_steps, target) -> list[str]:
+    text = beat.say.lower()
+    kinds = [s.kind for s in beat_steps]
+    more, less = _compares(text, _MORE, target), _compares(text, _LESS, target)
+    out = []
+    if kinds and kinds[-1] == "mid" and beat.predict and (more or less):
+        out.append("gives away the answer to its question: it compares the middle with the target "
+                   "before the board does. Say what the middle holds, and leave the comparison to "
+                   "the learner.")
+    if "move_lo" in kinds and more:
+        out.append("says the middle is bigger than the target, but it is smaller: that is why the "
+                   "left half is dropped.")
+    if "move_hi" in kinds and less:
+        out.append("says the middle is smaller than the target, but it is bigger: that is why the "
+                   "right half is dropped.")
+    return out
 
 
 def _numbers(text: str) -> set[float]:
