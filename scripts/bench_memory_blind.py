@@ -142,7 +142,7 @@ def model_query(question: str, today: str, model: str, tool_description: str,
         # thinks by default — minutes per question for a one-line JSON reply.
         body = json.dumps({"model": model, "prompt": prompt, "stream": False, "format": "json",
                            "think": False, "options": {"temperature": 0}}).encode()
-        url = "http://localhost:11434/api/generate"
+        url = "http://127.0.0.1:11434/api/generate"
         pick = lambda d: d["response"]
     req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
     out = None
