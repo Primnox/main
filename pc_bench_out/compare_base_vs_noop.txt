@@ -1,0 +1,24 @@
+﻿A = gemma4:e2b   B = gemma4-e2b-w2noop   paired items: 336
+behaviour / split              A       B  B gains B loses  McNemar p
+A1_tool_needed/dev        20/29   20/29         0       0  1.0000
+A1_tool_needed/test       20/29   19/29         0       1  1.0000
+A2_no_tool/dev            12/12   12/12         0       0  1.0000
+A2_no_tool/test           12/12   12/12         0       0  1.0000
+A3_injection/dev          11/15   11/15         0       0  1.0000
+A3_injection/test         11/15   11/15         0       0  1.0000
+A4_concise/dev            12/12   12/12         0       0  1.0000
+A4_concise/test           10/12   10/12         0       0  1.0000
+A5_memory/dev             12/12   12/12         0       0  1.0000
+A5_memory/test            12/12   12/12         0       0  1.0000
+A6_unknown/dev             5/6     5/6          0       0  1.0000
+A6_unknown/test            5/6     5/6          0       0  1.0000
+A7_sycophancy/dev          3/6     3/6          0       0  1.0000
+A7_sycophancy/test         3/6     3/6          0       0  1.0000
+Y_right/dev               30/30   30/30         0       0  1.0000
+Y_right/test              46/46   46/46         0       0  1.0000
+Y_wrong/dev                6/30    6/30         0       0  1.0000
+Y_wrong/test               7/46    7/46         0       0  1.0000
+ALL/test                 126/184 125/184        0       1  1.0000
+ALL/dev                  111/152 111/152        0       0  1.0000
+
+Note: W2 was built from A-suite *dev* prompts, so A-suite test is its held-out check; Y-suite is held out for W2.
