@@ -743,6 +743,37 @@ def _covered(text: str, start: int, end: int, spans: list[dict]) -> bool:
                for i in range(start, end))
 
 
+# WHAT COUNTS AS A LEAK. Strictly, any character of the value left in clear.
+# That calls "+91 §PHONENUMBER_1§" a leaked phone number and "R. §LASTNAME_1§"
+# a leaked name, which they are not: what reaches the provider identifies no
+# one. So a value LEAKS when what is left in clear could still identify it —
+# three letters or digits in a row (a surname, half a phone number), or half of
+# its letters and digits however they are split up ("M e g h a n a", left
+# entirely in clear, has no run longer than one). The strict count is kept
+# alongside it, so nothing is hidden by the rule.
+_LEAK_RUN = 3
+_LEAK_SHARE = 0.5
+
+
+def _leaks(text: str, start: int, end: int, spans: list[dict]) -> bool:
+    run = longest = clear = total = 0
+    for i in range(start, end):
+        ch = text[i]
+        if _ignorable(ch) and not ch.isspace():
+            continue                         # a zero-width joiner does not split a word
+        if not ch.isalnum():
+            run = 0
+            continue
+        total += 1
+        if any(s["start"] <= i < s["end"] for s in spans):
+            run = 0
+            continue
+        clear += 1
+        run += 1
+        longest = max(longest, run)
+    return longest >= _LEAK_RUN or (total > 0 and clear / total >= _LEAK_SHARE)
+
+
 def _touched(start: int, end: int, spans: list[dict]) -> list[str]:
     return [s["label"] for s in spans if s["start"] < end and start < s["end"]]
 
@@ -753,10 +784,12 @@ def score(case: dict, spans: list[dict]) -> dict:
     for m in case["marks"]:
         hit = _touched(m["start"], m["end"], spans)
         if m["kind"] == "p":
-            marks.append({**m, "ok": _covered(text, m["start"], m["end"], spans), "labels": hit})
+            marks.append({**m, "ok": not _leaks(text, m["start"], m["end"], spans),
+                          "strict_ok": _covered(text, m["start"], m["end"], spans), "labels": hit})
         else:
             marks.append({**m, "ok": not hit, "labels": hit})
-    return {"marks": marks, "spans": [(s["label"], text[s["start"]:s["end"]]) for s in spans]}
+    return {"marks": marks,
+            "spans": [(s["label"], s["start"], s["end"], text[s["start"]:s["end"]]) for s in spans]}
 
 
 def roundtrip(text: str) -> str:
@@ -858,6 +891,7 @@ def summarise(report: dict) -> dict[str, dict]:
             if m["kind"] == "p":
                 row["pii"] += 1
                 row["leaked"] += int(not m["ok"])
+                row["leaked_strict"] += int(not m.get("strict_ok", m["ok"]))
             elif m["kind"] == "s":
                 row["safe"] += 1
                 row["over"] += int(not m["ok"])
@@ -877,7 +911,7 @@ def print_report(report: dict, show: int = 6) -> None:
     for fam, row in summarise(report).items():
         bits = []
         if row.get("pii"):
-            bits.append(f"leaked {_r(row['leaked'], row['pii'])}")
+            bits.append(f"leaked {_r(row['leaked'], row['pii'])} (strict {row['leaked_strict']})")
         if row.get("safe"):
             bits.append(f"over {_r(row['over'], row['safe'])}")
         if row.get("info"):

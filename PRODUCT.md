@@ -141,7 +141,10 @@ Known gaps, stated rather than hidden:
   Privacy Mirror runs on patterns only and **names are not scrubbed**, and chat
   and memory use a cloud model. Against claims 1 and 4 that is a step back. It
   must say so wherever the claims appear, and Settings › Privacy already reads
-  "Patterns only".
+  "Patterns only". **Phone numbers are not scrubbed either**: beta.1's release
+  notes say they are, but no pattern for them exists, and 37 of 40 phone
+  numbers in the red team went out as typed (`docs/PII_REDTEAM.md`). The
+  release notes are wrong and need correcting before it ships.
 - Registry reads inside the Windows sandbox cannot be blocked by AppContainer
   alone. The sandbox disk limit is best-effort for sub-poll bursts. A locked
   vault cannot currently be recovered from the UI if the OS keychain entry is

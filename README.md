@@ -68,7 +68,7 @@ Built on the branch `claude/cool-ramanujan-jbjy7z`, not merged or released yet:
 - **Voice** in any of India's 22 scheduled languages or English, recognised on your computer.
 - Reaching for your mouse takes control back from Primnox. Long tasks keep going, and **Continue** picks up one that stopped.
 - Save files Primnox made to Desktop, Documents or Downloads.
-- A much smaller installer **without local models**. That means the Privacy Mirror in beta.1 **does not scrub names**, only emails, phone numbers, cards and keys.
+- A much smaller installer **without local models**. That means the Privacy Mirror in beta.1 runs on patterns alone: it replaces emails, card numbers, IP addresses, some keys and a list of large cities. It **does not scrub names or phone numbers** (beta.1's release notes say it does phones; it has no pattern for them), nor Aadhaar, PAN or UPI IDs. Measured in [docs/PII_REDTEAM.md](docs/PII_REDTEAM.md).
 
 ---
 
