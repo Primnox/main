@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
+import { onReveal } from '../../lib/reveal';
 
 /* A compact label — provenance, status, a tunable's source.
  *
@@ -34,8 +35,8 @@ export function Chip({
     error:   'border-error/45 text-error',
   };
   const shell = `inline-flex min-w-0 max-w-full items-center whitespace-nowrap
-                 rounded-full border px-2 py-[3px] font-mono text-[10px]
-                 uppercase tracking-[0.12em] ${tones[tone]} ${className}`;
+                 rounded-full border px-2 py-[3px] text-[11px] font-medium
+                 tracking-[0.01em] ${tones[tone]} ${className}`;
 
   if (!detail) {
     return <span className={shell}><span className="truncate">{children}</span></span>;
@@ -43,9 +44,9 @@ export function Chip({
 
   return (
     <span className="inline-flex min-w-0 flex-col items-start gap-1">
-      <button type="button" onClick={() => setOpen(o => !o)}
+      <button type="button" onClick={() => setOpen(o => !o)} onPointerMove={onReveal}
         aria-expanded={open} aria-controls={id}
-        className={`${shell} px-interactive hover:border-on-surface/35 hover:text-on-surface/85`}>
+        className={`${shell} px-interactive pmx-reveal hover:border-on-surface/35 hover:text-on-surface/85`}>
         <span className="truncate">{children}</span>
       </button>
       {open && (

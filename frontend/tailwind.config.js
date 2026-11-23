@@ -95,19 +95,17 @@ export default {
            bought with the thing the guide exists to do. */
         prose: 'var(--body-prose)',
       },
-      /* Ninety degrees, enforced rather than requested.
-         The archetype's one non-negotiable is the absolute rejection of
-         border-radius, and a token nobody is obliged to use does not enforce
-         anything: 300-odd `rounded-lg` and `rounded-full` calls across the
-         components would have kept their curves out of habit. Overriding the
-         SCALE means every one of them resolves to a right angle, including
-         the ones written next week by someone who never read this file. */
+      /* Restored under Aurora (see themes.css). Tactical Telemetry zeroed
+         this whole scale so the ~120 `rounded-lg`/`rounded-full` calls
+         already written across the components rendered as right angles;
+         un-zeroing it is what makes those same classNames resolve to real
+         curves again, with no per-component edits needed. */
       borderRadius: {
-        none: '0', sm: '0', DEFAULT: '0', md: '0', lg: '0',
-        xl: '0', '2xl': '0', '3xl': '0', full: '0',
+        none: '0', sm: '4px', DEFAULT: '6px', md: '8px', lg: '10px',
+        xl: '12px', '2xl': '16px', '3xl': '20px', full: '9999px',
         panel: 'var(--radius-panel)',
         control: 'var(--radius-control)',
-        pill: '0',
+        pill: '9999px',
       },
       boxShadow: {
         panel: 'var(--shadow-panel)',

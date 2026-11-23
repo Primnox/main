@@ -1,130 +1,112 @@
-/* ─── PRIMNOX / TACTICAL TELEMETRY ───────────────────────────────────────────
-   UNIT / PRIMNOX-V2 · REV 2.0 · SUBSTRATE / DEACTIVATED CRT
+/* ─── PRIMNOX / AURORA ────────────────────────────────────────────────────────
+   UNIT / PRIMNOX-V2 · REV 3.0 · SUBSTRATE / SOFT DEPTH
 
-   This replaces the ten palettes ported from primnox.github.io. Not a theme
-   beside them — instead of them. The world is Tactical Telemetry: a dark
-   substrate, white phosphor, one hazard accent, and no radius anywhere.
+   This replaces Tactical Telemetry (the deactivated-CRT world: flat black,
+   zero radius, hazard red, monospace-by-default). Not a theme beside it —
+   instead of it, for the same reason that world replaced the ten palettes
+   before it: a product that ships two visual languages side by side has
+   every component deciding twice and committing to neither.
 
-   WHY ONE WORLD AND NOT ELEVEN. Ten palettes is the opposite of committing to
-   an aesthetic, and four of them were light. A light substrate and a dark one
-   in the same product means every component carries two sets of decisions and
-   commits to neither. What survives is the substrate variant — #0A0A0A and
-   #121212 are both named in the archetype, and the difference is the room you
-   are sitting in, not a change of identity.
+   THE RULES THIS WORLD ENFORCES:
 
-   THE RULES THIS WORLD ENFORCES, all of them structural rather than advisory:
+     REAL DEPTH. Panels are elevated, not just bounded — soft shadows,
+     translucent glass on floating surfaces, a Mica-style radial glow behind
+     the whole window instead of a flat field.
 
-     NO RADIUS. --radius-control and --radius-panel are 0, and the Tailwind
-     scale is zeroed alongside them so `rounded-lg` cannot reintroduce a curve
-     by habit. Every corner in the product is 90 degrees.
+     ROUNDED, NOT SQUARE. --radius-control and --radius-panel carry real
+     values, and the Tailwind radius scale is restored to match, so the
+     ~120 `rounded-*` classes already written across the app (inert under
+     Tactical Telemetry) resolve to real curves again.
 
-     NO SOFT SHADOW. Compartmentalisation comes from 1px rules, not from
-     elevation. --shadow-panel is `none`; the panel reads as a compartment
-     because it is bounded, not because it floats.
+     ONE ACCENT, ONE HUE FAMILY. Lavender/indigo (--primary/--accent) is the
+     colour budget for interactive and structural emphasis. Success, warning
+     and error are now three distinct hues rather than error sharing the
+     accent's hue — the old world used red for both "the active route" and
+     "something is wrong," which is the one thing this rework actually fixes
+     rather than just re-skins.
 
-     ONE ACCENT. Hazard red, #E61919. It is the whole colour budget: alerts,
-     the active route, structural emphasis. Terminal green appears on exactly
-     one class of element — a reachable/healthy indicator — and nowhere else,
-     because a terminal green that spreads becomes a second accent and the
-     archetype has room for one.
-
-     MONO BY DEFAULT. The interface is monospace: labels, data, controls,
-     navigation, telemetry. Long-form reading is the documented exception —
-     see --body-prose. A 900-word guide set in a terminal face is archetype
-     compliance bought with the thing the guide exists to do.
+     SYSTEM TYPE, NOT SELF-HOSTED. Primnox ships on Windows only. Segoe UI
+     and Cascadia Code are real, already-installed system faces, so the
+     interface no longer needs to fetch or vendor webfonts at all — this
+     keeps the "nothing leaves the machine" privacy rule (see fonts.css)
+     while dropping four self-hosted families that existed only to feed the
+     terminal aesthetic. Monospace is now reserved for genuinely tabular or
+     code content (--mono), not the whole interface.
 
    Applied via data-theme on <html>. :root carries the default.
    ──────────────────────────────────────────────────────────────────────────── */
 
-/* tactical (default) — deactivated CRT */
+/* aurora (default) */
 :root {
-  --bg: #0A0A0A;
-  --text: #EAEAEA;
-  /* 0.62 rather than the 0.50 the old world used: measured against #0A0A0A
-     this is the lowest step that still clears WCAG AA 4.5:1 for body copy,
-     and PRODUCT.md records AA as the standard rather than the aspiration. */
-  --muted: rgba(234,234,234,0.62);
-  --border: rgba(234,234,234,0.18);
+  --bg: #0a0b0e;
+  --text: #e9eaed;
+  /* Measured against #0a0b0e: clears WCAG AA 4.5:1 for body copy. */
+  --muted: rgba(233,234,237,0.58);
+  --border: rgba(233,234,237,0.14);
 
-  /* Hazard red, in the two values the archetype itself names — and the split
-     between them is a measurement, not a preference.
-       #E61919 measures 4.26:1 on this substrate. Fine for a rule, a fill or a
-              border, where WCAG contrast does not apply.
-       #FF2A2A measures 5.30:1 and clears AA for body text.
-     So --primary and --accent (which resolve to TEXT colours through the
-     Material-3 bridge) take the brighter one, and the structural p-line and
-     a-pill families below stay the deeper one. Still one accent: one hue,
-     two legal values, assigned by whether the ink has to be read. */
-  --primary: #FF2A2A;
-  --accent: #FF2A2A;
-  /* Terminal green, rationed to one element class. See --color-success. */
-  --green: #4AF626;
+  /* Two distinct steps of one hue, the way the old world split hazard red —
+     but now doing real work: --primary for text/interactive ink,
+     --accent for the brighter hover/emphasis step. */
+  --primary: #6b78d8;
+  --accent: #838fe6;
+  --warn: #c99a52;
+  /* Terminal green, still rationed to one element class. See --color-success. */
+  --green: #4fa07f;
 
-  --display: 'Syne', 'Arial Black', system-ui, sans-serif;
-  --body: 'JetBrains Mono', ui-monospace, monospace;
-  --body-prose: 'DM Sans', system-ui, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --display: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --body: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --body-prose: var(--body);
+  --mono: 'Cascadia Code', 'Cascadia Mono', Consolas, ui-monospace, monospace;
 
-  --hover: rgba(234,234,234,0.045);
-  --surface: rgba(234,234,234,0.04);
-  --surface-brd: rgba(234,234,234,0.16);
-  --ring: rgba(230,25,25,0.55);
-  --nav-bg: rgba(10,10,10,0.94);
-  --scroll: rgba(234,234,234,0.22);
-  --cursor-ring: rgba(230,25,25,0.6);
-  --sel-fg: #0A0A0A;
-  --you: rgba(234,234,234,0.6);
-  --shadow-op: 0;
+  --hover: rgba(233,234,237,0.06);
+  --surface: rgba(233,234,237,0.045);
+  --surface-brd: rgba(233,234,237,0.14);
+  --ring: rgba(107,120,216,0.55);
+  /* Near-opaque rather than truly translucent: the rail using this token has
+     no backdrop-filter of its own, and it overlays the sidebar on hover — a
+     lower opacity here would ghost the sidebar's own text through it. */
+  --nav-bg: rgba(10,11,14,0.96);
+  --scroll: rgba(233,234,237,0.22);
+  --cursor-ring: rgba(107,120,216,0.6);
+  --sel-fg: #0a0b0e;
+  --you: rgba(233,234,237,0.6);
+  --shadow-op: 0.28;
 
-  --p-faint: rgba(230,25,25,0.06);
-  --p-fill: rgba(230,25,25,0.08);
-  --p-soft: rgba(230,25,25,0.10);
-  --p-line: rgba(230,25,25,0.35);
-  --p-line-2: rgba(230,25,25,0.45);
-  --p-line-3: rgba(230,25,25,0.55);
-  --a-fill: rgba(230,25,25,0.06);
-  --a-pill: rgba(230,25,25,0.28);
-  --a-line: rgba(230,25,25,0.22);
-  --a-text: #E61919;
-  --g-line: rgba(74,246,38,0.35);
+  --p-faint: rgba(107,120,216,0.06);
+  --p-fill: rgba(107,120,216,0.08);
+  --p-soft: rgba(107,120,216,0.12);
+  --p-line: rgba(107,120,216,0.35);
+  --p-line-2: rgba(107,120,216,0.45);
+  --p-line-3: rgba(107,120,216,0.55);
+  --a-fill: rgba(131,143,230,0.08);
+  --a-pill: rgba(131,143,230,0.28);
+  --a-line: rgba(131,143,230,0.24);
+  --a-text: #838fe6;
+  --g-line: rgba(79,160,127,0.35);
 
-  /* Ninety degrees, everywhere. Not a preference — the archetype's one
-     non-negotiable, and it is a token so nothing can opt out locally. */
-  --radius-control: 0px;
-  --radius-panel: 0px;
+  /* Fluent's control/overlay corner-radius pair. A token, so nothing has to
+     be re-decided per component. */
+  --radius-control: 8px;
+  --radius-panel: 12px;
 
-  /* No elevation. A brutalist panel is bounded, not floating; the "shadow"
-     is a hairline lip so the compartment still reads as a compartment. */
-  --shadow-panel: inset 0 0 0 1px rgba(234,234,234,0.10);
-  --shadow-panel-hover: inset 0 0 0 1px rgba(234,234,234,0.20);
-  /* The focus ring is the accent, square, and 2px — a soft halo would be the
-     one rounded thing left on the screen. */
-  --shadow-focus: 0 0 0 2px var(--bg), 0 0 0 4px #E61919;
-
-  /* Scanline and grain, tuned per substrate so the texture reads without
-     turning into a pattern you look AT rather than through. */
-  --scan-ink: rgba(0,0,0,0.22);
-  --grain-op: 0.035;
+  /* Real elevation: layered soft shadows instead of a hairline inset. */
+  --shadow-panel: 0 4px 8px rgba(0,0,0,0.28), 0 0 2px rgba(0,0,0,0.24);
+  --shadow-panel-hover: 0 8px 16px rgba(0,0,0,0.32), 0 0 2px rgba(0,0,0,0.28);
+  --shadow-focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--primary);
 }
 
-/* tactical-dim — the same world in a brighter room. Substrate only; every
-   other decision above is unchanged, which is what makes it a variant rather
-   than a second theme. */
-[data-theme="tactical-dim"] {
-  --bg: #121212;
-  --sel-fg: #121212;
-  --nav-bg: rgba(18,18,18,0.94);
-  --scan-ink: rgba(0,0,0,0.16);
-  --grain-op: 0.028;
+/* aurora-dim — the same world in a brighter room. Substrate only. */
+[data-theme="aurora-dim"] {
+  --bg: #111318;
+  --sel-fg: #111318;
+  --nav-bg: rgba(17,19,24,0.96);
 }
 
 /* ─── Material-3 bridge ───────────────────────────────────────────────────────
    The app's tailwind.config.js maps every Tailwind colour to a --color-* token.
-   Rather than redefine all of them per theme (10 x 40 values), derive them from
-   the website tokens above. Elevation steps use color-mix to blend the text
-   colour into the background — the same thing the website does with its
-   translucent --surface overlays, and it inverts correctly on light themes
-   because the text colour inverts with them.
+   Rather than redefine all of them per theme, derive them from the tokens
+   above. Elevation steps use color-mix to blend the text colour into the
+   background.
    ──────────────────────────────────────────────────────────────────────────── */
 :root {
   --color-surface:                   var(--bg);
@@ -145,14 +127,14 @@
 
   --color-surface-tint:            var(--primary);
   --color-primary:                 var(--primary);
-  --color-on-primary:              var(--sel-fg);
+  --color-on-primary:              #ffffff;
   --color-primary-container:       color-mix(in srgb, var(--primary) 55%, var(--bg));
   --color-on-primary-container:    color-mix(in srgb, var(--primary) 25%, var(--text));
   --color-inverse-primary:         color-mix(in srgb, var(--primary) 70%, var(--bg));
   --color-primary-fixed:           color-mix(in srgb, var(--primary) 30%, var(--text));
   --color-primary-fixed-dim:       var(--primary);
-  --color-on-primary-fixed:        var(--sel-fg);
-  --color-on-primary-fixed-variant: color-mix(in srgb, var(--primary) 60%, var(--sel-fg));
+  --color-on-primary-fixed:        #ffffff;
+  --color-on-primary-fixed-variant: color-mix(in srgb, var(--primary) 60%, #ffffff);
 
   --color-secondary:               var(--muted);
   --color-on-secondary:            var(--bg);
@@ -172,54 +154,45 @@
   --color-on-tertiary-fixed:       var(--bg);
   --color-on-tertiary-fixed-variant: color-mix(in srgb, var(--accent) 60%, var(--bg));
 
-  /* Modal scrim. Deliberately black in every theme rather than derived from
-     --bg: a scrim's job is to push the page back, and on a light theme a
-     scrim mixed from a near-white background pushes nothing. Black at low
-     opacity is what dims a light UI and a dark one alike. */
+  /* Modal scrim. Deliberately black rather than derived from --bg. */
   --scrim: color-mix(in srgb, black 58%, transparent);
 
-  /* Semantic accents. Success and warning FOLLOW the palette: a fixed emerald
-     green sitting inside `ember` or `sand` reads as a foreign element, and the
-     site already ships a per-theme --green and --accent for exactly this.
-     Error deliberately does not follow — see below. */
-  /* The single element class terminal green is rationed to: reachable,
-     healthy, connected. Anywhere else it becomes a second accent. */
+  /* Success and warning follow the palette; error does not — a themed error
+     colour that reads as "normal" defeats the point of an error colour. */
   --color-success: var(--green);
-  --color-warn:    var(--accent);
+  --color-warn:    var(--warn);
 
-  /* Error stays red in every theme — a themed error colour that reads as
-     "normal" defeats the point of an error colour. */
-  --color-error:                #FF2A2A;
-  --color-on-error:             #0A0A0A;
-  --color-error-container:      #93000a;
+  --color-error:                #cf6f6a;
+  --color-on-error:             #2a0f0d;
+  --color-error-container:      #5c2320;
   --color-on-error-container:   #ffdad6;
 }
 
 /* ─── DEAD RECKONING ──────────────────────────────────────────────────────────
-   The world this app is built in (direction seed f80a4f36).
-
-   A navigator does not know where the ship is. They know where it was at the
-   last confirmed fix, and everything since is reckoning: heading and speed and
-   elapsed time, carried forward, honestly uncertain. That is also what a long
-   session with a model is, and it is why the arrangement below is not the
-   assistant shell every one of these apps ships.
+   The interaction pattern this app is built on (direction seed f80a4f36) —
+   unchanged by the visual-language swap above. A navigator does not know
+   where the ship is. They know where it was at the last confirmed fix, and
+   everything since is reckoning: heading and speed and elapsed time, carried
+   forward, honestly uncertain. That is also what a long session with a model
+   is, and it is why the arrangement below is not the assistant shell every
+   one of these apps ships.
 
    Three ideas the tokens have to carry:
 
      the rail     Every turn is a tick on one continuous track down the left
                   edge. The track is structural, not a list widget with a line
-                  drawn beside it: the frame IS the grid, so nothing floats
-                  next to it and nothing overlaps it.
-     the plate    The open turn blooms onto a working plate - a lighter, matte
-                  field with a real reading measure. Earlier turns stay
-                  hairline stubs on the rail, recoverable, never destroyed.
+                  drawn beside it: the frame IS the grid.
+     the plate    The open turn blooms onto a working plate - a lighter,
+                  elevated field with a real reading measure. Earlier turns
+                  stay hairline stubs on the rail, recoverable, never
+                  destroyed.
      the fix      A confirmed position. Certainty degrades with distance from
                   it, and the interface says so in FORM as well as hue, so the
                   state survives a colourblind reader and a greyscale
                   screenshot alike (WCAG 2.1 AA is the recorded standard).
 
    Everything derives from the per-theme --bg/--text/--primary/--accent above,
-   so the world holds in all ten palettes rather than only in the default.
+   so the world holds in both variants rather than only in the default.
    ──────────────────────────────────────────────────────────────────────────── */
 :root {
   /* Rail geometry. The rail is a fixed column the layout is built on. */
@@ -228,9 +201,9 @@
   --dr-tick-h:        1px;
   --dr-plate-measure: 60ch;      /* lands at ~69ch against the 14px prose size */
 
-  /* Materials. The working surface is the theme's ground; the plate sits a
-     step off it. Deliberately a step, not a card: no radius jump, no shadow,
-     no border on three sides. A plate is a lighter region of the same table. */
+  /* Materials. The plate is now a genuinely elevated surface, not just a
+     step off the ground — a soft shadow and a hairline lip, not a border on
+     three sides. */
   --dr-surface:   var(--bg);
   --dr-plate:     color-mix(in srgb, var(--text) 4.5%, var(--bg));
   --dr-plate-lip: color-mix(in srgb, var(--text) 9%,   var(--bg));
@@ -266,17 +239,7 @@
   --dr-settle:     600ms cubic-bezier(0.16, 1, 0.3, 1);
   --dr-instant:    120ms cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Shared easing curves. The built-in CSS keywords are too weak to read as
-     deliberate, and four hand-typed copies of the same bezier had already
-     accumulated across App.tsx before these existed.
-
-       ease-out     entering and exiting - starts fast, so the frame the user
-                    is actually watching is the one that moves
-       ease-in-out  moving or morphing something already on screen
-       ease-drawer  the iOS-like curve, for anything sliding from an edge
-
-     There is deliberately no `ease-in` token: it starts slow and delays the
-     exact moment being watched, which makes it wrong for interface motion. */
+  /* Shared easing curves. */
   --ease-out:      cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out:   cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer:   cubic-bezier(0.32, 0.72, 0, 1);
@@ -286,11 +249,11 @@
    still have to carry the world, or the page reads as assembled. */
 :root {
   color-scheme: dark;
-  accent-color: #E61919;
+  accent-color: #6b78d8;
 }
 ::selection {
-  background: #E61919;
-  color: #EAEAEA;
+  background: #6b78d8;
+  color: #ffffff;
 }
 :root {
   scrollbar-width: thin;
@@ -302,7 +265,7 @@
   background: var(--dr-track);
   border: 3px solid transparent;
   background-clip: content-box;
-  border-radius: 0;
+  border-radius: var(--radius-control);
 }
 ::-webkit-scrollbar-thumb:hover { background-clip: content-box; background-color: var(--dr-tick); }
 

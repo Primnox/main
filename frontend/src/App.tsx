@@ -11,7 +11,7 @@ import { Canvas } from './components/Canvas';
 import { ChatRow } from './components/ChatRow';
 import { ContextRail } from './components/ContextRail';
 import { ContextSidebar } from './components/ContextSidebar';
-import { Panel } from './components/ui';
+import { Panel, Button } from './components/ui';
 import { GraphPanel } from './components/GraphPanel';
 import { MemoryPanel } from './components/MemoryPanel';
 import { SettingsPanel } from './components/SettingsPanel';
@@ -32,13 +32,23 @@ import { TurnBlock } from './components/TurnBlock';
  * survives greyscale and a colourblind reader, which WCAG 1.4.1 requires and
  * PRODUCT.md commits to.
  *
- * Type is Atkinson Hyperlegible throughout, with JetBrains Mono reserved for
- * things that are actually measurements. Colour is rationed to three signal
- * inks and never used decoratively.
+ * Type is Segoe UI throughout, with Cascadia Code reserved for things that
+ * are actually measurements. Colour is rationed to three signal inks and
+ * never used decoratively.
  *
  * Everything the UI shows about a turn comes from that turn's own events. The
  * word "global" appears nowhere near status on purpose. */
 
+/* Starters for the empty-conversation state below: real words to finish, not
+ * category labels — "Study"/"Code"/"Create" tell you nothing to actually
+ * type next. */
+const STARTERS: { label: string; seed: string }[] = [
+  { label: 'Explain something', seed: 'Explain ' },
+  { label: 'Debug some code', seed: 'Help me debug this: ' },
+  { label: 'Analyze a document', seed: 'Analyze this and tell me: ' },
+  { label: 'Draft something', seed: 'Help me write ' },
+  { label: 'Think through a problem', seed: "I'm stuck on " },
+];
 
 export default function App() {
   const [state, setState] = useState<ConversationState>(emptyState());
@@ -423,7 +433,14 @@ export default function App() {
         app. `decorations: false` in tauri.conf.json removes the OS title bar
         and Tauri puts nothing back, so without this the packaged window
         cannot be moved, minimised or closed. See TitleBar. */}
-    <div className="flex flex-col h-screen w-full bg-surface text-on-surface font-sans overflow-clip">
+    {/* No bg-surface here on purpose: this div fills the viewport and used to
+        paint an opaque colour directly over body's own background, which is
+        why the ambient .orb divs had to be planted locally inside the chat
+        pane to give the composer's glass anything to blur. Leaving this
+        transparent lets body's Mica gradient (tailwind.css) show through
+        anywhere a child doesn't paint its own background — the same job the
+        orbs did, with no DOM elements to position. */}
+    <div className="flex flex-col h-screen w-full text-on-surface font-sans overflow-clip">
       <TitleBar />
 
       {/* `min-h-0` is load-bearing: a flex child defaults to min-height:auto,
@@ -689,18 +706,6 @@ export default function App() {
       {/* ── Transcript ────────────────────────────────────────────────── */}
       {section === 'chat' && (
       <main className="relative flex-1 flex flex-col min-w-0">
-        {/* The ground the glass sits on.
-            These three were defined in tailwind.css and used by nothing, which
-            is why the composer's backdrop-filter had no visible effect: on
-            `tactical` the panel is rgba(10,10,10,0.94) over a #0A0A0A body, so
-            blurring it diffused one black into an identical black. Glass only
-            reads as glass when there is something behind it worth seeing
-            through to.
-            Coloured from --primary / --accent / --green, so they follow the
-            palette rather than pinning the app to one accent. */}
-        <div className="orb orb-1" aria-hidden="true" />
-        <div className="orb orb-2" aria-hidden="true" />
-        <div className="orb orb-3" aria-hidden="true" />
         <header className="relative z-10 h-14 shrink-0 flex items-center justify-between gap-3 px-8 border-b border-on-surface/[0.07]">
           {/* The way back, where a way back belongs: at the edge the panel
               retracted into, in the header of the thing that took its space.
@@ -758,11 +763,6 @@ export default function App() {
           </div>
         </header>
 
-        {/* z-10 so the orbs stay behind the reading column. They are positioned
-            with z-index 0, which paints them ABOVE non-positioned siblings —
-            without this the ambient glow washes over the transcript instead of
-            sitting under it. The composer still blurs them: backdrop-filter
-            captures whatever is painted behind, regardless of z-index. */}
         <div className="relative z-10 flex-1 overflow-y-auto custom-scrollbar
                         [scroll-padding-bottom:12rem]">
           {/* pb-48 clears the composer, which now overlays the foot of this
@@ -787,7 +787,7 @@ export default function App() {
             )}
 
             {!state.gone && state.turns.length === 0 && (
-              <div className="pt-24 text-center">
+              <div className="pt-20 text-center">
                 {state.incognito ? (
                   <>
                     <EyeOff size={20} className="mx-auto mb-4 opacity-40" />
@@ -802,6 +802,34 @@ export default function App() {
                   <>
                     <h2 className="px-display px-display-sm mb-3">Right, what are we doing?</h2>
                     <p className="px-body text-sm">Everything here stays local until you say otherwise.</p>
+
+                    {/* Starters, not categories: each one seeds the composer with
+                        real words to finish rather than a label to stare at. */}
+                    <div className="mt-6 flex flex-wrap justify-center gap-2">
+                      {STARTERS.map(s => (
+                        <Button key={s.label} variant="quiet" onClick={() => setDraft(s.seed)}>
+                          {s.label}
+                        </Button>
+                      ))}
+                    </div>
+
+                    {/* Real history, not the mockup's fake resume list — the
+                        same `conversations` the sidebar already renders. */}
+                    {conversations.filter(c => c.id !== state.id).length > 0 && (
+                      <div className="mt-10 mx-auto max-w-sm text-left">
+                        <span className="px-label block mb-2">Continue where you left off</span>
+                        <div className="space-y-1">
+                          {conversations.filter(c => c.id !== state.id).slice(0, 4).map(c => (
+                            <button key={c.id} onClick={() => openConversation(c.id)}
+                              className="px-interactive pmx-reveal w-full flex items-center gap-2.5
+                                         rounded-lg px-2.5 py-2 text-left hover:bg-on-surface/[0.04]">
+                              <Folder size={14} className="shrink-0 opacity-50" aria-hidden="true" />
+                              <span className="truncate text-[13px] text-on-surface/80">{c.title || 'New Chat'}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </>
                 )}
               </div>

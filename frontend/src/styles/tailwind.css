@@ -36,11 +36,14 @@
     /* Was `bg-black`, which ignored the theme entirely and left light themes
        rendering white text on black. */
     @apply bg-surface text-on-surface;
-    /* The 24px dot matrix that used to tile here belonged to the previous
-       visual world. This world already carries a substrate — scanlines and
-       grain, further down — and stacking a third decorative texture under
-       them was an oversight of the port, not a decision: two of them fight,
-       and the dot grid is the one that says nothing about a terminal. */
+    /* Mica-style backdrop: a soft accent tint low in the corner over the
+       base substrate, replacing the scanline/grain CRT texture and the
+       floating `.orb` divs this world used before Aurora — one static
+       background rule instead of two fixed pseudo-element layers plus DOM
+       elements positioned against them. */
+    background-image: radial-gradient(1200px 760px at 16% -6%,
+      color-mix(in srgb, var(--accent) 6%, var(--bg)) 0%, var(--bg) 55%);
+    background-attachment: fixed;
     transition: background-color 0.35s, color 0.35s;
   }
 
@@ -134,32 +137,35 @@
   color: var(--primary);
 }
 
-/* Section index: the "00 /" that precedes every heading on the site. */
+/* Section index: the "00 /" that precedes every heading on the site.
+   Aurora drops the mono "telemetry label" identity along with the
+   instrument-console premise — these are ordinary interface type now,
+   just smaller and tracked, not typed on a terminal. */
 .px-eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 10px;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.08em;
   color: var(--muted);
 }
 
-/* Mono micro-label — nav items, field labels, table headers. */
+/* Micro-label — nav items, field labels, table headers. */
 .px-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 10px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
 /* Outlined pill, primary-tinted. Used for status and version chips. */
 .px-pill {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 10px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--primary);
   border: 1px solid var(--p-line);
-  border-radius: 0;
+  border-radius: 9999px;
   padding: 4px 11px;
   display: inline-block;
   white-space: nowrap;
@@ -167,14 +173,14 @@
 
 /* Primary action: inverted fill, exactly as the site's .btn-solid. */
 .px-btn {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.02em;
   color: var(--bg);
   background: var(--text);
-  padding: 13px 26px;
-  border-radius: 0;
+  padding: 11px 24px;
+  border-radius: var(--radius-control);
   transition: opacity 0.2s;
   white-space: nowrap;
   display: inline-block;
@@ -182,15 +188,15 @@
 .px-btn:hover { opacity: 0.8; }
 
 .px-btn-ghost {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.02em;
   color: var(--text);
   border: 1px solid var(--border);
   background: transparent;
-  padding: 12px 25px;
-  border-radius: 0;
+  padding: 10px 23px;
+  border-radius: var(--radius-control);
   transition: border-color 0.2s, background 0.2s;
   white-space: nowrap;
   display: inline-block;
@@ -251,7 +257,7 @@
   flex-direction: column;
   align-items: center;
   padding: 4px 9px;
-  border-radius: 0;
+  border-radius: var(--radius-control);
   border: 1px solid;
   text-align: center;
   flex-shrink: 0;
@@ -283,15 +289,6 @@
 .px-ink-safe    { color: var(--green); }
 .px-ink-shield  { color: var(--primary); }
 .px-ink-warn    { color: var(--a-text); }
-
-.glass-panel {
-  @apply backdrop-blur-3xl;
-  background: var(--nav-bg);
-  border: 1px solid var(--surface-brd);
-  box-shadow: 0 8px 32px rgb(0 0 0 / var(--shadow-op)), inset 0 1px 0 var(--hover);
-  backdrop-filter: blur(40px) saturate(180%);
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
-}
 
 /* ─── WORDMARK ───────────────────────────────────────────────────────────────
    The brand mark is a 7px dot plus the wide-tracked uppercase wordmark — the
@@ -350,30 +347,24 @@
   }
 }
 
-/* ─── GLASS ──────────────────────────────────────────────────────────────────
-   Actual glassmorphism, as distinct from `.glass-panel` above.
-
-   `.glass-panel` fills with --nav-bg, which is rgba(7,7,7,0.85) — 85% OPAQUE.
-   Nothing shows through that, so no matter what sits behind it, it reads as a
-   solid dark card with a blur nobody can see. It is a nav-bar background, and
-   for a nav bar that is the right choice: the whole point there is to hide what
-   scrolls under it.
-
-   This is the other thing. ~12% fill, so the backdrop genuinely comes through;
-   blur in the 10–20px range where the diffusion is still legible as diffusion
-   rather than as flat grey; a hairline top highlight for the lit edge.
+/* ─── GLASS / ACRYLIC ─────────────────────────────────────────────────────────
+   The one canonical glass treatment (there used to be three near-duplicate
+   classes here — `.glass-panel` and `.strong-glass` were both unused and are
+   gone). ~14% fill so the backdrop genuinely comes through; blur wide enough
+   to read as acrylic rather than a light haze; a hairline top highlight for
+   the lit edge.
 
    Everything is color-mixed from --text, so it inverts with the palette: a
-   literal rgba(255,255,255,…) would assume a dark ground and vanish on the four
-   light themes. */
+   literal rgba(255,255,255,…) would assume a dark ground and vanish on a
+   light theme. */
 .px-glass {
-  background: color-mix(in srgb, var(--text) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
   border-radius: var(--radius-panel);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
   box-shadow:
-    0 8px 32px rgb(0 0 0 / var(--shadow-op)),
+    var(--shadow-panel-hover),
     inset 0 1px 0 color-mix(in srgb, var(--text) 22%, transparent);
 }
 
@@ -384,9 +375,9 @@
   .px-glass { background: color-mix(in srgb, var(--text) 8%, var(--bg)); }
 }
 
-/* A compartment, not a card. Flat field and a hairline: the gradient that
-   used to run across this was elevation faked with light, and the archetype
-   rejects gradients outright. What bounds a zone here is a rule. */
+/* A compartment: flat field, hairline border, and now real elevation via
+   --shadow-panel rather than the inset-only hairline Tactical Telemetry used
+   — panels are allowed to float under Aurora. */
 .px-panel {
   background: color-mix(in srgb, var(--text) 3.5%, var(--bg));
   border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
@@ -507,53 +498,10 @@
   }
 }
 
-.strong-glass {
-  background: var(--hover);
-  backdrop-filter: blur(60px) saturate(200%);
-  -webkit-backdrop-filter: blur(60px) saturate(200%);
-}
-
-/* The orb was a soft radial bloom behind the shell — decoration by light,
-   which is what this world replaced with structure. Kept square and near
-   invisible rather than deleted outright: several views position against it,
-   and a square at 3% is a faint field rather than a glowing circle. */
-.orb {
-  position: absolute;
-  border-radius: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.orb-1 {
-  background: var(--primary);
-  width: 300px;
-  height: 300px;
-  top: -50px;
-  left: -50px;
-  filter: blur(80px);
-  opacity: 0.12;
-}
-
-.orb-2 {
-  background: var(--accent);
-  width: 250px;
-  height: 250px;
-  bottom: -50px;
-  right: -50px;
-  filter: blur(80px);
-  opacity: 0.10;
-}
-
-.orb-3 {
-  background: var(--green);
-  width: 200px;
-  height: 200px;
-  top: 50%;
-  right: 100px;
-  transform: translateY(-50%);
-  filter: blur(80px);
-  opacity: 0.08;
-}
+/* `.orb`/`.orb-1/2/3` (three blurred squares positioned behind the shell) and
+   `.strong-glass` are gone — both were a way of faking the ambient glow the
+   body's own Mica gradient (see @layer base above) now provides directly,
+   with no extra DOM elements to position. */
 
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
@@ -630,58 +578,38 @@
   to   { opacity: 1; }
 }
 
-/* ─── SUBSTRATE ───────────────────────────────────────────────────────────────
-   The archetype asks for simulated hardware limitation, and the trap is
-   building a screensaver: a scanline you notice is a scanline that has stopped
-   being a substrate and started being an effect. Both layers below sit under
-   the content, are pointer-transparent, and are tuned to the threshold where
-   they register as material rather than as decoration.
-
-   Both are off under `prefers-reduced-motion` only insofar as they never move
-   — they are static textures, not animations, so there is nothing to disable.
+/* ─── REVEAL ──────────────────────────────────────────────────────────────────
+   Fluent's pointer-follow hover cue: a soft light that tracks the cursor over
+   an interactive surface, rather than a flat hover background swapping in.
+   --rx/--ry are set from pointer position by the few call sites that opt in
+   (Button, Chip, AppRail's nav buttons — see their onPointerMove handlers),
+   and default to centred so the rule is harmless before the first move event.
    ──────────────────────────────────────────────────────────────────────────── */
-body::before,
-body::after {
+.pmx-reveal { position: relative; overflow: hidden; }
+.pmx-reveal::after {
   content: '';
-  position: fixed;
+  position: absolute;
   inset: 0;
-  pointer-events: none;
   z-index: 0;
+  opacity: 0;
+  transition: opacity 150ms ease;
+  background: radial-gradient(120px circle at var(--rx, 50%) var(--ry, 50%),
+    color-mix(in srgb, var(--text) 9%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.pmx-reveal:hover::after,
+.pmx-reveal:focus-visible::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .pmx-reveal::after { transition: none; }
 }
 
-/* Electron beam sweep. 3px period: at 2px it moires against text baselines on
-   a 1x display, which is a shimmer rather than a scanline. */
-body::before {
-  background: repeating-linear-gradient(
-    0deg,
-    transparent 0 2px,
-    var(--scan-ink) 2px 3px
-  );
-  opacity: 0.55;
-}
-
-/* Mechanical grain. An SVG feTurbulence rather than a tiled PNG: it costs no
-   request, scales to any DPI, and cannot band the way a small repeated bitmap
-   does across a large dark field. */
-body::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  opacity: var(--grain-op);
-  mix-blend-mode: overlay;
-}
-
-/* Content sits above the substrate. Without this the two fixed layers cover
-   the app rather than underlying it. */
-#root { position: relative; z-index: 1; }
-
-/* ─── The documented exception to mono dominance ─────────────────────────────
-   Everything in this interface is monospace: labels, controls, telemetry,
-   tables, navigation. Long-form READING is not, and pretending otherwise is
-   archetype compliance bought with the thing the text exists to do — a
-   900-word guide or a model's reply set in a terminal face is measurably
-   slower to read and this app is mostly reading.
-
-   Applied deliberately and by name, never inherited: if a surface wants out
-   of the terminal face it has to say so.
+/* ─── The documented exception to interface type ─────────────────────────────
+   Aurora's interface face (--body) is Segoe UI, not monospace, so this no
+   longer opts long-form reading OUT of a terminal face — there mostly isn't
+   one to opt out of. What's left is a real, small distinction: --mono
+   (Cascadia Code) is reserved for genuinely tabular or code content, and
+   `.px-prose` is how a surface says "I am not that" and gets ordinary body
+   leading instead.
    ──────────────────────────────────────────────────────────────────────────── */
 .px-prose {
   font-family: var(--body-prose);

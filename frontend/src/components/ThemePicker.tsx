@@ -3,14 +3,14 @@ import { Check } from 'lucide-react';
 import { THEMES, applyTheme, storedTheme, type ThemeName } from '../lib/themes';
 import { SectionHeader } from './ui';
 
-/* Ten palettes as ten swatches.
+/* Each theme variant as a swatch.
  *
  * Each is a real <button>, not a div with a click handler, so it is reachable
  * by Tab and gets the global focus ring for free. The accessible name carries
- * both the palette and its state — "Phosphor theme, active" — because the
+ * both the variant and its state — "Aurora Dim theme, active" — because the
  * checkmark that says "active" to a sighted user says nothing otherwise.
  *
- * Applied on click rather than behind a Save: a palette is the one setting whose
+ * Applied on click rather than behind a Save: a theme is the one setting whose
  * effect IS the preview, and making someone commit before seeing it means
  * choosing blind.
  */
@@ -25,7 +25,7 @@ export function ThemePicker() {
   return (
     <section className="space-y-4">
       <SectionHeader title="Appearance" level={3}
-        note="Ten palettes, the same ones the website uses. Applied immediately and remembered." />
+        note="Applied immediately and remembered." />
 
       <ul role="list" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {THEMES.map(t => {

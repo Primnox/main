@@ -2,6 +2,7 @@ import {
   Brain, Circle, MessageSquare, Share2, SlidersHorizontal,
 } from 'lucide-react';
 import { ThemeCycle } from './ThemePicker';
+import { onReveal } from '../lib/reveal';
 
 export type Section = 'chat' | 'knowledge' | 'memory' | 'settings';
 
@@ -149,10 +150,10 @@ function RailButton({
   active?: boolean; current?: boolean; onClick: () => void; hint?: string;
 }) {
   return (
-    <button type="button" onClick={onClick}
+    <button type="button" onClick={onClick} onPointerMove={onReveal}
       aria-label={label} title={hint ?? label}
       aria-current={current ? 'page' : undefined}
-      className={`px-interactive w-full flex items-center gap-3 rounded-xl py-2.5 px-[11px]
+      className={`px-interactive pmx-reveal w-full flex items-center gap-3 rounded-xl py-2.5 px-[11px]
         ${active
           ? 'bg-on-surface/[0.08] text-on-surface'
           : 'text-on-surface/55 hover:text-on-surface hover:bg-on-surface/[0.04]'}`}>

@@ -2,10 +2,10 @@
  *
  * One import site, so a surface reaches for the shared control rather than
  * hand-rolling a fifth variation of a bordered button. Every one of these wraps
- * a class already defined in styles/tailwind.css — .glass-panel, .px-panel,
+ * a class already defined in styles/tailwind.css — .px-glass, .px-panel,
  * .px-btn, .px-label, .px-interactive — rather than inventing a parallel visual
- * language, because those classes are the site's and are derived from the theme
- * tokens that let all ten palettes work.
+ * language, because those classes are derived from the theme tokens that let
+ * both Aurora variants work.
  */
 export { Panel } from './Panel';
 export { Button, IconButton } from './Button';

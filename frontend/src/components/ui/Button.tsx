@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button as BaseButton } from '@base-ui-components/react/button';
+import { onReveal } from '../../lib/reveal';
 
 /* Buttons.
  *
@@ -32,11 +33,11 @@ export function Button({
   const variants: Record<string, string> = {
     solid: 'px-btn',
     ghost: 'px-btn-ghost',
-    quiet: `${pad} rounded-lg border border-on-surface/[0.12] font-mono text-[10px]
-            uppercase tracking-[0.14em] text-on-surface/70
+    quiet: `${pad} rounded-lg border border-on-surface/[0.12] text-[12px] font-medium
+            tracking-[0.01em] text-on-surface/70
             hover:border-on-surface/30 hover:text-on-surface`,
-    danger: `${pad} rounded-lg border border-error/40 font-mono text-[10px]
-             uppercase tracking-[0.14em] text-error hover:bg-error/10`,
+    danger: `${pad} rounded-lg border border-error/40 text-[12px] font-medium
+             tracking-[0.01em] text-error hover:bg-error/10`,
   };
   /* Press feedback, once, here, rather than remembered at every call site.
      A control that does not move under the finger gives no confirmation that
@@ -45,8 +46,8 @@ export function Button({
      toy. `active:` only, so it costs nothing until pressed, and the transform
      is excluded under reduced motion by the property list in tailwind.css. */
   return (
-    <BaseButton type="button"
-      className={`px-interactive disabled:opacity-40 data-[disabled]:opacity-40
+    <BaseButton type="button" onPointerMove={onReveal}
+      className={`px-interactive pmx-reveal disabled:opacity-40 data-[disabled]:opacity-40
                   transition duration-150 active:scale-[0.97]
                   disabled:active:scale-100 data-[disabled]:active:scale-100
                   ${variants[variant]} ${className}`}
@@ -80,8 +81,8 @@ export function IconButton({
 }) {
   return (
     <BaseButton type="button" aria-label={label} title={label}
-      aria-pressed={pressed} aria-expanded={expanded}
-      className={`px-interactive p-1.5 rounded-lg disabled:opacity-40 data-[disabled]:opacity-40
+      aria-pressed={pressed} aria-expanded={expanded} onPointerMove={onReveal}
+      className={`px-interactive pmx-reveal p-1.5 rounded-lg disabled:opacity-40 data-[disabled]:opacity-40
                   transition duration-150 active:scale-[0.97]
                   disabled:active:scale-100 data-[disabled]:active:scale-100
                   ${active ? 'text-on-surface bg-on-surface/[0.07]'
