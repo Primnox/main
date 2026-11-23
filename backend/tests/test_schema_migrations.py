@@ -178,3 +178,63 @@ def test_a_newer_database_is_refused_rather_than_corrupted(at_version):
 
     with pytest.raises(RuntimeError, match="Upgrade the app"):
         db.init()
+
+
+# A v11 database, as far as the anti-drift harness is concerned: the version
+# row says 11 and `drift_checks` does not exist yet. Every other v11 table is a
+# CREATE TABLE IF NOT EXISTS in schema.sql and appears on init either way.
+V11 = """
+CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL,
+                                applied_at INTEGER NOT NULL);
+INSERT INTO schema_migrations VALUES (11, 'current', 1);
+"""
+
+DRIFT_COLUMNS = {"id", "conversation_id", "turn_id", "attempt", "check_name",
+                 "outcome", "detail", "created_at", "updated_at", "deleted_at"}
+
+
+def test_v11_upgrades_and_gains_the_drift_checks_table(at_version):
+    """A pure table addition: no migration function, just the version bump and
+    schema.sql's CREATE TABLE IF NOT EXISTS on the next boot."""
+    at_version(V11)
+    db.init()
+
+    cols = {r["name"] for r in db.connect().execute("PRAGMA table_info(drift_checks)")}
+    assert DRIFT_COLUMNS <= cols
+    row = db.connect().execute("SELECT MAX(version) v FROM schema_migrations").fetchone()
+    assert row["v"] == db.SCHEMA_VERSION
+
+
+def _conversation(conn, cid="conv_drift"):
+    conn.execute(
+        "INSERT INTO conversations (id, title, created_at, updated_at) VALUES (?,?,?,?)",
+        (cid, "drift test", 1, 1))
+    return cid
+
+
+def test_a_drift_check_row_goes_with_its_conversation(at_version):
+    """Deleting a chat deletes what was checked in it, the same rule
+    session_context follows: nothing about a deleted conversation lingers."""
+    at_version(None)
+    db.init()
+    with db.tx() as c:
+        cid = _conversation(c)
+        c.execute(
+            "INSERT INTO drift_checks (id, conversation_id, turn_id, attempt, check_name,"
+            " outcome, detail, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
+            ("dc_1", cid, "turn_1", 0, "answers", "pass", None, 1, 1))
+        c.execute("DELETE FROM conversations WHERE id=?", (cid,))
+    n = db.connect().execute("SELECT COUNT(*) n FROM drift_checks").fetchone()["n"]
+    assert n == 0
+
+
+def test_a_drift_check_outcome_outside_the_three_is_refused(at_version):
+    at_version(None)
+    db.init()
+    with pytest.raises(sqlite3.IntegrityError):
+        with db.tx() as c:
+            cid = _conversation(c, "conv_drift_2")
+            c.execute(
+                "INSERT INTO drift_checks (id, conversation_id, attempt, check_name,"
+                " outcome, created_at, updated_at) VALUES (?,?,?,?,?,?,?)",
+                ("dc_2", cid, 0, "answers", "maybe", 1, 1))
