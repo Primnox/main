@@ -1,0 +1,530 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Body1,
+  Button,
+  Caption1,
+  DrawerBody,
+  DrawerHeader,
+  DrawerHeaderTitle,
+  Menu,
+  MenuItem,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
+  OverlayDrawer,
+  Tab,
+  TabList,
+  Tooltip,
+  makeStyles,
+  mergeClasses,
+  tokens,
+} from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
+import {
+  ArrowClockwise16Regular,
+  BranchFork16Regular,
+  Checkmark16Regular,
+  ChevronDown16Regular,
+  ChevronRight16Regular,
+  Code16Regular,
+  Copy16Regular,
+  Dismiss20Regular,
+  DocumentEdit16Regular,
+  FolderOpen16Regular,
+} from '@fluentui/react-icons';
+import { api, friendlyError, type CodeGitStatus } from '../../lib/crs';
+import type { CodeTurn } from './codeFold';
+
+/* The parts of the Code tab around the transcript: what changed (by Primnox,
+ * and uncommitted in git), the folder's "open in" menu, and copying a block.
+ * The diff view lives here because both the transcript and the Changes panel
+ * draw diffs. */
+
+const useStyles = makeStyles({
+  preWrap: { position: 'relative' },
+  pre: {
+    margin: 0,
+    maxHeight: '320px',
+    overflow: 'auto',
+    padding: `${tokens.spacingVerticalS} 0`,
+    borderRadius: tokens.borderRadiusMedium,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: tokens.colorNeutralBackground1,
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase200,
+    lineHeight: tokens.lineHeightBase300,
+  },
+  preTall: { maxHeight: '520px' },
+  line: { display: 'flex', whiteSpace: 'pre', padding: `0 ${tokens.spacingHorizontalM}`, minWidth: 'max-content' },
+  gutter: { width: '16px', flexShrink: 0, color: tokens.colorNeutralForeground4, userSelect: 'none' },
+  lineAdd: { backgroundColor: tokens.colorStatusSuccessBackground1, color: tokens.colorStatusSuccessForeground1 },
+  lineDel: { backgroundColor: tokens.colorStatusDangerBackground1, color: tokens.colorStatusDangerForeground1 },
+  lineHunk: { color: tokens.colorNeutralForeground3 },
+  /* Over the block's top-right corner, out of the way until the block is
+     pointed at or the button itself has focus. */
+  copy: {
+    position: 'absolute',
+    top: tokens.spacingVerticalXS,
+    right: tokens.spacingHorizontalS,
+    zIndex: 1,
+    opacity: 0,
+    backgroundColor: tokens.colorNeutralBackground1,
+    transition: `opacity ${tokens.durationFaster} ${tokens.curveEasyEase}`,
+    ':focus-visible': { opacity: 1 },
+  },
+  copyHost: { ':hover > button': { opacity: 1 } },
+
+  chip: { flexShrink: 0, maxWidth: '200px', fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
+  noShrink: { flexShrink: 0 },
+  chipText: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  dirty: { color: tokens.colorPaletteDarkOrangeForeground1, fontFamily: tokens.fontFamilyBase },
+
+  drawer: { width: 'min(560px, 100vw)' },
+  body: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM, paddingBottom: tokens.spacingVerticalXL },
+  tabs: { marginBottom: tokens.spacingVerticalS },
+  lead: { color: tokens.colorNeutralForeground3 },
+  list: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
+  file: { display: 'flex', flexDirection: 'column', minWidth: 0 },
+  fileRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    minWidth: 0,
+    width: '100%',
+    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS}`,
+    border: 'none',
+    borderRadius: tokens.borderRadiusMedium,
+    background: 'transparent',
+    color: tokens.colorNeutralForeground1,
+    textAlign: 'left',
+    cursor: 'pointer',
+    ':hover': { backgroundColor: tokens.colorSubtleBackgroundHover },
+    ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '-2px' },
+  },
+  chevron: { display: 'inline-flex', flexShrink: 0, color: tokens.colorNeutralForeground3 },
+  path: {
+    minWidth: 0,
+    flex: 1,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase200,
+    direction: 'rtl',
+    textAlign: 'left',
+  },
+  counts: { flexShrink: 0, fontSize: tokens.fontSizeBase200, whiteSpace: 'nowrap' },
+  added: { color: tokens.colorPaletteGreenForeground1 },
+  removed: { color: tokens.colorPaletteRedForeground1 },
+  badge: {
+    flexShrink: 0,
+    minWidth: '20px',
+    textAlign: 'center',
+    padding: '0 4px',
+    borderRadius: tokens.borderRadiusSmall,
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase100,
+    fontWeight: tokens.fontWeightSemibold,
+  },
+  badgeAdd: { color: tokens.colorPaletteGreenForeground1, backgroundColor: tokens.colorPaletteGreenBackground1 },
+  badgeDel: { color: tokens.colorPaletteRedForeground1, backgroundColor: tokens.colorPaletteRedBackground1 },
+  badgeMod: { color: tokens.colorPaletteDarkOrangeForeground1, backgroundColor: tokens.colorPaletteDarkOrangeBackground1 },
+  badgeOther: { color: tokens.colorNeutralForeground2, backgroundColor: tokens.colorNeutralBackground3 },
+  detail: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, margin: `${tokens.spacingVerticalXS} 0 ${tokens.spacingVerticalS} 24px` },
+  editLabel: { color: tokens.colorNeutralForeground3 },
+  headActions: { display: 'flex', gap: tokens.spacingHorizontalXS },
+  gitHead: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
+});
+
+/* ── Copy ─────────────────────────────────────────────────────────────────── */
+
+export function CopyIconButton({ text, label = 'Copy', className }: { text: string; label?: string; className?: string }) {
+  const [done, setDone] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  return (
+    <Tooltip content={done ? 'Copied' : label} relationship="label">
+      <Button
+        className={className}
+        appearance="subtle"
+        size="small"
+        icon={done ? <Checkmark16Regular /> : <Copy16Regular />}
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            setDone(true);
+            if (timer.current) clearTimeout(timer.current);
+            timer.current = setTimeout(() => setDone(false), 1600);
+          } catch {
+            setDone(false);
+          }
+        }}
+      />
+    </Tooltip>
+  );
+}
+
+/* ── Diff ─────────────────────────────────────────────────────────────────── */
+
+export function countDiff(diff: string): { added: number; removed: number } {
+  let added = 0;
+  let removed = 0;
+  for (const l of diff.split('\n')) {
+    if (l.startsWith('+') && !l.startsWith('+++')) added++;
+    else if (l.startsWith('-') && !l.startsWith('---')) removed++;
+  }
+  return { added, removed };
+}
+
+export function DiffView({ text, tall = false }: { text: string; tall?: boolean }) {
+  const s = useStyles();
+  const lines = useMemo(
+    () => text.replace(/\n$/, '').split('\n').filter((l) => !l.startsWith('---') && !l.startsWith('+++') && !l.startsWith('diff --git') && !l.startsWith('index ')),
+    [text],
+  );
+  return (
+    <div className={mergeClasses(s.preWrap, s.copyHost)}>
+      <CopyIconButton className={s.copy} text={text} label="Copy diff" />
+      <pre className={mergeClasses(s.pre, tall && s.preTall)} aria-label="Changes">
+        {lines.map((l, i) => {
+          const kind = l.startsWith('@@') ? 'hunk' : l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : 'same';
+          return (
+            <div
+              key={i}
+              className={mergeClasses(s.line, kind === 'add' && s.lineAdd, kind === 'del' && s.lineDel, kind === 'hunk' && s.lineHunk)}
+            >
+              <span className={s.gutter}>{kind === 'add' ? '+' : kind === 'del' ? '−' : ''}</span>
+              {kind === 'hunk' ? l : l.slice(1) || ' '}
+            </div>
+          );
+        })}
+      </pre>
+    </div>
+  );
+}
+
+/* A copy button for a block drawn elsewhere (command output). */
+export function CopyCorner({ text, label, children }: { text: string; label: string; children: React.ReactNode }) {
+  const s = useStyles();
+  return (
+    <div className={mergeClasses(s.preWrap, s.copyHost)}>
+      <CopyIconButton className={s.copy} text={text} label={label} />
+      {children}
+    </div>
+  );
+}
+
+/* ── What Primnox changed ─────────────────────────────────────────────────── */
+
+export type FileChange = {
+  path: string;
+  added: number;
+  removed: number;
+  edits: { turn: number; verb: 'Edit' | 'Write'; diff: string }[];
+};
+
+/* Every file an edit or write step changed in this session, with the diffs in
+   the order they were made. Failed or still-running steps changed nothing. */
+export function sessionChanges(turns: CodeTurn[]): FileChange[] {
+  const byPath = new Map<string, FileChange>();
+  turns.forEach((t, ti) => {
+    for (const it of t.items) {
+      if (it.k !== 'tool' || (it.name !== 'code_edit' && it.name !== 'code_write')) continue;
+      if (it.status !== 'success' || !it.diff) continue;
+      const path = String(it.args?.path ?? it.path ?? '').replace(/\\/g, '/');
+      if (!path) continue;
+      const { added, removed } = countDiff(it.diff);
+      const row = byPath.get(path) ?? { path, added: 0, removed: 0, edits: [] };
+      row.added += added;
+      row.removed += removed;
+      row.edits.push({ turn: ti + 1, verb: it.name === 'code_write' ? 'Write' : 'Edit', diff: it.diff });
+      byPath.set(path, row);
+    }
+  });
+  return [...byPath.values()];
+}
+
+/* ── Git ──────────────────────────────────────────────────────────────────── */
+
+/* The folder's git state, read on open and again after each turn settles. */
+export function useGitStatus(sessionId: string, refreshKey: number) {
+  const [status, setStatus] = useState<CodeGitStatus | null>(null);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let live = true;
+    api
+      .codeGit(sessionId)
+      .then((g) => live && setStatus(g))
+      .catch((e) => live && setStatus({ repo: false, reason: friendlyError(e) }));
+    return () => {
+      live = false;
+    };
+  }, [sessionId, refreshKey, tick]);
+  return { status, refresh: () => setTick((n) => n + 1) };
+}
+
+export function GitChip({ status, onOpen }: { status: CodeGitStatus | null; onOpen: () => void }) {
+  const s = useStyles();
+  if (!status || !status.repo) return null;
+  const n = status.files.length;
+  const sync = [status.ahead ? `${status.ahead} ahead` : '', status.behind ? `${status.behind} behind` : ''].filter(Boolean).join(', ');
+  const tip = `${status.branch ? `On ${status.branch}` : 'Detached HEAD'}${sync ? ` (${sync})` : ''} · ${
+    n ? `${n} uncommitted ${n === 1 ? 'file' : 'files'}` : 'nothing uncommitted'
+  }`;
+  return (
+    <Tooltip content={tip} relationship="description">
+      <Button appearance="subtle" size="small" icon={<BranchFork16Regular />} className={s.chip} onClick={onOpen}>
+        <span className={s.chipText}>{status.branch ?? 'detached'}</span>
+        {n > 0 && <span className={s.dirty}>&nbsp;· {n}</span>}
+      </Button>
+    </Tooltip>
+  );
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const s = useStyles();
+  const letter = { added: 'A', untracked: 'U', deleted: 'D', renamed: 'R', copied: 'C', conflict: '!', modified: 'M' }[status] ?? 'M';
+  const tone =
+    status === 'added' || status === 'untracked'
+      ? s.badgeAdd
+      : status === 'deleted' || status === 'conflict'
+        ? s.badgeDel
+        : status === 'modified'
+          ? s.badgeMod
+          : s.badgeOther;
+  return (
+    <Tooltip content={status} relationship="label">
+      <span className={mergeClasses(s.badge, tone)}>{letter}</span>
+    </Tooltip>
+  );
+}
+
+function GitFile({ sessionId, file }: { sessionId: string; file: { path: string; status: string } }) {
+  const s = useStyles();
+  const [open, setOpen] = useState(false);
+  const [diff, setDiff] = useState<{ text: string; note?: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open || diff) return;
+    api
+      .codeGitDiff(sessionId, file.path)
+      .then((d) =>
+        setDiff(
+          d.binary
+            ? { text: '', note: 'A binary file: there are no lines to show.' }
+            : d.too_large
+              ? { text: '', note: 'Too large to show here.' }
+              : { text: d.diff, note: d.diff ? undefined : 'No line changes (only the file mode or a rename).' },
+        ),
+      )
+      .catch((e) => setError(friendlyError(e)));
+  }, [open, diff, sessionId, file.path]);
+  return (
+    <div className={s.file}>
+      <button type="button" className={s.fileRow} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span className={s.chevron}>{open ? <ChevronDown16Regular /> : <ChevronRight16Regular />}</span>
+        <StatusBadge status={file.status} />
+        <span className={s.path} title={file.path}>
+          {file.path}
+        </span>
+      </button>
+      {open && (
+        <div className={s.detail}>
+          {error ? (
+            <Caption1 className={s.removed}>{error}</Caption1>
+          ) : !diff ? (
+            <GooSpinner size="extra-tiny" label="Reading the change…" />
+          ) : diff.text ? (
+            <DiffView text={diff.text} tall />
+          ) : (
+            <Caption1 className={s.lead}>{diff.note}</Caption1>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SessionFile({ change }: { change: FileChange }) {
+  const s = useStyles();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={s.file}>
+      <button type="button" className={s.fileRow} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span className={s.chevron}>{open ? <ChevronDown16Regular /> : <ChevronRight16Regular />}</span>
+        <span className={s.path} title={change.path}>
+          {change.path}
+        </span>
+        <span className={s.counts}>
+          <span className={s.added}>+{change.added}</span> <span className={s.removed}>−{change.removed}</span>
+        </span>
+      </button>
+      {open && (
+        <div className={s.detail}>
+          {change.edits.map((e, i) => (
+            <div key={i}>
+              <Caption1 className={s.editLabel}>
+                {e.verb} · request {e.turn}
+              </Caption1>
+              <DiffView text={e.diff} tall />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export type ChangesTab = 'session' | 'git';
+
+export function ChangesDrawer({
+  open,
+  onClose,
+  tab,
+  onTab,
+  sessionId,
+  turns,
+  git,
+  onRefreshGit,
+}: {
+  open: boolean;
+  onClose: () => void;
+  tab: ChangesTab;
+  onTab: (t: ChangesTab) => void;
+  sessionId: string;
+  turns: CodeTurn[];
+  git: CodeGitStatus | null;
+  onRefreshGit: () => void;
+}) {
+  const s = useStyles();
+  const changes = useMemo(() => sessionChanges(turns), [turns]);
+  const totals = changes.reduce((a, c) => ({ added: a.added + c.added, removed: a.removed + c.removed }), { added: 0, removed: 0 });
+  return (
+    <OverlayDrawer position="end" open={open} onOpenChange={(_, d) => !d.open && onClose()} className={s.drawer}>
+      <DrawerHeader>
+        <DrawerHeaderTitle
+          action={
+            <div className={s.headActions}>
+              {tab === 'git' && (
+                <Tooltip content="Read git again" relationship="label">
+                  <Button appearance="subtle" icon={<ArrowClockwise16Regular />} onClick={onRefreshGit} />
+                </Tooltip>
+              )}
+              <Button appearance="subtle" aria-label="Close" icon={<Dismiss20Regular />} onClick={onClose} />
+            </div>
+          }
+        >
+          Changes
+        </DrawerHeaderTitle>
+        <TabList className={s.tabs} selectedValue={tab} onTabSelect={(_, d) => onTab(d.value as ChangesTab)} size="small">
+          <Tab value="session">By Primnox{changes.length ? ` · ${changes.length}` : ''}</Tab>
+          <Tab value="git">Uncommitted{git?.repo && git.files.length ? ` · ${git.files.length}` : ''}</Tab>
+        </TabList>
+      </DrawerHeader>
+      <DrawerBody className={s.body}>
+        {tab === 'session' ? (
+          changes.length ? (
+            <>
+              <Caption1 className={s.lead}>
+                {changes.length} {changes.length === 1 ? 'file' : 'files'} changed in this session ·{' '}
+                <span className={s.added}>+{totals.added}</span> <span className={s.removed}>−{totals.removed}</span>
+              </Caption1>
+              <div className={mergeClasses('pnx-stagger', s.list)}>
+                {changes.map((c) => (
+                  <SessionFile key={c.path} change={c} />
+                ))}
+              </div>
+            </>
+          ) : (
+            <Body1 className={s.lead}>Primnox hasn't changed any files in this session yet. Every edit it makes is listed here.</Body1>
+          )
+        ) : !git ? (
+          <GooSpinner size="small" label="Reading git…" />
+        ) : !git.repo ? (
+          <Body1 className={s.lead}>{git.reason}</Body1>
+        ) : (
+          <>
+            <div className={s.gitHead}>
+              <Caption1 className={s.lead}>
+                <BranchFork16Regular style={{ verticalAlign: 'middle' }} /> {git.branch ?? 'Detached HEAD'}
+                {git.ahead ? ` · ${git.ahead} ahead` : ''}
+                {git.behind ? ` · ${git.behind} behind` : ''}
+              </Caption1>
+            </div>
+            {git.files.length ? (
+              <div className={mergeClasses('pnx-stagger', s.list)}>
+                {git.files.map((f) => (
+                  <GitFile key={`${f.code}${f.path}`} sessionId={sessionId} file={f} />
+                ))}
+              </div>
+            ) : (
+              <Body1 className={s.lead}>Nothing uncommitted. The working tree matches the last commit.</Body1>
+            )}
+            {git.truncated && <Caption1 className={s.lead}>Showing the first {git.files.length} files.</Caption1>}
+          </>
+        )}
+      </DrawerBody>
+    </OverlayDrawer>
+  );
+}
+
+export function ChangesButton({ count, onOpen }: { count: number; onOpen: () => void }) {
+  const s = useStyles();
+  return (
+    <Tooltip content="Files Primnox changed, and what's uncommitted" relationship="description">
+      <Button appearance="subtle" size="small" icon={<DocumentEdit16Regular />} className={s.noShrink} onClick={onOpen}>
+        Changes{count ? ` · ${count}` : ''}
+      </Button>
+    </Tooltip>
+  );
+}
+
+/* ── Open the folder elsewhere ────────────────────────────────────────────── */
+
+export function FolderMenu({
+  sessionId,
+  folder,
+  vscode,
+  onError,
+  children,
+}: {
+  sessionId: string;
+  folder: string;
+  vscode: boolean;
+  onError: (message: string | null) => void;
+  children: React.ReactElement;
+}) {
+  const open = async (target: 'explorer' | 'vscode') => {
+    onError(null);
+    try {
+      await api.openCodeFolder(sessionId, target);
+    } catch (e) {
+      onError(friendlyError(e));
+    }
+  };
+  return (
+    <Menu>
+      <MenuTrigger disableButtonEnhancement>{children}</MenuTrigger>
+      <MenuPopover>
+        <MenuList>
+          <MenuItem icon={<FolderOpen16Regular />} onClick={() => void open('explorer')}>
+            Open in File Explorer
+          </MenuItem>
+          {vscode && (
+            <MenuItem icon={<Code16Regular />} onClick={() => void open('vscode')}>
+              Open in VS Code
+            </MenuItem>
+          )}
+          <MenuItem
+            icon={<Copy16Regular />}
+            onClick={() => {
+              navigator.clipboard.writeText(folder).catch(() => onError("Couldn't copy the path."));
+            }}
+          >
+            Copy path
+          </MenuItem>
+        </MenuList>
+      </MenuPopover>
+    </Menu>
+  );
+}

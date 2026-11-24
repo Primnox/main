@@ -1,4 +1,5 @@
-"""HTTP for the Code tab: sessions and the folder picker."""
+"""HTTP for the Code tab: sessions, the folder picker, and the folder's git
+state and "open in" actions (project.py)."""
 from __future__ import annotations
 
 import json
@@ -8,7 +9,7 @@ import sys
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 
-from . import sessions
+from . import project, sessions
 from . import tools as _tools  # noqa: F401 - registers the code_* tools
 
 router = APIRouter()
@@ -28,7 +29,8 @@ PICK_TIMEOUT_S = 600
 
 @router.get("/code/sessions")
 async def list_code_sessions() -> dict:
-    return {"sessions": sessions.list_sessions(), "recent_folders": sessions.recent_folders()}
+    return {"sessions": sessions.list_sessions(), "recent_folders": sessions.recent_folders(),
+            "editors": await run_in_threadpool(project.editors)}
 
 
 @router.post("/code/sessions")
@@ -99,3 +101,42 @@ def _pick() -> str | None:
 async def pick_folder() -> dict:
     """Blocks until the person chooses or cancels; null when they cancel."""
     return {"folder": await run_in_threadpool(_pick)}
+
+
+def _session_folder(conversation_id: str):
+    folder = sessions.folder_for(conversation_id)
+    if folder is None:
+        raise HTTPException(status_code=404, detail="no such code session")
+    return folder
+
+
+@router.get("/code/sessions/{conversation_id}/git")
+async def session_git(conversation_id: str) -> dict:
+    """Branch and uncommitted files of the session's folder (read-only)."""
+    return await run_in_threadpool(project.git_status, _session_folder(conversation_id))
+
+
+@router.get("/code/sessions/{conversation_id}/git/diff")
+async def session_git_diff(conversation_id: str, path: str) -> dict:
+    """One file's uncommitted change, as a unified diff."""
+    folder = _session_folder(conversation_id)
+    try:
+        return await run_in_threadpool(project.git_diff, folder, path)
+    except project.PathError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.post("/code/sessions/{conversation_id}/open")
+async def open_session_folder(conversation_id: str, request: Request) -> dict:
+    """Open the session's folder in File Explorer or VS Code on this PC."""
+    folder = _session_folder(conversation_id)
+    try:
+        body = await request.json() if await request.body() else {}
+    except ValueError:
+        raise HTTPException(status_code=400, detail="The request body is not valid JSON.")
+    target = str((body or {}).get("target") or "explorer") if isinstance(body, dict) else "explorer"
+    try:
+        await run_in_threadpool(project.open_folder, folder, target)
+    except project.PathError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {"ok": True}

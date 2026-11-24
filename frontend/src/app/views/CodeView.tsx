@@ -6,6 +6,11 @@ import {
   Caption1,
   Dropdown,
   Input,
+  Menu,
+  MenuItem,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
   MessageBar,
   MessageBarBody,
   Option,
@@ -20,6 +25,7 @@ import {
 import { GooSpinner } from '@primnox/ui';
 import {
   Add20Regular,
+  Archive16Regular,
   ArrowClockwise16Regular,
   CheckmarkCircle16Filled,
   ChevronDown16Regular,
@@ -29,7 +35,12 @@ import {
   DocumentEdit16Regular,
   Folder16Regular,
   FolderOpen20Regular,
+  MoreHorizontal16Regular,
   PanelLeftExpand20Regular,
+  Pin12Filled,
+  Pin16Regular,
+  PinOff16Regular,
+  Rename16Regular,
   Search16Regular,
   Send20Filled,
   ShieldKeyhole20Regular,
@@ -40,6 +51,18 @@ import {
 import { api, friendlyError, type CodeSessionRow } from '../../lib/crs';
 import { isFinal, type CodeTurn, type Item, type PermissionItem, type QuestionItem, type ToolItem } from '../code/codeFold';
 import { useCodeSession, useCodeSessions } from '../code/useCode';
+import {
+  ChangesButton,
+  ChangesDrawer,
+  CopyCorner,
+  DiffView,
+  FolderMenu,
+  GitChip,
+  sessionChanges,
+  useGitStatus,
+  type ChangesTab,
+} from '../code/CodeParts';
+import { NameDialog } from '../NameDialog';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { ModelPicker } from '../ModelPicker';
 import { useElementWidth } from '../useWidth';
@@ -90,9 +113,28 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground1,
     textAlign: 'left',
     cursor: 'pointer',
+    // Room for the row's menu button, which sits over the right edge.
+    paddingRight: '36px',
     ':hover': { backgroundColor: tokens.colorSubtleBackgroundHover },
     ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '-2px' },
   },
+  rowWrap: {
+    position: 'relative',
+    ':hover .pnx-row-more': { opacity: 1 },
+    ':focus-within .pnx-row-more': { opacity: 1 },
+  },
+  rowMore: {
+    position: 'absolute',
+    top: '50%',
+    right: tokens.spacingHorizontalXS,
+    transform: 'translateY(-50%)',
+    opacity: 0,
+    transition: `opacity ${tokens.durationFaster} ${tokens.curveEasyEase}`,
+    ':focus-visible': { opacity: 1 },
+  },
+  rowMoreOpen: { opacity: 1 },
+  rowTitleLine: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, width: '100%', minWidth: 0 },
+  pin: { flexShrink: 0, color: tokens.colorNeutralForeground3 },
   rowActive: { backgroundColor: tokens.colorSubtleBackgroundSelected, ':hover': { backgroundColor: tokens.colorSubtleBackgroundSelected } },
   rowTitle: { width: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   rowMeta: { width: '100%', color: tokens.colorNeutralForeground3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
@@ -107,20 +149,18 @@ const useStyles = makeStyles({
     borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     flexShrink: 0,
   },
-  headTitle: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  // The title keeps room for a few words; the folder path gives way first.
+  headTitle: { minWidth: '120px', flexShrink: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  headTools: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, marginLeft: 'auto', minWidth: 0, flexShrink: 1 },
   folderChip: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalXS,
-    minWidth: 0,
-    maxWidth: '50%',
-    marginLeft: 'auto',
-    padding: `2px ${tokens.spacingHorizontalS}`,
-    borderRadius: tokens.borderRadiusMedium,
-    backgroundColor: tokens.colorNeutralBackground3,
-    color: tokens.colorNeutralForeground2,
+    minWidth: '48px',
+    maxWidth: '240px',
+    flexShrink: 4,
     fontFamily: tokens.fontFamilyMonospace,
     fontSize: tokens.fontSizeBase200,
+    fontWeight: tokens.fontWeightRegular,
+    color: tokens.colorNeutralForeground2,
+    backgroundColor: tokens.colorNeutralBackground3,
   },
   chipText: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left' },
 
@@ -203,11 +243,6 @@ const useStyles = makeStyles({
     fontSize: tokens.fontSizeBase200,
     lineHeight: tokens.lineHeightBase300,
   },
-  line: { display: 'flex', whiteSpace: 'pre', padding: `0 ${tokens.spacingHorizontalM}`, minWidth: 'max-content' },
-  gutter: { width: '16px', flexShrink: 0, color: tokens.colorNeutralForeground4, userSelect: 'none' },
-  lineAdd: { backgroundColor: tokens.colorStatusSuccessBackground1, color: tokens.colorStatusSuccessForeground1 },
-  lineDel: { backgroundColor: tokens.colorStatusDangerBackground1, color: tokens.colorStatusDangerForeground1 },
-  lineHunk: { color: tokens.colorNeutralForeground3 },
   outputLine: { whiteSpace: 'pre', padding: `0 ${tokens.spacingHorizontalM}`, color: tokens.colorNeutralForeground2 },
 
   card: {
@@ -317,6 +352,15 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
 
   const active = list.sessions.find((s) => s.id === activeId) ?? null;
   const showStart = starting || (!active && list.loaded);
+  const [renaming, setRenaming] = useState<CodeSessionRow | null>(null);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  /* Pinned sessions first, newest pin on top; the rest as the backend sends
+     them, most recently worked on first. */
+  const shown = useMemo(
+    () => [...list.sessions].sort((a, b) => (b.pinned_at ?? 0) - (a.pinned_at ?? 0)),
+    [list.sessions],
+  );
+  const titleOf = (s: CodeSessionRow) => (s.turn_count ? s.title : 'New session');
 
   const open = (id: string) => {
     setActiveId(id);
@@ -344,21 +388,73 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
         {list.loaded && !list.sessions.length && !list.error && (
           <Caption1 className={styles.sideEmpty}>Sessions you start appear here.</Caption1>
         )}
-        {list.sessions.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            className={mergeClasses(styles.row, s.id === activeId && !showStart && styles.rowActive)}
-            aria-current={s.id === activeId && !showStart ? 'true' : undefined}
-            onClick={() => open(s.id)}
-          >
-            <Body1 className={styles.rowTitle}>{s.turn_count ? s.title : 'New session'}</Body1>
-            <Caption1 className={styles.rowMeta}>
-              {baseName(s.folder)} · {ago(s.updated_at)}
-            </Caption1>
-          </button>
+        {shown.map((s) => (
+          <div key={s.id} className={styles.rowWrap}>
+            <button
+              type="button"
+              className={mergeClasses(styles.row, s.id === activeId && !showStart && styles.rowActive)}
+              aria-current={s.id === activeId && !showStart ? 'true' : undefined}
+              onClick={() => open(s.id)}
+            >
+              <span className={styles.rowTitleLine}>
+                {s.pinned_at ? <Pin12Filled className={styles.pin} aria-label="Pinned" /> : null}
+                <Body1 className={styles.rowTitle}>{titleOf(s)}</Body1>
+              </span>
+              <Caption1 className={styles.rowMeta}>
+                {baseName(s.folder)} · {ago(s.updated_at)}
+              </Caption1>
+            </button>
+            <Menu open={menuFor === s.id} onOpenChange={(_, d) => setMenuFor(d.open ? s.id : null)}>
+              <MenuTrigger disableButtonEnhancement>
+                <Button
+                  className={mergeClasses('pnx-row-more', styles.rowMore, menuFor === s.id && styles.rowMoreOpen)}
+                  appearance="subtle"
+                  size="small"
+                  icon={<MoreHorizontal16Regular />}
+                  aria-label={`More for ${titleOf(s)}`}
+                />
+              </MenuTrigger>
+              <MenuPopover>
+                <MenuList>
+                  <MenuItem icon={<Rename16Regular />} onClick={() => setRenaming(s)}>
+                    Rename
+                  </MenuItem>
+                  <MenuItem
+                    icon={s.pinned_at ? <PinOff16Regular /> : <Pin16Regular />}
+                    onClick={() => void list.update(s.id, { pinned: !s.pinned_at }).catch(() => undefined)}
+                  >
+                    {s.pinned_at ? 'Unpin' : 'Pin'}
+                  </MenuItem>
+                  {/* An archived session comes back from Settings, with the archived chats. */}
+                  <MenuItem
+                    icon={<Archive16Regular />}
+                    onClick={() => {
+                      /* Archiving the open session moves to the next one
+                         rather than leaving an empty screen. */
+                      if (s.id === activeId) {
+                        const next = shown.find((o) => o.id !== s.id);
+                        setActiveId(next?.id ?? null);
+                        setStarting(!next);
+                      }
+                      list.update(s.id, { archived: true }).catch(() => undefined);
+                    }}
+                  >
+                    Archive
+                  </MenuItem>
+                </MenuList>
+              </MenuPopover>
+            </Menu>
+          </div>
         ))}
       </div>
+      <NameDialog
+        open={!!renaming}
+        title="Rename session"
+        label="Name"
+        initial={renaming ? titleOf(renaming) : ''}
+        onSubmit={(title) => (renaming ? list.update(renaming.id, { title }) : Promise.resolve())}
+        onClose={() => setRenaming(null)}
+      />
     </aside>
   );
 
@@ -384,6 +480,7 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
             onShowSessions={() => setSideOpen((v) => !v)}
             onSettled={list.refresh}
             onManageModels={onManageModels}
+            vscode={list.editors.vscode}
           />
         ) : (
           <div className={styles.center}>
@@ -515,12 +612,14 @@ function Session({
   onShowSessions,
   onSettled,
   onManageModels,
+  vscode,
 }: {
   session: CodeSessionRow;
   narrow: boolean;
   onShowSessions: () => void;
   onSettled: () => void;
   onManageModels?: () => void;
+  vscode: boolean;
 }) {
   const styles = useStyles();
   const code = useCodeSession(session.id, onSettled);
@@ -531,6 +630,18 @@ function Session({
   const scroller = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const textarea = useRef<HTMLTextAreaElement>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  /* Git is read again whenever a request finishes: that is when files change. */
+  const settled = turns.filter((t) => isFinal(t.status)).length;
+  const git = useGitStatus(session.id, settled);
+  const changes = useMemo(() => sessionChanges(turns), [turns]);
+  const [changesOpen, setChangesOpen] = useState(false);
+  const [changesTab, setChangesTab] = useState<ChangesTab>('session');
+  const openChanges = (tab: ChangesTab) => {
+    setChangesTab(tab);
+    setChangesOpen(true);
+    if (tab === 'git') git.refresh();
+  };
 
   /* Follow the newest step while the reader is at the bottom; stop following
      as soon as they scroll up to read something. */
@@ -571,13 +682,31 @@ function Session({
           </Tooltip>
         )}
         <Subtitle2 className={styles.headTitle}>{session.turn_count ? session.title : 'New session'}</Subtitle2>
-        <Tooltip content={session.folder} relationship="description">
-          <span className={styles.folderChip}>
-            <Folder16Regular />
-            <span className={styles.chipText}>{session.folder}</span>
-          </span>
-        </Tooltip>
+        <div className={styles.headTools}>
+          <GitChip status={git.status} onOpen={() => openChanges('git')} />
+          <ChangesButton count={changes.length} onOpen={() => openChanges('session')} />
+          {!narrow && (
+            <FolderMenu sessionId={session.id} folder={session.folder} vscode={vscode} onError={setActionError}>
+              <Button appearance="subtle" size="small" icon={<Folder16Regular />} className={styles.folderChip} title={session.folder}>
+                <span className={styles.chipText}>{session.folder}</span>
+              </Button>
+            </FolderMenu>
+          )}
+        </div>
       </div>
+      <ChangesDrawer
+        open={changesOpen}
+        onClose={() => setChangesOpen(false)}
+        tab={changesTab}
+        onTab={(t) => {
+          setChangesTab(t);
+          if (t === 'git') git.refresh();
+        }}
+        sessionId={session.id}
+        turns={turns}
+        git={git.status}
+        onRefreshGit={git.refresh}
+      />
 
       <div className={styles.scroller} ref={scroller} onScroll={onScroll}>
         <div className={mergeClasses(styles.column, narrow && styles.columnNarrow)}>
@@ -617,9 +746,9 @@ function Session({
       </div>
 
       <div className={styles.composerWrap}>
-        {sendError && (
+        {(sendError || actionError) && (
           <MessageBar intent="error" layout="multiline" className={styles.composer}>
-            <MessageBarBody>{sendError}</MessageBarBody>
+            <MessageBarBody>{sendError || actionError}</MessageBarBody>
           </MessageBar>
         )}
         <div className={styles.composer}>
@@ -644,11 +773,11 @@ function Session({
             }}
           />
           <div className={styles.composerRow}>
-            <Tooltip content={session.folder} relationship="description">
-              <Button appearance="subtle" size="small" icon={<Folder16Regular />}>
+            <FolderMenu sessionId={session.id} folder={session.folder} vscode={vscode} onError={setActionError}>
+              <Button appearance="subtle" size="small" icon={<Folder16Regular />} title={session.folder}>
                 {baseName(session.folder)}
               </Button>
-            </Tooltip>
+            </FolderMenu>
             <ApprovalsPicker />
             <ModelPicker onManage={onManageModels} />
             <span className={styles.spacer} />
@@ -926,7 +1055,7 @@ function ToolStep({ item }: { item: ToolItem }) {
       {hasBody && shownOpen && (
         <div className={styles.stepBody}>
           {isChange && item.diff ? (
-            <Diff text={item.diff} />
+            <DiffView text={item.diff} />
           ) : (
             <Output lines={item.output.length ? item.output : [item.status === 'running' ? '' : '(no output)']} />
           )}
@@ -942,32 +1071,6 @@ function shortSummary(item: ToolItem): string {
   return s.length > 64 ? `${s.slice(0, 63)}…` : s;
 }
 
-function Diff({ text }: { text: string }) {
-  const styles = useStyles();
-  const lines = useMemo(() => text.replace(/\n$/, '').split('\n').filter((l) => !l.startsWith('---') && !l.startsWith('+++')), [text]);
-  return (
-    <pre className={styles.pre} aria-label="Changes">
-      {lines.map((l, i) => {
-        const kind = l.startsWith('@@') ? 'hunk' : l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : 'same';
-        return (
-          <div
-            key={i}
-            className={mergeClasses(
-              styles.line,
-              kind === 'add' && styles.lineAdd,
-              kind === 'del' && styles.lineDel,
-              kind === 'hunk' && styles.lineHunk,
-            )}
-          >
-            <span className={styles.gutter}>{kind === 'add' ? '+' : kind === 'del' ? '−' : ''}</span>
-            {kind === 'hunk' ? l : l.slice(1) || ' '}
-          </div>
-        );
-      })}
-    </pre>
-  );
-}
-
 function Output({ lines }: { lines: string[] }) {
   const styles = useStyles();
   const ref = useRef<HTMLPreElement>(null);
@@ -975,13 +1078,15 @@ function Output({ lines }: { lines: string[] }) {
     if (ref.current) ref.current.scrollTop = ref.current.scrollHeight;
   }, [lines.length]);
   return (
-    <pre className={styles.pre} ref={ref} aria-label="Output">
-      {lines.map((l, i) => (
-        <div key={i} className={styles.outputLine}>
-          {l || ' '}
-        </div>
-      ))}
-    </pre>
+    <CopyCorner text={lines.join('\n')} label="Copy output">
+      <pre className={styles.pre} ref={ref} aria-label="Output">
+        {lines.map((l, i) => (
+          <div key={i} className={styles.outputLine}>
+            {l || ' '}
+          </div>
+        ))}
+      </pre>
+    </CopyCorner>
   );
 }
 
@@ -1030,7 +1135,7 @@ function PermissionCard({ item, onAnswer }: { item: PermissionItem; onAnswer: (i
       {item.action !== 'code_edit' && item.action !== 'code_write' && item.action !== 'code_run' && item.detail && (
         <Caption1>{item.detail}</Caption1>
       )}
-      {item.code && (isDiff ? <Diff text={item.code} /> : <Output lines={item.code.split('\n')} />)}
+      {item.code && (isDiff ? <DiffView text={item.code} /> : <Output lines={item.code.split('\n')} />)}
       <div className={styles.cardActions}>
         <Button appearance="primary" disabled={busy} onClick={() => answer('allow_once')}>
           {item.action === 'code_run' ? 'Run' : 'Allow'}

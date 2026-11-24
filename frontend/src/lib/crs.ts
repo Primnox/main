@@ -683,8 +683,21 @@ export type CodeSessionRow = {
   folder: string;
   created_at: number;
   updated_at: number;
+  pinned_at?: number | null;
   turn_count: number;
 };
+
+/** GET /code/sessions/{id}/git — coding/project.py::git_status. */
+export type CodeGitStatus =
+  | { repo: false; reason: string }
+  | {
+      repo: true;
+      branch: string | null;
+      ahead: number;
+      behind: number;
+      files: { path: string; status: string; code: string }[];
+      truncated: boolean;
+    };
 
 /** A row of GET /assets — assets/service.py::list_assets. */
 export type AssetRow = {
@@ -1096,8 +1109,17 @@ export const api = {
 
   /* The Code tab (backend primnox2/coding): conversations bound to a project
      folder, where the code_* tools read, edit and run in that folder. */
-  codeSessions: (): Promise<{ sessions: CodeSessionRow[]; recent_folders: string[] }> =>
+  codeSessions: (): Promise<{ sessions: CodeSessionRow[]; recent_folders: string[]; editors?: { vscode: boolean } }> =>
     fetch(`${API}/code/sessions`).then(json),
+  codeGit: (id: string): Promise<CodeGitStatus> => fetch(`${API}/code/sessions/${id}/git`).then(json),
+  codeGitDiff: (id: string, path: string): Promise<{ path: string; diff: string; binary: boolean; too_large?: boolean }> =>
+    fetch(`${API}/code/sessions/${id}/git/diff?path=${encodeURIComponent(path)}`).then(json),
+  /* Opens the session's folder in File Explorer or VS Code on this PC. */
+  openCodeFolder: (id: string, target: 'explorer' | 'vscode'): Promise<{ ok: boolean }> =>
+    fetch(`${API}/code/sessions/${id}/open`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target }),
+    }).then(json),
   createCodeSession: (folder: string): Promise<CodeSessionRow> =>
     fetch(`${API}/code/sessions`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },

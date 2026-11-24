@@ -6,6 +6,7 @@ import { emptyCode, foldCode, mergeHistory, type CodeState } from './codeFold';
 export function useCodeSessions() {
   const [sessions, setSessions] = useState<CodeSessionRow[]>([]);
   const [recentFolders, setRecentFolders] = useState<string[]>([]);
+  const [editors, setEditors] = useState<{ vscode: boolean }>({ vscode: false });
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -14,6 +15,7 @@ export function useCodeSessions() {
       const data = await api.codeSessions();
       setSessions(data.sessions ?? []);
       setRecentFolders(data.recent_folders ?? []);
+      setEditors(data.editors ?? { vscode: false });
       setError(null);
     } catch (e) {
       setError(friendlyError(e));
@@ -35,7 +37,17 @@ export function useCodeSessions() {
     [refresh],
   );
 
-  return { sessions, recentFolders, loaded, error, refresh, create };
+  /* A session is a conversation, so rename, pin and archive are the
+     conversation's own PATCH; the list is read again after each. */
+  const update = useCallback(
+    async (id: string, patch: { title?: string; pinned?: boolean; archived?: boolean }) => {
+      await api.updateConversation(id, patch);
+      await refresh();
+    },
+    [refresh],
+  );
+
+  return { sessions, recentFolders, editors, loaded, error, refresh, create, update };
 }
 
 /* One open session: everything it has done so far, then live.
