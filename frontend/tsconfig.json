@@ -14,7 +14,8 @@
     "baseUrl": ".",
     "paths": {
       "@primnox/ui": ["../packages/ui/src/index.ts"],
-      "@primnox/ui/*": ["../packages/ui/src/*"]
+      "@primnox/ui/*": ["../packages/ui/src/*"],
+      "*": ["./node_modules/@types/*", "./node_modules/*"]
     },
     "strict": true,
     "noUnusedLocals": true,

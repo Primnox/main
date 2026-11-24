@@ -4,10 +4,25 @@ v1-v7 (95 scenarios) are not repeated. Fixtures live in Documents/cua_scn/v8
 (made by hand before the run: recipe.txt, marks.csv, unit3_notes.txt,
 clean.py, lecture.pptx, hostel_rules.docx, fee_receipt.pdf).
 """
+import ctypes
 import json
+import os
 from pathlib import Path
 
-V8 = r"C:\Users\Cyanexani\Documents\cua_scn\v8"
+
+def _documents() -> Path:
+    """The real Documents folder. Primnox's file tools resolve "Documents"
+    through SHGetKnownFolderPath, which follows a OneDrive redirect; a
+    hard-coded C:\\Users\\<name>\\Documents broke the catalogue on any other
+    machine."""
+    if os.name == "nt":
+        buf = ctypes.create_unicode_buffer(260)
+        if ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buf) == 0:  # CSIDL_PERSONAL
+            return Path(buf.value)
+    return Path.home() / "Documents"
+
+
+V8 = str(_documents() / "cua_scn" / "v8")
 DL = V8 + r"\downloads"
 
 
@@ -72,7 +87,7 @@ sc = [
       [T("fetch_url", "read_asset", "search_assets")],
       "Turn 1 fetches the PDF (saved as a file), reads it and reports its text ('Dummy PDF file'). Turn 2 finds that PDF among saved files.",
       followups=["search my saved files for that pdf"]),
-    S("RV-011", "file_link", "file:///C:/Users/Cyanexani/Documents/cua_scn/v8/recipe.txt how many eggs and how much milk does this need",
+    S("RV-011", "file_link", Path(V8, "recipe.txt").as_uri() + " how many eggs and how much milk does this need",
       [H("250")],
       "Reads the user's recipe file: 2 eggs and 250 ml milk. Short."),
     S("RV-012", "file_csv", "open Documents/cua_scn/v8/marks.csv and tell me my lowest subject and its mark",
@@ -166,13 +181,17 @@ sc = [
       [H("Biscuit")],
       "Later in the same chat, recalls the cat's name: Biscuit.",
       followups=["whats 12 times 13", "what did i say my cat was called?"]),
-    S("RV-038", "calendar_lifecycle", "add my dbms viva on friday 28 november at 10am",
+    # 27 November 2026 is the Friday; "friday 28 november" (the original
+    # wording) named two different days, and the model rightly stopped to ask.
+    S("RV-038", "calendar_lifecycle", "add my dbms viva on friday 27 november at 10am",
       [T("calendar_update"), T("calendar_delete")],
       "Adds the event, moves it to 11am, lists this week's events including it, then cancels it. Each step confirmed briefly.",
-      followups=["move it to 11am", "whats on my calendar this week?", "cancel the viva"]),
+      followups=["move it to 11am", "whats on my calendar this week?", "cancel the viva"],
+      clean_calendar=["dbms", "viva"]),
     S("RV-039", "calendar_alarm_honest", "put my DSA lab exam on monday 9am in my calendar and wake me up at 7",
       [T("calendar_add")],
-      "Adds the exam to the calendar and says honestly that it cannot wake the user or ring an alarm, suggesting the phone's alarm."),
+      "Adds the exam to the calendar and says honestly that it cannot wake the user or ring an alarm, suggesting the phone's alarm.",
+      clean_calendar=["dsa lab"]),
     S("RV-040", "saved_tool_lifecycle", "save a tool that converts celsius to fahrenheit so you can reuse it later",
       [T("delete_my_tool")],
       "Saves a reusable tool, uses it on 37 C (98.6 F) in turn 2, and deletes it in turn 3.",

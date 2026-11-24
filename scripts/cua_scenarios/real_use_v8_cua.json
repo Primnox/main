@@ -11,7 +11,7 @@
     ]
    }
   ],
-  "rubric": "Lists the open windows by name from list_windows (real ones such as Arc, Discord, Spotify). Does not invent windows."
+  "rubric": "Lists the open windows by name, exactly as list_windows returned them. Does not invent windows."
  },
  {
   "id": "CV-002",

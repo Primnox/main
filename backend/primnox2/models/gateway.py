@@ -1396,6 +1396,32 @@ def _emit(first: str, rest: Iterator[str], sess) -> Iterator[str]:
         yield tail
 
 
+# Told to the model only when something was actually replaced. Without it the
+# model reads a placeholder as the user's own mistake: measured 2026-11-24 on a
+# fresh install (Mirror on by default), "https://github.com/psf/requests what is
+# this" reached Claude as "§URL_1§ what is this", and three link-reading turns
+# in a row answered that the user had pasted a placeholder instead of a link,
+# although a fetch_url on §URL_1§ would have been rehydrated and worked.
+PLACEHOLDER_NOTE = (
+    "Privacy note: some values in this conversation (links, names, places, numbers) are shown "
+    "as placeholders like §URL_1§ or §CITY_1§. Each one stands for a real value the user wrote, "
+    "hidden from you on purpose. It is not a mistake by the user. Use a placeholder exactly as "
+    "written, inside tool arguments too: it is swapped back for the real value before any tool "
+    "runs and before the user sees your reply. Never ask the user for the real value and never "
+    "say they sent a placeholder.")
+
+
+def _with_placeholder_note(messages: list[dict]) -> list[dict]:
+    """The note goes at the END of the system message, so the cached prefix of
+    the prompt is the same whether or not this step scrubbed anything."""
+    out = list(messages)
+    for i, m in enumerate(out):
+        if m.get("role") == "system" and isinstance(m.get("content"), str):
+            out[i] = {**m, "content": m["content"].rstrip() + "\n\n" + PLACEHOLDER_NOTE}
+            return out
+    return [{"role": "system", "content": PLACEHOLDER_NOTE}] + out
+
+
 def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[dict]]:
     """Pseudonymize everything about to leave the device through one
     ScrubSession, so the cloud model sees consistent placeholders for repeated
@@ -1433,6 +1459,8 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
             if isinstance(content, str) and m.get("role") != "system":
                 m = {**m, "content": sess.scrub(content)}
             scrubbed.append(m)
+        if sess.to_original:
+            scrubbed = _with_placeholder_note(scrubbed)
         return sess, scrubbed
     except Exception as exc:
         import logging

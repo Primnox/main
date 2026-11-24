@@ -25,6 +25,7 @@ So file work gets real file operations, bounded tightly:
 from __future__ import annotations
 
 import ctypes
+import json
 import os
 import sys
 import uuid
@@ -409,10 +410,66 @@ READ_LINES = 400
 READ_CHARS = 40_000
 SEARCH_FILES = 3_000
 SEARCH_HITS = 40
-SEARCH_MAX_BYTES = 2_000_000
+# Measured 2026-11-24 (EV-004, RG-025): a 40,000-line log (about 3 MB) was
+# skipped by a folder search for the error code, so "found nothing".
+SEARCH_MAX_BYTES = 16_000_000
 _TEXT_SUFFIXES = {".txt", ".md", ".csv", ".tsv", ".json", ".log", ".ini", ".cfg", ".yaml", ".yml",
                   ".xml", ".html", ".htm", ".py", ".js", ".ts", ".tsx", ".java", ".c", ".cpp", ".h",
                   ".cs", ".go", ".rs", ".kt", ".sql", ".sh", ".ps1", ".bat", ".srt", ".rtf", ".tex"}
+
+
+_SHEET_SUFFIXES = {".xlsx", ".xlsm"}
+SHEET_ROWS = 5_000
+
+
+def _docx_text(path: Path) -> str:
+    """Paragraphs and tables in document order. Measured 2026-11-24 (ST-021): a fee
+    table in a .docx came back as nothing, because only paragraphs were read, and
+    the reply said "The file doesn't list any fees"."""
+    import docx
+    from docx.table import Table
+    from docx.text.paragraph import Paragraph
+    document = docx.Document(str(path))
+    out: list[str] = []
+    for child in document.element.body.iterchildren():
+        tag = child.tag.rsplit("}", 1)[-1]
+        if tag == "p":
+            out.append(Paragraph(child, document).text)
+        elif tag == "tbl":
+            for row in Table(child, document).rows:
+                cells: list[str] = []
+                for cell in row.cells:
+                    value = " ".join(cell.text.split())
+                    if not cells or cells[-1] != value:  # a merged cell repeats itself
+                        cells.append(value)
+                out.append(" | ".join(cells))
+    return "\n".join(out)
+
+
+def _sheet_text(path: Path) -> str:
+    """Every sheet, one row per line, cells separated by " | ". Measured 2026-11-24
+    (ST-022): "The file reader doesn't handle .xlsx ... could you upload it"."""
+    from openpyxl import load_workbook
+    try:
+        book = load_workbook(str(path), read_only=True, data_only=True)
+    except Exception as e:
+        raise Refused(f"{shown(path)} cannot be read as a spreadsheet ({type(e).__name__}).") from e
+    out: list[str] = []
+    try:
+        for sheet in book.worksheets:
+            out.append(f"[sheet: {sheet.title}]")
+            for n, row in enumerate(sheet.iter_rows(values_only=True)):
+                if n >= SHEET_ROWS:
+                    out.append(f"… sheet {sheet.title} has more rows; only the first {SHEET_ROWS} are shown.")
+                    break
+                cells = ["" if v is None else str(v) for v in row]
+                while cells and cells[-1] == "":
+                    cells.pop()
+                if cells:
+                    out.append(" | ".join(cells))
+    finally:
+        book.close()
+    return "\n".join(out)
 
 
 def _file_text(path: Path) -> str:
@@ -421,8 +478,9 @@ def _file_text(path: Path) -> str:
         from pypdf import PdfReader
         return "\n".join((page.extract_text() or "") for page in PdfReader(str(path)).pages)
     if suffix == ".docx":
-        import docx
-        return "\n".join(p.text for p in docx.Document(str(path)).paragraphs)
+        return _docx_text(path)
+    if suffix in _SHEET_SUFFIXES:
+        return _sheet_text(path)
     if suffix in pptx_text.SUFFIXES:
         try:
             return pptx_text.deck_text(path)
@@ -455,10 +513,19 @@ def _read_file(args: dict, ctx: ToolContext) -> dict:
         chunk.append(line)
         used += len(line) + 1
     end = start + len(chunk) - 1
-    more = (f"\n… lines {end + 1}-{len(lines)} not shown; pass start_line={end + 1} to read on."
-            if end < len(lines) else "")
-    head = f"{shown(path)}: {len(lines)} line(s)" + (f", showing {start}-{end}" if more or start > 1 else "")
-    return {"status": "success", "summary": head,
+    # Measured 2026-11-24 (ST-018, ST-019, EV-004): 400 of 803 lines read, and the
+    # reply said flatly that the file does not mention the thing asked about. The
+    # unread part has to be impossible to miss, and so does the way to reach it.
+    more = ""
+    if end < len(lines):
+        rel = json.dumps(shown(path))
+        more = (f"\n\nNOT READ YET: lines {end + 1}-{len(lines)} of {len(lines)}. What you are looking for "
+                f"may be there. Before saying the file does not contain something, read on with "
+                f'<tool name="read_file">{{"path": {rel}, "start_line": {end + 1}}}</tool> '
+                f"or jump to it with search_files, giving this file as the path and a word to look for.")
+    head = (f"{shown(path)}: {len(lines)} line(s)" + (f", showing {start}-{end}" if more or start > 1 else "")
+            + " (each line starts with its number and '| ', which is not part of the file)")
+    return {"status": "success", "summary": head.split(" (each line")[0],
             "output": head + "\n" + ("\n".join(chunk) or "(empty)") + more}
 
 
@@ -467,8 +534,8 @@ def _search_files(args: dict, ctx: ToolContext) -> dict:
         root, _ = resolve(args.get("path") or "Documents")
     except Refused as exc:
         return {"status": "error", "summary": str(exc), "output": str(exc)}
-    if not root.is_dir():
-        msg = f"{shown(root)} is not a folder."
+    if not root.is_dir() and not root.is_file():
+        msg = f"{shown(root)} is not a folder or a file."
         return {"status": "error", "summary": msg, "output": msg}
     needle = (args.get("text") or "").strip().lower()
     name_part = (args.get("name") or "").strip().lower()
@@ -477,7 +544,9 @@ def _search_files(args: dict, ctx: ToolContext) -> dict:
         return {"status": "error", "summary": msg, "output": msg}
     hits: list[str] = []
     seen = 0
-    for path in root.rglob("*"):
+    # A single file is searched on its own: the way into the part of a long
+    # document that read_file has not shown yet.
+    for path in ([root] if root.is_file() else root.rglob("*")):
         if seen >= SEARCH_FILES or len(hits) >= SEARCH_HITS:
             break
         if not path.is_file():
@@ -490,8 +559,8 @@ def _search_files(args: dict, ctx: ToolContext) -> dict:
             continue
         suffix = path.suffix.lower()
         try:
-            if (suffix not in _TEXT_SUFFIXES | {".pdf", ".docx"} | pptx_text.SUFFIXES
-                    or path.stat().st_size > SEARCH_MAX_BYTES):
+            if path != root and (suffix not in _TEXT_SUFFIXES | {".pdf", ".docx"} | _SHEET_SUFFIXES
+                                 | pptx_text.SUFFIXES or path.stat().st_size > SEARCH_MAX_BYTES):
                 continue
             text = _file_text(path)
         except Exception:
@@ -505,15 +574,23 @@ def _search_files(args: dict, ctx: ToolContext) -> dict:
                                     f"names with {name_part!r}" if name_part else "") if x)
     head = f"{len(hits)} match(es) for {what} in {shown(root)} ({seen} file(s) looked at)"
     capped = "\n… stopped at the match limit; narrow the search." if len(hits) >= SEARCH_HITS else ""
+    # Measured 2026-11-24 (RV-010): a PDF Primnox had downloaded one turn
+    # earlier ("saved in your Library") was looked for here, 0 matches, and the
+    # reply asked to search Desktop and Downloads next. What Primnox saves
+    # itself (downloads, decks, charts, documents it made) is in the Library,
+    # not in these folders.
+    library = ("\nNot found here. Files Primnox saved itself (downloaded PDFs, decks, charts, documents "
+               "it made) are in Primnox's Library, not in these folders: look there with search_assets."
+               if not hits and root.is_dir() else "")
     return {"status": "success", "summary": head,
-            "output": head + "\n" + ("\n".join(hits) or "(nothing found)") + capped}
+            "output": head + "\n" + ("\n".join(hits) or "(nothing found)") + capped + library}
 
 
 register(ToolSpec(
     name="read_file",
     description=("Read a file on the user's computer (inside Desktop, Documents, Downloads, "
-                 "Pictures, Music, Videos): text, CSV, code, PDF, Word or PowerPoint. "
-                 "Returns numbered lines."),
+                 "Pictures, Music, Videos): text, CSV, code, PDF, Word (with its tables), "
+                 "Excel (.xlsx, every sheet) or PowerPoint. Returns numbered lines, up to 400 at a time."),
     parameters={
         "path": {"type": "string", "required": True,
                  "description": "The file, e.g. 'Documents/notes.txt'."},
@@ -531,7 +608,8 @@ register(ToolSpec(
                  "through a folder and all its subfolders. Use it to find which file holds something."),
     parameters={
         "path": {"type": "string", "required": False,
-                 "description": "The folder to search, e.g. 'Documents' (the default)."},
+                 "description": ("The folder to search, e.g. 'Documents' (the default), or one file, "
+                                 "to find the lines in a long file that mention something.")},
         "text": {"type": "string", "required": False,
                  "description": "Words to find inside files (not case-sensitive)."},
         "name": {"type": "string", "required": False,

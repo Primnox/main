@@ -427,7 +427,12 @@ class Scheduler:
         # identical documents) and the same run_python eight, until the step
         # limit ended a turn that had done its work on the first call.
         seen_calls: dict[str, dict] = {}
+        read_next: dict[str, int] = {}
         failing_streak: dict[str, int] = {}
+        # Writes that changed nothing, back to back. A rewrite whose arguments
+        # differ only in its summary or whitespace slips past the identical-call
+        # guard, yet does nothing each time (RV-032, 2026-11-24: seven in a row).
+        no_change_streak = 0
         blocked_repeats = 0
         # Whether a tool actually acted on a window this turn, and whether an
         # unbacked "it has been done" has already been challenged once.
@@ -549,6 +554,24 @@ class Scheduler:
                 cleaned = native_calls.strip(shown)
                 if cleaned != shown:
                     visible_total[shown_before:] = [cleaned.rstrip()] if cleaned.strip() else []
+            if (call is None and not claim_challenged and step < max_steps
+                    and (_ORPHAN_PARAMS_RE.fullmatch(reply.strip()) or _broken_call_markup(reply))):
+                # Measured 2026-11-24 (EV-005, Haiku via the Claude Code bridge):
+                # the whole reply was `<parameter name="path">…</parameter>`, the
+                # inside of a call whose wrapper never arrived. No parser can
+                # tell which tool it meant, and it reached the user as the
+                # answer. Held back, and the model is told once how to send it.
+                claim_challenged = True
+                del visible_total[shown_before:]
+                step_prose.pop()
+                messages.append({"role": "assistant", "content": reply})
+                messages.append({"role": "user", "content":
+                                 "[tool error] Your reply was only tags, not a tool call this app can run, "
+                                 'so nothing ran. Send the whole call exactly like this: <tool name="TOOL_NAME">'
+                                 '{"argument": "value"}</tool>, or answer in plain text.'
+                                 + "\n\nThe request is still: " + payload["text"]})
+                _routing_log.info("turn %s replied with call-like tags only; asked again", turn_id)
+                continue
             if call is None:
                 claim = (None if claim_challenged or step >= max_steps
                          else _unbacked_claim(reply, conversation_id,
@@ -592,6 +615,27 @@ class Scheduler:
                                      + "\n\nThe request is still: " + payload["text"]})
                     _routing_log.info("turn %s asked for %s and got no tool call; challenged", turn_id, unmet)
                     continue
+                promise = (None if claim_challenged or step >= max_steps
+                           else _promised_next(reply))
+                if promise:
+                    # Measured 2026-11-24 (ST-022, ST-033, ST-034, Haiku via the
+                    # Claude Code bridge): "Next I'll make the backup folder and
+                    # copy the files", then the turn ended and nothing was
+                    # copied. A reply with no call ends the turn, so the work it
+                    # announces never happens. The model is told so, once.
+                    claim_challenged = True
+                    del visible_total[shown_before:]
+                    step_prose.pop()
+                    messages.append({"role": "assistant", "content": reply})
+                    messages.append({"role": "user", "content":
+                                     f'[check] Your reply ends by announcing more work ("{promise}"), but a '
+                                     "reply with no tool call ends the turn, so that work would never happen. "
+                                     "Do it now with a tool call. If it cannot be done, tell the user plainly "
+                                     "what was done and what was not. The user did not see your reply above, "
+                                     "so do not refer to it."
+                                     + "\n\nThe request is still: " + payload["text"]})
+                    _routing_log.info("turn %s ended on a promise %r; challenged", turn_id, promise)
+                    continue
                 break
 
             if step == max_steps:
@@ -633,6 +677,20 @@ class Scheduler:
                                  + f'\n\nThe request is still: {payload["text"]}'})
                 continue
 
+            if call["name"] == "read_file" and isinstance(call.get("arguments"), dict):
+                # Measured 2026-11-24 (ST-018, RG-046): after "NOT READ YET: lines
+                # 401-803 … start_line 401", the model sent the first read again,
+                # word for word, was told it already ran, and told the user the
+                # rest "returned a cached result". A file read already shown means
+                # "go on": the next unread part is what it is asking for.
+                args = call["arguments"]
+                resume = read_next.get(str(args.get("path") or ""))
+                try:
+                    asked = int(args.get("start_line") or 1)
+                except (TypeError, ValueError):
+                    asked = 1
+                if resume and asked < resume:
+                    call = {**call, "arguments": {**args, "start_line": resume}}
             key = _call_key(call)
             earlier = seen_calls.get(key)
             if earlier is not None and _repeat_is_pointless(call["name"], earlier):
@@ -674,6 +732,15 @@ class Scheduler:
             seen_calls[key] = {"status": result.get("status", "success"),
                                "summary": result.get("summary", ""),
                                "hash": fingerprint, "streak": streak}
+            if call["name"] == "read_file" and isinstance(call.get("arguments"), dict):
+                unread = _NOT_READ_YET.search(result.get("output") or "")
+                path_arg = str(call["arguments"].get("path") or "")
+                if unread:
+                    # The first line not shown yet: a re-read that starts before
+                    # it is moved on to it.
+                    read_next[path_arg] = int(unread.group(1))
+                else:
+                    read_next.pop(path_arg, None)
             if call["name"] in _OBSERVING and streak >= _REPEAT_END_AT:
                 # The same read, with the same answer, five times over: the
                 # model is circling, not looking.
@@ -688,6 +755,13 @@ class Scheduler:
             else:
                 failing_streak.pop(call["name"], None)
             if failing_streak.get(call["name"], 0) >= _FAIL_END_AT:
+                ended_early = "repeating"
+                break
+            if call["name"] in _WRITE_TOOLS and result.get("summary") == "no changes":
+                no_change_streak += 1
+            elif call["name"] in _WRITE_TOOLS:
+                no_change_streak = 0
+            if no_change_streak >= _NO_CHANGE_END_AT:
                 ended_early = "repeating"
                 break
             if call["name"] in _CODE_TOOLS:
@@ -1149,7 +1223,15 @@ def _sent_whole(name: str) -> bool:
     # A Code session's tools too: a file read or a test run IS what the model
     # asked for, and compacting it into a stub cost a read_result round trip
     # per file, measured on the first real-repo session.
-    return name in READING_TOOLS or name in SIGHT_TOOLS or name in _CODE_WHOLE
+    return name in READING_TOOLS or name in SIGHT_TOOLS or name in _CODE_WHOLE or name in _FILE_WHOLE
+
+
+# The user's own files, read in place. Measured 2026-11-24 (RG-045, ST-018):
+# the first read_file of an 803-line report went whole, the turn was then past
+# the compaction threshold, and the read of lines 401-800 reached the model as
+# "Observation R2 … read_result it": it told the user "the second read returned
+# only a cached reference" and never found the commissioning year on line 513.
+_FILE_WHOLE = frozenset({"read_file", "search_files"})
 
 
 # Tools that watch something change. Calling one twice with the same arguments
@@ -1192,6 +1274,12 @@ _REPEAT_END_AT = 5
 # Same tool, any arguments, failing back to back.
 _FAIL_NOTE_AT = 3
 _FAIL_END_AT = 6
+_ORPHAN_PARAMS_RE = re.compile(
+    r'(?:\s*<(?:\w+:)?parameter\s+name="[^"]+"\s*>.*?</(?:\w+:)?parameter\s*>\s*)+', re.S)
+# Workspace writes that changed nothing, back to back. The second already gets
+# update_workspace's own "writing it again changes nothing"; the third ends it.
+_WRITE_TOOLS = frozenset({"update_workspace"})
+_NO_CHANGE_END_AT = 3
 _UNCHANGED_NOTE = ("[tool note] the screen is unchanged since your last read; "
                    "act or answer. Reading it again will show the same thing.")
 _UNCHANGED_STUB = ("[unchanged: identical to your previous read_window result for "
@@ -1368,6 +1456,50 @@ def _unmet_request(user_text: str, reply: str, *, incognito: bool, saved_memory:
         if not done[tool] and asked.search(user_text or "") and get_tool(tool) is not None:
             return tool
     return None
+
+
+_NOT_READ_YET = re.compile(r"NOT READ YET: lines (\d+)-\d+")
+_ANY_TAG = re.compile(r"</?[A-Za-z_][\w:.-]*(?:\s[^<>]*)?/?>")
+_JSON_BLOB = re.compile(r"\{.*\}", re.S)
+_PROSE_RUN = re.compile(r"[A-Za-z']{2,}(?:[ ,]+[A-Za-z']{2,}){4,}")
+
+
+def _broken_call_markup(reply: str) -> bool:
+    """A reply that is nothing but tags (with at most JSON, paths or a tool name
+    between them), which no call parser took. Measured 2026-11-24 on Haiku via
+    the Claude Code bridge: '<read_file>\\n</read_file>' (the turn then failed as
+    "markup only"), '<parse> read_file </parse> <parse> {"path": …} </parse>' and
+    '<parameter> {"question": …} </parameter>' reached the user as the answer."""
+    text = (reply or "").strip()
+    if not (text.startswith("<") and text.endswith(">")) or not _ANY_TAG.search(text):
+        return False
+    rest = _JSON_BLOB.sub(" ", _ANY_TAG.sub(" ", text))
+    return _PROSE_RUN.search(rest) is None
+
+
+# Work the reply says is still to come. Only the reply's last few sentences
+# count: "First I'll read it, then …" earlier in a finished answer is narration.
+_PROMISE = re.compile(
+    r"\b(?:next|now|then)\W{0,2}\s*(?:i'?ll|i will|i'?m going to|i am going to|i need to|let me)\s+"
+    r"(?!know\b|be\b|keep\b|remember\b|remind\b)\w+"
+    r"|\b(?:i'?ll|i will|let me)\s+(?:now|next|then|go ahead and|start by|begin by)\s+\w+"
+    r"|\b(?:i'?ll|i will)\s+(?!be\b|keep\b|remember\b|remind\b)\w+(?:\s+[\w'-]+){0,4}\s+(?:next|now)\b"  # "I'll read it next"
+    r"|(?:^|[.!?\n]\s*)let me (?!know\b)\w+"
+    r"|\bi haven'?t (?:read|opened|checked|looked at|run|copied|moved|made|created|written|searched)\b"
+    r"[^!?\n]{0,60}?\byet\b"  # file names have dots: "I haven't read part3.txt yet"
+    r"|\b(?:i'?m|i am) not going to [^.!?\n]{0,40}\byet\b",
+    re.IGNORECASE)
+_PROMISE_TAIL = 320
+
+
+def _promised_next(reply: str) -> "str | None":
+    """The phrase in the end of `reply` that announces work not done yet, or None.
+    A reply that ends by asking the person something is a fair place to stop."""
+    text = (reply or "").strip()
+    if not text or text.endswith("?"):
+        return None
+    m = _PROMISE.search(text[-_PROMISE_TAIL:])
+    return m.group(0).strip(" .!\n") if m else None
 
 
 def _first_claim(reply: str, *patterns) -> "str | None":

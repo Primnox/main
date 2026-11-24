@@ -52,6 +52,12 @@ def _clip(text: str) -> str:
     return text[:cap] + f"\n… {len(text) - cap} more characters, stored as an asset …"
 
 
+_NO_NETWORK_RE = re.compile(
+    r"getaddrinfo failed|Name or service not known|Temporary failure in name resolution|ENOTFOUND|EAI_AGAIN"
+    r"|fetch failed|urlopen error|ConnectionRefusedError|Failed to establish a new connection"
+    r"|NewConnectionError|socket\.gaierror|WinError 10013|WinError 10051")
+
+
 def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str) -> dict:
     manifest = sandbox_permissions.manifest_for(runtime, tier)
     result = manager.execute(
@@ -96,6 +102,13 @@ def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str) -> dict:
     # reported 61,013 for a value that is 61,513. Saying `(no output)` was not
     # enough; it has to say why, and what to do instead.
     output = _clip(combined) or "(no output)"
+    if not result["ok"] and _NO_NETWORK_RE.search(combined):
+        # The sandbox has no internet by design. Measured 2026-11-24 (RV-003):
+        # a weather lookup written with urllib died on getaddrinfo, and with
+        # nothing saying why the model gave up on the request entirely.
+        output += ("\n\nThis sandbox has no internet access, on purpose. Fetch the page or API with "
+                   "fetch_url instead (it returns the response text), then compute with run_python "
+                   "on that text if needed.")
     if result["ok"] and not combined:
         summary = "ran, but printed nothing"
         show = ("echo" if runtime == "shell"
@@ -620,6 +633,33 @@ register(ToolSpec(
 ))
 
 
+_FORGET_STOP = frozenset(
+    "the a an and or of to in on at for with about what that this those these my me i you your "
+    "said told say tell forget remove delete drop fact facts memory memories saved stored "
+    "remember thing things anything everything is are was were be it its".split())
+
+
+def _content_words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9][a-z0-9'-]*", text.lower())
+            if w not in _FORGET_STOP and (len(w) > 2 or w.isdigit())}
+
+
+def _shares_words(query: str, fact: str) -> bool:
+    """True when the fact holds at least two thirds of the query's own words (so both
+    of two: "hostel room" does not take "hostel locker 17"). A word also matches a
+    longer form of itself: "colour" and "colours"."""
+    wanted = _content_words(query)
+    if not wanted:
+        return False
+    have = _content_words(fact)
+
+    def found(w: str) -> bool:
+        stem = w[:5] if len(w) >= 5 else w
+        return w in have or (len(w) >= 5 and any(h.startswith(stem) for h in have))
+
+    return sum(found(w) for w in wanted) * 3 >= len(wanted) * 2
+
+
 def _forget_memory(args: dict, ctx: ToolContext) -> dict:
     """Remove stored facts about the user, from the conversation.
 
@@ -643,7 +683,18 @@ def _forget_memory(args: dict, ctx: ToolContext) -> dict:
     if not hits:
         return {"status": "success", "summary": "nothing matched",
                 "output": f"No stored fact matches {query!r}."}
-    forgotten = [h["text"] for h in hits if memory.forget(h["id"])]
+    # Measured 2026-11-24 (ST-013, EV-028 twice): "forget my hostel room" also
+    # removed the locker number, and another forget took "Favourite colour is
+    # teal". search() ranks by meaning and always returns its top few, so every
+    # near neighbour was deleted. Only facts that share the query's own words go.
+    matching = [h for h in hits if _shares_words(query, h.get("text") or "")]
+    if not matching:
+        closest = "\n".join(f"- {h['text']}" for h in hits[:3])
+        return {"status": "success", "summary": "nothing clearly matched",
+                "output": (f"No stored fact clearly matches {query!r}, so nothing was forgotten. "
+                           f"Closest saved facts:\n{closest}\nIf one of these is meant, call forget_memory "
+                           "again with words from that fact; otherwise tell the user nothing matched.")}
+    forgotten = [h["text"] for h in matching if memory.forget(h["id"])]
     if not forgotten:
         return {"status": "success", "summary": "nothing matched",
                 "output": f"No stored fact matches {query!r}."}
@@ -1137,6 +1188,18 @@ def _read_workspace(args: dict, ctx: ToolContext) -> dict:
         parts.append(head + "\n" + "\n".join(rows))
         if more:
             break
+    scripts = [p for p in files if p.endswith((".py", ".js"))]
+    if scripts:
+        # Measured 2026-11-24 (RV-032, Haiku): asked to add speaker notes, the
+        # model read deck.js and answered "I can't add speaker notes to the
+        # existing deck from here", then asked permission for the very thing
+        # the user had just asked for. The built file is never edited directly;
+        # the script that builds it is. Saying so here, where it reads, is what
+        # turns "I can't" into the two calls that do it.
+        more += (f"\n\nThis workspace holds a script ({', '.join(scripts)}). What it builds (a deck, chart "
+                 "or file) is changed by editing the script with update_workspace and then running it "
+                 "again with run_workspace_script; do not ask the user whether to, since Primnox asks "
+                 "them itself before code runs. If nothing in it needs to change, run it as it is.")
     return {"status": "success",
             "summary": f'v{ws["version"]}: {len(files)} file(s)',
             "output": "\n\n".join(parts) + more}
@@ -1217,10 +1280,30 @@ def _update_workspace(args: dict, ctx: ToolContext) -> dict:
     except KeyError as exc:
         return {"status": "error", "summary": str(exc), "output": ""}
     if res.get("unchanged"):
-        return {"status": "success", "summary": "no changes", "output": "Content was identical."}
+        # "Content was identical." alone was read as "try again": measured
+        # 2026-11-24 (RV-032, Haiku), seven whole-file rewrites of deck.js in a
+        # row, each byte-for-byte the same, until the turn timed out without the
+        # deck ever being built. The scheduler ends the turn on a third one.
+        return {"status": "success", "summary": "no changes",
+                "output": ("Content was identical: the workspace is already exactly this, and writing it "
+                           "again changes nothing. If it is right, move on (run it with "
+                           "run_workspace_script, or answer). If something must change, send an edit "
+                           "whose new text differs from the current text.")}
+    output = f'workspace {args["workspace_id"]} is now v{res["version"]}'
+    scripts = [p for p in res["changed_paths"] if p.endswith((".py", ".js"))]
+    if scripts:
+        # Editing a deck or chart script changes the source, not what it built.
+        # Measured 2026-11-24 (RV-032, Haiku over the Claude Code bridge): "add
+        # speaker notes" edited deck.js, got back only "v2: deck.js", and the
+        # turn ended telling the user deck.pptx still had the old notes. The
+        # run stays a separate call on purpose: running code asks permission.
+        output += (f". {', '.join(scripts)} changed, but what it built before (the deck, chart "
+                   f"or file) is still the old version. Run it again now, before you reply: "
+                   f'<tool name="run_workspace_script">{{"workspace_id": "{args["workspace_id"]}", '
+                   f'"file": "{scripts[0]}"}}</tool>')
     return {"status": "success",
             "summary": f'v{res["version"]}: {", ".join(res["changed_paths"])}',
-            "output": f'workspace {args["workspace_id"]} is now v{res["version"]}',
+            "output": output,
             "workspace_id": args["workspace_id"]}
 
 

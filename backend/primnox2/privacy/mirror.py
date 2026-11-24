@@ -67,8 +67,16 @@ _CITY_GAZETTEER = [
 _REGEX_PATTERNS: dict[str, str] = {
     "EMAIL":       r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}',
     "IPV4":        r'\b(?:\d{1,3}\.){3}\d{1,3}\b',
-    "CREDIT_CARD": r'\b(?:\d{4}[-\s]?){3}\d{4}\b',
+    # Named as the model names it, so _merge_and_gate joins the two: as
+    # "CREDIT_CARD" it was a different label, the model's '4' kept the start,
+    # and one card reached the provider as two placeholders (2026-11-24).
+    "CREDITCARDNUMBER": r'\b(?:\d{4}[-\s]?){3}\d{4}\b',
     "API_KEY":     r'(?:api_key|secret|password|token|key)["\']?\s*[:=]\s*["\']?([a-zA-Z0-9_\-\.]{16,})["\']?',
+    # Digits right after a word that says they are a secret. The model missed
+    # both "'upi_pin': 4821" and "door code: 7731" (2026-11-24, before and
+    # after the shape rules), so the backstop takes them whatever it thinks.
+    "PIN":         (r'(?i)(?<![A-Za-z])(?:pin|otp|cvv|cvc|passcode|(?:door|access|security|lock|locker|gate'
+                    r'|verification|confirmation|login|wifi)\s*code)["\']?\s*(?:is|:|=)?\s*["\']?(\d{3,8})\b'),
     "GENERIC_KEY": r'\b[a-zA-Z0-9]{32,}\b',
     # Longest-first so "New Delhi" wins over "Delhi".
     "CITY":        r'\b(?:' + '|'.join(
@@ -87,6 +95,9 @@ def _regex_redact(text: str) -> str:
             count += len(matches)
             if label == "API_KEY":
                 text = re.sub(pattern, lambda m: m.group(0).replace(m.group(1), "[REDACTED]"), text)
+            elif label == "PIN":
+                text = re.sub(pattern, lambda m: m.group(0)[:m.start(1) - m.start()] + "[PIN]"
+                              + m.group(0)[m.end(1) - m.start():], text)
             else:
                 text = re.sub(pattern, f"[{label}]", text)
     if count:
@@ -325,6 +336,22 @@ _HISTORICAL_POLITY_NAMES = {
     "austro-hungarian empire", "russian empire", "han dynasty",
     "ming dynasty", "qing dynasty", "aztec empire", "inca empire",
     "ancient rome", "ancient greece", "ancient egypt",
+}
+
+# Languages, which the model files under STATE: measured 2026-11-24, "how do i
+# say 'where is the nearest metro station' in kannada and in telugu" reached
+# the cloud model as "... in §STATE_1§ and in §STATE_2§" (0.998 and 0.995, far
+# above any gate), so it could not know which languages were asked for. A
+# language says nothing about where anyone is. Indian languages first, since
+# that is where it was measured, then the ones most often asked for.
+_LANGUAGE_NAMES = {
+    "hindi", "bengali", "bangla", "telugu", "marathi", "tamil", "urdu",
+    "gujarati", "kannada", "odia", "oriya", "malayalam", "punjabi", "assamese",
+    "maithili", "sanskrit", "konkani", "sindhi", "kashmiri", "nepali", "manipuri",
+    "tulu", "bhojpuri", "english", "french", "german", "spanish", "portuguese",
+    "italian", "russian", "arabic", "persian", "farsi", "turkish", "japanese",
+    "korean", "mandarin", "cantonese", "chinese", "indonesian", "malay", "thai",
+    "vietnamese", "swahili", "dutch", "greek", "hebrew", "polish", "ukrainian",
 }
 
 # NO GREETING LIST LIVES HERE, AND ONE SHOULD NOT BE ADDED.
@@ -924,16 +951,27 @@ def _detect_spans(text: str) -> list[dict]:
 
     # Regex backstop (also runs while the model loads — closes the startup gap
     # for the patterns it covers).
+    regex_spans: list[dict] = []
     for label, pattern in _REGEX_PATTERNS.items():
         for m in re.finditer(pattern, text):
-            if label == "API_KEY" and m.groups():
+            if label in ("API_KEY", "PIN") and m.groups():
                 s, en = m.start(1), m.end(1)
             else:
                 s, en = m.start(), m.end()
             # Score 1.0: a regex match is deterministic, so it is never the
             # thing a confidence gate should be second-guessing.
-            spans.append({"start": s, "end": en, "label": label,
-                          "text": text[s:en], "score": 1.0})
+            regex_spans.append({"start": s, "end": en, "label": label,
+                                "text": text[s:en], "score": 1.0})
+    # A regex match is whole; the model's subword pieces over the same
+    # characters are not. Measured 2026-11-24: "the server ip is 10.0.0.5"
+    # came back from the model as ' 10' BUILDINGNUMBER, '.' AMOUNT, '0.0.5'
+    # DATE. The first piece started earlier, so the merge clipped the regex
+    # IPV4 span to a partial address, and a partial address is not an address.
+    # Model pieces give way to a regex match over the characters they share,
+    # and keep the rest: dropping a whole model span that merely touched a
+    # regex match would expose its other characters (a gazetteer CITY inside a
+    # "Bengaluru 560038" span must not uncover the PIN code).
+    spans = [piece for sp in spans for piece in _minus(sp, regex_spans, text)] + regex_spans
 
     found = _merge_and_gate(text, spans)
 
@@ -948,6 +986,25 @@ def _detect_spans(text: str) -> list[dict]:
             found.append(sp)
 
     return _propagate_to_repeats(text, found)
+
+
+def _minus(span: dict, cover: list[dict], text: str) -> list[dict]:
+    """`span` with every character inside a `cover` span removed, as the
+    pieces that remain (each still carrying the span's label and score)."""
+    pieces = [(span["start"], span["end"])]
+    for c in cover:
+        nxt = []
+        for s, e in pieces:
+            if c["end"] <= s or c["start"] >= e:
+                nxt.append((s, e))
+                continue
+            if s < c["start"]:
+                nxt.append((s, c["start"]))
+            if c["end"] < e:
+                nxt.append((c["end"], e))
+        pieces = nxt
+    return [{**span, "start": s, "end": e, "text": text[s:e]}
+            for s, e in pieces if text[s:e].strip()]
 
 
 def _entity_spans(text: str, offset: int, entities: list[dict]) -> list[dict]:
@@ -1080,21 +1137,221 @@ def _enclosing_identifier(text: str, start: int, end: int) -> str:
     return text[s:en]
 
 
+_MAC_RE = re.compile(r"(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|(?:[0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}")
+_HEX_RE = re.compile(r"[0-9A-Fa-f]{3,8}")
+_CSS_UNIT_RE = re.compile(r"(?:px|rem|em|ms|s|%|vh|vw|vmin|vmax|pt|deg|fr|ch|ex)\b")
+_NUMBERISH_RE = re.compile(r"-?\d*\.?\d+")
+_CSS_VALUES_RE = re.compile(
+    r"(?:-?\d*\.?\d+(?:px|rem|em|ms|s|%|vh|vw|vmin|vmax|pt|deg|fr|ch|ex)?)(?:\s+-?\d*\.?\d+(?:px|rem|em|ms|s|%|vh|vw|vmin|vmax|pt|deg|fr|ch|ex)?)*")
+# A line that names one of these is about a secret or an account, code or not:
+# its numbers stay scrubbed whatever the punctuation around them.
+_SENSITIVE_NUMBER_CONTEXT_RE = re.compile(
+    r"(?i)\b(?:pin|otp|cvv|cvc|account|acct|a/c|password|passcode|passwd|aadhaar|aadhar|card|phone|mobile"
+    r"|upi|ifsc|ssn|pan|passport|salary|balance|dob|born|roll\s*no|register|reg\s*no|policy"
+    r"|passcode|(?:door|access|security|lock|locker|gate|verification|confirmation|login|wifi)\s*code)\b"
+    r"|(?<![A-Za-z])(?:pin|otp)(?![A-Za-z])")
+_FONT_FAMILY_RE = re.compile(
+    r"(?i)(?:helvetica|arial|times|courier|calibri|cambria|georgia|verdana|roboto|inter|segoe\s*ui"
+    r"|garamond|garamond\s*premier|open\s*sans|lato|montserrat|poppins|noto\s*sans|ibm\s*plex\s*\w+)[-\s]?$")
+_IBAN_RE = re.compile(r"[A-Z]{2}\d{2}[A-Z0-9]{10,30}")
+_PRIMNOX_ID_RE = re.compile(
+    r"(?:cal|asset|ws|turn|job|res|conv|perm|ask|exec|call|mem|evt|proj|note|task|run|tool|skill|wf|sess)"
+    r"_[0-9a-f]{12,}")
+_WALLET_RE = {
+    "ETHEREUMADDRESS": re.compile(r"0x[0-9a-fA-F]{40}"),
+    "BITCOINADDRESS": re.compile(r"(?:[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[02-9ac-hj-np-z]{11,71})"),
+    "LITECOINADDRESS": re.compile(r"(?:[LM3][1-9A-HJ-NP-Za-km-z]{26,33}|ltc1[02-9ac-hj-np-z]{11,71})"),
+}
+_MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july", "august",
+                "september", "october", "november", "december"]
+
+
+_DATETIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?")
+
+
+def _is_today(span: str) -> bool:
+    """Whether a date span names today (any common spelling). Today's date is
+    on every calendar; Primnox's own tools print it ("Now: Tuesday 24 November
+    2026"), and hiding it hid the date the rest of the listing is relative to."""
+    from datetime import date
+    today = date.today()
+    low = span.lower()
+    if today.isoformat() in low or today.strftime("%d/%m/%Y") in low or today.strftime("%d-%m-%Y") in low:
+        return True
+    month = _MONTH_NAMES[today.month - 1]
+    has_month = month in low or re.search(rf"\b{month[:3]}\b", low)
+    has_day = re.search(rf"(?<!\d)0?{today.day}(?:st|nd|rd|th)?(?!\d)", low)
+    years = re.findall(r"\b(\d{4})\b", low)
+    return bool(has_month and has_day and all(int(y) == today.year for y in years))
+_FONT_CONTEXT_RE = re.compile(r"(?i)(?:font-family|fontface|fontfamily|font_name|font)\s*[:=]\s*['\"]?[^'\";\n]*$")
+_VERSION_RE = re.compile(r"v?\d+(?:\.\d+)+")
+_VERSION_CONTEXT_RE = re.compile(
+    r"(?i)(?:\bversion|\bver|\bbuild|\brelease|\bv|\bchrome|\bfirefox|\bedge|\bnode|\bpython|\bwindows"
+    r"|\bandroid|\bios|\bmacos|\bkernel|\bnpm|\bpip|==|>=|<=|@)\W{0,3}$")
+_IPV4_PORT_RE = re.compile(r"^(\d{1,3}(?:\.\d{1,3}){3}):\d{1,5}$")
+_IPV6_PORT_RE = re.compile(r"^\[([0-9A-Fa-f:.%\w]+)\]:\d{1,5}$")
+
+
+def _parses_as_ip(span: str) -> bool:
+    """Whether a span is a real IPv4 or IPv6 address, allowing a port
+    (10.0.0.5:22, [::1]:443), brackets ([2001:db8::1]) and a zone (fe80::1%eth0)."""
+    candidate = span.strip().strip(".,;")
+    for pattern in (_IPV4_PORT_RE, _IPV6_PORT_RE):
+        m = pattern.match(candidate)
+        if m:
+            candidate = m.group(1)
+            break
+    candidate = candidate.strip("[]").split("%", 1)[0]
+    try:
+        ipaddress.ip_address(candidate)
+    except ValueError:
+        return False
+    return True
+
+
+_STREET_WORD_RE = re.compile(
+    r"\b(?:street|st|road|rd|avenue|ave|lane|ln|boulevard|blvd|drive|dr|way|court|ct|place|pl"
+    r"|square|sq|terrace|crescent|close|highway|hwy|parkway|alley|row|walk|marg|nagar|colony"
+    r"|layout|cross|main|salai|gali|galli|path|chowk|sector|block|phase|circle|bazaar|bazar"
+    r"|peth|wadi|pally|palya|halli|puram|pet|enclave|vihar|bagh|ganj|mohalla|apartments?)\b\.?",
+    re.IGNORECASE)
+_CODE_EXPR_RE = re.compile(r"^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*\s*[\[(].*[\])]$", re.S)
+_PAIRS = {")": "(", "]": "["}
+
+
+def _is_code_expression(span: str) -> bool:
+    """`df.loc[df['mark'].idxmin()]`, `obj.get('name')`, `arr[-1]`: an
+    identifier (dotted or not) followed by brackets that all balance."""
+    if not _CODE_EXPR_RE.match(span):
+        return False
+    stack = []
+    for ch in span:
+        if ch in "([":
+            stack.append(ch)
+        elif ch in ")]":
+            if not stack or stack.pop() != _PAIRS[ch]:
+                return False
+    return not stack
+
+
 def _is_false_positive_by_shape(text: str, start: int, end: int, label: str) -> bool:
     span = text[start:end]
     stripped = span.strip()
+
+    # Measured 2026-11-24 on ordinary generated code, which the model reads
+    # back every step: `df['mark']` became `df§PASSWORD_1§mark§PASSWORD_2§`
+    # (the spans were "['" and "']"), and `<span id='t'>` became
+    # `<§DATE_1§ id='t'>`. Punctuation alone hides nothing about anyone, and a
+    # date or birth date always has a digit in it.
+    if not any(ch.isalnum() for ch in stripped):
+        return True
+    if label in ("DATE", "DOB") and not any(ch.isdigit() for ch in stripped):
+        return True
+    # RG-054 (2026-11-24): read_file's numbered lines "    1| 10\n    2| 20" came
+    # back as one DATE span, "| 10\n    2| 20", and the model told the user the
+    # file "holds only a placeholder". A value that runs across a line break, or
+    # that is a line-number gutter, is two numbers in a listing, not a date.
+    if label in _NUMERIC_LABELS | {"DATE", "DOB", "TIME", "AGE"} and (
+            "\n" in stripped or re.search(r"(?:^|\n)\s*\d*\|\s", stripped)):
+        return True
+    # `df.loc[df['mark'].idxmin()]` scored PASSWORD 0.958, higher than any real
+    # password measured (those were not tagged PASSWORD at all), so no gate
+    # separates them. Shape does: a name followed by a balanced call or index.
+    if label in ("PASSWORD", "USERNAME") and _is_code_expression(stripped):
+        return True
+
+    # Code the model wrote and reads back every step (2026-11-24, RV-026/028/
+    # 030/033: decks and apps rewritten again and again around holes):
+    #   x: 0.6, `top:`  -> MAC         #0b0a10   -> ZIPCODE
+    #   0.2s, 1.2       -> AMOUNT/HEIGHT   'Cormorant Garamond', serif -> NAME
+    #   primnox_docs    -> COMPANYNAME
+    if label == "MAC" and not _MAC_RE.fullmatch(stripped):
+        return True                                     # a MAC address has its shape
+    if ((start > 0 and text[start - 1] == "#" and _HEX_RE.fullmatch(stripped))
+            or (stripped.startswith("#") and _HEX_RE.fullmatch(stripped[1:].rstrip(";,)}")))):
+        return True                                     # a hex colour
+    if label in _NUMERIC_LABELS | {"HEIGHT", "DATE", "MAC"}:
+        if _CSS_UNIT_RE.match(text, end):
+            return True                                 # 0.2s, 12px, 1.5rem
+        nl_ = text.find("\n", end)
+        line_ = text[text.rfind("\n", 0, start) + 1:nl_ if nl_ != -1 else len(text)]
+        if (_CSS_VALUES_RE.fullmatch(stripped) and not _SENSITIVE_NUMBER_CONTEXT_RE.search(line_)
+                and (_CSS_UNIT_RE.search(stripped)
+                     or (("{" in line_ or ";" in line_) and re.search(r":\s*[^:;{}]*$", text[max(0, start - 60):start])))):
+            return True                                 # "0.01ms", "0.5rem 0" as one span
+        nl = text.find("\n", end)
+        line = text[text.rfind("\n", 0, start) + 1:nl if nl != -1 else len(text)]
+        if (_NUMBERISH_RE.fullmatch(stripped) and sum(line.count(ch) for ch in ";{}=()") >= 3
+                and ("{" in line or "}" in line or "=" in line)
+                and not _SENSITIVE_NUMBER_CONTEXT_RE.search(line)):
+            return True                                 # a number on a line of code
+    if label in ("FIRSTNAME", "LASTNAME", "MIDDLENAME") and (
+            _FONT_CONTEXT_RE.search(text[max(0, start - 40):start])
+            or _FONT_FAMILY_RE.search(text[max(0, start - 20):start])):
+        return True                                     # a font family, or Helvetica-Bold's "Bold"
+    # EV-032 (2026-11-24): a calendar listing came back as "[§ETHEREUMADDRESS_1§]
+    # Mon §DOB_1§ Nov 07:§ETHEREUMADDRESS_2§", and "delete those gym events"
+    # failed because the ids were gone. Primnox's own ids, wallet labels on
+    # things that are not wallets, a lone day number and today's date are not
+    # anybody's personal data.
+    if _PRIMNOX_ID_RE.fullmatch(_enclosing_identifier(text, start, end)):
+        return True
+    if label in _WALLET_RE and not _WALLET_RE[label].fullmatch(stripped):
+        return True
+    if label in ("DOB", "DATE", "AGE") and re.fullmatch(r"\d{1,2}", stripped):
+        return True
+    if (label in ("DATE", "DOB") or _DATETIME_RE.fullmatch(stripped)) and _is_today(stripped):
+        return True                                     # list_folder's "2026-11-24 12:28" was an ACCOUNTNUMBER
+    if label == "IBAN" and not _IBAN_RE.fullmatch(re.sub(r"\s", "", stripped).upper()):
+        # RV-026: the rows of a marks table, [('DBMS',88),('OS',76)…], came
+        # back as eight IBAN placeholders. An IBAN is two letters, two check
+        # digits and 10 to 30 letters and digits.
+        return True
+    if label in ("COMPANYNAME", "JOBAREA", "JOBTYPE", "JOBTITLE") and "_" in _enclosing_identifier(text, start, end):
+        return True                                     # part of a snake_case name
+    # "how long is the ganga river according to wikipedia" reached the model as
+    # "how long is the §STREET_1§ according to wikipedia" (STREET 1.000), and
+    # it answered about a street (2026-11-24). A street address carries a
+    # street word or a number; a river, a mountain or a book title does not.
+    if label == "STREET" and not (_STREET_WORD_RE.search(stripped) or any(ch.isdigit() for ch in stripped)):
+        return True
 
     # Anything of these labels sitting inside a larger underscore-joined token
     # (win_123_456, call_abc_9, the tail "_23720") is part of an identifier.
     if (label in _NUMERIC_LABELS or label in _IDENTIFIER_EXTRA_LABELS) and "_" in _enclosing_identifier(text, start, end):
         return True
 
-    if label == "IPV6":
-        candidate = stripped.strip("[]")
-        try:
-            ipaddress.IPv6Address(candidate.split("%", 1)[0])
-        except ValueError:
-            return True
+    # Version and build numbers. Measured 2026-11-24 (RV-024): `ver` printed
+    # "Microsoft Windows [Version 10.0.26300.9457]", the version reached the
+    # model as §DATE_1§, and it told the user the output was cut off. Chrome
+    # 131.0.6778.86 and build 22631.4460 came through as ACCOUNTNUMBER. A
+    # dotted number right after "version"/"build"/"v" or a product name is a
+    # version; so is one with four or more parts that is not an IP address.
+    # A date (12.03.2004, three parts) and a real IP are still scrubbed.
+    # Judged on the whole number token, because the model often tags only
+    # pieces of it ('.0' DATE, '.26300.9457' DOB) and a piece says nothing.
+    # From the digits INSIDE the span: it can carry a bracket or quote with it
+    # ('10.0.26300.9457]' DATE), and then the edges are not the number's.
+    digits = [i for i in range(start, end) if text[i].isdigit()]
+    ts, te = (digits[0], digits[-1] + 1) if digits else (start, end)
+    while ts > 0 and (text[ts - 1].isdigit() or text[ts - 1] in ".vV"):
+        ts -= 1
+    while te < len(text) and (text[te].isdigit() or text[te] == "."):
+        te += 1
+    token = text[ts:te].strip(".")
+    if _VERSION_RE.fullmatch(token) and not _parses_as_ip(token) and (
+            _VERSION_CONTEXT_RE.search(text[max(0, ts - 24):ts])
+            or token.count(".") >= 3):
+        return True
+
+    if label in ("IP", "IPV4", "IPV6") and not _parses_as_ip(stripped):
+        # Only IPV6 had this check. The model's generic IP label had none, and
+        # measured 2026-11-24 (RV-032, a pptxgenjs deck) it took '[0' and '1'
+        # out of `c[0]` / `c[1]`: the model read back `c§IP_1§]`, "fixed" the
+        # bracket, rehydration turned its fix into the original text, and seven
+        # identical rewrites later the turn timed out with no deck. An address
+        # either parses as one or is not an address.
+        return True
 
     if label == "AGE":
         window = text[max(0, start - 40):min(len(text), end + 40)]
@@ -1113,8 +1370,14 @@ def _is_false_positive_by_shape(text: str, start: int, end: int, label: str) -> 
             return True
 
     if label == "NEARBYGPSCOORDINATE":
-        nums = [float(n) for n in _FLOAT_RE.findall(stripped)]
-        if len(nums) < 2:
+        found = _FLOAT_RE.findall(stripped)
+        nums = [float(n) for n in found]
+        # A fix is a lat/lon PAIR, written with decimals. Measured 2026-11-24
+        # (RV-026): `marks = [88, 76, 58, 91, 80]` was scrubbed as a GPS
+        # coordinate, because 88 and 76 are in range; the model read its own
+        # chart script back with the data replaced and spent the turn "fixing"
+        # it. Five whole numbers are a list.
+        if len(nums) != 2 or not any("." in n for n in found):
             return True
         lat, lon = nums[0], nums[1]
         # A real fix is lat/lon in range and not a unit-square pair; [0.5, 0.5]
@@ -1199,7 +1462,7 @@ def _merge_and_gate(text: str, spans: list[dict]) -> list[dict]:
             continue
         span_text = text[s:en].strip().lower()
         if (span_text in _NEVER_SCRUB or span_text in _COUNTRY_NAMES
-                or span_text in _HISTORICAL_POLITY_NAMES):
+                or span_text in _HISTORICAL_POLITY_NAMES or span_text in _LANGUAGE_NAMES):
             continue
         # The gate, applied to the reassembled entity rather than to the
         # subword pieces it was built from.
@@ -1209,8 +1472,46 @@ def _merge_and_gate(text: str, spans: list[dict]) -> list[dict]:
             continue
         if sp["label"] == "CREDITCARDISSUER" and _is_unrecognised_card_issuer(text, s, en):
             continue
+        if sp["label"] == "URL":
+            # Measured 2026-11-24 on a fresh install:
+            # - the span can stop a subword short ("https://github.com/psf/requests"
+            #   reached the model as "§URL_1§s what is this");
+            # - a file path is not a URL, yet "Documents/cua_scn/v8/marks.csv"
+            #   came through as "open §URL_1§ and tell me...", and every
+            #   read-this-file turn failed.
+            # So the whole whitespace-delimited token is judged: scrubbed whole
+            # if it is a URL, left alone if it is not, and never twice.
+            while s > 0 and not text[s - 1].isspace() and text[s - 1] not in "([{<'\"`=":
+                s -= 1
+            # Stop at quotes and angle brackets too: in HTML the URL ends at its
+            # closing quote, and running on to whitespace swallowed `"><style>`.
+            while en < len(text) and not text[en].isspace() and text[en] not in "'\"<>`":
+                en += 1
+            while en > s and text[en - 1] in ".,;:!?)]}>'\"":
+                en -= 1
+            if not _looks_like_url(text[s:en]):
+                continue
+            # Anything already found inside this token is part of the URL:
+            # "my site priya-portfolio.dev/about" had USERNAME 'priya' and a URL
+            # over the same characters, and replacing both corrupted the text.
+            while out and out[-1]["end"] > s:
+                s = min(s, out.pop()["start"])
         out.append({"start": s, "end": en, "label": sp["label"], "text": text[s:en]})
     return out
+
+
+_URL_SCHEME_RE = re.compile(r"^[A-Za-z][\w+.-]*://\S")
+_URL_HOST_RE = re.compile(
+    r"^(?:www\.)?[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|in|io|ai|dev|edu|gov|co|uk|app|me|info|xyz|tv"
+    r"|ly|gg|so|us|ca|au|de|fr|jp|ru|cn|br|it|es|nl|eu|biz|site|online|tech|blog|page|link|cloud"
+    r"|store|shop|news|live|world|wiki)(?::\d+)?(?:[/?#]\S*)?$", re.IGNORECASE)
+
+
+def _looks_like_url(token: str) -> bool:
+    """A scheme (https://, file://, ftp://), or a host on a real top-level
+    domain. "Documents/cua_scn/v8/marks.csv", "src/app.py" and "lecture.pptx"
+    are paths and file names, and stay as written."""
+    return bool(_URL_SCHEME_RE.match(token) or _URL_HOST_RE.match(token))
 
 
 # Labels whose value is ordinary language, where case is how it happened to be

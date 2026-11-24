@@ -581,14 +581,29 @@ def search(query: str, limit: int = 8) -> list[dict]:
     """
     if not query.strip():
         return []
+    like = f"%{query.strip()}%"
+    # The NAME counts too. Measured 2026-11-24 (RV-010): "search my saved files
+    # for that pdf" searched for "dummy.pdf", which is the file's name and not
+    # in its text, and came back empty for a PDF downloaded one turn earlier.
+    # A name match comes first, as its opening chunk.
     rows = db.connect().execute(
         "SELECT c.asset_id, c.ordinal, c.text, a.original_name"
         "  FROM asset_chunks c JOIN assets a ON a.id = c.asset_id"
-        " WHERE c.text LIKE ? AND a.status='ready'"
-        " ORDER BY c.asset_id, c.ordinal LIMIT ?",
-        (f"%{query.strip()}%", limit),
+        " WHERE (c.text LIKE ? OR (a.original_name LIKE ? AND c.ordinal = 0)) AND a.status='ready'"
+        " ORDER BY (a.original_name LIKE ?) DESC, c.asset_id, c.ordinal LIMIT ?",
+        (like, like, like, limit),
     )
-    return [dict(r) for r in rows]
+    found = [dict(r) for r in rows]
+    # A file still being read has no chunks yet, so it matched nothing and was
+    # reported as not there at all. Say it is there, and not ready.
+    pending = db.connect().execute(
+        "SELECT id, original_name, status FROM assets WHERE original_name LIKE ? AND status != 'ready'"
+        " ORDER BY created_at DESC LIMIT ?", (like, limit)).fetchall()
+    for r in pending:
+        found.append({"asset_id": r["id"], "ordinal": 0, "original_name": r["original_name"],
+                      "text": f"(this file is saved but its text is not ready yet: status {r['status']}; "
+                              "try read_asset on it in a moment)"})
+    return found[:limit]
 
 
 # Same vocabulary knowledge/graph.py's own _STOPWORDS uses, replicated here

@@ -15,6 +15,7 @@ from drifting a day apart on screen.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from datetime import date, datetime, timedelta
 
@@ -51,13 +52,93 @@ def parse(value: str | int | float | None, *, field: str = "time") -> datetime |
         try:
             d = date.fromisoformat(text)
         except ValueError as exc:
+            natural = _natural(text, field=field)   # "monday 9am" is ten characters too
+            if natural is not None:
+                return natural
             raise EventError(f"{field} {value!r} isn't a date like 2026-09-15.") from exc
         return datetime(d.year, d.month, d.day).astimezone()
     try:
         dt = datetime.fromisoformat(text.replace(" ", "T", 1))
     except ValueError as exc:
+        natural = _natural(text, field=field)
+        if natural is not None:
+            return natural
         raise EventError(f"{field} {value!r} isn't a date and time like 2026-09-15T15:00.") from exc
     return dt.astimezone()          # a naive time is taken as local; an aware one converted to it
+
+
+# Everyday dates, read here on the user's computer. Measured 2026-11-24
+# (RV-038): with the Privacy Mirror on, "add my dbms viva on friday 28 november
+# at 10am" reached the cloud model as "... on §DATE_1§ at 10am". It cannot turn
+# a placeholder into 2026-11-28, so it passed "§DATE_1§T10:00", which was
+# rehydrated to "friday 28 novemberT10:00" and refused, and the turn ended
+# asking the user for the date twice. Understanding the user's own words here
+# lets the model pass the placeholder through without ever seeing the date.
+_MONTHS = {m: i for i, names in enumerate(
+    [("jan", "january"), ("feb", "february"), ("mar", "march"), ("apr", "april"), ("may",),
+     ("jun", "june"), ("jul", "july"), ("aug", "august"), ("sep", "sept", "september"),
+     ("oct", "october"), ("nov", "november"), ("dec", "december")], 1) for m in names}
+_WEEKDAYS = {d: i for i, names in enumerate(
+    [("mon", "monday"), ("tue", "tues", "tuesday"), ("wed", "wednesday"), ("thu", "thur", "thurs", "thursday"),
+     ("fri", "friday"), ("sat", "saturday"), ("sun", "sunday")]) for d in names}
+_MONTH_ALT = "|".join(sorted(_MONTHS, key=len, reverse=True))
+_TIME_RE = re.compile(r"(?:\bat\s+|t)?(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?\s*$", re.I)
+_DAY_MONTH_RE = re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?({_MONTH_ALT})\.?(?:,?\s+(\d{{4}}))?\b", re.I)
+_MONTH_DAY_RE = re.compile(rf"\b({_MONTH_ALT})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?(?:,?\s+(\d{{4}}))?\b", re.I)
+
+
+def _natural(text: str, *, field: str) -> "datetime | None":
+    """'friday 28 november', '28 nov 2026', 'tomorrow 10am', 'next monday
+    at 7:30 pm' as an aware local datetime, or None if it is none of these."""
+    low = " ".join(text.lower().replace(",", " ").split())
+    hour = minute = None
+    m = _TIME_RE.search(low)
+    if m and (m.group(3) or m.group(2) or low[max(0, m.start()):m.start() + 1] == "t" or " at " in f" {low} "):
+        h, mi, ap = int(m.group(1)), int(m.group(2) or 0), (m.group(3) or "").replace(".", "")
+        if ap == "pm" and h < 12:
+            h += 12
+        if ap == "am" and h == 12:
+            h = 0
+        if h <= 23 and mi <= 59:
+            hour, minute = h, mi
+            low = low[:m.start()].strip()
+    today = local_now().date()
+    day: "date | None" = None
+    dm, md = _DAY_MONTH_RE.search(low), _MONTH_DAY_RE.search(low)
+    if dm or md:
+        d_s, mon_s, y_s = (dm.group(1), dm.group(2), dm.group(3)) if dm else (md.group(2), md.group(1), md.group(3))
+        year = int(y_s) if y_s else today.year
+        try:
+            day = date(year, _MONTHS[mon_s.lower().rstrip(".")], int(d_s))
+        except ValueError as exc:
+            raise EventError(f"{field}: {int(d_s)} {mon_s.title()} doesn't exist. Which date did you mean?") from exc
+        if not y_s and day < today:
+            try:
+                day = day.replace(year=year + 1)
+            except ValueError:
+                pass
+    elif re.search(r"\bday after tomorrow\b", low):
+        day = today + timedelta(days=2)
+    elif re.search(r"\btomorrow\b|\btmrw\b", low):
+        day = today + timedelta(days=1)
+    elif re.search(r"\btoday\b|\btonight\b", low):
+        day = today
+    else:
+        wd = next((_WEEKDAYS[w] for w in re.findall(r"[a-z]+", low) if w in _WEEKDAYS), None)
+        if wd is not None:
+            ahead = (wd - today.weekday()) % 7
+            if re.search(r"\bnext\b", low):
+                ahead = ahead or 7
+            elif ahead == 0:
+                # Today's own weekday means today while the time is still
+                # ahead ("tue 5pm" said on a Tuesday morning), else next week.
+                now = local_now()
+                later_today = hour is not None and (hour, minute or 0) > (now.hour, now.minute)
+                ahead = 0 if later_today else 7
+            day = today + timedelta(days=ahead)
+    if day is None:
+        return None
+    return datetime(day.year, day.month, day.day, hour or 0, minute or 0).astimezone()
 
 
 def _ms(dt: datetime) -> int:
@@ -188,8 +269,13 @@ def in_range(start: datetime, end: datetime, query: str | None = None) -> list[d
     ).fetchall()
     events = [to_dict(r) for r in rows]
     if query:
-        q = query.lower()
-        events = [e for e in events if q in f"{e['title']} {e['location'] or ''} {e['notes'] or ''}".lower()]
+        # Every word of the query, in any order and spelling of the joins:
+        # "stress lab report" finds "Submit stress-lab report".
+        words = re.findall(r"[a-z0-9]+", query.lower())
+        def has_all(e: dict) -> bool:
+            text = set(re.findall(r"[a-z0-9]+", f"{e['title']} {e['location'] or ''} {e['notes'] or ''}".lower()))
+            return all(w in text for w in words)
+        events = [e for e in events if has_all(e)]
     return events
 
 

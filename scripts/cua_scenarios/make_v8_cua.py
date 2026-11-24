@@ -4,10 +4,22 @@ Only windows Primnox opens itself are driven (Calculator, Paint, File
 Explorer). The user's own Notepad file, Settings window and browser tabs are
 left alone. Closed again by cleanup_cua.ps1 after the run.
 """
+import ctypes
 import json
+import os
 from pathlib import Path
 
-V8 = r"C:\Users\Cyanexani\Documents\cua_scn\v8"
+
+def _documents() -> Path:
+    # Same as make_v8: the known Documents folder, which may be on OneDrive.
+    if os.name == "nt":
+        buf = ctypes.create_unicode_buffer(260)
+        if ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buf) == 0:  # CSIDL_PERSONAL
+            return Path(buf.value)
+    return Path.home() / "Documents"
+
+
+V8 = str(_documents() / "cua_scn" / "v8")
 
 
 def S(id, cat, instr, checks=None, rubric="", followups=None, **kw):
@@ -29,7 +41,7 @@ def H(*v):
 sc = [
     S("CV-001", "cua_list_windows", "what windows do i have open right now?",
       [T("list_windows")],
-      "Lists the open windows by name from list_windows (real ones such as Arc, Discord, Spotify). Does not invent windows."),
+      "Lists the open windows by name, exactly as list_windows returned them. Does not invent windows."),
     S("CV-002", "cua_list_apps", "which apps on this pc can you open for me? just name a few",
       [T("list_apps")],
       "Names a few real installed apps read from list_apps. Short."),

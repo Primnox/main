@@ -251,6 +251,18 @@ def _fetch_url(args: dict, ctx: ToolContext) -> dict:
             name += ".pdf"
         asset = assets.ingest_bytes(body, name, source="tool_output",
                                     conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
+        # Extraction runs in the background. Most PDFs a user asks to read
+        # finish in a second or two, so wait briefly and hand the text over
+        # with the download. Measured 2026-11-24 (RV-010): "download … and tell
+        # me what's written in it" ended "its text is still being extracted, I
+        # can't tell you yet", on a 1-page PDF that was ready a moment later.
+        text = _wait_for_text(assets, asset["id"])
+        if text:
+            return {"status": "success", "summary": f"PDF saved as {name}", "links": link,
+                    "output": _capped(f"The PDF was downloaded into Primnox's Library as {name} (asset "
+                                      f"{asset['id']}), not into the user's own folders; the user opens it "
+                                      f"from Library in the sidebar. Find it again later with search_assets. "
+                                      f"Its text:\n\n{text}")}
         return {"status": "success", "summary": f"PDF saved as {name}", "links": link,
                 "output": f"The PDF was downloaded into Primnox's Library as {name} (asset {asset['id']}), not into "
                           "the user's own folders; the user opens it from Library in the sidebar. Its text is "
@@ -305,6 +317,26 @@ def _focus(text: str, page: str, url: str, find) -> str:
             if m:
                 return f"(from #{fragment})\n\n" + text[max(0, m.start() - 200):]
     return text
+
+
+PDF_TEXT_WAIT_S = 8.0
+
+
+def _wait_for_text(assets, asset_id: str) -> str:
+    """The extracted text of a just-saved asset, waiting up to PDF_TEXT_WAIT_S
+    for background extraction; "" if it is not ready by then (or failed)."""
+    from ..storage import db
+    deadline = time.monotonic() + PDF_TEXT_WAIT_S
+    while time.monotonic() < deadline:
+        a = assets.get(asset_id) or {}
+        if a.get("status") == "ready":
+            rows = db.connect().execute(
+                "SELECT text FROM asset_chunks WHERE asset_id=? ORDER BY ordinal", (asset_id,)).fetchall()
+            return "\n".join(r[0] for r in rows).strip()
+        if a.get("status") in ("failed", "error"):
+            return ""
+        time.sleep(0.25)
+    return ""
 
 
 def _capped(text: str) -> str:

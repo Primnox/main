@@ -49,6 +49,18 @@ def _new_conversation(sid: str, incognito: bool = False) -> str:
     return conv.get("id") or conv.get("conversation", {}).get("id")
 
 
+def _history_row(conv_id: str, turn_id: str) -> dict:
+    """An incognito turn is never written to the database, so its status and
+    reply come from the runtime's own state read. Reading only the database,
+    RV-043 (the incognito scenario) sat at "missing" until the timeout on a
+    turn that had long finished (2026-11-24)."""
+    try:
+        hist = R._http("GET", f"/conversations/{conv_id}/history")
+    except Exception:
+        return {}
+    return next((t for t in hist.get("turns") or [] if t.get("turn_id") == turn_id), {})
+
+
 def run_turn(s: dict, conv_id: str, text: str, timeout: float, log: list[str]) -> dict:
     started = time.time()
     turn = R._http("POST", f"/conversations/{conv_id}/turns", {"text": text})
@@ -64,6 +76,8 @@ def run_turn(s: dict, conv_id: str, text: str, timeout: float, log: list[str]) -
                 except Exception as exc:
                     log.append(f"answer failed: {exc}")
         status = R._status(turn_id)
+        if status == "missing":
+            status = _history_row(conv_id, turn_id).get("status") or "missing"
         if status in R.FINAL:
             break
         time.sleep(1.0)
@@ -76,6 +90,11 @@ def run_turn(s: dict, conv_id: str, text: str, timeout: float, log: list[str]) -
     events = R._events(turn_id)
     reply = next(((p.get("assistant_message") or {}).get("text") or ""
                   for k, p in events if k == "turn.completed"), "")
+    if not events:
+        # Incognito: no events to read, and no tool list either, so a no_tool
+        # check passes only because nothing could be observed. Said in the log.
+        reply = ((_history_row(conv_id, turn_id).get("assistant_message") or {}).get("text") or "")
+        log.append("incognito turn: reply read from history; tool calls not observable")
     return {"text": text, "turn_id": turn_id, "status": status, "events": events,
             "reply": reply, "served": R._served_by(turn_id, events),
             "seconds": round(time.time() - started, 1),
@@ -261,11 +280,32 @@ def judge(s: dict, turns: list[dict]) -> tuple[str, str]:
 
 # ── One scenario ──────────────────────────────────────────────────────────────
 
+def _clean_calendar(words: list[str]) -> None:
+    """Delete Primnox (local) calendar events whose title contains any of
+    `words`. A run's leftover "DBMS viva" made the next run's "cancel the viva"
+    ambiguous, and the model rightly asked which one (2026-11-24)."""
+    backend = HERE.parents[1] / "backend"
+    if str(backend) not in sys.path:
+        sys.path.insert(0, str(backend))
+    from datetime import datetime
+    from primnox2 import paths
+    from primnox2.agenda import service as agenda
+    from primnox2.storage import db
+    paths.configure(R.DB.parent)
+    db.configure(R.DB)
+    span = (datetime(2000, 1, 1).astimezone(), datetime(2100, 1, 1).astimezone())
+    for e in agenda.combined(*span, None)["events"]:
+        if e["source"] == "local" and any(w.lower() in e["title"].lower() for w in words):
+            agenda.delete(e["id"])
+
+
 def _prepare(s: dict) -> None:
     if s.get("clean_dir"):
         shutil.rmtree(s["clean_dir"], ignore_errors=True)
     for p in s.get("clean_paths") or []:
         Path(p).unlink(missing_ok=True)
+    if s.get("clean_calendar"):
+        _clean_calendar(s["clean_calendar"])
     R._setup(s)
 
 

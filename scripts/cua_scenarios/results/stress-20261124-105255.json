@@ -1,0 +1,47 @@
+{
+ "started": "20261124-105255",
+ "backend": "http://127.0.0.1:4109",
+ "timeout_s": 300,
+ "sequential": {
+  "total": 50,
+  "completed": 50,
+  "failed": 0,
+  "hung": 0,
+  "errors": 0,
+  "empty_replies": 0,
+  "prompts_answered": 0,
+  "latency": {
+   "n": 50,
+   "p50_s": 6.07,
+   "p95_s": 8.59,
+   "max_s": 9.11
+  }
+ },
+ "recall": {
+  "turn_id": "turn_01a20c0669ec70009f0e91a269769248",
+  "status": "completed",
+  "seconds": 8.6,
+  "expected_any_of": [
+   "norway",
+   "oslo"
+  ],
+  "correct": false,
+  "reply": "The 3rd thing you asked was \"what is 4 plus 7? one word\"."
+ },
+ "parallel": {
+  "total": 10,
+  "completed": 10,
+  "failed": 0,
+  "hung": 0,
+  "errors": 0,
+  "empty_replies": 0,
+  "prompts_answered": 0,
+  "latency": {
+   "n": 10,
+   "p50_s": 5.17,
+   "p95_s": 9.7,
+   "max_s": 9.7
+  }
+ },
+ "failures": []
+}

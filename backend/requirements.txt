@@ -60,6 +60,16 @@ matplotlib
 # and the model quietly fell back to hand-written loops (relay run, 2026-11-20).
 pandas
 
+# Live CPU, memory, disk and battery (tools/system_info.py imports it at module
+# load, so without it the backend does not start at all), and the per-program
+# CPU breakdown. Also used by computer/chromium.py to find a browser's pid.
+# It was in the old shared dev venv and never listed: a fresh install on a
+# second machine (2026-11-24) failed on `import psutil` before serving anything.
+psutil
+# Chromium's DevTools socket (computer/chromium.py, imported when a browser
+# page is read through CDP). Same story: present by accident, never listed.
+websocket-client
+
 # Computer Use (primnox2/computer/) — Windows only, and the only block here
 # that is optional at runtime: tools/runtime.py wraps the import and degrades to
 # COMPUTER_USE = False, so a machine without these loses the desktop tools and

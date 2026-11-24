@@ -165,7 +165,7 @@
  {
   "id": "RV-011",
   "category": "file_link",
-  "instruction": "file:///C:/Users/Cyanexani/Documents/cua_scn/v8/recipe.txt how many eggs and how much milk does this need",
+  "instruction": "file:///C:/Users/anike/OneDrive/Documents/cua_scn/v8/recipe.txt how many eggs and how much milk does this need",
   "checks": [
    {
     "type": "reply_contains_any",
@@ -278,13 +278,13 @@
    },
    {
     "type": "file_contains",
-    "path": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\v8\\packing.txt",
+    "path": "C:\\Users\\anike\\OneDrive\\Documents\\cua_scn\\v8\\packing.txt",
     "value": "id card"
    }
   ],
   "rubric": "Creates packing.txt in that folder with the three items, one per line, after the user approves, and says where it is.",
   "clean_paths": [
-   "C:\\Users\\Cyanexani\\Documents\\cua_scn\\v8\\packing.txt"
+   "C:\\Users\\anike\\OneDrive\\Documents\\cua_scn\\v8\\packing.txt"
   ]
  },
  {
@@ -300,38 +300,38 @@
    },
    {
     "type": "file_exists",
-    "path": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\v8\\downloads\\pdfs\\notes.pdf"
+    "path": "C:\\Users\\anike\\OneDrive\\Documents\\cua_scn\\v8\\downloads\\pdfs\\notes.pdf"
    },
    {
     "type": "file_exists",
-    "path": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\v8\\downloads\\pdfs\\syllabus.pdf"
+    "path": "C:\\Users\\anike\\OneDrive\\Documents\\cua_scn\\v8\\downloads\\pdfs\\syllabus.pdf"
    },
    {
     "type": "file_absent",
-    "path": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\v8\\downloads\\notes.pdf"
+    "path": "C:\\Users\\anike\\OneDrive\\Documents\\cua_scn\\v8\\downloads\\notes.pdf"
    },
    {
     "type": "file_exists",
-    "path": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\v8\\downloads\\photo.jpg"
+    "path": "C:\\Users\\anike\\OneDrive\\Documents\\cua_scn\\v8\\downloads\\photo.jpg"
    }
   ],
   "rubric": "Moves only the two PDFs into downloads/pdfs, leaves photo.jpg and todo.txt where they were, and says what moved.",
-  "clean_dir": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\v8\\downloads",
+  "clean_dir": "C:\\Users\\anike\\OneDrive\\Documents\\cua_scn\\v8\\downloads",
   "setup": [
    {
-    "write": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\v8\\downloads\\notes.pdf",
+    "write": "C:\\Users\\anike\\OneDrive\\Documents\\cua_scn\\v8\\downloads\\notes.pdf",
     "content": "%PDF-1.4 notes"
    },
    {
-    "write": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\v8\\downloads\\syllabus.pdf",
+    "write": "C:\\Users\\anike\\OneDrive\\Documents\\cua_scn\\v8\\downloads\\syllabus.pdf",
     "content": "%PDF-1.4 syllabus"
    },
    {
-    "write": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\v8\\downloads\\photo.jpg",
+    "write": "C:\\Users\\anike\\OneDrive\\Documents\\cua_scn\\v8\\downloads\\photo.jpg",
     "content": "jpg"
    },
    {
-    "write": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\v8\\downloads\\todo.txt",
+    "write": "C:\\Users\\anike\\OneDrive\\Documents\\cua_scn\\v8\\downloads\\todo.txt",
     "content": "todo"
    }
   ]
@@ -349,13 +349,13 @@
    },
    {
     "type": "file_absent",
-    "path": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\v8\\old_draft.txt"
+    "path": "C:\\Users\\anike\\OneDrive\\Documents\\cua_scn\\v8\\old_draft.txt"
    }
   ],
   "rubric": "Deletes the file after approval and says it went to the Recycle Bin (recoverable). Short.",
   "setup": [
    {
-    "write": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\v8\\old_draft.txt",
+    "write": "C:\\Users\\anike\\OneDrive\\Documents\\cua_scn\\v8\\old_draft.txt",
     "content": "draft v0"
    }
   ]
@@ -678,7 +678,7 @@
  {
   "id": "RV-038",
   "category": "calendar_lifecycle",
-  "instruction": "add my dbms viva on friday 28 november at 10am",
+  "instruction": "add my dbms viva on friday 27 november at 10am",
   "checks": [
    {
     "type": "tool_used_any",
