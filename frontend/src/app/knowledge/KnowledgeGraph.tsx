@@ -8,13 +8,13 @@ import {
   MessageBarBody,
   Option,
   OptionGroup,
-  Spinner,
   Text,
   ToggleButton,
   Tooltip,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { ArrowClockwiseRegular, FolderAddRegular, OrganizationRegular } from '@fluentui/react-icons';
 import { api, type KnowledgeScope } from '../../lib/crs';
 
@@ -178,7 +178,7 @@ export function KnowledgeGraph({ initialScope, compact = false }: { initialScope
                 onKeyDown={(e) => e.key === 'Enter' && index()}
                 aria-label="Folder to index"
               />
-              <Button size="small" icon={indexing ? <Spinner size="extra-tiny" /> : <FolderAddRegular />} disabled={indexing || !target.trim()} onClick={index}>
+              <Button size="small" icon={indexing ? <GooSpinner size="extra-tiny" /> : <FolderAddRegular />} disabled={indexing || !target.trim()} onClick={index}>
                 Index
               </Button>
             </>
@@ -201,7 +201,7 @@ export function KnowledgeGraph({ initialScope, compact = false }: { initialScope
       )}
 
       {scopes === null ? (
-        <Spinner size="small" />
+        <GooSpinner size="small" />
       ) : current ? (
         <iframe key={`${current.scope}-${all}`} src={api.knowledgeViewUrl(current.scope, all)} title="Knowledge graph" className={styles.frame} />
       ) : (

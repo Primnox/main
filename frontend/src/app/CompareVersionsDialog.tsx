@@ -10,12 +10,11 @@ import {
   DialogTitle,
   MessageBar,
   MessageBarBody,
-  Spinner,
   makeStyles,
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { diffLines, diffStats } from '@primnox/ui';
+import { diffLines, diffStats, GooSpinner } from '@primnox/ui';
 import { api } from '../lib/crs';
 
 const useStyles = makeStyles({
@@ -123,7 +122,7 @@ export function CompareVersionsDialog({
                 <MessageBarBody>{error}</MessageBarBody>
               </MessageBar>
             )}
-            {!before && !error && <Spinner size="tiny" />}
+            {!before && !error && <GooSpinner size="tiny" />}
             {changed && (
               <Caption1 className={styles.stats}>
                 Restoring adds {totals.added} line{totals.added === 1 ? '' : 's'} and removes {totals.removed}

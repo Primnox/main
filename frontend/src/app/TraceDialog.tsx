@@ -9,12 +9,12 @@ import {
   DialogContent,
   DialogSurface,
   DialogTitle,
-  Spinner,
   Tab,
   TabList,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { CopyRegular } from '@fluentui/react-icons';
 import { api } from '../lib/crs';
 
@@ -92,7 +92,7 @@ export function TraceDialog({ turnId, onClose }: { turnId: string | null; onClos
                 "Record trace" on a reply while it is still running.
               </Caption1>
             ) : !trace ? (
-              <Spinner size="tiny" />
+              <GooSpinner size="tiny" />
             ) : (
               <>
                 <TabList size="small" selectedValue={view} onTabSelect={(_, d) => setView(d.value as 'timeline' | 'raw')}>

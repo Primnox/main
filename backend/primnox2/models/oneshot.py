@@ -1,4 +1,4 @@
-"""One structured call to the LOCAL model: a JSON object, or a reason there isn't one.
+"""One structured call to a model: a JSON object, or a reason there isn't one.
 
 Chat streams; planning a lesson, grading an answer or judging a reply wants a
 single JSON object back. This sends Ollama's native `/api/chat` the schema as
@@ -8,8 +8,12 @@ budget before any JSON appears), and the context size Primnox uses for chat.
 Two things it does not trust. The `format` constraint narrows what the model
 writes but is not proof: output is parsed, unwrapped from a code fence if the
 model added one, and on failure the model is asked once to send valid JSON.
-And it is local only. These calls carry the learner's own material, so with
-no local model there is no call, rather than a quiet hop to a cloud provider.
+And by default it is local only: with no local model there is no call,
+rather than a quiet hop to a cloud provider. Study opts out of that
+(`complete_json_any`, the owner's call): a lesson is planned on whatever model
+is active, and a cloud one is reached through the gateway like a chat reply,
+so failover and the Privacy Mirror apply to it too. A local model still gets
+the native Ollama call, with the schema enforced as `format`.
 
 Errors come back as values (`JsonResult.error`), never as exceptions: a
 caller deciding between "repair", "fall back" and "give up" needs to branch
@@ -113,12 +117,25 @@ def _target(model: str | None, base_url: str | None) -> tuple[str, str] | str:
     return root, model
 
 
+def active_is_local() -> bool:
+    """Whether the active model runs on this PC (an Ollama-style local engine)."""
+    return not isinstance(_target(None, None), str)
+
+
+def complete_json_any(messages: list[dict], schema: dict, **kw) -> JsonResult:
+    """complete_json on the active model wherever it runs: Study's calls."""
+    return complete_json(messages, schema, allow_cloud=True, **kw)
+
+
 def complete_json(messages: list[dict], schema: dict, *, model: str | None = None,
                   base_url: str | None = None, max_tokens: int = 1024,
                   timeout_s: float = 180.0,
-                  post: Callable[[str, dict, float], dict] | None = None) -> JsonResult:
+                  post: Callable[[str, dict, float], dict] | None = None,
+                  allow_cloud: bool = False) -> JsonResult:
     started = time.monotonic()
     target = _target(model, base_url)
+    if allow_cloud and target == CLOUD_IS_ACTIVE:
+        return _complete_json_cloud(messages, schema, started)
     if isinstance(target, str):
         return JsonResult(None, target, "", 0, 0, model)
     root, model = target
@@ -148,6 +165,41 @@ def complete_json(messages: list[dict], schema: dict, *, model: str | None = Non
             return JsonResult(data, None, raw, attempt, _ms(started), model)
         payload = {**payload, "messages": list(messages) + [
             {"role": "assistant", "content": raw}, {"role": "user", "content": REPAIR_PROMPT}]}
+    return JsonResult(None, "The model's answer wasn't valid JSON, even after one repair.",
+                      raw, 2, _ms(started), model)
+
+
+def _with_instruction(messages: list[dict], instruction: str) -> list[dict]:
+    """The messages with `instruction` added to the system prompt."""
+    out = [dict(m) for m in messages]
+    if out and out[0].get("role") == "system" and isinstance(out[0].get("content"), str):
+        out[0]["content"] = f"{out[0]['content']}\n\n{instruction}"
+        return out
+    return [{"role": "system", "content": instruction}, *out]
+
+
+def _complete_json_cloud(messages: list[dict], schema: dict, started: float) -> JsonResult:
+    """The active cloud model, through the gateway (failover, health, Privacy Mirror).
+
+    A cloud API has no `format` to hold it to the schema, so the schema goes in
+    the prompt; the reply is parsed and repaired exactly as Ollama's is.
+    """
+    _, model = gateway.active_provider()
+    msgs = _with_instruction(messages, (
+        "Reply with only one JSON object that matches this JSON Schema: no prose before "
+        "or after it, no code fence.\n" + json.dumps(schema, separators=(",", ":"))))
+    raw = ""
+    for attempt in (1, 2):
+        try:
+            raw = "".join(gateway.stream_completion(msgs))
+        except Exception as e:  # noqa: BLE001 — errors are values here, as for Ollama
+            return JsonResult(None, f"The model didn't answer: {e}.", raw, attempt,
+                              _ms(started), model)
+        data = _parse(raw)
+        if data is not None:
+            return JsonResult(data, None, raw, attempt, _ms(started), model)
+        msgs = msgs + [{"role": "assistant", "content": raw},
+                       {"role": "user", "content": REPAIR_PROMPT}]
     return JsonResult(None, "The model's answer wasn't valid JSON, even after one repair.",
                       raw, 2, _ms(started), model)
 

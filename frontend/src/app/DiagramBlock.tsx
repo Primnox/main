@@ -8,7 +8,6 @@ import {
   DialogContent,
   DialogSurface,
   DialogTitle,
-  Spinner,
   ToggleButton,
   Tooltip,
   makeStyles,
@@ -23,7 +22,7 @@ import {
   FullScreenMaximize20Regular,
   Organization20Regular,
 } from '@fluentui/react-icons';
-import { useThemeMode } from '@primnox/ui';
+import { useThemeMode, GooSpinner } from '@primnox/ui';
 import { api } from '../lib/crs';
 
 const useStyles = makeStyles({
@@ -245,7 +244,7 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
         <div className={styles.canvas} dangerouslySetInnerHTML={{ __html: drawn }} />
       ) : (
         <div className={styles.canvas}>
-          <Spinner size="tiny" label="Drawing…" />
+          <GooSpinner size="tiny" label="Drawing…" />
         </div>
       )}
 

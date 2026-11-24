@@ -10,13 +10,13 @@ import {
   Option,
   Radio,
   RadioGroup,
-  Spinner,
   Switch,
   Text,
   Title2,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { api, type SettingsDescription } from '../../lib/crs';
 import { Section, useSettingsStyles } from './shared';
 
@@ -128,7 +128,7 @@ export function AdvancedTab() {
             <MessageBarBody>{note.text}</MessageBarBody>
           </MessageBar>
         ) : (
-          <Spinner size="small" />
+          <GooSpinner size="small" />
         )}
       </>
     );

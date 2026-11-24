@@ -116,7 +116,7 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
     <div className={styles.root}>
       <div className={styles.header}>
         <Title2>Projects</Title2>
-        <Button appearance="primary" icon={<AddRegular />} onClick={() => setCreating(true)}>
+        <Button className="pnx-jelly" appearance="primary" icon={<AddRegular />} onClick={() => setCreating(true)}>
           New project
         </Button>
       </div>
@@ -131,7 +131,7 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
       {folders.length === 0 ? (
         <div className={styles.empty}>No projects yet.</div>
       ) : (
-        <div className={styles.grid}>
+        <div className={`pnx-stagger ${styles.grid}`}>
           {folders.map((f) => {
             const members = byFolder.get(f.id) ?? [];
             const last = members.reduce((m, c) => Math.max(m, c.updated_at ?? 0), 0);

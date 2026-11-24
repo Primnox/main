@@ -11,12 +11,12 @@ import {
   MenuTrigger,
   MessageBar,
   MessageBarBody,
-  Spinner,
   Tooltip,
   makeStyles,
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { ArrowCounterclockwiseRegular, ArrowDownloadRegular, DocumentTextRegular, OpenRegular } from '@fluentui/react-icons';
 import { api } from '../lib/crs';
 import { CompareVersionsDialog } from './CompareVersionsDialog';
@@ -209,7 +209,7 @@ export function CanvasBlock({
 
       {!ws && !error ? (
         <div className={styles.loading}>
-          <Spinner size="tiny" />
+          <GooSpinner size="tiny" />
           <Caption1>Opening…</Caption1>
         </div>
       ) : (

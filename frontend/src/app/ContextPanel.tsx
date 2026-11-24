@@ -12,7 +12,6 @@ import {
   MessageBar,
   MessageBarBody,
   MessageBarTitle,
-  Spinner,
   Tab,
   TabList,
   Text,
@@ -28,7 +27,7 @@ import {
   GlobeSearchRegular,
   OrganizationRegular,
 } from '@fluentui/react-icons';
-import { fileKindLabel, type OutlineItem } from '@primnox/ui';
+import { fileKindLabel, type OutlineItem, GooSpinner } from '@primnox/ui';
 import { api, type Contradiction, type MemoryRow } from '../lib/crs';
 import { KnowledgeGraph } from './knowledge/KnowledgeGraph';
 import { fileIcon } from './fileIcons';
@@ -371,7 +370,7 @@ export function ContextPanel({
         {tab === 'Memory' && (
           <>
             <Text className={styles.sectionLabel}>What Primnox remembers</Text>
-            {memories === null && <Spinner size="tiny" />}
+            {memories === null && <GooSpinner size="tiny" />}
             {memoryError && <Text className={styles.empty}>Couldn't read memory.</Text>}
             {memories?.length === 0 && !memoryError && <Text className={styles.empty}>Nothing remembered yet.</Text>}
             {memories?.slice(0, MEMORY_PREVIEW).map((m) => (

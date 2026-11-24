@@ -10,11 +10,11 @@ import {
   DialogTitle,
   MessageBar,
   MessageBarBody,
-  Spinner,
   Text,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { api } from '../lib/crs';
 
 const useStyles = makeStyles({
@@ -103,7 +103,7 @@ export function ArchivedChatsDialog({
               </MessageBar>
             )}
             {rows === null ? (
-              <Spinner size="tiny" />
+              <GooSpinner size="tiny" />
             ) : rows.length === 0 ? (
               <Caption1 className={styles.sub}>Nothing archived. Archive a chat from its menu to hide it without deleting it.</Caption1>
             ) : (

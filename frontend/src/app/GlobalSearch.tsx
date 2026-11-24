@@ -6,14 +6,13 @@ import {
   DialogSurface,
   DialogTitle,
   SearchBox,
-  Spinner,
   Text,
   makeStyles,
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
 import { BrainCircuitRegular, ChatRegular, DocumentTextRegular, FolderRegular } from '@fluentui/react-icons';
-import { fileKindLabel } from '@primnox/ui';
+import { fileKindLabel, GooSpinner } from '@primnox/ui';
 import { api, type AssetRow, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
 import { fileIcon } from './fileIcons';
@@ -285,7 +284,7 @@ export function GlobalSearch({
                 <div className={styles.results} id={listId} role="listbox" aria-label="Results">
                   {groups.length === 0 &&
                     (searchingMemory ? (
-                      <Spinner size="tiny" />
+                      <GooSpinner size="tiny" />
                     ) : (
                       <Text className={styles.empty}>No matches for "{query}"</Text>
                     ))}

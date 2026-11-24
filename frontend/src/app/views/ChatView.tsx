@@ -7,7 +7,6 @@ import {
   MessageBarActions,
   MessageBarBody,
   MessageBarTitle,
-  Spinner,
   Tag,
   TagGroup,
   Textarea,
@@ -17,7 +16,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, CheckmarkRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
-import { STATUS_COPY, formatElapsed, useElapsed } from '@primnox/ui';
+import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner } from '@primnox/ui';
 
 import { api, type ConversationState } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
@@ -56,6 +55,12 @@ import {
    looked exactly like a hung one. Same rule as TurnBlock's LiveStatus in
    packages/ui: the number carries the information, and only the word is
    announced. */
+/* A turn sent in the last few seconds springs in (styles/motion.css); the
+   history of a chat being opened does not, or every chat you switched to
+   would arrive as a cascade of bubbles. */
+const FRESH_MS = 8000;
+const isFresh = (createdAt: number) => createdAt > 0 && Date.now() - createdAt < FRESH_MS;
+
 function PendingStatus({ status, since, waitingAhead = 0 }: { status: string; since: number; waitingAhead?: number }) {
   const styles = useStyles();
   const seconds = useElapsed(since, true);
@@ -67,7 +72,7 @@ function PendingStatus({ status, since, waitingAhead = 0 }: { status: string; si
     : `${STATUS_COPY[status] ?? 'Working'}…`;
   return (
     <div className={styles.pending}>
-      <Spinner size="tiny" />
+      <GooSpinner size="tiny" />
       <Caption1 aria-live="polite">{label}</Caption1>
       {seconds > 0 && (
         <Caption1 aria-hidden="true" className={styles.elapsed}>{formatElapsed(seconds)}</Caption1>
@@ -806,7 +811,7 @@ export function ChatView({
                   className={a.status === 'failed' ? styles.failedTag : undefined}
                   media={
                     a.status === 'uploading' ? (
-                      <Spinner size="extra-tiny" />
+                      <GooSpinner size="extra-tiny" />
                     ) : a.status === 'failed' ? (
                       <WarningRegular />
                     ) : (
@@ -966,7 +971,7 @@ export function ChatView({
           {state.turns.map((t) => (
             <div key={t.id} className={styles.turn}>
               <div className={styles.userRow}>
-                <div className={styles.userBubble}>
+                <div className={mergeClasses(styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
                   <span className={styles.speaker}>You:</span>
                   <Body1 className={styles.userText} dir="auto">
                     {t.userText}
@@ -978,7 +983,7 @@ export function ChatView({
                   is still running used to show nothing under it, so waiting
                   behind the other reply looked like being ignored. It now
                   says "Queued…" and counts, until it starts. */}
-              <div>
+              <div className={isFresh(t.createdAt) ? 'pnx-reply-in' : undefined}>
                 <div className={styles.assistantBody}>
                   <span className={styles.speaker}>Primnox:</span>
 

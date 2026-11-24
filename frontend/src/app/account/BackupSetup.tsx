@@ -6,11 +6,11 @@ import {
   MessageBar,
   MessageBarBody,
   MessageBarTitle,
-  Spinner,
   Title2,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { OpenRegular } from '@fluentui/react-icons';
 import { ApiError, api, friendlyError } from '../../lib/crs';
 import { useAccount } from './context';
@@ -246,7 +246,7 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
       {step === 'working' && (
         <>
           <div className={styles.working} role="status">
-            <Spinner size="small" />
+            <GooSpinner size="small" />
             <Body1>Setting up your backup…</Body1>
           </div>
           {/* GitHub can take a long time, or never answer. On first run this

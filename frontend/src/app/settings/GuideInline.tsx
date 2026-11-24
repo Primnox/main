@@ -5,10 +5,10 @@ import {
   AccordionItem,
   AccordionPanel,
   Caption1,
-  Spinner,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { BookQuestionMarkRegular } from '@fluentui/react-icons';
 import { api, type Guide } from '../../lib/crs';
 import { MarkdownMessage } from '../MarkdownMessage';
@@ -73,7 +73,7 @@ export function GuideInline({ slug, label }: { slug: string; label: string }) {
             // top-level title is dropped rather than printed twice.
             <MarkdownMessage text={guide.body.replace(/^#\s[^\n]*\n/, '')} />
           ) : (
-            <Spinner size="tiny" />
+            <GooSpinner size="tiny" />
           )}
         </AccordionPanel>
       </AccordionItem>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Body1, Button, Caption1, Link, MessageBar, MessageBarBody, Spinner, makeStyles, tokens } from '@fluentui/react-components';
+import { Body1, Button, Caption1, Link, MessageBar, MessageBarBody, makeStyles, tokens } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { CheckmarkRegular, CopyRegular, OpenRegular } from '@fluentui/react-icons';
 import { api, friendlyError, type Account } from '../../lib/crs';
 import { COPY_FEEDBACK_MS } from './context';
@@ -93,7 +94,7 @@ export function DeviceCodePanel({ account, onChange }: { account: Account; onCha
         — open it on any device if it didn't open here.
       </Caption1>
       <div className={styles.waiting} role="status">
-        <Spinner size="tiny" />
+        <GooSpinner size="tiny" />
         <Caption1>Waiting for you to approve on GitHub…</Caption1>
       </div>
       {error && (

@@ -4,13 +4,13 @@ import {
   Button,
   Caption1,
   Card,
-  Spinner,
   Text,
   Tooltip,
   makeStyles,
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { ArrowClockwiseRegular, ArrowCounterclockwiseRegular, ShieldErrorRegular } from '@fluentui/react-icons';
 import { api, type Circuit, type ModelHealth, type RouteStep } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
@@ -102,7 +102,7 @@ export function RoutingSection({ refreshKey }: { refreshKey: number }) {
       }
     >
       {failed && <Caption1 className={s.sub}>The backend didn't answer. Routing state lives in memory, so it's empty until something is sent.</Caption1>}
-      {!data && !failed && <Spinner size="tiny" />}
+      {!data && !failed && <GooSpinner size="tiny" />}
       {chainError && <Caption1 className={s.bad}>{chainError}</Caption1>}
       {data && chain.length === 0 && !chainError && <Caption1 className={s.sub}>Nothing configured to route to yet.</Caption1>}
 

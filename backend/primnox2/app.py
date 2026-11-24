@@ -19,6 +19,7 @@ import threading
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -597,8 +598,11 @@ async def usage_summary(since: int | None = None, session: bool = False,
                         conversation_id: str | None = None) -> dict:
     """Tokens, replies and known cost, by model and by chat (chat/usage.py).
     `session` counts from when this backend started."""
-    return usage_stats.summary(since=usage_stats.STARTED_AT if session else since,
-                               conversation_id=conversation_id)
+    # Off the event loop: the summary asks Ollama what is installed (see
+    # _profiles_view).
+    return await run_in_threadpool(
+        usage_stats.summary, since=usage_stats.STARTED_AT if session else since,
+        conversation_id=conversation_id)
 
 
 @app.get("/search")
@@ -1395,9 +1399,19 @@ app.include_router(_coding_router)
 
 
 # ── Model profiles ───────────────────────────────────────────────────────────
+# Everything here that can touch the network runs in a worker thread.
+# describe() asks Ollama whether it is running, and on Windows a refused
+# loopback connection takes about 2 s to come back; called on the event loop
+# it held up every other request for that long (Study's lesson list, 3 ms on
+# its own, waited the full 2 s behind it). Discovery and the connection tests
+# call providers, which can take far longer.
+async def _profiles_view() -> dict:
+    return await run_in_threadpool(model_profiles.describe)
+
+
 @app.get("/models")
 async def list_model_profiles() -> dict:
-    return model_profiles.describe()
+    return await _profiles_view()
 
 
 @app.post("/models")
@@ -1409,7 +1423,7 @@ async def save_model_profile(request: Request) -> dict:
         raise HTTPException(status_code=400, detail=str(exc))
     if body.get("activate"):
         model_profiles.activate(body["name"])
-    return model_profiles.describe()
+    return await _profiles_view()
 
 
 @app.post("/models/{name}/model")
@@ -1422,7 +1436,7 @@ async def choose_model(name: str, request: Request) -> dict:
         model_profiles.use_model(name, model)
     except KeyError:
         raise HTTPException(status_code=404, detail=name)
-    return model_profiles.describe()
+    return await _profiles_view()
 
 
 @app.post("/models/{name}/discover")
@@ -1430,10 +1444,10 @@ async def discover_models(name: str) -> dict:
     """Ask the provider what it offers. Ollama natively, everyone else through
     the OpenAI-compatible /v1/models."""
     try:
-        found = model_profiles.discover(name)
+        found = await run_in_threadpool(model_profiles.discover, name)
     except KeyError:
         raise HTTPException(status_code=404, detail=name)
-    return {"found": found, **model_profiles.describe()}
+    return {"found": found, **(await _profiles_view())}
 
 
 @app.post("/models/{name}/activate")
@@ -1442,14 +1456,14 @@ async def activate_model_profile(name: str) -> dict:
         model_profiles.activate(name)
     except KeyError:
         raise HTTPException(status_code=404, detail=name)
-    return model_profiles.describe()
+    return await _profiles_view()
 
 
 @app.delete("/models/{name}")
 async def delete_model_profile(name: str) -> dict:
     if not model_profiles.delete(name):
         raise HTTPException(status_code=404, detail=name)
-    return model_profiles.describe()
+    return await _profiles_view()
 
 
 # ── Does it actually work? ───────────────────────────────────────────────────
@@ -1464,7 +1478,7 @@ async def test_model_profile(name: str) -> dict:
     from .settings import connections
 
     try:
-        return connections.test_profile(name)
+        return await run_in_threadpool(connections.test_profile, name)
     except KeyError:
         raise HTTPException(status_code=404, detail=name)
 
@@ -1479,21 +1493,22 @@ async def test_model_candidate(request: Request) -> dict:
     from .settings import connections
 
     body = await _json(request)
-    return connections.test_candidate(
-        str(body.get("base_url") or ""), str(body.get("api_key") or ""))
+    return await run_in_threadpool(
+        connections.test_candidate, str(body.get("base_url") or ""), str(body.get("api_key") or ""))
 
 
 @app.post("/models/test-all")
 async def test_all_model_profiles() -> dict:
     from .settings import connections
 
-    return {"results": connections.test_all()}
+    return {"results": await run_in_threadpool(connections.test_all)}
 
 
 @app.post("/models/discover-all")
 async def discover_all_models() -> dict:
     """Refresh every saved profile's model list in one pass."""
-    return {"found": model_profiles.discover_all(), **model_profiles.describe()}
+    found = await run_in_threadpool(model_profiles.discover_all)
+    return {"found": found, **(await _profiles_view())}
 
 
 # ── Portability ──────────────────────────────────────────────────────────────
@@ -1511,7 +1526,7 @@ async def import_model_profiles(request: Request) -> dict:
         result = model_profiles.import_profiles(body)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    return {**result, **model_profiles.describe()}
+    return {**result, **(await _profiles_view())}
 
 
 # ── The user's own annotations ───────────────────────────────────────────────

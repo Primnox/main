@@ -298,7 +298,7 @@ def create(topic: str, *, depth: str = "beginner", style: str = "whiteboard",
     key = match_built_in(topic)
     if quick and key is None:
         raise LessonError("There's no built-in lesson for that topic. Turn off Quick to have "
-                          "your local model write one.")
+                          "the model write one.")
 
     lesson_id = new_id("ls")
     ts = service.now_ms()
@@ -396,20 +396,20 @@ def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = 
                                             "material": sources}))
             return
         key = match_built_in(topic)
-        # No local model to call is a setting to change, said on its own; the
+        # No model to call is a setting to change, said on its own; a local
         # model failing is when "check that Ollama is running" helps.
         setup = out["reason"] in oneshot.SETUP_ERRORS
+        check = " Check that Ollama is running, then try again." if oneshot.active_is_local() else " Try again."
         if key is not None:
             _finish_built_in(lesson_id, key, depth, status="fallback",
                              reason=(f"{out['reason']} Until then, this is the built-in lesson."
                                      if setup else
-                                     f"Your local model couldn't write this lesson "
+                                     f"The model couldn't write this lesson "
                                      f"({out['reason']}), so this is the built-in one."))
         else:
             _update(lesson_id, status="failed",
                     reason=(out["reason"] if setup else
-                            f"Your local model couldn't write this lesson ({out['reason']}). "
-                            f"Check that Ollama is running, then try again."))
+                            f"The model couldn't write this lesson ({out['reason']}).{check}"))
     except Exception as exc:
         log.exception("lesson %s failed", lesson_id)
         _update(lesson_id, status="failed", reason=f"Something went wrong writing this lesson ({exc}).")

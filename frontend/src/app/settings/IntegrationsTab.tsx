@@ -16,7 +16,6 @@ import {
   Link,
   MessageBar,
   MessageBarBody,
-  Spinner,
   Switch,
   Text,
   Title2,
@@ -24,6 +23,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { ChatMultipleRegular, GlobeRegular, LockClosedRegular } from '@fluentui/react-icons';
 import { api, type Integration } from '../../lib/crs';
 import { StatusDot, useSettingsStyles } from './shared';
@@ -144,7 +144,7 @@ export function IntegrationsTab() {
           <MessageBarBody>Couldn't load integrations: {loadError}</MessageBarBody>
         </MessageBar>
       )}
-      {items === null && <Spinner size="small" />}
+      {items === null && <GooSpinner size="small" />}
 
       <div className={styles.list}>
         {items?.map((it) => {
@@ -182,7 +182,7 @@ export function IntegrationsTab() {
                 <Caption1 className={styles.toolNames}>{it.tools.map((t) => t.name).join(' · ')}</Caption1>
               </div>
               <div className={s.cardActions}>
-                {busy === it.id && <Spinner size="tiny" />}
+                {busy === it.id && <GooSpinner size="tiny" />}
                 {isWeb ? (
                   <>
                     <Button size="small" appearance="subtle" onClick={() => setConnecting(it)} disabled={!it.connected}>
@@ -375,7 +375,7 @@ function ConnectDialog({
                 <MessageBar intent="info" layout="multiline">
                   <MessageBarBody>
                     <span className={styles.waiting}>
-                      <Spinner size="tiny" /> Finish signing in in your browser. If it didn't open,{' '}
+                      <GooSpinner size="tiny" /> Finish signing in in your browser. If it didn't open,{' '}
                       <Link href={authUrl} target="_blank" rel="noreferrer">
                         open the Google sign-in page
                       </Link>

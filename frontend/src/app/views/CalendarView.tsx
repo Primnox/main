@@ -14,7 +14,6 @@ import {
   Link,
   MessageBar,
   MessageBarBody,
-  Spinner,
   Switch,
   Text,
   Textarea,
@@ -25,6 +24,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import {
   AddRegular,
   CalendarLtrRegular,
@@ -261,12 +261,12 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
             <Button appearance="subtle" icon={<ChevronRightRegular />} onClick={() => move(1)} />
           </Tooltip>
           <Title2 className={styles.label}>{label}</Title2>
-          {events === null && <Spinner size="tiny" />}
+          {events === null && <GooSpinner size="tiny" />}
           <div className={styles.spacer} />
           <Button appearance="outline" onClick={goToday}>
             Today
           </Button>
-          <Button appearance="primary" icon={<AddRegular />} onClick={() => setEditing({ event: null, day: selected })}>
+          <Button className="pnx-jelly" appearance="primary" icon={<AddRegular />} onClick={() => setEditing({ event: null, day: selected })}>
             New event
           </Button>
         </div>
@@ -336,7 +336,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
         </div>
       </div>
 
-      <aside className={styles.side} aria-label="Selected day">
+      <aside className={`pnx-stagger ${styles.side}`} aria-label="Selected day">
         <div className={styles.sideHead}>
           <Title3>{dayFmt.format(selected)}</Title3>
           <Tooltip content="Add an event on this day" relationship="label">

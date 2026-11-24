@@ -7,13 +7,13 @@ import {
   Popover,
   PopoverSurface,
   PopoverTrigger,
-  Spinner,
   Text,
   Tooltip,
   makeStyles,
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { DataUsage16Regular } from '@fluentui/react-icons';
 import { api, friendlyError, type UsageCounts, type UsageModel, type UsageSummary } from '../lib/crs';
 
@@ -329,7 +329,7 @@ export function UsageButton({ onOpenConversation }: { onOpenConversation?: (id: 
         {error ? (
           <Caption1 className={styles.empty}>{error}</Caption1>
         ) : summary === null ? (
-          <Spinner size="tiny" className={styles.empty} />
+          <GooSpinner size="tiny" className={styles.empty} />
         ) : (
           <UsageView
             summary={summary}

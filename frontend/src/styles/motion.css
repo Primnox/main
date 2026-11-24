@@ -1,0 +1,167 @@
+/* Motion, after Paydrop (Cyanexani/paydrop, src/app/globals.css): things
+ * arrive on a spring rather than appearing, loaders are liquid, and a screen
+ * lifts in when you go to it. Every screen gets it from here, not from its
+ * own styles: the page lift is one wrapper in App.tsx, the button press is
+ * every Fluent button, and lists opt in with one class.
+ *
+ * The curves are Paydrop's. `spring` and `pop` overshoot (y > 1), which is
+ * what reads as fluid; `out` is the plain settle used for anything large,
+ * where overshoot would look like the layout jumping.
+ *
+ * Nothing here moves for someone who has asked for less motion (last block). */
+:root {
+  --pnx-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --pnx-ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --pnx-ease-pop: cubic-bezier(0.3, 1.6, 0.5, 1);
+  --pnx-ease-bubble: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  --pnx-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ── Screens ────────────────────────────────────────────────────────────────
+   A screen blurs up into place when you open it (Paydrop's page-in). Short
+   and without overshoot: it is the whole window moving. */
+.pnx-page {
+  animation: pnx-page-in 380ms var(--pnx-ease-out) both;
+}
+@keyframes pnx-page-in {
+  from { opacity: 0; filter: blur(6px); transform: translateY(14px); }
+}
+
+/* ── Lists and cards ────────────────────────────────────────────────────────
+   Children of a `.pnx-stagger` container rise in one after another. Only on
+   first appearance: a row added later rises on its own, rows already there
+   stay still. The delay stops growing after the twelfth row, so a long list
+   is not still arriving a second later. */
+.pnx-stagger > * {
+  animation: pnx-rise 520ms var(--pnx-ease-out) both;
+  animation-delay: 360ms;
+}
+.pnx-stagger > :nth-child(1) { animation-delay: 0ms; }
+.pnx-stagger > :nth-child(2) { animation-delay: 30ms; }
+.pnx-stagger > :nth-child(3) { animation-delay: 60ms; }
+.pnx-stagger > :nth-child(4) { animation-delay: 90ms; }
+.pnx-stagger > :nth-child(5) { animation-delay: 120ms; }
+.pnx-stagger > :nth-child(6) { animation-delay: 150ms; }
+.pnx-stagger > :nth-child(7) { animation-delay: 180ms; }
+.pnx-stagger > :nth-child(8) { animation-delay: 210ms; }
+.pnx-stagger > :nth-child(9) { animation-delay: 240ms; }
+.pnx-stagger > :nth-child(10) { animation-delay: 270ms; }
+.pnx-stagger > :nth-child(11) { animation-delay: 300ms; }
+.pnx-stagger > :nth-child(12) { animation-delay: 330ms; }
+@keyframes pnx-rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+/* ── Chat ───────────────────────────────────────────────────────────────────
+   Your message springs out of the composer's corner; the reply settles in
+   under it. Applied to new turns only (ChatView), not to a whole history
+   being opened. */
+.pnx-bubble-in {
+  animation: pnx-bubble-in 480ms var(--pnx-ease-bubble) both;
+  transform-origin: var(--pnx-origin, right bottom);
+}
+@keyframes pnx-bubble-in {
+  from { opacity: 0; transform: scale(0.85) translateY(10px); }
+}
+.pnx-reply-in {
+  animation: pnx-rise 460ms var(--pnx-ease-out) 120ms both;
+}
+/* Steps of a running task (Code) rise as each one arrives, without the
+   list's stagger: a step that waited 300ms to show would look like lag. */
+.pnx-flow > * {
+  animation: pnx-rise 380ms var(--pnx-ease-out) both;
+}
+
+/* Small things that appear: badges, chips, a status dot. */
+.pnx-pop {
+  animation: pnx-pop 460ms var(--pnx-ease-pop) both;
+}
+@keyframes pnx-pop {
+  from { transform: scale(0); }
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────────
+   Every button squishes under the pointer and springs back (Paydrop's
+   `.jelly:active`). Fluent's own background/border/colour fade is restated
+   because `transition` is one property: setting it for `scale` alone would
+   have dropped Fluent's hover fade. Two classes, to outrank Griffel's one. */
+.fui-FluentProvider .fui-Button,
+.fui-FluentProvider .fui-ToggleButton,
+.fui-FluentProvider .fui-MenuButton,
+.fui-FluentProvider .fui-CompoundButton {
+  transition:
+    background var(--durationFaster) var(--curveEasyEase),
+    border var(--durationFaster) var(--curveEasyEase),
+    color var(--durationFaster) var(--curveEasyEase),
+    scale 260ms var(--pnx-ease-spring);
+}
+.fui-FluentProvider .fui-Button:active:not(:disabled):not([aria-disabled='true']),
+.fui-FluentProvider .fui-ToggleButton:active:not(:disabled):not([aria-disabled='true']),
+.fui-FluentProvider .fui-MenuButton:active:not(:disabled):not([aria-disabled='true']),
+.fui-FluentProvider .fui-CompoundButton:active:not(:disabled):not([aria-disabled='true']) {
+  scale: 0.95;
+  transition-duration: var(--durationFaster), var(--durationFaster), var(--durationFaster), 90ms;
+}
+
+/* The main action of a screen also wobbles on hover: squash, overshoot,
+   settle (Paydrop's jelly). Kept to those few; on every icon button it
+   would be a room full of things twitching. */
+@media (hover: hover) {
+  .fui-FluentProvider .pnx-jelly:hover:not(:disabled):not([aria-disabled='true']) {
+    animation: pnx-jelly 550ms cubic-bezier(0.3, 0.6, 0.3, 1);
+  }
+}
+@keyframes pnx-jelly {
+  0% { transform: scale(1, 1); }
+  28% { transform: scale(1.07, 0.9); }
+  48% { transform: scale(0.96, 1.05); }
+  68% { transform: scale(1.02, 0.98); }
+  100% { transform: scale(1, 1); }
+}
+
+/* ── Sidebar ────────────────────────────────────────────────────────────────
+   The icon of the screen you just chose gives a small spring, and rows fade
+   their hover rather than snapping it. */
+.fui-FluentProvider .fui-NavItem {
+  transition: background-color 200ms var(--pnx-ease-out), color 200ms var(--pnx-ease-out);
+}
+.fui-NavItem[aria-current='page'] .fui-NavItem__icon {
+  animation: pnx-nudge 520ms var(--pnx-ease-spring);
+}
+@keyframes pnx-nudge {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.22) rotate(-6deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* ── Fields ─────────────────────────────────────────────────────────────────
+   Focus arrives as a glow that grows, not a border that switches on. */
+.fui-FluentProvider .fui-Input,
+.fui-FluentProvider .fui-Textarea,
+.fui-FluentProvider .fui-SearchBox,
+.fui-FluentProvider .fui-Dropdown,
+.fui-FluentProvider .fui-Combobox {
+  transition: box-shadow 240ms var(--pnx-ease-out), border-color 240ms var(--pnx-ease-out);
+}
+
+/* ── Less motion ────────────────────────────────────────────────────────────
+   Arrivals happen at once and nothing wobbles or squishes. (GooSpinner holds
+   its own drops still.) */
+@media (prefers-reduced-motion: reduce) {
+  .pnx-page,
+  .pnx-stagger > *,
+  .pnx-bubble-in,
+  .pnx-reply-in,
+  .pnx-flow > *,
+  .pnx-pop,
+  .fui-NavItem[aria-current='page'] .fui-NavItem__icon,
+  .fui-FluentProvider .pnx-jelly:hover {
+    animation: none !important;
+  }
+  .fui-FluentProvider .fui-Button:active,
+  .fui-FluentProvider .fui-ToggleButton:active,
+  .fui-FluentProvider .fui-MenuButton:active,
+  .fui-FluentProvider .fui-CompoundButton:active {
+    scale: none;
+  }
+}

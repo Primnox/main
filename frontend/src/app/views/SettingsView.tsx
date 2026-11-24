@@ -5,7 +5,6 @@ import {
   Card,
   Link,
   SearchBox,
-  Spinner,
   Tab,
   TabList,
   Text,
@@ -24,7 +23,7 @@ import {
   WeatherMoonRegular,
   WeatherSunnyRegular,
 } from '@fluentui/react-icons';
-import { PrimnoxMark, useThemeMode, type ThemeMode } from '@primnox/ui';
+import { PrimnoxMark, useThemeMode, type ThemeMode, GooSpinner } from '@primnox/ui';
 import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
 import { AccountTab } from '../settings/AccountTab';
 import { AdvancedTab } from '../settings/AdvancedTab';
@@ -214,7 +213,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                     <DismissCircleFilled fontSize={14} /> Not reachable
                   </span>
                 ) : (
-                  <Spinner size="tiny" />
+                  <GooSpinner size="tiny" />
                 )}
               </div>
               {health?.model && (
@@ -311,7 +310,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                   </Caption1>
                 )}
               </div>
-              {tools === null && <Spinner size="small" />}
+              {tools === null && <GooSpinner size="small" />}
               {shownTools.map((t) => (
                 <Card key={t.name} orientation="horizontal" className={mergeClasses(s.card, s.cardRow)}>
                   <div className={s.cardMain}>

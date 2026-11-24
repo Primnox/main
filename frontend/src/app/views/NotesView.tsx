@@ -7,7 +7,6 @@ import {
   MessageBar,
   MessageBarBody,
   SearchBox,
-  Spinner,
   Text,
   Textarea,
   Title2,
@@ -15,6 +14,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { AddRegular, CodeRegular, DocumentTextRegular, EditRegular } from '@fluentui/react-icons';
 import { api, type WorkspaceRow } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
@@ -186,15 +186,15 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
         <div className={styles.listHeader}>
           <div className={styles.titleRow}>
             <Title2>Notes</Title2>
-            <Button appearance="primary" size="small" icon={<AddRegular />} onClick={newNote}>
+            <Button className="pnx-jelly" appearance="primary" size="small" icon={<AddRegular />} onClick={newNote}>
               New note
             </Button>
           </div>
           <Caption1 className={styles.intro}>Notes you write, and documents written with Primnox in a chat.</Caption1>
           <SearchBox placeholder="Search notes" value={query} onChange={(_, d) => setQuery(d.value)} />
         </div>
-        <div className={styles.rows}>
-          {docs === null && <Spinner size="tiny" />}
+        <div className={`pnx-stagger ${styles.rows}`}>
+          {docs === null && <GooSpinner size="tiny" />}
           {docs?.length === 0 && !error && <Body1 className={styles.empty}>No notes yet.</Body1>}
           {shown.map((d) => (
             <button
@@ -294,7 +294,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
               <DocumentTextRegular fontSize={32} />
               <Text weight="semibold">Nothing written yet</Text>
               <Body1>Start a note, or ask Primnox to draft something — an essay, a proposal, a script — and it will appear here.</Body1>
-              <Button appearance="primary" icon={<AddRegular />} onClick={newNote}>
+              <Button className="pnx-jelly" appearance="primary" icon={<AddRegular />} onClick={newNote}>
                 New note
               </Button>
             </div>

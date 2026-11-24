@@ -14,10 +14,10 @@ import {
   MessageBar,
   MessageBarBody,
   Option,
-  Spinner,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { api, type ConnectionTest, type ModelProfileRow, type ModelProfiles } from '../../lib/crs';
 
 const useStyles = makeStyles({
@@ -187,7 +187,7 @@ export function ProfileDialog({
               )}
             </Field>
 
-            {test === 'running' && <Spinner size="tiny" label="Testing…" />}
+            {test === 'running' && <GooSpinner size="tiny" label="Testing…" />}
             {test && test !== 'running' && (
               <MessageBar intent={test.ok ? 'success' : 'error'} layout="multiline">
                 <MessageBarBody>

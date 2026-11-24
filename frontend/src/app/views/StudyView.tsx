@@ -14,6 +14,7 @@ import {
   studyVar as v,
   useStudyVars,
   type StudyObject,
+  GooSpinner,
 } from '@primnox/ui';
 import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState } from '../../lib/crs';
 import { StudyKeeping } from './study/StudyKeeping';
@@ -73,6 +74,9 @@ const COLUMN_GAP = 24;
 
 const useStyles = makeStyles({
   page: { display: 'flex', flex: 1, minHeight: 0, minWidth: 0, height: '100%', fontFamily: STUDY_FONT },
+  // Until the lesson list is in. It used to be a blank page, for two seconds
+  // while the backend was held up checking for Ollama.
+  loading: { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' },
   column: { position: 'absolute', display: 'flex', flexDirection: 'column', rowGap: `${COLUMN_GAP}px` },
   hint: {
     position: 'absolute',
@@ -109,7 +113,6 @@ const useStyles = makeStyles({
   homeChip: { position: 'absolute', left: 'calc(100% + 16px)' },
   modelChip: { display: 'inline-flex', alignItems: 'center', columnGap: '6px', height: '24px', padding: '0 10px', fontSize: '12px', color: v('text2') },
   modelDot: { width: '7px', height: '7px', borderRadius: '50%', backgroundColor: v('brand') },
-  modelDotWarn: { backgroundColor: v('amber') },
 });
 
 /* What a topic builds on and leads to, per engine. A course graph would
@@ -159,7 +162,7 @@ function remember(id: string | null) {
 
 const at = (x: number, y: number, w: number): CSSProperties => ({ left: x, top: y, width: w });
 
-export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incognito = false }: {
+export function StudyView({ onTitle, onSearch, homeSignal, incognito = false }: {
   /* An incognito chat is open: lessons are saved, so Study is not offered there. */
   incognito?: boolean;
   onTitle?: (node: ReactNode | null) => void;
@@ -167,8 +170,6 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
   onSearch?: () => void;
   /* Changes when the rail's Study item is clicked while Study is open. */
   homeSignal?: number;
-  /* Opens Settings › Models, for when the active model isn't a local one. */
-  onManageModels?: () => void;
 } = {}) {
   const s = useStyles();
   const vars = useStudyVars();
@@ -365,8 +366,8 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
     if (!onTitle) return;
     const chip = activeProfile && (
       <span className={mergeClasses(s.modelChip, screen === 'home' && s.homeChip)}>
-        <span className={mergeClasses(s.modelDot, !local && s.modelDotWarn)} aria-hidden="true" />
-        {local ? `${modelLabel(activeProfile.model)} · on this PC` : 'Study needs a local model'}
+        <span className={s.modelDot} aria-hidden="true" />
+        {`${modelLabel(activeProfile.model)} · ${local ? 'on this PC' : 'in the cloud'}`}
       </span>
     );
     onTitle(screen === 'home' ? (
@@ -688,8 +689,6 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
         courses={courses}
         courseId={startCourse}
         onCourse={setStartCourse}
-        needsLocalModel={activeProfile ? !local : false}
-        onManageModels={onManageModels}
         builtIn={builtIn}
         busy={busy}
         error={startError}
@@ -723,8 +722,8 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
     middle = (
       <StatusCard
         busy
-        title="Your local model is planning this lesson"
-        body={`Usually a minute or two on this PC; steps appear here as they're written.${elapsed !== null ? ` ${elapsed} so far.` : ''}`}
+        title="Planning this lesson"
+        body={`Usually a minute or two; steps appear here as they're written.${elapsed !== null ? ` ${elapsed} so far.` : ''}`}
         secondary={{ label: 'Stop', run: () => void removeLesson() }}
       />
     );
@@ -732,7 +731,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
     middle = (
       <StatusCard
         title="This lesson couldn’t be written"
-        body={detail.reason ?? 'Your local model didn’t produce a lesson.'}
+        body={detail.reason ?? 'The model didn’t produce a lesson.'}
         action={{ label: 'Try again', run: () => void start({ topic: detail.topic, depth: detail.depth }) }}
       />
     );
@@ -793,19 +792,21 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
   if (screen !== 'lesson') {
     return (
       <div className={s.page} style={vars}>
-        {rows && (
+        {rows ? (
           <StudyHome
             rows={rows}
             recentAnswers={recentAnswers}
             continueDetail={contId && contId === detail?.id ? detail : contDetail}
-            needsLocalModel={activeProfile ? !local : false}
-            onManageModels={onManageModels}
             onOpen={openLesson}
             onNew={() => newLesson()}
             courses={courses}
             onOpenCourse={openCourse}
             onNewCourse={() => setCourseForm({ course: null, open: true })}
           />
+        ) : (
+          <div className={s.loading} role="status">
+            <GooSpinner size="small" label="Loading your lessons…" />
+          </div>
         )}
         {form}
       </div>

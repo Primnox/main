@@ -9,11 +9,11 @@ import {
   DialogTitle,
   MessageBar,
   MessageBarBody,
-  Spinner,
   Text,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { ArrowSync16Regular } from '@fluentui/react-icons';
 import { useUpdates, type Updates } from './UpdateContext';
 
@@ -113,7 +113,7 @@ export function InstallDialog({
               <Button
                 appearance="primary"
                 disabled={status.kind !== 'ready'}
-                icon={installing ? <Spinner size="tiny" /> : undefined}
+                icon={installing ? <GooSpinner size="tiny" /> : undefined}
                 onClick={() => void updates.install()}
               >
                 {installing ? 'Closing Primnox…' : 'Restart and update'}

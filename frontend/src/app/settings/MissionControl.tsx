@@ -4,13 +4,13 @@ import {
   Button,
   Caption1,
   Card,
-  Spinner,
   Text,
   Tooltip,
   makeStyles,
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { ArrowClockwiseRegular, PlugConnectedRegular } from '@fluentui/react-icons';
 import { api, type ConnectionTest, type ModelHealth, type Telemetry } from '../../lib/crs';
 import { Section, StatusDot, useSettingsStyles } from './shared';
@@ -170,7 +170,7 @@ export function MissionControl({ refreshKey, onMeasured }: { refreshKey: number;
       <div className={styles.grid}>
         <Card className={styles.panel}>
           <Caption1 className={s.sub}>Route map — the order the next turn will try</Caption1>
-          {!health && <Spinner size="tiny" />}
+          {!health && <GooSpinner size="tiny" />}
           {health && chain.length === 0 && <Caption1 className={s.sub}>Nothing configured to route to yet.</Caption1>}
           {chain.map((step, i) => {
             const skipped = !step.eligible;
@@ -212,7 +212,7 @@ export function MissionControl({ refreshKey, onMeasured }: { refreshKey: number;
               </div>
             ))}
           </dl>
-          <Button icon={testing ? <Spinner size="extra-tiny" /> : <PlugConnectedRegular />} disabled={testing} onClick={runTest}>
+          <Button icon={testing ? <GooSpinner size="extra-tiny" /> : <PlugConnectedRegular />} disabled={testing} onClick={runTest}>
             Run connection test
           </Button>
           {log.length > 0 && (

@@ -12,13 +12,13 @@ import {
   DialogTitle,
   MessageBar,
   MessageBarBody,
-  Spinner,
   Switch,
   Text,
   Title2,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { LockClosedRegular, LockOpenRegular } from '@fluentui/react-icons';
 import { api, friendlyError } from '../../lib/crs';
 import { useAccount } from '../account/context';
@@ -230,7 +230,7 @@ export function PrivacyTab() {
             <Button onClick={loadVault}>Check again</Button>
           </MessageBar>
         ) : vault === null ? (
-          <Spinner size="tiny" />
+          <GooSpinner size="tiny" />
         ) : !vault.enabled ? (
           <Card className={styles.vaultCard}>
             <div className={styles.vaultHead}>

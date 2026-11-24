@@ -16,13 +16,13 @@ import {
   MessageBar,
   MessageBarBody,
   MessageBarTitle,
-  Spinner,
   Switch,
   Text,
   Title2,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { ArrowSyncRegular, OpenRegular } from '@fluentui/react-icons';
 import { api, friendlyError, type Account } from '../../lib/crs';
 import { BackupSetup } from '../account/BackupSetup';
@@ -246,7 +246,7 @@ export function AccountTab() {
             <div className={styles.head}>
               {backup.state === 'running' ? (
                 <>
-                  <Spinner size="tiny" />
+                  <GooSpinner size="tiny" />
                   <Text>Backing up…</Text>
                 </>
               ) : backup.state === 'error' ? (

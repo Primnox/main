@@ -400,9 +400,9 @@ def answer(board: Board, question: str, selected: list[str], *, max_words: int,
     repairs. Rules run first; the judges run only on a reply the rules passed.
     If nothing passes, the board's own facts are given instead, labelled as such."""
     given = call is not None
-    call = call or oneshot.complete_json
+    call = call or oneshot.complete_json_any
     if judge is None:
-        judge = _not_judged if given else oneshot.complete_json
+        judge = _not_judged if given else oneshot.complete_json_any
     msgs = messages(board, question, selected, max_words, open_prediction)
     repairs = 0
     error = None
@@ -437,7 +437,7 @@ def answer(board: Board, question: str, selected: list[str], *, max_words: int,
     # A setup error is already a sentence saying what to change; anything else
     # goes in brackets. Facts end in a full stop of their own.
     lead = (error if error in oneshot.SETUP_ERRORS
-            else f"Your local model couldn't answer just now ({error.rstrip('.')})." if error
+            else f"The model couldn't answer just now ({error.rstrip('.')})." if error
             else "I couldn't give a checked answer to that.")
     shown = " ".join(f if f.endswith((".", "!", "?")) else f + "." for f in facts)
     ask_back = "" if focus else " Can you point at the part of the drawing you mean?"

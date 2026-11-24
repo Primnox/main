@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Caption1, Spinner, Title2 } from '@fluentui/react-components';
+import { Caption1, Title2 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { api, type GuideMeta } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
 import { useSettingsStyles } from './shared';
@@ -25,7 +26,7 @@ export function HelpTab() {
     <>
       <Title2>Help</Title2>
       <Caption1 className={s.lead}>Guides that ship with Primnox, about how it behaves on this machine.</Caption1>
-      {guides === null && <Spinner size="small" />}
+      {guides === null && <GooSpinner size="small" />}
       {guides?.length === 0 && <Caption1 className={s.sub}>No guides were found. They ship with the backend.</Caption1>}
       {guides?.map((g) => (
         <div key={g.slug}>

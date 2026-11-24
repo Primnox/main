@@ -7,9 +7,11 @@ import { Dismiss16Regular, Square16Regular, SquareMultiple16Regular, Subtract16R
  * nothing here, so every piece below (drag region, minimise/maximise/close,
  * the maximise-state listener) is load-bearing, not decoration.
  *
- * Renders everywhere (dev-browser included); only the three window-control
- * buttons are gated on IN_TAURI, so the bar's layout doesn't jump 36px
- * between a browser tab and the packaged app.
+ * Only in the packaged app. A browser window (a tab, or the Edge app window
+ * Primnox opens in) has its own title bar, and this one under it read as a
+ * second "Primnox" bar. The shell gives what the bar carries another place
+ * there: the usage button sits in the sidebar header, Study's breadcrumb in
+ * a row above the page.
  *
  * `data-tauri-drag-region` sits on the bar and the app-name span specifically
  * — not the header as a whole — so a control button inside the bar doesn't
@@ -119,6 +121,8 @@ export function FluentTitleBar({
     };
   }, []);
 
+  if (!IN_TAURI) return null;
+
   return (
     <header data-tauri-drag-region className={styles.bar}>
       {/* `decorations: false` also removes the OS window title, so the app
@@ -136,40 +140,38 @@ export function FluentTitleBar({
         </div>
       )}
 
-      {IN_TAURI && (
-        <div className={styles.controls}>
-          <Tooltip content="Minimise" relationship="label">
-            <Button
-              appearance="subtle"
-              shape="square"
-              className={styles.control}
-              icon={<Subtract16Regular />}
-              onClick={async () => (await appWindow()).minimize()}
-            />
-          </Tooltip>
-          <Tooltip content={maximized ? 'Restore' : 'Maximise'} relationship="label">
-            <Button
-              appearance="subtle"
-              shape="square"
-              className={styles.control}
-              // Two glyphs, not one: a maximised window's button restores
-              // it, and showing the same icon for both states hides which
-              // way it will go.
-              icon={maximized ? <SquareMultiple16Regular /> : <Square16Regular />}
-              onClick={async () => (await appWindow()).toggleMaximize()}
-            />
-          </Tooltip>
-          <Tooltip content="Close" relationship="label">
-            <Button
-              appearance="subtle"
-              shape="square"
-              className={`${styles.control} ${styles.closeControl}`}
-              icon={<Dismiss16Regular />}
-              onClick={async () => (await appWindow()).close()}
-            />
-          </Tooltip>
-        </div>
-      )}
+      <div className={styles.controls}>
+        <Tooltip content="Minimise" relationship="label">
+          <Button
+            appearance="subtle"
+            shape="square"
+            className={styles.control}
+            icon={<Subtract16Regular />}
+            onClick={async () => (await appWindow()).minimize()}
+          />
+        </Tooltip>
+        <Tooltip content={maximized ? 'Restore' : 'Maximise'} relationship="label">
+          <Button
+            appearance="subtle"
+            shape="square"
+            className={styles.control}
+            // Two glyphs, not one: a maximised window's button restores
+            // it, and showing the same icon for both states hides which
+            // way it will go.
+            icon={maximized ? <SquareMultiple16Regular /> : <Square16Regular />}
+            onClick={async () => (await appWindow()).toggleMaximize()}
+          />
+        </Tooltip>
+        <Tooltip content="Close" relationship="label">
+          <Button
+            appearance="subtle"
+            shape="square"
+            className={`${styles.control} ${styles.closeControl}`}
+            icon={<Dismiss16Regular />}
+            onClick={async () => (await appWindow()).close()}
+          />
+        </Tooltip>
+      </div>
     </header>
   );
 }

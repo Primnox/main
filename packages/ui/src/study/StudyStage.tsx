@@ -11,7 +11,8 @@
  * answers or skips, because the beat after it is the reveal.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Spinner, Tooltip, makeStyles, mergeClasses } from '@fluentui/react-components';
+import { Button, Tooltip, makeStyles, mergeClasses } from '@fluentui/react-components';
+import { GooSpinner } from '../components/GooSpinner';
 import { BOARD, StudyLinkLine, StudyShape } from './shapes';
 import { STUDY_FONT, STUDY_MONO, useStudyVars, v } from './palette';
 import type { StudyFrame, StudyLesson, StudyObject, StudyStyle } from './types';
@@ -651,10 +652,10 @@ export function StudyStage({
           <div className={s.held}>Answer the prediction below, or skip it, to go on.</div>
         )}
         {trying && (
-          <div className={s.note} role="status"><Spinner size="extra-tiny" />Working out the new steps…</div>
+          <div className={s.note} role="status"><GooSpinner size="extra-tiny" />Working out the new steps…</div>
         )}
         {pending && atEnd && (
-          <div className={s.note} role="status"><Spinner size="extra-tiny" />Writing the next step…</div>
+          <div className={s.note} role="status"><GooSpinner size="extra-tiny" />Writing the next step…</div>
         )}
       </section>
 

@@ -8,11 +8,11 @@ import {
   Button,
   Caption1,
   Link,
-  Spinner,
   makeStyles,
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from './GooSpinner';
 import {
   ArrowCounterclockwiseRegular,
   BrainCircuitRegular,
@@ -102,7 +102,7 @@ const useStyles = makeStyles({
 
 function StatusIcon({ status }: { status: string }) {
   const styles = useStyles();
-  if (status === 'running' || status === 'queued') return <Spinner size="extra-tiny" />;
+  if (status === 'running' || status === 'queued') return <GooSpinner size="extra-tiny" />;
   if (status === 'error' || status === 'failed') return <WarningRegular className={styles.bad} />;
   return <CheckmarkRegular className={styles.ok} />;
 }
@@ -120,7 +120,7 @@ export function Reasoning({ thinking, live }: { thinking: string; live: boolean 
         <AccordionHeader
           size="small"
           button={{ className: styles.reasoningButton }}
-          icon={live ? <Spinner size="extra-tiny" /> : <BrainCircuitRegular />}
+          icon={live ? <GooSpinner size="extra-tiny" /> : <BrainCircuitRegular />}
         >
           <Caption1>{live ? 'Thinking…' : 'Reasoning'}</Caption1>
         </AccordionHeader>

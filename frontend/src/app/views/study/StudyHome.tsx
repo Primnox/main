@@ -123,10 +123,6 @@ const useStyles = makeStyles({
   examLine: { fontSize: '14px', color: v('text2') },
   examSoon: { color: v('amber') },
   emptyCard: { padding: '22px', fontSize: '14px', lineHeight: '21px', color: v('text2') },
-  notice: {
-    padding: '14px 16px', borderRadius: '12px', backgroundColor: v('alertSoft'), color: v('alertText'),
-    fontSize: '14px', lineHeight: '20px', display: 'flex', alignItems: 'center', columnGap: '14px', rowGap: '10px', flexWrap: 'wrap',
-  },
   lessonCard: {
     overflow: 'hidden', textAlign: 'left', padding: 0, cursor: 'pointer', fontFamily: STUDY_FONT, color: v('text'),
     ':hover': { border: `1px solid ${v('nodeLine')}` },
@@ -451,15 +447,12 @@ function weekOf(answers: number[]): { label: string; count: number; today: boole
 }
 
 export function StudyHome({
-  rows, recentAnswers, continueDetail, onOpen, onNew, needsLocalModel = false, onManageModels,
+  rows, recentAnswers, continueDetail, onOpen, onNew,
   courses = [], onOpenCourse, onNewCourse,
 }: {
   courses?: StudyCourse[];
   onOpenCourse?: (id: string) => void;
   onNewCourse?: () => void;
-  /* The active model runs in the cloud; lessons are written only on this PC. */
-  needsLocalModel?: boolean;
-  onManageModels?: () => void;
   rows: LessonSummary[];
   recentAnswers: number[];
   continueDetail: LessonDetail | null;
@@ -498,13 +491,6 @@ export function StudyHome({
           <h1 className={s.h1}>{cont ? 'Pick up where you left off' : 'What do you want to learn?'}</h1>
         </div>
 
-        {needsLocalModel && (
-          <div className={s.notice} role="note">
-            <span>New lessons are written by a model on this PC, and the one selected runs in the cloud. Lessons you have keep working.</span>
-            {onManageModels && <button type="button" className={mergeClasses(s.btn, s.small)} onClick={onManageModels}>Choose a local model</button>}
-          </div>
-        )}
-
         {cont ? (
           <section className={mergeClasses(s.card, s.cont)} aria-label="Continue">
             <Miniature detail={continueDetail?.id === cont.id ? continueDetail : null} />
@@ -529,9 +515,9 @@ export function StudyHome({
         ) : (
           <section className={mergeClasses(s.card, s.cont)} aria-label="Start">
             <div className={s.contBody}>
-              <div className={s.contText}>Type a topic and your local model plans a lesson; Primnox computes every step of the drawing.</div>
+              <div className={s.contText}>Type a topic and the model plans a lesson; Primnox computes every step of the drawing.</div>
               <div className={s.actions}>
-                <button type="button" className={mergeClasses(s.btn, s.primary)} onClick={onNew}>Start a lesson</button>
+                <button type="button" className={mergeClasses('pnx-jelly', s.btn, s.primary)} onClick={onNew}>Start a lesson</button>
               </div>
             </div>
           </section>
@@ -563,7 +549,7 @@ export function StudyHome({
               <h2 className={s.h2}>Your courses</h2>
               {courses.length > 0 && <button type="button" className={mergeClasses(s.btn, s.small)} onClick={onNewCourse}>New course</button>}
             </div>
-            <div className={s.grid}>
+            <div className={mergeClasses(s.grid, 'pnx-stagger')}>
               {courses.map((c) => (
                 <CourseCard key={c.id} course={c} lessons={rows.filter((r) => r.course_id === c.id)} onOpen={() => onOpenCourse?.(c.id)} />
               ))}
@@ -580,7 +566,7 @@ export function StudyHome({
         {rows.length > 0 && (
           <section aria-label="Your lessons">
             <h2 className={s.h2}>Your lessons</h2>
-            <div className={s.grid}>
+            <div className={mergeClasses(s.grid, 'pnx-stagger')}>
               {(all ? rows : rows.slice(0, GRID)).map((r) => (
                 <LessonCard key={r.id} r={r} rows={rows} course={courses.find((c) => c.id === r.course_id)} onOpen={onOpen} />
               ))}
@@ -726,12 +712,12 @@ export function StudyCoursePage({
         <section aria-label="Lessons in this course">
           <h2 className={s.h2}>Lessons</h2>
           {rows.length ? (
-            <div className={s.grid}>
+            <div className={mergeClasses(s.grid, 'pnx-stagger')}>
               {rows.map((r) => <LessonCard key={r.id} r={r} rows={rows} onOpen={onOpen} />)}
             </div>
           ) : (
             <div className={mergeClasses(s.card, s.emptyCard)} style={{ marginTop: 14 }}>
-              No lessons yet. Start one and your local model plans it for {course.code || course.name}, with examples from {course.subject_label.toLowerCase()}{quotes ? ', quoting this course’s material' : ''}.
+              No lessons yet. Start one and the model plans it for {course.code || course.name}, with examples from {course.subject_label.toLowerCase()}{quotes ? ', quoting this course’s material' : ''}.
             </div>
           )}
         </section>

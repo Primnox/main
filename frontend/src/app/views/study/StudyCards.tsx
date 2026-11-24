@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
-import { Spinner, Tooltip, makeStyles, mergeClasses } from '@fluentui/react-components';
-import { STUDY_FONT, STUDY_MONO, studyVar as v, type StudyMaterialPage, type StudySource } from '@primnox/ui';
+import { Tooltip, makeStyles, mergeClasses } from '@fluentui/react-components';
+import { STUDY_FONT, STUDY_MONO, studyVar as v, type StudyMaterialPage, type StudySource, GooSpinner } from '@primnox/ui';
 import type { LessonBranch, LessonCanvasObject, LessonDepth, LessonSummary, StudyCourse } from '../../../lib/crs';
 
 /* The cards on the lesson canvas, drawn as the design board draws them:
@@ -188,10 +188,6 @@ const useStyles = makeStyles({
     backgroundColor: v('input'), color: v('text'), fontFamily: STUDY_FONT, fontSize: '13px', padding: '0 8px',
     ':focus-visible': { outline: `2px solid ${v('brand')}`, outlineOffset: '1px' },
   },
-  needsModel: {
-    marginTop: '12px', padding: '10px 12px', borderRadius: '10px', backgroundColor: v('alertSoft'), color: v('alertText'),
-    fontSize: '13px', lineHeight: '19px', display: 'flex', alignItems: 'center', columnGap: '12px', flexWrap: 'wrap', rowGap: '8px',
-  },
   statusActions: { display: 'flex', columnGap: '8px' },
   secondary: {
     height: '32px', padding: '0 12px', borderRadius: '8px', border: `1px solid ${v('line')}`, backgroundColor: v('raised'),
@@ -254,7 +250,7 @@ export function LessonPathCard({
               aria-current={now ? 'page' : undefined}
               onClick={() => onOpen(l.id)}
             >
-              {l.status === 'generating' ? <Spinner size="extra-tiny" aria-label="Being written" />
+              {l.status === 'generating' ? <GooSpinner size="extra-tiny" aria-label="Being written" />
                 : l.status === 'failed' ? <span className={s.dotFailed} aria-hidden="true" />
                   : now ? <span className={s.dotNow} aria-hidden="true" />
                     : done(l) ? <span className={s.dotDone} aria-hidden="true">✓</span>
@@ -542,16 +538,13 @@ export function StickyNote({
 
 /* ── starting a lesson ───────────────────────────────────────────────────── */
 export function StartLessonCard({
-  builtIn, busy, error, onStart, onCancel, needsLocalModel = false, onManageModels,
+  builtIn, busy, error, onStart, onCancel,
   courses = [], courseId = null, onCourse,
 }: {
   /* The courses a lesson can be started in, and the one chosen. */
   courses?: StudyCourse[];
   courseId?: string | null;
   onCourse?: (id: string | null) => void;
-  /* The active model is in the cloud, and lessons are planned only on this PC. */
-  needsLocalModel?: boolean;
-  onManageModels?: () => void;
   builtIn: { key: string; title: string }[];
   busy: boolean;
   error: string | null;
@@ -569,7 +562,7 @@ export function StartLessonCard({
         <div className={s.startTitle}>Start a lesson</div>
         {onCancel && <button type="button" className={s.textBtn} onClick={onCancel}>Cancel</button>}
       </div>
-      <div className={s.startNote}>Your local model writes it, on this PC. Ask about anything; the topics below are drawn step by step.</div>
+      <div className={s.startNote}>The model you have selected writes it. Ask about anything; the topics below are drawn step by step.</div>
       <form className={s.startForm} onSubmit={(e) => { e.preventDefault(); if (topic.trim()) onStart({ topic, depth }); }}>
         <input
           ref={input}
@@ -602,12 +595,6 @@ export function StartLessonCard({
         </label>
       )}
       {error && <div className={s.error} role="alert">{error}</div>}
-      {needsLocalModel && (
-        <div className={s.needsModel} role="note">
-          <span>Lessons are written by a model on this PC, and the one you have selected runs in the cloud.</span>
-          {onManageModels && <button type="button" className={s.secondary} onClick={onManageModels}>Choose a local model</button>}
-        </div>
-      )}
       <div className={s.drawn}>
         Computed step by step, so every state is right: AVL trees, sorting, binary search, stacks and queues, graph search,
         and maths: algebra worked line by line, derivatives, and graphs of functions.
@@ -639,7 +626,7 @@ export function StatusCard({ title, body, busy, action, secondary }: {
   return (
     <section className={s.card} aria-label={title} role={busy ? 'status' : undefined}>
       <div className={s.status}>
-        {busy && <Spinner size="small" />}
+        {busy && <GooSpinner size="small" />}
         <span className={s.statusTitle}>{title}</span>
         <span>{body}</span>
         {(action || secondary) && (

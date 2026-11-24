@@ -17,7 +17,6 @@ import {
   DialogTitle,
   MessageBar,
   MessageBarBody,
-  Spinner,
   Subtitle2,
   Tab,
   TabList,
@@ -30,6 +29,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { ArrowDownloadRegular, HistoryRegular } from '@fluentui/react-icons';
 import { API, api, type AssetVersions } from '../lib/crs';
 
@@ -159,7 +159,7 @@ export function FilePreviewDialog({ target, onClose }: { target: PreviewTarget |
   } else if (!preview) {
     content = (
       <div className={styles.center}>
-        <Spinner size="tiny" />
+        <GooSpinner size="tiny" />
         <Caption1>Reading…</Caption1>
       </div>
     );

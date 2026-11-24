@@ -6,14 +6,13 @@ import {
   MessageBarActions,
   MessageBarBody,
   MessageBarTitle,
-  Spinner,
   Subtitle2,
   Tooltip,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, DismissRegular, PanelLeftExpand20Regular } from '@fluentui/react-icons';
-import { FluentRail, FluentTitleBar, type RailView } from '@primnox/ui';
+import { FluentRail, FluentTitleBar, type RailView, GooSpinner } from '@primnox/ui';
 import { useChat } from './data/useChat';
 import { ControlPanel } from './ControlPanel';
 import { useControlMode, useMissedNotes, useShellRegistration } from './useControlMode';
@@ -29,6 +28,7 @@ import { LibraryView } from './views/LibraryView';
 import { StudyView } from './views/StudyView';
 import { SettingsView, type SettingsTab } from './views/SettingsView';
 import { useWindowWidth } from './useWidth';
+import { inTauri } from '../lib/updates';
 
 /* Below these window widths the rail and the context panel stop taking room
    from the conversation: the rail stays as icons (its full form opens over
@@ -36,6 +36,8 @@ import { useWindowWidth } from './useWidth';
    at a half-screen window they left the conversation a 200px strip, and at
    phone width 79px. */
 const RAIL_INLINE_MIN = 900;
+/* The packaged app draws its own title bar; a browser window has one already. */
+const IN_APP = inTauri();
 const PANEL_INLINE_MIN = 1100;
 /* Below this even the icon rail goes: at 375px its 68px was a fifth of the
    screen. The sidebar opens over the page from a button in the screen's own
@@ -124,6 +126,14 @@ const useStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
   },
+  // The screen inside main, laid out exactly as main lays out its children.
+  page: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 0,
+    display: 'flex',
+    flexDirection: 'column',
+  },
   /* The header a screen gets when the rail is hidden and it has none of its
      own (the chat has its top bar). */
   appBar: {
@@ -134,6 +144,20 @@ const useStyles = makeStyles({
     padding: `0 ${tokens.spacingHorizontalS}`,
     borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     flex: 'none',
+  },
+  /* Study's breadcrumb and model chip outside the packaged app, which has no
+     title bar to hold them. */
+  studyBar: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: '44px',
+    padding: `0 ${tokens.spacingHorizontalL}`,
+    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    flex: 'none',
+    // As in the title bar: the model chip sits beside the search box and
+    // otherwise broke onto three lines.
+    whiteSpace: 'nowrap',
   },
 });
 
@@ -331,6 +355,7 @@ function Shell() {
       onToggleCollapsed={onToggle}
       connected={state.connected}
       accountName={accountName}
+      headerActions={IN_APP ? undefined : <UsageButton onOpenConversation={goToConversation} />}
       onSettings={() => {
         setSettingsTab('Account');
         setSettingsOpen(true);
@@ -390,6 +415,11 @@ function Shell() {
               <Subtitle2>{settingsOpen ? 'Settings' : VIEW_TITLES[activeView]}</Subtitle2>
             </div>
           )}
+          {/* Keyed by the screen, so each screen you open lifts in
+              (.pnx-page, styles/motion.css). Chats is one screen: moving
+              between conversations does not re-key it, which would also
+              have thrown away a half-typed message. */}
+          <div key={settingsOpen ? 'settings' : activeView} className={`pnx-page ${styles.page}`}>
           {settingsOpen ? (
             <SettingsView initialTab={settingsTab} />
           ) : (
@@ -408,7 +438,7 @@ function Shell() {
                    first, "New Chat" with a disabled composer, and anything
                    typed into it in that second went nowhere. */
                 <div className={styles.loading} role="status">
-                  <Spinner size="small" />
+                  <GooSpinner size="small" />
                   {conversationsLoaded ? 'Opening your chat…' : state.connected ? 'Loading your chats…' : 'Waiting for the Primnox service…'}
                 </div>
               )}
@@ -492,18 +522,17 @@ function Shell() {
                 />
               )}
               {activeView === 'library' && <LibraryView />}
+              {/* Where the title bar would have held it (FluentTitleBar). */}
+              {activeView === 'study' && !IN_APP && studyTitle && <div className={styles.studyBar}>{studyTitle}</div>}
               {activeView === 'study' && <StudyView
                   incognito={state.incognito}
                   onTitle={setStudyTitle}
                   onSearch={openSearch}
                   homeSignal={studyHome}
-                  onManageModels={() => {
-                    setSettingsTab('Models');
-                    setSettingsOpen(true);
-                  }}
                 />}
             </>
           )}
+          </div>
         </main>
       </div>
 

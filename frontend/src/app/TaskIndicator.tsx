@@ -8,13 +8,13 @@ import {
   Popover,
   PopoverSurface,
   PopoverTrigger,
-  Spinner,
   Text,
   Tooltip,
   makeStyles,
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import {
   CheckmarkCircleRegular,
   CircleRegular,
@@ -234,7 +234,7 @@ export function TaskIndicator() {
                     >
                       Abandon
                     </Button>
-                    {busy === task.id && <Spinner size="extra-tiny" />}
+                    {busy === task.id && <GooSpinner size="extra-tiny" />}
                   </div>
                 )}
               </div>

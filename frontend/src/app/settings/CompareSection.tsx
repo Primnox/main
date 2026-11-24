@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   Caption1,
-  Spinner,
   Table,
   TableBody,
   TableCell,
@@ -9,6 +8,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { CheckmarkRegular, SubtractRegular } from '@fluentui/react-icons';
 import { api, type Capability } from '../../lib/crs';
 import { Section, useSettingsStyles } from './shared';
@@ -48,7 +48,7 @@ export function CompareSection({ refreshKey }: { refreshKey: number }) {
       lead="What each provider can do, from the registry the gateway consults. The only measured column is first-token time."
     >
       {rows === null ? (
-        <Spinner size="tiny" />
+        <GooSpinner size="tiny" />
       ) : rows.length === 0 ? (
         <Caption1 className={s.sub}>Add a provider and this fills in.</Caption1>
       ) : (

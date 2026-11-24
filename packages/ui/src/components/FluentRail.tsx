@@ -193,6 +193,7 @@ export function FluentRail({
   onSettings,
   collapsed = false,
   onToggleCollapsed,
+  headerActions,
   children,
 }: {
   activeView: RailView;
@@ -205,6 +206,9 @@ export function FluentRail({
   /** Icon-only rail. The destinations stay reachable; the chat list hides. */
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
+  /** Small buttons beside the sidebar toggle: where the app-wide ones (usage)
+      go when there is no title bar to hold them. */
+  headerActions?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   const styles = useStyles();
@@ -236,6 +240,7 @@ export function FluentRail({
       >
         <NavDrawerHeader className={mergeClasses(styles.header, styles.headerCollapsed)}>
           <PrimnoxMark size={26} />
+          {headerActions}
           {onToggleCollapsed && (
             <Tooltip content="Show sidebar" relationship="label">
               <Button appearance="subtle" icon={<PanelLeftExpand20Regular />} onClick={onToggleCollapsed} aria-label="Show sidebar" />
@@ -287,6 +292,7 @@ export function FluentRail({
       <NavDrawerHeader className={styles.header}>
         <PrimnoxMark size={30} />
         <span className={styles.wordmark}>Primnox</span>
+        {headerActions}
         {onToggleCollapsed && (
           <Tooltip content="Collapse sidebar" relationship="label">
             <Button appearance="subtle" icon={<PanelLeftContract20Regular />} onClick={onToggleCollapsed} aria-label="Collapse sidebar" />
@@ -300,7 +306,7 @@ export function FluentRail({
             appearance="subtle"
             icon={<ChatAdd24Regular className={styles.newChatIcon} />}
             onClick={onNewChat}
-            className={mergeClasses(styles.action, styles.newChat)}
+            className={mergeClasses('pnx-jelly', styles.action, styles.newChat)}
           >
             New chat
           </Button>

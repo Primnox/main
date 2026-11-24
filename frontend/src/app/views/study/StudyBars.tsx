@@ -271,7 +271,7 @@ export const AskBar = forwardRef<HTMLInputElement, {
             Back to step {returnTo.step + 1}{returnTo.caption ? ` · ${returnTo.caption}` : ''}
           </button>
         )}
-        {asking && <span className={s.askStatus} role="status">Your local model is answering from what the drawing shows…</span>}
+        {asking && <span className={s.askStatus} role="status">Answering from what the drawing shows…</span>}
         {error && <span className={s.askError} role="alert">{error}</span>}
       </div>
       <div className={s.askRow}>

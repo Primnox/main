@@ -9,12 +9,11 @@ import {
   Link,
   MessageBar,
   MessageBarBody,
-  Spinner,
   Title2,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { PrimnoxMark } from '@primnox/ui';
+import { PrimnoxMark, GooSpinner } from '@primnox/ui';
 import { api, friendlyError, type Account } from '../../lib/crs';
 import { useAccount } from './context';
 
@@ -142,7 +141,7 @@ export function SignInScreen() {
       {githubWaiting ? (
         <>
           <div className={styles.waiting} role="status">
-            <Spinner size="tiny" />
+            <GooSpinner size="tiny" />
             <Body1>Finish signing in with GitHub in your browser…</Body1>
           </div>
           {/* The backend reports the address when it could not open a browser

@@ -10,7 +10,6 @@ import {
   MessageBar,
   MessageBarBody,
   SearchBox,
-  Spinner,
   Tab,
   TabList,
   TableCellLayout,
@@ -23,7 +22,7 @@ import {
   type TableColumnId,
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, ArrowDownloadRegular, ArrowUploadRegular, DeleteRegular } from '@fluentui/react-icons';
-import { fileCategory, fileKindLabel, formatBytes, type FileCategory } from '@primnox/ui';
+import { fileCategory, fileKindLabel, formatBytes, type FileCategory, GooSpinner } from '@primnox/ui';
 import { api, type AssetRow } from '../../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fileIcon } from '../fileIcons';
@@ -248,13 +247,13 @@ export function LibraryView() {
           }}
         />
         <Tooltip content="Re-read Word, Excel and PowerPoint files uploaded before their text could be extracted" relationship="description">
-          <Button appearance="subtle" icon={reprocessing ? <Spinner size="tiny" /> : <ArrowClockwiseRegular />} disabled={reprocessing} onClick={reprocess}>
+          <Button appearance="subtle" icon={reprocessing ? <GooSpinner size="tiny" /> : <ArrowClockwiseRegular />} disabled={reprocessing} onClick={reprocess}>
             Re-read old files
           </Button>
         </Tooltip>
-        <Button
+        <Button className="pnx-jelly"
           appearance="primary"
-          icon={uploading ? <Spinner size="tiny" /> : <ArrowUploadRegular />}
+          icon={uploading ? <GooSpinner size="tiny" /> : <ArrowUploadRegular />}
           disabled={uploading}
           onClick={() => inputRef.current?.click()}
         >
@@ -283,7 +282,7 @@ export function LibraryView() {
 
       {assets === null ? (
         <div className={styles.empty}>
-          <Spinner size="small" label="Loading files…" />
+          <GooSpinner size="small" label="Loading files…" />
         </div>
       ) : files.length === 0 ? (
         <div className={styles.empty}>
@@ -306,7 +305,7 @@ export function LibraryView() {
               )}
             </DataGridRow>
           </DataGridHeader>
-          <DataGridBody<AssetRow>>
+          <DataGridBody<AssetRow> className="pnx-stagger">
             {({ item, rowId }) => (
               <DataGridRow<AssetRow>
                 key={rowId}

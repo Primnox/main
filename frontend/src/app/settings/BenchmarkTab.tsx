@@ -10,7 +10,6 @@ import {
   ProgressBar,
   Radio,
   RadioGroup,
-  Spinner,
   Table,
   TableBody,
   TableCell,
@@ -24,6 +23,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { ArrowClockwiseRegular, DocumentTextRegular, PlayRegular, StopRegular } from '@fluentui/react-icons';
 import {
   api,
@@ -242,7 +242,7 @@ export function BenchmarkTab() {
             <MessageBarBody>{loadError}</MessageBarBody>
           </MessageBar>
         ) : (
-          <Spinner size="small" />
+          <GooSpinner size="small" />
         )}
       </>
     );
@@ -297,7 +297,7 @@ export function BenchmarkTab() {
           <div className={styles.actions}>
             <Button
               appearance="primary"
-              icon={busy && !running ? <Spinner size="extra-tiny" /> : <PlayRegular />}
+              icon={busy && !running ? <GooSpinner size="extra-tiny" /> : <PlayRegular />}
               disabled={!status.available || running || busy}
               onClick={start}
             >
@@ -470,7 +470,7 @@ export function BenchmarkTab() {
           }
         >
           {!detail ? (
-            <Spinner size="tiny" />
+            <GooSpinner size="tiny" />
           ) : (
             <>
               {detail.scorecard && (

@@ -4,7 +4,6 @@ import {
   Button,
   Caption1,
   Input,
-  Spinner,
   Subtitle2,
   Tooltip,
   makeStyles,
@@ -29,6 +28,7 @@ import {
   type ComputerSession,
   type ConversationState,
   type Turn,
+  GooSpinner,
 } from '@primnox/ui';
 import { api } from '../lib/crs';
 
@@ -400,7 +400,7 @@ export function ControlPanel({
             <li key={s.key} className={mergeClasses(styles.step, s.status === 'running' && styles.stepRunning)}>
               <span className={styles.stepIcon}>
                 {s.status === 'running' ? (
-                  <Spinner size="extra-tiny" />
+                  <GooSpinner size="extra-tiny" />
                 ) : s.status === 'failed' ? (
                   <ErrorCircle16Filled className={styles.bad} />
                 ) : (

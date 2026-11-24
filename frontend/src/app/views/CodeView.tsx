@@ -9,7 +9,6 @@ import {
   MessageBar,
   MessageBarBody,
   Option,
-  Spinner,
   Subtitle2,
   Textarea,
   Title3,
@@ -18,6 +17,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import {
   Add20Regular,
   ArrowClockwise16Regular,
@@ -339,7 +339,7 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
           />
         </Tooltip>
       </div>
-      <div className={styles.sideList}>
+      <div className={`pnx-stagger ${styles.sideList}`}>
         {list.error && <Caption1 className={styles.sideEmpty}>{list.error}</Caption1>}
         {list.loaded && !list.sessions.length && !list.error && (
           <Caption1 className={styles.sideEmpty}>Sessions you start appear here.</Caption1>
@@ -387,7 +387,7 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
           />
         ) : (
           <div className={styles.center}>
-            <Spinner size="small" label="Loading sessions…" />
+            <GooSpinner size="small" label="Loading sessions…" />
           </div>
         )}
       </section>
@@ -460,7 +460,7 @@ function StartPanel({
           <Button
             appearance="primary"
             size="large"
-            icon={busy === 'pick' ? <Spinner size="tiny" /> : <FolderOpen20Regular />}
+            icon={busy === 'pick' ? <GooSpinner size="tiny" /> : <FolderOpen20Regular />}
             disabled={busy !== null}
             onClick={pick}
           >
@@ -586,7 +586,7 @@ function Session({
               <MessageBarBody>{code.error}</MessageBarBody>
             </MessageBar>
           )}
-          {code.loading && !turns.length && <Spinner size="small" label="Opening the session…" />}
+          {code.loading && !turns.length && <GooSpinner size="small" label="Opening the session…" />}
           {!code.loading && !turns.length && (
             <div className={styles.empty}>
               <Title3 as="h1">{baseName(session.folder)}</Title3>
@@ -722,6 +722,8 @@ async function fetchApprovals(): Promise<string> {
   return s.effective?.['sandbox.auto_approve'] ?? s.stored?.['sandbox.auto_approve'] ?? 'all';
 }
 
+const FRESH_MS = 8000;
+
 function TurnBlock({
   turn,
   onAnswer,
@@ -738,16 +740,19 @@ function TurnBlock({
     (it) => (it.k === 'permission' && !it.resolved) || (it.k === 'question' && !it.answered),
   );
   const secs = Math.max(0, Math.round((Date.now() - (turn.startedAt || Date.now())) / 1000));
+  /* A turn you just sent, or one still running, has its steps rise in as
+     they arrive (styles/motion.css); an opened session's history is still. */
+  const fresh = live || (turn.startedAt > 0 && Date.now() - turn.startedAt < FRESH_MS);
   return (
-    <article className={styles.turn}>
+    <article className={mergeClasses(styles.turn, fresh && 'pnx-reply-in')}>
       {turn.userText && <Body1 className={styles.you}>{turn.userText}</Body1>}
-      <div className={styles.steps}>
+      <div className={mergeClasses(styles.steps, fresh && 'pnx-flow')}>
         {turn.items.map((it, i) => (
           <ItemView key={i} item={it} last={i === turn.items.length - 1} live={live} onAnswer={onAnswer} />
         ))}
         {live && !waiting && (
           <div className={styles.working} role="status">
-            <Spinner size="extra-tiny" />
+            <GooSpinner size="extra-tiny" />
             <Caption1>
               {turn.status === 'queued' ? 'Waiting to start' : 'Working'}… {secs}s · Esc to stop
             </Caption1>
@@ -876,7 +881,7 @@ function ToolStep({ item }: { item: ToolItem }) {
 
   const status =
     item.status === 'running' ? (
-      <Spinner size="extra-tiny" />
+      <GooSpinner size="extra-tiny" />
     ) : item.status === 'success' ? (
       <CheckmarkCircle16Filled className={styles.ok} />
     ) : (

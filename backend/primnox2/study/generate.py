@@ -209,7 +209,7 @@ def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
 
 def generate_plan(topic: str, *, level: str = "beginner", brief: str | None = None,
                   sources: list[dict] | None = None, limits: Limits | None = None,
-                  call: Callable = oneshot.complete_json, on_plan: Callable | None = None,
+                  call: Callable = oneshot.complete_json_any, on_plan: Callable | None = None,
                   on_beat: Callable | None = None, cancelled: Callable | None = None,
                   model: str | None = None, base_url: str | None = None) -> GenerationResult:
     limits = limits or Limits()
@@ -252,7 +252,7 @@ def generate_plan(topic: str, *, level: str = "beginner", brief: str | None = No
 
 
 def renarrate(plan: dict, *, level: str, brief: str | None = None, sources: list[dict] | None = None,
-              limits: Limits | None = None, call: Callable = oneshot.complete_json,
+              limits: Limits | None = None, call: Callable = oneshot.complete_json_any,
               on_beat: Callable | None = None, model: str | None = None,
               base_url: str | None = None) -> GenerationResult:
     """New narration at a different depth. The engine, its steps and every

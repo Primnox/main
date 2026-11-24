@@ -16,7 +16,6 @@ import {
   MessageBarBody,
   Option,
   SearchBox,
-  Spinner,
   Tab,
   TabList,
   Text,
@@ -26,6 +25,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { AddRegular, CheckmarkRegular, DeleteRegular, DismissRegular, EditRegular } from '@fluentui/react-icons';
 import { api, type MemoryList, type MemoryRow } from '../../lib/crs';
 import { FactList } from '../knowledge/FactList';
@@ -235,7 +235,7 @@ export function MemoryView() {
             ))}
           </Dropdown>
           <div className={styles.headerSpacer} />
-          <Button appearance="primary" icon={<AddRegular />} disabled={busy || !draft.trim()} onClick={add}>
+          <Button className="pnx-jelly" appearance="primary" icon={<AddRegular />} disabled={busy || !draft.trim()} onClick={add}>
             Remember
           </Button>
         </div>
@@ -249,12 +249,13 @@ export function MemoryView() {
 
       {data === null ? (
         <div className={styles.empty}>
-          <Spinner size="small" label="Reading memory…" />
+          <GooSpinner size="small" label="Reading memory…" />
         </div>
       ) : memories.length === 0 ? (
         <div className={styles.empty}>{query.trim() ? `Nothing remembered matches "${query}".` : 'Nothing remembered yet.'}</div>
       ) : (
-        memories.map((m) => (
+        <div className="pnx-stagger">
+        {memories.map((m) => (
           <Card key={m.id} className={styles.memoryCard}>
             <div className={styles.memoryBody}>
               {editId === m.id ? (
@@ -327,7 +328,8 @@ export function MemoryView() {
               )}
             </div>
           </Card>
-        ))
+        ))}
+        </div>
       )}
       </>
       )}

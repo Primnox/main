@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Badge, Body1, Button, Caption1, Card, Spinner, Text, makeStyles, tokens } from '@fluentui/react-components';
+import { Badge, Body1, Button, Caption1, Card, Text, makeStyles, tokens } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { api, type Fact } from '../../lib/crs';
 
 const useStyles = makeStyles({
@@ -46,7 +47,7 @@ export function FactList({ limit = 60 }: { limit?: number }) {
     };
   }, [limit]);
 
-  if (facts === null) return <Spinner size="small" />;
+  if (facts === null) return <GooSpinner size="small" />;
   if (failed) return <Body1 className={styles.empty}>Couldn't read what Primnox has observed.</Body1>;
   if (facts.length === 0) {
     return (

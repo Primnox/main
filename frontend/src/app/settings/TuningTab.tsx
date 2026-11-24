@@ -14,7 +14,6 @@ import {
   SearchBox,
   Slider,
   SpinButton,
-  Spinner,
   Subtitle2,
   Text,
   Title2,
@@ -22,6 +21,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { ArrowCounterclockwiseRegular } from '@fluentui/react-icons';
 import { api, type Tunable } from '../../lib/crs';
 import { useSettingsStyles } from './shared';
@@ -185,7 +185,7 @@ export function TuningTab() {
           <MessageBarBody>{note.text}</MessageBarBody>
         </MessageBar>
       )}
-      {rows === null && <Spinner size="small" />}
+      {rows === null && <GooSpinner size="small" />}
 
       {grouped.map(([prefix, group]) => (
         <section key={prefix} className={styles.group}>

@@ -228,7 +228,7 @@ export function ComposerActions({
             appearance="secondary"
             shape="circular"
             icon={<Stop20Filled />}
-            className={mergeClasses(styles.send, large && styles.circleLarge)}
+            className={mergeClasses('pnx-jelly', styles.send, large && styles.circleLarge)}
             onClick={onStop}
             aria-label="Stop"
           />
@@ -240,7 +240,7 @@ export function ComposerActions({
             appearance="primary"
             shape="circular"
             icon={<ArrowUp20Regular />}
-            className={mergeClasses(styles.send, large && styles.circleLarge)}
+            className={mergeClasses('pnx-jelly', styles.send, large && styles.circleLarge)}
             disabled={!canSend}
             onClick={onSend}
             aria-label="Send message"

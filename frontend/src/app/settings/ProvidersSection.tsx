@@ -21,7 +21,6 @@ import {
   MessageBar,
   MessageBarBody,
   Option,
-  Spinner,
   Text,
   Tooltip,
   makeStyles,
@@ -43,7 +42,7 @@ import {
   PinRegular,
   PlugConnectedRegular,
 } from '@fluentui/react-icons';
-import { onDeviceFor } from '@primnox/ui';
+import { onDeviceFor, GooSpinner } from '@primnox/ui';
 import { api, type ConnectionTest, type ModelHealth, type ModelProfileRow, type ModelProfiles } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
 import { ProfileDialog } from './ProfileDialog';
@@ -180,7 +179,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
             <Button
               appearance="subtle"
               size="small"
-              icon={busy === '__all__' ? <Spinner size="extra-tiny" /> : <PlugConnectedRegular />}
+              icon={busy === '__all__' ? <GooSpinner size="extra-tiny" /> : <PlugConnectedRegular />}
               disabled={busy !== null || profiles.length === 0}
               onClick={() =>
                 act('__all__', async () => {
@@ -195,7 +194,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
             <Button
               appearance="subtle"
               size="small"
-              icon={busy === '__discover__' ? <Spinner size="extra-tiny" /> : <ArrowClockwiseRegular />}
+              icon={busy === '__discover__' ? <GooSpinner size="extra-tiny" /> : <ArrowClockwiseRegular />}
               disabled={busy !== null || profiles.length === 0}
               onClick={() => act('__discover__', () => api.discoverAllModels())}
             />
@@ -240,7 +239,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
         </Caption1>
       )}
 
-      {!data && <Spinner size="small" />}
+      {!data && <GooSpinner size="small" />}
       {data && sorted.length === 0 && (
         <Caption1 className={s.sub}>
           Nothing configured. Add Ollama to use a model on this device with no account, or OmniRoute to reach hosted models.
@@ -292,7 +291,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
                     </Option>
                   ))}
                 </Dropdown>
-                <Button size="small" disabled={busy !== null} onClick={() => test(p.name)} icon={busy === p.name ? <Spinner size="extra-tiny" /> : undefined}>
+                <Button size="small" disabled={busy !== null} onClick={() => test(p.name)} icon={busy === p.name ? <GooSpinner size="extra-tiny" /> : undefined}>
                   Test
                 </Button>
                 {!p.active && (

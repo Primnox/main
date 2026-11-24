@@ -35,6 +35,7 @@ import {
   FlowchartBlock,
   FluentRail,
   FluentTitleBar,
+  GooSpinner,
   HostContext,
   IconButton,
   ListSkeleton,
@@ -175,6 +176,7 @@ const CASES: [string, ReactElement][] = [
       <FluentTitleBar />
     </PrimnoxFluentProvider>,
   ],
+  ['GooSpinner', <GooSpinner size="small" label="Loading your chats…" />],
   ['MenuItem', <MenuItem icon={null} onClick={vi.fn()}>Rename</MenuItem>],
   [
     'ModelSwitcher',

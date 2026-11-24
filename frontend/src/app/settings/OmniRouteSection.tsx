@@ -9,7 +9,6 @@ import {
   MessageBarBody,
   MessageBarTitle,
   Option,
-  Spinner,
   Text,
   ToggleButton,
   Tooltip,
@@ -17,6 +16,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
 import { ArrowClockwiseRegular, CheckmarkRegular, CopyRegular, OpenRegular } from '@fluentui/react-icons';
 import { api, type ModelProfiles, type OmniRouteStatus } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
@@ -120,7 +120,7 @@ export function OmniRouteSection({ refreshKey, onChanged }: { refreshKey: number
       lead="Primnox's route to hosted models. It runs on this machine and forwards to whichever provider it picks, so your cloud keys live there rather than here."
       actions={
         <Tooltip content="Check again" relationship="label">
-          <Button appearance="subtle" size="small" icon={probing ? <Spinner size="extra-tiny" /> : <ArrowClockwiseRegular />} onClick={probe} />
+          <Button appearance="subtle" size="small" icon={probing ? <GooSpinner size="extra-tiny" /> : <ArrowClockwiseRegular />} onClick={probe} />
         </Tooltip>
       }
     >
