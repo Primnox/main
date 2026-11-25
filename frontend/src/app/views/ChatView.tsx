@@ -16,7 +16,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, CheckmarkRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
-import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner } from '@primnox/ui';
+import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
 import { api, type ConversationState } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
@@ -72,7 +72,8 @@ function PendingStatus({ status, since, waitingAhead = 0 }: { status: string; si
     : `${STATUS_COPY[status] ?? 'Working'}…`;
   return (
     <div className={styles.pending}>
-      <GooSpinner size="tiny" />
+      {/* Each stage has its own loader (Q2, G1b, T4, R1 from the user's picks). */}
+      {waitingAhead > 0 ? <QueuedLoader /> : <TurnLoader status={status} />}
       <Caption1 aria-live="polite">{label}</Caption1>
       {seconds > 0 && (
         <Caption1 aria-hidden="true" className={styles.elapsed}>{formatElapsed(seconds)}</Caption1>
@@ -316,6 +317,7 @@ export function ChatView({
   onOpenToolSettings,
   contextOverlay = false,
   onOpenDocument,
+  onOpenLesson,
   notice,
 }: {
   state: ConversationState;
@@ -345,6 +347,8 @@ export function ChatView({
   contextOverlay?: boolean;
   /** Open a document in Notes. */
   onOpenDocument?: (id: string) => void;
+  /** Open Study on a lesson about `topic` (a chat's "Open as a lesson"). */
+  onOpenLesson?: (topic: string) => void;
   /** A message about this window rather than this chat (another chat failed
       to open), shown under the top bar. */
   notice?: React.ReactNode;
@@ -355,9 +359,6 @@ export function ChatView({
   const frameRef = useRef<HTMLDivElement>(null);
   const frameWidth = useElementWidth(frameRef);
   const narrow = frameWidth < 640;
-  // At 320px the Tools label left the model name no room at all: it shrank to
-  // a bare chevron. Tools becomes its icon first.
-  const tiny = frameWidth > 0 && frameWidth < 400;
   const [draft, setDraft] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const paletteId = useId();
@@ -524,6 +525,9 @@ export function ChatView({
   const [copied, setCopied] = useState<string | null>(null);
   const [retryingAll, setRetryingAll] = useState<{ done: number; total: number } | null>(null);
   const [dismissedDrift, setDismissedDrift] = useState<Set<string>>(new Set());
+  // How each turn's Study offer was answered here. An offer only shows on the
+  // latest turn: moving on without opening it counts as a no (study/chat_offers.py).
+  const [studyAnswers, setStudyAnswers] = useState<Record<string, 'opened' | 'declined'>>({});
   useEffect(() => {
     api
       .settings()
@@ -782,7 +786,7 @@ export function ChatView({
 
   const composer = (
     <div className={mergeClasses(styles.composerWrap, narrow && styles.composerWrapNarrow, isHome && styles.composerWrapHome)}>
-      <div className={mergeClasses(styles.composer, isHome && styles.composerHome)}>
+      <div className={mergeClasses('pnx-composer', styles.composer, isHome && styles.composerHome)}>
         {paletteOpen && (
           <CommandPalette
             id={paletteId}
@@ -892,14 +896,14 @@ export function ChatView({
           onInsert={insertLeadIn}
           onOpenToolSettings={onOpenToolSettings}
           size={isHome ? 'large' : 'medium'}
-          compact={tiny}
+          compact
           /* Privacy and model sit inside the composer on both screens. In a
              conversation they used to drop below it in 10px type beside the
              keyboard hint, so the same control moved and shrank between home
              and the first reply. */
           extras={
             <>
-              <PrivacyBadge compact={narrow} />
+              <PrivacyBadge compact />
               <ModelPicker onManage={onManageModels} />
             </>
           }
@@ -962,7 +966,7 @@ export function ChatView({
                 {retryingAll ? `Retrying ${retryingAll.done} of ${retryingAll.total}…` : 'They can be retried together, one after another.'}
               </MessageBarBody>
               <MessageBarActions>
-                <Button size="small" icon={<ArrowClockwiseRegular />} disabled={!!retryingAll} onClick={retryAll}>
+                <Button size="small" className={busyButtonClass('retry', !!retryingAll)} icon={<ArrowClockwiseRegular />} disabled={!!retryingAll} onClick={retryAll}>
                   Retry all
                 </Button>
               </MessageBarActions>
@@ -971,7 +975,7 @@ export function ChatView({
           {state.turns.map((t) => (
             <div key={t.id} className={mergeClasses('pnx-turn', styles.turn)}>
               <div className={styles.userRow}>
-                <div className={mergeClasses(styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
+                <div className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
                   <span className={styles.speaker}>You:</span>
                   <Body1 className={styles.userText} dir="auto">
                     {t.userText}
@@ -1018,11 +1022,16 @@ export function ChatView({
                       You, while it worked: “{n.text}” · {NOTE_FATE[n.status] ?? n.status}
                     </Caption1>
                   ))}
-                  {t.toolCalls
-                    .filter((c) => !COMPUTER_TOOLS.has(c.name))
-                    .map((c, i) => (
-                      <ToolCallRow key={`${c.name}-${i}`} call={c} />
-                    ))}
+                  {/* The steps hang on a thin liquid thread (fluid-surfaces.css). */}
+                  {t.toolCalls.some((c) => !COMPUTER_TOOLS.has(c.name)) && (
+                    <div className="pnx-thread">
+                      {t.toolCalls
+                        .filter((c) => !COMPUTER_TOOLS.has(c.name))
+                        .map((c, i) => (
+                          <ToolCallRow key={`${c.name}-${i}`} call={c} />
+                        ))}
+                    </div>
+                  )}
                   {t.executions.map((x) => (
                     <ExecutionRun
                       key={x.id}
@@ -1086,11 +1095,44 @@ export function ChatView({
                     ))
                   )}
 
-                  {(t.notices ?? []).map((n, i) => (
-                    <MessageBar key={`${n.code}-${i}`} intent="info" layout="multiline" className={styles.notice}>
-                      <MessageBarBody>{n.message}</MessageBarBody>
-                    </MessageBar>
-                  ))}
+                  {(t.notices ?? []).map((n, i) => {
+                    // Study, reached from the chat (backend study/chat_offers.py).
+                    if (n.code === 'study_open' || n.code === 'study_offer') {
+                      if (!onOpenLesson || state.incognito) return null;
+                      const answer = studyAnswers[t.id];
+                      if (n.code === 'study_offer' && (answer === 'declined' || t.id !== state.turns[state.turns.length - 1]?.id)) return null;
+                      const opened = n.code === 'study_open' || answer === 'opened';
+                      return (
+                        <MessageBar key={`${n.code}-${i}`} intent="info" layout="multiline" className={styles.notice} data-study-offer={n.code}>
+                          <MessageBarBody>
+                            {opened ? <>“{n.message}” is a lesson in Study.</> : <>This could be a lesson: “{n.message}”.</>}
+                          </MessageBarBody>
+                          <MessageBarActions>
+                            <Button size="small" onClick={() => {
+                              setStudyAnswers((a) => ({ ...a, [t.id]: 'opened' }));
+                              if (state.id) void api.acceptChatOffer(state.id).catch(() => undefined);
+                              onOpenLesson(n.message);
+                            }}>
+                              {opened ? 'Open in Study' : 'Open as a lesson'}
+                            </Button>
+                            {!opened && (
+                              <Button size="small" appearance="transparent" onClick={() => {
+                                setStudyAnswers((a) => ({ ...a, [t.id]: 'declined' }));
+                                if (state.id) void api.declineChatOffer(state.id).catch(() => undefined);
+                              }}>
+                                Not now
+                              </Button>
+                            )}
+                          </MessageBarActions>
+                        </MessageBar>
+                      );
+                    }
+                    return (
+                      <MessageBar key={`${n.code}-${i}`} intent="info" layout="multiline" className={styles.notice}>
+                        <MessageBarBody>{n.message}</MessageBarBody>
+                      </MessageBar>
+                    );
+                  })}
 
                   {/* Non-blocking: the reply above stays as it is. The notice only
                       offers a second try held to the question; once a retry exists
@@ -1103,6 +1145,7 @@ export function ChatView({
                           <Button
                             size="small"
                             icon={<ArrowClockwiseRegular />}
+                            className={busyButtonClass('retry', retrying === t.id)}
                             disabled={retrying === t.id}
                             onClick={() => retry(t.id, { focused: true })}
                           >
@@ -1139,6 +1182,7 @@ export function ChatView({
                           <Button
                             size="small"
                             icon={<ArrowClockwiseRegular />}
+                            className={busyButtonClass('retry', retrying === t.id)}
                             disabled={retrying === t.id}
                             onClick={() => retry(t.id)}
                           >

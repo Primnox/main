@@ -178,6 +178,10 @@ export type Turn = {
      limit, or stopped a repeated tool call. Said beside the reply rather than
      inside it, so it is not copied as the assistant's words. */
   notices?: TurnNotice[];
+  /* The lesson topic when this turn asked plainly to be taught and Study should
+     open on it (backend study/chat_offers.py). Set only from the live event,
+     never from history, so a reopened chat doesn't open Study again. */
+  studyOpen?: string;
   /* Corrections the user sent while this turn was working, delivered into it
      with its next tool result (backend kernel/steering.py). Events only, so a
      reload drops them from view; the model already had them. */

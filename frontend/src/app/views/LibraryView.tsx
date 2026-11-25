@@ -21,7 +21,7 @@ import {
   type TableColumnId,
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, ArrowDownloadRegular, ArrowUploadRegular, DeleteRegular, DocumentRegular } from '@fluentui/react-icons';
-import { fileCategory, fileKindLabel, formatBytes, type FileCategory, GooSpinner } from '@primnox/ui';
+import { fileCategory, fileKindLabel, formatBytes, type FileCategory, BusyFill, SkeletonRows, busyButtonClass } from '@primnox/ui';
 import { api, type AssetRow } from '../../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fileIcon } from '../fileIcons';
@@ -237,17 +237,18 @@ export function LibraryView() {
           }}
         />
         <Tooltip content="Re-read Word, Excel and PowerPoint files uploaded before their text could be extracted" relationship="description">
-          <Button appearance="subtle" icon={reprocessing ? <GooSpinner size="tiny" /> : <ArrowClockwiseRegular />} disabled={reprocessing} onClick={reprocess}>
+          <Button appearance="subtle" className={busyButtonClass('long', reprocessing)} icon={<ArrowClockwiseRegular />} disabled={reprocessing} onClick={reprocess}>
             Re-read old files
           </Button>
         </Tooltip>
-        <Button className="pnx-jelly"
+        <Button className={uploading ? busyButtonClass('transfer', true) : 'pnx-jelly pnx-drop'}
           appearance="primary"
-          icon={uploading ? <GooSpinner size="tiny" /> : <ArrowUploadRegular />}
+          icon={<ArrowUploadRegular />}
           disabled={uploading}
           onClick={() => inputRef.current?.click()}
         >
-          Upload
+          {uploading && <BusyFill />}
+          {uploading ? 'Uploading' : 'Upload'}
         </Button>
     </>
   );
@@ -255,7 +256,7 @@ export function LibraryView() {
   return (
     <Page>
       <PageHeader
-        title="Library"
+        title="Files"
         meta={assets && assets.length > 0 ? `${assets.length} ${assets.length === 1 ? 'file' : 'files'}` : undefined}
         actions={actions}
       />
@@ -281,7 +282,7 @@ export function LibraryView() {
 
       {assets === null ? (
         <div className={styles.loading}>
-          <GooSpinner size="small" label="Loading files…" />
+          <SkeletonRows rows={5} label="Loading files…" />
         </div>
       ) : files.length === 0 ? (
         assets.length === 0 ? (

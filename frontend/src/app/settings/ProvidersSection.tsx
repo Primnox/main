@@ -42,7 +42,7 @@ import {
   PinRegular,
   PlugConnectedRegular,
 } from '@fluentui/react-icons';
-import { onDeviceFor, GooSpinner } from '@primnox/ui';
+import { onDeviceFor, GooSpinner, BusyIcon } from '@primnox/ui';
 import { api, type ConnectionTest, type ModelHealth, type ModelProfileRow, type ModelProfiles } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
 import { ProfileDialog } from './ProfileDialog';
@@ -179,7 +179,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
             <Button
               appearance="subtle"
               size="small"
-              icon={busy === '__all__' ? <GooSpinner size="extra-tiny" /> : <PlugConnectedRegular />}
+              icon={busy === '__all__' ? <BusyIcon kind="network" /> : <PlugConnectedRegular />}
               disabled={busy !== null || profiles.length === 0}
               onClick={() =>
                 act('__all__', async () => {
@@ -194,7 +194,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
             <Button
               appearance="subtle"
               size="small"
-              icon={busy === '__discover__' ? <GooSpinner size="extra-tiny" /> : <ArrowClockwiseRegular />}
+              icon={busy === '__discover__' ? <BusyIcon kind="network" /> : <ArrowClockwiseRegular />}
               disabled={busy !== null || profiles.length === 0}
               onClick={() => act('__discover__', () => api.discoverAllModels())}
             />
@@ -291,7 +291,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
                     </Option>
                   ))}
                 </Dropdown>
-                <Button size="small" disabled={busy !== null} onClick={() => test(p.name)} icon={busy === p.name ? <GooSpinner size="extra-tiny" /> : undefined}>
+                <Button size="small" disabled={busy !== null} onClick={() => test(p.name)} icon={busy === p.name ? <BusyIcon kind="network" /> : undefined}>
                   Test
                 </Button>
                 {!p.active && (

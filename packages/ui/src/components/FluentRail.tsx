@@ -12,7 +12,6 @@ import {
   NavDrawerFooter,
   NavDrawerHeader,
   NavItem,
-  NavSectionHeader,
   Persona,
   Tooltip,
   makeStyles,
@@ -24,24 +23,17 @@ import {
   Book24Regular,
   BrainCircuit24Filled,
   BrainCircuit24Regular,
-  CalendarLtr24Filled,
-  CalendarLtr24Regular,
   ChatAdd24Regular,
   ChevronDown20Regular,
   Code24Filled,
   Code24Regular,
-  Folder24Filled,
-  Folder24Regular,
-  HatGraduation24Filled,
-  HatGraduation24Regular,
-  Note24Filled,
-  Note24Regular,
   PanelLeftContract20Regular,
   PanelLeftExpand20Regular,
   Search24Regular,
   SettingsRegular,
   bundleIcon,
 } from '@fluentui/react-icons';
+import { LiquidSelection } from './LiquidSelection';
 import { PrimnoxMark } from './PrimnoxMark';
 
 /* The left shell: destinations + actions + user row. Recents (pinned, folders,
@@ -59,33 +51,25 @@ import { PrimnoxMark } from './PrimnoxMark';
  * Icons are the sized 24px set. The unsized icons are 1em, so inside a NavItem
  * they took the text size and read as specks beside the button icons.
  */
-const Folder = bundleIcon(Folder24Filled, Folder24Regular);
-const Note = bundleIcon(Note24Filled, Note24Regular);
-const CalendarLtr = bundleIcon(CalendarLtr24Filled, CalendarLtr24Regular);
 const Book = bundleIcon(Book24Filled, Book24Regular);
-const HatGraduation = bundleIcon(HatGraduation24Filled, HatGraduation24Regular);
 const BrainCircuit = bundleIcon(BrainCircuit24Filled, BrainCircuit24Regular);
 const Code = bundleIcon(Code24Filled, Code24Regular);
 
 export type RailView = 'chats' | 'code' | 'projects' | 'study' | 'memory' | 'notes' | 'calendar' | 'library';
 
-/* Grouped rather than one flat list: the destinations split cleanly into
- * things you keep (Projects/Notes/Calendar/Library) and what Primnox keeps
- * about you (Memory). */
-const SECTIONS: { heading: string; items: { view: RailView; label: string; icon: React.ReactElement }[] }[] = [
-  {
-    heading: 'Workspace',
-    items: [
-      { view: 'code', label: 'Code', icon: <Code /> },
-      { view: 'projects', label: 'Projects', icon: <Folder /> },
-      { view: 'study', label: 'Study', icon: <HatGraduation /> },
-      { view: 'notes', label: 'Notes', icon: <Note /> },
-      { view: 'calendar', label: 'Calendar', icon: <CalendarLtr /> },
-      { view: 'library', label: 'Library', icon: <Book /> },
-    ],
-  },
-  { heading: 'Personal', items: [{ view: 'memory', label: 'Memory', icon: <BrainCircuit /> }] },
+/* Two places, no headings. Seven destinations under two headings was most
+ * of the rail and pushed the chats down; the user cut it (2026-11-25). Study
+ * opens by itself from a chat, and everything you keep — files, notes,
+ * projects, the calendar and lessons — is one Library with tabs. Memory is in
+ * the account menu, next to Settings. */
+const PLACES: { view: RailView; label: string; icon: React.ReactElement }[] = [
+  { view: 'code', label: 'Code', icon: <Code /> },
+  { view: 'library', label: 'Library', icon: <Book /> },
 ];
+
+/** The views that live inside Library, so the rail shows Library while you are in one. */
+export const LIBRARY_VIEWS: ReadonlySet<RailView> = new Set<RailView>(['library', 'notes', 'projects', 'calendar', 'study']);
+const railValue = (view: RailView): RailView => (LIBRARY_VIEWS.has(view) ? 'library' : view);
 
 const useStyles = makeStyles({
   drawer: { width: '296px', height: '100%', flexShrink: 0 },
@@ -183,6 +167,8 @@ const useStyles = makeStyles({
   footerCollapsed: { alignItems: 'center', paddingLeft: 0, paddingRight: 0 },
 });
 
+const SELECTED = '.fui-NavItem[aria-current="page"]';
+
 export function FluentRail({
   activeView,
   onNavigate,
@@ -191,6 +177,7 @@ export function FluentRail({
   accountName,
   connected,
   onSettings,
+  onMemory,
   collapsed = false,
   onToggleCollapsed,
   headerActions,
@@ -203,6 +190,8 @@ export function FluentRail({
   accountName?: string;
   connected: boolean;
   onSettings: () => void;
+  /** What Primnox remembers about you: in the account menu, not the rail. */
+  onMemory?: () => void;
   /** Icon-only rail. The destinations stay reachable; the chat list hides. */
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
@@ -221,6 +210,11 @@ export function FluentRail({
       <MenuTrigger disableButtonEnhancement>{trigger}</MenuTrigger>
       <MenuPopover>
         <MenuList>
+          {onMemory && (
+            <MenuItem icon={<BrainCircuit />} onClick={onMemory}>
+              Memory
+            </MenuItem>
+          )}
           <MenuItem icon={<SettingsRegular />} onClick={onSettings}>
             Settings
           </MenuItem>
@@ -234,8 +228,8 @@ export function FluentRail({
       <NavDrawer
         type="inline"
         open
-        className={mergeClasses(styles.drawer, styles.drawerCollapsed)}
-        selectedValue={activeView}
+        className={mergeClasses('pnx-rail', styles.drawer, styles.drawerCollapsed)}
+        selectedValue={railValue(activeView)}
         onNavItemSelect={(_, data) => onNavigate(data.value as RailView)}
       >
         <NavDrawerHeader className={mergeClasses(styles.header, styles.headerCollapsed)}>
@@ -248,6 +242,7 @@ export function FluentRail({
           )}
         </NavDrawerHeader>
         <NavDrawerBody>
+          <LiquidSelection selector={SELECTED} watch={activeView} />
           <div className={styles.collapsedActions}>
             <Tooltip content="New chat" relationship="label">
               <Button appearance="subtle" size="large" icon={<ChatAdd24Regular className={styles.newChatIcon} />} onClick={onNewChat} aria-label="New chat" />
@@ -259,7 +254,7 @@ export function FluentRail({
             )}
           </div>
           <NavDivider />
-          {SECTIONS.flatMap((section) => section.items).map((d) => (
+          {PLACES.map((d) => (
             <Tooltip key={d.view} content={d.label} relationship="label" positioning="after">
               <NavItem value={d.view} icon={d.icon} aria-label={d.label} className={styles.item} />
             </Tooltip>
@@ -285,8 +280,8 @@ export function FluentRail({
     <NavDrawer
       type="inline"
       open
-      className={styles.drawer}
-      selectedValue={activeView}
+      className={mergeClasses('pnx-rail', styles.drawer)}
+      selectedValue={railValue(activeView)}
       onNavItemSelect={(_, data) => onNavigate(data.value as RailView)}
     >
       <NavDrawerHeader className={styles.header}>
@@ -301,6 +296,8 @@ export function FluentRail({
       </NavDrawerHeader>
 
       <NavDrawerBody>
+        {/* N1: one liquid blob under the selected place, stretching to the next. */}
+        <LiquidSelection selector={SELECTED} watch={activeView} />
         <div className={styles.actions}>
           <Button
             appearance="subtle"
@@ -317,15 +314,10 @@ export function FluentRail({
           )}
         </div>
 
-        {SECTIONS.map((section) => (
-          <div key={section.heading}>
-            <NavSectionHeader>{section.heading}</NavSectionHeader>
-            {section.items.map((d) => (
-              <NavItem key={d.view} value={d.view} icon={d.icon} className={styles.item}>
-                {d.label}
-              </NavItem>
-            ))}
-          </div>
+        {PLACES.map((d) => (
+          <NavItem key={d.view} value={d.view} icon={d.icon} className={styles.item}>
+            {d.label}
+          </NavItem>
         ))}
 
         <NavDivider />

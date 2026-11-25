@@ -237,3 +237,24 @@ export function mergeHistory(state: CodeState, rows: any[]): CodeState {
   const turns = [...state.turns, ...missing].sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
   return { ...state, turns };
 }
+
+
+/* Which reading-code mood (C1–C5) the turn's working line shows, from what
+   the steps say, never a guess: null when the running step is not a read,
+   search or list. See codeMoodFor in @primnox/ui. */
+const READS = new Set(['code_read', 'code_list', 'code_search']);
+export function readingFacts(items: Item[]): { tool: string; afterFailure: boolean; rereadingOwnEdit: boolean; readsInARow: number } | null {
+  const tools = items.filter((it): it is ToolItem => it.k === 'tool');
+  const cur = tools[tools.length - 1];
+  if (!cur || cur.status !== 'running' || !READS.has(cur.name)) return null;
+  const before = tools.slice(0, -1);
+  // The newest command before this read failed: it is looking for why.
+  const lastRun = [...before].reverse().find((t) => t.name === 'code_run');
+  const afterFailure = lastRun?.status === 'error';
+  // Reading a file it wrote or edited in this turn: checking its own work.
+  const path = cur.args?.path;
+  const rereadingOwnEdit = !!path && before.some((t) => (t.name === 'code_edit' || t.name === 'code_write') && t.args?.path === path);
+  let readsInARow = 1;
+  for (let i = before.length - 1; i >= 0 && READS.has(before[i].name); i--) readsInARow++;
+  return { tool: cur.name, afterFailure, rereadingOwnEdit, readsInARow };
+}

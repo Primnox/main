@@ -114,7 +114,7 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
         meta={folders.length > 0 ? `${folders.length}` : undefined}
         description="Group related conversations together. Move a chat into a project from its menu in the sidebar."
         actions={
-          <Button className="pnx-jelly" appearance="primary" icon={<AddRegular />} onClick={() => setCreating(true)}>
+          <Button className="pnx-jelly pnx-drop" appearance="primary" icon={<AddRegular />} onClick={() => setCreating(true)}>
             New project
           </Button>
         }

@@ -23,7 +23,7 @@ import {
   WeatherMoonRegular,
   WeatherSunnyRegular,
 } from '@fluentui/react-icons';
-import { PrimnoxMark, useThemeMode, type ThemeMode, GooSpinner } from '@primnox/ui';
+import { PrimnoxMark, useThemeMode, type ThemeMode, GooSpinner, ReadyChip } from '@primnox/ui';
 import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
 import { AccountTab } from '../settings/AccountTab';
 import { AdvancedTab } from '../settings/AdvancedTab';
@@ -228,15 +228,14 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                   </Text>
                 </div>
               )}
-              {health?.sandbox && (
+              {(health?.sandbox || health?.sandbox_warming) && (
                 <div className={s.row}>
                   <div className={s.rowText}>
                     <Text weight="semibold">Code sandbox</Text>
                     <Caption1 className={s.sub}>Where Python, Node and shell tools run.</Caption1>
                   </div>
                   <Text className={s.mono}>
-                    {health.sandbox}
-                    {health.sandbox_warming ? ' · warming up' : ''}
+                    {health.sandbox_warming ? <ReadyChip kind="sandbox" label="Preparing the sandbox…" /> : health.sandbox}
                     {health.node === false ? ' · Node unavailable' : ''}
                   </Text>
                 </div>

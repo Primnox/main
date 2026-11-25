@@ -14,7 +14,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
+import { SkeletonRows } from '@primnox/ui';
 import { AddRegular, CodeRegular, DocumentTextRegular, EditRegular } from '@fluentui/react-icons';
 import { api, type WorkspaceRow } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
@@ -187,7 +187,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
         <div className={styles.listHeader}>
           <div className={styles.titleRow}>
             <Title2>Notes</Title2>
-            <Button className="pnx-jelly" appearance="primary" size="small" icon={<AddRegular />} onClick={newNote}>
+            <Button className="pnx-jelly pnx-drop" appearance="primary" size="small" icon={<AddRegular />} onClick={newNote}>
               New note
             </Button>
           </div>
@@ -195,7 +195,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
           <SearchBox placeholder="Search notes" value={query} onChange={(_, d) => setQuery(d.value)} />
         </div>
         <div className={`pnx-stagger ${styles.rows}`}>
-          {docs === null && <GooSpinner size="tiny" />}
+          {docs === null && <div style={{ padding: 12 }}><SkeletonRows rows={4} label="Loading notes…" /></div>}
           {/* With no notes at all the pane beside this says so, with the
               button; the list repeating "No notes yet." said it twice. A search
               that matches nothing is the list's own news, so it says that. */}
@@ -300,7 +300,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
               <DocumentTextRegular fontSize={32} />
               <Text weight="semibold">Nothing written yet</Text>
               <Body1>Start a note, or ask Primnox to draft something — an essay, a proposal, a script — and it will appear here.</Body1>
-              <Button className="pnx-jelly" appearance="primary" icon={<AddRegular />} onClick={newNote}>
+              <Button className="pnx-jelly pnx-drop" appearance="primary" icon={<AddRegular />} onClick={newNote}>
                 New note
               </Button>
             </div>

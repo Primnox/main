@@ -177,12 +177,10 @@ describe('the composer', () => {
     expect(composer().value).toBe('my important draft');
   });
 
-  it('a starter card adds its lead-in in front of what was typed, and the caret goes back to the box', async () => {
+  it('home is the greeting and the composer, with no starter cards (the user cut them, 2026-11-25)', () => {
     renderChat(chatState([]));
-    await userEvent.type(composer(), 'photosynthesis');
-    await userEvent.click(screen.getByRole('button', { name: /Explain a concept/ }));
-    expect(composer().value).toBe('Explain this concept simply: photosynthesis');
-    await waitFor(() => expect(document.activeElement).toBe(composer()));
+    expect(composer()).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Explain a concept|Write code|Brainstorm ideas/ })).not.toBeInTheDocument();
   });
 
   it('the "/" menu is a list the composer points at', async () => {

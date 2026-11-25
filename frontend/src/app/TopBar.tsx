@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import {
   Button,
-  Caption1,
   Dialog,
   DialogActions,
   DialogBody,
@@ -138,10 +137,6 @@ export function TopBar({
      controls on the right always fit. */
   const barRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(barRef);
-  /* 720, not 620: between the two the search field sat at its 140px minimum,
-     where the placeholder truncated to nothing and only "Ctrl K" showed. The
-     icon is the honest form of that much room. */
-  const compact = width < 720;
   const tight = width < 420;
   const titleTip = useOverflowTooltip<HTMLSpanElement>();
 
@@ -153,9 +148,9 @@ export function TopBar({
         </Tooltip>
       )}
 
-      {/* The open conversation's name, and what can be done to it. On a chat
-          with nothing sent yet that name is "New Chat", as in the reference. */}
-      <Menu>
+      {/* The open conversation's name, and what can be done to it. Not on
+          Home: a "New Chat" title over an empty page was clutter. */}
+      {!home && <Menu>
         <MenuTrigger disableButtonEnhancement>
           <Tooltip content={title || 'New Chat'} positioning="below-start" {...titleTip.tooltipProps}>
             <Button appearance="subtle" icon={<ChevronDown20Regular />} iconPosition="after" className={styles.title}>
@@ -193,22 +188,15 @@ export function TopBar({
             )}
           </MenuList>
         </MenuPopover>
-      </Menu>
+      </Menu>}
 
       <TaskIndicator />
       <div className={styles.spacer} />
 
-      {compact ? (
+      {!home && (
         <Tooltip content="Search (Ctrl+K)" relationship="label">
           <Button appearance="subtle" size="large" icon={<Search20Regular />} onClick={onOpenSearch} aria-label="Search" />
         </Tooltip>
-      ) : (
-        <button type="button" className={styles.search} onClick={onOpenSearch}>
-          <Search20Regular />
-          <Caption1 className={styles.searchLabel}>Search chats, files, or anything…</Caption1>
-          <span className={styles.kbd}>Ctrl</span>
-          <span className={styles.kbd}>K</span>
-        </button>
       )}
 
       <Tooltip content={dark ? 'Switch to light theme' : 'Switch to dark theme'} relationship="label">

@@ -59,7 +59,11 @@ export function useThemeModeState(initial: ThemeMode): ThemeModeContextValue {
   // Native chrome — scrollbars, form controls — follows color-scheme, not the
   // Fluent theme. Without this the dark app drew bright white scrollbars.
   useEffect(() => {
-    if (typeof document !== 'undefined') document.documentElement.style.colorScheme = effectiveMode;
+    if (typeof document !== 'undefined') {
+      document.documentElement.style.colorScheme = effectiveMode;
+      // For plain stylesheets that need the mode (fluid-surfaces.css's glass).
+      document.documentElement.dataset.pnxMode = effectiveMode;
+    }
   }, [effectiveMode]);
 
   return useMemo(() => ({ mode, effectiveMode, setMode }), [mode, effectiveMode]);

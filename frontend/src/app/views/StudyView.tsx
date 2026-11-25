@@ -14,7 +14,7 @@ import {
   studyVar as v,
   useStudyVars,
   type StudyObject,
-  GooSpinner,
+  SkeletonRows,
 } from '@primnox/ui';
 import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState } from '../../lib/crs';
 import { StudyKeeping } from './study/StudyKeeping';
@@ -162,7 +162,7 @@ function remember(id: string | null) {
 
 const at = (x: number, y: number, w: number): CSSProperties => ({ left: x, top: y, width: w });
 
-export function StudyView({ onTitle, onSearch, homeSignal, incognito = false }: {
+export function StudyView({ onTitle, onSearch, homeSignal, incognito = false, startTopic = null, onStartTopicUsed }: {
   /* An incognito chat is open: lessons are saved, so Study is not offered there. */
   incognito?: boolean;
   onTitle?: (node: ReactNode | null) => void;
@@ -170,6 +170,10 @@ export function StudyView({ onTitle, onSearch, homeSignal, incognito = false }: 
   onSearch?: () => void;
   /* Changes when the rail's Study item is clicked while Study is open. */
   homeSignal?: number;
+  /* A topic a chat handed over ("teach me X", "Open as a lesson"): its lesson
+     opens, or is started if there is none yet. Reported used once acted on. */
+  startTopic?: string | null;
+  onStartTopicUsed?: () => void;
 } = {}) {
   const s = useStyles();
   const vars = useStudyVars();
@@ -541,6 +545,47 @@ export function StudyView({ onTitle, onSearch, homeSignal, incognito = false }: 
     }
   };
 
+  // A topic from a chat. Waits for the lesson list, so a lesson already made
+  // on the same topic (the chat's button pressed twice) is reopened, not remade.
+  // Each topic is handled once: the parent clears it only after its next render,
+  // and an effect run again before then (StrictMode does exactly that) made the
+  // same lesson twice — "teach me how a hash map works" left two "A hash map"s.
+  const handledTopic = useRef<string | null>(null);
+  useEffect(() => {
+    const topic = startTopic?.trim();
+    if (!topic) {
+      handledTopic.current = null;
+      return;
+    }
+    if (rows === null || incognito || handledTopic.current === topic) return;
+    handledTopic.current = topic;
+    onStartTopicUsed?.();
+    const same = rows.find((r) => r.topic.trim().toLowerCase() === topic.toLowerCase());
+    if (same) {
+      openLesson(same.id);
+      return;
+    }
+    setStartCourse(null);
+    setStarting(false);
+    setFormat('visual');
+    setScreen('lesson');
+    setBusy(true);
+    setStartError(null);
+    api.createLesson({ topic, depth: 'beginner', style: 'clean', course_id: null })
+      .then((made) => {
+        setDetail(made);
+        setSelected(made.id);
+        void refresh();
+      })
+      .catch((e) => {
+        setStarting(true);
+        setStartError(e instanceof Error ? e.message : 'Couldn’t start that lesson.');
+      })
+      .finally(() => setBusy(false));
+    // Acts on a new topic once the list is in; the rest are setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startTopic, rows === null]);
+
   const goToStep = (index: number) => {
     if (!detail) return;
     saveStep(index);
@@ -805,7 +850,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, incognito = false }: 
           />
         ) : (
           <div className={s.loading} role="status">
-            <GooSpinner size="small" label="Loading your lessons…" />
+            <SkeletonRows rows={3} label="Loading your lessons…" />
           </div>
         )}
         {form}

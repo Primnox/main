@@ -23,7 +23,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
+import { SkeletonRows } from '@primnox/ui';
 import { AddRegular, BrainCircuitRegular, CheckmarkRegular, DeleteRegular, DismissRegular, EditRegular } from '@fluentui/react-icons';
 import { api, type MemoryList, type MemoryRow } from '../../lib/crs';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
@@ -231,7 +231,7 @@ export function MemoryView() {
             ))}
           </Dropdown>
           <div className={styles.headerSpacer} />
-          <Button className="pnx-jelly" appearance="primary" icon={<AddRegular />} disabled={busy || !draft.trim()} onClick={add}>
+          <Button className="pnx-jelly pnx-drop" appearance="primary" icon={<AddRegular />} disabled={busy || !draft.trim()} onClick={add}>
             Remember
           </Button>
         </div>
@@ -245,7 +245,7 @@ export function MemoryView() {
 
       {data === null ? (
         <div className={styles.loading}>
-          <GooSpinner size="small" label="Reading memory…" />
+          <SkeletonRows rows={3} flat label="Reading memory…" />
         </div>
       ) : memories.length === 0 ? (
         query.trim() ? (
