@@ -16,7 +16,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, CheckmarkRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
-import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner } from '@primnox/ui';
+import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
 import { api, type ConversationState } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
@@ -72,7 +72,8 @@ function PendingStatus({ status, since, waitingAhead = 0 }: { status: string; si
     : `${STATUS_COPY[status] ?? 'Working'}…`;
   return (
     <div className={styles.pending}>
-      <GooSpinner size="tiny" />
+      {/* Each stage has its own loader (Q2, G1b, T4, R1 from the user's picks). */}
+      {waitingAhead > 0 ? <QueuedLoader /> : <TurnLoader status={status} />}
       <Caption1 aria-live="polite">{label}</Caption1>
       {seconds > 0 && (
         <Caption1 aria-hidden="true" className={styles.elapsed}>{formatElapsed(seconds)}</Caption1>
@@ -962,7 +963,7 @@ export function ChatView({
                 {retryingAll ? `Retrying ${retryingAll.done} of ${retryingAll.total}…` : 'They can be retried together, one after another.'}
               </MessageBarBody>
               <MessageBarActions>
-                <Button size="small" icon={<ArrowClockwiseRegular />} disabled={!!retryingAll} onClick={retryAll}>
+                <Button size="small" className={busyButtonClass('retry', !!retryingAll)} icon={<ArrowClockwiseRegular />} disabled={!!retryingAll} onClick={retryAll}>
                   Retry all
                 </Button>
               </MessageBarActions>
@@ -1103,6 +1104,7 @@ export function ChatView({
                           <Button
                             size="small"
                             icon={<ArrowClockwiseRegular />}
+                            className={busyButtonClass('retry', retrying === t.id)}
                             disabled={retrying === t.id}
                             onClick={() => retry(t.id, { focused: true })}
                           >
@@ -1139,6 +1141,7 @@ export function ChatView({
                           <Button
                             size="small"
                             icon={<ArrowClockwiseRegular />}
+                            className={busyButtonClass('retry', retrying === t.id)}
                             disabled={retrying === t.id}
                             onClick={() => retry(t.id)}
                           >

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import { Tooltip, makeStyles, mergeClasses } from '@fluentui/react-components';
-import { STUDY_FONT, STUDY_MONO, studyVar as v, type StudyMaterialPage, type StudySource, GooSpinner } from '@primnox/ui';
+import { STUDY_FONT, STUDY_MONO, studyVar as v, type StudyMaterialPage, type StudySource, GooSpinner, DrawFillLoader } from '@primnox/ui';
 import type { LessonBranch, LessonCanvasObject, LessonDepth, LessonSummary, StudyCourse } from '../../../lib/crs';
 
 /* The cards on the lesson canvas, drawn as the design board draws them:
@@ -626,7 +626,8 @@ export function StatusCard({ title, body, busy, action, secondary }: {
   return (
     <section className={s.card} aria-label={title} role={busy ? 'status' : undefined}>
       <div className={s.status}>
-        {busy && <GooSpinner size="small" />}
+        {/* D2+D5: the pen outlines a diagram, then it fills — a lesson being built. */}
+        {busy && <DrawFillLoader scale={0.8} />}
         <span className={s.statusTitle}>{title}</span>
         <span>{body}</span>
         {(action || secondary) && (

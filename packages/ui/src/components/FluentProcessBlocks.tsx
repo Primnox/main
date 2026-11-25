@@ -12,7 +12,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from './GooSpinner';
+import { QueuedLoader, ThinkLoader, ToolOrbit } from './FluidLoaders';
 import {
   ArrowCounterclockwiseRegular,
   BrainCircuitRegular,
@@ -102,7 +102,9 @@ const useStyles = makeStyles({
 
 function StatusIcon({ status }: { status: string }) {
   const styles = useStyles();
-  if (status === 'running' || status === 'queued') return <GooSpinner size="extra-tiny" />;
+  // R1 while a tool runs, Q2 while it waits its turn (the user's picks).
+  if (status === 'running') return <ToolOrbit scale={0.42} />;
+  if (status === 'queued') return <QueuedLoader scale={0.7} />;
   if (status === 'error' || status === 'failed') return <WarningRegular className={styles.bad} />;
   return <CheckmarkRegular className={styles.ok} />;
 }
@@ -120,7 +122,7 @@ export function Reasoning({ thinking, live }: { thinking: string; live: boolean 
         <AccordionHeader
           size="small"
           button={{ className: styles.reasoningButton }}
-          icon={live ? <GooSpinner size="extra-tiny" /> : <BrainCircuitRegular />}
+          icon={live ? <ThinkLoader scale={0.62} /> : <BrainCircuitRegular />}
         >
           <Caption1>{live ? 'Thinking…' : 'Reasoning'}</Caption1>
         </AccordionHeader>

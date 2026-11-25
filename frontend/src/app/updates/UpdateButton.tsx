@@ -9,16 +9,23 @@ import {
   DialogTitle,
   MessageBar,
   MessageBarBody,
+  Popover,
+  PopoverSurface,
+  PopoverTrigger,
   Text,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
+import { GooSpinner, UpdateDropIcon, WaveBar } from '@primnox/ui';
 import { ArrowSync16Regular } from '@fluentui/react-icons';
 import { useUpdates, type Updates } from './UpdateContext';
 
 const useStyles = makeStyles({
   pill: { height: '24px', minWidth: 0, whiteSpace: 'nowrap' },
+  /* The download, small and then open (U2 → U1, the user's pick). */
+  downloadSurface: { width: '260px', display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
+  downloadHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacingHorizontalS },
+  downloadMeta: { color: tokens.colorNeutralForeground3, fontVariantNumeric: 'tabular-nums' },
   body: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
   notes: {
     maxHeight: '240px',
@@ -43,6 +50,32 @@ export function UpdateButton() {
   const { status } = updates;
   if ('update' in status && status.update) version.current = status.update.version;
   const pill = status.kind === 'ready' || status.kind === 'installing';
+  /* A download in progress gets a quiet chip (U2: a drop falling into a tray)
+     that opens to the version and a wave bar (U1), and minimises again. It
+     asks nothing of the person; it only says the update is on its way. */
+  if (status.kind === 'downloading') {
+    const pct = status.total ? (100 * status.downloaded) / status.total : null;
+    const mb = (n: number) => `${(n / 1_048_576).toFixed(1)} MB`;
+    return (
+      <Popover withArrow positioning="below-end">
+        <PopoverTrigger disableButtonEnhancement>
+          <Button size="small" appearance="subtle" shape="rounded" className={styles.pill} icon={<UpdateDropIcon />} aria-label={`Downloading Primnox ${status.update.version}`}>
+            {pct !== null ? `${Math.round(pct)}%` : 'Update'}
+          </Button>
+        </PopoverTrigger>
+        <PopoverSurface className={styles.downloadSurface}>
+          <div className={styles.downloadHead}>
+            <Text weight="semibold">Primnox {status.update.version}</Text>
+            <Text size={200} className={styles.downloadMeta}>
+              {status.total ? `${mb(status.downloaded)} of ${mb(status.total)}` : mb(status.downloaded)}
+            </Text>
+          </div>
+          <WaveBar percent={pct} label={`Downloading Primnox ${status.update.version}`} />
+          <Text size={200} className={styles.downloadMeta}>Downloading. You can keep working; it installs only when you say so.</Text>
+        </PopoverSurface>
+      </Popover>
+    );
+  }
   /* The dialog outlives the pill: a failed install keeps it open to say why. */
   if (!pill && !open) return null;
 

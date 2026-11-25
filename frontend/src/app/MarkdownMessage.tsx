@@ -22,6 +22,7 @@ import {
   TableRow,
   makeStyles,
   tokens,
+  mergeClasses,
 } from '@fluentui/react-components';
 import { ImageRegular } from '@fluentui/react-icons';
 import { slugForHeading } from '@primnox/ui';
@@ -316,7 +317,7 @@ export function MarkdownMessage({ text, turnId, streaming = false }: { text: str
   }), [styles, streaming, turnId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className={styles.root} ref={rootRef} dir="auto">
+    <div className={mergeClasses(styles.root, streaming && 'pnx-streaming')} ref={rootRef} dir="auto">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath, remarkSoftBreaks]}
         // Order matters: raw HTML is parsed, then sanitised, and only then is

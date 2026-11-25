@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MessageBar, MessageBarBody, MessageBarTitle, makeStyles, tokens } from '@fluentui/react-components';
-import { FluentTitleBar, GooSpinner } from '@primnox/ui';
+import { FluentTitleBar, SplashLoader } from '@primnox/ui';
 import { ApiError, api, friendlyError, type Account } from '../../lib/crs';
 import { BackupSetup } from './BackupSetup';
 import { ACCOUNT_POLL_MS, AccountContext, needsPolling } from './context';
@@ -143,7 +143,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
               </MessageBar>
             </div>
           ) : (
-            <GooSpinner size="medium" label="Starting Primnox…" />
+            <SplashLoader label="Starting Primnox…" />
           )}
         </div>
       </div>

@@ -21,6 +21,7 @@ export { FlowchartBlock } from './components/FlowchartBlock';
 export { type RailView, FluentRail } from './components/FluentRail';
 export { FluentTitleBar } from './components/FluentTitleBar';
 export { GooSpinner, type GooSpinnerSize } from './components/GooSpinner';
+export * from './components/FluidLoaders';
 export { MenuItem } from './components/MenuItem';
 export { ModelSwitcher, type ModelProfileSummary } from './components/ModelSwitcher';
 export { PermissionBlock, RESOLUTION_COPY } from './components/PermissionBlock';

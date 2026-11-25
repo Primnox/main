@@ -13,7 +13,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { fileKindLabel, formatBytes, GooSpinner } from '@primnox/ui';
+import { fileKindLabel, formatBytes, SkeletonRows } from '@primnox/ui';
 import type { AssetRow } from '../../../lib/crs';
 
 /* Adding course material: the Library's documents a lesson could quote, or a
@@ -105,7 +105,7 @@ export function StudyMaterialPicker({
             <Input type="search" value={query} onChange={(_, d) => setQuery(d.value)} placeholder="Find a document"
               aria-label="Find a document" disabled={!readable.length} />
             {docs === null ? (
-              <GooSpinner size="small" label="Loading your Library…" />
+              <SkeletonRows rows={4} label="Loading your Library…" />
             ) : !docs.length ? (
               <div className={s.note}>Your Library has no documents yet. Upload your syllabus, slides or a textbook PDF.</div>
             ) : !readable.length ? (

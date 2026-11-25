@@ -14,7 +14,7 @@ import {
   studyVar as v,
   useStudyVars,
   type StudyObject,
-  GooSpinner,
+  SkeletonRows,
 } from '@primnox/ui';
 import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState } from '../../lib/crs';
 import { StudyKeeping } from './study/StudyKeeping';
@@ -805,7 +805,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, incognito = false }: 
           />
         ) : (
           <div className={s.loading} role="status">
-            <GooSpinner size="small" label="Loading your lessons…" />
+            <SkeletonRows rows={3} label="Loading your lessons…" />
           </div>
         )}
         {form}

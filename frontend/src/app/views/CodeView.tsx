@@ -20,7 +20,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
+import { CODE_MOOD_LABEL, CodeReadLoader, GooSpinner, QueuedLoader, SkeletonRows, ThinkLoader, ToolOrbit, codeMoodFor } from '@primnox/ui';
 import {
   Add20Regular,
   Archive16Regular,
@@ -48,7 +48,7 @@ import {
 } from '@fluentui/react-icons';
 import { api, type CodeMode, type CodeSessionRow } from '../../lib/crs';
 import { codeError } from '../code/errors';
-import { isFinal, type CodeTurn, type Item, type PermissionItem, type QuestionItem, type ToolItem } from '../code/codeFold';
+import { isFinal, readingFacts, type CodeTurn, type Item, type PermissionItem, type QuestionItem, type ToolItem } from '../code/codeFold';
 import { useCodeSession, useCodeSessions } from '../code/useCode';
 import {
   ChangesButton,
@@ -515,7 +515,7 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
           />
         ) : (
           <div className={styles.center}>
-            <GooSpinner size="small" label="Loading sessions…" />
+            <SkeletonRows rows={4} flat label="Loading sessions…" />
           </div>
         )}
       </section>
@@ -943,14 +943,21 @@ function TurnBlock({
         {turn.items.map((it, i) => (
           <ItemView key={i} item={it} last={i === turn.items.length - 1} live={live} onAnswer={onAnswer} onComment={onComment} />
         ))}
-        {live && !waiting && (
-          <div className={styles.working} role="status">
-            <GooSpinner size="extra-tiny" />
-            <Caption1>
-              {turn.status === 'queued' ? 'Waiting to start' : 'Working'}… {secs}s · Esc to stop
-            </Caption1>
-          </div>
-        )}
+        {live && !waiting && (() => {
+          /* Reading code shows its mood (C1–C5, the user's picks): focused,
+             curious, investigating, eager or satisfied, from what the steps
+             around the read say. Anything else: Q2 queued, T4 working. */
+          const facts = readingFacts(turn.items);
+          const mood = facts ? codeMoodFor(facts) : null;
+          return (
+            <div className={styles.working} role="status">
+              {mood ? <CodeReadLoader mood={mood} scale={0.42} /> : turn.status === 'queued' ? <QueuedLoader /> : <ThinkLoader />}
+              <Caption1>
+                {turn.status === 'queued' ? 'Waiting to start' : mood ? CODE_MOOD_LABEL[mood] : 'Working'}… {secs}s · Esc to stop
+              </Caption1>
+            </div>
+          );
+        })()}
         {turn.status === 'cancelled' && <Caption1 className={styles.resolved}>Stopped.</Caption1>}
         {turn.status === 'failed' && turn.error && (
           <MessageBar intent="error" layout="multiline">
@@ -1115,7 +1122,7 @@ function ToolStep({ item, onComment }: { item: ToolItem; onComment: (path: strin
 
   const status =
     item.status === 'running' ? (
-      <GooSpinner size="extra-tiny" />
+      <ToolOrbit scale={0.36} />
     ) : item.status === 'success' ? (
       <CheckmarkCircle16Filled className={styles.ok} />
     ) : (

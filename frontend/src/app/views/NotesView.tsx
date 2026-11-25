@@ -14,7 +14,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
+import { SkeletonRows } from '@primnox/ui';
 import { AddRegular, CodeRegular, DocumentTextRegular, EditRegular } from '@fluentui/react-icons';
 import { api, type WorkspaceRow } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
@@ -195,7 +195,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
           <SearchBox placeholder="Search notes" value={query} onChange={(_, d) => setQuery(d.value)} />
         </div>
         <div className={`pnx-stagger ${styles.rows}`}>
-          {docs === null && <GooSpinner size="tiny" />}
+          {docs === null && <div style={{ padding: 12 }}><SkeletonRows rows={4} label="Loading notes…" /></div>}
           {/* With no notes at all the pane beside this says so, with the
               button; the list repeating "No notes yet." said it twice. A search
               that matches nothing is the list's own news, so it says that. */}

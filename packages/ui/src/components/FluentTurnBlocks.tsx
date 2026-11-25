@@ -14,6 +14,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { QuestionCircleRegular, ShieldCheckmarkRegular } from '@fluentui/react-icons';
+import { WaitingPip } from './FluidLoaders';
 import type { PermissionRequest, ScrubItem, UserQuestion } from '../types';
 
 const useStyles = makeStyles({
@@ -26,6 +27,7 @@ const useStyles = makeStyles({
   scrubPlaceholder: { flex: 'none', fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200, color: tokens.colorBrandForeground1 },
   note: { display: 'block', color: tokens.colorNeutralForeground3, marginBottom: tokens.spacingVerticalS },
   card: {
+    position: 'relative',
     marginTop: tokens.spacingVerticalM,
     padding: tokens.spacingHorizontalM,
     borderRadius: tokens.borderRadiusLarge,
@@ -211,6 +213,8 @@ export function QuestionPrompt({
 
   return (
     <div className={styles.card}>
+      {/* Y2: a drop resting on the card, hopping now and then — your turn, not "busy". */}
+      {!busy && <WaitingPip />}
       <div className={styles.cardHead}>
         <QuestionCircleRegular />
         <Body1Strong>{question.question}</Body1Strong>
