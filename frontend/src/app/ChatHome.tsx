@@ -1,30 +1,7 @@
 import { useRef } from 'react';
-import { Body1, Caption1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import {
-  ArrowRight20Regular,
-  BookOpen24Regular,
-  Code24Regular,
-  DocumentText24Regular,
-  Lightbulb24Regular,
-  Sparkle24Filled,
-} from '@fluentui/react-icons';
+import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { useElementWidth } from './useWidth';
 
-interface Suggestion {
-  id: string;
-  label: string;
-  hint: string;
-  icon: React.ReactElement;
-  tone: 'lavender' | 'green' | 'pink' | 'gold';
-  prompt: string;
-}
-
-const SUGGESTIONS: Suggestion[] = [
-  { id: 'explain', label: 'Explain a concept', hint: "Like I'm five", icon: <DocumentText24Regular />, tone: 'lavender', prompt: 'Explain this concept simply: ' },
-  { id: 'code', label: 'Write code', hint: 'Build, debug, optimize', icon: <Code24Regular />, tone: 'green', prompt: 'Write code that ' },
-  { id: 'summarize', label: 'Summarize a file', hint: 'Get key insights', icon: <BookOpen24Regular />, tone: 'pink', prompt: 'Summarize this file: ' },
-  { id: 'brainstorm', label: 'Brainstorm ideas', hint: 'Turn thoughts into plans', icon: <Lightbulb24Regular />, tone: 'gold', prompt: 'Help me brainstorm ideas for ' },
-];
 
 function greeting(now = new Date()): string {
   const h = now.getHours();
@@ -174,10 +151,6 @@ const useStyles = makeStyles({
  */
 export function ChatHome({
   accountName,
-  resumeTitle,
-  onResume,
-  onPickSuggestion,
-  disabled,
   composer,
 }: {
   accountName?: string;
@@ -231,35 +204,9 @@ export function ChatHome({
 
         <div className={styles.composerSlot}>{composer}</div>
 
-        <div className={mergeClasses(styles.suggestions, narrow && styles.suggestionsNarrow)}>
-          {SUGGESTIONS.map((s) => (
-            <button key={s.id} type="button" className={mergeClasses('pnx-glass', 'pnx-sheen', styles.card, narrow && styles.cardNarrow)} disabled={disabled} onClick={() => onPickSuggestion(s.prompt)}>
-              <span className={mergeClasses(styles.cardIcon, styles[s.tone])}>{s.icon}</span>
-              <span className={styles.cardText}>
-                <span className={styles.cardLabel}>{s.label}</span>
-                <Caption1 className={styles.cardHint}>{s.hint}</Caption1>
-              </span>
-              <span className={styles.cardArrow}>
-                <ArrowRight20Regular />
-              </span>
-            </button>
-          ))}
-        </div>
-
-        {resumeTitle && (
-          <button type="button" className={styles.resume} onClick={onResume}>
-            <span className={styles.resumeIcon}>
-              <Sparkle24Filled />
-            </span>
-            <span className={styles.cardText}>
-              <Body1>Pick up where you left off</Body1>
-              <Caption1 className={mergeClasses(styles.cardHint, styles.resumeTitle)}>{resumeTitle}</Caption1>
-            </span>
-            <span className={styles.cardArrow}>
-              <ArrowRight20Regular />
-            </span>
-          </button>
-        )}
+        {/* No suggestion cards and no resume card: Home is the drop, the
+            greeting and the composer (the user's cut, 2026-11-25). The chat
+            list in the sidebar already holds the chat to pick up. */}
       </div>
     </div>
   );

@@ -10,6 +10,8 @@ import {
   Tooltip,
   makeStyles,
   mergeClasses,
+  Tab,
+  TabList,
   tokens,
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, DismissRegular, PanelLeftExpand20Regular } from '@fluentui/react-icons';
@@ -46,6 +48,33 @@ const PANEL_INLINE_MIN = 1100;
 const RAIL_ICONS_MIN = 600;
 /* How much of a chat's title an error heading quotes. */
 const OPEN_ERROR_TITLE_MAX = 48;
+
+/* Library's tabs. Lessons is Study: it opens by itself from a chat, and its
+   lessons are kept here with everything else. */
+const LIBRARY_TABS: { view: RailView; label: string }[] = [
+  { view: 'library', label: 'Files' },
+  { view: 'notes', label: 'Notes' },
+  { view: 'projects', label: 'Projects' },
+  { view: 'calendar', label: 'Calendar' },
+  { view: 'study', label: 'Lessons' },
+];
+
+function LibraryTabs({ active, onSelect }: { active: RailView; onSelect: (view: RailView) => void }) {
+  return (
+    <TabList
+      selectedValue={active}
+      onTabSelect={(_, d) => onSelect(d.value as RailView)}
+      style={{ padding: '10px 28px 0', flex: 'none' }}
+      aria-label="Library"
+    >
+      {LIBRARY_TABS.map((x) => (
+        <Tab key={x.view} value={x.view}>
+          {x.label}
+        </Tab>
+      ))}
+    </TabList>
+  );
+}
 
 const VIEW_TITLES: Record<RailView, string> = {
   chats: 'Chats',
@@ -383,6 +412,10 @@ function Shell() {
         setSettingsOpen(true);
         setRailOverlay(false);
       }}
+      onMemory={() => {
+        setSettingsOpen(false);
+        navigate('memory');
+      }}
     >
       <RecentsPanel
         chat={chat}
@@ -428,7 +461,7 @@ function Shell() {
           </>
         )}
 
-        <main className={mergeClasses(styles.main, 'pnx-aurora')}>
+        <main className={mergeClasses(styles.main, activeView === 'chats' && !state.id && !settingsOpen && 'pnx-aurora')}>
           {railHidden && (settingsOpen || activeView !== 'chats' || !state.id) && (
             <div className={styles.appBar}>
               <Tooltip content="Show sidebar" relationship="label">
@@ -532,6 +565,10 @@ function Shell() {
                     setSettingsOpen(true);
                   }}
                 />
+              )}
+              {/* Library holds what you keep: its five places share one tab bar. */}
+              {LIBRARY_TABS.some((x) => x.view === activeView) && activeView !== 'study' && (
+                <LibraryTabs active={activeView} onSelect={navigate} />
               )}
               {activeView === 'projects' && <ProjectsView chat={chat} onOpenConversation={goToConversation} />}
               {activeView === 'memory' && <MemoryView />}

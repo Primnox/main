@@ -16,9 +16,9 @@
  * here restyles Fluent globally. All motion stops for reduced motion. */
 
 :root {
-  --pnx-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
-  --pnx-edge: rgba(255, 255, 255, 0.07);
-  --pnx-lit: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --pnx-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0));
+  --pnx-edge: rgba(255, 255, 255, 0.055);
+  --pnx-lit: inset 0 1px 0 rgba(255, 255, 255, 0.035);
   --pnx-brand-soft: color-mix(in srgb, var(--colorBrandForeground1, #8e95e1) 14%, transparent);
   --pnx-brand-softer: color-mix(in srgb, var(--colorBrandForeground1, #8e95e1) 7%, transparent);
 }
@@ -32,7 +32,7 @@
 .pnx-glass {
   background-image: var(--pnx-glass) !important;
   border-color: var(--pnx-edge) !important;
-  box-shadow: var(--pnx-lit), 0 18px 40px -28px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--pnx-lit);
 }
 
 /* ── Aurora ─────────────────────────────────────────────────────────────── */
@@ -48,7 +48,7 @@
   filter: blur(70px);
   pointer-events: none;
   z-index: -1;
-  opacity: 0.5;
+  opacity: 0.18;
 }
 .pnx-aurora::before { left: 6%; background: color-mix(in srgb, var(--colorBrandBackground, #676ca3) 60%, transparent); animation: pnx-aur-a 18s ease-in-out infinite; }
 .pnx-aurora::after { right: 2%; background: color-mix(in srgb, var(--colorPaletteLavenderForeground2, #c2c4ef) 28%, transparent); animation: pnx-aur-b 22s ease-in-out infinite; }
@@ -113,12 +113,11 @@
   border-radius: 26px !important;
   border-color: var(--pnx-edge) !important;
   background-image: var(--pnx-glass);
-  box-shadow: var(--pnx-lit), 0 20px 50px -30px rgba(0, 0, 0, 0.8);
   transition: border-color 0.3s, box-shadow 0.5s var(--pnx-ease-out);
 }
 .pnx-composer:focus-within {
   border-color: color-mix(in srgb, var(--colorBrandForeground1, #8e95e1) 55%, transparent) !important;
-  box-shadow: 0 0 0 4px var(--pnx-brand-softer), 0 10px 40px -18px var(--colorBrandBackground, #676ca3);
+  box-shadow: 0 0 0 4px var(--pnx-brand-softer);
 }
 
 /* ── Chat: your words in a tinted bubble; steps on a thread ─────────────── */

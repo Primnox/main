@@ -359,9 +359,6 @@ export function ChatView({
   const frameRef = useRef<HTMLDivElement>(null);
   const frameWidth = useElementWidth(frameRef);
   const narrow = frameWidth < 640;
-  // At 320px the Tools label left the model name no room at all: it shrank to
-  // a bare chevron. Tools becomes its icon first.
-  const tiny = frameWidth > 0 && frameWidth < 400;
   const [draft, setDraft] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const paletteId = useId();
@@ -899,14 +896,14 @@ export function ChatView({
           onInsert={insertLeadIn}
           onOpenToolSettings={onOpenToolSettings}
           size={isHome ? 'large' : 'medium'}
-          compact={tiny}
+          compact
           /* Privacy and model sit inside the composer on both screens. In a
              conversation they used to drop below it in 10px type beside the
              keyboard hint, so the same control moved and shrank between home
              and the first reply. */
           extras={
             <>
-              <PrivacyBadge compact={narrow} />
+              <PrivacyBadge compact />
               <ModelPicker onManage={onManageModels} />
             </>
           }

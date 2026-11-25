@@ -256,7 +256,7 @@ export function LibraryView() {
   return (
     <Page>
       <PageHeader
-        title="Library"
+        title="Files"
         meta={assets && assets.length > 0 ? `${assets.length} ${assets.length === 1 ? 'file' : 'files'}` : undefined}
         actions={actions}
       />
