@@ -265,3 +265,19 @@ def test_rules_never_widen_to_running_any_code():
     assert sessions.rule_for("Start-Process calc") is None
     assert sessions._matches("python -m pytest", "python -m pytest tests/x.py")
     assert not sessions._matches("python -m pytest", "python -m pip install evil")
+
+
+def test_open_file_goes_to_the_line_in_vs_code(folder, monkeypatch):
+    calls = []
+    monkeypatch.setattr(project, "_vscode", lambda: r"C:\VSCode\Code.exe")
+    monkeypatch.setattr(project.subprocess, "Popen", lambda args, **kw: calls.append(args))
+    project.open_file(folder, "app.py", 12)
+    assert calls[-1][0] == r"C:\VSCode\Code.exe"
+    assert calls[-1][1] == str(folder)
+    assert calls[-1][2] == "--goto" and calls[-1][3].endswith("app.py:12")
+    project.open_file(folder, "app.py")
+    assert not calls[-1][3].endswith(":12")
+    with pytest.raises(project.PathError):
+        project.open_file(folder, "../outside.py", 1)
+    with pytest.raises(project.PathError):
+        project.open_file(folder, "missing.py", 1)
