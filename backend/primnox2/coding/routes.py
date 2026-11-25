@@ -249,3 +249,74 @@ async def session_terminal(conversation_id: str, request: Request) -> dict:
         return await run_in_threadpool(project.run_command, folder, str(body.get("command") or ""))
     except project.PathError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.post("/code/sessions/{conversation_id}/open-file")
+async def session_open_file(conversation_id: str, request: Request) -> dict:
+    """Open a file of the folder in VS Code at a line."""
+    folder = _session_folder(conversation_id)
+    body = await _body(request)
+    line = body.get("line")
+    try:
+        await run_in_threadpool(project.open_file, folder, str(body.get("path") or ""),
+                                int(line) if isinstance(line, (int, float, str)) and str(line).isdigit() else None)
+    except project.PathError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {"ok": True}
+
+
+@router.get("/code/sessions/{conversation_id}/rules")
+async def session_rules(conversation_id: str) -> dict:
+    """Commands this session runs without asking."""
+    _session_folder(conversation_id)
+    return {"rules": sessions.command_rules(conversation_id)}
+
+
+@router.delete("/code/sessions/{conversation_id}/rules")
+async def delete_session_rule(conversation_id: str, prefix: str) -> dict:
+    _session_folder(conversation_id)
+    sessions.remove_command_rule(conversation_id, prefix)
+    return {"rules": sessions.command_rules(conversation_id)}
+
+
+@router.get("/code/sessions/{conversation_id}/rewind")
+async def rewind_preview(conversation_id: str, turn_id: str) -> dict:
+    """What rewinding to `turn_id` would restore, and which files changed since."""
+    from . import checkpoints
+    folder = _session_folder(conversation_id)
+    try:
+        return await run_in_threadpool(checkpoints.preview, folder, conversation_id, turn_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.post("/code/sessions/{conversation_id}/rewind")
+async def rewind_session(conversation_id: str, request: Request) -> dict:
+    """Put the files Primnox changed at and after a request back as they were."""
+    from . import checkpoints
+    folder = _session_folder(conversation_id)
+    body = await _body(request)
+    try:
+        return await run_in_threadpool(checkpoints.rewind, folder, conversation_id,
+                                       str(body.get("turn_id") or ""), bool(body.get("force")))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/code/sessions/{conversation_id}/checkpoints")
+async def session_checkpoints(conversation_id: str) -> dict:
+    """Which requests changed files that can be rewound."""
+    from . import checkpoints
+    _session_folder(conversation_id)
+    return {"turns": checkpoints.turns_with_changes(conversation_id)}
+
+
+@router.post("/code/sessions/{conversation_id}/fork")
+async def fork_session(conversation_id: str, request: Request) -> dict:
+    """A new session carrying this one's conversation, up to a request or all of it."""
+    _session_folder(conversation_id)
+    body = await _body(request)
+    try:
+        return await run_in_threadpool(sessions.fork, conversation_id, body.get("turn_id") or None)
+    except sessions.FolderError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))

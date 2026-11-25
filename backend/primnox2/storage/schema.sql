@@ -958,3 +958,26 @@ CREATE TABLE IF NOT EXISTS code_session_settings (
     mode            TEXT    NOT NULL DEFAULT 'ask',
     updated_at      INTEGER NOT NULL
 );
+
+-- Commands a Code session may run without asking (coding/sessions.py): the
+-- person chose "Always allow" on one. A rule is the command's first words; it
+-- matches that command with other arguments, never one chained to another.
+CREATE TABLE IF NOT EXISTS code_command_rules (
+    conversation_id TEXT    NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    prefix          TEXT    NOT NULL,
+    created_at      INTEGER NOT NULL,
+    PRIMARY KEY (conversation_id, prefix)
+);
+
+-- What a file held before each edit Primnox made (coding/checkpoints.py), so
+-- a session can be rewound: `before` is NULL for a file the edit created.
+CREATE TABLE IF NOT EXISTS code_checkpoints (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    conversation_id TEXT    NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    turn_id         TEXT,
+    path            TEXT    NOT NULL,
+    before          BLOB,
+    after           BLOB    NOT NULL,
+    created_at      INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_code_checkpoints_conv ON code_checkpoints(conversation_id, id);

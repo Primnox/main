@@ -1,6 +1,7 @@
 """Which conversations are code sessions, and the folder each one works in."""
 from __future__ import annotations
 
+import re
 import time
 from pathlib import Path
 
@@ -133,3 +134,112 @@ def recent_projects(limit: int = 8) -> list[dict]:
         " GROUP BY s.folder ORDER BY last DESC LIMIT ?", (limit,)).fetchall()
     return [{"folder": r["folder"], "updated_at": r["last"], "sessions": r["sessions"]}
             for r in rows if Path(r["folder"]).is_dir()]
+
+
+# ── Commands the person always allows ───────────────────────────────────────
+# Anything that can join a second command onto the first, or hand text to a
+# shell, keeps asking: "npm test; Remove-Item -Recurse ~" must never ride on a
+# rule for "npm test".
+_CHAINING = re.compile(r"[;&|<>`\n\r]|\$\(|\$\{|@\(")
+# An interpreter given code inline runs whatever the code says, so a rule for
+# it is the exact command, never its first words.
+_INLINE_CODE = {("python", "-c"), ("python3", "-c"), ("py", "-c"), ("node", "-e"), ("node", "--eval"),
+                ("powershell", "-command"), ("powershell", "-c"), ("pwsh", "-command"), ("pwsh", "-c"),
+                ("cmd", "/c"), ("bash", "-c"), ("sh", "-c"), ("deno", "eval"), ("ruby", "-e"), ("perl", "-e")}
+_NEVER = {"iex", "invoke-expression", "start-process", "remove-item", "rm", "del", "rmdir", "rd", "format"}
+
+
+def rule_for(command: str) -> str | None:
+    """The rule "Always allow" would make for `command`, or None when none is safe."""
+    text = " ".join((command or "").split())
+    if not text or _CHAINING.search(text):
+        return None
+    words = text.split(" ")
+    head = words[0].lower().removesuffix(".exe")
+    if head in _NEVER:
+        return None
+    if len(words) > 1 and (head, words[1].lower()) in _INLINE_CODE:
+        return text
+    return " ".join(words[:2])
+
+
+def _matches(rule: str, command: str) -> bool:
+    text = " ".join((command or "").split())
+    if not text or _CHAINING.search(text):
+        return False
+    return text == rule or text.startswith(rule + " ")
+
+
+def command_allowed(conversation_id: str | None, command: str) -> bool:
+    if not conversation_id:
+        return False
+    rows = db.connect().execute("SELECT prefix FROM code_command_rules WHERE conversation_id = ?",
+                                (conversation_id,)).fetchall()
+    return any(_matches(r["prefix"], command) for r in rows)
+
+
+def allow_command(conversation_id: str, command: str) -> str | None:
+    rule = rule_for(command)
+    if rule is None or mode_for(conversation_id) is None:
+        return None
+    with db.tx() as c:
+        c.execute("INSERT OR IGNORE INTO code_command_rules (conversation_id, prefix, created_at) VALUES (?,?,?)",
+                  (conversation_id, rule, int(time.time() * 1000)))
+    return rule
+
+
+def command_rules(conversation_id: str) -> list[str]:
+    rows = db.connect().execute("SELECT prefix FROM code_command_rules WHERE conversation_id = ? ORDER BY created_at",
+                                (conversation_id,)).fetchall()
+    return [r["prefix"] for r in rows]
+
+
+def remove_command_rule(conversation_id: str, prefix: str) -> None:
+    with db.tx() as c:
+        c.execute("DELETE FROM code_command_rules WHERE conversation_id = ? AND prefix = ?", (conversation_id, prefix))
+
+
+# ── Fork ─────────────────────────────────────────────────────────────────────
+def fork(conversation_id: str, up_to_turn_id: str | None = None) -> dict:
+    """A new session in the same folder and mode that carries this one's
+    conversation up to (and including) `up_to_turn_id`, or all of it.
+
+    The questions and replies are copied, so the model sees the same history.
+    The steps between (each read, diff and command output) live in the event
+    log and are not copied; the fork shows those requests as their text."""
+    from ..ids import new_id
+
+    folder = folder_for(conversation_id)
+    if folder is None:
+        raise FolderError("That isn't a Code session.")
+    conn = db.connect()
+    src = conn.execute("SELECT title FROM conversations WHERE id = ?", (conversation_id,)).fetchone()
+    limit = None
+    if up_to_turn_id:
+        row = conn.execute("SELECT seq_in_conversation FROM turns WHERE id = ? AND conversation_id = ?",
+                           (up_to_turn_id, conversation_id)).fetchone()
+        if row is None:
+            raise FolderError("That request isn't in this session.")
+        limit = row[0]
+    turn_rows = conn.execute(
+        "SELECT * FROM turns WHERE conversation_id = ? AND status IN ('completed','cancelled')"
+        + (" AND seq_in_conversation <= ?" if limit is not None else "") + " ORDER BY seq_in_conversation",
+        (conversation_id, limit) if limit is not None else (conversation_id,)).fetchall()
+    title = f"{(src['title'] if src else 'Session')} (fork)"
+    row = create(str(folder), mode_for(conversation_id) or DEFAULT_MODE)
+    new_conv = row["id"]
+    with db.tx() as c:
+        c.execute("UPDATE conversations SET title = ? WHERE id = ?", (title, new_conv))
+        for i, t in enumerate(turn_rows, start=1):
+            tid = new_id("turn")
+            c.execute("INSERT INTO turns (id, conversation_id, seq_in_conversation, status, created_at, completed_at)"
+                      " VALUES (?,?,?,?,?,?)", (tid, new_conv, i, t["status"], t["created_at"], t["completed_at"]))
+            for m in conn.execute("SELECT * FROM messages WHERE turn_id = ?", (t["id"],)).fetchall():
+                c.execute("INSERT INTO messages (id, turn_id, role, text, model_text, partial, blocks, usage, created_at)"
+                          " VALUES (?,?,?,?,?,?,?,?,?)",
+                          (new_id("msg"), tid, m["role"], m["text"], m["model_text"], m["partial"], m["blocks"],
+                           m["usage"], m["created_at"]))
+        for rule in command_rules(conversation_id):
+            c.execute("INSERT OR IGNORE INTO code_command_rules (conversation_id, prefix, created_at) VALUES (?,?,?)",
+                      (new_conv, rule, int(time.time() * 1000)))
+    return {**row, "title": title, "turn_count": len(turn_rows)}

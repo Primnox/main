@@ -507,11 +507,15 @@ export function FilePreview({
   path,
   onClose,
   onMention,
+  onOpenInEditor,
+  editorLabel = 'Open in VS Code',
 }: {
   sessionId: string;
   path: string | null;
   onClose: () => void;
   onMention: (path: string) => void;
+  onOpenInEditor?: (path: string) => void;
+  editorLabel?: string;
 }) {
   const s = useStyles();
   const [file, setFile] = useState<{ text: string; note?: string } | null>(null);
@@ -534,6 +538,11 @@ export function FilePreview({
         <DrawerHeaderTitle
           action={
             <div className={s.headActions}>
+              {onOpenInEditor && (
+                <Tooltip content={editorLabel} relationship="label">
+                  <Button appearance="subtle" icon={<Open16Regular />} onClick={() => path && onOpenInEditor(path)} />
+                </Tooltip>
+              )}
               <Tooltip content="Mention in your message" relationship="label">
                 <Button appearance="subtle" icon={<Mention16Regular />} onClick={() => path && onMention(path)} />
               </Tooltip>

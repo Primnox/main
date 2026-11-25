@@ -1,0 +1,438 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Body1,
+  Button,
+  Caption1,
+  Checkbox,
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogSurface,
+  DialogTitle,
+  Input,
+  Tooltip,
+  makeStyles,
+  mergeClasses,
+  tokens,
+} from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
+import {
+  ArrowClockwise16Regular,
+  ArrowLeft16Regular,
+  ArrowRight16Regular,
+  Delete16Regular,
+  Dismiss20Regular,
+  Globe16Regular,
+  Open16Regular,
+} from '@fluentui/react-icons';
+import { api } from '../../lib/crs';
+import { codeError } from './errors';
+import type { CodeTurn } from './codeFold';
+
+const useStyles = makeStyles({
+  /* ── Browser ── */
+  pane: {
+    width: 'min(46%, 720px)',
+    minWidth: '320px',
+    flexShrink: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    minHeight: 0,
+    borderLeft: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
+  paneOverlay: { position: 'absolute', top: '49px', right: 0, bottom: 0, width: 'min(100%, 560px)', zIndex: 20, boxShadow: tokens.shadow28 },
+  bar: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '2px',
+    minHeight: '44px',
+    padding: `0 ${tokens.spacingHorizontalS}`,
+    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+  },
+  url: { flex: 1, minWidth: 0, margin: `0 ${tokens.spacingHorizontalXS}` },
+  frameWrap: { flex: 1, minHeight: 0, position: 'relative', backgroundColor: '#fff' },
+  frame: { position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' },
+  blank: {
+    position: 'absolute',
+    inset: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: tokens.spacingVerticalM,
+    padding: tokens.spacingHorizontalXL,
+    textAlign: 'center',
+    backgroundColor: tokens.colorNeutralBackground2,
+    color: tokens.colorNeutralForeground3,
+  },
+  chips: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalS, justifyContent: 'center' },
+  hint: {
+    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`,
+    color: tokens.colorNeutralForeground3,
+    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+  },
+
+  /* ── Dialog lists ── */
+  list: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, marginTop: tokens.spacingVerticalS },
+  row: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, minWidth: 0 },
+  mono: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0, flex: 1 },
+  muted: { color: tokens.colorNeutralForeground3 },
+  warn: { color: tokens.colorPaletteDarkOrangeForeground1 },
+  ok: { color: tokens.colorPaletteGreenForeground1 },
+});
+
+/* ── Browser pane ─────────────────────────────────────────────────────────
+ * A page beside the session, for what the project serves: a dev server on
+ * localhost most of all. It is an iframe, so a site that refuses to be shown
+ * inside another page (most big ones do) stays blank; "Open in your browser"
+ * is always one click away for those. */
+
+const LOCAL_URL = /\bhttps?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)(?::\d{2,5})?(?:\/[^\s'"`)]*)?/g;
+
+/* Local addresses this session has printed (command output, the terminal),
+   newest first, so a dev server that just started is one click away. */
+export function localUrlsIn(turns: CodeTurn[], extra: string[] = []): string[] {
+  const seen = new Set<string>();
+  const add = (text: string) => {
+    for (const m of text.match(LOCAL_URL) ?? []) seen.add(m.replace('0.0.0.0', 'localhost').replace(/[.,]$/, ''));
+  };
+  extra.forEach(add);
+  for (const t of turns) for (const it of t.items) if (it.k === 'tool') add(it.output.join('\n'));
+  return [...seen].reverse().slice(0, 6);
+}
+
+function normalise(raw: string): string {
+  const text = raw.trim();
+  if (!text) return '';
+  /* "5173", ":5173" or "5173/docs": a port on this machine. */
+  const port = text.match(/^:?(\d{2,5})(\/.*)?$/);
+  if (port) return `http://localhost:${port[1]}${port[2] ?? ''}`;
+  if (/^(localhost|127\.0\.0\.1)(:\d+)?/.test(text)) return `http://${text}`;
+  if (!/^[a-z]+:\/\//i.test(text)) return `https://${text}`;
+  return text;
+}
+
+export function BrowserPane({ overlay, suggestions, onClose }: { overlay: boolean; suggestions: string[]; onClose: () => void }) {
+  const s = useStyles();
+  const [history, setHistory] = useState<string[]>([]);
+  const [at, setAt] = useState(-1);
+  const [typed, setTyped] = useState('');
+  const [nonce, setNonce] = useState(0);
+  const url = at >= 0 ? history[at] : '';
+  useEffect(() => setTyped(url), [url]);
+
+  const go = (raw: string) => {
+    const next = normalise(raw);
+    if (!next) return;
+    setHistory((h) => [...h.slice(0, at + 1), next]);
+    setAt((a) => a + 1);
+  };
+  const local = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/.test(url);
+
+  return (
+    <aside className={mergeClasses(s.pane, overlay && s.paneOverlay)} aria-label="Browser">
+      <div className={s.bar}>
+        <Tooltip content="Back" relationship="label">
+          <Button appearance="subtle" size="small" icon={<ArrowLeft16Regular />} disabled={at <= 0} onClick={() => setAt((a) => a - 1)} />
+        </Tooltip>
+        <Tooltip content="Forward" relationship="label">
+          <Button
+            appearance="subtle"
+            size="small"
+            icon={<ArrowRight16Regular />}
+            disabled={at >= history.length - 1}
+            onClick={() => setAt((a) => a + 1)}
+          />
+        </Tooltip>
+        <Tooltip content="Reload" relationship="label">
+          <Button appearance="subtle" size="small" icon={<ArrowClockwise16Regular />} disabled={!url} onClick={() => setNonce((n) => n + 1)} />
+        </Tooltip>
+        <form
+          className={s.url}
+          onSubmit={(e) => {
+            e.preventDefault();
+            go(typed);
+          }}
+        >
+          <Input
+            size="small"
+            style={{ width: '100%' }}
+            contentBefore={<Globe16Regular />}
+            value={typed}
+            placeholder="localhost:5173, or any address"
+            aria-label="Address"
+            onChange={(_, d) => setTyped(d.value)}
+          />
+        </form>
+        <Tooltip content="Open in your browser" relationship="label">
+          <Button
+            appearance="subtle"
+            size="small"
+            icon={<Open16Regular />}
+            disabled={!url}
+            as="a"
+            href={url || undefined}
+            target="_blank"
+            rel="noreferrer"
+          />
+        </Tooltip>
+        <Tooltip content="Close browser" relationship="label">
+          <Button appearance="subtle" size="small" icon={<Dismiss20Regular />} onClick={onClose} />
+        </Tooltip>
+      </div>
+      <div className={s.frameWrap}>
+        {url ? (
+          <iframe
+            key={`${url}#${nonce}`}
+            className={s.frame}
+            src={url}
+            title="Browser"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"
+          />
+        ) : (
+          <div className={s.blank}>
+            <Globe16Regular style={{ width: 28, height: 28 }} />
+            <Body1>See what your project serves, beside the work.</Body1>
+            {suggestions.length > 0 && (
+              <>
+                <Caption1>Seen in this session</Caption1>
+                <div className={s.chips}>
+                  {suggestions.map((u) => (
+                    <Button key={u} size="small" shape="circular" appearance="outline" onClick={() => go(u)}>
+                      {u.replace(/^https?:\/\//, '')}
+                    </Button>
+                  ))}
+                </div>
+              </>
+            )}
+            <Caption1>Type an address above. A port number on its own means localhost.</Caption1>
+          </div>
+        )}
+      </div>
+      {url && !local && (
+        <Caption1 className={s.hint}>Many sites refuse to show inside another app. If it stays blank, open it in your browser.</Caption1>
+      )}
+    </aside>
+  );
+}
+
+/* ── Rewind ───────────────────────────────────────────────────────────── */
+
+export function RewindDialog({
+  sessionId,
+  turnId,
+  onClose,
+  onDone,
+}: {
+  sessionId: string;
+  turnId: string | null;
+  onClose: () => void;
+  onDone: (message: string) => void;
+}) {
+  const s = useStyles();
+  const [files, setFiles] = useState<{ path: string; action: 'restore' | 'delete'; conflict: boolean }[] | null>(null);
+  const [force, setForce] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    setFiles(null);
+    setForce(false);
+    setError(null);
+    if (!turnId) return;
+    api
+      .codeRewindPreview(sessionId, turnId)
+      .then((r) => setFiles(r.files))
+      .catch((e) => setError(codeError(e)));
+  }, [sessionId, turnId]);
+  const conflicts = files?.filter((f) => f.conflict).length ?? 0;
+  const run = async () => {
+    if (!turnId) return;
+    setBusy(true);
+    try {
+      const r = await api.codeRewind(sessionId, turnId, force);
+      onDone(
+        `Rewound ${r.restored.length} ${r.restored.length === 1 ? 'file' : 'files'}${
+          r.skipped.length ? `; left ${r.skipped.length} you changed since` : ''
+        }.`,
+      );
+      onClose();
+    } catch (e) {
+      setError(codeError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog open={!!turnId} onOpenChange={(_, d) => !d.open && onClose()}>
+      <DialogSurface style={{ maxWidth: 520 }}>
+        <DialogBody>
+          <DialogTitle>Undo file changes from here</DialogTitle>
+          <DialogContent>
+            <Body1 className={s.muted}>
+              Puts back every file Primnox edited in this request and the ones after it. The conversation stays as it is.
+              Changes made by commands it ran can't be undone this way.
+            </Body1>
+            {error && <Body1 className={s.warn}>{error}</Body1>}
+            {!files && !error && <GooSpinner size="small" label="Checking the files…" />}
+            {files && !files.length && <Body1>Nothing to undo: Primnox didn't edit any files from here on.</Body1>}
+            {files && files.length > 0 && (
+              <div className={s.list}>
+                {files.map((f) => (
+                  <div key={f.path} className={s.row}>
+                    <span className={s.mono} title={f.path}>
+                      {f.path}
+                    </span>
+                    <Caption1 className={f.conflict ? s.warn : s.muted}>
+                      {f.conflict ? 'changed since' : f.action === 'delete' ? 'remove (new file)' : 'restore'}
+                    </Caption1>
+                  </div>
+                ))}
+              </div>
+            )}
+            {conflicts > 0 && (
+              <Checkbox
+                style={{ marginTop: tokens.spacingVerticalS }}
+                checked={force}
+                onChange={(_, d) => setForce(!!d.checked)}
+                label={`Also undo ${conflicts === 1 ? 'the file' : `the ${conflicts} files`} changed since (loses those changes)`}
+              />
+            )}
+          </DialogContent>
+          <DialogActions>
+            <Button appearance="secondary" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button appearance="primary" disabled={busy || !files?.length} onClick={() => void run()}>
+              {busy ? 'Undoing…' : 'Undo changes'}
+            </Button>
+          </DialogActions>
+        </DialogBody>
+      </DialogSurface>
+    </Dialog>
+  );
+}
+
+/* ── Allowed commands ─────────────────────────────────────────────────── */
+
+export function RulesDialog({ sessionId, open, onClose }: { sessionId: string; open: boolean; onClose: () => void }) {
+  const s = useStyles();
+  const [rules, setRules] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (open) api.codeRules(sessionId).then((r) => setRules(r.rules)).catch(() => setRules([]));
+  }, [open, sessionId]);
+  return (
+    <Dialog open={open} onOpenChange={(_, d) => !d.open && onClose()}>
+      <DialogSurface style={{ maxWidth: 480 }}>
+        <DialogBody>
+          <DialogTitle>Commands that run without asking</DialogTitle>
+          <DialogContent>
+            <Body1 className={s.muted}>
+              Added with “Always allow” on a command. Each covers that command with other arguments, never one chained to
+              another. Every other command still asks.
+            </Body1>
+            {rules == null ? (
+              <GooSpinner size="small" />
+            ) : rules.length ? (
+              <div className={s.list}>
+                {rules.map((r) => (
+                  <div key={r} className={s.row}>
+                    <span className={s.mono}>{r}</span>
+                    <Tooltip content="Ask again for this command" relationship="label">
+                      <Button
+                        appearance="subtle"
+                        size="small"
+                        icon={<Delete16Regular />}
+                        onClick={() => api.deleteCodeRule(sessionId, r).then((x) => setRules(x.rules))}
+                      />
+                    </Tooltip>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <Body1 style={{ display: 'block', marginTop: tokens.spacingVerticalS }}>None yet. Every command asks first.</Body1>
+            )}
+          </DialogContent>
+          <DialogActions>
+            <Button appearance="primary" onClick={onClose}>
+              Done
+            </Button>
+          </DialogActions>
+        </DialogBody>
+      </DialogSurface>
+    </Dialog>
+  );
+}
+
+/* ── Compact ──────────────────────────────────────────────────────────── */
+
+export const COMPACT_PROMPT =
+  'Write a compact summary of this session so it can continue in a fresh one: the goal, what was decided, which files changed and how, where things stand now, and what is left to do. Plain and specific, no preamble.';
+
+export const isCompactTurn = (t: CodeTurn) => t.userText.startsWith(COMPACT_PROMPT);
+
+export function summaryOf(t: CodeTurn): string {
+  return t.items
+    .filter((it): it is { k: 'text'; text: string } => it.k === 'text')
+    .map((it) => it.text)
+    .join('\n')
+    .trim();
+}
+
+/* ── Notify when done ─────────────────────────────────────────────────── */
+
+/* A request that finishes, or stops to ask, while Primnox is in the
+   background says so: a system notification when allowed, and a mark in the
+   window title until it is looked at again. */
+export function useNotifyWhenDone(title: string, turns: CodeTurn[]) {
+  const seen = useRef<Map<string, string>>(new Map());
+  const first = useRef(true);
+  const label = useMemo(() => title || 'Code session', [title]);
+
+  useEffect(() => {
+    const restore = () => {
+      if (document.title.startsWith('● ')) document.title = document.title.slice(2);
+    };
+    window.addEventListener('focus', restore);
+    return () => window.removeEventListener('focus', restore);
+  }, []);
+
+  useEffect(() => {
+    const events: string[] = [];
+    for (const t of turns) {
+      const waiting = t.items.some((it) => (it.k === 'permission' && !it.resolved) || (it.k === 'question' && !it.answered));
+      const state = waiting ? 'waiting' : t.status;
+      const before = seen.current.get(t.id);
+      if (before !== state) {
+        seen.current.set(t.id, state);
+        if (!first.current && before !== undefined) {
+          if (state === 'completed') events.push('Finished');
+          else if (state === 'failed') events.push('Stopped with an error');
+          else if (state === 'waiting') events.push('Needs your approval');
+        }
+      }
+    }
+    first.current = false;
+    if (!events.length || document.hasFocus()) return;
+    const what = events[events.length - 1];
+    if (!document.title.startsWith('● ')) document.title = `● ${document.title}`;
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(`${what} · ${label}`, { body: 'Primnox Code', tag: `code-${label}` });
+      }
+    } catch {
+      /* no notifications here: the title mark is enough */
+    }
+  }, [turns, label]);
+}
+
+/* Asked once, when the person first sends something: a notification nobody
+   asked for is worse than none. */
+export function askToNotify() {
+  try {
+    if ('Notification' in window && Notification.permission === 'default') void Notification.requestPermission();
+  } catch {
+    /* unsupported */
+  }
+}

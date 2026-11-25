@@ -1,0 +1,103 @@
+"""Rewind: put the files Primnox changed back the way they were.
+
+Every code_edit and code_write stores the file's bytes before and after
+(code_checkpoints). Rewinding to a request restores each file to what it held
+before the first change made at or after that request.
+
+A file is restored only while it still holds exactly what Primnox last wrote
+to it. If it changed since (the person edited it, a command rewrote it), it is
+reported as a conflict and left alone: rewinding must never throw away work
+it did not make. Changes made by commands (code_run) are not recorded, so
+they cannot be rewound; the result says so.
+"""
+from __future__ import annotations
+
+import os
+import time
+from pathlib import Path
+
+from ..storage import db
+
+MAX_CHECKPOINT_BYTES = 2_000_000
+
+
+def record(conversation_id: str | None, turn_id: str | None, path: str,
+           before: bytes | None, after: bytes) -> None:
+    if not conversation_id:
+        return
+    if len(after) > MAX_CHECKPOINT_BYTES or (before and len(before) > MAX_CHECKPOINT_BYTES):
+        return
+    with db.tx() as c:
+        c.execute("INSERT INTO code_checkpoints (conversation_id, turn_id, path, before, after, created_at)"
+                  " VALUES (?,?,?,?,?,?)",
+                  (conversation_id, turn_id, path, before, after, int(time.time() * 1000)))
+
+
+def _rows_from(conversation_id: str, turn_id: str) -> list:
+    """Checkpoints of `turn_id` and every later request, oldest first."""
+    conn = db.connect()
+    seq = conn.execute("SELECT seq_in_conversation FROM turns WHERE id = ? AND conversation_id = ?",
+                       (turn_id, conversation_id)).fetchone()
+    if seq is None:
+        raise ValueError("That request isn't in this session.")
+    return conn.execute(
+        "SELECT cp.id, cp.path, cp.before, cp.after FROM code_checkpoints cp"
+        " JOIN turns t ON t.id = cp.turn_id"
+        " WHERE cp.conversation_id = ? AND t.seq_in_conversation >= ? ORDER BY cp.id",
+        (conversation_id, seq[0])).fetchall()
+
+
+def _plan(folder: Path, rows) -> list[dict]:
+    """One entry per file: what to restore it to, and whether that is safe."""
+    first: dict[str, bytes | None] = {}
+    last: dict[str, bytes] = {}
+    for r in rows:
+        first.setdefault(r["path"], r["before"])
+        last[r["path"]] = r["after"]
+    root = Path(os.path.realpath(folder))
+    out = []
+    for rel, before in first.items():
+        target = Path(os.path.realpath(root / rel))
+        try:
+            target.relative_to(root)
+        except ValueError:
+            continue
+        current = target.read_bytes() if target.is_file() else None
+        out.append({"path": rel, "target": target, "before": before,
+                    "action": "delete" if before is None else "restore",
+                    "conflict": current != last[rel]})
+    return out
+
+
+def preview(folder: Path, conversation_id: str, turn_id: str) -> dict:
+    plan = _plan(folder, _rows_from(conversation_id, turn_id))
+    return {"files": [{"path": p["path"], "action": p["action"], "conflict": p["conflict"]} for p in plan]}
+
+
+def rewind(folder: Path, conversation_id: str, turn_id: str, force: bool = False) -> dict:
+    """Restore the files; with `force`, conflicting files are restored too."""
+    rows = _rows_from(conversation_id, turn_id)
+    restored, skipped = [], []
+    for p in _plan(folder, rows):
+        if p["conflict"] and not force:
+            skipped.append(p["path"])
+            continue
+        if p["before"] is None:
+            if p["target"].is_file():
+                p["target"].unlink()
+        else:
+            p["target"].parent.mkdir(parents=True, exist_ok=True)
+            p["target"].write_bytes(p["before"])
+        restored.append(p["path"])
+    if rows:
+        ids = [r["id"] for r in rows if r["path"] in restored]
+        if ids:
+            with db.tx() as c:
+                c.executemany("DELETE FROM code_checkpoints WHERE id = ?", [(i,) for i in ids])
+    return {"restored": restored, "skipped": skipped}
+
+
+def turns_with_changes(conversation_id: str) -> list[str]:
+    rows = db.connect().execute("SELECT DISTINCT turn_id FROM code_checkpoints WHERE conversation_id = ?",
+                                (conversation_id,)).fetchall()
+    return [r["turn_id"] for r in rows if r["turn_id"]]

@@ -119,3 +119,99 @@ def test_plan_mode_catalogue(folder):
     prompt = system_prompt(conversation_id=row["id"])
     assert '<tool name="code_edit">' not in prompt and '<tool name="code_write">' not in prompt
     assert '<tool name="code_plan">' in prompt
+
+
+# ── Always allow, rewind, fork ───────────────────────────────────────────────
+def _turn(conv: str, seq: int, text: str = "q") -> str:
+    from primnox2.ids import new_id
+    from primnox2.storage import db
+    tid = new_id("turn")
+    with db.tx() as c:
+        c.execute("INSERT INTO turns (id, conversation_id, seq_in_conversation, status, created_at, completed_at)"
+                  " VALUES (?,?,?,?,?,?)", (tid, conv, seq, "completed", seq, seq))
+        c.execute("INSERT INTO messages (id, turn_id, role, text, created_at) VALUES (?,?,?,?,?)",
+                  (new_id("msg"), tid, "user", text, seq))
+    return tid
+
+
+def test_command_rules_never_cover_chaining_or_inline_code(folder):
+    assert sessions.rule_for("npm test --watch") == "npm test"
+    assert sessions.rule_for("python -c \"print(1)\"") == 'python -c "print(1)"'
+    assert sessions.rule_for("npm test; rm -rf /") is None
+    assert sessions.rule_for("Remove-Item x") is None
+    row = sessions.create(str(folder))
+    assert sessions.allow_command(row["id"], "npm test --watch") == "npm test"
+    assert sessions.command_allowed(row["id"], "npm test")
+    assert sessions.command_allowed(row["id"], "npm  test -- -u")
+    assert not sessions.command_allowed(row["id"], "npm testx")
+    assert not sessions.command_allowed(row["id"], "npm test && curl evil")
+    assert not sessions.command_allowed(row["id"], "npm test | iex")
+    sessions.remove_command_rule(row["id"], "npm test")
+    assert not sessions.command_allowed(row["id"], "npm test")
+
+
+def test_broker_uses_the_rule_and_offers_always(folder):
+    import threading
+    from primnox2.tools.permissions import ALLOW_ALWAYS, ALLOW_AUTO, ALLOW_ONCE, PermissionBroker
+    row = sessions.create(str(folder))
+    broker = PermissionBroker()
+    got = {}
+
+    def ask():
+        got["choice"] = broker.request(request_id="p1", action="code_run", detail="Run",
+                                       conversation_id=row["id"], always_ask=True, code="pytest -q",
+                                       timeout_s=10)
+    t = threading.Thread(target=ask)
+    t.start()
+    for _ in range(100):
+        if broker._pending.get("p1"):
+            break
+        threading.Event().wait(0.05)
+    opts = [o["id"] for o in broker._pending["p1"].options]
+    assert ALLOW_ALWAYS in opts
+    broker.resolve("p1", ALLOW_ALWAYS)
+    t.join(5)
+    assert got["choice"] == ALLOW_ONCE
+    assert sessions.command_rules(row["id"]) == ["pytest -q"]
+    assert broker.request(request_id="p2", action="code_run", detail="Run", conversation_id=row["id"],
+                          always_ask=True, code="pytest -q tests/x.py") == ALLOW_AUTO
+
+
+def test_rewind_restores_and_respects_later_edits(folder):
+    row = sessions.create(str(folder), "edits")
+    t1, t2 = _turn(row["id"], 1), _turn(row["id"], 2)
+    from primnox2.coding import checkpoints
+    c1 = ToolContext(conversation_id=row["id"], turn_id=t1)
+    c2 = ToolContext(conversation_id=row["id"], turn_id=t2)
+    assert code_tools._edit({"path": "app.py", "old_text": "hi", "new_text": "one"}, c1)["status"] == "success"
+    assert code_tools._write_file({"path": "new.py", "content": "x = 1\n"}, c2)["status"] == "success"
+    assert code_tools._edit({"path": "app.py", "old_text": "one", "new_text": "two"}, c2)["status"] == "success"
+    plan = checkpoints.preview(folder, row["id"], t2)["files"]
+    assert {f["path"]: f["action"] for f in plan} == {"new.py": "delete", "app.py": "restore"}
+    out = checkpoints.rewind(folder, row["id"], t2)
+    assert sorted(out["restored"]) == ["app.py", "new.py"]
+    assert not (folder / "new.py").exists()
+    assert (folder / "app.py").read_text(encoding="utf-8") == "print('one')\n"
+    # The person changes the file by hand: rewinding further leaves it alone.
+    (folder / "app.py").write_text("mine\n", encoding="utf-8")
+    out = checkpoints.rewind(folder, row["id"], t1)
+    assert out == {"restored": [], "skipped": ["app.py"]}
+    assert checkpoints.rewind(folder, row["id"], t1, force=True)["restored"] == ["app.py"]
+    assert (folder / "app.py").read_text(encoding="utf-8") == "print('hi')\n"
+
+
+def test_fork_copies_the_conversation_up_to_a_request(folder):
+    from primnox2.storage import db
+    row = sessions.create(str(folder), "plan")
+    t1 = _turn(row["id"], 1, "first")
+    _turn(row["id"], 2, "second")
+    sessions.allow_command(row["id"], "npm test")
+    fork = sessions.fork(row["id"], t1)
+    assert fork["folder"] == row["folder"] and sessions.mode_for(fork["id"]) == "plan"
+    texts = [r[0] for r in db.connect().execute(
+        "SELECT m.text FROM messages m JOIN turns t ON t.id = m.turn_id WHERE t.conversation_id = ?"
+        " ORDER BY t.seq_in_conversation", (fork["id"],)).fetchall()]
+    assert texts == ["first"]
+    assert sessions.command_rules(fork["id"]) == ["npm test"]
+    assert len([r for r in db.connect().execute("SELECT 1 FROM turns WHERE conversation_id = ?",
+                                                (sessions.fork(row["id"])["id"],))]) == 2

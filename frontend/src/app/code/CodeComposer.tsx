@@ -94,6 +94,10 @@ export const COMMANDS: SlashCommand[] = [
   { name: 'changes', hint: 'Show what changed', action: 'changes' },
   { name: 'terminal', hint: 'Open the terminal', action: 'terminal' },
   { name: 'tasks', hint: 'Show the task list', action: 'tasks' },
+  { name: 'compact', hint: 'Summarise, then continue in a fresh session', action: 'compact' },
+  { name: 'fork', hint: 'Copy this conversation into a new session', action: 'fork' },
+  { name: 'browser', hint: 'Open the browser beside the session', action: 'browser' },
+  { name: 'permissions', hint: 'Commands that run without asking', action: 'rules' },
   { name: 'new', hint: 'New session in this folder', action: 'new' },
 ];
 

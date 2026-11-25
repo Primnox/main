@@ -23,6 +23,9 @@ from ..kernel.events import bus
 
 ALLOW_ONCE, ALLOW_TURN, DENY = "allow_once", "allow_turn", "deny"
 ALLOW_AUTO = "allow_auto"
+# "Always allow" a command in a Code session (coding/sessions.py rules). The
+# caller sees ALLOW_ONCE; the event log keeps "allow_always".
+ALLOW_ALWAYS = "allow_always"
 
 # Outcomes of a question that produced no usable answer. Three distinct values
 # rather than one, because the model should say different things: nobody was
@@ -143,6 +146,19 @@ class PermissionBroker:
         # `always_ask` overrides the setting entirely — see ToolSpec.always_ask.
         # A tool whose only boundary IS this question cannot have the question
         # skipped, whatever the configuration says.
+        # A command the person said to always allow in this Code session. Only
+        # code_run, and only a command no rule could be stretched over (no
+        # chaining, no inline code; coding/sessions.py::_matches).
+        if action == "code_run" and conversation_id and code:
+            try:
+                from ..coding.sessions import command_allowed
+                if command_allowed(conversation_id, code):
+                    self._announce(request_id, action, detail, ALLOW_AUTO,
+                                   turn_id=turn_id, conversation_id=conversation_id, code=code)
+                    return ALLOW_AUTO
+            except Exception:  # pragma: no cover - never let this grant more
+                pass
+
         mode = auto_approve_mode()
         # A Code session's own mode decides its edits (coding/sessions.py).
         if conversation_id:
@@ -158,9 +174,18 @@ class PermissionBroker:
                 self._granted_for_turn[(turn_id, action)] = ALLOW_AUTO
             return ALLOW_AUTO
 
+        always_rule = None
+        if action == "code_run" and conversation_id and code:
+            try:
+                from ..coding.sessions import mode_for, rule_for
+                always_rule = rule_for(code) if mode_for(conversation_id) else None
+            except Exception:  # pragma: no cover
+                always_rule = None
         options = [
             {"id": ALLOW_ONCE, "label": "Allow once"},
             *([{"id": ALLOW_TURN, "label": "Allow for this turn"}] if reusable else []),
+            *([{"id": ALLOW_ALWAYS, "label": f"Always allow {always_rule}", "rule": always_rule}]
+              if always_rule else []),
             {"id": DENY, "label": "Don't allow"},
         ]
 
@@ -210,6 +235,11 @@ class PermissionBroker:
             bus.emit("permission.resolved", {"job_id": request_id, "choice": choice},
                      conversation_id=conversation_id, turn_id=turn_id)
 
+        if choice == ALLOW_ALWAYS:
+            from ..coding.sessions import allow_command
+            allow_command(conversation_id, code or "")
+            choice = ALLOW_ONCE
+
         # Restore the state the turn was in before it asked, so the lifecycle
         # continues where it left off rather than jumping.
         if turn_id and prior and prior not in turns.TERMINAL:
@@ -251,7 +281,9 @@ class PermissionBroker:
             valid = {o["id"] for o in pending.options}
             pending.choice = choice if choice in valid else ANSWER_UNCLEAR
         else:
-            pending.choice = choice if choice in (ALLOW_ONCE, ALLOW_TURN, DENY) else DENY
+            offered = {o["id"] for o in pending.options}
+            pending.choice = (choice if choice in (ALLOW_ONCE, ALLOW_TURN, DENY)
+                              or (choice == ALLOW_ALWAYS and choice in offered) else DENY)
         pending.event.set()
         return True
 

@@ -51,3 +51,13 @@ describe('codeError', () => {
     expect(codeError(new ApiError('400 Bad Request', 400, null))).not.toContain('400');
   });
 });
+
+describe('the browser pane', () => {
+  it('offers local addresses the session printed, newest first', async () => {
+    const { localUrlsIn } = await import('../src/app/code/SessionExtras');
+    let s = foldCode(emptyCode(), ev('turn.created', { user_message: { text: 'go' } }));
+    s = foldCode(s, ev('tool.call', { name: 'code_run', arguments: { command: 'npm run dev' }, job_id: 'j' }, 't1', 2));
+    s = foldCode(s, ev('code.output', { name: 'code_run', line: '  Local:   http://localhost:5173/' }, 't1', 3));
+    expect(localUrlsIn(s.turns, ['Serving on http://0.0.0.0:8000.'])).toEqual(['http://localhost:5173/', 'http://localhost:8000']);
+  });
+});

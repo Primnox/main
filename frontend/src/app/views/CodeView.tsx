@@ -44,6 +44,12 @@ import {
   ShieldKeyhole20Regular,
   TaskListSquareLtr16Regular,
   Warning16Regular,
+  Globe16Regular,
+  ArrowUndo16Regular,
+  ArrowSplit16Regular,
+  ArrowMinimize16Regular,
+  ShieldCheckmark16Regular,
+  Open16Regular,
   WindowConsole20Regular,
 } from '@fluentui/react-icons';
 import { api, type CodeMode, type CodeSessionRow } from '../../lib/crs';
@@ -62,6 +68,17 @@ import {
 } from '../code/CodeParts';
 import { CodeComposer, type ComposerHandle } from '../code/CodeComposer';
 import { StartScreen } from '../code/StartScreen';
+import {
+  BrowserPane,
+  COMPACT_PROMPT,
+  RewindDialog,
+  RulesDialog,
+  askToNotify,
+  isCompactTurn,
+  localUrlsIn,
+  summaryOf,
+  useNotifyWhenDone,
+} from '../code/SessionExtras';
 import {
   BranchMenu,
   FilePreview,
@@ -208,9 +225,23 @@ const useStyles = makeStyles({
   },
   columnNarrow: { padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalM}` },
   turn: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
-  you: {
+  youWrap: {
     alignSelf: 'flex-end',
     maxWidth: '85%',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+    gap: '2px',
+    ':hover .pnx-turn-actions': { opacity: 1 },
+    ':focus-within .pnx-turn-actions': { opacity: 1 },
+  },
+  turnActions: { display: 'flex', gap: '2px', opacity: 0, transition: `opacity ${tokens.durationFaster} ${tokens.curveEasyEase}` },
+  stepHead: { display: 'flex', alignItems: 'center', minWidth: 0, ':hover .pnx-step-open': { opacity: 1 } },
+  stepGrow: { flex: 1 },
+  stepOpen: { opacity: 0, flexShrink: 0, ':focus-visible': { opacity: 1 } },
+  you: {
+    alignSelf: 'flex-end',
+    maxWidth: '100%',
     padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
     borderRadius: '16px',
     backgroundColor: tokens.colorNeutralBackground1,
@@ -511,7 +542,16 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
             onSettled={list.refresh}
             onManageModels={onManageModels}
             vscode={list.editors.vscode}
-            onNewSession={(folder) => void list.create(folder, { mode: active.mode }).then((row) => open(row.id))}
+            onNewSession={(folder, text) =>
+              void list
+                .create(folder, { mode: active.mode })
+                .then(async (row) => {
+                  if (text) await api.send(row.id, text);
+                  open(row.id);
+                })
+                .catch(() => undefined)
+            }
+            onOpenSession={(id) => void list.refresh().then(() => open(id))}
           />
         ) : (
           <div className={styles.center}>
@@ -555,6 +595,7 @@ function Session({
   onManageModels,
   vscode,
   onNewSession,
+  onOpenSession,
 }: {
   session: CodeSessionRow;
   narrow: boolean;
@@ -562,7 +603,8 @@ function Session({
   onSettled: () => void;
   onManageModels?: () => void;
   vscode: boolean;
-  onNewSession: (folder: string) => void;
+  onNewSession: (folder: string, text?: string) => void;
+  onOpenSession: (id: string) => void;
 }) {
   const styles = useStyles();
   const code = useCodeSession(session.id, onSettled);
@@ -605,11 +647,41 @@ function Session({
   const [termOpen, setTermOpen] = useState(false);
   const [termEntries, setTermEntries] = useState<TermEntry[]>([]);
   const [quickOpen, setQuickOpen] = useState(false);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{ path: string; line?: number } | null>(null);
+  const [browserOpen, setBrowserOpen] = useState(false);
+  const [rewindTurn, setRewindTurn] = useState<string | null>(null);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [info, setInfo] = useState<string | null>(null);
+  const [rewindable, setRewindable] = useState<Set<string>>(new Set());
+  useNotifyWhenDone(session.turn_count ? session.title : '', turns);
+  const asked = useRef(false);
   const [instructions, setInstructions] = useState<string | null>(null);
   useEffect(() => {
     api.codeInstructions(session.id).then((r) => setInstructions(r.file)).catch(() => setInstructions(null));
+    api.codeCheckpoints(session.id).then((r) => setRewindable(new Set(r.turns))).catch(() => undefined);
   }, [session.id, settled]);
+  const urls = useMemo(
+    () => localUrlsIn(turns, termEntries.map((e) => e.output ?? '')),
+    [turns, termEntries],
+  );
+  /* Tasks and the browser share the right side: one at a time. */
+  const showTasks = (open: boolean) => {
+    setTasksOpen(open);
+    if (open) setBrowserOpen(false);
+  };
+  const showBrowser = (open: boolean) => {
+    setBrowserOpen(open);
+    if (open) setTasksOpen(false);
+  };
+  const fork = async (turnId?: string) => {
+    try {
+      const row = await api.codeFork(session.id, turnId);
+      onOpenSession(row.id);
+    } catch (e) {
+      setActionError(codeError(e));
+    }
+  };
+  const openFile = (path: string, line?: number) => setPreview({ path, line });
 
   const openChanges = (tab: ChangesTab) => {
     setChangesTab(tab);
@@ -623,7 +695,7 @@ function Session({
   useEffect(() => {
     if (tasks && running && !tasksShown.current && !paneOverlay) {
       tasksShown.current = true;
-      setTasksOpen(true);
+      showTasks(true);
     }
   }, [tasks, running, paneOverlay]);
 
@@ -663,6 +735,11 @@ function Session({
   const send = async (text: string, assetIds: string[] = []) => {
     if (!text.trim() && !assetIds.length) return false;
     setActionError(null);
+    setInfo(null);
+    if (!asked.current) {
+      asked.current = true;
+      askToNotify();
+    }
     stick.current = true;
     if (running && !assetIds.length) {
       const r = await api.sendNote(running.id, text).catch(() => 'finished' as const);
@@ -680,7 +757,11 @@ function Session({
     if (action === 'files') setQuickOpen(true);
     else if (action === 'changes') openChanges('session');
     else if (action === 'terminal') setTermOpen(true);
-    else if (action === 'tasks') setTasksOpen(true);
+    else if (action === 'tasks') showTasks(true);
+    else if (action === 'browser') showBrowser(true);
+    else if (action === 'rules') setRulesOpen(true);
+    else if (action === 'fork') void fork();
+    else if (action === 'compact') void send(COMPACT_PROMPT).catch((e) => setActionError(codeError(e)));
     else if (action === 'new') onNewSession(session.folder);
   };
 
@@ -756,11 +837,41 @@ function Session({
                 size="small"
                 checked={tasksOpen}
                 icon={<TaskListSquareLtr16Regular />}
-                onClick={() => setTasksOpen((o) => !o)}
+                onClick={() => showTasks(!tasksOpen)}
               >
                 {tasks ? `${tasks.tasks.filter((t) => t.status === 'done').length}/${tasks.tasks.length}` : null}
               </ToggleButton>
             </Tooltip>
+            <Tooltip content="Browser" relationship="label">
+              <ToggleButton appearance="subtle" size="small" checked={browserOpen} icon={<Globe16Regular />} onClick={() => showBrowser(!browserOpen)} />
+            </Tooltip>
+            <Menu>
+              <MenuTrigger disableButtonEnhancement>
+                <Tooltip content="More" relationship="label">
+                  <Button appearance="subtle" size="small" icon={<MoreHorizontal16Regular />} />
+                </Tooltip>
+              </MenuTrigger>
+              <MenuPopover>
+                <MenuList>
+                  <MenuItem icon={<ArrowSplit16Regular />} onClick={() => void fork()} disabled={!turns.length}>
+                    Fork this session
+                  </MenuItem>
+                  <MenuItem
+                    icon={<ArrowMinimize16Regular />}
+                    disabled={!turns.length || !!running}
+                    onClick={() => void send(COMPACT_PROMPT).catch((e) => setActionError(codeError(e)))}
+                  >
+                    Compact into a fresh session
+                  </MenuItem>
+                  <MenuItem icon={<ShieldCheckmark16Regular />} onClick={() => setRulesOpen(true)}>
+                    Commands that run without asking…
+                  </MenuItem>
+                  <MenuItem icon={<Add20Regular style={{ width: 16, height: 16 }} />} onClick={() => onNewSession(session.folder)}>
+                    New session in this folder
+                  </MenuItem>
+                </MenuList>
+              </MenuPopover>
+            </Menu>
             {!narrow && (
               <FolderMenu sessionId={session.id} folder={session.folder} vscode={vscode} onError={setActionError}>
                 <Button appearance="subtle" size="small" icon={<Folder16Regular />} className={styles.folderChip} title={session.folder}>
@@ -784,16 +895,28 @@ function Session({
           onRefreshGit={git.refresh}
           onComment={comment}
         />
-        <QuickOpen sessionId={session.id} open={quickOpen} onClose={() => setQuickOpen(false)} onPick={setPreview} />
+        <QuickOpen sessionId={session.id} open={quickOpen} onClose={() => setQuickOpen(false)} onPick={(p) => setPreview({ path: p })} />
         <FilePreview
           sessionId={session.id}
-          path={preview}
+          path={preview?.path ?? null}
           onClose={() => setPreview(null)}
           onMention={(p) => {
             setPreview(null);
             composer.current?.insert(`@${p} `);
           }}
+          editorLabel={vscode ? `Open in VS Code${preview?.line ? ` at line ${preview.line}` : ''}` : 'Open in its app'}
+          onOpenInEditor={(p) => api.codeOpenFile(session.id, p, preview?.line).catch((e) => setActionError(codeError(e)))}
         />
+        <RewindDialog
+          sessionId={session.id}
+          turnId={rewindTurn}
+          onClose={() => setRewindTurn(null)}
+          onDone={(m) => {
+            setInfo(m);
+            git.refresh();
+          }}
+        />
+        <RulesDialog sessionId={session.id} open={rulesOpen} onClose={() => setRulesOpen(false)} />
 
         <div className={styles.scroller} ref={scroller} onScroll={onScroll}>
           <div className={mergeClasses(styles.column, narrow && styles.columnNarrow)}>
@@ -828,8 +951,35 @@ function Session({
                 onAnswer={code.answer}
                 onRetry={() => code.retry(t.id).catch(() => undefined)}
                 onComment={comment}
+                onOpenFile={openFile}
+                onFork={isFinal(t.status) ? () => void fork(t.id) : undefined}
+                onRewind={rewindable.has(t.id) && !running ? () => setRewindTurn(t.id) : undefined}
               />
             ))}
+            {last && isCompactTurn(last) && last.status === 'completed' && !running && (
+              <div className={mergeClasses(styles.card, 'pnx-reply-in')} role="group" aria-label="Summary ready">
+                <div className={styles.cardHead}>
+                  <ArrowMinimize16Regular />
+                  <Body1Strong>Continue in a fresh session?</Body1Strong>
+                </div>
+                <Caption1 className={styles.emptyLead}>
+                  A new session in this folder starts from the summary above, with a clean context. This one stays as it is.
+                </Caption1>
+                <div className={styles.cardActions}>
+                  <Button
+                    appearance="primary"
+                    onClick={() =>
+                      onNewSession(
+                        session.folder,
+                        `Context from the previous session in this folder:\n\n${summaryOf(last)}\n\nContinue from here. Start by confirming where things stand in one or two lines.`,
+                      )
+                    }
+                  >
+                    Continue in a fresh session
+                  </Button>
+                </div>
+              </div>
+            )}
             {planReady && !running && (
               <div className={mergeClasses(styles.card, 'pnx-reply-in')} role="group" aria-label="Plan ready">
                 <div className={styles.cardHead}>
@@ -866,6 +1016,11 @@ function Session({
           {actionError && (
             <MessageBar intent="error" layout="multiline" className={styles.composerNote}>
               <MessageBarBody>{actionError}</MessageBarBody>
+            </MessageBar>
+          )}
+          {info && !actionError && (
+            <MessageBar intent="success" layout="multiline" className={styles.composerNote}>
+              <MessageBarBody>{info}</MessageBarBody>
             </MessageBar>
           )}
           <CodeComposer
@@ -909,6 +1064,7 @@ function Session({
         </div>
       </div>
       {tasksOpen && <TasksPane turns={turns} overlay={paneOverlay} onClose={() => setTasksOpen(false)} />}
+      {browserOpen && <BrowserPane overlay={paneOverlay} suggestions={urls} onClose={() => setBrowserOpen(false)} />}
     </div>
   );
 }
@@ -920,11 +1076,19 @@ function TurnBlock({
   onAnswer,
   onRetry,
   onComment,
+  onOpenFile,
+  onFork,
+  onRewind,
 }: {
   turn: CodeTurn;
   onAnswer: (jobId: string, choice: string) => Promise<unknown>;
   onRetry: () => void;
   onComment: (path: string, line: string, note: string) => void;
+  onOpenFile: (path: string, line?: number) => void;
+  /** Set when the request has finished: a new session with the conversation up to here. */
+  onFork?: () => void;
+  /** Set when the request changed files that can be put back. */
+  onRewind?: () => void;
 }) {
   const styles = useStyles();
   const live = !isFinal(turn.status);
@@ -938,10 +1102,40 @@ function TurnBlock({
   const fresh = live || (turn.startedAt > 0 && Date.now() - turn.startedAt < FRESH_MS);
   return (
     <article className={mergeClasses(styles.turn, fresh && 'pnx-reply-in')}>
-      {turn.userText && <Body1 className={styles.you}>{turn.userText}</Body1>}
+      {turn.userText && (
+        <div className={styles.youWrap}>
+          <Body1 className={styles.you}>{isCompactTurn(turn) ? 'Summarise this session to continue in a fresh one.' : turn.userText}</Body1>
+          {(onFork || onRewind) && (
+            <div className={mergeClasses('pnx-turn-actions', styles.turnActions)}>
+              {onRewind && (
+                <Tooltip content="Undo the file changes from here on" relationship="label">
+                  <Button appearance="subtle" size="small" icon={<ArrowUndo16Regular />} onClick={onRewind}>
+                    Undo changes
+                  </Button>
+                </Tooltip>
+              )}
+              {onFork && (
+                <Tooltip content="A new session with the conversation up to here" relationship="label">
+                  <Button appearance="subtle" size="small" icon={<ArrowSplit16Regular />} onClick={onFork}>
+                    Fork
+                  </Button>
+                </Tooltip>
+              )}
+            </div>
+          )}
+        </div>
+      )}
       <div className={mergeClasses(styles.steps, fresh && 'pnx-flow')}>
         {turn.items.map((it, i) => (
-          <ItemView key={i} item={it} last={i === turn.items.length - 1} live={live} onAnswer={onAnswer} onComment={onComment} />
+          <ItemView
+            key={i}
+            item={it}
+            last={i === turn.items.length - 1}
+            live={live}
+            onAnswer={onAnswer}
+            onComment={onComment}
+            onOpenFile={onOpenFile}
+          />
         ))}
         {live && !waiting && (
           <div className={styles.working} role="status">
@@ -973,12 +1167,14 @@ function ItemView({
   live,
   onAnswer,
   onComment,
+  onOpenFile,
 }: {
   item: Item;
   last: boolean;
   live: boolean;
   onAnswer: (jobId: string, choice: string) => Promise<unknown>;
   onComment: (path: string, line: string, note: string) => void;
+  onOpenFile: (path: string, line?: number) => void;
 }) {
   const styles = useStyles();
   switch (item.k) {
@@ -991,7 +1187,7 @@ function ItemView({
     case 'thinking':
       return <Thinking text={item.text} />;
     case 'tool':
-      return item.name === 'code_plan' ? <PlanStep item={item} /> : <ToolStep item={item} onComment={onComment} />;
+      return item.name === 'code_plan' ? <PlanStep item={item} /> : <ToolStep item={item} onComment={onComment} onOpenFile={onOpenFile} />;
     case 'note':
       return (
         <div className={styles.note}>
@@ -1101,9 +1297,27 @@ function PlanStep({ item }: { item: ToolItem }) {
   );
 }
 
-function ToolStep({ item, onComment }: { item: ToolItem; onComment: (path: string, line: string, note: string) => void }) {
+/* The first changed line of a diff ("@@ -a,b +c,d @@" → c), to open the file there. */
+function firstLine(diff: string | undefined): number | undefined {
+  const m = diff?.match(/^@@ -\d+(?:,\d+)? \+(\d+)/m);
+  return m ? Number(m[1]) : undefined;
+}
+
+function ToolStep({
+  item,
+  onComment,
+  onOpenFile,
+}: {
+  item: ToolItem;
+  onComment: (path: string, line: string, note: string) => void;
+  onOpenFile: (path: string, line?: number) => void;
+}) {
   const styles = useStyles();
   const { verb, target, icon } = describe(item);
+  const filePath =
+    (item.name === 'code_read' || item.name === 'code_edit' || item.name === 'code_write') && item.status === 'success'
+      ? String(item.args?.path ?? item.path ?? '')
+      : '';
   const isChange = item.name === 'code_edit' || item.name === 'code_write';
   const isRun = item.name === 'code_run';
   const hasBody = (isChange && !!item.diff) || (item.output.length > 0) || (isRun && item.status !== 'running');
@@ -1143,20 +1357,34 @@ function ToolStep({ item, onComment }: { item: ToolItem; onComment: (path: strin
     </>
   );
 
+  const openButton = filePath ? (
+    <Tooltip content="Preview the file" relationship="label">
+      <Button
+        className={mergeClasses('pnx-step-open', styles.stepOpen)}
+        appearance="subtle"
+        size="small"
+        icon={<Open16Regular />}
+        onClick={() => onOpenFile(filePath, item.name === 'code_read' ? Number(item.args?.offset) || undefined : firstLine(item.diff))}
+      />
+    </Tooltip>
+  ) : null;
   return (
     <div className={styles.step}>
-      {hasBody ? (
-        <button
-          type="button"
-          className={mergeClasses(styles.stepRow, styles.stepButton)}
-          aria-expanded={shownOpen}
-          onClick={() => setOpen(!shownOpen)}
-        >
-          {row}
-        </button>
-      ) : (
-        <div className={styles.stepRow}>{row}</div>
-      )}
+      <div className={styles.stepHead}>
+        {hasBody ? (
+          <button
+            type="button"
+            className={mergeClasses(styles.stepRow, styles.stepButton, styles.stepGrow)}
+            aria-expanded={shownOpen}
+            onClick={() => setOpen(!shownOpen)}
+          >
+            {row}
+          </button>
+        ) : (
+          <div className={mergeClasses(styles.stepRow, styles.stepGrow)}>{row}</div>
+        )}
+        {openButton}
+      </div>
       {hasBody && shownOpen && (
         <div className={styles.stepBody}>
           {isChange && item.diff ? (
@@ -1199,6 +1427,7 @@ const RESOLVED: Record<string, string> = {
   allow_once: 'Allowed once',
   allow_turn: 'Allowed for this turn',
   allow_auto: 'Allowed',
+  allow_always: 'Always allowed',
   deny: 'Denied',
 };
 
@@ -1231,6 +1460,7 @@ function PermissionCard({ item, onAnswer }: { item: PermissionItem; onAnswer: (i
     }
   };
   const turnOption = item.options.find((o) => o.id === 'allow_turn');
+  const alwaysOption = item.options.find((o) => o.id === 'allow_always');
   return (
     <div className={styles.card} role="group" aria-label="Approval needed">
       <div className={styles.cardHead}>
@@ -1249,6 +1479,13 @@ function PermissionCard({ item, onAnswer }: { item: PermissionItem; onAnswer: (i
           <Button disabled={busy} onClick={() => answer('allow_turn')}>
             Allow for this turn
           </Button>
+        )}
+        {alwaysOption && (
+          <Tooltip content="Runs without asking from now on in this session, with any arguments. Never when chained to another command." relationship="description">
+            <Button disabled={busy} onClick={() => answer('allow_always')}>
+              {alwaysOption.label}
+            </Button>
+          </Tooltip>
         )}
         <Button appearance="subtle" disabled={busy} onClick={() => answer('deny')}>
           Deny

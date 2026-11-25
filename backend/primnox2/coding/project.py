@@ -439,3 +439,19 @@ def run_command(folder: Path, command: str) -> dict:
         text = "… (earlier output cut)\n" + text[-MAX_TERMINAL_CHARS:]
     return {"exit_code": proc.returncode, "output": text, "secs": round(time.time() - started, 1),
             "timed_out": timed_out}
+
+
+def open_file(folder: Path, rel: str, line: int | None = None) -> None:
+    """Open one file of the folder in VS Code, at `line` when given; with no
+    VS Code, in the file's default app."""
+    target = _inside(folder, rel)
+    if not target.is_file():
+        raise PathError(f"{rel} is not a file.")
+    exe = _vscode()
+    if exe is None:
+        os.startfile(str(target))  # type: ignore[attr-defined]  # Windows
+        return
+    where = f"{target}:{max(1, int(line))}" if line else str(target)
+    # The folder first, so the file opens in that project's window.
+    subprocess.Popen([exe, str(folder), "--goto", where], creationflags=_NO_WINDOW,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

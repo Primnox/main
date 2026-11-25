@@ -31,7 +31,7 @@ from typing import Callable
 
 from ..kernel.events import bus
 from ..tools.registry import HIGH, LOW, MEDIUM, ToolContext, ToolSpec, register
-from . import sessions
+from . import checkpoints, sessions
 
 # The folder of the code session whose prompt is being built. Set by
 # tools/runtime.py::system_prompt for the length of that call; the code tools
@@ -298,7 +298,9 @@ def _edit_preview(args: dict, ctx: ToolContext) -> str:
 @_guard
 def _edit(args: dict, ctx: ToolContext) -> dict:
     path, rel, before, after, crlf = _plan_edit(args, ctx)
+    old_bytes = path.read_bytes()
     _write(path, after, crlf)
+    checkpoints.record(ctx.conversation_id, ctx.turn_id, rel, old_bytes, path.read_bytes())
     diff, added, removed = _diff(rel, before, after)
     return _result("success", f"Edited {rel} (+{added} −{removed})", diff, diff=diff, path=rel)
 
@@ -333,7 +335,9 @@ def _write_preview(args: dict, ctx: ToolContext) -> str:
 @_guard
 def _write_file(args: dict, ctx: ToolContext) -> dict:
     path, rel, before, after, crlf = _plan_write(args, ctx)
+    old_bytes = path.read_bytes() if path.is_file() else None
     _write(path, after, crlf)
+    checkpoints.record(ctx.conversation_id, ctx.turn_id, rel, old_bytes, path.read_bytes())
     diff, added, removed = _diff(rel, before or "", after)
     if before is None:
         summary = f"Created {rel} ({after.count(chr(10)) + (0 if after.endswith(chr(10)) else 1)} lines)"

@@ -1169,6 +1169,20 @@ export const api = {
     postJson(`${API}/code/sessions/${id}/git/push`),
   codePr: (id: string, title: string, body: string, draft = false): Promise<{ ok: boolean; url: string; output: string }> =>
     postJson(`${API}/code/sessions/${id}/git/pr`, { title, body, draft }),
+  /* Commands this session runs without asking ("Always allow"). */
+  codeRules: (id: string): Promise<{ rules: string[] }> => fetch(`${API}/code/sessions/${id}/rules`).then(json),
+  deleteCodeRule: (id: string, prefix: string): Promise<{ rules: string[] }> =>
+    fetch(`${API}/code/sessions/${id}/rules?prefix=${encodeURIComponent(prefix)}`, { method: 'DELETE' }).then(json),
+  /* Rewind: which requests changed files, what rewinding to one would do, and doing it. */
+  codeCheckpoints: (id: string): Promise<{ turns: string[] }> => fetch(`${API}/code/sessions/${id}/checkpoints`).then(json),
+  codeRewindPreview: (id: string, turnId: string): Promise<{ files: { path: string; action: 'restore' | 'delete'; conflict: boolean }[] }> =>
+    fetch(`${API}/code/sessions/${id}/rewind?turn_id=${encodeURIComponent(turnId)}`).then(json),
+  codeRewind: (id: string, turnId: string, force = false): Promise<{ restored: string[]; skipped: string[] }> =>
+    postJson(`${API}/code/sessions/${id}/rewind`, { turn_id: turnId, force }),
+  /* A new session carrying this one's conversation, up to a request or all of it. */
+  codeFork: (id: string, turnId?: string): Promise<CodeSessionRow> => postJson(`${API}/code/sessions/${id}/fork`, { turn_id: turnId }),
+  codeOpenFile: (id: string, path: string, line?: number): Promise<{ ok: boolean }> =>
+    postJson(`${API}/code/sessions/${id}/open-file`, { path, line }),
   /* A command the person runs themselves in the folder (the terminal pane). */
   codeTerminal: (id: string, command: string): Promise<{ exit_code: number | null; output: string; secs: number; timed_out: boolean }> =>
     postJson(`${API}/code/sessions/${id}/terminal`, { command }),
