@@ -157,9 +157,17 @@ const useStyles = makeStyles({
   commitRow: { display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap', alignItems: 'center' },
   ok: { color: tokens.colorPaletteGreenForeground1 },
   bad: { color: tokens.colorPaletteRedForeground1 },
-  chip: { flexShrink: 1, minWidth: '56px', maxWidth: '200px', fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
-  chipText: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  dirty: { color: tokens.colorPaletteDarkOrangeForeground1, fontFamily: tokens.fontFamilyBase },
+  chip: {
+    flexShrink: 1,
+    minWidth: '56px',
+    maxWidth: '200px',
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase200,
+    whiteSpace: 'nowrap',
+    flexWrap: 'nowrap',
+  },
+  chipText: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 },
+  dirty: { color: tokens.colorPaletteDarkOrangeForeground1, fontFamily: tokens.fontFamilyBase, flexShrink: 0, whiteSpace: 'nowrap' },
 });
 
 /* ── The task list ───────────────────────────────────────────────────────── */

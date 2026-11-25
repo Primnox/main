@@ -61,6 +61,8 @@ export function XtermPane({
   const socket = useRef<WebSocket | null>(null);
   const [status, setStatus] = useState<Status>('connecting');
   const [error, setError] = useState<string | null>(null);
+  /* Bumped to connect again after the backend went away (it restarted). */
+  const [generation, setGeneration] = useState(0);
   const urlCb = useRef(onLocalUrl);
   urlCb.current = onLocalUrl;
 
@@ -154,12 +156,19 @@ export function XtermPane({
       t.dispose();
       term.current = null;
     };
-  }, [sessionId]);
+  }, [sessionId, generation]);
 
   const restart = () => {
     const t = term.current;
     const ws = socket.current;
-    if (!t || !ws || ws.readyState !== WebSocket.OPEN) return;
+    if (!t || !ws || ws.readyState !== WebSocket.OPEN) {
+      /* The connection is gone: open a new one (the backend keeps or
+         restarts the terminal itself). */
+      setStatus('connecting');
+      setError(null);
+      setGeneration((g) => g + 1);
+      return;
+    }
     t.reset();
     ws.send(JSON.stringify({ type: 'restart', cols: t.cols, rows: t.rows }));
     setStatus('live');
@@ -188,7 +197,7 @@ export function XtermPane({
           PowerShell · {folder}
         </Caption1>
         <Caption1 className={status === 'error' ? s.bad : s.status}>
-          {status === 'connecting' ? 'Starting…' : status === 'exited' ? 'Exited' : status === 'closed' ? 'Disconnected' : status === 'error' ? error : ''}
+          {status === 'connecting' ? 'Starting…' : status === 'exited' ? 'Exited, restart to start again' : status === 'closed' ? 'Disconnected, restart to reconnect' : status === 'error' ? error : ''}
         </Caption1>
         <Tooltip content="Send the selection (or the last screen) to Primnox" relationship="label">
           <Button appearance="subtle" size="small" icon={<Send16Regular />} onClick={sendToChat} />
