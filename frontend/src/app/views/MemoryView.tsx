@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Badge,
-  Body1,
   Button,
   Caption1,
   Card,
@@ -20,29 +19,21 @@ import {
   TabList,
   Text,
   Textarea,
-  Title2,
   Tooltip,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
-import { AddRegular, CheckmarkRegular, DeleteRegular, DismissRegular, EditRegular } from '@fluentui/react-icons';
+import { AddRegular, BrainCircuitRegular, CheckmarkRegular, DeleteRegular, DismissRegular, EditRegular } from '@fluentui/react-icons';
 import { api, type MemoryList, type MemoryRow } from '../../lib/crs';
+import { EmptyState, Page, PageHeader } from '../PageChrome';
 import { FactList } from '../knowledge/FactList';
 import { KnowledgeGraph } from '../knowledge/KnowledgeGraph';
 
 type MemoryTab = 'memories' | 'observed' | 'graph';
 
 const useStyles = makeStyles({
-  root: { padding: tokens.spacingHorizontalXXL, overflowY: 'auto', height: '100%', maxWidth: '880px' },
-  header: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM },
   headerSpacer: { flex: 1 },
-  intro: {
-    color: tokens.colorNeutralForeground3,
-    display: 'block',
-    marginTop: tokens.spacingVerticalXS,
-    marginBottom: tokens.spacingVerticalL,
-  },
   add: {
     display: 'flex',
     flexDirection: 'column',
@@ -64,7 +55,7 @@ const useStyles = makeStyles({
   meta: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground3 },
   actions: { display: 'flex', gap: tokens.spacingHorizontalXXS, flex: 'none' },
   message: { marginBottom: tokens.spacingVerticalM },
-  empty: { color: tokens.colorNeutralForeground3, padding: tokens.spacingVerticalXL, textAlign: 'center' },
+  loading: { padding: tokens.spacingVerticalXL, display: 'flex', justifyContent: 'center' },
 });
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
@@ -171,31 +162,36 @@ export function MemoryView() {
   const memories: MemoryRow[] = data?.memories ?? [];
 
   return (
-    <div className={styles.root}>
-      <div className={styles.header}>
-        <Title2>Memory</Title2>
-        {data && (
-          <Caption1 className={styles.meta}>
-            {data.stats.total} kept{data.stats.forgotten ? ` · ${data.stats.forgotten} forgotten` : ''}
-          </Caption1>
-        )}
-        <div className={styles.headerSpacer} />
-        {tab === 'memories' && (
-          <>
-            <SearchBox placeholder="Search memories…" value={query} onChange={(_, d) => setQuery(d.value)} />
-            <Button appearance="subtle" icon={<DeleteRegular />} disabled={busy || memories.length === 0} onClick={() => setConfirmWipe(true)}>
-              {query.trim() ? 'Forget these' : 'Forget all'}
-            </Button>
-          </>
-        )}
-      </div>
-      <Body1 className={styles.intro}>
-        {tab === 'memories'
-          ? "What Primnox remembers about you across conversations. Edit anything that's wrong; forget anything you'd rather it didn't keep."
-          : tab === 'observed'
-            ? "Recorded from files, tools and repositories rather than from you — each with where it came from, so a guess isn't mistaken for something seen."
-            : 'How what Primnox knows connects: memories, decisions, documents, and any folders you have indexed.'}
-      </Body1>
+    <Page width={tab === 'graph' ? 'wide' : 'narrow'}>
+      <PageHeader
+        title="Memory"
+        meta={
+          data
+            ? `${data.stats.total} kept${data.stats.forgotten ? ` · ${data.stats.forgotten} forgotten` : ''}`
+            : undefined
+        }
+        actions={
+          tab === 'memories' && (
+            <>
+              <SearchBox placeholder="Search memories…" value={query} onChange={(_, d) => setQuery(d.value)} />
+              {/* Hidden rather than greyed out while there is nothing to
+                  forget: a disabled destructive button is just noise. */}
+              {memories.length > 0 && (
+                <Button appearance="subtle" icon={<DeleteRegular />} disabled={busy} onClick={() => setConfirmWipe(true)}>
+                  {query.trim() ? 'Forget these' : 'Forget all'}
+                </Button>
+              )}
+            </>
+          )
+        }
+        description={
+          tab === 'memories'
+            ? "What Primnox remembers about you across conversations. Edit anything that's wrong; forget anything you'd rather it didn't keep."
+            : tab === 'observed'
+              ? "Recorded from files, tools and repositories rather than from you — each with where it came from, so a guess isn't mistaken for something seen."
+              : 'How what Primnox knows connects: memories, decisions, documents, and any folders you have indexed.'
+        }
+      />
 
       <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as MemoryTab)} className={styles.tabs}>
         <Tab value="memories">Memories</Tab>
@@ -248,11 +244,17 @@ export function MemoryView() {
       )}
 
       {data === null ? (
-        <div className={styles.empty}>
+        <div className={styles.loading}>
           <GooSpinner size="small" label="Reading memory…" />
         </div>
       ) : memories.length === 0 ? (
-        <div className={styles.empty}>{query.trim() ? `Nothing remembered matches "${query}".` : 'Nothing remembered yet.'}</div>
+        query.trim() ? (
+          <EmptyState compact title="Nothing matches">{`Nothing remembered matches "${query.trim()}".`}</EmptyState>
+        ) : (
+          <EmptyState icon={<BrainCircuitRegular />} title="Nothing remembered yet">
+            Tell Primnox something above, or just chat. What it learns about you shows up here, and you can edit or forget any of it.
+          </EmptyState>
+        )
       ) : (
         <div className="pnx-stagger">
         {memories.map((m) => (
@@ -354,6 +356,6 @@ export function MemoryView() {
           </DialogBody>
         </DialogSurface>
       </Dialog>
-    </div>
+    </Page>
   );
 }

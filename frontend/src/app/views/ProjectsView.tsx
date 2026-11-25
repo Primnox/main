@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import {
-  Body1,
   Button,
   Caption1,
   Card,
@@ -20,7 +19,6 @@ import {
   MessageBarBody,
   Subtitle2,
   Text,
-  Title2,
   makeStyles,
   mergeClasses,
   tokens,
@@ -35,11 +33,9 @@ import {
 } from '@fluentui/react-icons';
 import type { ChatApi } from '../data/useChat';
 import { NameDialog } from '../NameDialog';
+import { EmptyState, Page, PageHeader } from '../PageChrome';
 
 const useStyles = makeStyles({
-  root: { padding: tokens.spacingHorizontalXXL, overflowY: 'auto', height: '100%' },
-  header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: tokens.spacingVerticalS },
-  intro: { display: 'block', color: tokens.colorNeutralForeground3, marginBottom: tokens.spacingVerticalL },
   grid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
@@ -70,7 +66,6 @@ const useStyles = makeStyles({
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
   convoTitle: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  empty: { color: tokens.colorNeutralForeground3, padding: tokens.spacingVerticalXL, textAlign: 'center' },
 });
 
 const relative = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
@@ -113,14 +108,17 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
   const selectedConversations = selected ? byFolder.get(selected) ?? [] : [];
 
   return (
-    <div className={styles.root}>
-      <div className={styles.header}>
-        <Title2>Projects</Title2>
-        <Button className="pnx-jelly" appearance="primary" icon={<AddRegular />} onClick={() => setCreating(true)}>
-          New project
-        </Button>
-      </div>
-      <Body1 className={styles.intro}>Group related conversations together. Move a chat into a project from its menu in the sidebar.</Body1>
+    <Page>
+      <PageHeader
+        title="Projects"
+        meta={folders.length > 0 ? `${folders.length}` : undefined}
+        description="Group related conversations together. Move a chat into a project from its menu in the sidebar."
+        actions={
+          <Button className="pnx-jelly" appearance="primary" icon={<AddRegular />} onClick={() => setCreating(true)}>
+            New project
+          </Button>
+        }
+      />
 
       {error && (
         <MessageBar intent="error" layout="multiline">
@@ -129,7 +127,17 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
       )}
 
       {folders.length === 0 ? (
-        <div className={styles.empty}>No projects yet.</div>
+        <EmptyState
+          icon={<FolderRegular />}
+          title="No projects yet"
+          action={
+            <Button appearance="secondary" icon={<AddRegular />} onClick={() => setCreating(true)}>
+              Create a project
+            </Button>
+          }
+        >
+          A project keeps the chats about one thing together, like a trip, a course or a codebase.
+        </EmptyState>
       ) : (
         <div className={`pnx-stagger ${styles.grid}`}>
           {folders.map((f) => {
@@ -192,7 +200,9 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
         <div className={styles.section}>
           <Subtitle2>{selectedFolder.name}</Subtitle2>
           {selectedConversations.length === 0 ? (
-            <div className={styles.empty}>No conversations in this project yet.</div>
+            <EmptyState compact title="Nothing in this project yet">
+              Open a chat's menu in the sidebar and choose Move to folder.
+            </EmptyState>
           ) : (
             selectedConversations.map((c) => (
               <button key={c.id} type="button" className={styles.convo} onClick={() => onOpenConversation(c.id)}>
@@ -253,6 +263,6 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
           </DialogBody>
         </DialogSurface>
       </Dialog>
-    </div>
+    </Page>
   );
 }

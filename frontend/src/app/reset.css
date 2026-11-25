@@ -20,9 +20,35 @@ html, body, #root {
   height: 100%;
 }
 
-/* Thin, theme-following scrollbars. `color-scheme` (set from the theme mode)
- * picks light or dark native chrome; these keep them out of the way. */
+/* Thin, theme-following scrollbars that only show while the pointer is over
+ * the area that scrolls — the way ChatGPT and Claude do it. Always-on bars
+ * drew a grey rule down the sidebar and every panel even when nothing was
+ * being scrolled. The thumb is still there the moment you reach for it, and a
+ * keyboard user focused inside the area sees it too. Touch screens scroll by
+ * dragging the content and get the overlay bar their OS draws anyway. */
 * {
   scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+*:hover,
+*:focus-within {
   scrollbar-color: color-mix(in srgb, currentColor 28%, transparent) transparent;
+}
+@media (hover: none) {
+  * {
+    scrollbar-color: color-mix(in srgb, currentColor 28%, transparent) transparent;
+  }
+}
+
+/* A reply's actions (copy, trace, the time) stay out of the way until you
+ * point at that reply. The latest reply keeps them — it is the one you are
+ * most likely to copy — and so does any reply with focus inside it, so a
+ * keyboard user tabbing through never lands on an invisible button. */
+.pnx-turn-footer {
+  transition: opacity 160ms var(--pnx-ease-out, ease-out);
+}
+@media (hover: hover) {
+  .pnx-turn:not(:last-of-type):not(:hover):not(:focus-within) .pnx-turn-footer {
+    opacity: 0;
+  }
 }

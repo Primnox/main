@@ -393,7 +393,8 @@ class Scheduler:
             kept, total = bundle.prompt_cut
             turns.add_notice(turn_id, "prompt_truncated",
                              f"Your message was too long for this model, so only "
-                             f"{max(1, round(100 * kept / total))}% of it was sent: the start "
+                             # Capped at 99: a cut message never reads as "100% sent".
+                             f"{min(99, max(1, round(100 * kept / total)))}% of it was sent: the start "
                              f"and the end, with the middle left out.")
 
         if cancelled():

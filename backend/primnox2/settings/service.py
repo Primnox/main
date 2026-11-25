@@ -219,10 +219,15 @@ def describe() -> dict:
         _, model = gateway.active_provider()
     except Exception:
         model = "unavailable"
-    try:
-        backend = supervisor.available_backend() or "none — execution refused"
-    except Exception:
-        backend = "unknown"
+    # Peek, never provision: on a first run (or after a package install) the
+    # provisioning is a long icacls walk, and /settings is an async route — it
+    # froze every other request with it, so a new user's app sat on spinners.
+    # The boot warm thread provisions; this screen reports what it knows.
+    cached = supervisor.cached_backend()
+    if cached is supervisor.UNKNOWN_BACKEND:
+        backend = "preparing — checking the sandbox"
+    else:
+        backend = cached or "none — execution refused"
     try:
         from ..privacy import mirror
         privacy_model = mirror.model_status()

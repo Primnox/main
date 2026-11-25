@@ -294,9 +294,14 @@ def build(
     if system_cost + user_cost > bundle.budget:
         original = len(user_text)
         user_text, kept = _fit_prompt(user_text, bundle.budget - system_cost)
-        bundle.prompt_cut = (kept, original)
-        bundle.notes.append("prompt truncated to fit the context window" if kept >= 200
-                            else "prompt exceeds the model's context window")
+        # Only a message that actually lost characters is reported as cut.
+        # When the system prompt alone is bigger than a small model's window,
+        # _fit_prompt keeps its 200-character floor, and a short message fits
+        # in that whole — it was then reported as "only 100% of it was sent".
+        if kept < original:
+            bundle.prompt_cut = (kept, original)
+            bundle.notes.append("prompt truncated to fit the context window" if kept >= 200
+                                else "prompt exceeds the model's context window")
         user_cost = estimate_tokens(user_text)
     spent += system_cost + user_cost
 

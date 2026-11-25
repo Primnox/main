@@ -52,6 +52,22 @@ DISK_POLL_S = 0.5
 _DISK_EXCEEDED = "execution exceeded its declared disk limit of {mb}MB and was stopped"
 
 _backend_cache: dict[str, str | None] = {}
+# One provisioning at a time. The boot warm thread and the first caller that
+# needs an answer used to both run the icacls walk at once, each one doubling
+# the other's time. A second caller now waits for the first's answer.
+_backend_lock = threading.Lock()
+
+_UNKNOWN = object()
+
+
+def cached_backend() -> str | None | object:
+    """The cached answer without ever provisioning, or `UNKNOWN_BACKEND` while
+    no answer exists yet. For screens that describe the sandbox: they must
+    never be the request that sits through the icacls walk."""
+    return _backend_cache.get("value", _UNKNOWN)
+
+
+UNKNOWN_BACKEND = _UNKNOWN
 
 
 @dataclass
@@ -81,7 +97,14 @@ def available_backend(refresh: bool = False) -> str | None:
     """
     if not refresh and "value" in _backend_cache:
         return _backend_cache["value"]
+    with _backend_lock:
+        # Whoever held the lock may have just produced the answer.
+        if not refresh and "value" in _backend_cache:
+            return _backend_cache["value"]
+        return _provision_backend()
 
+
+def _provision_backend() -> str | None:
     value: str | None = None
     try:
         if os.name == "nt":

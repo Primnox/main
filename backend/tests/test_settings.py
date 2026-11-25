@@ -127,3 +127,25 @@ def test_an_omitted_key_does_not_clear_the_stored_one(client, monkeypatch):
     monkeypatch.setenv("PRIMNOX_API_KEY", "sk-existing")
     client.patch("/settings", json={"settings": {"provider.model": "x"}})
     assert os.environ.get("PRIMNOX_API_KEY") == "sk-existing"
+
+
+# ── the settings screen never waits on sandbox provisioning ─────────────────
+def test_describe_reports_the_sandbox_without_provisioning_it(monkeypatch):
+    # Seen live (2026-11-25): on a fresh data folder GET /settings called
+    # available_backend(), whose icacls walk runs for a minute or more. The
+    # route is async, so every other request froze with it and the app sat on
+    # "Loading…" everywhere. describe() now reads the cached answer only.
+    from primnox2.sandbox import supervisor
+
+    def must_not_provision(*_a, **_k):
+        raise AssertionError("describe() must not provision the sandbox")
+
+    monkeypatch.setattr(supervisor, "_provision_backend", must_not_provision)
+    monkeypatch.setattr(supervisor, "_backend_cache", {})
+    assert settings.describe()["status"]["sandbox"].startswith("preparing")
+
+    monkeypatch.setattr(supervisor, "_backend_cache", {"value": supervisor.APPCONTAINER})
+    assert settings.describe()["status"]["sandbox"] == supervisor.APPCONTAINER
+
+    monkeypatch.setattr(supervisor, "_backend_cache", {"value": None})
+    assert settings.describe()["status"]["sandbox"] == "none — execution refused"

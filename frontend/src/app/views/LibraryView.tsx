@@ -13,7 +13,6 @@ import {
   Tab,
   TabList,
   TableCellLayout,
-  Title2,
   Tooltip,
   createTableColumn,
   makeStyles,
@@ -21,11 +20,12 @@ import {
   type TableColumnDefinition,
   type TableColumnId,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, ArrowDownloadRegular, ArrowUploadRegular, DeleteRegular } from '@fluentui/react-icons';
+import { ArrowClockwiseRegular, ArrowDownloadRegular, ArrowUploadRegular, DeleteRegular, DocumentRegular } from '@fluentui/react-icons';
 import { fileCategory, fileKindLabel, formatBytes, type FileCategory, GooSpinner } from '@primnox/ui';
 import { api, type AssetRow } from '../../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fileIcon } from '../fileIcons';
+import { EmptyState, Page, PageHeader } from '../PageChrome';
 
 const FILTERS = ['All', 'Documents', 'Images', 'Code', 'Others'] as const;
 type Filter = 'All' | FileCategory;
@@ -37,9 +37,6 @@ const SOURCE_LABEL: Record<string, string> = {
 };
 
 const useStyles = makeStyles({
-  root: { padding: tokens.spacingHorizontalXXL, overflowY: 'auto', height: '100%' },
-  header: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM, marginBottom: tokens.spacingVerticalM },
-  headerSpacer: { flex: 1 },
   grid: { marginTop: tokens.spacingVerticalM },
   icon: { width: '20px', height: '20px' },
   name: { overflowWrap: 'anywhere' },
@@ -55,11 +52,7 @@ const useStyles = makeStyles({
   actions: { display: 'flex', gap: tokens.spacingHorizontalXXS },
   hiddenInput: { display: 'none' },
   message: { marginTop: tokens.spacingVerticalM },
-  empty: {
-    padding: tokens.spacingVerticalXXL,
-    textAlign: 'center',
-    color: tokens.colorNeutralForeground3,
-  },
+  loading: { padding: tokens.spacingVerticalXXL, display: 'flex', justifyContent: 'center' },
 });
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
@@ -229,11 +222,8 @@ export function LibraryView() {
     );
   }, [assets, filter, query]);
 
-  return (
-    <div className={styles.root}>
-      <div className={styles.header}>
-        <Title2>Library</Title2>
-        <div className={styles.headerSpacer} />
+  const actions = (
+    <>
         <SearchBox placeholder="Search files…" value={query} onChange={(_, data) => setQuery(data.value)} />
         <input
           ref={inputRef}
@@ -259,7 +249,16 @@ export function LibraryView() {
         >
           Upload
         </Button>
-      </div>
+    </>
+  );
+
+  return (
+    <Page>
+      <PageHeader
+        title="Library"
+        meta={assets && assets.length > 0 ? `${assets.length} ${assets.length === 1 ? 'file' : 'files'}` : undefined}
+        actions={actions}
+      />
 
       <TabList selectedValue={filter} onTabSelect={(_, data) => setFilter(data.value as Filter)}>
         {FILTERS.map((f) => (
@@ -281,13 +280,31 @@ export function LibraryView() {
       )}
 
       {assets === null ? (
-        <div className={styles.empty}>
+        <div className={styles.loading}>
           <GooSpinner size="small" label="Loading files…" />
         </div>
       ) : files.length === 0 ? (
-        <div className={styles.empty}>
-          {assets.length === 0 ? 'No files yet. Upload one, or attach it in a chat.' : 'No files match this filter.'}
-        </div>
+        assets.length === 0 ? (
+          <EmptyState
+            icon={<DocumentRegular />}
+            title="No files yet"
+            action={
+              <Button appearance="secondary" icon={<ArrowUploadRegular />} onClick={() => inputRef.current?.click()}>
+                Upload a file
+              </Button>
+            }
+          >
+            Files you upload, attach in a chat, or that Primnox makes for you are kept here.
+          </EmptyState>
+        ) : (
+          <EmptyState compact title="Nothing matches">
+            {query.trim()
+              ? `No ${filter === 'All' ? '' : `${filter.toLowerCase()} `}files match "${query.trim()}".`
+              : filter === 'Others'
+                ? 'No other files yet.'
+                : `No ${filter.toLowerCase()} yet.`}
+          </EmptyState>
+        )
       ) : (
         <DataGrid
           items={files}
@@ -323,6 +340,6 @@ export function LibraryView() {
       )}
 
       <FilePreviewDialog target={preview} onClose={() => setPreview(null)} />
-    </div>
+    </Page>
   );
 }

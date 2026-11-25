@@ -35,6 +35,17 @@ def test_a_message_that_fits_is_sent_whole_with_no_cut(conversation):
     assert bundle.messages[-1]["content"] == "hi there" and bundle.prompt_cut is None
 
 
+def test_a_short_message_is_not_called_cut_when_the_system_prompt_overflows(conversation):
+    # Seen live on the echo provider (2026-11-25): the tool grammar alone is
+    # bigger than a small model's window, so the prompt went through the cut
+    # path, kept its 200-character floor — which a short message fits in
+    # whole — and the turn said "only 100% of it was sent".
+    text = "Give me three tips for writing clean Python."
+    bundle = context.build(conversation, text, budget=1024, extra_system="x " * 6000)
+    assert bundle.messages[-1]["content"] == text
+    assert bundle.prompt_cut is None
+
+
 def _notices(conversation_id: str, turn_id: str) -> list[dict]:
     row = next(t for t in turns.get_history(conversation_id) if t["turn_id"] == turn_id)
     return [b for b in row["assistant_message"]["blocks"] if b["type"] == "notice"]

@@ -969,7 +969,7 @@ export function ChatView({
             </MessageBar>
           )}
           {state.turns.map((t) => (
-            <div key={t.id} className={styles.turn}>
+            <div key={t.id} className={mergeClasses('pnx-turn', styles.turn)}>
               <div className={styles.userRow}>
                 <div className={mergeClasses(styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
                   <span className={styles.speaker}>You:</span>
@@ -1149,7 +1149,7 @@ export function ChatView({
                     </MessageBar>
                   )}
 
-                  <div className={styles.turnFooter}>
+                  <div className={mergeClasses('pnx-turn-footer', styles.turnFooter)}>
                     {copyFailed === t.id && (
                       <Caption1 role="status">Couldn't copy — select the text and copy it instead.</Caption1>
                     )}

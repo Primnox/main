@@ -71,6 +71,7 @@ const useStyles = makeStyles({
     '& textarea': { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase300, maxHeight: 'none', height: '100%' },
   },
   saveHint: { flex: 1, color: tokens.colorNeutralForeground3 },
+  listEmpty: { display: 'block', padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalM}`, color: tokens.colorNeutralForeground3 },
   empty: {
     flex: 1,
     display: 'flex',
@@ -195,7 +196,12 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
         </div>
         <div className={`pnx-stagger ${styles.rows}`}>
           {docs === null && <GooSpinner size="tiny" />}
-          {docs?.length === 0 && !error && <Body1 className={styles.empty}>No notes yet.</Body1>}
+          {/* With no notes at all the pane beside this says so, with the
+              button; the list repeating "No notes yet." said it twice. A search
+              that matches nothing is the list's own news, so it says that. */}
+          {docs && docs.length > 0 && shown.length === 0 && (
+            <Caption1 className={styles.listEmpty}>No notes match "{query.trim()}".</Caption1>
+          )}
           {shown.map((d) => (
             <button
               key={d.id}
