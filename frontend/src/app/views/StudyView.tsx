@@ -547,9 +547,18 @@ export function StudyView({ onTitle, onSearch, homeSignal, incognito = false, st
 
   // A topic from a chat. Waits for the lesson list, so a lesson already made
   // on the same topic (the chat's button pressed twice) is reopened, not remade.
+  // Each topic is handled once: the parent clears it only after its next render,
+  // and an effect run again before then (StrictMode does exactly that) made the
+  // same lesson twice — "teach me how a hash map works" left two "A hash map"s.
+  const handledTopic = useRef<string | null>(null);
   useEffect(() => {
     const topic = startTopic?.trim();
-    if (!topic || rows === null || incognito) return;
+    if (!topic) {
+      handledTopic.current = null;
+      return;
+    }
+    if (rows === null || incognito || handledTopic.current === topic) return;
+    handledTopic.current = topic;
     onStartTopicUsed?.();
     const same = rows.find((r) => r.topic.trim().toLowerCase() === topic.toLowerCase());
     if (same) {
