@@ -27,6 +27,7 @@ import {
   Open16Regular,
 } from '@fluentui/react-icons';
 import { api } from '../../lib/crs';
+import * as native from '../../lib/nativeBrowser';
 import { codeError } from './errors';
 import type { CodeTurn } from './codeFold';
 
@@ -54,6 +55,7 @@ const useStyles = makeStyles({
   url: { flex: 1, minWidth: 0, margin: `0 ${tokens.spacingHorizontalXS}` },
   frameWrap: { flex: 1, minHeight: 0, position: 'relative', backgroundColor: '#fff' },
   frame: { position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' },
+  frameNative: { backgroundColor: tokens.colorNeutralBackground2 },
   blank: {
     position: 'absolute',
     inset: 0,
@@ -114,14 +116,81 @@ function normalise(raw: string): string {
   return text;
 }
 
+/* Overlays drawn by the page (menus, dialogs, pickers) can't sit above a
+   native view, so the view steps aside while one covers it. */
+const OVERLAYS = '[role=dialog],[role=menu],[role=listbox],[role=alertdialog]';
+function covered(rect: DOMRect, own: Element): boolean {
+  for (const el of document.querySelectorAll(OVERLAYS)) {
+    if (own.contains(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width && r.height && r.left < rect.right && r.right > rect.left && r.top < rect.bottom && r.bottom > rect.top) return true;
+  }
+  return false;
+}
+
+/* In the desktop app the pane is a real browser: a native view over this
+   pane's frame area (lib/nativeBrowser.ts). It follows the area as it moves
+   or resizes and closes with the pane. */
+function useNativeView(frame: React.RefObject<HTMLDivElement>, url: string, onNav: (n: native.Nav) => void) {
+  const nav = useRef(onNav);
+  nav.current = onNav;
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!native.available()) return undefined;
+    let off: (() => void) | undefined;
+    void native.onNav((n) => nav.current(n)).then((u) => (off = u));
+    return () => {
+      off?.();
+      void native.close().catch(() => undefined);
+    };
+  }, []);
+  useEffect(() => {
+    const el = frame.current;
+    if (!native.available() || !el || !url) return undefined;
+    const rectOf = () => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left, y: r.top, width: r.width, height: r.height };
+    };
+    setError(null);
+    native.open(url, rectOf()).catch((e) => setError(String(e)));
+    let last = '';
+    const sync = () => {
+      const r = el.getBoundingClientRect();
+      const visible = r.width > 4 && r.height > 4 && document.visibilityState === 'visible' && !covered(r, el.closest('aside') ?? el);
+      const key = `${r.left},${r.top},${r.width},${r.height},${visible}`;
+      if (key === last) return;
+      last = key;
+      void native.bounds(rectOf(), visible).catch(() => undefined);
+    };
+    const timer = window.setInterval(sync, 150);
+    window.addEventListener('resize', sync);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('resize', sync);
+    };
+  }, [frame, url]);
+  return error;
+}
+
 export function BrowserPane({ overlay, suggestions, onClose }: { overlay: boolean; suggestions: string[]; onClose: () => void }) {
   const s = useStyles();
+  const real = native.available();
   const [history, setHistory] = useState<string[]>([]);
   const [at, setAt] = useState(-1);
   const [typed, setTyped] = useState('');
   const [nonce, setNonce] = useState(0);
+  const [loading, setLoading] = useState(false);
+  /* In the real browser the address follows the page (links, redirects);
+     the requested address is only what was asked for. */
+  const [shown, setShown] = useState('');
   const url = at >= 0 ? history[at] : '';
-  useEffect(() => setTyped(url), [url]);
+  const frame = useRef<HTMLDivElement>(null);
+  const nativeError = useNativeView(frame, url, (n) => {
+    setShown(n.url);
+    setLoading(n.loading);
+  });
+  useEffect(() => setTyped(shown || url), [url, shown]);
+  useEffect(() => setShown(''), [url]);
 
   const go = (raw: string) => {
     const next = normalise(raw);
@@ -135,19 +204,28 @@ export function BrowserPane({ overlay, suggestions, onClose }: { overlay: boolea
     <aside className={mergeClasses(s.pane, overlay && s.paneOverlay)} aria-label="Browser">
       <div className={s.bar}>
         <Tooltip content="Back" relationship="label">
-          <Button appearance="subtle" size="small" icon={<ArrowLeft16Regular />} disabled={at <= 0} onClick={() => setAt((a) => a - 1)} />
+          <Button
+            appearance="subtle"
+            size="small"
+            icon={<ArrowLeft16Regular />}
+            disabled={real ? !url : at <= 0}
+            onClick={() => (real ? void native.go('back') : setAt((a) => a - 1))}
+          />
         </Tooltip>
         <Tooltip content="Forward" relationship="label">
           <Button
             appearance="subtle"
             size="small"
             icon={<ArrowRight16Regular />}
-            disabled={at >= history.length - 1}
-            onClick={() => setAt((a) => a + 1)}
+            disabled={real ? !url : at >= history.length - 1}
+            onClick={() => (real ? void native.go('forward') : setAt((a) => a + 1))}
           />
         </Tooltip>
         <Tooltip content="Reload" relationship="label">
-          <Button appearance="subtle" size="small" icon={<ArrowClockwise16Regular />} disabled={!url} onClick={() => setNonce((n) => n + 1)} />
+          <Button appearance="subtle" size="small" icon={loading ? <GooSpinner size="extra-tiny" /> : <ArrowClockwise16Regular />}
+            disabled={!url}
+            onClick={() => (real ? void native.go('reload') : setNonce((n) => n + 1))}
+          />
         </Tooltip>
         <form
           className={s.url}
@@ -173,7 +251,7 @@ export function BrowserPane({ overlay, suggestions, onClose }: { overlay: boolea
             icon={<Open16Regular />}
             disabled={!url}
             as="a"
-            href={url || undefined}
+            href={(shown || url) || undefined}
             target="_blank"
             rel="noreferrer"
           />
@@ -182,8 +260,14 @@ export function BrowserPane({ overlay, suggestions, onClose }: { overlay: boolea
           <Button appearance="subtle" size="small" icon={<Dismiss20Regular />} onClick={onClose} />
         </Tooltip>
       </div>
-      <div className={s.frameWrap}>
-        {url ? (
+      <div className={mergeClasses(s.frameWrap, real && s.frameNative)} ref={frame}>
+        {url && real ? (
+          nativeError ? (
+            <div className={s.blank}>
+              <Body1>{nativeError}</Body1>
+            </div>
+          ) : null
+        ) : url ? (
           <iframe
             key={`${url}#${nonce}`}
             className={s.frame}
@@ -211,7 +295,7 @@ export function BrowserPane({ overlay, suggestions, onClose }: { overlay: boolea
           </div>
         )}
       </div>
-      {url && !local && (
+      {url && !local && !real && (
         <Caption1 className={s.hint}>Many sites refuse to show inside another app. If it stays blank, open it in your browser.</Caption1>
       )}
     </aside>

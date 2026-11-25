@@ -19,6 +19,7 @@
 //! installing has to stop the backend first, which only this side can do.
 
 pub mod backend;
+pub mod browser;
 pub mod presence;
 pub mod updater;
 
@@ -48,6 +49,10 @@ pub fn run() {
             updater::update_install,
             presence::shell_window,
             presence::control_mode,
+            browser::browser_open,
+            browser::browser_bounds,
+            browser::browser_go,
+            browser::browser_close,
         ])
         .setup(|app| {
             let handle = app.handle();
