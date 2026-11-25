@@ -29,8 +29,9 @@ PICK_TIMEOUT_S = 600
 
 @router.get("/code/sessions")
 async def list_code_sessions() -> dict:
-    return {"sessions": sessions.list_sessions(), "recent_folders": sessions.recent_folders(),
-            "editors": await run_in_threadpool(project.editors)}
+    projects = sessions.recent_projects()
+    return {"sessions": sessions.list_sessions(), "recent_folders": [p["folder"] for p in projects],
+            "projects": projects, "editors": await run_in_threadpool(project.editors)}
 
 
 @router.post("/code/sessions")
@@ -41,10 +42,19 @@ async def create_code_session(request: Request) -> dict:
         raise HTTPException(status_code=400, detail="The request body is not valid JSON.")
     if not isinstance(body, dict):
         raise HTTPException(status_code=400, detail="Send {\"folder\": \"C:\\\\path\\\\to\\\\project\"}.")
+    folder = str(body.get("folder") or "")
+    mode = str(body.get("mode") or sessions.DEFAULT_MODE)
     try:
-        return sessions.create(str(body.get("folder") or ""))
+        if body.get("worktree"):
+            # A branch of its own in a folder of its own: the session works
+            # there and what is checked out in `folder` is left alone.
+            real = sessions._real_folder(folder)
+            folder = str(await run_in_threadpool(project.add_worktree, real, str(body.get("worktree_name") or "")))
+        return sessions.create(folder, mode)
     except sessions.FolderError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+    except project.GitError as exc:
+        raise HTTPException(status_code=400, detail=f"Couldn't make a worktree: {exc}")
 
 
 MAX_EVENTS = 20000
@@ -140,3 +150,102 @@ async def open_session_folder(conversation_id: str, request: Request) -> dict:
     except project.PathError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     return {"ok": True}
+
+
+async def _body(request: Request) -> dict:
+    try:
+        body = await request.json() if await request.body() else {}
+    except ValueError:
+        raise HTTPException(status_code=400, detail="The request body is not valid JSON.")
+    return body if isinstance(body, dict) else {}
+
+
+@router.patch("/code/sessions/{conversation_id}")
+async def update_code_session(conversation_id: str, request: Request) -> dict:
+    """The session's own settings: today, its mode (ask / edits / plan)."""
+    _session_folder(conversation_id)
+    body = await _body(request)
+    try:
+        mode = sessions.set_mode(conversation_id, str(body.get("mode") or ""))
+    except sessions.FolderError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {"id": conversation_id, "mode": mode}
+
+
+@router.get("/code/sessions/{conversation_id}/files")
+async def session_files(conversation_id: str, q: str = "", limit: int = 50) -> dict:
+    """Files in the folder matching `q`, for quick open and @-mentions."""
+    folder = _session_folder(conversation_id)
+    return await run_in_threadpool(project.list_files, folder, q, max(1, min(limit, 200)))
+
+
+@router.get("/code/sessions/{conversation_id}/file")
+async def session_file(conversation_id: str, path: str) -> dict:
+    """One file's text, for the preview (read-only)."""
+    folder = _session_folder(conversation_id)
+    try:
+        return await run_in_threadpool(project.read_file, folder, path)
+    except project.PathError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/code/sessions/{conversation_id}/instructions")
+async def session_instructions(conversation_id: str) -> dict:
+    """Which instructions file the folder gives Primnox, if any."""
+    found = _tools.project_instructions(_session_folder(conversation_id))
+    return {"file": found[0] if found else None, "candidates": list(_tools.INSTRUCTION_FILES)}
+
+
+def _git_call(fn, *args, **kw):
+    try:
+        return fn(*args, **kw)
+    except (project.GitError, project.PathError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/code/sessions/{conversation_id}/git/branches")
+async def session_branches(conversation_id: str) -> dict:
+    folder = _session_folder(conversation_id)
+    return {**await run_in_threadpool(_git_call, project.branches, folder), **project.tools()}
+
+
+@router.post("/code/sessions/{conversation_id}/git/checkout")
+async def session_checkout(conversation_id: str, request: Request) -> dict:
+    folder = _session_folder(conversation_id)
+    body = await _body(request)
+    return await run_in_threadpool(_git_call, project.checkout, folder, str(body.get("branch") or ""),
+                                   bool(body.get("create")))
+
+
+@router.post("/code/sessions/{conversation_id}/git/commit")
+async def session_commit(conversation_id: str, request: Request) -> dict:
+    folder = _session_folder(conversation_id)
+    body = await _body(request)
+    paths = body.get("paths")
+    paths = [str(p) for p in paths] if isinstance(paths, list) and paths else None
+    return await run_in_threadpool(_git_call, project.commit, folder, str(body.get("message") or ""), paths)
+
+
+@router.post("/code/sessions/{conversation_id}/git/push")
+async def session_push(conversation_id: str) -> dict:
+    folder = _session_folder(conversation_id)
+    return await run_in_threadpool(_git_call, project.push, folder)
+
+
+@router.post("/code/sessions/{conversation_id}/git/pr")
+async def session_pr(conversation_id: str, request: Request) -> dict:
+    folder = _session_folder(conversation_id)
+    body = await _body(request)
+    return await run_in_threadpool(_git_call, project.create_pr, folder, str(body.get("title") or ""),
+                                   str(body.get("body") or ""), bool(body.get("draft")))
+
+
+@router.post("/code/sessions/{conversation_id}/terminal")
+async def session_terminal(conversation_id: str, request: Request) -> dict:
+    """Run a command the person typed in the session's folder."""
+    folder = _session_folder(conversation_id)
+    body = await _body(request)
+    try:
+        return await run_in_threadpool(project.run_command, folder, str(body.get("command") or ""))
+    except project.PathError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))

@@ -42,6 +42,8 @@ export type Item =
   | PermissionItem
   | QuestionItem
   | { k: 'notice'; text: string }
+  /* Something the person typed while the turn was working (POST /turns/{id}/notes). */
+  | { k: 'note'; id: string; text: string; delivered: boolean }
   | { k: 'files'; files: { id: string; name: string; kind: string }[] };
 
 export type CodeTurn = {
@@ -179,6 +181,16 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
         const box = items[at] as { k: 'files'; files: { id: string; name: string; kind: string }[] };
         if (box.files.some((f) => f.id === file.id)) return t;
         return { ...t, items: items.map((it, j) => (j === at ? { ...box, files: [...box.files, file] } : it)) };
+      }
+      case 'turn.note': {
+        const nid = String(p.note_id ?? '');
+        const at = items.findIndex((it) => it.k === 'note' && it.id === nid);
+        if (at >= 0) {
+          return p.status === 'delivered'
+            ? { ...t, items: items.map((it, j) => (j === at && it.k === 'note' ? { ...it, delivered: true } : it)) }
+            : t;
+        }
+        return { ...t, items: [...items, { k: 'note', id: nid, text: String(p.text ?? ''), delivered: p.status === 'delivered' }] };
       }
       case 'turn.notice':
       case 'drift.notice':

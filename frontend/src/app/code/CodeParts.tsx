@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Body1,
   Button,
+  Input,
   Caption1,
   DrawerBody,
   DrawerHeader,
@@ -31,9 +32,12 @@ import {
   Dismiss20Regular,
   DocumentEdit16Regular,
   FolderOpen16Regular,
+  Comment16Regular,
 } from '@fluentui/react-icons';
-import { api, friendlyError, type CodeGitStatus } from '../../lib/crs';
+import { api, type CodeGitStatus } from '../../lib/crs';
+import { codeError } from './errors';
 import type { CodeTurn } from './codeFold';
+import { FileCheck, GitActions } from './SessionPanes';
 
 /* The parts of the Code tab around the transcript: what changed (by Primnox,
  * and uncommitted in git), the folder's "open in" menu, and copying a block.
@@ -60,6 +64,26 @@ const useStyles = makeStyles({
   lineAdd: { backgroundColor: tokens.colorStatusSuccessBackground1, color: tokens.colorStatusSuccessForeground1 },
   lineDel: { backgroundColor: tokens.colorStatusDangerBackground1, color: tokens.colorStatusDangerForeground1 },
   lineHunk: { color: tokens.colorNeutralForeground3 },
+  lineHost: { position: 'relative', ':hover > .pnx-line-note': { opacity: 1 } },
+  lineNote: {
+    position: 'sticky',
+    left: 0,
+    width: '20px',
+    minWidth: '20px',
+    height: '18px',
+    padding: 0,
+    marginRight: '-4px',
+    border: 'none',
+    borderRadius: tokens.borderRadiusSmall,
+    background: tokens.colorBrandBackground,
+    color: tokens.colorNeutralForegroundOnBrand,
+    display: 'inline-grid',
+    placeItems: 'center',
+    cursor: 'pointer',
+    opacity: 0,
+    ':focus-visible': { opacity: 1 },
+  },
+  noteForm: { display: 'flex', gap: tokens.spacingHorizontalS, padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`, fontFamily: tokens.fontFamilyBase, whiteSpace: 'normal' },
   /* Over the block's top-right corner, out of the way until the block is
      pointed at or the button itself has focus. */
   copy: {
@@ -176,8 +200,20 @@ export function countDiff(diff: string): { added: number; removed: number } {
   return { added, removed };
 }
 
-export function DiffView({ text, tall = false }: { text: string; tall?: boolean }) {
+/* `onComment` turns each line into something to comment on, as in a review:
+   the note goes to the composer with the line it is about. */
+export function DiffView({
+  text,
+  tall = false,
+  onComment,
+}: {
+  text: string;
+  tall?: boolean;
+  onComment?: (line: string, note: string) => void;
+}) {
   const s = useStyles();
+  const [noting, setNoting] = useState<number | null>(null);
+  const [note, setNote] = useState('');
   const lines = useMemo(
     () => text.replace(/\n$/, '').split('\n').filter((l) => !l.startsWith('---') && !l.startsWith('+++') && !l.startsWith('diff --git') && !l.startsWith('index ')),
     [text],
@@ -188,13 +224,52 @@ export function DiffView({ text, tall = false }: { text: string; tall?: boolean 
       <pre className={mergeClasses(s.pre, tall && s.preTall)} aria-label="Changes">
         {lines.map((l, i) => {
           const kind = l.startsWith('@@') ? 'hunk' : l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : 'same';
+          const body = kind === 'hunk' ? l : l.slice(1) || ' ';
           return (
-            <div
-              key={i}
-              className={mergeClasses(s.line, kind === 'add' && s.lineAdd, kind === 'del' && s.lineDel, kind === 'hunk' && s.lineHunk)}
-            >
-              <span className={s.gutter}>{kind === 'add' ? '+' : kind === 'del' ? '−' : ''}</span>
-              {kind === 'hunk' ? l : l.slice(1) || ' '}
+            <div key={i}>
+              <div
+                className={mergeClasses(s.line, onComment && s.lineHost, kind === 'add' && s.lineAdd, kind === 'del' && s.lineDel, kind === 'hunk' && s.lineHunk)}
+              >
+                {onComment && kind !== 'hunk' && (
+                  <button
+                    type="button"
+                    className={mergeClasses('pnx-line-note', s.lineNote)}
+                    aria-label="Comment on this line"
+                    title="Comment on this line"
+                    onClick={() => {
+                      setNoting(i);
+                      setNote('');
+                    }}
+                  >
+                    <Comment16Regular style={{ width: 12, height: 12 }} />
+                  </button>
+                )}
+                <span className={s.gutter}>{kind === 'add' ? '+' : kind === 'del' ? '−' : ''}</span>
+                {body}
+              </div>
+              {onComment && noting === i && (
+                <form
+                  className={s.noteForm}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (note.trim()) onComment(`${kind === 'add' ? '+' : kind === 'del' ? '-' : ' '}${body}`, note.trim());
+                    setNoting(null);
+                  }}
+                >
+                  <Input
+                    autoFocus
+                    size="small"
+                    style={{ flex: 1 }}
+                    value={note}
+                    placeholder="What should change here?"
+                    onChange={(_, d) => setNote(d.value)}
+                    onKeyDown={(e) => e.key === 'Escape' && setNoting(null)}
+                  />
+                  <Button size="small" appearance="primary" type="submit" disabled={!note.trim()}>
+                    Add to message
+                  </Button>
+                </form>
+              )}
             </div>
           );
         })}
@@ -255,7 +330,7 @@ export function useGitStatus(sessionId: string, refreshKey: number) {
     api
       .codeGit(sessionId)
       .then((g) => live && setStatus(g))
-      .catch((e) => live && setStatus({ repo: false, reason: friendlyError(e) }));
+      .catch((e) => live && setStatus({ repo: false, reason: codeError(e) }));
     return () => {
       live = false;
     };
@@ -299,7 +374,19 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-function GitFile({ sessionId, file }: { sessionId: string; file: { path: string; status: string } }) {
+function GitFile({
+  sessionId,
+  file,
+  selected,
+  onToggle,
+  onComment,
+}: {
+  sessionId: string;
+  file: { path: string; status: string };
+  selected: Set<string>;
+  onToggle: (p: string) => void;
+  onComment?: (path: string, line: string, note: string) => void;
+}) {
   const s = useStyles();
   const [open, setOpen] = useState(false);
   const [diff, setDiff] = useState<{ text: string; note?: string } | null>(null);
@@ -317,10 +404,12 @@ function GitFile({ sessionId, file }: { sessionId: string; file: { path: string;
               : { text: d.diff, note: d.diff ? undefined : 'No line changes (only the file mode or a rename).' },
         ),
       )
-      .catch((e) => setError(friendlyError(e)));
+      .catch((e) => setError(codeError(e)));
   }, [open, diff, sessionId, file.path]);
   return (
     <div className={s.file}>
+      <div style={{ display: 'flex', alignItems: 'center' }}>
+      <FileCheck path={file.path} selected={selected} onToggle={onToggle} />
       <button type="button" className={s.fileRow} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <span className={s.chevron}>{open ? <ChevronDown16Regular /> : <ChevronRight16Regular />}</span>
         <StatusBadge status={file.status} />
@@ -328,6 +417,7 @@ function GitFile({ sessionId, file }: { sessionId: string; file: { path: string;
           {file.path}
         </span>
       </button>
+      </div>
       {open && (
         <div className={s.detail}>
           {error ? (
@@ -335,7 +425,7 @@ function GitFile({ sessionId, file }: { sessionId: string; file: { path: string;
           ) : !diff ? (
             <GooSpinner size="extra-tiny" label="Reading the change…" />
           ) : diff.text ? (
-            <DiffView text={diff.text} tall />
+            <DiffView text={diff.text} tall onComment={onComment && ((line, note) => onComment(file.path, line, note))} />
           ) : (
             <Caption1 className={s.lead}>{diff.note}</Caption1>
           )}
@@ -345,7 +435,7 @@ function GitFile({ sessionId, file }: { sessionId: string; file: { path: string;
   );
 }
 
-function SessionFile({ change }: { change: FileChange }) {
+function SessionFile({ change, onComment }: { change: FileChange; onComment?: (path: string, line: string, note: string) => void }) {
   const s = useStyles();
   const [open, setOpen] = useState(false);
   return (
@@ -366,7 +456,7 @@ function SessionFile({ change }: { change: FileChange }) {
               <Caption1 className={s.editLabel}>
                 {e.verb} · request {e.turn}
               </Caption1>
-              <DiffView text={e.diff} tall />
+              <DiffView text={e.diff} tall onComment={onComment && ((line, note) => onComment(change.path, line, note))} />
             </div>
           ))}
         </div>
@@ -386,6 +476,7 @@ export function ChangesDrawer({
   turns,
   git,
   onRefreshGit,
+  onComment,
 }: {
   open: boolean;
   onClose: () => void;
@@ -395,9 +486,25 @@ export function ChangesDrawer({
   turns: CodeTurn[];
   git: CodeGitStatus | null;
   onRefreshGit: () => void;
+  /** A review note on a diff line, for the composer. */
+  onComment?: (path: string, line: string, note: string) => void;
 }) {
   const s = useStyles();
   const changes = useMemo(() => sessionChanges(turns), [turns]);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const toggle = (p: string) =>
+    setSelected((cur) => {
+      const next = new Set(cur);
+      if (next.has(p)) next.delete(p);
+      else next.add(p);
+      return next;
+    });
+  /* A file that is no longer uncommitted is no longer selectable. */
+  useEffect(() => {
+    if (!git?.repo) return;
+    const live = new Set(git.files.map((f) => f.path));
+    setSelected((cur) => new Set([...cur].filter((p) => live.has(p))));
+  }, [git]);
   const totals = changes.reduce((a, c) => ({ added: a.added + c.added, removed: a.removed + c.removed }), { added: 0, removed: 0 });
   return (
     <OverlayDrawer position="end" open={open} onOpenChange={(_, d) => !d.open && onClose()} className={s.drawer}>
@@ -431,7 +538,7 @@ export function ChangesDrawer({
               </Caption1>
               <div className={mergeClasses('pnx-stagger', s.list)}>
                 {changes.map((c) => (
-                  <SessionFile key={c.path} change={c} />
+                  <SessionFile key={c.path} change={c} onComment={onComment} />
                 ))}
               </div>
             </>
@@ -451,10 +558,18 @@ export function ChangesDrawer({
                 {git.behind ? ` · ${git.behind} behind` : ''}
               </Caption1>
             </div>
+            <GitActions sessionId={sessionId} git={git} selected={selected} onDone={onRefreshGit} />
             {git.files.length ? (
               <div className={mergeClasses('pnx-stagger', s.list)}>
                 {git.files.map((f) => (
-                  <GitFile key={`${f.code}${f.path}`} sessionId={sessionId} file={f} />
+                  <GitFile
+                    key={`${f.code}${f.path}`}
+                    sessionId={sessionId}
+                    file={f}
+                    selected={selected}
+                    onToggle={toggle}
+                    onComment={onComment}
+                  />
                 ))}
               </div>
             ) : (
@@ -468,12 +583,12 @@ export function ChangesDrawer({
   );
 }
 
-export function ChangesButton({ count, onOpen }: { count: number; onOpen: () => void }) {
+export function ChangesButton({ count, onOpen, compact = false }: { count: number; onOpen: () => void; compact?: boolean }) {
   const s = useStyles();
   return (
     <Tooltip content="Files Primnox changed, and what's uncommitted" relationship="description">
-      <Button appearance="subtle" size="small" icon={<DocumentEdit16Regular />} className={s.noShrink} onClick={onOpen}>
-        Changes{count ? ` · ${count}` : ''}
+      <Button appearance="subtle" size="small" icon={<DocumentEdit16Regular />} className={s.noShrink} onClick={onOpen} aria-label="Changes">
+        {compact ? (count ? String(count) : null) : `Changes${count ? ` · ${count}` : ''}`}
       </Button>
     </Tooltip>
   );
@@ -499,7 +614,7 @@ export function FolderMenu({
     try {
       await api.openCodeFolder(sessionId, target);
     } catch (e) {
-      onError(friendlyError(e));
+      onError(codeError(e));
     }
   };
   return (

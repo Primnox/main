@@ -84,6 +84,17 @@ def _root(ctx: ToolContext) -> Path:
     return Path(os.path.realpath(folder))
 
 
+# Plan mode is read only: these are neither advertised (tools/runtime.py) nor
+# allowed to run, so a model that calls one from memory is refused, not obeyed.
+PLAN_HIDDEN = frozenset({"code_edit", "code_write"})
+
+
+def _not_planning(ctx: ToolContext) -> None:
+    if sessions.mode_for(ctx.conversation_id) == "plan":
+        raise Refused("This session is in plan mode: nothing in the folder may change yet. "
+                      "Finish looking around, then write the plan for the user to approve.")
+
+
 def _inside(root: Path, rel: str | None) -> Path:
     raw = (rel or ".").strip().strip('"') or "."
     p = Path(raw)
@@ -249,6 +260,7 @@ def _search(args: dict, ctx: ToolContext) -> dict:
 def _plan_edit(args: dict, ctx: ToolContext) -> tuple[Path, str, str, str, bool]:
     """(path, rel, before, after, crlf), or Refused. Shared by the precheck,
     the approval preview and the edit itself, so what is approved is what runs."""
+    _not_planning(ctx)
     root = _root(ctx)
     path = _inside(root, args.get("path"))
     rel = _rel(root, path)
@@ -292,6 +304,7 @@ def _edit(args: dict, ctx: ToolContext) -> dict:
 
 
 def _plan_write(args: dict, ctx: ToolContext) -> tuple[Path, str, str | None, str, bool]:
+    _not_planning(ctx)
     root = _root(ctx)
     path = _inside(root, args.get("path"))
     rel = _rel(root, path)
@@ -475,8 +488,93 @@ _spec(name="code_run",
       prompt=lambda a: "Run this command in the project folder")
 
 
-def prompt_block(folder: Path) -> str:
+# ── The task list ────────────────────────────────────────────────────────────
+PLAN_MARKS = {"x": "done", "~": "active", ">": "active", " ": "todo", "": "todo"}
+MAX_PLAN_STEPS = 30
+
+
+def parse_steps(raw) -> list[dict]:
+    """The steps of a code_plan call, from a list or from "- [x] text" lines.
+
+    Small models write the checklist form more reliably than nested JSON, so
+    both are accepted and read to the same shape: [{"text", "status"}]."""
+    items: list[dict] = []
+    if isinstance(raw, str):
+        for line in raw.splitlines():
+            m = re.match(r"^\s*(?:[-*]|\d+[.)])?\s*(?:\[([ xX~>]?)\])?\s*(.+?)\s*$", line)
+            if m and m.group(2):
+                items.append({"text": m.group(2), "status": PLAN_MARKS.get((m.group(1) or "").lower(), "todo")})
+    elif isinstance(raw, list):
+        for it in raw:
+            if isinstance(it, str) and it.strip():
+                items.append({"text": it.strip(), "status": "todo"})
+            elif isinstance(it, dict) and str(it.get("text") or it.get("step") or "").strip():
+                st = str(it.get("status") or "todo").lower()
+                st = {"completed": "done", "in_progress": "active", "pending": "todo"}.get(st, st)
+                items.append({"text": str(it.get("text") or it.get("step")).strip(),
+                              "status": st if st in ("done", "active", "todo") else "todo"})
+    return items[:MAX_PLAN_STEPS]
+
+
+@_guard
+def _plan(args: dict, ctx: ToolContext) -> dict:
+    _root(ctx)
+    steps = parse_steps(args.get("steps"))
+    if not steps:
+        raise Refused('steps is empty. Send one step per line, e.g. "- [x] Read the tests\n- [ ] Fix the bug".')
+    done = sum(1 for s in steps if s["status"] == "done")
+    return _result("success", f"{done}/{len(steps)} done", "Task list updated.", steps=steps)
+
+
+_spec(name="code_plan",
+      description="Show the user your task list for this request, and update it as you go. One step "
+                  "per line: \"- [ ] todo\", \"- [~] doing now\", \"- [x] done\". Send the whole "
+                  "list each time. Use it for work with three or more steps.",
+      parameters={"steps": {"type": "string", "required": True,
+                            "description": "The whole checklist, one step per line"}},
+      handler=_plan, danger=LOW)
+
+
+INSTRUCTION_FILES = ("PRIMNOX.md", "CLAUDE.md", "AGENTS.md")
+MAX_INSTRUCTIONS_CHARS = 8000
+
+
+def project_instructions(folder: Path) -> "tuple[str, str] | None":
+    """(file name, text) of the folder's own instructions for an assistant:
+    the first of PRIMNOX.md, CLAUDE.md, AGENTS.md at its root that has any."""
+    for name in INSTRUCTION_FILES:
+        path = folder / name
+        try:
+            if path.is_file():
+                text = path.read_text(encoding="utf-8", errors="replace").strip()
+                if text:
+                    if len(text) > MAX_INSTRUCTIONS_CHARS:
+                        text = text[:MAX_INSTRUCTIONS_CHARS] + "\n… (cut here)"
+                    return name, text
+        except OSError:
+            continue
+    return None
+
+
+def _mode_block(mode: "str | None") -> str:
+    if mode == "plan":
+        return (
+            "\n\nPLAN MODE is on. Do not change anything: code_edit and code_write are off, and "
+            "code_run is only for commands that read (git log, listing files, running tests). Look "
+            "at the code first, then reply with a short summary and the plan as a checklist under a "
+            "\"## Plan\" heading, one \"- [ ] step\" per line, naming the files each step touches. "
+            "Stop there: the user approves the plan before anything is built."
+        )
+    if mode == "edits":
+        return "\n\nEdits apply without asking in this session; commands still ask."
+    return ""
+
+
+def prompt_block(folder: Path, mode: "str | None" = None) -> str:
     """What a code session adds to the system prompt (tools/runtime.py)."""
+    found = project_instructions(folder)
+    extra = (f"\n\nThe project's own instructions, from {found[0]} at its root. Follow them:\n"
+             f"<project-instructions>\n{found[1]}\n</project-instructions>") if found else ""
     return (
         "\n\nThis is a Code session. You are working in the user's project folder:\n"
         f"  {folder}\n"
@@ -487,8 +585,11 @@ def prompt_block(folder: Path) -> str:
         "for new files.\n"
         "- Run tests, builds and git with code_run (PowerShell, in the project folder). The user "
         "approves each command, so run what is needed, not exploratory one-liners.\n"
-        "- Paths are relative to the project folder.\n"
+        "- Paths are relative to the project folder. \"@some/file.ts\" in a message names a file "
+        "in the project: read it with code_read before answering about it.\n"
         "- After changing code, check it: run the tests or the program if there is a way to.\n"
+        "- For work with three or more steps, keep a task list with code_plan and update it "
+        "as each step finishes.\n"
         "- When you are done, say briefly what you changed and what you ran, with the result. "
         "Do not paste whole files back."
-    )
+    ) + _mode_block(mode) + extra

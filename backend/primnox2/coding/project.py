@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import difflib
 import os
+import re
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 GIT_TIMEOUT_S = 15
@@ -184,3 +186,256 @@ def open_folder(folder: Path, target: str) -> None:
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return
     raise PathError(f"Can't open the folder in {target!r}.")
+
+
+# ── Files: quick open, @-mentions and the preview ───────────────────────────
+MAX_INDEX = 20_000
+MAX_PREVIEW_BYTES = 400_000
+
+
+def list_files(folder: Path, query: str = "", limit: int = 50) -> dict:
+    """Files of the folder whose path matches `query` (in order, not
+    necessarily together: "cvw" finds CodeView.tsx), best first.
+
+    The same folders the code tools skip are skipped here, so what can be
+    mentioned is what Primnox would read."""
+    from .tools import SKIP_DIRS
+    q = query.strip().lower().replace("\\", "/")
+    root = folder.resolve()
+    found: list[tuple[float, str]] = []
+    seen = 0
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.startswith("."))
+        for name in filenames:
+            seen += 1
+            if seen > MAX_INDEX:
+                break
+            rel = (Path(dirpath) / name).relative_to(root).as_posix()
+            score = _match(q, rel.lower(), name.lower()) if q else -rel.count("/")
+            if score is not None:
+                found.append((score, rel))
+        if seen > MAX_INDEX:
+            break
+    found.sort(key=lambda t: (-t[0], len(t[1]), t[1]))
+    return {"files": [r for _, r in found[:limit]], "truncated": seen > MAX_INDEX}
+
+
+def _match(q: str, rel: str, name: str) -> float | None:
+    """A score when every character of q appears in order in rel, else None.
+    A hit in the file name, at a word start, or in one run scores higher."""
+    if q in name:
+        return 100 - name.index(q) + (20 if name.startswith(q) else 0)
+    if q in rel:
+        return 60 - rel.index(q) / 10
+    i = 0
+    score = 0.0
+    last = -2
+    for ch in q:
+        j = rel.find(ch, i)
+        if j < 0:
+            return None
+        score += 2 if j == last + 1 else (1.5 if j == 0 or rel[j - 1] in "/._-" else 0.5)
+        last, i = j, j + 1
+    return score
+
+
+def read_file(folder: Path, rel: str) -> dict:
+    target = _inside(folder, rel)
+    rel = target.relative_to(folder.resolve()).as_posix()
+    if not target.is_file():
+        raise PathError(f"{rel} is not a file.")
+    size = target.stat().st_size
+    if size > MAX_PREVIEW_BYTES:
+        return {"path": rel, "text": "", "binary": False, "too_large": True, "size": size}
+    raw = target.read_bytes()
+    if b"\0" in raw[:8000]:
+        return {"path": rel, "text": "", "binary": True, "size": size}
+    return {"path": rel, "text": raw.decode("utf-8", "replace"), "binary": False, "size": size}
+
+
+# ── Git actions the person starts (commit, push, branches, PR) ──────────────
+PUSH_TIMEOUT_S = 120
+
+
+class GitError(RuntimeError):
+    pass
+
+
+def _run_git(folder: Path, *args: str, timeout: int = GIT_TIMEOUT_S) -> str:
+    exe = _git_exe()
+    if exe is None:
+        raise GitError("Git isn't installed on this PC.")
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    try:
+        done = subprocess.run([exe, "-c", "core.quotepath=false", "-C", str(folder), *args],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              timeout=timeout, env=env, creationflags=_NO_WINDOW)
+    except subprocess.TimeoutExpired:
+        raise GitError(f"git {args[0]} took too long to answer.")
+    if done.returncode != 0:
+        msg = (done.stderr or done.stdout or f"git {args[0]} failed").strip()
+        raise GitError(msg.splitlines()[-1] if len(msg) > 400 else msg)
+    return (done.stdout or "") + (done.stderr or "")
+
+
+def commit(folder: Path, message: str, paths: list[str] | None = None) -> dict:
+    """Stage `paths` (every change when None) and commit them."""
+    message = (message or "").strip()
+    if not message:
+        raise GitError("Write a commit message first.")
+    if paths:
+        rels = [_inside(folder, p).relative_to(folder.resolve()).as_posix() for p in paths]
+        _run_git(folder, "add", "-A", "--", *rels)
+        out = _run_git(folder, "commit", "-m", message, "--", *rels)
+    else:
+        _run_git(folder, "add", "-A")
+        out = _run_git(folder, "commit", "-m", message)
+    sha = _run_git(folder, "rev-parse", "--short", "HEAD").strip()
+    return {"ok": True, "sha": sha, "output": out.strip()}
+
+
+def push(folder: Path) -> dict:
+    """Push the current branch, setting its upstream the first time."""
+    branch = _run_git(folder, "rev-parse", "--abbrev-ref", "HEAD").strip()
+    if branch == "HEAD":
+        raise GitError("There's no branch checked out to push.")
+    remotes = _run_git(folder, "remote").split()
+    if not remotes:
+        raise GitError("This repository has no remote to push to yet. Add one with "
+                       "git remote add origin <url> (the terminal can run it).")
+    remote = "origin" if "origin" in remotes else remotes[0]
+    try:
+        _run_git(folder, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
+        out = _run_git(folder, "push", timeout=PUSH_TIMEOUT_S)
+    except GitError as exc:
+        if "no upstream" not in str(exc).lower() and "@{u}" not in str(exc):
+            raise
+        out = _run_git(folder, "push", "-u", remote, branch, timeout=PUSH_TIMEOUT_S)
+    return {"ok": True, "branch": branch, "output": out.strip()}
+
+
+def branches(folder: Path) -> dict:
+    out = _run_git(folder, "for-each-ref", "--sort=-committerdate",
+                   "--format=%(refname:short)\t%(HEAD)", "refs/heads")
+    rows = [ln.split("\t") for ln in out.splitlines() if ln.strip()]
+    return {"branches": [r[0] for r in rows],
+            "current": next((r[0] for r in rows if len(r) > 1 and r[1] == "*"), None)}
+
+
+_BRANCH_OK = re.compile(r"^(?!-)(?!.*\.\.)(?!.*//)[A-Za-z0-9._/-]{1,120}(?<![./])$")
+
+
+def checkout(folder: Path, branch: str, create: bool = False) -> dict:
+    branch = (branch or "").strip()
+    if not _BRANCH_OK.match(branch):
+        raise GitError(f"{branch!r} isn't a usable branch name.")
+    _run_git(folder, *(["switch", "-c", branch] if create else ["switch", branch]))
+    return {"ok": True, "branch": branch}
+
+
+def _gh_exe() -> str | None:
+    found = shutil.which("gh")
+    if found:
+        return found
+    for root in (os.environ.get("ProgramFiles"), os.environ.get("LOCALAPPDATA")):
+        for sub in ("GitHub CLI/gh.exe", "Programs/GitHub CLI/gh.exe"):
+            if root and (Path(root) / sub).is_file():
+                return str(Path(root) / sub)
+    return None
+
+
+def create_pr(folder: Path, title: str, body: str = "", draft: bool = False) -> dict:
+    """Open a pull request for the current branch with the GitHub CLI."""
+    exe = _gh_exe()
+    if exe is None:
+        raise GitError("The GitHub CLI (gh) isn't installed, so Primnox can't open a pull request.")
+    title = (title or "").strip()
+    if not title:
+        raise GitError("Give the pull request a title.")
+    args = [exe, "pr", "create", "--title", title, "--body", body or ""]
+    if draft:
+        args.append("--draft")
+    try:
+        done = subprocess.run(args, cwd=str(folder), capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=PUSH_TIMEOUT_S, creationflags=_NO_WINDOW,
+                              env={**os.environ, "GH_PROMPT_DISABLED": "1"})
+    except subprocess.TimeoutExpired:
+        raise GitError("gh took too long to answer.")
+    if done.returncode != 0:
+        raise GitError((done.stderr or done.stdout or "gh pr create failed").strip())
+    url = next((w for w in (done.stdout or "").split() if w.startswith("https://")), "")
+    return {"ok": True, "url": url, "output": (done.stdout or "").strip()}
+
+
+def tools() -> dict:
+    return {"gh": _gh_exe() is not None, "git": _git_exe() is not None}
+
+
+# ── A worktree for a session of its own ─────────────────────────────────────
+def add_worktree(folder: Path, name: str) -> Path:
+    """A new branch checked out in its own folder beside the work, so a
+    session can change files without touching what is checked out now.
+
+    Made under <repo>/.primnox/worktrees/<name>, and that folder is kept out
+    of git status by the repository's own info/exclude, not its .gitignore."""
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "-", (name or "").strip()).strip("-.").lower()[:48]
+    if not slug:
+        slug = time.strftime("session-%Y%m%d-%H%M%S")
+    top = Path(_run_git(folder, "rev-parse", "--show-toplevel").strip())
+    base = top / ".primnox" / "worktrees"
+    target = base / slug
+    n = 2
+    while target.exists():
+        target = base / f"{slug}-{n}"
+        n += 1
+    branch = f"primnox/{target.name}"
+    _run_git(top, "worktree", "add", "-b", branch, str(target), "HEAD", timeout=60)
+    try:
+        exclude = Path(_run_git(top, "rev-parse", "--git-path", "info/exclude").strip())
+        if not exclude.is_absolute():
+            exclude = top / exclude
+        lines = exclude.read_text(encoding="utf-8").splitlines() if exclude.is_file() else []
+        if "/.primnox/" not in lines:
+            exclude.parent.mkdir(parents=True, exist_ok=True)
+            with exclude.open("a", encoding="utf-8") as f:
+                f.write("\n/.primnox/\n")
+    except (OSError, GitError):
+        pass
+    return target
+
+
+# ── The terminal: a command the person runs themselves ──────────────────────
+TERMINAL_TIMEOUT_S = 120
+MAX_TERMINAL_CHARS = 60_000
+
+
+def run_command(folder: Path, command: str) -> dict:
+    """Run one PowerShell command in the folder for the person, who typed it.
+
+    Not the model's code_run: nothing asks, because the person is the one
+    asking. Output is cut at the end, and a command that outlives the timeout
+    is stopped (with what it printed so far)."""
+    command = (command or "").strip()
+    if not command:
+        raise PathError("Type a command first.")
+    if not folder.is_dir():
+        raise PathError(f"{folder} no longer exists.")
+    shell = shutil.which("pwsh") or shutil.which("powershell") or "powershell"
+    started = time.time()
+    proc = subprocess.Popen([shell, "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", command],
+                            cwd=str(folder), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            stdin=subprocess.DEVNULL, creationflags=_NO_WINDOW)
+    timed_out = False
+    try:
+        out, _ = proc.communicate(timeout=TERMINAL_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True,
+                       creationflags=_NO_WINDOW)
+        out, _ = proc.communicate()
+    text = (out or b"").decode("utf-8", "replace").replace("\r\n", "\n")
+    cut = len(text) > MAX_TERMINAL_CHARS
+    if cut:
+        text = "… (earlier output cut)\n" + text[-MAX_TERMINAL_CHARS:]
+    return {"exit_code": proc.returncode, "output": text, "secs": round(time.time() - started, 1),
+            "timed_out": timed_out}

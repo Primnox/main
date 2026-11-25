@@ -4,7 +4,6 @@ import {
   Body1Strong,
   Button,
   Caption1,
-  Dropdown,
   Input,
   Menu,
   MenuItem,
@@ -13,10 +12,9 @@ import {
   MenuTrigger,
   MessageBar,
   MessageBarBody,
-  Option,
   Subtitle2,
-  Textarea,
   Title3,
+  ToggleButton,
   Tooltip,
   makeStyles,
   mergeClasses,
@@ -29,12 +27,13 @@ import {
   ArrowClockwise16Regular,
   CheckmarkCircle16Filled,
   ChevronDown16Regular,
+  DataUsage16Regular,
+  DocumentSearch16Regular,
   ChevronRight16Regular,
   DismissCircle16Filled,
   Document16Regular,
   DocumentEdit16Regular,
   Folder16Regular,
-  FolderOpen20Regular,
   MoreHorizontal16Regular,
   PanelLeftExpand20Regular,
   Pin12Filled,
@@ -42,13 +41,13 @@ import {
   PinOff16Regular,
   Rename16Regular,
   Search16Regular,
-  Send20Filled,
   ShieldKeyhole20Regular,
-  Stop20Filled,
+  TaskListSquareLtr16Regular,
   Warning16Regular,
   WindowConsole20Regular,
 } from '@fluentui/react-icons';
-import { api, friendlyError, type CodeSessionRow } from '../../lib/crs';
+import { api, type CodeMode, type CodeSessionRow } from '../../lib/crs';
+import { codeError } from '../code/errors';
 import { isFinal, type CodeTurn, type Item, type PermissionItem, type QuestionItem, type ToolItem } from '../code/codeFold';
 import { useCodeSession, useCodeSessions } from '../code/useCode';
 import {
@@ -57,11 +56,25 @@ import {
   CopyCorner,
   DiffView,
   FolderMenu,
-  GitChip,
   sessionChanges,
   useGitStatus,
   type ChangesTab,
 } from '../code/CodeParts';
+import { CodeComposer, type ComposerHandle } from '../code/CodeComposer';
+import { StartScreen } from '../code/StartScreen';
+import {
+  BranchMenu,
+  FilePreview,
+  QuickOpen,
+  TaskIcon,
+  TaskList,
+  TasksPane,
+  TerminalPane,
+  checklistIn,
+  latestTasks,
+  parseSteps,
+  type TermEntry,
+} from '../code/SessionPanes';
 import { NameDialog } from '../NameDialog';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { ModelPicker } from '../ModelPicker';
@@ -74,10 +87,6 @@ import { useElementWidth } from '../useWidth';
  */
 
 const SIDEBAR_INLINE_MIN = 760;
-const APPROVALS = [
-  { value: 'safe', label: 'Ask before edits', hint: 'Every change to a file is shown and approved first.' },
-  { value: 'all', label: 'Edit without asking', hint: 'Edits apply straight away. Commands still ask.' },
-] as const;
 
 const useStyles = makeStyles({
   root: { flex: 1, minWidth: 0, minHeight: 0, display: 'flex', position: 'relative' },
@@ -98,6 +107,7 @@ const useStyles = makeStyles({
     minHeight: '48px',
     padding: `0 ${tokens.spacingHorizontalS} 0 ${tokens.spacingHorizontalL}`,
   },
+  sideSearch: { padding: `0 ${tokens.spacingHorizontalS} ${tokens.spacingVerticalS}`, '& > span': { width: '100%' } },
   sideList: { flex: 1, overflowY: 'auto', padding: `0 ${tokens.spacingHorizontalS} ${tokens.spacingVerticalM}` },
   sideEmpty: { padding: tokens.spacingHorizontalL, color: tokens.colorNeutralForeground3 },
   row: {
@@ -140,6 +150,26 @@ const useStyles = makeStyles({
   rowMeta: { width: '100%', color: tokens.colorNeutralForeground3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
 
   main: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0 },
+  shell: { flex: 1, minWidth: 0, minHeight: 0, display: 'flex', position: 'relative' },
+  usage: { display: 'inline-flex', alignItems: 'center', gap: '4px', color: tokens.colorNeutralForeground3, padding: `0 ${tokens.spacingHorizontalXS}`, whiteSpace: 'nowrap' },
+  emptyTip: { color: tokens.colorNeutralForeground3 },
+  composerNote: { maxWidth: '840px', margin: `0 auto ${tokens.spacingVerticalS}` },
+  note: {
+    alignSelf: 'flex-end',
+    maxWidth: '75%',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+    gap: '2px',
+  },
+  noteText: {
+    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`,
+    borderRadius: '14px',
+    border: `${tokens.strokeWidthThin} dashed ${tokens.colorNeutralStroke1}`,
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'anywhere',
+  },
+  planStep: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
   head: {
     display: 'flex',
     alignItems: 'center',
@@ -151,6 +181,7 @@ const useStyles = makeStyles({
   },
   // The title keeps room for a few words; the folder path gives way first.
   headTitle: { minWidth: '120px', flexShrink: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  headTitleNarrow: { minWidth: '64px' },
   headTools: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, marginLeft: 'auto', minWidth: 0, flexShrink: 1 },
   folderChip: {
     minWidth: '48px',
@@ -264,30 +295,7 @@ const useStyles = makeStyles({
   working: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground3 },
   thinking: { color: tokens.colorNeutralForeground3, fontStyle: 'italic', whiteSpace: 'pre-wrap' },
 
-  composerWrap: { flexShrink: 0, padding: `0 ${tokens.spacingHorizontalXL} ${tokens.spacingVerticalL}` },
-  composer: {
-    boxSizing: 'border-box',
-    width: '100%',
-    maxWidth: '840px',
-    margin: '0 auto',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: tokens.spacingVerticalXS,
-    padding: tokens.spacingHorizontalS,
-    borderRadius: tokens.borderRadiusXLarge,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
-    backgroundColor: tokens.colorNeutralBackground1,
-    boxShadow: tokens.shadow8,
-    ':focus-within': { border: `${tokens.strokeWidthThin} solid ${tokens.colorBrandStroke1}` },
-  },
-  textarea: {
-    border: 'none',
-    '::after': { display: 'none' },
-    '& textarea': { maxHeight: '240px', fontSize: tokens.fontSizeBase300, lineHeight: tokens.lineHeightBase300 },
-  },
-  composerRow: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, minWidth: 0, flexWrap: 'wrap' },
-  spacer: { flex: 1 },
-  approvals: { minWidth: '168px' },
+  composerWrap: { flexShrink: 0, padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalXL} ${tokens.spacingVerticalL}` },
   hint: { display: 'block', textAlign: 'center', marginTop: tokens.spacingVerticalXS, color: tokens.colorNeutralForeground3 },
 
   center: {
@@ -298,13 +306,6 @@ const useStyles = makeStyles({
     padding: tokens.spacingHorizontalXL,
     overflowY: 'auto',
   },
-  start: { width: '100%', maxWidth: '520px', display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
-  startLead: { color: tokens.colorNeutralForeground2 },
-  pathRow: { display: 'flex', gap: tokens.spacingHorizontalS },
-  pathInput: { flex: 1, minWidth: 0 },
-  recent: { display: 'flex', flexDirection: 'column', gap: '2px' },
-  recentLabel: { color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalS },
-  recentItem: { justifyContent: 'flex-start', fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200, minWidth: 0 },
   empty: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM, paddingTop: '12vh' },
   emptyLead: { color: tokens.colorNeutralForeground2 },
   ideas: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalS },
@@ -336,12 +337,13 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [sideOpen, setSideOpen] = useState(false);
+  const [filter, setFilter] = useState('');
   const rootRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(rootRef);
   const narrow = width > 0 && width < SIDEBAR_INLINE_MIN;
 
   /* Open the most recent session once the list arrives; with none, the start
-     panel is the screen. */
+     screen is the screen. */
   const opened = useRef(false);
   useEffect(() => {
     if (!list.loaded || opened.current) return;
@@ -355,17 +357,26 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
   const [renaming, setRenaming] = useState<CodeSessionRow | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   /* Pinned sessions first, newest pin on top; the rest as the backend sends
-     them, most recently worked on first. */
-  const shown = useMemo(
-    () => [...list.sessions].sort((a, b) => (b.pinned_at ?? 0) - (a.pinned_at ?? 0)),
-    [list.sessions],
-  );
+     them, most recently worked on first. The filter matches the title and
+     the folder. */
+  const shown = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    return [...list.sessions]
+      .filter((s) => !q || `${s.title} ${s.folder}`.toLowerCase().includes(q))
+      .sort((a, b) => (b.pinned_at ?? 0) - (a.pinned_at ?? 0));
+  }, [list.sessions, filter]);
   const titleOf = (s: CodeSessionRow) => (s.turn_count ? s.title : 'New session');
 
   const open = (id: string) => {
     setActiveId(id);
     setStarting(false);
     setSideOpen(false);
+  };
+
+  const startIn = async (o: { folder: string; mode: CodeMode; text: string; assetIds: string[]; worktree: boolean }) => {
+    const row = await list.create(o.folder, { mode: o.mode, worktree: o.worktree, worktreeName: o.text.split(/\s+/).slice(0, 4).join('-') });
+    if (o.text || o.assetIds.length) await api.send(row.id, o.text || 'Here are some files.', o.assetIds);
+    open(row.id);
   };
 
   const sidebar = (
@@ -383,11 +394,25 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
           />
         </Tooltip>
       </div>
+      {list.sessions.length > 4 && (
+        <div className={styles.sideSearch}>
+          <Input
+            size="small"
+            appearance="filled-darker"
+            contentBefore={<Search16Regular />}
+            placeholder="Search sessions"
+            aria-label="Search sessions"
+            value={filter}
+            onChange={(_, d) => setFilter(d.value)}
+          />
+        </div>
+      )}
       <div className={`pnx-stagger ${styles.sideList}`}>
         {list.error && <Caption1 className={styles.sideEmpty}>{list.error}</Caption1>}
         {list.loaded && !list.sessions.length && !list.error && (
           <Caption1 className={styles.sideEmpty}>Sessions you start appear here.</Caption1>
         )}
+        {list.sessions.length > 0 && !shown.length && <Caption1 className={styles.sideEmpty}>No session matches “{filter}”.</Caption1>}
         {shown.map((s) => (
           <div key={s.id} className={styles.rowWrap}>
             <button
@@ -399,6 +424,7 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
               <span className={styles.rowTitleLine}>
                 {s.pinned_at ? <Pin12Filled className={styles.pin} aria-label="Pinned" /> : null}
                 <Body1 className={styles.rowTitle}>{titleOf(s)}</Body1>
+                {s.mode === 'plan' && <TaskListSquareLtr16Regular className={styles.pin} aria-label="Plan mode" />}
               </span>
               <Caption1 className={styles.rowMeta}>
                 {baseName(s.folder)} · {ago(s.updated_at)}
@@ -424,6 +450,12 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
                     onClick={() => void list.update(s.id, { pinned: !s.pinned_at }).catch(() => undefined)}
                   >
                     {s.pinned_at ? 'Unpin' : 'Pin'}
+                  </MenuItem>
+                  <MenuItem
+                    icon={<Add20Regular style={{ width: 16, height: 16 }} />}
+                    onClick={() => void list.create(s.folder, { mode: s.mode }).then((row) => open(row.id)).catch(() => undefined)}
+                  >
+                    New session in this folder
                   </MenuItem>
                   {/* An archived session comes back from Settings, with the archived chats. */}
                   <MenuItem
@@ -463,14 +495,12 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
       {(!narrow || sideOpen) && sidebar}
       <section className={styles.main}>
         {showStart ? (
-          <StartPanel
-            recent={list.recentFolders}
+          <StartScreen
+            projects={list.projects}
             narrow={narrow}
             onShowSessions={() => setSideOpen((v) => !v)}
-            onCreate={async (folder) => {
-              const row = await list.create(folder);
-              open(row.id);
-            }}
+            onStart={startIn}
+            onManageModels={onManageModels}
           />
         ) : active ? (
           <Session
@@ -481,6 +511,7 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
             onSettled={list.refresh}
             onManageModels={onManageModels}
             vscode={list.editors.vscode}
+            onNewSession={(folder) => void list.create(folder, { mode: active.mode }).then((row) => open(row.id))}
           />
         ) : (
           <div className={styles.center}>
@@ -492,119 +523,29 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
   );
 }
 
-function StartPanel({
-  recent,
-  narrow,
-  onShowSessions,
-  onCreate,
-}: {
-  recent: string[];
-  narrow: boolean;
-  onShowSessions: () => void;
-  onCreate: (folder: string) => Promise<void>;
-}) {
-  const styles = useStyles();
-  const [path, setPath] = useState('');
-  const [busy, setBusy] = useState<'pick' | 'create' | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const create = async (folder: string) => {
-    setBusy('create');
-    setError(null);
-    try {
-      await onCreate(folder);
-    } catch (e) {
-      setError(friendlyError(e));
-    } finally {
-      setBusy(null);
-    }
-  };
-  const pick = async () => {
-    setBusy('pick');
-    setError(null);
-    try {
-      const { folder } = await api.pickCodeFolder();
-      setBusy(null);
-      if (folder) await create(folder);
-    } catch (e) {
-      setError(friendlyError(e));
-      setBusy(null);
-    }
-  };
-
-  return (
-    <>
-      {narrow && (
-        <div className={styles.head}>
-          <Tooltip content="Sessions" relationship="label">
-            <Button appearance="subtle" icon={<PanelLeftExpand20Regular />} onClick={onShowSessions} />
-          </Tooltip>
-          <Subtitle2>Code</Subtitle2>
-        </div>
-      )}
-      <div className={styles.center}>
-        <div className={styles.start}>
-          <Title3 as="h1">Start a Code session</Title3>
-          <Body1 className={styles.startLead}>
-            Pick a project folder. Primnox reads and edits the files in it and runs the commands you approve, with the
-            same memory and models as your chats.
-          </Body1>
-          {error && (
-            <MessageBar intent="error" layout="multiline">
-              <MessageBarBody>{error}</MessageBarBody>
-            </MessageBar>
-          )}
-          <Button
-            appearance="primary"
-            size="large"
-            icon={busy === 'pick' ? <GooSpinner size="tiny" /> : <FolderOpen20Regular />}
-            disabled={busy !== null}
-            onClick={pick}
-          >
-            {busy === 'pick' ? 'Waiting for the folder dialog…' : 'Choose a folder…'}
-          </Button>
-          <form
-            className={styles.pathRow}
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (path.trim()) create(path.trim());
-            }}
-          >
-            <Input
-              className={styles.pathInput}
-              value={path}
-              onChange={(_, d) => setPath(d.value)}
-              placeholder="or paste a path, e.g. C:\Users\you\my-app"
-              aria-label="Project folder path"
-              disabled={busy !== null}
-            />
-            <Button type="submit" disabled={!path.trim() || busy !== null}>
-              Open
-            </Button>
-          </form>
-          {recent.length > 0 && (
-            <div className={styles.recent}>
-              <Caption1 className={styles.recentLabel}>Recent folders</Caption1>
-              {recent.map((f) => (
-                <Button
-                  key={f}
-                  appearance="subtle"
-                  icon={<Folder16Regular />}
-                  className={styles.recentItem}
-                  disabled={busy !== null}
-                  onClick={() => create(f)}
-                  title={f}
-                >
-                  {f}
-                </Button>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-    </>
-  );
+/* Tokens and cost so far in this session, read again as each request settles. */
+function useSessionUsage(sessionId: string, settled: number) {
+  const [usage, setUsage] = useState<{ tokens: number; cost: number | null; known: boolean } | null>(null);
+  useEffect(() => {
+    let live = true;
+    api
+      .usage({ conversationId: sessionId })
+      .then((u) => {
+        if (!live) return;
+        const t = u.totals;
+        setUsage({ tokens: (t.input ?? 0) + (t.output ?? 0), cost: t.cost_usd, known: t.cost_known });
+      })
+      .catch(() => live && setUsage(null));
+    return () => {
+      live = false;
+    };
+  }, [sessionId, settled]);
+  return usage;
 }
+
+const fmtTokens = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
+
+const PANE_INLINE_MIN = 1040;
 
 function Session({
   session,
@@ -613,6 +554,7 @@ function Session({
   onSettled,
   onManageModels,
   vscode,
+  onNewSession,
 }: {
   session: CodeSessionRow;
   narrow: boolean;
@@ -620,28 +562,86 @@ function Session({
   onSettled: () => void;
   onManageModels?: () => void;
   vscode: boolean;
+  onNewSession: (folder: string) => void;
 }) {
   const styles = useStyles();
   const code = useCodeSession(session.id, onSettled);
   const { turns } = code.state;
   const running = turns.find((t) => !isFinal(t.status));
   const [draft, setDraft] = useState('');
-  const [sendError, setSendError] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
-  const textarea = useRef<HTMLTextAreaElement>(null);
+  const composer = useRef<ComposerHandle | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const shellWidth = useElementWidth(shellRef);
+  const paneOverlay = shellWidth > 0 && shellWidth < PANE_INLINE_MIN;
+
+  /* The session's mode is its own (coding/sessions.py), changed here at once
+     and stored; a failed store puts the old one back. */
+  const [mode, setModeState] = useState<CodeMode>(session.mode ?? 'ask');
+  useEffect(() => setModeState(session.mode ?? 'ask'), [session.mode]);
+  const setMode = (m: CodeMode) => {
+    const before = mode;
+    setModeState(m);
+    api
+      .setCodeMode(session.id, m)
+      .then(onSettled)
+      .catch((e) => {
+        setModeState(before);
+        setActionError(codeError(e));
+      });
+  };
+
   /* Git is read again whenever a request finishes: that is when files change. */
   const settled = turns.filter((t) => isFinal(t.status)).length;
   const git = useGitStatus(session.id, settled);
+  const usage = useSessionUsage(session.id, settled);
   const changes = useMemo(() => sessionChanges(turns), [turns]);
+  const tasks = useMemo(() => latestTasks(turns), [turns]);
   const [changesOpen, setChangesOpen] = useState(false);
   const [changesTab, setChangesTab] = useState<ChangesTab>('session');
+  const [tasksOpen, setTasksOpen] = useState(false);
+  const [termOpen, setTermOpen] = useState(false);
+  const [termEntries, setTermEntries] = useState<TermEntry[]>([]);
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [instructions, setInstructions] = useState<string | null>(null);
+  useEffect(() => {
+    api.codeInstructions(session.id).then((r) => setInstructions(r.file)).catch(() => setInstructions(null));
+  }, [session.id, settled]);
+
   const openChanges = (tab: ChangesTab) => {
     setChangesTab(tab);
     setChangesOpen(true);
     if (tab === 'git') git.refresh();
   };
+
+  /* A task list appearing while Primnox works opens the pane once, beside
+     the transcript when there is room for it. */
+  const tasksShown = useRef(false);
+  useEffect(() => {
+    if (tasks && running && !tasksShown.current && !paneOverlay) {
+      tasksShown.current = true;
+      setTasksOpen(true);
+    }
+  }, [tasks, running, paneOverlay]);
+
+  /* Ctrl+P finds a file, Ctrl+` opens the terminal, as in an editor. */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      if (e.key.toLowerCase() === 'p' && !e.shiftKey) {
+        e.preventDefault();
+        setQuickOpen(true);
+      } else if (e.key === '`') {
+        e.preventDefault();
+        setTermOpen((o) => !o);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   /* Follow the newest step while the reader is at the bottom; stop following
      as soon as they scroll up to read something. */
@@ -657,198 +657,260 @@ function Session({
     if (el && stick.current) el.scrollTop = el.scrollHeight;
   }, [turns.length, steps, tail, code.loading]);
 
-  useEffect(() => {
-    textarea.current?.focus();
-  }, [session.id]);
-
-  const send = async (text = draft) => {
-    if (!text.trim()) return;
-    setSendError(null);
+  /* While a request runs, a message without attachments steers it: Primnox
+     reads it after its current step. Otherwise (or once it has finished) it
+     is the next request. */
+  const send = async (text: string, assetIds: string[] = []) => {
+    if (!text.trim() && !assetIds.length) return false;
+    setActionError(null);
     stick.current = true;
+    if (running && !assetIds.length) {
+      const r = await api.sendNote(running.id, text).catch(() => 'finished' as const);
+      if (r === 'accepted') {
+        setDraft('');
+        return true;
+      }
+    }
+    await code.send(text || 'Here are some files.', assetIds);
+    setDraft('');
+    return true;
+  };
+
+  const command = (action: string) => {
+    if (action === 'files') setQuickOpen(true);
+    else if (action === 'changes') openChanges('session');
+    else if (action === 'terminal') setTermOpen(true);
+    else if (action === 'tasks') setTasksOpen(true);
+    else if (action === 'new') onNewSession(session.folder);
+  };
+
+  const comment = (path: string, line: string, note: string) => {
+    setChangesOpen(false);
+    composer.current?.insert(`${draft && !draft.endsWith('\n') ? '\n' : ''}In \`${path}\`, at \`${line.trim().slice(0, 120)}\`: ${note}\n`);
+  };
+
+  /* Plan mode's last word is a plan; it waits here for a go-ahead. */
+  const last = turns[turns.length - 1];
+  const planReady =
+    mode === 'plan' &&
+    !!last &&
+    last.status === 'completed' &&
+    last.items.some((it) => it.k === 'text' && (checklistIn(it.text).length > 0 || /^#+\s*plan\b/im.test(it.text)));
+
+  const build = async (next: CodeMode) => {
+    setMode(next);
     try {
-      await code.send(text);
-      setDraft('');
+      await code.send('The plan is approved. Go ahead and build it, keeping the task list up to date as you go.');
     } catch (e) {
-      setSendError(friendlyError(e));
+      setActionError(codeError(e));
     }
   };
 
-  return (
-    <>
-      <div className={styles.head}>
-        {narrow && (
-          <Tooltip content="Sessions" relationship="label">
-            <Button appearance="subtle" icon={<PanelLeftExpand20Regular />} onClick={onShowSessions} />
-          </Tooltip>
-        )}
-        <Subtitle2 className={styles.headTitle}>{session.turn_count ? session.title : 'New session'}</Subtitle2>
-        <div className={styles.headTools}>
-          <GitChip status={git.status} onOpen={() => openChanges('git')} />
-          <ChangesButton count={changes.length} onOpen={() => openChanges('session')} />
-          {!narrow && (
-            <FolderMenu sessionId={session.id} folder={session.folder} vscode={vscode} onError={setActionError}>
-              <Button appearance="subtle" size="small" icon={<Folder16Regular />} className={styles.folderChip} title={session.folder}>
-                <span className={styles.chipText}>{session.folder}</span>
-              </Button>
-            </FolderMenu>
-          )}
-        </div>
-      </div>
-      <ChangesDrawer
-        open={changesOpen}
-        onClose={() => setChangesOpen(false)}
-        tab={changesTab}
-        onTab={(t) => {
-          setChangesTab(t);
-          if (t === 'git') git.refresh();
-        }}
-        sessionId={session.id}
-        turns={turns}
-        git={git.status}
-        onRefreshGit={git.refresh}
-      />
-
-      <div className={styles.scroller} ref={scroller} onScroll={onScroll}>
-        <div className={mergeClasses(styles.column, narrow && styles.columnNarrow)}>
-          {code.error && (
-            <MessageBar intent="error" layout="multiline">
-              <MessageBarBody>{code.error}</MessageBarBody>
-            </MessageBar>
-          )}
-          {code.loading && !turns.length && <GooSpinner size="small" label="Opening the session…" />}
-          {!code.loading && !turns.length && (
-            <div className={styles.empty}>
-              <Title3 as="h1">{baseName(session.folder)}</Title3>
-              <Body1 className={styles.emptyLead}>
-                What should Primnox do in this folder? It can read the code, change files and run commands. You
-                approve each command before it runs.
-              </Body1>
-              <div className={styles.ideas}>
-                {['Explain how this project is laid out', 'Find and fix the failing tests', 'Add a README for this project'].map(
-                  (idea) => (
-                    <Button key={idea} appearance="outline" shape="circular" onClick={() => send(idea)}>
-                      {idea}
-                    </Button>
-                  ),
-                )}
-              </div>
-            </div>
-          )}
-          {turns.map((t) => (
-            <TurnBlock
-              key={t.id}
-              turn={t}
-              onAnswer={code.answer}
-              onRetry={() => code.retry(t.id).catch(() => undefined)}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className={styles.composerWrap}>
-        {(sendError || actionError) && (
-          <MessageBar intent="error" layout="multiline" className={styles.composer}>
-            <MessageBarBody>{sendError || actionError}</MessageBarBody>
-          </MessageBar>
-        )}
-        <div className={styles.composer}>
-          <Textarea
-            ref={textarea}
-            className={styles.textarea}
-            appearance="outline"
-            resize="none"
-            rows={Math.min(8, Math.max(2, draft.split('\n').length))}
-            value={draft}
-            placeholder={running ? 'Primnox is working. Type the next instruction…' : `Ask Primnox to work in ${baseName(session.folder)}…`}
-            aria-label="Message"
-            onChange={(_, d) => setDraft(d.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                send();
-              } else if (e.key === 'Escape' && running) {
-                e.preventDefault();
-                code.cancel(running.id).catch(() => undefined);
-              }
-            }}
-          />
-          <div className={styles.composerRow}>
-            <FolderMenu sessionId={session.id} folder={session.folder} vscode={vscode} onError={setActionError}>
-              <Button appearance="subtle" size="small" icon={<Folder16Regular />} title={session.folder}>
-                {baseName(session.folder)}
-              </Button>
-            </FolderMenu>
-            <ApprovalsPicker />
-            <ModelPicker onManage={onManageModels} />
-            <span className={styles.spacer} />
-            {running ? (
-              <Tooltip content="Stop (Esc)" relationship="label">
-                <Button
-                  appearance="secondary"
-                  icon={<Stop20Filled />}
-                  onClick={() => code.cancel(running.id).catch(() => undefined)}
-                />
-              </Tooltip>
-            ) : null}
-            <Tooltip content="Send (Enter)" relationship="label">
-              <Button appearance="primary" icon={<Send20Filled />} disabled={!draft.trim()} onClick={() => send()} />
-            </Tooltip>
-          </div>
-        </div>
-        {!narrow && (
-          <Caption1 className={styles.hint}>
-            Enter to send · Shift+Enter for a new line · Esc stops the current step
-          </Caption1>
-        )}
-      </div>
-    </>
-  );
-}
-
-/* The approval preset is Primnox-wide (settings sandbox.auto_approve), shown
-   here because it is what decides whether an edit asks first. Commands on
-   this machine ask every time whatever it says. */
-function ApprovalsPicker() {
-  const styles = useStyles();
-  const [value, setValue] = useState<string | null>(null);
-  useEffect(() => {
-    fetchApprovals().then(setValue).catch(() => setValue(null));
-  }, []);
-  const shown = value === 'all' ? 'all' : 'safe';
-  const current = APPROVALS.find((a) => a.value === shown)!;
-  return (
-    <Tooltip content={`${current.hint} Applies to all of Primnox.`} relationship="description">
-      <Dropdown
-        className={styles.approvals}
-        size="small"
-        appearance="filled-lighter"
-        aria-label="Approvals"
-        value={value == null ? '' : current.label}
-        selectedOptions={[shown]}
-        disabled={value == null}
-        onOptionSelect={async (_, d) => {
-          const next = d.optionValue as string;
-          setValue(next);
-          try {
-            await api.writeSettings({ 'sandbox.auto_approve': next });
-          } catch {
-            fetchApprovals().then(setValue).catch(() => undefined);
-          }
-        }}
-      >
-        {APPROVALS.map((a) => (
-          <Option key={a.value} value={a.value} text={a.label}>
-            <ShieldKeyhole20Regular /> {a.label}
-          </Option>
-        ))}
-      </Dropdown>
+  const usageChip = usage && usage.tokens > 0 && (
+    <Tooltip
+      content={`${usage.tokens.toLocaleString()} tokens in this session${usage.cost != null ? ` · $${usage.cost.toFixed(usage.cost < 1 ? 3 : 2)}${usage.known ? '' : ' or more'}` : ''}`}
+      relationship="description"
+    >
+      <Caption1 className={styles.usage}>
+        <DataUsage16Regular /> {fmtTokens(usage.tokens)}
+      </Caption1>
     </Tooltip>
   );
-}
 
-async function fetchApprovals(): Promise<string> {
-  const s = (await api.settings()) as { effective?: Record<string, string>; stored?: Record<string, string> };
-  return s.effective?.['sandbox.auto_approve'] ?? s.stored?.['sandbox.auto_approve'] ?? 'all';
+  return (
+    <div className={styles.shell} ref={shellRef}>
+      <div className={styles.main}>
+        <div className={styles.head}>
+          {narrow && (
+            <Tooltip content="Sessions" relationship="label">
+              <Button appearance="subtle" icon={<PanelLeftExpand20Regular />} onClick={onShowSessions} />
+            </Tooltip>
+          )}
+          <Subtitle2 className={mergeClasses(styles.headTitle, narrow && styles.headTitleNarrow)}>
+            {session.turn_count ? session.title : 'New session'}
+          </Subtitle2>
+          <div className={styles.headTools}>
+            <BranchMenu
+              sessionId={session.id}
+              status={git.status}
+              onChanged={git.refresh}
+              onOpenChanges={() => openChanges('git')}
+              onError={setActionError}
+            />
+            <ChangesButton count={changes.length} compact={narrow} onOpen={() => openChanges('session')} />
+            <Tooltip content="Find a file (Ctrl+P)" relationship="label">
+              <Button appearance="subtle" size="small" icon={<DocumentSearch16Regular />} onClick={() => setQuickOpen(true)} />
+            </Tooltip>
+            <Tooltip content="Terminal (Ctrl+`)" relationship="label">
+              <ToggleButton
+                appearance="subtle"
+                size="small"
+                checked={termOpen}
+                icon={<WindowConsole20Regular style={{ width: 16, height: 16 }} />}
+                onClick={() => setTermOpen((o) => !o)}
+              />
+            </Tooltip>
+            <Tooltip content={tasks ? 'Tasks' : 'Tasks (none yet)'} relationship="label">
+              <ToggleButton
+                appearance="subtle"
+                size="small"
+                checked={tasksOpen}
+                icon={<TaskListSquareLtr16Regular />}
+                onClick={() => setTasksOpen((o) => !o)}
+              >
+                {tasks ? `${tasks.tasks.filter((t) => t.status === 'done').length}/${tasks.tasks.length}` : null}
+              </ToggleButton>
+            </Tooltip>
+            {!narrow && (
+              <FolderMenu sessionId={session.id} folder={session.folder} vscode={vscode} onError={setActionError}>
+                <Button appearance="subtle" size="small" icon={<Folder16Regular />} className={styles.folderChip} title={session.folder}>
+                  <span className={styles.chipText}>{session.folder}</span>
+                </Button>
+              </FolderMenu>
+            )}
+          </div>
+        </div>
+        <ChangesDrawer
+          open={changesOpen}
+          onClose={() => setChangesOpen(false)}
+          tab={changesTab}
+          onTab={(t) => {
+            setChangesTab(t);
+            if (t === 'git') git.refresh();
+          }}
+          sessionId={session.id}
+          turns={turns}
+          git={git.status}
+          onRefreshGit={git.refresh}
+          onComment={comment}
+        />
+        <QuickOpen sessionId={session.id} open={quickOpen} onClose={() => setQuickOpen(false)} onPick={setPreview} />
+        <FilePreview
+          sessionId={session.id}
+          path={preview}
+          onClose={() => setPreview(null)}
+          onMention={(p) => {
+            setPreview(null);
+            composer.current?.insert(`@${p} `);
+          }}
+        />
+
+        <div className={styles.scroller} ref={scroller} onScroll={onScroll}>
+          <div className={mergeClasses(styles.column, narrow && styles.columnNarrow)}>
+            {code.error && (
+              <MessageBar intent="error" layout="multiline">
+                <MessageBarBody>{code.error}</MessageBarBody>
+              </MessageBar>
+            )}
+            {code.loading && !turns.length && <GooSpinner size="small" label="Opening the session…" />}
+            {!code.loading && !turns.length && (
+              <div className={styles.empty}>
+                <Title3 as="h1">{baseName(session.folder)}</Title3>
+                <Body1 className={styles.emptyLead}>
+                  What should Primnox do in this folder? It can read the code, change files and run commands. You
+                  approve each command before it runs.
+                  {instructions ? ` It follows the project's ${instructions}.` : ''}
+                </Body1>
+                <div className={styles.ideas}>
+                  {['Explain how this project is laid out', 'Find and fix the failing tests', 'Review my uncommitted changes'].map((idea) => (
+                    <Button key={idea} appearance="outline" shape="circular" onClick={() => void send(idea).catch((e) => setActionError(codeError(e)))}>
+                      {idea}
+                    </Button>
+                  ))}
+                </div>
+                <Caption1 className={styles.emptyTip}>Type / for commands, @ to mention a file, Shift+Tab to switch mode.</Caption1>
+              </div>
+            )}
+            {turns.map((t) => (
+              <TurnBlock
+                key={t.id}
+                turn={t}
+                onAnswer={code.answer}
+                onRetry={() => code.retry(t.id).catch(() => undefined)}
+                onComment={comment}
+              />
+            ))}
+            {planReady && !running && (
+              <div className={mergeClasses(styles.card, 'pnx-reply-in')} role="group" aria-label="Plan ready">
+                <div className={styles.cardHead}>
+                  <TaskListSquareLtr16Regular />
+                  <Body1Strong>Build this plan?</Body1Strong>
+                </div>
+                <Caption1 className={styles.emptyLead}>Plan mode is on, so nothing has changed yet. Pick how edits should go, or keep refining the plan.</Caption1>
+                <div className={styles.cardActions}>
+                  <Button appearance="primary" onClick={() => void build('edits')}>
+                    Build it, edit automatically
+                  </Button>
+                  <Button onClick={() => void build('ask')}>Build it, ask before edits</Button>
+                  <Button appearance="subtle" onClick={() => composer.current?.focus()}>
+                    Keep planning
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {termOpen && (
+          <TerminalPane
+            sessionId={session.id}
+            folder={session.folder}
+            entries={termEntries}
+            setEntries={setTermEntries}
+            onClose={() => setTermOpen(false)}
+            onSendToChat={(text) => composer.current?.insert(text)}
+          />
+        )}
+
+        <div className={styles.composerWrap}>
+          {actionError && (
+            <MessageBar intent="error" layout="multiline" className={styles.composerNote}>
+              <MessageBarBody>{actionError}</MessageBarBody>
+            </MessageBar>
+          )}
+          <CodeComposer
+            sessionId={session.id}
+            handle={composer}
+            value={draft}
+            onChange={setDraft}
+            onSend={send}
+            onCommand={command}
+            running={!!running}
+            onStop={() => running && code.cancel(running.id).catch(() => undefined)}
+            mode={mode}
+            onMode={setMode}
+            autoFocus
+            placeholder={
+              running
+                ? 'Primnox is working. Type to steer it…'
+                : mode === 'plan'
+                  ? `Describe what to plan in ${baseName(session.folder)}…`
+                  : `Ask Primnox to work in ${baseName(session.folder)}…  (/ commands · @ files)`
+            }
+            leading={
+              <FolderMenu sessionId={session.id} folder={session.folder} vscode={vscode} onError={setActionError}>
+                <Button appearance="subtle" size="small" icon={<Folder16Regular />} title={session.folder}>
+                  {baseName(session.folder)}
+                </Button>
+              </FolderMenu>
+            }
+            trailing={
+              <>
+                {usageChip}
+                <ModelPicker onManage={onManageModels} />
+              </>
+            }
+          />
+          {!narrow && (
+            <Caption1 className={styles.hint}>
+              Enter to send · Shift+Enter for a new line · Shift+Tab switches mode · Esc stops
+            </Caption1>
+          )}
+        </div>
+      </div>
+      {tasksOpen && <TasksPane turns={turns} overlay={paneOverlay} onClose={() => setTasksOpen(false)} />}
+    </div>
+  );
 }
 
 const FRESH_MS = 8000;
@@ -857,10 +919,12 @@ function TurnBlock({
   turn,
   onAnswer,
   onRetry,
+  onComment,
 }: {
   turn: CodeTurn;
   onAnswer: (jobId: string, choice: string) => Promise<unknown>;
   onRetry: () => void;
+  onComment: (path: string, line: string, note: string) => void;
 }) {
   const styles = useStyles();
   const live = !isFinal(turn.status);
@@ -877,7 +941,7 @@ function TurnBlock({
       {turn.userText && <Body1 className={styles.you}>{turn.userText}</Body1>}
       <div className={mergeClasses(styles.steps, fresh && 'pnx-flow')}>
         {turn.items.map((it, i) => (
-          <ItemView key={i} item={it} last={i === turn.items.length - 1} live={live} onAnswer={onAnswer} />
+          <ItemView key={i} item={it} last={i === turn.items.length - 1} live={live} onAnswer={onAnswer} onComment={onComment} />
         ))}
         {live && !waiting && (
           <div className={styles.working} role="status">
@@ -908,11 +972,13 @@ function ItemView({
   last,
   live,
   onAnswer,
+  onComment,
 }: {
   item: Item;
   last: boolean;
   live: boolean;
   onAnswer: (jobId: string, choice: string) => Promise<unknown>;
+  onComment: (path: string, line: string, note: string) => void;
 }) {
   const styles = useStyles();
   switch (item.k) {
@@ -925,7 +991,14 @@ function ItemView({
     case 'thinking':
       return <Thinking text={item.text} />;
     case 'tool':
-      return <ToolStep item={item} />;
+      return item.name === 'code_plan' ? <PlanStep item={item} /> : <ToolStep item={item} onComment={onComment} />;
+    case 'note':
+      return (
+        <div className={styles.note}>
+          <Body1 className={styles.noteText}>{item.text}</Body1>
+          <Caption1 className={styles.emptyTip}>{item.delivered ? 'Read while working' : 'Waiting for the current step'}</Caption1>
+        </div>
+      );
     case 'permission':
       return <PermissionCard item={item} onAnswer={onAnswer} />;
     case 'question':
@@ -996,7 +1069,39 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
   }
 }
 
-function ToolStep({ item }: { item: ToolItem }) {
+/* A code_plan call: the task list as it stood then, folded to one line once
+   it is not the newest step. */
+function PlanStep({ item }: { item: ToolItem }) {
+  const styles = useStyles();
+  const [open, setOpen] = useState(false);
+  const tasks = parseSteps(item.args?.steps);
+  const done = tasks.filter((t) => t.status === 'done').length;
+  const active = tasks.find((t) => t.status === 'active');
+  return (
+    <div className={styles.planStep}>
+      <button type="button" className={mergeClasses(styles.stepRow, styles.stepButton)} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span className={styles.stepIcon}>
+          <TaskIcon status={done === tasks.length && tasks.length ? 'done' : active ? 'active' : 'todo'} />
+        </span>
+        <span className={styles.verb}>Tasks</span>
+        <span className={styles.target} style={{ fontFamily: 'inherit' }}>
+          {active ? active.text : done === tasks.length ? 'All done' : `${tasks.length} steps`}
+        </span>
+        <span className={styles.summary}>
+          {done}/{tasks.length}
+        </span>
+        <span className={styles.chevron}>{open ? <ChevronDown16Regular /> : <ChevronRight16Regular />}</span>
+      </button>
+      {open && (
+        <div className={styles.stepBody}>
+          <TaskList tasks={tasks} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ToolStep({ item, onComment }: { item: ToolItem; onComment: (path: string, line: string, note: string) => void }) {
   const styles = useStyles();
   const { verb, target, icon } = describe(item);
   const isChange = item.name === 'code_edit' || item.name === 'code_write';
@@ -1055,7 +1160,7 @@ function ToolStep({ item }: { item: ToolItem }) {
       {hasBody && shownOpen && (
         <div className={styles.stepBody}>
           {isChange && item.diff ? (
-            <DiffView text={item.diff} />
+            <DiffView text={item.diff} onComment={(line, note) => onComment(String(item.args?.path ?? item.path ?? ''), line, note)} />
           ) : (
             <Output lines={item.output.length ? item.output : [item.status === 'running' ? '' : '(no output)']} />
           )}

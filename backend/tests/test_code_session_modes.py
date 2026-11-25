@@ -1,0 +1,121 @@
+"""Code session modes (coding/sessions.py), plan mode's read-only rule, the
+task list tool, and the person's own git and terminal actions (project.py)."""
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from primnox2.coding import project, sessions, tools as code_tools
+from primnox2.tools.registry import ToolContext
+from primnox2.tools.runtime import system_prompt
+
+
+@pytest.fixture
+def folder(tmp_path: Path) -> Path:
+    (tmp_path / "app.py").write_text("print('hi')\n", encoding="utf-8")
+    return tmp_path
+
+
+def test_mode_defaults_and_changes(folder):
+    row = sessions.create(str(folder))
+    assert row["mode"] == "ask"
+    assert sessions.mode_for(row["id"]) == "ask"
+    assert sessions.set_mode(row["id"], "plan") == "plan"
+    listed = next(s for s in sessions.list_sessions() if s["id"] == row["id"])
+    assert listed["mode"] == "plan"
+    with pytest.raises(sessions.FolderError):
+        sessions.set_mode(row["id"], "yolo")
+    assert sessions.mode_for("not-a-session") is None
+
+
+def test_unknown_mode_creates_nothing(folder):
+    before = len(sessions.list_sessions())
+    with pytest.raises(sessions.FolderError):
+        sessions.create(str(folder), "yolo")
+    assert len(sessions.list_sessions()) == before
+
+
+def test_approval_follows_the_session(folder):
+    row = sessions.create(str(folder), "edits")
+    assert sessions.approval_mode(row["id"], "safe") == "all"
+    sessions.set_mode(row["id"], "ask")
+    assert sessions.approval_mode(row["id"], "all") == "safe"
+    assert sessions.approval_mode(row["id"], "off") == "off"
+    assert sessions.approval_mode(None, "all") == "all"
+
+
+def test_plan_mode_hides_and_refuses_edits(folder):
+    row = sessions.create(str(folder), "plan")
+    prompt = system_prompt(conversation_id=row["id"])
+    assert "PLAN MODE is on" in prompt
+    ctx = ToolContext(conversation_id=row["id"])
+    refusal = code_tools._edit_precheck({"path": "app.py", "old_text": "hi", "new_text": "yo"}, ctx)
+    assert refusal and "plan mode" in refusal
+    assert (folder / "app.py").read_text(encoding="utf-8") == "print('hi')\n"
+    sessions.set_mode(row["id"], "ask")
+    assert code_tools._edit_precheck({"path": "app.py", "old_text": "hi", "new_text": "yo"}, ctx) is None
+
+
+def test_project_instructions_reach_the_prompt(folder):
+    (folder / "AGENTS.md").write_text("Always use tabs.", encoding="utf-8")
+    row = sessions.create(str(folder))
+    assert "Always use tabs." in system_prompt(conversation_id=row["id"])
+
+
+def test_task_list_reads_checklists(folder):
+    row = sessions.create(str(folder))
+    out = code_tools._plan({"steps": "- [x] Read\n- [~] Fix\n- [ ] Test"}, ToolContext(conversation_id=row["id"]))
+    assert out["status"] == "success" and out["summary"] == "1/3 done"
+    assert [s["status"] for s in out["steps"]] == ["done", "active", "todo"]
+    assert code_tools._plan({"steps": ""}, ToolContext(conversation_id=row["id"]))["status"] == "error"
+
+
+def test_files_and_preview_stay_inside(folder):
+    (folder / "src").mkdir()
+    (folder / "src" / "code_view.tsx").write_text("x", encoding="utf-8")
+    assert project.list_files(folder, "cvw")["files"][0] == "src/code_view.tsx"
+    assert project.read_file(folder, "src/code_view.tsx")["text"] == "x"
+    with pytest.raises(project.PathError):
+        project.read_file(folder, "../outside.txt")
+
+
+@pytest.mark.skipif(project._git_exe() is None, reason="git not installed")
+def test_commit_and_branches(folder):
+    git = project._git_exe()
+    subprocess.run([git, "init", "-q", "-b", "main", str(folder)], check=True)
+    subprocess.run([git, "-C", str(folder), "config", "user.email", "t@example.com"], check=True)
+    subprocess.run([git, "-C", str(folder), "config", "user.name", "T"], check=True)
+    with pytest.raises(project.GitError):
+        project.commit(folder, "  ")
+    out = project.commit(folder, "first")
+    assert out["ok"] and out["sha"]
+    assert project.git_status(folder)["files"] == []
+    with pytest.raises(project.GitError, match="no remote"):
+        project.push(folder)
+    project.checkout(folder, "feature/x", create=True)
+    assert project.branches(folder)["current"] == "feature/x"
+    with pytest.raises(project.GitError):
+        project.checkout(folder, "-bad")
+    wt = project.add_worktree(folder, "Try it")
+    assert wt.is_dir() and (wt / "app.py").is_file()
+    assert project.branches(folder)["branches"].count("primnox/try-it") == 1
+    assert not any(f["path"].startswith(".primnox") for f in project.git_status(folder)["files"])
+
+
+def test_terminal_runs_in_the_folder(folder):
+    out = project.run_command(folder, "Get-ChildItem -Name")
+    assert out["exit_code"] == 0 and "app.py" in out["output"]
+    with pytest.raises(project.PathError):
+        project.run_command(folder, "   ")
+
+
+def test_plan_mode_catalogue(folder):
+    row = sessions.create(str(folder))
+    assert '<tool name="code_edit">' in system_prompt(conversation_id=row["id"])
+    assert '<tool name="code_plan">' in system_prompt(conversation_id=row["id"])
+    sessions.set_mode(row["id"], "plan")
+    prompt = system_prompt(conversation_id=row["id"])
+    assert '<tool name="code_edit">' not in prompt and '<tool name="code_write">' not in prompt
+    assert '<tool name="code_plan">' in prompt

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CrsSocket, api, friendlyError, type CodeSessionRow } from '../../lib/crs';
+import { CrsSocket, api, type CodeMode, type CodeProject, type CodeSessionRow } from '../../lib/crs';
+import { codeError } from './errors';
 import { emptyCode, foldCode, mergeHistory, type CodeState } from './codeFold';
 
 /* The list of Code sessions and the recent project folders. */
 export function useCodeSessions() {
   const [sessions, setSessions] = useState<CodeSessionRow[]>([]);
   const [recentFolders, setRecentFolders] = useState<string[]>([]);
+  const [projects, setProjects] = useState<CodeProject[]>([]);
   const [editors, setEditors] = useState<{ vscode: boolean }>({ vscode: false });
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -15,10 +17,11 @@ export function useCodeSessions() {
       const data = await api.codeSessions();
       setSessions(data.sessions ?? []);
       setRecentFolders(data.recent_folders ?? []);
+      setProjects(data.projects ?? (data.recent_folders ?? []).map((folder) => ({ folder, updated_at: 0, sessions: 0 })));
       setEditors(data.editors ?? { vscode: false });
       setError(null);
     } catch (e) {
-      setError(friendlyError(e));
+      setError(codeError(e));
     } finally {
       setLoaded(true);
     }
@@ -29,8 +32,8 @@ export function useCodeSessions() {
   }, [refresh]);
 
   const create = useCallback(
-    async (folder: string) => {
-      const row = await api.createCodeSession(folder);
+    async (folder: string, opts: { mode?: CodeMode; worktree?: boolean; worktreeName?: string } = {}) => {
+      const row = await api.createCodeSession(folder, opts);
       await refresh();
       return row;
     },
@@ -47,7 +50,7 @@ export function useCodeSessions() {
     [refresh],
   );
 
-  return { sessions, recentFolders, editors, loaded, error, refresh, create, update };
+  return { sessions, recentFolders, projects, editors, loaded, error, refresh, create, update };
 }
 
 /* One open session: everything it has done so far, then live.
@@ -76,7 +79,7 @@ export function useCodeSession(id: string | null, onTurnSettled?: () => void) {
       setState({ ...next, cursor: cursor.current });
       setError(null);
     } catch (e) {
-      setError(friendlyError(e));
+      setError(codeError(e));
     } finally {
       setLoading(false);
     }
@@ -115,9 +118,9 @@ export function useCodeSession(id: string | null, onTurnSettled?: () => void) {
   }, [id, load]);
 
   const send = useCallback(
-    async (text: string) => {
-      if (!id || !text.trim()) return;
-      await api.send(id, text.trim());
+    async (text: string, assetIds: string[] = []) => {
+      if (!id || (!text.trim() && !assetIds.length)) return;
+      await api.send(id, text.trim(), assetIds);
     },
     [id],
   );

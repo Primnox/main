@@ -381,7 +381,7 @@ def system_prompt(*, incognito: bool = False,
                                 request=request, user_text=user_text, code_folder=folder)
     finally:
         code_tools.ACTIVE.reset(token)
-    return prompt + code_tools.prompt_block(folder) if folder else prompt
+    return prompt + code_tools.prompt_block(folder, code_sessions.mode_for(conversation_id)) if folder else prompt
 
 
 def _system_prompt(*, incognito: bool = False,
@@ -413,9 +413,11 @@ def _system_prompt(*, incognito: bool = False,
     focus = "no_desktop" if code_folder else _focus(conversation_id, user_text)
     only = _shortlist(request)
     if code_folder:
-        from ..coding.tools import HIDDEN_IN_CODE
+        from ..coding.sessions import mode_for
+        from ..coding.tools import HIDDEN_IN_CODE, PLAN_HIDDEN
+        hidden = HIDDEN_IN_CODE | (PLAN_HIDDEN if mode_for(conversation_id) == "plan" else frozenset())
         only = [s.name for s in all_specs()
-                if s.name not in HIDDEN_IN_CODE and (only is None or s.name in only)]
+                if s.name not in hidden and (only is None or s.name in only)]
     # Said every turn, either way. The memory guide warns that "an incognito
     # chat saves nothing", and with no word on which kind this was, a small
     # model told an ordinary chat "Memory is off in this incognito chat".

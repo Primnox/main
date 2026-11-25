@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { checklistIn, latestTasks, parseSteps } from '../src/app/code/SessionPanes';
+import { emptyCode, foldCode } from '../src/app/code/codeFold';
+import { ApiError } from '../src/lib/crs';
+import { codeError } from '../src/app/code/errors';
+
+const ev = (kind: string, payload: Record<string, unknown>, turn_id = 't1', sequence = 1) =>
+  ({ kind, payload, turn_id, sequence, conversation_id: 'c', ts: 1 }) as any;
+
+describe('the Code task list', () => {
+  it('reads checklist lines the way the backend does', () => {
+    expect(parseSteps('- [x] Read\n- [~] Fix\n- [ ] Test')).toEqual([
+      { text: 'Read', status: 'done' },
+      { text: 'Fix', status: 'active' },
+      { text: 'Test', status: 'todo' },
+    ]);
+    expect(parseSteps([{ text: 'a', status: 'in_progress' }, 'b'])).toEqual([
+      { text: 'a', status: 'active' },
+      { text: 'b', status: 'todo' },
+    ]);
+  });
+
+  it('finds a plan written in a reply, but not a lone checkbox', () => {
+    expect(checklistIn('## Plan\n- [ ] One\n- [ ] Two')).toHaveLength(2);
+    expect(checklistIn('- [ ] only one')).toHaveLength(0);
+  });
+
+  it('prefers the newest code_plan call', () => {
+    let s = foldCode(emptyCode(), ev('turn.created', { user_message: { text: 'go' } }));
+    s = foldCode(s, ev('tool.call', { name: 'code_plan', arguments: { steps: '- [ ] A\n- [ ] B' }, job_id: 'j1' }, 't1', 2));
+    s = foldCode(s, ev('tool.result', { name: 'code_plan', status: 'success', job_id: 'j1' }, 't1', 3));
+    s = foldCode(s, ev('tool.call', { name: 'code_plan', arguments: { steps: '- [x] A\n- [~] B' }, job_id: 'j2' }, 't1', 4));
+    const found = latestTasks(s.turns);
+    expect(found?.tasks.map((t) => t.status)).toEqual(['done', 'active']);
+  });
+});
+
+describe('steering notes', () => {
+  it('appear once and are marked read when delivered', () => {
+    let s = foldCode(emptyCode(), ev('turn.created', { user_message: { text: 'go' } }));
+    s = foldCode(s, ev('turn.note', { note_id: 'n1', text: 'shorter', status: 'pending' }, 't1', 2));
+    s = foldCode(s, ev('turn.note', { note_id: 'n1', text: 'shorter', status: 'delivered' }, 't1', 3));
+    const notes = s.turns[0].items.filter((i) => i.k === 'note');
+    expect(notes).toEqual([{ k: 'note', id: 'n1', text: 'shorter', delivered: true }]);
+  });
+});
+
+describe('codeError', () => {
+  it("keeps the backend's own sentence for a refused request", () => {
+    expect(codeError(new ApiError('C:\\nope does not exist.', 400, null))).toBe('C:\\nope does not exist.');
+    expect(codeError(new ApiError('400 Bad Request', 400, null))).not.toContain('400');
+  });
+});

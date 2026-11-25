@@ -1,0 +1,582 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Button,
+  Caption1,
+  Menu,
+  MenuItemRadio,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
+  Textarea,
+  Tooltip,
+  makeStyles,
+  mergeClasses,
+  tokens,
+} from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
+import {
+  Attach20Regular,
+  ChevronDown12Regular,
+  Dismiss12Regular,
+  Document16Regular,
+  DocumentEdit16Regular,
+  Send20Filled,
+  ShieldKeyhole16Regular,
+  Stop20Filled,
+  TaskListSquareLtr16Regular,
+} from '@fluentui/react-icons';
+import { api, type CodeMode } from '../../lib/crs';
+import { codeError } from './errors';
+
+/* The Code tab's composer: the message, what is attached to it, the session's
+ * mode, and the two pickers Claude Code has where you type — "@" for a file in
+ * the folder and "/" for a command. Used on the start screen (no session yet,
+ * so no "@") and in a session. */
+
+export const MODES: { value: CodeMode; label: string; short: string; hint: string; icon: JSX.Element }[] = [
+  {
+    value: 'ask',
+    label: 'Ask before edits',
+    short: 'Ask before edits',
+    hint: 'Every change to a file is shown and approved first.',
+    icon: <ShieldKeyhole16Regular />,
+  },
+  {
+    value: 'edits',
+    label: 'Edit automatically',
+    short: 'Auto edits',
+    hint: 'Edits apply straight away. Commands still ask.',
+    icon: <DocumentEdit16Regular />,
+  },
+  {
+    value: 'plan',
+    label: 'Plan mode',
+    short: 'Plan',
+    hint: 'Read only. Primnox looks around and proposes a plan for you to approve before anything changes.',
+    icon: <TaskListSquareLtr16Regular />,
+  },
+];
+
+export const nextMode = (m: CodeMode): CodeMode => MODES[(MODES.findIndex((x) => x.value === m) + 1) % MODES.length].value;
+
+/* What "/" offers. A `prompt` command sends that text (plus whatever follows
+   the command); an `action` command is the parent's to carry out. */
+export type SlashCommand = { name: string; hint: string; prompt?: string; mode?: CodeMode; action?: string };
+export const COMMANDS: SlashCommand[] = [
+  { name: 'plan', hint: 'Switch to plan mode: look first, propose a plan', mode: 'plan' },
+  { name: 'auto', hint: 'Edits apply without asking', mode: 'edits' },
+  { name: 'ask', hint: 'Ask before every edit', mode: 'ask' },
+  {
+    name: 'review',
+    hint: 'Review the uncommitted changes for bugs',
+    prompt:
+      'Review the uncommitted changes in this repository (git status, git diff). Look for bugs, missed cases and anything that would break. List what you find by file, most serious first. Do not change anything.',
+  },
+  {
+    name: 'test',
+    hint: 'Run the tests and fix what fails',
+    prompt: 'Find how this project runs its tests, run them, and fix whatever fails. Run them again at the end.',
+  },
+  {
+    name: 'commit',
+    hint: 'Commit the current changes with a good message',
+    prompt:
+      'Look at the uncommitted changes (git status, git diff) and commit them with a clear, specific commit message. Do not push.',
+  },
+  {
+    name: 'init',
+    hint: 'Write a PRIMNOX.md with how this project works',
+    prompt:
+      'Write a PRIMNOX.md at the root of this project for future sessions: what the project is, how it is laid out, how to build, run and test it, and the conventions the code follows. Keep it short and specific. Read the code first.',
+  },
+  { name: 'explain', hint: 'Explain how this project is laid out', prompt: 'Explain how this project is laid out: the main parts, how they connect, and where to start reading.' },
+  { name: 'files', hint: 'Find a file to preview or mention', action: 'files' },
+  { name: 'changes', hint: 'Show what changed', action: 'changes' },
+  { name: 'terminal', hint: 'Open the terminal', action: 'terminal' },
+  { name: 'tasks', hint: 'Show the task list', action: 'tasks' },
+  { name: 'new', hint: 'New session in this folder', action: 'new' },
+];
+
+const useStyles = makeStyles({
+  wrap: { position: 'relative', boxSizing: 'border-box', width: '100%', maxWidth: '840px', margin: '0 auto' },
+  composer: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXS,
+    padding: tokens.spacingHorizontalS,
+    borderRadius: tokens.borderRadiusXLarge,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
+    backgroundColor: tokens.colorNeutralBackground1,
+    boxShadow: tokens.shadow8,
+    transition: `border-color ${tokens.durationFaster} ${tokens.curveEasyEase}`,
+    ':focus-within': { border: `${tokens.strokeWidthThin} solid ${tokens.colorBrandStroke1}` },
+  },
+  composerPlan: { border: `${tokens.strokeWidthThin} solid ${tokens.colorBrandStroke2}` },
+  dragging: { border: `${tokens.strokeWidthThick} dashed ${tokens.colorBrandStroke1}` },
+  textarea: {
+    border: 'none',
+    '::after': { display: 'none' },
+    '& textarea': { maxHeight: '240px', fontSize: tokens.fontSizeBase300, lineHeight: tokens.lineHeightBase300 },
+  },
+  row: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, minWidth: 0, flexWrap: 'wrap' },
+  spacer: { flex: 1 },
+  chips: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS, padding: `0 ${tokens.spacingHorizontalXS}` },
+  chip: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalXXS,
+    maxWidth: '220px',
+    padding: `2px ${tokens.spacingHorizontalXS} 2px ${tokens.spacingHorizontalS}`,
+    borderRadius: tokens.borderRadiusMedium,
+    backgroundColor: tokens.colorNeutralBackground3,
+    fontSize: tokens.fontSizeBase200,
+  },
+  chipBad: { color: tokens.colorPaletteRedForeground1 },
+  chipName: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  mode: { color: tokens.colorNeutralForeground2, fontWeight: tokens.fontWeightRegular, minWidth: 0 },
+  modePlan: { color: tokens.colorBrandForeground1 },
+  modeEdits: { color: tokens.colorPaletteDarkOrangeForeground1 },
+  modeHint: { display: 'block', color: tokens.colorNeutralForeground3, maxWidth: '260px', whiteSpace: 'normal' },
+
+  pop: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 'calc(100% + 6px)',
+    zIndex: 10,
+    maxHeight: '300px',
+    overflowY: 'auto',
+    padding: tokens.spacingVerticalXS,
+    borderRadius: tokens.borderRadiusLarge,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
+    backgroundColor: tokens.colorNeutralBackground1,
+    boxShadow: tokens.shadow16,
+  },
+  popDown: { bottom: 'auto', top: 'calc(100% + 6px)' },
+  popHead: { display: 'block', padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`, color: tokens.colorNeutralForeground3 },
+  popItem: {
+    display: 'flex',
+    alignItems: 'baseline',
+    gap: tokens.spacingHorizontalM,
+    width: '100%',
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+    border: 'none',
+    borderRadius: tokens.borderRadiusMedium,
+    background: 'transparent',
+    color: tokens.colorNeutralForeground1,
+    textAlign: 'left',
+    cursor: 'pointer',
+    minWidth: 0,
+  },
+  popActive: { backgroundColor: tokens.colorSubtleBackgroundHover },
+  popName: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200, flexShrink: 0, minWidth: '88px' },
+  popPath: {
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase200,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    direction: 'rtl',
+    textAlign: 'left',
+    minWidth: 0,
+  },
+  popHint: { color: tokens.colorNeutralForeground3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 },
+});
+
+export function ModePicker({ mode, onChange, disabled }: { mode: CodeMode; onChange: (m: CodeMode) => void; disabled?: boolean }) {
+  const s = useStyles();
+  const current = MODES.find((m) => m.value === mode) ?? MODES[0];
+  return (
+    <Menu
+      checkedValues={{ mode: [mode] }}
+      onCheckedValueChange={(_, d) => d.checkedItems[0] && onChange(d.checkedItems[0] as CodeMode)}
+    >
+      <MenuTrigger disableButtonEnhancement>
+        <Tooltip content={`${current.hint} Shift+Tab switches mode.`} relationship="description">
+          <Button
+            appearance="subtle"
+            size="small"
+            disabled={disabled}
+            icon={current.icon}
+            className={mergeClasses(s.mode, mode === 'plan' && s.modePlan, mode === 'edits' && s.modeEdits)}
+            aria-label={`Mode: ${current.label}`}
+          >
+            {current.short} <ChevronDown12Regular />
+          </Button>
+        </Tooltip>
+      </MenuTrigger>
+      <MenuPopover>
+        <MenuList>
+          {MODES.map((m) => (
+            <MenuItemRadio key={m.value} name="mode" value={m.value} icon={m.icon}>
+              {m.label}
+              <Caption1 className={s.modeHint}>{m.hint}</Caption1>
+            </MenuItemRadio>
+          ))}
+        </MenuList>
+      </MenuPopover>
+    </Menu>
+  );
+}
+
+type Attachment = { localId: string; id: string | null; name: string; status: 'uploading' | 'ready' | 'failed' };
+
+/* The "@" or "/" being typed at the caret, if any. */
+function tokenAt(text: string, caret: number): { kind: '@' | '/'; query: string; start: number } | null {
+  const before = text.slice(0, caret);
+  const at = before.match(/(^|\s)@([^\s@]*)$/);
+  if (at) return { kind: '@', query: at[2], start: caret - at[2].length - 1 };
+  const slash = before.match(/^\/([a-z]*)$/i);
+  if (slash) return { kind: '/', query: slash[1].toLowerCase(), start: 0 };
+  return null;
+}
+
+export type ComposerHandle = { insert: (text: string) => void; focus: () => void };
+
+export function CodeComposer({
+  sessionId,
+  value,
+  onChange,
+  onSend,
+  onCommand,
+  running = false,
+  onStop,
+  mode,
+  onMode,
+  placeholder,
+  leading,
+  trailing,
+  footer,
+  autoFocus,
+  busy,
+  handle,
+  rows = 2,
+  dropDown = false,
+}: {
+  /** Null on the start screen: no folder to list files from yet. */
+  sessionId: string | null;
+  value: string;
+  onChange: (v: string) => void;
+  /** Resolves false when nothing was sent (attachments are then kept). */
+  onSend: (text: string, assetIds: string[]) => Promise<boolean | void> | boolean | void;
+  onCommand?: (action: string) => void;
+  running?: boolean;
+  onStop?: () => void;
+  mode: CodeMode;
+  onMode: (m: CodeMode) => void;
+  placeholder: string;
+  /** Controls before the mode picker (the folder). */
+  leading?: React.ReactNode;
+  /** Controls between the model picker and Send (usage). */
+  trailing?: React.ReactNode;
+  footer?: React.ReactNode;
+  autoFocus?: boolean;
+  busy?: boolean;
+  handle?: React.MutableRefObject<ComposerHandle | null>;
+  rows?: number;
+  /** Open the "@" and "/" lists below the composer (it sits high on the screen). */
+  dropDown?: boolean;
+}) {
+  const s = useStyles();
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [caret, setCaret] = useState(0);
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [files, setFiles] = useState<string[]>([]);
+  const [active, setActive] = useState(0);
+  const [dismissed, setDismissed] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const token = tokenAt(value, caret);
+  const tokenKey = token ? `${token.kind}${token.start}` : null;
+  const showFiles = token?.kind === '@' && !!sessionId && dismissed !== tokenKey;
+  const commands = useMemo(
+    () => (token?.kind === '/' ? COMMANDS.filter((c) => c.name.startsWith(token.query) && (sessionId || !c.action)) : []),
+    [token?.kind, token?.query, sessionId],
+  );
+  const showCommands = token?.kind === '/' && commands.length > 0 && dismissed !== tokenKey;
+
+  useEffect(() => {
+    if (handle)
+      handle.current = {
+        insert: (text) => {
+          const el = ref.current;
+          const at = el?.selectionStart ?? value.length;
+          const next = value.slice(0, at) + text + value.slice(at);
+          onChange(next);
+          requestAnimationFrame(() => {
+            el?.focus();
+            el?.setSelectionRange(at + text.length, at + text.length);
+            setCaret(at + text.length);
+          });
+        },
+        focus: () => ref.current?.focus(),
+      };
+  });
+
+  useEffect(() => {
+    if (autoFocus) ref.current?.focus();
+  }, [autoFocus]);
+
+  /* Files for "@", asked for as the query changes; a slow answer for an old
+     query never replaces a newer one. */
+  const query = showFiles ? token!.query : null;
+  useEffect(() => {
+    if (query == null || !sessionId) return undefined;
+    let live = true;
+    const t = window.setTimeout(() => {
+      api
+        .codeFiles(sessionId, query, 12)
+        .then((r) => live && (setFiles(r.files), setActive(0)))
+        .catch(() => live && setFiles([]));
+    }, 80);
+    return () => {
+      live = false;
+      window.clearTimeout(t);
+    };
+  }, [query, sessionId]);
+
+  const attach = (list: File[]) => {
+    for (const file of list) {
+      const localId = `${Date.now()}-${Math.random()}`;
+      setAttachments((a) => [...a, { localId, id: null, name: file.name, status: 'uploading' }]);
+      api
+        .upload(file, sessionId ?? undefined)
+        .then((asset: { id: string }) =>
+          setAttachments((a) => a.map((x) => (x.localId === localId ? { ...x, id: asset.id, status: 'ready' } : x))),
+        )
+        .catch(() => setAttachments((a) => a.map((x) => (x.localId === localId ? { ...x, status: 'failed' } : x))));
+    }
+  };
+  const remove = (a: Attachment) => {
+    setAttachments((list) => list.filter((x) => x.localId !== a.localId));
+    if (a.id) api.deleteAsset(a.id).catch(() => undefined);
+  };
+  const uploading = attachments.some((a) => a.status === 'uploading');
+
+  const replaceToken = (text: string) => {
+    if (!token) return;
+    const end = caret;
+    const next = value.slice(0, token.start) + text + value.slice(end);
+    onChange(next);
+    const at = token.start + text.length;
+    requestAnimationFrame(() => {
+      ref.current?.focus();
+      ref.current?.setSelectionRange(at, at);
+      setCaret(at);
+    });
+  };
+
+  const runCommand = (c: SlashCommand) => {
+    const rest = value.replace(/^\/\S*\s*/, '').trim();
+    if (c.mode) {
+      onMode(c.mode);
+      onChange(rest);
+      return;
+    }
+    if (c.action) {
+      onChange(rest);
+      onCommand?.(c.action);
+      return;
+    }
+    if (c.prompt) {
+      onChange('');
+      void submit(rest ? `${c.prompt}\n\n${rest}` : c.prompt);
+    }
+  };
+
+  const submit = async (text = value) => {
+    if (!text.trim() && !attachments.length) return;
+    if (uploading) {
+      setError('Wait for the attachments to finish uploading.');
+      return;
+    }
+    const failed = attachments.find((a) => a.status === 'failed');
+    if (failed) {
+      setError(`${failed.name} didn't upload. Remove it or attach it again.`);
+      return;
+    }
+    setError(null);
+    try {
+      const sent = await onSend(text.trim(), attachments.map((a) => a.id!).filter(Boolean));
+      if (sent !== false) setAttachments([]);
+    } catch (e) {
+      setError(codeError(e));
+    }
+  };
+
+  const popCount = showFiles ? files.length : showCommands ? commands.length : 0;
+  const pick = (i: number) => {
+    if (showFiles && files[i]) replaceToken(`@${files[i]} `);
+    else if (showCommands && commands[i]) runCommand(commands[i]);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.nativeEvent.isComposing) return;
+    if (popCount) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActive((a) => (a + (e.key === 'ArrowDown' ? 1 : popCount - 1)) % popCount);
+        return;
+      }
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        e.preventDefault();
+        pick(active);
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setDismissed(tokenKey);
+        return;
+      }
+    }
+    if (e.key === 'Tab' && e.shiftKey) {
+      e.preventDefault();
+      onMode(nextMode(mode));
+    } else if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      void submit();
+    } else if (e.key === 'Escape' && running) {
+      e.preventDefault();
+      onStop?.();
+    }
+  };
+
+  return (
+    <div className={s.wrap}>
+      {showFiles && (
+        <div className={mergeClasses(s.pop, dropDown && s.popDown)} role="listbox" aria-label="Files">
+          <Caption1 className={s.popHead}>{files.length ? 'Files' : token!.query ? 'No matching files' : 'Type to find a file'}</Caption1>
+          {files.map((f, i) => (
+            <button
+              key={f}
+              type="button"
+              role="option"
+              aria-selected={i === active}
+              className={mergeClasses(s.popItem, i === active && s.popActive)}
+              onMouseEnter={() => setActive(i)}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => pick(i)}
+            >
+              <Document16Regular style={{ flexShrink: 0, alignSelf: 'center' }} />
+              <span className={s.popPath} title={f}>
+                {f}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      {showCommands && (
+        <div className={mergeClasses(s.pop, dropDown && s.popDown)} role="listbox" aria-label="Commands">
+          {commands.map((c, i) => (
+            <button
+              key={c.name}
+              type="button"
+              role="option"
+              aria-selected={i === active}
+              className={mergeClasses(s.popItem, i === active && s.popActive)}
+              onMouseEnter={() => setActive(i)}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => pick(i)}
+            >
+              <span className={s.popName}>/{c.name}</span>
+              <span className={s.popHint}>{c.hint}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div
+        className={mergeClasses(s.composer, mode === 'plan' && s.composerPlan, dragging && s.dragging)}
+        onDragOver={(e) => {
+          if (e.dataTransfer.types.includes('Files')) {
+            e.preventDefault();
+            setDragging(true);
+          }
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          setDragging(false);
+          if (e.dataTransfer.files.length) {
+            e.preventDefault();
+            attach([...e.dataTransfer.files]);
+          }
+        }}
+      >
+        {attachments.length > 0 && (
+          <div className={s.chips}>
+            {attachments.map((a) => (
+              <span key={a.localId} className={mergeClasses(s.chip, a.status === 'failed' && s.chipBad)} title={a.name}>
+                {a.status === 'uploading' ? <GooSpinner size="extra-tiny" /> : <Document16Regular />}
+                <span className={s.chipName}>{a.name}</span>
+                <Button size="small" appearance="transparent" icon={<Dismiss12Regular />} aria-label={`Remove ${a.name}`} onClick={() => remove(a)} />
+              </span>
+            ))}
+          </div>
+        )}
+        <Textarea
+          ref={ref}
+          className={s.textarea}
+          appearance="outline"
+          resize="none"
+          rows={Math.min(8, Math.max(rows, value.split('\n').length))}
+          value={value}
+          placeholder={placeholder}
+          aria-label="Message"
+          onChange={(e, d) => {
+            onChange(d.value);
+            setCaret((e.target as HTMLTextAreaElement).selectionStart ?? d.value.length);
+            setActive(0);
+          }}
+          onSelect={(e) => setCaret((e.target as HTMLTextAreaElement).selectionStart ?? 0)}
+          onKeyDown={onKeyDown}
+          onPaste={(e) => {
+            const pasted = [...e.clipboardData.files];
+            if (pasted.length) {
+              e.preventDefault();
+              attach(pasted);
+            }
+          }}
+        />
+        <div className={s.row}>
+          <input
+            ref={fileInput}
+            type="file"
+            multiple
+            hidden
+            onChange={(e) => {
+              attach([...(e.target.files ?? [])]);
+              e.target.value = '';
+            }}
+          />
+          <Tooltip content="Attach files or images" relationship="label">
+            <Button appearance="subtle" size="small" icon={<Attach20Regular />} onClick={() => fileInput.current?.click()} />
+          </Tooltip>
+          {leading}
+          <ModePicker mode={mode} onChange={onMode} />
+          <span className={s.spacer} />
+          {trailing}
+          {running && onStop ? (
+            <Tooltip content="Stop (Esc)" relationship="label">
+              <Button appearance="secondary" icon={<Stop20Filled />} onClick={onStop} />
+            </Tooltip>
+          ) : null}
+          <Tooltip content={running ? 'Send now: Primnox reads it at its next step (Enter)' : 'Send (Enter)'} relationship="label">
+            <Button
+              appearance="primary"
+              icon={busy ? <GooSpinner size="tiny" /> : <Send20Filled />}
+              disabled={busy || (!value.trim() && !attachments.length) || uploading}
+              onClick={() => void submit()}
+            />
+          </Tooltip>
+        </div>
+      </div>
+      {error && (
+        <Caption1 role="alert" style={{ display: 'block', color: tokens.colorPaletteRedForeground1, marginTop: tokens.spacingVerticalXS }}>
+          {error}
+        </Caption1>
+      )}
+      {footer}
+    </div>
+  );
+}

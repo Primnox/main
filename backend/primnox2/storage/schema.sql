@@ -947,3 +947,14 @@ CREATE TABLE IF NOT EXISTS code_sessions (
     folder          TEXT    NOT NULL,
     created_at      INTEGER NOT NULL
 );
+
+-- How a Code session works (coding/sessions.py): its mode — 'ask' (edits are
+-- approved first), 'edits' (edits apply straight away) or 'plan' (read only:
+-- look, then propose a plan). Its own table rather than a column on
+-- code_sessions so existing databases get it from this file, with no
+-- migration; a session with no row is in 'ask'.
+CREATE TABLE IF NOT EXISTS code_session_settings (
+    conversation_id TEXT    PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
+    mode            TEXT    NOT NULL DEFAULT 'ask',
+    updated_at      INTEGER NOT NULL
+);

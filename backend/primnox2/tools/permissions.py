@@ -144,6 +144,13 @@ class PermissionBroker:
         # A tool whose only boundary IS this question cannot have the question
         # skipped, whatever the configuration says.
         mode = auto_approve_mode()
+        # A Code session's own mode decides its edits (coding/sessions.py).
+        if conversation_id:
+            try:
+                from ..coding.sessions import approval_mode
+                mode = approval_mode(conversation_id, mode)
+            except Exception:  # pragma: no cover - never let this grant more
+                pass
         if not always_ask and (mode == "all" or (mode == "safe" and reusable)):
             self._announce(request_id, action, detail, ALLOW_AUTO,
                            turn_id=turn_id, conversation_id=conversation_id, code=code)

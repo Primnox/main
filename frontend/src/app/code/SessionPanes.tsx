@@ -1,0 +1,781 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  Body1,
+  Body1Strong,
+  Button,
+  Caption1,
+  Checkbox,
+  Dialog,
+  DialogBody,
+  DialogSurface,
+  DrawerBody,
+  DrawerHeader,
+  DrawerHeaderTitle,
+  Input,
+  Menu,
+  MenuDivider,
+  MenuGroup,
+  MenuGroupHeader,
+  MenuItem,
+  MenuItemRadio,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
+  OverlayDrawer,
+  ProgressBar,
+  Textarea,
+  Tooltip,
+  makeStyles,
+  mergeClasses,
+  tokens,
+} from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
+import {
+  Add16Regular,
+  ArrowUpload16Regular,
+  BranchFork16Regular,
+  Checkmark16Regular,
+  CheckmarkCircle16Filled,
+  ChevronDown12Regular,
+  Circle16Regular,
+  CircleHalfFill16Regular,
+  Copy16Regular,
+  Delete16Regular,
+  Dismiss20Regular,
+  Document16Regular,
+  Mention16Regular,
+  Open16Regular,
+  Search20Regular,
+  Send16Regular,
+} from '@fluentui/react-icons';
+import { api, type CodeGitStatus } from '../../lib/crs';
+import { codeError } from './errors';
+import { CodeBlock } from '../CodeBlock';
+import type { CodeTurn } from './codeFold';
+
+const useStyles = makeStyles({
+  /* ── Tasks ── */
+  tasks: {
+    width: '300px',
+    flexShrink: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    minHeight: 0,
+    borderLeft: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
+  /* Below the session's header, so its buttons stay reachable. */
+  tasksOverlay: { position: 'absolute', top: '49px', right: 0, bottom: 0, zIndex: 20, boxShadow: tokens.shadow28 },
+  paneHead: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    minHeight: '48px',
+    padding: `0 ${tokens.spacingHorizontalS} 0 ${tokens.spacingHorizontalL}`,
+    flexShrink: 0,
+  },
+  paneTitle: { flex: 1 },
+  paneBody: { flex: 1, overflowY: 'auto', padding: `0 ${tokens.spacingHorizontalL} ${tokens.spacingVerticalL}`, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
+  muted: { color: tokens.colorNeutralForeground3 },
+  taskList: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
+  task: { display: 'flex', gap: tokens.spacingHorizontalS, alignItems: 'flex-start', lineHeight: tokens.lineHeightBase300 },
+  taskIcon: { flexShrink: 0, marginTop: '2px', color: tokens.colorNeutralForeground3 },
+  taskDone: { color: tokens.colorNeutralForeground3, textDecoration: 'line-through' },
+  taskDoneIcon: { color: tokens.colorPaletteGreenForeground1 },
+  taskActive: { fontWeight: tokens.fontWeightSemibold },
+  taskActiveIcon: { color: tokens.colorBrandForeground1 },
+
+  /* ── Terminal ── */
+  term: {
+    flexShrink: 0,
+    height: '280px',
+    display: 'flex',
+    flexDirection: 'column',
+    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: tokens.colorNeutralBackground1,
+  },
+  termHead: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, minHeight: '36px', padding: `0 ${tokens.spacingHorizontalS} 0 ${tokens.spacingHorizontalL}` },
+  termOut: {
+    flex: 1,
+    overflow: 'auto',
+    margin: 0,
+    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalL}`,
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase200,
+    lineHeight: tokens.lineHeightBase300,
+    color: tokens.colorNeutralForeground2,
+  },
+  termEntry: { marginBottom: tokens.spacingVerticalM },
+  termCmd: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground1 },
+  termPrompt: { color: tokens.colorBrandForeground1, userSelect: 'none' },
+  termText: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
+  termMeta: { color: tokens.colorNeutralForeground3, fontFamily: tokens.fontFamilyBase },
+  termBad: { color: tokens.colorPaletteRedForeground1 },
+  termEntryActions: { marginLeft: 'auto', display: 'flex', gap: '2px' },
+  termForm: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalL} ${tokens.spacingVerticalS}` },
+  termInput: { flex: 1, minWidth: 0, fontFamily: tokens.fontFamilyMonospace },
+
+  /* ── Quick open ── */
+  quick: { width: 'min(640px, calc(100vw - 32px))', padding: 0, overflow: 'hidden' },
+  quickBody: { display: 'flex', flexDirection: 'column', gap: 0, padding: 0 },
+  quickInput: { margin: tokens.spacingHorizontalM },
+  quickList: { maxHeight: '380px', overflowY: 'auto', padding: `0 ${tokens.spacingHorizontalS} ${tokens.spacingVerticalS}` },
+  quickItem: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    width: '100%',
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+    border: 'none',
+    borderRadius: tokens.borderRadiusMedium,
+    background: 'transparent',
+    color: tokens.colorNeutralForeground1,
+    textAlign: 'left',
+    cursor: 'pointer',
+    minWidth: 0,
+  },
+  quickActive: { backgroundColor: tokens.colorSubtleBackgroundHover },
+  quickName: { flexShrink: 0 },
+  quickDir: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 },
+  quickFoot: { padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL}`, borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`, color: tokens.colorNeutralForeground3 },
+
+  /* ── Preview ── */
+  drawer: { width: 'min(760px, 100vw)' },
+  previewPath: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase300, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left' },
+  headActions: { display: 'flex', gap: tokens.spacingHorizontalXS },
+
+  /* ── Git actions ── */
+  commit: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+    padding: tokens.spacingHorizontalM,
+    borderRadius: tokens.borderRadiusLarge,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
+  commitRow: { display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap', alignItems: 'center' },
+  ok: { color: tokens.colorPaletteGreenForeground1 },
+  bad: { color: tokens.colorPaletteRedForeground1 },
+  chip: { flexShrink: 1, minWidth: '56px', maxWidth: '200px', fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
+  chipText: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  dirty: { color: tokens.colorPaletteDarkOrangeForeground1, fontFamily: tokens.fontFamilyBase },
+});
+
+/* ── The task list ───────────────────────────────────────────────────────── */
+
+export type Task = { text: string; status: 'done' | 'active' | 'todo' };
+const MARKS: Record<string, Task['status']> = { x: 'done', '~': 'active', '>': 'active', ' ': 'todo', '': 'todo' };
+
+/* The same reading as coding/tools.py::parse_steps. */
+export function parseSteps(raw: unknown): Task[] {
+  if (typeof raw === 'string') {
+    return raw
+      .split('\n')
+      .map((l) => l.match(/^\s*(?:[-*]|\d+[.)])?\s*(?:\[([ xX~>]?)\])?\s*(.+?)\s*$/))
+      .filter((m): m is RegExpMatchArray => !!m && !!m[2])
+      .map((m) => ({ text: m[2], status: MARKS[(m[1] ?? '').toLowerCase()] ?? 'todo' }));
+  }
+  if (Array.isArray(raw)) {
+    return raw
+      .map((it): Task | null =>
+        typeof it === 'string'
+          ? { text: it, status: 'todo' }
+          : it && typeof it === 'object' && (it.text || it.step)
+            ? { text: String(it.text ?? it.step), status: (({ completed: 'done', in_progress: 'active' }) as Record<string, Task['status']>)[it.status] ?? (['done', 'active'].includes(it.status) ? it.status : 'todo') }
+            : null,
+      )
+      .filter((t): t is Task => !!t);
+  }
+  return [];
+}
+
+/* A checklist written in a reply ("- [ ] step" lines), as plan mode asks for. */
+export function checklistIn(text: string): Task[] {
+  const lines = text.split('\n').filter((l) => /^\s*(?:[-*]|\d+[.)])\s*\[[ xX~>]?\]\s+\S/.test(l));
+  return lines.length >= 2 ? parseSteps(lines.join('\n')) : [];
+}
+
+/* The newest task list in the session: the last code_plan call, else the last
+   checklist a reply wrote. */
+export function latestTasks(turns: CodeTurn[]): { tasks: Task[]; turnId: string } | null {
+  for (let t = turns.length - 1; t >= 0; t--) {
+    const items = turns[t].items;
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      if (it.k === 'tool' && it.name === 'code_plan' && it.status !== 'error') {
+        const tasks = parseSteps(it.args?.steps);
+        if (tasks.length) return { tasks, turnId: turns[t].id };
+      }
+      if (it.k === 'text') {
+        const tasks = checklistIn(it.text);
+        if (tasks.length) return { tasks, turnId: turns[t].id };
+      }
+    }
+  }
+  return null;
+}
+
+export function TaskIcon({ status, className }: { status: Task['status']; className?: string }) {
+  const s = useStyles();
+  if (status === 'done') return <CheckmarkCircle16Filled className={mergeClasses(s.taskIcon, s.taskDoneIcon, className)} />;
+  if (status === 'active') return <CircleHalfFill16Regular className={mergeClasses(s.taskIcon, s.taskActiveIcon, className)} />;
+  return <Circle16Regular className={mergeClasses(s.taskIcon, className)} />;
+}
+
+export function TaskList({ tasks }: { tasks: Task[] }) {
+  const s = useStyles();
+  return (
+    <ol className={s.taskList}>
+      {tasks.map((t, i) => (
+        <li key={i} className={s.task}>
+          <TaskIcon status={t.status} />
+          <Body1 className={mergeClasses(t.status === 'done' && s.taskDone, t.status === 'active' && s.taskActive)}>{t.text}</Body1>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function TasksPane({ turns, overlay, onClose }: { turns: CodeTurn[]; overlay: boolean; onClose: () => void }) {
+  const s = useStyles();
+  const found = latestTasks(turns);
+  const done = found ? found.tasks.filter((t) => t.status === 'done').length : 0;
+  return (
+    <aside className={mergeClasses(s.tasks, overlay && s.tasksOverlay)} aria-label="Tasks">
+      <div className={s.paneHead}>
+        <Body1Strong className={s.paneTitle}>Tasks</Body1Strong>
+        <Button appearance="subtle" aria-label="Close tasks" icon={<Dismiss20Regular />} onClick={onClose} />
+      </div>
+      <div className={s.paneBody}>
+        {found ? (
+          <>
+            <Caption1 className={s.muted}>
+              {done} of {found.tasks.length} done
+            </Caption1>
+            <ProgressBar value={found.tasks.length ? done / found.tasks.length : 0} thickness="medium" />
+            <TaskList tasks={found.tasks} />
+          </>
+        ) : (
+          <Body1 className={s.muted}>
+            When Primnox works through something with several steps, its task list shows here and updates as each step
+            finishes. Plan mode writes one before anything changes.
+          </Body1>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+/* ── The terminal ───────────────────────────────────────────────────────── */
+
+export type TermEntry = { id: number; command: string; output?: string; exit?: number | null; secs?: number; timedOut?: boolean; error?: string };
+
+export function TerminalPane({
+  sessionId,
+  folder,
+  entries,
+  setEntries,
+  onClose,
+  onSendToChat,
+}: {
+  sessionId: string;
+  folder: string;
+  entries: TermEntry[];
+  setEntries: React.Dispatch<React.SetStateAction<TermEntry[]>>;
+  onClose: () => void;
+  onSendToChat: (text: string) => void;
+}) {
+  const s = useStyles();
+  const [cmd, setCmd] = useState('');
+  const [back, setBack] = useState(-1);
+  const out = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const running = entries.some((e) => e.output == null && !e.error);
+
+  useLayoutEffect(() => {
+    if (out.current) out.current.scrollTop = out.current.scrollHeight;
+  }, [entries]);
+  useEffect(() => {
+    input.current?.focus();
+  }, []);
+
+  const run = async () => {
+    const command = cmd.trim();
+    if (!command || running) return;
+    if (command === 'clear' || command === 'cls') {
+      setEntries([]);
+      setCmd('');
+      return;
+    }
+    const id = Date.now();
+    setEntries((list) => [...list, { id, command }]);
+    setCmd('');
+    setBack(-1);
+    try {
+      const r = await api.codeTerminal(sessionId, command);
+      setEntries((list) => list.map((e) => (e.id === id ? { ...e, output: r.output, exit: r.exit_code, secs: r.secs, timedOut: r.timed_out } : e)));
+    } catch (e) {
+      setEntries((list) => list.map((x) => (x.id === id ? { ...x, error: codeError(e) } : x)));
+    }
+  };
+
+  const history = entries.map((e) => e.command);
+  return (
+    <section className={s.term} aria-label="Terminal">
+      <div className={s.termHead}>
+        <Body1Strong>Terminal</Body1Strong>
+        <Caption1 className={s.muted} style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          PowerShell · {folder}
+        </Caption1>
+        <Tooltip content="Clear" relationship="label">
+          <Button appearance="subtle" size="small" icon={<Delete16Regular />} onClick={() => setEntries([])} disabled={!entries.length} />
+        </Tooltip>
+        <Tooltip content="Close (Ctrl+`)" relationship="label">
+          <Button appearance="subtle" size="small" icon={<Dismiss20Regular />} onClick={onClose} />
+        </Tooltip>
+      </div>
+      <div className={s.termOut} ref={out}>
+        {!entries.length && (
+          <span className={s.termMeta}>Commands you run here run in the project folder, as you. Primnox sees them only if you send the output to it.</span>
+        )}
+        {entries.map((e) => (
+          <div key={e.id} className={s.termEntry}>
+            <div className={s.termCmd}>
+              <span className={s.termPrompt}>&gt;</span>
+              <span className={s.termText}>{e.command}</span>
+              <span className={s.termEntryActions}>
+                {e.output != null && (
+                  <Tooltip content="Send this to Primnox" relationship="label">
+                    <Button
+                      appearance="subtle"
+                      size="small"
+                      icon={<Send16Regular />}
+                      onClick={() => onSendToChat(`I ran \`${e.command}\` (exit ${e.exit ?? '?'}):\n\n\`\`\`\n${(e.output || '(no output)').trim().slice(-6000)}\n\`\`\`\n\n`)}
+                    />
+                  </Tooltip>
+                )}
+              </span>
+            </div>
+            {e.error ? (
+              <div className={mergeClasses(s.termText, s.termBad)}>{e.error}</div>
+            ) : e.output == null ? (
+              <GooSpinner size="extra-tiny" label="Running…" />
+            ) : (
+              <>
+                {e.output && <div className={s.termText}>{e.output.replace(/\n$/, '')}</div>}
+                <div className={mergeClasses(s.termMeta, e.exit ? s.termBad : undefined)}>
+                  {e.timedOut ? 'Stopped after 2 minutes' : `exit ${e.exit}`} · {e.secs}s
+                </div>
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+      <form
+        className={s.termForm}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void run();
+        }}
+      >
+        <span className={s.termPrompt}>&gt;</span>
+        <Input
+          ref={input}
+          className={s.termInput}
+          appearance="underline"
+          value={cmd}
+          disabled={running}
+          placeholder={running ? 'Running…' : 'Type a command, e.g. git log --oneline -5'}
+          aria-label="Command"
+          onChange={(_, d) => setCmd(d.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowUp' && history.length) {
+              e.preventDefault();
+              const i = back < 0 ? history.length - 1 : Math.max(0, back - 1);
+              setBack(i);
+              setCmd(history[i]);
+            } else if (e.key === 'ArrowDown' && back >= 0) {
+              e.preventDefault();
+              const i = back + 1;
+              if (i >= history.length) {
+                setBack(-1);
+                setCmd('');
+              } else {
+                setBack(i);
+                setCmd(history[i]);
+              }
+            }
+          }}
+        />
+      </form>
+    </section>
+  );
+}
+
+/* ── Quick open and the file preview ────────────────────────────────────── */
+
+export function QuickOpen({ sessionId, open, onClose, onPick }: { sessionId: string; open: boolean; onClose: () => void; onPick: (path: string) => void }) {
+  const s = useStyles();
+  const [q, setQ] = useState('');
+  const [files, setFiles] = useState<string[]>([]);
+  const [active, setActive] = useState(0);
+  const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    if (!open) return undefined;
+    let live = true;
+    setLoading(true);
+    const t = window.setTimeout(() => {
+      api
+        .codeFiles(sessionId, q, 40)
+        .then((r) => live && (setFiles(r.files), setActive(0)))
+        .catch(() => live && setFiles([]))
+        .finally(() => live && setLoading(false));
+    }, 60);
+    return () => {
+      live = false;
+      window.clearTimeout(t);
+    };
+  }, [open, q, sessionId]);
+  useEffect(() => {
+    if (open) setQ('');
+  }, [open]);
+  const choose = (f: string | undefined) => {
+    if (!f) return;
+    onPick(f);
+    onClose();
+  };
+  return (
+    <Dialog open={open} onOpenChange={(_, d) => !d.open && onClose()}>
+      <DialogSurface className={s.quick} aria-label="Find a file">
+        <DialogBody className={s.quickBody}>
+          <Input
+            className={s.quickInput}
+            autoFocus
+            size="large"
+            contentBefore={<Search20Regular />}
+            placeholder="Find a file by name"
+            value={q}
+            onChange={(_, d) => setQ(d.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                const n = files.length || 1;
+                setActive((a) => (a + (e.key === 'ArrowDown' ? 1 : n - 1)) % n);
+              } else if (e.key === 'Enter') {
+                e.preventDefault();
+                choose(files[active]);
+              }
+            }}
+          />
+          <div className={s.quickList} role="listbox" aria-label="Files">
+            {files.map((f, i) => {
+              const cut = f.lastIndexOf('/');
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  role="option"
+                  aria-selected={i === active}
+                  className={mergeClasses(s.quickItem, i === active && s.quickActive)}
+                  onMouseEnter={() => setActive(i)}
+                  onClick={() => choose(f)}
+                >
+                  <Document16Regular style={{ flexShrink: 0 }} />
+                  <Body1 className={s.quickName}>{f.slice(cut + 1)}</Body1>
+                  <span className={s.quickDir}>{cut > 0 ? f.slice(0, cut) : ''}</span>
+                </button>
+              );
+            })}
+            {!files.length && !loading && <Body1 className={s.muted} style={{ display: 'block', padding: tokens.spacingHorizontalM }}>No files match.</Body1>}
+          </div>
+          <Caption1 className={s.quickFoot}>↑↓ to move · Enter to preview · Esc to close</Caption1>
+        </DialogBody>
+      </DialogSurface>
+    </Dialog>
+  );
+}
+
+const EXT_LANG: Record<string, string> = {
+  ts: 'typescript', tsx: 'tsx', js: 'javascript', jsx: 'jsx', py: 'python', rs: 'rust', go: 'go', java: 'java',
+  json: 'json', md: 'markdown', css: 'css', html: 'markup', xml: 'markup', yml: 'yaml', yaml: 'yaml', sh: 'bash',
+  ps1: 'powershell', sql: 'sql', c: 'c', h: 'c', cpp: 'cpp', cs: 'csharp', rb: 'ruby', toml: 'toml',
+};
+
+export function FilePreview({
+  sessionId,
+  path,
+  onClose,
+  onMention,
+}: {
+  sessionId: string;
+  path: string | null;
+  onClose: () => void;
+  onMention: (path: string) => void;
+}) {
+  const s = useStyles();
+  const [file, setFile] = useState<{ text: string; note?: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    setFile(null);
+    setError(null);
+    if (!path) return;
+    api
+      .codeFile(sessionId, path)
+      .then((f) =>
+        setFile(f.binary ? { text: '', note: 'A binary file: nothing to show as text.' } : f.too_large ? { text: '', note: 'Too large to preview here.' } : { text: f.text }),
+      )
+      .catch((e) => setError(codeError(e)));
+  }, [sessionId, path]);
+  const ext = (path ?? '').split('.').pop()?.toLowerCase() ?? '';
+  return (
+    <OverlayDrawer position="end" open={!!path} onOpenChange={(_, d) => !d.open && onClose()} className={s.drawer}>
+      <DrawerHeader>
+        <DrawerHeaderTitle
+          action={
+            <div className={s.headActions}>
+              <Tooltip content="Mention in your message" relationship="label">
+                <Button appearance="subtle" icon={<Mention16Regular />} onClick={() => path && onMention(path)} />
+              </Tooltip>
+              <Tooltip content="Copy path" relationship="label">
+                <Button appearance="subtle" icon={<Copy16Regular />} onClick={() => path && navigator.clipboard.writeText(path).catch(() => undefined)} />
+              </Tooltip>
+              <Button appearance="subtle" aria-label="Close" icon={<Dismiss20Regular />} onClick={onClose} />
+            </div>
+          }
+        >
+          <span className={s.previewPath} title={path ?? ''}>
+            {path}
+          </span>
+        </DrawerHeaderTitle>
+      </DrawerHeader>
+      <DrawerBody>
+        {error ? (
+          <Body1 className={s.bad}>{error}</Body1>
+        ) : !file ? (
+          <GooSpinner size="small" label="Opening the file…" />
+        ) : file.note ? (
+          <Body1 className={s.muted}>{file.note}</Body1>
+        ) : (
+          <CodeBlock language={EXT_LANG[ext] ?? ext ?? 'text'} code={file.text.replace(/\n$/, '')} />
+        )}
+      </DrawerBody>
+    </OverlayDrawer>
+  );
+}
+
+/* ── Git: the branch menu and commit / push / pull request ──────────────── */
+
+export function BranchMenu({
+  sessionId,
+  status,
+  onChanged,
+  onOpenChanges,
+  onError,
+}: {
+  sessionId: string;
+  status: CodeGitStatus | null;
+  onChanged: () => void;
+  onOpenChanges: () => void;
+  onError: (m: string | null) => void;
+}) {
+  const s = useStyles();
+  const [list, setList] = useState<string[] | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [name, setName] = useState('');
+  if (!status || !status.repo) return null;
+  const n = status.files.length;
+  const sync = [status.ahead ? `${status.ahead} ahead` : '', status.behind ? `${status.behind} behind` : ''].filter(Boolean).join(', ');
+  const switchTo = async (branch: string, create = false) => {
+    onError(null);
+    try {
+      await api.codeCheckout(sessionId, branch, create);
+      onChanged();
+    } catch (e) {
+      onError(codeError(e));
+    }
+  };
+  return (
+    <>
+      <Menu
+        onOpenChange={(_, d) => {
+          if (d.open) api.codeBranches(sessionId).then((r) => setList(r.branches)).catch(() => setList([]));
+        }}
+        checkedValues={{ branch: status.branch ? [status.branch] : [] }}
+      >
+        <MenuTrigger disableButtonEnhancement>
+          <Tooltip
+            content={`${status.branch ? `On ${status.branch}` : 'Detached HEAD'}${sync ? ` (${sync})` : ''} · ${n ? `${n} uncommitted ${n === 1 ? 'file' : 'files'}` : 'nothing uncommitted'}`}
+            relationship="description"
+          >
+            <Button appearance="subtle" size="small" icon={<BranchFork16Regular />} className={s.chip}>
+              <span className={s.chipText}>{status.branch ?? 'detached'}</span>
+              {n > 0 && <span className={s.dirty}>&nbsp;· {n}</span>}
+              <ChevronDown12Regular />
+            </Button>
+          </Tooltip>
+        </MenuTrigger>
+        <MenuPopover>
+          <MenuList>
+            <MenuItem icon={<ArrowUpload16Regular />} onClick={onOpenChanges}>
+              Commit, push or open a PR…
+            </MenuItem>
+            <MenuItem icon={<Add16Regular />} onClick={() => setCreating(true)}>
+              New branch…
+            </MenuItem>
+            <MenuDivider />
+            <MenuGroup>
+              <MenuGroupHeader>Switch branch</MenuGroupHeader>
+              {list == null ? (
+                <MenuItem disabled>Reading branches…</MenuItem>
+              ) : (
+                list.slice(0, 15).map((b) => (
+                  <MenuItemRadio key={b} name="branch" value={b} onClick={() => b !== status.branch && void switchTo(b)}>
+                    {b}
+                  </MenuItemRadio>
+                ))
+              )}
+            </MenuGroup>
+          </MenuList>
+        </MenuPopover>
+      </Menu>
+      <Dialog open={creating} onOpenChange={(_, d) => setCreating(d.open)}>
+        <DialogSurface style={{ maxWidth: 420 }}>
+          <DialogBody style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM }}>
+            <Body1Strong>New branch from {status.branch ?? 'HEAD'}</Body1Strong>
+            <form
+              style={{ display: 'flex', gap: tokens.spacingHorizontalS }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!name.trim()) return;
+                setCreating(false);
+                void switchTo(name.trim(), true);
+                setName('');
+              }}
+            >
+              <Input autoFocus style={{ flex: 1 }} value={name} placeholder="feature/my-change" onChange={(_, d) => setName(d.value)} aria-label="Branch name" />
+              <Button type="submit" appearance="primary" disabled={!name.trim()}>
+                Create
+              </Button>
+            </form>
+            <Caption1 className={s.muted}>Uncommitted changes come with you to the new branch.</Caption1>
+          </DialogBody>
+        </DialogSurface>
+      </Dialog>
+    </>
+  );
+}
+
+export function GitActions({
+  sessionId,
+  git,
+  selected,
+  onDone,
+}: {
+  sessionId: string;
+  git: Extract<CodeGitStatus, { repo: true }>;
+  /** Files ticked in the list; none ticked means all of them. */
+  selected: Set<string>;
+  onDone: () => void;
+}) {
+  const s = useStyles();
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState<'commit' | 'push' | 'pr' | null>(null);
+  const [result, setResult] = useState<{ ok: boolean; text: string; url?: string } | null>(null);
+  const [gh, setGh] = useState(false);
+  const [prOpen, setPrOpen] = useState(false);
+  const [prTitle, setPrTitle] = useState('');
+  const [prBody, setPrBody] = useState('');
+  useEffect(() => {
+    api.codeBranches(sessionId).then((r) => setGh(r.gh)).catch(() => setGh(false));
+  }, [sessionId]);
+
+  const act = async (kind: 'commit' | 'push' | 'pr') => {
+    setBusy(kind);
+    setResult(null);
+    try {
+      if (kind === 'commit') {
+        const r = await api.codeCommit(sessionId, message, selected.size ? [...selected] : undefined);
+        setMessage('');
+        setResult({ ok: true, text: `Committed ${r.sha}.` });
+      } else if (kind === 'push') {
+        const r = await api.codePush(sessionId);
+        setResult({ ok: true, text: `Pushed ${r.branch}.` });
+      } else {
+        const r = await api.codePr(sessionId, prTitle, prBody);
+        setPrOpen(false);
+        setResult({ ok: true, text: 'Pull request opened.', url: r.url });
+      }
+      onDone();
+    } catch (e) {
+      setResult({ ok: false, text: codeError(e) });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const count = selected.size || git.files.length;
+  return (
+    <div className={s.commit}>
+      {git.files.length > 0 && (
+        <>
+          <Textarea
+            value={message}
+            onChange={(_, d) => setMessage(d.value)}
+            placeholder="Commit message"
+            aria-label="Commit message"
+            resize="vertical"
+            rows={2}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && message.trim()) {
+                e.preventDefault();
+                void act('commit');
+              }
+            }}
+          />
+        </>
+      )}
+      <div className={s.commitRow}>
+        {git.files.length > 0 && (
+          <Button appearance="primary" icon={busy === 'commit' ? <GooSpinner size="tiny" /> : <Checkmark16Regular />} disabled={!message.trim() || busy !== null} onClick={() => void act('commit')}>
+            Commit {selected.size ? `${count} ${count === 1 ? 'file' : 'files'}` : 'all'}
+          </Button>
+        )}
+        <Button icon={busy === 'push' ? <GooSpinner size="tiny" /> : <ArrowUpload16Regular />} disabled={busy !== null || !git.branch} onClick={() => void act('push')}>
+          Push{git.ahead ? ` ${git.ahead}` : ''}
+        </Button>
+        {gh && (
+          <Button icon={<Open16Regular />} disabled={busy !== null || !git.branch} onClick={() => setPrOpen((o) => !o)}>
+            Open a pull request
+          </Button>
+        )}
+      </div>
+      {prOpen && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS }}>
+          <Input value={prTitle} onChange={(_, d) => setPrTitle(d.value)} placeholder="Pull request title" aria-label="Pull request title" />
+          <Textarea value={prBody} onChange={(_, d) => setPrBody(d.value)} placeholder="What it changes and why (optional)" aria-label="Pull request description" rows={3} />
+          <div className={s.commitRow}>
+            <Button appearance="primary" disabled={!prTitle.trim() || busy !== null} icon={busy === 'pr' ? <GooSpinner size="tiny" /> : undefined} onClick={() => void act('pr')}>
+              Open it
+            </Button>
+            <Caption1 className={s.muted}>Push the branch first. Uses the GitHub CLI signed in on this PC.</Caption1>
+          </div>
+        </div>
+      )}
+      {result && (
+        <Caption1 className={result.ok ? s.ok : s.bad} role="status">
+          {result.text}{' '}
+          {result.url && (
+            <a href={result.url} target="_blank" rel="noreferrer">
+              {result.url}
+            </a>
+          )}
+        </Caption1>
+      )}
+    </div>
+  );
+}
+
+export function FileCheck({ path, selected, onToggle }: { path: string; selected: Set<string>; onToggle: (p: string) => void }) {
+  return <Checkbox size="medium" checked={selected.has(path)} onChange={() => onToggle(path)} aria-label={`Include ${path} in the commit`} />;
+}

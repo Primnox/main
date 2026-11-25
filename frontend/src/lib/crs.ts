@@ -685,7 +685,18 @@ export type CodeSessionRow = {
   updated_at: number;
   pinned_at?: number | null;
   turn_count: number;
+  /** coding/sessions.py MODES. */
+  mode?: CodeMode;
 };
+
+/** How a Code session works: edits approved first, edits applied, or read-only planning. */
+export type CodeMode = 'ask' | 'edits' | 'plan';
+
+/** A folder worked in before (coding/sessions.py::recent_projects). */
+export type CodeProject = { folder: string; updated_at: number; sessions: number };
+
+const postJson = (url: string, body: unknown = {}) =>
+  fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(json);
 
 /** GET /code/sessions/{id}/git — coding/project.py::git_status. */
 export type CodeGitStatus =
@@ -1109,7 +1120,12 @@ export const api = {
 
   /* The Code tab (backend primnox2/coding): conversations bound to a project
      folder, where the code_* tools read, edit and run in that folder. */
-  codeSessions: (): Promise<{ sessions: CodeSessionRow[]; recent_folders: string[]; editors?: { vscode: boolean } }> =>
+  codeSessions: (): Promise<{
+    sessions: CodeSessionRow[];
+    recent_folders: string[];
+    projects?: CodeProject[];
+    editors?: { vscode: boolean };
+  }> =>
     fetch(`${API}/code/sessions`).then(json),
   codeGit: (id: string): Promise<CodeGitStatus> => fetch(`${API}/code/sessions/${id}/git`).then(json),
   codeGitDiff: (id: string, path: string): Promise<{ path: string; diff: string; binary: boolean; too_large?: boolean }> =>
@@ -1120,11 +1136,42 @@ export const api = {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ target }),
     }).then(json),
-  createCodeSession: (folder: string): Promise<CodeSessionRow> =>
-    fetch(`${API}/code/sessions`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ folder }),
+  createCodeSession: (
+    folder: string,
+    opts: { mode?: CodeMode; worktree?: boolean; worktreeName?: string } = {},
+  ): Promise<CodeSessionRow> =>
+    postJson(`${API}/code/sessions`, {
+      folder,
+      mode: opts.mode,
+      worktree: opts.worktree || undefined,
+      worktree_name: opts.worktreeName,
+    }),
+  setCodeMode: (id: string, mode: CodeMode): Promise<{ id: string; mode: CodeMode }> =>
+    fetch(`${API}/code/sessions/${id}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode }),
     }).then(json),
+  /* Files in the folder for quick open and @-mentions, and one file's text. */
+  codeFiles: (id: string, q: string, limit = 50): Promise<{ files: string[]; truncated: boolean }> =>
+    fetch(`${API}/code/sessions/${id}/files?q=${encodeURIComponent(q)}&limit=${limit}`).then(json),
+  codeFile: (id: string, path: string): Promise<{ path: string; text: string; binary: boolean; too_large?: boolean; size: number }> =>
+    fetch(`${API}/code/sessions/${id}/file?path=${encodeURIComponent(path)}`).then(json),
+  codeInstructions: (id: string): Promise<{ file: string | null; candidates: string[] }> =>
+    fetch(`${API}/code/sessions/${id}/instructions`).then(json),
+  /* Git the person starts from the Changes panel. */
+  codeBranches: (id: string): Promise<{ branches: string[]; current: string | null; gh: boolean; git: boolean }> =>
+    fetch(`${API}/code/sessions/${id}/git/branches`).then(json),
+  codeCheckout: (id: string, branch: string, create = false): Promise<{ ok: boolean; branch: string }> =>
+    postJson(`${API}/code/sessions/${id}/git/checkout`, { branch, create }),
+  codeCommit: (id: string, message: string, paths?: string[]): Promise<{ ok: boolean; sha: string; output: string }> =>
+    postJson(`${API}/code/sessions/${id}/git/commit`, { message, paths }),
+  codePush: (id: string): Promise<{ ok: boolean; branch: string; output: string }> =>
+    postJson(`${API}/code/sessions/${id}/git/push`),
+  codePr: (id: string, title: string, body: string, draft = false): Promise<{ ok: boolean; url: string; output: string }> =>
+    postJson(`${API}/code/sessions/${id}/git/pr`, { title, body, draft }),
+  /* A command the person runs themselves in the folder (the terminal pane). */
+  codeTerminal: (id: string, command: string): Promise<{ exit_code: number | null; output: string; secs: number; timed_out: boolean }> =>
+    postJson(`${API}/code/sessions/${id}/terminal`, { command }),
   /* Opens the native folder dialog on this machine; null when cancelled. */
   pickCodeFolder: (): Promise<{ folder: string | null }> =>
     fetch(`${API}/code/pick-folder`, { method: 'POST' }).then(json),
