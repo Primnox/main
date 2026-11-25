@@ -82,3 +82,6 @@ uiautomation; sys_platform == "win32"
 comtypes; sys_platform == "win32"
 Pillow
 mss
+
+# The Code tab's interactive terminal (coding/pty.py), Windows only.
+pywinpty>=2.0; sys_platform == "win32"

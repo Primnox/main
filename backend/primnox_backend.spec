@@ -75,6 +75,18 @@ for pkg in ("transformers", "tokenizers", "sentencepiece", "safetensors"):
     binaries += pkg_binaries
     hiddenimports += pkg_hidden
 
+# pywinpty: the Code tab's terminal (coding/pty.py). It carries the native
+# pseudo-console bindings, and it is imported lazily, so it is named here. A
+# build machine without it still builds; the terminal falls back to one
+# command at a time.
+try:
+    pkg_datas, pkg_binaries, pkg_hidden = collect_all("winpty")
+    datas += pkg_datas
+    binaries += pkg_binaries
+    hiddenimports += pkg_hidden
+except Exception:
+    pass
+
 # uvicorn/fastapi resolve their loop, protocol and lifespan implementations by
 # string at runtime — `uvicorn[standard]` in requirements.txt is what makes
 # these importable, and static analysis cannot see any of them.

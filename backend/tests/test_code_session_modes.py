@@ -215,3 +215,39 @@ def test_fork_copies_the_conversation_up_to_a_request(folder):
     assert sessions.command_rules(fork["id"]) == ["npm test"]
     assert len([r for r in db.connect().execute("SELECT 1 FROM turns WHERE conversation_id = ?",
                                                 (sessions.fork(row["id"])["id"],))]) == 2
+
+
+# ── The terminal ─────────────────────────────────────────────────────────────
+def test_terminal_websocket_runs_powershell_and_checks_origin(folder):
+    pytest.importorskip("winpty")
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from starlette.websockets import WebSocketDisconnect
+
+    from primnox2.coding import pty
+    from primnox2.coding.routes import router
+
+    app = FastAPI()
+    app.include_router(router)
+    row = sessions.create(str(folder))
+    client = TestClient(app)
+    url = f"/code/sessions/{row['id']}/pty?cols=100&rows=20"
+    for bad in ({}, {"origin": "https://evil.example"}, {"origin": "primnox-cli://localhost"}):
+        with pytest.raises(WebSocketDisconnect):
+            with client.websocket_connect(url, headers=bad) as ws:
+                ws.receive_json()
+    try:
+        with client.websocket_connect(url, headers={"origin": "http://localhost:5173"}) as ws:
+            ws.send_json({"type": "input", "data": "Write-Output ('pty' + 'ok')\r"})
+            seen = ""
+            for _ in range(400):
+                msg = ws.receive_json()
+                seen += msg.get("data", "")
+                if "ptyok" in seen:
+                    break
+            assert "ptyok" in seen
+        # The pane closed; the terminal is still there, with what it printed.
+        with client.websocket_connect(url, headers={"origin": "http://localhost:5173"}) as ws:
+            assert "ptyok" in ws.receive_json()["data"]
+    finally:
+        pty.close(row["id"])

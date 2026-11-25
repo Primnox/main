@@ -68,6 +68,7 @@ import {
 } from '../code/CodeParts';
 import { CodeComposer, type ComposerHandle } from '../code/CodeComposer';
 import { StartScreen } from '../code/StartScreen';
+import { XtermPane } from '../code/XtermPane';
 import {
   BrowserPane,
   COMPACT_PROMPT,
@@ -646,6 +647,12 @@ function Session({
   const [tasksOpen, setTasksOpen] = useState(false);
   const [termOpen, setTermOpen] = useState(false);
   const [termEntries, setTermEntries] = useState<TermEntry[]>([]);
+  /* The real terminal where the machine can run one; the command runner otherwise. */
+  const [pty, setPty] = useState<boolean | null>(null);
+  const [ptyUrls, setPtyUrls] = useState<string[]>([]);
+  useEffect(() => {
+    api.codeTerminalSupport().then((r) => setPty(r.pty)).catch(() => setPty(false));
+  }, []);
   const [quickOpen, setQuickOpen] = useState(false);
   const [preview, setPreview] = useState<{ path: string; line?: number } | null>(null);
   const [browserOpen, setBrowserOpen] = useState(false);
@@ -661,8 +668,8 @@ function Session({
     api.codeCheckpoints(session.id).then((r) => setRewindable(new Set(r.turns))).catch(() => undefined);
   }, [session.id, settled]);
   const urls = useMemo(
-    () => localUrlsIn(turns, termEntries.map((e) => e.output ?? '')),
-    [turns, termEntries],
+    () => localUrlsIn(turns, [...termEntries.map((e) => e.output ?? ''), ...ptyUrls]),
+    [turns, termEntries, ptyUrls],
   );
   /* Tasks and the browser share the right side: one at a time. */
   const showTasks = (open: boolean) => {
@@ -1001,7 +1008,16 @@ function Session({
           </div>
         </div>
 
-        {termOpen && (
+        {termOpen && pty && (
+          <XtermPane
+            sessionId={session.id}
+            folder={session.folder}
+            onClose={() => setTermOpen(false)}
+            onSendToChat={(text) => composer.current?.insert(text)}
+            onLocalUrl={(u) => setPtyUrls((list) => (list.includes(u) ? list : [...list, u].slice(-6)))}
+          />
+        )}
+        {termOpen && pty === false && (
           <TerminalPane
             sessionId={session.id}
             folder={session.folder}

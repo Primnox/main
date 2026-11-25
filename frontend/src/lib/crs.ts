@@ -1183,6 +1183,8 @@ export const api = {
   codeFork: (id: string, turnId?: string): Promise<CodeSessionRow> => postJson(`${API}/code/sessions/${id}/fork`, { turn_id: turnId }),
   codeOpenFile: (id: string, path: string, line?: number): Promise<{ ok: boolean }> =>
     postJson(`${API}/code/sessions/${id}/open-file`, { path, line }),
+  /* Whether the real terminal (pseudo-console) works on this machine. */
+  codeTerminalSupport: (): Promise<{ pty: boolean }> => fetch(`${API}/code/terminal`).then(json),
   /* A command the person runs themselves in the folder (the terminal pane). */
   codeTerminal: (id: string, command: string): Promise<{ exit_code: number | null; output: string; secs: number; timed_out: boolean }> =>
     postJson(`${API}/code/sessions/${id}/terminal`, { command }),

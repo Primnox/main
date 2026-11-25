@@ -6,7 +6,7 @@ import json
 import subprocess
 import sys
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 
 from . import project, sessions
@@ -320,3 +320,85 @@ async def fork_session(conversation_id: str, request: Request) -> dict:
         return await run_in_threadpool(sessions.fork, conversation_id, body.get("turn_id") or None)
     except sessions.FolderError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.websocket("/code/sessions/{conversation_id}/pty")
+async def session_pty(ws: WebSocket, conversation_id: str) -> None:
+    """The session's terminal (coding/pty.py), as a websocket.
+
+    Client → server: {"type": "input", "data"}, {"type": "resize", "cols", "rows"},
+    {"type": "restart"}. Server → client: {"type": "output", "data"} (the first
+    carries the scrollback), {"type": "exit"}, {"type": "error", "message"}.
+
+    The origin is checked as /ws checks it (app.py): HTTP middleware does not
+    run for a websocket upgrade, and this one is a shell. The terminal client
+    (primnox-cli) has its own and does not get this one."""
+    import asyncio
+    import json as _json
+
+    from ..app import _CLI_ORIGINS, ALLOWED_ORIGINS
+    from . import pty
+
+    origin = ws.headers.get("origin")
+    folder = sessions.folder_for(conversation_id)
+    if origin not in ALLOWED_ORIGINS or origin in _CLI_ORIGINS or folder is None:
+        await ws.close(code=1008)
+        return
+    await ws.accept()
+
+    def _size(name: str, default: int) -> int:
+        try:
+            return int(ws.query_params.get(name) or default)
+        except ValueError:
+            return default
+
+    try:
+        term = await run_in_threadpool(pty.get, conversation_id, folder, _size("cols", 100), _size("rows", 24))
+    except (pty.Unavailable, OSError) as exc:
+        await ws.send_json({"type": "error", "message": str(exc)})
+        await ws.close()
+        return
+
+    loop = asyncio.get_running_loop()
+    queue: asyncio.Queue = asyncio.Queue()
+    current = {"term": term}
+    backlog = term.attach(loop, queue)
+    if backlog:
+        await ws.send_json({"type": "output", "data": backlog})
+    if term.exited:
+        await ws.send_json({"type": "exit"})
+
+    async def pump() -> None:
+        while True:
+            kind, data = await queue.get()
+            await ws.send_json({"type": kind, **({"data": data} if data else {})})
+
+    sender = asyncio.create_task(pump())
+    try:
+        while True:
+            msg = _json.loads(await ws.receive_text())
+            kind = msg.get("type")
+            if kind == "input":
+                current["term"].write(str(msg.get("data") or ""))
+            elif kind == "resize":
+                current["term"].resize(int(msg.get("cols") or 0), int(msg.get("rows") or 0))
+            elif kind == "restart":
+                current["term"].detach(queue)
+                current["term"] = await run_in_threadpool(
+                    pty.get, conversation_id, folder, int(msg.get("cols") or 100), int(msg.get("rows") or 24), True)
+                current["term"].attach(loop, queue)
+    except (WebSocketDisconnect, ValueError, RuntimeError):
+        pass
+    finally:
+        sender.cancel()
+        current["term"].detach(queue)
+
+
+@router.get("/code/terminal")
+async def terminal_support() -> dict:
+    """Whether this machine can run the real terminal (pywinpty)."""
+    try:
+        import winpty  # type: ignore[import-not-found]  # noqa: F401
+        return {"pty": True}
+    except ImportError:
+        return {"pty": False}
