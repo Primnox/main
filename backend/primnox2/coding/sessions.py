@@ -141,12 +141,18 @@ def recent_projects(limit: int = 8) -> list[dict]:
 # shell, keeps asking: "npm test; Remove-Item -Recurse ~" must never ride on a
 # rule for "npm test".
 _CHAINING = re.compile(r"[;&|<>`\n\r]|\$\(|\$\{|@\(")
-# An interpreter given code inline runs whatever the code says, so a rule for
-# it is the exact command, never its first words.
-_INLINE_CODE = {("python", "-c"), ("python3", "-c"), ("py", "-c"), ("node", "-e"), ("node", "--eval"),
-                ("powershell", "-command"), ("powershell", "-c"), ("pwsh", "-command"), ("pwsh", "-c"),
-                ("cmd", "/c"), ("bash", "-c"), ("sh", "-c"), ("deno", "eval"), ("ruby", "-e"), ("perl", "-e")}
-_NEVER = {"iex", "invoke-expression", "start-process", "remove-item", "rm", "del", "rmdir", "rd", "format"}
+# A shell runs whatever its arguments say (-Command, -EncodedCommand and its
+# abbreviation -e, /c, /k), so a rule for one is the exact command.
+_SHELLS = {"powershell", "pwsh", "cmd", "bash", "sh", "wsl", "zsh"}
+# An interpreter does too when handed code inline (python -c, node -p,
+# node --eval, ruby -e…): any flag first means the exact command. Running a
+# file or a module is narrower, and the rule names it: "python -m pytest",
+# never "python -m".
+_INTERPRETERS = {"python", "python3", "py", "node", "deno", "bun", "ruby", "perl", "php", "lua"}
+# Runners whose next word is the thing run: "npm run dev", not "npm run".
+_RUNNERS = {"run", "exec", "x", "dlx", "script"}
+_NEVER = {"iex", "invoke-expression", "start-process", "remove-item", "rm", "del", "rmdir", "rd", "format",
+          "invoke-command", "icm", "saps", "start"}
 
 
 def rule_for(command: str) -> str | None:
@@ -155,11 +161,20 @@ def rule_for(command: str) -> str | None:
     if not text or _CHAINING.search(text):
         return None
     words = text.split(" ")
-    head = words[0].lower().removesuffix(".exe")
+    # A full path to the program is the program: C:\Python311\python.exe is python.
+    head = re.split(r"[\\/]", words[0])[-1].lower().removesuffix(".exe")
     if head in _NEVER:
         return None
-    if len(words) > 1 and (head, words[1].lower()) in _INLINE_CODE:
+    if head in _SHELLS:
         return text
+    if head in _INTERPRETERS and len(words) > 1:
+        if words[1] == "-m" and len(words) > 2:
+            return " ".join(words[:3])
+        if words[1].startswith(("-", "/")):
+            return text
+        return " ".join(words[:2])
+    if len(words) > 2 and (words[1].startswith("-") or words[1].lower() in _RUNNERS):
+        return " ".join(words[:3])
     return " ".join(words[:2])
 
 

@@ -251,3 +251,17 @@ def test_terminal_websocket_runs_powershell_and_checks_origin(folder):
             assert "ptyok" in ws.receive_json()["data"]
     finally:
         pty.close(row["id"])
+
+
+def test_rules_never_widen_to_running_any_code():
+    # Each would have become a rule that runs anything after it.
+    assert sessions.rule_for("python -m pytest -q") == "python -m pytest"
+    assert sessions.rule_for("powershell -e ZQBjAGgAbwA=") == "powershell -e ZQBjAGgAbwA="
+    assert sessions.rule_for("pwsh -EncodedCommand ZQA=") == "pwsh -EncodedCommand ZQA="
+    assert sessions.rule_for("cmd /k calc") == "cmd /k calc"
+    assert sessions.rule_for('node -p "1"') == 'node -p "1"'
+    assert sessions.rule_for('C:\Python311\python.exe -c "print(1)"') == 'C:\Python311\python.exe -c "print(1)"'
+    assert sessions.rule_for("npm run dev") == "npm run dev"
+    assert sessions.rule_for("Start-Process calc") is None
+    assert sessions._matches("python -m pytest", "python -m pytest tests/x.py")
+    assert not sessions._matches("python -m pytest", "python -m pip install evil")

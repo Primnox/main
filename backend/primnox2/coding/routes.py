@@ -54,6 +54,9 @@ async def create_code_session(request: Request) -> dict:
     except sessions.FolderError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     except project.GitError as exc:
+        if "not a git repository" in str(exc).lower():
+            raise HTTPException(status_code=400, detail="This folder isn't a git repository, so it can't have a "
+                                "worktree. Turn off “Use a new worktree”, or run git init in it first.")
         raise HTTPException(status_code=400, detail=f"Couldn't make a worktree: {exc}")
 
 

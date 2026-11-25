@@ -193,31 +193,52 @@ MAX_INDEX = 20_000
 MAX_PREVIEW_BYTES = 400_000
 
 
+# Walking a large repository takes most of a second, and quick open asks on
+# every keystroke. The folder's file list is kept this long, so typing filters
+# it in memory; a file made a moment ago shows up once it expires.
+INDEX_TTL_S = 15.0
+_index: dict[str, tuple[float, list[str], bool]] = {}
+
+
+def _files_of(root: Path) -> tuple[list[str], bool]:
+    key = str(root)
+    hit = _index.get(key)
+    if hit and time.monotonic() - hit[0] < INDEX_TTL_S:
+        return hit[1], hit[2]
+    from .tools import SKIP_DIRS
+    rels: list[str] = []
+    truncated = False
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.startswith("."))
+        for name in filenames:
+            if len(rels) >= MAX_INDEX:
+                truncated = True
+                break
+            rels.append((Path(dirpath) / name).relative_to(root).as_posix())
+        if truncated:
+            break
+    if len(_index) > 32:
+        _index.clear()
+    _index[key] = (time.monotonic(), rels, truncated)
+    return rels, truncated
+
+
 def list_files(folder: Path, query: str = "", limit: int = 50) -> dict:
     """Files of the folder whose path matches `query` (in order, not
     necessarily together: "cvw" finds CodeView.tsx), best first.
 
     The same folders the code tools skip are skipped here, so what can be
     mentioned is what Primnox would read."""
-    from .tools import SKIP_DIRS
     q = query.strip().lower().replace("\\", "/")
-    root = folder.resolve()
+    rels, truncated = _files_of(folder.resolve())
     found: list[tuple[float, str]] = []
-    seen = 0
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.startswith("."))
-        for name in filenames:
-            seen += 1
-            if seen > MAX_INDEX:
-                break
-            rel = (Path(dirpath) / name).relative_to(root).as_posix()
-            score = _match(q, rel.lower(), name.lower()) if q else -rel.count("/")
-            if score is not None:
-                found.append((score, rel))
-        if seen > MAX_INDEX:
-            break
+    for rel in rels:
+        low = rel.lower()
+        score = _match(q, low, low.rsplit("/", 1)[-1]) if q else -rel.count("/")
+        if score is not None:
+            found.append((score, rel))
     found.sort(key=lambda t: (-t[0], len(t[1]), t[1]))
-    return {"files": [r for _, r in found[:limit]], "truncated": seen > MAX_INDEX}
+    return {"files": [r for _, r in found[:limit]], "truncated": truncated}
 
 
 def _match(q: str, rel: str, name: str) -> float | None:
