@@ -947,3 +947,14 @@ CREATE TABLE IF NOT EXISTS code_sessions (
     folder          TEXT    NOT NULL,
     created_at      INTEGER NOT NULL
 );
+
+-- How Study offers have gone in one chat (study/chat_offers.py). `pending_turn`
+-- is the turn whose "Open as a lesson" is still unanswered; the next offer made
+-- while it is still unanswered counts it as turned down. After three in a row
+-- the chat stops offering. A pure table addition, like code_sessions.
+CREATE TABLE IF NOT EXISTS study_chat_offers (
+    conversation_id TEXT    PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
+    declines        INTEGER NOT NULL DEFAULT 0,
+    pending_turn    TEXT,
+    updated_at      INTEGER NOT NULL
+);
