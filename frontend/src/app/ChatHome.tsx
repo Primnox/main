@@ -196,6 +196,27 @@ export function ChatHome({
     <div className={styles.root} ref={rootRef}>
       <div className={mergeClasses(styles.column, narrow && styles.columnNarrow)}>
         <div className={mergeClasses(styles.hero, narrow && styles.heroNarrow)}>
+          {/* The Primnox drop: the app's presence, resting and breathing. The
+              same drop gathers and ripples in the loaders. Decorative. */}
+          {!narrow && (
+            <div className="pnx-pdrop-wrap" aria-hidden="true">
+              <span className="pnx-pdrop-glow" />
+              <div className="pnx-pdrop" style={{ filter: 'url(#pnx-pdrop-goo)' }}>
+                <i className="sat a" />
+                <i className="core" />
+                <i className="sat b" />
+              </div>
+              <svg width="0" height="0" style={{ position: 'absolute' }} focusable="false">
+                <defs>
+                  <filter id="pnx-pdrop-goo" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b" />
+                    <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="m" />
+                    <feComposite in="SourceGraphic" in2="m" operator="atop" />
+                  </filter>
+                </defs>
+              </svg>
+            </div>
+          )}
           <h1 className={mergeClasses(styles.title, narrow && styles.titleNarrow)}>
             {greeting()}
             {name ? (
@@ -212,7 +233,7 @@ export function ChatHome({
 
         <div className={mergeClasses(styles.suggestions, narrow && styles.suggestionsNarrow)}>
           {SUGGESTIONS.map((s) => (
-            <button key={s.id} type="button" className={mergeClasses(styles.card, narrow && styles.cardNarrow)} disabled={disabled} onClick={() => onPickSuggestion(s.prompt)}>
+            <button key={s.id} type="button" className={mergeClasses('pnx-glass', 'pnx-sheen', styles.card, narrow && styles.cardNarrow)} disabled={disabled} onClick={() => onPickSuggestion(s.prompt)}>
               <span className={mergeClasses(styles.cardIcon, styles[s.tone])}>{s.icon}</span>
               <span className={styles.cardText}>
                 <span className={styles.cardLabel}>{s.label}</span>

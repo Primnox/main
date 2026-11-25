@@ -52,6 +52,7 @@ import {
   UpdateDropIcon,
   WaveBar,
   TurnLoader,
+  LiquidSelection,
   HostContext,
   IconButton,
   ListSkeleton,
@@ -208,6 +209,7 @@ const CASES: [string, ReactElement][] = [
   ['ReadyChip', <>{(['sandbox', 'memory', 'provider', 'model-download', 'backup'] as const).map((k) => <ReadyChip key={k} kind={k} label="Getting ready" />)}</>],
   ['UpdateDropIcon', <UpdateDropIcon />],
   ['WaveBar', <><WaveBar percent={40} label="Downloading" /><WaveBar percent={null} label="Downloading" /></>],
+  ['LiquidSelection', <div><button aria-current="page">Library</button><LiquidSelection selector='[aria-current="page"]' watch="library" /></div>],
   ['TurnLoader', <>{['queued', 'building_context', 'thinking', 'tool_running', 'streaming'].map((s) => <TurnLoader key={s} status={s} />)}</>],
   ['MenuItem', <MenuItem icon={null} onClick={vi.fn()}>Rename</MenuItem>],
   [

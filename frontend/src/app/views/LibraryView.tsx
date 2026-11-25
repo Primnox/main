@@ -241,7 +241,7 @@ export function LibraryView() {
             Re-read old files
           </Button>
         </Tooltip>
-        <Button className={uploading ? busyButtonClass('transfer', true) : 'pnx-jelly'}
+        <Button className={uploading ? busyButtonClass('transfer', true) : 'pnx-jelly pnx-drop'}
           appearance="primary"
           icon={<ArrowUploadRegular />}
           disabled={uploading}

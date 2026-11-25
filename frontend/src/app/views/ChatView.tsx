@@ -789,7 +789,7 @@ export function ChatView({
 
   const composer = (
     <div className={mergeClasses(styles.composerWrap, narrow && styles.composerWrapNarrow, isHome && styles.composerWrapHome)}>
-      <div className={mergeClasses(styles.composer, isHome && styles.composerHome)}>
+      <div className={mergeClasses('pnx-composer', styles.composer, isHome && styles.composerHome)}>
         {paletteOpen && (
           <CommandPalette
             id={paletteId}
@@ -978,7 +978,7 @@ export function ChatView({
           {state.turns.map((t) => (
             <div key={t.id} className={mergeClasses('pnx-turn', styles.turn)}>
               <div className={styles.userRow}>
-                <div className={mergeClasses(styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
+                <div className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
                   <span className={styles.speaker}>You:</span>
                   <Body1 className={styles.userText} dir="auto">
                     {t.userText}
@@ -1025,11 +1025,16 @@ export function ChatView({
                       You, while it worked: “{n.text}” · {NOTE_FATE[n.status] ?? n.status}
                     </Caption1>
                   ))}
-                  {t.toolCalls
-                    .filter((c) => !COMPUTER_TOOLS.has(c.name))
-                    .map((c, i) => (
-                      <ToolCallRow key={`${c.name}-${i}`} call={c} />
-                    ))}
+                  {/* The steps hang on a thin liquid thread (fluid-surfaces.css). */}
+                  {t.toolCalls.some((c) => !COMPUTER_TOOLS.has(c.name)) && (
+                    <div className="pnx-thread">
+                      {t.toolCalls
+                        .filter((c) => !COMPUTER_TOOLS.has(c.name))
+                        .map((c, i) => (
+                          <ToolCallRow key={`${c.name}-${i}`} call={c} />
+                        ))}
+                    </div>
+                  )}
                   {t.executions.map((x) => (
                     <ExecutionRun
                       key={x.id}

@@ -9,6 +9,7 @@ import {
   Subtitle2,
   Tooltip,
   makeStyles,
+  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, DismissRegular, PanelLeftExpand20Regular } from '@fluentui/react-icons';
@@ -427,7 +428,7 @@ function Shell() {
           </>
         )}
 
-        <main className={styles.main}>
+        <main className={mergeClasses(styles.main, 'pnx-aurora')}>
           {railHidden && (settingsOpen || activeView !== 'chats' || !state.id) && (
             <div className={styles.appBar}>
               <Tooltip content="Show sidebar" relationship="label">

@@ -42,6 +42,7 @@ import {
   SettingsRegular,
   bundleIcon,
 } from '@fluentui/react-icons';
+import { LiquidSelection } from './LiquidSelection';
 import { PrimnoxMark } from './PrimnoxMark';
 
 /* The left shell: destinations + actions + user row. Recents (pinned, folders,
@@ -183,6 +184,8 @@ const useStyles = makeStyles({
   footerCollapsed: { alignItems: 'center', paddingLeft: 0, paddingRight: 0 },
 });
 
+const SELECTED = '.fui-NavItem[aria-current="page"]';
+
 export function FluentRail({
   activeView,
   onNavigate,
@@ -234,7 +237,7 @@ export function FluentRail({
       <NavDrawer
         type="inline"
         open
-        className={mergeClasses(styles.drawer, styles.drawerCollapsed)}
+        className={mergeClasses('pnx-rail', styles.drawer, styles.drawerCollapsed)}
         selectedValue={activeView}
         onNavItemSelect={(_, data) => onNavigate(data.value as RailView)}
       >
@@ -248,6 +251,7 @@ export function FluentRail({
           )}
         </NavDrawerHeader>
         <NavDrawerBody>
+          <LiquidSelection selector={SELECTED} watch={activeView} />
           <div className={styles.collapsedActions}>
             <Tooltip content="New chat" relationship="label">
               <Button appearance="subtle" size="large" icon={<ChatAdd24Regular className={styles.newChatIcon} />} onClick={onNewChat} aria-label="New chat" />
@@ -285,7 +289,7 @@ export function FluentRail({
     <NavDrawer
       type="inline"
       open
-      className={styles.drawer}
+      className={mergeClasses('pnx-rail', styles.drawer)}
       selectedValue={activeView}
       onNavItemSelect={(_, data) => onNavigate(data.value as RailView)}
     >
@@ -301,6 +305,8 @@ export function FluentRail({
       </NavDrawerHeader>
 
       <NavDrawerBody>
+        {/* N1: one liquid blob under the selected place, stretching to the next. */}
+        <LiquidSelection selector={SELECTED} watch={activeView} />
         <div className={styles.actions}>
           <Button
             appearance="subtle"

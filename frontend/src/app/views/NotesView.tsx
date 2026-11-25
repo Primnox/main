@@ -187,7 +187,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
         <div className={styles.listHeader}>
           <div className={styles.titleRow}>
             <Title2>Notes</Title2>
-            <Button className="pnx-jelly" appearance="primary" size="small" icon={<AddRegular />} onClick={newNote}>
+            <Button className="pnx-jelly pnx-drop" appearance="primary" size="small" icon={<AddRegular />} onClick={newNote}>
               New note
             </Button>
           </div>
@@ -300,7 +300,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
               <DocumentTextRegular fontSize={32} />
               <Text weight="semibold">Nothing written yet</Text>
               <Body1>Start a note, or ask Primnox to draft something — an essay, a proposal, a script — and it will appear here.</Body1>
-              <Button className="pnx-jelly" appearance="primary" icon={<AddRegular />} onClick={newNote}>
+              <Button className="pnx-jelly pnx-drop" appearance="primary" icon={<AddRegular />} onClick={newNote}>
                 New note
               </Button>
             </div>

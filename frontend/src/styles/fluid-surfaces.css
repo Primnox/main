@@ -1,0 +1,190 @@
+/* Fluid surfaces: the screens' half of the fluid look the user picked from the
+ * screens sample (artifact PopEkJzFx9m7Ba2DEHyjBZ, defaults N1 K1 D1). The
+ * loaders' half is packages/ui/src/components/fluid-loaders.css.
+ *
+ *  - Glass: planes get a faint top-lit gradient and a hairline edge, so the
+ *    near-black layers read as depth instead of flat grey boxes.
+ *  - Aurora: two slow, blurred pools of the brand colour across the top of
+ *    the main area.
+ *  - The rail floats inside the window as its own plane, and its selection is
+ *    one liquid blob (LiquidSelection in packages/ui).
+ *  - Main actions are glossy drops; Send swells into one when there is text.
+ *  - A reply's steps hang on a thin liquid thread.
+ *
+ * Colours are Fluent's tokens (FluentProvider sets them as CSS variables), so
+ * light and dark both follow. Classes are added by the components; nothing
+ * here restyles Fluent globally. All motion stops for reduced motion. */
+
+:root {
+  --pnx-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+  --pnx-edge: rgba(255, 255, 255, 0.07);
+  --pnx-lit: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --pnx-brand-soft: color-mix(in srgb, var(--colorBrandForeground1, #8e95e1) 14%, transparent);
+  --pnx-brand-softer: color-mix(in srgb, var(--colorBrandForeground1, #8e95e1) 7%, transparent);
+}
+/* Light: the same idea, as frosted white. data-theme is set by the app's theme switch. */
+[data-pnx-mode='light'] {
+  --pnx-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.65));
+  --pnx-edge: rgba(20, 20, 40, 0.08);
+  --pnx-lit: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.pnx-glass {
+  background-image: var(--pnx-glass) !important;
+  border-color: var(--pnx-edge) !important;
+  box-shadow: var(--pnx-lit), 0 18px 40px -28px rgba(0, 0, 0, 0.6);
+}
+
+/* ── Aurora ─────────────────────────────────────────────────────────────── */
+.pnx-aurora { position: relative; isolation: isolate; overflow: hidden; }
+.pnx-aurora::before,
+.pnx-aurora::after {
+  content: "";
+  position: absolute;
+  top: -170px;
+  width: 560px;
+  height: 320px;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.5;
+}
+.pnx-aurora::before { left: 6%; background: color-mix(in srgb, var(--colorBrandBackground, #676ca3) 60%, transparent); animation: pnx-aur-a 18s ease-in-out infinite; }
+.pnx-aurora::after { right: 2%; background: color-mix(in srgb, var(--colorPaletteLavenderForeground2, #c2c4ef) 28%, transparent); animation: pnx-aur-b 22s ease-in-out infinite; }
+@keyframes pnx-aur-a { 50% { transform: translate(120px, 30px) scale(1.15, 0.9); } }
+@keyframes pnx-aur-b { 50% { transform: translate(-140px, 20px) scale(0.9, 1.1); } }
+
+/* ── The rail: floating, with one liquid selection ──────────────────────── */
+.pnx-rail.fui-NavDrawer {
+  margin: 8px 0 8px 8px;
+  height: calc(100% - 16px) !important;
+  border-radius: 18px;
+  border: 1px solid var(--pnx-edge);
+  background-image: var(--pnx-glass);
+  box-shadow: var(--pnx-lit);
+  overflow: hidden;
+}
+.pnx-rail .fui-NavDrawerBody { position: relative; }
+/* Fluent's own selected plate and indicator give way to the blob. */
+/* Items take Fluent's drawer colour as their own background; over the glass
+   that drew a grey box behind every item in light mode. Clear unless hovered. */
+.pnx-rail .fui-NavItem:not(:hover),
+.pnx-rail .fui-NavItem[aria-current='page'] { background-color: transparent; }
+.pnx-rail .fui-NavItem[aria-current='page']::after { opacity: 0; }
+.pnx-rail .fui-NavItem { position: relative; z-index: 1; border-radius: 12px; }
+.pnx-liquid {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--pnx-brand-soft), var(--pnx-brand-softer));
+  box-shadow: inset 2px 0 0 var(--colorBrandForeground1, #8e95e1);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: top 0.42s var(--pnx-ease-spring), height 0.42s var(--pnx-ease-spring), left 0.3s, width 0.3s, opacity 0.2s;
+}
+.pnx-liquid[data-on='true'] { opacity: 1; }
+.pnx-liquid[data-phase='stretch'] { transition: top 0.18s ease-out, height 0.18s ease-out, opacity 0.2s; }
+
+/* ── Drops: main actions, and Send ──────────────────────────────────────── */
+.pnx-drop.fui-Button:not(:disabled):not([aria-disabled='true']) {
+  border-radius: 999px;
+  border-color: transparent;
+  background-image: radial-gradient(120% 140% at 30% 20%, var(--colorBrandForeground1, #8e95e1) 0%, var(--colorBrandBackground, #676ca3) 70%);
+  box-shadow: 0 6px 18px -8px var(--colorBrandBackground, #676ca3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+.pnx-drop.fui-Button:not(:disabled):hover { filter: brightness(1.06); }
+.pnx-send.fui-Button:not(:disabled):not([aria-disabled='true']) {
+  background-image: radial-gradient(120% 120% at 30% 20%, var(--colorBrandForeground1, #8e95e1), var(--colorBrandBackground, #676ca3));
+  border-color: transparent;
+  box-shadow: 0 6px 16px -6px var(--colorBrandBackground, #676ca3);
+  transform: scale(1.08);
+  transition: transform 0.5s var(--pnx-ease-spring), box-shadow 0.3s;
+}
+.pnx-send.fui-Button { transition: transform 0.5s var(--pnx-ease-spring); }
+
+/* ── Composer: a soft drop of a box; focus spreads a ring ───────────────── */
+.pnx-composer {
+  border-radius: 26px !important;
+  border-color: var(--pnx-edge) !important;
+  background-image: var(--pnx-glass);
+  box-shadow: var(--pnx-lit), 0 20px 50px -30px rgba(0, 0, 0, 0.8);
+  transition: border-color 0.3s, box-shadow 0.5s var(--pnx-ease-out);
+}
+.pnx-composer:focus-within {
+  border-color: color-mix(in srgb, var(--colorBrandForeground1, #8e95e1) 55%, transparent) !important;
+  box-shadow: 0 0 0 4px var(--pnx-brand-softer), 0 10px 40px -18px var(--colorBrandBackground, #676ca3);
+}
+
+/* ── Chat: your words in a tinted bubble; steps on a thread ─────────────── */
+.pnx-you {
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--colorBrandBackground, #676ca3) 24%, transparent), transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorBrandForeground1, #8e95e1) 22%, transparent) !important;
+}
+.pnx-thread { position: relative; display: flex; flex-direction: column; gap: 6px; padding-left: 18px; }
+.pnx-thread::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(var(--colorNeutralStroke1, #232329), var(--colorBrandForeground1, #8e95e1));
+}
+.pnx-thread > * { position: relative; }
+.pnx-thread > *::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 14px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--colorBrandBackground, #676ca3);
+  box-shadow: 0 0 0 3px var(--colorNeutralBackground3, #0b0b0d);
+}
+.pnx-thread:has(> :only-child) { padding-left: 0; }
+.pnx-thread:has(> :only-child)::before, .pnx-thread > :only-child::before { display: none; }
+
+/* A question the model asked: lit from its corner. */
+.pnx-ask {
+  background-image: radial-gradient(120% 120% at 0% 0%, var(--pnx-brand-soft), transparent 60%), var(--pnx-glass) !important;
+  border-color: color-mix(in srgb, var(--colorBrandForeground1, #8e95e1) 35%, transparent) !important;
+  box-shadow: var(--pnx-lit), 0 16px 40px -26px var(--colorBrandBackground, #676ca3);
+  border-radius: 18px !important;
+}
+
+/* ── The Primnox drop on Home ───────────────────────────────────────────── */
+.pnx-pdrop-wrap { position: relative; width: 104px; height: 104px; margin: 0 auto 4px; }
+.pnx-pdrop { position: absolute; inset: 0; }
+.pnx-pdrop .core {
+  position: absolute;
+  inset: 17px;
+  border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
+  background: radial-gradient(70% 70% at 34% 28%, #fff 0%, var(--colorPaletteLavenderForeground2, #c2c4ef) 16%, var(--colorBrandForeground1, #8e95e1) 50%, var(--colorBrandBackground, #676ca3) 100%);
+  animation: pnx-pdrop-m 9s ease-in-out infinite, pnx-pdrop-b 4.5s ease-in-out infinite;
+}
+.pnx-pdrop .sat { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--colorBrandForeground1, #8e95e1); }
+.pnx-pdrop .sat.a { left: 2px; top: 22px; animation: pnx-pdrop-sa 7s ease-in-out infinite; }
+.pnx-pdrop .sat.b { right: 0; bottom: 16px; width: 14px; height: 14px; background: var(--colorPaletteLavenderForeground2, #c2c4ef); animation: pnx-pdrop-sb 7s ease-in-out 2.2s infinite; }
+.pnx-pdrop-glow { position: absolute; inset: -32px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--colorBrandForeground1, #8e95e1) 32%, transparent), transparent); filter: blur(14px); animation: pnx-pdrop-b 4.5s ease-in-out infinite; }
+@keyframes pnx-pdrop-m { 0%, 100% { border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%; transform: rotate(0); } 33% { border-radius: 56% 44% 46% 54% / 44% 56% 44% 56%; transform: rotate(40deg); } 66% { border-radius: 44% 56% 58% 42% / 54% 42% 58% 46%; transform: rotate(-30deg); } }
+@keyframes pnx-pdrop-b { 0%, 100% { scale: 1; } 50% { scale: 1.05; } }
+@keyframes pnx-pdrop-sa { 0%, 100% { transform: translate(-4px, -4px) scale(0.8); } 45% { transform: translate(-10px, -8px) scale(1); } 72%, 80% { transform: translate(28px, 20px) scale(0.4); } }
+@keyframes pnx-pdrop-sb { 0%, 100% { transform: translate(6px, 6px) scale(0.9); } 50% { transform: translate(10px, 2px) scale(1); } 76%, 84% { transform: translate(-22px, -16px) scale(0.3); } }
+
+/* Suggestion cards and other cards that lift: a sheen passes over on hover. */
+.pnx-sheen { position: relative; overflow: hidden; isolation: isolate; }
+.pnx-sheen::after { content: ""; position: absolute; inset: -40% -60%; z-index: -1; background: linear-gradient(110deg, transparent 40%, var(--pnx-brand-soft) 50%, transparent 60%); transform: translateX(-70%); transition: transform 0.9s var(--pnx-ease-out); pointer-events: none; }
+.pnx-sheen:hover::after { transform: translateX(70%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pnx-aurora::before, .pnx-aurora::after, .pnx-pdrop *, .pnx-pdrop-glow { animation: none !important; }
+  .pnx-liquid, .pnx-send.fui-Button, .pnx-composer, .pnx-sheen::after { transition: none !important; }
+}

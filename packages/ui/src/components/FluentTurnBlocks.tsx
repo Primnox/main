@@ -11,6 +11,7 @@ import {
   MessageBar,
   MessageBarBody,
   makeStyles,
+  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
 import { QuestionCircleRegular, ShieldCheckmarkRegular } from '@fluentui/react-icons';
@@ -212,7 +213,7 @@ export function QuestionPrompt({
   };
 
   return (
-    <div className={styles.card}>
+    <div className={mergeClasses('pnx-ask', styles.card)}>
       {/* Y2: a drop resting on the card, hopping now and then — your turn, not "busy". */}
       {!busy && <WaitingPip />}
       <div className={styles.cardHead}>

@@ -231,7 +231,7 @@ export function MemoryView() {
             ))}
           </Dropdown>
           <div className={styles.headerSpacer} />
-          <Button className="pnx-jelly" appearance="primary" icon={<AddRegular />} disabled={busy || !draft.trim()} onClick={add}>
+          <Button className="pnx-jelly pnx-drop" appearance="primary" icon={<AddRegular />} disabled={busy || !draft.trim()} onClick={add}>
             Remember
           </Button>
         </div>

@@ -266,7 +266,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
           <Button appearance="outline" onClick={goToday}>
             Today
           </Button>
-          <Button className="pnx-jelly" appearance="primary" icon={<AddRegular />} onClick={() => setEditing({ event: null, day: selected })}>
+          <Button className="pnx-jelly pnx-drop" appearance="primary" icon={<AddRegular />} onClick={() => setEditing({ event: null, day: selected })}>
             New event
           </Button>
         </div>
