@@ -317,6 +317,7 @@ export function ChatView({
   onOpenToolSettings,
   contextOverlay = false,
   onOpenDocument,
+  onOpenLesson,
   notice,
 }: {
   state: ConversationState;
@@ -346,6 +347,8 @@ export function ChatView({
   contextOverlay?: boolean;
   /** Open a document in Notes. */
   onOpenDocument?: (id: string) => void;
+  /** Open Study on a lesson about `topic` (a chat's "Open as a lesson"). */
+  onOpenLesson?: (topic: string) => void;
   /** A message about this window rather than this chat (another chat failed
       to open), shown under the top bar. */
   notice?: React.ReactNode;
@@ -525,6 +528,9 @@ export function ChatView({
   const [copied, setCopied] = useState<string | null>(null);
   const [retryingAll, setRetryingAll] = useState<{ done: number; total: number } | null>(null);
   const [dismissedDrift, setDismissedDrift] = useState<Set<string>>(new Set());
+  // How each turn's Study offer was answered here. An offer only shows on the
+  // latest turn: moving on without opening it counts as a no (study/chat_offers.py).
+  const [studyAnswers, setStudyAnswers] = useState<Record<string, 'opened' | 'declined'>>({});
   useEffect(() => {
     api
       .settings()
@@ -1087,11 +1093,44 @@ export function ChatView({
                     ))
                   )}
 
-                  {(t.notices ?? []).map((n, i) => (
-                    <MessageBar key={`${n.code}-${i}`} intent="info" layout="multiline" className={styles.notice}>
-                      <MessageBarBody>{n.message}</MessageBarBody>
-                    </MessageBar>
-                  ))}
+                  {(t.notices ?? []).map((n, i) => {
+                    // Study, reached from the chat (backend study/chat_offers.py).
+                    if (n.code === 'study_open' || n.code === 'study_offer') {
+                      if (!onOpenLesson || state.incognito) return null;
+                      const answer = studyAnswers[t.id];
+                      if (n.code === 'study_offer' && (answer === 'declined' || t.id !== state.turns[state.turns.length - 1]?.id)) return null;
+                      const opened = n.code === 'study_open' || answer === 'opened';
+                      return (
+                        <MessageBar key={`${n.code}-${i}`} intent="info" layout="multiline" className={styles.notice} data-study-offer={n.code}>
+                          <MessageBarBody>
+                            {opened ? <>“{n.message}” is a lesson in Study.</> : <>This could be a lesson: “{n.message}”.</>}
+                          </MessageBarBody>
+                          <MessageBarActions>
+                            <Button size="small" onClick={() => {
+                              setStudyAnswers((a) => ({ ...a, [t.id]: 'opened' }));
+                              if (state.id) void api.acceptChatOffer(state.id).catch(() => undefined);
+                              onOpenLesson(n.message);
+                            }}>
+                              {opened ? 'Open in Study' : 'Open as a lesson'}
+                            </Button>
+                            {!opened && (
+                              <Button size="small" appearance="transparent" onClick={() => {
+                                setStudyAnswers((a) => ({ ...a, [t.id]: 'declined' }));
+                                if (state.id) void api.declineChatOffer(state.id).catch(() => undefined);
+                              }}>
+                                Not now
+                              </Button>
+                            )}
+                          </MessageBarActions>
+                        </MessageBar>
+                      );
+                    }
+                    return (
+                      <MessageBar key={`${n.code}-${i}`} intent="info" layout="multiline" className={styles.notice}>
+                        <MessageBarBody>{n.message}</MessageBarBody>
+                      </MessageBar>
+                    );
+                  })}
 
                   {/* Non-blocking: the reply above stays as it is. The notice only
                       offers a second try held to the question; once a retry exists

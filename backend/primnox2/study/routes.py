@@ -13,7 +13,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, StrictInt, StrictStr
 
-from . import courses, lessons, material, state
+from . import chat_offers, courses, lessons, material, state
 
 router = APIRouter()
 
@@ -87,6 +87,20 @@ def create_lesson(body: NewLesson) -> dict:
                               course_id=body.course_id)
     except lessons.LessonError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/chat-offers/{conversation_id}/accept")
+def accept_chat_offer(conversation_id: str) -> dict:
+    """The person opened a lesson a chat offered: offers keep coming."""
+    chat_offers.accepted(conversation_id)
+    return {"declines": 0}
+
+
+@router.post("/chat-offers/{conversation_id}/decline")
+def decline_chat_offer(conversation_id: str) -> dict:
+    """"Not now" on a chat's lesson offer. Three in a row and the chat stops offering."""
+    chat_offers.declined(conversation_id)
+    return {"declines": chat_offers.declines(conversation_id)}
 
 
 @router.get("/courses")

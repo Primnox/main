@@ -313,12 +313,33 @@ function Shell() {
 
   // Clicking Study while already in it goes back to the Study home.
   const [studyHome, setStudyHome] = useState(0);
+  // A lesson topic for Study to open as it mounts: a chat that asked to be
+  // taught, or its "Open as a lesson". Cleared once Study has used it.
+  const [studyTopic, setStudyTopic] = useState<string | null>(null);
+  const studyOpened = useRef(new Set<string>());
   const navigate = (view: RailView) => {
     if (view === 'study' && activeView === 'study') setStudyHome((n) => n + 1);
     setSettingsOpen(false);
     setActiveView(view);
     setRailOverlay(false);
   };
+
+  const openLesson = (topic: string) => {
+    setStudyTopic(topic);
+    navigate('study');
+  };
+
+  // "Teach me X" in a chat opens Study straight away; the reply goes on being
+  // written in the chat behind it. Once per turn, and only from the live event.
+  useEffect(() => {
+    if (state.incognito) return;
+    const turn = state.turns.find((t) => t.studyOpen && !studyOpened.current.has(t.id));
+    if (!turn?.studyOpen) return;
+    studyOpened.current.add(turn.id);
+    openLesson(turn.studyOpen);
+    // openLesson only calls setters and navigate.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.turns, state.incognito]);
 
   const goToConversation = (id: string) => {
     navigate('chats');
@@ -500,6 +521,7 @@ function Shell() {
                     setDocumentId(id);
                     navigate('notes');
                   }}
+                  onOpenLesson={openLesson}
                 />
               )}
               {activeView === 'code' && (
@@ -529,6 +551,8 @@ function Shell() {
                   onTitle={setStudyTitle}
                   onSearch={openSearch}
                   homeSignal={studyHome}
+                  startTopic={studyTopic}
+                  onStartTopicUsed={() => setStudyTopic(null)}
                 />}
             </>
           )}

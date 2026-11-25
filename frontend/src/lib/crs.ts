@@ -46,6 +46,7 @@ export { COMPUTER_TOOLS, TERMINAL } from '@primnox/ui';
 /* The four this file itself speaks in — the fold's state, the turns it folds,
    and the two return types below. */
 import type { AssetVersionsData, ConversationState, StudyLesson, StudyStyle, Turn, TurnStatus } from '@primnox/ui';
+import { TERMINAL as TERMINAL_STATUS } from '@primnox/ui';
 
 /** Mirrors v2/task_state.py. `partial` and `unknown` are load-bearing: an
  *  action whose tool died mid-flight is not a failure and not a success, and
@@ -377,6 +378,8 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
       return { ...s, turns: upsert(s.turns, id, t => ({
         ...t,
         notices: [...(t.notices ?? []), { code: e.payload.code, message: e.payload.message }],
+        // Live only: a turn already over (a replay after reconnecting) opens nothing.
+        ...(e.payload.code === 'study_open' && !TERMINAL_STATUS.includes(t.status) ? { studyOpen: String(e.payload.message) } : {}),
       })) };
 
     /* A correction sent mid-turn: announced as pending, then once more as
@@ -1435,6 +1438,12 @@ export const api = {
     fetch(`${API}/lessons`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     }).then(json),
+  /* A chat's "Open as a lesson" (study/chat_offers.py): opened resets the
+     decline count, "Not now" adds one; three in a row and that chat stops offering. */
+  acceptChatOffer: (conversationId: string): Promise<{ declines: number }> =>
+    fetch(`${API}/chat-offers/${encodeURIComponent(conversationId)}/accept`, { method: 'POST' }).then(json),
+  declineChatOffer: (conversationId: string): Promise<{ declines: number }> =>
+    fetch(`${API}/chat-offers/${encodeURIComponent(conversationId)}/decline`, { method: 'POST' }).then(json),
   lesson: (id: string): Promise<LessonDetail> =>
     fetch(`${API}/lessons/${encodeURIComponent(id)}`).then(json),
   setLessonStep: (id: string, step: number): Promise<LessonDetail> =>
