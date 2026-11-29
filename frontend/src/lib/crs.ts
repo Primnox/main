@@ -914,6 +914,7 @@ export function localIso(d: Date): string {
 }
 
 export type Instructions = { text: string; max_chars: number };
+export type ProjectSuggestion = { id: string; name: string; conversation_ids: string[]; created_at: number };
 export type LockedItem = { id: string; label: string; created_at: number };
 export type LockedProtection = 'phrase' | 'device' | 'file' | 'none';
 export type McpServer = {
@@ -961,6 +962,15 @@ export const api = {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name }),
     }).then(json),
+  projectSuggestions: (): Promise<{ suggestions: ProjectSuggestion[] }> =>
+    fetch(`${API}/projects/suggestions`).then(json),
+  acceptProjectSuggestion: (id: string, name?: string): Promise<{ folder_id: string }> =>
+    fetch(`${API}/projects/suggestions/${id}/accept`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(name ? { name } : {}),
+    }).then(json),
+  declineProjectSuggestion: (id: string) =>
+    fetch(`${API}/projects/suggestions/${id}/decline`, { method: 'POST' }).then(json),
   /* Custom instructions: the user's own, for every chat, and one project's. */
   instructions: (): Promise<Instructions> => fetch(`${API}/instructions`).then(json),
   setInstructions: (text: string): Promise<Instructions> =>

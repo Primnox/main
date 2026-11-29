@@ -441,15 +441,19 @@ def delete_folder(folder_id: str) -> dict:
     `folder_id` is ON DELETE SET NULL, so they return to the top level. Deleting
     a container must never be a way to lose its contents by accident.
     """
+    row = db.connect().execute("SELECT name FROM folders WHERE id = ?", (folder_id,)).fetchone()
     with db.tx() as c:
         cur = c.execute("DELETE FROM folders WHERE id = ?", (folder_id,))
         if cur.rowcount == 0:
             raise KeyError(folder_id)
     instructions.forget_project(folder_id)
+    if row:
+        from . import autofile
+        autofile.project_deleted(row["name"])
     return {"id": folder_id, "deleted": True}
 
 
-def move_conversation(conversation_id: str, folder_id: str | None) -> dict:
+def move_conversation(conversation_id: str, folder_id: str | None, *, by_hand: bool = True) -> dict:
     if ephemeral.is_incognito(conversation_id):
         raise ValueError("an incognito conversation cannot be filed")
     with db.tx() as c:
@@ -460,6 +464,10 @@ def move_conversation(conversation_id: str, folder_id: str | None) -> dict:
                         (folder_id, conversation_id))
         if cur.rowcount == 0:
             raise KeyError(conversation_id)
+    if by_hand:
+        # The user decided where this chat goes: it is never auto-filed again.
+        from . import autofile
+        autofile.moved_by_hand(conversation_id)
     return {"id": conversation_id, "folder_id": folder_id}
 
 
@@ -915,6 +923,8 @@ def _observe_settled_turn(turn_id: str, assistant_text: str) -> None:
     # (memory/capture.py). Imported here: memory imports this module.
     from ..memory import capture
     capture.submit(conversation_id, turn_id, user_text)
+    from . import autofile
+    autofile.submit(conversation_id, turn_id)
 
 
 def complete(turn_id: str, text: str, blocks: list | None = None, usage: dict | None = None) -> None:

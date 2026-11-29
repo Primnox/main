@@ -25,6 +25,7 @@ os.environ.setdefault("PRIMNOX2_AUTO_APPROVE", "all")
 # Auto-capture (memory/capture.py) asks a model about every finished turn.
 # Tests that want it call it directly with a fake model.
 os.environ.setdefault("PRIMNOX2_AUTO_MEMORY", "0")
+os.environ.setdefault("PRIMNOX2_AUTO_FILE", "0")
 
 # Computer Use is the one subsystem whose TESTS cannot be gated by a mark alone.
 # `pytest.ini` deselects them by default, but deselection happens after

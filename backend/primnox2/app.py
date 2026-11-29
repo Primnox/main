@@ -27,6 +27,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from . import paths
 from .assets import preview
 from .assets import service as assets
+from .chat import autofile
 from .chat import importer as chat_importer
 from .integrations import mcp as mcp_servers
 from .memory import locked as locked_items
@@ -707,6 +708,32 @@ async def delete_folder(folder_id: str) -> dict:
         return turns.delete_folder(folder_id)
     except KeyError:
         raise HTTPException(status_code=404, detail="no such folder")
+
+
+# ── Suggested projects (chat/autofile.py) ────────────────────────────────────
+@app.get("/projects/suggestions")
+async def project_suggestions() -> dict:
+    return {"suggestions": autofile.pending_suggestions()}
+
+
+@app.post("/projects/suggestions/{suggestion_id}/accept")
+async def accept_project_suggestion(suggestion_id: str, request: Request) -> dict:
+    body = await _json(request)
+    try:
+        return {"folder_id": autofile.accept(suggestion_id, _text_field(body, "name") or None)}
+    except KeyError:
+        raise HTTPException(status_code=404, detail="no such suggestion")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/projects/suggestions/{suggestion_id}/decline")
+async def decline_project_suggestion(suggestion_id: str) -> dict:
+    try:
+        autofile.decline(suggestion_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="no such suggestion")
+    return {"id": suggestion_id, "declined": True}
 
 
 # ── Custom instructions ──────────────────────────────────────────────────────

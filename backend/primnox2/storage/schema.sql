@@ -152,6 +152,24 @@ CREATE TABLE IF NOT EXISTS locked_meta (
     value  BLOB NOT NULL
 );
 
+-- Chats filing themselves (chat/autofile.py): how often a chat was judged,
+-- and whether it was filed automatically or moved by hand (then never again).
+CREATE TABLE IF NOT EXISTS conversation_autofile (
+    conversation_id  TEXT    PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
+    attempts         INTEGER NOT NULL DEFAULT 0,
+    decided          TEXT    CHECK (decided IS NULL OR decided IN ('auto','hand')),
+    updated_at       INTEGER NOT NULL
+);
+-- Projects Primnox suggests for chats that share a topic. Made only when the
+-- user presses Create; a declined name is not suggested again.
+CREATE TABLE IF NOT EXISTS project_suggestions (
+    id                TEXT    PRIMARY KEY,
+    name              TEXT    NOT NULL,
+    conversation_ids  TEXT    NOT NULL,
+    status            TEXT    NOT NULL CHECK (status IN ('pending','accepted','declined')),
+    created_at        INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS messages (
     id          TEXT    PRIMARY KEY,           -- msg_<uuid7>
     turn_id     TEXT    NOT NULL REFERENCES turns(id) ON DELETE CASCADE,

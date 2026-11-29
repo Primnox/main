@@ -9,11 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-# The module is not written yet (waiting on the owner's call on auto-created
-# projects); these are its tests, kept so the work is not lost.
-autofile = pytest.importorskip("primnox2.chat.autofile")
-
-from primnox2.chat import instructions, turns  # noqa: E402
+from primnox2.chat import autofile, instructions, turns  # noqa: E402
 from primnox2.models.oneshot import JsonResult  # noqa: E402
 from primnox2.storage import db  # noqa: E402
 
@@ -117,3 +113,100 @@ def test_incognito_is_never_judged():
     conv = turns.create_conversation(incognito=True)["id"]
     call = _fake("Zeta project")
     assert autofile.consider(conv, None, call=call) is None and call.calls == []
+
+
+
+# ── Suggested projects ───────────────────────────────────────────────────────
+DAY = 24 * 3600 * 1000
+
+
+def _old_chat(text, days_ago):
+    conv, turn_id = _chat(text)
+    when = turns.now_ms() - days_ago * DAY
+    with db.tx() as c:
+        c.execute("UPDATE conversations SET created_at = ?, updated_at = ? WHERE id = ?", (when, when, conv))
+    return conv
+
+
+def _groups(groups):
+    calls = []
+
+    def call(messages, schema, **kw):
+        calls.append(messages)
+        return JsonResult({"groups": groups}, None, "", 1, 0)
+    call.calls = calls
+    return call
+
+
+def _unfiled_reset():
+    for f in turns.list_folders():
+        turns.delete_folder(f["id"])
+    with db.tx() as c:
+        c.execute("UPDATE conversations SET folder_id = NULL")
+        c.execute("DELETE FROM project_suggestions")
+        c.execute("DELETE FROM conversation_autofile")
+
+
+def test_three_chats_over_two_days_are_suggested_as_a_project():
+    _unfiled_reset()
+    ids = [_old_chat("guitar chords for beginners", 3), _old_chat("how to tune a guitar", 2),
+           _old_chat("best guitar strings", 0)]
+    made = autofile.suggest(call=_groups([{"name": "Learning guitar", "chats": ids, "sensitive": False}]))
+    assert [s["name"] for s in made] == ["Learning guitar"]
+    assert [s["name"] for s in autofile.pending_suggestions()] == ["Learning guitar"]
+
+
+def test_a_suggestion_is_made_into_a_project_only_when_accepted():
+    _unfiled_reset()
+    ids = [_old_chat("knitting a scarf", 4), _old_chat("knitting needles size", 2), _old_chat("purl stitch", 1)]
+    made = autofile.suggest(call=_groups([{"name": "Knitting", "chats": ids, "sensitive": False}]))
+    assert not any(f["name"] == "Knitting" for f in turns.list_folders())
+    folder_id = autofile.accept(made[0]["id"])
+    assert all(_folder_of(c) == folder_id for c in ids)
+
+
+@pytest.mark.parametrize("group, why", [
+    ({"name": "HIV results", "sensitive": True}, "sensitive"),
+    ({"name": "Priya HR issues", "sensitive": False, "person": True}, "names a person"),
+])
+def test_some_groups_are_never_suggested(group, why):
+    _unfiled_reset()
+    ids = [_old_chat(f"{why} a", 3), _old_chat(f"{why} b", 2), _old_chat(f"{why} c", 0)]
+    assert autofile.suggest(call=_groups([{**group, "chats": ids}])) == []
+
+
+def test_too_few_chats_or_all_on_one_day_are_not_a_project():
+    _unfiled_reset()
+    two = [_old_chat("chess opening", 3), _old_chat("chess endgame", 1)]
+    same_day = [_old_chat("bake bread", 0), _old_chat("sourdough starter", 0), _old_chat("bread flour", 0)]
+    groups = [{"name": "Chess", "chats": two, "sensitive": False},
+              {"name": "Baking bread", "chats": same_day, "sensitive": False}]
+    assert autofile.suggest(call=_groups(groups)) == []
+
+
+def test_a_declined_or_deleted_name_is_never_suggested_again():
+    _unfiled_reset()
+    ids = [_old_chat("yoga poses", 3), _old_chat("yoga breathing", 2), _old_chat("yoga mat", 0)]
+    made = autofile.suggest(call=_groups([{"name": "Yoga", "chats": ids, "sensitive": False}]))
+    autofile.decline(made[0]["id"])
+    assert autofile.suggest(call=_groups([{"name": "yoga", "chats": ids, "sensitive": False}])) == []
+    folder = turns.create_folder("Running")
+    turns.delete_folder(folder["id"])
+    more = [_old_chat("5k plan", 3), _old_chat("running shoes", 2), _old_chat("shin splints", 0)]
+    assert autofile.suggest(call=_groups([{"name": "Running", "chats": more, "sensitive": False}])) == []
+
+
+def test_chats_the_model_made_up_are_ignored():
+    _unfiled_reset()
+    ids = [_old_chat("drone flying", 3), _old_chat("drone license", 2)]
+    groups = [{"name": "Drones", "chats": ids + ["conv_invented"], "sensitive": False}]
+    assert autofile.suggest(call=_groups(groups)) == []
+
+
+def test_a_chat_moved_by_hand_is_locked_from_auto_filing():
+    d = turns.create_folder("Hand project")
+    conv, turn_id = _chat("hand moved")
+    turns.move_conversation(conv, d["id"])
+    turns.move_conversation(conv, None)
+    call = _fake("Hand project")
+    assert autofile.consider(conv, turn_id, call=call) is None and call.calls == []

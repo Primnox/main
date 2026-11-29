@@ -51,6 +51,9 @@ export function useChat() {
       throw e;
     }
   }, []);
+  /* The socket is set up once; it reaches the current refreshList through this. */
+  const refreshListRef = useRef(refreshList);
+  refreshListRef.current = refreshList;
 
   /* Leaving an incognito chat ends it. It used to stay in the rail, survive a
      reload, and be offered back by "Pick up where you left off" — with the
@@ -231,7 +234,14 @@ export function useChat() {
 
   useEffect(() => {
     const socket = new CrsSocket({
-      onEvent: (e) => setState((s) => reduce(s, e)),
+      onEvent: (e) => {
+        setState((s) => reduce(s, e));
+        // A chat filed itself into a project (chat/autofile.py): the sidebar's
+        // folders changed under it.
+        if (e.kind === 'turn.notice' && e.payload?.code === 'auto_filed') {
+          refreshListRef.current?.().catch(() => undefined);
+        }
+      },
       onStatus: ({ connected, synced }) => setState((s) => ({ ...s, connected, synced })),
       getCursor: () => stateRef.current.cursor,
       getConversations: () => (stateRef.current.id ? [stateRef.current.id] : []),

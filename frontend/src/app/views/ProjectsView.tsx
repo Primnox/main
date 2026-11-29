@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Button,
   Caption1,
@@ -16,6 +16,7 @@ import {
   MenuPopover,
   MenuTrigger,
   MessageBar,
+  MessageBarActions,
   MessageBarBody,
   Subtitle2,
   Text,
@@ -31,7 +32,7 @@ import {
   MoreHorizontalRegular,
   RenameRegular,
 } from '@fluentui/react-icons';
-import { api } from '../../lib/crs';
+import { api, type ProjectSuggestion } from '../../lib/crs';
 import type { ChatApi } from '../data/useChat';
 import { InstructionsEditor } from '../settings/InstructionsEditor';
 import { NameDialog } from '../NameDialog';
@@ -67,6 +68,7 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground1,
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
+  suggestion: { marginBottom: tokens.spacingVerticalM },
   instructions: { margin: `${tokens.spacingVerticalM} 0 ${tokens.spacingVerticalL}` },
   convoTitle: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
 });
@@ -107,6 +109,16 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
     return map;
   }, [conversations]);
 
+  const [suggestions, setSuggestions] = useState<ProjectSuggestion[]>([]);
+  const loadSuggestions = useCallback(() => {
+    api
+      .projectSuggestions()
+      .then((d) => setSuggestions(d?.suggestions ?? []))
+      .catch(() => setSuggestions([]));
+  }, []);
+  useEffect(() => loadSuggestions(), [loadSuggestions]);
+  const titleOf = (id: string) => conversations.find((c) => c.id === id)?.title ?? 'A chat';
+
   const selectedFolder = folders.find((f) => f.id === selected);
   const loadInstructions = useCallback(() => api.folderInstructions(selected ?? ''), [selected]);
   const saveInstructions = useCallback(
@@ -137,6 +149,44 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
           <MessageBarBody>{error}</MessageBarBody>
         </MessageBar>
       )}
+
+      {suggestions.map((sg) => (
+        <MessageBar key={sg.id} intent="info" layout="multiline" className={styles.suggestion}>
+          <MessageBarBody>
+            <Text weight="semibold">Make “{sg.name}” a project?</Text>{' '}
+            {sg.conversation_ids.length} chats keep coming back to it:{' '}
+            {sg.conversation_ids.slice(0, 3).map(titleOf).join(', ')}
+            {sg.conversation_ids.length > 3 ? '…' : ''}
+          </MessageBarBody>
+          <MessageBarActions>
+            <Button
+              size="small"
+              appearance="primary"
+              onClick={async () => {
+                try {
+                  const { folder_id } = await api.acceptProjectSuggestion(sg.id);
+                  await chat.refreshList().catch(() => undefined);
+                  setSelected(folder_id);
+                } catch (e) {
+                  setError(e instanceof Error ? e.message : 'Could not make that project.');
+                }
+                loadSuggestions();
+              }}
+            >
+              Create project
+            </Button>
+            <Button
+              size="small"
+              onClick={async () => {
+                await api.declineProjectSuggestion(sg.id).catch(() => undefined);
+                loadSuggestions();
+              }}
+            >
+              No thanks
+            </Button>
+          </MessageBarActions>
+        </MessageBar>
+      ))}
 
       {folders.length === 0 ? (
         <EmptyState

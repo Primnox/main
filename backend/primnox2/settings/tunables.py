@@ -213,6 +213,13 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Most memories one save is checked against.",
        "Each is a model call, most similar first, stopping at the first the model "
        "says is replaced. More finds updates the encoder ranked lower."),
+    _t("chat.auto_file", 1, int, 0, 1,
+       "File chats into the project they belong to, and suggest a project for chats that "
+       "keep coming back to one topic. 1 is on.",
+       "A chat in no project is judged on its first few turns; only a clear match is "
+       "filed, and it says so under the reply. A chat you move yourself is never filed "
+       "again. New projects are only suggested, on the Projects page, never made on "
+       "their own, and never for sensitive topics or about a named person."),
     _t("memory.auto_capture", 1, int, 0, 1,
        "Remember what you say about yourself without being asked: after each reply, "
        "your own message is read once in the background and the facts in it about you "
