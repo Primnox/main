@@ -41,11 +41,10 @@ vec3 underwater(vec2 uv, float t){
 }
 vec3 scene(vec2 uv, float t){
   // push in and down through the thin atmosphere (accelerating), then below the surface
-  float a=smoothstep(0.,9.,t); a=a*a*a;
-  float z=1.+a*9.;
+  float a=ease(t/9.6);                 // starts still, glides in, settles into the haze: no lurch
+  float z=1.+a*7.;
   vec2 target=vec2(-.12,-.24);
-  vec2 p=(uv-target*(1.-1./z))/z+target*(1.-1./z)*0.;
-  p=uv/z+target*(1.-1./z);
+  vec2 p=uv/z+target*(1.-1./z);
   vec3 sky=CANVAS+stars(uv/(1.+a*.5),t+60.,.06,23.,-50.,1.,.7)*(1.-a);
   vec3 col=sky+planet(p,vec2(0.,-.02),.3,t);
   // entering the haze of the atmosphere, then the water

@@ -1,5 +1,5 @@
 // ------------------------------------------------------------ scene 6: the cave wall (slow slide left to right)
-float rockH(vec2 p){ return fbm(vec3(p*2.6,1.),4)*.6+fbm(vec3(p*11.,2.),3)*.25+snoise(vec3(p*38.,3.))*.05; }
+float rockH(vec2 p){ return fbm(vec3(p*2.6,1.),4)*.6+fbm(vec3(p*9.,2.),3)*.16+snoise(vec3(p*30.,3.))*.018; }
 // a stocky Sulawesi warty pig, in profile facing left, as on the Leang Karampuang wall
 float pig(vec2 p){
   float d=sdEllipse(p,vec2(0.,0.),vec2(.17,.085),.04);
@@ -19,13 +19,13 @@ vec3 scene(vec2 uv, float t){
   float k=ease(t/15.);
   float camX=mix(-.55,.0,k);
   vec2 p=uv+vec2(camX,0.);
-  float flick=.85+.1*snoise(vec3(t*4.,5.,1.))+.05*snoise(vec3(t*11.,6.,1.));
+  float flick=.87+.1*snoise(vec3(t*3.,5.,1.))+.03*snoise(vec3(t*7.,6.,1.));
   // torch light from off-screen left, moving a little, raking across the rock
   vec2 Lp=vec2(camX-1.05+.08*sin(t*.4),.12+.05*sin(t*.33));
   vec2 L=normalize(Lp-p);
   float h=rockH(p);
   float hL=rockH(p+L*.006);
-  float relief=clamp(.55+(hL-h)*22.,0.,1.5);
+  float relief=clamp(.55+(hL-h)*16.,0.,1.4);
   float fall=exp(-length(p-Lp)/.75);
   vec3 col=CANVAS*.7+DEEP*.25*relief*fall*flick+LIGHT*.06*pow(relief,3.)*fall*flick;
   col*=.75+.25*smoothstep(-.2,.4,h);

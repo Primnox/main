@@ -9,17 +9,21 @@ vec3 pulp(vec2 uv, float t){
   float form=smoothstep(2.,5.5,t);
   float lift=smoothstep(5.3,6.8,t);
   vec2 c=vec2(0.,lift*.25);
-  float sheet=fill(sdRBox(uv,c,vec2(.32,.2)*(1.-.08*lift),.01),.004);
-  float tex=.7+.3*fbm(vec3(uv*30.,1.),3);
+  float sd=sdRBox(uv,c,vec2(.32,.2)*(1.-.08*lift),.012);
+  sd+=.006*snoise(vec3(uv*28.,4.))+.003*snoise(vec3(uv*70.,5.));          // deckled, uneven edge
+  float sheet=smoothstep(.006,-.008,sd);
+  float fib=pow(1.-abs(snoise(vec3(uv*vec2(60.,22.),6.))),10.)+pow(1.-abs(snoise(vec3(rot(uv,1.1)*vec2(55.,20.),7.))),10.);
+  float tex=.62+.22*fbm(vec3(uv*18.,1.),3)+.16*fib;
   col+=DEEP*m.x*.12*(1.-form*.6)+LIGHT*m.y*.18*(1.-form*.6)+LIGHT*fibres*.05*(1.-form*.7)*smoothstep(.6,.1,length(uv)*.8);
-  col+=LIGHT*sheet*form*.32*tex*(1.-lift*.4);
+  col=mix(col,col*.5+LIGHT*.26*tex,sheet*form*(1.-lift*.4));
+  col+=MAIN*exp(-max(sd,0.)/.02)*.05*form*(1.-lift);
   return col;
 }
 vec3 desk(vec2 uv, float t){
   float tt=t-6.;
   float k=ease(tt/9.);
   vec2 p=uv/(1.+.12*k)+vec2(.03,-.05)*k;
-  float flick=.85+.1*snoise(vec3(t*6.,1.,1.))+.05*snoise(vec3(t*13.,2.,1.));
+  float flick=.87+.1*snoise(vec3(t*4.,1.,1.))+.03*snoise(vec3(t*8.,2.,1.));
   vec2 cand=vec2(-.42,-.05);
   float dc=length((p-cand-vec2(0.,.04))*vec2(1.,.85));
   vec3 col=CANVAS*.7+MAIN*exp(-dc/.25)*.12*flick+LIGHT*exp(-dc/.06)*.08*flick;

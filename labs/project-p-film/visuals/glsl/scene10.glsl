@@ -32,14 +32,24 @@ vec3 scene(vec2 uv, float t){
   float grain=.85+.15*snoise(vec3(p*vec2(8.,80.),1.));
   col=mix(col,CANVAS*.4*grain+DEEP*.03*thread*step(abs(p.x+.14),.018),pin);
   // the worker, standing, pulling the bar, then carrying the page to the stack
-  vec2 hand=(cyc>.95)?barB:((cyc<.72&&cyc>.2)?mix(bedC+vec2(.1,.02),vec2(.33,-.12),smoothstep(.2,.72,cyc)):vec2(.2,-.05));
-  float lean=(cyc>.95)?-.12-.1*smoothstep(.95,1.9,cyc):.05;
-  float d=personStand(p,vec2(.24,-.49),.72,0.,0.,hand,1.,lean);
+  // carrying: lift the sheet off the bed to chest height, walk it over, lower it onto the stack
+  float cu=smoothstep(.2,.72,cyc);
+  vec2 carry=mix(bedC+vec2(.1,.02),vec2(.12,-.105),cu)+vec2(0.,.1*sin(3.1416*cu));
+  bool carrying=cyc>.2&&cyc<.74;
+  bool pulling=cyc>.95;
+  vec2 hand=pulling?barB:carry;
+  float reach=(pulling||carrying)?1.:0.;
+  float lean=pulling?-.12-.1*smoothstep(.95,1.9,cyc):.05;
+  // the pressman faces the press: draw him mirrored (the figure is built facing +x)
+  vec2 wp=vec2(.33,-.49);
+  vec2 pm=vec2(2.*wp.x-p.x,p.y);
+  vec2 handLocal=(vec2(2.*wp.x-hand.x,hand.y)-wp)/.72;   // the figure's own coordinates, feet at 0, height 1
+  float d=personStand(pm,wp,.72,0.,0.,handLocal,reach,lean);
   col=mix(col,CANVAS*.3+MAIN*exp(-max(d,0.)/.004)*.0,fill(d,.0016));
   col+=MAIN*.18*(1.-smoothstep(0.,.006,-d))*step(d,0.)*smoothstep(.3,0.,length(p-bedC));
   // the page being carried, glowing, with abstract lines
-  if(cyc>.2&&cyc<.74){
-    vec2 c=mix(bedC+vec2(.05,.0),vec2(.35,-.1),smoothstep(.2,.72,cyc))+vec2(0.,.05*sin(3.1416*smoothstep(.2,.72,cyc)));
+  if(carrying){
+    vec2 c=carry+vec2(.03,-.004);
     vec2 q=p-c; q.x-=q.y*.5;
     float pg=sdBox(q,vec2(0.),vec2(.06,.012));
     float ln=glowLine(fract(q.x*60.)-.5,.25)*step(abs(q.y),.006);
@@ -47,10 +57,10 @@ vec3 scene(vec2 uv, float t){
   }
   // the stack grows by one page each cycle, a little faster than anything yet
   float pages=clamp(n+(cyc>.72?1.:0.),0.,8.)+3.;
-  float sy=-.14;
-  float stack=sdBox(p,vec2(.4,sy+pages*.0022),vec2(.1,pages*.0022));
+  float sy=-.125;                                    // the pile sits on the end of the press bed
+  float stack=sdBox(p,vec2(.12,sy+pages*.0022),vec2(.045,pages*.0022));
   float lines=glowLine(fract((p.y-sy)/.0044)-.5,.22);
-  float topEdge=glowLine(p.y-(sy+pages*.0044),.0025)*step(abs(p.x-.4),.1);
+  float topEdge=glowLine(p.y-(sy+pages*.0044),.0025)*step(abs(p.x-.12),.045);
   col=mix(col,LIGHT*.1+LIGHT*lines*.12,fill(stack,.001));
   col+=LIGHT*topEdge*.4+MAIN*exp(-max(stack,0.)/.03)*.06;
   // workshop floor

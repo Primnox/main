@@ -86,7 +86,10 @@ vec3 stars(vec2 p, float t, float cell, float seed, float tStart, float tSpan, f
 // ------------------------------------------------------------ shapes
 float smin(float a,float b,float k){ float h=clamp(.5+.5*(b-a)/k,0.,1.); return mix(b,a,h)-k*h*(1.-h); }
 float sdTaper(vec2 p, vec2 a, vec2 b, float ra, float rb){
-  vec2 ba=b-a; float h=max(length(ba),1e-4); vec2 d=ba/h;
+  vec2 ba=b-a; float h=length(ba);
+  // degenerate: both ends together, or one end's circle swallows the other -> plain circles
+  if(h<=abs(ra-rb)+1e-5) return min(length(p-a)-ra,length(p-b)-rb);
+  vec2 d=ba/h;
   vec2 q=p-a; q=vec2(abs(dot(q,vec2(d.y,-d.x))), dot(q,d));
   float bb=(ra-rb)/h; float aa=sqrt(max(1.-bb*bb,0.));
   float k=dot(q,vec2(-bb,aa));

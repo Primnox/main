@@ -33,7 +33,7 @@ vec3 room(vec2 uv, float t){
   float z=1.+2.6*k*k*k;
   vec2 tvc=vec2(.0,.03);
   vec2 p=(uv-tvc)/z+tvc;
-  float flick=.85+.15*snoise(vec3(t*3.,7.,1.))+.05*snoise(vec3(t*17.,8.,1.));
+  float flick=.88+.1*snoise(vec3(t*2.5,7.,1.))+.025*snoise(vec3(t*7.,8.,1.));
   // the room, lit only by the screen
   float dtv=length((p-tvc)*vec2(.8,1.));
   vec3 col=CANVAS*.75+MAIN*exp(-dtv/.35)*.1*flick;

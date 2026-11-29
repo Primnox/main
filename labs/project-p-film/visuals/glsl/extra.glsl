@@ -52,7 +52,7 @@ float personStand(vec2 p, vec2 pos, float s, float walk, float phase, vec2 handT
     } else {
       float a=-.3*walk*sin(ph)+.05;
       el=sh+rot(vec2(0.,-.24),a);
-      wr=el+rot(vec2(0.,-.22),a+.25);
+      wr=el+rot(vec2(0.,-.22),a+.08);
     }
     float arm=smin(sdTaper(qu,sh,el,.038,.03),sdTaper(qu,el,wr,.03,.022),.015);
     arm=smin(arm,sdEllipse(qu,wr+normalize(wr-el)*.03,vec2(.024,.017),atan(wr.y-el.y,wr.x-el.x)),.01);
