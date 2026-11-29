@@ -10,8 +10,8 @@ vec3 dissolveTo(vec3 a, vec3 b, float t, float t0, float t1){ return mix(a,b,smo
 float landAt(vec2 ll){ return texture(uLand, vec2(ll.x/6.2831853+.5, .5-ll.y/3.1415927)).r; }
 float coastAt(vec2 ll, float e){
   float c=landAt(ll);
-  float g=abs(landAt(ll+vec2(e,0.))-c)+abs(landAt(ll+vec2(0.,e))-c);
-  return clamp(g*3.,0.,1.);
+  float w=max(fwidth(c),1e-4);
+  return exp(-pow((c-.5)/(w*1.4),2.));
 }
 
 // A standing person in profile, facing +x, feet at the origin, height 1. walk=0 stands still.

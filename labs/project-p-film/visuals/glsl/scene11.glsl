@@ -22,8 +22,13 @@ vec3 scene(vec2 uv, float t){
       float fadeOut=1.-smoothstep(4.5,6.,t);
       col+=(LIGHT*fill(wing,.0012)*.5+MAIN*exp(-max(wing,0.)/.012)*.22)*fadeOut;
     }
-    float stack=sdBox(uv,vec2(-.05,-.42),vec2(.11,.035));
-    col=mix(col,LIGHT*.12,fill(stack,.002)*(1.-smoothstep(3.5,5.,t)));
+    // a stack of printed pages: thin pale sheets with a lit top edge
+    float stack=sdBox(uv,vec2(-.05,-.42),vec2(.11,.03));
+    float sheets=glowLine(fract((uv.y+.45)/.005)-.5,.22);
+    float topE=glowLine(uv.y-(-.39),.0025)*step(abs(uv.x+.05),.11);
+    float fadeS=1.-smoothstep(3.5,5.,t);
+    col=mix(col,LIGHT*.07+LIGHT*sheets*.1,fill(stack,.0015)*fadeS);
+    col+=(LIGHT*topE*.35+MAIN*exp(-max(stack,0.)/.03)*.05)*fadeS;
   }
   // looking down on a dark map of the world, the lights spread out from Mainz
   float mapIn=smoothstep(3.5,6.,t);

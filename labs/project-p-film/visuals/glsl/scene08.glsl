@@ -17,7 +17,8 @@ float clayH(vec2 p, float t, out float glow){
     float cav=smoothstep(.004,-.004,d)*press;
     float rimH=exp(-pow(d/.004,2.))*press*.0025;     // displaced clay lifts at the edge
     h+=-.012*cav*smoothstep(-.02,.0,-d)+rimH;
-    glow=max(glow,smoothstep(.002,-.003,d)*smoothstep(ti+.12,ti+.7,t));
+    // light pools along the walls of each impression, softer in its deepest part
+    glow=max(glow,smoothstep(.002,-.003,d)*(.4+.6*smoothstep(-.011,-.001,d))*smoothstep(ti+.12,ti+.7,t));
   }
   return h;
 }

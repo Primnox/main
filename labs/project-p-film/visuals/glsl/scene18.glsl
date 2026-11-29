@@ -15,19 +15,22 @@ vec3 scene(vec2 uv, float t){
   float land=smoothstep(hill+.002,hill-.002,uv.y);
   col=mix(col,CANVAS*.5,land);
   // the building, alone, far away; its windows light one by one as the thread arrives
-  vec2 bc=vec2(2.35,hz+.07);
-  float bld=sdBox(p,bc,vec2(.28,.07));
+  // the same building as clip 19, seen from far away: same grid, roofline and window shape
+  vec2 bh=vec2(.24,.1);
+  vec2 bc=vec2(2.35,hz+bh.y-.004);
+  float bld=sdBox(p,bc-vec2(0.,.03),bh+vec2(0.,.03));        // runs down into the ground, no gap beneath
   float wins=0.;
-  if(bld<0.){
-    vec2 q=(p-(bc-vec2(.28,.07)))/vec2(.56,.14);
-    vec2 cell=floor(q*vec2(14.,4.)); vec2 fr=fract(q*vec2(14.,4.));
-    float idx=cell.y*14.+cell.x;
+  if(sdBox(p,bc,bh)<0.){
+    vec2 q=(p-(bc-bh))/(2.*bh);
+    vec2 cell=floor(q*vec2(16.,6.)); vec2 fr=fract(q*vec2(16.,6.));
     float order=hash12(cell+3.);
     float tOn=(order<.2)?tickT(int(order/.2*11.)):12.+3.*order;
     float on=smoothstep(tOn,tOn+.15,t);
-    wins=on*step(.3,fr.x)*step(fr.x,.7)*step(.3,fr.y)*step(fr.y,.7);
+    wins=on*fill(sdBox(fr,vec2(.5),vec2(.17,.3)),.03)*(.8+.2*hash12(cell+21.));
   }
-  col=mix(col,CANVAS*.4,fill(bld,.0012));
+  float roof=min(sdBox(p,bc+vec2(-.15,bh.y+.006),vec2(.03,.006)),sdBox(p,bc+vec2(.125,bh.y+.01),vec2(.015,.01)));
+  col=mix(col,CANVAS*.42,fill(min(bld,roof),.0012));
+  col+=DEEP*.06*glowLine(p.y-(bc.y+bh.y),.0015)*step(abs(p.x-bc.x),bh.x);
   col+=LIGHT*wins*.8+MAIN*wins*.2;
   // the thread: drawn as it travels, its tail fading
   float best=1e3, along=0.;
