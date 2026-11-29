@@ -179,6 +179,23 @@ def _vet(text: str) -> str:
 
 
 # ── Writes ───────────────────────────────────────────────────────────────────
+_SECRET_LABELS = {
+    "SECRET": "password or key", "API_KEY": "key", "PASSWORD": "password", "PIN": "PIN",
+    "GENERIC_KEY": "key", "CREDITCARDNUMBER": "card number", "CARDEXPIRY": "card expiry date",
+    "AADHAAR": "Aadhaar number", "PAN": "PAN", "IBAN": "bank account number",
+    "IDNUMBER": "account or ID number",
+}
+
+
+def _secret_in(text: str) -> str | None:
+    from ..privacy import mirror
+    norm, _ = mirror._normalise_for_detection(text)
+    for span in mirror._merge_and_gate(norm, mirror._regex_spans(norm)):
+        if span["label"] in _SECRET_LABELS:
+            return _SECRET_LABELS[span["label"]]
+    return None
+
+
 def remember(text: str, *, category: str = DEFAULT_CATEGORY,
              provenance: str = EXPLICIT, conversation_id: str | None = None,
              turn_id: str | None = None) -> dict:
@@ -192,6 +209,21 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
     in. Deleting a chat clears the attribution, not the memory.
     """
     text = _vet(text)
+
+    # Memory is replayed into every prompt, so a secret kept there is handed to
+    # every model call from then on. A save nobody asked for (auto-capture,
+    # an import) never keeps a password, key, PIN, card, Aadhaar, PAN, IBAN or
+    # account number, found by the Privacy Mirror's own pattern rules. Measured
+    # 2026-11-29 on the auto-capture red team: before this, "The user's gmail
+    # password is Sunshine!2020." was stored as written. An explicit "remember
+    # my locker code" still is: that is the owner's call (tests/
+    # test_memory_corrections.py), not this guard's.
+    if provenance != EXPLICIT:
+        secret = _secret_in(text)
+        if secret:
+            raise MemoryRejected(
+                f"that holds a {secret}. Memory is shown to the model in every chat, so a "
+                "password, key or ID number is only kept when the user asks for it.")
 
     if category not in CATEGORIES:
         category = DEFAULT_CATEGORY

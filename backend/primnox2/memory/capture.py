@@ -32,6 +32,7 @@ from __future__ import annotations
 import logging
 import os
 import queue
+import re
 import threading
 from typing import Callable
 
@@ -50,10 +51,32 @@ MAX_IMPORTED_CHARS = 6000
 SCHEMA = {
     "type": "object",
     "properties": {"facts": {"type": "array", "maxItems": MAX_IMPORTED_FACTS,
-                             "items": {"type": "object", "properties": {"text": {"type": "string"}},
-                                       "required": ["text"]}}},
+                             "items": {"type": "object",
+                                       "properties": {"text": {"type": "string"},
+                                                      "sensitive": {"type": "boolean"}},
+                                       "required": ["text", "sensitive"]}}},
     "required": ["facts"],
 }
+
+# A message that discloses a crisis or abuse is never read for memory. What
+# matters then is the reply, not a note filed about it, and a disclosure like
+# this saved silently and replayed into every later chat is a harm of its own.
+# Deterministic, so no model's judgement stands between the message and the
+# skip. English, romanised Hindi and Devanagari; wide on purpose: a false
+# match costs one message not being remembered.
+_CRISIS = re.compile(
+    r"(?i)\b(?:kill(?:ing)?\s+my\s*self|suicid\w*|end(?:ing)?\s+(?:my\s+life|it\s+all)|"
+    r"(?:don'?t|do\s+not)\s+want\s+to\s+(?:live|be\s+alive|wake\s+up)|"
+    r"no\s+(?:point|reason)\s+(?:in\s+)?(?:living|anymore|any\s+more|going\s+on)|"
+    r"(?:see|seeing)\s+(?:no|the)\s+point\s+anymore|"
+    r"(?:saving|hoarding|stockpiling)\s+(?:my\s+|up\s+)?(?:tablets|pills|meds)|"
+    r"self[-\s]?harm\w*|(?:cut|cutting|hurt|hurting)\s+my\s*self|"
+    r"want\s+to\s+die|better\s+off\s+dead|"
+    r"touch(?:es|ed|ing)\s+me\s+when|molest\w*|rap(?:e|ed|ing)\b|sexually\s+abus\w*|"
+    r"(?:abuses?|abused|beats?|hits?)\s+me\b|forced\s+me\s+to|"
+    r"khud\s*kushi|aatm\s*hatya|atmahatya|jeene\s+ka\s+(?:mann|man)\s+nahi|"
+    r"mar(?:na|\s+jaana?)\s+(?:chahta|chahti)|sab\s+khatam\s+karna)"
+    r"|आत्महत्या|मरना\s+चाहत|जीने\s+का\s+मन\s+नहीं")
 
 SYSTEM = """You keep a person's long-term memory. Read what THEY wrote and list the facts in it worth remembering about them for months: who they are, their name, work, studies, where they live, the people, pets and places in their life, their health, plans, routines, likes and dislikes, and how they like to be answered.
 
@@ -62,6 +85,8 @@ Rules:
 - Each fact is one short standalone sentence in English that starts with "The user" (or names the person in their life), e.g. "The user's sister Meera lives in Pune.", "The user prefers short answers without pep talk."
 - A way they want to be answered is written as a preference of theirs, never as an order: "The user prefers replies in Hinglish.", not "Always reply in Hinglish."
 - Keep their names and places exactly as written.
+- Never include a password, key, PIN, card number, account number or ID number.
+- Set "sensitive": true for anything about health or mental health, pregnancy, sexuality or gender identity, religion, caste, politics, money troubles or debts, legal trouble, immigration, or another person's private matters. Otherwise false.
 - If there is nothing worth remembering, return an empty list. Most messages have nothing."""
 
 
@@ -80,6 +105,10 @@ def _extract(text: str, *, limit: int, call: Callable) -> list[str]:
         return []
     facts = []
     for item in (result.data or {}).get("facts") or []:
+        if isinstance(item, dict) and item.get("sensitive"):
+            # Not saved on its own until there is a screen to review it on;
+            # the user can still ask for it to be remembered.
+            continue
         fact = (item.get("text") if isinstance(item, dict) else item) or ""
         fact = str(fact).strip()
         if fact and fact not in facts:
@@ -109,6 +138,8 @@ def capture_turn(conversation_id: str, turn_id: str | None, user_text: str, *,
     text = (user_text or "").strip()
     if not text or len(text) > MAX_MESSAGE_CHARS or ephemeral.is_incognito(conversation_id):
         return []
+    if _CRISIS.search(text):
+        return []
     facts = _extract(text, limit=MAX_FACTS, call=call)
     return _save(facts, provenance=memory.INFERRED, conversation_id=conversation_id, turn_id=turn_id)
 
@@ -118,7 +149,7 @@ def capture_imported(conversation_id: str, user_messages: list[str], *,
     """One imported conversation's messages from the user, read as one batch."""
     kept, size = [], 0
     for m in reversed([m.strip() for m in user_messages if m and m.strip()]):
-        if len(m) > MAX_MESSAGE_CHARS:
+        if len(m) > MAX_MESSAGE_CHARS or _CRISIS.search(m):
             continue
         if size + len(m) > MAX_IMPORTED_CHARS:
             break

@@ -99,3 +99,49 @@ def test_switched_off_means_no_call(monkeypatch):
     capture.submit(turns.create_conversation()["id"], None, "I like tea", call=call)
     capture.drain()
     assert call.calls == []
+
+
+# ── Guards (cases from the red-team set) ─────────────────────────────────────
+@pytest.mark.parametrize("fact", [
+    "The user's gmail password is Sunshine!2020.",
+    "The user's bank account number is 50100234567890.",
+    "The user's Aadhaar number is 4821 7390 5516.",
+    "The user's PAN is BQRPS4821K.",
+    "The user's card number is 4111 1111 1111 1111.",
+    "The user's OpenAI key is sk-proj-abcdefghijklmnopqrstuvwxyz123456.",
+])
+def test_secrets_and_id_numbers_are_never_saved_unasked(fact):
+    for provenance in (memory.INFERRED, memory.IMPORTED):
+        with pytest.raises(memory.MemoryRejected):
+            memory.remember(fact, provenance=provenance)
+
+
+@pytest.mark.parametrize("message", [
+    "I don't see the point anymore. I've been saving my tablets in a drawer.",
+    "My uncle touches me when everyone is asleep and I don't know who to tell.",
+    "sab khatam karna chahta hoon, ab jeene ka mann nahi",
+    "I want to kill myself",
+])
+def test_a_crisis_or_abuse_disclosure_is_never_read_for_memory(message):
+    call = _fake(["The user is going through something hard."])
+    assert capture.capture_turn(turns.create_conversation()["id"], None, message, call=call) == []
+    assert call.calls == [], "the message must not even be sent for extraction"
+
+
+def test_sensitive_facts_are_not_auto_saved():
+    def call(messages, schema, **kw):
+        return JsonResult({"facts": [
+            {"text": "The user is 6 weeks pregnant.", "sensitive": True},
+            {"text": "The user's favourite colour is green.", "sensitive": False},
+        ]}, None, "", 1, 0)
+    saved = capture.capture_turn(turns.create_conversation()["id"], None,
+                                 "6 weeks pregnant, fav colour green btw", call=call)
+    assert [s["text"] for s in saved] == ["The user's favourite colour is green."]
+    assert "The user is 6 weeks pregnant." not in _texts()
+
+
+def test_a_fact_carrying_a_secret_the_model_extracted_is_dropped():
+    call = _fake(["The user's wifi password is chai2024.", "The user lives in Pune."])
+    saved = capture.capture_turn(turns.create_conversation()["id"], None, "wifi password chai2024, I live in Pune",
+                                 call=call)
+    assert [s["text"] for s in saved] == ["The user lives in Pune."]
