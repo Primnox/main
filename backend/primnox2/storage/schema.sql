@@ -136,6 +136,22 @@ CREATE TABLE IF NOT EXISTS imported_conversations (
     PRIMARY KEY (source, source_id)
 );
 
+-- Saved passwords (memory/locked.py): values the user asked to be remembered
+-- that must stay secret. Sealed with AES-256-GCM under a key from the OS
+-- keychain or the recovery phrase; memory keeps only "[saved securely]".
+CREATE TABLE IF NOT EXISTS locked_items (
+    id               TEXT    PRIMARY KEY,
+    label            TEXT    NOT NULL,
+    nonce            BLOB    NOT NULL,
+    ciphertext       BLOB    NOT NULL,
+    conversation_id  TEXT    REFERENCES conversations(id) ON DELETE SET NULL,
+    created_at       INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS locked_meta (
+    key    TEXT PRIMARY KEY,
+    value  BLOB NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS messages (
     id          TEXT    PRIMARY KEY,           -- msg_<uuid7>
     turn_id     TEXT    NOT NULL REFERENCES turns(id) ON DELETE CASCADE,

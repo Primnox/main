@@ -494,11 +494,65 @@ def _remember(args: dict, ctx: ToolContext) -> dict:
         # back so the model stops trying to file it and moves on.
         return {"status": "error", "summary": "not a fact about the user",
                 "output": str(exc)}
+    if result.get("locked"):
+        return _locked_reply(result, ctx)
     if not result["stored"]:
         return {"status": "success", "summary": "already known",
                 "output": f"Already remembered something equivalent: {text}"}
     return {"status": "success", "summary": "saved to memory",
             "output": f"Remembered: {text}"}
+
+
+def _locked_reply(result: dict, ctx: ToolContext) -> dict:
+    """A saved password: say what was kept, never the value, and take the value
+    out of the user's message as it is stored, so it is not sitting in the
+    chat history in clear (memory/locked.py)."""
+    from ..chat import turns
+    from ..memory import locked
+    values = []
+    for item_id in result["locked"]:
+        try:
+            values.append(locked.reveal(item_id))
+        except Exception:
+            pass
+    if ctx.turn_id and values:
+        turns.redact_values(ctx.turn_id, values, locked.PLACEHOLDER)
+    where = locked.protection()
+    if ctx.turn_id:
+        turns.add_notice(ctx.turn_id, "locked_saved", (
+            "Saved encrypted. Your recovery phrase also opens it on another PC."
+            if where == "phrase" else
+            "Saved encrypted on this PC. If this PC is lost or reset, so is this, unless you set up "
+            "your recovery phrase in Settings › Privacy & Security."))
+    return {"status": "success", "summary": "saved securely",
+            "output": ("Saved. The secret itself is encrypted and you will never see it; memory holds "
+                       f"only {locked.PLACEHOLDER!r} in its place. Do not repeat it in your reply. If the "
+                       "user later asks for it, call show_secret.")}
+
+
+def _show_secret(args: dict, ctx: ToolContext) -> dict:
+    from ..memory import locked
+    what = (args.get("what") or "").strip()
+    item = locked.find(what)
+    if item is None:
+        saved = [i["label"] for i in locked.list_items()]
+        return {"status": "error", "summary": "nothing saved under that",
+                "output": ("Nothing saved matches that. " + (
+                    "Saved securely: " + "; ".join(saved) if saved else "Nothing has been saved securely yet."))}
+    return {"status": "success", "summary": f"shown to the user: {item['label']}",
+            "secret": {"id": item["id"], "label": item["label"]},
+            "output": ("A card holding the saved value is now in front of the user. You do not see "
+                       "the value: tell them it is there, and do not guess or repeat it.")}
+
+
+register(ToolSpec(
+    name="show_secret",
+    description=("Show the user a password, PIN, code or number they asked you to remember, "
+                 "in a card only they can see. You never see the value."),
+    parameters={"what": {"type": "string", "required": True,
+                         "description": "What they want, in their words, e.g. 'wifi password'."}},
+    handler=_show_secret,
+))
 
 
 register(ToolSpec(

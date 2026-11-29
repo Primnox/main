@@ -187,6 +187,35 @@ _SECRET_LABELS = {
 }
 
 
+# What an explicit save locks away. Narrower than _SECRET_LABELS: a long run of
+# letters and digits (GENERIC_KEY) can be a key, and is refused from a save
+# nobody asked for, but in a fact the user dictated it is as likely a tracking
+# number or a word.
+_LOCKED_LABELS = set(_SECRET_LABELS) - {"GENERIC_KEY"}
+
+
+def _secret_spans(text: str, labels: "set[str] | None" = None) -> list[tuple[int, int, str]]:
+    from ..privacy import mirror
+    norm, index = mirror._normalise_for_detection(text)
+    spans = mirror._merge_and_gate(norm, mirror._regex_spans(norm))
+    if index is not None:
+        spans = mirror._map_spans_back(text, spans, index)
+    wanted = _SECRET_LABELS if labels is None else labels
+    return [(s["start"], s["end"], s["label"]) for s in spans if s["label"] in wanted]
+
+
+def _lock_secrets(text: str, conversation_id: str | None) -> tuple[str, list[str]]:
+    from . import locked
+    spans = _secret_spans(text, _LOCKED_LABELS)
+    if not spans:
+        return text, []
+    label = text
+    for s, e, _ in sorted(spans, reverse=True):
+        label = label[:s] + locked.PLACEHOLDER + label[e:]
+    ids = [locked.save(label, text[s:e], conversation_id=conversation_id)["id"] for s, e, _ in spans]
+    return label, ids
+
+
 def _secret_in(text: str) -> str | None:
     from ..privacy import mirror
     norm, _ = mirror._normalise_for_detection(text)
@@ -218,12 +247,17 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
     # password is Sunshine!2020." was stored as written. An explicit "remember
     # my locker code" still is: that is the owner's call (tests/
     # test_memory_corrections.py), not this guard's.
+    locked_ids: list[str] = []
     if provenance != EXPLICIT:
         secret = _secret_in(text)
         if secret:
             raise MemoryRejected(
                 f"that holds a {secret}. Memory is shown to the model in every chat, so a "
                 "password, key or ID number is only kept when the user asks for it.")
+    else:
+        # Asked for: kept, but the value goes to the locked store and the
+        # fact keeps "[saved securely]" in its place (memory/locked.py).
+        text, locked_ids = _lock_secrets(text, conversation_id)
 
     if category not in CATEGORIES:
         category = DEFAULT_CATEGORY
@@ -244,6 +278,8 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
         head.submit(head.Job(result["id"], text, fallback=job))
     else:
         verifier.submit([job])
+    if locked_ids:
+        result["locked"] = locked_ids
     return result
 
 

@@ -29,6 +29,7 @@ from .assets import preview
 from .assets import service as assets
 from .chat import importer as chat_importer
 from .integrations import mcp as mcp_servers
+from .memory import locked as locked_items
 from .chat import instructions as custom_instructions
 from .chat import turns
 # At startup, not on first use: "since Primnox started" counts from its import.
@@ -1042,6 +1043,52 @@ async def watch_turn(turn_id: str) -> dict:
     return {"ok": True, "watching": turn_id}
 
 
+# ── Saved passwords ──────────────────────────────────────────────────────────
+# memory/locked.py. Values leave only through reveal and export, both POST so
+# the Origin check applies, and only ever to this machine's own UI.
+@app.get("/locked")
+async def list_locked() -> dict:
+    return {"items": locked_items.list_items(), "protection": locked_items.protection(),
+            "can_open": await asyncio.to_thread(locked_items.can_open)}
+
+
+@app.post("/locked/{item_id}/reveal")
+async def reveal_locked(item_id: str) -> dict:
+    try:
+        return {"value": await asyncio.to_thread(locked_items.reveal, item_id)}
+    except KeyError:
+        raise HTTPException(status_code=404, detail="nothing saved under that")
+    except locked_items.Locked as exc:
+        raise HTTPException(status_code=423, detail=str(exc))
+
+
+@app.delete("/locked/{item_id}")
+async def delete_locked(item_id: str) -> dict:
+    try:
+        locked_items.delete(item_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="nothing saved under that")
+    return {"id": item_id, "deleted": True}
+
+
+@app.post("/locked/export")
+async def export_locked() -> dict:
+    try:
+        return {"items": await asyncio.to_thread(locked_items.export)}
+    except locked_items.Locked as exc:
+        raise HTTPException(status_code=423, detail=str(exc))
+
+
+@app.post("/locked/recover")
+async def recover_locked(request: Request) -> dict:
+    body = await _json(request)
+    try:
+        opened = await asyncio.to_thread(locked_items.recover, _text_field(body, "phrase"))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {"opened": opened, "protection": locked_items.protection()}
+
+
 # ── MCP servers ──────────────────────────────────────────────────────────────
 # Added only here, by the person, never by a tool. Adding one starts it (a
 # local program) and waits for it to list its tools, off the event loop.
@@ -1867,6 +1914,12 @@ async def vault_setup(request: Request) -> dict:
         phrase = vault.setup_vault(db_path, mnemonic)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+    # Saved passwords move under the phrase too, so the same 12 words open
+    # them on another PC (memory/locked.py).
+    try:
+        await asyncio.to_thread(locked_items.reseal_under_phrase, phrase)
+    except Exception as exc:  # noqa: BLE001 - the vault is set up; say what did not move
+        print(f"[vault] saved passwords stay on this PC's key: {exc}")
     # Beta only, and only for someone who switched it on: the words exist as
     # of this moment, and waiting for the next launch to copy them would miss
     # exactly the person who loses them today.

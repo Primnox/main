@@ -1304,6 +1304,21 @@ def visible_text(text: str) -> str:
     return native_calls.strip(without).strip()
 
 
+def _masked(arguments: dict) -> dict:
+    """The arguments as shown and stored with the turn: passwords, keys, PINs
+    and ID numbers replaced. The tool still runs with the real ones. A
+    `remember` of a password otherwise left it in clear in the turn's record."""
+    from ..memory import service as memory
+    out = {}
+    for k, v in (arguments or {}).items():
+        if isinstance(v, str) and v:
+            spans = memory._secret_spans(v)
+            for s, e, _ in sorted(spans, reverse=True):
+                v = v[:s] + "[hidden]" + v[e:]
+        out[k] = v
+    return out
+
+
 def needs_permission(spec) -> bool:
     """Anything that runs code or reaches beyond the database asks first."""
     return spec.danger != LOW or spec.manifest is not None
@@ -1431,7 +1446,7 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
             )
 
     if ctx.conversation_id:
-        bus.emit("tool.call", {"job_id": ctx.job_id, "name": name, "arguments": arguments},
+        bus.emit("tool.call", {"job_id": ctx.job_id, "name": name, "arguments": _masked(arguments)},
                  conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
 
     try:
@@ -1469,7 +1484,7 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
     # `diff`, `path`, `exit_code`: what a Code session's screen draws for an
     # edit or a command (primnox2/coding/tools.py).
     for key in ("result_ref", "workspace_id", "execution_id", "changes", "links",
-                "diff", "path", "exit_code", "output_tail"):
+                "diff", "path", "exit_code", "output_tail", "secret"):
         if result.get(key):
             payload[key] = result[key]
     if ctx.conversation_id:

@@ -28,13 +28,26 @@ def _current() -> list[str]:
     ("The user's mom's birthday is March 3.", "The user's mom's birthday is March 4."),
     ("My mom's birthday is March 3.", "Actually my mom's birthday is March 4."),
     ("My mom's bday is March 3.", "My mom's birthday is March 4."),
-    ("My locker code is 4412.", "My locker code is 5521."),
     ("Ana's birthday is May 2.", "Ana's birthday is May 12."),
 ])
 def test_a_corrected_value_replaces_the_old_one(old, new):
     memory.remember(old)
     memory.remember(new)
     assert _current() == [new]
+
+
+def test_a_corrected_code_replaces_the_old_one_in_the_locked_store(monkeypatch):
+    """A code is kept encrypted (memory/locked.py) since 2026-11-29: memory
+    holds one "[saved securely]" fact, and the store holds the newer code."""
+    from primnox2.memory import locked
+    keys: dict = {}
+    monkeypatch.setattr(locked, "_kc_get", keys.get)
+    monkeypatch.setattr(locked, "_kc_set", keys.__setitem__)
+    memory.remember("My locker code is 4412.")
+    memory.remember("My locker code is 5521.")
+    assert _current() == ["My locker code is [saved securely]."]
+    values = [locked.reveal(i["id"]) for i in locked.list_items() if "locker" in i["label"]]
+    assert values == ["5521"]
 
 
 @pytest.mark.parametrize("first,second", [

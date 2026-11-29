@@ -221,7 +221,8 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
       return { ...s, turns: upsert(s.turns, id, t => ({
         ...t,
         toolCalls: t.toolCalls.map((c, i) => i === t.toolCalls.length - 1
-          ? { ...c, status: e.payload.status || 'done', summary: e.payload.summary, links: e.payload.links }
+          ? { ...c, status: e.payload.status || 'done', summary: e.payload.summary, links: e.payload.links,
+              secret: e.payload.secret }
           : c),
       })) };
 
@@ -913,6 +914,8 @@ export function localIso(d: Date): string {
 }
 
 export type Instructions = { text: string; max_chars: number };
+export type LockedItem = { id: string; label: string; created_at: number };
+export type LockedProtection = 'phrase' | 'device' | 'file' | 'none';
 export type McpServer = {
   id: string;
   name: string;
@@ -1023,6 +1026,18 @@ export const api = {
 
   health: () => fetch(`${API}/health`).then(json),
 
+  /* Saved passwords (memory/locked.py). Values only through reveal/export. */
+  lockedItems: (): Promise<{ items: LockedItem[]; protection: LockedProtection; can_open: boolean }> => fetch(`${API}/locked`).then(json),
+  revealLocked: (id: string): Promise<{ value: string }> =>
+    fetch(`${API}/locked/${id}/reveal`, { method: 'POST' }).then(json),
+  deleteLocked: (id: string) => fetch(`${API}/locked/${id}`, { method: 'DELETE' }).then(json),
+  exportLocked: (): Promise<{ items: { label: string; value: string }[] }> =>
+    fetch(`${API}/locked/export`, { method: 'POST' }).then(json),
+  recoverLocked: (phrase: string): Promise<{ opened: number; protection: LockedProtection }> =>
+    fetch(`${API}/locked/recover`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phrase }),
+    }).then(json),
   mcpServers: (): Promise<{ servers: McpServer[] }> => fetch(`${API}/integrations/mcp`).then(json),
   addMcpServer: (body: { name: string; command?: string; args?: string; url?: string; env?: Record<string, string> }): Promise<McpServer> =>
     fetch(`${API}/integrations/mcp`, {
@@ -1952,6 +1967,7 @@ function fromBlocks(blocks: any[], turn: Turn): Partial<Turn> {
     thinking: pick('thinking').map((b: any) => b.text).join('\n\n'),
     toolCalls: pick('tool_call').map((b: any) => ({
       name: b.name, status: b.status ?? 'done', arguments: b.arguments, summary: b.summary,
+      secret: b.secret,
     })),
     // A question still parked comes from the history row itself; keep it.
     permissions: [...stored, ...turn.permissions.filter(p => !stored.some(s => s.id === p.id))],

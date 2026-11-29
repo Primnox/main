@@ -24,6 +24,7 @@ import { api, friendlyError } from '../../lib/crs';
 import { useAccount } from '../account/context';
 import { RecoveryWords } from '../account/RecoveryWords';
 import { GuideInline } from './GuideInline';
+import { SavedPasswordsSection } from './SavedPasswordsSection';
 import { Section, useSettingsStyles } from './shared';
 
 const useStyles = makeStyles({
@@ -273,6 +274,8 @@ export function PrivacyTab() {
           </Card>
         )}
       </Section>
+
+      <SavedPasswordsSection />
 
       <Dialog open={confirmSetup} onOpenChange={(_, d) => setConfirmSetup(d.open)}>
         <DialogSurface>

@@ -32,6 +32,9 @@ export type ToolCall = {
   summary?: string;
   /** Pages a web tool searched or opened, for the context panel's Links. */
   links?: { title: string; url: string }[];
+  /** A saved password `show_secret` put in front of the user. Only the id and
+   *  label: the value is fetched when they press Show, never by the model. */
+  secret?: { id: string; label: string };
   /** When the call arrived, in seconds, live only: lets the computer-use panel
    *  put it in order with the window actions, which carry their own time. */
   at?: number;

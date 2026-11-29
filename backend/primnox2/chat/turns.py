@@ -82,6 +82,8 @@ def _record(event: dict) -> None:
                                  "arguments": _clip(p.get("arguments"), _ARG_CHARS)})
         elif kind == "tool.result" and rec["tools"]:
             rec["tools"][-1].update(status=p.get("status") or "done", summary=p.get("summary", ""))
+            if p.get("secret"):
+                rec["tools"][-1]["secret"] = p["secret"]
         elif kind == "thinking":
             rec["thinking"].append(p.get("text") or "")
         elif kind == "permission.request":
@@ -813,6 +815,62 @@ def _observe_session_facts(conversation_id: str | None, text: str) -> None:
         pass
 
 
+_REDACT_LATER: dict[str, tuple[list[str], str]] = {}
+
+
+def redact_values(turn_id: str, values: list[str], placeholder: str) -> None:
+    """Take saved secrets out of this turn's stored text: the user's message
+    now, and the reply when it is written (complete()). memory/locked.py
+    holds them; the history must not hold them in clear as well."""
+    values = [v for v in values if v]
+    if not values:
+        return
+    def scrub(text: str) -> str:
+        for v in sorted(values, key=len, reverse=True):
+            text = text.replace(v, placeholder)
+        return text
+    if ephemeral.has_turn(turn_id):
+        record = ephemeral.turn(turn_id) or {}
+        user = dict(record.get("user_message") or {})
+        if user.get("text"):
+            user["text"] = scrub(user["text"])
+            ephemeral.update_turn(turn_id, user_message=user)
+    else:
+        with db.tx() as c:
+            row = c.execute("SELECT id, text FROM messages WHERE turn_id = ? AND role = 'user'",
+                            (turn_id,)).fetchone()
+            if row:
+                c.execute("UPDATE messages SET text = ? WHERE id = ?", (scrub(row["text"]), row["id"]))
+    _scrub_events(turn_id, values, placeholder)
+    _REDACT_LATER[turn_id] = (values, placeholder)
+
+
+def _scrub_events(turn_id: str, values: list[str], placeholder: str) -> None:
+    """The turn's stored events (its message on turn.created, reply tokens) as
+    well. A value streamed split across two tokens is not matched; see
+    memory/locked.py."""
+    if ephemeral.has_turn(turn_id):
+        return
+    with db.tx() as c:
+        for v in sorted(values, key=len, reverse=True):
+            for needle in {v, json.dumps(v)[1:-1]}:
+                c.execute("UPDATE events SET payload = REPLACE(payload, ?, ?) WHERE turn_id = ?",
+                          (needle, placeholder, turn_id))
+
+
+def _redacted_reply(turn_id: str, text: str) -> str:
+    pending = _REDACT_LATER.pop(turn_id, None)
+    if not pending:
+        return text
+    values, placeholder = pending
+    _scrub_events(turn_id, values, placeholder)
+    if not text:
+        return text
+    for v in sorted(values, key=len, reverse=True):
+        text = text.replace(v, placeholder)
+    return text
+
+
 def _user_text_of(turn_id: str) -> str:
     """The text the user sent for this turn, read back after the fact."""
     if ephemeral.has_turn(turn_id):
@@ -860,6 +918,7 @@ def _observe_settled_turn(turn_id: str, assistant_text: str) -> None:
 
 
 def complete(turn_id: str, text: str, blocks: list | None = None, usage: dict | None = None) -> None:
+    text = _redacted_reply(turn_id, text)
     _observe_settled_turn(turn_id, text)
     blocks = _take_blocks(turn_id) + list(blocks or [])
     if ephemeral.has_turn(turn_id):

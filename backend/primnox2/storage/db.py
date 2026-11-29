@@ -56,8 +56,9 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 # v16 adds `drift_checks` (cognition/drift.py): one row per check per attempt at a
 # reply. A pure table addition, so no migration function.
 # v18 adds `turn_replacements` (regenerate, and edit the last message) and
-# `imported_conversations` (chat/importer.py) — pure table additions, so no
-# migration function.
+# `imported_conversations` (chat/importer.py) and `locked_items` /
+# `locked_meta` (memory/locked.py) — pure table additions, so no migration
+# function.
 SCHEMA_VERSION = 18
 
 _local = threading.local()

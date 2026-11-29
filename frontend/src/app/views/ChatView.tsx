@@ -33,6 +33,7 @@ import { PrivacyBadge } from '../PrivacyBadge';
 import { TopBar } from '../TopBar';
 import { useElementWidth } from '../useWidth';
 import { TraceDialog } from '../TraceDialog';
+import { SecretCard } from '../SecretCard';
 import {
   AssetChips,
   COMPUTER_TOOLS,
@@ -1135,6 +1136,11 @@ export function ChatView({
                         ))}
                     </div>
                   )}
+                  {t.toolCalls
+                    .flatMap((c) => (c.secret ? [c.secret] : []))
+                    .map((x) => (
+                      <SecretCard key={x.id} id={x.id} label={x.label} />
+                    ))}
                   {t.executions.map((x) => (
                     <ExecutionRun
                       key={x.id}
