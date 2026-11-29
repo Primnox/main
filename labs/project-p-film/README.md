@@ -1,7 +1,7 @@
-# Project P film: music and sound
+# Project P film
 
-Everything except the narration, for the 5:00 film: music, ambience, effects and the two end bells,
-built to the cue sheet in the production bible.
+The 5:00 film, without the narration: all 20 picture clips, the end screen, music, ambience, effects and
+the two end bells, built to the production bible. The voice drops into the gaps left for it.
 
 ## Files (rendered into `out/`, not kept in git)
 
@@ -82,3 +82,47 @@ the real clips exist, nudge the one-shots onto the frames where things actually 
 - **Effects, reverbs and pads:** generated for this project by the scripts in `audio/`.
 - **Inter Display (animatic text):** SIL Open Font License 1.1.
 - No sample from any film, documentary, broadcaster or known track is used.
+
+## Pictures
+
+All 20 clips are drawn by code (GLSL shaders in `visuals/glsl/`: a shared library, one file per clip, and a shared
+grade), not by an AI video tool. Every frame is computed, so there is none of the morphing, flicker or extra
+fingers AI video tends to show, and the look is one consistent material from the first frame to the last.
+
+- **People** are built from anatomical parts (head about a quarter of seated height, sloped shoulders, tapering
+  torso, jointed arms, hands with separate fingers and a thumb), blended into one outline, with hair and hide texture
+  on the edges, breathing, rim light from the fire or screen, and light glowing through thin fingers. Heads are wrapped
+  or turned away, so no outline carries facial features.
+- **Period detail:** a mud-brick city with ziggurats (clip 7), a Sulawesi warty pig and a hand stencil (clip 6),
+  cuneiform wedges (clip 8), a screw press with a pressman who pulls the bar and lays each sheet on the pile (clip 10),
+  a 1960s machine room (clip 14). Clips 11 and 15 use real coastlines (Natural Earth, public domain).
+- **Timed to the sound:** clay marks on a 1.05 s grid, the press cycle (thump, sheet onto the pile, creak), the two
+  computer blips and the thread snapping, the windows lighting and going dark, the bells on the two panels.
+
+Rendering: `visuals/render.js` draws a scene frame by frame in headless Chromium (for checks). The final clips were
+rendered on Kaggle CPU notebooks with `kaggle/make_worker.py` (Mesa's llvmpipe OpenGL, about 15 times faster here),
+then checked with `visuals/qa_clip.py` (every frame scanned for jumps and flicker) and by eye.
+`visuals/finish.sh` composites the end screen, exports it with transparency, and `visuals/final.sh` assembles the film.
+
+### Outputs (in `out/`)
+
+| File | What it is |
+|---|---|
+| `film/project_p_film_v1_1080p24.mp4` | The film: 1920x1080, 24 fps, 5:00, H.264 High, 18 Mbps two-pass, music and effects at -18 LUFS (no narration) |
+| `film/project_p_film_v1_1080p24_projector.mp4` | Same, blacks lifted ~5% for projectors that crush dark detail |
+| `film/project_p_film_v1_720p_phone.mp4` | Phone preview |
+| `project_p_end_screen_overlay_alpha.mov` | The mark, PROJECT P and COMING SOON alone, ProRes 4444 with alpha, for re-editing |
+| `kaggle/clip_NN.mp4` | The 20 clips, picture only, CRF 12 |
+
+### Visual decisions against the bible
+
+1. **Silhouettes, faces:** profile figures are hooded or hair-covered so no face outline shows; the bible's rule holds.
+2. **Clip 3** eases into the dive and out again instead of a constant push, so the long descent never lurches.
+3. **Clip 5** ends close on the fire and the hands held to it. Code-drawn hands hold up close, so the bible's
+   last frame is kept.
+4. **Clip 10:** the pile of printed sheets sits on the end of the press bed, as on period presses.
+5. **Clip 18 and 19** show the same building (same grid, roofline and windows), near and far, so the dissolve between
+   them reads as one place.
+6. **End screen:** the mark is centred on its visible shapes, not on its 48 x 56 drawing box (the box is 4.6 units
+   taller than the shapes, which would push the mark 33 px high), and the tracking is balanced so PROJECT P and
+   COMING SOON are truly centred. Measured: mark centre (959, 454), title (961, 824), subtitle (960, 892).
