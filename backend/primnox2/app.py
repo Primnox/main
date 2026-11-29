@@ -28,6 +28,7 @@ from . import paths
 from .assets import preview
 from .assets import service as assets
 from .chat import importer as chat_importer
+from .integrations import mcp as mcp_servers
 from .chat import instructions as custom_instructions
 from .chat import turns
 # At startup, not on first use: "since Primnox started" counts from its import.
@@ -239,6 +240,8 @@ async def _startup() -> None:
     _spawn_omniroute_once()
     _spawn_local_model_warm_once()
     _spawn_retrieval_warm_once()
+    # MCP servers the person added: each is a program to start, so off the loop.
+    threading.Thread(target=_start_mcp_servers, name="primnox2-mcp-start", daemon=True).start()
 
     # A packaged backend that was killed outright left the Cua Driver's cursor
     # on screen (it lives in the driver's process). Dev runs and tests start
@@ -249,6 +252,13 @@ async def _startup() -> None:
                          daemon=True).start()
 
     print(f"[boot] Primnox V2 ({CRS_VERSION}) on 127.0.0.1:4109 · db={APPDATA / 'primnox.db'}")
+
+
+def _start_mcp_servers() -> None:
+    try:
+        mcp_servers.start()
+    except Exception as exc:  # noqa: BLE001 - a bad server must not stop the app
+        print(f"[boot] MCP servers could not start: {exc}")
 
 
 @app.on_event("shutdown")
@@ -1030,6 +1040,40 @@ async def turn_trace(turn_id: str) -> dict:
 async def watch_turn(turn_id: str) -> dict:
     recorder.watch(turn_id)
     return {"ok": True, "watching": turn_id}
+
+
+# ── MCP servers ──────────────────────────────────────────────────────────────
+# Added only here, by the person, never by a tool. Adding one starts it (a
+# local program) and waits for it to list its tools, off the event loop.
+@app.get("/integrations/mcp")
+async def list_mcp_servers() -> dict:
+    return {"servers": mcp_servers.describe()}
+
+
+@app.post("/integrations/mcp")
+async def add_mcp_server(request: Request) -> dict:
+    body = await _json(request)
+    try:
+        return await asyncio.to_thread(mcp_servers.add_server, body)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/integrations/mcp/{server_id}/reconnect")
+async def reconnect_mcp_server(server_id: str) -> dict:
+    try:
+        return await asyncio.to_thread(mcp_servers.reconnect, server_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="no such MCP server")
+
+
+@app.delete("/integrations/mcp/{server_id}")
+async def remove_mcp_server(server_id: str) -> dict:
+    try:
+        await asyncio.to_thread(mcp_servers.remove_server, server_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="no such MCP server")
+    return {"id": server_id, "removed": True}
 
 
 # ── Import ───────────────────────────────────────────────────────────────────

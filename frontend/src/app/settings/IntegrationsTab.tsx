@@ -26,6 +26,7 @@ import {
 import { GooSpinner } from '@primnox/ui';
 import { ChatMultipleRegular, GlobeRegular, LockClosedRegular } from '@fluentui/react-icons';
 import { api, type Integration } from '../../lib/crs';
+import { McpSection } from './McpSection';
 import { StatusDot, useSettingsStyles } from './shared';
 
 const LOGOS: Record<string, string[]> = {
@@ -135,8 +136,9 @@ export function IntegrationsTab() {
     <>
       <Title2>Integrations</Title2>
       <Caption1 className={s.lead}>
-        Services Primnox can read while it answers. Every connection is read-only, is checked with the service before it
-        is saved, and keeps its credential in this device's keyring — never in Primnox's database.
+        Services Primnox can read while it answers. Every connection below is read-only, is checked with the service
+        before it is saved, and keeps its credential in this device's keyring — never in Primnox's database. MCP
+        servers, further down, are different: they can act, and they ask first.
       </Caption1>
 
       {loadError && (
@@ -226,6 +228,9 @@ export function IntegrationsTab() {
           );
         })}
       </div>
+
+      <br />
+      <McpSection />
 
       {connecting && (
         <ConnectDialog

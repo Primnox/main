@@ -913,6 +913,18 @@ export function localIso(d: Date): string {
 }
 
 export type Instructions = { text: string; max_chars: number };
+export type McpServer = {
+  id: string;
+  name: string;
+  command: string;
+  args: string[];
+  env_names: string[];
+  url: string;
+  enabled: boolean;
+  status: 'connecting' | 'connected' | 'error' | 'off';
+  error: string | null;
+  tools: string[];
+};
 export type ImportResult = {
   source: 'chatgpt' | 'claude';
   imported: number;
@@ -1011,6 +1023,15 @@ export const api = {
 
   health: () => fetch(`${API}/health`).then(json),
 
+  mcpServers: (): Promise<{ servers: McpServer[] }> => fetch(`${API}/integrations/mcp`).then(json),
+  addMcpServer: (body: { name: string; command?: string; args?: string; url?: string; env?: Record<string, string> }): Promise<McpServer> =>
+    fetch(`${API}/integrations/mcp`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }).then(json),
+  reconnectMcpServer: (id: string): Promise<McpServer> =>
+    fetch(`${API}/integrations/mcp/${id}/reconnect`, { method: 'POST' }).then(json),
+  removeMcpServer: (id: string) => fetch(`${API}/integrations/mcp/${id}`, { method: 'DELETE' }).then(json),
   /** A ChatGPT or Claude data export (.zip or conversations.json), read on this machine. */
   importConversations: (file: File): Promise<ImportResult> => {
     const body = new FormData();

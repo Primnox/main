@@ -184,6 +184,11 @@ def register(spec: ToolSpec) -> ToolSpec:
     return spec
 
 
+def unregister(name: str) -> None:
+    """For tools that come and go at run time (an MCP server disconnecting)."""
+    _REGISTRY.pop(name, None)
+
+
 def get(name: str) -> ToolSpec | None:
     return _REGISTRY.get(name)
 

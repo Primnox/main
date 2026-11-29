@@ -85,3 +85,4 @@ mss
 
 # The Code tab's interactive terminal (coding/pty.py), Windows only.
 pywinpty>=2.0; sys_platform == "win32"
+mcp>=1.10,<3
