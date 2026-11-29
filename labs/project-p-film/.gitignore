@@ -3,3 +3,5 @@ out/
 *.mp4
 *.mov
 kaggle/*_push.json
+kaggle/speedtest.py
+kaggle/worker_*.py
