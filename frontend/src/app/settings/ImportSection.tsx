@@ -90,8 +90,8 @@ export function ImportSection() {
         </MessageBar>
       )}
       <Caption1 className={s.sub}>
-        Text only: images, files and voice notes in the export are not brought over, and imported chats are not added
-        to memory.
+        What you said about yourself in those chats is added to memory in the background, the same way it is when you
+        say it here, and shows on the Memory page. Text only: images, files and voice notes are not brought over.
       </Caption1>
     </Section>
   );

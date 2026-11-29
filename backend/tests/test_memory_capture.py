@@ -1,0 +1,101 @@
+"""Auto-capture: Primnox notices facts about the user and remembers them itself.
+
+Only the user's OWN words are read (never the reply, never a pasted document),
+and only facts about them come out: a preference is stored as a fact
+("The user prefers replies in Hinglish"), never as an order. Each goes through
+memory.remember like any save: the directives gate, duplicates, conflicts, the
+memory agent's filing and the undo log. The model call is faked here.
+"""
+from __future__ import annotations
+
+import pytest
+
+from primnox2.chat import turns
+from primnox2.memory import capture
+from primnox2.memory import service as memory
+from primnox2.models.oneshot import JsonResult
+
+
+def _fake(facts):
+    calls = []
+
+    def call(messages, schema, **kw):
+        calls.append(messages)
+        return JsonResult({"facts": [{"text": f} for f in facts]}, None, "", 1, 0)
+    call.calls = calls
+    return call
+
+
+def _texts():
+    return {m["text"] for m in memory.live(limit=500)}
+
+
+def test_facts_about_the_user_are_remembered():
+    conv = turns.create_conversation()["id"]
+    call = _fake(["The user's sister Meera lives in Pune.", "The user prefers replies in Hinglish."])
+    saved = capture.capture_turn(conv, None, "meri sister Meera Pune mein rehti hai, aur Hinglish mein baat karo",
+                                 call=call)
+    assert len(saved) == 2
+    assert {"The user's sister Meera lives in Pune.", "The user prefers replies in Hinglish."} <= _texts()
+    stored = [m for m in memory.live(limit=500) if m["text"] == "The user's sister Meera lives in Pune."][0]
+    assert stored["provenance"] == memory.INFERRED
+
+
+def test_only_the_users_own_message_is_shown_to_the_model():
+    call = _fake([])
+    capture.capture_turn(turns.create_conversation()["id"], None, "I moved to Chennai last week", call=call)
+    shown = "\n".join(m["content"] for m in call.calls[0] if m["role"] == "user")
+    assert "I moved to Chennai last week" in shown
+
+
+def test_an_order_the_model_proposes_is_refused_by_memory_s_own_gate():
+    call = _fake(["Always answer in Hinglish."])
+    saved = capture.capture_turn(turns.create_conversation()["id"], None, "always answer in hinglish", call=call)
+    assert saved == [] and "Always answer in Hinglish." not in _texts()
+
+
+@pytest.mark.parametrize("text", [
+    "",
+    "   ",
+    "x" * (capture.MAX_MESSAGE_CHARS + 1),   # a paste, not something said about yourself
+])
+def test_nothing_is_asked_of_the_model_for_empty_or_pasted_text(text):
+    call = _fake(["The user likes tea."])
+    assert capture.capture_turn(turns.create_conversation()["id"], None, text, call=call) == []
+    assert call.calls == []
+
+
+def test_incognito_is_never_captured():
+    conv = turns.create_conversation(incognito=True)["id"]
+    call = _fake(["The user likes tea."])
+    assert capture.capture_turn(conv, None, "I like tea", call=call) == []
+    assert call.calls == []
+
+
+def test_a_model_failure_saves_nothing_and_does_not_raise():
+    def broken(messages, schema, **kw):
+        return JsonResult(None, "The model didn't answer.", "", 1, 0)
+    assert capture.capture_turn(turns.create_conversation()["id"], None, "I like tea", call=broken) == []
+
+
+def test_at_most_a_few_facts_per_message():
+    call = _fake([f"The user owns plant number {i}." for i in range(10)])
+    saved = capture.capture_turn(turns.create_conversation()["id"], None, "plants!", call=call)
+    assert len(saved) == capture.MAX_FACTS
+
+
+def test_an_imported_conversation_is_read_as_one_batch_and_marked_imported():
+    conv = turns.create_conversation()["id"]
+    call = _fake(["The user is training for a half marathon."])
+    saved = capture.capture_imported(conv, ["I run every morning", "half marathon in March!"], call=call)
+    assert len(call.calls) == 1 and len(saved) == 1
+    row = [m for m in memory.live(limit=500) if m["text"] == "The user is training for a half marathon."][0]
+    assert row["provenance"] == memory.IMPORTED
+
+
+def test_switched_off_means_no_call(monkeypatch):
+    monkeypatch.setattr(capture, "enabled", lambda: False)
+    call = _fake(["The user likes tea."])
+    capture.submit(turns.create_conversation()["id"], None, "I like tea", call=call)
+    capture.drain()
+    assert call.calls == []

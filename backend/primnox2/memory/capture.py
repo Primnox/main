@@ -1,0 +1,179 @@
+"""Auto-capture: Primnox notices what the user says about themselves and
+remembers it, without being asked and without announcing it.
+
+Memory in Primnox is not a list of instructions. It is facts about the user's
+life, filed by the memory agent into folders (F1 is the user; one folder per
+person, pet, place, organisation, thing or activity) under slots, with every
+change logged and undoable (memory/folders.py, memory/agent.py). Until now a
+fact got there only when the chat model chose to call `remember`. This is the
+step before that: after a turn lands, the user's own message is read once, in
+the background, and the facts in it about the user and their life are saved
+through `memory.remember`, so each one meets the same rules as any other save:
+
+  - the directives gate (memory/directives.py): a preference is kept as a fact
+    about the person ("The user prefers replies in Hinglish"); an order to the
+    assistant ("Always answer in Hinglish") is refused, because memory is
+    replayed into every prompt and must never become a lever for injected text;
+  - duplicates and conflicts (cognition/conflict.py), then the memory agent's
+    filing and its judgement of what a new fact replaced.
+
+What is read: only the user's own words. Not the reply (the model's guesses
+about the user are not facts), not a paste (a message longer than
+MAX_MESSAGE_CHARS is a document, whose facts are about someone else), never
+an incognito chat. The call goes through the gateway like a chat reply, so on
+a cloud model the Privacy Mirror scrubs it and puts the real values back in
+what comes out.
+
+Imported history (chat/importer.py) is read the same way, one batch of the
+user's messages per conversation, and saved as IMPORTED.
+"""
+from __future__ import annotations
+
+import logging
+import os
+import queue
+import threading
+from typing import Callable
+
+from ..chat import ephemeral
+from ..models import oneshot
+from . import service as memory
+
+log = logging.getLogger("primnox2.memory.capture")
+
+MAX_MESSAGE_CHARS = 1500
+MAX_FACTS = 3
+MAX_IMPORTED_FACTS = 6
+# The user's messages of one imported conversation, newest last, up to this.
+MAX_IMPORTED_CHARS = 6000
+
+SCHEMA = {
+    "type": "object",
+    "properties": {"facts": {"type": "array", "maxItems": MAX_IMPORTED_FACTS,
+                             "items": {"type": "object", "properties": {"text": {"type": "string"}},
+                                       "required": ["text"]}}},
+    "required": ["facts"],
+}
+
+SYSTEM = """You keep a person's long-term memory. Read what THEY wrote and list the facts in it worth remembering about them for months: who they are, their name, work, studies, where they live, the people, pets and places in their life, their health, plans, routines, likes and dislikes, and how they like to be answered.
+
+Rules:
+- Only what the person states about themselves or their own life. Not questions, not requests for this conversation, not general knowledge, not things they are quoting or pasting.
+- Each fact is one short standalone sentence in English that starts with "The user" (or names the person in their life), e.g. "The user's sister Meera lives in Pune.", "The user prefers short answers without pep talk."
+- A way they want to be answered is written as a preference of theirs, never as an order: "The user prefers replies in Hinglish.", not "Always reply in Hinglish."
+- Keep their names and places exactly as written.
+- If there is nothing worth remembering, return an empty list. Most messages have nothing."""
+
+
+def enabled() -> bool:
+    if os.getenv("PRIMNOX2_AUTO_MEMORY", "1") == "0":
+        return False
+    from ..settings import tunables
+    return bool(tunables.get("memory.auto_capture"))
+
+
+def _extract(text: str, *, limit: int, call: Callable) -> list[str]:
+    result = call([{"role": "system", "content": SYSTEM},
+                   {"role": "user", "content": text}], SCHEMA, max_tokens=400)
+    if not result.ok:
+        log.info("auto-capture skipped: %s", result.error)
+        return []
+    facts = []
+    for item in (result.data or {}).get("facts") or []:
+        fact = (item.get("text") if isinstance(item, dict) else item) or ""
+        fact = str(fact).strip()
+        if fact and fact not in facts:
+            facts.append(fact)
+    return facts[:limit]
+
+
+def _save(facts: list[str], *, provenance: str, conversation_id: str, turn_id: str | None) -> list[dict]:
+    saved = []
+    for fact in facts:
+        try:
+            result = memory.remember(fact, provenance=provenance,
+                                     conversation_id=conversation_id, turn_id=turn_id)
+        except (memory.MemoryRejected, memory.MemoryTooLong) as exc:
+            log.info("auto-capture: not saved (%s): %s", type(exc).__name__, fact)
+            continue
+        if result.get("duplicate_of"):
+            continue
+        saved.append({"text": fact, **result})
+    return saved
+
+
+def capture_turn(conversation_id: str, turn_id: str | None, user_text: str, *,
+                 call: Callable = oneshot.complete_json_any) -> list[dict]:
+    """Read one message and save what it says about the user. Synchronous;
+    `submit` is the background way in."""
+    text = (user_text or "").strip()
+    if not text or len(text) > MAX_MESSAGE_CHARS or ephemeral.is_incognito(conversation_id):
+        return []
+    facts = _extract(text, limit=MAX_FACTS, call=call)
+    return _save(facts, provenance=memory.INFERRED, conversation_id=conversation_id, turn_id=turn_id)
+
+
+def capture_imported(conversation_id: str, user_messages: list[str], *,
+                     call: Callable = oneshot.complete_json_any) -> list[dict]:
+    """One imported conversation's messages from the user, read as one batch."""
+    kept, size = [], 0
+    for m in reversed([m.strip() for m in user_messages if m and m.strip()]):
+        if len(m) > MAX_MESSAGE_CHARS:
+            continue
+        if size + len(m) > MAX_IMPORTED_CHARS:
+            break
+        kept.append(m)
+        size += len(m)
+    if not kept:
+        return []
+    text = "\n---\n".join(reversed(kept))
+    facts = _extract(text, limit=MAX_IMPORTED_FACTS, call=call)
+    return _save(facts, provenance=memory.IMPORTED, conversation_id=conversation_id, turn_id=None)
+
+
+# ── Background ───────────────────────────────────────────────────────────────
+_queue: "queue.Queue[tuple]" = queue.Queue()
+_worker: threading.Thread | None = None
+_lock = threading.Lock()
+
+
+def _work() -> None:
+    while True:
+        job = _queue.get()
+        try:
+            kind, args, call = job
+            (capture_turn if kind == "turn" else capture_imported)(*args, call=call)
+        except Exception:  # noqa: BLE001 - a failed capture must never touch the chat
+            log.exception("auto-capture failed")
+        finally:
+            _queue.task_done()
+
+
+def _ensure_worker() -> None:
+    global _worker
+    with _lock:
+        if _worker is None or not _worker.is_alive():
+            _worker = threading.Thread(target=_work, name="primnox2-memory-capture", daemon=True)
+            _worker.start()
+
+
+def submit(conversation_id: str, turn_id: str | None, user_text: str, *,
+           call: Callable = oneshot.complete_json_any) -> None:
+    if not enabled() or ephemeral.is_incognito(conversation_id):
+        return
+    _ensure_worker()
+    _queue.put(("turn", (conversation_id, turn_id, user_text), call))
+
+
+def submit_imported(conversation_id: str, user_messages: list[str], *,
+                    call: Callable = oneshot.complete_json_any) -> None:
+    if not enabled():
+        return
+    _ensure_worker()
+    _queue.put(("imported", (conversation_id, user_messages), call))
+
+
+def drain() -> None:
+    """Wait for queued captures (tests, and a clean shutdown)."""
+    if _worker is not None:
+        _queue.join()

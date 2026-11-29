@@ -836,7 +836,10 @@ def test_reply_is_rehydrated_before_leaving_stream_completion(gateway_module, mo
             self.received_messages = messages
             # Echo back whatever placeholder the scrubber assigned, split
             # across two yields the way a real token stream would arrive.
-            content = messages[0]["content"]
+            # The user's message: when anything was scrubbed, messages[0] is
+            # the gateway's privacy note, whose example placeholder maps to
+            # nothing.
+            content = messages[-1]["content"]
             import re
             m = re.search(r"§[A-Z_]+\d+§", content)
             placeholder = m.group(0) if m else "NO_PLACEHOLDER_FOUND"

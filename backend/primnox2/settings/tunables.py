@@ -213,6 +213,14 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Most memories one save is checked against.",
        "Each is a model call, most similar first, stopping at the first the model "
        "says is replaced. More finds updates the encoder ranked lower."),
+    _t("memory.auto_capture", 1, int, 0, 1,
+       "Remember what you say about yourself without being asked: after each reply, "
+       "your own message is read once in the background and the facts in it about you "
+       "and your life are saved to memory. 1 is on.",
+       "Only your own words, never the reply, a paste or an incognito chat. A preference "
+       "is saved as a fact about you, never as an order. Each fact goes through the same "
+       "rules as any save, and shows on the Memory page, where it can be forgotten. One "
+       "short model call per message, through the Privacy Mirror on a cloud model."),
     _t("memory.agent", 1, int, 0, 1,
        "Let the local Gemma 4 keep memory organised: file each saved memory in "
        "folders and a slot, and say which earlier memory it replaced, through tools. "

@@ -853,6 +853,10 @@ def _observe_settled_turn(turn_id: str, assistant_text: str) -> None:
     _observe_live(conversation_id, user_text, "user")
     _observe_live(conversation_id, assistant_text, "assistant")
     _observe_session_facts(conversation_id, user_text)
+    # Facts about the user in what they said go to memory, in the background
+    # (memory/capture.py). Imported here: memory imports this module.
+    from ..memory import capture
+    capture.submit(conversation_id, turn_id, user_text)
 
 
 def complete(turn_id: str, text: str, blocks: list | None = None, usage: dict | None = None) -> None:

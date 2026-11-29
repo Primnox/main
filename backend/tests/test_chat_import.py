@@ -155,3 +155,11 @@ def test_api_imports_an_upload():
         assert r.json()["imported"] == 1
         bad = c.post("/import/conversations", files={"file": ("x.txt", b"hello", "text/plain")})
         assert bad.status_code == 400
+
+
+def test_imported_user_messages_are_queued_for_memory(monkeypatch):
+    from primnox2.memory import capture
+    queued = []
+    monkeypatch.setattr(capture, "submit_imported", lambda cid, msgs, **kw: queued.append((cid, msgs)))
+    result = importer.import_export(io.BytesIO(_zip(_claude_export(uuid="cl-memory"))))
+    assert queued == [(result["conversation_ids"][0], ["Monthly budget for a hostel in Pune?", "Without food?"])]

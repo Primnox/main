@@ -15,7 +15,9 @@ Each conversation becomes an ordinary Primnox conversation in a project named
 timestamps, and every exchange as a finished turn, so it can be read,
 searched and continued, and its history is in context like any other.
 Importing the same export again skips what is already here
-(`imported_conversations`).
+(`imported_conversations`). What the user said about themselves in those
+chats is then read into memory in the background, marked IMPORTED
+(memory/capture.py), so Primnox knows them from their history at once.
 """
 from __future__ import annotations
 
@@ -50,8 +52,13 @@ def import_export(stream: IO[bytes]) -> dict:
         if _seen(source, conv["source_id"]):
             already += 1
             continue
-        ids.append(_write(source, conv, folder_id))
+        cid = _write(source, conv, folder_id)
+        ids.append(cid)
         imported += 1
+        # What the user said about themselves there goes to memory, in the
+        # background, the way it would have if said here (memory/capture.py).
+        from ..memory import capture
+        capture.submit_imported(cid, [ex["user"] for ex in conv["exchanges"]])
     log.info("imported %d %s conversation(s), %d already here", imported, source, already)
     return {"source": source, "imported": imported, "already_imported": already,
             "empty": len(conversations) - len(parsed), "folder_id": folder_id,
