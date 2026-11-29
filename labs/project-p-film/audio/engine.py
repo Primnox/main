@@ -229,12 +229,12 @@ def brown(n, seed=None):
 
 def slow_lfo(n, rate_hz, seed=None, depth=1.0):
     """Smooth random modulation (band-limited noise), values roughly in [-1, 1]."""
+    from scipy.interpolate import CubicSpline
     r = np.random.default_rng(seed)
     k = max(4, int(n / SR * rate_hz) + 4)
     pts = r.uniform(-1, 1, k)
-    x = np.interp(np.linspace(0, k - 1, n), np.arange(k), pts)
-    x = signal.savgol_filter(x, min(n - (1 - n % 2), int(SR / rate_hz) | 1), 3) if n > SR / rate_hz else x
-    return (x * depth).astype(np.float32)
+    x = CubicSpline(np.arange(k), pts, bc_type="natural")(np.linspace(0, k - 1, n))
+    return (np.clip(x, -1.3, 1.3) * depth).astype(np.float32)
 
 
 # ---------------------------------------------------------------- reverb

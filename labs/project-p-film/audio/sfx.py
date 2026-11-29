@@ -126,7 +126,7 @@ def fire(length, seed=21, crackle_rate=7.0, intensity=1.0):
             burst = white(ln, int(r.integers(1e9))) * _decay(ln, ln / SR / 3)
             fc = r.uniform(1500, 6500)
             burst = bp(burst, fc * 0.6, min(fc * 1.6, 20000))
-            amp = r.lognormal(-1.2, 0.7) * intensity
+            amp = min(r.lognormal(-1.2, 0.7), 0.7) * intensity  # real crackles saturate; no runaway spikes
             p = r.uniform(-0.5, 0.5)
             out[i:i + ln, 0] += burst * amp * (1 - p)
             out[i:i + ln, 1] += burst * amp * (1 + p)
@@ -134,8 +134,9 @@ def fire(length, seed=21, crackle_rate=7.0, intensity=1.0):
             i = sec(t)
             ln = sec(0.03)
             if i + ln < n:
-                pop = bp(white(ln, int(r.integers(1e9))), 500, 1600) * _decay(ln, 0.006) * 2.5 * intensity
+                pop = bp(white(ln, int(r.integers(1e9))), 500, 1600) * _decay(ln, 0.006) * r.uniform(0.6, 1.1) * intensity
                 out[i:i + ln] += pop[:, None]
+    out = np.tanh(out / (4 * np.sqrt(np.mean(out ** 2)) + 1e-9)) * 4 * np.sqrt(np.mean(out ** 2))
     return _norm(out, 0.55)
 
 
