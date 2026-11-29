@@ -1,9 +1,9 @@
 name: Build & Release Windows Installer
 
+# Paused 2026-11-29 at the owner's request: a v* tag no longer builds a
+# release by itself; start it by hand. The automatic trigger was:
+#   push: tags: ['v*']
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       draft:

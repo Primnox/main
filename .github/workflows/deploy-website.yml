@@ -4,11 +4,16 @@ name: Deploy Website
 # GitHub Pages site) whenever it changes on main. Also runnable by hand for a
 # one-off deploy without waiting on a website/ change to land.
 
+# Paused 2026-11-29 at the owner's request: runs only when started by hand
+# (Actions tab > Run workflow). The automatic triggers were:
+#   on:
+#     push:
+#       branches: [main]
+#       paths:
+#         - 'website/**'
+#     workflow_dispatch:
+
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'website/**'
   workflow_dispatch:
 
 jobs:

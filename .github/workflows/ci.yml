@@ -4,10 +4,15 @@ name: CI
 # builds. This one runs the test suites on every push and PR, across all three
 # platforms Primnox ships to.
 
+# Paused 2026-11-29 at the owner's request: runs only when started by hand
+# (Actions tab > Run workflow). The automatic triggers were:
+#   on:
+#     push:
+#       branches: ['**']
+#     pull_request:
+#     workflow_dispatch:
+
 on:
-  push:
-    branches: ['**']
-  pull_request:
   workflow_dispatch:
 
 concurrency:
