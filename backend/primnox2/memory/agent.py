@@ -167,7 +167,63 @@ def _active_endpoint() -> "tuple[str, dict, str] | None":
     return f"{base}/chat/completions", headers, model
 
 
+def _off_device_post(post, body: dict) -> dict:
+    """`post(body)` with the Privacy Mirror around it.
+
+    The agent reads the user's memories, so a cloud model must get them the
+    way chat does: scrubbed on the way out (gateway._scrub_outbound, the same
+    session for the whole request) and put back in what comes back, the tool
+    calls' arguments included, so a folder is named "Meera" and not
+    "§FIRSTNAME_1§". Until 2026-11-29 this went out as written whenever the
+    active chat model was a cloud one, which is the default."""
+    from ..models import gateway
+    sess, scrubbed = gateway._scrub_outbound(list(body.get("messages") or []))
+    if sess is None:
+        return post(body)
+    reply = post(dict(body, messages=scrubbed))
+    for choice in reply.get("choices") or []:
+        message = choice.get("message") or {}
+        if isinstance(message.get("content"), str):
+            message["content"] = sess.rehydrate(message["content"])
+        for call in message.get("tool_calls") or []:
+            fn = call.get("function") or {}
+            if isinstance(fn.get("arguments"), str):
+                fn["arguments"] = _rehydrate_json(sess, fn["arguments"])
+    return reply
+
+
+def _rehydrate_json(sess, text: str) -> str:
+    """Arguments are JSON text, where a placeholder's "§" may arrive escaped
+    as \\u00a7: put the values back in the parsed strings, not the text."""
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return sess.rehydrate(text)
+
+    def walk(v):
+        if isinstance(v, str):
+            return sess.rehydrate(v)
+        if isinstance(v, list):
+            return [walk(x) for x in v]
+        if isinstance(v, dict):
+            return {k: walk(x) for k, x in v.items()}
+        return v
+    return json.dumps(walk(data), ensure_ascii=False)
+
+
+def _active_is_off_device() -> bool:
+    from ..models import gateway
+    provider, _ = gateway.active_provider()
+    return not getattr(provider, "is_local", False)
+
+
 def _post_active(body: dict) -> dict:
+    if _active_is_off_device():
+        return _off_device_post(_post_active_raw, body)
+    return _post_active_raw(body)
+
+
+def _post_active_raw(body: dict) -> dict:
     found = _active_endpoint()
     if found is None:
         raise ValueError("the active chat model is not an OpenAI-compatible endpoint")
@@ -213,6 +269,10 @@ def _omniroute() -> str:
 
 
 def _post_cloud(body: dict) -> dict:
+    return _off_device_post(_post_cloud_raw, body)
+
+
+def _post_cloud_raw(body: dict) -> dict:
     # OmniRoute caches replies by prompt; a job must see the model's own answer.
     req = urllib.request.Request(f"{_omniroute()}/v1/chat/completions", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "x-omniroute-no-cache": "true"})
