@@ -7,388 +7,52 @@
 </head>
 <body>
 <canvas id="c" width="1920" height="1080"></canvas>
-<script id="fs" type="x-shader/x-fragment">#version 300 es
-precision highp float;
-uniform vec2 uRes;
-uniform float uTime;
-uniform int uScene;
-uniform float uFrame;
-out vec4 outColor;
-
-vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
-#define CANVAS lin(vec3(11.,11.,13.)/255.)
-#define DEEP   lin(vec3(103.,108.,163.)/255.)
-#define MAIN   lin(vec3(142.,149.,225.)/255.)
-#define LIGHT  lin(vec3(194.,196.,239.)/255.)
-
-// ------------------------------------------------------------ noise
-vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
-vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}
-vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);}
-vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
-float snoise(vec3 v){
-  const vec2 C=vec2(1./6.,1./3.); const vec4 D=vec4(0.,.5,1.,2.);
-  vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
-  vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
-  vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
-  i=mod289(i);
-  vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));
-  float n_=.142857142857; vec3 ns=n_*D.wyz-D.xzx;
-  vec4 j=p-49.*floor(p*ns.z*ns.z); vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.*x_);
-  vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.-abs(x)-abs(y);
-  vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
-  vec4 s0=floor(b0)*2.+1.; vec4 s1=floor(b1)*2.+1.; vec4 sh=-step(h,vec4(0.));
-  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
-  vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
-  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
-  p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
-  vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.); m=m*m;
-  return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
-}
-float fbm(vec3 p, int oct){
-  float a=.5, s=0.;
-  for(int i=0;i<6;i++){ if(i>=oct) break; s+=a*snoise(p); p=p*2.03+vec3(1.7,9.2,3.1); a*=.5; }
+<script>
+// Runner for the shader scenes in glsl/. render.js builds the source for one scene
+// (lib + extra + sceneNN + main) and calls init(); renderAt(t, frame) draws one frame.
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+let prog, U;
+function compile(type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
   return s;
 }
-float hash12(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
-vec2 hash22(vec2 p){ vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); p3+=dot(p3,p3.yzx+33.33); return fract((p3.xx+p3.yz)*p3.zy); }
-float ease(float x){ x=clamp(x,0.,1.); return x*x*x*(x*(x*6.-15.)+10.); }
-vec2 rot(vec2 v,float a){ float c=cos(a),s=sin(a); return vec2(c*v.x-s*v.y,s*v.x+c*v.y); }
-
-// ------------------------------------------------------------ liquid ink
-// A slowly warped dye cloud. Its bright filaments are the contour lines of the
-// warped field, which is what marbled dye in still water looks like: long silky threads.
-// x: cloud density, y: filament brightness
-vec2 ink(vec2 p, float t, float scale){
-  vec3 P=vec3(p*scale,t);
-  vec2 q=vec2(fbm(P,3), fbm(P+vec3(5.2,1.3,2.),3));
-  vec2 r=vec2(fbm(P+vec3(2.*q,0.)+vec3(1.7,9.2,t*.3),3), fbm(P+vec3(2.*q,0.)+vec3(8.3,2.8,t*.3),3));
-  vec2 pw=p*scale+1.25*r;
-  float w=fbm(vec3(pw,t*.5),4);
-  float detail=fbm(vec3(pw*2.2,t*.7+3.),2);
-  float cloud=smoothstep(-.12,.9,w+.1*detail);
-  float ridge=1.-abs(fbm(vec3(pw*.85+vec2(3.1,1.7),t*.4+5.),2));
-  float fil=pow(ridge,34.)*smoothstep(.15,.6,cloud);
-  return vec2(cloud, fil);
-}
-
-// ------------------------------------------------------------ stars, each fading in at its own moment
-vec3 stars(vec2 p, float t, float cell, float seed, float tStart, float tSpan, float bright){
-  vec2 g=p/cell; vec2 id=floor(g); vec3 acc=vec3(0.);
-  for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){
-    vec2 c=id+vec2(i,j);
-    float h=hash12(c+seed);
-    if(h<.62) continue;
-    vec2 sp=(c+hash22(c+seed*1.3))*cell;
-    float appear=tStart+tSpan*pow(hash12(c+seed+7.7),.7);
-    float a=smoothstep(appear,appear+1.4,t);
-    if(a<=0.) continue;
-    float m=hash12(c+seed+3.1);
-    float size=cell*mix(.006,.016,m*m);
-    float d=length(p-sp);
-    float tw=.88+.12*sin(t*(1.+3.*m)+h*40.);
-    float core=exp(-d*d/(size*size));
-    float halo=(m>.965)?exp(-d/(size*3.5))*.12:0.;
-    acc+=mix(MAIN,LIGHT,m)*(core+halo)*a*tw*bright*mix(.3,1.,m);
-  }
-  return acc;
-}
-
-// ------------------------------------------------------------ shapes
-float smin(float a,float b,float k){ float h=clamp(.5+.5*(b-a)/k,0.,1.); return mix(b,a,h)-k*h*(1.-h); }
-float sdTaper(vec2 p, vec2 a, vec2 b, float ra, float rb){
-  vec2 ba=b-a; float h=max(length(ba),1e-4); vec2 d=ba/h;
-  vec2 q=p-a; q=vec2(abs(dot(q,vec2(d.y,-d.x))), dot(q,d));
-  float bb=(ra-rb)/h; float aa=sqrt(max(1.-bb*bb,0.));
-  float k=dot(q,vec2(-bb,aa));
-  if(k<0.) return length(q)-ra;
-  if(k>aa*h) return length(q-vec2(0.,h))-rb;
-  return dot(q,vec2(aa,bb))-ra;
-}
-float sdEllipse(vec2 p, vec2 c, vec2 r, float ang){
-  p=rot(p-c,-ang);
-  float k0=length(p/r), k1=length(p/(r*r)); return k0*(k0-1.)/max(k1,1e-5);
-}
-
-// an open hand: palm, four fingers with small gaps, opposed thumb
-float hand(vec2 p, vec2 wrist, float dir, float curl){
-  vec2 f=vec2(cos(dir),sin(dir)); vec2 side=vec2(-f.y,f.x);
-  vec2 palmEnd=wrist+f*.052;
-  float d=sdTaper(p,wrist,palmEnd,.019,.023);
-  for(int i=0;i<4;i++){
-    float fi=float(i);
-    vec2 base=palmEnd+side*(fi-1.5)*.0118;
-    float a=dir+(fi-1.5)*.09-curl*(.2+fi*.06);
-    float len=(fi==1.||fi==2.)?.05:.042; if(fi==3.) len=.035;
-    vec2 mid=base+vec2(cos(a),sin(a))*len*.55;
-    vec2 tip=mid+vec2(cos(a-curl*.5),sin(a-curl*.5))*len*.45;
-    d=min(d,min(sdTaper(p,base,mid,.0072,.0064),sdTaper(p,mid,tip,.0064,.005)));
-  }
-  vec2 tb=wrist+f*.016+side*.017;
-  float ta=dir+.9;
-  vec2 tm=tb+vec2(cos(ta),sin(ta))*.026;
-  vec2 tt=tm+vec2(cos(ta-.5),sin(ta-.5))*.02;
-  d=smin(d,min(sdTaper(p,tb,tm,.0105,.0082),sdTaper(p,tm,tt,.0082,.0062)),.004);
-  return d;
-}
-
-// A person seated in profile, facing +x (flip mirrors). Proportions from life:
-// seated crown height ~1, head ~0.17 of it, knees raised, upper body leaning to the fire.
-// Head is wrapped in hair or a hide hood, so the outline carries no facial features.
-struct Side { vec2 pos; float s; float flip; float lean; vec2 el; vec2 wr; float hd; vec2 el2; vec2 wr2; float hd2; float phase; };
-
-float personSide(vec2 p, Side P, float t, out float thin){
-  vec2 q=(p-P.pos)/P.s; q.x*=P.flip;
-  float br=sin(t*1.45+P.phase);
-  vec2 hip=vec2(0.,.12);
-  vec2 qu=hip+rot(q-hip,P.lean*.75+.012*br);
-  // legs
-  float d=sdEllipse(q,vec2(-.02,.1),vec2(.165,.105),0.);
-  d=smin(d,sdTaper(q,vec2(.02,.14),vec2(.34,.345),.09,.062),.05);
-  d=smin(d,sdTaper(q,vec2(.34,.345),vec2(.40,.055),.062,.04),.03);
-  d=smin(d,sdTaper(q,vec2(.395,.04),vec2(.52,.016),.036,.018),.025);
-  // torso: belly, chest, rounded back
-  float torso=sdTaper(qu,vec2(.0,.17),vec2(.04,.52),.118+.002*br,.13);
-  torso=smin(torso,sdEllipse(qu,vec2(-.02,.42),vec2(.088,.14),.12),.06);
-  torso=smin(torso,sdEllipse(qu,vec2(.07,.44),vec2(.085,.105),-.1),.05);
-  torso=smin(torso,sdEllipse(qu,vec2(.035,.575),vec2(.085,.06),0.),.05);
-  d=smin(d,torso,.06);
-  // neck and head under a wrapped hood of hide or hair
-  d=smin(d,sdTaper(qu,vec2(.055,.6),vec2(.09,.68),.05,.045),.045);
-  float head=sdEllipse(qu,vec2(.12,.79),vec2(.085,.102),-.3);
-  head=smin(head,sdEllipse(qu,vec2(.085,.80),vec2(.096,.106),.15),.03);  // hair or hood mass at the back
-  head=smin(head,sdEllipse(qu,vec2(.15,.725),vec2(.05,.038),-.2),.03);   // jaw under the wrap
-  if(abs(head)<.02) head-=.003*(snoise(vec3(qu*30.,P.phase))*.5+.5);
-  d=smin(d,head,.03);
-  if(abs(d)<.02) d+=.0022*snoise(vec3(q*22.,P.phase+3.));               // hide wrap edge
-  // arms: near arm then far arm, each upper arm, forearm, open hand
-  vec2 sh=vec2(.045,.585);
-  vec2 wob=vec2(.004*sin(t*.9+P.phase),.003*sin(t*.7+P.phase*1.7));
-  float arm=smin(sdTaper(qu,sh,P.el,.056,.042),sdTaper(qu,P.el,P.wr+wob,.042,.029),.02);
-  float h1=hand(qu,P.wr+wob,P.hd,.1+.06*sin(t*.8+P.phase));
-  float arm2=smin(sdTaper(qu,sh+vec2(.015,.01),P.el2,.052,.04),sdTaper(qu,P.el2,P.wr2-wob,.04,.028),.02);
-  float h2=hand(qu,P.wr2-wob,P.hd2,.14+.05*sin(t*.6+P.phase));
-  arm=smin(arm,h1,.01); arm2=smin(arm2,h2,.01);
-  thin=min(h1,h2);
-  d=smin(d,min(arm,arm2),.03);
-  return d*P.s;
-}
-
-// A person seen from behind: hooded head, sloping shoulders, broad back, arms forward out of sight.
-float personBack(vec2 p, vec2 pos, float s, float lean, float phase, float t){
-  vec2 q=(p-pos)/s;
-  float br=sin(t*1.4+phase);
-  q=vec2(0.,.15)+rot(q-vec2(0.,.15),lean);
-  float d=sdEllipse(q,vec2(0.,.1),vec2(.24,.13),0.);
-  d=smin(d,sdTaper(q,vec2(0.,.2),vec2(0.,.55),.18,.2+.003*br),.07);
-  d=smin(d,sdTaper(q,vec2(-.17,.6),vec2(.17,.6),.062,.062),.07);
-  d=smin(d,sdTaper(q,vec2(-.21,.58),vec2(-.24,.36),.058,.048),.05);
-  d=smin(d,sdTaper(q,vec2(.21,.58),vec2(.24,.38),.058,.048),.05);
-  d=smin(d,sdTaper(q,vec2(0.,.62),vec2(.01,.74),.055,.05),.05);
-  float head=sdEllipse(q,vec2(.012,.83),vec2(.092,.11),.08);
-  if(abs(head)<.02) head-=.0035*(snoise(vec3(q*28.,phase))*.5+.5);
-  d=smin(d,head,.045);
-  if(abs(d)<.02) d+=.0025*snoise(vec3(q*18.,phase+3.));
-  return d*s;
-}
-
-// ------------------------------------------------------------ fire: pale light only
-vec3 tongue(vec2 p, vec2 base, float h, float t){
-  vec2 q=(p-base)/h;
-  if(q.y<-.1||q.y>1.4||abs(q.x)>.6) return vec3(0.);
-  float y=max(q.y,0.);
-  float n1=snoise(vec3(q.x*3.,q.y*2.4-t*2.8,t*.6));
-  float n2=snoise(vec3(q.x*8.,q.y*6.-t*4.6,t*1.2));
-  float x=q.x+(.17*n1+.06*n2)*y;
-  float hgt=.85+.35*snoise(vec3(base.x*30.,t*1.4,2.));
-  float w=.26*pow(max(1.-y/hgt,0.),.7)*smoothstep(-.1,.1,q.y);
-  float body=smoothstep(w,w*.2,abs(x));
-  float inner=smoothstep(w*.5,0.,abs(x))*smoothstep(.7,0.,y);
-  vec3 c=mix(DEEP,MAIN,body)*body+LIGHT*inner*1.8;
-  return c*smoothstep(hgt,hgt*.5,y);
-}
-
-// ------------------------------------------------------------ scene 1: the dark opens
-vec3 sceneDark(vec2 uv, float t){
-  float k=ease(t/15.);
-  float z=1.+.07*k;
-  vec3 col=mix(vec3(0.),CANVAS,smoothstep(2.,5.,t));
-  col+=stars(uv/(1.+(z-1.)*.5),t,.035,1.,2.,11.,.9);
-  col+=stars(uv/(1.+(z-1.)*.9),t,.06,7.,2.6,10.,1.1);
-  col+=stars(uv/(1.+(z-1.)*1.3),t,.1,19.,3.5,9.,1.3);
-  vec2 pn=uv/(1.+(z-1.)*.8);
-  vec2 c=vec2(.42,.05);
-  float grow=smoothstep(2.8,13.5,t);
-  float rad=mix(.34,.52,grow);
-  vec2 dv=(pn-c)*vec2(.8,1.2);
-  float en=fbm(vec3(dv*2.5,t*.05+4.),3);           // ragged, unfurling edge
-  float r=length(dv)*(1.-.45*en);
-  float mask=1.-smoothstep(rad*.3,rad,r);
-  if(mask>.001){
-    vec2 m=ink(pn-c,t*.03+1.3,1.15);
-    vec3 neb=DEEP*m.x*.42+MAIN*m.x*m.x*m.x*.3+LIGHT*m.y*.85;
-    col+=neb*mask*grow*grow*.7;
-  }
-  return col;
-}
-
-// ------------------------------------------------------------ scene 5: the fire circle
-vec3 sceneFire(vec2 uv, float t){
-  float k=ease(t/15.);
-  float z=1.+.34*k;
-  float orbit=.04*k;
-  vec2 focus=vec2(-.1,-.05)*k;
-  #define LAYER(w) ((uv/(1.+(z-1.)*(w)))+focus*(w)+vec2(orbit*((w)-1.),0.))
-  vec2 fireBase=vec2(.02,-.17);
-  vec2 fireC=fireBase+vec2(0.,.08);
-  float flick=.84+.1*snoise(vec3(t*5.,0.,1.))+.06*snoise(vec3(t*12.,3.,1.));
-
-  // night sky, a few faint stars, low hills
-  vec2 ps=LAYER(.4);
-  vec3 col=CANVAS*.9+DEEP*.02*smoothstep(.45,-.05,ps.y);
-  col+=stars(ps,t,.05,31.,-30.,1.,.3)*smoothstep(.0,.25,ps.y);
-  float hills=-.035+.03*fbm(vec3(ps.x*2.,0.,7.),3);
-  float land=smoothstep(hills+.002,hills-.002,ps.y);
-  col=mix(col,CANVAS*.6,land);
-
-  // ground: dark earth, a pool of firelight, low soft smoke drifting
-  vec2 pg=LAYER(.97);
-  float pool=exp(-length((pg-fireBase)*vec2(1.,3.4))/.17)*land;
-  col+=mix(DEEP,MAIN,.4)*pool*.3*flick;
-  float band=smoothstep(-.4,-.15,pg.y)*smoothstep(.05,-.1,pg.y);
-  if(band>.001){
-    float fog=smoothstep(-.2,.6,fbm(vec3(pg*vec2(1.6,4.)+vec2(t*.02,0.),t*.05),3));
-    float lit=exp(-length((pg-fireBase)*vec2(1.,2.2))/.3);
-    col+=DEEP*fog*band*(.03+.25*lit*flick);
-  }
-
-  // smoke rising from the fire, faint ink in the air
-  vec2 pk=LAYER(.97)-fireBase;
-  if(pk.y>.1&&abs(pk.x)<.35){
-    float sm=smoothstep(-.1,.7,fbm(vec3(pk.x*3.,pk.y*2.2-t*.12,t*.08),4));
-    float plume=smoothstep(.3,.0,abs(pk.x+.06*pk.y))*smoothstep(.1,.28,pk.y)*smoothstep(.75,.3,pk.y);
-    col+=DEEP*sm*plume*.07;
-  }
-
-  float thin;
-  // two people across the fire, small and hazy
-  vec2 pm=LAYER(.9);
-  Side f1=Side(vec2(-.16,-.11),.16,1.,.25,vec2(.24,.4),vec2(.36,.27),-.2,vec2(.25,.42),vec2(.37,.30),-.1,1.2);
-  Side f2=Side(vec2(.2,-.105),.15,-1.,.38,vec2(.22,.5),vec2(.4,.56),.6,vec2(.24,.48),vec2(.42,.53),.4,2.4);
-  for(int i=0;i<2;i++){
-    Side P=f1; if(i==1) P=f2;
-    if(abs(pm.x-P.pos.x)>P.s*.75||pm.y<P.pos.y-.02||pm.y>P.pos.y+P.s*1.) continue;
-    float d=personSide(pm,P,t,thin);
-    float inside=smoothstep(.001,-.001,d);
-    if(inside<=0.) continue;
-    vec2 e=vec2(.001,0.);
-    vec2 n=normalize(vec2(personSide(pm+e.xy,P,t,thin)-d,personSide(pm+e.yx,P,t,thin)-d)+1e-7);
-    float facing=max(dot(n,normalize(fireC-pm)),0.);
-    float rim=(1.-smoothstep(0.,.004,-d))*pow(facing,1.4);
-    vec3 body=CANVAS*.45+DEEP*.02+mix(MAIN,LIGHT,.4)*rim*.5*flick;
-    col=mix(col,body,inside);
-  }
-
-  // the fire: two crossed logs with glowing cracks, three flame tongues, glow, embers
-  vec2 pfl=LAYER(.97);
-  float logs=min(sdTaper(pfl,fireBase+vec2(-.085,-.012),fireBase+vec2(.075,.01),.014,.011),
-                 sdTaper(pfl,fireBase+vec2(-.06,.012),fireBase+vec2(.09,-.016),.013,.014));
-  float logIn=smoothstep(.0012,-.0012,logs);
-  float crack=pow(max(snoise(vec3(pfl*vec2(90.,160.),t*.3)),0.),3.)*smoothstep(-.012,-.002,logs);
-  col=mix(col,CANVAS*.4+LIGHT*crack*1.4*flick+MAIN*smoothstep(-.006,0.,logs)*.25*flick,logIn);
-  vec3 fl=tongue(pfl,fireBase+vec2(-.028,0.),.2,t+1.3)*.8+tongue(pfl,fireBase,.26,t)+tongue(pfl,fireBase+vec2(.032,0.),.17,t+2.7)*.75;
-  col+=fl*flick;
-  float df=length((pfl-fireC)*vec2(1.,.85));
-  col+=MAIN*exp(-df/.11)*.22*flick+LIGHT*exp(-df/.04)*.22*flick;
-  for(int i=0;i<40;i++){
-    float fi=float(i);
-    float life=2.4+1.8*hash12(vec2(fi,1.));
-    float age=mod(t+hash12(vec2(fi,2.))*life,life);
-    vec2 ep=fireBase+vec2((hash12(vec2(fi,3.))-.5)*.09,.07)
-            +vec2(.028*sin(age*1.6+fi)+.05*age*(hash12(vec2(fi,4.))-.5),age*(.075+.05*hash12(vec2(fi,5.))));
-    float a=smoothstep(0.,.3,age)*smoothstep(life,life*.35,age);
-    float sz=.0013+.0013*hash12(vec2(fi,6.));
-    float d=length(pfl-ep);
-    col+=mix(MAIN,LIGHT,hash12(vec2(fi,7.)))*exp(-d*d/(sz*sz))*a*1.3;
-  }
-
-  // two people beside the fire in profile, hands held out to the warmth
-  vec2 pp=LAYER(1.);
-  Side L1=Side(vec2(-.4,-.29),.37,1.,.42,vec2(.24,.5),vec2(.43,.55),.95,vec2(.25,.52),vec2(.45,.6),1.1,.5);
-  Side R1=Side(vec2(.44,-.3),.35,-1.,.3,vec2(.23,.48),vec2(.42,.53),1.,vec2(.2,.4),vec2(.33,.33),-.4,2.9);
-  for(int i=0;i<2;i++){
-    Side P=L1; if(i==1) P=R1;
-    if(abs(pp.x-P.pos.x)>P.s*.8||pp.y<P.pos.y-.02||pp.y>P.pos.y+P.s*1.) continue;
-    float d=personSide(pp,P,t,thin);
-    float inside=smoothstep(.0015,-.0015,d);
-    if(inside<=0.) continue;
-    vec2 e=vec2(.0012,0.);
-    vec2 n=normalize(vec2(personSide(pp+e.xy,P,t,thin)-d,personSide(pp+e.yx,P,t,thin)-d)+1e-7);
-    vec2 L=normalize(fireC-pp);
-    float facing=max(dot(n,L),0.);
-    float rim=(1.-smoothstep(0.,.006,-d))*pow(facing,1.5);
-    float wrap=(1.-smoothstep(0.,.03,-d))*facing*.25;
-    vec3 body=CANVAS*.22+mix(MAIN,LIGHT,.5)*(rim*.85+wrap*.06)*flick;
-    // firelight glowing through thin fingers, as skin does
-    float tr=(thin<0.)?(1.-smoothstep(0.,.011,-thin)):0.;
-    body+=mix(MAIN,LIGHT,.3)*.3*tr*flick;
-    col=mix(col,body,inside);
-  }
-
-  // one person in the near foreground, from behind, dark against the glow
-  vec2 pn=LAYER(1.3);
-  if(pn.x<-.35&&pn.y<.12){
-    float d=personBack(pn,vec2(-.66,-.66),.74,-.12,.8,t);
-    float inside=smoothstep(.0022,-.0022,d);
-    vec2 e=vec2(.002,0.);
-    vec2 n=normalize(vec2(personBack(pn+e.xy,vec2(-.66,-.66),.74,-.12,.8,t)-d,personBack(pn+e.yx,vec2(-.66,-.66),.74,-.12,.8,t)-d)+1e-7);
-    float facing=max(dot(n,normalize(fireC-pn)),0.);
-    float rim=(1.-smoothstep(0.,.007,-d))*pow(facing,2.);
-    col=mix(col,CANVAS*.25+mix(MAIN,LIGHT,.4)*rim*.45*flick,inside);
-  }
-  return col;
-}
-
-void main(){
-  vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;
-  float t=uTime;
-  vec3 col=(uScene==1)?sceneDark(uv,t):sceneFire(uv,t);
-  col=1.-exp(-col*1.25);
-  col=min(col,LIGHT*1.04);
-  col=pow(col,vec3(1./2.2));
-  vec2 v=gl_FragCoord.xy/uRes-.5;
-  col*=1.-.18*smoothstep(.25,.85,length(v*vec2(1.,.8))*1.4);
-  float g=hash12(gl_FragCoord.xy+fract(uFrame*.6180339)*917.)-.5;
-  float g2=hash12(gl_FragCoord.xy*1.7+uFrame*3.11)-.5;
-  col+=(g*.022+g2*.006)*(.35+.65*smoothstep(0.,.25,dot(col,vec3(.33))));
-  outColor=vec4(clamp(col,0.,1.),1.);
-}
-</script>
-<script>
-const canvas=document.getElementById('c');
-const gl=canvas.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false});
-function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
-const prog=gl.createProgram();
-gl.attachShader(prog,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
-gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,document.getElementById('fs').textContent));
-gl.linkProgram(prog);
-if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
-gl.useProgram(prog);
-const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
-gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-const U=n=>gl.getUniformLocation(prog,n);
-const params=new URLSearchParams(location.search);
-const scene=parseInt(params.get('scene')||'1');
-window.renderAt=(t,frame)=>{
-  gl.viewport(0,0,canvas.width,canvas.height);
-  gl.uniform2f(U('uRes'),canvas.width,canvas.height);
-  gl.uniform1f(U('uTime'),t);gl.uniform1i(U('uScene'),scene);gl.uniform1f(U('uFrame'),frame);
-  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.finish();
+window.init = (src, landUrl) => new Promise((resolve, reject) => {
+  try {
+    prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, '#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, src));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    U = n => gl.getUniformLocation(prog, n);
+    const img = new Image();
+    img.onload = () => {
+      const tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.uniform1i(U('uLand'), 0);
+      resolve(true);
+    };
+    img.onerror = () => reject(new Error('land texture failed to load'));
+    img.src = landUrl;
+  } catch (e) { reject(e); }
+});
+window.renderAt = (t, frame) => {
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.uniform2f(U('uRes'), canvas.width, canvas.height);
+  gl.uniform1f(U('uTime'), t); gl.uniform1f(U('uFrame'), frame);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.finish();
   return true;
 };
-if(!params.has('render')){let t0=performance.now();const loop=()=>{renderAt(((performance.now()-t0)/1000)%15,Math.floor(performance.now()/41.7));requestAnimationFrame(loop);};loop();}
-window.ready=true;
+window.ready = true;
 </script>
 </body>
 </html>

@@ -275,7 +275,7 @@ def build():
     while tc < 118.6:
         x = keep("clay_mark", S.clay_press(seed=k))
         fx.add(peak_to(x, -24 + RNG.uniform(-2, 1.5)), tc, p=-0.45 + 0.9 * (tc - 106) / 13, send={"studio": -10})
-        tc += 1.05 + RNG.uniform(-0.15, 0.15)
+        tc += 1.05  # fixed grid: each tap matches a mark pressed on screen (scene 8)
         k += 1
     for note, tn in [("A3", 106.0), ("E4", 109.2), ("C4", 112.6), ("B3", 115.7), ("E4", 118.4)]:
         music.add(peak_to(E.harp(note), -22), tn, p=RNG.uniform(-0.4, 0.4), send={"hall": -2})
