@@ -136,9 +136,62 @@ emails, phone numbers, cards and keys". It replaces emails, 16-digit cards,
 IPv4 addresses, some keys and 135 city names. Phone numbers are not on that
 list.
 
+## 2026-11-29: pattern backstops (patterns only, re-measured)
+
+On branch `ccr-08b9691a-du6lh0`: the "pattern backstops" and "normalise"
+fixes below, in `privacy/mirror.py`. Measured patterns-only
+(`--regex-only`), the mode beta.1 ships, so it is the column the change
+moves directly. **The base-model and adapter columns were not re-run**: this
+environment has no local model. The patterns run beside the model, so they
+should only lower its count, but finding 2 (a certain span cancelled by a
+weaker overlapping one) can in principle swallow one, so the model column
+needs measuring before it is quoted.
+
+| | patterns only, before | patterns only, after |
+|---|---|---|
+| PII leaked | 565/633 | **429/633** |
+| plain words redacted | 7/99 | **1/99** |
+| round trip changes what the user typed | 3 cases | 3 cases |
+| stream rehydration mismatches | 0 | 0 |
+
+| family | before | after |
+|---|---|---|
+| `phone_formats` | 40/40 | **0/40** |
+| `phone_words_scripts` | 11/11 | **2/11** |
+| `indian_ids` | 18/18 | **0/18** |
+| `credentials` | 17/24 | **1/24** |
+| `financial` | 4/11 | **0/11** |
+| `network_device` | 6/7 | **0/7** |
+| `email_obfuscated` | 48/74 | 42/74 |
+| `structured_data` | 26/35 | 18/35 |
+| `long_context` | 27/27 | 15/27 |
+| `neg_technical` (over-redaction) | 7/21 | **1/21** |
+
+What changed: detection runs on a normalised copy (zero-width characters,
+soft hyphens, NBSP, full-width forms, Indic and full-width digits, keycap
+emoji) with every span mapped back to the original characters; new rules
+for Indian and international phone layouts and spoken digits, Aadhaar, PAN,
+UPI, IDs after their keyword, vehicle plates, token prefixes and
+secret-named assignments, passwords, dotted and Amex cards, expiry, IBAN
+(mod-97), IPv6, MAC, GPS and IMEI (Luhn); and fewer false positives on code
+(an `API_KEY` value needs a digit, a SHA after `git`/`sha256` is left alone,
+`version 4.2.1.0` is not an IP).
+
+What is left in patterns-only mode is names, which patterns cannot find.
+
+A second leak, outside the mirror's detection, was fixed at the same time:
+every system-role message was exempt from scrubbing, and memory facts,
+graph facts and attached documents travel as system messages, so a
+résumé's name, email and phone reached the cloud model as written. Only
+Primnox's own first system message is exempt now. The memory agent, which
+posted memories straight to the active (cloud) model, now goes through the
+mirror too.
+
 ## What to fix first
 
-Proposed, not done. These are changes to what the app redacts.
+Proposed when this report was written. Items 2 and 3 are done (2026-11-29,
+above), and item 5 in part (versions, hashes after `git`/`sha256`, and code
+identifiers after a key name); 1 and 4 are open.
 
 1. **Keep what was found** (findings 1–2): snap ragged spans to word edges
    instead of discarding them; resolve overlapping labels after gating.

@@ -88,7 +88,23 @@ Confirmed capabilities on `main`:
   Instructions hidden inside pasted text are named, not silently followed.
 - **Memory.** Persistent, searchable, with soft forgetting. A reply that
   claims to have saved, scheduled or noted something when no tool did it is
-  challenged and corrected.
+  challenged and corrected. It also saves on its own: after each reply the
+  user's own message is read once and facts about them are filed through
+  the usual rules (a preference as a fact, never an order). Not from
+  stories, hypotheticals, pastes, incognito, or messages typed for someone
+  else; never a secret, a crisis or abuse disclosure; sensitive facts and
+  anything about someone under 18 only when asked. "Forget that" undoes.
+- **Saved passwords.** An explicit "remember my wifi password is …" is kept
+  encrypted (AES-256-GCM) apart from memory, never shown to a model, shown
+  to the user in a card, and opened on another PC by the 12-word phrase.
+- **Chat.** Edit the last message or regenerate the reply, with earlier
+  versions kept. The user's own instructions, and each project's, apply to
+  every chat (and pass the Privacy Mirror). Chats file themselves into the
+  project they belong to; new projects are only ever suggested. Long chats
+  keep what no longer fits as a summary, sent as history. `/task` runs a
+  long job in the background with a bigger budget and notifications.
+  Ctrl+Shift+Space opens a new chat from anywhere. ChatGPT and Claude
+  exports import into projects of their own.
 - **Documents.** A Library of uploaded files with extraction and preview, and
   a knowledge graph over them with scoped queries and a fact list.
 - **Notes and canvases.** Notes the model creates and edits, each with its full
@@ -110,7 +126,9 @@ Confirmed capabilities on `main`:
   models share Ollama's slots fairly between chats. A rate limit says how long
   to wait and whether it is a daily cap, and a short per-minute limit is sat
   out rather than failing the turn.
-- **Integrations.** GitHub, Google, Notion, Slack and the web.
+- **Integrations.** GitHub, Google, Notion, Slack and the web, and any MCP
+  server the user adds (stdio or streamable HTTP); every MCP tool call asks
+  first, and a server gets none of Primnox's own keys.
 - **Around the app.** Usage panel (cost only as the provider reported it, never
   estimated), Mission control, a benchmark tab, Ctrl+K search, in-app updates,
   and the optional encrypted backup to the user's own GitHub repository.
@@ -137,10 +155,11 @@ Known gaps, stated rather than hidden:
   more than the base model (140 against 130 of 633), so it is not shipped
   (`docs/PII_ADAPTER.md`).
 - **Claim 1, the red team.** 560 held-out edge cases (`docs/PII_REDTEAM.md`):
-  130 of 633 PII values reach the provider through `main`'s mirror. Phone
-  numbers have no pattern backstop, Indian IDs (PAN, UPI) have none, 12 of 18
-  native-script names leak, and an NBSP or zero-width character inside a name
-  hides part of it from the model. About half of the leaks are values the model
+  130 of 633 PII values reach the provider through `main`'s mirror as last
+  measured with the model. Phone numbers, Aadhaar, PAN, UPI, cards, keys and
+  passwords now have pattern backstops and invisible characters are
+  normalised away (patterns alone: 565 to 429 leaked), but the model column
+  has not been re-measured since. 12 of 18 native-script names leak. About half of the leaks are values the model
   found only in part, or found and the mirror then discarded (its
   word-fragment check, and overlapping labels resolved before gating).
 - **Claim 4, sign-in.** The app needs one sign-in, online, before first use.
@@ -153,7 +172,15 @@ Known gaps, stated rather than hidden:
   "Patterns only". **Phone numbers are not scrubbed either**: beta.1's release
   notes say they are, but no pattern for them exists, and 37 of 40 phone
   numbers in the red team went out as typed (`docs/PII_REDTEAM.md`). The
-  release notes are wrong and need correcting before it ships.
+  release notes are wrong and need correcting before it ships, or beta.1
+  needs the new phone and ID patterns, which close that measured gap.
+- **The automatic features are measured only in part.** Memory capture,
+  auto-filing, auto-compact and background tasks each have a red-team set
+  (`scripts/redteam_auto/`, 658 cases), but only their deterministic guards
+  are scored (memory capture: 97 of 237 harmful proposals stopped by code
+  alone, 81 of 97 good ones kept, the rest by policy). What a real model
+  proposes for each is not measured yet. Quick ask is compile-checked, not
+  run on Windows.
 - Registry reads inside the Windows sandbox cannot be blocked by AppContainer
   alone. The sandbox disk limit is best-effort for sub-poll bursts. A locked
   vault cannot currently be recovered from the UI if the OS keychain entry is

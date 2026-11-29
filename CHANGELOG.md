@@ -2,6 +2,47 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### What ChatGPT and Claude have, done Primnox's way (2026-11-29)
+
+On branch `ccr-08b9691a-du6lh0`.
+
+- **Your instructions, and a project's.** Settings › Personalization, and a
+  box on each project. They reach the model as their own message, through
+  the Privacy Mirror.
+- **Edit your last message, or regenerate the reply.** The old one is kept
+  behind a `1 / 3` switcher and leaves what the model sees.
+- **Import your chats** from a ChatGPT or Claude export, into projects of
+  their own. Importing twice skips what is already here.
+- **MCP servers** in Settings › Integrations. Every call asks first.
+- **Memory saves itself** from what you say about yourself. Never from a
+  story, a hypothetical, a paste, incognito, or a message typed for someone
+  else; never a secret, a crisis or abuse disclosure; sensitive facts and
+  anything about a minor only when you ask. "Forget that" undoes.
+- **Saved passwords.** "Remember my wifi password is …" is kept encrypted,
+  apart from memory, never shown to a model, and shown to you in a card.
+  The 12-word recovery phrase opens them on another PC.
+- **Chats file themselves** into their project, and Primnox suggests a
+  project for a topic you keep coming back to. It never makes one itself.
+- **Long chats keep their beginning** as a summary, sent as history and
+  never as instructions.
+- **`/task`** hands off a long job: a bigger budget, progress as it goes,
+  a notification when it needs you or is done, and no desktop control.
+- **Ctrl+Shift+Space** opens Primnox on a new chat from anywhere.
+
+Privacy fixes found on the way:
+
+- Memory facts, graph facts and attached documents went to a cloud model
+  unscrubbed: every system-role message was exempt. Only Primnox's own
+  prompt is now.
+- The memory agent posted memories straight to the active cloud model; it
+  goes through the Privacy Mirror now.
+- New pattern backstops for phone numbers, Aadhaar, PAN, UPI, cards, keys
+  and passwords, and invisible characters no longer hide a value. On
+  patterns alone, leaks on the red team fell from 565 to 429 of 633 and
+  over-redaction from 7 to 1 of 99. Not yet re-measured with the model.
+
+GitHub Actions run only when started by hand.
+
 Both found by giving Ornith-1.5 9B everyday requests through the real app.
 
 - **Your files are reachable from any request.** "how many screenshots did i take
