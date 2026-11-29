@@ -34,7 +34,7 @@ report("no identifying metadata", not named, f"tags left: {tags}")
 ln = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", film, "-map", "0:a", "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
 summ = ln[ln.rfind("Summary:"):]
 I = float(summ.split("I:")[1].split("LUFS")[0]); TP = float(summ.split("Peak:")[1].split("dBFS")[0])
-report("loudness (no narration yet)", -19 <= I <= -17, f"{I} LUFS integrated (target -18 without the voice; -16 once narration is in)")
+report("loudness (no narration yet)", -20 <= I <= -18, f"{I} LUFS integrated (target -19 without the voice; -16 once narration is in)")
 report("true peak <= -1 dBTP", TP <= -1.0, f"{TP} dBFS")
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", film, "-map", "0:a", "-ac", "1", "-ar", "48000", "-f", "f32le", "-"], capture_output=True).stdout
 au = np.frombuffer(raw, np.float32)
@@ -55,8 +55,16 @@ mean = fr.mean(axis=(1, 2))
 report("frame count", len(fr) == 7200, f"{len(fr)} frames")
 diff = np.abs(np.diff(fr, axis=0)).mean(axis=(1, 2))
 med = np.median(diff)
-jumps = [round(i / 24, 2) for i in range(len(diff)) if diff[i] > max(8 * med, 2.5)]
-report("no hard cuts or pops (dissolves only)", not jumps, f"largest frame change {diff.max():.2f} (median {med:.2f}); jumps at {jumps[:10]}")
+# a dissolve is an even ramp across the cut; anything that jumps outside one, or unevenly inside one, is a pop
+def near_cut(i): t = (i + 1) / 24; return min(abs(t - 15 * round(t / 15)), 99) <= (0.55 if abs(t - 285) < 1 else 0.3)
+jumps = [round((i + 1) / 24, 2) for i in range(len(diff)) if diff[i] > max(8 * med, 2.5) and not near_cut(i)]
+uneven = []
+for c in range(1, 20):
+    a_, b_ = int(c * 15 * 24 - (12 if c == 19 else 6)), int(c * 15 * 24 + (12 if c == 19 else 6))
+    seg = diff[a_:b_ - 1]
+    if seg.max() > 2.5 and seg.max() > 1.6 * np.median(seg): uneven.append(c * 15)
+report("no hard cuts or pops (dissolves only)", not jumps and not uneven,
+       f"outside dissolves: {jumps[:10] or 'none'}; uneven dissolves at {uneven or 'none'}")
 report("starts on black", mean[:24].max() < 3, f"first second mean {mean[:24].max():.2f}")
 report("ends on black", mean[-2:].max() < 3, f"last frames mean {mean[-2:].max():.2f}")
 report("highlights capped (no pure white except the mark)", fr[: 285 * 24].max() < 250, f"max level before the end screen {fr[:285*24].max():.0f}/255")

@@ -26,9 +26,15 @@ for n in $(seq 2 20); do
   prev="x$n"
 done
 filt+="[$prev]trim=duration=300,fade=t=out:st=299.5:d=0.5,setpts=PTS-STARTPTS[vout]"
-# soundtrack: the full mix, lifted to -18 LUFS for a version without narration, true peak below -1 dBTP
+# soundtrack: the full mix raised by one fixed gain to -19 LUFS (a version without narration). A fast limiter with
+# latency compensation shaves only the few loudest transients (press thumps, the swell, the bells), so every
+# balance and the dynamics stay exactly as mixed. One-pass loudnorm is not used: it compresses the quiet passages.
+G=$(python3 -c "
+import soundfile as sf, pyloudnorm as pyln
+x, sr = sf.read('project_p_music_and_effects.wav'); print(round(-19.0 - pyln.Meter(sr).integrated_loudness(x), 2))")
 ffmpeg -y -hide_banner -loglevel error -i project_p_music_and_effects.wav \
-  -af "loudnorm=I=-18:TP=-1.5:LRA=18:print_format=summary,afade=t=out:st=299.5:d=0.5" -ar 48000 film_audio.wav
+  -af "volume=${G}dB,alimiter=limit=0.75:attack=4:release=60:level=disabled:latency=1,afade=t=out:st=299.5:d=0.5" \
+  -c:a pcm_s24le -ar 48000 film_audio.wav
 VENC=(-c:v libx264 -preset slow -tune grain -profile:v high -pix_fmt yuv420p -b:v 18M -maxrate 22M -bufsize 36M
       -passlogfile x264film -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv)
 ffmpeg -y -hide_banner -loglevel error "${inputs[@]}" -filter_complex "$filt" -map "[vout]" -an \
