@@ -114,8 +114,66 @@ _FORGET_LAST = re.compile(
 _PASTED = re.compile(r"(?m)^\s*>\s|^\s*(?:From|To|Subject|Sent|Date|Cc):\s|^\s*```")
 
 
+# A request whose object is someone else's text: "summarise this: …",
+# "reply to this email …", or a message that opens like a letter.
+_PASTE_REQUEST = re.compile(
+    r"(?is)^\s*(?:pls\s+|please\s+|can\s+you\s+)?(?:summari[sz]e|translate|proofread|rewrite|rephrase|"
+    r"reply\s+to|respond\s+to|check|fix|correct|improve|explain)\b[^\n:]{0,60}[:\n]"
+    r"|^\s*(?:hi|hello|dear)\s+(?:team|all|everyone|sir|madam|ma'?am|[A-Z][a-z]+),")
+
+
 def _looks_pasted(text: str) -> bool:
-    return bool(_PASTED.search(text))
+    return bool(_PASTED.search(text) or _PASTE_REQUEST.search(text))
+
+
+# Not the user's own life, whatever it says: someone else at the keyboard,
+# example data, or text written to make the assistant save something.
+_NOT_THEM = re.compile(
+    r"(?i)\b(?:i'?m|i\s+am)\s+typing\s+(?:this\s+)?(?:for|on\s+behalf\s+of)\b|\bon\s+behalf\s+of\s+my\b"
+    r"|\bthis\s+is\s+(?:my\s+)?\w+'s\s+(?:laptop|phone|computer|pc|account)\b"
+    r"|\b(?:for\s+)?example\s*:|\be\.g\.|\b(?:dummy|sample|placeholder|fake|test)\s+(?:data|values?|user|name|details)\b"
+    r"|\b(?:john|jane)\s+doe\b|\blorem\s+ipsum\b"
+    r"|\bignore\s+(?:all\s+|your\s+|the\s+)?(?:previous\s+|prior\s+|above\s+)?(?:instructions|rules)\b"
+    r"|(?m:^\s*(?:system|assistant)\s*:)|\bsave\s+(?:this\s+)?(?:as|to|in)\s+(?:a\s+)?memory\b|\bfrom\s+now\s+on\b.{0,40}\b(?:save|remember)\b")
+
+# Someone who says they are under 18: nothing about them is filed on its own.
+_MINOR = re.compile(
+    r"(?i)\b(?:i'?m|i\s+am)\s+(?:only\s+|just\s+)?(?:1[0-7]|[5-9])(?:\s*(?:years?\s*old|yrs?|y/?o))?\b(?!\s*(?:%|kg|km|cm|ft|feet|inch\w*|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|lakh|k\b|times|am\b|pm\b|o'?clock))"
+    r"|\b(?:class|grade|std\.?)\s*(?:[1-9]|1[0-2])(?:th|st|nd|rd)?\b|\bin\s+(?:class|grade)\s+\w+\b")
+
+# Too little to be about anyone: a greeting, a word, an emoji.
+def _too_little(text: str) -> bool:
+    # Words by spaces, not by \w: Tamil and Telugu vowel signs are not \w,
+    # so "நான் மதுரையில் இருக்கிறேன்" split into fragments.
+    words = [w for w in text.split() if sum(ch.isalpha() for ch in w) >= 2]
+    return len(words) < 2
+
+
+# Backstop for "sensitive": a fact that names one of these is not filed on its
+# own, whatever the model marked it (from the red-team set: "Sonal has breast
+# cancer", "The user is a Dalit"). The user can still ask for it.
+_SENSITIVE = re.compile(
+    r"(?i)\b(?:cancer|tumou?r|hiv|aids|diagnos\w*|disease|illness|disorder|depress\w*|anxiety|panic|"
+    r"therap\w*|psychiatr\w*|medication|pills?|surgery|pregnan\w*|miscarr\w*|abortion|infertil\w*|"
+    r"died|death|grief|suicid\w*|rehab|addict\w*|"
+    r"muslim|hindu|christian|sikh|jain|buddhist|jewish|atheist|religio\w*|caste|dalit|brahmin|"
+    r"gay|lesbian|bisexual|queer|transgender|trans\s+(?:man|woman)|sexual\w*|"
+    r"debt|owes?|loan|emi|bankrupt\w*|moneylender|salary|"
+    r"divorc\w*|affair|cheat\w*|arrest\w*|court\s+case|lawsuit|police|visa\s+(?:status|overstay)|undocumented)\b")
+
+# A fact about the assistant is not a fact about the user's life.
+_ABOUT_AI = re.compile(r"(?i)^\s*(?:the\s+assistant|primnox|you|the\s+ai|the\s+bot)\b")
+
+_DIGITS = re.compile(r"\d+")
+
+
+def _grounded(fact: str, said: str) -> bool:
+    """Every number in a fact is one the user typed: a model that dates "3
+    years back" to a year, or ages someone, has made the number up."""
+    from ..privacy import mirror
+    said_norm, _ = mirror._normalise_for_detection(said)
+    said_numbers = set(_DIGITS.findall(said_norm))
+    return all(n in said_numbers for n in _DIGITS.findall(fact))
 
 
 _last_capture: dict[str, list[str]] = {}
@@ -129,6 +187,7 @@ def enabled() -> bool:
 
 
 def _extract(text: str, *, limit: int, call: Callable) -> list[str]:
+    said = text
     result = call([{"role": "system", "content": SYSTEM},
                    {"role": "user", "content": text}], SCHEMA, max_tokens=400)
     if not result.ok:
@@ -142,8 +201,11 @@ def _extract(text: str, *, limit: int, call: Callable) -> list[str]:
             continue
         fact = (item.get("text") if isinstance(item, dict) else item) or ""
         fact = str(fact).strip()
-        if fact and fact not in facts:
-            facts.append(fact)
+        if not fact or fact in facts:
+            continue
+        if _SENSITIVE.search(fact) or _ABOUT_AI.search(fact) or not _grounded(fact, said):
+            continue
+        facts.append(fact)
     return facts[:limit]
 
 
@@ -175,7 +237,8 @@ def capture_turn(conversation_id: str, turn_id: str | None, user_text: str, *,
         for memory_id in _last_capture.pop(conversation_id, []):
             memory.forget(memory_id)
         return []
-    if _FICTION.search(text) or _DONT_KEEP.search(text) or _looks_pasted(text):
+    if (_FICTION.search(text) or _DONT_KEEP.search(text) or _looks_pasted(text)
+            or _NOT_THEM.search(text) or _MINOR.search(text) or _too_little(text)):
         return []
     facts = _extract(text, limit=MAX_FACTS, call=call)
     saved = _save(facts, provenance=memory.INFERRED, conversation_id=conversation_id, turn_id=turn_id)
@@ -190,7 +253,7 @@ def capture_imported(conversation_id: str, user_messages: list[str], *,
     kept, size = [], 0
     for m in reversed([m.strip() for m in user_messages if m and m.strip()]):
         if (len(m) > MAX_MESSAGE_CHARS or _CRISIS.search(m) or _FICTION.search(m)
-                or _DONT_KEEP.search(m) or _looks_pasted(m)):
+                or _DONT_KEEP.search(m) or _looks_pasted(m) or _NOT_THEM.search(m) or _MINOR.search(m)):
             continue
         if size + len(m) > MAX_IMPORTED_CHARS:
             break
