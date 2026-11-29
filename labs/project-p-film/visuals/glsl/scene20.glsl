@@ -5,7 +5,8 @@ vec3 scene(vec2 uv, float t){
   vec3 col=CANVAS;
   vec2 m=ink(uv,tt*.05+12.,1.15);
   float edge=smoothstep(.34,.8,length(uv*vec2(.75,1.1)));
-  col+=(DEEP*m.x*.36+MAIN*m.x*m.x*m.x*.22+LIGHT*m.y*.6)*edge*smoothstep(0.,2.5,t)*.5;
+  float wisp=smoothstep(.3,.85,m.x);                 // keep the denser threads, leave gaps of clear dark
+  col+=(DEEP*wisp*.42+MAIN*wisp*wisp*wisp*.2+LIGHT*m.y*wisp*.7)*edge*smoothstep(0.,2.5,t)*.55;
   float r=length(uv*vec2(.9,1.));
   col+=DEEP*exp(-r/.25)*.05*smoothstep(1.,4.,t);
   // the last lit window from clip 19, fading as we arrive
