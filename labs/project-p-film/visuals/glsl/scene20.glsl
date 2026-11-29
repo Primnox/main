@@ -10,7 +10,7 @@ vec3 scene(vec2 uv, float t){
   float r=length(uv*vec2(.9,1.));
   col+=DEEP*exp(-r/.25)*.05*smoothstep(1.,4.,t);
   // the last lit window from clip 19, fading as we arrive
-  vec2 kw=vec2(.09,-.13);
+  vec2 kw=vec2(.09,-.08333);                     // same place as the last window in clip 19
   col+=(LIGHT*exp(-dot(uv-kw,uv-kw)/.00005)+MAIN*exp(-length(uv-kw)/.05)*.08)*(1.-smoothstep(0.,1.,t));
   return col;
 }

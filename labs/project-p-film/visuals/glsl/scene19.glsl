@@ -19,10 +19,13 @@ vec3 scene(vec2 uv, float t){
     vec2 q=(uv-(bc-bh))/(2.*bh);
     vec2 cell=floor(q*vec2(16.,6.)); vec2 fr=fract(q*vec2(16.,6.));
     float lit=(cell==keep)?1.:1.-smoothstep(darkT(cell),darkT(cell)+.25,t);
-    wins=lit*step(.3,fr.x)*step(fr.x,.7)*step(.28,fr.y)*step(fr.y,.72);
+    float shape=fill(sdBox(fr,vec2(.5),vec2(.17,.3)),.02);
+    wins=lit*shape*(.8+.2*hash12(cell+21.));
   }
   float fadeAll=1.-smoothstep(10.,12.5,t);    // the last seconds: nearly pure black but the window
-  col=mix(col,CANVAS*.4,fill(bld,.0012));
+  float roof=min(sdBox(uv,bc+vec2(-.3,bh.y+.012),vec2(.06,.012)),sdBox(uv,bc+vec2(.25,bh.y+.02),vec2(.03,.02)));
+  col=mix(col,CANVAS*.42+DEEP*.025*smoothstep(bc.y-bh.y,bc.y+bh.y,uv.y),fill(min(bld,roof),.0012));
+  col+=DEEP*.06*glowLine(uv.y-(bc.y+bh.y),.002)*step(abs(uv.x-bc.x),bh.x);    // sky light catching the roof edge
   col*=mix(.12,1.,fadeAll);
   col+=LIGHT*wins*.85+MAIN*wins*.2;
   vec2 kw=bc-bh+(keep+.5)/vec2(16.,6.)*2.*bh;

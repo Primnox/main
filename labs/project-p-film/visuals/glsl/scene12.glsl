@@ -9,17 +9,16 @@ vec3 scene(vec2 uv, float t){
   float sh=clamp((uv.y-hz)/.6,0.,1.);
   vec3 col=mix(LIGHT*.2,DEEP*.05,pow(sh,.5));
   col+=stars(vec2(uv.x+cx*.1,uv.y),t,.05,51.,-50.,1.,.4)*smoothstep(.05,.3,uv.y);
-  float sea=smoothstep(shore-.05,shore+.05,p.x)*smoothstep(far+.05,far-.05,p.x);
+  float sea=smoothstep(shore-.004,shore+.004,p.x)*smoothstep(far+.004,far-.004,p.x);
   // land, and the sea beneath the horizon once the coast is passed
   float landY=hz+.01*fbm(vec3(p.x*3.,1.,1.),2)-.012*(smoothstep(shore-.12,shore,p.x)-smoothstep(far,far+.12,p.x));
-  float ground=smoothstep(landY+.002,landY-.002,uv.y);
-  col=mix(col,CANVAS*.55,ground*(1.-sea));
-  col=mix(col,CANVAS*.6,smoothstep(hz+.002,hz-.002,uv.y)*sea);
-  if(uv.y<hz){
-    float wave=snoise(vec3(p.x*6.,uv.y*30.,t*.4));
-    vec3 water=CANVAS*.6+DEEP*.05*smoothstep(-.5,hz,uv.y)+LIGHT*.05*pow(max(wave,0.),4.)*smoothstep(-.2,hz,uv.y);
-    col=mix(col,water,sea);
-  }
+  float wave=snoise(vec3(p.x*6.,uv.y*30.,t*.4));
+  vec3 water=CANVAS*.6+DEEP*.05*smoothstep(-.5,hz,uv.y)+LIGHT*.05*pow(max(wave,0.),4.)*smoothstep(-.2,hz,uv.y);
+  // the seabed shelves away from each coast, so the sea is deepest in the middle
+  float bedY=hz-.004-.34*smoothstep(shore,shore+.55,p.x)*smoothstep(far,far-.55,p.x);
+  float inWater=sea*smoothstep(bedY-.002,bedY+.002,uv.y);
+  float below=mix(smoothstep(landY+.002,landY-.002,uv.y),smoothstep(hz+.002,hz-.002,uv.y),sea);
+  col=mix(col,mix(CANVAS*.55,water,inWater),below);
   // the poles and the single wire, sagging between them
   float sp=.36;
   float px=(floor(p.x/sp)+.5)*sp;
@@ -36,7 +35,7 @@ vec3 scene(vec2 uv, float t){
   float yw=wireY-.025*(1.-pow(2.*u-1.,2.));
   // past the coast the wire runs down into the sea and along the bottom as a cable
   float dive=smoothstep(shore-.02,shore+.25,p.x)*smoothstep(far+.25,far-.02,p.x);
-  float cableY=-.36+.01*sin(p.x*4.);
+  float cableY=hz-.004-.34*smoothstep(shore,shore+.55,p.x)*smoothstep(far,far-.55,p.x)+.008;
   yw=mix(yw,cableY,dive);
   float dw=abs(uv.y-yw);
   col+=mix(DEEP,MAIN,.5)*glowLine(dw,.0016)*.5;
