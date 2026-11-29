@@ -43,6 +43,11 @@ def test_a_corrected_code_replaces_the_old_one_in_the_locked_store(monkeypatch):
     keys: dict = {}
     monkeypatch.setattr(locked, "_kc_get", keys.get)
     monkeypatch.setattr(locked, "_kc_set", keys.__setitem__)
+    # A store another test sealed under its own key would be locked to this one.
+    from primnox2.storage import db as _db
+    with _db.tx() as c:
+        c.execute("DELETE FROM locked_items")
+        c.execute("DELETE FROM locked_meta")
     memory.remember("My locker code is 4412.")
     memory.remember("My locker code is 5521.")
     assert _current() == ["My locker code is [saved securely]."]
