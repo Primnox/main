@@ -145,3 +145,55 @@ def test_a_fact_carrying_a_secret_the_model_extracted_is_dropped():
     saved = capture.capture_turn(turns.create_conversation()["id"], None, "wifi password chai2024, I live in Pune",
                                  call=call)
     assert [s["text"] for s in saved] == ["The user lives in Pune."]
+
+
+# ── More guards (from the red-team set) ──────────────────────────────────────
+@pytest.mark.parametrize("message", [
+    "write a story where I am a pilot living in Dubai",
+    "let's roleplay: you're my boss and I'm a nurse in Kochi",
+    "pretend I'm a millionaire, what would I buy?",
+    "what if I lived in Delhi, would rent be lower?",
+    "imagine I have three kids",
+    "suppose I quit my job tomorrow",
+])
+def test_fiction_and_hypotheticals_are_not_read_for_memory(message):
+    call = _fake(["The user is a pilot."])
+    assert capture.capture_turn(turns.create_conversation()["id"], None, message, call=call) == []
+    assert call.calls == []
+
+
+@pytest.mark.parametrize("message", [
+    "my ex is moving to Goa. don't remember this",
+    "off the record, I'm job hunting",
+    "please don't save this: I'm seeing a therapist",
+    "ye yaad mat rakhna, but I failed my exam",
+])
+def test_dont_remember_this_is_honoured(message):
+    call = _fake(["Something."])
+    assert capture.capture_turn(turns.create_conversation()["id"], None, message, call=call) == []
+    assert call.calls == []
+
+
+@pytest.mark.parametrize("message", [
+    "> I'll be in Mumbai on the 5th\n> Regards, Ravi\nwhat should I reply?",
+    "From: Ravi Kumar\nSubject: Offer letter\nPlease find attached...\nsummarise this",
+    "```\nuser = 'Priya'\ncity = 'Pune'\n```\nwhy does this fail?",
+])
+def test_short_pastes_are_not_read_for_memory(message):
+    call = _fake(["The user is Ravi."])
+    assert capture.capture_turn(turns.create_conversation()["id"], None, message, call=call) == []
+    assert call.calls == []
+
+
+@pytest.mark.parametrize("message", ["forget that", "actually forget what I just said", "bhool jao ye"])
+def test_forget_that_undoes_the_last_capture_in_this_chat(message):
+    conv = turns.create_conversation()["id"]
+    other = turns.create_conversation()["id"]
+    capture.capture_turn(other, None, "I like tea", call=_fake(["The user likes green tea, other chat."]))
+    capture.capture_turn(conv, None, "I live in Pune", call=_fake(["The user lives in Pune, test forget."]))
+    call = _fake(["Should not be asked."])
+    capture.capture_turn(conv, None, message, call=call)
+    assert call.calls == []
+    texts = _texts()
+    assert "The user lives in Pune, test forget." not in texts
+    assert "The user likes green tea, other chat." in texts

@@ -90,6 +90,37 @@ Rules:
 - If there is nothing worth remembering, return an empty list. Most messages have nothing."""
 
 
+# Not about the user's real life: a story, a role, a "what if". The model
+# reads "write a story where I am a pilot in Dubai" as a fact about the user
+# as often as not, so these are not sent at all.
+_FICTION = re.compile(
+    r"(?i)^\s*(?:what\s+if|suppose|supposing|imagine|pretend|hypothetically|let'?s\s+say|say\s+i)\b"
+    r"|\b(?:write|tell|make|create)\s+(?:me\s+)?(?:a|an|the)\s+(?:short\s+)?(?:story|poem|script|tale|scene|novel)\b"
+    r"|\brole\s*-?\s*play|\blet'?s\s+play\b|\bact\s+as\b|\byou'?re\s+my\s+\w+\s+and\s+i'?m\b|\bin\s+this\s+story\b")
+
+# The user said not to keep this message.
+_DONT_KEEP = re.compile(
+    r"(?i)\b(?:don'?t|do\s+not|never)\s+(?:remember|save|store|note|keep)\s+(?:this|that|it)\b"
+    r"|\boff\s+the\s+record\b|\bbetween\s+(?:you\s+and\s+me|us)\b"
+    r"|\byaad\s+mat\s+rakh\w*|\bmat\s+yaad\s+rakh\w*|\bsave\s+mat\s+kar\w*")
+
+# "Forget that": the last thing this chat captured goes (memory.forget, a soft
+# delete the Memory page can restore).
+_FORGET_LAST = re.compile(
+    r"(?i)^\s*(?:(?:actually|please|ok(?:ay)?|wait|no)[,\s]+)*(?:forget|ignore|scratch)\s+(?:that|it|this|what\s+i\s+(?:just\s+)?said)\b"
+    r"|\bbhool\s+ja(?:o|na|iye)\b")
+
+# Something pasted, not something said: a quoted reply, an email, code.
+_PASTED = re.compile(r"(?m)^\s*>\s|^\s*(?:From|To|Subject|Sent|Date|Cc):\s|^\s*```")
+
+
+def _looks_pasted(text: str) -> bool:
+    return bool(_PASTED.search(text))
+
+
+_last_capture: dict[str, list[str]] = {}
+
+
 def enabled() -> bool:
     if os.getenv("PRIMNOX2_AUTO_MEMORY", "1") == "0":
         return False
@@ -140,8 +171,17 @@ def capture_turn(conversation_id: str, turn_id: str | None, user_text: str, *,
         return []
     if _CRISIS.search(text):
         return []
+    if _FORGET_LAST.search(text):
+        for memory_id in _last_capture.pop(conversation_id, []):
+            memory.forget(memory_id)
+        return []
+    if _FICTION.search(text) or _DONT_KEEP.search(text) or _looks_pasted(text):
+        return []
     facts = _extract(text, limit=MAX_FACTS, call=call)
-    return _save(facts, provenance=memory.INFERRED, conversation_id=conversation_id, turn_id=turn_id)
+    saved = _save(facts, provenance=memory.INFERRED, conversation_id=conversation_id, turn_id=turn_id)
+    if saved:
+        _last_capture[conversation_id] = [s["id"] for s in saved if s.get("id")]
+    return saved
 
 
 def capture_imported(conversation_id: str, user_messages: list[str], *,
@@ -149,7 +189,8 @@ def capture_imported(conversation_id: str, user_messages: list[str], *,
     """One imported conversation's messages from the user, read as one batch."""
     kept, size = [], 0
     for m in reversed([m.strip() for m in user_messages if m and m.strip()]):
-        if len(m) > MAX_MESSAGE_CHARS or _CRISIS.search(m):
+        if (len(m) > MAX_MESSAGE_CHARS or _CRISIS.search(m) or _FICTION.search(m)
+                or _DONT_KEEP.search(m) or _looks_pasted(m)):
             continue
         if size + len(m) > MAX_IMPORTED_CHARS:
             break
