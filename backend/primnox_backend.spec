@@ -87,6 +87,14 @@ try:
 except Exception:
     pass
 
+# The MCP SDK (integrations/mcp.py): imported lazily, when the first server
+# starts, so static analysis cannot see it. Optional like winpty: a build
+# without it still builds, and adding a server then reports why it failed.
+try:
+    hiddenimports += collect_submodules("mcp")
+except Exception:
+    pass
+
 # uvicorn/fastapi resolve their loop, protocol and lifespan implementations by
 # string at runtime — `uvicorn[standard]` in requirements.txt is what makes
 # these importable, and static analysis cannot see any of them.
