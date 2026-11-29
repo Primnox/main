@@ -2,3 +2,4 @@ out/
 *.wav
 *.mp4
 *.mov
+kaggle/*_push.json
