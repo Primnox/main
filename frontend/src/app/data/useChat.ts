@@ -19,6 +19,8 @@ export type OpenError = { id: string | null; message: string };
  * members, and a local guess at any of those is a second source of truth
  * that drifts.
  */
+export const CONVERSATIONS_CHANGED = 'pnx-conversations-changed';
+
 export function useChat() {
   const [conversations, setConversations] = useState<any[]>([]);
   const [folders, setFolders] = useState<any[]>([]);
@@ -60,6 +62,16 @@ export function useChat() {
       api.closeConversation(current.id).catch(() => undefined);
     }
   }, []);
+
+  /* Something outside the chat screen added conversations (an import from
+     Settings). It has no handle on this hook, so it says so on the window. */
+  useEffect(() => {
+    const refresh = () => {
+      refreshList().catch(() => undefined);
+    };
+    window.addEventListener(CONVERSATIONS_CHANGED, refresh);
+    return () => window.removeEventListener(CONVERSATIONS_CHANGED, refresh);
+  }, [refreshList]);
 
   const openConversation = useCallback(async (id: string) => {
     endIncognitoIfLeaving(id);

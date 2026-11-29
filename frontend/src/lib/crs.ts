@@ -913,6 +913,14 @@ export function localIso(d: Date): string {
 }
 
 export type Instructions = { text: string; max_chars: number };
+export type ImportResult = {
+  source: 'chatgpt' | 'claude';
+  imported: number;
+  already_imported: number;
+  empty: number;
+  folder_id: string;
+  conversation_ids: string[];
+};
 
 export const api = {
   listConversations: () => fetch(`${API}/conversations`).then(json),
@@ -1003,6 +1011,12 @@ export const api = {
 
   health: () => fetch(`${API}/health`).then(json),
 
+  /** A ChatGPT or Claude data export (.zip or conversations.json), read on this machine. */
+  importConversations: (file: File): Promise<ImportResult> => {
+    const body = new FormData();
+    body.append('file', file);
+    return fetch(`${API}/import/conversations`, { method: 'POST', body }).then(json);
+  },
   /** Returns as soon as the bytes are hashed; extraction is a job (§2.5). */
   upload: (file: File, conversationId?: string) => {
     const body = new FormData();

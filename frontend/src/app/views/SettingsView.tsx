@@ -30,6 +30,7 @@ import { AdvancedTab } from '../settings/AdvancedTab';
 import { BenchmarkTab } from '../settings/BenchmarkTab';
 import { CompareSection } from '../settings/CompareSection';
 import { HelpTab } from '../settings/HelpTab';
+import { ImportSection } from '../settings/ImportSection';
 import { InstructionsEditor } from '../settings/InstructionsEditor';
 import { useUpdates } from '../updates/UpdateContext';
 import { UpdatesSection } from '../updates/UpdatesSection';
@@ -272,6 +273,8 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                 load={api.instructions}
                 save={api.setInstructions}
               />
+              <br />
+              <ImportSection />
             </>
           )}
 

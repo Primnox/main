@@ -125,6 +125,17 @@ CREATE TABLE IF NOT EXISTS turn_replacements (
 CREATE INDEX IF NOT EXISTS idx_turn_replacements_replaces
     ON turn_replacements(replaces_turn_id);
 
+-- Conversations brought in from a ChatGPT or Claude export (chat/importer.py),
+-- by the id the export gave them, so importing the same export twice skips
+-- what is already here. Goes with the conversation.
+CREATE TABLE IF NOT EXISTS imported_conversations (
+    source           TEXT    NOT NULL CHECK (source IN ('chatgpt','claude')),
+    source_id        TEXT    NOT NULL,
+    conversation_id  TEXT    NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    imported_at      INTEGER NOT NULL,
+    PRIMARY KEY (source, source_id)
+);
+
 CREATE TABLE IF NOT EXISTS messages (
     id          TEXT    PRIMARY KEY,           -- msg_<uuid7>
     turn_id     TEXT    NOT NULL REFERENCES turns(id) ON DELETE CASCADE,

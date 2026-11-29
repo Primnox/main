@@ -27,6 +27,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from . import paths
 from .assets import preview
 from .assets import service as assets
+from .chat import importer as chat_importer
 from .chat import instructions as custom_instructions
 from .chat import turns
 # At startup, not on first use: "since Primnox started" counts from its import.
@@ -1029,6 +1030,18 @@ async def turn_trace(turn_id: str) -> dict:
 async def watch_turn(turn_id: str) -> dict:
     recorder.watch(turn_id)
     return {"ok": True, "watching": turn_id}
+
+
+# ── Import ───────────────────────────────────────────────────────────────────
+@app.post("/import/conversations")
+async def import_conversations(file: UploadFile = File(...)) -> dict:
+    """A ChatGPT or Claude data export (the .zip, or its conversations.json),
+    read on this machine into a project of its own. Off the event loop: a
+    large history is a lot of rows."""
+    try:
+        return await asyncio.to_thread(chat_importer.import_export, file.file)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 # ── Assets ───────────────────────────────────────────────────────────────────
