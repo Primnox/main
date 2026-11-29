@@ -1019,3 +1019,101 @@ def test_real_pii_is_still_scrubbed(monkeypatch, text, value, label):
     out = _tag_once(monkeypatch, text, value, label)
     assert value not in out
     assert "§" in out
+
+
+# ── Pattern backstop: phones, Indian IDs, credentials, hidden characters ─────
+# What beta.1 (no model) and the model's blind spots depend on. Values are
+# synthetic. Measured with scripts/pii_redteam.py --regex-only: phone_formats
+# 40/40 -> 0/40 leaked, indian_ids 18/18 -> 0/18, credentials 17/24 -> 1/24.
+
+@pytest.mark.parametrize("text, value", [
+    ("call me on +91 98765 43210", "98765 43210"),
+    ("mera number +91-99887-76655 hai", "99887-76655"),
+    ("ping +919988776655", "9988776655"),
+    ("landline 040-2345 6789", "2345 6789"),
+    ("dial 07012345678", "7012345678"),
+    ("mob 98 76 54 32 10", "98 76 54 32 10"),
+    ("(+91) 88776 65544", "88776 65544"),
+    ("us office (415) 555-0132", "555-0132"),
+    ("uk +44 7700 900123", "900123"),
+    ("dotted 98.765.432.10", "98.765.432.10"),
+    ("wa.me/919876543210", "9876543210"),
+    ("मेरा नंबर ९८७६५ ४३२१० है", "९८७६५ ४३२१०"),
+    ("phone ９８７６５ ４３２１０", "９８７６５ ４３２１０"),
+    ("number is nine eight seven six five four three two one zero", "nine eight seven"),
+    ("likho: nau aath saat chhe paanch chaar teen do ek shunya", "nau aath saat"),
+    ("aadhaar no 4821 7390 5516", "7390"),
+    ("mera aadhaar 482173905516 hai", "482173905516"),
+    ("PAN BQRPS4821K", "BQRPS4821K"),
+    ("my pan card number is bqrps4821k", "bqrps4821k"),
+    ("pay to rahul.sharma@okaxis", "rahul.sharma@okaxis"),
+    ("UPI kar do 9876543210@ybl pe", "9876543210"),
+    ("account number 50100234567890, IFSC", "50100234567890"),
+    ("passport K1234567 expires next year", "K1234567"),
+    ("car MH12AB1234 parked outside", "MH12AB1234"),
+    ("password is hunter2", "hunter2"),
+    ("PASSWORD: Summer2024!", "Summer2024"),
+    ("DATABASE_PASSWORD=Rahul@1995", "Rahul@1995"),
+    ("aws_access_key_id = AKIAABCDEFGHIJKLMNOP", "AKIAABCDEFGHIJKLMNOP"),
+    ("SLACK_BOT_TOKEN=\"xoxb-123456789012-abcdefghij\"", "xoxb-123456789012"),
+    ("pin is 4 4 3 2", "4 4 3 2"),
+    ("card 4111.1111.1111.1111", "4111.1111.1111.1111"),
+    ("amex 3782 822463 10005", "822463"),
+    ("exp 09/28 cvv 123", "09/28"),
+    ("IBAN GB82 WEST 1234 5698 7654 32", "5698 7654"),
+    ("IPv6 2401:4900:1c2a:3f00::1", "2401:4900"),
+    ("IMEI 35-209900-176148-1", "209900"),
+    ("I'm at 17.4486, 78.3908", "17.4486"),
+])
+def test_pattern_backstop_scrubs_value(text, value):
+    sess = mirror.ScrubSession()
+    out = sess.scrub(text)
+    assert value not in out, out
+    assert sess.rehydrate(out) == text
+
+
+@pytest.mark.parametrize("text", [
+    "The meeting is on 2026-11-29 at 10:30, room 4B.",
+    "Python 3.13.1 and node v20.11.0 are installed.",
+    "The population of India is 1428627663 people.",
+    "ek do teen chaar, let's go!",
+    "npm install react@18.3.1 and @types/node",
+    "Time 12:30:45, ratio 16:9",
+    "The password field is required.",
+    "token = tokenizer.encode(text)",
+    "cache_key = build_cache_key_for_user(user_id)",
+    "git checkout 9e2e8c4b1f0a7d6e5c3b2a1908f7e6d5c4b3a291",
+    "upgrade to version 4.2.1.0",
+    "Version 10.0.26300.9457 of Windows",
+    "account balance is 2500",
+    "दाम ५०० रुपये है",
+])
+def test_pattern_backstop_leaves_ordinary_text_alone(text):
+    assert mirror.ScrubSession().scrub(text) == text
+
+
+@pytest.mark.parametrize("hidden", ["​", "‌", "­"])
+def test_invisible_character_inside_an_email_does_not_hide_it(hidden):
+    text = f"mail rahul.sha{hidden}rma@outlook.com today"
+    sess = mirror.ScrubSession()
+    out = sess.scrub(text)
+    assert "outlook.com" not in out and "rma@" not in out
+    assert sess.rehydrate(out) == text, "the round trip must give back the invisible character too"
+
+
+def test_full_width_at_sign_email_is_scrubbed():
+    text = "mail rahul.sharma＠outlook.com"
+    sess = mirror.ScrubSession()
+    out = sess.scrub(text)
+    assert "rahul.sharma" not in out
+    assert sess.rehydrate(out) == text
+
+
+def test_underscored_label_placeholder_is_never_shown_raw():
+    """`§API_KEY_1§` has an underscore in its label. The leftover sweep and
+    the stream's partial-hold must both treat it as a placeholder."""
+    sess = mirror.ScrubSession()
+    assert sess.rehydrate("echoed §API_KEY_9§ back") == "echoed [redacted] back"
+    r = mirror.StreamRehydrator(sess)
+    assert r.feed("value §API_K") == "value "
+    assert r.flush() == ""

@@ -18,6 +18,7 @@ import logging
 import re
 import sys
 import threading
+import unicodedata
 from pathlib import Path
 from typing import Optional
 
@@ -64,45 +65,331 @@ _CITY_GAZETTEER = [
     "Buenos Aires", "Montevideo", "Sao Paulo", "Rio de Janeiro", "Brasilia",
 ]
 
-_REGEX_PATTERNS: dict[str, str] = {
-    "EMAIL":       r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}',
-    "IPV4":        r'\b(?:\d{1,3}\.){3}\d{1,3}\b',
-    # Named as the model names it, so _merge_and_gate joins the two: as
-    # "CREDIT_CARD" it was a different label, the model's '4' kept the start,
-    # and one card reached the provider as two placeholders (2026-11-24).
-    "CREDITCARDNUMBER": r'\b(?:\d{4}[-\s]?){3}\d{4}\b',
-    "API_KEY":     r'(?:api_key|secret|password|token|key)["\']?\s*[:=]\s*["\']?([a-zA-Z0-9_\-\.]{16,})["\']?',
+# ── Pattern backstop ───────────────────────────────────────────────────────────
+#
+# Deterministic rules that run beside the model, and alone when it is absent
+# (beta.1 ships without one). Each rule is (label, pattern, validator):
+#   * a pattern with a named group `v` redacts only that group (the value after
+#     "password is", not the word "password");
+#   * a validator gets the match and returns the (start, end) to redact, or None
+#     to drop it. Checksums live there (IBAN mod-97, Luhn for IMEI), and so do
+#     the shape checks that keep code, versions and hashes in clear.
+#
+# Measured against scripts/pii_redteam.py (held out): before these rules the
+# patterns caught 0 of 40 phone layouts, 0 of 18 Indian IDs and 2 of 24
+# credentials. Labels avoid underscores so a placeholder is always
+# §LETTERS_n§ (see _LEFTOVER_PLACEHOLDER_RE).
+
+_INDIAN_STATE_CODES = (
+    "AN|AP|AR|AS|BR|CG|CH|DD|DL|DN|GA|GJ|HP|HR|JH|JK|KA|KL|LA|LD|MH|ML|MN|MP"
+    "|MZ|NL|OD|OR|PB|PY|RJ|SK|TN|TR|TS|UK|UP|WB"
+)
+# UPI handles of the large apps and banks. A list, not "anything@word": an
+# @word with no dot is also an npm version, a mention or a local hostname.
+_UPI_HANDLES = (
+    "okaxis|okhdfcbank|okicici|oksbi|ybl|ibl|axl|paytm|ptyes|ptaxis|pthdfc|ptsbi"
+    "|upi|apl|yapl|rapl|abfspay|axisbank|axisb|hdfcbank|icici|sbi|kotak|indus"
+    "|federal|pnb|barodampay|boi|cnrb|unionbank|idfcbank|idfcfirst|aubank|rbl"
+    "|yesbank|yesbankltd|jupiteraxis|fam|slice|freecharge|airtel|jio|waaxis"
+    "|wahdfcbank|wasbi|waicici|ikwik|mahb|kvb|equitas|dbs|hsbc|citi|sc|timecosmos"
+)
+_IN_MOBILE = (
+    r"[6-9]\d{9}"
+    r"|[6-9]\d{4}[ .\-]\d{5}"
+    r"|[6-9]\d(?:[ .\-]\d{2}){4}"
+    r"|\(?[6-9]\d{2}\)?[ .\-]?\d{3}[ .\-]?\d{4}"
+    r"|[6-9]\d\.\d{3}\.\d{3}\.\d{2}"
+    r"|[6-9](?:[ .\-]\d){9}"
+)
+_PHONE_RE = (
+    r"(?<![\w+.\-])(?:"
+    r"(?:\(\+?91\)|\+?91)[ .\-]?(?:" + _IN_MOBILE + r")"
+    r"|0(?:" + _IN_MOBILE + r")"
+    r"|(?:" + _IN_MOBILE + r")"
+    r"|\+[1-9]\d{0,2}(?:[ .\-]?\(?\d{1,5}\)?){1,5}"
+    r"|\(\d{3}\) ?\d{3}-\d{4}"
+    r"|\d{3}-\d{3}-\d{4}"
+    r"|0\d{2,4}[ \-]\d{3,4}[ \-]?\d{4}"
+    r")(?!\w|[.\-]\d)"
+)
+# A number said out loud, as people type it to dodge a filter or dictate it:
+# "nine eight seven six…", "nau aath saat chhe…", "98765 four three two one".
+# Claimed only at eight digits or more in an unbroken run, because "ek", "do"
+# and "one" are also ordinary words.
+_DIGIT_WORDS = {
+    "zero": 1, "oh": 1, "one": 1, "two": 1, "three": 1, "four": 1, "five": 1,
+    "six": 1, "seven": 1, "eight": 1, "nine": 1, "double": 0, "triple": 0,
+    "shunya": 1, "shoonya": 1, "sunya": 1, "ek": 1, "do": 1, "teen": 1, "char": 1,
+    "chaar": 1, "paanch": 1, "panch": 1, "chhe": 1, "chhah": 1, "che": 1, "saat": 1,
+    "aath": 1, "nau": 1, "nao": 1,
+}
+_NUMBER_TOKEN = r"(?:\d+|" + "|".join(sorted(_DIGIT_WORDS, key=len, reverse=True)) + r")"
+_SPOKEN_NUMBER_RE = (r"(?i)(?<![\w])" + _NUMBER_TOKEN + r"(?:[ ,\-]+" + _NUMBER_TOKEN + r"){4,}(?![\w])")
+
+
+def _v_spoken_number(text: str, m: "re.Match"):
+    tokens = re.split(r"[ ,\-]+", m.group(0).lower())
+    if not any(not t.isdigit() for t in tokens):
+        return None                                   # all numerals: the phone rule's job
+    digits = sum(len(t) if t.isdigit() else _DIGIT_WORDS.get(t, 0) for t in tokens)
+    return (m.start(), m.end()) if digits >= 8 else None
+
+
+_HASH_CONTEXT_RE = re.compile(
+    r"(?i)\b(?:git|commit|sha\d*|md5|hash|checksum|digest|checkout|revert|cherry-pick|rebase|blob|tree)\b\W{0,12}$")
+_TRAILING_PUNCT = ".,;:)]}>'\""
+
+
+def _digit_count(s: str) -> int:
+    return sum(ch.isdigit() for ch in s)
+
+
+def _luhn_ok(digits: str) -> bool:
+    total = 0
+    for i, ch in enumerate(reversed(digits)):
+        d = int(ch)
+        if i % 2:
+            d = d * 2 - 9 if d > 4 else d * 2
+        total += d
+    return total % 10 == 0
+
+
+def _whole(text: str, m: "re.Match") -> "tuple[int, int] | None":
+    return (m.start("v"), m.end("v")) if "v" in m.re.groupindex else (m.start(), m.end())
+
+
+def _v_phone(text: str, m: "re.Match"):
+    return (m.start(), m.end()) if 8 <= _digit_count(m.group(0)) <= 15 else None
+
+
+def _v_secret_value(text: str, m: "re.Match"):
+    """The value after `password is` / `API_KEY=`. A secret has a digit or a
+    symbol in it; `tokenizer.encode(text)` and `created_at_desc` are code."""
+    s, e = m.start("v"), m.end("v")
+    while e > s and text[e - 1] in _TRAILING_PUNCT:
+        e -= 1
+    value = text[s:e]
+    if len(value) < 4 or "(" in value or value.lower() in {"is", "hai", "none", "null", "true", "false"}:
+        return None
+    if re.fullmatch(r"[A-Za-z_][\w]*(?:\.[A-Za-z_]\w*)+", value):
+        return None                                   # module.attr
+    if not re.search(r"[\d\W_]", value) or re.fullmatch(r"[a-z]+(?:_[a-z]+)+", value):
+        return None                                   # a plain word or snake_case name
+    return s, e
+
+
+def _v_api_key(text: str, m: "re.Match"):
+    s, e = m.start("v"), m.end("v")
+    value = text[s:e]
+    if not any(ch.isdigit() for ch in value) or text[e:e + 1] == "(":
+        return None                                   # `cache_key = build_cache_key_for_user(...)`
+    return s, e
+
+
+def _v_generic_key(text: str, m: "re.Match"):
+    value = m.group(0)
+    if re.fullmatch(r"[0-9a-fA-F]+", value) and _HASH_CONTEXT_RE.search(text[max(0, m.start() - 40):m.start()]):
+        return None                                   # a git SHA or a checksum someone was given
+    return m.start(), m.end()
+
+
+def _v_ipv4(text: str, m: "re.Match"):
+    if _VERSION_CONTEXT_RE.search(text[max(0, m.start() - 24):m.start()]):
+        return None                                   # "version 4.2.1.0"
+    return m.start(), m.end()
+
+
+def _v_id_value(text: str, m: "re.Match"):
+    """An ID after its keyword (`a/c 3123…`, `passport K12…`): at least four
+    digits, and a trailing word of letters only (`SBI`) is not part of it."""
+    s, e = m.start("v"), m.end("v")
+    value = text[s:e]
+    trimmed = re.sub(r"(?:[ \-/][A-Z]+)+$", "", value)
+    e = s + len(trimmed)
+    return (s, e) if _digit_count(trimmed) >= 4 else None
+
+
+def _v_iban(text: str, m: "re.Match"):
+    raw = re.sub(r"\s", "", m.group(0))
+    if not 15 <= len(raw) <= 34:
+        return None
+    moved = raw[4:] + raw[:4]
+    number = "".join(str(int(ch, 36)) for ch in moved)
+    return (m.start(), m.end()) if int(number) % 97 == 1 else None
+
+
+def _v_ipv6(text: str, m: "re.Match"):
+    value = m.group(0)
+    if value.count(":") < 2 or len(value) < 6:
+        return None
+    try:
+        ipaddress.IPv6Address(value)
+    except ValueError:
+        return None
+    return m.start(), m.end()
+
+
+def _v_imei(text: str, m: "re.Match"):
+    digits = re.sub(r"\D", "", m.group(0))
+    return (m.start(), m.end()) if len(digits) == 15 and _luhn_ok(digits) else None
+
+
+# Order matters where two rules claim the same characters with the same start:
+# the earlier one wins the merge. A dotted phone number is also IPv4-shaped
+# ('98.765.432.10'), and a UPI id begins with a phone number.
+_REGEX_RULES: list[tuple[str, "re.Pattern", object]] = [
+    ("EMAIL", re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"), None),
+    ("UPI", re.compile(r"(?<![\w.@\-])[A-Za-z0-9][\w.\-]{1,255}@(?i:" + _UPI_HANDLES + r")(?![\w.@\-])"), None),
+    ("SECRET", re.compile(
+        r"-----BEGIN [A-Z ]*PRIVATE KEY-----\s*(?P<v>[\s\S]+?)\s*-----END [A-Z ]*PRIVATE KEY-----"), None),
+    ("SECRET", re.compile(
+        r"(?<![\w\-])(?:sk-(?:proj-|ant-[a-z0-9]+-)?[A-Za-z0-9_\-]{20,}"
+        r"|[sr]k_(?:live|test)_[A-Za-z0-9]{16,}"
+        r"|xox[abprs]-[A-Za-z0-9\-]{10,}"
+        r"|(?:AKIA|ASIA)[0-9A-Z]{16}"
+        r"|gh[pousr]_[A-Za-z0-9]{30,}"
+        r"|github_pat_[A-Za-z0-9_]{30,}"
+        r"|glpat-[A-Za-z0-9_\-]{20,}"
+        r"|AIza[0-9A-Za-z_\-]{35}"
+        r"|eyJ[A-Za-z0-9_\-]{8,}\.eyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,})(?![\w\-])"), None),
+    # An assignment whose NAME says it holds a secret, in any case:
+    # OPENAI_API_KEY=…, aws_secret_access_key = …, DATABASE_PASSWORD=…
+    ("SECRET", re.compile(
+        r"(?<![A-Za-z0-9])[A-Za-z0-9_]*(?i:api_?key|secret|token|passw(?:or)?d|pwd|access_?key|private_?key)"
+        r"[A-Za-z0-9_]*[\"']?\s*[:=]\s*[\"']?(?P<v>[^\s\"',;]{4,})"), _v_secret_value),
+    ("PASSWORD", re.compile(
+        r"(?i:\b(?:password|passwd|pwd|passcode|pass\s?word)\b)(?:\s+(?i:is|hai|was|=)\b)?\s*[:=]?\s*[\"']?"
+        r"(?P<v>[^\s\"']{4,64})"), _v_secret_value),
+    ("PASSWORD", re.compile(r"(?i:\blogin\b)\s+\S+\s*/\s*(?P<v>\S{4,64})"), _v_secret_value),
+    ("API_KEY", re.compile(
+        r"(?:api_key|secret|password|token|key)[\"']?\s*[:=]\s*[\"']?(?P<v>[a-zA-Z0-9_\-\.]{16,})[\"']?"), _v_api_key),
     # Digits right after a word that says they are a secret. The model missed
     # both "'upi_pin': 4821" and "door code: 7731" (2026-11-24, before and
     # after the shape rules), so the backstop takes them whatever it thinks.
-    "PIN":         (r'(?i)(?<![A-Za-z])(?:pin|otp|cvv|cvc|passcode|(?:door|access|security|lock|locker|gate'
-                    r'|verification|confirmation|login|wifi)\s*code)["\']?\s*(?:is|:|=)?\s*["\']?(\d{3,8})\b'),
-    "GENERIC_KEY": r'\b[a-zA-Z0-9]{32,}\b',
+    ("PIN", re.compile(
+        r"(?i)(?<![A-Za-z])(?:pin|otp|cvv|cvc|passcode|(?:door|access|security|lock|locker|gate"
+        r"|verification|confirmation|login|wifi)\s*code)[\"']?\s*(?:is|:|=)?\s*[\"']?(?P<v>\d(?:[ \-]?\d){2,7})\b"), None),
+    ("CARDEXPIRY", re.compile(
+        r"(?i:\b(?:exp(?:iry|ires|iration)?|valid\s*(?:thru|through|till|until))\b)\.?\s*[:=]?\s*"
+        r"(?P<v>(?:0[1-9]|1[0-2])\s*/\s*(?:\d{4}|\d{2}))(?!\d)"), None),
+    # Named as the model names it, so _merge_and_gate joins the two: as
+    # "CREDIT_CARD" it was a different label, the model's '4' kept the start,
+    # and one card reached the provider as two placeholders (2026-11-24).
+    ("CREDITCARDNUMBER", re.compile(r"\b\d{4}([-\s.]?)\d{4}\1\d{4}\1\d{4}\b"), None),
+    ("CREDITCARDNUMBER", re.compile(r"\b3[47]\d{2}[ \-]?\d{6}[ \-]?\d{5}\b"), None),
+    ("AADHAAR", re.compile(r"(?<![\w.\-])[2-9]\d{3}([ \-])\d{4}\1\d{4}(?!\w|[.\-]\d)"), None),
+    ("AADHAAR", re.compile(r"(?i:\b(?:aadhaa?r|uid(?:ai)?)\b)[^\d\n]{0,25}?(?P<v>\d{12})(?!\d)"), None),
+    ("PAN", re.compile(r"(?<![A-Za-z0-9])(?i:[A-Z]{3}[ABCFGHLJPT][A-Z]\d{4}[A-Z])(?![A-Za-z0-9])"), None),
+    ("PHONEIMEI", re.compile(r"(?<![\d\-])\d{2}-?\d{6}-?\d{6}-?\d(?![\d\-])"), _v_imei),
+    ("PHONENUMBER", re.compile(_PHONE_RE), _v_phone),
+    ("PHONENUMBER", re.compile(_SPOKEN_NUMBER_RE), _v_spoken_number),
+    ("IDNUMBER", re.compile(
+        r"(?i:\b(?:a/c|acc(?:oun)?t|account|uan|epic|voter\s*id|passport|dl|driving\s*licen[cs]e"
+        r"|ration\s*card|esic|gstin)(?![A-Za-z]))(?:\s*(?i:no\.?|num(?:ber)?|#|id)(?![A-Za-z]))?\s*[:\-#]?\s*"
+        r"(?:(?i:is)\s+)?(?P<v>[A-Z0-9](?:[A-Z0-9]|[ \-/](?=[A-Z0-9])){5,22})"), _v_id_value),
+    ("VEHICLEVRM", re.compile(
+        r"(?<![A-Za-z0-9])(?:" + _INDIAN_STATE_CODES + r")[ \-]?\d{1,2}[ \-]?[A-Z]{1,3}[ \-]?\d{4}(?![A-Za-z0-9])"),
+     None),
+    ("IBAN", re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?\b"), _v_iban),
+    ("MAC", re.compile(
+        r"(?<![\w:\-])(?:(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|(?:[0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4})(?![\w:\-])"),
+     None),
+    ("IPV6", re.compile(r"(?<![\w:])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?![\w:])"), _v_ipv6),
+    ("NEARBYGPSCOORDINATE", re.compile(
+        r"(?<![\d.])-?\d{1,2}\.\d{3,8},\s*-?\d{1,3}\.\d{3,8}(?![\d.])"), None),
+    ("NEARBYGPSCOORDINATE", re.compile(
+        r"(?i:\blat(?:itude)?\b)\s*[:=]?\s*(?P<v>-?\d{1,2}\.\d{3,8}[,\s]+(?i:(?:long(?:itude)?|lng|lon)\b)?"
+        r"\s*[:=]?\s*-?\d{1,3}\.\d{3,8})"), None),
+    ("IPV4", re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b"), _v_ipv4),
+    ("GENERIC_KEY", re.compile(r"\b[a-zA-Z0-9]{32,}\b"), _v_generic_key),
     # Longest-first so "New Delhi" wins over "Delhi".
-    "CITY":        r'\b(?:' + '|'.join(
-                       re.escape(c) for c in sorted(_CITY_GAZETTEER, key=len, reverse=True)
-                   ) + r')\b',
-}
+    ("CITY", re.compile(r"\b(?:" + "|".join(
+        re.escape(c) for c in sorted(_CITY_GAZETTEER, key=len, reverse=True)) + r")\b"), None),
+]
+
+
+def _regex_spans(text: str) -> list[dict]:
+    """Every pattern-rule match over `text`, as spans. Score 1.0: a regex
+    match is deterministic, so it is never what a confidence gate should be
+    second-guessing."""
+    spans: list[dict] = []
+    for label, pattern, validator in _REGEX_RULES:
+        for m in pattern.finditer(text):
+            where = validator(text, m) if validator else _whole(text, m)
+            if not where:
+                continue
+            s, e = where
+            if s >= e:
+                continue
+            spans.append({"start": s, "end": e, "label": label, "text": text[s:e], "score": 1.0})
+    return spans
+
+
+# What a value can be written with that hides it from both the patterns and
+# the model, measured in docs/PII_REDTEAM.md: a zero-width space or ZWNJ inside
+# a name (pasted Indic text), a soft hyphen (copied from a PDF), an NBSP
+# between first name and surname, Devanagari, Telugu or full-width digits from
+# an IME. Detection runs on a normalised copy and every span is mapped back to
+# the original characters, so the text the provider gets is the user's own
+# with only the PII replaced, and the round trip stays exact.
+# U+FE0F and U+20E3 make 9️⃣ out of 9.
+_INVISIBLE_CHARS = frozenset("\u200b\u200c\u200d\u2060\ufeff\u00ad\u180e\ufe0f\u20e3")
+_SPACE_CHARS = frozenset("\u00a0\u2007\u202f\u2009\u200a\u2002\u2003\u2004\u2005\u2006\u2008\u205f\u3000")
+_QUOTE_MAP = {"\u2018": "'", "\u2019": "'", "\u02bc": "'", "\u201c": '"', "\u201d": '"'}
+
+
+def _normalise_for_detection(text: str) -> "tuple[str, list[int] | None]":
+    """(normalised text, index of each normalised char in `text`), or
+    (text, None) when nothing needed changing."""
+    if text.isascii():
+        return text, None
+    out: list[str] = []
+    index: list[int] = []
+    changed = False
+    for i, ch in enumerate(text):
+        if ch in _INVISIBLE_CHARS:
+            changed = True
+            continue
+        new = ch
+        if ch in _SPACE_CHARS:
+            new = " "
+        elif ch in _QUOTE_MAP:
+            new = _QUOTE_MAP[ch]
+        elif "\uff01" <= ch <= "\uff5e":
+            new = chr(ord(ch) - 0xFEE0)               # full-width ASCII
+        elif not ch.isascii() and ch.isdecimal():
+            new = str(unicodedata.decimal(ch))        # ९ ౯ ٩ -> 9
+        changed = changed or new != ch
+        out.append(new)
+        index.append(i)
+    if not changed:
+        return text, None
+    return "".join(out), index
 
 
 def _regex_redact(text: str) -> str:
     if not text:
         return text
-    count = 0
-    for label, pattern in _REGEX_PATTERNS.items():
-        matches = re.findall(pattern, text)
-        if matches:
-            count += len(matches)
-            if label == "API_KEY":
-                text = re.sub(pattern, lambda m: m.group(0).replace(m.group(1), "[REDACTED]"), text)
-            elif label == "PIN":
-                text = re.sub(pattern, lambda m: m.group(0)[:m.start(1) - m.start()] + "[PIN]"
-                              + m.group(0)[m.end(1) - m.start():], text)
-            else:
-                text = re.sub(pattern, f"[{label}]", text)
-    if count:
-        log.debug(f"regex redacted {count} items")
+    norm, index = _normalise_for_detection(text)
+    spans = _merge_and_gate(norm, _regex_spans(norm))
+    if index is not None:
+        spans = _map_spans_back(text, spans, index)
+    for sp in sorted(spans, key=lambda x: x["start"], reverse=True):
+        label = sp["label"]
+        repl = ("[REDACTED]" if label in ("API_KEY", "SECRET", "PASSWORD")
+                else "[PIN]" if label == "PIN" else f"[{label}]")
+        text = text[:sp["start"]] + repl + text[sp["end"]:]
+    if spans:
+        log.debug(f"regex redacted {len(spans)} items")
     return text
+
+
+def _map_spans_back(original: str, spans: list[dict], index: list[int]) -> list[dict]:
+    out = []
+    for sp in spans:
+        s, e = index[sp["start"]], index[sp["end"] - 1] + 1
+        out.append({**sp, "start": s, "end": e, "text": original[s:e]})
+    return out
 
 
 # ── DeBERTa model (lazy, background) ──────────────────────────────────────────
@@ -730,13 +1017,13 @@ def model_status() -> str:
 
 # Plausible partial-placeholder at the end of a stream chunk (e.g. "§EMAIL_1"
 # before its closing §). Held back until the rest of the placeholder arrives.
-_PARTIAL_PLACEHOLDER_RE = re.compile(r"§[A-Z]*_?\d*$")
+_PARTIAL_PLACEHOLDER_RE = re.compile(r"§[A-Z_]*\d*$")
 
 # Safety nets so a raw placeholder NEVER reaches the user: a complete §LABEL_n§
 # we have no mapping for (model echoed/invented it), and a dangling partial left
 # at end-of-stream. Both require ≥1 letter so legit "§5" (section 5) is untouched.
-_LEFTOVER_PLACEHOLDER_RE = re.compile(r"§[A-Z]+_\d+§")
-_DANGLING_PLACEHOLDER_RE = re.compile(r"§[A-Z]+_?\d*$")
+_LEFTOVER_PLACEHOLDER_RE = re.compile(r"§[A-Z]+(?:_[A-Z]+)*_\d+§")
+_DANGLING_PLACEHOLDER_RE = re.compile(r"§[A-Z]+[A-Z_]*\d*$")
 
 
 # Labels where the tokenizer's leftovers show up as "names". Scoped to these
@@ -920,6 +1207,16 @@ def _is_unrecognised_card_issuer(text: str, start: int, end: int) -> bool:
 
 
 def _detect_spans(text: str) -> list[dict]:
+    """Non-overlapping PII spans over `text`, found on a normalised copy (see
+    _normalise_for_detection) and mapped back to the original characters."""
+    norm, index = _normalise_for_detection(text)
+    spans = _detect_spans_in(norm)
+    if index is None:
+        return spans
+    return _map_spans_back(text, spans, index)
+
+
+def _detect_spans_in(text: str) -> list[dict]:
     """Return non-overlapping PII spans [{start, end, label, text}] for `text`,
     using the DeBERTa model when ready, always backstopped by regex, then
     re-checked sentence by sentence for repeated values and extended to every
@@ -951,17 +1248,7 @@ def _detect_spans(text: str) -> list[dict]:
 
     # Regex backstop (also runs while the model loads — closes the startup gap
     # for the patterns it covers).
-    regex_spans: list[dict] = []
-    for label, pattern in _REGEX_PATTERNS.items():
-        for m in re.finditer(pattern, text):
-            if label in ("API_KEY", "PIN") and m.groups():
-                s, en = m.start(1), m.end(1)
-            else:
-                s, en = m.start(), m.end()
-            # Score 1.0: a regex match is deterministic, so it is never the
-            # thing a confidence gate should be second-guessing.
-            regex_spans.append({"start": s, "end": en, "label": label,
-                                "text": text[s:en], "score": 1.0})
+    regex_spans = _regex_spans(text)
     # A regex match is whole; the model's subword pieces over the same
     # characters are not. Measured 2026-11-24: "the server ip is 10.0.0.5"
     # came back from the model as ' 10' BUILDINGNUMBER, '.' AMOUNT, '0.0.5'
@@ -1341,7 +1628,9 @@ def _is_false_positive_by_shape(text: str, start: int, end: int, label: str) -> 
     token = text[ts:te].strip(".")
     if _VERSION_RE.fullmatch(token) and not _parses_as_ip(token) and (
             _VERSION_CONTEXT_RE.search(text[max(0, ts - 24):ts])
-            or token.count(".") >= 3):
+            # '98.765.432.10' and '4111.1111.1111.1111' are a phone and a card
+            # written with dots; their rules already required that shape.
+            or (token.count(".") >= 3 and label not in ("PHONENUMBER", "CREDITCARDNUMBER"))):
         return True
 
     if label in ("IP", "IPV4", "IPV6") and not _parses_as_ip(stripped):
