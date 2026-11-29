@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 
 from ..assets import service as assets
 from ..chat import ephemeral, instructions
+from . import compact
 from ..models import gateway
 from ..storage import db
 
@@ -171,6 +172,9 @@ class ContextBundle:
     # when it was too long for the window; None when it went whole.
     prompt_cut: tuple[int, int] | None = None
     retrieved: list[str] = field(default_factory=list)   # which sources fired
+    # The oldest turn sent in full; earlier ones are summarised (compact.py).
+    oldest_seq: int | None = None
+    compacted: bool = False
 
     def to_dict(self) -> dict:
         return {
@@ -371,6 +375,15 @@ def build(
     rows = _history_rows(conversation_id,
                          history_limit or _tune("context.history_turns"))
 
+    # A summary of what no longer fits (compact.py), held back from the budget
+    # first so the turns it stands in for are not what pays for it.
+    summary = compact.summary_for(conversation_id) if rows else None
+    summary_block = compact.render(summary) if summary else ""
+    summary_cost = estimate_tokens(summary_block) if summary_block else 0
+    if summary_cost and spent + summary_cost > bundle.budget // 2:
+        summary_block, summary_cost = "", 0
+    spent += summary_cost
+
     selected: list[dict] = []
     seen_turns: set[int] = set()
     cut_turn: int | None = None
@@ -427,6 +440,21 @@ def build(
     bundle.dropped_turns = len(all_turns - seen_turns)
     bundle.included_turns = len(seen_turns)
 
+    # Older turns left out (dropped here, or beyond the history limit): send
+    # the summary of them, and bring it up to date in the background.
+    bundle.oldest_seq = min(seen_turns) if seen_turns else (max(all_turns) + 1 if all_turns else None)
+    # Earlier turns exist when any were dropped here, or when the oldest sent
+    # is not the first: the history limit leaves turns out without the budget
+    # ever being reached.
+    earlier = bool(rows) and (bundle.dropped_turns > 0 or (bundle.oldest_seq or 1) > 1)
+    if not earlier:
+        spent -= summary_cost
+        summary_block = ""
+    elif bundle.oldest_seq and bundle.oldest_seq > 1:
+        if not summary or summary["upto"] < bundle.oldest_seq - 1:
+            compact.submit(conversation_id, bundle.oldest_seq - 1)
+    bundle.compacted = bool(summary_block)
+
     # Reversing restores chronological order. The selection walked backwards to
     # keep the most recent context under budget; the model must still receive
     # the conversation forwards.
@@ -435,6 +463,8 @@ def build(
     messages: list[dict] = [{"role": "system", "content": system_text}]
     if own:
         messages.append({"role": "system", "content": own})
+    if summary_block:
+        messages.append({"role": "system", "content": summary_block})
     for block in retrieval_blocks:
         messages.append({"role": "system", "content": block})
     if asset_block:

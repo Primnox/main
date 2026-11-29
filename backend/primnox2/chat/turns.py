@@ -191,6 +191,7 @@ def close_incognito(conversation_id: str) -> dict:
     if not ephemeral.is_incognito(conversation_id):
         return {"ok": False, "reason": "not an incognito conversation"}
     ephemeral.forget_conversation(conversation_id)
+    _forget_summary(conversation_id)
     live.drop(conversation_id)
     return {"ok": True}
 
@@ -395,6 +396,7 @@ def delete_conversation(conversation_id: str) -> dict:
     live.drop(conversation_id)
     if ephemeral.is_incognito(conversation_id):
         ephemeral.forget_conversation(conversation_id)
+        _forget_summary(conversation_id)
         return {"id": conversation_id, "deleted": True}
     with db.tx() as c:
         cur = c.execute("DELETE FROM conversations WHERE id = ?", (conversation_id,))
@@ -877,6 +879,13 @@ def _redacted_reply(turn_id: str, text: str) -> str:
     for v in sorted(values, key=len, reverse=True):
         text = text.replace(v, placeholder)
     return text
+
+
+def _forget_summary(conversation_id: str) -> None:
+    """An ended incognito chat's summary goes with it (context/compact.py
+    keeps it in memory only)."""
+    from ..context import compact
+    compact.forget(conversation_id)
 
 
 def _user_text_of(turn_id: str) -> str:

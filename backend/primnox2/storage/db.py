@@ -58,7 +58,8 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 # v18 adds `turn_replacements` (regenerate, and edit the last message) and
 # `imported_conversations` (chat/importer.py), `locked_items` / `locked_meta`
 # (memory/locked.py), `conversation_autofile` and `project_suggestions`
-# (chat/autofile.py) — pure table additions, so no migration function.
+# (chat/autofile.py), `conversation_summaries` (context/compact.py) — pure
+# table additions, so no migration function.
 SCHEMA_VERSION = 18
 
 _local = threading.local()

@@ -170,6 +170,15 @@ CREATE TABLE IF NOT EXISTS project_suggestions (
     created_at        INTEGER NOT NULL
 );
 
+-- A long chat's summary of the turns that no longer fit (context/compact.py),
+-- turns 1 to upto_seq. Incognito summaries are kept in memory, never here.
+CREATE TABLE IF NOT EXISTS conversation_summaries (
+    conversation_id  TEXT    PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
+    upto_seq         INTEGER NOT NULL,
+    text             TEXT    NOT NULL,
+    updated_at       INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS messages (
     id          TEXT    PRIMARY KEY,           -- msg_<uuid7>
     turn_id     TEXT    NOT NULL REFERENCES turns(id) ON DELETE CASCADE,
