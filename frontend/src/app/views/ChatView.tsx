@@ -15,7 +15,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, CheckmarkRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
+import { ArrowClockwiseRegular, CheckmarkRegular, ChevronLeftRegular, ChevronRightRegular, CopyRegular, DocumentSearchRegular, EditRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
 import { api, type ConversationState } from '../../lib/crs';
@@ -145,7 +145,12 @@ const useStyles = makeStyles({
      the composer's own surface (what you typed it in), a hairline, and the
      radius ramp. pre-wrap keeps your line breaks, and the bubble may run to
      85% of the column, so a long message is not squeezed. */
-  userRow: { display: 'flex', justifyContent: 'flex-end' },
+  userRow: { display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-start', gap: tokens.spacingHorizontalXS },
+  editButton: { marginTop: tokens.spacingVerticalXS, color: tokens.colorNeutralForeground3 },
+  editBox: { width: '85%', display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
+  editActions: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
+  versions: { display: 'inline-flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS },
+  replaceError: { color: tokens.colorPaletteRedForeground1 },
   userBubble: {
     maxWidth: '85%',
     minWidth: 0,
@@ -300,6 +305,8 @@ export function ChatView({
   onCancel,
   onRetry,
   onRetryFocused,
+  onRegenerate,
+  onEdit,
   onOpenSearch,
   onOpenMemory,
   contextOpen,
@@ -328,6 +335,10 @@ export function ChatView({
   /* Same question again, held to what was asked. Optional: without it the
      drift notice still shows but offers no focused retry. */
   onRetryFocused?: (turnId: string) => Promise<unknown>;
+  /* The latest exchange again, or with the message edited. Each makes a new
+     turn that replaces it; the old one stays, as an earlier version. */
+  onRegenerate?: (turnId: string) => Promise<unknown>;
+  onEdit?: (turnId: string, text: string) => Promise<unknown>;
   onOpenSearch: () => void;
   onOpenMemory: () => void;
   contextOpen: boolean;
@@ -578,6 +589,45 @@ export function ChatView({
      sequential gives the counter something honest to report. */
   /* A retry is a new turn that names the failed one; the failed one stays
      failed for the record. Offering Retry on it again only made duplicates. */
+  /* Versions. A regenerated or edited turn replaces the one before it; the
+     chain root -> ... -> newest is shown as one exchange with a "2 / 3"
+     switcher, newest first. Only the newest of the last exchange can be
+     replaced again (the backend refuses anything else). */
+  const shownTurns = useMemo(() => {
+    const byId = new Map(state.turns.map((t) => [t.id, t]));
+    const replaced = new Set(state.turns.map((t) => t.replaces?.turnId).filter(Boolean) as string[]);
+    const out: { head: string; chain: typeof state.turns }[] = [];
+    for (const t of state.turns) {
+      if (replaced.has(t.id)) continue;
+      const chain = [t];
+      const seen = new Set([t.id]);
+      let prev = t.replaces ? byId.get(t.replaces.turnId) : undefined;
+      while (prev && !seen.has(prev.id)) {
+        chain.unshift(prev);
+        seen.add(prev.id);
+        prev = prev.replaces ? byId.get(prev.replaces.turnId) : undefined;
+      }
+      out.push({ head: t.id, chain });
+    }
+    return out;
+  }, [state.turns]);
+  const [versionPick, setVersionPick] = useState<Record<string, number>>({});
+  const [editing, setEditing] = useState<{ turnId: string; text: string } | null>(null);
+  const [replacing, setReplacing] = useState<string | null>(null);
+  const [replaceError, setReplaceError] = useState<{ turnId: string; message: string } | null>(null);
+  const replaceTurn = async (turnId: string, run: () => Promise<unknown>) => {
+    setReplacing(turnId);
+    setReplaceError(null);
+    try {
+      await run();
+      setEditing(null);
+    } catch (e) {
+      setReplaceError({ turnId, message: e instanceof Error ? e.message : 'That did not go through. Try again.' });
+    } finally {
+      setReplacing(null);
+    }
+  };
+
   const retried = useMemo(() => new Set(state.turns.map((t) => t.retryOf).filter(Boolean) as string[]), [state.turns]);
   const retryableFailed = state.turns.filter(
     (t) => t.status === 'failed' && t.error?.retryable !== false && !retried.has(t.id),
@@ -972,15 +1022,68 @@ export function ChatView({
               </MessageBarActions>
             </MessageBar>
           )}
-          {state.turns.map((t) => (
+          {shownTurns.map(({ head, chain }, position) => {
+            const index = Math.min(versionPick[head] ?? chain.length - 1, chain.length - 1);
+            const t = chain[index];
+            const replaceable =
+              position === shownTurns.length - 1 && index === chain.length - 1 && TERMINAL.includes(t.status);
+            const isEditing = editing?.turnId === t.id;
+            return (
             <div key={t.id} className={mergeClasses('pnx-turn', styles.turn)}>
               <div className={styles.userRow}>
-                <div className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
-                  <span className={styles.speaker}>You:</span>
-                  <Body1 className={styles.userText} dir="auto">
-                    {t.userText}
-                  </Body1>
-                </div>
+                {isEditing ? (
+                  <div className={styles.editBox}>
+                    <Textarea
+                      aria-label="Edit your message"
+                      resize="vertical"
+                      value={editing.text}
+                      autoFocus
+                      onChange={(_, d) => setEditing({ turnId: t.id, text: d.value })}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') setEditing(null);
+                        if (e.key === 'Enter' && !e.shiftKey && onEdit && editing.text.trim()) {
+                          e.preventDefault();
+                          void replaceTurn(t.id, () => onEdit(t.id, editing.text));
+                        }
+                      }}
+                    />
+                    <div className={styles.editActions}>
+                      <Caption1 className={styles.messageTime}>Sending replaces this exchange. The old one stays as version {chain.length}.</Caption1>
+                      <Button size="small" appearance="secondary" onClick={() => setEditing(null)} disabled={replacing === t.id}>
+                        Cancel
+                      </Button>
+                      <Button
+                        size="small"
+                        appearance="primary"
+                        className={busyButtonClass('retry', replacing === t.id)}
+                        disabled={!editing.text.trim() || editing.text.trim() === t.userText.trim() || replacing === t.id}
+                        onClick={() => onEdit && void replaceTurn(t.id, () => onEdit(t.id, editing.text))}
+                      >
+                        Send
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {replaceable && onEdit && (
+                      <Tooltip content="Edit and send again" relationship="label">
+                        <Button
+                          size="small"
+                          appearance="subtle"
+                          className={styles.editButton}
+                          icon={<EditRegular />}
+                          onClick={() => setEditing({ turnId: t.id, text: t.userText })}
+                        />
+                      </Tooltip>
+                    )}
+                    <div className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
+                      <span className={styles.speaker}>You:</span>
+                      <Body1 className={styles.userText} dir="auto">
+                        {t.userText}
+                      </Body1>
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Queued turns get the row too: a follow-up sent while a reply
@@ -1207,6 +1310,48 @@ export function ChatView({
                         />
                       </Tooltip>
                     )}
+                    {chain.length > 1 && (
+                      <span className={styles.versions} role="group" aria-label="Versions of this exchange">
+                        <Button
+                          size="small"
+                          appearance="subtle"
+                          icon={<ChevronLeftRegular />}
+                          aria-label="Earlier version"
+                          disabled={index === 0}
+                          onClick={() => setVersionPick((v) => ({ ...v, [head]: index - 1 }))}
+                        />
+                        <Caption1 aria-live="polite">
+                          {index + 1} / {chain.length}
+                        </Caption1>
+                        <Button
+                          size="small"
+                          appearance="subtle"
+                          icon={<ChevronRightRegular />}
+                          aria-label="Later version"
+                          disabled={index === chain.length - 1}
+                          onClick={() => setVersionPick((v) => ({ ...v, [head]: index + 1 }))}
+                        />
+                      </span>
+                    )}
+                    {replaceable && onRegenerate && t.status !== 'failed' && (
+                      <Tooltip content="Ask again for a new reply. This one is kept as an earlier version." relationship="description">
+                        <Button
+                          size="small"
+                          appearance="subtle"
+                          className={busyButtonClass('retry', replacing === t.id)}
+                          icon={<ArrowClockwiseRegular />}
+                          disabled={replacing === t.id}
+                          onClick={() => replaceTurn(t.id, () => onRegenerate(t.id))}
+                        >
+                          Regenerate
+                        </Button>
+                      </Tooltip>
+                    )}
+                    {replaceError?.turnId === t.id && (
+                      <Caption1 role="alert" className={styles.replaceError}>
+                        {replaceError.message}
+                      </Caption1>
+                    )}
                     {(tracingOn || watched.has(t.id)) && (
                       <Tooltip content="What happened in this turn, step by step" relationship="description">
                         <Button size="small" appearance="subtle" icon={<DocumentSearchRegular />} onClick={() => setTraceTurn(t.id)}>
@@ -1236,7 +1381,8 @@ export function ChatView({
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
         {composer}
       </div>

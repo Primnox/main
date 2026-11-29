@@ -30,6 +30,7 @@ import { AdvancedTab } from '../settings/AdvancedTab';
 import { BenchmarkTab } from '../settings/BenchmarkTab';
 import { CompareSection } from '../settings/CompareSection';
 import { HelpTab } from '../settings/HelpTab';
+import { InstructionsEditor } from '../settings/InstructionsEditor';
 import { useUpdates } from '../updates/UpdateContext';
 import { UpdatesSection } from '../updates/UpdatesSection';
 import { IntegrationsTab } from '../settings/IntegrationsTab';
@@ -48,7 +49,7 @@ import { useElementWidth } from '../useWidth';
  * backend. Integrations came back once there was something real behind them —
  * a "Connected" row nothing connects is privacy theatre.
  */
-export const SETTINGS_TABS = ['Account', 'General', 'Appearance', 'Models', 'Tuning', 'Integrations', 'Tools', 'Privacy & Security', 'Advanced', 'Benchmark', 'Help', 'About'] as const;
+export const SETTINGS_TABS = ['Account', 'General', 'Personalization', 'Appearance', 'Models', 'Tuning', 'Integrations', 'Tools', 'Privacy & Security', 'Advanced', 'Benchmark', 'Help', 'About'] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 type Health = {
@@ -253,6 +254,24 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                   </div>
                 </>
               )}
+            </>
+          )}
+
+          {tab === 'Personalization' && (
+            <>
+              <Title2>Personalization</Title2>
+              <Caption1 className={s.lead}>
+                How Primnox should answer you, in every chat. Kept on this device. When a cloud model answers, these go
+                through the Privacy Mirror like your messages do. A project can add its own on the Projects page.
+              </Caption1>
+              <br />
+              <InstructionsEditor
+                label="Your instructions"
+                hint="Who you are, what to call you, how long and in what language to answer, what to avoid."
+                placeholder={'I am a final-year CS student in Hyderabad. Call me Ani.\nAnswer in Hinglish unless I write in English.\nBe blunt; skip the pep talk.'}
+                load={api.instructions}
+                save={api.setInstructions}
+              />
             </>
           )}
 

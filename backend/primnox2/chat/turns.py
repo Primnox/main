@@ -476,8 +476,10 @@ def get_history(conversation_id: str) -> list[dict]:
 
     rows = db.connect().execute(
         "SELECT t.id AS turn_id, t.status, t.error_code, t.error_message, t.error_retryable,"
-        "       t.seq_in_conversation, t.retry_of_turn_id, m.role, m.text, m.partial, m.blocks, m.created_at"
+        "       t.seq_in_conversation, t.retry_of_turn_id, m.role, m.text, m.partial, m.blocks, m.created_at,"
+        "       r.replaces_turn_id, r.kind AS replace_kind"
         "  FROM turns t LEFT JOIN messages m ON m.turn_id = t.id"
+        "  LEFT JOIN turn_replacements r ON r.turn_id = t.id"
         " WHERE t.conversation_id = ?"
         " ORDER BY t.seq_in_conversation, CASE m.role WHEN 'user' THEN 0 ELSE 1 END",
         (conversation_id,),
@@ -491,6 +493,8 @@ def get_history(conversation_id: str) -> list[dict]:
                 "status": r["status"],
                 "seq": r["seq_in_conversation"],
                 "retry_of": r["retry_of_turn_id"],
+                "replaces": ({"turn_id": r["replaces_turn_id"], "kind": r["replace_kind"]}
+                             if r["replaces_turn_id"] else None),
                 "user_message": None,
                 "assistant_message": None,
                 "error": (
@@ -542,10 +546,15 @@ def retry_turn(turn_id: str) -> dict:
     what happened, and rewriting it would destroy the evidence of the failure
     the user is retrying.
     """
+    # Retrying a failed regeneration or edit is still that version: without
+    # this the reply it replaced would stay hidden behind a failure, and the
+    # retry's answer would appear as a separate exchange below it.
+    replaced = _replacement_of(turn_id)
+    replaces = (turn_id, replaced["kind"]) if replaced else None
     if ephemeral.has_turn(turn_id):
         record = ephemeral.turn(turn_id)
         return create_turn(record["conversation_id"],
-                           record["user_message"]["text"], retry_of=turn_id)
+                           record["user_message"]["text"], retry_of=turn_id, replaces=replaces)
 
     row = db.connect().execute(
         "SELECT t.conversation_id, m.text FROM turns t"
@@ -554,11 +563,69 @@ def retry_turn(turn_id: str) -> dict:
     ).fetchone()
     if row is None:
         raise KeyError(f"unknown turn {turn_id}")
-    return create_turn(row["conversation_id"], row["text"], retry_of=turn_id)
+    return create_turn(row["conversation_id"], row["text"], retry_of=turn_id, replaces=replaces)
+
+
+def _replacement_of(turn_id: str) -> dict | None:
+    """{"turn_id": replaced, "kind": ...} when `turn_id` replaces another turn."""
+    if ephemeral.has_turn(turn_id):
+        record = ephemeral.turn(turn_id)
+        return (record or {}).get("replaces")
+    row = db.connect().execute(
+        "SELECT replaces_turn_id, kind FROM turn_replacements WHERE turn_id = ?", (turn_id,)).fetchone()
+    return {"turn_id": row["replaces_turn_id"], "kind": row["kind"]} if row else None
+
+
+_TERMINAL = ("completed", "failed", "cancelled")
+
+
+def _replaceable(turn_id: str) -> tuple[str, str]:
+    """(conversation_id, user text) of a turn that may be replaced, or raise.
+
+    Only the latest turn, and only once it has finished. Replacing an earlier
+    one would orphan every exchange after it, which needs branches, not
+    versions; replacing a live one would race its own reply."""
+    if ephemeral.has_turn(turn_id):
+        record = ephemeral.turn(turn_id) or {}
+        conv, status = record.get("conversation_id"), record.get("status")
+        text = (record.get("user_message") or {}).get("text", "")
+        latest = max((t["seq"] for t in ephemeral.history(conv)), default=None)
+        is_latest = record.get("seq") == latest
+    else:
+        row = db.connect().execute(
+            "SELECT t.conversation_id, t.status, t.seq_in_conversation, m.text,"
+            "       (SELECT MAX(seq_in_conversation) FROM turns WHERE conversation_id = t.conversation_id) AS latest"
+            "  FROM turns t LEFT JOIN messages m ON m.turn_id = t.id AND m.role = 'user'"
+            " WHERE t.id = ?", (turn_id,)).fetchone()
+        if row is None:
+            raise KeyError(f"unknown turn {turn_id}")
+        conv, status, text = row["conversation_id"], row["status"], row["text"] or ""
+        is_latest = row["seq_in_conversation"] == row["latest"]
+    if status not in _TERMINAL:
+        raise ValueError("That reply is still being written. Stop it first, or wait for it to finish.")
+    if not is_latest:
+        raise ValueError("Only the latest message can be regenerated or edited.")
+    return conv, text
+
+
+def regenerate_turn(turn_id: str) -> dict:
+    """The same message again, as a new turn that replaces the latest one."""
+    conv, text = _replaceable(turn_id)
+    return create_turn(conv, text, replaces=(turn_id, "regenerate"))
+
+
+def edit_turn(turn_id: str, text: str) -> dict:
+    """The latest message, edited and sent again, replacing the old exchange."""
+    text = (text or "").strip()
+    if not text:
+        raise ValueError("An edited message needs some text.")
+    conv, _ = _replaceable(turn_id)
+    return create_turn(conv, text, replaces=(turn_id, "edit"))
 
 
 def create_turn(conversation_id: str, text: str, *,
-                retry_of: str | None = None) -> dict:
+                retry_of: str | None = None,
+                replaces: tuple[str, str] | None = None) -> dict:
     """Create a turn and return before any model work starts.
 
     The HTTP response carries a turn_id (§4.1) — which is the whole point.
@@ -597,6 +664,7 @@ def create_turn(conversation_id: str, text: str, *,
             # was. The durable path reads this from turns.retry_of_turn_id;
             # there is no such table here, so the record has to hold it.
             "retry_of": retry_of,
+            "replaces": {"turn_id": replaces[0], "kind": replaces[1]} if replaces else None,
             "user_message": {"text": text, "partial": False, "blocks": [],
                              "created_at": ts},
         })
@@ -606,7 +674,8 @@ def create_turn(conversation_id: str, text: str, *,
              "user_message": {"text": text, "created_at": ts},
              # Which failed turn this retries, so the screen can stop offering
              # Retry on it — otherwise a retried failure looks untouched.
-             "retry_of": retry_of},
+             "retry_of": retry_of,
+             "replaces": {"turn_id": replaces[0], "kind": replaces[1]} if replaces else None},
             conversation_id=conversation_id, turn_id=tid, incognito=True,
         )
         return {"turn_id": tid, "sequence": None, "status": "queued",
@@ -628,6 +697,11 @@ def create_turn(conversation_id: str, text: str, *,
             "INSERT INTO messages (id,turn_id,role,text,created_at) VALUES (?,?,?,?,?)",
             (mid, tid, "user", text, ts),
         )
+        if replaces:
+            c.execute(
+                "INSERT INTO turn_replacements (turn_id,replaces_turn_id,kind,created_at) VALUES (?,?,?,?)",
+                (tid, replaces[0], replaces[1], ts),
+            )
         c.execute("UPDATE conversations SET updated_at = ? WHERE id = ?", (ts, conversation_id))
         pending.append(
             bus.emit(
@@ -636,6 +710,7 @@ def create_turn(conversation_id: str, text: str, *,
                     "turn": {"id": tid, "status": "queued", "seq": seq_in_conv},
                     "user_message": {"text": text, "created_at": ts},
                     "retry_of": retry_of,
+                    "replaces": {"turn_id": replaces[0], "kind": replaces[1]} if replaces else None,
                 },
                 conversation_id=conversation_id, turn_id=tid, conn=c,
             )

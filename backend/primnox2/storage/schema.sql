@@ -112,6 +112,19 @@ CREATE INDEX IF NOT EXISTS idx_turns_live
 -- model (extracted file contents, injected context). V1 conflated these and
 -- the file-chip display bug came out of it.
 
+-- A turn that replaces the latest one: a regenerated reply, or the last
+-- message edited and sent again (chat/turns.py). The replaced turn is kept,
+-- whole, and leaves only the history the model is given; the screen offers
+-- both as versions. One row per replacing turn.
+CREATE TABLE IF NOT EXISTS turn_replacements (
+    turn_id           TEXT    PRIMARY KEY REFERENCES turns(id) ON DELETE CASCADE,
+    replaces_turn_id  TEXT    NOT NULL REFERENCES turns(id) ON DELETE CASCADE,
+    kind              TEXT    NOT NULL CHECK (kind IN ('regenerate','edit')),
+    created_at        INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_turn_replacements_replaces
+    ON turn_replacements(replaces_turn_id);
+
 CREATE TABLE IF NOT EXISTS messages (
     id          TEXT    PRIMARY KEY,           -- msg_<uuid7>
     turn_id     TEXT    NOT NULL REFERENCES turns(id) ON DELETE CASCADE,

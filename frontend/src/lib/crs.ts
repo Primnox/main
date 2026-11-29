@@ -140,7 +140,11 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
       if (s.turns.some(t => t.id === id)) return s;
       return {
         ...s,
-        turns: [...s.turns, { ...emptyTurn(id, e.payload?.user_message?.text ?? '', e.ts), retryOf: e.payload?.retry_of ?? null }],
+        turns: [...s.turns, {
+          ...emptyTurn(id, e.payload?.user_message?.text ?? '', e.ts),
+          retryOf: e.payload?.retry_of ?? null,
+          replaces: replacesFrom(e.payload?.replaces),
+        }],
       };
 
     case 'turn.status':
@@ -908,6 +912,8 @@ export function localIso(d: Date): string {
     + `${offset >= 0 ? '+' : '-'}${pad(Math.trunc(offset / 60))}:${pad(offset % 60)}`;
 }
 
+export type Instructions = { text: string; max_chars: number };
+
 export const api = {
   listConversations: () => fetch(`${API}/conversations`).then(json),
   createConversation: (title = 'New Chat', incognito = false) =>
@@ -931,6 +937,19 @@ export const api = {
     fetch(`${API}/folders`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name }),
+    }).then(json),
+  /* Custom instructions: the user's own, for every chat, and one project's. */
+  instructions: (): Promise<Instructions> => fetch(`${API}/instructions`).then(json),
+  setInstructions: (text: string): Promise<Instructions> =>
+    fetch(`${API}/instructions`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    }).then(json),
+  folderInstructions: (id: string): Promise<Instructions> => fetch(`${API}/folders/${id}/instructions`).then(json),
+  setFolderInstructions: (id: string, text: string): Promise<Instructions> =>
+    fetch(`${API}/folders/${id}/instructions`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
     }).then(json),
   renameFolder: (id: string, name: string) =>
     fetch(`${API}/folders/${id}`, {
@@ -970,6 +989,14 @@ export const api = {
     }).then(json),
   /** §5.2.3 — creates a new turn referencing the failed one, never reopens it. */
   retry: (turnId: string) => fetch(`${API}/turns/${turnId}/retry`, { method: 'POST' }).then(json),
+  /** The latest message again, replacing that exchange (the old one is kept as a version). */
+  regenerate: (turnId: string) => fetch(`${API}/turns/${turnId}/regenerate`, { method: 'POST' }).then(json),
+  /** The latest message, edited and sent again, replacing that exchange. */
+  editTurn: (turnId: string, text: string) =>
+    fetch(`${API}/turns/${turnId}/edit`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    }).then(json),
   /** Same question again, held to what was asked. A new turn, like retry. */
   retryFocused: (turnId: string) =>
     fetch(`${API}/turns/${turnId}/retry-focused`, { method: 'POST' }).then(json),
@@ -1897,11 +1924,16 @@ function fromBlocks(blocks: any[], turn: Turn): Partial<Turn> {
   };
 }
 
+function replacesFrom(r: any): Turn['replaces'] {
+  return r?.turn_id ? { turnId: r.turn_id, kind: r.kind === 'edit' ? 'edit' : 'regenerate' } : null;
+}
+
 function turnFromHistory(r: any): Turn {
   return ({
     ...emptyTurn(r.turn_id, r.user_message?.text ?? '', r.user_message?.created_at ?? 0),
     status: r.status as TurnStatus,
     retryOf: r.retry_of ?? null,
+    replaces: replacesFrom(r.replaces),
     assistantText: r.assistant_message?.text ?? '',
     partial: !!r.assistant_message?.partial,
     error: r.error,

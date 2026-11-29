@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   Button,
   Caption1,
@@ -31,7 +31,9 @@ import {
   MoreHorizontalRegular,
   RenameRegular,
 } from '@fluentui/react-icons';
+import { api } from '../../lib/crs';
 import type { ChatApi } from '../data/useChat';
+import { InstructionsEditor } from '../settings/InstructionsEditor';
 import { NameDialog } from '../NameDialog';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
 
@@ -65,6 +67,7 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground1,
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
+  instructions: { margin: `${tokens.spacingVerticalM} 0 ${tokens.spacingVerticalL}` },
   convoTitle: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
 });
 
@@ -78,12 +81,12 @@ function ago(ms: number): string {
   return relative.format(Math.round(hours / 24), 'day');
 }
 
-/* Projects are the backend's folders: a named group of conversations.
+/* Projects are the backend's folders: a named group of conversations, and
+ * the instructions that apply to every chat filed in one.
  *
- * That is all a project is today — there is no per-project file store or
- * instruction set on the server — so the card says what is true of a folder
- * (how many conversations, when one last moved) and nothing it would have to
- * invent. Deleting one returns its conversations to the top level; nothing in
+ * There is no per-project file store yet, so the card says what is true of a
+ * folder (how many conversations, when one last moved, whether it has
+ * instructions) and nothing it would have to invent. Deleting one returns its conversations to the top level; nothing in
  * them is lost, and the confirmation says so.
  */
 export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOpenConversation: (id: string) => void }) {
@@ -105,6 +108,15 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
   }, [conversations]);
 
   const selectedFolder = folders.find((f) => f.id === selected);
+  const loadInstructions = useCallback(() => api.folderInstructions(selected ?? ''), [selected]);
+  const saveInstructions = useCallback(
+    async (text: string) => {
+      const saved = await api.setFolderInstructions(selected ?? '', text);
+      await chat.refreshList().catch(() => undefined);
+      return saved;
+    },
+    [selected, chat],
+  );
   const selectedConversations = selected ? byFolder.get(selected) ?? [] : [];
 
   return (
@@ -163,6 +175,7 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
                     <Caption1 className={styles.meta}>
                       {count} {count === 1 ? 'conversation' : 'conversations'}
                       {last ? ` · active ${ago(last)}` : ''}
+                      {f.has_instructions ? ' · has instructions' : ''}
                     </Caption1>
                   }
                   action={
@@ -199,6 +212,16 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
       {selectedFolder && (
         <div className={styles.section}>
           <Subtitle2>{selectedFolder.name}</Subtitle2>
+          <div className={styles.instructions}>
+            <InstructionsEditor
+              key={selectedFolder.id}
+              label="Project instructions"
+              hint="Used in every chat in this project, after your own instructions from Settings › Personalization."
+              placeholder={'This is my final-year thesis on federated learning.\nCite sources in APA. Assume I know ML basics.'}
+              load={loadInstructions}
+              save={saveInstructions}
+            />
+          </div>
           {selectedConversations.length === 0 ? (
             <EmptyState compact title="Nothing in this project yet">
               Open a chat's menu in the sidebar and choose Move to folder.
@@ -238,7 +261,10 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
         <DialogSurface>
           <DialogBody>
             <DialogTitle>Delete "{deleting?.name}"?</DialogTitle>
-            <DialogContent>Its conversations move back to the sidebar. Nothing in them is deleted.</DialogContent>
+            <DialogContent>
+              Its conversations move back to the sidebar, and nothing in them is deleted. The project's instructions
+              are deleted with it.
+            </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setDeleting(null)}>
                 Cancel

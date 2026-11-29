@@ -974,6 +974,38 @@ async def retry_turn(turn_id: str) -> dict:
     return turn
 
 
+@app.post("/turns/{turn_id}/regenerate")
+async def regenerate_turn(turn_id: str) -> dict:
+    """The latest message again, as a new turn that replaces that exchange.
+    The old reply is kept and listed as an earlier version; the model no
+    longer sees it."""
+    try:
+        turn = turns.regenerate_turn(turn_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    scheduler.enqueue(turn["turn_id"], "chat.reply",
+                      {"conversation_id": turn["conversation_id"], "text": turn["text"]})
+    return turn
+
+
+@app.post("/turns/{turn_id}/edit")
+async def edit_turn(turn_id: str, request: Request) -> dict:
+    """The latest message, edited and sent again, replacing that exchange."""
+    body = await _json(request)
+    try:
+        turn = turns.edit_turn(turn_id, _text_field(body))
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=409 if "still being written" in str(exc) or "latest" in str(exc)
+                            else 400, detail=str(exc))
+    scheduler.enqueue(turn["turn_id"], "chat.reply",
+                      {"conversation_id": turn["conversation_id"], "text": turn["text"]})
+    return turn
+
+
 @app.get("/turns/{turn_id}/executions")
 async def turn_executions(turn_id: str) -> dict:
     return {"executions": sandbox.for_turn(turn_id)}

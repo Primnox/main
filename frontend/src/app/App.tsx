@@ -524,6 +524,8 @@ function Shell() {
                   onCancel={chat.cancelTurn}
                   onRetry={chat.retryTurn}
                   onRetryFocused={chat.retryFocusedTurn}
+                  onRegenerate={chat.regenerateTurn}
+                  onEdit={chat.editTurn}
                   onOpenSearch={openSearch}
                   onOpenMemory={() => navigate('memory')}
                   contextOpen={contextOpen}

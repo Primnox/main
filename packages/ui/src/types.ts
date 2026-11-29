@@ -155,6 +155,10 @@ export type Turn = {
   /* The failed turn this one retries (CRS §5.2.3 — a retry is a new turn). Lets
      the screen stop offering Retry on a failure that has already been retried. */
   retryOf?: string | null;
+  /* The turn this one replaces: a regenerated reply, or the last message
+     edited and sent again. The replaced turn is kept and shown as an earlier
+     version of this one; the model no longer sees it. */
+  replaces?: { turnId: string; kind: 'regenerate' | 'edit' } | null;
   plan: string | null;
   toolCalls: ToolCall[];
   executions: Execution[];

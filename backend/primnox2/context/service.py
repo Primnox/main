@@ -197,10 +197,15 @@ def _history_rows(conversation_id: str, history_limit: int) -> list[dict]:
     """
     if ephemeral.is_incognito(conversation_id):
         out: list[dict] = []
-        for turn in sorted(ephemeral.history(conversation_id),
-                           key=lambda t: t["seq"], reverse=True):
+        every = ephemeral.history(conversation_id)
+        # A regenerated or edited turn is a version the user replaced; the
+        # model sees the newest one only (chat/turns.py, turn_replacements).
+        replaced = {(t.get("replaces") or {}).get("turn_id") for t in every} - {None}
+        for turn in sorted(every, key=lambda t: t["seq"], reverse=True):
             assistant = turn.get("assistant_message")
             if turn["status"] not in ("completed", "cancelled") or not assistant:
+                continue
+            if turn["turn_id"] in replaced:
                 continue
             out.append({"role": "assistant", "text": assistant["text"],
                         "seq_in_conversation": turn["seq"]})
@@ -216,6 +221,7 @@ def _history_rows(conversation_id: str, history_limit: int) -> list[dict]:
         " WHERE t.conversation_id = ? AND t.status IN ('completed','cancelled')"
         "   AND EXISTS (SELECT 1 FROM messages a"
         "                WHERE a.turn_id = t.id AND a.role = 'assistant')"
+        "   AND NOT EXISTS (SELECT 1 FROM turn_replacements r WHERE r.replaces_turn_id = t.id)"
         " ORDER BY t.seq_in_conversation DESC,"
         "          CASE m.role WHEN 'assistant' THEN 0 ELSE 1 END"
         " LIMIT ?",
