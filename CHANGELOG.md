@@ -41,7 +41,8 @@ Privacy fixes found on the way:
   patterns alone, leaks on the red team fell from 565 to 429 of 633 and
   over-redaction from 7 to 1 of 99. Not yet re-measured with the model.
 
-GitHub Actions run only when started by hand.
+GitHub Actions are removed: the repository runs no workflows. Releases are built
+by hand (`docs/releasing.md`).
 
 Both found by giving Ornith-1.5 9B everyday requests through the real app.
 

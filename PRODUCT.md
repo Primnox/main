@@ -229,8 +229,9 @@ inside the product.
   measurements are in `backend/primnox2/sandbox/bubblewrap.py`.
 - Privacy Mirror measurements: `backend/bench_scrubber.py`, and the held-out
   evaluation in `docs/PII_ADAPTER.md`.
-- Real shipping installer pipeline: `.github/workflows/build-windows.yml`, and
-  the signed update channel in `docs/releasing.md`.
+- Real shipping installer pipeline and the signed update channel, built and
+  published by hand as `docs/releasing.md` describes (the repository runs no
+  GitHub Actions).
 
 No customer testimonials, usage numbers, benchmarks, press, or pricing exist.
 Future work must not fabricate any of these.

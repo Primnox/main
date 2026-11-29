@@ -51,10 +51,10 @@ then put the new `.pub` into `tauri.conf.json`.
 
    A tag without a message gets the commit subjects since the last tag instead.
 
-3. `.github/workflows/build-windows.yml` then builds, signs, writes `latest.json`
-   (`scripts/release/update_manifest.py`), uploads both to Primnox/public as a draft, and
-   publishes it once every file is up. It stops before building if the tag and
-   `tauri.conf.json` disagree, if the public key is missing, or if the signing secret is.
+3. Build, sign and publish by hand, as below. The GitHub Actions workflow that used to
+   do this on a tag was removed on 2026-11-29 at the owner's request; the repository runs
+   no Actions. Its steps are in the git history (`.github/workflows/build-windows.yml`,
+   last in commit 097f8d2) if it is ever wanted back.
 
 ## Building and publishing by hand
 
