@@ -15,7 +15,7 @@ from ..ids import CONV, MSG, TURN, new_id
 from ..kernel.events import bus
 from ..knowledge import live
 from ..storage import db
-from . import ephemeral
+from . import ephemeral, instructions
 
 TERMINAL = ("completed", "failed", "cancelled")
 
@@ -407,7 +407,8 @@ def list_folders() -> list[dict]:
         "SELECT f.*, (SELECT COUNT(*) FROM conversations c"
         "               WHERE c.folder_id = f.id AND c.archived_at IS NULL) AS conversation_count"
         "  FROM folders f ORDER BY f.name COLLATE NOCASE")
-    return [dict(r) for r in rows]
+    with_instructions = instructions.project_ids_with_instructions()
+    return [{**dict(r), "has_instructions": r["id"] in with_instructions} for r in rows]
 
 
 def create_folder(name: str) -> dict:
@@ -442,6 +443,7 @@ def delete_folder(folder_id: str) -> dict:
         cur = c.execute("DELETE FROM folders WHERE id = ?", (folder_id,))
         if cur.rowcount == 0:
             raise KeyError(folder_id)
+    instructions.forget_project(folder_id)
     return {"id": folder_id, "deleted": True}
 
 

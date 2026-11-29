@@ -22,7 +22,7 @@ import re
 from dataclasses import dataclass, field
 
 from ..assets import service as assets
-from ..chat import ephemeral
+from ..chat import ephemeral, instructions
 from ..models import gateway
 from ..storage import db
 
@@ -286,7 +286,12 @@ def build(
     # below were sized against a budget that had already been spent.
     if extra_system:
         system_text = system_text + "\n\n" + extra_system
-    system_cost = estimate_tokens(system_text)
+    # The user's own instructions travel as their OWN system message, right
+    # after Primnox's: they are the user's words, so the Privacy Mirror scrubs
+    # them (it exempts only the first system message, which Primnox wrote),
+    # and they come after the built-in rules so on style the user wins.
+    own = instructions.block_for(conversation_id)
+    system_cost = estimate_tokens(system_text) + (estimate_tokens(own) if own else 0)
 
     # The current prompt is not optional. It is reserved before history so a
     # long conversation can never squeeze out the thing being asked.
@@ -422,6 +427,8 @@ def build(
     selected.reverse()
 
     messages: list[dict] = [{"role": "system", "content": system_text}]
+    if own:
+        messages.append({"role": "system", "content": own})
     for block in retrieval_blocks:
         messages.append({"role": "system", "content": block})
     if asset_block:

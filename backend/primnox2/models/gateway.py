@@ -1433,14 +1433,21 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
     working, mirroring V1's own "log and continue unscrubbed" choice at this
     exact boundary.
 
-    The system message is EXEMPT, and that is not a privacy hole: it is the
-    prompt Primnox wrote, it contains none of the user's data, and it carries
-    the tool syntax the model has to reproduce verbatim. Scrubbing it was
+    The FIRST system message is exempt, and that is not a privacy hole: it is
+    the prompt Primnox wrote, it contains none of the user's data, and it
+    carries the tool syntax the model has to reproduce verbatim. Scrubbing it was
     measured doing real damage — `<run_python>...</run_python>` came back as
     §BIC_1§ (detected as a bank code), `react` as §STATE_1§, a lone `|` as
     §USERAGENT_1§ — so the model was being handed instructions it could no
     longer follow, in exchange for hiding nothing. Every other role still goes
     through the scrubber untouched by this change.
+
+    Only the first. Until 2026-11-29 every system-role message was exempt, and
+    context.build sends the memory and knowledge-graph facts it retrieved and
+    the text of attached documents as further system messages: a résumé's
+    name, email and phone reached the cloud model as written. Those are the
+    user's data, and they are scrubbed with the rest, in the same session, so a
+    name in a document and the same name in the question get one placeholder.
     """
     from ..settings import service as settings_service
     if settings_service.get("privacy.mirror_enabled", "on") != "on":
@@ -1454,9 +1461,10 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
         ensure_model_ready(timeout=45)
         sess = ScrubSession()
         scrubbed = []
-        for m in messages:
+        for i, m in enumerate(messages):
             content = m.get("content")
-            if isinstance(content, str) and m.get("role") != "system":
+            primnox_prompt = i == 0 and m.get("role") == "system"
+            if isinstance(content, str) and not primnox_prompt:
                 m = {**m, "content": sess.scrub(content)}
             scrubbed.append(m)
         if sess.to_original:

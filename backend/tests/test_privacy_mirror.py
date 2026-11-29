@@ -1117,3 +1117,27 @@ def test_underscored_label_placeholder_is_never_shown_raw():
     r = mirror.StreamRehydrator(sess)
     assert r.feed("value §API_K") == "value "
     assert r.flush() == ""
+
+
+def test_only_primnox_s_own_system_prompt_is_exempt_from_scrubbing(monkeypatch):
+    """Memory facts, graph facts, documents and the user's instructions reach
+    the gateway as system messages after the first. They are the user's data:
+    before 2026-11-29 they went to the cloud model unscrubbed."""
+    from primnox2.models import gateway
+    from primnox2.settings import service as settings_service
+    monkeypatch.setattr(mirror, "ensure_model_ready", lambda timeout=0: False)
+    monkeypatch.setattr(settings_service, "get",
+                        lambda k, d=None: "on" if k == "privacy.mirror_enabled" else d)
+    msgs = [
+        {"role": "system", "content": "You are Primnox. <run_python>code</run_python>"},
+        {"role": "system", "content": "The user's own instructions: my number is +91 98765 43210"},
+        {"role": "system", "content": "DOCUMENT resume.pdf: write to priya@example.com"},
+        {"role": "user", "content": "what is priya@example.com for?"},
+    ]
+    sess, out = gateway._scrub_outbound(msgs)
+    assert out[0]["content"].startswith("You are Primnox. <run_python>code</run_python>")
+    assert "98765 43210" not in out[1]["content"]
+    assert "priya@example.com" not in out[2]["content"]
+    # One session for the whole payload: the same value, one placeholder.
+    ph = sess._to_placeholder["priya@example.com"]
+    assert ph in out[2]["content"] and ph in out[3]["content"]

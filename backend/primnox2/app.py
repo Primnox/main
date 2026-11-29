@@ -27,6 +27,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from . import paths
 from .assets import preview
 from .assets import service as assets
+from .chat import instructions as custom_instructions
 from .chat import turns
 # At startup, not on first use: "since Primnox started" counts from its import.
 from .chat import usage as usage_stats
@@ -694,6 +695,42 @@ async def delete_folder(folder_id: str) -> dict:
         return turns.delete_folder(folder_id)
     except KeyError:
         raise HTTPException(status_code=404, detail="no such folder")
+
+
+# ── Custom instructions ──────────────────────────────────────────────────────
+# The user's own ("how should Primnox answer you"), and one project's. Stored
+# on this machine; context.build sends them to the model as a system message
+# the Privacy Mirror scrubs.
+@app.get("/instructions")
+async def read_instructions() -> dict:
+    return {"text": custom_instructions.get_personal(), "max_chars": custom_instructions.MAX_CHARS}
+
+
+@app.put("/instructions")
+async def write_instructions(request: Request) -> dict:
+    body = await _json(request)
+    try:
+        return {"text": custom_instructions.set_personal(_text_field(body)),
+                "max_chars": custom_instructions.MAX_CHARS}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/folders/{folder_id}/instructions")
+async def read_folder_instructions(folder_id: str) -> dict:
+    return {"text": custom_instructions.get_project(folder_id), "max_chars": custom_instructions.MAX_CHARS}
+
+
+@app.put("/folders/{folder_id}/instructions")
+async def write_folder_instructions(folder_id: str, request: Request) -> dict:
+    body = await _json(request)
+    try:
+        return {"text": custom_instructions.set_project(folder_id, _text_field(body)),
+                "max_chars": custom_instructions.MAX_CHARS}
+    except KeyError:
+        raise HTTPException(status_code=404, detail="no such folder")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 def _conversation_exists(conversation_id: str) -> bool:
