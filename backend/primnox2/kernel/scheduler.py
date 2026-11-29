@@ -316,6 +316,12 @@ class Scheduler:
         turn_id = job["turn_id"]
         conversation_id = payload["conversation_id"]
         cancelled = lambda: self._cancelled(job["id"])
+        # "/task …" hands a long job off (kernel/background.py): the model sees
+        # the request without the marker.
+        from . import background
+        is_task, task_text = background.split(payload["text"])
+        if is_task:
+            payload = {**payload, "text": task_text, "background": True}
         # A retry "focused" asks the same question again, held to what was asked.
         focus_note = [drift.FOCUS_NOTE] if payload.get("focus") else []
 
@@ -427,7 +433,8 @@ class Scheduler:
                   "prompt_tokens_total": 0,
                   "model_calls": 0, "tool_calls": 0, "model": None}
         ctx = ToolContext(job_id=job["id"], turn_id=turn_id,
-                          conversation_id=conversation_id, should_cancel=cancelled)
+                          conversation_id=conversation_id, should_cancel=cancelled,
+                          background=bool(payload.get("background")))
         corrections = 0
         # Calls already made this turn, by name and exact arguments, with how
         # each one came out. A weak model repeats itself: measured on
@@ -459,6 +466,10 @@ class Scheduler:
         # Bound once, not per iteration: a settings change landing mid-turn
         # would otherwise move the ceiling under a loop that is already running.
         max_steps = tools.max_tool_steps()
+        task_deadline = None
+        if payload.get("background"):
+            max_steps = max(max_steps, background.max_steps())
+            task_deadline = time.time() + background.time_limit_s()
 
         # One ledger per turn. It holds counters and the decisions already
         # taken, never the message list — so it cannot edit what has been
@@ -650,6 +661,13 @@ class Scheduler:
                 # A model that keeps calling tools is looping, not working.
                 ended_early = "step_limit"
                 break
+            if task_deadline is not None:
+                if time.time() > task_deadline:
+                    ended_early = "time_limit"
+                    break
+                bus.emit("job.progress", {"job_id": job["id"], "background": True,
+                                          "step": step + 1, "max_steps": max_steps},
+                         conversation_id=conversation_id, turn_id=turn_id)
 
             if call.get("malformed"):
                 # One structured correction, then it is treated as prose. The
@@ -893,6 +911,8 @@ class Scheduler:
                 "unreadable_call": "The model's tool call couldn't be read, twice, so "
                                    "nothing was run. Try again, or use a stronger model "
                                    "for this.",
+                "time_limit": "This task ran out of time before it had an answer. Try again "
+                              "with a smaller task, or raise tools.background_minutes.",
             }[ended_early]
             turns.fail(turn_id, ended_early, message, retryable=True)
             self._finish(job["id"], "failed", error=ended_early)
@@ -976,6 +996,8 @@ class Scheduler:
                              "answer is built from the results it already had.",
                 "unreadable_call": "A tool call in this reply couldn't be read, so "
                                    "it was not run.",
+                "time_limit": "This task ran out of time. This answer is built from what it "
+                              "found until then, so it may be incomplete.",
             }[ended_early])
         sandboxed = _sandbox_notice(sandbox_made, final)
         if sandboxed:

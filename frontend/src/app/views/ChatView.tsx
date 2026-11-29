@@ -62,7 +62,9 @@ import {
 const FRESH_MS = 8000;
 const isFresh = (createdAt: number) => createdAt > 0 && Date.now() - createdAt < FRESH_MS;
 
-function PendingStatus({ status, since, waitingAhead = 0 }: { status: string; since: number; waitingAhead?: number }) {
+function PendingStatus({ status, since, waitingAhead = 0, task }: {
+  status: string; since: number; waitingAhead?: number; task?: { step: number; maxSteps: number } | null;
+}) {
   const styles = useStyles();
   const seconds = useElapsed(since, true);
   /* Waiting for a free slot on the local model is said as such, with the
@@ -70,7 +72,9 @@ function PendingStatus({ status, since, waitingAhead = 0 }: { status: string; si
      all was happening yet. */
   const label = waitingAhead > 0
     ? `Waiting for the local model · ${waitingAhead} ${waitingAhead === 1 ? 'reply' : 'replies'} ahead`
-    : `${STATUS_COPY[status] ?? 'Working'}…`;
+    : task
+      ? `Background task · ${STATUS_COPY[status] ?? 'Working'} · step ${task.step} of ${task.maxSteps}`
+      : `${STATUS_COPY[status] ?? 'Working'}…`;
   return (
     <div className={styles.pending}>
       {/* Each stage has its own loader (Q2, G1b, T4, R1 from the user's picks). */}
@@ -1199,7 +1203,7 @@ export function ChatView({
                       !t.questions.length && <Caption1 className={styles.stopped}>Finished without writing a reply.</Caption1>
                     ) : (
                       !TERMINAL.includes(t.status) && (
-                        <PendingStatus status={t.status} since={t.createdAt} waitingAhead={t.waitingAhead} />
+                        <PendingStatus status={t.status} since={t.createdAt} waitingAhead={t.waitingAhead} task={t.taskProgress} />
                       )
                     ))
                   )}

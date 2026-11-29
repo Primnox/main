@@ -213,6 +213,13 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Most memories one save is checked against.",
        "Each is a model call, most similar first, stopping at the first the model "
        "says is replaced. More finds updates the encoder ranked lower."),
+    _t("tools.background_max_steps", 40, int, 8, 200,
+       "How many tool steps a background task (a message starting /task) may take.",
+       "A normal reply stops at tools.max_steps; a task handed off to run on its own "
+       "gets this many, and a time limit (tools.background_minutes)."),
+    _t("tools.background_minutes", 30, int, 1, 240,
+       "How long a background task may run before it answers with what it has.",
+       "Checked between steps. Stop ends it at any time."),
     _t("context.auto_compact", 1, int, 0, 1,
        "When a long chat no longer fits the model, keep its older part as a summary "
        "instead of leaving it out. 1 is on.",

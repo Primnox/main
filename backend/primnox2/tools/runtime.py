@@ -1383,6 +1383,15 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
     # changes), held for that task's conversation only while a run from
     # Settings is in progress. Checked before the permission prompt, because a
     # call the benchmark forbids is not something to ask about.
+    # Desktop control drives the real mouse and keyboard; it needs the person
+    # there, so it never runs inside a background task.
+    from .registry import ACTING_DESKTOP_TOOLS
+    if ctx.background and (name in ACTING_DESKTOP_TOOLS
+                           or name in ("control_window", "launch_app", "drag_element", "record_workflow")):
+        summary = "desktop control isn't used in a background task"
+        return {**_error(name, "background_desktop", summary),
+                "output": "This is a background task, and desktop control needs the person at the "
+                          "computer. Do the rest without it, and say in the reply what needs them."}
     refusal = _benchmark_refusal(name, arguments, ctx)
     if refusal:
         summary = f"blocked: {refusal}"

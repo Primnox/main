@@ -47,6 +47,8 @@ class ToolContext:
     # provider, or scrub failed) — callers must treat that as "nothing to
     # reverse", not an error.
     rehydrate: Callable[[str], str] | None = None
+    # A background task (kernel/background.py): nobody may be at the computer.
+    background: bool = False
 
 
 @dataclass

@@ -201,6 +201,8 @@ export type Turn = {
   /* Replies ahead of this one while it waits for a free slot on the local
      model (Ollama serves a fixed number at once); 0 or absent once sent. */
   waitingAhead?: number;
+  /* A background task's progress (kernel/background.py), live only. */
+  taskProgress?: { step: number; maxSteps: number };
   createdAt: number;
 };
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Text, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { BrainCircuitRegular, LightbulbRegular, SearchRegular, TextBulletListRegular, WandRegular } from '@fluentui/react-icons';
+import { BriefcaseRegular, BrainCircuitRegular, LightbulbRegular, SearchRegular, TextBulletListRegular, WandRegular } from '@fluentui/react-icons';
 
 export interface SlashCommand {
   id: string;
@@ -18,6 +18,7 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   { id: 'improve', label: 'Improve', description: 'Rewrite and improve', icon: <WandRegular fontSize={18} />, template: 'Rewrite and improve: ' },
   { id: 'find', label: 'Find', description: 'Search my files and chats', icon: <SearchRegular fontSize={18} /> },
   { id: 'remember', label: 'Remember', description: 'Save to memory', icon: <BrainCircuitRegular fontSize={18} />, template: 'Remember this: ' },
+  { id: 'task', label: 'Background task', description: 'Hand off a long job; it keeps going and tells you when it is done', icon: <BriefcaseRegular fontSize={18} />, template: '/task ' },
 ];
 
 const useStyles = makeStyles({

@@ -376,6 +376,12 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
           : c),
       })) };
 
+    case 'job.progress':
+      if (!e.payload?.background) return s;
+      return { ...s, turns: upsert(s.turns, id, t => ({
+        ...t, taskProgress: { step: Number(e.payload.step) || 0, maxSteps: Number(e.payload.max_steps) || 0 },
+      })) };
+
     case 'turn.waiting':
       return { ...s, turns: upsert(s.turns, id, t => ({ ...t, waitingAhead: Number(e.payload.ahead) || 0 })) };
 

@@ -19,6 +19,44 @@ export type OpenError = { id: string | null; message: string };
  * members, and a local guess at any of those is a second source of truth
  * that drifts.
  */
+/* A background task ("/task …", kernel/background.py) says when it needs the
+   person or has finished, if Primnox is not the window in front. The browser's
+   Notification API; nothing is shown if it was not allowed. */
+const TASK_EVENTS: Record<string, string> = {
+  'permission.request': 'A background task is waiting for your OK',
+  'question.asked': 'A background task has a question for you',
+  'turn.completed': 'A background task is done',
+  'turn.failed': 'A background task stopped',
+};
+
+function isTaskText(text: string | undefined): boolean {
+  return /^\s*\/(?:task|background|bg)\b/i.test(text ?? '');
+}
+
+export function askToNotify(): void {
+  try {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      void Notification.requestPermission();
+    }
+  } catch {
+    /* no notifications here */
+  }
+}
+
+function notifyTask(e: any, state: any): void {
+  const title = TASK_EVENTS[e?.kind];
+  if (!title || typeof document === 'undefined' || !document.hidden) return;
+  const turn = state?.turns?.find((t: any) => t.id === e.turn_id);
+  if (!turn || !isTaskText(turn.userText)) return;
+  try {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      new Notification(title, { body: turn.userText.replace(/^\s*\/\w+\s*/, '').slice(0, 120) });
+    }
+  } catch {
+    /* no notifications here */
+  }
+}
+
 export const CONVERSATIONS_CHANGED = 'pnx-conversations-changed';
 
 export function useChat() {
@@ -141,6 +179,7 @@ export function useChat() {
     async (text: string, assetIds: string[] = []) => {
       const id = stateRef.current.id;
       if (!id || !text.trim()) return;
+      if (isTaskText(text)) askToNotify();
       await api.send(id, text.trim(), assetIds);
       refreshList().catch(() => undefined);
     },
@@ -241,6 +280,7 @@ export function useChat() {
         if (e.kind === 'turn.notice' && e.payload?.code === 'auto_filed') {
           refreshListRef.current?.().catch(() => undefined);
         }
+        notifyTask(e, stateRef.current);
       },
       onStatus: ({ connected, synced }) => setState((s) => ({ ...s, connected, synced })),
       getCursor: () => stateRef.current.cursor,
