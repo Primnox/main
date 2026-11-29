@@ -21,6 +21,7 @@
 pub mod backend;
 pub mod browser;
 pub mod presence;
+pub mod quickask;
 pub mod updater;
 
 use tauri::{Manager, RunEvent, WindowEvent};
@@ -40,6 +41,7 @@ pub fn run() {
             }
         }))
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(quickask::plugin())
         .manage(updater::Pending::default())
         .manage(presence::Saved::default())
         .invoke_handler(tauri::generate_handler![
@@ -61,6 +63,7 @@ pub fn run() {
             // beta roster reports the real version instead of a guess.
             let version = handle.package_info().version.to_string();
             backend::start(&resource_dir, cfg!(debug_assertions), &version);
+            quickask::register(handle);
             Ok(())
         })
         .on_window_event(|window, event| {

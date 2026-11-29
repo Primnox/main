@@ -414,6 +414,13 @@ export function ChatView({
         el.setSelectionRange(end, end);
       }, 0),
     );
+  // The quick-ask shortcut (App.tsx) asks for the cursor here.
+  useEffect(() => {
+    const onFocus = () => focusComposer();
+    window.addEventListener('pnx-focus-composer', onFocus);
+    return () => window.removeEventListener('pnx-focus-composer', onFocus);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const refocusAfterSend = useRef(false);
   const [paletteActiveIndex, setPaletteActiveIndex] = useState(0);
   const [attachments, setAttachments] = useState<PendingAttachment[]>([]);

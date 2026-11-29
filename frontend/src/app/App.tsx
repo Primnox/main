@@ -324,6 +324,20 @@ function Shell() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  /* Ctrl+Shift+Space from anywhere (src-tauri/src/quickask.rs): Primnox is
+     already in front by now; open a new chat with the cursor in the box. */
+  const quickAskNavigate = useRef<(view: RailView) => void>(() => undefined);
+  useEffect(() => {
+    const onQuickAsk = () => {
+      quickAskNavigate.current('chats');
+      newChat()
+        .catch(() => undefined)
+        .finally(() => window.setTimeout(() => window.dispatchEvent(new Event('pnx-focus-composer')), 50));
+    };
+    window.addEventListener('pnx-quick-ask', onQuickAsk);
+    return () => window.removeEventListener('pnx-quick-ask', onQuickAsk);
+  }, [newChat]);
+
   // Open the most recent conversation if one exists, otherwise start a fresh
   // one — never leave the chat view pointed at nothing once the list has
   // actually loaded. "Most recent" by updated_at: the list puts pins first,
@@ -353,6 +367,7 @@ function Shell() {
     setActiveView(view);
     setRailOverlay(false);
   };
+  quickAskNavigate.current = navigate;
 
   const openLesson = (topic: string) => {
     setStudyTopic(topic);

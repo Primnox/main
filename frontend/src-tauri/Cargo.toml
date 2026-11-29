@@ -39,6 +39,8 @@ tauri-plugin-updater = "2"
 # A second launch focuses the running window instead of opening another app
 # whose backend start kills the first one's (both want port 4109).
 tauri-plugin-single-instance = "2"
+# Ctrl+Shift+Space from anywhere: Primnox forward, new chat (src/quickask.rs).
+tauri-plugin-global-shortcut = "2"
 base64 = "0.22"
 
 # The target window's rectangle, read in this process's own DPI-aware pixels so
