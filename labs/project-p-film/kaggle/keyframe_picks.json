@@ -1,0 +1,10 @@
+{
+ "02_stars": "02_stars_s11.png",
+ "05_walker": "05_walker_s33.png",
+ "06_fire": "06_fire_s33.png",
+ "09_library": "09_library_s33.png",
+ "10_computer": "10_computer_s11.png",
+ "11_phones": "11_phones_s11.png",
+ "12_laptop": "12_laptop_s22.png",
+ "_redo": ["01_dark", "03_earth", "04_savanna", "07_clay", "08_press", "13_datacenter", "14_window"]
+}
