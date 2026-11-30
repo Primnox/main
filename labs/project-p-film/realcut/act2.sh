@@ -30,15 +30,15 @@ scene() {
   echo "$name ok"
 }
 
-scene s04 "hd|24|$ST/4_coverr_man-walking-through-a-field-and-look.mp4|0|360"
+scene s04 "hd|24|$ST/4_mixkit_3880.mp4|0|360"   # dry savanna at evening, the drone's own drift back; nothing modern in frame
 scene s05 "hd|24|$ST/5_mixkit_513.mp4|3.0|156" "hd|24|$ST/5_coverr_warming-up-by-the-fire-lltaht34d2.mp4|0|204"
 scene s06 "sd|24|$AR/how_man_made_day__how_man_made_day.mp4|53.0|79" "sd|24|$AR/TwentySi1947__TwentySi1947.mp4|159.0|281"
-scene s07 "sd|24|$AR/PlowThatBrokethePlains1__PlowThatBrokethePlains1.mp4|547.0|108" "hd|24|$ST/7_coverr_farming-fields-w6sspugcpx.mp4|0|108" "hd|24|$ST/7_mixkit_2120.mp4|20.0|144"
+scene s07 "sd|24|$AR/PlowThatBrokethePlains1__PlowThatBrokethePlains1.mp4|547.0|108" "hd|24|$ST/7_mixkit_2120.mp4|12.0|252"   # sprout in the furrow, then misty fields at sunrise (no modern road)
 scene s08 "sd|24|$AR/TwentySi1947__TwentySi1947.mp4|259.0|360"
 scene s09 "sd|24|$AR/how_man_made_day__how_man_made_day.mp4|60.0|360"
 C=$AR/0868_Colonial_Living_Life_in_a_Colonial_Home_08_16_26_00__0868_Colonial_Living_Life_in_a_Colonial_Home_08_16_26_00.mp4
 scene s10 "sd|24|$C|483.5|192" "sd|24|$C|850.2|168"
-scene s11 "hd|24|$ST/11_mixkit_50729.mp4|0|168" "hd|24|$ST/11_mixkit_21589.mp4|2.0|192"
+scene s11 "hd|24|$ST/11_mixkit_50729.mp4|0|168" "sd|24|$AR/Bookbind1961__Bookbind1961.mp4|318.5|192"   # worn old spines, then hands binding books (no modern library)
 T=$AR/Telephon1946__Telephon1946.mp4
 scene s12 "sd|24|$T|108.8|120" "sd|24|$T|309.25|59" "sd|24|$T|311.95|65" "sd|24|$T|408.8|50" "sd|24|$T|549.55|66"
 TT=$AR/tomorrow_television__tomorrow_television.mp4
@@ -48,7 +48,7 @@ scene s14 "sd|24|$G|253.3|168" "sd|24|$G|269.5|72" "sd|24|$G|330.0|120"
 E=$AR/Time-lapseAstronautPhotographyOfEarthfebruary32012__120210_EarthObs
 scene s15 "hd|24|${E}_05.mov|0.5|216" "hd|24|${E}_02.mov|7.0|144"
 TV=$AR/The_Story_of_Television__The_Story_of_Television_BW_inout.mp4
-scene s16 "sd|24|$TV|618.7|122" "sd|24|$TV|630.2|65" "hd|24|$ST/16_coverr_students-walking-and-texting-on-camp.mp4|1.5|173"
+scene s16 "hd|24|$ST/16_coverr_students-walking-and-texting-on-camp.mp4|1.5|173" "hd|24|$ST/16_coverr_texting-on-the-train-ht1up4h1uf.mp4|0|187"   # today: phones, ending in a dark train lit by a screen
 scene s17 "hd|24|$ST/17_mixkit_50737.mp4|0|360"
 scene s18 "hd|25|$ST/18_coverr_manhattan-skyline-yfgcmbawdk.mp4|0|360"
 scene s19 "hd|24|$ST/19_coverr_houston-texas-at-night-cv0v0bel04.mp4|0|144" "hd|24|$ST/19_mixkit_21573.mp4|1.5|216"
