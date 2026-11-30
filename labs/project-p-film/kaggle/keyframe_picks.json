@@ -1,10 +1,16 @@
 {
+ "01_dark": "01_dark_f101.png",
  "02_stars": "02_stars_s11.png",
+ "03_earth": "03_earth_f101.png",
+ "04_savanna": "04_savanna_f202.png",
  "05_walker": "05_walker_s33.png",
  "06_fire": "06_fire_s33.png",
+ "07_clay": "07_clay_f303.png",
+ "08_press": "08_press_f303.png",
  "09_library": "09_library_s33.png",
  "10_computer": "10_computer_s11.png",
  "11_phones": "11_phones_s11.png",
  "12_laptop": "12_laptop_s22.png",
- "_redo": ["01_dark", "03_earth", "04_savanna", "07_clay", "08_press", "13_datacenter", "14_window"]
+ "13_datacenter": "13_datacenter_s11.png",
+ "14_window": "14_window_f303.png"
 }
