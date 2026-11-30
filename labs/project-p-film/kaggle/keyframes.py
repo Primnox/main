@@ -56,11 +56,11 @@ pipe = StableDiffusionXLPipeline.from_pretrained("cagliostrolab/animagine-xl-4.0
 compel = Compel(tokenizer=[pipe.tokenizer, pipe.tokenizer_2], text_encoder=[pipe.text_encoder, pipe.text_encoder_2],
                 returned_embeddings_type=ReturnedEmbeddingsType.PENULTIMATE_HIDDEN_STATES_NON_NORMALIZED,
                 requires_pooled=[False, True], truncate_long_prompts=False)
-neg_e, neg_p = compel(NEG)
 t0 = time.time()
 for name, desc in S.items():
-    pe, pp = compel(desc + ", " + STYLE)
-    [pe2, ne2] = compel.pad_conditioning_tensors_to_same_length([pe, neg_e])
+    # encoding both together pads them to the same length
+    cond, pooled = compel([desc + ", " + STYLE, NEG])
+    pe2, ne2, pp, neg_p = cond[0:1], cond[1:2], pooled[0:1], pooled[1:2]
     for seed in (11, 22, 33):
         img = pipe(prompt_embeds=pe2, pooled_prompt_embeds=pp, negative_prompt_embeds=ne2, negative_pooled_prompt_embeds=neg_p,
                    num_inference_steps=30, guidance_scale=5.5, width=1344, height=768,
