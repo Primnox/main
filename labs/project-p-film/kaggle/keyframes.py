@@ -1,10 +1,9 @@
 # Keyframes for the Project P anime teaser: 14 scenes x 3 seeds, Animagine XL 4.0 on a Kaggle T4.
-# Long, detailed prompts go through Compel so nothing past CLIP's 77 tokens is cut off.
+# Each scene's details go to SDXL's first text encoder and the style to its second (77 tokens each).
 import subprocess, sys, time
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "diffusers>=0.32", "transformers", "accelerate", "safetensors", "compel"], check=True)
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "diffusers>=0.32", "transformers", "accelerate", "safetensors"], check=True)
 import torch
 from diffusers import StableDiffusionXLPipeline
-from compel import Compel, ReturnedEmbeddingsType
 
 STYLE = ("masterpiece, best quality, hand-drawn anime film style, soft painted background, muted natural colors, "
          "gentle cinematic lighting, calm atmosphere, wide cinematic shot, highly detailed scenery")
@@ -53,16 +52,14 @@ S = {
 }
 
 pipe = StableDiffusionXLPipeline.from_pretrained("cagliostrolab/animagine-xl-4.0", torch_dtype=torch.float16).to("cuda")
-compel = Compel(tokenizer=[pipe.tokenizer, pipe.tokenizer_2], text_encoder=[pipe.text_encoder, pipe.text_encoder_2],
-                returned_embeddings_type=ReturnedEmbeddingsType.PENULTIMATE_HIDDEN_STATES_NON_NORMALIZED,
-                requires_pooled=[False, True], truncate_long_prompts=False)
+# SDXL has two text encoders with 77 tokens each: the scene and its details go to the first, the style to the second
+tok = pipe.tokenizer
 t0 = time.time()
 for name, desc in S.items():
-    # encoding both together pads them to the same length
-    cond, pooled = compel([desc + ", " + STYLE, NEG])
-    pe2, ne2, pp, neg_p = cond[0:1], cond[1:2], pooled[0:1], pooled[1:2]
+    n = len(tok(desc).input_ids)
+    print(name, "scene tokens", n, "(over 77 is cut)" if n > 77 else "", flush=True)
     for seed in (11, 22, 33):
-        img = pipe(prompt_embeds=pe2, pooled_prompt_embeds=pp, negative_prompt_embeds=ne2, negative_pooled_prompt_embeds=neg_p,
+        img = pipe(prompt=desc, prompt_2=STYLE, negative_prompt=NEG, negative_prompt_2=NEG,
                    num_inference_steps=30, guidance_scale=5.5, width=1344, height=768,
                    generator=torch.Generator("cuda").manual_seed(seed)).images[0]
         img.save(f"/kaggle/working/{name}_s{seed}.png")
