@@ -5,3 +5,4 @@ out/
 kaggle/*_push.json
 kaggle/speedtest.py
 kaggle/worker_*.py
+kaggle/wan_test.py
