@@ -1,5 +1,5 @@
 # Keyframes for the Project P anime teaser: 14 scenes x 3 seeds, Animagine XL 4.0 on a Kaggle T4.
-# Each scene's details go to SDXL's first text encoder and the style to its second (77 tokens each).
+# Both SDXL text encoders get the same text: a short style tag, then the scene and its details.
 import subprocess, sys, time
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "diffusers>=0.32", "transformers", "accelerate", "safetensors"], check=True)
 import torch
@@ -54,13 +54,16 @@ S = {
 pipe = StableDiffusionXLPipeline.from_pretrained("cagliostrolab/animagine-xl-4.0", torch_dtype=torch.float16).to("cuda")
 # SDXL has two text encoders with 77 tokens each: the scene and its details go to the first, the style to the second
 tok = pipe.tokenizer
+# both text encoders get the same text: a short style tag first, then the scene and its details (most important first)
+SHORT = "anime film still, hand-drawn, muted natural colors, soft cinematic light, "
 t0 = time.time()
 for name, desc in S.items():
-    n = len(tok(desc).input_ids)
-    print(name, "scene tokens", n, "(over 77 is cut)" if n > 77 else "", flush=True)
+    text = SHORT + desc
+    n = len(tok(text).input_ids)
+    print(name, "tokens", n, "(tail cut at 77)" if n > 77 else "", flush=True)
     for seed in (11, 22, 33):
-        img = pipe(prompt=desc, prompt_2=STYLE, negative_prompt=NEG, negative_prompt_2=NEG,
-                   num_inference_steps=30, guidance_scale=5.5, width=1344, height=768,
+        img = pipe(prompt=text, prompt_2=text, negative_prompt=NEG, negative_prompt_2=NEG,
+                   num_inference_steps=30, guidance_scale=6.0, width=1344, height=768,
                    generator=torch.Generator("cuda").manual_seed(seed)).images[0]
         img.save(f"/kaggle/working/{name}_s{seed}.png")
     print(name, "done", round(time.time() - t0), "s", flush=True)
