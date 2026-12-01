@@ -48,7 +48,7 @@ vec2 rot(vec2 v,float a){ float c=cos(a),s=sin(a); return vec2(c*v.x-s*v.y,s*v.x
 // A slowly warped dye cloud. Its bright filaments are the contour lines of the
 // warped field, which is what marbled dye in still water looks like: long silky threads.
 // x: cloud density, y: filament brightness
-vec2 ink(vec2 p, float t, float scale){
+vec2 inkRaw(vec2 p, float t, float scale){
   vec3 P=vec3(p*scale,t);
   vec2 q=vec2(fbm(P,3), fbm(P+vec3(5.2,1.3,2.),3));
   vec2 r=vec2(fbm(P+vec3(2.*q,0.)+vec3(1.7,9.2,t*.3),3), fbm(P+vec3(2.*q,0.)+vec3(8.3,2.8,t*.3),3));
@@ -60,6 +60,14 @@ vec2 ink(vec2 p, float t, float scale){
   float fil=pow(ridge,34.)*smoothstep(.15,.6,cloud);
   return vec2(cloud, fil);
 }
+
+// the fluid is kept for the logo only; elsewhere it is reduced to a faint trace
+#if SCENE==20
+#define INK_K 1.
+#else
+#define INK_K .12
+#endif
+vec2 ink(vec2 p, float t, float scale){ return inkRaw(p,t,scale)*INK_K; }
 
 // ------------------------------------------------------------ stars, each fading in at its own moment
 vec3 stars(vec2 p, float t, float cell, float seed, float tStart, float tSpan, float bright){

@@ -29,8 +29,7 @@ LINES = [
             ("It is not fast.", 0.86, 0.45), ("It has no claws, no armour.", 0.86, 0)]),
     (61.0, [("Its one habit: it tells the others what it knows.", 0.88, 0.7),
             ("When an elder dies, a little of the world's knowledge goes with them.", 0.84, 0)]),
-    (77.0, [("Over fifty thousand years ago, someone on an island in Indonesia paints a pig on a wall.", 0.9, 0.8),
-            ("It is still here.", 0.8, 0)]),
+    # (76-91 s: the journey, no voice; the cave-painting line was cut)
     (92.0, [("Twelve thousand years ago, we plant the first seeds.", 0.88, 0.6), ("In time, there are cities.", 0.86, 0)]),
     (107.0, [("Five thousand years ago, writing arrives.", 0.88, 0.6),
              ("The earliest tablets are mostly records of grain and goods.", 0.9, 0)]),

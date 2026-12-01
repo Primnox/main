@@ -1,7 +1,10 @@
 // ------------------------------------------------------------ shared grade: tone, highlight cap, vignette, grain
+uniform float uZoom; uniform vec2 uFocus; uniform float uFlash;
 void main(){
   vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;
+  uv=uFocus+(uv-uFocus)/max(uZoom,1.);            // fly-in: the camera dives into the scene's light
   vec3 col=scene(uv,uTime);
+  col*=1.+uFlash;
   col=1.-exp(-col*1.25);
   col=min(col,LIGHT*1.04);
   col=pow(col,vec3(1./2.2));

@@ -38,11 +38,32 @@ for n, src in SRCS.items():
                             "-vf", "vflip", "-c:v", "libx264", "-preset", "slow", "-crf", "12", "-tune", "grain", "-profile:v", "high",
                             "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
                             "-map_metadata", "-1", "-movflags", "+faststart", f"/kaggle/working/clip_{{n:02d}}.mp4"], stdin=subprocess.PIPE)
-    for i in range(FRAMES):
-        prog["uTime"].value = i / 24.0
-        if "uFrame" in prog: prog["uFrame"].value = float(i)
+    def set_u(name, v):
+        if name in prog: prog[name].value = v
+    def draw(t, i, zoom=1.0, f=(0.0, 0.0), flash=0.0):
+        prog["uTime"].value = t; set_u("uFrame", float(i)); set_u("uZoom", zoom); set_u("uFocus", f); set_u("uFlash", flash)
         vao.render(moderngl.TRIANGLE_STRIP)
-        enc.stdin.write(fbo.read(components=3))
+        return fbo.read(components=3)
+    def brightest(t):
+        # the scene's light at time t: the brightest soft blob, in the shader's uv units
+        a = np.frombuffer(draw(t, 0), np.uint8).reshape(H, W, 3).astype(np.float32).mean(2)
+        b = a.reshape(H // 8, 8, W // 8, 8).mean((1, 3))
+        k = np.ones(5) / 5
+        b = np.apply_along_axis(lambda r: np.convolve(r, k, "same"), 1, b); b = np.apply_along_axis(lambda c: np.convolve(c, k, "same"), 0, b)
+        r, c = np.unravel_index(np.argmax(b), b.shape)
+        return (((c + .5) * 8 - W / 2) / H, ((r + .5) * 8 - H / 2) / H)   # fbo rows run bottom-up, like the shader's y
+    T = FRAMES / 24.0
+    f_in, f_out = brightest(0.0), brightest(T - 1 / 24)
+    print(f"scene {{n}} focus in {{f_in}} out {{f_out}}", flush=True)
+    ZMAX, TT = 16.0, 1.3
+    for i in range(FRAMES):
+        t = i / 24.0
+        zoom, f, flash = 1.0, (0.0, 0.0), 0.0
+        if n > 1 and t < TT:                 # grows out of the light it was entered through
+            x = 1 - t / TT; zoom = ZMAX ** (x * x); f = f_in; flash = .5 * max(0., 1 - t / .45)
+        if n < 20 and t > T - TT:            # flies into this scene's light
+            x = (t - (T - TT)) / TT; zoom = ZMAX ** (x * x); f = f_out; flash = .5 * max(0., (t - (T - .45)) / .45)
+        enc.stdin.write(draw(t, i, zoom, f, flash))
         if i % 60 == 0: print(f"scene {{n}} frame {{i}} {{(time.time()-t0)/(i+1):.2f}} s/frame", flush=True)
     enc.stdin.close(); enc.wait()
     print(f"scene {{n}} done in {{time.time()-t0:.0f}} s", flush=True)

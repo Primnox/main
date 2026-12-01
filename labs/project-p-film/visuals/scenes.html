@@ -45,10 +45,11 @@ window.init = (src, landUrl) => new Promise((resolve, reject) => {
     img.src = landUrl;
   } catch (e) { reject(e); }
 });
-window.renderAt = (t, frame) => {
+window.renderAt = (t, frame, zoom = 1, fx = 0, fy = 0, flash = 0) => {
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.uniform2f(U('uRes'), canvas.width, canvas.height);
   gl.uniform1f(U('uTime'), t); gl.uniform1f(U('uFrame'), frame);
+  gl.uniform1f(U('uZoom'), zoom); gl.uniform2f(U('uFocus'), fx, fy); gl.uniform1f(U('uFlash'), flash);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.finish();
   return true;
 };
