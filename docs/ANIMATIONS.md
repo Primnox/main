@@ -1,0 +1,242 @@
+# Animations — every motion in the Primnox app, in one place
+
+Catalogue written 2026-12-01 from the code on `main`. It lists every animation the
+live app runs: what it shows, where it lives, where it is used, how long it takes,
+and what it does when the system asks for less motion. For the look these belong
+to (colours, surfaces, the fluid language), see [DESIGN.md](../DESIGN.md).
+
+**For other sessions:** read this before adding or changing motion. Reuse a piece
+from here before inventing a new one. If you add one, add a row here in the same
+commit.
+
+## Where motion lives
+
+| File | What is in it |
+|---|---|
+| `frontend/src/styles/motion.css` | The five shared curves, screen and list arrivals, chat bubbles, button squish and jelly, sidebar nudge, field focus |
+| `frontend/src/styles/fluid-surfaces.css` | Aurora, the liquid selection blob, drops and Send, composer focus ring, the thread, the Primnox drop on Home, sheen |
+| `packages/ui/src/components/fluid-loaders.css` + `FluidLoaders.tsx` | Every "something is happening" loader (Q2, G1b, T4, W1, R1, Y2, D2+D5, C1–C5, S5, B1–B5, A4, P1–P5, U1/U2) |
+| `packages/ui/src/components/GooSpinner.tsx` | The general loader: three drops that merge. A drop-in for Fluent's `Spinner` |
+| `packages/ui/src/components/LiquidSelection.tsx` | Measures and moves the selection blob |
+| `motion/react` (Motion 12) | Two components only: `TurnBlock.tsx` and `RecoveryBlock.tsx` |
+| Griffel `animationName` in a component | Study board drawing (`study/shapes.tsx`, `study/maths.tsx`, `StudyStage.tsx`) and the activity dot in `ControlPanel.tsx` |
+
+`motion.css` and `fluid-surfaces.css` are imported once, in `frontend/src/main.tsx`.
+`fluid-loaders.css` comes in with `FluidLoaders.tsx`. The codes in brackets (Q2, T4,
+C3…) are the IDs from the loader samples the user picked from. Keep them in
+comments so a change can be traced back to the sample.
+
+## The curves
+
+Defined on `:root` in `motion.css`. Borrowed from the Paydrop project. Use these
+names, never a fresh `cubic-bezier`.
+
+| Variable | Value | Use it for |
+|---|---|---|
+| `--pnx-ease-out` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | Anything large. Plain settle, no overshoot |
+| `--pnx-ease-spring` | `cubic-bezier(0.3, 1.5, 0.5, 1)` | Small things that should feel liquid. Overshoots |
+| `--pnx-ease-pop` | `cubic-bezier(0.3, 1.6, 0.5, 1)` | Something appearing from nothing. Stronger overshoot |
+| `--pnx-ease-bubble` | `cubic-bezier(0.2, 0.9, 0.3, 1.2)` | Chat bubbles |
+| `--pnx-ease-inout` | `cubic-bezier(0.65, 0, 0.35, 1)` | Symmetric moves |
+
+Rule of thumb: overshoot on small things, never on the whole window, because a
+window that overshoots looks like the layout jumping.
+
+## 1. Arrivals — things coming onto the screen
+
+| Animation | Class | Duration and curve | What you see | Used in |
+|---|---|---|---|---|
+| Screen lift | `.pnx-page` | 380 ms, out | The screen blurs up from 14 px below. No overshoot | `App.tsx` (one wrapper for every screen) |
+| List rise | `.pnx-stagger` on the parent | 520 ms each, out, 30 ms apart | Rows rise one after another, first appearance only. Delay stops growing after row 12 | Calendar, Code (`CodeParts`, `CodeView`), Library, Memory, Notes, Projects, Start screen, Study home |
+| Your message | `.pnx-bubble-in` | 480 ms, bubble | Springs out of the composer's corner (origin `--pnx-origin`, default bottom right) | `ChatView.tsx`, new turns only |
+| The reply | `.pnx-reply-in` | 460 ms, out, 120 ms delay | Rises under your message | `ChatView`, `CodeView`, `StartScreen` |
+| Task steps | `.pnx-flow` on the parent | 380 ms, out, no stagger | Each step of a running Code task rises as it arrives | `CodeView.tsx` |
+| Pop | `.pnx-pop` | 460 ms, pop | Badges, chips, a status dot grow from 0 | Defined, **not used yet** |
+| Turn block | `motion.div` in `TurnBlock.tsx` | 200 ms, `[0.23, 1, 0.32, 1]` | A turn fades in from 8 px below | Chat and Code threads, Thinking block, context rail |
+| Recovery card | `motion.div` in `RecoveryBlock.tsx` | 200 ms | Fades in from 4 px above. Its details open by growing in height | Error recovery under a failed step |
+| Row menu | inline style in `RowMenu.tsx` | 150 ms | Scales 0.96 → 1 and fades in from the corner it opens toward | Chat row, model switcher, account menu, recents |
+| Study links | Griffel in `StudyStage.tsx` | 250 ms after a 400 ms delay | Links on a lesson board fade in after a shape moves | Study |
+
+## 2. Feedback — answering what you did
+
+| Animation | Where | Duration and curve | What you see | Used in |
+|---|---|---|---|---|
+| Button squish | every Fluent button (`motion.css`) | press 90 ms, spring back 260 ms | Scales to 0.95 under the pointer and springs back | Everywhere |
+| Jelly | `.pnx-jelly` | 550 ms | The main action of a screen wobbles on hover: squash, overshoot, settle. Hover devices only. Kept to a few buttons on purpose | Calendar, composer actions, rail, Library, Memory, Notes, Projects, Study home |
+| Sidebar nudge | the current `NavItem` icon | 520 ms, spring | The icon of the screen you just chose springs up 22 % with a small tilt | The rail |
+| Rail hover | `NavItem` | 200 ms, out | Hover fades in rather than snapping | The rail |
+| Liquid selection | `LiquidSelection` + `.pnx-liquid` | stretch 180 ms, then settle 420 ms, spring | One blob under the selected item stretches over the old and new item, then settles on the new one. A resize re-measures without animating | `FluentRail.tsx` |
+| Send swell | `.pnx-send` | 500 ms, spring | Send grows to 1.08 and becomes a glossy drop when there is text | `ComposerActions.tsx` |
+| Composer focus | `.pnx-composer` | ring 500 ms, out | Focus spreads a soft 4 px brand ring | `ChatView.tsx` |
+| Field focus | Fluent inputs, search, dropdowns | 240 ms, out | Focus arrives as a glow that grows | Everywhere |
+| Sheen | `.pnx-sheen` | 900 ms, out | A highlight passes over a card on hover | Defined, **not used yet** |
+
+## 3. Ambient — the app being alive
+
+| Animation | Class | Timing | What you see | Used in |
+|---|---|---|---|---|
+| Aurora | `.pnx-aurora` | 18 s and 22 s loops | Two blurred pools of brand colour drift slowly across the top of the main area | `App.tsx` |
+| The Primnox drop | `.pnx-pdrop` | morph 9 s, breathe 4.5 s, satellites 7 s | The three-colour drop on Home changes shape, breathes, and two small drops orbit and are drawn back in | `ChatHome.tsx` |
+| Activity dot | Griffel in `ControlPanel.tsx` | 1.6 s loop | An 8 px brand dot pulses while work is running; grey and still when idle | `ControlPanel.tsx` |
+
+## 4. Loaders — something is happening
+
+The principle: **one loader per kind of waiting**, so the user can tell what the
+app is doing without reading. `GooSpinner` is the fallback when nothing more
+specific fits. Every loader is `aria-hidden`; the words next to it are what is
+announced. All loaders draw from three colour slots: `--ld-1` (brand tone 120),
+`--ld-2` (brand tone 90), `--ld-3` (lavender, tone 150). Scale one with
+`--ld-scale` or the `scale` prop, never with a second set of sizes.
+
+### A reply's stages
+
+`TurnLoader({ status })` picks the loader for a chat reply. `streaming` and
+`awaiting_input` show nothing here, because the caret and the waiting drop take
+over.
+
+| Stage | Component | Code | Loop | What you see |
+|---|---|---|---|---|
+| `queued` | `QueuedLoader` | Q2 | 5.6 s | Two blobs in a slow lava lamp. Calm on purpose: nothing has started |
+| `building_context` | `GatherLoader` | G1b | 2.4 s | Small orbs spiral into a core, which squishes as each one lands |
+| thinking (any other status) | `ThinkLoader` | T4 | 2.2 s | A drop falls, squashes on landing, and two rings spread |
+| `tool_running` | `ToolOrbit` | R1 | 1.6 s | A comet with a tail circles the tool's icon |
+| `streaming` | `.pnx-streaming` on the message | W1 | 0.55 s | A caret at the end of the arriving text squashes and stretches |
+| `awaiting_input` | `WaitingPip` | Y2 | 3.2 s | A drop rests on the question card and hops now and then, with its shadow |
+
+Used in `ChatView` (through `TurnLoader`), `CodeView`, `FluentProcessBlocks`,
+`FluentTurnBlocks` (waiting drop) and `MarkdownMessage` (caret). The
+`WriteCaret` component exists, but the app uses the `.pnx-streaming` CSS caret
+instead, so the component is currently unused.
+
+### Code reading, by mood (C1–C5)
+
+`CodeReadLoader({ mood })`, used in `CodeView.tsx`. The mood comes from
+`codeMoodFor(facts)`, so the loader shows how the agent is reading:
+
+| Mood | Chosen when | Loop | What you see |
+|---|---|---|---|
+| `investigating` | the read follows a failure | 6 s | A lens drifts over the lines, then leans in on one, which lights up |
+| `satisfied` | it is re-reading its own edit | 3.4 s | Lines pop as they are checked, then a check mark settles in |
+| `curious` | search, grep, glob, list or find | 2.6 s | A drop hops between lines in little arcs, lighting each |
+| `eager` | the third read in a row, or more than 40 kB | 1.3 s | A quick bright wave runs down the lines |
+| `focused` | anything else (one file) | 5 s | A highlight band rests on each line before moving on |
+
+The checks run in that order: a failure wins over everything.
+
+### Study
+
+| Component | Code | Loop | What you see | Used in |
+|---|---|---|---|---|
+| `DrawFillLoader` | D2+D5 | 4.4 s | A pen draws a circle and a square, then liquid fills each shape | `StudyCards.tsx` |
+| Board ink (Griffel `draw`) | — | 700 ms, once | Shapes and maths on a lesson board draw themselves stroke by stroke | `study/shapes.tsx`, `study/maths.tsx` |
+
+### Lists and screens
+
+| Component | Code | Loop | What you see | Used in |
+|---|---|---|---|---|
+| `SkeletonRows({ rows, flat })` | S5 | 3.4 s | Placeholder rows pour out of drops in the shape of the coming list, with a sheen. `flat` drops the icon column | Code, Library, Memory, Notes, Study, study material picker |
+
+### Buttons that are busy (B1–B5)
+
+Picked by what the button waits for. `BusyIcon` gives an icon; `busyButtonClass`
+dresses the whole button.
+
+| Kind | How | Code | What you see | Used in |
+|---|---|---|---|---|
+| `network` — the internet or a model | `BusyIcon` | B1 | Three goo dots sway through each other | Providers settings |
+| `local` — quick work on this PC | `BusyIcon` | B3 | A drop and a smaller one circling, 0.9 s | Available, no caller yet |
+| `transfer` — moving a file | `busyButtonClass` + `BusyFill` | B2 | Liquid fills the button from behind its label. Shows the real percent when known, rolls through when not | Library |
+| `long` — a job that runs on | `busyButtonClass` | B5 | A current runs around the button's edge, 1.6 s | Chat, Library |
+| `retry` — trying again after a failure | `busyButtonClass` | B4 | The button jellies gently, 1.8 s | Chat, Library |
+
+### App start
+
+| Component | Code | Loop | What you see | Used in |
+|---|---|---|---|---|
+| `SplashLoader({ label })` | A4 | 3.6 s | Rings ripple out, the mark springs up, and "PRIMNOX" settles its letter-spacing, with the label under it | `AccountGate.tsx` |
+
+### Background work (P1–P5)
+
+`ReadyChip({ kind, label, percent })`, a small pill in Settings. Each job has
+its own look so two running at once can be told apart. A number shows only where
+one is known.
+
+| Kind | Code | What you see |
+|---|---|---|
+| `sandbox` | P1 | A small orb, while the whole chip fills slowly over 14 s and never claims a number |
+| `provider` | — | Goo dots |
+| `memory` | P3 | A round flask that fills (to the percent, or slowly when unknown) |
+| `model-download` | P4 | A bar led by a wobbling drop |
+| `backup` | P5 | A ring that fills, or spins when unknown |
+
+### Updates (U1, U2)
+
+| Component | Code | What you see | Used in |
+|---|---|---|---|
+| `UpdateDropIcon` | U2 | A drop falls into a tray, which swells as it lands, 1.5 s | `UpdateButton.tsx` |
+| `WaveBar({ percent, label })` | U1 | A progress bar filled with a rolling wave. Without a size it rolls through | `UpdateButton.tsx` |
+
+### The general fallback
+
+`GooSpinner({ size, label })` — three drops (brand foreground 1, brand
+foreground 2, lavender) sway through each other and merge, 1.4 s. Takes Fluent
+Spinner's sizes, from `extra-tiny` (5 px drops) to `huge` (13 px). Used in about
+45 places across settings, dialogs, panels and blocks. Prefer a specific loader
+above when one fits.
+
+**How the merging works.** Drops are blurred, then the alpha is cut hard with an
+SVG `feColorMatrix`, so overlapping blurs read as one shape with a neck. Each
+loader carries its own filter with its own id (`useGoo()` in `FluidLoaders.tsx`),
+because a filter referenced from elsewhere disappears with whatever drew it. Do
+not share one filter across the page.
+
+## Reduced motion
+
+Every animation is meant to stop when `prefers-reduced-motion: reduce` is set.
+
+- **`motion.css`:** arrivals happen at once; no squish, jelly or nudge.
+- **`fluid-surfaces.css`:** aurora, the Primnox drop and its glow stop; the
+  selection blob, Send, composer and sheen lose their transitions.
+- **`fluid-loaders.css`:** every loader holds a calm resting frame: the drawing
+  shows finished, skeleton rows sit still, the splash shows the mark and name,
+  orbs and rings are hidden.
+- **`GooSpinner`:** the three drops hold apart, still three, still "working".
+- **Griffel animations:** the `ControlPanel` dot stops.
+
+### Known gaps (found while writing this)
+
+- **`motion/react` ignores the setting in the live app.** `TurnBlock` and
+  `RecoveryBlock` animate with Motion, which respects reduced motion only under
+  `<MotionConfig reducedMotion="user">`. That wrapper exists only in the prototype
+  gallery (`proto-gallery.tsx`), not in `main.tsx`. Fix: wrap the app in it once.
+- **Study board drawing** (`draw` in `shapes.tsx` and `maths.tsx`) and the
+  `StudyStage` link fade have no reduced-motion rule.
+- **`RowMenu`'s transition uses `var(--ease-out)`**, which is defined only in the
+  legacy `themes.css`. The live app does not load that file, so the timing
+  function is undefined and the menu likely appears without its transition.
+  Switch it to `--pnx-ease-out`.
+
+## Defined but unused
+
+`.pnx-pop`, `.pnx-sheen` and `.pnx-glass` (classes), `WriteCaret` and
+`BusyIcon kind="local"` (components). Use them before writing a new one.
+
+## Legacy, not in the live app
+
+`frontend/src/styles/tailwind.css` (`px-spin`, `px-breathe`, `px-sleep`,
+`settings-panel-in`) and `progressive-disclosure.css` (`slideDown`, `slideUp`)
+belong to the retired Tactical Telemetry system. Only the prototype gallery
+(`frontend/proto.html`) imports them. Do not build on them.
+
+## Adding a new animation
+
+1. Check the tables above for one that already says what you need.
+2. Use the curves, never a new `cubic-bezier`. Overshoot only on small things.
+3. Take colour from Fluent tokens or the `--ld-*` slots, so light and dark mode
+   both follow. No hex values of its own.
+4. Animate `transform` and `opacity`. Avoid animating layout (`width`, `top`)
+   unless it is the point, as in the selection blob.
+5. Add the `prefers-reduced-motion` rule in the same file, with a resting frame
+   that still reads correctly.
+6. A loader is `aria-hidden`; put the words next to it.
+7. Add a row to this file in the same commit.

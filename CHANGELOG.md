@@ -9,6 +9,9 @@ Documentation:
   language, and computed contrast figures. It described the retired "Tactical
   Telemetry" system before. Two contrast limits are called out in it, and the
   five-palette theme picker is listed as decided, not built.
+- **`docs/ANIMATIONS.md` added:** one catalogue of every animation and loader in
+  the app, with where each is used, its timing and its reduced-motion behaviour.
+  It lists three reduced-motion gaps it found.
 - `PRIMNOX_CONTEXT.md`, `EDIT_LOG.md` and `PRIMNOX_ISLAND_ROADMAP.md` are marked
   historical, with pointers to the current docs.
 

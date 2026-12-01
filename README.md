@@ -98,6 +98,7 @@ Tests: `cd backend && python -m pytest tests/ -q`. End-to-end harness: `python -
 |---|---|
 | [PRODUCT.md](PRODUCT.md) | What Primnox is for, its four claims, and where each falls short |
 | [DESIGN.md](DESIGN.md) | The interface: Fluent v9 theme, the brand ramp, the fluid motion language, and what is decided but not built |
+| [docs/ANIMATIONS.md](docs/ANIMATIONS.md) | Every animation and loader in the app: what it shows, where it is used, timing, reduced motion |
 | [CHANGELOG.md](CHANGELOG.md) | What changed, release by release |
 | [docs/V2_README.md](docs/V2_README.md) | How the 2.0 runtime works |
 | [docs/ARCHITECTURE_V2.md](docs/ARCHITECTURE_V2.md) · [docs/CONVERSATION_RUNTIME_SPEC.md](docs/CONVERSATION_RUNTIME_SPEC.md) | Architecture and the runtime spec |

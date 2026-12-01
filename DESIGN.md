@@ -126,6 +126,7 @@ not measured in the running app.
 ### Motion
 
 State and arrival only. Nothing moves for someone who has asked for less motion.
+Every animation in the app is catalogued in [docs/ANIMATIONS.md](docs/ANIMATIONS.md).
 
 | Curve | Value | Use |
 |---|---|---|
