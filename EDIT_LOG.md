@@ -1,5 +1,7 @@
 # Primnox — Edit Log (Archive Summary)
 
+> **HISTORICAL — archive of the June 2026 (v0.0.x) edits.** For anything since, read [CHANGELOG.md](CHANGELOG.md). Kept for history.
+
 All edits made across the project history, grouped by area.
 
 ---

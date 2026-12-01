@@ -2,6 +2,16 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+Documentation:
+
+- **`DESIGN.md` rewritten** for the interface that ships: Fluent v9 re-themed to
+  the Primnox brand ramp, near-black layered surfaces, the fluid motion and loader
+  language, and computed contrast figures. It described the retired "Tactical
+  Telemetry" system before. Two contrast limits are called out in it, and the
+  five-palette theme picker is listed as decided, not built.
+- `PRIMNOX_CONTEXT.md`, `EDIT_LOG.md` and `PRIMNOX_ISLAND_ROADMAP.md` are marked
+  historical, with pointers to the current docs.
+
 Both found by giving Ornith-1.5 9B everyday requests through the real app.
 
 - **Your files are reachable from any request.** "how many screenshots did i take

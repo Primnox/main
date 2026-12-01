@@ -1,5 +1,11 @@
 # Primnox — Full Context Snapshot
 
+> **HISTORICAL — a snapshot of 2026-06-26, not the current product.** It describes the Electron app,
+> the Groq/Gemini fallback chains and `chat.db`/`memory.db`, none of which is how Primnox V2 works.
+> Current docs: [README.md](README.md) (what it is and how to run it), [PRODUCT.md](PRODUCT.md)
+> (claims and known gaps), [DESIGN.md](DESIGN.md) (the interface), [docs/V2_README.md](docs/V2_README.md)
+> and [docs/ARCHITECTURE_V2.md](docs/ARCHITECTURE_V2.md) (the 2.0 runtime). Kept for history.
+
 > Generated 2026-06-26 from memory, codebase inspection, and website review.
 
 ---

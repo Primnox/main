@@ -1,5 +1,9 @@
 # Primnox Dynamic Island — Feature Roadmap
 
+> **HISTORICAL — a June 2026 feature list for the earlier Electron app's Dynamic Island.** It is not the
+> current roadmap and its "Implemented" marks have not been re-checked against V2. See
+> [PRODUCT.md](PRODUCT.md) and [CHANGELOG.md](CHANGELOG.md). Kept for history.
+
 All features brainstormed and planned. Saved 2026-06-07.
 
 ---
