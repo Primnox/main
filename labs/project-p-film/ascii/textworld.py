@@ -47,9 +47,9 @@ for i in range(N):
         break
     cells = np.frombuffer(buf, np.uint8).reshape(ROWS, COLS, 3).astype(np.float32) / 255
     # letters are thin, so they carry the brightness: lift the colour so the text picture keeps the image's light
-    lum = cells.max(axis=2, keepdims=True)
-    tint = np.clip(cells / np.maximum(lum, 1e-3) * np.clip(lum * 1.9, 0, 1), 0, 1)
-    tint = (tint * 255).astype(np.uint8)
+    # each letter sits on a dim block of its own colour (so the picture keeps its light) and is drawn brighter than it
+    bg = np.clip(cells * 0.62, 0, 1)
+    tint = (np.clip(cells * 1.45 + 0.06, 0, 1) * 255).astype(np.uint8)
     t = i / max(N - 1, 1)
     p = ease(min(1.0, max(0.0, (t - HOLD) / max(1 - HOLD, 1e-3)))) if HOLD < 1 else 0.0
     z = ZMAX ** p
@@ -57,7 +57,9 @@ for i in range(N):
     x0 = min(max(FX * W - vw / 2, 0), W - vw)
     y0 = min(max(FY * H - vh / 2, 0), H - vh)
     s = SS if z < 8 else 1                       # once letters are big, no supersampling needed
-    canvas = Image.new("RGB", (W * s, H * s), 0)
+    # the blocks under the visible letters, placed exactly on the letter grid
+    blocks = Image.fromarray((bg * 255).astype(np.uint8)).resize((int(COLS * CW * 8), int(ROWS * CH * 8)), Image.NEAREST)
+    canvas = blocks.crop((int(x0 * 8), int(y0 * 8), int((x0 + vw) * 8), int((y0 + vh) * 8))).resize((W * s, H * s), Image.NEAREST)
     dr = ImageDraw.Draw(canvas)
     f = font(CH * z * s * 0.9)
     c0, c1 = max(0, int(x0 / CW) - 1), min(COLS, int((x0 + vw) / CW) + 2)
