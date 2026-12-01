@@ -96,8 +96,8 @@ strings, brass, drums, low = Bus(), Bus(), Bus(), Bus()
 at = lambda bar, beat=0.0: bar * BAR + beat * BEAT
 
 # harmony: i - VI - III - VII (Am F C G), two bars each
-CH = {'Am': ['A', 'C', 'E'], 'F': ['F', 'A', 'C'], 'C': ['C', 'E', 'G'], 'G': ['G', 'B', 'D'], 'Em': ['E', 'G', 'B'], 'Dm': ['D', 'F', 'A']}
-PROG = ['Am', 'F', 'C', 'G']
+CH = {'E': ['E', 'G#', 'B'], 'Bb': ['A#', 'D', 'F'], 'Am': ['A', 'C', 'E'], 'F': ['F', 'A', 'C'], 'C': ['C', 'E', 'G'], 'G': ['G', 'B', 'D'], 'Em': ['E', 'G', 'B'], 'Dm': ['D', 'F', 'A']}
+PROG = ['Am', 'F', 'Dm', 'E']          # dark: harmonic minor, the E major pulls back to A minor
 def chord_at(bar):
     return PROG[(bar // 2) % 4]
 
@@ -203,6 +203,17 @@ drums_pattern(36, 48, -8, full=False); drums_pattern(48, 60, -7, full=True)
 motif('horn', 37, -6, 0.8); motif('horn', 49, -5, 0.85); motif('tbn', 49, -8, 0.8, shift=-12)
 drums.add(CRASH(0.8), 120.0, -10)
 
+def brass_hammer(b0, b1, g, vel=0.85):
+    # the dark trailer engine: low brass hammering 8ths on the root, horns doubling the accents
+    for bar in range(b0, b1):
+        r = CH[chord_at(bar)][0]
+        for k, step in enumerate([0, 0, 0, 12, 0, 0, 7, 0]):
+            m = E.midi(r + '1') + step
+            low.add(E.trim(note('tuba_stac', m, vel * (1.0 if k in (0, 3, 6) else 0.7)), BEAT * 0.45, 0.06), at(bar, k * 0.5), g + (0 if k in (0, 3, 6) else -4))
+            if k in (0, 3, 6):
+                brass.add(E.trim(note('horn_stac', m + 24, vel), BEAT * 0.45, 0.06), at(bar, k * 0.5), g - 4)
+brass_hammer(48, 60, -9, 0.75)
+
 # 2:30-3:25  ideas, electricity, voices, the 1960s: everything, motif high in the trumpets
 hit(150.0, -4)
 ostinato('cello_spic', 60, 82, 2, 0.9, -7, -0.2); ostinato('bass_spic', 60, 82, 1, 0.85, -8)
@@ -215,6 +226,8 @@ motif('horn', 61, -4, 0.9); motif('horn', 71, -4, 0.95); motif('tbn', 71, -6, 0.
 roll(201.0, 205.0, -16, -2)
 # 3:25-3:31  one bar of nothing before "Lo."
 
+brass_hammer(60, 82, -7, 0.9)
+
 # 3:31-4:00  online, the pocket: the biggest statement, half-time
 hit(211.0, -2)
 ostinato('cello_spic', 85, 96, 2, 1.0, -6); ostinato('bass_spic', 85, 96, 1, 1.0, -7); arp16('vln_spic', 85, 96, 4, 0.9, -11)
@@ -224,6 +237,8 @@ for bar in range(85, 96):
     drums.add(BD(1.0), at(bar), -3); drums.add(timp(1.0), at(bar), -4); drums.add(timp(0.9, -5), at(bar, 2), -5)
     if bar % 2 == 0: drums.add(CRASH(0.9), at(bar), -10)
 motif('horn', 85, -3, 1.0); motif('tbn', 85, -5, 1.0, shift=-12); motif('tuba', 85, -8, 0.9, shift=-24, bus=low)
+
+brass_hammer(85, 96, -5, 1.0)
 
 # 4:00-4:30  asks a machine; the buildings keep a copy: almost nothing, a low unresolved tension
 hit(240.0, -6, crash=False)
@@ -247,7 +262,7 @@ for inst, nn, g in [('tuba', 'A1', -3), ('tbn', 'A2', -5), ('tbn', 'E3', -6), ('
 def stage(bus, wet, **room):
     return E.reverb(bus.buf, wet_db=wet, dry=1.0, **room)[:sec(LEN + 6)]
 HALL = dict(E.HALL, rt60=3.0)
-mix = stage(strings, -8, **HALL) + stage(brass, -6, **HALL) + stage(drums, -10, **dict(HALL, rt60=2.4)) + stage(low, -9, **HALL)
+mix = E.lp(stage(strings, -8, **HALL), 6500, 1) + E.lp(stage(brass, -6, **HALL), 5000, 1) + stage(drums, -10, **dict(HALL, rt60=2.4)) + stage(low, -9, **HALL)
 mix = E.hp(mix, 28, 2)[:sec(LEN)]
 mix = E.fade(mix, 0.5, 2.0)
 g = db(-16.0 - E.lufs(mix))
