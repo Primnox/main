@@ -1,0 +1,117 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Written (type)</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// The scene is written, not drawn: every element is its own word, set in type and animated.
+// The plains at dawn: SUN rising behind ranges written as "mountain", rows of "grass" swaying,
+// "bird" flapping across, and a walker made of the letters of "human"; the line of narration types out below.
+const C = document.getElementById('c'), g = C.getContext('2d');
+const W = 1920, H = 1080;
+const SERIF = '"DejaVu Serif", serif', MONO = '"DejaVu Sans Mono", monospace';
+let seed = 17; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const N = 512, tab = Array.from({ length: N }, () => R());
+const n1 = x => { const i = Math.floor(x), f = x - i, a = tab[((i % N) + N) % N], b = tab[(((i + 1) % N) + N) % N]; return a + (b - a) * f * f * (3 - 2 * f); };
+const ridge = (x, s) => n1(x * s) * .55 + n1(x * s * 2.3 + 7) * .3 + n1(x * s * 5.1 + 13) * .15;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ramp = (t, a, b) => clamp((t - a) / (b - a), 0, 1), sm = x => x * x * (3 - 2 * x);
+
+// write a word repeatedly along a curve y = f(x), each letter turned to follow the slope
+function writeAlong(word, f, x0, x1, size, color, font = MONO, spacing = 0.62) {
+  g.font = `${size}px ${font}`; g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const text = (word + ' ').repeat(400); let i = 0;
+  for (let x = x0; x < x1; x += size * spacing, i++) {
+    const y = f(x), a = Math.atan2(f(x + 2) - y, 2);
+    g.save(); g.translate(x, y); g.rotate(a); g.fillText(text[i], 0, 0); g.restore();
+  }
+}
+
+const grass = [];
+for (let i = 0; i < 520; i++) {
+  const d = Math.pow(R(), 0.8);
+  grass.push({ x: R() * (W + 300) - 150, d, size: 9 + d * 26, ph: R() * 6.28, tone: R(), lean: (R() - .5) * .3 });
+}
+grass.sort((a, b) => a.d - b.d);
+const birds = Array.from({ length: 9 }, () => ({ x: 700 + R() * 500, y: 250 + R() * 150, p: R() * 6, s: .7 + R() * .6 }));
+const NARR = 'On these plains lives an unremarkable animal.';
+
+window.renderFrame = (t) => {
+  // night sky warming towards dawn: a deep gradient, no drawn shapes
+  const sky = g.createLinearGradient(0, 0, 0, 760);
+  sky.addColorStop(0, '#0b0e14'); sky.addColorStop(.6, '#1a1b22'); sky.addColorStop(1, '#2d241e');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+
+  // faint stars, written as dots of the word "star" fading as the sun comes
+  g.font = `11px ${MONO}`; g.fillStyle = `rgba(200,205,220,${.5 * (1 - ramp(t, 2, 9))})`;
+  seed = 5; for (let i = 0; i < 70; i++) g.fillText('star'[i % 4], R() * W, R() * 420);
+
+  // the SUN rises behind the ranges; its light is the word "light" written in rings around it
+  const sy = 700 - sm(ramp(t, 0, 12)) * 190, sx = 1300;
+  for (let r = 6; r >= 1; r--) {
+    const rad = 60 + r * 48, n = Math.floor(rad * 6.283 / 26);
+    g.font = `${13 + r}px ${SERIF}`; g.fillStyle = `rgba(242,196,140,${.08 + .07 * (6 - r)})`; g.textAlign = 'center';
+    for (let k = 0; k < n; k++) {
+      const a = k / n * 6.283 + t * .03 * (r % 2 ? 1 : -1);
+      g.save(); g.translate(sx + Math.cos(a) * rad, sy + Math.sin(a) * rad); g.rotate(a + Math.PI / 2); g.fillText('light'[k % 5], 0, 0); g.restore();
+    }
+  }
+  g.font = `bold 96px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = 'rgba(255,214,160,.9)'; g.shadowBlur = 40; g.fillStyle = '#ffe9c8'; g.fillText('SUN', sx, sy); g.shadowBlur = 0;
+  g.textBaseline = 'alphabetic';
+
+  // mountain ranges: the word "mountain" written along each ridge, far ones paler; below each ridge, filled darkness
+  const ranges = [[610, 150, .0021, '#6e6a78', 15, 3], [665, 105, .0034, '#57534f', 17, 6], [715, 60, .0055, '#4a4535', 19, 11]];
+  for (const [y0, amp, s, col, size, sp] of ranges) {
+    const f = x => y0 - ridge(x + t * sp + y0 * 3, s) * amp;
+    g.fillStyle = '#0d0c0b'; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 8) g.lineTo(x, f(x) + size * .3); g.lineTo(W, H); g.fill();
+    writeAlong('mountain', f, 0, W, size, col);
+  }
+  // the plain's edge: "ground" written along it, lit by the sun
+  const plain = x => 740 - ridge(x + t * 16, .004) * 26;
+  g.fillStyle = '#0a0908'; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 8) g.lineTo(x, plain(x) + 6); g.lineTo(W, H); g.fill();
+  writeAlong('ground', plain, 0, W, 16, '#9a8a62');
+
+  // birds: each the word "bird", its outer letters rising and falling like wings
+  for (const b of birds) {
+    const x = b.x + t * 26 * b.s, y = b.y - t * 4 + Math.sin(t + b.p) * 6, f = Math.sin(t * 7 * b.s + b.p) * 6 * b.s;
+    g.font = `${14 * b.s + 6}px ${SERIF}`; g.fillStyle = '#b9b3aa'; g.textAlign = 'center';
+    const w = 9 * b.s + 4;
+    g.fillText('b', x - w * 1.5, y - f); g.fillText('i', x - w * .5, y); g.fillText('r', x + w * .5, y); g.fillText('d', x + w * 1.5, y - f);
+  }
+
+  // the walker: the letters of "human" stacked as a body on the plain's edge, legs / and \ striding, a spear written as "|"
+  const wx = 640 + t * 14, wy = plain(wx) - 2, ph = t * 3.2;
+  g.fillStyle = '#efe4d2'; g.textAlign = 'center'; g.font = `bold 26px ${SERIF}`;
+  const bob = Math.abs(Math.sin(ph)) * 3;
+  ['h', 'u', 'm', 'a', 'n'].forEach((c, i) => g.fillText(c, wx, wy - 30 - bob - (4 - i) * 24));
+  g.font = `bold 30px ${SERIF}`;
+  const st = Math.sin(ph) * 10;
+  g.fillText('/', wx - 6 - st * .4, wy + 2); g.fillText('\\', wx + 6 + st * .4, wy + 2);
+  g.font = `22px ${MONO}`; g.fillStyle = '#c9b48c';
+  for (let k = 0; k < 7; k++) g.fillText('|', wx + 22 + k * 1.2, wy - 18 - k * 21 - bob);
+
+  // grass: the word "grass" written upward, row after row, swaying; nearer rows larger and darker
+  g.textAlign = 'left';
+  for (const b of grass) {
+    const y0 = 760 + b.d * 330, xx = (((b.x - t * (8 + b.d * 34)) % (W + 300)) + W + 300) % (W + 300) - 150;
+    const sway = Math.sin(t * 1.4 + b.ph + xx * .004) * (.1 + .16 * b.d) + b.lean;
+    const k = .35 + .65 * (1 - b.d), lit = b.d < .45 ? 1.25 : 1;
+    g.fillStyle = `rgb(${Math.round((120 + 80 * b.tone) * k * lit)},${Math.round((110 + 60 * b.tone) * k * lit)},${Math.round((60 + 30 * b.tone) * k * lit)})`;
+    g.font = `${b.size}px ${SERIF}`;
+    g.save(); g.translate(xx, y0); g.rotate(-Math.PI / 2 + sway); g.fillText('grass', 0, 0); g.restore();
+  }
+
+  // the line of narration types itself out
+  const n = Math.floor(ramp(t, 3, 9) * NARR.length);
+  g.font = `28px ${SERIF}`; g.fillStyle = 'rgba(240,232,220,.92)'; g.textAlign = 'center';
+  g.fillText(NARR.slice(0, n) + (n < NARR.length && Math.floor(t * 2) % 2 ? '|' : ''), W / 2, H - 46);
+  return true;
+};
+window.ready = true;
+</script>
+</body>
+</html>
