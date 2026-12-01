@@ -40,7 +40,7 @@ FOLDERS = {
     'bass_spic': 'Strings/Solo Contrabass/Spic', 'cello': 'Strings/Cello Section/susvib', 'cello_trem': 'Strings/Cello Section/trem',
     'violins': 'Strings/Violin Section/susVib', 'viola': 'Strings/Viola Section/susvib', 'horn': 'Brass/F Horn/sus',
     'horn_stac': 'Brass/F Horn/stac', 'tbn': 'Brass/Tenor Trombone/sus', 'tpt': 'Brass/Trumpet/sus', 'tuba': 'Brass/Tuba/sus',
-    'tuba_stac': 'Brass/Tuba/stac',
+    'tuba_stac': 'Brass/Tuba/stac', 'tbn_stac': 'Brass/Tenor Trombone/stac',
 }
 
 def note(inst, n, vel=0.7):
@@ -145,6 +145,16 @@ def motif(inst, bar0, g, vel=0.7, shift=0, slow=1.0, bus=None, p=0.0):
             bus.add(held(inst, E.midi(n + str(o)) + shift, d * 0.95, vel, 0.06, 0.35), t, g, p)
         t += d
 
+def stabs(b0, b1, g, vel=0.85, every=1):
+    """Short brass chord hits in a 3-3-2 rhythm (beats 0, 1.5, 3): the driving figure that replaces the long melody."""
+    for bar in range(b0, b1, every):
+        r, t3, f5 = CH[chord_at(bar)]
+        for k, beat in enumerate([0.0, 1.5, 3.0]):
+            acc = 1.0 if k == 0 else 0.8
+            for inst, n, o, gg in [('tbn_stac', r, 2, 0), ('tbn_stac', f5, 2, -2), ('horn_stac', r, 3, -1), ('horn_stac', t3, 3, -3), ('horn_stac', f5, 3, -3)]:
+                m = E.midi(n + str(o)) + (12 if E.NOTE[n] < E.NOTE[r] else 0)
+                brass.add(E.trim(note(inst, m, vel * acc), BEAT * 0.6, 0.08), at(bar, beat), g + gg + (0 if k == 0 else -2), p=(gg + 1.5) * 0.12)
+
 def drums_pattern(b0, b1, g, full=True):
     for bar in range(b0, b1):
         drums.add(BD(1.0), at(bar), g)
@@ -189,7 +199,7 @@ for bar in range(18, 24):
 strings.add(held('cello', 'A2', 15, 0.5, 2.0, 1.5), 45.0, -10)
 ostinato('cello_spic', 24, 36, 2, 0.6, -9)
 pads(['cello', 'viola'], 24, 36, -14, 0.5)
-motif('horn', 25, -7, 0.7)
+stabs(25, 36, -12, 0.6, every=2)     # short brass stabs in place of the long melody
 for bar in range(24, 36): drums.add(timp(0.8), at(bar), -10)
 
 # 1:30-2:30  seeds, cities, writing, the press: the orchestra builds
@@ -200,7 +210,7 @@ ostinato('viola_spic', 48, 60, 3, 0.6, -12, 0.3)
 pads(['tbn', 'horn'], 36, 60, -12, 0.6, bus=brass)
 bass_line('tuba', 36, 60, 1, -8)
 drums_pattern(36, 48, -8, full=False); drums_pattern(48, 60, -7, full=True)
-motif('horn', 37, -6, 0.8); motif('horn', 49, -5, 0.85); motif('tbn', 49, -8, 0.8, shift=-12)
+stabs(37, 60, -9, 0.8)     # short brass stabs in place of the long melody
 drums.add(CRASH(0.8), 120.0, -10)
 
 def brass_hammer(b0, b1, g, vel=0.85):
@@ -222,7 +232,7 @@ pads(['tbn', 'horn'], 60, 82, -9, 0.8, bus=brass); pads(['cello', 'viola'], 60, 
 bass_line('tuba', 60, 82, 1, -6, 0.9)
 drums_pattern(60, 82, -5, full=True)
 for b in range(60, 82, 4): drums.add(CRASH(0.7), at(b), -11)
-motif('horn', 61, -4, 0.9); motif('horn', 71, -4, 0.95); motif('tbn', 71, -6, 0.9, shift=-12)
+stabs(61, 82, -6, 0.9)     # short brass stabs in place of the long melody
 roll(201.0, 205.0, -16, -2)
 # 3:25-3:31  one bar of nothing before "Lo."
 
@@ -236,7 +246,7 @@ bass_line('tuba', 85, 96, 1, -5, 1.0)
 for bar in range(85, 96):
     drums.add(BD(1.0), at(bar), -3); drums.add(timp(1.0), at(bar), -4); drums.add(timp(0.9, -5), at(bar, 2), -5)
     if bar % 2 == 0: drums.add(CRASH(0.9), at(bar), -10)
-motif('horn', 85, -3, 1.0); motif('tbn', 85, -5, 1.0, shift=-12); motif('tuba', 85, -8, 0.9, shift=-24, bus=low)
+stabs(85, 96, -3, 1.0)     # short brass stabs in place of the long melody
 
 brass_hammer(85, 96, -5, 1.0)
 
@@ -249,7 +259,7 @@ for k in range(6): drums.add(timp(0.6), 242.5 + k * 4.5, -6)
 
 # 4:30-4:47  bring it home: the motif slow and full, swelling into the last chord
 pads(['viola', 'cello'], 108, 114, -9, 0.7, chords=['F', 'G', 'Am'])
-motif('horn', 108, -5, 0.9, slow=0.62); motif('tbn', 108, -8, 0.85, shift=-12, slow=0.62)
+stabs(108, 114, -6, 0.9, every=1)     # short brass stabs in place of the long melody
 bass_line('tuba', 108, 114, 1, -7)
 roll(282.0, 287.0, -20, 0)
 # 4:47-5:00  the logo: one great A minor chord, ringing out
