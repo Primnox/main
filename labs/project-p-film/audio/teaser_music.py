@@ -30,8 +30,13 @@ SECTIONS = [
     (65.0, 70.0, 271.5),   # the motif returns, slowed: the last window
     (70.0, 80.0, 290.0),   # the warm pad under the logo
 ]
+# the picture: 14 clips of 121 frames at 24 fps joined by 0.5 s dissolves, so each clip holds 121/24 - 0.5 s,
+# then the end screen (10 s, from a 1 s dissolve); every section time is scaled to match the cut
+STEP = 121 / 24 - 0.5
+K = STEP / 5.0
+SECTIONS = [(t0 * K, t1 * K, s0) if t1 <= 70 else (t0 * K, t0 * K + 9.5, s0) for t0, t1, s0 in SECTIONS]
 XF = 1.2
-length = 80.0
+length = SECTIONS[-1][1]
 out = np.zeros((sec(length) + sec(XF), 2), np.float32)
 for k, (t0, t1, s0) in enumerate(SECTIONS):
     pre = XF / 2 if k > 0 else 0.0
