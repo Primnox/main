@@ -1,0 +1,229 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Written (ASCII)</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// The plains at dawn, drawn directly in characters (no picture underneath): every cell's character is chosen
+// for the shape it is part of: / \ ^ for ridges, ( ) _ - for clouds, | / \ " for grass, a walking figure sprite.
+const C = document.getElementById('c'), g = C.getContext('2d');
+const CW = 7, CH = 13, COLS = 275, ROWS = 84;
+const FONT = 'bold 12.5px "DejaVu Sans Mono", monospace';
+let seed = 17; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const N = 512, tab = Array.from({ length: N }, () => R());
+const n1 = x => { const i = Math.floor(x), f = x - i, a = tab[((i % N) + N) % N], b = tab[(((i + 1) % N) + N) % N]; return a + (b - a) * f * f * (3 - 2 * f); };
+const ridge = (x, s) => n1(x * s) * .55 + n1(x * s * 2.3 + 7) * .3 + n1(x * s * 5.1 + 13) * .15;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ramp = (t, a, b) => clamp((t - a) / (b - a), 0, 1), sm = x => x * x * (3 - 2 * x);
+const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+
+// the character grid for one frame
+let ch, col;
+const clear = () => { ch = Array.from({ length: ROWS }, () => Array(COLS).fill(' ')); col = Array.from({ length: ROWS }, () => Array(COLS).fill(null)); };
+const put = (x, y, c, rgb) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < COLS && y >= 0 && y < ROWS && c !== ' ') { ch[y][x] = c; col[y][x] = rgb; } };
+const text = (x, y, s, rgb) => { for (let i = 0; i < s.length; i++) if (s[i] !== ' ') put(x + i, y, s[i], rgb); };
+
+// clouds: unions of ellipses in cell space; the outline gets ( ) _ - . ' by which side of the shape it is on
+const clouds = [];
+for (let i = 0; i < 6; i++) {
+  const cx = R() * 330 - 30, cy = 8 + R() * 22, parts = [];
+  const n = 4 + Math.floor(R() * 4);
+  for (let k = 0; k < n; k++) parts.push([(R() - .5) * 26, -R() * 3.5, 5 + R() * 7, 2 + R() * 2]);
+  clouds.push({ cx, cy, parts, sp: .25 + R() * .35 });
+}
+const inCloud = (c, x, y, ox) => c.parts.some(([dx, dy, rx, ry]) => ((x - ox - dx) / rx) ** 2 + ((y - c.cy - dy) / ry) ** 2 <= 1);
+const stars = Array.from({ length: 220 }, () => [Math.floor(R() * COLS), Math.floor(R() * 36), R() * 6, '.\'*+`'[Math.floor(R() * 5)]]);
+const grass = Array.from({ length: COLS * 3 }, (_, i) => ({ x: i / 3 + R() * .3, h: 2 + Math.floor(R() * 9), ph: R() * 6.28, d: R() }));
+const birds = Array.from({ length: 7 }, () => [110 + R() * 60, 22 + R() * 10, R() * 6]);
+
+// the walker, drawn as a small character sprite with four walking frames (spear in the right hand)
+const WALK = [
+  ['   o  |', '  /|\\_|', '   |  |', '  / \\ |', ' /   \\ '],
+  ['   o  |', '  /|\\_|', '   |  |', '   |\\ |', '   | \\ '],
+  ['   o  |', '  /|\\_|', '   |  |', '  / \\ |', ' /   \\ '],
+  ['   o  |', '  /|\\_|', '   |  |', '  /|  |', ' / |   '],
+];
+
+
+// the human: a body built from rounded parts (head, neck, torso, cloak, arms, legs, feet), posed by a walking gait.
+// Each cell inside the body is a character chosen by where it sits: the outline gets | / \ _ ( ) by the edge's direction,
+// the inside is shaded : ; = + * # by the light; the low sun behind him lights a bright rim.
+function capsule(px, py, ax, ay, bx, by, r) {
+  const vx = bx - ax, vy = by - ay, wx = px - ax, wy = py - ay;
+  const h = Math.max(0, Math.min(1, (wx * vx + wy * vy) / (vx * vx + vy * vy)));
+  return Math.hypot(wx - vx * h, wy - vy * h) - r;
+}
+function pose(t) {
+  const ph = t * 2.6, s = Math.sin(ph), c = Math.cos(ph), u = 1;
+  const D = a => a * Math.PI / 180;
+  const legs = [];
+  for (const side of [1, -1]) {
+    const sw = s * side, th = D(26) * sw;                               // thigh swing
+    const kn = D(8) + D(42) * Math.max(0, -Math.sin(ph * 1 + (side > 0 ? 0 : Math.PI) - .6)); // knee bends as the leg swings forward
+    legs.push({ th, kn, side });
+  }
+  const arms = [];
+  for (const side of [1, -1]) arms.push({ sh: -D(22) * s * side, el: D(18) + D(12) * Math.max(0, s * side), side });
+  return { legs, arms, bob: Math.abs(c) * 3 };
+}
+function body(t, X, Y, S) {
+  // returns parts in pixels; S = pixels per unit (figure ~ 18 units tall)
+  const P = pose(t), parts = [], at = (x, y) => [X + x * S, Y - y * S];
+  const hipY = 9.2 + P.bob * .12, hip = at(0, hipY), sh = at(.3, 14.6 + P.bob * .12);
+  const leg = (L, r) => {
+    const k = [hip[0] + Math.sin(L.th) * 4.4 * S, hip[1] + Math.cos(L.th) * 4.4 * S];
+    const a = L.th - L.kn, f = [k[0] + Math.sin(a) * 4.4 * S, k[1] + Math.cos(a) * 4.4 * S];
+    parts.push(['leg' + L.side, hip, k, .95 * S], ['shin' + L.side, k, f, .7 * S], ['foot' + L.side, f, [f[0] + 1.5 * S, f[1] + .1 * S], .42 * S]);
+  };
+  const arm = (A) => {
+    const sx = sh[0] + A.side * .9 * S, sy = sh[1] + .5 * S;
+    const e = [sx + Math.sin(A.sh) * 3.4 * S, sy + Math.cos(A.sh) * 3.4 * S];
+    const b = A.sh - A.el, w = [e[0] + Math.sin(b) * 3.2 * S, e[1] + Math.cos(b) * 3.2 * S];
+    parts.push(['arm' + A.side, [sx, sy], e, .62 * S], ['fore' + A.side, e, w, .5 * S]);
+    return w;
+  };
+  // far side first (it will be darker)
+  leg(P.legs[1]); const handFar = arm(P.arms[1]);
+  parts.push(['torso', hip, sh, 1.75 * S]);
+  parts.push(['cloak', at(-.2, 12.2 + P.bob * .12), at(.25, 14.6 + P.bob * .12), 2.3 * S]);        // hide over the shoulders
+  parts.push(['neck', sh, at(.45, 16 + P.bob * .12), .4 * S]);
+  parts.push(['head', at(.6, 17.3 + P.bob * .12), at(.8, 17.6 + P.bob * .12), 1.3 * S]);
+  parts.push(['hair', at(.15, 18.1 + P.bob * .12), at(-.6, 17.0 + P.bob * .12), 1.15 * S]);
+  leg(P.legs[0]); const hand = arm(P.arms[0]);
+  // the spear in the near hand, upright and angled forward
+  parts.push(['spear', [hand[0] - 2 * S, hand[1] + 6 * S], [hand[0] + 2.4 * S, hand[1] - 13 * S], .16 * S]);
+  parts.push(['tip', [hand[0] + 2.4 * S, hand[1] - 13 * S], [hand[0] + 2.8 * S, hand[1] - 15 * S], .3 * S]);
+  return parts;
+}
+function drawHuman(t, X, Y, S) {
+  const parts = body(t, X, Y, S);
+  const sdf = (px, py) => { let best = 1e9, who = null; for (const p of parts) { const d = capsule(px, py, p[1][0], p[1][1], p[2][0], p[2][1], p[3]); if (d < best) { best = d; who = p[0]; } } return [best, who]; };
+  const x0 = Math.floor((X - 14 * S) / CW), x1 = Math.ceil((X + 14 * S) / CW), y0 = Math.floor((Y - 34 * S) / CH), y1 = Math.ceil((Y + 1.5 * S) / CH);
+  const SUN = [.85, -.5];                                   // light from behind-right, low
+  for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
+    const px = cx * CW + CW / 2, py = cy * CH + CH / 2;
+    const [d, who] = sdf(px, py);
+    if (d > 0) continue;
+    const e = 1.5, gx = sdf(px + e, py)[0] - sdf(px - e, py)[0], gy = sdf(px, py + e)[0] - sdf(px, py - e)[0];
+    const gl = Math.hypot(gx, gy) || 1, nx = gx / gl, ny = gy / gl;
+    const edge = d > -Math.min(CW, CH) * .75;
+    const far = /-1$/.test(who) && !/^(spear|tip)/.test(who);
+    let c, rgb;
+    const skin = [190, 140, 105], hide = [125, 95, 70], hair = [40, 32, 28], wood = [150, 120, 80];
+    const base = who === 'head' || /^(arm|fore|shin|foot)/.test(who) ? skin : who === 'hair' ? hair : /^(spear|tip)/.test(who) ? wood : hide;
+    const rim = Math.max(0, nx * SUN[0] + ny * SUN[1]);
+    if (edge) {
+      const ax = Math.abs(nx), ay = Math.abs(ny);
+      c = ay > .85 ? (ny > 0 ? '_' : '-') : ax > .85 ? (nx > 0 ? ')' : '(') : (nx * ny > 0 ? '\\' : '/');
+      if (/^(spear|tip)/.test(who)) c = who === 'tip' ? '^' : '|';
+      rgb = base.map((v, i) => v * (.55 + .2 * !far) + rim * [255, 210, 150][i] * .75);
+    } else {
+      const l = clamp(.25 + .35 * (-ny) + .5 * rim, 0, 1) * (far ? .6 : 1);
+      c = ' .:;=+*#%'[Math.min(8, Math.floor(l * 9))];
+      if (who === 'hide' || who === 'cloak') c = n1(cx * .9 + cy * 3.7) < .5 ? '#' : '%';
+      if (who === 'hair') c = n1(cx * 1.7 + cy * 2.1) < .5 ? '&' : '%';
+      rgb = base.map(v => v * (.35 + .75 * l));
+    }
+    put(cx, cy, c, rgb);
+  }
+}
+
+window.renderFrame = (t) => {
+  clear();
+  const dawn = sm(ramp(t, 0, 10));
+  // the sky: empty black above, a warm band near the horizon written with - and ~ that thickens towards it
+  for (let y = 30; y < 52; y++) {
+    const k = (y - 30) / 22, dens = k * k * (.35 + .5 * dawn);
+    const rgb = mix([60, 62, 80], [230, 170, 110], k * (.5 + .5 * dawn));
+    for (let x = 0; x < COLS; x++) {
+      const v = n1(x * .21 + y * 7.3 + t * .4);
+      if (v < dens) put(x, y, v < dens * .4 ? '~' : '-', rgb.map(c => c * (.35 + .4 * k)));
+    }
+  }
+  // stars, twinkling, fading as it gets light
+  for (const [x, y, p, c] of stars) if (Math.sin(t * 2 + p) > -.3 && R() < 1.6 - dawn * 1.5) put(x, y, c, [200 * (1 - dawn * .7), 205 * (1 - dawn * .7), 225 * (1 - dawn * .7)]);
+  // the sun rising: a disc of @ and #, rays of | / - \ turning slowly
+  const sx = 190, sy = 52 - dawn * 15;
+  for (let y = -6; y <= 6; y++) for (let x = -11; x <= 11; x++) {
+    const d = Math.hypot(x / 1.8, y);
+    if (d < 3.2) put(sx + x, sy + y, d < 2.2 ? '@' : '#', [255, 236, 200]);
+    else if (d < 3.9) put(sx + x, sy + y, 'o', [250, 205, 150]);
+  }
+  for (let k = 0; k < 16; k++) {
+    const a = k / 16 * 6.283 + t * .08, ca = Math.cos(a), sa = Math.sin(a);
+    const c = Math.abs(ca) > .92 ? '-' : Math.abs(sa) > .92 ? '|' : ca * sa > 0 ? '\\' : '/';
+    for (let r = 5; r < 9 + 2 * Math.sin(t * 2 + k); r++) put(sx + ca * r * 1.8, sy + sa * r, r % 2 ? c : '.', [245, 190, 130]);
+  }
+  // clouds drifting
+  for (const c of clouds) {
+    const ox = ((c.cx + t * c.sp * 6) % 340) - 35;
+    for (let y = Math.floor(c.cy - 8); y <= c.cy + 4; y++) for (let x = Math.floor(ox - 30); x <= ox + 30; x++) {
+      if (!inCloud(c, x, y, ox)) continue;
+      const up = inCloud(c, x, y - 1, ox), dn = inCloud(c, x, y + 1, ox), lf = inCloud(c, x - 1, y, ox), rt = inCloud(c, x + 1, y, ox);
+      let cc = ' ';
+      if (!up && !lf) cc = '.'; else if (!up && !rt) cc = '.'; else if (!up) cc = '-';
+      else if (!dn && !lf) cc = '\''; else if (!dn && !rt) cc = '\''; else if (!dn) cc = '_';
+      else if (!lf) cc = '('; else if (!rt) cc = ')';
+      else if (n1(x * .7 + y * 3.1) < .22) cc = '.';
+      const lit = clamp(1 - (y - c.cy + 4) / 8, .3, 1);
+      put(x, y, cc, mix([120, 125, 145], [255, 225, 195], lit * (.4 + .6 * dawn)));
+    }
+  }
+  // mountain ranges: the ridge line written with / \ _ ^, faint : and . inside, far range paler
+  const ranges = [[50, 12, .016, [105, 100, 118], 1.2], [57, 6, .028, [92, 84, 74], 3]];
+  for (const [base, amp, s, rgb, sp] of ranges) {
+    const top = x => base - ridge(x + t * sp + base * 3, s) * amp * 2;
+    for (let x = 0; x < COLS; x++) {
+      const y = Math.round(top(x)), yl = Math.round(top(x - 1)), yr = Math.round(top(x + 1));
+      for (let yy = y + 1; yy < ROWS; yy++) { ch[yy][x] = ' '; col[yy][x] = null; }      // hide what is behind
+      let c = '_';
+      if (yl > y && yr > y) c = '^'; else if (yr < y) c = '/'; else if (yl < y) c = '\\'; else if (yr > y) c = '\\'; else if (yl > y) c = '/';
+      if (yl > y && yr >= y) c = yl > y && yr > y ? '^' : '/';
+      put(x, y, c, rgb.map(v => v * (.7 + .5 * dawn)));
+      for (let yy = y + 2; yy < y + 6; yy += 2) if (n1(x * .9 + yy * 4.7) < .25) put(x, yy, yy - y < 3 ? ':' : '.', rgb.map(v => v * .45));
+      if (amp > 7 && y < base - amp * 1.25) put(x, y + 1, n1(x * 1.3) < .5 ? '^' : '\'', [235, 235, 240]);   // snow on the high peaks
+    }
+  }
+  // the plain's edge
+  const plain = x => 64 - ridge(x + t * 10, .03) * 2;
+  for (let x = 0; x < COLS; x++) {
+    const y = Math.round(plain(x));
+    for (let yy = y; yy < ROWS; yy++) { ch[yy][x] = ' '; col[yy][x] = null; }
+    put(x, y, '_', [170, 150, 105]);
+  }
+  // birds: v and ^ beating
+  for (const [bx, by, p] of birds) {
+    const x = bx + t * 2.4, y = by - t * .3 + Math.sin(t + p) * .6, up = Math.sin(t * 6 + p) > 0;
+    text(x, y, up ? '\\v/' : '-v-', [200, 190, 180]);
+  }
+  // the human, walking across in the foreground, large
+  const hx = 700 + t * 26, hy = 1035;
+  drawHuman(t, hx, hy, 30);
+  // grass in front: blades of | / \ " , leaning with the wind, tips catching the light
+  for (const b of grass) {
+    const x0 = (((b.x - t * 3) % COLS) + COLS) % COLS, lean = Math.sin(t * 1.5 + b.ph + x0 * .08) * 1.2;
+    for (let k = 0; k < b.h; k++) {
+      const y = ROWS - 1 - k, f = k / b.h, x = x0 + lean * f * f * 2.2;
+      const c = k === b.h - 1 ? (Math.abs(lean) < .4 ? '"' : lean > 0 ? '\'' : '`') : Math.abs(lean * f) < .35 ? '|' : lean > 0 ? '/' : '\\';
+      const lit = k === b.h - 1 ? 1.25 : .6 + .4 * f;
+      put(x, y, c, [130 * lit * (.7 + .3 * b.d), 120 * lit * (.7 + .3 * b.d), 62 * lit]);
+    }
+  }
+  // paint the grid
+  g.fillStyle = '#050505'; g.fillRect(0, 0, 1920, 1080);
+  g.font = FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const c = ch[y][x]; if (c === ' ') continue;
+    const rgb = col[y][x] || [200, 200, 200];
+    g.fillStyle = `rgb(${rgb.map(v => Math.round(clamp(v, 0, 255))).join(',')})`;
+    g.fillText(c, x * CW + CW / 2, y * CH + CH / 2 + 1);
+  }
+  return true;
+};
+window.ready = true;
+</script>
+</body>
+</html>
