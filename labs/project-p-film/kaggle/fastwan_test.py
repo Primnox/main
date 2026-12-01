@@ -17,9 +17,10 @@ class DMDScheduler(FlowMatchEulerDiscreteScheduler):
 prompt = ("a lone prehistoric man with a spear walks slowly across the misty grassland, tall grass sways in the wind, birds fly far away, "
           "the camera holds still, hand-drawn anime film style, soft painted background, muted natural colors, calm, slow gentle motion")
 img_path = glob.glob("/kaggle/input/**/05_walker_s33.png", recursive=True)[0]
-pipe = WanImageToVideoPipeline.from_pretrained("Wan-AI/Wan2.2-TI2V-5B-Diffusers", torch_dtype=torch.float16)
-pipe.transformer = WanTransformer3DModel.from_pretrained("FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers", subfolder="transformer",
-                                                         torch_dtype=torch.float16)
+# load only the distilled video model (two copies of the 5B model do not fit in the 29 GB of RAM)
+fast = WanTransformer3DModel.from_pretrained("FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers", subfolder="transformer",
+                                             torch_dtype=torch.float16, low_cpu_mem_usage=True)
+pipe = WanImageToVideoPipeline.from_pretrained("Wan-AI/Wan2.2-TI2V-5B-Diffusers", transformer=fast, torch_dtype=torch.float16)
 gc.collect()
 pipe.text_encoder.to("cuda:1")
 with torch.no_grad():
