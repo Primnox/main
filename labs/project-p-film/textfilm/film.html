@@ -15,16 +15,18 @@
 import * as THREE from 'three';
 import * as space from './sec/space.js';
 import * as earth from './sec/earth.js';
+import * as fire from './sec/fire.js';
 
 const SECTIONS = [
   { mod: space, start: 0 },
   { mod: earth, start: 38.5 },
+  { mod: fire, start: 84.5 },
 ];
 const XF = 1.5;                                          // cross-fade length at each hand-over
 
-const OUT_W = 1920, OUT_H = 1080, SS = 2;
+const RAMP_MODE = window.MODE === 'ramp' ? 1 : window.MODE === 'plain' ? 2 : 0;   // ramp: pick each character by brightness (classic ASCII art), on black
+const OUT_W = 1920, OUT_H = 1080, SS = RAMP_MODE ? 1 : 2;   // ramp letters are drawn at the final size: no scaling, so they stay crisp
 const COLS = window.COLS || 800;
-const RAMP_MODE = window.MODE === 'ramp' ? 1 : 0;   // ramp: pick each character by brightness (classic ASCII art), on black
 const CELL_W = OUT_W * SS / COLS, CELL_H = CELL_W * 1.75;
 const ROWS = Math.ceil(OUT_H * SS / CELL_H);
 const TEXT = (window.FILM_TEXT || 'Written.') + ' ';
@@ -73,6 +75,7 @@ const textPass = pass(`precision highp float; varying vec2 vUv;
     vec3 c=texture2D(uScene,(vec2(cell.x,uGrid.y-1.-cell.y)+.5)/uGrid).rgb*uFade;
     c=1.-exp(-max(c,0.)*1.15);
     float code=floor(texture2D(uPage,(cell+.5)/uGrid).r*255.+.5);
+    if(uRamp>1.5){ gl_FragColor=vec4(c,1.); return; }   // plain: the 3D image itself (for checking)
     if(uRamp>.5){
       // classic ASCII art: outlines get / \ | - by edge direction, the rest " .:-=+*#%@" by brightness, on pure black
       vec2 tx=1./uGrid;
@@ -110,7 +113,7 @@ const textPass = pass(`precision highp float; varying vec2 vUv;
 const downPass = pass(`varying vec2 vUv; uniform sampler2D uTex; uniform vec2 uTexel;
   void main(){ vec2 o=uTexel*.5; gl_FragColor=.25*(texture2D(uTex,vUv+vec2(-o.x,-o.y))+texture2D(uTex,vUv+vec2(o.x,-o.y))
     +texture2D(uTex,vUv+vec2(-o.x,o.y))+texture2D(uTex,vUv+vec2(o.x,o.y))); }`,
-  { uTex: { value: textRT.texture }, uTexel: { value: new THREE.Vector2(1 / (OUT_W * SS), 1 / (OUT_H * SS)) } });
+  { uTex: { value: textRT.texture }, uTexel: { value: SS > 1 ? new THREE.Vector2(1 / (OUT_W * SS), 1 / (OUT_H * SS)) : new THREE.Vector2(0, 0) } });
 
 function drawWorld(w, t) {
   w.w.update(Math.max(0, Math.min(w.dur, t - w.start)));
