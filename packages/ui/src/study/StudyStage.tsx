@@ -120,6 +120,7 @@ const useStyles = makeStyles({
     animationDuration: '250ms',
     animationDelay: '400ms',
     animationFillMode: 'both',
+    '@media (prefers-reduced-motion: reduce)': { animationName: 'none' },
   },
   caption: { margin: 0, padding: '0 18px', fontSize: '15px', lineHeight: '23px', color: v('text') },
   lead: { fontWeight: 600 },

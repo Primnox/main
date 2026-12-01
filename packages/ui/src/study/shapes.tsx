@@ -55,6 +55,8 @@ const useStyles = makeStyles({
     animationDuration: '700ms',
     animationTimingFunction: 'ease-out',
     animationFillMode: 'both',
+    // Less motion: shown finished, with no stroke-by-stroke drawing.
+    '@media (prefers-reduced-motion: reduce)': { animationName: 'none' },
   },
   selectable: {
     cursor: 'pointer',

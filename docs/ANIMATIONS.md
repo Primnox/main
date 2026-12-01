@@ -203,18 +203,13 @@ Every animation is meant to stop when `prefers-reduced-motion: reduce` is set.
 - **`GooSpinner`:** the three drops hold apart, still three, still "working".
 - **Griffel animations:** the `ControlPanel` dot stops.
 
-### Known gaps (found while writing this)
+- **`motion/react`:** `TurnBlock` and `RecoveryBlock` honour it because the app is
+  wrapped in `<MotionConfig reducedMotion="user">` in `frontend/src/main.tsx`.
+  Motion then drops movement and keeps only fades.
+- **Study:** board drawing shows finished, and the link fade is skipped.
 
-- **`motion/react` ignores the setting in the live app.** `TurnBlock` and
-  `RecoveryBlock` animate with Motion, which respects reduced motion only under
-  `<MotionConfig reducedMotion="user">`. That wrapper exists only in the prototype
-  gallery (`proto-gallery.tsx`), not in `main.tsx`. Fix: wrap the app in it once.
-- **Study board drawing** (`draw` in `shapes.tsx` and `maths.tsx`) and the
-  `StudyStage` link fade have no reduced-motion rule.
-- **`RowMenu`'s transition uses `var(--ease-out)`**, which is defined only in the
-  legacy `themes.css`. The live app does not load that file, so the timing
-  function is undefined and the menu likely appears without its transition.
-  Switch it to `--pnx-ease-out`.
+`RowMenu` animates with an inline transition (150 ms, `--pnx-ease-out`). It has
+no reduced-motion rule; the move is a 4 % scale over 150 ms.
 
 ## Defined but unused
 

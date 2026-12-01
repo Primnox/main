@@ -1,5 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+import { MotionConfig } from 'motion/react'
 import { PrimnoxFluentProvider } from '@primnox/ui'
 import './app/reset.css'
 import './styles/motion.css'
@@ -8,8 +9,12 @@ import { App } from './app/App'
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
-    <PrimnoxFluentProvider>
-      <App />
-    </PrimnoxFluentProvider>
+    {/* Motion's animations (TurnBlock, RecoveryBlock) honour reduced motion
+        only under this; the CSS animations have their own media rules. */}
+    <MotionConfig reducedMotion="user">
+      <PrimnoxFluentProvider>
+        <App />
+      </PrimnoxFluentProvider>
+    </MotionConfig>
   </React.StrictMode>,
 )

@@ -77,7 +77,7 @@ export function RowMenu({ anchor, onClose, children }: {
           transformOrigin: flipped ? 'bottom right' : 'top right',
           transform: shown ? 'scale(1)' : 'scale(0.96)',
           opacity: shown ? 1 : 0,
-          transition: 'transform 150ms var(--ease-out), opacity 150ms var(--ease-out)',
+          transition: 'transform 150ms var(--pnx-ease-out), opacity 150ms var(--pnx-ease-out)',
         }}
         className="fixed z-[61] py-1">
         {children}

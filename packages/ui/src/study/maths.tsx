@@ -58,6 +58,8 @@ const useStyles = makeStyles({
     animationDuration: '1200ms',
     animationTimingFunction: 'ease-in-out',
     animationFillMode: 'both',
+    // Less motion: shown finished, with no stroke-by-stroke drawing.
+    '@media (prefers-reduced-motion: reduce)': { animationName: 'none' },
   },
   point: { fill: v('text2'), stroke: v('card'), strokeWidth: '2px' },
   pointLit: { fill: v('brand') },
