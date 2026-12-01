@@ -186,7 +186,6 @@ roll(41.0, 45.0, -24, -6); hit(45.0, -5)
 # 0:45-1:30  the plains, the fire: a heartbeat, then the cello ostinato and the horn states the motif
 for bar in range(18, 24):
     drums.add(BD(0.8), at(bar), -10); drums.add(BD(0.5), at(bar, 0.5), -16)
-strings.add(held('violins', 'E5', 15, 0.3, 4.0, 2.0), 45.0, -16)
 strings.add(held('cello', 'A2', 15, 0.5, 2.0, 1.5), 45.0, -10)
 ostinato('cello_spic', 24, 36, 2, 0.6, -9)
 pads(['cello', 'viola'], 24, 36, -14, 0.5)
@@ -208,23 +207,23 @@ drums.add(CRASH(0.8), 120.0, -10)
 hit(150.0, -4)
 ostinato('cello_spic', 60, 82, 2, 0.9, -7, -0.2); ostinato('bass_spic', 60, 82, 1, 0.85, -8)
 ostinato('viola_spic', 60, 82, 3, 0.8, -10, 0.3); arp16('vln_spic', 64, 82, 4, 0.8, -12, 0.15)
-pads(['tbn', 'horn'], 60, 82, -9, 0.8, bus=brass); pads(['violins'], 60, 82, -13, 0.6, octs=(4,))
+pads(['tbn', 'horn'], 60, 82, -9, 0.8, bus=brass); pads(['cello', 'viola'], 60, 82, -12, 0.6, octs=(3,))
 bass_line('tuba', 60, 82, 1, -6, 0.9)
 drums_pattern(60, 82, -5, full=True)
 for b in range(60, 82, 4): drums.add(CRASH(0.7), at(b), -11)
-motif('horn', 61, -4, 0.9); motif('tpt', 71, -6, 0.85); motif('horn', 71, -6, 0.9, shift=-12)
+motif('horn', 61, -4, 0.9); motif('horn', 71, -4, 0.95); motif('tbn', 71, -6, 0.9, shift=-12)
 roll(201.0, 205.0, -16, -2)
 # 3:25-3:31  one bar of nothing before "Lo."
 
 # 3:31-4:00  online, the pocket: the biggest statement, half-time
 hit(211.0, -2)
 ostinato('cello_spic', 85, 96, 2, 1.0, -6); ostinato('bass_spic', 85, 96, 1, 1.0, -7); arp16('vln_spic', 85, 96, 4, 0.9, -11)
-pads(['tbn', 'horn'], 85, 96, -7, 0.9, bus=brass); pads(['violins', 'viola'], 85, 96, -11, 0.8, octs=(4,))
+pads(['tbn', 'horn'], 85, 96, -7, 0.9, bus=brass); pads(['cello', 'viola'], 85, 96, -10, 0.8, octs=(3,))
 bass_line('tuba', 85, 96, 1, -5, 1.0)
 for bar in range(85, 96):
     drums.add(BD(1.0), at(bar), -3); drums.add(timp(1.0), at(bar), -4); drums.add(timp(0.9, -5), at(bar, 2), -5)
     if bar % 2 == 0: drums.add(CRASH(0.9), at(bar), -10)
-motif('tpt', 85, -4, 1.0); motif('horn', 85, -4, 1.0, shift=-12); motif('tbn', 85, -7, 0.9, shift=-24)
+motif('horn', 85, -3, 1.0); motif('tbn', 85, -5, 1.0, shift=-12); motif('tuba', 85, -8, 0.9, shift=-24, bus=low)
 
 # 4:00-4:30  asks a machine; the buildings keep a copy: almost nothing, a low unresolved tension
 hit(240.0, -6, crash=False)
@@ -234,14 +233,14 @@ strings.add(held('cello_trem', 'A#2', 20, 0.4, 6.0, 3.0), 248.0, 0)        # the
 for k in range(6): drums.add(timp(0.6), 242.5 + k * 4.5, -6)
 
 # 4:30-4:47  bring it home: the motif slow and full, swelling into the last chord
-pads(['violins', 'viola', 'cello'], 108, 114, -10, 0.7, chords=['F', 'G', 'Am'])
+pads(['viola', 'cello'], 108, 114, -9, 0.7, chords=['F', 'G', 'Am'])
 motif('horn', 108, -5, 0.9, slow=0.62); motif('tbn', 108, -8, 0.85, shift=-12, slow=0.62)
 bass_line('tuba', 108, 114, 1, -7)
 roll(282.0, 287.0, -20, 0)
 # 4:47-5:00  the logo: one great A minor chord, ringing out
 hit(287.0, 0)
 for inst, nn, g in [('tuba', 'A1', -3), ('tbn', 'A2', -5), ('tbn', 'E3', -6), ('horn', 'A3', -4), ('horn', 'C4', -6), ('horn', 'E4', -6),
-                    ('tpt', 'A4', -8), ('cello', 'A2', -6), ('viola', 'E3', -8), ('violins', 'A4', -9), ('violins', 'E5', -12)]:
+                    ('cello', 'A2', -6), ('viola', 'E3', -8), ('viola', 'A3', -9)]:
     (brass if inst in ('tbn', 'horn', 'tpt') else low if inst == 'tuba' else strings).add(held(inst, nn, 9, 0.9, 0.02, 4.0), 287.0, g)
 
 # ---------------------------------------------------------------- mix: each section in its own hall, then master
