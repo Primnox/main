@@ -16,7 +16,7 @@ const SCRIPT = fs.readFileSync(path.join(__dirname, 'script.txt'), 'utf8').repla
   // serve this folder over a fake origin so ES modules load
   await page.route('http://film.local/**', route => {
     const p = path.join(__dirname, decodeURIComponent(new URL(route.request().url()).pathname));
-    const type = p.endsWith('.js') || p.endsWith('.mjs') ? 'text/javascript' : p.endsWith('.html') ? 'text/html' : 'application/octet-stream';
+    const type = p.endsWith('.js') || p.endsWith('.mjs') ? 'text/javascript' : p.endsWith('.html') ? 'text/html' : p.endsWith('.glb') ? 'model/gltf-binary' : 'application/octet-stream';
     route.fulfill({ status: 200, contentType: type, body: fs.readFileSync(p) });
   });
   await page.addInitScript(([s, mode, cols]) => { window.FILM_TEXT = s; window.MODE = mode; window.COLS = cols; }, [SCRIPT, process.env.MODE || '', +(process.env.COLS || 0)]);
@@ -35,7 +35,7 @@ const SCRIPT = fs.readFileSync(path.join(__dirname, 'script.txt'), 'utf8').repla
     '-crf', '16', '-preset', 'slow', '-pix_fmt', 'yuv420p', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const t0 = Date.now();
   for (let i = 0; i < n; i++) {
-    await page.evaluate(t => window.renderFrame(t), i / +fps);
+    await page.evaluate(t => window.renderFrame(t), (+(process.env.START || 0)) + i / +fps);
     ff.stdin.write(await page.screenshot({ type: 'png' }));
     if (i % 48 === 0) console.log(`frame ${i}/${n}  ${((Date.now() - t0) / (i + 1) / 1000).toFixed(2)} s/frame`);
   }

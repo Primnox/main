@@ -6,7 +6,7 @@
 <style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
 </head>
 <body>
-<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.min.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 <script type="module">
 // "Written": one continuous flight through a world drawn only with the letters of the film's script.
 // Each section is its own 3D world; at a hand-over the camera is filled by the same thing in both (cloud, fire, light),
@@ -53,7 +53,8 @@ pageTex.needsUpdate = true; pageTex.minFilter = pageTex.magFilter = THREE.Neares
 
 const mkRT = () => { const r = new THREE.WebGLRenderTarget(COLS, ROWS, { type: THREE.HalfFloatType, depthBuffer: true });
   r.texture.minFilter = r.texture.magFilter = THREE.NearestFilter; return r; };
-const worlds = SECTIONS.map(s => ({ ...s, dur: s.mod.DUR, w: s.mod.build(), rt: mkRT() }));
+const worlds = [];
+for (const s of SECTIONS) worlds.push({ ...s, dur: s.mod.DUR, w: await s.mod.build(), rt: mkRT() });   // a section may load models first
 for (const w of worlds) { w.w.camera.aspect = OUT_W / OUT_H; w.w.camera.updateProjectionMatrix(); }
 const mixRT = mkRT();
 
@@ -84,11 +85,11 @@ const textPass = pass(`precision highp float; varying vec2 vUv;
       float l00=L(vec2(-1,-1)),l10=L(vec2(0,-1)),l20=L(vec2(1,-1)),l01=L(vec2(-1,0)),l21=L(vec2(1,0)),l02=L(vec2(-1,1)),l12=L(vec2(0,1)),l22=L(vec2(1,1));
       float l=dot(c,vec3(.3,.5,.2));
       float blur=(l00+l10+l20+l01+l21+l02+l12+l22+l)/9.;
-      float lc=clamp(l+(l-blur)*1.6,0.,1.);                           // local contrast
+      float lc=clamp((l+(l-blur)*1.2)*1.7,0.,1.);                      // local contrast, lifted
       float gx=(l20+2.*l21+l22)-(l00+2.*l01+l02), gy=(l02+2.*l12+l22)-(l00+2.*l10+l20);
       float gm=length(vec2(gx,gy));
       float rc;
-      if(gm>.22 && lc>.06){
+      if(gm>.42 && min(min(l00,l22),min(l20,l02))<.05){                   // outlines only where light meets darkness
         float ang=atan(gy,gx);                                        // gradient direction; the edge runs across it
         float k=mod(floor((ang+3.14159/8.)/(3.14159/4.))+8.,4.);
         rc= k<1.?92.: k<2.?15.: k<3.?13.: 60.;                         // | / - \  (atlas indices)

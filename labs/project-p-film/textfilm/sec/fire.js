@@ -2,6 +2,7 @@
 // Built for ASCII: one strong warm light, deep darkness, shaded bodies, sparks and smoke rising.
 import * as THREE from 'three';
 import { rng, ramp, smooth, NOISE, points } from './lib.js';
+import * as People from './people.js';
 
 export const DUR = 30;
 
@@ -27,7 +28,9 @@ function person(R, skin, cloth, pose) {
   return { g, head, armR };
 }
 
-export function build() {
+export async function build() {
+  await People.load();
+  console.error('ANIMS ' + People.animationNames().join(','));
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x050608, 0.035);
   const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.05, 400);
@@ -82,9 +85,9 @@ export function build() {
     const f = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.25), flameMat);
     f.position.set((R() - .5) * 0.18, 0.62, (R() - .5) * 0.18); f.rotation.y = i * 0.63; scene.add(f); flames.push(f);
   }
-  const sparkN = 900, sparkSeed = [];
+  const sparkN = 260, sparkSeed = [];
   for (let i = 0; i < sparkN; i++) sparkSeed.push([R(), R(), R(), R()]);
-  const sparks = points(sparkN, () => ({ p: [0, 0, 0], c: [1.0, 0.6, 0.25], s: 0.05 + R() * 0.06 }));
+  const sparks = points(sparkN, () => ({ p: [0, 0, 0], c: [1.0, 0.6, 0.25], s: 0.03 + R() * 0.04 }));
   scene.add(sparks);
   const smokeN = 300, smokeSeed = [];
   for (let i = 0; i < smokeN; i++) smokeSeed.push([R(), R(), R()]);
@@ -92,19 +95,41 @@ export function build() {
   smoke.visible = false;   // (smoke reads as a solid column in ASCII: left out)
   scene.add(smoke);
 
-  // the people: an elder speaking, a mother and child, two listeners; all turned to the fire
+  // the people: real rigged bodies, seated by bending hips and knees; an elder speaks, the others listen
   const ppl = [];
-  const seat = (a, r, pose, skin, cloth) => {
-    const p = person(R, skin, cloth, pose);
-    p.g.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
-    p.g.lookAt(0, 0, 0); p.g.rotateY(Math.PI);     // face the fire
-    p.g.rotateY(Math.PI); scene.add(p.g); ppl.push(p); return p;
+  const seat = (a, r, kind, skin) => {
+    const p = People.person(skin);
+    p.play('idle', 0.6 + R() * 0.3);
+    p.kind = kind; p.ph = R() * 6;
+    p.root.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+    p.root.lookAt(0, 0, 0);
+    if (kind === 'child') p.root.scale.setScalar(0.7);
+    scene.add(p.root); ppl.push(p); return p;
   };
-  const elder = seat(-Math.PI / 2 - 0.25, 1.55, 1, 0x8a6a52, 0x5a4636);
-  seat(-Math.PI / 2 + 0.75, 1.5, 0, 0x9a7458, 0x6b5440);
-  seat(-Math.PI / 2 + 1.25, 1.35, 2, 0xa07a5c, 0x6e5a46);
-  seat(Math.PI / 2 + 0.6, 1.6, 0, 0x7e5e48, 0x4c3c2e);
-  seat(-Math.PI / 2 - 1.2, 1.5, 0, 0x94705a, 0x5e4a38);
+  const elder = seat(-Math.PI / 2 - 0.25, 1.6, 'elder', 0x8a6a52);
+  seat(-Math.PI / 2 + 0.75, 1.55, 'listen', 0x9a7458);
+  seat(-Math.PI / 2 + 1.3, 1.35, 'child', 0xa07a5c);
+  seat(Math.PI / 2 + 0.6, 1.65, 'listen', 0x7e5e48);
+  seat(-Math.PI / 2 - 1.2, 1.55, 'listen', 0x94705a);
+  const sitPose = (p, t) => {
+    const B = p.bones, k = p.root.scale.x;
+    // sitting cross-legged on the ground: hips down, thighs forward and out, knees bent, a slight lean to the fire
+    B.Hips.position.y -= 46;
+    B.LeftUpLeg.rotateX(-1.45); B.RightUpLeg.rotateX(-1.45);
+    B.LeftUpLeg.rotateZ(-0.55); B.RightUpLeg.rotateZ(0.55);
+    B.LeftLeg.rotateX(2.1); B.RightLeg.rotateX(2.1);
+    B.Spine.rotateX(0.18);
+    // forearms resting on the knees
+    B.LeftArm.rotateX(-0.6); B.RightArm.rotateX(-0.6);
+    B.LeftForeArm.rotateX(-0.5); B.RightForeArm.rotateX(-0.5);
+    if (p.kind === 'elder') {        // telling: one hand raised and moving, head nodding
+      B.RightArm.rotateX(-0.9 - 0.25 * Math.sin(t * 1.3)); B.RightArm.rotateZ(-0.3);
+      B.RightForeArm.rotateX(-0.6 + 0.3 * Math.sin(t * 2.1));
+      B.Head.rotateX(0.08 * Math.sin(t * 2.3));
+    } else {
+      B.Head.rotateY(0.15 * Math.sin(t * 0.35 + p.ph)); B.Head.rotateX(0.1);
+    }
+  };
 
   // camera: starts wide in the dark and slowly pushes in towards the elder, then into the flames
   const path = new THREE.CatmullRomCurve3([
@@ -112,7 +137,7 @@ export function build() {
     new THREE.Vector3(0.02, 0.66, 0.35)
   ], false, 'centripetal');
   const look = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0.8, 0), new THREE.Vector3(-0.2, 0.9, -0.6), elder.g.position.clone().add(new THREE.Vector3(0, 1.1, 0)),
+    new THREE.Vector3(0, 0.8, 0), new THREE.Vector3(-0.2, 0.9, -0.6), elder.root.position.clone().add(new THREE.Vector3(0, 1.1, 0)),
     new THREE.Vector3(0, 0.6, 0), new THREE.Vector3(0, 0.6, -1)
   ], false, 'centripetal');
 
@@ -139,9 +164,7 @@ export function build() {
     }
     sm.needsUpdate = true;
     // the elder talks with his raised hand; heads turn slightly
-    elder.armR.rotation.z = -0.5 + 0.25 * Math.sin(t * 1.3);
-    elder.head.rotation.x = 0.08 * Math.sin(t * 2.1);
-    ppl.forEach((p, i) => { if (p !== elder) p.head.rotation.y = 0.12 * Math.sin(t * 0.4 + i); });
+    for (const p of ppl) { p.mixer.setTime(t + p.ph); sitPose(p, t); }
   }
   return { scene, camera, update };
 }
