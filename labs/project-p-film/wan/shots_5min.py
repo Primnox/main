@@ -1,6 +1,8 @@
 """The 5-minute anime film: 19 story slots of 15 s (3 shots of 5 s each), then the logo (4:45-5:00).
 Follows the old narration script (narrate_tts.py) without the cave-pig line; slot 6 is a quiet journey with no voice.
 Each shot: (id, keyframe tags for Animagine, motion prompt for Wan). Shots marked "have" reuse a finished teaser clip.
+Transitions: the last shot of each scene ends with something moving right up to the camera and filling the frame
+(an occlusion cut, motion inside the shot itself); the edit cuts to the next scene on that dark frame.
 """
 SHOTS = [
  # 1  0:00  "Thirteen point eight billion years ago, everything began."
@@ -123,4 +125,9 @@ SHOTS = [
  ("19c", "no humans, scenery, a small house with one warm lit window at dawn, garden, mist, quiet road, trees",
   "dawn over a small house, its window glows warmly, mist drifts, the camera slowly moves closer"),
 ]
+NEW = [s for s in SHOTS if not s[1].startswith("have:")]
+
+# how each scene's last shot ends: something fills the frame, and the next scene cuts in on it
+END = {'01c': 'then the dark cloud drifts right into the camera until darkness fills the whole frame', '02c': "then the planet's dark night side turns toward the camera until darkness fills the whole frame", '03c': 'then a large dark shape glides right past the camera, filling the whole frame', '04c': 'then he turns and walks right past the camera, his dark shoulder filling the whole frame', '05c': 'then a hand slowly pulls the fur blanket up toward the camera until it fills the whole frame', '06c': 'then smoke from the fire drifts right into the camera until it fills the whole frame', '07c': 'then a person walks right in front of the camera, their dark shape filling the whole frame', '08c': "then the scribe's hand moves right up to the camera, covering the whole frame", '09c': 'then a person in the crowd walks right past the camera, their dark cloak filling the whole frame', '10c': 'then a hand lifts a book right up to the camera, covering the whole frame', '11c': 'then the rider passes right by the camera, the dark horse filling the whole frame', '12c': 'then the bulb slowly fades out until the frame is completely dark', '13c': 'then a bird flies right past the camera, its dark wing filling the whole frame', '14c': 'then an engineer leans right in front of the camera, his dark shirt filling the whole frame', '15c': 'then a child walks right past the camera, filling the whole frame', '16c': 'then the phone screen turns off and the room goes completely dark', '17c': 'then the laptop lid slowly closes toward the camera until the frame is completely dark', '18c': 'then the camera slides behind a dark rack until darkness fills the whole frame'}
+SHOTS = [(i, k, (m.replace(", the camera holds still", "") + ", " + END[i]) if i in END else m) for i, k, m in SHOTS]
 NEW = [s for s in SHOTS if not s[1].startswith("have:")]
