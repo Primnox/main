@@ -16,10 +16,10 @@ const SCRIPT = fs.readFileSync(path.join(__dirname, 'script.txt'), 'utf8').repla
   // serve this folder over a fake origin so ES modules load
   await page.route('http://film.local/**', route => {
     const p = path.join(__dirname, decodeURIComponent(new URL(route.request().url()).pathname));
-    const type = p.endsWith('.js') ? 'text/javascript' : p.endsWith('.html') ? 'text/html' : 'application/octet-stream';
+    const type = p.endsWith('.js') || p.endsWith('.mjs') ? 'text/javascript' : p.endsWith('.html') ? 'text/html' : 'application/octet-stream';
     route.fulfill({ status: 200, contentType: type, body: fs.readFileSync(p) });
   });
-  await page.addInitScript(s => { window.FILM_TEXT = s; }, SCRIPT);
+  await page.addInitScript(([s, mode, cols]) => { window.FILM_TEXT = s; window.MODE = mode; window.COLS = cols; }, [SCRIPT, process.env.MODE || '', +(process.env.COLS || 0)]);
   await page.goto('http://film.local/film.html');
   await page.waitForFunction(() => window.ready === true, null, { timeout: 120000 });
   if (stills) {
