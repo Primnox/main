@@ -75,7 +75,7 @@ to be asked.
 Version on `main`: **2.0.0-alpha.1** plus unreleased work (see
 `CHANGELOG.md`). Installed copies update themselves from the signed releases
 on `Primnox/public` (`docs/releasing.md`). V2 is the product going forward;
-V1's source is retained in-repo but no longer built or shipped.
+V1 is gone from the repository; this is the only app.
 
 ## Capabilities and Constraints
 

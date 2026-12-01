@@ -18,8 +18,9 @@ from __future__ import annotations
 
 import re
 
-# Lifted from frontend/src/styles/themes.css. Same names, same values — a
-# theme is a single idea in this product, not one per output format.
+# Document themes for generated files. Their values came from the old website
+# palettes (frontend/src/styles/themes.css, since removed with that UI); they
+# live here now, as the only place that uses them.
 THEMES: dict[str, dict] = {
     "signature": {"bg": "070707", "text": "F0EDE6", "muted": "8C8A84", "primary": "C3C0FF", "accent": "FFB695", "dark": True},
     "void":      {"bg": "000000", "text": "FFFFFF", "muted": "8C8C8C", "primary": "FFFFFF", "accent": "FF4F2B", "dark": True},

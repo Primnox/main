@@ -213,8 +213,8 @@ export function FilePreviewDialog({ target, onClose }: { target: PreviewTarget |
       </article>
     );
   } else if (preview.kind === 'slides') {
-    /* The deck's positioned layout needs the old CRT stylesheet; this reads
-       the same slides as an outline — each slide's text in order, its
+    /* Not the deck's positioned layout: this reads the same slides as an
+       outline — each slide's text in order, its
        pictures beside it — which is what someone checking a generated deck
        is actually reading for. */
     content =

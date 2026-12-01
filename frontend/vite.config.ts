@@ -6,13 +6,8 @@ import react from '@vitejs/plugin-react'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(here, '..')
 
-// 5273, not 5173 — v2 runs alongside v1 during the migration, and two dev
-// servers fighting over one port is a needless way to lose an afternoon.
-//
-// proto.html is a second entry point, not a second app: it mounts the UI
-// research prototypes behind a switcher so all thirteen are reachable from one
-// dev server. Thirteen prototypes on thirteen ports was the alternative, and
-// nobody was going to run thirteen servers to compare two components.
+// Port 5273 (not Vite's default 5173), which the backend's allowed origins
+// and the Tauri dev config expect.
 export default defineConfig({
   plugins: [react()],
   // The shared components are consumed from source, not from a built artifact:
@@ -57,13 +52,5 @@ export default defineConfig({
     strictPort: true,
     fs: { allow: [repoRoot] },
     watch: { ignored: ['**/src-tauri/**'] },
-  },
-  build: {
-    rollupOptions: {
-      input: {
-        main: 'index.html',
-        proto: 'proto.html',
-      },
-    },
   },
 })
