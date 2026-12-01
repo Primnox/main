@@ -16,15 +16,18 @@ import * as THREE from 'three';
 import * as space from './sec/space.js';
 import * as earth from './sec/earth.js';
 import * as fire from './sec/fire.js';
+import * as plains2d from './sec/plains2d.js';
 
-const SECTIONS = [
+let SECTIONS = [
   { mod: space, start: 0 },
   { mod: earth, start: 38.5 },
   { mod: fire, start: 84.5 },
 ];
+// ONLY renders a single section from t = 0 (for testing a scene)
+if (window.ONLY) { const mods = { space, earth, fire, plains2d }; SECTIONS.splice(0, SECTIONS.length, { mod: mods[window.ONLY], start: 0 }); }
 const XF = 1.5;                                          // cross-fade length at each hand-over
 
-const RAMP_MODE = window.MODE === 'ramp' ? 1 : window.MODE === 'plain' ? 2 : 0;   // ramp: pick each character by brightness (classic ASCII art), on black
+const RAMP_MODE = window.MODE === 'ramp' ? 1 : window.MODE === 'plain' ? 2 : window.MODE === 'block' ? 3 : 0;   // ramp: pick each character by brightness (classic ASCII art), on black
 const OUT_W = 1920, OUT_H = 1080, SS = RAMP_MODE ? 1 : 2;   // ramp letters are drawn at the final size: no scaling, so they stay crisp
 const COLS = window.COLS || 800;
 const CELL_W = OUT_W * SS / COLS, CELL_H = CELL_W * 1.75;
@@ -55,7 +58,7 @@ const mkRT = () => { const r = new THREE.WebGLRenderTarget(COLS, ROWS, { type: T
   r.texture.minFilter = r.texture.magFilter = THREE.NearestFilter; return r; };
 const worlds = [];
 for (const s of SECTIONS) worlds.push({ ...s, dur: s.mod.DUR, w: await s.mod.build(), rt: mkRT() });   // a section may load models first
-for (const w of worlds) { w.w.camera.aspect = OUT_W / OUT_H; w.w.camera.updateProjectionMatrix(); }
+for (const w of worlds) if (w.w.camera) { w.w.camera.aspect = OUT_W / OUT_H; w.w.camera.updateProjectionMatrix(); }
 const mixRT = mkRT();
 
 const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -76,7 +79,10 @@ const textPass = pass(`precision highp float; varying vec2 vUv;
     vec3 c=texture2D(uScene,(vec2(cell.x,uGrid.y-1.-cell.y)+.5)/uGrid).rgb*uFade;
     c=1.-exp(-max(c,0.)*1.15);
     float code=floor(texture2D(uPage,(cell+.5)/uGrid).r*255.+.5);
-    if(uRamp>1.5){ gl_FragColor=vec4(c,1.); return; }   // plain: the 3D image itself (for checking)
+    if(uRamp>2.5){ float ab=texture2D(uAtlas,vec2((mod(floor(texture2D(uPage,(cell+.5)/uGrid).r*255.+.5),16.)+inCell.x)/16.,1.-(floor(floor(texture2D(uPage,(cell+.5)/uGrid).r*255.+.5)/16.)+inCell.y)/6.)).r;
+      float l=dot(c,vec3(.3,.5,.2)); vec3 ink=l>.55? c*.62 : min(c*1.45+.04,vec3(1.));   // dark letters on light colour, light letters on dark
+      gl_FragColor=vec4(mix(c,ink,ab),1.); return; }   // block: the script's letters on blocks of the picture's colour
+    if(uRamp>1.5){ gl_FragColor=vec4(c,1.); return; }   // plain: the image itself (for checking)
     if(uRamp>.5){
       // classic ASCII art: outlines get / \ | - by edge direction, the rest " .:-=+*#%@" by brightness, on pure black
       vec2 tx=1./uGrid;
@@ -116,10 +122,19 @@ const downPass = pass(`varying vec2 vUv; uniform sampler2D uTex; uniform vec2 uT
     +texture2D(uTex,vUv+vec2(-o.x,o.y))+texture2D(uTex,vUv+vec2(o.x,o.y))); }`,
   { uTex: { value: textRT.texture }, uTexel: { value: SS > 1 ? new THREE.Vector2(1 / (OUT_W * SS), 1 / (OUT_H * SS)) : new THREE.Vector2(0, 0) } });
 
+const blit = pass(`varying vec2 vUv; uniform sampler2D uTex; void main(){ vec3 c=min(texture2D(uTex,vUv).rgb,vec3(.985)); gl_FragColor=vec4(-log(1.-c)/1.15,1.); }`, { uTex: { value: null } });
 function drawWorld(w, t) {
   w.w.update(Math.max(0, Math.min(w.dur, t - w.start)));
   renderer.setRenderTarget(w.rt); renderer.setClearColor(0x000000); renderer.clear();
-  renderer.render(w.w.scene, w.w.camera);
+  if (w.w.canvas) {
+    // a hand-drawn 2D section: its canvas, averaged down to one texel per letter (mipmaps do the averaging)
+    if (!w.tex) { w.tex = new THREE.CanvasTexture(w.w.canvas); w.tex.minFilter = THREE.LinearMipmapLinearFilter; w.tex.colorSpace = THREE.NoColorSpace; }
+    w.tex.needsUpdate = true;
+    blit.m.uniforms.uTex.value = w.tex;
+    renderer.render(blit.s, quadCam);
+  } else {
+    renderer.render(w.w.scene, w.w.camera);
+  }
   return w.rt;
 }
 window.TOTAL = Math.max(...worlds.map(w => w.start + w.dur));

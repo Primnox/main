@@ -19,7 +19,7 @@ const SCRIPT = fs.readFileSync(path.join(__dirname, 'script.txt'), 'utf8').repla
     const type = p.endsWith('.js') || p.endsWith('.mjs') ? 'text/javascript' : p.endsWith('.html') ? 'text/html' : p.endsWith('.glb') ? 'model/gltf-binary' : 'application/octet-stream';
     route.fulfill({ status: 200, contentType: type, body: fs.readFileSync(p) });
   });
-  await page.addInitScript(([s, mode, cols]) => { window.FILM_TEXT = s; window.MODE = mode; window.COLS = cols; }, [SCRIPT, process.env.MODE || '', +(process.env.COLS || 0)]);
+  await page.addInitScript(([s, mode, cols, only]) => { window.FILM_TEXT = s; window.MODE = mode; window.COLS = cols; window.ONLY = only; }, [SCRIPT, process.env.MODE || '', +(process.env.COLS || 0), process.env.ONLY || '']);
   await page.goto('http://film.local/film.html');
   await page.waitForFunction(() => window.ready === true, null, { timeout: 120000 });
   if (stills) {
