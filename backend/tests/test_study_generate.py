@@ -330,3 +330,121 @@ def test_an_arrow_only_diagram_step_is_told_to_explain_the_link():
               and "describing the parts again" in m[1]["content"]]
     assert len(hinted) == len(arrow_only)
     assert all("arrow" in m[1]["content"].lower() for m in hinted)
+
+
+# ── narration in runs (drawing.narration_batch) ──────────────────────────────
+def batch(*says, **extra):
+    return {"beats": [narration(s, **extra) for s in says]}
+
+
+def test_a_run_of_beats_comes_from_one_call():
+    script = Script([AVL_OUTLINE], [batch("A.", "B.", "C.", "D.")])
+    seen = []
+    result = generate.generate_plan("AVL", limits=limits(narration_batch=4), call=script,
+                                    on_beat=lambda i, plan: seen.append(i))
+    assert len(script.calls) == 2, "the outline and one call for all four beats"
+    assert script.calls[1][0] is prompts.BATCH_SCHEMA
+    assert result.outcome == "ok" and result.report.ok and seen == [0, 1, 2, 3]
+    assert [b["say"] for b in result.plan["beats"]] == ["A.", "B.", "C.", "D."]
+
+
+def test_a_run_never_overwrites_steps_or_predictions():
+    odd = {"beats": [narration("A.", steps=[4], predict=None) for _ in range(4)]}
+    result = generate.generate_plan("AVL", limits=limits(narration_batch=4),
+                                    call=Script([AVL_OUTLINE], [odd]))
+    assert result.plan["beats"][2]["steps"] == [2, 3]
+    assert result.plan["beats"][2]["predict"] is not None
+
+
+def test_the_beats_of_a_run_are_written_in_the_size_asked_for():
+    script = Script([AVL_OUTLINE], [batch("A.", "B."), batch("C.", "D.")])
+    result = generate.generate_plan("AVL", limits=limits(narration_batch=2), call=script)
+    assert [s is prompts.BATCH_SCHEMA for s, _ in script.calls] == [False, True, True]
+    assert [b["say"] for b in result.plan["beats"]] == ["A.", "B.", "C.", "D."]
+
+
+def test_a_beat_of_a_run_that_fails_the_checks_is_written_again_on_its_own():
+    long_ = " ".join(["word"] * 80)
+    script = Script([AVL_OUTLINE], [batch("A.", long_, "C.", "D."), narration("B, rewritten.")])
+    result = generate.generate_plan("AVL", limits=limits(narration_batch=4), call=script)
+    assert len(script.calls) == 3, "outline, the run, then only the one beat"
+    assert script.calls[2][0] is prompts.NARRATION_SCHEMA
+    assert [b["say"] for b in result.plan["beats"]] == ["A.", "B, rewritten.", "C.", "D."]
+    assert result.outcome == "ok" and result.fallback_beats == 0
+
+
+def test_a_beat_of_a_run_that_fails_its_repair_too_keeps_its_computed_caption():
+    long_ = " ".join(["word"] * 80)
+    script = Script([AVL_OUTLINE], [batch("A.", long_, "C.", "D."), narration(long_), narration(long_)])
+    result = generate.generate_plan("AVL", limits=limits(narration_batch=4), call=script)
+    assert result.report.ok and result.fallback_beats == 1 and result.outcome == "fallback"
+    assert "Insert 20" in result.plan["beats"][1]["say"]
+    assert result.plan["beats"][0]["say"] == "A."
+
+
+def test_a_reply_without_beats_turns_the_rest_back_into_one_call_per_beat():
+    script = Script([AVL_OUTLINE], [{"oops": 1}])
+    result = generate.generate_plan("AVL", limits=limits(narration_batch=2), call=script)
+    schemas = [s for s, _ in script.calls]
+    assert schemas.count(prompts.BATCH_SCHEMA) == 1, "it does not try a second run"
+    assert schemas.count(prompts.NARRATION_SCHEMA) == 4
+    assert result.report.ok and result.outcome == "ok"
+    assert any("one by one" in f for f in result.failures)
+
+
+def test_a_failed_call_for_a_run_still_gives_a_playable_lesson():
+    script = Script([AVL_OUTLINE], ["The model didn't answer."])
+    result = generate.generate_plan("AVL", limits=limits(narration_batch=4), call=script)
+    assert result.report.ok and len(result.plan["beats"]) == 4
+    assert any("The model didn't answer." in f for f in result.failures)
+
+
+def test_a_run_is_given_each_beats_computed_steps_and_the_pages_once():
+    script = Script([AVL_OUTLINE], [batch("A.", "B.", "C.", "D.")])
+    generate.generate_plan("AVL", limits=limits(narration_batch=4), call=script,
+                           sources=[{"asset_id": "as_41", "page": 312, "text": PAGE}])
+    system, user = [m["content"] for m in script.calls[1][1]]
+    assert "exactly 4 entries" in system
+    assert user.count(PAGE[:40]) == 1, "source pages are sent once, not once per beat"
+    for k in range(1, 5):
+        assert f"Beat {k} of the lesson" in user
+    assert "Insert 20" in user
+
+
+def test_stopping_partway_through_a_run_keeps_the_rest_computed():
+    script = Script([AVL_OUTLINE], [batch("A.", "B.", "C.", "D.")])
+    calls = {"n": 0}
+
+    def stop():
+        calls["n"] += 1
+        return calls["n"] > 2
+
+    result = generate.generate_plan("AVL", limits=limits(narration_batch=4), call=script, cancelled=stop)
+    assert result.outcome == "partial" and result.report.ok
+    assert result.plan["beats"][0]["say"] == "A."
+    assert "Insert 20" in result.plan["beats"][1]["say"]
+
+
+def test_a_depth_change_can_renarrate_in_one_call_too():
+    first = generate.generate_plan("AVL", limits=limits(), call=Script([AVL_OUTLINE], [narration(str(i)) for i in range(4)]))
+    again = Script([], [batch("W.", "X.", "Y.", "Z.")])
+    detailed = generate.renarrate(first.plan, level="detailed", limits=limits(narration_batch=4), call=again)
+    assert len(again.calls) == 1
+    assert [b["say"] for b in detailed.plan["beats"]] == ["W.", "X.", "Y.", "Z."]
+
+
+def test_which_models_write_in_runs_when_the_setting_is_automatic(monkeypatch):
+    from primnox2.models import oneshot
+    auto = limits(narration_batch=0)
+    assert generate.batch_size(auto, Script([], []), 9) == 9, "any model that is not the local one"
+    monkeypatch.setattr(oneshot, "active_is_local", lambda: True)
+    assert generate.batch_size(auto, oneshot.complete_json_any, 9) == 1, "a local model starts sooner"
+    monkeypatch.setattr(oneshot, "active_is_local", lambda: False)
+    assert generate.batch_size(auto, oneshot.complete_json_any, 9) == 9
+    assert generate.batch_size(limits(narration_batch=1), Script([], []), 9) == 1
+    assert generate.batch_size(limits(narration_batch=5), oneshot.complete_json_any, 3) == 3
+
+
+def test_the_setting_is_on_automatic_unless_code_builds_its_own_limits():
+    assert generate.Limits.from_tunables().narration_batch == 0
+    assert generate.Limits().narration_batch == 1

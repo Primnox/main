@@ -493,6 +493,10 @@ def record_attempt(lesson_id: str, step: int, choice: int) -> dict | None:
             " memory_entry_id, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
             (new_id("sa"), lesson_id, step, predict["question"], choice, int(correct),
              memory_id, ts, ts))
+    # A lesson is an artifact: the memory it just filed is linked to it, so the
+    # Library shows what a lesson taught Primnox about you.
+    from ..artifacts import service as artifacts
+    artifacts.link_lesson_evidence(lesson_id, memory_id)
     return {"correct": correct, "answer": predict["answer"], "answer_text": answer_text,
             "explanation": (f"Right: {answer_text}." if correct else f"The answer is {answer_text}."),
             "memory_entry_id": memory_id}

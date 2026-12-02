@@ -162,7 +162,7 @@ function remember(id: string | null) {
 
 const at = (x: number, y: number, w: number): CSSProperties => ({ left: x, top: y, width: w });
 
-export function StudyView({ onTitle, onSearch, homeSignal, incognito = false, startTopic = null, onStartTopicUsed }: {
+export function StudyView({ onTitle, onSearch, homeSignal, incognito = false, startTopic = null, onStartTopicUsed, startLessonId = null, onStartLessonUsed }: {
   /* An incognito chat is open: lessons are saved, so Study is not offered there. */
   incognito?: boolean;
   onTitle?: (node: ReactNode | null) => void;
@@ -174,6 +174,10 @@ export function StudyView({ onTitle, onSearch, homeSignal, incognito = false, st
      opens, or is started if there is none yet. Reported used once acted on. */
   startTopic?: string | null;
   onStartTopicUsed?: () => void;
+  /* A lesson picked from the Library's Artifacts: opened as it is, once the
+     list is in. Reported used once acted on. */
+  startLessonId?: string | null;
+  onStartLessonUsed?: () => void;
 } = {}) {
   const s = useStyles();
   const vars = useStudyVars();
@@ -585,6 +589,22 @@ export function StudyView({ onTitle, onSearch, homeSignal, incognito = false, st
     // Acts on a new topic once the list is in; the rest are setters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startTopic, rows === null]);
+
+  // A lesson from the Library's Artifacts. Once per id, for the same reason as
+  // the topic above: the parent clears it only after its next render.
+  const handledLesson = useRef<string | null>(null);
+  useEffect(() => {
+    if (!startLessonId) {
+      handledLesson.current = null;
+      return;
+    }
+    if (rows === null || handledLesson.current === startLessonId) return;
+    handledLesson.current = startLessonId;
+    onStartLessonUsed?.();
+    openLesson(startLessonId);
+    // openLesson and the callback are stable enough for one act per id.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startLessonId, rows === null]);
 
   const goToStep = (index: number) => {
     if (!detail) return;

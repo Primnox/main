@@ -992,3 +992,39 @@ CREATE TABLE IF NOT EXISTS study_chat_offers (
     pending_turn    TEXT,
     updated_at      INTEGER NOT NULL
 );
+
+-- Artifacts: what Primnox made for you, kept in the Library. An artifact is a
+-- workspace (a document, page or app) or a Study lesson. artifacts/ copies
+-- neither; it only adds the two things the Library lets you do to them: file
+-- them in folders, and link them to memories. `artifact_id` is the id of the
+-- thing itself (ws_… or ls_…), so there is no foreign key to follow: the two
+-- tables an artifact can live in are different, and a deleted lesson or
+-- workspace just stops being listed, its filing and links ignored until they
+-- are cleaned up.
+CREATE TABLE IF NOT EXISTS artifact_folders (
+    id         TEXT    PRIMARY KEY,                -- af_<uuid7>
+    name       TEXT    NOT NULL,
+    parent_id  TEXT    REFERENCES artifact_folders(id) ON DELETE SET NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS artifact_filing (
+    artifact_id TEXT    PRIMARY KEY,               -- in at most one folder
+    folder_id   TEXT    NOT NULL REFERENCES artifact_folders(id) ON DELETE CASCADE,
+    updated_at  INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_artifact_filing_folder ON artifact_filing(folder_id);
+
+-- `source` says who made the link: 'user' linked it by hand, 'lesson' is the
+-- memory a Study prediction filed about the learner, linked to that lesson.
+CREATE TABLE IF NOT EXISTS artifact_memory_links (
+    artifact_id TEXT    NOT NULL,
+    memory_id   TEXT    NOT NULL REFERENCES memories(id) ON DELETE CASCADE,
+    source      TEXT    NOT NULL DEFAULT 'user' CHECK (source IN ('user', 'lesson')),
+    created_at  INTEGER NOT NULL,
+    PRIMARY KEY (artifact_id, memory_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_artifact_links_memory ON artifact_memory_links(memory_id);

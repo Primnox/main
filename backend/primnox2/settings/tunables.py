@@ -416,8 +416,16 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "examples short. Sorting and trees get slow to follow past about 30."),
     _t("drawing.max_beats", 14, int, 2, 40,
        "Most steps a single lesson is split into.",
-       "Every beat is a model call for its caption, so this bounds how long a "
-       "lesson takes to prepare on a local model."),
+       "Every beat is a caption the model writes, so this bounds how long a "
+       "lesson takes to prepare; on a local model each beat is a call of its own."),
+    _t("drawing.narration_batch", 0, int, 0, 40,
+       "Lesson steps whose captions the model writes in one call. 0 chooses by "
+       "model, 1 is a call per step.",
+       "A local model writes one step per call, so the first step shows in "
+       "seconds. A cloud model writes the whole lesson in one call, which sends "
+       "the instructions and source pages once instead of once per step. Every "
+       "caption is still checked on its own; one that fails is written again by "
+       "itself. A number between sets how many steps share a call, on any model."),
     _t("drawing.max_array_shown", 40, int, 8, 400,
        "Array items drawn before the middle is shown as an ellipsis.",
        "Past this, cells get too small to read; the first and last items stay "

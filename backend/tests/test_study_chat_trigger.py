@@ -1,242 +1,31 @@
-"""Study from a chat: when a turn opens a lesson, offers one, or leaves Study
-out (cognition/teaching.py, study/chat_offers.py).
+"""Study from a chat: the model running the chat decides, through `start_lesson`.
 
-One test per edge case in docs/study-chat-trigger.md. The classifier tests
-need no runtime; the last few run real turns with a scripted model."""
+There is no keyword classifier any more, so these tests do not check which
+wordings count as "teach me". They check what stays in code whoever decides
+(nothing in an incognito chat or a Code session, no offers after three are turned
+down), that the notice reaches the turn the way the app expects, and that a turn
+where the model does not call the tool gets nothing.
+
+The model is scripted, so a test asserts on the runtime and not on a provider's mood.
+"""
 from __future__ import annotations
+
+import tempfile
 
 import pytest
 
-from primnox2.cognition import teaching
-from primnox2.cognition.teaching import OFFER, OPEN, decide_reply, decide_request, reply_teaches
+from conftest import run_turn, wait_for_turn
+from primnox2.chat import turns
+from primnox2.coding import sessions
+from primnox2.study import chat_offers
+from primnox2.tools import runtime
+from primnox2.tools.registry import ToolContext, get
 
-# A reply that teaches: long, in numbered steps, written as an explanation.
-TEACHING_REPLY = """Here is how TCP congestion control works, step by step.
-
-1. **Slow start.** The sender begins with a small congestion window and doubles it every round trip. Think of it as feeling out how much the network can carry before anything breaks.
-2. **Congestion avoidance.** Once the window reaches a threshold, it grows by one segment per round trip instead of doubling. This means growth becomes cautious just when the network is likely near its limit.
-3. **Detecting loss.** A timeout or three duplicate acknowledgements tells the sender a packet was dropped, which is why the sender treats loss as the signal that the path is full.
-4. **Backing off.** The sender halves its window (or drops back to one segment after a timeout) and raises its threshold accordingly, then climbs again.
-
-For example, on a busy home connection you can watch the window rise, fall, and rise again in a sawtooth shape. In short, TCP keeps probing for spare capacity and retreats as soon as the network pushes back, so many senders can share one link fairly without anyone coordinating them directly.
-"""
-
-SHORT_REPLY = "A mutex is a lock that lets only one thread at a time use a shared resource."
-
-PROCEDURE_REPLY = """Sure, here's how to install Node on Windows:
-
-1. Go to nodejs.org and download the LTS installer.
-2. Run the installer and accept the defaults.
-3. Open a new terminal and run `node -v` to check it worked.
-4. Run `npm -v` too, because npm comes with Node.
-
-That's it, for example you can now run `npx create-vite`. """ + "Extra detail. " * 60
-
-CODE_REPLY = "Here's the fix:\n\n```python\n" + "x = compute(a, b)\n" * 60 + "```\n\nThis works because the index starts at zero."
+TOOL = '<tool name="start_lesson">{{"topic": "{topic}", "mode": "{mode}"}}</tool>'
 
 
-# ── Plain asks open Study ───────────────────────────────────────────────────
-
-@pytest.mark.parametrize("text, topic", [
-    ("teach me AVL rotations", "AVL rotations"),
-    ("Can you teach me about photosynthesis?", "Photosynthesis"),
-    ("help me understand recursion", "Recursion"),
-    ("I want to learn how public key encryption works", "Public key encryption"),
-    ("explain binary search step by step", "Binary search"),
-    ("walk me through how DNS resolution works", "DNS resolution"),
-    ("make me a lesson on the French Revolution", "The French Revolution"),
-])
-def test_a_plain_ask_to_be_taught_opens_a_lesson(text, topic):
-    d = decide_request(text)
-    assert d.mode == OPEN
-    assert d.topic == topic
-
-
-@pytest.mark.parametrize("text, topic", [
-    ("explain like I'm five how rainbows form", "Rainbows form"),
-    ("explain black holes like I'm 5", "Black holes"),
-    ("ELI5: quantum entanglement", "Quantum entanglement"),
-    ("quantum tunnelling eli5", "Quantum tunnelling"),
-])
-def test_explain_like_im_five_opens_a_beginner_lesson(text, topic):
-    d = decide_request(text)
-    assert d.mode == OPEN
-    assert d.topic.lower().startswith(topic.lower().split()[0])
-
-
-@pytest.mark.parametrize("text", [
-    "enséñame sobre la fotosíntesis",
-    "quiero aprender cómo funcionan los agujeros negros",
-    "apprends-moi la relativité",
-    "insegnami la fotosintesi",
-    "mujhe recursion samjhao",
-    "मुझे गुरुत्वाकर्षण समझाओ",
-])
-def test_a_plain_ask_in_another_language_opens_a_lesson(text):
-    assert decide_request(text).mode == OPEN
-
-
-def test_teach_me_with_no_topic_does_not_open():
-    assert decide_request("teach me this").mode is None
-    assert decide_request("can you teach me?").mode is None
-
-
-# ── Never a lesson ──────────────────────────────────────────────────────────
-
-@pytest.mark.parametrize("text", [
-    "explain this error",
-    "explain this error: TypeError: cannot read properties of undefined",
-    "help me understand this traceback",
-    "why does my code crash when I click save?",
-    "explain this function",
-    "explain the output above",
-    "explain this regex ^\\d+$",
-    "can you explain what this snippet does\n```js\nconst a = b ?? c\n```",
-])
-def test_explain_this_error_in_a_coding_chat_is_not_a_lesson(text):
-    assert decide_request(text).mode is None
-    assert decide_reply(text, TEACHING_REPLY).mode is None
-
-
-@pytest.mark.parametrize("text", [
-    "what is a mutex?",
-    "what's an API",
-    "define entropy",
-    "what does ubiquitous mean?",
-    "meaning of serendipity",
-    "who was Ada Lovelace?",
-])
-def test_a_one_line_definition_question_is_not_a_lesson(text):
-    assert decide_request(text).mode is None
-    assert decide_reply(text, SHORT_REPLY).mode is None
-    # Even when the model goes on at length, a definition stays a definition.
-    assert decide_reply(text, TEACHING_REPLY).mode is None
-
-
-@pytest.mark.parametrize("text", [
-    "explain yourself",
-    "explain what you did there",
-    "why did you pick that option?",
-    "explain your answer",
-    "explain the joke",
-])
-def test_explaining_the_assistants_own_answer_is_not_a_lesson(text):
-    assert decide_reply(text, TEACHING_REPLY).mode is None
-
-
-@pytest.mark.parametrize("text", [
-    "how do I install node on windows?",
-    "how to reset my router",
-    "what's the best way to cook rice",
-])
-def test_a_how_to_with_numbered_steps_is_not_a_lesson(text):
-    assert decide_reply(text, PROCEDURE_REPLY).mode is None
-
-
-@pytest.mark.parametrize("text", [
-    "write an essay about photosynthesis",
-    "summarize the French revolution in 3 bullets",
-    "translate 'how does this work' into German",
-])
-def test_a_writing_task_whose_output_is_long_is_not_a_lesson(text):
-    assert decide_reply(text, TEACHING_REPLY).mode is None
-
-
-def test_a_mostly_code_reply_is_not_teaching():
-    assert reply_teaches(CODE_REPLY) is False
-    assert decide_reply("how does quicksort work?", CODE_REPLY, coding_chat=True).mode is None
-
-
-# ── Context: incognito, Code sessions, declines ─────────────────────────────
-
-def test_an_incognito_chat_never_opens_or_offers():
-    assert decide_request("teach me recursion", incognito=True).mode is None
-    assert decide_reply("how does TCP congestion control work?", TEACHING_REPLY,
-                        incognito=True).mode is None
-
-
-def test_a_code_session_never_opens_or_offers():
-    assert decide_request("teach me recursion", code_session=True).mode is None
-    assert decide_reply("how does TCP congestion control work?", TEACHING_REPLY,
-                        code_session=True).mode is None
-
-
-def test_a_chat_that_keeps_declining_stops_being_offered():
-    q = "how does TCP congestion control work?"
-    assert decide_reply(q, TEACHING_REPLY, declines=teaching.DECLINE_LIMIT - 1).mode == OFFER
-    assert decide_reply(q, TEACHING_REPLY, declines=teaching.DECLINE_LIMIT).mode is None
-
-
-def test_a_plain_ask_still_opens_after_declines():
-    """Declines stop OFFERS. Someone typing "teach me X" is asking."""
-    assert decide_request("teach me recursion").mode == OPEN
-
-
-def test_a_turn_that_opened_study_is_not_offered_too():
-    d = decide_reply("teach me TCP congestion control", TEACHING_REPLY, opened=True)
-    assert d.mode is None
-
-
-# ── Soft asks and the model teaching: an offer ──────────────────────────────
-
-@pytest.mark.parametrize("text, topic", [
-    ("how does TCP congestion control work?", "TCP congestion control"),
-    ("explain how vaccines train the immune system", "Vaccines train the immune system"),
-    ("why is the sky blue?", "The sky blue"),
-    ("what's the difference between TCP and UDP?", "TCP and UDP"),
-])
-def test_a_soft_ask_answered_at_length_offers_a_lesson(text, topic):
-    assert decide_request(text).mode is None          # not opened straight away
-    d = decide_reply(text, TEACHING_REPLY)
-    assert d.mode == OFFER
-    assert d.topic.lower() == topic.lower()
-
-
-def test_a_soft_ask_answered_in_a_line_offers_nothing():
-    assert decide_reply("how does a mutex work?", SHORT_REPLY).mode is None
-
-
-def test_the_model_teaching_unasked_offers_a_lesson():
-    """No teaching words in the request; the reply's shape is the signal."""
-    d = decide_reply("tcp congestion control", TEACHING_REPLY)
-    assert d.mode == OFFER and d.topic == "Tcp congestion control"
-
-
-def test_a_soft_ask_in_a_coding_chat_needs_a_teaching_reply():
-    long_plain = "It works by keeping a pointer to the next node. " * 40
-    assert decide_reply("how does a linked list work?", long_plain, coding_chat=True).mode is None
-    assert decide_reply("how does a linked list work?", TEACHING_REPLY, coding_chat=True).mode == OFFER
-
-
-def test_a_teaching_reply_in_another_language_is_recognised():
-    reply = """Así funciona la fotosíntesis, paso a paso.
-
-1. **La luz.** La clorofila absorbe la luz del sol en las hojas de la planta y la convierte en energía química que la célula puede usar más adelante.
-2. **El agua.** Las raíces llevan agua hasta las hojas, donde se separa en hidrógeno y oxígeno, y el oxígeno sale al aire.
-3. **El dióxido de carbono.** Entra por los estomas y se combina con el hidrógeno para formar glucosa en el ciclo de Calvin.
-4. **La glucosa.** La planta la usa para crecer o la guarda como almidón para la noche.
-
-Por ejemplo, una hoja al sol produce más oxígeno que una hoja a la sombra, porque recibe más luz para empezar todo el proceso. En resumen, la planta convierte luz, agua y aire en su propio alimento y nos deja el oxígeno que respiramos cada día sin pedir nada a cambio."""
-    assert reply_teaches(reply) is True
-    assert decide_reply("¿cómo funciona la fotosíntesis?", reply).mode == OFFER
-
-
-def test_long_pasted_material_is_not_a_teaching_ask():
-    pasted = "teach me " + "lorem ipsum dolor sit amet " * 40
-    assert decide_request(pasted).mode is None
-
-
-def test_empty_and_missing_text():
-    assert decide_request("").mode is None
-    assert decide_request(None).mode is None
-    assert decide_reply(None, None).mode is None
-
-
-# ── Through a real turn (scripted model) ────────────────────────────────────
-
-from conftest import run_turn, wait_for_turn  # noqa: E402
-from primnox2.chat import turns  # noqa: E402
-from primnox2.study import chat_offers  # noqa: E402
+def call(topic="TCP congestion control", mode="open"):
+    return TOOL.format(topic=topic, mode=mode)
 
 
 def _notices(events, turn_id):
@@ -245,53 +34,159 @@ def _notices(events, turn_id):
             if e["payload"]["code"].startswith("study_")]
 
 
-def test_a_teach_me_turn_emits_study_open_before_the_reply(scripted, events, conversation):
-    scripted(TEACHING_REPLY)
-    tid = run_turn(conversation, "teach me TCP congestion control")
+def _turn_in(conversation_id):
+    return turns.create_turn(conversation_id, "hello")["turn_id"]
+
+
+# ── the topic ───────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("raw, topic", [
+    ("avl rotations", "Avl rotations"),
+    ("  “How a hash table works”.  ", "How a hash table works"),
+    ("TCP congestion control", "TCP congestion control"),
+    ("iPhone battery chemistry", "iPhone battery chemistry"),
+])
+def test_a_topic_is_cleaned_to_a_short_phrase(raw, topic):
+    assert chat_offers.clean_topic(raw) == topic
+
+
+@pytest.mark.parametrize("raw", [None, "", "   ", "it", "This", "...", "??", "stuff"])
+def test_a_topic_with_nothing_teachable_is_refused(raw):
+    assert chat_offers.clean_topic(raw) is None
+
+
+def test_a_long_topic_is_cut_at_a_word():
+    out = chat_offers.clean_topic("word " * 100)
+    assert len(out) <= chat_offers.TOPIC_MAX and not out.endswith(" ")
+
+
+# ── what stays in code ──────────────────────────────────────────────────────
+def test_opening_and_offering_put_a_notice_on_the_turn(events, conversation):
+    tid = _turn_in(conversation)
+    assert chat_offers.open_lesson(conversation, tid, "binary search") == "Binary search"
+    assert chat_offers.offer_lesson(conversation, tid, "merge sort") == "Merge sort"
+    assert _notices(events, tid) == [("study_open", "Binary search"), ("study_offer", "Merge sort")]
+
+
+def test_an_incognito_chat_never_opens_or_offers(events):
+    conv = turns.create_conversation("x", incognito=True)["id"]
+    tid = _turn_in(conv)
+    for fn in (chat_offers.open_lesson, chat_offers.offer_lesson):
+        with pytest.raises(chat_offers.Refused, match="private"):
+            fn(conv, tid, "AVL rotations")
+    assert _notices(events, tid) == []
+
+
+def test_a_code_session_never_opens_or_offers(events):
+    conv = sessions.create(tempfile.mkdtemp())["id"]
+    tid = _turn_in(conv)
+    for fn in (chat_offers.open_lesson, chat_offers.offer_lesson):
+        with pytest.raises(chat_offers.Refused, match="Code session"):
+            fn(conv, tid, "AVL rotations")
+    assert _notices(events, tid) == []
+
+
+def test_a_lesson_with_no_topic_or_no_turn_is_refused(conversation):
+    tid = _turn_in(conversation)
+    with pytest.raises(chat_offers.Refused, match="topic"):
+        chat_offers.open_lesson(conversation, tid, "it")
+    with pytest.raises(chat_offers.Refused, match="no chat turn"):
+        chat_offers.open_lesson(conversation, None, "AVL rotations")
+
+
+def test_a_chat_that_keeps_declining_stops_being_offered_but_can_still_be_taught(events, conversation):
+    for _ in range(chat_offers.DECLINE_LIMIT):
+        chat_offers.declined(conversation)
+    tid = _turn_in(conversation)
+    with pytest.raises(chat_offers.Refused, match="turned down"):
+        chat_offers.offer_lesson(conversation, tid, "AVL rotations")
+    assert chat_offers.open_lesson(conversation, tid, "AVL rotations") == "AVL rotations"
+    assert chat_offers.declines(conversation) == 0, "asking plainly resets the count"
+    chat_offers.offer_lesson(conversation, tid, "Sorting")
+
+
+def test_an_offer_that_is_ignored_counts_as_a_no(conversation):
+    for n in range(chat_offers.DECLINE_LIMIT):
+        chat_offers.offer_lesson(conversation, _turn_in(conversation), f"Topic {n}")
+    assert chat_offers.declines(conversation) == chat_offers.DECLINE_LIMIT
+    with pytest.raises(chat_offers.Refused):
+        chat_offers.offer_lesson(conversation, _turn_in(conversation), "One more")
+    chat_offers.accepted(conversation)
+    chat_offers.offer_lesson(conversation, _turn_in(conversation), "One more")
+
+
+# ── the tool ────────────────────────────────────────────────────────────────
+def _tool(conversation, turn_id, **args):
+    return get("start_lesson").handler(args, ToolContext(turn_id=turn_id, conversation_id=conversation))
+
+
+def test_the_tool_tells_the_model_what_happened(events, conversation):
+    tid = _turn_in(conversation)
+    out = _tool(conversation, tid, topic="AVL rotations")
+    assert out["status"] == "success" and "opening in Study" in out["output"]
+    assert _notices(events, tid) == [("study_open", "AVL rotations")]
+    again = _tool(conversation, tid, topic="Sorting")
+    assert again["status"] == "error" and "already" in again["output"]
+    assert _notices(events, tid) == [("study_open", "AVL rotations")], "one lesson per reply"
+
+
+def test_the_tool_offers_when_asked_to_and_rejects_a_bad_mode(events, conversation):
+    tid = _turn_in(conversation)
+    out = _tool(conversation, tid, topic="Merge sort", mode="offer")
+    assert out["status"] == "success" and "button" in out["output"]
+    assert _notices(events, tid) == [("study_offer", "Merge sort")]
+    assert _tool(conversation, _turn_in(conversation), topic="x", mode="maybe")["status"] == "error"
+
+
+def test_a_refusal_reaches_the_model_as_the_tools_result(events):
+    conv = turns.create_conversation("x", incognito=True)["id"]
+    out = _tool(conv, _turn_in(conv), topic="AVL rotations")
+    assert out["status"] == "error" and "private" in out["output"]
+
+
+def test_the_tool_is_advertised_in_a_chat_and_not_in_a_code_session(conversation):
+    assert "start_lesson" in runtime.system_prompt(conversation_id=conversation)
+    code = sessions.create(tempfile.mkdtemp())["id"]
+    assert "start_lesson" not in runtime.system_prompt(conversation_id=code)
+
+
+# ── through a real turn (scripted model) ────────────────────────────────────
+def test_a_model_that_calls_the_tool_opens_study_before_it_replies(scripted, events, conversation):
+    scripted(call(), "I've opened a lesson on that beside the chat; ask me anything as it plays.")
+    tid = run_turn(conversation, "how does TCP slow down when the network is busy?")
     assert wait_for_turn(tid) == "completed"
     assert _notices(events, tid) == [("study_open", "TCP congestion control")]
-    kinds = events.kinds(tid)
-    assert kinds.index("turn.notice") < kinds.index("token")   # Study opens first
+    reply = turns.get_history(conversation)[-1]["assistant_message"]["text"]
+    assert "opened a lesson" in reply and "<tool" not in reply
 
 
-def test_a_soft_ask_turn_offers_and_three_ignored_offers_stop_it(scripted, events, conversation):
-    scripted(TEACHING_REPLY)
-    q = "how does TCP congestion control work?"
-    offered = []
-    for _ in range(teaching.DECLINE_LIMIT + 1):
-        tid = run_turn(conversation, q)
-        assert wait_for_turn(tid) == "completed"
-        offered.append(bool(_notices(events, tid)))
-    # Three offers ignored in a row, then the fourth turn is left alone.
-    assert offered == [True, True, True, False]
-    chat_offers.accepted(conversation)
-    tid = run_turn(conversation, q)
-    wait_for_turn(tid)
+def test_a_model_that_offers_puts_the_offer_with_the_reply(scripted, events, conversation):
+    scripted(call(mode="offer"), "TCP slows down by halving its window when it sees loss.")
+    tid = run_turn(conversation, "how does TCP slow down?")
+    assert wait_for_turn(tid) == "completed"
     assert _notices(events, tid) == [("study_offer", "TCP congestion control")]
-
-
-def test_the_offer_is_stored_with_the_reply(scripted, events, conversation):
-    scripted(TEACHING_REPLY)
-    tid = run_turn(conversation, "how does TCP congestion control work?")
-    wait_for_turn(tid)
     blocks = [b for t in turns.get_history(conversation) if t["turn_id"] == tid
               for b in (t.get("assistant_message") or {}).get("blocks") or []]
     assert {"type": "notice", "code": "study_offer", "message": "TCP congestion control"} in blocks
 
 
-def test_a_code_session_turn_never_mentions_study(scripted, events):
-    from primnox2.coding import sessions
-    import tempfile
-    conv = sessions.create(tempfile.mkdtemp())["id"]
-    scripted(TEACHING_REPLY)
-    tid = run_turn(conv, "teach me TCP congestion control")
-    wait_for_turn(tid)
+def test_a_model_that_does_not_call_the_tool_gets_no_lesson_however_the_ask_is_worded(scripted, events, conversation):
+    scripted("A mutex is a lock that lets one thread at a time use a shared resource.")
+    tid = run_turn(conversation, "teach me everything about mutexes, step by step")
+    assert wait_for_turn(tid) == "completed"
     assert _notices(events, tid) == []
 
 
-def test_an_incognito_turn_never_mentions_study(scripted, events):
+def test_an_incognito_turn_never_gets_a_lesson_even_if_the_model_asks(scripted, events):
     conv = turns.create_conversation("x", incognito=True)["id"]
-    scripted(TEACHING_REPLY)
+    scripted(call(), "Here is the answer in the chat instead.")
+    tid = run_turn(conv, "teach me TCP congestion control")
+    assert wait_for_turn(tid) == "completed"
+    assert _notices(events, tid) == []
+
+
+def test_a_code_session_turn_never_gets_a_lesson_even_if_the_model_asks(scripted, events):
+    conv = sessions.create(tempfile.mkdtemp())["id"]
+    scripted(call(), "Here is the answer in the session instead.")
     tid = run_turn(conv, "teach me TCP congestion control")
     wait_for_turn(tid)
     assert _notices(events, tid) == []

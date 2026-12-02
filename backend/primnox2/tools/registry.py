@@ -292,6 +292,10 @@ ALWAYS_ADVERTISED = frozenset({
     # so they add no confusion; and only listed while web access is on.
     "web_search",
     "fetch_url",
+    # The model, not a keyword list, decides when a chat becomes a Study lesson
+    # (study/tool.py). Narrowed away with the desktop tools it could never be
+    # chosen on a turn that follows a window being controlled.
+    "start_lesson",
 })
 
 

@@ -167,6 +167,74 @@ def _narration_words_only(*, title: str, level: str, brief: str | None, goal: st
     return [{"role": "system", "content": system}, {"role": "user", "content": "\n\n".join(lines)}]
 
 
+# Several beats in one call: the same task as `narration_messages`, asked once for
+# a run of beats so the instructions and the source pages are sent once instead of
+# once per beat. The reply is checked beat by beat afterwards, and a beat that fails
+# the checks is written again on its own, so the floor is the per-beat pipeline.
+BATCH_SCHEMA = {"type": "object",
+                "properties": {"beats": {"type": "array", "items": NARRATION_SCHEMA}},
+                "required": ["beats"]}
+
+
+def batch_narration_messages(*, title: str, level: str, brief: str | None,
+                             beats: list[dict], sources: list[dict] | None, max_words: int,
+                             can_draw: bool = True, earlier: list[str] | None = None,
+                             computed: bool = False, first: int = 1) -> list[dict]:
+    """`beats` is one dict per beat, in order: goal, steps (computed lines) and
+    drawn (the ids on the board at that beat before any beat of this call adds
+    to it). `first` is the number of the first beat, for the learner's order."""
+    n = len(beats)
+    if can_draw:
+        task = (
+            "You write the captions for consecutive beats of a visual lesson, one entry per beat, "
+            "in order. The drawing is already computed; for each beat say what its steps show and "
+            f"why it happens, in at most {max_words} words, without repeating what an earlier beat "
+            f"said. {_LEVELS.get(level, _LEVELS['beginner'])}\n\n"
+            f"You may add up to two items with short text to a beat, using these shapes: "
+            f"{', '.join(shapes.DRAWABLE)}. Give each a new lower-case id, never reused in this "
+            f"lesson. 'near' may name a drawn id to place it beside. 'connect' and 'highlight' may "
+            f"only use ids drawn at that beat: the ones listed for it, or ones an earlier beat of "
+            f"yours added and did not wipe. The engine's objects (ids like n30, i3, v:a, d:cpu, "
+            f"s:Client) are already drawn: never draw them again as boxes or labels; point at them "
+            f"by id. A {' or '.join(sorted(shapes.TRANSIENT))} is wiped when its beat ends, so use "
+            f"it for a remark about that moment; use a box for something later beats should still "
+            f"show. ")
+    else:
+        task = (
+            "You write the captions for consecutive beats of a visual lesson, one entry per beat, "
+            "in order. The drawing is already made; for each beat say what it adds and why it "
+            f"matters, in at most {max_words} words, without repeating what an earlier beat said. "
+            f"{_LEVELS.get(level, _LEVELS['beginner'])}\n\n"
+            "Don't add drawn items: leave draw and connect empty. You may list drawn ids in "
+            "'highlight' to point at them. ")
+    system = (task + "List any technical term you explain in 'defines'. Cite a source only by "
+              f"quoting its exact words. {NARRATION_LANGUAGE_RULE} Reply with JSON only: "
+              f"{{\"beats\": [...]}} with exactly {n} entries, each with say, draw, connect, "
+              "highlight, sources, defines.")
+    if computed:
+        system += ("\n\nEvery line of working is computed. Explain why each move is made; don't work "
+                   "anything out yourself, and use only the numbers listed below. Never say what a "
+                   "later step will give: the learner is about to predict it. Write maths as plain "
+                   "text, like x² − 4 or 2x = 8, never LaTeX or $ signs.")
+    if brief:
+        system += f"\n\nKeep in mind:\n{brief}"
+    lines = [f"Lesson: {title}", _sources_block(sources)]
+    lines += _earlier_block(earlier)
+    for k, b in enumerate(beats):
+        part = [f"Beat {first + k} of the lesson (entry {k + 1} of {n} in your reply)"]
+        if b.get("goal"):
+            part.append(f"Teaches: {b['goal']}")
+        if b.get("steps"):
+            label = "What the drawing shows in this beat (computed)" if can_draw \
+                else "What the drawing adds in this beat"
+            part.append(label + ":\n- " + "\n- ".join(b["steps"]))
+        drawn = b.get("drawn") or []
+        part.append(("Drawn ids you can refer to: " if can_draw else "Drawn ids you can highlight: ")
+                    + (", ".join(drawn) if drawn else "none yet"))
+        lines.append("\n".join(part))
+    return [{"role": "system", "content": system}, {"role": "user", "content": "\n\n".join(lines)}]
+
+
 def _earlier_block(earlier: list[str] | None, keep: int = 3) -> list[str]:
     """The last few captions, so a beat says something new instead of
     introducing the lesson again."""

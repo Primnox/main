@@ -55,7 +55,10 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 # so existing databases get it here; fresh ones get it from schema.sql.
 # v16 adds `drift_checks` (cognition/drift.py): one row per check per attempt at a
 # reply. A pure table addition, so no migration function.
-SCHEMA_VERSION = 17
+# v18 adds `artifact_folders`, `artifact_filing` and `artifact_memory_links`
+# (artifacts/): folders for the Library's artifacts, and links from them to
+# memories. Pure table additions, so no migration function.
+SCHEMA_VERSION = 18
 
 _local = threading.local()
 _db_path: Path | None = None

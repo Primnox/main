@@ -55,7 +55,7 @@ const Book = bundleIcon(Book24Filled, Book24Regular);
 const BrainCircuit = bundleIcon(BrainCircuit24Filled, BrainCircuit24Regular);
 const Code = bundleIcon(Code24Filled, Code24Regular);
 
-export type RailView = 'chats' | 'code' | 'projects' | 'study' | 'memory' | 'notes' | 'calendar' | 'library';
+export type RailView = 'chats' | 'code' | 'projects' | 'study' | 'memory' | 'notes' | 'calendar' | 'library' | 'artifacts';
 
 /* Two places, no headings. Seven destinations under two headings was most
  * of the rail and pushed the chats down; the user cut it (2026-11-25). Study
@@ -68,7 +68,7 @@ const PLACES: { view: RailView; label: string; icon: React.ReactElement }[] = [
 ];
 
 /** The views that live inside Library, so the rail shows Library while you are in one. */
-export const LIBRARY_VIEWS: ReadonlySet<RailView> = new Set<RailView>(['library', 'notes', 'projects', 'calendar', 'study']);
+export const LIBRARY_VIEWS: ReadonlySet<RailView> = new Set<RailView>(['library', 'notes', 'projects', 'calendar', 'artifacts', 'study']);
 const railValue = (view: RailView): RailView => (LIBRARY_VIEWS.has(view) ? 'library' : view);
 
 const useStyles = makeStyles({

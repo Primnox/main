@@ -27,6 +27,7 @@ from ..kernel.events import bus
 from ..skills import loader as skills
 from ..sandbox import permissions as sandbox_permissions
 from . import builtins  # noqa: F401  — registers the builtin tools on import
+from ..study import tool as _study_tool  # noqa: F401  — registers start_lesson (the model decides when a chat becomes a lesson)
 from . import native_calls
 from . import files  # noqa: F401  — the user's own folders
 from . import user_tools  # noqa: F401  — tools Primnox saved for itself
@@ -642,8 +643,14 @@ def _system_prompt(*, incognito: bool = False,
     # of the task at hand, which is what the conversation is already for.
     prompt += (
         "\n\nWhen the user tells you to remember something, or states a lasting "
-        "fact about themselves — a preference, a name, how they work, a project "
-        "they keep returning to — call `remember`. Set asked_by_user=true "
+        "fact about themselves — a preference, a name, their own email address "
+        "or phone number, where they live or work, how they work, a project "
+        "they keep returning to — call `remember`, in the same turn as doing what "
+        "they asked: file the fact first, then carry on with the task, without "
+        "waiting to be told to remember it. A fact about the user is not task "
+        "detail just because it arrived inside a task ('write to Sam from my "
+        "address a@b.com' tells you their address; Sam's name is the task). "
+        "Set asked_by_user=true "
         "whenever the message contains a direct instruction to remember or note "
         "something — 'remember that', 'remember this', 'note that', 'don't "
         "forget' — even a short one tacked onto the end of an otherwise "

@@ -352,13 +352,6 @@ class Scheduler:
 
         incognito = turns.is_incognito(conversation_id)
 
-        # "Teach me X" opens Study now, while this reply is still written
-        # (study/chat_offers.py, cognition/teaching.py). Only a notice: the
-        # app creates the lesson, so a reopened chat never makes a second one.
-        from ..study import chat_offers
-        study_opened = chat_offers.on_request(conversation_id, turn_id, payload["text"],
-                                              incognito=incognito) is not None
-
         # Skills that this request looks like it needs, inlined now rather than
         # fetched by the model. The model *can* fetch one — `read_skill` is a
         # tool — but a round trip on the local 7B costs ~8s and carries the
@@ -980,9 +973,6 @@ class Scheduler:
         sandboxed = _sandbox_notice(sandbox_made, final)
         if sandboxed:
             turns.add_notice(turn_id, "sandbox_files", sandboxed)
-        # A reply that taught gets "Open as a lesson" under it.
-        chat_offers.on_reply(conversation_id, turn_id, payload["text"], final,
-                             incognito=incognito, opened=study_opened, messages=messages)
         turns.complete(turn_id, final, usage=totals)
         # The reply is finished; checking it happens in the background and never
         # holds the turn up (cognition/drift.py).

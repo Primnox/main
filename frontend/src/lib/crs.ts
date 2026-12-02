@@ -743,6 +743,44 @@ export type MemoryList = {
   categories: string[];
 };
 
+/* ── Artifacts (backend/primnox2/artifacts/) ──────────────────────────────
+   What Primnox made for you: a workspace (document, page, app) or a Study
+   lesson. The Library files them in folders and links them to memories. */
+export type ArtifactFolder = {
+  id: string;
+  name: string;
+  parent_id: string | null;
+  created_at: number;
+  updated_at: number;
+  /** Artifacts directly in this folder that still exist. */
+  count: number;
+};
+
+export type ArtifactRow = {
+  /** `ws_…` for a workspace, `ls_…` for a lesson. */
+  id: string;
+  /** `lesson`, or a workspace kind: react, python, node, markdown, html, notebook, doc, shell. */
+  kind: string;
+  title: string;
+  /** A lesson's generation status; null for a workspace. */
+  status: string | null;
+  created_at: number;
+  updated_at: number;
+  folder_id: string | null;
+  memory_count: number;
+};
+
+export type ArtifactMemory = {
+  id: string;
+  text: string;
+  category: string | null;
+  created_at: number;
+  /** `lesson`: a memory a prediction in that lesson filed about the learner. */
+  source: 'user' | 'lesson';
+};
+
+export type ArtifactDetail = ArtifactRow & { memories: ArtifactMemory[] };
+
 /** A row of GET /workspaces — documents authored in a conversation. */
 export type WorkspaceRow = {
   id: string;
@@ -1460,6 +1498,38 @@ export const api = {
     fetch(`${API}/chat-offers/${encodeURIComponent(conversationId)}/accept`, { method: 'POST' }).then(json),
   declineChatOffer: (conversationId: string): Promise<{ declines: number }> =>
     fetch(`${API}/chat-offers/${encodeURIComponent(conversationId)}/decline`, { method: 'POST' }).then(json),
+  /* ── Artifacts: the Library's list, folders, and links to memories ────── */
+  artifacts: (params: { folder?: string; kind?: string; q?: string } = {}): Promise<{ artifacts: ArtifactRow[]; folders: ArtifactFolder[] }> => {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) if (v) qs.set(k, v);
+    return fetch(`${API}/artifacts${qs.size ? `?${qs}` : ''}`).then(json);
+  },
+  artifact: (id: string): Promise<ArtifactDetail> =>
+    fetch(`${API}/artifacts/${encodeURIComponent(id)}`).then(json),
+  fileArtifact: (id: string, folderId: string | null): Promise<{ artifact_id: string; folder_id: string | null }> =>
+    fetch(`${API}/artifacts/${encodeURIComponent(id)}/folder`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ folder_id: folderId }),
+    }).then(json),
+  createArtifactFolder: (name: string, parentId: string | null = null): Promise<ArtifactFolder> =>
+    fetch(`${API}/artifact-folders`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, parent_id: parentId }),
+    }).then(json),
+  /* Rename and/or move a folder; `parent_id: null` moves it to the top. Only the keys given change. */
+  updateArtifactFolder: (id: string, patch: { name?: string; parent_id?: string | null }): Promise<ArtifactFolder> =>
+    fetch(`${API}/artifact-folders/${encodeURIComponent(id)}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch),
+    }).then(json),
+  deleteArtifactFolder: (id: string): Promise<{ deleted: string; unfiled: number }> =>
+    fetch(`${API}/artifact-folders/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+  linkArtifactMemory: (id: string, memoryId: string): Promise<{ artifact_id: string; memory_id: string }> =>
+    fetch(`${API}/artifacts/${encodeURIComponent(id)}/memories`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ memory_id: memoryId }),
+    }).then(json),
+  unlinkArtifactMemory: (id: string, memoryId: string): Promise<{ removed: number }> =>
+    fetch(`${API}/artifacts/${encodeURIComponent(id)}/memories/${encodeURIComponent(memoryId)}`, { method: 'DELETE' }).then(json),
+  memoryArtifacts: (memoryId: string): Promise<{ artifacts: (ArtifactRow & { source: 'user' | 'lesson' })[] }> =>
+    fetch(`${API}/memories/${encodeURIComponent(memoryId)}/artifacts`).then(json),
+
   lesson: (id: string): Promise<LessonDetail> =>
     fetch(`${API}/lessons/${encodeURIComponent(id)}`).then(json),
   setLessonStep: (id: string, step: number): Promise<LessonDetail> =>

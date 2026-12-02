@@ -28,6 +28,7 @@ import { MemoryView } from './views/MemoryView';
 import { NotesView } from './views/NotesView';
 import { CalendarView } from './views/CalendarView';
 import { LibraryView } from './views/LibraryView';
+import { ArtifactsView } from './views/ArtifactsView';
 import { StudyView } from './views/StudyView';
 import { SettingsView, type SettingsTab } from './views/SettingsView';
 import { useWindowWidth } from './useWidth';
@@ -49,14 +50,16 @@ const RAIL_ICONS_MIN = 600;
 /* How much of a chat's title an error heading quotes. */
 const OPEN_ERROR_TITLE_MAX = 48;
 
-/* Library's tabs. Lessons is Study: it opens by itself from a chat, and its
-   lessons are kept here with everything else. */
+/* Library's tabs. Artifacts is what Primnox made for you, and Study sits under
+   it: a lesson is an artifact of kind "lesson". Study itself is still its own
+   screen (it opens by itself from a chat, and from an artifact), but it is no
+   longer a tab of its own. */
 const LIBRARY_TABS: { view: RailView; label: string }[] = [
   { view: 'library', label: 'Files' },
   { view: 'notes', label: 'Notes' },
   { view: 'projects', label: 'Projects' },
   { view: 'calendar', label: 'Calendar' },
-  { view: 'study', label: 'Lessons' },
+  { view: 'artifacts', label: 'Artifacts' },
 ];
 
 function LibraryTabs({ active, onSelect }: { active: RailView; onSelect: (view: RailView) => void }) {
@@ -85,6 +88,7 @@ const VIEW_TITLES: Record<RailView, string> = {
   notes: 'Notes',
   calendar: 'Calendar',
   library: 'Library',
+  artifacts: 'Artifacts',
 };
 import { AccountGate } from './account/AccountGate';
 import { UpdateButton } from './updates/UpdateButton';
@@ -359,6 +363,13 @@ function Shell() {
     navigate('study');
   };
 
+  // A lesson picked from the Library's Artifacts: Study opens that very lesson.
+  const [studyLessonId, setStudyLessonId] = useState<string | null>(null);
+  const openLessonById = (id: string) => {
+    setStudyLessonId(id);
+    navigate('study');
+  };
+
   // "Teach me X" in a chat opens Study straight away; the reply goes on being
   // written in the chat behind it. Once per turn, and only from the live event.
   useEffect(() => {
@@ -582,6 +593,7 @@ function Shell() {
                 />
               )}
               {activeView === 'library' && <LibraryView />}
+              {activeView === 'artifacts' && <ArtifactsView onOpenLesson={openLessonById} />}
               {/* Where the title bar would have held it (FluentTitleBar). */}
               {activeView === 'study' && !IN_APP && studyTitle && <div className={styles.studyBar}>{studyTitle}</div>}
               {activeView === 'study' && <StudyView
@@ -591,6 +603,8 @@ function Shell() {
                   homeSignal={studyHome}
                   startTopic={studyTopic}
                   onStartTopicUsed={() => setStudyTopic(null)}
+                  startLessonId={studyLessonId}
+                  onStartLessonUsed={() => setStudyLessonId(null)}
                 />}
             </>
           )}

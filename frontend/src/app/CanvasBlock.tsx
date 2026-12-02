@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Body1Strong,
   Button,
@@ -11,16 +11,19 @@ import {
   MenuTrigger,
   MessageBar,
   MessageBarBody,
+  Tab,
+  TabList,
   Tooltip,
   makeStyles,
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
+import { GooSpinner, buildPreview, previewEntry } from '@primnox/ui';
 import { ArrowCounterclockwiseRegular, ArrowDownloadRegular, DocumentTextRegular, OpenRegular } from '@fluentui/react-icons';
 import { api } from '../lib/crs';
 import { CompareVersionsDialog } from './CompareVersionsDialog';
 import { MarkdownMessage } from './MarkdownMessage';
+import { PreviewPane } from './PreviewPane';
 
 interface Workspace {
   id: string;
@@ -72,6 +75,11 @@ const useStyles = makeStyles({
     whiteSpace: 'pre-wrap',
   },
   loading: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, padding: tokens.spacingHorizontalM },
+  /* A running page owns its own scrolling, so its box has a height of its own. */
+  preview: { height: '420px' },
+  previewFill: { height: 'auto', flex: 1, minHeight: 0 },
+  files: { padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`, borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}` },
+  note: { display: 'block', padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`, color: tokens.colorNeutralForeground3, borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}` },
 });
 
 /* A document the model authored, rendered in the turn that produced it.
@@ -141,8 +149,18 @@ export function CanvasBlock({
     }
   };
 
-  const path = ws ? Object.keys(ws.files ?? {})[0] : undefined;
+  /* Which file the code view shows, and whether the page runs or its source is
+     shown. A page the artifact can run starts running; the choice is kept while
+     versions are stepped through, and a different artifact starts fresh. */
+  const [pick, setPick] = useState<string | null>(null);
+  const [mode, setMode] = useState<'preview' | 'code' | null>(null);
+  useEffect(() => { setPick(null); setMode(null); }, [id]);
+  const names = ws ? Object.keys(ws.files ?? {}) : [];
+  const path = ws ? (pick && names.includes(pick) ? pick : names[0]) : undefined;
   const content = ws && path ? ws.files[path] : '';
+  const preview = useMemo(() => (ws ? buildPreview(ws.files ?? {}) : null), [ws]);
+  const hasPage = !!ws && previewEntry(ws.files ?? {}) !== null;
+  const showPreview = !!preview && preview.ok && mode !== 'code';
   const versions = ws?.versions ?? [];
   const latest = ws?.current_version ?? version;
   const shown = ws?.version ?? version;
@@ -167,9 +185,16 @@ export function CanvasBlock({
         <DocumentTextRegular />
         <Body1Strong className={styles.title}>{ws?.title ?? title}</Body1Strong>
         <Caption1 className={styles.meta}>
-          {path ?? ws?.kind ?? ''} · v{shown}
+          {showPreview ? 'preview' : (path ?? ws?.kind ?? '')}{shown > 0 ? ` · v${shown}` : ''}
           {pinned && latest > shown ? ` · latest is v${latest}` : ''}
         </Caption1>
+        {preview && preview.ok && (
+          <TabList size="small" selectedValue={showPreview ? 'preview' : 'code'}
+            onTabSelect={(_, d) => setMode(d.value as 'preview' | 'code')} aria-label="View">
+            <Tab value="preview">Preview</Tab>
+            <Tab value="code">Code</Tab>
+          </TabList>
+        )}
         {ws && (
           <Tooltip content="Download" relationship="label">
             <Button appearance="subtle" size="small" icon={<ArrowDownloadRegular />} onClick={download} aria-label={`Download ${ws.title}`} />
@@ -213,17 +238,41 @@ export function CanvasBlock({
           <Caption1>Opening…</Caption1>
         </div>
       ) : (
-        ws && (
-          <div className={mergeClasses(styles.body, fill && styles.bodyFill)}>
-            {isProse(path, ws.kind) ? (
-              <MarkdownMessage text={content} />
-            ) : (
-              <pre className={styles.pre}>
-                <code>{content}</code>
-              </pre>
-            )}
+        ws && (showPreview && preview && preview.ok ? (
+          <div className={mergeClasses(styles.preview, fill && styles.previewFill)}>
+            <PreviewPane title={ws.title} preview={preview} />
           </div>
-        )
+        ) : (
+          <>
+            {preview && !preview.ok && hasPage && (
+              <Caption1 className={styles.note}>
+                {preview.reason === 'too-large'
+                  ? 'This page is too large to preview, so it is shown as code.'
+                  : 'This page is empty.'}
+              </Caption1>
+            )}
+            {ws.kind === 'react' && !hasPage && (
+              <Caption1 className={styles.note}>
+                React source: Primnox can&apos;t build it, so it is shown as code. Ask for an HTML version to see it run here.
+              </Caption1>
+            )}
+            {names.length > 1 && (
+              <TabList className={styles.files} size="small" selectedValue={path} aria-label="Files"
+                onTabSelect={(_, d) => setPick(String(d.value))}>
+                {names.map((n) => <Tab key={n} value={n}>{n}</Tab>)}
+              </TabList>
+            )}
+            <div className={mergeClasses(styles.body, fill && styles.bodyFill)}>
+              {isProse(path, ws.kind) ? (
+                <MarkdownMessage text={content} />
+              ) : (
+                <pre className={styles.pre}>
+                  <code>{content}</code>
+                </pre>
+              )}
+            </div>
+          </>
+        ))
       )}
       <CompareVersionsDialog
         workspaceId={id}

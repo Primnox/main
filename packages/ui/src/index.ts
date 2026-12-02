@@ -72,6 +72,12 @@ export * from './lib/on-device';
 export * from './lib/files';
 export { AssetChips, ComputerTimeline, ExecutionRun, PlanNote, Reasoning, ToolCallRow } from './components/FluentProcessBlocks';
 export * from './lib/line-diff';
+// Only what the app uses to run a page: the builder, and the rule for what the
+// frame may say back. The policy and limits stay inside the package.
+export { buildPreview, previewEntry } from './lib/preview';
+export type { PreviewOk, PreviewResult } from './lib/preview';
+export { noteFrom, usePreviewMessages } from './lib/usePreviewMessages';
+export type { PreviewNote } from './lib/usePreviewMessages';
 
 // ── Study ───────────────────────────────────────────────────────────────────
 export * from './study';

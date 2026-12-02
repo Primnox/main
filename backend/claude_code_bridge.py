@@ -205,7 +205,15 @@ def _fail(status: int, detail: str):
 
 
 async def _run(model: str, system: str, prompt: str) -> str:
-    args = [_cli(), "-p", "--model", model, "--output-format", "json", "--tools", ""]
+    # Lean on purpose: no skills, MCP servers, settings or project files, and no
+    # session saved under ~/.claude. A plain `claude -p` carried about 28k tokens of
+    # its own setup on every call (measured: 12.6k cached on first use, 15k read
+    # after) against about 1.1k for this, and that setup is billed to the account
+    # the CLI is signed in to. The reply needs none of it: Primnox supplies the
+    # system prompt and runs the tools.
+    args = [_cli(), "-p", "--model", model, "--output-format", "json", "--tools", "",
+            "--disable-slash-commands", "--strict-mcp-config", "--setting-sources", "",
+            "--no-session-persistence"]
     # Primnox's system prompts with tools and skills run well past Windows'
     # 32K command-line limit, so the prompt goes through a file, never argv.
     sys_file = None

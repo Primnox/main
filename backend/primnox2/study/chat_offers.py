@@ -1,28 +1,60 @@
-"""Study, reached from a chat: the trigger `cognition/teaching.py` decides, and
-this keeps track of how its offers went.
+"""Study, reached from a chat: whoever decides calls `open_lesson` or `offer_lesson`,
+and this keeps track of how its offers went.
 
-A turn that asked plainly to be taught gets a `study_open` notice before the
-model starts; the app opens Study on it. A turn whose reply taught gets a
-`study_offer` notice after it; the app puts "Open as a lesson" under the reply.
-Either notice's message is the lesson topic. They are ordinary turn notices,
-so they are stored with the reply and come back when the chat is reopened.
+WHO DECIDES is not in this file, on purpose. Today it is the model running the
+chat: it has a `start_lesson` tool (study/tool.py), and calling it is the
+decision, made with the whole conversation in view rather than from keywords.
+A separate decider can replace that without touching anything else, by calling
+the same two functions.
 
-Declines are counted per chat, so a person who keeps saying no stops being
-asked. Accepting, or asking plainly, resets the count.
+`open_lesson` puts a `study_open` notice on the turn; the app opens Study on it
+with the lesson building while the chat reply is written. `offer_lesson` puts a
+`study_offer` notice there; the app shows "Open as a lesson" under the reply.
+Either notice's message is the lesson topic. They are ordinary turn notices, so
+they are stored with the reply and come back when the chat is reopened, and a
+reopened chat never opens Study again.
+
+What stays in code whoever decides, because it is a promise to the person and
+not a judgement: nothing in an incognito chat or a Code session, and a chat in
+which three offers in a row were turned down (or ignored) stops offering. Asking
+plainly still opens. Accepting, or asking plainly, resets the count.
 """
 from __future__ import annotations
 
 import logging
+import re
 import time
 
 from ..chat import turns
-from ..cognition import teaching
 from ..storage import db
 
 log = logging.getLogger(__name__)
 
 OPEN_CODE = "study_open"
 OFFER_CODE = "study_offer"
+
+# Offers turned down (or ignored) in a row before a chat stops offering.
+DECLINE_LIMIT = 3
+TOPIC_MAX = 120
+
+# What a topic can't be: a bare pronoun means the model had nothing to name.
+_PRONOUN_ONLY = {"it", "this", "that", "these", "those", "them", "something", "anything", "stuff"}
+
+
+class Refused(Exception):
+    """The lesson can't be opened here; the message says why, to the model."""
+
+
+def clean_topic(raw: str | None) -> str | None:
+    """A lesson topic as a short phrase, or None when nothing teachable is left."""
+    if not raw:
+        return None
+    t = " ".join(str(raw).split()).strip(" \t\"'“”‘’`.,:;!?()[]")
+    if not t or t.lower() in _PRONOUN_ONLY or not re.search(r"\w", t):
+        return None
+    if len(t) > TOPIC_MAX:
+        t = t[:TOPIC_MAX].rsplit(" ", 1)[0]
+    return t[:1].upper() + t[1:] if t[:1].islower() and not re.match(r"[a-z]+[A-Z]", t) else t
 
 
 def _now() -> int:
@@ -79,51 +111,36 @@ def _is_code_session(conversation_id: str) -> bool:
         return False
 
 
-def _recent_texts(messages: list) -> list[str]:
-    out: list[str] = []
-    for m in messages[-7:-1]:
-        if not isinstance(m, dict) or m.get("role") not in ("user", "assistant"):
-            continue
-        content = m.get("content")
-        if isinstance(content, str):
-            out.append(content)
-    return out
+def _check(conversation_id: str | None, turn_id: str | None, topic: str | None) -> str:
+    """The cleaned topic, or `Refused` with a reason the model can act on."""
+    if not conversation_id or not turn_id:
+        raise Refused("There is no chat turn to open a lesson from.")
+    if turns.is_incognito(conversation_id):
+        raise Refused("This chat is private, so lessons aren't offered here. Answer in the chat.")
+    if _is_code_session(conversation_id):
+        raise Refused("Lessons aren't available in a Code session. Answer in the chat.")
+    cleaned = clean_topic(topic)
+    if cleaned is None:
+        raise Refused("Name the topic in a few words, like “AVL rotations”.")
+    return cleaned
 
 
-def on_request(conversation_id: str, turn_id: str, user_text: str, *, incognito: bool) -> str | None:
-    """Before the model runs. Emits `study_open` and returns the topic when the
-    person asked plainly to be taught. Never raises: a chat must not fail
-    because of a Study hint."""
-    try:
-        d = teaching.decide_request(user_text, incognito=incognito,
-                                    code_session=_is_code_session(conversation_id))
-        if d.mode != teaching.OPEN or not d.topic:
-            return None
-        turns.add_notice(turn_id, OPEN_CODE, d.topic)
-        accepted(conversation_id)
-        return d.topic
-    except Exception:
-        log.exception("study trigger failed on request for turn %s", turn_id)
-        return None
+def open_lesson(conversation_id: str | None, turn_id: str | None, topic: str | None) -> str:
+    """Open Study on `topic` beside the chat. Returns the cleaned topic, or raises
+    `Refused`. Asking plainly resets the decline count."""
+    cleaned = _check(conversation_id, turn_id, topic)
+    turns.add_notice(turn_id, OPEN_CODE, cleaned)
+    accepted(conversation_id)
+    return cleaned
 
 
-def on_reply(conversation_id: str, turn_id: str, user_text: str, reply: str, *,
-             incognito: bool, opened: bool, messages: list | None = None) -> str | None:
-    """After the reply, before the turn completes. Emits `study_offer` and
-    returns the topic when the reply taught. Never raises."""
-    try:
-        if incognito:
-            return None
-        d = teaching.decide_reply(
-            user_text, reply, incognito=incognito,
-            code_session=_is_code_session(conversation_id),
-            declines=declines(conversation_id), opened=opened,
-            coding_chat=teaching.is_coding_chat(_recent_texts(messages or [])))
-        if d.mode != teaching.OFFER or not d.topic:
-            return None
-        turns.add_notice(turn_id, OFFER_CODE, d.topic)
-        _offered(conversation_id, turn_id)
-        return d.topic
-    except Exception:
-        log.exception("study trigger failed on reply for turn %s", turn_id)
-        return None
+def offer_lesson(conversation_id: str | None, turn_id: str | None, topic: str | None) -> str:
+    """Put "Open as a lesson" under the reply. Returns the cleaned topic, or raises
+    `Refused`, also when this chat has turned down `DECLINE_LIMIT` offers in a row."""
+    cleaned = _check(conversation_id, turn_id, topic)
+    if declines(conversation_id) >= DECLINE_LIMIT:
+        raise Refused("This person has turned down lessons here several times. Don't offer another; "
+                      "just answer in the chat. If they ask to be taught, open one.")
+    turns.add_notice(turn_id, OFFER_CODE, cleaned)
+    _offered(conversation_id, turn_id)
+    return cleaned

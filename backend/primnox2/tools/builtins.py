@@ -1116,7 +1116,8 @@ register(ToolSpec(
                  "shows in Notes, where they can open it later."),
     parameters={
         "kind": {"type": "string", "required": True,
-                 "description": "react | python | node | markdown | html | notebook | doc | shell"},
+                 "description": "react | python | node | markdown | html | notebook | doc | shell. "
+                                "html is shown running in a sandbox; the rest are stored as text."},
         "title": {"type": "string", "required": True, "description": "A short name."},
         "files": {"type": "object", "required": True,
                   "description": 'JSON object mapping path to file content.'},

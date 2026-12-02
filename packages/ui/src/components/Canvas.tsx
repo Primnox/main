@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ChevronRight, FileText, History, Loader2, Maximize2, RotateCcw, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ChevronRight, Code, Eye, FileText, History, Loader2, Maximize2, RotateCcw, X } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useHost } from '../host';
 import { MD } from '../lib/md';
+import { buildPreview, previewEntry } from '../lib/preview';
 import { CopyButton } from './CopyButton';
+import { PreviewFrame } from './PreviewFrame';
 import { Reveal } from './Reveal';
 
 /* Whether this file is prose to be READ or source to be looked at.
@@ -90,7 +92,10 @@ export function Canvas({
   const load = useCallback(async (version?: number) => {
     setError(null);
     try {
-      const data = await host.workspace(id, version) as Workspace;
+      const data = await host.workspace(id, version) as Workspace | undefined;
+      // A host with no backend behind it answers with nothing (noopHost does),
+      // and a viewer that read `.files` off that crashed the whole screen.
+      if (!data || typeof data.files !== 'object' || data.files === null) throw new Error('no document');
       setWs(data);
       setPath(prev => (prev && data.files[prev] ? prev : Object.keys(data.files)[0] ?? null));
     } catch {
@@ -128,6 +133,20 @@ export function Canvas({
   const files = ws ? Object.keys(ws.files) : [];
   const body = ws && path ? ws.files[path] ?? '' : '';
   const behind = !!ws && ws.version !== ws.current_version;
+
+  /* A page the artifact can run is shown running; the source is one click away.
+     Chosen once per artifact: a person who switched to Code stays on Code while
+     they step through its versions, and a different artifact starts on Preview. */
+  const [mode, setMode] = useState<'preview' | 'code' | null>(null);
+  useEffect(() => { setMode(null); }, [id]);
+  const preview = useMemo(() => (ws ? buildPreview(ws.files) : null), [ws]);
+  const hasPage = !!ws && previewEntry(ws.files) !== null;
+  const showPreview = !!preview && preview.ok && mode !== 'code';
+  const previewNote = preview && !preview.ok && hasPage
+    ? (preview.reason === 'too-large'
+        ? 'This page is too large to preview, so it is shown as code.'
+        : 'This page is empty.')
+    : null;
 
   const Root: any = inline ? 'section' : 'aside';
   const name = ws?.title ?? title ?? 'Document';
@@ -179,6 +198,28 @@ export function Canvas({
             skimmed. */}
         {open && ws && (
           <>
+            {preview && preview.ok && (
+              <div role="group" aria-label="View" className="flex rounded-md bg-on-surface/[0.05] p-0.5">
+                {([['preview', 'Preview', Eye], ['code', 'Code', Code]] as const).map(([value, label, Icon]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setMode(value)}
+                    aria-pressed={showPreview ? value === 'preview' : value === 'code'}
+                    className={[
+                      'flex items-center gap-1 rounded px-2 py-0.5 text-[10px] outline-none transition-colors',
+                      'focus-visible:ring-2 focus-visible:ring-dr-fix/60',
+                      (showPreview ? value === 'preview' : value === 'code')
+                        ? 'bg-on-surface/[0.12] text-on-surface'
+                        : 'text-on-surface/60 hover:text-on-surface',
+                    ].join(' ')}
+                  >
+                    <Icon size={10} aria-hidden="true" />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
             <button
               type="button"
               onClick={() => setShowVersions(v => !v)}
@@ -269,7 +310,7 @@ export function Canvas({
         </ul>
       )}
 
-      {open && files.length > 1 && (
+      {open && files.length > 1 && !showPreview && (
         <div className="flex gap-1 overflow-x-auto border-b border-dr-rule px-3 py-1.5">
           {files.map(f => (
             <button
@@ -295,11 +336,26 @@ export function Canvas({
           not push the rest of the conversation off the screen. The panel owns
           the full height it was given. */}
       <Reveal open={open}>
+      {showPreview && preview && preview.ok ? (
+        /* The frame owns its own scrolling, so the box is a fixed height inline
+           and the full height of the panel otherwise. */
+        <div className={inline ? 'h-[26rem]' : 'min-h-0 flex-1'}>
+          <PreviewFrame title={name} preview={preview} />
+        </div>
+      ) : (
       <div className={
         inline
           ? 'max-h-[26rem] overflow-y-auto custom-scrollbar'
           : 'min-h-0 flex-1 overflow-y-auto custom-scrollbar'
       }>
+        {previewNote && (
+          <p className="border-b border-dr-rule px-3 py-2 text-[11px] text-on-surface/60">{previewNote}</p>
+        )}
+        {ws && ws.kind === 'react' && !hasPage && (
+          <p className="border-b border-dr-rule px-3 py-2 text-[11px] text-on-surface/60">
+            React source: Primnox can't build it, so it is shown as code. Ask for an HTML version to see it run here.
+          </p>
+        )}
         {!ws && !error && (
           <p className="px-3 py-5 text-[12px] text-on-surface/55">Opening…</p>
         )}
@@ -325,6 +381,7 @@ export function Canvas({
           )
         )}
       </div>
+      )}
       </Reveal>
     </Root>
   );
