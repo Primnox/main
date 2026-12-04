@@ -38,7 +38,10 @@ MX = 560 - 24.4 * S          # the mark's box, left edge
 MY = GROUND - 45.4 * S       # top edge, so panel A's foot sits on the ground
 TOWER = 1060
 JIB = 70
-BLOCK_X = W - 410  # title block, bottom right; the ground stops short of it
+BLOCK_X = W - 470  # title block, bottom right; the ground stops short of it
+# On a phone the page shows only this part of the sheet: the two panels, the
+# hook and the crew. The page script swaps it in as the viewBox.
+CROP = (330, 34, 600, 810)
 
 
 def X(u: float) -> float:
@@ -122,7 +125,7 @@ def callout(sh: Sheet, x1, y1, x2, y2, lines: list[str], anchor="start", d=2.2) 
     sh.path(f"M{f(x1)} {f(y1)} L{f(x2)} {f(y2)} L{f(elbow)} {f(y2)}", "l leader", d)
     tx = elbow - 8 if anchor == "end" else elbow + 8
     for i, s in enumerate(lines):
-        sh.add(f'<text class="note fade{" strong" if i == 0 else ""}" x="{f(tx)}" y="{f(y2 + 5 + i * 20)}" text-anchor="{anchor}" style="--d:{d + 0.2}s">{s}</text>')
+        sh.add(f'<text class="note fade{" strong" if i == 0 else ""}" x="{f(tx)}" y="{f(y2 + 8 + i * 29)}" text-anchor="{anchor}" style="--d:{d + 0.2}s">{s}</text>')
 
 
 def draw(stage: int) -> str:
@@ -132,7 +135,7 @@ def draw(stage: int) -> str:
     filled = {1: 0, 2: 0, 3: 0, 4: 0.5, 5: 1}[stage]
     crane = stage <= 4
 
-    sh.add(f'<svg class="sheet" viewBox="0 0 {W} {H}" role="img" aria-labelledby="sheet-t sheet-d" xmlns="http://www.w3.org/2000/svg">')
+    sh.add(f'<svg class="sheet" viewBox="0 0 {W} {H}" data-crop="{" ".join(map(str, CROP))}" role="img" aria-labelledby="sheet-t sheet-d" xmlns="http://www.w3.org/2000/svg">')
     sh.add(f'<title id="sheet-t">Construction drawing, sheet {stage} of 5: {STAGES[stage].lower()}</title>')
     desc = {
         1: "Foundations and scaffolding are going in where the two panels of the Primnox mark will stand.",
@@ -150,9 +153,10 @@ def draw(stage: int) -> str:
            '<pattern id="earth" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="14" class="hatch"/></pattern>'
            '</defs>')
 
-    # paper
-    sh.add(f'<rect class="fade paper" width="{W}" height="{H}" fill="url(#grid)" style="--d:0s"/>')
-    sh.add(f'<rect class="fade paper" width="{W}" height="{H}" fill="url(#grid-major)" style="--d:0s"/>')
+    # paper; it runs past the sheet's edges so a short, wide window shows more
+    # paper either side instead of empty bands
+    for pat in ("grid", "grid-major"):
+        sh.add(f'<rect class="fade paper" x="{-W}" y="{-H}" width="{3 * W}" height="{3 * H}" fill="url(#{pat})" style="--d:0s"/>')
 
     # ground and the earth under it
     sh.line(40, GROUND, BLOCK_X - 24, GROUND, "l strong", 0.1)
@@ -274,25 +278,27 @@ def draw(stage: int) -> str:
     scale_figure(sh, 72, GROUND, 46, role="idle", d=2.15)
 
     # notes
+    sh.add('<g class="notes">')
     if p1_built:
         state = "Laid and set" if p1_built >= 1 else "Half built"
         callout(sh, X(12.8), Y(30), 250, Y(25), ["Panel A, stone", state], anchor="end", d=2.3)
     if lift:
-        callout(sh, X(36), Y(14) - lift, X(36) + 110, Y(14) - lift - 40, ["Panel B, glass", "Being lowered into its seat"], d=2.5)
+        callout(sh, X(36), Y(14) - lift, X(36) + 110, Y(14) - lift - 40, ["Panel B, glass", "Being lowered", "into its seat"], d=2.5)
         callout(sh, X(36), Y(22), X(36) + 150, Y(20), ["Its seat"], d=2.6)
     elif stage >= 4:
         callout(sh, X(36), Y(14), X(36) + 110, Y(10), ["Panel B, glass", "In place, filling with colour" if stage == 4 else "Filled"], d=2.5)
+    sh.add("</g>")
 
     # title block
-    bx, by, bw, bh = BLOCK_X, H - 196, 370, 156
-    sh.add(f'<g class="fade" style="--d:2.4s"><rect class="block" x="{bx}" y="{by}" width="{bw}" height="{bh}"/>')
-    sh.add(f'<line class="l" x1="{bx}" y1="{by + 58}" x2="{bx + bw}" y2="{by + 58}"/>')
-    sh.add(f'<line class="l" x1="{bx}" y1="{by + 108}" x2="{bx + bw}" y2="{by + 108}"/>')
-    sh.add(f'<line class="l" x1="{bx + 180}" y1="{by + 108}" x2="{bx + 180}" y2="{by + bh}"/>')
-    sh.text(bx + 20, by + 40, "Primnox", "tb-name")
-    sh.text(bx + 20, by + 90, STAGES[stage], "tb-row")
-    sh.text(bx + 20, by + 140, f"Sheet {stage} of 5", "tb-small")
-    sh.text(bx + 200, by + 140, "December 2026", "tb-small")
+    bx, by, bw, bh = BLOCK_X, H - 236, 430, 196
+    sh.add(f'<g class="fade tblock" style="--d:2.4s"><rect class="block" x="{bx}" y="{by}" width="{bw}" height="{bh}"/>')
+    sh.add(f'<line class="l" x1="{bx}" y1="{by + 74}" x2="{bx + bw}" y2="{by + 74}"/>')
+    sh.add(f'<line class="l" x1="{bx}" y1="{by + 136}" x2="{bx + bw}" y2="{by + 136}"/>')
+    sh.add(f'<line class="l" x1="{bx + 200}" y1="{by + 136}" x2="{bx + 200}" y2="{by + bh}"/>')
+    sh.text(bx + 24, by + 52, "Primnox", "tb-name")
+    sh.text(bx + 24, by + 115, STAGES[stage], "tb-row")
+    sh.text(bx + 24, by + 176, f"Sheet {stage} of 5", "tb-small")
+    sh.text(bx + 224, by + 176, "December 2026", "tb-small")
     sh.add("</g>")
 
     # the drafting cursor: guide lines and a reading, moved by the page's script

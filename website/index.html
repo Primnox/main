@@ -8,6 +8,15 @@
 <meta name="theme-color" content="#14152A">
 <meta property="og:title" content="Primnox is still being built">
 <meta property="og:description" content="A personal AI that lives on your own computer. An early alpha is out for Windows.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Primnox">
+<meta property="og:url" content="https://www.primnox.tech/">
+<meta property="og:image" content="https://www.primnox.tech/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A construction drawing of the Primnox mark: a crane lowers its glass panel into place.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://www.primnox.tech/">
 <link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/archivo-narrow-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,16 +39,17 @@
   <filter id="pnx-pdrop-goo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="m"/><feComposite in="SourceGraphic" in2="m" operator="atop"/></filter>
 </defs></svg>
 <main id="main" data-stage="3">
-  <figure class="drawing" tabindex="0" aria-label="Construction drawing. On a small screen, scroll sideways to see all of it.">
+  <div class="hero">
+  <figure class="drawing">
 <!-- drawing:start -->
-<svg class="sheet" viewBox="0 0 1600 900" role="img" aria-labelledby="sheet-t sheet-d" xmlns="http://www.w3.org/2000/svg">
+<svg class="sheet" viewBox="0 0 1600 900" data-crop="330 34 600 810" role="img" aria-labelledby="sheet-t sheet-d" xmlns="http://www.w3.org/2000/svg">
 <title id="sheet-t">Construction drawing, sheet 3 of 5: fitting the second panel</title>
 <desc id="sheet-d">The tall stone panel of the Primnox mark is finished. A crane is lowering the glass second panel into place while a worker on top guides it.</desc>
 <defs><clipPath id="clip-a"><path transform="translate(267.2 265.2) scale(12)" d="M22 8 C22 6.3 20.6 5 18.9 5.4 L15.2 6.3 C13.8 6.6 12.8 7.9 12.8 9.3 L12.8 42.5 C12.8 44.6 15.3 45.7 16.8 44.2 L21.4 39.6 C21.8 39.2 22 38.7 22 38.1 Z"/></clipPath><clipPath id="clip-b"><path d="M26 3.6 C26 2.1 27.6 1.1 28.9 1.8 L34.3 4.6 C35.3 5.1 36 6.2 36 7.4 L36 24.6 C36 25.8 35.3 26.9 34.3 27.4 L28.9 30.2 C27.6 30.9 26 29.9 26 28.4 Z"/></clipPath><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" class="grid"/></pattern><pattern id="grid-major" width="125" height="125" patternUnits="userSpaceOnUse"><path d="M125 0H0V125" class="grid major"/></pattern><pattern id="earth" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="14" class="hatch"/></pattern></defs>
-<rect class="fade paper" width="1600" height="900" fill="url(#grid)" style="--d:0s"/>
-<rect class="fade paper" width="1600" height="900" fill="url(#grid-major)" style="--d:0s"/>
-<line class="l strong" x1="40" y1="810" x2="1166" y2="810" pathLength="1" style="--d:0.1s"/>
-<rect class="fade" x="40" y="810" width="1126" height="26" fill="url(#earth)" style="--d:0.3s"/>
+<rect class="fade paper" x="-1600" y="-900" width="4800" height="2700" fill="url(#grid)" style="--d:0s"/>
+<rect class="fade paper" x="-1600" y="-900" width="4800" height="2700" fill="url(#grid-major)" style="--d:0s"/>
+<line class="l strong" x1="40" y1="810" x2="1106" y2="810" pathLength="1" style="--d:0.1s"/>
+<rect class="fade" x="40" y="810" width="1066" height="26" fill="url(#earth)" style="--d:0.3s"/>
 <rect class="l" x="405.2" y="810" width="144" height="22" pathLength="1" style="--d:0.3s"/>
 <rect class="l" x="561.2" y="810" width="156" height="22" pathLength="1" style="--d:0.3s"/>
 <line class="l faint" x1="369.2" y1="810" x2="369.2" y2="313.2" pathLength="1" style="--d:0.5s"/>
@@ -302,30 +312,34 @@
 <line class="l fig" x1="72" y1="780" x2="79.4" y2="793.8" pathLength="1" style="--d:2.15s"/>
 </g>
 </g></g>
+<g class="notes">
 <circle class="dot fade" cx="420.8" cy="625.2" r="3" style="--d:2.3s"/>
 <path class="l leader" d="M420.8 625.2 L250 565.2 L230 565.2" pathLength="1" style="--d:2.3s"/>
-<text class="note fade strong" x="222" y="570.2" text-anchor="end" style="--d:2.5s">Panel A, stone</text>
-<text class="note fade" x="222" y="590.2" text-anchor="end" style="--d:2.5s">Laid and set</text>
+<text class="note fade strong" x="222" y="573.2" text-anchor="end" style="--d:2.5s">Panel A, stone</text>
+<text class="note fade" x="222" y="602.2" text-anchor="end" style="--d:2.5s">Laid and set</text>
 <circle class="dot fade" cx="699.2" cy="321.2" r="3" style="--d:2.5s"/>
 <path class="l leader" d="M699.2 321.2 L809.2 281.2 L829.2 281.2" pathLength="1" style="--d:2.5s"/>
-<text class="note fade strong" x="837.2" y="286.2" text-anchor="start" style="--d:2.7s">Panel B, glass</text>
-<text class="note fade" x="837.2" y="306.2" text-anchor="start" style="--d:2.7s">Being lowered into its seat</text>
+<text class="note fade strong" x="837.2" y="289.2" text-anchor="start" style="--d:2.7s">Panel B, glass</text>
+<text class="note fade" x="837.2" y="318.2" text-anchor="start" style="--d:2.7s">Being lowered</text>
+<text class="note fade" x="837.2" y="347.2" text-anchor="start" style="--d:2.7s">into its seat</text>
 <circle class="dot fade" cx="699.2" cy="529.2" r="3" style="--d:2.6s"/>
 <path class="l leader" d="M699.2 529.2 L849.2 505.2 L869.2 505.2" pathLength="1" style="--d:2.6s"/>
-<text class="note fade strong" x="877.2" y="510.2" text-anchor="start" style="--d:2.8000000000000003s">Its seat</text>
-<g class="fade" style="--d:2.4s"><rect class="block" x="1190" y="704" width="370" height="156"/>
-<line class="l" x1="1190" y1="762" x2="1560" y2="762"/>
-<line class="l" x1="1190" y1="812" x2="1560" y2="812"/>
-<line class="l" x1="1370" y1="812" x2="1370" y2="860"/>
-<text class="tb-name" x="1210" y="744" text-anchor="start">Primnox</text>
-<text class="tb-row" x="1210" y="794" text-anchor="start">Fitting the second panel</text>
-<text class="tb-small" x="1210" y="844" text-anchor="start">Sheet 3 of 5</text>
-<text class="tb-small" x="1390" y="844" text-anchor="start">December 2026</text>
+<text class="note fade strong" x="877.2" y="513.2" text-anchor="start" style="--d:2.8000000000000003s">Its seat</text>
+</g>
+<g class="fade tblock" style="--d:2.4s"><rect class="block" x="1130" y="664" width="430" height="196"/>
+<line class="l" x1="1130" y1="738" x2="1560" y2="738"/>
+<line class="l" x1="1130" y1="800" x2="1560" y2="800"/>
+<line class="l" x1="1330" y1="800" x2="1330" y2="860"/>
+<text class="tb-name" x="1154" y="716" text-anchor="start">Primnox</text>
+<text class="tb-row" x="1154" y="779" text-anchor="start">Fitting the second panel</text>
+<text class="tb-small" x="1154" y="840" text-anchor="start">Sheet 3 of 5</text>
+<text class="tb-small" x="1354" y="840" text-anchor="start">December 2026</text>
 </g>
 <g class="crosshair" aria-hidden="true"><line class="ch-x" x1="0" x2="1600" y1="0" y2="0"/><line class="ch-y" y1="0" y2="900" x1="0" x2="0"/><circle class="ch-dot" r="3"/><text class="ch-read" x="0" y="0"></text></g>
 <g class="part-tag" aria-hidden="true"><line class="pt-lead" x1="0" y1="0" x2="0" y2="0"/><circle class="pt-dot" r="3.5"/><text class="pt-text" x="0" y="0"></text></g>
 </svg>
 <!-- drawing:end -->
+    <figcaption class="sheet-cap">Sheet 3 of 5, fitting the second panel. The stone panel is laid and set; the glass one is being lowered into its seat.</figcaption>
   </figure>
 
   <section class="intro pnx-aurora">
@@ -334,13 +348,14 @@
         <span class="pnx-pdrop-glow"></span>
         <div class="pnx-pdrop" style="filter:url(#pnx-pdrop-goo)"><i class="sat a"></i><i class="core"></i><i class="sat b"></i></div>
       </div>
-      <h1>Still being built<span class="drop-stop" aria-hidden="true"></span><span class="sr">.</span></h1>
+      <h1>Still being <span class="nw">built<span class="drop-stop" aria-hidden="true"></span></span><span class="sr">.</span></h1>
     </div>
     <div class="intro-body">
       <p>Primnox is a personal AI that lives on your own computer. It remembers what you tell it, reads your files, teaches by drawing, and runs code in a locked sandbox, with your data staying on your machine.</p>
       <p class="intro-cta"><a class="button pnx-drop-btn pnx-jelly" href="https://github.com/Primnox/public/releases/latest" rel="noopener">Get the alpha build</a><span>Windows only, and early. Expect rough edges.</span></p>
     </div>
   </section>
+  </div>
 
   <section class="progress" aria-labelledby="progress-h">
     <h2 id="progress-h">How far along it is</h2>
@@ -358,15 +373,15 @@
     <table>
       <thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">State</th></tr></thead>
       <tbody>
-        <tr data-light="course:2" tabindex="0"><th scope="row">Memory</th><td>Tell it something once and it still knows weeks later. It notices when a fact changes, and keeps the old one in history.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
-        <tr data-light="course:5" tabindex="0"><th scope="row">Your documents</th><td>Drop in notes, slides and PDFs. It answers from them and shows how they connect.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
-        <tr data-light="course:8" tabindex="0"><th scope="row">Notes and calendar</th><td>It writes notes and plans events with you, and every note keeps its full history.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
-        <tr data-light="course:11" tabindex="0"><th scope="row">Study</th><td>Ask it to teach something and it draws the lesson as it explains: trees, sorting, searches.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
-        <tr data-light="course:14" tabindex="0"><th scope="row">Running code</th><td>It writes code and runs it inside a sandbox the operating system locks down.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
-        <tr data-light="course:17" tabindex="0"><th scope="row">Working offline</th><td>Runs on a model on your own machine. It needs one sign-in online the first time.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
-        <tr data-light="glass" tabindex="0"><th scope="row">Privacy</th><td>Scrubs personal details on your laptop before anything goes to a cloud model. It still misses some names typed in Roman-script Hindi and Telugu.</td><td><span class="state tuning"><span class="pnx-ld" aria-hidden="true" style="width:20px;height:20px"><span class="pnx-ld pnx-ld-scaled pnx-ld-gather" style="--ld-scale:.6;position:absolute;left:0;top:0;filter:url(#pnx-goo)"><i class="dot core"></i><i class="dot orb"></i><i class="dot orb"></i><i class="dot orb"></i><i class="dot orb"></i></span></span>Being tuned</span></td></tr>
-        <tr data-light="glass" tabindex="0"><th scope="row">Your languages</th><td>Built for how people here type: Telugu, Hindi and Tamil mixed with English.</td><td><span class="state tuning"><span class="pnx-ld" aria-hidden="true" style="width:20px;height:20px"><span class="pnx-ld pnx-ld-scaled pnx-ld-gather" style="--ld-scale:.6;position:absolute;left:0;top:0;filter:url(#pnx-goo)"><i class="dot core"></i><i class="dot orb"></i><i class="dot orb"></i><i class="dot orb"></i><i class="dot orb"></i></span></span>Being tuned</span></td></tr>
-        <tr data-light="trolley" tabindex="0"><th scope="row">Using your desktop</th><td>Opens and drives apps for you. The screen edge glows while it does, and holding Esc stops it.</td><td><span class="state trial"><span class="pnx-ld" aria-hidden="true" style="width:22px;height:22px"><span class="pnx-ld pnx-ld-scaled pnx-ld-tool" style="--ld-scale:.5;position:absolute;left:0;top:0"><span class="ic"><i class="dot" style="position:static;width:6px;height:6px"></i></span><span class="orbit" style="filter:url(#pnx-goo)"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></span></span></span>Experimental</span></td></tr>
+        <tr data-light="course:2"><th scope="row">Memory</th><td>Tell it something once and it still knows weeks later. It notices when a fact changes, and keeps the old one in history.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
+        <tr data-light="course:5"><th scope="row">Your documents</th><td>Drop in notes, slides and PDFs. It answers from them and shows how they connect.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
+        <tr data-light="course:8"><th scope="row">Notes and calendar</th><td>It writes notes and plans events with you, and every note keeps its full history.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
+        <tr data-light="course:11"><th scope="row">Study</th><td>Ask it to teach something and it draws the lesson as it explains: trees, sorting, searches.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
+        <tr data-light="course:14"><th scope="row">Running code</th><td>It writes code and runs it inside a sandbox the operating system locks down.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
+        <tr data-light="course:17"><th scope="row">Working offline</th><td>Runs on a model on your own machine. It needs one sign-in online the first time.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
+        <tr data-light="glass"><th scope="row">Privacy</th><td>Scrubs personal details on your laptop before anything goes to a cloud model. It still misses some names typed in Roman-script Hindi and Telugu.</td><td><span class="state tuning"><span class="pnx-ld" aria-hidden="true" style="width:20px;height:20px"><span class="pnx-ld pnx-ld-scaled pnx-ld-gather" style="--ld-scale:.6;position:absolute;left:0;top:0;filter:url(#pnx-goo)"><i class="dot core"></i><i class="dot orb"></i><i class="dot orb"></i><i class="dot orb"></i><i class="dot orb"></i></span></span>Being tuned</span></td></tr>
+        <tr data-light="glass"><th scope="row">Your languages</th><td>Built for how people here type: Telugu, Hindi and Tamil mixed with English.</td><td><span class="state tuning"><span class="pnx-ld" aria-hidden="true" style="width:20px;height:20px"><span class="pnx-ld pnx-ld-scaled pnx-ld-gather" style="--ld-scale:.6;position:absolute;left:0;top:0;filter:url(#pnx-goo)"><i class="dot core"></i><i class="dot orb"></i><i class="dot orb"></i><i class="dot orb"></i><i class="dot orb"></i></span></span>Being tuned</span></td></tr>
+        <tr data-light="trolley"><th scope="row">Using your desktop</th><td>Opens and drives apps for you. The screen edge glows while it does, and holding Esc stops it.</td><td><span class="state trial"><span class="pnx-ld" aria-hidden="true" style="width:22px;height:22px"><span class="pnx-ld pnx-ld-scaled pnx-ld-tool" style="--ld-scale:.5;position:absolute;left:0;top:0"><span class="ic"><i class="dot" style="position:static;width:6px;height:6px"></i></span><span class="orbit" style="filter:url(#pnx-goo)"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></span></span></span>Experimental</span></td></tr>
       </tbody>
     </table>
   </section>
@@ -428,8 +443,14 @@
       row.addEventListener('focus', on); row.addEventListener('blur', off);
     });
   })();
-  // On a narrow screen the sheet scrolls; start it on the two panels, not the empty left edge.
-  (function () { var d = document.querySelector('.drawing'); if (d.scrollWidth > d.clientWidth) d.scrollLeft = 150; })();
+  // A phone shows a crop of the sheet: the two panels, the hook and the crew, big
+  // enough to see. The caption under it says what the notes would have said.
+  (function () {
+    var svg = document.querySelector('.sheet'), full = svg.getAttribute('viewBox'), crop = svg.getAttribute('data-crop');
+    var mq = matchMedia('(max-width: 700px)');
+    function fit() { svg.setAttribute('viewBox', mq.matches && crop ? crop : full); }
+    fit(); mq.addEventListener('change', fit);
+  })();
 </script>
 
 <!-- shell:start -->

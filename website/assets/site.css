@@ -27,26 +27,54 @@
 }
 
 * { box-sizing: border-box; }
-html { background: var(--ground); }
-body { margin: 0; color: var(--text); font: 400 17px/1.6 Inter, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+html { background: var(--ground); overflow-x: clip; }
+body { margin: 0; overflow-x: clip; color: var(--text); font: 400 17px/1.6 Inter, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--line); outline-offset: 3px; border-radius: 4px; }
 
-.bar, main, .foot { width: min(1320px, 100% - 2 * clamp(20px, 4vw, 56px)); margin-inline: auto; }
+.bar, main, .foot { width: min(1560px, 100% - 2 * clamp(20px, 4vw, 56px)); margin-inline: auto; }
 
 /* ── bar ── */
-.bar { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 500; font-size: 18px; letter-spacing: -.01em; }
-.brand .mark { width: 20px; height: 24px; }
-.bar-link { font-size: 15px; color: var(--soft); text-decoration: none; }
-.bar-link:hover { color: var(--text); }
+.bar { display: flex; align-items: center; justify-content: space-between; height: var(--bar-h); }
+:root { --bar-h: 76px; }
+.brand { display: inline-flex; align-items: center; gap: 11px; min-height: 44px; text-decoration: none; font-weight: 500; font-size: 21px; letter-spacing: -.015em; }
+.brand .mark { width: 28px; height: 33px; color: var(--text); }
+.bar-link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px;
+  font-size: 15px; font-weight: 500; color: var(--text); text-decoration: none;
+  box-shadow: inset 0 0 0 1px rgba(194, 196, 239, .32); transition: background-color .2s, box-shadow .2s;
+}
+.bar-link:hover { background: rgba(194, 196, 239, .08); box-shadow: inset 0 0 0 1px rgba(194, 196, 239, .55); }
 
 /* ── the sheet ── */
 .drawing {
   margin: 0; border-radius: 6px; overflow: hidden; background: var(--sheet);
   box-shadow: 0 0 0 1px var(--rule), 0 50px 90px -60px #000;
 }
-.sheet { display: block; width: 100%; height: auto; }
+/* The whole sheet, title block included, fits the window on a laptop at 100%
+   zoom, with the headline showing under it. When the window is short the
+   sheet gets shorter, not cropped: the paper runs on either side. */
+.sheet {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; overflow: visible;
+  max-height: max(330px, calc(100svh - var(--bar-h) - var(--peek, 0px)));
+}
+@media (min-width: 701px) { :root { --peek: 190px; } }
+
+/* A wide window puts the words beside the sheet, so the whole drawing and the
+   headline and button share the first screen at a size worth looking at. */
+@media (min-width: 1100px) {
+  :root { --peek: 32px; }
+  .hero {
+    display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr); gap: clamp(36px, 3.6vw, 64px);
+    align-items: center; min-height: calc(100svh - var(--bar-h) - 24px); padding-bottom: 24px;
+  }
+  .hero .intro { grid-template-columns: 1fr; gap: 26px; padding: 0; }
+  .hero .intro-head { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .hero h1 { font-size: clamp(54px, min(5vw, 10svh), 92px); }
+  .hero + .progress { padding-top: clamp(56px, 6vw, 88px); }
+}
+@media (min-width: 1100px) and (min-height: 820px) { .hero h1 { font-size: clamp(54px, 5vw, 96px); } }
+.sheet-cap { display: none; }
 .sheet .grid { fill: none; stroke: var(--line); stroke-opacity: .05; stroke-width: 1; }
 .sheet .grid.major { stroke-opacity: .09; }
 .sheet .hatch { stroke: var(--line); stroke-opacity: .22; stroke-width: 1.2; }
@@ -67,11 +95,11 @@ a { color: inherit; }
 .sheet .beacon { fill: var(--amber); }
 .sheet .block { fill: var(--ground); stroke: var(--line); stroke-width: 1.4; }
 .sheet text { fill: var(--text); font-family: Letter, "Arial Narrow", sans-serif; }
-.sheet .note { font-size: 19px; fill: var(--soft); }
+.sheet .note { font-size: 26px; fill: var(--soft); }
 .sheet .note.strong { fill: var(--text); font-weight: 500; }
-.sheet .tb-name { font-family: Inter, sans-serif; font-size: 30px; font-weight: 500; letter-spacing: -.01em; }
-.sheet .tb-row { font-size: 22px; }
-.sheet .tb-small { font-size: 18px; fill: var(--soft); }
+.sheet .tb-name { font-family: Inter, sans-serif; font-size: 40px; font-weight: 500; letter-spacing: -.01em; }
+.sheet .tb-row { font-size: 29px; }
+.sheet .tb-small { font-size: 23px; fill: var(--soft); }
 
 /* the one orchestrated moment: the sheet draws itself */
 @media (prefers-reduced-motion: no-preference) {
@@ -108,11 +136,13 @@ a { color: inherit; }
 /* ── intro ── */
 .intro {
   display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px);
-  align-items: end; padding: clamp(44px, 6vw, 80px) 0 clamp(48px, 6vw, 88px);
+  align-items: center; padding: clamp(30px, 4vw, 52px) 0 clamp(64px, 8vw, 112px);
 }
-h1 { margin: 0; font-weight: 500; font-size: clamp(52px, 8.4vw, 128px); line-height: .92; letter-spacing: -.045em; }
+.intro-head { display: flex; align-items: center; gap: clamp(12px, 1.6vw, 22px); }
+h1 { margin: 0; font-weight: 500; font-size: clamp(44px, min(7.2vw, 11svh), 116px); line-height: .95; letter-spacing: -.045em; }
+h1 .nw { white-space: nowrap; }
 .intro-body p { margin: 0 0 22px; color: var(--soft); max-width: 46ch; }
-.intro-body p:first-child { color: var(--text); font-size: 19px; }
+.intro-body p:first-child { color: var(--text); font-size: 18px; }
 .intro-cta { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 18px; }
 .intro-cta span { font-size: 15px; }
 .button {
@@ -127,7 +157,9 @@ h1 { margin: 0; font-weight: 500; font-size: clamp(52px, 8.4vw, 128px); line-hei
 .button.pnx-drop-btn:hover { background-color: var(--pnx-drop-to); }
 
 /* the Primnox drop sits above the headline, as on the app's Home */
-.intro-head .pnx-pdrop-wrap { margin: 0 0 18px -10px; width: 84px; height: 84px; }
+/* the drop keeps its own proportions and is scaled as a whole */
+.intro-head .pnx-pdrop-wrap { --k: .78; flex: none; margin: calc(-52px * (1 - var(--k))) calc(-52px * (1 - var(--k)) - 8px); transform: scale(var(--k)); }
+@media (max-width: 700px) { .intro-head .pnx-pdrop-wrap { --k: .6; } }
 .intro.pnx-aurora { overflow: visible; }
 
 h2 { margin: 0 0 28px; font-size: 22px; font-weight: 500; letter-spacing: -.01em; }
@@ -207,15 +239,20 @@ h2 { margin: 0 0 28px; font-size: 22px; font-weight: 500; letter-spacing: -.01em
 @media (prefers-reduced-motion: reduce) { .spec tbody tr::after { transition: none; } }
 
 /* ── foot ── */
-.foot { display: flex; justify-content: space-between; padding: 26px 0 40px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--soft); }
-.foot a { text-decoration: none; }
+.foot { display: flex; justify-content: space-between; align-items: center; padding: 14px 0 28px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--soft); }
+.foot a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; }
 .foot a:hover { color: var(--text); }
 
 @media (max-width: 700px) {
-  /* Too small to read when shrunk to fit: keep the sheet at a readable size and
-     let it scroll sideways. It opens on the two panels. */
-  .drawing { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
-  .sheet { width: 1040px; max-width: none; }
+  /* The page script crops the sheet to the panels and the crew; the notes and
+     title block are too small to read here, so the caption says it instead. */
+  :root { --bar-h: 64px; }
+  .sheet { aspect-ratio: 600 / 810; max-height: none; }
+  .sheet .notes, .sheet .tblock { display: none; }
+  .sheet-cap { display: block; padding: 12px 16px 14px; border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.5; color: var(--soft); }
+  .brand { font-size: 19px; }
+  .brand .mark { width: 24px; height: 28px; }
+  .bar-link { padding: 0 14px; font-size: 14px; }
 }
 @media (max-width: 900px) {
   .intro { grid-template-columns: 1fr; align-items: start; }
@@ -302,7 +339,6 @@ h2 { margin: 0 0 28px; font-size: 22px; font-weight: 500; letter-spacing: -.01em
 .sheet [data-part="trolley"] { transition: stroke .3s, fill .3s; }
 .sheet [data-part="trolley"].lit { stroke: var(--amber); fill: rgba(232, 180, 74, .35); }
 .spec tbody tr[data-light] { cursor: default; }
-.spec tbody tr[data-light]:focus-visible { outline: 2px solid var(--line); outline-offset: -2px; }
 .sheet .part-tag { opacity: 0; transition: opacity .25s; pointer-events: none; }
 .sheet .part-tag.on { opacity: 1; }
 .sheet .pt-lead { stroke: var(--amber); stroke-width: 1.5; }
