@@ -72,6 +72,27 @@ class Sheet:
         self.add(f'<text class="{cls}" x="{f(x)}" y="{f(y)}" text-anchor="{anchor}">{s}</text>')
 
 
+# Photo cut-outs of real-looking people, standing in for scale figures.
+# name: (file, width / height, share of the image height that is the body
+# from hat to boots, the feet's x position as a share of the width).
+CUTOUTS = {
+    "signal": ("/assets/img/crew-signal.webp", 97 / 320, 0.85, 0.42),
+}
+
+
+def photo_figure(sh: Sheet, name: str, x: float, y: float, body: float, flip: bool = False, d: float = 0) -> None:
+    """A cut-out person standing on (x, y), about `body` units from hat to boots."""
+    href, aspect, body_share, foot_x = CUTOUTS[name]
+    h = body / body_share
+    w = h * aspect
+    left = x - w * (1 - foot_x if flip else foot_x)
+    turn = f' transform="translate({f(2 * x)} 0) scale(-1 1)"' if flip else ""
+    sh.add(f'<g class="person {name} fade" style="--d:{d}s;transform-origin:{f(x)}px {f(y)}px">')
+    sh.add(f'<ellipse class="foot-shadow" cx="{f(x)}" cy="{f(y)}" rx="{f(w * 0.55)}" ry="2.2"/>')
+    sh.add(f'<g{turn}><image href="{href}" x="{f(left if not flip else 2 * x - left - w)}" y="{f(y - h)}" width="{f(w)}" height="{f(h)}" preserveAspectRatio="xMidYMax meet"/></g>')
+    sh.add("</g>")
+
+
 def scale_figure(sh: Sheet, x: float, y: float, h: float = 30, role: str = "idle", d: float = 0) -> None:
     """An architect's scale figure, built so its parts can move.
 
@@ -249,9 +270,15 @@ def draw(stage: int) -> str:
 
     # the crew, as scale figures
     if p1_built >= 1:
-        scale_figure(sh, X(17.2), Y(6.4), 50, role="guide" if lift else "idle", d=2.0)
+        if lift:
+            photo_figure(sh, "signal", X(17.2), Y(6.4), 62, d=2.0)
+        else:
+            scale_figure(sh, X(17.2), Y(6.4), 50, role="idle", d=2.0)
     scale_figure(sh, left - 18, GROUND - 300, 46, role="weld", d=2.0)
-    scale_figure(sh, X(31), Y(31.2), 46, role="guide" if lift else "idle", d=2.1)
+    if lift:
+        photo_figure(sh, "signal", X(31.6), Y(31.2), 58, flip=True, d=2.1)
+    else:
+        scale_figure(sh, X(31), Y(31.2), 46, role="idle", d=2.1)
     scale_figure(sh, 120, GROUND, 48, role="walk", d=2.1)
     scale_figure(sh, 72, GROUND, 46, role="idle", d=2.15)
 

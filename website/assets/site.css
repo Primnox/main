@@ -61,6 +61,8 @@ a { color: inherit; }
 .sheet .glint { stroke: var(--line); stroke-width: 1.6; stroke-opacity: .7; }
 .sheet .poured { fill: var(--main); }
 .sheet .dot { fill: var(--line); }
+.sheet .person image { filter: saturate(.9) brightness(.94); }
+.sheet .foot-shadow { fill: #000; opacity: .35; }
 .sheet .spark { stroke: #FFD48A; stroke-width: 2; stroke-linecap: round; opacity: 0; }
 .sheet .beacon { fill: var(--amber); }
 .sheet .block { fill: var(--ground); stroke: var(--line); stroke-width: 1.4; }
@@ -89,6 +91,7 @@ a { color: inherit; }
   .sheet .walk .leg-a, .sheet .walk .arm-b { animation: swing .55s ease-in-out 3s infinite alternate; }
   .sheet .walk .leg-b, .sheet .walk .arm-a { animation: swing .55s ease-in-out 3s infinite alternate-reverse; }
   .sheet .idle .body { animation: shift 5s ease-in-out 3.5s infinite alternate; }
+  .sheet .person.signal { animation: appear .8s var(--ease) var(--d, 0s) forwards, lean 3.2s ease-in-out 3s infinite alternate; }
 }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes appear { to { opacity: 1; } }
@@ -101,6 +104,7 @@ a { color: inherit; }
 @keyframes stroll { from { transform: translateX(0); } to { transform: translateX(190px); } }
 @keyframes swing { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
 @keyframes shift { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+@keyframes lean { from { transform: rotate(-1.6deg); } to { transform: rotate(1.4deg) translateY(-1px); } }
 @keyframes blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .25; } }
 
 /* ── intro ── */
