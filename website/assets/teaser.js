@@ -1,4 +1,4 @@
-/* Project P · construction teaser.
+/* Primnox · construction site, shown on primnox.tech until the build is done.
  *
  * Three things move here, and all of them take the shift's palette:
  *  - the ink pool behind the page (the deck's shader), with a drop where you tap;

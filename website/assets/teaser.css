@@ -1,4 +1,4 @@
-/* Project P · construction teaser.
+/* Primnox · construction site.
  * --c1/--c2/--c3 are the shift's palette (deep, main, light), set by teaser.js.
  * The loaders read --pnx-deep/main/light, which follow the same three. */
 
@@ -101,6 +101,7 @@ h1 { margin: 0 0 22px; font-weight: 500; font-size: clamp(42px, 5.2vw, 78px); li
   background: var(--glass); color: var(--mute); max-width: 720px;
 }
 .notice p { margin: 0; }
+.notice a { color: var(--c3); font-weight: 500; white-space: nowrap; }
 .notice strong { color: var(--ink); }
 
 /* ── shift switcher and footer ── */
