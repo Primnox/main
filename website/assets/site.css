@@ -21,6 +21,8 @@
   --amber: #E8B44A;    /* the crane's warning light, and work still going on */
   --rule: rgba(194, 196, 239, 0.14);
   --ease: cubic-bezier(.2, .8, .2, 1);
+  --pnx-deep: #676CA3; --pnx-main: #8E95E1; --pnx-light: #C2C4EF;
+  --pnx-drop-from: #676CA3; --pnx-drop-to: #4F527B;
   color-scheme: dark;
 }
 
@@ -118,7 +120,15 @@ h1 { margin: 0; font-weight: 500; font-size: clamp(52px, 8.4vw, 128px); line-hei
   background: var(--line); color: var(--ground); font-weight: 500; font-size: 16px;
   transition: background-color .2s;
 }
-.button:hover { background: #D3D3F4; }
+.button.pnx-drop-btn {
+  color: #fff; background-color: var(--pnx-drop-to);
+  background-image: radial-gradient(120% 140% at 30% 20%, var(--pnx-drop-from) 0%, var(--pnx-drop-to) 70%);
+}
+.button.pnx-drop-btn:hover { background-color: var(--pnx-drop-to); }
+
+/* the Primnox drop sits above the headline, as on the app's Home */
+.intro-head .pnx-pdrop-wrap { margin: 0 0 18px -10px; width: 84px; height: 84px; }
+.intro.pnx-aurora { overflow: visible; }
 
 h2 { margin: 0 0 28px; font-size: 22px; font-weight: 500; letter-spacing: -.01em; }
 
@@ -134,6 +144,9 @@ h2 { margin: 0 0 28px; font-size: 22px; font-weight: 500; letter-spacing: -.01em
 }
 .stages li::after { content: ""; position: absolute; top: 10px; left: 20px; right: 0; height: 1.5px; background: var(--rule); }
 .stages li:last-child::after { display: none; }
+.now-ld { display: none; position: absolute; top: -2px; left: -2px; z-index: 2; }
+.stages li.now .now-ld { display: block; }
+.stages li.now::before { content: ""; border-color: var(--amber); }
 .stages li.done { color: var(--text); }
 .stages li.done::before { background: var(--line); border-color: var(--line); color: var(--ground); }
 .stages li.done::after { background: var(--line); }
@@ -154,7 +167,44 @@ h2 { margin: 0 0 28px; font-size: 22px; font-weight: 500; letter-spacing: -.01em
 .state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; }
 .state.built::before { background: var(--line); }
 .state.tuning::before { background: var(--amber); }
-.state.trial::before { border: 1.5px solid var(--amber); width: 5px; height: 5px; }
+.state.tuning::before, .state.trial::before { display: none; }
+.state .pnx-ld { flex: none; }
+
+/* arrivals, the app's way: steps pop and rows rise the first time they're seen */
+@media (prefers-reduced-motion: no-preference) {
+  .progress.in li.done::before { animation: pnx-pop 460ms var(--pnx-ease-pop) both; }
+  .progress.in li:nth-child(2)::before { animation-delay: 90ms; }
+  .progress.in li:nth-child(3)::before { animation-delay: 180ms; }
+  .progress.in li.done::after { transform-origin: left; animation: grow 600ms var(--pnx-ease-out) 120ms both; }
+  .spec.in tbody tr { animation: pnx-rise 520ms var(--pnx-ease-out) both; }
+  .spec.in tbody tr:nth-child(2) { animation-delay: 30ms; }
+  .spec.in tbody tr:nth-child(3) { animation-delay: 60ms; }
+  .spec.in tbody tr:nth-child(4) { animation-delay: 90ms; }
+  .spec.in tbody tr:nth-child(5) { animation-delay: 120ms; }
+  .spec.in tbody tr:nth-child(6) { animation-delay: 150ms; }
+  .spec.in tbody tr:nth-child(7) { animation-delay: 180ms; }
+  .spec.in tbody tr:nth-child(8) { animation-delay: 210ms; }
+  .spec.in tbody tr:nth-child(9) { animation-delay: 240ms; }
+}
+@keyframes grow { from { transform: scaleX(0); } }
+
+/* the app's start (A4): the mark springs up and the name settles its spacing */
+@media (prefers-reduced-motion: no-preference) {
+  .brand .mark { animation: mark-up 700ms var(--pnx-ease-spring) 150ms both; }
+  .brand span { animation: name-settle 900ms var(--pnx-ease-out) 250ms both; }
+}
+@keyframes mark-up { from { opacity: 0; transform: translateY(8px) scale(.7); } }
+@keyframes name-settle { from { opacity: 0; letter-spacing: .32em; filter: blur(3px); } }
+
+/* the app's sheen: a highlight passes over a row on hover */
+.spec tbody tr { position: relative; }
+.spec tbody tr::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, rgba(142, 149, 225, .08) 50%, transparent 65%);
+  background-size: 250% 100%; background-position: 100% 0; transition: background-position .9s var(--pnx-ease-out);
+}
+@media (hover: hover) { .spec tbody tr:hover::after { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .spec tbody tr::after { transition: none; } }
 
 /* ── foot ── */
 .foot { display: flex; justify-content: space-between; padding: 26px 0 40px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--soft); }
