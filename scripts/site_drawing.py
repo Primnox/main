@@ -72,16 +72,47 @@ class Sheet:
         self.add(f'<text class="{cls}" x="{f(x)}" y="{f(y)}" text-anchor="{anchor}">{s}</text>')
 
 
-def scale_figure(sh: Sheet, x: float, y: float, h: float = 30, reach: bool = False, d: float = 0) -> None:
-    """An architect's scale figure: head, body and limbs in single strokes."""
+def scale_figure(sh: Sheet, x: float, y: float, h: float = 30, role: str = "idle", d: float = 0) -> None:
+    """An architect's scale figure, built so its parts can move.
+
+    Roles: "guide" (an arm raised, signalling), "weld" (an arm out with a
+    torch and sparks), "walk" (crosses the ground with swinging legs) and
+    "idle" (shifts its weight). Each moving part is its own group with its
+    pivot set in sheet units; site.css moves them once the sheet has drawn.
+    """
     head = h * 0.13
-    sh.add(f'<circle class="l fig" cx="{f(x)}" cy="{f(y - h + head)}" r="{f(head)}" pathLength="1" style="--d:{d}s"/>')
     neck, hip = y - h + 2 * head, y - h * 0.45
-    sh.path(f"M{f(x)} {f(neck)} L{f(x)} {f(hip)} M{f(x)} {f(hip)} L{f(x - h * 0.12)} {f(y)} M{f(x)} {f(hip)} L{f(x + h * 0.12)} {f(y)}", "l fig", d)
-    if reach:
-        sh.path(f"M{f(x)} {f(neck + 4)} L{f(x + h * 0.22)} {f(neck - h * 0.25)} M{f(x)} {f(neck + 4)} L{f(x - h * 0.16)} {f(neck + h * 0.28)}", "l fig", d)
+    shoulder = neck + 4
+    o = lambda px, py: f"transform-origin:{f(px)}px {f(py)}px"
+    sh.add(f'<g class="fig {role}" style="{o(x, y)}">')
+    sh.add('<g class="body">')
+    sh.add(f'<circle class="l fig" cx="{f(x)}" cy="{f(y - h + head)}" r="{f(head)}" pathLength="1" style="--d:{d}s"/>')
+    sh.line(x, neck, x, hip, "l fig", d)
+    for side, sign in (("leg-a", -1), ("leg-b", 1)):
+        sh.add(f'<g class="{side}" style="{o(x, hip)}">')
+        sh.line(x, hip, x + sign * h * 0.12, y, "l fig", d)
+        sh.add("</g>")
+    if role == "guide":
+        sh.add(f'<g class="arm-up" style="{o(x, shoulder)}">')
+        sh.line(x, shoulder, x + h * 0.24, neck - h * 0.26, "l fig", d)
+        sh.add("</g>")
+        sh.line(x, shoulder, x - h * 0.16, shoulder + h * 0.28, "l fig", d)
+    elif role == "weld":
+        tx, ty = x + h * 0.34, shoulder + h * 0.08
+        sh.add(f'<g class="arm-work" style="{o(x, shoulder)}">')
+        sh.line(x, shoulder, tx, ty, "l fig", d)
+        sh.add(f'<g class="sparks" style="{o(tx, ty)}">')
+        for k, (dx, dy) in enumerate(((14, -10), (18, 2), (10, 12), (4, -15), (16, 9), (8, -4))):
+            sh.add(f'<line class="spark" x1="{f(tx)}" y1="{f(ty)}" x2="{f(tx + dx * 0.4)}" y2="{f(ty + dy * 0.4)}" '
+                   f'style="--sx:{dx}px;--sy:{dy}px;animation-delay:{3.2 + k * 0.13:.2f}s"/>')
+        sh.add("</g></g>")
+        sh.line(x, shoulder, x - h * 0.16, shoulder + h * 0.3, "l fig", d)
     else:
-        sh.path(f"M{f(x)} {f(neck + 4)} L{f(x - h * 0.16)} {f(neck + h * 0.3)} M{f(x)} {f(neck + 4)} L{f(x + h * 0.16)} {f(neck + h * 0.3)}", "l fig", d)
+        for side, sign in (("arm-a", -1), ("arm-b", 1)):
+            sh.add(f'<g class="{side}" style="{o(x, shoulder)}">')
+            sh.line(x, shoulder, x + sign * h * 0.16, shoulder + h * 0.3, "l fig", d)
+            sh.add("</g>")
+    sh.add("</g></g>")
 
 
 def callout(sh: Sheet, x1, y1, x2, y2, lines: list[str], anchor="start", d=2.2) -> None:
@@ -218,11 +249,11 @@ def draw(stage: int) -> str:
 
     # the crew, as scale figures
     if p1_built >= 1:
-        scale_figure(sh, X(17.2), Y(6.4), 38, reach=bool(lift), d=2.0)
-    scale_figure(sh, left - 18, GROUND - 300, 34, d=2.0)
-    scale_figure(sh, X(31), Y(31.2), 34, reach=bool(lift), d=2.1)
-    scale_figure(sh, 150, GROUND, 36, d=2.1)
-    scale_figure(sh, 196, GROUND, 34, d=2.15)
+        scale_figure(sh, X(17.2), Y(6.4), 50, role="guide" if lift else "idle", d=2.0)
+    scale_figure(sh, left - 18, GROUND - 300, 46, role="weld", d=2.0)
+    scale_figure(sh, X(31), Y(31.2), 46, role="guide" if lift else "idle", d=2.1)
+    scale_figure(sh, 120, GROUND, 48, role="walk", d=2.1)
+    scale_figure(sh, 72, GROUND, 46, role="idle", d=2.15)
 
     # notes
     if p1_built:

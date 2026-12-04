@@ -61,6 +61,7 @@ a { color: inherit; }
 .sheet .glint { stroke: var(--line); stroke-width: 1.6; stroke-opacity: .7; }
 .sheet .poured { fill: var(--main); }
 .sheet .dot { fill: var(--line); }
+.sheet .spark { stroke: #FFD48A; stroke-width: 2; stroke-linecap: round; opacity: 0; }
 .sheet .beacon { fill: var(--amber); }
 .sheet .block { fill: var(--ground); stroke: var(--line); stroke-width: 1.4; }
 .sheet text { fill: var(--text); font-family: Letter, "Arial Narrow", sans-serif; }
@@ -77,11 +78,29 @@ a { color: inherit; }
   .sheet .drop { opacity: 0; transform: translateY(-40px); animation: lower 1.6s var(--ease) var(--d, 0s) forwards; }
   .sheet .sway { animation: sway 7s ease-in-out 3.4s infinite; }
   .sheet .beacon { animation: blink 2.4s steps(1) 2.6s infinite; }
+
+  /* the crew, once the sheet has drawn */
+  .sheet .fig .body, .sheet .fig g { transform-box: view-box; }
+  .sheet .guide .arm-up { animation: signal 2.6s ease-in-out 3s infinite alternate; }
+  .sheet .guide .body { animation: bob 2.6s ease-in-out 3s infinite alternate; }
+  .sheet .weld .arm-work { animation: torch .9s ease-in-out 3s infinite alternate; }
+  .sheet .spark { animation: spark .9s ease-out infinite; }
+  .sheet .walk { animation: stroll 16s ease-in-out 3s infinite alternate; }
+  .sheet .walk .leg-a, .sheet .walk .arm-b { animation: swing .55s ease-in-out 3s infinite alternate; }
+  .sheet .walk .leg-b, .sheet .walk .arm-a { animation: swing .55s ease-in-out 3s infinite alternate-reverse; }
+  .sheet .idle .body { animation: shift 5s ease-in-out 3.5s infinite alternate; }
 }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes appear { to { opacity: 1; } }
 @keyframes lower { to { opacity: 1; transform: none; } }
 @keyframes sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(.9deg); } 70% { transform: rotate(-.7deg); } }
+@keyframes signal { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
+@keyframes torch { from { transform: rotate(-4deg); } to { transform: rotate(3deg); } }
+@keyframes spark { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(var(--sx), var(--sy)); } }
+@keyframes stroll { from { transform: translateX(0); } to { transform: translateX(190px); } }
+@keyframes swing { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+@keyframes shift { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
 @keyframes blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .25; } }
 
 /* ── intro ── */
