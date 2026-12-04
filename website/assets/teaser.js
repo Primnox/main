@@ -1,12 +1,8 @@
 /* Primnox · construction site, shown on primnox.tech until the build is done.
  *
- * Three things move here, and all of them take the shift's palette:
- *  - the ink pool behind the page (the deck's shader), with a drop where you tap;
- *  - the construction scene: the mark being built, drawn in code, so the page
- *    works before any photos exist. A photo for the current stage replaces it
- *    (SITE.stills below) when one is ready;
- *  - the fluid loaders on the crew cards (loaders.css, via --pnx-*).
- * With reduced motion on, everything draws once and holds still. */
+ * The scene is drawn in code, so the page works before any photos exist. A
+ * photo for the current stage replaces it (SITE.stills below) when one is
+ * ready. With reduced motion on, it draws once and holds still. */
 
 /* ── What to change as the build goes on ─────────────────────────────────── */
 const SITE = {
@@ -23,122 +19,10 @@ const STAGES = {
   5: 'Final checks',
 };
 
-/* ── Shifts: the five palettes, as the time on site ──────────────────────── */
-const SHIFTS = {
-  lavender: { label: 'Day shift', d: '#676CA3', m: '#8E95E1', l: '#C2C4EF', lamps: 0.15 },
-  dusk: { label: 'Evening shift', d: '#7A4650', m: '#D9826C', l: '#F0B49A', lamps: 0.45 },
-  mercury: { label: 'Overcast', d: '#4A4D55', m: '#A9ACB4', l: '#E4E2DC', lamps: 0.3 },
-  deepsea: { label: 'Blue hour', d: '#145A63', m: '#3FB8AE', l: '#A8EDE4', lamps: 0.7 },
-  candlelight: { label: 'Night shift', d: '#7A4A1E', m: '#E0A85C', l: '#F6D9A8', lamps: 1 },
-};
+const SH = { d: '#676CA3', m: '#8E95E1', l: '#C2C4EF' }; // Lavender
+const lampsNow = 0.3;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
-const rgba = (h, a) => { const [r, g, b] = rgb(h).map((v) => Math.round(v * 255)); return `rgba(${r},${g},${b},${a})`; };
-
-let shiftName = 'lavender';
-try { const saved = localStorage.getItem('pp-shift'); if (SHIFTS[saved]) shiftName = saved; } catch (e) { /* storage blocked */ }
-let SH = SHIFTS[shiftName];
-let colNow = [...rgb(SH.d), ...rgb(SH.m), ...rgb(SH.l)], colTo = colNow.slice();
-let lampsNow = SH.lamps;
-
-const shiftsEl = document.querySelector('.shifts');
-for (const [k, s] of Object.entries(SHIFTS)) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.dataset.k = k;
-  b.title = s.label;
-  b.setAttribute('aria-label', s.label);
-  b.style.cssText = `--d:${s.d};--m:${s.m};--l:${s.l}`;
-  b.addEventListener('click', (e) => { e.stopPropagation(); setShift(k, e.clientX, e.clientY); });
-  shiftsEl.append(b);
-}
-function setShift(k, x, y, quiet) {
-  shiftName = k; SH = SHIFTS[k];
-  const r = document.documentElement.style;
-  r.setProperty('--c1', SH.d); r.setProperty('--c2', SH.m); r.setProperty('--c3', SH.l);
-  colTo = [...rgb(SH.d), ...rgb(SH.m), ...rgb(SH.l)];
-  shiftsEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
-  document.getElementById('shift-name').textContent = SH.label;
-  try { localStorage.setItem('pp-shift', k); } catch (e) { /* storage blocked */ }
-  if (!quiet) splash(x ?? innerWidth / 2, y ?? innerHeight / 2, 1.3);
-  if (reduce) { colNow = colTo.slice(); lampsNow = SH.lamps; drawInk(); drawScene(4); }
-}
-
-/* ── The ink pool (the deck's shader) ────────────────────────────────────── */
-const ink = document.getElementById('ink');
-let gl = null;
-try { gl = ink.getContext('webgl', { antialias: false, premultipliedAlpha: false }); } catch (e) { /* no WebGL */ }
-const ND = 24, DR = new Float32Array(ND * 4).fill(-99);
-let di = 0, mouse = [0.5, 0.5], mx = 0.5, my = 0.5;
-const tnow = () => performance.now() / 1000;
-function splash(px, py, s = 0.55) {
-  const x = (px - innerWidth / 2) / innerHeight, y = -(py - innerHeight / 2) / innerHeight;
-  DR.set([x, y, tnow(), s], (di++ % ND) * 4);
-  if (reduce) drawInk();
-}
-addEventListener('pointermove', (e) => { mouse = [e.clientX / innerWidth, e.clientY / innerHeight]; });
-addEventListener('pointerdown', (e) => { if (!e.target.closest('button, a')) splash(e.clientX, e.clientY, 0.6); });
-
-let U = null;
-if (gl) {
-  const fs = `precision highp float;
-uniform vec2 R;uniform float T;uniform vec2 M;uniform vec3 CD,CM,CL;uniform vec4 D[${ND}];
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-  return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);
-  for(int i=0;i<5;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}
-void main(){
-  vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;
-  vec2 p=uv*1.7+(M-.5)*.12;float t=T*.035;
-  float ring=0.,bloom=0.;
-  for(int i=0;i<${ND};i++){
-    float age=T-D[i].z; if(age<0.||age>7.) continue;
-    float s=D[i].w; vec2 d=uv-D[i].xy; float l=length(d);
-    float rad=age*.3*sqrt(s);
-    float w=exp(-pow((l-rad)*12./sqrt(s),2.))*exp(-age*.75);
-    float w2=exp(-pow((l-rad*.62)*16.,2.))*exp(-age*1.1)*.6;
-    p+=normalize(d+1e-4)*(w+w2)*.42*s; ring+=(w+w2)*s;
-    bloom+=exp(-l*l*(26./s))*exp(-age*.45)*s*smoothstep(0.,.15,age);
-  }
-  p+=bloom*.25*vec2(sin(t*9.+uv.y*6.),cos(t*8.+uv.x*6.));
-  vec2 q=vec2(fbm(p+vec2(0.,t)),fbm(p+vec2(5.2,1.3)-t*.8));
-  vec2 r=vec2(fbm(p+3.4*q+vec2(1.7,9.2)+t*.6),fbm(p+3.4*q+vec2(8.3,2.8)-t*.5));
-  float f=fbm(p+3.2*r);
-  float vein=pow(1.-abs(2.*fract(f*3.2+t*.4)-1.),9.);
-  float fine=pow(1.-abs(2.*fract(f*7.5-t*.3)-1.),16.)*.45;
-  vec3 c=vec3(.043,.043,.051);
-  c=mix(c,CD*.55,smoothstep(.35,.95,length(q))*.45);
-  c+=mix(CD,CM,clamp(r.x,0.,1.))*vein*.22;
-  c+=mix(CM,CL,f)*fine*.18;
-  c+=mix(CD,CL,clamp(f+.2,0.,1.))*bloom*(.35+.65*vein)*.8;
-  c+=mix(CM,vec3(.95),.35)*ring*.55;
-  c*=1.-.45*smoothstep(.45,1.2,length(uv*vec2(.75,1.)));
-  c*=.88;
-  gl_FragColor=vec4(c,1.);
-}`;
-  const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
-  const pr = gl.createProgram();
-  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
-  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
-  gl.linkProgram(pr);
-  if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
-    gl.useProgram(pr);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    U = {}; ['R', 'T', 'M', 'CD', 'CM', 'CL', 'D'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
-  } else gl = null;
-}
-if (!gl) ink.style.background = 'radial-gradient(80% 60% at 30% 20%, rgba(103,108,163,.25), transparent), #0B0B0D';
-function drawInk() {
-  if (!gl) return;
-  const w = Math.round(innerWidth * 0.45), h = Math.round(innerHeight * 0.45);
-  if (ink.width !== w || ink.height !== h) { ink.width = w; ink.height = h; gl.viewport(0, 0, w, h); }
-  gl.uniform2f(U.R, w, h); gl.uniform1f(U.T, reduce ? 40 : tnow()); gl.uniform2f(U.M, mx, 1 - my);
-  gl.uniform3f(U.CD, colNow[0], colNow[1], colNow[2]); gl.uniform3f(U.CM, colNow[3], colNow[4], colNow[5]); gl.uniform3f(U.CL, colNow[6], colNow[7], colNow[8]);
-  gl.uniform4fv(U.D, DR); gl.drawArrays(gl.TRIANGLES, 0, 3);
-}
+const rgba = (h, a) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return `rgba(${r},${g},${b},${a})`; };
 
 /* ── The construction scene ──────────────────────────────────────────────── */
 /* Drawn in a fixed 1600 x 1100 space and scaled to the frame. The mark is the
@@ -356,22 +240,15 @@ if (photo) {
 }
 
 /* ── Run ─────────────────────────────────────────────────────────────────── */
-setShift(shiftName, 0, 0, true);
 sizeScene();
-addEventListener('resize', () => { sizeScene(); if (reduce) { drawInk(); drawScene(4); } });
+addEventListener('resize', () => { sizeScene(); if (reduce) drawScene(4); });
 if (reduce) {
-  drawInk(); drawScene(4);
+  drawScene(4);
 } else {
-  const t0 = tnow();
+  const t0 = performance.now() / 1000;
   const frame = () => {
-    colNow = colNow.map((v, i) => v + (colTo[i] - v) * 0.06);
-    lampsNow += (SH.lamps - lampsNow) * 0.05;
-    mx += (mouse[0] - mx) * 0.03; my += (mouse[1] - my) * 0.03;
-    drawInk();
-    if (!scene.hidden) drawScene(tnow() - t0);
+    if (!scene.hidden) drawScene(performance.now() / 1000 - t0);
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-  // the opening drop
-  setTimeout(() => splash(innerWidth * 0.68, innerHeight * 0.46, 1.1), 400);
 }

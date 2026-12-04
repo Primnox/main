@@ -11,31 +11,24 @@
 <link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/loaders.css">
 <link rel="stylesheet" href="/assets/teaser.css">
 </head>
 <body>
 <!-- shell:start -->
-<canvas id="ink" aria-hidden="true"></canvas>
-<div class="grain" aria-hidden="true"></div>
-<svg class="pnx-ld-filter" aria-hidden="true" focusable="false"><defs><filter id="goo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -6" result="g"/><feBlend in="SourceGraphic" in2="g"/></filter></defs></svg>
 <header class="bar">
   <a class="brand" href="/" aria-label="Primnox, home">
     <svg class="mark" viewBox="0 0 48 56" aria-hidden="true"><path d="M22 8 C22 6.3 20.6 5 18.9 5.4 L15.2 6.3 C13.8 6.6 12.8 7.9 12.8 9.3 L12.8 42.5 C12.8 44.6 15.3 45.7 16.8 44.2 L21.4 39.6 C21.8 39.2 22 38.7 22 38.1 Z" fill="currentColor"/><path d="M26 3.6 C26 2.1 27.6 1.1 28.9 1.8 L34.3 4.6 C35.3 5.1 36 6.2 36 7.4 L36 24.6 C36 25.8 35.3 26.9 34.3 27.4 L28.9 30.2 C27.6 30.9 26 29.9 26 28.4 Z" fill="var(--c2)"/></svg>
     <span>Primnox</span>
   </a>
-  <div class="bar-right">
-    <nav class="shifts" aria-label="Shift (changes the colours)"></nav>
-    <span class="tape" aria-hidden="true">Site closed to the public</span>
-  </div>
+  <span class="status"><span class="dot" aria-hidden="true"></span>Under construction</span>
 </header>
 <!-- shell:end -->
 
 <main id="main">
   <section class="hero" aria-labelledby="h">
     <div class="copy">
-      <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span id="stage-label">Stage 3 of 5 · Fitting the second panel</span></p>
-      <h1 id="h">Under construction.</h1>
+      <p class="eyebrow"><span id="stage-label">Stage 3 of 5 · Fitting the second panel</span></p>
+      <h1 id="h">Still being built.</h1>
       <p class="lede">Primnox is being built here. A personal AI that lives on your own computer, not on someone else's server.</p>
       <p class="sub">The crew is still on site. Come back and see how far they've got.</p>
     </div>
@@ -43,39 +36,33 @@
     <figure class="site" aria-label="Construction site: workers building the Primnox mark, a large two-panel letter P. A crane lowers the second panel into place.">
       <canvas id="scene" aria-hidden="true"></canvas>
       <img id="still" alt="" hidden>
-      <figcaption class="shift"><span id="shift-name">Day shift</span></figcaption>
     </figure>
   </section>
 
   <section class="crews" aria-labelledby="crews-h">
-    <h2 id="crews-h">Crews on site</h2>
+    <h2 id="crews-h">What the crew is working on</h2>
     <ol class="crew-list">
       <li class="crew">
-        <span class="ld" aria-hidden="true"><span class="pnx-ld" style="width:58px;height:58px"><span class="pnx-ld pnx-ld-scaled pnx-ld-gather" style="--ld-scale:1.7;position:absolute;left:0;top:0;filter:url(#goo)"><i class="dot core"></i><i class="dot orb"></i><i class="dot orb"></i><i class="dot orb"></i><i class="dot orb"></i></span></span></span>
         <span class="no">Crew 01</span>
         <h3>Memory</h3>
         <p>Tell it once. It still knows weeks later, and notices when something changes.</p>
       </li>
       <li class="crew">
-        <span class="ld" aria-hidden="true"><span class="pnx-ld" style="width:57px;height:35px"><span class="pnx-ld pnx-ld-scaled pnx-ld-queued" style="--ld-scale:2.2;position:absolute;left:0;top:0;filter:url(#goo)"><i></i><i></i></span></span></span>
         <span class="no">Crew 02</span>
         <h3>Privacy</h3>
         <p>Scrubbing personal details on your laptop before anything goes to a cloud model. Still being tuned.</p>
       </li>
       <li class="crew">
-        <span class="ld" aria-hidden="true"><span class="pnx-ld" style="width:52px;height:52px"><span class="pnx-ld pnx-ld-scaled pnx-ld-think" style="--ld-scale:2;position:absolute;left:0;top:0"><i class="drop"></i><b></b><b></b></span></span></span>
         <span class="no">Crew 03</span>
         <h3>Offline</h3>
         <p>Works on a model on your own machine when the Wi-Fi doesn't.</p>
       </li>
       <li class="crew">
-        <span class="ld" aria-hidden="true"><span class="pnx-ld" style="width:96px;height:60px"><span class="pnx-ld pnx-ld-scaled pnx-ld-draw" style="--ld-scale:.6;position:absolute;left:0;top:0"><svg viewBox="0 0 160 100"><path class="ink" d="M58 50 A18 18 0 1 0 22 50 A18 18 0 1 0 58 50 L102 50 L102 32 L138 32 L138 68 L102 68 L102 50"/></svg><span class="fill c"><i></i></span><span class="fill s"><i></i></span><i class="pen"></i></span></span></span>
         <span class="no">Crew 04</span>
         <h3>Study</h3>
         <p>Ask it to teach, and it draws the lesson as it explains.</p>
       </li>
       <li class="crew">
-        <span class="ld" aria-hidden="true"><span class="pnx-ld" style="width:62px;height:62px"><span class="pnx-ld pnx-ld-scaled pnx-ld-tool" style="--ld-scale:1.4;position:absolute;left:0;top:0"><span class="ic"><i class="dot" style="position:static;width:6px;height:6px"></i></span><span class="orbit" style="filter:url(#goo)"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></span></span></span></span>
         <span class="no">Crew 05</span>
         <h3>Sandbox</h3>
         <p>It doesn't just write code. It runs it, behind glass the operating system locks.</p>
@@ -90,8 +77,8 @@
 
 <!-- shell:start -->
 <footer class="foot">
-  <span>Primnox · Hard hats beyond this point</span>
-  <span class="hint">Tap anywhere to drop ink</span>
+  <span>© 2026 Primnox</span>
+  <a href="https://github.com/Primnox/public" rel="noopener">GitHub</a>
 </footer>
 <!-- shell:end -->
 <script src="/assets/teaser.js" defer></script>
