@@ -200,12 +200,16 @@ def draw(stage: int) -> str:
 
     # panel B: its seat, dashed
     sh.add(f'<path class="seat fade" transform="translate({f(MX)} {f(MY)}) scale({S})" d="{P2}" vector-effect="non-scaling-stroke" style="--d:1.4s"/>')
-    sh.line(X(23.8), Y(31.2), X(38.4), Y(31.2), "l", 1.4)  # the board under the seat
+    sh.line(X(23.8), Y(31.2), X(43), Y(31.2), "l", 1.4)  # the board under the seat
 
     hook_x, hook_y = X(31), Y(1.6) - (lift or 0) - 46
     if lift is not None or stage >= 4:
         # the glass panel, drawn with the glass symbol; it sways from the hook
         sway = ' class="sway"' if lift else ""
+        # stage 3: the crane lowers the panel toward its seat, stops just short, and lifts it back
+        lower = (lift - 18) if lift else 0
+        if lift:
+            sh.add(f'<g class="lowering" style="--lower:{lower}px">')
         sh.add(f'<g{sway} style="transform-origin:{f(hook_x)}px {f(hook_y)}px">')
         sh.add(f'<g class="drop" style="--d:1.8s"><g transform="translate({f(MX)} {f(MY - (lift or 0))}) scale({S})">')
         sh.add(f'<path class="glass" d="{P2}" vector-effect="non-scaling-stroke"/>')
@@ -220,6 +224,8 @@ def draw(stage: int) -> str:
             sh.path(f"M{f(hook_x)} {f(hook_y)} L{X(27.2)} {f(Y(3) - lift)} M{f(hook_x)} {f(hook_y)} L{X(34.8)} {f(Y(5.8) - lift)}", "l", 1.9)
             sh.add(f'<rect class="l solid" x="{f(hook_x - 9)}" y="{f(hook_y - 14)}" width="18" height="14" rx="3" pathLength="1" style="--d:1.9s"/>')
         sh.add("</g>")
+        if lift:
+            sh.add("</g>")
 
     if crane:
         tw = 44
@@ -244,14 +250,20 @@ def draw(stage: int) -> str:
         sh.add(f'<circle class="beacon" cx="{TOWER}" cy="{JIB - 52}" r="4"/>')
         cable_end = hook_y - 14 if lift else JIB + 220
         sh.add(f'<rect class="l solid" x="{f(hook_x - 16)}" y="{JIB + 18}" width="32" height="10" pathLength="1" style="--d:1.6s"/>')
+        # the cable pays out as the panel is lowered: it stretches from the trolley
+        if lift:
+            span = cable_end - (JIB + 28)
+            sh.add(f'<g class="paying-out" style="transform-origin:{f(hook_x)}px {JIB + 28}px;--cs:{(span + lift - 18) / span:.3f}">')
         sh.line(hook_x - 3, JIB + 28, hook_x - 3, cable_end, "l", 1.7)
         sh.line(hook_x + 3, JIB + 28, hook_x + 3, cable_end, "l", 1.7)
+        if lift:
+            sh.add("</g>")
 
     # the crew, as scale figures
     if p1_built >= 1:
         scale_figure(sh, X(17.2), Y(6.4), 50, role="guide" if lift else "idle", d=2.0)
     scale_figure(sh, left - 18, GROUND - 300, 46, role="weld", d=2.0)
-    scale_figure(sh, X(31), Y(31.2), 46, role="guide" if lift else "idle", d=2.1)
+    scale_figure(sh, X(40.6) if lift else X(31), Y(31.2), 46, role="guide" if lift else "idle", d=2.1)
     scale_figure(sh, 120, GROUND, 48, role="walk", d=2.1)
     scale_figure(sh, 72, GROUND, 46, role="idle", d=2.15)
 
@@ -261,7 +273,7 @@ def draw(stage: int) -> str:
         callout(sh, X(12.8), Y(30), 250, Y(25), ["Panel A, stone", state], anchor="end", d=2.3)
     if lift:
         callout(sh, X(36), Y(14) - lift, X(36) + 110, Y(14) - lift - 40, ["Panel B, glass", "Being lowered into its seat"], d=2.5)
-        callout(sh, X(36), Y(22), X(36) + 110, Y(24), ["Its seat"], d=2.6)
+        callout(sh, X(36), Y(22), X(36) + 150, Y(20), ["Its seat"], d=2.6)
     elif stage >= 4:
         callout(sh, X(36), Y(14), X(36) + 110, Y(10), ["Panel B, glass", "In place, filling with colour" if stage == 4 else "Filled"], d=2.5)
 
