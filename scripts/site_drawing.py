@@ -81,6 +81,8 @@ class Sheet:
 CUTOUTS = {
     "signal": ("/assets/img/crew-signal-body.webp", "/assets/img/crew-signal-arm.webp", 97 / 320, 0.85, 0.42, (318 / 425, 392 / 1398), None),
     "weld": ("/assets/img/crew-welder.webp", None, 176 / 320, 0.99, 0.29, None, (687 / 692, 196 / 1256)),
+    "lookup": ("/assets/img/crew-lookup.webp", None, 143 / 320, 0.98, 0.50, None, None),
+    "walk": ("/assets/img/crew-walker.webp", None, 139 / 320, 0.98, 0.67, None, None),
 }
 
 
@@ -93,7 +95,7 @@ def photo_figure(sh: Sheet, name: str, x: float, y: float, body: float, flip: bo
     turn = f' transform="translate({f(2 * x)} 0) scale(-1 1)"' if flip else ""
     sh.add(f'<g class="person {name} fade" style="--d:{d}s;transform-origin:{f(x)}px {f(y)}px">')
     sh.add(f'<ellipse class="foot-shadow" cx="{f(x)}" cy="{f(y)}" rx="{f(w * 0.55)}" ry="2.2"/>')
-    sh.add(f'<g{turn}>')
+    sh.add(f'<g{turn}><g class="step">')
     sh.add(f'<image href="{body_href}" x="{f(left)}" y="{f(y - h)}" width="{f(w)}" height="{f(h)}"/>')
     if arm_href and pivot:
         px, py = pivot
@@ -108,7 +110,7 @@ def photo_figure(sh: Sheet, name: str, x: float, y: float, body: float, flip: bo
             sh.add(f'<line class="spark" x1="{f(tx)}" y1="{f(ty)}" x2="{f(tx + dx * 0.4)}" y2="{f(ty + dy * 0.4)}" '
                    f'style="--sx:{dx}px;--sy:{dy}px;animation-delay:{3.0 + k * 0.11:.2f}s"/>')
         sh.add("</g>")
-    sh.add("</g></g>")
+    sh.add("</g></g></g>")
 
 
 def scale_figure(sh: Sheet, x: float, y: float, h: float = 30, role: str = "idle", d: float = 0) -> None:
@@ -289,16 +291,17 @@ def draw(stage: int) -> str:
     # the crew, as scale figures
     if p1_built >= 1:
         if lift:
-            photo_figure(sh, "signal", X(17.2), Y(6.4), 62, d=2.0)
+            photo_figure(sh, "signal", X(17.2), Y(6.4), 68, d=2.0)
         else:
             scale_figure(sh, X(17.2), Y(6.4), 50, role="idle", d=2.0)
-    photo_figure(sh, "weld", left + 22, GROUND - 300, 56, d=2.0)
+    photo_figure(sh, "weld", left + 22, GROUND - 300, 62, d=2.0)
     if lift:
-        photo_figure(sh, "signal", X(31.6), Y(31.2), 58, flip=True, d=2.1, wave_delay=5.1)
+        photo_figure(sh, "signal", X(31.6), Y(31.2), 64, flip=True, d=2.1, wave_delay=5.1)
     else:
         scale_figure(sh, X(31), Y(31.2), 46, role="idle", d=2.1)
-    scale_figure(sh, 120, GROUND, 48, role="walk", d=2.1)
-    scale_figure(sh, 72, GROUND, 46, role="idle", d=2.15)
+    # on the open ground under the glass: one watches it come down, one walks past
+    photo_figure(sh, "lookup", X(46), GROUND, 66, d=2.15)
+    photo_figure(sh, "walk", TOWER - 70, GROUND, 66, d=2.1)
 
     # notes
     if p1_built:

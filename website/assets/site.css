@@ -62,6 +62,7 @@ a { color: inherit; }
 .sheet .poured { fill: var(--main); }
 .sheet .dot { fill: var(--line); }
 .sheet .person image { filter: saturate(.9) brightness(.94); }
+.sheet .step { transform-box: view-box; }
 .sheet .arc { fill: #FFF3D6; filter: drop-shadow(0 0 6px #FFD48A); opacity: 0; }
 .sheet .foot-shadow { fill: #000; opacity: .35; }
 .sheet .spark { stroke: #FFD48A; stroke-width: 2; stroke-linecap: round; opacity: 0; }
@@ -94,6 +95,10 @@ a { color: inherit; }
   .sheet .idle .body { animation: shift 5s ease-in-out 3.5s infinite alternate; }
   .sheet .person .wave { transform-box: view-box; animation: wave 4.2s ease-in-out infinite; }
   .sheet .arc { animation: arc .23s steps(2) 3s infinite; }
+  /* the walker crosses the site leftward, fades at the far side and comes round again */
+  .sheet .person.walk { animation: appear .8s var(--ease) var(--d, 0s) forwards, walkby 24s linear 3s infinite; }
+  .sheet .person.walk .step { animation: stride .5s ease-in-out 3s infinite alternate; }
+  .sheet .person.lookup { animation: appear .8s var(--ease) var(--d, 0s) forwards, shift 6s ease-in-out 3.5s infinite alternate; }
   .sheet .person.signal { animation: appear .8s var(--ease) var(--d, 0s) forwards, lean 3.2s ease-in-out 3s infinite alternate; }
 }
 @keyframes draw { to { stroke-dashoffset: 0; } }
@@ -114,6 +119,12 @@ a { color: inherit; }
   12%, 24%, 36% { transform: rotate(11deg); }
 }
 @keyframes arc { 0% { opacity: .95; } 50% { opacity: .35; } }
+@keyframes walkby {
+  0% { transform: translateX(0); opacity: 0; }
+  4%, 86% { opacity: 1; }
+  92%, 100% { transform: translateX(-420px); opacity: 0; }
+}
+@keyframes stride { from { transform: translateY(0); } to { transform: translateY(-1.4px); } }
 @keyframes lean { from { transform: rotate(-1.6deg); } to { transform: rotate(1.4deg) translateY(-1px); } }
 @keyframes blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .25; } }
 
