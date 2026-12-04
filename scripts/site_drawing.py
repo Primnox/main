@@ -73,24 +73,42 @@ class Sheet:
 
 
 # Photo cut-outs of real-looking people, standing in for scale figures.
-# name: (file, width / height, share of the image height that is the body
-# from hat to boots, the feet's x position as a share of the width).
+# name: (body file, arm file or None, width / height, share of the image
+# height that is the body from hat to boots, the feet's x as a share of the
+# width, the shoulder pivot as shares of width and height, a tool tip that
+# throws sparks, as shares too). An arm file is a separate layer that waves
+# from the shoulder.
 CUTOUTS = {
-    "signal": ("/assets/img/crew-signal.webp", 97 / 320, 0.85, 0.42),
+    "signal": ("/assets/img/crew-signal-body.webp", "/assets/img/crew-signal-arm.webp", 97 / 320, 0.85, 0.42, (318 / 425, 392 / 1398), None),
+    "weld": ("/assets/img/crew-welder.webp", None, 176 / 320, 0.99, 0.29, None, (687 / 692, 196 / 1256)),
 }
 
 
-def photo_figure(sh: Sheet, name: str, x: float, y: float, body: float, flip: bool = False, d: float = 0) -> None:
+def photo_figure(sh: Sheet, name: str, x: float, y: float, body: float, flip: bool = False, d: float = 0, wave_delay: float = 3.2) -> None:
     """A cut-out person standing on (x, y), about `body` units from hat to boots."""
-    href, aspect, body_share, foot_x = CUTOUTS[name]
+    body_href, arm_href, aspect, body_share, foot_x, pivot, tip = CUTOUTS[name]
     h = body / body_share
     w = h * aspect
-    left = x - w * (1 - foot_x if flip else foot_x)
+    left = x - w * foot_x
     turn = f' transform="translate({f(2 * x)} 0) scale(-1 1)"' if flip else ""
     sh.add(f'<g class="person {name} fade" style="--d:{d}s;transform-origin:{f(x)}px {f(y)}px">')
     sh.add(f'<ellipse class="foot-shadow" cx="{f(x)}" cy="{f(y)}" rx="{f(w * 0.55)}" ry="2.2"/>')
-    sh.add(f'<g{turn}><image href="{href}" x="{f(left if not flip else 2 * x - left - w)}" y="{f(y - h)}" width="{f(w)}" height="{f(h)}" preserveAspectRatio="xMidYMax meet"/></g>')
-    sh.add("</g>")
+    sh.add(f'<g{turn}>')
+    sh.add(f'<image href="{body_href}" x="{f(left)}" y="{f(y - h)}" width="{f(w)}" height="{f(h)}"/>')
+    if arm_href and pivot:
+        px, py = pivot
+        sh.add(f'<g class="wave" style="transform-origin:{f(left + px * w)}px {f(y - h + py * h)}px;animation-delay:{wave_delay}s">')
+        sh.add(f'<image href="{arm_href}" x="{f(left)}" y="{f(y - h)}" width="{f(w)}" height="{f(h)}"/>')
+        sh.add("</g>")
+    if tip:
+        tx, ty = left + tip[0] * w + 1, y - h + tip[1] * h
+        sh.add(f'<circle class="arc" cx="{f(tx)}" cy="{f(ty)}" r="5"/>')
+        sh.add(f'<g class="sparks">')
+        for k, (dx, dy) in enumerate(((16, -12), (22, 2), (12, 14), (6, -18), (19, 10), (10, -5), (24, -6))):
+            sh.add(f'<line class="spark" x1="{f(tx)}" y1="{f(ty)}" x2="{f(tx + dx * 0.4)}" y2="{f(ty + dy * 0.4)}" '
+                   f'style="--sx:{dx}px;--sy:{dy}px;animation-delay:{3.0 + k * 0.11:.2f}s"/>')
+        sh.add("</g>")
+    sh.add("</g></g>")
 
 
 def scale_figure(sh: Sheet, x: float, y: float, h: float = 30, role: str = "idle", d: float = 0) -> None:
@@ -274,9 +292,9 @@ def draw(stage: int) -> str:
             photo_figure(sh, "signal", X(17.2), Y(6.4), 62, d=2.0)
         else:
             scale_figure(sh, X(17.2), Y(6.4), 50, role="idle", d=2.0)
-    scale_figure(sh, left - 18, GROUND - 300, 46, role="weld", d=2.0)
+    photo_figure(sh, "weld", left + 22, GROUND - 300, 56, d=2.0)
     if lift:
-        photo_figure(sh, "signal", X(31.6), Y(31.2), 58, flip=True, d=2.1)
+        photo_figure(sh, "signal", X(31.6), Y(31.2), 58, flip=True, d=2.1, wave_delay=5.1)
     else:
         scale_figure(sh, X(31), Y(31.2), 46, role="idle", d=2.1)
     scale_figure(sh, 120, GROUND, 48, role="walk", d=2.1)
