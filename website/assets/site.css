@@ -283,3 +283,28 @@ h2 { margin: 0 0 28px; font-size: 22px; font-weight: 500; letter-spacing: -.01em
   .spec.in tbody tr:nth-child(5) .tick path { animation-delay: .75s; }
   .spec.in tbody tr:nth-child(6) .tick path { animation-delay: .85s; }
 }
+
+
+/* ── The drawing answers you ── */
+/* the drafting cursor */
+.sheet .crosshair { opacity: 0; pointer-events: none; transition: opacity .2s; }
+.drawing.measuring .crosshair { opacity: 1; }
+@media (pointer: fine) { .drawing.measuring .sheet { cursor: none; } }
+.sheet .ch-x, .sheet .ch-y { stroke: var(--main); stroke-width: 1; stroke-dasharray: 5 5; opacity: .55; }
+.sheet .ch-dot { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.sheet .ch-read { font-family: Letter, "Arial Narrow", sans-serif; font-size: 17px; fill: var(--line); paint-order: stroke; stroke: var(--sheet); stroke-width: 6px; stroke-linejoin: round; }
+
+/* a part of the table lights its piece of the build */
+.sheet .course-hl { fill: var(--pnx-main); opacity: 0; transition: opacity .35s var(--pnx-ease-out); }
+.sheet .course-hl.lit { opacity: 1; fill: #E6E7FB; filter: drop-shadow(0 0 10px rgba(194, 196, 239, .9)); }
+.sheet .glass { transition: fill-opacity .35s var(--pnx-ease-out), filter .35s; }
+.sheet .glass.lit { fill-opacity: .45; filter: drop-shadow(0 0 14px rgba(142, 149, 225, .7)); }
+.sheet [data-part="trolley"] { transition: stroke .3s, fill .3s; }
+.sheet [data-part="trolley"].lit { stroke: var(--amber); fill: rgba(232, 180, 74, .35); }
+.spec tbody tr[data-light] { cursor: default; }
+.spec tbody tr[data-light]:focus-visible { outline: 2px solid var(--line); outline-offset: -2px; }
+.sheet .part-tag { opacity: 0; transition: opacity .25s; pointer-events: none; }
+.sheet .part-tag.on { opacity: 1; }
+.sheet .pt-lead { stroke: var(--amber); stroke-width: 1.5; }
+.sheet .pt-dot { fill: var(--amber); }
+.sheet .pt-text { font-family: Letter, "Arial Narrow", sans-serif; font-size: 22px; font-weight: 500; fill: var(--amber); paint-order: stroke; stroke: var(--sheet); stroke-width: 6px; }

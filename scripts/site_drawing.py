@@ -182,6 +182,12 @@ def draw(stage: int) -> str:
         top_u = 46 - p1_built * 41
         sh.add('<g clip-path="url(#clip-a)">')
         sh.add(f'<rect class="fade stone" x="{X(10)}" y="{Y(top_u)}" width="{f(16 * S)}" height="{f((46 - top_u) * S)}" style="--d:1.2s"/>')
+        # one band per course, numbered from the ground up; the parts table lights them
+        ru, k = 46.0, 0
+        while ru > top_u:
+            sh.add(f'<rect class="course-hl" data-course="{k}" x="{X(10)}" y="{Y(ru - 2.2)}" width="{f(12 * S)}" height="{f(2.2 * S)}"/>')
+            ru -= 2.2
+            k += 1
         row, yu = 0, 46.0
         while yu > top_u:
             sh.line(X(10), Y(yu), X(26), Y(yu), "l course", 1.2 + row * 0.03)
@@ -212,7 +218,7 @@ def draw(stage: int) -> str:
             sh.add(f'<g class="lowering" style="--lower:{lower}px">')
         sh.add(f'<g{sway} style="transform-origin:{f(hook_x)}px {f(hook_y)}px">')
         sh.add(f'<g class="drop" style="--d:1.8s"><g transform="translate({f(MX)} {f(MY - (lift or 0))}) scale({S})">')
-        sh.add(f'<path class="glass" d="{P2}" vector-effect="non-scaling-stroke"/>')
+        sh.add(f'<path class="glass" data-part="glass" d="{P2}" vector-effect="non-scaling-stroke"/>')
         sh.add('<g clip-path="url(#clip-b)">')
         if filled:
             level = 31 - filled * 30
@@ -249,7 +255,7 @@ def draw(stage: int) -> str:
         sh.add(f'<rect class="l" x="{TOWER + tw / 2 + 4}" y="{JIB + 28}" width="40" height="30" rx="3" pathLength="1" style="--d:1s"/>')
         sh.add(f'<circle class="beacon" cx="{TOWER}" cy="{JIB - 52}" r="4"/>')
         cable_end = hook_y - 14 if lift else JIB + 220
-        sh.add(f'<rect class="l solid" x="{f(hook_x - 16)}" y="{JIB + 18}" width="32" height="10" pathLength="1" style="--d:1.6s"/>')
+        sh.add(f'<rect class="l solid" data-part="trolley" x="{f(hook_x - 16)}" y="{JIB + 18}" width="32" height="10" pathLength="1" style="--d:1.6s"/>')
         # the cable pays out as the panel is lowered: it stretches from the trolley
         if lift:
             span = cable_end - (JIB + 28)
@@ -289,6 +295,11 @@ def draw(stage: int) -> str:
     sh.text(bx + 200, by + 140, "December 2026", "tb-small")
     sh.add("</g>")
 
+    # the drafting cursor: guide lines and a reading, moved by the page's script
+    sh.add(f'<g class="crosshair" aria-hidden="true"><line class="ch-x" x1="0" x2="{W}" y1="0" y2="0"/><line class="ch-y" y1="0" y2="{H}" x1="0" x2="0"/>'
+           '<circle class="ch-dot" r="3"/><text class="ch-read" x="0" y="0"></text></g>')
+    # the label the parts table puts on whichever piece it lights
+    sh.add('<g class="part-tag" aria-hidden="true"><line class="pt-lead" x1="0" y1="0" x2="0" y2="0"/><circle class="pt-dot" r="3.5"/><text class="pt-text" x="0" y="0"></text></g>')
     sh.add("</svg>")
     return "\n".join(sh.out)
 
