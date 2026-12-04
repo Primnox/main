@@ -77,7 +77,9 @@ const useStyles = makeStyles({
   second: { animationDelay: '-0.47s', backgroundColor: tokens.colorBrandForeground2 },
   third: {
     animationDelay: '-0.94s',
-    backgroundColor: tokens.colorPaletteLavenderForeground2,
+    // The palette's light colour (see PrimnoxFluentProvider), not Fluent's
+    // fixed lavender: the third drop follows the palette like the other two.
+    backgroundColor: 'var(--pnx-light, #c2c4ef)',
     '@media (prefers-reduced-motion: reduce)': { transform: 'translateX(calc(var(--pnx-dot) * 1.1))' },
   },
   label: { fontSize: tokens.fontSizeBase300, lineHeight: tokens.lineHeightBase300, color: tokens.colorNeutralForeground1 },

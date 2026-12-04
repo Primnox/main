@@ -60,6 +60,45 @@ Three steps do most of the work: **90 is the deep tone** (`#676CA3`), **120 is
 the main brand tone** (`#8E95E1`), **150 is the light tone** (`#C2C4EF`). The
 loaders and the drop button draw from exactly these three.
 
+### Palettes
+
+Five palettes, picked in Settings › Appearance › Colour and saved in the browser
+under `primnox.palette`. Lavender is the default. Each is three colours, pinned
+to the ramp's deep (90), main (120) and light (150) steps. They are the same
+five as the Project P deck and end card.
+
+| Palette | Deep | Main | Light |
+|---|---|---|---|
+| Lavender | `#676CA3` | `#8E95E1` | `#C2C4EF` |
+| Dusk | `#7A4650` | `#D9826C` | `#F0B49A` |
+| Mercury | `#4A4D55` | `#A9ACB4` | `#E4E2DC` |
+| Deep sea | `#145A63` | `#3FB8AE` | `#A8EDE4` |
+| Candlelight | `#7A4A1E` | `#E0A85C` | `#F6D9A8` |
+
+- **Ramps** are in `packages/ui/src/lib/palettes.ts`. Lavender's is the Theme
+  Designer's, unchanged. The other four come from `scripts/gen-palette-ramps.mjs`,
+  which keeps the Designer's lightness and chroma curve and stretches it onto each
+  palette's three colours. It reproduces the Designer's Lavender to within 0.003
+  (OKLab) at every step. Change a palette there and paste all 16 steps back.
+- **Everything that moves follows the palette.** `PrimnoxFluentProvider` puts
+  `--pnx-deep`, `--pnx-main` and `--pnx-light` on `<html>`. In dark mode they are
+  steps 90, 120 and 150; in light mode 60, 80 and 100, so the light colour still
+  shows on white. The loaders (`--ld-1/2/3`), the fluid surfaces (aurora, drop,
+  glass, caret, busy edge), `GooSpinner` and the Study canvas read them.
+  `--pnx-mark` is the mark's second panel: the palette's main colour in both modes.
+- **Switching cross-fades** with a view transition, except under
+  `prefers-reduced-motion`.
+- **The drop button** has its own two stops, `--pnx-drop-from` and
+  `--pnx-drop-to`: the lightest step where white is at least 4.5:1, then two
+  steps darker (Lavender 90 to 70, the others 100 to 80). This retires the old
+  2.79:1 limit below.
+- **Brand text in dark mode is on step 120**, not Fluent's stock 100. Stock gave
+  Lavender 4.43:1 on a card and the other palettes about 3.2:1 on raised
+  surfaces. Step 120 is at least 5.88:1 everywhere. Light mode keeps stock's
+  step 80 (at least 8.7:1 on white).
+- `packages/ui/tests/palettes.test.tsx` fails if any palette drops below AA for
+  brand text or the drop label, in either mode.
+
 ### Surfaces (dark)
 
 Stock Fluent's dark neutrals make the content area lighter than the rail. Primnox
@@ -117,11 +156,9 @@ not measured in the running app.
 
 - Deep tone 90 is **3.98:1 on the canvas**. That clears the 3:1 bar for graphics
   and rules, but fails 4.5:1 for normal text. Do not set body text in it.
-- The main drop button (`.pnx-drop`) has a white label over a gradient that starts
-  at tone 120. White on `#8E95E1` is **2.79:1**. Only the darker part of the
-  gradient reaches 4.5:1, so depending on where the label sits this can fail AA.
-  Measure it in the running app. If it fails, darken the gradient start or use a
-  dark label.
+- ~~The main drop button's white label started on tone 120 (2.79:1).~~ Fixed:
+  the drop now runs between two steps where white is at least 4.5:1 (see
+  Palettes).
 
 ### Motion
 
@@ -191,22 +228,6 @@ light. The second panel is `#8B93E0`, the seed of the ramp.
 ## Direction, not built yet
 
 These are decided, but none of them exists in the code today.
-
-**Five palettes, all shipped as themes.** Each is three colours that map onto the
-deep, main and light slots of the ramp.
-
-| Palette | Deep | Main | Light |
-|---|---|---|---|
-| Lavender (current) | `#676CA3` | `#8E95E1` | `#C2C4EF` |
-| Dusk | `#676CA3` | `#8E95E1` | `#F0B49A` |
-| Mercury | `#4A4D55` | `#A9ACB4` | `#E4E2DC` |
-| Deep sea | `#145A63` | `#3FB8AE` | `#A8EDE4` |
-| Candlelight | `#7A4A1E` | `#E0A85C` | `#F6D9A8` |
-
-Building this needs two things. The third loader slot must become its own token
-(for example `--pnx-light`) instead of borrowing Fluent's lavender palette token,
-and the theme file needs a ramp per palette, each generated with the Theme
-Designer. There is a theme picker to build in Settings › Appearance.
 
 **Notebook features**, as recorded in the design notes: colour that means memory,
 highlighter marks, pen versus pencil, redaction bars for what the Privacy Mirror

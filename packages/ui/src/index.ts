@@ -61,6 +61,8 @@ export * from './lib/contexts';
 export * from './lib/themes';
 export * from './lib/fluent-theme';
 export * from './lib/theme-mode';
+export * from './lib/palettes';
+export * from './lib/palette';
 export * from './lib/status';
 export * from './lib/md';
 export * from './lib/useElapsed';

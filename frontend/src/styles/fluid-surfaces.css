@@ -19,8 +19,8 @@
   --pnx-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0));
   --pnx-edge: rgba(255, 255, 255, 0.055);
   --pnx-lit: inset 0 1px 0 rgba(255, 255, 255, 0.035);
-  --pnx-brand-soft: color-mix(in srgb, var(--colorBrandForeground1, #8e95e1) 14%, transparent);
-  --pnx-brand-softer: color-mix(in srgb, var(--colorBrandForeground1, #8e95e1) 7%, transparent);
+  --pnx-brand-soft: color-mix(in srgb, var(--pnx-main, #8e95e1) 14%, transparent);
+  --pnx-brand-softer: color-mix(in srgb, var(--pnx-main, #8e95e1) 7%, transparent);
 }
 /* Light: the same idea, as frosted white. data-theme is set by the app's theme switch. */
 [data-pnx-mode='light'] {
@@ -50,8 +50,8 @@
   z-index: -1;
   opacity: 0.18;
 }
-.pnx-aurora::before { left: 6%; background: color-mix(in srgb, var(--colorBrandBackground, #676ca3) 60%, transparent); animation: pnx-aur-a 18s ease-in-out infinite; }
-.pnx-aurora::after { right: 2%; background: color-mix(in srgb, var(--colorPaletteLavenderForeground2, #c2c4ef) 28%, transparent); animation: pnx-aur-b 22s ease-in-out infinite; }
+.pnx-aurora::before { left: 6%; background: color-mix(in srgb, var(--pnx-deep, #676ca3) 60%, transparent); animation: pnx-aur-a 18s ease-in-out infinite; }
+.pnx-aurora::after { right: 2%; background: color-mix(in srgb, var(--pnx-light, #c2c4ef) 28%, transparent); animation: pnx-aur-b 22s ease-in-out infinite; }
 @keyframes pnx-aur-a { 50% { transform: translate(120px, 30px) scale(1.15, 0.9); } }
 @keyframes pnx-aur-b { 50% { transform: translate(-140px, 20px) scale(0.9, 1.1); } }
 
@@ -81,7 +81,7 @@
   height: 0;
   border-radius: 12px;
   background: linear-gradient(90deg, var(--pnx-brand-soft), var(--pnx-brand-softer));
-  box-shadow: inset 2px 0 0 var(--colorBrandForeground1, #8e95e1);
+  box-shadow: inset 2px 0 0 var(--pnx-main, #8e95e1);
   pointer-events: none;
   z-index: 0;
   opacity: 0;
@@ -94,15 +94,18 @@
 .pnx-drop.fui-Button:not(:disabled):not([aria-disabled='true']) {
   border-radius: 999px;
   border-color: transparent;
-  background-image: radial-gradient(120% 140% at 30% 20%, var(--colorBrandForeground1, #8e95e1) 0%, var(--colorBrandBackground, #676ca3) 70%);
-  box-shadow: 0 6px 18px -8px var(--colorBrandBackground, #676ca3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  /* White label: both stops are palette steps where white is at least 4.5:1
+     (see Palette.drop). Starting the gradient at the main colour, as it used
+     to, put white on #8E95E1 at 2.79:1. */
+  background-image: radial-gradient(120% 140% at 30% 20%, var(--pnx-drop-from, #676ca3) 0%, var(--pnx-drop-to, #4f527b) 70%);
+  box-shadow: 0 6px 18px -8px var(--pnx-deep, #676ca3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   color: #fff;
 }
 .pnx-drop.fui-Button:not(:disabled):hover { filter: brightness(1.06); }
 .pnx-send.fui-Button:not(:disabled):not([aria-disabled='true']) {
-  background-image: radial-gradient(120% 120% at 30% 20%, var(--colorBrandForeground1, #8e95e1), var(--colorBrandBackground, #676ca3));
+  background-image: radial-gradient(120% 120% at 30% 20%, var(--pnx-drop-from, #676ca3), var(--pnx-drop-to, #4f527b));
   border-color: transparent;
-  box-shadow: 0 6px 16px -6px var(--colorBrandBackground, #676ca3);
+  box-shadow: 0 6px 16px -6px var(--pnx-deep, #676ca3);
   transform: scale(1.08);
   transition: transform 0.5s var(--pnx-ease-spring), box-shadow 0.3s;
 }
@@ -116,14 +119,14 @@
   transition: border-color 0.3s, box-shadow 0.5s var(--pnx-ease-out);
 }
 .pnx-composer:focus-within {
-  border-color: color-mix(in srgb, var(--colorBrandForeground1, #8e95e1) 55%, transparent) !important;
+  border-color: color-mix(in srgb, var(--pnx-main, #8e95e1) 55%, transparent) !important;
   box-shadow: 0 0 0 4px var(--pnx-brand-softer);
 }
 
 /* ── Chat: your words in a tinted bubble; steps on a thread ─────────────── */
 .pnx-you {
-  background-image: linear-gradient(135deg, color-mix(in srgb, var(--colorBrandBackground, #676ca3) 24%, transparent), transparent) !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorBrandForeground1, #8e95e1) 22%, transparent) !important;
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--pnx-deep, #676ca3) 24%, transparent), transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pnx-main, #8e95e1) 22%, transparent) !important;
 }
 .pnx-thread { position: relative; display: flex; flex-direction: column; gap: 6px; padding-left: 18px; }
 .pnx-thread::before {
@@ -134,7 +137,7 @@
   bottom: 14px;
   width: 2px;
   border-radius: 2px;
-  background: linear-gradient(var(--colorNeutralStroke1, #232329), var(--colorBrandForeground1, #8e95e1));
+  background: linear-gradient(var(--colorNeutralStroke1, #232329), var(--pnx-main, #8e95e1));
 }
 .pnx-thread > * { position: relative; }
 .pnx-thread > *::before {
@@ -145,7 +148,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--colorBrandBackground, #676ca3);
+  background: var(--pnx-deep, #676ca3);
   box-shadow: 0 0 0 3px var(--colorNeutralBackground3, #0b0b0d);
 }
 .pnx-thread:has(> :only-child) { padding-left: 0; }
@@ -154,8 +157,8 @@
 /* A question the model asked: lit from its corner. */
 .pnx-ask {
   background-image: radial-gradient(120% 120% at 0% 0%, var(--pnx-brand-soft), transparent 60%), var(--pnx-glass) !important;
-  border-color: color-mix(in srgb, var(--colorBrandForeground1, #8e95e1) 35%, transparent) !important;
-  box-shadow: var(--pnx-lit), 0 16px 40px -26px var(--colorBrandBackground, #676ca3);
+  border-color: color-mix(in srgb, var(--pnx-main, #8e95e1) 35%, transparent) !important;
+  box-shadow: var(--pnx-lit), 0 16px 40px -26px var(--pnx-deep, #676ca3);
   border-radius: 18px !important;
 }
 
@@ -166,13 +169,13 @@
   position: absolute;
   inset: 17px;
   border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
-  background: radial-gradient(70% 70% at 34% 28%, #fff 0%, var(--colorPaletteLavenderForeground2, #c2c4ef) 16%, var(--colorBrandForeground1, #8e95e1) 50%, var(--colorBrandBackground, #676ca3) 100%);
+  background: radial-gradient(70% 70% at 34% 28%, #fff 0%, var(--pnx-light, #c2c4ef) 16%, var(--pnx-main, #8e95e1) 50%, var(--pnx-deep, #676ca3) 100%);
   animation: pnx-pdrop-m 9s ease-in-out infinite, pnx-pdrop-b 4.5s ease-in-out infinite;
 }
-.pnx-pdrop .sat { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--colorBrandForeground1, #8e95e1); }
+.pnx-pdrop .sat { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--pnx-main, #8e95e1); }
 .pnx-pdrop .sat.a { left: 2px; top: 22px; animation: pnx-pdrop-sa 7s ease-in-out infinite; }
-.pnx-pdrop .sat.b { right: 0; bottom: 16px; width: 14px; height: 14px; background: var(--colorPaletteLavenderForeground2, #c2c4ef); animation: pnx-pdrop-sb 7s ease-in-out 2.2s infinite; }
-.pnx-pdrop-glow { position: absolute; inset: -32px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--colorBrandForeground1, #8e95e1) 32%, transparent), transparent); filter: blur(14px); animation: pnx-pdrop-b 4.5s ease-in-out infinite; }
+.pnx-pdrop .sat.b { right: 0; bottom: 16px; width: 14px; height: 14px; background: var(--pnx-light, #c2c4ef); animation: pnx-pdrop-sb 7s ease-in-out 2.2s infinite; }
+.pnx-pdrop-glow { position: absolute; inset: -32px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--pnx-main, #8e95e1) 32%, transparent), transparent); filter: blur(14px); animation: pnx-pdrop-b 4.5s ease-in-out infinite; }
 @keyframes pnx-pdrop-m { 0%, 100% { border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%; transform: rotate(0); } 33% { border-radius: 56% 44% 46% 54% / 44% 56% 44% 56%; transform: rotate(40deg); } 66% { border-radius: 44% 56% 58% 42% / 54% 42% 58% 46%; transform: rotate(-30deg); } }
 @keyframes pnx-pdrop-b { 0%, 100% { scale: 1; } 50% { scale: 1.05; } }
 @keyframes pnx-pdrop-sa { 0%, 100% { transform: translate(-4px, -4px) scale(0.8); } 45% { transform: translate(-10px, -8px) scale(1); } 72%, 80% { transform: translate(28px, 20px) scale(0.4); } }

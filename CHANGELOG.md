@@ -2,6 +2,18 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+Appearance:
+
+- **Five colour palettes.** Settings › Appearance › Colour: Lavender, Dusk,
+  Mercury, Deep sea and Candlelight, in light and dark. Every fluid animation
+  follows the one you pick: the loaders, the drop, the aurora, the thinking
+  caret, the spinner, the mark and Study lessons. Switching fades across.
+- **Brand text is easier to read in dark mode.** Links and selected items moved
+  from 4.43:1 to 6.41:1 on cards in Lavender, and every palette is at least
+  5.88:1.
+- **The drop button's label passes AA.** Its gradient used to start at 2.79:1
+  under the white label; both ends are now at least 4.5:1 in every palette.
+
 Documentation:
 
 - **`DESIGN.md` rewritten** for the interface that ships: Fluent v9 re-themed to

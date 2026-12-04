@@ -23,7 +23,7 @@ import {
   WeatherMoonRegular,
   WeatherSunnyRegular,
 } from '@fluentui/react-icons';
-import { PrimnoxMark, useThemeMode, type ThemeMode, GooSpinner, ReadyChip } from '@primnox/ui';
+import { PrimnoxMark, useThemeMode, type ThemeMode, GooSpinner, ReadyChip, PALETTES, usePalette } from '@primnox/ui';
 import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
 import { AccountTab } from '../settings/AccountTab';
 import { AdvancedTab } from '../settings/AdvancedTab';
@@ -111,6 +111,17 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorBrandBackground2,
     color: tokens.colorNeutralForeground1,
   },
+  sectionHead: { display: 'block', marginTop: tokens.spacingVerticalXXL },
+  paletteCards: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalL },
+  paletteCard: { flex: '1 1 120px', minWidth: '120px' },
+  /* The palette as the deck's theme dots draw it: light, main and deep in one
+     drop, so each one reads as the colour it will turn the app. */
+  swatch: {
+    width: '32px',
+    height: '32px',
+    borderRadius: '50%',
+    boxShadow: `inset 0 0 0 1px ${tokens.colorNeutralStrokeAlpha}`,
+  },
   toolDescription: {
     color: tokens.colorNeutralForeground3,
     display: '-webkit-box',
@@ -130,6 +141,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
   const { currentVersion } = useUpdates();
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const { mode, setMode } = useThemeMode();
+  const { palette, setPalette } = usePalette();
   const rootRef = useRef<HTMLDivElement>(null);
   const narrow = useElementWidth(rootRef) < 720;
 
@@ -272,6 +284,31 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                     {opt.icon}
                     <Text weight="semibold">{opt.label}</Text>
                     {mode === opt.mode && <CheckmarkRegular fontSize={16} />}
+                  </button>
+                ))}
+              </div>
+              <Title3 as="h3" className={styles.sectionHead}>
+                Colour
+              </Title3>
+              <Caption1 className={s.lead}>
+                The colour of everything that moves: loaders, the drop, the aurora and lessons. Works in light and dark.
+              </Caption1>
+              <div className={styles.paletteCards}>
+                {PALETTES.map((p) => (
+                  <button
+                    key={p.name}
+                    type="button"
+                    className={mergeClasses(styles.themeCard, styles.paletteCard, palette === p.name && styles.themeCardActive)}
+                    onClick={() => setPalette(p.name)}
+                    aria-pressed={palette === p.name}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={styles.swatch}
+                      style={{ background: `radial-gradient(circle at 35% 30%, ${p.light}, ${p.main} 55%, ${p.deep})` }}
+                    />
+                    <Text weight="semibold">{p.label}</Text>
+                    {palette === p.name && <CheckmarkRegular fontSize={16} />}
                   </button>
                 ))}
               </div>

@@ -15,6 +15,8 @@
 import { useContext } from 'react';
 import type { CSSProperties } from 'react';
 import { ThemeModeContext } from '../lib/theme-mode';
+import { PaletteContext } from '../lib/palette';
+import { DEFAULT_PALETTE, getPalette, type PaletteName } from '../lib/palettes';
 
 const DARK = {
   canvas: '#0F0F12',
@@ -159,16 +161,76 @@ const cssName = (key: string) => `--st-${key.replace(/[A-Z]/g, (c) => `-${c.toLo
 /* `v('alertSoft')` -> `var(--st-alert-soft)`, for makeStyles. */
 export const v = (key: keyof Palette) => `var(${cssName(key)})`;
 
-export function studyVars(mode: 'light' | 'dark'): CSSProperties {
-  const palette = mode === 'light' ? LIGHT : DARK;
+/* The brand roles above are Lavender's, transcribed from the board. For the
+ * other palettes the same roles are taken from that palette's ramp, at the
+ * step each Lavender value sits on (or between, mixed toward the canvas or
+ * white for the faint tints). Everything that is not brand — alerts, amber,
+ * paper, the board — stays as it is. Lavender itself is not recomputed, so it
+ * is exactly the board. */
+const mix = (a: string, b: string, t: number) => {
+  const ca = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const cb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return `#${ca.map((x, i) => Math.round(x + (cb[i] - x) * t).toString(16).padStart(2, '0')).join('')}`;
+};
+
+function brandRoles(name: PaletteName, mode: 'light' | 'dark'): Partial<Palette> {
+  const r = getPalette(name).ramp;
+  if (mode === 'dark') {
+    return {
+      brand: r[120],
+      brandText: r[130],
+      brandText2: r[150],
+      brandLine: r[80],
+      brandSoft: r[30],
+      brandChip: mix(r[20], r[30], 0.5),
+      optOn: mix(r[20], r[40], 0.5),
+      focusBorder: mix(r[40], r[60], 0.5),
+      askBorder: r[40],
+      continueBorder: r[40],
+      checkBg: r[40],
+      checkInk: r[140],
+      paperMarkLine: r[100],
+      paperLink: r[70],
+      artBrand: mix(r[10], r[20], 0.6),
+      artBrandInk: r[80],
+      barRest: r[70],
+    };
+  }
+  return {
+    brand: r[80],
+    brandText: r[70],
+    brandText2: r[60],
+    brandLine: r[120],
+    brandSoft: mix(r[160], '#FFFFFF', 0.4),
+    brandChip: mix(r[160], '#FFFFFF', 0.6),
+    optOn: mix(r[160], '#FFFFFF', 0.55),
+    focusBorder: r[140],
+    askBorder: mix(r[150], '#FFFFFF', 0.4),
+    continueBorder: mix(r[150], '#FFFFFF', 0.4),
+    checkBg: mix(r[160], '#FFFFFF', 0.3),
+    checkInk: r[70],
+    paperMark: r[160],
+    paperMarkLine: r[100],
+    paperLink: r[70],
+    artBrand: mix(r[160], '#FFFFFF', 0.6),
+    artBrandInk: r[110],
+    barRest: r[140],
+  };
+}
+
+export function studyVars(mode: 'light' | 'dark', paletteName: PaletteName = DEFAULT_PALETTE): CSSProperties {
+  const base = mode === 'light' ? LIGHT : DARK;
+  const palette = paletteName === DEFAULT_PALETTE ? base : { ...base, ...brandRoles(paletteName, mode) };
   const out: Record<string, string> = {};
   for (const [k, value] of Object.entries(palette)) out[cssName(k)] = value;
   return out as CSSProperties;
 }
 
-/* The variables for the current app theme. Outside a PrimnoxFluentProvider
-   (a bare test, a preview) the canvas is dark, as the board is. */
+/* The variables for the current app theme and palette. Outside a
+   PrimnoxFluentProvider (a bare test, a preview) the canvas is dark and
+   Lavender, as the board is. */
 export function useStudyVars(): CSSProperties {
   const mode = useContext(ThemeModeContext)?.effectiveMode ?? 'dark';
-  return studyVars(mode === 'light' ? 'light' : 'dark');
+  const palette = useContext(PaletteContext)?.palette ?? DEFAULT_PALETTE;
+  return studyVars(mode === 'light' ? 'light' : 'dark', palette);
 }

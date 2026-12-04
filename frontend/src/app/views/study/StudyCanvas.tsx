@@ -137,7 +137,7 @@ const useStyles = makeStyles({
     ':focus-visible': { outline: `2px solid ${v('brand')}`, outlineOffset: '2px' },
   },
   miniItem: { position: 'absolute', borderRadius: '2px', backgroundColor: v('line') },
-  miniLesson: { backgroundColor: '#4F527B' },
+  miniLesson: { backgroundColor: v('paperLink') },
   miniSource: { backgroundColor: '#6B6A62' },
   miniNote: { backgroundColor: '#B49A55' },
   miniView: { position: 'absolute', border: `1.5px solid ${v('brand')}`, borderRadius: '4px', boxSizing: 'border-box' },

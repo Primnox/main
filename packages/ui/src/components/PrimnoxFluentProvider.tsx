@@ -1,15 +1,43 @@
 /* Single import site for Fluent v9 theming: nothing outside this file needs
- * to know about createDarkTheme/createLightTheme or the brand ramp directly.
+ * to know about createDarkTheme/createLightTheme or the brand ramps directly.
  *
- * The theme mode (system/light/dark) is real, user-facing state — see
- * lib/theme-mode.tsx — persisted to localStorage and readable/settable from
- * anywhere in the tree via useThemeMode() (Settings > Appearance uses it).
- * `defaultMode` only seeds the very first render before localStorage/system
+ * Two pieces of user-facing state meet here, both persisted to localStorage
+ * and settable from anywhere in the tree (Settings > Appearance uses both):
+ * the mode (system/light/dark, lib/theme-mode.tsx, useThemeMode()) and the
+ * palette (one of five colour sets, lib/palette.tsx, usePalette()).
+ * `mode` only seeds the very first render before localStorage/system
  * preference is read.
  */
+import { useLayoutEffect } from 'react';
 import { AriaLiveAnnouncer, FluentProvider } from '@fluentui/react-components';
 import { ThemeModeContext, useThemeModeState, type ThemeMode } from '../lib/theme-mode';
-import { primnoxDarkTheme, primnoxLightTheme } from '../lib/fluent-theme';
+import { PaletteContext, usePaletteState } from '../lib/palette';
+import { getPalette, type PaletteName } from '../lib/palettes';
+import { primnoxTheme } from '../lib/fluent-theme';
+
+/* The three palette colours as plain CSS variables, for the stylesheets that
+ * are not Fluent components: the fluid loaders, the fluid surfaces (aurora,
+ * drop, glass) and anything drawn on a canvas. Put on <html> rather than on
+ * FluentProvider's element so portals and the busy edge see them too.
+ *
+ * Dark mode uses the palette as it is: deep 90, main 120, light 150. On a
+ * light ground the light colour would vanish, so the roles shift down the
+ * ramp: deep 60, main 80 (Fluent's own brand text step there), light 100. */
+function publishPaletteVars(name: PaletteName, mode: 'light' | 'dark') {
+  if (typeof document === 'undefined') return;
+  const { ramp, main: markColour, drop } = getPalette(name);
+  const [deep, main, light] = mode === 'dark' ? [ramp[90], ramp[120], ramp[150]] : [ramp[60], ramp[80], ramp[100]];
+  const root = document.documentElement;
+  root.style.setProperty('--pnx-deep', deep);
+  root.style.setProperty('--pnx-main', main);
+  root.style.setProperty('--pnx-light', light);
+  // The mark keeps the palette's own main colour in both modes, as on the
+  // end card; the drop button's two stops are chosen for its white label.
+  root.style.setProperty('--pnx-mark', markColour);
+  root.style.setProperty('--pnx-drop-from', drop[0]);
+  root.style.setProperty('--pnx-drop-to', drop[1]);
+  root.dataset.pnxPalette = name;
+}
 
 export function PrimnoxFluentProvider({
   mode: defaultMode = 'dark',
@@ -19,16 +47,24 @@ export function PrimnoxFluentProvider({
   children: React.ReactNode;
 }) {
   const themeModeState = useThemeModeState(defaultMode);
+  const paletteState = usePaletteState();
   const { effectiveMode } = themeModeState;
+  const { palette } = paletteState;
+
+  // Layout effect: set before paint, so a palette change and a cross-fade
+  // snapshot never catch the loaders a frame behind the Fluent surfaces.
+  useLayoutEffect(() => publishPaletteVars(palette, effectiveMode), [palette, effectiveMode]);
 
   return (
     <ThemeModeContext.Provider value={themeModeState}>
-      {/* Fluent's MessageBar announces through useAnnounce(), which does
-          nothing unless this provider is mounted — without it every error and
-          warning in the app is silent to a screen reader. */}
-      <AriaLiveAnnouncer>
-        <FluentProvider theme={effectiveMode === 'dark' ? primnoxDarkTheme : primnoxLightTheme}>{children}</FluentProvider>
-      </AriaLiveAnnouncer>
+      <PaletteContext.Provider value={paletteState}>
+        {/* Fluent's MessageBar announces through useAnnounce(), which does
+            nothing unless this provider is mounted — without it every error and
+            warning in the app is silent to a screen reader. */}
+        <AriaLiveAnnouncer>
+          <FluentProvider theme={primnoxTheme(palette, effectiveMode)}>{children}</FluentProvider>
+        </AriaLiveAnnouncer>
+      </PaletteContext.Provider>
     </ThemeModeContext.Provider>
   );
 }

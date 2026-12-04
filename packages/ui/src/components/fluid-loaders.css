@@ -3,18 +3,19 @@
  *
  * Plain CSS rather than Griffel: these are long keyframe sequences tuned by
  * eye, and keeping them as one sheet keeps them comparable and easy to retune.
- * Colours are Fluent's own tokens (FluentProvider puts them on the page as
- * CSS variables), so the loaders follow the light and dark themes with no
- * colour of their own. Sizes are the real in-app sizes; a caller scales a
+ * Colours are the palette's three (--pnx-deep, --pnx-main, --pnx-light, put on
+ * <html> by PrimnoxFluentProvider for the chosen palette and mode), so the
+ * loaders follow the palette and the light and dark themes with no colour of
+ * their own. The fallbacks are Lavender, for a page with no provider. Sizes are the real in-app sizes; a caller scales a
  * loader with the `--ld-scale` variable instead of a second set of numbers.
  *
  * Every loader holds a calm resting frame when the system asks for less
  * motion (last block). */
 
 .pnx-ld {
-  --ld-1: var(--colorBrandForeground1, #8e95e1);
-  --ld-2: var(--colorBrandBackground, #676ca3);
-  --ld-3: var(--colorPaletteLavenderForeground2, #c2c4ef);
+  --ld-1: var(--pnx-main, #8e95e1);
+  --ld-2: var(--pnx-deep, #676ca3);
+  --ld-3: var(--pnx-light, #c2c4ef);
   --ld-raised: var(--colorNeutralBackground4, #1d1d23);
   --ld-line: var(--colorNeutralStroke1, #232329);
   --ld-soft: color-mix(in srgb, var(--ld-1) 18%, transparent);
@@ -83,8 +84,8 @@
 .pnx-streaming > :last-child:not(pre):not(table):not(ul):not(ol)::after,
 .pnx-streaming > :is(ul, ol):last-child > li:last-child::after {
   content: ""; display: inline-block; width: 7px; height: 1.05em; margin-left: 3px; vertical-align: -0.16em; border-radius: 4px;
-  background: linear-gradient(var(--colorPaletteLavenderForeground2, #c2c4ef), var(--colorBrandForeground1, #8e95e1));
-  box-shadow: 0 0 8px color-mix(in srgb, var(--colorBrandForeground1, #8e95e1) 18%, transparent);
+  background: linear-gradient(var(--pnx-light, #c2c4ef), var(--pnx-main, #8e95e1));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--pnx-main, #8e95e1) 18%, transparent);
   animation: pnx-ld-w 0.55s var(--pnx-ease-spring, cubic-bezier(0.3, 1.5, 0.5, 1)) infinite;
 }
 @media (prefers-reduced-motion: reduce) { .pnx-streaming > *::after, .pnx-streaming li::after { animation: none !important; } }
@@ -205,7 +206,7 @@
 @keyframes pnx-ld-b-j { 0%, 100% { transform: scale(1); } 30% { transform: scale(.96, 1.04); } 55% { transform: scale(1.02, .98); } }
 /* B5 · edge current: long jobs that run on */
 .pnx-busy-edge { position: relative; overflow: hidden; isolation: isolate; }
-.pnx-busy-edge::before { content: ""; position: absolute; inset: -40px; z-index: -2; background: conic-gradient(from 0deg, transparent 0deg, var(--colorBrandForeground1, #8e95e1) 60deg, var(--colorPaletteLavenderForeground2, #c2c4ef) 90deg, transparent 150deg); animation: pnx-ld-spin 1.6s linear infinite; }
+.pnx-busy-edge::before { content: ""; position: absolute; inset: -40px; z-index: -2; background: conic-gradient(from 0deg, transparent 0deg, var(--pnx-main, #8e95e1) 60deg, var(--pnx-light, #c2c4ef) 90deg, transparent 150deg); animation: pnx-ld-spin 1.6s linear infinite; }
 .pnx-busy-edge::after { content: ""; position: absolute; inset: 2px; z-index: -1; border-radius: inherit; background: var(--colorNeutralBackground1, #17171c); }
 
 /* ── A4 · App start: ripple reveal ──────────────────────────────────────── */

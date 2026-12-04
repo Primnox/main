@@ -1,7 +1,9 @@
 /* The brand mark — two flag-like panels forming a "P", recreated as inline
  * SVG from the logo image itself (no source vector file was available).
  *
- * The periwinkle panel is the fixed brand colour. The tall panel is ink: it
+ * The second panel is the palette's main colour (--pnx-mark, set by
+ * PrimnoxFluentProvider; periwinkle #8B93E0 in Lavender and with no provider),
+ * so the mark changes with the palette as it does on the Project P end card. The tall panel is ink: it
  * takes the surrounding text colour, so it is near-white on the dark theme
  * (the original #F1EFEA look) and near-black on the light one. As a fixed
  * off-white it vanished on the light theme's white rail, leaving a lone
@@ -16,7 +18,7 @@ export function PrimnoxMark({ size = 20 }: { size?: number }) {
       />
       <path
         d="M26 3.6 C26 2.1 27.6 1.1 28.9 1.8 L34.3 4.6 C35.3 5.1 36 6.2 36 7.4 L36 24.6 C36 25.8 35.3 26.9 34.3 27.4 L28.9 30.2 C27.6 30.9 26 29.9 26 28.4 Z"
-        fill="#8B93E0"
+        fill="var(--pnx-mark, #8B93E0)"
       />
     </svg>
   );
