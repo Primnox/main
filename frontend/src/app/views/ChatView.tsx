@@ -83,6 +83,9 @@ function PendingStatus({ status, since, waitingAhead = 0 }: { status: string; si
   );
 }
 
+/* How long the engine may be unreachable before the composer says so. */
+export const OFFLINE_GRACE_MS = 2000;
+
 const useStyles = makeStyles({
   frame: { position: 'relative', flex: 1, display: 'flex', minHeight: 0, minWidth: 0 },
   /* Below a laptop's width the context panel floats over the transcript
@@ -212,6 +215,7 @@ const useStyles = makeStyles({
     '::after': { display: 'none' },
     '& textarea': { fontSize: tokens.fontSizeBase500, lineHeight: tokens.lineHeightBase500, padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalXS}` },
   },
+  offlineHint: { columnGap: tokens.spacingHorizontalS },
   composerHint: {
     maxWidth: '680px',
     margin: `${tokens.spacingVerticalS} auto 0`,
@@ -836,6 +840,17 @@ export function ChatView({
   };
 
   const isHome = !state.id || state.turns.length === 0;
+  // Lost the engine for more than a moment: say so where the key hint sits.
+  // The grace stops a flash at launch and on a reconnect that takes a blink.
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    if (state.connected) {
+      setOffline(false);
+      return;
+    }
+    const t = setTimeout(() => setOffline(true), OFFLINE_GRACE_MS);
+    return () => clearTimeout(t);
+  }, [state.connected]);
 
   /* The box grows with what is typed, up to Fluent's own cap for the size
      (260px), and scrolls past that. Fluent's Textarea does not grow: it held
@@ -1052,11 +1067,20 @@ export function ChatView({
           <MessageBarBody>{composerError}</MessageBarBody>
         </MessageBar>
       )}
-      {/* A keyboard hint is noise on a phone-width window. */}
-      {!isHome && !narrow && (
-        <div className={styles.composerHint}>
-          <Caption1>Enter to send · Shift+Enter for a new line</Caption1>
+      {offline ? (
+        <div className="pnx-flow" role="status">
+          <div className={mergeClasses(styles.composerHint, styles.offlineHint)}>
+            <GooSpinner size="extra-tiny" />
+            <Caption1>Reconnecting to Primnox’s background service…</Caption1>
+          </div>
         </div>
+      ) : (
+        /* A keyboard hint is noise on a phone-width window. */
+        !isHome && !narrow && (
+          <div className={styles.composerHint}>
+            <Caption1>Enter to send · Shift+Enter for a new line</Caption1>
+          </div>
+        )
       )}
     </div>
   );

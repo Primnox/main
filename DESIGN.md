@@ -203,6 +203,7 @@ tokens, so it follows light and dark mode with no colours of its own.
 | Chat row menu | `RowMenu` in `RecentsPanel.tsx` | Right-click a chat (or press the context-menu key) for the same menu as its … button, at the pointer or under the row; it never opens the chat. The cut-off title's tooltip stays shut while the menu is open, so one Escape closes it |
 | Name dialogs | `NameDialog.tsx` | Rename and new-folder open with the current name selected, so typing replaces it; Enter on an unchanged name just closes |
 | Errors in words | `errorText` in `lib/crs.ts` | A failure says what the backend said; the browser's "Failed to fetch" (engine not running) reads "Primnox’s background service isn’t responding. Give it a moment, then try again." A failed send keeps the draft |
+| Reconnecting | `offline` in `ChatView.tsx` | When the background service has been unreachable for 2 s, the line under the composer reads “Reconnecting to Primnox’s background service…” beside a GooSpinner, and turns back into the key hint as soon as it answers. The grace keeps it from flashing at launch |
 | Composer | `.pnx-composer` | Corner radius 26, and focus spreads a soft ring. Chat and Code share it; `data-plan` gives Code's plan mode a brand edge, `data-dropping` lights it when files are held over it |
 | Your message | `.pnx-you` | A bubble tinted from the brand colour |
 | The thread | `.pnx-thread` | A reply's steps hang on a thin liquid thread |
