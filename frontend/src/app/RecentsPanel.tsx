@@ -144,6 +144,13 @@ export function dayGroup(updatedAt: string | number, now = new Date()): string {
   return 'Older';
 }
 
+/* A cut-off title's full text opens just past the row's … glyph. Right after
+   the text it covered the … button, and a click meant for the menu landed on
+   the tooltip. It cannot open beside the sidebar instead: Fluent hides a
+   tooltip that has left its anchor's scroll area entirely (the list ends 2 px
+   after the button). */
+const ROW_TIP = { position: 'after', offset: { mainAxis: 22 } } as const;
+
 /** Real backend shape (see api.listConversations in lib/crs.ts) — snake_case,
  *  matching what the Python backend actually sends over the wire. */
 interface Conversation {
@@ -266,7 +273,7 @@ export function RecentsPanel({
             <button type="button" className={styles.folderToggle} onClick={() => toggleFolder(f.id)} aria-expanded={open}>
               {open ? <ChevronDownRegular fontSize={12} /> : <ChevronRightRegular fontSize={12} />}
               <FolderRegular fontSize={16} />
-              <OverflowText className={styles.folderName} text={f.name} positioning="after" />
+              <OverflowText className={styles.folderName} text={f.name} positioning={ROW_TIP} />
               <span className={styles.folderCount}>{rows.length}</span>
             </button>
             {open && (
@@ -400,7 +407,7 @@ function ConvoList({
           {/* A composite List is a grid, and a grid row holds cells. Without
               them Fluent logged a warning per row on every render (82+) and a
               screen reader heard rows with nothing in them. */}
-          <OverflowText role="gridcell" className={styles.convoTitle} dir="auto" text={c.title} positioning="after" suppressed={menuAt?.id === c.id}>
+          <OverflowText role="gridcell" className={styles.convoTitle} dir="auto" text={c.title} positioning={ROW_TIP} suppressed={menuAt?.id === c.id}>
             {c.incognito ? <EyeOffRegular fontSize={12} /> : null} {c.title}
           </OverflowText>
           <span role="gridcell" className={styles.convoCell}>
