@@ -19,7 +19,6 @@ import re
 import sys
 import threading
 from pathlib import Path
-from typing import Optional
 
 log = logging.getLogger("primnox2.privacy")
 
@@ -698,11 +697,6 @@ def ensure_model_ready(timeout: float = 6.0) -> bool:
         if _model_failed:
             return False
         _t.sleep(0.15)
-    return _pipeline is not None
-
-
-def is_model_ready() -> bool:
-    """True once the DeBERTa model has finished loading."""
     return _pipeline is not None
 
 

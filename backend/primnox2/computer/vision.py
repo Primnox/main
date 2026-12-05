@@ -33,7 +33,6 @@ from __future__ import annotations
 import ctypes
 import io
 
-import win32con
 import win32gui
 import win32ui
 from PIL import Image
@@ -145,13 +144,3 @@ def to_png(image: Image.Image) -> bytes:
     return buffer.getvalue()
 
 
-def client_origin(target: targets.Target) -> tuple[int, int]:
-    """Screen coordinates of the window's client area top-left.
-
-    Everything the accessibility tree reports is in screen coordinates;
-    everything posted to a window as a mouse message is in client
-    coordinates. This is the conversion between them, and getting it wrong is
-    the single easiest way to click the wrong thing — the offset is the title
-    bar and border, so a naive implementation lands roughly one menu row high.
-    """
-    return win32gui.ClientToScreen(target.hwnd, (0, 0))

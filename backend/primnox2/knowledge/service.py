@@ -81,10 +81,6 @@ def _run_build(sched, job: dict) -> None:
 scheduler.register(KIND, _run_build)
 
 
-def scope_for_workspace(workspace_id: str) -> str:
-    return f"ws:{workspace_id}"
-
-
 def scope_for_asset(asset_id: str) -> str:
     return f"asset:{asset_id}"
 

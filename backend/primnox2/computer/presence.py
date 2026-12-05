@@ -86,10 +86,6 @@ def shell() -> "int | None":
     return hwnd if hwnd and win32gui.IsWindow(hwnd) else None
 
 
-def is_shell(hwnd: int) -> bool:
-    return bool(hwnd) and hwnd == shell()
-
-
 def foreground() -> int:
     return win32gui.GetForegroundWindow()
 

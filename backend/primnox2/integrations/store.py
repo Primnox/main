@@ -70,11 +70,6 @@ def get(integration: str) -> dict | None:
     return out
 
 
-def all_rows() -> dict[str, dict]:
-    rows = db.connect().execute("SELECT id FROM integrations").fetchall()
-    return {r["id"]: get(r["id"]) for r in rows}
-
-
 def is_connected(integration: str) -> bool:
     """Connected, or connected and currently failing — the tools stay listed
     either way, because a failing call explains itself and a vanished tool
@@ -93,17 +88,6 @@ def save(integration: str, *, account: str | None, config: dict | None = None) -
             " status='connected', error=NULL, updated_at=excluded.updated_at",
             (integration, account, json.dumps(config or {}), ts, ts),
         )
-    return get(integration) or {}
-
-
-def update_config(integration: str, **changes) -> dict:
-    row = get(integration)
-    if row is None:
-        return save(integration, account=None, config=changes)
-    config = {**row["config"], **changes}
-    with db.tx() as c:
-        c.execute("UPDATE integrations SET config=?, updated_at=? WHERE id=?",
-                  (json.dumps(config), now_ms(), integration))
     return get(integration) or {}
 
 

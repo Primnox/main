@@ -52,7 +52,6 @@ import json
 import re
 import threading
 import time
-from dataclasses import dataclass, field
 
 from ..ids import new_id
 from ..storage import db
@@ -239,14 +238,6 @@ def higher_priority(a: str, b: str) -> str:
     here should lose ties, not crash the turn that uses it.
     """
     return a if _RANK.get(a, len(PRIORITY)) <= _RANK.get(b, len(PRIORITY)) else b
-
-
-@dataclass
-class _Item:
-    id: str
-    text: str
-    turn: int
-    extra: dict = field(default_factory=dict)
 
 
 class SessionContext:

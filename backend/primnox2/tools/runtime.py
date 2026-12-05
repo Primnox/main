@@ -58,7 +58,7 @@ try:
 except Exception as _exc:                       # pragma: no cover - platform
     COMPUTER_USE = False
     COMPUTER_USE_UNAVAILABLE = f"{type(_exc).__name__}: {_exc}"
-from .permissions import ALLOW_ONCE, ALLOW_TURN, DENY, broker
+from .permissions import DENY, broker
 from .registry import HIGH, LOW, ToolContext, all_specs, describe_for_prompt, get, tool_names
 
 _TOOL_BLOCK = re.compile(r'<tool\s+name="([^"]+)"\s*>(.*?)</tool>', re.S)

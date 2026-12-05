@@ -4,7 +4,6 @@ Uses primnox_docs.Deck as the foundation but routes through the schema
 to ensure small models always produce valid, styled output.
 """
 from pathlib import Path
-from typing import Optional
 
 from .schema import DesignTokens, LayoutRequest
 
