@@ -203,7 +203,8 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
       </div>
 
       <div className={styles.body}>
-        <div className={mergeClasses(styles.inner, narrow && styles.innerNarrow)}>
+        {/* Each tab arrives with the screen lift, keyed so a switch replays it. */}
+        <div key={tab} className={mergeClasses('pnx-page', styles.inner, narrow && styles.innerNarrow)}>
           {tab === 'Account' && <AccountTab />}
           {tab === 'General' && (
             <>
@@ -276,13 +277,13 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                   <button
                     key={opt.mode}
                     type="button"
-                    className={mergeClasses(styles.themeCard, mode === opt.mode && styles.themeCardActive)}
+                    className={mergeClasses('pnx-sheen', styles.themeCard, mode === opt.mode && styles.themeCardActive)}
                     onClick={() => setMode(opt.mode)}
                     aria-pressed={mode === opt.mode}
                   >
                     {opt.icon}
                     <Text weight="semibold">{opt.label}</Text>
-                    {mode === opt.mode && <CheckmarkRegular fontSize={16} />}
+                    {mode === opt.mode && <CheckmarkRegular fontSize={16} className="pnx-pop" />}
                   </button>
                 ))}
               </div>
@@ -297,7 +298,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                   <button
                     key={p.name}
                     type="button"
-                    className={mergeClasses(styles.themeCard, styles.paletteCard, palette === p.name && styles.themeCardActive)}
+                    className={mergeClasses('pnx-sheen', styles.themeCard, styles.paletteCard, palette === p.name && styles.themeCardActive)}
                     onClick={() => setPalette(p.name)}
                     aria-pressed={palette === p.name}
                   >
@@ -307,7 +308,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                       style={{ background: `radial-gradient(circle at 35% 30%, ${p.light}, ${p.main} 55%, ${p.deep})` }}
                     />
                     <Text weight="semibold">{p.label}</Text>
-                    {palette === p.name && <CheckmarkRegular fontSize={16} />}
+                    {palette === p.name && <CheckmarkRegular fontSize={16} className="pnx-pop" />}
                   </button>
                 ))}
               </div>
@@ -347,6 +348,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                 )}
               </div>
               {tools === null && <GooSpinner size="small" />}
+              <div className="pnx-stagger">
               {shownTools.map((t) => (
                 <Card key={t.name} orientation="horizontal" className={mergeClasses(s.card, s.cardRow)}>
                   <div className={s.cardMain}>
@@ -370,6 +372,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                   </div>
                 </Card>
               ))}
+              </div>
             </>
           )}
 

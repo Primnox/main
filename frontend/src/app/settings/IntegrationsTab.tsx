@@ -146,7 +146,7 @@ export function IntegrationsTab() {
       )}
       {items === null && <GooSpinner size="small" />}
 
-      <div className={styles.list}>
+      <div className={mergeClasses('pnx-stagger', styles.list)}>
         {items?.map((it) => {
           const tone = it.status === 'error' ? 'bad' : it.connected ? 'ok' : 'idle';
           const isWeb = it.id === 'web';

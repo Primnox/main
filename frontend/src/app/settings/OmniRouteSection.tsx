@@ -150,7 +150,7 @@ export function OmniRouteSection({ refreshKey, onChanged }: { refreshKey: number
               <Button
                 size="small"
                 appearance="subtle"
-                icon={copied ? <CheckmarkRegular /> : <CopyRegular />}
+                icon={copied ? <CheckmarkRegular className="pnx-pop" /> : <CopyRegular />}
                 onClick={async () => {
                   await navigator.clipboard.writeText(status?.install ?? 'npm install -g omniroute && omniroute');
                   setCopied(true);

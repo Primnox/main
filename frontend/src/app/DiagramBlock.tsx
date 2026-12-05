@@ -217,7 +217,7 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
             </Tooltip>
           )}
           <Tooltip content={copied ? 'Copied' : 'Copy the Mermaid source'} relationship="label">
-            <Button size="small" appearance="subtle" icon={copied ? <Checkmark20Regular /> : <Copy20Regular />} onClick={copy} />
+            <Button size="small" appearance="subtle" icon={copied ? <Checkmark20Regular className="pnx-pop" /> : <Copy20Regular />} onClick={copy} />
           </Tooltip>
           {drawn && (
             <Tooltip content="View larger" relationship="label">

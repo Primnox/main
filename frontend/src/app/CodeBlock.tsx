@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Highlight, Prism, type PrismTheme } from 'prism-react-renderer';
 import { Button, Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { Checkmark20Regular, ChevronDown16Regular, ChevronUp16Regular, Copy20Regular } from '@fluentui/react-icons';
@@ -56,6 +56,13 @@ const useStyles = makeStyles({
   contentNoGutter: { paddingLeft: tokens.spacingHorizontalM },
   /* A long block is cut to its first lines with a fade, so a 300-line file
      doesn't bury the reply around it. The fade is the block's own surface. */
+  /* Opening and closing ease on the shared out curve rather than snapping. */
+  pre_motion: {
+    transitionProperty: 'max-height',
+    transitionDuration: '420ms',
+    transitionTimingFunction: 'var(--pnx-ease-out)',
+    '@media (prefers-reduced-motion: reduce)': { transitionDuration: '0ms' },
+  },
   folded: { maxHeight: `calc(${FOLD_TO} * ${tokens.lineHeightBase300} + 2 * ${tokens.spacingVerticalM})`, overflowY: 'hidden' },
   fade: {
     position: 'absolute',
@@ -102,6 +109,33 @@ export function CodeBlock({ language, code }: { language: string; code: string }
   const foldable = lineCount > FOLD_AT;
   const [open, setOpen] = useState(false);
   const folded = foldable && !open;
+  const preRef = useRef<HTMLPreElement | null>(null);
+  const still = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  /* max-height can't animate to or from "none", so each move runs between
+     measured pixel heights and lets go of the limit once it lands — a block
+     still streaming can then keep growing. */
+  const unfold = () => {
+    const pre = preRef.current;
+    setOpen(true);
+    if (!pre || still()) return;
+    pre.style.maxHeight = `${pre.getBoundingClientRect().height}px`;
+    requestAnimationFrame(() => {
+      pre.style.maxHeight = `${pre.scrollHeight}px`;
+      const done = () => { pre.style.maxHeight = ''; pre.removeEventListener('transitionend', done); };
+      pre.addEventListener('transitionend', done);
+    });
+  };
+  const fold = () => {
+    const pre = preRef.current;
+    if (!pre || still()) { setOpen(false); return; }
+    // Pin the open height, fold underneath it, then let go: the height eases
+    // from the pinned pixels down to the folded class's own limit.
+    pre.style.maxHeight = `${pre.scrollHeight}px`;
+    void pre.offsetHeight;
+    setOpen(false);
+    requestAnimationFrame(() => { pre.style.maxHeight = ''; });
+  };
   const requested = language.toLowerCase();
   const grammar = LANGUAGE_ALIASES[requested] ?? requested;
   const known = !!grammar && !!Prism.languages[grammar];
@@ -125,7 +159,7 @@ export function CodeBlock({ language, code }: { language: string; code: string }
           <Button
             appearance="subtle"
             size="small"
-            icon={copied ? <Checkmark20Regular /> : <Copy20Regular />}
+            icon={copied ? <Checkmark20Regular className="pnx-pop" /> : <Copy20Regular />}
             onClick={copy}
             aria-label="Copy code"
           />
@@ -135,7 +169,7 @@ export function CodeBlock({ language, code }: { language: string; code: string }
         {({ tokens: lines, getLineProps, getTokenProps }) => {
           const numbered = lines.length > 1;
           return (
-            <pre className={mergeClasses(styles.pre, folded && styles.folded)}>
+            <pre ref={preRef} className={mergeClasses(styles.pre, foldable && styles.pre_motion, folded && styles.folded)}>
               <code>
                 {lines.map((line, i) => {
                   const { className: _lineClass, ...lineProps } = getLineProps({ line });
@@ -162,14 +196,14 @@ export function CodeBlock({ language, code }: { language: string; code: string }
       </Highlight>
       {folded ? (
         <div className={styles.fade}>
-          <Button size="small" appearance="secondary" shape="circular" icon={<ChevronDown16Regular />} onClick={() => setOpen(true)}>
+          <Button size="small" appearance="secondary" shape="circular" icon={<ChevronDown16Regular />} onClick={unfold}>
             Show all {lineCount} lines
           </Button>
         </div>
       ) : (
         foldable && (
           <div className={styles.unfold}>
-            <Button size="small" appearance="subtle" icon={<ChevronUp16Regular />} onClick={() => setOpen(false)}>
+            <Button size="small" appearance="subtle" icon={<ChevronUp16Regular />} onClick={fold}>
               Show less
             </Button>
           </div>

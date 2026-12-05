@@ -101,7 +101,7 @@ export function RecoveryWords({
             <div className={styles.actions}>
               <Button
                 size="small"
-                icon={copied ? <CheckmarkRegular /> : <CopyRegular />}
+                icon={copied ? <CheckmarkRegular className="pnx-pop" /> : <CopyRegular />}
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(list.join(' '));

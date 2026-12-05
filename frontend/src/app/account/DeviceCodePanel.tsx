@@ -77,7 +77,7 @@ export function DeviceCodePanel({ account, onChange }: { account: Account; onCha
         <Button appearance="primary" icon={<OpenRegular />} onClick={() => act(api.githubOpen)}>
           Open GitHub
         </Button>
-        <Button icon={copied ? <CheckmarkRegular /> : <CopyRegular />} onClick={copy}>
+        <Button icon={copied ? <CheckmarkRegular className="pnx-pop" /> : <CopyRegular />} onClick={copy}>
           {copied ? 'Copied' : 'Copy code'}
         </Button>
         <Button appearance="subtle" onClick={() => act(api.githubCancel)}>

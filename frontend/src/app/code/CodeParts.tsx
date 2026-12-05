@@ -172,7 +172,7 @@ export function CopyIconButton({ text, label = 'Copy', className }: { text: stri
         className={className}
         appearance="subtle"
         size="small"
-        icon={done ? <Checkmark16Regular /> : <Copy16Regular />}
+        icon={done ? <Checkmark16Regular className="pnx-pop" /> : <Copy16Regular />}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(text);

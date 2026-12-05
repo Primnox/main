@@ -46,12 +46,12 @@ window that overshoots looks like the layout jumping.
 
 | Animation | Class | Duration and curve | What you see | Used in |
 |---|---|---|---|---|
-| Screen lift | `.pnx-page` | 380 ms, out | The screen blurs up from 14 px below. No overshoot | `App.tsx` (one wrapper for every screen) |
-| List rise | `.pnx-stagger` on the parent | 520 ms each, out, 30 ms apart | Rows rise one after another, first appearance only. Delay stops growing after row 12 | Calendar, Code (`CodeParts`, `CodeView`), Library, Memory, Notes, Projects, Start screen, Study home |
+| Screen lift | `.pnx-page` | 380 ms, out | The screen blurs up from 14 px below. No overshoot | `App.tsx` (one wrapper for every screen); `SettingsView.tsx` replays it on each tab switch |
+| List rise | `.pnx-stagger` on the parent | 520 ms each, out, 30 ms apart | Rows rise one after another, first appearance only. Delay stops growing after row 12 | Calendar, Code (`CodeParts`, `CodeView`), Library, Memory, Notes, Projects, Start screen, Study home, Settings › Tools and Integrations |
 | Your message | `.pnx-bubble-in` | 480 ms, bubble | Springs out of the composer's corner (origin `--pnx-origin`, default bottom right) | `ChatView.tsx`, new turns only |
 | The reply | `.pnx-reply-in` | 460 ms, out, 120 ms delay | Rises under your message | `ChatView`, `CodeView`, `StartScreen` |
 | Task steps | `.pnx-flow` on the parent | 380 ms, out, no stagger | Each step of a running Code task rises as it arrives | `CodeView.tsx` |
-| Pop | `.pnx-pop` | 460 ms, pop | Badges, chips, a status dot grow from 0 | Defined, **not used yet** |
+| Pop | `.pnx-pop` | 460 ms, pop | A tick grows from 0 with a small overshoot | Every Copy button's "Copied" tick (reply, code block, diagram, Code view, recovery words, device code, OmniRoute), and the checkmark on the chosen theme and colour cards in Appearance |
 | Turn block | `motion.div` in `TurnBlock.tsx` | 200 ms, `[0.23, 1, 0.32, 1]` | A turn fades in from 8 px below | Chat and Code threads, Thinking block, context rail |
 | Recovery card | `motion.div` in `RecoveryBlock.tsx` | 200 ms | Fades in from 4 px above. Its details open by growing in height | Error recovery under a failed step |
 | Row menu | inline style in `RowMenu.tsx` | 150 ms | Scales 0.96 → 1 and fades in from the corner it opens toward | Chat row, model switcher, account menu, recents |
@@ -72,7 +72,8 @@ window that overshoots looks like the layout jumping.
 | Send swell | `.pnx-send` | 500 ms, spring | Send grows to 1.08 and becomes a glossy drop when there is text | `ComposerActions.tsx` |
 | Composer focus | `.pnx-composer` | ring 500 ms, out | Focus spreads a soft 4 px brand ring | `ChatView.tsx` |
 | Field focus | Fluent inputs, search, dropdowns | 240 ms, out | Focus arrives as a glow that grows | Everywhere |
-| Sheen | `.pnx-sheen` | 900 ms, out | A highlight passes over a card on hover | Defined, **not used yet** |
+| Sheen | `.pnx-sheen` | 900 ms, out | A highlight passes over a card on hover | Theme and colour cards in Settings › Appearance |
+| Code fold | Griffel `pre_motion` in `CodeBlock.tsx` | 420 ms, out | Show all / Show less ease the block's height between measured pixel heights, then release the limit so a streaming block can keep growing. Instant under reduced motion | `CodeBlock.tsx` |
 
 ## 3. Ambient — the app being alive
 
@@ -216,7 +217,7 @@ no reduced-motion rule; the move is a 4 % scale over 150 ms.
 
 ## Defined but unused
 
-`.pnx-pop`, `.pnx-sheen` and `.pnx-glass` (classes), `WriteCaret` and
+`.pnx-glass` (class), `WriteCaret` and
 `BusyIcon kind="local"` (components). Use them before writing a new one.
 
 ## Legacy, not in the live app

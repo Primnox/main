@@ -1312,7 +1312,7 @@ export function ChatView({
                         <Button
                           size="small"
                           appearance="subtle"
-                          icon={copied === t.id ? <CheckmarkRegular /> : <CopyRegular />}
+                          icon={copied === t.id ? <CheckmarkRegular className="pnx-pop" /> : <CopyRegular />}
                           onClick={() => copyReply(t.id, t.assistantText)}
                         />
                       </Tooltip>
