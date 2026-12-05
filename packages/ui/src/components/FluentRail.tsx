@@ -119,6 +119,21 @@ const useStyles = makeStyles({
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
   newChatIcon: { color: tokens.colorBrandForeground1 },
+  /* The shortcut at the end of an action row: quiet, and only while the row
+     is pointed at or focused, so the rail doesn't read as a cheat sheet. */
+  hint: {
+    marginLeft: 'auto',
+    paddingLeft: tokens.spacingHorizontalS,
+    fontSize: tokens.fontSizeBase200,
+    fontWeight: tokens.fontWeightRegular,
+    color: tokens.colorNeutralForeground4,
+    opacity: 0,
+    transitionProperty: 'opacity',
+    transitionDuration: '160ms',
+    transitionTimingFunction: 'var(--pnx-ease-out)',
+    '@media (prefers-reduced-motion: reduce)': { transitionDuration: '0ms' },
+  },
+  actionWithHint: { ':hover .pnx-hint': { opacity: 1 }, ':focus-visible .pnx-hint': { opacity: 1 } },
   actions: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, marginBottom: tokens.spacingVerticalS },
   collapsedActions: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: tokens.spacingVerticalXS },
   /* At least ~5 rows tall. With minHeight 0 the fixed destinations above took
@@ -168,6 +183,13 @@ const useStyles = makeStyles({
 });
 
 const SELECTED = '.fui-NavItem[aria-current="page"]';
+
+/* The two rail shortcuts App.tsx listens for (Ctrl or ⌘ both work), written
+   the way each platform writes them. */
+const ON_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const KEYS = ON_MAC
+  ? { newChat: '⇧⌘O', search: '⌘K', aria: { newChat: 'Meta+Shift+O', search: 'Meta+K' } }
+  : { newChat: 'Ctrl+Shift+O', search: 'Ctrl+K', aria: { newChat: 'Control+Shift+O', search: 'Control+K' } };
 
 export function FluentRail({
   activeView,
@@ -244,12 +266,12 @@ export function FluentRail({
         <NavDrawerBody>
           <LiquidSelection selector={SELECTED} watch={activeView} />
           <div className={styles.collapsedActions}>
-            <Tooltip content="New chat" relationship="label">
-              <Button appearance="subtle" size="large" icon={<ChatAdd24Regular className={styles.newChatIcon} />} onClick={onNewChat} aria-label="New chat" />
+            <Tooltip content={`New chat (${KEYS.newChat})`} relationship="description">
+              <Button appearance="subtle" size="large" icon={<ChatAdd24Regular className={styles.newChatIcon} />} onClick={onNewChat} aria-label="New chat" aria-keyshortcuts={KEYS.aria.newChat} />
             </Tooltip>
             {onSearch && (
-              <Tooltip content="Search" relationship="label">
-                <Button appearance="subtle" size="large" icon={<Search24Regular />} onClick={onSearch} aria-label="Search" />
+              <Tooltip content={`Search (${KEYS.search})`} relationship="description">
+                <Button appearance="subtle" size="large" icon={<Search24Regular />} onClick={onSearch} aria-label="Search" aria-keyshortcuts={KEYS.aria.search} />
               </Tooltip>
             )}
           </div>
@@ -303,13 +325,22 @@ export function FluentRail({
             appearance="subtle"
             icon={<ChatAdd24Regular className={styles.newChatIcon} />}
             onClick={onNewChat}
-            className={mergeClasses('pnx-jelly', styles.action, styles.newChat)}
+            className={mergeClasses('pnx-jelly', styles.action, styles.actionWithHint, styles.newChat)}
+            aria-keyshortcuts={KEYS.aria.newChat}
           >
             New chat
+            <span className={mergeClasses('pnx-hint', styles.hint)} aria-hidden="true">{KEYS.newChat}</span>
           </Button>
           {onSearch && (
-            <Button appearance="subtle" icon={<Search24Regular />} onClick={onSearch} className={styles.action}>
+            <Button
+              appearance="subtle"
+              icon={<Search24Regular />}
+              onClick={onSearch}
+              className={mergeClasses(styles.action, styles.actionWithHint)}
+              aria-keyshortcuts={KEYS.aria.search}
+            >
               Search
+              <span className={mergeClasses('pnx-hint', styles.hint)} aria-hidden="true">{KEYS.search}</span>
             </Button>
           )}
         </div>

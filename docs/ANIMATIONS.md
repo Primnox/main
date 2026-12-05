@@ -74,6 +74,7 @@ window that overshoots looks like the layout jumping.
 | Field focus | Fluent inputs, search, dropdowns | 240 ms, out | Focus arrives as a glow that grows | Everywhere |
 | Sheen | `.pnx-sheen` | 900 ms, out | A highlight passes over a card on hover | Theme and colour cards in Settings › Appearance |
 | Code fold | Griffel `pre_motion` in `CodeBlock.tsx` | 420 ms, out | Show all / Show less ease the block's height between measured pixel heights, then release the limit so a streaming block can keep growing. Instant under reduced motion | `CodeBlock.tsx` |
+| Shortcut hint | Griffel `hint` in `FluentRail.tsx` | 160 ms, out | The key hint on New chat and Search fades in on hover or keyboard focus and out when the pointer leaves. Instant under reduced motion | `FluentRail.tsx` |
 | Picture zoom | `.pnx-zoom` | 280 ms, out | Switching a preview between fitted and full size eases the picture in from 0.94 scale. Full size scrolls so the clicked point stays under the pointer. Still under reduced motion | `FilePreviewDialog.tsx` |
 
 ## 3. Ambient — the app being alive
