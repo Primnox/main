@@ -79,6 +79,10 @@ const PROVENANCE_LABEL: Record<string, string> = {
  * confirming a wipe while looking at a search for one thing must not clear
  * everything else.
  */
+/** A category as a label: the backend's keys are lower-case words
+ *  ("personal", "work", "project", "session"). */
+export const categoryLabel = (c: string) => (c ? c.charAt(0).toUpperCase() + c.slice(1).replace(/_/g, ' ') : c);
+
 export function MemoryView() {
   const styles = useStyles();
   const [data, setData] = useState<MemoryList | null>(null);
@@ -220,13 +224,13 @@ export function MemoryView() {
         <div className={styles.addRow}>
           <Dropdown
             aria-label="Category"
-            value={category}
+            value={categoryLabel(category)}
             selectedOptions={[category]}
             onOptionSelect={(_, d) => d.optionValue && setCategory(d.optionValue)}
           >
             {categories.map((c) => (
               <Option key={c} value={c}>
-                {c}
+                {categoryLabel(c)}
               </Option>
             ))}
           </Dropdown>
@@ -279,7 +283,7 @@ export function MemoryView() {
               )}
               <div className={styles.meta}>
                 <Badge appearance="tint" color="brand" size="small">
-                  {m.category}
+                  {categoryLabel(m.category)}
                 </Badge>
                 {/* A memory a later, similar one replaced stays findable and
                     forgettable but is no longer what Primnox believes. Shown
