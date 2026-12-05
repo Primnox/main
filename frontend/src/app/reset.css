@@ -40,6 +40,17 @@ html, body, #root {
   }
 }
 
+/* Edit-and-ask-again beside your newest message: there when you point at the
+ * message or reach it by keyboard, out of the way otherwise. */
+.pnx-edit-last {
+  transition: opacity 160ms var(--pnx-ease-out, ease-out);
+}
+@media (hover: hover) {
+  .pnx-user-row:not(:hover):not(:focus-within) .pnx-edit-last {
+    opacity: 0;
+  }
+}
+
 /* A reply's actions (copy, trace, the time) stay out of the way until you
  * point at that reply. The latest reply keeps them — it is the one you are
  * most likely to copy — and so does any reply with focus inside it, so a

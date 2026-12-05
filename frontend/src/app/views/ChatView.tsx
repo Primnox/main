@@ -15,7 +15,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, TextQuoteRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
+import { ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, EditRegular, TextQuoteRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
@@ -146,7 +146,7 @@ const useStyles = makeStyles({
      the composer's own surface (what you typed it in), a hairline, and the
      radius ramp. pre-wrap keeps your line breaks, and the bubble may run to
      85% of the column, so a long message is not squeezed. */
-  userRow: { display: 'flex', justifyContent: 'flex-end' },
+  userRow: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: tokens.spacingHorizontalXS },
   userBubble: {
     maxWidth: '85%',
     minWidth: 0,
@@ -846,6 +846,15 @@ export function ChatView({
     focusComposer();
   };
 
+  /* Your newest message back in the composer, to change and ask again. The
+     exchange it started stays: a finished turn is a permanent record (CRS
+     §5.2.3), the same reason regenerate makes a new turn. A draft already
+     being typed is kept, under the words brought back. */
+  const editLast = (text: string) => {
+    setDraft((d) => (d.trim() ? `${text}\n\n${d}` : text));
+    focusComposer();
+  };
+
   /* Select words in a reply and a small "Ask about this" appears above them.
      It quotes the selection into the composer, so a follow-up can point at
      the exact sentence instead of describing where it was. Replies only: the
@@ -1082,9 +1091,20 @@ export function ChatView({
               </MessageBarActions>
             </MessageBar>
           )}
-          {state.turns.map((t) => (
+          {state.turns.map((t, i) => (
             <div key={t.id} className={mergeClasses('pnx-turn', styles.turn)}>
-              <div className={styles.userRow}>
+              <div className={mergeClasses('pnx-user-row', styles.userRow)}>
+                {i === state.turns.length - 1 && !runningTurn && t.userText.trim() && (
+                  <Tooltip content="Edit and ask again" relationship="label">
+                    <Button
+                      className="pnx-edit-last"
+                      size="small"
+                      appearance="subtle"
+                      icon={<EditRegular />}
+                      onClick={() => editLast(t.userText)}
+                    />
+                  </Tooltip>
+                )}
                 <div className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
                   <span className={styles.speaker}>You:</span>
                   <Body1 className={styles.userText} dir="auto">

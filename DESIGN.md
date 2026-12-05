@@ -196,6 +196,7 @@ tokens, so it follows light and dark mode with no colours of its own.
 | Drops | `.pnx-drop`, `.pnx-send` | Main actions are glossy round drops, and Send swells into one when there is text |
 | Stop and Jump | `.pnx-stop`, `.pnx-jump` | Stop is the raised plate with a brand rim, Send's quieter twin. Jump to the latest is a small glass drop over the transcript's foot |
 | Ask about this | `.pnx-quote` | Selecting text inside one reply shows a glass pill on Background4 with a brand rim; it quotes the passage as Markdown (`> `) into the composer, capped at 1200 characters. Only when the selection sits inside a single reply |
+| Edit and ask again | `.pnx-edit-last` | A subtle pencil beside your newest message, shown on hover or keyboard focus. Puts its words back in the composer; the earlier exchange stays, as with regenerate. A draft being typed is kept, under them |
 | Composer | `.pnx-composer` | Corner radius 26, and focus spreads a soft ring. Chat and Code share it; `data-plan` gives Code's plan mode a brand edge, `data-dropping` lights it when files are held over it |
 | Your message | `.pnx-you` | A bubble tinted from the brand colour |
 | The thread | `.pnx-thread` | A reply's steps hang on a thin liquid thread |

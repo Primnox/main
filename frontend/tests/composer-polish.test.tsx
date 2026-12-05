@@ -101,3 +101,27 @@ describe('regenerate', () => {
     expect(screen.queryByRole('button', { name: 'Ask again for a new reply' })).toBeNull();
   });
 });
+
+describe('edit and ask again', () => {
+  const box = () => screen.getByLabelText('Message') as HTMLTextAreaElement;
+
+  it('is offered on your newest message only, and brings its words back', async () => {
+    renderChat(chatState([turn('t1'), turn('t2')]));
+    const buttons = screen.getAllByRole('button', { name: 'Edit and ask again' });
+    expect(buttons).toHaveLength(1);
+    fireEvent.click(buttons[0]);
+    await waitFor(() => expect(box().value).toBe('question t2'));
+  });
+
+  it('keeps a draft already being typed, under the words brought back', async () => {
+    renderChat(chatState([turn('t1')]));
+    fireEvent.change(box(), { target: { value: 'half a thought' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Edit and ask again' }));
+    await waitFor(() => expect(box().value).toBe('question t1\n\nhalf a thought'));
+  });
+
+  it('is not offered while a reply is running', () => {
+    renderChat(chatState([turn('t1', { status: 'streaming', assistantText: 'part' })]));
+    expect(screen.queryByRole('button', { name: 'Edit and ask again' })).toBeNull();
+  });
+});
