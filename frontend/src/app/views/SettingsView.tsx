@@ -39,7 +39,7 @@ import { PrivacyTab } from '../settings/PrivacyTab';
 import { ProvidersSection } from '../settings/ProvidersSection';
 import { RoutingSection } from '../settings/RoutingSection';
 import { TuningTab } from '../settings/TuningTab';
-import { useSettingsStyles } from '../settings/shared';
+import { Section, useSettingsStyles } from '../settings/shared';
 import { useElementWidth } from '../useWidth';
 
 /* Every tab reads or writes something the backend actually has.
@@ -91,7 +91,7 @@ const useStyles = makeStyles({
   },
   tabsNarrow: { marginTop: 0, flexWrap: 'nowrap', width: 'max-content' },
   innerNarrow: { padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalL}` },
-  themeCards: { display: 'flex', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalL },
+  themeCards: { display: 'flex', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalL, marginBottom: tokens.spacingVerticalXXL },
   themeCard: {
     flex: 1,
     display: 'flex',
@@ -111,8 +111,7 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorBrandBackground2,
     color: tokens.colorNeutralForeground1,
   },
-  sectionHead: { display: 'block', marginTop: tokens.spacingVerticalXXL },
-  paletteCards: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalL },
+  paletteCards: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalS },
   paletteCard: { flex: '1 1 120px', minWidth: '120px' },
   /* The palette as the deck's theme dots draw it: light, main and deep in one
      drop, so each one reads as the colour it will turn the app. */
@@ -287,12 +286,12 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                   </button>
                 ))}
               </div>
-              <Title3 as="h3" className={styles.sectionHead}>
-                Colour
-              </Title3>
-              <Caption1 className={s.lead}>
-                The colour of everything that moves: loaders, the drop, the aurora and lessons. Works in light and dark.
-              </Caption1>
+              {/* A section like every other tab's: the page-title size this heading
+                  had made Colour read as a second page inside Appearance. */}
+              <Section
+                title="Colour"
+                lead="The colour of everything that moves: loaders, the drop, the aurora and lessons. Works in light and dark."
+              >
               <div className={styles.paletteCards}>
                 {PALETTES.map((p) => (
                   <button
@@ -312,6 +311,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                   </button>
                 ))}
               </div>
+              </Section>
             </>
           )}
 
@@ -354,11 +354,11 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                       <Text weight="semibold" className={s.mono}>
                         {t.name}
                       </Text>
-                      <Badge appearance="tint" size="small" color={DANGER_COLOR[t.risk ?? t.danger] ?? 'informative'}>
+                      <Badge appearance="outline" size="small" color={DANGER_COLOR[t.risk ?? t.danger] ?? 'informative'}>
                         {t.risk ?? t.danger} risk
                       </Badge>
                       {t.group && t.group !== 'builtin' && (
-                        <Badge appearance="outline" size="small" color={t.available ? 'brand' : 'subtle'}>
+                        <Badge appearance="tint" size="small" color={t.available ? 'brand' : 'informative'}>
                           {t.available ? t.group : `${t.group} · not connected`}
                         </Badge>
                       )}
