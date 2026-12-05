@@ -108,7 +108,6 @@ After `ready` exists, step 1 completes it. No state needs a person to sort it ou
 
 - Unlocking from the UI with the 12 words when the keychain entry is lost. That gap is already
   listed under Known gaps in `PRODUCT.md`.
-- Storing the 12 words in the keychain only while beta escrow is on (found while writing this; separate change).
 - Primnox Web (it never stores plaintext).
 - Encrypting `assets/` and other files beside the database.
 
@@ -141,7 +140,16 @@ Existing: the full backend suite must pass, with the same pre-existing exception
 - The first start after an update converts the whole database: seconds for a typical database,
   and it needs free disk equal to the database's size.
 
+## Follow-ups done on the same branch
+
+- **Restart now.** Settings shows a "Restart now" button while a change is pending (desktop app
+  only). The Tauri command `restart_app` stops the backend and relaunches, so `prepare()` runs at once.
+- **The 12 words stay in the keychain only while beta escrow is on.** `setup_vault` keeps only the
+  derived key unless `keep_phrase`. Startup drops words left by older versions when escrow is off.
+  Turning escrow on with encryption on asks for the words back (`409 words_needed`). Words that
+  don't derive this vault's key are refused (`422 wrong_words`). Turning escrow off forgets them again.
+  Why: the key opens only this computer's database. The words also open every GitHub backup.
+
 ## Open questions
 
-- Should Settings offer "restart now" after turning encryption on or off? This draft only says it
-  takes effect next start.
+- None. Windows testing (Risks) is still required before release.

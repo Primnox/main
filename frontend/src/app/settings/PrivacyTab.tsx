@@ -21,6 +21,7 @@ import {
 import { GooSpinner } from '@primnox/ui';
 import { LockClosedRegular, LockOpenRegular } from '@fluentui/react-icons';
 import { api, friendlyError, type VaultStatus } from '../../lib/crs';
+import { inTauri, restartApp } from '../../lib/updates';
 import { useAccount } from '../account/context';
 import { RecoveryWords } from '../account/RecoveryWords';
 import { GuideInline } from './GuideInline';
@@ -29,6 +30,7 @@ import { Section, useSettingsStyles } from './shared';
 const useStyles = makeStyles({
   vaultCard: { gap: tokens.spacingVerticalM },
   vaultHead: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
+  vaultActions: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalS },
 });
 
 const MODEL_STATUS: Record<string, { color: 'success' | 'warning' | 'danger' | 'informative'; label: string; note?: string }> = {
@@ -150,6 +152,27 @@ export function PrivacyTab() {
     }
   };
 
+  /* Turning encryption on or off converts the database at the next start;
+     the desktop shell can do that start now. In a browser tab there is no
+     shell to restart, so the button isn't offered. */
+  const [restarting, setRestarting] = useState(false);
+  const restartNow = async () => {
+    setRestarting(true);
+    setVaultError(null);
+    try {
+      await restartApp();
+    } catch (e) {
+      setRestarting(false);
+      setVaultError(friendlyError(e, 'Could not restart Primnox. Close it and open it again.'));
+    }
+  };
+  const restartButton =
+    vault?.pending && inTauri() ? (
+      <Button appearance="primary" disabled={restarting} onClick={restartNow}>
+        {restarting ? 'Restarting…' : 'Restart now'}
+      </Button>
+    ) : null;
+
   const disableVault = async () => {
     setConfirmDisable(false);
     setVaultBusy(true);
@@ -253,9 +276,10 @@ export function PrivacyTab() {
                 encrypted on disk, while Primnox is open too, and opens automatically on normal startup.
               </Caption1>
             )}
-            <div>
+            <div className={styles.vaultActions}>
+              {vault.pending === 'decrypt' && restartButton}
               <Button
-                appearance="primary"
+                appearance={vault.pending === 'decrypt' ? 'secondary' : 'primary'}
                 disabled={vaultBusy || vault.pending === 'decrypt'}
                 onClick={() => setConfirmSetup(true)}
               >
@@ -287,7 +311,8 @@ export function PrivacyTab() {
                 : 'The database is encrypted on disk, while Primnox is open and while it is closed. It opens on startup with the key held in this machine\'s OS keychain. '}
               If that keychain entry is ever lost, this screen can't unlock it — keep the recovery phrase.
             </Caption1>
-            <div>
+            <div className={styles.vaultActions}>
+              {vault.pending === 'encrypt' && restartButton}
               <Button disabled={vaultBusy} onClick={() => setConfirmDisable(true)}>
                 {vaultBusy ? 'Disabling…' : 'Turn off encryption'}
               </Button>

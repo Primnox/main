@@ -195,6 +195,17 @@ pub fn stop() {
     }
 }
 
+/// Stop the backend and start the whole app again, for Settings' "Restart
+/// now" (turning database encryption on or off converts primnox.db at the
+/// next start: backend/primnox2/storage/vault.py `prepare()`). The same two
+/// steps the updater takes after installing; the backend is killed, not
+/// asked, which `prepare()` is built to cope with.
+#[tauri::command]
+pub fn restart_app(app: tauri::AppHandle) {
+    stop();
+    app.restart();
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

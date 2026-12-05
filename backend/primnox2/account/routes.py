@@ -269,6 +269,15 @@ def set_beta(payload: dict = Body(...)) -> dict:
             _fail("invalid_input", f"{key} must be true or false.", 422)
     if "checkin" in payload:
         checkin.set_enabled(payload["checkin"])
+    words = payload.get("words")
+    if words is not None and not isinstance(words, str):
+        _fail("invalid_input", "words must be text.", 422)
     if "escrow" in payload:
-        escrow.set_enabled(payload["escrow"])
+        try:
+            escrow.set_enabled(payload["escrow"], words=words)
+        except escrow.WordsNeeded:
+            _fail("words_needed", "Type your 12 recovery words to upload them. "
+                  "This computer keeps only the key they make, not the words.", 409)
+        except ValueError as exc:
+            _fail("wrong_words", str(exc), 422)
     return account_view()

@@ -399,3 +399,34 @@ def test_sync_vault_never_deletes_plaintext(tmp_db):
     for _ in range(3):
         vault.sync_vault(tmp_db)
         assert tmp_db.exists()
+
+
+# ── the 12 words in the keychain: only while beta escrow needs them ──────────
+
+def test_setup_does_not_keep_the_words_by_default(tmp_db):
+    vault.setup_vault(tmp_db)
+    assert vault.current_key() is not None          # the key, to open the database
+    assert vault.get_stored_phrase() is None        # not the words, which also open backups
+
+
+def test_setup_keeps_the_words_when_asked(tmp_db):
+    phrase = vault.setup_vault(tmp_db, keep_phrase=True)
+    assert vault.get_stored_phrase() == phrase
+
+
+def test_the_words_can_be_given_back_later_only_if_they_are_this_vaults(tmp_db):
+    phrase = vault.setup_vault(tmp_db)
+    with pytest.raises(ValueError):
+        vault.remember_phrase(vault.generate_mnemonic())   # valid words, another vault
+    with pytest.raises(ValueError):
+        vault.remember_phrase("not twelve words")
+    assert vault.get_stored_phrase() is None
+    vault.remember_phrase("  " + phrase.upper() + " ")     # typed back loosely
+    assert vault.get_stored_phrase() == vault.normalize_mnemonic(phrase)
+
+
+def test_forgetting_the_words_keeps_the_key(tmp_db):
+    vault.setup_vault(tmp_db, keep_phrase=True)
+    vault.forget_phrase()
+    assert vault.get_stored_phrase() is None
+    assert vault.current_key() is not None

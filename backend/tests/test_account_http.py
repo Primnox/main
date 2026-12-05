@@ -369,3 +369,23 @@ def test_the_switches_mean_nothing_signed_out(client):
     resp = _call(client, "POST", "/account/beta", json={"escrow": True})
     assert resp.status_code == 401 and resp.json()["detail"]["code"] == "signed_out"
 
+
+
+def test_switching_escrow_on_asks_for_the_words_when_they_are_not_kept(client, monkeypatch):
+    from primnox2.account import escrow
+    from primnox2.account import state as account_state
+    account_state.update(lambda d: d.update(account={"user_id": "u1", "email": "a@example.com"}))
+
+    def needs(on, home=None, words=None):
+        if words is None:
+            raise escrow.WordsNeeded()
+        if words != "right words":
+            raise ValueError("Those words don't open this computer's encryption.")
+    monkeypatch.setattr(escrow, "set_enabled", needs)
+
+    resp = _call(client, "POST", "/account/beta", json={"escrow": True})
+    assert resp.status_code == 409 and resp.json()["detail"]["code"] == "words_needed"
+    resp = _call(client, "POST", "/account/beta", json={"escrow": True, "words": "wrong"})
+    assert resp.status_code == 422 and resp.json()["detail"]["code"] == "wrong_words"
+    resp = _call(client, "POST", "/account/beta", json={"escrow": True, "words": 12})
+    assert resp.status_code == 422

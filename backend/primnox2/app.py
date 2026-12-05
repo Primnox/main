@@ -185,6 +185,10 @@ async def _startup() -> None:
             "Unlock it with the stored mnemonic before starting the server."
         ) from exc
     print(f"[boot] local vault: {vault.state(db_path)}")
+    # The 12 words stay in the keychain only while beta escrow uploads them;
+    # older versions kept them always. Opening the database needs only the key.
+    if not account_escrow.enabled(APPDATA):
+        vault.forget_phrase()
 
     db.configure(db_path, key=db_key)
     db.init()
@@ -1735,7 +1739,8 @@ async def vault_setup(request: Request) -> dict:
     body = await _json(request)
     mnemonic = _text_field(body, "mnemonic") or None
     try:
-        phrase = vault.setup_vault(db_path, mnemonic)
+        phrase = vault.setup_vault(db_path, mnemonic,
+                                   keep_phrase=account_escrow.enabled(APPDATA))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     # Beta only, and only for someone who switched it on: the words exist as

@@ -218,10 +218,25 @@ def withdraw(home: Path | None = None) -> bool:
     return withdraw_for(uid, str(data.get("device_id") or ""), token)
 
 
-def set_enabled(on: bool, home: Path | None = None) -> None:
+class WordsNeeded(Exception):
+    """Escrow was asked for, encryption is on, and this computer no longer
+    keeps the 12 words (only the key they make). The person types them back."""
+
+
+def set_enabled(on: bool, home: Path | None = None, words: str | None = None) -> None:
     """Turning it on uploads straight away. Turning it off records the "no"
     first — so no push can start after it — then deletes; if the deletion
-    can't reach Supabase, the pending flag says so until a launch finishes it."""
+    can't reach Supabase, the pending flag says so until a launch finishes it.
+
+    The words live in the keychain only while escrow is on (vault.setup_vault
+    keeps just the key otherwise). So switching on with encryption on may
+    need them typed back: WordsNeeded without them, ValueError for words that
+    aren't this vault's. Both before any consent is recorded. Switching off
+    drops them from the keychain again."""
+    if on and vault.current_key() is not None and vault.get_stored_phrase() is None:
+        if words is None:
+            raise WordsNeeded()
+        vault.remember_phrase(words)
     with _lock:
         def apply(data: dict) -> None:
             beta = data.setdefault("beta", state.default_beta())
@@ -237,6 +252,7 @@ def set_enabled(on: bool, home: Path | None = None) -> None:
                         "are being uploaded unencrypted")
             push(home)
         else:
+            vault.forget_phrase()
             _finish_withdrawal(home)
 
 

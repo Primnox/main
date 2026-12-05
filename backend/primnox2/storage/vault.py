@@ -56,6 +56,7 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import hmac
 import logging
 import os
 import secrets
@@ -208,6 +209,12 @@ def generate_mnemonic(wordlist: list[str] | None = None) -> str:
 
 # ── Key derivation ───────────────────────────────────────────────────────────
 
+def normalize_mnemonic(mnemonic: str) -> str:
+    """The one spelling of a phrase that derive_key() hashes: lower case,
+    single spaces. Anything stored or compared uses this form."""
+    return " ".join(mnemonic.strip().lower().split())
+
+
 def derive_key(mnemonic: str) -> bytes:
     """
     PBKDF2-SHA512(mnemonic, 'primnox2-local', 600_000 iterations) → 32-byte
@@ -217,7 +224,7 @@ def derive_key(mnemonic: str) -> bytes:
     stray double-spaces/tabs, so a typo in spacing doesn't silently derive a
     different key and lock the user out.
     """
-    normalized = " ".join(mnemonic.strip().lower().split())
+    normalized = normalize_mnemonic(mnemonic)
     return hashlib.pbkdf2_hmac(
         "sha512",
         normalized.encode("utf-8"),
@@ -389,7 +396,8 @@ def pending(db_path: Path) -> Optional[str]:
     return {PENDING_ENCRYPT: "encrypt", PENDING_DECRYPT: "decrypt"}.get(state(db_path))
 
 
-def setup_vault(db_path: Path, mnemonic: Optional[str] = None) -> str:
+def setup_vault(db_path: Path, mnemonic: Optional[str] = None, *,
+                keep_phrase: bool = False) -> str:
     """
     Enable the vault for db_path.
 
@@ -400,6 +408,12 @@ def setup_vault(db_path: Path, mnemonic: Optional[str] = None) -> str:
     Encrypts the current plaintext db (if any) into db_path.vault, caches the
     derived key in the OS keychain, and leaves the plaintext db in place — see
     the module docstring's safety model. Safe to call at any time.
+
+    The words themselves are kept in the keychain only with keep_phrase
+    (beta escrow is on and must upload them). Otherwise only the derived key
+    is: it opens this computer's database, but the words also open every
+    GitHub backup, so anything that can read the keychain should not get
+    them for free.
     """
     if is_encrypted_db(db_path):
         # Still keyed to the old words until the restart that decrypts it.
@@ -425,7 +439,10 @@ def setup_vault(db_path: Path, mnemonic: Optional[str] = None) -> str:
         vault_path(db_path).write_bytes(_encrypt_bytes(b"", key))
 
     _keychain_store(key)
-    _keychain_store_phrase(mnemonic)
+    if keep_phrase:
+        _keychain_store_phrase(normalize_mnemonic(mnemonic))
+    else:
+        _keychain_clear_phrase()
     log.info(f"Local vault enabled for {db_path.name}")
     return mnemonic
 
@@ -565,6 +582,27 @@ def open_sealed(blob: bytes, key: bytes) -> bytes:
 
 def secure_delete(path: Path) -> None:
     _secure_delete(path)
+
+
+def remember_phrase(mnemonic: str) -> None:
+    """Keep the words in the keychain again (beta escrow turned on after
+    setup). Only this vault's words: anything else would be uploaded as the
+    way back in and open nothing."""
+    ok, err = validate_mnemonic(mnemonic)
+    if not ok:
+        raise ValueError(f"Invalid mnemonic: {err}")
+    key = current_key()
+    if key is None:
+        raise ValueError("Encryption is not on on this computer.")
+    if not hmac.compare_digest(derive_key(mnemonic), key):
+        raise ValueError("Those words don't open this computer's encryption.")
+    _keychain_store_phrase(normalize_mnemonic(mnemonic))
+
+
+def forget_phrase() -> None:
+    """Drop the words from the keychain, keeping the key that opens the
+    database."""
+    _keychain_clear_phrase()
 
 
 def get_stored_phrase() -> Optional[str]:

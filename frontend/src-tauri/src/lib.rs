@@ -47,6 +47,7 @@ pub fn run() {
             updater::update_check,
             updater::update_download,
             updater::update_install,
+            backend::restart_app,
             presence::shell_window,
             presence::control_mode,
             browser::browser_open,

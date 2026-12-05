@@ -6,6 +6,7 @@ import {
   Button,
   Caption1,
   Card,
+  Field,
   Dialog,
   DialogActions,
   DialogBody,
@@ -18,13 +19,14 @@ import {
   MessageBarTitle,
   Switch,
   Text,
+  Textarea,
   Title2,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
 import { ArrowSyncRegular, OpenRegular } from '@fluentui/react-icons';
-import { api, friendlyError, type Account } from '../../lib/crs';
+import { api, ApiError, friendlyError, type Account } from '../../lib/crs';
 import { BackupSetup } from '../account/BackupSetup';
 import { useAccount } from '../account/context';
 import { CONNECT_ENDINGS, DeviceCodePanel } from '../account/DeviceCodePanel';
@@ -68,6 +70,11 @@ export function AccountTab() {
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const [confirmEscrow, setConfirmEscrow] = useState(false);
+  /* Encryption on, escrow off: this computer keeps only the key the 12 words
+     make, not the words. Switching escrow on then needs them typed back. */
+  const [wordsNeeded, setWordsNeeded] = useState(false);
+  const [words, setWords] = useState('');
+  const [wordsError, setWordsError] = useState<string | null>(null);
 
   /* The account the gate holds is whatever it last heard. A backup that ran,
      or failed, in the background since then — or keys escrowed after a GitHub
@@ -87,6 +94,34 @@ export function AccountTab() {
     };
     // Once per opening of the tab.
   }, []);
+
+  const closeEscrow = () => {
+    setConfirmEscrow(false);
+    setWords('');
+    setWordsError(null);
+  };
+
+  const escrowOn = async () => {
+    setBusy(true);
+    setError(null);
+    setWordsError(null);
+    try {
+      setAccount(await api.setBeta({ escrow: true, ...(wordsNeeded ? { words } : {}) }));
+      setWordsNeeded(false);
+      closeEscrow();
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'words_needed') {
+        setWordsNeeded(true);
+      } else if (e instanceof ApiError && e.code === 'wrong_words') {
+        setWordsError(e.message);
+      } else {
+        closeEscrow();
+        setError(friendlyError(e));
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const run = async (fn: () => Promise<Account>) => {
     setBusy(true);
@@ -354,23 +389,38 @@ export function AccountTab() {
         </div>
       </Section>
 
-      <Dialog open={confirmEscrow} onOpenChange={(_, d) => setConfirmEscrow(d.open)}>
+      <Dialog open={confirmEscrow} onOpenChange={(_, d) => (d.open ? setConfirmEscrow(true) : closeEscrow())}>
         <DialogSurface>
           <DialogBody>
             <DialogTitle>Upload your keys to Primnox?</DialogTitle>
             <DialogContent>
               {account.beta.escrow_warning}
+              {wordsNeeded && (
+                <Field
+                  label="Your 12 recovery words"
+                  hint="This computer keeps only the key they make, not the words themselves, so type them here to upload them."
+                  validationMessage={wordsError ?? undefined}
+                  validationState={wordsError ? 'error' : 'none'}
+                  style={{ marginTop: tokens.spacingVerticalM }}
+                >
+                  <Textarea
+                    value={words}
+                    onChange={(_, d) => setWords(d.value)}
+                    autoComplete="off"
+                    spellCheck={false}
+                    resize="vertical"
+                  />
+                </Field>
+              )}
             </DialogContent>
             <DialogActions>
-              <Button appearance="secondary" onClick={() => setConfirmEscrow(false)}>
+              <Button appearance="secondary" onClick={closeEscrow}>
                 Cancel
               </Button>
               <Button
                 appearance="primary"
-                onClick={() => {
-                  setConfirmEscrow(false);
-                  void run(() => api.setBeta({ escrow: true }));
-                }}
+                disabled={busy || (wordsNeeded && words.trim().split(/\s+/).length !== 12)}
+                onClick={() => void escrowOn()}
               >
                 Upload my keys
               </Button>

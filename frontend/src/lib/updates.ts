@@ -61,6 +61,17 @@ export async function downloadUpdate(onProgress: (p: DownloadProgress) => void):
   }
 }
 
+/** Stops the backend and starts the app again (src-tauri backend.rs
+    `restart_app`). Desktop shell only: check `inTauri()` first. */
+export async function restartApp(): Promise<void> {
+  const { invoke } = await core();
+  try {
+    await invoke('restart_app');
+  } catch (e) {
+    throw asError(e);
+  }
+}
+
 /** Stops the backend and runs the installer; on Windows the app then exits. */
 export async function installUpdate(): Promise<void> {
   const { invoke } = await core();

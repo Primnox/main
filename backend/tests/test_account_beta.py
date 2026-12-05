@@ -67,6 +67,7 @@ def home(tmp_path, monkeypatch):
     ), tmp_path)
     identity._access_tokens[UID] = "sb_access_for_this_run"
     monkeypatch.setattr(vault, "get_stored_phrase", lambda: None)
+    monkeypatch.setattr(vault, "current_key", lambda: None)   # encryption off unless a test says so
     yield tmp_path
     identity._access_tokens.clear()
     identity._access_expiry.clear()
@@ -302,3 +303,55 @@ def test_a_hand_edited_beta_block_is_repaired_not_trusted(home):
                                           "escrow_error": ["x"], "escrow_orphans": [1, "u-2"]}), home)
     beta = _beta(home)
     assert beta == {**state.default_beta(), "escrow_orphans": ["u-2"]}
+
+
+# ── the words are only kept while escrow is on (vault.remember_phrase) ───────
+_real_get_stored_phrase = vault.get_stored_phrase
+_real_current_key = vault.current_key
+
+
+@pytest.fixture
+def encrypted_home(home, monkeypatch):
+    """`home` with encryption on and the words NOT in the keychain — how every
+    vault is set up now unless escrow was already on."""
+    store: dict[str, str] = {}
+    fake = type(sys)("keyring")
+    fake.set_password = lambda s, u, v: store.__setitem__(f"{s}:{u}", v)
+    fake.get_password = lambda s, u: store.get(f"{s}:{u}")
+    fake.delete_password = lambda s, u: store.pop(f"{s}:{u}", None)
+    monkeypatch.setitem(sys.modules, "keyring", fake)
+    monkeypatch.setattr(vault, "get_stored_phrase", _real_get_stored_phrase)
+    monkeypatch.setattr(vault, "current_key", _real_current_key)
+    db = home / "primnox.db"
+    db.write_bytes(b"SQLite format 3\x00" + b"\x00" * 100)
+    words = vault.setup_vault(db)
+    yield home, words
+
+
+def test_escrow_asks_for_the_words_when_this_computer_no_longer_keeps_them(encrypted_home, monkeypatch):
+    home, _words = encrypted_home
+    api = FakeRest().install(monkeypatch)
+    with pytest.raises(escrow.WordsNeeded):
+        escrow.set_enabled(True, home)
+    assert escrow.enabled(home) is False             # no consent recorded, nothing sent
+    assert api.calls == []
+
+
+def test_escrow_refuses_words_that_do_not_open_this_vault(encrypted_home, monkeypatch):
+    home, _words = encrypted_home
+    FakeRest().install(monkeypatch)
+    with pytest.raises(ValueError):
+        escrow.set_enabled(True, home, words=vault.generate_mnemonic())
+    assert escrow.enabled(home) is False
+    assert vault.get_stored_phrase() is None
+
+
+def test_escrow_uploads_the_words_typed_back_and_forgets_them_when_switched_off(encrypted_home, monkeypatch):
+    home, words = encrypted_home
+    api = FakeRest().install(monkeypatch)
+    escrow.set_enabled(True, home, words=words)
+    assert {row["kind"]: row["secret"] for row in api.rows()}[escrow.WORDS] == words
+    assert vault.get_stored_phrase() == words
+    escrow.set_enabled(False, home)
+    assert vault.get_stored_phrase() is None
+    assert vault.current_key() is not None           # the database still opens
