@@ -1301,7 +1301,7 @@ export function ChatView({
                     <MessageBar intent="error" layout="multiline">
                       <MessageBarBody>
                         <MessageBarTitle>Couldn't complete that</MessageBarTitle>
-                        {t.error.message ?? 'Something went wrong.'}
+                        {t.error.message ?? 'The reply stopped without a reason from the model. Try again, or check the model under Settings › Models.'}
                       </MessageBarBody>
                       {/* Retry makes a new turn that references this one
                           (§5.2.3); an error the runtime marked

@@ -140,6 +140,10 @@
   animation: pnx-jump-in 0.36s var(--pnx-ease-spring) both;
 }
 
+/* ── Picture zoom: fit and full size ease into each other ────────────────── */
+.pnx-zoom { animation: pnx-zoom-in 280ms var(--pnx-ease-out) both; }
+@keyframes pnx-zoom-in { from { opacity: 0.4; transform: scale(0.94); } }
+
 /* ── Selection: the palette's own tint, not the browser's stock blue ────── */
 ::selection {
   background-color: color-mix(in srgb, var(--pnx-main, #8e95e1) 42%, transparent);
@@ -234,5 +238,5 @@
 @media (prefers-reduced-motion: reduce) {
   .pnx-aurora::before, .pnx-aurora::after, .pnx-pdrop *, .pnx-pdrop-glow { animation: none !important; }
   .pnx-liquid, .pnx-send.fui-Button, .pnx-composer, .pnx-sheen::after { transition: none !important; }
-  .pnx-jump.fui-Button, .pnx-quote .fui-Button { animation: none !important; }
+  .pnx-jump.fui-Button, .pnx-quote .fui-Button, .pnx-zoom { animation: none !important; }
 }

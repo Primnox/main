@@ -27,6 +27,7 @@ import {
   TableHeaderCell,
   TableRow,
   makeStyles,
+  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
@@ -44,6 +45,11 @@ const useStyles = makeStyles({
   content: { flex: 1, minHeight: 0, overflow: 'auto' },
   frame: { width: '100%', height: '100%', border: 0, backgroundColor: '#fff', borderRadius: tokens.borderRadiusMedium },
   image: { display: 'block', maxWidth: '100%', maxHeight: '100%', margin: '0 auto', objectFit: 'contain' },
+  /* A picture larger than the window opens fitted; a click shows it at its
+     own size, scrolled inside the dialog, and another fits it again. */
+  zoomBox: { display: 'block', width: '100%', height: '100%', padding: 0, border: 'none', background: 'none', cursor: 'zoom-in' },
+  zoomBoxActual: { width: 'auto', height: 'auto', margin: '0 auto', cursor: 'zoom-out' },
+  imageActual: { maxWidth: 'none', maxHeight: 'none' },
   pre: {
     margin: 0,
     fontFamily: tokens.fontFamilyMonospace,
@@ -121,6 +127,8 @@ export function FilePreviewDialog({ target, onClose }: { target: PreviewTarget |
   const [preview, setPreview] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [sheet, setSheet] = useState(0);
+  const [actualSize, setActualSize] = useState(false);
+  const [zoomable, setZoomable] = useState(false);
   const [versions, setVersions] = useState<AssetVersions | null>(null);
   const [versionNote, setVersionNote] = useState<string | null>(null);
 
@@ -130,6 +138,8 @@ export function FilePreviewDialog({ target, onClose }: { target: PreviewTarget |
     setPreview(null);
     setError(null);
     setSheet(0);
+    setActualSize(false);
+    setZoomable(false);
     setVersions(null);
     setVersionNote(null);
     api
@@ -166,7 +176,47 @@ export function FilePreviewDialog({ target, onClose }: { target: PreviewTarget |
   } else if (preview.kind === 'pdf') {
     content = <iframe src={inlineSrc} title={target.name} className={styles.frame} />;
   } else if (preview.kind === 'image') {
-    content = <img src={inlineSrc} alt={target.name} className={styles.image} />;
+    const img = (
+      <img
+        key={actualSize ? 'actual' : 'fit'}
+        src={inlineSrc}
+        alt={target.name}
+        className={mergeClasses(styles.image, actualSize && styles.imageActual, zoomable && 'pnx-zoom')}
+        onLoad={(e) => {
+          const el = e.currentTarget;
+          if (!actualSize) setZoomable(el.naturalWidth > el.clientWidth + 1 || el.naturalHeight > el.clientHeight + 1);
+        }}
+      />
+    );
+    content = zoomable ? (
+      <button
+        type="button"
+        className={mergeClasses(styles.zoomBox, actualSize && styles.zoomBoxActual)}
+        aria-pressed={actualSize}
+        aria-label={actualSize ? 'Fit the picture to the window' : 'Show the picture at full size'}
+        onClick={(e) => {
+          // Zoom toward the point clicked: that spot of the picture stays
+          // under the pointer at full size, rather than the top-left corner.
+          const img = e.currentTarget.querySelector('img');
+          const box = e.currentTarget.parentElement;
+          if (!actualSize && img && box) {
+            const r = img.getBoundingClientRect();
+            const b = box.getBoundingClientRect();
+            const fx = (e.clientX - r.left) / r.width;
+            const fy = (e.clientY - r.top) / r.height;
+            requestAnimationFrame(() => {
+              box.scrollLeft = fx * img.naturalWidth - (e.clientX - b.left);
+              box.scrollTop = fy * img.naturalHeight - (e.clientY - b.top);
+            });
+          }
+          setActualSize((a) => !a);
+        }}
+      >
+        {img}
+      </button>
+    ) : (
+      img
+    );
   } else if (preview.kind === 'text' || preview.kind === 'web') {
     content = (
       <pre className={styles.pre}>
