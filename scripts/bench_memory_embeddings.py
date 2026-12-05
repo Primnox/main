@@ -3,7 +3,7 @@
 Everything in this file was written by the person building the embeddings arm,
 with the system in front of them, and thresholds were chosen by looking at its
 numbers. These are DEVELOPMENT scores. The blind test
-(`bench_memory_blind.py --embeddings ...`) is the one that counts.
+(`bench_memory_blind.py --embeddings ...`, on shelved/repo-comb-2026-12-05) is the one that counts.
 
   retrieve    ~40 questions that share no words (or only noise words) with the
               memory that answers them — synonyms, hypernyms ("pets",

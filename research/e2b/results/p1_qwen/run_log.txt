@@ -1,6 +1,0 @@
-[      2s] benchmark files verified
-[     19s] ollama installed: tance
-Warning: client version is 0.40.14
-[    191s] pulled qwen3.8:27b; y=CUDA compute=7.5 name=CUDA0 description="Tesla T4" libdirs=ollama,cuda_v13 driver=13.0 pci_id=0000:00:04.0 type=discrete total="14.6 GiB" available="14.5 GiB" | y=CUDA compute=7.5 name=CUDA1 description="Tesla T4" libdirs=ollama,cuda_v13 driver=13.0 pci_id=0000:00:05.0 type=discrete total="14.6 GiB" available="14.5 GiB"
-[    191s] start P1
-[  16612s] P1 done rc=1

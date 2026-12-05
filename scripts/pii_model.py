@@ -8,7 +8,7 @@ difference in how they loaded it.
 fp32, always, on CPU. The vendored copy in backend/models/pii is stored fp16
 (see backend/fetch_pii_model.py), and transformers now loads a checkpoint in
 its stored dtype by default. fp16 on CPU is the "70 seconds per step" once
-recorded in pii_adapter_train.py: the same step in fp32 is about 2 seconds.
+recorded in pii_adapter_train.py (on shelved/repo-comb-2026-12-05): the same step in fp32 is about 2 seconds.
 mirror.py already loads fp32 on CPU for its own reason (fp16 matmul raises).
 """
 from __future__ import annotations

@@ -334,7 +334,7 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Thinking for a local model: 0 the model's own default, 1 off, 2 on.",
        "Gemma 4 thinks by default under Ollama, and every reply waits for it. "
        "Measured on Gemma 4 E2B, 756 held-out questions at equal 4,096-token "
-       "budgets (research/e2b §21): thinking off 78.6% at 7.7 s a question, on "
+       "budgets (research/e2b §21, on shelved/repo-comb-2026-12-05): thinking off 78.6% at 7.7 s a question, on "
        "78.8% at 12.6 s. Off is the same accuracy, 1.6x faster. A model that "
        "cannot think ignores 1 and 2."),
     # 16 -> 30 on 2026-11-21: "add 779 and 546 with Calculator, then save the

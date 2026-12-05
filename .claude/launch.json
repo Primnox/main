@@ -54,25 +54,6 @@
         "dev"
       ],
       "port": 5274
-    },
-    {
-      "name": "cadence-music-player",
-      "runtimeExecutable": "labs/music-player/.venv/Scripts/python.exe",
-      "runtimeArgs": [
-        "labs/music-player/server.py"
-      ],
-      "port": 5288
-    },
-    {
-      "name": "igloo-engine",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "labs/igloo-engine",
-        "run",
-        "dev"
-      ],
-      "port": 5178
     }
   ]
 }

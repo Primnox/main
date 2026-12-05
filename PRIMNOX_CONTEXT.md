@@ -36,7 +36,7 @@ Website: https://primnox.github.io
 - **Privacy thesis:** Small local model scrubs PII → only de-identified context leaves the device. Cloud is a dumb blob store; the key never leaves the user.
 - **Personal OS goal:** Unify calendar + tasks + notes + AI into a single connected system where an event, task, note, and AI assistant all attach to the **same underlying object**.
 - **Target user:** Prosumer / regulated-industry professional who can afford frontier AI and genuinely cares about privacy.
-- **P2P sync:** Deliberately shelved to `future_scope/sync/`. GitHub is the de-facto sync mechanism for now.
+- **P2P sync:** Deliberately shelved: `future_scope/sync/` on the branch shelved/repo-comb-2026-12-05. GitHub is the de-facto sync mechanism for now.
 
 ---
 

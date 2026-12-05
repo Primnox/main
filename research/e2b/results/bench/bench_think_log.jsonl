@@ -1,4 +1,0 @@
-{"stage": "test", "arm": "think_off", "truncated": 51, "no_answer": 48, "mean_thought_tokens": 0.0, "BBH": "192/250", "TQA": "54/100", "GSM8K": "87/96", "t": 1813.1}
-{"stage": "test", "arm": "think_on", "truncated": 12, "no_answer": 12, "mean_thought_tokens": 605.6, "BBH": "230/250", "TQA": "54/100", "GSM8K": "90/96", "t": 6578.9}
-{"stage": "test_paired", "pooled": {"b_gains": 49, "b_losses": 8, "mcnemar_p": 2.7168525665310916e-08}, "BBH": {"b_gains": 42, "b_losses": 4, "mcnemar_p": 5.100190492157708e-09}, "TQA": {"b_gains": 4, "b_losses": 4, "mcnemar_p": 1.0}, "GSM8K": {"b_gains": 3, "b_losses": 0, "mcnemar_p": 0.25}, "t": 6578.9}
-{"stage": "done", "originals_verified": true, "t": 6655.0}

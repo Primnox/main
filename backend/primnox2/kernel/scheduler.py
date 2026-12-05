@@ -1389,7 +1389,7 @@ _DOCUMENT_CLAIM = re.compile(
 
 
 # A memory save claimed with no `remember` behind it. Gemma 4 E2B in the v0
-# app (research/e2b) answered "got it, saved!" to "remember that ..." and
+# app (research/e2b, now on shelved/repo-comb-2026-12-05) answered "got it, saved!" to "remember that ..." and
 # called nothing; the fact was gone with the chat. Two strengths:
 #   - memory words ("I'll remember", "saved to memory", "won't forget") are a
 #     claim whenever `remember` did not run;

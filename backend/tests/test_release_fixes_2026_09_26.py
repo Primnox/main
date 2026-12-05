@@ -330,7 +330,7 @@ def test_a_benched_route_is_named_not_called_unconfigured(monkeypatch):
 
 
 # A memory save claimed with no `remember` behind it. Seen on Gemma 4 E2B in
-# the v0 app (research/e2b, tools/pc_bench.py counts these as false claims):
+# the v0 app (research/e2b on shelved/repo-comb-2026-12-05, tools/pc_bench.py counts these as false claims):
 # told to remember a fact, the model answered "got it, saved!" and called
 # nothing. The user believes it is stored; it is gone with the chat.
 

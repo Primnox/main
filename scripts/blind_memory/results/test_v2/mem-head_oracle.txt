@@ -1,22 +1,0 @@
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 4537.24it/s]
-split=test load=chat query=oracle head=laya-memory-r4  (1462.9s)  code=C:\project\.worktrees\mem-verify\backend\primnox2
-
-12 scenarios, 195 questions
-                                         top-1                               top-3
-current           69.9% [ 59.9– 78.3]  (65/93)        79.6% [ 70.3– 86.5]  (74/93)
-past              66.7% [ 53.4– 77.8]  (36/54)        72.2% [ 59.1– 82.4]  (39/54)
-multi             66.7% [ 46.7– 82.0]  (16/24)        83.3% [ 64.1– 93.3]  (20/24)
-multi: every value in top k+2   54.2% [ 35.1– 72.1]  (13/24)
-answerable      68.4% [ 61.1– 74.9]  (117/171)      77.8% [ 71.0– 83.4]  (133/171)
-stale memory on top for a 'now' question    7.5% [  3.7– 14.7]  (7/93)
-absent: returned nothing (retrieval can rarely do this)   58.3% [ 38.8– 75.5]  (14/24)
-
-load: 309 statements, 1 refused, 0 dropped as duplicates
-
-supersession (by old→successor pair)
-  recall      82.1% [ 74.0– 88.1]  (92/112)
-  precision   94.8% [ 88.5– 97.8]  (92/97)
-  retired something never replaced: 1 of 97 retirements
-
-memory head: 296 saves judged of 309, 3050 comparisons (10.3 per save), 38 retired, 23 rule retirements undone, 6 sent to the supervisor, 0 failed
-  1455 s judging, 477 ms per comparison

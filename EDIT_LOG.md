@@ -111,6 +111,7 @@ All edits made across the project history, grouped by area.
 | Branch | What's in it |
 |---|---|
 | `shelved/video-editor` | 15 AI video editing modules, Tech-Noir React frontend, UI Inspector wired to Master Analyzer, Phase 3 decoupling + Phase 4 security hardening (Codex DB patches) |
+| `shelved/repo-comb-2026-12-05` | Repo comb, 2026-12-05: everything removed from the working tree, kept here whole with history so a later regression can be traced. Mockups and side projects (`mock/`, `design-templates/`, `labs/igloo-engine`, `social-automation/`, `future_scope/`, `HANDOFF_MEMORY_EXPERIMENT.md`, `release_notes.md`); finished experiments (`research/e2b` and the `--with-edits` Gemma build, `scripts/blind_memory`, `data/` PII training sets, ~25 one-off `bench_*`/`pii_*` scripts); the frontend prototype gallery (`proto.html`, `src/components/proto/`, its Tailwind styles); the Spartan AI toolkit (`.claude/commands`, `rules`, `agents`, `CLAUDE.md`, `.agents/`). Restore one path with `git checkout shelved/repo-comb-2026-12-05 -- <path>`. |
 
 ---
 

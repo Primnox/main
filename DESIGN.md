@@ -236,13 +236,13 @@ logo, light that follows the room, and a colour of the user's own.
 
 ## Legacy still in the tree
 
-The old Tactical Telemetry system is gone from the shipped app, but its files
-are still in the repository and are used only by the prototype gallery
-(`frontend/proto.html`): `packages/ui/src/lib/themes.ts` (the four tactical
-variants), `frontend/src/styles/themes.css`, `tailwind.css`, `fonts.css`, and
-`packages/ui/src/components/ui/Panel.tsx`. The live entry point
-(`frontend/src/main.tsx`) imports none of them. Do not build new screens on
-them. They can be deleted when the gallery is.
+The old Tactical Telemetry system is gone from the shipped desktop app. The
+prototype gallery that showcased it (`frontend/proto.html`, with
+`frontend/src/styles/themes.css`, `tailwind.css` and `fonts.css`) is on the
+branch `shelved/repo-comb-2026-12-05`. What is left of it,
+`packages/ui/src/lib/themes.ts` and `packages/ui/src/components/ui/Panel.tsx`,
+is still used by Primnox Web (`web/client`), so it stays until that moves off
+it. Do not build new desktop screens on them.
 
 ## Typography
 

@@ -593,7 +593,7 @@ register(ToolSpec(
     # tense wording ("these days", "currently") and the two things it must not hold
     # (today, this month) took it to 3% (1 of 36 now-questions) while all 15
     # questions about the past still carried a date. Measured on the dev split with
-    # `bench_memory_blind.py --query model`.
+    # `bench_memory_blind.py --query model` (on shelved/repo-comb-2026-12-05).
     #
     # Dating the past was the other failure: asked to turn "back in October" into a
     # date, it wrote 2026-10 on 20 September 2026, a year off. So it now copies the

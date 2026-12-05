@@ -107,7 +107,7 @@ def _tag(text: str) -> bytes:
 # scores a question about a category low against its members: "what creative
 # hobbies do I do" gave "in the evenings I knit" 0.18, below the floor, so search
 # came back empty. gte-small (33M, MIT) took dev search from 35/45 to 42/45
-# (scripts/bench_memory_encoders.py). Only search uses it. The write-time rules,
+# (scripts/bench_memory_encoders.py, on shelved/repo-comb-2026-12-05). Only search uses it. The write-time rules,
 # the verifier and the memory head keep MiniLM: their thresholds, and the head's
 # training shortlists, are set on its similarity scale; gte's runs 0.7-0.9.
 SEARCH_ENCODER = "thenlper/gte-small"

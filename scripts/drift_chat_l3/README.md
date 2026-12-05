@@ -82,7 +82,7 @@ decision rule, scored once as runs `v2A` and `v2B` (`results/report-v2.md`).
 ## Gemma 4 E2B (added 2026-11-06, before its runs)
 
 `scripts/setup_local_model.py` points Primnox at plain `gemma4:e2b` by default
-(research/e2b README §25), and the chat judges run on whatever local model is
+(research/e2b README §25, on shelved/repo-comb-2026-12-05), and the chat judges run on whatever local model is
 active. So version 2 of the judges is also scored with E2B as the judge: same
 code, sets, labels and decision rule. The replies were written by the 26B model,
 so here the judge is not judging its own writing.
