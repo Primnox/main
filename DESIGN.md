@@ -267,6 +267,8 @@ item.
 - Focus: the keyboard focus ring follows the palette, the light tone (150) in
   dark mode and the brand-text step (80) in light, at least 3:1 on every
   surface (`packages/ui/tests/palettes.test.tsx`).
+- Selection: selected text takes the palette's main tone at 42% over its
+  surface, in both themes, and keeps its own text colour (`fluid-surfaces.css`).
 - Motion: every animation respects `prefers-reduced-motion`.
 - The old file's claim of "0 contrast failures across 19 text styles" described
   the Tactical Telemetry system and does not carry over. It has not been

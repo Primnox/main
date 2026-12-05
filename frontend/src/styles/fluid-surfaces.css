@@ -140,6 +140,12 @@
   animation: pnx-jump-in 0.36s var(--pnx-ease-spring) both;
 }
 
+/* ── Selection: the palette's own tint, not the browser's stock blue ────── */
+::selection {
+  background-color: color-mix(in srgb, var(--pnx-main, #8e95e1) 42%, transparent);
+  color: inherit;
+}
+
 /* ── Composer: a soft drop of a box; focus spreads a ring ───────────────── */
 .pnx-composer {
   border-radius: 26px !important;

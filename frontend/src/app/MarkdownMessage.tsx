@@ -31,6 +31,8 @@ import { CodeBlock } from './CodeBlock';
 import { protectCurrency, remarkSoftBreaks } from './markdownText';
 import { DiagramBlock } from './DiagramBlock';
 
+const JUSTIFY: Record<string, string> = { left: 'flex-start', center: 'center', right: 'flex-end' };
+
 const useStyles = makeStyles({
   root: {
     display: 'flex',
@@ -95,6 +97,8 @@ const useStyles = makeStyles({
      but does not let the browser size columns to a single character. */
   table: { tableLayout: 'auto', width: 'auto', minWidth: '100%' },
   cell: { overflowWrap: 'break-word', minWidth: '64px' },
+  // The header row reads as a header: semibold, a step quieter than the data.
+  head: { fontWeight: tokens.fontWeightSemibold, color: tokens.colorNeutralForeground2 },
   hr: {
     border: 'none',
     borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
@@ -297,7 +301,13 @@ export function MarkdownMessage({ text, turnId, streaming = false }: { text: str
       // GFM column alignment (:--, :-:, --:) arrives as a style; it was
       // dropped, so every column rendered left-aligned.
       th: ({ children, style }) => (
-        <TableHeaderCell className={styles.cell} style={{ textAlign: style?.textAlign }}>
+        <TableHeaderCell
+          className={mergeClasses(styles.cell, styles.head)}
+          style={{ textAlign: style?.textAlign }}
+          // The label sits in a flex child, which ignores text-align: a right-
+          // aligned number column had its heading stuck on the left.
+          button={{ style: { justifyContent: JUSTIFY[style?.textAlign ?? 'left'] ?? 'flex-start' } }}
+        >
           {children}
         </TableHeaderCell>
       ),
