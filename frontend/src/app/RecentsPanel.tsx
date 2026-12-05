@@ -75,7 +75,10 @@ const useStyles = makeStyles({
     fontWeight: tokens.fontWeightRegular,
     color: tokens.colorNeutralForeground3,
   },
-  header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingRight: tokens.spacingHorizontalXS },
+  /* Bottom-aligned: the label keeps the group labels' 16 px top padding, so
+     centring put the … button 7 px above the word. */
+  header: { display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', paddingRight: tokens.spacingHorizontalXS },
+  headerMore: { marginBottom: '2px' },
   folderToggle: {
     display: 'flex',
     alignItems: 'center',
@@ -247,7 +250,7 @@ export function RecentsPanel({
         <Text className={styles.groupLabel}>Chats</Text>
         <Menu>
           <MenuTrigger disableButtonEnhancement>
-            <Button appearance="subtle" size="small" icon={<MoreHorizontalRegular />} aria-label="Chat list options" />
+            <Button appearance="subtle" size="small" icon={<MoreHorizontalRegular />} aria-label="Chat list options" className={styles.headerMore} />
           </MenuTrigger>
           <MenuPopover>
             <MenuList>
