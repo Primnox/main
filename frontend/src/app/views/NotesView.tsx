@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Body1,
   Button,
   Caption1,
   Input,
@@ -18,6 +17,7 @@ import { SkeletonRows } from '@primnox/ui';
 import { AddRegular, CodeRegular, DocumentTextRegular, EditRegular } from '@fluentui/react-icons';
 import { api, type WorkspaceRow } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
+import { EmptyState } from '../PageChrome';
 
 const PROSE_KINDS = new Set(['markdown', 'doc', 'text']);
 const PROSE_FILE = /\.(md|markdown|txt)$/i;
@@ -72,17 +72,7 @@ const useStyles = makeStyles({
   },
   saveHint: { flex: 1, color: tokens.colorNeutralForeground3 },
   listEmpty: { display: 'block', padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalM}`, color: tokens.colorNeutralForeground3 },
-  empty: {
-    flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: tokens.spacingVerticalS,
-    color: tokens.colorNeutralForeground3,
-    textAlign: 'center',
-    padding: tokens.spacingHorizontalXXL,
-  },
+  emptyPane: { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: tokens.spacingHorizontalXXL },
 });
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -296,13 +286,21 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
         ) : (
           docs &&
           docs.length === 0 && (
-            <div className={styles.empty}>
-              <DocumentTextRegular fontSize={32} />
-              <Text weight="semibold">Nothing written yet</Text>
-              <Body1>Start a note, or ask Primnox to draft something — an essay, a proposal, a script — and it will appear here.</Body1>
-              <Button className="pnx-jelly pnx-drop" appearance="primary" icon={<AddRegular />} onClick={newNote}>
-                New note
-              </Button>
+            /* The same empty state as Files and Projects: icon in its disc,
+               title, one line, one secondary action. The header's New note
+               is the primary; a second drop here repeated it. */
+            <div className={styles.emptyPane}>
+              <EmptyState
+                icon={<DocumentTextRegular />}
+                title="Nothing written yet"
+                action={
+                  <Button appearance="secondary" icon={<AddRegular />} onClick={newNote}>
+                    Write a note
+                  </Button>
+                }
+              >
+                Start a note, or ask Primnox to draft something — an essay, a proposal, a script — and it will appear here.
+              </EmptyState>
             </div>
           )
         )}

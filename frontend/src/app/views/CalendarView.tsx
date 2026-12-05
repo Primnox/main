@@ -122,6 +122,8 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground2,
   },
   sideHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+  sideDate: { display: 'flex', flexDirection: 'column', minWidth: 0 },
+  sideWeekday: { color: tokens.colorNeutralForeground3 },
   item: {
     display: 'flex',
     flexDirection: 'column',
@@ -169,6 +171,8 @@ function span(e: CalendarEvent): [number, number] {
 
 const timeFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 const dayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+const weekdayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'long' });
+const monthDayFmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'long' });
 const shortDayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 
 function describeWhen(e: CalendarEvent): string {
@@ -338,7 +342,12 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
 
       <aside className={`pnx-stagger ${styles.side}`} aria-label="Selected day">
         <div className={styles.sideHead}>
-          <Title3>{dayFmt.format(selected)}</Title3>
+          {/* Weekday above the date: "Saturday, December 5" in one title
+              wrapped in the side panel and left the 5 alone on a line. */}
+          <div className={styles.sideDate}>
+            <Caption1 className={styles.sideWeekday}>{weekdayFmt.format(selected)}</Caption1>
+            <Title3>{monthDayFmt.format(selected)}</Title3>
+          </div>
           <Tooltip content="Add an event on this day" relationship="label">
             <Button appearance="subtle" icon={<AddRegular />} onClick={() => setEditing({ event: null, day: selected })} />
           </Tooltip>
