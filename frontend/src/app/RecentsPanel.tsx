@@ -248,7 +248,7 @@ export function RecentsPanel({
                 New incognito chat
               </MenuItem>
               <MenuItem icon={<FolderAdd20Regular />} onClick={() => setCreatingFolder(true)}>
-                New folder
+                New project
               </MenuItem>
               <MenuItem icon={<Archive20Regular />} onClick={() => setArchivedOpen(true)}>
                 Archived chats
@@ -318,7 +318,7 @@ export function RecentsPanel({
 
       <NameDialog
         open={creatingFolder}
-        title="New folder"
+        title="New project"
         label="Name"
         submitLabel="Create"
         onSubmit={(name) => chat.createFolder(name)}
@@ -470,11 +470,11 @@ function RowMenu({
           {!c.incognito && (
             <Menu>
               <MenuTrigger disableButtonEnhancement>
-                <MenuItem icon={<FolderArrowRightRegular />}>Move to folder</MenuItem>
+                <MenuItem icon={<FolderArrowRightRegular />}>Move to project</MenuItem>
               </MenuTrigger>
               <MenuPopover onClick={(e) => e.stopPropagation()}>
                 <MenuList>
-                  {actions.folders.length === 0 && <MenuItem disabled>No folders yet</MenuItem>}
+                  {actions.folders.length === 0 && <MenuItem disabled>No projects yet</MenuItem>}
                   {actions.folders.map((f) => (
                     <MenuItem key={f.id} disabled={c.folder_id === f.id} onClick={() => actions.onMove(c, f.id)}>
                       {f.name}
@@ -483,7 +483,7 @@ function RowMenu({
                   {c.folder_id && (
                     <>
                       <MenuDivider />
-                      <MenuItem onClick={() => actions.onMove(c, null)}>Remove from folder</MenuItem>
+                      <MenuItem onClick={() => actions.onMove(c, null)}>Remove from project</MenuItem>
                     </>
                   )}
                 </MenuList>
