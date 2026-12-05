@@ -15,7 +15,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
+import { ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, TextQuoteRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
+import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
 import { api, type ConversationState } from '../../lib/crs';
@@ -222,6 +223,7 @@ const useStyles = makeStyles({
   },
   /* Zero-height so the button floats over the transcript's last line without
      moving the composer. */
+  quoteFloat: { position: 'fixed', zIndex: 10 },
   jumpDock: { position: 'relative', height: 0, zIndex: 1 },
   jump: { position: 'absolute', left: 'calc(50% - 16px)', bottom: tokens.spacingVerticalM },
   composerError: { maxWidth: '680px', margin: `${tokens.spacingVerticalS} auto 0` },
@@ -705,6 +707,7 @@ export function ChatView({
   const onTranscriptScroll = () => {
     const el = transcriptRef.current;
     if (!el) return;
+    setQuoteAt(null);      // its anchor moved with the text
     followEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
     setAwayFromEnd(!followEnd.current);
   };
@@ -841,6 +844,44 @@ export function ChatView({
   const insertLeadIn = (text: string) => {
     setDraft((d) => (d.trim() ? `${text}${d}` : text));
     focusComposer();
+  };
+
+  /* Select words in a reply and a small "Ask about this" appears above them.
+     It quotes the selection into the composer, so a follow-up can point at
+     the exact sentence instead of describing where it was. Replies only: the
+     person's own words are already theirs to retype. */
+  const [quoteAt, setQuoteAt] = useState<{ x: number; y: number; below: boolean; text: string } | null>(null);
+  useEffect(() => {
+    const read = () => {
+      const sel = window.getSelection();
+      const text = sel?.toString() ?? '';
+      if (!sel || sel.isCollapsed || !text.trim() || sel.rangeCount === 0) return setQuoteAt(null);
+      const inReply = (n: Node | null) => (n instanceof Element ? n : n?.parentElement)?.closest('[data-reply]');
+      const reply = inReply(sel.anchorNode);
+      if (!reply || reply !== inReply(sel.focusNode)) return setQuoteAt(null);
+      const rect = sel.getRangeAt(0).getBoundingClientRect();
+      const below = rect.top < 96;          // no room above, under the top bar
+      setQuoteAt({ x: rect.left + rect.width / 2, y: below ? rect.bottom + 8 : rect.top - 8, below, text });
+    };
+    const onUp = () => window.setTimeout(read, 0);   // after the browser settles the selection
+    const onChange = () => {
+      if (window.getSelection()?.isCollapsed) setQuoteAt(null);
+    };
+    document.addEventListener('mouseup', onUp);
+    document.addEventListener('keyup', onUp);
+    document.addEventListener('selectionchange', onChange);
+    return () => {
+      document.removeEventListener('mouseup', onUp);
+      document.removeEventListener('keyup', onUp);
+      document.removeEventListener('selectionchange', onChange);
+    };
+  }, []);
+  const askAboutSelection = () => {
+    if (!quoteAt) return;
+    const quote = quoteForReply(quoteAt.text);
+    setQuoteAt(null);
+    window.getSelection()?.removeAllRanges();
+    if (quote) insertLeadIn(quote);
   };
 
   const paletteMatches = paletteOpen
@@ -1364,6 +1405,23 @@ export function ChatView({
             onJump={jumpToSection}
             onClose={onToggleContext}
           />
+        </div>
+      )}
+      {quoteAt && !isHome && (
+        <div
+          className={mergeClasses('pnx-quote', styles.quoteFloat)}
+          style={{ left: quoteAt.x, top: quoteAt.y, transform: `translate(-50%, ${quoteAt.below ? '0' : '-100%'})` }}
+        >
+          <Button
+            size="small"
+            shape="circular"
+            icon={<TextQuoteRegular />}
+            // Keep the selection while the press lands.
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={askAboutSelection}
+          >
+            Ask about this
+          </Button>
         </div>
       )}
       <FilePreviewDialog target={preview} onClose={() => setPreview(null)} />

@@ -130,6 +130,16 @@
 }
 @keyframes pnx-jump-in { from { opacity: 0; transform: translateY(8px) scale(0.85); } }
 
+/* Ask about this: rises out of the selected words. The wrapper owns the
+   position (left/top/translate), so the button animates on its own. */
+.pnx-quote .fui-Button {
+  background-color: var(--colorNeutralBackground4);
+  background-image: var(--pnx-glass);
+  border-color: color-mix(in srgb, var(--pnx-main, #8e95e1) 35%, transparent);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.6);
+  animation: pnx-jump-in 0.36s var(--pnx-ease-spring) both;
+}
+
 /* ── Composer: a soft drop of a box; focus spreads a ring ───────────────── */
 .pnx-composer {
   border-radius: 26px !important;
@@ -218,5 +228,5 @@
 @media (prefers-reduced-motion: reduce) {
   .pnx-aurora::before, .pnx-aurora::after, .pnx-pdrop *, .pnx-pdrop-glow { animation: none !important; }
   .pnx-liquid, .pnx-send.fui-Button, .pnx-composer, .pnx-sheen::after { transition: none !important; }
-  .pnx-jump.fui-Button { animation: none !important; }
+  .pnx-jump.fui-Button, .pnx-quote .fui-Button { animation: none !important; }
 }
