@@ -232,56 +232,6 @@ def context_window_for(provider, model: str) -> int:
     return window
 
 
-def demote_tool_calling(base_url: str, model: str) -> None:
-    """The provider answered 400 'tools not supported'. Remember it.
-
-    V1 learned this the same way but had nowhere to put the knowledge except a
-    module-level dict in brain.py; here it updates the capability profile that
-    the rest of the system already reads.
-    """
-    caps = capabilities_for(base_url, model)
-    if caps.tool_calling == "native":
-        _probe_cache[(base_url, model)] = Capabilities(
-            "emulated", caps.vision, caps.json_mode, caps.streaming,
-            caps.context_window, caps.max_output, False,
-        )
-
-
-# ── Universal tool protocol (ARCH §5.2) ──────────────────────────────────────
-# Primnox's schema, not OpenAI's and not Anthropic's. Provider adapters
-# translate to whatever the wire wants; adding a provider never touches tools/.
-TOOL_SCHEMA_VERSION = 1
-
-EMULATION_GRAMMAR = """\
-When you need a tool, reply with exactly this and nothing else:
-
-<tool name="TOOL_NAME">
-{"arg": "value"}
-</tool>
-
-Available tools:
-{tools}
-"""
-
-_TOOL_BLOCK = re.compile(r'<tool\s+name="([^"]+)"\s*>\s*(\{.*?\})\s*</tool>', re.S)
-
-
-def parse_emulated_tool_call(text: str) -> dict | None:
-    """Delimited blocks, not bare JSON.
-
-    A bare-JSON contract fails on any model that prefixes prose — and
-    prose-prefixing is exactly what the weaker models this path exists for
-    actually do.
-    """
-    m = _TOOL_BLOCK.search(text or "")
-    if not m:
-        return None
-    try:
-        return {"name": m.group(1), "arguments": json.loads(m.group(2))}
-    except json.JSONDecodeError:
-        return {"name": m.group(1), "arguments": {}, "malformed": True}
-
-
 # ── Providers ────────────────────────────────────────────────────────────────
 class EchoProvider:
     """A local provider that needs no key and no network.

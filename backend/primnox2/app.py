@@ -208,6 +208,7 @@ async def _startup() -> None:
 
     swept = db.sweep_on_boot()
     swept["executions_failed"] = sandbox.sweep_on_boot()
+    swept["assets_failed"] = assets.sweep_on_boot()
     if any(swept.values()):
         print(f"[boot] swept interrupted work: {swept}")
 

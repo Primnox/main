@@ -130,6 +130,10 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
   const cursor = seq != null && seq > state.cursor ? seq : state.cursor;
   const s = { ...state, cursor };
 
+  if (e.kind === 'asset.failed' && e.scope === 'conversation'
+      && (!state.id || e.conversation_id === state.id)) {
+    return { ...s, failedAssets: { ...(s.failedAssets ?? {}), [e.payload.asset_id]: e.payload.reason } };
+  }
   if (e.scope !== 'conversation' || !e.turn_id) return s;
   if (state.id && e.conversation_id !== state.id) return s;
 

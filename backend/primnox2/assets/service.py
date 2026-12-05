@@ -17,6 +17,7 @@ import hashlib
 import io
 import json
 import mimetypes
+import logging
 import re
 import time
 from pathlib import Path
@@ -26,6 +27,8 @@ from ..ids import ASSET, new_id
 from ..kernel import scheduler
 from ..kernel.events import bus
 from ..storage import db
+
+log = logging.getLogger("primnox2.assets")
 
 now_ms = lambda: int(time.time() * 1000)
 
@@ -356,6 +359,18 @@ def _run_ingest(sched, job: dict) -> None:
     bus.emit("job.started", {"job_id": job["id"], "kind": "asset.ingest",
                              "label": f"Reading {row['original_name']}"}, **scope)
 
+    try:
+        result = _ingest(row, asset_id, conversation_id, scope)
+    except Exception as exc:  # noqa: BLE001 — whatever broke, the file must not stay `ingesting`
+        log.exception("couldn't read asset %s", asset_id)
+        fail_asset(asset_id, f"{type(exc).__name__}: {exc}", conversation_id)
+        sched._finish(job["id"], "failed", error=f"{type(exc).__name__}: {exc}")
+        return
+    sched._finish(job["id"], "completed", result=result)
+
+
+def _ingest(row, asset_id: str, conversation_id: str | None, scope: dict) -> dict:
+
     text, meta = _extract_text(Path(row["path"]), row["kind"])
     chunks = _chunk(text or "")
 
@@ -400,7 +415,7 @@ def _run_ingest(sched, job: dict) -> None:
         "chars": len(text or ""), "chunks": len(chunks),
         "ocr_required": bool(meta.get("ocr_required")),
     }, **scope)
-    sched._finish(job["id"], "completed", result={"chars": len(text or ""), "chunks": len(chunks)})
+    return {"chars": len(text or ""), "chunks": len(chunks)}
 
 
 def reprocess_unsupported() -> dict:
@@ -480,11 +495,51 @@ def reprocess_unsupported() -> dict:
 
 
 def fail_asset(asset_id: str, reason: str, conversation_id: str | None = None) -> None:
+    """The file can't be read. Final: nothing retries it, and every reply
+    waiting on it fails at once naming it (scheduler._await_assets). The row
+    and the event change together, so a client never sees one without the other."""
+    scope = {"conversation_id": conversation_id} if conversation_id else {"scope": "ambient"}
     with db.tx() as c:
+        row = c.execute("SELECT original_name FROM assets WHERE id=?", (asset_id,)).fetchone()
         c.execute("UPDATE assets SET status='failed', metadata=? WHERE id=?",
                   (json.dumps({"error": reason}), asset_id))
-    scope = {"conversation_id": conversation_id} if conversation_id else {"scope": "ambient"}
-    bus.emit("asset.failed", {"asset_id": asset_id, "reason": reason}, **scope)
+        pending = bus.emit("asset.failed", {"asset_id": asset_id, "reason": reason,
+                                            "name": row["original_name"] if row else None},
+                           **scope, conn=c)
+    bus.deferred_fanout([pending])
+
+
+def failed_for_turn(turn_id: str) -> list[dict]:
+    """Files a turn references that can never be read: {name, reason}."""
+    rows = db.connect().execute(
+        "SELECT a.original_name, a.metadata FROM assets a JOIN turn_assets ta ON ta.asset_id = a.id"
+        " WHERE ta.turn_id=? AND a.status = 'failed'",
+        (turn_id,),
+    ).fetchall()
+    out = []
+    for r in rows:
+        try:
+            reason = (json.loads(r["metadata"] or "{}") or {}).get("error")
+        except ValueError:
+            reason = None
+        out.append({"name": r["original_name"], "reason": reason or "it couldn't be read"})
+    return out
+
+
+def sweep_on_boot() -> int:
+    """Fail files left `ingesting` that no job will finish (its job ended, or
+    never got queued). Run after db.sweep_on_boot(), which requeues the
+    interrupted ingest jobs that CAN still finish them."""
+    with db.tx() as c:
+        orphans = c.execute(
+            "SELECT id FROM assets a WHERE status='ingesting' AND NOT EXISTS ("
+            "  SELECT 1 FROM jobs j WHERE j.kind='asset.ingest'"
+            "   AND j.status IN ('queued','running')"
+            "   AND json_extract(j.payload, '$.asset_id') = a.id)"
+        ).fetchall()
+    for r in orphans:
+        fail_asset(r["id"], "Primnox stopped before it finished reading this file. Attach it again.")
+    return len(orphans)
 
 
 # ── Reads ────────────────────────────────────────────────────────────────────
@@ -514,7 +569,7 @@ def pending_for_turn(turn_id: str) -> list[str]:
     """
     rows = db.connect().execute(
         "SELECT a.id FROM assets a JOIN turn_assets ta ON ta.asset_id = a.id"
-        " WHERE ta.turn_id=? AND a.status != 'ready'",
+        " WHERE ta.turn_id=? AND a.status = 'ingesting'",
         (turn_id,),
     )
     return [r["id"] for r in rows]

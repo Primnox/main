@@ -992,7 +992,12 @@ class Scheduler:
         self._finish(job["id"], "completed")
 
     def _await_assets(self, job: dict, turn_id: str, conversation_id: str, assets) -> bool:
-        """Block until referenced assets finish ingesting. False == turn ended."""
+        """Block until referenced assets finish ingesting. False == turn ended.
+
+        A file that failed fails the turn at once, naming it: waiting would
+        end in "still being processed", which is false, and retrying can't help."""
+        if self._fail_on_broken_assets(job, turn_id, assets):
+            return False
         pending = assets.pending_for_turn(turn_id)
         if not pending:
             return True
@@ -1004,6 +1009,8 @@ class Scheduler:
                 turns.finish_cancelled(turn_id, "")
                 self._finish(job["id"], "cancelled")
                 return False
+            if self._fail_on_broken_assets(job, turn_id, assets):
+                return False
             pending = assets.pending_for_turn(turn_id)
             if not pending:
                 return True
@@ -1014,6 +1021,18 @@ class Scheduler:
                    retryable=True)
         self._finish(job["id"], "failed", error=f"assets not ready: {pending}")
         return False
+
+    def _fail_on_broken_assets(self, job: dict, turn_id: str, assets) -> bool:
+        broken = assets.failed_for_turn(turn_id)
+        if not broken:
+            return False
+        which = "; ".join(f"{b['name']}: {b['reason']}" for b in broken)
+        noun = "an attached file" if len(broken) == 1 else "attached files"
+        turns.fail(turn_id, "asset_failed",
+                   f"Primnox couldn't read {noun} ({which}). Remove it or attach it again.",
+                   retryable=False)
+        self._finish(job["id"], "failed", error=f"assets failed: {which}")
+        return True
 
     def _stream_once(self, job: dict, turn_id: str, conversation_id: str,
                      messages: list[dict], visible_total: list[str],
@@ -1692,6 +1711,15 @@ def _run_chat_taking_notes(self: Scheduler, job: dict) -> None:
     steering.open_turn(turn_id)
     try:
         Scheduler._run_chat(self, job)
+    except Exception as exc:
+        # The model call fails its own turn (_stream_once). Anything else that
+        # breaks would reach the worker loop, which fails only the JOB and
+        # leaves the turn mid-flight: a spinner until the next restart.
+        _routing_log.exception("turn %s crashed", turn_id)
+        if turns.status_of(turn_id) not in (None, *turns.TERMINAL):
+            code, message, retryable = _classify(exc)
+            turns.fail(turn_id, code, message, retryable)
+        self._finish(job["id"], "failed", error=f"{type(exc).__name__}: {exc}")
     finally:
         missed = steering.close(turn_id)
         if missed:

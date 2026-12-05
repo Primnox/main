@@ -467,6 +467,17 @@ export function ChatView({
   };
 
   const uploading = attachments.some((a) => a.status === 'uploading');
+  /* Uploaded fine, then couldn't be read (assets/service.py::fail_asset). The
+     chip turns red with the reason instead of sending a file that will fail the reply. */
+  const failedAssets = state.failedAssets;
+  useEffect(() => {
+    if (!failedAssets) return;
+    setAttachments((list) =>
+      list.some((a) => a.id && failedAssets[a.id] && a.status !== 'failed')
+        ? list.map((a) => (a.id && failedAssets[a.id] ? { ...a, status: 'failed', error: failedAssets[a.id] } : a))
+        : list,
+    );
+  }, [failedAssets]);
   const failedUpload = attachments.find((a) => a.status === 'failed');
   /* Every turn still in flight, oldest first. The newest one used to be the
      only one Stop knew about — with a follow-up queued behind a streaming
@@ -710,7 +721,7 @@ export function ChatView({
     if (failedUpload) {
       // The red chip was the only sign it hadn't uploaded, and Send cleared
       // it: the message went without the file the person meant to include.
-      setComposerError(`${failedUpload.name} didn't upload. Remove it or attach it again before sending.`);
+      setComposerError(`${failedUpload.name}: ${failedUpload.error ?? "didn't upload"}. Remove it or attach it again before sending.`);
       return;
     }
     sendingRef.current = true;

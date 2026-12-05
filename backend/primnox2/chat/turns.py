@@ -183,16 +183,6 @@ def current_turn_number(conversation_id: str) -> int:
     return row["n"] if row else 0
 
 
-def close_incognito(conversation_id: str) -> dict:
-    """Forget an incognito conversation on request. Ordinary ones are archived
-    and keep their rows; there is nothing here to archive."""
-    if not ephemeral.is_incognito(conversation_id):
-        return {"ok": False, "reason": "not an incognito conversation"}
-    ephemeral.forget_conversation(conversation_id)
-    live.drop(conversation_id)
-    return {"ok": True}
-
-
 _SNIPPET = 140
 
 
