@@ -198,6 +198,7 @@ tokens, so it follows light and dark mode with no colours of its own.
 | Ask about this | `.pnx-quote` | Selecting text inside one reply shows a glass pill on Background4 with a brand rim; it quotes the passage as Markdown (`> `) into the composer, capped at 1200 characters. Only when the selection sits inside a single reply |
 | Edit and ask again | `.pnx-edit-last` | A subtle pencil beside your newest message, shown on hover or keyboard focus. Puts its words back in the composer; the earlier exchange stays, as with regenerate. A draft being typed is kept, under them |
 | Search marks | `mark` in `GlobalSearch.tsx` | Ctrl+K sits 14vh from the top so results don't move it; an empty box lists the five newest chats; typed words are marked in titles and snippets with the palette's main tone at 34% |
+| Reading place | `readingAt` in `ChatView.tsx` | A chat scrolled up to read reopens at that place, with Jump to the latest showing; one left at its end reopens at its end and follows. Kept for the session, like drafts; never for incognito |
 | Composer | `.pnx-composer` | Corner radius 26, and focus spreads a soft ring. Chat and Code share it; `data-plan` gives Code's plan mode a brand edge, `data-dropping` lights it when files are held over it |
 | Your message | `.pnx-you` | A bubble tinted from the brand colour |
 | The thread | `.pnx-thread` | A reply's steps hang on a thin liquid thread |

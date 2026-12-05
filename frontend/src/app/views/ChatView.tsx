@@ -704,12 +704,21 @@ export function ChatView({
      carried on below. A button over the composer brings you back and resumes
      following. */
   const [awayFromEnd, setAwayFromEnd] = useState(false);
+  /* Where you were reading in each chat, kept while you look at another, as
+     drafts are. Only a place scrolled up to: a chat left at its end opens at
+     its end and follows, as before. Not kept for incognito chats. */
+  const readingAt = useRef(new Map<string, number>());
+  const restoreTo = useRef<number | null>(null);
   const onTranscriptScroll = () => {
     const el = transcriptRef.current;
     if (!el) return;
     setQuoteAt(null);      // its anchor moved with the text
     followEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
     setAwayFromEnd(!followEnd.current);
+    if (state.id && !state.incognito && restoreTo.current === null && state.turns.length > 0) {
+      if (followEnd.current) readingAt.current.delete(state.id);
+      else readingAt.current.set(state.id, el.scrollTop);
+    }
   };
   const jumpToEnd = () => {
     const el = transcriptRef.current;
@@ -720,12 +729,21 @@ export function ChatView({
     el.scrollTo({ top: el.scrollHeight, behavior: still ? 'auto' : 'smooth' });
   };
   useLayoutEffect(() => {
-    followEnd.current = true;
-    setAwayFromEnd(false);
+    const kept = state.id ? readingAt.current.get(state.id) : undefined;
+    restoreTo.current = kept ?? null;
+    followEnd.current = kept === undefined;
+    setAwayFromEnd(kept !== undefined);
   }, [state.id]);
   useLayoutEffect(() => {
     const el = transcriptRef.current;
-    if (el && followEnd.current) el.scrollTop = el.scrollHeight;
+    if (!el) return;
+    if (restoreTo.current !== null) {
+      if (state.turns.length === 0) return;      // the chat's turns are still on their way
+      el.scrollTop = restoreTo.current;
+      restoreTo.current = null;
+      return;
+    }
+    if (followEnd.current) el.scrollTop = el.scrollHeight;
   }, [state.id, state.turns]);
   /* Some of a turn arrives after its render: the run rows fetched afterwards,
      a footer that appears once the turn settles, an image that loads. Measured
