@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { makeStyles, mergeClasses } from '@fluentui/react-components';
+import { Button, makeStyles, Tooltip } from '@fluentui/react-components';
+import { Search20Regular } from '@fluentui/react-icons';
 import '@fontsource/geist-mono/400.css';
 import '@fontsource/geist-mono/500.css';
 import '@fontsource/geist-mono/600.css';
 import '@fontsource/geist-mono/700.css';
 import {
   STUDY_FONT,
-  STUDY_MONO,
   StudyStage,
   objectLabel,
   onDeviceFor,
@@ -100,17 +100,8 @@ const useStyles = makeStyles({
     ':hover': { color: v('text') },
     ':focus-visible': { outline: `2px solid ${v('brand')}` },
   },
-  search: {
-    pointerEvents: 'auto', width: 'min(460px, 36vw)', height: '30px', display: 'flex', alignItems: 'center', columnGap: '8px',
-    padding: '0 12px', borderRadius: '8px', backgroundColor: v('homeCard'), border: `1px solid ${v('homeBorder')}`,
-    color: v('text3'), fontSize: '13px', fontFamily: STUDY_FONT, boxSizing: 'border-box', cursor: 'text', textAlign: 'left',
-    ':hover': { border: `1px solid ${v('line')}` },
-    ':focus-visible': { outline: `2px solid ${v('brand')}`, outlineOffset: '1px' },
-  },
-  searchText: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
-  searchKey: { fontFamily: STUDY_MONO, fontSize: '11px' },
-  homeBar: { position: 'relative', display: 'flex', alignItems: 'center' },
-  homeChip: { position: 'absolute', left: 'calc(100% + 16px)' },
+  /* Model chip, then search at the bar's end, where the top bar keeps search. */
+  homeBar: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', columnGap: '8px', width: '100%' },
   modelChip: { display: 'inline-flex', alignItems: 'center', columnGap: '6px', height: '24px', padding: '0 10px', fontSize: '12px', color: v('text2') },
   modelDot: { width: '7px', height: '7px', borderRadius: '50%', backgroundColor: v('brand') },
 });
@@ -369,21 +360,19 @@ export function StudyView({ onTitle, onSearch, homeSignal, incognito = false, st
   useEffect(() => {
     if (!onTitle) return;
     const chip = activeProfile && (
-      <span className={mergeClasses(s.modelChip, screen === 'home' && s.homeChip)}>
+      <span className={s.modelChip}>
         <span className={s.modelDot} aria-hidden="true" />
         {`${modelLabel(activeProfile.model)} · ${local ? 'on this PC' : 'in the cloud'}`}
       </span>
     );
     onTitle(screen === 'home' ? (
       <div className={s.homeBar} style={vars}>
-        <button type="button" className={s.search} onClick={onSearch} aria-keyshortcuts="Control+K">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-            <circle cx="7" cy="7" r="5" /><path d="M11 11l3.5 3.5" />
-          </svg>
-          <span className={s.searchText}>Search chats, documents and memory</span>
-          <span className={s.searchKey} aria-hidden="true">Ctrl K</span>
-        </button>
+        {/* The same search as the app's top bar: an icon, not a wide field
+            (the calm pass of 2026-11-25 took the field out everywhere else). */}
         {chip}
+        <Tooltip content="Search (Ctrl+K)" relationship="label">
+          <Button appearance="subtle" size="large" icon={<Search20Regular />} onClick={onSearch} aria-keyshortcuts="Control+K" />
+        </Tooltip>
       </div>
     ) : (
       <div style={{ ...vars, display: 'flex', alignItems: 'center', columnGap: 16 }}>
