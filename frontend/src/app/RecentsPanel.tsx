@@ -377,6 +377,9 @@ function ConvoList({
   actions: RowActions;
 }) {
   const styles = useStyles();
+  // A right-click opens the row's own menu at the pointer, so the list
+  // has one menu per row however it was asked for.
+  const [menuAt, setMenuAt] = useState<{ id: string; x: number; y: number } | null>(null);
   return (
     <List navigationMode="composite">
       {rows.map((c) => (
@@ -385,16 +388,28 @@ function ConvoList({
           value={c.id}
           onAction={() => onOpen(c.id)}
           aria-current={c.id === activeConversationId ? 'page' : undefined}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            // The context-menu key gives no pointer: open under the row.
+            const r = e.currentTarget.getBoundingClientRect();
+            const fromKey = e.clientX === 0 && e.clientY === 0;
+            setMenuAt({ id: c.id, x: fromKey ? r.left : e.clientX, y: fromKey ? r.bottom : e.clientY });
+          }}
           className={mergeClasses(styles.convoRow, c.id === activeConversationId && styles.convoRowActive)}
         >
           {/* A composite List is a grid, and a grid row holds cells. Without
               them Fluent logged a warning per row on every render (82+) and a
               screen reader heard rows with nothing in them. */}
-          <OverflowText role="gridcell" className={styles.convoTitle} dir="auto" text={c.title} positioning="after">
+          <OverflowText role="gridcell" className={styles.convoTitle} dir="auto" text={c.title} positioning="after" suppressed={menuAt?.id === c.id}>
             {c.incognito ? <EyeOffRegular fontSize={12} /> : null} {c.title}
           </OverflowText>
           <span role="gridcell" className={styles.convoCell}>
-            <RowMenu conversation={c} actions={actions} />
+            <RowMenu
+              conversation={c}
+              actions={actions}
+              at={menuAt?.id === c.id ? menuAt : null}
+              onClosed={() => setMenuAt(null)}
+            />
           </span>
         </ListItem>
       ))}
@@ -402,9 +417,36 @@ function ConvoList({
   );
 }
 
-function RowMenu({ conversation: c, actions }: { conversation: Conversation; actions: RowActions }) {
+function RowMenu({
+  conversation: c,
+  actions,
+  at,
+  onClosed,
+}: {
+  conversation: Conversation;
+  actions: RowActions;
+  at: { x: number; y: number } | null;
+  onClosed: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  // A zero-size box at the pointer for the popover to sit against.
+  const point = useMemo(
+    () =>
+      at && {
+        getBoundingClientRect: () =>
+          ({ x: at.x, y: at.y, left: at.x, top: at.y, right: at.x, bottom: at.y, width: 0, height: 0 }) as DOMRect,
+      },
+    [at],
+  );
   return (
-    <Menu>
+    <Menu
+      open={open || !!at}
+      onOpenChange={(_, d) => {
+        setOpen(d.open);
+        if (!d.open) onClosed();
+      }}
+      positioning={point ? { target: point, position: 'below', align: 'start' } : undefined}
+    >
       <MenuTrigger disableButtonEnhancement>
         <Button
           className="row-more"

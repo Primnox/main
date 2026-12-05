@@ -19,16 +19,19 @@ export function useOverflowTooltip<T extends HTMLElement>() {
   return { ref, tooltipProps: { visible, onVisibleChange, relationship: 'inaccessible' as const } };
 }
 
-/** A single-line span (its className supplies the ellipsis) with the full text on hover when it is cut off. */
+/** A single-line span (its className supplies the ellipsis) with the full text on hover when it is cut off.
+ *  `suppressed` keeps it shut while something else sits over the text, such
+ *  as a menu opened at the pointer: an open tooltip also takes the first Escape. */
 export function OverflowText({
   text,
   positioning,
+  suppressed,
   children,
   ...rest
-}: { text: string; positioning?: TooltipProps['positioning'] } & HTMLAttributes<HTMLSpanElement>) {
+}: { text: string; positioning?: TooltipProps['positioning']; suppressed?: boolean } & HTMLAttributes<HTMLSpanElement>) {
   const { ref, tooltipProps } = useOverflowTooltip<HTMLSpanElement>();
   return (
-    <Tooltip content={text} positioning={positioning} {...tooltipProps}>
+    <Tooltip content={text} positioning={positioning} {...tooltipProps} visible={tooltipProps.visible && !suppressed}>
       <span ref={ref} {...rest}>
         {children ?? text}
       </span>
