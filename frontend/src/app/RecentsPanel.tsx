@@ -337,7 +337,7 @@ export function RecentsPanel({
           <DialogBody>
             <DialogTitle>Delete this chat?</DialogTitle>
             <DialogContent className={styles.dialogText}>
-              "{deleting?.title}" and its messages will be deleted permanently. Files it produced stay in the Library. To
+              “{deleting?.title}” and its messages will be deleted permanently. Files it produced stay in the Library. To
               hide it but keep it, archive it instead.
             </DialogContent>
             <DialogActions>

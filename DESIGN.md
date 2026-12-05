@@ -201,6 +201,7 @@ tokens, so it follows light and dark mode with no colours of its own.
 | Reading place | `readingAt` in `ChatView.tsx` | A chat scrolled up to read reopens at that place, with Jump to the latest showing; one left at its end reopens at its end and follows. Kept for the session, like drafts; never for incognito |
 | Shortcut hints | `hint` in `FluentRail.tsx` | New chat and Search show their keys (Ctrl+Shift+O, Ctrl+K; ⇧⌘O, ⌘K on a Mac) at the row's end on hover or keyboard focus, in the quietest text tone; the collapsed rail puts them in the tooltip. `aria-keyshortcuts` carries them for screen readers |
 | Chat row menu | `RowMenu` in `RecentsPanel.tsx` | Right-click a chat (or press the context-menu key) for the same menu as its … button, at the pointer or under the row; it never opens the chat. The cut-off title's tooltip stays shut while the menu is open, so one Escape closes it |
+| Name dialogs | `NameDialog.tsx` | Rename and new-folder open with the current name selected, so typing replaces it; Enter on an unchanged name just closes |
 | Composer | `.pnx-composer` | Corner radius 26, and focus spreads a soft ring. Chat and Code share it; `data-plan` gives Code's plan mode a brand edge, `data-dropping` lights it when files are held over it |
 | Your message | `.pnx-you` | A bubble tinted from the brand colour |
 | The thread | `.pnx-thread` | A reply's steps hang on a thin liquid thread |

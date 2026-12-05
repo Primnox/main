@@ -230,7 +230,7 @@ export function TopBar({
             <DialogBody>
               <DialogTitle>Delete this chat?</DialogTitle>
               <DialogContent className={styles.dialogText}>
-                "{title || 'New Chat'}" and its messages are deleted permanently. Files it produced stay in the Library.
+                “{title || 'New Chat'}” and its messages are deleted permanently. Files it produced stay in the Library.
               </DialogContent>
               <DialogActions>
                 <Button appearance="secondary" onClick={() => setConfirmDelete(false)}>

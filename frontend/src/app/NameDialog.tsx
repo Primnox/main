@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Button,
   Dialog,
@@ -39,12 +39,18 @@ export function NameDialog({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
+  // Reset while rendering the opening frame, not in an effect after it: the
+  // input mounts and autofocuses holding the name, so its select-on-focus
+  // selects the name. An effect filled it in after focus, leaving the caret
+  // at the end and typing appending to the old title.
+  const [shownOpen, setShownOpen] = useState(false);
+  if (open !== shownOpen) {
+    setShownOpen(open);
     if (open) {
       setValue(initial);
       setError(null);
     }
-  }, [open, initial]);
+  }
 
   const submit = async () => {
     const name = value.trim();
