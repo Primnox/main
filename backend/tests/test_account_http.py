@@ -321,6 +321,19 @@ def test_a_phrase_is_refused_once_encryption_is_already_on(client, monkeypatch):
     assert _call(client, "POST", "/vault/phrase").status_code == 409
 
 
+def test_vault_status_says_what_the_next_start_will_do(client, monkeypatch):
+    """Turning encryption on or off converts the database at the next start
+    (.planning/specs/sqlcipher-database.md), so Settings has to be able to say so."""
+    from primnox2.storage import vault
+    for st, enabled, pending in ((vault.OFF, False, None),
+                                 (vault.PENDING_ENCRYPT, True, "encrypt"),
+                                 (vault.ENCRYPTED, True, None),
+                                 (vault.PENDING_DECRYPT, False, "decrypt")):
+        monkeypatch.setattr(vault, "state", lambda _p, st=st: st)
+        body = _call(client, "GET", "/vault").json()
+        assert (body["enabled"], body["pending"]) == (enabled, pending), st
+
+
 def test_a_foreign_origin_cannot_ask_for_a_phrase(client):
     resp = client.post("/vault/phrase", headers={"Origin": "https://attacker.example"})
     assert resp.status_code == 403

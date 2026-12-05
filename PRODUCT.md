@@ -43,8 +43,11 @@ rather than the claim being softened:
 
 1. **Nothing leaves unscrubbed.** On-device PII scrubbing (the Privacy Mirror)
    before any outbound model call, reversed on the way back so the user sees
-   the real names. A BIP-39 mnemonic-encrypted database at rest (AES-256-GCM,
-   PBKDF2-SHA512). The user holds a key the app cannot recover for them.
+   the real names. A BIP-39 mnemonic-encrypted database, encrypted on disk
+   while the app is open too (SQLCipher: AES-256 with an HMAC-SHA512 tag per
+   page; key from PBKDF2-SHA512 of the 12 words; backups sealed with
+   AES-256-GCM under the same key). The user holds a key the app cannot
+   recover for them.
 2. **Verified runtime, not vibes.** A normative written spec (CRS/1.0) with a
    layered verification suite proving the runtime behaves — including failure
    states, cancellation, crash recovery, and reconnect replay — plus an

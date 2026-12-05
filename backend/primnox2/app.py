@@ -162,40 +162,31 @@ async def _startup() -> None:
     from .tools import user_tools
     user_tools.load_saved()
 
-    # If the vault is LOCKED (.vault exists, no plaintext present), decrypt
-    # primnox.db -> plaintext BEFORE storage.db ever opens it — the one point
-    # in the process where unlocking is provably safe for CONNECTIONS: no
-    # other thread exists yet to hold a stale one.
+    # Encryption (storage/vault.py prepare(), .planning/specs/sqlcipher-database.md).
+    # With encryption on, primnox.db is a SQLCipher database, encrypted on disk
+    # while the app runs too. Turning it on or off from Settings only records
+    # the intent; prepare() converts the database here, before storage.db ever
+    # opens it — the one point in the process where no other thread exists to
+    # hold a connection to the file being replaced. It also finishes any
+    # conversion a crash interrupted, and moves an install from the old
+    # .vault-at-shutdown format over on its first start.
     #
-    # That says nothing about the DATA, though, and gating on is_enabled()
-    # (merely "does .vault exist") instead of is_locked() ("...AND no
-    # plaintext present") conflated the two: a process killed hard (crash,
-    # OOM, power loss) skips lock_vault() entirely, leaving a fully current
-    # plaintext db + WAL on disk next to a .vault snapshot that only reflects
-    # whatever the last CLEAN shutdown wrote. unlock_vault() decrypts that
-    # stale snapshot and overwrites db_path unconditionally — on is_enabled()
-    # that fires even though a newer plaintext already exists, silently
-    # destroying every write made since the last clean lock. Gating on
-    # is_locked() instead means "plaintext already on disk" is left alone —
-    # strictly safer, since it's the most current copy either way.
+    # Where a plaintext primnox.db and an older .vault both exist (a crash
+    # before the old format's clean-shutdown lock), the plaintext is the newer
+    # copy and is the one converted; the stale .vault is never decrypted over it.
     db_path = APPDATA / "primnox.db"
-    if vault.is_locked(db_path):
-        try:
-            vault.unlock_vault(db_path)
-            print("[boot] local vault unlocked")
-        except PermissionError as exc:
-            # No key in the keychain (e.g. a fresh machine) and no mnemonic
-            # was supplied — surface this loudly rather than silently booting
-            # against a stale or absent plaintext file.
-            raise RuntimeError(
-                f"Local vault is locked and could not be unlocked automatically: {exc}. "
-                "Unlock it with the stored mnemonic before starting the server."
-            ) from exc
-    elif vault.is_enabled(db_path):
-        print("[boot] local vault: plaintext already present (prior run did not "
-              "shut down cleanly) — booting against it rather than the older .vault snapshot")
+    try:
+        db_key = vault.prepare(db_path)
+    except PermissionError as exc:
+        # No key in the keychain (e.g. a fresh machine) — surface this loudly
+        # rather than silently booting against a stale or absent database.
+        raise RuntimeError(
+            f"Local vault is locked and could not be unlocked automatically: {exc}. "
+            "Unlock it with the stored mnemonic before starting the server."
+        ) from exc
+    print(f"[boot] local vault: {vault.state(db_path)}")
 
-    db.configure(db_path)
+    db.configure(db_path, key=db_key)
     db.init()
 
     # Stored settings become environment variables here, immediately after the
@@ -314,7 +305,10 @@ async def _shutdown() -> None:
         return
 
     db_path = APPDATA / "primnox.db"
-    if vault.is_enabled(db_path):
+    # Only the old format needs locking: encryption switched on this session
+    # and not yet converted. A SQLCipher primnox.db is already encrypted on
+    # disk, and the next start converts this one too.
+    if vault.state(db_path) == vault.PENDING_ENCRYPT:
         # Windows refuses to delete a file that's still open anywhere in this
         # process, even by the SAME thread — found by actually exercising
         # this path: an async request handler (this one included; FastAPI
@@ -1710,6 +1704,9 @@ async def vault_status() -> dict:
     return {
         "enabled": vault.is_enabled(db_path),
         "locked": vault.is_locked(db_path),
+        # "encrypt" | "decrypt" | None — what the next start will do to the
+        # database (turning encryption on or off takes effect then).
+        "pending": vault.pending(db_path),
     }
 
 
@@ -1759,7 +1756,7 @@ async def vault_disable() -> dict:
         vault.disable_vault(db_path)
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc))
-    return {"enabled": False}
+    return {"enabled": False, "pending": vault.pending(db_path)}
 
 
 # ── Memory ───────────────────────────────────────────────────────────────────

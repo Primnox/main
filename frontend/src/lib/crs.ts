@@ -908,6 +908,12 @@ export function localIso(d: Date): string {
     + `${offset >= 0 ? '+' : '-'}${pad(Math.trunc(offset / 60))}:${pad(offset % 60)}`;
 }
 
+export interface VaultStatus {
+  enabled: boolean;
+  locked: boolean;
+  pending: 'encrypt' | 'decrypt' | null;
+}
+
 export const api = {
   listConversations: () => fetch(`${API}/conversations`).then(json),
   createConversation: (title = 'New Chat', incognito = false) =>
@@ -1374,7 +1380,9 @@ export const api = {
 
   /* ── Vault ─────────────────────────────────────────────────────────────
      `setup` returns the mnemonic exactly once; nothing can reproduce it. */
-  vault: (): Promise<{ enabled: boolean; locked: boolean }> => fetch(`${API}/vault`).then(json),
+  /** `pending`: what the next start will do to the database. Turning
+      encryption on or off converts primnox.db then, not while it is open. */
+  vault: (): Promise<VaultStatus> => fetch(`${API}/vault`).then(json),
   /** A phrase to show, not yet in use — encryption is only switched on once
       the person confirms they wrote it down (see newVaultPhrase + setupVault). */
   newVaultPhrase: (): Promise<{ mnemonic: string }> =>

@@ -86,21 +86,28 @@ def take(db_path: Path) -> Snapshot:
                 raise DatabaseUnavailable("Primnox is shutting down.")
             if not db_path.exists():
                 raise DatabaseUnavailable("The database isn't open right now. Backup will try again.")
-            src = sqlite3.connect(str(db_path), timeout=_BUSY_TIMEOUT_S)
-            try:
-                dst = sqlite3.connect(str(temp))
+            if vault.is_encrypted_db(db_path):
+                # SQLCipher: the online backup API cannot copy between an
+                # encrypted and a plaintext database, so export instead —
+                # same point-in-time copy, read inside one transaction.
+                vault.export_plaintext(db_path, key, temp, timeout=_BUSY_TIMEOUT_S)
+            else:
+                src = sqlite3.connect(str(db_path), timeout=_BUSY_TIMEOUT_S)
                 try:
-                    src.backup(dst)
+                    dst = sqlite3.connect(str(temp))
+                    try:
+                        src.backup(dst)
+                    finally:
+                        dst.close()
                 finally:
-                    dst.close()
-            finally:
-                src.close()
+                    src.close()
         plain = temp.read_bytes()
         digest = hashlib.sha256(plain).hexdigest()
         return Snapshot(ciphertext=vault.seal(plain, key), plaintext_sha256=digest,
                         plaintext_bytes=len(plain), key_id=key_id(key))
     finally:
-        for leftover in (temp, temp.with_name(temp.name + "-journal")):
+        for leftover in (temp, temp.with_name(temp.name + "-journal"),
+                         temp.with_name(temp.name + "-wal"), temp.with_name(temp.name + "-shm")):
             if leftover.exists():
                 vault.secure_delete(leftover)
 

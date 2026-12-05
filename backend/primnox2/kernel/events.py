@@ -214,7 +214,7 @@ class EventBus:
             else:
                 with db.tx() as c:
                     sequence = _write(c)
-        except sqlite3.IntegrityError:
+        except db.IntegrityError:
             # The conversation or turn this event names was deleted between the
             # caller deciding to emit and this write. Both are foreign keys, so
             # the insert fails.

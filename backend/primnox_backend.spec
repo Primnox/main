@@ -75,6 +75,18 @@ for pkg in ("transformers", "tokenizers", "sentencepiece", "safetensors"):
     binaries += pkg_binaries
     hiddenimports += pkg_hidden
 
+# SQLCipher (storage/db.py): primnox.db itself when encryption is on. Its
+# native extension is the database driver, so unlike pywinpty there is no
+# fallback: a build without it could not open an encrypted user's data.
+# Refused here rather than discovered on someone's machine.
+import importlib.util as _ilu  # noqa: E402
+if _ilu.find_spec("sqlcipher3") is None:
+    raise SystemExit("sqlcipher3 missing (pip install sqlcipher3-wheels); cannot build.")
+pkg_datas, pkg_binaries, pkg_hidden = collect_all("sqlcipher3")
+datas += pkg_datas
+binaries += pkg_binaries
+hiddenimports += pkg_hidden + ["sqlcipher3.dbapi2"]
+
 # pywinpty: the Code tab's terminal (coding/pty.py). It carries the native
 # pseudo-console bindings, and it is imported lazily, so it is named here. A
 # build machine without it still builds; the terminal falls back to one

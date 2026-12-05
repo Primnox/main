@@ -13,6 +13,10 @@ python-multipart
 # Local encryption vault (storage/vault.py) — AES-256-GCM + OS keychain.
 cryptography
 keyring
+# primnox.db itself, encrypted while the app runs (SQLCipher; storage/db.py,
+# .planning/specs/sqlcipher-database.md). A community fork: the official
+# sqlcipher3-binary is Linux-only and pysqlcipher3 does not build on Windows.
+sqlcipher3-wheels
 
 # Integrations (primnox2/integrations/) — service APIs, web search and page
 # reading. `ddgs` is DuckDuckGo search with no account; the rest turn a page

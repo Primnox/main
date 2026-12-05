@@ -325,14 +325,68 @@ def vault_path(db_path: Path) -> Path:
     return db_path.with_suffix(db_path.suffix + ".vault")
 
 
+# ── States (.planning/specs/sqlcipher-database.md) ──────────────────────────
+#
+# Encryption-on means primnox.db is a SQLCipher database, keyed with the same
+# 32-byte key the 12 words derive. Turning it on or off from Settings only
+# records the intent; the database itself is converted by prepare(), at the
+# next start, before anything opens it — the running app holds a connection
+# per thread that nothing can close from here.
+#
+#   off              plaintext (or absent), no .vault
+#   pending_encrypt  plaintext (or absent) + .vault — today's format, which is
+#                    also what every install from before SQLCipher is in
+#   encrypted        SQLCipher
+#   pending_decrypt  SQLCipher + the decrypt-pending marker
+
+OFF = "off"
+PENDING_ENCRYPT = "pending_encrypt"
+ENCRYPTED = "encrypted"
+PENDING_DECRYPT = "pending_decrypt"
+
+_PLAIN_HEADER = b"SQLite format 3\x00"
+
+
+def _sidecar(db_path: Path, name: str) -> Path:
+    return db_path.with_name(f"{db_path.name}.{name}")
+
+
+def decrypt_marker(db_path: Path) -> Path:
+    return _sidecar(db_path, "decrypt-pending")
+
+
+def is_encrypted_db(db_path: Path) -> bool:
+    """A SQLCipher file: present, non-empty, and without SQLite's plaintext
+    header (SQLCipher encrypts page 1 too, header included)."""
+    try:
+        with open(db_path, "rb") as f:
+            head = f.read(16)
+    except FileNotFoundError:
+        return False
+    return len(head) == 16 and head != _PLAIN_HEADER
+
+
+def state(db_path: Path) -> str:
+    if is_encrypted_db(db_path):
+        return PENDING_DECRYPT if decrypt_marker(db_path).exists() else ENCRYPTED
+    return PENDING_ENCRYPT if vault_path(db_path).exists() else OFF
+
+
 def is_enabled(db_path: Path) -> bool:
-    """A vault is 'enabled' for this DB if a .vault file exists for it."""
-    return vault_path(db_path).exists()
+    """On, or turning on at the next start. Turning OFF counts as off at once:
+    the backup stops the moment the person says so, as it always has."""
+    return state(db_path) in (ENCRYPTED, PENDING_ENCRYPT)
 
 
 def is_locked(db_path: Path) -> bool:
-    """Locked = vault file exists but no plaintext DB is present."""
-    return is_enabled(db_path) and not db_path.exists()
+    """Today's meaning, kept for the old format: a .vault and no database.
+    An encrypted primnox.db is never 'locked' — it opens with the key."""
+    return state(db_path) == PENDING_ENCRYPT and not db_path.exists()
+
+
+def pending(db_path: Path) -> Optional[str]:
+    """'encrypt' or 'decrypt' when the next start will convert the database."""
+    return {PENDING_ENCRYPT: "encrypt", PENDING_DECRYPT: "decrypt"}.get(state(db_path))
 
 
 def setup_vault(db_path: Path, mnemonic: Optional[str] = None) -> str:
@@ -347,6 +401,12 @@ def setup_vault(db_path: Path, mnemonic: Optional[str] = None) -> str:
     derived key in the OS keychain, and leaves the plaintext db in place — see
     the module docstring's safety model. Safe to call at any time.
     """
+    if is_encrypted_db(db_path):
+        # Still keyed to the old words until the restart that decrypts it.
+        # Encrypting a copy of ciphertext under new words would make a .vault
+        # that opens to nothing usable.
+        raise ValueError("Encryption is turning off the next time Primnox starts. "
+                         "Restart Primnox, then turn it back on.")
     if mnemonic is None:
         mnemonic = generate_mnemonic()
     else:
@@ -421,6 +481,10 @@ def lock_vault(db_path: Path, key: Optional[bytes] = None) -> None:
     """
     if not db_path.exists():
         return
+    if is_encrypted_db(db_path):
+        # Already encrypted on disk. Sealing its bytes into a .vault and
+        # deleting it would leave a .vault that decrypts to ciphertext.
+        return
     if key is None:
         key = _keychain_load()
     if key is None:
@@ -451,7 +515,7 @@ def sync_vault(db_path: Path) -> None:
     Periodic snapshot while the app keeps running. Safe to call at any time,
     for the same reason setup_vault() is.
     """
-    if not db_path.exists() or not is_enabled(db_path):
+    if not db_path.exists() or state(db_path) != PENDING_ENCRYPT:
         return
     key = _keychain_load()
     if key is None:
@@ -461,7 +525,17 @@ def sync_vault(db_path: Path) -> None:
 
 
 def disable_vault(db_path: Path) -> None:
-    """Decrypt (if locked) and remove the .vault file + keychain entry."""
+    """Turn encryption off.
+
+    A SQLCipher database is open under the running app, so it is only marked:
+    prepare() decrypts it at the next start and forgets the key then (it is
+    needed to open the database until that happens). Before the first
+    restart there is nothing to convert, so .vault and keychain go now, as
+    they always have."""
+    if is_encrypted_db(db_path):
+        decrypt_marker(db_path).touch()
+        log.info(f"Local vault: {db_path.name} will be decrypted at the next start")
+        return
     if is_locked(db_path):
         unlock_vault(db_path)
     vp = vault_path(db_path)
@@ -498,3 +572,228 @@ def get_stored_phrase() -> Optional[str]:
     setup_vault). Returns None if the vault was set up without mnemonic
     storage or has been disabled."""
     return _keychain_load_phrase()
+
+
+# ── SQLCipher conversion, at startup only ───────────────────────────────────
+#
+# Every step leaves a state the next prepare() can finish or redo:
+#   .converting    being written           → swept, redone from the source
+#   .legacy-plain  an old .vault, decrypted → secure-deleted, redone
+#   .ready         written AND verified     → authoritative: put in place
+#   .old           the file .ready replaced → secure-deleted
+# The source is never changed until a verified .ready exists, so a crash or
+# a failed check costs a retry, never data.
+
+def _cipher_connect(path: Path, key: Optional[bytes], timeout: float = 5.0):
+    """A SQLCipher-driver connection, keyed or not: sqlcipher_export only
+    exists in that driver, plaintext source or not."""
+    from . import db
+    if db.sqlcipher is None:
+        raise RuntimeError("Encryption needs sqlcipher3 (pip install sqlcipher3-wheels)")
+    conn = db.sqlcipher.connect(str(path), isolation_level=None, timeout=timeout)
+    if key is not None:
+        conn.execute(f"PRAGMA key = \"x'{key.hex()}'\"")
+    conn.execute("SELECT count(*) FROM sqlite_master").fetchone()
+    return conn
+
+
+def _key_sql(key: Optional[bytes]) -> str:
+    return "''" if key is None else f"\"x'{key.hex()}'\""
+
+
+def _export(src: Path, src_key: Optional[bytes], dst: Path, dst_key: Optional[bytes],
+            timeout: float = 5.0) -> None:
+    """Copy every table, index, trigger and row from src into a new dst,
+    re-encrypted (or decrypted) as asked. Reads through src's WAL, inside one
+    transaction, so a writer elsewhere cannot make the copy half old, half new."""
+    conn = _cipher_connect(src, src_key, timeout)
+    try:
+        conn.execute(f"ATTACH DATABASE ? AS dst KEY {_key_sql(dst_key)}", (str(dst),))
+        conn.execute("BEGIN")
+        try:
+            conn.execute("SELECT sqlcipher_export('dst')")
+            version = conn.execute("PRAGMA main.user_version").fetchone()[0]
+            conn.execute(f"PRAGMA dst.user_version = {int(version)}")
+            conn.execute("COMMIT")
+        except Exception:
+            conn.execute("ROLLBACK")
+            raise
+        conn.execute("DETACH DATABASE dst")
+    finally:
+        conn.close()
+
+
+def export_plaintext(db_path: Path, key: bytes, dst: Path, timeout: float = 30.0) -> None:
+    """A point-in-time plaintext copy of an encrypted primnox.db at dst, for
+    the backup to seal (account/snapshot.py). The caller deletes dst."""
+    _export(db_path, key, dst, None, timeout)
+
+
+def _tables(conn) -> list[str]:
+    return [r[0] for r in conn.execute(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+
+
+def _verify(src: Path, src_key: Optional[bytes], dst: Path, dst_key: Optional[bytes]) -> bool:
+    """dst opens with its key, passes integrity_check, and holds the same
+    tables with the same row counts as src."""
+    try:
+        a, b = _cipher_connect(src, src_key), _cipher_connect(dst, dst_key)
+    except Exception as e:
+        log.error(f"vault conversion: could not open for verification ({e})")
+        return False
+    try:
+        if b.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+            log.error("vault conversion: integrity_check failed on the new database")
+            return False
+        tables = _tables(a)
+        if _tables(b) != tables:
+            log.error("vault conversion: the new database has different tables")
+            return False
+        for t in tables:
+            q = f'SELECT count(*) FROM "{t}"'
+            if a.execute(q).fetchone()[0] != b.execute(q).fetchone()[0]:
+                log.error(f"vault conversion: row count differs in {t}")
+                return False
+        return True
+    finally:
+        a.close()
+        b.close()
+
+
+def _convert(db_path: Path, src: Path, src_key: Optional[bytes], dst_key: Optional[bytes]) -> bool:
+    """src → db_path.ready, verified. False (and nothing left behind) if the
+    export or the check fails; the source is untouched either way."""
+    converting, ready = _sidecar(db_path, "converting"), _sidecar(db_path, "ready")
+    _remove(converting, secure=dst_key is None)
+    try:
+        _export(src, src_key, converting, dst_key)
+        if not _verify(src, src_key, converting, dst_key):
+            _remove(converting, secure=dst_key is None)
+            return False
+    except Exception as e:
+        log.error(f"vault conversion failed ({e}); starting on the database as it was")
+        _remove(converting, secure=dst_key is None)
+        return False
+    os.replace(converting, ready)
+    return True
+
+
+def _remove(path: Path, *, secure: bool) -> None:
+    for p in (path, Path(f"{path}-wal"), Path(f"{path}-shm"), Path(f"{path}-journal")):
+        if p.exists():
+            if secure:
+                _secure_delete(p)
+            else:
+                p.unlink()
+
+
+def _place_ready(db_path: Path, ready: Path) -> None:
+    """Move the old database (and its -wal/-shm, which belong to it and would
+    corrupt the new file if left beside it) to .old, then .ready into place."""
+    old = _sidecar(db_path, "old")
+    if db_path.exists():
+        os.replace(db_path, old)
+    for suffix in ("-wal", "-shm"):
+        side = Path(f"{db_path}{suffix}")
+        if side.exists():
+            os.replace(side, Path(f"{old}{suffix}"))
+    os.replace(ready, db_path)
+
+
+def _finish(db_path: Path) -> None:
+    ready = _sidecar(db_path, "ready")
+    if ready.exists():
+        _place_ready(db_path, ready)
+    # .old may be plaintext (encrypting) or ciphertext (decrypting); one
+    # rule for both costs a little time and never leaves plaintext behind.
+    _remove(_sidecar(db_path, "old"), secure=True)
+    _remove(_sidecar(db_path, "legacy-plain"), secure=True)
+    _tidy(db_path)
+
+
+def _tidy(db_path: Path) -> None:
+    """Bring the leftovers in line with what primnox.db now is."""
+    if is_encrypted_db(db_path):
+        vp = vault_path(db_path)
+        if vp.exists():
+            vp.unlink()                      # ciphertext, superseded
+    elif decrypt_marker(db_path).exists():
+        _keychain_clear()
+        _keychain_clear_phrase()
+        decrypt_marker(db_path).unlink()
+        log.info(f"Local vault disabled for {db_path.name}")
+
+
+def _require_key(db_path: Path) -> bytes:
+    key = _keychain_load()
+    if key is None:
+        raise PermissionError("Vault is locked and no key in keychain — mnemonic required")
+    if is_encrypted_db(db_path):
+        try:
+            _cipher_connect(db_path, key).close()
+        except Exception:
+            raise PermissionError("The key in this computer's keychain does not open primnox.db")
+    return key
+
+
+def prepare(db_path: Path) -> Optional[bytes]:
+    """Run once at startup, before storage.db.configure(): finish or redo any
+    conversion, then return the key to open primnox.db with (None when it is
+    plaintext). Raises PermissionError when the database is encrypted, or
+    waiting to be, and this computer's keychain cannot provide the key."""
+    db_path = Path(db_path)
+    if _sidecar(db_path, "ready").exists():
+        _finish(db_path)
+    _remove(_sidecar(db_path, "converting"), secure=True)
+    _remove(_sidecar(db_path, "legacy-plain"), secure=True)
+    _remove(_sidecar(db_path, "old"), secure=True)
+
+    st = state(db_path)
+    if st == PENDING_ENCRYPT:
+        key = _require_key(db_path)
+        if db_path.exists():
+            # The plaintext is the newest copy: a .vault beside it only holds
+            # what the last clean shutdown wrote (see app._startup()).
+            src = db_path
+        else:
+            data = _read_vault(db_path, key)
+            if not data:
+                # Encryption switched on before the database first existed.
+                vault_path(db_path).unlink()
+                return key
+            src = _sidecar(db_path, "legacy-plain")
+            src.write_bytes(data)
+        if not _convert(db_path, src, None, key):
+            if src != db_path:
+                _remove(src, secure=True)
+            if not db_path.exists():
+                # Nothing to boot on but the .vault: unlock it as before.
+                unlock_vault(db_path)
+            return None
+        _finish(db_path)
+        log.info(f"Local vault: {db_path.name} is now encrypted with SQLCipher")
+        return key
+
+    if st == PENDING_DECRYPT:
+        key = _require_key(db_path)
+        if not _convert(db_path, db_path, key, None):
+            return key                       # stays encrypted this time; retried next start
+        _finish(db_path)
+        log.info(f"Local vault: {db_path.name} decrypted")
+        return None
+
+    if st == ENCRYPTED:
+        key = _require_key(db_path)
+        _tidy(db_path)
+        return key
+
+    _tidy(db_path)
+    return None
+
+
+def _read_vault(db_path: Path, key: bytes) -> bytes:
+    try:
+        return _decrypt_bytes(vault_path(db_path).read_bytes(), key)
+    except Exception:
+        raise PermissionError("The key in this computer's keychain does not open primnox.db.vault")

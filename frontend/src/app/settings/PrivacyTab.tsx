@@ -20,7 +20,7 @@ import {
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
 import { LockClosedRegular, LockOpenRegular } from '@fluentui/react-icons';
-import { api, friendlyError } from '../../lib/crs';
+import { api, friendlyError, type VaultStatus } from '../../lib/crs';
 import { useAccount } from '../account/context';
 import { RecoveryWords } from '../account/RecoveryWords';
 import { GuideInline } from './GuideInline';
@@ -55,6 +55,9 @@ const MODEL_STATUS: Record<string, { color: 'success' | 'warning' | 'danger' | '
  * The vault has three states and three presentations: off (a reason and one
  * button), being set up (the twelve words shown once and asked back before
  * encryption is switched on), and on (status and a confirmed disable).
+ *
+ * Switching it on or off converts the database the next time Primnox starts,
+ * not while it is open (`vault.pending`), so both cards say so until then.
  */
 export function PrivacyTab() {
   const styles = useStyles();
@@ -65,7 +68,7 @@ export function PrivacyTab() {
   const [mirrorError, setMirrorError] = useState<string | null>(null);
 
   const { account } = useAccount();
-  const [vault, setVault] = useState<{ enabled: boolean; locked: boolean } | null>(null);
+  const [vault, setVault] = useState<VaultStatus | null>(null);
   const [vaultUnknown, setVaultUnknown] = useState(false);
   const [vaultBusy, setVaultBusy] = useState(false);
   const [vaultError, setVaultError] = useState<string | null>(null);
@@ -237,13 +240,25 @@ export function PrivacyTab() {
               <LockOpenRegular fontSize={20} />
               <Text weight="semibold">Off</Text>
             </div>
-            <Caption1 className={s.sub}>
-              The database sits on disk unencrypted, readable by anything with file access — a backup tool or another account
-              on this machine. Turning this on shows you a 12-word phrase, asks for three of them back, then encrypts the database with a key derived from it,
-              and unlocks automatically on normal startup.
-            </Caption1>
+            {vault.pending === 'decrypt' ? (
+              <Caption1 className={s.sub}>
+                Encryption turns off the next time Primnox starts. Until then the database stays encrypted. To turn it back
+                on, restart Primnox first.
+              </Caption1>
+            ) : (
+              <Caption1 className={s.sub}>
+                The database sits on disk unencrypted, readable by anything with file access — a backup tool or another
+                account on this machine. Turning this on shows you a 12-word phrase, asks for three of them back, then
+                encrypts the database with a key derived from it the next time Primnox starts. From then on it stays
+                encrypted on disk, while Primnox is open too, and opens automatically on normal startup.
+              </Caption1>
+            )}
             <div>
-              <Button appearance="primary" disabled={vaultBusy} onClick={() => setConfirmSetup(true)}>
+              <Button
+                appearance="primary"
+                disabled={vaultBusy || vault.pending === 'decrypt'}
+                onClick={() => setConfirmSetup(true)}
+              >
                 {vaultBusy ? 'Setting up…' : 'Set up encryption'}
               </Button>
             </div>
@@ -260,10 +275,17 @@ export function PrivacyTab() {
                   Locked
                 </Badge>
               )}
+              {vault.pending === 'encrypt' && (
+                <Badge appearance="tint" color="informative">
+                  Takes effect at next start
+                </Badge>
+              )}
             </div>
             <Caption1 className={s.sub}>
-              The database is encrypted at rest and unlocks on startup with the key held in this machine's OS keychain. If that
-              keychain entry is ever lost, this screen can't unlock it — keep the recovery phrase.
+              {vault.pending === 'encrypt'
+                ? 'Your 12 words are set. The next time Primnox starts it encrypts the database, and from then on it stays encrypted on disk while Primnox is open too. Until then it is encrypted only while Primnox is closed. '
+                : 'The database is encrypted on disk, while Primnox is open and while it is closed. It opens on startup with the key held in this machine\'s OS keychain. '}
+              If that keychain entry is ever lost, this screen can't unlock it — keep the recovery phrase.
             </Caption1>
             <div>
               <Button disabled={vaultBusy} onClick={() => setConfirmDisable(true)}>
@@ -298,7 +320,7 @@ export function PrivacyTab() {
           <DialogBody>
             <DialogTitle>Turn off encryption?</DialogTitle>
             <DialogContent>
-              The database goes back to being stored unencrypted on disk.
+              The next time Primnox starts, the database goes back to being stored unencrypted on disk.
               {backupOn &&
                 ' Your GitHub backup stops too — it only ever uploads encrypted data. What is already in the repository stays, and still opens with your current 12 words.'}
             </DialogContent>

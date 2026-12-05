@@ -11,6 +11,14 @@ import threading
 import time
 from pathlib import Path
 
+try:
+    # SQLCipher (.planning/specs/sqlcipher-database.md). Optional at import so a
+    # machine without it still runs a plaintext database; opening an encrypted
+    # one without it is a clear error in open().
+    import sqlcipher3.dbapi2 as sqlcipher
+except ImportError:  # pragma: no cover - exercised only where it is missing
+    sqlcipher = None
+
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 
 # CRS §4.4 — bump when schema.sql changes, and add a migration below.
@@ -59,14 +67,33 @@ SCHEMA_VERSION = 17
 
 _local = threading.local()
 _db_path: Path | None = None
+# The vault key when primnox.db is a SQLCipher database, else None. Held only
+# for opening connections; storage/vault.py owns where it comes from.
+_db_key: bytes | None = None
+
+# Page cache for an encrypted connection, in KiB (64 MB). SQLCipher decrypts
+# every page that falls out of the cache, so with SQLite's default (~2 MB)
+# warm memory search was 3-4x slower at 5k+ memories; at 64 MB it matched
+# plaintext at 1k, 5k and 20k (scripts/bench_sqlcipher.py). Per connection,
+# so the cost is this times the number of threads that touch the database.
+CIPHER_CACHE_KIB = 65_536
+
+# Exceptions from either driver. sqlcipher3's classes are not subclasses of
+# sqlite3's, so `except sqlite3.IntegrityError` silently misses an encrypted
+# database's errors; catch these instead.
+_drivers = (sqlite3,) + ((sqlcipher,) if sqlcipher is not None else ())
+IntegrityError = tuple(m.IntegrityError for m in _drivers)
+OperationalError = tuple(m.OperationalError for m in _drivers)
+DatabaseError = tuple(m.DatabaseError for m in _drivers)
 # SQLite permits exactly one writer. Serialising writes here turns what would
 # be SQLITE_BUSY retries into an orderly queue, and gives §3.1's gapless
 # counter a single place to be incremented.
 write_lock = threading.RLock()
 
 
-def configure(path: str | Path) -> None:
-    """Point the runtime at a database file.
+def configure(path: str | Path, key: bytes | None = None) -> None:
+    """Point the runtime at a database file — a SQLCipher one when `key` is
+    given (the 32-byte vault key; see storage/vault.py's prepare()).
 
     Drops the CALLING thread's cached connection, because `connect()` memoises
     one per thread and would otherwise keep handing back a handle to the
@@ -77,10 +104,11 @@ def configure(path: str | Path) -> None:
     mid-query would be worse than the staleness. So this must be called before
     the scheduler starts, which is the one place production calls it.
     """
-    global _db_path
+    global _db_path, _db_key
     close_connection()
 
     _db_path = Path(path)
+    _db_key = key
     _db_path.parent.mkdir(parents=True, exist_ok=True)
 
 
@@ -124,13 +152,42 @@ def connect() -> sqlite3.Connection:
     if _db_path is None:
         raise RuntimeError("storage.configure() must be called before connect()")
 
-    conn = sqlite3.connect(str(_db_path), timeout=10, isolation_level=None)
-    conn.row_factory = sqlite3.Row
+    conn = open(_db_path, _db_key)
     conn.execute("PRAGMA journal_mode = WAL")
     conn.execute("PRAGMA synchronous = NORMAL")
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA busy_timeout = 5000")
     _local.conn = conn
+    return conn
+
+
+def open(path: str | Path, key: bytes | None = None, *, timeout: float = 10):
+    """A new connection to `path` with the runtime's row factory, keyed and
+    given the large page cache when `key` is set. Not cached and not
+    configured for WAL: connect() does that for the runtime; vault.py's
+    conversions and the backup snapshot open their own.
+
+    A wrong key surfaces here, as DatabaseError, rather than on some later
+    query: the first read after PRAGMA key is what checks it.
+    """
+    if key is None:
+        conn = sqlite3.connect(str(path), timeout=timeout, isolation_level=None)
+        conn.row_factory = sqlite3.Row
+        return conn
+    if sqlcipher is None:
+        raise RuntimeError("primnox.db is encrypted, but sqlcipher3 is not installed "
+                           "(pip install sqlcipher3-wheels)")
+    conn = sqlcipher.connect(str(path), timeout=timeout, isolation_level=None)
+    conn.row_factory = sqlcipher.Row
+    try:
+        # Must be the first statement on the connection. A raw key (x'..')
+        # skips SQLCipher's own KDF: the vault already derived it.
+        conn.execute(f"PRAGMA key = \"x'{key.hex()}'\"")
+        conn.execute(f"PRAGMA cache_size = -{CIPHER_CACHE_KIB}")
+        conn.execute("SELECT count(*) FROM sqlite_master").fetchone()
+    except Exception:
+        conn.close()
+        raise
     return conn
 
 
@@ -157,7 +214,7 @@ class tx:
             else:
                 try:
                     self.conn.execute("ROLLBACK")
-                except sqlite3.OperationalError:
+                except OperationalError:
                     # "cannot rollback - no transaction is active" happens when
                     # something inside the block ended the transaction (notably
                     # executescript, which issues an implicit COMMIT). Raising
