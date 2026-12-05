@@ -18,6 +18,7 @@
         "height": 800,
         "decorations": false,
         "transparent": false,
+        "backgroundColor": "#0B0B0D",
         "shadow": false,
         "visible": true,
         "center": true,
