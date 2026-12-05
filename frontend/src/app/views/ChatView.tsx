@@ -463,6 +463,40 @@ export function ChatView({
     }
   };
 
+  const attachBlocked = !state.id
+    ? 'Start a chat to attach files'
+    : state.incognito
+      ? 'Attachments are stored on disk, so they are unavailable in an incognito chat'
+      : undefined;
+  /* Files dragged onto the composer, or pasted into it (a screenshot), go the
+     same way as the + button. Only a drag that carries files lights it up, so
+     dragging selected text around stays ordinary text editing. */
+  const [dropping, setDropping] = useState(false);
+  const carriesFiles = (e: React.DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
+  const takeFiles = (files: File[]) => {
+    if (!files.length) return;
+    if (attachBlocked) setComposerError(attachBlocked);
+    else void attach(files);
+  };
+  const dropProps = {
+    onDragOver: (e: React.DragEvent) => {
+      if (!carriesFiles(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = attachBlocked ? 'none' : 'copy';
+      if (!dropping) setDropping(true);
+    },
+    onDragLeave: (e: React.DragEvent) => {
+      // Leaving for one of the composer's own children is not leaving.
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropping(false);
+    },
+    onDrop: (e: React.DragEvent) => {
+      if (!carriesFiles(e)) return;
+      e.preventDefault();
+      setDropping(false);
+      takeFiles(Array.from(e.dataTransfer.files));
+    },
+  };
+
   const removeAttachment = (localId: string) => {
     const target = attachments.find((a) => a.localId === localId);
     setAttachments((list) => list.filter((a) => a.localId !== localId));
@@ -816,7 +850,11 @@ export function ChatView({
 
   const composer = (
     <div className={mergeClasses(styles.composerWrap, narrow && styles.composerWrapNarrow, isHome && styles.composerWrapHome)}>
-      <div className={mergeClasses('pnx-composer', styles.composer, isHome && styles.composerHome)}>
+      <div
+        className={mergeClasses('pnx-composer', styles.composer, isHome && styles.composerHome)}
+        data-dropping={dropping || undefined}
+        {...dropProps}
+      >
         {paletteOpen && (
           <CommandPalette
             id={paletteId}
@@ -870,6 +908,13 @@ export function ChatView({
           aria-controls={paletteOpen && paletteMatches.length ? paletteId : undefined}
           aria-activedescendant={paletteOpen && activeCommand ? `${paletteId}-${activeCommand.id}` : undefined}
           onChange={(_, data) => setDraft(data.value)}
+          onPaste={(e) => {
+            // Pasted text stays text; only a paste that is files becomes chips.
+            const files = Array.from(e.clipboardData?.files ?? []);
+            if (!files.length) return;
+            e.preventDefault();
+            takeFiles(files);
+          }}
           onKeyDown={(e) => {
             // Enter that confirms an IME candidate (Chinese, Japanese, Korean
             // input) is part of typing, not a request to send half a word.
@@ -912,13 +957,7 @@ export function ChatView({
           canSend={!!state.id && !!draft.trim() && !uploading && !failedUpload}
           onSend={submit}
           onAttach={attach}
-          attachDisabledReason={
-            !state.id
-              ? 'Start a chat to attach files'
-              : state.incognito
-                ? 'Attachments are stored on disk, so they are unavailable in an incognito chat'
-                : undefined
-          }
+          attachDisabledReason={attachBlocked}
           running={!!runningTurn}
           onStop={() => {
             for (const t of inFlight) onCancel(t.id).catch(() => undefined);

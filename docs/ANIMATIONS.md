@@ -56,6 +56,7 @@ window that overshoots looks like the layout jumping.
 | Recovery card | `motion.div` in `RecoveryBlock.tsx` | 200 ms | Fades in from 4 px above. Its details open by growing in height | Error recovery under a failed step |
 | Row menu | inline style in `RowMenu.tsx` | 150 ms | Scales 0.96 → 1 and fades in from the corner it opens toward | Chat row, model switcher, account menu, recents |
 | Jump to latest | `.pnx-jump` | 420 ms, spring | A glass drop rises 8 px and grows from 0.85 over the composer when you scroll up from the end of a chat. Still under reduced motion | `ChatView.tsx` |
+| Drop target | `.pnx-composer[data-dropping]` | 300 ms, the composer's own border and shadow transition | Files held over the composer brighten its ring and tint it | `ChatView.tsx` |
 | Study links | Griffel in `StudyStage.tsx` | 250 ms after a 400 ms delay | Links on a lesson board fade in after a shape moves | Study |
 
 ## 2. Feedback — answering what you did

@@ -141,6 +141,13 @@
   border-color: color-mix(in srgb, var(--pnx-main, #8e95e1) 55%, transparent) !important;
   box-shadow: 0 0 0 4px var(--pnx-brand-softer);
 }
+/* Files held over it: the ring brightens and the box tints, so it is clear
+   the drop will land here. */
+.pnx-composer[data-dropping] {
+  border-color: var(--pnx-main, #8e95e1) !important;
+  box-shadow: 0 0 0 6px var(--pnx-brand-soft);
+  background-color: color-mix(in srgb, var(--pnx-main, #8e95e1) 6%, transparent);
+}
 
 /* ── Chat: your words in a tinted bubble; steps on a thread ─────────────── */
 .pnx-you {
