@@ -263,6 +263,9 @@ item.
 - Contrast: see the computed table above, and the two limits under it.
 - Screen readers: the app mounts Fluent's `AriaLiveAnnouncer`. Without it every
   error and warning from Fluent's message bars is silent.
+- Focus: the keyboard focus ring follows the palette, the light tone (150) in
+  dark mode and the brand-text step (80) in light, at least 3:1 on every
+  surface (`packages/ui/tests/palettes.test.tsx`).
 - Motion: every animation respects `prefers-reduced-motion`.
 - The old file's claim of "0 contrast failures across 19 text styles" described
   the Tactical Telemetry system and does not carry over. It has not been

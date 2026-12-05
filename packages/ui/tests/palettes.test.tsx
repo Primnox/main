@@ -49,6 +49,25 @@ describe('palettes', () => {
     }
   });
 
+  /* The keyboard focus ring was Fluent's stock white (dark) or black (light),
+   * the one outline in the app that ignored the palette. It takes the palette's
+   * light tone in dark mode and its brand-text step in light mode, and must
+   * stay at least 3:1 (WCAG 1.4.11) on every surface it can sit on. */
+  it('tints the focus ring with the palette and keeps it visible', () => {
+    for (const p of PALETTES) {
+      const dark = primnoxTheme(p.name, 'dark');
+      expect(dark.colorStrokeFocus2).toBe(p.ramp[150]);
+      for (const surface of [dark.colorNeutralBackground3, dark.colorNeutralBackground1, dark.colorNeutralBackground4]) {
+        expect(contrast(dark.colorStrokeFocus2, surface), `${p.name} dark on ${surface}`).toBeGreaterThanOrEqual(3);
+      }
+      const light = primnoxTheme(p.name, 'light');
+      expect(light.colorStrokeFocus2).toBe(p.ramp[80]);
+      for (const surface of [light.colorNeutralBackground1, light.colorNeutralBackground2, light.colorNeutralBackground3]) {
+        expect(contrast(light.colorStrokeFocus2, surface), `${p.name} light on ${surface}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
   it('keeps dark-mode brand text at AA on every surface', () => {
     for (const p of PALETTES) {
       const t = primnoxTheme(p.name, 'dark');

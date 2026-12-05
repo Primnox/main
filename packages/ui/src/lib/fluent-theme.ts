@@ -122,16 +122,26 @@ const darkBrandText = (r: BrandVariants): Partial<Theme> => ({
   colorNeutralForeground3BrandSelected: r[120],
 });
 
+/* The keyboard focus ring follows the palette like everything else that
+ * signals state. Stock Fluent drew it white in dark mode and black in light:
+ * correct, but the one outline in the app that ignored the brand. Dark uses
+ * the light tone (150), light uses the brand-text step (80); both clear 3:1 on
+ * every surface (tests/palettes.test.tsx). */
+const focusRing = (r: BrandVariants, mode: 'light' | 'dark'): Partial<Theme> => ({
+  colorStrokeFocus2: mode === 'dark' ? r[150] : r[80],
+});
+
 export function createPrimnoxDarkTheme(name: PaletteName = DEFAULT_PALETTE): Theme {
   const { ramp } = getPalette(name);
-  return { ...createDarkTheme(ramp), ...darkNeutrals, ...darkInteraction, ...darkBrandText(ramp) };
+  return { ...createDarkTheme(ramp), ...darkNeutrals, ...darkInteraction, ...darkBrandText(ramp), ...focusRing(ramp, 'dark') };
 }
 
 // Light stays on Fluent's own neutrals: the board has no light-mode palette to
 // derive from, and inventing one would be guessing rather than matching. Brand
 // text there is on step 80, at least 8.7:1 on white in every palette.
 export function createPrimnoxLightTheme(name: PaletteName = DEFAULT_PALETTE): Theme {
-  return createLightTheme(getPalette(name).ramp);
+  const { ramp } = getPalette(name);
+  return { ...createLightTheme(ramp), ...focusRing(ramp, 'light') };
 }
 
 /* Built once each: switching palette swaps between these, it does not rebuild. */
