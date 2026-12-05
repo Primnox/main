@@ -20,7 +20,7 @@ import {
   Dismiss12Regular,
   Document16Regular,
   DocumentEdit16Regular,
-  Send20Filled,
+  ArrowUp20Regular,
   ShieldKeyhole16Regular,
   Stop20Filled,
   TaskListSquareLtr16Regular,
@@ -112,11 +112,7 @@ const useStyles = makeStyles({
     border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
     backgroundColor: tokens.colorNeutralBackground1,
     boxShadow: tokens.shadow8,
-    transition: `border-color ${tokens.durationFaster} ${tokens.curveEasyEase}`,
-    ':focus-within': { border: `${tokens.strokeWidthThin} solid ${tokens.colorBrandStroke1}` },
   },
-  composerPlan: { border: `${tokens.strokeWidthThin} solid ${tokens.colorBrandStroke2}` },
-  dragging: { border: `${tokens.strokeWidthThick} dashed ${tokens.colorBrandStroke1}` },
   textarea: {
     border: 'none',
     '::after': { display: 'none' },
@@ -491,7 +487,12 @@ export function CodeComposer({
         </div>
       )}
       <div
-        className={mergeClasses(s.composer, mode === 'plan' && s.composerPlan, dragging && s.dragging)}
+        /* The chat's composer: pnx-composer gives the rounded box, glass and
+           focus ring, and the plan and drop states are its data attributes
+           (fluid-surfaces.css), so the two composers look like one thing. */
+        className={mergeClasses('pnx-composer', s.composer)}
+        data-plan={mode === 'plan' || undefined}
+        data-dropping={dragging || undefined}
         onDragOver={(e) => {
           if (e.dataTransfer.types.includes('Files')) {
             e.preventDefault();
@@ -521,7 +522,7 @@ export function CodeComposer({
         <Textarea
           ref={ref}
           className={s.textarea}
-          appearance="outline"
+          appearance="filled-lighter"
           resize="none"
           rows={Math.min(8, Math.max(rows, value.split('\n').length))}
           value={value}
@@ -562,13 +563,15 @@ export function CodeComposer({
           {trailing}
           {running && onStop ? (
             <Tooltip content="Stop (Esc)" relationship="label">
-              <Button appearance="secondary" icon={<Stop20Filled />} onClick={onStop} />
+              <Button appearance="secondary" shape="circular" className="pnx-jelly pnx-stop" icon={<Stop20Filled />} onClick={onStop} />
             </Tooltip>
           ) : null}
           <Tooltip content={running ? 'Send now: Primnox reads it at its next step (Enter)' : 'Send (Enter)'} relationship="label">
             <Button
               appearance="primary"
-              icon={busy ? <GooSpinner size="tiny" /> : <Send20Filled />}
+              shape="circular"
+              className="pnx-jelly pnx-send"
+              icon={busy ? <GooSpinner size="tiny" /> : <ArrowUp20Regular />}
               disabled={busy || (!value.trim() && !attachments.length) || uploading}
               onClick={() => void submit()}
             />

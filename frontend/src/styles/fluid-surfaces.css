@@ -141,6 +141,9 @@
   border-color: color-mix(in srgb, var(--pnx-main, #8e95e1) 55%, transparent) !important;
   box-shadow: 0 0 0 4px var(--pnx-brand-softer);
 }
+/* Plan mode (Code): a steady brand edge, so a plan-only session reads
+   differently before anything is typed. */
+.pnx-composer[data-plan] { border-color: color-mix(in srgb, var(--pnx-main, #8e95e1) 40%, transparent) !important; }
 /* Files held over it: the ring brightens and the box tints, so it is clear
    the drop will land here. */
 .pnx-composer[data-dropping] {
