@@ -663,6 +663,15 @@ export type Account = {
   notice?: string | null;
 };
 
+/** An error for the screen, keeping what the backend said. Only the browser's
+ *  own words for "nothing is listening" ("Failed to fetch", "NetworkError…",
+ *  "Load failed") become a sentence; a TypeError from a bug keeps its text. */
+export const SERVICE_DOWN = 'Primnox\u2019s background service isn\u2019t responding. Give it a moment, then try again.';
+export function errorText(e: unknown, fallback = 'That didn\u2019t work. Try again.'): string {
+  if (e instanceof TypeError && /failed to fetch|networkerror|load failed/i.test(e.message)) return SERVICE_DOWN;
+  return e instanceof Error && e.message ? e.message : fallback;
+}
+
 /* Every failure the account screens can hit, in words. A raw "Failed to
    fetch" or "422 Unprocessable Entity" tells the person nothing they can do. */
 export function friendlyError(e: unknown, fallback = 'That didn\u2019t work. Try again.'): string {
@@ -673,7 +682,7 @@ export function friendlyError(e: unknown, fallback = 'That didn\u2019t work. Try
     return e.message || fallback;
   }
   // fetch() rejects with TypeError when the backend isn't listening.
-  if (e instanceof TypeError) return 'Primnox\u2019s background service isn\u2019t responding. Give it a moment, then try again.';
+  if (e instanceof TypeError) return SERVICE_DOWN;
   return e instanceof Error && e.message ? e.message : fallback;
 }
 

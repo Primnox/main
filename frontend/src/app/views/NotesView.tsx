@@ -15,7 +15,7 @@ import {
 } from '@fluentui/react-components';
 import { SkeletonRows } from '@primnox/ui';
 import { AddRegular, CodeRegular, DocumentTextRegular, EditRegular } from '@fluentui/react-icons';
-import { api, type WorkspaceRow } from '../../lib/crs';
+import { api, type WorkspaceRow, errorText } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
 import { EmptyState } from '../PageChrome';
 
@@ -110,7 +110,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
       return list;
     } catch (e) {
       setDocs((prev) => prev ?? []);
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText(e));
       return [];
     }
   }, []);
@@ -137,7 +137,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
       const path = paths.find((p) => PROSE_FILE.test(p)) ?? paths[0];
       setDraft({ id: doc.id, path, title: ws.title, content: ws.files[path] ?? '' });
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : String(e));
+      setSaveError(errorText(e));
     }
   };
 
@@ -162,7 +162,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
       }
       setDraft(null);
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : String(e));
+      setSaveError(errorText(e));
     } finally {
       setSaving(false);
     }

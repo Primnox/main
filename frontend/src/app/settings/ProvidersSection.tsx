@@ -43,7 +43,7 @@ import {
   PlugConnectedRegular,
 } from '@fluentui/react-icons';
 import { onDeviceFor, GooSpinner, BusyIcon } from '@primnox/ui';
-import { api, type ConnectionTest, type ModelHealth, type ModelProfileRow, type ModelProfiles } from '../../lib/crs';
+import { api, type ConnectionTest, type ModelHealth, type ModelProfileRow, type ModelProfiles, errorText } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
 import { ProfileDialog } from './ProfileDialog';
 import { Section, StatusDot, useSettingsStyles, type Tone } from './shared';
@@ -118,7 +118,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
       if (next && 'profiles' in next) setData(next);
       after?.();
     } catch (e) {
-      setMessage({ intent: 'error', text: e instanceof Error ? e.message : 'That did not work.' });
+      setMessage({ intent: 'error', text: errorText(e, 'That did not work.') });
     } finally {
       setBusy(null);
     }

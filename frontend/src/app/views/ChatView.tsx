@@ -19,7 +19,7 @@ import { ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, EditRegular,
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
-import { api, type ConversationState } from '../../lib/crs';
+import { api, errorText, type ConversationState } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
 import { ChatHome } from '../ChatHome';
 import { ComposerActions } from '../ComposerActions';
@@ -458,7 +458,7 @@ export function ChatView({
         );
       } catch (e) {
         if (openIdRef.current !== chosenIn) continue;   // that chat's problem, not this one's
-        const message = e instanceof Error ? e.message : 'Upload failed.';
+        const message = errorText(e, 'Upload failed.');
         setAttachments((list) => list.map((a) => (a.localId === localId ? { ...a, status: 'failed', error: message } : a)));
         setComposerError(`${file.name}: ${message}`);
       }
@@ -671,7 +671,7 @@ export function ChatView({
     try {
       await send(turnId);
     } catch (e) {
-      setComposerError(e instanceof Error ? `Retry failed: ${e.message}` : 'Retry failed.');
+      setComposerError(`Retry failed. ${errorText(e, 'Try again.')}`);
     } finally {
       setRetrying(null);
     }
@@ -817,7 +817,8 @@ export function ChatView({
     } catch (e) {
       setDraft(text);
       setAttachments(sent);
-      setComposerError(e instanceof Error ? `Couldn't send: ${e.message}` : "Couldn't send that message.");
+      // In words, not the browser's "Failed to fetch" when the engine is down.
+      setComposerError(`Couldn\u2019t send. ${errorText(e, 'Try again.')}`);
     } finally {
       sendingRef.current = false;
     }

@@ -15,7 +15,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
-import { api } from '../lib/crs';
+import { api, errorText } from '../lib/crs';
 
 const useStyles = makeStyles({
   list: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, maxHeight: '420px', overflowY: 'auto' },
@@ -84,7 +84,7 @@ export function ArchivedChatsDialog({
       load();
       onRestored();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'That did not work.');
+      setError(errorText(e, 'That did not work.'));
     } finally {
       setBusy(null);
       setConfirming(null);

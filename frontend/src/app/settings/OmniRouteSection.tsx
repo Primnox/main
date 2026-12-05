@@ -18,7 +18,7 @@ import {
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
 import { ArrowClockwiseRegular, CheckmarkRegular, CopyRegular, OpenRegular } from '@fluentui/react-icons';
-import { api, type ModelProfiles, type OmniRouteStatus } from '../../lib/crs';
+import { api, type ModelProfiles, type OmniRouteStatus, errorText } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
 import { Section, StatusDot, useSettingsStyles } from './shared';
 
@@ -104,7 +104,7 @@ export function OmniRouteSection({ refreshKey, onChanged }: { refreshKey: number
       setActive(channel);
       onChanged();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not switch channel.');
+      setError(errorText(e, 'Could not switch channel.'));
     } finally {
       setChoosing(false);
     }

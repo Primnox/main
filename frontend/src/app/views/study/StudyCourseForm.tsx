@@ -15,6 +15,7 @@ import {
   makeStyles,
 } from '@fluentui/react-components';
 import type { CourseInput, StudyCourse } from '../../../lib/crs';
+import { errorText } from '../../../lib/crs';
 
 /* Making or editing a course: its name, a code like MA 204, the subject the
  * lessons are planned for, and the exam date if there is one. */
@@ -72,7 +73,7 @@ export function StudyCourseForm({
       await onSave({ name: name.trim(), code: code.trim(), subject, exam_at: fromDay(exam) });
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The course couldn’t be saved.');
+      setError(errorText(e, 'The course couldn’t be saved.'));
     } finally {
       setSaving(false);
     }

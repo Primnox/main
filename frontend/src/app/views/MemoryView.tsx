@@ -25,7 +25,7 @@ import {
 } from '@fluentui/react-components';
 import { SkeletonRows } from '@primnox/ui';
 import { AddRegular, BrainCircuitRegular, CheckmarkRegular, DeleteRegular, DismissRegular, EditRegular } from '@fluentui/react-icons';
-import { api, type MemoryList, type MemoryRow } from '../../lib/crs';
+import { api, type MemoryList, type MemoryRow, errorText } from '../../lib/crs';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
 import { FactList } from '../knowledge/FactList';
 import { KnowledgeGraph } from '../knowledge/KnowledgeGraph';
@@ -101,7 +101,7 @@ export function MemoryView() {
       if (q === queryRef.current) setData(d);
     } catch (e) {
       setData({ memories: [], stats: { total: 0, forgotten: 0, by_category: {} }, categories: [] });
-      setNote({ intent: 'error', text: e instanceof Error ? e.message : 'Could not read memory.' });
+      setNote({ intent: 'error', text: errorText(e, 'Could not read memory.') });
     }
   }, []);
 
@@ -116,7 +116,7 @@ export function MemoryView() {
     try {
       await work();
     } catch (e) {
-      setNote({ intent: 'error', text: e instanceof Error ? e.message : 'That did not work.' });
+      setNote({ intent: 'error', text: errorText(e, 'That did not work.') });
     } finally {
       setBusy(false);
       await load(queryRef.current);

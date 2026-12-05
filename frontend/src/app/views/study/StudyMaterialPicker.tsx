@@ -15,6 +15,7 @@ import {
 } from '@fluentui/react-components';
 import { fileKindLabel, formatBytes, SkeletonRows } from '@primnox/ui';
 import type { AssetRow } from '../../../lib/crs';
+import { errorText } from '../../../lib/crs';
 
 /* Adding course material: the Library's documents a lesson could quote, or a
  * file uploaded straight into the course (it lands in the Library too). */
@@ -84,7 +85,7 @@ export function StudyMaterialPicker({
       await work();
       return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'That couldn’t be added.');
+      setError(errorText(e, 'That couldn’t be added.'));
       return false;
     } finally {
       setBusy(null);

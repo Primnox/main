@@ -16,7 +16,7 @@ import {
   type StudyObject,
   SkeletonRows,
 } from '@primnox/ui';
-import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState } from '../../lib/crs';
+import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState, errorText } from '../../lib/crs';
 import { StudyKeeping } from './study/StudyKeeping';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { createAutosaver, type Autosaver, type SaveStatus } from '../data/autosave';
@@ -528,7 +528,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, incognito = false, st
       setStarting(false);
       void refresh();
     } catch (e) {
-      setStartError(e instanceof Error ? e.message : 'Couldn’t start that lesson.');
+      setStartError(errorText(e, 'Couldn’t start that lesson.'));
     } finally {
       setBusy(false);
     }
@@ -568,7 +568,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, incognito = false, st
       })
       .catch((e) => {
         setStarting(true);
-        setStartError(e instanceof Error ? e.message : 'Couldn’t start that lesson.');
+        setStartError(errorText(e, 'Couldn’t start that lesson.'));
       })
       .finally(() => setBusy(false));
     // Acts on a new topic once the list is in; the rest are setters.

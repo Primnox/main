@@ -22,7 +22,7 @@ import {
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, ArrowDownloadRegular, ArrowUploadRegular, DeleteRegular, DocumentRegular } from '@fluentui/react-icons';
 import { fileCategory, fileKindLabel, formatBytes, type FileCategory, BusyFill, SkeletonRows, busyButtonClass } from '@primnox/ui';
-import { api, type AssetRow } from '../../lib/crs';
+import { api, type AssetRow, errorText } from '../../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fileIcon } from '../fileIcons';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
@@ -84,7 +84,7 @@ export function LibraryView() {
       setError(null);
     } catch (e) {
       setAssets([]);
-      setError(e instanceof Error ? e.message : 'Could not load files.');
+      setError(errorText(e, 'Could not load files.'));
     }
   }, []);
 
@@ -100,7 +100,7 @@ export function LibraryView() {
       try {
         await api.upload(file);
       } catch (e) {
-        failed.push(`${file.name}: ${e instanceof Error ? e.message : 'failed'}`);
+        failed.push(`${file.name}: ${errorText(e, 'failed')}`);
       }
     }
     setUploading(false);
@@ -126,7 +126,7 @@ export function LibraryView() {
       );
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not re-read files.');
+      setError(errorText(e, 'Could not re-read files.'));
     } finally {
       setReprocessing(false);
     }
@@ -141,7 +141,7 @@ export function LibraryView() {
       }
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not delete that file.');
+      setError(errorText(e, 'Could not delete that file.'));
     }
   };
 

@@ -10,6 +10,7 @@ import {
   Field,
   Input,
 } from '@fluentui/react-components';
+import { errorText } from '../lib/crs';
 
 /* One dialog for every "give it a name" action — new folder, rename folder,
  * rename conversation — so they validate and report failure the same way.
@@ -70,7 +71,7 @@ export function NameDialog({
       await onSubmit(name);
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'That did not work.');
+      setError(errorText(e, 'That did not work.'));
     } finally {
       setBusy(false);
     }

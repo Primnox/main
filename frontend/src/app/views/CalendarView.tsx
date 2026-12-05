@@ -33,7 +33,7 @@ import {
   LocationRegular,
   OpenRegular,
 } from '@fluentui/react-icons';
-import { api, type CalendarEvent, type CalendarEventInput } from '../../lib/crs';
+import { api, type CalendarEvent, type CalendarEventInput, errorText } from '../../lib/crs';
 
 const MAX_CHIPS = 3;
 const DAY_MS = 86_400_000;
@@ -218,7 +218,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
       setLoadError(null);
     } catch (e) {
       setEvents((prev) => prev ?? []);
-      setLoadError(e instanceof Error ? e.message : String(e));
+      setLoadError(errorText(e));
     }
   }, [gridStart]);
 
@@ -466,7 +466,7 @@ function EventDialog({
       else await api.createEvent(input);
       onSaved();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText(e));
       setBusy(false);
     }
   };
@@ -478,7 +478,7 @@ function EventDialog({
       await api.deleteEvent(event.id);
       onSaved();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText(e));
       setBusy(false);
     }
   };

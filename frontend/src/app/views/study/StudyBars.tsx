@@ -4,6 +4,7 @@ import { STUDY_FONT, STUDY_MONO, splitLead, studyVar as v, type StudyLesson } fr
 import type { CanvasTool } from './StudyCanvas';
 import { markedLines, snippetFor } from './codeSnippets';
 import { citationOf } from './StudyCards';
+import { errorText } from '../../../lib/crs';
 
 /* The lesson canvas's floating controls (tool bar, ask bar) and its two other
  * formats (Text, Code), drawn as the design board draws them. */
@@ -250,7 +251,7 @@ export const AskBar = forwardRef<HTMLInputElement, {
       await onAsk(q);
       setQuestion('');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Couldn’t ask that just now.');
+      setError(errorText(e, 'Couldn’t ask that just now.'));
     } finally {
       setAsking(false);
     }

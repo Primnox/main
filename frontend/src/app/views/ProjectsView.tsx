@@ -34,6 +34,7 @@ import {
 import type { ChatApi } from '../data/useChat';
 import { NameDialog } from '../NameDialog';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
+import { errorText } from '../../lib/crs';
 
 const useStyles = makeStyles({
   grid: {
@@ -253,7 +254,7 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
                     await chat.deleteFolder(target.id);
                     if (selected === target.id) setSelected(null);
                   } catch (e) {
-                    setError(e instanceof Error ? e.message : 'Could not delete that project.');
+                    setError(errorText(e, 'Could not delete that project.'));
                   }
                 }}
               >

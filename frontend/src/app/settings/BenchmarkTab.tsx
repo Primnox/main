@@ -31,6 +31,7 @@ import {
   type BenchmarkRunDetail,
   type BenchmarkScope,
   type BenchmarkStatus,
+  errorText,
 } from '../../lib/crs';
 import { Section, useSettingsStyles } from './shared';
 
@@ -209,7 +210,7 @@ export function BenchmarkTab() {
       setShowLog(false);
       await load();
     } catch (e) {
-      setNote(e instanceof Error ? e.message : 'The run could not start.');
+      setNote(errorText(e, 'The run could not start.'));
     } finally {
       setBusy(false);
     }
@@ -221,7 +222,7 @@ export function BenchmarkTab() {
       await api.stopBenchmark();
       await load();
     } catch (e) {
-      setNote(e instanceof Error ? e.message : 'Could not stop the run.');
+      setNote(errorText(e, 'Could not stop the run.'));
     } finally {
       setBusy(false);
     }
