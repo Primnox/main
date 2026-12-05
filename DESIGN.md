@@ -194,6 +194,7 @@ tokens, so it follows light and dark mode with no colours of its own.
 | Aurora | `.pnx-aurora` | Two slow, blurred pools of brand colour across the top of the main area |
 | Liquid selection | `LiquidSelection`, `.pnx-liquid` | One blob under the selected item. When the selection moves it stretches over the old and new item, then settles with a spring |
 | Drops | `.pnx-drop`, `.pnx-send` | Main actions are glossy round drops, and Send swells into one when there is text |
+| Stop and Jump | `.pnx-stop`, `.pnx-jump` | Stop is the raised plate with a brand rim, Send's quieter twin. Jump to the latest is a small glass drop over the transcript's foot |
 | Composer | `.pnx-composer` | Corner radius 26, and focus spreads a soft ring |
 | Your message | `.pnx-you` | A bubble tinted from the brand colour |
 | The thread | `.pnx-thread` | A reply's steps hang on a thin liquid thread |
@@ -248,11 +249,11 @@ it. Do not build new desktop screens on them.
 
 The live app does not import a font file. `frontend/src/main.tsx` imports only
 `reset.css`, `motion.css` and `fluid-surfaces.css`, and `reset.css` sets
-`font: inherit`, so text uses Fluent's default stack. Inter is vendored at
+`font: inherit`, so text uses Fluent's default stack. Inter was vendored at
 `frontend/src/styles/fluent-fonts.css` (SIL Open Font License 1.1, self-hosted so
 the app never contacts a font host at launch), but only the prototype gallery
-imports it. Decide whether Inter should become the app font, and if so import
-that file from `main.tsx`.
+imported it, so it went to `shelved/repo-comb-2026-12-05` with the gallery. To
+make Inter the app font, restore that file and import it from `main.tsx`.
 
 ## Accessibility
 

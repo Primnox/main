@@ -312,12 +312,19 @@ function Shell() {
     if (target) window.setTimeout(() => target.isConnected && target.focus(), 0);
   };
 
+  /* Ctrl+Shift+O starts a new chat, as the rail's New chat does. Read through
+     a ref so the listener, added once, never calls a stale navigate. */
+  const startNewChat = useRef<() => void>(() => undefined);
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         setSearchOpen(true);
+      }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o') {
+        e.preventDefault();
+        startNewChat.current();
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -393,14 +400,15 @@ function Shell() {
   for (const c of conversations) if (c.id && c.title) titles.current.set(c.id, c.title);
   const openTitle = conversations.find((c) => c.id === state.id)?.title ?? (state.id ? titles.current.get(state.id) ?? '' : '');
 
+  startNewChat.current = () => {
+    navigate('chats');
+    newChat();
+  };
   const rail = (collapsed: boolean, onToggle: () => void) => (
     <FluentRail
       activeView={activeView}
       onNavigate={navigate}
-      onNewChat={() => {
-        navigate('chats');
-        newChat();
-      }}
+      onNewChat={startNewChat.current}
       onSearch={openSearch}
       collapsed={collapsed}
       onToggleCollapsed={onToggle}

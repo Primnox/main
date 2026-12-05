@@ -7,6 +7,7 @@ V1 could have none of those things.
 from __future__ import annotations
 
 import json
+import re
 import threading
 import time
 from typing import Any
@@ -269,6 +270,23 @@ DEFAULT_TITLE = "New Chat"
 _TITLE_MAX = 60
 
 
+_MD_LINE = re.compile(r"^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+|```\S*\s*$)")
+_MD_LINK = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
+_MD_MARK = re.compile(r"\*\*|__|`")
+
+
+def _unmark(text: str) -> str:
+    """The words of a markdown message without its syntax.
+
+    A message written in markdown named its chat "# Heading Some **bold**…".
+    Only markup is dropped: line-leading heading, quote, list and fence
+    markers, link syntax, and the paired ** __ ` marks. A '#' or '*' inside a
+    line ("C#", "x*y") and single underscores (snake_case) are words.
+    """
+    lines = (_MD_LINE.sub("", line) for line in text.splitlines())
+    return _MD_MARK.sub("", _MD_LINK.sub(r"\1", "\n".join(lines)))
+
+
 def title_from(text: str) -> str:
     """A conversation's name, taken from the words that started it.
 
@@ -282,7 +300,7 @@ def title_from(text: str) -> str:
     Cut at a word boundary: "How do I convert a PPTX into a…" reads as a title,
     "How do I convert a PPTX in" reads as a truncation bug.
     """
-    flat = " ".join((text or "").split())
+    flat = " ".join(_unmark(text or "").split()) or " ".join((text or "").split())
     if not flat:
         return DEFAULT_TITLE
     if len(flat) <= _TITLE_MAX:

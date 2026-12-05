@@ -228,7 +228,7 @@ export function ComposerActions({
             appearance="secondary"
             shape="circular"
             icon={<Stop20Filled />}
-            className={mergeClasses('pnx-jelly', styles.send, large && styles.circleLarge)}
+            className={mergeClasses('pnx-jelly', 'pnx-stop', styles.send, large && styles.circleLarge)}
             onClick={onStop}
             aria-label="Stop"
           />

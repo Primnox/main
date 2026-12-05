@@ -15,7 +15,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, CheckmarkRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
+import { ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
 import { api, type ConversationState } from '../../lib/crs';
@@ -220,6 +220,10 @@ const useStyles = makeStyles({
     padding: `0 ${tokens.spacingHorizontalXS}`,
     color: tokens.colorNeutralForeground3,
   },
+  /* Zero-height so the button floats over the transcript's last line without
+     moving the composer. */
+  jumpDock: { position: 'relative', height: 0, zIndex: 1 },
+  jump: { position: 'absolute', left: 'calc(50% - 16px)', bottom: tokens.spacingVerticalM },
   composerError: { maxWidth: '680px', margin: `${tokens.spacingVerticalS} auto 0` },
   composerHintGap: { display: "flex", alignItems: "center", gap: tokens.spacingHorizontalM },
   tagIcon: { width: '16px', height: '16px' },
@@ -660,12 +664,27 @@ export function ChatView({
      scrolled up to read, which must not be yanked away from them. */
   const transcriptRef = useRef<HTMLDivElement>(null);
   const followEnd = useRef(true);
+  /* Scrolled up to read, the view stays put — and nothing said that the reply
+     carried on below. A button over the composer brings you back and resumes
+     following. */
+  const [awayFromEnd, setAwayFromEnd] = useState(false);
   const onTranscriptScroll = () => {
     const el = transcriptRef.current;
-    if (el) followEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    if (!el) return;
+    followEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    setAwayFromEnd(!followEnd.current);
+  };
+  const jumpToEnd = () => {
+    const el = transcriptRef.current;
+    if (!el) return;
+    followEnd.current = true;
+    setAwayFromEnd(false);
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({ top: el.scrollHeight, behavior: still ? 'auto' : 'smooth' });
   };
   useLayoutEffect(() => {
     followEnd.current = true;
+    setAwayFromEnd(false);
   }, [state.id]);
   useLayoutEffect(() => {
     const el = transcriptRef.current;
@@ -1218,6 +1237,25 @@ export function ChatView({
                         />
                       </Tooltip>
                     )}
+                    {/* Ask the last question again. The reply above stays, so
+                        the two can be compared; it's offered on the newest
+                        finished reply only, and not while anything runs. */}
+                    {t.status === 'completed' &&
+                      t.assistantText &&
+                      t.id === state.turns[state.turns.length - 1]?.id &&
+                      !runningTurn &&
+                      !retried.has(t.id) && (
+                        <Tooltip content="Ask again for a new reply" relationship="label">
+                          <Button
+                            size="small"
+                            appearance="subtle"
+                            icon={<ArrowClockwiseRegular />}
+                            className={busyButtonClass('retry', retrying === t.id)}
+                            disabled={retrying === t.id}
+                            onClick={() => retry(t.id)}
+                          />
+                        </Tooltip>
+                      )}
                     {(tracingOn || watched.has(t.id)) && (
                       <Tooltip content="What happened in this turn, step by step" relationship="description">
                         <Button size="small" appearance="subtle" icon={<DocumentSearchRegular />} onClick={() => setTraceTurn(t.id)}>
@@ -1248,6 +1286,18 @@ export function ChatView({
               </div>
             </div>
           ))}
+        </div>
+        <div className={styles.jumpDock}>
+          {awayFromEnd && (
+            <Tooltip content="Jump to the latest" relationship="label">
+              <Button
+                shape="circular"
+                icon={<ArrowDownRegular />}
+                className={mergeClasses('pnx-jump', styles.jump)}
+                onClick={jumpToEnd}
+              />
+            </Tooltip>
+          )}
         </div>
         {composer}
       </div>

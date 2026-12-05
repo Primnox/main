@@ -106,3 +106,19 @@ def test_incognito_also_respects_a_manual_rename():
     turns.rename_conversation(conv["id"], "Kept name")
     turns.create_turn(conv["id"], "Something else entirely")
     assert ephemeral.conversation(conv["id"])["title"] == "Kept name"
+
+
+def test_title_drops_markdown_syntax():
+    """A message written in markdown named the chat '# Heading Some **bold**…':
+    the sidebar showed the syntax, not the words."""
+    text = "# Heading\n\nSome **bold** text with `code` and [a link](https://x.y/z)"
+    assert turns.title_from(text) == "Heading Some bold text with code and a link"
+    assert turns.title_from("- first item\n- second") == "first item second"
+    assert turns.title_from("> quoted\n```python\nprint(1)\n```") == "quoted print(1)"
+
+
+def test_title_keeps_symbols_that_are_words():
+    # Only markup is dropped: a hash mid-line, snake_case and a lone star stay.
+    assert turns.title_from("Is C# faster than F#?") == "Is C# faster than F#?"
+    assert turns.title_from("rename my_var_name to x*y") == "rename my_var_name to x*y"
+    assert turns.title_from("**") == "**"

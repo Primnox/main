@@ -82,7 +82,9 @@ const useStyles = makeStyles({
     fontSize: tokens.fontSizeBase200,
     padding: `1px ${tokens.spacingHorizontalXS}`,
     borderRadius: tokens.borderRadiusSmall,
-    backgroundColor: tokens.colorNeutralBackground3,
+    // Background3 is the canvas the transcript sits on, so the chip was
+    // invisible. The raised plane lifts it by one step, as DESIGN.md's planes do.
+    backgroundColor: tokens.colorNeutralBackground4,
   },
   tableWrap: { margin: `${tokens.spacingVerticalM} 0`, overflowX: 'auto' },
   /* Fluent's Table is fixed-layout at 100% width: nine columns got 75px each
