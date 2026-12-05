@@ -610,6 +610,7 @@ function Shell() {
         open={searchOpen}
         onClose={closeSearch}
         conversations={conversations}
+        recent={byRecency(conversations.filter((c) => !c.incognito)).slice(0, 5)}
         folders={folders}
         onOpenConversation={goToConversation}
         onOpenDocument={(id) => {

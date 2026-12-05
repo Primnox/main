@@ -276,7 +276,9 @@ describe('search', () => {
     expect(screen.getByRole('dialog', { name: 'Search' })).toBeInTheDocument();
     const box = screen.getByRole('searchbox', { name: /Search chats/ });
     await userEvent.type(box, 'fushimi');
-    expect(await screen.findByText('Start at Fushimi Inari')).toBeInTheDocument();
+    // The matched word is marked, so the snippet spans several elements: read it whole.
+    const snippet = await screen.findByText((_, el) => el?.tagName === 'SPAN' && el.textContent === 'Start at Fushimi Inari');
+    expect(snippet.querySelector('mark')?.textContent).toBe('Fushimi');
     await userEvent.keyboard('{ArrowDown}{ArrowUp}{Enter}');
     expect(open).toHaveBeenCalledWith('kyoto');
   });

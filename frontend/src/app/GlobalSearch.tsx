@@ -20,7 +20,16 @@ import { fileIcon } from './fileIcons';
 const PER_GROUP = 5;
 
 const useStyles = makeStyles({
-  surface: { maxWidth: '600px' },
+  /* Anchored near the top, not centred: centred, the box jumped up and down
+     as results came and went under the words being typed. */
+  surface: { maxWidth: '600px', marginTop: '14vh', marginBottom: 'auto' },
+  // A match reads as lifted in the palette's tint, keeping its own colour.
+  mark: {
+    backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 34%, transparent)',
+    color: 'inherit',
+    borderRadius: tokens.borderRadiusSmall,
+    padding: '0 1px',
+  },
   body: { padding: tokens.spacingHorizontalM },
   // The box spans the dialog; it stopped at 40% and cut its own placeholder.
   searchBox: { width: '100%', maxWidth: '100%' },
@@ -70,6 +79,26 @@ const useStyles = makeStyles({
   },
 });
 
+/* The typed words, marked wherever they occur in a result, case ignored. */
+export function Marked({ text, query, className }: { text: string; query: string; className?: string }) {
+  const q = query.trim();
+  if (!q) return <>{text}</>;
+  const lower = text.toLowerCase();
+  const needle = q.toLowerCase();
+  // A few letters change length when lowercased (İ → i̇); the offsets would
+  // then point at the wrong letters, so such a text is shown unmarked.
+  if (lower.length !== text.length) return <>{text}</>;
+  const parts: React.ReactNode[] = [];
+  let at = 0;
+  for (let i = lower.indexOf(needle); i !== -1; i = lower.indexOf(needle, at)) {
+    if (i > at) parts.push(text.slice(at, i));
+    parts.push(<mark key={i} className={className}>{text.slice(i, i + needle.length)}</mark>);
+    at = i + needle.length;
+  }
+  if (at < text.length) parts.push(text.slice(at));
+  return <>{parts}</>;
+}
+
 type Item = { key: string; icon: React.ReactNode; text: string; snippet?: string; meta?: string; run: () => void };
 type Group = { label: string; items: Item[] };
 
@@ -89,6 +118,7 @@ export function GlobalSearch({
   open,
   onClose,
   conversations,
+  recent = [],
   folders,
   onOpenConversation,
   onOpenDocument,
@@ -97,6 +127,8 @@ export function GlobalSearch({
   open: boolean;
   onClose: () => void;
   conversations: { id: string; title: string }[];
+  /** The newest chats, newest first: what an empty box offers. */
+  recent?: { id: string; title: string }[];
   folders: { id: string; name: string }[];
   onOpenConversation: (id: string) => void;
   onOpenDocument: (id: string) => void;
@@ -154,7 +186,25 @@ export function GlobalSearch({
 
   const groups: Group[] | null = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return null;
+    // An empty box offers the newest chats, so the common case — going back
+    // to something from today — is Ctrl+K, arrow, Enter.
+    if (!q)
+      return recent.length
+        ? [
+            {
+              label: 'Recent chats',
+              items: recent.map((c) => ({
+                key: c.id,
+                icon: <ChatRegular fontSize={16} />,
+                text: c.title,
+                run: () => {
+                  onOpenConversation(c.id);
+                  close();
+                },
+              })),
+            },
+          ]
+        : null;
     const has = (s: string | undefined) => !!s && s.toLowerCase().includes(q);
     return [
       {
@@ -241,7 +291,7 @@ export function GlobalSearch({
       },
     ].filter((g) => g.items.length > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, conversations, folders, assets, documents, memories, content]);
+  }, [query, conversations, recent, folders, assets, documents, memories, content]);
 
   const flat = useMemo(() => (groups ?? []).flatMap((g) => g.items), [groups]);
   const activeItem = flat[Math.min(active, flat.length - 1)];
@@ -308,11 +358,11 @@ export function GlobalSearch({
                           {item.icon}
                           <span className={styles.rowBody}>
                             <Text className={styles.rowText} dir="auto">
-                              {item.text}
+                              <Marked text={item.text} query={query} className={styles.mark} />
                             </Text>
                             {item.snippet && (
                               <span className={styles.rowSnippet} dir="auto">
-                                {item.snippet}
+                                <Marked text={item.snippet} query={query} className={styles.mark} />
                               </span>
                             )}
                           </span>
