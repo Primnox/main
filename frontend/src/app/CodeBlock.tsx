@@ -1,8 +1,14 @@
 import { useState } from 'react';
 import { Highlight, Prism, type PrismTheme } from 'prism-react-renderer';
 import { Button, Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { Checkmark20Regular, Copy20Regular } from '@fluentui/react-icons';
+import { Checkmark20Regular, ChevronDown16Regular, ChevronUp16Regular, Copy20Regular } from '@fluentui/react-icons';
 import { LANGUAGE_ALIASES } from '../lib/prism-languages';
+
+/* Blocks longer than FOLD_AT lines open folded, showing that many lines.
+   Folded height equals the threshold on purpose: a block streaming in grows
+   to it and then stops, rather than shrinking the moment it crosses over. */
+export const FOLD_AT = 24;
+const FOLD_TO = FOLD_AT;
 
 const useStyles = makeStyles({
   // The reference renders code as a titled panel with a Copy affordance and a
@@ -11,8 +17,12 @@ const useStyles = makeStyles({
     margin: `${tokens.spacingVerticalM} 0`,
     borderRadius: tokens.borderRadiusXLarge,
     border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground3,
+    // One plane up from the canvas the transcript sits on (Background3), so
+    // the block separates by surface, as DESIGN.md's planes do, not by its
+    // hairline alone. The bar is one plane further up.
+    backgroundColor: tokens.colorNeutralBackground2,
     overflow: 'hidden',
+    position: 'relative',
   },
   bar: {
     display: 'flex',
@@ -20,7 +30,7 @@ const useStyles = makeStyles({
     gap: tokens.spacingHorizontalS,
     padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS} ${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`,
     borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground2,
+    backgroundColor: tokens.colorNeutralBackground1,
   },
   lang: { flex: 1, color: tokens.colorNeutralForeground3, textTransform: 'lowercase' },
   pre: {
@@ -44,6 +54,22 @@ const useStyles = makeStyles({
   },
   content: { display: 'table-cell', paddingRight: tokens.spacingHorizontalL, whiteSpace: 'pre' },
   contentNoGutter: { paddingLeft: tokens.spacingHorizontalM },
+  /* A long block is cut to its first lines with a fade, so a 300-line file
+     doesn't bury the reply around it. The fade is the block's own surface. */
+  folded: { maxHeight: `calc(${FOLD_TO} * ${tokens.lineHeightBase300} + 2 * ${tokens.spacingVerticalM})`, overflowY: 'hidden' },
+  fade: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+    height: '72px',
+    paddingBottom: tokens.spacingVerticalS,
+    backgroundImage: `linear-gradient(to bottom, transparent, ${tokens.colorNeutralBackground2} 70%)`,
+  },
+  unfold: { display: 'flex', justifyContent: 'center', padding: `${tokens.spacingVerticalXS} 0 ${tokens.spacingVerticalS}` },
 });
 
 /* Token colours from the Fluent palette, as CSS variables, so the same theme
@@ -72,6 +98,10 @@ const THEME: PrismTheme = {
 export function CodeBlock({ language, code }: { language: string; code: string }) {
   const styles = useStyles();
   const [copied, setCopied] = useState(false);
+  const lineCount = code.split('\n').length;
+  const foldable = lineCount > FOLD_AT;
+  const [open, setOpen] = useState(false);
+  const folded = foldable && !open;
   const requested = language.toLowerCase();
   const grammar = LANGUAGE_ALIASES[requested] ?? requested;
   const known = !!grammar && !!Prism.languages[grammar];
@@ -105,7 +135,7 @@ export function CodeBlock({ language, code }: { language: string; code: string }
         {({ tokens: lines, getLineProps, getTokenProps }) => {
           const numbered = lines.length > 1;
           return (
-            <pre className={styles.pre}>
+            <pre className={mergeClasses(styles.pre, folded && styles.folded)}>
               <code>
                 {lines.map((line, i) => {
                   const { className: _lineClass, ...lineProps } = getLineProps({ line });
@@ -130,6 +160,21 @@ export function CodeBlock({ language, code }: { language: string; code: string }
           );
         }}
       </Highlight>
+      {folded ? (
+        <div className={styles.fade}>
+          <Button size="small" appearance="secondary" shape="circular" icon={<ChevronDown16Regular />} onClick={() => setOpen(true)}>
+            Show all {lineCount} lines
+          </Button>
+        </div>
+      ) : (
+        foldable && (
+          <div className={styles.unfold}>
+            <Button size="small" appearance="subtle" icon={<ChevronUp16Regular />} onClick={() => setOpen(false)}>
+              Show less
+            </Button>
+          </div>
+        )
+      )}
     </div>
   );
 }
