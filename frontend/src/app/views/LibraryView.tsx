@@ -16,6 +16,7 @@ import {
   Tooltip,
   createTableColumn,
   makeStyles,
+  mergeClasses,
   tokens,
   type TableColumnDefinition,
   type TableColumnId,
@@ -26,6 +27,7 @@ import { api, type AssetRow, errorText } from '../../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fileIcon } from '../fileIcons';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
+import { useElementWidth } from '../useWidth';
 
 const FILTERS = ['All', 'Documents', 'Images', 'Code', 'Others'] as const;
 type Filter = 'All' | FileCategory;
@@ -47,6 +49,7 @@ const useStyles = makeStyles({
   colKind: { flexGrow: 0, flexShrink: 0, flexBasis: '120px' },
   colSize: { flexGrow: 0, flexShrink: 0, flexBasis: '96px' },
   colCreated: { flexGrow: 0, flexShrink: 0, flexBasis: '132px' },
+  colHidden: { display: 'none' },
   colActions: { flexGrow: 0, flexShrink: 0, flexBasis: '84px', justifyContent: 'flex-end' },
   row: { cursor: 'pointer' },
   actions: { display: 'flex', gap: tokens.spacingHorizontalXXS },
@@ -54,6 +57,13 @@ const useStyles = makeStyles({
   message: { marginTop: tokens.spacingVerticalM },
   loading: { padding: tokens.spacingVerticalXXL, display: 'flex', justifyContent: 'center' },
 });
+
+/* Name (220) + Kind + Size + Added + actions is 652px. Below this the table
+   ran off a phone-width window, taking the download and delete buttons with
+   it, so Kind and Added give way: the name's icon and the preview still say
+   what a file is. */
+const FILES_FULL_MIN = 560;
+const COMPACT_HIDES = new Set(['kind', 'created']);
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
@@ -76,6 +86,8 @@ export function LibraryView() {
   const [reprocessing, setReprocessing] = useState(false);
   const [preview, setPreview] = useState<PreviewTarget | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const widthRef = useRef<HTMLDivElement>(null);
+  const compact = useElementWidth(widthRef) < FILES_FULL_MIN;
 
   const load = useCallback(async () => {
     try {
@@ -152,7 +164,9 @@ export function LibraryView() {
     created: styles.colCreated,
     actions: styles.colActions,
   };
-  const colClass = (id: TableColumnId): string | undefined => colClasses[String(id)];
+  // Hidden rather than dropped, so the newest-first sort on Added still holds.
+  const colClass = (id: TableColumnId): string | undefined =>
+    mergeClasses(colClasses[String(id)], compact && COMPACT_HIDES.has(String(id)) && styles.colHidden) || undefined;
 
   const columns: TableColumnDefinition<AssetRow>[] = useMemo(
     () => [
@@ -214,6 +228,7 @@ export function LibraryView() {
     [styles],
   );
 
+
   const files = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (assets ?? []).filter(
@@ -255,6 +270,8 @@ export function LibraryView() {
 
   return (
     <Page>
+      {/* Measures the column, which is always here; the table is not. */}
+      <div ref={widthRef} aria-hidden="true" />
       <PageHeader
         title="Files"
         meta={assets && assets.length > 0 ? `${assets.length} ${assets.length === 1 ? 'file' : 'files'}` : undefined}
