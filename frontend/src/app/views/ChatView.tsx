@@ -26,6 +26,7 @@ import { ComposerActions } from '../ComposerActions';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fileIcon } from '../fileIcons';
 import { MarkdownMessage } from '../MarkdownMessage';
+import { lastPrompt, wantsRecall } from '../promptRecall';
 import { extractOutline, hasStructure } from '@primnox/ui';
 import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPalette';
 import { ContextPanel } from '../ContextPanel';
@@ -1042,6 +1043,19 @@ export function ChatView({
                 setDraft('');
                 return;
               }
+            }
+            if (wantsRecall(e, draft)) {
+              const last = lastPrompt(state.turns.map((t) => t.userText));
+              if (last) {
+                e.preventDefault();
+                setDraft(last);
+                // Caret to the end, after React has put the text in.
+                requestAnimationFrame(() => {
+                  const el = inputRef.current;
+                  if (el) el.selectionStart = el.selectionEnd = el.value.length;
+                });
+              }
+              return;
             }
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();

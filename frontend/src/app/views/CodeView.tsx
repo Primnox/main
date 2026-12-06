@@ -73,8 +73,9 @@ import {
   useGitStatus,
   type ChangesTab,
 } from '../code/CodeParts';
-import { CodeComposer, type ComposerHandle } from '../code/CodeComposer';
+import { COMMANDS, CodeComposer, type ComposerHandle } from '../code/CodeComposer';
 import { startIdeas } from '../code/startIdeas';
+import { lastPrompt } from '../promptRecall';
 import { StartScreen } from '../code/StartScreen';
 import { XtermPane } from '../code/XtermPane';
 import {
@@ -1447,6 +1448,10 @@ function Session({
             handle={composer}
             value={draft}
             onChange={setDraft}
+            lastPrompt={lastPrompt(
+              turns.map((t) => t.userText),
+              [CONTINUE_PROMPT, COMPACT_PROMPT, ...COMMANDS.map((c) => c.prompt ?? '').filter(Boolean)],
+            )}
             onSend={send}
             onCommand={command}
             running={!!running}

@@ -366,3 +366,33 @@ describe('waiting for the local model', () => {
     expect(screen.queryByText(/Waiting for the local model/)).not.toBeInTheDocument();
   });
 });
+
+describe('Up recalls the last message (tracker 3.9)', () => {
+  const box = () => screen.getByRole('textbox', { name: 'Message' }) as HTMLTextAreaElement;
+
+  it('brings back the newest message in an empty box', () => {
+    renderChat(chatState([turn('t1', { status: 'completed', userText: 'first' }), turn('t2', { status: 'completed', userText: 'second one' })]));
+    fireEvent.keyDown(box(), { key: 'ArrowUp' });
+    expect(box().value).toBe('second one');
+  });
+
+  it('leaves typed text alone: Up moves the caret there', () => {
+    renderChat(chatState([turn('t1', { status: 'completed', userText: 'first' })]));
+    fireEvent.change(box(), { target: { value: 'half typed' } });
+    fireEvent.keyDown(box(), { key: 'ArrowUp' });
+    expect(box().value).toBe('half typed');
+  });
+
+  it('does nothing with modifiers, or in a new chat with nothing sent', () => {
+    renderChat(chatState([turn('t1', { status: 'completed', userText: 'first' })]));
+    fireEvent.keyDown(box(), { key: 'ArrowUp', shiftKey: true });
+    fireEvent.keyDown(box(), { key: 'ArrowUp', ctrlKey: true });
+    expect(box().value).toBe('');
+  });
+
+  it('skips a blank message and finds the one before it', () => {
+    renderChat(chatState([turn('t1', { status: 'completed', userText: 'real' }), turn('t2', { status: 'completed', userText: '   ' })]));
+    fireEvent.keyDown(box(), { key: 'ArrowUp' });
+    expect(box().value).toBe('real');
+  });
+});

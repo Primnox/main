@@ -1,3 +1,4 @@
+import { wantsRecall } from '../promptRecall';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Button,
@@ -237,6 +238,7 @@ export function CodeComposer({
   sessionId,
   value,
   onChange,
+  lastPrompt,
   onSend,
   onCommand,
   running = false,
@@ -257,6 +259,8 @@ export function CodeComposer({
   sessionId: string | null;
   value: string;
   onChange: (v: string) => void;
+  /** The last message sent in this session, brought back by Up in an empty box. */
+  lastPrompt?: string | null;
   /** Resolves false when nothing was sent (attachments are then kept). */
   onSend: (text: string, assetIds: string[]) => Promise<boolean | void> | boolean | void;
   onCommand?: (action: string) => void;
@@ -430,6 +434,15 @@ export function CodeComposer({
         setDismissed(tokenKey);
         return;
       }
+    }
+    if (wantsRecall(e, value) && lastPrompt) {
+      e.preventDefault();
+      onChange(lastPrompt);
+      const el = e.currentTarget;
+      requestAnimationFrame(() => {
+        el.selectionStart = el.selectionEnd = el.value.length;
+      });
+      return;
     }
     if (e.key === 'Tab' && e.shiftKey) {
       e.preventDefault();
