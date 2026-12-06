@@ -79,7 +79,7 @@ import { COMMANDS, CodeComposer, type ComposerHandle } from '../code/CodeCompose
 import { startIdeas } from '../code/startIdeas';
 import { markdownFileName, sessionMarkdown } from '../code/sessionMarkdown';
 import { useTranscriptJumps } from '../transcriptJump';
-import { isMac } from '../shortcuts';
+import { isMac, keyHint } from '../shortcuts';
 import { lastPrompt } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
 import { StartScreen } from '../code/StartScreen';
@@ -1246,10 +1246,10 @@ function Session({
               compact={narrow}
               onOpen={() => openChanges('session')}
             />
-            <Tooltip content="Find a file (Ctrl+P)" relationship="label">
+            <Tooltip content={`Find a file (${keyHint(['Ctrl', 'P'])})`} relationship="label">
               <Button appearance="subtle" size="small" icon={<DocumentSearch16Regular />} onClick={() => setQuickOpen(true)} />
             </Tooltip>
-            <Tooltip content="Terminal (Ctrl+`)" relationship="label">
+            <Tooltip content={`Terminal (${keyHint(['Ctrl', '`'])})`} relationship="label">
               <ToggleButton
                 appearance="subtle"
                 size="small"

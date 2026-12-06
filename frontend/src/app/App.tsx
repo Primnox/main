@@ -491,6 +491,10 @@ function Shell() {
         setSettingsOpen(false);
         navigate('memory');
       }}
+      onShortcuts={() => {
+        setRailOverlay(false);
+        setShortcutsOpen(true);
+      }}
     >
       <RecentsPanel
         chat={chat}

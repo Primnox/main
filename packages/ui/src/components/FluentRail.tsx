@@ -29,6 +29,7 @@ import {
   Code24Regular,
   PanelLeftContract20Regular,
   PanelLeftExpand20Regular,
+  KeyboardRegular,
   Search24Regular,
   SettingsRegular,
   bundleIcon,
@@ -193,8 +194,8 @@ const SELECTED = '.fui-NavItem[aria-current="page"]';
    the way each platform writes them. */
 const ON_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const KEYS = ON_MAC
-  ? { newChat: '⇧⌘O', search: '⌘K', aria: { newChat: 'Meta+Shift+O', search: 'Meta+K' } }
-  : { newChat: 'Ctrl+Shift+O', search: 'Ctrl+K', aria: { newChat: 'Control+Shift+O', search: 'Control+K' } };
+  ? { newChat: '⇧⌘O', search: '⌘K', shortcuts: '⌘/', aria: { newChat: 'Meta+Shift+O', search: 'Meta+K', shortcuts: 'Meta+/' } }
+  : { newChat: 'Ctrl+Shift+O', search: 'Ctrl+K', shortcuts: 'Ctrl+/', aria: { newChat: 'Control+Shift+O', search: 'Control+K', shortcuts: 'Control+/' } };
 
 export function FluentRail({
   activeView,
@@ -205,6 +206,7 @@ export function FluentRail({
   connected,
   onSettings,
   onMemory,
+  onShortcuts,
   collapsed = false,
   onToggleCollapsed,
   headerActions,
@@ -219,6 +221,8 @@ export function FluentRail({
   onSettings: () => void;
   /** What Primnox remembers about you: in the account menu, not the rail. */
   onMemory?: () => void;
+  /** The keyboard shortcuts list, also in the account menu (tracker 6.3). */
+  onShortcuts?: () => void;
   /** Icon-only rail. The destinations stay reachable; the chat list hides. */
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
@@ -245,6 +249,16 @@ export function FluentRail({
           <MenuItem icon={<SettingsRegular />} onClick={onSettings}>
             Settings
           </MenuItem>
+          {onShortcuts && (
+            <MenuItem
+              icon={<KeyboardRegular />}
+              onClick={onShortcuts}
+              secondaryContent={KEYS.shortcuts}
+              aria-keyshortcuts={KEYS.aria.shortcuts}
+            >
+              Keyboard shortcuts
+            </MenuItem>
+          )}
         </MenuList>
       </MenuPopover>
     </Menu>

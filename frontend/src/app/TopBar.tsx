@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { keyHint } from './shortcuts';
 import {
   Button,
   Dialog,
@@ -194,7 +195,7 @@ export function TopBar({
       <div className={styles.spacer} />
 
       {!home && (
-        <Tooltip content="Search (Ctrl+K)" relationship="label">
+        <Tooltip content={`Search (${keyHint(['Ctrl', 'K'])})`} relationship="label">
           <Button appearance="subtle" size="large" icon={<Search20Regular />} onClick={onOpenSearch} aria-label="Search" />
         </Tooltip>
       )}

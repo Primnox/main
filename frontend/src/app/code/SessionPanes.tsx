@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { keyHint } from '../shortcuts';
 import {
   Body1,
   Body1Strong,
@@ -359,7 +360,7 @@ export function TerminalPane({
         <Tooltip content="Clear" relationship="label">
           <Button appearance="subtle" size="small" icon={<Delete16Regular />} onClick={() => setEntries([])} disabled={!entries.length} />
         </Tooltip>
-        <Tooltip content="Close (Ctrl+`)" relationship="label">
+        <Tooltip content={`Close (${keyHint(['Ctrl', '`'])})`} relationship="label">
           <Button appearance="subtle" size="small" icon={<Dismiss20Regular />} onClick={onClose} />
         </Tooltip>
       </div>

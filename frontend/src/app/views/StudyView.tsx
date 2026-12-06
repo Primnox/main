@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { keyHint } from '../shortcuts';
 import type { CSSProperties, ReactNode } from 'react';
 import { Button, makeStyles, Tooltip } from '@fluentui/react-components';
 import { Search20Regular } from '@fluentui/react-icons';
@@ -375,7 +376,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, incognito = false, st
         {/* The same search as the app's top bar: an icon, not a wide field
             (the calm pass of 2026-11-25 took the field out everywhere else). */}
         {chip}
-        <Tooltip content="Search (Ctrl+K)" relationship="label">
+        <Tooltip content={`Search (${keyHint(['Ctrl', 'K'])})`} relationship="label">
           <Button appearance="subtle" size="large" icon={<Search20Regular />} onClick={() => searchRef.current?.()} aria-keyshortcuts="Control+K" />
         </Tooltip>
       </div>

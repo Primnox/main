@@ -62,6 +62,12 @@ export function keysFor(keys: string[], mac = isMac()): string[] {
   return mac ? keys.map((k) => MAC[k] ?? k) : keys;
 }
 
+/** A combination as one hint for a tooltip or menu: "Ctrl+P" here, "⌘P" on
+ *  a Mac (Mac writes them run together). */
+export function keyHint(keys: string[], mac = isMac()): string {
+  return keysFor(keys, mac).join(mac ? '' : '+');
+}
+
 /** The shortcuts whose words or keys contain the query. */
 export function filterShortcuts(q: string, groups = SHORTCUTS): ShortcutGroup[] {
   const needle = q.trim().toLowerCase();

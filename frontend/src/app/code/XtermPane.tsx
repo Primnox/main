@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { keyHint } from '../shortcuts';
 import { Body1Strong, Button, Caption1, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
 import { ArrowClockwise16Regular, Dismiss20Regular, Send16Regular } from '@fluentui/react-icons';
 import { Terminal } from '@xterm/xterm';
@@ -205,7 +206,7 @@ export function XtermPane({
         <Tooltip content="Restart the terminal" relationship="label">
           <Button appearance="subtle" size="small" icon={<ArrowClockwise16Regular />} onClick={restart} disabled={status === 'error'} />
         </Tooltip>
-        <Tooltip content="Hide (Ctrl+`). It keeps running." relationship="label">
+        <Tooltip content={`Hide (${keyHint(['Ctrl', '`'])}). It keeps running.`} relationship="label">
           <Button appearance="subtle" size="small" icon={<Dismiss20Regular />} onClick={onClose} />
         </Tooltip>
       </div>
