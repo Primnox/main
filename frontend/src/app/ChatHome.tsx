@@ -198,9 +198,11 @@ export function ChatHome({
               {/* What the backend guarantees (chat/ephemeral.py, CRS §11.2):
                   held in memory only, never written to disk, and memory is
                   read but never written. */}
-              <Body1 className={mergeClasses('pnx-flow', styles.incogNote)}>
-                Nothing here is saved or remembered. The chat ends when you leave it or Primnox restarts.
-              </Body1>
+              <div className="pnx-flow">
+                <Body1 className={styles.incogNote}>
+                  Nothing here is saved or remembered. The chat ends when you leave it or Primnox restarts.
+                </Body1>
+              </div>
             </>
           ) : (
             <>
