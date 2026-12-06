@@ -24,7 +24,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { CODE_MOOD_LABEL, CodeReadLoader, GooSpinner, QueuedLoader, SkeletonRows, ThinkLoader, ToolOrbit, codeMoodFor } from '@primnox/ui';
+import { CODE_MOOD_LABEL, CodeReadLoader, GooSpinner, QuestionPrompt, QueuedLoader, SkeletonRows, ThinkLoader, ToolOrbit, codeMoodFor } from '@primnox/ui';
 import {
   Add20Regular,
   Archive16Regular,
@@ -61,7 +61,7 @@ import {
 } from '@fluentui/react-icons';
 import { api, type CodeMode, type CodeSessionRow } from '../../lib/crs';
 import { codeError } from '../code/errors';
-import { foldExploration, isFinal, latestContext, readingFacts, type CodeTurn, type Item, type PermissionItem, type QuestionItem, type ToolItem } from '../code/codeFold';
+import { foldExploration, isFinal, latestContext, readingFacts, type CodeTurn, type Item, type PermissionItem, type ToolItem } from '../code/codeFold';
 import { useCodeSession, useCodeSessions } from '../code/useCode';
 import {
   ChangesButton,
@@ -1399,7 +1399,7 @@ function TurnBlock({
   onContinue,
 }: {
   turn: CodeTurn;
-  onAnswer: (jobId: string, choice: string) => Promise<unknown>;
+  onAnswer: (jobId: string, choice: string, text?: string) => Promise<unknown>;
   onRetry: () => void;
   onComment: (path: string, line: string, note: string) => void;
   onOpenFile: (path: string, line?: number) => void;
@@ -1516,7 +1516,7 @@ function ItemView({
   item: Item;
   last: boolean;
   live: boolean;
-  onAnswer: (jobId: string, choice: string) => Promise<unknown>;
+  onAnswer: (jobId: string, choice: string, text?: string) => Promise<unknown>;
   onComment: (path: string, line: string, note: string) => void;
   onOpenFile: (path: string, line?: number) => void;
 }) {
@@ -1542,7 +1542,7 @@ function ItemView({
     case 'permission':
       return <PermissionCard item={item} onAnswer={onAnswer} />;
     case 'question':
-      return <QuestionCard item={item} onAnswer={onAnswer} />;
+      return <QuestionPrompt question={item} onAnswer={onAnswer} />;
     case 'notice':
       return (
         <Caption1 className={styles.notice}>
@@ -1848,38 +1848,3 @@ export function PermissionCard({ item, onAnswer }: { item: PermissionItem; onAns
   );
 }
 
-function QuestionCard({ item, onAnswer }: { item: QuestionItem; onAnswer: (id: string, choice: string) => Promise<unknown> }) {
-  const styles = useStyles();
-  const [busy, setBusy] = useState(false);
-  if (item.answered) {
-    const label = item.options.find((o) => o.id === item.answered)?.label ?? 'Skipped';
-    return (
-      <Caption1 className={styles.resolved}>
-        <CheckmarkCircle16Filled className={styles.ok} /> {item.question} · {label}
-      </Caption1>
-    );
-  }
-  const answer = async (choice: string) => {
-    setBusy(true);
-    try {
-      await onAnswer(item.id, choice);
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <div className={styles.card} role="group" aria-label="Question">
-      <Body1Strong>{item.question}</Body1Strong>
-      <div className={styles.cardActions}>
-        {item.options.map((o) => (
-          <Button key={o.id} disabled={busy} onClick={() => answer(o.id)} title={o.description}>
-            {o.label}
-          </Button>
-        ))}
-        <Button appearance="subtle" disabled={busy} onClick={() => answer('none')}>
-          Skip
-        </Button>
-      </div>
-    </div>
-  );
-}

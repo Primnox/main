@@ -92,8 +92,10 @@ export type PermissionRequest = {
 export type UserQuestion = {
   id: string;
   question: string;
-  options: { id: string; label: string }[];
+  options: { id: string; label: string; description?: string }[];
   answered: string | null;
+  /** What the person typed, when they answered in their own words (`__text__`). */
+  answeredText?: string | null;
 };
 
 /* Desktop tools, whose calls are rendered by ComputerBlock's timeline rather

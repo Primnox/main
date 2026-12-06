@@ -14,7 +14,7 @@ import time
 import pytest
 
 from primnox2.tools import builtins
-from primnox2.tools.permissions import (ANSWER_TIMEOUT, ANSWER_UNCLEAR, broker)
+from primnox2.tools.permissions import (ANSWER_TEXT, ANSWER_TIMEOUT, ANSWER_UNCLEAR, broker)
 from primnox2.tools.registry import ToolContext, get, tool_names
 
 
@@ -142,3 +142,76 @@ def test_auto_approve_never_answers_a_question(monkeypatch):
     assert r["summary"] == "no answer", (
         "auto-approve answered a question on the user's behalf: "
         f"{r['output']!r}")
+
+
+# ── an answer in the person's own words ──────────────────────────────────────
+# The options are the model's guess at the alternatives. When the right answer
+# is none of them, "None of these" alone sends the model back to guess again;
+# the person can say what they meant instead.
+
+def _answer_with_text(text, timeout=5.0) -> threading.Thread:
+    def run():
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            ids = broker.pending_ids()
+            if ids:
+                broker.resolve(ids[0], ANSWER_TEXT, text=text)
+                return
+            time.sleep(0.02)
+    t = threading.Thread(target=run, daemon=True)
+    t.start()
+    return t
+
+
+def test_a_typed_answer_reaches_the_model_in_the_persons_words():
+    t = _answer_with_text("  the staging database, not prod  ")
+    r = builtins._ask_user({"question": "Which database?", "options": ["prod", "dev"]}, _ctx())
+    t.join()
+    assert r["status"] == "success"
+    assert "the staging database, not prod" in r["output"]
+    assert "own words" in r["output"]
+
+
+def test_an_empty_typed_answer_is_not_an_answer():
+    """Blank text must not be reported as something the person said."""
+    t = _answer_with_text("   ")
+    r = builtins._ask_user({"question": "Which database?", "options": ["prod", "dev"]}, _ctx())
+    t.join()
+    assert r["summary"] == "none of these"
+
+
+def test_a_typed_answer_is_kept_to_a_sane_length():
+    t = _answer_with_text("x" * 10_000)
+    r = builtins._ask_user({"question": "Which?", "options": ["a", "b"]}, _ctx())
+    t.join()
+    assert len(r["output"]) < 2_500
+
+
+def test_text_never_turns_a_permission_into_an_allow():
+    """Only questions take words: a permission given text is still denied."""
+    from primnox2.tools.permissions import DENY, _Pending
+    p = _Pending(None, request_id="perm1", options=[{"id": "allow_once"}], kind="permission")
+    broker._pending["perm1"] = p
+    try:
+        broker.resolve("perm1", ANSWER_TEXT, text="yes go ahead")
+        assert p.choice == DENY
+    finally:
+        broker._pending.pop("perm1", None)
+
+
+def test_the_typed_answer_is_announced_with_the_resolution():
+    """So the card can show what was said, after a reload as well."""
+    from primnox2.chat import turns
+    from primnox2.kernel.events import bus
+    seen = []
+    sid = bus.subscribe(lambda e: seen.append(e) if e.get("kind") == "question.resolved" else None)
+    cid = turns.create_conversation()["id"]
+    try:
+        t = _answer_with_text("the blue one")
+        builtins._ask_user({"question": "Which?", "options": ["red", "green"]},
+                           ToolContext(conversation_id=cid, turn_id=None))
+        t.join()
+    finally:
+        bus.unsubscribe(sid)
+    assert seen and seen[-1]["payload"] == {"job_id": seen[-1]["payload"]["job_id"],
+                                            "choice": ANSWER_TEXT, "text": "the blue one"}

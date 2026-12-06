@@ -33,6 +33,11 @@ ALLOW_ALWAYS = "allow_always"
 # Collapsing them would have the model report "you chose X" for all three.
 ANSWER_TIMEOUT, ANSWER_UNCLEAR, ANSWER_CANCELLED = (
     "__timeout__", "__unclear__", "__cancelled__")
+# The person answered in their own words instead of picking an option. The
+# words travel beside the choice (`resolve(..., text=)`), never inside it, so no
+# typed text can ever be mistaken for an option id or a permission.
+ANSWER_TEXT = "__text__"
+ANSWER_TEXT_MAX = 2000
 
 # How much is approved without asking.
 #
@@ -75,7 +80,7 @@ DEFAULT_TIMEOUT_S = 600
 
 class _Pending:
     __slots__ = ("event", "choice", "turn_id", "created_at",
-                 "request_id", "action", "detail", "options", "kind")
+                 "request_id", "action", "detail", "options", "kind", "text")
 
     def __init__(self, turn_id: str | None, *, request_id: str = "",
                  action: str = "", detail: str = "",
@@ -88,6 +93,7 @@ class _Pending:
         self.kind = kind
         self.event = threading.Event()
         self.choice: str | None = None
+        self.text: str | None = None
         self.turn_id = turn_id
         self.created_at = time.time()
         # Kept so the question can be handed to a client that arrives after it
@@ -103,6 +109,9 @@ class PermissionBroker:
         self._pending: dict[str, _Pending] = {}
         self._granted_for_turn: dict[tuple[str, str], bool] = {}
         self._lock = threading.RLock()
+        # Words of questions answered in the person's own words, until the
+        # asking tool reads them (once). Request ids are never reused.
+        self.last_text: dict[str, str] = {}
 
     def request(
         self,
@@ -266,7 +275,7 @@ class PermissionBroker:
         bus.emit("permission.resolved", {"job_id": request_id, "choice": choice},
                  conversation_id=conversation_id, turn_id=turn_id)
 
-    def resolve(self, request_id: str, choice: str) -> bool:
+    def resolve(self, request_id: str, choice: str, *, text: str | None = None) -> bool:
         with self._lock:
             pending = self._pending.get(request_id)
         if pending is None:
@@ -279,7 +288,11 @@ class PermissionBroker:
             # question resolved with a value nobody offered would put words in
             # the user's mouth, which is the thing this feature exists to stop.
             valid = {o["id"] for o in pending.options}
-            pending.choice = choice if choice in valid else ANSWER_UNCLEAR
+            words = " ".join((text or "").split())[:ANSWER_TEXT_MAX]
+            if choice == ANSWER_TEXT and words:
+                pending.choice, pending.text = ANSWER_TEXT, words
+            else:
+                pending.choice = choice if choice in valid else ANSWER_UNCLEAR
         else:
             offered = {o["id"] for o in pending.options}
             pending.choice = (choice if choice in (ALLOW_ONCE, ALLOW_TURN, DENY)
@@ -343,7 +356,10 @@ class PermissionBroker:
             self._pending.pop(request_id, None)
 
         if conversation_id:
-            bus.emit("question.resolved", {"job_id": request_id, "choice": choice},
+            resolved = {"job_id": request_id, "choice": choice}
+            if choice == ANSWER_TEXT:
+                resolved["text"] = pending.text
+            bus.emit("question.resolved", resolved,
                      conversation_id=conversation_id, turn_id=turn_id)
 
         if turn_id and prior and prior not in turns.TERMINAL:
@@ -351,7 +367,13 @@ class PermissionBroker:
                 turns.set_status(turn_id, prior)
             except ValueError:
                 pass
+        if choice == ANSWER_TEXT and pending.text:
+            self.last_text[request_id] = pending.text
         return choice
+
+    def answer_text(self, request_id: str) -> str | None:
+        """The words of a question answered with ANSWER_TEXT, read once."""
+        return self.last_text.pop(request_id, None)
 
     def cancel_for_turn(self, turn_id: str) -> int:
         """Deny every question belonging to a turn that is being cancelled."""

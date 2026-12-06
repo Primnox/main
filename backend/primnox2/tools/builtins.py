@@ -934,8 +934,8 @@ def _ask_user(args: dict, ctx: ToolContext) -> dict:
     ambiguity to become explicit.
     """
     from ..ids import new_id
-    from .permissions import (ANSWER_CANCELLED, ANSWER_TIMEOUT, ANSWER_UNCLEAR,
-                              broker)
+    from .permissions import (ANSWER_CANCELLED, ANSWER_TEXT, ANSWER_TIMEOUT,
+                              ANSWER_UNCLEAR, broker)
 
     question = (args.get("question") or "").strip()
     if not question:
@@ -957,8 +957,9 @@ def _ask_user(args: dict, ctx: ToolContext) -> dict:
     # with no way to say "none of these" forces a wrong answer into the record.
     options.append({"id": ANSWER_UNCLEAR, "label": "None of these"})
 
+    request_id = new_id("ask")
     choice = broker.ask(
-        request_id=new_id("ask"), question=question, options=options,
+        request_id=request_id, question=question, options=options,
         turn_id=ctx.turn_id, conversation_id=ctx.conversation_id,
         should_cancel=ctx.should_cancel,
     )
@@ -969,7 +970,16 @@ def _ask_user(args: dict, ctx: ToolContext) -> dict:
     if choice == ANSWER_TIMEOUT:
         return {"status": "error", "summary": "no answer",
                 "output": _NO_ANSWER}
-    if choice == ANSWER_UNCLEAR:
+    if choice == ANSWER_TEXT:
+        words = broker.answer_text(request_id)
+        if words:
+            # Their words, quoted, and nothing added: the model reads what they
+            # said, not a paraphrase that could already be a guess.
+            return {"status": "success", "summary": "answered in their own words",
+                    "output": "None of the options fit. The user answered in their own "
+                              f"words: \"{words}\". Go by this; if it is still unclear, "
+                              "ask again rather than guess."}
+    if choice in (ANSWER_UNCLEAR, ANSWER_TEXT):
         return {"status": "success", "summary": "none of these",
                 "output": "The user rejected all the options. Do not pick one "
                           "anyway — ask a different question or say what is "

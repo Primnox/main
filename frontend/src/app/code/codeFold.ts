@@ -34,6 +34,7 @@ export type QuestionItem = {
   question: string;
   options: { id: string; label: string; description?: string }[];
   answered: string | null;
+  answeredText?: string | null;
 };
 export type Item =
   | { k: 'text'; text: string }
@@ -175,7 +176,7 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
       case 'question.resolved':
         return {
           ...t,
-          items: items.map((it) => (it.k === 'question' && it.id === p.job_id ? { ...it, answered: p.choice } : it)),
+          items: items.map((it) => (it.k === 'question' && it.id === p.job_id ? { ...it, answered: p.choice, answeredText: p.text ?? null } : it)),
         };
       case 'asset.ready': {
         const file = { id: p.asset_id, name: p.name ?? 'file', kind: p.kind ?? '' };

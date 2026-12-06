@@ -138,7 +138,7 @@ export function useCodeSession(id: string | null, onTurnSettled?: () => void) {
   );
   const cancel = useCallback((turnId: string) => api.cancel(turnId), []);
   const retry = useCallback((turnId: string) => api.retry(turnId), []);
-  const answer = useCallback((jobId: string, choice: string) => api.resolvePermission(jobId, choice), []);
+  const answer = useCallback((jobId: string, choice: string, text?: string) => api.resolvePermission(jobId, choice, text), []);
 
   return { state, loading, error, connected, send, cancel, retry, answer };
 }

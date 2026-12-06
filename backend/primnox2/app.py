@@ -1304,7 +1304,10 @@ async def resolve_permission(request_id: str, request: Request) -> dict:
     `awaiting_input` until this arrives (CRS §5.1)."""
     body = await _json(request)
     choice = body.get("choice", "deny")
-    return {"ok": broker.resolve(request_id, choice), "choice": choice}
+    # A question may be answered in words (`choice: "__text__"`, `text`); the
+    # broker takes words for questions only, never for a permission.
+    text = body.get("text") if isinstance(body.get("text"), str) else None
+    return {"ok": broker.resolve(request_id, choice, text=text), "choice": choice}
 
 
 # ── Computer-use benchmark ───────────────────────────────────────────────────

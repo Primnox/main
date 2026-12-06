@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import {
   Accordion,
   AccordionHeader,
@@ -184,62 +184,233 @@ export function PermissionPrompt({
  *
  * Choosing answers the question itself: the turn is parked on this job id,
  * and /permissions/{request_id} resolves a question as well as a permission
- * (the broker checks the option id against the question's own options). This
- * used to send the option's label as a new message instead — which queued
- * behind the very turn that was waiting, and the question timed out
- * unanswered ten minutes later.
+ * (the broker checks the option id against the question's own options).
+ *
+ * The options are the model's guess at the alternatives, so the card always
+ * lets the person answer in their own words (`__text__` + text) or say none
+ * of them fit. Each option is a whole row, numbered: 1–9 picks one while the
+ * card has focus, ↑/↓ move between them.
  */
+export const ANSWER_TEXT = '__text__';
+export const ANSWER_UNCLEAR = '__unclear__';
+const ENDED: Record<string, string> = {
+  [ANSWER_UNCLEAR]: 'None of these',
+  __timeout__: 'No answer in time',
+  __cancelled__: 'Stopped before an answer',
+  none: 'None of these',
+};
+
+const useAskStyles = makeStyles({
+  rows: { display: 'flex', flexDirection: 'column', gap: '6px', marginTop: tokens.spacingVerticalS },
+  row: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    width: '100%',
+    textAlign: 'left',
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+    borderRadius: tokens.borderRadiusLarge,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: 'color-mix(in srgb, var(--colorNeutralBackground1) 70%, transparent)',
+    color: tokens.colorNeutralForeground1,
+    cursor: 'pointer',
+    font: 'inherit',
+    transition: 'border-color 0.16s ease, background-color 0.16s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
+    ':hover': {
+      border: `${tokens.strokeWidthThin} solid color-mix(in srgb, var(--pnx-main, #8e95e1) 55%, transparent)`,
+      backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 10%, transparent)',
+      transform: 'translateX(2px)',
+    },
+    ':focus-visible': {
+      outline: `2px solid ${tokens.colorBrandStroke1}`,
+      outlineOffset: '1px',
+    },
+    ':disabled': { cursor: 'default', opacity: 0.6, transform: 'none' },
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none', ':hover': { transform: 'none' } },
+  },
+  picked: {
+    border: `${tokens.strokeWidthThin} solid var(--pnx-main, #8e95e1)`,
+    backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 16%, transparent)',
+  },
+  key: {
+    flexShrink: 0,
+    display: 'inline-grid',
+    placeItems: 'center',
+    width: '22px',
+    height: '22px',
+    borderRadius: '7px',
+    fontSize: tokens.fontSizeBase200,
+    fontWeight: tokens.fontWeightSemibold,
+    color: 'var(--pnx-light, #c2c4ef)',
+    backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 18%, transparent)',
+  },
+  rowText: { display: 'flex', flexDirection: 'column', minWidth: 0 },
+  rowHint: { color: tokens.colorNeutralForeground3 },
+  own: { display: 'flex', gap: tokens.spacingHorizontalS, marginTop: tokens.spacingVerticalS, alignItems: 'flex-end' },
+  ownInput: {
+    flex: 1,
+    minWidth: 0,
+    resize: 'none',
+    font: 'inherit',
+    fontSize: tokens.fontSizeBase300,
+    lineHeight: tokens.lineHeightBase300,
+    color: tokens.colorNeutralForeground1,
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+    borderRadius: tokens.borderRadiusLarge,
+    border: `${tokens.strokeWidthThin} dashed ${tokens.colorNeutralStroke1}`,
+    backgroundColor: 'transparent',
+    outline: 'none',
+    ':focus': { border: `${tokens.strokeWidthThin} solid var(--pnx-main, #8e95e1)` },
+  },
+  foot: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: tokens.spacingHorizontalS,
+    marginTop: tokens.spacingVerticalXS,
+    color: tokens.colorNeutralForeground3,
+  },
+  said: { display: 'flex', alignItems: 'baseline', gap: tokens.spacingHorizontalXS, color: tokens.colorNeutralForeground2 },
+});
+
 export function QuestionPrompt({
   question,
   onAnswer,
 }: {
   question: UserQuestion;
-  onAnswer: (questionId: string, optionId: string) => Promise<unknown>;
+  onAnswer: (questionId: string, optionId: string, text?: string) => Promise<unknown>;
 }) {
   const styles = useStyles();
+  const ask = useAskStyles();
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  const [own, setOwn] = useState('');
+  const card = useRef<HTMLDivElement>(null);
+  const choices = question.options.filter((o) => o.id !== ANSWER_UNCLEAR && o.id !== 'none');
 
-  const answer = async (optionId: string) => {
+  const answer = async (optionId: string, text?: string) => {
+    if (busy) return;
     setBusy(optionId);
     setFailed(null);
     try {
-      await onAnswer(question.id, optionId);
+      await (text === undefined ? onAnswer(question.id, optionId) : onAnswer(question.id, optionId, text));
     } catch (e) {
       setFailed(e instanceof Error ? e.message : 'Could not send that answer.');
     } finally {
       setBusy(null);
     }
   };
+  const sendOwn = () => {
+    const words = own.trim();
+    if (words) void answer(ANSWER_TEXT, words);
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    if (question.answered || busy) return;
+    const inText = (e.target as HTMLElement).tagName === 'TEXTAREA';
+    if (!inText && /^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const o = choices[Number(e.key) - 1];
+      if (o) {
+        e.preventDefault();
+        void answer(o.id);
+      }
+      return;
+    }
+    if (!inText && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      const rows = Array.from(card.current?.querySelectorAll<HTMLElement>('[data-ask-row], textarea') ?? []);
+      const at = rows.indexOf(document.activeElement as HTMLElement);
+      const next = rows[Math.max(0, Math.min(rows.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))];
+      if (next) {
+        e.preventDefault();
+        next.focus();
+      }
+    }
+  };
+
+  if (question.answered) {
+    const chosen = question.options.find((o) => o.id === question.answered)?.label;
+    return (
+      <div className={mergeClasses('pnx-ask', 'pnx-pop', styles.card)} role="group" aria-label="Answered question">
+        <div className={styles.cardHead}>
+          <QuestionCircleRegular />
+          <Body1Strong>{question.question}</Body1Strong>
+        </div>
+        <Caption1 className={ask.said}>
+          {question.answered === ANSWER_TEXT && question.answeredText ? (
+            <>You said · “{question.answeredText}”</>
+          ) : chosen && question.answered !== ANSWER_UNCLEAR ? (
+            <>You chose · {chosen}</>
+          ) : (
+            ENDED[question.answered] ?? `You chose · ${question.answered}`
+          )}
+        </Caption1>
+      </div>
+    );
+  }
 
   return (
-    <div className={mergeClasses('pnx-ask', styles.card)}>
-      {/* Y2: a drop resting on the card, hopping now and then — your turn, not "busy". */}
+    <div
+      ref={card}
+      className={mergeClasses('pnx-ask', styles.card)}
+      role="group"
+      aria-label={`Question: ${question.question}`}
+      onKeyDown={onKey}
+    >
+      {/* A drop resting on the card, hopping now and then: your turn, not "busy". */}
       {!busy && <WaitingPip />}
       <div className={styles.cardHead}>
         <QuestionCircleRegular />
         <Body1Strong>{question.question}</Body1Strong>
       </div>
-
-      {question.answered ? (
-        <Caption1 className={styles.resolved}>
-          You chose · {question.options.find((o) => o.id === question.answered)?.label ?? question.answered}
-        </Caption1>
-      ) : (
-        <>
-          <div className={styles.options}>
-            {question.options.map((o) => (
-              <Button key={o.id} appearance="secondary" disabled={busy !== null} onClick={() => answer(o.id)}>
-                {o.label}
-              </Button>
-            ))}
-          </div>
-          {failed && (
-            <MessageBar intent="error" layout="multiline" style={{ marginTop: tokens.spacingVerticalS }}>
-              <MessageBarBody>{failed}</MessageBarBody>
-            </MessageBar>
-          )}
-        </>
+      <div className={mergeClasses('pnx-flow', ask.rows)}>
+        {choices.map((o, i) => (
+          <button
+            key={o.id}
+            type="button"
+            data-ask-row=""
+            className={mergeClasses(ask.row, busy === o.id && ask.picked)}
+            disabled={busy !== null}
+            onClick={() => void answer(o.id)}
+            aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
+          >
+            {i < 9 && <span className={ask.key} aria-hidden>{i + 1}</span>}
+            <span className={ask.rowText}>
+              <Body1>{o.label}</Body1>
+              {o.description && <Caption1 className={ask.rowHint}>{o.description}</Caption1>}
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className={ask.own}>
+        <textarea
+          className={ask.ownInput}
+          rows={1}
+          value={own}
+          disabled={busy !== null}
+          placeholder="Or answer in your own words…"
+          aria-label="Answer in your own words"
+          onChange={(e) => setOwn(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              sendOwn();
+            }
+          }}
+        />
+        <Button appearance="primary" disabled={busy !== null || !own.trim()} onClick={sendOwn}>
+          Send
+        </Button>
+      </div>
+      <div className={ask.foot}>
+        <Caption1>{choices.length > 1 ? `Press 1–${Math.min(choices.length, 9)} to choose` : ''}</Caption1>
+        <Button appearance="subtle" size="small" disabled={busy !== null} onClick={() => void answer(ANSWER_UNCLEAR)}>
+          None of these
+        </Button>
+      </div>
+      {failed && (
+        <MessageBar intent="error" layout="multiline" style={{ marginTop: tokens.spacingVerticalS }}>
+          <MessageBarBody>{failed}</MessageBarBody>
+        </MessageBar>
       )}
     </div>
   );

@@ -414,7 +414,8 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
       return { ...s, turns: upsert(s.turns, id, t => ({
         ...t,
         questions: t.questions.map(q =>
-          q.id === e.payload.job_id ? { ...q, answered: e.payload.choice } : q),
+          q.id === e.payload.job_id
+            ? { ...q, answered: e.payload.choice, answeredText: e.payload.text ?? null } : q),
       })) };
 
     default:
@@ -1218,10 +1219,11 @@ export const api = {
   codeEvents: (id: string): Promise<{ events: CrsEvent[]; head: number; truncated: boolean }> =>
     fetch(`${API}/code/sessions/${id}/events`).then(json),
 
-  resolvePermission: (requestId: string, choice: string) =>
+  /** `text` only with choice `__text__`: a question answered in the person's own words. */
+  resolvePermission: (requestId: string, choice: string, text?: string) =>
     fetch(`${API}/permissions/${requestId}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ choice }),
+      body: JSON.stringify(text === undefined ? { choice } : { choice, text }),
     }).then(json),
 
   executions: (turnId: string) => fetch(`${API}/turns/${turnId}/executions`).then(json),

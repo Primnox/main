@@ -119,3 +119,16 @@ def test_it_can_be_switched_off(scripted, monkeypatch):
     monkeypatch.undo()
     monkeypatch.setenv("PRIMNOX2_CHAT_SMART_TITLES", "0")
     assert titles.schedule(cid, "q", "a reply", incognito=False, call=answer("x y")) is False
+
+
+def test_a_code_session_is_named_the_same_way(scripted, monkeypatch, tmp_path):
+    """Code sessions are conversations bound to a folder: their first reply
+    names them too, so the sessions list stops reading "Line 0 lorem ipsum…"."""
+    from primnox2.coding import sessions
+    monkeypatch.setattr(titles, "schedule", lambda *a, **k: False)
+    cid = sessions.create(str(tmp_path))["id"]
+    scripted("The handler is bound twice.")
+    assert wait_for_turn(run_turn(cid, "Line 0 lorem ipsum dolor sit amet, the form posts twice")) == "completed"
+    assert title_of(cid).startswith("Line 0 lorem ipsum")
+    assert titles.name_conversation(cid, "q", "r", call=answer("Login form posts twice")) == "Login form posts twice"
+    assert title_of(cid) == "Login form posts twice"
