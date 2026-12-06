@@ -51,6 +51,8 @@ import {
   Globe16Regular,
   ArrowUndo16Regular,
   ArrowSplit16Regular,
+  ArrowDownload16Regular,
+  Copy16Regular,
   ArrowMinimize16Regular,
   ShieldCheckmark16Regular,
   Open16Regular,
@@ -75,6 +77,7 @@ import {
 } from '../code/CodeParts';
 import { COMMANDS, CodeComposer, type ComposerHandle } from '../code/CodeComposer';
 import { startIdeas } from '../code/startIdeas';
+import { markdownFileName, sessionMarkdown } from '../code/sessionMarkdown';
 import { lastPrompt } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
 import { StartScreen } from '../code/StartScreen';
@@ -980,6 +983,33 @@ function Session({
       setActionError(codeError(e));
     }
   };
+  /* The session as Markdown (tracker 9.15): copied, or saved as a file named
+     after its title. A running turn is written as it stands, and says so. */
+  const exportMarkdown = async (how: 'copy' | 'save') => {
+    const title = session.turn_count ? session.title : 'New session';
+    const md = sessionMarkdown(
+      { title, folder: session.folder, branch: git.status?.repo ? git.status.branch : null },
+      turns,
+    );
+    if (how === 'copy') {
+      try {
+        await navigator.clipboard.writeText(md);
+        setInfo(`Copied ${turns.length} turn${turns.length === 1 ? '' : 's'} as Markdown.`);
+      } catch {
+        setActionError("Couldn't copy: the clipboard wasn't available. Save it as a file instead.");
+      }
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([md], { type: 'text/markdown;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = markdownFileName(title);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setInfo(`Saved as ${a.download}.`);
+  };
   const openFile = (path: string, line?: number) => setPreview({ path, line });
 
   const openChanges = (tab: ChangesTab) => {
@@ -1249,6 +1279,12 @@ function Session({
                 <MenuList>
                   <MenuItem icon={<ArrowSplit16Regular />} onClick={() => void fork()} disabled={!turns.length}>
                     Fork this session
+                  </MenuItem>
+                  <MenuItem icon={<Copy16Regular />} onClick={() => void exportMarkdown('copy')} disabled={!turns.length}>
+                    Copy as Markdown
+                  </MenuItem>
+                  <MenuItem icon={<ArrowDownload16Regular />} onClick={() => void exportMarkdown('save')} disabled={!turns.length}>
+                    Save as Markdown
                   </MenuItem>
                   <MenuItem
                     icon={<ArrowMinimize16Regular />}

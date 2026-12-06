@@ -167,7 +167,7 @@ in the Done log at the end).
 | 9.12 | Automatic compaction near the limit | ⬜ your call (costs a model call) |
 | 9.13 | Steering while running; queued messages | ✅ |
 | 9.14 | Worktrees | ✅ |
-| 9.15 | Export a session as Markdown | ⬜ |
+| 9.15 | Export a session as Markdown | ✅ `code/sessionMarkdown.ts`, More › Copy / Save as Markdown |
 | 9.16 | Effort setting | ⬜ your call |
 | 9.17 | Hooks (tests after edits, format on save) | ⬜ your call |
 | 9.18 | Subagents / parallel attempts | ⬜ your call |
@@ -222,3 +222,4 @@ Tallied from the rows above (2026-12-06):
 |---|---|---|---|
 | 3.9 | Up in an empty composer brings back your last message (Chat and Code), caret at the end | box not empty; Shift/Ctrl/Alt/Meta held; nothing sent yet; blank last message skipped; / menu open (Up moves the menu); Primnox's own prompts (Continue, summarise, slash-command text) skipped in Code | 7689feb |
 | 3.8 | Unsent text survives a restart, stored in the encrypted database (not localStorage) | incognito never stored; unknown/oversized refused; deleted conversation cascades; archived left out; switching chats never saves under the wrong id; opening doesn't wipe; typed-before-load saved; backend down; unicode/newlines | 7689feb |
+| 9.15 | A Code session copied or saved as Markdown: prompts, steps in order, diffs, answers to questions and permissions, how each turn ended | code containing backticks gets a longer fence; multi-line quotes; tool output capped with the cut count; failed/running tools; typed answers, timeouts, unanswered; denied permissions; empty thinking dropped; failed/cancelled/running/queued/empty turns; reserved filename characters, empty or dots-only title, 80-char cap, unicode; clipboard refused; disabled when empty | (this commit) |
