@@ -74,6 +74,7 @@ import {
   type ChangesTab,
 } from '../code/CodeParts';
 import { CodeComposer, type ComposerHandle } from '../code/CodeComposer';
+import { startIdeas } from '../code/startIdeas';
 import { StartScreen } from '../code/StartScreen';
 import { XtermPane } from '../code/XtermPane';
 import {
@@ -428,7 +429,37 @@ const useStyles = makeStyles({
   },
   empty: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM, paddingTop: '12vh' },
   emptyLead: { color: tokens.colorNeutralForeground2 },
-  ideas: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalS },
+  ideas: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: tokens.spacingHorizontalS },
+  idea: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: '2px',
+    minHeight: '64px',
+    textAlign: 'left',
+    font: 'inherit',
+    color: tokens.colorNeutralForeground1,
+    cursor: 'pointer',
+    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalL}`,
+    borderRadius: '14px',
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: 'color-mix(in srgb, var(--colorNeutralBackground2) 60%, transparent)',
+    transition: 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.32s ease',
+    ':hover': {
+      transform: 'translateY(-2px)',
+      border: `${tokens.strokeWidthThin} solid color-mix(in srgb, var(--pnx-main, #8e95e1) 50%, transparent)`,
+      boxShadow: '0 14px 30px -22px var(--pnx-deep, #676ca3)',
+    },
+    ':focus-visible': { outline: `2px solid ${tokens.colorBrandStroke1}`, outlineOffset: '2px' },
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none', ':hover': { transform: 'none' } },
+  },
+  ideaWhy: { color: tokens.colorNeutralForeground3 },
+  ideaGhost: {
+    minHeight: '64px',
+    borderRadius: '14px',
+    border: `${tokens.strokeWidthThin} dashed ${tokens.colorNeutralStroke3}`,
+    opacity: 0.5,
+  },
 });
 
 const baseName = (folder: string) => folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || folder;
@@ -846,10 +877,36 @@ function Session({
   useNotifyWhenDone(session.turn_count ? session.title : '', turns);
   const asked = useRef(false);
   const [instructions, setInstructions] = useState<string | null>(null);
+  const [instructionsKnown, setInstructionsKnown] = useState(false);
   useEffect(() => {
-    api.codeInstructions(session.id).then((r) => setInstructions(r.file)).catch(() => setInstructions(null));
+    setInstructionsKnown(false);
+    api
+      .codeInstructions(session.id)
+      .then((r) => setInstructions(r.file))
+      .catch(() => setInstructions(null))
+      .finally(() => setInstructionsKnown(true));
     api.codeCheckpoints(session.id).then((r) => setRewindable(new Set(r.turns))).catch(() => undefined);
   }, [session.id, settled]);
+  /* What a new session offers first comes from the folder (code/startIdeas.ts):
+     only looked up while the session is still empty. */
+  const [hasTests, setHasTests] = useState<boolean | null>(null);
+  const fresh = !code.loading && !turns.length;
+  useEffect(() => {
+    if (!fresh) return;
+    let live = true;
+    setHasTests(null);
+    api
+      .codeFiles(session.id, 'test', 5)
+      .then((r) => live && setHasTests(r.files.some((f) => /(^|[\\/])(tests?|__tests__|spec)([\\/]|$)|[._-](test|spec)\.[a-z]+$|^test_.*\.py$|[\\/]test_[^\\/]*\.py$/i.test(f))))
+      .catch(() => live && setHasTests(false));
+    return () => {
+      live = false;
+    };
+  }, [session.id, fresh]);
+  const ideas = useMemo(
+    () => (git.status && instructionsKnown && hasTests !== null ? startIdeas({ git: git.status, instructions, hasTests }) : null),
+    [git.status, instructionsKnown, instructions, hasTests],
+  );
   const urls = useMemo(
     () => localUrlsIn(turns, [...termEntries.map((e) => e.output ?? ''), ...ptyUrls]),
     [turns, termEntries, ptyUrls],
@@ -1206,12 +1263,20 @@ function Session({
                   approve each command before it runs.
                   {instructions ? ` It follows the project's ${instructions}.` : ''}
                 </Body1>
-                <div className={styles.ideas}>
-                  {['Explain how this project is laid out', 'Find and fix the failing tests', 'Review my uncommitted changes'].map((idea) => (
-                    <Button key={idea} appearance="outline" shape="circular" onClick={() => void send(idea).catch((e) => setActionError(codeError(e)))}>
-                      {idea}
-                    </Button>
-                  ))}
+                <div className={mergeClasses('pnx-flow', styles.ideas)} aria-busy={!ideas}>
+                  {ideas
+                    ? ideas.map((idea) => (
+                        <button
+                          key={idea.key}
+                          type="button"
+                          className={mergeClasses('pnx-sheen', styles.idea)}
+                          onClick={() => void send(idea.prompt).catch((e) => setActionError(codeError(e)))}
+                        >
+                          <Body1Strong>{idea.label}</Body1Strong>
+                          {idea.why && <Caption1 className={styles.ideaWhy}>{idea.why}</Caption1>}
+                        </button>
+                      ))
+                    : [0, 1, 2].map((n) => <div key={n} className={styles.ideaGhost} aria-hidden />)}
                 </div>
                 <Caption1 className={styles.emptyTip}>Type / for commands, @ to mention a file, Shift+Tab to switch mode.</Caption1>
               </div>
