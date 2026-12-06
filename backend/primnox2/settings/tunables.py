@@ -61,11 +61,12 @@ def _t(*args, **kwargs) -> Tunable:
 
 REGISTRY: dict[str, Tunable] = {t.key: t for t in [
     # ── Context ──────────────────────────────────────────────────────────
+    # Was 100: a critical Crucible finding (turns cited by number were lost).
     _t("context.history_turns", 2000, int, 10, 100_000,
        "Hard cap on turns fetched for history.",
        "A safety valve only — truncation should come from the token budget. "
-       "Set it low and a conversation silently loses the turns a user cites by "
-       "number; that was a critical Crucible finding at the old value of 100."),
+       "Set it low and a long conversation silently loses the earlier turns "
+       "you refer back to."),
     _t("context.chars_per_token", 3.5, float, 2.0, 8.0,
        "Characters per token, for budget estimation.",
        "Too high and prompts are rejected by the provider; too low and the "
@@ -89,9 +90,8 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Budget for permanent memory.",
        "At 300 a store of ~20 facts already overflowed and older facts were "
        "clipped from the prompt while the Memory tab still listed them. "
-       "render_for_prompt orders safety-bearing facts first so a clip cannot "
-       "drop an allergy, but the budget should still hold the whole store for "
-       "any ordinary user."),
+       "Safety facts, such as an allergy, go first so a clip never drops them, "
+       "but the budget should still hold everything an ordinary user keeps."),
     _t("context.live_tokens", 400, int, 0, 20_000,
        "Budget for the conversation's own graph.",
        "Too low and 'the option we picked earlier' stops resolving."),
@@ -177,7 +177,7 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Lower finds more updates and retires more memories that were never "
        "replaced; higher is safer and misses updates phrased differently. A "
        "memory that does share a specific word with the new one needs only "
-       "0.25 (cognition/conflict.py::ANCHORED_FLOOR)."),
+       "0.25."),  # cognition/conflict.py::ANCHORED_FLOOR
     _t("memory.actor_guard", 1, int, 0, 1,
        "A statement about someone else never updates one about you. 1 is on. "
        "Not an embeddings setting.",
@@ -333,8 +333,9 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
     _t("models.ollama_think", 0, int, 0, 2,
        "Thinking for a local model: 0 the model's own default, 1 off, 2 on.",
        "Gemma 4 thinks by default under Ollama, and every reply waits for it. "
+       # research/e2b §21, on shelved/repo-comb-2026-12-05.
        "Measured on Gemma 4 E2B, 756 held-out questions at equal 4,096-token "
-       "budgets (research/e2b §21, on shelved/repo-comb-2026-12-05): thinking off 78.6% at 7.7 s a question, on "
+       "budgets: thinking off 78.6% at 7.7 s a question, on "
        "78.8% at 12.6 s. Off is the same accuracy, 1.6x faster. A model that "
        "cannot think ignores 1 and 2."),
     # 16 -> 30 on 2026-11-21: "add 779 and 546 with Calculator, then save the
@@ -352,8 +353,8 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
     _t("tools.inline_output_chars", 2_000, int, 200, 200_000,
        "Characters of tool output shown to the model inline.",
        "The remainder is stored as an asset and referenced instead. Raising "
-       "it puts a long log straight into the context window, which is the "
-       "thing that indirection exists to prevent (CRS §6.2.4)."),
+       "it puts a long log straight into the context window — what storing "
+       "it separately is there to prevent."),  # CRS §6.2.4
 
     # ── Skills ───────────────────────────────────────────────────────────
     _t("skills.inline_budget_chars", 32_000, int, 1_000, 500_000,
