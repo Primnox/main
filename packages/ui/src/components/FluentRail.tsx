@@ -98,9 +98,12 @@ const useStyles = makeStyles({
   },
   /* One row geometry for every item in the rail — NavItems and the action rows
      alike — so icons and labels form one column. */
+  /* 40px rows, 20px icons, body-size labels: at 48px and 24px the four rows
+     at the top took a third of the rail and read louder than the chats. */
   item: {
-    minHeight: '48px',
-    fontSize: tokens.fontSizeBase400,
+    minHeight: '40px',
+    fontSize: tokens.fontSizeBase300,
+    '& .fui-NavItem__icon svg': { width: '20px', height: '20px' },
     /* Fluent's NavItem selects only when the click's target is an HTML
        element, so a click that landed on the icon's <svg> did nothing. In the
        icon-only rail the icon is most of the button: Code and Library lit up
@@ -109,13 +112,14 @@ const useStyles = makeStyles({
   },
   action: {
     width: '100%',
-    minHeight: '48px',
+    minHeight: '40px',
     justifyContent: 'flex-start',
     // NavItem's own inset (10px) less the button's 1px border.
     paddingLeft: `calc(${tokens.spacingHorizontalMNudge} - ${tokens.strokeWidthThin})`,
-    fontSize: tokens.fontSizeBase400,
+    fontSize: tokens.fontSizeBase300,
     fontWeight: tokens.fontWeightRegular,
-    '& .fui-Button__icon': { marginRight: tokens.spacingHorizontalL, fontSize: '24px', width: '24px', height: '24px' },
+    '& .fui-Button__icon': { marginRight: tokens.spacingHorizontalL, fontSize: '20px', width: '20px', height: '20px' },
+    '& .fui-Button__icon svg': { width: '20px', height: '20px' },
   },
   /* New chat carries the reference's selected-looking surface: it is where the
      rail starts, and the one action that is always available. */

@@ -56,10 +56,10 @@ const useStyles = makeStyles({
   title: {
     flexShrink: 1,
     minWidth: 0,
-    fontSize: tokens.fontSizeBase500,
-    fontWeight: tokens.fontWeightRegular,
-    // The type is 20px but the Button kept its own 20px line height, so the
-    // clipping span cut off every descender (q, y, p) in a truncated title.
+    fontSize: tokens.fontSizeBase400,
+    fontWeight: tokens.fontWeightSemibold,
+    // The Button keeps its own 20px line height, which cut off every
+    // descender (q, y, p) in a truncated title: a taller line keeps them.
     lineHeight: tokens.lineHeightBase500,
     maxWidth: '420px',
     paddingLeft: tokens.spacingHorizontalS,
