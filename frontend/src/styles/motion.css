@@ -80,6 +80,18 @@
   from { transform: scale(0); }
 }
 
+/* Where a jump in the transcript landed (transcriptJump.ts): a lilac ring
+   swells out from it and fades, so the eye finds it after the scroll. */
+.pnx-landed {
+  border-radius: 12px;
+  animation: pnx-landed 1.2s var(--pnx-ease-out) both;
+}
+@keyframes pnx-landed {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pnx-main, #8e95e1) 60%, transparent); }
+  35% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--pnx-main, #8e95e1) 28%, transparent); }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+
 /* ── Buttons ────────────────────────────────────────────────────────────────
    Every button squishes under the pointer and springs back (Paydrop's
    `.jelly:active`). Fluent's own background/border/colour fade is restated
@@ -171,6 +183,7 @@
   .pnx-reply-in,
   .pnx-flow > *,
   .pnx-pop,
+  .pnx-landed,
   .pnx-live-dot,
   .fui-NavItem[aria-current='page'] .fui-NavItem__icon,
   .fui-FluentProvider .pnx-jelly:hover {

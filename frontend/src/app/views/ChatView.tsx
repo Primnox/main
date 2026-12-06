@@ -1,4 +1,5 @@
 import { markdownToPlain } from '../plainText';
+import { useTranscriptJumps } from '../transcriptJump';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Body1,
@@ -237,6 +238,19 @@ const useStyles = makeStyles({
      moving the composer. */
   quoteFloat: { position: 'fixed', zIndex: 10 },
   jumpDock: { position: 'relative', height: 0, zIndex: 1 },
+  /* What Alt+↑/↓ did (transcriptJump.ts), floating above the composer. */
+  jumpNote: {
+    position: 'absolute',
+    bottom: '56px',
+    left: '50%',
+    translate: '-50% 0',
+    padding: '4px 12px',
+    borderRadius: tokens.borderRadiusCircular,
+    backgroundColor: tokens.colorNeutralBackground3,
+    border: '1px solid color-mix(in srgb, var(--pnx-main, #8e95e1) 35%, transparent)',
+    whiteSpace: 'nowrap',
+    pointerEvents: 'none',
+  },
   jump: { position: 'absolute', left: 'calc(50% - 16px)', bottom: tokens.spacingVerticalM },
   composerError: { maxWidth: '680px', margin: `${tokens.spacingVerticalS} auto 0` },
   composerHintGap: { display: "flex", alignItems: "center", gap: tokens.spacingHorizontalM },
@@ -720,6 +734,7 @@ export function ChatView({
      It now opens at the end and follows new text — unless the person has
      scrolled up to read, which must not be yanked away from them. */
   const transcriptRef = useRef<HTMLDivElement>(null);
+  const jumped = useTranscriptJumps(transcriptRef);
   const followEnd = useRef(true);
   /* Scrolled up to read, the view stays put — and nothing said that the reply
      carried on below. A button over the composer brings you back and resumes
@@ -1196,7 +1211,7 @@ export function ChatView({
                     />
                   </Tooltip>
                 )}
-                <div className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
+                <div data-jump="prompt" className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
                   <span className={styles.speaker}>You:</span>
                   <Body1 className={styles.userText} dir="auto">
                     {t.userText}
@@ -1245,7 +1260,7 @@ export function ChatView({
                   ))}
                   {/* The steps hang on a thin liquid thread (fluid-surfaces.css). */}
                   {t.toolCalls.some((c) => !COMPUTER_TOOLS.has(c.name)) && (
-                    <div className="pnx-thread">
+                    <div className="pnx-thread" data-jump="tool">
                       {t.toolCalls
                         .filter((c) => !COMPUTER_TOOLS.has(c.name))
                         .map((c, i) => (
@@ -1389,7 +1404,7 @@ export function ChatView({
                       layout does not wrap them — it overflows the whole
                       transcript horizontally instead. */}
                   {t.error && (
-                    <MessageBar intent="error" layout="multiline">
+                    <MessageBar intent="error" layout="multiline" data-jump="error">
                       <MessageBarBody>
                         <MessageBarTitle>Couldn't complete that</MessageBarTitle>
                         {t.error.message ?? 'The reply stopped without a reason from the model. Try again, or check the model under Settings › Models.'}
@@ -1501,6 +1516,11 @@ export function ChatView({
           ))}
         </div>
         <div className={styles.jumpDock}>
+          {jumped && (
+            <Caption1 key={jumped.n} role="status" className={mergeClasses('pnx-pop', styles.jumpNote)}>
+              {jumped.text}
+            </Caption1>
+          )}
           {awayFromEnd && (
             <Tooltip content="Jump to the latest" relationship="label">
               <Button

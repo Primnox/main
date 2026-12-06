@@ -78,6 +78,7 @@ import {
 import { COMMANDS, CodeComposer, type ComposerHandle } from '../code/CodeComposer';
 import { startIdeas } from '../code/startIdeas';
 import { markdownFileName, sessionMarkdown } from '../code/sessionMarkdown';
+import { useTranscriptJumps } from '../transcriptJump';
 import { lastPrompt } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
 import { StartScreen } from '../code/StartScreen';
@@ -295,6 +296,19 @@ const useStyles = makeStyles({
 
   scroller: { flex: 1, overflowY: 'auto', minHeight: 0 },
   jumpDock: { position: 'relative', height: 0, zIndex: 1 },
+  /* What Alt+↑/↓ did (transcriptJump.ts), floating above the composer. */
+  jumpNote: {
+    position: 'absolute',
+    bottom: '56px',
+    left: '50%',
+    translate: '-50% 0',
+    padding: '4px 12px',
+    borderRadius: tokens.borderRadiusCircular,
+    backgroundColor: tokens.colorNeutralBackground3,
+    border: '1px solid color-mix(in srgb, var(--pnx-main, #8e95e1) 35%, transparent)',
+    whiteSpace: 'nowrap',
+    pointerEvents: 'none',
+  },
   ctxRing: { flexShrink: 0, '& circle:last-child': { transition: 'stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1)' },
     '@media (prefers-reduced-motion: reduce)': { '& circle:last-child': { transition: 'none' } } },
   ctxSurface: { maxWidth: '280px', display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
@@ -851,6 +865,7 @@ function Session({
   /* Kept across restarts as well (data/draftStore.ts). */
   usePersistedDraft(session.id, false, draft, setDraft);
   const scroller = useRef<HTMLDivElement>(null);
+  const jumped = useTranscriptJumps(scroller);
   const stick = useRef(!sessionReadingAt.has(session.id));
   /* Scrolled up to read, the view stays put; this brings you back. */
   const [awayFromEnd, setAwayFromEnd] = useState(false);
@@ -1444,6 +1459,11 @@ function Session({
           </div>
         </div>
         <div className={styles.jumpDock}>
+          {jumped && (
+            <Caption1 key={jumped.n} role="status" className={mergeClasses('pnx-pop', styles.jumpNote)}>
+              {jumped.text}
+            </Caption1>
+          )}
           {awayFromEnd && (
             <Tooltip content="Jump to the latest" relationship="label">
               <Button shape="circular" icon={<ArrowDownRegular />} className={mergeClasses('pnx-jump', styles.jump)} onClick={jumpToEnd} />
@@ -1539,7 +1559,7 @@ function ExploredRow({ summary, count, children }: { summary: string; count: num
   const styles = useStyles();
   const [open, setOpen] = useState(false);
   return (
-    <div>
+    <div data-jump="tool">
       <button type="button" className={styles.explored} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <CheckmarkCircle16Filled className={styles.ok} />
         <Body1Strong>Explored</Body1Strong>
@@ -1593,7 +1613,7 @@ function TurnBlock({
   return (
     <article className={mergeClasses(styles.turn, fresh && 'pnx-reply-in')}>
       {turn.userText && (
-        <div className={styles.youWrap}>
+        <div className={styles.youWrap} data-jump="prompt">
           <Body1 className={styles.you}>{isCompactTurn(turn) ? 'Summarise this session to continue in a fresh one.' : turn.userText}</Body1>
           {(onFork || onRewind) && (
             <div className={mergeClasses('pnx-turn-actions', styles.turnActions)}>
@@ -1661,7 +1681,7 @@ function TurnBlock({
           </div>
         )}
         {turn.status === 'failed' && turn.error && (
-          <MessageBar intent="error" layout="multiline">
+          <MessageBar intent="error" layout="multiline" data-jump="error">
             <MessageBarBody>{turn.error.message}</MessageBarBody>
             {turn.error.retryable && (
               <Button size="small" icon={<ArrowClockwise16Regular />} onClick={onRetry}>
@@ -1883,7 +1903,7 @@ function ToolStep({
     </Tooltip>
   ) : null;
   return (
-    <div className={styles.step}>
+    <div className={styles.step} data-jump="tool">
       <div className={styles.stepHead}>
         {hasBody ? (
           <button
