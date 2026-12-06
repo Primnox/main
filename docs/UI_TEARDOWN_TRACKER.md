@@ -156,7 +156,7 @@ in the Done log at the end).
 | 9.1 | Sessions: create per folder, fork, rewind, rename, pin, archive, search | ✅ |
 | 9.2 | Plan mode, ask/edit modes | ✅ |
 | 9.3 | Diffs per turn and per session, +/− counts, line comments | ✅ pass 46 |
-| 9.4 | Accept/reject single hunks | done |
+| 9.4 | Accept/reject single hunks | ✅ Keep / Reject on each change in Uncommitted (`revert_hunk`, `GitFile`) |
 | 9.5 | Terminal (real PTY), multiple tabs | 🟡 one terminal per session |
 | 9.6 | Git: branch, checkout, commit, push, PR | ✅ |
 | 9.7 | Commit message drafted from the diff | ✅ pass 51 |
@@ -202,19 +202,15 @@ in the Done log at the end).
 
 ## Count
 
-Tallied from the rows above (2026-12-06):
+Tallied from the rows above (2026-12-06, after 9.4):
 
 116 distinct ideas:
 
-- ✅ built: 76
-- 🟡 partly: 10
-- ⬜ to do: 18 (6 of them your call: 1.18 find bar, 9.12 auto-compact,
-  9.16 effort, 9.17 hooks, 9.18 subagents, 9.19 MCP)
+- ✅ built: 97
+- 🟡 partly: 1 (9.5: one terminal per session; tabs being built)
+- ⬜ to do: 6, all your call: 1.18 find bar, 9.12 auto-compact,
+  9.16 effort, 9.17 hooks, 9.18 subagents, 9.19 MCP
 - ⏭️ skipped: 12
-
-**Doing now** (⬜ and 🟡 that need no decision from you), in this order:
-3.9, 3.8, 9.15, 9.8, 1.7, 1.17, 1.19, 6.4, 7.4 (Chat), 5.4, 5.8, 1.10, 2.7,
-4.11/11.3.
 
 ## Done log
 
