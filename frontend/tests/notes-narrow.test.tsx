@@ -34,7 +34,9 @@ describe('Notes at phone width', () => {
     const back = await screen.findByRole('button', { name: 'All notes' });
     expect(screen.queryByRole('searchbox')).toBeNull();
     fireEvent.click(back);
-    expect(await screen.findByRole('button', { name: /Groceries/ })).toBeTruthy();
+    const row = await screen.findByRole('button', { name: /Groceries/ });
+    // Focus comes back to the note's row, not the page.
+    expect(document.activeElement).toBe(row);
     expect(screen.queryByRole('button', { name: 'All notes' })).toBeNull();
   });
 

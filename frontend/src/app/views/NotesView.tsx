@@ -118,6 +118,15 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
      you on load does not, so the list comes first. */
   const [onList, setOnList] = useState(() => !selectedId);
   const autoPicked = useRef<string | null>(null);
+  /* Back to the list puts focus on the note you came from; left on the
+     removed button, it fell to the page and the keyboard lost its place. */
+  const listRef = useRef<HTMLDivElement>(null);
+  const focusRow = useRef(false);
+  useEffect(() => {
+    if (!onList || !focusRow.current) return;
+    focusRow.current = false;
+    listRef.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus();
+  }, [onList]);
   useEffect(() => {
     if (selectedId && selectedId !== autoPicked.current) setOnList(false);
   }, [selectedId]);
@@ -213,7 +222,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
           <Caption1 className={styles.intro}>Notes you write, and documents written with Primnox in a chat.</Caption1>
           <SearchBox placeholder="Search notes" value={query} onChange={(_, d) => setQuery(d.value)} />
         </div>
-        <div className={`pnx-stagger ${styles.rows}`}>
+        <div ref={listRef} className={`pnx-stagger ${styles.rows}`}>
           {docs === null && <div style={{ padding: 12 }}><SkeletonRows rows={4} label="Loading notes…" /></div>}
           {/* With no notes at all the pane beside this says so, with the
               button; the list repeating "No notes yet." said it twice. A search
@@ -260,6 +269,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
             className={styles.back}
             onClick={() => {
               setDraft(null);
+              focusRow.current = true;
               setOnList(true);
             }}
           >
