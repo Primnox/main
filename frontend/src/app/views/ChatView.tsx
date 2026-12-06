@@ -1558,7 +1558,12 @@ export function ChatView({
           </Button>
         </div>
       )}
-      <FilePreviewDialog target={preview} onClose={() => setPreview(null)} />
+      <FilePreviewDialog
+        target={preview}
+        onClose={() => setPreview(null)}
+        siblings={state.turns.flatMap((t) => t.assets.map((a) => ({ id: a.id, name: a.name })))}
+        onNavigate={setPreview}
+      />
       <TraceDialog turnId={traceTurn} onClose={() => setTraceTurn(null)} />
     </div>
   );

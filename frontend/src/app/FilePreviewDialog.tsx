@@ -31,7 +31,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
-import { ArrowDownloadRegular, HistoryRegular } from '@fluentui/react-icons';
+import { ArrowDownloadRegular, ChevronLeftRegular, ChevronRightRegular, HistoryRegular } from '@fluentui/react-icons';
 import { API, api, type AssetVersions } from '../lib/crs';
 
 export interface PreviewTarget {
@@ -41,6 +41,9 @@ export interface PreviewTarget {
 
 const useStyles = makeStyles({
   surface: { width: 'min(960px, 92vw)', maxWidth: 'none' },
+  /* Previous / next sit quietly by the title, out of the picture's way. */
+  nav: { display: 'flex', alignItems: 'center', gap: '2px', opacity: 0.75, ':hover': { opacity: 1 }, ':focus-within': { opacity: 1 } },
+  navCount: { minWidth: '44px', textAlign: 'center', color: tokens.colorNeutralForeground3, fontVariantNumeric: 'tabular-nums' },
   body: { height: '72vh', display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
   content: { flex: 1, minHeight: 0, overflow: 'auto' },
   frame: { width: '100%', height: '100%', border: 0, backgroundColor: '#fff', borderRadius: tokens.borderRadiusMedium },
@@ -122,8 +125,40 @@ function SheetView({ sheet }: { sheet: Sheet }) {
  * Read-only by construction: nothing here writes, and there is no endpoint
  * behind it that could.
  */
-export function FilePreviewDialog({ target, onClose }: { target: PreviewTarget | null; onClose: () => void }) {
+/* ←/→ move through the other files (tracker 1.17) unless the key belongs to
+   something else: typing, a picture shown at full size (the arrows pan it),
+   or a table wide enough to scroll sideways. */
+export function arrowNavigates(e: { key: string; altKey: boolean; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; target: EventTarget | null }, zoomed: boolean): -1 | 1 | 0 {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return 0;
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || zoomed) return 0;
+  let el = e.target instanceof HTMLElement ? e.target : null;
+  if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return 0;
+  for (; el; el = el.parentElement) {
+    if (el.scrollWidth > el.clientWidth + 1 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) return 0;
+  }
+  return e.key === 'ArrowLeft' ? -1 : 1;
+}
+
+export function FilePreviewDialog({
+  target,
+  onClose,
+  siblings,
+  onNavigate,
+}: {
+  target: PreviewTarget | null;
+  onClose: () => void;
+  /** The files ←/→ move through, in order; the target should be among them. */
+  siblings?: PreviewTarget[];
+  onNavigate?: (t: PreviewTarget) => void;
+}) {
   const styles = useStyles();
+  const ring = siblings && onNavigate ? siblings.filter((f, i) => siblings.findIndex((g) => g.id === f.id) === i) : [];
+  const at = target ? ring.findIndex((f) => f.id === target.id) : -1;
+  const canMove = at >= 0 && ring.length > 1;
+  const move = (step: -1 | 1) => {
+    const next = ring[at + step];
+    if (canMove && next) onNavigate!(next);
+  };
   const [preview, setPreview] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [sheet, setSheet] = useState(0);
@@ -308,9 +343,47 @@ export function FilePreviewDialog({ target, onClose }: { target: PreviewTarget |
 
   return (
     <Dialog open onOpenChange={(_, d) => !d.open && onClose()}>
-      <DialogSurface className={styles.surface}>
+      <DialogSurface
+        className={styles.surface}
+        onKeyDown={(e) => {
+          const step = canMove ? arrowNavigates(e, actualSize) : 0;
+          if (!step) return;
+          e.preventDefault();
+          move(step);
+        }}
+      >
         <DialogBody className={styles.body}>
-          <DialogTitle>{target.name}</DialogTitle>
+          <DialogTitle
+            action={
+              canMove ? (
+                <div className={styles.nav}>
+                  <Button
+                    appearance="subtle"
+                    size="small"
+                    icon={<ChevronLeftRegular />}
+                    aria-label="Previous file"
+                    aria-keyshortcuts="ArrowLeft"
+                    disabled={at === 0}
+                    onClick={() => move(-1)}
+                  />
+                  <Caption1 aria-live="polite" className={styles.navCount}>
+                    {at + 1} of {ring.length}
+                  </Caption1>
+                  <Button
+                    appearance="subtle"
+                    size="small"
+                    icon={<ChevronRightRegular />}
+                    aria-label="Next file"
+                    aria-keyshortcuts="ArrowRight"
+                    disabled={at === ring.length - 1}
+                    onClick={() => move(1)}
+                  />
+                </div>
+              ) : undefined
+            }
+          >
+            <span key={target.id} className="pnx-pop">{target.name}</span>
+          </DialogTitle>
           <DialogContent className={styles.content}>{content}</DialogContent>
           <DialogActions>
             {versionNote && <Caption1>{versionNote}</Caption1>}

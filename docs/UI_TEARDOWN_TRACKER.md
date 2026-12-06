@@ -47,7 +47,7 @@ in the Done log at the end).
 | 1.14 | Outline for long replies | ✅ `OutlinePanel` |
 | 1.15 | Citations: quiet markers, source hover preview, open source | 🟡 Study only; chat web results have no hover preview |
 | 1.16 | Image in a reply: reserved space, rounded, opens a zoomable viewer | ✅ pass 13 |
-| 1.17 | Image viewer: arrow keys move through a gallery | ⬜ |
+| 1.17 | Image viewer: arrow keys move through a gallery | ✅ ←/→ and previous/next with "2 of 5" in the file viewer |
 | 1.18 | Search inside the current conversation (find bar) | ⬜ (your call: Tauri find support uncertain) |
 | 1.19 | Jump to previous prompt / next tool call / last error | ⬜ |
 | 1.20 | Math rendering | ✅ KaTeX in `MarkdownMessage` |
@@ -225,3 +225,4 @@ Tallied from the rows above (2026-12-06):
 | 9.15 | A Code session copied or saved as Markdown: prompts, steps in order, diffs, answers to questions and permissions, how each turn ended | code containing backticks gets a longer fence; multi-line quotes; tool output capped with the cut count; failed/running tools; typed answers, timeouts, unanswered; denied permissions; empty thinking dropped; failed/cancelled/running/queued/empty turns; reserved filename characters, empty or dots-only title, 80-char cap, unicode; clipboard refused; disabled when empty | 7655537 |
 | 9.8 | Opening the PR form drafts its title and description from the commits the branch adds over its base | base from origin/HEAD, else main/master, never the branch itself; no commits ahead, no base, detached HEAD, not a repo → plain reason; uncommitted work left out; huge diff cut with a note; model down/throws/blank title → empty fields + Try again with reason on hover; title tidied to 72; body bounded; non-string body; typed fields never overwritten, also on reopen; Redraft; reset after opening | d4aabc1 |
 | 1.7 | A reply copies as Markdown in one click, or as plain text from the menu beside it | parsed not regex: snake_case, lone *, maths untouched; code kept exactly without fences; nested/numbered/start-number/task lists; links as text (url), bare and autolinks once; images by alt; tables as tab-separated rows; escapes undone; hard breaks; blank input; unicode/emoji; clipboard refused still says so | 2c86a44 |
+| 1.17 | In the file viewer, ←/→ and quiet previous/next buttons move through the conversation's files | duplicates counted once; stops at the ends (buttons disabled); modified arrows ignored; one file, a file not in the list, or no list → no controls; picture at full size keeps arrows for panning; typing and sideways-scrolling tables keep their arrows; zoom resets per file | (this commit) |
