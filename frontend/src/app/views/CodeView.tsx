@@ -84,7 +84,7 @@ import { isMac, keyHint } from '../shortcuts';
 import { lastPrompt } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
 import { StartScreen } from '../code/StartScreen';
-import { XtermPane } from '../code/XtermPane';
+import { TerminalTabs } from '../code/XtermPane';
 import {
   BrowserPane,
   COMPACT_PROMPT,
@@ -1475,7 +1475,7 @@ function Session({
         </div>
 
         {termOpen && pty && (
-          <XtermPane
+          <TerminalTabs
             sessionId={session.id}
             folder={session.folder}
             onClose={() => setTermOpen(false)}

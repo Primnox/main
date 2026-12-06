@@ -1,0 +1,166 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { FluentProvider, webLightTheme } from '@fluentui/react-components';
+
+/* Tracker 9.5: more than one terminal in a Code session. xterm can't draw in
+   jsdom, so it is stood in; what is tested is which terminal each tab opens,
+   that hidden tabs stay connected, and that closing stops only that one. */
+
+vi.mock('@xterm/xterm', () => ({
+  Terminal: class {
+    cols = 80;
+    rows = 24;
+    open() {}
+    loadAddon() {}
+    write() {}
+    focus() {}
+    reset() {}
+    dispose() {}
+    onData() {
+      return { dispose() {} };
+    }
+    attachCustomKeyEventHandler() {}
+    hasSelection() {
+      return false;
+    }
+  },
+}));
+vi.mock('@xterm/addon-fit', () => ({ FitAddon: class { fit() {} } }));
+vi.mock('@xterm/xterm/css/xterm.css', () => ({}));
+
+import { TerminalTabs } from '../src/app/code/XtermPane';
+import { api } from '../src/lib/crs';
+
+let sockets: { url: string; closed: boolean }[] = [];
+class FakeSocket {
+  static OPEN = 1;
+  readyState = 0;
+  url: string;
+  rec: { url: string; closed: boolean };
+  onopen: (() => void) | null = null;
+  onmessage = null;
+  onclose = null;
+  constructor(url: string) {
+    this.url = url;
+    this.rec = { url, closed: false };
+    sockets.push(this.rec);
+  }
+  send() {}
+  close() {
+    this.rec.closed = true;
+  }
+}
+
+const tabOf = (url: string) => new URL(url).searchParams.get('tab');
+const open = () => sockets.filter((x) => !x.closed).map((x) => tabOf(x.url)).sort();
+
+const show = (onClose = vi.fn()) => {
+  render(
+    <FluentProvider theme={webLightTheme}>
+      <TerminalTabs sessionId="s1" folder="C:/proj" onClose={onClose} onSendToChat={() => {}} />
+    </FluentProvider>,
+  );
+  return onClose;
+};
+
+beforeEach(() => {
+  sockets = [];
+  vi.stubGlobal('WebSocket', FakeSocket);
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe('terminal tabs', () => {
+  it('one terminal looks as before: no tab strip, a + to add one', async () => {
+    vi.spyOn(api, 'codeTerminals').mockResolvedValue({ tabs: [], max: 6 });
+    show();
+    expect(await screen.findByRole('button', { name: 'New terminal' })).toBeEnabled();
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(open()).toEqual(['1']);
+  });
+
+  it('+ opens terminal 2 in front; terminal 1 stays connected behind it', async () => {
+    vi.spyOn(api, 'codeTerminals').mockResolvedValue({ tabs: [], max: 6 });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'New terminal' }));
+    expect(screen.getByRole('tab', { name: 'Terminal 2' })).toHaveAttribute('aria-selected', 'true');
+    expect(open()).toEqual(['1', '2']);
+    expect(screen.getByRole('tabpanel', { name: 'Terminal 2' })).toBeVisible();
+    expect(screen.getByLabelText('Terminal 1', { selector: 'section' })).not.toBeVisible();
+  });
+
+  it('reopening the pane shows the terminals that still run, and only those', async () => {
+    vi.spyOn(api, 'codeTerminals').mockResolvedValue({ tabs: [{ tab: 2, exited: false }, { tab: 5, exited: true }], max: 6 });
+    show();
+    expect(await screen.findByRole('tab', { name: 'Terminal 2' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Terminal 5' })).toBeInTheDocument();
+    expect(open()).toEqual(['2', '5']);
+  });
+
+  it('a new tab takes the lowest free number', async () => {
+    vi.spyOn(api, 'codeTerminals').mockResolvedValue({ tabs: [{ tab: 1, exited: false }, { tab: 3, exited: false }], max: 6 });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'New terminal' }));
+    expect(screen.getByRole('tab', { name: 'Terminal 2' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('at the most a session can have, + is off and says why', async () => {
+    vi.spyOn(api, 'codeTerminals').mockResolvedValue({ tabs: [1, 2].map((tab) => ({ tab, exited: false })), max: 2 });
+    show();
+    expect(await screen.findByRole('button', { name: 'New terminal' })).toBeDisabled();
+  });
+
+  it('closing a tab stops that terminal only; the neighbour comes to the front', async () => {
+    vi.spyOn(api, 'codeTerminals').mockResolvedValue({ tabs: [1, 2, 3].map((tab) => ({ tab, exited: false })), max: 6 });
+    const closeT = vi.spyOn(api, 'codeCloseTerminal').mockResolvedValue({ closed: 1 });
+    show();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Terminal 2' }));
+    fireEvent.click(screen.getByRole('button', { name: /Close terminal 2/ }));
+    expect(closeT).toHaveBeenCalledWith('s1', 2);
+    expect(screen.queryByRole('tab', { name: 'Terminal 2' })).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Terminal 3' })).toHaveAttribute('aria-selected', 'true');
+    expect(open()).toEqual(['1', '3']);
+  });
+
+  it('back to one terminal, the strip goes and the pane stays open', async () => {
+    vi.spyOn(api, 'codeTerminals').mockResolvedValue({ tabs: [1, 2].map((tab) => ({ tab, exited: false })), max: 6 });
+    vi.spyOn(api, 'codeCloseTerminal').mockResolvedValue({ closed: 1 });
+    const onClose = show();
+    fireEvent.click(await screen.findByRole('button', { name: /Close terminal 2/ }));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.queryByRole('tablist')).toBeNull();
+  });
+
+  it('arrow keys move between tabs, wrapping; Delete closes the one in front', async () => {
+    vi.spyOn(api, 'codeTerminals').mockResolvedValue({ tabs: [1, 2, 3].map((tab) => ({ tab, exited: false })), max: 6 });
+    const closeT = vi.spyOn(api, 'codeCloseTerminal').mockResolvedValue({ closed: 1 });
+    show();
+    const one = await screen.findByRole('tab', { name: 'Terminal 1' });
+    fireEvent.keyDown(one, { key: 'ArrowLeft' });
+    expect(screen.getByRole('tab', { name: 'Terminal 3' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.keyDown(one, { key: 'ArrowRight' });
+    expect(screen.getByRole('tab', { name: 'Terminal 1' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.keyDown(one, { key: 'End' });
+    fireEvent.keyDown(one, { key: 'Delete' });
+    expect(closeT).toHaveBeenCalledWith('s1', 3);
+  });
+
+  it('when the list cannot be read, the first terminal still opens', async () => {
+    vi.spyOn(api, 'codeTerminals').mockRejectedValue(new Error('offline'));
+    show();
+    await waitFor(() => expect(open()).toEqual(['1']));
+  });
+
+  it('a close that fails on the backend still takes the tab away', async () => {
+    vi.spyOn(api, 'codeTerminals').mockResolvedValue({ tabs: [1, 2].map((tab) => ({ tab, exited: false })), max: 6 });
+    vi.spyOn(api, 'codeCloseTerminal').mockRejectedValue(new Error('gone'));
+    show();
+    const x = await screen.findByRole('button', { name: /Close terminal 1/ });
+    await act(async () => fireEvent.click(x));
+    expect(open()).toEqual(['2']);
+  });
+});

@@ -1,7 +1,8 @@
 """A real terminal for a Code session: PowerShell in a Windows pseudo-console
 (pywinpty), streamed to the terminal pane over a websocket.
 
-One terminal per session, kept running when the pane closes, so a dev server
+Up to MAX_TABS terminals per session (tabs 1, 2, …), each kept running when
+the pane closes, so a dev server
 started in it keeps serving and reopening the pane shows what it printed
 (the last MAX_SCROLLBACK characters are replayed). It ends when the person
 restarts it, when its shell exits, or when the backend stops.
@@ -19,6 +20,7 @@ import threading
 from pathlib import Path
 
 MAX_SCROLLBACK = 200_000
+MAX_TABS = 6
 READ_CHUNK = 4096
 
 
@@ -98,30 +100,59 @@ class Terminal:
         self.exited = True
 
 
-_terms: dict[str, Terminal] = {}
+_terms: dict[tuple[str, int], Terminal] = {}
 _lock = threading.Lock()
 
 
-def get(conversation_id: str, folder: Path, cols: int = 100, rows: int = 24, restart: bool = False) -> Terminal:
+class TabError(ValueError):
+    pass
+
+
+def check_tab(tab: object) -> int:
+    """A tab number from a request: 1..MAX_TABS."""
+    if isinstance(tab, bool) or not isinstance(tab, (int, str)):
+        raise TabError("A terminal tab is a whole number.")
+    try:
+        n = int(tab)
+    except ValueError:
+        raise TabError("A terminal tab is a whole number.") from None
+    if not 1 <= n <= MAX_TABS:
+        raise TabError(f"A session has terminals 1 to {MAX_TABS}.")
+    return n
+
+
+def get(conversation_id: str, folder: Path, cols: int = 100, rows: int = 24, restart: bool = False,
+        tab: int = 1) -> Terminal:
+    tab = check_tab(tab)
     with _lock:
-        term = _terms.get(conversation_id)
+        term = _terms.get((conversation_id, tab))
         if term is not None and (restart or term.exited):
             term.kill()
             term = None
         if term is None:
             term = Terminal(folder, max(20, cols), max(5, rows))
-            _terms[conversation_id] = term
+            _terms[(conversation_id, tab)] = term
         return term
 
 
-def close(conversation_id: str) -> None:
+def tabs(conversation_id: str) -> list[dict]:
+    """The session's terminals that are running or have exited, by number."""
     with _lock:
-        term = _terms.pop(conversation_id, None)
-    if term is not None:
+        return [{"tab": t, "exited": term.exited}
+                for (cid, t), term in sorted(_terms.items(), key=lambda kv: kv[0][1]) if cid == conversation_id]
+
+
+def close(conversation_id: str, tab: int | None = None) -> int:
+    """Stop one terminal, or all of a session's when tab is None. Returns how many."""
+    with _lock:
+        keys = [k for k in _terms if k[0] == conversation_id and (tab is None or k[1] == tab)]
+        gone = [_terms.pop(k) for k in keys]
+    for term in gone:
         term.kill()
+    return len(gone)
 
 
 @atexit.register
 def _close_all() -> None:  # pragma: no cover - process exit
-    for cid in list(_terms):
+    for cid in {k[0] for k in list(_terms)}:
         close(cid)

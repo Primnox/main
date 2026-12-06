@@ -1166,6 +1166,12 @@ export const api = {
   codeGit: (id: string): Promise<CodeGitStatus> => fetch(`${API}/code/sessions/${id}/git`).then(json),
   codeGitDiff: (id: string, path: string): Promise<CodeFileDiff> =>
     fetch(`${API}/code/sessions/${id}/git/diff?path=${encodeURIComponent(path)}`).then(json),
+  /* A Code session's terminal tabs that exist now (tracker 9.5). */
+  codeTerminals: (id: string): Promise<{ tabs: { tab: number; exited: boolean }[]; max: number }> =>
+    fetch(`${API}/code/sessions/${encodeURIComponent(id)}/terminals`).then(json),
+  /* Stop one terminal tab and whatever runs in it. */
+  codeCloseTerminal: (id: string, tab: number): Promise<{ closed: number }> =>
+    fetch(`${API}/code/sessions/${encodeURIComponent(id)}/terminals/${tab}`, { method: 'DELETE' }).then(json),
   /* Reject one hunk: put it back as in the last commit (tracker 9.4). `seen`
      is the diff's hash as shown; 409 if the file changed since. */
   codeRevertHunk: (id: string, path: string, hunk: number, seen: string): Promise<CodeFileDiff> =>

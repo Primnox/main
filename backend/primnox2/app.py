@@ -655,9 +655,13 @@ async def delete_conversation(conversation_id: str) -> dict:
     should not vanish because the chat that produced it was tidied away.
     """
     try:
-        return turns.delete_conversation(conversation_id)
+        result = turns.delete_conversation(conversation_id)
     except KeyError:
         raise HTTPException(status_code=404, detail="no such conversation")
+    # A Code session's terminals stop with it (they would run on unseen).
+    from .coding import pty
+    await run_in_threadpool(pty.close, conversation_id)
+    return result
 
 
 # ── Folders ──────────────────────────────────────────────────────────────────

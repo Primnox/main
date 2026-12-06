@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { keyHint } from '../shortcuts';
-import { Body1Strong, Button, Caption1, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
-import { ArrowClockwise16Regular, Dismiss20Regular, Send16Regular } from '@fluentui/react-icons';
+import { Body1Strong, Button, Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
+import { Add16Regular, ArrowClockwise16Regular, Dismiss12Regular, Dismiss20Regular, Send16Regular } from '@fluentui/react-icons';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
-import { API } from '../../lib/crs';
+import { API, api } from '../../lib/crs';
 
 /* The session's real terminal: PowerShell in a pseudo-console on this PC
  * (backend coding/pty.py), drawn by xterm.js. It keeps running when the pane
@@ -25,6 +25,29 @@ const useStyles = makeStyles({
   where: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: tokens.colorNeutralForeground3 },
   status: { color: tokens.colorNeutralForeground3, whiteSpace: 'nowrap' },
   bad: { color: tokens.colorPaletteRedForeground1 },
+  hidden: { display: 'none' },
+  tabs: { display: 'flex', alignItems: 'center', gap: '2px', minWidth: 0 },
+  tabWrap: {
+    display: 'inline-flex', alignItems: 'center', height: '24px', paddingRight: '2px',
+    borderRadius: tokens.borderRadiusMedium, color: tokens.colorNeutralForeground3,
+    ':hover': { backgroundColor: tokens.colorSubtleBackgroundHover, color: tokens.colorNeutralForeground1 },
+  },
+  tab: {
+    height: '24px', padding: '0 4px 0 8px', border: 'none', cursor: 'pointer', borderRadius: tokens.borderRadiusMedium,
+    backgroundColor: 'transparent', color: 'inherit', fontSize: tokens.fontSizeBase200, fontFamily: tokens.fontFamilyBase,
+    ':focus-visible': { outline: `2px solid var(--pnx-main, #8e95e1)`, outlineOffset: '1px' },
+  },
+  tabOn: {
+    color: tokens.colorNeutralForeground1,
+    backgroundColor: tokens.colorSubtleBackgroundSelected,
+    boxShadow: `inset 0 -2px 0 var(--pnx-main, #8e95e1)`,
+  },
+  tabClose: {
+    border: 'none', backgroundColor: 'transparent', cursor: 'pointer', padding: 0,
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '16px', height: '16px',
+    borderRadius: tokens.borderRadiusSmall, color: tokens.colorNeutralForeground3,
+    ':hover': { backgroundColor: tokens.colorSubtleBackgroundPressed, color: tokens.colorNeutralForeground1 },
+  },
   host: { flex: 1, minHeight: 0, padding: `0 ${tokens.spacingHorizontalS} ${tokens.spacingVerticalXS} ${tokens.spacingHorizontalL}`, '& .xterm': { height: '100%' } },
 });
 
@@ -48,9 +71,18 @@ export function XtermPane({
   onClose,
   onSendToChat,
   onLocalUrl,
+  tab = 1,
+  hidden = false,
+  title,
 }: {
   sessionId: string;
   folder: string;
+  /** Which of the session's terminals (tracker 9.5); 1 when there is one. */
+  tab?: number;
+  /** Kept connected but not shown (another tab is in front). */
+  hidden?: boolean;
+  /** In place of the "Terminal" heading: the tab strip. */
+  title?: ReactNode;
   onClose: () => void;
   onSendToChat: (text: string) => void;
   /** A localhost address the terminal printed (a dev server starting), for the browser pane. */
@@ -90,7 +122,7 @@ export function XtermPane({
     term.current = t;
 
     const ws = new WebSocket(
-      `${API.replace(/^http/, 'ws')}/code/sessions/${encodeURIComponent(sessionId)}/pty?cols=${t.cols}&rows=${t.rows}`,
+      `${API.replace(/^http/, 'ws')}/code/sessions/${encodeURIComponent(sessionId)}/pty?tab=${tab}&cols=${t.cols}&rows=${t.rows}`,
     );
     socket.current = ws;
     const send = (msg: object) => ws.readyState === WebSocket.OPEN && ws.send(JSON.stringify(msg));
@@ -157,7 +189,12 @@ export function XtermPane({
       t.dispose();
       term.current = null;
     };
-  }, [sessionId, generation]);
+  }, [sessionId, tab, generation]);
+
+  /* Brought to the front: fit to the pane and take the keys. */
+  useEffect(() => {
+    if (!hidden) term.current?.focus();
+  }, [hidden]);
 
   const restart = () => {
     const t = term.current;
@@ -191,9 +228,9 @@ export function XtermPane({
   };
 
   return (
-    <section className={s.pane} aria-label="Terminal">
+    <section className={mergeClasses(s.pane, hidden && s.hidden)} aria-label={tab === 1 && !title ? 'Terminal' : `Terminal ${tab}`} hidden={hidden} role={title ? 'tabpanel' : undefined} id={`pnx-term-${tab}`}>
       <div className={s.head}>
-        <Body1Strong>Terminal</Body1Strong>
+        {title ?? <Body1Strong>Terminal</Body1Strong>}
         <Caption1 className={s.where} title={folder}>
           PowerShell · {folder}
         </Caption1>
@@ -212,5 +249,139 @@ export function XtermPane({
       </div>
       <div className={s.host} ref={host} />
     </section>
+  );
+}
+
+/* More than one terminal in a session (tracker 9.5): a dev server in one,
+ * tests in another. Each tab is its own terminal on the backend and stays
+ * connected while another is in front, so nothing it prints is missed. With
+ * one tab the pane looks as it always did, plus a +. Closing a tab stops what
+ * runs in it; hiding the pane stops nothing. */
+export function TerminalTabs(props: {
+  sessionId: string;
+  folder: string;
+  onClose: () => void;
+  onSendToChat: (text: string) => void;
+  onLocalUrl?: (url: string) => void;
+}) {
+  const { sessionId, onClose } = props;
+  const s = useStyles();
+  const [tabs, setTabs] = useState<number[] | null>(null);
+  const [max, setMax] = useState(6);
+  const [active, setActive] = useState(1);
+  const [fresh, setFresh] = useState<number | null>(null);
+  const strip = useRef<HTMLDivElement>(null);
+
+  /* The tabs that already run (the pane was hidden, or the app reloaded). */
+  useEffect(() => {
+    let live = true;
+    setTabs(null);
+    api
+      .codeTerminals(sessionId)
+      .then((r) => {
+        if (!live) return;
+        const have = r.tabs.map((t) => t.tab);
+        setMax(r.max);
+        setTabs(have.length ? have : [1]);
+        setActive(have.length ? have[0] : 1);
+      })
+      .catch(() => {
+        if (!live) return;
+        setTabs([1]);
+        setActive(1);
+      });
+    return () => {
+      live = false;
+    };
+  }, [sessionId]);
+
+  if (!tabs) return null;
+
+  const add = () => {
+    let n = 1;
+    while (tabs.includes(n)) n += 1;
+    if (n > max) return;
+    setTabs([...tabs, n].sort((a, b) => a - b));
+    setActive(n);
+    setFresh(n);
+  };
+
+  const close = (n: number) => {
+    void api.codeCloseTerminal(sessionId, n).catch(() => undefined);
+    const left = tabs.filter((t) => t !== n);
+    if (!left.length) {
+      setTabs([1]);
+      setActive(1);
+      onClose();
+      return;
+    }
+    setTabs(left);
+    if (active === n) {
+      const i = tabs.indexOf(n);
+      setActive(left[Math.min(i, left.length - 1)]);
+    }
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    const i = tabs.indexOf(active);
+    let to: number | undefined;
+    if (e.key === 'ArrowRight') to = tabs[(i + 1) % tabs.length];
+    else if (e.key === 'ArrowLeft') to = tabs[(i - 1 + tabs.length) % tabs.length];
+    else if (e.key === 'Home') to = tabs[0];
+    else if (e.key === 'End') to = tabs[tabs.length - 1];
+    else if (e.key === 'Delete' && tabs.length > 1) {
+      e.preventDefault();
+      close(active);
+      return;
+    }
+    if (to === undefined) return;
+    e.preventDefault();
+    setActive(to);
+    requestAnimationFrame(() => strip.current?.querySelector<HTMLElement>(`[data-tab="${to}"]`)?.focus());
+  };
+
+  const full = tabs.length >= max;
+  const title = (
+    <div className={s.tabs}>
+      <Body1Strong>Terminal</Body1Strong>
+      {tabs.length > 1 && (
+        <div role="tablist" aria-label="Terminals" ref={strip} className={s.tabs} onKeyDown={onKey}>
+          {tabs.map((n) => (
+            <div key={n} role="presentation" className={mergeClasses(s.tabWrap, n === active && s.tabOn, n === fresh && 'pnx-pop')}>
+              <button
+                type="button"
+                role="tab"
+                data-tab={n}
+                aria-selected={n === active}
+                aria-controls={`pnx-term-${n}`}
+                aria-label={`Terminal ${n}`}
+                tabIndex={n === active ? 0 : -1}
+                className={s.tab}
+                onClick={() => setActive(n)}
+                onAuxClick={(e) => e.button === 1 && close(n)}
+              >
+                {n}
+              </button>
+              <Tooltip content={`Close terminal ${n} (stops what runs in it)`} relationship="label">
+                <button type="button" tabIndex={-1} className={s.tabClose} onClick={() => close(n)}>
+                  <Dismiss12Regular />
+                </button>
+              </Tooltip>
+            </div>
+          ))}
+        </div>
+      )}
+      <Tooltip content={full ? `Up to ${max} terminals in a session` : 'New terminal'} relationship="label">
+        <Button appearance="subtle" size="small" icon={<Add16Regular />} onClick={add} disabled={full} aria-label="New terminal" />
+      </Tooltip>
+    </div>
+  );
+
+  return (
+    <>
+      {tabs.map((n) => (
+        <XtermPane key={n} {...props} tab={n} hidden={n !== active} title={title} />
+      ))}
+    </>
   );
 }

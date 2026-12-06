@@ -368,6 +368,8 @@ async def fork_session(conversation_id: str, request: Request) -> dict:
 async def session_pty(ws: WebSocket, conversation_id: str) -> None:
     """The session's terminal (coding/pty.py), as a websocket.
 
+    `?tab=` picks one of the session's terminals (1 when left out).
+
     Client → server: {"type": "input", "data"}, {"type": "resize", "cols", "rows"},
     {"type": "restart"}. Server → client: {"type": "output", "data"} (the first
     carries the scrollback), {"type": "exit"}, {"type": "error", "message"}.
@@ -387,6 +389,12 @@ async def session_pty(ws: WebSocket, conversation_id: str) -> None:
         await ws.close(code=1008)
         return
     await ws.accept()
+    try:
+        tab = pty.check_tab(ws.query_params.get("tab") or 1)
+    except pty.TabError as exc:
+        await ws.send_json({"type": "error", "message": str(exc)})
+        await ws.close()
+        return
 
     def _size(name: str, default: int) -> int:
         try:
@@ -395,7 +403,7 @@ async def session_pty(ws: WebSocket, conversation_id: str) -> None:
             return default
 
     try:
-        term = await run_in_threadpool(pty.get, conversation_id, folder, _size("cols", 100), _size("rows", 24))
+        term = await run_in_threadpool(pty.get, conversation_id, folder, _size("cols", 100), _size("rows", 24), False, tab)
     except (pty.Unavailable, OSError) as exc:
         await ws.send_json({"type": "error", "message": str(exc)})
         await ws.close()
@@ -427,13 +435,35 @@ async def session_pty(ws: WebSocket, conversation_id: str) -> None:
             elif kind == "restart":
                 current["term"].detach(queue)
                 current["term"] = await run_in_threadpool(
-                    pty.get, conversation_id, folder, int(msg.get("cols") or 100), int(msg.get("rows") or 24), True)
+                    pty.get, conversation_id, folder, int(msg.get("cols") or 100), int(msg.get("rows") or 24), True, tab)
                 current["term"].attach(loop, queue)
     except (WebSocketDisconnect, ValueError, RuntimeError):
         pass
     finally:
         sender.cancel()
         current["term"].detach(queue)
+
+
+@router.get("/code/sessions/{conversation_id}/terminals")
+async def session_terminals(conversation_id: str) -> dict:
+    """The session's terminal tabs that exist now (running or exited)."""
+    from . import pty
+
+    if sessions.folder_for(conversation_id) is None:
+        raise HTTPException(status_code=404, detail="no such Code session")
+    return {"tabs": pty.tabs(conversation_id), "max": pty.MAX_TABS}
+
+
+@router.delete("/code/sessions/{conversation_id}/terminals/{tab}")
+async def close_session_terminal(conversation_id: str, tab: str) -> dict:
+    """Stop one terminal tab and whatever runs in it."""
+    from . import pty
+
+    try:
+        n = pty.check_tab(tab)
+    except pty.TabError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {"closed": await run_in_threadpool(pty.close, conversation_id, n)}
 
 
 @router.get("/code/terminal")
