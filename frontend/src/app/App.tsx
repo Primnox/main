@@ -13,6 +13,7 @@ import {
   Tab,
   TabList,
   tokens,
+  useModalAttributes,
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, DismissRegular, PanelLeftExpand20Regular } from '@fluentui/react-icons';
 import { FluentRail, FluentTitleBar, type RailView, GooSpinner } from '@primnox/ui';
@@ -287,9 +288,30 @@ function Shell() {
   const railHidden = width < RAIL_ICONS_MIN;
   const panelOverlay = width < PANEL_INLINE_MIN;
   const [railOverlay, setRailOverlay] = useState(false);
+  /* The sidebar over a narrow window is modal: focus goes into it, Tab stays
+     in it, Escape closes it and focus goes back to what opened it. Before,
+     focus stayed on the button behind it, Tab walked the page underneath and
+     Escape did nothing. */
+  const { modalAttributes: railModal } = useModalAttributes({ trapFocus: true });
+  const railOverlayRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!railForced) setRailOverlay(false);
   }, [railForced]);
+  const railOverlayOpen = railForced && railOverlay;
+  useEffect(() => {
+    if (!railOverlayOpen) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    railOverlayRef.current?.querySelector<HTMLElement>('button:not([disabled]), [tabindex="0"]')?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      // A menu inside (a chat's "…") takes its own Escape first.
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('.fui-MenuPopover')) setRailOverlay(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      if (opener?.isConnected) opener.focus();
+    };
+  }, [railOverlayOpen]);
   /* Crossing into the narrow layout closes the panel once; it can still be
      opened, and then floats over the conversation. */
   useEffect(() => {
@@ -465,7 +487,16 @@ function Shell() {
         {railForced && railOverlay && (
           <>
             <div className={styles.railScrim} onClick={() => setRailOverlay(false)} aria-hidden="true" />
-            <div className={styles.railOverlay}>{rail(false, () => setRailOverlay(false))}</div>
+            <div
+              ref={railOverlayRef}
+              className={styles.railOverlay}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Sidebar"
+              {...railModal}
+            >
+              {rail(false, () => setRailOverlay(false))}
+            </div>
           </>
         )}
 
