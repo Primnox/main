@@ -1,5 +1,7 @@
 import { markdownToPlain } from '../plainText';
 import { useTranscriptJumps } from '../transcriptJump';
+import { useNotifyChat } from '../notifyChat';
+import { askToNotify } from '../code/SessionExtras';
 import { isMac } from '../shortcuts';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -736,6 +738,7 @@ export function ChatView({
      scrolled up to read, which must not be yanked away from them. */
   const transcriptRef = useRef<HTMLDivElement>(null);
   const jumped = useTranscriptJumps(transcriptRef);
+  useNotifyChat(conversationTitle, state.incognito, state.turns);
   const followEnd = useRef(true);
   /* Scrolled up to read, the view stays put — and nothing said that the reply
      carried on below. A button over the composer brings you back and resumes
@@ -846,6 +849,7 @@ export function ChatView({
     setAttachments([]);
     setComposerError(null);
     try {
+      askToNotify();
       await onSend(text, ids);
       setSentFiles((list) => [
         ...list,

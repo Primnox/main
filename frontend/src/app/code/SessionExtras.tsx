@@ -488,9 +488,25 @@ export function summaryOf(t: CodeTurn): string {
    background says so: a system notification when allowed, and a mark in the
    window title until it is looked at again. */
 export function useNotifyWhenDone(title: string, turns: CodeTurn[]) {
+  const states = useMemo(
+    () =>
+      turns.map((t) => ({
+        id: t.id,
+        state: t.items.some((it) => (it.k === 'permission' && !it.resolved) || (it.k === 'question' && !it.answered))
+          ? 'waiting'
+          : t.status,
+      })),
+    [turns],
+  );
+  useNotifyOnChange(title || 'Code session', states, 'Primnox Code');
+}
+
+/* The core both Code and Chat use (tracker 7.4): a turn moving to finished,
+   failed or waiting-for-you, said while Primnox is in the background. What a
+   conversation already held when it opened is not news. */
+export function useNotifyOnChange(label: string, states: { id: string; state: string }[], app: string) {
   const seen = useRef<Map<string, string>>(new Map());
   const first = useRef(true);
-  const label = useMemo(() => title || 'Code session', [title]);
 
   useEffect(() => {
     const restore = () => {
@@ -502,32 +518,30 @@ export function useNotifyWhenDone(title: string, turns: CodeTurn[]) {
 
   useEffect(() => {
     const events: string[] = [];
-    for (const t of turns) {
-      const waiting = t.items.some((it) => (it.k === 'permission' && !it.resolved) || (it.k === 'question' && !it.answered));
-      const state = waiting ? 'waiting' : t.status;
+    for (const t of states) {
       const before = seen.current.get(t.id);
-      if (before !== state) {
-        seen.current.set(t.id, state);
+      if (before !== t.state) {
+        seen.current.set(t.id, t.state);
         if (!first.current && before !== undefined) {
-          if (state === 'completed') events.push('Finished');
-          else if (state === 'failed') events.push('Stopped with an error');
-          else if (state === 'waiting') events.push('Needs your approval');
+          if (t.state === 'completed') events.push('Finished');
+          else if (t.state === 'failed') events.push('Stopped with an error');
+          else if (t.state === 'waiting') events.push('Needs your approval');
         }
       }
     }
     first.current = false;
-    if (events.length) notifyAway(events[events.length - 1], label);
-  }, [turns, label]);
+    if (events.length) notifyAway(events[events.length - 1], label, app);
+  }, [states, label, app]);
 }
 
 /* Said only while Primnox is not in front: a system notification when
    allowed, and a mark in the window title until it is looked at again. */
-function notifyAway(what: string, label: string) {
+function notifyAway(what: string, label: string, app = 'Primnox Code') {
   if (document.hasFocus()) return;
   if (!document.title.startsWith('● ')) document.title = `● ${document.title}`;
   try {
     if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification(`${what} · ${label}`, { body: 'Primnox Code', tag: `code-${label}` });
+      new Notification(`${what} · ${label}`, { body: app, tag: `${app}-${label}` });
     }
   } catch {
     /* no notifications here: the title mark is enough */
