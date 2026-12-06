@@ -35,7 +35,7 @@ import {
   DocumentEdit16Regular,
   Folder16Regular,
   MoreHorizontal16Regular,
-  PanelLeftExpand20Regular,
+  History20Regular,
   Pin12Filled,
   Pin16Regular,
   PinOff16Regular,
@@ -811,7 +811,7 @@ function Session({
         <div className={styles.head}>
           {narrow && (
             <Tooltip content="Sessions" relationship="label">
-              <Button appearance="subtle" icon={<PanelLeftExpand20Regular />} onClick={onShowSessions} />
+              <Button appearance="subtle" icon={<History20Regular />} onClick={onShowSessions} />
             </Tooltip>
           )}
           <Subtitle2 className={mergeClasses(styles.headTitle, narrow && styles.headTitleNarrow)}>

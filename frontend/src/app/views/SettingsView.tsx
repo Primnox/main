@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Badge,
   Caption1,
@@ -89,6 +89,11 @@ const useStyles = makeStyles({
     overflowX: 'auto',
     scrollbarWidth: 'none',
   },
+  /* The scrollbar is hidden, so a faded edge says more tabs are that way:
+     at 480px the row ended at Integrations with nothing to show it went on. */
+  fadeEnd: { maskImage: 'linear-gradient(to right, #000 calc(100% - 40px), transparent)' },
+  fadeStart: { maskImage: 'linear-gradient(to left, #000 calc(100% - 40px), transparent)' },
+  fadeBoth: { maskImage: 'linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent)' },
   tabsNarrow: { marginTop: 0, flexWrap: 'nowrap', width: 'max-content' },
   innerNarrow: { padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalL}` },
   themeCards: { display: 'flex', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalL, marginBottom: tokens.spacingVerticalXXL },
@@ -143,6 +148,34 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
   const { palette, setPalette } = usePalette();
   const rootRef = useRef<HTMLDivElement>(null);
   const narrow = useElementWidth(rootRef) < 720;
+  const navRef = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState({ before: false, after: false });
+  const measureMore = useCallback(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const before = el.scrollLeft > 1;
+    const after = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    setMore((m) => (m.before === before && m.after === after ? m : { before, after }));
+  }, []);
+  useEffect(() => {
+    if (!narrow) return;
+    measureMore();
+    window.addEventListener('resize', measureMore);
+    return () => window.removeEventListener('resize', measureMore);
+  }, [narrow, measureMore]);
+  // The chosen tab scrolls into view, so one opened from elsewhere (Models
+  // from the composer) is not left off the edge.
+  useEffect(() => {
+    if (!narrow) return;
+    const nav = navRef.current;
+    // By value: Fluent moves aria-selected a render after the state changes.
+    const chosen = nav?.querySelector<HTMLElement>(`[data-tab="${tab}"]`);
+    if (!nav || !chosen) return;
+    // Scrolled by hand: scrollIntoView left it at the edge here, under the fade.
+    const left = chosen.offsetLeft - (nav.clientWidth - chosen.offsetWidth) / 2;
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    nav.scrollTo?.({ left: Math.max(0, left), behavior: still ? 'auto' : 'smooth' });
+  }, [narrow, tab]);
 
   const [health, setHealth] = useState<Health | null>(null);
   const [healthError, setHealthError] = useState(false);
@@ -185,7 +218,15 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
 
   return (
     <div ref={rootRef} className={mergeClasses(styles.root, narrow && styles.rootNarrow)}>
-      <div className={mergeClasses(styles.nav, narrow && styles.navNarrow)}>
+      <div
+        ref={navRef}
+        onScroll={narrow ? measureMore : undefined}
+        className={mergeClasses(
+          styles.nav,
+          narrow && styles.navNarrow,
+          narrow && (more.before && more.after ? styles.fadeBoth : more.after ? styles.fadeEnd : more.before ? styles.fadeStart : undefined),
+        )}
+      >
         {!narrow && <Title3>Settings</Title3>}
         <TabList
           vertical={!narrow}
@@ -195,7 +236,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
           className={mergeClasses(styles.tabs, narrow && styles.tabsNarrow)}
         >
           {SETTINGS_TABS.map((t) => (
-            <Tab key={t} value={t}>
+            <Tab key={t} value={t} data-tab={t}>
               {t}
             </Tab>
           ))}

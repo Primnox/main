@@ -15,7 +15,6 @@ import {
   MenuTrigger,
   MessageBar,
   MessageBarBody,
-  Subtitle2,
   Title2,
   ToggleButton,
   Tooltip,
@@ -30,7 +29,7 @@ import {
   FolderAdd16Regular,
   FolderOpen16Regular,
   Lightbulb16Regular,
-  PanelLeftExpand20Regular,
+  History20Regular,
   Search16Regular,
   TaskListSquareLtr16Regular,
   TextBulletListSquare16Regular,
@@ -256,10 +255,12 @@ export function StartScreen({
     <>
       {narrow && (
         <div className={s.head}>
-          <Tooltip content="Sessions" relationship="label">
-            <Button appearance="subtle" icon={<PanelLeftExpand20Regular />} onClick={onShowSessions} />
-          </Tooltip>
-          <Subtitle2>Code</Subtitle2>
+          {/* The app bar above already says Code, with the sidebar button.
+              This opens Code's own session list, so it has its own icon and
+              its name, not a second copy of that bar. */}
+          <Button appearance="subtle" icon={<History20Regular />} onClick={onShowSessions}>
+            Sessions
+          </Button>
         </div>
       )}
       <div className={s.scroll}>
