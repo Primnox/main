@@ -4,6 +4,7 @@ import {
   Body1Strong,
   Button,
   Caption1,
+  Caption1Strong,
   Input,
   Menu,
   MenuItem,
@@ -55,6 +56,8 @@ import {
   Open16Regular,
   WindowConsole20Regular,
   ArrowDownRegular,
+  ChevronRight12Regular,
+  Add16Regular,
 } from '@fluentui/react-icons';
 import { api, type CodeMode, type CodeSessionRow } from '../../lib/crs';
 import { codeError } from '../code/errors';
@@ -172,6 +175,47 @@ const useStyles = makeStyles({
   pin: { flexShrink: 0, color: tokens.colorNeutralForeground3 },
   rowActive: { backgroundColor: tokens.colorSubtleBackgroundSelected, ':hover': { backgroundColor: tokens.colorSubtleBackgroundSelected } },
   rowTitle: { width: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  group: { marginBottom: tokens.spacingVerticalS },
+  groupHead: {
+    position: 'relative',
+    display: 'flex',
+    alignItems: 'center',
+    ':hover .pnx-row-more': { opacity: 1 },
+    ':focus-within .pnx-row-more': { opacity: 1 },
+  },
+  groupToggle: {
+    flex: 1,
+    minWidth: 0,
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS}`,
+    paddingRight: '36px',
+    border: 'none',
+    borderRadius: tokens.borderRadiusMedium,
+    background: 'none',
+    color: tokens.colorNeutralForeground3,
+    cursor: 'pointer',
+    textAlign: 'left',
+    ':hover': { color: tokens.colorNeutralForeground1, backgroundColor: tokens.colorSubtleBackgroundHover },
+    ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '-2px' },
+  },
+  groupChevron: {
+    flexShrink: 0,
+    transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+  },
+  groupChevronOpen: { transform: 'rotate(90deg)' },
+  groupIcon: { flexShrink: 0 },
+  groupName: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 },
+  groupCount: { marginLeft: 'auto', color: tokens.colorNeutralForeground4 },
+  groupAdd: {
+    position: 'absolute',
+    right: tokens.spacingHorizontalXS,
+    opacity: 0,
+    transition: `opacity ${tokens.durationFaster} ${tokens.curveEasyEase}`,
+    ':focus-visible': { opacity: 1 },
+  },
   rowMeta: { width: '100%', color: tokens.colorNeutralForeground3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   rowActivity: { display: 'flex', alignItems: 'center', gap: '6px' },
   act_working: { color: tokens.colorBrandForeground1 },
@@ -428,6 +472,28 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
       .sort((a, b) => (b.pinned_at ?? 0) - (a.pinned_at ?? 0));
   }, [list.sessions, filter]);
   const titleOf = (s: CodeSessionRow) => (s.turn_count ? s.title : 'New session');
+  /* By project, as the rows' folder names said over and over: pinned first,
+     then each folder, the one worked in most recently on top. */
+  const groups = useMemo(() => {
+    const out: { key: string; folder: string | null; rows: CodeSessionRow[] }[] = [];
+    const pinned = shown.filter((s) => s.pinned_at);
+    if (pinned.length) out.push({ key: 'pinned', folder: null, rows: pinned });
+    const byFolder = new Map<string, CodeSessionRow[]>();
+    for (const s of shown) {
+      if (s.pinned_at) continue;
+      byFolder.set(s.folder, [...(byFolder.get(s.folder) ?? []), s]);
+    }
+    for (const [folder, rows] of byFolder) out.push({ key: folder, folder, rows });
+    return out;
+  }, [shown]);
+  const [folded, setFolded] = useState<Set<string>>(new Set());
+  const toggleFold = (key: string) =>
+    setFolded((f) => {
+      const n = new Set(f);
+      if (n.has(key)) n.delete(key);
+      else n.add(key);
+      return n;
+    });
 
   const open = (id: string) => {
     setActiveId(id);
@@ -483,7 +549,40 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
           <Caption1 className={styles.sideEmpty}>Sessions you start appear here.</Caption1>
         )}
         {list.sessions.length > 0 && !shown.length && <Caption1 className={styles.sideEmpty}>No session matches “{filter}”.</Caption1>}
-        {shown.map((s) => (
+        {groups.map((g) => {
+          const isFolded = folded.has(g.key) && !filter.trim();
+          const live = g.rows.some((s) => s.activity === 'working' || s.activity === 'waiting');
+          return (
+            <div key={g.key} className={styles.group} role="group" aria-label={g.folder ? baseName(g.folder) : 'Pinned'}>
+              <div className={styles.groupHead}>
+                <button
+                  type="button"
+                  className={styles.groupToggle}
+                  aria-expanded={!isFolded}
+                  title={g.folder ?? undefined}
+                  onClick={() => toggleFold(g.key)}
+                >
+                  <ChevronRight12Regular className={mergeClasses(styles.groupChevron, !isFolded && styles.groupChevronOpen)} />
+                  {g.folder ? <Folder16Regular className={styles.groupIcon} /> : <Pin12Filled className={styles.groupIcon} />}
+                  <Caption1Strong className={styles.groupName}>{g.folder ? baseName(g.folder) : 'Pinned'}</Caption1Strong>
+                  {isFolded && live ? <span className={mergeClasses('pnx-live-dot', styles.act_working)} aria-label="A session here is working" /> : null}
+                  <Caption1 className={styles.groupCount}>{g.rows.length}</Caption1>
+                </button>
+                {g.folder && (
+                  <Tooltip content={`New session in ${baseName(g.folder)}`} relationship="label">
+                    <Button
+                      appearance="subtle"
+                      size="small"
+                      className={mergeClasses('pnx-row-more', styles.groupAdd)}
+                      icon={<Add16Regular />}
+                      onClick={() => void list.create(g.folder!, {}).then((row) => open(row.id)).catch(() => undefined)}
+                    />
+                  </Tooltip>
+                )}
+              </div>
+              {!isFolded && (
+                <div className="pnx-flow">
+        {g.rows.map((s) => (
           <div key={s.id} className={styles.rowWrap}>
             <button
               type="button"
@@ -499,11 +598,11 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
               {s.activity && !(s.id === activeId && !showStart) ? (
                 <Caption1 className={mergeClasses(styles.rowMeta, styles.rowActivity, styles[`act_${s.activity}`])}>
                   <span className={s.activity === 'failed' ? styles.dot : 'pnx-live-dot'} aria-hidden />
-                  {ACTIVITY_LABEL[s.activity]} · {baseName(s.folder)}
+                  {ACTIVITY_LABEL[s.activity]}{s.pinned_at ? ` · ${baseName(s.folder)}` : ''}
                 </Caption1>
               ) : (
                 <Caption1 className={styles.rowMeta}>
-                  {baseName(s.folder)} · {ago(s.updated_at)}
+                  {s.pinned_at ? `${baseName(s.folder)} · ` : ''}{ago(s.updated_at)}
                 </Caption1>
               )}
             </button>
@@ -555,6 +654,11 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
             </Menu>
           </div>
         ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
       <NameDialog
         open={!!renaming}
@@ -962,7 +1066,13 @@ function Session({
               onOpenChanges={() => openChanges('git')}
               onError={setActionError}
             />
-            <ChangesButton count={changes.length} compact={narrow} onOpen={() => openChanges('session')} />
+            <ChangesButton
+              count={changes.length}
+              added={changes.reduce((n, c) => n + c.added, 0)}
+              removed={changes.reduce((n, c) => n + c.removed, 0)}
+              compact={narrow}
+              onOpen={() => openChanges('session')}
+            />
             <Tooltip content="Find a file (Ctrl+P)" relationship="label">
               <Button appearance="subtle" size="small" icon={<DocumentSearch16Regular />} onClick={() => setQuickOpen(true)} />
             </Tooltip>
@@ -1019,7 +1129,7 @@ function Session({
             {!narrow && (
               <FolderMenu sessionId={session.id} folder={session.folder} vscode={vscode} onError={setActionError}>
                 <Button appearance="subtle" size="small" icon={<Folder16Regular />} className={styles.folderChip} title={session.folder}>
-                  <span className={styles.chipText}>{session.folder}</span>
+                  <span className={styles.chipText}>{baseName(session.folder)}</span>
                 </Button>
               </FolderMenu>
             )}

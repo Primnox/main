@@ -61,8 +61,19 @@ const useStyles = makeStyles({
   preTall: { maxHeight: '520px' },
   line: { display: 'flex', whiteSpace: 'pre', padding: `0 ${tokens.spacingHorizontalM}`, minWidth: 'max-content' },
   gutter: { width: '16px', flexShrink: 0, color: tokens.colorNeutralForeground4, userSelect: 'none' },
-  lineAdd: { backgroundColor: tokens.colorStatusSuccessBackground1, color: tokens.colorStatusSuccessForeground1 },
-  lineDel: { backgroundColor: tokens.colorStatusDangerBackground1, color: tokens.colorStatusDangerForeground1 },
+  /* A faint tint and a coloured edge, with the code itself in the normal
+     text colour: full green and red blocks were loud enough to make a long
+     diff hard to read, in dark mode above all. */
+  lineAdd: {
+    backgroundColor: `color-mix(in srgb, ${tokens.colorPaletteGreenForeground1} 13%, transparent)`,
+    boxShadow: `inset 3px 0 0 ${tokens.colorPaletteGreenForeground1}`,
+    color: tokens.colorNeutralForeground1,
+  },
+  lineDel: {
+    backgroundColor: `color-mix(in srgb, ${tokens.colorPaletteRedForeground1} 13%, transparent)`,
+    boxShadow: `inset 3px 0 0 ${tokens.colorPaletteRedForeground1}`,
+    color: tokens.colorNeutralForeground1,
+  },
   lineHunk: { color: tokens.colorNeutralForeground3 },
   lineHost: { position: 'relative', ':hover > .pnx-line-note': { opacity: 1 } },
   lineNote: {
@@ -100,6 +111,8 @@ const useStyles = makeStyles({
 
   chip: { flexShrink: 0, maxWidth: '200px', fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
   noShrink: { flexShrink: 0 },
+  diffStat: { display: 'inline-flex', alignItems: 'baseline', gap: '6px', fontVariantNumeric: 'tabular-nums' },
+  statFiles: { color: tokens.colorNeutralForeground3 },
   chipText: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   dirty: { color: tokens.colorPaletteDarkOrangeForeground1, fontFamily: tokens.fontFamilyBase },
 
@@ -583,12 +596,42 @@ export function ChangesDrawer({
   );
 }
 
-export function ChangesButton({ count, onOpen, compact = false }: { count: number; onOpen: () => void; compact?: boolean }) {
+/* How much this session changed, the way a diff says it: "+12 −3" in green
+   and red, and how many files. Before any change it is just "Changes". */
+export function ChangesButton({
+  count,
+  added = 0,
+  removed = 0,
+  onOpen,
+  compact = false,
+}: {
+  count: number;
+  added?: number;
+  removed?: number;
+  onOpen: () => void;
+  compact?: boolean;
+}) {
   const s = useStyles();
+  const files = `${count} file${count === 1 ? '' : 's'}`;
   return (
-    <Tooltip content="Files Primnox changed, and what's uncommitted" relationship="description">
-      <Button appearance="subtle" size="small" icon={<DocumentEdit16Regular />} className={s.noShrink} onClick={onOpen} aria-label="Changes">
-        {compact ? (count ? String(count) : null) : `Changes${count ? ` · ${count}` : ''}`}
+    <Tooltip content={count ? `${files} changed in this session: +${added} −${removed} lines. Also shows what's uncommitted.` : "Files Primnox changed, and what's uncommitted"} relationship="description">
+      <Button
+        appearance="subtle"
+        size="small"
+        icon={<DocumentEdit16Regular />}
+        className={s.noShrink}
+        onClick={onOpen}
+        aria-label={count ? `Changes: ${files}, ${added} lines added, ${removed} removed` : 'Changes'}
+      >
+        {count ? (
+          <span key={`${added}-${removed}`} className={mergeClasses(s.diffStat, 'pnx-pop')}>
+            <span className={s.added}>+{added}</span>
+            <span className={s.removed}>−{removed}</span>
+            {!compact && <span className={s.statFiles}>{files}</span>}
+          </span>
+        ) : compact ? null : (
+          'Changes'
+        )}
       </Button>
     </Tooltip>
   );

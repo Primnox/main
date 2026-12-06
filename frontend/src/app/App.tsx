@@ -317,8 +317,30 @@ function Shell() {
   useEffect(() => {
     if (panelOverlay) setContextOpen(false);
   }, [panelOverlay]);
-  const effectiveCollapsed = railForced || railCollapsed;
-  const toggleSidebar = railForced ? () => setRailOverlay((o) => !o) : toggleRail;
+  /* Code has a sidebar of its own (its sessions). With the full rail beside
+     it, a session got two columns of lists and little more than half the
+     window, so in Code the rail folds to its icons by itself. Opening it
+     there is remembered for Code alone; every other view keeps its own
+     choice. */
+  const ownSidebar = activeView === 'code' && !settingsOpen;
+  const [codeRailCollapsed, setCodeRailCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('primnox.rail-collapsed.code') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const toggleCodeRail = () =>
+    setCodeRailCollapsed((c) => {
+      try {
+        localStorage.setItem('primnox.rail-collapsed.code', c ? '0' : '1');
+      } catch {
+        /* kept for this run */
+      }
+      return !c;
+    });
+  const effectiveCollapsed = railForced || (ownSidebar ? codeRailCollapsed : railCollapsed);
+  const toggleSidebar = railForced ? () => setRailOverlay((o) => !o) : ownSidebar ? toggleCodeRail : toggleRail;
 
   /* Search gives focus back to wherever it was opened from. Closing it left
      focus on <body>, so the next keystrokes went nowhere. */
