@@ -33,7 +33,7 @@ def _empty(model: str | None = None) -> dict:
     row.update({"replies": 0, "model_calls": 0, "tool_calls": 0,
                 "cost_usd": 0.0, "cost_known": True})
     if model is not None:
-        row.update({"model": model, "local": None})
+        row.update({"model": model, "local": None, "liked": 0, "disliked": 0})
     return row
 
 
@@ -77,9 +77,10 @@ def _add(into: dict, usage: dict) -> None:
 
 def summary(since: int | None = None, conversation_id: str | None = None) -> dict:
     since = int(since or 0)
-    sql = ("SELECT m.usage, t.conversation_id, c.title FROM messages m"
+    sql = ("SELECT m.usage, t.conversation_id, c.title, f.rating FROM messages m"
            "  JOIN turns t ON t.id = m.turn_id"
            "  JOIN conversations c ON c.id = t.conversation_id"
+           "  LEFT JOIN turn_feedback f ON f.turn_id = t.id"
            " WHERE m.role = 'assistant' AND m.created_at >= ?")
     params: list = [since]
     if conversation_id:
@@ -106,6 +107,11 @@ def summary(since: int | None = None, conversation_id: str | None = None) -> dic
         name = usage.get("model") or "unknown model"
         per_model = models.setdefault(name, _empty(name))
         _add(per_model, usage)
+        # Thumbs on this model's replies (chat/feedback.py, tracker 1.10).
+        if row["rating"] == 1:
+            per_model["liked"] += 1
+        elif row["rating"] == -1:
+            per_model["disliked"] += 1
         if usage.get("local") is not None:
             # Once seen on this machine, a model name stays local; a cloud
             # reply under the same name (a failover) makes it not.

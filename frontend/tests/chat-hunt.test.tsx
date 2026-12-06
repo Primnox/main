@@ -1,7 +1,7 @@
 /* Chat interface bug hunt, 2026-09-23. Each probe states what must hold and was
  * written to fail against the code as it stood, so a pass is a fix. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PrimnoxFluentProvider } from '@primnox/ui';
 import { CrsSocket, api, emptyState, emptyTurn, reduce, type ConversationState, type Turn } from '../src/lib/crs';
@@ -394,5 +394,59 @@ describe('Up recalls the last message (tracker 3.9)', () => {
     renderChat(chatState([turn('t1', { status: 'completed', userText: 'real' }), turn('t2', { status: 'completed', userText: '   ' })]));
     fireEvent.keyDown(box(), { key: 'ArrowUp' });
     expect(box().value).toBe('real');
+  });
+});
+
+describe('thumbs on a reply (tracker 1.10)', () => {
+  const done = (id: string) => turn(id, { status: 'completed', assistantText: `answer ${id}` });
+
+  it('a thumbs down asks why, offers Try again on the newest reply, and keeps the reason', async () => {
+    vi.spyOn(api, 'conversationFeedback').mockResolvedValue({ feedback: {} } as never);
+    const save = vi.spyOn(api, 'turnFeedback').mockResolvedValue({ feedback: null } as never);
+    renderChat(chatState([done('t1')], { id: 'c1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bad reply' }));
+    expect(await screen.findByText('What was wrong?')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Too long' }));
+    await waitFor(() => expect(save).toHaveBeenLastCalledWith('t1', -1, 'too_long'));
+    expect(screen.queryByText('What was wrong?')).toBeNull();
+    expect(screen.getByRole('button', { name: /You disliked this/ })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('clicking the same thumb again undoes it', async () => {
+    vi.spyOn(api, 'conversationFeedback').mockResolvedValue({ feedback: { t1: { rating: 1, reason: null } } } as never);
+    const save = vi.spyOn(api, 'turnFeedback').mockResolvedValue({ feedback: null } as never);
+    renderChat(chatState([done('t1')], { id: 'c1' }));
+    fireEvent.click(await screen.findByRole('button', { name: /You liked this/ }));
+    await waitFor(() => expect(save).toHaveBeenLastCalledWith('t1', null, undefined));
+    expect(screen.getByRole('button', { name: 'Good reply' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('a failed save puts the old state back and says so', async () => {
+    vi.spyOn(api, 'conversationFeedback').mockResolvedValue({ feedback: {} } as never);
+    vi.spyOn(api, 'turnFeedback').mockRejectedValue(new Error('down'));
+    renderChat(chatState([done('t1')], { id: 'c1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Good reply' }));
+    expect(await screen.findByText("Couldn't save that. Try again.")).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Good reply' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('no thumbs in incognito, on a reply still running, or on a failed one', () => {
+    const spy = vi.spyOn(api, 'conversationFeedback').mockResolvedValue({ feedback: {} } as never);
+    renderChat(chatState([done('t1')], { id: 'c1', incognito: true }));
+    expect(screen.queryByRole('button', { name: 'Good reply' })).toBeNull();
+    expect(spy).not.toHaveBeenCalled();
+    cleanup();
+    renderChat(chatState([turn('t2', { status: 'streaming', assistantText: 'part' }), turn('t3', { status: 'failed', assistantText: 'x' })], { id: 'c1' }));
+    expect(screen.queryByRole('button', { name: 'Good reply' })).toBeNull();
+  });
+
+  it('Try again is only on the newest reply', async () => {
+    vi.spyOn(api, 'conversationFeedback').mockResolvedValue({ feedback: {} } as never);
+    vi.spyOn(api, 'turnFeedback').mockResolvedValue({ feedback: null } as never);
+    renderChat(chatState([done('t1'), done('t2')], { id: 'c1' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Bad reply' })[0]);
+    expect(await screen.findByText('What was wrong?')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
   });
 });

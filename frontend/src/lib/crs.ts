@@ -993,6 +993,15 @@ export const api = {
   /** §5.2.3 — creates a new turn referencing the failed one, never reopens it. */
   retry: (turnId: string) => fetch(`${API}/turns/${turnId}/retry`, { method: 'POST' }).then(json),
   /** Same question again, held to what was asked. A new turn, like retry. */
+  /* Thumbs on a finished reply, kept on this machine (tracker 1.10). */
+  turnFeedback: (turnId: string, rating: 1 | -1 | null, reason?: string): Promise<{ feedback: TurnFeedback | null }> =>
+    fetch(`${API}/turns/${turnId}/feedback`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rating, reason }),
+    }).then(json),
+  conversationFeedback: (cid: string): Promise<{ feedback: Record<string, TurnFeedback> }> =>
+    fetch(`${API}/conversations/${cid}/feedback`).then(json),
   retryFocused: (turnId: string) =>
     fetch(`${API}/turns/${turnId}/retry-focused`, { method: 'POST' }).then(json),
 
@@ -1842,7 +1851,12 @@ export type UsageModel = UsageCounts & {
   model: string;
   local: boolean | null;
   share: number;
+  /** Thumbs on this model's replies (chat/feedback.py). */
+  liked?: number;
+  disliked?: number;
 };
+
+export type TurnFeedback = { rating: 1 | -1; reason: string | null };
 
 export type UsageSummary = {
   since: number;

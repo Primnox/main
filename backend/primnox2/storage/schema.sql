@@ -672,6 +672,16 @@ CREATE TABLE IF NOT EXISTS session_context (
 -- webview's localStorage, which is plain text on disk. Never for incognito
 -- chats, which have no row in conversations; gone with its conversation.
 
+-- Thumbs up or down on a reply (tracker 1.10, chat/feedback.py). Kept on
+-- this machine only: it shows beside each model in Usage, so a person can see
+-- which model serves them better. Goes with its turn.
+CREATE TABLE IF NOT EXISTS turn_feedback (
+    turn_id    TEXT    PRIMARY KEY REFERENCES turns(id) ON DELETE CASCADE,
+    rating     INTEGER NOT NULL CHECK (rating IN (-1, 1)),
+    reason     TEXT,
+    created_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS drafts (
     conversation_id TEXT    PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
     text            TEXT    NOT NULL,

@@ -1315,6 +1315,25 @@ async def put_draft(conversation_id: str, request: Request) -> dict:
     return {"kept": drafts.save(conversation_id, body.get("text") if isinstance(body.get("text"), str) else "")}
 
 
+@app.put("/turns/{turn_id}/feedback")
+async def put_feedback(turn_id: str, request: Request) -> dict:
+    """Thumbs up (1), down (-1) or cleared (null) on a finished reply, with an
+    optional reason for a thumbs down (chat/feedback.py). Local only."""
+    from .chat import feedback
+    body = await _json(request)
+    rating = body.get("rating")
+    try:
+        return {"feedback": feedback.set_feedback(turn_id, rating if rating is None else int(rating), body.get("reason"))}
+    except (feedback.FeedbackError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc) or "That isn't a rating.") from exc
+
+
+@app.get("/conversations/{conversation_id}/feedback")
+async def get_feedback(conversation_id: str) -> dict:
+    from .chat import feedback
+    return {"feedback": feedback.for_conversation(conversation_id)}
+
+
 # ── Permissions ──────────────────────────────────────────────────────────────
 @app.post("/permissions/{request_id}")
 async def resolve_permission(request_id: str, request: Request) -> dict:

@@ -14,7 +14,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
-import { DataUsage16Regular } from '@fluentui/react-icons';
+import { DataUsage16Regular, ThumbDislike16Regular, ThumbLike16Regular } from '@fluentui/react-icons';
 import { api, friendlyError, type UsageCounts, type UsageModel, type UsageSummary } from '../lib/crs';
 
 /* How much the models have been used: replies, tokens and what is known of
@@ -135,6 +135,7 @@ const useStyles = makeStyles({
   chatTitle: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: 'left' },
   track: { height: '4px', borderRadius: tokens.borderRadiusCircular, backgroundColor: tokens.colorNeutralBackground5 },
   fill: { height: '100%', borderRadius: tokens.borderRadiusCircular, backgroundColor: tokens.colorBrandBackground },
+  thumbs: { display: 'inline-flex', alignItems: 'center', gap: '3px', marginLeft: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground3, '& svg': { width: '12px', height: '12px' } },
   share: { textAlign: 'right', color: tokens.colorNeutralForeground3, fontVariantNumeric: 'tabular-nums' },
   note: { display: 'block', color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalL },
   empty: { display: 'block', color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalL },
@@ -190,6 +191,12 @@ export function UsageView({ summary, onOpenConversation }: { summary: UsageSumma
             <Text size={200} className={mergeClasses(styles.cell, styles.label)} title={m.model}>
               {shortModel(m.model)}
               {m.local ? ' · on this machine' : ''}
+              {(m.liked || m.disliked) ? (
+                <span className={styles.thumbs} title="Your thumbs on this model's replies">
+                  <ThumbLike16Regular aria-label="liked" /> {m.liked ?? 0}
+                  <ThumbDislike16Regular aria-label="disliked" /> {m.disliked ?? 0}
+                </span>
+              ) : null}
             </Text>
             <Text size={200} className={mergeClasses(styles.cell, styles.share)}>
               {percent(m.share)}

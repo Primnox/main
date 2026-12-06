@@ -25,11 +25,11 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ChevronDownRegular, TextDescriptionRegular, ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, EditRegular, TextQuoteRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
+import { ChevronDownRegular, TextDescriptionRegular, ThumbLikeRegular, ThumbLikeFilled, ThumbDislikeRegular, ThumbDislikeFilled, ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, EditRegular, TextQuoteRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
-import { api, errorText, type ConversationState } from '../../lib/crs';
+import { api, errorText, type ConversationState, type TurnFeedback } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
 import { ChatHome } from '../ChatHome';
 import { ComposerActions } from '../ComposerActions';
@@ -261,6 +261,7 @@ const useStyles = makeStyles({
   /* Copy, trace and the time, in one quiet row under the reply. The copy
      icon used to sit alone on its own line under every message. */
   copyPair: { display: 'inline-flex', alignItems: 'center' },
+  whyRow: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS, marginTop: tokens.spacingVerticalXS },
   /* The chevron is half a button: it belongs to Copy, it isn't a peer of it. */
   copyMore: { minWidth: '20px', width: '20px', paddingLeft: 0, paddingRight: 0, '& svg': { width: '12px', height: '12px' } },
   turnFooter: {
@@ -312,6 +313,14 @@ const fullFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', tim
 
 /* A time alone only for today. Reopening yesterday's chat showed "11:48 PM"
    with nothing to say it was not this evening. */
+/* Reasons for a thumbs down; stored as their ids (chat/feedback.py REASONS). */
+const WHY: [string, string][] = [
+  ['wrong', 'Wrong'],
+  ['too_long', 'Too long'],
+  ['not_what_asked', "Not what I asked"],
+  ['other', 'Something else'],
+];
+
 export function messageStamp(ms: number, now = new Date()): string {
   const d = new Date(ms);
   if (d.toDateString() === now.toDateString()) return timeFormat.format(d);
@@ -685,6 +694,50 @@ export function ChatView({
   /* One click copies the reply as written (Markdown); the menu beside it
      copies it as plain text, for places that don't read Markdown (1.7). */
   const [copiedPlain, setCopiedPlain] = useState(false);
+
+  /* Thumbs on a finished reply (tracker 1.10): kept on this machine, shown
+     beside each model in Usage. Not offered in incognito, which keeps nothing. */
+  const [rated, setRated] = useState<Record<string, TurnFeedback>>({});
+  const [askingWhy, setAskingWhy] = useState<string | null>(null);
+  const [rateError, setRateError] = useState<string | null>(null);
+  useEffect(() => {
+    setRated({});
+    setAskingWhy(null);
+    if (!state.id || state.incognito) return;
+    let live = true;
+    api
+      .conversationFeedback(state.id)
+      // Anything but a map (an older backend, an odd reply) is no ratings.
+      .then((r) => live && setRated(r && typeof r.feedback === 'object' && r.feedback ? r.feedback : {}))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [state.id, state.incognito]);
+  const rate = async (turnId: string, rating: 1 | -1, reason?: string) => {
+    const before = rated[turnId];
+    const clearing = !reason && before?.rating === rating;
+    setRated((r) => {
+      const next = { ...r };
+      if (clearing) delete next[turnId];
+      else next[turnId] = { rating, reason: reason ?? null };
+      return next;
+    });
+    setRateError(null);
+    setAskingWhy(!clearing && rating === -1 && !reason ? turnId : null);
+    try {
+      await api.turnFeedback(turnId, clearing ? null : rating, reason);
+    } catch {
+      setRated((r) => {
+        const next = { ...r };
+        if (before) next[turnId] = before;
+        else delete next[turnId];
+        return next;
+      });
+      setAskingWhy(null);
+      setRateError(turnId);
+    }
+  };
   const copyReply = async (turnId: string, text: string, plain = false) => {
     try {
       await navigator.clipboard.writeText(plain ? markdownToPlain(text) : text);
@@ -1470,6 +1523,29 @@ export function ChatView({
                         </Menu>
                       </span>
                     )}
+                    {t.status === 'completed' && t.assistantText && !state.incognito && (
+                      <>
+                        <Tooltip content={rated[t.id]?.rating === 1 ? 'You liked this · click to undo' : 'Good reply'} relationship="label">
+                          <Button
+                            size="small"
+                            appearance="subtle"
+                            aria-pressed={rated[t.id]?.rating === 1}
+                            icon={rated[t.id]?.rating === 1 ? <ThumbLikeFilled className="pnx-pop" /> : <ThumbLikeRegular />}
+                            onClick={() => void rate(t.id, 1)}
+                          />
+                        </Tooltip>
+                        <Tooltip content={rated[t.id]?.rating === -1 ? 'You disliked this · click to undo' : 'Bad reply'} relationship="label">
+                          <Button
+                            size="small"
+                            appearance="subtle"
+                            aria-pressed={rated[t.id]?.rating === -1}
+                            icon={rated[t.id]?.rating === -1 ? <ThumbDislikeFilled className="pnx-pop" /> : <ThumbDislikeRegular />}
+                            onClick={() => void rate(t.id, -1)}
+                          />
+                        </Tooltip>
+                      </>
+                    )}
+                    {rateError === t.id && <Caption1 role="status">Couldn't save that. Try again.</Caption1>}
                     {/* Ask the last question again. The reply above stays, so
                         the two can be compared; it's offered on the newest
                         finished reply only, and not while anything runs. */}
@@ -1515,6 +1591,33 @@ export function ChatView({
                     )}
                     {t.createdAt > 0 && <Caption1 className={styles.messageTime}>{messageStamp(t.createdAt)}</Caption1>}
                   </div>
+                  {askingWhy === t.id && (
+                    <div className={mergeClasses('pnx-pop', styles.whyRow)} role="group" aria-label="What was wrong with this reply?">
+                      <Caption1>What was wrong?</Caption1>
+                      {WHY.map(([id, label]) => (
+                        <Button key={id} size="small" shape="circular" onClick={() => void rate(t.id, -1, id)}>
+                          {label}
+                        </Button>
+                      ))}
+                      {t.id === state.turns[state.turns.length - 1]?.id && !runningTurn && !retried.has(t.id) && (
+                        <Button
+                          size="small"
+                          appearance="primary"
+                          shape="circular"
+                          icon={<ArrowClockwiseRegular />}
+                          onClick={() => {
+                            setAskingWhy(null);
+                            void retry(t.id);
+                          }}
+                        >
+                          Try again
+                        </Button>
+                      )}
+                      <Button size="small" appearance="subtle" onClick={() => setAskingWhy(null)}>
+                        Not now
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
