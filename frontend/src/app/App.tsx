@@ -31,6 +31,7 @@ import { CalendarView } from './views/CalendarView';
 import { LibraryView } from './views/LibraryView';
 import { StudyView } from './views/StudyView';
 import { SettingsView, type SettingsTab } from './views/SettingsView';
+import { chatToOpen, rememberChat, rememberedChat } from './lastChat';
 import { useWindowWidth } from './useWidth';
 import { inTauri } from '../lib/updates';
 
@@ -402,10 +403,17 @@ function Shell() {
     // Never an incognito chat left over from before a reload: useChat ends
     // those as the list arrives, and opening one here would land on it just
     // as it disappears.
-    const latest = byRecency(conversations.filter((c) => !c.incognito))[0];
+    // The chat open when Primnox last closed, if it is still there; else the
+    // newest (lastChat.ts).
+    const latest = chatToOpen(conversations, rememberedChat());
     // A failure is held in openError and shown with a retry, not thrown here.
     (latest ? openConversation(latest.id) : newChat()).catch(() => undefined);
   }, [conversationsLoaded, conversations, openConversation, newChat]);
+  // Only once the launch choice is made: before it, the empty start state
+  // would overwrite the chat that should be reopened.
+  useEffect(() => {
+    if (openedInitial.current && state.id) rememberChat(state.id, !!state.incognito);
+  }, [state.id, state.incognito]);
 
   // Clicking Study while already in it goes back to the Study home.
   const [studyHome, setStudyHome] = useState(0);
