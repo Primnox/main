@@ -58,7 +58,9 @@ export type CodeTurn = {
   context?: TurnContext;
 };
 
-export type TurnContext = { tokens: number; budget: number; dropped: number };
+/** dropped: older turns not sent whole; summarized: of the turns before those
+ *  sent, how many went as the running summary (tracker 9.12). */
+export type TurnContext = { tokens: number; budget: number; dropped: number; summarized: number };
 
 export type CodeState = { turns: CodeTurn[]; cursor: number };
 
@@ -200,7 +202,15 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
       case 'context.used': {
         const tokens = Number(p.tokens), budget = Number(p.budget);
         if (!(tokens >= 0) || !(budget > 0)) return t;
-        return { ...t, context: { tokens, budget, dropped: Math.max(0, Number(p.dropped_turns) || 0) } };
+        return {
+          ...t,
+          context: {
+            tokens,
+            budget,
+            dropped: Math.max(0, Number(p.dropped_turns) || 0),
+            summarized: Math.max(0, Number(p.summarized_turns) || 0),
+          },
+        };
       }
       case 'turn.notice':
       case 'drift.notice':

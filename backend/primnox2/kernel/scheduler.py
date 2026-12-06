@@ -412,7 +412,8 @@ class Scheduler:
         messages = list(bundle.messages)
         try:
             bus.emit("context.used", {"tokens": bundle.tokens, "budget": bundle.budget,
-                                      "dropped_turns": bundle.dropped_turns},
+                                      "dropped_turns": bundle.dropped_turns,
+                                      "summarized_turns": bundle.summarized_turns},
                      conversation_id=conversation_id, turn_id=turn_id)
         except Exception:
             pass    # a meter reading never stops a reply
@@ -1010,6 +1011,14 @@ class Scheduler:
         # holds the turn up (cognition/drift.py).
         drift.schedule_chat_turn(conversation_id, turn_id, payload["text"], final,
                                  incognito=incognito)
+        # Older turns summarised once the window is nearly full, also after the
+        # reply and in the background (context/compaction.py, tracker 9.12).
+        try:
+            from ..context import compaction
+            compaction.schedule(conversation_id, bundle.tokens, bundle.budget, bundle.dropped_turns,
+                                incognito=incognito)
+        except Exception:
+            logging.getLogger(__name__).warning("could not start summarising %s", conversation_id, exc_info=True)
         # Named the same way: after the reply, never before it (chat/titles.py).
         try:
             titles.schedule(conversation_id, payload["text"], final, incognito=incognito)

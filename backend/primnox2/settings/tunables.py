@@ -67,6 +67,11 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "A safety valve only — truncation should come from the token budget. "
        "Set it low and a long conversation silently loses the earlier turns "
        "you refer back to."),
+    _t("context.compact_at", 0.8, float, 0.0, 1.0,
+       "Summarise a conversation's older turns once a request fills this share of the window (0 off).",
+       "After the reply, on a background thread, one call to the active model; from then on the summary "
+       "is sent in place of the turns that no longer fit. Off, those turns are simply left out. Never "
+       "for an incognito chat."),
     _t("context.chars_per_token", 3.5, float, 2.0, 8.0,
        "Characters per token, for budget estimation.",
        "Too high and prompts are rejected by the provider; too low and the "

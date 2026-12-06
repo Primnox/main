@@ -1171,7 +1171,9 @@ function Session({
         <Button
           appearance="subtle"
           size="small"
-          aria-label={`Context ${ctxPct}% full${ctx.dropped ? `, ${ctx.dropped} older turn${ctx.dropped === 1 ? '' : 's'} left out` : ''}`}
+          aria-label={`Context ${ctxPct}% full${
+            ctx.summarized ? `, older turns sent as a summary` : ctx.dropped ? `, ${ctx.dropped} older turn${ctx.dropped === 1 ? '' : 's'} left out` : ''
+          }`}
           className={ctxTight ? styles.ctxWarn : undefined}
           icon={
             <svg className={styles.ctxRing} width="16" height="16" viewBox="0 0 16 16" aria-hidden>
@@ -1192,13 +1194,19 @@ function Session({
             ? `The last request was ${fmtTokens(ctx.tokens)} tokens, more than the ${fmtTokens(ctx.budget)} this model can read at once, so some of it was cut.`
             : `The last request used ${fmtTokens(ctx.tokens)} of the ${fmtTokens(ctx.budget)} tokens this model can read at once.`}
         </Caption1>
-        {ctx.dropped > 0 ? (
+        {ctx.summarized > 0 ? (
+          <Caption1>
+            The oldest turns no longer fit whole, so Primnox sends a summary of them in their place, written on its own
+            after a reply that came near the limit.
+          </Caption1>
+        ) : ctx.dropped > 0 ? (
           <Caption1>
             The oldest {ctx.dropped === 1 ? 'turn no longer fits' : `${ctx.dropped} turns no longer fit`}, so Primnox left{' '}
-            {ctx.dropped === 1 ? 'it' : 'them'} out. A summary keeps what was decided without the full text.
+            {ctx.dropped === 1 ? 'it' : 'them'} out. A summary of them is written after this reply, unless that is turned
+            off in Tuning.
           </Caption1>
         ) : ctxPct >= 80 ? (
-          <Caption1>Nearly full. When it is, the oldest turns are left out first.</Caption1>
+          <Caption1>Nearly full. After this reply Primnox summarises the oldest turns, so the session can go on.</Caption1>
         ) : null}
         {ctxTight && (
           <Button appearance="primary" size="small" disabled={!!running} onClick={() => command('compact')}>

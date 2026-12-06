@@ -1,0 +1,238 @@
+"""Automatic compaction near the context limit (tracker 9.12).
+
+Until this, once a conversation outgrew the model's window its oldest turns
+were simply left out (context/service.py says how many). Now, after a reply
+that came close to the limit, the older turns are summarised on a background
+thread, and from then on the summary goes to the model in their place.
+
+- After the reply, never before it: the reply never waits for a summary.
+- Rolling: the next summary is the last one plus the turns after it, so no
+  call ever has to read the whole conversation, however long it gets.
+- One summary per conversation, in the encrypted database, gone with it.
+  Never for an incognito chat (it would have to be written down).
+- If a turn it covers is rewound, edited or deleted, the summary no longer
+  matches what it summarised (its fingerprint) and is thrown away rather
+  than shown to the model as something that was said.
+- Off with `context.compact_at` = 0; then older turns are left out as before,
+  and "Summarise and continue" (Code) is still there by hand.
+"""
+from __future__ import annotations
+
+import hashlib
+import logging
+import threading
+import time
+from typing import Callable
+
+from ..chat import ephemeral
+from ..storage import db
+
+log = logging.getLogger(__name__)
+
+SUMMARY_MAX_CHARS = 6000
+# Turns this recent stay whole: the summary is for what has stopped fitting.
+KEEP_SHARE = 0.5
+# Most of the window a single summarising call may read.
+READ_SHARE = 0.6
+MIN_KEEP_TURNS = 2
+
+SYSTEM = (
+    "You keep a running summary of a long conversation between a person and an assistant, so it "
+    "can go on after the older messages no longer fit. Fold the new part into the summary so far. "
+    "Keep: what the person wants and why, decisions made, facts, names, numbers, file paths, code "
+    "identifiers and commands that matter, what was tried and failed, and what is still open. "
+    "Drop greetings, repetition and anything later superseded. Write plain prose or short lists, "
+    "in the conversation's language, as a record (\"The person asked…\", \"It was decided…\"). "
+    "Never add anything that was not said."
+)
+SCHEMA = {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"]}
+
+_running: set[str] = set()
+_lock = threading.Lock()
+
+
+def _tune_at() -> float:
+    from ..settings import tunables
+    return float(tunables.get("context.compact_at"))
+
+
+def _turn_rows(conversation_id: str, through: int | None = None) -> list[dict]:
+    """Finished turns with a reply, oldest first: {seq, user, assistant}."""
+    sql = ("SELECT t.seq_in_conversation AS seq, m.role, m.text FROM messages m JOIN turns t ON t.id = m.turn_id"
+           " WHERE t.conversation_id = ? AND t.status IN ('completed','cancelled')"
+           "   AND EXISTS (SELECT 1 FROM messages a WHERE a.turn_id = t.id AND a.role = 'assistant')")
+    args: list = [conversation_id]
+    if through is not None:
+        sql += " AND t.seq_in_conversation <= ?"
+        args.append(through)
+    sql += " ORDER BY t.seq_in_conversation, CASE m.role WHEN 'user' THEN 0 ELSE 1 END"
+    turns: dict[int, dict] = {}
+    for r in db.connect().execute(sql, args).fetchall():
+        t = turns.setdefault(r["seq"], {"seq": r["seq"], "user": "", "assistant": ""})
+        t[r["role"]] = r["text"] or ""
+    return list(turns.values())
+
+
+def _fingerprint(rows: list[dict]) -> str:
+    h = hashlib.sha256()
+    for t in rows:
+        h.update(f"{t['seq']}\0{t['user']}\0{t['assistant']}\0".encode("utf-8", "replace"))
+    return h.hexdigest()[:32]
+
+
+def stored(conversation_id: str) -> dict | None:
+    row = db.connect().execute(
+        "SELECT first_seq, through_seq, text, fingerprint, turns, created_at FROM conversation_summaries"
+        " WHERE conversation_id = ?", (conversation_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def forget(conversation_id: str) -> None:
+    conn = db.connect()
+    conn.execute("DELETE FROM conversation_summaries WHERE conversation_id = ?", (conversation_id,))
+    conn.commit()
+
+
+def usable(conversation_id: str) -> dict | None:
+    """The summary, if it still matches the turns it covers; else None (and
+    a stale one is removed)."""
+    if ephemeral.is_incognito(conversation_id):
+        return None
+    s = stored(conversation_id)
+    if s is None:
+        return None
+    if _fingerprint(_turn_rows(conversation_id, s["through_seq"])) != s["fingerprint"]:
+        log.info("summary of %s no longer matches its turns; dropped", conversation_id)
+        forget(conversation_id)
+        return None
+    return s
+
+
+def due(tokens: int, budget: int, dropped: int) -> bool:
+    at = _tune_at()
+    if at <= 0 or budget <= 0:
+        return False
+    return dropped > 0 or tokens >= at * budget
+
+
+def _render(t: dict) -> str:
+    return f"[Turn {t['seq']}]\nPerson: {t['user'].strip()}\nAssistant: {t['assistant'].strip()}"
+
+
+def compact(conversation_id: str, budget: int, *, call: Callable | None = None) -> dict | None:
+    """Fold the turns that have stopped fitting into the summary. Returns
+    what was stored, or None when there was nothing to do or the model failed
+    (then nothing changes)."""
+    from .service import estimate_tokens
+
+    if ephemeral.is_incognito(conversation_id) or budget <= 0:
+        return None
+    rows = _turn_rows(conversation_id)
+    # The newest turns that fit in KEEP_SHARE of the window stay whole.
+    keep, spent = 0, 0
+    for t in reversed(rows):
+        cost = estimate_tokens(t["user"]) + estimate_tokens(t["assistant"])
+        if keep >= MIN_KEEP_TURNS and spent + cost > KEEP_SHARE * budget:
+            break
+        keep += 1
+        spent += cost
+    older = rows[:len(rows) - keep]
+    if not older:
+        return None
+    prev = usable(conversation_id)
+    if prev:
+        older = [t for t in older if t["seq"] > prev["through_seq"]]
+        if not older:
+            return None
+    prev_text = prev["text"] if prev else ""
+    # Read as many of them as fit; the rest are taken next time.
+    allowance = int(READ_SHARE * budget) - estimate_tokens(SYSTEM) - estimate_tokens(prev_text)
+    chunk: list[str] = []
+    through = None
+    for t in older:
+        piece = _render(t)
+        cost = estimate_tokens(piece)
+        if chunk and cost > allowance:
+            break
+        if not chunk and cost > allowance:
+            # One turn bigger than a call can read: its start and end.
+            half = max(200, int(allowance * 3.5 / 2))
+            piece = piece[:half] + "\n[…]\n" + piece[-half:]
+            cost = estimate_tokens(piece)
+        chunk.append(piece)
+        allowance -= cost
+        through = t["seq"]
+    if through is None:
+        return None
+    asked = ((f"The summary so far:\n{prev_text}\n\n" if prev_text else "")
+             + "The part of the conversation to fold in:\n\n" + "\n\n".join(chunk))
+    if call is None:
+        from ..models import oneshot
+        call = oneshot.complete_json_any
+    try:
+        result = call([{"role": "system", "content": SYSTEM}, {"role": "user", "content": asked}],
+                      SCHEMA, max_tokens=900, timeout_s=120.0)
+    except Exception:
+        log.warning("summarising %s did not finish", conversation_id, exc_info=True)
+        return None
+    data = getattr(result, "data", None)
+    text = str(data.get("summary") or "").strip() if isinstance(data, dict) else ""
+    if not text:
+        log.info("summarising %s gave nothing: %s", conversation_id, getattr(result, "error", None))
+        return None
+    text = text[:SUMMARY_MAX_CHARS]
+    # The fingerprint of the turns as they were read. Rewound, edited or
+    # deleted while the model was writing: what it read is gone, so nothing
+    # is stored (the next reply tries again).
+    covered = [t for t in rows if t["seq"] <= through]
+    if _fingerprint(_turn_rows(conversation_id, through)) != _fingerprint(covered):
+        log.info("turns of %s changed while summarising; not stored", conversation_id)
+        return None
+    if prev and stored(conversation_id) != prev:
+        return None
+    first = covered[0]["seq"] if covered else through
+    row = {"first_seq": first, "through_seq": through, "text": text,
+           "fingerprint": _fingerprint(covered), "turns": len(covered), "created_at": int(time.time() * 1000)}
+    conn = db.connect()
+    try:
+        conn.execute(
+            "INSERT INTO conversation_summaries (conversation_id, first_seq, through_seq, text, fingerprint, turns, created_at)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(conversation_id) DO UPDATE SET first_seq = excluded.first_seq,"
+            " through_seq = excluded.through_seq, text = excluded.text, fingerprint = excluded.fingerprint,"
+            " turns = excluded.turns, created_at = excluded.created_at",
+            (conversation_id, first, through, text, row["fingerprint"], row["turns"], row["created_at"]))
+        conn.commit()
+    except Exception:  # the conversation was deleted meanwhile (foreign key)
+        log.info("summary of %s not stored: the conversation is gone", conversation_id)
+        return None
+    try:
+        from ..kernel.events import bus
+        bus.emit("context.compacted", {"through_seq": through, "turns": len(covered)}, conversation_id=conversation_id)
+    except Exception:
+        pass
+    return row
+
+
+def schedule(conversation_id: str, tokens: int, budget: int, dropped: int, *, incognito: bool,
+             call: Callable | None = None, wait: bool = False) -> bool:
+    """After a reply: start a summary on a background thread when one is due.
+    At most one at a time per conversation. Returns whether it started."""
+    if incognito or ephemeral.is_incognito(conversation_id) or not due(tokens, budget, dropped):
+        return False
+    with _lock:
+        if conversation_id in _running:
+            return False
+        _running.add(conversation_id)
+
+    def run() -> None:
+        try:
+            compact(conversation_id, budget, call=call)
+        finally:
+            with _lock:
+                _running.discard(conversation_id)
+
+    th = threading.Thread(target=run, name="primnox2-compact", daemon=True)
+    th.start()
+    if wait:
+        th.join()
+    return True

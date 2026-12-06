@@ -68,12 +68,15 @@ describe('the Code context meter', () => {
     let s = foldCode(emptyCode(), ev('turn.created', { user_message: { text: 'a' } }, 't1', 1));
     s = foldCode(s, ev('context.used', { tokens: 1000, budget: 8000, dropped_turns: 0 }, 't1', 2));
     s = foldCode(s, ev('turn.created', { user_message: { text: 'b' } }, 't2', 3));
-    expect(latestContext(s.turns)).toEqual({ tokens: 1000, budget: 8000, dropped: 0 });
-    s = foldCode(s, ev('context.used', { tokens: 7900, budget: 8000, dropped_turns: 2 }, 't2', 4));
-    expect(latestContext(s.turns)).toEqual({ tokens: 7900, budget: 8000, dropped: 2 });
+    expect(latestContext(s.turns)).toEqual({ tokens: 1000, budget: 8000, dropped: 0, summarized: 0 });
+    s = foldCode(s, ev('context.used', { tokens: 7900, budget: 8000, dropped_turns: 2, summarized_turns: 5 }, 't2', 4));
+    expect(latestContext(s.turns)).toEqual({ tokens: 7900, budget: 8000, dropped: 2, summarized: 5 });
+    // From a backend from before summaries, or a nonsense value: none.
+    s = foldCode(s, ev('context.used', { tokens: 7000, budget: 8000, dropped_turns: 1, summarized_turns: -3 }, 't2', 5));
+    expect(latestContext(s.turns)?.summarized).toBe(0);
     // A reading with no window to compare against is ignored, not shown as 0%.
-    s = foldCode(s, ev('context.used', { tokens: 5, budget: 0 }, 't2', 5));
-    expect(latestContext(s.turns)?.tokens).toBe(7900);
+    s = foldCode(s, ev('context.used', { tokens: 5, budget: 0 }, 't2', 6));
+    expect(latestContext(s.turns)?.tokens).toBe(7000);
   });
 });
 

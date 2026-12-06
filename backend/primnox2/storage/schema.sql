@@ -682,6 +682,20 @@ CREATE TABLE IF NOT EXISTS turn_feedback (
     created_at INTEGER NOT NULL
 );
 
+-- The running summary of a long conversation's older turns (tracker 9.12,
+-- context/compaction.py): sent to the model in place of turns that no longer
+-- fit. One per conversation; thrown away when a turn it covers changes
+-- (fingerprint). Never for incognito chats.
+CREATE TABLE IF NOT EXISTS conversation_summaries (
+    conversation_id TEXT    PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
+    first_seq       INTEGER NOT NULL,
+    through_seq     INTEGER NOT NULL,
+    text            TEXT    NOT NULL,
+    fingerprint     TEXT    NOT NULL,
+    turns           INTEGER NOT NULL,
+    created_at      INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS drafts (
     conversation_id TEXT    PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
     text            TEXT    NOT NULL,

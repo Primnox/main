@@ -1,243 +1,215 @@
-"""The properties that make compaction a deferral rather than a deletion.
+"""Older turns summarised automatically near the context limit (tracker 9.12).
 
-`bench_compaction.py` measures what compaction SAVES. These assert what it
-must never cost, which is the half a benchmark cannot see: a mechanism that
-replaced every result with the word "done" would score 99% and be useless.
-
-Four things have to hold, and each of them has been wrong at some point:
-
-* every result gets a handle, whatever its size and whoever produced it;
-* the handle survives into the transcript, including when the observation is
-  truncated;
-* the handle redeems, in full and in part;
-* a decision, once appended, is never revised — which is what lets the prefix
-  cache and the compactor compound instead of cancelling.
+What must hold: the summary is made after a reply, never before; it covers
+only turns that stopped fitting and goes to the model in their place; it is
+rolling (a call never re-reads what a summary already covers); a failed call
+changes nothing; it is never made or sent for an incognito chat; and it is
+thrown away when a turn it covers changes.
 """
 from __future__ import annotations
-
-import re
 
 import pytest
 
 from primnox2.chat import turns
-from primnox2.models import gateway
-from primnox2.tools import observations, runtime
-from primnox2.tools.registry import ToolContext
-
-RESULT_ID = re.compile(r"res_[0-9a-f]{16}")
-
-
-def _result(tool: str, output: str, *, status: str = "success",
-            summary: str = "did the thing") -> dict:
-    return {"type": "tool_result", "tool": tool, "status": status,
-            "summary": summary, "output": output}
+from primnox2.context import compaction, service
+from primnox2.ids import new_id
+from primnox2.settings import tunables
+from primnox2.storage import db
 
 
-def _lines(count: int, prefix: str = "line") -> str:
-    return "\n".join(f"{prefix} {i}: " + "content " * 8 for i in range(count))
+class Reply:
+    def __init__(self, summary):
+        self.data = {"summary": summary} if summary is not None else None
+        self.error = None if summary is not None else "no json"
+
+
+class Model:
+    def __init__(self, summary="SUMMARY", on_call=None):
+        self.asked: list[str] = []
+        self.summary, self.on_call = summary, on_call
+
+    def __call__(self, messages, schema, **kw):
+        self.asked.append(messages[-1]["content"])
+        if self.on_call:
+            self.on_call()
+        if isinstance(self.summary, Exception):
+            raise self.summary
+        return Reply(self.summary)
+
+
+def seed(cid: str, n: int, size: int = 1400, start: int = 1) -> list[str]:
+    ids = []
+    for seq in range(start, start + n):
+        tid = new_id("turn")
+        with db.tx() as c:
+            c.execute("INSERT INTO turns (id, conversation_id, seq_in_conversation, status, created_at, completed_at)"
+                      " VALUES (?,?,?,?,?,?)", (tid, cid, seq, "completed", seq, seq))
+            for role in ("user", "assistant"):
+                c.execute("INSERT INTO messages (id, turn_id, role, text, created_at) VALUES (?,?,?,?,?)",
+                          (new_id("msg"), tid, role, f"{role} {seq} " + "x" * size, seq))
+        ids.append(tid)
+    return ids
 
 
 @pytest.fixture
-def session():
-    conversation = turns.create_conversation("compaction test")
-    turn = turns.create_turn(conversation["id"], "do a long thing")
-    return conversation["id"], turn["turn_id"]
+def cid():
+    return turns.create_conversation("Long")["id"]
 
 
-class TestHandles:
-    """Everything the model is shown must lead back to what it was shown of."""
-
-    def test_every_result_gets_a_handle_whatever_its_size(self, session):
-        """The bug `bf95b46` fixed, pushed one level further down.
-
-        That commit gave every tool an asset ref so the ledger would stop
-        refusing to compact it. But `_store_output` only promotes output ABOVE
-        the inline cap, so a result that fits inline still had nowhere to
-        point. The store is asked at every size instead.
-        """
-        conversation, _ = session
-        ledger = observations.Ledger(threshold=0, session=conversation)
-        for size in (1, 40, 4000):
-            result = _result("grep", _lines(size))
-            ledger.record(runtime.format_result(result), result)
-            assert RESULT_ID.fullmatch(result["result_id"] or ""), (
-                f"a {size}-line result got no handle")
-
-    def test_the_pointer_survives_truncation(self, session):
-        """The failure that made an observation look fine and be unredeemable.
-
-        `observe` caps the text it returns. An earlier ordering put the
-        excerpt before the pointer, so on any result large enough to be worth
-        compacting the cap ate the `res_…` id and the instruction to fetch it.
-        """
-        conversation, _ = session
-        ledger = observations.Ledger(threshold=0, session=conversation)
-        result = _result("read_skill", _lines(2000))
-        observation = ledger.record(runtime.format_result(result), result)
-
-        assert result["result_id"] in observation
-        assert "read_result" in observation
-
-    def test_nothing_is_compacted_without_somewhere_to_point(self, session):
-        """Compaction that loses information is not compaction.
-
-        With the store unreachable there is no handle, so the result has to be
-        sent whole. Expensive is the correct failure mode; unrecoverable is
-        not.
-        """
-        conversation, _ = session
-        ledger = observations.Ledger(threshold=0, session=conversation)
-        result = _result("grep", _lines(400))
-        formatted = runtime.format_result(result)
-
-        def explode(*args, **kwargs):
-            raise RuntimeError("store is down")
-
-        from v2 import result_store
-        original = result_store.put
-        result_store.put = explode
-        try:
-            appended = ledger.record(formatted, result)
-        finally:
-            result_store.put = original
-
-        assert appended == formatted
-        assert ledger.compacted == []
+def test_due_only_near_the_limit_or_when_turns_were_left_out():
+    assert not compaction.due(1000, 10_000, 0)
+    assert compaction.due(8000, 10_000, 0)
+    assert compaction.due(10, 10_000, 3)
+    assert not compaction.due(10, 0, 3), "no budget known: nothing to do"
 
 
-class TestRedemption:
-    """A handle nobody can redeem is a deletion with better manners."""
-
-    def test_read_result_returns_the_whole_body(self, session):
-        conversation, turn_id = session
-        ledger = observations.Ledger(threshold=0, session=conversation)
-        body = _lines(300)
-        result = _result("run_shell", body)
-        ledger.record(runtime.format_result(result), result)
-
-        ctx = ToolContext(job_id="j", turn_id=turn_id, conversation_id=conversation)
-        got = runtime.execute("read_result", {"result_id": result["result_id"]}, ctx)
-
-        assert got["status"] == "success"
-        assert "line 0:" in got["output"]
-
-    def test_find_pulls_back_only_the_matching_lines(self, session):
-        """The mode that makes retrieval cheaper than never compacting.
-
-        Reading every result back in full would pay for each one twice and
-        land above where the turn started. `find` is what makes a read-back
-        cost the lines that mattered instead of the whole body.
-        """
-        conversation, turn_id = session
-        ledger = observations.Ledger(threshold=0, session=conversation)
-        body = _lines(300) + "\nNEEDLE: the one line that mattered"
-        result = _result("run_shell", body)
-        ledger.record(runtime.format_result(result), result)
-
-        ctx = ToolContext(job_id="j", turn_id=turn_id, conversation_id=conversation)
-        got = runtime.execute(
-            "read_result", {"result_id": result["result_id"], "find": "NEEDLE"}, ctx)
-
-        assert got["status"] == "success"
-        assert "the one line that mattered" in got["output"]
-        assert len(got["output"]) < len(body) / 2
-
-    def test_an_unknown_handle_says_so_rather_than_returning_nothing(self, session):
-        conversation, turn_id = session
-        ctx = ToolContext(job_id="j", turn_id=turn_id, conversation_id=conversation)
-        got = runtime.execute(
-            "read_result", {"result_id": "res_0000000000000000"}, ctx)
-
-        assert got["status"] == "error"
-        assert "not in the result store" in got["output"]
-
-    def test_a_read_back_is_counted_against_the_observation(self, session):
-        """The feedback signal compaction is aimed with.
-
-        A result read back in full was paid for twice and the saving on it was
-        negative. `sufficiency()` is what makes that visible, and it is only
-        true if the retrieval path actually reports itself.
-        """
-        conversation, turn_id = session
-        ledger = observations.Ledger(threshold=0, session=conversation)
-        result = _result("run_python", _lines(300))
-        ledger.record(runtime.format_result(result), result)
-
-        from v2 import result_store
-        before = result_store.sufficiency(session=conversation)["read_back"]
-        ctx = ToolContext(job_id="j", turn_id=turn_id, conversation_id=conversation)
-        runtime.execute("read_result", {"result_id": result["result_id"]}, ctx)
-        after = result_store.sufficiency(session=conversation)["read_back"]
-
-        assert after == before + 1
+def test_off_at_zero():
+    tunables.set_many({"context.compact_at": 0})
+    try:
+        assert not compaction.due(9999, 10_000, 5)
+    finally:
+        tunables.reset("context.compact_at")
 
 
-class TestImmutability:
-    """The invariant the prefix cache is bought with."""
-
-    def test_a_decision_once_made_is_never_revised(self, session):
-        """Both mechanisms depend on this and neither can enforce it alone.
-
-        A prefix cache keys on exact bytes, so revising an earlier message
-        invalidates every cached token after it — a compactor that went back
-        to shrink result one would pay a cache write every step and collect no
-        reads. `Ledger` returns a string and holds no message list, which is
-        what makes "never rewrite" structural instead of a convention.
-        """
-        conversation, _ = session
-        ledger = observations.Ledger(threshold=0, session=conversation)
-
-        appended = []
-        for i in range(6):
-            result = _result("grep", _lines(200, prefix=f"run{i}"))
-            appended.append(ledger.record(runtime.format_result(result), result))
-
-        first = appended[0]
-        for i in range(6, 10):
-            result = _result("grep", _lines(200, prefix=f"run{i}"))
-            ledger.record(runtime.format_result(result), result)
-
-        assert appended[0] == first
-        assert not hasattr(ledger, "messages")
+def test_older_turns_are_summarised_the_recent_ones_stay_whole(cid):
+    seed(cid, 10)                         # ~400 tokens a side, ~800 a turn
+    m = Model()
+    row = compaction.compact(cid, 4000, call=m)
+    assert row and row["first_seq"] == 1 and row["text"] == "SUMMARY"
+    assert row["through_seq"] < 10 and row["turns"] == row["through_seq"]
+    assert "[Turn 1]" in m.asked[0] and f"[Turn {row['through_seq'] + 1}]" not in m.asked[0]
+    assert "[Turn 10]" not in m.asked[0], "the newest turns are not summarised"
 
 
-class TestConversationCache:
-    """The half of the saving that compaction cannot reach."""
+def test_rolling_the_next_call_reads_the_summary_not_the_old_turns(cid):
+    seed(cid, 10)
+    first = compaction.compact(cid, 4000, call=Model("FIRST"))
+    seed(cid, 6, start=11)
+    m = Model("SECOND")
+    second = compaction.compact(cid, 4000, call=m)
+    assert second["through_seq"] > first["through_seq"] and second["first_seq"] == 1
+    assert "The summary so far:\nFIRST" in m.asked[0]
+    assert "[Turn 1]" not in m.asked[0] and f"[Turn {first['through_seq'] + 1}]" in m.asked[0]
 
-    def test_the_marker_goes_on_the_last_message(self):
-        convo = [{"role": "user", "content": "x" * 6000},
-                 {"role": "assistant", "content": "y" * 6000},
-                 {"role": "user", "content": "z" * 6000}]
-        marked = gateway._cacheable_conversation(convo)
 
-        assert marked[-1]["content"][-1]["cache_control"] == {"type": "ephemeral"}
-        assert marked[0]["content"] == convo[0]["content"], (
-            "only the last message may carry the marker — an earlier one would "
-            "cap the cacheable prefix short of what was sent")
+def test_nothing_to_do_when_everything_still_fits(cid):
+    seed(cid, 2, size=50)
+    m = Model()
+    assert compaction.compact(cid, 50_000, call=m) is None
+    assert m.asked == [] and compaction.stored(cid) is None
 
-    def test_a_single_message_is_not_marked(self):
-        """The first call of a turn has no earlier prefix to read.
 
-        Measured at one step, a cache write costs more than it saves. Marking
-        here would bill every one-step turn for a cache nothing collects.
-        """
-        convo = [{"role": "user", "content": "x" * 8000}]
-        assert gateway._cacheable_conversation(convo) == convo
+def test_the_two_newest_turns_always_stay_whole(cid):
+    seed(cid, 3, size=20_000)            # each turn alone is bigger than half the window
+    row = compaction.compact(cid, 4000, call=Model())
+    assert row["through_seq"] == 1
 
-    def test_a_short_conversation_is_not_marked(self):
-        convo = [{"role": "user", "content": "hello"},
-                 {"role": "assistant", "content": "hi"}]
-        assert gateway._cacheable_conversation(convo) == convo
 
-    def test_the_original_messages_are_not_mutated(self):
-        """The caller's list is reused across steps of the tool loop.
+@pytest.mark.parametrize("bad", [None, "", "   ", RuntimeError("model down")])
+def test_a_failed_call_changes_nothing(cid, bad):
+    seed(cid, 10)
+    before = compaction.compact(cid, 4000, call=Model("KEEP"))
+    seed(cid, 6, start=11)
+    assert compaction.compact(cid, 4000, call=Model(bad)) is None
+    assert compaction.stored(cid)["text"] == "KEEP" and compaction.stored(cid)["through_seq"] == before["through_seq"]
 
-        Marking in place would leave a stale `cache_control` on a message that
-        is no longer last, which caps the cacheable prefix at wherever the
-        marker was stranded.
-        """
-        convo = [{"role": "user", "content": "x" * 6000},
-                 {"role": "assistant", "content": "y" * 6000}]
-        gateway._cacheable_conversation(convo)
 
-        assert convo[-1]["content"] == "y" * 6000
+def test_a_turn_too_big_for_one_call_is_read_by_its_start_and_end(cid):
+    seed(cid, 1, size=200_000)
+    seed(cid, 2, size=10, start=2)
+    m = Model()
+    row = compaction.compact(cid, 4000, call=m)
+    assert row and row["through_seq"] == 1
+    assert "[…]" in m.asked[0] and len(m.asked[0]) < 200_000
+
+
+def test_a_summary_whose_turns_changed_is_thrown_away(cid):
+    seed(cid, 10)
+    compaction.compact(cid, 4000, call=Model())
+    with db.tx() as c:
+        c.execute("UPDATE messages SET text = 'edited' WHERE turn_id = (SELECT id FROM turns WHERE conversation_id=?"
+                  " AND seq_in_conversation = 1) AND role = 'user'", (cid,))
+    assert compaction.usable(cid) is None and compaction.stored(cid) is None
+
+
+def test_a_turn_rewound_while_the_model_writes_is_not_summarised(cid):
+    ids = seed(cid, 10)
+
+    def rewind():
+        with db.tx() as c:
+            c.execute("DELETE FROM turns WHERE id = ?", (ids[0],))
+    assert compaction.compact(cid, 4000, call=Model(on_call=rewind)) is None
+    assert compaction.stored(cid) is None
+
+
+def test_never_for_an_incognito_chat():
+    inc = turns.create_conversation("Secret", incognito=True)["id"]
+    m = Model()
+    assert compaction.schedule(inc, 9000, 10_000, 4, incognito=True, call=m, wait=True) is False
+    assert compaction.compact(inc, 4000, call=m) is None
+    assert m.asked == []
+
+
+def test_deleting_the_conversation_deletes_its_summary(cid):
+    seed(cid, 10)
+    compaction.compact(cid, 4000, call=Model())
+    turns.delete_conversation(cid)
+    assert compaction.stored(cid) is None
+
+
+def test_scheduled_in_the_background_once_at_a_time(cid):
+    seed(cid, 10)
+    m = Model()
+    assert compaction.schedule(cid, 100, 4000, 0, incognito=False, call=m, wait=True) is False, "not due"
+    compaction._running.add(cid)
+    try:
+        assert compaction.schedule(cid, 3900, 4000, 2, incognito=False, call=m) is False, "one already running"
+    finally:
+        compaction._running.discard(cid)
+    assert compaction.schedule(cid, 3900, 4000, 2, incognito=False, call=m, wait=True) is True
+    assert compaction.stored(cid)["text"] == "SUMMARY" and cid not in compaction._running
+
+
+# ── What the model is sent ────────────────────────────────────────────────────
+
+def _system_texts(bundle):
+    return [m["content"] for m in bundle.messages if m["role"] == "system"]
+
+
+def test_the_summary_goes_in_place_of_the_turns_left_out(cid):
+    seed(cid, 10)
+    compaction.compact(cid, 4000, call=Model("THE EARLY PART"))
+    b = service.build(cid, "next question", budget=4000)
+    summary = [t for t in _system_texts(b) if "THE EARLY PART" in t]
+    assert len(summary) == 1 and summary[0].startswith("Earlier in this conversation (turns 1 to")
+    assert b.dropped_turns > 0 and b.summarized_turns > 0
+    # It sits before the history, which stays in order after it.
+    i = next(k for k, m in enumerate(b.messages) if "THE EARLY PART" in m["content"])
+    assert all(m["role"] == "system" for m in b.messages[:i])
+    assert b.messages[-1] == {"role": "user", "content": "next question"}
+    assert b.tokens <= 4000
+
+
+def test_not_sent_when_every_turn_fits(cid):
+    seed(cid, 10)
+    compaction.compact(cid, 4000, call=Model("THE EARLY PART"))
+    b = service.build(cid, "next question", budget=500_000)
+    assert not any("THE EARLY PART" in t for t in _system_texts(b))
+    assert b.summarized_turns == 0 and b.dropped_turns == 0
+
+
+def test_a_summary_too_big_for_the_window_is_not_sent(cid):
+    seed(cid, 10)
+    compaction.compact(cid, 4000, call=Model("S" * 6000))
+    b = service.build(cid, "q", budget=2000)
+    assert not any("SSSS" in t for t in _system_texts(b)) and b.tokens <= 2000
+
+
+def test_after_a_real_reply_the_scheduler_asks_for_one(cid, monkeypatch, scripted):
+    from conftest import run_turn, wait_for_turn
+    scripted("hello back")
+    calls = []
+    monkeypatch.setattr(compaction, "schedule", lambda *a, **kw: calls.append((a, kw)) or False)
+    assert wait_for_turn(run_turn(cid, "hello")) == "completed"
+    (args, kw), = calls
+    assert args[0] == cid and args[2] > 0 and kw["incognito"] is False

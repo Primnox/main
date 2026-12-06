@@ -171,6 +171,8 @@ class ContextBundle:
     # when it was too long for the window; None when it went whole.
     prompt_cut: tuple[int, int] | None = None
     retrieved: list[str] = field(default_factory=list)   # which sources fired
+    # Turns sent as the running summary instead of whole (context/compaction.py).
+    summarized_turns: int = 0
 
     def to_dict(self) -> dict:
         return {
@@ -179,6 +181,7 @@ class ContextBundle:
             "assets": self.asset_ids, "truncated_assets": self.truncated_assets,
             "pending_assets": self.pending_assets, "notes": self.notes,
             "retrieved": self.retrieved, "prompt_cut": self.prompt_cut,
+            "summarized_turns": self.summarized_turns,
         }
 
 
@@ -360,6 +363,22 @@ def build(
     rows = _history_rows(conversation_id,
                          history_limit or _tune("context.history_turns"))
 
+    # The running summary of older turns, when there is one (tracker 9.12).
+    # Room is kept for it before history is chosen, so history fits beside it;
+    # it is only sent if some turn was in fact left out.
+    from . import compaction
+    summary = compaction.usable(conversation_id)
+    summary_block = ""
+    summary_cost = 0
+    if summary:
+        summary_block = (f"Earlier in this conversation (turns {summary['first_seq']} to {summary['through_seq']}, "
+                         "summarised because they no longer fit; the person's own words are not shown):\n"
+                         + summary["text"])
+        summary_cost = estimate_tokens(summary_block)
+        if spent + summary_cost > bundle.budget // 2:
+            summary_block, summary_cost = "", 0
+        spent += summary_cost
+
     selected: list[dict] = []
     seen_turns: set[int] = set()
     cut_turn: int | None = None
@@ -416,6 +435,16 @@ def build(
     bundle.dropped_turns = len(all_turns - seen_turns)
     bundle.included_turns = len(seen_turns)
 
+    if summary_block:
+        oldest_sent = min(seen_turns) if seen_turns else None
+        if oldest_sent is not None and oldest_sent <= summary["first_seq"]:
+            summary_block = ""            # everything fitted: no need for it
+            spent -= summary_cost
+        else:
+            bundle.summarized_turns = summary["turns"]
+            if oldest_sent is not None and summary["through_seq"] < oldest_sent - 1:
+                bundle.notes.append("summary ends before the oldest turn sent")
+
     # Reversing restores chronological order. The selection walked backwards to
     # keep the most recent context under budget; the model must still receive
     # the conversation forwards.
@@ -426,6 +455,8 @@ def build(
         messages.append({"role": "system", "content": block})
     if asset_block:
         messages.append({"role": "system", "content": asset_block})
+    if summary_block:
+        messages.append({"role": "system", "content": summary_block})
     messages.extend({"role": m["role"], "content": m["content"]} for m in selected)
     messages.append({"role": "user", "content": user_text})
 
