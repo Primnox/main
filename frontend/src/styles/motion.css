@@ -144,6 +144,23 @@
   transition: box-shadow 240ms var(--pnx-ease-out), border-color 240ms var(--pnx-ease-out);
 }
 
+/* ── Live dot ─────────────────────────────────────────────────────────────
+   Something is working away from where you are looking (a Code session in the
+   list): the dot breathes, softly, until it settles. */
+.pnx-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+  animation: pnx-breathe 1.6s var(--pnx-ease-out) infinite;
+}
+@keyframes pnx-breathe {
+  0%, 100% { transform: scale(0.7); opacity: 0.55; }
+  50% { transform: scale(1); opacity: 1; }
+}
+
 /* ── Less motion ────────────────────────────────────────────────────────────
    Arrivals happen at once and nothing wobbles or squishes. (GooSpinner holds
    its own drops still.) */
@@ -154,6 +171,7 @@
   .pnx-reply-in,
   .pnx-flow > *,
   .pnx-pop,
+  .pnx-live-dot,
   .fui-NavItem[aria-current='page'] .fui-NavItem__icon,
   .fui-FluentProvider .pnx-jelly:hover {
     animation: none !important;

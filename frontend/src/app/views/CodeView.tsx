@@ -171,6 +171,11 @@ const useStyles = makeStyles({
   rowActive: { backgroundColor: tokens.colorSubtleBackgroundSelected, ':hover': { backgroundColor: tokens.colorSubtleBackgroundSelected } },
   rowTitle: { width: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   rowMeta: { width: '100%', color: tokens.colorNeutralForeground3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  rowActivity: { display: 'flex', alignItems: 'center', gap: '6px' },
+  act_working: { color: tokens.colorBrandForeground1 },
+  act_waiting: { color: tokens.colorPaletteMarigoldForeground1 },
+  act_failed: { color: tokens.colorPaletteRedForeground1 },
+  dot: { display: 'inline-block', width: '7px', height: '7px', borderRadius: '50%', backgroundColor: 'currentColor', flexShrink: 0 },
 
   main: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0 },
   shell: { flex: 1, minWidth: 0, minHeight: 0, display: 'flex', position: 'relative' },
@@ -361,6 +366,8 @@ const useStyles = makeStyles({
 
 const baseName = (folder: string) => folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || folder;
 
+const ACTIVITY_LABEL = { working: 'Working', waiting: 'Needs your approval', failed: 'Stopped with an error' } as const;
+
 function ago(ms: number | null | undefined): string {
   if (!ms) return '';
   const s = Math.max(0, (Date.now() - ms) / 1000);
@@ -420,6 +427,9 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
     setActiveId(id);
     setStarting(false);
     setSideOpen(false);
+    // The session being left may be mid-request: read its state now, so its
+    // row says so and the list keeps checking until it settles.
+    void list.refresh();
   };
 
   const startIn = async (o: { folder: string; mode: CodeMode; text: string; assetIds: string[]; worktree: boolean }) => {
@@ -480,9 +490,16 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
                 <Body1 className={styles.rowTitle}>{titleOf(s)}</Body1>
                 {s.mode === 'plan' && <TaskListSquareLtr16Regular className={styles.pin} aria-label="Plan mode" />}
               </span>
-              <Caption1 className={styles.rowMeta}>
-                {baseName(s.folder)} · {ago(s.updated_at)}
-              </Caption1>
+              {s.activity && !(s.id === activeId && !showStart) ? (
+                <Caption1 className={mergeClasses(styles.rowMeta, styles.rowActivity, styles[`act_${s.activity}`])}>
+                  <span className={s.activity === 'failed' ? styles.dot : 'pnx-live-dot'} aria-hidden />
+                  {ACTIVITY_LABEL[s.activity]} · {baseName(s.folder)}
+                </Caption1>
+              ) : (
+                <Caption1 className={styles.rowMeta}>
+                  {baseName(s.folder)} · {ago(s.updated_at)}
+                </Caption1>
+              )}
             </button>
             <Menu open={menuFor === s.id} onOpenChange={(_, d) => setMenuFor(d.open ? s.id : null)}>
               <MenuTrigger disableButtonEnhancement>

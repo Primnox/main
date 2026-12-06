@@ -281,3 +281,25 @@ def test_open_file_goes_to_the_line_in_vs_code(folder, monkeypatch):
         project.open_file(folder, "../outside.py", 1)
     with pytest.raises(project.PathError):
         project.open_file(folder, "missing.py", 1)
+
+
+def _set_status(turn_id: str, status: str) -> None:
+    from primnox2.storage import db as _db
+    with _db.tx() as c:
+        done = 1 if status in ("completed", "failed", "cancelled") else None
+        c.execute("UPDATE turns SET status = ?, completed_at = ? WHERE id = ?", (status, done, turn_id))
+
+
+def test_the_list_says_which_sessions_are_working_or_waiting(folder):
+    # Started in one session, then switched to another: the first one's row is
+    # the only place left that can say it is still working, or stuck waiting
+    # for an approval nobody can see.
+    from primnox2.chat import turns
+    row = sessions.create(str(folder))
+    listed = lambda: next(s for s in sessions.list_sessions() if s["id"] == row["id"])
+    assert listed()["activity"] is None
+    tid = turns.create_turn(row["id"], "fix it")["turn_id"]
+    for status, want in [("queued", "working"), ("tool_running", "working"), ("awaiting_input", "waiting"),
+                         ("failed", "failed"), ("completed", None), ("cancelled", None)]:
+        _set_status(tid, status)
+        assert listed()["activity"] == want, status

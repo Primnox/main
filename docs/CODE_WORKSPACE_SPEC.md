@@ -143,3 +143,4 @@ The useful part is the micro-interaction table (71.36) and the state matrix
 "Stop preserves partial output": checked with the echo provider — the partial
 reply stays, marked, before and after a reload. Added Continue on the last
 stopped request. Not checked yet: "submit prompt shows queued state".
+| Session row status (71.4) | **Rows showed only folder and time**, so a session working or waiting for approval out of sight said nothing. Rows now say Working / Needs your approval / Stopped with an error | fixed |

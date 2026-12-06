@@ -303,3 +303,4 @@ figures nothing timed.
 | Pass 40 | Code: a stopped request says it is unfinished (as Chat does) and the last one offers Continue (`pnx-pop`). Stop itself was checked: the partial reply stays, before and after a reload. |
 | Pass 41 | Resizable panes (`ResizeHandle`): Code sessions list, Tasks and Browser. A brand hairline grows in on hover (still under reduced motion); drag, arrow keys (Shift for bigger steps), double-click or Home resets; widths kept per pane and clamped on read. Overlay panes on narrow windows are not resizable. |
 | Pass 42 | Chat's context panel takes the same `ResizeHandle` when it sits beside the chat (not when floated over it). |
+| Pass 43 | Code sessions list says what a session you left is doing: Working (brand, breathing `pnx-live-dot`), Needs your approval (amber), Stopped with an error (red, still dot). The list re-reads every 3 s while any is working or waiting, and only while Primnox is visible. |

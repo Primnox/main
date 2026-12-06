@@ -703,6 +703,8 @@ export type CodeSessionRow = {
   turn_count: number;
   /** coding/sessions.py MODES. */
   mode?: CodeMode;
+  /** Its newest request, seen from elsewhere: still working, stopped to ask, or failed. */
+  activity?: 'working' | 'waiting' | 'failed' | null;
 };
 
 /** How a Code session works: edits approved first, edits applied, or read-only planning. */

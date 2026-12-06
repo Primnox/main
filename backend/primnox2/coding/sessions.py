@@ -111,12 +111,32 @@ def list_sessions(limit: int = 200) -> list[dict]:
     rows = db.connect().execute(
         "SELECT c.id, c.title, c.created_at, c.updated_at, c.pinned_at, s.folder,"
         "       COALESCE(st.mode, 'ask') AS mode,"
-        "       (SELECT COUNT(*) FROM turns t WHERE t.conversation_id = c.id) AS turn_count"
+        "       (SELECT COUNT(*) FROM turns t WHERE t.conversation_id = c.id) AS turn_count,"
+        "       (SELECT t.status FROM turns t WHERE t.conversation_id = c.id"
+        "         ORDER BY t.seq_in_conversation DESC LIMIT 1) AS last_status"
         "  FROM code_sessions s JOIN conversations c ON c.id = s.conversation_id"
         "  LEFT JOIN code_session_settings st ON st.conversation_id = s.conversation_id"
         " WHERE c.archived_at IS NULL"
         " ORDER BY c.updated_at DESC LIMIT ?", (limit,)).fetchall()
-    return [dict(r) for r in rows]
+    out = []
+    for r in rows:
+        row = dict(r)
+        row["activity"] = _activity(row.pop("last_status"))
+        out.append(row)
+    return out
+
+
+def _activity(status: str | None) -> str | None:
+    """What a session's row should say about its newest request, seen from
+    another session: still working, stopped to ask, or failed. Nothing once it
+    finished or was stopped on purpose."""
+    if status == "awaiting_input":
+        return "waiting"
+    if status == "failed":
+        return "failed"
+    if status in ("queued", "thinking", "streaming", "tool_running"):
+        return "working"
+    return None
 
 
 def recent_folders(limit: int = 8) -> list[str]:
