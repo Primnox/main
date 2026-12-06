@@ -505,17 +505,41 @@ export function useNotifyWhenDone(title: string, turns: CodeTurn[]) {
       }
     }
     first.current = false;
-    if (!events.length || document.hasFocus()) return;
-    const what = events[events.length - 1];
-    if (!document.title.startsWith('● ')) document.title = `● ${document.title}`;
-    try {
-      if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification(`${what} · ${label}`, { body: 'Primnox Code', tag: `code-${label}` });
-      }
-    } catch {
-      /* no notifications here: the title mark is enough */
-    }
+    if (events.length) notifyAway(events[events.length - 1], label);
   }, [turns, label]);
+}
+
+/* Said only while Primnox is not in front: a system notification when
+   allowed, and a mark in the window title until it is looked at again. */
+function notifyAway(what: string, label: string) {
+  if (document.hasFocus()) return;
+  if (!document.title.startsWith('● ')) document.title = `● ${document.title}`;
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(`${what} · ${label}`, { body: 'Primnox Code', tag: `code-${label}` });
+    }
+  } catch {
+    /* no notifications here: the title mark is enough */
+  }
+}
+
+/* The same for sessions that are not open: the list knows when one of them
+   stops to ask, fails, or finishes. The open one is left to
+   useNotifyWhenDone, which sees its turns. */
+export function useNotifyFromList(sessions: { id: string; title: string; activity?: string | null }[], openId: string | null) {
+  const seen = useRef<Map<string, string | null>>(new Map());
+  useEffect(() => {
+    for (const x of sessions) {
+      const now = x.activity ?? null;
+      const before = seen.current.has(x.id) ? seen.current.get(x.id)! : undefined;
+      seen.current.set(x.id, now);
+      if (before === undefined || before === now || x.id === openId) continue;
+      const label = x.title || 'Code session';
+      if (now === 'waiting') notifyAway('Needs your approval', label);
+      else if (now === 'failed') notifyAway('Stopped with an error', label);
+      else if (now === null && before === 'working') notifyAway('Finished', label);
+    }
+  }, [sessions, openId]);
 }
 
 /* Asked once, when the person first sends something: a notification nobody

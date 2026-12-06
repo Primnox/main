@@ -83,6 +83,7 @@ import {
   localUrlsIn,
   summaryOf,
   useNotifyWhenDone,
+  useNotifyFromList,
 } from '../code/SessionExtras';
 import {
   BranchMenu,
@@ -409,6 +410,7 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
   }, [list.loaded, list.sessions]);
 
   const active = list.sessions.find((s) => s.id === activeId) ?? null;
+  useNotifyFromList(list.sessions, activeId);
   const showStart = starting || (!active && list.loaded);
   const [renaming, setRenaming] = useState<CodeSessionRow | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);

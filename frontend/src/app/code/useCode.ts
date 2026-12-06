@@ -33,12 +33,12 @@ export function useCodeSessions() {
 
   /* While a session works out of sight, its row is the only thing that can
      say when it stops to ask or finishes: read the list again until none is
-     working. Paused while Primnox is hidden. */
+     working. Hidden too: that is when its notification matters. */
   const busy = sessions.some((x) => x.activity === 'working' || x.activity === 'waiting');
   useEffect(() => {
     if (!busy) return;
     const id = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void refresh();
+      void refresh();
     }, 3000);
     return () => window.clearInterval(id);
   }, [busy, refresh]);
