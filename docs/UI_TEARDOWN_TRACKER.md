@@ -37,7 +37,7 @@ in the Done log at the end).
 | 1.4 | Tables: distinct header, aligned numbers, horizontal overflow handled | ✅ pass 8 |
 | 1.5 | Long URLs wrap instead of breaking the layout | ✅ |
 | 1.6 | Hover actions don't shift the message | ✅ |
-| 1.7 | Copy a reply as Markdown, as plain text | 🟡 copy exists; no choice of Markdown vs plain |
+| 1.7 | Copy a reply as Markdown, as plain text | ✅ chevron beside Copy: as Markdown / as plain text (`plainText.ts`) |
 | 1.8 | Retry / regenerate a reply | ✅ pass 1 |
 | 1.9 | Edit your last prompt and ask again | ✅ pass 11 |
 | 1.10 | Thumbs up/down feedback on a reply | ⬜ |
@@ -224,3 +224,4 @@ Tallied from the rows above (2026-12-06):
 | 3.8 | Unsent text survives a restart, stored in the encrypted database (not localStorage) | incognito never stored; unknown/oversized refused; deleted conversation cascades; archived left out; switching chats never saves under the wrong id; opening doesn't wipe; typed-before-load saved; backend down; unicode/newlines | 7689feb |
 | 9.15 | A Code session copied or saved as Markdown: prompts, steps in order, diffs, answers to questions and permissions, how each turn ended | code containing backticks gets a longer fence; multi-line quotes; tool output capped with the cut count; failed/running tools; typed answers, timeouts, unanswered; denied permissions; empty thinking dropped; failed/cancelled/running/queued/empty turns; reserved filename characters, empty or dots-only title, 80-char cap, unicode; clipboard refused; disabled when empty | 7655537 |
 | 9.8 | Opening the PR form drafts its title and description from the commits the branch adds over its base | base from origin/HEAD, else main/master, never the branch itself; no commits ahead, no base, detached HEAD, not a repo → plain reason; uncommitted work left out; huge diff cut with a note; model down/throws/blank title → empty fields + Try again with reason on hover; title tidied to 72; body bounded; non-string body; typed fields never overwritten, also on reopen; Redraft; reset after opening | d4aabc1 |
+| 1.7 | A reply copies as Markdown in one click, or as plain text from the menu beside it | parsed not regex: snake_case, lone *, maths untouched; code kept exactly without fences; nested/numbered/start-number/task lists; links as text (url), bare and autolinks once; images by alt; tables as tab-separated rows; escapes undone; hard breaks; blank input; unicode/emoji; clipboard refused still says so | (this commit) |

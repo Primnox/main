@@ -33,7 +33,9 @@
     "rehype-raw": "^6.1.1",
     "rehype-sanitize": "^5.0.1",
     "remark-gfm": "^3.0.1",
-    "remark-math": "^5.1.1"
+    "remark-math": "^5.1.1",
+    "remark-parse": "^10.0.2",
+    "unified": "^10.1.2"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4",

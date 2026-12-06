@@ -1,3 +1,4 @@
+import { markdownToPlain } from '../plainText';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Body1,
@@ -7,6 +8,11 @@ import {
   MessageBarActions,
   MessageBarBody,
   MessageBarTitle,
+  Menu,
+  MenuItem,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
   Tag,
   TagGroup,
   Textarea,
@@ -15,7 +21,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, EditRegular, TextQuoteRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
+import { ChevronDownRegular, TextDescriptionRegular, ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, EditRegular, TextQuoteRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
@@ -237,6 +243,9 @@ const useStyles = makeStyles({
   tagIcon: { width: '16px', height: '16px' },
   /* Copy, trace and the time, in one quiet row under the reply. The copy
      icon used to sit alone on its own line under every message. */
+  copyPair: { display: 'inline-flex', alignItems: 'center' },
+  /* The chevron is half a button: it belongs to Copy, it isn't a peer of it. */
+  copyMore: { minWidth: '20px', width: '20px', paddingLeft: 0, paddingRight: 0, '& svg': { width: '12px', height: '12px' } },
   turnFooter: {
     display: 'flex',
     alignItems: 'center',
@@ -656,9 +665,13 @@ export function ChatView({
   };
 
   const [copyFailed, setCopyFailed] = useState<string | null>(null);
-  const copyReply = async (turnId: string, text: string) => {
+  /* One click copies the reply as written (Markdown); the menu beside it
+     copies it as plain text, for places that don't read Markdown (1.7). */
+  const [copiedPlain, setCopiedPlain] = useState(false);
+  const copyReply = async (turnId: string, text: string, plain = false) => {
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(plain ? markdownToPlain(text) : text);
+      setCopiedPlain(plain);
     } catch {
       // Permission-gated, and refused in some windows. Silence read as
       // "copied" and left an empty clipboard to paste.
@@ -1406,14 +1419,36 @@ export function ChatView({
                       <Caption1 role="status">Couldn't copy — select the text and copy it instead.</Caption1>
                     )}
                     {t.assistantText && TERMINAL.includes(t.status) && (
-                      <Tooltip content={copied === t.id ? 'Copied' : 'Copy reply'} relationship="label">
-                        <Button
-                          size="small"
-                          appearance="subtle"
-                          icon={copied === t.id ? <CheckmarkRegular className="pnx-pop" /> : <CopyRegular />}
-                          onClick={() => copyReply(t.id, t.assistantText)}
-                        />
-                      </Tooltip>
+                      <span className={styles.copyPair}>
+                        <Tooltip
+                          content={copied === t.id ? (copiedPlain ? 'Copied as plain text' : 'Copied') : 'Copy reply'}
+                          relationship="label"
+                        >
+                          <Button
+                            size="small"
+                            appearance="subtle"
+                            icon={copied === t.id ? <CheckmarkRegular className="pnx-pop" /> : <CopyRegular />}
+                            onClick={() => copyReply(t.id, t.assistantText)}
+                          />
+                        </Tooltip>
+                        <Menu positioning="below-start">
+                          <MenuTrigger disableButtonEnhancement>
+                            <Tooltip content="More ways to copy" relationship="label">
+                              <Button size="small" appearance="subtle" className={styles.copyMore} icon={<ChevronDownRegular />} />
+                            </Tooltip>
+                          </MenuTrigger>
+                          <MenuPopover>
+                            <MenuList>
+                              <MenuItem icon={<CopyRegular />} onClick={() => copyReply(t.id, t.assistantText)}>
+                                Copy as Markdown
+                              </MenuItem>
+                              <MenuItem icon={<TextDescriptionRegular />} onClick={() => copyReply(t.id, t.assistantText, true)}>
+                                Copy as plain text
+                              </MenuItem>
+                            </MenuList>
+                          </MenuPopover>
+                        </Menu>
+                      </span>
                     )}
                     {/* Ask the last question again. The reply above stays, so
                         the two can be compared; it's offered on the newest
