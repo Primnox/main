@@ -74,7 +74,34 @@ const railValue = (view: RailView): RailView => (LIBRARY_VIEWS.has(view) ? 'libr
 
 const useStyles = makeStyles({
   drawer: { width: '296px', height: '100%', flexShrink: 0 },
-  drawerCollapsed: { width: '68px' },
+  /* The icon strip: every control the same 44×40 box, centred on the strip,
+     with a 20px icon in the same colour. Buttons and NavItems used to sit on
+     three different centres (49, 45, 39px), at 16 and 20px, in three colours.
+     Only the place you are in is lilac. */
+  drawerCollapsed: {
+    width: '68px',
+    '& .fui-Button, & .fui-NavItem': {
+      width: '44px',
+      minWidth: '44px',
+      height: '40px',
+      minHeight: '40px',
+      padding: 0,
+      marginLeft: 'auto',
+      marginRight: 'auto',
+      justifyContent: 'center',
+    },
+    '& .fui-Button__icon, & .fui-NavItem__icon': { margin: 0 },
+    '& .fui-Button__icon svg, & .fui-NavItem__icon svg': { width: '20px', height: '20px' },
+    '& .fui-Button': { color: tokens.colorNeutralForeground2 },
+    // Fluent's header and body keep an uneven side inset (14/0, 10/4px),
+    // which pushed their controls off the strip's centre line.
+    '& .fui-NavDrawerHeader, & .fui-NavDrawerBody': {
+      paddingLeft: 0,
+      paddingRight: 0,
+      paddingInlineStart: 0,
+      paddingInlineEnd: 0,
+    },
+  },
   // NavDrawerHeader lays its children out as a column by default.
   header: {
     display: 'flex',
@@ -145,17 +172,7 @@ const useStyles = makeStyles({
   },
   actionWithHint: { ':hover .pnx-hint': { opacity: 1 }, ':focus-visible .pnx-hint': { opacity: 1 } },
   actions: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, marginBottom: tokens.spacingVerticalS },
-  // 20px icons, as the places below them (item), so the strip is one column of equals.
-  collapsedActions: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: tokens.spacingVerticalXS,
-    '& .fui-Button__icon svg': { width: '20px', height: '20px' },
-  },
-  /* The header's tools (usage, show sidebar) are secondary: quieter than the
-     places, so in the strip they don't read as two more destinations. */
-  headerToolsCollapsed: { '& .fui-Button': { color: tokens.colorNeutralForeground3 } },
+  collapsedActions: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: tokens.spacingVerticalXS },
   /* At least ~5 rows tall. With minHeight 0 the fixed destinations above took
      the height first: at 375×812 the chat list got one row, at 320×640 none,
      so chats could not be reached at all. Now a short rail scrolls as a whole
@@ -287,7 +304,7 @@ export function FluentRail({
         selectedValue={railValue(activeView)}
         onNavItemSelect={(_, data) => onNavigate(data.value as RailView)}
       >
-        <NavDrawerHeader className={mergeClasses(styles.header, styles.headerCollapsed, styles.headerToolsCollapsed)}>
+        <NavDrawerHeader className={mergeClasses(styles.header, styles.headerCollapsed)}>
           <PrimnoxMark size={26} />
           {headerActions}
           {onToggleCollapsed && (
@@ -300,7 +317,7 @@ export function FluentRail({
           <LiquidSelection selector={SELECTED} watch={activeView} />
           <div className={styles.collapsedActions}>
             <Tooltip content={`New chat (${KEYS.newChat})`} relationship="description">
-              <Button appearance="subtle" size="large" className="pnx-ripple" icon={<ChatAdd24Regular className={styles.newChatIcon} />} onClick={onNewChat} aria-label="New chat" aria-keyshortcuts={KEYS.aria.newChat} />
+              <Button appearance="subtle" size="large" className="pnx-ripple" icon={<ChatAdd24Regular />} onClick={onNewChat} aria-label="New chat" aria-keyshortcuts={KEYS.aria.newChat} />
             </Tooltip>
             {onSearch && (
               <Tooltip content={`Search (${KEYS.search})`} relationship="description">
