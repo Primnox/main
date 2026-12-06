@@ -27,6 +27,7 @@ import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fileIcon } from '../fileIcons';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { lastPrompt, wantsRecall } from '../promptRecall';
+import { usePersistedDraft } from '../data/draftStore';
 import { extractOutline, hasStructure } from '@primnox/ui';
 import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPalette';
 import { ContextPanel } from '../ContextPanel';
@@ -393,6 +394,8 @@ export function ChatView({
     draftOwner.current = { id: state.id, incognito: state.incognito };
     setDraft((state.id && drafts.current.get(state.id)) || '');
   }, [state.id, state.incognito]);
+  /* …and across restarts (data/draftStore.ts). */
+  usePersistedDraft(state.id, state.incognito, draft, setDraft);
 
   /* Choosing a tool, a starter or a command puts text in the composer; the
      caret has to follow it. Focus used to stay on the button that was

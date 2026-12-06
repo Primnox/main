@@ -666,6 +666,19 @@ CREATE TABLE IF NOT EXISTS session_context (
 );
 
 
+-- ── Drafts ──────────────────────────────────────────────────────────────────
+-- Unsent text in a chat or Code session's composer, so it survives a restart
+-- (chat/drafts.py). Kept here, in the encrypted database, not in the
+-- webview's localStorage, which is plain text on disk. Never for incognito
+-- chats, which have no row in conversations; gone with its conversation.
+
+CREATE TABLE IF NOT EXISTS drafts (
+    conversation_id TEXT    PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
+    text            TEXT    NOT NULL,
+    updated_at      INTEGER NOT NULL
+);
+
+
 -- ── Settings ────────────────────────────────────────────────────────────────
 -- Secrets do NOT live here. They stay in keyring / the vault.
 

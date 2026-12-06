@@ -1297,6 +1297,24 @@ async def finish_task(task_id: str, request: Request) -> dict:
     return task
 
 
+# ── Drafts ───────────────────────────────────────────────────────────────────
+@app.get("/drafts")
+async def list_drafts() -> dict:
+    """Unsent composer text by conversation, kept across restarts (chat/drafts.py)."""
+    from .chat import drafts
+    return {"drafts": drafts.all_drafts()}
+
+
+@app.put("/drafts/{conversation_id}")
+async def put_draft(conversation_id: str, request: Request) -> dict:
+    """Store or clear one draft. `kept` is false for incognito chats, unknown
+    conversations and drafts over the size limit: the composer still holds
+    them for this run."""
+    from .chat import drafts
+    body = await _json(request)
+    return {"kept": drafts.save(conversation_id, body.get("text") if isinstance(body.get("text"), str) else "")}
+
+
 # ── Permissions ──────────────────────────────────────────────────────────────
 @app.post("/permissions/{request_id}")
 async def resolve_permission(request_id: str, request: Request) -> dict:

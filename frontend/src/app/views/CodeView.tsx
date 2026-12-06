@@ -76,6 +76,7 @@ import {
 import { COMMANDS, CodeComposer, type ComposerHandle } from '../code/CodeComposer';
 import { startIdeas } from '../code/startIdeas';
 import { lastPrompt } from '../promptRecall';
+import { usePersistedDraft } from '../data/draftStore';
 import { StartScreen } from '../code/StartScreen';
 import { XtermPane } from '../code/XtermPane';
 import {
@@ -844,6 +845,8 @@ function Session({
     else sessionDrafts.delete(session.id);
     setDraftState(text);
   };
+  /* Kept across restarts as well (data/draftStore.ts). */
+  usePersistedDraft(session.id, false, draft, setDraft);
   const scroller = useRef<HTMLDivElement>(null);
   const stick = useRef(!sessionReadingAt.has(session.id));
   /* Scrolled up to read, the view stays put; this brings you back. */

@@ -78,7 +78,7 @@ in the Done log at the end).
 | 3.5 | No double submit on double click | ✅ |
 | 3.6 | Slash commands and @ mentions | ✅ |
 | 3.7 | Drafts kept per chat when switching | ✅ (Chat and Code) |
-| 3.8 | Drafts survive an app restart | ⬜ |
+| 3.8 | Drafts survive an app restart | ✅ `chat/drafts.py`, `data/draftStore.ts` |
 | 3.9 | Up arrow in an empty composer recalls the last prompt | ✅ `promptRecall.ts` |
 | 3.10 | Says when it is reconnecting | ✅ pass 22 |
 | 3.11 | Over-long paste: says how much was sent | ✅ |
@@ -221,3 +221,4 @@ Tallied from the rows above (2026-12-06):
 | # | What was built | Edge cases tested | Commit |
 |---|---|---|---|
 | 3.9 | Up in an empty composer brings back your last message (Chat and Code), caret at the end | box not empty; Shift/Ctrl/Alt/Meta held; nothing sent yet; blank last message skipped; / menu open (Up moves the menu); Primnox's own prompts (Continue, summarise, slash-command text) skipped in Code | (this commit) |
+| 3.8 | Unsent text survives a restart, stored in the encrypted database (not localStorage) | incognito never stored; unknown/oversized refused; deleted conversation cascades; archived left out; switching chats never saves under the wrong id; opening doesn't wipe; typed-before-load saved; backend down; unicode/newlines | (this commit) |
