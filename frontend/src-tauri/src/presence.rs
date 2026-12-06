@@ -33,6 +33,20 @@ struct Geometry {
 #[derive(Default)]
 pub struct Saved(Mutex<Option<Geometry>>);
 
+impl Saved {
+    /// While the panel is up: the window's geometry from before it, which is
+    /// what a restart should bring back (window_state.rs).
+    pub fn before_panel(&self) -> Option<(crate::window_state::Rect, bool)> {
+        let slot = self.0.lock().ok()?;
+        slot.as_ref().map(|g| {
+            (
+                crate::window_state::Rect { x: g.position.x, y: g.position.y, w: g.size.width, h: g.size.height },
+                g.maximized,
+            )
+        })
+    }
+}
+
 fn fail(e: impl std::fmt::Display) -> String {
     e.to_string()
 }

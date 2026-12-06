@@ -22,6 +22,7 @@ pub mod backend;
 pub mod browser;
 pub mod presence;
 pub mod updater;
+pub mod window_state;
 
 use tauri::{Manager, RunEvent, WindowEvent};
 
@@ -42,6 +43,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(updater::Pending::default())
         .manage(presence::Saved::default())
+        .manage(window_state::Normal::default())
         .invoke_handler(tauri::generate_handler![
             updater::update_info,
             updater::update_check,
@@ -62,11 +64,29 @@ pub fn run() {
             // beta roster reports the real version instead of a guess.
             let version = handle.package_info().version.to_string();
             backend::start(&resource_dir, cfg!(debug_assertions), &version);
+            // Where it was left (window_state.rs). The window starts hidden
+            // (tauri.conf.json) so it doesn't jump from the centre; this shows it.
+            if let Some(window) = app.get_webview_window("main") {
+                window_state::restore(&window);
+            }
             Ok(())
         })
         .on_window_event(|window, event| {
-            if let WindowEvent::CloseRequested { .. } = event {
-                backend::stop();
+            let webview = window.app_handle().get_webview_window(window.label());
+            let panel = window.try_state::<presence::Saved>().and_then(|s| s.before_panel());
+            match event {
+                WindowEvent::Moved(_) | WindowEvent::Resized(_) => {
+                    if let Some(w) = &webview {
+                        window_state::track(w, panel.is_some());
+                    }
+                }
+                WindowEvent::CloseRequested { .. } => {
+                    if let Some(w) = &webview {
+                        window_state::remember(w, panel);
+                    }
+                    backend::stop();
+                }
+                _ => {}
             }
         })
         .build(tauri::generate_context!())

@@ -20,7 +20,7 @@
         "transparent": false,
         "backgroundColor": "#0B0B0D",
         "shadow": false,
-        "visible": true,
+        "visible": false,
         "center": true,
         "skipTaskbar": false,
         "dragDropEnabled": false
