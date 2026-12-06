@@ -217,7 +217,11 @@ export function useChat() {
 
   useEffect(() => {
     const socket = new CrsSocket({
-      onEvent: (e) => setState((s) => reduce(s, e)),
+      onEvent: (e) => {
+        // Named by the model after its reply (chat/titles.py): the rail shows it.
+        if (e.kind === 'conversation.titled') refreshList().catch(() => undefined);
+        setState((s) => reduce(s, e));
+      },
       onStatus: ({ connected, synced }) => setState((s) => ({ ...s, connected, synced })),
       getCursor: () => stateRef.current.cursor,
       getConversations: () => (stateRef.current.id ? [stateRef.current.id] : []),

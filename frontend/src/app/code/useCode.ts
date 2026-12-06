@@ -110,7 +110,7 @@ export function useCodeSession(id: string | null, onTurnSettled?: () => void) {
           if (e.sequence != null && e.sequence > cursor.current) cursor.current = e.sequence;
           if (e.conversation_id !== id) return;
           setState((s) => foldCode(s, e));
-          if (e.kind === 'turn.completed' || e.kind === 'turn.failed' || e.kind === 'turn.cancelled') {
+          if (e.kind === 'turn.completed' || e.kind === 'turn.failed' || e.kind === 'turn.cancelled' || e.kind === 'conversation.titled') {
             settled.current?.();
           }
         },

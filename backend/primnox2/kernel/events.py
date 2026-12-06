@@ -50,6 +50,9 @@ CONVERSATION_KINDS = {
     # {"tokens", "budget", "dropped_turns"} (kernel/scheduler.py). Older turns
     # are left out to fit; this is how the person learns they were.
     "context.used",
+    # A conversation named by the model after a reply (chat/titles.py):
+    # {"title"}. The sidebar re-reads its list on it.
+    "conversation.titled",
     # Emitted by knowledge/service.py's build job on completion. It was never
     # registered here, so every index build ran to completion and then died on
     # the announcement — the graph was built, the job was marked completed, and

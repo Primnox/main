@@ -108,6 +108,9 @@ os.environ["PRIMNOX2_MEMORY_AGENT"] = "0"
 # turn. Pinned off so no test depends on the shipped default; the tests that
 # exercise them turn them on themselves.
 os.environ["PRIMNOX2_DRIFT_CHAT_CHECKS"] = "0"
+# Naming a chat after its reply is the same kind of background call; the tests
+# for it (test_smart_titles.py) turn it on or call it themselves.
+os.environ["PRIMNOX2_CHAT_SMART_TITLES"] = "0"
 # The app warms the tool shortlist's encoder at startup; tests that need it
 # load it themselves (tests/test_tool_retrieval_notes.py).
 os.environ["PRIMNOX2_TOOL_RETRIEVAL_WARM"] = "0"

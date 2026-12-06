@@ -17,7 +17,7 @@ import threading
 import time
 import traceback
 
-from ..chat import ephemeral, turns
+from ..chat import ephemeral, titles, turns
 from ..ids import JOB, new_id
 from ..models import gateway, local_slots
 from ..skills import loader as skills
@@ -993,6 +993,11 @@ class Scheduler:
         # holds the turn up (cognition/drift.py).
         drift.schedule_chat_turn(conversation_id, turn_id, payload["text"], final,
                                  incognito=incognito)
+        # Named the same way: after the reply, never before it (chat/titles.py).
+        try:
+            titles.schedule(conversation_id, payload["text"], final, incognito=incognito)
+        except Exception:
+            logging.getLogger(__name__).warning("could not start naming %s", conversation_id, exc_info=True)
         bus.emit("job.completed", {"job_id": job["id"], "status": "completed"},
                  conversation_id=conversation_id, turn_id=turn_id)
         self._finish(job["id"], "completed")

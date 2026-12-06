@@ -446,6 +446,11 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "How long one judge call (does the reply answer the question, does it contradict the board) may take.",
        "A judge that times out is recorded as not judged, and the reply is not failed for it. Raising it "
        "gives a slow local model time to judge; a judge that never answers means those checks never run."),
+    _t("chat.smart_titles", 1, int, 0, 1,
+       "Name a chat in a few words written by the model, after its first reply (0 off, 1 on).",
+       "Until then, and when off or when the model fails, a chat is named from its first message. Adds one "
+       "short call to the active model after one of a chat's first three replies, on a background thread; "
+       "never before a reply, never over a name you chose, never for an incognito chat."),
     _t("drift.chat_checks", 0, int, 0, 1,
        "Check main-chat replies after each turn, and say when one may have drifted (0 off, 1 on).",
        "Adds one local-model call per judged check after every reply, on a background thread, and a notice "
