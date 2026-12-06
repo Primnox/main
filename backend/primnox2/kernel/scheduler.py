@@ -1675,6 +1675,36 @@ def _rate_limit_message(exc: Exception) -> str:
     return f"{lead}. It says to try again in about {gateway.human_wait(wait)}.{rest}"
 
 
+_OOM = re.compile(
+    r"requires more system memory|out of memory|insufficient memory|unable to allocate"
+    r"|failed to allocate|cudamalloc failed|not enough memory|\boom\b", re.I)
+_SIZES = re.compile(r"memory \(([\d.]+ ?[KMGT]i?B)\) than is available \(([\d.]+ ?[KMGT]i?B)\)", re.I)
+_NOT_PULLED = re.compile(r"""model ["'\\]*([^"'\\\s]+)["'\\]* not found, try pulling it""", re.I)
+_LOADING = re.compile(r"loading model|model is loading|server busy|maximum pending requests", re.I)
+
+
+def _local_model_problem(raw: str) -> tuple[str, str, bool] | None:
+    """The errors local servers (Ollama, llama.cpp, LM Studio) give for a model
+    that doesn't fit, isn't downloaded, or is still loading, said plainly."""
+    if _OOM.search(raw):
+        sizes = _SIZES.search(raw)
+        need = (f" It needs {sizes.group(1)}; {sizes.group(2)} is free." if sizes else "")
+        return ("model_unavailable",
+                "This model doesn't fit in this computer's memory." + need +
+                " Pick a smaller model, or close other apps and send it again.", False)
+    if m := _NOT_PULLED.search(raw):
+        name = m.group(1)
+        return ("model_unavailable",
+                f"The model {name} isn't downloaded on this computer. Run \"ollama pull {name}\" "
+                "in a terminal, "
+                "or pick another model in Settings.", False)
+    if _LOADING.search(raw):
+        return ("provider_unreachable",
+                "The model is still loading or busy with another request. "
+                "Try again in a moment.", True)
+    return None
+
+
 def _classify(exc: Exception) -> tuple[str, str, bool]:
     """CRS §10.2 — map a provider failure to an actionable, honest error.
 
@@ -1698,6 +1728,10 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
                 "The provider refused this request (403). The key is reaching it but "
                 "isn't allowed to use this model — check the key's permissions, or the "
                 "base URL if you're going through a proxy.", False)
+    # A model on this computer (tracker 7.3), before the hosted checks: "out
+    # of memory" arrives as a 500 and "insufficient memory" matched quota.
+    if local := _local_model_problem(str(exc)):
+        return local
     if "429" in text or "rate limit" in text:
         return "provider_rate_limited", _rate_limit_message(exc), True
     if "402" in text or "quota" in text or "billing" in text or "insufficient" in text:
