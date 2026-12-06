@@ -202,7 +202,7 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
           <Subtitle2>{selectedFolder.name}</Subtitle2>
           {selectedConversations.length === 0 ? (
             <EmptyState compact title="Nothing in this project yet">
-              Open a chat's menu in the sidebar and choose Move to folder.
+              Open a chat’s menu in the sidebar and choose Move to project.
             </EmptyState>
           ) : (
             selectedConversations.map((c) => (
