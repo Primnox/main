@@ -37,6 +37,7 @@ import {
   PinRegular,
   RenameRegular,
 } from '@fluentui/react-icons';
+import { RailListSkeleton } from '@primnox/ui';
 import type { ChatApi } from './data/useChat';
 import { ArchivedChatsDialog } from './ArchivedChatsDialog';
 import { NameDialog } from './NameDialog';
@@ -313,6 +314,7 @@ export function RecentsPanel({
       ))}
 
       {loaded && filtered.length === 0 && <Text className={styles.empty}>Nothing yet</Text>}
+      {!loaded && !chat.listError && <RailListSkeleton label="Loading your chats…" rows={6} groups={2} />}
       {/* The list never arrived. The rail used to sit blank under "Chats",
           indistinguishable from still loading. */}
       {!loaded && chat.listError && (

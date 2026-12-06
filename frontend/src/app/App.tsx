@@ -16,7 +16,7 @@ import {
   useModalAttributes,
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, DismissRegular, PanelLeftExpand20Regular } from '@fluentui/react-icons';
-import { FluentRail, FluentTitleBar, type RailView, GooSpinner } from '@primnox/ui';
+import { ConversationSkeleton, FluentRail, FluentTitleBar, type RailView, GooSpinner } from '@primnox/ui';
 import { useChat } from './data/useChat';
 import { ControlPanel } from './ControlPanel';
 import { useControlMode, useMissedNotes, useShellRegistration } from './useControlMode';
@@ -580,10 +580,16 @@ function Shell() {
                 /* Until the last chat is open. The home screen used to flash
                    first, "New Chat" with a disabled composer, and anything
                    typed into it in that second went nowhere. */
-                <div className={styles.loading} role="status">
-                  <GooSpinner size="small" />
-                  {conversationsLoaded ? 'Opening your chat…' : state.connected ? 'Loading your chats…' : 'Waiting for the Primnox service…'}
-                </div>
+                /* Connected, it is the chat's own shape arriving; without the
+                   service there is nothing to draw yet, so it says why. */
+                state.connected ? (
+                  <ConversationSkeleton label={conversationsLoaded ? 'Opening your chat…' : 'Loading your chats…'} />
+                ) : (
+                  <div className={styles.loading} role="status">
+                    <GooSpinner size="small" />
+                    Waiting for the Primnox service…
+                  </div>
+                )
               )}
               {activeView === 'chats' && state.id && (
                 <ChatView

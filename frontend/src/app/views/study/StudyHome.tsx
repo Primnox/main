@@ -3,6 +3,7 @@ import { makeStyles, mergeClasses } from '@fluentui/react-components';
 import {
   STUDY_FONT,
   STUDY_MONO,
+  CardLinesSkeleton,
   StudyLinkLine,
   StudyShape,
   engineTitle,
@@ -727,7 +728,7 @@ export function StudyCoursePage({
         <section className={mergeClasses(s.card, s.pad)} aria-label="Course material">
           <div className={s.lbl}>Course material</div>
           {material === null ? (
-            <div className={s.empty}>Loading…</div>
+            <CardLinesSkeleton label="Loading course material…" lines={3} />
           ) : material.length ? (
             <div className={s.spots}>
               {material.map((m) => (

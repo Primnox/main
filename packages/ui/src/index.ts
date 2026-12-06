@@ -22,6 +22,7 @@ export { type RailView, FluentRail } from './components/FluentRail';
 export { FluentTitleBar } from './components/FluentTitleBar';
 export { GooSpinner, type GooSpinnerSize } from './components/GooSpinner';
 export * from './components/FluidLoaders';
+export * from './components/Skeletons';
 export { LiquidSelection } from './components/LiquidSelection';
 export { MenuItem } from './components/MenuItem';
 export { ModelSwitcher, type ModelProfileSummary } from './components/ModelSwitcher';

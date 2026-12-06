@@ -25,7 +25,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { CODE_MOOD_LABEL, CodeReadLoader, GooSpinner, QuestionPrompt, QueuedLoader, SkeletonRows, ThinkLoader, ToolOrbit, codeMoodFor } from '@primnox/ui';
+import { CODE_MOOD_LABEL, CodeReadLoader, ConversationSkeleton, RailListSkeleton, QuestionPrompt, QueuedLoader, ThinkLoader, ToolOrbit, codeMoodFor } from '@primnox/ui';
 import {
   Add20Regular,
   Archive16Regular,
@@ -645,6 +645,8 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
       )}
       <div className={`pnx-stagger ${styles.sideList}`}>
         {list.error && <Caption1 className={styles.sideEmpty}>{list.error}</Caption1>}
+        {/* The rail's own rows, so the list lands where its shape was. */}
+        {!list.loaded && !list.error && <RailListSkeleton label="Loading sessions…" rows={5} groups={2} twoLine />}
         {list.loaded && !list.sessions.length && !list.error && (
           <Caption1 className={styles.sideEmpty}>Sessions you start appear here.</Caption1>
         )}
@@ -804,9 +806,8 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
             onOpenSession={(id) => void list.refresh().then(() => open(id))}
           />
         ) : (
-          <div className={styles.center}>
-            <SkeletonRows rows={4} flat label="Loading sessions…" />
-          </div>
+          // The last session opens here once the list is in.
+          <ConversationSkeleton label="Opening your last session…" />
         )}
       </section>
     </div>
@@ -1407,7 +1408,7 @@ function Session({
                 <MessageBarBody>{code.error}</MessageBarBody>
               </MessageBar>
             )}
-            {code.loading && !turns.length && <GooSpinner size="small" label="Opening the session…" />}
+            {code.loading && !turns.length && <ConversationSkeleton label="Opening the session…" />}
             {!code.loading && !turns.length && (
               <div className={styles.empty}>
                 <Title3 as="h1">{baseName(session.folder)}</Title3>
