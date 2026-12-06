@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Body1,
   Button,
@@ -25,6 +25,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
+import { useElementWidth } from '../useWidth';
 import {
   AddRegular,
   CalendarLtrRegular,
@@ -121,6 +122,21 @@ const useStyles = makeStyles({
     overflowY: 'auto',
     backgroundColor: tokens.colorNeutralBackground2,
   },
+  /* Stacked: the month above, the selected day under it, one scroll. Side by
+     side at phone width the 320px day panel left the month 135px, with the
+     title cut to "Dece 202" and the weekday names on top of each other. */
+  rootStacked: { flexDirection: 'column', overflowY: 'auto' },
+  mainStacked: { flex: 'none', overflowY: 'visible', padding: tokens.spacingHorizontalL },
+  // Today and New event go to their own line rather than off the edge.
+  headerStacked: { flexWrap: 'wrap', rowGap: tokens.spacingVerticalS },
+  // Shorter days, so the selected day's events are a short scroll away.
+  dayStacked: { minHeight: '64px' },
+  sideStacked: {
+    width: 'auto',
+    overflowY: 'visible',
+    borderLeft: 'none',
+    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
+  },
   sideHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   sideDate: { display: 'flex', flexDirection: 'column', minWidth: 0 },
   sideWeekday: { color: tokens.colorNeutralForeground3 },
@@ -195,8 +211,13 @@ function describeWhen(e: CalendarEvent): string {
  * link back to Google, because Primnox's Google connection cannot write, and
  * an edit field that silently does nothing is worse than no field.
  */
+const CALENDAR_SIDE_MIN = 720;
+
 export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void }) {
   const styles = useStyles();
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Under this the day panel goes below the month instead of beside it.
+  const stacked = useElementWidth(rootRef) < CALENDAR_SIDE_MIN;
   const today = startOfDay(new Date());
   const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [selected, setSelected] = useState<Date>(today);
@@ -255,9 +276,9 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
   const selectedEvents = byDay.get(dateKey(selected)) ?? [];
 
   return (
-    <div className={styles.root}>
-      <div className={styles.main}>
-        <div className={styles.header}>
+    <div ref={rootRef} className={mergeClasses(styles.root, stacked && styles.rootStacked)}>
+      <div className={mergeClasses(styles.main, stacked && styles.mainStacked)}>
+        <div className={mergeClasses(styles.header, stacked && styles.headerStacked)}>
           <Tooltip content="Previous month" relationship="label">
             <Button appearance="subtle" icon={<ChevronLeftRegular />} onClick={() => move(-1)} />
           </Tooltip>
@@ -308,7 +329,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
                 role="button"
                 tabIndex={0}
                 aria-label={`${dayFmt.format(day)}, ${list.length} ${list.length === 1 ? 'event' : 'events'}`}
-                className={mergeClasses(styles.day, !inMonth && styles.outside, key === dateKey(selected) && styles.selected)}
+                className={mergeClasses(styles.day, stacked && styles.dayStacked, !inMonth && styles.outside, key === dateKey(selected) && styles.selected)}
                 onClick={() => setSelected(day)}
                 onDoubleClick={() => setEditing({ event: null, day })}
                 onKeyDown={(e) => {
@@ -340,7 +361,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
         </div>
       </div>
 
-      <aside className={`pnx-stagger ${styles.side}`} aria-label="Selected day">
+      <aside className={mergeClasses('pnx-stagger', styles.side, stacked && styles.sideStacked)} aria-label="Selected day">
         <div className={styles.sideHead}>
           {/* Weekday above the date: "Saturday, December 5" in one title
               wrapped in the side panel and left the 5 alone on a line. */}

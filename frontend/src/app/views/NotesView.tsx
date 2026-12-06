@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Button,
   Caption1,
@@ -14,10 +14,11 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { SkeletonRows } from '@primnox/ui';
-import { AddRegular, CodeRegular, DocumentTextRegular, EditRegular } from '@fluentui/react-icons';
+import { AddRegular, ArrowLeftRegular, CodeRegular, DocumentTextRegular, EditRegular } from '@fluentui/react-icons';
 import { api, type WorkspaceRow, errorText } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
 import { EmptyState } from '../PageChrome';
+import { useElementWidth } from '../useWidth';
 
 const PROSE_KINDS = new Set(['markdown', 'doc', 'text']);
 const PROSE_FILE = /\.(md|markdown|txt)$/i;
@@ -56,6 +57,14 @@ const useStyles = makeStyles({
   rowIcon: { color: tokens.colorNeutralForeground3, marginTop: '2px', flex: 'none' },
   rowText: { minWidth: 0, display: 'flex', flexDirection: 'column' },
   meta: { color: tokens.colorNeutralForeground3 },
+  /* One at a time under NOTES_SIDE_MIN: the list, or the open note with a way
+     back. Side by side at phone width the 300px list left the note 150px, a
+     word to a line. */
+  rootNarrow: { flexDirection: 'column' },
+  listNarrow: { width: 'auto', flex: 1, borderRight: 'none' },
+  listNarrowTop: { flex: 'none' },
+  paneNarrow: { padding: tokens.spacingHorizontalL },
+  back: { alignSelf: 'flex-start', marginBottom: tokens.spacingVerticalS },
   pane: { flex: 1, minWidth: 0, minHeight: 0, padding: tokens.spacingHorizontalXXL, display: 'flex', flexDirection: 'column' },
   paneBar: {
     display: 'flex',
@@ -92,6 +101,8 @@ type Draft = { id: string | null; path: string; title: string; content: string }
  * Only prose is editable here: a code workspace with several files is the
  * chat's to change, and one textarea can't honestly stand in for it.
  */
+const NOTES_SIDE_MIN = 640;
+
 export function NotesView({ selectedId, onSelect }: { selectedId: string | null; onSelect: (id: string) => void }) {
   const styles = useStyles();
   const [docs, setDocs] = useState<WorkspaceRow[] | null>(null);
@@ -100,6 +111,16 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const narrow = useElementWidth(rootRef) < NOTES_SIDE_MIN;
+  /* In the narrow layout: the list (true) or the open note (false). A note
+     opened from elsewhere (search) shows the note; the first note picked for
+     you on load does not, so the list comes first. */
+  const [onList, setOnList] = useState(() => !selectedId);
+  const autoPicked = useRef<string | null>(null);
+  useEffect(() => {
+    if (selectedId && selectedId !== autoPicked.current) setOnList(false);
+  }, [selectedId]);
 
   const load = useCallback(async () => {
     try {
@@ -117,7 +138,10 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
 
   useEffect(() => {
     load().then((list) => {
-      if (!selectedId && list.length) onSelect(list[0].id);
+      if (!selectedId && list.length) {
+        autoPicked.current = list[0].id;
+        onSelect(list[0].id);
+      }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -142,6 +166,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
   };
 
   const newNote = () => {
+    setOnList(false);
     setSaveError(null);
     setDraft({ id: null, path: 'note.md', title: '', content: '' });
   };
@@ -169,11 +194,15 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
   };
 
   const editable = !!active && PROSE_KINDS.has(active.kind);
+  // With no notes at all the empty state (and its button) shows under the list.
+  const showList = !narrow || onList;
+  const showPane = !narrow || !onList || docs?.length === 0;
   const editingActive = !!draft && (draft.id === null || (!!active && draft.id === active.id));
 
   return (
-    <div className={styles.root}>
-      <div className={styles.list}>
+    <div ref={rootRef} className={mergeClasses(styles.root, narrow && styles.rootNarrow)}>
+      {showList && (
+      <div className={mergeClasses(styles.list, narrow && styles.listNarrow, narrow && showPane && styles.listNarrowTop)}>
         <div className={styles.listHeader}>
           <div className={styles.titleRow}>
             <Title2>Notes</Title2>
@@ -200,6 +229,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
               aria-current={d.id === selectedId ? 'true' : undefined}
               onClick={() => {
                 if (draft && draft.id !== d.id) setDraft(null);
+                setOnList(false);
                 onSelect(d.id);
               }}
             >
@@ -219,7 +249,23 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
         </div>
       </div>
 
-      <div className={styles.pane}>
+      )}
+
+      {showPane && (
+      <div className={mergeClasses(styles.pane, narrow && styles.paneNarrow, narrow && !onList && 'pnx-page')}>
+        {narrow && !onList && (
+          <Button
+            appearance="subtle"
+            icon={<ArrowLeftRegular />}
+            className={styles.back}
+            onClick={() => {
+              setDraft(null);
+              setOnList(true);
+            }}
+          >
+            All notes
+          </Button>
+        )}
         {error && (
           <MessageBar intent="error" layout="multiline">
             <MessageBarBody>Could not load notes: {error}</MessageBarBody>
@@ -305,6 +351,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
           )
         )}
       </div>
+      )}
     </div>
   );
 }

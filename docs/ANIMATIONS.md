@@ -77,6 +77,7 @@ window that overshoots looks like the layout jumping.
 | Shortcut hint | Griffel `hint` in `FluentRail.tsx` | 160 ms, out | The key hint on New chat and Search fades in on hover or keyboard focus and out when the pointer leaves. Instant under reduced motion | `FluentRail.tsx` |
 | Reconnecting | `.pnx-flow` rise + `GooSpinner` (extra-tiny) | 380 ms, out | The reconnecting line rises in under the composer after the 2 s grace; the drops keep merging while it waits. Rise off under reduced motion, as for every `.pnx-flow` child | `ChatView.tsx` |
 | Incognito home | `.pnx-pop` on the eye-off mark, `.pnx-flow` rise on the note | 460 ms pop / 380 ms out | The mark pops in where the Primnox drop would breathe; the note rises under the heading. Both off under reduced motion | `ChatHome.tsx` |
+| Note opens (narrow) | `.pnx-page` | 380 ms, out | At phone width an opened note rises in over where the list was. Off under reduced motion | `NotesView.tsx` |
 | Picture zoom | `.pnx-zoom` | 280 ms, out | Switching a preview between fitted and full size eases the picture in from 0.94 scale. Full size scrolls so the clicked point stays under the pointer. Still under reduced motion | `FilePreviewDialog.tsx` |
 
 ## 3. Ambient — the app being alive
