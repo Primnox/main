@@ -74,19 +74,39 @@ import {
 const FRESH_MS = 8000;
 const isFresh = (createdAt: number) => createdAt > 0 && Date.now() - createdAt < FRESH_MS;
 
-function PendingStatus({ status, since, waitingAhead = 0 }: { status: string; since: number; waitingAhead?: number }) {
+/* A queued turn with an unfinished turn above it is waiting for that reply:
+   the engine answers one message of a conversation at a time, so the next
+   one is written with the answer before it (tracker 2.7). */
+export function waitsForReplyAbove(turns: { status: string }[], index: number): boolean {
+  if (turns[index]?.status !== 'queued') return false;
+  return turns.slice(0, index).some((t) => !(TERMINAL as readonly string[]).includes(t.status));
+}
+
+function PendingStatus({
+  status,
+  since,
+  waitingAhead = 0,
+  behindReply = false,
+}: {
+  status: string;
+  since: number;
+  waitingAhead?: number;
+  behindReply?: boolean;
+}) {
   const styles = useStyles();
   const seconds = useElapsed(since, true);
   /* Waiting for a free slot on the local model is said as such, with the
      length of the line: "Thinking…" there was the one state where nothing at
      all was happening yet. */
-  const label = waitingAhead > 0
-    ? `Waiting for the local model · ${waitingAhead} ${waitingAhead === 1 ? 'reply' : 'replies'} ahead`
-    : `${STATUS_COPY[status] ?? 'Working'}…`;
+  const label = behindReply
+    ? 'Waiting for the reply above…'
+    : waitingAhead > 0
+      ? `Waiting for the local model · ${waitingAhead} ${waitingAhead === 1 ? 'reply' : 'replies'} ahead`
+      : `${STATUS_COPY[status] ?? 'Working'}…`;
   return (
     <div className={styles.pending}>
       {/* Each stage has its own loader (Q2, G1b, T4, R1 from the user's picks). */}
-      {waitingAhead > 0 ? <QueuedLoader /> : <TurnLoader status={status} />}
+      {waitingAhead > 0 || behindReply ? <QueuedLoader /> : <TurnLoader status={status} />}
       <Caption1 aria-live="polite">{label}</Caption1>
       {seconds > 0 && (
         <Caption1 aria-hidden="true" className={styles.elapsed}>{formatElapsed(seconds)}</Caption1>
@@ -1384,7 +1404,12 @@ export function ChatView({
                       !t.questions.length && <Caption1 className={styles.stopped}>Finished without writing a reply.</Caption1>
                     ) : (
                       !TERMINAL.includes(t.status) && (
-                        <PendingStatus status={t.status} since={t.createdAt} waitingAhead={t.waitingAhead} />
+                        <PendingStatus
+                          status={t.status}
+                          since={t.createdAt}
+                          waitingAhead={t.waitingAhead}
+                          behindReply={waitsForReplyAbove(state.turns, i)}
+                        />
                       )
                     ))
                   )}

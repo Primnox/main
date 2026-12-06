@@ -230,9 +230,23 @@ class Scheduler:
             return job
 
         with db.tx() as c:
+            # One reply at a time per conversation (tracker 2.7). With several
+            # workers, a second message sent while the first reply streamed
+            # was claimed at once and built its context without the first
+            # answer in it. Its job now waits, queued, until the reply ahead
+            # of it has ended. "Ended" is read from the turn, not the job, so
+            # a job a handler forgot to finish can't hold the conversation
+            # forever.
             row = c.execute(
-                "SELECT * FROM jobs WHERE status='queued'"
-                " ORDER BY priority DESC, created_at LIMIT 1"
+                "SELECT j.* FROM jobs j WHERE j.status='queued' AND NOT ("
+                "  j.kind='chat.reply' AND EXISTS ("
+                "    SELECT 1 FROM jobs r"
+                "      JOIN turns rt ON rt.id = r.turn_id"
+                "      JOIN turns jt ON jt.id = j.turn_id"
+                "     WHERE r.status='running' AND r.kind='chat.reply'"
+                "       AND rt.conversation_id = jt.conversation_id"
+                "       AND rt.status NOT IN ('completed','failed','cancelled')))"
+                " ORDER BY j.priority DESC, j.created_at LIMIT 1"
             ).fetchone()
             if row is None:
                 return None
@@ -271,12 +285,15 @@ class Scheduler:
         if ephemeral.has_job(job_id):
             ephemeral.update_job(job_id, status=status, error=error,
                                  result=result, finished_at=now_ms())
+            _wake.set()
             return
         with db.tx() as c:
             c.execute(
                 "UPDATE jobs SET status=?, error=?, result=?, finished_at=? WHERE id=?",
                 (status, error, json.dumps(result) if result else None, now_ms(), job_id),
             )
+        # A reply waiting behind this one can go now, not at the next poll.
+        _wake.set()
 
     def _cancelled(self, job_id: str) -> bool:
         if ephemeral.has_job(job_id):

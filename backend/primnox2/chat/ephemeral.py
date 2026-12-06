@@ -168,13 +168,35 @@ def enqueue_job(job: dict) -> None:
         _queue.append(job["id"])
 
 
+_ENDED = ("completed", "failed", "cancelled")
+
+
+def _conversation_busy(conversation_id: str | None) -> bool:
+    """A chat reply of this conversation is running and its turn hasn't ended
+    — the next reply waits for it (tracker 2.7, as the scheduler's query)."""
+    if conversation_id is None:
+        return False
+    for job in _jobs.values():
+        if job["status"] != "running" or job["kind"] != "chat.reply":
+            continue
+        turn = _turns.get(job["turn_id"]) or {}
+        if turn.get("conversation_id") == conversation_id and turn.get("status") not in _ENDED:
+            return True
+    return False
+
+
 def claim_job() -> dict | None:
     with _lock:
-        while _queue:
-            jid = _queue.pop(0)
+        for jid in list(_queue):
             job = _jobs.get(jid)
             if job is None or job["status"] != "queued":
+                _queue.remove(jid)
                 continue
+            if job["kind"] == "chat.reply":
+                turn = _turns.get(job["turn_id"]) or {}
+                if _conversation_busy(turn.get("conversation_id")):
+                    continue
+            _queue.remove(jid)
             job["status"] = "running"
             job["started_at"] = now_ms()
             job["attempts"] = job.get("attempts", 0) + 1

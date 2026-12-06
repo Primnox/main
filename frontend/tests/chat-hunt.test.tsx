@@ -330,8 +330,19 @@ describe('a reply before its first word', () => {
       turn('t2', { status: 'queued', createdAt: now }),
     ]));
     expect(screen.getByText('Running a tool…')).toBeInTheDocument();
-    expect(screen.getByText('Queued…')).toBeInTheDocument();
+    // Behind a reply still running, it says what it is waiting for (2.7).
+    expect(screen.getByText('Waiting for the reply above…')).toBeInTheDocument();
     expect(screen.queryByText('Thinking…')).not.toBeInTheDocument();
+  });
+
+  it('c30b — queued with nothing running above it still says Queued', () => {
+    const now = Date.now();
+    renderChat(chatState([
+      turn('t1', { status: 'completed', createdAt: now }),
+      turn('t2', { status: 'queued', createdAt: now }),
+    ]));
+    expect(screen.getByText('Queued…')).toBeInTheDocument();
+    expect(screen.queryByText('Waiting for the reply above…')).not.toBeInTheDocument();
   });
 
   it('c31 — counts the seconds, so a slow local model does not look hung', () => {
