@@ -12,7 +12,7 @@
  * reads `var(--st-…)`, so a theme switch is one style change, not a re-render
  * of every class.
  */
-import { useContext } from 'react';
+import { useContext, useMemo } from 'react';
 import type { CSSProperties } from 'react';
 import { ThemeModeContext } from '../lib/theme-mode';
 import { PaletteContext } from '../lib/palette';
@@ -228,9 +228,13 @@ export function studyVars(mode: 'light' | 'dark', paletteName: PaletteName = DEF
 
 /* The variables for the current app theme and palette. Outside a
    PrimnoxFluentProvider (a bare test, a preview) the canvas is dark and
-   Lavender, as the board is. */
+   Lavender, as the board is.
+   The same object until the theme or palette changes: Study puts it in an
+   effect's dependencies, and a new one each render re-ran that effect on
+   every render (it hands the title bar up to the app, which re-renders
+   Study: a loop). */
 export function useStudyVars(): CSSProperties {
-  const mode = useContext(ThemeModeContext)?.effectiveMode ?? 'dark';
+  const mode = useContext(ThemeModeContext)?.effectiveMode === 'light' ? 'light' : 'dark';
   const palette = useContext(PaletteContext)?.palette ?? DEFAULT_PALETTE;
-  return studyVars(mode === 'light' ? 'light' : 'dark', palette);
+  return useMemo(() => studyVars(mode, palette), [mode, palette]);
 }

@@ -357,6 +357,11 @@ export function StudyView({ onTitle, onSearch, homeSignal, incognito = false, st
   /* The title bar carries the board's breadcrumb and the model chip. */
   const activeProfile = models?.profiles.find((p) => p.name === models.active) ?? null;
   const local = activeProfile ? onDeviceFor(activeProfile.kind, activeProfile.base_url) : false;
+  /* Read at click time: the app passes a new search callback each render, and
+     as a dependency it re-ran the effect below, which re-renders the app —
+     a loop ("Maximum update depth exceeded"). */
+  const searchRef = useRef(onSearch);
+  searchRef.current = onSearch;
   useEffect(() => {
     if (!onTitle) return;
     const chip = activeProfile && (
@@ -371,7 +376,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, incognito = false, st
             (the calm pass of 2026-11-25 took the field out everywhere else). */}
         {chip}
         <Tooltip content="Search (Ctrl+K)" relationship="label">
-          <Button appearance="subtle" size="large" icon={<Search20Regular />} onClick={onSearch} aria-keyshortcuts="Control+K" />
+          <Button appearance="subtle" size="large" icon={<Search20Regular />} onClick={() => searchRef.current?.()} aria-keyshortcuts="Control+K" />
         </Tooltip>
       </div>
     ) : (
@@ -396,7 +401,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, incognito = false, st
     ));
     // goHome only reads setters and refresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onTitle, onSearch, screen, starting, detail?.title, activeProfile?.model, local, vars, s, detail, crumbCourse, saveState]);
+  }, [onTitle, screen, starting, detail?.title, activeProfile?.model, local, vars, s, detail, crumbCourse, saveState]);
   useEffect(() => () => onTitle?.(null), [onTitle]);
 
   const objectsHere = useMemo(() => {
