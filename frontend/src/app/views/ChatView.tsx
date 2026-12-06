@@ -852,6 +852,23 @@ export function ChatView({
     return () => clearTimeout(t);
   }, [state.connected]);
 
+  /* The context panel floating over a narrow conversation closes on Escape,
+     like any panel over content, and focus goes back to its button. Escape
+     that something else already handled (the slash menu, a menu or dialog
+     inside) is left alone. */
+  const panelFloating = contextOpen && !isHome && contextOverlay;
+  useEffect(() => {
+    if (!panelFloating) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (document.querySelector('.fui-MenuPopover, [role="dialog"][aria-modal="true"]')) return;
+      onToggleContext();
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-label="Show context panel"]')?.focus());
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [panelFloating, onToggleContext]);
+
   /* The box grows with what is typed, up to Fluent's own cap for the size
      (260px), and scrolls past that. Fluent's Textarea does not grow: it held
      three lines whatever was pasted, so a long draft was edited through a
