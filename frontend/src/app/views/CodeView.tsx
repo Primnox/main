@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Body1,
   Body1Strong,
@@ -102,6 +102,7 @@ import { NameDialog } from '../NameDialog';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { ModelPicker } from '../ModelPicker';
 import { useElementWidth } from '../useWidth';
+import { riskOf } from '../code/risk';
 import { ResizeHandle, usePaneWidth } from '../ResizeHandle';
 
 /* The Code tab: Primnox working in a project folder, the way Claude Code
@@ -330,6 +331,9 @@ const useStyles = makeStyles({
   },
   outputLine: { whiteSpace: 'pre', padding: `0 ${tokens.spacingHorizontalM}`, color: tokens.colorNeutralForeground2 },
 
+  cardDanger: { border: `${tokens.strokeWidthThin} solid ${tokens.colorPaletteRedBorder2}` },
+  riskLine: { display: 'flex', alignItems: 'center', gap: '6px' },
+  warnText: { color: tokens.colorPaletteMarigoldForeground1 },
   card: {
     display: 'flex',
     flexDirection: 'column',
@@ -628,6 +632,9 @@ function useSessionUsage(sessionId: string, settled: number) {
 const fmtTokens = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
 
 const PANE_INLINE_MIN = 1040;
+
+/* The open session's folder, for the approval card's "in <folder>". */
+const FolderContext = createContext('');
 
 /* Each session keeps its own unsent text and the place scrolled up to, while
    you look at another — as chats do. The session view is remounted per
@@ -935,6 +942,7 @@ function Session({
   );
 
   return (
+    <FolderContext.Provider value={session.folder}>
     <div className={styles.shell} ref={shellRef}>
       <div className={styles.main}>
         <div className={styles.head}>
@@ -1224,6 +1232,7 @@ function Session({
       {tasksOpen && <TasksPane turns={turns} overlay={paneOverlay} onClose={() => setTasksOpen(false)} />}
       {browserOpen && <BrowserPane overlay={paneOverlay} suggestions={urls} onClose={() => setBrowserOpen(false)} />}
     </div>
+    </FolderContext.Provider>
   );
 }
 
@@ -1585,14 +1594,14 @@ function shortSummary(item: ToolItem): string {
   return s.length > 64 ? `${s.slice(0, 63)}…` : s;
 }
 
-function Output({ lines }: { lines: string[] }) {
+function Output({ lines, copyLabel = 'Copy output' }: { lines: string[]; copyLabel?: string }) {
   const styles = useStyles();
   const ref = useRef<HTMLPreElement>(null);
   useLayoutEffect(() => {
     if (ref.current) ref.current.scrollTop = ref.current.scrollHeight;
   }, [lines.length]);
   return (
-    <CopyCorner text={lines.join('\n')} label="Copy output">
+    <CopyCorner text={lines.join('\n')} label={copyLabel}>
       <pre className={styles.pre} ref={ref} aria-label="Output">
         {lines.map((l, i) => (
           <div key={i} className={styles.outputLine}>
@@ -1612,7 +1621,7 @@ const RESOLVED: Record<string, string> = {
   deny: 'Denied',
 };
 
-function PermissionCard({ item, onAnswer }: { item: PermissionItem; onAnswer: (id: string, choice: string) => Promise<unknown> }) {
+export function PermissionCard({ item, onAnswer }: { item: PermissionItem; onAnswer: (id: string, choice: string) => Promise<unknown> }) {
   const styles = useStyles();
   const [busy, setBusy] = useState(false);
   const title =
@@ -1622,6 +1631,8 @@ function PermissionCard({ item, onAnswer }: { item: PermissionItem; onAnswer: (i
         ? `${item.detail || 'Change a file'}?`
         : `Allow ${item.action.replace(/_/g, ' ')}?`;
   const isDiff = !!item.code && /^(---|\+\+\+|@@)/m.test(item.code);
+  const folder = useContext(FolderContext);
+  const risk = item.action === 'code_run' && item.code ? riskOf(item.code) : null;
 
   if (item.resolved) {
     const ok = item.resolved !== 'deny' && !item.resolved.startsWith('__');
@@ -1643,17 +1654,24 @@ function PermissionCard({ item, onAnswer }: { item: PermissionItem; onAnswer: (i
   const turnOption = item.options.find((o) => o.id === 'allow_turn');
   const alwaysOption = item.options.find((o) => o.id === 'allow_always');
   return (
-    <div className={styles.card} role="group" aria-label="Approval needed">
+    <div className={mergeClasses(styles.card, risk?.level === 'danger' && styles.cardDanger)} role="group" aria-label="Approval needed">
       <div className={styles.cardHead}>
         <ShieldKeyhole20Regular />
         <Body1Strong>{title}</Body1Strong>
+        {item.action === 'code_run' && folder && <Caption1 className={styles.emptyTip}>in {baseName(folder)}</Caption1>}
       </div>
+      {risk && (
+        <Caption1 className={mergeClasses(styles.riskLine, risk.level === 'danger' ? styles.bad : styles.warnText)}>
+          <Warning16Regular aria-hidden /> {risk.text}
+        </Caption1>
+      )}
       {item.action !== 'code_edit' && item.action !== 'code_write' && item.action !== 'code_run' && item.detail && (
         <Caption1>{item.detail}</Caption1>
       )}
-      {item.code && (isDiff ? <DiffView text={item.code} /> : <Output lines={item.code.split('\n')} />)}
+      {item.code && (isDiff ? <DiffView text={item.code} /> : <Output lines={item.code.split('\n')} copyLabel={item.action === 'code_run' ? 'Copy command' : undefined} />)}
       <div className={styles.cardActions}>
-        <Button appearance="primary" disabled={busy} onClick={() => answer('allow_once')}>
+        {/* Not the inviting default when it could destroy something. */}
+        <Button appearance={risk?.level === 'danger' ? 'secondary' : 'primary'} disabled={busy} onClick={() => answer('allow_once')}>
           {item.action === 'code_run' ? 'Run' : 'Allow'}
         </Button>
         {turnOption && (
