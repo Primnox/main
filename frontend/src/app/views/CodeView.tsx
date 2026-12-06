@@ -80,6 +80,7 @@ import { COMMANDS, CodeComposer, type ComposerHandle } from '../code/CodeCompose
 import { startIdeas } from '../code/startIdeas';
 import { markdownFileName, sessionMarkdown } from '../code/sessionMarkdown';
 import { useTranscriptJumps } from '../transcriptJump';
+import { FindBar } from '../findInTranscript';
 import { isMac, keyHint } from '../shortcuts';
 import { lastPrompt } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
@@ -1365,6 +1366,7 @@ function Session({
         />
         <RulesDialog sessionId={session.id} open={rulesOpen} onClose={() => setRulesOpen(false)} />
 
+        <FindBar scroller={scroller} />
         <div className={styles.scroller} ref={scroller} onScroll={onScroll}>
           <div className={mergeClasses(styles.column, narrow && styles.columnNarrow)}>
             {code.error && (

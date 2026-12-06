@@ -3,6 +3,7 @@ import { FinishAnnouncer } from '../finishAnnounce';
 import { WebSourcesContext, sourceIndex } from '../webSources';
 import { useReadAloud } from '../speech';
 import { useTranscriptJumps } from '../transcriptJump';
+import { FindBar } from '../findInTranscript';
 import { useNotifyChat } from '../notifyChat';
 import { askToNotify } from '../code/SessionExtras';
 import { isMac } from '../shortcuts';
@@ -1277,6 +1278,7 @@ export function ChatView({
       <div className={styles.root}>
         {topBar}
         {notice}
+        <FindBar scroller={transcriptRef} />
         <div className={mergeClasses(styles.transcript, narrow && styles.transcriptNarrow)} ref={transcriptRef} onScroll={onTranscriptScroll}>
           {retryableFailed.length > 1 && (
             <MessageBar intent="warning" layout="multiline" className={styles.retryAll}>

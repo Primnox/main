@@ -32,6 +32,7 @@ export const SHORTCUTS: ShortcutGroup[] = [
   {
     title: 'Reading a conversation',
     items: [
+      { keys: [['Ctrl', 'F']], what: 'Find in this conversation (Enter next, Shift+Enter previous)', where: 'findInTranscript.tsx' },
       { keys: [['Alt', '↑'], ['Alt', '↓']], what: 'Your previous / next message', where: 'transcriptJump.ts' },
       { keys: [['Alt', 'Shift', '↑'], ['Alt', 'Shift', '↓']], what: 'Previous / next tool step', where: 'transcriptJump.ts' },
       { keys: [['Alt', 'E']], what: 'The latest error, then the one before', where: 'transcriptJump.ts' },

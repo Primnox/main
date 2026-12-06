@@ -222,3 +222,13 @@
     scale: none;
   }
 }
+
+/* Find in the conversation (findInTranscript.tsx): every match a soft lilac,
+   the current one the full accent. */
+::highlight(pnx-find) {
+  background-color: color-mix(in srgb, var(--pnx-main, #8e95e1) 30%, transparent);
+}
+::highlight(pnx-find-current) {
+  background-color: var(--pnx-main, #8e95e1);
+  color: #101018;
+}
