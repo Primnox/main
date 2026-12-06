@@ -137,7 +137,7 @@ The useful part is the micro-interaction table (71.36) and the state matrix
 | Escape closes overlay / focus returns | Fixed across the app in passes 34–36 | ✓ |
 | Approve / deny operation | Command approval with "always" rule | ✓ already |
 | Change branch → refresh Git | Branch menu reloads status | ✓ already |
-| Drag divider → resize, double-click reset | Panes are not resizable | gap, small |
+| Drag divider → resize, double-click reset | **Were not resizable.** Sessions list, Tasks and Browser now are, with keyboard support, remembered widths | fixed |
 | Restart app → recover state | Sessions and turns are stored; drafts and reading place are not (memory only, like Chat) | partial |
 
 "Stop preserves partial output": checked with the echo provider — the partial

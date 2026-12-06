@@ -30,6 +30,7 @@ import { api } from '../../lib/crs';
 import * as native from '../../lib/nativeBrowser';
 import { codeError } from './errors';
 import type { CodeTurn } from './codeFold';
+import { ResizeHandle, usePaneWidth } from '../ResizeHandle';
 
 const useStyles = makeStyles({
   /* ── Browser ── */
@@ -174,6 +175,7 @@ function useNativeView(frame: React.RefObject<HTMLDivElement>, url: string, onNa
 
 export function BrowserPane({ overlay, suggestions, onClose }: { overlay: boolean; suggestions: string[]; onClose: () => void }) {
   const s = useStyles();
+  const pane = usePaneWidth('code.browser', 560, 320, 1100);
   const real = native.available();
   const [history, setHistory] = useState<string[]>([]);
   const [at, setAt] = useState(-1);
@@ -201,7 +203,12 @@ export function BrowserPane({ overlay, suggestions, onClose }: { overlay: boolea
   const local = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/.test(url);
 
   return (
-    <aside className={mergeClasses(s.pane, overlay && s.paneOverlay)} aria-label="Browser">
+    <aside
+      className={mergeClasses(s.pane, overlay && s.paneOverlay)}
+      style={overlay ? undefined : { width: pane.width, maxWidth: '60%', position: 'relative' }}
+      aria-label="Browser"
+    >
+      {!overlay && <ResizeHandle pane={pane} edge="left" label="Resize browser" />}
       <div className={s.bar}>
         <Tooltip content="Back" relationship="label">
           <Button

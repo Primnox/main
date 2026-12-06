@@ -52,6 +52,7 @@ import { api, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';
 import { CodeBlock } from '../CodeBlock';
 import type { CodeTurn } from './codeFold';
+import { ResizeHandle, usePaneWidth } from '../ResizeHandle';
 
 const useStyles = makeStyles({
   /* ── Tasks ── */
@@ -249,8 +250,14 @@ export function TasksPane({ turns, overlay, onClose }: { turns: CodeTurn[]; over
   const s = useStyles();
   const found = latestTasks(turns);
   const done = found ? found.tasks.filter((t) => t.status === 'done').length : 0;
+  const pane = usePaneWidth('code.tasks', 300, 240, 560);
   return (
-    <aside className={mergeClasses(s.tasks, overlay && s.tasksOverlay)} aria-label="Tasks">
+    <aside
+      className={mergeClasses(s.tasks, overlay && s.tasksOverlay)}
+      style={overlay ? undefined : { width: pane.width, maxWidth: '50%', position: 'relative' }}
+      aria-label="Tasks"
+    >
+      {!overlay && <ResizeHandle pane={pane} edge="left" label="Resize tasks" />}
       <div className={s.paneHead}>
         <Body1Strong className={s.paneTitle}>Tasks</Body1Strong>
         <Button appearance="subtle" aria-label="Close tasks" icon={<Dismiss20Regular />} onClick={onClose} />

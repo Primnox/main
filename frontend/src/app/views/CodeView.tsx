@@ -101,6 +101,7 @@ import { NameDialog } from '../NameDialog';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { ModelPicker } from '../ModelPicker';
 import { useElementWidth } from '../useWidth';
+import { ResizeHandle, usePaneWidth } from '../ResizeHandle';
 
 /* The Code tab: Primnox working in a project folder, the way Claude Code
  * works inside the Claude app. A session is a conversation bound to a folder
@@ -380,6 +381,7 @@ function useTick(active: boolean) {
 
 export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
   const styles = useStyles();
+  const sidePane = usePaneWidth('code.sessions', 264, 200, 420);
   const list = useCodeSessions();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
@@ -427,7 +429,12 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
   };
 
   const sidebar = (
-    <aside className={mergeClasses(styles.side, narrow && styles.sideOverlay)} aria-label="Code sessions">
+    <aside
+      className={mergeClasses(styles.side, narrow && styles.sideOverlay)}
+      style={narrow ? undefined : { width: sidePane.width, position: 'relative' }}
+      aria-label="Code sessions"
+    >
+      {!narrow && <ResizeHandle pane={sidePane} edge="right" label="Resize sessions list" />}
       <div className={styles.sideHead}>
         <Subtitle2>Code</Subtitle2>
         <Tooltip content="New session" relationship="label">
