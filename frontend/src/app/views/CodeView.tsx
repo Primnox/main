@@ -145,7 +145,10 @@ const useStyles = makeStyles({
     minHeight: '48px',
     padding: `0 ${tokens.spacingHorizontalS} 0 ${tokens.spacingHorizontalL}`,
   },
-  sideSearch: { padding: `0 ${tokens.spacingHorizontalS} ${tokens.spacingVerticalS}`, '& > span': { width: '100%' } },
+  sideSearch: {
+    padding: `0 ${tokens.spacingHorizontalS} ${tokens.spacingVerticalS}`,
+    '& > span': { width: '100%', borderRadius: tokens.borderRadiusLarge },
+  },
   sideList: { flex: 1, overflowY: 'auto', padding: `0 ${tokens.spacingHorizontalS} ${tokens.spacingVerticalM}` },
   sideEmpty: { padding: tokens.spacingHorizontalL, color: tokens.colorNeutralForeground3 },
   row: {
@@ -156,11 +159,12 @@ const useStyles = makeStyles({
     width: '100%',
     padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
     border: 'none',
-    borderRadius: tokens.borderRadiusMedium,
+    borderRadius: tokens.borderRadiusLarge,
     background: 'transparent',
     color: tokens.colorNeutralForeground1,
     textAlign: 'left',
     cursor: 'pointer',
+    transition: 'background-color 160ms var(--pnx-ease-out), box-shadow 160ms var(--pnx-ease-out)',
     // Room for the row's menu button, which sits over the right edge.
     paddingRight: '36px',
     ':hover': { backgroundColor: tokens.colorSubtleBackgroundHover },
@@ -183,7 +187,13 @@ const useStyles = makeStyles({
   rowMoreOpen: { opacity: 1 },
   rowTitleLine: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, width: '100%', minWidth: 0 },
   pin: { flexShrink: 0, color: tokens.colorNeutralForeground3 },
-  rowActive: { backgroundColor: tokens.colorSubtleBackgroundSelected, ':hover': { backgroundColor: tokens.colorSubtleBackgroundSelected } },
+  /* The open session carries the rail's selection: a lilac wash and an edge
+     on the left. In plain grey it looked the same as a row being hovered. */
+  rowActive: {
+    backgroundColor: 'var(--pnx-brand-softer)',
+    boxShadow: 'inset 2px 0 0 var(--pnx-main, #8e95e1)',
+    ':hover': { backgroundColor: 'var(--pnx-brand-soft)' },
+  },
   rowTitle: { width: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   group: { marginBottom: tokens.spacingVerticalS },
   explored: {
@@ -1390,7 +1400,7 @@ function Session({
         <RulesDialog sessionId={session.id} open={rulesOpen} onClose={() => setRulesOpen(false)} />
 
         <FindBar scroller={scroller} />
-        <div className={styles.scroller} ref={scroller} onScroll={onScroll}>
+        <div className={mergeClasses('pnx-fade-edges', styles.scroller)} ref={scroller} onScroll={onScroll}>
           <div className={mergeClasses(styles.column, narrow && styles.columnNarrow)}>
             {code.error && (
               <MessageBar intent="error" layout="multiline">

@@ -167,9 +167,6 @@ const useStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
     gap: tokens.spacingVerticalXXXL,
-    /* Words fade out under the top bar and into the composer instead of
-       being cut off by a hard edge. */
-    maskImage: 'linear-gradient(to bottom, transparent 0, #000 28px, #000 calc(100% - 20px), transparent 100%)',
   },
   // A phone-width window keeps its width for the words, not for margins.
   transcriptNarrow: { padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalM}`, gap: tokens.spacingVerticalXXL },
@@ -226,28 +223,16 @@ const useStyles = makeStyles({
     flexDirection: 'column',
     gap: tokens.spacingVerticalXS,
     border: `1px solid ${tokens.colorNeutralStroke1}`,
-    borderRadius: '18px',
+    borderRadius: tokens.borderRadiusXLarge,
     backgroundColor: tokens.colorNeutralBackground1,
     padding: tokens.spacingHorizontalM,
-    boxShadow: tokens.shadow8,
-    transition: 'box-shadow 240ms var(--pnx-ease-out), border-color 240ms var(--pnx-ease-out)',
     /* Focus is the whole field's, so it shows on the card: Fluent's own focus
        colour for inputs, around the card rather than as the Textarea's
        underline, which drew a line across the middle of the card above the
        buttons (and was already hidden on home). */
-    ':focus-within': {
-      border: `1px solid ${tokens.colorCompoundBrandStroke}`,
-      boxShadow: `0 0 0 4px var(--pnx-brand-softer, transparent), ${tokens.shadow16}`,
-    },
+    ':focus-within': { border: `1px solid ${tokens.colorCompoundBrandStroke}` },
   },
-  /* The field takes the card's surface: filled, it drew a second, slightly
-     different box inside the card. */
-  textarea: {
-    border: 'none',
-    backgroundColor: 'transparent',
-    '::after': { display: 'none' },
-    '& textarea': { backgroundColor: 'transparent' },
-  },
+  textarea: { '::after': { display: 'none' } },
   composerActions: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   /* The home composer is the reference's larger card: it sits under the
      greeting as the page's main object rather than docked at the bottom. */
@@ -1294,7 +1279,7 @@ export function ChatView({
         {topBar}
         {notice}
         <FindBar scroller={transcriptRef} />
-        <div className={mergeClasses(styles.transcript, narrow && styles.transcriptNarrow)} ref={transcriptRef} onScroll={onTranscriptScroll}>
+        <div className={mergeClasses('pnx-fade-edges', styles.transcript, narrow && styles.transcriptNarrow)} ref={transcriptRef} onScroll={onTranscriptScroll}>
           {retryableFailed.length > 1 && (
             <MessageBar intent="warning" layout="multiline" className={styles.retryAll}>
               <MessageBarBody>

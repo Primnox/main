@@ -116,7 +116,6 @@ const useStyles = makeStyles({
     boxShadow: tokens.shadow8,
   },
   textarea: {
-    border: 'none',
     '::after': { display: 'none' },
     '& textarea': { maxHeight: '240px', fontSize: tokens.fontSizeBase300, lineHeight: tokens.lineHeightBase300 },
   },

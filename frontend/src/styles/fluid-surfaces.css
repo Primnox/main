@@ -150,16 +150,32 @@
   color: inherit;
 }
 
+/* ── Transcripts: words fade out under the top bar and into the composer
+   instead of being cut off by a hard edge (Chat and Code). */
+.pnx-fade-edges {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px, #000 calc(100% - 20px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 28px, #000 calc(100% - 20px), transparent 100%);
+}
+
 /* ── Composer: a soft drop of a box; focus spreads a ring ───────────────── */
 .pnx-composer {
   border-radius: 26px !important;
   border-color: var(--pnx-edge) !important;
   background-image: var(--pnx-glass);
+  box-shadow: 0 8px 28px -12px rgba(0, 0, 0, 0.45);
   transition: border-color 0.3s, box-shadow 0.5s var(--pnx-ease-out);
 }
+/* The field takes the box's surface. Filled, Fluent's Textarea drew a
+   second, slightly different box inside this one (Chat and Code alike). */
+.pnx-composer .fui-Textarea,
+.pnx-composer .fui-Textarea textarea {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+[data-pnx-mode='light'] .pnx-composer { box-shadow: 0 8px 24px -14px rgba(20, 20, 40, 0.25); }
 .pnx-composer:focus-within {
   border-color: color-mix(in srgb, var(--pnx-main, #8e95e1) 55%, transparent) !important;
-  box-shadow: 0 0 0 4px var(--pnx-brand-softer);
+  box-shadow: 0 0 0 4px var(--pnx-brand-softer), 0 10px 32px -12px rgba(0, 0, 0, 0.5);
 }
 /* Plan mode (Code): a steady brand edge, so a plan-only session reads
    differently before anything is typed. */
