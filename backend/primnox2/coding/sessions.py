@@ -20,6 +20,11 @@ class FolderError(ValueError):
 MODES = ("ask", "edits", "plan")
 DEFAULT_MODE = "ask"
 
+# How hard the model thinks (tracker 9.16; models/gateway.py turn_effort says
+# what each means per provider). 'auto' changes nothing.
+EFFORTS = ("auto", "low", "medium", "high")
+DEFAULT_EFFORT = "auto"
+
 
 def _real_folder(folder: str) -> Path:
     text = (folder or "").strip().strip('"')
@@ -52,7 +57,7 @@ def create(folder: str, mode: str = DEFAULT_MODE) -> dict:
         c.execute("INSERT INTO code_sessions (conversation_id, folder, created_at) VALUES (?,?,?)",
                   (conv["id"], str(real), int(time.time() * 1000)))
     mode = set_mode(conv["id"], mode)
-    return {**conv, "folder": str(real), "turn_count": 0, "mode": mode}
+    return {**conv, "folder": str(real), "turn_count": 0, "mode": mode, "effort": DEFAULT_EFFORT}
 
 
 def mode_for(conversation_id: str | None) -> str | None:
@@ -78,6 +83,31 @@ def set_mode(conversation_id: str, mode: str) -> str:
                   " updated_at = excluded.updated_at",
                   (conversation_id, mode, int(time.time() * 1000)))
     return mode
+
+
+def effort_for(conversation_id: str | None) -> str | None:
+    """The session's effort, or None when the conversation is not a code session."""
+    if not conversation_id:
+        return None
+    row = db.connect().execute(
+        "SELECT e.effort FROM code_sessions s LEFT JOIN code_session_effort e"
+        "  ON e.conversation_id = s.conversation_id WHERE s.conversation_id = ?",
+        (conversation_id,)).fetchone()
+    if row is None:
+        return None
+    return row["effort"] if row["effort"] in EFFORTS else DEFAULT_EFFORT
+
+
+def set_effort(conversation_id: str, effort: str) -> str:
+    effort = (effort or "").strip().lower()
+    if effort not in EFFORTS:
+        raise FolderError(f"Unknown effort {effort!r}. Use one of: {', '.join(EFFORTS)}.")
+    with db.tx() as c:
+        c.execute("INSERT INTO code_session_effort (conversation_id, effort, updated_at) VALUES (?,?,?)"
+                  " ON CONFLICT(conversation_id) DO UPDATE SET effort = excluded.effort,"
+                  " updated_at = excluded.updated_at",
+                  (conversation_id, effort, int(time.time() * 1000)))
+    return effort
 
 
 def approval_mode(conversation_id: str | None, global_mode: str) -> str:
@@ -111,11 +141,13 @@ def list_sessions(limit: int = 200) -> list[dict]:
     rows = db.connect().execute(
         "SELECT c.id, c.title, c.created_at, c.updated_at, c.pinned_at, s.folder,"
         "       COALESCE(st.mode, 'ask') AS mode,"
+        "       COALESCE(e.effort, 'auto') AS effort,"
         "       (SELECT COUNT(*) FROM turns t WHERE t.conversation_id = c.id) AS turn_count,"
         "       (SELECT t.status FROM turns t WHERE t.conversation_id = c.id"
         "         ORDER BY t.seq_in_conversation DESC LIMIT 1) AS last_status"
         "  FROM code_sessions s JOIN conversations c ON c.id = s.conversation_id"
         "  LEFT JOIN code_session_settings st ON st.conversation_id = s.conversation_id"
+        "  LEFT JOIN code_session_effort e ON e.conversation_id = s.conversation_id"
         " WHERE c.archived_at IS NULL"
         " ORDER BY c.updated_at DESC LIMIT ?", (limit,)).fetchall()
     out = []

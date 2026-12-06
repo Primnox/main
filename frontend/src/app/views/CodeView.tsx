@@ -62,7 +62,7 @@ import {
   ChevronRight12Regular,
   Add16Regular,
 } from '@fluentui/react-icons';
-import { api, type CodeMode, type CodeSessionRow } from '../../lib/crs';
+import { api, type CodeEffort, type CodeMode, type CodeSessionRow } from '../../lib/crs';
 import { codeError } from '../code/errors';
 import { foldExploration, isFinal, latestContext, readingFacts, type CodeTurn, type Item, type PermissionItem, type ToolItem } from '../code/codeFold';
 import { useCodeSession, useCodeSessions } from '../code/useCode';
@@ -76,7 +76,7 @@ import {
   useGitStatus,
   type ChangesTab,
 } from '../code/CodeParts';
-import { COMMANDS, CodeComposer, type ComposerHandle } from '../code/CodeComposer';
+import { COMMANDS, CodeComposer, EffortPicker, type ComposerHandle } from '../code/CodeComposer';
 import { startIdeas } from '../code/startIdeas';
 import { markdownFileName, sessionMarkdown } from '../code/sessionMarkdown';
 import { useTranscriptJumps } from '../transcriptJump';
@@ -894,6 +894,21 @@ function Session({
       });
   };
 
+  /* Effort the same way (tracker 9.16): at once, stored, put back on failure. */
+  const [effort, setEffortState] = useState<CodeEffort>(session.effort ?? 'auto');
+  useEffect(() => setEffortState(session.effort ?? 'auto'), [session.effort]);
+  const setEffort = (e: CodeEffort) => {
+    const before = effort;
+    setEffortState(e);
+    api
+      .setCodeEffort(session.id, e)
+      .then(onSettled)
+      .catch((err) => {
+        setEffortState(before);
+        setActionError(codeError(err));
+      });
+  };
+
   /* Git is read again whenever a request finishes: that is when files change. */
   const settled = turns.filter((t) => isFinal(t.status)).length;
   const git = useGitStatus(session.id, settled);
@@ -1549,6 +1564,7 @@ function Session({
               <>
                 {ctxChip}
                 {usageChip}
+                <EffortPicker effort={effort} onChange={setEffort} />
                 <ModelPicker onManage={onManageModels} />
               </>
             }

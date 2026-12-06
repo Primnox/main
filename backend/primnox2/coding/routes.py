@@ -183,14 +183,27 @@ async def _body(request: Request) -> dict:
 
 @router.patch("/code/sessions/{conversation_id}")
 async def update_code_session(conversation_id: str, request: Request) -> dict:
-    """The session's own settings: today, its mode (ask / edits / plan)."""
+    """The session's own settings: its mode (ask / edits / plan) and effort
+    (auto / low / medium / high). Only what the body names changes: a body
+    with just an effort leaves the mode alone (it used to reset it to ask)."""
     _session_folder(conversation_id)
     body = await _body(request)
+    if "mode" not in body and "effort" not in body:
+        raise HTTPException(status_code=400, detail="Say what to change: mode or effort.")
     try:
-        mode = sessions.set_mode(conversation_id, str(body.get("mode") or ""))
+        # Both checked before either is stored, so a bad one changes nothing.
+        if "mode" in body and str(body["mode"] or "").strip().lower() not in sessions.MODES:
+            sessions.set_mode(conversation_id, str(body["mode"] or "?"))
+        if "effort" in body and str(body["effort"] or "").strip().lower() not in sessions.EFFORTS:
+            sessions.set_effort(conversation_id, str(body["effort"] or "?"))
+        if "mode" in body:
+            sessions.set_mode(conversation_id, str(body["mode"]))
+        if "effort" in body:
+            sessions.set_effort(conversation_id, str(body["effort"]))
     except sessions.FolderError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    return {"id": conversation_id, "mode": mode}
+    return {"id": conversation_id, "mode": sessions.mode_for(conversation_id),
+            "effort": sessions.effort_for(conversation_id)}
 
 
 @router.get("/code/sessions/{conversation_id}/files")

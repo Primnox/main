@@ -310,7 +310,18 @@ class Scheduler:
         if handler is None:
             self._finish(job["id"], "failed", error=f"no handler registered for {job['kind']}")
             return
-        handler(self, job)
+        # A Code session's effort (tracker 9.16) applies to every model call
+        # of this turn and to nothing else (models/gateway.py `effort`).
+        level = None
+        if job["kind"] == "chat.reply":
+            try:
+                from ..coding import sessions as code_sessions
+                cid = json.loads(job["payload"]).get("conversation_id")
+                level = code_sessions.effort_for(cid) if cid else None
+            except Exception:
+                level = None
+        with gateway.effort(level):
+            handler(self, job)
 
     def _run_chat(self, job: dict) -> None:
         """The conversation workflow: context → model → tool? → model → done.

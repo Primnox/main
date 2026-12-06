@@ -21,6 +21,8 @@ import re
 import sys
 import threading
 import time
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterator, Literal
@@ -28,6 +30,48 @@ from typing import Callable, Iterator, Literal
 from . import failures, health, local_slots, memory_probe, routing
 
 log = logging.getLogger("primnox2.routing.gateway")
+
+
+# ── Effort (tracker 9.16) ────────────────────────────────────────────────────
+# How hard the model thinks on this turn: a Code session's own setting, set by
+# the scheduler around the turn (kernel/scheduler.py _run) and read by each
+# provider below. A context variable, not an argument, so the many calls
+# between the scheduler and a provider need no new parameter, and work on
+# other threads (titles, summaries) never picks it up.
+#   auto    nothing changes: Settings' thinking choice and the model's default
+#   low     thinking off, for quick edits
+#   medium  thinking on (Anthropic: 2k-token budget)
+#   high    thinking on, longest (Anthropic: 8k; OpenAI-style and gpt-oss: "high")
+EFFORTS = ("auto", "low", "medium", "high")
+_effort: ContextVar[str] = ContextVar("primnox_effort", default="auto")
+_ANTHROPIC_THINKING = {"medium": 2048, "high": 8192}
+
+
+def turn_effort() -> str:
+    value = _effort.get()
+    return value if value in EFFORTS else "auto"
+
+
+@contextmanager
+def effort(value: str | None):
+    """Run the calls inside at this effort (None or unknown: auto)."""
+    token = _effort.set(value if value in EFFORTS else "auto")
+    try:
+        yield
+    finally:
+        _effort.reset(token)
+
+
+def _ollama_think(model: str | None, base: object) -> object:
+    """What `think` an Ollama request carries at this turn's effort, or `base`
+    (the Settings choice; None for none) on auto."""
+    e = turn_effort()
+    if e == "auto":
+        return base
+    if e == "low":
+        return False
+    # gpt-oss takes a level and ignores true/false.
+    return e if "gpt-oss" in (model or "").lower() else True
 
 
 def _temperature() -> float:
@@ -432,18 +476,33 @@ class OpenAICompatProvider:
             # Most OpenAI-compatible servers honour this and send a final
             # usage-only chunk; the ones that don't simply omit it.
             "stream_options": {"include_usage": True},
+            # The turn's effort (9.16), for servers with reasoning models.
+            **({"reasoning_effort": turn_effort()} if turn_effort() != "auto" else {}),
         }).encode()
-        req = urllib.request.Request(
-            f"{self.base_url}/chat/completions",
-            data=body,
-            headers={
-                "Content-Type": "application/json",
-                "User-Agent": USER_AGENT,
-                **({"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}),
-            },
-        )
+
+        def request(data: bytes):
+            return urllib.request.Request(
+                f"{self.base_url}/chat/completions",
+                data=data,
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": USER_AGENT,
+                    **({"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}),
+                },
+            )
         read_timeout, deadline = self._timeouts()
-        with urllib.request.urlopen(req, timeout=read_timeout) as resp:
+        try:
+            opened = urllib.request.urlopen(request(body), timeout=read_timeout)
+        except urllib.error.HTTPError as exc:
+            # A model or server with no reasoning setting refuses the field
+            # (400). The effort is the session's, the model is not, so it is
+            # asked again without it rather than failing the turn.
+            if exc.code != 400 or turn_effort() == "auto":
+                raise
+            plain = json.loads(body)
+            plain.pop("reasoning_effort", None)
+            opened = urllib.request.urlopen(request(json.dumps(plain).encode()), timeout=read_timeout)
+        with opened as resp:
             for raw in _bounded_stream(resp, deadline):
                 line = raw.decode("utf-8", "replace").strip()
                 if not line.startswith("data:"):
@@ -498,6 +557,11 @@ class OpenAICompatProvider:
             "options": {"temperature": _temperature(), "num_ctx": _ollama_context()},
             **ollama_load_options(),
         }
+        think = _ollama_think(payload["model"], payload.get("think"))
+        if think is None:
+            payload.pop("think", None)
+        else:
+            payload["think"] = think
 
         def request(body: dict):
             return urllib.request.Request(
@@ -719,13 +783,20 @@ class AnthropicProvider:
         # thinking, leaves 3072 for the actual reply; a smaller total budget
         # here would starve one or the other.
         max_tokens = 4096
+        budget = 1024
+        e = turn_effort()
+        if e == "low":
+            thinking = False
+        elif e in _ANTHROPIC_THINKING:
+            thinking, budget = True, _ANTHROPIC_THINKING[e]
+            max_tokens = budget + 4096
         body = json.dumps({
             "model": model or self.model,
             "max_tokens": max_tokens,
             "stream": True,
             **({"system": _cacheable_system(system)} if system else {}),
             "messages": _cacheable_conversation(convo),
-            **({"thinking": {"type": "enabled", "budget_tokens": 1024}} if thinking else {}),
+            **({"thinking": {"type": "enabled", "budget_tokens": budget}} if thinking else {}),
         }).encode()
         req = urllib.request.Request(
             f"{self.base_url}/v1/messages",

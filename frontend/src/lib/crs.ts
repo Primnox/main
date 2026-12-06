@@ -706,12 +706,15 @@ export type CodeSessionRow = {
   turn_count: number;
   /** coding/sessions.py MODES. */
   mode?: CodeMode;
+  effort?: CodeEffort;
   /** Its newest request, seen from elsewhere: still working, stopped to ask, or failed. */
   activity?: 'working' | 'waiting' | 'failed' | null;
 };
 
 /** How a Code session works: edits approved first, edits applied, or read-only planning. */
 export type CodeMode = 'ask' | 'edits' | 'plan';
+/** How hard a Code session's model thinks; 'auto' changes nothing (9.16). */
+export type CodeEffort = 'auto' | 'low' | 'medium' | 'high';
 
 /** A folder worked in before (coding/sessions.py::recent_projects). */
 export type CodeProject = { folder: string; updated_at: number; sessions: number };
@@ -1195,6 +1198,12 @@ export const api = {
       worktree: opts.worktree || undefined,
       worktree_name: opts.worktreeName,
     }),
+  /* How hard the session's model thinks (tracker 9.16). */
+  setCodeEffort: (id: string, effort: CodeEffort): Promise<{ id: string; mode: CodeMode; effort: CodeEffort }> =>
+    fetch(`${API}/code/sessions/${id}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ effort }),
+    }).then(json),
   setCodeMode: (id: string, mode: CodeMode): Promise<{ id: string; mode: CodeMode }> =>
     fetch(`${API}/code/sessions/${id}`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' },

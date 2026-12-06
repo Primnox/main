@@ -17,6 +17,7 @@ import {
 import { GooSpinner } from '@primnox/ui';
 import {
   Attach20Regular,
+  Brain16Regular,
   ChevronDown12Regular,
   Dismiss12Regular,
   Document16Regular,
@@ -26,7 +27,7 @@ import {
   Stop20Filled,
   TaskListSquareLtr16Regular,
 } from '@fluentui/react-icons';
-import { api, type CodeMode } from '../../lib/crs';
+import { api, type CodeEffort, type CodeMode } from '../../lib/crs';
 import { codeError } from './errors';
 
 /* The Code tab's composer: the message, what is attached to it, the session's
@@ -212,6 +213,51 @@ export function ModePicker({ mode, onChange, disabled }: { mode: CodeMode; onCha
             <MenuItemRadio key={m.value} name="mode" value={m.value} icon={m.icon}>
               {m.label}
               <Caption1 className={s.modeHint}>{m.hint}</Caption1>
+            </MenuItemRadio>
+          ))}
+        </MenuList>
+      </MenuPopover>
+    </Menu>
+  );
+}
+
+/* How hard the model thinks (tracker 9.16). 'auto' sends nothing new: the
+   model's own default and Settings' thinking choice apply. */
+export const EFFORTS: { value: CodeEffort; label: string; short: string; hint: string }[] = [
+  { value: 'auto', label: 'Auto', short: 'Auto', hint: "The model's own default, and Settings' thinking choice." },
+  { value: 'low', label: 'Low', short: 'Low', hint: 'No thinking first. Quickest, for small, clear edits.' },
+  { value: 'medium', label: 'Medium', short: 'Medium', hint: 'Thinks before it answers.' },
+  { value: 'high', label: 'High', short: 'High', hint: 'Thinks longest. Slower and uses more tokens, for hard problems.' },
+];
+
+export function EffortPicker({ effort, onChange, disabled }: { effort: CodeEffort; onChange: (e: CodeEffort) => void; disabled?: boolean }) {
+  const s = useStyles();
+  const current = EFFORTS.find((e) => e.value === effort) ?? EFFORTS[0];
+  return (
+    <Menu
+      checkedValues={{ effort: [current.value] }}
+      onCheckedValueChange={(_, d) => d.checkedItems[0] && onChange(d.checkedItems[0] as CodeEffort)}
+    >
+      <MenuTrigger disableButtonEnhancement>
+        <Tooltip content={`Effort: ${current.hint} Models that can't think ignore it.`} relationship="description">
+          <Button
+            appearance="subtle"
+            size="small"
+            disabled={disabled}
+            icon={<Brain16Regular />}
+            className={mergeClasses(s.mode, current.value === 'high' && s.modePlan)}
+            aria-label={`Effort: ${current.label}`}
+          >
+            {current.value === 'auto' ? undefined : current.short}
+          </Button>
+        </Tooltip>
+      </MenuTrigger>
+      <MenuPopover>
+        <MenuList>
+          {EFFORTS.map((e) => (
+            <MenuItemRadio key={e.value} name="effort" value={e.value}>
+              {e.label}
+              <Caption1 className={s.modeHint}>{e.hint}</Caption1>
             </MenuItemRadio>
           ))}
         </MenuList>

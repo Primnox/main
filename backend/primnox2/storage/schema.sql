@@ -996,6 +996,16 @@ CREATE TABLE IF NOT EXISTS code_session_settings (
     updated_at      INTEGER NOT NULL
 );
 
+-- How hard a Code session's model thinks (tracker 9.16, coding/sessions.py):
+-- 'auto' (the model's and Settings' own default), 'low', 'medium' or 'high'.
+-- Its own table for the same reason as code_session_settings: no migration;
+-- a session with no row is 'auto'.
+CREATE TABLE IF NOT EXISTS code_session_effort (
+    conversation_id TEXT    PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
+    effort          TEXT    NOT NULL DEFAULT 'auto',
+    updated_at      INTEGER NOT NULL
+);
+
 -- Commands a Code session may run without asking (coding/sessions.py): the
 -- person chose "Always allow" on one. A rule is the command's first words; it
 -- matches that command with other arguments, never one chained to another.
