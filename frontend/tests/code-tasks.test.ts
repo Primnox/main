@@ -76,3 +76,26 @@ describe('the Code context meter', () => {
     expect(latestContext(s.turns)?.tokens).toBe(7900);
   });
 });
+
+describe('a finished request folds its exploring', () => {
+  const tool = (name: string, args: Record<string, unknown> = {}, status = 'success') =>
+    ({ k: 'tool', name, args, status, output: [] }) as any;
+
+  it('folds three or more reads and searches into one row, and keeps the edit', async () => {
+    const { foldExploration } = await import('../src/app/code/codeFold');
+    const items = [
+      tool('code_read', { path: 'a.ts' }), tool('code_search', { pattern: 'x' }), tool('code_read', { path: 'b.ts' }),
+      tool('code_read', { path: 'a.ts' }), tool('code_edit', { path: 'a.ts' }), { k: 'text', text: 'Done.' } as any,
+    ];
+    const out = foldExploration(items);
+    expect(out.map((e) => e.kind)).toEqual(['explored', 'item', 'item']);
+    expect(out[0].kind === 'explored' && out[0].summary).toBe('Read 2 files, searched once');
+  });
+
+  it('leaves short runs and failures in view', async () => {
+    const { foldExploration } = await import('../src/app/code/codeFold');
+    expect(foldExploration([tool('code_read'), tool('code_read')]).every((e) => e.kind === 'item')).toBe(true);
+    const broken = foldExploration([tool('code_read'), tool('code_read', {}, 'error'), tool('code_read'), tool('code_read')]);
+    expect(broken.map((e) => e.kind)).toEqual(['item', 'item', 'item', 'item']);
+  });
+});

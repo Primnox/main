@@ -274,3 +274,56 @@ export function latestContext(turns: CodeTurn[]): TurnContext | null {
   for (let i = turns.length - 1; i >= 0; i--) if (turns[i].context) return turns[i].context!;
   return null;
 }
+
+/* ── Exploration, folded ──────────────────────────────────────────────────
+   A finished request that read twelve files before changing one showed
+   twelve rows before the one that mattered. Three or more look-around steps
+   in a row (read, list, search) that all worked become one "Explored" row;
+   edits, writes, commands and anything that failed always stay in view. */
+export const EXPLORE_TOOLS = new Set(['code_read', 'code_list', 'code_search']);
+const FOLD_MIN = 3;
+
+export type StepEntry =
+  | { kind: 'item'; item: Item; index: number }
+  | { kind: 'explored'; items: ToolItem[]; start: number; summary: string };
+
+export function exploredSummary(items: ToolItem[]): string {
+  const files = new Set<string>();
+  let searches = 0;
+  let lists = 0;
+  for (const it of items) {
+    if (it.name === 'code_read') files.add(String(it.args?.path ?? it.path ?? ''));
+    else if (it.name === 'code_search') searches++;
+    else lists++;
+  }
+  const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
+  const parts: string[] = [];
+  if (files.size) parts.push(`read ${files.size} file${files.size === 1 ? '' : 's'}`);
+  if (searches) parts.push(`searched ${times(searches)}`);
+  if (lists) parts.push(`looked through ${lists} folder${lists === 1 ? '' : 's'}`);
+  const text = parts.join(', ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+export function foldExploration(items: Item[]): StepEntry[] {
+  const out: StepEntry[] = [];
+  let run: { item: ToolItem; index: number }[] = [];
+  const flush = () => {
+    if (run.length >= FOLD_MIN) {
+      const its = run.map((r) => r.item);
+      out.push({ kind: 'explored', items: its, start: run[0].index, summary: exploredSummary(its) });
+    } else {
+      for (const r of run) out.push({ kind: 'item', item: r.item, index: r.index });
+    }
+    run = [];
+  };
+  items.forEach((it, index) => {
+    if (it.k === 'tool' && EXPLORE_TOOLS.has(it.name) && it.status === 'success') run.push({ item: it, index });
+    else {
+      flush();
+      out.push({ kind: 'item', item: it, index });
+    }
+  });
+  flush();
+  return out;
+}

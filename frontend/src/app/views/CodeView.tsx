@@ -61,7 +61,7 @@ import {
 } from '@fluentui/react-icons';
 import { api, type CodeMode, type CodeSessionRow } from '../../lib/crs';
 import { codeError } from '../code/errors';
-import { isFinal, latestContext, readingFacts, type CodeTurn, type Item, type PermissionItem, type QuestionItem, type ToolItem } from '../code/codeFold';
+import { foldExploration, isFinal, latestContext, readingFacts, type CodeTurn, type Item, type PermissionItem, type QuestionItem, type ToolItem } from '../code/codeFold';
 import { useCodeSession, useCodeSessions } from '../code/useCode';
 import {
   ChangesButton,
@@ -176,6 +176,24 @@ const useStyles = makeStyles({
   rowActive: { backgroundColor: tokens.colorSubtleBackgroundSelected, ':hover': { backgroundColor: tokens.colorSubtleBackgroundSelected } },
   rowTitle: { width: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   group: { marginBottom: tokens.spacingVerticalS },
+  explored: {
+    width: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalXS}`,
+    border: 'none',
+    borderRadius: tokens.borderRadiusMedium,
+    background: 'none',
+    color: tokens.colorNeutralForeground1,
+    cursor: 'pointer',
+    textAlign: 'left',
+    ':hover': { backgroundColor: tokens.colorSubtleBackgroundHover },
+    ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '-2px' },
+  },
+  exploredText: { color: tokens.colorNeutralForeground2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 },
+  exploredCount: { marginLeft: 'auto', color: tokens.colorNeutralForeground4, flexShrink: 0 },
+  exploredBody: { paddingLeft: tokens.spacingHorizontalL, borderLeft: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`, marginLeft: '11px' },
   groupHead: {
     position: 'relative',
     display: 'flex',
@@ -1346,6 +1364,24 @@ function Session({
   );
 }
 
+/* Look-around steps of a finished request, as one line that opens. */
+function ExploredRow({ summary, count, children }: { summary: string; count: number; children: React.ReactNode }) {
+  const styles = useStyles();
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button type="button" className={styles.explored} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <CheckmarkCircle16Filled className={styles.ok} />
+        <Body1Strong>Explored</Body1Strong>
+        <Caption1 className={styles.exploredText}>{summary}</Caption1>
+        <Caption1 className={styles.exploredCount}>{count} steps</Caption1>
+        <ChevronRight12Regular className={mergeClasses(styles.groupChevron, open && styles.groupChevronOpen)} />
+      </button>
+      {open && <div className={mergeClasses(styles.exploredBody, 'pnx-flow')}>{children}</div>}
+    </div>
+  );
+}
+
 const FRESH_MS = 8000;
 
 /* Sent by Continue after Stop. The stopped reply is in the history, so the
@@ -1410,17 +1446,25 @@ function TurnBlock({
         </div>
       )}
       <div className={mergeClasses(styles.steps, fresh && 'pnx-flow')}>
-        {turn.items.map((it, i) => (
-          <ItemView
-            key={i}
-            item={it}
-            last={i === turn.items.length - 1}
-            live={live}
-            onAnswer={onAnswer}
-            onComment={onComment}
-            onOpenFile={onOpenFile}
-          />
-        ))}
+        {(live ? turn.items.map((item, index) => ({ kind: 'item' as const, item, index })) : foldExploration(turn.items)).map((e) =>
+          e.kind === 'explored' ? (
+            <ExploredRow key={`x${e.start}`} summary={e.summary} count={e.items.length}>
+              {e.items.map((it, j) => (
+                <ItemView key={j} item={it} last={false} live={false} onAnswer={onAnswer} onComment={onComment} onOpenFile={onOpenFile} />
+              ))}
+            </ExploredRow>
+          ) : (
+            <ItemView
+              key={e.index}
+              item={e.item}
+              last={e.index === turn.items.length - 1}
+              live={live}
+              onAnswer={onAnswer}
+              onComment={onComment}
+              onOpenFile={onOpenFile}
+            />
+          ),
+        )}
         {live && !waiting && (() => {
           /* Reading code shows its mood (C1–C5, the user's picks): focused,
              curious, investigating, eager or satisfied, from what the steps
