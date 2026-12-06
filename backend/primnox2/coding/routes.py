@@ -139,6 +139,24 @@ async def session_git_diff(conversation_id: str, path: str) -> dict:
         raise HTTPException(status_code=400, detail=str(exc))
 
 
+@router.post("/code/sessions/{conversation_id}/git/revert-hunk")
+async def session_revert_hunk(conversation_id: str, request: Request) -> dict:
+    """Reject one hunk of a file's uncommitted change (tracker 9.4). 409 when
+    the file changed since the diff was shown: nothing is touched."""
+    folder = _session_folder(conversation_id)
+    body = await _body(request)
+    path, hunk, seen = body.get("path"), body.get("hunk"), body.get("seen")
+    if not isinstance(path, str) or not path or isinstance(hunk, bool) or not isinstance(hunk, int) \
+            or not isinstance(seen, str):
+        raise HTTPException(status_code=400, detail="path, hunk (a number) and seen are required")
+    try:
+        return await run_in_threadpool(project.revert_hunk, folder, path, hunk, seen)
+    except project.StaleDiff as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    except project.PathError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
 @router.post("/code/sessions/{conversation_id}/open")
 async def open_session_folder(conversation_id: str, request: Request) -> dict:
     """Open the session's folder in File Explorer or VS Code on this PC."""

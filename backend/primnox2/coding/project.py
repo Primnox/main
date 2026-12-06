@@ -140,21 +140,92 @@ def git_diff(folder: Path, rel: str) -> dict:
             done = _git(folder, "diff", "HEAD", "--no-color", "--", rel)
             if done.returncode != 0:  # no commits yet: everything is staged
                 done = _git(folder, "diff", "--cached", "--no-color", "--", rel)
-            return {"path": rel, "diff": done.stdout, "binary": "Binary files" in done.stdout}
+            return _with_hash({"path": rel, "diff": done.stdout, "binary": "Binary files" in done.stdout})
     except FileNotFoundError:
         raise PathError("Git isn't installed on this PC.")
     except subprocess.TimeoutExpired:
         raise PathError("Git took too long to answer.")
     if not target.is_file():
-        return {"path": rel, "diff": "", "binary": False}
+        return _with_hash({"path": rel, "diff": "", "binary": False})
     if target.stat().st_size > MAX_DIFF_BYTES:
-        return {"path": rel, "diff": "", "binary": False, "too_large": True}
+        return _with_hash({"path": rel, "diff": "", "binary": False, "too_large": True})
     raw = target.read_bytes()
     if b"\0" in raw[:8000]:
-        return {"path": rel, "diff": "", "binary": True}
+        return _with_hash({"path": rel, "diff": "", "binary": True})
     lines = raw.decode("utf-8", "replace").splitlines(keepends=True)
     diff = "".join(difflib.unified_diff([], lines, "/dev/null", f"b/{rel}"))
-    return {"path": rel, "diff": diff, "binary": False}
+    return _with_hash({"path": rel, "diff": diff, "binary": False, "untracked": True})
+
+
+def _with_hash(result: dict) -> dict:
+    """A fingerprint of the diff as shown, so a hunk is only ever rejected from
+    the change the person was looking at (revert_hunk)."""
+    import hashlib
+    result["hash"] = hashlib.sha256(result["diff"].encode("utf-8", "replace")).hexdigest()[:20]
+    return result
+
+
+def _diff_bytes(folder: Path, rel: str) -> bytes:
+    exe = _git_exe()
+    if exe is None:
+        raise PathError("Git isn't installed on this PC.")
+    env = {**os.environ, "GIT_OPTIONAL_LOCKS": "0", "GIT_TERMINAL_PROMPT": "0"}
+    for args in (("diff", "HEAD", "--no-color", "--", rel), ("diff", "--cached", "--no-color", "--", rel)):
+        done = subprocess.run([exe, "-c", "core.quotepath=false", "-C", str(folder), *args],
+                              capture_output=True, timeout=GIT_TIMEOUT_S, env=env, creationflags=_NO_WINDOW)
+        if done.returncode == 0:
+            return done.stdout
+    raise PathError("Git couldn't read the change.")
+
+
+class StaleDiff(PathError):
+    """The file changed after its diff was shown."""
+
+
+def revert_hunk(folder: Path, rel: str, index: int, seen: str) -> dict:
+    """Put one hunk of a file's uncommitted change back as it is in the last
+    commit (tracker 9.4). Everything else in the file stays. Refused, with
+    nothing changed, for a file that changed since `seen` was shown, a new
+    file (rejecting it would delete it), or a hunk that isn't there."""
+    import tempfile
+    current = git_diff(folder, rel)
+    rel = current["path"]
+    if current.get("untracked") or "\nnew file mode" in current["diff"] or current["diff"].startswith("--- /dev/null"):
+        raise PathError("This is a new file, so rejecting it would delete it. "
+                        "Use Undo file changes to remove it.")
+    if current["hash"] != seen:
+        raise StaleDiff("This file changed since it was shown. Look at it again before rejecting a part.")
+    if current.get("binary") or not current["diff"]:
+        raise PathError("There is no change here to reject.")
+    # The patch is cut from git's bytes, not the text shown: read as text,
+    # "\r\n" became "\n" and a file with Windows line endings (most, on
+    # Windows) refused every patch.
+    raw = _diff_bytes(folder, rel)
+    lines = raw.splitlines(keepends=True)
+    starts = [i for i, l in enumerate(lines) if l.startswith(b"@@")]
+    if not isinstance(index, int) or index < 0 or index >= len(starts):
+        raise PathError("That part of the change isn't there any more. Look at the file again.")
+    header = lines[:starts[0]]
+    end = starts[index + 1] if index + 1 < len(starts) else len(lines)
+    patch = b"".join(header + lines[starts[index]:end])
+    # Written beside nothing of the person's: a temp file outside the folder.
+    with tempfile.NamedTemporaryFile("wb", suffix=".patch", delete=False) as f:
+        f.write(patch)
+        patch_path = f.name
+    try:
+        done = _git(folder, "apply", "-R", "--whitespace=nowarn", patch_path)
+    except FileNotFoundError:
+        raise PathError("Git isn't installed on this PC.")
+    except subprocess.TimeoutExpired:
+        raise PathError("Git took too long to answer.")
+    finally:
+        try:
+            os.unlink(patch_path)
+        except OSError:
+            pass
+    if done.returncode != 0:
+        raise PathError("Git couldn't put that part back: " + (done.stderr or done.stdout).strip()[:300])
+    return git_diff(folder, rel)
 
 
 def _vscode() -> str | None:

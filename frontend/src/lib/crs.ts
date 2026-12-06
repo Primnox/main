@@ -567,6 +567,8 @@ export class ApiError extends Error {
   }
 }
 
+export type CodeFileDiff = { path: string; diff: string; binary: boolean; too_large?: boolean; untracked?: boolean; hash?: string };
+
 const json = async (r: Response) => {
   if (!r.ok) {
     let detail: unknown;
@@ -1162,8 +1164,15 @@ export const api = {
   }> =>
     fetch(`${API}/code/sessions`).then(json),
   codeGit: (id: string): Promise<CodeGitStatus> => fetch(`${API}/code/sessions/${id}/git`).then(json),
-  codeGitDiff: (id: string, path: string): Promise<{ path: string; diff: string; binary: boolean; too_large?: boolean }> =>
+  codeGitDiff: (id: string, path: string): Promise<CodeFileDiff> =>
     fetch(`${API}/code/sessions/${id}/git/diff?path=${encodeURIComponent(path)}`).then(json),
+  /* Reject one hunk: put it back as in the last commit (tracker 9.4). `seen`
+     is the diff's hash as shown; 409 if the file changed since. */
+  codeRevertHunk: (id: string, path: string, hunk: number, seen: string): Promise<CodeFileDiff> =>
+    fetch(`${API}/code/sessions/${id}/git/revert-hunk`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path, hunk, seen }),
+    }).then(json),
   /* Opens the session's folder in File Explorer or VS Code on this PC. */
   openCodeFolder: (id: string, target: 'explorer' | 'vscode'): Promise<{ ok: boolean }> =>
     fetch(`${API}/code/sessions/${id}/open`, {

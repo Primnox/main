@@ -23,7 +23,9 @@ import {
 import { GooSpinner } from '@primnox/ui';
 import {
   ArrowClockwise16Regular,
+  ArrowUndo16Regular,
   BranchFork16Regular,
+  Checkmark12Regular,
   Checkmark16Regular,
   ChevronDown16Regular,
   ChevronRight16Regular,
@@ -34,7 +36,7 @@ import {
   FolderOpen16Regular,
   Comment16Regular,
 } from '@fluentui/react-icons';
-import { api, type CodeGitStatus } from '../../lib/crs';
+import { ApiError, api, type CodeFileDiff, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';
 import type { CodeTurn } from './codeFold';
 import { FileCheck, GitActions } from './SessionPanes';
@@ -74,7 +76,22 @@ const useStyles = makeStyles({
     boxShadow: `inset 3px 0 0 ${tokens.colorPaletteRedForeground1}`,
     color: tokens.colorNeutralForeground1,
   },
-  lineHunk: { color: tokens.colorNeutralForeground3 },
+  lineHunk: { color: tokens.colorNeutralForeground3, display: 'flex', alignItems: 'center' },
+  /* Keep / Reject on a hunk's @@ line, quiet until wanted. */
+  hunkActions: { marginLeft: 'auto', display: 'inline-flex', gap: '2px', paddingLeft: tokens.spacingHorizontalS, fontFamily: tokens.fontFamilyBase },
+  hunkButton: { minWidth: 0, height: '22px', padding: '0 6px', fontSize: tokens.fontSizeBase100 },
+  keptMark: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '3px',
+    padding: '0 6px',
+    borderRadius: tokens.borderRadiusMedium,
+    fontSize: tokens.fontSizeBase100,
+    color: tokens.colorNeutralForeground2,
+    backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 18%, transparent)',
+  },
+  // A kept hunk fades back: reviewed, nothing more to do there.
+  lineKept: { opacity: 0.55 },
   lineHost: { position: 'relative', ':hover > .pnx-line-note': { opacity: 1 } },
   lineNote: {
     position: 'sticky',
@@ -215,14 +232,35 @@ export function countDiff(diff: string): { added: number; removed: number } {
 
 /* `onComment` turns each line into something to comment on, as in a review:
    the note goes to the composer with the line it is about. */
+/* Keep or reject one hunk (tracker 9.4), on its @@ line. */
+export type HunkActions = {
+  kept: Set<number>;
+  busy: number | null;
+  onKeep: (hunk: number) => void;
+  onReject: (hunk: number) => void;
+};
+
+/** Which hunk each shown line belongs to (-1 before the first @@). */
+export function hunkOfLines(lines: string[]): number[] {
+  let h = -1;
+  return lines.map((l) => (l.startsWith('@@') ? ++h : h));
+}
+
+/** After hunk `gone` is put back, the kept marks of the hunks after it move up one. */
+export function shiftKept(kept: Set<number>, gone: number): Set<number> {
+  return new Set([...kept].filter((k) => k !== gone).map((k) => (k > gone ? k - 1 : k)));
+}
+
 export function DiffView({
   text,
   tall = false,
   onComment,
+  hunks,
 }: {
   text: string;
   tall?: boolean;
   onComment?: (line: string, note: string) => void;
+  hunks?: HunkActions;
 }) {
   const s = useStyles();
   const [noting, setNoting] = useState<number | null>(null);
@@ -231,6 +269,7 @@ export function DiffView({
     () => text.replace(/\n$/, '').split('\n').filter((l) => !l.startsWith('---') && !l.startsWith('+++') && !l.startsWith('diff --git') && !l.startsWith('index ')),
     [text],
   );
+  const hunkOf = useMemo(() => hunkOfLines(lines), [lines]);
   return (
     <div className={mergeClasses(s.preWrap, s.copyHost)}>
       <CopyIconButton className={s.copy} text={text} label="Copy diff" />
@@ -241,7 +280,14 @@ export function DiffView({
           return (
             <div key={i}>
               <div
-                className={mergeClasses(s.line, onComment && s.lineHost, kind === 'add' && s.lineAdd, kind === 'del' && s.lineDel, kind === 'hunk' && s.lineHunk)}
+                className={mergeClasses(
+                  s.line,
+                  onComment && s.lineHost,
+                  kind === 'add' && s.lineAdd,
+                  kind === 'del' && s.lineDel,
+                  kind === 'hunk' && s.lineHunk,
+                  hunks?.kept.has(hunkOf[i]) && kind !== 'hunk' && s.lineKept,
+                )}
               >
                 {onComment && kind !== 'hunk' && (
                   <button
@@ -259,6 +305,40 @@ export function DiffView({
                 )}
                 <span className={s.gutter}>{kind === 'add' ? '+' : kind === 'del' ? '−' : ''}</span>
                 {body}
+                {hunks && kind === 'hunk' && (
+                  <span className={s.hunkActions}>
+                    {hunks.kept.has(hunkOf[i]) ? (
+                      <span className={mergeClasses('pnx-pop', s.keptMark)}>
+                        <Checkmark12Regular /> Kept
+                      </span>
+                    ) : (
+                      <>
+                        <Button
+                          size="small"
+                          appearance="subtle"
+                          className={s.hunkButton}
+                          icon={<Checkmark12Regular />}
+                          disabled={hunks.busy !== null}
+                          onClick={() => hunks.onKeep(hunkOf[i])}
+                          aria-label={`Keep change ${hunkOf[i] + 1}`}
+                        >
+                          Keep
+                        </Button>
+                        <Button
+                          size="small"
+                          appearance="subtle"
+                          className={s.hunkButton}
+                          icon={hunks.busy === hunkOf[i] ? <GooSpinner size="extra-tiny" /> : <ArrowUndo16Regular />}
+                          disabled={hunks.busy !== null}
+                          onClick={() => hunks.onReject(hunkOf[i])}
+                          aria-label={`Reject change ${hunkOf[i] + 1}: put it back as in the last commit`}
+                        >
+                          Reject
+                        </Button>
+                      </>
+                    )}
+                  </span>
+                )}
               </div>
               {onComment && noting === i && (
                 <form
@@ -387,38 +467,65 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-function GitFile({
+export function GitFile({
   sessionId,
   file,
   selected,
   onToggle,
   onComment,
+  onChanged,
 }: {
   sessionId: string;
   file: { path: string; status: string };
   selected: Set<string>;
   onToggle: (p: string) => void;
   onComment?: (path: string, line: string, note: string) => void;
+  /** The file's change is all gone: the list should look again. */
+  onChanged?: () => void;
 }) {
   const s = useStyles();
   const [open, setOpen] = useState(false);
-  const [diff, setDiff] = useState<{ text: string; note?: string } | null>(null);
+  const [diff, setDiff] = useState<{ text: string; note?: string; hash?: string; untracked?: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [kept, setKept] = useState<Set<number>>(new Set());
+  const [busy, setBusy] = useState<number | null>(null);
+  const [hunkNote, setHunkNote] = useState<string | null>(null);
+  const shown = (d: CodeFileDiff) =>
+    d.binary
+      ? { text: '', note: 'A binary file: there are no lines to show.' }
+      : d.too_large
+        ? { text: '', note: 'Too large to show here.' }
+        : { text: d.diff, hash: d.hash, untracked: d.untracked, note: d.diff ? undefined : 'No line changes (only the file mode or a rename).' };
   useEffect(() => {
     if (!open || diff) return;
     api
       .codeGitDiff(sessionId, file.path)
-      .then((d) =>
-        setDiff(
-          d.binary
-            ? { text: '', note: 'A binary file: there are no lines to show.' }
-            : d.too_large
-              ? { text: '', note: 'Too large to show here.' }
-              : { text: d.diff, note: d.diff ? undefined : 'No line changes (only the file mode or a rename).' },
-        ),
-      )
+      .then((d) => setDiff(shown(d)))
       .catch((e) => setError(codeError(e)));
   }, [open, diff, sessionId, file.path]);
+  const reject = async (hunk: number) => {
+    if (!diff?.hash) return;
+    setBusy(hunk);
+    setHunkNote(null);
+    try {
+      const d = await api.codeRevertHunk(sessionId, file.path, hunk, diff.hash);
+      setKept((k) => shiftKept(k, hunk));
+      if (!d.diff) {
+        setDiff({ text: '', note: 'Every change in this file was put back.' });
+        onChanged?.();
+      } else setDiff(shown(d));
+    } catch (e) {
+      // Changed since it was shown (Primnox may still be editing): show the
+      // file as it is now, marks cleared, and say why nothing was touched.
+      if (e instanceof ApiError && e.status === 409) {
+        setKept(new Set());
+        api.codeGitDiff(sessionId, file.path).then((d) => setDiff(shown(d))).catch(() => undefined);
+      }
+      setHunkNote(codeError(e));
+    } finally {
+      setBusy(null);
+    }
+  };
   return (
     <div className={s.file}>
       <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -438,7 +545,23 @@ function GitFile({
           ) : !diff ? (
             <GooSpinner size="extra-tiny" label="Reading the change…" />
           ) : diff.text ? (
-            <DiffView text={diff.text} tall onComment={onComment && ((line, note) => onComment(file.path, line, note))} />
+            <>
+              {hunkNote && (
+                <Caption1 role="status" className={s.removed}>
+                  {hunkNote}
+                </Caption1>
+              )}
+              <DiffView
+                text={diff.text}
+                tall
+                onComment={onComment && ((line, note) => onComment(file.path, line, note))}
+                hunks={
+                  diff.hash && !diff.untracked
+                    ? { kept, busy, onKeep: (h) => setKept((k) => new Set(k).add(h)), onReject: (h) => void reject(h) }
+                    : undefined
+                }
+              />
+            </>
           ) : (
             <Caption1 className={s.lead}>{diff.note}</Caption1>
           )}
@@ -582,6 +705,7 @@ export function ChangesDrawer({
                     selected={selected}
                     onToggle={toggle}
                     onComment={onComment}
+                    onChanged={onRefreshGit}
                   />
                 ))}
               </div>
