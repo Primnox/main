@@ -1,5 +1,6 @@
 import { markdownToPlain } from '../plainText';
 import { useTranscriptJumps } from '../transcriptJump';
+import { isMac } from '../shortcuts';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Body1,
@@ -1140,7 +1141,7 @@ export function ChatView({
         /* A keyboard hint is noise on a phone-width window. */
         !isHome && !narrow && (
           <div className={styles.composerHint}>
-            <Caption1>Enter to send · Shift+Enter for a new line</Caption1>
+            <Caption1>Enter to send · Shift+Enter for a new line · {isMac() ? '⌘/' : 'Ctrl+/'} for shortcuts</Caption1>
           </div>
         )
       )}

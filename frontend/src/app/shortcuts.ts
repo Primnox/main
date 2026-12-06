@@ -1,0 +1,85 @@
+/* Every keyboard shortcut Primnox has, in one place (tracker 6.4). The list is
+ * what the code does, not a wish list: each entry names where it is handled,
+ * so a shortcut that changes there is changed here. Keys are written for
+ * Windows and Linux; keysFor() turns Ctrl and Alt into ⌘ and ⌥ on a Mac.
+ */
+
+export type Shortcut = { keys: string[][]; what: string; where: string };
+export type ShortcutGroup = { title: string; items: Shortcut[] };
+
+export const SHORTCUTS: ShortcutGroup[] = [
+  {
+    title: 'Anywhere',
+    items: [
+      { keys: [['Ctrl', 'K']], what: 'Search everything', where: 'App.tsx' },
+      { keys: [['Ctrl', 'Shift', 'O']], what: 'New chat', where: 'App.tsx' },
+      { keys: [['Ctrl', '/'], ['?']], what: 'This list of shortcuts', where: 'App.tsx' },
+      { keys: [['Esc']], what: 'Close a menu, a dialog or the side panel', where: 'App.tsx' },
+    ],
+  },
+  {
+    title: 'Writing a message',
+    items: [
+      { keys: [['Enter']], what: 'Send', where: 'ChatView.tsx, CodeComposer.tsx' },
+      { keys: [['Shift', 'Enter']], what: 'New line', where: 'ChatView.tsx, CodeComposer.tsx' },
+      { keys: [['↑']], what: 'Bring back your last message, in an empty box', where: 'promptRecall.ts' },
+      { keys: [['/']], what: 'Commands', where: 'ChatView.tsx, CodeComposer.tsx' },
+      { keys: [['@']], what: 'Mention a file (Code)', where: 'CodeComposer.tsx' },
+      { keys: [['Shift', 'Tab']], what: 'Switch how much Code asks before acting', where: 'CodeComposer.tsx' },
+      { keys: [['Esc']], what: 'Stop Code while it works', where: 'CodeComposer.tsx' },
+    ],
+  },
+  {
+    title: 'Reading a conversation',
+    items: [
+      { keys: [['Alt', '↑'], ['Alt', '↓']], what: 'Your previous / next message', where: 'transcriptJump.ts' },
+      { keys: [['Alt', 'Shift', '↑'], ['Alt', 'Shift', '↓']], what: 'Previous / next tool step', where: 'transcriptJump.ts' },
+      { keys: [['Alt', 'E']], what: 'The latest error, then the one before', where: 'transcriptJump.ts' },
+      { keys: [['1–9']], what: 'Pick an answer when Primnox asks a question', where: 'FluentTurnBlocks.tsx' },
+      { keys: [['←'], ['→']], what: 'Previous / next file in the file viewer', where: 'FilePreviewDialog.tsx' },
+    ],
+  },
+  {
+    title: 'Code',
+    items: [
+      { keys: [['Ctrl', 'P']], what: 'Find a file', where: 'CodeView.tsx' },
+      { keys: [['Ctrl', '`']], what: 'Show or hide the terminal', where: 'CodeView.tsx' },
+      { keys: [['Ctrl', 'Enter']], what: 'Commit, in the commit message box', where: 'SessionPanes.tsx' },
+    ],
+  },
+  {
+    title: 'Notes',
+    items: [{ keys: [['Ctrl', 'S']], what: 'Save the note', where: 'NotesView.tsx' }],
+  },
+];
+
+export const isMac = (platform = typeof navigator !== 'undefined' ? navigator.platform || navigator.userAgent : '') =>
+  /Mac|iPhone|iPad/i.test(platform);
+
+const MAC: Record<string, string> = { Ctrl: '⌘', Alt: '⌥', Shift: '⇧', Enter: '↩', Esc: 'esc' };
+
+export function keysFor(keys: string[], mac = isMac()): string[] {
+  return mac ? keys.map((k) => MAC[k] ?? k) : keys;
+}
+
+/** The shortcuts whose words or keys contain the query. */
+export function filterShortcuts(q: string, groups = SHORTCUTS): ShortcutGroup[] {
+  const needle = q.trim().toLowerCase();
+  if (!needle) return groups;
+  return groups
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((s) =>
+        `${g.title} ${s.what} ${s.keys.map((k) => k.join('+')).join(' ')}`.toLowerCase().includes(needle),
+      ),
+    }))
+    .filter((g) => g.items.length);
+}
+
+/** Ctrl+/ from anywhere, or ? when not typing. */
+export function opensShortcuts(e: { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean; target: EventTarget | null }): boolean {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key === '/') return true;
+  if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return false;
+  const t = e.target as HTMLElement | null;
+  return !(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.closest?.('.xterm')));
+}

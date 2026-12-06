@@ -123,7 +123,7 @@ in the Done log at the end).
 | 6.1 | Escape closes the top overlay only; focus returns | ✅ passes 34–36 |
 | 6.2 | Menus flip at screen edges; destructive items separated | ✅ Fluent |
 | 6.3 | Keyboard shortcuts shown in menus | 🟡 some menus |
-| 6.4 | A list of keyboard shortcuts (help) | ⬜ |
+| 6.4 | A list of keyboard shortcuts (help) | ✅ Ctrl+/ or ? opens a searchable list (`shortcuts.ts`, `ShortcutsDialog.tsx`) |
 | 6.5 | Dialog buttons say the action, not "OK" | ✅ |
 | 6.6 | Focus ring follows the palette, visible on every surface | ✅ pass 3 |
 | 6.7 | Reduced motion respected everywhere | ✅ |
@@ -227,3 +227,4 @@ Tallied from the rows above (2026-12-06):
 | 1.7 | A reply copies as Markdown in one click, or as plain text from the menu beside it | parsed not regex: snake_case, lone *, maths untouched; code kept exactly without fences; nested/numbered/start-number/task lists; links as text (url), bare and autolinks once; images by alt; tables as tab-separated rows; escapes undone; hard breaks; blank input; unicode/emoji; clipboard refused still says so | 2c86a44 |
 | 1.17 | In the file viewer, ←/→ and quiet previous/next buttons move through the conversation's files | duplicates counted once; stops at the ends (buttons disabled); modified arrows ignored; one file, a file not in the list, or no list → no controls; picture at full size keeps arrows for panning; typing and sideways-scrolling tables keep their arrows; zoom resets per file | 2456e75 |
 | 1.19 | Jump through a Chat or Code transcript by your messages, tool steps and errors, with a lilac landing ring and a short note | counted from the screen, not the last jump; landed element not picked twice (GAP vs slack, a bug the browser run caught); presses mid-scroll step on from the landing; last message that can't reach the top (caught in browser); at the end Alt+↑ goes to the latest; Alt+arrows in a box with text left to the text; macOS Alt+E (´) via e.code; Ctrl/Cmd and other letters ignored; hidden view and open dialog ignored; folded exploration counts as a step; nothing that way / none at all said plainly; reduced motion: no smooth scroll, no ring | 6c6e2ee |
+| 6.4 | A keyboard shortcuts list: Ctrl+/ anywhere or ? when not typing, grouped, searchable, ⌘/⌥/⇧ on a Mac, named in both composer hints | only shortcuts the code really has, each naming the file that handles it (test fails if a file goes); ? types normally in boxes, contenteditable and the terminal; plain / still opens commands; Ctrl+/ toggles; filter by words or keys; nothing matching said; Esc closes | (this commit) |

@@ -92,6 +92,8 @@ import { UpdateButton } from './updates/UpdateButton';
 import { UsageButton } from './UsagePanel';
 import { UpdateProvider } from './updates/UpdateContext';
 import { useAccount } from './account/context';
+import { ShortcutsDialog } from './ShortcutsDialog';
+import { opensShortcuts } from './shortcuts';
 
 const useStyles = makeStyles({
   frame: {
@@ -359,6 +361,7 @@ function Shell() {
   /* Ctrl+Shift+O starts a new chat, as the rail's New chat does. Read through
      a ref so the listener, added once, never calls a stale navigate. */
   const startNewChat = useRef<() => void>(() => undefined);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -369,6 +372,10 @@ function Shell() {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o') {
         e.preventDefault();
         startNewChat.current();
+      }
+      if (!e.defaultPrevented && opensShortcuts(e)) {
+        e.preventDefault();
+        setShortcutsOpen((o) => !o);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -672,6 +679,7 @@ function Shell() {
         }}
         onNavigate={navigate}
       />
+      <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   );
 }

@@ -79,6 +79,7 @@ import { COMMANDS, CodeComposer, type ComposerHandle } from '../code/CodeCompose
 import { startIdeas } from '../code/startIdeas';
 import { markdownFileName, sessionMarkdown } from '../code/sessionMarkdown';
 import { useTranscriptJumps } from '../transcriptJump';
+import { isMac } from '../shortcuts';
 import { lastPrompt } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
 import { StartScreen } from '../code/StartScreen';
@@ -1542,7 +1543,7 @@ function Session({
           />
           {!narrow && (
             <Caption1 className={styles.hint}>
-              Enter to send · Shift+Enter for a new line · Shift+Tab switches mode · Esc stops
+              Enter to send · Shift+Enter for a new line · Shift+Tab switches mode · Esc stops · {isMac() ? '⌘/' : 'Ctrl+/'} shortcuts
             </Caption1>
           )}
         </div>
