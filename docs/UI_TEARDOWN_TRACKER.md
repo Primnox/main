@@ -1,0 +1,222 @@
+# UI teardown tracker
+
+Every distinct idea from the six UI teardowns pasted on 2026-12-05/06, checked
+against the code on `claude/festive-carson-my5f6q`.
+
+**Sources:** three chat/Artifacts pastes (`chat1` "complete UI/UX teardown of
+Claude… Artifacts", `chat2` "details that make someone use an application for 6
+hours", `chat3` "Claude's visual DNA") and three Claude Code pastes (`code1`,
+`code2` §96–106, `code3` §71). Together ~462k characters and ~5,700 bullet lines.
+After removing exact repeats (`chat1` repeats its sections 1–16 twice), 4,610
+unique lines remain. Most are fragments of a larger idea ("Bold.", "Ctrl+K"), so
+they are grouped here into **distinct ideas**, one row each.
+
+**Status**
+
+- ✅ built — with where, or the pass/commit
+- 🟡 partly — what is missing is said
+- ⬜ to do
+- ⏭️ skipped on purpose — with why
+
+"Out of scope" means a whole product Primnox is not trying to be (a design tool,
+an office suite, an IDE, a video editor). Primnox opens code in VS Code and
+documents in their own apps; it is a chat, notes, study and coding assistant.
+
+Edge cases are tested for every item built from this list (see "Tested" column
+in the Done log at the end).
+
+---
+
+## 1. Messages and reading
+
+| # | Idea | Status |
+|---|---|---|
+| 1.1 | Readable column: max width, line height, paragraph spacing, heading hierarchy, lists, blockquotes | ✅ `MarkdownMessage` |
+| 1.2 | Code blocks: language label, copy, fold long ones, own surface | ✅ pass 6, `CodeBlock` |
+| 1.3 | Copy confirmation is a small icon change in place | ✅ |
+| 1.4 | Tables: distinct header, aligned numbers, horizontal overflow handled | ✅ pass 8 |
+| 1.5 | Long URLs wrap instead of breaking the layout | ✅ |
+| 1.6 | Hover actions don't shift the message | ✅ |
+| 1.7 | Copy a reply as Markdown, as plain text | 🟡 copy exists; no choice of Markdown vs plain |
+| 1.8 | Retry / regenerate a reply | ✅ pass 1 |
+| 1.9 | Edit your last prompt and ask again | ✅ pass 11 |
+| 1.10 | Thumbs up/down feedback on a reply | ⬜ |
+| 1.11 | Continue a reply that stopped | ✅ (Chat: stopped marked; Code: Continue, pass 40) |
+| 1.12 | Read a reply aloud | ⬜ |
+| 1.13 | Ask about a selected passage | ✅ pass 7 |
+| 1.14 | Outline for long replies | ✅ `OutlinePanel` |
+| 1.15 | Citations: quiet markers, source hover preview, open source | 🟡 Study only; chat web results have no hover preview |
+| 1.16 | Image in a reply: reserved space, rounded, opens a zoomable viewer | ✅ pass 13 |
+| 1.17 | Image viewer: arrow keys move through a gallery | ⬜ |
+| 1.18 | Search inside the current conversation (find bar) | ⬜ (your call: Tauri find support uncertain) |
+| 1.19 | Jump to previous prompt / next tool call / last error | ⬜ |
+| 1.20 | Math rendering | ✅ KaTeX in `MarkdownMessage` |
+| 1.21 | Reply doesn't jump when the final Markdown is applied | ✅ |
+| 1.22 | Copy never includes activity labels | ✅ |
+
+## 2. Streaming and status
+
+| # | Idea | Status |
+|---|---|---|
+| 2.1 | Stream without re-rendering the whole chat; stable message containers | ✅ |
+| 2.2 | Auto-scroll only near the bottom; pause when reading up; jump to latest | ✅ pass 1, 38 |
+| 2.3 | Distinguish waiting / thinking / tool running / writing | ✅ `STATUS_COPY`, loaders |
+| 2.4 | Tool activity near its reply, expandable, not a message per step | ✅ (Code: Explored row, pass 47) |
+| 2.5 | No fake percentages; elapsed time where useful | ✅ |
+| 2.6 | Stop keeps the partial reply, marked | ✅ |
+| 2.7 | Queued state for a message sent while busy is shown | 🟡 Chat yes; Code steering notes yes — not verified end to end |
+| 2.8 | Screen readers: no announcement per token | 🟡 not measured |
+
+## 3. Composer
+
+| # | Idea | Status |
+|---|---|---|
+| 3.1 | Grows with text, Shift+Enter newline, Enter sends | ✅ |
+| 3.2 | Drop or paste files and images | ✅ pass 2 |
+| 3.3 | Attachment chips: name truncates, extension visible, remove, progress, failed retry | ✅ |
+| 3.4 | Send turns into Stop; Stop doesn't clear the input | ✅ |
+| 3.5 | No double submit on double click | ✅ |
+| 3.6 | Slash commands and @ mentions | ✅ |
+| 3.7 | Drafts kept per chat when switching | ✅ (Chat and Code) |
+| 3.8 | Drafts survive an app restart | ⬜ |
+| 3.9 | Up arrow in an empty composer recalls the last prompt | ⬜ |
+| 3.10 | Says when it is reconnecting | ✅ pass 22 |
+| 3.11 | Over-long paste: says how much was sent | ✅ |
+| 3.12 | Voice input (dictation) | ⏭️ deliberately left out (see `ComposerActions.tsx`) |
+
+## 4. Sidebar and navigation
+
+| # | Idea | Status |
+|---|---|---|
+| 4.1 | Collapse to icons, tooltips on icons, width stable | ✅ |
+| 4.2 | Active row subtle, hover doesn't compete | ✅ |
+| 4.3 | Rename in place, opens with the name selected | ✅ pass 18 |
+| 4.4 | Right-click a row for its menu | ✅ pass 17 |
+| 4.5 | Delete asks for confirmation | ✅ |
+| 4.6 | Sidebar state remembered across restarts | ✅ (collapsed state) |
+| 4.7 | Long titles truncate with full title on hover | ✅ pass 23 |
+| 4.8 | Chats named automatically | ✅ pass 45 |
+| 4.9 | Pinned chats, archive | ✅ |
+| 4.10 | Ctrl+K: recent chats, matches marked, keyboard | ✅ pass 12 |
+| 4.11 | Search across chats, notes, files, settings in one place | 🟡 `GlobalSearch`; settings not included |
+| 4.12 | Projects with instructions and files | ✅ |
+| 4.13 | Code sessions grouped by project, status per row | ✅ pass 43, 46 |
+
+## 5. Panels, layout, windows
+
+| # | Idea | Status |
+|---|---|---|
+| 5.1 | Resizable side panes, remembered, double-click reset, keyboard | ✅ pass 41, 42 |
+| 5.2 | Phone-width / narrow window layouts | ✅ passes 30–35 |
+| 5.3 | No white flash on launch | ✅ pass 15 |
+| 5.4 | Remember window size, position, maximised | ⬜ |
+| 5.5 | Reopen the last chat on launch | 🟡 reopens where you were reading within a run (pass 14); not checked across restart |
+| 5.6 | System tray, global shortcut to show Primnox | ⏭️ your call (desktop integration) |
+| 5.7 | Multiple windows, detach a panel | ⏭️ out of scope for now |
+| 5.8 | Density setting (compact / comfortable / spacious) | ⬜ |
+| 5.9 | Status bar (model, context, background tasks) | ⏭️ the same facts live in the composer and header; a bar would duplicate them |
+
+## 6. Overlays, menus, dialogs, focus
+
+| # | Idea | Status |
+|---|---|---|
+| 6.1 | Escape closes the top overlay only; focus returns | ✅ passes 34–36 |
+| 6.2 | Menus flip at screen edges; destructive items separated | ✅ Fluent |
+| 6.3 | Keyboard shortcuts shown in menus | 🟡 some menus |
+| 6.4 | A list of keyboard shortcuts (help) | ⬜ |
+| 6.5 | Dialog buttons say the action, not "OK" | ✅ |
+| 6.6 | Focus ring follows the palette, visible on every surface | ✅ pass 3 |
+| 6.7 | Reduced motion respected everywhere | ✅ |
+
+## 7. Feedback, errors, notifications
+
+| # | Idea | Status |
+|---|---|---|
+| 7.1 | Errors say what happened and what to do | ✅ pass 21 |
+| 7.2 | Backend disconnected / reconnecting shown | ✅ |
+| 7.3 | Model not loaded / loading / out of memory stated plainly | 🟡 messages exist; not audited end to end |
+| 7.4 | Desktop notification when work finishes in the background | ✅ Code (pass 43); ⬜ Chat |
+| 7.5 | Background tasks visible after their toast is gone | ✅ `TaskIndicator` |
+| 7.6 | A notification centre with history | ⏭️ `TaskIndicator` covers tasks; a full centre is your call |
+| 7.7 | Empty states: one line, one action | ✅ pass 4 |
+
+## 8. Questions, approvals, permissions
+
+| # | Idea | Status |
+|---|---|---|
+| 8.1 | A question card that's easy to answer, incl. own words | ✅ pass 48 |
+| 8.2 | Approval says what runs, where, and what it would do | ✅ pass 44 |
+| 8.3 | Allow once / always; rules can be removed | ✅ |
+| 8.4 | Stale approval can't be acted on after the turn ended | ✅ backend cancels pending on stop |
+
+## 9. Code workspace (Claude Code / Codex)
+
+| # | Idea | Status |
+|---|---|---|
+| 9.1 | Sessions: create per folder, fork, rewind, rename, pin, archive, search | ✅ |
+| 9.2 | Plan mode, ask/edit modes | ✅ |
+| 9.3 | Diffs per turn and per session, +/− counts, line comments | ✅ pass 46 |
+| 9.4 | Accept/reject single hunks | ⬜ |
+| 9.5 | Terminal (real PTY), multiple tabs | 🟡 one terminal per session |
+| 9.6 | Git: branch, checkout, commit, push, PR | ✅ |
+| 9.7 | Commit message drafted from the diff | ✅ pass 51 |
+| 9.8 | PR title/description drafted | ⬜ |
+| 9.9 | Preview opens when a dev server starts | ✅ pass 50 |
+| 9.10 | Start screen suggestions from the folder | ✅ pass 49 |
+| 9.11 | Context meter; summarise and continue | ✅ pass 39 |
+| 9.12 | Automatic compaction near the limit | ⬜ your call (costs a model call) |
+| 9.13 | Steering while running; queued messages | ✅ |
+| 9.14 | Worktrees | ✅ |
+| 9.15 | Export a session as Markdown | ⬜ |
+| 9.16 | Effort setting | ⬜ your call |
+| 9.17 | Hooks (tests after edits, format on save) | ⬜ your call |
+| 9.18 | Subagents / parallel attempts | ⬜ your call |
+| 9.19 | MCP servers in Code | ⬜ your call |
+| 9.20 | Debugger, symbol navigation, minimap, multi-cursor | ⏭️ out of scope: opens in VS Code |
+| 9.21 | Deployment / release pipeline UI | ⏭️ out of scope |
+| 9.22 | Usage and cost per session | ✅ token chip |
+
+## 10. Artifacts / canvas
+
+| # | Idea | Status |
+|---|---|---|
+| 10.1 | A result opens beside the chat, chat stays visible | ✅ `CanvasBlock` |
+| 10.2 | Versions: compare, restore | ✅ `CompareVersionsDialog` |
+| 10.3 | Diagrams render | ✅ `DiagramBlock` |
+| 10.4 | Rich editors per type (slides, sheets, whiteboard, 3D, video, audio, database, automation builder) | ⏭️ out of scope: whole products |
+| 10.5 | Design-tool canvas (layers, snapping, properties panel) | ⏭️ out of scope |
+| 10.6 | Collaboration (presence, cursors, shared editing) | ⏭️ out of scope: single-user local app |
+| 10.7 | Plugin marketplace, custom renderers | ⏭️ out of scope |
+
+## 11. Settings and look
+
+| # | Idea | Status |
+|---|---|---|
+| 11.1 | Themes, palettes, dark not pure black, muted secondary text | ✅ DESIGN.md |
+| 11.2 | Settings explain themselves in plain words | ✅ passes 9, 26, 27 |
+| 11.3 | Search settings | 🟡 Tuning only |
+| 11.4 | Microcopy: sentence case, consistent verbs | ✅ ongoing |
+| 11.5 | First-run onboarding | ⏭️ sign-in screen and Home already lead; a tour is against "show one thing at a time" |
+
+---
+
+## Count
+
+Tallied from the rows above (2026-12-06):
+
+116 distinct ideas:
+
+- ✅ built: 76
+- 🟡 partly: 10
+- ⬜ to do: 18 (6 of them your call: 1.18 find bar, 9.12 auto-compact,
+  9.16 effort, 9.17 hooks, 9.18 subagents, 9.19 MCP)
+- ⏭️ skipped: 12
+
+**Doing now** (⬜ and 🟡 that need no decision from you), in this order:
+3.9, 3.8, 9.15, 9.8, 1.7, 1.17, 1.19, 6.4, 7.4 (Chat), 5.4, 5.8, 1.10, 2.7,
+4.11/11.3.
+
+## Done log
+
+| # | What was built | Edge cases tested | Commit |
+|---|---|---|---|
