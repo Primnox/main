@@ -1193,6 +1193,10 @@ export const api = {
   /** A suggested commit message for the uncommitted change; commits nothing. */
   codeDraftMessage: (id: string, paths?: string[]): Promise<{ message: string; reason?: string }> =>
     postJson(`${API}/code/sessions/${id}/git/draft-message`, { paths }),
+  /* coding/pr_message.py: a title and description for the branch's PR. A
+     400 says why there's nothing to describe (no commits ahead, no base). */
+  codeDraftPr: (id: string): Promise<{ title: string; body: string; base: string; reason?: string }> =>
+    postJson(`${API}/code/sessions/${id}/git/draft-pr`),
   codePush: (id: string): Promise<{ ok: boolean; branch: string; output: string }> =>
     postJson(`${API}/code/sessions/${id}/git/push`),
   codePr: (id: string, title: string, body: string, draft = false): Promise<{ ok: boolean; url: string; output: string }> =>

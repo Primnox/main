@@ -760,6 +760,44 @@ export function GitActions({
     api.codeBranches(sessionId).then((r) => setGh(r.gh)).catch(() => setGh(false));
   }, [sessionId]);
 
+  /* The PR form fills itself (coding/pr_message.py) when it opens, from the
+     commits the branch adds. Same rule as the commit box: a draft is only
+     ever put into fields the person hasn't written in. */
+  const [prDrafted, setPrDrafted] = useState<{ title: string; body: string; base: string } | null>(null);
+  const prDraftedRef = useRef(prDrafted);
+  prDraftedRef.current = prDrafted;
+  const [prDrafting, setPrDrafting] = useState(false);
+  const [prNote, setPrNote] = useState<{ text: string; detail?: string; retry: boolean } | null>(null);
+  const [prTick, setPrTick] = useState(0);
+  const prUntouched = (prTitle === '' && prBody === '') || (!!prDrafted && prTitle === prDrafted.title && prBody === prDrafted.body);
+  useEffect(() => {
+    if (!prOpen || !prUntouched) return;
+    let live = true;
+    setPrDrafting(true);
+    setPrNote(null);
+    api
+      .codeDraftPr(sessionId)
+      .then((r) => {
+        if (!live) return;
+        if (!r.title) {
+          setPrNote({ text: "Couldn't draft it: the model didn't answer. Write one, or try again.", detail: r.reason, retry: true });
+          return;
+        }
+        const was = prDraftedRef.current;
+        const mine = (v: string, old: string | undefined) => v === '' || v === old;
+        setPrTitle((t) => (mine(t, was?.title) ? r.title : t));
+        setPrBody((b) => (mine(b, was?.body) ? r.body : b));
+        setPrDrafted(r);
+      })
+      .catch((e) => live && setPrNote({ text: codeError(e), retry: false }))
+      .finally(() => live && setPrDrafting(false));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prOpen, prTick, sessionId, git.branch, git.ahead]);
+  const prIsDraft = !!prDrafted && prTitle === prDrafted.title && prBody === prDrafted.body;
+
   const act = async (kind: 'commit' | 'push' | 'pr') => {
     setBusy(kind);
     setResult(null);
@@ -775,6 +813,9 @@ export function GitActions({
       } else {
         const r = await api.codePr(sessionId, prTitle, prBody);
         setPrOpen(false);
+        setPrTitle('');
+        setPrBody('');
+        setPrDrafted(null);
         setResult({ ok: true, text: 'Pull request opened.', url: r.url });
       }
       onDone();
@@ -847,8 +888,46 @@ export function GitActions({
       </div>
       {prOpen && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS }}>
-          <Input value={prTitle} onChange={(_, d) => setPrTitle(d.value)} placeholder="Pull request title" aria-label="Pull request title" />
-          <Textarea value={prBody} onChange={(_, d) => setPrBody(d.value)} placeholder="What it changes and why (optional)" aria-label="Pull request description" rows={3} />
+          <Input
+            value={prTitle}
+            onChange={(_, d) => setPrTitle(d.value)}
+            placeholder={prDrafting ? 'Drafting from the branch…' : 'Pull request title'}
+            aria-label="Pull request title"
+            aria-busy={prDrafting}
+            className={mergeClasses(prDrafting && s.drafting, prIsDraft && s.draftedBox)}
+          />
+          <Textarea
+            value={prBody}
+            onChange={(_, d) => setPrBody(d.value)}
+            placeholder={prDrafting ? '' : 'What it changes and why (optional)'}
+            aria-label="Pull request description"
+            aria-busy={prDrafting}
+            resize="vertical"
+            rows={prBody.split('\n').length > 3 ? 7 : 3}
+            className={mergeClasses(prDrafting && s.drafting, prIsDraft && s.draftedBox)}
+          />
+          {(prIsDraft || prNote) && !prDrafting && (
+            <div className={mergeClasses('pnx-pop', s.draftLine)}>
+              <Caption1 className={s.muted} title={prNote?.detail}>
+                {prIsDraft ? `Drafted from the commits ${git.branch ?? 'this branch'} adds to ${prDrafted!.base.replace(/^origin\//, '')}. Edit it, or open it as it is.` : prNote!.text}
+              </Caption1>
+              {(prIsDraft || prNote?.retry) && (
+                <Button
+                  appearance="subtle"
+                  size="small"
+                  icon={<ArrowClockwise16Regular />}
+                  onClick={() => {
+                    setPrTitle('');
+                    setPrBody('');
+                    setPrDrafted(null);
+                    setPrTick((n) => n + 1);
+                  }}
+                >
+                  {prIsDraft ? 'Redraft' : 'Try again'}
+                </Button>
+              )}
+            </div>
+          )}
           <div className={s.commitRow}>
             <Button appearance="primary" disabled={!prTitle.trim() || busy !== null} icon={busy === 'pr' ? <GooSpinner size="tiny" /> : undefined} onClick={() => void act('pr')}>
               Open it
