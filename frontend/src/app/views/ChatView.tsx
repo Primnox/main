@@ -1109,6 +1109,7 @@ export function ChatView({
         {notice}
         <ChatHome
           accountName={accountName}
+          incognito={state.incognito}
           resumeTitle={resumeTitle}
           onResume={onResume}
           onPickSuggestion={insertLeadIn}

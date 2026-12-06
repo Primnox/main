@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
+import { Body1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
+import { EyeOff24Regular } from '@fluentui/react-icons';
 import { useElementWidth } from './useWidth';
 
 
@@ -62,6 +63,21 @@ const useStyles = makeStyles({
   name: { color: tokens.colorBrandForeground1 },
   titleNarrow: { fontSize: tokens.fontSizeHero800, lineHeight: tokens.lineHeightHero800, letterSpacing: '-0.3px' },
   composerSlot: { width: '100%' },
+  incogMark: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    width: '56px',
+    height: '56px',
+    borderRadius: tokens.borderRadiusCircular,
+    // Background3 is the canvas itself, so the mark sits on the raised plane
+    // with a hairline, like the composer below it.
+    backgroundColor: tokens.colorNeutralBackground1,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    color: tokens.colorNeutralForeground2,
+  },
+  incogNote: { color: tokens.colorNeutralForeground3, textAlign: 'center', textWrap: 'balance' } as Record<string, string>,
   suggestions: {
     display: 'grid',
     gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
@@ -152,8 +168,12 @@ const useStyles = makeStyles({
 export function ChatHome({
   accountName,
   composer,
+  incognito = false,
 }: {
   accountName?: string;
+  /** An incognito chat says so where the greeting would be: otherwise its
+   *  home is indistinguishable from a saved chat's. */
+  incognito?: boolean;
   resumeTitle?: string;
   onResume: () => void;
   onPickSuggestion: (prompt: string) => void;
@@ -169,37 +189,54 @@ export function ChatHome({
     <div className={styles.root} ref={rootRef}>
       <div className={mergeClasses(styles.column, narrow && styles.columnNarrow)}>
         <div className={mergeClasses(styles.hero, narrow && styles.heroNarrow)}>
-          {/* The Primnox drop: the app's presence, resting and breathing. The
-              same drop gathers and ripples in the loaders. Decorative. */}
-          {!narrow && (
-            <div className="pnx-pdrop-wrap" aria-hidden="true">
-              <span className="pnx-pdrop-glow" />
-              <div className="pnx-pdrop" style={{ filter: 'url(#pnx-pdrop-goo)' }}>
-                <i className="sat a" />
-                <i className="core" />
-                <i className="sat b" />
+          {incognito ? (
+            <>
+              <div className={mergeClasses('pnx-pop', styles.incogMark)} aria-hidden="true">
+                <EyeOff24Regular />
               </div>
-              <svg width="0" height="0" style={{ position: 'absolute' }} focusable="false">
-                <defs>
-                  <filter id="pnx-pdrop-goo" x="-50%" y="-50%" width="200%" height="200%">
-                    <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b" />
-                    <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="m" />
-                    <feComposite in="SourceGraphic" in2="m" operator="atop" />
-                  </filter>
-                </defs>
-              </svg>
-            </div>
-          )}
-          <h1 className={mergeClasses(styles.title, narrow && styles.titleNarrow)}>
-            {greeting()}
-            {name ? (
-              <>
-                , <span className={styles.name}>{name}.</span>
-              </>
-            ) : (
-              '.'
+              <h1 className={mergeClasses(styles.title, narrow && styles.titleNarrow)}>Incognito chat</h1>
+              {/* What the backend guarantees (chat/ephemeral.py, CRS §11.2):
+                  held in memory only, never written to disk, and memory is
+                  read but never written. */}
+              <Body1 className={mergeClasses('pnx-flow', styles.incogNote)}>
+                Nothing here is saved or remembered. The chat ends when you leave it or Primnox restarts.
+              </Body1>
+            </>
+          ) : (
+            <>
+            {/* The Primnox drop: the app's presence, resting and breathing. The
+                same drop gathers and ripples in the loaders. Decorative. */}
+            {!narrow && (
+              <div className="pnx-pdrop-wrap" aria-hidden="true">
+                <span className="pnx-pdrop-glow" />
+                <div className="pnx-pdrop" style={{ filter: 'url(#pnx-pdrop-goo)' }}>
+                  <i className="sat a" />
+                  <i className="core" />
+                  <i className="sat b" />
+                </div>
+                <svg width="0" height="0" style={{ position: 'absolute' }} focusable="false">
+                  <defs>
+                    <filter id="pnx-pdrop-goo" x="-50%" y="-50%" width="200%" height="200%">
+                      <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b" />
+                      <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="m" />
+                      <feComposite in="SourceGraphic" in2="m" operator="atop" />
+                    </filter>
+                  </defs>
+                </svg>
+              </div>
             )}
-          </h1>
+            <h1 className={mergeClasses(styles.title, narrow && styles.titleNarrow)}>
+              {greeting()}
+              {name ? (
+                <>
+                  , <span className={styles.name}>{name}.</span>
+                </>
+              ) : (
+                '.'
+              )}
+            </h1>
+            </>
+          )}
         </div>
 
         <div className={styles.composerSlot}>{composer}</div>
