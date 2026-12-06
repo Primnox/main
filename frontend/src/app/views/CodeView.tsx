@@ -1054,7 +1054,7 @@ function Session({
                 <Caption1 className={styles.emptyTip}>Type / for commands, @ to mention a file, Shift+Tab to switch mode.</Caption1>
               </div>
             )}
-            {turns.map((t) => (
+            {turns.map((t, i) => (
               <TurnBlock
                 key={t.id}
                 turn={t}
@@ -1064,6 +1064,11 @@ function Session({
                 onOpenFile={openFile}
                 onFork={isFinal(t.status) ? () => void fork(t.id) : undefined}
                 onRewind={rewindable.has(t.id) && !running ? () => setRewindTurn(t.id) : undefined}
+                onContinue={
+                  i === turns.length - 1 && t.status === 'cancelled' && !running
+                    ? () => void send(CONTINUE_PROMPT).catch((e) => setActionError(codeError(e)))
+                    : undefined
+                }
               />
             ))}
             {last && isCompactTurn(last) && last.status === 'completed' && !running && (
@@ -1198,6 +1203,10 @@ function Session({
 
 const FRESH_MS = 8000;
 
+/* Sent by Continue after Stop. The stopped reply is in the history, so the
+   model can see where it was. */
+const CONTINUE_PROMPT = 'Continue from where you stopped.';
+
 function TurnBlock({
   turn,
   onAnswer,
@@ -1206,6 +1215,7 @@ function TurnBlock({
   onOpenFile,
   onFork,
   onRewind,
+  onContinue,
 }: {
   turn: CodeTurn;
   onAnswer: (jobId: string, choice: string) => Promise<unknown>;
@@ -1216,6 +1226,8 @@ function TurnBlock({
   onFork?: () => void;
   /** Set when the request changed files that can be put back. */
   onRewind?: () => void;
+  /** Set on the last request when it was stopped: picks up where it left off. */
+  onContinue?: () => void;
 }) {
   const styles = useStyles();
   const live = !isFinal(turn.status);
@@ -1279,7 +1291,16 @@ function TurnBlock({
             </div>
           );
         })()}
-        {turn.status === 'cancelled' && <Caption1 className={styles.resolved}>Stopped.</Caption1>}
+        {turn.status === 'cancelled' && (
+          <div className={styles.resolved}>
+            <Caption1>{turn.items.length ? 'Stopped — this request is unfinished.' : 'Stopped before starting.'}</Caption1>
+            {onContinue && (
+              <Button size="small" appearance="subtle" className="pnx-pop" icon={<ArrowClockwise16Regular />} onClick={onContinue}>
+                Continue
+              </Button>
+            )}
+          </div>
+        )}
         {turn.status === 'failed' && turn.error && (
           <MessageBar intent="error" layout="multiline">
             <MessageBarBody>{turn.error.message}</MessageBarBody>

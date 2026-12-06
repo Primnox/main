@@ -140,5 +140,6 @@ The useful part is the micro-interaction table (71.36) and the state matrix
 | Drag divider → resize, double-click reset | Panes are not resizable | gap, small |
 | Restart app → recover state | Sessions and turns are stored; drafts and reading place are not (memory only, like Chat) | partial |
 
-Not checked yet: "submit prompt shows queued state" under a slow model, and
-"stop preserves partial output" — both need a model that streams slowly.
+"Stop preserves partial output": checked with the echo provider — the partial
+reply stays, marked, before and after a reload. Added Continue on the last
+stopped request. Not checked yet: "submit prompt shows queued state".

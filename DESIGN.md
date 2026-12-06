@@ -300,3 +300,4 @@ figures nothing timed.
 
 | Pass 38 | Code sessions keep their own unsent text and reading place when you switch; "Jump to the latest" (`pnx-jump`) when scrolled up, as in Chat. |
 | Pass 39 | Code context meter: a ring beside the token count (stroke eases in, still under reduced motion), amber when nearly full or when older turns no longer fit; its popover says how many were left out and offers Summarise and continue. |
+| Pass 40 | Code: a stopped request says it is unfinished (as Chat does) and the last one offers Continue (`pnx-pop`). Stop itself was checked: the partial reply stays, before and after a reload. |
