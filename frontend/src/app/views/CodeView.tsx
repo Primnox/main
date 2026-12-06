@@ -51,6 +51,7 @@ import {
   ShieldCheckmark16Regular,
   Open16Regular,
   WindowConsole20Regular,
+  ArrowDownRegular,
 } from '@fluentui/react-icons';
 import { api, type CodeMode, type CodeSessionRow } from '../../lib/crs';
 import { codeError } from '../code/errors';
@@ -214,6 +215,8 @@ const useStyles = makeStyles({
   chipText: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left' },
 
   scroller: { flex: 1, overflowY: 'auto', minHeight: 0 },
+  jumpDock: { position: 'relative', height: 0, zIndex: 1 },
+  jump: { position: 'absolute', left: 'calc(50% - 16px)', bottom: tokens.spacingVerticalM },
   column: {
     boxSizing: 'border-box',
     width: '100%',
@@ -588,6 +591,12 @@ const fmtTokens = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)
 
 const PANE_INLINE_MIN = 1040;
 
+/* Each session keeps its own unsent text and the place scrolled up to, while
+   you look at another — as chats do. The session view is remounted per
+   session, so these live outside it. Only for this run of the app. */
+const sessionDrafts = new Map<string, string>();
+const sessionReadingAt = new Map<string, number>();
+
 function Session({
   session,
   narrow,
@@ -611,9 +620,16 @@ function Session({
   const code = useCodeSession(session.id, onSettled);
   const { turns } = code.state;
   const running = turns.find((t) => !isFinal(t.status));
-  const [draft, setDraft] = useState('');
+  const [draft, setDraftState] = useState(() => sessionDrafts.get(session.id) ?? '');
+  const setDraft = (text: string) => {
+    if (text) sessionDrafts.set(session.id, text);
+    else sessionDrafts.delete(session.id);
+    setDraftState(text);
+  };
   const scroller = useRef<HTMLDivElement>(null);
-  const stick = useRef(true);
+  const stick = useRef(!sessionReadingAt.has(session.id));
+  /* Scrolled up to read, the view stays put; this brings you back. */
+  const [awayFromEnd, setAwayFromEnd] = useState(false);
   const composer = useRef<ComposerHandle | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const shellRef = useRef<HTMLDivElement>(null);
@@ -726,14 +742,37 @@ function Session({
      as soon as they scroll up to read something. */
   const onScroll = () => {
     const el = scroller.current;
-    if (el) stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    if (!el || restoring.current) return;
+    stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    setAwayFromEnd(!stick.current);
+    if (stick.current) sessionReadingAt.delete(session.id);
+    else sessionReadingAt.set(session.id, el.scrollTop);
   };
+  const jumpToEnd = () => {
+    const el = scroller.current;
+    if (!el) return;
+    stick.current = true;
+    setAwayFromEnd(false);
+    sessionReadingAt.delete(session.id);
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({ top: el.scrollHeight, behavior: still ? 'auto' : 'smooth' });
+  };
+  /* Back in a session you had scrolled up in: the same place, once its turns
+     are there to scroll through. */
+  const restoring = useRef(sessionReadingAt.has(session.id));
   const steps = turns.reduce((n, t) => n + t.items.length, 0);
   const lastItems = turns.length ? turns[turns.length - 1].items : [];
   const tail = lastItems.length ? JSON.stringify(lastItems[lastItems.length - 1]).length : 0;
   useLayoutEffect(() => {
     const el = scroller.current;
-    if (el && stick.current) el.scrollTop = el.scrollHeight;
+    if (!el) return;
+    if (restoring.current) {
+      if (code.loading || !turns.length) return;
+      el.scrollTop = sessionReadingAt.get(session.id) ?? el.scrollHeight;
+      restoring.current = false;
+    }
+    if (stick.current) el.scrollTop = el.scrollHeight;
+    setAwayFromEnd(!stick.current && el.scrollHeight - el.scrollTop - el.clientHeight >= 80);
   }, [turns.length, steps, tail, code.loading]);
 
   /* While a request runs, a message without attachments steers it: Primnox
@@ -748,6 +787,8 @@ function Session({
       askToNotify();
     }
     stick.current = true;
+    setAwayFromEnd(false);
+    sessionReadingAt.delete(session.id);
     if (running && !assetIds.length) {
       const r = await api.sendNote(running.id, text).catch(() => 'finished' as const);
       if (r === 'accepted') {
@@ -1006,6 +1047,13 @@ function Session({
               </div>
             )}
           </div>
+        </div>
+        <div className={styles.jumpDock}>
+          {awayFromEnd && (
+            <Tooltip content="Jump to the latest" relationship="label">
+              <Button shape="circular" icon={<ArrowDownRegular />} className={mergeClasses('pnx-jump', styles.jump)} onClick={jumpToEnd} />
+            </Tooltip>
+          )}
         </div>
 
         {termOpen && pty && (

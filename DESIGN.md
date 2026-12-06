@@ -297,3 +297,5 @@ Visible rules between planes. A pure black canvas. A second brand hue. Spinners
 where a drop or ribbon would say the same thing. Motion that ignores
 `prefers-reduced-motion`. Quality ratings Primnox never measured, and throughput
 figures nothing timed.
+
+| Pass 38 | Code sessions keep their own unsent text and reading place when you switch; "Jump to the latest" (`pnx-jump`) when scrolled up, as in Chat. |

@@ -36,6 +36,11 @@ Three kinds of item are kept apart:
 | Files (41) | Quick open, file preview, file listing | `QuickOpen`, `FilePreview` |
 | Browser / preview (67) | In‑app browser pane that suggests the local URLs the session printed | `SessionExtras.tsx` BrowserPane |
 | Notifications (71) | Desktop notification when a turn finishes in the background | `useNotifyWhenDone` |
+| Model picker | Model menu on the composer, per session | `CodeComposer.tsx` |
+| Usage and cost | Token chip in the header; tooltip gives cost, "or more" when a price is unknown | `useSessionUsage` in `CodeView.tsx` |
+| Steering (97) | A message sent while a turn runs is read after its current step, not queued as a new request | `api.sendNote` in `CodeView.tsx` |
+| Over-long input | Says how much of a too-long message was sent | Code composer notes |
+| Drafts and reading place (96.3) | Each session keeps its unsent text and where you had scrolled to; a "Jump to the latest" button when scrolled up | added 2026-12-06, see §6 |
 
 So the core loop the teardown spends most of its length on is already built.
 
@@ -44,13 +49,14 @@ So the core loop the teardown spends most of its length on is already built.
 Ordered by how much a person would feel the absence. Each one is written the
 Primnox way: it should act on its own, with manual controls as a fallback.
 
-1. **Context meter.** Nothing in the Code view shows how full the session's
-   context is. Claude Code shows it (observed). Primnox's version: a quiet ring
+1. **Context meter.** The header shows tokens used and cost, but not how
+   close the session is to the model's limit. Claude Code shows it (observed). Primnox's version: a quiet ring
    on the composer that fills as context is used, and **compacts on its own**
    near the limit with a one‑line note ("Summarised older turns to keep going"),
    instead of waiting for the person to type `/compact`.
-2. **Model and effort picker per session.** Not found in the Code view. Small
-   menu on the composer; default chosen automatically by task size.
+2. **Effort per session.** The model picker exists; a reasoning-effort setting
+   beside it does not. *(Corrected: the first version of this spec said the
+   model picker was missing. It isn't.)*
 3. **Hooks** (run a command before/after a tool, e.g. format on save, test after
    edit). Not present. Primnox's version: suggested from the project (it sees
    `prettier`, `ruff`, `pytest`) and switched on with one click, rather than a
@@ -61,8 +67,8 @@ Primnox way: it should act on its own, with manual controls as a fallback.
    system is a much bigger piece of work.
 5. **MCP servers in Code.** Not present in `coding/`. Worth it only after
    1–3; it is a large surface (auth, tool listing, permissions per tool).
-6. **Usage and cost per session.** Not shown. Small once (1) exists, since it
-   reads the same numbers.
+6. ~~Usage and cost per session.~~ *(Corrected: already built — the token
+   chip in the session header.)*
 7. **Audit trail / export.** The events stream exists
    (`/events`); a "Save session as Markdown" is a small add.
 
@@ -99,10 +105,36 @@ Being honest about the paste:
 ## 5. Suggested order
 
 1. Context meter + auto‑compact (small, high value, automatic by default).
-2. Model/effort picker.
-3. Usage/cost readout (reuses 1).
-4. Hooks, suggested from the project.
-5. Parallel sessions in worktrees.
-6. MCP in Code.
+2. Effort setting beside the model picker.
+3. Hooks, suggested from the project.
+4. Parallel sessions in worktrees.
+5. MCP in Code.
 
-Items 4–6 are big features: build them only when the user says so.
+Items 3–5 are big features: build them only when the user says so.
+
+## 6. Section 71 checks (the "complete" teardown, pasted 2026-12-06)
+
+The second paste says itself that it "combines Claude Code patterns, common
+IDE conventions and additional design recommendations", so it is mostly a
+generic IDE checklist (minimap, multi-cursor, rebase, cherry-pick…), not a
+description of Claude Code. Primnox is not trying to be an editor: it opens
+files in VS Code. Editor and full-Git items are out of scope on purpose.
+
+The useful part is the micro-interaction table (71.36) and the state matrix
+(71.37). Checked against the Code view in Chromium:
+
+| 71.36 interaction | Primnox Code | |
+|---|---|---|
+| Scroll up → pause auto-scroll | Stops following when scrolled up | ✓ already |
+| Scroll to bottom → resume | Resumes | ✓ already |
+| Jump to latest | **Was missing.** Added: button over the composer when scrolled up | fixed |
+| Switch session → restore | **Unsent text was lost** and the view jumped to the end. Now each session keeps its draft and reading place | fixed |
+| Stop generation | Stop button and Esc cancel the turn | ✓ already |
+| Escape closes overlay / focus returns | Fixed across the app in passes 34–36 | ✓ |
+| Approve / deny operation | Command approval with "always" rule | ✓ already |
+| Change branch → refresh Git | Branch menu reloads status | ✓ already |
+| Drag divider → resize, double-click reset | Panes are not resizable | gap, small |
+| Restart app → recover state | Sessions and turns are stored; drafts and reading place are not (memory only, like Chat) | partial |
+
+Not checked yet: "submit prompt shows queued state" under a slow model, and
+"stop preserves partial output" — both need a model that streams slowly.
