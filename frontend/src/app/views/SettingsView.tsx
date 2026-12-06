@@ -23,6 +23,7 @@ import {
   WeatherMoonRegular,
   WeatherSunnyRegular,
 } from '@fluentui/react-icons';
+import { DENSITIES, useDensity, type Density } from '../density';
 import { PrimnoxMark, useThemeMode, type ThemeMode, GooSpinner, ReadyChip, PALETTES, usePalette } from '@primnox/ui';
 import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
 import { AccountTab } from '../settings/AccountTab';
@@ -59,6 +60,9 @@ type Health = {
   sandbox_warming?: boolean;
   node?: boolean;
 };
+
+const DENSITY_LABEL: Record<Density, string> = { compact: 'Compact', comfortable: 'Comfortable', spacious: 'Spacious' };
+const DENSITY_GAP: Record<Density, string> = { compact: '3px', comfortable: '6px', spacious: '9px' };
 
 const THEME_OPTIONS: { mode: ThemeMode; label: string; icon: React.ReactElement }[] = [
   { mode: 'system', label: 'System', icon: <DesktopRegular fontSize={28} /> },
@@ -118,6 +122,9 @@ const useStyles = makeStyles({
   },
   paletteCards: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalS },
   paletteCard: { flex: '1 1 120px', minWidth: '120px' },
+  /* Three bars at the density's own spacing, so the card shows the choice. */
+  densityPreview: { display: 'flex', flexDirection: 'column', width: '56px', height: '32px', justifyContent: 'center', transitionProperty: 'gap', transitionDuration: '240ms' },
+  densityLine: { height: '4px', borderRadius: '2px', backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 55%, transparent)' },
   /* The palette as the deck's theme dots draw it: light, main and deep in one
      drop, so each one reads as the colour it will turn the app. */
   swatch: {
@@ -146,6 +153,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const { mode, setMode } = useThemeMode();
   const { palette, setPalette } = usePalette();
+  const [density, setDensity] = useDensity();
   const rootRef = useRef<HTMLDivElement>(null);
   const narrow = useElementWidth(rootRef) < 720;
   const navRef = useRef<HTMLDivElement>(null);
@@ -353,6 +361,31 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                   </button>
                 ))}
               </div>
+              </Section>
+              <Section
+                title="Density"
+                lead="How much room there is between things. Text stays the same size."
+              >
+                <div className={styles.paletteCards} role="radiogroup" aria-label="Density">
+                  {DENSITIES.map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      role="radio"
+                      aria-checked={density === d}
+                      className={mergeClasses('pnx-sheen', styles.themeCard, styles.paletteCard, density === d && styles.themeCardActive)}
+                      onClick={() => setDensity(d)}
+                    >
+                      <span aria-hidden="true" className={styles.densityPreview} style={{ gap: DENSITY_GAP[d] }}>
+                        {[0, 1, 2].map((i) => (
+                          <span key={i} className={styles.densityLine} style={{ width: `${88 - i * 18}%` }} />
+                        ))}
+                      </span>
+                      <Text weight="semibold">{DENSITY_LABEL[d]}</Text>
+                      {density === d && <CheckmarkRegular fontSize={16} className="pnx-pop" />}
+                    </button>
+                  ))}
+                </div>
               </Section>
             </>
           )}

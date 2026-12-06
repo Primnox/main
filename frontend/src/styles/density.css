@@ -1,0 +1,49 @@
+/* Density (app/density.ts, tracker 5.8). Fluent sets its spacing variables
+   on .fui-FluentProvider with one class; html[data-pnx-density] plus that
+   class outranks it. Vertical room changes most, sideways room by half as
+   much, and nothing at all for text size. Comfortable is Fluent's own and
+   sets nothing. Generated from Fluent v9's spacing scale. */
+html[data-pnx-density='compact'] .fui-FluentProvider {
+  --spacingVerticalXXS: 1px;
+  --spacingVerticalXS: 3px;
+  --spacingVerticalSNudge: 4px;
+  --spacingVerticalS: 5px;
+  --spacingVerticalMNudge: 7px;
+  --spacingVerticalM: 8px;
+  --spacingVerticalL: 11px;
+  --spacingVerticalXL: 13px;
+  --spacingVerticalXXL: 16px;
+  --spacingVerticalXXXL: 21px;
+  --spacingHorizontalXXS: 2px;
+  --spacingHorizontalXS: 3px;
+  --spacingHorizontalSNudge: 5px;
+  --spacingHorizontalS: 7px;
+  --spacingHorizontalMNudge: 8px;
+  --spacingHorizontalM: 10px;
+  --spacingHorizontalL: 13px;
+  --spacingHorizontalXL: 17px;
+  --spacingHorizontalXXL: 20px;
+  --spacingHorizontalXXXL: 27px;
+}
+html[data-pnx-density='spacious'] .fui-FluentProvider {
+  --spacingVerticalXXS: 3px;
+  --spacingVerticalXS: 5px;
+  --spacingVerticalSNudge: 8px;
+  --spacingVerticalS: 11px;
+  --spacingVerticalMNudge: 13px;
+  --spacingVerticalM: 16px;
+  --spacingVerticalL: 21px;
+  --spacingVerticalXL: 27px;
+  --spacingVerticalXXL: 32px;
+  --spacingVerticalXXXL: 43px;
+  --spacingHorizontalXXS: 2px;
+  --spacingHorizontalXS: 5px;
+  --spacingHorizontalSNudge: 7px;
+  --spacingHorizontalS: 9px;
+  --spacingHorizontalMNudge: 12px;
+  --spacingHorizontalM: 14px;
+  --spacingHorizontalL: 19px;
+  --spacingHorizontalXL: 23px;
+  --spacingHorizontalXXL: 28px;
+  --spacingHorizontalXXXL: 37px;
+}

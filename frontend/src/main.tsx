@@ -5,7 +5,11 @@ import { PrimnoxFluentProvider } from '@primnox/ui'
 import './app/reset.css'
 import './styles/motion.css'
 import './styles/fluid-surfaces.css'
+import './styles/density.css'
+import { applyDensity, readDensity } from './app/density'
 import { App } from './app/App'
+
+applyDensity(readDensity())
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
