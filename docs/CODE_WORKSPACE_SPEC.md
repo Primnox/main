@@ -80,7 +80,7 @@ Primnox way: it should act on its own, with manual controls as a fallback.
 
 - **Automatic by default** (a goal, not all built yet). Tests should run after
   edits without being asked, commit messages be drafted, the preview open when
-  a dev server starts. Claude Code mostly waits to be told.
+  a dev server starts (built 2026-12-06). Claude Code mostly waits to be told.
 - **One app, not a terminal.** Code sits beside Chat, Notes, Calendar and
   Study, with shared memory. A coding session can be opened from a chat and
   could write back to notes (not built yet).

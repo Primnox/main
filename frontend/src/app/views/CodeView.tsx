@@ -454,6 +454,25 @@ const useStyles = makeStyles({
     '@media (prefers-reduced-motion: reduce)': { transition: 'none', ':hover': { transform: 'none' } },
   },
   ideaWhy: { color: tokens.colorNeutralForeground3 },
+  /* Something new to look at in the browser: a breathing drop on the button. */
+  freshDot: {
+    position: 'relative',
+    '::after': {
+      content: '""',
+      position: 'absolute',
+      top: '3px',
+      right: '3px',
+      width: '7px',
+      height: '7px',
+      borderRadius: '50%',
+      backgroundColor: 'var(--pnx-main, #8e95e1)',
+      boxShadow: '0 0 0 2px var(--colorNeutralBackground1)',
+      animationName: { '0%, 100%': { transform: 'scale(1)', opacity: 1 }, '50%': { transform: 'scale(1.35)', opacity: 0.7 } },
+      animationDuration: '1.8s',
+      animationIterationCount: 'infinite',
+      '@media (prefers-reduced-motion: reduce)': { animationName: 'none' },
+    },
+  },
   ideaGhost: {
     minHeight: '64px',
     borderRadius: '14px',
@@ -911,6 +930,35 @@ function Session({
     () => localUrlsIn(turns, [...termEntries.map((e) => e.output ?? ''), ...ptyUrls]),
     [turns, termEntries, ptyUrls],
   );
+  /* A dev server that starts while you watch opens beside the session by
+     itself (where there is room; otherwise the Browser button gets a dot).
+     Only addresses printed by a request that is still running, or by the
+     terminal, count: opening an old session never opens anything. */
+  const liveUrls = useMemo(
+    () => localUrlsIn(turns.filter((t) => !isFinal(t.status)), [...termEntries.map((e) => e.output ?? ''), ...ptyUrls]),
+    [turns, termEntries, ptyUrls],
+  );
+  const seenUrls = useRef<Set<string> | null>(null);
+  const [browserStart, setBrowserStart] = useState<string | undefined>(undefined);
+  const [freshUrl, setFreshUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!seenUrls.current) {
+      seenUrls.current = new Set(liveUrls);
+      return;
+    }
+    const added = liveUrls.filter((u) => !seenUrls.current!.has(u));
+    if (!added.length) return;
+    added.forEach((u) => seenUrls.current!.add(u));
+    const u = added[0];
+    if (!browserOpen && !paneOverlay) {
+      setBrowserStart(u);
+      showBrowser(true);
+      setInfo(`Opened ${u.replace(/^https?:\/\//, '').replace(/\/$/, '')} beside the session: it started just now.`);
+    } else if (!browserOpen || browserStart !== u) {
+      setFreshUrl(u);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [liveUrls]);
   /* Tasks and the browser share the right side: one at a time. */
   const showTasks = (open: boolean) => {
     setTasksOpen(open);
@@ -1171,8 +1219,21 @@ function Session({
                 {tasks ? `${tasks.tasks.filter((t) => t.status === 'done').length}/${tasks.tasks.length}` : null}
               </ToggleButton>
             </Tooltip>
-            <Tooltip content="Browser" relationship="label">
-              <ToggleButton appearance="subtle" size="small" checked={browserOpen} icon={<Globe16Regular />} onClick={() => showBrowser(!browserOpen)} />
+            <Tooltip content={freshUrl ? `Browser · ${freshUrl.replace(/^https?:\/\//, '')} just started` : 'Browser'} relationship="label">
+              <ToggleButton
+                appearance="subtle"
+                size="small"
+                checked={browserOpen}
+                className={freshUrl ? styles.freshDot : undefined}
+                icon={<Globe16Regular />}
+                onClick={() => {
+                  if (freshUrl) {
+                    setBrowserStart(freshUrl);
+                    setFreshUrl(null);
+                    showBrowser(true);
+                  } else showBrowser(!browserOpen);
+                }}
+              />
             </Tooltip>
             <Menu>
               <MenuTrigger disableButtonEnhancement>
@@ -1423,7 +1484,7 @@ function Session({
         </div>
       </div>
       {tasksOpen && <TasksPane turns={turns} overlay={paneOverlay} onClose={() => setTasksOpen(false)} />}
-      {browserOpen && <BrowserPane overlay={paneOverlay} suggestions={urls} onClose={() => setBrowserOpen(false)} />}
+      {browserOpen && <BrowserPane key={browserStart} start={browserStart} overlay={paneOverlay} suggestions={urls} onClose={() => setBrowserOpen(false)} />}
     </div>
     </FolderContext.Provider>
   );

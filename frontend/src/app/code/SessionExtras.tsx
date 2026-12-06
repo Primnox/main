@@ -173,12 +173,23 @@ function useNativeView(frame: React.RefObject<HTMLDivElement>, url: string, onNa
   return error;
 }
 
-export function BrowserPane({ overlay, suggestions, onClose }: { overlay: boolean; suggestions: string[]; onClose: () => void }) {
+export function BrowserPane({
+  overlay,
+  suggestions,
+  start,
+  onClose,
+}: {
+  overlay: boolean;
+  suggestions: string[];
+  /** Opens on this address (a dev server that just started). */
+  start?: string;
+  onClose: () => void;
+}) {
   const s = useStyles();
   const pane = usePaneWidth('code.browser', 560, 320, 1100);
   const real = native.available();
-  const [history, setHistory] = useState<string[]>([]);
-  const [at, setAt] = useState(-1);
+  const [history, setHistory] = useState<string[]>(() => (start ? [start] : []));
+  const [at, setAt] = useState(start ? 0 : -1);
   const [typed, setTyped] = useState('');
   const [nonce, setNonce] = useState(0);
   const [loading, setLoading] = useState(false);
