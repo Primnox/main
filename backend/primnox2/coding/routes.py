@@ -229,6 +229,18 @@ async def session_commit(conversation_id: str, request: Request) -> dict:
     return await run_in_threadpool(_git_call, project.commit, folder, str(body.get("message") or ""), paths)
 
 
+@router.post("/code/sessions/{conversation_id}/git/draft-message")
+async def session_draft_message(conversation_id: str, request: Request) -> dict:
+    """A commit message for the uncommitted change (coding/commit_message.py).
+    A suggestion only: nothing is committed."""
+    from . import commit_message
+    folder = _session_folder(conversation_id)
+    body = await _body(request)
+    paths = body.get("paths")
+    paths = [str(p) for p in paths] if isinstance(paths, list) and paths else None
+    return await run_in_threadpool(_git_call, commit_message.draft, folder, paths)
+
+
 @router.post("/code/sessions/{conversation_id}/git/push")
 async def session_push(conversation_id: str) -> dict:
     folder = _session_folder(conversation_id)

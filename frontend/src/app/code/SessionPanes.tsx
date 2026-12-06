@@ -32,6 +32,7 @@ import {
 import { GooSpinner } from '@primnox/ui';
 import {
   Add16Regular,
+  ArrowClockwise16Regular,
   ArrowUpload16Regular,
   BranchFork16Regular,
   Checkmark16Regular,
@@ -156,6 +157,18 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground2,
   },
   commitRow: { display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap', alignItems: 'center' },
+  draftLine: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacingHorizontalS, marginTop: '-2px' },
+  /* While the model writes: a lilac light runs along the box. */
+  drafting: {
+    backgroundImage: 'linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--pnx-main, #8e95e1) 14%, transparent) 50%, transparent 70%)',
+    backgroundSize: '220% 100%',
+    animationName: { from: { backgroundPosition: '120% 0' }, to: { backgroundPosition: '-120% 0' } },
+    animationDuration: '1.6s',
+    animationIterationCount: 'infinite',
+    animationTimingFunction: 'ease-in-out',
+    '@media (prefers-reduced-motion: reduce)': { animationName: 'none' },
+  },
+  draftedBox: { boxShadow: 'inset 2px 0 0 var(--pnx-main, #8e95e1)' },
   ok: { color: tokens.colorPaletteGreenForeground1 },
   bad: { color: tokens.colorPaletteRedForeground1 },
   chip: {
@@ -704,6 +717,39 @@ export function GitActions({
 }) {
   const s = useStyles();
   const [message, setMessage] = useState('');
+  /* The message the model drafted (coding/commit_message.py). While the box
+     still holds it untouched, it is redrafted when the ticked files change;
+     once the person edits it, it is theirs and is never replaced. */
+  const [drafted, setDrafted] = useState<string | null>(null);
+  const [drafting, setDrafting] = useState(false);
+  const [draftNote, setDraftNote] = useState<string | null>(null);
+  const [draftTick, setDraftTick] = useState(0);
+  const untouched = message === '' || message === drafted;
+  const draftKey = `${git.files.map((f) => f.path + f.code).join('|')}::${[...selected].sort().join('|')}`;
+  useEffect(() => {
+    if (!git.files.length || !untouched) return;
+    let live = true;
+    const timer = window.setTimeout(() => {
+      setDrafting(true);
+      setDraftNote(null);
+      api
+        .codeDraftMessage(sessionId, selected.size ? [...selected] : undefined)
+        .then((r) => {
+          if (!live) return;
+          if (r.message) {
+            setDrafted(r.message);
+            setMessage((m) => (m === '' || m === drafted ? r.message : m));
+          } else setDraftNote(r.reason ?? 'no message');
+        })
+        .catch(() => live && setDraftNote(null))
+        .finally(() => live && setDrafting(false));
+    }, 350);
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId, draftKey, draftTick]);
   const [busy, setBusy] = useState<'commit' | 'push' | 'pr' | null>(null);
   const [result, setResult] = useState<{ ok: boolean; text: string; url?: string } | null>(null);
   const [gh, setGh] = useState(false);
@@ -721,6 +767,7 @@ export function GitActions({
       if (kind === 'commit') {
         const r = await api.codeCommit(sessionId, message, selected.size ? [...selected] : undefined);
         setMessage('');
+        setDrafted(null);
         setResult({ ok: true, text: `Committed ${r.sha}.` });
       } else if (kind === 'push') {
         const r = await api.codePush(sessionId);
@@ -746,10 +793,12 @@ export function GitActions({
           <Textarea
             value={message}
             onChange={(_, d) => setMessage(d.value)}
-            placeholder="Commit message"
+            placeholder={drafting ? 'Drafting a message from the diff…' : 'Commit message'}
             aria-label="Commit message"
+            aria-busy={drafting}
             resize="vertical"
-            rows={2}
+            rows={message.includes('\n') ? 4 : 2}
+            className={mergeClasses(drafting && s.drafting, message && message === drafted && s.draftedBox)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && message.trim()) {
                 e.preventDefault();
@@ -757,6 +806,28 @@ export function GitActions({
               }
             }}
           />
+          {(message && message === drafted) || draftNote ? (
+            <div className={mergeClasses('pnx-pop', s.draftLine)}>
+              <Caption1 className={s.muted} title={message && message === drafted ? undefined : draftNote ?? undefined}>
+                {message && message === drafted
+                  ? 'Drafted from the diff. Edit it, or commit as it is.'
+                  : "Couldn't draft a message: the model didn't answer. Write one, or try again."}
+              </Caption1>
+              <Button
+                appearance="subtle"
+                size="small"
+                disabled={drafting}
+                icon={drafting ? <GooSpinner size="extra-tiny" /> : <ArrowClockwise16Regular />}
+                onClick={() => {
+                  setMessage('');
+                  setDrafted(null);
+                  setDraftTick((n) => n + 1);
+                }}
+              >
+                {message === drafted ? 'Redraft' : 'Try again'}
+              </Button>
+            </div>
+          ) : null}
         </>
       )}
       <div className={s.commitRow}>

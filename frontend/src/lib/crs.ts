@@ -1190,6 +1190,9 @@ export const api = {
     postJson(`${API}/code/sessions/${id}/git/checkout`, { branch, create }),
   codeCommit: (id: string, message: string, paths?: string[]): Promise<{ ok: boolean; sha: string; output: string }> =>
     postJson(`${API}/code/sessions/${id}/git/commit`, { message, paths }),
+  /** A suggested commit message for the uncommitted change; commits nothing. */
+  codeDraftMessage: (id: string, paths?: string[]): Promise<{ message: string; reason?: string }> =>
+    postJson(`${API}/code/sessions/${id}/git/draft-message`, { paths }),
   codePush: (id: string): Promise<{ ok: boolean; branch: string; output: string }> =>
     postJson(`${API}/code/sessions/${id}/git/push`),
   codePr: (id: string, title: string, body: string, draft = false): Promise<{ ok: boolean; url: string; output: string }> =>
