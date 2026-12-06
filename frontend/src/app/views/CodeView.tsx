@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { FinishAnnouncer } from '../finishAnnounce';
 import {
   Body1,
   Body1Strong,
@@ -1398,6 +1399,7 @@ function Session({
                 <Caption1 className={styles.emptyTip}>Type / for commands, @ to mention a file, Shift+Tab to switch mode.</Caption1>
               </div>
             )}
+            <FinishAnnouncer turns={turns} scope={session.id} />
             {turns.map((t, i) => (
               <TurnBlock
                 key={t.id}
@@ -1665,8 +1667,14 @@ function TurnBlock({
           return (
             <div className={styles.working} role="status">
               {mood ? <CodeReadLoader mood={mood} scale={0.42} /> : turn.status === 'queued' ? <QueuedLoader /> : <ThinkLoader />}
+              {/* Only the words are announced (tracker 2.8): the seconds in a
+                  status region were read out again every second. */}
               <Caption1>
-                {turn.status === 'queued' ? 'Waiting to start' : mood ? CODE_MOOD_LABEL[mood] : 'Working'}… {secs}s · Esc to stop
+                {turn.status === 'queued' ? 'Waiting to start' : mood ? CODE_MOOD_LABEL[mood] : 'Working'}…
+                <span aria-hidden="true">
+                  {' '}
+                  {secs}s · Esc to stop
+                </span>
               </Caption1>
             </div>
           );

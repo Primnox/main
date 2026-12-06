@@ -1,4 +1,5 @@
 import { markdownToPlain } from '../plainText';
+import { FinishAnnouncer } from '../finishAnnounce';
 import { useTranscriptJumps } from '../transcriptJump';
 import { useNotifyChat } from '../notifyChat';
 import { askToNotify } from '../code/SessionExtras';
@@ -1275,6 +1276,7 @@ export function ChatView({
               </MessageBarActions>
             </MessageBar>
           )}
+          <FinishAnnouncer turns={state.turns} scope={state.id ?? ''} />
           {state.turns.map((t, i) => (
             <div key={t.id} className={mergeClasses('pnx-turn', styles.turn)}>
               <div className={mergeClasses('pnx-user-row', styles.userRow)}>
