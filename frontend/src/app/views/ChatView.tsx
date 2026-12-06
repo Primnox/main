@@ -1,6 +1,7 @@
 import { markdownToPlain } from '../plainText';
 import { FinishAnnouncer } from '../finishAnnounce';
 import { WebSourcesContext, sourceIndex } from '../webSources';
+import { useReadAloud } from '../speech';
 import { useTranscriptJumps } from '../transcriptJump';
 import { useNotifyChat } from '../notifyChat';
 import { askToNotify } from '../code/SessionExtras';
@@ -27,7 +28,9 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ChevronDownRegular, TextDescriptionRegular, ThumbLikeRegular, ThumbLikeFilled, ThumbDislikeRegular, ThumbDislikeFilled, ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, EditRegular, TextQuoteRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
+import { ChevronDownRegular, TextDescriptionRegular, ThumbLikeRegular, ThumbLikeFilled, ThumbDislikeRegular, ThumbDislikeFilled, ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, EditRegular, TextQuoteRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular,
+  Speaker2Regular,
+} from '@fluentui/react-icons';
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
@@ -642,6 +645,7 @@ export function ChatView({
     return [...seen.values()];
   }, [state.turns]);
   const sourceMap = useMemo(() => sourceIndex(conversationLinks), [conversationLinks]);
+  const speech = useReadAloud(state.id ?? '');
 
   /* Whether every turn is traced. Read once per conversation: it is a global
      setting and the Trace control only needs to know whether to offer itself. */
@@ -1561,6 +1565,29 @@ export function ChatView({
                           </MenuPopover>
                         </Menu>
                       </span>
+                    )}
+                    {/* Read aloud (tracker 1.12): only with a voice on this
+                        device, so the reply never goes to an online voice. */}
+                    {speech.available && t.assistantText && TERMINAL.includes(t.status) && (
+                      <Tooltip content={speech.reading === t.id ? 'Stop reading' : 'Read aloud'} relationship="label">
+                        <Button
+                          size="small"
+                          appearance="subtle"
+                          aria-pressed={speech.reading === t.id}
+                          icon={
+                            speech.reading === t.id ? (
+                              <span className="pnx-speaking" aria-hidden="true">
+                                <i />
+                                <i />
+                                <i />
+                              </span>
+                            ) : (
+                              <Speaker2Regular />
+                            )
+                          }
+                          onClick={() => speech.toggle(t.id, t.assistantText)}
+                        />
+                      </Tooltip>
                     )}
                     {t.status === 'completed' && t.assistantText && !state.incognito && (
                       <>

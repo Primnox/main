@@ -176,6 +176,31 @@
 /* ── Less motion ────────────────────────────────────────────────────────────
    Arrivals happen at once and nothing wobbles or squishes. (GooSpinner holds
    its own drops still.) */
+/* Read aloud: three bars in the palette's colour rise and fall while a reply
+   is being read. Still under reduced motion (the bars stay at rest). */
+.pnx-speaking {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: 16px;
+  height: 16px;
+  justify-content: center;
+}
+.pnx-speaking > i {
+  display: block;
+  width: 3px;
+  height: 40%;
+  border-radius: 2px;
+  background: var(--pnx-main, #8e95e1);
+  animation: pnx-speak 900ms ease-in-out infinite;
+}
+.pnx-speaking > i:nth-child(2) { animation-delay: -300ms; }
+.pnx-speaking > i:nth-child(3) { animation-delay: -600ms; }
+@keyframes pnx-speak {
+  0%, 100% { height: 30%; }
+  50% { height: 95%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pnx-page,
   .pnx-stagger > *,
@@ -185,6 +210,7 @@
   .pnx-pop,
   .pnx-landed,
   .pnx-live-dot,
+  .pnx-speaking > i,
   .fui-NavItem[aria-current='page'] .fui-NavItem__icon,
   .fui-FluentProvider .pnx-jelly:hover {
     animation: none !important;
