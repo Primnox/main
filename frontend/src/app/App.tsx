@@ -236,6 +236,14 @@ function Shell() {
   const [studyTitle, setStudyTitle] = useState<React.ReactNode>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('General');
+  /* A setting picked in search: the tab and the label to land on. `n` makes
+     picking the same one twice land twice. */
+  const [settingLand, setSettingLand] = useState<{ tab: SettingsTab; label: string; n: number } | null>(null);
+  // Forgotten once Settings closes, or opening it later from the Models button
+  // would land on the old search result instead.
+  useEffect(() => {
+    if (!settingsOpen) setSettingLand(null);
+  }, [settingsOpen]);
   const [searchOpen, setSearchOpen] = useState(false);
   /* Starts closed: open by default it took a third of the window beside chats
      that had nothing in it yet. The top bar's toggle opens it. */
@@ -544,7 +552,7 @@ function Shell() {
               have thrown away a half-typed message. */}
           <div key={settingsOpen ? 'settings' : activeView} className={`pnx-page ${styles.page}`}>
           {settingsOpen ? (
-            <SettingsView initialTab={settingsTab} />
+            <SettingsView initialTab={settingsTab} landOn={settingLand} />
           ) : (
             <>
               {activeView === 'chats' && !state.id && (listFailed || openError) && (
@@ -678,6 +686,11 @@ function Shell() {
           navigate('notes');
         }}
         onNavigate={navigate}
+        onOpenSetting={(e) => {
+          setSettingsTab(e.tab);
+          setSettingLand((l) => ({ tab: e.tab, label: e.label, n: (l?.n ?? 0) + 1 }));
+          setSettingsOpen(true);
+        }}
       />
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>

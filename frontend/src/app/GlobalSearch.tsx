@@ -11,11 +11,12 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { BrainCircuitRegular, ChatRegular, DocumentTextRegular, FolderRegular } from '@fluentui/react-icons';
+import { BrainCircuitRegular, ChatRegular, DocumentTextRegular, FolderRegular, SettingsRegular } from '@fluentui/react-icons';
 import { fileKindLabel, GooSpinner } from '@primnox/ui';
 import { api, type AssetRow, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
 import { fileIcon } from './fileIcons';
+import { searchSettings, type SettingEntry } from './settings/settingsIndex';
 
 const PER_GROUP = 5;
 
@@ -123,6 +124,7 @@ export function GlobalSearch({
   onOpenConversation,
   onOpenDocument,
   onNavigate,
+  onOpenSetting,
 }: {
   open: boolean;
   onClose: () => void;
@@ -133,6 +135,8 @@ export function GlobalSearch({
   onOpenConversation: (id: string) => void;
   onOpenDocument: (id: string) => void;
   onNavigate: (view: 'projects' | 'memory') => void;
+  /** A setting, by the tab it is on and its label (tracker 4.11). */
+  onOpenSetting?: (entry: SettingEntry) => void;
 }) {
   const styles = useStyles();
   const [query, setQuery] = useState('');
@@ -289,9 +293,26 @@ export function GlobalSearch({
           },
         })),
       },
+      {
+        // Matched here, from the settings index: settings live in the app,
+        // not the backend, so nothing to wait for.
+        label: 'Settings',
+        items: onOpenSetting
+          ? searchSettings(q, undefined, PER_GROUP).map((e) => ({
+              key: `setting:${e.tab}:${e.label}`,
+              icon: <SettingsRegular fontSize={16} />,
+              text: e.label === e.tab ? e.tab : e.label,
+              meta: e.label === e.tab ? 'Settings' : `Settings · ${e.tab}`,
+              run: () => {
+                onOpenSetting(e);
+                close();
+              },
+            }))
+          : [],
+      },
     ].filter((g) => g.items.length > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, conversations, recent, folders, assets, documents, memories, content]);
+  }, [query, conversations, recent, folders, assets, documents, memories, content, onOpenSetting]);
 
   const flat = useMemo(() => (groups ?? []).flatMap((g) => g.items), [groups]);
   const activeItem = flat[Math.min(active, flat.length - 1)];
@@ -322,8 +343,8 @@ export function GlobalSearch({
               <SearchBox
                 autoFocus
                 className={styles.searchBox}
-                aria-label="Search chats, projects, files, documents and memory"
-                placeholder="Search chats, projects, files, documents, memory…"
+                aria-label="Search chats, projects, files, documents, memory and settings"
+                placeholder="Search chats, files, documents, memory, settings…"
                 value={query}
                 onChange={(_, data) => setQuery(data.value)}
                 onKeyDown={onKeyDown}

@@ -98,7 +98,7 @@ in the Done log at the end).
 | 4.8 | Chats named automatically | ✅ pass 45 |
 | 4.9 | Pinned chats, archive | ✅ |
 | 4.10 | Ctrl+K: recent chats, matches marked, keyboard | ✅ pass 12 |
-| 4.11 | Search across chats, notes, files, settings in one place | 🟡 `GlobalSearch`; settings not included |
+| 4.11 | Search across chats, notes, files, settings in one place | ✅ settings added to Ctrl+K (Chats, Projects, Files, Documents, Memory, Settings) |
 | 4.12 | Projects with instructions and files | ✅ |
 | 4.13 | Code sessions grouped by project, status per row | ✅ pass 43, 46 |
 
@@ -194,7 +194,7 @@ in the Done log at the end).
 |---|---|---|
 | 11.1 | Themes, palettes, dark not pure black, muted secondary text | ✅ DESIGN.md |
 | 11.2 | Settings explain themselves in plain words | ✅ passes 9, 26, 27 |
-| 11.3 | Search settings | 🟡 Tuning only |
+| 11.3 | Search settings | ✅ a Find a setting box over every tab, and in Ctrl+K |
 | 11.4 | Microcopy: sentence case, consistent verbs | ✅ ongoing |
 | 11.5 | First-run onboarding | ⏭️ sign-in screen and Home already lead; a tour is against "show one thing at a time" |
 
@@ -233,3 +233,5 @@ Tallied from the rows above (2026-12-06):
 | 5.8 | Compact / Comfortable / Spacious: Fluent's spacing scale shrinks or grows everywhere at once; text size unchanged | measured in Chromium: the same transcript 878 / 1004 / 1130px; applied before first paint (no flash); survives reload; garbage stored value → comfortable; comfortable stores nothing; other open pages and other windows follow; every spacing step overridden for both axes, no font sizes; storage blocked keeps it until reload | 0c2ecf2 |
 | 1.10 | Thumbs up/down on a reply: kept on this machine, shown beside each model in Usage; a thumbs down asks why and offers Try again on the newest reply | only finished replies in saved chats (unknown/running/failed refused; incognito not offered and never asked); same thumb again undoes; changing up↔down replaces; reason only with a thumbs down, ids or bounded free text; failed save rolls back and says so; deleting the chat takes its ratings; per-model counts in Usage; a malformed or missing feedback reply no longer crashes the chat (caught by the old tests); Try again only on the newest reply | 8bd2c82 |
 | 2.7 | A message sent while a reply is still writing waits for it, and says so: the engine answers one message of a conversation at a time, so the next reply is written with the answer before it in its context (it used to start at once, on another worker, without it) | found by checking end to end (chat said "Gathering context…" for the second message, and its reply missed the first answer); three queued run in the order sent; other conversations not held up; stopping the running one lets the next go once it has ended (partial text saved first); a queued one stopped before starting never runs; incognito (in-memory queue) the same; a job left 'running' by a crash or a handler that forgot to finish doesn't block (read from the turn); next reply woken at once, not at the next poll; queued with nothing above it still says Queued; tests fail without the fix (5 of 7) | cc9b452 |
+| 4.11 | Ctrl+K finds settings too, and picking one opens its tab and rings it | see 11.3 | (this commit) |
+| 11.3 | Find a setting: one box over every tab's settings, by name or the words people use (dark mode, api key, color); Enter or click opens the tab and lands on it with the lilac ring | a test fails if a listed setting is renamed in its tab, so no result lands on nothing; every tab listed, no duplicates; all words must match, any order; label start ranks first; & = and; empty/space/punctuation finds nothing; regex characters are text; tabs that draw late are waited for (2s), never found → nothing; exact text only (Model ≠ Model behaviour); switching away cancels; landing on the same one twice rings twice; an old pick forgotten when Settings closes, so the Models button opens Models; arrows/Enter in the box; narrow window: own row above the sideways tabs (first try was scrolled off and clipped, caught in the browser); checked in Chromium at 1280 and 640 | (this commit) |

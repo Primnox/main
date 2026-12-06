@@ -41,6 +41,7 @@ import { ProvidersSection } from '../settings/ProvidersSection';
 import { RoutingSection } from '../settings/RoutingSection';
 import { TuningTab } from '../settings/TuningTab';
 import { Section, useSettingsStyles } from '../settings/shared';
+import { landOnSetting, searchSettings, type SettingEntry } from '../settings/settingsIndex';
 import { useElementWidth } from '../useWidth';
 
 /* Every tab reads or writes something the backend actually has.
@@ -143,10 +144,54 @@ const useStyles = makeStyles({
   toolbar: { display: 'flex', gap: tokens.spacingHorizontalM, alignItems: 'center', margin: `${tokens.spacingVerticalM} 0` },
   about: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, alignItems: 'flex-start' },
   credit: { color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalL },
+  find: { position: 'relative', marginTop: tokens.spacingVerticalM, marginBottom: tokens.spacingVerticalXS },
+  findNarrow: { margin: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL} 0`, flex: 'none' },
+  findBox: { width: '100%', maxWidth: '100%' },
+  /* Floats over the tab list rather than pushing it down, so the list
+     doesn't jump while you type; lifted in the palette's tint. */
+  findList: {
+    position: 'absolute',
+    zIndex: 3,
+    top: 'calc(100% + 4px)',
+    left: 0,
+    minWidth: '100%',
+    width: 'max-content',
+    maxWidth: '320px',
+    display: 'flex',
+    flexDirection: 'column',
+    padding: '4px',
+    borderRadius: tokens.borderRadiusLarge,
+    backgroundColor: tokens.colorNeutralBackground1,
+    border: `1px solid ${tokens.colorNeutralStroke2}`,
+    boxShadow: `${tokens.shadow16}, 0 0 0 1px color-mix(in srgb, var(--pnx-main, #8e95e1) 22%, transparent)`,
+  },
+  findRow: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: '1px',
+    padding: '6px 10px',
+    borderRadius: tokens.borderRadiusMedium,
+    textAlign: 'left',
+    backgroundColor: 'transparent',
+    border: 'none',
+    cursor: 'pointer',
+    color: tokens.colorNeutralForeground1,
+  },
+  findRowActive: { backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 16%, transparent)' },
+  findTab: { color: tokens.colorNeutralForeground3 },
+  findNone: { color: tokens.colorNeutralForeground3, padding: '6px 10px' },
   updates: { alignSelf: 'stretch', marginTop: tokens.spacingVerticalXL },
 });
 
-export function SettingsView({ initialTab = 'General' }: { initialTab?: SettingsTab }) {
+export function SettingsView({
+  initialTab = 'General',
+  landOn = null,
+}: {
+  initialTab?: SettingsTab;
+  /** A setting picked in search: open its tab and ring it (tracker 4.11). */
+  landOn?: { tab: SettingsTab; label: string; n: number } | null;
+}) {
   const styles = useStyles();
   const s = useSettingsStyles();
   const { currentVersion } = useUpdates();
@@ -197,6 +242,29 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
 
   useEffect(() => setTab(initialTab), [initialTab]);
 
+  /* Find a setting (tracker 11.3): every tab's settings, from one box. */
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [find, setFind] = useState('');
+  const [findActive, setFindActive] = useState(0);
+  const found = useMemo(() => searchSettings(find), [find]);
+  useEffect(() => setFindActive(0), [find]);
+  const [landing, setLanding] = useState<{ label: string; n: number } | null>(null);
+  const goTo = (e: SettingEntry) => {
+    setTab(e.tab);
+    setLanding((l) => ({ label: e.label, n: (l?.n ?? 0) + 1 }));
+    setFind('');
+  };
+  useEffect(() => {
+    if (!landOn) return;
+    setTab(landOn.tab);
+    setLanding((l) => ({ label: landOn.label, n: (l?.n ?? 0) + 1 }));
+  }, [landOn]);
+  // After the tab has drawn (it is keyed, so this runs once it is in place).
+  useEffect(() => {
+    if (!landing) return;
+    return landOnSetting(bodyRef.current, landing.label);
+  }, [landing]);
+
   useEffect(() => {
     if ((tab === 'General' || tab === 'About') && !health) {
       api
@@ -224,8 +292,54 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
 
   const bump = () => setModelsVersion((v) => v + 1);
 
+  const findUI = (
+    <div className={mergeClasses(styles.find, narrow && styles.findNarrow)}>
+      <SearchBox
+        size="small"
+        value={find}
+        onChange={(_, d) => setFind(d.value)}
+        onKeyDown={(e) => {
+          if (!found.length) return;
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const step = e.key === 'ArrowDown' ? 1 : -1;
+            setFindActive((i) => (i + step + found.length) % found.length);
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            goTo(found[Math.min(findActive, found.length - 1)]);
+          }
+        }}
+        placeholder="Find a setting"
+        aria-label="Find a setting"
+        className={styles.findBox}
+      />
+      {find.trim() && (
+        <div className={mergeClasses('pnx-flow', styles.findList)} role="listbox" aria-label="Settings found">
+          {found.length === 0 && <Caption1 className={styles.findNone}>No setting matches “{find.trim()}”.</Caption1>}
+          {found.map((e, i) => (
+            <button
+              key={`${e.tab}:${e.label}`}
+              type="button"
+              role="option"
+              aria-selected={i === findActive}
+              className={mergeClasses(styles.findRow, i === findActive && styles.findRowActive)}
+              onMouseEnter={() => setFindActive(i)}
+              onClick={() => goTo(e)}
+            >
+              <Text size={300}>{e.label}</Text>
+              {e.label !== e.tab && <Caption1 className={styles.findTab}>{e.tab}</Caption1>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <div ref={rootRef} className={mergeClasses(styles.root, narrow && styles.rootNarrow)}>
+      {/* Narrow, the tabs scroll sideways; the box gets its own row so it
+          is never scrolled away or its results clipped. */}
+      {narrow && findUI}
       <div
         ref={navRef}
         onScroll={narrow ? measureMore : undefined}
@@ -236,6 +350,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
         )}
       >
         {!narrow && <Title3>Settings</Title3>}
+        {!narrow && findUI}
         <TabList
           vertical={!narrow}
           size={narrow ? 'small' : 'medium'}
@@ -251,7 +366,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
         </TabList>
       </div>
 
-      <div className={styles.body}>
+      <div ref={bodyRef} className={styles.body}>
         {/* Each tab arrives with the screen lift, keyed so a switch replays it. */}
         <div key={tab} className={mergeClasses('pnx-page', styles.inner, narrow && styles.innerNarrow)}>
           {tab === 'Account' && <AccountTab />}

@@ -1,0 +1,121 @@
+/* Every setting a person might look for, and the tab it lives on (tracker 4.11,
+ * 11.3). Settings render one tab at a time, so their words can't be searched
+ * on the page; this list is what the search reads instead.
+ *
+ * `label` is the heading or row title exactly as the tab shows it: landing on
+ * a result scrolls to that text and rings it. tests/settings-search.test.ts
+ * checks every label still appears in its tab's source, so renaming a setting
+ * without renaming it here fails a test instead of leaving a dead result.
+ * `words` are the other things someone might type for it.
+ */
+import type { SettingsTab } from '../views/SettingsView';
+
+export type SettingEntry = { tab: SettingsTab; label: string; words?: string };
+
+export const SETTINGS_INDEX: SettingEntry[] = [
+  // Account
+  { tab: 'Account', label: 'Primnox account', words: 'sign in sign out login email profile' },
+  { tab: 'Account', label: 'Encrypted backup', words: 'backup restore sync' },
+  { tab: 'Account', label: 'Your 12 recovery words', words: 'recovery phrase seed words lost' },
+  { tab: 'Account', label: 'GitHub for backup', words: 'github repository backup' },
+  { tab: 'Account', label: 'Beta', words: 'beta tester check in' },
+  // General
+  { tab: 'General', label: 'Service', words: 'backend engine running status port' },
+  { tab: 'General', label: 'Answering with', words: 'current model provider' },
+  { tab: 'General', label: 'Code sandbox', words: 'python node shell docker sandbox' },
+  { tab: 'General', label: 'Database', words: 'schema storage' },
+  // Appearance
+  { tab: 'Appearance', label: 'Appearance', words: 'theme dark mode light mode system' },
+  { tab: 'Appearance', label: 'Colour', words: 'color accent palette' },
+  { tab: 'Appearance', label: 'Density', words: 'compact spacious spacing padding' },
+  // Models
+  { tab: 'Models', label: 'OmniRoute', words: 'gateway router' },
+  { tab: 'Models', label: 'Your providers', words: 'api key ollama openai anthropic local model add provider profile' },
+  { tab: 'Models', label: 'Compare', words: 'capabilities vision tools context' },
+  { tab: 'Models', label: 'Routing', words: 'which model fallback route' },
+  // Tuning
+  { tab: 'Tuning', label: 'Tuning', words: 'context window memory knowledge graph streaming skills limits tunables' },
+  // Integrations
+  { tab: 'Integrations', label: 'Integrations', words: 'connect github web search key connectors' },
+  { tab: 'Integrations', label: 'Let Primnox search and read the web', words: 'web search internet browse' },
+  // Tools
+  { tab: 'Tools', label: 'Tools', words: 'functions what the model can call' },
+  // Privacy & Security
+  { tab: 'Privacy & Security', label: 'Privacy Mirror', words: 'scrub redact personal data pii' },
+  { tab: 'Privacy & Security', label: 'Detection model', words: 'pii detector' },
+  { tab: 'Privacy & Security', label: 'Encrypted database', words: 'encryption password vault lock' },
+  { tab: 'Privacy & Security', label: 'What leaves this device', words: 'cloud data sent online' },
+  // Advanced
+  { tab: 'Advanced', label: 'Permissions', words: 'approve ask before acting auto approve' },
+  { tab: 'Advanced', label: 'Model behaviour', words: 'thinking reasoning' },
+  { tab: 'Advanced', label: 'Extended thinking', words: 'reasoning think longer' },
+  { tab: 'Advanced', label: 'Keep old versions of regenerated files', words: 'file versions history' },
+  { tab: 'Advanced', label: 'Diagnostics', words: 'debug logs trace' },
+  { tab: 'Advanced', label: 'Record a trace for every turn', words: 'trace debug' },
+  { tab: 'Advanced', label: 'Use the echo provider', words: 'test fake offline' },
+  // Benchmark
+  { tab: 'Benchmark', label: 'New run', words: 'benchmark evaluate test models' },
+  { tab: 'Benchmark', label: 'Past benchmark runs', words: 'results history' },
+  // Help, About
+  { tab: 'Help', label: 'Help', words: 'guide how to support docs' },
+  { tab: 'About', label: 'Check for updates automatically', words: 'update version upgrade auto update' },
+  { tab: 'About', label: 'Primnox', words: 'about version credits icons' },
+];
+
+const norm = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/** Settings matching every word of the query, best first: a label that starts
+ *  with the query, then a label containing it, then the tab's name or the
+ *  extra words. An empty query matches nothing (the search is not a menu). */
+export function searchSettings(query: string, index = SETTINGS_INDEX, limit = 8): SettingEntry[] {
+  const q = norm(query);
+  if (!q) return [];
+  const parts = q.split(' ');
+  const scored: { e: SettingEntry; score: number; i: number }[] = [];
+  index.forEach((e, i) => {
+    const label = norm(e.label);
+    const hay = `${label} ${norm(e.tab)} ${norm(e.words ?? '')}`;
+    if (!parts.every((p) => hay.includes(p))) return;
+    const score = label.startsWith(q) ? 0 : label.includes(q) ? 1 : parts.every((p) => label.includes(p)) ? 2 : 3;
+    scored.push({ e, score, i });
+  });
+  return scored.sort((a, b) => a.score - b.score || a.i - b.i).slice(0, limit).map((s) => s.e);
+}
+
+/** Find the shown text of a setting on the page and ring it (the landed mark
+ *  the transcript jumps use). Tabs that load their sections take a moment to
+ *  draw them, so it looks again for up to `waitMs` before giving up quietly. */
+export function landOnSetting(root: HTMLElement | null, label: string, waitMs = 2000): () => void {
+  let stopped = false;
+  const started = Date.now();
+  const find = (): HTMLElement | null => {
+    if (!root) return null;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const want = norm(label);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (norm(n.textContent ?? '') === want) {
+        const el = n.parentElement;
+        return (el?.closest('section') as HTMLElement | null) ?? el;
+      }
+    }
+    return null;
+  };
+  const tick = () => {
+    if (stopped) return;
+    const el = find();
+    if (el) {
+      const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView?.({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+      el.classList.remove('pnx-landed');
+      void el.offsetWidth; // restart the ring if it is landed on twice
+      el.classList.add('pnx-landed');
+      window.setTimeout(() => el.classList.remove('pnx-landed'), 1600);
+      return;
+    }
+    if (Date.now() - started < waitMs) window.setTimeout(tick, 120);
+  };
+  window.setTimeout(tick, 0);
+  return () => {
+    stopped = true;
+  };
+}
