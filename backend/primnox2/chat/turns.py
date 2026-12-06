@@ -83,6 +83,14 @@ def _record(event: dict) -> None:
                                  "arguments": _clip(p.get("arguments"), _ARG_CHARS)})
         elif kind == "tool.result" and rec["tools"]:
             rec["tools"][-1].update(status=p.get("status") or "done", summary=p.get("summary", ""))
+            # The pages a web tool found or opened, so a reopened chat keeps
+            # its sources and their previews (tracker 1.15). Bounded.
+            links = [l for l in (p.get("links") or []) if isinstance(l, dict) and l.get("url")][:10]
+            if links:
+                rec["tools"][-1]["links"] = [
+                    {"title": _clip(str(l.get("title") or ""), 200), "url": str(l["url"])[:2000],
+                     **({"snippet": _clip(str(l["snippet"]), 300)} if l.get("snippet") else {})}
+                    for l in links]
         elif kind == "thinking":
             rec["thinking"].append(p.get("text") or "")
         elif kind == "permission.request":

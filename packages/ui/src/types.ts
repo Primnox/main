@@ -31,7 +31,8 @@ export type ToolCall = {
   arguments?: any;
   summary?: string;
   /** Pages a web tool searched or opened, for the context panel's Links. */
-  links?: { title: string; url: string }[];
+  /** Web pages a tool searched or opened; a search result carries its snippet. */
+  links?: { title: string; url: string; snippet?: string }[];
   /** When the call arrived, in seconds, live only: lets the computer-use panel
    *  put it in order with the window actions, which carry their own time. */
   at?: number;

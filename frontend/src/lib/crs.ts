@@ -1936,6 +1936,8 @@ function fromBlocks(blocks: any[], turn: Turn): Partial<Turn> {
     thinking: pick('thinking').map((b: any) => b.text).join('\n\n'),
     toolCalls: pick('tool_call').map((b: any) => ({
       name: b.name, status: b.status ?? 'done', arguments: b.arguments, summary: b.summary,
+      // A reopened chat keeps the pages its web steps found (tracker 1.15).
+      ...(Array.isArray(b.links) ? { links: b.links } : {}),
     })),
     // A question still parked comes from the history row itself; keep it.
     permissions: [...stored, ...turn.permissions.filter(p => !stored.some(s => s.id === p.id))],

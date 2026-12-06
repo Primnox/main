@@ -236,7 +236,7 @@ def test_web_search_formats_results(monkeypatch):
         {"title": "FastAPI", "url": "https://fastapi.tiangolo.com", "snippet": "Modern framework"}])
     result = runtime.execute("web_search", {"query": "fastapi"}, CTX)
     assert "1. FastAPI\n   https://fastapi.tiangolo.com" in result["output"]
-    assert result["links"] == [{"title": "FastAPI", "url": "https://fastapi.tiangolo.com"}]
+    assert result["links"] == [{"title": "FastAPI", "url": "https://fastapi.tiangolo.com", "snippet": "Modern framework"}]
 
 
 # ── Slack ────────────────────────────────────────────────────────────────────
@@ -459,3 +459,16 @@ def test_http_notes_create_edit_and_rename(client):
     assert saved["version"] == 2 and saved["workspace"]["title"] == "Shopping"
     assert client.get(f"/workspaces/{note['id']}", params={"version": 1}).json()["files"]["note.md"] == "- milk"
     assert client.post("/workspaces/ws_missing/files", json={"files": {"a": "b"}}).status_code == 404
+
+
+def test_web_search_links_carry_a_bounded_snippet(monkeypatch):
+    """Tracker 1.15: the chat previews a cited page from its search result."""
+    monkeypatch.setattr(web, "enabled", lambda: True)
+    monkeypatch.setattr(web, "_search_results", lambda q, n: [
+        {"title": "A", "url": "https://a.example", "snippet": "x" * 900},
+        {"title": "B", "url": "https://b.example", "snippet": None},
+        {"title": "C", "url": "https://c.example"},
+    ])
+    links = web._web_search({"query": "q"}, None)["links"]
+    assert [len(l["snippet"]) for l in links] == [300, 0, 0]
+    assert links[0]["title"] == "A" and links[0]["url"] == "https://a.example"

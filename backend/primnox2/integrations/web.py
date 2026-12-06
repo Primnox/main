@@ -139,10 +139,13 @@ def _web_search(args: dict, ctx: ToolContext) -> dict:
         return catalog.failure(exc)
     if not results:
         return {"status": "success", "summary": "no results", "output": f"No results for {query!r}."}
-    lines = [f"{i}. {r['title']}\n   {r['url']}\n   {r['snippet']}" for i, r in enumerate(results, 1)]
+    lines = [f"{i}. {r['title']}\n   {r['url']}\n   {r.get('snippet') or ''}" for i, r in enumerate(results, 1)]
     return {"status": "success", "summary": f"{len(results)} results",
             "output": "\n".join(lines) + "\n\nOpen a result with fetch_url before relying on what it says.",
-            "links": [{"title": r["title"], "url": r["url"]} for r in results]}
+            # The snippet too, bounded: the chat shows it when a reply's link
+            # to this page is hovered (tracker 1.15).
+            "links": [{"title": r["title"], "url": r["url"], "snippet": (r.get("snippet") or "")[:300]}
+                      for r in results]}
 
 
 register(ToolSpec(

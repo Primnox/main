@@ -1,5 +1,6 @@
 import { markdownToPlain } from '../plainText';
 import { FinishAnnouncer } from '../finishAnnounce';
+import { WebSourcesContext, sourceIndex } from '../webSources';
 import { useTranscriptJumps } from '../transcriptJump';
 import { useNotifyChat } from '../notifyChat';
 import { askToNotify } from '../code/SessionExtras';
@@ -618,19 +619,29 @@ export function ChatView({
   /* Pages the web tools searched or opened in this conversation, newest
      first. An opened page outranks a search result for the same address. */
   const conversationLinks = useMemo(() => {
-    const seen = new Map<string, { title: string; url: string; opened: boolean }>();
+    const seen = new Map<string, { title: string; url: string; snippet?: string; opened: boolean }>();
     for (const t of [...state.turns].reverse()) {
       for (const c of [...t.toolCalls].reverse()) {
         for (const l of c.links ?? []) {
           const opened = c.name === 'fetch_url';
           const prev = seen.get(l.url);
-          if (!prev) seen.set(l.url, { title: l.title, url: l.url, opened });
-          else if (opened && !prev.opened) seen.set(l.url, { title: l.title || prev.title, url: l.url, opened });
+          // Merged both ways: a page opened after it was found by a search
+          // has no title or snippet of its own and keeps the search's (the
+          // browser run showed an MDN preview with neither).
+          if (!prev) seen.set(l.url, { title: l.title, url: l.url, snippet: l.snippet, opened });
+          else
+            seen.set(l.url, {
+              title: prev.title || l.title,
+              url: l.url,
+              snippet: prev.snippet || l.snippet,
+              opened: prev.opened || opened,
+            });
         }
       }
     }
     return [...seen.values()];
   }, [state.turns]);
+  const sourceMap = useMemo(() => sourceIndex(conversationLinks), [conversationLinks]);
 
   /* Whether every turn is traced. Read once per conversation: it is a global
      setting and the Trace control only needs to know whether to offer itself. */
@@ -1277,6 +1288,7 @@ export function ChatView({
             </MessageBar>
           )}
           <FinishAnnouncer turns={state.turns} scope={state.id ?? ''} />
+          <WebSourcesContext.Provider value={sourceMap}>
           {state.turns.map((t, i) => (
             <div key={t.id} className={mergeClasses('pnx-turn', styles.turn)}>
               <div className={mergeClasses('pnx-user-row', styles.userRow)}>
@@ -1649,6 +1661,7 @@ export function ChatView({
               </div>
             </div>
           ))}
+          </WebSourcesContext.Provider>
         </div>
         <div className={styles.jumpDock}>
           {jumped && (

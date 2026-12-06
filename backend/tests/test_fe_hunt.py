@@ -255,3 +255,27 @@ def test_a_file_made_during_a_turn_is_announced_on_that_turn(events, conversatio
     assets.ingest_bytes(b"%PDF-1.4 fe-hunt report", "report.pdf", source="tool_output",
                         conversation_id=conversation, turn_id=later)
     assert any(e["payload"].get("asset_id") == made["id"] for e in events.of_kind("asset.ready", later))
+
+
+def test_a_web_step_keeps_its_links_for_a_reopened_chat(conversation):
+    """Tracker 1.15: reopened, a chat lost the pages its search found, so its
+    sources list and the reply's link previews were empty."""
+    turn_id = turns.create_turn(conversation, "look it up")["turn_id"]
+    emit = lambda kind, payload: bus.emit(kind, payload, conversation_id=conversation, turn_id=turn_id)
+    emit("tool.call", {"job_id": "j", "name": "web_search", "arguments": {"query": "x"}})
+    links = [{"title": f"T{i}", "url": f"https://e{i}.example/p", "snippet": "s" * 500} for i in range(14)]
+    links.insert(1, {"title": "no url"})
+    links.insert(2, "not a dict")
+    emit("tool.result", {"job_id": "j", "name": "web_search", "status": "success",
+                         "summary": "14 results", "links": links})
+    emit("tool.call", {"job_id": "k", "name": "remember", "arguments": {}})
+    emit("tool.result", {"job_id": "k", "name": "remember", "status": "success", "summary": "saved"})
+    turns.complete(turn_id, "Found it.")
+
+    calls = [b for b in _history_turn(conversation, turn_id)["assistant_message"]["blocks"]
+             if b["type"] == "tool_call"]
+    kept = calls[0]["links"]
+    assert len(kept) == 10, "bounded"
+    assert all(l["url"].startswith("https://") for l in kept), "junk entries skipped"
+    assert kept[0] == {"title": "T0", "url": "https://e0.example/p", "snippet": "s" * 300 + "…"}
+    assert "links" not in calls[1], "a step with no links stores none"

@@ -28,6 +28,7 @@ import { ImageRegular } from '@fluentui/react-icons';
 import { slugForHeading } from '@primnox/ui';
 import { API } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
+import { SourceLink } from './webSources';
 import { protectCurrency, remarkSoftBreaks } from './markdownText';
 import { DiagramBlock } from './DiagramBlock';
 
@@ -278,11 +279,7 @@ export function MarkdownMessage({ text, turnId, streaming = false }: { text: str
             </Link>
           );
         }
-        return (
-          <Link href={href} target="_blank" rel="noreferrer">
-            {children}
-          </Link>
-        );
+        return <SourceLink href={href}>{children}</SourceLink>;
       },
       img: ({ src, alt }) => <ReplyImage src={src} alt={alt} className={styles.image} />,
       kbd: ({ children }) => <kbd className={styles.kbd}>{children}</kbd>,
