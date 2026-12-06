@@ -50,6 +50,8 @@ from .account import checkin as account_checkin
 from .account import escrow as account_escrow
 from .account import routes as account_routes
 from .study import routes as study_routes
+from .artifacts import routes as artifact_routes
+from .artifacts import service as artifacts
 from .tools import registry as tool_registry
 from .tools import runtime as tools          # noqa: F401 — registers builtin tools
 from .tools.permissions import broker
@@ -112,6 +114,7 @@ app.add_middleware(
 )
 app.include_router(account_routes.router)
 app.include_router(study_routes.router)
+app.include_router(artifact_routes.router)
 
 # CSRF defense for every state-changing HTTP route. CORS above governs
 # whether a browser lets a page READ a cross-origin response; it does
@@ -750,6 +753,11 @@ async def history(conversation_id: str) -> dict:
                                   "kind": w["kind"], "version": w["turn_version"],
                                   "current_version": w["current_version"]}
                                  for w in docs]
+        made = artifacts.for_turn(row["turn_id"])
+        if made:
+            row["artifacts"] = [{"id": a["id"], "title": a["title"], "kind": a["kind"],
+                                 "language": a["language"], "version": a["turn_version"],
+                                 "current_version": a["current_version"]} for a in made]
     return {"turns": rows, "head": bus.head(),
             "incognito": turns.is_incognito(conversation_id)}
 

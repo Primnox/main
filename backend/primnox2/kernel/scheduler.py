@@ -1314,7 +1314,7 @@ _FILE_WHOLE = frozenset({"read_file", "search_files"})
 # Tools that watch something change. Calling one twice with the same arguments
 # is how a turn waits for a window or re-reads a document after editing it.
 _OBSERVING = frozenset({
-    "list_windows", "read_window", "read_page", "wait_for", "read_workspace",
+    "list_windows", "read_window", "read_page", "wait_for", "read_workspace", "artifact_read",
     "read_result", "read_asset", "recall_memory", "recall_conversation",
     "search_assets", "graph_query",
     # Code sessions: re-reading a file after editing it, and running the same
@@ -1429,7 +1429,8 @@ _SCREEN_CLAIM = re.compile(
 # Tools that change a note (workspace). A reply claiming a note was
 # updated is only believed when one of these ran — measured on qwen2.5:7b:
 # "The note has been updated to include coffee", nothing called, still v1.
-_DOCUMENT_ACTIONS = frozenset({"create_workspace", "update_workspace"})
+_DOCUMENT_ACTIONS = frozenset({"create_workspace", "update_workspace",
+                               "artifact_create", "artifact_update"})
 _DOCUMENT_CLAIM = re.compile(
     r"\b(?:has|have) been (?:updated|edited|changed|saved|appended|added to)\b|"
     r"\bi(?:'ve| have) (?:updated|edited|changed|saved|appended|added)\b",

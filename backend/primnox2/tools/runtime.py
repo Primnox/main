@@ -1468,7 +1468,7 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
     }
     # `diff`, `path`, `exit_code`: what a Code session's screen draws for an
     # edit or a command (primnox2/coding/tools.py).
-    for key in ("result_ref", "workspace_id", "execution_id", "changes", "links",
+    for key in ("result_ref", "workspace_id", "artifact_id", "execution_id", "changes", "links",
                 "diff", "path", "exit_code", "output_tail"):
         if result.get(key):
             payload[key] = result[key]

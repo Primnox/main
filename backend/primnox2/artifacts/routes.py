@@ -1,0 +1,85 @@
+"""HTTP for artifacts (artifacts/service.py).
+
+A router of its own, like study/routes.py. Errors are `{"detail": message}` with
+the message written for a person, which the front end's request helper shows.
+
+    GET    /artifacts?q=&conversation_id=          list, newest first, no content
+    GET    /conversations/{id}/artifacts           the same, for one chat
+    GET    /artifacts/{id}                         current version + history
+    GET    /artifacts/{id}/versions/{n}            one version
+    POST   /artifacts/{id}/restore  {"version"}    copy a version forward
+    PATCH  /artifacts/{id}          {"title"}      rename
+    DELETE /artifacts/{id}
+"""
+from __future__ import annotations
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field, StrictInt, StrictStr
+
+from . import service
+
+router = APIRouter()
+
+
+class RestoreBody(BaseModel):
+    version: StrictInt
+
+
+class RenameBody(BaseModel):
+    title: StrictStr = Field(max_length=service.TITLE_MAX * 4)
+
+
+def _missing(exc: KeyError) -> HTTPException:
+    return HTTPException(status_code=404, detail=str(exc.args[0]) if exc.args else "not found")
+
+
+@router.get("/artifacts")
+def list_all(q: str | None = None, conversation_id: str | None = None, limit: int = 500) -> dict:
+    return {"artifacts": service.list_artifacts(conversation_id, q, limit)}
+
+
+@router.get("/conversations/{conversation_id}/artifacts")
+def list_for_conversation(conversation_id: str, q: str | None = None) -> dict:
+    return {"artifacts": service.list_artifacts(conversation_id, q)}
+
+
+@router.get("/artifacts/{artifact_id}")
+def get_artifact(artifact_id: str, version: int | None = None) -> dict:
+    try:
+        art = service.get(artifact_id, version)
+    except KeyError as exc:
+        raise _missing(exc)
+    if art is None:
+        raise HTTPException(status_code=404, detail=f"no artifact {artifact_id}")
+    return art
+
+
+@router.get("/artifacts/{artifact_id}/versions/{version}")
+def get_version(artifact_id: str, version: int) -> dict:
+    return get_artifact(artifact_id, version)
+
+
+@router.post("/artifacts/{artifact_id}/restore")
+def restore(artifact_id: str, body: RestoreBody) -> dict:
+    try:
+        return service.restore(artifact_id, body.version)
+    except KeyError as exc:
+        raise _missing(exc)
+
+
+@router.patch("/artifacts/{artifact_id}")
+def rename(artifact_id: str, body: RenameBody) -> dict:
+    try:
+        return service.rename(artifact_id, body.title)
+    except KeyError as exc:
+        raise _missing(exc)
+    except service.ArtifactError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.delete("/artifacts/{artifact_id}")
+def delete(artifact_id: str) -> dict:
+    try:
+        return service.delete(artifact_id)
+    except KeyError as exc:
+        raise _missing(exc)

@@ -83,6 +83,11 @@ CONVERSATION_KINDS = {
     # cannot roll back. They are emitted before an action is attempted as
     # well as after, so the action that hangs is still the one you can see.
     "computer.session.started", "computer.action", "computer.session.ended",
+    # Artifacts (artifacts/service.py): {"artifact_id", "title", "kind", "language",
+    # "version"}; `updated` adds "change": edited | restored | renamed. Emitted by
+    # the model's tools and by the HTTP routes alike, so a panel left open on one
+    # follows the other.
+    "artifact.created", "artifact.updated", "artifact.deleted",
 }
 SYSTEM_KINDS = {"sync.complete", "sync.required"}
 AMBIENT_KINDS = {

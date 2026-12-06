@@ -241,7 +241,7 @@ SIGHT_TOOLS = frozenset({
 # transcript, a thread. Their results are always sent whole (see
 # observations.Ledger.record): compacting them withholds the answer itself.
 READING_TOOLS = frozenset({
-    "fetch_url", "read_asset", "read_result", "read_workspace", "read_skill",
+    "fetch_url", "read_asset", "read_result", "read_workspace", "read_skill", "artifact_read",
     "recall_conversation", "github_repo", "github_issue", "gmail_read",
     "drive_read", "notion_read", "slack_read",
 })

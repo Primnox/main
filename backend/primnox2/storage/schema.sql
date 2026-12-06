@@ -1039,3 +1039,36 @@ CREATE TABLE IF NOT EXISTS study_chat_offers (
     pending_turn    TEXT,
     updated_at      INTEGER NOT NULL
 );
+
+-- Artifacts (artifacts/service.py): a standalone thing a chat produced that the
+-- user opens beside it — a page, a document, a diagram, a file. Unlike a
+-- workspace (one or more files, kept after its chat is gone) an artifact
+-- belongs to ONE conversation: deleting the chat deletes its artifacts.
+-- Every change is a new immutable version holding the whole content, so
+-- "restore version 2" appends a copy rather than moving a pointer. A pure
+-- table addition, like study_chat_offers.
+CREATE TABLE IF NOT EXISTS artifacts (
+    id              TEXT    PRIMARY KEY,       -- art_<uuid7>
+    conversation_id TEXT    NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    title           TEXT    NOT NULL,
+    kind            TEXT    NOT NULL,
+    language        TEXT,                      -- for kind 'code'
+    current_version INTEGER NOT NULL DEFAULT 1,
+    created_at      INTEGER NOT NULL,
+    updated_at      INTEGER NOT NULL,
+
+    CHECK (kind IN ('html','markdown','svg','mermaid','code'))
+);
+CREATE INDEX IF NOT EXISTS idx_artifacts_conv ON artifacts(conversation_id, updated_at);
+
+CREATE TABLE IF NOT EXISTS artifact_versions (
+    artifact_id        TEXT    NOT NULL REFERENCES artifacts(id) ON DELETE CASCADE,
+    version            INTEGER NOT NULL,
+    content            TEXT    NOT NULL,
+    summary            TEXT,
+    created_by_turn_id TEXT    REFERENCES turns(id) ON DELETE SET NULL,
+    created_at         INTEGER NOT NULL,
+    PRIMARY KEY (artifact_id, version)
+);
+CREATE INDEX IF NOT EXISTS idx_artifact_versions_turn
+    ON artifact_versions(created_by_turn_id) WHERE created_by_turn_id IS NOT NULL;

@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import re
 
+from ..artifacts import service as artifacts
 from ..assets import service as assets
 from ..knowledge import graph as knowledge, live as live_graph
 from ..sandbox import manager, permissions as sandbox_permissions
@@ -1339,6 +1340,141 @@ register(ToolSpec(
     danger=LOW,
     persistent=True,
     handler=_update_workspace,
+))
+
+
+# ── Artifacts ────────────────────────────────────────────────────────────────
+# A page, a document, a diagram or a file the user will keep and reuse, opened in
+# a panel beside the chat. artifacts/service.py owns the rules (kinds, the 2 MB
+# cap, versions); these three handlers only translate its refusals into a
+# result the model can act on.
+def _artifact_refusal(exc: Exception) -> dict:
+    msg = exc.args[0] if isinstance(exc, KeyError) and exc.args else str(exc)
+    return {"status": "error", "summary": msg.split(". ")[0][:160], "output": msg}
+
+
+def _artifact_create(args: dict, ctx: ToolContext) -> dict:
+    if not ctx.conversation_id:
+        return {"status": "error", "summary": "no conversation",
+                "output": "An artifact belongs to a conversation, and this call has none."}
+    try:
+        art = artifacts.create(ctx.conversation_id, args.get("title"), args.get("kind"),
+                               args.get("content"), language=args.get("language"),
+                               turn_id=ctx.turn_id)
+    except (ValueError, KeyError) as exc:
+        return _artifact_refusal(exc)
+    return {"status": "success",
+            "summary": f'created {art["kind"]} artifact "{art["title"]}"',
+            "output": (f'artifact {art["id"]} v1 ({art["kind"]}, {art["bytes"]} bytes) is open beside '
+                       "the chat for the user. Do not paste its content into your reply; say in a "
+                       "sentence what you made. To change it later, use artifact_update with this id."),
+            "artifact_id": art["id"]}
+
+
+register(ToolSpec(
+    name="artifact_create",
+    description=("Make an ARTIFACT: a substantial, self-contained piece the user will keep, "
+                 "reuse or run, shown in a panel beside the chat. Use it for a web page or "
+                 "small app (html), a document, report or essay (markdown), a diagram "
+                 "(mermaid) or image (svg), or a whole file of code (code). Do NOT use it for "
+                 "a short answer, an explanation, a list, a snippet of a few lines or anything "
+                 "that only makes sense inside the conversation: answer in the reply. To change "
+                 "an artifact you already made, use artifact_update, not this. html must be one "
+                 "self-contained page (inline CSS and JavaScript) that needs no network: it runs "
+                 "offline and cannot load scripts, fonts or images from the internet."),
+    parameters={
+        "title": {"type": "string", "required": True, "description": "A short name, e.g. 'Budget tracker'."},
+        "kind": {"type": "string", "required": True,
+                 "description": "html | markdown | svg | mermaid | code"},
+        "content": {"type": "string", "required": True,
+                    "description": "The whole thing: the page's HTML, the document's markdown, the "
+                                   "<svg> markup, the mermaid source or the file's code. At most 2 MB."},
+        "language": {"type": "string", "required": False,
+                     "description": "For kind code only: python, typescript, rust, …"},
+    },
+    danger=LOW,
+    persistent=True,
+    handler=_artifact_create,
+))
+
+
+def _artifact_update(args: dict, ctx: ToolContext) -> dict:
+    try:
+        res = artifacts.update(args["id"], content=args.get("content"), edits=args.get("edits"),
+                               turn_id=ctx.turn_id, summary=args.get("summary"),
+                               conversation_id=ctx.conversation_id)
+    except (ValueError, KeyError) as exc:
+        return _artifact_refusal(exc)
+    if res.get("unchanged"):
+        return {"status": "success", "summary": "no changes",
+                "output": ("The artifact is already exactly this, so no new version was made. If it is "
+                           "right, move on and answer; if something must change, send an edit whose "
+                           "new text differs from the current text."),
+                "artifact_id": res["id"]}
+    return {"status": "success", "summary": f'{res["title"]} is now v{res["version"]}',
+            "output": f'artifact {res["id"]} is now v{res["version"]}; the panel beside the chat shows it.',
+            "artifact_id": res["id"]}
+
+
+register(ToolSpec(
+    name="artifact_update",
+    description=("Change an artifact that ALREADY exists, by the id artifact_create gave you. "
+                 "To change one part, send edits: each replaces an exact piece of the current "
+                 "text and everything else stays as it was, so a small change stays small. If an "
+                 "edit does not match, nothing is changed and you are told why. Send content (the "
+                 "whole new text) only for a real rewrite. With no id there is nothing to update: "
+                 "use artifact_create. Call artifact_read first if you need the exact current text."),
+    parameters={
+        "id": {"type": "string", "required": True, "description": "The artifact id."},
+        "edits": {"type": "array", "required": False,
+                  "description": ('Find-and-replace edits, in order: [{"old": "exact current text", '
+                                  '"new": "replacement"}]. old must match one place; add '
+                                  'surrounding lines if it is not unique, or set replace_all.')},
+        "content": {"type": "string", "required": False,
+                    "description": "The whole new content, for a rewrite only."},
+        "summary": {"type": "string", "required": False, "description": "What changed, in a few words."},
+    },
+    danger=LOW,
+    persistent=True,
+    handler=_artifact_update,
+))
+
+_ARTIFACT_READ_CHARS = 24_000
+
+
+def _artifact_read(args: dict, ctx: ToolContext) -> dict:
+    art = artifacts.get(args["id"])
+    if art is None or (ctx.conversation_id and art["conversation_id"] != ctx.conversation_id):
+        return {"status": "error", "summary": "no such artifact",
+                "output": f'There is no artifact {args["id"]} in this conversation.'}
+    lines = art["content"].splitlines()
+    start = max(1, int(args.get("start_line") or 1))
+    rows, used, more = [], 0, ""
+    for n in range(start, len(lines) + 1):
+        row = f"{n:>5}| {lines[n - 1]}"
+        if used + len(row) > _ARTIFACT_READ_CHARS:
+            more = f"\n… stopped at line {n - 1} of {len(lines)}; read on with start_line={n}."
+            break
+        rows.append(row)
+        used += len(row) + 1
+    head = (f'--- {art["title"]} ({art["kind"]}) --- v{art["version"]}, {len(lines)} lines '
+            "(the numbers are not part of the artifact)")
+    return {"status": "success", "summary": f'v{art["version"]}: {len(lines)} lines',
+            "output": head + "\n" + "\n".join(rows) + more}
+
+
+register(ToolSpec(
+    name="artifact_read",
+    description=("Read back the current content of an artifact YOU made, by its id, as numbered "
+                 "lines. Use it before artifact_update so old is copied exactly. read_asset is for "
+                 "files the user uploaded."),
+    parameters={
+        "id": {"type": "string", "required": True, "description": "The artifact id."},
+        "start_line": {"type": "integer", "required": False,
+                       "description": "Line to start from, to read on in a long artifact."},
+    },
+    danger=LOW,
+    handler=_artifact_read,
 ))
 
 
