@@ -65,8 +65,14 @@ const useStyles = makeStyles({
   },
   knobText: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, minWidth: 0 },
   slider: { gridColumn: '1 / -1', width: '100%' },
+  /* Fluent marks every step on the rail. Past a couple of dozen they run
+     together into a dashed line (2–8 in 0.05s is 120 marks), so they go. */
+  railNoMarks: { '::before': { backgroundImage: 'none' } },
   meta: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS },
 });
+
+/* The most step marks a slider shows before they stop being countable. */
+const MAX_MARKS = 24;
 
 /* Every number the runtime reads, as a control.
  *
@@ -240,6 +246,7 @@ export function TuningTab() {
                 </div>
                 <Slider
                   className={styles.slider}
+                  rail={{ className: (t.max - t.min) / step > MAX_MARKS ? styles.railNoMarks : undefined }}
                   size="small"
                   min={t.min}
                   max={t.max}
