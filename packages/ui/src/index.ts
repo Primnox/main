@@ -18,7 +18,7 @@ export { ContextSidebar } from './components/ContextSidebar';
 export { CopyButton } from './components/CopyButton';
 export { ExecutionBlock } from './components/ExecutionBlock';
 export { FlowchartBlock } from './components/FlowchartBlock';
-export { type RailView, FluentRail } from './components/FluentRail';
+export { type RailView, FluentRail, PEEK_CLOSE_MS, PEEK_OPEN_MS } from './components/FluentRail';
 export { FluentTitleBar } from './components/FluentTitleBar';
 export { GooSpinner, type GooSpinnerSize } from './components/GooSpinner';
 export * from './components/FluidLoaders';

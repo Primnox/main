@@ -350,8 +350,11 @@ function Shell() {
       }
       return !c;
     });
+  // Ctrl+B (the key listener below) reads this, so it never calls a stale one.
+  const toggleSidebarRef = useRef<() => void>(() => undefined);
   const effectiveCollapsed = railForced || (ownSidebar ? codeRailCollapsed : railCollapsed);
   const toggleSidebar = railForced ? () => setRailOverlay((o) => !o) : ownSidebar ? toggleCodeRail : toggleRail;
+  toggleSidebarRef.current = toggleSidebar;
 
   /* Search gives focus back to wherever it was opened from. Closing it left
      focus on <body>, so the next keystrokes went nowhere. */
@@ -377,6 +380,15 @@ function Shell() {
         e.preventDefault();
         returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         setSearchOpen(true);
+      }
+      /* Ctrl+B shows or hides the sidebar, except where it means bold (a
+         note being written) or belongs to the terminal. */
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
+        const t = e.target instanceof HTMLElement ? e.target : null;
+        if (!t?.isContentEditable && !t?.closest('.xterm')) {
+          e.preventDefault();
+          toggleSidebarRef.current();
+        }
       }
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o') {
         e.preventDefault();

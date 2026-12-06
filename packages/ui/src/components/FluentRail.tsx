@@ -34,6 +34,7 @@ import {
   SettingsRegular,
   bundleIcon,
 } from '@fluentui/react-icons';
+import { useEffect, useRef, useState } from 'react';
 import { LiquidSelection } from './LiquidSelection';
 import { PrimnoxMark } from './PrimnoxMark';
 
@@ -93,6 +94,8 @@ const useStyles = makeStyles({
     '& .fui-Button__icon, & .fui-NavItem__icon': { margin: 0 },
     '& .fui-Button__icon svg, & .fui-NavItem__icon svg': { width: '20px', height: '20px' },
     '& .fui-Button': { color: tokens.colorNeutralForeground2 },
+    // One 4px gap between every control, as between New chat and Search.
+    '& .fui-NavItem + .fui-NavItem': { marginTop: '2px' },
     // Fluent's header and body keep an uneven side inset (14/0, 10/4px),
     // which pushed their controls off the strip's centre line.
     '& .fui-NavDrawerHeader, & .fui-NavDrawerBody': {
@@ -112,7 +115,7 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground1,
     padding: `${tokens.spacingVerticalXL} ${tokens.spacingHorizontalM} ${tokens.spacingVerticalL} ${tokens.spacingHorizontalL}`,
   },
-  headerCollapsed: { flexDirection: 'column', padding: `${tokens.spacingVerticalXL} 0 ${tokens.spacingVerticalM}` },
+  headerCollapsed: { flexDirection: 'column', padding: `${tokens.spacingVerticalXL} 0 ${tokens.spacingVerticalXS}` },
   /* The reference sets the name as a letter-spaced wordmark, not as a label. */
   wordmark: {
     flex: 1,
@@ -172,6 +175,8 @@ const useStyles = makeStyles({
   },
   actionWithHint: { ':hover .pnx-hint': { opacity: 1 }, ':focus-visible .pnx-hint': { opacity: 1 } },
   actions: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, marginBottom: tokens.spacingVerticalS },
+  peekHost: { position: 'relative', display: 'flex', height: '100%', flexShrink: 0 },
+  peek: { position: 'absolute', top: 0, left: 0, bottom: 0, zIndex: 40, display: 'flex' },
   collapsedActions: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: tokens.spacingVerticalXS },
   /* At least ~5 rows tall. With minHeight 0 the fixed destinations above took
      the height first: at 375×812 the chat list got one row, at 320×640 none,
@@ -221,6 +226,11 @@ const useStyles = makeStyles({
 
 const SELECTED = '.fui-NavItem[aria-current="page"]';
 
+/* How long the pointer rests on the icon strip before the sidebar slides
+   out, and how long it may stray before it tucks away again. */
+export const PEEK_OPEN_MS = 220;
+export const PEEK_CLOSE_MS = 260;
+
 /* The two rail shortcuts App.tsx listens for (Ctrl or ⌘ both work), written
    the way each platform writes them. */
 const ON_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -267,6 +277,31 @@ export function FluentRail({
   // which drew a nameless row and announced " — account menu".
   const name = accountName || 'Account';
 
+  const [peek, setPeek] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const clear = () => window.clearTimeout(timer.current);
+  const peekSoon = () => {
+    clear();
+    timer.current = window.setTimeout(() => setPeek(true), PEEK_OPEN_MS);
+  };
+  const unpeekSoon = () => {
+    clear();
+    timer.current = window.setTimeout(() => setPeek(false), PEEK_CLOSE_MS);
+  };
+  useEffect(() => clear, []);
+  // Going somewhere from the peek (a place, a chat) puts it away; so does
+  // the rail opening for good.
+  useEffect(() => setPeek(false), [activeView, collapsed]);
+  // Esc puts it away wherever focus is: it opens on hover, not on focus.
+  useEffect(() => {
+    if (!peek) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPeek(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [peek]);
+
   const accountMenu = (trigger: React.ReactElement) => (
     <Menu>
       <MenuTrigger disableButtonEnhancement>{trigger}</MenuTrigger>
@@ -296,7 +331,7 @@ export function FluentRail({
   );
 
   if (collapsed) {
-    return (
+    const strip = (
       <NavDrawer
         type="inline"
         open
@@ -307,11 +342,6 @@ export function FluentRail({
         <NavDrawerHeader className={mergeClasses(styles.header, styles.headerCollapsed)}>
           <PrimnoxMark size={26} />
           {headerActions}
-          {onToggleCollapsed && (
-            <Tooltip content="Show sidebar" relationship="label">
-              <Button appearance="subtle" icon={<PanelLeftExpand20Regular />} onClick={onToggleCollapsed} aria-label="Show sidebar" />
-            </Tooltip>
-          )}
         </NavDrawerHeader>
         <NavDrawerBody>
           <LiquidSelection selector={SELECTED} watch={activeView} />
@@ -346,8 +376,30 @@ export function FluentRail({
         </NavDrawerFooter>
       </NavDrawer>
     );
+    return (
+      /* The strip opens the whole sidebar over the page while the pointer
+         rests on it (a short wait, so passing over it on the way somewhere
+         doesn't), and tucks it away when the pointer leaves. Esc closes it.
+         "Keep sidebar open" in it turns the strip back into the sidebar. */
+      <div
+        className={styles.peekHost}
+        data-testid="rail-strip"
+        onMouseEnter={peekSoon}
+        onMouseLeave={unpeekSoon}
+      >
+        {strip}
+        {peek && (
+          <div className={mergeClasses('pnx-peek', styles.peek)} data-testid="rail-peek">
+            {full(true)}
+          </div>
+        )}
+      </div>
+    );
   }
 
+  return full(false);
+
+  function full(peeking: boolean) {
   return (
     <NavDrawer
       type="inline"
@@ -360,11 +412,24 @@ export function FluentRail({
         <PrimnoxMark size={30} />
         <span className={styles.wordmark}>Primnox</span>
         {headerActions}
-        {onToggleCollapsed && (
-          <Tooltip content="Collapse sidebar" relationship="label">
-            <Button appearance="subtle" icon={<PanelLeftContract20Regular />} onClick={onToggleCollapsed} aria-label="Collapse sidebar" />
-          </Tooltip>
-        )}
+        {onToggleCollapsed &&
+          (peeking ? (
+            <Tooltip content="Keep sidebar open" relationship="label">
+              <Button
+                appearance="subtle"
+                icon={<PanelLeftExpand20Regular />}
+                onClick={() => {
+                  setPeek(false);
+                  onToggleCollapsed();
+                }}
+                aria-label="Keep sidebar open"
+              />
+            </Tooltip>
+          ) : (
+            <Tooltip content="Collapse sidebar" relationship="label">
+              <Button appearance="subtle" icon={<PanelLeftContract20Regular />} onClick={onToggleCollapsed} aria-label="Collapse sidebar" />
+            </Tooltip>
+          ))}
       </NavDrawerHeader>
 
       <NavDrawerBody>
@@ -424,4 +489,5 @@ export function FluentRail({
       </NavDrawerFooter>
     </NavDrawer>
   );
+  }
 }

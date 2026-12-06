@@ -66,6 +66,23 @@
   overflow: hidden;
 }
 .pnx-rail .fui-NavDrawerBody { position: relative; }
+/* The sidebar sliding out over the page from the icon strip (FluentRail's
+   peek): it springs out from the strip's edge and casts a shadow, since it
+   lies over the page rather than beside it. */
+.pnx-peek > .pnx-rail.fui-NavDrawer {
+  box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.6), var(--pnx-lit);
+  animation: pnx-peek-in 300ms var(--pnx-ease-spring) both;
+  transform-origin: left center;
+}
+@keyframes pnx-peek-in {
+  /* Slide and fade only: a scale here was measured by the liquid selection
+     mid-animation, which drew the highlight narrower than its row. */
+  from { opacity: 0; transform: translateX(-14px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pnx-peek > .pnx-rail.fui-NavDrawer { animation: none; }
+}
+
 /* A panel that stands beside the rail (Code's sessions) is the same floating
    card: same surface, edge, radius and gap, so the left side reads as two
    cards of one kind rather than a card and a flat strip. */
