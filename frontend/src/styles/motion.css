@@ -201,6 +201,56 @@
   50% { height: 95%; }
 }
 
+
+/* ── Small motions, in the liquid lilac look ───────────────────────────────
+   Each one answers something you did, briefly, and settles. */
+
+/* A drop spreads from where you pressed a main action (ripple.ts). */
+.pnx-ripple, .pnx-send { position: relative; overflow: hidden; }
+.pnx-ripple-drop {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--pnx-light, #c2c4ef) 55%, transparent) 0%, transparent 65%);
+  transform: scale(0);
+  animation: pnx-ripple 620ms var(--pnx-ease-out) forwards;
+}
+@keyframes pnx-ripple {
+  60% { opacity: 0.9; }
+  to { transform: scale(1); opacity: 0; }
+}
+
+/* Clicking into the composer: the ring swells once, then rests. */
+.pnx-composer:focus-within { animation: pnx-focus-swell 700ms var(--pnx-ease-out); }
+@keyframes pnx-focus-swell {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pnx-main, #8e95e1) 35%, transparent); }
+  45% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--pnx-main, #8e95e1) 14%, transparent); }
+}
+
+/* The open row's lilac edge draws itself down when you pick it. */
+.pnx-edge-in { animation: pnx-edge-in 420ms var(--pnx-ease-spring); }
+@keyframes pnx-edge-in {
+  from { box-shadow: inset 0 0 0 var(--pnx-main, #8e95e1); }
+}
+
+/* A count that changed (a folder's chats, a group's sessions) bumps. */
+.pnx-bump { display: inline-block; animation: pnx-bump 420ms var(--pnx-ease-pop); }
+@keyframes pnx-bump {
+  from { transform: scale(0.4); opacity: 0.3; }
+}
+
+/* A row nudges toward you under the pointer. */
+@media (hover: hover) {
+  .pnx-nudge-row > * { transition: translate 220ms var(--pnx-ease-spring); }
+  .pnx-nudge-row:hover > * { translate: 2px 0; }
+}
+
+/* The mark's lilac panel lifts like a flag when you point at the logo. */
+.pnx-mark-flag { transform-box: fill-box; transform-origin: left center; transition: transform 500ms var(--pnx-ease-spring); }
+@media (hover: hover) {
+  .pnx-mark:hover .pnx-mark-flag { transform: translateY(-2px) skewY(-6deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pnx-page,
   .pnx-stagger > *,
@@ -212,9 +262,16 @@
   .pnx-live-dot,
   .pnx-speaking > i,
   .fui-NavItem[aria-current='page'] .fui-NavItem__icon,
-  .fui-FluentProvider .pnx-jelly:hover {
+  .fui-FluentProvider .pnx-jelly:hover,
+  .pnx-ripple-drop,
+  .pnx-composer:focus-within,
+  .pnx-edge-in,
+  .pnx-bump {
     animation: none !important;
   }
+  .pnx-ripple-drop { display: none; }
+  .pnx-nudge-row > *,
+  .pnx-mark-flag { transition: none !important; translate: none !important; transform: none !important; }
   .fui-FluentProvider .fui-Button:active,
   .fui-FluentProvider .fui-ToggleButton:active,
   .fui-FluentProvider .fui-MenuButton:active,

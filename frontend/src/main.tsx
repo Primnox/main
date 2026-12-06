@@ -8,8 +8,10 @@ import './styles/fluid-surfaces.css'
 import './styles/density.css'
 import { applyDensity, readDensity } from './app/density'
 import { App } from './app/App'
+import { installRipple } from './app/ripple'
 
 applyDensity(readDensity())
+installRipple()
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>

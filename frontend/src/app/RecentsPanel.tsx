@@ -24,7 +24,6 @@ import {
   Archive20Regular,
   ArchiveRegular,
   ArrowClockwiseRegular,
-  ChevronDownRegular,
   ChevronRightRegular,
   DeleteRegular,
   EyeOff20Regular,
@@ -93,6 +92,8 @@ const useStyles = makeStyles({
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
   folderName: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  chevron: { flexShrink: 0, transition: 'transform 0.28s var(--pnx-ease-spring)' },
+  chevronOpen: { transform: 'rotate(90deg)' },
   folderCount: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase100 },
   nested: { paddingLeft: tokens.spacingHorizontalM },
   convoRow: {
@@ -276,10 +277,11 @@ export function RecentsPanel({
         return (
           <div key={f.id}>
             <button type="button" className={styles.folderToggle} onClick={() => toggleFolder(f.id)} aria-expanded={open}>
-              {open ? <ChevronDownRegular fontSize={12} /> : <ChevronRightRegular fontSize={12} />}
+              {/* One chevron that turns, rather than two that swap. */}
+              <ChevronRightRegular fontSize={12} className={mergeClasses(styles.chevron, open && styles.chevronOpen)} />
               <FolderRegular fontSize={16} />
               <OverflowText className={styles.folderName} text={f.name} positioning={ROW_TIP} />
-              <span className={styles.folderCount}>{rows.length}</span>
+              <span key={rows.length} className={mergeClasses('pnx-bump', styles.folderCount)}>{rows.length}</span>
             </button>
             {open && (
               <div className={styles.nested}>
@@ -407,7 +409,7 @@ function ConvoList({
             const fromKey = e.clientX === 0 && e.clientY === 0;
             setMenuAt({ id: c.id, x: fromKey ? r.left : e.clientX, y: fromKey ? r.bottom : e.clientY });
           }}
-          className={mergeClasses(styles.convoRow, c.id === activeConversationId && styles.convoRowActive)}
+          className={mergeClasses('pnx-nudge-row', styles.convoRow, c.id === activeConversationId && styles.convoRowActive)}
         >
           {/* A composite List is a grid, and a grid row holds cells. Without
               them Fluent logged a warning per row on every render (82+) and a

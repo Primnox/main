@@ -300,7 +300,7 @@ export function FluentRail({
           <LiquidSelection selector={SELECTED} watch={activeView} />
           <div className={styles.collapsedActions}>
             <Tooltip content={`New chat (${KEYS.newChat})`} relationship="description">
-              <Button appearance="subtle" size="large" icon={<ChatAdd24Regular className={styles.newChatIcon} />} onClick={onNewChat} aria-label="New chat" aria-keyshortcuts={KEYS.aria.newChat} />
+              <Button appearance="subtle" size="large" className="pnx-ripple" icon={<ChatAdd24Regular className={styles.newChatIcon} />} onClick={onNewChat} aria-label="New chat" aria-keyshortcuts={KEYS.aria.newChat} />
             </Tooltip>
             {onSearch && (
               <Tooltip content={`Search (${KEYS.search})`} relationship="description">
@@ -358,7 +358,7 @@ export function FluentRail({
             appearance="subtle"
             icon={<ChatAdd24Regular className={styles.newChatIcon} />}
             onClick={onNewChat}
-            className={mergeClasses('pnx-jelly', styles.action, styles.actionWithHint, styles.newChat)}
+            className={mergeClasses('pnx-jelly', 'pnx-ripple', styles.action, styles.actionWithHint, styles.newChat)}
             aria-keyshortcuts={KEYS.aria.newChat}
           >
             New chat

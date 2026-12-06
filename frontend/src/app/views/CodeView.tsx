@@ -621,6 +621,7 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
         <Tooltip content="New session" relationship="label">
           <Button
             appearance="subtle"
+            className="pnx-ripple"
             icon={<Add20Regular />}
             onClick={() => {
               setStarting(true);
@@ -665,7 +666,7 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
                   {g.folder ? <Folder16Regular className={styles.groupIcon} /> : <Pin12Filled className={styles.groupIcon} />}
                   <Caption1Strong className={styles.groupName}>{g.folder ? baseName(g.folder) : 'Pinned'}</Caption1Strong>
                   {isFolded && live ? <span className={mergeClasses('pnx-live-dot', styles.act_working)} aria-label="A session here is working" /> : null}
-                  <Caption1 className={styles.groupCount}>{g.rows.length}</Caption1>
+                  <Caption1 key={g.rows.length} className={mergeClasses('pnx-bump', styles.groupCount)}>{g.rows.length}</Caption1>
                 </button>
                 {g.folder && (
                   <Tooltip content={`New session in ${baseName(g.folder)}`} relationship="label">
@@ -685,7 +686,7 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
           <div key={s.id} className={styles.rowWrap}>
             <button
               type="button"
-              className={mergeClasses(styles.row, s.id === activeId && !showStart && styles.rowActive)}
+              className={mergeClasses('pnx-nudge-row', styles.row, s.id === activeId && !showStart && styles.rowActive, s.id === activeId && !showStart && 'pnx-edge-in')}
               aria-current={s.id === activeId && !showStart ? 'true' : undefined}
               onClick={() => open(s.id)}
             >
