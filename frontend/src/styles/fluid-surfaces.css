@@ -66,6 +66,18 @@
   overflow: hidden;
 }
 .pnx-rail .fui-NavDrawerBody { position: relative; }
+/* A panel that stands beside the rail (Code's sessions) is the same floating
+   card: same surface, edge, radius and gap, so the left side reads as two
+   cards of one kind rather than a card and a flat strip. */
+.pnx-panel-card {
+  margin: 8px 0 8px 8px;
+  border-radius: 18px;
+  border: 1px solid var(--pnx-edge) !important;
+  background-color: var(--colorNeutralBackground4) !important;
+  background-image: var(--pnx-glass);
+  box-shadow: var(--pnx-lit);
+  overflow: hidden;
+}
 /* Fluent's own selected plate and indicator give way to the blob. */
 /* Items take Fluent's drawer colour as their own background; over the glass
    that drew a grey box behind every item in light mode. Clear unless hovered. */

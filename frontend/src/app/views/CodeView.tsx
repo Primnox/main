@@ -133,8 +133,7 @@ const useStyles = makeStyles({
     flexShrink: 0,
     display: 'flex',
     flexDirection: 'column',
-    borderRight: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground2,
+    // Surface, edge and corners are .pnx-panel-card's (fluid-surfaces.css).
     minHeight: 0,
   },
   sideOverlay: { position: 'absolute', top: 0, bottom: 0, left: 0, zIndex: 20, boxShadow: tokens.shadow28 },
@@ -612,7 +611,7 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
 
   const sidebar = (
     <aside
-      className={mergeClasses(styles.side, narrow && styles.sideOverlay)}
+      className={mergeClasses('pnx-panel-card', styles.side, narrow && styles.sideOverlay)}
       style={narrow ? undefined : { width: sidePane.width, position: 'relative' }}
       aria-label="Code sessions"
     >

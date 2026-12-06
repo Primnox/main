@@ -145,7 +145,17 @@ const useStyles = makeStyles({
   },
   actionWithHint: { ':hover .pnx-hint': { opacity: 1 }, ':focus-visible .pnx-hint': { opacity: 1 } },
   actions: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, marginBottom: tokens.spacingVerticalS },
-  collapsedActions: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: tokens.spacingVerticalXS },
+  // 20px icons, as the places below them (item), so the strip is one column of equals.
+  collapsedActions: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: tokens.spacingVerticalXS,
+    '& .fui-Button__icon svg': { width: '20px', height: '20px' },
+  },
+  /* The header's tools (usage, show sidebar) are secondary: quieter than the
+     places, so in the strip they don't read as two more destinations. */
+  headerToolsCollapsed: { '& .fui-Button': { color: tokens.colorNeutralForeground3 } },
   /* At least ~5 rows tall. With minHeight 0 the fixed destinations above took
      the height first: at 375×812 the chat list got one row, at 320×640 none,
      so chats could not be reached at all. Now a short rail scrolls as a whole
@@ -277,7 +287,7 @@ export function FluentRail({
         selectedValue={railValue(activeView)}
         onNavItemSelect={(_, data) => onNavigate(data.value as RailView)}
       >
-        <NavDrawerHeader className={mergeClasses(styles.header, styles.headerCollapsed)}>
+        <NavDrawerHeader className={mergeClasses(styles.header, styles.headerCollapsed, styles.headerToolsCollapsed)}>
           <PrimnoxMark size={26} />
           {headerActions}
           {onToggleCollapsed && (
