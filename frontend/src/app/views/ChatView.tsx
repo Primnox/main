@@ -1485,6 +1485,7 @@ export function ChatView({
             outline={outline}
             onJump={jumpToSection}
             onClose={onToggleContext}
+            resizable={!contextOverlay}
           />
         </div>
       )}

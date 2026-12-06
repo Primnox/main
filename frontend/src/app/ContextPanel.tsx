@@ -32,6 +32,7 @@ import { api, type Contradiction, type MemoryRow } from '../lib/crs';
 import { KnowledgeGraph } from './knowledge/KnowledgeGraph';
 import { fileIcon } from './fileIcons';
 import { OutlinePanel } from './OutlinePanel';
+import { ResizeHandle, usePaneWidth } from './ResizeHandle';
 
 const BASE_TABS = ['Context', 'Files', 'Links', 'Memory'] as const;
 type PanelTab = (typeof BASE_TABS)[number] | 'Plan';
@@ -118,6 +119,7 @@ export function ContextPanel({
   outline,
   onJump,
   onClose,
+  resizable = false,
 }: {
   conversationId: string | null;
   conversationTitle: string;
@@ -132,8 +134,11 @@ export function ContextPanel({
   outline: OutlineItem[];
   onJump: (id: string) => void;
   onClose: () => void;
+  /** Beside the chat (not floated over it): its left edge can be dragged. */
+  resizable?: boolean;
 }) {
   const styles = useStyles();
+  const pane = usePaneWidth('chat.context', 300, 260, 560);
   const [tab, setTab] = useState<PanelTab>('Context');
   const [memories, setMemories] = useState<MemoryRow[] | null>(null);
   const [memoryTotal, setMemoryTotal] = useState(0);
@@ -227,7 +232,8 @@ export function ContextPanel({
   const tabs: PanelTab[] = hasPlan ? ['Plan', ...BASE_TABS] : [...BASE_TABS];
 
   return (
-    <aside className={styles.root}>
+    <aside className={styles.root} style={resizable ? { width: pane.width, maxWidth: '45%', position: 'relative' } : undefined}>
+      {resizable && <ResizeHandle pane={pane} edge="left" label="Resize context panel" />}
       <div className={styles.header}>
         <Text weight="semibold">Context</Text>
         <Button appearance="subtle" size="small" icon={<DismissRegular />} onClick={onClose} aria-label="Close context panel" />
