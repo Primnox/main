@@ -100,6 +100,11 @@ const useStyles = makeStyles({
   item: {
     minHeight: '48px',
     fontSize: tokens.fontSizeBase400,
+    /* Fluent's NavItem selects only when the click's target is an HTML
+       element, so a click that landed on the icon's <svg> did nothing. In the
+       icon-only rail the icon is most of the button: Code and Library lit up
+       and never opened. The icon now lets clicks through to the button. */
+    '& .fui-NavItem__icon': { pointerEvents: 'none' },
   },
   action: {
     width: '100%',
