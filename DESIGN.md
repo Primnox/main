@@ -299,3 +299,4 @@ where a drop or ribbon would say the same thing. Motion that ignores
 figures nothing timed.
 
 | Pass 38 | Code sessions keep their own unsent text and reading place when you switch; "Jump to the latest" (`pnx-jump`) when scrolled up, as in Chat. |
+| Pass 39 | Code context meter: a ring beside the token count (stroke eases in, still under reduced motion), amber when nearly full or when older turns no longer fit; its popover says how many were left out and offers Summarise and continue. |

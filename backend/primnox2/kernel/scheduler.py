@@ -393,6 +393,12 @@ class Scheduler:
         bundle = context.build(conversation_id, payload["text"],
                                turn_id=turn_id, extra_system=preamble)
         messages = list(bundle.messages)
+        try:
+            bus.emit("context.used", {"tokens": bundle.tokens, "budget": bundle.budget,
+                                      "dropped_turns": bundle.dropped_turns},
+                     conversation_id=conversation_id, turn_id=turn_id)
+        except Exception:
+            pass    # a meter reading never stops a reply
         if bundle.prompt_cut:
             # Said, not just done: the model reads part of the message, and the
             # person should know which part before trusting the answer.

@@ -49,8 +49,12 @@ So the core loop the teardown spends most of its length on is already built.
 Ordered by how much a person would feel the absence. Each one is written the
 Primnox way: it should act on its own, with manual controls as a fallback.
 
-1. **Context meter.** The header shows tokens used and cost, but not how
-   close the session is to the model's limit. Claude Code shows it (observed). Primnox's version: a quiet ring
+1. ~~**Context meter.**~~ Built 2026-12-06: each turn sends `context.used`
+   (tokens, window, older turns left out) and the composer shows a ring. Found
+   while building it: Primnox already left the oldest turns out on its own when
+   they stopped fitting, but never said so. Not automatic yet: summarising
+   costs a model call, so it is offered, not run. Known limit: turns beyond
+   `context.history_turns` are never read, and are not counted as left out. Claude Code shows it (observed). Primnox's version: a quiet ring
    on the composer that fills as context is used, and **compacts on its own**
    near the limit with a one‑line note ("Summarised older turns to keep going"),
    instead of waiting for the person to type `/compact`.

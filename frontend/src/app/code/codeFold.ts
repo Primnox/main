@@ -53,7 +53,11 @@ export type CodeTurn = {
   items: Item[];
   error: { message: string; retryable: boolean } | null;
   startedAt: number;
+  /** How much of the model's window this turn's context took (context.used). */
+  context?: TurnContext;
 };
+
+export type TurnContext = { tokens: number; budget: number; dropped: number };
 
 export type CodeState = { turns: CodeTurn[]; cursor: number };
 
@@ -192,6 +196,11 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
         }
         return { ...t, items: [...items, { k: 'note', id: nid, text: String(p.text ?? ''), delivered: p.status === 'delivered' }] };
       }
+      case 'context.used': {
+        const tokens = Number(p.tokens), budget = Number(p.budget);
+        if (!(tokens >= 0) || !(budget > 0)) return t;
+        return { ...t, context: { tokens, budget, dropped: Math.max(0, Number(p.dropped_turns) || 0) } };
+      }
       case 'turn.notice':
       case 'drift.notice':
         return p.message ? { ...t, items: [...items, { k: 'notice', text: String(p.message) }] } : t;
@@ -257,4 +266,11 @@ export function readingFacts(items: Item[]): { tool: string; afterFailure: boole
   let readsInARow = 1;
   for (let i = before.length - 1; i >= 0 && READS.has(before[i].name); i--) readsInARow++;
   return { tool: cur.name, afterFailure, rereadingOwnEdit, readsInARow };
+}
+
+/* The newest reading of how full the session's context is: the last turn
+   that reported one. */
+export function latestContext(turns: CodeTurn[]): TurnContext | null {
+  for (let i = turns.length - 1; i >= 0; i--) if (turns[i].context) return turns[i].context!;
+  return null;
 }

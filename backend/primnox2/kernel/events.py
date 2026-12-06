@@ -46,6 +46,10 @@ CONVERSATION_KINDS = {
     # The anti-drift check found a finished reply may not answer the question
     # (cognition/drift.py). Non-blocking: the turn is already complete.
     "drift.notice",
+    # How much of the model's window a turn's context took:
+    # {"tokens", "budget", "dropped_turns"} (kernel/scheduler.py). Older turns
+    # are left out to fit; this is how the person learns they were.
+    "context.used",
     # Emitted by knowledge/service.py's build job on completion. It was never
     # registered here, so every index build ran to completion and then died on
     # the announcement — the graph was built, the job was marked completed, and

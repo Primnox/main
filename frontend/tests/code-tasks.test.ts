@@ -61,3 +61,18 @@ describe('the browser pane', () => {
     expect(localUrlsIn(s.turns, ['Serving on http://0.0.0.0:8000.'])).toEqual(['http://localhost:5173/', 'http://localhost:8000']);
   });
 });
+
+describe('the Code context meter', () => {
+  it('keeps the newest context reading of the session', async () => {
+    const { latestContext } = await import('../src/app/code/codeFold');
+    let s = foldCode(emptyCode(), ev('turn.created', { user_message: { text: 'a' } }, 't1', 1));
+    s = foldCode(s, ev('context.used', { tokens: 1000, budget: 8000, dropped_turns: 0 }, 't1', 2));
+    s = foldCode(s, ev('turn.created', { user_message: { text: 'b' } }, 't2', 3));
+    expect(latestContext(s.turns)).toEqual({ tokens: 1000, budget: 8000, dropped: 0 });
+    s = foldCode(s, ev('context.used', { tokens: 7900, budget: 8000, dropped_turns: 2 }, 't2', 4));
+    expect(latestContext(s.turns)).toEqual({ tokens: 7900, budget: 8000, dropped: 2 });
+    // A reading with no window to compare against is ignored, not shown as 0%.
+    s = foldCode(s, ev('context.used', { tokens: 5, budget: 0 }, 't2', 5));
+    expect(latestContext(s.turns)?.tokens).toBe(7900);
+  });
+});

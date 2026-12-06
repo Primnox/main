@@ -9,6 +9,9 @@ import {
   MenuItem,
   MenuList,
   MenuPopover,
+  Popover,
+  PopoverSurface,
+  PopoverTrigger,
   MenuTrigger,
   MessageBar,
   MessageBarBody,
@@ -55,7 +58,7 @@ import {
 } from '@fluentui/react-icons';
 import { api, type CodeMode, type CodeSessionRow } from '../../lib/crs';
 import { codeError } from '../code/errors';
-import { isFinal, readingFacts, type CodeTurn, type Item, type PermissionItem, type QuestionItem, type ToolItem } from '../code/codeFold';
+import { isFinal, latestContext, readingFacts, type CodeTurn, type Item, type PermissionItem, type QuestionItem, type ToolItem } from '../code/codeFold';
 import { useCodeSession, useCodeSessions } from '../code/useCode';
 import {
   ChangesButton,
@@ -216,6 +219,15 @@ const useStyles = makeStyles({
 
   scroller: { flex: 1, overflowY: 'auto', minHeight: 0 },
   jumpDock: { position: 'relative', height: 0, zIndex: 1 },
+  ctxRing: { flexShrink: 0, '& circle:last-child': { transition: 'stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1)' },
+    '@media (prefers-reduced-motion: reduce)': { '& circle:last-child': { transition: 'none' } } },
+  ctxSurface: { maxWidth: '280px', display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
+  ctxWarn: {
+    color: tokens.colorPaletteMarigoldForeground1,
+    '& .fui-Button__icon': { color: tokens.colorPaletteMarigoldForeground1 },
+    ':hover': { color: tokens.colorPaletteMarigoldForeground1 },
+    ':hover .fui-Button__icon': { color: tokens.colorPaletteMarigoldForeground1 },
+  },
   jump: { position: 'absolute', left: 'calc(50% - 16px)', bottom: tokens.spacingVerticalM },
   column: {
     boxSizing: 'border-box',
@@ -835,6 +847,56 @@ function Session({
     }
   };
 
+  /* How full the context is, from the newest turn that said. Older turns are
+     already left out on their own when they stop fitting; this says so, and
+     offers the summary that carries the session on without losing them. */
+  const ctx = useMemo(() => latestContext(turns), [turns]);
+  const ctxPct = ctx ? Math.min(100, Math.round((100 * ctx.tokens) / ctx.budget)) : 0;
+  const ctxTight = !!ctx && (ctx.dropped > 0 || ctxPct >= 80);
+  const ctxChip = ctx && (
+    <Popover withArrow positioning="above">
+      <PopoverTrigger disableButtonEnhancement>
+        <Button
+          appearance="subtle"
+          size="small"
+          aria-label={`Context ${ctxPct}% full${ctx.dropped ? `, ${ctx.dropped} older turn${ctx.dropped === 1 ? '' : 's'} left out` : ''}`}
+          className={ctxTight ? styles.ctxWarn : undefined}
+          icon={
+            <svg className={styles.ctxRing} width="16" height="16" viewBox="0 0 16 16" aria-hidden>
+              <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
+              <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+                strokeDasharray={2 * Math.PI * 6} strokeDashoffset={2 * Math.PI * 6 * (1 - ctxPct / 100)}
+                transform="rotate(-90 8 8)" />
+            </svg>
+          }
+        >
+          {narrow ? undefined : `${ctxPct}%`}
+        </Button>
+      </PopoverTrigger>
+      <PopoverSurface className={mergeClasses(styles.ctxSurface, 'pnx-pop')}>
+        <Body1Strong>Context {ctxPct}% full</Body1Strong>
+        <Caption1>
+          {ctx.tokens > ctx.budget
+            ? `The last request was ${fmtTokens(ctx.tokens)} tokens, more than the ${fmtTokens(ctx.budget)} this model can read at once, so some of it was cut.`
+            : `The last request used ${fmtTokens(ctx.tokens)} of the ${fmtTokens(ctx.budget)} tokens this model can read at once.`}
+        </Caption1>
+        {ctx.dropped > 0 ? (
+          <Caption1>
+            The oldest {ctx.dropped === 1 ? 'turn no longer fits' : `${ctx.dropped} turns no longer fit`}, so Primnox left{' '}
+            {ctx.dropped === 1 ? 'it' : 'them'} out. A summary keeps what was decided without the full text.
+          </Caption1>
+        ) : ctxPct >= 80 ? (
+          <Caption1>Nearly full. When it is, the oldest turns are left out first.</Caption1>
+        ) : null}
+        {ctxTight && (
+          <Button appearance="primary" size="small" disabled={!!running} onClick={() => command('compact')}>
+            Summarise and continue
+          </Button>
+        )}
+      </PopoverSurface>
+    </Popover>
+  );
+
   const usageChip = usage && usage.tokens > 0 && (
     <Tooltip
       content={`${usage.tokens.toLocaleString()} tokens in this session${usage.cost != null ? ` · $${usage.cost.toFixed(usage.cost < 1 ? 3 : 2)}${usage.known ? '' : ' or more'}` : ''}`}
@@ -1115,6 +1177,7 @@ function Session({
             }
             trailing={
               <>
+                {ctxChip}
                 {usageChip}
                 <ModelPicker onManage={onManageModels} />
               </>
