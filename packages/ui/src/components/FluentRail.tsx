@@ -363,10 +363,12 @@ export function FluentRail({
       onKeyDown={onModeKey}
       className={mergeClasses('pnx-mode-switch', styles.modeSwitch, compact && styles.modeSwitchCollapsed)}
     >
-      {MODES.map((m) => (
-        /* Expanded, the segment says its name; a tooltip would only cover the header. */
-        <Tooltip key={m.view} content={m.label} relationship="label" visible={compact ? undefined : false}>
+      {MODES.map((m) => {
+        /* Expanded (the open sidebar and the peek), the segment says its name,
+           so it gets no tooltip at all: one there only covered the wordmark. */
+        const button = (
           <Button
+            key={m.view}
             ref={(el) => {
               modeButtons.current[m.view] = el;
             }}
@@ -382,8 +384,15 @@ export function FluentRail({
           >
             {compact ? undefined : m.label}
           </Button>
-        </Tooltip>
-      ))}
+        );
+        return compact ? (
+          <Tooltip key={m.view} content={m.label} relationship="label">
+            {button}
+          </Tooltip>
+        ) : (
+          button
+        );
+      })}
     </div>
   );
 

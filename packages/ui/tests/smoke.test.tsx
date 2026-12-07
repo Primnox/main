@@ -16,6 +16,9 @@ import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import {
   AccountMenu,
+  CardLinesSkeleton,
+  ConversationSkeleton,
+  RailListSkeleton,
   AssetPreview,
   AssetVersions,
   Attachment,
@@ -304,6 +307,9 @@ const CASES: [string, ReactElement][] = [
   ['ui/Skeleton', <Skeleton />],
   ['ui/RowSkeleton', <RowSkeleton />],
   ['ui/ListSkeleton', <ListSkeleton />],
+  ['ConversationSkeleton', <ConversationSkeleton />],
+  ['RailListSkeleton', <RailListSkeleton rows={4} groups={2} twoLine />],
+  ['CardLinesSkeleton', <CardLinesSkeleton lines={2} />],
   ['ui/Slider', <Slider label="Temperature" value={5} min={0} max={10} onChange={vi.fn()} />],
   ['StudyStage', <StudyStage lesson={sampleAvlLesson} />],
   ['StudyShape', <svg><StudyShape obj={sampleAvlLesson.beats[0].frames[0].objects[0]} style="clean" highlighted={false} appearing={false} reduced /></svg>],
@@ -342,6 +348,7 @@ describe('smoke — every exported component mounts', () => {
       'applyTheme', 'storedTheme', 'cycleTheme', 'setTheme',
       'STUDY_FONT', 'STUDY_MONO',
       'CODE_MOOD_LABEL', 'PREVIEW_SANDBOX', 'ARTIFACT_CSP',
+      'PEEK_OPEN_MS', 'PEEK_CLOSE_MS', 'ANSWER_TEXT', 'ANSWER_UNCLEAR',
     ]);
     const exported = Object.keys(barrel).filter(
       k => !NON_COMPONENTS.has(k) && /^[A-Z]/.test(k),
