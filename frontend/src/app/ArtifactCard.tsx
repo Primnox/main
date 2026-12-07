@@ -1,5 +1,6 @@
-import { Caption1, Body1Strong, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { OpenRegular } from '@fluentui/react-icons';
+import { Caption1, Body1Strong, makeStyles, mergeClasses, shorthands, tokens } from '@fluentui/react-components';
+import { ArrowRightRegular } from '@fluentui/react-icons';
+import { ArtifactThumb } from './ArtifactThumb';
 import { ACCENT, kindIcon, kindLabel } from './artifactMeta';
 
 const useStyles = makeStyles({
@@ -7,48 +8,51 @@ const useStyles = makeStyles({
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalM,
-    marginTop: tokens.spacingVerticalS,
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
-    borderRadius: tokens.borderRadiusLarge,
+    margin: `${tokens.spacingVerticalS} 0 ${tokens.spacingVerticalM}`,
+    padding: '6px',
+    paddingRight: tokens.spacingHorizontalM,
+    borderRadius: '16px',
     border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
-    borderLeft: `3px solid ${ACCENT}`,
     backgroundColor: tokens.colorNeutralBackground1,
     cursor: 'pointer',
     textAlign: 'left',
     width: '100%',
-    maxWidth: '420px',
-    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
+    maxWidth: '440px',
+    color: 'inherit',
+    font: 'inherit',
+    transitionProperty: 'border-color, background-color, transform, box-shadow',
+    transitionDuration: '180ms',
+    transitionTimingFunction: 'cubic-bezier(.2,.8,.2,1)',
+    ':hover': {
+      backgroundColor: tokens.colorNeutralBackground1Hover,
+      ...shorthands.borderColor(`color-mix(in srgb, ${ACCENT} 45%, ${tokens.colorNeutralStroke1})`),
+      transform: 'translateY(-1px)',
+      boxShadow: `0 10px 28px -14px color-mix(in srgb, ${ACCENT} 55%, transparent)`,
+    },
+    ':hover .pnx-artifact-go': { transform: 'translateX(3px)', color: ACCENT },
+    ':active': { transform: 'translateY(0)' },
     ':focus-visible': { outline: `2px solid ${ACCENT}`, outlineOffset: '2px' },
+    '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'border-color, background-color', ':hover': { transform: 'none' } },
   },
-  active: { backgroundColor: tokens.colorNeutralBackground1Selected },
-  icon: {
+  active: { ...shorthands.borderColor(ACCENT), backgroundColor: tokens.colorNeutralBackground1Selected },
+  text: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' },
+  title: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  meta: { display: 'flex', alignItems: 'center', gap: '6px', color: tokens.colorNeutralForeground3 },
+  kindIcon: { display: 'inline-grid', fontSize: '14px', color: ACCENT },
+  go: {
     flex: 'none',
     display: 'grid',
-    placeItems: 'center',
-    width: '36px',
-    height: '36px',
-    borderRadius: tokens.borderRadiusMedium,
-    fontSize: '20px',
-    color: ACCENT,
-    backgroundColor: `color-mix(in srgb, ${ACCENT} 14%, transparent)`,
-  },
-  text: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' },
-  title: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  meta: { color: tokens.colorNeutralForeground3 },
-  open: {
-    flex: 'none',
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalXS,
-    fontSize: tokens.fontSizeBase200,
-    color: ACCENT,
+    fontSize: '18px',
+    color: tokens.colorNeutralForeground3,
+    transitionProperty: 'transform, color',
+    transitionDuration: '180ms',
   },
 });
 
 /* The marker in the transcript where an artifact was made or changed: what it
  * is, its title and the version THIS turn left, and one press to open it in
- * the panel. The whole card is the button, so it is one tab stop and a large
- * target; "Open" is its visible label, not a second control. */
+ * the panel, with a live miniature of what it is. The whole card is the
+ * button, so it is one tab stop and a large target. */
 export function ArtifactCard({
   id,
   title,
@@ -79,18 +83,19 @@ export function ArtifactCard({
       aria-pressed={active}
       onClick={() => onOpen(id)}
     >
-      <span className={styles.icon} aria-hidden="true">
-        {kindIcon(kind)}
-      </span>
+      <ArtifactThumb id={id} kind={kind} version={version} title={title} width={88} height={60} />
       <span className={styles.text}>
         <Body1Strong className={styles.title}>{title}</Body1Strong>
         <Caption1 className={styles.meta}>
+          <span className={styles.kindIcon} aria-hidden="true">
+            {kindIcon(kind)}
+          </span>
           {kindLabel(kind, language)} · v{version}
           {latest && latest > version ? ` · latest is v${latest}` : ''}
         </Caption1>
       </span>
-      <span className={styles.open} aria-hidden="true">
-        <OpenRegular /> Open
+      <span className={mergeClasses('pnx-artifact-go', styles.go)} aria-hidden="true">
+        <ArrowRightRegular />
       </span>
     </button>
   );

@@ -82,7 +82,7 @@ describe('the card', () => {
     const open = vi.fn();
     ui(<ArtifactCard id="a" title="Sorter" kind="code" language="python" version={1} onOpen={open} />);
     const card = screen.getByRole('button', { name: /Sorter/ });
-    expect(card).toHaveTextContent('python · v1');
+    expect(card).toHaveTextContent('Python · v1');
     expect(card.tagName).toBe('BUTTON'); // Enter and Space come with it
   });
 });

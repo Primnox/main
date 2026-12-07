@@ -1,53 +1,73 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Body1Strong, Button, Caption1, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
+import { Body1Strong, Button, Caption1, Tooltip, makeStyles, shorthands, tokens } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, DeleteRegular, OpenRegular, SparkleRegular } from '@fluentui/react-icons';
 import { RailListSkeleton } from '@primnox/ui';
 import { api, errorText, type ArtifactRow } from '../lib/crs';
 import { ACCENT, kindIcon, kindLabel } from './artifactMeta';
 import { EmptyState } from './PageChrome';
+import { ArtifactThumb } from './ArtifactThumb';
 
 const useStyles = makeStyles({
-  list: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, marginTop: tokens.spacingVerticalM, listStyleType: 'none', padding: 0 },
-  row: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalM,
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
-    borderRadius: tokens.borderRadiusLarge,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+  grid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+    gap: tokens.spacingHorizontalL,
+    marginTop: tokens.spacingVerticalM,
+    listStyleType: 'none',
+    padding: 0,
+  },
+  tile: {
+    position: 'relative',
+    borderRadius: '16px',
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
     backgroundColor: tokens.colorNeutralBackground1,
-    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
+    transitionProperty: 'border-color, transform, box-shadow',
+    transitionDuration: '180ms',
+    transitionTimingFunction: 'cubic-bezier(.2,.8,.2,1)',
+    ':hover': {
+      ...shorthands.borderColor(`color-mix(in srgb, ${ACCENT} 45%, ${tokens.colorNeutralStroke1})`),
+      transform: 'translateY(-2px)',
+      boxShadow: `0 14px 32px -18px color-mix(in srgb, ${ACCENT} 60%, transparent)`,
+    },
+    ':hover .pnx-tile-actions, :focus-within .pnx-tile-actions': { opacity: 1 },
+    '@media (prefers-reduced-motion: reduce)': { ':hover': { transform: 'none' } },
   },
   open: {
-    flex: 1,
-    minWidth: 0,
     display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalM,
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+    width: '100%',
+    padding: '6px 6px 12px',
     textAlign: 'left',
     background: 'none',
     border: 'none',
-    padding: 0,
     cursor: 'pointer',
     color: 'inherit',
     font: 'inherit',
-    ':focus-visible': { outline: `2px solid ${ACCENT}`, outlineOffset: '3px', borderRadius: tokens.borderRadiusMedium },
+    borderRadius: '16px',
+    ':focus-visible': { outline: `2px solid ${ACCENT}`, outlineOffset: '2px' },
   },
-  icon: {
-    flex: 'none',
-    display: 'grid',
-    placeItems: 'center',
-    width: '36px',
-    height: '36px',
-    borderRadius: tokens.borderRadiusMedium,
-    fontSize: '20px',
-    color: ACCENT,
-    backgroundColor: `color-mix(in srgb, ${ACCENT} 14%, transparent)`,
-  },
-  text: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' },
+  thumb: { width: '100% !important' },
+  text: { display: 'flex', flexDirection: 'column', gap: '2px', padding: `0 ${tokens.spacingHorizontalS}`, minWidth: 0 },
   title: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  meta: { color: tokens.colorNeutralForeground3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  actions: { display: 'flex', gap: tokens.spacingHorizontalXXS, flex: 'none' },
+  meta: { display: 'flex', alignItems: 'center', gap: '6px', color: tokens.colorNeutralForeground3, overflow: 'hidden', whiteSpace: 'nowrap' },
+  metaText: { overflow: 'hidden', textOverflow: 'ellipsis' },
+  kindIcon: { display: 'inline-grid', fontSize: '14px', color: ACCENT, flex: 'none' },
+  actions: {
+    position: 'absolute',
+    top: '12px',
+    right: '12px',
+    display: 'flex',
+    gap: '2px',
+    padding: '2px',
+    borderRadius: '10px',
+    backgroundColor: `color-mix(in srgb, ${tokens.colorNeutralBackground2} 88%, transparent)`,
+    backdropFilter: 'blur(8px)',
+    opacity: 0,
+    transitionProperty: 'opacity',
+    transitionDuration: '150ms',
+    '@media (hover: none)': { opacity: 1 },
+  },
   error: { marginTop: tokens.spacingVerticalM },
 });
 
@@ -120,22 +140,25 @@ export function ArtifactsList({
           </EmptyState>
         )
       ) : (
-        <ul className={`pnx-stagger ${styles.list}`} aria-label="Artifacts">
+        <ul className={`pnx-stagger ${styles.grid}`} aria-label="Artifacts">
           {shown.map((a) => (
-            <li key={a.id} className={styles.row}>
+            <li key={a.id} className={styles.tile}>
               <button type="button" className={styles.open} onClick={() => onOpen(a)} aria-label={`Open ${a.title}`}>
-                <span className={styles.icon} aria-hidden="true">
-                  {kindIcon(a.kind)}
-                </span>
+                <ArtifactThumb id={a.id} kind={a.kind} title={a.title} width={260} height={150} className={styles.thumb} />
                 <span className={styles.text}>
                   <Body1Strong className={styles.title}>{a.title}</Body1Strong>
                   <Caption1 className={styles.meta}>
-                    {kindLabel(a.kind, a.language)} · v{a.current_version}
-                    {a.conversation_title ? ` · ${a.conversation_title}` : ''} · {dateFormat.format(new Date(a.updated_at))}
+                    <span className={styles.kindIcon} aria-hidden="true">
+                      {kindIcon(a.kind)}
+                    </span>
+                    <span className={styles.metaText}>
+                      {kindLabel(a.kind, a.language)} · v{a.current_version}
+                      {a.conversation_title ? ` · ${a.conversation_title}` : ''} · {dateFormat.format(new Date(a.updated_at))}
+                    </span>
                   </Caption1>
                 </span>
               </button>
-              <div className={styles.actions}>
+              <div className={`pnx-tile-actions ${styles.actions}`}>
                 <Tooltip content="Open in its chat" relationship="label">
                   <Button appearance="subtle" size="small" icon={<OpenRegular />} onClick={() => onOpen(a)} aria-label={`Open ${a.title} in its chat`} />
                 </Tooltip>

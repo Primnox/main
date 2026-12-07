@@ -1,0 +1,190 @@
+import { useEffect, useMemo, useState } from 'react';
+import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
+import { PREVIEW_SANDBOX, svgDataUrl, withArtifactCsp } from '@primnox/ui';
+import { api } from '../lib/crs';
+import { kindIcon } from './artifactMeta';
+
+/* A miniature of an artifact: what it actually looks like, not an icon.
+ *
+ *   html      the page itself, drawn at desktop width and scaled down, in the
+ *             same sealed frame as the panel (ArtifactFrame's CSP and sandbox)
+ *   svg       the image
+ *   code      its first lines, in the code font
+ *   markdown  its first heading and lines, set like a page
+ *   mermaid   its kind's icon on a grid, since drawing a diagram per card is
+ *             far heavier than a glance needs
+ *
+ * The text is read once per artifact version and kept for the session, so a
+ * long transcript or the Library grid doesn't fetch the same thing twice.
+ * Anything that fails to load falls back to the kind's icon: a thumbnail is
+ * decoration, never an error. */
+
+const cache = new Map<string, Promise<string>>();
+
+function contentOf(id: string, version?: number): Promise<string> {
+  const key = `${id}@${version ?? 'latest'}`;
+  let p = cache.get(key);
+  if (!p) {
+    p = api.artifact(id, version).then((a) => a.content ?? '');
+    p.catch(() => cache.delete(key));
+    cache.set(key, p);
+  }
+  return p;
+}
+
+/* The page is laid out at this width, then scaled to the thumbnail's. */
+const PAGE_W = 960;
+
+const useStyles = makeStyles({
+  root: {
+    position: 'relative',
+    overflow: 'hidden',
+    flex: 'none',
+    borderRadius: '10px',
+    backgroundColor: tokens.colorNeutralBackground3,
+    boxShadow: `inset 0 0 0 1px ${tokens.colorNeutralStroke1}`,
+    isolation: 'isolate',
+  },
+  /* A soft fade at the bottom, so cut-off text reads as "more below". */
+  fade: {
+    '::after': {
+      content: '""',
+      position: 'absolute',
+      inset: 'auto 0 0 0',
+      height: '40%',
+      background: `linear-gradient(transparent, ${tokens.colorNeutralBackground3})`,
+      pointerEvents: 'none',
+    },
+  },
+  frame: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    border: 0,
+    transformOrigin: '0 0',
+    pointerEvents: 'none',
+    background: '#fff',
+  },
+  img: { position: 'absolute', inset: '8%', width: '84%', height: '84%', objectFit: 'contain' },
+  text: {
+    position: 'absolute',
+    inset: 0,
+    padding: '8px 10px',
+    margin: 0,
+    overflow: 'hidden',
+    whiteSpace: 'pre',
+    color: tokens.colorNeutralForeground3,
+    fontSize: '7px',
+    lineHeight: '10px',
+  },
+  code: { fontFamily: tokens.fontFamilyMonospace },
+  doc: { whiteSpace: 'pre-wrap', fontFamily: tokens.fontFamilyBase },
+  docTitle: { display: 'block', color: tokens.colorNeutralForeground1, fontSize: '9px', lineHeight: '13px', fontWeight: 600, marginBottom: '3px' },
+  icon: {
+    position: 'absolute',
+    inset: 0,
+    display: 'grid',
+    placeItems: 'center',
+    color: 'var(--pnx-main, #8e95e1)',
+    fontSize: '22px',
+    backgroundImage: `radial-gradient(color-mix(in srgb, var(--pnx-main, #8e95e1) 22%, transparent) 1px, transparent 1px)`,
+    backgroundSize: '9px 9px',
+  },
+  shimmer: {
+    position: 'absolute',
+    inset: 0,
+    backgroundImage: `linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--pnx-main, #8e95e1) 12%, transparent) 50%, transparent 70%)`,
+    backgroundSize: '200% 100%',
+    animationName: { from: { backgroundPosition: '150% 0' }, to: { backgroundPosition: '-50% 0' } },
+    animationDuration: '1.4s',
+    animationIterationCount: 'infinite',
+    '@media (prefers-reduced-motion: reduce)': { animationName: 'none' },
+  },
+});
+
+export function ArtifactThumb({
+  id,
+  kind,
+  version,
+  title,
+  width,
+  height,
+  className,
+}: {
+  id: string;
+  kind: string;
+  version?: number;
+  title: string;
+  width: number;
+  height: number;
+  className?: string;
+}) {
+  const styles = useStyles();
+  const [content, setContent] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    setContent(null);
+    setFailed(false);
+    if (kind === 'mermaid') return;
+    contentOf(id, version)
+      .then((c) => live && setContent(c))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [id, version, kind]);
+
+  const doc = useMemo(() => (kind === 'html' && content ? withArtifactCsp(content) : ''), [kind, content]);
+  const scale = width / PAGE_W;
+
+  let body: JSX.Element;
+  let fade = false;
+  if (kind === 'mermaid' || failed || (content !== null && !content.trim())) {
+    body = <span className={styles.icon}>{kindIcon(kind)}</span>;
+  } else if (content === null) {
+    body = <span className={styles.shimmer} />;
+  } else if (kind === 'html') {
+    body = (
+      <iframe
+        title={`Preview of ${title}`}
+        srcDoc={doc}
+        sandbox={PREVIEW_SANDBOX}
+        referrerPolicy="no-referrer"
+        loading="lazy"
+        tabIndex={-1}
+        aria-hidden="true"
+        className={styles.frame}
+        style={{ width: PAGE_W, height: height / scale, transform: `scale(${scale})` }}
+      />
+    );
+  } else if (kind === 'svg') {
+    body = <img src={svgDataUrl(content)} alt="" className={styles.img} />;
+  } else if (kind === 'markdown') {
+    const lines = content.split('\n');
+    const head = lines.find((l) => /^#{1,3}\s/.test(l));
+    const rest = lines
+      .filter((l) => l !== head)
+      .map((l) => l.replace(/^#{1,6}\s+|^>\s?|[*_`]/g, '').replace(/^\s*[-*]\s+/, '• '))
+      .filter((l) => l.trim())
+      .slice(0, 10)
+      .join('\n');
+    body = (
+      <span className={mergeClasses(styles.text, styles.doc)}>
+        {head && <span className={styles.docTitle}>{head.replace(/^#+\s*/, '')}</span>}
+        {rest}
+      </span>
+    );
+    fade = true;
+  } else {
+    body = <pre className={mergeClasses(styles.text, styles.code)}>{content.split('\n').slice(0, 14).join('\n')}</pre>;
+    fade = true;
+  }
+
+  return (
+    <span className={mergeClasses(styles.root, fade && styles.fade, className)} style={{ width, height }} aria-hidden="true">
+      {body}
+    </span>
+  );
+}

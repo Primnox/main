@@ -36,8 +36,22 @@ export function kindIcon(kind: string) {
   }
 }
 
+/* Languages as people write them, not as a model tags a code fence. */
+const LANGUAGE_LABEL: Record<string, string> = {
+  python: 'Python', py: 'Python', javascript: 'JavaScript', js: 'JavaScript', typescript: 'TypeScript',
+  ts: 'TypeScript', tsx: 'TSX', jsx: 'JSX', csharp: 'C#', 'c#': 'C#', cpp: 'C++', 'c++': 'C++', c: 'C',
+  html: 'HTML', css: 'CSS', json: 'JSON', yaml: 'YAML', yml: 'YAML', toml: 'TOML', sql: 'SQL', xml: 'XML',
+  bash: 'Bash', sh: 'Shell', shell: 'Shell', powershell: 'PowerShell', php: 'PHP', go: 'Go', rust: 'Rust',
+  ruby: 'Ruby', swift: 'Swift', kotlin: 'Kotlin', java: 'Java', lua: 'Lua', r: 'R',
+};
+
+export function languageLabel(language: string): string {
+  const key = language.trim().toLowerCase();
+  return LANGUAGE_LABEL[key] ?? (key ? key[0].toUpperCase() + key.slice(1) : 'Code');
+}
+
 export function kindLabel(kind: string, language?: string | null): string {
-  if (kind === 'code' && language) return language;
+  if (kind === 'code' && language) return languageLabel(language);
   return KIND_LABEL[kind as ArtifactKind] ?? kind;
 }
 

@@ -10,6 +10,7 @@ import {
   TabList,
   Tooltip,
   makeStyles,
+  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
 import {
@@ -36,15 +37,23 @@ const useStyles = makeStyles({
     flexDirection: 'column',
     minWidth: 0,
     maxWidth: '100%',
-    borderLeft: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
     backgroundColor: tokens.colorNeutralBackground2,
     position: 'relative',
+  },
+  /* Beside the chat it floats like the rail: its own card, inset from the
+     window, rather than a strip ruled off the page. */
+  floating: {
+    margin: '8px 8px 8px 0',
+    borderRadius: '18px',
+    border: '1px solid var(--pnx-edge, rgba(255,255,255,.055))',
+    overflow: 'hidden',
+    boxShadow: 'var(--pnx-lit)',
   },
   header: {
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalS,
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalM} ${tokens.spacingVerticalXS}`,
   },
   headerIcon: { color: ACCENT, fontSize: '18px', display: 'grid', flex: 'none' },
   title: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
@@ -198,7 +207,7 @@ export function ArtifactPanel({
 
   return (
     <aside
-      className={styles.root}
+      className={mergeClasses(styles.root, resizable && styles.floating)}
       aria-label={loaded ? `Artifact: ${loaded.title}` : 'Artifact'}
       style={resizable ? { width: pane.width, maxWidth: '60%' } : { width: '100%' }}
       onKeyDown={(e) => {
@@ -269,6 +278,7 @@ export function ArtifactPanel({
             </Tooltip>
           </div>
 
+          {latest > 1 && (
           <div className={styles.versions} role="group" aria-label="Versions">
             <Tooltip content="Previous version" relationship="label">
               <Button
@@ -294,7 +304,7 @@ export function ArtifactPanel({
               />
             </Tooltip>
             <span className={styles.grow} />
-            {loaded.summary && <Caption1 className={styles.hint}>{loaded.summary}</Caption1>}
+            {loaded.summary && loaded.summary !== 'created' && <Caption1 className={styles.hint}>{loaded.summary}</Caption1>}
             {!atLatest && (
               <Button
                 size="small"
@@ -307,6 +317,7 @@ export function ArtifactPanel({
               </Button>
             )}
           </div>
+          )}
 
           <div className={styles.body} key={`${loaded.id}-${shown}-${view}`}>
             <div className={`pnx-reply-in ${styles.inner}`}>
