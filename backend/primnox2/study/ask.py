@@ -79,6 +79,10 @@ def describe(engine: str | None, state: dict | None, obj: dict) -> str:
     """One line of facts about a drawn object, from the engine state at the
     learner's step. Library items are described by their own text."""
     oid, text = obj["id"], obj.get("text") or ""
+    if obj.get("shape") == "sketch":
+        words = " ".join(w.get("text", "") for w in (obj.get("sketch") or {}).get("words") or [])
+        return (f"{oid}: a hand drawing of {text or 'something'}"
+                + (f", lettered “{words}”." if words else "."))
     if obj.get("kind") == "library" or oid == "ellipsis":
         return f"{oid}: a note on the board that says “{text}”." if oid != "ellipsis" \
             else "ellipsis: stands for array cells hidden to save space."

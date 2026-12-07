@@ -16,7 +16,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from typing import Callable
 
-from . import engines, plan_schema, shapes
+from . import engines, plan_schema, shapes, sketch
 from .engines import EngineError, Step
 
 DEFAULT_MAX_WORDS = 40
@@ -157,8 +157,8 @@ def _check_steps(plan: plan_schema.Plan, report: Report) -> None:
                     severity="warning"))
 
 
-MAX_SKETCHES_PER_BEAT = 4
-MAX_SKETCHES = 12
+MAX_SKETCHES_PER_BEAT = sketch.MAX_PER_BEAT
+MAX_SKETCHES = sketch.MAX_ON_BOARD
 
 
 def _check_sketch(item, n: int, add) -> None:

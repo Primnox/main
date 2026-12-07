@@ -41,6 +41,9 @@ class Limits:
     # 849 to 1,016 without it.
     outline_tokens_with_sources: int = 1600
     beat_tokens: int = 500
+    # A beat that draws freehand sends strokes: a dozen strokes and a few
+    # words run to roughly 800 tokens of JSON.
+    sketch_beat_tokens: int = 1800
 
     @classmethod
     def from_tunables(cls) -> "Limits":
@@ -172,10 +175,12 @@ def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
             title=plan["title"], level=level, brief=brief,
             goal=goal, steps=steps_text,
             drawn=_drawn_ids(plan, report, i), sources=sources, max_words=limits.max_words,
-            can_draw=can_draw, earlier=[b["say"] for b in plan["beats"][:i]], computed=name == "maths")
+            can_draw=can_draw, earlier=[b["say"] for b in plan["beats"][:i]], computed=name == "maths",
+            sketching=name is None)
         accepted = False
         for attempt in range(limits.repair_rounds + 1):
-            res = call(msgs, prompts.NARRATION_SCHEMA, max_tokens=limits.beat_tokens, **call_kw)
+            res = call(msgs, prompts.NARRATION_SCHEMA,
+                       max_tokens=limits.sketch_beat_tokens if name is None else limits.beat_tokens, **call_kw)
             if not res.ok:
                 result.failures.append(f"Beat {i + 1}: {res.error}")
                 break
