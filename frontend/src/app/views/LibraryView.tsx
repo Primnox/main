@@ -252,6 +252,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
             if (chosen.length) upload(chosen);
           }}
         />
+        {filter !== 'Artifacts' && (<>
         <Tooltip content="Re-read Word, Excel and PowerPoint files uploaded before their text could be extracted" relationship="description">
           <Button appearance="subtle" className={busyButtonClass('long', reprocessing)} icon={<ArrowClockwiseRegular />} disabled={reprocessing} onClick={reprocess}>
             Re-read old files
@@ -266,6 +267,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
           {uploading && <BusyFill />}
           {uploading ? 'Uploading' : 'Upload'}
         </Button>
+        </>)}
     </>
   );
 
