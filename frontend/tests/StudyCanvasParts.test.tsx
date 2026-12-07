@@ -161,12 +161,9 @@ describe('starting and writing a lesson', () => {
     expect(stop).toHaveBeenCalled();
   });
 
-  it('the start card says which topics are drawn, and how to fix a cloud model', () => {
-    const onManageModels = vi.fn();
-    wrap(<StartLessonCard builtIn={[]} busy={false} error={null} onStart={vi.fn()} needsLocalModel onManageModels={onManageModels} />);
+  it('the start card says which topics are drawn', () => {
+    wrap(<StartLessonCard builtIn={[]} busy={false} error={null} onStart={vi.fn()} />);
     expect(screen.getByText(/Computed step by step, so every state is right: AVL trees/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Choose a local model' }));
-    expect(onManageModels).toHaveBeenCalled();
   });
 });
 

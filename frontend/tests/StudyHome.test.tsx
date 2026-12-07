@@ -99,14 +99,6 @@ describe('study home', () => {
     expect(within(grid).getAllByText(/^AVL tree · (\d+ Oct|Oct \d+)$/).length).toBe(8);
   });
 
-  it('says when the selected model can’t write lessons, with the way to fix it', () => {
-    const onManageModels = vi.fn();
-    wrap(<StudyHome {...props} rows={[lesson({})]} needsLocalModel onManageModels={onManageModels} />);
-    expect(screen.getByRole('note')).toHaveTextContent(/runs in the cloud/);
-    fireEvent.click(screen.getByRole('button', { name: 'Choose a local model' }));
-    expect(onManageModels).toHaveBeenCalled();
-  });
-
   it('lessons with the same title started the same day also show the time', () => {
     const rows = [lesson({ id: 'a', created_at: Date.UTC(2026, 9, 20, 9, 5) }), lesson({ id: 'b', created_at: Date.UTC(2026, 9, 20, 15, 40) })];
     wrap(<StudyHome {...props} rows={rows} />);

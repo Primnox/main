@@ -21,7 +21,7 @@ import { Dismiss16Regular, Square16Regular, SquareMultiple16Regular, Subtract16R
  * import evaluates in the browser too, and `getCurrentWindow()` throws
  * outside a real Tauri webview.
  */
-const IN_TAURI = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+const inTauri = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
 async function appWindow() {
   const { getCurrentWindow } = await import('@tauri-apps/api/window');
@@ -100,7 +100,7 @@ export function FluentTitleBar({
   const [maximized, setMaximized] = useState(false);
 
   useEffect(() => {
-    if (!IN_TAURI) return;
+    if (!inTauri()) return;
     let stop: (() => void) | undefined;
     let cancelled = false;
 
@@ -113,7 +113,10 @@ export function FluentTitleBar({
       const unlisten = await win.onResized(sync);
       if (cancelled) unlisten();
       else stop = unlisten;
-    })();
+    })().catch(() => {
+      /* No window to ask (a test's stand-in shell): the button keeps its
+         "Maximise" state, which is right for a fresh window. */
+    });
 
     return () => {
       cancelled = true;
@@ -121,7 +124,7 @@ export function FluentTitleBar({
     };
   }, []);
 
-  if (!IN_TAURI) return null;
+  if (!inTauri()) return null;
 
   return (
     <header data-tauri-drag-region className={styles.bar}>
