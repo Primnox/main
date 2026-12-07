@@ -155,10 +155,10 @@ export function TopBar({
           Home: a "New Chat" title over an empty page was clutter. */}
       {!home && <Menu>
         <MenuTrigger disableButtonEnhancement>
-          <Tooltip content={title || 'New Chat'} positioning="below-start" {...titleTip.tooltipProps}>
+          <Tooltip content={title && title !== 'New Chat' ? title : 'New chat'} positioning="below-start" {...titleTip.tooltipProps}>
             <Button appearance="subtle" icon={<ChevronDown20Regular />} iconPosition="after" className={styles.title}>
               <span ref={titleTip.ref} className={styles.titleText}>
-                {title || 'New Chat'}
+                {title && title !== 'New Chat' ? title : 'New chat'}
               </span>
             </Button>
           </Tooltip>
@@ -233,7 +233,7 @@ export function TopBar({
             <DialogBody>
               <DialogTitle>Delete this chat?</DialogTitle>
               <DialogContent className={styles.dialogText}>
-                “{title || 'New Chat'}” and its messages are deleted permanently. Files it produced stay in the Library.
+                “{title && title !== 'New Chat' ? title : 'New chat'}” and its messages are deleted permanently. Files it produced stay in the Library.
               </DialogContent>
               <DialogActions>
                 <Button appearance="secondary" onClick={() => setConfirmDelete(false)}>

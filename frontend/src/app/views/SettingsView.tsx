@@ -159,7 +159,17 @@ const useStyles = makeStyles({
     overflow: 'hidden',
   },
   toolbar: { display: 'flex', gap: tokens.spacingHorizontalM, alignItems: 'center', margin: `${tokens.spacingVerticalM} 0` },
-  about: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, alignItems: 'flex-start' },
+  /* About is the one page that is just the brand: the mark draws itself in,
+     centred, with the name and version under it. */
+  about: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+    alignItems: 'center',
+    textAlign: 'center',
+    padding: `${tokens.spacingVerticalXXXL} 0`,
+  },
+  aboutMark: { marginBottom: tokens.spacingVerticalM, color: tokens.colorNeutralForeground1 },
   credit: { color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalL },
   find: { position: 'relative', marginTop: tokens.spacingVerticalM, marginBottom: tokens.spacingVerticalXS },
   findNarrow: { margin: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL} 0`, flex: 'none' },
@@ -627,7 +637,9 @@ export function SettingsView({
 
           {tab === 'About' && (
             <div className={styles.about}>
-              <PrimnoxMark size={32} />
+              <span className={styles.aboutMark}>
+                <PrimnoxMark size={72} intro />
+              </span>
               <Title1>Primnox</Title1>
               <Text className={s.sub}>Think. Create. Explore.</Text>
               <Caption1 className={s.sub}>

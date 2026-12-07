@@ -45,7 +45,8 @@ const useStyles = makeStyles({
     padding: `${tokens.spacingVerticalXXXL} ${tokens.spacingHorizontalXL}`,
     marginTop: tokens.spacingVerticalXL,
     borderRadius: tokens.borderRadiusXLarge,
-    border: `${tokens.strokeWidthThin} dashed ${tokens.colorNeutralStroke1}`,
+    /* No outline: a dashed box around "nothing here" read as a wireframe. The
+       icon, words and one action carry it on the page itself. */
   },
   emptyCompact: { padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalL}`, border: 'none', marginTop: 0 },
   emptyIcon: {

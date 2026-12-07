@@ -43,6 +43,11 @@ import { ArchivedChatsDialog } from './ArchivedChatsDialog';
 import { NameDialog } from './NameDialog';
 import { OverflowText } from './OverflowTooltip';
 
+/* The backend names an untitled chat "New Chat" and retitles it from its
+   first message (chat/turns.py DEFAULT_TITLE), so that value is a marker and
+   stays as it is. It reads like every other label in the app: sentence case. */
+export const shownTitle = (title: string) => (title === 'New Chat' ? 'New chat' : title);
+
 const useStyles = makeStyles({
   /* No horizontal padding of its own: the drawer body already insets its
      children, and adding more pushed these rows' icons out of line with the
@@ -416,8 +421,8 @@ function ConvoList({
           {/* A composite List is a grid, and a grid row holds cells. Without
               them Fluent logged a warning per row on every render (82+) and a
               screen reader heard rows with nothing in them. */}
-          <OverflowText role="gridcell" className={styles.convoTitle} dir="auto" text={c.title} positioning={ROW_TIP} suppressed={menuAt?.id === c.id}>
-            {c.incognito ? <EyeOffRegular fontSize={12} /> : null} {c.title}
+          <OverflowText role="gridcell" className={styles.convoTitle} dir="auto" text={shownTitle(c.title)} positioning={ROW_TIP} suppressed={menuAt?.id === c.id}>
+            {c.incognito ? <EyeOffRegular fontSize={12} /> : null} {shownTitle(c.title)}
           </OverflowText>
           <span role="gridcell" className={styles.convoCell}>
             <RowMenu

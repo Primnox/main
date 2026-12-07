@@ -239,7 +239,10 @@ const useStyles = makeStyles({
      greeting as the page's main object rather than docked at the bottom. */
   composerWrapHome: { padding: 0 },
   composerHome: {
-    maxWidth: 'none',
+    /* Larger than the docked composer, but not the page's full width: it is
+       the same box you keep typing in, so sending doesn't snap it to a third
+       of its size. */
+    maxWidth: '760px',
     minHeight: '140px',
     gap: tokens.spacingVerticalM,
     padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalL} ${tokens.spacingVerticalL}`,
