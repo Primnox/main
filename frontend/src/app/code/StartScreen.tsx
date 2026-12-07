@@ -146,7 +146,9 @@ const useStyles = makeStyles({
     gap: tokens.spacingHorizontalM,
     padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalL}`,
     borderRadius: tokens.borderRadiusLarge,
-    border: `${tokens.strokeWidthThin} dashed ${tokens.colorNeutralStroke1}`,
+    /* A quiet card, as the other empty states have: a dashed box around
+       "nothing here" read as a wireframe. */
+    backgroundColor: tokens.colorNeutralBackground2,
     color: tokens.colorNeutralForeground3,
   },
 });
