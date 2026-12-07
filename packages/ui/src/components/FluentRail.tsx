@@ -23,10 +23,12 @@ import {
   Book24Regular,
   BrainCircuit24Filled,
   BrainCircuit24Regular,
+  Chat20Filled,
+  Chat20Regular,
   ChatAdd24Regular,
   ChevronDown20Regular,
-  Code24Filled,
-  Code24Regular,
+  Code20Filled,
+  Code20Regular,
   PanelLeftContract20Regular,
   PanelLeftExpand20Regular,
   KeyboardRegular,
@@ -55,9 +57,17 @@ import { PrimnoxMark } from './PrimnoxMark';
  */
 const Book = bundleIcon(Book24Filled, Book24Regular);
 const BrainCircuit = bundleIcon(BrainCircuit24Filled, BrainCircuit24Regular);
-const Code = bundleIcon(Code24Filled, Code24Regular);
+const ChatMode = bundleIcon(Chat20Filled, Chat20Regular);
+const CodeMode = bundleIcon(Code20Filled, Code20Regular);
 
 export type RailView = 'chats' | 'code' | 'projects' | 'study' | 'memory' | 'notes' | 'calendar' | 'library';
+
+/* The sidebar has two modes, Chat and Code, chosen by the switch in its header
+ * (not by a place in the list): the list below it is that mode's own. */
+const MODES: { view: 'chats' | 'code'; label: string; icon: React.ReactElement }[] = [
+  { view: 'chats', label: 'Chat', icon: <ChatMode /> },
+  { view: 'code', label: 'Code', icon: <CodeMode /> },
+];
 
 /* Two places, no headings. Seven destinations under two headings was most
  * of the rail and pushed the chats down; the user cut it (2026-11-25). Study
@@ -65,7 +75,6 @@ export type RailView = 'chats' | 'code' | 'projects' | 'study' | 'memory' | 'not
  * projects, the calendar and lessons — is one Library with tabs. Memory is in
  * the account menu, next to Settings. */
 const PLACES: { view: RailView; label: string; icon: React.ReactElement }[] = [
-  { view: 'code', label: 'Code', icon: <Code /> },
   { view: 'library', label: 'Library', icon: <Book /> },
 ];
 
@@ -114,6 +123,39 @@ const useStyles = makeStyles({
     // The mark's tall panel is drawn in the text colour (PrimnoxMark).
     color: tokens.colorNeutralForeground1,
     padding: `${tokens.spacingVerticalXL} ${tokens.spacingHorizontalM} ${tokens.spacingVerticalL} ${tokens.spacingHorizontalL}`,
+  },
+  headerWrap: { flexWrap: 'wrap', rowGap: tokens.spacingVerticalM },
+  /* The Chat / Code switch: one pill, two equal segments. The mode you are in
+     is lilac-tinted; the rest is quiet. */
+  modeSwitch: {
+    display: 'flex',
+    flexBasis: '100%',
+    gap: '2px',
+    padding: '2px',
+    borderRadius: tokens.borderRadiusLarge,
+    backgroundColor: tokens.colorNeutralBackground3,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+  },
+  modeSwitchCollapsed: { flexDirection: 'column', flexBasis: 'auto', alignItems: 'center', padding: 0, border: 'none', backgroundColor: 'transparent' },
+  mode: {
+    flex: 1,
+    minWidth: 0,
+    height: '30px',
+    gap: tokens.spacingHorizontalS,
+    borderRadius: tokens.borderRadiusMedium,
+    fontSize: tokens.fontSizeBase300,
+    fontWeight: tokens.fontWeightRegular,
+    color: tokens.colorNeutralForeground2,
+    '& .fui-Button__icon svg': { width: '18px', height: '18px' },
+  },
+  modeOn: {
+    backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 22%, transparent)',
+    color: tokens.colorNeutralForeground1,
+    ':hover': { backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 30%, transparent)' },
+    '& .fui-Button__icon': { color: 'var(--pnx-main, #8e95e1)' },
+    transitionProperty: 'background-color',
+    transitionDuration: '160ms',
+    '@media (prefers-reduced-motion: reduce)': { transitionDuration: '0ms' },
   },
   headerCollapsed: { flexDirection: 'column', padding: `${tokens.spacingVerticalXL} 0 ${tokens.spacingVerticalXS}` },
   /* The reference sets the name as a letter-spaced wordmark, not as a label. */
@@ -242,6 +284,7 @@ export function FluentRail({
   activeView,
   onNavigate,
   onNewChat,
+  onNewSession,
   onSearch,
   accountName,
   connected,
@@ -256,6 +299,8 @@ export function FluentRail({
   activeView: RailView;
   onNavigate: (view: RailView) => void;
   onNewChat: () => void;
+  /** New session, used instead of onNewChat while in Code. */
+  onNewSession?: () => void;
   onSearch?: () => void;
   accountName?: string;
   connected: boolean;
@@ -276,22 +321,89 @@ export function FluentRail({
   // An account with neither name nor email (and the dev guest) gave '' here,
   // which drew a nameless row and announced " — account menu".
   const name = accountName || 'Account';
+  const mode: 'chats' | 'code' = activeView === 'code' ? 'code' : 'chats';
+  const newLabel = mode === 'code' && onNewSession ? 'New session' : 'New chat';
+  const onNew = mode === 'code' && onNewSession ? onNewSession : onNewChat;
+
+  /* A radio group: one stop for Tab (the mode you are in), arrows move
+     between the two and choose as they go, Home/End jump. */
+  const modeButtons = useRef<Partial<Record<'chats' | 'code', HTMLElement | null>>>({});
+  const onModeKey = (e: React.KeyboardEvent) => {
+    const keys: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    let next: number | undefined;
+    const at = MODES.findIndex((m) => m.view === mode);
+    if (e.key in keys) next = (at + keys[e.key] + MODES.length) % MODES.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = MODES.length - 1;
+    if (next === undefined) return;
+    e.preventDefault();
+    const to = MODES[next].view;
+    if (to !== mode) onNavigate(to);
+    modeButtons.current[to]?.focus();
+  };
+
+  const modeSwitch = (compact: boolean) => (
+    <div
+      role="radiogroup"
+      aria-label="Mode"
+      onKeyDown={onModeKey}
+      className={mergeClasses('pnx-mode-switch', styles.modeSwitch, compact && styles.modeSwitchCollapsed)}
+    >
+      {MODES.map((m) => (
+        <Tooltip key={m.view} content={m.label} relationship="label">
+          <Button
+            ref={(el) => {
+              modeButtons.current[m.view] = el;
+            }}
+            appearance="subtle"
+            size={compact ? 'large' : 'medium'}
+            className={mergeClasses('pnx-mode', styles.mode, mode === m.view && styles.modeOn)}
+            icon={m.icon}
+            role="radio"
+            aria-checked={mode === m.view}
+            tabIndex={mode === m.view ? 0 : -1}
+            onClick={() => mode !== m.view && onNavigate(m.view)}
+            data-mode={m.view}
+          >
+            {compact ? undefined : m.label}
+          </Button>
+        </Tooltip>
+      ))}
+    </div>
+  );
 
   const [peek, setPeek] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const clear = () => window.clearTimeout(timer.current);
-  const peekSoon = () => {
-    clear();
-    timer.current = window.setTimeout(() => setPeek(true), PEEK_OPEN_MS);
-  };
-  const unpeekSoon = () => {
-    clear();
-    timer.current = window.setTimeout(() => setPeek(false), PEEK_CLOSE_MS);
-  };
+  /* Native mouseenter/leave, not React's onMouseEnter/Leave: React follows
+     its own tree, and Code's session list is a portal into this sidebar, so
+     moving onto it read as leaving the strip and tucked the peek away. */
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const peekSoon = () => {
+      clear();
+      timer.current = window.setTimeout(() => setPeek(true), PEEK_OPEN_MS);
+    };
+    const unpeekSoon = () => {
+      clear();
+      timer.current = window.setTimeout(() => setPeek(false), PEEK_CLOSE_MS);
+    };
+    el.addEventListener('mouseenter', peekSoon);
+    el.addEventListener('mouseleave', unpeekSoon);
+    return () => {
+      el.removeEventListener('mouseenter', peekSoon);
+      el.removeEventListener('mouseleave', unpeekSoon);
+    };
+  }, [collapsed]);
   useEffect(() => clear, []);
   // Going somewhere from the peek (a place, a chat) puts it away; so does
   // the rail opening for good.
-  useEffect(() => setPeek(false), [activeView, collapsed]);
+  // Switching between Chat and Code is not going somewhere else: the peek stays
+  // and shows the other list.
+  const peekPlace = railValue(activeView) === 'chats' || activeView === 'code' ? 'mode' : activeView;
+  useEffect(() => setPeek(false), [peekPlace, collapsed]);
   // Esc puts it away wherever focus is: it opens on hover, not on focus.
   useEffect(() => {
     if (!peek) return;
@@ -342,12 +454,13 @@ export function FluentRail({
         <NavDrawerHeader className={mergeClasses(styles.header, styles.headerCollapsed)}>
           <PrimnoxMark size={26} />
           {headerActions}
+          {modeSwitch(true)}
         </NavDrawerHeader>
         <NavDrawerBody>
           <LiquidSelection selector={SELECTED} watch={activeView} />
           <div className={styles.collapsedActions}>
-            <Tooltip content={`New chat (${KEYS.newChat})`} relationship="description">
-              <Button appearance="subtle" size="large" className="pnx-ripple" icon={<ChatAdd24Regular />} onClick={onNewChat} aria-label="New chat" aria-keyshortcuts={KEYS.aria.newChat} />
+            <Tooltip content={`${newLabel} (${KEYS.newChat})`} relationship="description">
+              <Button appearance="subtle" size="large" className="pnx-ripple" icon={<ChatAdd24Regular />} onClick={onNew} aria-label={newLabel} aria-keyshortcuts={KEYS.aria.newChat} />
             </Tooltip>
             {onSearch && (
               <Tooltip content={`Search (${KEYS.search})`} relationship="description">
@@ -384,8 +497,7 @@ export function FluentRail({
       <div
         className={styles.peekHost}
         data-testid="rail-strip"
-        onMouseEnter={peekSoon}
-        onMouseLeave={unpeekSoon}
+        ref={host}
       >
         {strip}
         {peek && (
@@ -408,7 +520,7 @@ export function FluentRail({
       selectedValue={railValue(activeView)}
       onNavItemSelect={(_, data) => onNavigate(data.value as RailView)}
     >
-      <NavDrawerHeader className={styles.header}>
+      <NavDrawerHeader className={mergeClasses(styles.header, styles.headerWrap)}>
         <PrimnoxMark size={30} />
         <span className={styles.wordmark}>Primnox</span>
         {headerActions}
@@ -430,6 +542,7 @@ export function FluentRail({
               <Button appearance="subtle" icon={<PanelLeftContract20Regular />} onClick={onToggleCollapsed} aria-label="Collapse sidebar" />
             </Tooltip>
           ))}
+        {modeSwitch(false)}
       </NavDrawerHeader>
 
       <NavDrawerBody>
@@ -439,11 +552,11 @@ export function FluentRail({
           <Button
             appearance="subtle"
             icon={<ChatAdd24Regular className={styles.newChatIcon} />}
-            onClick={onNewChat}
+            onClick={onNew}
             className={mergeClasses('pnx-jelly', 'pnx-ripple', styles.action, styles.actionWithHint, styles.newChat)}
             aria-keyshortcuts={KEYS.aria.newChat}
           >
-            New chat
+            {newLabel}
             <span className={mergeClasses('pnx-hint', styles.hint)} aria-hidden="true">{KEYS.newChat}</span>
           </Button>
           {onSearch && (

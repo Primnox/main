@@ -86,11 +86,24 @@ describe('rail peek', () => {
   });
 
   it('going to another place from it puts it away', () => {
+    const { host, rerender } = setup('chats');
+    fireEvent.mouseEnter(host);
+    act(() => vi.advanceTimersByTime(PEEK_OPEN_MS));
+    rerender('library');
+    expect(peek()).toBeNull();
+  });
+
+  /* Intentional change: Code was a place the peek closed on. Chat and Code are
+     now the two modes of one sidebar, so switching keeps the peek open and it
+     shows the other mode's list. */
+  it('switching between Chat and Code keeps it open', () => {
     const { host, rerender } = setup('code');
     fireEvent.mouseEnter(host);
     act(() => vi.advanceTimersByTime(PEEK_OPEN_MS));
     rerender('chats');
-    expect(peek()).toBeNull();
+    expect(peek()).not.toBeNull();
+    rerender('code');
+    expect(peek()).not.toBeNull();
   });
 
   it('the open sidebar keeps its Collapse button and never peeks', () => {

@@ -22,6 +22,7 @@ import { ControlPanel } from './ControlPanel';
 import { useControlMode, useMissedNotes, useShellRegistration } from './useControlMode';
 import { GlobalSearch } from './GlobalSearch';
 import { RecentsPanel } from './RecentsPanel';
+import { CodeRailSlot } from './CodeRailSlot';
 import { ChatView } from './views/ChatView';
 import { CodeView } from './views/CodeView';
 import { ProjectsView } from './views/ProjectsView';
@@ -295,6 +296,8 @@ function Shell() {
     : "Couldn't start a new chat";
 
   const width = useWindowWidth();
+  const [codeSlot, setCodeSlot] = useState<HTMLElement | null>(null);
+  const [codeNew, setCodeNew] = useState(0);
   const railForced = width < RAIL_INLINE_MIN;
   const railHidden = width < RAIL_ICONS_MIN;
   const panelOverlay = width < PANEL_INLINE_MIN;
@@ -328,33 +331,18 @@ function Shell() {
   useEffect(() => {
     if (panelOverlay) setContextOpen(false);
   }, [panelOverlay]);
-  /* Code has a sidebar of its own (its sessions). With the full rail beside
-     it, a session got two columns of lists and little more than half the
-     window, so in Code the rail folds to its icons by itself. Opening it
-     there is remembered for Code alone; every other view keeps its own
-     choice. */
-  const ownSidebar = activeView === 'code' && !settingsOpen;
-  const [codeRailCollapsed, setCodeRailCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem('primnox.rail-collapsed.code') !== '0';
-    } catch {
-      return true;
-    }
-  });
-  const toggleCodeRail = () =>
-    setCodeRailCollapsed((c) => {
-      try {
-        localStorage.setItem('primnox.rail-collapsed.code', c ? '0' : '1');
-      } catch {
-        /* kept for this run */
-      }
-      return !c;
-    });
   // Ctrl+B (the key listener below) reads this, so it never calls a stale one.
   const toggleSidebarRef = useRef<() => void>(() => undefined);
-  const effectiveCollapsed = railForced || (ownSidebar ? codeRailCollapsed : railCollapsed);
-  const toggleSidebar = railForced ? () => setRailOverlay((o) => !o) : ownSidebar ? toggleCodeRail : toggleRail;
+  /* One remembered state for both modes: Code's sessions live in the rail
+     now, so it no longer folds to icons by itself. */
+  const effectiveCollapsed = railForced || railCollapsed;
+  const toggleSidebar = railForced ? () => setRailOverlay((o) => !o) : toggleRail;
   toggleSidebarRef.current = toggleSidebar;
+  /* Where the sessions are not on screen (rail folded or hidden), Code's own
+     "Sessions" button opens them; with the list beside the session it has
+     nothing to open. */
+  const showCodeSessions =
+    railForced || effectiveCollapsed ? (railForced ? () => setRailOverlay(true) : toggleRail) : undefined;
 
   /* Search gives focus back to wherever it was opened from. Closing it left
      focus on <body>, so the next keystrokes went nowhere. */
@@ -392,7 +380,7 @@ function Shell() {
       }
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o') {
         e.preventDefault();
-        startNewChat.current();
+        newInMode.current();
       }
       if (!e.defaultPrevented && opensShortcuts(e)) {
         e.preventDefault();
@@ -483,11 +471,24 @@ function Shell() {
     navigate('chats');
     newChat();
   };
+  /* Code's session list is drawn by CodeView (it owns the sessions' state)
+     into this slot in the rail. */
+  const newCodeSession = () => {
+    setSettingsOpen(false);
+    setActiveView('code');
+    setCodeNew((n) => n + 1);
+    setRailOverlay(false);
+  };
+  /* Settings replaces Code's screen, so the sidebar shows the chat list then. */
+  const inCode = activeView === 'code' && !settingsOpen;
+  const newInMode = useRef<() => void>(() => undefined);
+  newInMode.current = activeView === 'code' && !settingsOpen ? newCodeSession : startNewChat.current;
   const rail = (collapsed: boolean, onToggle: () => void) => (
     <FluentRail
-      activeView={activeView}
+      activeView={inCode || activeView !== 'code' ? activeView : 'chats'}
       onNavigate={navigate}
       onNewChat={startNewChat.current}
+      onNewSession={newCodeSession}
       onSearch={openSearch}
       collapsed={collapsed}
       onToggleCollapsed={onToggle}
@@ -508,6 +509,9 @@ function Shell() {
         setShortcutsOpen(true);
       }}
     >
+      {inCode ? (
+        <CodeRailSlot onSlot={setCodeSlot} />
+      ) : (
       <RecentsPanel
         chat={chat}
         activeConversationId={state.id ?? ''}
@@ -517,6 +521,7 @@ function Shell() {
           newChat(true);
         }}
       />
+      )}
     </FluentRail>
   );
 
@@ -666,6 +671,10 @@ function Shell() {
               )}
               {activeView === 'code' && (
                 <CodeView
+                  railSlot={codeSlot}
+                  newSessionTick={codeNew}
+                  onShowSessions={showCodeSessions}
+                  onSessionOpen={() => setRailOverlay(false)}
                   onManageModels={() => {
                     setSettingsTab('Models');
                     setSettingsOpen(true);

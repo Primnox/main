@@ -154,12 +154,15 @@ const useStyles = makeStyles({
 export function StartScreen({
   projects,
   narrow,
+  showSessions,
   onShowSessions,
   onStart,
   onManageModels,
 }: {
   projects: CodeProject[];
   narrow: boolean;
+  /** Whether the Sessions button shows (the list is off screen). */
+  showSessions?: boolean;
   onShowSessions: () => void;
   /** Make the session, then send `text` in it when there is any. */
   onStart: (opts: { folder: string; mode: CodeMode; text: string; assetIds: string[]; worktree: boolean }) => Promise<void>;
@@ -253,7 +256,7 @@ export function StartScreen({
 
   return (
     <>
-      {narrow && (
+      {(showSessions ?? narrow) && (
         <div className={s.head}>
           {/* The app bar above already says Code, with the sidebar button.
               This opens Code's own session list, so it has its own icon and
