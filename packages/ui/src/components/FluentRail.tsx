@@ -136,7 +136,7 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground3,
     border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
   },
-  modeSwitchCollapsed: { flexDirection: 'column', flexBasis: 'auto', alignItems: 'center', padding: 0, border: 'none', backgroundColor: 'transparent' },
+  modeSwitchCollapsed: { flexDirection: 'column', gap: tokens.spacingVerticalXS, flexBasis: 'auto', alignItems: 'center', padding: 0, border: 'none', backgroundColor: 'transparent' },
   mode: {
     flex: 1,
     minWidth: 0,
@@ -148,6 +148,8 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground2,
     '& .fui-Button__icon svg': { width: '18px', height: '18px' },
   },
+  /* In the icon strip the mode icons are 20px like every other control there. */
+  modeStrip: { borderRadius: tokens.borderRadiusMedium, '& .fui-Button__icon svg': { width: '20px', height: '20px' } },
   modeOn: {
     backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 22%, transparent)',
     color: tokens.colorNeutralForeground1,
@@ -338,9 +340,21 @@ export function FluentRail({
     if (next === undefined) return;
     e.preventDefault();
     const to = MODES[next].view;
-    if (to !== mode) onNavigate(to);
     modeButtons.current[to]?.focus();
+    if (to === mode) return;
+    keepFocus.current = to;
+    onNavigate(to);
   };
+  /* The screen behind the switch (Code's composer) takes focus when it
+     mounts; someone arrowing through the switch keeps it on the switch. */
+  const keepFocus = useRef<'chats' | 'code' | null>(null);
+  useEffect(() => {
+    const to = keepFocus.current;
+    if (!to) return;
+    keepFocus.current = null;
+    const t = window.setTimeout(() => modeButtons.current[to]?.focus(), 80);
+    return () => window.clearTimeout(t);
+  }, [mode]);
 
   const modeSwitch = (compact: boolean) => (
     <div
@@ -350,14 +364,15 @@ export function FluentRail({
       className={mergeClasses('pnx-mode-switch', styles.modeSwitch, compact && styles.modeSwitchCollapsed)}
     >
       {MODES.map((m) => (
-        <Tooltip key={m.view} content={m.label} relationship="label">
+        /* Expanded, the segment says its name; a tooltip would only cover the header. */
+        <Tooltip key={m.view} content={m.label} relationship="label" visible={compact ? undefined : false}>
           <Button
             ref={(el) => {
               modeButtons.current[m.view] = el;
             }}
             appearance="subtle"
             size={compact ? 'large' : 'medium'}
-            className={mergeClasses('pnx-mode', styles.mode, mode === m.view && styles.modeOn)}
+            className={mergeClasses('pnx-mode', styles.mode, compact && styles.modeStrip, mode === m.view && styles.modeOn)}
             icon={m.icon}
             role="radio"
             aria-checked={mode === m.view}
