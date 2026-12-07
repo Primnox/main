@@ -12,6 +12,7 @@
 import { makeStyles, mergeClasses } from '@fluentui/react-components';
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import { MATHS_SHAPES, MathsShape } from './maths';
+import { StudySketchShape } from './StudySketchShape';
 import { BOARD, STUDY_FONT, STUDY_MONO, v } from './palette';
 import { ellipsePath, linePath, rectPath, seedFrom } from './strokes';
 import type { StudyLink, StudyObject, StudyStyle } from './types';
@@ -157,6 +158,8 @@ export function objectLabel(obj: StudyObject): string {
       return `Point ${obj.text}`;
     case 'curve':
       return `Curve ${obj.text}`;
+    case 'sketch':
+      return obj.text ? `Drawing: ${obj.text}` : 'Drawing';
     case 'move':
     case 'axis':
     case 'grid':
@@ -178,6 +181,8 @@ interface ShapeProps {
   selected?: boolean;
   /* The number of an answer attached to this object. */
   pin?: string;
+  /* Seconds the beat gives a freehand sketch to draw itself in. */
+  drawSeconds?: number;
 }
 
 const SELECT_PAD = 6;
@@ -185,8 +190,12 @@ const PIN_R = 9;
 const GLOW_PAD = 3;
 const BADGE_GAP = 6;
 
-export function StudyShape({ obj, style, highlighted, appearing, reduced, onToggle, selected = false, pin }: ShapeProps) {
+export function StudyShape({ obj, style, highlighted, appearing, reduced, onToggle, selected = false, pin, drawSeconds }: ShapeProps) {
   const s = useStyles();
+  if (obj.shape === 'sketch') {
+    return <StudySketchShape obj={obj} style={style} highlighted={highlighted} appearing={appearing} reduced={reduced}
+      drawSeconds={drawSeconds} onToggle={onToggle} selected={selected} pin={pin} />;
+  }
   if (MATHS_SHAPES.has(obj.shape)) {
     return <MathsShape obj={obj} style={style} highlighted={highlighted} appearing={appearing} reduced={reduced}
       onToggle={onToggle} selected={selected} />;

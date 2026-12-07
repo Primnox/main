@@ -578,6 +578,7 @@ export function StudyStage({
                   selected={selected.includes(obj.id)}
                   onToggle={onSelect ? toggle : undefined}
                   pin={pinLabels.get(obj.id)}
+                  drawSeconds={Math.max((current.duration_s ?? 6) * 0.7, 1.5)}
                 />
               ))}
             </g>

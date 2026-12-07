@@ -101,3 +101,16 @@ def test_ask_describes_a_sketch_by_what_it_shows_and_says():
     obj = {"id": "poison", "shape": "sketch", "kind": "library", "text": "a speech bubble",
            "sketch": {"strokes": [], "words": [{"text": "AH!"}, {"text": "POISON"}]}}
     assert ask.describe(None, None, obj) == "poison: a hand drawing of a speech bubble, lettered “AH! POISON”."
+
+
+def test_the_committed_sketch_sample_is_what_the_pipeline_makes_today():
+    """packages/ui's hand-drawn sample lesson must not drift from the frame
+    format: regenerate with scripts/study_suite/sample_sketch.py."""
+    import importlib.util
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    spec = importlib.util.spec_from_file_location("sample_sketch", root / "scripts/study_suite/sample_sketch.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    committed = json.loads((root / "packages/ui/src/study/sample-sketch-lesson.json").read_text("utf-8"))
+    assert module.lesson() == committed

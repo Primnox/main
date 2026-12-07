@@ -24,7 +24,7 @@ GRAPH_PAD_X = 22
 CELL_GAP = 8
 POINTER_GAP = 10
 LIBRARY_GAP = 24
-SKETCH_ROW_W = 640            # a row of sketches wraps before it is wider than this
+SKETCH_ROW_W = 800            # a row of sketches wraps before it is wider than this
 DEFAULT_ARRAY_SHOWN = 40
 # Diagrams read left to right: a column per rank, parts stacked in it.
 PART_CHAR_W = 8.5

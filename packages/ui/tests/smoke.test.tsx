@@ -90,8 +90,10 @@ import {
   Slider,
   StudyLinkLine,
   StudyShape,
+  StudySketchShape,
   StudyStage,
   sampleAvlLesson,
+  sampleSketchLesson,
   ThemeCycle,
   ThemePicker,
   ThinkingBlock,
@@ -313,6 +315,7 @@ const CASES: [string, ReactElement][] = [
   ['ui/Slider', <Slider label="Temperature" value={5} min={0} max={10} onChange={vi.fn()} />],
   ['StudyStage', <StudyStage lesson={sampleAvlLesson} />],
   ['StudyShape', <svg><StudyShape obj={sampleAvlLesson.beats[0].frames[0].objects[0]} style="clean" highlighted={false} appearing={false} reduced /></svg>],
+  ['StudySketchShape', <svg><StudySketchShape obj={sampleSketchLesson.beats[0].frames[0].objects[0]} style="whiteboard" highlighted={false} appearing reduced={false} /></svg>],
   [
     'StudyLinkLine',
     <svg>

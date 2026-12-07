@@ -23,6 +23,24 @@ export interface StudyObject {
      own coordinates. */
   tex?: string;
   path?: string;
+  /* A freehand sketch only: the model's own pen strokes and handwritten words,
+     in a 0..100 box that fills the object (w and h are equal). Cleaned by the
+     backend and again by the renderer (sketch.ts); text is its description. */
+  sketch?: StudySketch;
+}
+
+export interface StudySketchWord {
+  text: string;
+  /* The centre of the word, in the sketch's 0..100 box. */
+  x: number;
+  y: number;
+  size?: 'small' | 'normal' | 'big' | string;
+}
+
+export interface StudySketch {
+  /* SVG path data, commands M L Q C Z only. */
+  strokes: string[];
+  words: StudySketchWord[];
 }
 
 export interface StudyLink {
