@@ -492,6 +492,63 @@ _spec(name="code_run",
       prompt=lambda a: "Run this command in the project folder")
 
 
+# ── The built-in browser ─────────────────────────────────────────────────────
+MAX_PAGE_TEXT = 4000
+
+
+def _page_text(html: str) -> tuple[str, str]:
+    """(title, visible text) of a page, short enough to hand to the model."""
+    try:
+        from bs4 import BeautifulSoup
+    except ImportError:  # pragma: no cover - bs4 is in requirements
+        text = re.sub(r"<[^>]+>", " ", html)
+        return "", re.sub(r"\s+", " ", text).strip()[:MAX_PAGE_TEXT]
+    soup = BeautifulSoup(html, "html.parser")
+    title = (soup.title.string or "").strip() if soup.title and soup.title.string else ""
+    for tag in soup(["script", "style", "noscript", "template"]):
+        tag.decompose()
+    text = re.sub(r"\s+", " ", soup.get_text(" ")).strip()
+    return title, text[:MAX_PAGE_TEXT]
+
+
+@_guard
+def _browser(args: dict, ctx: ToolContext) -> dict:
+    _root(ctx)
+    raw = str(args.get("url") or "").strip()
+    if re.fullmatch(r":?\d{2,5}(/.*)?", raw):
+        port, _, rest = raw.lstrip(":").partition("/")
+        raw = f"http://localhost:{port}/{rest}"
+    elif re.match(r"^(localhost|127\.0\.0\.1)(:\d+)?", raw):
+        raw = "http://" + raw
+    if not re.match(r"^https?://", raw, re.I):
+        raise Refused("url must be an http(s) address or a port, e.g. http://localhost:5173 or 5173.")
+    lines = [f"Opened in Primnox's browser, beside the session: {raw}"]
+    try:
+        import httpx
+        r = httpx.get(raw, timeout=6.0, follow_redirects=True)
+        title, text = _page_text(r.text) if "html" in r.headers.get("content-type", "") else ("", r.text[:MAX_PAGE_TEXT])
+        lines.append(f"HTTP {r.status_code}" + (f" · title: {title}" if title else ""))
+        if text:
+            lines.append("Visible text:\n" + text)
+        status = "success" if r.status_code < 400 else "error"
+        summary = f"{r.status_code} {title or raw}"
+    except Exception as e:  # noqa: BLE001 - any failure to load is the answer
+        lines.append(f"The page did not load: {type(e).__name__}: {e}. If it is a dev server, start it "
+                     "first with code_run and try again once it prints its address.")
+        status, summary = "error", f"Could not load {raw}"
+    return _result(status, summary, "\n".join(lines), url=raw)
+
+
+_spec(name="code_browser",
+      description="Open a web page in Primnox's built-in browser, beside this session, where the user "
+                  "sees it, and read it back: HTTP status, title and visible text. Use it to show the "
+                  "user what you built (a dev server, e.g. \"5173\" or http://localhost:5173) and to "
+                  "check that it loads, or to read a docs page. Start dev servers with code_run first.",
+      parameters={"url": {"type": "string", "required": True,
+                          "description": "An http(s) address, or just a port on this computer"}},
+      handler=_browser, danger=LOW)
+
+
 # ── The task list ────────────────────────────────────────────────────────────
 PLAN_MARKS = {"x": "done", "~": "active", ">": "active", " ": "todo", "": "todo"}
 MAX_PLAN_STEPS = 30
@@ -592,6 +649,11 @@ def prompt_block(folder: Path, mode: "str | None" = None) -> str:
         "- Paths are relative to the project folder. \"@some/file.ts\" in a message names a file "
         "in the project: read it with code_read before answering about it.\n"
         "- After changing code, check it: run the tests or the program if there is a way to.\n"
+        "- Primnox has its own browser, built in beside this session. To show the user a page "
+        "or check that one works (a dev server you started, a local file served over http, "
+        "docs), call code_browser: it opens the page there and gives you its status and text. "
+        "Do not tell the user to open a browser themselves, and do not try to launch one with "
+        "code_run.\n"
         "- For work with three or more steps, keep a task list with code_plan and update it "
         "as each step finishes.\n"
         "- When you are done, say briefly what you changed and what you ran, with the result. "

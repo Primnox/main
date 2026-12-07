@@ -94,7 +94,7 @@ import {
   RulesDialog,
   askToNotify,
   isCompactTurn,
-  localUrlsIn,
+  localUrlsIn, browserCallsIn,
   summaryOf,
   useNotifyWhenDone,
   useNotifyFromList,
@@ -1051,6 +1051,25 @@ function Session({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [liveUrls]);
+  /* The agent asked to show a page (code_browser): open the pane on it, or
+     move the open pane there. Each call opens once; an old session's calls
+     are taken as already seen. */
+  const pageCalls = useMemo(() => browserCallsIn(turns.filter((t) => !isFinal(t.status))), [turns]);
+  const pageCallsSeen = useRef<number | null>(null);
+  useEffect(() => {
+    if (pageCallsSeen.current === null || pageCalls.length < pageCallsSeen.current) {
+      pageCallsSeen.current = pageCalls.length;
+      return;
+    }
+    if (pageCalls.length === pageCallsSeen.current) return;
+    pageCallsSeen.current = pageCalls.length;
+    const u = pageCalls[pageCalls.length - 1];
+    seenUrls.current?.add(u);
+    setFreshUrl(null);
+    setBrowserStart(u);
+    showBrowser(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageCalls]);
   /* Tasks and the browser share the right side: one at a time. */
   const showTasks = (open: boolean) => {
     setTasksOpen(open);
@@ -1879,6 +1898,8 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
       return { verb: 'Write', target: a.path ?? '', icon: <DocumentEdit16Regular /> };
     case 'code_run':
       return { verb: 'Run', target: a.command ?? '', icon: <WindowConsole20Regular style={{ width: 16, height: 16 }} /> };
+    case 'code_browser':
+      return { verb: 'Open in browser', target: String(a.url ?? '').replace(/^https?:\/\//, ''), icon: <Globe16Regular /> };
     default: {
       const first = Object.values(a).find((v) => typeof v === 'string') as string | undefined;
       return { verb: item.name.replace(/_/g, ' '), target: first ? first.split('\n')[0] : '', icon: <Search16Regular /> };

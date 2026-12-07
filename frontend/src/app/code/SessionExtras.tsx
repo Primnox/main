@@ -106,6 +106,20 @@ export function localUrlsIn(turns: CodeTurn[], extra: string[] = []): string[] {
   return [...seen].reverse().slice(0, 6);
 }
 
+/* Pages the agent opened with code_browser (coding/tools.py), newest last,
+   from requests still running: those open in the pane at once, even over a
+   page already showing there. */
+export function browserCallsIn(turns: CodeTurn[]): string[] {
+  const out: string[] = [];
+  for (const t of turns)
+    for (const it of t.items)
+      if (it.k === 'tool' && it.name === 'code_browser') {
+        const url = normalise(String((it.args as Record<string, unknown>)?.url ?? ''));
+        if (/^https?:\/\//i.test(url)) out.push(url);
+      }
+  return out;
+}
+
 function normalise(raw: string): string {
   const text = raw.trim();
   if (!text) return '';
