@@ -50,7 +50,9 @@ const useStyles = makeStyles({
   barTight: { gap: tokens.spacingHorizontalXS, padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalS}` },
   // The conversation screen keeps a hairline under the bar so the transcript
   // has an edge to scroll under; home has nothing beneath it to separate.
-  divided: { borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}` },
+  /* No rule under the bar: the transcript fades out beneath it instead, so the
+     header and the page read as one surface, not a strip bolted on top. */
+  divided: {},
   // The title keeps its words; the search field is what gives way on a
   // narrow window, since its placeholder is the least important text here.
   title: {

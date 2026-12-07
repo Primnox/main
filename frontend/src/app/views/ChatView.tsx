@@ -6,7 +6,6 @@ import { useTranscriptJumps } from '../transcriptJump';
 import { FindBar } from '../findInTranscript';
 import { useNotifyChat } from '../notifyChat';
 import { askToNotify } from '../code/SessionExtras';
-import { isMac } from '../shortcuts';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Body1,
@@ -256,6 +255,7 @@ const useStyles = makeStyles({
     '& textarea': { fontSize: tokens.fontSizeBase500, lineHeight: tokens.lineHeightBase500, padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalXS}` },
   },
   offlineHint: { columnGap: tokens.spacingHorizontalS },
+  composerFoot: { height: tokens.spacingVerticalL },
   composerHint: {
     maxWidth: '680px',
     margin: `${tokens.spacingVerticalS} auto 0`,
@@ -1277,12 +1277,10 @@ export function ChatView({
           </div>
         </div>
       ) : (
-        /* A keyboard hint is noise on a phone-width window. */
-        !isHome && !narrow && (
-          <div className={styles.composerHint}>
-            <Caption1>Enter to send · Shift+Enter for a new line · {isMac() ? '⌘/' : 'Ctrl+/'} for shortcuts</Caption1>
-          </div>
-        )
+        /* No standing keyboard hint under the composer: it was the one line of
+           instructions on an otherwise quiet screen, and every shortcut is in
+           Ctrl+/ and on the rail's rows. Only room to breathe below. */
+        <div className={styles.composerFoot} aria-hidden="true" />
       )}
     </div>
   );

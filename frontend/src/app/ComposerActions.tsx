@@ -154,7 +154,7 @@ export function ComposerActions({
       />
       <Tooltip content={attachDisabledReason ?? 'Attach files'} relationship="label">
         <Button
-          appearance="outline"
+          appearance="subtle"
           shape="circular"
           icon={<Add20Regular />}
           className={mergeClasses(styles.fixed, large && styles.circleLarge)}
@@ -169,7 +169,7 @@ export function ComposerActions({
           {compact ? (
             <Tooltip content="Tools" relationship="label">
               <Button
-                appearance="outline"
+                appearance="subtle"
                 shape="circular"
                 icon={<Options20Regular />}
                 className={mergeClasses(large && styles.circleLarge)}

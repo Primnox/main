@@ -24,15 +24,13 @@ const at = (connected: boolean): ConversationState => ({
 const view = (s: ConversationState) => <PrimnoxFluentProvider><ChatView state={s} {...props} /></PrimnoxFluentProvider>;
 
 describe('offline notice', () => {
-  it('appears after the grace, and the key hint returns on reconnect', async () => {
+  it('appears after the grace, and goes away on reconnect', async () => {
     const { rerender } = render(view(at(true)));
-    expect(screen.getByText(/Enter to send/)).toBeTruthy();
+    expect(screen.queryByText(/Reconnecting/)).toBeNull();
     rerender(view(at(false)));
     expect(screen.queryByText(/Reconnecting/)).toBeNull();
     expect(await screen.findByText(/Reconnecting to Primnox/, {}, { timeout: OFFLINE_GRACE_MS + 1500 })).toBeTruthy();
-    expect(screen.queryByText(/Enter to send/)).toBeNull();
     rerender(view(at(true)));
     await waitFor(() => expect(screen.queryByText(/Reconnecting/)).toBeNull());
-    expect(screen.getByText(/Enter to send/)).toBeTruthy();
   });
 });

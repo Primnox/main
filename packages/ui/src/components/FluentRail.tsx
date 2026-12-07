@@ -195,11 +195,9 @@ const useStyles = makeStyles({
     '& .fui-Button__icon': { marginRight: tokens.spacingHorizontalL, fontSize: '20px', width: '20px', height: '20px' },
     '& .fui-Button__icon svg': { width: '20px', height: '20px' },
   },
-  /* New chat carries the reference's selected-looking surface: it is where the
-     rail starts, and the one action that is always available. */
+  /* New chat is a row like the others, marked by its brand-coloured icon
+     alone: a boxed button at the top of the rail read as a form control. */
   newChat: {
-    backgroundColor: tokens.colorNeutralBackground1,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
   newChatIcon: { color: tokens.colorBrandForeground1 },
@@ -602,8 +600,6 @@ export function FluentRail({
             {d.label}
           </NavItem>
         ))}
-
-        <NavDivider />
 
         <div className={styles.recents}>{children}</div>
       </NavDrawerBody>
