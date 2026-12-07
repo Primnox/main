@@ -96,6 +96,7 @@ import {
   TrackRow,
   TurnBlock,
   WebPreview,
+  ArtifactFrame,
 } from '../src/index';
 import { ChatsContext } from '../src/lib/contexts';
 import {
@@ -281,6 +282,7 @@ const CASES: [string, ReactElement][] = [
   ],
   ['TurnBlock', <TurnBlock turn={makeTurn()} />],
   ['WebPreview', <WebPreview src="about:blank" name="page.html" />],
+  ['ArtifactFrame', <ArtifactFrame html="<p>hi</p>" title="page" />],
 
   // ── Primitives ────────────────────────────────────────────────────────────
   ['ui/Button', <Button>Save</Button>],
@@ -339,7 +341,7 @@ describe('smoke — every exported component mounts', () => {
       'groupByDay', 'classifyError', 'recoveryMessage', 'useElapsed', 'formatElapsed',
       'applyTheme', 'storedTheme', 'cycleTheme', 'setTheme',
       'STUDY_FONT', 'STUDY_MONO',
-      'CODE_MOOD_LABEL',
+      'CODE_MOOD_LABEL', 'PREVIEW_SANDBOX', 'ARTIFACT_CSP',
     ]);
     const exported = Object.keys(barrel).filter(
       k => !NON_COMPONENTS.has(k) && /^[A-Z]/.test(k),
