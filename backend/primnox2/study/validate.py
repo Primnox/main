@@ -157,6 +157,25 @@ def _check_steps(plan: plan_schema.Plan, report: Report) -> None:
                     severity="warning"))
 
 
+MAX_SKETCHES_PER_BEAT = 4
+MAX_SKETCHES = 12
+
+
+def _check_sketch(item, n: int, add) -> None:
+    """What a sketch needs after sketch.clean has dropped what it could not
+    use: something to show. Dropped parts are only a warning, since the rest
+    is drawn."""
+    drawing = item.sketch
+    if drawing.empty:
+        add(Finding("shape", f"Beat {n}: the sketch {item.id!r} has no usable strokes or words. "
+                             f"'strokes' is a list of path strings such as \"M 20 80 L 50 20 L 80 80\" "
+                             f"(commands M L Q C Z, numbers 0 to 100); 'words' are "
+                             f"{{\"text\", \"x\", \"y\"}}.", n))
+    elif drawing.dropped:
+        add(Finding("shape", f"Beat {n}: {drawing.dropped} part(s) of the sketch {item.id!r} were "
+                             f"not valid and are left out.", n, severity="warning"))
+
+
 def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_chars) -> None:
     add = report.findings.append
     engine_name = plan.engine.name if plan.engine else None
@@ -167,6 +186,7 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
     defined: set[str] = set()
     worked = set(_ANY_NUMBER)
     earlier_gists: list[set[str]] = []
+    sketches_so_far = 0
     target = next((s.data.get("target") for group in report.beat_steps for s in group
                    if s.data.get("target") is not None), None)
     for n, beat in enumerate(plan.beats, 1):
@@ -204,7 +224,16 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
             elif item.id in on_board or item.id in seen:
                 add(Finding("shape", f"Beat {n} draws {item.id!r} again; it already exists. "
                                      f"Give the new item its own id.", n))
+            if item.shape == "sketch" and item.sketch is not None:
+                _check_sketch(item, n, add)
             seen.add(item.id)
+        if sum(1 for i in beat.draw if i.shape == "sketch") > MAX_SKETCHES_PER_BEAT:
+            add(Finding("shape", f"Beat {n} draws more than {MAX_SKETCHES_PER_BEAT} sketches. "
+                                 f"Draw one or two pictures per beat and build on them in later beats.", n))
+        sketches_so_far += sum(1 for i in beat.draw if i.shape == "sketch")
+        if sketches_so_far > MAX_SKETCHES:
+            add(Finding("shape", f"Beat {n} brings the lesson to {sketches_so_far} sketches; the "
+                                 f"board holds at most {MAX_SKETCHES}.", n))
 
         # references
         this_beat = {item.id for item in beat.draw}

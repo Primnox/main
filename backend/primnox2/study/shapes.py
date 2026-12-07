@@ -57,6 +57,10 @@ _SHAPES = [
     Shape("callout", "library", (200, 64), needs_text=True, max_chars=120),
     Shape("code_block", "library", (280, 120), needs_text=True, max_chars=800),
     Shape("source_card", "library", (240, 120), needs_text=True, max_chars=400),
+    # Drawn by the model itself, stroke by stroke (study/sketch.py). `text` is
+    # the description a screen reader gets; the picture is strokes and words.
+    # Its real size comes from its size hint (sketch.SIDE).
+    Shape("sketch", "library", (160, 160), needs_text=False, max_chars=120),
 ]
 SHAPES: dict[str, Shape] = {s.name: s for s in _SHAPES}
 LIBRARY: tuple[str, ...] = tuple(s.name for s in _SHAPES if s.kind == "library")

@@ -19,14 +19,28 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from . import sketch as sketches
+
 SCHEMA_VERSION = 1
 LEVELS = ("beginner", "detailed")
 
 _OP = {"type": "object", "properties": {
     "op": {"type": "string"}, "args": {"type": "object"}}, "required": ["op", "args"]}
+_WORD = {"type": "object", "properties": {
+    "text": {"type": "string"}, "x": {"type": "number"}, "y": {"type": "number"},
+    "size": {"type": "string", "enum": list(sketches.WORD_SIZES)}}, "required": ["text", "x", "y"]}
+# A `sketch` is drawn by the model itself: `strokes` are pen strokes as SVG path
+# data (M L Q C Z only) in a 0..100 box, `words` are handwritten labels in the
+# same box, `size` says how much room it needs, `hint` "bubble" makes it a
+# speech bubble pointing at `near`. Every other shape ignores these four.
 _DRAW = {"type": "object", "properties": {
     "id": {"type": "string"}, "shape": {"type": "string"}, "text": {"type": "string"},
-    "near": {"type": ["string", "null"]}}, "required": ["id", "shape", "text"]}
+    "near": {"type": ["string", "null"]},
+    "strokes": {"type": "array", "items": {"type": "string"}},
+    "words": {"type": "array", "items": _WORD},
+    "size": {"type": "string", "enum": list(sketches.SIZES)},
+    "hint": {"type": "string", "enum": [h for h in sketches.HINTS if h] + [""]}},
+    "required": ["id", "shape", "text"]}
 _CONNECT = {"type": "object", "properties": {
     "from": {"type": "string"}, "to": {"type": "string"}, "label": {"type": "string"}},
     "required": ["from", "to"]}
@@ -87,6 +101,8 @@ class DrawItem:
     shape: str
     text: str = ""
     near: str | None = None
+    # Only a sketch has one: its strokes and words, already through sketches.clean.
+    sketch: sketches.Sketch | None = None
 
 
 @dataclass
@@ -206,8 +222,11 @@ def parse(data) -> tuple[Plan | None, list[str]]:
         draw = []
         for d in _list(raw.get("draw")):
             if isinstance(d, dict) and _str(d.get("id")) and _str(d.get("shape")):
-                draw.append(DrawItem(_str(d["id"]), _str(d["shape"]), _str(d.get("text")),
-                                     _str(d.get("near")) or None))
+                shape = _str(d["shape"])
+                drawing = (sketches.clean(d.get("strokes"), d.get("words"), d.get("size"), d.get("hint"))
+                           if shape == "sketch" else None)
+                text = sketches.clean_text(d.get("text"), sketches.MAX_ALT_CHARS * 4) if drawing else _str(d.get("text"))
+                draw.append(DrawItem(_str(d["id"]), shape, text, _str(d.get("near")) or None, drawing))
             else:
                 errors.append(f"Beat {n}: every drawn item needs an id and a shape.")
         connect = []
@@ -257,7 +276,7 @@ def to_dict(plan: Plan) -> dict:
             "ops": [{"op": op, "args": dict(args)} for op, args in plan.engine.ops]},
         "beats": [{
             "steps": list(b.steps) if b.steps else None, "say": b.say,
-            "draw": [{"id": d.id, "shape": d.shape, "text": d.text, "near": d.near} for d in b.draw],
+            "draw": [_draw_dict(d) for d in b.draw],
             "connect": [{"from": c.src, "to": c.dst, "label": c.label} for c in b.connect],
             "highlight": list(b.highlight),
             "sources": [{"asset_id": s.asset_id, "page": s.page, "quote": s.quote}
@@ -268,3 +287,11 @@ def to_dict(plan: Plan) -> dict:
             "defines": list(b.defines),
         } for b in plan.beats],
     }
+
+
+def _draw_dict(d: DrawItem) -> dict:
+    out = {"id": d.id, "shape": d.shape, "text": d.text, "near": d.near}
+    if d.sketch is not None:
+        out.update(strokes=list(d.sketch.strokes), size=d.sketch.size, hint=d.sketch.hint,
+                   words=[{"text": w.text, "x": w.x, "y": w.y, "size": w.size} for w in d.sketch.words])
+    return out

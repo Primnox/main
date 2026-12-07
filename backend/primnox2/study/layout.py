@@ -11,7 +11,7 @@ from the top-left; the renderer fits the frame's width and height to its view.
 from __future__ import annotations
 
 import math
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 
 from . import shapes
 from .validate import Report
@@ -24,6 +24,7 @@ GRAPH_PAD_X = 22
 CELL_GAP = 8
 POINTER_GAP = 10
 LIBRARY_GAP = 24
+SKETCH_ROW_W = 640            # a row of sketches wraps before it is wider than this
 DEFAULT_ARRAY_SHOWN = 40
 # Diagrams read left to right: a column per rank, parts stacked in it.
 PART_CHAR_W = 8.5
@@ -91,10 +92,14 @@ class Placed:
     # the object's own coordinates.
     tex: str = ""
     path: str = ""
+    # A sketch only: {"strokes": [path data], "words": [...]} in a 0..100 box,
+    # already through study/sketch.py. The box is w x w, so strokes are not
+    # stretched.
+    sketch: dict | None = None
 
 
 # Left out of a frame when empty, so engines without them send what they did.
-_OPTIONAL = ("tex", "path")
+_OPTIONAL = ("tex", "path", "sketch")
 
 
 def _object_dict(o: Placed) -> dict:
@@ -713,18 +718,24 @@ def _clear(rect: Placed, taken: list[Placed]) -> bool:
 
 
 def _place(item_id: str, shape: str, text: str, near: Placed | None,
-           taken: list[Placed]) -> Placed:
+           taken: list[Placed], drawing: dict | None = None, side: int = 0,
+           above: bool = False) -> Placed:
     """First free spot, deterministic. Next to `near` when given (right, then
     below, then left), otherwise a column to the right of everything drawn."""
-    w, h = _size(shape)
+    w, h = (side, side) if side else _size(shape)
     if near is not None:
         candidates = [(near.x + near.w + LIBRARY_GAP, near.y),
                       (near.x, near.y + near.h + LIBRARY_GAP),
                       (near.x - w - LIBRARY_GAP, near.y)]
+        if above:
+            # A speech bubble sits over the one speaking, its tail pointing down.
+            candidates.insert(0, (near.x + (near.w - w) / 2, near.y - h - LIBRARY_GAP))
         for x, y in candidates:
-            rect = Placed(item_id, shape, x, y, w, h, text, "library")
+            rect = Placed(item_id, shape, x, y, w, h, text, "library", sketch=drawing)
             if x >= 0 and y >= 0 and _clear(rect, taken):
                 return rect
+    if drawing is not None:
+        return _place_sketch(item_id, text, w, taken, drawing)
     right = max((o.x + o.w for o in taken), default=0) + LIBRARY_GAP
     y = MARGIN
     while True:
@@ -732,6 +743,31 @@ def _place(item_id: str, shape: str, text: str, near: Placed | None,
         if _clear(rect, taken):
             return rect
         y += h + LIBRARY_GAP
+
+
+def _place_sketch(item_id: str, text: str, side: int, taken: list[Placed], drawing: dict) -> Placed:
+    """Sketches fill the board in reading order, a row at a time, so a lesson
+    of eight pictures is a 3 x 3 page rather than one very wide strip."""
+    step = 20
+    y = MARGIN
+    while True:
+        x = MARGIN
+        while x + side <= SKETCH_ROW_W or x == MARGIN:
+            rect = Placed(item_id, "sketch", x, y, side, side, text, "library", sketch=drawing)
+            if _clear(rect, taken):
+                return rect
+            x += step
+        y += step
+
+
+def _sketch_of(item) -> tuple[dict | None, int, str]:
+    """The cleaned drawing, its side, and which way a bubble leans, for a plan
+    item; (None, 0, "") for any other shape."""
+    if item.shape != "sketch":
+        return None, 0, ""
+    from . import sketch as sketches
+    drawing = item.sketch or sketches.clean()
+    return drawing, sketches.SIDE[drawing.size], drawing.hint
 
 
 def _bounds(objects: list[Placed]) -> tuple[float, float]:
@@ -763,9 +799,12 @@ def lay_out(report: Report, *, max_array_shown: int = DEFAULT_ARRAY_SHOWN) -> li
         first_objects, _ = engine_scene(engine, states[0], max_array_shown=max_array_shown)
         anchors = {o.id: o for o in first_objects + library}
         for item in beat.draw:
-            placed = _place(item.id, item.shape, item.text,
-                            anchors.get(item.near) if item.near else None,
-                            first_objects + library)
+            drawing, side, hint = _sketch_of(item)
+            near = anchors.get(item.near) if item.near else None
+            placed = _place(item.id, item.shape, item.text, near, first_objects + library,
+                            drawing.to_dict() if drawing else None, side, above=hint == "bubble")
+            if hint == "bubble":
+                placed = _with_bubble(placed, near)
             library.append(placed)
             anchors[placed.id] = placed
         connects += [Link(c.src, c.dst, c.label, "connect") for c in beat.connect]
@@ -808,5 +847,17 @@ def _settle(item: Placed, engine_objects: list[Placed]) -> Placed:
     if _clear(item, engine_objects):
         return item
     bottom = max(o.y + o.h for o in engine_objects) + LIBRARY_GAP
-    return Placed(item.id, item.shape, item.x, max(item.y, bottom), item.w, item.h,
-                  item.text, item.kind)
+    return replace(item, y=max(item.y, bottom))
+
+
+def _with_bubble(placed: Placed, near: Placed | None) -> Placed:
+    """A bubble's outline is its first stroke, the tail leaning towards the
+    object that is speaking. Placed already, so its side is known."""
+    from . import sketch as sketches
+    toward = "down"
+    if near is not None:
+        dx = near.x + near.w / 2 - (placed.x + placed.w / 2)
+        toward = "left" if dx < -placed.w / 4 else "right" if dx > placed.w / 4 else "down"
+    drawing = dict(placed.sketch or {})
+    drawing["strokes"] = [sketches.bubble_stroke(toward)] + list(drawing.get("strokes") or [])
+    return replace(placed, sketch=drawing)
