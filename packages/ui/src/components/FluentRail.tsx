@@ -436,8 +436,10 @@ export function FluentRail({
     return () => document.removeEventListener('keydown', onKey);
   }, [peek]);
 
-  const accountMenu = (trigger: React.ReactElement) => (
-    <Menu>
+  /* Opened from the full account row, the menu takes the row's width, so it
+     reads as the row unfolding rather than a box hung off its corner. */
+  const accountMenu = (trigger: React.ReactElement, fullWidth = false) => (
+    <Menu positioning={fullWidth ? { position: 'above', align: 'start', matchTargetSize: 'width' } : undefined}>
       <MenuTrigger disableButtonEnhancement>{trigger}</MenuTrigger>
       <MenuPopover>
         <MenuList>
@@ -618,6 +620,7 @@ export function FluentRail({
             />
             <ChevronDown20Regular />
           </div>,
+          true,
         )}
       </NavDrawerFooter>
     </NavDrawer>

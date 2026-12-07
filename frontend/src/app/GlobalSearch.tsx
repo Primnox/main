@@ -16,6 +16,7 @@ import { fileKindLabel, GooSpinner } from '@primnox/ui';
 import { api, type AssetRow, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
 import { fileIcon } from './fileIcons';
+import { shownTitle } from './RecentsPanel';
 import { searchSettings, type SettingEntry } from './settings/settingsIndex';
 
 const PER_GROUP = 5;
@@ -200,7 +201,7 @@ export function GlobalSearch({
               items: recent.map((c) => ({
                 key: c.id,
                 icon: <ChatRegular fontSize={16} />,
-                text: c.title,
+                text: shownTitle(c.title),
                 run: () => {
                   onOpenConversation(c.id);
                   close();
@@ -222,7 +223,7 @@ export function GlobalSearch({
           .map((c) => ({
             key: c.id,
             icon: <ChatRegular fontSize={16} />,
-            text: c.title,
+            text: shownTitle(c.title),
             snippet: c.snippet || undefined,
             run: () => {
               onOpenConversation(c.id);

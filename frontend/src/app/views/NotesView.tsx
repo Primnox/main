@@ -37,7 +37,9 @@ const useStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
     gap: tokens.spacingVerticalS,
-    padding: tokens.spacingHorizontalM,
+    /* The title starts where Library's tab labels do and at the height of
+       the other Library pages' titles, so switching tabs doesn't jog it. */
+    padding: `${tokens.spacingVerticalXXXL} ${tokens.spacingHorizontalM} ${tokens.spacingVerticalM} 40px`,
   },
   titleRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   intro: { color: tokens.colorNeutralForeground3 },

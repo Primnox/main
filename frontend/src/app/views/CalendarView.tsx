@@ -41,7 +41,8 @@ const DAY_MS = 86_400_000;
 
 const useStyles = makeStyles({
   root: { display: 'flex', height: '100%', minHeight: 0 },
-  main: { flex: 1, minWidth: 0, padding: tokens.spacingHorizontalXXL, overflowY: 'auto' },
+  /* Lined up with Library's tab labels and the other Library pages' titles. */
+  main: { flex: 1, minWidth: 0, padding: `${tokens.spacingVerticalXXXL} ${tokens.spacingHorizontalXXL} ${tokens.spacingHorizontalXXL} 40px`, overflowY: 'auto' },
   header: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, marginBottom: tokens.spacingVerticalM },
   label: { minWidth: '11ch' },
   spacer: { flex: 1 },

@@ -24,7 +24,7 @@ const useStyles = makeStyles({
   narrow: { maxWidth: '820px' },
   header: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM, flexWrap: 'wrap', minHeight: '32px' },
   titleGroup: { display: 'flex', alignItems: 'baseline', gap: tokens.spacingHorizontalS, minWidth: 0, flex: 1 },
-  title: { letterSpacing: '-0.01em' },
+  title: { letterSpacing: '-0.01em', margin: 0 },
   meta: { color: tokens.colorNeutralForeground3, whiteSpace: 'nowrap' },
   actions: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
   description: {
