@@ -162,6 +162,9 @@ export type Turn = {
   toolCalls: ToolCall[];
   executions: Execution[];
   workspaces: { id: string; title: string; kind: string; version: number }[];
+  /* Artifacts this turn made or changed, each at the version THIS turn left it
+     (backend artifacts/service.py). Optional so a host that has none ignores it. */
+  artifacts?: { id: string; title: string; kind: string; language?: string | null; version: number }[];
   assets: { id: string; name: string; kind: string }[];
   /* Every question this turn asked, in the order it asked them. */
   permissions: PermissionRequest[];

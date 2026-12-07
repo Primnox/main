@@ -43,7 +43,8 @@ export { ThinkingBlock } from './components/ThinkingBlock';
 export { ToolRow } from './components/ToolRow';
 export { TrackRow } from './components/TrackRow';
 export { TurnBlock } from './components/TurnBlock';
-export { WebPreview } from './components/WebPreview';
+export { WebPreview, PREVIEW_SANDBOX } from './components/WebPreview';
+export { ArtifactFrame, ARTIFACT_CSP, withArtifactCsp, svgDataUrl } from './components/ArtifactFrame';
 
 // ── Primitives ──────────────────────────────────────────────────────────────
 export * from './components/ui';

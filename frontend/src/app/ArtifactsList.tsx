@@ -1,0 +1,152 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Body1Strong, Button, Caption1, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
+import { ArrowClockwiseRegular, DeleteRegular, OpenRegular, SparkleRegular } from '@fluentui/react-icons';
+import { RailListSkeleton } from '@primnox/ui';
+import { api, errorText, type ArtifactRow } from '../lib/crs';
+import { ACCENT, kindIcon, kindLabel } from './artifactMeta';
+import { EmptyState } from './PageChrome';
+
+const useStyles = makeStyles({
+  list: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, marginTop: tokens.spacingVerticalM, listStyleType: 'none', padding: 0 },
+  row: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+    borderRadius: tokens.borderRadiusLarge,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: tokens.colorNeutralBackground1,
+    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
+  },
+  open: {
+    flex: 1,
+    minWidth: 0,
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    textAlign: 'left',
+    background: 'none',
+    border: 'none',
+    padding: 0,
+    cursor: 'pointer',
+    color: 'inherit',
+    font: 'inherit',
+    ':focus-visible': { outline: `2px solid ${ACCENT}`, outlineOffset: '3px', borderRadius: tokens.borderRadiusMedium },
+  },
+  icon: {
+    flex: 'none',
+    display: 'grid',
+    placeItems: 'center',
+    width: '36px',
+    height: '36px',
+    borderRadius: tokens.borderRadiusMedium,
+    fontSize: '20px',
+    color: ACCENT,
+    backgroundColor: `color-mix(in srgb, ${ACCENT} 14%, transparent)`,
+  },
+  text: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' },
+  title: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  meta: { color: tokens.colorNeutralForeground3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  actions: { display: 'flex', gap: tokens.spacingHorizontalXXS, flex: 'none' },
+  error: { marginTop: tokens.spacingVerticalM },
+});
+
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+
+/* Everything Primnox has made as an artifact, newest first, searchable by
+ * title (the Library's search box feeds `query`). Pressing a row opens the
+ * artifact in the chat it came from. */
+export function ArtifactsList({
+  query,
+  onOpen,
+}: {
+  query: string;
+  onOpen: (artifact: ArtifactRow) => void;
+}) {
+  const styles = useStyles();
+  const [rows, setRows] = useState<ArtifactRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const d = await api.artifacts();
+      setRows(d.artifacts ?? []);
+      setError(null);
+    } catch (e) {
+      setRows((r) => r ?? []);
+      setError(errorText(e, 'Could not load artifacts.'));
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const remove = async (a: ArtifactRow) => {
+    try {
+      await api.deleteArtifact(a.id);
+      setRows((r) => (r ?? []).filter((x) => x.id !== a.id));
+    } catch (e) {
+      setError(errorText(e, 'Could not delete that artifact.'));
+    }
+  };
+
+  const q = query.trim().toLowerCase();
+  const shown = (rows ?? []).filter((a) => !q || a.title.toLowerCase().includes(q));
+
+  if (rows === null) return <RailListSkeleton label="Loading artifacts…" rows={5} twoLine />;
+
+  return (
+    <>
+      {error && (
+        <div className={styles.error} role="alert">
+          <Caption1>{error} </Caption1>
+          <Button size="small" appearance="subtle" icon={<ArrowClockwiseRegular />} onClick={load}>
+            Try again
+          </Button>
+        </div>
+      )}
+      {shown.length === 0 ? (
+        rows.length === 0 ? (
+          !error && (
+            <EmptyState icon={<SparkleRegular />} title="No artifacts yet">
+              When a chat makes a page, document, diagram or file for you, it is kept here. Ask for one in a chat to
+              try it.
+            </EmptyState>
+          )
+        ) : (
+          <EmptyState compact title="Nothing matches">
+            {`No artifact is titled "${query.trim()}".`}
+          </EmptyState>
+        )
+      ) : (
+        <ul className={`pnx-stagger ${styles.list}`} aria-label="Artifacts">
+          {shown.map((a) => (
+            <li key={a.id} className={styles.row}>
+              <button type="button" className={styles.open} onClick={() => onOpen(a)} aria-label={`Open ${a.title}`}>
+                <span className={styles.icon} aria-hidden="true">
+                  {kindIcon(a.kind)}
+                </span>
+                <span className={styles.text}>
+                  <Body1Strong className={styles.title}>{a.title}</Body1Strong>
+                  <Caption1 className={styles.meta}>
+                    {kindLabel(a.kind, a.language)} · v{a.current_version}
+                    {a.conversation_title ? ` · ${a.conversation_title}` : ''} · {dateFormat.format(new Date(a.updated_at))}
+                  </Caption1>
+                </span>
+              </button>
+              <div className={styles.actions}>
+                <Tooltip content="Open in its chat" relationship="label">
+                  <Button appearance="subtle" size="small" icon={<OpenRegular />} onClick={() => onOpen(a)} aria-label={`Open ${a.title} in its chat`} />
+                </Tooltip>
+                <Tooltip content="Delete" relationship="label">
+                  <Button appearance="subtle" size="small" icon={<DeleteRegular />} onClick={() => remove(a)} aria-label={`Delete ${a.title}`} />
+                </Tooltip>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

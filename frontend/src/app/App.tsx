@@ -233,6 +233,7 @@ function Shell() {
   const { account } = useAccount();
   const accountName = account.user?.name || account.user?.email?.split('@')[0] || '';
   const [activeView, setActiveView] = useState<RailView>('chats');
+  const [artifactRequest, setArtifactRequest] = useState<{ id: string; conversationId: string } | null>(null);
   // Study puts its breadcrumb and model chip in the title bar, as the board does.
   const [studyTitle, setStudyTitle] = useState<React.ReactNode>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -662,6 +663,8 @@ function Shell() {
                     navigate('notes');
                   }}
                   onOpenLesson={openLesson}
+                  artifactRequest={artifactRequest}
+                  onArtifactRequestHandled={() => setArtifactRequest(null)}
                 />
               )}
               {activeView === 'code' && (
@@ -687,7 +690,14 @@ function Shell() {
                   }}
                 />
               )}
-              {activeView === 'library' && <LibraryView />}
+              {activeView === 'library' && (
+                <LibraryView
+                  onOpenArtifact={(a) => {
+                    setArtifactRequest({ id: a.id, conversationId: a.conversation_id });
+                    goToConversation(a.conversation_id);
+                  }}
+                />
+              )}
               {/* Where the title bar would have held it (FluentTitleBar). */}
               {activeView === 'study' && !IN_APP && studyTitle && <div className={styles.studyBar}>{studyTitle}</div>}
               {activeView === 'study' && <StudyView

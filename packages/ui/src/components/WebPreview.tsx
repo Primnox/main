@@ -23,6 +23,10 @@ import { Code2, ExternalLink, Eye } from 'lucide-react';
  * that can navigate the tab it is previewed in can replace Primnox with
  * anything it likes.
  */
+/** The sandbox every model-written page runs in. Never add allow-same-origin
+ *  to it: with allow-scripts that lets the page remove its own sandbox. */
+export const PREVIEW_SANDBOX = 'allow-scripts';
+
 export function WebPreview({ src, name, source, truncated }: {
   src: string; name: string; source?: string; truncated?: boolean;
 }) {
@@ -69,7 +73,7 @@ export function WebPreview({ src, name, source, truncated }: {
         </pre>
       ) : (
         <iframe src={src} title={name}
-          sandbox="allow-scripts"
+          sandbox={PREVIEW_SANDBOX}
           referrerPolicy="no-referrer"
           className="flex-1 min-h-0 w-full border-0 bg-white" />
       )}

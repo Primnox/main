@@ -23,14 +23,15 @@ import {
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, ArrowDownloadRegular, ArrowUploadRegular, DeleteRegular, DocumentRegular } from '@fluentui/react-icons';
 import { fileCategory, fileKindLabel, formatBytes, type FileCategory, BusyFill, SkeletonRows, busyButtonClass } from '@primnox/ui';
-import { api, type AssetRow, errorText } from '../../lib/crs';
+import { api, type ArtifactRow, type AssetRow, errorText } from '../../lib/crs';
+import { ArtifactsList } from '../ArtifactsList';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fileIcon } from '../fileIcons';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
 import { useElementWidth } from '../useWidth';
 
-const FILTERS = ['All', 'Documents', 'Images', 'Code', 'Others'] as const;
-type Filter = 'All' | FileCategory;
+const FILTERS = ['All', 'Documents', 'Images', 'Code', 'Others', 'Artifacts'] as const;
+type Filter = 'All' | 'Artifacts' | FileCategory;
 
 const SOURCE_LABEL: Record<string, string> = {
   upload: 'Uploaded',
@@ -75,7 +76,7 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
  * conversation's record. When it refuses, this says so instead of pretending
  * the row went away.
  */
-export function LibraryView() {
+export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactRow) => void } = {}) {
   const styles = useStyles();
   const [assets, setAssets] = useState<AssetRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -233,13 +234,13 @@ export function LibraryView() {
     const q = query.trim().toLowerCase();
     return (assets ?? []).filter(
       (f) =>
-        (filter === 'All' || fileCategory(f.kind) === filter) && (!q || f.original_name.toLowerCase().includes(q)),
+        (filter === 'All' || filter === 'Artifacts' || fileCategory(f.kind) === filter) && (!q || f.original_name.toLowerCase().includes(q)),
     );
   }, [assets, filter, query]);
 
   const actions = (
     <>
-        <SearchBox placeholder="Search files…" value={query} onChange={(_, data) => setQuery(data.value)} />
+        <SearchBox placeholder={filter === 'Artifacts' ? 'Search artifacts…' : 'Search files…'} value={query} onChange={(_, data) => setQuery(data.value)} />
         <input
           ref={inputRef}
           type="file"
@@ -286,6 +287,10 @@ export function LibraryView() {
         ))}
       </TabList>
 
+      {filter === 'Artifacts' ? (
+        <ArtifactsList query={query} onOpen={(a) => onOpenArtifact?.(a)} />
+      ) : (
+      <>
       {error && (
         <MessageBar intent="error" layout="multiline" className={styles.message}>
           <MessageBarBody>{error}</MessageBarBody>
@@ -355,6 +360,9 @@ export function LibraryView() {
             )}
           </DataGridBody>
         </DataGrid>
+      )}
+
+      </>
       )}
 
       <FilePreviewDialog target={preview} onClose={() => setPreview(null)} />

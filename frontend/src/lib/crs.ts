@@ -95,7 +95,7 @@ export type Fact = {
 
 export const emptyTurn = (id: string, userText: string, createdAt: number): Turn => ({
   id, status: 'queued', userText, assistantText: '', thinking: '', partial: false, error: null,
-  plan: null, toolCalls: [], executions: [], workspaces: [], assets: [],
+  plan: null, toolCalls: [], executions: [], workspaces: [], artifacts: [], assets: [],
   permissions: [], questions: [], computer: [], privacyScrub: [], notices: [], createdAt,
 });
 
@@ -284,6 +284,26 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
               kind: 'doc', version: e.payload.version,
             }],
       })) };
+
+    // Artifacts: the card in the transcript. A later change to one this turn
+    // already shows moves its version; one made in an earlier turn gets a card
+    // here too, because this turn changed it.
+    case 'artifact.created':
+    case 'artifact.updated':
+      if (e.payload.change === 'renamed') return s;
+      return { ...s, turns: upsert(s.turns, id, t => {
+        const mine = t.artifacts ?? [];
+        const next = {
+          id: e.payload.artifact_id, title: e.payload.title, kind: e.payload.kind,
+          language: e.payload.language ?? null, version: e.payload.version ?? 1,
+        };
+        return {
+          ...t,
+          artifacts: mine.some(a => a.id === next.id)
+            ? mine.map(a => (a.id === next.id ? { ...a, ...next } : a))
+            : [...mine, next],
+        };
+      }) };
 
     case 'asset.ready':
       return { ...s, turns: upsert(s.turns, id, t => ({
@@ -764,6 +784,41 @@ export type MemoryList = {
   categories: string[];
 };
 
+/** What an artifact is (backend artifacts/service.py KINDS). */
+export type ArtifactKind = 'html' | 'markdown' | 'svg' | 'mermaid' | 'code';
+
+/** A row of GET /artifacts — no content, so a list stays light. */
+export type ArtifactRow = {
+  id: string;
+  conversation_id: string;
+  conversation_title?: string;
+  title: string;
+  kind: ArtifactKind;
+  language: string | null;
+  current_version: number;
+  bytes: number;
+  created_at: number;
+  updated_at: number;
+};
+
+export type ArtifactVersionInfo = {
+  version: number;
+  summary: string | null;
+  turn_id: string | null;
+  created_at: number;
+  bytes: number;
+};
+
+/** GET /artifacts/{id}: one version's content, and the whole history. */
+export type ArtifactFull = Omit<ArtifactRow, 'bytes'> & {
+  /** The version `content` is. `current_version` is the newest. */
+  version: number;
+  content: string;
+  summary: string | null;
+  turn_id: string | null;
+  versions: ArtifactVersionInfo[];
+};
+
 /** A row of GET /workspaces — documents authored in a conversation. */
 export type WorkspaceRow = {
   id: string;
@@ -1107,6 +1162,28 @@ export const api = {
     }).then(json),
   workspace: (id: string, version?: number) =>
     fetch(`${API}/workspaces/${id}${version ? `?version=${version}` : ''}`).then(json),
+  /* Artifacts (phase 1): list, read, step through versions, restore, rename, delete. */
+  artifacts: (opts: { q?: string; conversationId?: string | null } = {}): Promise<{ artifacts: ArtifactRow[] }> => {
+    const qs = new URLSearchParams();
+    if (opts.q?.trim()) qs.set('q', opts.q.trim());
+    if (opts.conversationId) qs.set('conversation_id', opts.conversationId);
+    const tail = qs.toString();
+    return fetch(`${API}/artifacts${tail ? `?${tail}` : ''}`).then(json);
+  },
+  artifact: (id: string, version?: number): Promise<ArtifactFull> =>
+    fetch(`${API}/artifacts/${encodeURIComponent(id)}${version ? `?version=${version}` : ''}`).then(json),
+  /** Restoring copies the old version forward as a new one; nothing is lost. */
+  restoreArtifact: (id: string, version: number): Promise<{ id: string; version: number }> =>
+    fetch(`${API}/artifacts/${encodeURIComponent(id)}/restore`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version }),
+    }).then(json),
+  renameArtifact: (id: string, title: string): Promise<ArtifactRow> =>
+    fetch(`${API}/artifacts/${encodeURIComponent(id)}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title }),
+    }).then(json),
+  deleteArtifact: (id: string): Promise<{ id: string; deleted: boolean }> =>
+    fetch(`${API}/artifacts/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+
   /** Undo as a forward move — the reverted version is never destroyed. */
   revert: (id: string, version: number) =>
     fetch(`${API}/workspaces/${id}/revert`, {
@@ -1988,6 +2065,11 @@ function turnFromHistory(r: any): Turn {
     // with the turn that made it.
     workspaces: (r.workspaces ?? []).map((w: any) => ({
       id: w.id, title: w.title, kind: w.kind, version: w.version,
+    })),
+    // Artifacts are rows too (backend artifacts/service.for_turn), so the card
+    // comes back after a reload, at the version this turn left.
+    artifacts: (r.artifacts ?? []).map((a: any) => ({
+      id: a.id, title: a.title, kind: a.kind, language: a.language ?? null, version: a.version,
     })),
     // A question this turn is still parked on. The `permission.request` event
     // that announced it is behind our cursor after a reload, so the history

@@ -36,6 +36,8 @@ import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
 import { api, errorText, type ConversationState, type TurnFeedback } from '../../lib/crs';
+import { ArtifactCard } from '../ArtifactCard';
+import { ArtifactPanel } from '../ArtifactPanel';
 import { CanvasBlock } from '../CanvasBlock';
 import { ChatHome } from '../ChatHome';
 import { ComposerActions } from '../ComposerActions';
@@ -391,6 +393,8 @@ export function ChatView({
   contextOverlay = false,
   onOpenDocument,
   onOpenLesson,
+  artifactRequest,
+  onArtifactRequestHandled,
   notice,
 }: {
   state: ConversationState;
@@ -422,6 +426,10 @@ export function ChatView({
   onOpenDocument?: (id: string) => void;
   /** Open Study on a lesson about `topic` (a chat's "Open as a lesson"). */
   onOpenLesson?: (topic: string) => void;
+  /** Open this artifact's panel once its conversation is the open one (the
+      Library's "Open in its chat"). */
+  artifactRequest?: { id: string; conversationId: string } | null;
+  onArtifactRequestHandled?: () => void;
   /** A message about this window rather than this chat (another chat failed
       to open), shown under the top bar. */
   notice?: React.ReactNode;
@@ -967,6 +975,43 @@ export function ChatView({
   };
 
   const isHome = !state.id || state.turns.length === 0;
+
+  /* The artifact open beside the chat. A different conversation starts without
+     one — unless it was opened FOR one (the Library), in which case the request
+     below fills it in straight after. Declared in this order on purpose. */
+  const [artifactId, setArtifactId] = useState<string | null>(null);
+  const artifactConv = useRef(state.id);
+  const autoOpened = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (artifactConv.current === state.id) return;
+    artifactConv.current = state.id;
+    setArtifactId(null);
+    autoOpened.current = new Set();
+  }, [state.id]);
+  useEffect(() => {
+    if (artifactRequest && artifactRequest.conversationId === state.id) {
+      setArtifactId(artifactRequest.id);
+      onArtifactRequestHandled?.();
+    }
+    // The handler only clears the request in the parent.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [artifactRequest, state.id]);
+  /* A new artifact made while a turn is running opens itself, as the reply is
+     written. One from history, or one the person already closed, does not. */
+  useEffect(() => {
+    for (const t of state.turns) {
+      if ((TERMINAL as readonly string[]).includes(t.status)) continue;
+      for (const a of t.artifacts ?? []) {
+        if (autoOpened.current.has(a.id)) continue;
+        autoOpened.current.add(a.id);
+        setArtifactId(a.id);
+      }
+    }
+  }, [state.turns]);
+  /* The newest version the transcript knows of, so the panel re-reads when a
+     turn changes the artifact it is showing. */
+  const artifactLatest = (id: string) =>
+    state.turns.reduce((n, t) => Math.max(n, (t.artifacts ?? []).find((a) => a.id === id)?.version ?? 0), 0) || undefined;
   // Lost the engine for more than a moment: say so where the key hint sits.
   // The grace stops a flash at launch and on a reconnect that takes a blink.
   const [offline, setOffline] = useState(false);
@@ -1383,6 +1428,19 @@ export function ChatView({
                     </div>
                   ))}
                   <AssetChips assets={t.assets} onOpen={(id, name) => setPreview({ id, name })} />
+                  {(t.artifacts ?? []).map((a) => (
+                    <ArtifactCard
+                      key={a.id}
+                      id={a.id}
+                      title={a.title}
+                      kind={a.kind}
+                      language={a.language}
+                      version={a.version}
+                      latest={artifactLatest(a.id)}
+                      active={artifactId === a.id}
+                      onOpen={setArtifactId}
+                    />
+                  ))}
                   {t.workspaces.map((w) => (
                     <CanvasBlock
                       key={w.id}
@@ -1420,6 +1478,7 @@ export function ChatView({
                       !t.executions.length &&
                       !t.assets.length &&
                       !t.workspaces.length &&
+                      !(t.artifacts ?? []).length &&
                       !t.permissions.length &&
                       !t.questions.length && <Caption1 className={styles.stopped}>Finished without writing a reply.</Caption1>
                     ) : (
@@ -1716,6 +1775,22 @@ export function ChatView({
   return (
     <div className={styles.frame} ref={frameRef}>
       {body}
+      {artifactId && !isHome && contextOverlay && (
+        <div className={styles.panelScrim} style={{ zIndex: 21 }} onClick={() => setArtifactId(null)} aria-hidden="true" />
+      )}
+      {artifactId && !isHome && (
+        <div
+          className={contextOverlay ? styles.panelOverlay : undefined}
+          style={contextOverlay ? { zIndex: 22, width: 'min(560px, 100%)' } : { display: 'contents' }}
+        >
+          <ArtifactPanel
+            id={artifactId}
+            liveVersion={artifactLatest(artifactId)}
+            onClose={() => setArtifactId(null)}
+            resizable={!contextOverlay}
+          />
+        </div>
+      )}
       {contextOpen && !isHome && contextOverlay && (
         <div className={styles.panelScrim} onClick={onToggleContext} aria-hidden="true" />
       )}
