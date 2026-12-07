@@ -278,7 +278,7 @@ export function SplashLoader({ label = 'Starting Primnox…' }: { label?: string
       </span>
       <span className="lock" aria-hidden="true">
         <span className="mark">
-          <PrimnoxMark size={44} />
+          <PrimnoxMark size={44} intro />
         </span>
         <span className="name">PRIMNOX</span>
       </span>

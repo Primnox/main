@@ -49,6 +49,8 @@ export function FinishAnnouncer({ turns, scope }: { turns: { id: string; status:
     const text = endedSay(seen.current, turns);
     seen.current = new Map(turns.map((t) => [t.id, t.status]));
     if (text) setSay((s) => ({ text, n: (s?.n ?? 0) + 1 }));
+    // The mark nods when a reply lands (styles/motion.css, PrimnoxMark).
+    if (text === SAY.completed) window.dispatchEvent(new Event('pnx:reply-done'));
   }, [turns, scope]);
   // Cleared after a moment, so the same sentence next time is a change.
   useEffect(() => {

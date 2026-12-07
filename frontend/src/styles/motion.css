@@ -245,10 +245,47 @@
   .pnx-nudge-row:hover > * { translate: 2px 0; }
 }
 
-/* The mark's lilac panel lifts like a flag when you point at the logo. */
-.pnx-mark-flag { transform-box: fill-box; transform-origin: left center; transition: transform 500ms var(--pnx-ease-spring); }
+/* ── The mark's own motion ──────────────────────────────────────────────────
+   Primnox's signature: the bowl of the P is hinged on its flat edge and
+   swings like a page turning; the stem is a pen stroke that can be drawn.
+     hover   the bowl swings open and back
+     nod     each time a reply finishes, every mark on screen (the one in the
+             rail, mostly) gives one small nod and a glow (PrimnoxMark listens
+             for pnx:reply-done, which FinishAnnouncer sends)
+     intro   the P draws itself: stem up, then the bowl swings out (splash) */
+.pnx-mark { overflow: visible; }
+.pnx-mark-flag,
+.pnx-mark-stem { transform-box: fill-box; }
+.pnx-mark-flag { transform-origin: left center; }
+.pnx-mark-stem { transform-origin: center bottom; }
 @media (hover: hover) {
-  .pnx-mark:hover .pnx-mark-flag { transform: translateY(-2px) skewY(-6deg); }
+  .pnx-mark:hover .pnx-mark-flag { animation: pnx-mark-swing 720ms var(--pnx-ease-out); }
+}
+@keyframes pnx-mark-swing {
+  0% { transform: none; }
+  38% { transform: perspective(40px) rotateY(-62deg); }
+  72% { transform: perspective(40px) rotateY(12deg); }
+  100% { transform: none; }
+}
+.pnx-mark-nod .pnx-mark-flag { animation: pnx-mark-swing 760ms var(--pnx-ease-out) 120ms; }
+.pnx-mark-nod .pnx-mark-stem { animation: pnx-mark-dip 600ms var(--pnx-ease-spring); }
+.pnx-mark-nod { animation: pnx-mark-glow 1400ms var(--pnx-ease-out); }
+@keyframes pnx-mark-dip {
+  40% { transform: scaleY(0.9); }
+}
+@keyframes pnx-mark-glow {
+  30% { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--pnx-main, #8e95e1) 85%, transparent)); }
+}
+.pnx-mark-intro .pnx-mark-stem { animation: pnx-mark-draw 620ms var(--pnx-ease-out) both; }
+.pnx-mark-intro .pnx-mark-flag { animation: pnx-mark-open 900ms var(--pnx-ease-spring) 380ms both; }
+@keyframes pnx-mark-draw {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes pnx-mark-open {
+  from { transform: perspective(40px) rotateY(-90deg); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: none; opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -271,7 +308,11 @@
   }
   .pnx-ripple-drop { display: none; }
   .pnx-nudge-row > *,
-  .pnx-mark-flag { transition: none !important; translate: none !important; transform: none !important; }
+  .pnx-mark-flag,
+  .pnx-mark-stem { transition: none !important; translate: none !important; transform: none !important; }
+  .pnx-mark,
+  .pnx-mark-flag,
+  .pnx-mark-stem { animation: none !important; clip-path: none !important; opacity: 1 !important; }
   .fui-FluentProvider .fui-Button:active,
   .fui-FluentProvider .fui-ToggleButton:active,
   .fui-FluentProvider .fui-MenuButton:active,

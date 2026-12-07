@@ -216,10 +216,13 @@
 .pnx-ld-splash .rings b { position: absolute; left: 50%; top: 40%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; border: 1.5px solid var(--ld-1); opacity: 0; animation: pnx-ld-a-r 3.6s var(--ld-out) infinite; }
 .pnx-ld-splash .rings b:nth-child(2) { animation-delay: .25s; border-color: var(--ld-3); } .pnx-ld-splash .rings b:nth-child(3) { animation-delay: .5s; }
 .pnx-ld-splash .lock { display: grid; justify-items: center; gap: 12px; position: relative; }
-.pnx-ld-splash .mark { animation: pnx-ld-a-m 3.6s var(--ld-spring) infinite; }
+.pnx-ld-splash .mark { display: block; }
+/* The P draws itself (motion.css, .pnx-mark-intro), then, while the start is
+   still slow, its bowl turns over now and then like a page. */
+.pnx-ld-splash .mark .pnx-mark-flag { animation: pnx-mark-open 900ms var(--ld-spring) 380ms both, pnx-ld-a-turn 3.6s var(--ld-out) 1.8s infinite; }
+@keyframes pnx-ld-a-turn { 0%, 70% { transform: none; } 82% { transform: perspective(40px) rotateY(-70deg); } 92% { transform: perspective(40px) rotateY(10deg); } 100% { transform: none; } }
 .pnx-ld-splash .name { font-size: 13px; font-weight: 600; letter-spacing: .32em; color: var(--colorNeutralForeground2, #c8c8c8); animation: pnx-ld-a-n 3.6s var(--ld-out) infinite; }
 @keyframes pnx-ld-a-r { 0% { transform: scale(.2); opacity: 0; } 8% { opacity: .9; } 60%, 100% { transform: scale(4.5); opacity: 0; } }
-@keyframes pnx-ld-a-m { 0%, 8% { transform: scale(.3) translateY(10px); opacity: 0; } 26%, 100% { transform: none; opacity: 1; } }
 @keyframes pnx-ld-a-n { 0%, 26% { opacity: 0; transform: translateY(6px); letter-spacing: .5em; } 42%, 100% { opacity: 1; transform: none; letter-spacing: .32em; } }
 
 /* ── P1–P5 · Getting ready, by situation ────────────────────────────────── */
@@ -276,5 +279,6 @@
   .pnx-ld-rows .av, .pnx-ld-rows .bar { transform: none; border-radius: 7px; }
   .pnx-ld-rows .bar { border-radius: 5px; }
   .pnx-ld-splash .mark, .pnx-ld-splash .name { opacity: 1; transform: none; }
+  .pnx-ld-splash .mark .pnx-mark-flag { animation: none; }
   .pnx-ld-tray .d { opacity: 0; }
 }
