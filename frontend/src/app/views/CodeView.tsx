@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FinishAnnouncer } from '../finishAnnounce';
 import {
@@ -148,6 +149,9 @@ const useStyles = makeStyles({
     padding: `0 ${tokens.spacingHorizontalS} ${tokens.spacingVerticalS}`,
     '& > span': { width: '100%', borderRadius: tokens.borderRadiusLarge },
   },
+  /* In the sidebar the rail's own body scrolls and insets, so the list adds neither. */
+  railList: { display: 'flex', flexDirection: 'column', minHeight: 0 },
+  railSearch: { paddingBottom: tokens.spacingVerticalS, '& > span': { width: '100%', borderRadius: tokens.borderRadiusLarge } },
   sideList: { flex: 1, overflowY: 'auto', padding: `0 ${tokens.spacingHorizontalS} ${tokens.spacingVerticalM}` },
   sideEmpty: { padding: tokens.spacingHorizontalL, color: tokens.colorNeutralForeground3 },
   row: {
@@ -534,7 +538,26 @@ function useTick(active: boolean) {
   }, [active]);
 }
 
-export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
+/* `railSlot`: where the sidebar wants the session list. Given (even as null,
+ * while no sidebar is on screen) the list is drawn there and Code has no
+ * panel of its own; left out, CodeView stands alone with its own panel. */
+export function CodeView({
+  onManageModels,
+  railSlot,
+  newSessionTick,
+  onShowSessions,
+  onSessionOpen,
+}: {
+  onManageModels?: () => void;
+  railSlot?: HTMLElement | null;
+  /** Bumped by the sidebar's "New session": opens the start screen. */
+  newSessionTick?: number;
+  /** Only while the sidebar is not showing the list: opens it. */
+  onShowSessions?: () => void;
+  /** A session was picked (the sidebar over a narrow window closes). */
+  onSessionOpen?: () => void;
+}) {
+  const inRail = railSlot !== undefined;
   const styles = useStyles();
   const sidePane = usePaneWidth('code.sessions', 264, 200, 420);
   const list = useCodeSessions();
@@ -594,10 +617,19 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
       return n;
     });
 
+  const lastTick = useRef(newSessionTick);
+  useEffect(() => {
+    if (newSessionTick === lastTick.current) return;
+    lastTick.current = newSessionTick;
+    setStarting(true);
+    setSideOpen(false);
+  }, [newSessionTick]);
+
   const open = (id: string) => {
     setActiveId(id);
     setStarting(false);
     setSideOpen(false);
+    onSessionOpen?.();
     // The session being left may be mid-request: read its state now, so its
     // row says so and the list keeps checking until it settles.
     void list.refresh();
@@ -609,29 +641,10 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
     open(row.id);
   };
 
-  const sidebar = (
-    <aside
-      className={mergeClasses('pnx-panel-card', styles.side, narrow && styles.sideOverlay)}
-      style={narrow ? undefined : { width: sidePane.width, position: 'relative' }}
-      aria-label="Code sessions"
-    >
-      {!narrow && <ResizeHandle pane={sidePane} edge="right" label="Resize sessions list" />}
-      <div className={styles.sideHead}>
-        <Subtitle2>Code</Subtitle2>
-        <Tooltip content="New session" relationship="label">
-          <Button
-            appearance="subtle"
-            className="pnx-ripple"
-            icon={<Add20Regular />}
-            onClick={() => {
-              setStarting(true);
-              setSideOpen(false);
-            }}
-          />
-        </Tooltip>
-      </div>
+  const sessionList = (
+    <>
       {list.sessions.length > 4 && (
-        <div className={styles.sideSearch}>
+        <div className={inRail ? styles.railSearch : styles.sideSearch}>
           <Input
             size="small"
             appearance="filled-darker"
@@ -643,7 +656,7 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
           />
         </div>
       )}
-      <div className={`pnx-stagger ${styles.sideList}`}>
+      <div className={`pnx-stagger ${inRail ? styles.railList : styles.sideList}`}>
         {list.error && <Caption1 className={styles.sideEmpty}>{list.error}</Caption1>}
         {/* The rail's own rows, so the list lands where its shape was. */}
         {!list.loaded && !list.error && <RailListSkeleton label="Loading sessions…" rows={5} groups={2} twoLine />}
@@ -762,6 +775,35 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
           );
         })}
       </div>
+    </>
+  );
+  const sidebar = (
+    <aside
+      className={mergeClasses('pnx-panel-card', styles.side, narrow && styles.sideOverlay)}
+      style={narrow ? undefined : { width: sidePane.width, position: 'relative' }}
+      aria-label="Code sessions"
+    >
+      {!narrow && <ResizeHandle pane={sidePane} edge="right" label="Resize sessions list" />}
+      <div className={styles.sideHead}>
+        <Subtitle2>Code</Subtitle2>
+        <Tooltip content="New session" relationship="label">
+          <Button
+            appearance="subtle"
+            className="pnx-ripple"
+            icon={<Add20Regular />}
+            onClick={() => {
+              setStarting(true);
+              setSideOpen(false);
+            }}
+          />
+        </Tooltip>
+      </div>
+      {sessionList}
+    </aside>
+  );
+
+  return (
+    <div className={styles.root} ref={rootRef}>
       <NameDialog
         open={!!renaming}
         title="Rename session"
@@ -770,18 +812,14 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
         onSubmit={(title) => (renaming ? list.update(renaming.id, { title }) : Promise.resolve())}
         onClose={() => setRenaming(null)}
       />
-    </aside>
-  );
-
-  return (
-    <div className={styles.root} ref={rootRef}>
-      {(!narrow || sideOpen) && sidebar}
+      {inRail ? railSlot && createPortal(sessionList, railSlot) : (!narrow || sideOpen) && sidebar}
       <section className={styles.main}>
         {showStart ? (
           <StartScreen
             projects={list.projects}
             narrow={narrow}
-            onShowSessions={() => setSideOpen((v) => !v)}
+            showSessions={inRail ? !!onShowSessions : narrow}
+            onShowSessions={onShowSessions && inRail ? onShowSessions : () => setSideOpen((v) => !v)}
             onStart={startIn}
             onManageModels={onManageModels}
           />
@@ -790,7 +828,8 @@ export function CodeView({ onManageModels }: { onManageModels?: () => void }) {
             key={active.id}
             session={active}
             narrow={narrow}
-            onShowSessions={() => setSideOpen((v) => !v)}
+            showSessions={inRail ? !!onShowSessions : narrow}
+            onShowSessions={onShowSessions && inRail ? onShowSessions : () => setSideOpen((v) => !v)}
             onSettled={list.refresh}
             onManageModels={onManageModels}
             vscode={list.editors.vscode}
@@ -850,6 +889,7 @@ const sessionReadingAt = new Map<string, number>();
 function Session({
   session,
   narrow,
+  showSessions,
   onShowSessions,
   onSettled,
   onManageModels,
@@ -859,6 +899,7 @@ function Session({
 }: {
   session: CodeSessionRow;
   narrow: boolean;
+  showSessions: boolean;
   onShowSessions: () => void;
   onSettled: () => void;
   onManageModels?: () => void;
@@ -1259,7 +1300,7 @@ function Session({
     <div className={styles.shell} ref={shellRef}>
       <div className={styles.main}>
         <div className={styles.head}>
-          {narrow && (
+          {showSessions && (
             <Tooltip content="Sessions" relationship="label">
               <Button appearance="subtle" icon={<History20Regular />} onClick={onShowSessions} />
             </Tooltip>
