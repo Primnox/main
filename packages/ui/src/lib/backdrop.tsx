@@ -1,0 +1,69 @@
+import { createContext, useContext, useMemo, useState } from 'react';
+
+/* The user's background: what the dark theme's surfaces are made of.
+ *
+ * The palette (lib/palette.tsx) only colours what signals: the accent, the
+ * loaders, the selection. The background is the ground everything sits on,
+ * and it is a separate choice so any palette can go on any of them:
+ *
+ *  - black:    pitch black, neutral greys above it. The default.
+ *  - charcoal: the same neutral greys, lifted a few steps: softer on the eyes
+ *              in a bright room, and planes separate more clearly.
+ *  - tinted:   near-black with the palette's own hue in every plane, so
+ *              Lavender reads as midnight blue, Dusk as plum, and so on.
+ *
+ * Dark mode only: light mode keeps Fluent's own neutrals. Saved in the
+ * browser and read before the first render, like the palette and the mode. */
+
+export type Backdrop = 'black' | 'charcoal' | 'tinted';
+
+export const BACKDROPS: readonly { name: Backdrop; label: string }[] = [
+  { name: 'black', label: 'Pitch black' },
+  { name: 'charcoal', label: 'Charcoal' },
+  { name: 'tinted', label: 'Tinted' },
+];
+
+export const DEFAULT_BACKDROP: Backdrop = 'black';
+
+const STORAGE_KEY = 'primnox.background';
+
+export function isBackdrop(value: unknown): value is Backdrop {
+  return value === 'black' || value === 'charcoal' || value === 'tinted';
+}
+
+interface BackdropContextValue {
+  backdrop: Backdrop;
+  setBackdrop: (name: Backdrop) => void;
+}
+
+export const BackdropContext = createContext<BackdropContextValue | null>(null);
+
+export function useBackdrop() {
+  const ctx = useContext(BackdropContext);
+  if (!ctx) throw new Error('useBackdrop must be used inside a PrimnoxFluentProvider');
+  return ctx;
+}
+
+export function useBackdropState(initial: Backdrop = DEFAULT_BACKDROP): BackdropContextValue {
+  const [backdrop, setState] = useState<Backdrop>(() => {
+    if (typeof window === 'undefined') return initial;
+    try {
+      const stored = window.localStorage?.getItem(STORAGE_KEY);
+      return isBackdrop(stored) ? stored : initial;
+    } catch {
+      return initial;
+    }
+  });
+
+  const setBackdrop = (next: Backdrop) => {
+    if (!isBackdrop(next)) return;
+    setState(next);
+    try {
+      window.localStorage?.setItem(STORAGE_KEY, next);
+    } catch {
+      // Storage blocked: the choice lasts until the app is closed.
+    }
+  };
+
+  return useMemo(() => ({ backdrop, setBackdrop }), [backdrop]);
+}

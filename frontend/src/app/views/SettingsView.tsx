@@ -24,7 +24,7 @@ import {
   WeatherSunnyRegular,
 } from '@fluentui/react-icons';
 import { DENSITIES, useDensity, type Density } from '../density';
-import { PrimnoxMark, useThemeMode, type ThemeMode, GooSpinner, ReadyChip, PALETTES, usePalette } from '@primnox/ui';
+import { PrimnoxMark, useThemeMode, type ThemeMode, GooSpinner, ReadyChip, PALETTES, usePalette, BACKDROPS, useBackdrop, getPalette, primnoxTheme, type Backdrop } from '@primnox/ui';
 import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
 import { AccountTab } from '../settings/AccountTab';
 import { AdvancedTab } from '../settings/AdvancedTab';
@@ -125,6 +125,23 @@ const useStyles = makeStyles({
   paletteCard: { flex: '1 1 120px', minWidth: '120px' },
   /* Three bars at the density's own spacing, so the card shows the choice. */
   densityPreview: { display: 'flex', flexDirection: 'column', width: '56px', height: '32px', justifyContent: 'center', transitionProperty: 'gap', transitionDuration: '240ms' },
+  /* A small picture of the dark theme on this background: the canvas, the
+     sidebar and a card with the accent on it. */
+  backdropPreview: {
+    display: 'flex',
+    gap: '4px',
+    width: '64px',
+    height: '40px',
+    padding: '4px',
+    borderRadius: tokens.borderRadiusMedium,
+    border: '1px solid',
+    boxSizing: 'border-box',
+    flexShrink: 0,
+    '& > span': { borderRadius: '3px' },
+    '& > span:first-child': { width: '14px' },
+    '& > span:last-child': { flex: 1, display: 'flex', alignItems: 'flex-end', padding: '3px' },
+    '& i': { width: '10px', height: '4px', borderRadius: '2px' },
+  },
   densityLine: { height: '4px', borderRadius: '2px', backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 55%, transparent)' },
   /* The palette as the deck's theme dots draw it: light, main and deep in one
      drop, so each one reads as the colour it will turn the app. */
@@ -196,8 +213,9 @@ export function SettingsView({
   const s = useSettingsStyles();
   const { currentVersion } = useUpdates();
   const [tab, setTab] = useState<SettingsTab>(initialTab);
-  const { mode, setMode } = useThemeMode();
+  const { mode, setMode, effectiveMode } = useThemeMode();
   const { palette, setPalette } = usePalette();
+  const { backdrop, setBackdrop } = useBackdrop();
   const [density, setDensity] = useDensity();
   const rootRef = useRef<HTMLDivElement>(null);
   const narrow = useElementWidth(rootRef) < 720;
@@ -476,6 +494,43 @@ export function SettingsView({
                   </button>
                 ))}
               </div>
+              </Section>
+              <Section
+                title="Background"
+                lead={
+                  effectiveMode === 'light'
+                    ? 'What the dark theme is made of. Switch to Dark to see it; light mode keeps its own white.'
+                    : 'What everything sits on in the dark theme. Tinted takes a little of the colour above.'
+                }
+              >
+                <div className={styles.paletteCards} role="radiogroup" aria-label="Background">
+                  {BACKDROPS.map((b) => {
+                    const t = primnoxTheme(palette, 'dark', b.name as Backdrop);
+                    return (
+                      <button
+                        key={b.name}
+                        type="button"
+                        role="radio"
+                        aria-checked={backdrop === b.name}
+                        className={mergeClasses('pnx-sheen', styles.themeCard, styles.paletteCard, backdrop === b.name && styles.themeCardActive)}
+                        onClick={() => setBackdrop(b.name)}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={styles.backdropPreview}
+                          style={{ backgroundColor: t.colorNeutralBackground3, borderColor: t.colorNeutralStroke1 }}
+                        >
+                          <span style={{ backgroundColor: t.colorNeutralBackground2 }} />
+                          <span style={{ backgroundColor: t.colorNeutralBackground1 }}>
+                            <i style={{ backgroundColor: getPalette(palette).main }} />
+                          </span>
+                        </span>
+                        <Text weight="semibold">{b.label}</Text>
+                        {backdrop === b.name && <CheckmarkRegular fontSize={16} className="pnx-pop" />}
+                      </button>
+                    );
+                  })}
+                </div>
               </Section>
               <Section
                 title="Density"

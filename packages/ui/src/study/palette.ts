@@ -19,7 +19,7 @@ import { PaletteContext } from '../lib/palette';
 import { DEFAULT_PALETTE, getPalette, type PaletteName } from '../lib/palettes';
 
 const DARK = {
-  canvas: '#000000',
+  canvas: 'var(--colorNeutralBackground3, #000000)', // follows the chosen background
   dot: '#252525',
   card: '#171717',
   cardBorder: '#272727',

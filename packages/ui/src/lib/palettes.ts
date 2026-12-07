@@ -1,4 +1,4 @@
-/* The five Primnox palettes.
+/* The Primnox palettes.
  *
  * Each palette is three colours: deep, main and light. They are the same five
  * as the Project P deck and end card, and they sit on the brand ramp at the
@@ -15,7 +15,7 @@
  * paste all 16 steps back here; do not hand-edit single steps. */
 import type { BrandVariants } from '@fluentui/react-components';
 
-export type PaletteName = 'lavender' | 'dusk' | 'mercury' | 'deepsea' | 'candlelight';
+export type PaletteName = 'lavender' | 'dusk' | 'mercury' | 'deepsea' | 'candlelight' | 'rose' | 'forest' | 'ocean' | 'violet';
 
 export interface Palette {
   name: PaletteName;
@@ -52,6 +52,19 @@ const candlelight: BrandVariants = {
   90: '#7A4A1E', 100: '#9C6932', 110: '#BD8847', 120: '#E0A85C', 130: '#E7B876', 140: '#EFC98F', 150: '#F6D9A8', 160: '#F9E3BE',
 };
 
+const rose: BrandVariants = {
+  10: '#020101', 20: '#130B0F', 30: '#23131A', 40: '#301924', 50: '#3E202E', 60: '#4C2639', 70: '#5C2D43', 80: '#6B344F', 90: '#7A3B5A', 100: '#9B5176', 110: '#BD6892', 120: '#E07FAF', 130: '#E793BC', 140: '#EFA8C9', 150: '#F5BCD6', 160: '#F9CDE1',
+};
+const forest: BrandVariants = {
+  10: '#010101', 20: '#0A0F0B', 30: '#101B12', 40: '#152518', 50: '#1B301F', 60: '#1F3B25', 70: '#24462C', 80: '#295233', 90: '#2F5E3A', 100: '#437E52', 110: '#579F6A', 120: '#6CC183', 130: '#86CE98', 140: '#9FDCAD', 150: '#B7E9C2', 160: '#CAEFD2',
+};
+const ocean: BrandVariants = {
+  10: '#000102', 20: '#070C12', 30: '#0B1621', 40: '#0F1E2E', 50: '#13273C', 60: '#16304B', 70: '#18395B', 80: '#1B426A', 90: '#1F4C7A', 100: '#34689F', 110: '#4884C4', 120: '#5EA2EB', 130: '#7BB4F0', 140: '#99C6F4', 150: '#B5D7F8', 160: '#C8E2FB',
+};
+const violet: BrandVariants = {
+  10: '#010103', 20: '#0F0C16', 30: '#1A1428', 40: '#241A37', 50: '#2E2247', 60: '#392858', 70: '#442F6B', 80: '#50367D', 90: '#5B3E8F', 100: '#7757AF', 110: '#9370CF', 120: '#B08AF0', 130: '#BEA0F4', 140: '#CDB6F7', 150: '#DCCBFA', 160: '#E5D9FC',
+};
+
 const make = (name: PaletteName, label: string, ramp: BrandVariants, dropFrom: 90 | 100): Palette => ({
   name,
   label,
@@ -69,6 +82,10 @@ export const PALETTES: readonly Palette[] = [
   make('mercury', 'Mercury', mercury, 100),
   make('deepsea', 'Deep sea', deepsea, 100),
   make('candlelight', 'Candlelight', candlelight, 100),
+  make('rose', 'Rose', rose, 100),
+  make('forest', 'Forest', forest, 100),
+  make('ocean', 'Ocean', ocean, 100),
+  make('violet', 'Violet', violet, 100),
 ];
 
 export const DEFAULT_PALETTE: PaletteName = 'lavender';

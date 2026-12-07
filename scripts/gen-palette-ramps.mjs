@@ -20,6 +20,10 @@ const PALETTES = {
   mercury: ['#4A4D55', '#A9ACB4', '#E4E2DC'],
   deepsea: ['#145A63', '#3FB8AE', '#A8EDE4'],
   candlelight: ['#7A4A1E', '#E0A85C', '#F6D9A8'],
+  rose: ['#7A3B5A', '#E07FAF', '#F5BCD6'],
+  forest: ['#2F5E3A', '#6CC183', '#B7E9C2'],
+  ocean: ['#1F4C7A', '#5EA2EB', '#B5D7F8'],
+  violet: ['#5B3E8F', '#B08AF0', '#DCCBFA'],
   lavender: ['#676CA3', '#8E95E1', '#C2C4EF'],
 };
 const DESIGNER_LAVENDER = ['#020204', '#16161D', '#222331', '#2D2E42', '#383A54', '#434667', '#4F527B', '#5B5F8F', '#676CA3', '#737AB8', '#8087CE', '#8E95E1', '#A0A4E6', '#B1B4EB', '#C2C4EF', '#D3D3F4'];

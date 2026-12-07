@@ -65,6 +65,7 @@ export * from './lib/fluent-theme';
 export * from './lib/theme-mode';
 export * from './lib/palettes';
 export * from './lib/palette';
+export * from './lib/backdrop';
 export * from './lib/status';
 export * from './lib/md';
 export * from './lib/useElapsed';

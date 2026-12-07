@@ -18,7 +18,9 @@
         if (m === 'system') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         var d = document.documentElement;
         d.style.colorScheme = m;
-        d.style.backgroundColor = m === 'dark' ? '#000000' : '#f5f5f5';
+        var bg = '#000000';
+        try { if (localStorage.getItem('primnox.background') === 'charcoal') bg = '#141414'; } catch (e) {}
+        d.style.backgroundColor = m === 'dark' ? bg : '#f5f5f5';
       })();
     </script>
   </head>

@@ -20,6 +20,7 @@
  */
 import { createDarkTheme, createLightTheme, type BrandVariants, type Theme } from '@fluentui/react-components';
 import { DEFAULT_PALETTE, PALETTES, getPalette, type PaletteName } from './palettes';
+import { DEFAULT_BACKDROP, type Backdrop } from './backdrop';
 
 /* Lavender's ramp, kept under its old name for the prototype gallery. */
 export const primnoxBrandRamp: BrandVariants = getPalette(DEFAULT_PALETTE).ramp;
@@ -39,25 +40,68 @@ export const primnoxBrandRamp: BrandVariants = getPalette(DEFAULT_PALETTE).ramp;
  * the whole app read as navy rather than black. The steps are still spaced so
  * the planes read as layers on black, not as one flat sheet.
  */
-const darkNeutrals = {
+type Neutrals = Record<
+  | 'colorNeutralBackground1' | 'colorNeutralBackground2' | 'colorNeutralBackground3' | 'colorNeutralBackground4'
+  | 'colorNeutralForeground1' | 'colorNeutralForeground2' | 'colorNeutralForeground3'
+  | 'colorNeutralStroke1' | 'colorNeutralStroke2',
+  string
+>;
+
+const TEXT = {
+  colorNeutralForeground1: '#F5F5F5', // primary text
+  colorNeutralForeground2: '#C8C8C8', // secondary text
+  colorNeutralForeground3: '#8C8C8C', // tertiary: captions, hints
+} as const;
+
+const darkNeutrals: Neutrals = {
   colorNeutralBackground3: '#000000', // app canvas: pitch black
   colorNeutralBackground2: '#0B0B0B', // rail, side panels (pressed lands on #000)
   colorNeutralBackground1: '#121212', // cards, composer, default surface
   colorNeutralBackground4: '#1A1A1A', // raised / hovered surface
-  colorNeutralForeground1: '#F5F5F5', // primary text
-  colorNeutralForeground2: '#C8C8C8', // secondary text
-  colorNeutralForeground3: '#8C8C8C', // tertiary: captions, hints
+  ...TEXT,
   /* Deliberately low contrast. Separation should come from the surface steps
      above, not from drawing lines between them. */
   colorNeutralStroke1: '#262626',
   colorNeutralStroke2: '#1C1C1C',
-} as const satisfies Partial<Theme>;
+};
+
+/* Charcoal: the same neutral ladder lifted a few steps off black. */
+const charcoalNeutrals: Neutrals = {
+  colorNeutralBackground3: '#141414',
+  colorNeutralBackground2: '#1A1A1A',
+  colorNeutralBackground1: '#202020',
+  colorNeutralBackground4: '#282828',
+  ...TEXT,
+  colorNeutralStroke1: '#333333',
+  colorNeutralStroke2: '#2A2A2A',
+};
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const hex = (c: number[]) => `#${c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+const mix = (a: string, b: string, t: number) => {
+  const [x, y] = [rgb(a), rgb(b)];
+  return hex(x.map((v, i) => v + (y[i] - v) * t));
+};
+
+/* Tinted: each black plane takes some of the palette's dark steps, so the
+ * ground carries the palette's hue (Lavender: midnight blue; Dusk: plum).
+ * Text stays neutral, so it reads the same on every palette. */
+const tintedNeutrals = (r: BrandVariants): Neutrals => ({
+  colorNeutralBackground3: mix(darkNeutrals.colorNeutralBackground3, r[40], 0.3),
+  colorNeutralBackground2: mix(darkNeutrals.colorNeutralBackground2, r[40], 0.38),
+  colorNeutralBackground1: mix(darkNeutrals.colorNeutralBackground1, r[40], 0.42),
+  colorNeutralBackground4: mix(darkNeutrals.colorNeutralBackground4, r[50], 0.42),
+  ...TEXT,
+  colorNeutralStroke1: mix(darkNeutrals.colorNeutralStroke1, r[60], 0.35),
+  colorNeutralStroke2: mix(darkNeutrals.colorNeutralStroke2, r[50], 0.35),
+});
+
+const neutralsFor = (backdrop: Backdrop, r: BrandVariants): Neutrals =>
+  backdrop === 'charcoal' ? charcoalNeutrals : backdrop === 'tinted' ? tintedNeutrals(r) : darkNeutrals;
 
 /* Only the neutral steps are read from this: they do not depend on the ramp. */
 const stockDark = createDarkTheme(primnoxBrandRamp);
 
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const hex = (c: number[]) => `#${c.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('')}`;
 /* The step stock Fluent takes from `base` to `state`, taken from our surface instead. */
 const sameStep = (ours: string, base: string, state: string) => {
   const [o, b, s] = [rgb(ours), rgb(base), rgb(state)];
@@ -80,27 +124,27 @@ const sameStep = (ours: string, base: string, state: string) => {
  * plate instead, with stock's disabled text and stroke on it. */
 const PLANES = ['colorNeutralBackground1', 'colorNeutralBackground2', 'colorNeutralBackground3', 'colorNeutralBackground4'] as const;
 const STATES = ['Hover', 'Pressed', 'Selected'] as const;
-const darkInteraction = {
+const darkInteraction = (n: Neutrals): Partial<Theme> => ({
   ...Object.fromEntries(
     PLANES.flatMap((plane) =>
-      STATES.map((st) => [`${plane}${st}`, sameStep(darkNeutrals[plane], stockDark[plane], stockDark[`${plane}${st}`])]),
+      STATES.map((st) => [`${plane}${st}`, sameStep(n[plane], stockDark[plane], stockDark[`${plane}${st}`])]),
     ),
   ),
   ...Object.fromEntries(
     STATES.map((st) => [
       `colorSubtleBackground${st}`,
-      sameStep(darkNeutrals.colorNeutralBackground1, stockDark.colorNeutralBackground1, stockDark[`colorSubtleBackground${st}`]),
+      sameStep(n.colorNeutralBackground1, stockDark.colorNeutralBackground1, stockDark[`colorSubtleBackground${st}`]),
     ]),
   ),
-  colorNeutralBackgroundDisabled: darkNeutrals.colorNeutralBackground4,
-} as Partial<Theme>;
+  colorNeutralBackgroundDisabled: n.colorNeutralBackground4,
+});
 
 /* Brand text in dark mode sits on step 120, the palette's main colour.
  *
  * Stock Fluent puts colorBrandForeground1 and links on step 100. With the
  * Designer's Lavender that was 4.43:1 on a card, just under AA's 4.5, and on
  * the generated palettes step 100 falls to about 3.2:1 on a raised surface.
- * Step 120 is at least 5.88:1 on every surface in all five palettes. Each
+ * Step 120 is at least 5.88:1 on every surface in every palette. Each
  * state keeps stock's distance between steps: hover is one lighter (130),
  * pressed one darker (110). Strokes and fills stay on stock's steps: they are
  * graphics, held to 3:1, and step 100 clears that everywhere. */
@@ -131,9 +175,10 @@ const focusRing = (r: BrandVariants, mode: 'light' | 'dark'): Partial<Theme> => 
   colorStrokeFocus2: mode === 'dark' ? r[150] : r[80],
 });
 
-export function createPrimnoxDarkTheme(name: PaletteName = DEFAULT_PALETTE): Theme {
+export function createPrimnoxDarkTheme(name: PaletteName = DEFAULT_PALETTE, backdrop: Backdrop = DEFAULT_BACKDROP): Theme {
   const { ramp } = getPalette(name);
-  return { ...createDarkTheme(ramp), ...darkNeutrals, ...darkInteraction, ...darkBrandText(ramp), ...focusRing(ramp, 'dark') };
+  const n = neutralsFor(backdrop, ramp);
+  return { ...createDarkTheme(ramp), ...n, ...darkInteraction(n), ...darkBrandText(ramp), ...focusRing(ramp, 'dark') };
 }
 
 // Light stays on Fluent's own neutrals: the board has no light-mode palette to
@@ -144,13 +189,19 @@ export function createPrimnoxLightTheme(name: PaletteName = DEFAULT_PALETTE): Th
   return { ...createLightTheme(ramp), ...focusRing(ramp, 'light') };
 }
 
-/* Built once each: switching palette swaps between these, it does not rebuild. */
-const built = Object.fromEntries(
-  PALETTES.map((p) => [p.name, { dark: createPrimnoxDarkTheme(p.name), light: createPrimnoxLightTheme(p.name) }]),
-) as Record<PaletteName, { dark: Theme; light: Theme }>;
+/* Built once each, on first use: switching palette or background swaps
+   between these, it does not rebuild. The background only changes dark. */
+const built = new Map<string, Theme>();
 
-export function primnoxTheme(name: PaletteName, mode: 'light' | 'dark'): Theme {
-  return (built[name] ?? built[DEFAULT_PALETTE])[mode];
+export function primnoxTheme(name: PaletteName, mode: 'light' | 'dark', backdrop: Backdrop = DEFAULT_BACKDROP): Theme {
+  const palette = PALETTES.some((p) => p.name === name) ? name : DEFAULT_PALETTE;
+  const key = mode === 'dark' ? `${palette}/dark/${backdrop}` : `${palette}/light`;
+  let theme = built.get(key);
+  if (!theme) {
+    theme = mode === 'dark' ? createPrimnoxDarkTheme(palette, backdrop) : createPrimnoxLightTheme(palette);
+    built.set(key, theme);
+  }
+  return theme;
 }
 
 export const primnoxDarkTheme: Theme = primnoxTheme(DEFAULT_PALETTE, 'dark');

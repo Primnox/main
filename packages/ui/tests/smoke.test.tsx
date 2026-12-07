@@ -344,9 +344,9 @@ describe('smoke — every exported component mounts', () => {
     const barrel = await import('../src/index');
     const NON_COMPONENTS = new Set([
       'TERMINAL', 'COMPUTER_TOOLS', 'STATUS_COPY', 'RESOLUTION_COPY', 'MENU_WIDTH', 'OUTLINE_MIN_SECTIONS',
-      'THEMES', 'DEFAULT_THEME', 'PALETTES', 'DEFAULT_PALETTE', 'MD', 'PROGRESS_ORDER',
+      'THEMES', 'DEFAULT_THEME', 'PALETTES', 'DEFAULT_PALETTE', 'BACKDROPS', 'DEFAULT_BACKDROP', 'MD', 'PROGRESS_ORDER',
       'HostContext', 'noopHost', 'useHost',
-      'ViewerContext', 'ChatsContext', 'CanvasContext', 'ThemeModeContext', 'PaletteContext',
+      'ViewerContext', 'ChatsContext', 'CanvasContext', 'ThemeModeContext', 'PaletteContext', 'BackdropContext',
       'groupByDay', 'classifyError', 'recoveryMessage', 'useElapsed', 'formatElapsed',
       'applyTheme', 'storedTheme', 'cycleTheme', 'setTheme',
       'STUDY_FONT', 'STUDY_HAND', 'STUDY_MONO',

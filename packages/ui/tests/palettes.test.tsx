@@ -21,8 +21,8 @@ const contrast = (a: string, b: string) => {
 };
 
 describe('palettes', () => {
-  it('has the five palettes, Lavender first', () => {
-    expect(PALETTES.map((p) => p.name)).toEqual(['lavender', 'dusk', 'mercury', 'deepsea', 'candlelight']);
+  it('has the nine palettes, Lavender first', () => {
+    expect(PALETTES.map((p) => p.name)).toEqual(['lavender', 'dusk', 'mercury', 'deepsea', 'candlelight', 'rose', 'forest', 'ocean', 'violet']);
     expect(isPaletteName('dusk')).toBe(true);
     expect(isPaletteName('tactical')).toBe(false);
   });
@@ -34,6 +34,10 @@ describe('palettes', () => {
       mercury: ['#4A4D55', '#A9ACB4', '#E4E2DC'],
       deepsea: ['#145A63', '#3FB8AE', '#A8EDE4'],
       candlelight: ['#7A4A1E', '#E0A85C', '#F6D9A8'],
+      rose: ['#7A3B5A', '#E07FAF', '#F5BCD6'],
+      forest: ['#2F5E3A', '#6CC183', '#B7E9C2'],
+      ocean: ['#1F4C7A', '#5EA2EB', '#B5D7F8'],
+      violet: ['#5B3E8F', '#B08AF0', '#DCCBFA'],
     };
     for (const p of PALETTES) {
       expect([p.ramp[90], p.ramp[120], p.ramp[150]]).toEqual(want[p.name]);

@@ -12,6 +12,7 @@ import { useLayoutEffect } from 'react';
 import { AriaLiveAnnouncer, FluentProvider } from '@fluentui/react-components';
 import { ThemeModeContext, useThemeModeState, type ThemeMode } from '../lib/theme-mode';
 import { PaletteContext, usePaletteState } from '../lib/palette';
+import { BackdropContext, useBackdropState } from '../lib/backdrop';
 import { getPalette, type PaletteName } from '../lib/palettes';
 import { primnoxTheme } from '../lib/fluent-theme';
 
@@ -48,22 +49,29 @@ export function PrimnoxFluentProvider({
 }) {
   const themeModeState = useThemeModeState(defaultMode);
   const paletteState = usePaletteState();
+  const backdropState = useBackdropState();
+  const { backdrop } = backdropState;
   const { effectiveMode } = themeModeState;
   const { palette } = paletteState;
 
   // Layout effect: set before paint, so a palette change and a cross-fade
   // snapshot never catch the loaders a frame behind the Fluent surfaces.
   useLayoutEffect(() => publishPaletteVars(palette, effectiveMode), [palette, effectiveMode]);
+  useLayoutEffect(() => {
+    if (typeof document !== 'undefined') document.documentElement.dataset.pnxBackdrop = backdrop;
+  }, [backdrop]);
 
   return (
     <ThemeModeContext.Provider value={themeModeState}>
       <PaletteContext.Provider value={paletteState}>
-        {/* Fluent's MessageBar announces through useAnnounce(), which does
-            nothing unless this provider is mounted — without it every error and
-            warning in the app is silent to a screen reader. */}
-        <AriaLiveAnnouncer>
-          <FluentProvider theme={primnoxTheme(palette, effectiveMode)}>{children}</FluentProvider>
-        </AriaLiveAnnouncer>
+        <BackdropContext.Provider value={backdropState}>
+          {/* Fluent's MessageBar announces through useAnnounce(), which does
+              nothing unless this provider is mounted — without it every error and
+              warning in the app is silent to a screen reader. */}
+          <AriaLiveAnnouncer>
+            <FluentProvider theme={primnoxTheme(palette, effectiveMode, backdrop)}>{children}</FluentProvider>
+          </AriaLiveAnnouncer>
+        </BackdropContext.Provider>
       </PaletteContext.Provider>
     </ThemeModeContext.Provider>
   );
