@@ -112,7 +112,9 @@ describe('primnoxDarkTheme', () => {
       for (const state of ['Hover', 'Pressed', 'Selected'] as const) {
         const key = `${plane}${state}` as const;
         const ours = hexToRgb(primnoxDarkTheme[key]).map((v, i) => v - hexToRgb(primnoxDarkTheme[plane])[i]);
-        const theirs = hexToRgb(stock[key]).map((v, i) => v - hexToRgb(stock[plane])[i]);
+        // The canvas is pitch black, so a step darker than it stops at #000.
+        const floor = hexToRgb(primnoxDarkTheme[plane]);
+        const theirs = hexToRgb(stock[key]).map((v, i) => Math.max(v - hexToRgb(stock[plane])[i], -floor[i]) + 0);
         expect(ours, key).toEqual(theirs);
       }
     }

@@ -16,8 +16,8 @@
   --ld-1: var(--pnx-main, #8e95e1);
   --ld-2: var(--pnx-deep, #676ca3);
   --ld-3: var(--pnx-light, #c2c4ef);
-  --ld-raised: var(--colorNeutralBackground4, #1d1d23);
-  --ld-line: var(--colorNeutralStroke1, #232329);
+  --ld-raised: var(--colorNeutralBackground4, #1a1a1a);
+  --ld-line: var(--colorNeutralStroke1, #262626);
   --ld-soft: color-mix(in srgb, var(--ld-1) 18%, transparent);
   --ld-spring: var(--pnx-ease-spring, cubic-bezier(0.3, 1.5, 0.5, 1));
   --ld-out: var(--pnx-ease-out, cubic-bezier(0.2, 0.8, 0.2, 1));
@@ -207,7 +207,7 @@
 /* B5 · edge current: long jobs that run on */
 .pnx-busy-edge { position: relative; overflow: hidden; isolation: isolate; }
 .pnx-busy-edge::before { content: ""; position: absolute; inset: -40px; z-index: -2; background: conic-gradient(from 0deg, transparent 0deg, var(--pnx-main, #8e95e1) 60deg, var(--pnx-light, #c2c4ef) 90deg, transparent 150deg); animation: pnx-ld-spin 1.6s linear infinite; }
-.pnx-busy-edge::after { content: ""; position: absolute; inset: 2px; z-index: -1; border-radius: inherit; background: var(--colorNeutralBackground1, #17171c); }
+.pnx-busy-edge::after { content: ""; position: absolute; inset: 2px; z-index: -1; border-radius: inherit; background: var(--colorNeutralBackground1, #121212); }
 
 /* ── A4 · App start: ripple reveal ──────────────────────────────────────── */
 .pnx-ld-splash { width: 220px; height: 200px; display: grid; place-items: center; align-content: center; gap: 18px; margin: auto; }
@@ -217,13 +217,13 @@
 .pnx-ld-splash .rings b:nth-child(2) { animation-delay: .25s; border-color: var(--ld-3); } .pnx-ld-splash .rings b:nth-child(3) { animation-delay: .5s; }
 .pnx-ld-splash .lock { display: grid; justify-items: center; gap: 12px; position: relative; }
 .pnx-ld-splash .mark { animation: pnx-ld-a-m 3.6s var(--ld-spring) infinite; }
-.pnx-ld-splash .name { font-size: 13px; font-weight: 600; letter-spacing: .32em; color: var(--colorNeutralForeground2, #c8c8d0); animation: pnx-ld-a-n 3.6s var(--ld-out) infinite; }
+.pnx-ld-splash .name { font-size: 13px; font-weight: 600; letter-spacing: .32em; color: var(--colorNeutralForeground2, #c8c8c8); animation: pnx-ld-a-n 3.6s var(--ld-out) infinite; }
 @keyframes pnx-ld-a-r { 0% { transform: scale(.2); opacity: 0; } 8% { opacity: .9; } 60%, 100% { transform: scale(4.5); opacity: 0; } }
 @keyframes pnx-ld-a-m { 0%, 8% { transform: scale(.3) translateY(10px); opacity: 0; } 26%, 100% { transform: none; opacity: 1; } }
 @keyframes pnx-ld-a-n { 0%, 26% { opacity: 0; transform: translateY(6px); letter-spacing: .5em; } 42%, 100% { opacity: 1; transform: none; letter-spacing: .32em; } }
 
 /* ── P1–P5 · Getting ready, by situation ────────────────────────────────── */
-.pnx-ld-chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 7px; border-radius: 999px; background: var(--colorNeutralBackground1, #17171c); border: 1px solid var(--ld-line); font-size: 12px; color: var(--colorNeutralForeground2, #c8c8d0); position: relative; overflow: hidden; white-space: nowrap; }
+.pnx-ld-chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 7px; border-radius: 999px; background: var(--colorNeutralBackground1, #121212); border: 1px solid var(--ld-line); font-size: 12px; color: var(--colorNeutralForeground2, #c8c8c8); position: relative; overflow: hidden; white-space: nowrap; }
 .pnx-ld-chip > span { position: relative; }
 /* P1 · sandbox: fills slowly, never claims a number */
 .pnx-ld-chip .lv { position: absolute; inset: 0; overflow: hidden; }

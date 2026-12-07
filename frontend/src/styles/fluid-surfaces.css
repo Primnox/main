@@ -61,6 +61,9 @@
   height: calc(100% - 16px) !important;
   border-radius: 18px;
   border: 1px solid var(--pnx-edge);
+  /* The rail plane, one step off the pitch-black canvas. Fluent's drawer
+     paints the raised plane, which read as a grey slab beside the black. */
+  background-color: var(--colorNeutralBackground2) !important;
   background-image: var(--pnx-glass);
   box-shadow: var(--pnx-lit);
   overflow: hidden;
@@ -90,7 +93,7 @@
   margin: 8px 0 8px 8px;
   border-radius: 18px;
   border: 1px solid var(--pnx-edge) !important;
-  background-color: var(--colorNeutralBackground4) !important;
+  background-color: var(--colorNeutralBackground2) !important;
   background-image: var(--pnx-glass);
   box-shadow: var(--pnx-lit);
   overflow: hidden;
@@ -233,7 +236,7 @@
   bottom: 14px;
   width: 2px;
   border-radius: 2px;
-  background: linear-gradient(var(--colorNeutralStroke1, #232329), var(--pnx-main, #8e95e1));
+  background: linear-gradient(var(--colorNeutralStroke1, #262626), var(--pnx-main, #8e95e1));
 }
 .pnx-thread > * { position: relative; }
 .pnx-thread > *::before {
