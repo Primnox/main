@@ -55,6 +55,9 @@ export function splitLead(text: string): [string, string] {
 
 const CARD_W = 520;
 const DRAWING_H = 228;
+/* A hand-drawn lesson keeps every picture on the board as it builds up, so
+   it gets a taller board: at 228 six sketches shrank to thumbnails. */
+const SKETCH_DRAWING_H = 340;
 /* Room kept around the drawing, and for what sticks out of a shape's box:
    a balance badge to the right, a pointer's label below. */
 const FIT_PAD = 18;
@@ -351,6 +354,10 @@ export function StudyStage({
   const current = beats[beatIndex];
   const frames = current?.frames ?? [];
   const frame: StudyFrame | undefined = frames[Math.min(stepIndex, frames.length - 1)];
+  const drawH = useMemo(
+    () => (beats.some((b) => b.frames.some((f) => f.objects.some((o) => o.shape === 'sketch'))) ? SKETCH_DRAWING_H : DRAWING_H),
+    [beats],
+  );
   const predict = current?.beat.predict ?? null;
   const waiting = !!predict && answers[beatIndex] === undefined;
   const atEnd = beatIndex >= beats.length - 1 && stepIndex >= frames.length - 1;
@@ -372,7 +379,7 @@ export function StudyStage({
     }
     const bw = Math.max(x1 - x0, 1);
     const bh = Math.max(y1 - y0, 1);
-    const k = Math.min(1, (CARD_W - FIT_PAD * 2) / bw, (DRAWING_H - FIT_PAD * 2) / bh);
+    const k = Math.min(1, (CARD_W - FIT_PAD * 2) / bw, (drawH - FIT_PAD * 2) / bh);
     const root = objs.filter((o) => o.shape === 'tree_node').sort((a, b) => a.y - b.y)[0];
     if (root) {
       // A tree hangs from the top with its root on the card's centre line, as
@@ -383,8 +390,8 @@ export function StudyStage({
       const rightmost = CARD_W - FIT_PAD - x1 * k;
       return { k, tx: Math.min(Math.max(centred, leftmost), rightmost), ty: FIT_PAD - y0 * k };
     }
-    return { k, tx: (CARD_W - bw * k) / 2 - x0 * k, ty: (DRAWING_H - bh * k) / 2 - y0 * k };
-  }, [frame]);
+    return { k, tx: (CARD_W - bw * k) / 2 - x0 * k, ty: (drawH - bh * k) / 2 - y0 * k };
+  }, [frame, drawH]);
   const dx = Math.round(fit.tx);
   const fitKey = `${Math.round(fit.tx)},${Math.round(fit.ty)},${fit.k.toFixed(3)}`;
 
@@ -529,6 +536,7 @@ export function StudyStage({
 
         <div
           className={mergeClasses(s.drawing, style === 'whiteboard' && s.drawingBoard)}
+          style={drawH === DRAWING_H ? undefined : { height: `${drawH}px` }}
           tabIndex={0}
           role="group"
           aria-label="Drawing. Use the left and right arrow keys to step through the lesson."
@@ -541,7 +549,7 @@ export function StudyStage({
         >
           <svg
             className={s.svg}
-            viewBox={`0 0 ${CARD_W} ${DRAWING_H}`}
+            viewBox={`0 0 ${CARD_W} ${drawH}`}
             preserveAspectRatio="xMidYMid meet"
             role="img"
             aria-label={current.beat.say}

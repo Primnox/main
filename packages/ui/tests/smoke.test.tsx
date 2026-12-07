@@ -349,7 +349,7 @@ describe('smoke — every exported component mounts', () => {
       'ViewerContext', 'ChatsContext', 'CanvasContext', 'ThemeModeContext', 'PaletteContext',
       'groupByDay', 'classifyError', 'recoveryMessage', 'useElapsed', 'formatElapsed',
       'applyTheme', 'storedTheme', 'cycleTheme', 'setTheme',
-      'STUDY_FONT', 'STUDY_MONO',
+      'STUDY_FONT', 'STUDY_HAND', 'STUDY_MONO',
       'CODE_MOOD_LABEL', 'PREVIEW_SANDBOX', 'ARTIFACT_CSP',
       'PEEK_OPEN_MS', 'PEEK_CLOSE_MS', 'ANSWER_TEXT', 'ANSWER_UNCLEAR',
     ]);

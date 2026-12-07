@@ -13,7 +13,7 @@ import { makeStyles, mergeClasses } from '@fluentui/react-components';
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import { MATHS_SHAPES, MathsShape } from './maths';
 import { StudySketchShape } from './StudySketchShape';
-import { BOARD, STUDY_FONT, STUDY_MONO, v } from './palette';
+import { BOARD, STUDY_FONT, STUDY_HAND, STUDY_MONO, v } from './palette';
 import { ellipsePath, linePath, rectPath, seedFrom } from './strokes';
 import type { StudyLink, StudyObject, StudyStyle } from './types';
 
@@ -47,8 +47,8 @@ const useStyles = makeStyles({
   boardFill: { fill: BOARD.card, fillOpacity: 0.55 },
   boardHighlight: { stroke: BOARD.alert, strokeWidth: '3.5px' },
   boardNote: { stroke: BOARD.note },
-  boardText: { fill: BOARD.ink, fontFamily: "'Segoe Print', 'Bradley Hand', 'Comic Neue', cursive", fontSize: '15px' },
-  boardBadge: { fill: BOARD.inkSoft, fontFamily: "'Segoe Print', 'Bradley Hand', cursive", fontSize: '12px' },
+  boardText: { fill: BOARD.ink, fontFamily: STUDY_HAND, fontSize: '15px' },
+  boardBadge: { fill: BOARD.inkSoft, fontFamily: STUDY_HAND, fontSize: '12px' },
   // ── both ──
   draw: {
     strokeDasharray: 1,
@@ -357,7 +357,7 @@ const useLinkStyles = makeStyles({
   nowArrowBoard: { fill: BOARD.accent },
   labelBack: { fill: v('card') },
   labelBackBoard: { fill: BOARD.paper },
-  labelBoard: { fill: BOARD.note, fontFamily: "'Segoe Print', 'Bradley Hand', cursive", fontSize: '13px' },
+  labelBoard: { fill: BOARD.note, fontFamily: STUDY_HAND, fontSize: '13px' },
   labelClean: { fill: v('text3'), fontFamily: STUDY_FONT, fontSize: '11px' },
 });
 

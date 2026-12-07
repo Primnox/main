@@ -7,6 +7,7 @@ import '@fontsource/geist-mono/400.css';
 import '@fontsource/geist-mono/500.css';
 import '@fontsource/geist-mono/600.css';
 import '@fontsource/geist-mono/700.css';
+import '@fontsource/patrick-hand/400.css';
 import {
   STUDY_FONT,
   StudyStage,

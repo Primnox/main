@@ -10,11 +10,10 @@
 import { makeStyles, mergeClasses } from '@fluentui/react-components';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { useMemo } from 'react';
-import { BOARD, STUDY_FONT, v } from './palette';
+import { BOARD, STUDY_FONT, STUDY_HAND, v } from './palette';
 import { cleanSketch, planStrokes } from './sketch';
 import type { StudyObject, StudyStyle } from './types';
 
-const HAND = "'Segoe Print', 'Bradley Hand', 'Chalkboard SE', 'Comic Sans MS', 'Comic Neue', cursive";
 
 const useStyles = makeStyles({
   stroke: { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' },
@@ -30,7 +29,7 @@ const useStyles = makeStyles({
     '@media (prefers-reduced-motion: reduce)': { animationName: 'none' },
   },
   word: { textAnchor: 'middle', dominantBaseline: 'central' },
-  wordBoard: { fill: BOARD.ink, fontFamily: HAND },
+  wordBoard: { fill: BOARD.ink, fontFamily: STUDY_HAND },
   wordClean: { fill: v('text'), fontFamily: STUDY_FONT, fontWeight: 600 },
   wordIn: {
     animationName: { from: { opacity: 0 }, to: { opacity: 1 } },

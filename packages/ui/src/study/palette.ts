@@ -155,6 +155,10 @@ export const BOARD = {
 
 export const STUDY_FONT = "'Segoe UI Variable Text', 'Segoe UI', Geist, system-ui, sans-serif";
 export const STUDY_MONO = "'Geist Mono', ui-monospace, 'Cascadia Mono', monospace";
+/* The whiteboard's handwriting. Patrick Hand ships with the app (OFL,
+   @fontsource/patrick-hand, imported by StudyView) so labels look handwritten
+   offline on every machine; the rest are fallbacks if it fails to load. */
+export const STUDY_HAND = "'Patrick Hand', 'Segoe Print', 'Bradley Hand', 'Chalkboard SE', 'Comic Neue', cursive";
 
 const cssName = (key: string) => `--st-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 

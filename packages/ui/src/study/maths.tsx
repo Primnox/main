@@ -12,7 +12,7 @@ import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
-import { BOARD, STUDY_FONT, STUDY_MONO, v } from './palette';
+import { BOARD, STUDY_FONT, STUDY_HAND, STUDY_MONO, v } from './palette';
 import type { StudyObject, StudyStyle } from './types';
 
 const { ink: INK, inkSoft: INK_SOFT, accent: ACCENT, grid: GRID } = BOARD;
@@ -39,9 +39,9 @@ const useStyles = makeStyles({
   lit: { fill: v('brandSoft'), stroke: v('brand'), strokeWidth: '1.5px' },
   litBoard: { fill: 'none', stroke: ACCENT, strokeWidth: '2px' },
   move: { fill: v('text3'), fontFamily: STUDY_FONT, fontSize: '11px' },
-  moveBoard: { fill: INK_SOFT, fontFamily: "'Segoe Print', 'Bradley Hand', cursive", fontSize: '12px' },
+  moveBoard: { fill: INK_SOFT, fontFamily: STUDY_HAND, fontSize: '12px' },
   tick: { fill: v('text3'), fontFamily: STUDY_MONO, fontSize: '11px' },
-  tickBoard: { fill: INK_SOFT, fontFamily: "'Segoe Print', 'Bradley Hand', cursive", fontSize: '11px' },
+  tickBoard: { fill: INK_SOFT, fontFamily: STUDY_HAND, fontSize: '11px' },
   back: { fill: v('card') },
   backBoard: { fill: BOARD.paper },
   axis: { stroke: v('text3'), strokeWidth: '1.5px', fill: 'none' },
