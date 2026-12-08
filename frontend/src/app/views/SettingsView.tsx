@@ -95,7 +95,9 @@ const useStyles = makeStyles({
   nav: { width: '220px', flex: 'none', padding: tokens.spacingHorizontalM, borderRight: `1px solid ${tokens.colorNeutralStroke1}` },
   tabs: { marginTop: tokens.spacingVerticalM },
   body: { flex: 1, minWidth: 0, overflowY: 'auto' },
-  inner: { maxWidth: '980px', padding: tokens.spacingHorizontalXXL },
+  // A reading width, as in Claude's and Linear's settings: an action stays near
+  // the words it belongs to instead of at the window's far edge.
+  inner: { maxWidth: '760px', padding: tokens.spacingHorizontalXXL },
   /* Narrow: the tab list runs across the top and scrolls sideways. Beside a
      220px vertical list the page had ~85px left, one word to a line. */
   rootNarrow: { flexDirection: 'column' },
