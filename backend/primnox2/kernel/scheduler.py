@@ -422,7 +422,10 @@ class Scheduler:
                                turn_id=turn_id, extra_system=preamble)
         messages = list(bundle.messages)
         try:
+            from ..models import gateway as _gw
+            _window_source = _gw.context_window_info(*_gw.active_provider())[1]
             bus.emit("context.used", {"tokens": bundle.tokens, "budget": bundle.budget,
+                                      "window_source": _window_source,
                                       "dropped_turns": bundle.dropped_turns,
                                       "summarized_turns": bundle.summarized_turns},
                      conversation_id=conversation_id, turn_id=turn_id)
@@ -1759,7 +1762,13 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
         return "provider_quota", "The provider says this account is out of quota.", False
     if "404" in text or "model_not_found" in text:
         return "model_unavailable", "That model isn't available on this account.", False
-    if "context" in text and "length" in text:
+    if "context" in text and ("length" in text or "window" in text) or "prompt is too long" in text:
+        try:
+            # The refusal usually names the real limit: keep it for the next turn.
+            from ..models import context_probe, gateway as _gw
+            context_probe.learn_from_error(*_gw.active_provider(), str(exc))
+        except Exception:
+            pass
         return "context_overflow", "This chat has outgrown the model's context window.", False
     if any(code in text for code in ("500", "502", "503", "504", "bad gateway",
                                      "service unavailable", "gateway time")):

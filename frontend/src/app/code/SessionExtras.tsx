@@ -618,7 +618,7 @@ export function StatusDialog({
   folder: string;
   mode: string;
   git: import('../../lib/crs').CodeGitStatus | null;
-  context: { tokens: number; budget: number; dropped: number } | null;
+  context: { tokens: number; budget: number; dropped: number; source?: string } | null;
   onRules: () => void;
 }) {
   const s = useStyles();
@@ -674,6 +674,15 @@ export function StatusDialog({
                   <span>
                     {pct}% full · {kb(context.tokens)} of {kb(context.budget)} tokens
                     {context.dropped > 0 ? ` · ${context.dropped} older ${context.dropped === 1 ? 'turn' : 'turns'} left out` : ''}
+                    <Caption1 className={s.muted} style={{ display: 'block' }}>
+                      {context.source === 'estimate'
+                        ? 'Window size guessed from the model’s name; the provider didn’t say.'
+                        : context.source === 'error'
+                          ? 'Window size taken from the provider’s “too long” reply.'
+                          : context.source
+                            ? 'Window size reported by the provider.'
+                            : ''}
+                    </Caption1>
                   </span>
                 ) : (
                   <span className={s.muted}>Nothing sent yet</span>

@@ -60,7 +60,14 @@ export type CodeTurn = {
 
 /** dropped: older turns not sent whole; summarized: of the turns before those
  *  sent, how many went as the running summary (tracker 9.12). */
-export type TurnContext = { tokens: number; budget: number; dropped: number; summarized: number };
+export type TurnContext = {
+  tokens: number;
+  budget: number;
+  dropped: number;
+  summarized: number;
+  /** Where the window size came from: the provider said, or a guess from the name. */
+  source?: 'provider' | 'ollama' | 'error' | 'estimate';
+};
 
 export type CodeState = { turns: CodeTurn[]; cursor: number };
 
@@ -209,6 +216,7 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
             budget,
             dropped: Math.max(0, Number(p.dropped_turns) || 0),
             summarized: Math.max(0, Number(p.summarized_turns) || 0),
+            ...(typeof p.window_source === 'string' ? { source: p.window_source as TurnContext['source'] } : {}),
           },
         };
       }

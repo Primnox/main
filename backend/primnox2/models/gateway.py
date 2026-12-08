@@ -270,10 +270,22 @@ def context_window_for(provider, model: str) -> int:
     registry alone meant a lowered setting silently cut off the start of
     every long prompt — the loss the native route exists to prevent.
     """
+    return context_window_info(provider, model)[0]
+
+
+def context_window_info(provider, model: str) -> tuple[int, str]:
+    """(tokens, source): "provider", "ollama" or "error" when the provider said
+    (models/context_probe.py), "estimate" when it is the registry's guess."""
+    from . import context_probe
+
     window = capabilities_for(getattr(provider, "base_url", "local"), model).context_window
+    source = "estimate"
+    found = context_probe.detected(provider, model)
+    if found:
+        window, source = found
     if getattr(provider, "is_ollama", False):
         window = min(window, _ollama_context())
-    return window
+    return window, source
 
 
 # ── Providers ────────────────────────────────────────────────────────────────
