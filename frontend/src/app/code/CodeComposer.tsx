@@ -65,7 +65,17 @@ export const nextMode = (m: CodeMode): CodeMode => MODES[(MODES.findIndex((x) =>
 
 /* What "/" offers. A `prompt` command sends that text (plus whatever follows
    the command); an `action` command is the parent's to carry out. */
-export type SlashCommand = { name: string; hint: string; prompt?: string; mode?: CodeMode; action?: string; template?: string; source?: string };
+export type SlashCommand = {
+  name: string;
+  hint: string;
+  prompt?: string;
+  mode?: CodeMode;
+  action?: string;
+  /** An action that takes what follows the command (e.g. /loop 10m …). */
+  takesArgs?: boolean;
+  template?: string;
+  source?: string;
+};
 export const COMMANDS: SlashCommand[] = [
   { name: 'plan', hint: 'Switch to plan mode: look first, propose a plan', mode: 'plan' },
   { name: 'auto', hint: 'Edits apply without asking', mode: 'edits' },
@@ -105,6 +115,21 @@ export const COMMANDS: SlashCommand[] = [
   { name: 'permissions', hint: 'Commands that run without asking', action: 'rules' },
   { name: 'status', hint: 'Folder, branch, context and instructions in use', action: 'status' },
   { name: 'new', hint: 'New session in this folder', action: 'new' },
+  { name: 'loop', hint: 'Run a prompt again by itself: /loop 15m run the tests', action: 'loop', takesArgs: true },
+  { name: 'schedules', hint: 'What runs by itself in this session', action: 'schedules' },
+  { name: 'hooks', hint: 'Permission rules and hooks for this project', action: 'hooks' },
+  { name: 'mcp', hint: 'MCP servers and their tools', action: 'mcp' },
+  { name: 'agents', hint: 'Named agents Primnox can hand work to', action: 'agents' },
+  { name: 'plugins', hint: 'Install and turn on plugins', action: 'plugins' },
+  { name: 'memory', hint: 'Edit the project’s or your own instructions', action: 'memory' },
+  { name: 'worktree', hint: 'Merge or remove this session’s worktree', action: 'worktree' },
+  { name: 'usage', hint: 'Tokens and requests in this session', action: 'usage' },
+  {
+    name: 'handoff',
+    hint: 'Write a summary another session can carry on from',
+    prompt:
+      'Write a handoff note for whoever continues this work: the goal, what is done (with file paths), what is left, decisions made and why, and anything that is broken or uncertain. Be specific and short. Do not change any files.',
+  },
 ];
 
 /* "# use pnpm, not npm" (Claude Code's #): one "#", a space, then the line. */
@@ -325,7 +350,7 @@ export function CodeComposer({
   lastPrompt?: string | null;
   /** Resolves false when nothing was sent (attachments are then kept). */
   onSend: (text: string, assetIds: string[]) => Promise<boolean | void> | boolean | void;
-  onCommand?: (action: string) => void;
+  onCommand?: (action: string, args?: string) => void;
   /** "# use pnpm": a line for the project's instructions file, not a message. */
   onRemember?: (text: string) => Promise<unknown> | void;
   running?: boolean;
@@ -476,6 +501,11 @@ export function CodeComposer({
       onChange(rest);
       return;
     }
+    if (c.action && c.takesArgs) {
+      onChange('');
+      onCommand?.(c.action, rest);
+      return;
+    }
     if (c.action && !(c.prompt && rest)) {
       onChange(rest);
       onCommand?.(c.action);
@@ -496,6 +526,11 @@ export function CodeComposer({
     // "/name args" typed out and sent: a prompt command is filled in here.
     const m = typed ? /^\/([a-z0-9:_.-]+)(?:\s+([\s\S]*))?$/i.exec(text.trim()) : null;
     const known = m && [...COMMANDS, ...projectCommands].find((c) => c.name.toLowerCase() === m[1].toLowerCase());
+    if (m && known?.action && known.takesArgs && onCommand) {
+      onChange('');
+      onCommand(known.action, (m[2] ?? '').trim());
+      return;
+    }
     if (m && known?.action && !(m[2] ?? '').trim() && onCommand) {
       onChange('');
       onCommand(known.action);

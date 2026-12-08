@@ -755,6 +755,40 @@ export type CodeProject = { folder: string; updated_at: number; sessions: number
 const postJson = (url: string, body: unknown = {}) =>
   fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(json);
 
+export type CodeHookRow = { event: string; matcher: string; command: string; timeout?: number; source: string };
+export type CodeHooks = {
+  deny: string[];
+  allow: string[];
+  hooks: CodeHookRow[];
+  waiting: { allow: string[]; hooks: CodeHookRow[] } | null;
+};
+export type CodeMcpServer = {
+  name: string; source: string; type: string; target: string; disabled: boolean;
+  state: 'starting' | 'ready' | 'failed' | 'stopped' | 'off'; error: string | null; tools: string[];
+};
+export type CodeMcp = { servers: CodeMcpServer[]; waiting: { name: string; type: string; target: string }[] | null };
+export type CodeAgent = { name: string; description: string; tools: string[]; acts: boolean; source: string; unknown_tools: string[] };
+export type CodeSchedule = {
+  id: string; conversation_id: string; prompt: string; kind: 'every' | 'watch'; every_s?: number; watch?: string;
+  until: string | null; times_left: number | null; enabled: boolean; runs: number; last_run: number | null;
+  last_status: string | null; next_at?: number; ended: string | null;
+};
+export type CodeWorktree = {
+  branch: string; folder: string; main_folder: string; main_branch: string | null; ahead: number; behind: number; dirty: boolean;
+};
+export type CodeUsage = {
+  requests: number; input_tokens: number; output_tokens: number; cache_read_input_tokens: number;
+  cache_creation_input_tokens: number; model_calls: number; tool_calls: number; models: Record<string, number>;
+};
+export type CodeMemory = { scope: 'project' | 'user'; file: string; path: string; exists: boolean; text: string };
+export type CodePlugin = {
+  name: string; source: string; subdir: string | null; enabled: boolean; version: string; description: string;
+  folder: string; installed_at: number;
+  contents: { commands: string[]; agents: string[]; skills: string[]; hooks: { event: string; matcher: string; command: string }[];
+    servers: { name: string; target: string }[] } | null;
+};
+export type CodeSearchHit = { id: string; title: string; folder: string; updated_at: number; archived: boolean; snippet: string; role: string };
+
 /** GET /code/sessions/{id}/git — coding/project.py::git_status. */
 export type DownloadedSkill = { name: string; description: string; source: string; installed: string; chars: number };
 export type FoundSkill = { name: string; description: string; url: string; source: string; files: number; chars: number };
@@ -1354,6 +1388,53 @@ export const api = {
     fetch(`${API}/code/sessions/${id}/commands`).then(json),
   /* Commands this session runs without asking ("Always allow"). */
   codeRules: (id: string): Promise<{ rules: string[] }> => fetch(`${API}/code/sessions/${id}/rules`).then(json),
+  /* Project setup (coding/hooks.py, mcp/, agents.py, schedules.py, plugins.py). */
+  codeHooks: (id: string): Promise<CodeHooks> => fetch(`${API}/code/sessions/${id}/hooks`).then(json),
+  trustCodeHooks: (id: string): Promise<CodeHooks> => postJson(`${API}/code/sessions/${id}/hooks/trust`),
+  revokeCodeHooks: (id: string): Promise<CodeHooks> =>
+    fetch(`${API}/code/sessions/${id}/hooks/trust`, { method: 'DELETE' }).then(json),
+  codeMcp: (id: string): Promise<CodeMcp> => fetch(`${API}/code/sessions/${id}/mcp`).then(json),
+  trustCodeMcp: (id: string): Promise<CodeMcp> => postJson(`${API}/code/sessions/${id}/mcp/trust`),
+  revokeCodeMcp: (id: string): Promise<CodeMcp> =>
+    fetch(`${API}/code/sessions/${id}/mcp/trust`, { method: 'DELETE' }).then(json),
+  restartCodeMcp: (id: string, name: string): Promise<CodeMcp> =>
+    postJson(`${API}/code/sessions/${id}/mcp/${encodeURIComponent(name)}/restart`),
+  codeAgents: (id: string): Promise<{ agents: CodeAgent[]; folders: string[] }> =>
+    fetch(`${API}/code/sessions/${id}/agents`).then(json),
+  codeSchedules: (id: string): Promise<{ schedules: CodeSchedule[] }> =>
+    fetch(`${API}/code/sessions/${id}/schedules`).then(json),
+  createCodeSchedule: (id: string, body: { prompt: string; every?: string; watch?: string; until?: string; times?: number; start_now?: boolean }): Promise<CodeSchedule> =>
+    postJson(`${API}/code/sessions/${id}/schedules`, body),
+  updateCodeSchedule: (taskId: string, body: { enabled?: boolean; run_now?: boolean }): Promise<CodeSchedule> =>
+    fetch(`${API}/code/schedules/${taskId}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  deleteCodeSchedule: (taskId: string): Promise<{ ok: boolean }> =>
+    fetch(`${API}/code/schedules/${taskId}`, { method: 'DELETE' }).then(json),
+  codeWorktree: (id: string): Promise<{ worktree: CodeWorktree | null }> =>
+    fetch(`${API}/code/sessions/${id}/worktree`).then(json),
+  mergeCodeWorktree: (id: string): Promise<CodeWorktree & { merged: boolean; output: string }> =>
+    postJson(`${API}/code/sessions/${id}/worktree/merge`),
+  removeCodeWorktree: (id: string, deleteBranch: boolean, force = false): Promise<{ ok: boolean; removed: string }> =>
+    fetch(`${API}/code/sessions/${id}/worktree?delete_branch=${deleteBranch}&force=${force}`, { method: 'DELETE' }).then(json),
+  codeUsage: (id: string): Promise<CodeUsage> => fetch(`${API}/code/sessions/${id}/usage`).then(json),
+  codeMemory: (id: string, scope: 'project' | 'user'): Promise<CodeMemory> =>
+    fetch(`${API}/code/sessions/${id}/memory?scope=${scope}`).then(json),
+  saveCodeMemory: (id: string, scope: 'project' | 'user', text: string): Promise<CodeMemory> =>
+    fetch(`${API}/code/sessions/${id}/memory`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scope, text }),
+    }).then(json),
+  codePlugins: (): Promise<{ plugins: CodePlugin[] }> => fetch(`${API}/code/plugins`).then(json),
+  installCodePlugin: (source: string, subdir?: string): Promise<CodePlugin> =>
+    postJson(`${API}/code/plugins`, { source, subdir }),
+  setCodePlugin: (name: string, body: { enabled?: boolean; update?: boolean }): Promise<CodePlugin> =>
+    fetch(`${API}/code/plugins/${encodeURIComponent(name)}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  removeCodePlugin: (name: string): Promise<{ ok: boolean }> =>
+    fetch(`${API}/code/plugins/${encodeURIComponent(name)}`, { method: 'DELETE' }).then(json),
+  searchCodeSessions: (q: string): Promise<{ results: CodeSearchHit[] }> =>
+    fetch(`${API}/code/sessions/search?q=${encodeURIComponent(q)}`).then(json),
   /* Skills: Primnox's own, the ones the user added, and finding more in known collections. */
   skills: (): Promise<{ skills: { name: string; description: string }[]; downloaded: DownloadedSkill[]; collections: string[] }> =>
     fetch(`${API}/skills`).then(json),

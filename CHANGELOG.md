@@ -4,6 +4,15 @@
 
 Code:
 
+- **Project setup, in one place.** A dialog with tabs for rules and hooks, MCP
+  servers, named agents, schedules, plugins, the instructions files (this
+  project's and your own) and the session's worktree and cost. New slash
+  commands open it at the right tab: `/hooks`, `/mcp`, `/agents`,
+  `/schedules`, `/plugins`, `/memory`, `/worktree`, `/usage`. `/loop 15m run
+  the tests until "ALL PASS"` schedules straight from the composer, and
+  `/handoff` writes a note another session can carry on from. When a project
+  brings allow rules, hooks or MCP servers that wait for approval, a banner
+  says so when the session opens.
 - **Permission rules and hooks.** A project (or you, for every project) can say
   `permissions.allow` / `deny` and `hooks` (`PreToolUse`, `PostToolUse`, `Stop`,
   `SessionStart`) in `.primnox/settings.json` or Claude Code's own

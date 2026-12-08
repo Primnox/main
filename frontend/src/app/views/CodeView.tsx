@@ -25,6 +25,7 @@ import {
   MenuTrigger,
   MessageBar,
   MessageBarBody,
+  MessageBarActions,
   Subtitle2,
   Title3,
   ToggleButton,
@@ -114,6 +115,7 @@ import {
   useNotifyWhenDone,
   useNotifyFromList,
 } from '../code/SessionExtras';
+import { ProjectSetupDialog, parseLoop, useWaitingApproval, type SetupTab } from '../code/ProjectSetup';
 import {
   BranchMenu,
   FilePreview,
@@ -1132,6 +1134,10 @@ function Session({
   const [rulesOpen, setRulesOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
+  const [setupTab, setSetupTab] = useState<SetupTab | null>(null);
+  const [loopPrompt, setLoopPrompt] = useState<string | undefined>(undefined);
+  const waiting = useWaitingApproval(session.id);
+  const [waitingHidden, setWaitingHidden] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
   useNotifyWhenDone(session.turn_count ? session.title : '', turns);
   const asked = useRef(false);
@@ -1454,7 +1460,29 @@ function Session({
     return true;
   };
 
-  const command = (action: string) => {
+  const SETUP: Record<string, SetupTab> = {
+    hooks: 'rules', mcp: 'mcp', agents: 'agents', schedules: 'schedules', plugins: 'plugins',
+    memory: 'memory', worktree: 'session', usage: 'session',
+  };
+  const command = (action: string, args?: string) => {
+    if (action === 'loop') {
+      const parsed = args ? parseLoop(args) : null;
+      if (parsed) {
+        api
+          .createCodeSchedule(session.id, { prompt: parsed.prompt, every: parsed.every, until: parsed.until, start_now: true })
+          .then(() => setInfo(`Scheduled: every ${parsed.every}${parsed.until ? `, until “${parsed.until}”` : ''}. /schedules shows it.`))
+          .catch((e) => setActionError(codeError(e)));
+      } else {
+        setLoopPrompt(args || undefined);
+        setSetupTab('schedules');
+      }
+      return;
+    }
+    if (SETUP[action]) {
+      setLoopPrompt(undefined);
+      setSetupTab(SETUP[action]);
+      return;
+    }
     if (action === 'files') setQuickOpen(true);
     else if (action === 'changes') openChanges('session');
     else if (action === 'terminal') setTermOpen(true);
@@ -1725,6 +1753,21 @@ function Session({
           }}
         />
         <RulesDialog sessionId={session.id} open={rulesOpen} onClose={() => setRulesOpen(false)} />
+        <ProjectSetupDialog
+          sessionId={session.id}
+          open={setupTab !== null}
+          tab={setupTab ?? 'rules'}
+          onTab={setSetupTab}
+          loopPrompt={loopPrompt}
+          onClose={() => {
+            setSetupTab(null);
+            waiting.refresh();
+          }}
+          onSessionClosed={(mainFolder) => {
+            setSetupTab(null);
+            onNewSession(mainFolder);
+          }}
+        />
         <StatusDialog
           sessionId={session.id}
           open={statusOpen}
@@ -1751,6 +1794,28 @@ function Session({
             {code.error && (
               <MessageBar intent="error" layout="multiline">
                 <MessageBarBody>{code.error}</MessageBarBody>
+              </MessageBar>
+            )}
+            {!waitingHidden && (waiting.hooks > 0 || waiting.servers > 0) && (
+              <MessageBar intent="warning" layout="multiline">
+                <MessageBarBody>
+                  This project asks to run{' '}
+                  {[
+                    waiting.hooks && `${waiting.hooks} rule${waiting.hooks === 1 ? '' : 's'} or hook${waiting.hooks === 1 ? '' : 's'}`,
+                    waiting.servers && `${waiting.servers} MCP server${waiting.servers === 1 ? '' : 's'}`,
+                  ]
+                    .filter(Boolean)
+                    .join(' and ')}
+                  . They stay off until you approve them.
+                </MessageBarBody>
+                <MessageBarActions>
+                  <Button size="small" onClick={() => setSetupTab(waiting.hooks ? 'rules' : 'mcp')}>
+                    Review
+                  </Button>
+                  <Button size="small" appearance="subtle" onClick={() => setWaitingHidden(true)}>
+                    Not now
+                  </Button>
+                </MessageBarActions>
               </MessageBar>
             )}
             {code.loading && !turns.length && <ConversationSkeleton label="Opening the session…" />}
