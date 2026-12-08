@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { PREVIEW_SANDBOX } from './WebPreview';
 
 /* A model-written page, run with no way out.
@@ -59,10 +59,49 @@ export function svgDataUrl(svg: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-export function ArtifactFrame({ html, title, className }: { html: string; title: string; className?: string }) {
-  const doc = useMemo(() => withArtifactCsp(html), [html]);
+/* Reports the page's own runtime errors to the app, so the panel can say what
+ * broke and offer to fix it. It is the first script in the page, so it is
+ * listening before the model's code runs. It only posts to the parent window,
+ * which stays inside the machine: the CSP still blocks every request. */
+const ERROR_PROBE = `<script>(function(){var n=0;function s(m){if(n++<5)try{parent.postMessage({pnxArtifactError:String(m).slice(0,600)},'*')}catch(e){}}
+addEventListener('error',function(e){s(e.message+(e.lineno?' (line '+e.lineno+')':''))});
+addEventListener('unhandledrejection',function(e){var r=e.reason;s('Unhandled promise rejection: '+(r&&r.message||r))});})();</script>`;
+
+/** withArtifactCsp, plus the error probe straight after the policy. */
+export function withErrorProbe(doc: string): string {
+  const at = doc.indexOf(META);
+  return at < 0 ? doc : doc.slice(0, at + META.length) + ERROR_PROBE + doc.slice(at + META.length);
+}
+
+export function ArtifactFrame({
+  html,
+  title,
+  className,
+  onRuntimeError,
+}: {
+  html: string;
+  title: string;
+  className?: string;
+  /** Called with each error the page throws while it runs. */
+  onRuntimeError?: (message: string) => void;
+}) {
+  const doc = useMemo(() => (onRuntimeError ? withErrorProbe(withArtifactCsp(html)) : withArtifactCsp(html)), [html, !!onRuntimeError]);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const report = useRef(onRuntimeError);
+  report.current = onRuntimeError;
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      // Only this frame's page, and only the probe's message shape.
+      if (e.source !== frame.current?.contentWindow) return;
+      const m = (e.data as { pnxArtifactError?: unknown } | null)?.pnxArtifactError;
+      if (typeof m === 'string') report.current?.(m);
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
   return (
     <iframe
+      ref={frame}
       title={title}
       srcDoc={doc}
       sandbox={PREVIEW_SANDBOX}

@@ -1,14 +1,20 @@
-import { Caption1, Body1Strong, makeStyles, mergeClasses, shorthands, tokens } from '@fluentui/react-components';
-import { ArrowRightRegular } from '@fluentui/react-icons';
+import { useState } from 'react';
+import { Button, Caption1, Body1Strong, Tooltip, makeStyles, mergeClasses, shorthands, tokens } from '@fluentui/react-components';
+import { ArrowDownloadRegular, ArrowRightRegular } from '@fluentui/react-icons';
+import { api } from '../lib/crs';
 import { ArtifactThumb } from './ArtifactThumb';
-import { ACCENT, kindLabel } from './artifactMeta';
+import { ACCENT, kindLabel, saveArtifact } from './artifactMeta';
 
 const useStyles = makeStyles({
+  /* The card and its Download sit side by side in one frame: a button can't
+     hold another button. */
+  wrap: { position: 'relative', width: '100%', maxWidth: '440px', margin: `${tokens.spacingVerticalS} 0 ${tokens.spacingVerticalM}` },
+  download: { position: 'absolute', right: '44px', top: '50%', transform: 'translateY(-50%)', zIndex: 1 },
   card: {
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalM,
-    margin: `${tokens.spacingVerticalS} 0 ${tokens.spacingVerticalM}`,
+    margin: 0,
     padding: '6px',
     paddingRight: tokens.spacingHorizontalM,
     borderRadius: '16px',
@@ -17,7 +23,6 @@ const useStyles = makeStyles({
     cursor: 'pointer',
     textAlign: 'left',
     width: '100%',
-    maxWidth: '440px',
     color: 'inherit',
     font: 'inherit',
     transitionProperty: 'border-color, background-color, transform, box-shadow',
@@ -35,7 +40,7 @@ const useStyles = makeStyles({
     '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'border-color, background-color', ':hover': { transform: 'none' } },
   },
   active: { ...shorthands.borderColor(ACCENT), backgroundColor: tokens.colorNeutralBackground1Selected },
-  text: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' },
+  text: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px', paddingRight: '36px' },
   title: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   meta: { display: 'flex', alignItems: 'center', gap: '6px', color: tokens.colorNeutralForeground3 },
   go: {
@@ -73,10 +78,23 @@ export function ArtifactCard({
   onOpen: (id: string) => void;
 }) {
   const styles = useStyles();
+  const [saving, setSaving] = useState(false);
+  const download = async () => {
+    setSaving(true);
+    try {
+      const a = await api.artifact(id, version);
+      saveArtifact(a.title, a.kind, a.language, a.content);
+    } catch {
+      /* Opening it still works, and its panel has Download with a reason. */
+    } finally {
+      setSaving(false);
+    }
+  };
   return (
+    <div className={mergeClasses('pnx-reply-in', styles.wrap)}>
     <button
       type="button"
-      className={mergeClasses('pnx-reply-in', 'pnx-artifact-card', styles.card, active && styles.active)}
+      className={mergeClasses('pnx-artifact-card', styles.card, active && styles.active)}
       data-artifact-id={id}
       aria-label={`Open ${kindLabel(kind, language)} artifact: ${title}, version ${version}`}
       aria-pressed={active}
@@ -86,13 +104,25 @@ export function ArtifactCard({
       <span className={styles.text}>
         <Body1Strong className={styles.title}>{title}</Body1Strong>
         <Caption1 className={styles.meta}>
-          {kindLabel(kind, language)} · v{version}
-          {latest && latest > version ? ` · latest is v${latest}` : ''}
+          {kindLabel(kind, language)} · Version {version}
+          {latest && latest > version ? ` · latest is ${latest}` : ''}
         </Caption1>
       </span>
       <span className={mergeClasses('pnx-artifact-go', styles.go)} aria-hidden="true">
         <ArrowRightRegular />
       </span>
     </button>
+    <Tooltip content="Download" relationship="label">
+      <Button
+        appearance="subtle"
+        size="small"
+        className={styles.download}
+        icon={<ArrowDownloadRegular />}
+        disabled={saving}
+        onClick={download}
+        aria-label={`Download ${title}`}
+      />
+    </Tooltip>
+    </div>
   );
 }

@@ -73,7 +73,7 @@ describe('the card', () => {
     const open = vi.fn();
     ui(<ArtifactCard id="art_1" title="Budget" kind="html" version={2} latest={4} onOpen={open} />);
     const card = screen.getByRole('button', { name: /Open Web page artifact: Budget, version 2/ });
-    expect(card).toHaveTextContent('Web page · v2 · latest is v4');
+    expect(card).toHaveTextContent('Web page · Version 2 · latest is 4');
     fireEvent.click(card);
     expect(open).toHaveBeenCalledWith('art_1');
   });
@@ -81,11 +81,32 @@ describe('the card', () => {
   it('is keyboard usable and shows the language for code', () => {
     const open = vi.fn();
     ui(<ArtifactCard id="a" title="Sorter" kind="code" language="python" version={1} onOpen={open} />);
-    const card = screen.getByRole('button', { name: /Sorter/ });
-    expect(card).toHaveTextContent('Python · v1');
+    const card = screen.getByRole('button', { name: /^Open .*Sorter/ });
+    expect(card).toHaveTextContent('Python · Version 1');
     expect(card.tagName).toBe('BUTTON'); // Enter and Space come with it
   });
+
+  it('downloads that version without opening it', async () => {
+    const get = vi.spyOn(api, 'artifact').mockResolvedValue(full({ kind: 'code', language: 'python', title: 'Sorter', content: 'x' }));
+    Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:x'), revokeObjectURL: vi.fn() });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      expect(this.download).toBe('Sorter.py');
+    });
+    const open = vi.fn();
+    ui(<ArtifactCard id="a" title="Sorter" kind="code" language="python" version={2} onOpen={open} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Download Sorter' }));
+    await waitFor(() => expect(click).toHaveBeenCalled());
+    expect(get).toHaveBeenCalledWith('a', 2);
+    expect(open).not.toHaveBeenCalled();
+  });
 });
+
+/* The version menu's button names the version on screen. */
+const onVersion = (v: number, of: number) => screen.findByRole('button', { name: new RegExp(`^Version ${v} of ${of}\\b`) });
+const pickVersion = async (v: number) => {
+  fireEvent.click(screen.getByRole('button', { name: /Choose a version/ }));
+  fireEvent.click(await screen.findByRole('menuitemradio', { name: new RegExp(`^Version ${v}\\b`) }));
+};
 
 describe('the panel', () => {
   it('shows a skeleton, then markdown through the chat renderer', async () => {
@@ -96,7 +117,7 @@ describe('the panel', () => {
     expect(screen.queryByRole('status', { name: 'Opening the artifact…' })).toBeNull();
   });
 
-  it('draws mermaid with the diagram block and code with the code block', async () => {
+  it('draws mermaid with the diagram block, and code opens on the code with no switch', async () => {
     const spy = vi.spyOn(api, 'artifact').mockResolvedValue(full({ kind: 'mermaid', content: 'graph TD; A-->B' }));
     const a = ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
     expect(await screen.findByTestId('diagram')).toHaveTextContent('graph TD; A-->B');
@@ -105,14 +126,15 @@ describe('the panel', () => {
     ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
     expect(await screen.findByLabelText('Copy code')).toBeInTheDocument();
     expect(screen.getAllByText('python').length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByRole('tab', { name: 'Preview' })).toBeNull();
   });
 
-  it('toggles Preview and Source', async () => {
+  it('toggles Preview and Code', async () => {
     vi.spyOn(api, 'artifact').mockResolvedValue(full());
     ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
     await screen.findByRole('heading', { name: 'Heading' });
-    fireEvent.click(screen.getByRole('tab', { name: 'Source' }));
-    const src = await screen.findByLabelText('Source of Budget');
+    fireEvent.click(screen.getByRole('tab', { name: 'Code' }));
+    const src = await screen.findByLabelText('Code of Budget');
     expect(src).toHaveTextContent('# Heading');
     expect(src).toHaveAttribute('tabindex', '0');
     expect(screen.queryByRole('heading', { name: 'Heading' })).toBeNull();
@@ -120,40 +142,37 @@ describe('the panel', () => {
     expect(await screen.findByRole('heading', { name: 'Heading' })).toBeInTheDocument();
   });
 
-  it('steps through versions, and restores an old one as a new version', async () => {
+  it('picks versions from the menu, and restores an old one as a new version', async () => {
     const get = vi.spyOn(api, 'artifact').mockImplementation(async (_id, v) =>
       full({ version: v ?? 3, content: `text of v${v ?? 3}` }));
     const restore = vi.spyOn(api, 'restoreArtifact').mockResolvedValue({ id: 'art_1', version: 4 });
     const changed = vi.fn();
     ui(<ArtifactPanel id="art_1" onClose={() => {}} onChanged={changed} />);
-    expect(await screen.findByText('Version 3 of 3')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Next version' })).toBeDisabled();
+    expect(await onVersion(3, 3)).toHaveTextContent('v3');
     expect(screen.queryByRole('button', { name: 'Restore this version' })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Previous version' }));
-    expect(await screen.findByText('Version 2 of 3')).toBeInTheDocument();
-    expect(get).toHaveBeenLastCalledWith('art_1', 2);
+    await pickVersion(1);
+    expect(await onVersion(1, 3)).toBeInTheDocument();
+    expect(get).toHaveBeenLastCalledWith('art_1', 1);
+    expect(await screen.findByText('text of v1')).toBeInTheDocument();
+    await pickVersion(2);
     expect(await screen.findByText('text of v2')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Previous version' }));
-    expect(await screen.findByText('Version 1 of 3')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Previous version' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Next version' }));
-    expect(await screen.findByText('Version 2 of 3')).toBeInTheDocument();
+    expect(screen.getByText(/Version 2 of 3/, { selector: 'span' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Restore this version' }));
     await waitFor(() => expect(restore).toHaveBeenCalledWith('art_1', 2));
     expect(changed).toHaveBeenCalled();
     // back on the newest
-    expect(await screen.findByText('Version 3 of 3')).toBeInTheDocument();
+    expect(await onVersion(3, 3)).toBeInTheDocument();
   });
 
   it('re-reads when the chat announces a newer version, and follows it', async () => {
     const get = vi.spyOn(api, 'artifact').mockResolvedValue(full({ current_version: 3, version: 3 }));
     const r = ui(<ArtifactPanel id="art_1" liveVersion={3} onClose={() => {}} />);
-    await screen.findByText('Version 3 of 3');
+    await onVersion(3, 3);
     get.mockResolvedValue(full({ current_version: 4, version: 4, content: 'newest' }));
     r.rerender(<PrimnoxFluentProvider><ArtifactPanel id="art_1" liveVersion={4} onClose={() => {}} /></PrimnoxFluentProvider>);
-    expect(await screen.findByText('Version 4 of 4')).toBeInTheDocument();
+    expect(await onVersion(4, 4)).toBeInTheDocument();
   });
 
   it('copies the source', async () => {
@@ -161,13 +180,13 @@ describe('the panel', () => {
     const write = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: write }, configurable: true });
     ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
-    await screen.findByText('Version 3 of 3');
+    await onVersion(3, 3);
     fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
     await waitFor(() => expect(write).toHaveBeenCalledWith('# Heading\n\nbody'));
     expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
   });
 
-  it('downloads a file named for the title and kind', async () => {
+  it('downloads a file named for the title and kind, from the Copy menu', async () => {
     vi.spyOn(api, 'artifact').mockResolvedValue(full({ title: 'a/b: plan?' }));
     const create = vi.fn(() => 'blob:x');
     Object.assign(URL, { createObjectURL: create, revokeObjectURL: vi.fn() });
@@ -175,8 +194,9 @@ describe('the panel', () => {
       expect(this.download).toBe('a b plan.md');
     });
     ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
-    await screen.findByText('Version 3 of 3');
-    fireEvent.click(screen.getByRole('button', { name: 'Download' }));
+    await onVersion(3, 3);
+    fireEvent.click(screen.getByRole('button', { name: 'More ways to save' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Download/ }));
     expect(click).toHaveBeenCalled();
     expect(downloadName('', 'code', 'rust')).toBe('artifact.rs');
     expect(downloadName('x', 'mermaid')).toBe('x.mmd');
@@ -188,28 +208,69 @@ describe('the panel', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('no artifact art_1');
     get.mockResolvedValue(full());
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('Version 3 of 3')).toBeInTheDocument();
+    expect(await onVersion(3, 3)).toBeInTheDocument();
   });
 
   it('keeps the old version on screen and says why when restore fails', async () => {
     vi.spyOn(api, 'artifact').mockImplementation(async (_i, v) => full({ version: v ?? 3 }));
     vi.spyOn(api, 'restoreArtifact').mockRejectedValue(new Error('artifact art_1 has no version 2'));
     ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
-    await screen.findByText('Version 3 of 3');
-    fireEvent.click(screen.getByRole('button', { name: 'Previous version' }));
+    await onVersion(3, 3);
+    await pickVersion(2);
     fireEvent.click(await screen.findByRole('button', { name: 'Restore this version' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('has no version 2');
-    expect(screen.getByText('Version 2 of 3')).toBeInTheDocument();
+    expect(await onVersion(2, 3)).toBeInTheDocument();
   });
 
   it('closes on the button and on Escape', async () => {
     vi.spyOn(api, 'artifact').mockResolvedValue(full());
     const close = vi.fn();
     ui(<ArtifactPanel id="art_1" onClose={close} />);
-    await screen.findByText('Version 3 of 3');
+    await onVersion(3, 3);
     fireEvent.click(screen.getByRole('button', { name: 'Close artifact' }));
     fireEvent.keyDown(screen.getByRole('complementary'), { key: 'Escape' });
     expect(close).toHaveBeenCalledTimes(2);
+  });
+
+  it("says when a web page throws, and Try fixing asks in the chat", async () => {
+    vi.spyOn(api, 'artifact').mockResolvedValue(full({ kind: 'html', content: '<p>x</p>' }));
+    const ask = vi.fn();
+    const { container } = ui(<ArtifactPanel id="art_1" onClose={() => {}} onAsk={ask} />);
+    await waitFor(() => expect(container.querySelector('iframe')).not.toBeNull());
+    const frame = container.querySelector('iframe') as HTMLIFrameElement;
+    expect(frame.srcdoc.indexOf('pnxArtifactError')).toBeGreaterThan(frame.srcdoc.indexOf('Content-Security-Policy'));
+    // A message from some other window is ignored; the frame's own is shown.
+    act(() => { window.dispatchEvent(new MessageEvent('message', { data: { pnxArtifactError: 'forged' }, source: window })); });
+    expect(screen.queryByText('This page hit an error')).toBeNull();
+    act(() => { window.dispatchEvent(new MessageEvent('message', { data: { pnxArtifactError: 'x is not defined (line 3)' }, source: frame.contentWindow })); });
+    expect(await screen.findByText('This page hit an error')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try fixing' }));
+    expect(ask).toHaveBeenCalledWith(expect.stringContaining('x is not defined (line 3)'));
+    expect(ask.mock.calls[0][0]).toContain('"Budget" (version 3)');
+  });
+
+  it('offers Edit and Explain on selected text, about that passage', async () => {
+    vi.spyOn(api, 'artifact').mockResolvedValue(full({ content: '# Heading\n\nThe budget is tight.' }));
+    const ask = vi.fn();
+    ui(<ArtifactPanel id="art_1" onClose={() => {}} onAsk={ask} />);
+    const para = await screen.findByText('The budget is tight.');
+    const select = () => {
+      const range = document.createRange();
+      range.selectNodeContents(para);
+      const s = window.getSelection()!;
+      s.removeAllRanges();
+      s.addRange(range);
+      fireEvent.mouseUp(para);
+    };
+    select();
+    fireEvent.click(await screen.findByRole('button', { name: 'Explain' }));
+    expect(ask).toHaveBeenLastCalledWith('Explain this part of the artifact "Budget":\n\n> The budget is tight.');
+
+    select();
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Describe the change to the selected text' }), { target: { value: 'Make it upbeat' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send edit' }));
+    expect(ask).toHaveBeenLastCalledWith('In the artifact "Budget", change this passage:\n\n> The budget is tight.\n\nMake it upbeat');
   });
 });
 

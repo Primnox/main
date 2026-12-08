@@ -927,6 +927,23 @@ export function ChatView({
   const paletteOpen = /^\/[^\s]*$/.test(draft);
   const paletteFilter = paletteOpen ? draft.slice(1) : '';
 
+  /* A question from the artifact panel (Try fixing, Edit or Explain on a
+     selection) goes to the chat as the next message. While a reply is still
+     running it goes into the composer instead, to send when that is done —
+     and nothing already typed there is thrown away. */
+  const askFromArtifact = (text: string) => {
+    if (runningTurn || draft.trim()) {
+      setDraft((d) => (d.trim() ? `${d.trim()}\n\n${text}` : text));
+      inputRef.current?.focus();
+      return;
+    }
+    followEnd.current = true;
+    onSend(text).catch((e) => {
+      setDraft(text);
+      setComposerError(`Couldn\u2019t send. ${errorText(e, 'Try again.')}`);
+    });
+  };
+
   /* The draft and chips are cleared before the request so a second Enter in
      the same tick has nothing to send, and handed back if the send fails —
      a failed send must never swallow what was typed. */
@@ -1788,6 +1805,7 @@ export function ChatView({
             id={artifactId}
             liveVersion={artifactLatest(artifactId)}
             onClose={() => setArtifactId(null)}
+            onAsk={state.connected ? askFromArtifact : undefined}
             resizable={!contextOverlay}
           />
         </div>
