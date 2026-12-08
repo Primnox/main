@@ -15,6 +15,8 @@ import {
   makeStyles,
   mergeClasses,
   tokens,
+  Radio,
+  RadioGroup,
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
 import {
@@ -341,13 +343,18 @@ export function RewindDialog({
   turnId,
   onClose,
   onDone,
+  onRestoreConversation,
 }: {
   sessionId: string;
   turnId: string | null;
   onClose: () => void;
   onDone: (message: string) => void;
+  /** Go back in the conversation to before this request (a new session that
+   *  ends there, with the request back in the box). */
+  onRestoreConversation?: () => Promise<void>;
 }) {
   const s = useStyles();
+  const [what, setWhat] = useState<'code' | 'conversation' | 'both'>('code');
   const [files, setFiles] = useState<{ path: string; action: 'restore' | 'delete'; conflict: boolean }[] | null>(null);
   const [force, setForce] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -356,6 +363,7 @@ export function RewindDialog({
     setFiles(null);
     setForce(false);
     setError(null);
+    setWhat('code');
     if (!turnId) return;
     api
       .codeRewindPreview(sessionId, turnId)
@@ -367,12 +375,15 @@ export function RewindDialog({
     if (!turnId) return;
     setBusy(true);
     try {
-      const r = await api.codeRewind(sessionId, turnId, force);
-      onDone(
-        `Rewound ${r.restored.length} ${r.restored.length === 1 ? 'file' : 'files'}${
-          r.skipped.length ? `; left ${r.skipped.length} you changed since` : ''
-        }.`,
-      );
+      if (what !== 'conversation' && files?.length) {
+        const r = await api.codeRewind(sessionId, turnId, force);
+        onDone(
+          `Rewound ${r.restored.length} ${r.restored.length === 1 ? 'file' : 'files'}${
+            r.skipped.length ? `; left ${r.skipped.length} you changed since` : ''
+          }.`,
+        );
+      }
+      if (what !== 'code') await onRestoreConversation?.();
       onClose();
     } catch (e) {
       setError(codeError(e));
@@ -384,16 +395,25 @@ export function RewindDialog({
     <Dialog open={!!turnId} onOpenChange={(_, d) => !d.open && onClose()}>
       <DialogSurface style={{ maxWidth: 520 }}>
         <DialogBody>
-          <DialogTitle>Undo file changes from here</DialogTitle>
+          <DialogTitle>Rewind to before this request</DialogTitle>
           <DialogContent>
+            {onRestoreConversation && (
+              <RadioGroup value={what} onChange={(_, d) => setWhat(d.value as typeof what)} aria-label="What to rewind">
+                <Radio value="code" label="Restore code" disabled={!!files && !files.length} />
+                <Radio value="conversation" label="Restore conversation" />
+                <Radio value="both" label="Restore code and conversation" disabled={!!files && !files.length} />
+              </RadioGroup>
+            )}
             <Body1 className={s.muted}>
-              Puts back every file Primnox edited in this request and the ones after it. The conversation stays as it is.
-              Changes made by commands it ran can't be undone this way.
+              {what === 'conversation'
+                ? 'Opens a new session that ends just before this request, with the request back in the box to change and send again. Files stay as they are; this session is kept.'
+                : 'Puts back every file Primnox edited in this request and the ones after it. Changes made by commands it ran can’t be undone this way.' +
+                  (what === 'both' ? ' Then opens a new session that ends just before this request, with the request back in the box.' : '')}
             </Body1>
             {error && <Body1 className={s.warn}>{error}</Body1>}
             {!files && !error && <GooSpinner size="small" label="Checking the files…" />}
-            {files && !files.length && <Body1>Nothing to undo: Primnox didn't edit any files from here on.</Body1>}
-            {files && files.length > 0 && (
+            {files && !files.length && what !== 'conversation' && <Body1>Nothing to undo: Primnox didn't edit any files from here on.</Body1>}
+            {files && files.length > 0 && what !== 'conversation' && (
               <div className={s.list}>
                 {files.map((f) => (
                   <div key={f.path} className={s.row}>
@@ -407,7 +427,7 @@ export function RewindDialog({
                 ))}
               </div>
             )}
-            {conflicts > 0 && (
+            {conflicts > 0 && what !== 'conversation' && (
               <Checkbox
                 style={{ marginTop: tokens.spacingVerticalS }}
                 checked={force}
@@ -420,8 +440,8 @@ export function RewindDialog({
             <Button appearance="secondary" onClick={onClose}>
               Cancel
             </Button>
-            <Button appearance="primary" disabled={busy || !files?.length} onClick={() => void run()}>
-              {busy ? 'Undoing…' : 'Undo changes'}
+            <Button appearance="primary" disabled={busy || (what !== 'conversation' && !files?.length)} onClick={() => void run()}>
+              {busy ? 'Rewinding…' : what === 'code' ? 'Restore code' : what === 'conversation' ? 'Restore conversation' : 'Restore both'}
             </Button>
           </DialogActions>
         </DialogBody>

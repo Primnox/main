@@ -7,8 +7,15 @@ import {
   Button,
   Caption1,
   Caption1Strong,
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogSurface,
+  DialogTitle,
   Input,
   Menu,
+  MenuDivider,
   MenuItem,
   MenuList,
   MenuPopover,
@@ -34,6 +41,7 @@ import {
   CheckmarkCircle16Filled,
   ChevronDown16Regular,
   DataUsage16Regular,
+  Delete16Regular,
   DocumentSearch16Regular,
   ChevronRight16Regular,
   DismissCircle16Filled,
@@ -583,6 +591,7 @@ export function CodeView({
   useNotifyFromList(list.sessions, activeId);
   const showStart = starting || (!active && list.loaded);
   const [renaming, setRenaming] = useState<CodeSessionRow | null>(null);
+  const [deleting, setDeleting] = useState<CodeSessionRow | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   /* Pinned sessions first, newest pin on top; the rest as the backend sends
      them, most recently worked on first. The filter matches the title and
@@ -764,6 +773,10 @@ export function CodeView({
                   >
                     Archive
                   </MenuItem>
+                  <MenuDivider />
+                  <MenuItem icon={<Delete16Regular />} onClick={() => setDeleting(s)}>
+                    Delete…
+                  </MenuItem>
                 </MenuList>
               </MenuPopover>
             </Menu>
@@ -812,6 +825,37 @@ export function CodeView({
         onSubmit={(title) => (renaming ? list.update(renaming.id, { title }) : Promise.resolve())}
         onClose={() => setRenaming(null)}
       />
+      <Dialog open={!!deleting} onOpenChange={(_, d) => !d.open && setDeleting(null)}>
+        <DialogSurface style={{ maxWidth: 440 }}>
+          <DialogBody>
+            <DialogTitle>Delete this session?</DialogTitle>
+            <DialogContent>
+              “{deleting ? titleOf(deleting) : ''}” and its history are deleted permanently. Files it changed in the project stay as they are.
+            </DialogContent>
+            <DialogActions>
+              <Button appearance="secondary" onClick={() => setDeleting(null)}>
+                Cancel
+              </Button>
+              <Button
+                appearance="primary"
+                onClick={() => {
+                  const s = deleting;
+                  setDeleting(null);
+                  if (!s) return;
+                  if (s.id === activeId) {
+                    const next = shown.find((o) => o.id !== s.id);
+                    setActiveId(next?.id ?? null);
+                    setStarting(!next);
+                  }
+                  list.remove(s.id).catch(() => undefined);
+                }}
+              >
+                Delete
+              </Button>
+            </DialogActions>
+          </DialogBody>
+        </DialogSurface>
+      </Dialog>
       {inRail ? railSlot && createPortal(sessionList, railSlot) : (!narrow || sideOpen) && sidebar}
       <section className={styles.main}>
         {showStart ? (
@@ -984,7 +1028,6 @@ function Session({
   const [rewindTurn, setRewindTurn] = useState<string | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
-  const [rewindable, setRewindable] = useState<Set<string>>(new Set());
   useNotifyWhenDone(session.turn_count ? session.title : '', turns);
   const asked = useRef(false);
   const [instructions, setInstructions] = useState<string | null>(null);
@@ -996,7 +1039,6 @@ function Session({
       .then((r) => setInstructions(r.file))
       .catch(() => setInstructions(null))
       .finally(() => setInstructionsKnown(true));
-    api.codeCheckpoints(session.id).then((r) => setRewindable(new Set(r.turns))).catch(() => undefined);
   }, [session.id, settled]);
   /* What a new session offers first comes from the folder (code/startIdeas.ts):
      only looked up while the session is still empty. */
@@ -1489,6 +1531,18 @@ function Session({
             setInfo(m);
             git.refresh();
           }}
+          onRestoreConversation={async () => {
+            const at = turns.findIndex((t) => t.id === rewindTurn);
+            if (at < 0) return;
+            const before = turns[at - 1];
+            try {
+              const row = before ? await api.codeFork(session.id, before.id) : await api.createCodeSession(session.folder, { mode: session.mode });
+              sessionDrafts.set(row.id, turns[at].userText);
+              onOpenSession(row.id);
+            } catch (e) {
+              setActionError(codeError(e));
+            }
+          }}
         />
         <RulesDialog sessionId={session.id} open={rulesOpen} onClose={() => setRulesOpen(false)} />
 
@@ -1537,7 +1591,7 @@ function Session({
                 onComment={comment}
                 onOpenFile={openFile}
                 onFork={isFinal(t.status) ? () => void fork(t.id) : undefined}
-                onRewind={rewindable.has(t.id) && !running ? () => setRewindTurn(t.id) : undefined}
+                onRewind={isFinal(t.status) && !running ? () => setRewindTurn(t.id) : undefined}
                 onContinue={
                   i === turns.length - 1 && t.status === 'cancelled' && !running
                     ? () => void send(CONTINUE_PROMPT).catch((e) => setActionError(codeError(e)))
@@ -1647,7 +1701,7 @@ function Session({
             running={!!running}
             onStop={() => running && code.cancel(running.id).catch(() => undefined)}
             onRewind={() => {
-              const last = [...turns].reverse().find((t) => rewindable.has(t.id));
+              const last = [...turns].reverse().find((t) => isFinal(t.status));
               if (last) setRewindTurn(last.id);
             }}
             mode={mode}
@@ -1756,9 +1810,9 @@ function TurnBlock({
           {(onFork || onRewind) && (
             <div className={mergeClasses('pnx-turn-actions', styles.turnActions)}>
               {onRewind && (
-                <Tooltip content="Undo the file changes from here on" relationship="label">
+                <Tooltip content="Go back to before this request: its file changes, the conversation, or both" relationship="label">
                   <Button appearance="subtle" size="small" icon={<ArrowUndo16Regular />} onClick={onRewind}>
-                    Undo changes
+                    Rewind
                   </Button>
                 </Tooltip>
               )}

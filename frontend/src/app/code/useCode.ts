@@ -62,7 +62,16 @@ export function useCodeSessions() {
     [refresh],
   );
 
-  return { sessions, recentFolders, projects, editors, loaded, error, refresh, create, update };
+  /* Permanent: the session, its turns and its terminals. Files it changed stay changed. */
+  const remove = useCallback(
+    async (id: string) => {
+      await api.closeConversation(id);
+      await refresh();
+    },
+    [refresh],
+  );
+
+  return { sessions, recentFolders, projects, editors, loaded, error, refresh, create, update, remove };
 }
 
 /* One open session: everything it has done so far, then live.
