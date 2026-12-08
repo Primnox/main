@@ -55,7 +55,12 @@ function toolPhrase(t: ToolItem): string | null {
       return a.path ? `Editing ${a.path}` : 'Editing';
     case 'code_write':
       return a.path ? `Writing ${a.path}` : 'Writing';
+    case 'code_output':
+      return `Checking on ${a.id ?? 'a command'}`;
+    case 'code_stop':
+      return `Stopping ${a.id ?? 'a command'}`;
     case 'code_run':
+      if (a.background) return a.description ? String(a.description).replace(/\.$/, '') : 'Starting a server';
       return a.command ? `Running ${clip(String(a.command).split('\n')[0], 48)}` : 'Running a command';
     case 'code_browser':
       return a.url ? `Opening ${clip(String(a.url).replace(/^https?:\/\//, ''), 48)}` : 'Opening the browser';
@@ -88,6 +93,8 @@ export function stepKind(name: string): 'read' | 'search' | 'list' | 'edit' | 'r
     case 'code_write':
       return 'edit';
     case 'code_run':
+    case 'code_output':
+    case 'code_stop':
       return 'run';
     case 'code_browser':
       return 'browse';
@@ -106,3 +113,7 @@ export function runningKind(items: Item[]) {
   }
   return null;
 }
+
+/** "12s", "1m 51s", "1h 2m": how long something has run. */
+export const fmtElapsed = (secs: number) =>
+  secs < 60 ? `${secs}s` : secs < 3600 ? `${Math.floor(secs / 60)}m ${secs % 60}s` : `${Math.floor(secs / 3600)}h ${Math.floor((secs % 3600) / 60)}m`;

@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { StepDone, StepFailed, StepGlyph } from '@primnox/ui';
-import { gerund, nowDoing, runningKind, stepKind, turnTasks } from '../src/app/code/nowDoing';
-import { fmtElapsed } from '../src/app/views/CodeView';
+import { fmtElapsed, gerund, nowDoing, runningKind, stepKind, turnTasks } from '../src/app/code/nowDoing';
 import type { Item } from '../src/app/code/codeFold';
 
 const tool = (name: string, args: Record<string, any>, status: 'running' | 'success' | 'error' = 'running'): Item =>

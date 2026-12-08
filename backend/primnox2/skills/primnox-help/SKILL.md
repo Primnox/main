@@ -27,6 +27,12 @@ then ask. It reads, edits and runs commands in that folder.
   own .claude/commands, .primnox/commands and skills appear there too.
 - It follows the project's PRIMNOX.md, CLAUDE.md or AGENTS.md, with @imports
   and .claude/rules; /status shows which files it read.
+- Dev servers and watchers run in the background: they show above the box
+  with their address (opens in the Browser pane), how long they've run, the
+  last lines of output and Stop. Deleting the session or closing Primnox
+  stops them.
+- While it works, the line under your request says what it is doing now
+  ("Running the tests… 1m 12s · 2/3"); click it for the task list.
 - Panes: Changes (diff, revert a part, commit, push, pull request), Terminal,
   Browser beside the session, Tasks.
 - Rewind (on each request, or Esc Esc in an empty box) puts back files,

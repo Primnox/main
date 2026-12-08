@@ -589,6 +589,19 @@ export class ApiError extends Error {
 
 export type CodeFileDiff = { path: string; diff: string; binary: boolean; too_large?: boolean; untracked?: boolean; hash?: string };
 
+export type BackgroundJob = {
+  id: string;
+  command: string;
+  description: string;
+  url: string;
+  started: number;
+  running: boolean;
+  exit_code: number | null;
+  stopped: boolean;
+  ended: number | null;
+  last: string[];
+};
+
 const json = async (r: Response) => {
   if (!r.ok) {
     let detail: unknown;
@@ -1252,6 +1265,14 @@ export const api = {
   /* A Code session's terminal tabs that exist now (tracker 9.5). */
   codeTerminals: (id: string): Promise<{ tabs: { tab: number; exited: boolean }[]; max: number }> =>
     fetch(`${API}/code/sessions/${encodeURIComponent(id)}/terminals`).then(json),
+  /* Commands Code left running (dev servers, watchers), newest first. */
+  codeBackground: (id: string): Promise<{ jobs: BackgroundJob[] }> =>
+    fetch(`${API}/code/sessions/${encodeURIComponent(id)}/background`).then(json),
+  /* Stop one; with forget, take it off the list too. */
+  codeStopBackground: (id: string, job: string, forget = false): Promise<{ jobs: BackgroundJob[] }> =>
+    fetch(`${API}/code/sessions/${encodeURIComponent(id)}/background/${encodeURIComponent(job)}${forget ? '?forget=true' : ''}`, {
+      method: 'DELETE',
+    }).then(json),
   /* Stop one terminal tab and whatever runs in it. */
   codeCloseTerminal: (id: string, tab: number): Promise<{ closed: number }> =>
     fetch(`${API}/code/sessions/${encodeURIComponent(id)}/terminals/${tab}`, { method: 'DELETE' }).then(json),

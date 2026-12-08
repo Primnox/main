@@ -25,4 +25,18 @@ describe('the approval card for a command', () => {
     expect(screen.getByRole('button', { name: 'Copy command' })).toBeInTheDocument();
     expect(screen.queryByText(/Deletes|Throws away|Overwrites/)).not.toBeInTheDocument();
   });
+
+  it('shows a question left open by an interrupted request as not answered, with no buttons', () => {
+    render(
+      <FluentProvider theme={webLightTheme}>
+        <PermissionCard
+          item={{ k: 'permission', id: 'j1', action: 'code_run', detail: 'Run this command in the project folder: Run the tests', code: 'pytest', options: [{ id: 'allow_once', label: 'Run' }], resolved: null }}
+          onAnswer={vi.fn(async () => undefined)}
+          expired
+        />
+      </FluentProvider>,
+    );
+    expect(screen.getByText(/Not answered · Run the tests/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Run' })).not.toBeInTheDocument();
+  });
 });

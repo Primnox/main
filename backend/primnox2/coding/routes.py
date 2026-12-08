@@ -9,7 +9,7 @@ import sys
 from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 
-from . import project, sessions
+from . import background, project, sessions
 from . import tools as _tools  # noqa: F401 - registers the code_* tools
 
 router = APIRouter()
@@ -495,6 +495,23 @@ async def close_session_terminal(conversation_id: str, tab: str) -> dict:
     except pty.TabError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     return {"closed": await run_in_threadpool(pty.close, conversation_id, n)}
+
+
+@router.get("/code/sessions/{conversation_id}/background")
+async def session_background(conversation_id: str) -> dict:
+    """Commands Code left running in this session (background.py), newest first."""
+    _session_folder(conversation_id)
+    return {"jobs": background.jobs(conversation_id)}
+
+
+@router.delete("/code/sessions/{conversation_id}/background/{job_id}")
+async def stop_session_background(conversation_id: str, job_id: str, forget: bool = False) -> dict:
+    """Stop one; with forget, also take it off the list."""
+    _session_folder(conversation_id)
+    fn = background.dismiss if forget else background.stop
+    if not await run_in_threadpool(fn, conversation_id, job_id):
+        raise HTTPException(status_code=404, detail="no such background command")
+    return {"jobs": background.jobs(conversation_id)}
 
 
 @router.get("/code/terminal")

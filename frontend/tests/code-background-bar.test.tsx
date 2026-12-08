@@ -1,0 +1,63 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { FluentProvider, webLightTheme } from '@fluentui/react-components';
+import { BackgroundBar } from '../src/app/code/BackgroundBar';
+import { api, type BackgroundJob } from '../src/lib/crs';
+
+const job = (over: Partial<BackgroundJob> = {}): BackgroundJob => ({
+  id: 'bg1',
+  command: 'npm run dev',
+  description: 'Start the dev server',
+  url: 'http://localhost:5173/',
+  started: Date.now() / 1000 - 75,
+  running: true,
+  exit_code: null,
+  stopped: false,
+  ended: null,
+  last: ['  Local:   http://localhost:5173/'],
+  ...over,
+});
+
+describe('commands left running in Code', () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('shows nothing when nothing runs', async () => {
+    vi.spyOn(api, 'codeBackground').mockResolvedValue({ jobs: [] });
+    const { container } = render(<BackgroundBar sessionId="s" poke="0" onOpen={() => undefined} />);
+    await Promise.resolve();
+    expect(container.textContent).toBe('');
+  });
+
+  it('names it, opens its address, stops it, then lets it be removed', async () => {
+    vi.spyOn(api, 'codeBackground').mockResolvedValue({ jobs: [job()] });
+    const stop = vi
+      .spyOn(api, 'codeStopBackground')
+      .mockResolvedValueOnce({ jobs: [job({ running: false, stopped: true, ended: Date.now() / 1000 })] })
+      .mockResolvedValueOnce({ jobs: [] });
+    const onOpen = vi.fn();
+    render(
+      <FluentProvider theme={webLightTheme}>
+        <BackgroundBar sessionId="s" poke="0" onOpen={onOpen} />
+      </FluentProvider>,
+    );
+    expect(await screen.findByText('Start the dev server')).toBeTruthy();
+    expect(screen.getByText('1m 15s')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /localhost:5173/ }));
+    expect(onOpen).toHaveBeenCalledWith('http://localhost:5173/');
+
+    const row = screen.getByRole('button', { expanded: false });
+    fireEvent.click(row);
+    expect(screen.getByRole('button', { expanded: true })).toBeTruthy();
+    expect(screen.getByText(/\$ npm run dev/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Stop it' }));
+    expect(await screen.findByText('stopped')).toBeTruthy();
+    expect(stop).toHaveBeenCalledWith('s', 'bg1', false);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove from the list' }));
+    await vi.waitFor(() => expect(stop).toHaveBeenLastCalledWith('s', 'bg1', true));
+    await vi.waitFor(() => expect(screen.queryByText('Start the dev server')).toBeNull());
+  });
+});

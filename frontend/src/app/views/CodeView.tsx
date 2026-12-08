@@ -86,7 +86,8 @@ import {
   type ChangesTab,
 } from '../code/CodeParts';
 import { commandLabel } from '../code/commandLabel';
-import { nowDoing, runningKind, stepKind, turnTasks } from '../code/nowDoing';
+import { BackgroundBar } from '../code/BackgroundBar';
+import { fmtElapsed, nowDoing, runningKind, stepKind, turnTasks } from '../code/nowDoing';
 import { COMMANDS, MODES, CodeComposer, EffortPicker, type ComposerHandle } from '../code/CodeComposer';
 import { startIdeas } from '../code/startIdeas';
 import { markdownFileName, sessionMarkdown } from '../code/sessionMarkdown';
@@ -1170,6 +1171,17 @@ function Session({
     showBrowser(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageCalls]);
+  /* When a run, check or stop lands, the background bar looks again. */
+  const bgPoke = useMemo(
+    () =>
+      String(
+        turns.reduce(
+          (n, t) => n + t.items.filter((i) => i.k === 'tool' && /^code_(run|output|stop)$/.test(i.name) && i.status !== 'running').length,
+          0,
+        ),
+      ),
+    [turns],
+  );
   /* Tasks and the browser share the right side: one at a time. */
   const showTasks = (open: boolean) => {
     setTasksOpen(open);
@@ -1316,6 +1328,21 @@ function Session({
     if (stick.current) el.scrollTop = el.scrollHeight;
     setAwayFromEnd(!stick.current && el.scrollHeight - el.scrollTop - el.clientHeight >= 80);
   }, [turns.length, steps, tail, code.loading]);
+
+  /* The transcript gets shorter when something appears under it (the
+     background bar, a notice, a taller composer): if you were at the end,
+     stay there instead of letting the last lines slip behind it. */
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let h = el.clientHeight;
+    const ro = new ResizeObserver(() => {
+      if (el.clientHeight !== h && stick.current) el.scrollTop = el.scrollHeight;
+      h = el.clientHeight;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   /* While a request runs, a message without attachments steers it: Primnox
      reads it after its current step. Otherwise (or once it has finished) it
@@ -1756,6 +1783,15 @@ function Session({
         )}
 
         <div className={styles.composerWrap}>
+          <BackgroundBar
+            sessionId={session.id}
+            poke={bgPoke}
+            onOpen={(u) => {
+              setFreshUrl(null);
+              setBrowserStart(u);
+              showBrowser(true);
+            }}
+          />
           {actionError && (
             <MessageBar intent="error" layout="multiline" className={styles.composerNote}>
               <MessageBarBody>{actionError}</MessageBarBody>
@@ -1853,8 +1889,6 @@ const CONTINUE_PROMPT = 'Continue from where you stopped.';
    what it is doing in words, the time so far, and the task list under it
    (› folds it). Only the words are announced (tracker 2.8): the seconds in a
    status region were read out again every second. */
-export const fmtElapsed = (secs: number) =>
-  secs < 60 ? `${secs}s` : secs < 3600 ? `${Math.floor(secs / 60)}m ${secs % 60}s` : `${Math.floor(secs / 3600)}h ${Math.floor((secs % 3600) / 60)}m`;
 
 function LiveLine({ loader, label, secs, tasks }: { loader: JSX.Element; label: string; secs: number; tasks: Task[] }) {
   const styles = useStyles();
@@ -2097,7 +2131,7 @@ function ItemView({
         </div>
       );
     case 'permission':
-      return <PermissionCard item={item} onAnswer={onAnswer} />;
+      return <PermissionCard item={item} onAnswer={onAnswer} expired={!live} />;
     case 'question':
       return <QuestionPrompt question={item} onAnswer={onAnswer} />;
     case 'notice':
@@ -2163,6 +2197,10 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
         target: String(a.description ?? '').trim().replace(/\.$/, '') || a.command || '',
         icon: <WindowConsole20Regular style={{ width: 16, height: 16 }} />,
       };
+    case 'code_output':
+      return { verb: 'Check on', target: String(a.id ?? ''), icon: <WindowConsole20Regular style={{ width: 16, height: 16 }} /> };
+    case 'code_stop':
+      return { verb: 'Stop', target: String(a.id ?? ''), icon: <WindowConsole20Regular style={{ width: 16, height: 16 }} /> };
     case 'code_browser':
       return { verb: 'Open in browser', target: String(a.url ?? '').replace(/^https?:\/\//, ''), icon: <Globe16Regular /> };
     default: {
@@ -2350,7 +2388,16 @@ const RESOLVED: Record<string, string> = {
   deny: 'Denied',
 };
 
-export function PermissionCard({ item, onAnswer }: { item: PermissionItem; onAnswer: (id: string, choice: string) => Promise<unknown> }) {
+export function PermissionCard({
+  item,
+  onAnswer,
+  expired = false,
+}: {
+  item: PermissionItem;
+  onAnswer: (id: string, choice: string) => Promise<unknown>;
+  /** The request ended (stopped, failed, interrupted) before anyone answered: nothing is waiting any more. */
+  expired?: boolean;
+}) {
   const styles = useStyles();
   const [busy, setBusy] = useState(false);
   const title =
@@ -2365,6 +2412,14 @@ export function PermissionCard({ item, onAnswer }: { item: PermissionItem; onAns
   const folder = useContext(FolderContext);
   const risk = item.action === 'code_run' && item.code ? riskOf(item.code) : null;
 
+  if (!item.resolved && expired) {
+    return (
+      <Caption1 className={styles.resolved}>
+        <DismissCircle16Filled className={styles.bad} />
+        Not answered · {title.replace(/\?$/, '')}
+      </Caption1>
+    );
+  }
   if (item.resolved) {
     const ok = item.resolved !== 'deny' && !item.resolved.startsWith('__');
     return (

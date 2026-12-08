@@ -31,7 +31,7 @@ from typing import Callable
 
 from ..kernel.events import bus
 from ..tools.registry import HIGH, LOW, MEDIUM, ToolContext, ToolSpec, register
-from . import checkpoints, sessions
+from . import background, checkpoints, sessions
 
 # The folder of the code session whose prompt is being built. Set by
 # tools/runtime.py::system_prompt for the length of that call; the code tools
@@ -352,12 +352,14 @@ def _shell() -> list[str]:
     return [exe, "-NoProfile", "-NonInteractive", "-Command"]
 
 
-def _kill_tree(proc: subprocess.Popen) -> None:
-    try:
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)],
-                       capture_output=True, timeout=10)
-    except (OSError, subprocess.SubprocessError):
-        proc.kill()
+_kill_tree = background.kill_tree
+
+
+def _script(command: str) -> str:
+    # UTF-8 out, or a non-ASCII file name arrives as "?"; no progress bars,
+    # which are drawn with cursor moves the transcript cannot show.
+    return ("$ProgressPreference='SilentlyContinue'; "
+            "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; " + command)
 
 
 @_guard
@@ -366,11 +368,10 @@ def _run(args: dict, ctx: ToolContext) -> dict:
     command = (args.get("command") or "").strip()
     if not command:
         raise Refused("command is empty.")
-    # UTF-8 out, or a non-ASCII file name arrives as "?"; no progress bars,
-    # which are drawn with cursor moves the transcript cannot show.
-    script = ("$ProgressPreference='SilentlyContinue'; "
-              "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; " + command)
+    script = _script(command)
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    if args.get("background"):
+        return _run_background(root, command, script, flags, args, ctx)
     started = time.monotonic()
     proc = subprocess.Popen(_shell() + [script], cwd=str(root), stdin=subprocess.DEVNULL,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -423,6 +424,69 @@ def _run(args: dict, ctx: ToolContext) -> dict:
     # blocked re-running the tests after a fix. The exit code says how it went.
     return _result("success", f"exit {code} · {secs:.1f}s", output or "(no output)",
                    exit_code=code, output_tail=shown)
+
+
+def _run_background(root: Path, command: str, script: str, flags: int, args: dict, ctx: ToolContext) -> dict:
+    """Start a command that keeps running (background.py) and report how it began."""
+    try:
+        job = background.start(ctx.conversation_id, root, _shell() + [script], command,
+                               str(args.get("description") or ""),
+                               env={**os.environ, "PRIMNOX_CODE": "1"}, creationflags=flags)
+    except RuntimeError as exc:
+        raise Refused(str(exc))
+    background.settle(job)
+    lines, _ = background.read(job)
+    shown = "\n".join(lines[-60:])
+    first = "\n".join(lines)[-MAX_OUTPUT_CHARS:] or "(no output yet)"
+    code = job.proc.poll()
+    if code is not None:
+        return _result("success", f"exit {code} · ended at once", first, exit_code=code, output_tail=shown,
+                       background_id=job.id)
+    at = f" at {job.url}" if job.url else ""
+    note = (f"\n\nStill running in the background as {job.id}{at}. Read newer output with "
+            f'code_output {{"id": "{job.id}"}}; stop it with code_stop {{"id": "{job.id}"}} when it is '
+            "no longer needed.")
+    if job.url:
+        note += f" To look at it, open {job.url} with code_browser."
+    return _result("success", f"running in background{at}", first + note, output_tail=shown,
+                   background_id=job.id, url=job.url)
+
+
+def _job(args: dict, ctx: ToolContext) -> "background.Job":
+    _root(ctx)
+    jid = str(args.get("id") or "").strip()
+    job = background.get(ctx.conversation_id, jid)
+    if job is None:
+        known = ", ".join(j["id"] for j in background.jobs(ctx.conversation_id)) or "none"
+        raise Refused(f"No background command {jid or '(no id)'} in this session. Running or kept: {known}.")
+    return job
+
+
+@_guard
+def _output(args: dict, ctx: ToolContext) -> dict:
+    job = _job(args, ctx)
+    try:
+        wait = float(args.get("wait") or 0)
+    except (TypeError, ValueError):
+        wait = 0.0
+    lines, skipped = background.read(job, wait)
+    code = job.proc.poll()
+    state = "running" if code is None else f"exited {code}" if not job.stopped else "stopped"
+    body = ("\n".join(lines) or "(nothing new)")[-MAX_OUTPUT_CHARS:]
+    if skipped:
+        body = f"… {skipped} earlier lines cut\n" + body
+    addr = f" · {job.url}" if job.url else ""
+    return _result("success", f"{job.id} {state}{addr} · {len(lines)} new line{'' if len(lines) == 1 else 's'}", body,
+                   output_tail="\n".join(lines[-60:]), background_id=job.id)
+
+
+@_guard
+def _stop(args: dict, ctx: ToolContext) -> dict:
+    job = _job(args, ctx)
+    if job.proc.poll() is not None:
+        return _result("success", f"{job.id} had already ended (exit {job.proc.poll()})", "Nothing to stop.")
+    background.stop(ctx.conversation_id, job.id)
+    return _result("success", f"stopped {job.id}", f"Stopped {job.id} ({job.command}).", background_id=job.id)
 
 
 def _run_precheck(args: dict, ctx: ToolContext) -> str | None:
@@ -485,15 +549,35 @@ _spec(name="code_write",
 
 _spec(name="code_run",
       description="Run a PowerShell command in the project folder on the user's computer (tests, "
-                  "builds, git, package managers). The user approves each command. Output is returned.",
+                  "builds, git, package managers). The user approves each command. Output is returned. "
+                  "For something that keeps running (a dev server, a watcher), set background: it "
+                  "returns after a few seconds with the first output and the server's address, and "
+                  "keeps running while you work.",
       parameters={"command": {"type": "string", "required": True, "description": "PowerShell command"},
                   "description": {"type": "string", "required": False,
                                   "description": "What it does, in a few plain words the user reads while it "
-                                                 "runs, e.g. \"Run the parser tests\" or \"Install the packages\""}},
+                                                 "runs, e.g. \"Run the parser tests\" or \"Install the packages\""},
+                  "background": {"type": "boolean", "required": False,
+                                 "description": "Leave it running (dev servers, watchers). Read it with "
+                                                "code_output, stop it with code_stop."}},
       handler=_run, danger=HIGH, always_ask=True, precheck=_run_precheck,
       preview=lambda a, ctx: a.get("command") or "",
-      prompt=lambda a: (f"Run this command in the project folder: {str(a['description']).strip().rstrip('.')}"
-                        if str(a.get("description") or "").strip() else "Run this command in the project folder"))
+      prompt=lambda a: (("Start this command and leave it running in the project folder"
+                         if a.get("background") else "Run this command in the project folder")
+                        + (f": {str(a['description']).strip().rstrip('.')}"
+                           if str(a.get("description") or "").strip() else "")))
+
+_spec(name="code_output",
+      description="Read what a background command (started by code_run with background) printed since "
+                  "you last looked, and whether it still runs. wait (up to 30 seconds) waits for new output.",
+      parameters={"id": {"type": "string", "required": True, "description": "Its id, e.g. bg1"},
+                  "wait": {"type": "number", "required": False, "description": "Seconds to wait for new output"}},
+      handler=_output, danger=LOW)
+
+_spec(name="code_stop",
+      description="Stop a background command you started, when it is no longer needed.",
+      parameters={"id": {"type": "string", "required": True, "description": "Its id, e.g. bg1"}},
+      handler=_stop, danger=LOW)
 
 
 # ── The built-in browser ─────────────────────────────────────────────────────
@@ -753,6 +837,8 @@ def prompt_block(folder: Path, mode: "str | None" = None) -> str:
         "- Before a batch of steps, say in one short sentence what you are about to do and why "
         "(\"The test fails on an empty list, so I'm checking the parser.\"). One line, not one "
         "per call; no filler.\n"
+        "- Start dev servers and watchers with code_run background: true, never in the "
+        "foreground (they never end). Stop them with code_stop when you are done with them.\n"
         "- Give every code_run a description: a few plain words on what it does (\"Run the "
         "parser tests\"), shown to the user while it runs.\n"
         "- When you are done, say briefly what you changed and what you ran, with the result. "
