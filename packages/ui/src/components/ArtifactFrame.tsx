@@ -73,28 +73,43 @@ export function withErrorProbe(doc: string): string {
   return at < 0 ? doc : doc.slice(0, at + META.length) + ERROR_PROBE + doc.slice(at + META.length);
 }
 
+/** The largest recording a page may hand over (about ten minutes at 1080p). */
+export const MAX_VIDEO_BYTES = 600 * 1024 * 1024;
+
 export function ArtifactFrame({
   html,
   title,
   className,
   onRuntimeError,
+  onVideo,
 }: {
   html: string;
   title: string;
   className?: string;
   /** Called with each error the page throws while it runs. */
   onRuntimeError?: (message: string) => void;
+  /** A motion-graphics page recorded itself (its Save video button): the
+   *  file, for the app to save. The page cannot download anything itself. */
+  onVideo?: (video: Blob, name: string) => void;
 }) {
   const doc = useMemo(() => (onRuntimeError ? withErrorProbe(withArtifactCsp(html)) : withArtifactCsp(html)), [html, !!onRuntimeError]);
   const frame = useRef<HTMLIFrameElement>(null);
   const report = useRef(onRuntimeError);
   report.current = onRuntimeError;
+  const video = useRef(onVideo);
+  video.current = onVideo;
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       // Only this frame's page, and only the probe's message shape.
       if (e.source !== frame.current?.contentWindow) return;
-      const m = (e.data as { pnxArtifactError?: unknown } | null)?.pnxArtifactError;
+      const data = e.data as { pnxArtifactError?: unknown; pnxVideo?: unknown; name?: unknown } | null;
+      const m = data?.pnxArtifactError;
       if (typeof m === 'string') report.current?.(m);
+      // A video it recorded of itself: a real video file of sane size, nothing else.
+      const v = data?.pnxVideo;
+      if (v instanceof Blob && /^video\/(mp4|webm)$/.test(v.type) && v.size > 0 && v.size < MAX_VIDEO_BYTES) {
+        video.current?.(v, typeof data?.name === 'string' ? data.name.slice(0, 80) : 'animation');
+      }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);

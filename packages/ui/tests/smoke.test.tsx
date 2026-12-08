@@ -102,6 +102,9 @@ import {
   TurnBlock,
   WebPreview,
   ArtifactFrame,
+  StepGlyph,
+  StepDone,
+  StepFailed,
 } from '../src/index';
 import { ChatsContext } from '../src/lib/contexts';
 import {
@@ -288,6 +291,9 @@ const CASES: [string, ReactElement][] = [
   ['TurnBlock', <TurnBlock turn={makeTurn()} />],
   ['WebPreview', <WebPreview src="about:blank" name="page.html" />],
   ['ArtifactFrame', <ArtifactFrame html="<p>hi</p>" title="page" />],
+  ['StepGlyph', <StepGlyph kind="agents" />],
+  ['StepDone', <StepDone />],
+  ['StepFailed', <StepFailed />],
 
   // ── Primitives ────────────────────────────────────────────────────────────
   ['ui/Button', <Button>Save</Button>],
@@ -350,7 +356,7 @@ describe('smoke — every exported component mounts', () => {
       'groupByDay', 'classifyError', 'recoveryMessage', 'useElapsed', 'formatElapsed',
       'applyTheme', 'storedTheme', 'cycleTheme', 'setTheme',
       'STUDY_FONT', 'STUDY_HAND', 'STUDY_MONO',
-      'CODE_MOOD_LABEL', 'PREVIEW_SANDBOX', 'ARTIFACT_CSP',
+      'CODE_MOOD_LABEL', 'PREVIEW_SANDBOX', 'ARTIFACT_CSP', 'MAX_VIDEO_BYTES',
       'PEEK_OPEN_MS', 'PEEK_CLOSE_MS', 'ANSWER_TEXT', 'ANSWER_UNCLEAR',
     ]);
     const exported = Object.keys(barrel).filter(

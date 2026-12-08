@@ -57,6 +57,12 @@ openpyxl
 reportlab
 matplotlib
 
+# Video in the code sandbox (skills/make-video): frames drawn with Pillow or
+# matplotlib, written as H.264 MP4. imageio-ffmpeg bundles its own ffmpeg
+# binary, so nothing has to be installed on the machine.
+imageio
+imageio-ffmpeg
+
 # Data work in the code sandbox. The sandbox's capability probe
 # (sandbox/capabilities.py) and the harness's sandbox suite both treat pandas
 # as standard, and "total this column per region" is the most common thing

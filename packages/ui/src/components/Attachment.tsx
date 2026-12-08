@@ -30,10 +30,13 @@ export function Attachment({
   onExpand?: () => void;
 }) {
   const host = useHost();
-  const [open, setOpen] = useState(false);
+  /* A video or a sound is shown open, playing where the reply is: it is the
+     reply. Everything else waits to be opened. */
+  const media = /\.(mp4|webm|m4v|mov|mp3|wav|ogg|m4a|flac|opus)$/i.test(asset.name);
+  const [open, setOpen] = useState(media);
   /* Sticky: the preview is fetched and parsed on first open, so it stays
      mounted afterwards and a second open costs nothing. */
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(media);
 
   /* Restoring an old version makes a different asset current, and the preview
      has to follow or the reader restores v1 and goes on looking at v2. The

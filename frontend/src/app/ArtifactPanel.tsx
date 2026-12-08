@@ -390,6 +390,26 @@ export function ArtifactPanel({
     }
   };
 
+  /* A motion-graphics page recorded itself: save the file, named after the
+     artifact, and say where it went. */
+  const [savedVideo, setSavedVideo] = useState<string | null>(null);
+  const onVideo = useCallback(
+    (video: Blob) => {
+      const ext = video.type === 'video/mp4' ? 'mp4' : 'webm';
+      const name = `${(loaded?.title || 'animation').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'animation'}.${ext}`;
+      const url = URL.createObjectURL(video);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      setSavedVideo(`Saved ${name} (${(video.size / 1024 / 1024).toFixed(1)} MB) to your downloads.`);
+    },
+    [loaded?.title],
+  );
+
   const onRuntimeError = useCallback((m: string) => {
     setRuntime((list) => (list.includes(m) || list.length >= 5 ? list : [...list, m]));
   }, []);
@@ -708,6 +728,17 @@ export function ArtifactPanel({
         </div>
       )}
 
+      {savedVideo && (
+        <MessageBar intent="success" role="status">
+          <MessageBarBody>{savedVideo}</MessageBarBody>
+          <MessageBarActions
+            containerAction={
+              <Button size="small" appearance="transparent" icon={<DismissRegular />} aria-label="Dismiss" onClick={() => setSavedVideo(null)} />
+            }
+          />
+        </MessageBar>
+      )}
+
       {error && (
         <MessageBar intent="error" layout="multiline" role="alert">
           <MessageBarBody>{error}</MessageBarBody>
@@ -805,7 +836,7 @@ export function ArtifactPanel({
                 </pre>
               )
             ) : loaded.kind === 'html' ? (
-              <ArtifactFrame html={content} title={loaded.title} onRuntimeError={onRuntimeError} />
+              <ArtifactFrame html={content} title={loaded.title} onRuntimeError={onRuntimeError} onVideo={onVideo} />
             ) : loaded.kind === 'svg' ? (
               <div className={styles.imageWrap}>
                 <img src={svgDataUrl(content)} alt={loaded.title} className={styles.image} />

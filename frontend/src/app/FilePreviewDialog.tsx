@@ -48,6 +48,7 @@ const useStyles = makeStyles({
   content: { flex: 1, minHeight: 0, overflow: 'auto' },
   frame: { width: '100%', height: '100%', border: 0, backgroundColor: '#fff', borderRadius: tokens.borderRadiusMedium },
   image: { display: 'block', maxWidth: '100%', maxHeight: '100%', margin: '0 auto', objectFit: 'contain' },
+  media: { display: 'block', width: '100%', maxHeight: '100%', margin: '0 auto', backgroundColor: '#000', borderRadius: '8px' },
   /* A picture larger than the window opens fitted; a click shows it at its
      own size, scrolled inside the dialog, and another fits it again. */
   zoomBox: { display: 'block', width: '100%', height: '100%', padding: 0, border: 'none', background: 'none', cursor: 'zoom-in' },
@@ -251,6 +252,16 @@ export function FilePreviewDialog({
       </button>
     ) : (
       img
+    );
+  } else if (preview.kind === 'video') {
+    content = (
+      <video src={inlineSrc} controls autoPlay playsInline preload="metadata" aria-label={target.name} className={styles.media} />
+    );
+  } else if (preview.kind === 'audio') {
+    content = (
+      <div className={styles.center}>
+        <audio src={inlineSrc} controls preload="metadata" aria-label={target.name} style={{ width: 'min(520px, 100%)' }} />
+      </div>
     );
   } else if (preview.kind === 'text' || preview.kind === 'web') {
     content = (

@@ -37,6 +37,7 @@ PROBES = {
     "pandas": "pandas (dataframes)",
     "numpy": "numpy",
     "matplotlib": "matplotlib (charts)",
+    "imageio_ffmpeg": "imageio + imageio-ffmpeg (MP4 video from frames)",
     "bs4": "beautifulsoup4 (HTML parsing)",
     "lxml": "lxml (XML)",
 }

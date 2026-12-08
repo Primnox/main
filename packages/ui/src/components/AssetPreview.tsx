@@ -77,6 +77,32 @@ export function AssetPreview({
         </div>
       )}
 
+      {/* Played by the browser itself, which fetches the file in ranges, so
+          seeking works without loading it all. A video Primnox made starts
+          muted and loops, the way a short clip is watched; the controls give
+          the sound back. */}
+      {preview.kind === 'video' && (
+        <div className={`flex items-center justify-center bg-black ${bounded ? '' : 'h-full'}`}>
+          <video
+            src={src}
+            controls
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label={asset.name}
+            className={`block w-full object-contain ${bounded ? 'max-h-[26rem]' : 'max-h-full'}`}
+          />
+        </div>
+      )}
+
+      {preview.kind === 'audio' && (
+        <div className="p-5">
+          <audio src={src} controls preload="metadata" aria-label={asset.name} className="w-full" />
+        </div>
+      )}
+
       {preview.kind === 'web' && (
         <WebPreview src={src} name={asset.name}
           source={preview.text} truncated={preview.truncated} />

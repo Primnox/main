@@ -39,6 +39,9 @@ TABULAR = {".csv", ".tsv"}
 # whereas a page is a thing to look at.
 WEB = {".html", ".htm"}
 IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".svg", ".ico"}
+# Played by the browser's own player, which reads the file in ranges.
+VIDEOS = {".mp4", ".webm", ".m4v", ".mov"}
+AUDIO = {".mp3", ".wav", ".ogg", ".m4a", ".flac", ".opus"}
 
 
 def describe(asset: dict) -> dict:
@@ -54,6 +57,10 @@ def describe(asset: dict) -> dict:
         return {**base, "kind": "pdf"}
     if suffix in IMAGES or (asset.get("mime") or "").startswith("image/"):
         return {**base, "kind": "image"}
+    if suffix in VIDEOS or (asset.get("mime") or "").startswith("video/"):
+        return {**base, "kind": "video"}
+    if suffix in AUDIO or (asset.get("mime") or "").startswith("audio/"):
+        return {**base, "kind": "audio"}
 
     path = Path(asset.get("path") or "")
     if not path.is_file():
