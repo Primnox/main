@@ -1048,6 +1048,12 @@ export function ChatView({
   }, [state.turns]);
   /* The newest version the transcript knows of, so the panel re-reads when a
      turn changes the artifact it is showing. */
+  const chatArtifacts = useMemo(() => {
+    const byId = new Map<string, { id: string; title: string; kind: string; language?: string | null }>();
+    for (const t of state.turns)
+      for (const a of t.artifacts ?? []) byId.set(a.id, { id: a.id, title: a.title, kind: a.kind, language: a.language });
+    return [...byId.values()];
+  }, [state.turns]);
   const artifactLatest = (id: string) =>
     state.turns.reduce((n, t) => Math.max(n, (t.artifacts ?? []).find((a) => a.id === id)?.version ?? 0), 0) || undefined;
   // Lost the engine for more than a moment: say so where the key hint sits.
@@ -1824,6 +1830,8 @@ export function ChatView({
             liveVersion={artifactLatest(artifactId)}
             onClose={closeArtifact}
             focusToken={artifactFocus}
+            siblings={chatArtifacts}
+            onSwitch={setArtifactId}
             onAsk={state.connected ? askFromArtifact : undefined}
             resizable={!contextOverlay}
           />

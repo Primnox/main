@@ -24,6 +24,7 @@ import {
 import {
   ArrowDownloadRegular,
   ArrowUndoRegular,
+  AppsListRegular,
   ArrowCounterclockwiseRegular,
   CheckmarkRegular,
   ChevronDownRegular,
@@ -87,6 +88,7 @@ const useStyles = makeStyles({
   titleWrap: { flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '2px' },
   title: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   version: { minWidth: 0, flex: 'none', fontVariantNumeric: 'tabular-nums', color: tokens.colorNeutralForeground3 },
+  menuKind: { display: 'inline-flex', fontSize: '16px', color: tokens.colorNeutralForeground3 },
   actions: { display: 'flex', alignItems: 'center', gap: '2px', flex: 'none' },
   split: { display: 'flex', alignItems: 'center' },
   splitMain: { borderTopRightRadius: 0, borderBottomRightRadius: 0, minWidth: 0 },
@@ -184,6 +186,8 @@ export function ArtifactPanel({
   onAsk,
   resizable = false,
   focusToken,
+  siblings,
+  onSwitch,
 }: {
   id: string;
   liveVersion?: number;
@@ -196,6 +200,9 @@ export function ArtifactPanel({
   resizable?: boolean;
   /** Changes each time the person opens the panel; focus then moves into it. */
   focusToken?: number;
+  /** Every artifact in this chat, to switch between them from the header. */
+  siblings?: { id: string; title: string; kind: string; language?: string | null }[];
+  onSwitch?: (id: string) => void;
 }) {
   const styles = useStyles();
   const pane = usePaneWidth('chat.artifact', 520, 320, 960);
@@ -460,6 +467,30 @@ export function ArtifactPanel({
         </span>
         {loaded && (
           <span className={styles.actions}>
+            {siblings && siblings.length > 1 && onSwitch && (
+              <Menu positioning="below-end" checkedValues={{ artifact: [id] }} onCheckedValueChange={(_, d) => d.checkedItems[0] !== id && onSwitch(d.checkedItems[0])}>
+                <MenuTrigger disableButtonEnhancement>
+                  <Tooltip content="Artifacts in this chat" relationship="label">
+                    <Button appearance="subtle" size="small" icon={<AppsListRegular />} aria-label={`Artifacts in this chat (${siblings.length})`} />
+                  </Tooltip>
+                </MenuTrigger>
+                <MenuPopover>
+                  <MenuList>
+                    {siblings.map((a) => (
+                      <MenuItemRadio
+                        key={a.id}
+                        name="artifact"
+                        value={a.id}
+                        icon={<span className={styles.menuKind}>{kindIcon(a.kind)}</span>}
+                        secondaryContent={kindLabel(a.kind, a.language)}
+                      >
+                        {a.title}
+                      </MenuItemRadio>
+                    ))}
+                  </MenuList>
+                </MenuPopover>
+              </Menu>
+            )}
             <span className={styles.split}>
               <Tooltip content={copied ? 'Copied' : 'Copy'} relationship="label">
                 <Button

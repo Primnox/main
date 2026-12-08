@@ -303,6 +303,21 @@ describe('the panel, like Claude', () => {
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
   });
 
+  it('switches to another artifact in the chat from the header', async () => {
+    vi.spyOn(api, 'artifact').mockResolvedValue(full());
+    const sw = vi.fn();
+    const sib = [
+      { id: 'art_1', title: 'Budget', kind: 'markdown' },
+      { id: 'art_2', title: 'Sorter', kind: 'code', language: 'python' },
+    ];
+    ui(<ArtifactPanel id="art_1" siblings={sib} onSwitch={sw} onClose={() => {}} />);
+    await onVersion(3, 3);
+    fireEvent.click(screen.getByRole('button', { name: 'Artifacts in this chat (2)' }));
+    expect(await screen.findByRole('menuitemradio', { name: /Budget/ })).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Sorter/ }));
+    expect(sw).toHaveBeenCalledWith('art_2');
+  });
+
   it('saves a document as a web page of what it shows', async () => {
     vi.spyOn(api, 'artifact').mockResolvedValue(full());
     let saved = '';
