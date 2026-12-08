@@ -1,10 +1,11 @@
-/* The Code tab's real browser in the desktop app: a child webview of the main
-   window laid over the browser pane (frontend/src-tauri/src/browser.rs).
+/* The Code tab's real browser in the desktop app: one child webview of the
+   main window per tab, the shown one laid over the browser pane
+   (frontend/src-tauri/src/browser.rs).
    Outside the desktop app `available()` is false and the pane uses an iframe. */
 import { inTauri } from './updates';
 
 export type Rect = { x: number; y: number; width: number; height: number };
-export type Nav = { url: string; loading: boolean };
+export type Nav = { tab: string; url: string; loading: boolean };
 
 export const available = () => inTauri();
 
@@ -13,14 +14,16 @@ async function invoke<T = void>(cmd: string, args?: Record<string, unknown>): Pr
   return call<T>(cmd, args);
 }
 
-export const open = (url: string, r: Rect) => invoke('browser_open', { url, ...r });
-export const bounds = (r: Rect, visible: boolean) => invoke('browser_bounds', { ...r, visible });
-export const go = (action: 'back' | 'forward' | 'reload') => invoke('browser_go', { action });
-export const close = () => invoke('browser_close');
+/* Every call names a tab; showing one tab hides the others. */
+export const open = (tab: string, url: string, r: Rect) => invoke('browser_open', { tab, url, ...r });
+export const bounds = (tab: string, r: Rect, visible: boolean) => invoke('browser_bounds', { tab, ...r, visible });
+export const go = (tab: string, action: 'back' | 'forward' | 'reload') => invoke('browser_go', { tab, action });
+/** Close one tab's view, or with no tab all of them. */
+export const close = (tab?: string) => invoke('browser_close', { tab: tab ?? null });
 
-/* The view belongs to the window, not to this page, so a reload (or a crash,
-   or a hot update) would leave it floating over the app with no pane to
-   manage it. So: any view left from before this page loaded is closed now,
+/* The views belong to the window, not to this page, so a reload (or a crash,
+   or a hot update) would leave them floating over the app with no pane to
+   manage them. So: any views left from before this page loaded are closed now,
    and this page closes its own when it unloads. */
 if (available()) {
   void close().catch(() => undefined);

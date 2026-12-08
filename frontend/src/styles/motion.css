@@ -93,10 +93,11 @@
 }
 
 /* ── Buttons ────────────────────────────────────────────────────────────────
-   Every button squishes under the pointer and springs back (Paydrop's
-   `.jelly:active`). Fluent's own background/border/colour fade is restated
-   because `transition` is one property: setting it for `scale` alone would
-   have dropped Fluent's hover fade. Two classes, to outrank Griffel's one. */
+   Every button sinks under the pointer: down a pixel into a soft inner
+   shadow, its icon shrinking a little, and springs back up on release. Fluent's
+   own background/border/colour fade is restated because `transition` is one
+   property: setting it for the press alone would have dropped Fluent's hover
+   fade. Two classes, to outrank Griffel's one. */
 .fui-FluentProvider .fui-Button,
 .fui-FluentProvider .fui-ToggleButton,
 .fui-FluentProvider .fui-MenuButton,
@@ -105,14 +106,117 @@
     background var(--durationFaster) var(--curveEasyEase),
     border var(--durationFaster) var(--curveEasyEase),
     color var(--durationFaster) var(--curveEasyEase),
-    scale 260ms var(--pnx-ease-spring);
+    translate 260ms var(--pnx-ease-spring),
+    box-shadow 220ms var(--pnx-ease-out);
 }
 .fui-FluentProvider .fui-Button:active:not(:disabled):not([aria-disabled='true']),
 .fui-FluentProvider .fui-ToggleButton:active:not(:disabled):not([aria-disabled='true']),
 .fui-FluentProvider .fui-MenuButton:active:not(:disabled):not([aria-disabled='true']),
 .fui-FluentProvider .fui-CompoundButton:active:not(:disabled):not([aria-disabled='true']) {
-  scale: 0.95;
-  transition-duration: var(--durationFaster), var(--durationFaster), var(--durationFaster), 90ms;
+  translate: 0 1px;
+  box-shadow:
+    inset 0 2px 5px color-mix(in srgb, #000 30%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, #000 8%, transparent);
+  transition-duration: var(--durationFaster), var(--durationFaster), var(--durationFaster), 70ms, 70ms;
+}
+.fui-Button__icon,
+.fui-ToggleButton__icon,
+.fui-MenuButton__icon,
+.fui-CompoundButton__icon {
+  transition: scale 340ms var(--pnx-ease-spring);
+}
+.fui-Button:active:not(:disabled):not([aria-disabled='true']) .fui-Button__icon,
+.fui-ToggleButton:active:not(:disabled):not([aria-disabled='true']) .fui-ToggleButton__icon,
+.fui-MenuButton:active:not(:disabled):not([aria-disabled='true']) .fui-MenuButton__icon,
+.fui-CompoundButton:active:not(:disabled):not([aria-disabled='true']) .fui-CompoundButton__icon {
+  scale: 0.86;
+  transition-duration: 70ms;
+}
+
+/* ── Icon motion ────────────────────────────────────────────────────────────
+   An icon with a `pnx-i-*` class has a motion of its own, played once each
+   time its button is pressed (ripple.ts adds `pnx-i-go`): back and forward
+   nudge their way, reload turns a full circle, add and close turn a quarter
+   (both look the same after it), open leans toward its arrow, the globe
+   wobbles, download drops and the padlock jiggles. */
+.pnx-i-go { transform-box: fill-box; transform-origin: center; }
+.pnx-i-back.pnx-i-go { animation: pnx-i-nudge-l 420ms var(--pnx-ease-spring); }
+.pnx-i-forward.pnx-i-go { animation: pnx-i-nudge-r 420ms var(--pnx-ease-spring); }
+.pnx-i-reload.pnx-i-go { animation: pnx-i-turn 620ms cubic-bezier(0.3, 0.7, 0.2, 1); }
+.pnx-i-add.pnx-i-go,
+.pnx-i-close.pnx-i-go { animation: pnx-i-quarter 380ms var(--pnx-ease-spring); }
+.pnx-i-open.pnx-i-go { animation: pnx-i-lean 420ms var(--pnx-ease-spring); }
+.pnx-i-download.pnx-i-go { animation: pnx-i-drop 420ms var(--pnx-ease-spring); }
+.pnx-i-globe.pnx-i-go { animation: pnx-i-wobble 620ms var(--pnx-ease-out); }
+.pnx-i-lock.pnx-i-go { animation: pnx-i-jiggle 460ms var(--pnx-ease-out); }
+@keyframes pnx-i-nudge-l { 40% { transform: translateX(-4px); } }
+@keyframes pnx-i-nudge-r { 40% { transform: translateX(4px); } }
+@keyframes pnx-i-turn { to { transform: rotate(360deg); } }
+@keyframes pnx-i-quarter { to { transform: rotate(90deg); } }
+@keyframes pnx-i-drop { 40% { transform: translateY(3px); } }
+@keyframes pnx-i-lean { 40% { transform: translate(2px, -2px); } }
+@keyframes pnx-i-wobble { 20% { transform: rotate(-18deg); } 50% { transform: rotate(12deg); } 80% { transform: rotate(-4deg); } }
+@keyframes pnx-i-jiggle { 25% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } }
+/* Hovering a recent address in the browser's empty page wobbles its globe. */
+@media (hover: hover) {
+  button:hover > .pnx-i-globe:not(.pnx-i-go) { animation: pnx-i-wobble 620ms var(--pnx-ease-out); transform-box: fill-box; transform-origin: center; }
+}
+
+/* ── Loading bar ────────────────────────────────────────────────────────────
+   A streak of light runs along the bottom of a toolbar while a page loads
+   (the Code browser). The parent is `position: relative`. */
+.pnx-load-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pnx-load-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, var(--pnx-main, #8e95e1), var(--pnx-light, #c2c4ef));
+  box-shadow: 0 0 10px var(--pnx-main, #8e95e1);
+  animation: pnx-load 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes pnx-load {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(240%); }
+}
+
+/* ── Artifact cards ─────────────────────────────────────────────────────────
+   A new artifact card unfolds from its top edge, then a sheen sweeps across
+   it once. `backwards`, not `both`: the clip must be gone once it has opened,
+   or it would cut off the card's hover shadow and focus ring. */
+.pnx-unfold {
+  animation: pnx-unfold 560ms var(--pnx-ease-out) 120ms backwards;
+}
+@keyframes pnx-unfold {
+  from { opacity: 0; translate: 0 -4px; clip-path: inset(0 0 100% 0 round 16px); }
+  to { opacity: 1; translate: 0 0; clip-path: inset(0 0 0 0 round 16px); }
+}
+.pnx-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.pnx-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, #fff 16%, transparent) 50%, transparent 65%);
+  transform: translateX(-110%);
+  animation: pnx-sheen 900ms var(--pnx-ease-out) 520ms both;
+}
+@keyframes pnx-sheen {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(110%); }
 }
 
 /* The main action of a screen also wobbles on hover: squash, overshoot,
@@ -317,8 +421,19 @@
   .fui-FluentProvider .fui-ToggleButton:active,
   .fui-FluentProvider .fui-MenuButton:active,
   .fui-FluentProvider .fui-CompoundButton:active {
-    scale: none;
+    translate: none;
   }
+  .fui-Button__icon,
+  .fui-ToggleButton__icon,
+  .fui-MenuButton__icon,
+  .fui-CompoundButton__icon { scale: none !important; }
+  .pnx-i-go,
+  button:hover > .pnx-i-globe,
+  .pnx-unfold,
+  .pnx-sheen::after,
+  .pnx-load-bar::after { animation: none !important; }
+  .pnx-sheen::after { display: none; }
+  .pnx-load-bar::after { width: 60%; }
 }
 
 /* Find in the conversation (findInTranscript.tsx): every match a soft lilac,

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Body1,
+  Body1Strong,
   Button,
   Caption1,
   Checkbox,
@@ -10,10 +11,10 @@ import {
   DialogContent,
   DialogSurface,
   DialogTitle,
-  Input,
   Tooltip,
   makeStyles,
   mergeClasses,
+  shorthands,
   tokens,
   Radio,
   RadioGroup,
@@ -23,13 +24,17 @@ import {
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
 import {
-  ArrowClockwise16Regular,
-  ArrowLeft16Regular,
-  ArrowRight16Regular,
+  Add16Regular,
+  ArrowClockwise20Regular,
+  ArrowLeft20Regular,
+  ArrowRight20Regular,
   Delete16Regular,
+  Dismiss12Regular,
   Dismiss20Regular,
   Globe16Regular,
-  Open16Regular,
+  GlobeRegular,
+  LockClosed16Regular,
+  Open20Regular,
 } from '@fluentui/react-icons';
 import { api } from '../../lib/crs';
 import * as native from '../../lib/nativeBrowser';
@@ -51,17 +56,124 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground2,
   },
   paneOverlay: { position: 'absolute', top: '49px', right: 0, bottom: 0, width: 'min(100%, 560px)', zIndex: 20, boxShadow: tokens.shadow28 },
-  bar: {
+  /* Tabs sit on a darker strip; the shown one joins the toolbar below it. */
+  tabStrip: {
+    display: 'flex',
+    alignItems: 'flex-end',
+    gap: '2px',
+    minHeight: '40px',
+    padding: '6px 8px 0',
+    backgroundColor: tokens.colorNeutralBackground3,
+    overflowX: 'auto',
+    scrollbarWidth: 'none',
+  },
+  tab: {
     display: 'flex',
     alignItems: 'center',
     gap: '2px',
-    minHeight: '44px',
+    height: '34px',
+    flex: '0 1 184px',
+    minWidth: '84px',
+    padding: '0 4px 0 10px',
+    borderRadius: '10px 10px 0 0',
+    color: tokens.colorNeutralForeground3,
+    transitionProperty: 'background-color, color',
+    transitionDuration: tokens.durationFaster,
+    ':hover': { backgroundColor: tokens.colorNeutralBackground3Hover, color: tokens.colorNeutralForeground2 },
+  },
+  tabOn: {
+    backgroundColor: tokens.colorNeutralBackground2,
+    color: tokens.colorNeutralForeground1,
+    boxShadow: `inset 0 1px 0 ${tokens.colorNeutralStroke2}`,
+    ':hover': { backgroundColor: tokens.colorNeutralBackground2, color: tokens.colorNeutralForeground1 },
+  },
+  tabButton: {
+    flex: 1,
+    minWidth: 0,
+    height: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    padding: 0,
+    border: 'none',
+    background: 'transparent',
+    color: 'inherit',
+    font: 'inherit',
+    fontSize: tokens.fontSizeBase200,
+    textAlign: 'left',
+    cursor: 'pointer',
+    ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '-2px', borderRadius: '6px' },
+  },
+  tabLabel: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  tabDot: { width: '8px', height: '8px', borderRadius: '3px', flex: 'none', backgroundColor: tokens.colorNeutralForeground4 },
+  tabDotLocal: { backgroundColor: tokens.colorPaletteGreenForeground1 },
+  tabClose: { minWidth: '22px', width: '22px', height: '22px', padding: 0, flex: 'none' },
+  newTab: { minWidth: '28px', width: '28px', height: '28px', margin: '0 0 3px 2px', flex: 'none' },
+  bar: {
+    position: 'relative',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '2px',
+    minHeight: '46px',
     padding: `0 ${tokens.spacingHorizontalS}`,
     borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
   },
-  url: { flex: 1, minWidth: 0, margin: `0 ${tokens.spacingHorizontalXS}` },
+  /* The address: a rounded field, a padlock for https and a Local badge for
+     this machine. */
+  url: {
+    flex: 1,
+    minWidth: 0,
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    height: '32px',
+    margin: `0 ${tokens.spacingHorizontalXS}`,
+    padding: '0 6px 0 12px',
+    borderRadius: '999px',
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: tokens.colorNeutralBackground1,
+    transitionProperty: 'border-color, box-shadow',
+    transitionDuration: tokens.durationFast,
+    ':hover': { ...shorthands.borderColor(tokens.colorNeutralStroke1Hover) },
+    ':focus-within': {
+      ...shorthands.borderColor(tokens.colorBrandStroke1),
+      boxShadow: `0 0 0 3px color-mix(in srgb, ${tokens.colorBrandStroke1} 22%, transparent)`,
+    },
+  },
+  urlInput: {
+    flex: 1,
+    minWidth: 0,
+    height: '100%',
+    padding: 0,
+    border: 'none',
+    outline: 'none',
+    background: 'transparent',
+    color: tokens.colorNeutralForeground1,
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase200,
+    '::placeholder': { color: tokens.colorNeutralForeground4, fontFamily: tokens.fontFamilyBase },
+  },
+  urlIcon: { display: 'flex', flex: 'none', color: tokens.colorNeutralForeground3 },
+  urlSecure: { color: tokens.colorPaletteGreenForeground1 },
+  badge: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '5px',
+    flex: 'none',
+    height: '20px',
+    padding: '0 8px',
+    borderRadius: '999px',
+    fontSize: '10.5px',
+    fontWeight: tokens.fontWeightSemibold,
+    letterSpacing: '0.02em',
+    color: tokens.colorPaletteGreenForeground1,
+    backgroundColor: tokens.colorPaletteGreenBackground1,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorPaletteGreenBorder1}`,
+  },
+  badgeDot: { width: '5px', height: '5px', borderRadius: '50%', backgroundColor: 'currentColor', boxShadow: '0 0 6px currentColor' },
   frameWrap: { flex: 1, minHeight: 0, position: 'relative', backgroundColor: '#fff' },
   frame: { position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' },
+  frameHidden: { visibility: 'hidden' },
   frameNative: { backgroundColor: tokens.colorNeutralBackground2 },
   blank: {
     position: 'absolute',
@@ -70,12 +182,59 @@ const useStyles = makeStyles({
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: tokens.spacingVerticalM,
+    gap: tokens.spacingVerticalL,
     padding: tokens.spacingHorizontalXL,
     textAlign: 'center',
+    overflowY: 'auto',
     backgroundColor: tokens.colorNeutralBackground2,
+    backgroundImage: `radial-gradient(ellipse at 50% 30%, color-mix(in srgb, ${tokens.colorBrandBackground} 8%, transparent), transparent 60%)`,
     color: tokens.colorNeutralForeground3,
   },
+  tile: {
+    width: '64px',
+    height: '64px',
+    borderRadius: '20px',
+    display: 'grid',
+    placeItems: 'center',
+    fontSize: '32px',
+    color: tokens.colorBrandForeground1,
+    background: `radial-gradient(circle at 30% 20%, color-mix(in srgb, ${tokens.colorBrandBackground} 26%, ${tokens.colorNeutralBackground1}), ${tokens.colorNeutralBackground1} 70%)`,
+    border: `${tokens.strokeWidthThin} solid color-mix(in srgb, ${tokens.colorBrandStroke1} 35%, transparent)`,
+    boxShadow: `0 0 44px -10px color-mix(in srgb, ${tokens.colorBrandBackground} 55%, transparent)`,
+  },
+  blankText: { display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center' },
+  blankTitle: { color: tokens.colorNeutralForeground1 },
+  recents: { display: 'flex', flexDirection: 'column', gap: '2px', width: '100%', maxWidth: '320px' },
+  recent: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+    width: '100%',
+    height: '36px',
+    padding: '0 10px',
+    border: 'none',
+    borderRadius: '10px',
+    background: 'transparent',
+    color: tokens.colorNeutralForeground3,
+    font: 'inherit',
+    cursor: 'pointer',
+    transitionProperty: 'background-color',
+    transitionDuration: tokens.durationFaster,
+    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
+    ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '-2px' },
+  },
+  recentUrl: {
+    flex: 1,
+    minWidth: 0,
+    textAlign: 'left',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase200,
+  },
+  recentHost: { color: tokens.colorNeutralForeground1 },
+  recentWhen: { flex: 'none', fontSize: tokens.fontSizeBase100, color: tokens.colorNeutralForeground3 },
   chips: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalS, justifyContent: 'center' },
   hint: {
     padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`,
@@ -98,10 +257,10 @@ const useStyles = makeStyles({
 });
 
 /* ── Browser pane ─────────────────────────────────────────────────────────
- * A page beside the session, for what the project serves: a dev server on
- * localhost most of all. It is an iframe, so a site that refuses to be shown
- * inside another page (most big ones do) stays blank; "Open in your browser"
- * is always one click away for those. */
+ * Pages beside the session, in tabs, for what the project serves: a dev
+ * server on localhost most of all. On the web each tab is an iframe, so a
+ * site that refuses to be shown inside another page (most big ones do) stays
+ * blank; "Open in your browser" is always one click away for those. */
 
 const LOCAL_URL = /\bhttps?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)(?::\d{2,5})?(?:\/[^\s'"`)]*)?/g;
 
@@ -154,10 +313,10 @@ function covered(rect: DOMRect, own: Element): boolean {
   return false;
 }
 
-/* In the desktop app the pane is a real browser: a native view over this
-   pane's frame area (lib/nativeBrowser.ts). It follows the area as it moves
-   or resizes and closes with the pane. */
-function useNativeView(frame: React.RefObject<HTMLDivElement>, url: string, onNav: (n: native.Nav) => void) {
+/* In the desktop app the pane is a real browser: one native view per tab
+   (lib/nativeBrowser.ts), the shown one laid over this pane's frame area. It
+   follows the area as it moves or resizes; every view closes with the pane. */
+function useNativeView(frame: React.RefObject<HTMLDivElement>, tab: string, url: string, onNav: (n: native.Nav) => void) {
   const nav = useRef(onNav);
   nav.current = onNav;
   const [error, setError] = useState<string | null>(null);
@@ -172,13 +331,18 @@ function useNativeView(frame: React.RefObject<HTMLDivElement>, url: string, onNa
   }, []);
   useEffect(() => {
     const el = frame.current;
-    if (!native.available() || !el || !url) return undefined;
+    if (!native.available() || !el) return undefined;
     const rectOf = () => {
       const r = el.getBoundingClientRect();
       return { x: r.left, y: r.top, width: r.width, height: r.height };
     };
     setError(null);
-    native.open(url, rectOf()).catch((e) => setError(String(e)));
+    /* A tab with no page yet shows the empty state: every view steps aside. */
+    if (!url) {
+      void native.bounds(tab, rectOf(), false).catch(() => undefined);
+      return undefined;
+    }
+    native.open(tab, url, rectOf()).catch((e) => setError(String(e)));
     let last = '';
     const sync = () => {
       const r = el.getBoundingClientRect();
@@ -186,7 +350,7 @@ function useNativeView(frame: React.RefObject<HTMLDivElement>, url: string, onNa
       const key = `${r.left},${r.top},${r.width},${r.height},${visible}`;
       if (key === last) return;
       last = key;
-      void native.bounds(rectOf(), visible).catch(() => undefined);
+      void native.bounds(tab, rectOf(), visible).catch(() => undefined);
     };
     const timer = window.setInterval(sync, 150);
     window.addEventListener('resize', sync);
@@ -194,8 +358,48 @@ function useNativeView(frame: React.RefObject<HTMLDivElement>, url: string, onNa
       window.clearInterval(timer);
       window.removeEventListener('resize', sync);
     };
-  }, [frame, url]);
+  }, [frame, tab, url]);
   return error;
+}
+
+/* One tab: its own history (used by the iframe; the native view keeps its
+   own), where the real browser says it is, and whether it is loading. */
+type Tab = { id: string; history: string[]; at: number; shown: string; loading: boolean; nonce: number };
+const MAX_TABS = 8;
+let tabSeq = 0;
+function makeTab(url?: string): Tab {
+  tabSeq += 1;
+  return { id: `t${Date.now().toString(36)}${tabSeq}`, history: url ? [url] : [], at: url ? 0 : -1, shown: '', loading: !!url, nonce: 0 };
+}
+const pageOf = (t: Tab) => (t.at >= 0 ? t.history[t.at] : '');
+const isLocal = (u: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])([:/]|$)/i.test(u);
+const bare = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const originOf = (u: string) => {
+  try {
+    return new URL(u).origin;
+  } catch {
+    return '';
+  }
+};
+
+/* Local addresses you opened before, kept on this device so the empty page
+   can offer them in a later session too. */
+const RECENT_KEY = 'code.browser.recent';
+function readRecent(): string[] {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 6) : [];
+  } catch {
+    return [];
+  }
+}
+function remember(url: string) {
+  if (!isLocal(url)) return;
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify([url, ...readRecent().filter((u) => u !== url)].slice(0, 6)));
+  } catch {
+    /* Private mode or full storage: the list is only a convenience. */
+  }
 }
 
 export function BrowserPane({
@@ -206,37 +410,85 @@ export function BrowserPane({
 }: {
   overlay: boolean;
   suggestions: string[];
-  /** Opens on this address (a dev server that just started). */
+  /** Opens on this address (a dev server that just started, or a page the
+   *  agent asked to show); a later one opens in a tab of its own. */
   start?: string;
   onClose: () => void;
 }) {
   const s = useStyles();
   const pane = usePaneWidth('code.browser', 560, 320, 1100);
   const real = native.available();
-  const [history, setHistory] = useState<string[]>(() => (start ? [start] : []));
-  const [at, setAt] = useState(start ? 0 : -1);
-  const [typed, setTyped] = useState('');
-  const [nonce, setNonce] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const first = useRef<Tab | null>(null);
+  if (!first.current) first.current = makeTab(start);
+  const [tabs, setTabs] = useState<Tab[]>(() => [first.current!]);
+  const [activeId, setActiveId] = useState(first.current.id);
+  const tab = tabs.find((t) => t.id === activeId) ?? tabs[0];
+  const url = pageOf(tab);
   /* In the real browser the address follows the page (links, redirects);
      the requested address is only what was asked for. */
-  const [shown, setShown] = useState('');
-  const url = at >= 0 ? history[at] : '';
+  const address = tab.shown || url;
+  const [typed, setTyped] = useState(address);
+  const [recent, setRecent] = useState(readRecent);
   const frame = useRef<HTMLDivElement>(null);
-  const nativeError = useNativeView(frame, url, (n) => {
-    setShown(n.url);
-    setLoading(n.loading);
-  });
-  useEffect(() => setTyped(shown || url), [url, shown]);
-  useEffect(() => setShown(''), [url]);
 
+  const update = (id: string, fn: (t: Tab) => Tab) => setTabs((ts) => ts.map((t) => (t.id === id ? fn(t) : t)));
+  const nativeError = useNativeView(frame, tab.id, url, (n) => update(n.tab, (t) => ({ ...t, shown: n.url, loading: n.loading })));
+  useEffect(() => setTyped(address), [address, activeId]);
+  useEffect(() => {
+    if (!url) return;
+    remember(url);
+    setRecent(readRecent());
+  }, [url]);
+
+  const navigate = (id: string, next: string) =>
+    update(id, (t) => ({ ...t, history: [...t.history.slice(0, t.at + 1), next], at: t.at + 1, shown: '', loading: true }));
   const go = (raw: string) => {
     const next = normalise(raw);
-    if (!next) return;
-    setHistory((h) => [...h.slice(0, at + 1), next]);
-    setAt((a) => a + 1);
+    if (next) navigate(tab.id, next);
   };
-  const local = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/.test(url);
+  const openTab = (next?: string) => {
+    if (tabs.length >= MAX_TABS) {
+      if (next) navigate(tab.id, next);
+      return;
+    }
+    const t = makeTab(next);
+    setTabs((ts) => [...ts, t]);
+    setActiveId(t.id);
+  };
+  const closeTab = (id: string) => {
+    if (real) void native.close(id).catch(() => undefined);
+    const i = tabs.findIndex((t) => t.id === id);
+    const rest = tabs.filter((t) => t.id !== id);
+    if (!rest.length) {
+      const t = makeTab();
+      setTabs([t]);
+      setActiveId(t.id);
+      return;
+    }
+    setTabs(rest);
+    if (id === activeId) setActiveId(rest[Math.min(i, rest.length - 1)].id);
+  };
+
+  /* A new start address: show it where it already is, in this tab when the
+     tab is empty or on the same site, otherwise in a new tab. */
+  const lastStart = useRef(start);
+  useEffect(() => {
+    if (!start || start === lastStart.current) return;
+    lastStart.current = start;
+    const open = tabs.find((t) => pageOf(t) === start || t.shown === start);
+    if (open) setActiveId(open.id);
+    else if (!url || originOf(url) === originOf(start)) navigate(tab.id, start);
+    else openTab(start);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [start]);
+
+  const back = () => (real ? void native.go(tab.id, 'back') : update(tab.id, (t) => ({ ...t, at: t.at - 1, loading: true })));
+  const forward = () => (real ? void native.go(tab.id, 'forward') : update(tab.id, (t) => ({ ...t, at: t.at + 1, loading: true })));
+  const reload = () => (real ? void native.go(tab.id, 'reload') : update(tab.id, (t) => ({ ...t, nonce: t.nonce + 1, loading: true })));
+
+  const local = isLocal(address);
+  const secure = /^https:/i.test(address);
+  const offers = [...new Set([...suggestions, ...recent])].slice(0, 6);
 
   return (
     <aside
@@ -245,30 +497,70 @@ export function BrowserPane({
       aria-label="Browser"
     >
       {!overlay && <ResizeHandle pane={pane} edge="left" label="Resize browser" />}
+      <div className={s.tabStrip} role="tablist" aria-label="Browser tabs">
+        {tabs.map((t) => {
+          const page = t.shown || pageOf(t);
+          const on = t.id === tab.id;
+          return (
+            <div
+              key={t.id}
+              className={mergeClasses('pnx-pop', s.tab, on && s.tabOn)}
+              onAuxClick={(e) => {
+                if (e.button === 1) closeTab(t.id);
+              }}
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={on}
+                className={s.tabButton}
+                title={page || 'New tab'}
+                onClick={() => setActiveId(t.id)}
+              >
+                <span className={mergeClasses(s.tabDot, isLocal(page) && s.tabDotLocal)} aria-hidden="true" />
+                <span className={s.tabLabel}>{page ? bare(page) : 'New tab'}</span>
+              </button>
+              <Button
+                appearance="subtle"
+                size="small"
+                className={s.tabClose}
+                icon={<Dismiss12Regular className="pnx-i-close" />}
+                aria-label={`Close ${page ? bare(page) : 'new tab'}`}
+                onClick={() => closeTab(t.id)}
+              />
+            </div>
+          );
+        })}
+        <Tooltip content={tabs.length >= MAX_TABS ? `Up to ${MAX_TABS} tabs` : 'New tab'} relationship="label">
+          <Button
+            appearance="subtle"
+            size="small"
+            className={s.newTab}
+            icon={<Add16Regular className="pnx-i-add" />}
+            disabled={tabs.length >= MAX_TABS}
+            onClick={() => openTab()}
+          />
+        </Tooltip>
+      </div>
       <div className={s.bar}>
         <Tooltip content="Back" relationship="label">
           <Button
             appearance="subtle"
-            size="small"
-            icon={<ArrowLeft16Regular />}
-            disabled={real ? !url : at <= 0}
-            onClick={() => (real ? void native.go('back') : setAt((a) => a - 1))}
+            icon={<ArrowLeft20Regular className="pnx-i-back" />}
+            disabled={real ? !url : tab.at <= 0}
+            onClick={back}
           />
         </Tooltip>
         <Tooltip content="Forward" relationship="label">
           <Button
             appearance="subtle"
-            size="small"
-            icon={<ArrowRight16Regular />}
-            disabled={real ? !url : at >= history.length - 1}
-            onClick={() => (real ? void native.go('forward') : setAt((a) => a + 1))}
+            icon={<ArrowRight20Regular className="pnx-i-forward" />}
+            disabled={real ? !url : tab.at >= tab.history.length - 1}
+            onClick={forward}
           />
         </Tooltip>
         <Tooltip content="Reload" relationship="label">
-          <Button appearance="subtle" size="small" icon={loading ? <GooSpinner size="extra-tiny" /> : <ArrowClockwise16Regular />}
-            disabled={!url}
-            onClick={() => (real ? void native.go('reload') : setNonce((n) => n + 1))}
-          />
+          <Button appearance="subtle" icon={<ArrowClockwise20Regular className="pnx-i-reload" />} disabled={!url} onClick={reload} />
         </Tooltip>
         <form
           className={s.url}
@@ -277,64 +569,87 @@ export function BrowserPane({
             go(typed);
           }}
         >
-          <Input
-            size="small"
-            style={{ width: '100%' }}
-            contentBefore={<Globe16Regular />}
+          <span className={mergeClasses(s.urlIcon, (secure || local) && s.urlSecure)} aria-hidden="true">
+            {secure || local ? <LockClosed16Regular className="pnx-i-lock" /> : <Globe16Regular />}
+          </span>
+          <input
+            className={s.urlInput}
             value={typed}
             placeholder="localhost:5173, or any address"
             aria-label="Address"
-            onChange={(_, d) => setTyped(d.value)}
+            spellCheck={false}
+            autoComplete="off"
+            onChange={(e) => setTyped(e.target.value)}
+            onFocus={(e) => e.target.select()}
           />
+          {local && (
+            <span className={mergeClasses('pnx-pop', s.badge)} title="Served from this machine">
+              <span className={s.badgeDot} aria-hidden="true" />
+              Local
+            </span>
+          )}
         </form>
         <Tooltip content="Open in your browser" relationship="label">
           <Button
             appearance="subtle"
-            size="small"
-            icon={<Open16Regular />}
+            icon={<Open20Regular className="pnx-i-open" />}
             disabled={!url}
             as="a"
-            href={(shown || url) || undefined}
+            href={address || undefined}
             target="_blank"
             rel="noreferrer"
           />
         </Tooltip>
         <Tooltip content="Close browser" relationship="label">
-          <Button appearance="subtle" size="small" icon={<Dismiss20Regular />} onClick={onClose} />
+          <Button appearance="subtle" icon={<Dismiss20Regular className="pnx-i-close" />} onClick={onClose} />
         </Tooltip>
+        {tab.loading && url && <div className="pnx-load-bar" role="progressbar" aria-label="Loading page" />}
       </div>
       <div className={mergeClasses(s.frameWrap, real && s.frameNative)} ref={frame}>
-        {url && real ? (
-          nativeError ? (
-            <div className={s.blank}>
-              <Body1>{nativeError}</Body1>
-            </div>
-          ) : null
-        ) : url ? (
-          <iframe
-            key={`${url}#${nonce}`}
-            className={s.frame}
-            src={url}
-            title="Browser"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"
-          />
-        ) : (
+        {!real &&
+          tabs.map((t) => {
+            const page = pageOf(t);
+            return page ? (
+              <iframe
+                key={`${t.id}#${page}#${t.nonce}`}
+                className={mergeClasses(s.frame, t.id !== tab.id && s.frameHidden)}
+                src={page}
+                title={t.id === tab.id ? 'Browser' : `Browser tab: ${bare(page)}`}
+                aria-hidden={t.id !== tab.id}
+                tabIndex={t.id === tab.id ? undefined : -1}
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"
+                onLoad={() => update(t.id, (x) => ({ ...x, loading: false }))}
+              />
+            ) : null;
+          })}
+        {url && real && nativeError && (
           <div className={s.blank}>
-            <Globe16Regular style={{ width: 28, height: 28 }} />
-            <Body1>See what your project serves, beside the work.</Body1>
-            {suggestions.length > 0 && (
-              <>
-                <Caption1>Seen in this session</Caption1>
-                <div className={s.chips}>
-                  {suggestions.map((u) => (
-                    <Button key={u} size="small" shape="circular" appearance="outline" onClick={() => go(u)}>
-                      {u.replace(/^https?:\/\//, '')}
-                    </Button>
-                  ))}
-                </div>
-              </>
+            <Body1>{nativeError}</Body1>
+          </div>
+        )}
+        {!url && (
+          <div className={s.blank}>
+            <div className={mergeClasses('pnx-pop', s.tile)} aria-hidden="true">
+              <GlobeRegular className="pnx-i-globe" />
+            </div>
+            <div className={s.blankText}>
+              <Body1Strong className={s.blankTitle}>Nothing open yet</Body1Strong>
+              <Caption1>Type an address above. A port number on its own means localhost.</Caption1>
+            </div>
+            {offers.length > 0 && (
+              <div className={mergeClasses('pnx-stagger', s.recents)} aria-label="Recent addresses">
+                {offers.map((u) => (
+                  <button key={u} type="button" className={s.recent} onClick={() => go(u)}>
+                    <Globe16Regular className="pnx-i-globe" aria-hidden="true" />
+                    <span className={s.recentUrl}>
+                      <span className={s.recentHost}>{bare(u).split('/')[0]}</span>
+                      {bare(u).includes('/') ? `/${bare(u).split('/').slice(1).join('/')}` : ''}
+                    </span>
+                    <span className={s.recentWhen}>{suggestions.includes(u) ? 'this session' : 'recent'}</span>
+                  </button>
+                ))}
+              </div>
             )}
-            <Caption1>Type an address above. A port number on its own means localhost.</Caption1>
           </div>
         )}
       </div>

@@ -93,10 +93,10 @@ export function ArtifactCard({
     }
   };
   return (
-    <div className={mergeClasses('pnx-reply-in', styles.wrap)}>
+    <div className={mergeClasses('pnx-unfold', styles.wrap)}>
     <button
       type="button"
-      className={mergeClasses('pnx-artifact-card', styles.card, active && styles.active)}
+      className={mergeClasses('pnx-artifact-card', 'pnx-sheen', styles.card, active && styles.active)}
       data-artifact-id={id}
       aria-label={`Open ${kindLabel(kind, language, flavor)} artifact: ${title}, version ${version}`}
       aria-pressed={active}
@@ -112,7 +112,7 @@ export function ArtifactCard({
         </Caption1>
       </span>
       <span className={mergeClasses('pnx-artifact-go', styles.go)} aria-hidden="true">
-        <ArrowRightRegular />
+        <ArrowRightRegular className="pnx-i-forward" />
       </span>
     </button>
     <Tooltip content="Download" relationship="label">
@@ -120,7 +120,7 @@ export function ArtifactCard({
         appearance="subtle"
         size="small"
         className={styles.download}
-        icon={<ArrowDownloadRegular />}
+        icon={<ArrowDownloadRegular className="pnx-i-download" />}
         disabled={saving}
         onClick={download}
         aria-label={`Download ${title}`}

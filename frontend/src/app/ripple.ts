@@ -27,9 +27,26 @@ function reducedMotion(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/* Icons with a motion of their own (motion.css, "Icon motion"): a back arrow
+ * nudges left, reload turns once, and so on. The class `pnx-i-go` plays it
+ * to the end even on a quick click, and pressing again replays it. */
+const OWN_MOTION = '[class*="pnx-i-"]';
+
+export function playIcon(button: Element): void {
+  for (const icon of button.querySelectorAll<SVGElement | HTMLElement>(OWN_MOTION)) {
+    icon.classList.remove('pnx-i-go');
+    // Reading layout restarts the animation when the class goes back on.
+    void icon.getBoundingClientRect();
+    icon.classList.add('pnx-i-go');
+    icon.addEventListener('animationend', () => icon.classList.remove('pnx-i-go'), { once: true });
+  }
+}
+
 export function onPointerDown(e: PointerEvent): void {
   if (e.button !== 0 || reducedMotion()) return;
   const target = e.target instanceof Element ? e.target : null;
+  const pressed = target?.closest('button, a[href], [role="button"], [role="tab"]');
+  if (pressed && !pressed.matches(':disabled, [aria-disabled="true"]')) playIcon(pressed);
   const button = target?.closest<HTMLElement>(OPT_IN);
   if (!button || button.matches(':disabled, [aria-disabled="true"]')) return;
   rippleAt(button, e.clientX, e.clientY);
