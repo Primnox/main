@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step icon options</title>
+<style>
+  :root {
+    --m: #8e95e1;      /* --pnx-main */
+    --l: #c2c4ef;      /* --pnx-light */
+    --ok: #6fcf73;
+    --no: #ef6b73;
+    --bg: #0b0b0d;
+    --card: #141417;
+    --line: #26262b;
+    --text: #ececf1;
+    --muted: #9a9aa6;
+    --out: cubic-bezier(.2, .8, .2, 1);
+    --spring: cubic-bezier(.3, 1.5, .5, 1);
+    --inout: cubic-bezier(.6, 0, .3, 1);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; padding: 28px 28px 120px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .lede { color: var(--muted); max-width: 820px; margin: 0 0 18px; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 28px; }
+  .controls button { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  .controls button[aria-pressed="true"] { border-color: var(--m); background: #1c1d2b; }
+  .controls span { color: var(--muted); margin-right: 4px; }
+  section { margin-bottom: 36px; }
+  section h2 { font-size: 16px; margin: 0; display: flex; gap: 10px; align-items: baseline; }
+  section h2 .tag { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--m); border: 1px solid #34365a; border-radius: 99px; padding: 1px 8px; }
+  section p { color: var(--muted); margin: 4px 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .opt { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; cursor: pointer; text-align: left; color: inherit; font: inherit; display: flex; flex-direction: column; gap: 10px; transition: border-color .15s, background .15s; }
+  .opt:hover { border-color: #3a3b48; }
+  .opt[aria-pressed="true"] { border-color: var(--m); background: #17182a; box-shadow: 0 0 0 1px var(--m) inset; }
+  .stage { height: 84px; display: grid; place-items: center; border-radius: 8px; background: #0e0e11; }
+  .stage svg { width: 64px; height: 64px; }
+  .live { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #d4d4dc; white-space: nowrap; overflow: hidden; }
+  .live svg { width: 16px; height: 16px; flex: none; }
+  .name { font-weight: 600; }
+  .name small { color: var(--muted); font-weight: 400; margin-left: 4px; }
+  .desc { color: var(--muted); font-size: 12.5px; margin-top: -6px; }
+  .picks { position: fixed; left: 0; right: 0; bottom: 0; background: #111114ee; backdrop-filter: blur(8px); border-top: 1px solid var(--line); padding: 12px 28px; display: flex; gap: 12px; align-items: center; }
+  .picks code { flex: 1; color: var(--l); font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: normal; }
+  .picks button { background: var(--m); color: #0b0b0d; border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+
+  /* ── Shared drawing ─────────────────────────────────────────────── */
+  svg.ic { overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .f { stroke: var(--m); stroke-width: 1.5; fill: none; }
+  .a { stroke: var(--l); stroke-width: 1.5; fill: none; }
+  .t { stroke-width: 1.1; }
+  .dim { opacity: .5; }
+  .fm { fill: var(--m); stroke: none; }
+  .fa { fill: var(--l); stroke: none; }
+  .own { transform-box: fill-box; transform-origin: center; }
+  .ns { vector-effect: non-scaling-stroke; }
+
+  /* ── Thinking ───────────────────────────────────────────────────── */
+  .t1 .ring { transform-origin: 8px 8px; animation: t1 1.8s var(--out) infinite; }
+  .t1 .ring2 { animation-delay: .9s; }
+  @keyframes t1 { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(2.5); opacity: 0; } }
+
+  .t2 .pair { transform-origin: 8px 8px; animation: t2 2.2s var(--inout) infinite; }
+  @keyframes t2 { 0%, 12% { transform: rotate(0); } 40%, 62% { transform: rotate(180deg); } 90%, 100% { transform: rotate(360deg); } }
+
+  .t3 .d { animation: t3 1.2s ease-in-out infinite; }
+  .t3 .d2 { animation-delay: .14s; } .t3 .d3 { animation-delay: .28s; }
+  @keyframes t3 { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-2.6px); } }
+
+  .t4 .sq { transform-origin: 8px 8px; animation: t4 2.4s var(--inout) infinite; }
+  @keyframes t4 { 0%, 100% { rx: 0; transform: rotate(0); } 50% { rx: 4px; transform: rotate(90deg); } }
+
+  .t5 .bob { transform-origin: 8px 2.5px; animation: t5 1.5s ease-in-out infinite alternate; }
+  @keyframes t5 { from { transform: rotate(-30deg); } to { transform: rotate(30deg); } }
+
+  /* ── Searching ──────────────────────────────────────────────────── */
+  .s1 .lens { animation: s1 1.1s ease-in-out infinite alternate; }
+  @keyframes s1 { from { transform: translateX(-2.5px); } to { transform: translateX(2.5px); } }
+
+  .s2 .glint { animation: s2 1.8s var(--out) infinite; }
+  @keyframes s2 { 0% { transform: translate(-1.6px, -1.6px); opacity: 0; } 25% { opacity: 1; } 55% { transform: translate(1.6px, 1.6px); opacity: 0; } 100% { transform: translate(1.6px, 1.6px); opacity: 0; } }
+
+  .s3 .lens { animation: s3 2.4s infinite; animation-timing-function: var(--spring); }
+  @keyframes s3 { 0%, 22% { transform: translate(0, 0); } 33%, 55% { transform: translate(3px, -1px); } 66%, 88% { transform: translate(1px, 2.5px); } 100% { transform: translate(0, 0); } }
+
+  .s4 .lens { transform-origin: 13px 13px; animation: s4 .9s ease-in-out infinite alternate; }
+  @keyframes s4 { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+
+  .s5 .lens { animation: s5 2.4s ease-in-out infinite; }
+  @keyframes s5 { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+  .s5 .dot { fill: var(--m); }
+  .s5 .dot1 { animation: s5a 2.4s ease-in-out infinite; }
+  .s5 .dot2 { animation: s5b 2.4s ease-in-out infinite; }
+  .s5 .dot3 { animation: s5c 2.4s ease-in-out infinite; }
+  @keyframes s5a { 0%, 8%, 92%, 100% { fill: var(--l); transform: scale(1.5); } 20%, 80% { fill: var(--m); transform: scale(1); } }
+  @keyframes s5b { 0%, 13%, 37%, 63%, 87%, 100% { fill: var(--m); transform: scale(1); } 25%, 75% { fill: var(--l); transform: scale(1.5); } }
+  @keyframes s5c { 0%, 38%, 62%, 100% { fill: var(--m); transform: scale(1); } 50% { fill: var(--l); transform: scale(1.5); } }
+
+  /* ── Helpers (agents) ───────────────────────────────────────────── */
+  .a1 .sat { animation: a1 1.9s var(--spring) infinite; }
+  @keyframes a1 { 0% { transform: translate(0, 0) scale(.3); opacity: 0; } 35%, 70% { transform: translate(var(--x), var(--y)) scale(1); opacity: 1; } 100% { transform: translate(0, 0) scale(.3); opacity: 0; } }
+
+  .a2 .tok { animation: a2 2.4s infinite; animation-timing-function: var(--inout); }
+  @keyframes a2 { 0%, 12% { transform: translate(8px, 2.5px); } 33%, 45% { transform: translate(13px, 11.5px); } 66%, 78% { transform: translate(3px, 11.5px); } 100% { transform: translate(8px, 2.5px); } }
+
+  .a3 .pkt { animation: a3 1.8s ease-in infinite; }
+  .a3 .pkt2 { animation-delay: .6s; } .a3 .pkt3 { animation-delay: 1.2s; }
+  @keyframes a3 { 0% { transform: translate(var(--x), var(--y)); opacity: 0; } 10% { opacity: 1; } 45% { transform: translate(0, 0); opacity: 1; } 50%, 100% { transform: translate(0, 0); opacity: 0; } }
+  .a3 .core { animation: a3c .6s var(--out) infinite; }
+  @keyframes a3c { 0%, 70% { transform: scale(1); } 80% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+  .a4 .card { fill: #0e0e11; animation: a4 3s infinite; animation-timing-function: var(--inout); }
+  .a4 .cb { animation-delay: -1s; } .a4 .cc { animation-delay: -2s; }
+  @keyframes a4 {
+    0%, 20% { transform: translate(0, 0); opacity: 1; }
+    30% { transform: translate(4px, 1px); opacity: 0; }
+    31% { transform: translate(4px, -4px); opacity: 0; }
+    40%, 55% { transform: translate(4px, -4px); opacity: .35; }
+    66.6%, 88% { transform: translate(2px, -2px); opacity: .65; }
+    100% { transform: translate(0, 0); opacity: 1; }
+  }
+
+  .a5 .wire { stroke-dasharray: 1.2 1.8; animation: a5 .6s linear infinite; }
+  @keyframes a5 { to { stroke-dashoffset: -3; } }
+
+  /* ── Editing ────────────────────────────────────────────────────── */
+  .e1 .ln { transform-origin: 5.75px 8px; animation: e1l 1.8s var(--out) infinite; }
+  .e1 .pen { animation: e1p 1.8s var(--out) infinite; }
+  @keyframes e1l { 0% { transform: scaleX(0); opacity: 1; } 65%, 85% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+  @keyframes e1p { 0% { transform: translate(5.75px, 8px); opacity: 1; } 65%, 85% { transform: translate(10.25px, 8px); opacity: 1; } 100% { transform: translate(10.25px, 8px); opacity: 0; } }
+
+  .e2 .typed { animation: e2 2.2s infinite; animation-timing-function: steps(4, end); }
+  @keyframes e2 { 0% { clip-path: inset(0 100% 0 0); opacity: 1; } 55%, 85% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+
+  .e3 .old { animation: e3o 2.4s var(--inout) infinite; }
+  .e3 .new { animation: e3n 2.4s var(--inout) infinite; }
+  @keyframes e3o { 0%, 20% { transform: translateX(0); opacity: .55; } 45%, 85% { transform: translateX(-2.5px); opacity: 0; } 100% { transform: translateX(0); opacity: .55; } }
+  @keyframes e3n { 0%, 35% { transform: translateX(2.5px); opacity: 0; } 60%, 82% { transform: translateX(0); opacity: 1; } 95%, 100% { transform: translateX(0); opacity: 0; } }
+
+  .e4 .hl { transform-origin: 5.25px 8px; animation: e4 2s var(--out) infinite; }
+  @keyframes e4 { 0% { transform: scaleX(0); opacity: .4; } 45%, 82% { transform: scaleX(1); opacity: .4; } 100% { transform: scaleX(1); opacity: 0; } }
+
+  .e5 .old { animation: e5o 2.2s var(--spring) infinite; }
+  .e5 .new { animation: e5n 2.2s var(--spring) infinite; }
+  @keyframes e5o { 0%, 15% { transform: translateY(-3px); opacity: .55; } 50%, 85% { transform: translateY(0); opacity: .55; } 100% { transform: translateY(0); opacity: 0; } }
+  @keyframes e5n { 0%, 18% { transform: translateY(-2px); opacity: 0; } 52%, 85% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+
+  /* ── Running a command ──────────────────────────────────────────── */
+  .r1 .out { animation: r1 1.8s linear infinite; }
+  .r1 .o2 { animation-delay: -.6s; } .r1 .o3 { animation-delay: -1.2s; }
+  @keyframes r1 { 0% { transform: translateY(11.5px); opacity: 0; } 20%, 75% { opacity: 1; } 100% { transform: translateY(5px); opacity: 0; } }
+
+  .r2 .bar { transform-origin: 4.5px 10.5px; animation: r2 2s var(--out) infinite; }
+  @keyframes r2 { 0% { transform: scaleX(0); opacity: 1; } 70%, 85% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+
+  .r3 .chev { animation: r3 1.6s infinite; }
+  @keyframes r3 { 0%, 15% { transform: translateX(0); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, 1, .6); } 45% { transform: translateX(5px); opacity: 0; } 46% { transform: translateX(-2.5px); opacity: 0; animation-timing-function: var(--out); } 70%, 100% { transform: translateX(0); opacity: 1; } }
+
+  .r4 .spin { transform-origin: 10.5px 8px; animation: r4 .8s steps(4, end) infinite; }
+  @keyframes r4 { to { transform: rotate(180deg); } }
+
+  .r5 .bit { animation: r5 1.2s var(--out) infinite; }
+  .r5 .b2 { animation-delay: .4s; } .r5 .b3 { animation-delay: .8s; }
+  @keyframes r5 { 0% { transform: translateX(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateX(4px); opacity: 0; } }
+
+  /* ── Planning ───────────────────────────────────────────────────── */
+  .p1 .bul { animation: p1 2.6s var(--out) infinite; }
+  .p1 .bu2 { animation-delay: .35s; } .p1 .bu3 { animation-delay: .7s; }
+  @keyframes p1 { 0%, 10% { fill: transparent; } 22%, 80% { fill: var(--l); } 95%, 100% { fill: transparent; } }
+
+  .p2 .rowA { animation: p2a 2.6s var(--inout) infinite; }
+  .p2 .rowB { animation: p2b 2.6s var(--inout) infinite; }
+  @keyframes p2a { 0%, 20% { transform: translateY(0); } 45%, 70% { transform: translateY(4px); } 95%, 100% { transform: translateY(0); } }
+  @keyframes p2b { 0%, 20% { transform: translateY(0); } 45%, 70% { transform: translateY(-4px); } 95%, 100% { transform: translateY(0); } }
+
+  .p3 .strike { transform-origin: 6.75px 0; animation: p3 2.6s var(--out) infinite; }
+  .p3 .k2 { animation-delay: .4s; } .p3 .k3 { animation-delay: .8s; }
+  .p3 .k1 { transform-origin: 6.75px 4px; } .p3 .k2 { transform-origin: 6.75px 8px; } .p3 .k3 { transform-origin: 6.75px 12px; }
+  @keyframes p3 { 0%, 8% { transform: scaleX(0); opacity: 1; } 28%, 80% { transform: scaleX(1); opacity: 1; } 95%, 100% { transform: scaleX(1); opacity: 0; } }
+
+  .p4 .row { animation: p4 2.6s var(--spring) infinite; }
+  .p4 .r2r { animation-delay: .18s; } .p4 .r3r { animation-delay: .36s; }
+  @keyframes p4 { 0% { transform: translateY(-3px); opacity: 0; } 25%, 80% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+
+  .p5 .ptr { animation: p5 2.4s infinite; animation-timing-function: var(--spring); }
+  @keyframes p5 { 0%, 25% { transform: translate(0, 4px); } 33%, 58% { transform: translate(0, 8px); } 66%, 91% { transform: translate(0, 12px); } 100% { transform: translate(0, 4px); } }
+
+  /* ── Mapping the code ───────────────────────────────────────────── */
+  .m1 .br { transform-origin: 4px 0; animation: m1 2.6s var(--out) infinite; }
+  .m1 .b1 { transform-origin: 4px 4.5px; } .m1 .b2 { transform-origin: 4px 8.5px; animation-delay: .25s; } .m1 .b3 { transform-origin: 4px 12.5px; animation-delay: .5s; }
+  @keyframes m1 { 0% { transform: scaleX(0); opacity: 1; } 28%, 82% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+  .m1 .nd { animation: m1n 2.6s var(--spring) infinite; }
+  .m1 .n2 { animation-delay: .25s; } .m1 .n3 { animation-delay: .5s; }
+  @keyframes m1n { 0%, 22% { transform: scale(0); opacity: 1; } 36%, 82% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+
+  .m2 .tok { animation: m2 2.2s infinite; animation-timing-function: var(--inout); }
+  @keyframes m2 { 0% { transform: translate(4px, 2px); opacity: 0; } 8% { opacity: 1; } 45% { transform: translate(4px, 8.5px); } 78% { transform: translate(12px, 8.5px); opacity: 1; } 100% { transform: translate(12px, 8.5px); opacity: 0; } }
+  .m2 .end { animation: m2e 2.2s var(--spring) infinite; }
+  @keyframes m2e { 0%, 74% { transform: scale(1); fill: var(--m); } 84% { transform: scale(1.5); fill: var(--l); } 100% { transform: scale(1); fill: var(--m); } }
+
+  .m3 .ol { animation: m3 2.6s var(--out) infinite; }
+  .m3 .ol2 { animation-delay: .15s; } .m3 .ol3 { animation-delay: .3s; } .m3 .ol4 { animation-delay: .45s; }
+  @keyframes m3 { 0% { transform: translateX(-3px); opacity: 0; } 25%, 80% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(0); opacity: 0; } }
+
+  .m4 .pin { animation: m4 2.6s infinite; }
+  .m4 .pn2 { animation-delay: .2s; } .m4 .pn3 { animation-delay: .4s; }
+  @keyframes m4 { 0% { transform: translateY(-6px); opacity: 0; animation-timing-function: cubic-bezier(.5, 0, 1, .6); } 28% { transform: translateY(0); opacity: 1; animation-timing-function: var(--out); } 36% { transform: translateY(-1.2px); } 44%, 82% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+
+  .m5 .c1 { transform-origin: 4.5px 3px; animation: m5a 2.8s var(--out) infinite; }
+  .m5 .c2 { transform-origin: 8px 4.5px; animation: m5b 2.8s var(--out) infinite; }
+  .m5 .bx2 { animation: m5x2 2.8s var(--spring) infinite; }
+  .m5 .bx3 { animation: m5x3 2.8s var(--spring) infinite; }
+  @keyframes m5a { 0% { transform: scaleX(0); opacity: 1; } 25%, 85% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+  @keyframes m5b { 0%, 25% { transform: scaleY(0); opacity: 1; } 50%, 85% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+  @keyframes m5x2 { 0%, 22% { transform: scale(.4); opacity: .3; } 32%, 85% { transform: scale(1); opacity: 1; } 100% { opacity: .3; } }
+  @keyframes m5x3 { 0%, 47% { transform: scale(.4); opacity: .3; } 57%, 85% { transform: scale(1); opacity: 1; } 100% { opacity: .3; } }
+
+  /* ── Schedule ───────────────────────────────────────────────────── */
+  .c1 .hand { transform-origin: 8px 8px; animation: c1 2.6s var(--inout) infinite; }
+  @keyframes c1 { 0% { transform: rotate(0); } 60%, 100% { transform: rotate(360deg); } }
+
+  .c2 .hand { transform-origin: 8px 8px; animation: c2 6s steps(12, end) infinite; }
+  @keyframes c2 { to { transform: rotate(360deg); } }
+
+  .c3 .chase { stroke-dasharray: 8 26.56; animation: c3 1.4s linear infinite; }
+  @keyframes c3 { to { stroke-dashoffset: -34.56; } }
+
+  .c4 .sheet { transform-origin: 8px 8px; animation: c4 2.4s infinite; }
+  @keyframes c4 { 0%, 30% { transform: scaleY(1); animation-timing-function: cubic-bezier(.6, 0, 1, .6); } 42% { transform: scaleY(0); animation-timing-function: var(--out); } 56%, 100% { transform: scaleY(1); } }
+
+  .c5 .glass { transform-origin: 8px 8px; animation: c5 3s infinite; }
+  .c5 .top { transform-origin: 8px 7px; animation: c5t 3s linear infinite; }
+  .c5 .bot { transform-origin: 8px 13.25px; animation: c5b 3s linear infinite; }
+  @keyframes c5 { 0%, 75% { transform: rotate(0); animation-timing-function: var(--inout); } 100% { transform: rotate(180deg); } }
+  @keyframes c5t { 0% { transform: scaleY(1); } 70%, 100% { transform: scaleY(0); } }
+  @keyframes c5b { 0% { transform: scaleY(0); } 70%, 100% { transform: scaleY(1); } }
+
+  /* ── MCP tool ───────────────────────────────────────────────────── */
+  .x1 .plug { animation: x1 2.6s infinite; animation-timing-function: var(--spring); }
+  @keyframes x1 { 0%, 10% { transform: translateX(0); } 35%, 80% { transform: translateX(2px); } 100% { transform: translateX(0); } }
+  .x1 .spark { animation: x1s 2.6s var(--out) infinite; }
+  @keyframes x1s { 0%, 32% { opacity: 0; } 40% { opacity: 1; } 60%, 100% { opacity: 0; } }
+
+  .x2 .arc { animation: x2 1.6s var(--out) infinite; opacity: 0; }
+  .x2 .arc2 { animation-delay: .25s; }
+  @keyframes x2 { 0% { opacity: 0; } 25% { opacity: 1; } 70%, 100% { opacity: 0; } }
+
+  .x3 .tok { animation: x3 1.1s var(--inout) infinite alternate; }
+  @keyframes x3 { from { transform: translateX(5.5px); } to { transform: translateX(10.25px); } }
+  .x3 .box { animation: x3b 2.2s var(--out) infinite; }
+  @keyframes x3b { 0%, 40% { fill: transparent; } 50% { fill: rgba(194, 196, 239, .45); } 70%, 100% { fill: transparent; } }
+
+  .x4 .left { animation: x4l 2.6s infinite; }
+  .x4 .right { animation: x4r 2.6s infinite; }
+  @keyframes x4l { 0%, 12% { transform: translateX(-1.6px); animation-timing-function: var(--spring); } 40%, 78% { transform: translateX(0); animation-timing-function: var(--inout); } 100% { transform: translateX(-1.6px); } }
+  @keyframes x4r { 0%, 12% { transform: translateX(1.6px); animation-timing-function: var(--spring); } 40%, 78% { transform: translateX(0); animation-timing-function: var(--inout); } 100% { transform: translateX(1.6px); } }
+
+  .x5 .led1 { animation: x5 1s steps(1, end) infinite; }
+  .x5 .led2 { animation: x5 1s steps(1, end) infinite; animation-delay: -.5s; }
+  @keyframes x5 { 0% { fill: var(--l); opacity: 1; } 50% { fill: var(--m); opacity: .25; } }
+
+  /* ── Checks and tests ───────────────────────────────────────────── */
+  .k1 .runner { animation: k1 2.6s ease-in-out infinite; }
+  @keyframes k1 { 0% { transform: translate(3.25px, 4px); opacity: 0; } 6% { opacity: 1; } 60% { transform: translate(3.25px, 12px); opacity: 1; } 68%, 100% { transform: translate(3.25px, 12px); opacity: 0; } }
+  .k1 .bx1 { animation: k1a 2.6s infinite; } .k1 .bx2 { animation: k1b 2.6s infinite; } .k1 .bx3 { animation: k1c 2.6s infinite; }
+  @keyframes k1a { 0%, 6% { fill: transparent; } 10%, 85% { fill: var(--ok); stroke: var(--ok); } 100% { fill: transparent; } }
+  @keyframes k1b { 0%, 33% { fill: transparent; } 37%, 85% { fill: var(--ok); stroke: var(--ok); } 100% { fill: transparent; } }
+  @keyframes k1c { 0%, 60% { fill: transparent; } 64%, 85% { fill: var(--ok); stroke: var(--ok); } 100% { fill: transparent; } }
+
+  .k2 .bub { animation: k2 1.6s ease-in infinite; }
+  .k2 .bb2 { animation-delay: .5s; } .k2 .bb3 { animation-delay: 1s; }
+  @keyframes k2 { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-5px); opacity: 0; } }
+
+  .k3 .needle { transform-origin: 8px 11.5px; animation: k3 2.4s infinite; }
+  @keyframes k3 { 0%, 10% { transform: rotate(-65deg); animation-timing-function: cubic-bezier(.3, 1.6, .5, 1); } 45%, 80% { transform: rotate(45deg); animation-timing-function: var(--inout); } 100% { transform: rotate(-65deg); } }
+
+  .k4 .res { animation: k4 2.6s var(--out) infinite; }
+  .k4 .rs1 { transform-origin: 2px 4.5px; } .k4 .rs2 { transform-origin: 2px 8px; animation-delay: .2s; } .k4 .rs3 { transform-origin: 2px 11.5px; animation-delay: .4s; }
+  @keyframes k4 { 0% { transform: scaleX(0); opacity: .85; } 35%, 82% { transform: scaleX(1); opacity: .85; } 100% { transform: scaleX(1); opacity: 0; } }
+
+  .k5 .lt1 { animation: k5a 2.4s infinite; } .k5 .lt2 { animation: k5b 2.4s infinite; } .k5 .lt3 { animation: k5c 2.4s infinite; }
+  @keyframes k5a { 0%, 22% { fill: var(--l); } 26%, 100% { fill: transparent; } }
+  @keyframes k5b { 0%, 22% { fill: transparent; } 26%, 46% { fill: var(--l); } 50%, 100% { fill: transparent; } }
+  @keyframes k5c { 0%, 46% { fill: transparent; stroke: var(--m); } 50%, 92% { fill: var(--ok); stroke: var(--ok); } 100% { fill: transparent; } }
+
+  /* ── Blocked by a rule (plays once, then still) ─────────────────── */
+  .no { stroke: var(--no); stroke-width: 1.5; fill: none; }
+  .b1 .gate { animation: b1 .7s both; }
+  @keyframes b1 { 0% { transform: translateY(-6px); opacity: 0; animation-timing-function: cubic-bezier(.5, 0, 1, .6); } 55% { transform: translateY(0); opacity: 1; animation-timing-function: var(--out); } 75% { transform: translateY(-1.2px); } 100% { transform: translateY(0); opacity: 1; } }
+
+  .b2 .shield { transform-origin: 8px 8px; animation: b2s .35s var(--spring) both; }
+  .b2 .slash { stroke-dasharray: 1; stroke-dashoffset: 1; animation: b2l .3s var(--out) .3s forwards; }
+  @keyframes b2s { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes b2l { to { stroke-dashoffset: 0; } }
+
+  .b3 .arrow { animation: b3 .8s both; }
+  @keyframes b3 { 0% { transform: translateX(-2px); opacity: 0; animation-timing-function: cubic-bezier(.6, 0, 1, .6); } 45% { transform: translateX(1.8px); opacity: 1; animation-timing-function: var(--out); } 100% { transform: translateX(0); opacity: 1; } }
+  .b3 .wall { animation: b3w .8s both; }
+  @keyframes b3w { 0%, 42% { transform: translateX(0); } 55% { transform: translateX(.6px); } 100% { transform: translateX(0); } }
+
+  .b4 .shackle { animation: b4 .6s both; }
+  @keyframes b4 { 0% { transform: translateY(-2.5px); animation-timing-function: cubic-bezier(.6, 0, 1, .6); } 50% { transform: translateY(.4px); animation-timing-function: var(--out); } 100% { transform: translateY(0); } }
+
+  .b5 .stamp { transform-origin: 8px 8px; animation: b5 .5s both; }
+  @keyframes b5 { 0% { transform: scale(1.7); opacity: 0; animation-timing-function: cubic-bezier(.6, 0, 1, .6); } 60% { transform: scale(.9); opacity: 1; animation-timing-function: var(--out); } 100% { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body>
+<h1>Step icon options</h1>
+<p class="lede">Five new animations for each icon that is new or that moved the same way as another one. Each card shows the icon large, then at its real 16px size beside the line Code shows while it works. Click one card per icon; your choices collect in the bar at the bottom, ready to paste back.</p>
+<div class="controls">
+  <span>Speed</span>
+  <button data-rate="0.25">¼×</button>
+  <button data-rate="0.5">½×</button>
+  <button data-rate="1" aria-pressed="true">1×</button>
+  <span style="margin-left:12px">Pause</span>
+  <button id="pause">Pause</button>
+  <button id="replay">Replay “Blocked”</button>
+</div>
+<main id="groups"></main>
+<div class="picks"><code id="picks">No picks yet.</code><button id="copy">Copy</button></div>
+
+<script>
+const LENS = (cx, cy, r, hx, hy) =>
+  `<circle class="f" cx="${cx}" cy="${cy}" r="${r}"/><path class="f" d="M${cx + r * 0.72} ${cy + r * 0.72}L${hx} ${hy}"/>`;
+const PAGE = '<path class="f" d="M3.75 1.75h8.5v12.5h-8.5z"/>';
+const TERM = '<rect class="f" x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/>';
+const CHEV = '<path class="a" d="M4.5 6.25 6.75 8 4.5 9.75"/>';
+const CLOCK = '<circle class="f" cx="8" cy="8" r="6.25"/>';
+const SHIELD = (cls = 'no') => `<path class="${cls}" d="M8 1.75 13.25 3.75V8c0 3-2.25 5.25-5.25 6.25C4.75 13.25 2.5 11 2.5 8V3.75z"/>`;
+const TRI = [[8, 2.5], [12.8, 10.8], [3.2, 10.8]];
+
+const GROUPS = [
+  {
+    key: 'Think', tag: 'replaces', line: 'Thinking…',
+    about: 'Between steps. Today: four dots breathing, the same breathe as the helpers’ centre and the app-wide pulse.',
+    opts: [
+      ['Ripple', 'A point sends out rings, like a thought spreading.', 't1',
+        '<circle class="fm" cx="8" cy="8" r="2"/><circle class="a ring ns" cx="8" cy="8" r="2.4" style="stroke-width:1.2"/><circle class="a ring ring2 ns" cx="8" cy="8" r="2.4" style="stroke-width:1.2"/>'],
+      ['Swap', 'Two dots trade places, pause, trade back.', 't2',
+        '<g class="pair"><circle class="fm" cx="4.5" cy="8" r="2.1"/><circle class="fa" cx="11.5" cy="8" r="2.1"/></g>'],
+      ['Wave', 'Three dots rise and fall in a wave.', 't3',
+        '<circle class="fm d" cx="3.5" cy="9" r="1.6"/><circle class="fm d d2" cx="8" cy="9" r="1.6"/><circle class="fa d d3" cx="12.5" cy="9" r="1.6"/>'],
+      ['Morph', 'A square rounds into a circle as it turns, then back.', 't4',
+        '<rect class="a sq" x="4" y="4" width="8" height="8"/>'],
+      ['Pendulum', 'A weight swings to and fro, slow and steady.', 't5',
+        '<circle class="fm" cx="8" cy="2.5" r="1"/><g class="bob"><path class="a t" d="M8 2.5V10"/><circle class="fa" cx="8" cy="11.75" r="2"/></g>'],
+    ],
+  },
+  {
+    key: 'Search', tag: 'replaces', line: 'Searching for “parse”',
+    about: 'Searching the code. Today: the glass circles round, one of three icons that go round and round.',
+    opts: [
+      ['Sweep', 'The glass slides side to side, reading across.', 's1',
+        `<path class="f dim t" d="M1.5 14.5h13"/><g class="lens">${LENS(7, 7, 3.25, 12.5, 12.5)}</g>`],
+      ['Glint', 'A gleam passes over the glass now and then.', 's2',
+        `${LENS(7, 7, 3.25, 12.5, 12.5)}<path class="a glint" d="M5.5 8.5 8.5 5.5" style="stroke-width:1.2"/>`],
+      ['Hop', 'The glass hops between spots, stopping at each.', 's3',
+        `<g class="lens">${LENS(6, 6, 3, 10.75, 10.75)}</g>`],
+      ['Rock', 'The glass tilts back and forth on its handle.', 's4',
+        `<g class="lens">${LENS(7, 7, 3.5, 13, 13)}</g>`],
+      ['Found', 'As the glass passes each dot, the dot lights up.', 's5',
+        '<circle class="dot dot1 own" cx="4" cy="6" r="1"/><circle class="dot dot2 own" cx="8" cy="6" r="1"/><circle class="dot dot3 own" cx="12" cy="6" r="1"/>' +
+        `<g class="lens">${LENS(8, 6, 3, 12.5, 10.5)}</g>`],
+    ],
+  },
+  {
+    key: 'Helpers', tag: 'replaces', line: '3 helpers are looking',
+    about: 'Helpers (agents) working. Today: they spin round a centre, the same spin as the loaders.',
+    opts: [
+      ['Fan out', 'Three helpers burst out from the centre, then come back.', 'a1',
+        '<circle class="fm" cx="8" cy="8" r="1.9"/>' +
+        TRI.map(([x, y]) => `<circle class="fa sat" cx="8" cy="8" r="1.4" style="--x:${x - 8}px;--y:${y - 8}px"/>`).join('')],
+      ['Relay', 'A token passes from helper to helper.', 'a2',
+        '<path class="f dim t" d="M8 2.5 13 11.5H3z"/>' +
+        '<circle class="f t" cx="8" cy="2.5" r="1.5" style="fill:#0e0e11"/><circle class="f t" cx="13" cy="11.5" r="1.5" style="fill:#0e0e11"/><circle class="f t" cx="3" cy="11.5" r="1.5" style="fill:#0e0e11"/>' +
+        '<circle class="fa tok" cx="0" cy="0" r="1.15"/>'],
+      ['Report in', 'Each helper sends a finding to the centre in turn.', 'a3',
+        TRI.map(([x, y]) => `<path class="f dim t" d="M8 8 ${x} ${y}"/><circle class="f t" cx="${x}" cy="${y}" r="1.4" style="fill:#0e0e11"/>`).join('') +
+        '<circle class="fm core own" cx="8" cy="8" r="2"/>' +
+        TRI.map(([x, y], i) => `<circle class="fa pkt pkt${i + 1}" cx="8" cy="8" r=".9" style="--x:${x - 8}px;--y:${y - 8}px"/>`).join('')],
+      ['Shuffle', 'Cards cycle: the front one is dealt out, the next comes forward.', 'a4',
+        '<rect class="f card cc" x="3.5" y="6.5" width="6.5" height="7.5" rx="1.2"/><rect class="f card cb" x="3.5" y="6.5" width="6.5" height="7.5" rx="1.2"/><rect class="a card" x="3.5" y="6.5" width="6.5" height="7.5" rx="1.2"/>'],
+      ['Network', 'Little signals flow out along the lines to each helper.', 'a5',
+        TRI.map(([x, y]) => `<path class="a wire t" d="M8 8 ${x} ${y}"/><circle class="f t" cx="${x}" cy="${y}" r="1.4" style="fill:#0e0e11"/>`).join('') +
+        '<circle class="fm" cx="8" cy="8" r="2"/>'],
+    ],
+  },
+  {
+    key: 'Edit', tag: 'replaces', line: 'Editing src/app.tsx',
+    about: 'Changing a file. Today: a line draws on and a caret blinks, the same draw-on as plan and the same blink as run.',
+    opts: [
+      ['Pen', 'A pen nib leads the line as it is written.', 'e1',
+        `${PAGE}<path class="f dim" d="M5.75 5h4.5"/><path class="a ln" d="M5.75 8h4.5"/><path class="a pen" d="M0 0 2.2 -2.2" style="stroke-width:1.3"/>` +
+        '<path class="f dim" d="M5.75 11h3"/>'],
+      ['Type', 'Characters appear one at a time.', 'e2',
+        `${PAGE}<path class="f dim" d="M5.75 5h4.5"/><g class="typed"><rect class="fa" x="5.5" y="7" width="1" height="2" rx=".3"/><rect class="fa" x="7" y="7" width="1" height="2" rx=".3"/><rect class="fa" x="8.5" y="7" width="1" height="2" rx=".3"/><rect class="fa" x="10" y="7" width="1" height="2" rx=".3"/></g>` +
+        '<path class="f dim" d="M5.75 11h3"/>'],
+      ['Replace', 'The old line slides away and the new one slides in.', 'e3',
+        `${PAGE}<path class="f dim" d="M5.75 5h4.5"/><path class="f old" d="M5.75 8h4.5"/><path class="a new" d="M5.75 8h4.5"/><path class="f dim" d="M5.75 11h3"/>`],
+      ['Highlight', 'A marker sweeps behind the line being changed.', 'e4',
+        `${PAGE}<path class="f dim" d="M5.75 5h4.5"/><rect class="fa hl" x="5.1" y="6.75" width="5.8" height="2.5" rx=".9"/><path class="a" d="M5.75 8h4.5"/><path class="f dim" d="M5.75 11h3"/>`],
+      ['Insert', 'A new line drops in and pushes the others down.', 'e5',
+        `${PAGE}<path class="a new" d="M5.75 5h4.5"/><g class="old"><path class="f" d="M5.75 8h4.5"/><path class="f" d="M5.75 11h3"/></g>`],
+    ],
+  },
+  {
+    key: 'Run', tag: 'replaces', line: 'Running npm test',
+    about: 'Running a command. Today: the chevron nudges and a cursor blinks, the same blink as edit.',
+    opts: [
+      ['Scroll', 'Output lines scroll up the terminal.', 'r1',
+        `${TERM}<path class="a out" d="M4.5 0h6"/><path class="a out o2" d="M4.5 0h4"/><path class="a out o3" d="M4.5 0h5"/>`],
+      ['Progress', 'A bar fills along the bottom.', 'r2',
+        `${TERM}${CHEV.replace('6.25 6.75 8 4.5 9.75', '5 6.75 6.5 4.5 8')}<rect class="fm dim" x="4.5" y="9.75" width="7" height="1.5" rx=".75"/><rect class="fa bar" x="4.5" y="9.75" width="7" height="1.5" rx=".75"/>`],
+      ['Launch', 'The prompt shoots off to the right and comes back.', 'r3',
+        `${TERM}<g class="chev">${CHEV}</g><path class="f dim" d="M8.5 9.75h3"/>`],
+      ['Spinner', 'The classic command-line spinner: | / – \\', 'r4',
+        `${TERM}${CHEV}<path class="a spin" d="M10.5 6.5V9.5"/>`],
+      ['Stream', 'Dots of output stream out from the prompt.', 'r5',
+        `${TERM}${CHEV}<circle class="fa bit" cx="8.5" cy="8" r=".75"/><circle class="fa bit b2" cx="8.5" cy="8" r=".75"/><circle class="fa bit b3" cx="8.5" cy="8" r=".75"/>`],
+    ],
+  },
+  {
+    key: 'Plan', tag: 'replaces', line: 'Planning 3 steps',
+    about: 'Making a task list. Today: ticks draw on, the same draw-on as edit and the done check.',
+    opts: [
+      ['Fill', 'Each step’s bullet fills in, one after another.', 'p1',
+        [4, 8, 12].map((y, i) => `<circle class="f t bul bu${i + 1}" cx="3.5" cy="${y}" r="1.4"/><path class="f dim" d="M7 ${y}h7"/>`).join('')],
+      ['Reorder', 'Two steps swap places.', 'p2',
+        '<g class="rowA"><circle class="fa" cx="3.5" cy="4" r="1.2"/><path class="a" d="M7 4h7"/></g>' +
+        '<g class="rowB"><circle class="fm" cx="3.5" cy="8" r="1.2"/><path class="f" d="M7 8h5"/></g>' +
+        '<circle class="fm" cx="3.5" cy="12" r="1.2"/><path class="f dim" d="M7 12h6"/>'],
+      ['Strike', 'Steps are crossed off in turn.', 'p3',
+        [4, 8, 12].map((y, i) => `<circle class="fm" cx="3" cy="${y}" r="1.1"/><path class="f dim" d="M7 ${y}h7"/><path class="a strike k${i + 1}" d="M6.75 ${y}h7.5"/>`).join('')],
+      ['Unfold', 'The steps drop into place from the top.', 'p4',
+        [4, 8, 12].map((y, i) => `<g class="row ${i ? `r${i + 1}r` : ''}"><circle class="fa" cx="3.5" cy="${y}" r="1.2"/><path class="f" d="M7 ${y}h${7 - i}"/></g>`).join('')],
+      ['Pointer', 'A pointer steps down the list.', 'p5',
+        '<path class="fa ptr" d="M1 -1.6 3 0 1 1.6z"/>' + [4, 8, 12].map((y) => `<path class="f" d="M5.5 ${y}h8.5"/>`).join('')],
+    ],
+  },
+  {
+    key: 'Map', tag: 'new', line: 'Mapping src/coding',
+    about: 'code_map: an outline of the files and what is in them. Today it shows the thinking dots.',
+    opts: [
+      ['Grow', 'Branches grow out of the trunk and end in a node.', 'm1',
+        '<path class="f" d="M4 2v11"/>' +
+        [[4.5, 9], [8.5, 12], [12.5, 8]].map(([y, x], i) => `<path class="a br b${i + 1}" d="M4 ${y}H${x}"/><circle class="fa nd own ${i ? `n${i + 1}` : ''}" cx="${x}" cy="${y}" r="1.3"/>`).join('')],
+      ['Trace', 'A light runs down the trunk and out to a node.', 'm2',
+        '<path class="f" d="M4 2v11M4 4.5h5M4 12.5h4"/><path class="f dim" d="M4 8.5h8"/>' +
+        '<circle class="fm" cx="9" cy="4.5" r="1.1"/><circle class="fm" cx="8" cy="12.5" r="1.1"/><circle class="fm end own" cx="12" cy="8.5" r="1.3"/><circle class="fa tok" cx="0" cy="0" r="1.1"/>'],
+      ['Outline', 'Indented lines slide in, like an outline being built.', 'm3',
+        [[3, 2, 12], [6, 4, 12], [9, 6, 13], [12, 4, 10]].map(([y, x1, x2], i) => `<path class="${i ? 'f' : 'a'} ol ol${i + 1}" d="M${x1} ${y}H${x2}"/>`).join('')],
+      ['Pins', 'Pins drop onto a folded map.', 'm4',
+        '<path class="f" d="M1.75 4 5.5 2.5 10.5 4 14.25 2.5V12l-3.75 1.5L5.5 12l-3.75 1.5z"/><path class="f dim t" d="M5.5 2.5V12M10.5 4v9.5"/>' +
+        '<circle class="fa pin" cx="3.75" cy="7" r="1.3"/><circle class="fa pin pn2" cx="8" cy="9.25" r="1.3"/><circle class="fa pin pn3" cx="12.25" cy="6.25" r="1.3"/>'],
+      ['Connect', 'Lines reach from block to block, linking them up.', 'm5',
+        '<rect class="f" x="1.5" y="1.5" width="3" height="3" rx=".6"/><rect class="f bx2 own" x="11.5" y="1.5" width="3" height="3" rx=".6"/><rect class="f bx3 own" x="6.5" y="11.5" width="3" height="3" rx=".6"/>' +
+        '<path class="a c1" d="M4.5 3H11.5"/><path class="a c2" d="M8 4.5V11.5"/>'],
+    ],
+  },
+  {
+    key: 'Schedule', tag: 'new', line: 'Every 15 minutes',
+    about: 'code_schedule and /loop: a request that runs again by itself. Today it shows the thinking dots.',
+    opts: [
+      ['Sweep', 'The hand sweeps a full turn, then rests.', 'c1',
+        `${CLOCK}<path class="f dim" d="M8 8h2.5"/><path class="a hand" d="M8 8V3.75"/><circle class="fm" cx="8" cy="8" r=".9"/>`],
+      ['Tick', 'The hand ticks round, one step at a time.', 'c2',
+        `${CLOCK}<path class="f dim t" d="M8 2.75v1M13.25 8h-1M8 13.25v-1M2.75 8h1"/><path class="a hand" d="M8 8V4"/><circle class="fm" cx="8" cy="8" r=".9"/>`],
+      ['Loop', 'A bright segment chases round the circle.', 'c3',
+        '<circle class="f dim" cx="8" cy="8" r="5.5"/><circle class="a chase" cx="8" cy="8" r="5.5"/>'],
+      ['Calendar', 'The calendar page flips over.', 'c4',
+        '<rect class="f" x="2" y="3" width="12" height="11" rx="1.5"/><path class="f" d="M5 1.75v2.5M11 1.75v2.5M2 6.5h12"/><rect class="fa sheet" x="4.25" y="8" width="7.5" height="4" rx=".6" style="opacity:.6"/>'],
+      ['Hourglass', 'The sand runs down, then the glass turns over.', 'c5',
+        '<g class="glass"><path class="f" d="M4 1.75h8M4 14.25h8M5 1.75c0 3 3 4.25 3 6.25S5 11.25 5 14.25M11 1.75c0 3-3 4.25-3 6.25s3 3.25 3 6.25"/>' +
+        '<path class="fa top" d="M6.1 4h3.8L8 7z"/><path class="fa bot" d="M6.1 13.25h3.8L8 10.75z"/></g>'],
+    ],
+  },
+  {
+    key: 'MCP', tag: 'new', line: 'github · list_issues',
+    about: 'A tool from an MCP server. Today it shows the thinking dots.',
+    opts: [
+      ['Plug in', 'The plug pushes into its socket and sparks.', 'x1',
+        '<rect class="f" x="10" y="4.5" width="4.5" height="7" rx="1"/>' +
+        '<g class="plug"><rect class="a" x="2.5" y="5.5" width="4" height="5" rx="1"/><path class="a" d="M6.5 6.75h2M6.5 9.25h2M2.5 8H1"/></g>' +
+        '<path class="a spark" d="M9.6 3.4l.6-1.3M9.6 12.6l.6 1.3" style="stroke-width:1.2"/>'],
+      ['Signal', 'Waves go out from the plug, like a call being sent.', 'x2',
+        '<rect class="f" x="2" y="8" width="5" height="5.25" rx="1"/><path class="f" d="M3.6 8V6M5.4 8V6"/>' +
+        '<path class="a arc" d="M9.25 6.25a2.25 2.25 0 0 1 2.25 2.25"/><path class="a arc arc2" d="M9.25 3.25a5.25 5.25 0 0 1 5.25 5.25"/>'],
+      ['Ping-pong', 'A request travels out to the server and the answer comes back.', 'x3',
+        '<rect class="f" x="1.75" y="6" width="3" height="4" rx=".8"/><path class="f dim t" d="M4.75 8H11"/>' +
+        '<rect class="f box" x="11" y="5" width="3.25" height="6" rx="1"/><circle class="fa tok" cx="0" cy="8" r="1"/>'],
+      ['Puzzle', 'Two pieces slide together and click.', 'x4',
+        '<path class="a left" d="M1.5 4.5H7v2a1.5 1.5 0 0 1 0 3v2H1.5z"/><path class="f right" d="M7 4.5h7.5v7H7v-2a1.5 1.5 0 0 0 0-3z"/>'],
+      ['Activity', 'Two lights on the socket blink in turn, like network activity.', 'x5',
+        '<rect class="f" x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/><path class="f" d="M6.25 5.25v2.5M9.75 5.25v2.5"/>' +
+        '<path class="f dim t" d="M4.5 10.75h3"/><circle class="led1" cx="10" cy="10.75" r=".8"/><circle class="led2" cx="12" cy="10.75" r=".8"/>'],
+    ],
+  },
+  {
+    key: 'Checks', tag: 'new', line: 'Running the checks',
+    about: 'code_check: tests and diagnostics. Today it shares the run icon.',
+    opts: [
+      ['Run down', 'A dot runs down the checklist; each box turns green as it passes.', 'k1',
+        [2.75, 6.75, 10.75].map((y, i) => `<rect class="f t bx${i + 1}" x="2" y="${y}" width="2.5" height="2.5" rx=".6"/><path class="f dim" d="M6.5 ${y + 1.25}h7.5"/>`).join('') +
+        '<circle class="fa runner" cx="0" cy="0" r=".7"/>'],
+      ['Flask', 'Bubbles rise in a test flask.', 'k2',
+        '<path class="f" d="M6 1.75h4M6.75 1.75v4.5L3 13a1 1 0 0 0 .9 1.25h8.2A1 1 0 0 0 13 13L9.25 6.25V1.75"/><path class="f dim" d="M4.4 10.5h7.2"/>' +
+        '<circle class="fa bub" cx="7" cy="12.5" r=".7"/><circle class="fa bub bb2" cx="9" cy="12.75" r=".55"/><circle class="fa bub bb3" cx="8" cy="12" r=".6"/>'],
+      ['Gauge', 'A meter needle swings over to the good side.', 'k3',
+        '<path class="f" d="M2.5 11.5a5.5 5.5 0 0 1 11 0"/><path class="f dim t" d="M3.6 8 4.6 8.6M8 5.9V7M12.4 8l-1 .6"/><path class="a needle" d="M8 11.5V7"/><circle class="fm" cx="8" cy="11.5" r="1"/>'],
+      ['Results', 'Result bars fill in green, one after another.', 'k4',
+        [[4.5, 11], [8, 8], [11.5, 12]].map(([y, w], i) => `<rect class="res rs${i + 1}" x="2" y="${y - 1}" width="${w}" height="2" rx="1" style="fill:var(--ok)"/>`).join('')],
+      ['Lights', 'A light drops down three lamps and the last turns green.', 'k5',
+        '<circle class="f t lt1" cx="8" cy="3" r="1.8"/><circle class="f t lt2" cx="8" cy="8" r="1.8"/><circle class="f t lt3" cx="8" cy="13" r="1.8"/>'],
+    ],
+  },
+  {
+    key: 'Blocked', tag: 'new', line: 'Blocked by a rule',
+    about: 'A deny rule stopped a step. Plays once when it lands, then stays still, like the done and failed marks. Use “Replay” above.',
+    opts: [
+      ['Barrier', 'A bar drops across the shield.', 'b1', `${SHIELD()}<path class="no gate" d="M5 8h6" style="stroke-width:2"/>`],
+      ['Slash', 'The shield appears and a slash cuts across it.', 'b2', `<g class="shield">${SHIELD()}</g><path class="no slash" d="M4.5 4.5l7 7" pathLength="1"/>`],
+      ['Bump', 'An arrow runs into a wall and bounces back.', 'b3',
+        '<path class="no wall" d="M12.75 3v10"/><g class="arrow"><path class="f" d="M2.5 8h6.5M6.75 5.75 9 8l-2.25 2.25"/></g>'],
+      ['Lock', 'The padlock snaps shut.', 'b4',
+        '<rect class="no" x="3.75" y="7.25" width="8.5" height="7" rx="1.5"/><path class="no shackle" d="M5.75 7.25V5a2.25 2.25 0 0 1 4.5 0v2.25"/><circle cx="8" cy="10.75" r=".9" style="fill:var(--no)"/>'],
+      ['Stamp', 'A no-entry sign stamps down.', 'b5', '<g class="stamp"><circle class="no" cx="8" cy="8" r="6"/><path class="no" d="M4.75 8h6.5" style="stroke-width:2"/></g>'],
+    ],
+  },
+];
+
+const picks = JSON.parse(localStorage.getItem('stepIconPicks') || '{}');
+const svg = (cls, inner) => `<svg class="ic ${cls}" viewBox="0 0 16 16" aria-hidden="true">${inner}</svg>`;
+
+const root = document.getElementById('groups');
+for (const g of GROUPS) {
+  const sec = document.createElement('section');
+  sec.innerHTML = `<h2>${g.key}<span class="tag">${g.tag === 'new' ? 'new icon' : 'replaces a repeat'}</span></h2><p>${g.about}</p><div class="grid"></div>`;
+  const grid = sec.querySelector('.grid');
+  g.opts.forEach(([name, desc, cls, inner], i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.dataset.group = g.key;
+    b.dataset.n = i + 1;
+    b.setAttribute('aria-pressed', picks[g.key] === i + 1 ? 'true' : 'false');
+    b.innerHTML = `<div class="stage">${svg(cls, inner)}</div>
+      <div class="live">${svg(cls, inner)}<span>${g.line}</span></div>
+      <div class="name">${g.key} ${i + 1}<small>${name}</small></div><div class="desc">${desc}</div>`;
+    b.onclick = () => {
+      picks[g.key] = picks[g.key] === i + 1 ? undefined : i + 1;
+      localStorage.setItem('stepIconPicks', JSON.stringify(picks));
+      grid.querySelectorAll('.opt').forEach((o) => o.setAttribute('aria-pressed', String(picks[g.key] === Number(o.dataset.n))));
+      showPicks();
+    };
+    grid.appendChild(b);
+  });
+  root.appendChild(sec);
+}
+
+function showPicks() {
+  const chosen = GROUPS.filter((g) => picks[g.key]).map((g) => `${g.key} ${picks[g.key]} (${g.opts[picks[g.key] - 1][0]})`);
+  const left = GROUPS.length - chosen.length;
+  document.getElementById('picks').textContent = chosen.length
+    ? `${chosen.join(', ')}${left ? `  · ${left} still to pick` : ''}`
+    : 'No picks yet. Click one card per icon.';
+}
+showPicks();
+
+document.getElementById('copy').onclick = () => navigator.clipboard?.writeText(document.getElementById('picks').textContent);
+
+let rate = 1, paused = false;
+const apply = () => document.getAnimations().forEach((a) => { a.playbackRate = rate; paused ? a.pause() : a.play(); });
+document.querySelectorAll('[data-rate]').forEach((b) => b.onclick = () => {
+  rate = Number(b.dataset.rate);
+  document.querySelectorAll('[data-rate]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  apply();
+});
+document.getElementById('pause').onclick = (e) => { paused = !paused; e.target.textContent = paused ? 'Play' : 'Pause'; apply(); };
+document.getElementById('replay').onclick = () => {
+  document.querySelectorAll('[data-group="Blocked"] svg').forEach((s) => s.replaceWith(s.cloneNode(true)));
+  requestAnimationFrame(apply);
+};
+</script>
+</body>
+</html>
