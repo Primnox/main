@@ -17,7 +17,11 @@ from primnox2.skills import loader
     ("animate how a hash map grows", "motion-graphics"),
     ("motion graphics for our launch", "motion-graphics"),
     ("an animated explainer of TCP", "motion-graphics"),
+    ("make a video about DNS with music", "motion-graphics"),
     ("render it as an mp4", "make-video"),
+    ("make me a lofi beat", "music"),
+    ("make a song for a rainy evening", "music"),
+    ("make a jingle for my podcast", "music"),
     ("make a gif of a bouncing ball", "make-video"),
 ])
 def test_video_requests_pick_the_right_skill(ask, skill):
@@ -25,10 +29,11 @@ def test_video_requests_pick_the_right_skill(ask, skill):
 
 
 @pytest.mark.parametrize("ask", ["what is a video codec", "my video call keeps dropping",
-                                 "explain photosynthesis"])
-def test_talk_about_video_loads_neither(ask):
+                                 "explain photosynthesis", "help me with music theory",
+                                 "compose an email to my boss", "fine-tune a model"])
+def test_talk_about_video_or_music_loads_none(ask):
     names = [s.name for s in loader.select(ask)]
-    assert "motion-graphics" not in names and "make-video" not in names
+    assert not {"motion-graphics", "make-video", "music"} & set(names)
 
 
 def test_motion_graphics_carries_a_working_template():

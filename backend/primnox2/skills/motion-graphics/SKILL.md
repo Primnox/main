@@ -1,7 +1,7 @@
 ---
 name: motion-graphics
 description: animated explainers and motion graphics that play in the panel and save as a video
-triggers: motion graphics, motion graphic, make a video, make me a video, create a video, generate a video, a video about, video explaining, video that shows, explainer video, animated explainer, animate this, animate it, animate how, animated video, animated diagram, an animation, animation of, animation that, animation showing, animation explaining
+triggers: motion graphics, motion graphic, make a video, make me a video, create a video, generate a video, a video about, video explaining, video that shows, explainer video, animated explainer, animate this, animate it, animate how, animated video, animated diagram, an animation, animation of, animation that, animation showing, animation explaining, video with music, video with sound, mp4 with music, mp4 with sound, animation with music, animation with sound
 ---
 
 An animated piece is a page: one `<canvas>` that draws each frame from the
@@ -18,9 +18,9 @@ Do not describe every scene; they can watch it.
 
 ## How to write it
 
-- **Keep the kit and the engine exactly.** Replace only the `SCENES` array
-  (and the `<title>`, which names the saved file). The engine runs the
-  timeline, the controls, the keyboard and the recording.
+- **Keep the kits and the engine exactly.** Replace only `SCENES`, `MUSIC`
+  and `CUES` (and the `<title>`, which names the saved file). The engine runs
+  the timeline, the controls, the keyboard, the sound and the recording.
 - **A scene is a pure function of time.** `draw(t, dur)` paints one frame `t`
   seconds into the scene and must give the same picture for the same `t`; no
   state kept between frames, no `setTimeout`, no `Math.random()` at draw time
@@ -41,6 +41,28 @@ Do not describe every scene; they can watch it.
   accent colour per scene; red only for what went wrong.
 - Nothing outside the page loads: no images by URL, no web fonts, no
   libraries. Everything is drawn.
+
+## Sound
+
+Like the pictures, the sound is code: the kit plays synth music and effects
+in the page as it runs, and Save video records them into the file. Give
+every piece sound unless they asked for silence (then `MUSIC = null` and
+`CUES = []`, and the sound button goes away).
+
+- `MUSIC`: background music. `bpm` 80 to 110 for explainers; `chords` play
+  one per bar and loop (four is plenty: `['Am7', 'Fmaj7', 'C', 'G']`;
+  majors, `m`, `7`, `maj7`, `sus2`, `sus4`); `beat` is `'none'`, `'soft'`,
+  `'half'` or `'drive'`; `arp: true` adds a gentle plucked pattern. Calm
+  pieces: `'soft'` or `'none'`. Upbeat: `'drive'`. Keep `volume` at or under 1:
+  it sits under the effects.
+- `CUES`: an effect on a moment, `{ at: seconds from the start, sound }`.
+  Sounds: `pop` (something appears), `whoosh` (a title or a move), `tick`,
+  `click`, `chime` (a reveal), `success`, `error`, `hit` (a big number),
+  `rise` (a build-up, `dur` seconds), `type` (typing, `dur` seconds). Put
+  them where the matching scene's `appear` starts. One per moment, not one
+  per letter.
+- Browsers start sound only after a click in the page; the play bar's
+  speaker button turns it on. Say so in your reply in a few words.
 
 To change it later, use `artifact_update` with its id: edits to the scenes
 only, the rest stays.
@@ -81,9 +103,10 @@ only, the rest stays.
     <div id="stage"><canvas id="c" width="1920" height="1080" aria-label="Animation"></canvas></div>
     <div id="rec" role="status"><i></i><span>Recording</span></div>
     <div id="bar">
-      <button id="play" aria-label="Pause">❚❚</button>
+      <button id="play" aria-label="Pause"></button>
       <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position">
       <span id="time">0.0 / 0.0s</span>
+      <button id="snd" aria-label="Sound"></button>
       <button id="save">Save video</button>
     </div>
     <script>
@@ -147,7 +170,145 @@ only, the rest stays.
       } },
     ];
 
-    // ── Engine (keep): timeline, controls, recording ────────────────────────────
+    // Sound: background music and effects on moments. Set MUSIC to null for none.
+    const MUSIC = { bpm: 96, volume: 0.9, sections: [{ bars: 4, chords: ['Am7', 'Fmaj7', 'C', 'G'], beat: 'soft', arp: true }] };
+    const CUES = [
+      { at: 0.12, sound: 'whoosh' },
+      { at: 3.4, sound: 'pop' }, { at: 3.75, sound: 'pop' }, { at: 4.1, sound: 'pop' },
+      { at: 5.4, sound: 'chime' },
+    ];
+
+    // ── Sound kit (keep): music and effects, made in the page as it plays ───────
+    // Nothing is a recording: every note is an oscillator or filtered noise,
+    // scheduled against the same clock the pictures use, so scrubbing, looping and
+    // Save stay in step. Browsers start sound only after a click in the page.
+    const NOTE = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
+    const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
+    function chord(name) {                       // 'Am7' → MIDI notes around C3
+      const m = /^([A-G][#b]?)(m(?!aj))?(maj7|7|sus4|sus2)?$/.exec(String(name).trim()) || [0, 'C'];
+      const r = 48 + (NOTE[m[1]] ?? 0), third = m[3] === 'sus4' ? 5 : m[3] === 'sus2' ? 2 : m[2] ? 3 : 4;
+      return [r, r + third, r + 7].concat(m[3] === '7' ? [r + 10] : m[3] === 'maj7' ? [r + 11] : []);
+    }
+    function midiOf(tok) { const m = /^([A-G][#b]?)(\d)$/.exec(tok); return m ? 12 * (+m[2] + 1) + NOTE[m[1]] : null; }
+
+    const A = { ctx: null, on: true, bus: null, until: 0 };
+    function audioInit() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (A.ctx || !AC) return;
+      const c = (A.ctx = new AC());
+      const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+      A.out = c.createGain(); A.out.gain.value = 0.7; A.out.connect(comp); comp.connect(c.destination);
+      A.rec = c.createMediaStreamDestination(); comp.connect(A.rec);          // what Save records
+      A.an = c.createAnalyser(); A.an.fftSize = 256; comp.connect(A.an);       // for visualisers
+      const n = c.createBuffer(1, c.sampleRate, c.sampleRate), d = n.getChannelData(0); let s = 7;
+      for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; }
+      A.noise = n;
+    }
+    function audioUnlock() { audioInit(); if (A.ctx && A.ctx.state !== 'running') return A.ctx.resume(); return Promise.resolve(); }
+    const audioLive = () => !!(A.ctx && A.ctx.state === 'running' && A.on);
+    function audioStart(t, end, fadeIn = 0.6, fadeOut = 1.2) {
+      if (!audioLive() || A.bus) return;
+      A.bus = A.ctx.createGain(); A.bus.connect(A.out); A.until = t - 1e-4;
+      const g = A.bus.gain, now = A.ctx.currentTime + 0.03;
+      g.setValueAtTime(Math.min(1, t / fadeIn), now);
+      if (t < fadeIn) g.linearRampToValueAtTime(1, now + fadeIn - t);
+      if (t < end - fadeOut) g.setValueAtTime(1, now + end - fadeOut - t);
+      g.linearRampToValueAtTime(0, now + Math.max(0.05, end - t));
+    }
+    function audioStop() {
+      if (!A.bus) return;
+      const b = A.bus, now = A.ctx.currentTime; A.bus = null;
+      b.gain.cancelScheduledValues(now); b.gain.setValueAtTime(b.gain.value, now); b.gain.linearRampToValueAtTime(0, now + 0.08);
+      setTimeout(() => b.disconnect(), 200);
+    }
+    // Schedule what falls in the next 0.3 s of the timeline. Call every frame.
+    function audioTick(t, end, events) {
+      if (!A.bus) return;
+      const t1 = Math.min(end, t + 0.3); if (t1 <= A.until) return;
+      const now = A.ctx.currentTime;
+      events(A.until, t1, (at, play) => play(now + 0.03 + Math.max(0, at - t)));
+      A.until = t1;
+    }
+
+    // Instruments. `at` is audio time; v is loudness, 1 = normal.
+    function env(g, at, a, peak, hold, rel) {
+      peak = Math.max(peak, 1e-4); g.gain.setValueAtTime(1e-4, at); g.gain.exponentialRampToValueAtTime(peak, at + a);
+      g.gain.setValueAtTime(peak, at + a + hold); g.gain.exponentialRampToValueAtTime(1e-4, at + a + hold + rel);
+    }
+    function level(v, to) { const g = A.ctx.createGain(); g.gain.value = v; g.connect(to); return g; }
+    function vca(to = A.bus) { const g = A.ctx.createGain(); g.gain.value = 0; g.connect(to); return g; }
+    function osc(type, f, at, end, to) { const o = A.ctx.createOscillator(); o.type = type; o.frequency.value = f; o.connect(to); o.start(at); o.stop(end); return o; }
+    function lowpass(f, to = A.bus) { const b = A.ctx.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = f; b.connect(to); return b; }
+    const I = {
+      pad(at, notes, dur, v = 1) {
+        // Held into the next chord, so the bars flow instead of pulsing.
+        const g = vca(lowpass(1100)); env(g, at, 0.35, 0.05 * v, Math.max(0, dur - 0.35), 1.4);
+        notes.forEach((m) => [-7, 7].forEach((dt) => { osc('sawtooth', hz(m), at, at + dur + 1.5, g).detune.value = dt; }));
+      },
+      bass(at, midi, dur, v = 1) { const g = vca(lowpass(600)); env(g, at, 0.01, 0.18 * v, dur * 0.6, dur * 0.5); osc('triangle', hz(midi), at, at + dur * 1.2, g); osc('sine', hz(midi - 12), at, at + dur * 1.2, level(0.6, g)); },
+      pluck(at, midi, v = 1) { const g = vca(lowpass(2600)); env(g, at, 0.004, 0.1 * v, 0, 0.4); osc('triangle', hz(midi), at, at + 0.5, g); osc('square', hz(midi), at, at + 0.5, level(0.3, g)); },
+      lead(at, midi, dur, v = 1) {
+        const end = at + dur + 0.3, g = vca(lowpass(2200)); env(g, at, 0.02, 0.09 * v, Math.max(0, dur - 0.15), 0.25);
+        const o = osc('triangle', hz(midi), at, end, g); osc('sawtooth', hz(midi), at, end, level(0.25, g));
+        osc('sine', 5.5, at, end, level(6, o.detune));                       // vibrato
+      },
+      bell(at, midi, v = 1) { [1, 2.01, 3.98].forEach((k, i) => { const g = vca(); env(g, at, 0.003, (0.07 / (i + 1)) * v, 0, 1.6 / (i + 1)); osc('sine', hz(midi) * k, at, at + 1.8, g); }); },
+      noise(at, dur, type, freq, peak, attack = 0.002) {
+        const s = A.ctx.createBufferSource(); s.buffer = A.noise;
+        const f = A.ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+        const g = vca(); s.connect(f); f.connect(g); env(g, at, attack, peak, 0, dur);
+        s.start(at, (at * 7.31) % 0.5); s.stop(at + attack + dur + 0.05); return f;
+      },
+      kick(at, v = 1) { const g = vca(); env(g, at, 0.003, 0.8 * v, 0.02, 0.32); const o = osc('sine', 150, at, at + 0.45, g); o.frequency.exponentialRampToValueAtTime(42, at + 0.26); },
+      snare(at, v = 1) { I.noise(at, 0.16, 'bandpass', 1800, 0.3 * v); const g = vca(); env(g, at, 0.002, 0.2 * v, 0, 0.1); osc('triangle', 190, at, at + 0.15, g); },
+      clap(at, v = 1) { [0, 0.012, 0.024].forEach((d) => I.noise(at + d, 0.12, 'bandpass', 1300, 0.22 * v)); },
+      hat(at, v = 1, open = false) { I.noise(at, open ? 0.22 : 0.045, 'highpass', 8000, 0.1 * v); },
+    };
+    // Sound effects for moments in a piece: { at: 1.2, sound: 'pop' }.
+    const SFX = {
+      pop(at) { const g = vca(); env(g, at, 0.004, 0.22, 0, 0.12); const o = osc('sine', 520, at, at + 0.2, g); o.frequency.exponentialRampToValueAtTime(1250, at + 0.07); },
+      tick(at) { I.noise(at, 0.025, 'highpass', 3500, 0.35); },
+      click(at) { const g = vca(); env(g, at, 0.001, 0.25, 0, 0.03); osc('square', 1800, at, at + 0.05, g); },
+      chime(at) { [72, 79, 84].forEach((m, i) => I.bell(at + i * 0.07, m, 1.4)); },
+      whoosh(at, dur = 0.7) { const f = I.noise(at, dur * 0.6, 'bandpass', 350, 0.32, dur * 0.4); f.Q.value = 1.4; f.frequency.exponentialRampToValueAtTime(3800, at + dur * 0.7); },
+      rise(at, dur = 1.5) { const f = I.noise(at, 0.25, 'bandpass', 250, 0.22, dur); f.Q.value = 2; f.frequency.exponentialRampToValueAtTime(6000, at + dur); },
+      hit(at) { I.kick(at, 1.3); I.noise(at, 0.6, 'lowpass', 500, 0.35); },
+      success(at) { [[72, 0], [76, 0.09], [79, 0.18], [84, 0.27]].forEach(([m, d]) => I.pluck(at + d, m, 1.6)); },
+      error(at) { [0, 0.14].forEach((d) => { const g = vca(lowpass(900)); env(g, at + d, 0.005, 0.12, 0.06, 0.1); osc('square', 140, at + d, at + d + 0.3, g); }); },
+      type(at, dur = 1) { for (let k = 0; k < dur / 0.07; k++) I.noise(at + k * 0.07 + (k * 37 % 7) * 0.004, 0.02, 'highpass', 2500 + (k * 53 % 5) * 400, 0.12); },
+    };
+    function cueEvents(cues, t0, t1, emit) {
+      for (const c of cues || []) if (c.at > t0 && c.at <= t1 && SFX[c.sound]) emit(c.at, (a) => SFX[c.sound](a, c.dur));
+    }
+    // Music: { bpm, volume, sections: [{ bars, chords, beat, arp, melody, bass, pad }] }.
+    // Each bar plays the next chord. beat: 'none' | 'soft' | 'drive' | 'half'.
+    // melody: eighth notes, space separated: 'A4 - C5 . | E5 - - .' ('-' holds, '.' rests, '|' marks a bar).
+    function musicEvents(M, t0, t1, emit, loop = true) {
+      if (!M || !M.sections || !M.sections.length) return;
+      const e = 60 / (M.bpm || 96) / 2, per = M.sections.reduce((s, x) => s + (x.bars || 4) * 8, 0), vol = M.volume ?? 1;
+      for (let i = Math.max(0, Math.floor(t0 / e)); i * e <= t1; i++) {
+        const at = i * e; if (at <= t0) continue;
+        let k = loop ? i % per : i; if (k >= per) return;
+        let sec = M.sections[0];
+        for (const s of M.sections) { if (k < (s.bars || 4) * 8) { sec = s; break; } k -= (s.bars || 4) * 8; }
+        const p = k % 8, bar = Math.floor(k / 8), chords = sec.chords && sec.chords.length ? sec.chords : ['C'];
+        const ch = chord(chords[bar % chords.length]), v = vol * (sec.volume ?? 1);
+        if (p === 0 && sec.pad !== false) emit(at, (a) => I.pad(a, ch, e * 8, v));
+        if ((p === 0 || p === 4 || (sec.beat === 'drive' && p === 7)) && sec.bass !== false) emit(at, (a) => I.bass(a, ch[0] - 12, p === 7 ? e : e * 3, v));
+        if (sec.arp) emit(at, (a) => I.pluck(a, ch[[0, 1, 2, 3 % ch.length, 2, 1, 2, 3 % ch.length][p]] + 12, 0.8 * v));
+        const b = sec.beat || 'none';
+        if (b === 'soft') { if (p === 0 || p === 4) emit(at, (a) => I.kick(a, 0.7 * v)); if (p % 2) emit(at, (a) => I.hat(a, 0.6 * v)); }
+        if (b === 'half') { if (p === 0) emit(at, (a) => I.kick(a, 0.8 * v)); if (p === 4) emit(at, (a) => I.snare(a, 0.8 * v)); if (p % 2 === 0) emit(at, (a) => I.hat(a, 0.5 * v)); }
+        if (b === 'drive') { if (p % 2 === 0) emit(at, (a) => I.kick(a, v)); if (p === 2 || p === 6) emit(at, (a) => I.clap(a, v)); emit(at, (a) => I.hat(a, (p % 2 ? 0.9 : 0.5) * v, p === 7)); }
+        if (sec.melody) {
+          const toks = sec.melody.trim().split(/\s+/).filter((x) => x !== '|'), j = k % toks.length, m = midiOf(toks[j]);
+          if (m != null) { let len = 1; while (toks[(j + len) % toks.length] === '-' && len < toks.length) len++; emit(at, (a) => I.lead(a, m, len * e * 0.95, v)); }
+        }
+      }
+    }
+    const musicLength = (M) => M ? M.sections.reduce((s, x) => s + (x.bars || 4) * 8, 0) * 60 / (M.bpm || 96) / 2 : 0;
+
+    // ── Engine (keep): timeline, controls, sound, recording ────────────────────────────
     const TOTAL = SCENES.reduce((s, x) => s + x.dur, 0);
     function render(t) {
       ctx.save(); ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
@@ -157,20 +318,42 @@ only, the rest stays.
     }
     let t = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, last = performance.now(), recording = false;
     const $ = (id) => document.getElementById(id), play = $('play'), seek = $('seek'), time = $('time'), save = $('save');
-    function sync() { seek.value = Math.round(t / TOTAL * 1000); time.textContent = `${t.toFixed(1)} / ${TOTAL.toFixed(1)}s`;
-                      play.textContent = playing ? '❚❚' : '▶'; play.setAttribute('aria-label', playing ? 'Pause' : 'Play'); }
+    const ICON = {
+      play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.86l12-7.4a1 1 0 0 0 0-1.72l-12-7.4A1 1 0 0 0 7 4.6z"/></svg>',
+      pause: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="4" width="4.5" height="16" rx="1.2"/><rect x="14" y="4" width="4.5" height="16" rx="1.2"/></svg>',
+      on: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+      off: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>',
+    };
+    const hasSound = !!(MUSIC || CUES.length), snd = $('snd');
+    if (!hasSound) snd.remove();
+    const soundEvents = (t0, t1, emit) => { musicEvents(MUSIC, t0, t1, emit); cueEvents(CUES, t0, t1, emit); };
+    let shown = '';
+    function sync() {
+      seek.value = Math.round(t / TOTAL * 1000); time.textContent = `${t.toFixed(1)} / ${TOTAL.toFixed(1)}s`;
+      const state = `${playing || recording}${audioLive()}`;
+      if (state === shown) return; shown = state;
+      play.innerHTML = playing || recording ? ICON.pause : ICON.play; play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+      if (hasSound) { snd.innerHTML = audioLive() ? ICON.on : ICON.off; snd.setAttribute('aria-label', audioLive() ? 'Mute' : 'Sound on'); }
+    }
     function frame(now) {
       const dt = Math.min(.1, (now - last) / 1000); last = now;
-      if (playing && !recording) { t += dt; if (t >= TOTAL) t = 0; }
+      if (playing && !recording) { t += dt; if (t >= TOTAL) { t = 0; audioStop(); } }
+      if (hasSound) { if (playing || recording) { audioStart(t, TOTAL); audioTick(t, TOTAL, soundEvents); } else audioStop(); }
       render(t); sync(); requestAnimationFrame(frame);
+    }
+    // Sound starts with the first click or key in the page (the browser's rule).
+    if (hasSound) {
+      addEventListener('pointerdown', () => audioUnlock(), true);
+      addEventListener('keydown', () => audioUnlock(), true);
+      snd.onclick = () => { if (!A.ctx || A.ctx.state !== 'running') { A.on = true; audioUnlock(); } else { A.on = !A.on; if (!A.on) audioStop(); } shown = ''; };
     }
     requestAnimationFrame((n) => { last = n; frame(n); });
     play.onclick = () => { playing = !playing; };
-    seek.oninput = () => { t = seek.value / 1000 * TOTAL; playing = false; };
+    seek.oninput = () => { t = seek.value / 1000 * TOTAL; playing = false; audioStop(); };
     addEventListener('keydown', (e) => {
       if (e.key === ' ') { e.preventDefault(); playing = !playing; }
-      if (e.key === 'ArrowRight') t = Math.min(TOTAL, t + 1);
-      if (e.key === 'ArrowLeft') t = Math.max(0, t - 1);
+      if (e.key === 'ArrowRight') { t = Math.min(TOTAL, t + 1); audioStop(); }
+      if (e.key === 'ArrowLeft') { t = Math.max(0, t - 1); audioStop(); }
     });
     let idle; addEventListener('pointermove', () => { document.body.classList.remove('idle'); clearTimeout(idle);
       idle = setTimeout(() => !recording && document.body.classList.add('idle'), 2200); });
@@ -180,10 +363,14 @@ only, the rest stays.
     // neither download nor reach the network).
     save.onclick = async () => {
       if (recording || !window.MediaRecorder) return;
-      const type = ['video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m));
-      const rec = new MediaRecorder(document.getElementById('c').captureStream(60), { mimeType: type, videoBitsPerSecond: 12e6 });
+      if (hasSound) { await audioUnlock(); audioStop(); }
+      const withSound = hasSound && audioLive();
+      const tracks = document.getElementById('c').captureStream(60).getVideoTracks().concat(withSound ? A.rec.stream.getAudioTracks() : []);
+      const type = (withSound ? ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']
+                              : ['video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm']).find((m) => MediaRecorder.isTypeSupported(m));
+      const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: type, videoBitsPerSecond: 12e6, audioBitsPerSecond: 192e3 });
       const chunks = []; rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-      recording = true; save.disabled = true; $('rec').classList.add('on');
+      t = 0; recording = true; save.disabled = true; $('rec').classList.add('on');
       const done = new Promise((r) => (rec.onstop = r));
       rec.start(250);
       const start = performance.now();
@@ -192,7 +379,7 @@ only, the rest stays.
         $('rec').lastChild.textContent = `Recording ${t.toFixed(1)} / ${TOTAL.toFixed(1)}s`;
         if (t < TOTAL) requestAnimationFrame(step); else resolve();
       })(start); });
-      await new Promise((r) => setTimeout(r, 120)); rec.stop(); await done;
+      await new Promise((r) => setTimeout(r, 120)); rec.stop(); await done; audioStop();
       const blob = new Blob(chunks, { type: rec.mimeType.split(';')[0] });
       parent.postMessage({ pnxVideo: blob, name: document.title }, '*');
       recording = false; save.disabled = false; $('rec').classList.remove('on'); t = 0;

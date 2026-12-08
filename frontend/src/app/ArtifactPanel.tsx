@@ -390,12 +390,12 @@ export function ArtifactPanel({
     }
   };
 
-  /* A motion-graphics page recorded itself: save the file, named after the
-     artifact, and say where it went. */
+  /* A page recorded itself (Save video, Save audio): save the file, named
+     after the artifact, and say where it went. */
   const [savedVideo, setSavedVideo] = useState<string | null>(null);
-  const onVideo = useCallback(
+  const onSave = useCallback(
     (video: Blob) => {
-      const ext = video.type === 'video/mp4' ? 'mp4' : 'webm';
+      const ext = { 'video/mp4': 'mp4', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/mpeg': 'mp3' }[video.type] ?? 'webm';
       const name = `${(loaded?.title || 'animation').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'animation'}.${ext}`;
       const url = URL.createObjectURL(video);
       const a = document.createElement('a');
@@ -836,7 +836,7 @@ export function ArtifactPanel({
                 </pre>
               )
             ) : loaded.kind === 'html' ? (
-              <ArtifactFrame html={content} title={loaded.title} onRuntimeError={onRuntimeError} onVideo={onVideo} />
+              <ArtifactFrame html={content} title={loaded.title} onRuntimeError={onRuntimeError} onSave={onSave} />
             ) : loaded.kind === 'svg' ? (
               <div className={styles.imageWrap}>
                 <img src={svgDataUrl(content)} alt={loaded.title} className={styles.image} />

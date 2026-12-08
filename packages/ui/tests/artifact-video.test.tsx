@@ -7,7 +7,7 @@ import { ArtifactFrame, MAX_VIDEO_BYTES } from '../src';
 
 function mount() {
   const onVideo = vi.fn();
-  const { container } = render(<ArtifactFrame html="<p>hi</p>" title="Flow" onVideo={onVideo} />);
+  const { container } = render(<ArtifactFrame html="<p>hi</p>" title="Flow" onSave={onVideo} />);
   const frame = container.querySelector('iframe') as HTMLIFrameElement;
   const post = (data: unknown, source: Window | null = frame.contentWindow) =>
     window.dispatchEvent(new MessageEvent('message', { data, source }));
@@ -26,15 +26,23 @@ describe('ArtifactFrame: a page hands over a video it recorded', () => {
     const { onVideo, post } = mount();
     post({ pnxVideo: new Blob(['x'], { type: 'video/webm' }) });
     expect(onVideo).toHaveBeenCalledTimes(1);
-    expect(onVideo.mock.calls[0][1]).toBe('animation');
+    expect(onVideo.mock.calls[0][1]).toBe('recording');
   });
 
-  it('ignores anything that is not a video file', () => {
+  it('passes audio a music page recorded', () => {
+    const { onVideo, post } = mount();
+    post({ pnxAudio: new Blob(['x'], { type: 'audio/webm' }), name: 'Late night' });
+    post({ pnxAudio: new Blob(['x'], { type: 'audio/mp4' }) });
+    expect(onVideo).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores anything that is not a video or audio file', () => {
     const { onVideo, post } = mount();
     post({ pnxVideo: new Blob(['<script>'], { type: 'text/html' }) });
     post({ pnxVideo: new Blob(['x'], { type: 'application/octet-stream' }) });
     post({ pnxVideo: new Blob([], { type: 'video/mp4' }) });
     post({ pnxVideo: 'video/mp4' });
+    post({ pnxAudio: new Blob(['x'], { type: 'image/svg+xml' }) });
     expect(onVideo).not.toHaveBeenCalled();
   });
 

@@ -75,40 +75,43 @@ export function withErrorProbe(doc: string): string {
 
 /** The largest recording a page may hand over (about ten minutes at 1080p). */
 export const MAX_VIDEO_BYTES = 600 * 1024 * 1024;
+const SAVABLE = /^(video\/(mp4|webm)|audio\/(mp4|webm|ogg|wav|mpeg))$/;
 
 export function ArtifactFrame({
   html,
   title,
   className,
   onRuntimeError,
-  onVideo,
+  onSave,
 }: {
   html: string;
   title: string;
   className?: string;
   /** Called with each error the page throws while it runs. */
   onRuntimeError?: (message: string) => void;
-  /** A motion-graphics page recorded itself (its Save video button): the
-   *  file, for the app to save. The page cannot download anything itself. */
-  onVideo?: (video: Blob, name: string) => void;
+  /** A page recorded itself (a motion-graphics piece's Save video, a music
+   *  piece's Save audio): the file, for the app to save. The page cannot
+   *  download anything itself. */
+  onSave?: (file: Blob, name: string) => void;
 }) {
   const doc = useMemo(() => (onRuntimeError ? withErrorProbe(withArtifactCsp(html)) : withArtifactCsp(html)), [html, !!onRuntimeError]);
   const frame = useRef<HTMLIFrameElement>(null);
   const report = useRef(onRuntimeError);
   report.current = onRuntimeError;
-  const video = useRef(onVideo);
-  video.current = onVideo;
+  const save = useRef(onSave);
+  save.current = onSave;
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       // Only this frame's page, and only the probe's message shape.
       if (e.source !== frame.current?.contentWindow) return;
-      const data = e.data as { pnxArtifactError?: unknown; pnxVideo?: unknown; name?: unknown } | null;
+      const data = e.data as { pnxArtifactError?: unknown; pnxVideo?: unknown; pnxAudio?: unknown; name?: unknown } | null;
       const m = data?.pnxArtifactError;
       if (typeof m === 'string') report.current?.(m);
-      // A video it recorded of itself: a real video file of sane size, nothing else.
-      const v = data?.pnxVideo;
-      if (v instanceof Blob && /^video\/(mp4|webm)$/.test(v.type) && v.size > 0 && v.size < MAX_VIDEO_BYTES) {
-        video.current?.(v, typeof data?.name === 'string' ? data.name.slice(0, 80) : 'animation');
+      // A recording it made of itself: a real video or audio file of sane
+      // size, nothing else.
+      const v = data?.pnxVideo ?? data?.pnxAudio;
+      if (v instanceof Blob && SAVABLE.test(v.type) && v.size > 0 && v.size < MAX_VIDEO_BYTES) {
+        save.current?.(v, typeof data?.name === 'string' ? data.name.slice(0, 80) : 'recording');
       }
     };
     window.addEventListener('message', onMessage);

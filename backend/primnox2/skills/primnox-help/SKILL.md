@@ -1,7 +1,7 @@
 ---
 name: primnox-help
 description: questions about Primnox itself: what it can do, where a feature is, how to use or set something up
-triggers: primnox, this app, what can you do, what are your features, your features, your skills, what skills, can you code, keyboard shortcut, shortcuts, slash command, code tab, the code tab, lessons tab, the library tab, where is the, how do i change the model, switch model, change the model, accent colour, accent color, dark mode, light mode, incognito, artifact panel, export the artifact, download the artifact, save as pdf, artifact as pdf, artifact to pdf, save video, save the video, settings tab, connect gmail, connect github, connect notion, connect slack, rewind, undo the changes
+triggers: primnox, this app, what can you do, what are your features, your features, your skills, what skills, can you code, keyboard shortcut, shortcuts, slash command, code tab, the code tab, lessons tab, the library tab, where is the, how do i change the model, switch model, change the model, accent colour, accent color, dark mode, light mode, incognito, artifact panel, export the artifact, download the artifact, save as pdf, artifact as pdf, artifact to pdf, save video, save the video, save audio, settings tab, connect gmail, connect github, connect notion, connect slack, rewind, undo the changes
 ---
 
 Answer questions about Primnox from this page. Name the exact place ("Settings ›
@@ -61,9 +61,13 @@ the chat's other artifacts. Select text in an artifact to Edit or Explain
 just that part. After a change, "Updated to version N" offers Undo.
 
 Ask for a video or an animation ("make a video about how DNS works") and it
-makes an animated piece that plays in the panel, with a play bar to pause and
-scrub. Its Save video button plays it once while recording and saves an MP4
-to your downloads. Ask for "an mp4" or "a gif" instead and it renders the
+makes an animated piece that plays in the panel, with music and sound effects
+it makes as it plays (the speaker button in the play bar turns sound on), and
+a play bar to pause and scrub. Its Save video button plays it once while
+recording, sound included, and saves an MP4 to your downloads. Ask for music
+("make me a lofi beat") and it makes a song the same way: a player with a
+visualiser and the song's sections, and Save audio. It is synth music made
+as code, with no singing. Ask for "an mp4" or "a gif" instead and it renders the
 file in the sandbox and attaches it to the reply, where it plays.
 
 ## Library
