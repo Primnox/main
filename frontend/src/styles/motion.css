@@ -330,3 +330,34 @@
   background-color: var(--pnx-main, #8e95e1);
   color: #101018;
 }
+
+/* Code's live line (CodeView LiveLine): the words slide up when what it is
+   doing changes, and a soft light passes across them while it works. */
+.pnx-live-label {
+  background-image: linear-gradient(
+    100deg,
+    currentColor 0%,
+    currentColor 38%,
+    var(--pnx-light, #c2c4ef) 50%,
+    currentColor 62%,
+    currentColor 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation:
+    pnx-live-in 320ms var(--pnx-ease-out) both,
+    pnx-live-shimmer 2.4s linear 320ms infinite;
+}
+@keyframes pnx-live-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pnx-live-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -150% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pnx-live-label { animation: none; -webkit-text-fill-color: currentColor; background-image: none; }
+}

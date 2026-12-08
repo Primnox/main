@@ -33,7 +33,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { CODE_MOOD_LABEL, CodeReadLoader, ConversationSkeleton, RailListSkeleton, QuestionPrompt, QueuedLoader, ThinkLoader, ToolOrbit, codeMoodFor } from '@primnox/ui';
+import { CODE_MOOD_LABEL, CodeReadLoader, ConversationSkeleton, RailListSkeleton, QuestionPrompt, QueuedLoader, StepDone, StepFailed, StepGlyph, codeMoodFor } from '@primnox/ui';
 import {
   Add20Regular,
   Archive16Regular,
@@ -86,6 +86,7 @@ import {
   type ChangesTab,
 } from '../code/CodeParts';
 import { commandLabel } from '../code/commandLabel';
+import { nowDoing, runningKind, stepKind, turnTasks } from '../code/nowDoing';
 import { COMMANDS, MODES, CodeComposer, EffortPicker, type ComposerHandle } from '../code/CodeComposer';
 import { startIdeas } from '../code/startIdeas';
 import { markdownFileName, sessionMarkdown } from '../code/sessionMarkdown';
@@ -116,6 +117,7 @@ import {
   QuickOpen,
   TaskIcon,
   TaskList,
+  type Task,
   TasksPane,
   TerminalPane,
   checklistIn,
@@ -463,7 +465,54 @@ const useStyles = makeStyles({
   resolved: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, color: tokens.colorNeutralForeground3 },
   notice: { display: 'flex', alignItems: 'flex-start', gap: tokens.spacingHorizontalXS, color: tokens.colorPaletteDarkOrangeForeground1 },
   files: { display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
-  working: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground3 },
+  working: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground3, minWidth: 0 },
+  live: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, minWidth: 0 },
+  liveButton: {
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    border: 'none',
+    background: 'none',
+    padding: `2px ${tokens.spacingHorizontalXS} 2px 0`,
+    font: 'inherit',
+    cursor: 'pointer',
+    borderRadius: tokens.borderRadiusMedium,
+    ':hover': { color: tokens.colorNeutralForeground2 },
+    ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '2px' },
+  },
+  liveLabel: {
+    display: 'inline-block',
+    fontSize: tokens.fontSizeBase300,
+    color: tokens.colorNeutralForeground2,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    minWidth: 0,
+  },
+  liveTime: { fontSize: tokens.fontSizeBase300, color: tokens.colorNeutralForeground3, fontVariantNumeric: 'tabular-nums', flex: 'none' },
+  liveChevron: {
+    display: 'inline-flex',
+    color: tokens.colorNeutralForeground3,
+    flex: 'none',
+    transitionProperty: 'transform',
+    transitionDuration: '220ms',
+    transitionTimingFunction: 'var(--pnx-ease-out)',
+    '@media (prefers-reduced-motion: reduce)': { transitionDuration: '0ms' },
+  },
+  liveChevronOpen: { transform: 'rotate(90deg)' },
+  liveGlyph: { width: '18px', height: '18px' },
+  /* The list folds by its own height: 0fr to 1fr rows animate smoothly. */
+  liveFold: {
+    display: 'grid',
+    gridTemplateRows: '0fr',
+    opacity: 0,
+    transitionProperty: 'grid-template-rows, opacity',
+    transitionDuration: '260ms',
+    transitionTimingFunction: 'var(--pnx-ease-out)',
+    '@media (prefers-reduced-motion: reduce)': { transitionDuration: '0ms' },
+  },
+  liveFoldOpen: { gridTemplateRows: '1fr', opacity: 1 },
+  liveTasks: { paddingLeft: '30px', minHeight: 0, overflow: 'hidden' },
+  liveHint: { paddingLeft: '30px', color: tokens.colorNeutralForeground4 },
   thinking: { color: tokens.colorNeutralForeground3, fontStyle: 'italic', whiteSpace: 'pre-wrap' },
 
   composerWrap: { flexShrink: 0, padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalXL} ${tokens.spacingVerticalL}` },
@@ -1800,6 +1849,66 @@ const FRESH_MS = 8000;
    model can see where it was. */
 const CONTINUE_PROMPT = 'Continue from where you stopped.';
 
+/* The line under a request while Code works, as Claude shows it: a loader,
+   what it is doing in words, the time so far, and the task list under it
+   (› folds it). Only the words are announced (tracker 2.8): the seconds in a
+   status region were read out again every second. */
+export const fmtElapsed = (secs: number) =>
+  secs < 60 ? `${secs}s` : secs < 3600 ? `${Math.floor(secs / 60)}m ${secs % 60}s` : `${Math.floor(secs / 3600)}h ${Math.floor((secs % 3600) / 60)}m`;
+
+function LiveLine({ loader, label, secs, tasks }: { loader: JSX.Element; label: string; secs: number; tasks: Task[] }) {
+  const styles = useStyles();
+  const [open, setOpen] = useState(true);
+  const done = tasks.filter((t) => t.status === 'done').length;
+  const words = (
+    <>
+      <span key={label} className={mergeClasses(styles.liveLabel, 'pnx-live-label')} role="status">
+        {label}
+        {/* the ellipsis reads as "still going" without a second word */}
+        <span aria-hidden="true">…</span>
+      </span>
+      <span className={styles.liveTime} aria-hidden="true">
+        {fmtElapsed(secs)}
+        {tasks.length > 0 && ` · ${done}/${tasks.length}`}
+      </span>
+    </>
+  );
+  return (
+    <div className={styles.live}>
+      {tasks.length ? (
+        <button
+          type="button"
+          className={mergeClasses(styles.working, styles.liveButton)}
+          aria-expanded={open}
+          aria-label={`${label}. ${open ? 'Hide' : 'Show'} the task list`}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {loader}
+          {words}
+          <span className={mergeClasses(styles.liveChevron, open && styles.liveChevronOpen)}>
+            <ChevronRight16Regular />
+          </span>
+        </button>
+      ) : (
+        <div className={styles.working}>
+          {loader}
+          {words}
+        </div>
+      )}
+      {tasks.length > 0 && (
+        <div className={mergeClasses(styles.liveFold, open && styles.liveFoldOpen)} aria-hidden={!open}>
+          <div className={styles.liveTasks}>
+            <TaskList tasks={tasks} animate />
+          </div>
+        </div>
+      )}
+      <Caption1 className={styles.liveHint} aria-hidden="true">
+        Esc to stop
+      </Caption1>
+    </div>
+  );
+}
+
 /* What you asked. A slash command's request shows as the command, with the
    prompt it sent behind "Show prompt". */
 function YouText({ text, compact }: { text: string; compact: boolean }) {
@@ -1849,6 +1958,11 @@ function TurnBlock({
     (it) => (it.k === 'permission' && !it.resolved) || (it.k === 'question' && !it.answered),
   );
   const secs = Math.max(0, Math.round((Date.now() - (turn.startedAt || Date.now())) / 1000));
+  /* The task list is rewritten as the work goes; one row per rewrite was a
+     column of "Tasks". Only the newest stays, and none while the live list
+     under the working line shows it. */
+  const lastPlan = turn.items.reduce((at, it, i) => (it.k === 'tool' && it.name === 'code_plan' ? i : at), -1);
+  const shown = turn.items.filter((it, i) => !(it.k === 'tool' && it.name === 'code_plan') || (i === lastPlan && !live));
   /* A turn you just sent, or one still running, has its steps rise in as
      they arrive (styles/motion.css); an opened session's history is still. */
   const fresh = live || (turn.startedAt > 0 && Date.now() - turn.startedAt < FRESH_MS);
@@ -1878,7 +1992,7 @@ function TurnBlock({
         </div>
       )}
       <div className={mergeClasses(styles.steps, fresh && 'pnx-flow')}>
-        {(live ? turn.items.map((item, index) => ({ kind: 'item' as const, item, index })) : foldExploration(turn.items)).map((e) =>
+        {(live ? shown.map((item, index) => ({ kind: 'item' as const, item, index })) : foldExploration(shown)).map((e) =>
           e.kind === 'explored' ? (
             <ExploredRow key={`x${e.start}`} summary={e.summary} count={e.items.length}>
               {e.items.map((it, j) => (
@@ -1889,7 +2003,7 @@ function TurnBlock({
             <ItemView
               key={e.index}
               item={e.item}
-              last={e.index === turn.items.length - 1}
+              last={e.index === shown.length - 1}
               live={live}
               onAnswer={onAnswer}
               onComment={onComment}
@@ -1903,19 +2017,24 @@ function TurnBlock({
              around the read say. Anything else: Q2 queued, T4 working. */
           const facts = readingFacts(turn.items);
           const mood = facts ? codeMoodFor(facts) : null;
+          // What it's doing, in words (code/nowDoing.ts): the active task, else the running step.
+          const doing = turn.status === 'queued' ? null : nowDoing(turn.items);
+          const label = turn.status === 'queued' ? 'Waiting to start' : doing ?? (mood ? CODE_MOOD_LABEL[mood] : 'Working');
           return (
-            <div className={styles.working} role="status">
-              {mood ? <CodeReadLoader mood={mood} scale={0.42} /> : turn.status === 'queued' ? <QueuedLoader /> : <ThinkLoader />}
-              {/* Only the words are announced (tracker 2.8): the seconds in a
-                  status region were read out again every second. */}
-              <Caption1>
-                {turn.status === 'queued' ? 'Waiting to start' : mood ? CODE_MOOD_LABEL[mood] : 'Working'}…
-                <span aria-hidden="true">
-                  {' '}
-                  {secs}s · Esc to stop
-                </span>
-              </Caption1>
-            </div>
+            <LiveLine
+              loader={
+                mood ? (
+                  <CodeReadLoader mood={mood} scale={0.42} />
+                ) : turn.status === 'queued' ? (
+                  <QueuedLoader />
+                ) : (
+                  <StepGlyph kind={runningKind(turn.items) ?? 'think'} className={styles.liveGlyph} />
+                )
+              }
+              label={label}
+              secs={secs}
+              tasks={turnTasks(turn.items)}
+            />
           );
         })()}
         {turn.status === 'cancelled' && (
@@ -1969,7 +2088,7 @@ function ItemView({
     case 'thinking':
       return <Thinking text={item.text} />;
     case 'tool':
-      return item.name === 'code_plan' ? <PlanStep item={item} /> : <ToolStep item={item} onComment={onComment} onOpenFile={onOpenFile} />;
+      return item.name === 'code_plan' ? <PlanStep item={item} /> : <ToolStep item={item} live={live} onComment={onComment} onOpenFile={onOpenFile} />;
     case 'note':
       return (
         <div className={styles.note}>
@@ -2039,7 +2158,11 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
     case 'code_write':
       return { verb: 'Write', target: a.path ?? '', icon: <DocumentEdit16Regular /> };
     case 'code_run':
-      return { verb: 'Run', target: a.command ?? '', icon: <WindowConsole20Regular style={{ width: 16, height: 16 }} /> };
+      return {
+        verb: a.description ? '' : 'Run',
+        target: String(a.description ?? '').trim().replace(/\.$/, '') || a.command || '',
+        icon: <WindowConsole20Regular style={{ width: 16, height: 16 }} />,
+      };
     case 'code_browser':
       return { verb: 'Open in browser', target: String(a.url ?? '').replace(/^https?:\/\//, ''), icon: <Globe16Regular /> };
     default: {
@@ -2089,10 +2212,13 @@ function firstLine(diff: string | undefined): number | undefined {
 
 function ToolStep({
   item,
+  live = false,
   onComment,
   onOpenFile,
 }: {
   item: ToolItem;
+  /** In a request still running: a step that lands now draws its check on. */
+  live?: boolean;
   onComment: (path: string, line: string, note: string) => void;
   onOpenFile: (path: string, line?: number) => void;
 }) {
@@ -2104,6 +2230,8 @@ function ToolStep({
       : '';
   const isChange = item.name === 'code_edit' || item.name === 'code_write';
   const isRun = item.name === 'code_run';
+  // A command the model described: the words are the title, the command is inside.
+  const described = isRun && !!String(item.args?.description ?? '').trim();
   const hasBody = (isChange && !!item.diff) || (item.output.length > 0) || (isRun && item.status !== 'running');
   /* Diffs open: they are what the reader wants to check. Command output opens
      while it runs and when the command failed. */
@@ -2111,21 +2239,23 @@ function ToolStep({
   const shownOpen = open ?? (isChange || (isRun && (item.status === 'running' || item.status === 'error')));
   const counts = item.summary?.match(/\+(\d+)\s*[−-](\d+)/);
 
+  // Animated while it runs (StepGlyph, per kind of step); then a check that
+  // draws itself on, or a cross that shakes, only for steps that land now.
   const status =
     item.status === 'running' ? (
-      <ToolOrbit scale={0.36} />
+      <StepGlyph kind={stepKind(item.name)} />
     ) : item.status === 'success' ? (
-      <CheckmarkCircle16Filled className={styles.ok} />
+      <StepDone className={live ? undefined : 'pnx-sg-still'} />
     ) : (
-      <DismissCircle16Filled className={styles.bad} />
+      <StepFailed className={live ? undefined : 'pnx-sg-still'} />
     );
 
   const row = (
     <>
       <span className={styles.stepIcon}>{status}</span>
       <span className={styles.stepIcon}>{icon}</span>
-      <span className={styles.verb}>{verb}</span>
-      <span className={styles.target} title={target}>
+      {verb && <span className={styles.verb}>{verb}</span>}
+      <span className={styles.target} title={described ? String(item.args?.command ?? '') : target} style={described ? { fontFamily: 'inherit' } : undefined}>
         {target}
       </span>
       <span className={styles.summary}>
@@ -2174,7 +2304,12 @@ function ToolStep({
           {isChange && item.diff ? (
             <DiffView text={item.diff} onComment={(line, note) => onComment(String(item.args?.path ?? item.path ?? ''), line, note)} />
           ) : (
-            <Output lines={item.output.length ? item.output : [item.status === 'running' ? '' : '(no output)']} />
+            <Output
+              lines={[
+                ...(described ? [`$ ${String(item.args?.command ?? '')}`] : []),
+                ...(item.output.length ? item.output : [item.status === 'running' ? '' : '(no output)']),
+              ]}
+            />
           )}
         </div>
       )}
@@ -2220,7 +2355,9 @@ export function PermissionCard({ item, onAnswer }: { item: PermissionItem; onAns
   const [busy, setBusy] = useState(false);
   const title =
     item.action === 'code_run'
-      ? 'Run this command?'
+      ? /: (.+)$/.test(item.detail)
+        ? `${item.detail.replace(/^[^:]*: /, '').replace(/\.$/, '')}?`
+        : 'Run this command?'
       : item.action === 'code_edit' || item.action === 'code_write'
         ? `${item.detail || 'Change a file'}?`
         : `Allow ${item.action.replace(/_/g, ' ')}?`;

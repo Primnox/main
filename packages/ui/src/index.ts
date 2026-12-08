@@ -21,6 +21,7 @@ export { FlowchartBlock } from './components/FlowchartBlock';
 export { type RailView, FluentRail, PEEK_CLOSE_MS, PEEK_OPEN_MS } from './components/FluentRail';
 export { FluentTitleBar } from './components/FluentTitleBar';
 export { GooSpinner, type GooSpinnerSize } from './components/GooSpinner';
+export { StepGlyph, StepDone, StepFailed, type StepKind } from './components/StepGlyph';
 export * from './components/FluidLoaders';
 export * from './components/Skeletons';
 export { LiquidSelection } from './components/LiquidSelection';

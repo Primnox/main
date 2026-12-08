@@ -344,3 +344,11 @@ def test_imports_stop_after_four_hops_and_loops_end(folder):
     (folder / "CLAUDE.md").write_text("start @f0.md", encoding="utf-8")
     _, text = code_tools.project_instructions(folder)
     assert "level 3" in text and "level 4" not in text
+
+
+def test_code_run_card_names_what_the_command_is_for():
+    from primnox2.tools.registry import get
+    spec = get("code_run")
+    assert spec.prompt({"command": "pytest -q", "description": "Run the parser tests."}) == \
+        "Run this command in the project folder: Run the parser tests"
+    assert spec.prompt({"command": "pytest -q"}) == "Run this command in the project folder"

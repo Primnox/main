@@ -58,8 +58,10 @@ describe('FinishAnnouncer', () => {
 describe('nothing counts out loud', () => {
   it("Code's working line keeps its seconds out of the status region", () => {
     const src = readFileSync(resolve(__dirname, '../src/app/views/CodeView.tsx'), 'utf8');
-    const block = src.slice(src.indexOf('<div className={styles.working} role="status">'));
-    const caption = block.slice(0, block.indexOf('</Caption1>'));
-    expect(caption).toMatch(/<span aria-hidden="true">[\s\S]*\{secs\}s/);
+    // The live line: only the words are a live region; the timer sits beside it, hidden.
+    const block = src.slice(src.indexOf('function LiveLine'));
+    const status = block.slice(block.indexOf('role="status"'), block.indexOf('className={styles.liveTime}'));
+    expect(status).not.toMatch(/secs/);
+    expect(block).toMatch(/<span className=\{styles\.liveTime\} aria-hidden="true">\s*\{fmtElapsed\(secs\)\}/);
   });
 });

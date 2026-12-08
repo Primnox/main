@@ -83,7 +83,18 @@ const useStyles = makeStyles({
   taskList: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
   task: { display: 'flex', gap: tokens.spacingHorizontalS, alignItems: 'flex-start', lineHeight: tokens.lineHeightBase300 },
   taskIcon: { flexShrink: 0, marginTop: '2px', color: tokens.colorNeutralForeground3 },
-  taskDone: { color: tokens.colorNeutralForeground3, textDecoration: 'line-through' },
+  /* The strike draws across as a task finishes (a 1px line grown from the left). */
+  taskText: {
+    backgroundImage: 'linear-gradient(currentColor, currentColor)',
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: '0 55%',
+    backgroundSize: '0% 1px',
+    transitionProperty: 'background-size, color',
+    transitionDuration: '420ms',
+    transitionTimingFunction: 'var(--pnx-ease-out)',
+    '@media (prefers-reduced-motion: reduce)': { transitionDuration: '0ms' },
+  },
+  taskDone: { color: tokens.colorNeutralForeground3, backgroundSize: '100% 1px' },
   taskDoneIcon: { color: tokens.colorPaletteGreenForeground1 },
   taskActive: { fontWeight: tokens.fontWeightSemibold },
   taskActiveIcon: { color: tokens.colorBrandForeground1 },
@@ -187,7 +198,9 @@ const useStyles = makeStyles({
 
 /* ── The task list ───────────────────────────────────────────────────────── */
 
-export type Task = { text: string; status: 'done' | 'active' | 'todo' };
+/** A step of the task list. `activeForm` is how it reads while it runs
+ *  ("Running the tests"), when the model gave one. */
+export type Task = { text: string; status: 'done' | 'active' | 'todo'; activeForm?: string };
 const MARKS: Record<string, Task['status']> = { x: 'done', '~': 'active', '>': 'active', ' ': 'todo', '': 'todo' };
 
 /* The same reading as coding/tools.py::parse_steps. */
@@ -204,8 +217,12 @@ export function parseSteps(raw: unknown): Task[] {
       .map((it): Task | null =>
         typeof it === 'string'
           ? { text: it, status: 'todo' }
-          : it && typeof it === 'object' && (it.text || it.step)
-            ? { text: String(it.text ?? it.step), status: (({ completed: 'done', in_progress: 'active' }) as Record<string, Task['status']>)[it.status] ?? (['done', 'active'].includes(it.status) ? it.status : 'todo') }
+          : it && typeof it === 'object' && (it.text || it.step || it.content)
+            ? {
+                text: String(it.text ?? it.step ?? it.content),
+                status: (({ completed: 'done', in_progress: 'active' }) as Record<string, Task['status']>)[it.status] ?? (['done', 'active'].includes(it.status) ? it.status : 'todo'),
+                ...(it.activeForm || it.active_form ? { activeForm: String(it.activeForm ?? it.active_form) } : {}),
+              }
             : null,
       )
       .filter((t): t is Task => !!t);
@@ -246,14 +263,16 @@ export function TaskIcon({ status, className }: { status: Task['status']; classN
   return <Circle16Regular className={mergeClasses(s.taskIcon, className)} />;
 }
 
-export function TaskList({ tasks }: { tasks: Task[] }) {
+/** `animate`: a list that changes as you watch (the live one), where a
+ *  finished task's check pops in. Elsewhere it is still. */
+export function TaskList({ tasks, animate = false }: { tasks: Task[]; animate?: boolean }) {
   const s = useStyles();
   return (
     <ol className={s.taskList}>
       {tasks.map((t, i) => (
         <li key={i} className={s.task}>
-          <TaskIcon status={t.status} />
-          <Body1 className={mergeClasses(t.status === 'done' && s.taskDone, t.status === 'active' && s.taskActive)}>{t.text}</Body1>
+          <TaskIcon key={animate ? t.status : undefined} status={t.status} className={animate && t.status !== 'todo' ? 'pnx-pop' : undefined} />
+          <Body1 className={mergeClasses(s.taskText, t.status === 'done' && s.taskDone, t.status === 'active' && s.taskActive)}>{t.text}</Body1>
         </li>
       ))}
     </ol>

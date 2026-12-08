@@ -486,10 +486,14 @@ _spec(name="code_write",
 _spec(name="code_run",
       description="Run a PowerShell command in the project folder on the user's computer (tests, "
                   "builds, git, package managers). The user approves each command. Output is returned.",
-      parameters={"command": {"type": "string", "required": True, "description": "PowerShell command"}},
+      parameters={"command": {"type": "string", "required": True, "description": "PowerShell command"},
+                  "description": {"type": "string", "required": False,
+                                  "description": "What it does, in a few plain words the user reads while it "
+                                                 "runs, e.g. \"Run the parser tests\" or \"Install the packages\""}},
       handler=_run, danger=HIGH, always_ask=True, precheck=_run_precheck,
       preview=lambda a, ctx: a.get("command") or "",
-      prompt=lambda a: "Run this command in the project folder")
+      prompt=lambda a: (f"Run this command in the project folder: {str(a['description']).strip().rstrip('.')}"
+                        if str(a.get("description") or "").strip() else "Run this command in the project folder"))
 
 
 # ── The built-in browser ─────────────────────────────────────────────────────
@@ -744,7 +748,13 @@ def prompt_block(folder: Path, mode: "str | None" = None) -> str:
         "Do not tell the user to open a browser themselves, and do not try to launch one with "
         "code_run.\n"
         "- For work with three or more steps, keep a task list with code_plan and update it "
-        "as each step finishes.\n"
+        "as each step finishes. Mark exactly one step [~] while you work on it; the user sees "
+        "it as what you are doing now.\n"
+        "- Before a batch of steps, say in one short sentence what you are about to do and why "
+        "(\"The test fails on an empty list, so I'm checking the parser.\"). One line, not one "
+        "per call; no filler.\n"
+        "- Give every code_run a description: a few plain words on what it does (\"Run the "
+        "parser tests\"), shown to the user while it runs.\n"
         "- When you are done, say briefly what you changed and what you ran, with the result. "
         "Do not paste whole files back."
     ) + _mode_block(mode) + extra
