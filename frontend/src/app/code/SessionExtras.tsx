@@ -158,7 +158,6 @@ const useStyles = makeStyles({
   badge: {
     display: 'inline-flex',
     alignItems: 'center',
-    gap: '5px',
     flex: 'none',
     height: '20px',
     padding: '0 8px',
@@ -170,7 +169,6 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorPaletteGreenBackground1,
     border: `${tokens.strokeWidthThin} solid ${tokens.colorPaletteGreenBorder1}`,
   },
-  badgeDot: { width: '5px', height: '5px', borderRadius: '50%', backgroundColor: 'currentColor', boxShadow: '0 0 6px currentColor' },
   frameWrap: { flex: 1, minHeight: 0, position: 'relative', backgroundColor: '#fff' },
   frame: { position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' },
   frameHidden: { visibility: 'hidden' },
@@ -187,7 +185,6 @@ const useStyles = makeStyles({
     textAlign: 'center',
     overflowY: 'auto',
     backgroundColor: tokens.colorNeutralBackground2,
-    backgroundImage: `radial-gradient(ellipse at 50% 30%, color-mix(in srgb, ${tokens.colorBrandBackground} 8%, transparent), transparent 60%)`,
     color: tokens.colorNeutralForeground3,
   },
   tile: {
@@ -197,10 +194,9 @@ const useStyles = makeStyles({
     display: 'grid',
     placeItems: 'center',
     fontSize: '32px',
-    color: tokens.colorBrandForeground1,
-    background: `radial-gradient(circle at 30% 20%, color-mix(in srgb, ${tokens.colorBrandBackground} 26%, ${tokens.colorNeutralBackground1}), ${tokens.colorNeutralBackground1} 70%)`,
-    border: `${tokens.strokeWidthThin} solid color-mix(in srgb, ${tokens.colorBrandStroke1} 35%, transparent)`,
-    boxShadow: `0 0 44px -10px color-mix(in srgb, ${tokens.colorBrandBackground} 55%, transparent)`,
+    color: tokens.colorNeutralForeground2,
+    backgroundColor: tokens.colorNeutralBackground1,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
   },
   blankText: { display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center' },
   blankTitle: { color: tokens.colorNeutralForeground1 },
@@ -584,7 +580,6 @@ export function BrowserPane({
           />
           {local && (
             <span className={mergeClasses('pnx-pop', s.badge)} title="Served from this machine">
-              <span className={s.badgeDot} aria-hidden="true" />
               Local
             </span>
           )}

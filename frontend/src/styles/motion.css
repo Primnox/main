@@ -182,7 +182,6 @@
   left: 0;
   width: 45%;
   background: linear-gradient(90deg, transparent, var(--pnx-main, #8e95e1), var(--pnx-light, #c2c4ef));
-  box-shadow: 0 0 10px var(--pnx-main, #8e95e1);
   animation: pnx-load 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 @keyframes pnx-load {
