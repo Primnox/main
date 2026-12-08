@@ -1311,6 +1311,9 @@ export const api = {
     postJson(`${API}/code/sessions/${id}/git/push`),
   codePr: (id: string, title: string, body: string, draft = false): Promise<{ ok: boolean; url: string; output: string }> =>
     postJson(`${API}/code/sessions/${id}/git/pr`, { title, body, draft }),
+  /* The project's own slash commands (.claude/commands, skills). */
+  codeCommands: (id: string): Promise<{ commands: import('../app/code/customCommands').ProjectCommand[] }> =>
+    fetch(`${API}/code/sessions/${id}/commands`).then(json),
   /* Commands this session runs without asking ("Always allow"). */
   codeRules: (id: string): Promise<{ rules: string[] }> => fetch(`${API}/code/sessions/${id}/rules`).then(json),
   deleteCodeRule: (id: string, prefix: string): Promise<{ rules: string[] }> =>

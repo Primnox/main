@@ -28,6 +28,7 @@ import {
   TaskListSquareLtr16Regular,
 } from '@fluentui/react-icons';
 import { api, type CodeEffort, type CodeMode } from '../../lib/crs';
+import { expandCommand } from './customCommands';
 import { codeError } from './errors';
 
 /* The Code tab's composer: the message, what is attached to it, the session's
@@ -63,7 +64,7 @@ export const nextMode = (m: CodeMode): CodeMode => MODES[(MODES.findIndex((x) =>
 
 /* What "/" offers. A `prompt` command sends that text (plus whatever follows
    the command); an `action` command is the parent's to carry out. */
-export type SlashCommand = { name: string; hint: string; prompt?: string; mode?: CodeMode; action?: string };
+export type SlashCommand = { name: string; hint: string; prompt?: string; mode?: CodeMode; action?: string; template?: string; source?: string };
 export const COMMANDS: SlashCommand[] = [
   { name: 'plan', hint: 'Switch to plan mode: look first, propose a plan', mode: 'plan' },
   { name: 'auto', hint: 'Edits apply without asking', mode: 'edits' },
@@ -181,6 +182,7 @@ const useStyles = makeStyles({
     textAlign: 'left',
     minWidth: 0,
   },
+  popSource: { color: tokens.colorNeutralForeground4 },
   popHint: { color: tokens.colorNeutralForeground3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 },
 });
 
@@ -272,7 +274,7 @@ function tokenAt(text: string, caret: number): { kind: '@' | '/'; query: string;
   const before = text.slice(0, caret);
   const at = before.match(/(^|\s)@([^\s@]*)$/);
   if (at) return { kind: '@', query: at[2], start: caret - at[2].length - 1 };
-  const slash = before.match(/^\/([a-z]*)$/i);
+  const slash = before.match(/^\/([a-z0-9:_.-]*)$/i);
   if (slash) return { kind: '/', query: slash[1].toLowerCase(), start: 0 };
   return null;
 }
@@ -332,6 +334,33 @@ export function CodeComposer({
   const s = useStyles();
   const ref = useRef<HTMLTextAreaElement>(null);
   const lastEsc = useRef(0);
+  /* The project's own commands, after the built-in ones (which win a name). */
+  const [projectCommands, setProjectCommands] = useState<SlashCommand[]>([]);
+  useEffect(() => {
+    setProjectCommands([]);
+    if (!sessionId) return;
+    let live = true;
+    api
+      .codeCommands(sessionId)
+      .then((r) => {
+        if (!live) return;
+        const taken = new Set(COMMANDS.map((c) => c.name));
+        setProjectCommands(
+          r.commands
+            .filter((c) => !taken.has(c.name))
+            .map((c) => ({
+              name: c.name,
+              hint: `${c.description}${c.argument_hint ? ` ${c.argument_hint}` : ''}`,
+              template: c.body,
+              source: c.source,
+            })),
+        );
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [sessionId]);
   const fileInput = useRef<HTMLInputElement>(null);
   const [caret, setCaret] = useState(0);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -345,8 +374,11 @@ export function CodeComposer({
   const tokenKey = token ? `${token.kind}${token.start}` : null;
   const showFiles = token?.kind === '@' && !!sessionId && dismissed !== tokenKey;
   const commands = useMemo(
-    () => (token?.kind === '/' ? COMMANDS.filter((c) => c.name.startsWith(token.query) && (sessionId || !c.action)) : []),
-    [token?.kind, token?.query, sessionId],
+    () =>
+      token?.kind === '/'
+        ? [...COMMANDS.filter((c) => sessionId || !c.action), ...projectCommands].filter((c) => c.name.toLowerCase().startsWith(token.query))
+        : [],
+    [token?.kind, token?.query, sessionId, projectCommands],
   );
   const showCommands = token?.kind === '/' && commands.length > 0 && dismissed !== tokenKey;
 
@@ -433,13 +465,26 @@ export function CodeComposer({
       onCommand?.(c.action);
       return;
     }
+    if (c.template !== undefined) {
+      onChange('');
+      void submit(expandCommand(c.template, rest));
+      return;
+    }
     if (c.prompt) {
       onChange('');
       void submit(rest ? `${c.prompt}\n\n${rest}` : c.prompt);
     }
   };
 
-  const submit = async (text = value) => {
+  const submit = async (text = value, typed = text === value) => {
+    // "/name args" typed out and sent: a prompt command is filled in here.
+    const m = typed ? /^\/([a-z0-9:_.-]+)(?:\s+([\s\S]*))?$/i.exec(text.trim()) : null;
+    const known = m && [...COMMANDS, ...projectCommands].find((c) => c.name.toLowerCase() === m[1].toLowerCase());
+    if (known && (known.template !== undefined || known.prompt)) {
+      const rest = (m[2] ?? '').trim();
+      onChange('');
+      return submit(known.template !== undefined ? expandCommand(known.template, rest) : rest ? `${known.prompt}\n\n${rest}` : known.prompt!, false);
+    }
     if (!text.trim() && !attachments.length) return;
     if (uploading) {
       setError('Wait for the attachments to finish uploading.');
@@ -552,7 +597,10 @@ export function CodeComposer({
               onClick={() => pick(i)}
             >
               <span className={s.popName}>/{c.name}</span>
-              <span className={s.popHint}>{c.hint}</span>
+              <span className={s.popHint} title={c.source}>
+                {c.hint}
+                {c.source && <span className={s.popSource}> · {c.source.startsWith('.claude/skills') || c.source.startsWith('.primnox/skills') ? 'skill' : 'project'}</span>}
+              </span>
             </button>
           ))}
         </div>

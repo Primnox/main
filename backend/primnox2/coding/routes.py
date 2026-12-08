@@ -206,6 +206,14 @@ async def update_code_session(conversation_id: str, request: Request) -> dict:
             "effort": sessions.effort_for(conversation_id)}
 
 
+@router.get("/code/sessions/{conversation_id}/commands")
+async def session_commands(conversation_id: str) -> dict:
+    """The project's own slash commands (.claude/commands, skills; see coding/commands.py)."""
+    from . import commands as _commands
+    folder = _session_folder(conversation_id)
+    return {"commands": await run_in_threadpool(_commands.project_commands, folder)}
+
+
 @router.get("/code/sessions/{conversation_id}/files")
 async def session_files(conversation_id: str, q: str = "", limit: int = 50) -> dict:
     """Files in the folder matching `q`, for quick open and @-mentions."""
