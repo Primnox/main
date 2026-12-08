@@ -1162,6 +1162,15 @@ function Session({
       } else if (e.shiftKey && k === 'b') {
         e.preventDefault();
         paneKeys.current.browser();
+      } else if (e.shiftKey && (k === 'm' || k === 'i' || k === 'e')) {
+        // The composer's menus, as in Claude Code: mode, model, effort.
+        const label = k === 'm' ? 'Mode: ' : k === 'i' ? 'Model: ' : 'Effort: ';
+        const button = shellRef.current?.querySelector<HTMLElement>(`[aria-label^="${label}"]:not([disabled])`);
+        if (button) {
+          e.preventDefault();
+          button.click();
+          button.focus();
+        }
       } else if (e.key === '\\' && !e.shiftKey) {
         e.preventDefault();
         paneKeys.current.closePanes();

@@ -661,6 +661,11 @@ export function BranchMenu({
             <MenuItem icon={<Add16Regular />} onClick={() => setCreating(true)}>
               New branch…
             </MenuItem>
+            {status.branch && (
+              <MenuItem icon={<Copy16Regular />} onClick={() => void navigator.clipboard.writeText(status.branch ?? '').catch(() => undefined)}>
+                Copy branch name
+              </MenuItem>
+            )}
             <MenuDivider />
             <MenuGroup>
               <MenuGroupHeader>Switch branch</MenuGroupHeader>
