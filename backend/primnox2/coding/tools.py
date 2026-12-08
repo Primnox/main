@@ -506,6 +506,25 @@ def _check(args: dict, ctx: ToolContext) -> dict:
     return out
 
 
+@_guard
+def _agent(args: dict, ctx: ToolContext) -> dict:
+    """Helpers that look through the project and report back (agents.py)."""
+    from . import agents
+    root = _root(ctx)
+    tasks = args.get("tasks")
+    if isinstance(tasks, str):
+        tasks = [tasks]
+    tasks = [str(t) for t in (tasks or []) if str(t).strip()]
+    if not tasks:
+        raise Refused("Give tasks: one to three self-contained questions about the project.")
+    if len(tasks) > agents.MAX_TASKS:
+        raise Refused(f"At most {agents.MAX_TASKS} helpers at once; group the questions.")
+    found = agents.run(tasks, str(root), ctx)
+    n = len(found)
+    return _result("success", f"{n} helper{'s' if n > 1 else ''} reported back", agents.as_text(found),
+                   helpers=[{"task": t, "report": r} for t, r in found])
+
+
 def _run_precheck(args: dict, ctx: ToolContext) -> str | None:
     try:
         _root(ctx)
@@ -583,6 +602,17 @@ _spec(name="code_run",
                          if a.get("background") else "Run this command in the project folder")
                         + (f": {str(a['description']).strip().rstrip('.')}"
                            if str(a.get("description") or "").strip() else "")))
+
+_spec(name="code_agent",
+      description="Hand one to three self-contained questions about the project to helpers that search "
+                  "and read on their own, at the same time, and report back with file:line evidence. Use "
+                  "it for broad looks (\"how does a request get authenticated?\", \"every place that "
+                  "writes the cache\") so your own context stays on the task; for one file you know, "
+                  "just read it. Helpers only look: they cannot change files or run commands. Each "
+                  "question must make sense alone, since helpers do not see this conversation.",
+      parameters={"tasks": {"type": "array", "required": True,
+                            "description": "One to three questions, each complete on its own"}},
+      handler=_agent, danger=LOW)
 
 _spec(name="code_check",
       description="Run the project's own check (lint, typecheck or tests) that the user set for this "
@@ -882,6 +912,9 @@ def prompt_block(folder: Path, mode: "str | None" = None) -> str:
         "- Before a batch of steps, say in one short sentence what you are about to do and why "
         "(\"The test fails on an empty list, so I'm checking the parser.\"). One line, not one "
         "per call; no filler.\n"
+        "- For a broad look around the project (where something is handled, every caller of "
+        "something), send code_agent with up to three questions at once instead of reading "
+        "file after file yourself.\n"
         "- Start dev servers and watchers with code_run background: true, never in the "
         "foreground (they never end). Stop them with code_stop when you are done with them.\n"
         "- Give every code_run a description: a few plain words on what it does (\"Run the "

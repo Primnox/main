@@ -57,6 +57,10 @@ function toolPhrase(t: ToolItem): string | null {
       return a.path ? `Writing ${a.path}` : 'Writing';
     case 'code_check':
       return 'Checking the project';
+    case 'code_agent': {
+      const tasks = Array.isArray(a.tasks) ? a.tasks : a.tasks ? [a.tasks] : [];
+      return tasks.length > 1 ? `Sending ${tasks.length} helpers to look around` : `Sending a helper: ${clip(String(tasks[0] ?? ''), 50)}`;
+    }
     case 'code_output':
       return `Checking on ${a.id ?? 'a command'}`;
     case 'code_stop':
@@ -82,7 +86,7 @@ export function nowDoing(items: Item[]): string | null {
 }
 
 /** Which animated icon (StepGlyph) a running step shows. */
-export function stepKind(name: string): 'read' | 'search' | 'list' | 'edit' | 'run' | 'browse' | 'plan' | 'think' {
+export function stepKind(name: string): 'read' | 'search' | 'list' | 'edit' | 'run' | 'browse' | 'plan' | 'think' | 'agents' {
   switch (name) {
     case 'code_read':
       return 'read';
@@ -103,6 +107,8 @@ export function stepKind(name: string): 'read' | 'search' | 'list' | 'edit' | 'r
       return 'browse';
     case 'code_plan':
       return 'plan';
+    case 'code_agent':
+      return 'agents';
     default:
       return 'think';
   }

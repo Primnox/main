@@ -52,6 +52,7 @@ const T: Record<string, Info> = {
   code_edit: { area: 'Code', label: 'Edit a project file', about: 'Changes part of a file in the project.' },
   code_write: { area: 'Code', label: 'Write a project file', about: 'Creates a file in the project, or replaces one.' },
   code_run: { area: 'Code', label: 'Run a command', about: 'Runs a command in the project folder: tests, builds, git. Dev servers keep running in the background.' },
+  code_agent: { area: 'Code', label: 'Send helpers to look around', about: 'Up to three read-only helpers search and read the project at once and report back, so the main work keeps a clear head.' },
   code_check: { area: 'Code', label: 'Check the project', about: "Runs the check you set for the folder (lint, types or tests) after it changes files, and fixes what it reports." },
   code_output: { area: 'Code', label: 'Check a background command', about: 'Reads what a dev server or watcher printed since it last looked.' },
   code_stop: { area: 'Code', label: 'Stop a background command', about: 'Stops a dev server or watcher it started.' },

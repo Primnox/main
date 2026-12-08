@@ -65,6 +65,7 @@ import {
   Copy16Regular,
   ArrowMinimize16Regular,
   ShieldCheckmark16Regular,
+  PeopleTeam16Regular,
   Open16Regular,
   WindowConsole20Regular,
   ArrowDownRegular,
@@ -2214,6 +2215,14 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
         target: String(a.description ?? '').trim().replace(/\.$/, '') || a.command || '',
         icon: <WindowConsole20Regular style={{ width: 16, height: 16 }} />,
       };
+    case 'code_agent': {
+      const tasks: string[] = Array.isArray(a.tasks) ? a.tasks.map(String) : a.tasks ? [String(a.tasks)] : [];
+      return {
+        verb: tasks.length > 1 ? `${tasks.length} helpers` : 'Helper',
+        target: tasks.length > 1 ? tasks.join(' · ') : (tasks[0] ?? ''),
+        icon: <PeopleTeam16Regular />,
+      };
+    }
     case 'code_check':
       // The summary beside it already says "failed (exit 1) · npm run lint".
       return { verb: 'Check the project', target: '', icon: <ShieldCheckmark16Regular /> };
@@ -2313,7 +2322,11 @@ function ToolStep({
       <span className={styles.stepIcon}>{status}</span>
       <span className={styles.stepIcon}>{icon}</span>
       {verb && <span className={styles.verb}>{verb}</span>}
-      <span className={styles.target} title={described ? String(item.args?.command ?? '') : target} style={described ? { fontFamily: 'inherit' } : undefined}>
+      <span
+        className={styles.target}
+        title={described ? String(item.args?.command ?? '') : target}
+        style={described || item.name === 'code_agent' ? { fontFamily: 'inherit' } : undefined}
+      >
         {target}
       </span>
       <span className={styles.summary}>

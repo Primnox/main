@@ -102,6 +102,13 @@
   100% { stroke-dashoffset: 0; opacity: 0; }
 }
 
+/* agents: helpers circling the centre, which pulses as they report in */
+.pnx-sg-agents .sg-core { fill: var(--sg-1); transform-box: fill-box; transform-origin: center; animation: sg-breathe 1.4s var(--sg-out) infinite; }
+.pnx-sg-agents .sg-ring { stroke: var(--sg-1); stroke-width: 1; opacity: 0.35; stroke-dasharray: 2 2.4; }
+.pnx-sg-agents .sg-sats { transform-origin: 8px 8px; animation: sg-spin 2.4s linear infinite; }
+.pnx-sg-agents .sg-sat { fill: var(--sg-2); }
+@keyframes sg-spin { to { transform: rotate(360deg); } }
+
 /* think: four dots breathe in turn round the square */
 .pnx-sg-think .sg-dot { fill: var(--sg-1); transform-box: fill-box; transform-origin: center; animation: sg-breathe 1.2s var(--sg-out) infinite; }
 .pnx-sg-think .sg-dot1 { animation-delay: 0.15s; }

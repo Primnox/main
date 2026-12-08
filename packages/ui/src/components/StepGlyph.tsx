@@ -7,7 +7,7 @@ import './step-glyph.css';
  * the words beside them are what is announced. All still under reduced motion
  * (step-glyph.css, last block). */
 
-export type StepKind = 'read' | 'search' | 'list' | 'edit' | 'run' | 'browse' | 'plan' | 'think';
+export type StepKind = 'read' | 'search' | 'list' | 'edit' | 'run' | 'browse' | 'plan' | 'think' | 'agents';
 
 const S = { width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true, focusable: false } as const;
 
@@ -82,6 +82,19 @@ export function StepGlyph({ kind, className }: { kind: StepKind; className?: str
               <path className="sg-line" d={`M7.25 ${y}h7`} />
             </g>
           ))}
+        </svg>
+      );
+    case 'agents':
+      // Helpers out looking: three small satellites circling a centre.
+      return (
+        <svg {...S} className={cls}>
+          <circle className="sg-core" cx="8" cy="8" r="2.1" />
+          <circle className="sg-ring" cx="8" cy="8" r="5.6" />
+          <g className="sg-sats">
+            <circle className="sg-sat" cx="8" cy="2.4" r="1.45" />
+            <circle className="sg-sat" cx="12.85" cy="10.8" r="1.45" />
+            <circle className="sg-sat" cx="3.15" cy="10.8" r="1.45" />
+          </g>
         </svg>
       );
     case 'think':

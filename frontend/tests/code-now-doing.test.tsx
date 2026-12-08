@@ -34,6 +34,9 @@ describe('what Code says it is doing', () => {
     expect(stepKind('code_write')).toBe('edit');
     expect(stepKind('code_run')).toBe('run');
     expect(stepKind('something_else')).toBe('think');
+    expect(stepKind('code_agent')).toBe('agents');
+    expect(nowDoing([tool('code_agent', { tasks: ['Where is auth?', 'Who writes the cache?'] })])).toBe('Sending 2 helpers to look around');
+    expect(nowDoing([tool('code_agent', { tasks: ['Where is auth?'] })])).toBe('Sending a helper: Where is auth?');
     expect(runningKind([tool('code_search', { pattern: 'x' })])).toBe('search');
     expect(runningKind([tool('code_search', { pattern: 'x' }, 'success')])).toBeNull();
   });
@@ -48,14 +51,16 @@ describe('what Code says it is doing', () => {
     const { container } = render(
       <>
         <StepGlyph kind="run" />
+        <StepGlyph kind="agents" />
         <StepDone className="pnx-sg-still" />
         <StepFailed />
       </>,
     );
     const svgs = container.querySelectorAll('svg');
-    expect(svgs).toHaveLength(3);
+    expect(svgs).toHaveLength(4);
     svgs.forEach((s) => expect(s.getAttribute('aria-hidden')).toBe('true'));
     expect(svgs[0].classList.contains('pnx-sg-run')).toBe(true);
-    expect(svgs[1].classList.contains('pnx-sg-still')).toBe(true);
+    expect(svgs[1].classList.contains('pnx-sg-agents')).toBe(true);
+    expect(svgs[2].classList.contains('pnx-sg-still')).toBe(true);
   });
 });

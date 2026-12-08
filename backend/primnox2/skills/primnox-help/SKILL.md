@@ -34,6 +34,9 @@ then ask. It reads, edits and runs commands in that folder.
 - Type `# a line` in the box and press Enter to add that line to the
   project's instructions file (PRIMNOX.md, or the CLAUDE.md/AGENTS.md it
   already has) instead of sending it.
+- Helpers: for a broad look around the project it can send up to three
+  read-only helpers at once; each searches and reads on its own and reports
+  back, and their steps show in the "helpers" row.
 - Dev servers and watchers run in the background: they show above the box
   with their address (opens in the Browser pane), how long they've run, the
   last lines of output and Stop. Deleting the session or closing Primnox
