@@ -596,25 +596,114 @@ _spec(name="code_plan",
       handler=_plan, danger=LOW)
 
 
-INSTRUCTION_FILES = ("PRIMNOX.md", "CLAUDE.md", "AGENTS.md")
-MAX_INSTRUCTIONS_CHARS = 8000
+INSTRUCTION_FILES = ("PRIMNOX.md", "CLAUDE.md", ".claude/CLAUDE.md", "AGENTS.md")
+LOCAL_FILES = ("PRIMNOX.local.md", "CLAUDE.local.md")
+RULES_DIRS = (".primnox/rules", ".claude/rules")
+MAX_INSTRUCTIONS_CHARS = 16000
+MAX_IMPORT_DEPTH = 4
+
+_COMMENT = re.compile(r"<!--.*?-->", re.S)
+_FENCE = re.compile(r"```.*?```", re.S)
+_IMPORT = re.compile(r"(?<![\w`])@((?:[^\s`\\]|\\ )+)")
+
+
+def _read_md(path: Path) -> str:
+    try:
+        return _COMMENT.sub("", path.read_text(encoding="utf-8", errors="replace")).strip()
+    except OSError:
+        return ""
+
+
+def _with_imports(text: str, at: Path, root: Path, seen: set, depth: int = 0) -> str:
+    """The text with each "@path" it names (outside code) followed by that
+    file's own text, as Claude Code's CLAUDE.md imports work: relative to the
+    file that names it, up to four hops, only inside the project folder."""
+    if depth >= MAX_IMPORT_DEPTH:
+        return text
+    plain = _FENCE.sub("", text)
+    plain = re.sub(r"`[^`]*`", "", plain)
+    extra = []
+    for m in _IMPORT.finditer(plain):
+        rel = m.group(1).replace("\\ ", " ").rstrip(".,;:)")
+        target = (at.parent / rel).resolve() if not rel.startswith("~") else Path(rel).expanduser().resolve()
+        try:
+            target.relative_to(root)
+        except ValueError:
+            continue  # outside the project: not read
+        if target in seen or not target.is_file():
+            continue
+        seen.add(target)
+        body = _read_md(target)
+        if body:
+            extra.append(f"\n\n<!-- from {_rel(root, target)} -->\n" + _with_imports(body, target, root, seen, depth + 1))
+    return text + "".join(extra)
+
+
+def _strip_front_matter(text: str) -> tuple[str, str | None]:
+    """(body, the rule's paths line if it has one)."""
+    if not text.startswith("---"):
+        return text, None
+    end = text.find("\n---", 3)
+    if end < 0:
+        return text, None
+    head, body = text[3:end], text[end + 4:].lstrip("\n")
+    m = re.search(r"^paths:\s*(.+(?:\n\s+-.+)*)", head, re.M)
+    paths = None
+    if m:
+        paths = ", ".join(p.strip(" -\"'[]") for p in re.split(r"[,\n]", m.group(1)) if p.strip(" -\"'[]"))
+    return body, paths
+
+
+def project_instructions_all(folder: Path) -> list[tuple[str, str]]:
+    """Every instructions file the project has, as (relative name, text), in
+    the order Claude Code reads them: the main file (PRIMNOX.md, else
+    CLAUDE.md, .claude/CLAUDE.md, else AGENTS.md), the personal *.local.md,
+    then each rule under .primnox/rules or .claude/rules. "@path" imports are
+    followed; HTML comments are dropped."""
+    root = folder.resolve()
+    out: list[tuple[str, str]] = []
+    seen: set = set()
+    for name in INSTRUCTION_FILES:
+        path = root / name
+        if path.is_file():
+            text = _read_md(path)
+            if text:
+                seen.add(path.resolve())
+                out.append((name, _with_imports(text, path, root, seen)))
+                break
+    for name in LOCAL_FILES:
+        path = root / name
+        if path.is_file() and (text := _read_md(path)):
+            seen.add(path.resolve())
+            out.append((name, _with_imports(text, path, root, seen)))
+    for d in RULES_DIRS:
+        base = root / d
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*.md")):
+            body, paths = _strip_front_matter(_read_md(path))
+            if not body:
+                continue
+            if paths:
+                body = f"(Applies when working on files matching: {paths})\n{body}"
+            out.append((_rel(root, path), _with_imports(body, path, root, seen)))
+    return out
 
 
 def project_instructions(folder: Path) -> "tuple[str, str] | None":
-    """(file name, text) of the folder's own instructions for an assistant:
-    the first of PRIMNOX.md, CLAUDE.md, AGENTS.md at its root that has any."""
-    for name in INSTRUCTION_FILES:
-        path = folder / name
-        try:
-            if path.is_file():
-                text = path.read_text(encoding="utf-8", errors="replace").strip()
-                if text:
-                    if len(text) > MAX_INSTRUCTIONS_CHARS:
-                        text = text[:MAX_INSTRUCTIONS_CHARS] + "\n… (cut here)"
-                    return name, text
-        except OSError:
-            continue
-    return None
+    """(names, text) of all the project's instructions together, cut to
+    MAX_INSTRUCTIONS_CHARS; None when it has none."""
+    found = project_instructions_all(folder)
+    if not found:
+        return None
+    if len(found) == 1:
+        name, text = found[0]
+    else:
+        name = found[0][0] + (f" and {len(found) - 1} more" if len(found) > 1 else "")
+        text = "\n\n".join(f"<!-- {n} -->\n{t}" for n, t in found)
+    if len(text) > MAX_INSTRUCTIONS_CHARS:
+        text = text[:MAX_INSTRUCTIONS_CHARS] + "\n… (cut here)"
+    return name, text
 
 
 def _mode_block(mode: "str | None") -> str:
@@ -634,7 +723,7 @@ def _mode_block(mode: "str | None") -> str:
 def prompt_block(folder: Path, mode: "str | None" = None) -> str:
     """What a code session adds to the system prompt (tools/runtime.py)."""
     found = project_instructions(folder)
-    extra = (f"\n\nThe project's own instructions, from {found[0]} at its root. Follow them:\n"
+    extra = (f"\n\nThe project's own instructions, from {found[0]}. Follow them:\n"
              f"<project-instructions>\n{found[1]}\n</project-instructions>") if found else ""
     return (
         "\n\nThis is a Code session. You are working in the user's project folder:\n"

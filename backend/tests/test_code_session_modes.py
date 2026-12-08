@@ -303,3 +303,41 @@ def test_the_list_says_which_sessions_are_working_or_waiting(folder):
                          ("failed", "failed"), ("completed", None), ("cancelled", None)]:
         _set_status(tid, status)
         assert listed()["activity"] == want, status
+
+
+def test_instructions_follow_claude_code_layout(folder):
+    """Main file, then the personal *.local.md, then rules; @imports followed
+    inside the project only; comments dropped."""
+    (folder / "CLAUDE.md").write_text("Main rule.\nSee @docs/style.md and `@not/this.md`.\n<!-- hidden note -->", encoding="utf-8")
+    (folder / "AGENTS.md").write_text("Agents file, unused when CLAUDE.md exists.", encoding="utf-8")
+    (folder / "docs").mkdir()
+    (folder / "docs" / "style.md").write_text("Use tabs. Also @deeper.md", encoding="utf-8")
+    (folder / "docs" / "deeper.md").write_text("Deeper rule.", encoding="utf-8")
+    (folder / "not").mkdir()
+    (folder / "not" / "this.md").write_text("SHOULD NOT LOAD", encoding="utf-8")
+    (folder / "CLAUDE.local.md").write_text("My own note.", encoding="utf-8")
+    rules = folder / ".claude" / "rules"
+    rules.mkdir(parents=True)
+    (rules / "api.md").write_text("---\npaths: src/api/**\n---\nValidate inputs.", encoding="utf-8")
+    name, text = code_tools.project_instructions(folder)
+    assert name == "CLAUDE.md and 2 more"
+    for want in ("Main rule.", "Use tabs.", "Deeper rule.", "My own note.", "Validate inputs.", "src/api/**"):
+        assert want in text
+    assert "hidden note" not in text and "SHOULD NOT LOAD" not in text and "Agents file" not in text
+    assert text.index("Main rule.") < text.index("My own note.") < text.index("Validate inputs.")
+
+
+def test_imports_never_leave_the_project(folder, tmp_path_factory):
+    outside = tmp_path_factory.mktemp("elsewhere") / "secret.md"
+    outside.write_text("SECRET", encoding="utf-8")
+    (folder / "CLAUDE.md").write_text(f"Rule. @{outside} and @../secret.md", encoding="utf-8")
+    name, text = code_tools.project_instructions(folder)
+    assert "Rule." in text and "SECRET" not in text
+
+
+def test_imports_stop_after_four_hops_and_loops_end(folder):
+    for i in range(6):
+        (folder / f"f{i}.md").write_text(f"level {i} @f{i + 1}.md @f0.md", encoding="utf-8")
+    (folder / "CLAUDE.md").write_text("start @f0.md", encoding="utf-8")
+    _, text = code_tools.project_instructions(folder)
+    assert "level 3" in text and "level 4" not in text
