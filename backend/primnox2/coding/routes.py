@@ -34,6 +34,13 @@ async def list_code_sessions() -> dict:
             "projects": projects, "editors": await run_in_threadpool(project.editors)}
 
 
+@router.get("/code/sessions/search")
+async def search_code_sessions(q: str = "", limit: int = 20, folder: str | None = None) -> dict:
+    """Sessions whose requests or replies mention every word of q."""
+    from . import history
+    return {"results": await run_in_threadpool(history.search, q, limit, folder)}
+
+
 @router.post("/code/sessions")
 async def create_code_session(request: Request) -> dict:
     try:
@@ -317,6 +324,14 @@ async def revoke_session_hooks(conversation_id: str) -> dict:
     folder = _session_folder(conversation_id)
     await run_in_threadpool(hooks.revoke, folder)
     return await run_in_threadpool(hooks.summary, folder)
+
+
+@router.get("/code/sessions/{conversation_id}/usage")
+async def session_usage(conversation_id: str) -> dict:
+    """What the session has cost so far: tokens, model and tool calls, models."""
+    from . import history
+    _session_folder(conversation_id)
+    return await run_in_threadpool(history.usage, conversation_id)
 
 
 @router.get("/code/plugins")

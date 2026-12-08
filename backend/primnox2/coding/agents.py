@@ -39,7 +39,7 @@ from ..kernel.events import bus
 from ..models import gateway
 from ..tools.registry import ToolContext, get
 
-TOOLS = ("code_list", "code_search", "code_read")
+TOOLS = ("code_map", "code_list", "code_search", "code_read")
 # What a named agent may be given beyond looking. Each goes through
 # tools/runtime.execute: rules, hooks, plan mode and the approval card.
 ACTING = ("code_edit", "code_write", "code_run", "code_browser")
@@ -60,6 +60,9 @@ class Agent:
     prompt: str = ""
     source: str = ""
     unknown_tools: list[str] = field(default_factory=list)
+    # A saved model profile to try first (Settings › Models). A name that is
+    # not one, such as Claude Code's "sonnet" or "inherit", means the session's.
+    model: str | None = None
 
     @property
     def acts(self) -> bool:
@@ -124,6 +127,17 @@ def _agent_tools(raw) -> tuple[tuple[str, ...], list[str]]:
     return tuple(out) or TOOLS, unknown
 
 
+def helper_model() -> str | None:
+    """The model profile plain helpers use, from the person's code_settings.json
+    ("helperModel"), or None for the session's own."""
+    try:
+        from .hooks import _read, _user_file
+        value = _read(_user_file()).get("helperModel")
+    except Exception:                                               # noqa: BLE001
+        return None
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
 def _user_agents_dir() -> Path | None:
     try:
         from .. import paths
@@ -162,9 +176,11 @@ def load_agents(folder: Path | str | None) -> dict[str, Agent]:
             name = prefix + name
             tools, unknown = _agent_tools(meta.get("tools"))
             desc = " ".join(str(meta.get("description") or "").split())[:300]
+            model = str(meta.get("model") or "").strip() or None
             found[name] = Agent(name=name, description=desc or f"The {name} agent", tools=tools,
                                 prompt=body.strip()[:20_000], source=f"{label}/{path.name}",
-                                unknown_tools=unknown)
+                                unknown_tools=unknown,
+                                model=None if model in (None, "inherit", "default") else model)
     return found
 
 
@@ -274,12 +290,16 @@ def _one(task: str, folder: str, ctx: ToolContext, no: int, total: int, agent: "
     limit = MAX_STEPS_ACTING if agent and agent.acts else MAX_STEPS
     messages = [{"role": "system", "content": _system(folder, no, total, agent)},
                 {"role": "user", "content": task}]
+    # Which model looks: the agent's own, else the one the person chose for
+    # helpers (a small local model to read, say, while a stronger one edits).
+    profile = (agent.model if agent and agent.model else None) or helper_model()
+    model_kw = {"override_profile": profile} if profile else {}
     for step in range(limit + 1):
         if ctx.should_cancel():
             return "(stopped)"
         if step == limit:
             messages.append({"role": "user", "content": "[helper] No more tool calls. Report what you found now."})
-        reply = "".join(gateway.stream_completion(messages, usage={})).strip()
+        reply = "".join(gateway.stream_completion(messages, usage={}, **model_kw)).strip()
         calls = [] if step == limit else runtime.parse_calls(reply)
         if not calls:
             _say(ctx, f"{tag}Reported back")

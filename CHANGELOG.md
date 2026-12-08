@@ -47,6 +47,15 @@ Code:
 - **Protected files always ask.** Writes to `.git` (any depth), settings and
   agent files, `.mcp.json`, CI workflows, editor tasks and secrets ask every
   time, whatever the mode or rules say.
+- **A map of the project.** `code_map` lists each source file with the
+  classes, functions and types it defines (Python, JS/TS, Go, Rust, Java, C#,
+  Kotlin, Ruby, PHP, Markdown headings), so a small model finds things without
+  reading folder after folder. Helpers use it too.
+- **Find a past session.** Search every Code session's requests and replies,
+  and see what one session cost in tokens, model calls and tool calls.
+- **A model for helpers.** `helperModel` in your `code_settings.json` picks the
+  model profile plain helpers look with (a local model to read, a stronger one
+  to edit); a named agent's `model:` picks its own.
 
 Appearance:
 

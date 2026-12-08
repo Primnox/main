@@ -652,6 +652,30 @@ _spec(name="code_stop",
 
 
 @_guard
+def _map(args: dict, ctx: ToolContext) -> dict:
+    """The project's files with their top-level names (repomap.py)."""
+    from . import repomap
+    root = _root(ctx)
+    sub = str(args.get("path") or "").strip().strip("/\\")
+    if sub:
+        _inside(root, sub)
+    text, n, cut = repomap.build(root, sub, str(args.get("pattern") or "") or None)
+    if not n:
+        return _result("success", "no source files there", "No source files found.")
+    note = ("\n… (cut short: map a sub-folder with path, or narrow it with pattern)" if cut else "")
+    return _result("success", f"{n} file{'s' if n != 1 else ''} mapped", text + note)
+
+
+_spec(name="code_map",
+      description="A map of the project: each source file with the classes, functions and types it defines. "
+                  "Use it first on an unfamiliar project, or to find where something lives, instead of "
+                  "listing and reading folder by folder.",
+      parameters={"path": {"type": "string", "description": "A sub-folder to map (default: the whole project)"},
+                  "pattern": {"type": "string", "description": "Only files matching this glob, e.g. *.py"}},
+      handler=_map, danger=LOW)
+
+
+@_guard
 def _schedule(args: dict, ctx: ToolContext) -> dict:
     """Repeat a prompt in this session, or run it when files change (schedules.py)."""
     from . import schedules
@@ -1006,7 +1030,7 @@ def prompt_block(folder: Path, mode: "str | None" = None) -> str:
         f"  {folder}\n"
         "Work on it with the code_* tools. They act on the real files; the sandbox "
         "(run_python, run_shell) cannot see this folder, so do not use it for project work.\n"
-        "- Look before you change anything: code_list, code_search, code_read.\n"
+        "- Look before you change anything: code_map (where things are), code_list, code_search, code_read.\n"
         "- Change files with code_edit (exact text, enough context to match once) or code_write "
         "for new files.\n"
         "- Run tests, builds and git with code_run (PowerShell, in the project folder). The user "
