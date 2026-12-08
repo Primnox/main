@@ -1968,7 +1968,7 @@ def cmd_memory(args: argparse.Namespace, backend: Backend, con: Console) -> int:
     return EXIT_OK
 
 
-COMMANDS = {"chat", "tui", "terminal", "ask", "code", "status", "doctor", "sessions", "models",
+COMMANDS = {"chat", "tui", "terminal", "ask", "code", "review", "status", "doctor", "sessions", "models",
             "usage", "memory", "tools", "help", "version"}
 
 
@@ -1995,7 +1995,7 @@ def build_parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.Argumen
     main = argparse.ArgumentParser(
         prog="primnox", parents=[common, chat],
         description="Primnox in a terminal: the same assistant, memory, tools and sandbox as the desktop app.",
-        epilog=("commands: chat (default) · ask · code · status · doctor · sessions [list|show|search|export|archive|delete] · "
+        epilog=("commands: chat (default) · ask · code · review · status · doctor · sessions [list|show|search|export|archive|delete] · "
                 "models [set NAME] · usage · memory [QUERY] · tools\n"
                 "examples:\n"
                 "  primnox                                  chat in a new conversation\n"
@@ -2060,7 +2060,106 @@ def build_parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.Argumen
     p.add_argument("--until", metavar="TEXT", help="with --every: stop once a reply contains TEXT")
     p.add_argument("--times", type=int, metavar="N", help="with --every: at most N runs")
     subs["code"] = p
+    p = argparse.ArgumentParser(
+        prog="primnox review", parents=[common, chat],
+        description="Review a change for bugs before it lands. Exits 0 when the review passes, 1 when it "
+                    "finds something that should block the commit.",
+        epilog=("examples:\n"
+                "  primnox review                       the staged changes (what git commit would take)\n"
+                "  primnox review --base main           this branch against main\n"
+                "  primnox review --install-hook        run it before every git commit in this repository\n"
+                "skip it once with: git commit --no-verify"),
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("-d", "--dir", metavar="FOLDER", help="the repository (default: the current folder)")
+    p.add_argument("--base", metavar="BRANCH", help="review the branch against BRANCH instead of the staged changes")
+    p.add_argument("--install-hook", action="store_true", help="add `primnox review` to .git/hooks/pre-commit")
+    subs["review"] = p
     return main, subs
+
+
+MAX_REVIEW_DIFF = 60_000
+REVIEW_PASS = re.compile(r"^\s*VERDICT:\s*PASS\b", re.I | re.M)
+REVIEW_BLOCK = re.compile(r"^\s*VERDICT:\s*BLOCK\b", re.I | re.M)
+HOOK_MARK = "# primnox review"
+
+
+def _git_out(folder: str, *args: str) -> str:
+    done = subprocess.run(["git", "-C", folder, *args], capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
+    if done.returncode != 0:
+        raise LookupError((done.stderr or "git failed").strip().splitlines()[-1])
+    return done.stdout
+
+
+def review_prompt(diff: str, what: str) -> str:
+    cut = ""
+    if len(diff) > MAX_REVIEW_DIFF:
+        diff, cut = diff[:MAX_REVIEW_DIFF], "\n… (the diff was cut here; read the files for the rest)"
+    return (f"Review {what} for bugs before they land. The diff:\n\n```diff\n{diff}{cut}\n```\n\n"
+            "Read the surrounding code where you need to. Report only real problems: bugs, missed cases, "
+            "anything that would break or leak a secret; most serious first, with file:line. Do not change "
+            "anything. End with one last line, exactly `VERDICT: PASS` if nothing should stop this commit, "
+            "or `VERDICT: BLOCK` if something should.")
+
+
+def install_review_hook(folder: str) -> str:
+    """Add `primnox review` to the repository's pre-commit hook (kept if one is there)."""
+    hooks_dir = Path(_git_out(folder, "rev-parse", "--git-path", "hooks").strip())
+    if not hooks_dir.is_absolute():
+        hooks_dir = Path(folder) / hooks_dir
+    hooks_dir.mkdir(parents=True, exist_ok=True)
+    hook = hooks_dir / "pre-commit"
+    old = hook.read_text(encoding="utf-8") if hook.is_file() else "#!/bin/sh\n"
+    if HOOK_MARK in old:
+        return str(hook)
+    line = (f"{HOOK_MARK}: blocks a commit its review says should not land (git commit --no-verify skips it)\n"
+            "primnox review || exit 1\n")
+    hook.write_text(old.rstrip("\n") + "\n" + line, encoding="utf-8")
+    try:
+        hook.chmod(0o755)
+    except OSError:
+        pass
+    return str(hook)
+
+
+def cmd_review(cli: "Cli", backend: "Backend", args: argparse.Namespace, con: Console) -> int:
+    folder = str(Path(args.dir or os.getcwd()).expanduser().resolve())
+    top = _git_out(folder, "rev-parse", "--show-toplevel").strip()
+    if args.install_hook:
+        path = install_review_hook(top)
+        con.print(f"[green]✓[/] {escape(path)} runs `primnox review` before every commit")
+        return EXIT_OK
+    if args.base:
+        diff = _git_out(top, "diff", f"{args.base}...HEAD")
+        what = f"this branch's changes against {args.base}"
+    else:
+        diff = _git_out(top, "diff", "--cached")
+        what = "the staged changes"
+    if not diff.strip():
+        if args.json:
+            print(json.dumps({"ok": True, "verdict": "pass", "text": "Nothing to review."}))
+        else:
+            con.print("[dim]nothing to review[/]")
+        return EXIT_OK
+    args.mode, args.cont, args.session = "plan", False, None
+    conv = _code_session(cli, backend, argparse.Namespace(**{**vars(args), "dir": top}))
+    cli.connect()
+    try:
+        cli.open(conv)
+        r = cli.send(review_prompt(diff, what))
+    finally:
+        cli.close()
+    if r is None or r.status != "completed":
+        if args.json:
+            print(json.dumps({"ok": False, "verdict": None, "status": r.status if r else "not_sent"}))
+        return EXIT_FAIL
+    verdict = "block" if REVIEW_BLOCK.search(r.text or "") else ("pass" if REVIEW_PASS.search(r.text or "") else None)
+    if args.json:
+        print(json.dumps({"ok": verdict == "pass", "verdict": verdict, "text": r.text,
+                          "conversation_id": conv["id"]}, ensure_ascii=False))
+    elif verdict is None:
+        con.print("[yellow]the review gave no verdict; treating it as blocking[/]")
+    return EXIT_OK if verdict == "pass" else EXIT_FAIL
 
 
 def _code_session(cli: "Cli", backend: "Backend", args: argparse.Namespace) -> dict:
@@ -2128,7 +2227,7 @@ def code_loop(cli: "Cli", text: str, every: int, until: str | None, times: int |
 def _first_word(argv: list[str]) -> int | None:
     """Index of the first token that is not an option (or an option's value)."""
     takes_value = {"--url", "-s", "--session", "-m", "--message", "--model", "--history-limit", "--save-dir",
-                   "-d", "--dir", "--mode", "--every", "--until", "--times"}
+                   "-d", "--dir", "--mode", "--every", "--until", "--times", "--base"}
     i = 0
     while i < len(argv):
         tok = argv[i]
@@ -2185,7 +2284,8 @@ def main(argv: list[str] | None = None) -> int:
         if not hasattr(args, name):
             setattr(args, name, default)
 
-    for name, default in (("dir", None), ("mode", None), ("every", None), ("until", None), ("times", None)):
+    for name, default in (("dir", None), ("mode", None), ("every", None), ("until", None), ("times", None),
+                          ("base", None), ("install_hook", False)):
         if not hasattr(args, name):
             setattr(args, name, default)
     words = " ".join(args.words) if command in (None, "ask", "code") else ""
@@ -2245,6 +2345,8 @@ def main(argv: list[str] | None = None) -> int:
                 term.out.print("[dim]no conversations yet[/]")
             return EXIT_OK
 
+        if command == "review":
+            return cmd_review(Cli(args, term), backend, args, con)
         if command == "code":
             if (args.until or args.times) and not args.every:
                 con.print("[red]--until and --times go with --every[/]")

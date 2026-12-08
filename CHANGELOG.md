@@ -56,6 +56,12 @@ Code:
 - **A model for helpers.** `helperModel` in your `code_settings.json` picks the
   model profile plain helpers look with (a local model to read, a stronger one
   to edit); a named agent's `model:` picks its own.
+- **Race models.** One request, two to four model profiles, each in a worktree
+  session of its own. Compare what each changed, keep one (committed and
+  merged into the folder's branch), and the other attempts are removed.
+- **`primnox review`.** Reviews the staged changes (or `--base main`) and
+  exits 1 when the review says the commit should be blocked;
+  `--install-hook` runs it before every `git commit`.
 
 Appearance:
 

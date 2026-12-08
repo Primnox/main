@@ -334,6 +334,56 @@ async def session_usage(conversation_id: str) -> dict:
     return await run_in_threadpool(history.usage, conversation_id)
 
 
+@router.post("/code/race")
+async def start_race(request: Request) -> dict:
+    """{folder, prompt, models: [2-4 model profiles], mode?}: each model gets
+    a worktree session of its own and the same request."""
+    from . import race
+    body = await _body(request)
+    try:
+        return await run_in_threadpool(lambda: race.start(
+            str(body.get("folder") or ""), str(body.get("prompt") or ""), list(body.get("models") or []),
+            str(body.get("mode") or "edits")))
+    except (race.RaceError, sessions.FolderError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/code/race")
+async def list_races(folder: str | None = None) -> dict:
+    from . import race
+    return {"races": await run_in_threadpool(race.list_for, folder)}
+
+
+@router.get("/code/race/{race_id}")
+async def race_status(race_id: str) -> dict:
+    """Each attempt: its state and how much it changed."""
+    from . import race
+    try:
+        return await run_in_threadpool(race.status, race_id)
+    except race.RaceError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.post("/code/race/{race_id}/pick")
+async def pick_race(race_id: str, request: Request) -> dict:
+    from . import race
+    body = await _body(request)
+    try:
+        return await run_in_threadpool(race.pick, race_id, str(body.get("conversation_id") or ""),
+                                       body.get("message") or None)
+    except (race.RaceError, project.GitError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.delete("/code/race/{race_id}")
+async def discard_race(race_id: str) -> dict:
+    from . import race
+    try:
+        return await run_in_threadpool(race.discard, race_id)
+    except race.RaceError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
 @router.get("/code/plugins")
 async def code_plugins() -> dict:
     from . import plugins
