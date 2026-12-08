@@ -9,7 +9,7 @@ import sys
 from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 
-from . import background, project, sessions
+from . import background, checks, project, sessions
 from . import tools as _tools  # noqa: F401 - registers the code_* tools
 
 router = APIRouter()
@@ -240,6 +240,36 @@ async def session_instructions(conversation_id: str) -> dict:
     return {"file": found[0] if found else None, "candidates": list(_tools.INSTRUCTION_FILES),
             "files": [{"name": name, "chars": len(text)} for name, text in every],
             "limit": _tools.MAX_INSTRUCTIONS_CHARS}
+
+
+@router.post("/code/sessions/{conversation_id}/remember")
+async def session_remember(conversation_id: str, request: Request) -> dict:
+    """"# use pnpm, not npm": one line added to the project's instructions file."""
+    folder = _session_folder(conversation_id)
+    body = await _body(request)
+    try:
+        name = await run_in_threadpool(_tools.remember, folder, str(body.get("text") or ""))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {"file": name}
+
+
+@router.get("/code/sessions/{conversation_id}/check")
+async def session_check(conversation_id: str) -> dict:
+    """The command that checks this project after changes, and ones it already has."""
+    folder = _session_folder(conversation_id)
+    return {"command": checks.get(folder), "suggestions": await run_in_threadpool(checks.suggestions, folder)}
+
+
+@router.put("/code/sessions/{conversation_id}/check")
+async def set_session_check(conversation_id: str, request: Request) -> dict:
+    """Set it (for the folder, so every session there uses it); empty turns it off."""
+    folder = _session_folder(conversation_id)
+    body = await _body(request)
+    try:
+        return {"command": checks.set_command(folder, str(body.get("command") or ""))}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 def _git_call(fn, *args, **kw):

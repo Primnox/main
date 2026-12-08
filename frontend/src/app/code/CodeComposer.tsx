@@ -17,6 +17,7 @@ import {
 import { GooSpinner } from '@primnox/ui';
 import {
   Attach20Regular,
+  NotepadEdit16Regular,
   Brain16Regular,
   ChevronDown12Regular,
   Dismiss12Regular,
@@ -106,6 +107,9 @@ export const COMMANDS: SlashCommand[] = [
   { name: 'new', hint: 'New session in this folder', action: 'new' },
 ];
 
+/* "# use pnpm, not npm" (Claude Code's #): one "#", a space, then the line. */
+const REMEMBER = /^#\s+(\S[^\n]*)$/;
+
 const useStyles = makeStyles({
   wrap: { position: 'relative', boxSizing: 'border-box', width: '100%', maxWidth: '840px', margin: '0 auto' },
   composer: {
@@ -140,6 +144,13 @@ const useStyles = makeStyles({
   mode: { color: tokens.colorNeutralForeground2, fontWeight: tokens.fontWeightRegular, minWidth: 0 },
   modePlan: { color: tokens.colorBrandForeground1 },
   modeEdits: { color: tokens.colorPaletteDarkOrangeForeground1 },
+  rememberHint: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    padding: '6px 12px 0',
+    color: 'var(--pnx-light, #c2c4ef)',
+  },
   modeHint: { display: 'block', color: tokens.colorNeutralForeground3, maxWidth: '260px', whiteSpace: 'normal' },
 
   pop: {
@@ -290,6 +301,7 @@ export function CodeComposer({
   lastPrompt,
   onSend,
   onCommand,
+  onRemember,
   running = false,
   onStop,
   onRewind,
@@ -314,6 +326,8 @@ export function CodeComposer({
   /** Resolves false when nothing was sent (attachments are then kept). */
   onSend: (text: string, assetIds: string[]) => Promise<boolean | void> | boolean | void;
   onCommand?: (action: string) => void;
+  /** "# use pnpm": a line for the project's instructions file, not a message. */
+  onRemember?: (text: string) => Promise<unknown> | void;
   running?: boolean;
   onStop?: () => void;
   /** Esc twice in an empty box, as in Claude Code: undo file changes. */
@@ -492,6 +506,12 @@ export function CodeComposer({
       onChange('');
       return submit(known.template !== undefined ? expandCommand(known.template, rest) : rest ? `${known.prompt}\n\n${rest}` : known.prompt!, false);
     }
+    const note = typed && onRemember && !attachments.length ? REMEMBER.exec(text) : null;
+    if (note) {
+      onChange('');
+      await onRemember!(note[1].trim());
+      return;
+    }
     if (!text.trim() && !attachments.length) return;
     if (uploading) {
       setError('Wait for the attachments to finish uploading.');
@@ -644,6 +664,11 @@ export function CodeComposer({
               </span>
             ))}
           </div>
+        )}
+        {onRemember && REMEMBER.test(value) && !attachments.length && (
+          <Caption1 className={mergeClasses(s.rememberHint, 'pnx-pop')}>
+            <NotepadEdit16Regular /> Enter adds this line to the project's instructions, for every session here
+          </Caption1>
         )}
         <Textarea
           ref={ref}

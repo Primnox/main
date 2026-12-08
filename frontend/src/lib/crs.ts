@@ -1265,6 +1265,18 @@ export const api = {
   /* A Code session's terminal tabs that exist now (tracker 9.5). */
   codeTerminals: (id: string): Promise<{ tabs: { tab: number; exited: boolean }[]; max: number }> =>
     fetch(`${API}/code/sessions/${encodeURIComponent(id)}/terminals`).then(json),
+  /* "# a line": added to the project's instructions file; says which. */
+  codeRemember: (id: string, text: string): Promise<{ file: string }> =>
+    postJson(`${API}/code/sessions/${encodeURIComponent(id)}/remember`, { text }),
+  /* The project's check after changes, and commands it already has. */
+  codeCheck: (id: string): Promise<{ command: string | null; suggestions: string[] }> =>
+    fetch(`${API}/code/sessions/${encodeURIComponent(id)}/check`).then(json),
+  codeSetCheck: (id: string, command: string): Promise<{ command: string | null }> =>
+    fetch(`${API}/code/sessions/${encodeURIComponent(id)}/check`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ command }),
+    }).then(json),
   /* Commands Code left running (dev servers, watchers), newest first. */
   codeBackground: (id: string): Promise<{ jobs: BackgroundJob[] }> =>
     fetch(`${API}/code/sessions/${encodeURIComponent(id)}/background`).then(json),

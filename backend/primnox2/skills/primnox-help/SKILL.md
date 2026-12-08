@@ -27,6 +27,13 @@ then ask. It reads, edits and runs commands in that folder.
   own .claude/commands, .primnox/commands and skills appear there too.
 - It follows the project's PRIMNOX.md, CLAUDE.md or AGENTS.md, with @imports
   and .claude/rules; /status shows which files it read.
+- Check after changes (folder menu, under the box): a command such as
+  `npm run lint` or `python -m pytest -q`, offered from the project's own
+  scripts. When Primnox has changed files and is about to finish it runs it,
+  and fixes what fails (or says plainly what still fails).
+- Type `# a line` in the box and press Enter to add that line to the
+  project's instructions file (PRIMNOX.md, or the CLAUDE.md/AGENTS.md it
+  already has) instead of sending it.
 - Dev servers and watchers run in the background: they show above the box
   with their address (opens in the Browser pane), how long they've run, the
   last lines of output and Stop. Deleting the session or closing Primnox

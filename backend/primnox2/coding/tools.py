@@ -31,7 +31,7 @@ from typing import Callable
 
 from ..kernel.events import bus
 from ..tools.registry import HIGH, LOW, MEDIUM, ToolContext, ToolSpec, register
-from . import background, checkpoints, sessions
+from . import background, checks, checkpoints, sessions
 
 # The folder of the code session whose prompt is being built. Set by
 # tools/runtime.py::system_prompt for the length of that call; the code tools
@@ -489,6 +489,23 @@ def _stop(args: dict, ctx: ToolContext) -> dict:
     return _result("success", f"stopped {job.id}", f"Stopped {job.id} ({job.command}).", background_id=job.id)
 
 
+@_guard
+def _check(args: dict, ctx: ToolContext) -> dict:
+    """The project's own check, as the person set it: no approval, since they chose it."""
+    root = _root(ctx)
+    command = checks.get(root)
+    if not command:
+        raise Refused("No check is set for this project. The user can set one in the folder menu "
+                      "(Check after changes); until then, run the tests with code_run.")
+    out = _run({"command": command}, ctx)
+    code = out.get("exit_code")
+    passed = out.get("status") == "success" and code == 0
+    out["summary"] = (f"passed · {command}" if passed
+                      else f"failed (exit {code}) · {command}" if code is not None else out.get("summary", ""))
+    out["check"] = {"command": command, "passed": passed}
+    return out
+
+
 def _run_precheck(args: dict, ctx: ToolContext) -> str | None:
     try:
         _root(ctx)
@@ -566,6 +583,12 @@ _spec(name="code_run",
                          if a.get("background") else "Run this command in the project folder")
                         + (f": {str(a['description']).strip().rstrip('.')}"
                            if str(a.get("description") or "").strip() else "")))
+
+_spec(name="code_check",
+      description="Run the project's own check (lint, typecheck or tests) that the user set for this "
+                  "folder. It also runs by itself when you finish after changing files.",
+      parameters={},
+      handler=_check, danger=LOW)
 
 _spec(name="code_output",
       description="Read what a background command (started by code_run with background) printed since "
@@ -778,6 +801,24 @@ def project_instructions_all(folder: Path) -> list[tuple[str, str]]:
     return out
 
 
+def remember(folder: Path, text: str) -> str:
+    """Add one line to the project's main instructions file (Claude Code's "#"):
+    the file Primnox already reads, else a new PRIMNOX.md. Returns its name."""
+    line = " ".join((text or "").split())
+    if not line:
+        raise ValueError("Nothing to remember.")
+    if len(line) > 500:
+        raise ValueError("Keep it to one short line.")
+    root = folder.resolve()
+    name = next((n for n in INSTRUCTION_FILES if (root / n).is_file()), "PRIMNOX.md")
+    path = root / name
+    old = path.read_text(encoding="utf-8", errors="replace") if path.is_file() else "# Notes for Primnox\n"
+    sep = "" if old.endswith("\n") or not old else "\n"
+    entry = line if line.startswith(("- ", "* ")) else f"- {line}"
+    path.write_text(old + sep + entry + "\n", encoding="utf-8")
+    return name
+
+
 def project_instructions(folder: Path) -> "tuple[str, str] | None":
     """(names, text) of all the project's instructions together, cut to
     MAX_INSTRUCTIONS_CHARS; None when it has none."""
@@ -811,6 +852,10 @@ def _mode_block(mode: "str | None") -> str:
 def prompt_block(folder: Path, mode: "str | None" = None) -> str:
     """What a code session adds to the system prompt (tools/runtime.py)."""
     found = project_instructions(folder)
+    check = checks.get(folder)
+    check_line = (f"- The user set this project's check: `{check}`. It runs by itself when you finish "
+                  "after changing files, and you fix what it reports; run it earlier with code_check.\n"
+                  if check else "")
     extra = (f"\n\nThe project's own instructions, from {found[0]}. Follow them:\n"
              f"<project-instructions>\n{found[1]}\n</project-instructions>") if found else ""
     return (
@@ -841,6 +886,7 @@ def prompt_block(folder: Path, mode: "str | None" = None) -> str:
         "foreground (they never end). Stop them with code_stop when you are done with them.\n"
         "- Give every code_run a description: a few plain words on what it does (\"Run the "
         "parser tests\"), shown to the user while it runs.\n"
+        + check_line +
         "- When you are done, say briefly what you changed and what you ran, with the result. "
         "Do not paste whole files back."
     ) + _mode_block(mode) + extra

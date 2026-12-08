@@ -1576,7 +1576,15 @@ function Session({
               </MenuPopover>
             </Menu>
             {!narrow && (
-              <FolderMenu sessionId={session.id} folder={session.folder} vscode={vscode} onError={setActionError}>
+              <FolderMenu
+                sessionId={session.id}
+                folder={session.folder}
+                vscode={vscode}
+                onError={setActionError}
+                onCheck={(c) =>
+                  setInfo(c ? `Primnox will run ${c} after it changes files, and fix what it reports.` : 'The check after changes is off.')
+                }
+              >
                 <Button appearance="subtle" size="small" icon={<Folder16Regular />} className={styles.folderChip} title={session.folder}>
                   <span className={styles.chipText}>{baseName(session.folder)}</span>
                 </Button>
@@ -1813,6 +1821,15 @@ function Session({
             )}
             onSend={send}
             onCommand={command}
+            onRemember={(text) =>
+              api
+                .codeRemember(session.id, text)
+                .then((r) => {
+                  setActionError(null);
+                  setInfo(`Added to ${r.file}: “${text}”. Primnox follows it from the next request.`);
+                })
+                .catch((e) => setActionError(codeError(e)))
+            }
             running={!!running}
             onStop={() => running && code.cancel(running.id).catch(() => undefined)}
             onRewind={() => {
@@ -2197,6 +2214,9 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
         target: String(a.description ?? '').trim().replace(/\.$/, '') || a.command || '',
         icon: <WindowConsole20Regular style={{ width: 16, height: 16 }} />,
       };
+    case 'code_check':
+      // The summary beside it already says "failed (exit 1) · npm run lint".
+      return { verb: 'Check the project', target: '', icon: <ShieldCheckmark16Regular /> };
     case 'code_output':
       return { verb: 'Check on', target: String(a.id ?? ''), icon: <WindowConsole20Regular style={{ width: 16, height: 16 }} /> };
     case 'code_stop':

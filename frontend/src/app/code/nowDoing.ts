@@ -55,6 +55,8 @@ function toolPhrase(t: ToolItem): string | null {
       return a.path ? `Editing ${a.path}` : 'Editing';
     case 'code_write':
       return a.path ? `Writing ${a.path}` : 'Writing';
+    case 'code_check':
+      return 'Checking the project';
     case 'code_output':
       return `Checking on ${a.id ?? 'a command'}`;
     case 'code_stop':
@@ -95,6 +97,7 @@ export function stepKind(name: string): 'read' | 'search' | 'list' | 'edit' | 'r
     case 'code_run':
     case 'code_output':
     case 'code_stop':
+    case 'code_check':
       return 'run';
     case 'code_browser':
       return 'browse';

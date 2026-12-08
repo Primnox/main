@@ -488,6 +488,10 @@ class Scheduler:
         changed_agenda = False
         any_tool_succeeded = False
         claim_challenged = False
+        # Code sessions: files changed since the project's check last ran, and
+        # how many times it has run by itself this turn (coding/checks.py).
+        edited_since_check = False
+        auto_checks = 0
         # Why the loop ended early, when it did. Decides whether the model gets
         # one last call to answer from what it has, and what the turn says
         # about it — apart from the reply, not appended to it.
@@ -681,6 +685,30 @@ class Scheduler:
                                      + "\n\nThe request is still: " + payload["text"]})
                     _routing_log.info("turn %s ended on a promise %r; challenged", turn_id, promise)
                     continue
+                failed_check = (None if not edited_since_check or step >= max_steps
+                                else _project_check(ctx, auto_checks))
+                edited_since_check = False
+                if failed_check is not None:
+                    # The project's own check (Aider's lint-and-fix loop, Claude
+                    # Code's stop hook): it failed after this turn's changes, so
+                    # the turn goes on with the output, twice to fix it and a
+                    # third time only to say plainly what still fails.
+                    auto_checks += 1
+                    del visible_total[shown_before:]
+                    step_prose.pop()
+                    messages.append({"role": "assistant", "content": reply})
+                    last = auto_checks >= _code_checks().MAX_AUTO
+                    messages.append({"role": "user", "content":
+                                     f"[check] The project's check (`{failed_check['command']}`) fails after "
+                                     "your changes:\n\n" + failed_check["output"] + "\n\n"
+                                     + ("Do not try again: tell the user plainly what still fails and why. "
+                                        if last else
+                                        "Fix what your changes broke, then finish. If the failure was there "
+                                        "before your changes and is not yours to fix, say so instead. ")
+                                     + "The user did not see your reply above, so do not refer to it."
+                                     + "\n\nThe request is still: " + payload["text"]})
+                    _routing_log.info("turn %s: project check failed (%d)", turn_id, auto_checks)
+                    continue
                 break
 
             if step == max_steps:
@@ -809,6 +837,12 @@ class Scheduler:
             if no_change_streak >= _NO_CHANGE_END_AT:
                 ended_early = "repeating"
                 break
+            if (call["name"] in ("code_edit", "code_write")
+                    and result.get("status", "success") == "success"
+                    and result.get("summary") != "no changes"):
+                edited_since_check = True
+            elif call["name"] == "code_check":
+                edited_since_check = False      # it just ran; the model saw how it went
             if call["name"] in _CODE_TOOLS:
                 sandbox_made += (result.get("changes") or {}).get("created") or []
 
@@ -1276,6 +1310,29 @@ _WRAP_UP = (
 _CODE_TOOLS = frozenset({"run_python", "run_shell", "run_node"})
 _USERS_FOLDERS = re.compile(
     r"\b(desktop|documents|downloads|pictures|music|videos)\b|\b[a-z]:\\users\\", re.IGNORECASE)
+
+
+def _code_checks():
+    from ..coding import checks
+    return checks
+
+
+def _project_check(ctx: ToolContext, already: int) -> "dict | None":
+    """Run the Code session's check, as a step the person sees; the failure, or None."""
+    from ..coding import sessions as code_sessions
+    from ..tools import runtime as tools
+    checks = _code_checks()
+    if already >= checks.MAX_AUTO:
+        return None
+    folder = code_sessions.folder_for(ctx.conversation_id)
+    if folder is None or not checks.get(folder):
+        return None
+    result = tools.execute("code_check", {}, ctx)
+    info = result.get("check") or {}
+    if info.get("passed") or result.get("status") == "cancelled":
+        return None
+    out = (result.get("output") or result.get("summary") or "")[-6000:]
+    return {"command": info.get("command") or checks.get(folder), "output": out}
 
 
 def _sandbox_notice(made: list[str], answer: str) -> "str | None":

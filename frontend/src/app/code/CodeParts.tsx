@@ -21,8 +21,10 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
+import { CheckDialog } from './CheckDialog';
 import {
   ArrowClockwise16Regular,
+  ShieldCheckmark16Regular,
   ArrowUndo16Regular,
   BranchFork16Regular,
   Checkmark12Regular,
@@ -769,13 +771,17 @@ export function FolderMenu({
   vscode,
   onError,
   children,
+  onCheck,
 }: {
   sessionId: string;
   folder: string;
   vscode: boolean;
   onError: (message: string | null) => void;
   children: React.ReactElement;
+  /** Told when the project's check after changes is set or turned off. */
+  onCheck?: (command: string | null) => void;
 }) {
+  const [checkOpen, setCheckOpen] = useState(false);
   const open = async (target: 'explorer' | 'vscode') => {
     onError(null);
     try {
@@ -785,28 +791,34 @@ export function FolderMenu({
     }
   };
   return (
-    <Menu>
-      <MenuTrigger disableButtonEnhancement>{children}</MenuTrigger>
-      <MenuPopover>
-        <MenuList>
-          <MenuItem icon={<FolderOpen16Regular />} onClick={() => void open('explorer')}>
-            Open in File Explorer
-          </MenuItem>
-          {vscode && (
-            <MenuItem icon={<Code16Regular />} onClick={() => void open('vscode')}>
-              Open in VS Code
+    <>
+      <Menu>
+        <MenuTrigger disableButtonEnhancement>{children}</MenuTrigger>
+        <MenuPopover>
+          <MenuList>
+            <MenuItem icon={<FolderOpen16Regular />} onClick={() => void open('explorer')}>
+              Open in File Explorer
             </MenuItem>
-          )}
-          <MenuItem
-            icon={<Copy16Regular />}
-            onClick={() => {
-              navigator.clipboard.writeText(folder).catch(() => onError("Couldn't copy the path."));
-            }}
-          >
-            Copy path
-          </MenuItem>
-        </MenuList>
-      </MenuPopover>
-    </Menu>
+            {vscode && (
+              <MenuItem icon={<Code16Regular />} onClick={() => void open('vscode')}>
+                Open in VS Code
+              </MenuItem>
+            )}
+            <MenuItem
+              icon={<Copy16Regular />}
+              onClick={() => {
+                navigator.clipboard.writeText(folder).catch(() => onError("Couldn't copy the path."));
+              }}
+            >
+              Copy path
+            </MenuItem>
+            <MenuItem icon={<ShieldCheckmark16Regular />} onClick={() => setCheckOpen(true)}>
+              Check after changes…
+            </MenuItem>
+          </MenuList>
+        </MenuPopover>
+      </Menu>
+      <CheckDialog sessionId={sessionId} open={checkOpen} onClose={() => setCheckOpen(false)} onSaved={onCheck} />
+    </>
   );
 }
