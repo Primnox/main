@@ -17,7 +17,10 @@ async function invoke<T = void>(cmd: string, args?: Record<string, unknown>): Pr
 /* Every call names a tab; showing one tab hides the others. */
 export const open = (tab: string, url: string, r: Rect) => invoke('browser_open', { tab, url, ...r });
 export const bounds = (tab: string, r: Rect, visible: boolean) => invoke('browser_bounds', { tab, ...r, visible });
-export const go = (tab: string, action: 'back' | 'forward' | 'reload') => invoke('browser_go', { tab, action });
+export const go = (tab: string, action: 'back' | 'forward' | 'reload' | 'stop') => invoke('browser_go', { tab, action });
+/** Run a capture script in a tab's page (lib/pageCapture.ts); the picture
+ *  arrives through onCapture. */
+export const capture = (tab: string, script: string) => invoke('browser_capture', { tab, script });
 /** Close one tab's view, or with no tab all of them. */
 export const close = (tab?: string) => invoke('browser_close', { tab: tab ?? null });
 
@@ -34,4 +37,16 @@ if (available()) {
 export async function onNav(cb: (nav: Nav) => void): Promise<() => void> {
   const { listen } = await import('@tauri-apps/api/event');
   return listen<Nav>('code-browser', (e) => cb(e.payload));
+}
+
+/** A tab's page title; returns the unsubscribe. */
+export async function onTitle(cb: (t: { tab: string; title: string }) => void): Promise<() => void> {
+  const { listen } = await import('@tauri-apps/api/event');
+  return listen<{ tab: string; title: string }>('code-browser-title', (e) => cb(e.payload));
+}
+
+/** A page handing back a picture of itself; returns the unsubscribe. */
+export async function onCapture(cb: (c: { tab: string; data: string }) => void): Promise<() => void> {
+  const { listen } = await import('@tauri-apps/api/event');
+  return listen<{ tab: string; data: string }>('code-browser-capture', (e) => cb(e.payload));
 }

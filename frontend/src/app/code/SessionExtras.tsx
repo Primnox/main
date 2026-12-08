@@ -12,6 +12,13 @@ import {
   DialogSurface,
   DialogTitle,
   Tooltip,
+  Menu,
+  MenuItemCheckbox,
+  MenuItemLink,
+  MenuItemRadio,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
   makeStyles,
   mergeClasses,
   shorthands,
@@ -25,17 +32,28 @@ import {
 import { GooSpinner } from '@primnox/ui';
 import {
   Add16Regular,
+  ArrowAutofitWidth20Regular,
   ArrowClockwise20Regular,
   ArrowLeft20Regular,
   ArrowRight20Regular,
+  ArrowSync16Regular,
   Delete16Regular,
+  Desktop16Regular,
+  Desktop20Regular,
   Dismiss12Regular,
   Dismiss20Regular,
   Globe16Regular,
   GlobeRegular,
+  ImageArrowForward20Regular,
   LockClosed16Regular,
+  MoreHorizontal20Regular,
   Open20Regular,
+  Phone16Regular,
+  Phone20Regular,
+  Tablet16Regular,
+  Tablet20Regular,
 } from '@fluentui/react-icons';
+import { captureNative, captureRegion } from '../../lib/pageCapture';
 import { api } from '../../lib/crs';
 import * as native from '../../lib/nativeBrowser';
 import { codeError } from './errors';
@@ -107,6 +125,8 @@ const useStyles = makeStyles({
   tabLabel: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   tabDot: { width: '8px', height: '8px', borderRadius: '3px', flex: 'none', backgroundColor: tokens.colorNeutralForeground4 },
   tabDotLocal: { backgroundColor: tokens.colorPaletteGreenForeground1 },
+  tabDragging: { opacity: 0.5 },
+  favicon: { width: '14px', height: '14px', flex: 'none', borderRadius: '3px', objectFit: 'contain' },
   tabClose: { minWidth: '22px', width: '22px', height: '22px', padding: 0, flex: 'none' },
   newTab: { minWidth: '28px', width: '28px', height: '28px', margin: '0 0 3px 2px', flex: 'none' },
   bar: {
@@ -169,7 +189,30 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorPaletteGreenBackground1,
     border: `${tokens.strokeWidthThin} solid ${tokens.colorPaletteGreenBorder1}`,
   },
-  frameWrap: { flex: 1, minHeight: 0, position: 'relative', backgroundColor: '#fff' },
+  frameWrap: { flex: 1, minHeight: 0, position: 'relative', display: 'flex', justifyContent: 'center', backgroundColor: '#fff' },
+  frameBox: { position: 'relative', width: '100%', height: '100%', flex: 'none' },
+  /* A preview size: the page as a centred column, at most the pane's width. */
+  frameBoxSized: { maxWidth: '100%', backgroundColor: '#fff', boxShadow: `0 0 0 1px ${tokens.colorNeutralStroke2}` },
+  deviceOn: { color: tokens.colorBrandForeground1 },
+  deviceBar: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    minHeight: '26px',
+    padding: `2px ${tokens.spacingHorizontalM}`,
+    fontSize: tokens.fontSizeBase100,
+    color: tokens.colorNeutralForeground3,
+    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+  },
+  notice: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: tokens.spacingHorizontalS,
+    padding: `${tokens.spacingVerticalXXS} ${tokens.spacingHorizontalXS} ${tokens.spacingVerticalXXS} ${tokens.spacingHorizontalM}`,
+    color: tokens.colorPaletteDarkOrangeForeground1,
+    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+  },
   frame: { position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' },
   frameHidden: { visibility: 'hidden' },
   frameNative: { backgroundColor: tokens.colorNeutralBackground2 },
@@ -312,16 +355,27 @@ function covered(rect: DOMRect, own: Element): boolean {
 /* In the desktop app the pane is a real browser: one native view per tab
    (lib/nativeBrowser.ts), the shown one laid over this pane's frame area. It
    follows the area as it moves or resizes; every view closes with the pane. */
-function useNativeView(frame: React.RefObject<HTMLDivElement>, tab: string, url: string, onNav: (n: native.Nav) => void) {
+function useNativeView(
+  frame: React.RefObject<HTMLDivElement>,
+  tab: string,
+  url: string,
+  onNav: (n: native.Nav) => void,
+  onTitle: (t: { tab: string; title: string }) => void,
+) {
   const nav = useRef(onNav);
   nav.current = onNav;
+  const title = useRef(onTitle);
+  title.current = onTitle;
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     if (!native.available()) return undefined;
     let off: (() => void) | undefined;
+    let offTitle: (() => void) | undefined;
     void native.onNav((n) => nav.current(n)).then((u) => (off = u));
+    void native.onTitle((t) => title.current(t)).then((u) => (offTitle = u));
     return () => {
       off?.();
+      offTitle?.();
       void native.close().catch(() => undefined);
     };
   }, []);
@@ -359,15 +413,17 @@ function useNativeView(frame: React.RefObject<HTMLDivElement>, tab: string, url:
 }
 
 /* One tab: its own history (used by the iframe; the native view keeps its
-   own), where the real browser says it is, and whether it is loading. */
-type Tab = { id: string; history: string[]; at: number; shown: string; loading: boolean; nonce: number };
+   own), where the real browser says it is, its page title, and whether it is
+   loading. */
+type Tab = { id: string; history: string[]; at: number; shown: string; title: string; loading: boolean; nonce: number };
 const MAX_TABS = 8;
 let tabSeq = 0;
 function makeTab(url?: string): Tab {
   tabSeq += 1;
-  return { id: `t${Date.now().toString(36)}${tabSeq}`, history: url ? [url] : [], at: url ? 0 : -1, shown: '', loading: !!url, nonce: 0 };
+  return { id: `t${Date.now().toString(36)}${tabSeq}`, history: url ? [url] : [], at: url ? 0 : -1, shown: '', title: '', loading: !!url, nonce: 0 };
 }
 const pageOf = (t: Tab) => (t.at >= 0 ? t.history[t.at] : '');
+const addressOf = (t: Tab) => t.shown || pageOf(t);
 const isLocal = (u: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])([:/]|$)/i.test(u);
 const bare = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const originOf = (u: string) => {
@@ -378,30 +434,83 @@ const originOf = (u: string) => {
   }
 };
 
-/* Local addresses you opened before, kept on this device so the empty page
-   can offer them in a later session too. */
+/* Small things kept on this device: recent local addresses (offered on an
+   empty page in later sessions too), each session's tabs, the device size and
+   whether to reload after edits. Storage may be missing or full; each is only
+   a convenience. */
+function readJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw == null ? fallback : (JSON.parse(raw) as T);
+  } catch {
+    return fallback;
+  }
+}
+function writeJson(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* Private mode or full storage. */
+  }
+}
 const RECENT_KEY = 'code.browser.recent';
 function readRecent(): string[] {
-  try {
-    const v: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 6) : [];
-  } catch {
-    return [];
-  }
+  const v = readJson<unknown>(RECENT_KEY, []);
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 6) : [];
 }
 function remember(url: string) {
-  if (!isLocal(url)) return;
-  try {
-    localStorage.setItem(RECENT_KEY, JSON.stringify([url, ...readRecent().filter((u) => u !== url)].slice(0, 6)));
-  } catch {
-    /* Private mode or full storage: the list is only a convenience. */
-  }
+  if (isLocal(url)) writeJson(RECENT_KEY, [url, ...readRecent().filter((u) => u !== url)].slice(0, 6));
 }
+/* Tabs per session, the 30 most recently used sessions. */
+const TABS_KEY = 'code.browser.tabs';
+type SavedTabs = Record<string, { pages: string[]; active: number; at: number }>;
+function readTabs(session: string): { pages: string[]; active: number } | null {
+  const all = readJson<SavedTabs>(TABS_KEY, {});
+  const it = all && typeof all === 'object' ? all[session] : undefined;
+  if (!it || !Array.isArray(it.pages)) return null;
+  const pages = it.pages.filter((p) => typeof p === 'string' && /^https?:\/\//i.test(p)).slice(0, MAX_TABS);
+  return { pages, active: Number.isInteger(it.active) ? it.active : 0 };
+}
+function writeTabs(session: string, pages: string[], active: number) {
+  const all = readJson<SavedTabs>(TABS_KEY, {});
+  const next: SavedTabs = { ...(all && typeof all === 'object' ? all : {}), [session]: { pages, active, at: Date.now() } };
+  const keep = Object.entries(next)
+    .sort((a, b) => (b[1]?.at ?? 0) - (a[1]?.at ?? 0))
+    .slice(0, 30);
+  writeJson(TABS_KEY, Object.fromEntries(keep));
+}
+
+/* Preview widths. A size wider than the pane is shown at the pane's width
+   (the real view can't hang outside the pane), and says so. */
+type Device = 'fit' | 'desktop' | 'tablet' | 'phone';
+const DEVICES: Record<Device, { label: string; width: number | null; icon: JSX.Element; small: JSX.Element }> = {
+  fit: { label: 'Fit to pane', width: null, icon: <ArrowAutofitWidth20Regular />, small: <ArrowAutofitWidth20Regular /> },
+  desktop: { label: 'Desktop', width: 1280, icon: <Desktop20Regular />, small: <Desktop16Regular /> },
+  tablet: { label: 'Tablet', width: 768, icon: <Tablet20Regular />, small: <Tablet16Regular /> },
+  phone: { label: 'Phone', width: 390, icon: <Phone20Regular />, small: <Phone16Regular /> },
+};
+const DEVICE_KEY = 'code.browser.device';
+const RELOAD_KEY = 'code.browser.reloadOnEdit';
+
+/* A tab's site icon, or a dot while there is none (no page, or the site has
+   no /favicon.ico). */
+function TabIcon({ page }: { page: string }) {
+  const s = useStyles();
+  const origin = originOf(page);
+  const [failed, setFailed] = useState<string | null>(null);
+  if (!origin || failed === origin) return <span className={mergeClasses(s.tabDot, isLocal(page) && s.tabDotLocal)} aria-hidden="true" />;
+  return <img className={s.favicon} src={`${origin}/favicon.ico`} alt="" width={14} height={14} onError={() => setFailed(origin)} />;
+}
+
+const mod = /Mac|iPhone|iPad/.test(typeof navigator === 'undefined' ? '' : navigator.platform) ? '⌘' : 'Ctrl+';
 
 export function BrowserPane({
   overlay,
   suggestions,
   start,
+  sessionId,
+  editTick,
+  onSendToChat,
   onClose,
 }: {
   overlay: boolean;
@@ -409,35 +518,93 @@ export function BrowserPane({
   /** Opens on this address (a dev server that just started, or a page the
    *  agent asked to show); a later one opens in a tab of its own. */
   start?: string;
+  /** Tabs are kept per session, on this device. */
+  sessionId?: string;
+  /** Changes when a request finishes having edited files: with "Reload after
+   *  edits" on, local pages reload. */
+  editTick?: number;
+  /** "Send to chat": a picture of the page, for the composer. */
+  onSendToChat?: (picture: File, address: string) => void;
   onClose: () => void;
 }) {
   const s = useStyles();
   const pane = usePaneWidth('code.browser', 560, 320, 1100);
   const real = native.available();
-  const first = useRef<Tab | null>(null);
-  if (!first.current) first.current = makeTab(start);
-  const [tabs, setTabs] = useState<Tab[]>(() => [first.current!]);
-  const [activeId, setActiveId] = useState(first.current.id);
+  const init = useRef<{ tabs: Tab[]; active: string } | null>(null);
+  if (!init.current) {
+    const saved = sessionId ? readTabs(sessionId) : null;
+    let ts = (saved?.pages ?? []).map((p) => makeTab(p));
+    let active = ts[saved?.active ?? 0]?.id ?? ts[0]?.id;
+    if (start) {
+      const hit = ts.find((t) => pageOf(t) === start);
+      if (hit) active = hit.id;
+      else {
+        const t = makeTab(start);
+        ts = [...ts.slice(0, MAX_TABS - 1), t];
+        active = t.id;
+      }
+    }
+    if (!ts.length) ts = [makeTab()];
+    init.current = { tabs: ts, active: active ?? ts[0].id };
+  }
+  const [tabs, setTabs] = useState<Tab[]>(init.current.tabs);
+  const [activeId, setActiveId] = useState(init.current.active);
   const tab = tabs.find((t) => t.id === activeId) ?? tabs[0];
   const url = pageOf(tab);
   /* In the real browser the address follows the page (links, redirects);
      the requested address is only what was asked for. */
-  const address = tab.shown || url;
+  const address = addressOf(tab);
   const [typed, setTyped] = useState(address);
   const [recent, setRecent] = useState(readRecent);
+  const [device, setDevice] = useState<Device>(() => {
+    const d = readJson<string>(DEVICE_KEY, 'fit');
+    return d in DEVICES ? (d as Device) : 'fit';
+  });
+  const [reloadOnEdit, setReloadOnEdit] = useState(() => readJson<boolean>(RELOAD_KEY, false) === true);
+  const [capturing, setCapturing] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [wrapWidth, setWrapWidth] = useState(0);
   const frame = useRef<HTMLDivElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+  const addressInput = useRef<HTMLInputElement>(null);
 
   const update = (id: string, fn: (t: Tab) => Tab) => setTabs((ts) => ts.map((t) => (t.id === id ? fn(t) : t)));
-  const nativeError = useNativeView(frame, tab.id, url, (n) => update(n.tab, (t) => ({ ...t, shown: n.url, loading: n.loading })));
+  const nativeError = useNativeView(
+    frame,
+    tab.id,
+    url,
+    (n) => update(n.tab, (t) => ({ ...t, shown: n.url, loading: n.loading })),
+    (n) => update(n.tab, (t) => ({ ...t, title: n.title })),
+  );
   useEffect(() => setTyped(address), [address, activeId]);
   useEffect(() => {
     if (!url) return;
     remember(url);
     setRecent(readRecent());
   }, [url]);
+  useEffect(() => writeJson(DEVICE_KEY, device), [device]);
+  useEffect(() => writeJson(RELOAD_KEY, reloadOnEdit), [reloadOnEdit]);
+  /* Keep this session's tabs: where each one is now, and which is shown. */
+  const savedKey = tabs.map(addressOf).join('\n') + `\n${activeId}`;
+  useEffect(() => {
+    if (!sessionId) return;
+    const open = tabs.filter((t) => addressOf(t));
+    writeTabs(sessionId, open.map(addressOf), Math.max(0, open.findIndex((t) => t.id === activeId)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId, savedKey]);
+  /* How wide the frame area is, to say when a preview size doesn't fit. */
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => setWrapWidth(el.clientWidth));
+    ro.observe(el);
+    setWrapWidth(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
 
   const navigate = (id: string, next: string) =>
-    update(id, (t) => ({ ...t, history: [...t.history.slice(0, t.at + 1), next], at: t.at + 1, shown: '', loading: true }));
+    update(id, (t) => ({ ...t, history: [...t.history.slice(0, t.at + 1), next], at: t.at + 1, shown: '', title: '', loading: true }));
   const go = (raw: string) => {
     const next = normalise(raw);
     if (next) navigate(tab.id, next);
@@ -450,6 +617,7 @@ export function BrowserPane({
     const t = makeTab(next);
     setTabs((ts) => [...ts, t]);
     setActiveId(t.id);
+    if (!next) requestAnimationFrame(() => addressInput.current?.focus());
   };
   const closeTab = (id: string) => {
     if (real) void native.close(id).catch(() => undefined);
@@ -464,6 +632,16 @@ export function BrowserPane({
     setTabs(rest);
     if (id === activeId) setActiveId(rest[Math.min(i, rest.length - 1)].id);
   };
+  const moveTab = (from: string, to: string) =>
+    setTabs((ts) => {
+      const a = ts.findIndex((t) => t.id === from);
+      const b = ts.findIndex((t) => t.id === to);
+      if (a < 0 || b < 0 || a === b) return ts;
+      const next = [...ts];
+      const [it] = next.splice(a, 1);
+      next.splice(b, 0, it);
+      return next;
+    });
 
   /* A new start address: show it where it already is, in this tab when the
      tab is empty or on the same site, otherwise in a new tab. */
@@ -478,29 +656,95 @@ export function BrowserPane({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [start]);
 
-  const back = () => (real ? void native.go(tab.id, 'back') : update(tab.id, (t) => ({ ...t, at: t.at - 1, loading: true })));
-  const forward = () => (real ? void native.go(tab.id, 'forward') : update(tab.id, (t) => ({ ...t, at: t.at + 1, loading: true })));
-  const reload = () => (real ? void native.go(tab.id, 'reload') : update(tab.id, (t) => ({ ...t, nonce: t.nonce + 1, loading: true })));
+  const reloadTab = (t: Tab) => (real ? void native.go(t.id, 'reload') : update(t.id, (x) => ({ ...x, nonce: x.nonce + 1, loading: true })));
+  /* Primnox finished editing files: reload the local pages, if asked to. */
+  const lastTick = useRef(editTick);
+  useEffect(() => {
+    if (editTick === lastTick.current) return;
+    lastTick.current = editTick;
+    if (!reloadOnEdit) return;
+    tabs.filter((t) => isLocal(addressOf(t))).forEach(reloadTab);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editTick]);
+
+  const back = () => (real ? void native.go(tab.id, 'back') : update(tab.id, (t) => ({ ...t, at: t.at - 1, title: '', loading: true })));
+  const forward = () => (real ? void native.go(tab.id, 'forward') : update(tab.id, (t) => ({ ...t, at: t.at + 1, title: '', loading: true })));
+  const stop = () => {
+    void native.go(tab.id, 'stop');
+    update(tab.id, (t) => ({ ...t, loading: false }));
+  };
+
+  const sendToChat = async () => {
+    if (!url || !onSendToChat || capturing) return;
+    setCapturing(true);
+    setNotice(null);
+    try {
+      const picture = real ? await captureNative(tab.id) : await captureRegion(frame.current!);
+      const name = `${bare(address).replace(/[^a-z0-9.-]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'page'}.jpg`;
+      onSendToChat(new File([picture], name, { type: picture.type || 'image/jpeg' }), address);
+    } catch (e) {
+      const why = e instanceof Error ? e.message : String(e);
+      setNotice(/denied|NotAllowed|Permission/i.test(why) ? 'No picture taken: sharing the tab was cancelled.' : why);
+    } finally {
+      setCapturing(false);
+    }
+  };
+
+  /* Shortcuts while the pane has focus (a click into the page itself gives the
+     page the keys). Ctrl+R here reloads the tab, not the app. */
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'l') {
+      addressInput.current?.focus();
+      addressInput.current?.select();
+    } else if (k === 't' && !e.shiftKey) openTab();
+    else if (k === 'w' && !e.shiftKey) closeTab(tab.id);
+    else if (k === 'r' && !e.shiftKey && url) reloadTab(tab);
+    else if (e.key === 'Tab' && tabs.length > 1) {
+      const i = tabs.findIndex((t) => t.id === tab.id);
+      setActiveId(tabs[(i + (e.shiftKey ? tabs.length - 1 : 1)) % tabs.length].id);
+    } else return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
 
   const local = isLocal(address);
   const secure = /^https:/i.test(address);
   const offers = [...new Set([...suggestions, ...recent])].slice(0, 6);
+  const size = DEVICES[device];
+  const tooWide = !!size.width && wrapWidth > 0 && size.width > wrapWidth;
 
   return (
     <aside
       className={mergeClasses(s.pane, overlay && s.paneOverlay)}
       style={overlay ? undefined : { width: pane.width, maxWidth: '60%', position: 'relative' }}
       aria-label="Browser"
+      onKeyDown={onKeyDown}
     >
       {!overlay && <ResizeHandle pane={pane} edge="left" label="Resize browser" />}
       <div className={s.tabStrip} role="tablist" aria-label="Browser tabs">
         {tabs.map((t) => {
-          const page = t.shown || pageOf(t);
+          const page = addressOf(t);
           const on = t.id === tab.id;
+          const name = t.title || (page ? bare(page) : 'New tab');
           return (
             <div
               key={t.id}
-              className={mergeClasses('pnx-pop', s.tab, on && s.tabOn)}
+              className={mergeClasses('pnx-pop', s.tab, on && s.tabOn, dragId === t.id && s.tabDragging)}
+              draggable
+              onDragStart={(e) => {
+                setDragId(t.id);
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', page || t.id);
+              }}
+              onDragOver={(e) => {
+                if (!dragId) return;
+                e.preventDefault();
+                if (dragId !== t.id) moveTab(dragId, t.id);
+              }}
+              onDrop={(e) => e.preventDefault()}
+              onDragEnd={() => setDragId(null)}
               onAuxClick={(e) => {
                 if (e.button === 1) closeTab(t.id);
               }}
@@ -510,24 +754,25 @@ export function BrowserPane({
                 role="tab"
                 aria-selected={on}
                 className={s.tabButton}
-                title={page || 'New tab'}
+                title={page ? `${name}\n${page}` : 'New tab'}
                 onClick={() => setActiveId(t.id)}
               >
-                <span className={mergeClasses(s.tabDot, isLocal(page) && s.tabDotLocal)} aria-hidden="true" />
-                <span className={s.tabLabel}>{page ? bare(page) : 'New tab'}</span>
+                <TabIcon page={page} />
+                <span className={s.tabLabel}>{name}</span>
               </button>
               <Button
                 appearance="subtle"
                 size="small"
                 className={s.tabClose}
                 icon={<Dismiss12Regular className="pnx-i-close" />}
-                aria-label={`Close ${page ? bare(page) : 'new tab'}`}
+                aria-label={`Close ${name}`}
+                title={`Close tab (${mod}W)`}
                 onClick={() => closeTab(t.id)}
               />
             </div>
           );
         })}
-        <Tooltip content={tabs.length >= MAX_TABS ? `Up to ${MAX_TABS} tabs` : 'New tab'} relationship="label">
+        <Tooltip content={tabs.length >= MAX_TABS ? `Up to ${MAX_TABS} tabs` : `New tab (${mod}T)`} relationship="label">
           <Button
             appearance="subtle"
             size="small"
@@ -555,9 +800,15 @@ export function BrowserPane({
             onClick={forward}
           />
         </Tooltip>
-        <Tooltip content="Reload" relationship="label">
-          <Button appearance="subtle" icon={<ArrowClockwise20Regular className="pnx-i-reload" />} disabled={!url} onClick={reload} />
-        </Tooltip>
+        {real && tab.loading && url ? (
+          <Tooltip content="Stop loading" relationship="label">
+            <Button appearance="subtle" icon={<Dismiss20Regular className="pnx-i-close" />} onClick={stop} />
+          </Tooltip>
+        ) : (
+          <Tooltip content={`Reload (${mod}R)`} relationship="label">
+            <Button appearance="subtle" icon={<ArrowClockwise20Regular className="pnx-i-reload" />} disabled={!url} onClick={() => reloadTab(tab)} />
+          </Tooltip>
+        )}
         <form
           className={s.url}
           onSubmit={(e) => {
@@ -565,14 +816,16 @@ export function BrowserPane({
             go(typed);
           }}
         >
-          <span className={mergeClasses(s.urlIcon, (secure || local) && s.urlSecure)} aria-hidden="true">
-            {secure || local ? <LockClosed16Regular className="pnx-i-lock" /> : <Globe16Regular />}
+          <span className={mergeClasses(s.urlIcon, secure && s.urlSecure)} aria-hidden="true">
+            {secure ? <LockClosed16Regular className="pnx-i-lock" /> : <Globe16Regular />}
           </span>
           <input
+            ref={addressInput}
             className={s.urlInput}
             value={typed}
             placeholder="localhost:5173, or any address"
             aria-label="Address"
+            title={`Address (${mod}L)`}
             spellCheck={false}
             autoComplete="off"
             onChange={(e) => setTyped(e.target.value)}
@@ -584,39 +837,100 @@ export function BrowserPane({
             </span>
           )}
         </form>
-        <Tooltip content="Open in your browser" relationship="label">
-          <Button
-            appearance="subtle"
-            icon={<Open20Regular className="pnx-i-open" />}
-            disabled={!url}
-            as="a"
-            href={address || undefined}
-            target="_blank"
-            rel="noreferrer"
-          />
-        </Tooltip>
+        <Menu positioning="below-end">
+          <Tooltip content={`Preview size: ${size.label}`} relationship="label">
+            <MenuTrigger disableButtonEnhancement>
+              <Button appearance={device === 'fit' ? 'subtle' : 'transparent'} icon={size.icon} className={mergeClasses(device !== 'fit' && s.deviceOn)} />
+            </MenuTrigger>
+          </Tooltip>
+          <MenuPopover>
+            <MenuList
+              checkedValues={{ device: [device] }}
+              onCheckedValueChange={(_, d) => d.checkedItems[0] && setDevice(d.checkedItems[0] as Device)}
+            >
+              {(Object.keys(DEVICES) as Device[]).map((d) => (
+                <MenuItemRadio key={d} name="device" value={d} icon={DEVICES[d].small} secondaryContent={DEVICES[d].width ? `${DEVICES[d].width} px` : undefined}>
+                  {DEVICES[d].label}
+                </MenuItemRadio>
+              ))}
+            </MenuList>
+          </MenuPopover>
+        </Menu>
+        {onSendToChat && (
+          <Tooltip content={real ? 'Send a picture of this page to the chat' : 'Send a picture of this page to the chat (asks to share this tab)'} relationship="label">
+            <Button
+              appearance="subtle"
+              icon={capturing ? <GooSpinner size="extra-tiny" /> : <ImageArrowForward20Regular className="pnx-i-send" />}
+              disabled={!url || capturing}
+              onClick={() => void sendToChat()}
+            />
+          </Tooltip>
+        )}
+        <Menu positioning="below-end">
+          <Tooltip content="More" relationship="label">
+            <MenuTrigger disableButtonEnhancement>
+              <Button appearance="subtle" icon={<MoreHorizontal20Regular />} />
+            </MenuTrigger>
+          </Tooltip>
+          <MenuPopover>
+            <MenuList
+              checkedValues={{ options: reloadOnEdit ? ['reload'] : [] }}
+              onCheckedValueChange={(_, d) => setReloadOnEdit(d.checkedItems.includes('reload'))}
+            >
+              <MenuItemLink href={address || '#'} target="_blank" rel="noreferrer" icon={<Open20Regular />} disabled={!url}>
+                Open in your browser
+              </MenuItemLink>
+              <MenuItemCheckbox name="options" value="reload" icon={<ArrowSync16Regular />}>
+                Reload local pages after Primnox edits files
+              </MenuItemCheckbox>
+            </MenuList>
+          </MenuPopover>
+        </Menu>
         <Tooltip content="Close browser" relationship="label">
           <Button appearance="subtle" icon={<Dismiss20Regular className="pnx-i-close" />} onClick={onClose} />
         </Tooltip>
         {tab.loading && url && <div className="pnx-load-bar" role="progressbar" aria-label="Loading page" />}
       </div>
-      <div className={mergeClasses(s.frameWrap, real && s.frameNative)} ref={frame}>
-        {!real &&
-          tabs.map((t) => {
-            const page = pageOf(t);
-            return page ? (
-              <iframe
-                key={`${t.id}#${page}#${t.nonce}`}
-                className={mergeClasses(s.frame, t.id !== tab.id && s.frameHidden)}
-                src={page}
-                title={t.id === tab.id ? 'Browser' : `Browser tab: ${bare(page)}`}
-                aria-hidden={t.id !== tab.id}
-                tabIndex={t.id === tab.id ? undefined : -1}
-                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"
-                onLoad={() => update(t.id, (x) => ({ ...x, loading: false }))}
-              />
-            ) : null;
-          })}
+      {size.width && (
+        <div className={s.deviceBar}>
+          {size.small}
+          <span>
+            {size.label} · {size.width} px{tooWide ? ` · the pane is ${wrapWidth} px wide, so it shows at that width: widen the pane to see all of it` : ''}
+          </span>
+        </div>
+      )}
+      <div ref={wrap} className={mergeClasses(s.frameWrap, (real || !!size.width) && s.frameNative)}>
+        <div
+          ref={frame}
+          className={mergeClasses(s.frameBox, !!size.width && s.frameBoxSized)}
+          style={size.width ? { width: `${size.width}px` } : undefined}
+        >
+          {!real &&
+            tabs.map((t) => {
+              const page = pageOf(t);
+              return page ? (
+                <iframe
+                  key={`${t.id}#${page}#${t.nonce}`}
+                  className={mergeClasses(s.frame, t.id !== tab.id && s.frameHidden)}
+                  src={page}
+                  title={t.id === tab.id ? 'Browser' : `Browser tab: ${bare(page)}`}
+                  aria-hidden={t.id !== tab.id}
+                  tabIndex={t.id === tab.id ? undefined : -1}
+                  sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"
+                  onLoad={(e) => {
+                    /* A same-origin page can tell its title; others can't. */
+                    let title = '';
+                    try {
+                      title = e.currentTarget.contentDocument?.title ?? '';
+                    } catch {
+                      title = '';
+                    }
+                    update(t.id, (x) => ({ ...x, loading: false, title: title || x.title }));
+                  }}
+                />
+              ) : null;
+            })}
+        </div>
         {url && real && nativeError && (
           <div className={s.blank}>
             <Body1>{nativeError}</Body1>
@@ -648,7 +962,13 @@ export function BrowserPane({
           </div>
         )}
       </div>
-      {url && !local && !real && (
+      {notice && (
+        <div className={s.notice} role="status">
+          <Caption1>{notice}</Caption1>
+          <Button appearance="transparent" size="small" icon={<Dismiss12Regular />} aria-label="Dismiss" onClick={() => setNotice(null)} />
+        </div>
+      )}
+      {!notice && url && !local && !real && (
         <Caption1 className={s.hint}>Many sites refuse to show inside another app. If it stays blank, open it in your browser.</Caption1>
       )}
     </aside>

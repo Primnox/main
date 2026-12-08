@@ -318,7 +318,9 @@ function tokenAt(text: string, caret: number): { kind: '@' | '/'; query: string;
   return null;
 }
 
-export type ComposerHandle = { insert: (text: string) => void; focus: () => void };
+/** `attach` adds files as if they were dropped on the box (the browser's
+ *  "Send to chat" picture). */
+export type ComposerHandle = { insert: (text: string) => void; focus: () => void; attach: (files: File[]) => void };
 
 export function CodeComposer({
   sessionId,
@@ -439,6 +441,10 @@ export function CodeComposer({
           });
         },
         focus: () => ref.current?.focus(),
+        attach: (list) => {
+          attach(list);
+          ref.current?.focus();
+        },
       };
   });
 

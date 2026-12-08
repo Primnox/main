@@ -12,7 +12,14 @@
 //! The page asks for a view by rectangle (CSS pixels of the main webview, which
 //! has no window chrome above it, so they are the window's logical pixels) and
 //! moves, hides and closes it as the pane does. A view reports where it
-//! navigated with the "code-browser" event, naming its tab.
+//! navigated with the "code-browser" event and its page title with
+//! "code-browser-title", each naming its tab.
+//!
+//! "Send to chat" takes a picture of a tab's page (browser_capture): the page
+//! draws itself into an image with a script the app passes in, then hands the
+//! image back by navigating to an address on CAPTURE_HOST, which the view
+//! refuses and reports as a "code-browser-capture" event instead. That is the
+//! only way back: the page has no IPC, by design (below).
 //!
 //! The commands are async on purpose: a synchronous command runs on the main
 //! thread, and creating a webview there deadlocks on Windows (the view stayed
@@ -33,11 +40,29 @@ use tauri::{
 /// the single view before tabs; it is still closed with the others.
 const PREFIX: &str = "code-browser";
 
+/// Where a page hands back a picture of itself (see browser_capture). The
+/// `.invalid` top-level domain never resolves, so this address can never load.
+const CAPTURE_HOST: &str = "primnox-capture.invalid";
+
 #[derive(Clone, Serialize)]
 struct Nav {
     tab: String,
     url: String,
     loading: bool,
+}
+
+#[derive(Clone, Serialize)]
+struct Title {
+    tab: String,
+    title: String,
+}
+
+/// A picture of a page: `data` is everything after the `#` of the hand-back
+/// address (`<id>:<data URL>` or `<id>:error:<message>`, percent-encoded).
+#[derive(Clone, Serialize)]
+struct Capture {
+    tab: String,
+    data: String,
 }
 
 fn parse(url: &str) -> Result<Url, String> {
@@ -92,10 +117,17 @@ pub async fn browser_open(app: AppHandle, tab: String, url: String, x: f64, y: f
     let window = app.get_window("main").ok_or("The main window isn't open.")?;
     let emit_nav = app.clone();
     let emit_load = app.clone();
+    let emit_title = app.clone();
     let nav_tab = tab.clone();
-    let load_tab = tab;
+    let load_tab = tab.clone();
+    let title_tab = tab;
     let builder = WebviewBuilder::new(&name, WebviewUrl::External(target))
         .on_navigation(move |url| {
+            if url.host_str() == Some(CAPTURE_HOST) {
+                let data = url.fragment().unwrap_or_default().to_string();
+                let _ = emit_nav.emit("code-browser-capture", Capture { tab: nav_tab.clone(), data });
+                return false;
+            }
             let _ = emit_nav.emit("code-browser", Nav { tab: nav_tab.clone(), url: url.to_string(), loading: true });
             // Only web pages: a site that tries to send the view to file:, or
             // to a custom scheme of some other app, is refused.
@@ -110,6 +142,9 @@ pub async fn browser_open(app: AppHandle, tab: String, url: String, x: f64, y: f
                     loading: matches!(payload.event(), PageLoadEvent::Started),
                 },
             );
+        })
+        .on_document_title_changed(move |_view, title| {
+            let _ = emit_title.emit("code-browser-title", Title { tab: title_tab.clone(), title });
         });
     window
         .add_child(builder, LogicalPosition::new(x, y), LogicalSize::new(width.max(1.0), height.max(1.0)))
@@ -133,7 +168,7 @@ pub async fn browser_bounds(app: AppHandle, tab: String, x: f64, y: f64, width: 
     view.show().map_err(|e| e.to_string())
 }
 
-/// Back, forward or reload in one tab, as the page's own history does them.
+/// Back, forward, reload or stop in one tab, as the page itself does them.
 #[tauri::command]
 pub async fn browser_go(app: AppHandle, tab: String, action: String) -> Result<(), String> {
     let Some(view) = app.get_webview(&label(&tab)?) else { return Ok(()) };
@@ -141,9 +176,19 @@ pub async fn browser_go(app: AppHandle, tab: String, action: String) -> Result<(
         "back" => "history.back()",
         "forward" => "history.forward()",
         "reload" => "location.reload()",
+        "stop" => "window.stop()",
         _ => return Err(format!("Unknown browser action {action:?}.")),
     };
     view.eval(js).map_err(|e| e.to_string())
+}
+
+/// Run the app's capture script in a tab's page. The script ends by sending
+/// the page to CAPTURE_HOST with the picture after the `#`; the answer comes
+/// as a "code-browser-capture" event, not from this call.
+#[tauri::command]
+pub async fn browser_capture(app: AppHandle, tab: String, script: String) -> Result<(), String> {
+    let view = app.get_webview(&label(&tab)?).ok_or("That tab has no page to capture.")?;
+    view.eval(script).map_err(|e| e.to_string())
 }
 
 /// Close one tab's view, or with no tab every one of them.

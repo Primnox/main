@@ -55,6 +55,7 @@ pub fn run() {
             browser::browser_open,
             browser::browser_bounds,
             browser::browser_go,
+            browser::browser_capture,
             browser::browser_close,
         ])
         .setup(|app| {

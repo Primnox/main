@@ -2083,7 +2083,22 @@ function Session({
         </div>
       </div>
       {tasksOpen && <TasksPane turns={turns} overlay={paneOverlay} onClose={() => setTasksOpen(false)} />}
-      {browserOpen && <BrowserPane start={browserStart} overlay={paneOverlay} suggestions={urls} onClose={() => setBrowserOpen(false)} />}
+      {browserOpen && (
+        <BrowserPane
+          key={session.id}
+          sessionId={session.id}
+          start={browserStart}
+          overlay={paneOverlay}
+          suggestions={urls}
+          editTick={lastChanged}
+          onSendToChat={(picture, address) => {
+            if (!composer.current) return;
+            composer.current.attach([picture]);
+            setInfo(`Added a picture of ${address.replace(/^https?:\/\//, '').replace(/\/$/, '')} to your message.`);
+          }}
+          onClose={() => setBrowserOpen(false)}
+        />
+      )}
     </div>
     </FolderContext.Provider>
   );
