@@ -117,3 +117,37 @@ button{display:none}
 export function saveDocAsPage(title: string, bodyHtml: string) {
   saveArtifact(title, 'html', null, docAsPage(title, bodyHtml));
 }
+
+/** What the Download item says, as in Claude: the format by name. */
+export function downloadLabel(kind: string, language?: string | null): string {
+  if (kind === 'html') return 'Download as HTML';
+  if (kind === 'markdown') return 'Download as Markdown';
+  if (kind === 'svg') return 'Download as SVG';
+  if (kind === 'mermaid') return 'Download as Mermaid';
+  const ext = downloadName('x', kind, language).split('.').pop();
+  return `Download as .${ext}`;
+}
+
+/** Code as a printable page: monospace, wrapped, nothing that runs. */
+export function codeAsPage(title: string, code: string): string {
+  return docAsPage(title, `<h1>${escapeHtml(title || 'Code')}</h1><pre style="white-space:pre-wrap">${escapeHtml(code)}</pre>`);
+}
+
+/** Print a page through the system dialog (where "Save as PDF" lives), from a
+ *  hidden frame that runs no script, so the app itself is not printed. */
+export function printPage(html: string) {
+  const frame = document.createElement('iframe');
+  frame.setAttribute('aria-hidden', 'true');
+  frame.setAttribute('sandbox', 'allow-same-origin allow-modals');
+  frame.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0;visibility:hidden';
+  frame.srcdoc = html.replace('@media (prefers-color-scheme:dark)', '@media not all');
+  frame.onload = () => {
+    try {
+      frame.contentWindow?.focus();
+      frame.contentWindow?.print();
+    } finally {
+      window.setTimeout(() => frame.remove(), 60_000);
+    }
+  };
+  document.body.appendChild(frame);
+}

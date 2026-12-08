@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { diffCounts, lineDiff } from './lineDiff';
 import {
   Body1Strong,
   Button,
   Caption1,
   Input,
   Menu,
+  MenuDivider,
   MenuItem,
   MenuItemRadio,
   MenuList,
@@ -24,6 +26,18 @@ import {
 import {
   ArrowDownloadRegular,
   ArrowUndoRegular,
+  BugRegular,
+  CommentRegular,
+  PrintRegular,
+  ReadingModeMobileRegular,
+  TextCollapseRegular,
+  TextExpandRegular,
+  TextGrammarWandRegular,
+  WandRegular,
+  ArrowSwapRegular,
+  EmojiRegular,
+  TextBulletListSquareSearchRegular,
+  CodeTextEditRegular,
   AppsListRegular,
   ArrowCounterclockwiseRegular,
   CheckmarkRegular,
@@ -41,7 +55,7 @@ import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
 import { DiagramBlock } from './DiagramBlock';
 import { MarkdownMessage } from './MarkdownMessage';
-import { ACCENT, downloadName, kindIcon, kindLabel, saveArtifact, saveDocAsPage } from './artifactMeta';
+import { ACCENT, codeAsPage, docAsPage, downloadLabel, downloadName, kindIcon, kindLabel, printPage, saveArtifact, saveDocAsPage } from './artifactMeta';
 import { ResizeHandle, usePaneWidth } from './ResizeHandle';
 
 const useStyles = makeStyles({
@@ -108,6 +122,15 @@ const useStyles = makeStyles({
   doc: { padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalXXL}`, maxWidth: '720px', width: '100%', boxSizing: 'border-box', margin: '0 auto' },
   image: { maxWidth: '100%', height: 'auto', display: 'block', margin: '0 auto' },
   imageWrap: { padding: tokens.spacingHorizontalL, backgroundColor: '#fff', flex: 1 },
+  changes: { display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 },
+  changesHead: { display: 'flex', alignItems: 'center', padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalS} 0 ${tokens.spacingHorizontalL}`, color: tokens.colorNeutralForeground3 },
+  added: { color: tokens.colorPaletteGreenForeground1 },
+  removed: { color: tokens.colorPaletteRedForeground1 },
+  diffLine: { display: 'block', paddingLeft: '18px', textIndent: '-18px', borderRadius: '4px' },
+  diffAdd: { backgroundColor: 'color-mix(in srgb, #3fb950 14%, transparent)' },
+  diffDel: { backgroundColor: 'color-mix(in srgb, #f85149 12%, transparent)', color: tokens.colorNeutralForeground3 },
+  diffMark: { display: 'inline-block', width: '18px', textIndent: 0, opacity: 0.7 },
+  plain: { textDecorationLine: 'none' },
   source: {
     margin: 0,
     padding: tokens.spacingHorizontalL,
@@ -148,7 +171,10 @@ const useStyles = makeStyles({
   },
 });
 
-type View = 'preview' | 'source';
+type View = 'preview' | 'source' | 'changes';
+
+const READING_LEVELS = ['Kindergarten', 'Middle school', 'High school', 'College', 'Graduate school'];
+const PORT_TARGETS = ['JavaScript', 'TypeScript', 'Python', 'Java', 'C++', 'C#', 'Go', 'Rust', 'PHP'];
 type Selected = { text: string; x: number; y: number };
 
 /* Kinds with something to show besides their text. Code is only ever code,
@@ -300,7 +326,26 @@ export function ArtifactPanel({
     }
   };
   const rendered = !!loaded && RENDERED.has(loaded.kind);
-  const showing: View = rendered ? view : 'source';
+  const showing: View = view === 'changes' && shown > 1 ? 'changes' : rendered && view !== 'changes' ? view : 'source';
+
+  /* "Changes": this version against the one before it. */
+  const [before, setBefore] = useState<{ key: string; text: string } | null>(null);
+  const beforeKey = `${id}@${shown - 1}`;
+  useEffect(() => {
+    if (showing !== 'changes' || !loaded || before?.key === beforeKey) return;
+    let live = true;
+    api
+      .artifact(id, shown - 1)
+      .then((a) => live && setBefore({ key: beforeKey, text: a.content }))
+      .catch((e) => live && setError(errorText(e, 'Could not read the version before this one.')));
+    return () => {
+      live = false;
+    };
+  }, [showing, loaded, beforeKey, before?.key, id, shown]);
+  const diff = useMemo(
+    () => (showing === 'changes' && loaded && before?.key === beforeKey ? lineDiff(before.text, loaded.content) : null),
+    [showing, loaded, before, beforeKey],
+  );
 
   // A new page (another artifact, version or view) starts with no errors and
   // no selection.
@@ -395,6 +440,8 @@ export function ArtifactPanel({
     window.getSelection()?.removeAllRanges();
   };
 
+  const quick = (what: string) => loaded && ask(`In the artifact "${loaded.title}": ${what}`);
+
   const content = loaded?.content ?? '';
   const versionLabel = `v${shown}`;
 
@@ -419,7 +466,7 @@ export function ArtifactPanel({
         {rendered ? (
           <TabList
             size="small"
-            selectedValue={view}
+            selectedValue={showing === 'changes' ? undefined : showing}
             onTabSelect={(_, d) => setView(d.value as View)}
             aria-label="View as"
             className={styles.toggle}
@@ -460,6 +507,14 @@ export function ArtifactPanel({
                       Version {v}
                     </MenuItemRadio>
                   ))}
+                  {shown > 1 && (
+                    <>
+                      <MenuDivider />
+                      <MenuItem icon={<TextBulletListSquareSearchRegular />} onClick={() => setView(showing === 'changes' ? 'preview' : 'changes')}>
+                        {showing === 'changes' ? 'Hide changes' : 'Show changes'}
+                      </MenuItem>
+                    </>
+                  )}
                 </MenuList>
               </MenuPopover>
             </Menu>
@@ -467,6 +522,80 @@ export function ArtifactPanel({
         </span>
         {loaded && (
           <span className={styles.actions}>
+            {onAsk && (
+              <Menu positioning="below-end">
+                <MenuTrigger disableButtonEnhancement>
+                  <Tooltip content="Quick edits" relationship="label">
+                    <Button appearance="subtle" size="small" icon={<WandRegular />} aria-label="Quick edits" />
+                  </Tooltip>
+                </MenuTrigger>
+                <MenuPopover>
+                  <MenuList>
+                    {loaded.kind === 'markdown' ? (
+                      <>
+                        <MenuItem icon={<TextCollapseRegular />} onClick={() => quick('Make it shorter. Keep every point that matters.')}>
+                          Make it shorter
+                        </MenuItem>
+                        <MenuItem icon={<TextExpandRegular />} onClick={() => quick('Make it longer, with more detail where it helps.')}>
+                          Make it longer
+                        </MenuItem>
+                        <Menu>
+                          <MenuTrigger disableButtonEnhancement>
+                            <MenuItem icon={<ReadingModeMobileRegular />}>Reading level</MenuItem>
+                          </MenuTrigger>
+                          <MenuPopover>
+                            <MenuList>
+                              {READING_LEVELS.map((l) => (
+                                <MenuItem key={l} onClick={() => quick(`Rewrite it for a ${l.toLowerCase()} reading level.`)}>
+                                  {l}
+                                </MenuItem>
+                              ))}
+                            </MenuList>
+                          </MenuPopover>
+                        </Menu>
+                        <MenuItem icon={<TextGrammarWandRegular />} onClick={() => quick('Give it a final polish: grammar, clarity and flow. Keep its meaning and voice.')}>
+                          Final polish
+                        </MenuItem>
+                        <MenuItem icon={<EmojiRegular />} onClick={() => quick('Add fitting emojis, sparingly.')}>
+                          Add emojis
+                        </MenuItem>
+                      </>
+                    ) : (
+                      <>
+                        <MenuItem icon={<TextBulletListSquareSearchRegular />} onClick={() => quick('Review the code: point out bugs, risks and improvements, then apply the ones that are clearly right.')}>
+                          Review code
+                        </MenuItem>
+                        <MenuItem icon={<BugRegular />} onClick={() => quick('Find and fix the bugs.')}>
+                          Fix bugs
+                        </MenuItem>
+                        <MenuItem icon={<CommentRegular />} onClick={() => quick('Add short comments where the code is not obvious.')}>
+                          Add comments
+                        </MenuItem>
+                        <MenuItem icon={<CodeTextEditRegular />} onClick={() => quick('Add logging that would help debug it.')}>
+                          Add logs
+                        </MenuItem>
+                        {loaded.kind === 'code' && (
+                          <Menu>
+                            <MenuTrigger disableButtonEnhancement>
+                              <MenuItem icon={<ArrowSwapRegular />}>Port to</MenuItem>
+                            </MenuTrigger>
+                            <MenuPopover>
+                              <MenuList>
+                                {PORT_TARGETS.filter((l) => l.toLowerCase() !== (loaded.language ?? '').toLowerCase()).map((l) => (
+                                  <MenuItem key={l} onClick={() => quick(`Port it to ${l}, as a new artifact.`)}>
+                                    {l}
+                                  </MenuItem>
+                                ))}
+                              </MenuList>
+                            </MenuPopover>
+                          </Menu>
+                        )}
+                      </>
+                    )}
+                  </MenuList>
+                </MenuPopover>
+              </Menu>
+            )}
             {siblings && siblings.length > 1 && onSwitch && (
               <Menu positioning="below-end" checkedValues={{ artifact: [id] }} onCheckedValueChange={(_, d) => d.checkedItems[0] !== id && onSwitch(d.checkedItems[0])}>
                 <MenuTrigger disableButtonEnhancement>
@@ -518,7 +647,7 @@ export function ArtifactPanel({
                       secondaryContent={downloadName(loaded.title, loaded.kind, loaded.language).replace(/^.*(\.[^.]+)$/, '$1')}
                       onClick={() => saveArtifact(loaded.title, loaded.kind, loaded.language, loaded.content)}
                     >
-                      Download
+                      {downloadLabel(loaded.kind, loaded.language)}
                     </MenuItem>
                     {loaded.kind === 'markdown' && (
                       <MenuItem
@@ -527,7 +656,20 @@ export function ArtifactPanel({
                         disabled={showing !== 'preview'}
                         onClick={() => docRef.current && saveDocAsPage(loaded.title, docRef.current.innerHTML)}
                       >
-                        Download as web page
+                        Download as HTML
+                      </MenuItem>
+                    )}
+                    {(loaded.kind === 'markdown' || loaded.kind === 'code') && (
+                      <MenuItem
+                        icon={<PrintRegular />}
+                        disabled={loaded.kind === 'markdown' && showing !== 'preview'}
+                        onClick={() =>
+                          loaded.kind === 'markdown'
+                            ? docRef.current && printPage(docAsPage(loaded.title, docRef.current.innerHTML))
+                            : printPage(codeAsPage(loaded.title, loaded.content))
+                        }
+                      >
+                        Print or save as PDF
                       </MenuItem>
                     )}
                   </MenuList>
@@ -622,7 +764,37 @@ export function ArtifactPanel({
           onScroll={() => !editing && sel && setSel(null)}
         >
           <div className={`pnx-reply-in ${styles.inner}`}>
-            {showing === 'source' ? (
+            {showing === 'changes' ? (
+              !diff ? (
+                <div className={styles.status}>
+                  <CardLinesSkeleton label="Comparing versions…" lines={4} />
+                </div>
+              ) : (
+                <div className={styles.changes}>
+                  <div className={styles.changesHead}>
+                    <Caption1 className={styles.grow}>
+                      Changes since version {shown - 1}
+                      <span className={styles.added}> +{diffCounts(diff).added}</span>
+                      <span className={styles.removed}> −{diffCounts(diff).removed}</span>
+                    </Caption1>
+                    <Button size="small" appearance="subtle" onClick={() => setView('preview')}>
+                      Hide changes
+                    </Button>
+                  </div>
+                  <pre className={styles.source} tabIndex={0} aria-label={`Changes in version ${shown} of ${loaded.title}`}>
+                    {diff.map((l, i) => (
+                      <span key={i} className={mergeClasses(styles.diffLine, l.kind === 'add' && styles.diffAdd, l.kind === 'del' && styles.diffDel)}>
+                        <span className={styles.diffMark} aria-hidden="true">
+                          {l.kind === 'add' ? '+' : l.kind === 'del' ? '−' : ' '}
+                        </span>
+                        {l.kind === 'add' ? <ins className={styles.plain}>{l.text}</ins> : l.kind === 'del' ? <del className={styles.plain}>{l.text}</del> : l.text}
+                        {'\n'}
+                      </span>
+                    ))}
+                  </pre>
+                </div>
+              )
+            ) : showing === 'source' ? (
               loaded.kind === 'code' ? (
                 <div className={styles.wrapPad}>
                   <CodeBlock language={loaded.language ?? ''} code={content} />

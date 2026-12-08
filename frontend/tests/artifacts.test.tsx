@@ -196,7 +196,7 @@ describe('the panel', () => {
     ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
     await onVersion(3, 3);
     fireEvent.click(screen.getByRole('button', { name: 'More ways to save' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: /^Download\b(?! as)/ }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Download as Markdown/ }));
     expect(click).toHaveBeenCalled();
     expect(downloadName('', 'code', 'rust')).toBe('artifact.rs');
     expect(downloadName('x', 'mermaid')).toBe('x.mmd');
@@ -318,6 +318,54 @@ describe('the panel, like Claude', () => {
     expect(sw).toHaveBeenCalledWith('art_2');
   });
 
+  it('offers quick edits that ask the chat, for documents and for code', async () => {
+    const get = vi.spyOn(api, 'artifact').mockResolvedValue(full());
+    const ask = vi.fn();
+    const r = ui(<ArtifactPanel id="art_1" onAsk={ask} onClose={() => {}} />);
+    await onVersion(3, 3);
+    fireEvent.click(screen.getByRole('button', { name: 'Quick edits' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Make it shorter' }));
+    expect(ask).toHaveBeenLastCalledWith('In the artifact "Budget": Make it shorter. Keep every point that matters.');
+    r.unmount();
+    get.mockResolvedValue(full({ kind: 'code', language: 'python', content: 'x = 1' }));
+    ui(<ArtifactPanel id="art_1" onAsk={ask} onClose={() => {}} />);
+    await onVersion(3, 3);
+    fireEvent.click(screen.getByRole('button', { name: 'Quick edits' }));
+    expect(await screen.findByRole('menuitem', { name: 'Review code' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Fix bugs' }));
+    expect(ask).toHaveBeenLastCalledWith('In the artifact "Budget": Find and fix the bugs.');
+  });
+
+  it('has no quick edits when the chat cannot take a message', async () => {
+    vi.spyOn(api, 'artifact').mockResolvedValue(full());
+    ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
+    await onVersion(3, 3);
+    expect(screen.queryByRole('button', { name: 'Quick edits' })).toBeNull();
+  });
+
+  it('shows what changed since the version before', async () => {
+    const get = vi.spyOn(api, 'artifact').mockImplementation(async (_id, v) =>
+      v === 2 ? full({ version: 2, content: 'one\ntwo\nthree' }) : full({ version: 3, content: 'one\nTWO\nthree\nfour' }));
+    ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
+    await onVersion(3, 3);
+    fireEvent.click(screen.getByRole('button', { name: /Choose a version/ }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Show changes' }));
+    const pre = await screen.findByLabelText('Changes in version 3 of Budget');
+    expect(get).toHaveBeenCalledWith('art_1', 2);
+    expect(screen.getByText(/Changes since version 2/)).toHaveTextContent('+2 −1');
+    fireEvent.click(screen.getByRole('button', { name: 'Hide changes' }));
+    await waitFor(() => expect(screen.queryByLabelText('Changes in version 3 of Budget')).toBeNull());
+    expect(pre.querySelector('del')).toHaveTextContent('two');
+    expect([...pre.querySelectorAll('ins')].map((e) => e.textContent)).toEqual(['TWO', 'four']);
+  });
+
+  it('has no Changes on a first version', async () => {
+    vi.spyOn(api, 'artifact').mockResolvedValue(full({ version: 1, current_version: 1 }));
+    ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
+    await screen.findByRole('heading', { name: 'Heading' });
+    expect(screen.queryByRole('button', { name: /Choose a version/ })).toBeNull();
+  });
+
   it('saves a document as a web page of what it shows', async () => {
     vi.spyOn(api, 'artifact').mockResolvedValue(full());
     let saved = '';
@@ -336,7 +384,7 @@ describe('the panel, like Claude', () => {
     ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
     await screen.findByRole('heading', { name: 'Heading' });
     fireEvent.click(screen.getByRole('button', { name: 'More ways to save' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: /Download as web page/ }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Download as HTML/ }));
     expect(click).toHaveBeenCalled();
     await waitFor(() => expect(saved).toContain('<title>Budget</title>'));
     expect(saved).toMatch(/<h1[^>]*>Heading<\/h1>/);
