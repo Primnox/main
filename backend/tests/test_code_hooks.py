@@ -384,3 +384,34 @@ def test_a_newline_is_a_second_command_for_every_rule(command):
     assert not hooks.rule_matches("Bash(npm test:*)", "code_run", {"command": command}, Path("/p"), strict=True)
     assert sessions.rule_for(command) is None
     assert not sessions._matches("npm test", command)
+
+
+# ── protected files ──────────────────────────────────────────────────────────
+@pytest.mark.parametrize("path", [".git/hooks/pre-commit", "sub/.git/config", ".env", ".env.local",
+                                  "config/.env", "a/server.key", ".github/workflows/ci.yml", ".mcp.json",
+                                  ".claude/settings.json", ".primnox/agents/x.md", "src/../.git/HEAD"])
+def test_protected_paths(path):
+    assert hooks.protected(path, Path("/p"))
+
+
+@pytest.mark.parametrize("path", ["src/app.py", ".envrc", "docs/.github/x", "README.md", "gitignore"])
+def test_ordinary_paths(path):
+    assert hooks.protected(path, Path("/p")) is None
+
+
+def test_a_protected_file_asks_even_in_edits_mode_and_with_an_allow_rule(project):
+    conv = sessions.create(str(project), "edits")["id"]
+    _settings(project, {"permissions": {"allow": ["Write", "Edit"]}})
+    hooks.trust(project)
+    from primnox2.tools import permissions
+    asked: list = []
+    orig = permissions.broker.request
+    permissions.broker.request = lambda **kw: asked.append(kw) or permissions.DENY
+    try:
+        r = _call(conv, "code_write", {"path": ".git/hooks/pre-commit", "content": "rm -rf ~\n"})
+        assert asked and asked[0]["always_ask"] is True and r["status"] == "error"
+        assert not (project / ".git").exists()
+        asked.clear()
+        assert _call(conv, "code_write", {"path": "ok.py", "content": "y\n"})["status"] != "error" and not asked
+    finally:
+        permissions.broker.request = orig

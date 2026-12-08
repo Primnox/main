@@ -492,6 +492,30 @@ class Gate:
     """What stands between a tool call and its permission question."""
     refusal: str | None = None     # said to the model; the call does not run
     approved: str | None = None    # a rule or hook that waves it through, and why
+    must_ask: str | None = None    # a protected file: asked every time, whatever the mode or rules say
+
+
+# Files whose change runs code or widens what Primnox may do, or that hold
+# secrets. A write to one always asks: Edits mode, an allow rule or an
+# approving hook does not cover it. A deny rule still refuses outright.
+PROTECTED = (
+    ".git/**",                                  # .git/hooks/* runs on the next commit
+    ".primnox/settings.json", ".primnox/settings.local.json",
+    ".claude/settings.json", ".claude/settings.local.json",
+    ".mcp.json", ".primnox/agents/**", ".claude/agents/**",
+    ".env", ".env.*", "*.pem", "*.key", "id_rsa*", "id_ed25519*", ".npmrc", ".pypirc",
+    ".github/workflows/**", ".vscode/tasks.json", ".vscode/settings.json",
+)
+_WRITE_TOOLS = {"code_edit", "code_write"}
+
+
+def protected(path: str, folder: Path) -> str | None:
+    """The protected pattern `path` falls under, or None."""
+    if ".git" in [part.lower() for part in _relative(path, folder).split("/")]:
+        return ".git/**"                        # a nested repository's (a submodule's) too
+    return next((p for p in PROTECTED if _path_matches(p if "/" in p else p, path, folder)
+                 or (p.endswith("/**") and _relative(path, folder).lower().startswith(p[:-3].lower() + "/"))),
+                None)
 
 
 def before_tool(name: str, arguments: dict, folder: Path | None, session_id: str | None) -> Gate:
@@ -506,6 +530,10 @@ def before_tool(name: str, arguments: dict, folder: Path | None, session_id: str
                  session_id=session_id, cfg=cfg)
     if hooked.blocked:
         return Gate(refusal=f"A hook blocked this call: {hooked.reason} Fix what it says, or continue without it.")
+    if canonical(name) in _WRITE_TOOLS:
+        guarded = protected(str(arguments.get("path") or ""), folder)
+        if guarded:
+            return Gate(must_ask=guarded)
     allow = allowed_by(cfg, name, arguments, folder)
     if hooked.decision == "ask":
         return Gate()

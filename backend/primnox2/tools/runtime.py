@@ -1417,7 +1417,7 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
     # command (coding/hooks.py), which is what makes waving one through safe.
     if gate.approved and spec.always_ask and name != "code_run":
         gate.approved = None
-    if gate.approved and needs_permission(spec):
+    if gate.approved and needs_permission(spec) and not gate.must_ask:
         broker.announce_grant(action=name, detail=f"Allowed by {gate.approved}.",
                               turn_id=ctx.turn_id, conversation_id=ctx.conversation_id,
                               code=(arguments.get("command") if name == "code_run" else None))
@@ -1457,7 +1457,9 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
             code=code,
             turn_id=ctx.turn_id, conversation_id=ctx.conversation_id,
             reusable=_reusable(spec), should_cancel=ctx.should_cancel,
-            always_ask=spec.always_ask,
+            # A protected file (coding/hooks.py PROTECTED) asks whatever the
+            # session's mode says.
+            always_ask=spec.always_ask or bool(gate.must_ask),
         )
         if choice == DENY:
             # Worded for the model, which is the only reader of this string.
