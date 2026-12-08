@@ -14,6 +14,9 @@ import { kindIcon } from './artifactMeta';
  *   mermaid   its kind's icon on a grid, since drawing a diagram per card is
  *             far heavier than a glance needs
  *
+ * Below TEXT_MIN_W (the card in a chat) every kind but svg is its icon:
+ * there is no size there at which a page or code is readable.
+ *
  * The text is read once per artifact version and kept for the session, so a
  * long transcript or the Library grid doesn't fetch the same thing twice.
  * Anything that fails to load falls back to the kind's icon: a thumbnail is
@@ -32,8 +35,13 @@ function contentOf(id: string, version?: number): Promise<string> {
   return p;
 }
 
-/* The page is laid out at this width, then scaled to the thumbnail's. */
-const PAGE_W = 960;
+/* The page is laid out at twice the thumbnail's width and shown at half
+   size, so its 16px body text lands at 8px or more. Shrunk further (it was
+   laid out at 960px), text turns to unreadable mush. */
+const PAGE_SCALE = 0.5;
+/* Below this width there is no room for readable text at all: the thumbnail
+   is the kind's icon, drawn as a vector so it is sharp at any size. */
+const TEXT_MIN_W = 160;
 
 const useStyles = makeStyles({
   root: {
@@ -74,21 +82,24 @@ const useStyles = makeStyles({
     overflow: 'hidden',
     whiteSpace: 'pre',
     color: tokens.colorNeutralForeground3,
-    fontSize: '7px',
-    lineHeight: '10px',
+    /* Real text at a readable size, never scaled: no text in a thumbnail is
+       drawn under 10px. */
+    fontSize: '10px',
+    lineHeight: '15px',
   },
   code: { fontFamily: tokens.fontFamilyMonospace },
   doc: { whiteSpace: 'pre-wrap', fontFamily: tokens.fontFamilyBase },
-  docTitle: { display: 'block', color: tokens.colorNeutralForeground1, fontSize: '9px', lineHeight: '13px', fontWeight: 600, marginBottom: '3px' },
+  docTitle: { display: 'block', color: tokens.colorNeutralForeground1, fontSize: '13px', lineHeight: '18px', fontWeight: 600, marginBottom: '4px' },
   icon: {
     position: 'absolute',
     inset: 0,
     display: 'grid',
     placeItems: 'center',
-    color: 'var(--pnx-main, #8e95e1)',
-    fontSize: '22px',
-    backgroundImage: `radial-gradient(color-mix(in srgb, var(--pnx-main, #8e95e1) 22%, transparent) 1px, transparent 1px)`,
-    backgroundSize: '9px 9px',
+    color: 'var(--pnx-light, #c2c4ef)',
+    fontSize: '26px',
+    /* A smooth wash of the palette's colour, lit from the top left: no
+       pixel-sized pattern to shimmer or blur at small sizes. */
+    backgroundImage: `radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--pnx-main, #8e95e1) 30%, transparent), color-mix(in srgb, var(--pnx-deep, #676ca3) 10%, transparent))`,
   },
   shimmer: {
     position: 'absolute',
@@ -127,21 +138,21 @@ export function ArtifactThumb({
     let live = true;
     setContent(null);
     setFailed(false);
-    if (kind === 'mermaid') return;
+    if (kind === 'mermaid' || (width < TEXT_MIN_W && kind !== 'svg')) return;
     contentOf(id, version)
       .then((c) => live && setContent(c))
       .catch(() => live && setFailed(true));
     return () => {
       live = false;
     };
-  }, [id, version, kind]);
+  }, [id, version, kind, width]);
 
   const doc = useMemo(() => (kind === 'html' && content ? withArtifactCsp(content) : ''), [kind, content]);
-  const scale = width / PAGE_W;
+  const pageW = width / PAGE_SCALE;
 
   let body: JSX.Element;
   let fade = false;
-  if (kind === 'mermaid' || failed || (content !== null && !content.trim())) {
+  if (kind === 'mermaid' || (width < TEXT_MIN_W && kind !== 'svg') || failed || (content !== null && !content.trim())) {
     body = <span className={styles.icon}>{kindIcon(kind)}</span>;
   } else if (content === null) {
     body = <span className={styles.shimmer} />;
@@ -156,7 +167,7 @@ export function ArtifactThumb({
         tabIndex={-1}
         aria-hidden="true"
         className={styles.frame}
-        style={{ width: PAGE_W, height: height / scale, transform: `scale(${scale})` }}
+        style={{ width: pageW, height: height / PAGE_SCALE, transform: `scale(${PAGE_SCALE})` }}
       />
     );
   } else if (kind === 'svg') {
@@ -168,7 +179,7 @@ export function ArtifactThumb({
       .filter((l) => l !== head)
       .map((l) => l.replace(/^#{1,6}\s+|^>\s?|[*_`]/g, '').replace(/^\s*[-*]\s+/, '• '))
       .filter((l) => l.trim())
-      .slice(0, 10)
+      .slice(0, 6)
       .join('\n');
     body = (
       <span className={mergeClasses(styles.text, styles.doc)}>
@@ -178,7 +189,7 @@ export function ArtifactThumb({
     );
     fade = true;
   } else {
-    body = <pre className={mergeClasses(styles.text, styles.code)}>{content.split('\n').slice(0, 14).join('\n')}</pre>;
+    body = <pre className={mergeClasses(styles.text, styles.code)}>{content.split('\n').slice(0, 9).join('\n')}</pre>;
     fade = true;
   }
 

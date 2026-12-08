@@ -1,7 +1,7 @@
 import { Caption1, Body1Strong, makeStyles, mergeClasses, shorthands, tokens } from '@fluentui/react-components';
 import { ArrowRightRegular } from '@fluentui/react-icons';
 import { ArtifactThumb } from './ArtifactThumb';
-import { ACCENT, kindIcon, kindLabel } from './artifactMeta';
+import { ACCENT, kindLabel } from './artifactMeta';
 
 const useStyles = makeStyles({
   card: {
@@ -38,7 +38,6 @@ const useStyles = makeStyles({
   text: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' },
   title: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   meta: { display: 'flex', alignItems: 'center', gap: '6px', color: tokens.colorNeutralForeground3 },
-  kindIcon: { display: 'inline-grid', fontSize: '14px', color: ACCENT },
   go: {
     flex: 'none',
     display: 'grid',
@@ -87,9 +86,6 @@ export function ArtifactCard({
       <span className={styles.text}>
         <Body1Strong className={styles.title}>{title}</Body1Strong>
         <Caption1 className={styles.meta}>
-          <span className={styles.kindIcon} aria-hidden="true">
-            {kindIcon(kind)}
-          </span>
           {kindLabel(kind, language)} · v{version}
           {latest && latest > version ? ` · latest is v${latest}` : ''}
         </Caption1>
