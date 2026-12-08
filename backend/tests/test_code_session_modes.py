@@ -89,8 +89,11 @@ def test_commit_and_branches(folder):
     subprocess.run([git, "-C", str(folder), "config", "user.name", "T"], check=True)
     with pytest.raises(project.GitError):
         project.commit(folder, "  ")
+    assert project.commits(folder) == {"commits": []}
     out = project.commit(folder, "first")
     assert out["ok"] and out["sha"]
+    newest = project.commits(folder)["commits"]
+    assert [c["subject"] for c in newest] == ["first"] and newest[0]["sha"].startswith(newest[0]["short"])
     assert project.git_status(folder)["files"] == []
     with pytest.raises(project.GitError, match="no remote"):
         project.push(folder)

@@ -99,6 +99,7 @@ import {
   BrowserPane,
   COMPACT_PROMPT,
   RewindDialog,
+  ReviewDialog,
   RulesDialog,
   askToNotify,
   isCompactTurn,
@@ -1027,6 +1028,7 @@ function Session({
   const [browserOpen, setBrowserOpen] = useState(false);
   const [rewindTurn, setRewindTurn] = useState<string | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
   useNotifyWhenDone(session.turn_count ? session.title : '', turns);
   const asked = useRef(false);
@@ -1292,6 +1294,7 @@ function Session({
     else if (action === 'tasks') showTasks(true);
     else if (action === 'browser') showBrowser(true);
     else if (action === 'rules') setRulesOpen(true);
+    else if (action === 'review') setReviewOpen(true);
     else if (action === 'fork') void fork();
     else if (action === 'compact') void send(COMPACT_PROMPT).catch((e) => setActionError(codeError(e)));
     else if (action === 'new') onNewSession(session.folder);
@@ -1545,6 +1548,12 @@ function Session({
           }}
         />
         <RulesDialog sessionId={session.id} open={rulesOpen} onClose={() => setRulesOpen(false)} />
+        <ReviewDialog
+          sessionId={session.id}
+          open={reviewOpen}
+          onClose={() => setReviewOpen(false)}
+          onReview={(p) => void send(p).catch((e) => setActionError(codeError(e)))}
+        />
 
         <FindBar scroller={scroller} />
         <div className={mergeClasses('pnx-fade-edges', styles.scroller)} ref={scroller} onScroll={onScroll}>

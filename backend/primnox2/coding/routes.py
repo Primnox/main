@@ -251,6 +251,12 @@ async def session_branches(conversation_id: str) -> dict:
     return {**await run_in_threadpool(_git_call, project.branches, folder), **project.tools()}
 
 
+@router.get("/code/sessions/{conversation_id}/git/commits")
+async def session_commits(conversation_id: str, limit: int = 30) -> dict:
+    folder = _session_folder(conversation_id)
+    return await run_in_threadpool(_git_call, project.commits, folder, limit)
+
+
 @router.post("/code/sessions/{conversation_id}/git/checkout")
 async def session_checkout(conversation_id: str, request: Request) -> dict:
     folder = _session_folder(conversation_id)

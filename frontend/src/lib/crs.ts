@@ -1296,6 +1296,8 @@ export const api = {
   /* Git the person starts from the Changes panel. */
   codeBranches: (id: string): Promise<{ branches: string[]; current: string | null; gh: boolean; git: boolean }> =>
     fetch(`${API}/code/sessions/${id}/git/branches`).then(json),
+  codeCommits: (id: string): Promise<{ commits: { sha: string; short: string; subject: string; author: string; when: string }[] }> =>
+    fetch(`${API}/code/sessions/${id}/git/commits`).then(json),
   codeCheckout: (id: string, branch: string, create = false): Promise<{ ok: boolean; branch: string }> =>
     postJson(`${API}/code/sessions/${id}/git/checkout`, { branch, create }),
   codeCommit: (id: string, message: string, paths?: string[]): Promise<{ ok: boolean; sha: string; output: string }> =>

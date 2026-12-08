@@ -17,6 +17,9 @@ import {
   tokens,
   Radio,
   RadioGroup,
+  Dropdown,
+  Option,
+  Textarea,
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
 import {
@@ -31,6 +34,7 @@ import {
 import { api } from '../../lib/crs';
 import * as native from '../../lib/nativeBrowser';
 import { codeError } from './errors';
+import { likelyBase, reviewPrompt, type ReviewTarget } from './reviewPrompt';
 import type { CodeTurn } from './codeFold';
 import { ResizeHandle, usePaneWidth } from '../ResizeHandle';
 
@@ -442,6 +446,142 @@ export function RewindDialog({
             </Button>
             <Button appearance="primary" disabled={busy || (what !== 'conversation' && !files?.length)} onClick={() => void run()}>
               {busy ? 'Rewinding…' : what === 'code' ? 'Restore code' : what === 'conversation' ? 'Restore conversation' : 'Restore both'}
+            </Button>
+          </DialogActions>
+        </DialogBody>
+      </DialogSurface>
+    </Dialog>
+  );
+}
+
+/* ── Review ───────────────────────────────────────────────────────────── */
+
+type Commit = { sha: string; short: string; subject: string; author: string; when: string };
+
+/** /review: pick what to review, as in Codex. Read-only; findings by priority. */
+export function ReviewDialog({
+  sessionId,
+  open,
+  onClose,
+  onReview,
+}: {
+  sessionId: string;
+  open: boolean;
+  onClose: () => void;
+  onReview: (prompt: string) => void;
+}) {
+  const s = useStyles();
+  const [kind, setKind] = useState<ReviewTarget['kind']>('uncommitted');
+  const [branches, setBranches] = useState<string[] | null>(null);
+  const [base, setBase] = useState<string | null>(null);
+  const [commits, setCommits] = useState<Commit[] | null>(null);
+  const [sha, setSha] = useState<string | null>(null);
+  const [custom, setCustom] = useState('');
+  useEffect(() => {
+    if (!open) return;
+    setKind('uncommitted');
+    setCustom('');
+    api
+      .codeBranches(sessionId)
+      .then((r) => {
+        const others = r.branches.filter((b) => b !== r.current);
+        setBranches(others);
+        setBase(likelyBase(r.branches, r.current));
+      })
+      .catch(() => setBranches([]));
+    api
+      .codeCommits(sessionId)
+      .then((r) => {
+        setCommits(r.commits);
+        setSha(r.commits[0]?.sha ?? null);
+      })
+      .catch(() => setCommits([]));
+  }, [open, sessionId]);
+  const commit = commits?.find((c) => c.sha === sha);
+  const target: ReviewTarget | null =
+    kind === 'uncommitted'
+      ? { kind }
+      : kind === 'base'
+        ? base ? { kind, branch: base } : null
+        : kind === 'commit'
+          ? commit ? { kind, sha: commit.sha, subject: commit.subject } : null
+          : custom.trim() ? { kind, instructions: custom } : null;
+  const go = () => {
+    if (!target) return;
+    onReview(reviewPrompt(target));
+    onClose();
+  };
+  return (
+    <Dialog open={open} onOpenChange={(_, d) => !d.open && onClose()}>
+      <DialogSurface style={{ maxWidth: 520 }}>
+        <DialogBody>
+          <DialogTitle>Review</DialogTitle>
+          <DialogContent>
+            <Body1 className={s.muted}>
+              Primnox reads the changes and lists what it finds, most serious first. Nothing is changed.
+            </Body1>
+            <RadioGroup
+              style={{ marginTop: tokens.spacingVerticalS }}
+              value={kind}
+              onChange={(_, d) => setKind(d.value as ReviewTarget['kind'])}
+              aria-label="What to review"
+            >
+              <Radio value="uncommitted" label="Uncommitted changes" />
+              <Radio value="base" label="Against a base branch, like a pull request" disabled={!!branches && !branches.length} />
+              <Radio value="commit" label="A commit" disabled={!!commits && !commits.length} />
+              <Radio value="custom" label="Custom instructions" />
+            </RadioGroup>
+            {kind === 'base' && branches && branches.length > 0 && (
+              <Dropdown
+                aria-label="Base branch"
+                style={{ marginTop: tokens.spacingVerticalS, width: '100%' }}
+                value={base ?? ''}
+                selectedOptions={base ? [base] : []}
+                onOptionSelect={(_, d) => setBase(d.optionValue ?? null)}
+              >
+                {branches.map((b) => (
+                  <Option key={b} value={b}>
+                    {b}
+                  </Option>
+                ))}
+              </Dropdown>
+            )}
+            {kind === 'commit' && commits && commits.length > 0 && (
+              <Dropdown
+                aria-label="Commit"
+                style={{ marginTop: tokens.spacingVerticalS, width: '100%' }}
+                value={commit ? `${commit.short} ${commit.subject}` : ''}
+                selectedOptions={sha ? [sha] : []}
+                onOptionSelect={(_, d) => setSha(d.optionValue ?? null)}
+              >
+                {commits.map((c) => (
+                  <Option key={c.sha} value={c.sha} text={`${c.short} ${c.subject}`}>
+                    <span className={s.row} style={{ width: '100%' }}>
+                      <span className={s.mono} style={{ flex: 'none' }}>{c.short}</span>
+                      <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.subject}</span>
+                      <Caption1 className={s.muted}>{c.when}</Caption1>
+                    </span>
+                  </Option>
+                ))}
+              </Dropdown>
+            )}
+            {kind === 'custom' && (
+              <Textarea
+                aria-label="Review instructions"
+                style={{ marginTop: tokens.spacingVerticalS, width: '100%' }}
+                placeholder="For example: check the new upload code for security problems"
+                value={custom}
+                onChange={(_, d) => setCustom(d.value)}
+                resize="vertical"
+              />
+            )}
+          </DialogContent>
+          <DialogActions>
+            <Button appearance="secondary" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button appearance="primary" disabled={!target} onClick={go}>
+              Start review
             </Button>
           </DialogActions>
         </DialogBody>

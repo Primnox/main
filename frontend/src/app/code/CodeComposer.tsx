@@ -71,7 +71,8 @@ export const COMMANDS: SlashCommand[] = [
   { name: 'ask', hint: 'Ask before every edit', mode: 'ask' },
   {
     name: 'review',
-    hint: 'Review the uncommitted changes for bugs',
+    hint: 'Review changes, a branch or a commit for bugs',
+    action: 'review',
     prompt:
       'Review the uncommitted changes in this repository (git status, git diff). Look for bugs, missed cases and anything that would break. List what you find by file, most serious first. Do not change anything.',
   },
@@ -460,7 +461,7 @@ export function CodeComposer({
       onChange(rest);
       return;
     }
-    if (c.action) {
+    if (c.action && !(c.prompt && rest)) {
       onChange(rest);
       onCommand?.(c.action);
       return;
@@ -472,7 +473,7 @@ export function CodeComposer({
     }
     if (c.prompt) {
       onChange('');
-      void submit(rest ? `${c.prompt}\n\n${rest}` : c.prompt);
+      void submit(rest ? `${c.prompt}\n\n${rest}` : c.prompt, false);
     }
   };
 
@@ -480,6 +481,11 @@ export function CodeComposer({
     // "/name args" typed out and sent: a prompt command is filled in here.
     const m = typed ? /^\/([a-z0-9:_.-]+)(?:\s+([\s\S]*))?$/i.exec(text.trim()) : null;
     const known = m && [...COMMANDS, ...projectCommands].find((c) => c.name.toLowerCase() === m[1].toLowerCase());
+    if (m && known?.action && !(m[2] ?? '').trim() && onCommand) {
+      onChange('');
+      onCommand(known.action);
+      return;
+    }
     if (known && (known.template !== undefined || known.prompt)) {
       const rest = (m[2] ?? '').trim();
       onChange('');

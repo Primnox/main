@@ -414,6 +414,18 @@ def branches(folder: Path) -> dict:
             "current": next((r[0] for r in rows if len(r) > 1 and r[1] == "*"), None)}
 
 
+def commits(folder: Path, limit: int = 30) -> dict:
+    """The newest commits on the current branch, for "Review a commit"."""
+    limit = max(1, min(int(limit), 100))
+    try:
+        out = _run_git(folder, "log", f"-{limit}", "--format=%H%x1f%h%x1f%s%x1f%an%x1f%cr")
+    except GitError:
+        return {"commits": []}  # a repository with no commits yet
+    rows = [ln.split("\x1f") for ln in out.splitlines() if ln.strip()]
+    return {"commits": [{"sha": r[0], "short": r[1], "subject": r[2], "author": r[3], "when": r[4]}
+                        for r in rows if len(r) == 5]}
+
+
 _BRANCH_OK = re.compile(r"^(?!-)(?!.*\.\.)(?!.*//)[A-Za-z0-9._/-]{1,120}(?<![./])$")
 
 
