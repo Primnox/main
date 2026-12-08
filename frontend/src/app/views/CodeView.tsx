@@ -465,6 +465,16 @@ const useStyles = makeStyles({
   changedPath: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
   changedDir: { color: tokens.colorNeutralForeground3 },
   changedMore: { padding: '2px 8px 4px', color: tokens.colorNeutralForeground3 },
+  changedOffer: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    flexWrap: 'wrap',
+    padding: '6px 6px 6px 12px',
+    borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
+    color: tokens.colorNeutralForeground2,
+  },
+  changedOfferText: { flex: 1, minWidth: '200px' },
   removed: { color: tokens.colorPaletteRedForeground1 },
   chevron: { display: 'inline-flex', flexShrink: 0, color: tokens.colorNeutralForeground3 },
   stepBody: { marginTop: tokens.spacingVerticalXS, marginLeft: '24px' },
@@ -1214,6 +1224,37 @@ function Session({
     }
     return -1;
   }, [turns]);
+  /* A project with no check after changes, but one it could use (its test or
+     lint script): offered once on the changes card. "Not now" is kept per folder. */
+  const [check, setCheck] = useState<{ command: string | null; suggestions: string[] } | null>(null);
+  const offerKey = `pnx.checkOffer.no:${session.folder}`;
+  const [offerDeclined, setOfferDeclined] = useState(() => !!localStorage.getItem(offerKey));
+  useEffect(() => {
+    setCheck(null);
+    setOfferDeclined(!!localStorage.getItem(`pnx.checkOffer.no:${session.folder}`));
+    api
+      .codeCheck(session.id)
+      .then(setCheck)
+      .catch(() => undefined);
+  }, [session.id, session.folder]);
+  const checkOffer: CheckOffer | undefined =
+    check && !check.command && check.suggestions[0] && !offerDeclined && lastChanged >= 0
+      ? {
+          command: check.suggestions[0],
+          onYes: () =>
+            api
+              .codeSetCheck(session.id, check.suggestions[0])
+              .then((r) => {
+                setCheck({ ...check, command: r.command });
+                setInfo(`Primnox will run ${r.command} after it changes files, and fix what it reports. Change it in the folder menu.`);
+              })
+              .catch((e) => setActionError(codeError(e))),
+          onNo: () => {
+            localStorage.setItem(offerKey, '1');
+            setOfferDeclined(true);
+          },
+        }
+      : undefined;
   /* When a run, check or stop lands, the background bar looks again. */
   const bgPoke = useMemo(
     () =>
@@ -1624,9 +1665,10 @@ function Session({
                 folder={session.folder}
                 vscode={vscode}
                 onError={setActionError}
-                onCheck={(c) =>
-                  setInfo(c ? `Primnox will run ${c} after it changes files, and fix what it reports.` : 'The check after changes is off.')
-                }
+                onCheck={(c) => {
+                  setCheck((v) => (v ? { ...v, command: c } : v));
+                  setInfo(c ? `Primnox will run ${c} after it changes files, and fix what it reports.` : 'The check after changes is off.');
+                }}
               >
                 <Button appearance="subtle" size="small" icon={<Folder16Regular />} className={styles.folderChip} title={session.folder}>
                   <span className={styles.chipText}>{baseName(session.folder)}</span>
@@ -1750,6 +1792,7 @@ function Session({
                 onFork={isFinal(t.status) ? () => void fork(t.id) : undefined}
                 onRewind={isFinal(t.status) && !running ? () => setRewindTurn(t.id) : undefined}
                 onReview={i === lastChanged && !running ? () => openChanges('session') : undefined}
+                checkOffer={i === lastChanged && !running ? checkOffer : undefined}
                 onContinue={
                   i === turns.length - 1 && t.status === 'cancelled' && !running
                     ? () => void send(CONTINUE_PROMPT).catch((e) => setActionError(codeError(e)))
@@ -2034,6 +2077,7 @@ function TurnBlock({
   onRewind,
   onContinue,
   onReview,
+  checkOffer,
 }: {
   turn: CodeTurn;
   onAnswer: (jobId: string, choice: string, text?: string) => Promise<unknown>;
@@ -2048,6 +2092,8 @@ function TurnBlock({
   onContinue?: () => void;
   /** Set on the newest finished request that changed files: its changes card opens the Changes pane. */
   onReview?: () => void;
+  /** No check after changes yet, and the project has one to offer (CheckDialog). */
+  checkOffer?: CheckOffer;
 }) {
   const styles = useStyles();
   const live = !isFinal(turn.status);
@@ -2135,7 +2181,7 @@ function TurnBlock({
             />
           );
         })()}
-        {!live && onReview && <ChangesCard items={turn.items} onReview={onReview} onUndo={onRewind} onOpenFile={onOpenFile} fresh={fresh} />}
+        {!live && onReview && <ChangesCard items={turn.items} onReview={onReview} onUndo={onRewind} onOpenFile={onOpenFile} fresh={fresh} offer={checkOffer} />}
         {turn.status === 'cancelled' && (
           <div className={styles.resolved}>
             <Caption1>{turn.items.length ? 'Stopped — this request is unfinished.' : 'Stopped before starting.'}</Caption1>
@@ -2164,18 +2210,22 @@ function TurnBlock({
 /* What the request changed, at its end (as Codex sums up a task): the files
    with their line counts, each opening the file; Review opens the Changes
    pane; Undo is Rewind, which lists the files it would put back first. */
+type CheckOffer = { command: string; onYes: () => void; onNo: () => void };
+
 function ChangesCard({
   items,
   onReview,
   onUndo,
   onOpenFile,
   fresh,
+  offer,
 }: {
   items: Item[];
   onReview: () => void;
   onUndo?: () => void;
   onOpenFile: (path: string) => void;
   fresh: boolean;
+  offer?: CheckOffer;
 }) {
   const styles = useStyles();
   const { files, added, removed } = useMemo(() => turnChanges(items), [items]);
@@ -2221,6 +2271,20 @@ function ChangesCard({
         })}
         {files.length > SHOWN && <Caption1 className={styles.changedMore}>and {files.length - SHOWN} more: Review shows them all</Caption1>}
       </div>
+      {offer && (
+        <div className={mergeClasses(styles.changedOffer, 'pnx-pop')}>
+          <ShieldCheckmark16Regular />
+          <Caption1 className={styles.changedOfferText}>
+            Run <code>{offer.command}</code> after every change, and fix what it reports?
+          </Caption1>
+          <Button size="small" appearance="primary" onClick={offer.onYes}>
+            Yes
+          </Button>
+          <Button size="small" appearance="subtle" onClick={offer.onNo}>
+            Not now
+          </Button>
+        </div>
+      )}
     </section>
   );
 }
