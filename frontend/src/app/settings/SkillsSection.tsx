@@ -1,0 +1,261 @@
+/* Skills, on the Tools page: what Primnox has, what you added, and finding
+ * more in known collections. Adding always shows the whole text first: once
+ * added, Primnox follows it. Only text is saved; no scripts. */
+import { useEffect, useState } from 'react';
+import {
+  Badge,
+  Body1,
+  Button,
+  Caption1,
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogSurface,
+  DialogTitle,
+  SearchBox,
+  Text,
+  makeStyles,
+  mergeClasses,
+  tokens,
+} from '@fluentui/react-components';
+import { GooSpinner } from '@primnox/ui';
+import { api, type DownloadedSkill, type FoundSkill } from '../../lib/crs';
+import { useSettingsStyles } from './shared';
+
+const edge = '1px solid var(--pnx-edge, rgba(255,255,255,.07))';
+
+const useStyles = makeStyles({
+  wrap: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, marginTop: tokens.spacingVerticalL },
+  head: { fontSize: tokens.fontSizeBase300, color: tokens.colorNeutralForeground2 },
+  list: {
+    display: 'flex',
+    flexDirection: 'column',
+    borderRadius: tokens.borderRadiusXLarge,
+    border: edge,
+    backgroundColor: tokens.colorNeutralBackground2,
+    overflow: 'hidden',
+  },
+  row: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalL}`,
+    ':not(:first-child)': { borderTop: edge },
+  },
+  main: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
+  line: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap', minWidth: 0 },
+  about: {
+    color: tokens.colorNeutralForeground3,
+    display: '-webkit-box',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
+  },
+  own: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS },
+  find: { display: 'flex', gap: tokens.spacingHorizontalS, alignItems: 'center' },
+  text: {
+    margin: `${tokens.spacingVerticalS} 0 0`,
+    maxHeight: '46vh',
+    overflow: 'auto',
+    padding: tokens.spacingHorizontalM,
+    borderRadius: tokens.borderRadiusMedium,
+    border: edge,
+    backgroundColor: tokens.colorNeutralBackground2,
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase200,
+    lineHeight: tokens.lineHeightBase300,
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'anywhere',
+  },
+});
+
+type Preview = { name: string; description: string; body: string; source: string; url: string; files: string[] };
+
+export function SkillsSection() {
+  const s = useSettingsStyles();
+  const st = useStyles();
+  const [own, setOwn] = useState<{ name: string; description: string }[] | null>(null);
+  const [mine, setMine] = useState<DownloadedSkill[]>([]);
+  const [collections, setCollections] = useState<string[]>([]);
+  const [query, setQuery] = useState('');
+  const [found, setFound] = useState<{ results: FoundSkill[]; skipped: number; errors: string[] } | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [added, setAdded] = useState<string | null>(null);
+
+  const load = () =>
+    api
+      .skills()
+      .then((r) => {
+        setOwn(r.skills);
+        setMine(r.downloaded);
+        setCollections(r.collections);
+      })
+      .catch(() => setOwn([]));
+  useEffect(() => {
+    void load();
+  }, []);
+
+  const search = async () => {
+    if (!query.trim()) return;
+    setSearching(true);
+    setError(null);
+    setAdded(null);
+    try {
+      setFound(await api.searchSkills(query.trim()));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const open = async (url: string) => {
+    setError(null);
+    try {
+      setPreview(await api.previewSkill(url));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const add = async () => {
+    if (!preview) return;
+    setBusy(true);
+    try {
+      const done = await api.installSkill(preview.url);
+      setPreview(null);
+      setFound(null);
+      setAdded(done.name);
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (name: string) => {
+    await api.removeSkill(name).catch(() => undefined);
+    await load();
+  };
+
+  return (
+    <section className={st.wrap} aria-label="Skills">
+      <Text weight="semibold" className={st.head}>
+        Skills
+      </Text>
+      <Caption1 className={s.lead}>
+        Instructions Primnox reads when a task needs them. When none fits, it can look in{' '}
+        {collections.length ? collections.join(', ') : 'known collections'} and asks before adding one. Only text is
+        saved; nothing is run.
+      </Caption1>
+      {own === null ? (
+        <GooSpinner size="small" />
+      ) : (
+        <div className={st.own} aria-label="Primnox's skills">
+          {own.map((k) => (
+            <Badge key={k.name} appearance="outline" color="informative" size="medium" title={k.description}>
+              {k.name}
+            </Badge>
+          ))}
+        </div>
+      )}
+
+      {mine.length > 0 && (
+        <div className={st.list} aria-label="Skills you added">
+          {mine.map((k) => (
+            <div key={k.name} className={st.row}>
+              <div className={st.main}>
+                <div className={st.line}>
+                  <Text weight="semibold">{k.name}</Text>
+                  <Badge appearance="tint" size="small" color="informative">
+                    Downloaded
+                  </Badge>
+                </div>
+                <Caption1 className={st.about}>{k.description}</Caption1>
+                <Caption1 className={mergeClasses(s.mono, s.sub)}>{k.source.replace(/^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/.*$/, '$1')}</Caption1>
+              </div>
+              <Button size="small" appearance="subtle" onClick={() => void remove(k.name)} aria-label={`Remove ${k.name}`}>
+                Remove
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className={st.find}>
+        <SearchBox
+          placeholder="Find a skill, e.g. status updates"
+          aria-label="Find a skill"
+          value={query}
+          onChange={(_, d) => setQuery(d.value)}
+          onKeyDown={(e) => e.key === 'Enter' && void search()}
+        />
+        <Button appearance="secondary" disabled={!query.trim() || searching} onClick={() => void search()}>
+          {searching ? 'Looking…' : 'Find'}
+        </Button>
+      </div>
+      {error && <Caption1 className={s.bad}>{error}</Caption1>}
+      {added && <Caption1 className={s.ok}>Added {added}. Primnox will use it when a task needs it.</Caption1>}
+      {found && (
+        <>
+          {found.results.length > 0 ? (
+            <div className={st.list} aria-label="Skills found">
+              {found.results.map((k) => (
+                <div key={k.url} className={st.row}>
+                  <div className={st.main}>
+                    <Text weight="semibold">{k.name}</Text>
+                    <Caption1 className={st.about}>{k.description}</Caption1>
+                    <Caption1 className={mergeClasses(s.mono, s.sub)}>{k.source}</Caption1>
+                  </div>
+                  <Button size="small" appearance="secondary" onClick={() => void open(k.url)}>
+                    Look at it
+                  </Button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <Caption1 className={s.sub}>
+              {found.errors.length ? 'The collections couldn’t be reached. ' : 'Nothing fits that. '}
+            </Caption1>
+          )}
+          {found.skipped > 0 && (
+            <Caption1 className={s.sub}>
+              {found.skipped} more {found.skipped === 1 ? 'was' : 'were'} written for another assistant’s tools and wouldn’t work here.
+            </Caption1>
+          )}
+        </>
+      )}
+
+      <Dialog open={!!preview} onOpenChange={(_, d) => !d.open && setPreview(null)}>
+        <DialogSurface style={{ maxWidth: 680 }}>
+          <DialogBody>
+            <DialogTitle>Add “{preview?.name}”?</DialogTitle>
+            <DialogContent>
+              <Body1 className={s.sub}>
+                From {preview?.source} on GitHub. Primnox will follow these instructions when a task needs them. Read them
+                first: a skill can tell it to do anything.
+                {preview?.files.length ? ` ${preview.files.length} supporting text files come with it.` : ''}
+              </Body1>
+              <pre className={st.text} aria-label={`The text of ${preview?.name}`}>
+                {preview?.body}
+              </pre>
+            </DialogContent>
+            <DialogActions>
+              <Button appearance="secondary" onClick={() => setPreview(null)}>
+                Cancel
+              </Button>
+              <Button appearance="primary" disabled={busy} onClick={() => void add()}>
+                {busy ? 'Adding…' : 'Add skill'}
+              </Button>
+            </DialogActions>
+          </DialogBody>
+        </DialogSurface>
+      </Dialog>
+    </section>
+  );
+}

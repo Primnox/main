@@ -31,6 +31,7 @@ from . import native_calls
 from . import files  # noqa: F401  — the user's own folders
 from . import user_tools  # noqa: F401  — tools Primnox saved for itself
 from . import system_info  # noqa: F401  — the PC's live memory, CPU, disk, battery
+from . import skill_tools  # noqa: F401  — find and add a skill, with the user's yes
 try:
     # Windows-only (os.startfile, and computer.targets imports win32api at
     # module scope). Unguarded, it took the whole registry down off Windows:

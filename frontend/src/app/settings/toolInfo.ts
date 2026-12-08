@@ -91,6 +91,9 @@ const T: Record<string, Info> = {
   list_my_tools: { area: 'Sandbox', label: 'List saved tools', about: 'Lists the tools it has saved.' },
   delete_my_tool: { area: 'Sandbox', label: 'Delete a saved tool', about: 'Deletes a tool it saved.' },
   read_skill: { area: 'Sandbox', label: 'Read a skill', about: 'Reads a skill’s instructions.' },
+  find_skill: { area: 'Sandbox', label: 'Find a skill', about: 'Looks in known collections for a skill Primnox doesn’t have yet.' },
+  install_skill: { area: 'Sandbox', label: 'Add a skill', about: 'Adds a skill it found, after you read it and agree. Text only.' },
+  remove_skill: { area: 'Sandbox', label: 'Remove a skill', about: 'Removes a skill you added.' },
 
   create_workspace: { area: 'Workspaces', label: 'Make a workspace', about: 'Starts a versioned workspace for a larger piece of work.' },
   read_workspace: { area: 'Workspaces', label: 'Read a workspace', about: 'Reads back a workspace it made.' },

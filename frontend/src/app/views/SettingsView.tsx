@@ -45,6 +45,7 @@ import { TuningTab } from '../settings/TuningTab';
 import { Section, useSettingsStyles } from '../settings/shared';
 import { landOnSetting, searchSettings, type SettingEntry } from '../settings/settingsIndex';
 import { useElementWidth } from '../useWidth';
+import { SkillsSection } from '../settings/SkillsSection';
 import { AREA_ORDER, toolInfo, toolRank } from '../settings/toolInfo';
 
 /* Every tab reads or writes something the backend actually has.
@@ -662,6 +663,7 @@ export function SettingsView({
             <>
               <Title2>Tools</Title2>
               <Caption1 className={s.lead}>Everything the model can call on this device, and how much each one can change.</Caption1>
+              <SkillsSection />
               <div className={styles.toolbar}>
                 <SearchBox placeholder="Search tools" value={toolQuery} onChange={(_, d) => setToolQuery(d.value)} />
                 {tools && (

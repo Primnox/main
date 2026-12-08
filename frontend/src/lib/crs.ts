@@ -743,6 +743,9 @@ const postJson = (url: string, body: unknown = {}) =>
   fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(json);
 
 /** GET /code/sessions/{id}/git — coding/project.py::git_status. */
+export type DownloadedSkill = { name: string; description: string; source: string; installed: string; chars: number };
+export type FoundSkill = { name: string; description: string; url: string; source: string; files: number; chars: number };
+
 export type CodeGitStatus =
   | { repo: false; reason: string }
   | {
@@ -1318,6 +1321,15 @@ export const api = {
     fetch(`${API}/code/sessions/${id}/commands`).then(json),
   /* Commands this session runs without asking ("Always allow"). */
   codeRules: (id: string): Promise<{ rules: string[] }> => fetch(`${API}/code/sessions/${id}/rules`).then(json),
+  /* Skills: Primnox's own, the ones the user added, and finding more in known collections. */
+  skills: (): Promise<{ skills: { name: string; description: string }[]; downloaded: DownloadedSkill[]; collections: string[] }> =>
+    fetch(`${API}/skills`).then(json),
+  searchSkills: (q: string): Promise<{ results: FoundSkill[]; skipped: number; errors: string[] }> =>
+    fetch(`${API}/skills/search?q=${encodeURIComponent(q)}`).then(json),
+  previewSkill: (url: string): Promise<{ name: string; description: string; body: string; source: string; url: string; files: string[] }> =>
+    postJson(`${API}/skills/preview`, { url }),
+  installSkill: (url: string): Promise<{ name: string; files: number; source: string }> => postJson(`${API}/skills/install`, { url }),
+  removeSkill: (name: string): Promise<{ ok: boolean }> => fetch(`${API}/skills/${encodeURIComponent(name)}`, { method: 'DELETE' }).then(json),
   deleteCodeRule: (id: string, prefix: string): Promise<{ rules: string[] }> =>
     fetch(`${API}/code/sessions/${id}/rules?prefix=${encodeURIComponent(prefix)}`, { method: 'DELETE' }).then(json),
   /* Rewind: which requests changed files, what rewinding to one would do, and doing it. */

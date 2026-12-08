@@ -1709,6 +1709,62 @@ async def read_guide(slug: str) -> dict:
     return guide
 
 
+# ── Skills ───────────────────────────────────────────────────────────────────
+@app.get("/skills")
+async def list_skills() -> dict:
+    """Primnox's own skills and the ones the user added (skills/finder.py)."""
+    from .skills import finder, loader
+
+    def run():
+        own = [{"name": s.name, "description": s.description} for s in loader.all_skills(refresh=True).values()
+               if not s.source]
+        return {"skills": own, "downloaded": finder.downloaded(),
+                "collections": [f"{o}/{r}" for o, r, _ in finder.CATALOGS]}
+    return await run_in_threadpool(run)
+
+
+@app.get("/skills/search")
+async def search_skills(q: str = "") -> dict:
+    from .skills import finder
+
+    found = await run_in_threadpool(finder.search, q, 8)
+    return {**found, "results": [{k: v for k, v in e.items() if k != "files"} | {"files": len(e["files"])}
+                                 for e in found["results"]]}
+
+
+@app.post("/skills/preview")
+async def preview_skill(request: Request) -> dict:
+    """What adding would save: the user reads this before Add."""
+    from .skills import finder
+
+    body = await request.json()
+    try:
+        p = await run_in_threadpool(finder.preview, str(body.get("url") or ""))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {k: v for k, v in p.items() if k != "where"}
+
+
+@app.post("/skills/install")
+async def install_skill(request: Request) -> dict:
+    from .skills import finder
+
+    body = await request.json()
+    try:
+        return await run_in_threadpool(finder.install, str(body.get("url") or ""))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.delete("/skills/{name}")
+async def remove_skill(name: str) -> dict:
+    from .skills import finder
+
+    if not await run_in_threadpool(finder.remove, name):
+        raise HTTPException(status_code=404, detail="No downloaded skill by that name.")
+    return {"ok": True}
+
+
 # ── Tunables ─────────────────────────────────────────────────────────────────
 @app.get("/tunables")
 async def read_tunables() -> dict:

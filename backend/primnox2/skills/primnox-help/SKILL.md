@@ -54,8 +54,9 @@ Tabs: Files (uploads), Notes (Ctrl+S saves), Projects, Calendar, Lessons
 Account, General, Appearance (theme and accent colour; Lavender is the
 default), Models (choose the provider and model, add a key or a local
 model), Integrations (connect GitHub, Google for Gmail, Drive and Calendar,
-Notion, Slack, web search; read-only), Tools (every tool, grouped by
-what it touches), Privacy & Security, Advanced (with Tuning and Benchmark), About
+Notion, Slack, web search; read-only), Tools (Skills at the top: Primnox's
+own, the ones you added with Remove, and Find to add one from a known
+collection after reading it; then every tool, grouped by what it touches), Privacy & Security, Advanced (with Tuning and Benchmark), About
 (with Help).
 
 ## Shortcuts (Ctrl+/ lists them all)
