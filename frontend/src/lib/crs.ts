@@ -1291,7 +1291,7 @@ export const api = {
     fetch(`${API}/code/sessions/${id}/files?q=${encodeURIComponent(q)}&limit=${limit}`).then(json),
   codeFile: (id: string, path: string): Promise<{ path: string; text: string; binary: boolean; too_large?: boolean; size: number }> =>
     fetch(`${API}/code/sessions/${id}/file?path=${encodeURIComponent(path)}`).then(json),
-  codeInstructions: (id: string): Promise<{ file: string | null; candidates: string[] }> =>
+  codeInstructions: (id: string): Promise<{ file: string | null; candidates: string[]; files?: { name: string; chars: number }[]; limit?: number }> =>
     fetch(`${API}/code/sessions/${id}/instructions`).then(json),
   /* Git the person starts from the Changes panel. */
   codeBranches: (id: string): Promise<{ branches: string[]; current: string | null; gh: boolean; git: boolean }> =>

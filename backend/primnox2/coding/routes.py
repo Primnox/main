@@ -234,8 +234,12 @@ async def session_file(conversation_id: str, path: str) -> dict:
 @router.get("/code/sessions/{conversation_id}/instructions")
 async def session_instructions(conversation_id: str) -> dict:
     """Which instructions file the folder gives Primnox, if any."""
-    found = _tools.project_instructions(_session_folder(conversation_id))
-    return {"file": found[0] if found else None, "candidates": list(_tools.INSTRUCTION_FILES)}
+    folder = _session_folder(conversation_id)
+    found = _tools.project_instructions(folder)
+    every = _tools.project_instructions_all(folder)
+    return {"file": found[0] if found else None, "candidates": list(_tools.INSTRUCTION_FILES),
+            "files": [{"name": name, "chars": len(text)} for name, text in every],
+            "limit": _tools.MAX_INSTRUCTIONS_CHARS}
 
 
 def _git_call(fn, *args, **kw):

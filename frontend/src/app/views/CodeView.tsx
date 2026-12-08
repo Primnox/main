@@ -85,7 +85,7 @@ import {
   useGitStatus,
   type ChangesTab,
 } from '../code/CodeParts';
-import { COMMANDS, CodeComposer, EffortPicker, type ComposerHandle } from '../code/CodeComposer';
+import { COMMANDS, MODES, CodeComposer, EffortPicker, type ComposerHandle } from '../code/CodeComposer';
 import { startIdeas } from '../code/startIdeas';
 import { markdownFileName, sessionMarkdown } from '../code/sessionMarkdown';
 import { useTranscriptJumps } from '../transcriptJump';
@@ -100,6 +100,7 @@ import {
   COMPACT_PROMPT,
   RewindDialog,
   ReviewDialog,
+  StatusDialog,
   RulesDialog,
   askToNotify,
   isCompactTurn,
@@ -1029,6 +1030,7 @@ function Session({
   const [rewindTurn, setRewindTurn] = useState<string | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [statusOpen, setStatusOpen] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
   useNotifyWhenDone(session.turn_count ? session.title : '', turns);
   const asked = useRef(false);
@@ -1295,6 +1297,7 @@ function Session({
     else if (action === 'browser') showBrowser(true);
     else if (action === 'rules') setRulesOpen(true);
     else if (action === 'review') setReviewOpen(true);
+    else if (action === 'status') setStatusOpen(true);
     else if (action === 'fork') void fork();
     else if (action === 'compact') void send(COMPACT_PROMPT).catch((e) => setActionError(codeError(e)));
     else if (action === 'new') onNewSession(session.folder);
@@ -1548,6 +1551,19 @@ function Session({
           }}
         />
         <RulesDialog sessionId={session.id} open={rulesOpen} onClose={() => setRulesOpen(false)} />
+        <StatusDialog
+          sessionId={session.id}
+          open={statusOpen}
+          onClose={() => setStatusOpen(false)}
+          folder={session.folder}
+          mode={MODES.find((m) => m.value === mode)?.label ?? mode}
+          git={git.status ?? null}
+          context={ctx ?? null}
+          onRules={() => {
+            setStatusOpen(false);
+            setRulesOpen(true);
+          }}
+        />
         <ReviewDialog
           sessionId={session.id}
           open={reviewOpen}

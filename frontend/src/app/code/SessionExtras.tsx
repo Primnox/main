@@ -88,6 +88,11 @@ const useStyles = makeStyles({
   row: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, minWidth: 0 },
   mono: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0, flex: 1 },
   muted: { color: tokens.colorNeutralForeground3 },
+  statusGrid: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM, marginTop: tokens.spacingVerticalXS },
+  statusRow: { display: 'grid', gridTemplateColumns: '128px minmax(0, 1fr)', alignItems: 'baseline', gap: tokens.spacingHorizontalM },
+  statusValue: { minWidth: 0, display: 'flex', fontSize: tokens.fontSizeBase300 },
+  statusList: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, minWidth: 0 },
+  inlineLink: { padding: 0, minWidth: 0, height: 'auto', verticalAlign: 'baseline', color: tokens.colorBrandForegroundLink },
   warn: { color: tokens.colorPaletteDarkOrangeForeground1 },
   ok: { color: tokens.colorPaletteGreenForeground1 },
 });
@@ -582,6 +587,151 @@ export function ReviewDialog({
             </Button>
             <Button appearance="primary" disabled={!target} onClick={go}>
               Start review
+            </Button>
+          </DialogActions>
+        </DialogBody>
+      </DialogSurface>
+    </Dialog>
+  );
+}
+
+/* ── Status ───────────────────────────────────────────────────────────── */
+
+const kb = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
+
+/** /status: what this session is working with, as Claude Code's and Codex's
+ *  /status show it: where, which branch, how it may act, how full the
+ *  context is, and which project files steer it. */
+export function StatusDialog({
+  sessionId,
+  open,
+  onClose,
+  folder,
+  mode,
+  git,
+  context,
+  onRules,
+}: {
+  sessionId: string;
+  open: boolean;
+  onClose: () => void;
+  folder: string;
+  mode: string;
+  git: import('../../lib/crs').CodeGitStatus | null;
+  context: { tokens: number; budget: number; dropped: number } | null;
+  onRules: () => void;
+}) {
+  const s = useStyles();
+  const [files, setFiles] = useState<{ name: string; chars: number }[] | null>(null);
+  const [limit, setLimit] = useState(16000);
+  const [rules, setRules] = useState<number | null>(null);
+  const [commands, setCommands] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    api
+      .codeInstructions(sessionId)
+      .then((r) => {
+        setFiles(r.files ?? (r.file ? [{ name: r.file, chars: 0 }] : []));
+        if (r.limit) setLimit(r.limit);
+      })
+      .catch(() => setFiles([]));
+    api.codeRules(sessionId).then((r) => setRules(r.rules.length)).catch(() => setRules(0));
+    api.codeCommands(sessionId).then((r) => setCommands(r.commands.map((c) => c.name))).catch(() => setCommands([]));
+  }, [open, sessionId]);
+  const total = files?.reduce((n, f) => n + f.chars, 0) ?? 0;
+  const pct = context ? Math.min(100, Math.round((100 * context.tokens) / context.budget)) : 0;
+  const row = (label: string, value: React.ReactNode) => (
+    <div className={s.statusRow}>
+      <Caption1 className={s.muted}>{label}</Caption1>
+      <div className={s.statusValue}>{value}</div>
+    </div>
+  );
+  return (
+    <Dialog open={open} onOpenChange={(_, d) => !d.open && onClose()}>
+      <DialogSurface style={{ maxWidth: 540 }}>
+        <DialogBody>
+          <DialogTitle>Session status</DialogTitle>
+          <DialogContent>
+            <div className={s.statusGrid}>
+              {row('Folder', <span className={s.mono} title={folder}>{folder}</span>)}
+              {row(
+                'Branch',
+                git?.repo ? (
+                  <span>
+                    <span className={s.mono}>{git.branch ?? 'detached'}</span>
+                    {git.ahead ? ` · ${git.ahead} ahead` : ''}
+                    {git.behind ? ` · ${git.behind} behind` : ''}
+                    {` · ${git.files.length ? `${git.files.length}${git.truncated ? '+' : ''} changed ${git.files.length === 1 ? 'file' : 'files'}` : 'no changes'}`}
+                  </span>
+                ) : (
+                  <span className={s.muted}>Not a git repository</span>
+                ),
+              )}
+              {row('Mode', mode)}
+              {row(
+                'Context',
+                context ? (
+                  <span>
+                    {pct}% full · {kb(context.tokens)} of {kb(context.budget)} tokens
+                    {context.dropped > 0 ? ` · ${context.dropped} older ${context.dropped === 1 ? 'turn' : 'turns'} left out` : ''}
+                  </span>
+                ) : (
+                  <span className={s.muted}>Nothing sent yet</span>
+                ),
+              )}
+              {row(
+                'Instructions',
+                files == null ? (
+                  <GooSpinner size="extra-tiny" />
+                ) : files.length ? (
+                  <span className={s.statusList}>
+                    {files.map((f) => (
+                      <span key={f.name} className={s.row}>
+                        <span className={s.mono}>{f.name}</span>
+                        {f.chars > 0 && <Caption1 className={s.muted}>{kb(f.chars)} characters</Caption1>}
+                      </span>
+                    ))}
+                    {total > limit && (
+                      <Caption1 className={s.warn}>
+                        Over the {kb(limit)} characters a session reads; the end is left out.
+                      </Caption1>
+                    )}
+                  </span>
+                ) : (
+                  <span className={s.muted}>None. /init writes a PRIMNOX.md.</span>
+                ),
+              )}
+              {row(
+                'Commands',
+                rules == null ? (
+                  <GooSpinner size="extra-tiny" />
+                ) : (
+                  <span>
+                    {rules ? `${rules} allowed without asking` : 'Every command asks first'}
+                    {' · '}
+                    <Button appearance="transparent" size="small" className={s.inlineLink} onClick={onRules}>
+                      Manage
+                    </Button>
+                  </span>
+                ),
+              )}
+              {row(
+                'Project commands',
+                commands == null ? (
+                  <GooSpinner size="extra-tiny" />
+                ) : commands.length ? (
+                  <span className={s.mono} title={commands.map((c) => `/${c}`).join(' ')} style={{ whiteSpace: 'normal' }}>
+                    {commands.map((c) => `/${c}`).join('  ')}
+                  </span>
+                ) : (
+                  <span className={s.muted}>None in .claude/commands or .primnox/commands</span>
+                ),
+              )}
+            </div>
+          </DialogContent>
+          <DialogActions>
+            <Button appearance="primary" onClick={onClose}>
+              Done
             </Button>
           </DialogActions>
         </DialogBody>

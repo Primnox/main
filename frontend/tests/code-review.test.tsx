@@ -93,3 +93,49 @@ describe('/review in the box', () => {
     await vi.waitFor(() => expect(onSend).toHaveBeenCalledWith(expect.stringMatching(/uncommitted[\s\S]*focus on the parser$/), []));
   });
 });
+
+describe('StatusDialog', () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('shows the branch, context, every instructions file and the project commands', async () => {
+    const { StatusDialog } = await import('../src/app/code/SessionExtras');
+    vi.spyOn(api, 'codeInstructions').mockResolvedValue({
+      file: 'CLAUDE.md and 1 more',
+      candidates: [],
+      files: [
+        { name: 'CLAUDE.md', chars: 12000 },
+        { name: '.claude/rules/api.md', chars: 6000 },
+      ],
+      limit: 16000,
+    });
+    vi.spyOn(api, 'codeRules').mockResolvedValue({ rules: ['npm test'] });
+    vi.spyOn(api, 'codeCommands').mockResolvedValue({
+      commands: [{ name: 'fix-issue', description: '', argument_hint: null, body: '', source: '', kind: 'command' }],
+    });
+    const onRules = vi.fn();
+    render(
+      <FluentProvider theme={webLightTheme}>
+        <StatusDialog
+          sessionId="s1"
+          open
+          onClose={() => {}}
+          folder="/work/app"
+          mode="Plan mode"
+          git={{ repo: true, branch: 'feature', ahead: 2, behind: 0, files: [{ path: 'a', status: 'M', code: 'M' }], truncated: false }}
+          context={{ tokens: 50_000, budget: 200_000, dropped: 0 }}
+          onRules={onRules}
+        />
+      </FluentProvider>,
+    );
+    expect(screen.getByText(/2 ahead · 1 changed file/)).toBeInTheDocument();
+    expect(screen.getByText(/25% full · 50.0k of 200.0k tokens/)).toBeInTheDocument();
+    expect(await screen.findByText('.claude/rules/api.md')).toBeInTheDocument();
+    expect(screen.getByText(/Over the 16.0k characters/)).toBeInTheDocument();
+    expect(await screen.findByText('/fix-issue')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));
+    expect(onRules).toHaveBeenCalled();
+  });
+});

@@ -91,7 +91,7 @@ export const COMMANDS: SlashCommand[] = [
     name: 'init',
     hint: 'Write a PRIMNOX.md with how this project works',
     prompt:
-      'Write a PRIMNOX.md at the root of this project for future sessions: what the project is, how it is laid out, how to build, run and test it, and the conventions the code follows. Keep it short and specific. Read the code first.',
+      'Write a PRIMNOX.md at the root of this project for future sessions: what the project is, how it is laid out, how to build, run and test it, and the conventions the code follows. Keep it short and specific. Read the code first. If the project already has a PRIMNOX.md, CLAUDE.md or AGENTS.md, improve that file instead of starting a new one, and keep what is still true.',
   },
   { name: 'explain', hint: 'Explain how this project is laid out', prompt: 'Explain how this project is laid out: the main parts, how they connect, and where to start reading.' },
   { name: 'files', hint: 'Find a file to preview or mention', action: 'files' },
@@ -102,6 +102,7 @@ export const COMMANDS: SlashCommand[] = [
   { name: 'fork', hint: 'Copy this conversation into a new session', action: 'fork' },
   { name: 'browser', hint: 'Open the browser beside the session', action: 'browser' },
   { name: 'permissions', hint: 'Commands that run without asking', action: 'rules' },
+  { name: 'status', hint: 'Folder, branch, context and instructions in use', action: 'status' },
   { name: 'new', hint: 'New session in this folder', action: 'new' },
 ];
 
