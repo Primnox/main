@@ -209,8 +209,12 @@ _NEVER = {"iex", "invoke-expression", "start-process", "remove-item", "rm", "del
 
 def rule_for(command: str) -> str | None:
     """The rule "Always allow" would make for `command`, or None when none is safe."""
+    # Chaining is looked for before whitespace is folded: a newline is a
+    # second command, and folding it into a space hid it.
+    if _CHAINING.search(command or ""):
+        return None
     text = " ".join((command or "").split())
-    if not text or _CHAINING.search(text):
+    if not text:
         return None
     words = text.split(" ")
     # A full path to the program is the program: C:\Python311\python.exe is python.
@@ -231,8 +235,10 @@ def rule_for(command: str) -> str | None:
 
 
 def _matches(rule: str, command: str) -> bool:
+    if _CHAINING.search(command or ""):
+        return False
     text = " ".join((command or "").split())
-    if not text or _CHAINING.search(text):
+    if not text:
         return False
     return text == rule or text.startswith(rule + " ")
 

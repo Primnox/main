@@ -33,7 +33,9 @@ import fnmatch
 import hashlib
 import json
 import os
+import posixpath
 import re
+import signal
 import subprocess
 import threading
 from dataclasses import dataclass, field
@@ -238,16 +240,17 @@ def _glob_re(pattern: str) -> re.Pattern:
 
 
 def _relative(path: str, folder: Path) -> str:
-    text = (path or "").replace("\\", "/").strip()
-    try:
-        p = Path(path)
-        if p.is_absolute():
-            text = p.resolve().relative_to(folder.resolve()).as_posix()
-    except (ValueError, OSError):
-        pass
-    while text.startswith("./"):
-        text = text[2:]
-    return text.lstrip("/") if not Path(path or "").is_absolute() else text
+    """The path as the project sees it: relative, forward slashes, and with
+    `..` and `.` folded away, so "src/../secrets/k" is "secrets/k"."""
+    raw = (path or "").strip()
+    text = raw.replace("\\", "/")
+    if Path(raw).is_absolute() or re.match(r"^[A-Za-z]:/", text):
+        try:
+            text = Path(raw).resolve().relative_to(folder.resolve()).as_posix()
+        except (ValueError, OSError):
+            return posixpath.normpath(text)          # outside the project: kept absolute
+    text = posixpath.normpath(text.lstrip("/")) if text else ""
+    return "" if text == "." else text
 
 
 def _path_matches(spec: str, path: str, folder: Path) -> bool:
@@ -265,23 +268,80 @@ def _path_matches(spec: str, path: str, folder: Path) -> bool:
     return any(_glob_re(spec).match(part) for part in rel.split("/"))
 
 
-def _command_matches(spec: str, command: str, *, strict: bool) -> bool:
-    text = " ".join((command or "").split())
+# Words that run the command after them: "sudo rm x" is rm, for a deny rule.
+_WRAPPERS = {"sudo", "doas", "env", "nohup", "time", "command", "exec", "nice", "ionice", "xargs",
+             "call", "builtin", "stdbuf", "timeout", "watch", "&", "."}
+_ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+_QUOTED = re.compile(r"\"([^\"]*)\"|'([^']*)'")
+
+
+def _program(word: str) -> str:
+    """"/bin/rm", "C:\\Tools\\rm.exe" and "\"rm\"" are all rm."""
+    word = word.strip("\"'")
+    return re.split(r"[\\/]", word)[-1].lower().removesuffix(".exe").removesuffix(".cmd").removesuffix(".bat")
+
+
+def _simple_match(spec: str, text: str, *, fold: bool) -> bool:
+    a, b = (spec.lower(), text.lower()) if fold else (spec, text)
+    if a.endswith(":*"):
+        base = a[:-2].rstrip()
+        return b == base or b.startswith(base + " ")
+    if "*" in a or "?" in a:
+        return fnmatch.fnmatchcase(b, a)
+    return b == a
+
+
+def _deny_forms(text: str) -> list[str]:
+    """Every way one command could be read by a deny rule: as written, with
+    its program reduced to a bare name, and with wrappers and VAR=value
+    prefixes dropped."""
+    words = text.split(" ")
+    forms = [text]
+    i = 0
+    while i < len(words):
+        w = words[i]
+        if _ASSIGN.match(w):
+            i += 1
+            continue
+        prog = _program(w)
+        forms.append(" ".join([prog, *words[i + 1:]]))
+        if prog in _WRAPPERS:
+            i += 1
+            # sudo -u root rm: skip the wrapper's own flags (and one value after a short flag)
+            while i < len(words) and words[i].startswith("-"):
+                i += 2 if (len(words[i]) == 2 and prog in ("sudo", "doas", "nice", "timeout")) else 1
+            continue
+        break
+    return forms
+
+
+def _command_matches(spec: str, command: str, *, strict: bool, depth: int = 0) -> bool:
+    raw = command or ""
+    text = " ".join(raw.split())
     spec = " ".join(spec.split())
     if not text:
         return False
-    # An allow never stretches over a chained command; a deny looks at each part.
-    if _CHAINING.search(text):
-        if strict:
-            return False
-        return any(_command_matches(spec, part, strict=False)
-                   for part in _CHAINING.split(text) if part.strip())
-    if spec.endswith(":*"):
-        base = spec[:-2].rstrip()
-        return text == base or text.startswith(base + " ")
-    if "*" in spec or "?" in spec:
-        return fnmatch.fnmatchcase(text.lower(), spec.lower())
-    return text == spec
+    # Chaining is looked for in the command AS WRITTEN: folding whitespace
+    # first turned "npm test<newline>rm x" into one innocent-looking line.
+    chained = bool(_CHAINING.search(raw))
+    if strict:
+        # An allow never stretches over a chained command, and is read exactly as written.
+        return not chained and _simple_match(spec, text, fold=False)
+    # A deny is read every way the command could run: each part of a chain,
+    # each quoted string (bash -c "rm -rf x"), any program path, case or wrapper.
+    if depth > 3:
+        return False
+    parts = ([" ".join(p.split()) for p in _CHAINING.split(raw) if p.strip()] if chained else [text])
+    for part in parts:
+        if any(_simple_match(spec, form, fold=True) for form in _deny_forms(part)):
+            return True
+    for m in _QUOTED.finditer(text):
+        inner = m.group(1) if m.group(1) is not None else m.group(2)
+        if inner and inner.strip() != text and _command_matches(spec, inner, strict=False, depth=depth + 1):
+            return True
+    if len(parts) > 1:
+        return any(_command_matches(spec, p, strict=False, depth=depth + 1) for p in parts if _QUOTED.search(p))
+    return False
 
 
 _RULE = re.compile(r"^\s*([A-Za-z_][\w-]*)\s*(?:\((.*)\))?\s*$", re.DOTALL)
@@ -335,17 +395,42 @@ def _matcher_ok(matcher: str, name: str) -> bool:
     return any(rx.match(n) for n in names)
 
 
+def _kill_tree(proc: subprocess.Popen) -> None:
+    """Everything the hook started, not just its shell: a child left behind
+    holds the output pipes open and the wait never ends."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True, timeout=10)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        proc.kill()
+    except OSError:
+        pass
+
+
 def _run_one(hook: dict, folder: Path, payload: dict) -> tuple[int | None, str, str]:
     env = {**os.environ, "PRIMNOX_PROJECT_DIR": str(folder), "CLAUDE_PROJECT_DIR": str(folder)}
+    kw = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt"
+          else {"start_new_session": True})
     try:
-        proc = subprocess.run(hook["command"], shell=True, cwd=str(folder), env=env,
-                              input=json.dumps(payload), capture_output=True, text=True,
-                              timeout=hook["timeout"], encoding="utf-8", errors="replace")
-    except subprocess.TimeoutExpired:
-        return None, "", f"timed out after {hook['timeout']}s"
+        proc = subprocess.Popen(hook["command"], shell=True, cwd=str(folder), env=env,
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                text=True, encoding="utf-8", errors="replace", **kw)
     except OSError as exc:
         return None, "", f"could not run: {exc}"
-    return proc.returncode, (proc.stdout or "")[:MAX_OUTPUT], (proc.stderr or "")[:MAX_OUTPUT]
+    try:
+        stdout, stderr = proc.communicate(json.dumps(payload), timeout=hook["timeout"])
+    except subprocess.TimeoutExpired:
+        _kill_tree(proc)
+        try:
+            proc.communicate(timeout=5)
+        except (subprocess.TimeoutExpired, OSError, ValueError):
+            pass
+        return None, "", f"timed out after {hook['timeout']}s"
+    return proc.returncode, (stdout or "")[:MAX_OUTPUT], (stderr or "")[:MAX_OUTPUT]
 
 
 def run(event: str, folder: Path | str | None, payload: dict, *, name: str = "",
@@ -446,11 +531,12 @@ def after_tool(name: str, arguments: dict, result: dict, folder: Path | None, se
     return lines
 
 
-def stop_gate(folder: Path | None, session_id: str | None) -> str | None:
-    """Stop hooks: text to send the model back with, or None to let it finish."""
+def stop_gate(folder: Path | None, session_id: str | None, *, again: bool = False) -> str | None:
+    """Stop hooks: text to send the model back with, or None to let it finish.
+    `again` (stop_hook_active) tells a hook it already sent the model back once."""
     if folder is None:
         return None
-    out = run("Stop", folder, {}, session_id=session_id)
+    out = run("Stop", folder, {"stop_hook_active": again}, session_id=session_id)
     return out.reason if out.blocked else None
 
 
@@ -464,11 +550,18 @@ def session_start(folder: Path | None, session_id: str | None) -> str:
     again for every request, so what they said is kept and repeated."""
     if folder is None or not session_id:
         return ""
+    cfg = load(folder)
+    mine = [(h["command"], h["timeout"]) for h in cfg.hooks if h["event"] == "SessionStart"]
+    if not mine:
+        return ""
+    # Keyed by the hooks too: hooks approved (or changed) after the session
+    # began run then, rather than the empty answer from before being kept.
+    key = session_id + "\0" + json.dumps(mine)
     with _lock:
-        if session_id in _started:
-            return _started[session_id]
-    out = run("SessionStart", folder, {}, session_id=session_id)
+        if key in _started:
+            return _started[key]
+    out = run("SessionStart", folder, {}, session_id=session_id, cfg=cfg)
     text = "\n".join(out.context)
     with _lock:
-        _started[session_id] = text
+        _started[key] = text
     return text

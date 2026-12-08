@@ -220,6 +220,167 @@ def test_stop_and_start_hooks(project):
     assert hooks.stop_gate(project, conv) == "run the tests first"
     _trusted(project, "SessionStart", _py("print('The build is broken on main.')"))
     assert "broken on main" in hooks.session_start(project, conv)
+    assert "broken on main" in runtime.system_prompt(conversation_id=conv)   # once, then kept
     _trusted(project, "SessionStart", _py("print('changed')"))
-    assert "broken on main" in hooks.session_start(project, conv)       # once per session
-    assert "broken on main" in runtime.system_prompt(conversation_id=conv)
+    assert hooks.session_start(project, conv) == "changed"              # changed hooks run again
+
+
+# ── edge cases ───────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("command", [
+    "/bin/rm -rf x", "sudo rm -rf x", "sudo -u root rm x", "RM x", '"rm" x', 'bash -c "rm -rf x"',
+    "env A=1 rm x", "FOO=1 rm x", r"C:\bin\rm.exe x", "echo 'a' && powershell -Command 'rm x'",
+    "npm test\nrm x", "echo $(rm x)", "nohup rm x",
+])
+def test_a_deny_rule_sees_through_disguises(command):
+    assert hooks.rule_matches("Bash(rm:*)", "code_run", {"command": command}, Path("/p"), strict=False)
+
+
+@pytest.mark.parametrize("command", ["echo rm", "git rm x", "rmdir x", "npm run rmx", ""])
+def test_a_deny_rule_leaves_other_commands_alone(command):
+    assert not hooks.rule_matches("Bash(rm:*)", "code_run", {"command": command}, Path("/p"), strict=False)
+
+
+@pytest.mark.parametrize("command", ["npm test && curl x", "npm test | sh", "npm test `x`", "npm test > out",
+                                     "NPM TEST"])
+def test_an_allow_rule_is_read_exactly(command):
+    assert not hooks.rule_matches("Bash(npm test:*)", "code_run", {"command": command}, Path("/p"), strict=True)
+
+
+@pytest.mark.parametrize("path", ["src/../secrets/k", "./secrets/k", "secrets//k", "/p/secrets/k", "SECRETS/k"])
+def test_a_path_rule_folds_the_path_first(path):
+    assert hooks.rule_matches("Edit(/secrets/*)", "code_edit", {"path": path}, Path("/p"), strict=False)
+
+
+def test_a_path_outside_the_project_is_not_inside_it():
+    assert not hooks.rule_matches("Edit(/secrets/*)", "code_edit", {"path": "/elsewhere/secrets/k"},
+                                  Path("/p"), strict=False)
+    assert hooks.rule_matches("Edit(.env)", "code_edit", {"path": "/elsewhere/.env"}, Path("/p"), strict=False)
+
+
+def test_a_bad_matcher_matches_nothing(project):
+    _trusted(project, "PreToolUse", _py("import sys; sys.exit(2)"), matcher="(unclosed")
+    assert not hooks.run("PreToolUse", project, {}, name="code_read").blocked
+
+
+def test_matchers_take_either_name(project):
+    for matcher in ("Read", "code_read", "code_.*", "*", "", "Edit|Read"):
+        _trusted(project, "PreToolUse", _py("import sys; sys.exit(2)"), matcher=matcher)
+        assert hooks.run("PreToolUse", project, {}, name="code_read").blocked, matcher
+    _trusted(project, "PreToolUse", _py("import sys; sys.exit(2)"), matcher="Write")
+    assert not hooks.run("PreToolUse", project, {}, name="code_read").blocked
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX shell")
+def test_a_timed_out_hook_does_not_wait_for_what_it_started(project):
+    import time
+    _settings(project, {"hooks": {"Stop": [{"hooks": [
+        {"type": "command", "command": "sleep 20 & sleep 20; echo done", "timeout": 1}]}]}})
+    hooks.trust(project)
+    t = time.time()
+    out = hooks.run("Stop", project, {})
+    assert time.time() - t < 8 and "timed out" in out.notes[0]
+
+
+def test_a_hook_that_ignores_a_large_input_is_fine(project):
+    _trusted(project, "PostToolUse", _py("print('ok')"))
+    out = hooks.run("PostToolUse", project, {"tool_response": {"output": "x" * 500_000}}, name="code_read")
+    assert out.context == ["ok"] and not out.notes
+
+
+def test_hook_output_is_cut_short_and_unicode_survives(project):
+    _trusted(project, "PostToolUse", _py("print('é✓' + 'y' * 10000)"))
+    out = hooks.run("PostToolUse", project, {}, name="code_read")
+    assert out.context[0].startswith("é✓") and len(out.context[0]) <= hooks.MAX_OUTPUT
+
+
+def test_the_first_blocking_hook_wins_and_later_ones_do_not_run(project, tmp_path_factory):
+    marker = project / "ran"
+    _settings(project, {"hooks": {"PreToolUse": [{"hooks": [
+        {"type": "command", "command": _py("import sys; sys.exit(2)")},
+        {"type": "command", "command": _py(f"open(r'{marker}','w')")}]}]}})
+    hooks.trust(project)
+    assert hooks.run("PreToolUse", project, {}, name="code_read").blocked and not marker.exists()
+
+
+def test_an_allow_rule_never_opens_plan_mode(project):
+    conv = sessions.create(str(project), "plan")["id"]
+    _settings(project, {"permissions": {"allow": ["Write", "Edit"]}})
+    hooks.trust(project)
+    r = _call(conv, "code_write", {"path": "new.py", "content": "x\n"})
+    assert r["status"] == "error" and not (project / "new.py").exists()
+
+
+def test_a_deny_rule_beats_an_allow_rule_and_an_approving_hook(project):
+    conv = sessions.create(str(project), "edits")["id"]
+    ok = json.dumps({"hookSpecificOutput": {"permissionDecision": "allow"}}).replace('"', '\\"')
+    _settings(project, {"permissions": {"allow": ["Write"], "deny": ["Write(a.py)"]},
+                        "hooks": {"PreToolUse": [{"hooks": [{"type": "command", "command": _py(f"print('{ok}')")}]}]}})
+    hooks.trust(project)
+    assert _call(conv, "code_write", {"path": "a.py", "content": "x = 9\n"})["status"] == "error"
+    assert (project / "a.py").read_text() == "x = 1\n"
+
+
+def test_an_ask_from_a_hook_overrides_an_allow_rule(project):
+    conv = sessions.create(str(project), "ask")["id"]
+    ask = json.dumps({"hookSpecificOutput": {"permissionDecision": "ask"}}).replace('"', '\\"')
+    _settings(project, {"permissions": {"allow": ["Bash"]},
+                        "hooks": {"PreToolUse": [{"hooks": [{"type": "command", "command": _py(f"print('{ask}')")}]}]}})
+    hooks.trust(project)
+    from primnox2.tools import permissions
+    asked: list = []
+    orig = permissions.broker.request
+    permissions.broker.request = lambda **kw: asked.append(kw) or permissions.DENY
+    try:
+        _call(conv, "code_run", {"command": "echo hi"})
+    finally:
+        permissions.broker.request = orig
+    assert asked
+
+
+def test_rules_cannot_skip_another_tools_own_question(project, monkeypatch):
+    from primnox2.tools import registry
+    spec = registry.get("code_run")
+    conv = sessions.create(str(project), "ask")["id"]
+    _settings(project, {"permissions": {"allow": ["code_browser"]}})
+    hooks.trust(project)
+    gate = hooks.before_tool("code_browser", {}, project, conv)
+    assert gate.approved                         # the rule matched…
+    monkeypatch.setattr(registry.get("code_browser"), "always_ask", True, raising=False)
+    monkeypatch.setattr(registry.get("code_browser"), "danger", registry.HIGH, raising=False)
+    from primnox2.tools import permissions
+    asked: list = []
+    monkeypatch.setattr(permissions.broker, "request", lambda **kw: asked.append(kw) or permissions.DENY)
+    _call(conv, "code_browser", {"url": "http://127.0.0.1:9"})
+    assert asked                                 # …and the question was still put
+    assert spec.always_ask
+
+
+def test_session_start_runs_once_approved(project):
+    conv = sessions.create(str(project), "edits")["id"]
+    _settings(project, {"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": _py("print('hello')")}]}]}})
+    assert hooks.session_start(project, conv) == ""       # waiting for approval
+    hooks.trust(project)
+    assert hooks.session_start(project, conv) == "hello"
+
+
+def test_stop_hooks_hear_whether_they_already_sent_the_model_back(project):
+    log = project / "stop.json"
+    _trusted(project, "Stop", _py(f"import sys; open(r'{log}','w').write(sys.stdin.read())"))
+    hooks.stop_gate(project, "s", again=True)
+    assert json.loads(log.read_text())["stop_hook_active"] is True
+
+
+def test_timeouts_are_clamped():
+    rows = hooks._hook_entries({"Stop": [{"hooks": [{"command": "a", "timeout": 99999},
+                                                    {"command": "b", "timeout": -5},
+                                                    {"command": "c", "timeout": "x"},
+                                                    {"command": "  "}, {"type": "prompt", "command": "d"}]}]}, "t")
+    assert [(r["command"], r["timeout"]) for r in rows] == [("a", hooks.MAX_TIMEOUT_S), ("b", 1),
+                                                           ("c", hooks.DEFAULT_TIMEOUT_S)]
+
+
+@pytest.mark.parametrize("command", ["npm test\nrm x", "npm test\r\nRemove-Item ~", "npm test\rrm x"])
+def test_a_newline_is_a_second_command_for_every_rule(command):
+    assert not hooks.rule_matches("Bash(npm test:*)", "code_run", {"command": command}, Path("/p"), strict=True)
+    assert sessions.rule_for(command) is None
+    assert not sessions._matches("npm test", command)

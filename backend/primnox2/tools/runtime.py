@@ -1402,6 +1402,11 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
                      conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
         return _error(name, "blocked_by_rule", gate.refusal)
 
+    # A tool whose only boundary is the question (always_ask) keeps it, rule or
+    # no rule. code_run is the exception: its rules never cover a chained
+    # command (coding/hooks.py), which is what makes waving one through safe.
+    if gate.approved and spec.always_ask and name != "code_run":
+        gate.approved = None
     if gate.approved and needs_permission(spec):
         broker.announce_grant(action=name, detail=f"Allowed by {gate.approved}.",
                               turn_id=ctx.turn_id, conversation_id=ctx.conversation_id,
