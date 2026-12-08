@@ -85,6 +85,7 @@ import {
   useGitStatus,
   type ChangesTab,
 } from '../code/CodeParts';
+import { commandLabel } from '../code/commandLabel';
 import { COMMANDS, MODES, CodeComposer, EffortPicker, type ComposerHandle } from '../code/CodeComposer';
 import { startIdeas } from '../code/startIdeas';
 import { markdownFileName, sessionMarkdown } from '../code/sessionMarkdown';
@@ -371,6 +372,10 @@ const useStyles = makeStyles({
   stepHead: { display: 'flex', alignItems: 'center', minWidth: 0, ':hover .pnx-step-open': { opacity: 1 } },
   stepGrow: { flex: 1 },
   stepOpen: { opacity: 0, flexShrink: 0, ':focus-visible': { opacity: 1 } },
+  youCmd: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200, color: tokens.colorBrandForeground1, marginRight: tokens.spacingHorizontalS },
+  youDetail: { fontSize: tokens.fontSizeBase300 },
+  youMore: { padding: 0, minWidth: 0, height: 'auto', marginLeft: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground3, fontWeight: tokens.fontWeightRegular },
+  youFull: { display: 'block', marginTop: tokens.spacingVerticalXS, color: tokens.colorNeutralForeground3 },
   you: {
     alignSelf: 'flex-end',
     maxWidth: '100%',
@@ -1795,6 +1800,26 @@ const FRESH_MS = 8000;
    model can see where it was. */
 const CONTINUE_PROMPT = 'Continue from where you stopped.';
 
+/* What you asked. A slash command's request shows as the command, with the
+   prompt it sent behind "Show prompt". */
+function YouText({ text, compact }: { text: string; compact: boolean }) {
+  const styles = useStyles();
+  const [full, setFull] = useState(false);
+  const label = useMemo(() => (compact ? null : commandLabel(text)), [text, compact]);
+  if (compact) return <Body1 className={styles.you}>Summarise this session to continue in a fresh one.</Body1>;
+  if (!label) return <Body1 className={styles.you}>{text}</Body1>;
+  return (
+    <div className={styles.you}>
+      <span className={styles.youCmd}>/{label.name}</span>
+      {label.detail && <span className={styles.youDetail}>{label.detail}</span>}
+      <Button appearance="transparent" size="small" className={styles.youMore} aria-expanded={full} onClick={() => setFull((f) => !f)}>
+        {full ? 'Hide prompt' : 'Show prompt'}
+      </Button>
+      {full && <Caption1 className={styles.youFull}>{text}</Caption1>}
+    </div>
+  );
+}
+
 function TurnBlock({
   turn,
   onAnswer,
@@ -1831,7 +1856,7 @@ function TurnBlock({
     <article className={mergeClasses(styles.turn, fresh && 'pnx-reply-in')}>
       {turn.userText && (
         <div className={styles.youWrap} data-jump="prompt">
-          <Body1 className={styles.you}>{isCompactTurn(turn) ? 'Summarise this session to continue in a fresh one.' : turn.userText}</Body1>
+          <YouText text={turn.userText} compact={isCompactTurn(turn)} />
           {(onFork || onRewind) && (
             <div className={mergeClasses('pnx-turn-actions', styles.turnActions)}>
               {onRewind && (
