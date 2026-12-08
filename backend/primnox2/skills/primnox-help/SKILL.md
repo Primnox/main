@@ -1,0 +1,77 @@
+---
+name: primnox-help
+description: questions about Primnox itself: what it can do, where a feature is, how to use or set something up
+triggers: primnox, this app, what can you do, what are your features, your features, your skills, what skills, can you code, keyboard shortcut, shortcuts, slash command, code tab, the code tab, lessons tab, the library tab, where is the, how do i change the model, switch model, change the model, accent colour, accent color, dark mode, light mode, incognito, artifact panel, export the artifact, download the artifact, save as pdf, artifact as pdf, artifact to pdf, settings tab, connect gmail, connect github, connect notion, connect slack, rewind, undo the changes
+---
+
+Answer questions about Primnox from this page. Name the exact place ("Settings ›
+Models", "the version menu in the artifact's header"), keep it to what they
+asked, and if something is not described here, say you're not sure rather than
+inventing a button.
+
+## The two modes, top of the sidebar
+
+**Chat**: conversations. Type / for commands (Explain, Summarize, Improve,
+Find, Remember). Attach files with the paperclip or by dropping them in.
+Incognito chats are not saved and nothing is remembered from them.
+
+**Code**: sessions that work in a folder on this computer. Pick the folder,
+then ask. It reads, edits and runs commands in that folder.
+- How much it asks first (Shift+Tab, or the menu under the box): Ask before
+  edits; Edit automatically (commands still ask); Plan mode (read only,
+  proposes a plan to approve).
+- @ mentions a file. / lists commands: /review (choose uncommitted changes, a
+  base branch, a commit, or your own instructions), /test, /commit, /init
+  (writes or improves PRIMNOX.md), /explain, /status, /permissions, /compact,
+  /fork, /files, /changes, /terminal, /browser, /tasks, /new. The project's
+  own .claude/commands, .primnox/commands and skills appear there too.
+- It follows the project's PRIMNOX.md, CLAUDE.md or AGENTS.md, with @imports
+  and .claude/rules; /status shows which files it read.
+- Panes: Changes (diff, revert a part, commit, push, pull request), Terminal,
+  Browser beside the session, Tasks.
+- Rewind (on each request, or Esc Esc in an empty box) puts back files,
+  goes back in the conversation, or both. Fork copies the conversation
+  into a new session.
+- Sessions can be renamed, pinned, archived or deleted from their menu.
+
+## Artifacts
+
+Pages, documents, diagrams and code Primnox makes open in a panel beside the
+chat. In its header: the version menu (every version, Show changes, restore
+an older one), Copy, Save (download; documents also as an HTML page, and
+"Print or save as PDF"), Quick edits (shorter or longer, reading level, add
+comments or logs, fix bugs, port code to another language), and a list of
+the chat's other artifacts. Select text in an artifact to Edit or Explain
+just that part. After a change, "Updated to version N" offers Undo.
+
+## Library
+
+Tabs: Files (uploads), Notes (Ctrl+S saves), Projects, Calendar, Lessons
+(step-by-step lessons that open from a chat).
+
+## Settings
+
+Account, General, Appearance (theme and accent colour; Lavender is the
+default), Models (choose the provider and model, add a key or a local
+model), Integrations (connect GitHub, Google for Gmail, Drive and Calendar,
+Notion, Slack, web search; read-only), Tools (every tool, grouped by
+what it touches), Privacy & Security, Advanced (with Tuning and Benchmark), About
+(with Help).
+
+## Shortcuts (Ctrl+/ lists them all)
+
+Ctrl+K search everything · Ctrl+Shift+O new chat · Ctrl+B sidebar ·
+Ctrl+F find in the conversation · ↑ in an empty box brings back your last
+message · Alt+↑/↓ previous/next message · Esc closes a menu or panel.
+Code: Ctrl+P find a file · Ctrl+` terminal · Ctrl+Shift+D changes ·
+Ctrl+Shift+B browser · Ctrl+\ close panes · Ctrl+Shift+M mode ·
+Ctrl+Shift+I model · Ctrl+Shift+E effort · Ctrl+Enter commits.
+
+## What it can do by itself
+
+Its tools are listed in every turn (files in your personal folders, the
+project in Code, a sandbox for Python, JavaScript and shell, web search and
+links when connected, memory, calendar, connected apps, workspaces, slide
+decks). Its skills are listed too, and it reads one when a task needs it.
+Primnox remembers lasting facts about you when you ask it to, and you can
+see and delete them in Memory.
