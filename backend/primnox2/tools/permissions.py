@@ -275,6 +275,14 @@ class PermissionBroker:
         bus.emit("permission.resolved", {"job_id": request_id, "choice": choice},
                  conversation_id=conversation_id, turn_id=turn_id)
 
+    def announce_grant(self, *, action: str, detail: str, turn_id: str | None,
+                       conversation_id: str | None, code: str | None = None) -> None:
+        """Record a call a project rule or hook approved, in the same shape as
+        any other grant nobody was asked about."""
+        from ..ids import new_id
+        self._announce(new_id("perm"), action, detail, ALLOW_AUTO,
+                       turn_id=turn_id, conversation_id=conversation_id, code=code)
+
     def resolve(self, request_id: str, choice: str, *, text: str | None = None) -> bool:
         with self._lock:
             pending = self._pending.get(request_id)

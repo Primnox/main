@@ -9,7 +9,7 @@ import sys
 from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 
-from . import background, checks, project, sessions
+from . import background, checks, hooks, project, sessions
 from . import tools as _tools  # noqa: F401 - registers the code_* tools
 
 router = APIRouter()
@@ -270,6 +270,28 @@ async def set_session_check(conversation_id: str, request: Request) -> dict:
         return {"command": checks.set_command(folder, str(body.get("command") or ""))}
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/code/sessions/{conversation_id}/hooks")
+async def session_hooks(conversation_id: str) -> dict:
+    """The permission rules and hooks in force for this project, and any from
+    its own files that wait for the person's approval."""
+    return await run_in_threadpool(hooks.summary, _session_folder(conversation_id))
+
+
+@router.post("/code/sessions/{conversation_id}/hooks/trust")
+async def trust_session_hooks(conversation_id: str) -> dict:
+    """Approve what the project's settings files currently add."""
+    folder = _session_folder(conversation_id)
+    await run_in_threadpool(hooks.trust, folder)
+    return await run_in_threadpool(hooks.summary, folder)
+
+
+@router.delete("/code/sessions/{conversation_id}/hooks/trust")
+async def revoke_session_hooks(conversation_id: str) -> dict:
+    folder = _session_folder(conversation_id)
+    await run_in_threadpool(hooks.revoke, folder)
+    return await run_in_threadpool(hooks.summary, folder)
 
 
 def _git_call(fn, *args, **kw):

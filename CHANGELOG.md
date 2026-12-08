@@ -2,6 +2,15 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+Code:
+
+- **Permission rules and hooks.** A project (or you, for every project) can say
+  `permissions.allow` / `deny` and `hooks` (`PreToolUse`, `PostToolUse`, `Stop`,
+  `SessionStart`) in `.primnox/settings.json` or Claude Code's own
+  `.claude/settings.json`. A deny rule always applies; an allow rule or a hook
+  from a project's files waits for your approval, and waits again if the text
+  changes. A hook that exits 2 blocks the call and tells the model why.
+
 Appearance:
 
 - **Five colour palettes.** Settings › Appearance › Colour: Lavender, Dusk,

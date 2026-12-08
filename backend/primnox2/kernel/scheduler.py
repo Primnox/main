@@ -492,6 +492,7 @@ class Scheduler:
         # how many times it has run by itself this turn (coding/checks.py).
         edited_since_check = False
         auto_checks = 0
+        stop_hooks = 0
         # Why the loop ended early, when it did. Decides whether the model gets
         # one last call to answer from what it has, and what the turn says
         # about it — apart from the reply, not appended to it.
@@ -708,6 +709,22 @@ class Scheduler:
                                      + "The user did not see your reply above, so do not refer to it."
                                      + "\n\nThe request is still: " + payload["text"]})
                     _routing_log.info("turn %s: project check failed (%d)", turn_id, auto_checks)
+                    continue
+                # Stop hooks (coding/hooks.py): the project's own last word before
+                # the model finishes. A blocking one sends the model back, twice
+                # at most, so a hook that never passes cannot hold a turn forever.
+                stopped = _stop_hook(ctx) if stop_hooks < 2 and step < max_steps else None
+                if stopped:
+                    stop_hooks += 1
+                    del visible_total[shown_before:]
+                    step_prose.pop()
+                    messages.append({"role": "assistant", "content": reply})
+                    messages.append({"role": "user", "content":
+                                     "[hook] A stop hook in this project says you are not finished:\n\n"
+                                     + stopped + "\n\nDo what it says, then finish. "
+                                     "The user did not see your reply above, so do not refer to it."
+                                     + "\n\nThe request is still: " + payload["text"]})
+                    _routing_log.info("turn %s: stop hook sent the model back (%d)", turn_id, stop_hooks)
                     continue
                 break
 
@@ -1315,6 +1332,14 @@ _USERS_FOLDERS = re.compile(
 def _code_checks():
     from ..coding import checks
     return checks
+
+
+def _stop_hook(ctx: ToolContext) -> "str | None":
+    from ..coding import hooks, sessions as code_sessions
+    try:
+        return hooks.stop_gate(code_sessions.folder_for(ctx.conversation_id), ctx.conversation_id)
+    except Exception:  # pragma: no cover - a broken hook must not hold the turn
+        return None
 
 
 def _project_check(ctx: ToolContext, already: int) -> "dict | None":

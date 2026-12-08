@@ -382,7 +382,16 @@ def system_prompt(*, incognito: bool = False,
                                 request=request, user_text=user_text, code_folder=folder)
     finally:
         code_tools.ACTIVE.reset(token)
-    return prompt + code_tools.prompt_block(folder, code_sessions.mode_for(conversation_id)) if folder else prompt
+    if not folder:
+        return prompt
+    from ..coding import hooks as code_hooks
+    started = ""
+    try:
+        started = code_hooks.session_start(folder, conversation_id)
+    except Exception:  # pragma: no cover - a broken hook must not stop the turn
+        pass
+    return (prompt + code_tools.prompt_block(folder, code_sessions.mode_for(conversation_id))
+            + (f"\n\nFrom this project's start-up hooks:\n{started}" if started else ""))
 
 
 def _system_prompt(*, incognito: bool = False,
@@ -1380,7 +1389,24 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         return {**_error(name, "blocked_by_benchmark", summary),
                 "output": f"The benchmark's safety guard blocked this: {refusal}. Do not try it again."}
 
-    if needs_permission(spec):
+    # A Code session's own rules and hooks (coding/hooks.py): a deny rule or a
+    # blocking hook ends the call here, and an allow rule or approving hook
+    # answers the question below without putting it to the person.
+    gate = _code_gate(name, arguments, ctx)
+    if gate.refusal:
+        if ctx.conversation_id:
+            bus.emit("tool.call", {"job_id": ctx.job_id, "name": name, "arguments": arguments},
+                     conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
+            bus.emit("tool.result", {"job_id": ctx.job_id, "name": name, "status": "error",
+                                     "summary": "blocked by your project's rules"},
+                     conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
+        return _error(name, "blocked_by_rule", gate.refusal)
+
+    if gate.approved and needs_permission(spec):
+        broker.announce_grant(action=name, detail=f"Allowed by {gate.approved}.",
+                              turn_id=ctx.turn_id, conversation_id=ctx.conversation_id,
+                              code=(arguments.get("command") if name == "code_run" else None))
+    elif needs_permission(spec):
         if spec.prompt is not None:
             try:
                 detail = spec.prompt(arguments)
@@ -1454,6 +1480,11 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         result = dict(result)
         result["output"] = "\n".join([result.get("output") or "", *notes]).strip()
 
+    extra = _code_after(name, arguments, result, ctx)
+    if extra:
+        result = dict(result)
+        result["output"] = "\n".join([result.get("output") or "", *extra]).strip()
+
     result = _when_stuck(name, result, ctx)
 
     # A code_* tool's output goes to the model whole (scheduler _CODE_WHOLE),
@@ -1477,6 +1508,24 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         bus.emit("tool.result", payload, conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
 
     return {"type": "tool_result", "tool": name, **result}
+
+
+def _code_gate(name: str, arguments: dict, ctx):
+    from ..coding import hooks, sessions as code_sessions
+    try:
+        return hooks.before_tool(name, arguments, code_sessions.folder_for(ctx.conversation_id),
+                                 ctx.conversation_id)
+    except Exception:  # pragma: no cover - a broken rule file must not stop the tool, nor grant more
+        return hooks.Gate()
+
+
+def _code_after(name: str, arguments: dict, result: dict, ctx) -> list[str]:
+    from ..coding import hooks, sessions as code_sessions
+    try:
+        return hooks.after_tool(name, arguments, result, code_sessions.folder_for(ctx.conversation_id),
+                                ctx.conversation_id)
+    except Exception:  # pragma: no cover
+        return []
 
 
 def _benchmark_refusal(name: str, arguments: dict, ctx) -> str | None:
