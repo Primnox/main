@@ -4,6 +4,14 @@
 
 Code:
 
+- **New step icons.** Each kind of step now moves its own way, with no two
+  alike: thinking is a wobbling drop, search lights up what the glass passes,
+  edits insert a line, commands scroll output. Checks, the project map,
+  schedules and MCP tools have icons of their own instead of borrowing one.
+  Some follow the situation: one helper is dealt out, a few are reached for
+  and many pull out at once; a new task list pulls out while one being worked
+  through reorders; an MCP server plugs in on its first call, then blinks. A
+  step a deny rule or hook stopped settles into a red shield, not a cross.
 - **Race from the composer.** `/race make the parser faster` opens a dialog
   with the request filled in and the models picked for you (the one in use,
   then favourites; a local gateway with no key counts). It follows the

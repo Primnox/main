@@ -1,13 +1,18 @@
 /* StepGlyph: Code's animated step icons, and the marks a step settles into.
  * Palette colours as in fluid-loaders.css (Lavender fallbacks). Strokes are
- * 1.5px on a 16px box with round ends, to sit beside Fluent's own icons. */
+ * 1.5px on a 16px box with round ends, to sit beside Fluent's own icons.
+ * The motions were picked from docs/step-icon-options.html. */
 
 .pnx-sg {
   --sg-1: var(--pnx-main, #8e95e1);
   --sg-2: var(--pnx-light, #c2c4ef);
-  --sg-ink: currentColor;
+  --sg-ok: var(--colorPaletteGreenForeground1, #6fcf73);
+  --sg-no: var(--colorPaletteRedForeground1, #ef6b73);
+  --sg-bg: var(--colorNeutralBackground1, #0e0e11);
   --sg-out: var(--pnx-ease-out, cubic-bezier(0.2, 0.8, 0.2, 1));
+  --sg-inout: cubic-bezier(0.6, 0, 0.3, 1);
   --sg-spring: var(--pnx-ease-spring, cubic-bezier(0.3, 1.5, 0.5, 1));
+  --sg-bouncy: cubic-bezier(0.34, 1.9, 0.5, 1);
   display: inline-block;
   flex: none;
   width: 16px;
@@ -18,7 +23,14 @@
   stroke-linejoin: round;
 }
 .pnx-sg .sg-frame, .pnx-sg .sg-fold { stroke: var(--sg-1); stroke-width: 1.5; }
+.pnx-sg .sg-acc { stroke: var(--sg-2); stroke-width: 1.5; }
 .pnx-sg .sg-line { stroke: var(--sg-1); stroke-width: 1.5; opacity: 0.55; }
+.pnx-sg .sg-thin { stroke-width: 1.1; }
+.pnx-sg .sg-dim { opacity: 0.5; }
+.pnx-sg .sg-fm { fill: var(--sg-1); }
+.pnx-sg .sg-fa { fill: var(--sg-2); }
+.pnx-sg .sg-own { transform-box: fill-box; transform-origin: center; }
+.pnx-sg .sg-left { transform-box: fill-box; transform-origin: 0 50%; }
 
 /* read: a soft highlight bar scanning down the page */
 .pnx-sg-read .sg-scan { fill: var(--sg-2); opacity: 0.35; animation: sg-scan 1.6s var(--sg-out) infinite; }
@@ -29,16 +41,16 @@
   100% { transform: translateY(5.5px); opacity: 0; }
 }
 
-/* search: the glass circles a small orbit */
-.pnx-sg-search .sg-orbit { transform-origin: 8px 8px; animation: sg-orbit 1.8s linear infinite; }
-.pnx-sg-search .sg-glint { stroke: var(--sg-2); stroke-width: 1.2; }
-@keyframes sg-orbit {
-  0% { transform: translate(1px, 0); }
-  25% { transform: translate(0, 1px); }
-  50% { transform: translate(-1px, 0); }
-  75% { transform: translate(0, -1px); }
-  100% { transform: translate(1px, 0); }
-}
+/* search (Found): the glass sweeps the row, each dot lights as it passes */
+.pnx-sg-search .sg-lens { animation: sg-sweep 2.4s ease-in-out infinite; }
+.pnx-sg-search .sg-hit { fill: var(--sg-1); }
+.pnx-sg-search .sg-hit0 { animation: sg-hit0 2.4s ease-in-out infinite; }
+.pnx-sg-search .sg-hit1 { animation: sg-hit1 2.4s ease-in-out infinite; }
+.pnx-sg-search .sg-hit2 { animation: sg-hit2 2.4s ease-in-out infinite; }
+@keyframes sg-sweep { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+@keyframes sg-hit0 { 0%, 8%, 92%, 100% { fill: var(--sg-2); transform: scale(1.5); } 20%, 80% { fill: var(--sg-1); transform: scale(1); } }
+@keyframes sg-hit1 { 0%, 13%, 37%, 63%, 87%, 100% { fill: var(--sg-1); transform: scale(1); } 25%, 75% { fill: var(--sg-2); transform: scale(1.5); } }
+@keyframes sg-hit2 { 0%, 38%, 62%, 100% { fill: var(--sg-1); transform: scale(1); } 50% { fill: var(--sg-2); transform: scale(1.5); } }
 
 /* list: rows slide in, staggered */
 .pnx-sg-list .sg-row { stroke: var(--sg-2); stroke-width: 1.5; animation: sg-row 1.5s var(--sg-out) infinite; }
@@ -49,29 +61,17 @@
   100% { transform: translateX(1px); opacity: 0; }
 }
 
-/* edit: lines write themselves, caret leading */
-.pnx-sg-edit .sg-write {
-  stroke: var(--sg-2);
-  stroke-width: 1.5;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: sg-write 1.8s var(--sg-out) infinite;
-}
-.pnx-sg-edit .sg-caret { stroke: var(--sg-2); stroke-width: 1.5; animation: sg-blink 0.9s steps(1) infinite; }
-@keyframes sg-write {
-  0% { stroke-dashoffset: 1; }
-  60%, 85% { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: 0; opacity: 0; }
-}
+/* edit (Insert): a new line drops in and pushes the others down */
+.pnx-sg-edit .sg-old { animation: sg-old 2.2s var(--sg-spring) infinite; }
+.pnx-sg-edit .sg-new { animation: sg-new 2.2s var(--sg-spring) infinite; }
+@keyframes sg-old { 0%, 15% { transform: translateY(-3px); opacity: 0.55; } 50%, 85% { transform: translateY(0); opacity: 0.55; } 100% { transform: translateY(0); opacity: 0; } }
+@keyframes sg-new { 0%, 18% { transform: translateY(-2px); opacity: 0; } 52%, 85% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
 
-/* run: chevron nudges, cursor blinks */
-.pnx-sg-run .sg-chev { stroke: var(--sg-2); stroke-width: 1.5; animation: sg-nudge 1.2s var(--sg-spring) infinite; }
-.pnx-sg-run .sg-cursor { fill: var(--sg-2); animation: sg-blink 1s steps(1) infinite; }
-@keyframes sg-nudge {
-  0%, 60%, 100% { transform: translateX(0); }
-  30% { transform: translateX(1.2px); }
-}
-@keyframes sg-blink { 50% { opacity: 0; } }
+/* run (Scroll): output lines rise up the terminal */
+.pnx-sg-run .sg-out { animation: sg-scroll 1.8s linear infinite; }
+.pnx-sg-run .sg-out1 { animation-delay: -0.6s; }
+.pnx-sg-run .sg-out2 { animation-delay: -1.2s; }
+@keyframes sg-scroll { 0% { transform: translateY(11.5px); opacity: 0; } 20%, 75% { opacity: 1; } 100% { transform: translateY(5px); opacity: 0; } }
 
 /* browse: the meridian turns (scaleX through zero reads as rotation) */
 .pnx-sg-browse .sg-meridian {
@@ -86,37 +86,105 @@
   100% { transform: scaleX(1); }
 }
 
-/* plan: ticks draw down the list */
-.pnx-sg-plan .sg-tick {
-  stroke: var(--sg-2);
-  stroke-width: 1.5;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: sg-tick 2.4s var(--sg-out) infinite;
-}
-.pnx-sg-plan .sg-tick1 { animation-delay: 0.35s; }
-.pnx-sg-plan .sg-tick2 { animation-delay: 0.7s; }
-@keyframes sg-tick {
-  0%, 10% { stroke-dashoffset: 1; }
-  30%, 80% { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: 0; opacity: 0; }
+/* plan (Taffy), a new list: each step pulls out, overshoots, snaps back */
+.pnx-sg-plan .sg-bar { animation: sg-taffy 2.6s infinite; }
+.pnx-sg-plan .sg-bar1 { animation-delay: 0.2s; }
+.pnx-sg-plan .sg-bar2 { animation-delay: 0.4s; }
+@keyframes sg-taffy {
+  0% { transform: scaleX(0); animation-timing-function: var(--sg-bouncy); }
+  30%, 72% { transform: scaleX(1); animation-timing-function: cubic-bezier(0.6, -0.4, 0.8, 0.6); }
+  92%, 100% { transform: scaleX(0); }
 }
 
-/* agents: helpers circling the centre, which pulses as they report in */
-.pnx-sg-agents .sg-core { fill: var(--sg-1); transform-box: fill-box; transform-origin: center; animation: sg-breathe 1.4s var(--sg-out) infinite; }
-.pnx-sg-agents .sg-ring { stroke: var(--sg-1); stroke-width: 1; opacity: 0.35; stroke-dasharray: 2 2.4; }
-.pnx-sg-agents .sg-sats { transform-origin: 8px 8px; animation: sg-spin 2.4s linear infinite; }
-.pnx-sg-agents .sg-sat { fill: var(--sg-2); }
+/* plan-update (Reorder), a list being worked through: two steps swap */
+.pnx-sg-plan-update .sg-rowA { animation: sg-swapA 2.6s var(--sg-inout) infinite; }
+.pnx-sg-plan-update .sg-rowB { animation: sg-swapB 2.6s var(--sg-inout) infinite; }
+@keyframes sg-swapA { 0%, 20% { transform: translateY(0); } 45%, 70% { transform: translateY(4px); } 95%, 100% { transform: translateY(0); } }
+@keyframes sg-swapB { 0%, 20% { transform: translateY(0); } 45%, 70% { transform: translateY(-4px); } 95%, 100% { transform: translateY(0); } }
+
+/* agents (Shuffle), one helper: the front card is dealt out, the next comes forward */
+.pnx-sg-agents .sg-card { fill: var(--sg-bg); animation: sg-deal 3s var(--sg-inout) infinite; }
+.pnx-sg-agents .sg-card1 { animation-delay: -1s; }
+.pnx-sg-agents .sg-card2 { animation-delay: -2s; }
+@keyframes sg-deal {
+  0%, 20% { transform: translate(0, 0); opacity: 1; }
+  30% { transform: translate(4px, 1px); opacity: 0; }
+  31% { transform: translate(4px, -4px); opacity: 0; }
+  40%, 55% { transform: translate(4px, -4px); opacity: 0.35; }
+  66.6%, 88% { transform: translate(2px, -2px); opacity: 0.65; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+
+/* agents-few (Reach), two or three: the centre reaches to each in turn */
+.pnx-sg-agents-few .sg-probe { animation: sg-reach 2.7s infinite; }
+.pnx-sg-agents-few .sg-probe1 { animation-delay: 0.9s; }
+.pnx-sg-agents-few .sg-probe2 { animation-delay: 1.8s; }
+@keyframes sg-reach {
+  0% { transform: translate(0, 0); animation-timing-function: var(--sg-inout); }
+  30%, 42% { transform: translate(var(--x), var(--y)); animation-timing-function: var(--sg-spring); }
+  70%, 100% { transform: translate(0, 0); }
+}
+
+/* agents-many (Tether), four or more: all pull outward on strands, spring back */
+.pnx-sg-agents-many .sg-helper { animation: sg-tether 2.4s infinite; }
+.pnx-sg-agents-many .sg-strand { animation: sg-strand 2.4s infinite; }
+@keyframes sg-tether {
+  0%, 100% { transform: translate(calc(var(--x) * 0.55), calc(var(--y) * 0.55)); animation-timing-function: var(--sg-inout); }
+  40% { transform: translate(var(--x), var(--y)); animation-timing-function: var(--sg-bouncy); }
+  70% { transform: translate(calc(var(--x) * 0.55), calc(var(--y) * 0.55)); }
+}
+@keyframes sg-strand {
+  0%, 100% { transform: translate(calc(var(--x) * 0.3), calc(var(--y) * 0.3)) scale(1); animation-timing-function: var(--sg-inout); }
+  40% { transform: translate(calc(var(--x) * 0.5), calc(var(--y) * 0.5)) scale(0.6); animation-timing-function: var(--sg-bouncy); }
+  70% { transform: translate(calc(var(--x) * 0.3), calc(var(--y) * 0.3)) scale(1); }
+}
+
+/* map (Connect): lines reach from block to block */
+.pnx-sg-map .sg-link1 { transform-origin: 4.5px 3px; animation: sg-link1 2.8s var(--sg-out) infinite; }
+.pnx-sg-map .sg-link2 { transform-origin: 8px 4.5px; animation: sg-link2 2.8s var(--sg-out) infinite; }
+.pnx-sg-map .sg-box1 { animation: sg-box1 2.8s var(--sg-spring) infinite; }
+.pnx-sg-map .sg-box2 { animation: sg-box2 2.8s var(--sg-spring) infinite; }
+@keyframes sg-link1 { 0% { transform: scaleX(0); opacity: 1; } 25%, 85% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes sg-link2 { 0%, 25% { transform: scaleY(0); opacity: 1; } 50%, 85% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+@keyframes sg-box1 { 0%, 22% { transform: scale(0.4); opacity: 0.3; } 32%, 85% { transform: scale(1); opacity: 1; } 100% { opacity: 0.3; } }
+@keyframes sg-box2 { 0%, 47% { transform: scale(0.4); opacity: 0.3; } 57%, 85% { transform: scale(1); opacity: 1; } 100% { opacity: 0.3; } }
+
+/* schedule (Tick): the hand ticks round, one step at a time */
+.pnx-sg-schedule .sg-hand { transform-origin: 8px 8px; animation: sg-spin 6s steps(12, end) infinite; }
 @keyframes sg-spin { to { transform: rotate(360deg); } }
 
-/* think: four dots breathe in turn round the square */
-.pnx-sg-think .sg-dot { fill: var(--sg-1); transform-box: fill-box; transform-origin: center; animation: sg-breathe 1.2s var(--sg-out) infinite; }
-.pnx-sg-think .sg-dot1 { animation-delay: 0.15s; }
-.pnx-sg-think .sg-dot2 { animation-delay: 0.3s; }
-.pnx-sg-think .sg-dot3 { animation-delay: 0.45s; }
-@keyframes sg-breathe {
-  0%, 100% { transform: scale(0.7); opacity: 0.45; }
-  40% { transform: scale(1.15); opacity: 1; fill: var(--sg-2); }
+/* mcp-connect (Plug in), a server's first call: the plug pushes in and sparks */
+.pnx-sg-mcp-connect .sg-plug { animation: sg-plug 2.6s var(--sg-spring) infinite; }
+.pnx-sg-mcp-connect .sg-spark { stroke-width: 1.2; opacity: 0; animation: sg-spark 2.6s var(--sg-out) infinite; }
+@keyframes sg-plug { 0%, 10% { transform: translateX(0); } 35%, 80% { transform: translateX(2px); } 100% { transform: translateX(0); } }
+@keyframes sg-spark { 0%, 32% { opacity: 0; } 40% { opacity: 1; } 60%, 100% { opacity: 0; } }
+
+/* mcp (Activity), later calls: two lights blink in turn */
+.pnx-sg-mcp .sg-led { fill: var(--sg-2); animation: sg-led 1s steps(1, end) infinite; }
+.pnx-sg-mcp .sg-led1 { animation-delay: -0.5s; }
+@keyframes sg-led { 0% { fill: var(--sg-2); opacity: 1; } 50% { fill: var(--sg-1); opacity: 0.25; } }
+
+/* checks (Run down): a dot runs down the list; each box turns green */
+.pnx-sg-checks .sg-runner { opacity: 0; animation: sg-runner 2.6s ease-in-out infinite; }
+.pnx-sg-checks .sg-box { fill: transparent; }
+.pnx-sg-checks .sg-box0 { animation: sg-box-a 2.6s infinite; }
+.pnx-sg-checks .sg-box1 { animation: sg-box-b 2.6s infinite; }
+.pnx-sg-checks .sg-box2 { animation: sg-box-c 2.6s infinite; }
+@keyframes sg-runner { 0% { transform: translate(3.25px, 4px); opacity: 0; } 6% { opacity: 1; } 60% { transform: translate(3.25px, 12px); opacity: 1; } 68%, 100% { transform: translate(3.25px, 12px); opacity: 0; } }
+@keyframes sg-box-a { 0%, 6% { fill: transparent; } 10%, 85% { fill: var(--sg-ok); stroke: var(--sg-ok); } 100% { fill: transparent; } }
+@keyframes sg-box-b { 0%, 33% { fill: transparent; } 37%, 85% { fill: var(--sg-ok); stroke: var(--sg-ok); } 100% { fill: transparent; } }
+@keyframes sg-box-c { 0%, 60% { fill: transparent; } 64%, 85% { fill: var(--sg-ok); stroke: var(--sg-ok); } 100% { fill: transparent; } }
+
+/* think (Wobble): a drop of jelly, wobbling as if just set down */
+.pnx-sg-think .sg-jelly { animation: sg-wobble 1.7s infinite; }
+.pnx-sg-think .sg-shine { opacity: 0.7; }
+@keyframes sg-wobble {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.2, 0.82); }
+  26% { transform: scale(0.86, 1.14); }
+  40% { transform: scale(1.08, 0.93); }
+  54% { transform: scale(0.97, 1.03); }
+  66% { transform: scale(1); }
 }
 
 /* done: the disc fills in, the check draws on, once */
@@ -145,13 +213,34 @@
   75% { transform: translateX(-0.75px); }
 }
 
+/* blocked (Jelly shield): a rule stopped the step; plays once */
+.pnx-sg-blocked .sg-shield { stroke: var(--sg-no); stroke-width: 1.5; transform-origin: 8px 8px; animation: sg-shield 0.8s both; }
+.pnx-sg-blocked .sg-bar { fill: var(--sg-no); animation: sg-bar 0.5s var(--sg-bouncy) 0.35s both; }
+@keyframes sg-shield {
+  0% { transform: scale(0.3); opacity: 0; animation-timing-function: var(--sg-out); }
+  30% { transform: scale(1.18, 0.86); opacity: 1; }
+  48% { transform: scale(0.92, 1.08); }
+  66% { transform: scale(1.04, 0.97); }
+  84%, 100% { transform: scale(1); opacity: 1; }
+}
+@keyframes sg-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
 /* A history being opened is still: only steps that land now draw on. */
-.pnx-sg-still .sg-disc, .pnx-sg-still.pnx-sg-failed { animation: none; }
+.pnx-sg-still .sg-disc, .pnx-sg-still.pnx-sg-failed, .pnx-sg-still .sg-shield, .pnx-sg-still .sg-bar { animation: none; }
 .pnx-sg-still .sg-check, .pnx-sg-still .sg-cross { animation: none; stroke-dashoffset: 0; }
 
+/* Reduced motion: each icon rests in a pose that still reads. */
 @media (prefers-reduced-motion: reduce) {
   .pnx-sg, .pnx-sg * { animation: none !important; }
-  .pnx-sg .sg-write, .pnx-sg .sg-tick, .pnx-sg .sg-check, .pnx-sg .sg-cross { stroke-dashoffset: 0; }
+  .pnx-sg .sg-check, .pnx-sg .sg-cross { stroke-dashoffset: 0; }
   .pnx-sg-read .sg-scan { opacity: 0.3; }
-  .pnx-sg-think .sg-dot { opacity: 0.8; }
+  .pnx-sg-search .sg-hit1 { fill: var(--sg-2); }
+  .pnx-sg-run .sg-out0 { transform: translateY(6px); }
+  .pnx-sg-run .sg-out1 { transform: translateY(8.5px); }
+  .pnx-sg-run .sg-out2 { transform: translateY(11px); }
+  .pnx-sg-agents-few .sg-probe0 { transform: translate(var(--x), var(--y)); }
+  .pnx-sg-agents-many .sg-helper { transform: translate(var(--x), var(--y)); }
+  .pnx-sg-agents-many .sg-strand { transform: translate(calc(var(--x) * 0.5), calc(var(--y) * 0.5)) scale(0.6); }
+  .pnx-sg-mcp .sg-led1 { opacity: 0.4; }
+  .pnx-sg-checks .sg-box0 { fill: var(--sg-ok); stroke: var(--sg-ok); }
 }

@@ -105,6 +105,7 @@ import {
   StepGlyph,
   StepDone,
   StepFailed,
+  StepBlocked,
 } from '../src/index';
 import { ChatsContext } from '../src/lib/contexts';
 import {
@@ -294,6 +295,7 @@ const CASES: [string, ReactElement][] = [
   ['StepGlyph', <StepGlyph kind="agents" />],
   ['StepDone', <StepDone />],
   ['StepFailed', <StepFailed />],
+  ['StepBlocked', <StepBlocked />],
 
   // ── Primitives ────────────────────────────────────────────────────────────
   ['ui/Button', <Button>Save</Button>],

@@ -34,7 +34,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { CODE_MOOD_LABEL, CodeReadLoader, ConversationSkeleton, RailListSkeleton, QuestionPrompt, QueuedLoader, StepDone, StepFailed, StepGlyph, codeMoodFor } from '@primnox/ui';
+import { CODE_MOOD_LABEL, CodeReadLoader, ConversationSkeleton, RailListSkeleton, QuestionPrompt, QueuedLoader, StepBlocked, StepDone, StepFailed, StepGlyph, codeMoodFor } from '@primnox/ui';
 import {
   Add20Regular,
   Archive16Regular,
@@ -2606,12 +2606,15 @@ function ToolStep({
   const counts = item.summary?.match(/\+(\d+)\s*[−-](\d+)/);
 
   // Animated while it runs (StepGlyph, per kind of step); then a check that
-  // draws itself on, or a cross that shakes, only for steps that land now.
+  // draws itself on, a cross that shakes, or a shield for a step a rule
+  // blocked, animated only for steps that land now.
   const status =
     item.status === 'running' ? (
-      <StepGlyph kind={stepKind(item.name)} />
+      <StepGlyph kind={stepKind(item.name, item.args, item)} />
     ) : item.status === 'success' ? (
       <StepDone className={live ? undefined : 'pnx-sg-still'} />
+    ) : item.blocked ? (
+      <StepBlocked className={live ? undefined : 'pnx-sg-still'} />
     ) : (
       <StepFailed className={live ? undefined : 'pnx-sg-still'} />
     );

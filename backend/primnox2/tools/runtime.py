@@ -1408,6 +1408,7 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
             bus.emit("tool.call", {"job_id": ctx.job_id, "name": name, "arguments": arguments},
                      conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
             bus.emit("tool.result", {"job_id": ctx.job_id, "name": name, "status": "error",
+                                     "code": "blocked_by_rule",
                                      "summary": "blocked by your project's rules"},
                      conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
         return _error(name, "blocked_by_rule", gate.refusal)

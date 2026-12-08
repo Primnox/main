@@ -18,6 +18,10 @@ export type ToolItem = {
   diff?: string;
   path?: string;
   output: string[];
+  /** A deny rule or a hook stopped it before it ran. */
+  blocked?: boolean;
+  /** An MCP tool whose server this request had not called yet. */
+  fresh?: boolean;
 };
 export type PermissionItem = {
   k: 'permission';
@@ -77,6 +81,11 @@ const MAX_OUTPUT_LINES = 300;
 const FINAL = new Set(['completed', 'failed', 'cancelled']);
 export const isFinal = (status: string) => FINAL.has(status);
 
+/* A step a deny rule or a hook stopped (tools/runtime.py sends the code; a
+   reopened session has only the summary). */
+const isBlocked = (p: Record<string, any>) =>
+  p.code === 'blocked_by_rule' || /^blocked by your project's rules/i.test(String(p.summary ?? ''));
+
 function patchTurn(state: CodeState, id: string, fn: (t: CodeTurn) => CodeTurn): CodeState {
   const i = state.turns.findIndex((t) => t.id === id);
   if (i === -1) return state;
@@ -130,11 +139,17 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
         if (last?.k === 'thinking') return { ...t, items: [...items.slice(0, -1), { k: 'thinking', text: last.text + text }] };
         return { ...t, items: [...items, { k: 'thinking', text }] };
       }
-      case 'tool.call':
+      case 'tool.call': {
+        const name: string = p.name ?? 'tool';
+        const server = name.startsWith('mcp__') ? name.split('__')[1] : undefined;
+        const fresh = server
+          ? !items.some((it) => it.k === 'tool' && it.name.startsWith(`mcp__${server}__`))
+          : undefined;
         return {
           ...t,
-          items: [...items, { k: 'tool', name: p.name ?? 'tool', args: p.arguments ?? {}, status: 'running', output: [] }],
+          items: [...items, { k: 'tool', name, args: p.arguments ?? {}, status: 'running', output: [], ...(fresh ? { fresh } : {}) }],
         };
+      }
       case 'tool.result': {
         const i = lastRunning(items, p.name);
         if (i === -1) return t;
@@ -146,6 +161,7 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
         const next: ToolItem = {
           ...prev,
           status: failed ? 'error' : 'success',
+          ...(isBlocked(p) ? { blocked: true } : {}),
           summary: p.summary, diff: p.diff, path: p.path,
           /* The live lines stop after a cap, and a reopened session has only
              what the result carried. */

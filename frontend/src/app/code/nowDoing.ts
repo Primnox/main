@@ -4,6 +4,7 @@
  * The active task wins (it says what the work is for); without one, the step
  * that is running ("Reading src/calc.py"). Null leaves the generic label. */
 
+import type { StepKind } from '@primnox/ui';
 import type { Item, ToolItem } from './codeFold';
 import { parseSteps, type Task } from './SessionPanes';
 
@@ -85,8 +86,12 @@ export function nowDoing(items: Item[]): string | null {
   return null;
 }
 
-/** Which animated icon (StepGlyph) a running step shows. */
-export function stepKind(name: string): 'read' | 'search' | 'list' | 'edit' | 'run' | 'browse' | 'plan' | 'think' | 'agents' {
+/** Which animated icon (StepGlyph) a running step shows. Some steps have a
+ * motion per situation: how many helpers went out, whether the task list is
+ * new or being worked through, and whether an MCP server is being called for
+ * the first time in this request (`fresh`, set by codeFold). */
+export function stepKind(name: string, args: Record<string, any> = {}, opts: { fresh?: boolean } = {}): StepKind {
+  if (name.startsWith('mcp__')) return opts.fresh ? 'mcp-connect' : 'mcp';
   switch (name) {
     case 'code_read':
       return 'read';
@@ -95,30 +100,37 @@ export function stepKind(name: string): 'read' | 'search' | 'list' | 'edit' | 'r
       return 'search';
     case 'code_list':
       return 'list';
+    case 'code_map':
+      return 'map';
     case 'code_edit':
     case 'code_write':
       return 'edit';
     case 'code_run':
     case 'code_output':
     case 'code_stop':
-    case 'code_check':
       return 'run';
+    case 'code_check':
+      return 'checks';
+    case 'code_schedule':
+      return 'schedule';
     case 'code_browser':
       return 'browse';
     case 'code_plan':
-      return 'plan';
-    case 'code_agent':
-      return 'agents';
+      return parseSteps(args.steps).some((t) => t.status !== 'todo') ? 'plan-update' : 'plan';
+    case 'code_agent': {
+      const n = Array.isArray(args.tasks) ? args.tasks.length : 1;
+      return n >= 4 ? 'agents-many' : n >= 2 ? 'agents-few' : 'agents';
+    }
     default:
       return 'think';
   }
 }
 
 /** The running step's kind, for the live line's icon; null between steps. */
-export function runningKind(items: Item[]) {
+export function runningKind(items: Item[]): StepKind | null {
   for (let i = items.length - 1; i >= 0; i--) {
     const it = items[i];
-    if (it.k === 'tool') return it.status === 'running' ? stepKind(it.name) : null;
+    if (it.k === 'tool') return it.status === 'running' ? stepKind(it.name, it.args, it) : null;
   }
   return null;
 }
