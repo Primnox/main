@@ -78,7 +78,9 @@ describe('terminal tabs', () => {
   it('one terminal looks as before: no tab strip, a + to add one', async () => {
     vi.spyOn(api, 'codeTerminals').mockResolvedValue({ tabs: [], max: 6 });
     show();
-    expect(await screen.findByRole('button', { name: 'New terminal' })).toBeEnabled();
+    // The first test in the file also pays for loading the terminal module,
+    // which can pass the default second when the whole suite runs at once.
+    expect(await screen.findByRole('button', { name: 'New terminal' }, { timeout: 5000 })).toBeEnabled();
     expect(screen.queryByRole('tablist')).toBeNull();
     expect(open()).toEqual(['1']);
   });
