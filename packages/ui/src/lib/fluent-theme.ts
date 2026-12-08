@@ -175,10 +175,25 @@ const focusRing = (r: BrandVariants, mode: 'light' | 'dark'): Partial<Theme> => 
   colorStrokeFocus2: mode === 'dark' ? r[150] : r[80],
 });
 
+/* Status messages (warning, error, success) on the dark planes. Fluent pairs a
+ * dark fill with a fully saturated border, which on a black canvas reads as a
+ * shout: a bright orange frame round one line of text. Here the fill is a low
+ * tint and the border a mid tone of the same hue; the icon and the text keep
+ * Fluent's colours, so what kind of message it is still reads at a glance.
+ * Contrast of the text on each fill stays above 4.5:1. */
+const darkStatus: Partial<Theme> = {
+  colorStatusWarningBackground1: '#24160A',
+  colorStatusWarningBorder1: '#6B4220',
+  colorStatusDangerBackground1: '#240C0E',
+  colorStatusDangerBorder1: '#6E2329',
+  colorStatusSuccessBackground1: '#0B1F10',
+  colorStatusSuccessBorder1: '#2A5A34',
+};
+
 export function createPrimnoxDarkTheme(name: PaletteName = DEFAULT_PALETTE, backdrop: Backdrop = DEFAULT_BACKDROP): Theme {
   const { ramp } = getPalette(name);
   const n = neutralsFor(backdrop, ramp);
-  return { ...createDarkTheme(ramp), ...n, ...darkInteraction(n), ...darkBrandText(ramp), ...focusRing(ramp, 'dark') };
+  return { ...createDarkTheme(ramp), ...n, ...darkInteraction(n), ...darkStatus, ...darkBrandText(ramp), ...focusRing(ramp, 'dark') };
 }
 
 // Light stays on Fluent's own neutrals: the board has no light-mode palette to

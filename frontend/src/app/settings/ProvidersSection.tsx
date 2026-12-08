@@ -50,6 +50,8 @@ import { Section, StatusDot, useSettingsStyles, type Tone } from './shared';
 
 const useStyles = makeStyles({
   modelPicker: { minWidth: '160px', maxWidth: '240px' },
+  /* Off the warning above it, and the dot off the word. */
+  ollamaLine: { marginTop: tokens.spacingVerticalS, gap: '6px' },
   noteRow: { display: 'flex', gap: tokens.spacingHorizontalS, marginTop: tokens.spacingVerticalS },
   noteInput: { flex: 1 },
   detail: {
@@ -230,7 +232,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
         </MessageBar>
       )}
       {data?.ollama && (
-        <Caption1 className={s.status}>
+        <Caption1 className={mergeClasses(s.status, styles.ollamaLine)}>
           <StatusDot tone={data.ollama.running ? 'ok' : 'warn'} />
           Ollama{' '}
           {data.ollama.running
