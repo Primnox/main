@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { keyHint } from './shortcuts';
 import {
   Button,
   Dialog,
@@ -26,11 +25,7 @@ import {
   PanelLeftExpand20Regular,
   PanelRightExpand20Regular,
   Rename20Regular,
-  Search20Regular,
-  WeatherMoon20Regular,
-  WeatherSunny20Regular,
 } from '@fluentui/react-icons';
-import { useThemeMode } from '@primnox/ui';
 import { NameDialog } from './NameDialog';
 import { useOverflowTooltip } from './OverflowTooltip';
 import { TaskIndicator } from './TaskIndicator';
@@ -103,7 +98,6 @@ const useStyles = makeStyles({
 export function TopBar({
   title,
   home = false,
-  onOpenSearch,
   contextOpen,
   onToggleContext,
   incognito = false,
@@ -128,8 +122,6 @@ export function TopBar({
   onExpandRail?: () => void;
 }) {
   const styles = useStyles();
-  const { effectiveMode, setMode } = useThemeMode();
-  const dark = effectiveMode === 'dark';
   const [renaming, setRenaming] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   /* Sized by the bar's own width, not the window's. Its contents used to keep
@@ -196,22 +188,8 @@ export function TopBar({
       <TaskIndicator />
       <div className={styles.spacer} />
 
-      {!home && (
-        <Tooltip content={`Search (${keyHint(['Ctrl', 'K'])})`} relationship="label">
-          <Button appearance="subtle" size="large" icon={<Search20Regular />} onClick={onOpenSearch} aria-label="Search" />
-        </Tooltip>
-      )}
-
-      <Tooltip content={dark ? 'Switch to light theme' : 'Switch to dark theme'} relationship="label">
-        <Button
-          appearance="subtle"
-          size="large"
-          icon={dark ? <WeatherSunny20Regular /> : <WeatherMoon20Regular />}
-          onClick={() => setMode(dark ? 'light' : 'dark')}
-          aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
-        />
-      </Tooltip>
-
+      {/* Search lives in the sidebar and the theme in Settings › Appearance
+          (and Ctrl+K still searches from here): one place each, not two. */}
       {/* Home has no conversation to give context for, so the toggle only
           appears once there is one. */}
       {!home && (

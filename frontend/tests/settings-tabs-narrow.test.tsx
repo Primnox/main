@@ -18,7 +18,7 @@ describe('Settings tabs in a narrow window', () => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(420);
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(60);
     vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (this: HTMLElement) {
-      return this.dataset.tab === 'Help' ? 880 : 0;
+      return this.dataset.tab === 'About' ? 880 : 0; // Help sits under About
     });
     const scrollTo = vi.fn();
     Object.defineProperty(HTMLElement.prototype, 'scrollTo', { value: scrollTo, configurable: true, writable: true });

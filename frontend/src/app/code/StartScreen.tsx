@@ -23,30 +23,26 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import {
-  Bug16Regular,
   ChevronDown12Regular,
   Folder16Regular,
   FolderAdd16Regular,
   FolderOpen16Regular,
-  Lightbulb16Regular,
   History20Regular,
-  Search16Regular,
   TaskListSquareLtr16Regular,
-  TextBulletListSquare16Regular,
-  TextEditStyle16Regular,
   BranchFork16Regular,
 } from '@fluentui/react-icons';
 import { api, type CodeMode, type CodeProject } from '../../lib/crs';
 import { codeError } from './errors';
 import { ModelPicker } from '../ModelPicker';
-import { CodeComposer, COMMANDS } from './CodeComposer';
+import { CodeComposer } from './CodeComposer';
 
 /* The Code tab with no session open: where a session starts.
  *
  * Built like Claude Code's start screen: the composer is the screen, the
  * project it works in is a chip on it, and the mode and model are chosen
  * before the first message rather than discovered after. Recent projects sit
- * under it as cards; quick starts fill in the common first asks. */
+ * under it as cards; the common first asks are slash commands in the box (/explain, /test,
+ * /review, /init), not a row of chips under it. */
 
 const baseName = (folder: string) => folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || folder;
 
@@ -59,13 +55,6 @@ function ago(ms: number | null | undefined): string {
   return `${Math.floor(s / 86400)}d ago`;
 }
 
-const QUICK: { label: string; icon: JSX.Element; prompt: string; mode?: CodeMode }[] = [
-  { label: 'Explain this codebase', icon: <TextBulletListSquare16Regular />, prompt: COMMANDS.find((c) => c.name === 'explain')!.prompt! },
-  { label: 'Fix the failing tests', icon: <Bug16Regular />, prompt: COMMANDS.find((c) => c.name === 'test')!.prompt! },
-  { label: 'Review my changes', icon: <Search16Regular />, prompt: COMMANDS.find((c) => c.name === 'review')!.prompt! },
-  { label: 'Plan a new feature', icon: <Lightbulb16Regular />, prompt: 'I want to add: ', mode: 'plan' },
-  { label: 'Write a PRIMNOX.md', icon: <TextEditStyle16Regular />, prompt: COMMANDS.find((c) => c.name === 'init')!.prompt! },
-];
 
 const useStyles = makeStyles({
   head: {
@@ -100,7 +89,6 @@ const useStyles = makeStyles({
   pathInput: { flex: 1, minWidth: 0 },
   where: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap', marginTop: tokens.spacingVerticalXS, color: tokens.colorNeutralForeground3 },
   wherePath: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0, flex: 1 },
-  quick: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalS, justifyContent: 'center' },
   sectionHead: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: tokens.spacingVerticalL },
   sectionMeta: { color: tokens.colorNeutralForeground3 },
   grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: tokens.spacingHorizontalM },
@@ -356,30 +344,6 @@ export function StartScreen({
             }
           />
 
-          <div className={s.quick}>
-            {QUICK.map((q) => (
-              <Button
-                key={q.label}
-                appearance="outline"
-                shape="circular"
-                size="small"
-                icon={q.icon}
-                disabled={busy !== null}
-                onClick={() => {
-                  if (q.mode) setMode(q.mode);
-                  if (q.prompt.endsWith(': ') || !folder) {
-                    setDraft(q.prompt);
-                    composer.current?.focus();
-                    if (!folder) setMenuOpen(true);
-                    return;
-                  }
-                  void start(q.prompt, [], folder, q.mode ?? mode);
-                }}
-              >
-                {q.label}
-              </Button>
-            ))}
-          </div>
 
           <div className={s.sectionHead}>
             <Body1Strong>Recent projects</Body1Strong>

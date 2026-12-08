@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Badge,
+  Button,
   Caption1,
   Card,
   Link,
@@ -17,6 +18,8 @@ import {
 } from '@fluentui/react-components';
 import {
   CheckmarkCircleFilled,
+  ChevronDownRegular,
+  ChevronRightRegular,
   CheckmarkRegular,
   DesktopRegular,
   DismissCircleFilled,
@@ -52,6 +55,15 @@ import { useElementWidth } from '../useWidth';
  */
 export const SETTINGS_TABS = ['Account', 'General', 'Appearance', 'Models', 'Tuning', 'Integrations', 'Tools', 'Privacy & Security', 'Advanced', 'Benchmark', 'Help', 'About'] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
+
+/* Nine places in the list, not twelve: the rarely-opened pages sit under the
+   one they belong with, behind a small row of tabs at its top. */
+const FOLDED: Partial<Record<SettingsTab, SettingsTab>> = { Tuning: 'Advanced', Benchmark: 'Advanced', Help: 'About' };
+const NAV_TABS = SETTINGS_TABS.filter((t) => !FOLDED[t]);
+const GROUPS: Partial<Record<SettingsTab, SettingsTab[]>> = {
+  Advanced: ['Advanced', 'Tuning', 'Benchmark'],
+  About: ['About', 'Help'],
+};
 
 type Health = {
   ok: boolean;
@@ -161,6 +173,8 @@ const useStyles = makeStyles({
   toolbar: { display: 'flex', gap: tokens.spacingHorizontalM, alignItems: 'center', margin: `${tokens.spacingVerticalM} 0` },
   /* About is the one page that is just the brand: the mark draws itself in,
      centred, with the name and version under it. */
+  detailsToggle: { alignSelf: 'flex-start', marginTop: tokens.spacingVerticalL, marginLeft: '-8px' },
+  subTabs: { marginLeft: '-10px', marginBottom: tokens.spacingVerticalM },
   about: {
     display: 'flex',
     flexDirection: 'column',
@@ -250,7 +264,7 @@ export function SettingsView({
     if (!narrow) return;
     const nav = navRef.current;
     // By value: Fluent moves aria-selected a render after the state changes.
-    const chosen = nav?.querySelector<HTMLElement>(`[data-tab="${tab}"]`);
+    const chosen = nav?.querySelector<HTMLElement>(`[data-tab="${FOLDED[tab] ?? tab}"]`);
     if (!nav || !chosen) return;
     // Scrolled by hand: scrollIntoView left it at the edge here, under the fade.
     const left = chosen.offsetLeft - (nav.clientWidth - chosen.offsetWidth) / 2;
@@ -263,6 +277,7 @@ export function SettingsView({
   const [described, setDescribed] = useState<SettingsDescription | null>(null);
   const [tools, setTools] = useState<ToolSpec[] | null>(null);
   const [toolQuery, setToolQuery] = useState('');
+  const [modelDetails, setModelDetails] = useState(false);
   /* Bumped when a model change in one section could make another stale — the
      route map, the compare table and the profile list all read the same
      providers and only ever need to know "go and look again". */
@@ -382,11 +397,11 @@ export function SettingsView({
         <TabList
           vertical={!narrow}
           size={narrow ? 'small' : 'medium'}
-          selectedValue={tab}
+          selectedValue={FOLDED[tab] ?? tab}
           onTabSelect={(_, data) => setTab(data.value as SettingsTab)}
           className={mergeClasses(styles.tabs, narrow && styles.tabsNarrow)}
         >
-          {SETTINGS_TABS.map((t) => (
+          {NAV_TABS.map((t) => (
             <Tab key={t} value={t} data-tab={t}>
               {t}
             </Tab>
@@ -397,6 +412,15 @@ export function SettingsView({
       <div ref={bodyRef} className={styles.body}>
         {/* Each tab arrives with the screen lift, keyed so a switch replays it. */}
         <div key={tab} className={mergeClasses('pnx-page', styles.inner, narrow && styles.innerNarrow)}>
+          {GROUPS[FOLDED[tab] ?? tab] && (
+            <TabList size="small" selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as SettingsTab)} className={styles.subTabs}>
+              {GROUPS[FOLDED[tab] ?? tab]!.map((t) => (
+                <Tab key={t} value={t}>
+                  {t}
+                </Tab>
+              ))}
+            </TabList>
+          )}
           {tab === 'Account' && <AccountTab />}
           {tab === 'General' && (
             <>
@@ -578,11 +602,23 @@ export function SettingsView({
                 conversation.
               </Caption1>
               <br />
-              <MissionControl refreshKey={modelsVersion} onMeasured={bump} />
-              <OmniRouteSection refreshKey={modelsVersion} onChanged={bump} />
+              {/* What you set up comes first. The measured numbers (Mission
+                  control) are a look under the hood: there on request, not
+                  the first thing on the page. */}
               <ProvidersSection refreshKey={modelsVersion} onChanged={bump} />
-              <CompareSection refreshKey={modelsVersion} />
+              <OmniRouteSection refreshKey={modelsVersion} onChanged={bump} />
               <RoutingSection refreshKey={modelsVersion} />
+              <CompareSection refreshKey={modelsVersion} />
+              <Button
+                appearance="subtle"
+                icon={modelDetails ? <ChevronDownRegular /> : <ChevronRightRegular />}
+                aria-expanded={modelDetails}
+                onClick={() => setModelDetails((v) => !v)}
+                className={styles.detailsToggle}
+              >
+                {modelDetails ? 'Hide details' : 'Details'}
+              </Button>
+              {modelDetails && <MissionControl refreshKey={modelsVersion} onMeasured={bump} />}
             </>
           )}
 
