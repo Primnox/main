@@ -65,6 +65,7 @@ import {
   Reasoning,
   TERMINAL,
   ToolCallRow,
+  SHOWN_ELSEWHERE,
 } from '@primnox/ui';
 
 /* The line a reply shows before its first word: the turn's own stage in
@@ -124,6 +125,11 @@ function PendingStatus({
 
 /* How long the engine may be unreachable before the composer says so. */
 export const OFFLINE_GRACE_MS = 2000;
+
+/* A step line, unless a card of its own already shows it (an artifact) or
+   the computer-use timeline does. */
+const stepShown = (c: { name: string; status: string }) =>
+  !COMPUTER_TOOLS.has(c.name) && !(SHOWN_ELSEWHERE.has(c.name) && c.status !== 'error');
 
 const useStyles = makeStyles({
   frame: { position: 'relative', flex: 1, display: 'flex', minHeight: 0, minWidth: 0 },
@@ -1444,10 +1450,10 @@ export function ChatView({
                     </Caption1>
                   ))}
                   {/* The steps hang on a thin liquid thread (fluid-surfaces.css). */}
-                  {t.toolCalls.some((c) => !COMPUTER_TOOLS.has(c.name)) && (
+                  {t.toolCalls.some((c) => stepShown(c)) && (
                     <div className="pnx-thread" data-jump="tool">
                       {t.toolCalls
-                        .filter((c) => !COMPUTER_TOOLS.has(c.name))
+                        .filter((c) => stepShown(c))
                         .map((c, i) => (
                           <ToolCallRow key={`${c.name}-${i}`} call={c} />
                         ))}

@@ -4,6 +4,8 @@ import {
   FlowchartRegular,
   GlobeRegular,
   ImageRegular,
+  MusicNote2Regular,
+  VideoClipRegular,
 } from '@fluentui/react-icons';
 import type { ArtifactKind } from '../lib/crs';
 
@@ -21,7 +23,20 @@ export const KIND_LABEL: Record<ArtifactKind, string> = {
 /* The lilac accent every artifact surface borrows. */
 export const ACCENT = 'var(--pnx-main, #8e95e1)';
 
-export function kindIcon(kind: string) {
+/* A web page that is really an animation (the motion-graphics skill) or a
+   song (the music skill), told apart by the player each one carries, so the
+   card says what it is rather than "Web page". */
+export type Flavor = 'animation' | 'music' | null;
+export function htmlFlavor(content: string | null | undefined): Flavor {
+  if (!content) return null;
+  if (content.includes('const SONG') && content.includes('musicEvents')) return 'music';
+  if (content.includes('const SCENES') && content.includes('captureStream')) return 'animation';
+  return null;
+}
+
+export function kindIcon(kind: string, flavor: Flavor = null) {
+  if (flavor === 'music') return <MusicNote2Regular />;
+  if (flavor === 'animation') return <VideoClipRegular />;
   switch (kind) {
     case 'html':
       return <GlobeRegular />;
@@ -50,7 +65,9 @@ export function languageLabel(language: string): string {
   return LANGUAGE_LABEL[key] ?? (key ? key[0].toUpperCase() + key.slice(1) : 'Code');
 }
 
-export function kindLabel(kind: string, language?: string | null): string {
+export function kindLabel(kind: string, language?: string | null, flavor: Flavor = null): string {
+  if (flavor === 'music') return 'Music';
+  if (flavor === 'animation') return 'Animation';
   if (kind === 'code' && language) return languageLabel(language);
   return KIND_LABEL[kind as ArtifactKind] ?? kind;
 }

@@ -29,7 +29,18 @@ import {
   TextTRegular,
   WarningRegular,
   WrenchRegular,
+  GlobeRegular,
+  SearchRegular,
+  FolderRegular,
+  BookmarkRegular,
+  HistoryRegular,
+  BookRegular,
+  OpenRegular,
+  PaintBrushRegular,
+  SlideTextRegular,
+  InfoRegular,
 } from '@fluentui/react-icons';
+import { SHOWN_ELSEWHERE, toolWords, type ToolIcon } from './toolWords';
 import type { ComputerAction, ComputerSession, Execution, ToolCall } from '../types';
 
 const useStyles = makeStyles({
@@ -70,7 +81,9 @@ const useStyles = makeStyles({
   ok: { color: tokens.colorBrandForeground1, flex: 'none' },
   bad: { color: tokens.colorPaletteRedForeground1, flex: 'none' },
   truncate: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  toolRow: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, padding: `${tokens.spacingVerticalXXS} 0` },
+  toolRow: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, padding: `${tokens.spacingVerticalXXS} 0`, minWidth: 0 },
+  toolIcon: { display: 'inline-flex', flex: 'none', fontSize: '14px' },
+  toolText: { color: tokens.colorNeutralForeground2, minWidth: 0 },
   output: {
     margin: 0,
     padding: tokens.spacingHorizontalM,
@@ -154,14 +167,38 @@ export function PlanNote({ plan }: { plan: string }) {
   );
 }
 
+const TOOL_ICONS: Record<ToolIcon, React.ReactElement> = {
+  web: <GlobeRegular />,
+  page: <GlobeRegular />,
+  file: <DocumentRegular />,
+  search: <SearchRegular />,
+  folder: <FolderRegular />,
+  code: <CodeRegular />,
+  memory: <BookmarkRegular />,
+  history: <HistoryRegular />,
+  skill: <BookRegular />,
+  app: <OpenRegular />,
+  draw: <PaintBrushRegular />,
+  slide: <SlideTextRegular />,
+  workspace: <DocumentRegular />,
+  info: <InfoRegular />,
+  tool: <WrenchRegular />,
+};
+
+/* One step, in words (toolWords.ts): an icon for what kind of thing it did
+ * and a sentence, with the raw tool name and its own summary on hover. */
 export function ToolCallRow({ call }: { call: ToolCall }) {
   const styles = useStyles();
+  if (SHOWN_ELSEWHERE.has(call.name) && call.status !== 'error') return null;
+  const { icon, text } = toolWords(call.name, call.status, call.arguments);
   return (
-    <div className={styles.toolRow}>
+    <div className={styles.toolRow} title={[call.name, call.summary].filter(Boolean).join(' · ')}>
       <StatusIcon status={call.status} />
-      <WrenchRegular className={styles.muted} />
-      <Caption1 className={styles.mono}>{call.name}</Caption1>
-      {call.summary && <Caption1 className={mergeClasses(styles.muted, styles.truncate)}>{call.summary}</Caption1>}
+      <span className={mergeClasses(styles.muted, styles.toolIcon)} aria-hidden="true">{TOOL_ICONS[icon]}</span>
+      <Caption1 className={mergeClasses(styles.toolText, styles.truncate)}>{text}</Caption1>
+      {call.status === 'error' && call.summary && (
+        <Caption1 className={mergeClasses(styles.muted, styles.truncate)}>{call.summary}</Caption1>
+      )}
     </div>
   );
 }

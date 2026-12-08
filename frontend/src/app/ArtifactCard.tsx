@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Button, Caption1, Body1Strong, Tooltip, makeStyles, mergeClasses, shorthands, tokens } from '@fluentui/react-components';
 import { ArrowDownloadRegular, ArrowRightRegular } from '@fluentui/react-icons';
 import { api } from '../lib/crs';
-import { ArtifactThumb } from './ArtifactThumb';
+import { ArtifactThumb, useFlavor } from './ArtifactThumb';
+import { morph } from '../lib/morph';
 import { ACCENT, kindLabel, saveArtifact } from './artifactMeta';
 
 const useStyles = makeStyles({
@@ -78,6 +79,7 @@ export function ArtifactCard({
   onOpen: (id: string) => void;
 }) {
   const styles = useStyles();
+  const flavor = useFlavor(id, version, kind);
   const [saving, setSaving] = useState(false);
   const download = async () => {
     setSaving(true);
@@ -96,15 +98,16 @@ export function ArtifactCard({
       type="button"
       className={mergeClasses('pnx-artifact-card', styles.card, active && styles.active)}
       data-artifact-id={id}
-      aria-label={`Open ${kindLabel(kind, language)} artifact: ${title}, version ${version}`}
+      aria-label={`Open ${kindLabel(kind, language, flavor)} artifact: ${title}, version ${version}`}
       aria-pressed={active}
-      onClick={() => onOpen(id)}
+      // Grows into the panel it opens (lib/morph.ts); already open, it just shows.
+      onClick={(e) => (active ? onOpen(id) : morph(e.currentTarget, '[data-pnx-morph="artifact"]', () => onOpen(id)))}
     >
       <ArtifactThumb id={id} kind={kind} version={version} title={title} width={88} height={60} />
       <span className={styles.text}>
         <Body1Strong className={styles.title}>{title}</Body1Strong>
         <Caption1 className={styles.meta}>
-          {kindLabel(kind, language)} · Version {version}
+          {kindLabel(kind, language, flavor)} · Version {version}
           {latest && latest > version ? ` · latest is ${latest}` : ''}
         </Caption1>
       </span>

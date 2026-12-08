@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PREVIEW_SANDBOX, svgDataUrl, withArtifactCsp } from '@primnox/ui';
 import { api } from '../lib/crs';
-import { kindIcon } from './artifactMeta';
+import { htmlFlavor, kindIcon, type Flavor } from './artifactMeta';
 
 /* A miniature of an artifact: what it actually looks like, not an icon.
  *
@@ -38,6 +38,24 @@ function contentOf(id: string, version?: number): Promise<string> {
 /* The page is laid out at twice the thumbnail's width and shown at half
    size, so its 16px body text lands at 8px or more. Shrunk further (it was
    laid out at 960px), text turns to unreadable mush. */
+/** For a web page: whether it is an animation or a song (artifactMeta's
+ *  htmlFlavor), from the cached content. Null for anything else. */
+export function useFlavor(id: string, version: number | undefined, kind: string): Flavor {
+  const [flavor, setFlavor] = useState<Flavor>(null);
+  useEffect(() => {
+    let live = true;
+    setFlavor(null);
+    if (kind !== 'html') return;
+    contentOf(id, version)
+      .then((c) => live && setFlavor(htmlFlavor(c)))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [id, version, kind]);
+  return flavor;
+}
+
 const PAGE_SCALE = 0.5;
 /* Below this width there is no room for readable text at all: the thumbnail
    is the kind's icon, drawn as a vector so it is sharp at any size. */
@@ -131,6 +149,7 @@ export function ArtifactThumb({
   className?: string;
 }) {
   const styles = useStyles();
+  const flavor = useFlavor(id, version, kind);
   const [content, setContent] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -153,7 +172,7 @@ export function ArtifactThumb({
   let body: JSX.Element;
   let fade = false;
   if (kind === 'mermaid' || (width < TEXT_MIN_W && kind !== 'svg') || failed || (content !== null && !content.trim())) {
-    body = <span className={styles.icon}>{kindIcon(kind)}</span>;
+    body = <span className={styles.icon}>{kindIcon(kind, flavor)}</span>;
   } else if (content === null) {
     body = <span className={styles.shimmer} />;
   } else if (kind === 'html') {

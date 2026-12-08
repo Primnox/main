@@ -77,10 +77,23 @@ describe('PlanNote', () => {
 });
 
 describe('ToolCallRow', () => {
-  it('shows the tool and what it did', () => {
-    wrap(<ToolCallRow call={{ name: 'search_files', status: 'completed', summary: 'found 3 matches' }} />);
-    expect(screen.getByText('search_files')).toBeInTheDocument();
-    expect(screen.getByText('found 3 matches')).toBeInTheDocument();
+  it('says what it did in words, with the tool and its summary on hover', () => {
+    const { container } = wrap(
+      <ToolCallRow call={{ name: 'search_files', status: 'completed', summary: 'found 3 matches', arguments: { query: 'tax' } }} />,
+    );
+    expect(screen.getByText('Searched your files for “tax”')).toBeInTheDocument();
+    expect(screen.queryByText('search_files')).toBeNull();
+    expect(container.querySelector('[title]')?.getAttribute('title')).toBe('search_files · found 3 matches');
+  });
+
+  it('shows the summary when it failed', () => {
+    wrap(<ToolCallRow call={{ name: 'run_python', status: 'error', summary: 'NameError: x' }} />);
+    expect(screen.getByText('NameError: x')).toBeInTheDocument();
+  });
+
+  it('leaves a made artifact to its card', () => {
+    const { container } = wrap(<ToolCallRow call={{ name: 'artifact_create', status: 'completed' }} />);
+    expect(container.textContent).toBe('');
   });
 });
 

@@ -351,7 +351,7 @@ describe('smoke — every exported component mounts', () => {
     const NON_COMPONENTS = new Set([
       'TERMINAL', 'COMPUTER_TOOLS', 'STATUS_COPY', 'RESOLUTION_COPY', 'MENU_WIDTH', 'OUTLINE_MIN_SECTIONS',
       'THEMES', 'DEFAULT_THEME', 'PALETTES', 'DEFAULT_PALETTE', 'BACKDROPS', 'DEFAULT_BACKDROP', 'MD', 'PROGRESS_ORDER',
-      'HostContext', 'noopHost', 'useHost',
+      'HostContext', 'noopHost', 'useHost', 'toolWords', 'SHOWN_ELSEWHERE',
       'ViewerContext', 'ChatsContext', 'CanvasContext', 'ThemeModeContext', 'PaletteContext', 'BackdropContext',
       'groupByDay', 'classifyError', 'recoveryMessage', 'useElapsed', 'formatElapsed',
       'applyTheme', 'storedTheme', 'cycleTheme', 'setTheme',

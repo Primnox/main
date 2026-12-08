@@ -361,3 +361,29 @@
 @media (prefers-reduced-motion: reduce) {
   .pnx-live-label { animation: none; -webkit-text-fill-color: currentColor; background-image: none; }
 }
+
+/* ── Morph ──────────────────────────────────────────────────────────────────
+   A card grows into the panel it opens (lib/morph.ts). The rest of the
+   window cross-fades quickly underneath, so only the card is seen moving. */
+::view-transition-group(pnx-morph) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--pnx-ease-out);
+  border-radius: 14px;
+  overflow: hidden;
+}
+::view-transition-old(pnx-morph),
+::view-transition-new(pnx-morph) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 420ms;
+  animation-timing-function: var(--pnx-ease-out);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}

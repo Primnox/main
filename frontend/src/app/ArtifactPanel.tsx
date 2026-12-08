@@ -55,7 +55,7 @@ import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
 import { DiagramBlock } from './DiagramBlock';
 import { MarkdownMessage } from './MarkdownMessage';
-import { ACCENT, codeAsPage, docAsPage, downloadLabel, downloadName, kindIcon, kindLabel, printPage, saveArtifact, saveDocAsPage } from './artifactMeta';
+import { ACCENT, htmlFlavor, codeAsPage, docAsPage, downloadLabel, downloadName, kindIcon, kindLabel, printPage, saveArtifact, saveDocAsPage } from './artifactMeta';
 import { ResizeHandle, usePaneWidth } from './ResizeHandle';
 
 const useStyles = makeStyles({
@@ -467,6 +467,7 @@ export function ArtifactPanel({
 
   return (
     <aside
+      data-pnx-morph="artifact"
       className={mergeClasses(styles.root, resizable && styles.floating)}
       aria-label={loaded ? `Artifact panel: ${loaded.title}` : 'Artifact panel'}
       style={resizable ? { width: pane.width, maxWidth: '60%' } : { width: '100%' }}
@@ -496,11 +497,11 @@ export function ArtifactPanel({
           </TabList>
         ) : (
           <span className={styles.headerIcon} aria-hidden="true">
-            {kindIcon(loaded?.kind ?? '')}
+            {kindIcon(loaded?.kind ?? '', htmlFlavor(loaded?.kind === 'html' ? loaded.content : null))}
           </span>
         )}
         <span className={styles.titleWrap}>
-          <Body1Strong className={styles.title} title={loaded ? `${loaded.title} · ${kindLabel(loaded.kind, loaded.language)}` : undefined}>
+          <Body1Strong className={styles.title} title={loaded ? `${loaded.title} · ${kindLabel(loaded.kind, loaded.language, htmlFlavor(loaded.kind === 'html' ? loaded.content : null))}` : undefined}>
             {loaded ? loaded.title : 'Artifact'}
           </Body1Strong>
           {loaded && latest > 1 && (

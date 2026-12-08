@@ -81,3 +81,4 @@ export * from './lib/line-diff';
 
 // ── Study ───────────────────────────────────────────────────────────────────
 export * from './study';
+export { toolWords, SHOWN_ELSEWHERE, type ToolIcon } from './components/toolWords';
