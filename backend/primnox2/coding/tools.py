@@ -804,6 +804,10 @@ def project_instructions_all(folder: Path) -> list[tuple[str, str]]:
     root = folder.resolve()
     out: list[tuple[str, str]] = []
     seen: set = set()
+    # The person's own notes, for every project (Claude Code's ~/.claude/CLAUDE.md).
+    mine = user_memory_file()
+    if mine is not None and mine.is_file() and (text := _read_md(mine)):
+        out.append((USER_MEMORY_NAME, text))
     for name in INSTRUCTION_FILES:
         path = root / name
         if path.is_file():
@@ -831,17 +835,66 @@ def project_instructions_all(folder: Path) -> list[tuple[str, str]]:
     return out
 
 
-def remember(folder: Path, text: str) -> str:
+USER_MEMORY_NAME = "your PRIMNOX.md (every project)"
+MAX_MEMORY_FILE_CHARS = 200_000
+
+
+def user_memory_file() -> "Path | None":
+    """The person's own instructions for every project, in the app's data."""
+    try:
+        from .. import paths as _paths
+        return _paths.root() / "PRIMNOX.md"
+    except RuntimeError:
+        return None
+
+
+def memory_path(folder: Path, scope: str = "project") -> Path:
+    """The file "#" and the memory editor write: the person's own file, or
+    the project's main instructions file (the one Primnox reads, else a new
+    PRIMNOX.md)."""
+    if scope == "user":
+        path = user_memory_file()
+        if path is None:
+            raise ValueError("Primnox's data folder is not set up.")
+        return path
+    if scope != "project":
+        raise ValueError(f"Unknown memory {scope!r}: use project or user.")
+    root = folder.resolve()
+    return root / next((n for n in INSTRUCTION_FILES if (root / n).is_file()), "PRIMNOX.md")
+
+
+def read_memory(folder: Path, scope: str = "project") -> dict:
+    path = memory_path(folder, scope)
+    text = path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
+    name = USER_MEMORY_NAME if scope == "user" else _rel(folder.resolve(), path)
+    return {"scope": scope, "file": name, "path": str(path), "exists": path.is_file(), "text": text}
+
+
+def write_memory(folder: Path, text: str, scope: str = "project") -> dict:
+    """Replace the whole file (the memory editor's Save)."""
+    if not isinstance(text, str):
+        raise ValueError("The text must be a string.")
+    if len(text) > MAX_MEMORY_FILE_CHARS:
+        raise ValueError("That is too long for an instructions file.")
+    path = memory_path(folder, scope)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    body = text.replace("\r\n", "\n")
+    path.write_text(body if not body or body.endswith("\n") else body + "\n", encoding="utf-8")
+    return read_memory(folder, scope)
+
+
+def remember(folder: Path, text: str, scope: str = "project") -> str:
     """Add one line to the project's main instructions file (Claude Code's "#"):
-    the file Primnox already reads, else a new PRIMNOX.md. Returns its name."""
+    the file Primnox already reads, else a new PRIMNOX.md; or, with scope
+    "user", to the person's own file for every project. Returns its name."""
     line = " ".join((text or "").split())
     if not line:
         raise ValueError("Nothing to remember.")
     if len(line) > 500:
         raise ValueError("Keep it to one short line.")
-    root = folder.resolve()
-    name = next((n for n in INSTRUCTION_FILES if (root / n).is_file()), "PRIMNOX.md")
-    path = root / name
+    path = memory_path(folder, scope)
+    name = USER_MEMORY_NAME if scope == "user" else _rel(folder.resolve(), path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     old = path.read_text(encoding="utf-8", errors="replace") if path.is_file() else "# Notes for Primnox\n"
     sep = "" if old.endswith("\n") or not old else "\n"
     entry = line if line.startswith(("- ", "* ")) else f"- {line}"

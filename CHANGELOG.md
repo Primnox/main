@@ -10,6 +10,16 @@ Code:
   `.claude/settings.json`. A deny rule always applies; an allow rule or a hook
   from a project's files waits for your approval, and waits again if the text
   changes. A hook that exits 2 blocks the call and tells the model why.
+- **MCP servers.** Code sessions connect to the servers named in a project's
+  `.mcp.json` (Claude Code's format, `${VAR}` expanded) or your own `mcp.json`
+  in Primnox's data folder: programs over stdio, or services over Streamable
+  HTTP. Their tools appear as `mcp__<server>__<tool>`, ask like any other in
+  Ask mode, and follow your rules (`mcp__github` covers a whole server). A
+  project's servers wait for your approval. A server that crashes, hangs or
+  needs a key says so instead of stopping the session.
+- **Your own `PRIMNOX.md`, for every project.** Kept in Primnox's data folder
+  and read before the project's own file. `#` can write to it, and the
+  project's file and yours can be read and saved whole.
 
 Appearance:
 

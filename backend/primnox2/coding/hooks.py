@@ -352,7 +352,9 @@ def rule_matches(rule: str, name: str, arguments: dict, folder: Path, *, strict:
     if m is None:
         return False
     tool = canonical(m.group(1))
-    if tool != canonical(name):
+    # "mcp__github" covers every tool of that MCP server, as in Claude Code.
+    if tool != canonical(name) and not (tool.startswith("mcp__") and tool.count("__") == 1
+                                        and canonical(name).startswith(tool + "__")):
         return False
     spec = m.group(2)
     if spec is None or spec.strip() in ("", "*"):

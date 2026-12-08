@@ -248,10 +248,35 @@ async def session_remember(conversation_id: str, request: Request) -> dict:
     folder = _session_folder(conversation_id)
     body = await _body(request)
     try:
-        name = await run_in_threadpool(_tools.remember, folder, str(body.get("text") or ""))
-    except ValueError as exc:
+        name = await run_in_threadpool(_tools.remember, folder, str(body.get("text") or ""),
+                                       str(body.get("scope") or "project"))
+    except (ValueError, OSError) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     return {"file": name}
+
+
+@router.get("/code/sessions/{conversation_id}/memory")
+async def session_memory(conversation_id: str, scope: str = "project") -> dict:
+    """The instructions file "#" writes to (scope=project), or the person's own
+    file for every project (scope=user), whole, for the memory editor."""
+    folder = _session_folder(conversation_id)
+    try:
+        return await run_in_threadpool(_tools.read_memory, folder, scope)
+    except (ValueError, OSError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.put("/code/sessions/{conversation_id}/memory")
+async def set_session_memory(conversation_id: str, request: Request) -> dict:
+    folder = _session_folder(conversation_id)
+    body = await _body(request)
+    if not isinstance(body.get("text"), str):
+        raise HTTPException(status_code=400, detail="Send the file's text.")
+    try:
+        return await run_in_threadpool(_tools.write_memory, folder, body["text"],
+                                       str(body.get("scope") or "project"))
+    except (ValueError, OSError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.get("/code/sessions/{conversation_id}/check")
@@ -292,6 +317,42 @@ async def revoke_session_hooks(conversation_id: str) -> dict:
     folder = _session_folder(conversation_id)
     await run_in_threadpool(hooks.revoke, folder)
     return await run_in_threadpool(hooks.summary, folder)
+
+
+@router.get("/code/sessions/{conversation_id}/mcp")
+async def session_mcp(conversation_id: str) -> dict:
+    """The session's MCP servers: each one's state and tools, and the
+    project's own servers that wait for the person's approval."""
+    from ..mcp import manager as mcp_servers
+    folder = _session_folder(conversation_id)
+    await run_in_threadpool(mcp_servers.ensure, folder, 0)
+    return await run_in_threadpool(mcp_servers.status, folder)
+
+
+@router.post("/code/sessions/{conversation_id}/mcp/trust")
+async def trust_session_mcp(conversation_id: str) -> dict:
+    """Approve the servers the project's .mcp.json names, as it is now."""
+    from ..mcp import manager as mcp_servers
+    folder = _session_folder(conversation_id)
+    await run_in_threadpool(mcp_servers.trust, folder)
+    await run_in_threadpool(mcp_servers.ensure, folder)
+    return await run_in_threadpool(mcp_servers.status, folder)
+
+
+@router.delete("/code/sessions/{conversation_id}/mcp/trust")
+async def revoke_session_mcp(conversation_id: str) -> dict:
+    from ..mcp import manager as mcp_servers
+    folder = _session_folder(conversation_id)
+    await run_in_threadpool(mcp_servers.revoke, folder)
+    return await run_in_threadpool(mcp_servers.status, folder)
+
+
+@router.post("/code/sessions/{conversation_id}/mcp/{name}/restart")
+async def restart_session_mcp(conversation_id: str, name: str) -> dict:
+    from ..mcp import manager as mcp_servers
+    folder = _session_folder(conversation_id)
+    await run_in_threadpool(mcp_servers.restart, folder, name)
+    return await run_in_threadpool(mcp_servers.status, folder)
 
 
 def _git_call(fn, *args, **kw):

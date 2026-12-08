@@ -262,6 +262,11 @@ async def _shutdown() -> None:
     torn write mid-encrypt — the plaintext is left as-is, exactly V1's own
     documented fallback for a shutdown it cannot cleanly complete.
     """
+    try:
+        from .mcp import manager as _mcp_servers
+        _mcp_servers.close_all()
+    except Exception:
+        pass
     global _loop, _push_sub_id
     scheduler.scheduler.stop()
     clean = scheduler.scheduler.join(timeout=10.0)
