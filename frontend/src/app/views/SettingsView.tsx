@@ -3,7 +3,6 @@ import {
   Badge,
   Button,
   Caption1,
-  Card,
   Link,
   SearchBox,
   Tab,
@@ -46,6 +45,7 @@ import { TuningTab } from '../settings/TuningTab';
 import { Section, useSettingsStyles } from '../settings/shared';
 import { landOnSetting, searchSettings, type SettingEntry } from '../settings/settingsIndex';
 import { useElementWidth } from '../useWidth';
+import { AREA_ORDER, toolInfo, toolRank } from '../settings/toolInfo';
 
 /* Every tab reads or writes something the backend actually has.
  *
@@ -163,6 +163,25 @@ const useStyles = makeStyles({
     borderRadius: '50%',
     boxShadow: `inset 0 0 0 1px ${tokens.colorNeutralStrokeAlpha}`,
   },
+  toolGroup: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, marginTop: tokens.spacingVerticalL },
+  toolHead: { fontSize: tokens.fontSizeBase300, color: tokens.colorNeutralForeground2 },
+  toolList: {
+    display: 'flex',
+    flexDirection: 'column',
+    borderRadius: tokens.borderRadiusXLarge,
+    border: '1px solid var(--pnx-edge, rgba(255,255,255,.07))',
+    backgroundColor: tokens.colorNeutralBackground2,
+    overflow: 'hidden',
+  },
+  toolRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalL}`,
+    ':not(:first-child)': { borderTop: '1px solid var(--pnx-edge, rgba(255,255,255,.07))' },
+  },
+  toolName: { color: tokens.colorNeutralForeground4 },
+  toolBadges: { display: 'flex', gap: tokens.spacingHorizontalXS, flex: 'none' },
   toolDescription: {
     color: tokens.colorNeutralForeground3,
     display: '-webkit-box',
@@ -330,8 +349,22 @@ export function SettingsView({
 
   const shownTools = useMemo(() => {
     const q = toolQuery.trim().toLowerCase();
-    return (tools ?? []).filter((t) => !q || t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q));
+    return (tools ?? []).filter((t) => {
+      if (!q) return true;
+      const i = toolInfo(t.name, t.description, t.group);
+      return [t.name, t.description, i.label, i.about, i.area].some((x) => x.toLowerCase().includes(q));
+    });
   }, [tools, toolQuery]);
+  const toolGroups = useMemo(() => {
+    const by = new Map<string, typeof shownTools>();
+    for (const t of shownTools) {
+      const a = toolInfo(t.name, t.description, t.group).area;
+      by.set(a, [...(by.get(a) ?? []), t]);
+    }
+    return AREA_ORDER.filter((a) => by.has(a)).map(
+      (a) => [a, [...by.get(a)!].sort((x, y) => toolRank(x.name) - toolRank(y.name) || x.name.localeCompare(y.name))] as const,
+    );
+  }, [shownTools]);
 
   const bump = () => setModelsVersion((v) => v + 1);
 
@@ -638,30 +671,45 @@ export function SettingsView({
                 )}
               </div>
               {tools === null && <GooSpinner size="small" />}
+              {tools && shownTools.length === 0 && <Caption1 className={s.sub}>No tool matches “{toolQuery.trim()}”.</Caption1>}
               <div className="pnx-stagger">
-              {shownTools.map((t) => (
-                <Card key={t.name} orientation="horizontal" className={mergeClasses(s.card, s.cardRow)}>
-                  <div className={s.cardMain}>
-                    <div className={s.titleLine}>
-                      <Text weight="semibold" className={s.mono}>
-                        {t.name}
-                      </Text>
-                      <Badge appearance="outline" size="small" color={DANGER_COLOR[t.risk ?? t.danger] ?? 'informative'}>
-                        {t.risk ?? t.danger} risk
-                      </Badge>
-                      {t.group && t.group !== 'builtin' && (
-                        <Badge appearance="tint" size="small" color={t.available ? 'brand' : 'informative'}>
-                          {t.available ? t.group : `${t.group} · not connected`}
-                        </Badge>
-                      )}
+                {toolGroups.map(([area, list]) => (
+                  <section key={area} className={styles.toolGroup} aria-label={area}>
+                    <Text weight="semibold" className={styles.toolHead}>
+                      {area}
+                    </Text>
+                    <div className={styles.toolList}>
+                      {list.map((t) => {
+                        const info = toolInfo(t.name, t.description, t.group);
+                        const risk = t.risk ?? t.danger;
+                        return (
+                          <div key={t.name} className={styles.toolRow} title={t.description}>
+                            <div className={s.cardMain}>
+                              <div className={s.titleLine}>
+                                <Text weight="semibold">{info.label}</Text>
+                                <Caption1 className={mergeClasses(s.mono, styles.toolName)}>{t.name}</Caption1>
+                              </div>
+                              <Caption1 className={styles.toolDescription}>{info.about}</Caption1>
+                              {t.risk_note && <Caption1 className={styles.toolDescription}>{t.risk_note}</Caption1>}
+                            </div>
+                            <span className={styles.toolBadges}>
+                              {t.group && t.group !== 'builtin' && !t.available && (
+                                <Badge appearance="tint" size="small" color="informative">
+                                  Not connected
+                                </Badge>
+                              )}
+                              {risk && risk !== 'low' && (
+                                <Badge appearance="outline" size="small" color={DANGER_COLOR[risk] ?? 'informative'}>
+                                  {risk.charAt(0).toUpperCase() + risk.slice(1)} risk
+                                </Badge>
+                              )}
+                            </span>
+                          </div>
+                        );
+                      })}
                     </div>
-                    <Caption1 className={styles.toolDescription} title={t.description}>
-                      {t.description}
-                    </Caption1>
-                    {t.risk_note && <Caption1>{t.risk_note}</Caption1>}
-                  </div>
-                </Card>
-              ))}
+                  </section>
+                ))}
               </div>
             </>
           )}
