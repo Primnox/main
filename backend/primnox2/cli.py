@@ -1968,7 +1968,7 @@ def cmd_memory(args: argparse.Namespace, backend: Backend, con: Console) -> int:
     return EXIT_OK
 
 
-COMMANDS = {"chat", "tui", "terminal", "ask", "status", "doctor", "sessions", "models",
+COMMANDS = {"chat", "tui", "terminal", "ask", "code", "status", "doctor", "sessions", "models",
             "usage", "memory", "tools", "help", "version"}
 
 
@@ -1995,7 +1995,7 @@ def build_parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.Argumen
     main = argparse.ArgumentParser(
         prog="primnox", parents=[common, chat],
         description="Primnox in a terminal: the same assistant, memory, tools and sandbox as the desktop app.",
-        epilog=("commands: chat (default) · ask · status · doctor · sessions [list|show|search|export|archive|delete] · "
+        epilog=("commands: chat (default) · ask · code · status · doctor · sessions [list|show|search|export|archive|delete] · "
                 "models [set NAME] · usage · memory [QUERY] · tools\n"
                 "examples:\n"
                 "  primnox                                  chat in a new conversation\n"
@@ -2040,12 +2040,95 @@ def build_parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.Argumen
     p = argparse.ArgumentParser(prog="primnox ask", parents=[common, chat])
     p.add_argument("words", nargs="+")
     subs["ask"] = p
+    p = argparse.ArgumentParser(
+        prog="primnox code", parents=[common, chat],
+        description="A Code session in a project folder: interactive, or one prompt and exit (headless).",
+        epilog=("examples:\n"
+                "  primnox code \"fix the failing test\" --mode edits -y      headless, edits and commands allowed\n"
+                "  primnox code -d C:\\src\\app --mode plan \"how is auth done?\"\n"
+                "  primnox code -c \"now add a test for it\"                   continue the folder's latest session\n"
+                "  primnox code \"run the tests, fix what fails\" --every 15m --until \"ALL PASS\" --times 8\n"
+                "approvals: with no terminal to ask, edits and commands are refused unless -y (--yes) is given;\n"
+                "the project's own permission rules and hooks apply either way.\n"
+                "exit codes: 0 completed · 1 failed · 2 usage · 3 backend not running · 130 cancelled"),
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("words", nargs="*")
+    p.add_argument("-d", "--dir", metavar="FOLDER", help="the project folder (default: the current folder)")
+    p.add_argument("--mode", choices=["ask", "edits", "plan"], default=None,
+                   help="ask (default): approve every edit · edits: edits apply · plan: read only")
+    p.add_argument("--every", metavar="INTERVAL", help="repeat the prompt, e.g. 10m, until --until or --times")
+    p.add_argument("--until", metavar="TEXT", help="with --every: stop once a reply contains TEXT")
+    p.add_argument("--times", type=int, metavar="N", help="with --every: at most N runs")
+    subs["code"] = p
     return main, subs
+
+
+def _code_session(cli: "Cli", backend: "Backend", args: argparse.Namespace) -> dict:
+    """The Code session `primnox code` works in: the folder's latest one with
+    --continue, a named one with --session, else a new one."""
+    folder = str(Path(args.dir or os.getcwd()).expanduser().resolve())
+    listed = backend.get("/code/sessions").get("sessions") or []
+    if args.session:
+        ref = args.session.strip()
+        hit = [s for s in listed if s["id"] == ref or s["id"].startswith(ref)
+               or (s.get("title") or "").lower() == ref.lower()]
+        if not hit:
+            raise LookupError(f"no Code session matches {ref!r}")
+        conv = hit[0]
+    elif args.cont:
+        mine = [s for s in listed if _same_folder(s.get("folder"), folder)]
+        conv = mine[0] if mine else backend.post("/code/sessions", {"folder": folder, "mode": args.mode or "ask"})
+    else:
+        conv = backend.post("/code/sessions", {"folder": folder, "mode": args.mode or "ask"})
+    if args.mode and conv.get("mode") != args.mode:
+        backend.patch(f"/code/sessions/{conv['id']}", {"mode": args.mode})
+    return conv
+
+
+def _same_folder(a: str | None, b: str) -> bool:
+    if not a:
+        return False
+    norm = (lambda p: os.path.normcase(os.path.normpath(p)))
+    return norm(a) == norm(b)
+
+
+def _parse_every(text: str) -> int:
+    m = re.findall(r"(\d+)\s*([smhd])", (text or "").lower())
+    secs = sum(int(n) * {"s": 1, "m": 60, "h": 3600, "d": 86400}[u] for n, u in m)
+    if not m or secs < 1:
+        raise LookupError(f"couldn't read --every {text!r}: use e.g. 30s, 10m, 1h30m")
+    return secs
+
+
+def code_loop(cli: "Cli", text: str, every: int, until: str | None, times: int | None) -> int:
+    """--every: send the prompt, wait, again, until a reply says `until` or
+    `times` runs are done. Exits with the last run's code."""
+    n = 0
+    code = EXIT_OK
+    while True:
+        n += 1
+        if not cli.args.json:
+            cli.term.err.print(f"[dim]run {n}{f' of {times}' if times else ''}[/]")
+        r = cli.send(text)
+        if r is None:
+            return EXIT_FAIL
+        code = {"completed": EXIT_OK, "cancelled": EXIT_CANCELLED}.get(r.status, EXIT_FAIL)
+        if cli.args.json:
+            print(json.dumps({"run": n, "ok": r.status == "completed", "status": r.status,
+                              "turn_id": r.turn_id, "text": r.text}, ensure_ascii=False))
+        if code == EXIT_CANCELLED:
+            return code
+        if until and until.lower() in (r.text or "").lower():
+            return code
+        if times and n >= times:
+            return code
+        time.sleep(every)
 
 
 def _first_word(argv: list[str]) -> int | None:
     """Index of the first token that is not an option (or an option's value)."""
-    takes_value = {"--url", "-s", "--session", "-m", "--message", "--model", "--history-limit", "--save-dir"}
+    takes_value = {"--url", "-s", "--session", "-m", "--message", "--model", "--history-limit", "--save-dir",
+                   "-d", "--dir", "--mode", "--every", "--until", "--times"}
     i = 0
     while i < len(argv):
         tok = argv[i]
@@ -2102,9 +2185,12 @@ def main(argv: list[str] | None = None) -> int:
         if not hasattr(args, name):
             setattr(args, name, default)
 
-    words = " ".join(args.words) if command in (None, "ask") else ""
+    for name, default in (("dir", None), ("mode", None), ("every", None), ("until", None), ("times", None)):
+        if not hasattr(args, name):
+            setattr(args, name, default)
+    words = " ".join(args.words) if command in (None, "ask", "code") else ""
     piped = ""
-    if command in (None, "ask") and _stdin_has_input():
+    if command in (None, "ask", "code") and _stdin_has_input():
         piped = sys.stdin.read()
         # The prompts that follow need a keyboard, and this stdin was a pipe.
         try:
@@ -2112,7 +2198,7 @@ def main(argv: list[str] | None = None) -> int:
         except OSError:
             pass
     text = "\n\n".join(s for s in (words.strip(), piped.strip()) if s)
-    one = command == "ask" or (command is None and bool(text) and not args.list)
+    one = command == "ask" or (command in (None, "code") and bool(text) and not args.list)
     term = Term(color=not args.no_color, oneshot=one or args.json)
     term.json = bool(args.json)
     con = term.err if (one or args.json) else term.out
@@ -2158,6 +2244,29 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 term.out.print("[dim]no conversations yet[/]")
             return EXIT_OK
+
+        if command == "code":
+            if (args.until or args.times) and not args.every:
+                con.print("[red]--until and --times go with --every[/]")
+                return EXIT_USAGE
+            every = _parse_every(args.every) if args.every else None
+            conv = _code_session(cli, backend, args)
+            cli.connect()
+            try:
+                cli.open(conv)
+                if not args.json:
+                    con.print(f"[dim]Code session in {escape(conv.get('folder') or '')} · "
+                              f"{escape(args.mode or conv.get('mode') or 'ask')} mode[/]")
+                if text:
+                    if every:
+                        return code_loop(cli, text, every, args.until, args.times)
+                    return oneshot(cli, text)
+                if not term.tty_in:
+                    con.print("[red]pass a prompt to run headless; the interactive session needs a terminal[/]")
+                    return EXIT_USAGE
+                return repl(cli)
+            finally:
+                cli.close()
 
         cli.connect()
         try:

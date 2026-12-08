@@ -319,6 +319,49 @@ async def revoke_session_hooks(conversation_id: str) -> dict:
     return await run_in_threadpool(hooks.summary, folder)
 
 
+@router.get("/code/sessions/{conversation_id}/schedules")
+async def session_schedules(conversation_id: str) -> dict:
+    from . import schedules
+    _session_folder(conversation_id)
+    return {"schedules": await run_in_threadpool(schedules.list_for, conversation_id)}
+
+
+@router.post("/code/sessions/{conversation_id}/schedules")
+async def create_session_schedule(conversation_id: str, request: Request) -> dict:
+    """{prompt, every: "10m"} or {prompt, watch: "src/**"}, with optional
+    until (words that end it) and times. The app's /loop."""
+    from . import schedules
+    _session_folder(conversation_id)
+    body = await _body(request)
+    try:
+        return await run_in_threadpool(lambda: schedules.create(
+            conversation_id, str(body.get("prompt") or ""), every=body.get("every"), watch=body.get("watch"),
+            until=body.get("until"), times=body.get("times"), start_now=bool(body.get("start_now"))))
+    except schedules.ScheduleError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.patch("/code/schedules/{task_id}")
+async def update_schedule(task_id: str, request: Request) -> dict:
+    from . import schedules
+    body = await _body(request)
+    try:
+        if body.get("run_now"):
+            return await run_in_threadpool(schedules.run_now, task_id)
+        return await run_in_threadpool(lambda: schedules.update(
+            task_id, enabled=body.get("enabled") if "enabled" in body else None))
+    except schedules.ScheduleError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.delete("/code/schedules/{task_id}")
+async def delete_schedule(task_id: str) -> dict:
+    from . import schedules
+    if not await run_in_threadpool(schedules.delete, task_id):
+        raise HTTPException(status_code=404, detail="There's no such schedule.")
+    return {"ok": True}
+
+
 @router.get("/code/sessions/{conversation_id}/agents")
 async def session_agents(conversation_id: str) -> dict:
     """The named agents this project's sessions can hand a task to."""

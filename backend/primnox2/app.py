@@ -245,6 +245,14 @@ async def _startup() -> None:
         threading.Thread(target=computer_cursor.clear_leftover, name="primnox2-cursor-clear",
                          daemon=True).start()
 
+    # Code sessions' schedules and watchers (coding/schedules.py): one that
+    # came due while Primnox was closed runs once, now.
+    try:
+        from .coding import schedules as _code_schedules
+        _code_schedules.ensure_running()
+    except Exception as exc:
+        print(f"[boot] schedules not started: {exc}")
+
     print(f"[boot] Primnox V2 ({CRS_VERSION}) on 127.0.0.1:4109 · db={APPDATA / 'primnox.db'}")
 
 
@@ -265,6 +273,11 @@ async def _shutdown() -> None:
     try:
         from .mcp import manager as _mcp_servers
         _mcp_servers.close_all()
+    except Exception:
+        pass
+    try:
+        from .coding import schedules as _code_schedules
+        _code_schedules.stop()
     except Exception:
         pass
     global _loop, _push_sub_id

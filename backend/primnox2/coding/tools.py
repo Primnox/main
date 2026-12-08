@@ -651,6 +651,40 @@ _spec(name="code_stop",
       handler=_stop, danger=LOW)
 
 
+@_guard
+def _schedule(args: dict, ctx: ToolContext) -> dict:
+    """Repeat a prompt in this session, or run it when files change (schedules.py)."""
+    from . import schedules
+    _root(ctx)
+    try:
+        task = schedules.create(ctx.conversation_id, str(args.get("prompt") or ""),
+                                every=args.get("every"), watch=args.get("watch"),
+                                until=args.get("until"), times=args.get("times"))
+    except schedules.ScheduleError as exc:
+        raise Refused(str(exc))
+    when = (f"every {args.get('every')}" if task["kind"] == "every" else f"when {task['watch']} changes")
+    stop = " and ".join(x for x in (f"until a reply says “{task['until']}”" if task["until"] else "",
+                                    f"at most {task['times_left']} times" if task["times_left"] else "") if x)
+    msg = (f"Scheduled: “{task['prompt'][:80]}” {when}{' ' + stop if stop else ''}, while Primnox is open. "
+           "The user can stop it from the session's schedules.")
+    return _result("success", msg, msg, schedule=task["id"])
+
+
+_spec(name="code_schedule",
+      description="Run a prompt again later in this session: every so often (every: \"10m\", \"2h\"), or when "
+                  "files in the project change (watch: a glob like \"src/**\"). Use it only when the user asks "
+                  "for something to repeat or to react to changes (\"keep running the tests every 15 minutes "
+                  "until they pass\"). until stops it when a reply contains those words; times caps the runs.",
+      parameters={"prompt": {"type": "string", "required": True, "description": "What to do each time"},
+                  "every": {"type": "string", "description": "Interval, e.g. 10m or 1h (at least 1m)"},
+                  "watch": {"type": "string", "description": "Files to watch instead, a glob inside the project"},
+                  "until": {"type": "string", "description": "Stop once a reply contains these words"},
+                  "times": {"type": "integer", "description": "Stop after this many runs"}},
+      handler=_schedule, danger=MEDIUM,
+      prompt=lambda a: (f"Repeat “{str(a.get('prompt') or '')[:120]}” "
+                        + (f"every {a.get('every')}" if a.get("every") else f"when {a.get('watch')} changes")))
+
+
 # ── The built-in browser ─────────────────────────────────────────────────────
 MAX_PAGE_TEXT = 4000
 

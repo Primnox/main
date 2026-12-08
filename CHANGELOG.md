@@ -29,6 +29,17 @@ Code:
   commits into the main folder's branch (refused with uncommitted work on
   either side; on a conflict nothing changes and the files are named), and
   remove the worktree, keeping unmerged branches unless told otherwise.
+- **Schedules and watchers.** A Code session can repeat a prompt every so often
+  ("run the tests every 15 minutes until they pass") or run it when files
+  change (`src/**`), while Primnox is open: asked for in words (the model's
+  `code_schedule`) or set from the session. A run never interrupts a busy
+  session, waits for the last one to finish, and catches up once after
+  Primnox was closed. `until` and `times` end it.
+- **`primnox code`, headless.** `primnox code "fix the failing test" --mode
+  edits -y` runs one prompt in a Code session for the current folder (or
+  `-d`), prints the answer and exits with the turn's code; `-c` continues the
+  folder's latest session; `--every 10m --until "ALL PASS" --times 8` loops.
+  With no terminal to ask, edits and commands are refused unless `-y`.
 
 Appearance:
 
