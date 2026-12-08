@@ -508,6 +508,109 @@ def add_worktree(folder: Path, name: str) -> Path:
     return target
 
 
+def _worktrees(folder: Path) -> list[dict]:
+    """`git worktree list --porcelain`, as rows: path, branch (short), and
+    whether it is the main one (always the first)."""
+    out = _run_git(folder, "worktree", "list", "--porcelain")
+    rows: list[dict] = []
+    cur: dict = {}
+    for line in out.splitlines() + [""]:
+        if not line.strip():
+            if cur:
+                rows.append(cur)
+            cur = {}
+            continue
+        key, _, value = line.partition(" ")
+        if key == "worktree":
+            cur = {"path": value, "branch": None, "main": not rows}
+        elif key == "branch":
+            cur["branch"] = value.removeprefix("refs/heads/")
+    return rows
+
+
+def _same(a: str | Path, b: str | Path) -> bool:
+    try:
+        return Path(a).resolve() == Path(b).resolve()
+    except OSError:
+        return False
+
+
+def worktree_info(folder: Path) -> dict | None:
+    """For a session working in a worktree Primnox made: its branch, the main
+    folder and the branch checked out there, and how far each has moved.
+    None for any other folder."""
+    try:
+        rows = _worktrees(folder)
+        top = _run_git(folder, "rev-parse", "--show-toplevel").strip()
+    except GitError:
+        return None
+    me = next((r for r in rows if _same(r["path"], top)), None)
+    if me is None or me["main"] or not (me.get("branch") or "").startswith("primnox/"):
+        return None
+    main = rows[0]
+    info = {"branch": me["branch"], "folder": me["path"], "main_folder": main["path"],
+            "main_branch": main.get("branch"), "ahead": 0, "behind": 0,
+            "dirty": bool(_run_git(folder, "status", "--porcelain").strip())}
+    if main.get("branch"):
+        counts = _run_git(folder, "rev-list", "--left-right", "--count",
+                          f"{main['branch']}...{me['branch']}").split()
+        if len(counts) == 2:
+            info["behind"], info["ahead"] = int(counts[0]), int(counts[1])
+    return info
+
+
+def merge_worktree(folder: Path) -> dict:
+    """Bring a worktree session's commits into the branch checked out in the
+    main folder. Nothing is left half-done: with uncommitted changes on either
+    side it refuses, and on a conflict it backs the merge out and names the
+    files, so the person (or the session) can resolve them on the branch."""
+    info = worktree_info(folder)
+    if info is None:
+        raise GitError("This session isn't working in a worktree Primnox made.")
+    if info["dirty"]:
+        raise GitError("This worktree has changes that aren't committed yet. Commit them first.")
+    if not info["main_branch"]:
+        raise GitError("The main folder has no branch checked out to merge into.")
+    if info["ahead"] == 0:
+        return {"ok": True, "merged": False, "output": "Nothing to merge: the worktree has no new commits.",
+                **info}
+    main = Path(info["main_folder"])
+    if _run_git(main, "status", "--porcelain", "--untracked-files=no").strip():
+        raise GitError(f"The main folder ({main}) has uncommitted changes. Commit or stash them first, "
+                       "so the merge can't mix with them.")
+    try:
+        out = _run_git(main, "merge", "--no-ff", "--no-edit", info["branch"], timeout=120)
+    except GitError as exc:
+        conflicts = [ln for ln in _git(main, "diff", "--name-only", "--diff-filter=U").stdout.splitlines()
+                     if ln.strip()]
+        _git(main, "merge", "--abort")
+        if conflicts:
+            raise GitError("The merge conflicts in " + ", ".join(conflicts[:20])
+                           + f". Nothing was changed. Merge {info['main_branch']} into this worktree, "
+                           "resolve them here, commit, then merge back.") from exc
+        raise
+    return {"ok": True, "merged": True, "output": out.strip(), **worktree_info(folder)}
+
+
+def remove_worktree(folder: Path, delete_branch: bool = False, force: bool = False) -> dict:
+    """Remove a worktree Primnox made (and its branch, when asked). Refuses
+    to throw away uncommitted work, or unmerged commits when deleting the
+    branch, unless `force`."""
+    info = worktree_info(folder)
+    if info is None:
+        raise GitError("This session isn't working in a worktree Primnox made.")
+    if info["dirty"] and not force:
+        raise GitError("This worktree has uncommitted changes. Commit them, or remove it anyway.")
+    if delete_branch and info["ahead"] and not force:
+        raise GitError(f"{info['branch']} has {info['ahead']} commit(s) that aren't merged. Merge them "
+                       "first, keep the branch, or remove it anyway.")
+    main = Path(info["main_folder"])
+    _run_git(main, "worktree", "remove", *(["--force"] if force else []), info["folder"], timeout=60)
+    if delete_branch:
+        _run_git(main, "branch", "-D" if force else "-d", info["branch"])
+    return {"ok": True, "removed": info["folder"], "branch_deleted": delete_branch, "main_folder": str(main)}
+
+
 # ── The terminal: a command the person runs themselves ──────────────────────
 TERMINAL_TIMEOUT_S = 120
 MAX_TERMINAL_CHARS = 60_000

@@ -319,6 +319,45 @@ async def revoke_session_hooks(conversation_id: str) -> dict:
     return await run_in_threadpool(hooks.summary, folder)
 
 
+@router.get("/code/sessions/{conversation_id}/agents")
+async def session_agents(conversation_id: str) -> dict:
+    """The named agents this project's sessions can hand a task to."""
+    from . import agents
+    folder = _session_folder(conversation_id)
+    found = await run_in_threadpool(agents.load_agents, folder)
+    return {"agents": [{"name": a.name, "description": a.description, "tools": list(a.tools),
+                        "acts": a.acts, "source": a.source, "unknown_tools": a.unknown_tools}
+                       for a in found.values()],
+            "folders": list(agents.AGENT_DIRS)}
+
+
+@router.get("/code/sessions/{conversation_id}/worktree")
+async def session_worktree(conversation_id: str) -> dict:
+    """For a session in a worktree: its branch, the main folder, how far apart."""
+    folder = _session_folder(conversation_id)
+    return {"worktree": await run_in_threadpool(project.worktree_info, folder)}
+
+
+@router.post("/code/sessions/{conversation_id}/worktree/merge")
+async def merge_session_worktree(conversation_id: str) -> dict:
+    folder = _session_folder(conversation_id)
+    return await run_in_threadpool(_git_call, project.merge_worktree, folder)
+
+
+@router.delete("/code/sessions/{conversation_id}/worktree")
+async def remove_session_worktree(conversation_id: str, delete_branch: bool = False, force: bool = False) -> dict:
+    """Remove the worktree (and its branch, when asked). The session is
+    archived with it: its folder no longer exists."""
+    folder = _session_folder(conversation_id)
+    out = await run_in_threadpool(_git_call, project.remove_worktree, folder, delete_branch, force)
+    try:
+        from ..chat import turns
+        turns.archive_conversation(conversation_id)
+    except Exception:
+        pass
+    return out
+
+
 @router.get("/code/sessions/{conversation_id}/mcp")
 async def session_mcp(conversation_id: str) -> dict:
     """The session's MCP servers: each one's state and tools, and the

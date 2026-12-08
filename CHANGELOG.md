@@ -20,6 +20,15 @@ Code:
 - **Your own `PRIMNOX.md`, for every project.** Kept in Primnox's data folder
   and read before the project's own file. `#` can write to it, and the
   project's file and yours can be read and saved whole.
+- **Named agents.** `.primnox/agents/*.md` or `.claude/agents/*.md` (Claude
+  Code's format: name, description, tools, then instructions), and your own in
+  Primnox's data folder. The session hands one a task with `code_agent`. An
+  agent with no tools line only looks; one given edits, commands or MCP tools
+  goes through the same rules, hooks, plan mode and approval as the session.
+- **Worktree sessions merge back.** A session in a worktree can merge its
+  commits into the main folder's branch (refused with uncommitted work on
+  either side; on a conflict nothing changes and the files are named), and
+  remove the worktree, keeping unmerged branches unless told otherwise.
 
 Appearance:
 

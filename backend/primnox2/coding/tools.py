@@ -511,15 +511,31 @@ def _agent(args: dict, ctx: ToolContext) -> dict:
     """Helpers that look through the project and report back (agents.py)."""
     from . import agents
     root = _root(ctx)
-    tasks = args.get("tasks")
-    if isinstance(tasks, str):
-        tasks = [tasks]
-    tasks = [str(t) for t in (tasks or []) if str(t).strip()]
+    raw = args.get("tasks")
+    if isinstance(raw, (str, dict)):
+        raw = [raw]
+    named = agents.load_agents(root)
+    tasks: list[str] = []
+    chosen: list = []
+    for item in raw or []:
+        if isinstance(item, dict):
+            text = str(item.get("task") or item.get("prompt") or "").strip()
+            who = str(item.get("agent") or "").strip().lower()
+        else:
+            text, who = str(item).strip(), ""
+        if not text:
+            continue
+        if who and who not in named:
+            have = ", ".join(sorted(named)) or "none"
+            raise Refused(f"There is no agent called {who!r} in this project (it has: {have}). "
+                          "Leave agent out for a plain helper.")
+        tasks.append(text)
+        chosen.append(named.get(who) if who else None)
     if not tasks:
         raise Refused("Give tasks: one to three self-contained questions about the project.")
     if len(tasks) > agents.MAX_TASKS:
         raise Refused(f"At most {agents.MAX_TASKS} helpers at once; group the questions.")
-    found = agents.run(tasks, str(root), ctx)
+    found = agents.run(tasks, str(root), ctx, chosen)
     n = len(found)
     return _result("success", f"{n} helper{'s' if n > 1 else ''} reported back", agents.as_text(found),
                    helpers=[{"task": t, "report": r} for t, r in found])
@@ -611,7 +627,9 @@ _spec(name="code_agent",
                   "just read it. Helpers only look: they cannot change files or run commands. Each "
                   "question must make sense alone, since helpers do not see this conversation.",
       parameters={"tasks": {"type": "array", "required": True,
-                            "description": "One to three questions, each complete on its own"}},
+                            "description": "One to three questions, each complete on its own. To hand one "
+                                           "to a named agent of this project, give {\"agent\": name, "
+                                           "\"task\": question} instead of a string"}},
       handler=_agent, danger=LOW)
 
 _spec(name="code_check",
@@ -939,6 +957,14 @@ def prompt_block(folder: Path, mode: "str | None" = None) -> str:
     check_line = (f"- The user set this project's check: `{check}`. It runs by itself when you finish "
                   "after changing files, and you fix what it reports; run it earlier with code_check.\n"
                   if check else "")
+    try:
+        from . import agents as _agents
+        named = _agents.load_agents(folder)
+    except Exception:  # pragma: no cover
+        named = {}
+    agent_lines = ("- Named agents you can hand a task to with code_agent ({\"agent\": name, \"task\": …}):\n"
+                   + "".join(f"    {a.name}: {a.description}" + (" (can change files or run commands)" if a.acts else "")
+                             + "\n" for a in list(named.values())[:20])) if named else ""
     extra = (f"\n\nThe project's own instructions, from {found[0]}. Follow them:\n"
              f"<project-instructions>\n{found[1]}\n</project-instructions>") if found else ""
     return (
@@ -972,7 +998,7 @@ def prompt_block(folder: Path, mode: "str | None" = None) -> str:
         "foreground (they never end). Stop them with code_stop when you are done with them.\n"
         "- Give every code_run a description: a few plain words on what it does (\"Run the "
         "parser tests\"), shown to the user while it runs.\n"
-        + check_line +
+        + check_line + agent_lines +
         "- When you are done, say briefly what you changed and what you ran, with the result. "
         "Do not paste whole files back."
     ) + _mode_block(mode) + extra

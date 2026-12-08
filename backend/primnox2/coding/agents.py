@@ -9,26 +9,162 @@ its own context stays on the task.
 Helpers can only look: code_list, code_search, code_read. They cannot change
 files, run commands or ask the user. Each step they take shows as a line in
 the code_agent step, so the person sees what they are doing.
+
+Named agents (Claude Code's subagents) are a project's own helpers, one
+Markdown file each, with a description, the tools it may use, and its
+instructions as the body:
+
+    .primnox/agents/reviewer.md   or   .claude/agents/reviewer.md
+    ---
+    name: reviewer
+    description: Reviews a change for bugs and missing tests
+    tools: Read, Grep, Glob, Bash
+    ---
+    You review code. Report each problem with file:line ...
+
+and the person's own, for every project, in <app data>/agents/. A named agent
+with no tools line only looks. Tools beyond looking (edits, commands, the
+browser, MCP tools) go through the same rules, hooks and approval as the
+session's own calls, and plan mode still refuses edits.
 """
 from __future__ import annotations
 
 import contextvars
+import re
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
 
 from ..kernel.events import bus
 from ..models import gateway
 from ..tools.registry import ToolContext, get
 
 TOOLS = ("code_list", "code_search", "code_read")
+# What a named agent may be given beyond looking. Each goes through
+# tools/runtime.execute: rules, hooks, plan mode and the approval card.
+ACTING = ("code_edit", "code_write", "code_run", "code_browser")
 MAX_TASKS = 3
 MAX_STEPS = 10
+MAX_STEPS_ACTING = 20
+MAX_AGENTS = 50
+AGENT_DIRS = (".primnox/agents", ".claude/agents")
 MAX_RESULT_CHARS = 8000      # one tool result, as the helper reads it
 MAX_REPORT_CHARS = 5000      # one helper's report, as the session's model reads it
 
 
-def _tool_doc() -> str:
+@dataclass
+class Agent:
+    name: str
+    description: str
+    tools: tuple[str, ...] = TOOLS
+    prompt: str = ""
+    source: str = ""
+    unknown_tools: list[str] = field(default_factory=list)
+
+    @property
+    def acts(self) -> bool:
+        return any(t not in TOOLS for t in self.tools)
+
+
+def _front_matter(text: str) -> tuple[dict, str]:
+    """A small YAML subset: `key: value`, `key: [a, b]` and `key:` followed by
+    `- item` lines. Enough for an agent file; anything else is ignored."""
+    if not text.startswith("---"):
+        return {}, text
+    end = text.find("\n---", 3)
+    if end < 0:
+        return {}, text
+    head, body = text[3:end], text[end + 4:].lstrip("\n")
+    meta: dict = {}
+    key = None
+    block: set[str] = set()
+    for raw in head.splitlines():
+        line = raw.rstrip()
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        item = re.match(r"^\s*-\s*(.+)$", line)
+        if item:
+            # Only under a key that opened a block list (`tools:` then `- Read`).
+            if key and isinstance(meta.get(key), list) and key in block:
+                meta[key].append(item.group(1).strip().strip("\"'"))
+            continue
+        m = re.match(r"^([A-Za-z_][\w-]*)\s*:\s*(.*)$", line)
+        if not m:
+            key = None
+            continue
+        key, value = m.group(1).lower(), m.group(2).strip()
+        if not value:
+            block.add(key)
+        if value.startswith("[") and value.endswith("]"):
+            meta[key] = [v.strip().strip("\"'") for v in value[1:-1].split(",") if v.strip()]
+        elif value:
+            meta[key] = value.strip("\"'")
+        else:
+            meta[key] = []
+    return meta, body
+
+
+def _agent_tools(raw) -> tuple[tuple[str, ...], list[str]]:
+    from . import hooks
+    if raw in (None, "", []):
+        return TOOLS, []
+    names = raw if isinstance(raw, list) else re.split(r"[,\s]+", str(raw))
+    out: list[str] = []
+    unknown: list[str] = []
+    for n in names:
+        n = n.strip()
+        if not n:
+            continue
+        tool = hooks.canonical(n)
+        if tool in TOOLS or tool in ACTING or tool.startswith("mcp__"):
+            if tool not in out:
+                out.append(tool)
+        else:
+            unknown.append(n)
+    return tuple(out) or TOOLS, unknown
+
+
+def _user_agents_dir() -> Path | None:
+    try:
+        from .. import paths
+        return paths.root() / "agents"
+    except RuntimeError:
+        return None
+
+
+def load_agents(folder: Path | str | None) -> dict[str, Agent]:
+    """The named agents a session can use: the person's own, then the
+    project's (which win on a shared name)."""
+    dirs: list[tuple[Path, str]] = []
+    mine = _user_agents_dir()
+    if mine is not None:
+        dirs.append((mine, "your agents"))
+    if folder is not None:
+        dirs += [(Path(folder) / d, d) for d in AGENT_DIRS]
+    found: dict[str, Agent] = {}
+    for base, label in dirs:
+        if not base.is_dir():
+            continue
+        for path in sorted(base.glob("*.md"))[:MAX_AGENTS]:
+            try:
+                text = path.read_text(encoding="utf-8-sig", errors="replace")
+            except OSError:
+                continue
+            meta, body = _front_matter(text)
+            name = re.sub(r"[^a-z0-9_-]+", "-", str(meta.get("name") or path.stem).strip().lower()).strip("-")
+            if not name:
+                continue
+            tools, unknown = _agent_tools(meta.get("tools"))
+            desc = " ".join(str(meta.get("description") or "").split())[:300]
+            found[name] = Agent(name=name, description=desc or f"The {name} agent", tools=tools,
+                                prompt=body.strip()[:20_000], source=f"{label}/{path.name}",
+                                unknown_tools=unknown)
+    return found
+
+
+def _tool_doc(tools: tuple[str, ...] = TOOLS) -> str:
     lines = []
-    for name in TOOLS:
+    for name in tools:
         spec = get(name)
         if spec is None:
             continue
@@ -38,8 +174,23 @@ def _tool_doc() -> str:
     return "\n".join(lines)
 
 
-def _system(folder: str, task_no: int, total: int) -> str:
+def _system(folder: str, task_no: int, total: int, agent: "Agent | None" = None) -> str:
     others = f" You are helper {task_no} of {total}; the others have their own questions." if total > 1 else ""
+    if agent is not None:
+        steps = MAX_STEPS_ACTING if agent.acts else MAX_STEPS
+        can = ("You can look, and also use the other tools listed below; the user may be asked to "
+               "approve some calls, and a refused call is final." if agent.acts else "You can only look.")
+        return (
+            f"You are \"{agent.name}\", a helper working on a code project for another assistant, who is "
+            f"busy with the user's task.{others} The project folder is:\n  {folder}\n\n"
+            f"{can} Call one tool per reply, written exactly like this:\n"
+            '<tool name="code_search">{"pattern": "def login"}</tool>\n\n'
+            f"Your tools:\n{_tool_doc(agent.tools)}\n\n"
+            f"- At most {steps} tool calls. When you are done, reply with no tool call: that reply is "
+            "your report, answer first, then evidence as file:line references, and what you changed if "
+            "you changed anything. Under 400 words.\n\n"
+            f"Your instructions:\n{agent.prompt or agent.description}"
+        )
     return (
         "You are a helper looking through a code project for another assistant, who is busy "
         f"with the user's task.{others} The project folder is:\n  {folder}\n\n"
@@ -76,13 +227,29 @@ def _step_line(name: str, args: dict) -> str:
     return name
 
 
-def _run_tool(name: str, args: dict, ctx: ToolContext) -> str:
+def _run_tool(name: str, args: dict, ctx: ToolContext, allowed: tuple[str, ...] = TOOLS) -> str:
     spec = get(name)
-    if name not in TOOLS or spec is None:
-        return f"[tool {name}] not available: a helper can only use {', '.join(TOOLS)}."
+    if name not in allowed or spec is None:
+        return f"[tool {name}] not available: a helper can only use {', '.join(allowed)}."
     errors = spec.validate(args)
     if errors:
         return f"[tool {name}] invalid arguments: " + "; ".join(errors)
+    if name not in TOOLS:
+        # Acting: the whole pipeline, as if the session itself had called it.
+        from ..tools import runtime
+        res = runtime.execute(name, args, ctx)
+        out = str(res.get("output") or "")
+        if len(out) > MAX_RESULT_CHARS:
+            out = out[:MAX_RESULT_CHARS] + "\n… cut"
+        return f"[tool {name}] {res.get('status', 'success')}: {res.get('summary', '')}\n{out}"
+    # Looking: the project's deny rules and PreToolUse hooks still apply.
+    from . import hooks, sessions
+    try:
+        gate = hooks.before_tool(name, args, sessions.folder_for(ctx.conversation_id), ctx.conversation_id)
+    except Exception:                                               # noqa: BLE001
+        gate = hooks.Gate()
+    if gate.refusal:
+        return f"[tool {name}] error: {gate.refusal}"
     try:
         res = spec.handler(args, ctx)
     except Exception as exc:                                        # noqa: BLE001
@@ -93,19 +260,21 @@ def _run_tool(name: str, args: dict, ctx: ToolContext) -> str:
     return f"[tool {name}] {res.get('status', 'success')}: {res.get('summary', '')}\n{out}"
 
 
-def _one(task: str, folder: str, ctx: ToolContext, no: int, total: int) -> str:
+def _one(task: str, folder: str, ctx: ToolContext, no: int, total: int, agent: "Agent | None" = None) -> str:
     from ..tools import runtime
 
-    tag = f"[{no}] " if total > 1 else ""
-    messages = [{"role": "system", "content": _system(folder, no, total)},
+    tag = f"[{no}{' ' + agent.name if agent else ''}] " if total > 1 else (f"[{agent.name}] " if agent else "")
+    allowed = agent.tools if agent else TOOLS
+    limit = MAX_STEPS_ACTING if agent and agent.acts else MAX_STEPS
+    messages = [{"role": "system", "content": _system(folder, no, total, agent)},
                 {"role": "user", "content": task}]
-    for step in range(MAX_STEPS + 1):
+    for step in range(limit + 1):
         if ctx.should_cancel():
             return "(stopped)"
-        if step == MAX_STEPS:
+        if step == limit:
             messages.append({"role": "user", "content": "[helper] No more tool calls. Report what you found now."})
         reply = "".join(gateway.stream_completion(messages, usage={})).strip()
-        calls = [] if step == MAX_STEPS else runtime.parse_calls(reply)
+        calls = [] if step == limit else runtime.parse_calls(reply)
         if not calls:
             _say(ctx, f"{tag}Reported back")
             return reply[:MAX_REPORT_CHARS] or "(no report)"
@@ -117,19 +286,24 @@ def _one(task: str, folder: str, ctx: ToolContext, no: int, total: int) -> str:
             continue
         args = call.get("arguments") if isinstance(call.get("arguments"), dict) else {}
         _say(ctx, f"{tag}{_step_line(call['name'], args)}")
-        messages.append({"role": "user", "content": _run_tool(call["name"], args, ctx)})
+        messages.append({"role": "user", "content": _run_tool(call["name"], args, ctx, allowed)})
     return "(no report)"
 
 
-def run(tasks: list[str], folder: str, ctx: ToolContext) -> list[tuple[str, str]]:
-    """Each task with its helper's report, in the order given. They run at once."""
-    tasks = [t.strip() for t in tasks if str(t).strip()][:MAX_TASKS]
+def run(tasks: list[str], folder: str, ctx: ToolContext,
+        agents: "list[Agent | None] | None" = None) -> list[tuple[str, str]]:
+    """Each task with its helper's report, in the order given. They run at once.
+    `agents`, when given, names the agent for each task (None: a plain helper)."""
+    pairs = [(t.strip(), (agents[i] if agents and i < len(agents) else None))
+             for i, t in enumerate(tasks) if str(t).strip()][:MAX_TASKS]
+    tasks = [t for t, _ in pairs]
+    chosen = [a for _, a in pairs]
     if len(tasks) == 1:
-        return [(tasks[0], _one(tasks[0], folder, ctx, 1, 1))]
+        return [(tasks[0], _one(tasks[0], folder, ctx, 1, 1, chosen[0]))]
     # Each thread gets this call's context (the turn's effort level, its
     # model pin) as it stood when the helpers were started.
     with ThreadPoolExecutor(max_workers=len(tasks), thread_name_prefix="code-helper") as pool:
-        futures = [pool.submit(contextvars.copy_context().run, _one, t, folder, ctx, i + 1, len(tasks))
+        futures = [pool.submit(contextvars.copy_context().run, _one, t, folder, ctx, i + 1, len(tasks), chosen[i])
                    for i, t in enumerate(tasks)]
         reports = []
         for f in futures:
