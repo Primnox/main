@@ -154,7 +154,7 @@ const useStyles = makeStyles({
   spotWarn: { color: v('amber') },
   docKind: {
     flex: 'none', minWidth: '40px', padding: '3px 6px', boxSizing: 'border-box', borderRadius: '6px', textAlign: 'center',
-    border: `1px solid ${v('line')}`, fontFamily: STUDY_MONO, fontSize: '10px', fontWeight: 600, color: v('text2'),
+    border: `1px solid ${v('line')}`, fontFamily: STUDY_MONO, fontSize: '11px', fontWeight: 600, color: v('text2'),
   },
   addMaterial: { marginTop: '14px' },
   empty: { marginTop: '12px', fontSize: '13px', lineHeight: '19px', color: v('text3') },

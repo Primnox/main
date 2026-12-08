@@ -86,7 +86,7 @@ const useStyles = makeStyles({
     boxShadow: '0 18px 40px rgba(0,0,0,.5)',
     transform: 'rotate(-1deg)',
   },
-  paperMeta: { display: 'flex', justifyContent: 'space-between', fontFamily: 'Geist, sans-serif', fontWeight: 600, fontSize: '10px', letterSpacing: '.08em', textTransform: 'uppercase', color: v('paperMeta') },
+  paperMeta: { display: 'flex', justifyContent: 'space-between', fontFamily: 'Geist, sans-serif', fontWeight: 600, fontSize: '11px', letterSpacing: '.08em', textTransform: 'uppercase', color: v('paperMeta') },
   paperTitle: { marginTop: '8px', font: "600 15px/20px Charter, 'Iowan Old Style', Georgia, serif", overflowWrap: 'anywhere' },
   paperText: { margin: '8px 0 0', font: "13px/20px Charter, 'Iowan Old Style', Georgia, serif" },
   paperOpen: { marginTop: '8px', padding: 0, border: 0, background: 'none', color: v('brandText'), fontSize: '12px', cursor: 'pointer', textDecoration: 'underline' },

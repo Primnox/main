@@ -190,10 +190,15 @@ const darkStatus: Partial<Theme> = {
   colorStatusSuccessBorder1: '#2A5A34',
 };
 
+/* No text under 11px. Fluent's smallest step is 10px, which on a 1x screen
+   blurs into a smudge (calendar chips, file paths, counts, group labels all
+   used it). Raised one pixel, it stays the smallest size and stays sharp. */
+const READABLE: Partial<Theme> = { fontSizeBase100: '11px', lineHeightBase100: '16px' };
+
 export function createPrimnoxDarkTheme(name: PaletteName = DEFAULT_PALETTE, backdrop: Backdrop = DEFAULT_BACKDROP): Theme {
   const { ramp } = getPalette(name);
   const n = neutralsFor(backdrop, ramp);
-  return { ...createDarkTheme(ramp), ...n, ...darkInteraction(n), ...darkStatus, ...darkBrandText(ramp), ...focusRing(ramp, 'dark') };
+  return { ...createDarkTheme(ramp), ...n, ...darkInteraction(n), ...darkStatus, ...darkBrandText(ramp), ...focusRing(ramp, 'dark'), ...READABLE };
 }
 
 // Light stays on Fluent's own neutrals: the board has no light-mode palette to
@@ -201,7 +206,7 @@ export function createPrimnoxDarkTheme(name: PaletteName = DEFAULT_PALETTE, back
 // text there is on step 80, at least 8.7:1 on white in every palette.
 export function createPrimnoxLightTheme(name: PaletteName = DEFAULT_PALETTE): Theme {
   const { ramp } = getPalette(name);
-  return { ...createLightTheme(ramp), ...focusRing(ramp, 'light') };
+  return { ...createLightTheme(ramp), ...focusRing(ramp, 'light'), ...READABLE };
 }
 
 /* Built once each, on first use: switching palette or background swaps
