@@ -1000,6 +1000,24 @@ export function ChatView({
      one — unless it was opened FOR one (the Library), in which case the request
      below fills it in straight after. Declared in this order on purpose. */
   const [artifactId, setArtifactId] = useState<string | null>(null);
+  /* Opened by the person (not by a running turn): focus goes into the panel,
+     and comes back to what opened it when the panel closes. */
+  const artifactOpener = useRef<HTMLElement | null>(null);
+  const [artifactFocus, setArtifactFocus] = useState(0);
+  const openArtifact = (id: string) => {
+    artifactOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setArtifactFocus((n) => n + 1);
+    setArtifactId(id);
+  };
+  const closeArtifact = () => {
+    const back = artifactOpener.current;
+    artifactOpener.current = null;
+    setArtifactId(null);
+    requestAnimationFrame(() => {
+      if (back?.isConnected) back.focus();
+      else focusComposer();
+    });
+  };
   const artifactConv = useRef(state.id);
   const autoOpened = useRef<Set<string>>(new Set());
   useEffect(() => {
@@ -1456,7 +1474,7 @@ export function ChatView({
                       version={a.version}
                       latest={artifactLatest(a.id)}
                       active={artifactId === a.id}
-                      onOpen={setArtifactId}
+                      onOpen={openArtifact}
                     />
                   ))}
                   {t.workspaces.map((w) => (
@@ -1804,7 +1822,8 @@ export function ChatView({
           <ArtifactPanel
             id={artifactId}
             liveVersion={artifactLatest(artifactId)}
-            onClose={() => setArtifactId(null)}
+            onClose={closeArtifact}
+            focusToken={artifactFocus}
             onAsk={state.connected ? askFromArtifact : undefined}
             resizable={!contextOverlay}
           />

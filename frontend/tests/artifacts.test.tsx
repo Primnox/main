@@ -196,7 +196,7 @@ describe('the panel', () => {
     ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
     await onVersion(3, 3);
     fireEvent.click(screen.getByRole('button', { name: 'More ways to save' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: /Download/ }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /^Download\b(?! as)/ }));
     expect(click).toHaveBeenCalled();
     expect(downloadName('', 'code', 'rust')).toBe('artifact.rs');
     expect(downloadName('x', 'mermaid')).toBe('x.mmd');
@@ -271,6 +271,61 @@ describe('the panel', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Describe the change to the selected text' }), { target: { value: 'Make it upbeat' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send edit' }));
     expect(ask).toHaveBeenLastCalledWith('In the artifact "Budget", change this passage:\n\n> The budget is tight.\n\nMake it upbeat');
+  });
+});
+
+describe('the panel, like Claude', () => {
+  it('moves focus into its header when the person opens it, and not otherwise', async () => {
+    vi.spyOn(api, 'artifact').mockResolvedValue(full());
+    const r = ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
+    await onVersion(3, 3);
+    expect(document.activeElement).toBe(document.body);
+    expect(screen.getByRole('complementary', { name: 'Artifact panel: Budget' })).toBeInTheDocument();
+    r.rerender(<PrimnoxFluentProvider><ArtifactPanel id="art_1" focusToken={1} onClose={() => {}} /></PrimnoxFluentProvider>);
+    await waitFor(() => expect(document.activeElement).toHaveAttribute('role', 'tab'));
+    expect(document.activeElement).toHaveTextContent('Preview');
+  });
+
+  it('offers Undo when a change arrives, putting the previous version back', async () => {
+    const get = vi.spyOn(api, 'artifact').mockResolvedValue(full({ current_version: 3, version: 3 }));
+    const restore = vi.spyOn(api, 'restoreArtifact').mockResolvedValue({ id: 'art_1', version: 5 });
+    const r = ui(<ArtifactPanel id="art_1" liveVersion={3} onClose={() => {}} />);
+    await onVersion(3, 3);
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    get.mockResolvedValue(full({ current_version: 4, version: 4, summary: 'made it shorter' }));
+    r.rerender(<PrimnoxFluentProvider><ArtifactPanel id="art_1" liveVersion={4} onClose={() => {}} /></PrimnoxFluentProvider>);
+    expect(await screen.findByText(/Updated to version 4 · made it shorter/)).toBeInTheDocument();
+    get.mockResolvedValue(full({ current_version: 5, version: 5, summary: 'restored version 3' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(restore).toHaveBeenCalledWith('art_1', 3));
+    expect(await onVersion(5, 5)).toBeInTheDocument();
+    // Undoing is not itself announced as a change to undo.
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+  });
+
+  it('saves a document as a web page of what it shows', async () => {
+    vi.spyOn(api, 'artifact').mockResolvedValue(full());
+    let saved = '';
+    Object.assign(URL, {
+      createObjectURL: vi.fn((b: Blob) => {
+        const r = new FileReader();
+        r.onload = () => (saved = String(r.result));
+        r.readAsText(b);
+        return 'blob:x';
+      }),
+      revokeObjectURL: vi.fn(),
+    });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      expect(this.download).toBe('Budget.html');
+    });
+    ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
+    await screen.findByRole('heading', { name: 'Heading' });
+    fireEvent.click(screen.getByRole('button', { name: 'More ways to save' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Download as web page/ }));
+    expect(click).toHaveBeenCalled();
+    await waitFor(() => expect(saved).toContain('<title>Budget</title>'));
+    expect(saved).toMatch(/<h1[^>]*>Heading<\/h1>/);
+    expect(saved).not.toMatch(/https?:\/\//);
   });
 });
 

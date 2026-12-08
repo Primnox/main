@@ -23,12 +23,14 @@ import {
 } from '@fluentui/react-components';
 import {
   ArrowDownloadRegular,
+  ArrowUndoRegular,
   ArrowCounterclockwiseRegular,
   CheckmarkRegular,
   ChevronDownRegular,
   CopyRegular,
   DismissRegular,
   EditRegular,
+  GlobeRegular,
   SendRegular,
   SparkleRegular,
   WrenchRegular,
@@ -38,7 +40,7 @@ import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
 import { DiagramBlock } from './DiagramBlock';
 import { MarkdownMessage } from './MarkdownMessage';
-import { ACCENT, downloadName, kindIcon, kindLabel, saveArtifact } from './artifactMeta';
+import { ACCENT, downloadName, kindIcon, kindLabel, saveArtifact, saveDocAsPage } from './artifactMeta';
 import { ResizeHandle, usePaneWidth } from './ResizeHandle';
 
 const useStyles = makeStyles({
@@ -181,6 +183,7 @@ export function ArtifactPanel({
   onChanged,
   onAsk,
   resizable = false,
+  focusToken,
 }: {
   id: string;
   liveVersion?: number;
@@ -191,6 +194,8 @@ export function ArtifactPanel({
   onAsk?: (text: string) => void;
   /** Beside the chat (not floated over it): its left edge can be dragged. */
   resizable?: boolean;
+  /** Changes each time the person opens the panel; focus then moves into it. */
+  focusToken?: number;
 }) {
   const styles = useStyles();
   const pane = usePaneWidth('chat.artifact', 520, 320, 960);
@@ -206,6 +211,8 @@ export function ArtifactPanel({
   const [editing, setEditing] = useState(false);
   const [request, setRequest] = useState('');
   const bodyRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const docRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
 
   // A different artifact starts clean.
@@ -234,9 +241,57 @@ export function ArtifactPanel({
   }, [id, viewing, liveVersion, reload]);
 
   const loaded = art && art.id === id ? art : null;
+
+  // Opened by the person: focus moves to the panel's header, as it does in
+  // Claude. Once per opening, and only once the header has its controls.
+  const focusedFor = useRef(0);
+  useEffect(() => {
+    if (!focusToken || focusedFor.current === focusToken || !loaded) return;
+    focusedFor.current = focusToken;
+    headerRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"], button')?.focus();
+  }, [focusToken, loaded]);
   const latest = loaded?.current_version ?? 1;
   const shown = loaded?.version ?? 1;
   const atLatest = shown === latest;
+
+  /* A change that arrives while the panel is open says so, with an Undo that
+     puts the previous version back (as a new version, so nothing is lost). */
+  const [updated, setUpdated] = useState<number | null>(null);
+  const seen = useRef<{ id: string; v: number } | null>(null);
+  const undoing = useRef(false);
+  useEffect(() => {
+    if (!loaded) return;
+    const was = seen.current;
+    seen.current = { id, v: latest };
+    if (!was || was.id !== id) {
+      setUpdated(null);
+      return;
+    }
+    if (latest > was.v) {
+      setUpdated(undoing.current ? null : latest);
+      undoing.current = false;
+    }
+  }, [id, latest, loaded]);
+  const showUpdated = updated !== null && updated === latest && atLatest && latest > 1;
+
+  const undo = async () => {
+    if (!loaded) return;
+    setBusy(true);
+    setError(null);
+    undoing.current = true;
+    try {
+      await api.restoreArtifact(id, latest - 1);
+      setUpdated(null);
+      setViewing(null);
+      setReload((n) => n + 1);
+      onChanged?.();
+    } catch (e) {
+      undoing.current = false;
+      setError(errorText(e, 'Could not undo that change.'));
+    } finally {
+      setBusy(false);
+    }
+  };
   const rendered = !!loaded && RENDERED.has(loaded.kind);
   const showing: View = rendered ? view : 'source';
 
@@ -339,7 +394,7 @@ export function ArtifactPanel({
   return (
     <aside
       className={mergeClasses(styles.root, resizable && styles.floating)}
-      aria-label={loaded ? `Artifact: ${loaded.title}` : 'Artifact'}
+      aria-label={loaded ? `Artifact panel: ${loaded.title}` : 'Artifact panel'}
       style={resizable ? { width: pane.width, maxWidth: '60%' } : { width: '100%' }}
       onKeyDown={(e) => {
         if (e.key !== 'Escape' || e.defaultPrevented || (e.target as HTMLElement).closest('[role="dialog"],[role="menu"]')) return;
@@ -353,7 +408,7 @@ export function ArtifactPanel({
       }}
     >
       {resizable && <ResizeHandle pane={pane} edge="left" label="Resize artifact panel" />}
-      <div className={styles.header}>
+      <div className={styles.header} ref={headerRef}>
         {rendered ? (
           <TabList
             size="small"
@@ -434,6 +489,16 @@ export function ArtifactPanel({
                     >
                       Download
                     </MenuItem>
+                    {loaded.kind === 'markdown' && (
+                      <MenuItem
+                        icon={<GlobeRegular />}
+                        secondaryContent=".html"
+                        disabled={showing !== 'preview'}
+                        onClick={() => docRef.current && saveDocAsPage(loaded.title, docRef.current.innerHTML)}
+                      >
+                        Download as web page
+                      </MenuItem>
+                    )}
                   </MenuList>
                 </MenuPopover>
               </Menu>
@@ -454,6 +519,19 @@ export function ArtifactPanel({
           <Button size="small" appearance="primary" icon={<ArrowCounterclockwiseRegular />} disabled={busy} onClick={restore}>
             Restore this version
           </Button>
+        </div>
+      )}
+
+      {loaded && showUpdated && (
+        <div className={styles.older} role="status">
+          <Caption1 className={styles.grow}>
+            Updated to version {latest}
+            {loaded.summary && loaded.summary !== 'created' ? ` · ${loaded.summary}` : ''}
+          </Caption1>
+          <Button size="small" appearance="subtle" icon={<ArrowUndoRegular />} disabled={busy} onClick={undo}>
+            Undo
+          </Button>
+          <Button size="small" appearance="transparent" icon={<DismissRegular />} aria-label="Dismiss" onClick={() => setUpdated(null)} />
         </div>
       )}
 
@@ -530,7 +608,7 @@ export function ArtifactPanel({
                 <img src={svgDataUrl(content)} alt={loaded.title} className={styles.image} />
               </div>
             ) : loaded.kind === 'markdown' ? (
-              <div className={styles.doc}>
+              <div className={styles.doc} ref={docRef}>
                 <MarkdownMessage text={content} />
               </div>
             ) : (
