@@ -288,6 +288,7 @@ export function CodeComposer({
   onCommand,
   running = false,
   onStop,
+  onRewind,
   mode,
   onMode,
   placeholder,
@@ -311,6 +312,8 @@ export function CodeComposer({
   onCommand?: (action: string) => void;
   running?: boolean;
   onStop?: () => void;
+  /** Esc twice in an empty box, as in Claude Code: undo file changes. */
+  onRewind?: () => void;
   mode: CodeMode;
   onMode: (m: CodeMode) => void;
   placeholder: string;
@@ -328,6 +331,7 @@ export function CodeComposer({
 }) {
   const s = useStyles();
   const ref = useRef<HTMLTextAreaElement>(null);
+  const lastEsc = useRef(0);
   const fileInput = useRef<HTMLInputElement>(null);
   const [caret, setCaret] = useState(0);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -498,6 +502,15 @@ export function CodeComposer({
     } else if (e.key === 'Escape' && running) {
       e.preventDefault();
       onStop?.();
+    } else if (e.key === 'Escape') {
+      // Esc twice: clears a draft, or (in an empty box) offers to rewind.
+      const now = Date.now();
+      const twice = now - lastEsc.current < 600;
+      lastEsc.current = twice ? 0 : now;
+      if (!twice) return;
+      e.preventDefault();
+      if (value) onChange('');
+      else onRewind?.();
     }
   };
 

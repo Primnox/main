@@ -1132,16 +1132,39 @@ function Session({
     }
   }, [tasks, running, paneOverlay]);
 
-  /* Ctrl+P finds a file, Ctrl+` opens the terminal, as in an editor. */
+  /* Ctrl+P finds a file, Ctrl+` opens the terminal, as in an editor; and the
+     panes open from the keyboard as in Claude Code: Ctrl+Shift+D changes,
+     Ctrl+Shift+B browser, Ctrl+\ closes whatever pane is open. */
+  const paneKeys = useRef({ changes: () => {}, browser: () => {}, closePanes: () => {} });
+  paneKeys.current = {
+    changes: () => (changesOpen ? setChangesOpen(false) : openChanges('session')),
+    browser: () => showBrowser(!browserOpen),
+    closePanes: () => {
+      setChangesOpen(false);
+      setBrowserOpen(false);
+      setTasksOpen(false);
+      setTermOpen(false);
+    },
+  };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
-      if (e.key.toLowerCase() === 'p' && !e.shiftKey) {
+      const k = e.key.toLowerCase();
+      if (k === 'p' && !e.shiftKey) {
         e.preventDefault();
         setQuickOpen(true);
       } else if (e.key === '`') {
         e.preventDefault();
         setTermOpen((o) => !o);
+      } else if (e.shiftKey && k === 'd') {
+        e.preventDefault();
+        paneKeys.current.changes();
+      } else if (e.shiftKey && k === 'b') {
+        e.preventDefault();
+        paneKeys.current.browser();
+      } else if (e.key === '\\' && !e.shiftKey) {
+        e.preventDefault();
+        paneKeys.current.closePanes();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -1614,6 +1637,10 @@ function Session({
             onCommand={command}
             running={!!running}
             onStop={() => running && code.cancel(running.id).catch(() => undefined)}
+            onRewind={() => {
+              const last = [...turns].reverse().find((t) => rewindable.has(t.id));
+              if (last) setRewindTurn(last.id);
+            }}
             mode={mode}
             onMode={setMode}
             autoFocus
@@ -1640,7 +1667,9 @@ function Session({
               </>
             }
           />
-          {!narrow && (
+          {/* Keys are worth saying once, on a fresh session; after that the
+              line is clutter (and Ctrl+/ lists them all). */}
+          {!narrow && !session.turn_count && (
             <Caption1 className={styles.hint}>
               Enter to send · Shift+Enter for a new line · Shift+Tab switches mode · Esc stops · {isMac() ? '⌘/' : 'Ctrl+/'} shortcuts
             </Caption1>

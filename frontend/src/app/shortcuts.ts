@@ -28,6 +28,7 @@ export const SHORTCUTS: ShortcutGroup[] = [
       { keys: [['@']], what: 'Mention a file (Code)', where: 'CodeComposer.tsx' },
       { keys: [['Shift', 'Tab']], what: 'Switch how much Code asks before acting', where: 'CodeComposer.tsx' },
       { keys: [['Esc']], what: 'Stop Code while it works', where: 'CodeComposer.tsx' },
+      { keys: [['Esc', 'Esc']], what: 'Clear the box; in an empty box, undo file changes (Code)', where: 'CodeComposer.tsx' },
     ],
   },
   {
@@ -46,6 +47,9 @@ export const SHORTCUTS: ShortcutGroup[] = [
     items: [
       { keys: [['Ctrl', 'P']], what: 'Find a file', where: 'CodeView.tsx' },
       { keys: [['Ctrl', '`']], what: 'Show or hide the terminal', where: 'CodeView.tsx' },
+      { keys: [['Ctrl', 'Shift', 'D']], what: 'Show or hide the changes', where: 'CodeView.tsx' },
+      { keys: [['Ctrl', 'Shift', 'B']], what: 'Show or hide the browser', where: 'CodeView.tsx' },
+      { keys: [['Ctrl', '\\']], what: 'Close the open panes', where: 'CodeView.tsx' },
       { keys: [['Ctrl', 'Enter']], what: 'Commit, in the commit message box', where: 'SessionPanes.tsx' },
     ],
   },
