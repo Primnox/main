@@ -3,26 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Step icon options</title>
+<title>Step icon options · before and fluid</title>
 <style>
+
   :root {
     --m: #8e95e1;      /* --pnx-main */
     --l: #c2c4ef;      /* --pnx-light */
+    --d: #676ca3;      /* --pnx-deep */
     --ok: #6fcf73;
     --no: #ef6b73;
     --bg: #0b0b0d;
     --card: #141417;
+    --hole: #0e0e11;
     --line: #26262b;
     --text: #ececf1;
     --muted: #9a9aa6;
     --out: cubic-bezier(.2, .8, .2, 1);
     --spring: cubic-bezier(.3, 1.5, .5, 1);
+    --bouncy: cubic-bezier(.34, 1.9, .5, 1);
     --inout: cubic-bezier(.6, 0, .3, 1);
+    --fall: cubic-bezier(.5, 0, .9, .5);
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; padding: 28px 28px 120px; }
   h1 { font-size: 22px; margin: 0 0 6px; }
-  .lede { color: var(--muted); max-width: 820px; margin: 0 0 18px; }
+  .lede { color: var(--muted); max-width: 860px; margin: 0 0 18px; }
   .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 28px; }
   .controls button { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
   .controls button[aria-pressed="true"] { border-color: var(--m); background: #1c1d2b; }
@@ -35,7 +40,7 @@
   .opt { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; cursor: pointer; text-align: left; color: inherit; font: inherit; display: flex; flex-direction: column; gap: 10px; transition: border-color .15s, background .15s; }
   .opt:hover { border-color: #3a3b48; }
   .opt[aria-pressed="true"] { border-color: var(--m); background: #17182a; box-shadow: 0 0 0 1px var(--m) inset; }
-  .stage { height: 84px; display: grid; place-items: center; border-radius: 8px; background: #0e0e11; }
+  .stage { height: 84px; display: grid; place-items: center; border-radius: 8px; background: var(--hole); }
   .stage svg { width: 64px; height: 64px; }
   .live { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #d4d4dc; white-space: nowrap; overflow: hidden; }
   .live svg { width: 16px; height: 16px; flex: none; }
@@ -46,74 +51,63 @@
   .picks code { flex: 1; color: var(--l); font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: normal; }
   .picks button { background: var(--m); color: #0b0b0d; border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; }
 
-  /* ── Shared drawing ─────────────────────────────────────────────── */
-  svg.ic { overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  .f { stroke: var(--m); stroke-width: 1.5; fill: none; }
-  .a { stroke: var(--l); stroke-width: 1.5; fill: none; }
-  .t { stroke-width: 1.1; }
-  .dim { opacity: .5; }
-  .fm { fill: var(--m); stroke: none; }
-  .fa { fill: var(--l); stroke: none; }
-  .own { transform-box: fill-box; transform-origin: center; }
-  .ns { vector-effect: non-scaling-stroke; }
-
-  /* ── Thinking ───────────────────────────────────────────────────── */
-  .t1 .ring { transform-origin: 8px 8px; animation: t1 1.8s var(--out) infinite; }
-  .t1 .ring2 { animation-delay: .9s; }
-  @keyframes t1 { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(2.5); opacity: 0; } }
-
-  .t2 .pair { transform-origin: 8px 8px; animation: t2 2.2s var(--inout) infinite; }
-  @keyframes t2 { 0%, 12% { transform: rotate(0); } 40%, 62% { transform: rotate(180deg); } 90%, 100% { transform: rotate(360deg); } }
-
-  .t3 .d { animation: t3 1.2s ease-in-out infinite; }
-  .t3 .d2 { animation-delay: .14s; } .t3 .d3 { animation-delay: .28s; }
-  @keyframes t3 { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-2.6px); } }
-
-  .t4 .sq { transform-origin: 8px 8px; animation: t4 2.4s var(--inout) infinite; }
-  @keyframes t4 { 0%, 100% { rx: 0; transform: rotate(0); } 50% { rx: 4px; transform: rotate(90deg); } }
-
-  .t5 .bob { transform-origin: 8px 2.5px; animation: t5 1.5s ease-in-out infinite alternate; }
-  @keyframes t5 { from { transform: rotate(-30deg); } to { transform: rotate(30deg); } }
-
-  /* ── Searching ──────────────────────────────────────────────────── */
-  .s1 .lens { animation: s1 1.1s ease-in-out infinite alternate; }
-  @keyframes s1 { from { transform: translateX(-2.5px); } to { transform: translateX(2.5px); } }
-
-  .s2 .glint { animation: s2 1.8s var(--out) infinite; }
-  @keyframes s2 { 0% { transform: translate(-1.6px, -1.6px); opacity: 0; } 25% { opacity: 1; } 55% { transform: translate(1.6px, 1.6px); opacity: 0; } 100% { transform: translate(1.6px, 1.6px); opacity: 0; } }
-
-  .s3 .lens { animation: s3 2.4s infinite; animation-timing-function: var(--spring); }
-  @keyframes s3 { 0%, 22% { transform: translate(0, 0); } 33%, 55% { transform: translate(3px, -1px); } 66%, 88% { transform: translate(1px, 2.5px); } 100% { transform: translate(0, 0); } }
-
-  .s4 .lens { transform-origin: 13px 13px; animation: s4 .9s ease-in-out infinite alternate; }
-  @keyframes s4 { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
-
-  .s5 .lens { animation: s5 2.4s ease-in-out infinite; }
-  @keyframes s5 { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
-  .s5 .dot { fill: var(--m); }
-  .s5 .dot1 { animation: s5a 2.4s ease-in-out infinite; }
-  .s5 .dot2 { animation: s5b 2.4s ease-in-out infinite; }
-  .s5 .dot3 { animation: s5c 2.4s ease-in-out infinite; }
-  @keyframes s5a { 0%, 8%, 92%, 100% { fill: var(--l); transform: scale(1.5); } 20%, 80% { fill: var(--m); transform: scale(1); } }
-  @keyframes s5b { 0%, 13%, 37%, 63%, 87%, 100% { fill: var(--m); transform: scale(1); } 25%, 75% { fill: var(--l); transform: scale(1.5); } }
-  @keyframes s5c { 0%, 38%, 62%, 100% { fill: var(--m); transform: scale(1); } 50% { fill: var(--l); transform: scale(1.5); } }
-
-  /* ── Helpers (agents) ───────────────────────────────────────────── */
-  .a1 .sat { animation: a1 1.9s var(--spring) infinite; }
-  @keyframes a1 { 0% { transform: translate(0, 0) scale(.3); opacity: 0; } 35%, 70% { transform: translate(var(--x), var(--y)) scale(1); opacity: 1; } 100% { transform: translate(0, 0) scale(.3); opacity: 0; } }
-
-  .a2 .tok { animation: a2 2.4s infinite; animation-timing-function: var(--inout); }
-  @keyframes a2 { 0%, 12% { transform: translate(8px, 2.5px); } 33%, 45% { transform: translate(13px, 11.5px); } 66%, 78% { transform: translate(3px, 11.5px); } 100% { transform: translate(8px, 2.5px); } }
-
-  .a3 .pkt { animation: a3 1.8s ease-in infinite; }
-  .a3 .pkt2 { animation-delay: .6s; } .a3 .pkt3 { animation-delay: 1.2s; }
-  @keyframes a3 { 0% { transform: translate(var(--x), var(--y)); opacity: 0; } 10% { opacity: 1; } 45% { transform: translate(0, 0); opacity: 1; } 50%, 100% { transform: translate(0, 0); opacity: 0; } }
-  .a3 .core { animation: a3c .6s var(--out) infinite; }
-  @keyframes a3c { 0%, 70% { transform: scale(1); } 80% { transform: scale(1.25); } 100% { transform: scale(1); } }
-
-  .a4 .card { fill: #0e0e11; animation: a4 3s infinite; animation-timing-function: var(--inout); }
-  .a4 .cb { animation-delay: -1s; } .a4 .cc { animation-delay: -2s; }
-  @keyframes a4 {
+  
+  .row-label { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; }
+  .row-label.fluid { color: var(--l); }
+  .opt .set { font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 6px; text-transform: uppercase; letter-spacing: .04em; }
+.v1 svg.ic { overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.v1 .f { stroke: var(--m); stroke-width: 1.5; fill: none; }
+.v1 .a { stroke: var(--l); stroke-width: 1.5; fill: none; }
+.v1 .t { stroke-width: 1.1; }
+.v1 .dim { opacity: .5; }
+.v1 .fm { fill: var(--m); stroke: none; }
+.v1 .fa { fill: var(--l); stroke: none; }
+.v1 .own { transform-box: fill-box; transform-origin: center; }
+.v1 .ns { vector-effect: non-scaling-stroke; }
+.v1 .t1 .ring { transform-origin: 8px 8px; animation: v1-t1 1.8s var(--out) infinite; }
+.v1 .t1 .ring2 { animation-delay: .9s; }
+@keyframes v1-t1 { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(2.5); opacity: 0; } }
+.v1 .t2 .pair { transform-origin: 8px 8px; animation: v1-t2 2.2s var(--inout) infinite; }
+@keyframes v1-t2 { 0%, 12% { transform: rotate(0); } 40%, 62% { transform: rotate(180deg); } 90%, 100% { transform: rotate(360deg); } }
+.v1 .t3 .d { animation: v1-t3 1.2s ease-in-out infinite; }
+.v1 .t3 .d2 { animation-delay: .14s; }
+.v1 .t3 .d3 { animation-delay: .28s; }
+@keyframes v1-t3 { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-2.6px); } }
+.v1 .t4 .sq { transform-origin: 8px 8px; animation: v1-t4 2.4s var(--inout) infinite; }
+@keyframes v1-t4 { 0%, 100% { rx: 0; transform: rotate(0); } 50% { rx: 4px; transform: rotate(90deg); } }
+.v1 .t5 .bob { transform-origin: 8px 2.5px; animation: v1-t5 1.5s ease-in-out infinite alternate; }
+@keyframes v1-t5 { from { transform: rotate(-30deg); } to { transform: rotate(30deg); } }
+.v1 .s1 .lens { animation: v1-s1 1.1s ease-in-out infinite alternate; }
+@keyframes v1-s1 { from { transform: translateX(-2.5px); } to { transform: translateX(2.5px); } }
+.v1 .s2 .glint { animation: v1-s2 1.8s var(--out) infinite; }
+@keyframes v1-s2 { 0% { transform: translate(-1.6px, -1.6px); opacity: 0; } 25% { opacity: 1; } 55% { transform: translate(1.6px, 1.6px); opacity: 0; } 100% { transform: translate(1.6px, 1.6px); opacity: 0; } }
+.v1 .s3 .lens { animation: v1-s3 2.4s infinite; animation-timing-function: var(--spring); }
+@keyframes v1-s3 { 0%, 22% { transform: translate(0, 0); } 33%, 55% { transform: translate(3px, -1px); } 66%, 88% { transform: translate(1px, 2.5px); } 100% { transform: translate(0, 0); } }
+.v1 .s4 .lens { transform-origin: 13px 13px; animation: v1-s4 .9s ease-in-out infinite alternate; }
+@keyframes v1-s4 { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+.v1 .s5 .lens { animation: v1-s5 2.4s ease-in-out infinite; }
+@keyframes v1-s5 { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+.v1 .s5 .dot { fill: var(--m); }
+.v1 .s5 .dot1 { animation: v1-s5a 2.4s ease-in-out infinite; }
+.v1 .s5 .dot2 { animation: v1-s5b 2.4s ease-in-out infinite; }
+.v1 .s5 .dot3 { animation: v1-s5c 2.4s ease-in-out infinite; }
+@keyframes v1-s5a { 0%, 8%, 92%, 100% { fill: var(--l); transform: scale(1.5); } 20%, 80% { fill: var(--m); transform: scale(1); } }
+@keyframes v1-s5b { 0%, 13%, 37%, 63%, 87%, 100% { fill: var(--m); transform: scale(1); } 25%, 75% { fill: var(--l); transform: scale(1.5); } }
+@keyframes v1-s5c { 0%, 38%, 62%, 100% { fill: var(--m); transform: scale(1); } 50% { fill: var(--l); transform: scale(1.5); } }
+.v1 .a1 .sat { animation: v1-a1 1.9s var(--spring) infinite; }
+@keyframes v1-a1 { 0% { transform: translate(0, 0) scale(.3); opacity: 0; } 35%, 70% { transform: translate(var(--x), var(--y)) scale(1); opacity: 1; } 100% { transform: translate(0, 0) scale(.3); opacity: 0; } }
+.v1 .a2 .tok { animation: v1-a2 2.4s infinite; animation-timing-function: var(--inout); }
+@keyframes v1-a2 { 0%, 12% { transform: translate(8px, 2.5px); } 33%, 45% { transform: translate(13px, 11.5px); } 66%, 78% { transform: translate(3px, 11.5px); } 100% { transform: translate(8px, 2.5px); } }
+.v1 .a3 .pkt { animation: v1-a3 1.8s ease-in infinite; }
+.v1 .a3 .pkt2 { animation-delay: .6s; }
+.v1 .a3 .pkt3 { animation-delay: 1.2s; }
+@keyframes v1-a3 { 0% { transform: translate(var(--x), var(--y)); opacity: 0; } 10% { opacity: 1; } 45% { transform: translate(0, 0); opacity: 1; } 50%, 100% { transform: translate(0, 0); opacity: 0; } }
+.v1 .a3 .core { animation: v1-a3c .6s var(--out) infinite; }
+@keyframes v1-a3c { 0%, 70% { transform: scale(1); } 80% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.v1 .a4 .card { fill: #0e0e11; animation: v1-a4 3s infinite; animation-timing-function: var(--inout); }
+.v1 .a4 .cb { animation-delay: -1s; }
+.v1 .a4 .cc { animation-delay: -2s; }
+@keyframes v1-a4 {
     0%, 20% { transform: translate(0, 0); opacity: 1; }
     30% { transform: translate(4px, 1px); opacity: 0; }
     31% { transform: translate(4px, -4px); opacity: 0; }
@@ -121,208 +115,448 @@
     66.6%, 88% { transform: translate(2px, -2px); opacity: .65; }
     100% { transform: translate(0, 0); opacity: 1; }
   }
-
-  .a5 .wire { stroke-dasharray: 1.2 1.8; animation: a5 .6s linear infinite; }
-  @keyframes a5 { to { stroke-dashoffset: -3; } }
-
-  /* ── Editing ────────────────────────────────────────────────────── */
-  .e1 .ln { transform-origin: 5.75px 8px; animation: e1l 1.8s var(--out) infinite; }
-  .e1 .pen { animation: e1p 1.8s var(--out) infinite; }
-  @keyframes e1l { 0% { transform: scaleX(0); opacity: 1; } 65%, 85% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
-  @keyframes e1p { 0% { transform: translate(5.75px, 8px); opacity: 1; } 65%, 85% { transform: translate(10.25px, 8px); opacity: 1; } 100% { transform: translate(10.25px, 8px); opacity: 0; } }
-
-  .e2 .typed { animation: e2 2.2s infinite; animation-timing-function: steps(4, end); }
-  @keyframes e2 { 0% { clip-path: inset(0 100% 0 0); opacity: 1; } 55%, 85% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
-
-  .e3 .old { animation: e3o 2.4s var(--inout) infinite; }
-  .e3 .new { animation: e3n 2.4s var(--inout) infinite; }
-  @keyframes e3o { 0%, 20% { transform: translateX(0); opacity: .55; } 45%, 85% { transform: translateX(-2.5px); opacity: 0; } 100% { transform: translateX(0); opacity: .55; } }
-  @keyframes e3n { 0%, 35% { transform: translateX(2.5px); opacity: 0; } 60%, 82% { transform: translateX(0); opacity: 1; } 95%, 100% { transform: translateX(0); opacity: 0; } }
-
-  .e4 .hl { transform-origin: 5.25px 8px; animation: e4 2s var(--out) infinite; }
-  @keyframes e4 { 0% { transform: scaleX(0); opacity: .4; } 45%, 82% { transform: scaleX(1); opacity: .4; } 100% { transform: scaleX(1); opacity: 0; } }
-
-  .e5 .old { animation: e5o 2.2s var(--spring) infinite; }
-  .e5 .new { animation: e5n 2.2s var(--spring) infinite; }
-  @keyframes e5o { 0%, 15% { transform: translateY(-3px); opacity: .55; } 50%, 85% { transform: translateY(0); opacity: .55; } 100% { transform: translateY(0); opacity: 0; } }
-  @keyframes e5n { 0%, 18% { transform: translateY(-2px); opacity: 0; } 52%, 85% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
-
-  /* ── Running a command ──────────────────────────────────────────── */
-  .r1 .out { animation: r1 1.8s linear infinite; }
-  .r1 .o2 { animation-delay: -.6s; } .r1 .o3 { animation-delay: -1.2s; }
-  @keyframes r1 { 0% { transform: translateY(11.5px); opacity: 0; } 20%, 75% { opacity: 1; } 100% { transform: translateY(5px); opacity: 0; } }
-
-  .r2 .bar { transform-origin: 4.5px 10.5px; animation: r2 2s var(--out) infinite; }
-  @keyframes r2 { 0% { transform: scaleX(0); opacity: 1; } 70%, 85% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
-
-  .r3 .chev { animation: r3 1.6s infinite; }
-  @keyframes r3 { 0%, 15% { transform: translateX(0); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, 1, .6); } 45% { transform: translateX(5px); opacity: 0; } 46% { transform: translateX(-2.5px); opacity: 0; animation-timing-function: var(--out); } 70%, 100% { transform: translateX(0); opacity: 1; } }
-
-  .r4 .spin { transform-origin: 10.5px 8px; animation: r4 .8s steps(4, end) infinite; }
-  @keyframes r4 { to { transform: rotate(180deg); } }
-
-  .r5 .bit { animation: r5 1.2s var(--out) infinite; }
-  .r5 .b2 { animation-delay: .4s; } .r5 .b3 { animation-delay: .8s; }
-  @keyframes r5 { 0% { transform: translateX(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateX(4px); opacity: 0; } }
-
-  /* ── Planning ───────────────────────────────────────────────────── */
-  .p1 .bul { animation: p1 2.6s var(--out) infinite; }
-  .p1 .bu2 { animation-delay: .35s; } .p1 .bu3 { animation-delay: .7s; }
-  @keyframes p1 { 0%, 10% { fill: transparent; } 22%, 80% { fill: var(--l); } 95%, 100% { fill: transparent; } }
-
-  .p2 .rowA { animation: p2a 2.6s var(--inout) infinite; }
-  .p2 .rowB { animation: p2b 2.6s var(--inout) infinite; }
-  @keyframes p2a { 0%, 20% { transform: translateY(0); } 45%, 70% { transform: translateY(4px); } 95%, 100% { transform: translateY(0); } }
-  @keyframes p2b { 0%, 20% { transform: translateY(0); } 45%, 70% { transform: translateY(-4px); } 95%, 100% { transform: translateY(0); } }
-
-  .p3 .strike { transform-origin: 6.75px 0; animation: p3 2.6s var(--out) infinite; }
-  .p3 .k2 { animation-delay: .4s; } .p3 .k3 { animation-delay: .8s; }
-  .p3 .k1 { transform-origin: 6.75px 4px; } .p3 .k2 { transform-origin: 6.75px 8px; } .p3 .k3 { transform-origin: 6.75px 12px; }
-  @keyframes p3 { 0%, 8% { transform: scaleX(0); opacity: 1; } 28%, 80% { transform: scaleX(1); opacity: 1; } 95%, 100% { transform: scaleX(1); opacity: 0; } }
-
-  .p4 .row { animation: p4 2.6s var(--spring) infinite; }
-  .p4 .r2r { animation-delay: .18s; } .p4 .r3r { animation-delay: .36s; }
-  @keyframes p4 { 0% { transform: translateY(-3px); opacity: 0; } 25%, 80% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
-
-  .p5 .ptr { animation: p5 2.4s infinite; animation-timing-function: var(--spring); }
-  @keyframes p5 { 0%, 25% { transform: translate(0, 4px); } 33%, 58% { transform: translate(0, 8px); } 66%, 91% { transform: translate(0, 12px); } 100% { transform: translate(0, 4px); } }
-
-  /* ── Mapping the code ───────────────────────────────────────────── */
-  .m1 .br { transform-origin: 4px 0; animation: m1 2.6s var(--out) infinite; }
-  .m1 .b1 { transform-origin: 4px 4.5px; } .m1 .b2 { transform-origin: 4px 8.5px; animation-delay: .25s; } .m1 .b3 { transform-origin: 4px 12.5px; animation-delay: .5s; }
-  @keyframes m1 { 0% { transform: scaleX(0); opacity: 1; } 28%, 82% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
-  .m1 .nd { animation: m1n 2.6s var(--spring) infinite; }
-  .m1 .n2 { animation-delay: .25s; } .m1 .n3 { animation-delay: .5s; }
-  @keyframes m1n { 0%, 22% { transform: scale(0); opacity: 1; } 36%, 82% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
-
-  .m2 .tok { animation: m2 2.2s infinite; animation-timing-function: var(--inout); }
-  @keyframes m2 { 0% { transform: translate(4px, 2px); opacity: 0; } 8% { opacity: 1; } 45% { transform: translate(4px, 8.5px); } 78% { transform: translate(12px, 8.5px); opacity: 1; } 100% { transform: translate(12px, 8.5px); opacity: 0; } }
-  .m2 .end { animation: m2e 2.2s var(--spring) infinite; }
-  @keyframes m2e { 0%, 74% { transform: scale(1); fill: var(--m); } 84% { transform: scale(1.5); fill: var(--l); } 100% { transform: scale(1); fill: var(--m); } }
-
-  .m3 .ol { animation: m3 2.6s var(--out) infinite; }
-  .m3 .ol2 { animation-delay: .15s; } .m3 .ol3 { animation-delay: .3s; } .m3 .ol4 { animation-delay: .45s; }
-  @keyframes m3 { 0% { transform: translateX(-3px); opacity: 0; } 25%, 80% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(0); opacity: 0; } }
-
-  .m4 .pin { animation: m4 2.6s infinite; }
-  .m4 .pn2 { animation-delay: .2s; } .m4 .pn3 { animation-delay: .4s; }
-  @keyframes m4 { 0% { transform: translateY(-6px); opacity: 0; animation-timing-function: cubic-bezier(.5, 0, 1, .6); } 28% { transform: translateY(0); opacity: 1; animation-timing-function: var(--out); } 36% { transform: translateY(-1.2px); } 44%, 82% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
-
-  .m5 .c1 { transform-origin: 4.5px 3px; animation: m5a 2.8s var(--out) infinite; }
-  .m5 .c2 { transform-origin: 8px 4.5px; animation: m5b 2.8s var(--out) infinite; }
-  .m5 .bx2 { animation: m5x2 2.8s var(--spring) infinite; }
-  .m5 .bx3 { animation: m5x3 2.8s var(--spring) infinite; }
-  @keyframes m5a { 0% { transform: scaleX(0); opacity: 1; } 25%, 85% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
-  @keyframes m5b { 0%, 25% { transform: scaleY(0); opacity: 1; } 50%, 85% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
-  @keyframes m5x2 { 0%, 22% { transform: scale(.4); opacity: .3; } 32%, 85% { transform: scale(1); opacity: 1; } 100% { opacity: .3; } }
-  @keyframes m5x3 { 0%, 47% { transform: scale(.4); opacity: .3; } 57%, 85% { transform: scale(1); opacity: 1; } 100% { opacity: .3; } }
-
-  /* ── Schedule ───────────────────────────────────────────────────── */
-  .c1 .hand { transform-origin: 8px 8px; animation: c1 2.6s var(--inout) infinite; }
-  @keyframes c1 { 0% { transform: rotate(0); } 60%, 100% { transform: rotate(360deg); } }
-
-  .c2 .hand { transform-origin: 8px 8px; animation: c2 6s steps(12, end) infinite; }
-  @keyframes c2 { to { transform: rotate(360deg); } }
-
-  .c3 .chase { stroke-dasharray: 8 26.56; animation: c3 1.4s linear infinite; }
-  @keyframes c3 { to { stroke-dashoffset: -34.56; } }
-
-  .c4 .sheet { transform-origin: 8px 8px; animation: c4 2.4s infinite; }
-  @keyframes c4 { 0%, 30% { transform: scaleY(1); animation-timing-function: cubic-bezier(.6, 0, 1, .6); } 42% { transform: scaleY(0); animation-timing-function: var(--out); } 56%, 100% { transform: scaleY(1); } }
-
-  .c5 .glass { transform-origin: 8px 8px; animation: c5 3s infinite; }
-  .c5 .top { transform-origin: 8px 7px; animation: c5t 3s linear infinite; }
-  .c5 .bot { transform-origin: 8px 13.25px; animation: c5b 3s linear infinite; }
-  @keyframes c5 { 0%, 75% { transform: rotate(0); animation-timing-function: var(--inout); } 100% { transform: rotate(180deg); } }
-  @keyframes c5t { 0% { transform: scaleY(1); } 70%, 100% { transform: scaleY(0); } }
-  @keyframes c5b { 0% { transform: scaleY(0); } 70%, 100% { transform: scaleY(1); } }
-
-  /* ── MCP tool ───────────────────────────────────────────────────── */
-  .x1 .plug { animation: x1 2.6s infinite; animation-timing-function: var(--spring); }
-  @keyframes x1 { 0%, 10% { transform: translateX(0); } 35%, 80% { transform: translateX(2px); } 100% { transform: translateX(0); } }
-  .x1 .spark { animation: x1s 2.6s var(--out) infinite; }
-  @keyframes x1s { 0%, 32% { opacity: 0; } 40% { opacity: 1; } 60%, 100% { opacity: 0; } }
-
-  .x2 .arc { animation: x2 1.6s var(--out) infinite; opacity: 0; }
-  .x2 .arc2 { animation-delay: .25s; }
-  @keyframes x2 { 0% { opacity: 0; } 25% { opacity: 1; } 70%, 100% { opacity: 0; } }
-
-  .x3 .tok { animation: x3 1.1s var(--inout) infinite alternate; }
-  @keyframes x3 { from { transform: translateX(5.5px); } to { transform: translateX(10.25px); } }
-  .x3 .box { animation: x3b 2.2s var(--out) infinite; }
-  @keyframes x3b { 0%, 40% { fill: transparent; } 50% { fill: rgba(194, 196, 239, .45); } 70%, 100% { fill: transparent; } }
-
-  .x4 .left { animation: x4l 2.6s infinite; }
-  .x4 .right { animation: x4r 2.6s infinite; }
-  @keyframes x4l { 0%, 12% { transform: translateX(-1.6px); animation-timing-function: var(--spring); } 40%, 78% { transform: translateX(0); animation-timing-function: var(--inout); } 100% { transform: translateX(-1.6px); } }
-  @keyframes x4r { 0%, 12% { transform: translateX(1.6px); animation-timing-function: var(--spring); } 40%, 78% { transform: translateX(0); animation-timing-function: var(--inout); } 100% { transform: translateX(1.6px); } }
-
-  .x5 .led1 { animation: x5 1s steps(1, end) infinite; }
-  .x5 .led2 { animation: x5 1s steps(1, end) infinite; animation-delay: -.5s; }
-  @keyframes x5 { 0% { fill: var(--l); opacity: 1; } 50% { fill: var(--m); opacity: .25; } }
-
-  /* ── Checks and tests ───────────────────────────────────────────── */
-  .k1 .runner { animation: k1 2.6s ease-in-out infinite; }
-  @keyframes k1 { 0% { transform: translate(3.25px, 4px); opacity: 0; } 6% { opacity: 1; } 60% { transform: translate(3.25px, 12px); opacity: 1; } 68%, 100% { transform: translate(3.25px, 12px); opacity: 0; } }
-  .k1 .bx1 { animation: k1a 2.6s infinite; } .k1 .bx2 { animation: k1b 2.6s infinite; } .k1 .bx3 { animation: k1c 2.6s infinite; }
-  @keyframes k1a { 0%, 6% { fill: transparent; } 10%, 85% { fill: var(--ok); stroke: var(--ok); } 100% { fill: transparent; } }
-  @keyframes k1b { 0%, 33% { fill: transparent; } 37%, 85% { fill: var(--ok); stroke: var(--ok); } 100% { fill: transparent; } }
-  @keyframes k1c { 0%, 60% { fill: transparent; } 64%, 85% { fill: var(--ok); stroke: var(--ok); } 100% { fill: transparent; } }
-
-  .k2 .bub { animation: k2 1.6s ease-in infinite; }
-  .k2 .bb2 { animation-delay: .5s; } .k2 .bb3 { animation-delay: 1s; }
-  @keyframes k2 { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-5px); opacity: 0; } }
-
-  .k3 .needle { transform-origin: 8px 11.5px; animation: k3 2.4s infinite; }
-  @keyframes k3 { 0%, 10% { transform: rotate(-65deg); animation-timing-function: cubic-bezier(.3, 1.6, .5, 1); } 45%, 80% { transform: rotate(45deg); animation-timing-function: var(--inout); } 100% { transform: rotate(-65deg); } }
-
-  .k4 .res { animation: k4 2.6s var(--out) infinite; }
-  .k4 .rs1 { transform-origin: 2px 4.5px; } .k4 .rs2 { transform-origin: 2px 8px; animation-delay: .2s; } .k4 .rs3 { transform-origin: 2px 11.5px; animation-delay: .4s; }
-  @keyframes k4 { 0% { transform: scaleX(0); opacity: .85; } 35%, 82% { transform: scaleX(1); opacity: .85; } 100% { transform: scaleX(1); opacity: 0; } }
-
-  .k5 .lt1 { animation: k5a 2.4s infinite; } .k5 .lt2 { animation: k5b 2.4s infinite; } .k5 .lt3 { animation: k5c 2.4s infinite; }
-  @keyframes k5a { 0%, 22% { fill: var(--l); } 26%, 100% { fill: transparent; } }
-  @keyframes k5b { 0%, 22% { fill: transparent; } 26%, 46% { fill: var(--l); } 50%, 100% { fill: transparent; } }
-  @keyframes k5c { 0%, 46% { fill: transparent; stroke: var(--m); } 50%, 92% { fill: var(--ok); stroke: var(--ok); } 100% { fill: transparent; } }
-
-  /* ── Blocked by a rule (plays once, then still) ─────────────────── */
-  .no { stroke: var(--no); stroke-width: 1.5; fill: none; }
-  .b1 .gate { animation: b1 .7s both; }
-  @keyframes b1 { 0% { transform: translateY(-6px); opacity: 0; animation-timing-function: cubic-bezier(.5, 0, 1, .6); } 55% { transform: translateY(0); opacity: 1; animation-timing-function: var(--out); } 75% { transform: translateY(-1.2px); } 100% { transform: translateY(0); opacity: 1; } }
-
-  .b2 .shield { transform-origin: 8px 8px; animation: b2s .35s var(--spring) both; }
-  .b2 .slash { stroke-dasharray: 1; stroke-dashoffset: 1; animation: b2l .3s var(--out) .3s forwards; }
-  @keyframes b2s { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  @keyframes b2l { to { stroke-dashoffset: 0; } }
-
-  .b3 .arrow { animation: b3 .8s both; }
-  @keyframes b3 { 0% { transform: translateX(-2px); opacity: 0; animation-timing-function: cubic-bezier(.6, 0, 1, .6); } 45% { transform: translateX(1.8px); opacity: 1; animation-timing-function: var(--out); } 100% { transform: translateX(0); opacity: 1; } }
-  .b3 .wall { animation: b3w .8s both; }
-  @keyframes b3w { 0%, 42% { transform: translateX(0); } 55% { transform: translateX(.6px); } 100% { transform: translateX(0); } }
-
-  .b4 .shackle { animation: b4 .6s both; }
-  @keyframes b4 { 0% { transform: translateY(-2.5px); animation-timing-function: cubic-bezier(.6, 0, 1, .6); } 50% { transform: translateY(.4px); animation-timing-function: var(--out); } 100% { transform: translateY(0); } }
-
-  .b5 .stamp { transform-origin: 8px 8px; animation: b5 .5s both; }
-  @keyframes b5 { 0% { transform: scale(1.7); opacity: 0; animation-timing-function: cubic-bezier(.6, 0, 1, .6); } 60% { transform: scale(.9); opacity: 1; animation-timing-function: var(--out); } 100% { transform: scale(1); opacity: 1; } }
+.v1 .a5 .wire { stroke-dasharray: 1.2 1.8; animation: v1-a5 .6s linear infinite; }
+@keyframes v1-a5 { to { stroke-dashoffset: -3; } }
+.v1 .e1 .ln { transform-origin: 5.75px 8px; animation: v1-e1l 1.8s var(--out) infinite; }
+.v1 .e1 .pen { animation: v1-e1p 1.8s var(--out) infinite; }
+@keyframes v1-e1l { 0% { transform: scaleX(0); opacity: 1; } 65%, 85% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes v1-e1p { 0% { transform: translate(5.75px, 8px); opacity: 1; } 65%, 85% { transform: translate(10.25px, 8px); opacity: 1; } 100% { transform: translate(10.25px, 8px); opacity: 0; } }
+.v1 .e2 .typed { animation: v1-e2 2.2s infinite; animation-timing-function: steps(4, end); }
+@keyframes v1-e2 { 0% { clip-path: inset(0 100% 0 0); opacity: 1; } 55%, 85% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+.v1 .e3 .old { animation: v1-e3o 2.4s var(--inout) infinite; }
+.v1 .e3 .new { animation: v1-e3n 2.4s var(--inout) infinite; }
+@keyframes v1-e3o { 0%, 20% { transform: translateX(0); opacity: .55; } 45%, 85% { transform: translateX(-2.5px); opacity: 0; } 100% { transform: translateX(0); opacity: .55; } }
+@keyframes v1-e3n { 0%, 35% { transform: translateX(2.5px); opacity: 0; } 60%, 82% { transform: translateX(0); opacity: 1; } 95%, 100% { transform: translateX(0); opacity: 0; } }
+.v1 .e4 .hl { transform-origin: 5.25px 8px; animation: v1-e4 2s var(--out) infinite; }
+@keyframes v1-e4 { 0% { transform: scaleX(0); opacity: .4; } 45%, 82% { transform: scaleX(1); opacity: .4; } 100% { transform: scaleX(1); opacity: 0; } }
+.v1 .e5 .old { animation: v1-e5o 2.2s var(--spring) infinite; }
+.v1 .e5 .new { animation: v1-e5n 2.2s var(--spring) infinite; }
+@keyframes v1-e5o { 0%, 15% { transform: translateY(-3px); opacity: .55; } 50%, 85% { transform: translateY(0); opacity: .55; } 100% { transform: translateY(0); opacity: 0; } }
+@keyframes v1-e5n { 0%, 18% { transform: translateY(-2px); opacity: 0; } 52%, 85% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+.v1 .r1 .out { animation: v1-r1 1.8s linear infinite; }
+.v1 .r1 .o2 { animation-delay: -.6s; }
+.v1 .r1 .o3 { animation-delay: -1.2s; }
+@keyframes v1-r1 { 0% { transform: translateY(11.5px); opacity: 0; } 20%, 75% { opacity: 1; } 100% { transform: translateY(5px); opacity: 0; } }
+.v1 .r2 .bar { transform-origin: 4.5px 10.5px; animation: v1-r2 2s var(--out) infinite; }
+@keyframes v1-r2 { 0% { transform: scaleX(0); opacity: 1; } 70%, 85% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.v1 .r3 .chev { animation: v1-r3 1.6s infinite; }
+@keyframes v1-r3 { 0%, 15% { transform: translateX(0); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, 1, .6); } 45% { transform: translateX(5px); opacity: 0; } 46% { transform: translateX(-2.5px); opacity: 0; animation-timing-function: var(--out); } 70%, 100% { transform: translateX(0); opacity: 1; } }
+.v1 .r4 .spin { transform-origin: 10.5px 8px; animation: v1-r4 .8s steps(4, end) infinite; }
+@keyframes v1-r4 { to { transform: rotate(180deg); } }
+.v1 .r5 .bit { animation: v1-r5 1.2s var(--out) infinite; }
+.v1 .r5 .b2 { animation-delay: .4s; }
+.v1 .r5 .b3 { animation-delay: .8s; }
+@keyframes v1-r5 { 0% { transform: translateX(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateX(4px); opacity: 0; } }
+.v1 .p1 .bul { animation: v1-p1 2.6s var(--out) infinite; }
+.v1 .p1 .bu2 { animation-delay: .35s; }
+.v1 .p1 .bu3 { animation-delay: .7s; }
+@keyframes v1-p1 { 0%, 10% { fill: transparent; } 22%, 80% { fill: var(--l); } 95%, 100% { fill: transparent; } }
+.v1 .p2 .rowA { animation: v1-p2a 2.6s var(--inout) infinite; }
+.v1 .p2 .rowB { animation: v1-p2b 2.6s var(--inout) infinite; }
+@keyframes v1-p2a { 0%, 20% { transform: translateY(0); } 45%, 70% { transform: translateY(4px); } 95%, 100% { transform: translateY(0); } }
+@keyframes v1-p2b { 0%, 20% { transform: translateY(0); } 45%, 70% { transform: translateY(-4px); } 95%, 100% { transform: translateY(0); } }
+.v1 .p3 .strike { transform-origin: 6.75px 0; animation: v1-p3 2.6s var(--out) infinite; }
+.v1 .p3 .k2 { animation-delay: .4s; }
+.v1 .p3 .k3 { animation-delay: .8s; }
+.v1 .p3 .k1 { transform-origin: 6.75px 4px; }
+.v1 .p3 .k2 { transform-origin: 6.75px 8px; }
+.v1 .p3 .k3 { transform-origin: 6.75px 12px; }
+@keyframes v1-p3 { 0%, 8% { transform: scaleX(0); opacity: 1; } 28%, 80% { transform: scaleX(1); opacity: 1; } 95%, 100% { transform: scaleX(1); opacity: 0; } }
+.v1 .p4 .row { animation: v1-p4 2.6s var(--spring) infinite; }
+.v1 .p4 .r2r { animation-delay: .18s; }
+.v1 .p4 .r3r { animation-delay: .36s; }
+@keyframes v1-p4 { 0% { transform: translateY(-3px); opacity: 0; } 25%, 80% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+.v1 .p5 .ptr { animation: v1-p5 2.4s infinite; animation-timing-function: var(--spring); }
+@keyframes v1-p5 { 0%, 25% { transform: translate(0, 4px); } 33%, 58% { transform: translate(0, 8px); } 66%, 91% { transform: translate(0, 12px); } 100% { transform: translate(0, 4px); } }
+.v1 .m1 .br { transform-origin: 4px 0; animation: v1-m1 2.6s var(--out) infinite; }
+.v1 .m1 .b1 { transform-origin: 4px 4.5px; }
+.v1 .m1 .b2 { transform-origin: 4px 8.5px; animation-delay: .25s; }
+.v1 .m1 .b3 { transform-origin: 4px 12.5px; animation-delay: .5s; }
+@keyframes v1-m1 { 0% { transform: scaleX(0); opacity: 1; } 28%, 82% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.v1 .m1 .nd { animation: v1-m1n 2.6s var(--spring) infinite; }
+.v1 .m1 .n2 { animation-delay: .25s; }
+.v1 .m1 .n3 { animation-delay: .5s; }
+@keyframes v1-m1n { 0%, 22% { transform: scale(0); opacity: 1; } 36%, 82% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+.v1 .m2 .tok { animation: v1-m2 2.2s infinite; animation-timing-function: var(--inout); }
+@keyframes v1-m2 { 0% { transform: translate(4px, 2px); opacity: 0; } 8% { opacity: 1; } 45% { transform: translate(4px, 8.5px); } 78% { transform: translate(12px, 8.5px); opacity: 1; } 100% { transform: translate(12px, 8.5px); opacity: 0; } }
+.v1 .m2 .end { animation: v1-m2e 2.2s var(--spring) infinite; }
+@keyframes v1-m2e { 0%, 74% { transform: scale(1); fill: var(--m); } 84% { transform: scale(1.5); fill: var(--l); } 100% { transform: scale(1); fill: var(--m); } }
+.v1 .m3 .ol { animation: v1-m3 2.6s var(--out) infinite; }
+.v1 .m3 .ol2 { animation-delay: .15s; }
+.v1 .m3 .ol3 { animation-delay: .3s; }
+.v1 .m3 .ol4 { animation-delay: .45s; }
+@keyframes v1-m3 { 0% { transform: translateX(-3px); opacity: 0; } 25%, 80% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(0); opacity: 0; } }
+.v1 .m4 .pin { animation: v1-m4 2.6s infinite; }
+.v1 .m4 .pn2 { animation-delay: .2s; }
+.v1 .m4 .pn3 { animation-delay: .4s; }
+@keyframes v1-m4 { 0% { transform: translateY(-6px); opacity: 0; animation-timing-function: cubic-bezier(.5, 0, 1, .6); } 28% { transform: translateY(0); opacity: 1; animation-timing-function: var(--out); } 36% { transform: translateY(-1.2px); } 44%, 82% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+.v1 .m5 .c1 { transform-origin: 4.5px 3px; animation: v1-m5a 2.8s var(--out) infinite; }
+.v1 .m5 .c2 { transform-origin: 8px 4.5px; animation: v1-m5b 2.8s var(--out) infinite; }
+.v1 .m5 .bx2 { animation: v1-m5x2 2.8s var(--spring) infinite; }
+.v1 .m5 .bx3 { animation: v1-m5x3 2.8s var(--spring) infinite; }
+@keyframes v1-m5a { 0% { transform: scaleX(0); opacity: 1; } 25%, 85% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes v1-m5b { 0%, 25% { transform: scaleY(0); opacity: 1; } 50%, 85% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+@keyframes v1-m5x2 { 0%, 22% { transform: scale(.4); opacity: .3; } 32%, 85% { transform: scale(1); opacity: 1; } 100% { opacity: .3; } }
+@keyframes v1-m5x3 { 0%, 47% { transform: scale(.4); opacity: .3; } 57%, 85% { transform: scale(1); opacity: 1; } 100% { opacity: .3; } }
+.v1 .c1 .hand { transform-origin: 8px 8px; animation: v1-c1 2.6s var(--inout) infinite; }
+@keyframes v1-c1 { 0% { transform: rotate(0); } 60%, 100% { transform: rotate(360deg); } }
+.v1 .c2 .hand { transform-origin: 8px 8px; animation: v1-c2 6s steps(12, end) infinite; }
+@keyframes v1-c2 { to { transform: rotate(360deg); } }
+.v1 .c3 .chase { stroke-dasharray: 8 26.56; animation: v1-c3 1.4s linear infinite; }
+@keyframes v1-c3 { to { stroke-dashoffset: -34.56; } }
+.v1 .c4 .sheet { transform-origin: 8px 8px; animation: v1-c4 2.4s infinite; }
+@keyframes v1-c4 { 0%, 30% { transform: scaleY(1); animation-timing-function: cubic-bezier(.6, 0, 1, .6); } 42% { transform: scaleY(0); animation-timing-function: var(--out); } 56%, 100% { transform: scaleY(1); } }
+.v1 .c5 .glass { transform-origin: 8px 8px; animation: v1-c5 3s infinite; }
+.v1 .c5 .top { transform-origin: 8px 7px; animation: v1-c5t 3s linear infinite; }
+.v1 .c5 .bot { transform-origin: 8px 13.25px; animation: v1-c5b 3s linear infinite; }
+@keyframes v1-c5 { 0%, 75% { transform: rotate(0); animation-timing-function: var(--inout); } 100% { transform: rotate(180deg); } }
+@keyframes v1-c5t { 0% { transform: scaleY(1); } 70%, 100% { transform: scaleY(0); } }
+@keyframes v1-c5b { 0% { transform: scaleY(0); } 70%, 100% { transform: scaleY(1); } }
+.v1 .x1 .plug { animation: v1-x1 2.6s infinite; animation-timing-function: var(--spring); }
+@keyframes v1-x1 { 0%, 10% { transform: translateX(0); } 35%, 80% { transform: translateX(2px); } 100% { transform: translateX(0); } }
+.v1 .x1 .spark { animation: v1-x1s 2.6s var(--out) infinite; }
+@keyframes v1-x1s { 0%, 32% { opacity: 0; } 40% { opacity: 1; } 60%, 100% { opacity: 0; } }
+.v1 .x2 .arc { animation: v1-x2 1.6s var(--out) infinite; opacity: 0; }
+.v1 .x2 .arc2 { animation-delay: .25s; }
+@keyframes v1-x2 { 0% { opacity: 0; } 25% { opacity: 1; } 70%, 100% { opacity: 0; } }
+.v1 .x3 .tok { animation: v1-x3 1.1s var(--inout) infinite alternate; }
+@keyframes v1-x3 { from { transform: translateX(5.5px); } to { transform: translateX(10.25px); } }
+.v1 .x3 .box { animation: v1-x3b 2.2s var(--out) infinite; }
+@keyframes v1-x3b { 0%, 40% { fill: transparent; } 50% { fill: rgba(194, 196, 239, .45); } 70%, 100% { fill: transparent; } }
+.v1 .x4 .left { animation: v1-x4l 2.6s infinite; }
+.v1 .x4 .right { animation: v1-x4r 2.6s infinite; }
+@keyframes v1-x4l { 0%, 12% { transform: translateX(-1.6px); animation-timing-function: var(--spring); } 40%, 78% { transform: translateX(0); animation-timing-function: var(--inout); } 100% { transform: translateX(-1.6px); } }
+@keyframes v1-x4r { 0%, 12% { transform: translateX(1.6px); animation-timing-function: var(--spring); } 40%, 78% { transform: translateX(0); animation-timing-function: var(--inout); } 100% { transform: translateX(1.6px); } }
+.v1 .x5 .led1 { animation: v1-x5 1s steps(1, end) infinite; }
+.v1 .x5 .led2 { animation: v1-x5 1s steps(1, end) infinite; animation-delay: -.5s; }
+@keyframes v1-x5 { 0% { fill: var(--l); opacity: 1; } 50% { fill: var(--m); opacity: .25; } }
+.v1 .k1 .runner { animation: v1-k1 2.6s ease-in-out infinite; }
+@keyframes v1-k1 { 0% { transform: translate(3.25px, 4px); opacity: 0; } 6% { opacity: 1; } 60% { transform: translate(3.25px, 12px); opacity: 1; } 68%, 100% { transform: translate(3.25px, 12px); opacity: 0; } }
+.v1 .k1 .bx1 { animation: v1-k1a 2.6s infinite; }
+.v1 .k1 .bx2 { animation: v1-k1b 2.6s infinite; }
+.v1 .k1 .bx3 { animation: v1-k1c 2.6s infinite; }
+@keyframes v1-k1a { 0%, 6% { fill: transparent; } 10%, 85% { fill: var(--ok); stroke: var(--ok); } 100% { fill: transparent; } }
+@keyframes v1-k1b { 0%, 33% { fill: transparent; } 37%, 85% { fill: var(--ok); stroke: var(--ok); } 100% { fill: transparent; } }
+@keyframes v1-k1c { 0%, 60% { fill: transparent; } 64%, 85% { fill: var(--ok); stroke: var(--ok); } 100% { fill: transparent; } }
+.v1 .k2 .bub { animation: v1-k2 1.6s ease-in infinite; }
+.v1 .k2 .bb2 { animation-delay: .5s; }
+.v1 .k2 .bb3 { animation-delay: 1s; }
+@keyframes v1-k2 { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-5px); opacity: 0; } }
+.v1 .k3 .needle { transform-origin: 8px 11.5px; animation: v1-k3 2.4s infinite; }
+@keyframes v1-k3 { 0%, 10% { transform: rotate(-65deg); animation-timing-function: cubic-bezier(.3, 1.6, .5, 1); } 45%, 80% { transform: rotate(45deg); animation-timing-function: var(--inout); } 100% { transform: rotate(-65deg); } }
+.v1 .k4 .res { animation: v1-k4 2.6s var(--out) infinite; }
+.v1 .k4 .rs1 { transform-origin: 2px 4.5px; }
+.v1 .k4 .rs2 { transform-origin: 2px 8px; animation-delay: .2s; }
+.v1 .k4 .rs3 { transform-origin: 2px 11.5px; animation-delay: .4s; }
+@keyframes v1-k4 { 0% { transform: scaleX(0); opacity: .85; } 35%, 82% { transform: scaleX(1); opacity: .85; } 100% { transform: scaleX(1); opacity: 0; } }
+.v1 .k5 .lt1 { animation: v1-k5a 2.4s infinite; }
+.v1 .k5 .lt2 { animation: v1-k5b 2.4s infinite; }
+.v1 .k5 .lt3 { animation: v1-k5c 2.4s infinite; }
+@keyframes v1-k5a { 0%, 22% { fill: var(--l); } 26%, 100% { fill: transparent; } }
+@keyframes v1-k5b { 0%, 22% { fill: transparent; } 26%, 46% { fill: var(--l); } 50%, 100% { fill: transparent; } }
+@keyframes v1-k5c { 0%, 46% { fill: transparent; stroke: var(--m); } 50%, 92% { fill: var(--ok); stroke: var(--ok); } 100% { fill: transparent; } }
+.v1 .no { stroke: var(--no); stroke-width: 1.5; fill: none; }
+.v1 .b1 .gate { animation: v1-b1 .7s both; }
+@keyframes v1-b1 { 0% { transform: translateY(-6px); opacity: 0; animation-timing-function: cubic-bezier(.5, 0, 1, .6); } 55% { transform: translateY(0); opacity: 1; animation-timing-function: var(--out); } 75% { transform: translateY(-1.2px); } 100% { transform: translateY(0); opacity: 1; } }
+.v1 .b2 .shield { transform-origin: 8px 8px; animation: v1-b2s .35s var(--spring) both; }
+.v1 .b2 .slash { stroke-dasharray: 1; stroke-dashoffset: 1; animation: v1-b2l .3s var(--out) .3s forwards; }
+@keyframes v1-b2s { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes v1-b2l { to { stroke-dashoffset: 0; } }
+.v1 .b3 .arrow { animation: v1-b3 .8s both; }
+@keyframes v1-b3 { 0% { transform: translateX(-2px); opacity: 0; animation-timing-function: cubic-bezier(.6, 0, 1, .6); } 45% { transform: translateX(1.8px); opacity: 1; animation-timing-function: var(--out); } 100% { transform: translateX(0); opacity: 1; } }
+.v1 .b3 .wall { animation: v1-b3w .8s both; }
+@keyframes v1-b3w { 0%, 42% { transform: translateX(0); } 55% { transform: translateX(.6px); } 100% { transform: translateX(0); } }
+.v1 .b4 .shackle { animation: v1-b4 .6s both; }
+@keyframes v1-b4 { 0% { transform: translateY(-2.5px); animation-timing-function: cubic-bezier(.6, 0, 1, .6); } 50% { transform: translateY(.4px); animation-timing-function: var(--out); } 100% { transform: translateY(0); } }
+.v1 .b5 .stamp { transform-origin: 8px 8px; animation: v1-b5 .5s both; }
+@keyframes v1-b5 { 0% { transform: scale(1.7); opacity: 0; animation-timing-function: cubic-bezier(.6, 0, 1, .6); } 60% { transform: scale(.9); opacity: 1; animation-timing-function: var(--out); } 100% { transform: scale(1); opacity: 1; } }
+.v2 svg.ic { overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.v2 .g { filter: url(#goo); }
+.v2 .f { stroke: var(--m); stroke-width: 1.5; fill: none; }
+.v2 .a { stroke: var(--l); stroke-width: 1.5; fill: none; }
+.v2 .t { stroke-width: 1.1; }
+.v2 .dim { opacity: .45; }
+.v2 .fm { fill: var(--m); stroke: none; }
+.v2 .fa { fill: var(--l); stroke: none; }
+.v2 .fd { fill: var(--d); stroke: none; }
+.v2 .fok { fill: var(--ok); stroke: none; }
+.v2 .fno { fill: var(--no); stroke: none; }
+.v2 .no { stroke: var(--no); stroke-width: 1.5; fill: none; }
+.v2 .own { transform-box: fill-box; transform-origin: center; }
+.v2 .base { transform-box: fill-box; transform-origin: 50% 100%; }
+.v2 .left { transform-box: fill-box; transform-origin: 0 50%; }
+.v2 .t1 .bud { animation: v2-t1b 2.4s var(--inout) infinite; }
+.v2 .t1 .body { animation: v2-t1m 2.4s var(--inout) infinite; }
+@keyframes v2-t1b { 0%, 8% { transform: translateY(0) scale(.5); } 42% { transform: translateY(-4.6px) scale(1, 1.15); } 52%, 66% { transform: translateY(-5.2px) scale(1); } 92%, 100% { transform: translateY(0) scale(.5); } }
+@keyframes v2-t1m { 0%, 30% { transform: scale(1); } 44% { transform: scale(.94, 1.08); } 54% { transform: scale(1.06, .94); } 64% { transform: scale(1); } 90% { transform: scale(1.08, .92); } 100% { transform: scale(1); } }
+.v2 .t2 .s1 { animation: v2-t2a 1.6s ease-in-out infinite; }
+.v2 .t2 .s2 { animation: v2-t2b 1.6s ease-in-out infinite; }
+.v2 .t2 .s3 { animation: v2-t2a 1.6s ease-in-out infinite reverse; }
+@keyframes v2-t2a { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-1.6px); } }
+@keyframes v2-t2b { 0%, 100% { transform: translateX(-1px); } 50% { transform: translateX(1px); } }
+.v2 .t3 .p1 { animation: v2-t3a 2.2s infinite; }
+.v2 .t3 .p2 { animation: v2-t3b 2.2s infinite; }
+@keyframes v2-t3a { 0%, 12% { transform: translateX(0); animation-timing-function: var(--inout); } 48%, 60% { transform: translateX(-3.6px); animation-timing-function: var(--bouncy); } 88%, 100% { transform: translateX(0); } }
+@keyframes v2-t3b { 0%, 12% { transform: translateX(0); animation-timing-function: var(--inout); } 48%, 60% { transform: translateX(3.6px); animation-timing-function: var(--bouncy); } 88%, 100% { transform: translateX(0); } }
+.v2 .t4 .drop { animation: v2-t4 1.7s infinite; }
+@keyframes v2-t4 { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.2, .82); } 26% { transform: scale(.86, 1.14); } 40% { transform: scale(1.08, .93); } 54% { transform: scale(.97, 1.03); } 66% { transform: scale(1); } }
+.v2 .t5 .dot { animation: v2-t5 2.4s infinite; }
+@keyframes v2-t5 { 0%, 12% { transform: translate(0, 0) scale(1); animation-timing-function: var(--inout); } 44%, 60% { transform: translate(var(--x), var(--y)) scale(1.15); animation-timing-function: var(--bouncy); } 90%, 100% { transform: translate(0, 0) scale(1); } }
+.v2 .s1 .lens { animation: v2-s1 1.3s ease-in-out infinite alternate; }
+.v2 .s1 .slosh { animation: v2-s1i 1.3s ease-in-out infinite alternate; animation-delay: -.12s; }
+@keyframes v2-s1 { from { transform: translateX(-2.2px); } to { transform: translateX(2.2px); } }
+@keyframes v2-s1i { from { transform: translateX(1.1px) scale(1.35, .8); } 50% { transform: translateX(0) scale(1); } to { transform: translateX(-1.1px) scale(1.35, .8); } }
+.v2 .s2 .lens { animation: v2-s2 1.6s infinite; }
+.v2 .s2 .glass { animation: v2-s2g 1.6s infinite; }
+@keyframes v2-s2 { 0%, 100% { transform: translateX(-2.4px); animation-timing-function: var(--inout); } 50% { transform: translateX(2.4px); animation-timing-function: var(--inout); } }
+@keyframes v2-s2g { 0%, 50%, 100% { transform: scale(1); } 22% { transform: scale(1.25, .85) skewX(-8deg); } 72% { transform: scale(1.25, .85) skewX(8deg); } 38%, 88% { transform: scale(.94, 1.06); } }
+.v2 .s3 .lens { animation: v2-s3 2.6s infinite; }
+.v2 .s3 .glass { animation: v2-s3g 2.6s infinite; }
+@keyframes v2-s3 { 0% { transform: translate(-1.5px, -2px); animation-timing-function: var(--fall); } 18% { transform: translate(-1.5px, .6px); animation-timing-function: var(--spring); } 34% { transform: translate(-1.5px, -2px); animation-timing-function: var(--inout); } 50% { transform: translate(2px, -2px); animation-timing-function: var(--fall); } 68% { transform: translate(2px, .6px); animation-timing-function: var(--spring); } 84% { transform: translate(2px, -2px); animation-timing-function: var(--inout); } 100% { transform: translate(-1.5px, -2px); } }
+@keyframes v2-s3g { 0%, 14%, 34%, 64%, 84%, 100% { transform: scale(1); } 20%, 70% { transform: scale(1.22, .8); } 27%, 77% { transform: scale(.92, 1.08); } }
+.v2 .s4 .lens { transform-origin: 13px 13px; animation: v2-s4 2.6s infinite; }
+@keyframes v2-s4 { 0% { transform: rotate(0); } 8% { transform: rotate(22deg); } 22% { transform: rotate(-14deg); } 36% { transform: rotate(8deg); } 50% { transform: rotate(-4deg); } 62% { transform: rotate(1.5deg); } 72%, 100% { transform: rotate(0); } }
+.v2 .s5 .drip { animation: v2-s5 2.2s infinite; }
+.v2 .s5 .pool { animation: v2-s5p 2.2s infinite; }
+@keyframes v2-s5 { 0%, 10% { transform: translateY(0) scale(0); animation-timing-function: var(--out); } 40% { transform: translateY(.4px) scale(1, 1.15); animation-timing-function: var(--fall); } 62% { transform: translateY(4.4px) scale(.8, 1.35); } 68% { transform: translateY(5px) scale(1.8, .4); opacity: 1; } 82%, 100% { transform: translateY(5px) scale(2.2, .2); opacity: 0; } }
+@keyframes v2-s5p { 0%, 64% { transform: scaleY(1); } 72% { transform: scaleY(1.8); } 84%, 100% { transform: scaleY(1); } }
+.v2 .a1 .grp { transform-origin: 8px 8px; animation: v2-a1g 2.8s var(--inout) infinite; }
+.v2 .a1 .cell { animation: v2-a1 2.8s infinite; }
+@keyframes v2-a1g { 0%, 10% { transform: rotate(0); } 50%, 100% { transform: rotate(120deg); } }
+@keyframes v2-a1 { 0%, 10% { transform: translate(0, 0); animation-timing-function: var(--inout); } 42%, 62% { transform: translate(var(--x), var(--y)); animation-timing-function: var(--inout); } 92%, 100% { transform: translate(0, 0); } }
+.v2 .a2 .probe { animation: v2-a2 2.7s infinite; }
+.v2 .a2 .pr2 { animation-delay: .9s; }
+.v2 .a2 .pr3 { animation-delay: 1.8s; }
+@keyframes v2-a2 { 0% { transform: translate(0, 0); animation-timing-function: var(--inout); } 30%, 42% { transform: translate(var(--x), var(--y)); animation-timing-function: var(--spring); } 70%, 100% { transform: translate(0, 0); } }
+.v2 .a3 .sat { animation: v2-a3 1.8s infinite; }
+.v2 .a3 .sb { animation-delay: .6s; }
+.v2 .a3 .sc { animation-delay: 1.2s; }
+@keyframes v2-a3 { 0%, 100% { transform: translate(var(--x), var(--y)); animation-timing-function: var(--fall); } 30% { transform: translate(calc(var(--x) * .45), calc(var(--y) * .45)); animation-timing-function: var(--out); } 60% { transform: translate(var(--x), var(--y)); } }
+.v2 .a3 .core { animation: v2-a3c .6s infinite; }
+@keyframes v2-a3c { 0%, 20%, 100% { transform: scale(1); } 32% { transform: scale(1.18, .86); } 46% { transform: scale(.92, 1.08); } 60% { transform: scale(1); } }
+.v2 .a4 .w1 { animation: v2-a4a 3.2s ease-in-out infinite; }
+.v2 .a4 .w2 { animation: v2-a4b 3.6s ease-in-out infinite; }
+.v2 .a4 .w3 { animation: v2-a4c 3s ease-in-out infinite; }
+@keyframes v2-a4a { 0%, 100% { transform: translate(-4.5px, -3px); } 25% { transform: translate(-1.5px, -4.5px); } 50% { transform: translate(-2.2px, -1.6px); } 75% { transform: translate(-5px, -.5px); } }
+@keyframes v2-a4b { 0%, 100% { transform: translate(4.6px, -1px); } 30% { transform: translate(2.5px, 2px); } 55% { transform: translate(4.8px, 3.5px); } 80% { transform: translate(1.9px, -2.8px); } }
+@keyframes v2-a4c { 0%, 100% { transform: translate(0, 4.8px); } 33% { transform: translate(-3px, 3.4px); } 50% { transform: translate(-.6px, 2px); } 70% { transform: translate(3px, 4px); } }
+.v2 .a5 .hel { animation: v2-a5 2.4s infinite; }
+.v2 .a5 .mid { animation: v2-a5m 2.4s infinite; }
+@keyframes v2-a5 { 0%, 100% { transform: translate(calc(var(--x) * .55), calc(var(--y) * .55)); animation-timing-function: var(--inout); } 40% { transform: translate(var(--x), var(--y)); animation-timing-function: var(--bouncy); } 70% { transform: translate(calc(var(--x) * .55), calc(var(--y) * .55)); } }
+@keyframes v2-a5m { 0%, 100% { transform: translate(calc(var(--x) * .3), calc(var(--y) * .3)) scale(1); animation-timing-function: var(--inout); } 40% { transform: translate(calc(var(--x) * .5), calc(var(--y) * .5)) scale(.6); animation-timing-function: var(--bouncy); } 70% { transform: translate(calc(var(--x) * .3), calc(var(--y) * .3)) scale(1); } }
+.v2 .e1 .drop { animation: v2-e1d 2.4s infinite; }
+.v2 .e1 .ink { animation: v2-e1i 2.4s infinite; }
+@keyframes v2-e1d { 0% { transform: translateY(-4px) scale(.8, 1.3); opacity: 0; animation-timing-function: var(--fall); } 18% { transform: translateY(0) scale(.85, 1.2); opacity: 1; } 24% { transform: translateY(0) scale(1.6, .6); animation-timing-function: var(--spring); } 36%, 85% { transform: translateY(0) scale(1); opacity: 1; } 100% { opacity: 0; } }
+@keyframes v2-e1i { 0%, 22% { transform: scaleX(0); animation-timing-function: var(--spring); } 52%, 85% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.v2 .e2 .bead { animation: v2-e2b 2.2s infinite; }
+.v2 .e2 .trail { animation: v2-e2t 2.2s infinite; }
+@keyframes v2-e2b { 0% { transform: translateX(0) scale(.4); opacity: 0; animation-timing-function: var(--spring); } 10% { transform: translateX(0) scale(1); opacity: 1; animation-timing-function: var(--inout); } 30% { transform: translateX(2px) scale(1.35, .8); } 55% { transform: translateX(4.5px) scale(1.2, .85); animation-timing-function: var(--bouncy); } 66%, 85% { transform: translateX(4.5px) scale(1); opacity: 1; } 100% { transform: translateX(4.5px) scale(.4); opacity: 0; } }
+@keyframes v2-e2t { 0%, 10% { transform: scaleX(0); animation-timing-function: var(--inout); } 55%, 85% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.v2 .e3 .ln { animation: v2-e3 1.9s infinite; }
+@keyframes v2-e3 { 0%, 20%, 100% { transform: scale(1); fill: var(--m); } 32% { transform: scale(1.08, 2.4); fill: var(--l); } 44% { transform: scale(.96, .7); } 56% { transform: scale(1.03, 1.35); } 68% { transform: scale(1); fill: var(--l); } 90% { fill: var(--m); } }
+.v2 .e4 .old { animation: v2-e4o 2.6s infinite; }
+.v2 .e4 .dr { animation: v2-e4d 2.6s infinite; }
+.v2 .e4 .dr2 { animation-delay: .12s; }
+.v2 .e4 .new { animation: v2-e4n 2.6s infinite; }
+@keyframes v2-e4o { 0%, 10% { transform: scale(1); opacity: 1; } 35% { transform: scale(.5, 1.4); opacity: 1; } 45%, 100% { transform: scale(0, 1); opacity: 0; } }
+@keyframes v2-e4d { 0%, 22% { transform: translateY(0) scale(.2); opacity: 0; animation-timing-function: var(--fall); } 30% { transform: translateY(.6px) scale(1, 1.3); opacity: 1; } 50% { transform: translateY(5px) scale(.7, 1.4); opacity: 0; } 100% { opacity: 0; } }
+@keyframes v2-e4n { 0%, 48% { transform: scaleX(0); animation-timing-function: var(--spring); } 72%, 90% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.v2 .e5 .liq { animation: v2-e5 2.4s infinite; }
+.v2 .e5 .men { animation: v2-e5m 2.4s infinite; }
+@keyframes v2-e5 { 0% { transform: scaleX(0); animation-timing-function: var(--inout); } 60%, 85% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes v2-e5m { 0% { transform: translate(0, 0) scale(1); animation-timing-function: var(--inout); } 15% { transform: translate(1.1px, -.4px) scale(1.1, 1.25); } 30% { transform: translate(2.2px, .3px) scale(1, .9); } 45% { transform: translate(3.3px, -.4px) scale(1.1, 1.25); } 60%, 85% { transform: translate(4.4px, 0) scale(.6); opacity: 1; } 100% { transform: translate(4.4px, 0) scale(.6); opacity: 0; } }
+.v2 .r1 .fall { animation: v2-r1 1.2s infinite; }
+.v2 .r1 .fl2 { animation-delay: .4s; }
+.v2 .r1 .fl3 { animation-delay: .8s; }
+@keyframes v2-r1 { 0% { transform: translateY(0) scale(.4); opacity: 0; animation-timing-function: var(--fall); } 15% { opacity: 1; transform: translateY(.5px) scale(.9, 1.2); } 70% { transform: translateY(4.2px) scale(.8, 1.3); opacity: 1; } 80%, 100% { transform: translateY(4.6px) scale(1.6, .3); opacity: 0; } }
+.v2 .r1 .pool { animation: v2-r1p 1.2s var(--spring) infinite; animation-delay: .5s; }
+@keyframes v2-r1p { 0%, 100% { transform: scaleY(1); } 18% { transform: scaleY(1.7); } 40% { transform: scaleY(.85); } }
+.v2 .r2 .chev { animation: v2-r2 1.4s infinite; }
+@keyframes v2-r2 { 0%, 100% { transform: translateX(0) scale(1); } 18% { transform: translateX(-.8px) scale(.7, 1.15); animation-timing-function: var(--spring); } 40% { transform: translateX(1.6px) scale(1.35, .85); } 56% { transform: translateX(.4px) scale(.92, 1.06); } 70% { transform: translateX(0) scale(1); } }
+.v2 .r3 .drip { animation: v2-r3 1.5s infinite; }
+.v2 .r3 .dp2 { animation-delay: .5s; }
+.v2 .r3 .dp3 { animation-delay: 1s; }
+@keyframes v2-r3 { 0% { transform: translateY(0) scale(0); opacity: 1; animation-timing-function: var(--out); } 25% { transform: translateY(0) scale(1, 1.2); animation-timing-function: var(--fall); } 55% { transform: translateY(4.2px) scale(.8, 1.3); } 62% { transform: translateY(4.6px) scale(1.5, .6); animation-timing-function: var(--spring); } 75%, 88% { transform: translateY(4.6px) scale(1); opacity: 1; } 100% { transform: translateY(4.6px) scale(1); opacity: 0; } }
+.v2 .r4 .bub { animation: v2-r4 1.6s infinite; }
+.v2 .r4 .bu2 { animation-delay: .55s; }
+.v2 .r4 .bu3 { animation-delay: 1.1s; }
+@keyframes v2-r4 { 0% { transform: translateY(0) scale(.3); opacity: 0; animation-timing-function: ease-in; } 15% { opacity: 1; } 75% { transform: translateY(-5px) scale(1, 1.1); opacity: 1; animation-timing-function: var(--out); } 85% { transform: translateY(-5.4px) scale(1.7); opacity: .6; } 100% { transform: translateY(-5.4px) scale(2.1); opacity: 0; } }
+.v2 .r5 .jet { animation: v2-r5 1.6s infinite; }
+@keyframes v2-r5 { 0%, 8% { transform: translateX(0) scale(.3); opacity: 0; animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 14% { opacity: 1; transform: translateX(.5px) scale(1.4, .7); } 40% { transform: translateX(4.6px) scale(1.9, .6); } 48% { transform: translateX(5.2px) scale(.4, 1.7); animation-timing-function: var(--spring); } 62% { transform: translateX(5px) scale(.7, 1.2); opacity: 1; } 80% { transform: translateY(1.8px) translateX(5px) scale(.6, 1.1); opacity: .6; } 100% { transform: translateY(3px) translateX(5px) scale(.3); opacity: 0; } }
+.v2 .p1 .splat { animation: v2-p1 2.7s infinite; }
+.v2 .p1 .sp2 { animation-delay: .35s; }
+.v2 .p1 .sp3 { animation-delay: .7s; }
+@keyframes v2-p1 { 0% { transform: translateY(-4px) scale(.7, 1.3); opacity: 0; animation-timing-function: var(--fall); } 14% { transform: translateY(0) scale(.85, 1.15); opacity: 1; } 19% { transform: translateY(0) scale(1.6, .55); animation-timing-function: var(--spring); } 32%, 80% { transform: translateY(0) scale(1); opacity: 1; } 95%, 100% { transform: translateY(0) scale(.6); opacity: 0; } }
+.v2 .p2 .rowA { animation: v2-p2a 2.8s infinite; }
+.v2 .p2 .rowB { animation: v2-p2b 2.8s infinite; }
+@keyframes v2-p2a { 0%, 18% { transform: translateY(0); animation-timing-function: var(--inout); } 46%, 66% { transform: translateY(4px); animation-timing-function: var(--inout); } 94%, 100% { transform: translateY(0); } }
+@keyframes v2-p2b { 0%, 18% { transform: translateY(0); animation-timing-function: var(--inout); } 46%, 66% { transform: translateY(-4px); animation-timing-function: var(--inout); } 94%, 100% { transform: translateY(0); } }
+.v2 .p3 .bar { animation: v2-p3 2.6s infinite; }
+.v2 .p3 .bb2 { animation-delay: .2s; }
+.v2 .p3 .bb3 { animation-delay: .4s; }
+@keyframes v2-p3 { 0% { transform: scaleX(0); animation-timing-function: var(--bouncy); } 30%, 72% { transform: scaleX(1); animation-timing-function: cubic-bezier(.6, -0.4, .8, .6); } 92%, 100% { transform: scaleX(0); } }
+.v2 .p4 .bub { animation: v2-p4 2.8s infinite; }
+.v2 .p4 .pb2 { animation-delay: .25s; }
+.v2 .p4 .pb3 { animation-delay: .5s; }
+@keyframes v2-p4 { 0% { transform: translateY(var(--rise)) scale(.4); opacity: 0; animation-timing-function: var(--out); } 12% { opacity: 1; } 30% { transform: translateY(-.6px) scale(.9, 1.15); animation-timing-function: var(--spring); } 40% { transform: translateY(0) scale(1.15, .88); } 50%, 82% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 0; } }
+.v2 .p5 .bead { animation: v2-p5 2.8s infinite; }
+@keyframes v2-p5 {
+    0% { transform: translateY(0) scale(1); animation-timing-function: var(--fall); }
+    16% { transform: translateY(0) scale(1.35, .72); animation-timing-function: var(--spring); }
+    26% { transform: translateY(0) scale(1); animation-timing-function: var(--fall); }
+    42% { transform: translateY(4px) scale(1.35, .72); animation-timing-function: var(--spring); }
+    52% { transform: translateY(4px) scale(1); animation-timing-function: var(--fall); }
+    68% { transform: translateY(8px) scale(1.35, .72); animation-timing-function: var(--spring); }
+    78%, 88% { transform: translateY(8px) scale(1); opacity: 1; }
+    96% { transform: translateY(8px) scale(.3); opacity: 0; }
+    97% { transform: translateY(-2px) scale(.3); opacity: 0; animation-timing-function: var(--out); }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+.v2 .m1 .sap { animation: v2-m1s 2.8s infinite; }
+@keyframes v2-m1s { 0% { transform: translateY(0); opacity: 0; animation-timing-function: var(--inout); } 8% { opacity: 1; } 60% { transform: translateY(9.5px); opacity: 1; } 70%, 100% { transform: translateY(9.5px); opacity: 0; } }
+.v2 .m1 .br { animation: v2-m1b 2.8s infinite; }
+.v2 .m1 .bl2 { animation-delay: .5s; }
+.v2 .m1 .bl3 { animation-delay: 1s; }
+@keyframes v2-m1b { 0%, 10% { transform: scaleX(0); animation-timing-function: var(--bouncy); } 28%, 80% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.v2 .m1 .bulb { animation: v2-m1n 2.8s infinite; }
+.v2 .m1 .nb2 { animation-delay: .5s; }
+.v2 .m1 .nb3 { animation-delay: 1s; }
+@keyframes v2-m1n { 0%, 18% { transform: scale(0); animation-timing-function: var(--bouncy); } 34%, 80% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+.v2 .m2 .trunkfill { animation: v2-m2t 2.8s infinite; }
+@keyframes v2-m2t { 0% { transform: scaleY(0); animation-timing-function: var(--inout); } 35%, 85% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+.v2 .m2 .brfill { animation: v2-m2b 2.8s infinite; }
+.v2 .m2 .bf2 { animation-delay: .25s; }
+.v2 .m2 .bf3 { animation-delay: .5s; }
+@keyframes v2-m2b { 0%, 25% { transform: scaleX(0); animation-timing-function: var(--spring); } 50%, 85% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.v2 .m3 .node { animation: v2-m3 2.4s infinite; }
+.v2 .m3 .nd2 { animation-delay: .4s; }
+.v2 .m3 .nd3 { animation-delay: .8s; }
+.v2 .m3 .nd4 { animation-delay: 1.2s; }
+@keyframes v2-m3 { 0%, 100% { transform: scale(.7); fill: var(--m); } 12% { transform: scale(1.55, 1.25); fill: var(--l); animation-timing-function: var(--spring); } 24% { transform: scale(1.1); } 40% { transform: scale(.7); fill: var(--m); } }
+.v2 .m4 .spill { animation: v2-m4 3s infinite; }
+.v2 .m4 .sl2 { animation-delay: .3s; }
+.v2 .m4 .sl3 { animation-delay: .6s; }
+.v2 .m4 .sl4 { animation-delay: .9s; }
+@keyframes v2-m4 { 0% { transform: scale(0); animation-timing-function: var(--spring); } 30%, 70% { transform: scale(1); opacity: .9; } 90%, 100% { transform: scale(0); opacity: 0; } }
+.v2 .m5 .pin { animation: v2-m5 2.8s infinite; }
+.v2 .m5 .pn2 { animation-delay: .25s; }
+.v2 .m5 .pn3 { animation-delay: .5s; }
+@keyframes v2-m5 { 0% { transform: translateY(-6px) scale(.7, 1.3); opacity: 0; animation-timing-function: var(--fall); } 20% { transform: translateY(0) scale(.8, 1.25); opacity: 1; } 25% { transform: translateY(0) scale(1.6, .55); animation-timing-function: var(--spring); } 38%, 82% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 0; } }
+.v2 .c1 .level { animation: v2-c1 3.2s infinite; }
+@keyframes v2-c1 { 0% { transform: translateY(11.5px); animation-timing-function: var(--inout); } 55%, 70% { transform: translateY(3.5px); animation-timing-function: var(--fall); } 100% { transform: translateY(11.5px); } }
+.v2 .c1 .wave { animation: v2-c1w 1.1s ease-in-out infinite alternate; }
+@keyframes v2-c1w { from { transform: translateX(-1.5px) scale(1, .8); } to { transform: translateX(1.5px) scale(1, 1.2); } }
+.v2 .c2 .hand { transform-origin: 8px 8px; animation: v2-c2 4s infinite; }
+@keyframes v2-c2 {
+    0%, 8% { transform: rotate(0); animation-timing-function: var(--spring); }
+    18% { transform: rotate(104deg); } 24% { transform: rotate(84deg); } 30%, 33% { transform: rotate(90deg); animation-timing-function: var(--spring); }
+    43% { transform: rotate(194deg); } 49% { transform: rotate(174deg); } 55%, 58% { transform: rotate(180deg); animation-timing-function: var(--spring); }
+    68% { transform: rotate(284deg); } 74% { transform: rotate(264deg); } 80%, 83% { transform: rotate(270deg); animation-timing-function: var(--spring); }
+    93% { transform: rotate(374deg); } 97% { transform: rotate(356deg); } 100% { transform: rotate(360deg); }
+  }
+.v2 .c3 .drop { animation: v2-c3 1.3s infinite; }
+@keyframes v2-c3 { 0% { transform: translateY(0) scale(0); animation-timing-function: var(--out); } 30% { transform: translateY(.3px) scale(1, 1.2); animation-timing-function: var(--fall); } 62% { transform: translateY(6.6px) scale(.8, 1.35); opacity: 1; } 68%, 100% { transform: translateY(7.2px) scale(1.8, .3); opacity: 0; } }
+.v2 .c3 .pool { animation: v2-c3p 1.3s infinite; }
+@keyframes v2-c3p { 0%, 60% { transform: scale(1); } 70% { transform: scale(1.12, 1.5); animation-timing-function: var(--spring); } 86%, 100% { transform: scale(1); } }
+.v2 .c4 .glass { transform-origin: 8px 8px; animation: v2-c4 3.2s infinite; }
+.v2 .c4 .top { animation: v2-c4t 3.2s linear infinite; }
+.v2 .c4 .bot { animation: v2-c4b 3.2s linear infinite; }
+.v2 .c4 .stream { animation: v2-c4s 3.2s linear infinite; }
+@keyframes v2-c4 { 0%, 76% { transform: rotate(0); animation-timing-function: var(--spring); } 96%, 100% { transform: rotate(180deg); } }
+@keyframes v2-c4t { 0% { transform: scaleY(1); } 70%, 100% { transform: scaleY(0); } }
+@keyframes v2-c4b { 0%, 6% { transform: scaleY(0); } 74%, 100% { transform: scaleY(1); } }
+@keyframes v2-c4s { 0%, 3% { transform: scaleY(0); } 8%, 66% { transform: scaleY(1); } 72%, 100% { transform: scaleY(0); } }
+.v2 .c5 .ball { animation: v2-c5 1s infinite; }
+@keyframes v2-c5 { 0%, 100% { transform: translateY(-3.6px) scale(.92, 1.08); animation-timing-function: var(--fall); } 42% { transform: translateY(0) scale(.95, 1.05); } 50% { transform: translateY(.3px) scale(1.45, .65); animation-timing-function: var(--out); } 60% { transform: translateY(-.8px) scale(.9, 1.12); animation-timing-function: var(--out); } }
+.v2 .x1 .lb { animation: v2-x1l 2.4s infinite; }
+.v2 .x1 .rb { animation: v2-x1r 2.4s infinite; }
+@keyframes v2-x1l { 0%, 10% { transform: translateX(0) scale(1); animation-timing-function: var(--inout); } 40% { transform: translateX(2.2px) scale(1.15, .9); } 50%, 66% { transform: translateX(2px) scale(1); animation-timing-function: var(--inout); } 82% { transform: translateX(-.4px) scale(.9, 1.1); animation-timing-function: var(--spring); } 100% { transform: translateX(0) scale(1); } }
+@keyframes v2-x1r { 0%, 10% { transform: translateX(0) scale(1); animation-timing-function: var(--inout); } 40% { transform: translateX(-2.2px) scale(1.15, .9); } 50%, 66% { transform: translateX(-2px) scale(1); animation-timing-function: var(--inout); } 82% { transform: translateX(.4px) scale(.9, 1.1); animation-timing-function: var(--spring); } 100% { transform: translateX(0) scale(1); } }
+.v2 .x2 .bulge { animation: v2-x2 1.8s var(--inout) infinite alternate; }
+@keyframes v2-x2 { from { transform: translateX(0) scale(1, .7); } 50% { transform: translateX(3.6px) scale(1.4, 1); } to { transform: translateX(7.2px) scale(1, .7); } }
+.v2 .x2 .srv { animation: v2-x2s 3.6s infinite; }
+@keyframes v2-x2s { 0%, 44%, 100% { transform: scale(1); } 52% { transform: scale(1.18, .88); animation-timing-function: var(--spring); } 62% { transform: scale(1); } }
+.v2 .x3 .drop { animation: v2-x3 2s infinite; }
+@keyframes v2-x3 { 0% { transform: translate(0, 0) scale(0); animation-timing-function: var(--out); } 14% { transform: translate(0, 0) scale(1); animation-timing-function: linear; } 32% { transform: translate(2.8px, -3.4px) scale(1.25, .85); animation-timing-function: linear; } 50% { transform: translate(5.6px, -1px) scale(.85, 1.2); } 54%, 100% { transform: translate(6.4px, 0) scale(.3); opacity: 0; } }
+.v2 .x3 .srv { animation: v2-x3s 2s infinite; }
+@keyframes v2-x3s { 0%, 50%, 100% { transform: scale(1); } 58% { transform: scale(1.22, .86); animation-timing-function: var(--spring); } 72% { transform: scale(.96, 1.04); } 84% { transform: scale(1); } }
+.v2 .x4 .plug { animation: v2-x4 2.4s infinite; }
+.v2 .x4 .sock { animation: v2-x4s 2.4s infinite; }
+@keyframes v2-x4 { 0%, 10% { transform: translateX(0); animation-timing-function: var(--fall); } 30% { transform: translateX(2.4px) scale(.85, 1.1); animation-timing-function: var(--spring); } 42%, 78% { transform: translateX(2px) scale(1); animation-timing-function: var(--inout); } 100% { transform: translateX(0); } }
+@keyframes v2-x4s { 0%, 28%, 100% { transform: scale(1); } 34% { transform: scale(.86, 1.16); animation-timing-function: var(--spring); } 48% { transform: scale(1.05, .96); } 58% { transform: scale(1); } }
+.v2 .x5 .lvl1 { animation: v2-x5a 2.4s ease-in-out infinite; }
+.v2 .x5 .lvl2 { animation: v2-x5b 2.4s ease-in-out infinite; }
+@keyframes v2-x5a { 0%, 100% { transform: scaleY(1.45); } 50% { transform: scaleY(.55); } }
+@keyframes v2-x5b { 0%, 100% { transform: scaleY(.55); } 50% { transform: scaleY(1.45); } }
+.v2 .k1 .fill { animation: v2-k1 2.8s infinite; }
+.v2 .k1 .fi2 { animation-delay: .35s; }
+.v2 .k1 .fi3 { animation-delay: .7s; }
+@keyframes v2-k1 { 0% { transform: scaleY(0); fill: var(--l); animation-timing-function: var(--spring); } 30% { transform: scaleY(1); fill: var(--l); } 38%, 80% { transform: scaleY(1); fill: var(--ok); } 100% { transform: scaleY(1); fill: var(--ok); opacity: 0; } }
+.v2 .k2 .drop { animation: v2-k2 2.4s infinite; }
+@keyframes v2-k2 { 0% { transform: translateY(0) scale(.5); opacity: 0; animation-timing-function: var(--fall); } 10% { opacity: 1; } 70% { transform: translateY(11px) scale(.8, 1.3); opacity: 1; } 76%, 100% { transform: translateY(11.4px) scale(1.6, .3); opacity: 0; } }
+.v2 .k2 .ring { animation: k2r 2.4s infinite; }
+.v2 .k2 .rg1 { animation-name: v2-k2r1; }
+.v2 .k2 .rg2 { animation-name: v2-k2r2; }
+.v2 .k2 .rg3 { animation-name: v2-k2r3; }
+@keyframes v2-k2r1 { 0%, 18% { stroke: var(--m); transform: scale(1); } 24% { stroke: var(--ok); transform: scale(1.3, .8); animation-timing-function: var(--spring); } 34%, 88% { stroke: var(--ok); transform: scale(1); } 100% { stroke: var(--m); } }
+@keyframes v2-k2r2 { 0%, 36% { stroke: var(--m); transform: scale(1); } 42% { stroke: var(--ok); transform: scale(1.3, .8); animation-timing-function: var(--spring); } 52%, 88% { stroke: var(--ok); transform: scale(1); } 100% { stroke: var(--m); } }
+@keyframes v2-k2r3 { 0%, 54% { stroke: var(--m); transform: scale(1); } 60% { stroke: var(--ok); transform: scale(1.3, .8); animation-timing-function: var(--spring); } 70%, 88% { stroke: var(--ok); transform: scale(1); } 100% { stroke: var(--m); } }
+.v2 .k3 .pill { animation: v2-k3 2.6s infinite; }
+.v2 .k3 .pl2 { animation-delay: .22s; }
+.v2 .k3 .pl3 { animation-delay: .44s; }
+@keyframes v2-k3 { 0% { transform: translateY(3px) scale(.4); opacity: 0; animation-timing-function: var(--bouncy); } 22%, 80% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(0) scale(.6); opacity: 0; } }
+.v2 .k4 .bubble { animation: v2-k4 2.8s infinite; }
+@keyframes v2-k4 { 0% { transform: translateX(-4px) scale(1.2, .85); } 14% { transform: translateX(3px) scale(1.25, .8); } 28% { transform: translateX(-2px) scale(1.15, .9); } 40% { transform: translateX(1.1px); } 50% { transform: translateX(-.4px); } 58%, 88% { transform: translateX(0) scale(1); } 100% { transform: translateX(-4px) scale(1.2, .85); } }
+.v2 .k4 .tube { animation: v2-k4t 2.8s infinite; }
+@keyframes v2-k4t { 0%, 56% { stroke: var(--m); } 62%, 88% { stroke: var(--ok); } 100% { stroke: var(--m); } }
+.v2 .k5 .drop { animation: v2-k5d .9s infinite; }
+@keyframes v2-k5d { 0% { transform: translateY(0) scale(.4); opacity: 0; animation-timing-function: var(--fall); } 12% { opacity: 1; } 60% { transform: translateY(5.4px) scale(.8, 1.3); opacity: 1; } 70%, 100% { transform: translateY(6px) scale(1.6, .3); opacity: 0; } }
+.v2 .k5 .lvl { animation: v2-k5l 3.6s infinite; }
+@keyframes v2-k5l { 0% { transform: scaleY(.15); fill: var(--l); animation-timing-function: var(--spring); } 18% { transform: scaleY(.4); animation-timing-function: var(--spring); } 43% { transform: scaleY(.68); animation-timing-function: var(--spring); } 68% { transform: scaleY(1); fill: var(--l); } 74%, 92% { transform: scaleY(1); fill: var(--ok); } 100% { transform: scaleY(.15); fill: var(--l); } }
+.v2 .b1 .drop { animation: v2-b1 .9s both; }
+@keyframes v2-b1 { 0% { transform: translateX(-5px) scale(1.5, .7); opacity: 0; animation-timing-function: cubic-bezier(.4, 0, 1, .7); } 12% { opacity: 1; } 45% { transform: translateX(1px) scale(1.4, .75); } 55% { transform: translateX(2.6px) scale(.35, 1.8); animation-timing-function: var(--spring); } 100% { transform: translateX(2.4px) scale(.45, 1.5); opacity: 1; } }
+.v2 .b2 .shield { transform-origin: 8px 8px; animation: v2-b2 .8s both; }
+@keyframes v2-b2 { 0% { transform: scale(.3); opacity: 0; animation-timing-function: var(--out); } 30% { transform: scale(1.18, .86); opacity: 1; } 48% { transform: scale(.92, 1.08); } 66% { transform: scale(1.04, .97); } 84%, 100% { transform: scale(1); opacity: 1; } }
+.v2 .b2 .bar { animation: v2-b2b .5s var(--bouncy) .35s both; }
+@keyframes v2-b2b { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.v2 .b3 .blob { animation: v2-b3 1.1s both; }
+.v2 .b3 .wall { animation: v2-b3w 1.1s both; }
+@keyframes v2-b3 { 0% { transform: translateX(-4px) scale(1.3, .8); opacity: 0; animation-timing-function: cubic-bezier(.4, 0, 1, .7); } 10% { opacity: 1; } 36% { transform: translateX(1.4px) scale(.6, 1.35); animation-timing-function: var(--out); } 56% { transform: translateX(-1.2px) scale(1.2, .88); } 72% { transform: translateX(-.6px) scale(.94, 1.06); } 88%, 100% { transform: translateX(-.8px) scale(1); opacity: 1; } }
+@keyframes v2-b3w { 0%, 34% { transform: translateX(0) scaleY(1); } 42% { transform: translateX(.7px) scaleY(1.06); } 58% { transform: translateX(-.3px); } 72%, 100% { transform: translateX(0) scaleY(1); } }
+.v2 .b4 .hl { animation: v2-b4l .8s both; }
+.v2 .b4 .hr { animation: v2-b4r .8s both; }
+.v2 .b4 .bar { animation: v2-b4b .35s var(--bouncy) .6s both; }
+@keyframes v2-b4l { 0% { transform: translateX(-4px); animation-timing-function: cubic-bezier(.4, 0, 1, .7); } 55% { transform: translateX(.5px); animation-timing-function: var(--spring); } 100% { transform: translateX(0); } }
+@keyframes v2-b4r { 0% { transform: translateX(4px); animation-timing-function: cubic-bezier(.4, 0, 1, .7); } 55% { transform: translateX(-.5px); animation-timing-function: var(--spring); } 100% { transform: translateX(0); } }
+@keyframes v2-b4b { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.v2 .b5 .disc { animation: v2-b5 .9s both; }
+.v2 .b5 .bar { animation: v2-b5b .35s var(--bouncy) .6s both; }
+@keyframes v2-b5 { 0% { transform: translateY(-7px) scale(.45, .6); opacity: 0; animation-timing-function: var(--fall); } 14% { opacity: 1; } 42% { transform: translateY(0) scale(.85, 1.1); } 50% { transform: translateY(.8px) scale(1.3, .72); animation-timing-function: var(--spring); } 68% { transform: translateY(0) scale(.95, 1.04); } 84%, 100% { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes v2-b5b { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 </style>
 </head>
 <body>
-<h1>Step icon options</h1>
-<p class="lede">Five new animations for each icon that is new or that moved the same way as another one. Each card shows the icon large, then at its real 16px size beside the line Code shows while it works. Click one card per icon; your choices collect in the bar at the bottom, ready to paste back.</p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="goo" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation=".55" result="b"/>
+    <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="g"/>
+    <feBlend in="SourceGraphic" in2="g"/>
+  </filter>
+</svg>
+<h1>Step icon options · before and fluid</h1>
+<p class="lede">Every icon with both sets: the first line animations (1–5) and the fluid ones (6–10), redone with drops that merge, squash and stretch, springy overshoot and filling liquid. Each card shows the icon large, then at its real 16px size beside the line Code shows. Pick one card per icon, from either row; your picks collect in the bar at the bottom.</p>
 <div class="controls">
   <span>Speed</span>
   <button data-rate="0.25">¼×</button>
   <button data-rate="0.5">½×</button>
   <button data-rate="1" aria-pressed="true">1×</button>
-  <span style="margin-left:12px">Pause</span>
-  <button id="pause">Pause</button>
+  <button id="pause" style="margin-left:12px">Pause</button>
   <button id="replay">Replay “Blocked”</button>
 </div>
 <main id="groups"></main>
 <div class="picks"><code id="picks">No picks yet.</code><button id="copy">Copy</button></div>
-
 <script>
+const BEFORE = (() => { 
 const LENS = (cx, cy, r, hx, hy) =>
   `<circle class="f" cx="${cx}" cy="${cy}" r="${r}"/><path class="f" d="M${cx + r * 0.72} ${cy + r * 0.72}L${hx} ${hy}"/>`;
 const PAGE = '<path class="f" d="M3.75 1.75h8.5v12.5h-8.5z"/>';
@@ -531,37 +765,256 @@ const GROUPS = [
   },
 ];
 
-const picks = JSON.parse(localStorage.getItem('stepIconPicks') || '{}');
-const svg = (cls, inner) => `<svg class="ic ${cls}" viewBox="0 0 16 16" aria-hidden="true">${inner}</svg>`;
+ return GROUPS; })();
+const FLUID = (() => { 
+const LENS = (cx, cy, r, hx, hy) =>
+  `<circle class="f" cx="${cx}" cy="${cy}" r="${r}"/><path class="f" d="M${cx + r * 0.72} ${cy + r * 0.72}L${hx} ${hy}"/>`;
+const PAGE = '<path class="f" d="M3.75 1.75h8.5v12.5h-8.5z"/>';
+const TERM = '<rect class="f" x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/>';
+const CHEV = '<path class="a" d="M4.5 6.25 6.75 8 4.5 9.75"/>';
+const CLOCK = '<circle class="f" cx="8" cy="8" r="6.25"/>';
+const SHIELD = (cls = 'no') => `<path class="${cls}" d="M8 1.75 13.25 3.75V8c0 3-2.25 5.25-5.25 6.25C4.75 13.25 2.5 11 2.5 8V3.75z"/>`;
+const TRI = [[0, -5.2], [4.5, 2.6], [-4.5, 2.6]];
+const v = (x, y) => `style="--x:${x}px;--y:${y}px"`;
 
+const GROUPS = [
+  {
+    key: 'Think', line: 'Thinking…', about: 'Between steps.',
+    opts: [
+      ['Bud', 'A small drop buds off the top, floats, and sinks back in.', 't1',
+        '<g class="g"><circle class="fm body own" cx="8" cy="10" r="3.4"/><circle class="fa bud own" cx="8" cy="10" r="1.7"/></g>'],
+      ['Slosh', 'A little pool whose surface sloshes from side to side.', 't2',
+        '<g class="g"><rect class="fm" x="3" y="10" width="10" height="3" rx="1.5"/><circle class="fm s1" cx="5" cy="10" r="1.9"/><circle class="fa s2" cx="8" cy="9.6" r="2"/><circle class="fm s3" cx="11" cy="10" r="1.9"/></g>'],
+      ['Pinch', 'One drop pulls into two, the neck snaps, and they spring back together.', 't3',
+        '<g class="g"><circle class="fm p1" cx="8" cy="8" r="2.6"/><circle class="fa p2" cx="8" cy="8" r="2.6"/></g>'],
+      ['Wobble', 'A drop of jelly, wobbling as if just set down.', 't4',
+        '<circle class="fm drop own" cx="8" cy="8" r="3.6"/><circle class="fa" cx="6.7" cy="6.7" r=".9" style="opacity:.7"/>'],
+      ['Bloom', 'Four drops run together into one, then burst back out.', 't5',
+        '<g class="g">' + [[-3, -3], [3, -3], [3, 3], [-3, 3]].map(([x, y], i) =>
+          `<circle class="${i % 2 ? 'fa' : 'fm'} dot" cx="${8 + x}" cy="${8 + y}" r="1.7" ${v(-x, -y)}/>`).join('') + '</g>'],
+    ],
+  },
+  {
+    key: 'Search', line: 'Searching for “parse”', about: 'Searching the code.',
+    opts: [
+      ['Slosh', 'The glass sweeps across and the liquid in it lags behind.', 's1',
+        `<g class="lens">${LENS(7, 7, 3.4, 12.6, 12.6)}<circle class="fa slosh own" cx="7" cy="8" r="1.5"/></g>`],
+      ['Stretch', 'The glass is soft: it stretches the way it moves, then rounds out.', 's2',
+        `<g class="lens"><circle class="fa glass own" cx="7" cy="7" r="2.3" style="opacity:.35"/>${LENS(7, 7, 3.4, 12.6, 12.6)}</g>`],
+      ['Dip', 'The glass dips down onto a spot, squashes, lifts, moves on.', 's3',
+        `<path class="f dim t" d="M2 14h12"/><g class="lens"><g class="glass own">${LENS(7, 8, 3, 11.7, 12.7)}</g></g>`],
+      ['Swing', 'The glass swings on its handle and settles, like a weight on a spring.', 's4',
+        `<g class="lens">${LENS(7, 7, 3.4, 13, 13)}<circle class="fa" cx="6" cy="6" r=".8" style="opacity:.8"/></g>`],
+      ['Drip', 'A drop forms under the glass and drips the find onto the line.', 's5',
+        `${LENS(7, 5.5, 3.2, 12, 10.5)}<g class="g"><rect class="fm pool base" x="2" y="13.4" width="12" height="1.2" rx=".6"/><circle class="fa drip own" cx="7" cy="9.4" r="1.2"/></g>`],
+    ],
+  },
+  {
+    key: 'Helpers', line: '3 helpers are looking', about: 'Helpers (agents) working.',
+    opts: [
+      ['Divide', 'One drop divides into three with a twist, then they flow back together.', 'a1',
+        '<g class="grp"><g class="g">' + TRI.map(([x, y], i) => `<circle class="${i ? 'fa' : 'fm'} cell" cx="8" cy="8" r="2.3" ${v(x, y)}/>`).join('') + '</g></g>'],
+      ['Reach', 'The centre reaches out to each helper in turn with a gooey arm.', 'a2',
+        '<g class="g"><circle class="fm" cx="8" cy="8" r="2.3"/>' +
+        TRI.map(([x, y]) => `<circle class="fa" cx="${8 + x}" cy="${8 + y}" r="1.6"/>`).join('') +
+        TRI.map(([x, y], i) => `<circle class="fm probe ${i ? `pr${i + 1}` : ''}" cx="8" cy="8" r="1.1" ${v(x, y)}/>`).join('') + '</g>'],
+      ['Bounce', 'Helpers bump into the centre, which jiggles, and bounce away.', 'a3',
+        '<circle class="fm core own" cx="8" cy="8" r="2.4"/>' +
+        TRI.map(([x, y], i) => `<circle class="fa sat ${['', 'sb', 'sc'][i]}" cx="8" cy="8" r="1.3" ${v(x, y)}/>`).join('')],
+      ['Swarm', 'Helpers wander round the centre on their own paths, touching now and then.', 'a4',
+        '<g class="g"><circle class="fm" cx="8" cy="8" r="2.4"/><circle class="fa w1" cx="8" cy="8" r="1.3"/><circle class="fa w2" cx="8" cy="8" r="1.2"/><circle class="fa w3" cx="8" cy="8" r="1.3"/></g>'],
+      ['Tether', 'Helpers on stretchy strands pull outward and spring back.', 'a5',
+        '<g class="g"><circle class="fm" cx="8" cy="8" r="2.3"/>' +
+        TRI.map(([x, y]) => `<circle class="fm mid" cx="8" cy="8" r=".85" ${v(x, y)}/><circle class="fa hel" cx="8" cy="8" r="1.5" ${v(x, y)}/>`).join('') + '</g>'],
+    ],
+  },
+  {
+    key: 'Edit', line: 'Editing src/app.tsx', about: 'Changing a file.',
+    opts: [
+      ['Ink', 'A drop of ink lands at the start of the line and spreads along it.', 'e1',
+        `${PAGE}<path class="f dim" d="M5.75 5h4.5M5.75 11h3"/><g class="g"><rect class="fa ink left" x="5.4" y="7.3" width="5.2" height="1.4" rx=".7"/><circle class="fa drop own" cx="6.1" cy="8" r="1.1"/></g>`],
+      ['Bead', 'A bead of ink travels along, leaving the line behind it.', 'e2',
+        `${PAGE}<path class="f dim" d="M5.75 5h4.5M5.75 11h3"/><g class="g"><rect class="fa trail left" x="5.6" y="7.45" width="4.6" height="1.1" rx=".55"/><circle class="fa bead own" cx="5.9" cy="8" r="1.2"/></g>`],
+      ['Swell', 'The changed line swells up like jelly and settles.', 'e3',
+        `${PAGE}<path class="f dim" d="M5.75 5h4.5M5.75 11h3"/><rect class="fm ln own" x="5.5" y="7.3" width="5" height="1.4" rx=".7"/>`],
+      ['Melt', 'The old line melts and drips away; the new one springs in.', 'e4',
+        `${PAGE}<path class="f dim" d="M5.75 5h4.5M5.75 11h3"/><g class="g"><rect class="fm old own" x="5.5" y="7.3" width="5" height="1.4" rx=".7"/><circle class="fm dr own" cx="7" cy="8.6" r=".8"/><circle class="fm dr dr2 own" cx="9.2" cy="8.6" r=".7"/></g><rect class="fa new left" x="5.5" y="7.3" width="5" height="1.4" rx=".7"/>`],
+      ['Fill', 'The line fills with liquid, its wobbly edge leading.', 'e5',
+        `${PAGE}<path class="f dim" d="M5.75 5h4.5M5.75 11h3"/><rect class="f t" x="5.25" y="6.9" width="5.5" height="2.2" rx="1.1" style="opacity:.6"/><g class="g"><rect class="fa liq left" x="5.8" y="7.45" width="4.4" height="1.1" rx=".55"/><circle class="fa men own" cx="5.9" cy="8" r=".85"/></g>`],
+    ],
+  },
+  {
+    key: 'Run', line: 'Running npm test', about: 'Running a command.',
+    opts: [
+      ['Pour', 'Output pours down and pools at the bottom, which jiggles as drops land.', 'r1',
+        `${TERM}${CHEV}<g class="g"><rect class="fm pool base" x="4" y="10.8" width="8" height="1.2" rx=".6"/>` +
+        [9, 10.5, 12].map((x, i) => `<circle class="fa fall own ${i ? `fl${i + 1}` : ''}" cx="${x - 1}" cy="6.2" r=".85"/>`).join('') + '</g>'],
+      ['Spring', 'The prompt crouches and springs forward like jelly.', 'r2',
+        `${TERM}<g class="chev own">${CHEV}</g><path class="f dim" d="M8.5 9.75h3"/>`],
+      ['Drip', 'Drops drip from the top and land as lines of output.', 'r3',
+        `${TERM}<path class="f" d="M1.75 5.25h12.5"/><g class="g">` +
+        [5.5, 8, 10.5].map((x, i) => `<circle class="fa drip own ${i ? `dp${i + 1}` : ''}" cx="${x}" cy="6.4" r=".85"/>`).join('') + '</g>'],
+      ['Boil', 'Bubbles rise through the terminal and pop at the top.', 'r4',
+        `${TERM}${CHEV}` + [9, 11, 10].map((x, i) => `<circle class="a bub own ${i ? `bu${i + 1}` : ''}" cx="${x}" cy="11.2" r=".8" style="stroke-width:.9"/>`).join('')],
+      ['Jet', 'A squirt shoots from the prompt, splats on the far side and runs down.', 'r5',
+        `${TERM}${CHEV}<circle class="fa jet own" cx="7.6" cy="8" r=".95"/>`],
+    ],
+  },
+  {
+    key: 'Plan', line: 'Planning 3 steps', about: 'Making a task list.',
+    opts: [
+      ['Splat', 'A drop falls on each step and splats into its bullet.', 'p1',
+        [4, 8, 12].map((y, i) => `<circle class="f t" cx="3.5" cy="${y}" r="1.4" style="opacity:.5"/><circle class="fa splat own ${i ? `sp${i + 1}` : ''}" cx="3.5" cy="${y}" r="1.2"/><path class="f dim" d="M7 ${y}h7"/>`).join('')],
+      ['Swap', 'Two steps pass through each other like liquid and trade places.', 'p2',
+        '<g class="g"><g class="rowA"><circle class="fa" cx="3.5" cy="4" r="1.3"/><rect class="fa" x="6.2" y="3.3" width="7.8" height="1.4" rx=".7"/></g>' +
+        '<g class="rowB"><circle class="fm" cx="3.5" cy="8" r="1.3"/><rect class="fm" x="6.2" y="7.3" width="5.8" height="1.4" rx=".7"/></g></g>' +
+        '<circle class="fm" cx="3.5" cy="12" r="1.3" style="opacity:.6"/><path class="f dim" d="M6.9 12h6"/>'],
+      ['Taffy', 'Each step pulls out like taffy, overshoots, and snaps back.', 'p3',
+        [4, 8, 12].map((y, i) => `<circle class="fm" cx="3.2" cy="${y}" r="1.2"/><rect class="fa bar left ${i ? `bb${i + 1}` : ''}" x="5.8" y="${y - .7}" width="${8.2 - i}" height="1.4" rx=".7"/>`).join('')],
+      ['Float', 'Bubbles float up into each slot and settle with a wobble.', 'p4',
+        [4, 8, 12].map((y, i) => `<circle class="fa bub own ${i ? `pb${i + 1}` : ''}" cx="3.5" cy="${y}" r="1.3" style="--rise:${14 - y}px"/><path class="f dim" d="M7 ${y}h7"/>`).join('')],
+      ['Bead', 'A bead drops down a string, landing with a squash at each step.', 'p5',
+        '<path class="f dim t" d="M3.5 1.5v13"/><circle class="fa bead own" cx="3.5" cy="4" r="1.4"/>' + [4, 8, 12].map((y) => `<path class="f" d="M7 ${y}h7"/>`).join('')],
+    ],
+  },
+  {
+    key: 'Map', line: 'Mapping src/coding', about: 'code_map: an outline of the files and what is in them. New: today it shows the thinking dots.',
+    opts: [
+      ['Sap', 'Sap runs down the trunk; branches grow and bulbs swell at their tips.', 'm1',
+        '<g class="g"><rect class="fm" x="3.4" y="2" width="1.2" height="11.5" rx=".6"/><circle class="fa sap" cx="4" cy="2.6" r="1"/>' +
+        [[4.5, 9], [8.5, 12], [12.5, 8]].map(([y, x], i) => `<rect class="fm br left ${i ? `bl${i + 1}` : ''}" x="4" y="${y - .55}" width="${x - 4}" height="1.1" rx=".55"/><circle class="fa bulb own ${i ? `nb${i + 1}` : ''}" cx="${x}" cy="${y}" r="1.5"/>`).join('') + '</g>'],
+      ['Seep', 'Liquid seeps up the trunk and out along each branch.', 'm2',
+        '<path class="f dim" d="M4 2v11.5M4 4.5h5M4 8.5h8M4 12.5h4"/><g class="g"><rect class="fa trunkfill base" x="3.4" y="2" width="1.2" height="11.5" rx=".6"/>' +
+        [[4.5, 9], [8.5, 12], [12.5, 8]].map(([y, x], i) => `<rect class="fa brfill left ${i ? `bf${i + 1}` : ''}" x="4" y="${y - .6}" width="${x - 4 + .6}" height="1.2" rx=".6"/>`).join('') + '</g>'],
+      ['Pulse', 'Each node swells in turn, like a pulse running through the map.', 'm3',
+        '<path class="f dim" d="M4 2.5V12.5M4 4.5h7M4 8.5h5M4 12.5h7"/>' +
+        [[4, 2.5], [11, 4.5], [9, 8.5], [11, 12.5]].map(([x, y], i) => `<circle class="fm node own ${i ? `nd${i + 1}` : ''}" cx="${x}" cy="${y}" r="1.3"/>`).join('')],
+      ['Spill', 'Pools spread across a folded map and run together.', 'm4',
+        '<path class="f" d="M1.75 4 5.5 2.5 10.5 4 14.25 2.5V12l-3.75 1.5L5.5 12l-3.75 1.5z"/><g class="g">' +
+        [[4, 6.5, 1.6], [7, 9, 1.8], [10.5, 6.5, 1.6], [12, 9.5, 1.3]].map(([x, y, r], i) => `<circle class="${i % 2 ? 'fa' : 'fm'} spill own ${i ? `sl${i + 1}` : ''}" cx="${x}" cy="${y}" r="${r}"/>`).join('') + '</g>'],
+      ['Drops', 'Drops fall onto the map and splat into pins.', 'm5',
+        '<path class="f" d="M1.75 4 5.5 2.5 10.5 4 14.25 2.5V12l-3.75 1.5L5.5 12l-3.75 1.5z"/><path class="f dim t" d="M5.5 2.5V12M10.5 4v9.5"/>' +
+        [[3.75, 7], [8, 9.25], [12.25, 6.25]].map(([x, y], i) => `<circle class="fa pin own ${i ? `pn${i + 1}` : ''}" cx="${x}" cy="${y}" r="1.3"/>`).join('')],
+    ],
+  },
+  {
+    key: 'Schedule', line: 'Every 15 minutes', about: 'code_schedule and /loop: a request that runs again by itself. New.',
+    opts: [
+      ['Water clock', 'The face fills with water and drains again, its surface rippling.', 'c1',
+        '<defs><clipPath id="{id}"><circle cx="8" cy="8" r="5.6"/></clipPath></defs>' + CLOCK +
+        '<g clip-path="url(#{id})"><g class="level"><g class="g"><rect class="fa" x="1" y="0" width="14" height="14" style="opacity:.55"/><circle class="fa wave" cx="6" cy="0" r="1.4" style="opacity:.55"/><circle class="fa wave" cx="11" cy=".3" r="1.2" style="opacity:.55;animation-delay:-.55s"/></g></g></g>' +
+        '<path class="a" d="M8 8V4.5"/><circle class="fm" cx="8" cy="8" r=".9"/>'],
+      ['Spring hand', 'The hand jumps a quarter turn, overshoots, and wobbles into place.', 'c2',
+        `${CLOCK}<path class="f dim t" d="M8 2.75v1M13.25 8h-1M8 13.25v-1M2.75 8h1"/><path class="a hand" d="M8 8V4"/><circle class="fm" cx="8" cy="8" r=".9"/>`],
+      ['Drip', 'A tap lets fall one drop per beat into a pool that jumps as it lands.', 'c3',
+        '<path class="f" d="M5 2.25h6M8 2.25v1.5"/><g class="g"><ellipse class="fm pool own" cx="8" cy="13" rx="4" ry="1"/><circle class="fa drop own" cx="8" cy="5" r="1.1"/></g>'],
+      ['Hourglass', 'Sand pours through the neck in a stream, then the glass springs over.', 'c4',
+        '<g class="glass"><path class="f" d="M4 1.75h8M4 14.25h8M5 1.75c0 3 3 4.25 3 6.25S5 11.25 5 14.25M11 1.75c0 3-3 4.25-3 6.25s3 3.25 3 6.25"/>' +
+        '<g class="g"><path class="fa top base" d="M6.1 4h3.8L8 7z" style="transform-origin:50% 100%"/><rect class="fa stream" x="7.6" y="7" width=".8" height="6" style="transform-box:fill-box;transform-origin:50% 0"/><path class="fa bot base" d="M5.9 13.25h4.2L8 10.6z"/></g></g>'],
+      ['Bounce', 'A ball bounces in the face, squashing on each beat.', 'c5',
+        `${CLOCK}<path class="f dim t" d="M4.5 11.25h7"/><circle class="fa ball base" cx="8" cy="9.6" r="1.6"/>`],
+    ],
+  },
+  {
+    key: 'MCP', line: 'github · list_issues', about: 'A tool from an MCP server. New: today it shows the thinking dots.',
+    opts: [
+      ['Merge', 'Your side and the server reach for each other, join with a neck, and let go.', 'x1',
+        '<g class="g"><circle class="fm lb own" cx="4" cy="8" r="2.6"/><circle class="fa rb own" cx="12" cy="8" r="2.6"/></g><path class="f t" d="M2.2 6.5h-.9M2.2 9.5h-.9"/>'],
+      ['Squeeze', 'A bulge travels along the cord to the server and back.', 'x2',
+        '<g class="g"><rect class="fm" x="1.5" y="6" width="3" height="4" rx=".9"/><rect class="fm" x="4" y="7.5" width="8" height="1" rx=".5"/><circle class="fa bulge own" cx="4.6" cy="8" r="1.2"/><rect class="fa srv own" x="11.5" y="5" width="3" height="6" rx="1"/></g>'],
+      ['Toss', 'A drop is tossed over to the server, which swells as it catches it.', 'x3',
+        '<rect class="f" x="1.75" y="7" width="3" height="4" rx=".8"/><g class="g"><circle class="fa drop own" cx="4.6" cy="9" r="1"/><rect class="fa srv own" x="10.5" y="6.5" width="3.75" height="5" rx="1"/></g>'],
+      ['Snap', 'The plug snaps in and the socket jiggles with it.', 'x4',
+        '<rect class="f sock own" x="10" y="4.5" width="4.5" height="7" rx="1.2"/><g class="plug own"><rect class="a" x="2.5" y="5.5" width="4" height="5" rx="1"/><path class="a" d="M6.5 6.75h2M6.5 9.25h2M2.5 8H1"/></g>'],
+      ['Vessels', 'Two cups joined at the bottom; the liquid sloshes between them.', 'x5',
+        '<path class="f" d="M2.5 4v8a1.25 1.25 0 0 0 1.25 1.25h1.5A1.25 1.25 0 0 0 6.5 12V4M9.5 4v8a1.25 1.25 0 0 0 1.25 1.25h1.5A1.25 1.25 0 0 0 13.5 12V4M6.5 11.5h3"/>' +
+        '<rect class="fa lvl1 base" x="3.3" y="9" width="2.4" height="3.5" rx=".6"/><rect class="fm lvl2 base" x="10.3" y="9" width="2.4" height="3.5" rx=".6"/>'],
+    ],
+  },
+  {
+    key: 'Checks', line: 'Running the checks', about: 'code_check: tests and diagnostics. New: today it shares the run icon.',
+    opts: [
+      ['Tubes', 'Three test tubes fill in turn and turn green.', 'k1',
+        [4, 8, 12].map((x, i) => `<rect class="f t" x="${x - 1.4}" y="2.5" width="2.8" height="11" rx="1.4"/><rect class="fa fill base ${i ? `fi${i + 1}` : ''}" x="${x - .75}" y="${7 - i * 1.5}" width="1.5" height="${6 + i * 1.5}" rx=".75"/>`).join('')],
+      ['Rings', 'A drop falls through three rings; each wobbles and turns green as it passes.', 'k2',
+        [3.5, 7.5, 11.5].map((y, i) => `<ellipse class="f t ring own rg${i + 1}" cx="8" cy="${y + .5}" rx="3" ry="1.1"/>`).join('') + '<circle class="fa drop own" cx="8" cy="1.6" r="1"/>'],
+      ['Pills', 'Results pop up one by one, bouncing into place, green.', 'k3',
+        [4, 8, 12].map((x, i) => `<rect class="fok pill own ${i ? `pl${i + 1}` : ''}" x="${x - 1.4}" y="5" width="2.8" height="6" rx="1.4"/>`).join('')],
+      ['Level', 'A spirit-level bubble wobbles from side to side and settles in the middle.', 'k4',
+        '<rect class="f tube" x="1.5" y="5.5" width="13" height="5" rx="2.5"/><path class="f dim t" d="M6.5 5.5v5M9.5 5.5v5"/><rect class="fa" x="2.5" y="6.5" width="11" height="3" rx="1.5" style="opacity:.35"/>' +
+        '<ellipse class="fa bubble own" cx="8" cy="8" rx="1.9" ry="1.3"/>'],
+      ['Tally', 'Drops fall into a cup, the level jumps up with each, and it goes green when full.', 'k5',
+        '<path class="f" d="M3.5 6v6a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5V6"/><g class="g"><rect class="fa lvl base" x="4.3" y="7" width="7.4" height="5.8" rx="1"/><circle class="fa drop own" cx="8" cy="1.8" r=".9"/></g>'],
+    ],
+  },
+  {
+    key: 'Blocked', line: 'Blocked by a rule', about: 'A deny rule stopped a step. New. Plays once when it lands, then stays still, like the done and failed marks. Use “Replay” above.',
+    opts: [
+      ['Splat', 'A drop flies into a wall and splats flat against it.', 'b1',
+        '<path class="no" d="M12.25 3v10" style="stroke-width:1.8"/><circle class="fno drop own" cx="8.6" cy="8" r="1.9"/>'],
+      ['Jelly shield', 'The shield drops in with a jelly wobble, then a bar slides across.', 'b2',
+        `<g class="shield">${SHIELD()}</g><rect class="fno bar own" x="5" y="7.1" width="6" height="1.8" rx=".9"/>`],
+      ['Recoil', 'A blob runs into a barrier, squashes, and bounces back to rest.', 'b3',
+        '<rect class="fno wall own" x="12" y="3" width="1.6" height="10" rx=".8"/><circle class="fm blob own" cx="8.5" cy="8" r="2.3"/>'],
+      ['Seal', 'Two halves flow together into one red disc, then the bar appears.', 'b4',
+        '<g class="g"><circle class="fno hl" cx="6.2" cy="8" r="4.3"/><circle class="fno hr" cx="9.8" cy="8" r="4.3"/></g><rect class="bar own" x="4.5" y="7.1" width="7" height="1.8" rx=".9" style="fill:#fff"/>'],
+      ['Stop drop', 'A red drop falls, squashes into a disc, and a bar draws in.', 'b5',
+        '<circle class="fno disc own" cx="8" cy="8" r="5.8"/><rect class="bar own" x="4.6" y="7.1" width="6.8" height="1.8" rx=".9" style="fill:#fff"/>'],
+    ],
+  },
+];
+
+ return GROUPS; })();
+
+const picks = JSON.parse(localStorage.getItem('stepIconPicksBoth') || '{}');
+let uid = 0;
+const svg = (cls, inner) => `<svg class="ic ${cls}" viewBox="0 0 16 16" aria-hidden="true">${inner.replaceAll('{id}', `c${++uid}`)}</svg>`;
+const NEW = new Set(['Map', 'Schedule', 'MCP', 'Checks', 'Blocked']);
+const ABOUT = Object.fromEntries(BEFORE.map((g) => [g.key, g.about]));
+
+const all = {};
 const root = document.getElementById('groups');
-for (const g of GROUPS) {
+for (const g of BEFORE) {
+  const f = FLUID.find((x) => x.key === g.key);
   const sec = document.createElement('section');
-  sec.innerHTML = `<h2>${g.key}<span class="tag">${g.tag === 'new' ? 'new icon' : 'replaces a repeat'}</span></h2><p>${g.about}</p><div class="grid"></div>`;
-  const grid = sec.querySelector('.grid');
-  g.opts.forEach(([name, desc, cls, inner], i) => {
-    const b = document.createElement('button');
-    b.className = 'opt';
-    b.dataset.group = g.key;
-    b.dataset.n = i + 1;
-    b.setAttribute('aria-pressed', picks[g.key] === i + 1 ? 'true' : 'false');
-    b.innerHTML = `<div class="stage">${svg(cls, inner)}</div>
-      <div class="live">${svg(cls, inner)}<span>${g.line}</span></div>
-      <div class="name">${g.key} ${i + 1}<small>${name}</small></div><div class="desc">${desc}</div>`;
-    b.onclick = () => {
-      picks[g.key] = picks[g.key] === i + 1 ? undefined : i + 1;
-      localStorage.setItem('stepIconPicks', JSON.stringify(picks));
-      grid.querySelectorAll('.opt').forEach((o) => o.setAttribute('aria-pressed', String(picks[g.key] === Number(o.dataset.n))));
-      showPicks();
-    };
-    grid.appendChild(b);
+  sec.innerHTML = `<h2>${g.key}<span class="tag">${NEW.has(g.key) ? 'new icon' : 'replaces a repeat'}</span></h2><p>${ABOUT[g.key]}</p>`;
+  const opts = [...g.opts.map((o) => ({ o, set: 'v1', line: g.line })), ...f.opts.map((o) => ({ o, set: 'v2', line: f.line }))];
+  all[g.key] = opts;
+  [['v1', 'Before · lines'], ['v2', 'Fluid']].forEach(([set, label]) => {
+    const lab = document.createElement('div');
+    lab.className = `row-label ${set === 'v2' ? 'fluid' : ''}`;
+    lab.textContent = label;
+    const grid = document.createElement('div');
+    grid.className = `grid ${set}`;
+    opts.forEach(({ o: [name, desc, cls, inner], set: s, line }, i) => {
+      if (s !== set) return;
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.dataset.group = g.key;
+      b.dataset.n = i + 1;
+      b.setAttribute('aria-pressed', String(picks[g.key] === i + 1));
+      b.innerHTML = `<div class="stage">${svg(cls, inner)}</div>
+        <div class="live">${svg(cls, inner)}<span>${line}</span></div>
+        <div class="name">${g.key} ${i + 1}<small>${name}</small></div><div class="desc">${desc}</div>`;
+      b.onclick = () => {
+        picks[g.key] = picks[g.key] === i + 1 ? undefined : i + 1;
+        localStorage.setItem('stepIconPicksBoth', JSON.stringify(picks));
+        sec.querySelectorAll('.opt').forEach((x) => x.setAttribute('aria-pressed', String(picks[g.key] === Number(x.dataset.n))));
+        showPicks();
+      };
+      grid.appendChild(b);
+    });
+    sec.append(lab, grid);
   });
   root.appendChild(sec);
 }
 
 function showPicks() {
-  const chosen = GROUPS.filter((g) => picks[g.key]).map((g) => `${g.key} ${picks[g.key]} (${g.opts[picks[g.key] - 1][0]})`);
-  const left = GROUPS.length - chosen.length;
+  const chosen = BEFORE.filter((g) => picks[g.key]).map((g) => {
+    const { o, set } = all[g.key][picks[g.key] - 1];
+    return `${g.key} ${picks[g.key]} (${o[0]}, ${set === 'v2' ? 'fluid' : 'lines'})`;
+  });
+  const left = BEFORE.length - chosen.length;
   document.getElementById('picks').textContent = chosen.length
     ? `${chosen.join(', ')}${left ? `  · ${left} still to pick` : ''}`
     : 'No picks yet. Click one card per icon.';
@@ -569,7 +1022,6 @@ function showPicks() {
 showPicks();
 
 document.getElementById('copy').onclick = () => navigator.clipboard?.writeText(document.getElementById('picks').textContent);
-
 let rate = 1, paused = false;
 const apply = () => document.getAnimations().forEach((a) => { a.playbackRate = rate; paused ? a.pause() : a.play(); });
 document.querySelectorAll('[data-rate]').forEach((b) => b.onclick = () => {
