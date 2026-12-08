@@ -57,7 +57,7 @@ const TABS: { value: SetupTab; label: string }[] = [
 
 const useStyles = makeStyles({
   surface: { maxWidth: '760px', width: 'min(760px, 96vw)' },
-  body: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM, minHeight: '380px' },
+  body: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM, minHeight: 'min(520px, 60vh)', maxHeight: '70vh', overflowY: 'auto' },
   muted: { color: tokens.colorNeutralForeground3, display: 'block' },
   section: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
   heading: { fontWeight: tokens.fontWeightSemibold, marginTop: tokens.spacingVerticalS },
@@ -89,7 +89,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 
 function ErrorBar({ error }: { error: string | null }) {
   return error ? (
-    <MessageBar intent="error">
+    <MessageBar intent="error" layout="multiline">
       <MessageBarBody>{error}</MessageBarBody>
     </MessageBar>
   ) : null;
@@ -115,7 +115,7 @@ function RulesTab({ sessionId }: { sessionId: string }) {
       </Body1>
       <ErrorBar error={error} />
       {data.waiting && (
-        <MessageBar intent="warning">
+        <MessageBar intent="warning" layout="multiline">
           <MessageBarBody>
             This project asks for {data.waiting.allow.length} allow rule{data.waiting.allow.length === 1 ? '' : 's'} and{' '}
             {data.waiting.hooks.length} hook{data.waiting.hooks.length === 1 ? '' : 's'}. Read them below before approving.
@@ -212,7 +212,7 @@ function McpTab({ sessionId }: { sessionId: string }) {
       <ErrorBar error={error} />
       {data.waiting && (
         <>
-          <MessageBar intent="warning">
+          <MessageBar intent="warning" layout="multiline">
             <MessageBarBody>
               The project names {data.waiting.length} server{data.waiting.length === 1 ? '' : 's'}. A server is a program on this PC, or a service that
               gets whatever the model sends it.
@@ -607,7 +607,7 @@ function SessionTab({ sessionId, onClosed }: { sessionId: string; onClosed?: (ma
     <div className={s.section}>
       <ErrorBar error={error} />
       {note && (
-        <MessageBar intent="success">
+        <MessageBar intent="success" layout="multiline">
           <MessageBarBody>{note}</MessageBarBody>
         </MessageBar>
       )}
@@ -723,12 +723,22 @@ export function ProjectSetupDialog({
 
 /* Whether this project has rules, hooks or servers waiting for the person:
    a banner says so when the session opens. */
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+export function waitingText(w: { rules: number; hooks: number; servers: number }): string {
+  const parts = [
+    w.rules && plural(w.rules, 'allow rule'),
+    w.hooks && plural(w.hooks, 'hook'),
+    w.servers && plural(w.servers, 'MCP server'),
+  ].filter(Boolean) as string[];
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0] ?? '';
+}
 export function useWaitingApproval(sessionId: string) {
-  const [waiting, setWaiting] = useState<{ hooks: number; servers: number }>({ hooks: 0, servers: 0 });
+  const [waiting, setWaiting] = useState<{ rules: number; hooks: number; servers: number }>({ rules: 0, hooks: 0, servers: 0 });
   const refresh = useCallback(() => {
     Promise.all([api.codeHooks(sessionId).catch(() => null), api.codeMcp(sessionId).catch(() => null)]).then(([h, m]) =>
       setWaiting({
-        hooks: h?.waiting ? h.waiting.allow.length + h.waiting.hooks.length : 0,
+        rules: h?.waiting ? h.waiting.allow.length : 0,
+        hooks: h?.waiting ? h.waiting.hooks.length : 0,
         servers: m?.waiting ? m.waiting.length : 0,
       }),
     );

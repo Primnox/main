@@ -116,6 +116,7 @@ export const COMMANDS: SlashCommand[] = [
   { name: 'status', hint: 'Folder, branch, context and instructions in use', action: 'status' },
   { name: 'new', hint: 'New session in this folder', action: 'new' },
   { name: 'loop', hint: 'Run a prompt again by itself: /loop 15m run the tests', action: 'loop', takesArgs: true },
+  { name: 'race', hint: 'Give the same request to 2–4 models and keep the best', action: 'race', takesArgs: true },
   { name: 'schedules', hint: 'What runs by itself in this session', action: 'schedules' },
   { name: 'hooks', hint: 'Permission rules and hooks for this project', action: 'hooks' },
   { name: 'mcp', hint: 'MCP servers and their tools', action: 'mcp' },

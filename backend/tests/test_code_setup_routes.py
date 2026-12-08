@@ -61,6 +61,7 @@ def test_hooks_route_shape_and_trust(client, project):
     assert data["waiting"]["allow"] == ["Bash(npm test)"]
     hook = data["waiting"]["hooks"][0]
     assert {"event", "matcher", "command", "source"} <= set(hook)
+    assert hook["source"] == ".primnox/settings.json"
 
     data = client.post(f"/code/sessions/{sid}/hooks/trust").json()
     assert data["waiting"] is None and data["allow"] == ["Bash(npm test)"] and len(data["hooks"]) == 1

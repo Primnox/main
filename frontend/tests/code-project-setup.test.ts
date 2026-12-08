@@ -42,3 +42,12 @@ describe('schedule labels', () => {
     expect(describeSchedule({ ...base, kind: 'watch', watch: 'src/**', until: null, times_left: null })).toBe('when src/** changes');
   });
 });
+
+import { waitingText } from '../src/app/code/ProjectSetup';
+describe('waitingText', () => {
+  it('names each kind that waits', () => {
+    expect(waitingText({ rules: 1, hooks: 1, servers: 1 })).toBe('1 allow rule, 1 hook and 1 MCP server');
+    expect(waitingText({ rules: 0, hooks: 2, servers: 0 })).toBe('2 hooks');
+    expect(waitingText({ rules: 3, hooks: 0, servers: 2 })).toBe('3 allow rules and 2 MCP servers');
+  });
+});

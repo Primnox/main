@@ -143,7 +143,10 @@ def pick(race_id: str, conversation_id: str, message: str | None = None) -> dict
         entry = next((e for e in race["entries"] if e["conversation_id"] == conversation_id), None)
         if entry is None:
             raise RaceError("That session isn't part of this race.")
-        if _attempt(entry)["status"] not in ("completed", "cancelled", "failed"):
+        state = _attempt(entry)
+        if not state["exists"]:
+            raise RaceError("That attempt's worktree is gone, so there is nothing of it to keep.")
+        if state["status"] not in ("completed", "cancelled", "failed"):
             raise RaceError("That attempt is still working. Stop it or wait for it first.")
         wt = Path(entry["folder"])
         if project._run_git(wt, "status", "--porcelain").strip():

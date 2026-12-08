@@ -787,6 +787,15 @@ export type CodePlugin = {
   contents: { commands: string[]; agents: string[]; skills: string[]; hooks: { event: string; matcher: string; command: string }[];
     servers: { name: string; target: string }[] } | null;
 };
+export type CodeRaceEntry = {
+  conversation_id: string; model: string; folder: string; branch: string; turn_id: string;
+  status: string; exists: boolean; files: number; insertions: number; deletions: number;
+};
+export type CodeRace = {
+  id: string; folder: string; prompt: string; mode: string; created_at: number;
+  entries: CodeRaceEntry[]; winner: { conversation_id: string; model: string; at: number } | null;
+};
+export type CodeRaceRow = { id: string; folder: string; prompt: string; created_at: number; winner: CodeRace['winner']; models: string[] };
 export type CodeSearchHit = { id: string; title: string; folder: string; updated_at: number; archived: boolean; snippet: string; role: string };
 
 /** GET /code/sessions/{id}/git — coding/project.py::git_status. */
@@ -1435,6 +1444,15 @@ export const api = {
     fetch(`${API}/code/plugins/${encodeURIComponent(name)}`, { method: 'DELETE' }).then(json),
   searchCodeSessions: (q: string): Promise<{ results: CodeSearchHit[] }> =>
     fetch(`${API}/code/sessions/search?q=${encodeURIComponent(q)}`).then(json),
+  /* Race: the same request to 2-4 models, each in a worktree of its own. */
+  startCodeRace: (body: { folder: string; prompt: string; models: string[]; mode?: 'edits' | 'ask' }): Promise<CodeRace> =>
+    postJson(`${API}/code/race`, body),
+  codeRaces: (folder?: string): Promise<{ races: CodeRaceRow[] }> =>
+    fetch(`${API}/code/race${folder ? `?folder=${encodeURIComponent(folder)}` : ''}`).then(json),
+  codeRace: (id: string): Promise<CodeRace> => fetch(`${API}/code/race/${id}`).then(json),
+  pickCodeRace: (id: string, conversationId: string, message?: string): Promise<{ ok: boolean; merged: boolean | null; removed: string[] }> =>
+    postJson(`${API}/code/race/${id}/pick`, { conversation_id: conversationId, message }),
+  discardCodeRace: (id: string): Promise<{ ok: boolean }> => fetch(`${API}/code/race/${id}`, { method: 'DELETE' }).then(json),
   /* Skills: Primnox's own, the ones the user added, and finding more in known collections. */
   skills: (): Promise<{ skills: { name: string; description: string }[]; downloaded: DownloadedSkill[]; collections: string[] }> =>
     fetch(`${API}/skills`).then(json),

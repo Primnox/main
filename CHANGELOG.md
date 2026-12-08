@@ -4,6 +4,18 @@
 
 Code:
 
+- **Race from the composer.** `/race make the parser faster` opens a dialog
+  with the request filled in and the models picked for you (the one in use,
+  then favourites; a local gateway with no key counts). It follows the
+  attempts by itself while they work, shows what each changed, and keeps the
+  one you choose. Reopening it in the same folder picks up an unfinished race.
+  An attempt whose worktree was deleted now says so instead of "still
+  working".
+- **Search inside sessions.** Typing three or more letters in the sessions
+  search also finds what was asked and answered inside them, with the
+  matching line.
+- Fixed: a hook from `.primnox/settings.json` was labelled
+  `..primnox/settings.json`.
 - **Project setup, in one place.** A dialog with tabs for rules and hooks, MCP
   servers, named agents, schedules, plugins, the instructions files (this
   project's and your own) and the session's worktree and cost. New slash

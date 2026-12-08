@@ -172,7 +172,7 @@ def load(folder: Path | str | None) -> Config:
         perms = data.get("permissions") if isinstance(data.get("permissions"), dict) else {}
         cfg.deny += _strings(perms.get("deny"))            # taking away needs no approval
         p_allow += _strings(perms.get("allow"))
-        p_hooks += _hook_entries(data.get("hooks"), f".{file.parent.name}/{file.name}")
+        p_hooks += _hook_entries(data.get("hooks"), f"{file.parent.name}/{file.name}")
     cfg.deny = list(dict.fromkeys(cfg.deny))
     if p_allow or p_hooks:
         cfg.digest = hashlib.sha256(json.dumps(

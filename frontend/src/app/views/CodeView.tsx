@@ -73,7 +73,7 @@ import {
   ChevronRight12Regular,
   Add16Regular,
 } from '@fluentui/react-icons';
-import { api, type CodeEffort, type CodeMode, type CodeSessionRow } from '../../lib/crs';
+import { api, type CodeEffort, type CodeMode, type CodeSearchHit, type CodeSessionRow } from '../../lib/crs';
 import { codeError } from '../code/errors';
 import { foldExploration, isFinal, latestContext, readingFacts, type CodeTurn, type Item, type PermissionItem, type ToolItem } from '../code/codeFold';
 import { useCodeSession, useCodeSessions } from '../code/useCode';
@@ -115,7 +115,8 @@ import {
   useNotifyWhenDone,
   useNotifyFromList,
 } from '../code/SessionExtras';
-import { ProjectSetupDialog, parseLoop, useWaitingApproval, type SetupTab } from '../code/ProjectSetup';
+import { RaceDialog } from '../code/RaceDialog';
+import { ProjectSetupDialog, parseLoop, useWaitingApproval, waitingText, type SetupTab } from '../code/ProjectSetup';
 import {
   BranchMenu,
   FilePreview,
@@ -707,6 +708,29 @@ export function CodeView({
       .filter((s) => !q || `${s.title} ${s.folder}`.toLowerCase().includes(q))
       .sort((a, b) => (b.pinned_at ?? 0) - (a.pinned_at ?? 0));
   }, [list.sessions, filter]);
+  /* Past what the titles say: once the filter is a few letters long, what was
+     asked and answered inside each session is searched too, as you type. */
+  const [deep, setDeep] = useState<CodeSearchHit[]>([]);
+  useEffect(() => {
+    const q = filter.trim();
+    if (q.length < 3) {
+      setDeep([]);
+      return;
+    }
+    let live = true;
+    const t = window.setTimeout(() => {
+      api.searchCodeSessions(q).then((r) => live && setDeep(r.results)).catch(() => live && setDeep([]));
+    }, 250);
+    return () => {
+      live = false;
+      window.clearTimeout(t);
+    };
+  }, [filter]);
+  const deepShown = useMemo(() => {
+    const listed = new Set(shown.map((s) => s.id));
+    const known = new Set(list.sessions.map((s) => s.id));
+    return deep.filter((h) => !listed.has(h.id) && known.has(h.id));
+  }, [deep, shown, list.sessions]);
   const titleOf = (s: CodeSessionRow) => (s.turn_count ? s.title : 'New session');
   /* By project, as the rows' folder names said over and over: pinned first,
      then each folder, the one worked in most recently on top. */
@@ -777,7 +801,9 @@ export function CodeView({
         {list.loaded && !list.sessions.length && !list.error && (
           <Caption1 className={styles.sideEmpty}>Sessions you start appear here.</Caption1>
         )}
-        {list.sessions.length > 0 && !shown.length && <Caption1 className={styles.sideEmpty}>No session matches “{filter}”.</Caption1>}
+        {list.sessions.length > 0 && !shown.length && !deepShown.length && (
+          <Caption1 className={styles.sideEmpty}>No session matches “{filter}”.</Caption1>
+        )}
         {groups.map((g) => {
           const isFolded = folded.has(g.key) && !filter.trim();
           const live = g.rows.some((s) => s.activity === 'working' || s.activity === 'waiting');
@@ -892,6 +918,31 @@ export function CodeView({
             </div>
           );
         })}
+        {deepShown.length > 0 && (
+          <div className={styles.group} role="group" aria-label="Found inside sessions">
+            <div className={styles.groupHead}>
+              <Caption1Strong className={styles.groupName} style={{ paddingLeft: tokens.spacingHorizontalS }}>
+                Found inside sessions
+              </Caption1Strong>
+            </div>
+            {deepShown.map((h) => (
+              <div key={h.id} className={styles.rowWrap}>
+                <button type="button" className={mergeClasses('pnx-nudge-row', styles.row)} onClick={() => open(h.id)}>
+                  <span className={styles.rowTitleLine}>
+                    <Body1 className={styles.rowTitle}>{h.title || 'Session'}</Body1>
+                  </span>
+                  <Caption1 className={styles.rowMeta}>
+                    {h.role === 'user' ? 'You: ' : ''}
+                    {h.snippet}
+                  </Caption1>
+                  <Caption1 className={styles.rowMeta}>
+                    {baseName(h.folder)} · {ago(h.updated_at)}
+                  </Caption1>
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   );
@@ -1135,6 +1186,7 @@ function Session({
   const [reviewOpen, setReviewOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const [setupTab, setSetupTab] = useState<SetupTab | null>(null);
+  const [race, setRace] = useState<{ prompt?: string } | null>(null);
   const [loopPrompt, setLoopPrompt] = useState<string | undefined>(undefined);
   const waiting = useWaitingApproval(session.id);
   const [waitingHidden, setWaitingHidden] = useState(false);
@@ -1478,6 +1530,10 @@ function Session({
       }
       return;
     }
+    if (action === 'race') {
+      setRace({ prompt: args || undefined });
+      return;
+    }
     if (SETUP[action]) {
       setLoopPrompt(undefined);
       setSetupTab(SETUP[action]);
@@ -1753,6 +1809,16 @@ function Session({
           }}
         />
         <RulesDialog sessionId={session.id} open={rulesOpen} onClose={() => setRulesOpen(false)} />
+        <RaceDialog
+          open={race !== null}
+          folder={session.folder}
+          initialPrompt={race?.prompt}
+          onClose={() => setRace(null)}
+          onOpenSession={(id) => {
+            setRace(null);
+            onOpenSession(id);
+          }}
+        />
         <ProjectSetupDialog
           sessionId={session.id}
           open={setupTab !== null}
@@ -1796,20 +1862,13 @@ function Session({
                 <MessageBarBody>{code.error}</MessageBarBody>
               </MessageBar>
             )}
-            {!waitingHidden && (waiting.hooks > 0 || waiting.servers > 0) && (
+            {!waitingHidden && (waiting.rules > 0 || waiting.hooks > 0 || waiting.servers > 0) && (
               <MessageBar intent="warning" layout="multiline">
                 <MessageBarBody>
-                  This project asks to run{' '}
-                  {[
-                    waiting.hooks && `${waiting.hooks} rule${waiting.hooks === 1 ? '' : 's'} or hook${waiting.hooks === 1 ? '' : 's'}`,
-                    waiting.servers && `${waiting.servers} MCP server${waiting.servers === 1 ? '' : 's'}`,
-                  ]
-                    .filter(Boolean)
-                    .join(' and ')}
-                  . They stay off until you approve them.
+                  This project brings {waitingText(waiting)}. They stay off until you approve them.
                 </MessageBarBody>
                 <MessageBarActions>
-                  <Button size="small" onClick={() => setSetupTab(waiting.hooks ? 'rules' : 'mcp')}>
+                  <Button size="small" onClick={() => setSetupTab(waiting.rules || waiting.hooks ? 'rules' : 'mcp')}>
                     Review
                   </Button>
                   <Button size="small" appearance="subtle" onClick={() => setWaitingHidden(true)}>

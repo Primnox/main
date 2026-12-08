@@ -101,6 +101,29 @@ def test_a_session_not_in_the_race_is_refused(repo, models):
     race.discard(r["id"])
 
 
+def test_an_attempt_whose_worktree_is_gone_cannot_be_kept(repo, models):
+    r = _wait(race.start(str(repo), "set x", ["model-a", "model-b"]))
+    a = next(e for e in r["entries"] if e["model"] == "model-a")
+    _git(repo, "worktree", "remove", "--force", a["folder"])
+    with pytest.raises(race.RaceError, match="worktree is gone"):
+        race.pick(r["id"], a["conversation_id"])
+    race.discard(r["id"])
+
+
+def test_a_conflicting_merge_keeps_every_attempt(repo, models):
+    from primnox2.coding import project
+    r = _wait(race.start(str(repo), "set x", ["model-a", "model-b"]))
+    (repo / "a.py").write_text("x = 'main'\n")
+    _git(repo, "commit", "-qam", "meanwhile")
+    a = next(e for e in r["entries"] if e["model"] == "model-a")
+    with pytest.raises(project.GitError, match="conflicts in a.py"):
+        race.pick(r["id"], a["conversation_id"])
+    assert (repo / "a.py").read_text() == "x = 'main'\n"
+    assert all(Path(e["folder"]).exists() for e in r["entries"])
+    assert race.status(r["id"])["winner"] is None
+    race.discard(r["id"])
+
+
 # ── primnox review ───────────────────────────────────────────────────────────
 def test_review_prompt_and_verdicts():
     from primnox2 import cli
