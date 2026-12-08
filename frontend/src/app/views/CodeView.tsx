@@ -88,6 +88,7 @@ import {
 } from '../code/CodeParts';
 import { commandLabel } from '../code/commandLabel';
 import { BackgroundBar } from '../code/BackgroundBar';
+import { turnChanges } from '../code/turnChanges';
 import { fmtElapsed, nowDoing, runningKind, stepKind, turnTasks } from '../code/nowDoing';
 import { COMMANDS, MODES, CodeComposer, EffortPicker, type ComposerHandle } from '../code/CodeComposer';
 import { startIdeas } from '../code/startIdeas';
@@ -430,6 +431,40 @@ const useStyles = makeStyles({
     whiteSpace: 'nowrap',
   },
   added: { color: tokens.colorPaletteGreenForeground1 },
+  /* The changes card at the end of a request (ChangesCard). */
+  changed: {
+    display: 'flex',
+    flexDirection: 'column',
+    marginTop: tokens.spacingVerticalS,
+    border: `1px solid ${tokens.colorNeutralStroke2}`,
+    borderRadius: '12px',
+    backgroundColor: tokens.colorNeutralBackground2,
+    overflow: 'hidden',
+  },
+  changedHead: { display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 6px 6px 12px', minHeight: '36px' },
+  changedTitle: { flex: 1, minWidth: 0, display: 'flex', alignItems: 'baseline', gap: '8px', fontSize: tokens.fontSizeBase300 },
+  changedNums: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200, fontVariantNumeric: 'tabular-nums' },
+  changedList: { display: 'flex', flexDirection: 'column', borderTop: `1px solid ${tokens.colorNeutralStroke2}`, padding: '4px' },
+  changedFile: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    padding: '4px 8px',
+    borderRadius: '6px',
+    background: 'none',
+    border: 'none',
+    color: tokens.colorNeutralForeground2,
+    font: 'inherit',
+    textAlign: 'left',
+    cursor: 'pointer',
+    transitionProperty: 'background-color, color',
+    transitionDuration: '120ms',
+    ':hover': { backgroundColor: tokens.colorNeutralBackground2Hover, color: tokens.colorNeutralForeground1 },
+    ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '-2px' },
+  },
+  changedPath: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
+  changedDir: { color: tokens.colorNeutralForeground3 },
+  changedMore: { padding: '2px 8px 4px', color: tokens.colorNeutralForeground3 },
   removed: { color: tokens.colorPaletteRedForeground1 },
   chevron: { display: 'inline-flex', flexShrink: 0, color: tokens.colorNeutralForeground3 },
   stepBody: { marginTop: tokens.spacingVerticalXS, marginLeft: '24px' },
@@ -1172,6 +1207,13 @@ function Session({
     showBrowser(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageCalls]);
+  /* The newest finished request that changed files gets the changes card. */
+  const lastChanged = useMemo(() => {
+    for (let i = turns.length - 1; i >= 0; i--) {
+      if (isFinal(turns[i].status) && turnChanges(turns[i].items).files.length) return i;
+    }
+    return -1;
+  }, [turns]);
   /* When a run, check or stop lands, the background bar looks again. */
   const bgPoke = useMemo(
     () =>
@@ -1707,6 +1749,7 @@ function Session({
                 onOpenFile={openFile}
                 onFork={isFinal(t.status) ? () => void fork(t.id) : undefined}
                 onRewind={isFinal(t.status) && !running ? () => setRewindTurn(t.id) : undefined}
+                onReview={i === lastChanged && !running ? () => openChanges('session') : undefined}
                 onContinue={
                   i === turns.length - 1 && t.status === 'cancelled' && !running
                     ? () => void send(CONTINUE_PROMPT).catch((e) => setActionError(codeError(e)))
@@ -1990,6 +2033,7 @@ function TurnBlock({
   onFork,
   onRewind,
   onContinue,
+  onReview,
 }: {
   turn: CodeTurn;
   onAnswer: (jobId: string, choice: string, text?: string) => Promise<unknown>;
@@ -2002,6 +2046,8 @@ function TurnBlock({
   onRewind?: () => void;
   /** Set on the last request when it was stopped: picks up where it left off. */
   onContinue?: () => void;
+  /** Set on the newest finished request that changed files: its changes card opens the Changes pane. */
+  onReview?: () => void;
 }) {
   const styles = useStyles();
   const live = !isFinal(turn.status);
@@ -2089,6 +2135,7 @@ function TurnBlock({
             />
           );
         })()}
+        {!live && onReview && <ChangesCard items={turn.items} onReview={onReview} onUndo={onRewind} onOpenFile={onOpenFile} fresh={fresh} />}
         {turn.status === 'cancelled' && (
           <div className={styles.resolved}>
             <Caption1>{turn.items.length ? 'Stopped — this request is unfinished.' : 'Stopped before starting.'}</Caption1>
@@ -2111,6 +2158,70 @@ function TurnBlock({
         )}
       </div>
     </article>
+  );
+}
+
+/* What the request changed, at its end (as Codex sums up a task): the files
+   with their line counts, each opening the file; Review opens the Changes
+   pane; Undo is Rewind, which lists the files it would put back first. */
+function ChangesCard({
+  items,
+  onReview,
+  onUndo,
+  onOpenFile,
+  fresh,
+}: {
+  items: Item[];
+  onReview: () => void;
+  onUndo?: () => void;
+  onOpenFile: (path: string) => void;
+  fresh: boolean;
+}) {
+  const styles = useStyles();
+  const { files, added, removed } = useMemo(() => turnChanges(items), [items]);
+  if (!files.length) return null;
+  const SHOWN = 6;
+  return (
+    <section className={mergeClasses(styles.changed, fresh && 'pnx-pop')} aria-label="Changes in this request">
+      <div className={styles.changedHead}>
+        <DocumentEdit16Regular />
+        <span className={styles.changedTitle}>
+          <Body1Strong>
+            {files.length} file{files.length === 1 ? '' : 's'} changed
+          </Body1Strong>
+          <span className={styles.changedNums}>
+            <span className={styles.added}>+{added}</span> <span className={styles.removed}>−{removed}</span>
+          </span>
+        </span>
+        {onUndo && (
+          <Tooltip content="Put these files back as they were before this request" relationship="label">
+            <Button size="small" appearance="subtle" icon={<ArrowUndo16Regular />} onClick={onUndo}>
+              Undo
+            </Button>
+          </Tooltip>
+        )}
+        <Button size="small" appearance="secondary" onClick={onReview}>
+          Review
+        </Button>
+      </div>
+      <div className={styles.changedList}>
+        {files.slice(0, SHOWN).map((f) => {
+          const cut = f.path.lastIndexOf('/');
+          return (
+            <button key={f.path} type="button" className={styles.changedFile} onClick={() => onOpenFile(f.path)} title={`Open ${f.path}`}>
+              <span className={styles.changedPath}>
+                {cut > 0 && <span className={styles.changedDir}>{f.path.slice(0, cut + 1)}</span>}
+                {f.path.slice(cut + 1)}
+              </span>
+              <span className={styles.changedNums}>
+                <span className={styles.added}>+{f.added}</span> <span className={styles.removed}>−{f.removed}</span>
+              </span>
+            </button>
+          );
+        })}
+        {files.length > SHOWN && <Caption1 className={styles.changedMore}>and {files.length - SHOWN} more: Review shows them all</Caption1>}
+      </div>
+    </section>
   );
 }
 
