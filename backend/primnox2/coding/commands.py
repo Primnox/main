@@ -83,4 +83,11 @@ def project_commands(folder: Path) -> list[dict]:
             name = path.parent.name
             if name not in out and (e := _entry(name, path, root, "skill")):
                 out[name] = e
+    # Plugins that are on (plugins.py): namespaced as /<plugin>:<name>.
+    try:
+        from . import plugins
+        for e in plugins.commands():
+            out.setdefault(e["name"], e)
+    except Exception:  # pragma: no cover - a broken plugin must not hide the project's own
+        pass
     return list(out.values())[:MAX_COMMANDS]

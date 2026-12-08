@@ -319,6 +319,49 @@ async def revoke_session_hooks(conversation_id: str) -> dict:
     return await run_in_threadpool(hooks.summary, folder)
 
 
+@router.get("/code/plugins")
+async def code_plugins() -> dict:
+    from . import plugins
+    return {"plugins": await run_in_threadpool(plugins.list_all)}
+
+
+@router.post("/code/plugins")
+async def install_code_plugin(request: Request) -> dict:
+    """{source: a git URL (…#branch) or a folder, subdir?}. Installed turned off."""
+    from . import plugins
+    body = await _body(request)
+    try:
+        return await run_in_threadpool(lambda: plugins.install(str(body.get("source") or ""),
+                                                               subdir=body.get("subdir") or None))
+    except (plugins.PluginError, OSError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.patch("/code/plugins/{name}")
+async def update_code_plugin(name: str, request: Request) -> dict:
+    from . import plugins
+    body = await _body(request)
+    try:
+        if body.get("update"):
+            row = await run_in_threadpool(plugins.info, name)
+            return await run_in_threadpool(lambda: plugins.install(row["source"], subdir=row.get("subdir")))
+        if "enabled" not in body:
+            raise HTTPException(status_code=400, detail="Say enabled: true or false, or update: true.")
+        return await run_in_threadpool(plugins.set_enabled, name, bool(body["enabled"]))
+    except (plugins.PluginError, OSError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.delete("/code/plugins/{name}")
+async def remove_code_plugin(name: str) -> dict:
+    from . import plugins
+    try:
+        await run_in_threadpool(plugins.remove, name)
+    except plugins.PluginError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    return {"ok": True}
+
+
 @router.get("/code/sessions/{conversation_id}/schedules")
 async def session_schedules(conversation_id: str) -> dict:
     from . import schedules

@@ -157,6 +157,11 @@ def load(folder: Path | str | None) -> Config:
     cfg.deny += _strings(perms.get("deny"))
     cfg.allow += _strings(perms.get("allow"))
     cfg.hooks += _hook_entries(user.get("hooks"), "your settings")
+    try:
+        from . import plugins
+        cfg.hooks += plugins.hook_entries()         # turned on by the person, in plugins.py
+    except Exception:  # pragma: no cover
+        pass
 
     p_allow: list[str] = []
     p_hooks: list[dict] = []
@@ -415,6 +420,8 @@ def _kill_tree(proc: subprocess.Popen) -> None:
 
 def _run_one(hook: dict, folder: Path, payload: dict) -> tuple[int | None, str, str]:
     env = {**os.environ, "PRIMNOX_PROJECT_DIR": str(folder), "CLAUDE_PROJECT_DIR": str(folder)}
+    if hook.get("plugin_root"):
+        env["CLAUDE_PLUGIN_ROOT"] = env["PRIMNOX_PLUGIN_ROOT"] = hook["plugin_root"]
     kw = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt"
           else {"start_new_session": True})
     try:

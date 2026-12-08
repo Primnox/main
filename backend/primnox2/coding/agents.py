@@ -135,14 +135,19 @@ def _user_agents_dir() -> Path | None:
 def load_agents(folder: Path | str | None) -> dict[str, Agent]:
     """The named agents a session can use: the person's own, then the
     project's (which win on a shared name)."""
-    dirs: list[tuple[Path, str]] = []
+    dirs: list[tuple[Path, str, str]] = []
     mine = _user_agents_dir()
     if mine is not None:
-        dirs.append((mine, "your agents"))
+        dirs.append((mine, "your agents", ""))
+    try:
+        from . import plugins
+        dirs += plugins.agent_dirs()            # "<plugin>:<agent>"
+    except Exception:  # pragma: no cover
+        pass
     if folder is not None:
-        dirs += [(Path(folder) / d, d) for d in AGENT_DIRS]
+        dirs += [(Path(folder) / d, d, "") for d in AGENT_DIRS]
     found: dict[str, Agent] = {}
-    for base, label in dirs:
+    for base, label, prefix in dirs:
         if not base.is_dir():
             continue
         for path in sorted(base.glob("*.md"))[:MAX_AGENTS]:
@@ -154,6 +159,7 @@ def load_agents(folder: Path | str | None) -> dict[str, Agent]:
             name = re.sub(r"[^a-z0-9_-]+", "-", str(meta.get("name") or path.stem).strip().lower()).strip("-")
             if not name:
                 continue
+            name = prefix + name
             tools, unknown = _agent_tools(meta.get("tools"))
             desc = " ".join(str(meta.get("description") or "").split())[:300]
             found[name] = Agent(name=name, description=desc or f"The {name} agent", tools=tools,

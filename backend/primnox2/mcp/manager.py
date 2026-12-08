@@ -131,6 +131,11 @@ class Config:
 def load(folder: Path | str | None) -> Config:
     cfg = Config()
     cfg.servers.update(_servers(_read(_user_file()), "your settings"))
+    try:
+        from ..coding import plugins
+        cfg.servers.update(_servers({"mcpServers": plugins.mcp_servers()}, "a plugin"))
+    except Exception:  # pragma: no cover - a broken plugin must not stop the others
+        pass
     if folder is None:
         return cfg
     project = _servers(_read(Path(folder) / ".mcp.json"), ".mcp.json")

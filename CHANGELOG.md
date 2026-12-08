@@ -40,6 +40,13 @@ Code:
   `-d`), prints the answer and exits with the turn's code; `-c` continues the
   folder's latest session; `--every 10m --until "ALL PASS" --times 8` loops.
   With no terminal to ask, edits and commands are refused unless `-y`.
+- **Plugins.** Install a folder or a git URL in Claude Code's plugin layout
+  (commands, agents, skills, hooks, `.mcp.json`); it arrives turned off, shows
+  what it brings, and applies in every Code session once turned on. An update
+  that changes its hooks or servers turns it off again.
+- **Protected files always ask.** Writes to `.git` (any depth), settings and
+  agent files, `.mcp.json`, CI workflows, editor tasks and secrets ask every
+  time, whatever the mode or rules say.
 
 Appearance:
 
