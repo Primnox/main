@@ -5,13 +5,12 @@ import {
   DialogContent,
   DialogSurface,
   DialogTitle,
-  SearchBox,
   Text,
   makeStyles,
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { BrainCircuitRegular, ChatRegular, DocumentTextRegular, FolderRegular, SettingsRegular } from '@fluentui/react-icons';
+import { BrainCircuitRegular, ChatRegular, DocumentTextRegular, FolderRegular, SearchRegular, SettingsRegular } from '@fluentui/react-icons';
 import { fileKindLabel, GooSpinner } from '@primnox/ui';
 import { api, type AssetRow, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
@@ -22,9 +21,65 @@ import { searchSettings, type SettingEntry } from './settings/settingsIndex';
 const PER_GROUP = 5;
 
 const useStyles = makeStyles({
-  /* Anchored near the top, not centred: centred, the box jumped up and down
-     as results came and went under the words being typed. */
-  surface: { maxWidth: '600px', marginTop: '14vh', marginBottom: 'auto' },
+  /* A command bar: anchored near the top (centred, it jumped as results
+     came and went), one borderless line to type in, results, and a footer
+     that says what the keys do. */
+  surface: {
+    maxWidth: '640px',
+    marginTop: '14vh',
+    marginBottom: 'auto',
+    padding: 0,
+    borderRadius: '16px',
+    overflow: 'hidden',
+    boxShadow: `0 24px 80px -12px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05)`,
+  },
+  inputRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    padding: '14px 18px',
+    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    color: tokens.colorNeutralForeground3,
+  },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    border: 0,
+    outline: 'none',
+    backgroundColor: 'transparent',
+    color: tokens.colorNeutralForeground1,
+    font: 'inherit',
+    fontSize: '17px',
+    lineHeight: '24px',
+    '::placeholder': { color: tokens.colorNeutralForeground4 },
+    '::-webkit-search-cancel-button': { display: 'none' },
+  },
+  kbd: {
+    display: 'inline-grid',
+    placeItems: 'center',
+    minWidth: '20px',
+    height: '20px',
+    padding: '0 5px',
+    boxSizing: 'border-box',
+    borderRadius: '5px',
+    fontSize: '11px',
+    fontFamily: tokens.fontFamilyBase,
+    color: tokens.colorNeutralForeground2,
+    // A key cap: a soft tint of the text colour, raised off either theme.
+    backgroundColor: 'color-mix(in srgb, currentColor 9%, transparent)',
+    boxShadow: 'inset 0 -1px 0 color-mix(in srgb, currentColor 14%, transparent)',
+  },
+  footer: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalL,
+    padding: '8px 14px',
+    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+  },
+  footerAction: { flex: 1, minWidth: 0, color: tokens.colorNeutralForeground2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  hint: { display: 'inline-flex', alignItems: 'center', gap: '6px' },
   // A match reads as lifted in the palette's tint, keeping its own colour.
   mark: {
     backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 34%, transparent)',
@@ -32,12 +87,10 @@ const useStyles = makeStyles({
     borderRadius: tokens.borderRadiusSmall,
     padding: '0 1px',
   },
-  body: { padding: tokens.spacingHorizontalM },
-  // The box spans the dialog; it stopped at 40% and cut its own placeholder.
-  searchBox: { width: '100%', maxWidth: '100%' },
+  body: { padding: 0, overflow: 'visible' },
   srOnly: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
   results: {
-    marginTop: tokens.spacingVerticalM,
+    padding: '6px 8px 8px',
     maxHeight: '420px',
     overflowY: 'auto',
     display: 'flex',
@@ -45,7 +98,8 @@ const useStyles = makeStyles({
     gap: '2px',
   },
   groupLabel: {
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalXS} ${tokens.spacingVerticalXXS}`,
+    display: 'block',
+    padding: `${tokens.spacingVerticalS} 10px ${tokens.spacingVerticalXS}`,
     fontSize: tokens.fontSizeBase100,
     fontWeight: tokens.fontWeightSemibold,
     color: tokens.colorNeutralForeground3,
@@ -54,15 +108,37 @@ const useStyles = makeStyles({
     display: 'flex',
     width: '100%',
     alignItems: 'center',
-    gap: tokens.spacingHorizontalS,
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalS}`,
-    borderRadius: tokens.borderRadiusMedium,
+    gap: tokens.spacingHorizontalM,
+    padding: '9px 10px',
+    borderRadius: '10px',
+    border: 0,
+    backgroundColor: 'transparent',
+    font: 'inherit',
     textAlign: 'left',
     color: tokens.colorNeutralForeground1,
-    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
-    ':focus-visible': { backgroundColor: tokens.colorNeutralBackground1Hover },
+    cursor: 'pointer',
+    ':focus-visible': { outline: `2px solid var(--pnx-main, #8e95e1)` },
   },
-  rowActive: { backgroundColor: tokens.colorNeutralBackground1Selected },
+  /* The row the keys act on, in the palette's tint, with the Enter key
+     shown at its end. The mouse moves it too, so there is one highlight. */
+  rowActive: {
+    backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 14%, transparent)',
+    // Drawn, not written: as text it became part of the option's name.
+    '::after': {
+      content: '"↵"',
+      display: 'inline-grid',
+      placeItems: 'center',
+      width: '20px',
+      height: '20px',
+      flex: 'none',
+      borderRadius: '5px',
+      fontSize: '11px',
+      color: tokens.colorNeutralForeground2,
+      backgroundColor: 'color-mix(in srgb, currentColor 9%, transparent)',
+      boxShadow: 'inset 0 -1px 0 color-mix(in srgb, currentColor 14%, transparent)',
+    },
+  },
+  rowIcon: { display: 'inline-grid', placeItems: 'center', width: '18px', color: tokens.colorNeutralForeground2, flex: 'none' },
   rowBody: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' },
   rowText: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   rowSnippet: {
@@ -99,6 +175,21 @@ export function Marked({ text, query, className }: { text: string; query: string
   }
   if (at < text.length) parts.push(text.slice(at));
   return <>{parts}</>;
+}
+
+/* What Enter does to the highlighted row, said in the footer. */
+const ACTIONS: Record<string, string> = {
+  'Recent chats': 'Open chat',
+  Chats: 'Open chat',
+  Projects: 'Open project',
+  Files: 'Preview file',
+  Documents: 'Open in Notes',
+  Memory: 'Show in Memory',
+  Settings: 'Open setting',
+};
+function actionFor(groups: Group[] | null, item: Item): string {
+  const g = groups?.find((x) => x.items.includes(item));
+  return (g && ACTIONS[g.label]) ?? 'Open';
 }
 
 type Item = { key: string; icon: React.ReactNode; text: string; snippet?: string; meta?: string; run: () => void };
@@ -341,17 +432,24 @@ export function GlobalSearch({
                 aria-labelledby at a title that was never rendered. */}
             <DialogTitle className={styles.srOnly}>Search</DialogTitle>
             <DialogContent className={styles.body}>
-              <SearchBox
-                autoFocus
-                className={styles.searchBox}
-                aria-label="Search chats, projects, files, documents, memory and settings"
-                placeholder="Search chats, files, documents, memory, settings…"
-                value={query}
-                onChange={(_, data) => setQuery(data.value)}
-                onKeyDown={onKeyDown}
-                aria-controls={flat.length ? listId : undefined}
-                aria-activedescendant={activeItem ? optionId(activeItem.key) : undefined}
-              />
+              <label className={styles.inputRow}>
+                <SearchRegular fontSize={20} aria-hidden="true" />
+                <input
+                  autoFocus
+                  type="search"
+                  className={styles.input}
+                  aria-label="Search chats, projects, files, documents, memory and settings"
+                  placeholder="Search chats, files, documents, memory, settings…"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={onKeyDown}
+                  aria-controls={flat.length ? listId : undefined}
+                  aria-activedescendant={activeItem ? optionId(activeItem.key) : undefined}
+                  spellCheck={false}
+                  autoComplete="off"
+                />
+                <kbd className={styles.kbd}>Esc</kbd>
+              </label>
               {groups && (
                 <div className={styles.results} id={listId} role="listbox" aria-label="Results">
                   {groups.length === 0 &&
@@ -377,7 +475,7 @@ export function GlobalSearch({
                           onClick={item.run}
                           onMouseEnter={() => setActive(flat.indexOf(item))}
                         >
-                          {item.icon}
+                          <span className={styles.rowIcon}>{item.icon}</span>
                           <span className={styles.rowBody}>
                             <Text className={styles.rowText} dir="auto">
                               <Marked text={item.text} query={query} className={styles.mark} />
@@ -395,6 +493,11 @@ export function GlobalSearch({
                   ))}
                 </div>
               )}
+              <div className={styles.footer} aria-hidden="true">
+                <span className={styles.footerAction}>{activeItem ? actionFor(groups, activeItem) : 'Type to search everything Primnox keeps'}</span>
+                <span className={styles.hint}><kbd className={styles.kbd}>↑</kbd><kbd className={styles.kbd}>↓</kbd> move</span>
+                <span className={styles.hint}><kbd className={styles.kbd}>↵</kbd> open</span>
+              </div>
             </DialogContent>
           </DialogBody>
         </DialogSurface>

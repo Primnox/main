@@ -16,9 +16,11 @@
  * here restyles Fluent globally. All motion stops for reduced motion. */
 
 :root {
-  --pnx-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0));
-  --pnx-edge: rgba(255, 255, 255, 0.055);
-  --pnx-lit: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  /* On a pure-black canvas a 3% highlight was invisible: these are the
+     smallest values that still read as a lit edge on a 1x screen. */
+  --pnx-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0));
+  --pnx-edge: rgba(255, 255, 255, 0.07);
+  --pnx-lit: inset 0 1px 0 rgba(255, 255, 255, 0.07);
   --pnx-brand-soft: color-mix(in srgb, var(--pnx-main, #8e95e1) 14%, transparent);
   --pnx-brand-softer: color-mix(in srgb, var(--pnx-main, #8e95e1) 7%, transparent);
 }
@@ -34,6 +36,20 @@
   border-color: var(--pnx-edge) !important;
   box-shadow: var(--pnx-lit);
 }
+
+/* ── Floating surfaces: lit from above ─────────────────────────────────────
+   Dialogs, menus, popovers and cards float over the black, so in dark they
+   get the same hairline edge and a lit top line as the rail and composer:
+   one light source for the whole app. The one place this file touches
+   Fluent's own classes, and only their edge and shadow. */
+[data-pnx-mode='dark'] .fui-DialogSurface,
+[data-pnx-mode='dark'] .fui-MenuPopover,
+[data-pnx-mode='dark'] .fui-PopoverSurface,
+[data-pnx-mode='dark'] .fui-Card {
+  border: 1px solid var(--pnx-edge);
+  box-shadow: var(--pnx-lit), 0 24px 64px -20px rgba(0, 0, 0, 0.7);
+}
+[data-pnx-mode='dark'] .fui-Card { box-shadow: var(--pnx-lit); }
 
 /* ── Aurora ─────────────────────────────────────────────────────────────── */
 .pnx-aurora { position: relative; isolation: isolate; overflow: hidden; }
