@@ -57,13 +57,6 @@ export function AuthGate({ auth }: { auth: SessionStore }) {
         <button className="px-btn" disabled={busy || !email || !password} onClick={run(submit)}>
           {busy ? 'Working…' : mode === 'signup' ? 'Create account' : 'Sign in'}
         </button>
-        <button
-          className="px-btn-ghost"
-          disabled={busy}
-          onClick={run(() => auth.signInWithGitHub(window.location.origin + window.location.pathname))}
-        >
-          Continue with GitHub
-        </button>
       </div>
 
       <button
