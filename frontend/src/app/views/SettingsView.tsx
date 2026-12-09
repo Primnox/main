@@ -37,6 +37,7 @@ import { useUpdates } from '../updates/UpdateContext';
 import { UpdatesSection } from '../updates/UpdatesSection';
 import { IntegrationsTab } from '../settings/IntegrationsTab';
 import { MissionControl } from '../settings/MissionControl';
+import { CliConnectionsSection } from '../settings/CliConnectionsSection';
 import { OmniRouteSection } from '../settings/OmniRouteSection';
 import { PrivacyTab } from '../settings/PrivacyTab';
 import { ProvidersSection } from '../settings/ProvidersSection';
@@ -641,6 +642,7 @@ export function SettingsView({
               {/* What you set up comes first. The measured numbers (Mission
                   control) are a look under the hood: there on request, not
                   the first thing on the page. */}
+              <CliConnectionsSection refreshKey={modelsVersion} />
               <ProvidersSection refreshKey={modelsVersion} onChanged={bump} />
               <OmniRouteSection refreshKey={modelsVersion} onChanged={bump} />
               <RoutingSection refreshKey={modelsVersion} />

@@ -38,6 +38,7 @@ from .knowledge import flowchart
 from .knowledge import importer as knowledge_importer
 from .knowledge import service as knowledge_service   # noqa: F401 — registers memory.graph_build
 from .memory import service as memory
+from .settings import cli_connections
 from .settings import models as model_profiles
 from .settings import service as settings_service
 from .settings import tunables
@@ -206,6 +207,9 @@ async def _startup() -> None:
     # After the flat settings, so an activated profile is what wins — it is the
     # more specific statement of intent, and it carries the key.
     active_profile = model_profiles.apply_active()
+    # Off the startup path: the bridge can take seconds to come up.
+    threading.Thread(target=cli_connections.start_bridge_for_active, args=(active_profile,),
+                     name="primnox2-cli-bridge", daemon=True).start()
     if active_profile:
         print(f"[boot] model profile: {active_profile}")
 
@@ -1685,6 +1689,51 @@ async def model_capabilities() -> dict:
             "calls": circuit.calls,
         })
     return {"providers": rows}
+
+
+@app.get("/models/clis")
+async def list_subscription_clis() -> dict:
+    """Claude Code, Codex and Antigravity: installed, signed in, or neither.
+
+    Its own route, and run on a thread: each check starts a CLI process, and a
+    hung CLI must not hold the event loop.
+    """
+    return {"clis": await run_in_threadpool(cli_connections.detect_all)}
+
+
+def _cli_call(fn, *args):
+    try:
+        return fn(*args)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except cli_connections.CliError as exc:
+        raise HTTPException(status_code=502, detail={"code": exc.kind, "message": exc.message})
+
+
+@app.post("/models/clis/{cli_id}/sign-in")
+async def sign_in_subscription_cli(cli_id: str) -> dict:
+    await run_in_threadpool(_cli_call, cli_connections.open_sign_in, cli_id)
+    return {"opened": True}
+
+
+@app.post("/models/clis/{cli_id}/install")
+async def install_subscription_cli(cli_id: str) -> dict:
+    await run_in_threadpool(_cli_call, cli_connections.open_install, cli_id)
+    return {"opened": True}
+
+
+@app.post("/models/clis/{cli_id}/use")
+async def use_subscription_cli(cli_id: str) -> dict:
+    """Bridge up, one test message, then the profile becomes the active model.
+    Slow by design (a CLI starts a process per reply), so it runs on a thread."""
+    await run_in_threadpool(_cli_call, cli_connections.use, cli_id)
+    return {"clis": await run_in_threadpool(cli_connections.detect_all)}
+
+
+@app.post("/models/clis/{cli_id}/disconnect")
+async def disconnect_subscription_cli(cli_id: str) -> dict:
+    await run_in_threadpool(_cli_call, cli_connections.disconnect, cli_id)
+    return {"clis": await run_in_threadpool(cli_connections.detect_all)}
 
 
 @app.get("/models/omniroute")

@@ -1528,6 +1528,10 @@ export const api = {
      and the settings screen has to render it either way. */
   omnirouteStatus: (): Promise<OmniRouteStatus> =>
     fetch(`${API}/models/omniroute`).then(json),
+  subscriptionClis: (): Promise<{ clis: SubscriptionCli[] }> =>
+    fetch(`${API}/models/clis`).then(json),
+  subscriptionCliAction: (id: string, action: 'sign-in' | 'install' | 'use' | 'disconnect'): Promise<{ clis?: SubscriptionCli[] }> =>
+    fetch(`${API}/models/clis/${encodeURIComponent(id)}/${action}`, { method: 'POST' }).then(json),
   models: (): Promise<any> => fetch(`${API}/models`).then(json),
   useModel: (name: string, model: string) =>
     fetch(`${API}/models/${encodeURIComponent(name)}/model`, {
@@ -2034,6 +2038,23 @@ export type RouteStep = {
 /** The gateway's status — mirrors settings.models.omniroute_status().
  *  `configured` distinguishes "running with providers behind it" from
  *  "running with nothing behind it", which a status code cannot. */
+export type SubscriptionCliState = 'not_installed' | 'needs_sign_in' | 'ready' | 'in_use' | 'problem';
+export type SubscriptionCli = {
+  id: 'claude' | 'codex' | 'agy';
+  name: string;
+  vendor: string;
+  state: SubscriptionCliState;
+  version: string | null;
+  plan?: string;
+  sign_in_unverified?: boolean;
+  install_command: string;
+  sign_in_command: string;
+  profile: string;
+  models?: string[];
+  model?: string;
+  problem: { kind: string; message: string } | null;
+};
+
 export type OmniRouteStatus = {
   running: boolean;
   host: string;

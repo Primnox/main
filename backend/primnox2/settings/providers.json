@@ -72,6 +72,30 @@
       "reply_timeout_s": 600
     },
     {
+      "name": "Codex",
+      "id": "codex",
+      "base_url": "http://127.0.0.1:4119/codex/v1",
+      "api_type": "openai",
+      "kind": "gateway",
+      "needs_key": false,
+      "website": "https://developers.openai.com/codex",
+      "hint": "The ChatGPT account signed in to the Codex CLI on this machine. Connect it from Settings, Models.",
+      "fallback_models": [],
+      "reply_timeout_s": 600
+    },
+    {
+      "name": "Antigravity",
+      "id": "antigravity",
+      "base_url": "http://127.0.0.1:4119/agy/v1",
+      "api_type": "openai",
+      "kind": "gateway",
+      "needs_key": false,
+      "website": "https://antigravity.google",
+      "hint": "The Google account signed in to the Antigravity CLI on this machine. Connect it from Settings, Models.",
+      "fallback_models": [],
+      "reply_timeout_s": 600
+    },
+    {
       "name": "LM Studio (local)",
       "id": "lm-studio",
       "base_url": "http://127.0.0.1:1234/v1",

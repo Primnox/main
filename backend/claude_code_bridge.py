@@ -24,8 +24,13 @@ import time
 import uuid
 from pathlib import Path
 
+import sys
+
 import uvicorn
-from fastapi import FastAPI, HTTPException, Request
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from primnox2.settings import cli_connections as clis  # noqa: E402
+from fastapi import FastAPI, HTTPException, Request  # noqa: E402
 from fastapi.responses import JSONResponse, StreamingResponse
 
 PORT = int(os.getenv("CLAUDE_BRIDGE_PORT", "4119"))
@@ -204,57 +209,186 @@ def _fail(status: int, detail: str):
     raise HTTPException(status, detail)
 
 
-async def _run(model: str, system: str, prompt: str) -> str:
-    args = [_cli(), "-p", "--model", model, "--output-format", "json", "--tools", ""]
-    # Primnox's system prompts with tools and skills run well past Windows'
-    # 32K command-line limit, so the prompt goes through a file, never argv.
+async def _run(model: str, system: str, prompt: str, cli_id: str = "claude") -> str:
+    cli = next((c for c in clis.CLIS if c["id"] == cli_id), None)
+    if cli is None:
+        _fail(404, f"unknown CLI: {cli_id}")
+    exe = clis.find(cli)
+    if not exe:
+        _fail(502, f"{cli['name']} is not installed. Install it from Settings → Models.")
     sys_file = None
-    if system:
+    work = None
+    if cli_id == "claude" and system:
+        # Primnox's system prompts with tools and skills run well past Windows'
+        # 32K command-line limit, so the prompt goes through a file, never argv.
         fd, sys_file = tempfile.mkstemp(prefix="claude-bridge-", suffix=".md")
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(system)
-        args += ["--system-prompt-file", sys_file]
+    if cli_id != "claude":
+        # Codex and Antigravity are coding agents that look at their working
+        # folder. An empty one gives them nothing of the user's to read or change.
+        work = tempfile.mkdtemp(prefix=f"{cli_id}-bridge-")
+    args = clis.build_argv(cli_id, exe, model, system_file=sys_file)
+    stdin = clis.stdin_for(cli_id, system, prompt)
     try:
         try:
             proc = await asyncio.create_subprocess_exec(
                 *args, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE, env=_env(), cwd=str(Path.home()),
+                stderr=asyncio.subprocess.PIPE, env=_env(), cwd=work or str(Path.home()),
             )
         except OSError as exc:
-            _fail(502, f"could not start claude: {exc}")
+            _fail(502, f"could not start {cli['name']}: {exc}")
         try:
-            out, err = await asyncio.wait_for(proc.communicate(prompt.encode("utf-8")), TIMEOUT_S)
+            out, err = await asyncio.wait_for(proc.communicate(stdin.encode("utf-8")), TIMEOUT_S)
         except asyncio.TimeoutError:
             proc.kill()
-            _fail(504, "claude timed out")
+            _fail(504, f"{cli['name']} timed out")
     finally:
         if sys_file:
             Path(sys_file).unlink(missing_ok=True)
+        if work:
+            shutil.rmtree(work, ignore_errors=True)
     raw = out.decode("utf-8", "replace").strip()
     try:
-        data = json.loads(raw)
-    except json.JSONDecodeError:
-        _fail(502, (raw or err.decode("utf-8", "replace"))[:500])
-    if data.get("is_error"):
-        _fail(502, str(data.get("result") or data.get("terminal_reason") or "claude error")[:500])
-    return data.get("result", "")
+        return clis.parse_output(cli_id, raw or err.decode("utf-8", "replace"))
+    except clis.CliError as exc:
+        _fail(502, exc.message)
 
 
 app = FastAPI()
 
 
-@app.get("/v1/models")
-async def models():
-    return {"object": "list", "data": [{"id": m, "object": "model", "owned_by": "claude-code"} for m in MODELS]}
+DEFAULT_MODELS = {"claude": ["opus", "sonnet", "haiku"], "codex": ["default"], "agy": ["default"]}
+DEFAULT_MODEL = {"claude": "sonnet", "codex": "", "agy": ""}
 
 
-@app.post("/v1/chat/completions")
-async def chat(request: Request):
+async def _models(cli_id: str):
+    return {"object": "list", "data": [{"id": m, "object": "model", "owned_by": cli_id}
+                                       for m in DEFAULT_MODELS.get(cli_id, [])]}
+
+
+async def _stream_agy(model: str, system: str, prompt: str):
+    """Antigravity's reply as it is written: yields ("delta", text) for each
+    piece, then ("final", whole reply). Errors raise before or after the first
+    piece, as _run does."""
+    cli = next(c for c in clis.CLIS if c["id"] == "agy")
+    exe = clis.find(cli)
+    if not exe:
+        _fail(502, f"{cli['name']} is not installed. Install it from Settings → Models.")
+    work = tempfile.mkdtemp(prefix="agy-bridge-")
+    args = clis.build_argv("agy", exe, model)
+    try:
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                *args, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE, env=_env(), cwd=work, limit=1 << 24,
+            )
+        except OSError as exc:
+            _fail(502, f"could not start {cli['name']}: {exc}")
+        proc.stdin.write(clis.stdin_for("agy", system, prompt).encode("utf-8"))
+        await proc.stdin.drain()
+        proc.stdin.close()
+        stderr_task = asyncio.ensure_future(proc.stderr.read())
+        lines: list[str] = []
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + TIMEOUT_S
+        try:
+            while True:
+                remaining = deadline - loop.time()
+                if remaining <= 0:
+                    raise asyncio.TimeoutError
+                raw = await asyncio.wait_for(proc.stdout.readline(), remaining)
+                if not raw:
+                    break
+                line = raw.decode("utf-8", "replace")
+                lines.append(line)
+                delta = clis.agy_text_delta(line)
+                if delta:
+                    yield "delta", delta
+        except asyncio.TimeoutError:
+            proc.kill()
+            _fail(504, f"{cli['name']} timed out")
+        await proc.wait()
+        err = (await stderr_task).decode("utf-8", "replace")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    try:
+        final = clis.parse_output("agy", "".join(lines).strip() or err)
+    except clis.CliError as exc:
+        _fail(502, exc.message)
+    yield "final", final
+
+
+def _sse(cid: str, now: int, model: str, delta: dict, fin: str | None = None) -> str:
+    return "data: " + json.dumps({
+        "id": cid, "object": "chat.completion.chunk", "created": now, "model": model,
+        "choices": [{"index": 0, "delta": delta, "finish_reason": fin}],
+    }) + "\n\n"
+
+
+async def _chat_streaming_agy(body: dict, model: str, system: str, prompt: str, has_tools: bool):
+    """Text reaches Primnox as Antigravity writes it. Tool markup is held back
+    to the end, where it is parsed as it always was."""
+    source = _stream_agy(model, system, prompt)
+    # Awaited before the response starts, so a refusal (signed out, not eligible)
+    # is an HTTP error and not a stream that ends with nothing in it.
+    first = await source.__anext__()
+    cid, now = f"chatcmpl-{uuid.uuid4().hex}", int(time.time())
+    hold = clis.MarkupHold() if has_tools else None
+
+    async def gen():
+        yield _sse(cid, now, model, {"role": "assistant", "content": ""})
+        sent = ""
+        pending = [first]
+        final = ""
+        try:
+            while True:
+                item = pending.pop() if pending else await source.__anext__()
+                kind, text = item
+                if kind == "final":
+                    final = text
+                    break
+                out = hold.feed(text) if hold else text
+                if out:
+                    sent += out
+                    yield _sse(cid, now, model, {"content": out})
+        except StopAsyncIteration:
+            pass
+        except HTTPException as exc:
+            log.error("agy stream failed after it began: %s", exc.detail)
+            yield _sse(cid, now, model, {"content": f"\n\n[{exc.detail}]"}, "stop")
+            yield "data: [DONE]\n\n"
+            return
+        calls: list[dict] = []
+        if has_tools and final:
+            content, calls = _parse_calls(final)
+            # What was already shown plus what is left: the prose after a tool call is rare, and sent text is never retracted.
+            if content.startswith(sent):
+                tail = content[len(sent):]
+            else:
+                tail = ""
+            if tail.strip():
+                yield _sse(cid, now, model, {"content": tail})
+        elif final and not sent:
+            yield _sse(cid, now, model, {"content": final})
+        elif final and final.startswith(sent) and final[len(sent):].strip():
+            yield _sse(cid, now, model, {"content": final[len(sent):]})
+        for i, call in enumerate(calls):
+            yield _sse(cid, now, model, {"tool_calls": [{"index": i, **call}]})
+        yield _sse(cid, now, model, {}, "tool_calls" if calls else "stop")
+        yield "data: [DONE]\n\n"
+
+    return StreamingResponse(gen(), media_type="text/event-stream")
+
+
+async def _chat(cli_id: str, request: Request):
     body = await request.json()
-    model = body.get("model") or "sonnet"
+    model = body.get("model") or DEFAULT_MODEL.get(cli_id, "")
     tools = (body.get("tools") or []) if body.get("tool_choice") != "none" else []
     system, prompt = _split(body.get("messages") or [], tools)
-    text = await _run(model, system, prompt)
+    if cli_id == "agy" and body.get("stream"):
+        return await _chat_streaming_agy(body, model, system, prompt, bool(tools))
+    text = await _run(model, system, prompt, cli_id)
     content, calls = _parse_calls(text) if tools else (text, [])
     finish = "tool_calls" if calls else "stop"
     cid, now = f"chatcmpl-{uuid.uuid4().hex}", int(time.time())
@@ -268,20 +402,41 @@ async def chat(request: Request):
             "choices": [{"index": 0, "message": message, "finish_reason": finish}],
         })
 
-    def chunk(delta, fin=None):
-        return "data: " + json.dumps({
-            "id": cid, "object": "chat.completion.chunk", "created": now, "model": model,
-            "choices": [{"index": 0, "delta": delta, "finish_reason": fin}],
-        }) + "\n\n"
-
     async def gen():
-        yield chunk({"role": "assistant", "content": content or ""})
+        yield _sse(cid, now, model, {"role": "assistant", "content": content or ""})
         for i, call in enumerate(calls):
-            yield chunk({"tool_calls": [{"index": i, **call}]})
-        yield chunk({}, finish)
+            yield _sse(cid, now, model, {"tool_calls": [{"index": i, **call}]})
+        yield _sse(cid, now, model, {}, finish)
         yield "data: [DONE]\n\n"
 
     return StreamingResponse(gen(), media_type="text/event-stream")
+
+
+@app.get("/health")
+async def health():
+    return {"ok": True, "clis": [c["id"] for c in clis.CLIS]}
+
+
+# The old paths keep meaning Claude Code, so a profile saved before there were
+# three CLIs still works.
+@app.get("/v1/models")
+async def models_claude_legacy():
+    return await _models("claude")
+
+
+@app.post("/v1/chat/completions")
+async def chat_claude_legacy(request: Request):
+    return await _chat("claude", request)
+
+
+@app.get("/{cli_id}/v1/models")
+async def models_for(cli_id: str):
+    return await _models(cli_id)
+
+
+@app.post("/{cli_id}/v1/chat/completions")
+async def chat_for(cli_id: str, request: Request):
+    return await _chat(cli_id, request)
 
 
 if __name__ == "__main__":
