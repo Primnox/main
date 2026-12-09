@@ -17,6 +17,7 @@ import {
 } from './crypto';
 import { newId } from './ids';
 import { ModelRouter } from './model';
+import { TESTER_PROFILE_NAME, claimTesterKey, fetchTesterStatus, type TesterStatus } from './model/testerCredit';
 import { EventFeed } from './runtime/realtime';
 import type { RealtimeSource } from './runtime/realtime';
 import { RuntimeStore } from './runtime/store';
@@ -293,6 +294,28 @@ export class PrimnoxClient {
 
   listProfiles(): Profile[] {
     return this.keys.list();
+  }
+
+  /** Whether this account gets Primnox beta credit (null: not offered). */
+  async testerCreditStatus(): Promise<TesterStatus | null> {
+    return fetchTesterStatus({ base: this.deps.config.renderApiBase, accessToken: this.deps.auth.accessToken });
+  }
+
+  /** Fetch this tester's own capped key, save it in the vault and use it. A
+      replaced key drops the old profile, whose key the server switched off. */
+  async claimTesterCredit(replace = false): Promise<Profile> {
+    this.requireDek();
+    const input = await claimTesterKey(
+      { base: this.deps.config.renderApiBase, accessToken: this.deps.auth.accessToken },
+      { replace },
+    );
+    for (const old of this.keys.list()) {
+      if (old.provider === 'openrouter' && old.name === TESTER_PROFILE_NAME) this.keys.remove(old.id);
+    }
+    const p = this.keys.save(input);
+    this.keys.setActive(p.id);
+    await this.persistKeys();
+    return p;
   }
 
   async saveProfile(input: ProfileInput): Promise<Profile> {

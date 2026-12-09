@@ -13,6 +13,8 @@ const jwks = createRemoteJWKSet(new URL(config.supabaseJwksUrl));
 export interface Principal {
   userId: string;
   sessionId?: string;
+  /** From the verified token; used only to check the beta tester list. */
+  email?: string;
 }
 
 declare module 'fastify' {
@@ -28,7 +30,11 @@ export async function verifyBearer(token: string): Promise<Principal> {
     audience: 'authenticated',
   });
   if (!payload.sub) throw new Error('token has no sub');
-  return { userId: payload.sub, sessionId: typeof payload.session_id === 'string' ? payload.session_id : undefined };
+  return {
+    userId: payload.sub,
+    sessionId: typeof payload.session_id === 'string' ? payload.session_id : undefined,
+    email: typeof payload.email === 'string' ? payload.email : undefined,
+  };
 }
 
 /** Fastify preHandler — 401 unless a valid bearer token is present. */

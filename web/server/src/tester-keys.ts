@@ -1,0 +1,131 @@
+/* Beta testers' model keys, paid from the operator's OpenRouter balance.
+
+   Each listed tester gets their own OpenRouter key with a monthly dollar cap,
+   so one person (or anyone who copies a key out of a browser) can spend at
+   most their own share of the balance. The operator's management key stays on
+   this server; it cannot call models itself, only create and switch off keys.
+
+   The tester's key is returned once and kept in their encrypted vault, which
+   follows them to other devices. This process stores only OpenRouter's hash
+   for it, so it can be switched off later. Chats still go browser → OpenRouter
+   directly: the server never sees them. */
+
+const OPENROUTER_KEYS = 'https://openrouter.ai/api/v1/keys';
+const REPLACEMENT_WINDOW_DAYS = 30;
+const DAY_MS = 86_400_000;
+
+export interface OpenRouterKeys {
+  create(name: string, limitUsd: number): Promise<{ key: string; hash: string }>;
+  disable(hash: string): Promise<void>;
+}
+
+export function openRouterKeys(managementKey: string, fetchImpl: typeof fetch = fetch): OpenRouterKeys {
+  const call = async (url: string, method: string, body: unknown): Promise<unknown> => {
+    const res = await fetchImpl(url, {
+      method,
+      headers: { authorization: `Bearer ${managementKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`OpenRouter keys API ${method} returned ${res.status}`);
+    return res.json();
+  };
+  return {
+    async create(name, limitUsd) {
+      const out = (await call(OPENROUTER_KEYS, 'POST', {
+        name,
+        limit: limitUsd,
+        limit_reset: 'monthly',
+        include_byok_in_limit: true,
+      })) as { key?: string; data?: { hash?: string } };
+      if (!out.key || !out.data?.hash) throw new Error('OpenRouter keys API returned no key');
+      return { key: out.key, hash: out.data.hash };
+    },
+    async disable(hash) {
+      await call(`${OPENROUTER_KEYS}/${encodeURIComponent(hash)}`, 'PATCH', { disabled: true });
+    },
+  };
+}
+
+export interface IssuedRow {
+  id: string;
+  userId: string;
+  keyHash: string;
+  limitUsd: number;
+  createdAt: Date;
+  disabledAt: Date | null;
+}
+
+export interface TesterKeyDeps {
+  managementKey: string;
+  monthlyLimitUsd: number;
+  reissuesPer30d: number;
+  now(): Date;
+  isTester(email: string): Promise<boolean>;
+  activeKey(userId: string): Promise<IssuedRow | null>;
+  issuedSince(userId: string, since: Date): Promise<number>;
+  /** Throws if the person already has an active key (a unique index). */
+  saveKey(row: { userId: string; keyHash: string; limitUsd: number }): Promise<void>;
+  markDisabled(id: string): Promise<void>;
+  openrouter: OpenRouterKeys;
+}
+
+export interface Who {
+  userId: string;
+  email?: string;
+}
+
+export type IssueResult =
+  | { ok: true; key: string; limitUsd: number }
+  | { ok: false; code: 'not_configured' | 'not_a_tester' | 'already_issued' | 'too_many_replacements' | 'openrouter_failed' };
+
+const eligible = async (deps: TesterKeyDeps, who: Who): Promise<boolean> =>
+  !!who.email && (await deps.isTester(who.email.trim().toLowerCase()));
+
+export async function testerKeyStatus(
+  deps: TesterKeyDeps,
+  who: Who,
+): Promise<{ eligible: boolean; issued: boolean; limitUsd: number }> {
+  const ok = await eligible(deps, who);
+  const issued = ok ? !!(await deps.activeKey(who.userId)) : false;
+  return { eligible: ok, issued, limitUsd: deps.monthlyLimitUsd };
+}
+
+export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { replace: boolean }): Promise<IssueResult> {
+  if (!deps.managementKey) return { ok: false, code: 'not_configured' };
+  if (!(await eligible(deps, who))) return { ok: false, code: 'not_a_tester' };
+
+  const active = await deps.activeKey(who.userId);
+  if (active && !opts.replace) return { ok: false, code: 'already_issued' };
+
+  // Every fresh key starts a fresh monthly cap, so replacements are rationed.
+  const since = new Date(deps.now().getTime() - REPLACEMENT_WINDOW_DAYS * DAY_MS);
+  if ((await deps.issuedSince(who.userId, since)) >= 1 + deps.reissuesPer30d) {
+    return { ok: false, code: 'too_many_replacements' };
+  }
+
+  // The old key goes off before a new one exists, so two never spend at once.
+  if (active) {
+    try {
+      await deps.openrouter.disable(active.keyHash);
+    } catch {
+      return { ok: false, code: 'openrouter_failed' };
+    }
+    await deps.markDisabled(active.id);
+  }
+
+  let made: { key: string; hash: string };
+  try {
+    made = await deps.openrouter.create(`Primnox tester ${who.userId.slice(0, 8)}`, deps.monthlyLimitUsd);
+  } catch {
+    return { ok: false, code: 'openrouter_failed' };
+  }
+
+  try {
+    await deps.saveKey({ userId: who.userId, keyHash: made.hash, limitUsd: deps.monthlyLimitUsd });
+  } catch {
+    // Another request won the race; don't leave a second key able to spend.
+    await deps.openrouter.disable(made.hash).catch(() => undefined);
+    return { ok: false, code: 'already_issued' };
+  }
+  return { ok: true, key: made.key, limitUsd: deps.monthlyLimitUsd };
+}
