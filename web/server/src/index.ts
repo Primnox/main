@@ -12,15 +12,19 @@ import { pool } from './db.js';
 import { startWatchdog } from './watchdog.js';
 import { SyncQueue, type PendingRow, type VaultRow } from './sync.js';
 import { githubClientFor } from './github-connection.js';
+import { allowOrigin, parseOrigins } from './cors.js';
 
 const app = Fastify({
   logger: { level: process.env.LOG_LEVEL ?? 'info' },
   bodyLimit: 2 * 1024 * 1024,
 });
 
-// minimal CORS for the SPA origin — no credentials, JSON only
+// minimal CORS for the SPA origin(s) — no credentials, JSON only
+const allowedOrigins = parseOrigins(config.clientOrigin);
 app.addHook('onRequest', async (req, reply) => {
-  reply.header('access-control-allow-origin', config.clientOrigin);
+  const origin = allowOrigin(allowedOrigins, req.headers.origin);
+  if (origin) reply.header('access-control-allow-origin', origin);
+  reply.header('vary', 'origin');
   reply.header('access-control-allow-headers', 'authorization,content-type');
   reply.header('access-control-allow-methods', 'GET,POST,DELETE,OPTIONS');
   if (req.method === 'OPTIONS') reply.code(204).send();
