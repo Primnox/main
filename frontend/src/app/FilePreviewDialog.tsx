@@ -31,8 +31,9 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
-import { ArrowDownloadRegular, ChevronLeftRegular, ChevronRightRegular, HistoryRegular } from '@fluentui/react-icons';
+import { ArrowDownloadRegular, ChevronLeftRegular, ChevronRightRegular, DismissRegular, HistoryRegular } from '@fluentui/react-icons';
 import { API, api, type AssetVersions } from '../lib/crs';
+import { ResizeHandle, usePaneWidth } from './ResizeHandle';
 
 export interface PreviewTarget {
   id: string;
@@ -41,6 +42,33 @@ export interface PreviewTarget {
 
 const useStyles = makeStyles({
   surface: { width: 'min(960px, 92vw)', maxWidth: 'none' },
+  /* Docked: the same viewer as a panel beside the chat, floating like the
+     artifact panel, so a file a reply makes can open without covering it. */
+  dock: {
+    flex: 'none',
+    display: 'flex',
+    flexDirection: 'column',
+    minWidth: 0,
+    maxWidth: '100%',
+    position: 'relative',
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
+  dockFloating: {
+    margin: '8px 8px 8px 0',
+    borderRadius: '18px',
+    border: '1px solid var(--pnx-edge, rgba(255,255,255,.055))',
+    overflow: 'hidden',
+    boxShadow: 'var(--pnx-lit)',
+  },
+  dockHead: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+  },
+  dockTitle: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  dockBody: { flex: 1, minHeight: 0, overflow: 'auto', padding: tokens.spacingHorizontalM },
   /* Previous / next sit quietly by the title, out of the picture's way. */
   nav: { display: 'flex', alignItems: 'center', gap: '2px', opacity: 0.75, ':hover': { opacity: 1 }, ':focus-within': { opacity: 1 } },
   navCount: { minWidth: '44px', textAlign: 'center', color: tokens.colorNeutralForeground3, fontVariantNumeric: 'tabular-nums' },
@@ -145,14 +173,21 @@ export function FilePreviewDialog({
   onClose,
   siblings,
   onNavigate,
+  docked = false,
+  resizable = false,
 }: {
   target: PreviewTarget | null;
   onClose: () => void;
   /** The files ←/→ move through, in order; the target should be among them. */
   siblings?: PreviewTarget[];
   onNavigate?: (t: PreviewTarget) => void;
+  /** Show beside the chat instead of as a dialog over it. */
+  docked?: boolean;
+  /** Docked beside the chat (not as a narrow-window overlay): it floats and can be resized. */
+  resizable?: boolean;
 }) {
   const styles = useStyles();
+  const pane = usePaneWidth('chat.file', 520, 320, 960);
   const ring = siblings && onNavigate ? siblings.filter((f, i) => siblings.findIndex((g) => g.id === f.id) === i) : [];
   const at = target ? ring.findIndex((f) => f.id === target.id) : -1;
   const canMove = at >= 0 && ring.length > 1;
@@ -349,6 +384,44 @@ export function FilePreviewDialog({
               : 'No built-in viewer for this format. Download it to open it elsewhere.'}
         </Body1>
       </div>
+    );
+  }
+
+  if (docked) {
+    return (
+      <aside
+        className={mergeClasses(styles.dock, resizable && styles.dockFloating)}
+        aria-label={`File: ${target.name}`}
+        style={resizable ? { width: pane.width, maxWidth: '60%' } : { width: '100%' }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && !e.defaultPrevented && !(e.target as HTMLElement).closest('[role="dialog"],[role="menu"]')) {
+            onClose();
+            return;
+          }
+          const step = canMove ? arrowNavigates(e, actualSize) : 0;
+          if (!step) return;
+          e.preventDefault();
+          move(step);
+        }}
+      >
+        {resizable && <ResizeHandle pane={pane} edge="left" label="Resize file panel" />}
+        <div className={styles.dockHead}>
+          <Subtitle2 key={target.id} className={mergeClasses('pnx-pop', styles.dockTitle)} title={target.name}>
+            {target.name}
+          </Subtitle2>
+          <Button
+            appearance="subtle"
+            size="small"
+            icon={<ArrowDownloadRegular />}
+            as="a"
+            href={api.assetUrl(target.id)}
+            download={target.name}
+            aria-label={`Download ${target.name}`}
+          />
+          <Button appearance="subtle" size="small" icon={<DismissRegular />} aria-label="Close" onClick={onClose} />
+        </div>
+        <div className={styles.dockBody}>{content}</div>
+      </aside>
     );
   }
 

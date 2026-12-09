@@ -41,6 +41,7 @@ import { CanvasBlock } from '../CanvasBlock';
 import { ChatHome } from '../ChatHome';
 import { ComposerActions } from '../ComposerActions';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
+import { newFilesToOpen } from '../../lib/autoOpenFiles';
 import { fileIcon } from '../fileIcons';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { lastPrompt, wantsRecall } from '../promptRecall';
@@ -1052,6 +1053,25 @@ export function ChatView({
       }
     }
   }, [state.turns]);
+  /* A file a running reply makes (a deck, a PDF, a chart) opens beside the
+     chat by itself, like a page does. It takes the side slot from a page, and
+     a page made later takes it back. Files from history stay closed. */
+  const [dockedFile, setDockedFile] = useState<PreviewTarget | null>(null);
+  const filesShown = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    const fresh = newFilesToOpen(state.turns, filesShown.current);
+    if (!fresh.length) return;
+    for (const f of fresh) filesShown.current.add(f.id);
+    setDockedFile(fresh[fresh.length - 1]);
+    setArtifactId(null);
+  }, [state.turns]);
+  useEffect(() => {
+    setDockedFile(null);
+    filesShown.current = new Set();
+  }, [state.id]);
+  useEffect(() => {
+    if (artifactId) setDockedFile(null);
+  }, [artifactId]);
   /* The newest version the transcript knows of, so the panel re-reads when a
      turn changes the artifact it is showing. */
   const chatArtifacts = useMemo(() => {
@@ -1463,7 +1483,11 @@ export function ChatView({
                     <ExecutionRun
                       key={x.id}
                       execution={x}
-                      onOpenArtifact={(id, name) => setPreview({ id, name })}
+                      onOpenArtifact={(id, name) => {
+                        filesShown.current.add(id);
+                        setArtifactId(null);
+                        setDockedFile({ id, name });
+                      }}
                     />
                   ))}
                   {(historyRuns[t.id] ?? []).map((run) => (
@@ -1475,7 +1499,14 @@ export function ChatView({
                       </Caption1>
                     </div>
                   ))}
-                  <AssetChips assets={t.assets} onOpen={(id, name) => setPreview({ id, name })} />
+                  <AssetChips
+                    assets={t.assets}
+                    onOpen={(id, name) => {
+                      filesShown.current.add(id);
+                      setArtifactId(null);
+                      setDockedFile({ id, name });
+                    }}
+                  />
                   {(t.artifacts ?? []).map((a) => (
                     <ArtifactCard
                       key={a.id}
@@ -1840,6 +1871,24 @@ export function ChatView({
             onSwitch={setArtifactId}
             onAsk={state.connected ? askFromArtifact : undefined}
             resizable={!contextOverlay}
+          />
+        </div>
+      )}
+      {dockedFile && !artifactId && !isHome && contextOverlay && (
+        <div className={styles.panelScrim} style={{ zIndex: 21 }} onClick={() => setDockedFile(null)} aria-hidden="true" />
+      )}
+      {dockedFile && !artifactId && !isHome && (
+        <div
+          className={contextOverlay ? styles.panelOverlay : undefined}
+          style={contextOverlay ? { zIndex: 22, width: 'min(560px, 100%)' } : { display: 'contents' }}
+        >
+          <FilePreviewDialog
+            target={dockedFile}
+            docked
+            resizable={!contextOverlay}
+            onClose={() => setDockedFile(null)}
+            siblings={conversationFiles.map((f) => ({ id: f.id, name: f.name }))}
+            onNavigate={setDockedFile}
           />
         </div>
       )}
