@@ -26,6 +26,9 @@ Checked 2026-12-09. Re-check before launch; all three change often.
 ## §2 Claude Code (`claude`)
 
 - Install with Anthropic's official installer; never modify the binary.
+- Runs on **the user's own Claude subscription** (or their API key). Their
+  plan's limits apply; Primnox's 5-hour and weekly limits do not, and Primnox
+  pays nothing for this usage. The same holds for Codex and Antigravity.
 - Sign-in on a remote machine: run `claude`, choose the Claude account, open the
   printed URL on any device, paste the code back. For long-running unattended
   use the user can run `claude setup-token`, which makes a one-year token used
@@ -78,13 +81,21 @@ Anthropic's.
 
 ## §6 Image recipe (for the Dockerfile Claude Code will write)
 
+Built as an EC2 AMI with Packer (RUNBOOK phase 3), `arm64` for `t4g.medium`.
+Before building, confirm each CLI and `sqlcipher3` has a Linux ARM build; if
+one doesn't, build `x86_64` for `t3.medium` instead.
+
 ```
-base: ubuntu 24.04
+base: ubuntu 24.04 (arm64, or x86_64 fallback)
 packages: git curl ca-certificates build-essential python3 python3-venv tmux ripgrep
 node: current LTS (for Claude Code and Codex if their installers need it)
 CLIs: agy (official script), claude (official installer), codex (official package)
-user: non-root "primnox" with sudo OFF
-primnox-agent: small daemon (systemd or s6), its own Unix user
+user: non-root "primnox" with sudo OFF (runs the CLIs and sessions)
+primnox-agent: systemd service, its own Unix user; holds the workspace token,
+               memory.db (SQLCipher) and its key in RAM; serves the MCP socket
+hardening: no swap, kernel.yama.ptrace_scope=2, core dumps off,
+           no SSM agent, no SSH authorized_keys for operators
+mcp: /usr/local/bin/primnox-mcp registered in each CLI's MCP config
 health: agy --version && claude --version && codex --version
 size check: image under 3 GB
 ```

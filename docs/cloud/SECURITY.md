@@ -16,7 +16,7 @@ environment, its startup script or its disk:
 | OpenRouter API key | Render secret, read by Jev |
 | Workspace-token signing key | Render secret, read by the Primnox API |
 | Supabase service-role key / `DATABASE_URL` | Render secret |
-| Sandbox provider API key (Fly / Daytona / E2B) | Render secret |
+| AWS access key for `primnox-orchestrator` (least-privilege IAM, RUNBOOK phase 3) | Render secret |
 | GitHub App private key | Render secret (already the case) |
 
 The cloud computer gets exactly one credential from Primnox: a **workspace
@@ -62,8 +62,12 @@ table or any admin route.
 ## §4 Cloud computer isolation
 
 - One sandbox per user. Never two users in one sandbox.
-- No inbound ports except the provider's own authenticated terminal or
-  preview proxy.
+- **No inbound ports.** The EC2 security group has no inbound rules. The agent
+  dials out to the relay on Render; the web app reaches sessions through it,
+  end-to-end encrypted.
+- No IAM instance profile, no operator SSH key pair, no SSM agent. Metadata
+  service: IMDSv2 only, hop limit 1, and blocked for every Unix user except
+  root once the agent has redeemed its single-use bootstrap token.
 - Outbound internet is allowed (the CLIs need their vendors' APIs), but block:
   cloud metadata addresses (`169.254.169.254`, `fd00:ec2::254`), Render private
   network ranges, and Supabase directly. The sandbox talks to Primnox only
@@ -71,7 +75,10 @@ table or any admin route.
 - The base image is public-safe: if the image leaked, nothing in it should
   matter. Run `gitleaks` (or similar) on the image build context in CI.
 - Idle sandboxes stop automatically (cost and attack surface). Disks persist so
-  the user's files and CLI logins survive a stop.
+  the user's files and CLI logins survive a stop. EBS encryption by default is on.
+- **Memory on the cloud computer** is a SQLCipher database whose key exists only
+  in the agent's RAM while the user has unlocked it. Full design, threat table
+  and tests: [MEMORY_ON_CLOUD_PC.md](MEMORY_ON_CLOUD_PC.md).
 
 ## §5 Desktop ↔ cloud remote control (phase 5, behind a flag)
 
@@ -108,4 +115,6 @@ This is the riskiest feature in the product. It ships off by default.
 | Limits hold under parallel sessions | 20 concurrent requests that together exceed the 5-hour budget; total spend never passes it by more than one request's reservation |
 | Jev leaks nothing | Force upstream errors; response body contains none of: key prefix, upstream host, provider name, server stack trace |
 | No prompt text in logs | Send a unique marker string; search all logs; zero hits |
-| Metadata endpoint blocked | `curl 169.254.169.254` from the sandbox fails |
+| Metadata endpoint blocked | `curl 169.254.169.254` as user `primnox` fails; the bootstrap token in user-data is already used |
+| No inbound reachability | A port scan of the instance's public IP from outside finds nothing open |
+| Memory encryption | Every test in MEMORY_ON_CLOUD_PC.md §9 |

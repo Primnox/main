@@ -18,7 +18,9 @@ From the hand sketch (2026-12-09), cleaned up.
                                      ┌───────────────────┐
                                      │ OpenRouter (1 acct)│ ── Zero Data Retention on
                                      └───────────────────┘
-  Supabase: auth, devices, workspaces, usage numbers (no prompts, no replies)
+  Supabase: auth, devices, workspaces, usage numbers, wrapped (encrypted) keys
+            (no prompts, no replies, no readable memory)
+  Cloud computers: AWS EC2, Mumbai (ap-south-1), one t4g.medium + 10 GB disk per user
 ```
 
 ## Components
@@ -27,8 +29,8 @@ From the hand sketch (2026-12-09), cleaned up.
 |---|---|---|---|
 | Desktop app | User's PC (Tauri) | Normal Primnox; optionally linked to the cloud computer | Vault, device key in the OS keychain |
 | Web app | Static host (GitHub Pages now, `app.<domain>` later) | Opens the user's cloud sessions from any browser | Nothing long-lived |
-| Cloud computer | Sandbox provider (D1) | Runs sessions in parallel, hosts the coding CLIs, keeps work alive when the PC is off | The user's files and the user's own CLI logins. **No Primnox secrets** |
-| Primnox agent | Inside the cloud computer | Talks to Jev with the workspace token; runs sessions; links to the desktop | A workspace token that expires in 15 minutes |
+| Cloud computer | AWS EC2 in `ap-south-1`, one instance per user (D1) | Runs sessions in parallel, hosts the coding CLIs, keeps work alive when the PC is off | The user's files, the user's own CLI logins, and `memory.db` (SQLCipher). **No Primnox secrets** |
+| Primnox agent | Inside the cloud computer, as its own Unix user | Talks to Jev with the workspace token; runs sessions; dials out to the relay; links to the desktop; serves memory to the CLIs over MCP | A workspace token that expires in 15 minutes; the SQLCipher key in RAM while unlocked (MEMORY_ON_CLOUD_PC.md) |
 | Primnox API | Render, inside `web/server` | Signs in users, issues workspace tokens, checks limits, records usage numbers | Token-signing key, Supabase service key (Render secrets) |
 | Jev | Render, a module in `web/server` for the test | Picks the model for each request and forwards it to OpenRouter | OpenRouter key (Render secret) |
 | OpenRouter | External | Runs the models | One Primnox account with ZDR, training opt-out and logging off |
@@ -56,9 +58,12 @@ For the test, Jev and the Primnox API live in the existing Render service
 
 1. User signs in on the web app (Supabase Auth).
 2. Web app asks the Primnox API to start or wake the user's cloud computer.
-3. The API calls the sandbox provider, then returns a one-time connect URL
-   for the session terminal or chat view.
-4. Sessions keep running when the tab closes; the next visit lists them.
+3. The API calls EC2 (`StartInstances`, about 30 seconds to boot). The agent
+   dials out to the relay; the web app connects to it through the relay,
+   end-to-end encrypted.
+4. The user types their passphrase in the web app to unlock memory
+   (MEMORY_ON_CLOUD_PC.md §2).
+5. Sessions keep running when the tab closes; the next visit lists them.
 
 ## Request flow: desktop and cloud computer (phase 5)
 
