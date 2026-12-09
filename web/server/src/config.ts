@@ -34,4 +34,9 @@ export const config = {
   // BETA ONLY — plaintext passphrase escrow (see migration 0002). Off unless
   // explicitly set to "1". Remove at GA.
   betaEscrow: process.env.BETA_ESCROW === '1',
+  // Beta testers' model keys (tester-keys.ts). The management key only creates
+  // and switches off keys; it cannot call models. Unset = feature off.
+  openrouterManagementKey: process.env.OPENROUTER_MANAGEMENT_KEY ?? '',
+  testerMonthlyLimitUsd: num('TESTER_MONTHLY_LIMIT_USD', 1),
+  testerKeyReissuesPer30d: num('TESTER_KEY_REISSUES_PER_30D', 2),
 } as const;

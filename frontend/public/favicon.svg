@@ -1,13 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
   <!-- The Primnox mark for the browser tab (packages/ui/src/components/PrimnoxMark.tsx). -->
-  <defs>
-    <linearGradient id="b" x1="26" y1="6" x2="41" y2="29" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#D3D3F4"/><stop offset="1" stop-color="#8E95E1"/>
-    </linearGradient>
-  </defs>
   <rect width="48" height="48" rx="11" fill="#000"/>
-  <g transform="translate(24 24) scale(0.82) translate(-26 -26.5)">
-    <path d="M11 9.5a3.5 3.5 0 0 1 3.5-3.5h4a3.5 3.5 0 0 1 3.5 3.5v28.3a2.5 2.5 0 0 1-.73 1.77l-6.6 6.6C13.4 47.4 11 46.4 11 44.6Z" fill="#F5F5F5"/>
-    <path d="M26 6h3.5C35.85 6 41 11.15 41 17.5S35.85 29 29.5 29H26Z" fill="url(#b)"/>
+  <g transform="translate(24 24) scale(0.82) translate(-24.4 -23.4)">
+    <path d="M22 8 C22 6.3 20.6 5 18.9 5.4 L15.2 6.3 C13.8 6.6 12.8 7.9 12.8 9.3 L12.8 42.5 C12.8 44.6 15.3 45.7 16.8 44.2 L21.4 39.6 C21.8 39.2 22 38.7 22 38.1 Z" fill="#F1EFEA"/>
+    <path d="M26 3.6 C26 2.1 27.6 1.1 28.9 1.8 L34.3 4.6 C35.3 5.1 36 6.2 36 7.4 L36 24.6 C36 25.8 35.3 26.9 34.3 27.4 L28.9 30.2 C27.6 30.9 26 29.9 26 28.4 Z" fill="#8B93E0"/>
   </g>
 </svg>

@@ -13,6 +13,7 @@ import { pool, tx } from './db.js';
 import type { SyncQueue } from './sync.js';
 import { bootstrapUserRepo, resolveInstallation } from './github-connection.js';
 import { config } from './config.js';
+import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps } from './tester-keys.js';
 
 export interface RouteDeps {
   sync: SyncQueue;
@@ -61,6 +62,56 @@ const ALLOWED_EVENT_KINDS = new Set([
   'workspace.updated',
   'asset.ready',
 ]);
+
+const TESTER_KEY_STATUS: Record<string, number> = {
+  not_configured: 503,
+  not_a_tester: 403,
+  already_issued: 409,
+  too_many_replacements: 429,
+  openrouter_failed: 502,
+};
+
+function testerKeyDeps(): TesterKeyDeps {
+  return {
+    managementKey: config.openrouterManagementKey,
+    monthlyLimitUsd: config.testerMonthlyLimitUsd,
+    reissuesPer30d: config.testerKeyReissuesPer30d,
+    now: () => new Date(),
+    isTester: async (email) => {
+      const { rowCount } = await pool.query(`SELECT 1 FROM beta_testers WHERE lower(email) = $1`, [email]);
+      return (rowCount ?? 0) > 0;
+    },
+    activeKey: async (userId) => {
+      const { rows } = await pool.query<{ id: string; key_hash: string; limit_usd: string; created_at: Date }>(
+        `SELECT id, key_hash, limit_usd, created_at FROM tester_model_keys
+          WHERE user_id = $1 AND disabled_at IS NULL`,
+        [userId],
+      );
+      const r = rows[0];
+      return r
+        ? { id: r.id, userId, keyHash: r.key_hash, limitUsd: Number(r.limit_usd), createdAt: r.created_at, disabledAt: null }
+        : null;
+    },
+    issuedSince: async (userId, since) => {
+      const { rows } = await pool.query<{ n: string }>(
+        `SELECT count(*) AS n FROM tester_model_keys WHERE user_id = $1 AND created_at >= $2`,
+        [userId, since],
+      );
+      return Number(rows[0]?.n ?? 0);
+    },
+    saveKey: async (row) => {
+      await pool.query(`INSERT INTO tester_model_keys (user_id, key_hash, limit_usd) VALUES ($1, $2, $3)`, [
+        row.userId,
+        row.keyHash,
+        row.limitUsd,
+      ]);
+    },
+    markDisabled: async (id) => {
+      await pool.query(`UPDATE tester_model_keys SET disabled_at = now() WHERE id = $1`, [id]);
+    },
+    openrouter: openRouterKeys(config.openrouterManagementKey),
+  };
+}
 
 export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.get('/health', async () => ({ ok: true, ts: Date.now() }));
@@ -330,6 +381,24 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
         return reply.send({ connected: true, repo_full_name: repoFullName });
       },
     );
+
+    // Beta testers' model keys: whether this person may get one, and has one.
+    r.get('/model-key', async (req) => {
+      const st = await testerKeyStatus(testerKeyDeps(), req.principal!);
+      return { eligible: st.eligible, issued: st.issued, limit_usd: st.limitUsd };
+    });
+
+    // Give a listed tester their own capped OpenRouter key, returned once.
+    r.post<{ Body: { replace?: boolean } }>('/model-key', async (req, reply) => {
+      const out = await issueTesterKey(testerKeyDeps(), req.principal!, { replace: req.body?.replace === true });
+      if (!out.ok) {
+        req.log.warn({ code: out.code }, 'tester model key not issued');
+        return reply.code(TESTER_KEY_STATUS[out.code] ?? 400).send({ error: out.code });
+      }
+      // The key is shown once; keep it out of any cache between here and the browser.
+      reply.header('cache-control', 'no-store');
+      return reply.send({ key: out.key, limit_usd: out.limitUsd });
+    });
 
     // BETA ONLY (config.betaEscrow) — store the plaintext passphrase so the
     // operator can recover a locked-out tester. 404 when the flag is off so the

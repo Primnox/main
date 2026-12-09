@@ -16,7 +16,9 @@ export default defineConfig({
        build ends up with one copy of each (checked: one React 18.3.1 in the
        bundle); the test runner would otherwise load both, and a hook from one
        React inside the other's renderer throws "reading 'useContext'". */
-    dedupe: ['react', 'react-dom', '@fluentui/react-components', '@fluentui/react-icons'],
+    // The same list as vite.config.ts: packages/ui has no node_modules of its own.
+    dedupe: ['react', 'react-dom', '@fluentui/react-components', '@fluentui/react-icons', '@tauri-apps/api',
+      '@base-ui-components/react', 'lucide-react', 'motion', 'react-markdown', 'remark-gfm', 'katex'],
   },
   test: {
     environment: 'jsdom',

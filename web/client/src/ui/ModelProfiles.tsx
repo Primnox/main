@@ -14,6 +14,7 @@ import type { PrimnoxClient } from '../client';
 import type { ProviderId } from '../model';
 import { KNOWN_MODELS, listModels, listModelsDetailed, probeProvider, type Probe } from '../model/catalog';
 import { labelFor, type Profile } from '../vault/keys';
+import { hasTesterProfile, type TesterStatus } from '../model/testerCredit';
 
 const PROVIDERS: ProviderId[] = ['openrouter', 'anthropic', 'gemini', 'groq'];
 
@@ -41,6 +42,8 @@ export function ModelProfiles({ client }: { client: PrimnoxClient }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [discovering, setDiscovering] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const [beta, setBeta] = useState<TesterStatus | null>(null);
+  const [betaMsg, setBetaMsg] = useState<string | null>(null);
 
   // add form
   const [name, setName] = useState('');
@@ -63,6 +66,30 @@ export function ModelProfiles({ client }: { client: PrimnoxClient }) {
     setProfiles(client.listProfiles());
     setActiveId(client.activeProfileId());
   }, [client]);
+
+  useEffect(() => {
+    let live = true;
+    void client.testerCreditStatus().then((s) => {
+      if (live) setBeta(s);
+    });
+    return () => {
+      live = false;
+    };
+  }, [client]);
+
+  const claimBeta = async (replace: boolean) => {
+    setBusy('beta');
+    setBetaMsg(null);
+    try {
+      await client.claimTesterCredit(replace);
+      refresh();
+      setBeta((b) => (b ? { ...b, issued: true } : b));
+    } catch (e) {
+      setBetaMsg(e instanceof Error ? e.message : 'Could not get a beta key.');
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const absorbFree = useCallback((infos: { id: string; free: boolean }[]) => {
     const add = infos.filter((i) => i.free).map((i) => i.id);
@@ -356,6 +383,25 @@ export function ModelProfiles({ client }: { client: PrimnoxClient }) {
           );
         })}
       </ul>
+
+      {beta?.eligible && !hasTesterProfile(profiles) && (
+        <div className="mt-4 rounded-lg border border-dr-rule p-3">
+          <h4 className="px-label mb-1">Primnox beta credit</h4>
+          <p className="text-xs text-on-surface-variant">
+            {beta.issued
+              ? 'Your beta key is not on this device. Getting a new one switches the old one off.'
+              : `Up to $${beta.limitUsd} a month of AI use, paid by Primnox, through your own key.`}
+          </p>
+          {betaMsg && (
+            <p role="alert" className="mt-1 text-xs text-error">
+              {betaMsg}
+            </p>
+          )}
+          <button className="px-btn mt-2" disabled={busy !== null} onClick={() => claimBeta(beta.issued)}>
+            {busy === 'beta' ? 'Getting your key…' : beta.issued ? 'Get a new beta key' : 'Use beta credit'}
+          </button>
+        </div>
+      )}
 
       {/* add form */}
       <div className="mt-4 border-t border-dr-rule pt-4">

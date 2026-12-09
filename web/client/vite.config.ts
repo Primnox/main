@@ -11,11 +11,13 @@ import autoprefixer from 'autoprefixer';
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(dir, '../..');
 
-// base: served from a project page at cyanexani.github.io/primnox-chat (D8).
+// base: served from the root of its own Render static site. VITE_BASE_PATH
+// overrides it for hosting under a sub-path (the old GitHub Pages build used
+// /primnox-chat/).
 // port 5274 so it never fights the desktop v2 dev server on 5273.
 // PostCSS is wired explicitly rather than via auto-discovered postcss.config.js.
 export default defineConfig({
-  base: '/primnox-chat/',
+  base: process.env.VITE_BASE_PATH ?? '/',
   plugins: [react()],
   // The shared components are consumed as SOURCE, not as a built package: one
   // alias, no build step between editing a component and seeing it here. There
@@ -48,6 +50,10 @@ export default defineConfig({
       'react-markdown',
       'remark-gfm',
       '@base-ui-components/react',
+      '@fluentui/react-components',
+      '@fluentui/react-icons',
+      '@tauri-apps/api',
+      'katex',
     ],
   },
   server: {

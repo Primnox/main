@@ -1,0 +1,164 @@
+import { describe, expect, it, vi } from 'vitest';
+import { issueTesterKey, openRouterKeys, testerKeyStatus, type IssuedRow, type TesterKeyDeps } from './tester-keys.js';
+
+const NOW = new Date('2026-12-10T12:00:00Z');
+const USER = '11111111-2222-3333-4444-555555555555';
+const me = { userId: USER, email: 'Tester@Example.com' };
+
+function makeDeps(over: Partial<TesterKeyDeps> = {}) {
+  const rows: IssuedRow[] = [];
+  const created: Array<{ name: string; limitUsd: number }> = [];
+  const disabled: string[] = [];
+  let n = 0;
+  const deps: TesterKeyDeps = {
+    managementKey: 'mgmt',
+    monthlyLimitUsd: 1,
+    reissuesPer30d: 2,
+    now: () => NOW,
+    isTester: async (email) => email.toLowerCase() === 'tester@example.com',
+    activeKey: async (userId) => rows.find((r) => r.userId === userId && !r.disabledAt) ?? null,
+    issuedSince: async (userId, since) => rows.filter((r) => r.userId === userId && r.createdAt >= since).length,
+    saveKey: async (row) => {
+      if (rows.some((r) => r.userId === row.userId && !r.disabledAt)) throw new Error('unique violation');
+      rows.push({ ...row, id: `row${rows.length + 1}`, createdAt: NOW, disabledAt: null });
+    },
+    markDisabled: async (id) => {
+      const r = rows.find((x) => x.id === id);
+      if (r) r.disabledAt = NOW;
+    },
+    openrouter: {
+      create: async (name, limitUsd) => {
+        created.push({ name, limitUsd });
+        n += 1;
+        return { key: `sk-or-v1-new${n}`, hash: `hash${n}` };
+      },
+      disable: async (hash) => {
+        disabled.push(hash);
+      },
+    },
+    ...over,
+  };
+  return { deps, rows, created, disabled };
+}
+
+describe('giving a tester their own capped key', () => {
+  it('a listed tester gets a key capped at the monthly limit, and only its hash is kept', async () => {
+    const { deps, rows, created } = makeDeps();
+    const out = await issueTesterKey(deps, me, { replace: false });
+    expect(out).toEqual({ ok: true, key: 'sk-or-v1-new1', limitUsd: 1 });
+    expect(created).toEqual([{ name: 'Primnox tester 11111111', limitUsd: 1 }]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ userId: USER, keyHash: 'hash1', limitUsd: 1 });
+    expect(JSON.stringify(rows)).not.toContain('sk-or-v1');
+  });
+
+  it('the key name sent to OpenRouter never carries the email', async () => {
+    const { deps, created } = makeDeps();
+    await issueTesterKey(deps, me, { replace: false });
+    expect(created[0]!.name.toLowerCase()).not.toContain('example.com');
+  });
+
+  it('someone not on the tester list gets nothing, and OpenRouter is not called', async () => {
+    const { deps, created } = makeDeps();
+    const out = await issueTesterKey(deps, { userId: USER, email: 'stranger@example.com' }, { replace: false });
+    expect(out).toEqual({ ok: false, code: 'not_a_tester' });
+    expect(created).toEqual([]);
+  });
+
+  it('a token with no email is not a tester', async () => {
+    const { deps } = makeDeps();
+    expect(await issueTesterKey(deps, { userId: USER }, { replace: false })).toEqual({ ok: false, code: 'not_a_tester' });
+  });
+
+  it('with no management key set, says so instead of calling OpenRouter', async () => {
+    const { deps, created } = makeDeps({ managementKey: '' });
+    expect(await issueTesterKey(deps, me, { replace: false })).toEqual({ ok: false, code: 'not_configured' });
+    expect(created).toEqual([]);
+  });
+
+  it('asking again without replace does not make a second key', async () => {
+    const { deps, created } = makeDeps();
+    await issueTesterKey(deps, me, { replace: false });
+    expect(await issueTesterKey(deps, me, { replace: false })).toEqual({ ok: false, code: 'already_issued' });
+    expect(created).toHaveLength(1);
+  });
+
+  it('replacing switches the old key off first, then makes a new one', async () => {
+    const { deps, rows, disabled } = makeDeps();
+    await issueTesterKey(deps, me, { replace: false });
+    const out = await issueTesterKey(deps, me, { replace: true });
+    expect(out).toEqual({ ok: true, key: 'sk-or-v1-new2', limitUsd: 1 });
+    expect(disabled).toEqual(['hash1']);
+    expect(rows.filter((r) => !r.disabledAt).map((r) => r.keyHash)).toEqual(['hash2']);
+  });
+
+  it('replacements are limited, so nobody can collect fresh $1 keys', async () => {
+    const { deps, created } = makeDeps();
+    await issueTesterKey(deps, me, { replace: false });
+    await issueTesterKey(deps, me, { replace: true });
+    await issueTesterKey(deps, me, { replace: true });
+    expect(await issueTesterKey(deps, me, { replace: true })).toEqual({ ok: false, code: 'too_many_replacements' });
+    expect(created).toHaveLength(3);
+  });
+
+  it('if switching the old key off fails, no new key is made', async () => {
+    const { deps, created } = makeDeps();
+    await issueTesterKey(deps, me, { replace: false });
+    deps.openrouter.disable = async () => {
+      throw new Error('OpenRouter 500');
+    };
+    expect(await issueTesterKey(deps, me, { replace: true })).toEqual({ ok: false, code: 'openrouter_failed' });
+    expect(created).toHaveLength(1);
+  });
+
+  it('two requests racing: the loser\'s new key is switched off at OpenRouter', async () => {
+    const { deps, disabled } = makeDeps();
+    const save = deps.saveKey;
+    deps.saveKey = async (row) => {
+      await save({ ...row, keyHash: 'winner' });
+      await save(row);
+    };
+    expect(await issueTesterKey(deps, me, { replace: false })).toEqual({ ok: false, code: 'already_issued' });
+    expect(disabled).toEqual(['hash1']);
+  });
+
+  it('status says whether the person is a tester and has a key', async () => {
+    const { deps } = makeDeps();
+    expect(await testerKeyStatus(deps, me)).toEqual({ eligible: true, issued: false, limitUsd: 1 });
+    await issueTesterKey(deps, me, { replace: false });
+    expect(await testerKeyStatus(deps, me)).toEqual({ eligible: true, issued: true, limitUsd: 1 });
+    expect(await testerKeyStatus(deps, { userId: USER, email: 'x@y.z' })).toEqual({ eligible: false, issued: false, limitUsd: 1 });
+  });
+});
+
+describe('the OpenRouter key calls', () => {
+  it('creates a key with a monthly USD cap that also counts own-key usage', async () => {
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ key: 'sk-or-v1-abc', data: { hash: 'h1' } }), { status: 201 }));
+    const out = await openRouterKeys('mgmt', fetchImpl as never).create('Primnox tester 1', 1);
+    expect(out).toEqual({ key: 'sk-or-v1-abc', hash: 'h1' });
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://openrouter.ai/api/v1/keys');
+    expect(init.method).toBe('POST');
+    expect((init.headers as Record<string, string>).authorization).toBe('Bearer mgmt');
+    expect(JSON.parse(init.body as string)).toEqual({
+      name: 'Primnox tester 1',
+      limit: 1,
+      limit_reset: 'monthly',
+      include_byok_in_limit: true,
+    });
+  });
+
+  it('switches a key off by its hash', async () => {
+    const fetchImpl = vi.fn(async () => new Response('{"data":{}}', { status: 200 }));
+    await openRouterKeys('mgmt', fetchImpl as never).disable('h/1');
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://openrouter.ai/api/v1/keys/h%2F1');
+    expect(init.method).toBe('PATCH');
+    expect(JSON.parse(init.body as string)).toEqual({ disabled: true });
+  });
+
+  it('an error from OpenRouter throws with its status, not the key', async () => {
+    const fetchImpl = vi.fn(async () => new Response('{"error":{"message":"nope"}}', { status: 401 }));
+    await expect(openRouterKeys('mgmt', fetchImpl as never).create('x', 1)).rejects.toThrow(/401/);
+  });
+});
