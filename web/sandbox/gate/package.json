@@ -1,0 +1,23 @@
+{
+  "name": "primnox-sandbox-gate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/lambda.ts --bundle --platform=node --target=node20 --format=esm --outfile=dist/index.mjs --external:@aws-sdk/*",
+    "package": "npm run build && cd dist && node -e \"require('child_process').execSync(process.platform==='win32'?'powershell -NoProfile -Command Compress-Archive -Force index.mjs gate.zip':'zip -q gate.zip index.mjs',{stdio:'inherit'})\"",
+    "dev": "tsx src/local.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "jose": "^5.9.6"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-lambda": "^3.700.0",
+    "@types/node": "^22.10.2",
+    "esbuild": "^0.24.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

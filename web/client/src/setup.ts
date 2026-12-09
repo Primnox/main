@@ -33,6 +33,7 @@ export function createPrimnox(): PrimnoxClient {
       githubAppSlug: config.githubAppSlug,
       githubClientId: config.githubClientId,
       betaEscrow: config.betaEscrow,
+      sandboxUrl: config.sandboxUrl,
       systemPrompt: SYSTEM_PROMPT,
     },
     auth,
