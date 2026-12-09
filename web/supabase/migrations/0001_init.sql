@@ -9,7 +9,7 @@
 -- Runtime-object ids are app-generated "<prefix>_<uuidv7>" strings (CRS §1.1)
 -- and are TEXT primary keys; infra rows use uuid.
 
-create extension if not exists "uuid-ossp";
+create extension if not exists "uuid-ossp" with schema extensions;
 
 -- ── bookkeeping ──────────────────────────────────────────────────────────
 
@@ -46,7 +46,7 @@ create table profiles (
 );
 
 create table devices (
-  id           uuid primary key default uuid_generate_v4(),
+  id           uuid primary key default extensions.uuid_generate_v4(),
   user_id      uuid not null,
   label        text,
   created_at   timestamptz not null default now(),
@@ -56,7 +56,7 @@ create table devices (
 create index idx_devices_user on devices (user_id) where revoked_at is null;
 
 create table sessions (
-  id         uuid primary key default uuid_generate_v4(),
+  id         uuid primary key default extensions.uuid_generate_v4(),
   user_id    uuid not null,
   device_id  uuid not null,
   issued_at  timestamptz not null default now(),
@@ -247,7 +247,7 @@ create index idx_memories_user on memories (user_id) where deleted_at is null;
 -- ── usage / integrations ───────────────────────────────────────────────
 
 create table usage (
-  id            uuid primary key default uuid_generate_v4(),
+  id            uuid primary key default extensions.uuid_generate_v4(),
   user_id       uuid not null,
   turn_id       text,
   provider      text not null,

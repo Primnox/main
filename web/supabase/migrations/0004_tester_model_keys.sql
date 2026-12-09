@@ -20,7 +20,7 @@ create table if not exists beta_testers (
 alter table beta_testers enable row level security;
 
 create table if not exists tester_model_keys (
-  id          uuid primary key default uuid_generate_v4(),
+  id          uuid primary key default extensions.uuid_generate_v4(),
   user_id     uuid not null,
   key_hash    text not null,
   limit_usd   numeric not null,
