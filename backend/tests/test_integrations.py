@@ -472,3 +472,24 @@ def test_web_search_links_carry_a_bounded_snippet(monkeypatch):
     links = web._web_search({"query": "q"}, None)["links"]
     assert [len(l["snippet"]) for l in links] == [300, 0, 0]
     assert links[0]["title"] == "A" and links[0]["url"] == "https://a.example"
+
+
+def test_web_search_drops_unopenable_links_and_moves_to_the_next_engine(monkeypatch):
+    """2026-12-10: one engine returned relative `/go/v1/…` redirects as links."""
+    import ddgs
+
+    answers = {"auto": [{"title": "Broken", "href": "/go/v1/AbVJvW", "body": ""}],
+               "yahoo": [{"title": "Broken too", "href": "/go/v1/AQO6If", "body": ""},
+                         {"title": "Karnataka", "href": "https://en.wikipedia.org/wiki/Karnataka", "body": "b"}]}
+
+    class FakeDDGS:
+        def __init__(self, **_):
+            pass
+
+        def text(self, query, max_results, backend):
+            return answers.get(backend, [])
+
+    monkeypatch.setattr(ddgs, "DDGS", FakeDDGS)
+    monkeypatch.setattr(web.store, "get_secret", lambda *_: None)
+    assert [r["url"] for r in web._search_results("capital of Karnataka", 5)] == [
+        "https://en.wikipedia.org/wiki/Karnataka"]

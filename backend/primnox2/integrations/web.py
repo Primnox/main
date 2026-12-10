@@ -28,7 +28,7 @@ ID, NAME = "web", "Web"
 _SETTING = "integrations.web.enabled"
 MAX_FETCH_BYTES = 5 * 1024 * 1024
 # Tried in order until one returns results (see _search_results).
-SEARCH_BACKENDS = ("auto", "yahoo", "duckduckgo", "brave", "mojeek")
+SEARCH_BACKENDS = ("auto", "yahoo", "duckduckgo", "brave", "mojeek", "bing", "google")
 SEARCH_BUDGET_S = 40.0
 
 
@@ -119,9 +119,12 @@ def _search_results(query: str, limit: int) -> list[dict]:
             last = exc
             log.info("web search via %s failed: %s", backend, exc)
             continue
-        if rows:
-            return [{"title": r.get("title", ""), "url": r.get("href", ""), "snippet": r.get("body", "")}
-                    for r in rows]
+        # Some answers carry the engine's own relative redirect (`/go/v1/…`)
+        # instead of the page's address, which nothing can open.
+        usable = [{"title": r.get("title", ""), "url": r["href"], "snippet": r.get("body", "")}
+                  for r in rows if str(r.get("href", "")).startswith(("http://", "https://"))]
+        if usable:
+            return usable
     if last is None or "No results" in str(last):
         return []
     raise net.IntegrationError(f"The search engine didn't return results ({type(last).__name__}). "
