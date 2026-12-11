@@ -13,6 +13,7 @@ import {
   Dropdown,
   MessageBar,
   MessageBarBody,
+  Switch,
   Option,
   SearchBox,
   Tab,
@@ -95,6 +96,11 @@ export function MemoryView() {
   const [editText, setEditText] = useState('');
   const [confirmWipe, setConfirmWipe] = useState(false);
   const [tab, setTab] = useState<MemoryTab>('memories');
+  // Paused: what is remembered is kept, but not used and not added to.
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    api.tunables().then((d) => setPaused(Number(d.tunables.find((t) => t.key === 'memory.paused')?.value ?? 0) === 1)).catch(() => undefined);
+  }, []);
   const queryRef = useRef(query);
   queryRef.current = query;
 
@@ -196,6 +202,26 @@ export function MemoryView() {
               : 'How what Primnox knows connects: memories, decisions, documents, and any folders you have indexed.'
         }
       />
+
+      <Switch
+        checked={paused}
+        label="Pause memory"
+        onChange={(_, d) => {
+          const next = d.checked;
+          setPaused(next);
+          api.setTunables({ 'memory.paused': next ? 1 : 0 }).catch((e) => {
+            setPaused(!next);
+            setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
+          });
+        }}
+      />
+      {paused && (
+        <MessageBar intent="warning" layout="multiline">
+          <MessageBarBody>
+            Memory is paused. What is remembered is kept, but it is not used in replies and nothing new is added until you turn this off.
+          </MessageBarBody>
+        </MessageBar>
+      )}
 
       <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as MemoryTab)} className={styles.tabs}>
         <Tab value="memories">Memories</Tab>

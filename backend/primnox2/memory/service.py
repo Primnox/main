@@ -103,6 +103,12 @@ def _is_safety_fact(text: str) -> bool:
     return memory_topics.is_safety(text)
 
 
+def is_paused() -> bool:
+    """Memory is paused: kept as it is, but not used and not added to."""
+    from ..settings import tunables
+    return bool(tunables.get('memory.paused'))
+
+
 def _threshold() -> float:
     from ..settings import tunables
     return tunables.get('memory.duplicate_threshold')
@@ -202,6 +208,10 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
     the user asked to be remembered must outlive the conversation it was said
     in. Deleting a chat clears the attribution, not the memory.
     """
+    if is_paused():
+        raise MemoryRejected(
+            "memory is paused, so nothing was saved. The person can turn memory "
+            "back on in the Memory screen; what is already remembered is kept.")
     text = _vet(text)
 
     if category not in CATEGORIES:
@@ -1196,6 +1206,8 @@ def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = No
     `recorder.note()` is a no-op unless the turn is being traced, so this
     costs nothing when it isn't.
     """
+    if is_paused():
+        return ""
     rows = _prompt_rows(limit)
     if session_facts and rows:
         # Arbitration is an enhancement on top of a render that already works
