@@ -249,11 +249,15 @@ def _relative(path: str, folder: Path) -> str:
     `..` and `.` folded away, so "src/../secrets/k" is "secrets/k"."""
     raw = (path or "").strip()
     text = raw.replace("\\", "/")
-    if Path(raw).is_absolute() or re.match(r"^[A-Za-z]:/", text):
+    absolute = Path(raw).is_absolute() or bool(re.match(r"^[A-Za-z]:/", text))
+    # Windows calls "/p/secrets/k" relative (it names no drive), yet it opens
+    # a real place: when that place is in the project, the rules must see it.
+    if absolute or text.startswith("/"):
         try:
             text = Path(raw).resolve().relative_to(folder.resolve()).as_posix()
         except (ValueError, OSError):
-            return posixpath.normpath(text)          # outside the project: kept absolute
+            if absolute:
+                return posixpath.normpath(text)      # outside the project: kept absolute
     text = posixpath.normpath(text.lstrip("/")) if text else ""
     return "" if text == "." else text
 
@@ -420,6 +424,9 @@ def _kill_tree(proc: subprocess.Popen) -> None:
 
 def _run_one(hook: dict, folder: Path, payload: dict) -> tuple[int | None, str, str]:
     env = {**os.environ, "PRIMNOX_PROJECT_DIR": str(folder), "CLAUDE_PROJECT_DIR": str(folder)}
+    # Output is read as UTF-8; without this a Python hook on Windows writes the
+    # legacy code page and dies on the first symbol it has no letter for.
+    env.setdefault("PYTHONIOENCODING", "utf-8")
     if hook.get("plugin_root"):
         env["CLAUDE_PLUGIN_ROOT"] = env["PRIMNOX_PLUGIN_ROOT"] = hook["plugin_root"]
     kw = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt"

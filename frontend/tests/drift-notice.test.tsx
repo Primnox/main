@@ -130,7 +130,10 @@ describe('the notice beside the reply', () => {
     ]);
     renderChat(s, { onRetryFocused: vi.fn(async () => {}) });
     expect(screen.queryByText(MESSAGE)).not.toBeInTheDocument();
+    // The old reply sits behind the version arrows, still without its notice.
+    fireEvent.click(screen.getByRole('button', { name: 'Previous version' }));
     expect(screen.getByText('reply to t1')).toBeInTheDocument();
+    expect(screen.queryByText(MESSAGE)).not.toBeInTheDocument();
   });
 
   it('a reply with no drift notice shows no notice at all', () => {

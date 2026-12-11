@@ -66,7 +66,7 @@ const useStyles = makeStyles({
     position: 'relative',
     overflow: 'hidden',
     flex: 'none',
-    borderRadius: '10px',
+    borderRadius: '12px',
     backgroundColor: tokens.colorNeutralBackground3,
     boxShadow: `inset 0 0 0 1px ${tokens.colorNeutralStroke1}`,
     isolation: 'isolate',

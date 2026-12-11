@@ -190,6 +190,23 @@ def budget_for_model() -> int:
     return max(1024, int(gateway.context_window_for(provider, model) * (1 - output_reserve())))
 
 
+def _replaced(turns: list[tuple[str, str | None, str]]) -> set[str]:
+    """Turns a Retry has replaced, from (id, retry_of, status) of each turn.
+
+    Left in, the model reads the answer the person rejected and the question
+    twice. A retry that failed replaces nothing.
+    """
+    parent = {tid: retry_of for tid, retry_of, _ in turns}
+    gone: set[str] = set()
+    for _, retry_of, status in turns:
+        if status == "failed":
+            continue
+        while retry_of and retry_of not in gone:
+            gone.add(retry_of)
+            retry_of = parent.get(retry_of)
+    return gone
+
+
 def _history_rows(conversation_id: str, history_limit: int) -> list[dict]:
     """Prior exchanges, newest first, assistant before user within a turn.
 
@@ -200,10 +217,11 @@ def _history_rows(conversation_id: str, history_limit: int) -> list[dict]:
     """
     if ephemeral.is_incognito(conversation_id):
         out: list[dict] = []
-        for turn in sorted(ephemeral.history(conversation_id),
-                           key=lambda t: t["seq"], reverse=True):
+        records = ephemeral.history(conversation_id)
+        gone = _replaced([(t["turn_id"], t.get("retry_of"), t["status"]) for t in records])
+        for turn in sorted(records, key=lambda t: t["seq"], reverse=True):
             assistant = turn.get("assistant_message")
-            if turn["status"] not in ("completed", "cancelled") or not assistant:
+            if turn["status"] not in ("completed", "cancelled") or not assistant or turn["turn_id"] in gone:
                 continue
             out.append({"role": "assistant", "text": assistant["text"],
                         "seq_in_conversation": turn["seq"]})
@@ -213,16 +231,22 @@ def _history_rows(conversation_id: str, history_limit: int) -> list[dict]:
                             "seq_in_conversation": turn["seq"]})
         return out[:history_limit * 2]
 
+    gone = _replaced([(r["id"], r["retry_of_turn_id"], r["status"]) for r in db.connect().execute(
+        "SELECT id, retry_of_turn_id, status FROM turns WHERE conversation_id = ?",
+        (conversation_id,),
+    ).fetchall()])
+    skip = f" AND t.id NOT IN ({','.join('?' * len(gone))})" if gone else ""
     rows = [dict(r) for r in db.connect().execute(
         "SELECT m.role, m.text, t.seq_in_conversation, t.id AS turn_id"
         "  FROM messages m JOIN turns t ON t.id = m.turn_id"
         " WHERE t.conversation_id = ? AND t.status IN ('completed','cancelled')"
         "   AND EXISTS (SELECT 1 FROM messages a"
         "                WHERE a.turn_id = t.id AND a.role = 'assistant')"
+        + skip +
         " ORDER BY t.seq_in_conversation DESC,"
         "          CASE m.role WHEN 'assistant' THEN 0 ELSE 1 END"
         " LIMIT ?",
-        (conversation_id, history_limit * 2),
+        (conversation_id, *gone, history_limit * 2),
     ).fetchall()]
     return _with_workspace_breadcrumbs(rows)
 
@@ -307,6 +331,11 @@ def build(
                                 else "prompt exceeds the model's context window")
         user_cost = estimate_tokens(user_text)
     spent += system_cost + user_cost
+
+    # Its own message, after Primnox's prompt: these are the user's words, so
+    # the Privacy Mirror treats them like anything else the user wrote.
+    project_block = _project_block(conversation_id, bundle.budget)
+    spent += estimate_tokens(project_block) if project_block else 0
 
     # ── retrieval, done by the runtime ────────────────────────────────────
     # FIRST, before assets and before history. The order is the architecture:
@@ -451,6 +480,8 @@ def build(
     selected.reverse()
 
     messages: list[dict] = [{"role": "system", "content": system_text}]
+    if project_block:
+        messages.append({"role": "system", "content": project_block})
     for block in retrieval_blocks:
         messages.append({"role": "system", "content": block})
     if asset_block:
@@ -712,6 +743,19 @@ def _render_assets(attached: list[dict], allowance: int) -> tuple[str, int, list
 
     block = "Attached documents:\n\n" + "\n\n".join(parts)
     return block, used, truncated
+
+
+def _project_block(conversation_id: str, budget: int) -> str:
+    """The project's instructions, held to a quarter of the window."""
+    if ephemeral.is_incognito(conversation_id):
+        return ""
+    from ..chat import turns as chat_turns
+
+    text = chat_turns.instructions_for(conversation_id)
+    if not text:
+        return ""
+    return ("The user's instructions for this project. Follow them in this chat:\n"
+            + _clip(text, max(200, budget // 4)))
 
 
 def _default_system() -> str:

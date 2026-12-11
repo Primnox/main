@@ -1,5 +1,32 @@
-/* Two corrections to how a reply's markdown is read, kept apart from the
+/* Corrections to how a reply's markdown is read, kept apart from the
  * renderer so they can be tested on plain strings. */
+
+/* Most models write maths as \(…\) and \[…\]. Markdown reads those backslashes
+ * as escapes and drops them, so the formula arrived as raw TeX in brackets.
+ * Rewritten to the dollar form remark-math understands, outside code. */
+const CODE = /(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|`[^`\n]*`)/;
+
+export function bracketMath(markdown: string): string {
+  if (!markdown.includes('\\(') && !markdown.includes('\\[')) return markdown;
+  return markdown
+    .split(CODE)
+    .map((part, i) =>
+      i % 2
+        ? part // the captured code
+        : part
+            .replace(
+              /^([ \t]*)\\\[([\s\S]+?)\\\][ \t]*$/gm,
+              (_, indent: string, body: string) => `${indent}$$\n${indent}${body.trim()}\n${indent}$$`,
+            )
+            .replace(/\\\((.+?)\\\)/g, (_, body: string) => `$${body.trim()}$`),
+    )
+    .join('');
+}
+
+/* A number followed by an operator and closed by `$` is maths (`$2^n$`,
+ * `$2 \times n$`), not a price. The closing `$` must touch the text before it
+ * and not start another number, which is what "$5-$10" does. */
+const NUMERIC_MATH = /^\$\d[\d.,]*[ \t]*[\^_=+\-*<>\\][^$]*[^\s$\-+=]\$(?!\d)/;
 
 /* A lone `$` directly before a digit is money, not the start of maths.
  *
@@ -47,6 +74,12 @@ function escapeOutsideInlineCode(line: string): string {
       continue;
     }
     const ch = line[i];
+    const math = ch === '$' ? NUMERIC_MATH.exec(line.slice(i))?.[0] : undefined;
+    if (math) {
+      out += math;
+      i += math.length;
+      continue;
+    }
     if (
       ch === '$' &&
       line[i - 1] !== '\\' &&

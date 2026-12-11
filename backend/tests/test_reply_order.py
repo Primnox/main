@@ -16,6 +16,7 @@ import pytest
 
 from conftest import run_turn, wait_for_turn
 from primnox2.chat import ephemeral, turns
+from primnox2.context import service as context
 from primnox2.models import gateway
 
 
@@ -38,6 +39,8 @@ def gated(monkeypatch):
         yield f"Answer to {word}."
 
     monkeypatch.setattr(gateway, "stream_completion", fake_stream)
+    # The default model here is so small the system prompt leaves no room for history.
+    monkeypatch.setattr(context, "budget_for_model", lambda: 100_000)
     yield gate, holding, calls
     gate.set()
 

@@ -15,7 +15,7 @@ const useStyles = makeStyles({
   card: {
     backgroundColor: v('card'),
     border: `1px solid ${v('cardBorder')}`,
-    borderRadius: '14px',
+    borderRadius: '16px',
     boxShadow: v('cardShadow'),
     fontFamily: STUDY_FONT,
     color: v('text'),
@@ -36,7 +36,7 @@ const useStyles = makeStyles({
   tool: {
     width: '32px',
     height: '32px',
-    borderRadius: '10px',
+    borderRadius: '12px',
     border: 0,
     backgroundColor: 'transparent',
     color: v('text3'),
@@ -103,12 +103,12 @@ const useStyles = makeStyles({
     '::placeholder': { color: v('text3') },
   },
   voice: {
-    width: '36px', height: '36px', borderRadius: '10px', border: 0, backgroundColor: 'transparent', color: v('text3'),
+    width: '36px', height: '36px', borderRadius: '12px', border: 0, backgroundColor: 'transparent', color: v('text3'),
     display: 'grid', placeItems: 'center',
     ':disabled': { opacity: 0.5 },
   },
   send: {
-    width: '36px', height: '36px', borderRadius: '10px', border: 0, backgroundColor: v('brand'), color: v('onBrand'),
+    width: '36px', height: '36px', borderRadius: '12px', border: 0, backgroundColor: v('brand'), color: v('onBrand'),
     display: 'grid', placeItems: 'center', cursor: 'pointer',
     ':disabled': { opacity: 0.5, cursor: 'default' },
     ':focus-visible': { outline: `2px solid ${v('text')}`, outlineOffset: '2px' },
@@ -122,7 +122,7 @@ const useStyles = makeStyles({
   docStep: { fontFamily: STUDY_MONO, fontWeight: 500, fontSize: '12px', color: v('text3') },
   docBody: { padding: '12px 10px 16px', display: 'flex', flexDirection: 'column', rowGap: '2px' },
   para: {
-    display: 'flex', columnGap: '10px', alignItems: 'flex-start', textAlign: 'left', border: 0, borderRadius: '10px',
+    display: 'flex', columnGap: '10px', alignItems: 'flex-start', textAlign: 'left', border: 0, borderRadius: '12px',
     padding: '8px', backgroundColor: 'transparent', color: v('text2'), fontFamily: STUDY_FONT, fontSize: '14px',
     lineHeight: '22px', cursor: 'pointer',
     ':hover': { backgroundColor: v('raised') },

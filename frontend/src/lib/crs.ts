@@ -824,6 +824,10 @@ export type AssetRow = {
   created_at: number;
 };
 
+/** A long tool result saved to disk (`web_search-output.txt`): the model's
+    scratch paper, not a file the person made or asked for. */
+const isScratch = (a: AssetRow) => a.source === 'tool_output' && /^[a-z0-9_]+-output\.txt$/.test(a.original_name);
+
 /** A row of GET /memories — the live (not forgotten) permanent memory. */
 export type MemoryRow = {
   id: string;
@@ -1049,6 +1053,9 @@ export interface VaultStatus {
   pending: 'encrypt' | 'decrypt' | null;
 }
 
+/** Sends not yet answered, by what they say, with the id each was given. */
+const unanswered = new Map<string, string>();
+
 export const api = {
   listConversations: () => fetch(`${API}/conversations`).then(json),
   createConversation: (title = 'New Chat', incognito = false) =>
@@ -1078,15 +1085,29 @@ export const api = {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name }),
     }).then(json),
+  setFolderInstructions: (id: string, instructions: string) =>
+    fetch(`${API}/folders/${id}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ instructions }),
+    }).then(json),
   deleteFolder: (id: string) =>
     fetch(`${API}/folders/${id}`, { method: 'DELETE' }).then(json),
   /** §3.3.3 — opening a conversation is a state read, never a replay. */
   history: (id: string) => fetch(`${API}/conversations/${id}/history`).then(json),
-  send: (conversationId: string, text: string, assetIds: string[] = []) =>
-    fetch(`${API}/conversations/${conversationId}/turns`, {
+  send: (conversationId: string, text: string, assetIds: string[] = []) => {
+    // The same id is used until a send is answered, so pressing Send again
+    // after a lost response cannot ask the model twice.
+    const key = JSON.stringify([conversationId, text, assetIds]);
+    const id = unanswered.get(key) ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    unanswered.set(key, id);
+    return fetch(`${API}/conversations/${conversationId}/turns`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, asset_ids: assetIds }),
-    }).then(json),
+      body: JSON.stringify({ text, asset_ids: assetIds, client_message_id: id }),
+    }).then(json).then((turn) => {
+      unanswered.delete(key);
+      return turn;
+    });
+  },
   /** §9.1 — the whole point of the turn having a name. */
   cancel: (turnId: string) => fetch(`${API}/turns/${turnId}`, { method: 'DELETE' }).then(json),
   takeBackControl: (conversationId: string) =>
@@ -1110,7 +1131,16 @@ export const api = {
       body: JSON.stringify({ hwnd }),
     }).then(json),
   /** §5.2.3 — creates a new turn referencing the failed one, never reopens it. */
-  retry: (turnId: string) => fetch(`${API}/turns/${turnId}/retry`, { method: 'POST' }).then(json),
+  /** An edit of an older message: opens a new chat up to that point. */
+  branch: (turnId: string, text: string) =>
+    fetch(`${API}/turns/${turnId}/branch`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
+    }).then(json),
+  /** `text` is an edit of the message; without it the same words are asked again. */
+  retry: (turnId: string, text?: string) =>
+    fetch(`${API}/turns/${turnId}/retry`, text === undefined ? { method: 'POST' } : {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
+    }).then(json),
   /** Same question again, held to what was asked. A new turn, like retry. */
   /* Thumbs on a finished reply, kept on this machine (tracker 1.10). */
   turnFeedback: (turnId: string, rating: 1 | -1 | null, reason?: string): Promise<{ feedback: TurnFeedback | null }> =>
@@ -1134,8 +1164,11 @@ export const api = {
     return fetch(`${API}/assets`, { method: 'POST', body }).then(json);
   },
   asset: (id: string) => fetch(`${API}/assets/${id}`).then(json),
-  /** Newest first, capped server-side at 200. */
-  assets: (): Promise<{ assets: AssetRow[] }> => fetch(`${API}/assets`).then(json),
+  /** Newest first, capped server-side at 200; tool scratch files left out. */
+  assets: (): Promise<{ assets: AssetRow[] }> =>
+    fetch(`${API}/assets`)
+      .then(json)
+      .then((d: { assets?: AssetRow[] }) => ({ ...d, assets: (d.assets ?? []).filter((a) => !isScratch(a)) })),
   /** `inline` serves it for display instead of as an attachment — a frame
       pointed at the plain URL downloads a PDF rather than showing it. */
   assetUrl: (id: string, inline = false) => `${API}/assets/${id}/download${inline ? '?inline=1' : ''}`,

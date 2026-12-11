@@ -54,6 +54,14 @@ CREATE TABLE IF NOT EXISTS folders (
     created_at  INTEGER NOT NULL
 );
 
+-- What the user wants every chat in a project to follow. Its own table so that
+-- adding it needed no change to `folders`.
+CREATE TABLE IF NOT EXISTS folder_instructions (
+    folder_id   TEXT    PRIMARY KEY REFERENCES folders(id) ON DELETE CASCADE,
+    text        TEXT    NOT NULL,
+    updated_at  INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS conversations (
     id          TEXT    PRIMARY KEY,          -- conv_<uuid7>
     title       TEXT    NOT NULL DEFAULT 'New Chat',

@@ -36,6 +36,21 @@ export const ARTIFACT_CSP = [
 
 const META = `<meta http-equiv="Content-Security-Policy" content="${ARTIFACT_CSP}">`;
 
+/* An opaque origin has no storage, and merely touching `localStorage` throws.
+ * Models save to it constantly, so the first line that did took the whole script
+ * down and the page's buttons did nothing. Give it one that lasts as long as the
+ * page: nothing reaches the app's own storage. */
+const STORAGE_SHIM = `<script>['localStorage','sessionStorage'].forEach(function(n){try{window[n].length;return}catch(e){}
+var m=new Map(),s={getItem:function(k){k=String(k);return m.has(k)?m.get(k):null},setItem:function(k,v){m.set(String(k),String(v))},
+removeItem:function(k){m.delete(String(k))},clear:function(){m.clear()},key:function(i){var a=Array.from(m.keys());return i<a.length?a[i]:null},
+get length(){return m.size}};Object.defineProperty(window,n,{value:s,configurable:true})});</script>`;
+const FIRST = META + STORAGE_SHIM;
+
+/* `allow-forms` on top of the preview sandbox. Without it the browser never
+ * fires `submit`, so every "type and press Add" page was dead. Nothing can be
+ * sent anywhere: the policy above says form-action 'none'. */
+const ARTIFACT_SANDBOX = `${PREVIEW_SANDBOX} allow-forms`;
+
 /** The page with the CSP as the very first thing in it. A meta policy only
  *  governs what comes after it, so it goes straight after `<head>` (or
  *  `<html>`, or the doctype) and before anything the model wrote. Existing
@@ -44,12 +59,12 @@ const META = `<meta http-equiv="Content-Security-Policy" content="${ARTIFACT_CSP
 export function withArtifactCsp(html: string): string {
   const source = html.replace(/<base\b[^>]*>/gi, '');
   const head = /<head\b[^>]*>/i.exec(source);
-  if (head) return source.slice(0, head.index + head[0].length) + META + source.slice(head.index + head[0].length);
+  if (head) return source.slice(0, head.index + head[0].length) + FIRST + source.slice(head.index + head[0].length);
   const root = /<html\b[^>]*>/i.exec(source);
-  if (root) return source.slice(0, root.index + root[0].length) + `<head>${META}</head>` + source.slice(root.index + root[0].length);
+  if (root) return source.slice(0, root.index + root[0].length) + `<head>${FIRST}</head>` + source.slice(root.index + root[0].length);
   const doctype = /^\s*<!doctype[^>]*>/i.exec(source);
-  if (doctype) return doctype[0] + `<head>${META}</head>` + source.slice(doctype[0].length);
-  return `<head>${META}</head>` + source;
+  if (doctype) return doctype[0] + `<head>${FIRST}</head>` + source.slice(doctype[0].length);
+  return `<head>${FIRST}</head>` + source;
 }
 
 /** An SVG as an image URL. Shown through <img>, a browser runs no script in it
@@ -122,7 +137,7 @@ export function ArtifactFrame({
       ref={frame}
       title={title}
       srcDoc={doc}
-      sandbox={PREVIEW_SANDBOX}
+      sandbox={ARTIFACT_SANDBOX}
       referrerPolicy="no-referrer"
       className={className}
       // A white page, as in a browser: a page that sets no background must

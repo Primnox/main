@@ -242,7 +242,7 @@ SIGHT_TOOLS = frozenset({
 # observations.Ledger.record): compacting them withholds the answer itself.
 READING_TOOLS = frozenset({
     "fetch_url", "read_asset", "read_result", "read_workspace", "read_skill", "artifact_read",
-    "recall_conversation", "github_repo", "github_issue", "gmail_read",
+    "recall_conversation", "search_past_chats", "github_repo", "github_issue", "gmail_read",
     "drive_read", "notion_read", "slack_read",
 })
 

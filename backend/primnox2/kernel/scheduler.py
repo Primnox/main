@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import re
 import threading
 import time
@@ -320,6 +321,8 @@ class Scheduler:
                 level = code_sessions.effort_for(cid) if cid else None
             except Exception:
                 level = None
+            # Not a Code session: the effort picked beside the model.
+            level = level or os.getenv("PRIMNOX2_CHAT_EFFORT") or None
         with gateway.effort(level):
             handler(self, job)
 
@@ -379,12 +382,7 @@ class Scheduler:
 
         incognito = turns.is_incognito(conversation_id)
 
-        # "Teach me X" opens Study now, while this reply is still written
-        # (study/chat_offers.py, cognition/teaching.py). Only a notice: the
-        # app creates the lesson, so a reopened chat never makes a second one.
         from ..study import chat_offers
-        study_opened = chat_offers.on_request(conversation_id, turn_id, payload["text"],
-                                              incognito=incognito) is not None
 
         # Skills that this request looks like it needs, inlined now rather than
         # fetched by the model. The model *can* fetch one — `read_skill` is a
@@ -547,7 +545,10 @@ class Scheduler:
                                                messages, visible_total, totals,
                                                scrub_map_out=step_scrub_map,
                                                model_profile=payload.get("model_profile"),
-                                               thinking_out=step_thinking)
+                                               thinking_out=step_thinking,
+                                               # Later steps carry tool results that
+                                               # must stay with their calls.
+                                               may_trim=step == 0)
             if stopped:
                 return
             raw_total.append(reply)
@@ -1070,7 +1071,7 @@ class Scheduler:
             turns.add_notice(turn_id, "sandbox_files", sandboxed)
         # A reply that taught gets "Open as a lesson" under it.
         chat_offers.on_reply(conversation_id, turn_id, payload["text"], final,
-                             incognito=incognito, opened=study_opened, messages=messages)
+                             incognito=incognito, messages=messages)
         turns.complete(turn_id, final, usage=totals)
         # The reply is finished; checking it happens in the background and never
         # holds the turn up (cognition/drift.py).
@@ -1141,7 +1142,8 @@ class Scheduler:
                      totals: dict | None = None,
                      scrub_map_out: list | None = None,
                      model_profile: str | None = None,
-                     thinking_out: list | None = None) -> tuple[str, bool]:
+                     thinking_out: list | None = None,
+                     may_trim: bool = False) -> tuple[str, bool]:
         """One model call. Returns (raw reply, turn_ended?).
 
         Protocol markup is kept out of the token stream: the user reads prose,
@@ -1226,11 +1228,12 @@ class Scheduler:
         pinned = (totals or {}).get("model_profile")
         pin_kwargs = {"pin_label": pinned} if pinned else {}
         try:
-            for token in gateway.stream_completion(messages, usage=usage, scrub_map=scrub_map,
-                                                    on_thinking=on_thinking, route=route,
-                                                    override_profile=model_profile,
-                                                    on_wait=on_wait,
-                                                    **pin_kwargs):
+            reply_stream = gateway.stream_completion(messages, usage=usage, scrub_map=scrub_map,
+                                                     on_thinking=on_thinking, route=route,
+                                                     override_profile=model_profile,
+                                                     on_wait=on_wait,
+                                                     **pin_kwargs)
+            for token in gateway.stoppable(reply_stream, lambda: self._cancelled(job["id"])):
                 # CRS §9.2 — a cancellation checkpoint on every iteration of
                 # the token loop. Without one, "stop" cannot take effect until
                 # the provider finishes on its own.
@@ -1283,6 +1286,17 @@ class Scheduler:
                     # Usage panel. One cloud step makes the turn not local.
                     if route[-1].get("local") is not None:
                         totals["local"] = bool(route[-1]["local"]) and totals.get("local", True)
+            if usage.get("refused"):
+                turns.add_notice(turn_id, "model_refused",
+                                 "The model declined to answer this. Rewording it, or "
+                                 "switching model, may help.")
+            if usage.get("cut_off"):
+                # Said, not left to be noticed: a reply that stops partway
+                # otherwise looks like a short, finished one.
+                why = ("The connection to the model dropped before this reply finished."
+                       if usage["cut_off"] == "dropped" else
+                       "This reply hit the model's length limit and stops partway.")
+                turns.add_notice(turn_id, "reply_cut_off", why)
             if len(route) > 1:
                 notice = gateway.failover_notice(route)
                 if notice:
@@ -1311,8 +1325,26 @@ class Scheduler:
             flush()
             flush_thinking()
             code, message, retryable = _classify(exc)
+            # Too long for the model, and nothing said yet: leave out the older
+            # half of the chat and ask once more, rather than a dead end.
+            if may_trim and code == "context_overflow" and not raw:
+                shorter = _without_older_half(messages)
+                if shorter is not None:
+                    messages[:] = shorter
+                    turns.add_notice(turn_id, "context_trimmed",
+                                     "This chat is longer than the model can read, so older "
+                                     "messages were left out of this reply.")
+                    return self._stream_once(job, turn_id, conversation_id, messages,
+                                             visible_total, totals, scrub_map_out,
+                                             model_profile, thinking_out)
             turns.fail(turn_id, code, message, retryable, partial_text="".join(visible_total))
-            self._finish(job["id"], "failed", error=str(exc))
+            detail = str(exc)
+            request_id = _provider_request_id(exc)
+            if request_id:
+                # What the provider's support asks for first.
+                detail += f" (provider request id {request_id})"
+            _routing_log.warning("turn %s failed (%s): %s", turn_id, code, detail)
+            self._finish(job["id"], "failed", error=detail)
             return "", True
 
         return "".join(raw), False
@@ -1401,7 +1433,7 @@ _FILE_WHOLE = frozenset({"read_file", "search_files"})
 # is how a turn waits for a window or re-reads a document after editing it.
 _OBSERVING = frozenset({
     "list_windows", "read_window", "read_page", "wait_for", "read_workspace", "artifact_read",
-    "read_result", "read_asset", "recall_memory", "recall_conversation",
+    "read_result", "read_asset", "recall_memory", "recall_conversation", "search_past_chats",
     "search_assets", "graph_query",
     # Code sessions: re-reading a file after editing it, and running the same
     # tests again after a fix, are the work, not a loop.
@@ -1810,6 +1842,33 @@ def _local_model_problem(raw: str) -> tuple[str, str, bool] | None:
                 "The model is still loading or busy with another request. "
                 "Try again in a moment.", True)
     return None
+
+
+def _provider_request_id(exc: Exception) -> str:
+    """The id the provider gave the failed request, from its response headers."""
+    headers = getattr(exc, "headers", None)
+    if not headers:
+        return ""
+    for name in ("request-id", "x-request-id", "x-openrouter-request-id", "cf-ray"):
+        value = headers.get(name)
+        if value:
+            return str(value)[:100]
+    return ""
+
+
+def _without_older_half(messages: list[dict]) -> list[dict] | None:
+    """The same request with the older half of its history gone, or None when
+    there is no history to drop. System messages and the new prompt stay."""
+    history = [i for i, m in enumerate(messages[:-1]) if m.get("role") != "system"]
+    if not history:
+        return None
+    drop = set(history[:(len(history) + 1) // 2])
+    # Never start the history on a reply whose question was dropped.
+    for i in history[len(drop):]:
+        if messages[i].get("role") == "user":
+            break
+        drop.add(i)
+    return [m for i, m in enumerate(messages) if i not in drop]
 
 
 def _classify(exc: Exception) -> tuple[str, str, bool]:

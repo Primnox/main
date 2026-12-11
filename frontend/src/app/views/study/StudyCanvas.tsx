@@ -81,7 +81,7 @@ const useStyles = makeStyles({
   card: {
     backgroundColor: v('card'),
     border: `1px solid ${v('cardBorder')}`,
-    borderRadius: '14px',
+    borderRadius: '16px',
     boxShadow: v('cardShadow'),
   },
   zoom: {
@@ -92,13 +92,13 @@ const useStyles = makeStyles({
     alignItems: 'center',
     columnGap: '2px',
     padding: '4px',
-    borderRadius: '10px',
+    borderRadius: '12px',
     zIndex: 3,
   },
   zoomBtn: {
     width: '28px',
     height: '28px',
-    borderRadius: '10px',
+    borderRadius: '12px',
     border: 0,
     backgroundColor: 'transparent',
     color: v('text3'),
@@ -127,7 +127,7 @@ const useStyles = makeStyles({
     position: 'relative',
     width: '100%',
     height: '100%',
-    borderRadius: '6px',
+    borderRadius: '8px',
     backgroundColor: v('minimap'),
     overflow: 'hidden',
     cursor: 'pointer',

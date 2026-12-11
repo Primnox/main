@@ -245,13 +245,22 @@ def _notices(events, turn_id):
             if e["payload"]["code"].startswith("study_")]
 
 
-def test_a_teach_me_turn_emits_study_open_before_the_reply(scripted, events, conversation):
+OPEN_CALL = '<tool name="open_study">\n{"topic": "TCP congestion control"}\n</tool>'
+
+
+def test_study_opens_when_the_model_decides_to(scripted, events, conversation):
+    scripted(OPEN_CALL, "I opened a lesson for you.")
+    tid = run_turn(conversation, "I have a networks exam tomorrow")
+    assert wait_for_turn(tid) == "completed"
+    # Opened once, and no "open as a lesson" button on top of it.
+    assert _notices(events, tid) == [("study_open", "TCP congestion control")]
+
+
+def test_a_plain_ask_the_model_did_not_open_gets_the_button(scripted, events, conversation):
     scripted(TEACHING_REPLY)
     tid = run_turn(conversation, "teach me TCP congestion control")
     assert wait_for_turn(tid) == "completed"
-    assert _notices(events, tid) == [("study_open", "TCP congestion control")]
-    kinds = events.kinds(tid)
-    assert kinds.index("turn.notice") < kinds.index("token")   # Study opens first
+    assert _notices(events, tid) == [("study_offer", "TCP congestion control")]
 
 
 def test_a_soft_ask_turn_offers_and_three_ignored_offers_stop_it(scripted, events, conversation):
@@ -283,7 +292,7 @@ def test_a_code_session_turn_never_mentions_study(scripted, events):
     from primnox2.coding import sessions
     import tempfile
     conv = sessions.create(tempfile.mkdtemp())["id"]
-    scripted(TEACHING_REPLY)
+    scripted(OPEN_CALL, TEACHING_REPLY)
     tid = run_turn(conv, "teach me TCP congestion control")
     wait_for_turn(tid)
     assert _notices(events, tid) == []
@@ -291,7 +300,7 @@ def test_a_code_session_turn_never_mentions_study(scripted, events):
 
 def test_an_incognito_turn_never_mentions_study(scripted, events):
     conv = turns.create_conversation("x", incognito=True)["id"]
-    scripted(TEACHING_REPLY)
+    scripted(OPEN_CALL, TEACHING_REPLY)
     tid = run_turn(conv, "teach me TCP congestion control")
     wait_for_turn(tid)
     assert _notices(events, tid) == []

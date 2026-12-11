@@ -55,7 +55,7 @@ const useStyles = makeStyles({
   },
   dockFloating: {
     margin: '8px 8px 8px 0',
-    borderRadius: '18px',
+    borderRadius: '16px',
     border: '1px solid var(--pnx-edge, rgba(255,255,255,.055))',
     overflow: 'hidden',
     boxShadow: 'var(--pnx-lit)',

@@ -9,7 +9,7 @@ from primnox2.context import service
 
 def test_replies_are_asked_to_be_short():
     text = service._default_system()
-    assert "Keep replies short" in text and "no extra items" in text
+    assert "match the length of your reply" in text and "asked for one example, give one" in text
 
 
 def test_instructions_in_pasted_text_are_named_not_followed():

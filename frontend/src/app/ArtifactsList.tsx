@@ -60,7 +60,7 @@ const useStyles = makeStyles({
     display: 'flex',
     gap: '2px',
     padding: '2px',
-    borderRadius: '10px',
+    borderRadius: '12px',
     backgroundColor: `color-mix(in srgb, ${tokens.colorNeutralBackground2} 88%, transparent)`,
     backdropFilter: 'blur(8px)',
     opacity: 0,
@@ -79,9 +79,13 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 export function ArtifactsList({
   query,
   onOpen,
+  onOpenInChat,
 }: {
   query: string;
+  /** Show it here, beside the list. */
   onOpen: (artifact: ArtifactRow) => void;
+  /** Go to the conversation it was made in. */
+  onOpenInChat?: (artifact: ArtifactRow) => void;
 }) {
   const styles = useStyles();
   const [rows, setRows] = useState<ArtifactRow[] | null>(null);
@@ -160,7 +164,7 @@ export function ArtifactsList({
               </button>
               <div className={`pnx-tile-actions ${styles.actions}`}>
                 <Tooltip content="Open in its chat" relationship="label">
-                  <Button appearance="subtle" size="small" icon={<OpenRegular />} onClick={() => onOpen(a)} aria-label={`Open ${a.title} in its chat`} />
+                  <Button appearance="subtle" size="small" icon={<OpenRegular />} onClick={() => (onOpenInChat ?? onOpen)(a)} aria-label={`Open ${a.title} in its chat`} />
                 </Tooltip>
                 <Tooltip content="Delete" relationship="label">
                   <Button appearance="subtle" size="small" icon={<DeleteRegular />} onClick={() => remove(a)} aria-label={`Delete ${a.title}`} />

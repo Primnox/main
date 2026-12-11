@@ -138,7 +138,7 @@ describe('Settings › Account', () => {
       }),
     );
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
-    expect(within(screen.getByRole('dialog')).getByText(/keys/i)).toBeInTheDocument();
+    expect(await within(await screen.findByRole('dialog')).findByText(/keys/i)).toBeInTheDocument();
   });
 });
 

@@ -421,7 +421,9 @@ def delete_conversation(conversation_id: str) -> dict:
 def list_folders() -> list[dict]:
     rows = db.connect().execute(
         "SELECT f.*, (SELECT COUNT(*) FROM conversations c"
-        "               WHERE c.folder_id = f.id AND c.archived_at IS NULL) AS conversation_count"
+        "               WHERE c.folder_id = f.id AND c.archived_at IS NULL) AS conversation_count,"
+        "       COALESCE((SELECT i.text FROM folder_instructions i"
+        "                  WHERE i.folder_id = f.id), '') AS instructions"
         "  FROM folders f ORDER BY f.name COLLATE NOCASE")
     return [dict(r) for r in rows]
 
@@ -446,6 +448,33 @@ def rename_folder(folder_id: str, name: str) -> dict:
         if cur.rowcount == 0:
             raise KeyError(folder_id)
     return {"id": folder_id, "name": name[:120]}
+
+
+FOLDER_INSTRUCTIONS_MAX = 8000
+
+
+def set_folder_instructions(folder_id: str, text: str) -> dict:
+    """Blank text removes them."""
+    text = (text or "").strip()
+    if len(text) > FOLDER_INSTRUCTIONS_MAX:
+        raise ValueError(f"project instructions can be at most {FOLDER_INSTRUCTIONS_MAX} characters")
+    with db.tx() as c:
+        if not c.execute("SELECT 1 FROM folders WHERE id = ?", (folder_id,)).fetchone():
+            raise KeyError(folder_id)
+        c.execute("DELETE FROM folder_instructions WHERE folder_id = ?", (folder_id,))
+        if text:
+            c.execute("INSERT INTO folder_instructions (folder_id, text, updated_at) VALUES (?,?,?)",
+                      (folder_id, text, now_ms()))
+    return {"id": folder_id, "instructions": text}
+
+
+def instructions_for(conversation_id: str) -> str:
+    """The instructions of the project this chat is filed in, or ""."""
+    row = db.connect().execute(
+        "SELECT i.text FROM conversations c JOIN folder_instructions i ON i.folder_id = c.folder_id"
+        " WHERE c.id = ?", (conversation_id,),
+    ).fetchone()
+    return row["text"] if row else ""
 
 
 def delete_folder(folder_id: str) -> dict:
@@ -549,17 +578,20 @@ def conversation_of(turn_id: str) -> str | None:
     return row["conversation_id"] if row else None
 
 
-def retry_turn(turn_id: str) -> dict:
+def retry_turn(turn_id: str, text: str | None = None) -> dict:
     """CRS §5.2.3 — a retry creates a NEW turn referencing the failed one.
 
     It does not reopen the old turn. A terminal turn is a permanent record of
     what happened, and rewriting it would destroy the evidence of the failure
     the user is retrying.
+
+    `text` is the user's edit of the message; without it the same words are
+    asked again.
     """
     if ephemeral.has_turn(turn_id):
         record = ephemeral.turn(turn_id)
         return create_turn(record["conversation_id"],
-                           record["user_message"]["text"], retry_of=turn_id)
+                           text or record["user_message"]["text"], retry_of=turn_id)
 
     row = db.connect().execute(
         "SELECT t.conversation_id, m.text FROM turns t"
@@ -568,7 +600,56 @@ def retry_turn(turn_id: str) -> dict:
     ).fetchone()
     if row is None:
         raise KeyError(f"unknown turn {turn_id}")
-    return create_turn(row["conversation_id"], row["text"], retry_of=turn_id)
+    return create_turn(row["conversation_id"], text or row["text"], retry_of=turn_id)
+
+
+def branch_before(turn_id: str) -> str:
+    """A new conversation holding everything said before this turn, for when
+    the user edits an older message. The original is not touched.
+
+    Returns the new conversation's id. Replies a Retry had replaced are left
+    behind, as they are for the model.
+    """
+    from ..context.service import _replaced
+
+    if ephemeral.has_turn(turn_id):
+        raise ValueError("an incognito chat can't be branched")
+    conn = db.connect()
+    source = conn.execute(
+        "SELECT t.seq_in_conversation AS seq, c.id, c.title, c.folder_id FROM turns t"
+        "  JOIN conversations c ON c.id = t.conversation_id WHERE t.id = ?", (turn_id,),
+    ).fetchone()
+    if source is None:
+        raise KeyError(f"unknown turn {turn_id}")
+    all_turns = [dict(r) for r in conn.execute(
+        "SELECT * FROM turns WHERE conversation_id = ? ORDER BY seq_in_conversation",
+        (source["id"],))]
+    gone = _replaced([(t["id"], t["retry_of_turn_id"], t["status"]) for t in all_turns])
+    keep = [t for t in all_turns
+            if t["seq_in_conversation"] < source["seq"]
+            and t["id"] not in gone and t["status"] in TERMINAL]
+
+    new_conv = create_conversation(_clean_title(f"{source['title']} (edited)"))["id"]
+    if source["folder_id"]:
+        move_conversation(new_conv, source["folder_id"])
+    with db.tx() as c:
+        for seq, old in enumerate(keep, start=1):
+            tid = new_id(TURN)
+            c.execute(
+                "INSERT INTO turns (id,conversation_id,seq_in_conversation,status,error_code,"
+                "                   error_message,error_retryable,created_at,completed_at)"
+                " VALUES (?,?,?,?,?,?,?,?,?)",
+                (tid, new_conv, seq, old["status"], old["error_code"], old["error_message"],
+                 old["error_retryable"], old["created_at"], old["completed_at"]))
+            for m in c.execute("SELECT * FROM messages WHERE turn_id = ?", (old["id"],)).fetchall():
+                c.execute(
+                    "INSERT INTO messages (id,turn_id,role,text,model_text,partial,blocks,usage,created_at)"
+                    " VALUES (?,?,?,?,?,?,?,?,?)",
+                    (new_id(MSG), tid, m["role"], m["text"], m["model_text"], m["partial"],
+                     m["blocks"], m["usage"], m["created_at"]))
+            c.execute("INSERT INTO turn_assets (turn_id, asset_id)"
+                      " SELECT ?, asset_id FROM turn_assets WHERE turn_id = ?", (tid, old["id"]))
+    return new_conv
 
 
 def create_turn(conversation_id: str, text: str, *,

@@ -22,6 +22,8 @@ from ..storage import db
 log = logging.getLogger(__name__)
 
 OPEN_CODE = "study_open"
+# Turns where the model already opened Study, so they get no offer as well.
+_opened_turns: set[str] = set()
 OFFER_CODE = "study_offer"
 
 
@@ -90,28 +92,25 @@ def _recent_texts(messages: list) -> list[str]:
     return out
 
 
-def on_request(conversation_id: str, turn_id: str, user_text: str, *, incognito: bool) -> str | None:
-    """Before the model runs. Emits `study_open` and returns the topic when the
-    person asked plainly to be taught. Never raises: a chat must not fail
-    because of a Study hint."""
-    try:
-        d = teaching.decide_request(user_text, incognito=incognito,
-                                    code_session=_is_code_session(conversation_id))
-        if d.mode != teaching.OPEN or not d.topic:
-            return None
-        turns.add_notice(turn_id, OPEN_CODE, d.topic)
+def open_lesson(conversation_id: str, turn_id: str, topic: str) -> bool:
+    """The model decided this turn should be a lesson. Emits `study_open`; False
+    where Study does not belong (incognito, a Code session)."""
+    if turns.is_incognito(conversation_id) or _is_code_session(conversation_id):
+        return False
+    if turn_id not in _opened_turns:
+        _opened_turns.add(turn_id)
+        turns.add_notice(turn_id, OPEN_CODE, topic)
         accepted(conversation_id)
-        return d.topic
-    except Exception:
-        log.exception("study trigger failed on request for turn %s", turn_id)
-        return None
+    return True
 
 
 def on_reply(conversation_id: str, turn_id: str, user_text: str, reply: str, *,
-             incognito: bool, opened: bool, messages: list | None = None) -> str | None:
+             incognito: bool, messages: list | None = None) -> str | None:
     """After the reply, before the turn completes. Emits `study_offer` and
     returns the topic when the reply taught. Never raises."""
     try:
+        opened = turn_id in _opened_turns
+        _opened_turns.discard(turn_id)
         if incognito:
             return None
         d = teaching.decide_reply(

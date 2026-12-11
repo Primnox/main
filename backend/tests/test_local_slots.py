@@ -117,6 +117,11 @@ def slow_ollama():
 
         def do_POST(self):
             self.rfile.read(int(self.headers["Content-Length"]))
+            if self.path == "/api/show":             # "what are you?", not a reply
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"{}")
+                return
             with lock:
                 state["now"] += 1
                 state["total"] += 1

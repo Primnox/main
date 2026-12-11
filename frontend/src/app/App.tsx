@@ -1,3 +1,4 @@
+import { useNoFileNavigation } from '../lib/useNoFileNavigation';
 import { useEffect, useRef, useState } from 'react';
 import {
   Body1,
@@ -18,6 +19,7 @@ import {
 import { ArrowClockwiseRegular, DismissRegular, PanelLeftExpand20Regular } from '@fluentui/react-icons';
 import { ConversationSkeleton, FluentRail, FluentTitleBar, type RailView, GooSpinner } from '@primnox/ui';
 import { useChat } from './data/useChat';
+import { api } from '../lib/crs';
 import { ControlPanel } from './ControlPanel';
 import { useControlMode, useMissedNotes, useShellRegistration } from './useControlMode';
 import { GlobalSearch } from './GlobalSearch';
@@ -217,6 +219,7 @@ const byRecency = <T extends { updated_at?: number | null }>(list: T[]): T[] =>
  * Updates sit outside the gate: a build whose sign-in is broken must still be
  * able to receive the one that fixes it. */
 export function App() {
+  useNoFileNavigation();
   return (
     <UpdateProvider>
       <AccountGate>
@@ -635,6 +638,11 @@ function Shell() {
                   onSend={chat.sendMessage}
                   onCancel={chat.cancelTurn}
                   onRetry={chat.retryTurn}
+                  onBranch={async (turnId, text) => {
+                    const turn = await api.branch(turnId, text);
+                    await chat.refreshList();
+                    await openConversation(turn.conversation_id);
+                  }}
                   onRetryFocused={chat.retryFocusedTurn}
                   onOpenSearch={openSearch}
                   onOpenMemory={() => navigate('memory')}

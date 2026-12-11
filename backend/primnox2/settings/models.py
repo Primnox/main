@@ -375,6 +375,27 @@ def chain(exclude: str | None = None) -> list[dict]:
 
 
 # ── discovery ────────────────────────────────────────────────────────────────
+def _nothing_listening(url: str) -> bool:
+    """True when `url` is on this machine and no program has that port open.
+
+    Windows takes two seconds to refuse such a connection, and the model list
+    asks Ollama every time it is read, so without Ollama every screen with a
+    model picker waited those two seconds. A server that is up accepts a local
+    connection in milliseconds.
+    """
+    import socket
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(url)
+    if parts.hostname not in ("localhost", "127.0.0.1", "::1"):
+        return False
+    try:
+        socket.create_connection((parts.hostname, parts.port or 80), timeout=0.25).close()
+    except OSError:
+        return True
+    return False
+
+
 def _fetch(url: str, headers: dict | None = None) -> dict | None:
     import urllib.error
     import urllib.request
@@ -388,6 +409,8 @@ def _fetch(url: str, headers: dict | None = None) -> dict | None:
     # keeps whatever stale list it had.
     from ..models.gateway import USER_AGENT
 
+    if _nothing_listening(url):
+        return None
     try:
         req = urllib.request.Request(
             url, headers={"User-Agent": USER_AGENT, **(headers or {})})

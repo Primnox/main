@@ -155,9 +155,9 @@
   border-color: transparent;
   box-shadow: 0 6px 16px -6px var(--pnx-deep, #676ca3);
   transform: scale(1.08);
-  transition: transform 0.5s var(--pnx-ease-spring), box-shadow 0.3s;
+  transition: transform 0.15s var(--pnx-ease-out), box-shadow 0.15s;
 }
-.pnx-send.fui-Button { transition: transform 0.5s var(--pnx-ease-spring); }
+.pnx-send.fui-Button { transition: transform 0.15s var(--pnx-ease-out); }
 /* Stop sat as a white square on the composer's own surface, with no plate
    to say it was a button. It takes the raised plane and a brand rim, so it
    reads as the send drop's quieter twin. */
@@ -206,8 +206,19 @@
 }
 
 /* ── Composer: a soft drop of a box; focus spreads a ring ───────────────── */
+/* What you type is read as much as the reply, so it gets the same 16px.
+   (16px also stops a phone zooming in when the box is tapped.) */
+.fui-FluentProvider .pnx-composer textarea { font-size: 16px; line-height: 24px; }
+
+/* The small icon buttons under a message were 24px: easy to miss, harder on
+   a touch screen. */
+.fui-FluentProvider :is(.pnx-turn-footer .fui-Button, .fui-Button.pnx-edit-last) { min-width: 28px; min-height: 28px; }
+@media (pointer: coarse) {
+  .fui-FluentProvider :is(.pnx-turn-footer .fui-Button, .fui-Button.pnx-edit-last) { min-width: 40px; min-height: 40px; }
+}
+
 .pnx-composer {
-  border-radius: 26px !important;
+  border-radius: 24px !important;
   border-color: var(--pnx-edge) !important;
   background-image: var(--pnx-glass);
   box-shadow: 0 8px 28px -12px rgba(0, 0, 0, 0.45);

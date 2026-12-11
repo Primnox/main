@@ -1020,6 +1020,54 @@ register(ToolSpec(
 ))
 
 
+def _search_past_chats(args: dict, ctx: ToolContext) -> dict:
+    """Find earlier conversations about something, with a line from each."""
+    from ..chat import ephemeral, turns
+
+    # Incognito is a chat with no connection to the others, in both directions.
+    if ctx.conversation_id and ephemeral.is_incognito(ctx.conversation_id):
+        return {"status": "error", "summary": "off in incognito",
+                "output": "Past chats are not searched from an incognito chat."}
+    query = (args.get("query") or "").strip()
+    words = [w for w in re.findall(r"\w+", query.lower()) if len(w) > 2 and w not in _CHAT_FILLER]
+    if not words:
+        return {"status": "error", "summary": "nothing to search for",
+                "output": "Pass a few words naming the topic, such as 'budget laptop'."}
+
+    # Any word may match; chats matching more of them come first.
+    found: dict[str, dict] = {}
+    for word in words[:6]:
+        for hit in turns.search_conversations(word, limit=50):
+            if hit["id"] == ctx.conversation_id:
+                continue
+            entry = found.setdefault(hit["id"], {**hit, "matched": 0})
+            entry["matched"] += 1
+            entry["snippet"] = entry["snippet"] or hit["snippet"]
+    best = sorted(found.values(), key=lambda h: h["matched"], reverse=True)[:8]
+    if not best:
+        return {"status": "success", "summary": "no matches",
+                "output": f"No earlier chat mentions {query!r}."}
+    lines = [f"- \"{h['title']}\": {h['snippet'] or '(matched on the title)'}" for h in best]
+    return {"status": "success", "summary": f"{len(best)} chat(s)",
+            "output": "Earlier chats, best match first:\n" + "\n".join(lines)}
+
+
+_CHAT_FILLER = frozenset({"the", "and", "for", "about", "what", "did", "chat", "chats", "our",
+                          "was", "that", "this", "with", "you", "say", "said", "before", "earlier"})
+
+
+register(ToolSpec(
+    name="search_past_chats",
+    description=("Search the user's OTHER, earlier chats by topic. Use when they refer to a "
+                 "previous conversation ('like we discussed last week', 'that recipe you gave me'). "
+                 "Not for this chat, and not for facts about the user (that is recall_memory)."),
+    parameters={"query": {"type": "string", "required": True,
+                          "description": "A few words naming the topic."}},
+    danger=LOW,
+    handler=_search_past_chats,
+))
+
+
 def _recall_conversation(args: dict, ctx: ToolContext) -> dict:
     """Query the live conversation graph — what THIS chat has established.
 
@@ -1269,7 +1317,10 @@ def _update_workspace(args: dict, ctx: ToolContext) -> dict:
         if current is None:
             return {"status": "error", "summary": "no such workspace", "output": ""}
         files = dict(files)
+        skip = patching.noops(edits)
         for i, edit in enumerate(edits, 1):
+            if i - 1 in skip:
+                continue
             if not isinstance(edit, dict):
                 return {"status": "error", "summary": f"edit {i} is not an object", "output": ""}
             path = edit.get("path") or (next(iter(current)) if len(current) == 1 else "")
@@ -1395,6 +1446,36 @@ register(ToolSpec(
     danger=LOW,
     persistent=True,
     handler=_artifact_create,
+))
+
+
+def _open_study(args: dict, ctx: ToolContext) -> dict:
+    from ..study import chat_offers
+    topic = " ".join(str(args.get("topic") or "").split())[:120]
+    if not topic:
+        return {"status": "error", "summary": "no topic", "output": "Give the topic to teach."}
+    if not ctx.conversation_id or not chat_offers.open_lesson(ctx.conversation_id, ctx.turn_id, topic):
+        return {"status": "error", "summary": "Study is not available here",
+                "output": "Study cannot open in this chat. Teach it in your reply instead."}
+    return {"status": "success", "summary": f'opened a lesson on "{topic}"',
+            "output": (f'Study is now open with a lesson on "{topic}". Do not write the lesson '
+                       "in your reply; say in a sentence that it is open.")}
+
+
+register(ToolSpec(
+    name="open_study",
+    description=("Open STUDY: an interactive lesson with steps and checkpoint questions, shown to "
+                 "the user straight away. You decide when it helps: they want to learn, understand "
+                 "or revise a subject (\"teach me recursion\", \"I have a DBMS exam tomorrow\", "
+                 "\"quiz me on normalization\"). Do NOT use it for a quick fact, a short "
+                 "explanation, fixing an error, or a task they want done for them."),
+    parameters={
+        "topic": {"type": "string", "required": True,
+                  "description": "What to teach, e.g. 'DBMS normalization'."},
+    },
+    danger=LOW,
+    persistent=True,
+    handler=_open_study,
 ))
 
 

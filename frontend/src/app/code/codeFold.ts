@@ -49,7 +49,9 @@ export type Item =
   | { k: 'notice'; text: string }
   /* Something the person typed while the turn was working (POST /turns/{id}/notes). */
   | { k: 'note'; id: string; text: string; delivered: boolean }
-  | { k: 'files'; files: { id: string; name: string; kind: string }[] };
+  | { k: 'files'; files: { id: string; name: string; kind: string }[] }
+  /* A page, document or diagram it made with the artifact tool (shown as a card that opens a panel). */
+  | { k: 'artifact'; id: string; title: string; kind: string; language: string | null; version: number };
 
 export type CodeTurn = {
   id: string;
@@ -203,6 +205,16 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
           ...t,
           items: items.map((it) => (it.k === 'question' && it.id === p.job_id ? { ...it, answered: p.choice, answeredText: p.text ?? null } : it)),
         };
+      case 'artifact.created':
+      case 'artifact.updated': {
+        if (p.change === 'renamed' || !p.artifact_id) return t;
+        const next = {
+          k: 'artifact' as const, id: p.artifact_id as string, title: (p.title ?? 'Artifact') as string,
+          kind: (p.kind ?? '') as string, language: (p.language ?? null) as string | null, version: (p.version ?? 1) as number,
+        };
+        const at = items.findIndex((it) => it.k === 'artifact' && it.id === next.id);
+        return at === -1 ? { ...t, items: [...items, next] } : { ...t, items: items.map((it, j) => (j === at ? next : it)) };
+      }
       case 'asset.ready': {
         const file = { id: p.asset_id, name: p.name ?? 'file', kind: p.kind ?? '' };
         if (!file.id || /^[a-z0-9_]+-output\.txt$/.test(file.name)) return t;
@@ -269,6 +281,9 @@ export function mergeHistory(state: CodeState, rows: any[]): CodeState {
       const items: Item[] = [];
       const reply = r.assistant_message?.text;
       if (reply) items.push({ k: 'text', text: reply });
+      for (const a of r.artifacts ?? []) {
+        items.push({ k: 'artifact', id: a.id, title: a.title, kind: a.kind, language: a.language ?? null, version: a.version ?? 1 });
+      }
       if (r.assets?.length) items.push({ k: 'files', files: r.assets });
       return {
         id: r.turn_id, userText: r.user_message?.text ?? '', status: r.status, items,

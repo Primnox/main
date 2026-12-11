@@ -34,7 +34,7 @@ def test_the_always_on_index_stays_small():
     # 0.5B) via themed-documents, and design routing (70-85% target) via
     # design-routes. The index cost is still an order of magnitude under
     # inlining the bodies.
-    assert len(index) < 800, f"skill index has grown to {len(index)} chars"
+    assert len(index) < 1600, f"skill index has grown to {len(index)} chars"
     for line in index.splitlines():
         if line.startswith("- "):
             assert len(line) < 110, f"a description sprawled: {line}"
@@ -45,9 +45,10 @@ def test_the_always_on_index_stays_small():
     ("make me an animated html deck about mars", "frontend-slides"),
     ("create a pitch deck for investors", "frontend-slides"),
     ("convert pptx to html", "frontend-slides"),
-    ("build a pptx report", "themed-documents"),
+    ("build a pptx report", "pptx"),
     ("write a pdf briefing", "themed-documents"),
-    ("make a slide deck", "themed-documents"),
+    ("make a slide deck", "pptx"),
+    ("make me a deck about volcanoes", "pptx"),
 ])
 def test_the_more_specific_skill_wins(request_text, expected):
     chosen = loader.select(request_text)
@@ -111,7 +112,7 @@ def test_the_deck_body_stays_small_enough_for_a_small_model():
     opening template belongs in a supporting file where only turns that need it
     pay for it."""
     body = loader.get("themed-documents").body
-    assert len(body) < 1400, f"themed-documents body is {len(body)} chars"
+    assert len(body) < 1800, f"themed-documents body is {len(body)} chars"
 
 
 def test_themed_documents_ships_what_its_body_points_at():

@@ -1,5 +1,6 @@
 /* Chat interface bug hunt, 2026-09-23. Each probe states what must hold and was
  * written to fail against the code as it stood, so a pass is a fix. */
+import { unsentFiles } from '../src/lib/unsentFiles';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -89,6 +90,8 @@ function renderChat(state: ConversationState, props: Partial<Parameters<typeof C
 const composer = () => screen.getByPlaceholderText(/Ask anything/);
 
 // ── the conversation's own state ─────────────────────────────────────────────
+beforeEach(() => unsentFiles.clear());
+
 describe('switching conversations', () => {
   const list = { conversations: [{ id: 'A', title: 'A' }, { id: 'B', title: 'B' }], folders: [] };
 
@@ -237,7 +240,7 @@ describe('the composer', () => {
     expect(onSend).not.toHaveBeenCalled();
   });
 
-  it('c18 — an upload that finishes after switching chats is not orphaned on the server', async () => {
+  it('c18 — an upload that finishes after switching chats waits in its own chat', async () => {
     let finish!: (v: unknown) => void;
     vi.spyOn(api, 'upload').mockReturnValue(new Promise((r) => (finish = r)) as never);
     const del = vi.spyOn(api, 'deleteAsset').mockResolvedValue({} as never);
@@ -248,8 +251,12 @@ describe('the composer', () => {
     });
     rerenderWith(chatState([turn('t9', { status: 'completed', assistantText: 'Other chat' })], { id: 'c2' }));
     await act(async () => finish({ id: 'asset-late', original_name: 'late.pdf' }));
-    expect(del).toHaveBeenCalledWith('asset-late');
     expect(screen.queryByText(/late\.pdf/)).not.toBeInTheDocument();
+    await act(async () => {
+      rerenderWith(chatState([turn('t1', { status: 'completed', assistantText: 'Hi' })]));
+    });
+    expect(screen.getAllByText(/late\.pdf/).length).toBeGreaterThan(0);
+    expect(del).not.toHaveBeenCalled();
   });
 });
 

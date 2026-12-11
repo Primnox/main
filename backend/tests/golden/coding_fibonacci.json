@@ -3,6 +3,8 @@
     "turn.created",
     "job.started",
     "turn.status",
+    "context.used",
+    "turn.status",
     "tool.call",
     "workspace.created",
     "tool.result",

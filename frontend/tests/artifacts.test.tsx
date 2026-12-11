@@ -35,6 +35,22 @@ describe('the sandbox', () => {
     expect(ARTIFACT_CSP).not.toMatch(/https?:|\*/);
   });
 
+  it('gives a page storage that works where the real one throws', () => {
+    const doc = withArtifactCsp('<head></head>');
+    const shim = /<script>([\s\S]*?)<\/script>/.exec(doc)![1];
+    const fake: Record<string, any> = {};
+    for (const n of ['localStorage', 'sessionStorage']) {
+      Object.defineProperty(fake, n, { configurable: true, get: () => { throw new Error('SecurityError'); } });
+    }
+    new Function('window', shim)(fake);
+    expect(fake.localStorage.getItem('todos')).toBeNull();
+    fake.localStorage.setItem('todos', 3);
+    expect(fake.localStorage.getItem('todos')).toBe('3');
+    expect(fake.localStorage.length).toBe(1);
+    fake.localStorage.removeItem('todos');
+    expect(fake.localStorage.length).toBe(0);
+  });
+
   it('adds the policy to fragments, bare html and doctype-only pages, and drops <base>', () => {
     for (const src of ['<p>hi</p>', '<html><body>x</body></html>', '<!DOCTYPE html><p>x</p>', '']) {
       expect(withArtifactCsp(src)).toContain('Content-Security-Policy');
@@ -50,7 +66,10 @@ describe('the sandbox', () => {
     const frame = container.querySelector('iframe') as HTMLIFrameElement;
     expect(frame.title).toBe('Budget');
     const tokens = (frame.getAttribute('sandbox') ?? '').split(/\s+/);
-    expect(tokens).toEqual(['allow-scripts']);
+    // allow-forms so a page's own submit handler runs; the policy's
+    // form-action 'none' still stops a form being sent anywhere.
+    expect(tokens).toEqual(['allow-scripts', 'allow-forms']);
+    expect(frame.srcdoc).toContain("form-action 'none'");
     expect(frame.getAttribute('src')).toBeNull();
     expect(frame.srcdoc).toContain("connect-src 'none'");
     expect(frame.srcdoc).toContain('fetch("https://x.test")'); // content is untouched, just fenced
@@ -412,10 +431,20 @@ describe('the Library tab', () => {
     const search = screen.getByPlaceholderText('Search artifacts…');
     fireEvent.change(search, { target: { value: 'BUDGET' } });
     expect(screen.queryByRole('button', { name: 'Open Packing list' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Open Budget app' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open Budget app in its chat' }));
     expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 'a2', conversation_id: 'c2' }));
     fireEvent.change(search, { target: { value: 'zzz' } });
     expect(await screen.findByText('Nothing matches')).toBeInTheDocument();
+  });
+
+  it('opens an artifact beside the list and stays in the Library', async () => {
+    vi.spyOn(api, 'artifacts').mockResolvedValue({ artifacts: rows } as never);
+    vi.spyOn(api, 'artifact').mockResolvedValue(full({ kind: 'markdown', title: 'Budget app', content: 'hello' }));
+    const onOpen = await open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Budget app' }));
+    expect(await screen.findByRole('button', { name: 'Close artifact' })).toBeInTheDocument();
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Open Budget app' })).toBeInTheDocument();
   });
 
   it('shows a skeleton while loading, an empty state, and an error', async () => {

@@ -133,7 +133,7 @@ export function useChat() {
   );
 
   const cancelTurn = useCallback((turnId: string) => api.cancel(turnId), []);
-  const retryTurn = useCallback((turnId: string) => api.retry(turnId), []);
+  const retryTurn = useCallback((turnId: string, text?: string) => api.retry(turnId, text), []);
   const retryFocusedTurn = useCallback((turnId: string) => api.retryFocused(turnId), []);
 
   /* After the open conversation goes away (deleted, archived, or an incognito
@@ -202,6 +202,14 @@ export function useChat() {
   const renameFolder = useCallback(
     async (id: string, name: string) => {
       await api.renameFolder(id, name);
+      await refreshList();
+    },
+    [refreshList],
+  );
+
+  const setFolderInstructions = useCallback(
+    async (id: string, instructions: string) => {
+      await api.setFolderInstructions(id, instructions);
       await refreshList();
     },
     [refreshList],
@@ -287,6 +295,7 @@ export function useChat() {
     createFolder,
     renameFolder,
     deleteFolder,
+    setFolderInstructions,
   };
 }
 

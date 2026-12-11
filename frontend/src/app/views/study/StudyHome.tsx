@@ -56,7 +56,7 @@ const useStyles = makeStyles({
   card: { backgroundColor: v('homeCard'), border: `1px solid ${v('homeBorder')}`, borderRadius: '16px' },
   lbl: { fontSize: '11px', letterSpacing: '.08em', textTransform: 'uppercase', color: v('text3'), fontWeight: 600 },
   btn: {
-    display: 'inline-flex', alignItems: 'center', columnGap: '8px', height: '40px', padding: '0 16px', borderRadius: '10px',
+    display: 'inline-flex', alignItems: 'center', columnGap: '8px', height: '40px', padding: '0 16px', borderRadius: '12px',
     border: `1px solid ${v('line')}`, backgroundColor: v('raised'), color: v('text'), fontSize: '14px', fontWeight: 600,
     fontFamily: STUDY_FONT, cursor: 'pointer', boxSizing: 'content-box',
     ':hover': { border: `1px solid ${v('nodeLine')}` },
@@ -76,7 +76,7 @@ const useStyles = makeStyles({
   },
   paperLine: { display: 'block', height: '4px', borderRadius: '2px', backgroundColor: '#DAD6CC', marginBottom: '6px' },
   miniCard: {
-    position: 'absolute', left: '140px', top: '26px', width: '190px', height: '150px', borderRadius: '10px',
+    position: 'absolute', left: '140px', top: '26px', width: '190px', height: '150px', borderRadius: '12px',
     backgroundColor: v('card'), border: `1px solid ${v('focusBorder')}`, boxShadow: '0 14px 30px rgba(0,0,0,.5)', overflow: 'hidden',
   },
   miniPredict: {
@@ -153,7 +153,7 @@ const useStyles = makeStyles({
   spotSub: { fontSize: '12px', color: v('text3') },
   spotWarn: { color: v('amber') },
   docKind: {
-    flex: 'none', minWidth: '40px', padding: '3px 6px', boxSizing: 'border-box', borderRadius: '6px', textAlign: 'center',
+    flex: 'none', minWidth: '40px', padding: '3px 6px', boxSizing: 'border-box', borderRadius: '8px', textAlign: 'center',
     border: `1px solid ${v('line')}`, fontFamily: STUDY_MONO, fontSize: '11px', fontWeight: 600, color: v('text2'),
   },
   addMaterial: { marginTop: '14px' },

@@ -28,7 +28,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ChevronDownRegular, TextDescriptionRegular, ThumbLikeRegular, ThumbLikeFilled, ThumbDislikeRegular, ThumbDislikeFilled, ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, EditRegular, TextQuoteRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular,
+import { ChevronDownRegular, ChevronLeftRegular, ChevronRightRegular, TextDescriptionRegular, ThumbLikeRegular, ThumbLikeFilled, ThumbDislikeRegular, ThumbDislikeFilled, ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, EditRegular, TextQuoteRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular,
   Speaker2Regular,
 } from '@fluentui/react-icons';
 import { quoteForReply } from '../../lib/quote';
@@ -37,6 +37,11 @@ import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnL
 import { api, errorText, type ConversationState, type TurnFeedback } from '../../lib/crs';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
+import { pastedAsFile } from '../../lib/longPaste';
+import { unsentFiles } from '../../lib/unsentFiles';
+import { retryVersions } from '../../lib/retryVersions';
+import { chatAsMarkdown } from '../../lib/exportChat';
+import { saveArtifact } from '../artifactMeta';
 import { CanvasBlock } from '../CanvasBlock';
 import { ChatHome } from '../ChatHome';
 import { ComposerActions } from '../ComposerActions';
@@ -96,11 +101,16 @@ function PendingStatus({
   since,
   waitingAhead = 0,
   behindReply = false,
+  onEdit,
+  onRemove,
 }: {
   status: string;
   since: number;
   waitingAhead?: number;
   behindReply?: boolean;
+  /** For a message still waiting its turn: take it back to change it, or drop it. */
+  onEdit?: () => void;
+  onRemove?: () => void;
 }) {
   const styles = useStyles();
   const seconds = useElapsed(since, true);
@@ -119,6 +129,12 @@ function PendingStatus({
       <Caption1 aria-live="polite">{label}</Caption1>
       {seconds > 0 && (
         <Caption1 aria-hidden="true" className={styles.elapsed}>{formatElapsed(seconds)}</Caption1>
+      )}
+      {behindReply && onEdit && (
+        <Button size="small" appearance="subtle" aria-label="Edit waiting message" onClick={onEdit}>Edit</Button>
+      )}
+      {behindReply && onRemove && (
+        <Button size="small" appearance="subtle" aria-label="Remove waiting message" onClick={onRemove}>Remove</Button>
       )}
     </div>
   );
@@ -197,6 +213,8 @@ const useStyles = makeStyles({
      85% of the column, so a long message is not squeezed. */
   userRow: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: tokens.spacingHorizontalXS },
   userBubble: {
+    '--fontSizeBase300': '16px',
+    '--lineHeightBase300': '24px',
     maxWidth: '85%',
     minWidth: 0,
     boxSizing: 'border-box',
@@ -205,6 +223,8 @@ const useStyles = makeStyles({
     // The lilac wash is .pnx-you's (fluid-surfaces.css).
     backgroundColor: tokens.colorNeutralBackground1,
   },
+  editBox: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, width: '100%' },
+  editActions: { display: 'flex', justifyContent: 'flex-end', gap: tokens.spacingHorizontalXS },
   userText: { display: 'block', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: tokens.colorNeutralForeground1 },
   // Who said what, for a screen reader: there are no visible names any more.
   speaker: {
@@ -253,7 +273,7 @@ const useStyles = makeStyles({
     minHeight: '140px',
     gap: tokens.spacingVerticalM,
     padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalL} ${tokens.spacingVerticalL}`,
-    borderRadius: '18px',
+    borderRadius: '16px',
     border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
     backgroundColor: tokens.colorNeutralBackground1,
     boxShadow: tokens.shadow8,
@@ -302,6 +322,7 @@ const useStyles = makeStyles({
   whyRow: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS, marginTop: tokens.spacingVerticalXS },
   /* The chevron is half a button: it belongs to Copy, it isn't a peer of it. */
   copyMore: { minWidth: '20px', width: '20px', paddingLeft: 0, paddingRight: 0, '& svg': { width: '12px', height: '12px' } },
+  versions: { display: 'inline-flex', alignItems: 'center', gap: '2px', color: tokens.colorNeutralForeground3 },
   turnFooter: {
     display: 'flex',
     alignItems: 'center',
@@ -384,6 +405,7 @@ export function ChatView({
   onSend,
   onCancel,
   onRetry,
+  onBranch,
   onRetryFocused,
   onOpenSearch,
   onOpenMemory,
@@ -411,7 +433,9 @@ export function ChatView({
   conversationTitle: string;
   onSend: (text: string, assetIds?: string[]) => Promise<void>;
   onCancel: (turnId: string) => Promise<unknown>;
-  onRetry: (turnId: string) => Promise<unknown>;
+  onRetry: (turnId: string, editedText?: string) => Promise<unknown>;
+  /** Editing an older message. Without it only the newest can be edited. */
+  onBranch?: (turnId: string, text: string) => Promise<unknown>;
   /* Same question again, held to what was asked. Optional: without it the
      drift notice still shows but offers no focused retry. */
   onRetryFocused?: (turnId: string) => Promise<unknown>;
@@ -450,6 +474,9 @@ export function ChatView({
   const frameRef = useRef<HTMLDivElement>(null);
   const frameWidth = useElementWidth(frameRef);
   const narrow = frameWidth < 640;
+  /* A floating panel under this would leave a strip of the chat too thin to
+     read, with words cut mid-way, so it takes the whole width instead. */
+  const overlayWidth = frameWidth < 900 ? '100%' : '560px';
   const [draft, setDraft] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const paletteId = useId();
@@ -504,20 +531,24 @@ export function ChatView({
      are listed straight away instead of only after a reload. */
   const [sentFiles, setSentFiles] = useState<{ id: string; name: string; kind: string }[]>([]);
 
-  /* Files attached in one conversation must not ride along into the next.
-     They were uploaded against the one they were chosen in, and nothing was
-     sent with them, so the server copy is removed too — deleteAsset is a
-     no-op for anything a turn already references. */
+  /* Files attached in one conversation must not ride along into the next, and
+     must still be there on coming back, like the typed draft. */
   const attachmentsRef = useRef(attachments);
   attachmentsRef.current = attachments;
   /* The chat on screen now, for work that finishes later (an upload). An
-     upload that lands after a switch belongs to the chat it was chosen in:
-     its chip is gone and nothing will ever send or delete it. */
+     upload that lands after a switch updates the chat it was chosen in. */
   const openIdRef = useRef(state.id);
   openIdRef.current = state.id;
+  const mounted = useRef(true);
   useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  useEffect(() => {
+    const id = state.id;
+    setAttachments((id && unsentFiles.get<PendingAttachment>(id)) || []);
     return () => {
-      for (const a of attachmentsRef.current) if (a.id) api.deleteAsset(a.id).catch(() => undefined);
+      if (id) unsentFiles.keep(id, attachmentsRef.current);
       setAttachments([]);
       setSentFiles([]);
       setComposerError(null);
@@ -528,26 +559,29 @@ export function ChatView({
     if (!state.id) return;
     const chosenIn = state.id;
     setComposerError(null);
-    for (const file of files) {
-      const localId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      setAttachments((list) => [...list, { localId, id: null, name: file.name, status: 'uploading' }]);
+    // All the chips first: added one by one, the second file of a drop could
+    // land in whatever chat was opened while the first was uploading.
+    const chips = files.map((file) => ({
+      file, localId: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    }));
+    setAttachments((list) => [
+      ...list,
+      ...chips.map(({ file, localId }) => ({ localId, id: null, name: file.name, status: 'uploading' as const })),
+    ]);
+    const here = () => mounted.current && openIdRef.current === chosenIn;
+    const settle = (localId: string, change: Partial<PendingAttachment>) => {
+      const apply = (list: PendingAttachment[]) => list.map((a) => (a.localId === localId ? { ...a, ...change } : a));
+      if (here()) setAttachments(apply);
+      else unsentFiles.keep(chosenIn, apply(unsentFiles.get<PendingAttachment>(chosenIn) ?? []));
+    };
+    for (const { file, localId } of chips) {
       try {
         const asset = await api.upload(file, chosenIn);
-        if (openIdRef.current !== chosenIn) {
-          // Switched away mid-upload: nothing will send this, so don't keep it.
-          api.deleteAsset(asset.id).catch(() => undefined);
-          continue;
-        }
-        setAttachments((list) =>
-          list.map((a) =>
-            a.localId === localId ? { ...a, id: asset.id, name: asset.original_name ?? file.name, status: 'ready' } : a,
-          ),
-        );
+        settle(localId, { id: asset.id, name: asset.original_name ?? file.name, status: 'ready' });
       } catch (e) {
-        if (openIdRef.current !== chosenIn) continue;   // that chat's problem, not this one's
         const message = errorText(e, 'Upload failed.');
-        setAttachments((list) => list.map((a) => (a.localId === localId ? { ...a, status: 'failed', error: message } : a)));
-        setComposerError(`${file.name}: ${message}`);
+        settle(localId, { status: 'failed', error: message });
+        if (here()) setComposerError(`${file.name}: ${message}`);
       }
     }
   };
@@ -611,6 +645,30 @@ export function ChatView({
      reply, Stop cancelled the queued message and the reply carried on. */
   const inFlight = state.turns.filter((t) => !TERMINAL.includes(t.status));
   const runningTurn = inFlight[inFlight.length - 1];
+  const stopReply = () => {
+    // A follow-up still waiting its turn is the person's own words, so
+    // stopping puts them back in the box instead of losing them.
+    const waiting = inFlight.slice(1).filter((t) => t.status === 'queued').map((t) => t.userText).filter(Boolean);
+    if (waiting.length) setDraft((d) => [...waiting, d.trim()].filter(Boolean).join('\n\n'));
+    for (const t of inFlight) onCancel(t.id).catch(() => undefined);
+  };
+  /* Escape stops the reply after a click on the chat too, not only from the
+     message box (which handles its own). Elsewhere, a panel or a field, Escape
+     keeps its own meaning. */
+  useEffect(() => {
+    if (!runningTurn) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const at = e.target as Node;
+      if (at !== document.body && !transcriptRef.current?.contains(at)) return;
+      if ((at as Element).closest?.('input, textarea')) return;
+      if (document.querySelector('.fui-MenuPopover, [role="dialog"][aria-modal="true"]')) return;
+      e.preventDefault();
+      stopReply();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  });
 
   /* Every file the conversation has touched, for the Context panel — the
      turn's own list is filled from asset.ready events and from history. */
@@ -728,6 +786,11 @@ export function ChatView({
   /* A retry is a new turn that names the failed one; the failed one stays
      failed for the record. Offering Retry on it again only made duplicates. */
   const retried = useMemo(() => new Set(state.turns.map((t) => t.retryOf).filter(Boolean) as string[]), [state.turns]);
+  const [pickedVersion, setPickedVersion] = useState<Record<string, { id: string; of: number }>>({});
+  const { hidden: otherVersions, versions } = useMemo(
+    () => retryVersions(state.turns, pickedVersion),
+    [state.turns, pickedVersion],
+  );
   const retryableFailed = state.turns.filter(
     (t) => t.status === 'failed' && t.error?.retryable !== false && !retried.has(t.id),
   );
@@ -857,11 +920,18 @@ export function ChatView({
      its end and follows, as before. Not kept for incognito chats. */
   const readingAt = useRef(new Map<string, number>());
   const restoreTo = useRef<number | null>(null);
+  const lastTop = useRef(0);
   const onTranscriptScroll = () => {
     const el = transcriptRef.current;
     if (!el) return;
     setQuoteAt(null);      // its anchor moved with the text
-    followEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    const gap = el.scrollHeight - el.scrollTop - el.clientHeight;
+    const movedUp = el.scrollTop < lastTop.current;
+    lastTop.current = el.scrollTop;
+    // Any scroll up is someone reading, however small: within the old 80px
+    // allowance the next words pulled them straight back down. Coming back
+    // down near the end follows again.
+    followEnd.current = gap <= 1 || (!movedUp && gap < 80);
     setAwayFromEnd(!followEnd.current);
     if (state.id && !state.incognito && restoreTo.current === null && state.turns.length > 0) {
       if (followEnd.current) readingAt.current.delete(state.id);
@@ -931,7 +1001,9 @@ export function ChatView({
   // plus an optional filter fragment with no space yet. Typing a space (or
   // anything past the trigger) reads as "the user is writing a real
   // message that happens to start with /", so it closes.
-  const paletteOpen = /^\/[^\s]*$/.test(draft);
+  // Escape closes the menu and leaves what was typed; typing more reopens it.
+  const [paletteDismissed, setPaletteDismissed] = useState<string | null>(null);
+  const paletteOpen = /^\/[^\s]*$/.test(draft) && draft !== paletteDismissed;
   const paletteFilter = paletteOpen ? draft.slice(1) : '';
 
   /* A question from the artifact panel (Try fixing, Edit or Explain on a
@@ -1139,13 +1211,21 @@ export function ChatView({
     focusComposer();
   };
 
-  /* Your newest message back in the composer, to change and ask again. The
-     exchange it started stays: a finished turn is a permanent record (CRS
-     §5.2.3), the same reason regenerate makes a new turn. A draft already
-     being typed is kept, under the words brought back. */
-  const editLast = (text: string) => {
-    setDraft((d) => (d.trim() ? `${text}\n\n${d}` : text));
-    focusComposer();
+  /* Your newest message, changed where it stands. Sending makes a new version
+     of the exchange; the arrows under the reply go back to the old one, since a
+     finished turn is a permanent record (CRS §5.2.3). */
+  const [editing, setEditing] = useState<{ id: string; text: string; older?: boolean } | null>(null);
+  const saveEdit = async () => {
+    const text = editing?.text.trim();
+    if (!editing || !text) return;
+    const { id, older } = editing;
+    setEditing(null);
+    try {
+      await (older && onBranch ? onBranch(id, text) : onRetry(id, text));
+    } catch (e) {
+      setEditing({ id, text, older });
+      setComposerError(`Couldn't send the edit. ${errorText(e, 'Try again.')}`);
+    }
   };
 
   /* Select words in a reply and a small "Ask about this" appears above them.
@@ -1196,7 +1276,6 @@ export function ChatView({
       <div
         className={mergeClasses('pnx-composer', styles.composer, isHome && styles.composerHome)}
         data-dropping={dropping || undefined}
-        {...dropProps}
       >
         {paletteOpen && (
           <CommandPalette
@@ -1252,9 +1331,14 @@ export function ChatView({
           aria-activedescendant={paletteOpen && activeCommand ? `${paletteId}-${activeCommand.id}` : undefined}
           onChange={(_, data) => setDraft(data.value)}
           onPaste={(e) => {
-            // Pasted text stays text; only a paste that is files becomes chips.
+            // Pasted files become chips, and so does a very long text, unless
+            // files can't be attached here: then the text stays in the box.
             const files = Array.from(e.clipboardData?.files ?? []);
-            if (!files.length) return;
+            if (!files.length) {
+              const long = attachBlocked ? null : pastedAsFile(e.clipboardData?.getData?.('text/plain') ?? '');
+              if (!long) return;
+              files.push(long);
+            }
             e.preventDefault();
             takeFiles(files);
           }}
@@ -1281,9 +1365,14 @@ export function ChatView({
               }
               if (e.key === 'Escape') {
                 e.preventDefault();
-                setDraft('');
+                setPaletteDismissed(draft);
                 return;
               }
+            }
+            if (e.key === 'Escape' && runningTurn) {
+              e.preventDefault();
+              stopReply();
+              return;
             }
             if (wantsRecall(e, draft)) {
               const last = lastPrompt(state.turns.map((t) => t.userText));
@@ -1315,9 +1404,7 @@ export function ChatView({
           onAttach={attach}
           attachDisabledReason={attachBlocked}
           running={!!runningTurn}
-          onStop={() => {
-            for (const t of inFlight) onCancel(t.id).catch(() => undefined);
-          }}
+          onStop={stopReply}
           onInsert={insertLeadIn}
           onOpenToolSettings={onOpenToolSettings}
           size={isHome ? 'large' : 'medium'}
@@ -1329,7 +1416,7 @@ export function ChatView({
           extras={
             <>
               <PrivacyBadge compact />
-              <ModelPicker onManage={onManageModels} />
+              <ModelPicker onManage={onManageModels} withEffort />
             </>
           }
         />
@@ -1367,6 +1454,10 @@ export function ChatView({
       onRename={state.id ? onRenameConversation : undefined}
       onStartIncognito={onStartIncognito}
       onDelete={state.id ? onDeleteConversation : undefined}
+      onExport={() => saveArtifact(
+        conversationTitle, 'markdown', null,
+        chatAsMarkdown(conversationTitle, state.turns.filter((t) => !otherVersions.has(t.id))),
+      )}
       railCollapsed={railCollapsed}
       onExpandRail={onExpandRail}
     />
@@ -1374,7 +1465,7 @@ export function ChatView({
 
   const body =
     isHome ? (
-      <div className={styles.root}>
+      <div className={styles.root} {...dropProps}>
         {topBar}
         {notice}
         <ChatHome
@@ -1388,7 +1479,7 @@ export function ChatView({
         />
       </div>
     ) : (
-      <div className={styles.root}>
+      <div className={styles.root} {...dropProps}>
         {topBar}
         {notice}
         <FindBar scroller={transcriptRef} />
@@ -1408,20 +1499,52 @@ export function ChatView({
           )}
           <FinishAnnouncer turns={state.turns} scope={state.id ?? ''} />
           <WebSourcesContext.Provider value={sourceMap}>
-          {state.turns.map((t, i) => (
+          {state.turns.map((t, i) => otherVersions.has(t.id) ? null : (
             <div key={t.id} className={mergeClasses('pnx-turn', styles.turn)}>
+              {editing?.id === t.id ? (
+                <div className={styles.editBox}>
+                  <Textarea
+                    aria-label="Edit your message"
+                    autoFocus
+                    rows={3}
+                    resize="vertical"
+                    value={editing.text}
+                    onChange={(_, d) => setEditing({ ...editing, text: d.value })}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setEditing(null);
+                      } else if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                        e.preventDefault();
+                        void saveEdit();
+                      }
+                    }}
+                  />
+                  <div className={styles.editActions}>
+                    <Button size="small" appearance="subtle" onClick={() => setEditing(null)}>Cancel</Button>
+                    <Button size="small" appearance="primary" disabled={!editing.text.trim() || !!runningTurn} onClick={() => void saveEdit()}>
+                      {editing.older ? 'Send in a new chat' : 'Send'}
+                    </Button>
+                  </div>
+                </div>
+              ) : (
               <div className={mergeClasses('pnx-user-row', styles.userRow)}>
-                {i === state.turns.length - 1 && !runningTurn && t.userText.trim() && (
-                  <Tooltip content="Edit and ask again" relationship="label">
-                    <Button
-                      className="pnx-edit-last"
-                      size="small"
-                      appearance="subtle"
-                      icon={<EditRegular />}
-                      onClick={() => editLast(t.userText)}
-                    />
-                  </Tooltip>
-                )}
+                {(() => {
+                  const latest = i === state.turns.length - 1 || !!versions.get(t.id)?.ids.includes(state.turns[state.turns.length - 1].id);
+                  if (runningTurn || !t.userText.trim() || (!latest && (!onBranch || state.incognito))) return null;
+                  return (
+                    <Tooltip content={latest ? 'Edit and ask again' : 'Edit in a new chat'} relationship="label">
+                      <Button
+                        className="pnx-edit-last"
+                        size="small"
+                        appearance="subtle"
+                        icon={<EditRegular />}
+                        onClick={() => setEditing({ id: t.id, text: t.userText, older: !latest })}
+                      />
+                    </Tooltip>
+                  );
+                })()}
                 <div data-jump="prompt" className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
                   <span className={styles.speaker}>You:</span>
                   <Body1 className={styles.userText} dir="auto">
@@ -1429,6 +1552,7 @@ export function ChatView({
                   </Body1>
                 </div>
               </div>
+              )}
 
               {/* Queued turns get the row too: a follow-up sent while a reply
                   is still running used to show nothing under it, so waiting
@@ -1567,6 +1691,12 @@ export function ChatView({
                           since={t.createdAt}
                           waitingAhead={t.waitingAhead}
                           behindReply={waitsForReplyAbove(state.turns, i)}
+                          onEdit={() => {
+                            // Back into the box, after anything already typed there.
+                            setDraft((d) => [d.trim(), t.userText].filter(Boolean).join('\n\n'));
+                            onCancel(t.id).catch(() => undefined);
+                          }}
+                          onRemove={() => { onCancel(t.id).catch(() => undefined); }}
                         />
                       )
                     ))
@@ -1607,6 +1737,15 @@ export function ChatView({
                     return (
                       <MessageBar key={`${n.code}-${i}`} intent="info" layout="multiline" className={styles.notice}>
                         <MessageBarBody>{n.message}</MessageBarBody>
+                        {/* Only on the newest reply: continuing an older one
+                            would add the rest after a different question. */}
+                        {n.code === 'reply_cut_off' && !runningTurn && t.id === state.turns[state.turns.length - 1]?.id && (
+                          <MessageBarActions>
+                            <Button size="small" onClick={() => askFromArtifact('Continue exactly from where you stopped.')}>
+                              Continue
+                            </Button>
+                          </MessageBarActions>
+                        )}
                       </MessageBar>
                     );
                   })}
@@ -1671,6 +1810,21 @@ export function ChatView({
                   )}
 
                   <div className={mergeClasses('pnx-turn-footer', styles.turnFooter)}>
+                    {(() => {
+                      const v = versions.get(t.id);
+                      if (!v) return null;
+                      const go = (to: number) =>
+                        setPickedVersion((p) => ({ ...p, [v.key]: { id: v.ids[to], of: v.ids.length } }));
+                      return (
+                        <span className={styles.versions}>
+                          <Button size="small" appearance="subtle" icon={<ChevronLeftRegular />} aria-label="Previous version"
+                            disabled={v.index === 0} onClick={() => go(v.index - 1)} />
+                          <Caption1 aria-label={`Version ${v.index + 1} of ${v.ids.length}`}>{v.index + 1} / {v.ids.length}</Caption1>
+                          <Button size="small" appearance="subtle" icon={<ChevronRightRegular />} aria-label="Next version"
+                            disabled={v.index === v.ids.length - 1} onClick={() => go(v.index + 1)} />
+                        </span>
+                      );
+                    })()}
                     {copyFailed === t.id && (
                       <Caption1 role="status">Couldn't copy — select the text and copy it instead.</Caption1>
                     )}
@@ -1860,7 +2014,7 @@ export function ChatView({
       {artifactId && !isHome && (
         <div
           className={contextOverlay ? styles.panelOverlay : undefined}
-          style={contextOverlay ? { zIndex: 22, width: 'min(560px, 100%)' } : { display: 'contents' }}
+          style={contextOverlay ? { zIndex: 22, width: overlayWidth } : { display: 'contents' }}
         >
           <ArtifactPanel
             id={artifactId}
@@ -1880,7 +2034,7 @@ export function ChatView({
       {dockedFile && !artifactId && !isHome && (
         <div
           className={contextOverlay ? styles.panelOverlay : undefined}
-          style={contextOverlay ? { zIndex: 22, width: 'min(560px, 100%)' } : { display: 'contents' }}
+          style={contextOverlay ? { zIndex: 22, width: overlayWidth } : { display: 'contents' }}
         >
           <FilePreviewDialog
             target={dockedFile}
