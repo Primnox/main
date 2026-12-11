@@ -512,6 +512,12 @@ def _indexed_assets(asset_ids: set[str]) -> set[str]:
         return set()
 
 
+def _memory_off(conversation_id: str) -> bool:
+    from ..chat import turns as chat_turns
+
+    return chat_turns.memory_is_off(conversation_id)
+
+
 def _retrieve(conversation_id: str, user_text: str,
               graph_budget: int | None = None,
               turn_id: str | None = None) -> list[tuple[str, str]]:
@@ -567,7 +573,7 @@ def _retrieve(conversation_id: str, user_text: str,
     # applies to questions that happen to mention it.
     # An incognito chat neither reads nor writes memory (as in Claude): it starts
     # from a blank slate and leaves nothing behind.
-    if "user_memory" in decision.domains and not ephemeral.is_incognito(conversation_id):
+    if "user_memory" in decision.domains and not _memory_off(conversation_id):
         try:
             from ..memory import service as memory
 

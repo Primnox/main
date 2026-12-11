@@ -460,6 +460,11 @@ def _remember(args: dict, ctx: ToolContext) -> dict:
         return {"status": "error", "summary": "incognito",
                 "output": "This is an incognito chat — nothing here is saved, "
                           "including memories."}
+    from ..chat import turns as chat_turns
+    if chat_turns.memory_is_off(ctx.conversation_id):
+        return {"status": "error", "summary": "memory off",
+                "output": "Memory is off for this chat, so nothing from it is saved "
+                          "to memory."}
 
     # `asked_by_user` decides whether the Memory tab shows "you said" or
     # "inferred", and a small model gets it wrong in both directions — it

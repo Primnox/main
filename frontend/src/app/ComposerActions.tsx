@@ -105,6 +105,8 @@ export function ComposerActions({
   onStop,
   onInsert,
   onOpenToolSettings,
+  memoryOff,
+  onToggleMemory,
   extras,
   size = 'medium',
   compact = false,
@@ -119,6 +121,10 @@ export function ComposerActions({
   /** Writes a lead-in into the composer. */
   onInsert: (text: string) => void;
   onOpenToolSettings?: () => void;
+  /** This chat is started with memory off. Shown in the menu; only switchable
+      (onToggleMemory) while the chat has no messages. */
+  memoryOff?: boolean;
+  onToggleMemory?: () => void;
   /** Status controls shown beside Send (privacy, model). */
   extras?: React.ReactNode;
   size?: 'medium' | 'large';
@@ -208,6 +214,19 @@ export function ComposerActions({
                 </MenuGroup>
               </div>
             ))}
+            {(memoryOff || onToggleMemory) && (
+              <>
+                {groups.length > 0 && <MenuDivider />}
+                <MenuItem
+                  icon={<BrainCircuit20Regular />}
+                  disabled={!onToggleMemory}
+                  onClick={onToggleMemory}
+                  secondaryContent={memoryOff ? 'Off for this chat' : 'On'}
+                >
+                  Memory
+                </MenuItem>
+              </>
+            )}
             {onOpenToolSettings && (
               <>
                 <MenuDivider />

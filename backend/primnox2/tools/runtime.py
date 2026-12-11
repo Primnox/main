@@ -404,6 +404,17 @@ def system_prompt(*, incognito: bool = False,
             + (f"\n\nFrom this project's start-up hooks:\n{started}" if started else ""))
 
 
+MEMORY_TOOLS = frozenset({"remember", "forget_memory"})
+
+
+def _memory_tools_if_off(conversation_id: "str | None") -> "frozenset[str] | None":
+    """The memory tools are not offered in a chat that has memory turned off:
+    offered anyway they only refuse, and a small model retries them."""
+    from ..chat import turns as chat_turns
+
+    return MEMORY_TOOLS if chat_turns.memory_is_off(conversation_id) else None
+
+
 def _system_prompt(*, incognito: bool = False,
                    conversation_id: "str | None" = None,
                    request: "str | None" = None,
@@ -495,7 +506,7 @@ def _system_prompt(*, incognito: bool = False,
         "downloadable file. Do not tell them a filesystem path; just name the file.\n\n"
         "Available tools:\n" + describe_for_prompt(
             exclude_persistent=incognito, focus=focus,
-            only=only)
+            only=only, exclude=_memory_tools_if_off(conversation_id))
     )
 
     # The desktop tools get a shape as well as a description, and only they do.

@@ -647,6 +647,7 @@ async def create_conversation(request: Request) -> dict:
         return turns.create_conversation(
             title=body.get("title", "New Chat"),
             incognito=bool(body.get("incognito", False)),
+            memory_off=bool(body.get("memory_off", False)),
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -668,6 +669,8 @@ async def update_conversation(conversation_id: str, request: Request) -> dict:
             result.update(turns.move_conversation(conversation_id, body["folder_id"] or None))
         if "archived" in body:
             result.update(turns.archive_conversation(conversation_id, bool(body["archived"])))
+        if "memory_off" in body:
+            result.update(turns.set_memory_off(conversation_id, bool(body["memory_off"])))
     except KeyError:
         raise HTTPException(status_code=404, detail="no such conversation or folder")
     except ValueError as exc:
@@ -788,7 +791,8 @@ async def history(conversation_id: str) -> dict:
                                  "language": a["language"], "version": a["turn_version"],
                                  "current_version": a["current_version"]} for a in made]
     return {"turns": rows, "head": bus.head(),
-            "incognito": turns.is_incognito(conversation_id)}
+            "incognito": turns.is_incognito(conversation_id),
+            "memory_off": turns.memory_is_off(conversation_id)}
 
 
 @app.get("/conversations/{conversation_id}/established")

@@ -71,7 +71,7 @@ export function useChat() {
       if (mine === openSeq.current) setOpenError({ id, message: friendlyError(e) });
       throw e;
     }
-    const { turns, head, incognito, gone } = history;
+    const { turns, head, incognito, gone, memory_off: memoryOff } = history;
     if (mine !== openSeq.current) return;          // a later open won
     setOpenError(null);
     setState((s) => ({
@@ -81,6 +81,7 @@ export function useChat() {
       cursor: Math.max(s.cursor, head),
       incognito: !!incognito,
       gone: !!gone,
+      memoryOff: !!memoryOff && !incognito,
     }));
     socketRef.current?.resubscribe([id]);
   }, []);
@@ -112,7 +113,7 @@ export function useChat() {
       }
       setOpenError(null);
       await refreshList();
-      setState((s) => ({ ...s, id: c.id, turns: [], incognito, gone: false }));
+      setState((s) => ({ ...s, id: c.id, turns: [], incognito, gone: false, memoryOff: false }));
       socketRef.current?.resubscribe([c.id]);
       return c.id as string;
     },
@@ -131,6 +132,14 @@ export function useChat() {
     },
     [refreshList],
   );
+
+  /* Before the first message only: the backend refuses once the chat has one. */
+  const setMemoryOff = useCallback(async (off: boolean) => {
+    const id = stateRef.current.id;
+    if (!id) return;
+    await api.updateConversation(id, { memory_off: off });
+    setState((s) => (s.id === id ? { ...s, memoryOff: off } : s));
+  }, []);
 
   const cancelTurn = useCallback((turnId: string) => api.cancel(turnId), []);
   const retryTurn = useCallback((turnId: string, text?: string) => api.retry(turnId, text), []);
@@ -283,6 +292,7 @@ export function useChat() {
     openConversation,
     newChat,
     sendMessage,
+    setMemoryOff,
     cancelTurn,
     retryTurn,
     retryFocusedTurn,

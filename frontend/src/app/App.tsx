@@ -679,6 +679,7 @@ function Shell() {
                     newChat(true);
                   }}
                   onDeleteConversation={() => state.id && chat.deleteConversation(state.id).catch(() => undefined)}
+                  onSetMemoryOff={(off) => chat.setMemoryOff(off)}
                   /* Only when no rail is on screen: the icon rail carries its
                      own Show sidebar button, and the top bar repeated it. */
                   railCollapsed={railHidden}

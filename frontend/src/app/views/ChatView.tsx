@@ -432,6 +432,7 @@ export function ChatView({
   railCollapsed,
   onExpandRail,
   onOpenToolSettings,
+  onSetMemoryOff,
   contextOverlay = false,
   onOpenDocument,
   onOpenLesson,
@@ -464,6 +465,8 @@ export function ChatView({
   railCollapsed: boolean;
   onExpandRail: () => void;
   onOpenToolSettings: () => void;
+  /** Turn memory off (or back on) for this chat; only offered before its first message. */
+  onSetMemoryOff?: (off: boolean) => Promise<void>;
   /** Float the context panel over the transcript rather than beside it. */
   contextOverlay?: boolean;
   /** Open a document in Notes. */
@@ -1429,6 +1432,14 @@ export function ChatView({
           onStop={stopReply}
           onInsert={insertLeadIn}
           onOpenToolSettings={onOpenToolSettings}
+          memoryOff={!!state.memoryOff}
+          onToggleMemory={
+            state.id && !state.incognito && state.turns.length === 0
+              ? () => {
+                  onSetMemoryOff?.(!state.memoryOff).catch(() => undefined);
+                }
+              : undefined
+          }
           size={isHome ? 'large' : 'medium'}
           compact
           /* Privacy and model sit inside the composer on both screens. In a

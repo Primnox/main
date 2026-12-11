@@ -149,7 +149,8 @@ def _clean_title(title) -> str:
     return " ".join(title.split())[:USER_TITLE_MAX]
 
 
-def create_conversation(title: str = "New Chat", incognito: bool = False) -> dict:
+def create_conversation(title: str = "New Chat", incognito: bool = False,
+                        memory_off: bool = False) -> dict:
     """CRS §11.2.1 — an incognito conversation writes no row, here or anywhere.
 
     Everything downstream decides by asking whether the *id* is incognito
@@ -166,7 +167,43 @@ def create_conversation(title: str = "New Chat", incognito: bool = False) -> dic
             "INSERT INTO conversations (id,title,incognito,created_at,updated_at) VALUES (?,?,?,?,?)",
             (cid, title, 0, ts, ts),
         )
-    return {"id": cid, "title": title, "incognito": False, "created_at": ts, "updated_at": ts}
+        if memory_off:
+            c.execute("INSERT OR IGNORE INTO conversation_memory_off (conversation_id) VALUES (?)", (cid,))
+    return {"id": cid, "title": title, "incognito": False, "memory_off": bool(memory_off),
+            "created_at": ts, "updated_at": ts}
+
+
+def memory_is_off(conversation_id: str | None) -> bool:
+    """True when this chat must neither read nor write memory: incognito, or
+    started with memory turned off."""
+    if not conversation_id:
+        return False
+    if ephemeral.is_incognito(conversation_id):
+        return True
+    row = db.connect().execute(
+        "SELECT 1 FROM conversation_memory_off WHERE conversation_id = ?", (conversation_id,)).fetchone()
+    return row is not None
+
+
+def set_memory_off(conversation_id: str, off: bool) -> dict:
+    """Choose, before the first message, whether this chat uses memory.
+
+    Fixed once the chat has a message: what a chat did with memory must not
+    change underneath it, and a switch that could be flipped mid-chat would
+    leave earlier replies shaped by memory the chat now claims not to use.
+    """
+    if ephemeral.is_incognito(conversation_id):
+        raise ValueError("an incognito chat never uses memory")
+    with db.tx() as c:
+        if c.execute("SELECT 1 FROM conversations WHERE id = ?", (conversation_id,)).fetchone() is None:
+            raise KeyError(conversation_id)
+        if c.execute("SELECT 1 FROM turns WHERE conversation_id = ? LIMIT 1", (conversation_id,)).fetchone():
+            raise ValueError("memory can only be changed before the first message")
+        if off:
+            c.execute("INSERT OR IGNORE INTO conversation_memory_off (conversation_id) VALUES (?)", (conversation_id,))
+        else:
+            c.execute("DELETE FROM conversation_memory_off WHERE conversation_id = ?", (conversation_id,))
+    return {"id": conversation_id, "memory_off": bool(off)}
 
 
 def is_incognito(conversation_id: str | None) -> bool:
@@ -240,7 +277,8 @@ def search_conversations(q: str, limit: int = 20) -> list[dict]:
 
 def list_conversations(limit: int = 100, archived: bool = False) -> list[dict]:
     rows = db.connect().execute(
-        "SELECT c.*, (SELECT COUNT(*) FROM turns t WHERE t.conversation_id = c.id) AS turn_count"
+        "SELECT c.*, (SELECT COUNT(*) FROM turns t WHERE t.conversation_id = c.id) AS turn_count,"
+        "       EXISTS(SELECT 1 FROM conversation_memory_off m WHERE m.conversation_id = c.id) AS memory_off"
         "  FROM conversations c"
         f" WHERE c.archived_at IS {'NOT NULL' if archived else 'NULL'}"
         # `c.id DESC` is the tiebreak, and it is not cosmetic: two conversations
@@ -414,6 +452,7 @@ def delete_conversation(conversation_id: str) -> dict:
         cur = c.execute("DELETE FROM conversations WHERE id = ?", (conversation_id,))
         if cur.rowcount == 0:
             raise KeyError(conversation_id)
+        c.execute("DELETE FROM conversation_memory_off WHERE conversation_id = ?", (conversation_id,))
     return {"id": conversation_id, "deleted": True}
 
 

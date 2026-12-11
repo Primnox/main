@@ -1067,7 +1067,7 @@ export const api = {
     }).then(json),
   /** Rename, pin, file or archive — all one row, so all one call. */
   updateConversation: (id: string, patch: {
-    title?: string; pinned?: boolean; folder_id?: string | null; archived?: boolean;
+    title?: string; pinned?: boolean; folder_id?: string | null; archived?: boolean; memory_off?: boolean;
   }) => fetch(`${API}/conversations/${id}`, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(patch),
