@@ -55,4 +55,5 @@ organization retention settings, image resizing and token costs (Primnox reads i
 - The report suggests a ~32px new-chat greeting; Primnox uses 50px by the user's own choice.
 - `tests/hunt2.test.tsx` (h02) and one or two others fail only in full-suite runs under load; each passes alone.
 - Backend: `test_code_race.py` and `test_sandbox_bubblewrap.py` do not collect on Windows;
-  `test_context_used.py` and `test_v2_scenarios.py::test_27` fail on the base commit as well.
+  `test_context_used.py` and `test_v2_scenarios.py::test_27` (context budget, compaction) fail with or without
+  the incognito change to `context/service.py`; not yet checked against the untouched base commit.
