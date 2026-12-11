@@ -449,7 +449,7 @@ export function RecentsPanel({
           <DialogBody>
             <DialogTitle>Delete {selected?.size} {selected?.size === 1 ? 'chat' : 'chats'}?</DialogTitle>
             <DialogContent className={styles.dialogText}>
-              Their messages are deleted permanently. Files they produced stay in the Library.
+              Their messages are deleted permanently. Files they produced stay in the Library, and anything remembered from them stays in Memory.
             </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setConfirmMany(false)}>
@@ -467,8 +467,8 @@ export function RecentsPanel({
           <DialogBody>
             <DialogTitle>Delete this chat?</DialogTitle>
             <DialogContent className={styles.dialogText}>
-              “{deleting?.title}” and its messages will be deleted permanently. Files it produced stay in the Library. To
-              hide it but keep it, archive it instead.
+              “{deleting?.title}” and its messages will be deleted permanently. Files it produced stay in the Library, and
+              anything Primnox remembered from it stays in Memory. To hide it but keep it, archive it instead.
             </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setDeleting(null)}>
