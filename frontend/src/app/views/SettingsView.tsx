@@ -28,6 +28,8 @@ import {
 } from '@fluentui/react-icons';
 import { DENSITIES, useDensity, type Density } from '../density';
 import { readEasyReading, setEasyReading } from '../easyReading';
+import { WellbeingSection } from '../settings/WellbeingSection';
+import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
 import { PrimnoxMark, useThemeMode, type ThemeMode, GooSpinner, ReadyChip, PALETTES, usePalette, BACKDROPS, useBackdrop, getPalette, primnoxTheme, type Backdrop } from '@primnox/ui';
 import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
 import { AccountTab } from '../settings/AccountTab';
@@ -267,6 +269,8 @@ export function SettingsView({
   const { backdrop, setBackdrop } = useBackdrop();
   const [density, setDensity] = useDensity();
   const [easyReading, setEasyReadingShown] = useState(readEasyReading);
+  const [serifReplies, setSerifRepliesShown] = useState(readSerifReplies);
+  const [reduceMotion, setReduceMotionShown] = useState(readReduceMotion);
   const rootRef = useRef<HTMLDivElement>(null);
   const narrow = useElementWidth(rootRef) < 720;
   const navRef = useRef<HTMLDivElement>(null);
@@ -521,6 +525,8 @@ export function SettingsView({
                   </div>
                 </>
               )}
+              <br />
+              <WellbeingSection />
             </>
           )}
 
@@ -613,6 +619,26 @@ export function SettingsView({
                   onChange={(_, d) => {
                     setEasyReading(d.checked);
                     setEasyReadingShown(d.checked);
+                  }}
+                />
+              </Section>
+              <Section title="Response font" lead="The typeface replies are set in. Code stays in its own font.">
+                <Switch
+                  checked={serifReplies}
+                  label="Use a serif font for replies"
+                  onChange={(_, d) => {
+                    setSerifReplies(d.checked);
+                    setSerifRepliesShown(d.checked);
+                  }}
+                />
+              </Section>
+              <Section title="Motion" lead="Primnox already follows your system's reduce-motion setting. This turns it on here too.">
+                <Switch
+                  checked={reduceMotion}
+                  label="Reduce motion"
+                  onChange={(_, d) => {
+                    setReduceMotion(d.checked);
+                    setReduceMotionShown(d.checked);
                   }}
                 />
               </Section>

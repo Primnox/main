@@ -1287,6 +1287,9 @@ export const api = {
     fetch(`${API}/artifacts/${encodeURIComponent(id)}/restore`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version }),
     }).then(json),
+  /** A copy of the current version as a new artifact in the same chat. */
+  duplicateArtifact: (id: string): Promise<ArtifactRow> =>
+    fetch(`${API}/artifacts/${encodeURIComponent(id)}/duplicate`, { method: 'POST' }).then(json),
   renameArtifact: (id: string, title: string): Promise<ArtifactRow> =>
     fetch(`${API}/artifacts/${encodeURIComponent(id)}`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title }),

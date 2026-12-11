@@ -316,6 +316,13 @@ export function RecentsPanel({
       {selected && (
         <div className={styles.selectBar} role="toolbar" aria-label="Selected chats">
           <Text className={styles.selectCount} aria-live="polite">{selected.size} selected</Text>
+          <Button
+            size="small"
+            appearance="subtle"
+            onClick={() => setSelected(selected.size === filtered.length ? new Set() : new Set(filtered.map((c) => c.id)))}
+          >
+            {selected.size === filtered.length && filtered.length > 0 ? 'Select none' : 'Select all'}
+          </Button>
           <Button size="small" appearance="subtle" icon={<DeleteRegular />} disabled={selected.size === 0} onClick={() => setConfirmMany(true)}>
             Delete
           </Button>

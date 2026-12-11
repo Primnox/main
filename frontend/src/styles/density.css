@@ -74,3 +74,24 @@ html[data-pnx-reading='easy'] :is(pre, code) {
     min-width: 40px;
   }
 }
+
+/* Replies in a serif face (app/displayPrefs.ts). Fluent's text styles read
+   --fontFamilyBase, so changing it here reaches every paragraph, list and
+   heading in a reply; code keeps --fontFamilyMonospace. */
+html[data-pnx-reply-font='serif'] [data-reply] {
+  --fontFamilyBase: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  font-family: var(--fontFamilyBase);
+}
+
+/* Reduce motion chosen inside Primnox (app/displayPrefs.ts): the same effect as
+   the system setting, for someone who has not set that. */
+html[data-pnx-motion='reduced'] *,
+html[data-pnx-motion='reduced'] *::before,
+html[data-pnx-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}

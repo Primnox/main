@@ -30,6 +30,10 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'Appearance', label: 'Background', words: 'backdrop black charcoal tinted dark surface' },
   { tab: 'Appearance', label: 'Density', words: 'compact spacious spacing padding' },
   { tab: 'Appearance', label: 'Easier reading', words: 'dyslexia dyslexic font legible letters spacing accessibility' },
+  { tab: 'Appearance', label: 'Response font', words: 'serif typeface georgia replies reading' },
+  { tab: 'Appearance', label: 'Motion', words: 'reduce motion animation vestibular accessibility' },
+  { tab: 'General', label: 'Break reminders', words: 'wellbeing rest time focus screen' },
+  { tab: 'General', label: 'Quiet hours', words: 'wellbeing night sleep schedule do not disturb' },
   // Models
   { tab: 'Models', label: 'OmniRoute', words: 'gateway router' },
   { tab: 'Models', label: 'Your providers', words: 'api key ollama openai anthropic local model add provider profile' },

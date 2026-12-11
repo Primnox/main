@@ -54,6 +54,7 @@ import { usePersistedDraft } from '../data/draftStore';
 import { extractOutline, hasStructure } from '@primnox/ui';
 import { scrollBehavior } from '../../lib/motionPrefs';
 import { useAutoGrow } from '../../lib/useAutoGrow';
+import { QuietNotice } from '../QuietNotice';
 import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPalette';
 import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
@@ -1211,9 +1212,12 @@ export function ChatView({
      of the exchange; the arrows under the reply go back to the old one, since a
      finished turn is a permanent record (CRS §5.2.3). */
   const [editing, setEditing] = useState<{ id: string; text: string; older?: boolean } | null>(null);
+  const savingEdit = useRef(false);
   const saveEdit = async () => {
     const text = editing?.text.trim();
-    if (!editing || !text) return;
+    // Enter pressed twice in one tick would otherwise send the edit twice.
+    if (!editing || !text || savingEdit.current) return;
+    savingEdit.current = true;
     const { id, older } = editing;
     setEditing(null);
     try {
@@ -1221,6 +1225,8 @@ export function ChatView({
     } catch (e) {
       setEditing({ id, text, older });
       setComposerError(`Couldn't send the edit. ${errorText(e, 'Try again.')}`);
+    } finally {
+      savingEdit.current = false;
     }
   };
 
@@ -1705,6 +1711,12 @@ export function ChatView({
                       )
                     ))
                   )}
+
+                  {/* A reply that is running but has shown nothing for two minutes. */}
+                  <QuietNotice
+                    live={!TERMINAL.includes(t.status) && t.status !== 'queued'}
+                    signature={`${t.status}|${t.assistantText.length}|${t.toolCalls.length}|${t.thinking?.length ?? 0}`}
+                  />
 
                   {(t.notices ?? []).map((n, i) => {
                     // Study, reached from the chat (backend study/chat_offers.py).

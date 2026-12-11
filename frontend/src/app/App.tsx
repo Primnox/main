@@ -27,6 +27,7 @@ import { RecentsPanel } from './RecentsPanel';
 import { CodeRailSlot } from './CodeRailSlot';
 import { ChatView } from './views/ChatView';
 import type { SettingsTab } from './views/SettingsView';
+import { WellbeingReminder } from './WellbeingReminder';
 
 /* Chat is what opens first; the other screens load when first visited, so the
    first paint does not wait for the code editor, settings and study screens. */
@@ -547,6 +548,7 @@ function Shell() {
 
   return (
     <div className={styles.frame}>
+      <WellbeingReminder />
       <FluentTitleBar
         center={activeView === 'study' && !settingsOpen ? studyTitle : undefined}
         trailing={

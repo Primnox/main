@@ -8,11 +8,13 @@ import './styles/fluid-surfaces.css'
 import './styles/density.css'
 import { applyDensity, readDensity } from './app/density'
 import { applyEasyReading, readEasyReading } from './app/easyReading'
+import { applyDisplayPrefs } from './app/displayPrefs'
 import { App } from './app/App'
 import { installRipple } from './app/ripple'
 
 applyDensity(readDensity())
 applyEasyReading(readEasyReading())
+applyDisplayPrefs()
 installRipple()
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(

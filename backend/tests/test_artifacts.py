@@ -525,3 +525,27 @@ class TestRoutes:
         client.delete(f"/artifacts/{art['id']}")
         kinds = [e["kind"] for e in events.events if e["kind"].startswith("artifact.")]
         assert kinds == ["artifact.created", "artifact.updated", "artifact.deleted"]
+
+
+class TestDuplicate:
+    def test_a_copy_starts_at_version_one_with_the_current_content(self, conv):
+        original = service.create(conv, "Plan", "markdown", "# v1")
+        service.update(original["id"], content="# v2")
+        copy = service.duplicate(original["id"])
+        assert copy["id"] != original["id"]
+        assert copy["title"] == "Copy of Plan"
+        assert copy["version"] == 1
+        assert service.get(copy["id"])["content"] == "# v2"
+        assert service.get(original["id"])["version"] == 2
+
+    def test_an_unknown_artifact_is_not_found(self):
+        with pytest.raises(KeyError):
+            service.duplicate("art_missing")
+
+    def test_the_route_returns_the_copy(self, conv):
+        from primnox2.app import app
+        original = service.create(conv, "Notes", "markdown", "hello")
+        r = TestClient(app).post(f"/artifacts/{original['id']}/duplicate",
+                                 headers={"Origin": "http://localhost:5273"})
+        assert r.status_code == 200, r.text
+        assert r.json()["title"] == "Copy of Notes"

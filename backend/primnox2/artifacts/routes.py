@@ -8,6 +8,7 @@ the message written for a person, which the front end's request helper shows.
     GET    /artifacts/{id}                         current version + history
     GET    /artifacts/{id}/versions/{n}            one version
     POST   /artifacts/{id}/restore  {"version"}    copy a version forward
+    POST   /artifacts/{id}/duplicate               a copy, as a new artifact
     PATCH  /artifacts/{id}          {"title"}      rename
     DELETE /artifacts/{id}
 """
@@ -65,6 +66,16 @@ def restore(artifact_id: str, body: RestoreBody) -> dict:
         return service.restore(artifact_id, body.version)
     except KeyError as exc:
         raise _missing(exc)
+
+
+@router.post("/artifacts/{artifact_id}/duplicate")
+def duplicate(artifact_id: str) -> dict:
+    try:
+        return service.duplicate(artifact_id)
+    except KeyError as exc:
+        raise _missing(exc)
+    except service.ArtifactError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.patch("/artifacts/{artifact_id}")

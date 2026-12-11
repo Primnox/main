@@ -25,6 +25,7 @@ import {
 } from '@fluentui/react-components';
 import {
   ArrowDownloadRegular,
+  CopyAddRegular,
   ArrowUndoRegular,
   BugRegular,
   CommentRegular,
@@ -367,6 +368,20 @@ export function ArtifactPanel({
     [latest],
   );
 
+  const duplicate = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const copy = await api.duplicateArtifact(id);
+      onChanged?.();
+      onSwitch?.(copy.id);
+    } catch (e) {
+      setError(errorText(e, 'Could not duplicate it.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const restore = async () => {
     if (!loaded) return;
     setBusy(true);
@@ -701,6 +716,10 @@ export function ArtifactPanel({
                         Print or save as PDF
                       </MenuItem>
                     )}
+                    <MenuDivider />
+                    <MenuItem icon={<CopyAddRegular />} disabled={busy} onClick={duplicate}>
+                      Duplicate
+                    </MenuItem>
                   </MenuList>
                 </MenuPopover>
               </Menu>

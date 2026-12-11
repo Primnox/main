@@ -284,6 +284,15 @@ def restore(artifact_id: str, version: int, *, turn_id: str | None = None) -> di
     return {**row, "version": new_version, "restored_from": int(version)}
 
 
+def duplicate(artifact_id: str) -> dict:
+    """A copy of the current version as a new artifact in the same chat: a backup
+    to keep while the original goes on being edited."""
+    art = get(artifact_id)
+    if art is None:
+        raise KeyError(f"no artifact {artifact_id}")
+    return create(art["conversation_id"], f"Copy of {art['title']}", art["kind"], art["content"],
+                  language=art.get("language"), summary="duplicated")
+
 def rename(artifact_id: str, title) -> dict:
     title = _clean_title(title)
     pending = []
