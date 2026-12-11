@@ -9,6 +9,9 @@ import type { TurnRecord } from '../context/bundle';
 import { toTurn } from '../lib/crs';
 import { ContextRail } from '../components/ContextRail';
 import { useRuntime } from './hooks';
+import { RunResults } from './RunResults';
+import { FilePanel } from './FilePanel';
+import type { RunFile } from '../sandbox/sandbox';
 
 const isDone = (s: string) => s === 'completed' || s === 'failed' || s === 'cancelled';
 
@@ -35,10 +38,15 @@ export function Chat({
   const [fixId, setFixId] = useState<string | null>(null);
   const [bulkRetrying, setBulkRetrying] = useState(false);
   const [railOpen, setRailOpen] = useState(true);
+  const [openFile, setOpenFile] = useState<RunFile | null>(null);
+  /* Turns seen running in this session run their code when they finish;
+     older ones wait for Make again, so opening a chat never bills a run. */
+  const liveTurns = useRef(new Set<string>());
   const endRef = useRef<HTMLDivElement>(null);
 
   const turns = useMemo(() => turnsOf(state, conversationId), [state, conversationId]);
   const open = turns.find((t) => !isDone(t.status));
+  if (open) liveTurns.current.add(open.id);
 
   const historyUpTo = (turnId?: string): TurnRecord[] => {
     const out: TurnRecord[] = [];
@@ -194,6 +202,18 @@ export function Chat({
                 {/* Retry reaches this component through the host above, not
                     through a prop — see the provider at the top of the file. */}
                 <TurnBlock turn={turn} />
+                {t.status === 'completed' && (
+                  <RunResults
+                    client={client}
+                    turnId={t.id}
+                    text={t.assistantText}
+                    autoRun={liveTurns.current.has(t.id)}
+                    onOpen={setOpenFile}
+                    onFix={(msg) => {
+                      if (!sending && !open) void send(msg, historyUpTo());
+                    }}
+                  />
+                )}
               </TrackRow>
             );
           })}
@@ -294,7 +314,8 @@ export function Chat({
 
     {/* Inline from 1280px up, where there is room for a third column. Below
         that the transcript needs the width more than the diagnostics do. */}
-    {railOpen && (
+    {openFile && <FilePanel file={openFile} onClose={() => setOpenFile(null)} />}
+    {railOpen && !openFile && (
       <div className="hidden xl:block shrink-0">
         <ContextRail
           turns={rendered}

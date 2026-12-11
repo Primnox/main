@@ -15,6 +15,8 @@ interface Config {
       locked-out tester can be recovered. Breaks zero-knowledge for opted-in
       accounts; removed at GA. */
   betaEscrow: boolean;
+  /** Sandbox gate (Lambda Function URL). Empty turns running code off. */
+  sandboxUrl: string;
 }
 
 const env = import.meta.env;
@@ -26,6 +28,7 @@ export const config: Config = {
   githubAppSlug: env.VITE_GITHUB_APP_SLUG ?? 'primnox-data',
   githubClientId: env.VITE_GITHUB_APP_CLIENT_ID ?? '',
   betaEscrow: env.VITE_BETA_ESCROW === '1',
+  sandboxUrl: env.VITE_SANDBOX_URL ?? '',
 };
 
 export const isConfigured = (): boolean =>

@@ -24,6 +24,7 @@ import { RuntimeStore } from './runtime/store';
 import { runTurn, type LocalTurnEvent, type RunTurnResult } from './runtime/turn';
 import type { Transport } from './runtime/transport';
 import { OfflineAwareTransport } from './runtime/offline';
+import { SANDBOX_PROMPT, loadResult, runCode, saveResult, type RunResult } from './sandbox/sandbox';
 import type { LocalStore } from './storage/idb';
 import type { SessionStore } from './auth/session';
 import { ProviderKeyStore, type Profile, type ProfileInput, type ProfilePatch } from './vault/keys';
@@ -48,6 +49,8 @@ export interface PrimnoxConfig {
   githubClientId?: string;
   /** BETA ONLY — escrow the passphrase with the server on vault creation. */
   betaEscrow?: boolean;
+  /** Sandbox gate URL. Empty means replies cannot run code. */
+  sandboxUrl?: string;
   systemPrompt: string;
 }
 
@@ -393,7 +396,7 @@ export class PrimnoxClient {
       {
         conversationId,
         userText,
-        context: { systemPrompt: this.deps.config.systemPrompt || DEFAULT_SYSTEM_PROMPT, history: opts.history ?? [] },
+        context: { systemPrompt: this.systemPrompt(), history: opts.history ?? [] },
         signal: ac.signal,
         onStart: (turnId) => this.aborts.set(turnId, ac),
       },
@@ -410,6 +413,33 @@ export class PrimnoxClient {
 
   newConversationId(): string {
     return newId('conv');
+  }
+
+  private systemPrompt(): string {
+    const base = this.deps.config.systemPrompt || DEFAULT_SYSTEM_PROMPT;
+    return this.sandboxEnabled ? `${base}
+
+${SANDBOX_PROMPT}` : base;
+  }
+
+  /** True when replies can run code (a sandbox gate is configured). */
+  get sandboxEnabled(): boolean {
+    return !!this.deps.config.sandboxUrl;
+  }
+
+  /** The result this browser already has for a run block, if any. */
+  cachedRun(turnId: string, index: number): Promise<RunResult | null> {
+    if (!this.dek) return Promise.resolve(null);
+    return loadResult(this.deps.store, this.dek, turnId, index);
+  }
+
+  /** Run a block in the sandbox and keep the result in this browser, sealed. */
+  async runBlock(turnId: string, index: number, code: string): Promise<RunResult> {
+    const url = this.deps.config.sandboxUrl;
+    if (!url) throw new Error('running code is not set up');
+    const result = await runCode({ url, accessToken: this.deps.auth.accessToken }, code);
+    await saveResult(this.deps.store, this.requireDek(), turnId, index, result).catch(() => undefined);
+    return result;
   }
 
   private requireDek(): CryptoKey {

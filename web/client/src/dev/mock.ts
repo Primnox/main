@@ -14,14 +14,34 @@ import { LocalStore } from '../storage/idb';
 import { ModelRouter } from '../model';
 import type { ModelRequest, Provider, ProviderId, StreamEvent } from '../model';
 
+/* "make a deck" exercises the sandbox end to end without a real model. */
+const MOCK_DECK_REPLY = [
+  'Here is a two-slide deck.',
+  '',
+  '```run-python',
+  'from pptx import Presentation',
+  'p = Presentation()',
+  's = p.slides.add_slide(p.slide_layouts[0])',
+  's.shapes.title.text = "Primnox"',
+  's.placeholders[1].text = "Made in the sandbox"',
+  's = p.slides.add_slide(p.slide_layouts[1])',
+  's.shapes.title.text = "Why"',
+  's.placeholders[1].text = "Private by default"',
+  'p.save("outputs/deck.pptx")',
+  'open("outputs/notes.csv", "w").write("slide,title\\n1,Primnox\\n2,Why\\n")',
+  'print("made deck.pptx and notes.csv")',
+  '```',
+].join('\n');
+
 const echoProvider: Provider = {
   id: 'openrouter',
   defaultBaseUrl: '',
   async *stream(req: ModelRequest): AsyncGenerator<StreamEvent> {
     const last = [...req.messages].reverse().find((m) => m.role === 'user')?.content ?? '';
-    const reply =
-      `Echo (mock model). You said: "${last.slice(0, 200)}". ` +
-      `Wire a real provider key in Settings to talk to OpenRouter / Anthropic / Gemini / Groq.`;
+    const reply = /make a deck/i.test(last)
+      ? MOCK_DECK_REPLY
+      : `Echo (mock model). You said: "${last.slice(0, 200)}". ` +
+        `Wire a real provider key in Settings to talk to OpenRouter / Anthropic / Gemini / Groq.`;
     for (const word of reply.split(/(\s+)/)) {
       await new Promise((r) => setTimeout(r, 12));
       yield { type: 'token', text: word };
@@ -65,7 +85,12 @@ export function createMockPrimnox(): PrimnoxClient {
   }) as typeof fetch;
 
   const client = new PrimnoxClient({
-    config: { renderApiBase: 'mock://render', githubAppSlug: 'primnox-data', systemPrompt: 'mock' },
+    config: {
+      renderApiBase: 'mock://render',
+      githubAppSlug: 'primnox-data',
+      systemPrompt: 'mock',
+      sandboxUrl: import.meta.env.VITE_SANDBOX_URL ?? '',
+    },
     auth,
     transport,
     realtime,
