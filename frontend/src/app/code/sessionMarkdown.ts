@@ -80,6 +80,8 @@ function item(it: Item): string {
       return quote(`Sent while it worked${it.delivered ? '' : ' (not delivered)'}: ${it.text}`);
     case 'files':
       return it.files.length ? `Attached: ${it.files.map((f) => `\`${f.name}\``).join(', ')}` : '';
+    case 'artifact':
+      return `Made ${it.kind} artifact: ${it.title}`;
   }
 }
 

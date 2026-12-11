@@ -7,7 +7,7 @@ const useStyles = makeStyles({
   card: {
     backgroundColor: v('card'),
     border: `1px solid ${v('cardBorder')}`,
-    borderRadius: '14px',
+    borderRadius: '16px',
     boxShadow: v('cardShadow'),
     padding: '14px 16px',
     boxSizing: 'border-box',

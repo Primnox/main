@@ -179,7 +179,7 @@ def test_anthropic_low_turns_thinking_off_even_when_settings_turn_it_on(fake):
 def test_anthropic_auto_is_as_before(fake):
     "".join(_anthropic(fake).stream(MSGS, thinking=True))
     body = fake.requests[-1][1]
-    assert body["thinking"]["budget_tokens"] == 1024 and body["max_tokens"] == 4096
+    assert body["thinking"]["budget_tokens"] == 1024 and body["max_tokens"] == 1024 + gateway.REPLY_TOKENS
 
 
 def test_unknown_values_are_auto_and_the_level_never_leaks():

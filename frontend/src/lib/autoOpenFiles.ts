@@ -10,6 +10,10 @@ type TurnLike = {
   executions: { artifacts: { asset_id: string | null; name: string }[] }[];
 };
 
+/* What a tool printed (`web_search-output.txt`, `node-output.txt`) is kept so
+   the reply can be checked, not something the person asked to see. */
+const TOOL_OUTPUT = /-output\.txt$/i;
+
 export function newFilesToOpen(turns: TurnLike[], seen: ReadonlySet<string>): { id: string; name: string }[] {
   const found = new Map<string, { id: string; name: string }>();
   for (const t of turns) {
@@ -18,5 +22,5 @@ export function newFilesToOpen(turns: TurnLike[], seen: ReadonlySet<string>): { 
       for (const a of x.artifacts) if (a.asset_id && !seen.has(a.asset_id)) found.set(a.asset_id, { id: a.asset_id, name: a.name });
     for (const a of t.assets) if (!seen.has(a.id) && !found.has(a.id)) found.set(a.id, { id: a.id, name: a.name });
   }
-  return [...found.values()];
+  return [...found.values()].filter((f) => !TOOL_OUTPUT.test(f.name));
 }

@@ -71,6 +71,44 @@ def _closest(content: str, pattern: str) -> str:
     return " The closest lines in the file are:\n" + "\n".join(numbered)
 
 
+def _indent(line: str) -> str:
+    return line[:len(line) - len(line.lstrip())]
+
+
+def _reindent(matched: str, old: str, new: str) -> str:
+    """`new`, moved to where the file really is.
+
+    A loose match means the model's copy of `old` had the wrong indentation, so
+    `new` has it too; pasted as it came, it left Python that does not run. The
+    idea is Aider's (replace_part_with_missing_leading_whitespace): work out how
+    far the model's copy is from the file and shift the replacement by that.
+    """
+    pairs = [(_indent(f), _indent(o))
+             for f, o in zip(matched.split("\n"), old.split("\n")) if o.strip()]
+    new_lines = new.split("\n")
+    first = next((line for line in new_lines if line.strip()), None)
+    if first is None or all(f == o for f, o in pairs):
+        return new
+    file_first, old_first = pairs[0]
+    # The model got `old` wrong and `new` right: leave it.
+    uneven = len({len(f) - len(o) for f, o in pairs}) > 1
+    if not uneven and _indent(first) == file_first:
+        return new
+    # Off by a different amount on each line, and `new` keeps the model's own
+    # indentation line for line: take each line's indentation from the file.
+    old_lines = old.split("\n")
+    if (uneven and len(new_lines) == len(old_lines) == len(matched.split("\n"))
+            and all(_indent(n) == _indent(o) for n, o in zip(new_lines, old_lines))):
+        return "\n".join(_indent(f) + n.lstrip() if n.strip() else n
+                         for f, n in zip(matched.split("\n"), new_lines))
+    # Otherwise shift the whole block by the first line's difference.
+    if file_first.endswith(old_first):
+        add = file_first[:len(file_first) - len(old_first)]
+        return "\n".join(add + n if n.strip() else n for n in new_lines)
+    cut = old_first[:len(old_first) - len(file_first)]
+    return "\n".join(n.removeprefix(cut) for n in new_lines)
+
+
 _GUTTER = re.compile(r"^\s*\d+\| ?")
 
 
@@ -85,9 +123,23 @@ def _without_gutter(text: str) -> str:
     return text
 
 
+def noops(edits: list) -> set[int]:
+    """Positions of edits that change nothing, when others in the batch do.
+
+    Models often include one such edit among good ones; refusing it threw the
+    whole batch away. A batch of nothing but these is still an error."""
+    same = {i for i, e in enumerate(edits)
+            if isinstance(e, dict) and e.get("old") and e.get("old") == e.get("new")}
+    return same if len(same) < len(edits) else set()
+
+
 def apply(content: str, old: str, new: str, replace_all: bool = False) -> tuple[str, str]:
     """(new content, strategy used). Raises EditError on no match or an
     ambiguous one."""
+    # A Windows file is edited with plain newlines and handed back as it was;
+    # otherwise the replaced lines came back with different endings.
+    crlf = content.count("\r\n") * 2 > content.count("\n")
+    content, old, new = (text.replace("\r\n", "\n") for text in (content, old, new))
     old, new = _without_gutter(old), _without_gutter(new)
     if not old:
         raise EditError("old is empty: give the exact text to replace.")
@@ -101,7 +153,10 @@ def apply(content: str, old: str, new: str, replace_all: bool = False) -> tuple[
             raise EditError(f"old matches {len(spans)} places; add surrounding lines so it "
                             "matches one, or set replace_all.")
         for start, end in sorted(spans, reverse=True):
-            content = content[:start] + new + content[end:]
+            put = new if name == "exact" else _reindent(content[start:end], old, new)
+            content = content[:start] + put + content[end:]
+        if crlf:
+            content = content.replace("\n", "\r\n")
         return content, name
     raise EditError("old was not found in the file." + _closest(content, old)
                     + " Read the workspace again and copy the text exactly.")

@@ -44,6 +44,8 @@ import {
   ChevronDownRegular,
   CopyRegular,
   DismissRegular,
+  FullScreenMaximizeRegular,
+  FullScreenMinimizeRegular,
   EditRegular,
   GlobeRegular,
   SendRegular,
@@ -68,11 +70,12 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground2,
     position: 'relative',
   },
+  fullScreen: { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1000 },
   /* Beside the chat it floats like the rail: its own card, inset from the
      window, rather than a strip ruled off the page. */
   floating: {
     margin: '8px 8px 8px 0',
-    borderRadius: '18px',
+    borderRadius: '16px',
     border: '1px solid var(--pnx-edge, rgba(255,255,255,.055))',
     overflow: 'hidden',
     boxShadow: 'var(--pnx-lit)',
@@ -92,7 +95,7 @@ const useStyles = makeStyles({
   toggle: {
     flex: 'none',
     padding: '2px',
-    borderRadius: '10px',
+    borderRadius: '12px',
     backgroundColor: 'color-mix(in srgb, currentColor 7%, transparent)',
     '& .fui-Tab': { minWidth: 0, padding: '3px 10px', borderRadius: '8px' },
     '& .fui-Tab[aria-selected="true"]': { backgroundColor: tokens.colorNeutralBackground1 },
@@ -237,6 +240,7 @@ export function ArtifactPanel({
   const [view, setView] = useState<View>('preview');
   const [error, setError] = useState<string | null>(null);
   const [runtime, setRuntime] = useState<string[]>([]);
+  const [full, setFull] = useState(false);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [reload, setReload] = useState(0);
@@ -468,21 +472,25 @@ export function ArtifactPanel({
   return (
     <aside
       data-pnx-morph="artifact"
-      className={mergeClasses(styles.root, resizable && styles.floating)}
+      className={mergeClasses(!full && 'pnx-panel-in', styles.root, resizable && styles.floating, full && styles.fullScreen)}
       aria-label={loaded ? `Artifact panel: ${loaded.title}` : 'Artifact panel'}
-      style={resizable ? { width: pane.width, maxWidth: '60%' } : { width: '100%' }}
+      style={full ? { width: '100%', maxWidth: '100%' } : resizable ? { width: pane.width, maxWidth: '60%' } : { width: '100%' }}
       onKeyDown={(e) => {
         if (e.key !== 'Escape' || e.defaultPrevented || (e.target as HTMLElement).closest('[role="dialog"],[role="menu"]')) return;
-        // Escape steps out one level: first the selection bar, then the panel.
+        // Escape steps out one level: the selection bar, full screen, the panel.
         if (sel) {
           setSel(null);
           setEditing(false);
           return;
         }
+        if (full) {
+          setFull(false);
+          return;
+        }
         onClose();
       }}
     >
-      {resizable && <ResizeHandle pane={pane} edge="left" label="Resize artifact panel" />}
+      {resizable && !full && <ResizeHandle pane={pane} edge="left" label="Resize artifact panel" />}
       <div className={styles.header} ref={headerRef}>
         {rendered ? (
           <TabList
@@ -699,6 +707,15 @@ export function ArtifactPanel({
             </span>
           </span>
         )}
+        <Tooltip content={full ? 'Exit full screen (Esc)' : 'Full screen'} relationship="label">
+          <Button
+            appearance="subtle"
+            size="small"
+            icon={full ? <FullScreenMinimizeRegular /> : <FullScreenMaximizeRegular />}
+            onClick={() => setFull((f) => !f)}
+            aria-label={full ? 'Exit full screen' : 'Full screen'}
+          />
+        </Tooltip>
         <Tooltip content="Close (Esc)" relationship="label">
           <Button appearance="subtle" size="small" icon={<DismissRegular />} onClick={onClose} aria-label="Close artifact" />
         </Tooltip>

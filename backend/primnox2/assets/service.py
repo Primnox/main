@@ -27,6 +27,7 @@ from ..ids import ASSET, new_id
 from ..kernel import scheduler
 from ..kernel.events import bus
 from ..storage import db
+from . import ocr
 
 log = logging.getLogger("primnox2.assets")
 
@@ -296,8 +297,12 @@ def _extract_text(path: Path, kind: str) -> tuple[str | None, dict]:
             return None, {"unsupported": True, "reason": f"{type(exc).__name__}: {exc}"}
 
     if kind in ("image", "screenshot"):
-        # OCR belongs here (V1 has easyocr). Until it is bridged, the asset is
-        # honestly marked as needing it rather than pretending to be empty.
+        # The words in the picture, read on this computer. The model is told
+        # that is all it has, so it does not describe what it cannot see.
+        found = ocr.read_text(path)
+        if found:
+            return ("Text read from this picture (only the text; you cannot see the picture itself):\n"
+                    + found), {"ocr": True}
         return None, {"ocr_required": True}
 
     if kind in ("audio", "video"):

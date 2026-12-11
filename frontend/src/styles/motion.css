@@ -4,16 +4,15 @@
  * own styles: the page lift is one wrapper in App.tsx, the button press is
  * every Fluent button, and lists opt in with one class.
  *
- * The curves are Paydrop's. `spring` and `pop` overshoot (y > 1), which is
- * what reads as fluid; `out` is the plain settle used for anything large,
- * where overshoot would look like the layout jumping.
+ * Nothing overshoots: bouncing made the app feel like a toy. `spring`, `pop`
+ * and `bubble` keep their names, and all settle without passing the mark.
  *
  * Nothing here moves for someone who has asked for less motion (last block). */
 :root {
   --pnx-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --pnx-ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
-  --pnx-ease-pop: cubic-bezier(0.3, 1.6, 0.5, 1);
-  --pnx-ease-bubble: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  --pnx-ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --pnx-ease-pop: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --pnx-ease-bubble: cubic-bezier(0.2, 0.8, 0.2, 1);
   --pnx-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
@@ -21,7 +20,8 @@
    A screen blurs up into place when you open it (Paydrop's page-in). Short
    and without overshoot: it is the whole window moving. */
 .pnx-page {
-  animation: pnx-page-in 380ms var(--pnx-ease-out) both;
+  /* backwards, not both: a held transform would trap full-screen panels inside the page. */
+  animation: pnx-page-in 380ms var(--pnx-ease-out) backwards;
 }
 @keyframes pnx-page-in {
   from { opacity: 0; filter: blur(6px); transform: translateY(14px); }
@@ -57,14 +57,35 @@
    under it. Applied to new turns only (ChatView), not to a whole history
    being opened. */
 .pnx-bubble-in {
-  animation: pnx-bubble-in 480ms var(--pnx-ease-bubble) both;
+  animation: pnx-bubble-in 200ms var(--pnx-ease-bubble) both;
   transform-origin: var(--pnx-origin, right bottom);
 }
 @keyframes pnx-bubble-in {
-  from { opacity: 0; transform: scale(0.85) translateY(10px); }
+  from { opacity: 0; transform: translateY(6px); }
 }
 .pnx-reply-in {
   animation: pnx-rise 460ms var(--pnx-ease-out) 120ms both;
+}
+/* While a reply is being written, each new paragraph, list or block fades in
+   instead of popping. Opacity only, so nothing already on screen moves. */
+.pnx-streaming > *,
+.pnx-streaming li {
+  animation: pnx-appear 320ms ease-out backwards;
+}
+@keyframes pnx-appear {
+  from { opacity: 0; }
+}
+/* The artifact panel slides in from the side it lives on. */
+.pnx-panel-in {
+  animation: pnx-panel-in 300ms cubic-bezier(0.19, 1, 0.22, 1) backwards;
+}
+@keyframes pnx-panel-in {
+  from { opacity: 0; transform: translateX(24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pnx-streaming > *,
+  .pnx-streaming li,
+  .pnx-panel-in { animation: none; }
 }
 /* Steps of a running task (Code) rise as each one arrives, without the
    list's stagger: a step that waited 300ms to show would look like lag. */
@@ -93,7 +114,7 @@
 }
 
 /* ── Buttons ────────────────────────────────────────────────────────────────
-   Every button squishes under the pointer and springs back (Paydrop's
+   Every button presses in a little under the pointer and settles back (after
    `.jelly:active`). Fluent's own background/border/colour fade is restated
    because `transition` is one property: setting it for `scale` alone would
    have dropped Fluent's hover fade. Two classes, to outrank Griffel's one. */
@@ -105,7 +126,7 @@
     background var(--durationFaster) var(--curveEasyEase),
     border var(--durationFaster) var(--curveEasyEase),
     color var(--durationFaster) var(--curveEasyEase),
-    scale 260ms var(--pnx-ease-spring);
+    scale 150ms var(--pnx-ease-out);
 }
 .fui-FluentProvider .fui-Button:active:not(:disabled):not([aria-disabled='true']),
 .fui-FluentProvider .fui-ToggleButton:active:not(:disabled):not([aria-disabled='true']),
@@ -115,35 +136,10 @@
   transition-duration: var(--durationFaster), var(--durationFaster), var(--durationFaster), 90ms;
 }
 
-/* The main action of a screen also wobbles on hover: squash, overshoot,
-   settle (Paydrop's jelly). Kept to those few; on every icon button it
-   would be a room full of things twitching. */
-@media (hover: hover) {
-  .fui-FluentProvider .pnx-jelly:hover:not(:disabled):not([aria-disabled='true']) {
-    animation: pnx-jelly 550ms cubic-bezier(0.3, 0.6, 0.3, 1);
-  }
-}
-@keyframes pnx-jelly {
-  0% { transform: scale(1, 1); }
-  28% { transform: scale(1.07, 0.9); }
-  48% { transform: scale(0.96, 1.05); }
-  68% { transform: scale(1.02, 0.98); }
-  100% { transform: scale(1, 1); }
-}
-
 /* ── Sidebar ────────────────────────────────────────────────────────────────
-   The icon of the screen you just chose gives a small spring, and rows fade
-   their hover rather than snapping it. */
+   Rows fade their hover rather than snapping it. */
 .fui-FluentProvider .fui-NavItem {
-  transition: background-color 200ms var(--pnx-ease-out), color 200ms var(--pnx-ease-out);
-}
-.fui-NavItem[aria-current='page'] .fui-NavItem__icon {
-  animation: pnx-nudge 520ms var(--pnx-ease-spring);
-}
-@keyframes pnx-nudge {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.22) rotate(-6deg); }
-  100% { transform: scale(1) rotate(0); }
+  transition: background-color 150ms var(--pnx-ease-out), color 150ms var(--pnx-ease-out);
 }
 
 /* ── Fields ─────────────────────────────────────────────────────────────────

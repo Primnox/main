@@ -208,7 +208,8 @@ def test_github_repo_path_reads_file_contents(keyring, http):
 def test_fetch_url_refuses_anything_not_on_the_public_internet(url):
     result = runtime.execute("fetch_url", {"url": url}, CTX)
     assert result["status"] == "error"
-    assert "not allowed" in result["output"] or "Only http" in result["output"]
+    # A file: address is read as the user's own file, under the folder rules.
+    assert any(why in result["output"] for why in ("not allowed", "Only http", "outside the folders"))
 
 
 def test_fetch_url_refuses_a_redirect_back_inside(http):

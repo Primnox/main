@@ -12,7 +12,7 @@ const useStyles = makeStyles({
   card: {
     backgroundColor: v('card'),
     border: `1px solid ${v('cardBorder')}`,
-    borderRadius: '14px',
+    borderRadius: '16px',
     boxShadow: v('cardShadow'),
     padding: '16px',
     boxSizing: 'border-box',
@@ -71,7 +71,7 @@ const useStyles = makeStyles({
   },
   textBtn: {
     border: 0, backgroundColor: 'transparent', color: v('text3'), fontFamily: STUDY_FONT, fontSize: '12px', cursor: 'pointer',
-    padding: '4px 6px', borderRadius: '6px',
+    padding: '4px 6px', borderRadius: '8px',
     ':hover': { color: v('text'), backgroundColor: v('raised') },
     ':focus-visible': { outline: `2px solid ${v('brand')}`, outlineOffset: '1px' },
   },
@@ -80,7 +80,7 @@ const useStyles = makeStyles({
   // ── source excerpt (paper) ──
   paper: {
     padding: '18px',
-    borderRadius: '6px',
+    borderRadius: '8px',
     backgroundColor: v('paper'),
     color: v('paperInk'),
     boxShadow: '0 18px 40px rgba(0,0,0,.5)',
@@ -147,7 +147,7 @@ const useStyles = makeStyles({
     '::placeholder': { color: 'rgba(42,36,16,.55)' },
   },
   stickyDelete: {
-    position: 'absolute', top: '2px', right: '2px', width: '22px', height: '22px', borderRadius: '6px', border: 0,
+    position: 'absolute', top: '2px', right: '2px', width: '22px', height: '22px', borderRadius: '8px', border: 0,
     backgroundColor: 'transparent', color: 'rgba(42,36,16,.6)', cursor: 'pointer', display: 'grid', placeItems: 'center',
     ':hover': { backgroundColor: 'rgba(42,36,16,.08)', color: v('stickyInk') },
     ':focus-visible': { outline: `2px solid ${v('stickyInk')}` },
@@ -157,13 +157,13 @@ const useStyles = makeStyles({
   startNote: { marginTop: '4px', fontSize: '13px', color: v('text2') },
   startForm: { marginTop: '12px', display: 'flex', alignItems: 'center', columnGap: '8px' },
   input: {
-    flex: 1, minWidth: 0, height: '40px', borderRadius: '10px', border: `1px solid ${v('line')}`, backgroundColor: v('input'),
+    flex: 1, minWidth: 0, height: '40px', borderRadius: '12px', border: `1px solid ${v('line')}`, backgroundColor: v('input'),
     color: v('text'), fontFamily: STUDY_FONT, fontSize: '14px', padding: '0 12px', boxSizing: 'border-box',
     ':focus-visible': { outline: `2px solid ${v('brand')}`, outlineOffset: '1px' },
     '::placeholder': { color: v('text3') },
   },
   primary: {
-    height: '40px', padding: '0 16px', borderRadius: '10px', border: 0, backgroundColor: v('brand'), color: v('onBrand'),
+    height: '40px', padding: '0 16px', borderRadius: '12px', border: 0, backgroundColor: v('brand'), color: v('onBrand'),
     fontFamily: STUDY_FONT, fontSize: '14px', fontWeight: 600, cursor: 'pointer', flex: 'none',
     ':disabled': { opacity: 0.5, cursor: 'default' },
     ':focus-visible': { outline: `2px solid ${v('text')}`, outlineOffset: '2px' },

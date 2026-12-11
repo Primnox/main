@@ -157,12 +157,16 @@ def test_a_gemma_that_fails_leaves_the_rules_result_and_logs_once(monkeypatch, c
     assert len([r for r in caplog.records if "memory agent" in r.getMessage()]) == 1
 
 
+LOCAL_MODEL = "gemma4:26b-a4b-it-q4_K_M"
+
+
 def test_the_request_is_native_ollama_with_tools_and_the_chat_context_size(monkeypatch):
+    monkeypatch.setenv("PRIMNOX2_MEMORY_AGENT_MODEL", LOCAL_MODEL)   # the default is the chat's own model
     sent = []
     monkeypatch.setattr(head, "_post", lambda path, body: sent.append((path, body)) or {"message": {"content": ""}})
     agent._chat([{"role": "system", "content": "s"}, {"role": "user", "content": "u"}])
     ((path, body),) = sent
-    assert path == "/api/chat" and body["model"] == agent.model_name() == "gemma4:26b-a4b-it-q4_K_M"
+    assert path == "/api/chat" and body["model"] == agent.model_name() == LOCAL_MODEL
     assert body["think"] is False and body["stream"] is False
     assert body["options"]["num_ctx"] == tunables.get("models.ollama_context")
     assert body["options"]["temperature"] == 0
@@ -358,6 +362,7 @@ ALLERGY, CLEAR = "I'm allergic to penicillin.", "Turns out the penicillin allerg
 @pytest.mark.parametrize("verdict, retired", [(None, False), (verifier.Verdict("replaces", 0.8, 5), False),
                                               (verifier.Verdict("replaces", 0.99, 5), True)])
 def test_a_safety_fact_needs_a_sure_second_look(monkeypatch, verdict, retired):
+    monkeypatch.setenv("PRIMNOX2_MEMORY_AGENT_MODEL", LOCAL_MODEL)   # the default is the chat's own model
     looked = []
     monkeypatch.setattr(head, "review", lambda state: looked.append(state) or verdict)
     gemma(monkeypatch, {ALLERGY: [[FILE("F1.health"), DONE]],

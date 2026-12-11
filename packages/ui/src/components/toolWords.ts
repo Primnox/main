@@ -44,7 +44,8 @@ function words(name: string, a: Record<string, unknown>): Words {
     case 'remember': return w('memory', 'Saving to memory', 'Saved to memory');
     case 'recall_memory': return w('memory', 'Checking memory', 'Checked memory');
     case 'forget_memory': return w('memory', 'Forgetting it', 'Forgot it');
-    case 'recall_conversation': return w('history', 'Looking back through past chats', 'Looked back through past chats');
+    case 'recall_conversation': return w('history', 'Looking back through this chat', 'Looked back through this chat');
+    case 'search_past_chats': return w('history', 'Searching past chats', 'Searched past chats');
     case 'session_note': return w('memory', 'Noting it', 'Noted it');
     case 'read_skill': return w('skill', `Reading the ${String(a.name ?? '')} skill`.replace('  ', ' '), `Read the ${String(a.name ?? '')} skill`.replace('  ', ' '));
     case 'find_skill': return w('skill', 'Looking for a skill', 'Looked for a skill');

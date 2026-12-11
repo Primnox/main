@@ -21,7 +21,9 @@ BEFORE = "".join(f"line {i}\n" for i in range(1, 31))
 
 
 def _git(folder, *args):
-    subprocess.run(["git", "-C", str(folder), "-c", "user.email=t@t", "-c", "user.name=t", *args],
+    # The machine's own autocrlf setting would rewrite the line endings under test.
+    subprocess.run(["git", "-C", str(folder), "-c", "user.email=t@t", "-c", "user.name=t",
+                    "-c", "core.autocrlf=false", *args],
                    check=True, capture_output=True)
 
 
@@ -121,7 +123,7 @@ def test_a_staged_change_is_put_back_in_the_working_file(repo):
 def test_unicode_and_crlf_lines(repo):
     text = BEFORE.replace("line 5\n", "línea 5 ✓\n").replace("\n", "\r\n")
     (repo / "app.py").write_bytes(BEFORE.replace("\n", "\r\n").encode())
-    _git(repo, "commit", "-qam", "crlf")
+    _git(repo, "commit", "--allow-empty", "-qam", "crlf")   # already CRLF on Windows
     (repo / "app.py").write_bytes(text.encode())
     d = project.git_diff(repo, "app.py")
     project.revert_hunk(repo, "app.py", 0, d["hash"])

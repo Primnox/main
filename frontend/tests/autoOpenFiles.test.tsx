@@ -23,6 +23,18 @@ describe('which new files open by themselves', () => {
     expect(newFilesToOpen(turns, new Set())).toEqual([{ id: 'r1', name: 'report.pdf' }]);
   });
 
+  it('raw tool output (search results, run logs) never opens by itself', () => {
+    const turns = [turn('running', {
+      assets: [
+        { id: 's1', name: 'web_search-output.txt', kind: 'text' },
+        { id: 'f1', name: 'fetch_url-output.txt', kind: 'text' },
+        { id: 'd1', name: 'deck.pptx', kind: 'pptx' },
+      ],
+      executions: [run({ asset_id: 'n1', name: 'node-output.txt' })],
+    })];
+    expect(newFilesToOpen(turns, new Set())).toEqual([{ id: 'd1', name: 'deck.pptx' }]);
+  });
+
   it('files from finished turns never open by themselves', () => {
     const turns = [turn('completed', { executions: [run({ asset_id: 'old', name: 'old.pptx' })] })];
     expect(newFilesToOpen(turns, new Set())).toEqual([]);

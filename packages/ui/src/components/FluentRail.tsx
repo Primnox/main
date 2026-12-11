@@ -408,9 +408,22 @@ export function FluentRail({
       clear();
       timer.current = window.setTimeout(() => setPeek(true), PEEK_OPEN_MS);
     };
+    /* A menu opened from the peek (the account menu, a chat's options) is drawn
+       in a portal, outside this element, so reaching for it reads as leaving
+       the strip. Tucking the peek away then unmounted the menu's own trigger
+       and the menu with it, before an item could be clicked. While a menu is
+       open the peek stays, and goes once the menu has closed. */
+    const menuOpen = () => !!document.querySelector('[role="menu"]');
     const unpeekSoon = () => {
       clear();
-      timer.current = window.setTimeout(() => setPeek(false), PEEK_CLOSE_MS);
+      const tick = () => {
+        if (menuOpen()) {
+          timer.current = window.setTimeout(tick, PEEK_CLOSE_MS);
+          return;
+        }
+        setPeek(false);
+      };
+      timer.current = window.setTimeout(tick, PEEK_CLOSE_MS);
     };
     el.addEventListener('mouseenter', peekSoon);
     el.addEventListener('mouseleave', unpeekSoon);

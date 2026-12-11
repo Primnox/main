@@ -1,7 +1,7 @@
 ---
 name: pptx
 description: making, reading or editing a PowerPoint deck (.pptx)
-triggers: slide deck, deck of slides, slides on, slides about, slides for, slide presentation, presentation, ppt, powerpoint, pptx, potx, make slides, make a deck, make a presentation, create a presentation, build a slide deck, create a slideshow, design a presentation, powerpoint presentation, pptx file, ppt file, as a ppt, as a pptx, in powerpoint
+triggers: slide deck, deck of slides, slides on, slides about, slides for, slide presentation, presentation, ppt, powerpoint, pptx, potx, make slides, make a deck, make me a deck, make a presentation, create a presentation, build a slide deck, create a slideshow, design a presentation, powerpoint presentation, pptx file, ppt file, as a ppt, as a pptx, in powerpoint
 ---
 
 ## Running this skill in Primnox

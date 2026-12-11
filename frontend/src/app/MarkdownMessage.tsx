@@ -29,7 +29,7 @@ import { slugForHeading } from '@primnox/ui';
 import { API } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
 import { SourceLink } from './webSources';
-import { protectCurrency, remarkSoftBreaks } from './markdownText';
+import { bracketMath, protectCurrency, remarkSoftBreaks } from './markdownText';
 import { DiagramBlock } from './DiagramBlock';
 
 const JUSTIFY: Record<string, string> = { left: 'flex-start', center: 'center', right: 'flex-end' };
@@ -42,6 +42,17 @@ const useStyles = makeStyles({
     // A long URL or unbroken token has to wrap inside the reply; before, one
     // pushed the whole transcript into a sideways scroll.
     overflowWrap: 'anywhere',
+    // Replies are for reading, so they get a bigger scale than the controls
+    // around them: 16px text, headings that stand out, 13px code. Set as
+    // Fluent's own variables, so every Text inside follows.
+    '--fontSizeBase200': '13px',
+    '--lineHeightBase200': '18px',
+    '--fontSizeBase300': '16px',
+    '--lineHeightBase300': '24px',
+    '--fontSizeBase400': '18px',
+    '--lineHeightBase400': '26px',
+    '--fontSizeBase500': '22px',
+    '--lineHeightBase500': '28px',
     // Display math is its own block and may be wider than the column.
     '& .katex-display': { overflowX: 'auto', overflowY: 'hidden', padding: `${tokens.spacingVerticalXS} 0` },
     // KaTeX's own layout must not inherit the anywhere-wrapping above.
@@ -328,13 +339,15 @@ export function MarkdownMessage({ text, turnId, streaming = false }: { text: str
   return (
     <div className={mergeClasses(styles.root, streaming && 'pnx-streaming')} ref={rootRef} dir="auto" data-reply={turnId ? '' : undefined}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath, remarkSoftBreaks]}
+        // One tilde is "about" or a range ("1~3"), as models write it, not
+        // strikethrough; two still strike.
+        remarkPlugins={[[remarkGfm, { singleTilde: false }], remarkMath, remarkSoftBreaks]}
         // Order matters: raw HTML is parsed, then sanitised, and only then is
         // math rendered, so KaTeX's own markup is not stripped by the allowlist.
         rehypePlugins={[rehypeRaw, [rehypeSanitize, SANITIZE_SCHEMA], rehypeKatex]}
         components={components}
       >
-        {protectCurrency(text)}
+        {bracketMath(protectCurrency(text))}
       </ReactMarkdown>
     </div>
   );

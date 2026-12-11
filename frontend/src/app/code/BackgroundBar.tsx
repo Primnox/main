@@ -18,7 +18,7 @@ const useStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
     ...shorthands.border('1px', 'solid', tokens.colorNeutralStroke2),
-    borderRadius: '10px',
+    borderRadius: '12px',
     backgroundColor: tokens.colorNeutralBackground2,
     animationName: { from: { opacity: 0, transform: 'translateY(4px)' }, to: { opacity: 1, transform: 'none' } },
     animationDuration: '220ms',

@@ -20,6 +20,7 @@ import {
 } from '@fluentui/react-components';
 import {
   ChevronDown20Regular,
+  ArrowDownload20Regular,
   Delete20Regular,
   EyeOff20Regular,
   PanelLeftExpand20Regular,
@@ -105,6 +106,7 @@ export function TopBar({
   onRename,
   onStartIncognito,
   onDelete,
+  onExport,
   railCollapsed = false,
   onExpandRail,
 }: {
@@ -118,12 +120,15 @@ export function TopBar({
   onRename?: (title: string) => Promise<unknown>;
   onStartIncognito?: () => void;
   onDelete?: () => void;
+  /** Save the chat as a file. */
+  onExport?: () => void;
   railCollapsed?: boolean;
   onExpandRail?: () => void;
 }) {
   const styles = useStyles();
   const [renaming, setRenaming] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmEnd, setConfirmEnd] = useState(false);
   /* Sized by the bar's own width, not the window's. Its contents used to keep
      their full size whatever the space: at a 1000px window the search field
      slid under the context panel, which took every click meant for it, and at
@@ -162,8 +167,13 @@ export function TopBar({
                 Rename
               </MenuItem>
             )}
+            {onExport && !incognito && (
+              <MenuItem icon={<ArrowDownload20Regular />} onClick={onExport}>
+                Export chat
+              </MenuItem>
+            )}
             {incognito && onEndIncognito ? (
-              <MenuItem icon={<EyeOff20Regular />} onClick={onEndIncognito}>
+              <MenuItem icon={<EyeOff20Regular />} onClick={() => setConfirmEnd(true)}>
                 End incognito chat
               </MenuItem>
             ) : (
@@ -225,6 +235,33 @@ export function TopBar({
                   }}
                 >
                   Delete
+                </Button>
+              </DialogActions>
+            </DialogBody>
+          </DialogSurface>
+        </Dialog>
+      )}
+
+      {onEndIncognito && (
+        <Dialog open={confirmEnd} onOpenChange={(_, d) => setConfirmEnd(d.open)}>
+          <DialogSurface>
+            <DialogBody>
+              <DialogTitle>End this incognito chat?</DialogTitle>
+              <DialogContent className={styles.dialogText}>
+                It was never saved, so its messages are gone for good once it ends.
+              </DialogContent>
+              <DialogActions>
+                <Button appearance="secondary" onClick={() => setConfirmEnd(false)}>
+                  Keep chatting
+                </Button>
+                <Button
+                  appearance="primary"
+                  onClick={() => {
+                    setConfirmEnd(false);
+                    onEndIncognito();
+                  }}
+                >
+                  End chat
                 </Button>
               </DialogActions>
             </DialogBody>

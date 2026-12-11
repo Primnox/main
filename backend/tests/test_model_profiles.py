@@ -291,3 +291,17 @@ def test_discovery_sends_a_browser_user_agent():
         urllib.request.urlopen = original
 
     assert seen["ua"] == USER_AGENT
+
+
+def test_a_local_engine_that_is_not_running_is_given_up_on_quickly():
+    """Windows takes 2s to refuse a closed local port; the model picker waited
+    for that on every screen."""
+    import socket
+    import time
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    started = time.monotonic()
+    assert models._fetch(f"http://127.0.0.1:{port}/api/tags") is None
+    assert time.monotonic() - started < 1.0

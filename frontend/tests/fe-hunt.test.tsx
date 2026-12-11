@@ -186,10 +186,13 @@ describe('the composer', () => {
   it('the "/" menu is a list the composer points at', async () => {
     renderChat(chatState([turn('t1', { status: 'completed', assistantText: 'Hi.' })]));
     await userEvent.type(composer(), '/');
-    const list = screen.getByRole('listbox', { name: 'Commands' });
-    const active = composer().getAttribute('aria-activedescendant');
-    expect(composer().getAttribute('aria-controls')).toBe(list.id);
-    expect(document.getElementById(active!)).toHaveAttribute('aria-selected', 'true');
+    // The menu can arrive a tick late on a busy machine.
+    const list = await screen.findByRole('listbox', { name: 'Commands' });
+    await waitFor(() => {
+      expect(composer().getAttribute('aria-controls')).toBe(list.id);
+      const active = composer().getAttribute('aria-activedescendant');
+      expect(document.getElementById(active!)).toHaveAttribute('aria-selected', 'true');
+    });
   });
 });
 

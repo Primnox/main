@@ -47,3 +47,15 @@ html[data-pnx-density='spacious'] .fui-FluentProvider {
   --spacingHorizontalXXL: 28px;
   --spacingHorizontalXXXL: 37px;
 }
+
+/* Easier reading (app/easyReading.ts). Code keeps its own font and spacing. */
+html[data-pnx-reading='easy'] .fui-FluentProvider {
+  --fontFamilyBase: Verdana, 'Segoe UI', sans-serif;
+  font-family: var(--fontFamilyBase);
+  letter-spacing: 0.02em;
+  word-spacing: 0.1em;
+}
+html[data-pnx-reading='easy'] :is(pre, code) {
+  letter-spacing: normal;
+  word-spacing: normal;
+}

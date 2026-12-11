@@ -24,6 +24,7 @@ import {
 import { ArrowClockwiseRegular, ArrowDownloadRegular, ArrowUploadRegular, DeleteRegular, DocumentRegular } from '@fluentui/react-icons';
 import { fileCategory, fileKindLabel, formatBytes, type FileCategory, BusyFill, SkeletonRows, busyButtonClass } from '@primnox/ui';
 import { api, type ArtifactRow, type AssetRow, errorText } from '../../lib/crs';
+import { ArtifactPanel } from '../ArtifactPanel';
 import { ArtifactsList } from '../ArtifactsList';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fileIcon } from '../fileIcons';
@@ -40,6 +41,10 @@ const SOURCE_LABEL: Record<string, string> = {
 };
 
 const useStyles = makeStyles({
+  frame: { position: 'relative', flex: 1, display: 'flex', minHeight: 0, minWidth: 0 },
+  pageSlot: { flex: 1, minWidth: 0, minHeight: 0 },
+  scrim: { position: 'absolute', inset: 0, zIndex: 21, backgroundColor: tokens.colorBackgroundOverlay },
+  overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 22, display: 'flex', maxWidth: '100%', width: '100%' },
   grid: { marginTop: tokens.spacingVerticalM },
   icon: { width: '20px', height: '20px' },
   name: { overflowWrap: 'anywhere' },
@@ -86,6 +91,11 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
   const [uploading, setUploading] = useState(false);
   const [reprocessing, setReprocessing] = useState(false);
   const [preview, setPreview] = useState<PreviewTarget | null>(null);
+  // An artifact opened from the Artifacts tab shows beside the list, so you
+  // stay in the Library; its chat is one click away.
+  const [openArtifactId, setOpenArtifactId] = useState<string | null>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const overlay = useElementWidth(frameRef) < 900;
   const inputRef = useRef<HTMLInputElement>(null);
   const widthRef = useRef<HTMLDivElement>(null);
   const compact = useElementWidth(widthRef) < FILES_FULL_MIN;
@@ -271,7 +281,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
     </>
   );
 
-  return (
+  const page = (
     <Page>
       {/* Measures the column, which is always here; the table is not. */}
       <div ref={widthRef} aria-hidden="true" />
@@ -290,7 +300,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
       </TabList>
 
       {filter === 'Artifacts' ? (
-        <ArtifactsList query={query} onOpen={(a) => onOpenArtifact?.(a)} />
+        <ArtifactsList query={query} onOpen={(a) => setOpenArtifactId(a.id)} onOpenInChat={(a) => onOpenArtifact?.(a)} />
       ) : (
       <>
       {error && (
@@ -369,5 +379,16 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
 
       <FilePreviewDialog target={preview} onClose={() => setPreview(null)} />
     </Page>
+  );
+
+  if (!openArtifactId) return <div ref={frameRef} className={styles.frame}><div className={styles.pageSlot}>{page}</div></div>;
+  return (
+    <div ref={frameRef} className={styles.frame}>
+      <div className={styles.pageSlot}>{page}</div>
+      {overlay && <div className={styles.scrim} onClick={() => setOpenArtifactId(null)} aria-hidden="true" />}
+      <div className={overlay ? styles.overlay : undefined} style={overlay ? undefined : { display: 'contents' }}>
+        <ArtifactPanel id={openArtifactId} onClose={() => setOpenArtifactId(null)} resizable={!overlay} focusToken={1} />
+      </div>
+    </div>
   );
 }

@@ -41,7 +41,7 @@ const useStyles = makeStyles({
     justifyContent: 'center',
     fontFamily: tokens.fontFamilyBase,
     fontSize: tokens.fontSizeBase200,
-    borderRadius: '6px',
+    borderRadius: '8px',
     backgroundColor: tokens.colorNeutralBackground3,
     border: `1px solid ${tokens.colorNeutralStroke2}`,
     boxShadow: '0 1.5px 0 color-mix(in srgb, var(--pnx-main, #8e95e1) 45%, transparent)',

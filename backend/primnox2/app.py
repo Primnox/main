@@ -605,12 +605,16 @@ async def health() -> dict:
 
 
 # ── Conversations and turns ──────────────────────────────────────────────────
+CHAT_LIST_LIMIT = 2000
+
+
 @app.get("/conversations")
 async def list_conversations(archived: bool = False, include_code: bool = False) -> dict:
     # Code sessions have their own list in the Code tab (/code/sessions).
     # Shown here too, they filled Recents with "fix the failing test" beside
     # the chats, and opening one in the chat view hid its folder.
-    convs = turns.list_conversations(archived=archived)
+    # Every chat, not the newest hundred: older ones had no way back but search.
+    convs = turns.list_conversations(limit=CHAT_LIST_LIMIT, archived=archived)
     if not include_code:
         hidden = code_sessions.ids()
         convs = [c for c in convs if c["id"] not in hidden]
@@ -709,6 +713,8 @@ async def create_folder(request: Request) -> dict:
 async def rename_folder(folder_id: str, request: Request) -> dict:
     body = await _json(request)
     try:
+        if "instructions" in body:
+            return turns.set_folder_instructions(folder_id, _text_field(body, "instructions"))
         return turns.rename_folder(folder_id, _text_field(body, "name"))
     except KeyError:
         raise HTTPException(status_code=404, detail="no such folder")
@@ -813,9 +819,21 @@ async def contradictions(conversation_id: str) -> dict:
     return {"contradictions": ctx.contradictions(memory.live())}
 
 
+# Messages already accepted, by the id the app gave them. A send whose answer
+# was lost on the way back is sent again with the same id, and must not ask the
+# model twice. In memory: such a resend comes within moments, not after a restart.
+_accepted_messages: "dict[tuple[str, str], dict]" = {}
+ACCEPTED_MESSAGES_KEPT = 500
+
+
 @app.post("/conversations/{conversation_id}/turns")
 async def create_turn(conversation_id: str, request: Request) -> dict:
     body = await _json(request)
+    client_id = body.get("client_message_id")
+    key = (conversation_id, client_id[:100]) if isinstance(client_id, str) and client_id else None
+    # No await from here to the return, so two copies cannot both get past this.
+    if key and key in _accepted_messages:
+        return _accepted_messages[key]
     text = _text_field(body)
     if not text:
         raise HTTPException(status_code=400, detail="text is required")
@@ -866,6 +884,10 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
     scheduler.enqueue(turn["turn_id"], "chat.reply",
                       {"conversation_id": conversation_id, "text": text,
                        "model_profile": model_profile})
+    if key:
+        _accepted_messages[key] = turn
+        while len(_accepted_messages) > ACCEPTED_MESSAGES_KEPT:
+            _accepted_messages.pop(next(iter(_accepted_messages)))
     return turn
 
 
@@ -940,6 +962,31 @@ async def steer_turn(turn_id: str, request: Request) -> dict:
     return {"ok": True, "note_id": note["id"]}
 
 
+def _carry_attachments(old_turn_id: str, new_turn_id: str) -> None:
+    """The new try is about the same files; without them it answers blind."""
+    for asset in assets.for_turn(old_turn_id):
+        assets.attach(new_turn_id, asset["id"])
+
+
+@app.post("/turns/{turn_id}/branch")
+async def branch_turn(turn_id: str, request: Request) -> dict:
+    """An edit of an older message: a new chat up to that point, asking the new words."""
+    text = _text_field(await _json(request))
+    if not text:
+        raise HTTPException(status_code=400, detail="text is required")
+    try:
+        conversation_id = turns.branch_before(turn_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    turn = turns.create_turn(conversation_id, text)
+    _carry_attachments(turn_id, turn["turn_id"])
+    scheduler.enqueue(turn["turn_id"], "chat.reply",
+                      {"conversation_id": conversation_id, "text": text})
+    return turn
+
+
 @app.post("/turns/{turn_id}/retry-focused")
 async def retry_turn_focused(turn_id: str) -> dict:
     """The same question again, held to what was asked (cognition/drift.py).
@@ -950,18 +997,22 @@ async def retry_turn_focused(turn_id: str) -> dict:
         turn = turns.retry_turn(turn_id)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
+    _carry_attachments(turn_id, turn["turn_id"])
     scheduler.enqueue(turn["turn_id"], "chat.reply",
                       {"conversation_id": turn["conversation_id"], "text": turn["text"], "focus": True})
     return turn
 
 
 @app.post("/turns/{turn_id}/retry")
-async def retry_turn(turn_id: str) -> dict:
-    """CRS §5.2.3 — retry makes a new turn, it never reopens the failed one."""
+async def retry_turn(turn_id: str, request: Request = None) -> dict:
+    """CRS §5.2.3 — retry makes a new turn, it never reopens the failed one.
+    A "text" in the body is the user's edited message."""
+    edited = _text_field(await _json(request)) if request else ""
     try:
-        turn = turns.retry_turn(turn_id)
+        turn = turns.retry_turn(turn_id, edited or None)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
+    _carry_attachments(turn_id, turn["turn_id"])
 
     # The new turn already knows both of these. Reading them back out of the
     # table instead meant retrying an incognito turn found no row, raised, and
@@ -997,6 +1048,9 @@ async def watch_turn(turn_id: str) -> dict:
 
 
 # ── Assets ───────────────────────────────────────────────────────────────────
+MAX_UPLOAD_BYTES = 500 * 1024 * 1024   # Claude's limit for a file in a chat
+
+
 @app.post("/assets")
 async def upload_asset(
     file: UploadFile = File(...),
@@ -1008,6 +1062,14 @@ async def upload_asset(
     V1 parsed the file here, inside the request, on the event loop — which is
     why a large PDF froze the whole app.
     """
+    # Checked before reading: the whole file is held in memory, and a disk
+    # image dropped by mistake would take the app down with it.
+    if (file.size or 0) > MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"This file is over {MAX_UPLOAD_BYTES // (1024 * 1024)} MB, "
+                   "the largest Primnox takes.",
+        )
     data = await file.read()
     if not data:
         raise HTTPException(status_code=400, detail="empty file")

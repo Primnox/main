@@ -14,6 +14,7 @@ import {
   makeStyles,
   mergeClasses,
   tokens,
+  Switch,
 } from '@fluentui/react-components';
 import {
   CheckmarkCircleFilled,
@@ -26,6 +27,7 @@ import {
   WeatherSunnyRegular,
 } from '@fluentui/react-icons';
 import { DENSITIES, useDensity, type Density } from '../density';
+import { readEasyReading, setEasyReading } from '../easyReading';
 import { PrimnoxMark, useThemeMode, type ThemeMode, GooSpinner, ReadyChip, PALETTES, usePalette, BACKDROPS, useBackdrop, getPalette, primnoxTheme, type Backdrop } from '@primnox/ui';
 import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
 import { AccountTab } from '../settings/AccountTab';
@@ -264,6 +266,7 @@ export function SettingsView({
   const { palette, setPalette } = usePalette();
   const { backdrop, setBackdrop } = useBackdrop();
   const [density, setDensity] = useDensity();
+  const [easyReading, setEasyReadingShown] = useState(readEasyReading);
   const rootRef = useRef<HTMLDivElement>(null);
   const narrow = useElementWidth(rootRef) < 720;
   const navRef = useRef<HTMLDivElement>(null);
@@ -602,6 +605,16 @@ export function SettingsView({
                     );
                   })}
                 </div>
+              </Section>
+              <Section title="Easier reading" lead="A wider font with more space between letters and words.">
+                <Switch
+                  checked={easyReading}
+                  label="Use the easy-to-read font"
+                  onChange={(_, d) => {
+                    setEasyReading(d.checked);
+                    setEasyReadingShown(d.checked);
+                  }}
+                />
               </Section>
               <Section
                 title="Density"

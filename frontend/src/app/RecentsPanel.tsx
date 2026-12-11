@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   Button,
+  Checkbox,
   Dialog,
   DialogActions,
   DialogBody,
@@ -32,6 +33,7 @@ import {
   FolderArrowRightRegular,
   FolderRegular,
   MoreHorizontalRegular,
+  MultiselectLtrRegular,
   PinFilled,
   PinOffRegular,
   PinRegular,
@@ -41,6 +43,7 @@ import { RailListSkeleton } from '@primnox/ui';
 import type { ChatApi } from './data/useChat';
 import { ArchivedChatsDialog } from './ArchivedChatsDialog';
 import { NameDialog } from './NameDialog';
+import { ProjectMenu } from './ProjectMenu';
 import { OverflowText } from './OverflowTooltip';
 
 /* The backend names an untitled chat "New Chat" and retitles it from its
@@ -52,6 +55,8 @@ const useStyles = makeStyles({
   /* No horizontal padding of its own: the drawer body already insets its
      children, and adding more pushed these rows' icons out of line with the
      NavItems above them. */
+  selectBar: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, padding: `0 ${tokens.spacingHorizontalS}` },
+  selectCount: { flex: 1, minWidth: 0, fontSize: tokens.fontSizeBase200, color: tokens.colorNeutralForeground3 },
   root: {
     display: 'flex',
     flexDirection: 'column',
@@ -84,6 +89,7 @@ const useStyles = makeStyles({
      centring put the … button 7 px above the word. */
   header: { display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', paddingRight: tokens.spacingHorizontalXS },
   headerMore: { marginBottom: '2px' },
+  folderRow: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS },
   folderToggle: {
     display: 'flex',
     alignItems: 'center',
@@ -178,6 +184,7 @@ interface Conversation {
 interface Folder {
   id: string;
   name: string;
+  instructions?: string;
   conversation_count?: number;
 }
 
@@ -188,6 +195,8 @@ type RowActions = {
   onMove: (c: Conversation, folderId: string | null) => void;
   onArchive: (c: Conversation) => void;
   onDelete: (c: Conversation) => void;
+  selected: Set<string> | null;
+  onToggle: (id: string) => void;
 };
 
 /* The conversation list in the rail.
@@ -196,6 +205,8 @@ type RowActions = {
  * be filtered out of the day groups and never drawn anywhere else, so filing
  * a chat made it disappear from the sidebar entirely.
  */
+const PAGE = 100;
+
 export function RecentsPanel({
   chat,
   activeConversationId,
@@ -214,6 +225,10 @@ export function RecentsPanel({
   const [renaming, setRenaming] = useState<Conversation | null>(null);
   const [deleting, setDeleting] = useState<Conversation | null>(null);
   const [archivedOpen, setArchivedOpen] = useState(false);
+  // Chats ticked for deleting together; null when not selecting.
+  const [selected, setSelected] = useState<Set<string> | null>(null);
+  const [confirmMany, setConfirmMany] = useState(false);
+  const [shown, setShown] = useState(PAGE);
 
   /* A chat nobody has written in is not listed unless it is the one open —
      New chat reuses it, so a row for it is only ever an empty "New Chat". */
@@ -226,12 +241,13 @@ export function RecentsPanel({
   const loose = filtered.filter((c) => !c.pinned_at && !c.folder_id);
   const groups = useMemo(() => {
     const byGroup = new Map<string, Conversation[]>();
-    for (const c of loose) {
+    // Drawn a page at a time: hundreds of rows make every click in the rail slow.
+    for (const c of loose.slice(0, shown)) {
       const g = dayGroup(c.updated_at);
       byGroup.set(g, [...(byGroup.get(g) ?? []), c]);
     }
     return byGroup;
-  }, [loose]);
+  }, [loose, shown]);
 
   const actions: RowActions = {
     folders,
@@ -240,6 +256,22 @@ export function RecentsPanel({
     onMove: (c, folderId) => chat.moveToFolder(c.id, folderId).catch(() => undefined),
     onArchive: (c) => chat.archiveConversation(c.id).catch(() => undefined),
     onDelete: setDeleting,
+    selected,
+    onToggle: (id) =>
+      setSelected((s) => {
+        const next = new Set(s);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        return next;
+      }),
+  };
+
+  const deleteSelected = async () => {
+    const ids = [...(selected ?? [])];
+    setConfirmMany(false);
+    setSelected(null);
+    // One at a time: a failure leaves that chat listed and does not stop the rest.
+    for (const id of ids) await Promise.resolve(chat.deleteConversation(id)).catch(() => undefined);
   };
 
   const toggleFolder = (id: string) =>
@@ -272,16 +304,32 @@ export function RecentsPanel({
               <MenuItem icon={<Archive20Regular />} onClick={() => setArchivedOpen(true)}>
                 Archived chats
               </MenuItem>
+              <MenuItem icon={<MultiselectLtrRegular />} disabled={filtered.length === 0} onClick={() => setSelected(new Set())}>
+                Select chats
+              </MenuItem>
             </MenuList>
           </MenuPopover>
         </Menu>
       </div>
+
+      {selected && (
+        <div className={styles.selectBar} role="toolbar" aria-label="Selected chats">
+          <Text className={styles.selectCount} aria-live="polite">{selected.size} selected</Text>
+          <Button size="small" appearance="subtle" icon={<DeleteRegular />} disabled={selected.size === 0} onClick={() => setConfirmMany(true)}>
+            Delete
+          </Button>
+          <Button size="small" appearance="subtle" onClick={() => setSelected(null)}>
+            Cancel
+          </Button>
+        </div>
+      )}
 
       {folders.map((f: Folder) => {
         const rows = inFolder(f.id);
         const open = !collapsed.has(f.id);
         return (
           <div key={f.id}>
+            <div className={styles.folderRow}>
             <button type="button" className={styles.folderToggle} onClick={() => toggleFolder(f.id)} aria-expanded={open}>
               {/* One chevron that turns, rather than two that swap. */}
               <ChevronRightRegular fontSize={12} className={mergeClasses(styles.chevron, open && styles.chevronOpen)} />
@@ -289,6 +337,13 @@ export function RecentsPanel({
               <OverflowText className={styles.folderName} text={f.name} positioning={ROW_TIP} />
               <span key={rows.length} className={mergeClasses('pnx-bump', styles.folderCount)}>{rows.length}</span>
             </button>
+              <ProjectMenu
+                project={f}
+                onRename={(name) => chat.renameFolder(f.id, name)}
+                onInstructions={(text) => chat.setFolderInstructions(f.id, text)}
+                onDelete={() => chat.deleteFolder(f.id)}
+              />
+            </div>
             {open && (
               <div className={styles.nested}>
                 {rows.length === 0 ? (
@@ -317,6 +372,12 @@ export function RecentsPanel({
           <ConvoList rows={rows} activeConversationId={activeConversationId} onOpen={onOpen} actions={actions} />
         </div>
       ))}
+
+      {loose.length > shown && (
+        <Button size="small" appearance="subtle" onClick={() => setShown((n) => n + PAGE)}>
+          Show older chats ({loose.length - shown})
+        </Button>
+      )}
 
       {loaded && filtered.length === 0 && <Text className={styles.empty}>Nothing yet</Text>}
       {!loaded && !chat.listError && <RailListSkeleton label="Loading your chats…" rows={6} groups={2} />}
@@ -353,6 +414,24 @@ export function RecentsPanel({
         onSubmit={(title) => chat.renameConversation(renaming!.id, title)}
         onClose={() => setRenaming(null)}
       />
+      <Dialog open={confirmMany} onOpenChange={(_, d) => setConfirmMany(d.open)}>
+        <DialogSurface>
+          <DialogBody>
+            <DialogTitle>Delete {selected?.size} {selected?.size === 1 ? 'chat' : 'chats'}?</DialogTitle>
+            <DialogContent className={styles.dialogText}>
+              Their messages are deleted permanently. Files they produced stay in the Library.
+            </DialogContent>
+            <DialogActions>
+              <Button appearance="secondary" onClick={() => setConfirmMany(false)}>
+                Cancel
+              </Button>
+              <Button appearance="primary" onClick={deleteSelected}>
+                Delete
+              </Button>
+            </DialogActions>
+          </DialogBody>
+        </DialogSurface>
+      </Dialog>
       <Dialog open={!!deleting} onOpenChange={(_, d) => !d.open && setDeleting(null)}>
         <DialogSurface>
           <DialogBody>
@@ -407,7 +486,7 @@ function ConvoList({
         <ListItem
           key={c.id}
           value={c.id}
-          onAction={() => onOpen(c.id)}
+          onAction={() => (actions.selected ? actions.onToggle(c.id) : onOpen(c.id))}
           aria-current={c.id === activeConversationId ? 'page' : undefined}
           onContextMenu={(e) => {
             e.preventDefault();
@@ -425,12 +504,22 @@ function ConvoList({
             {c.incognito ? <EyeOffRegular fontSize={12} /> : null} {shownTitle(c.title)}
           </OverflowText>
           <span role="gridcell" className={styles.convoCell}>
-            <RowMenu
-              conversation={c}
-              actions={actions}
-              at={menuAt?.id === c.id ? menuAt : null}
-              onClosed={() => setMenuAt(null)}
-            />
+            {actions.selected ? (
+              <Checkbox
+                checked={actions.selected.has(c.id)}
+                aria-label={`Select ${shownTitle(c.title)}`}
+                // The row's own click would toggle it a second time.
+                onClick={(e) => e.stopPropagation()}
+                onChange={() => actions.onToggle(c.id)}
+              />
+            ) : (
+              <RowMenu
+                conversation={c}
+                actions={actions}
+                at={menuAt?.id === c.id ? menuAt : null}
+                onClosed={() => setMenuAt(null)}
+              />
+            )}
           </span>
         </ListItem>
       ))}

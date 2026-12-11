@@ -114,7 +114,7 @@ def test_utf8_with_a_bom_loses_the_bom(tmp_path):
 
 def test_ordinary_utf8_is_unchanged(tmp_path):
     path = tmp_path / "notes.txt"
-    path.write_text("plain notes\twith a tab\nनमस्ते\n", encoding="utf-8")
+    path.write_bytes("plain notes\twith a tab\nनमस्ते\n".encode("utf-8"))   # no CRLF on Windows
     assert _extract_text(path, "text")[0] == "plain notes\twith a tab\nनमस्ते\n"
 
 

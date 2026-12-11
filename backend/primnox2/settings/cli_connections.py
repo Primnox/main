@@ -256,8 +256,12 @@ def build_argv(cli_id: str, exe: str, model: str, *, system_file: str | None = N
     raise ValueError(f"unknown cli: {cli_id}")
 
 
-_AGY_NO_TOOLS = ("You are a plain chat model. Do not use any tools, commands or files. "
-                 "Answer in text only.\n\n")
+# It runs in plan mode so it cannot touch the machine, and left alone that also
+# makes it answer a request with a plan and "shall I proceed?".
+_AGY_NO_TOOLS = ("You are a plain chat model. Do not use any tools, commands or files of your own. "
+                 "Reply in text, using the tool_call format below when the instructions offer tools. "
+                 "Do not write a plan for approval or ask for permission to proceed: when asked to make "
+                 "something, make it in this reply.\n\n")
 
 
 def stdin_for(cli_id: str, system: str, prompt: str) -> str:

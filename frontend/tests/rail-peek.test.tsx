@@ -68,6 +68,23 @@ describe('rail peek', () => {
     expect(peek()).toBeNull();
   });
 
+  it('stays open while a menu from it is open, so its items can be reached', () => {
+    const { host } = setup();
+    fireEvent.mouseEnter(host);
+    act(() => vi.advanceTimersByTime(PEEK_OPEN_MS));
+    // Menus are drawn in a portal outside the rail: the pointer moving onto
+    // one is a mouseleave on the rail.
+    const menu = document.createElement('div');
+    menu.setAttribute('role', 'menu');
+    document.body.appendChild(menu);
+    fireEvent.mouseLeave(host);
+    act(() => vi.advanceTimersByTime(PEEK_CLOSE_MS * 4));
+    expect(peek()).not.toBeNull();
+    menu.remove();
+    act(() => vi.advanceTimersByTime(PEEK_CLOSE_MS * 2));
+    expect(peek()).toBeNull();
+  });
+
   it('Esc closes it wherever focus is', () => {
     const { host } = setup();
     fireEvent.mouseEnter(host);

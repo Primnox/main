@@ -213,7 +213,10 @@ def apply_edits(content: str, edits: list[dict]) -> str:
     """Every edit in order, each on the result of the one before. Raises
     ArtifactError naming the first edit that fails; the caller has written
     nothing by then."""
+    skip = patching.noops(edits)
     for i, edit in enumerate(edits, 1):
+        if i - 1 in skip:
+            continue
         try:
             content, _ = patching.apply(content, str(edit.get("old") or ""),
                                         str(edit.get("new") or ""), bool(edit.get("replace_all")))

@@ -73,6 +73,8 @@ import {
   ChevronRight12Regular,
   Add16Regular,
 } from '@fluentui/react-icons';
+import { ArtifactCard } from '../ArtifactCard';
+import { ArtifactPanel } from '../ArtifactPanel';
 import { api, type CodeEffort, type CodeMode, type CodeSearchHit, type CodeSessionRow } from '../../lib/crs';
 import { codeError } from '../code/errors';
 import { foldExploration, isFinal, latestContext, readingFacts, type CodeTurn, type Item, type PermissionItem, type ToolItem } from '../code/codeFold';
@@ -148,6 +150,8 @@ const SIDEBAR_INLINE_MIN = 760;
 
 const useStyles = makeStyles({
   root: { flex: 1, minWidth: 0, minHeight: 0, display: 'flex', position: 'relative' },
+  /* Floats over the transcript from the right, like the file preview. */
+  artifactDock: { position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 30, display: 'flex', width: 'min(620px, 100%)', maxWidth: '100%' },
   side: {
     width: '264px',
     flexShrink: 0,
@@ -298,7 +302,7 @@ const useStyles = makeStyles({
   },
   noteText: {
     padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`,
-    borderRadius: '14px',
+    borderRadius: '16px',
     border: `${tokens.strokeWidthThin} dashed ${tokens.colorNeutralStroke1}`,
     whiteSpace: 'pre-wrap',
     overflowWrap: 'anywhere',
@@ -453,7 +457,7 @@ const useStyles = makeStyles({
     alignItems: 'center',
     gap: '8px',
     padding: '4px 8px',
-    borderRadius: '6px',
+    borderRadius: '8px',
     background: 'none',
     border: 'none',
     color: tokens.colorNeutralForeground2,
@@ -590,7 +594,7 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground1,
     cursor: 'pointer',
     padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalL}`,
-    borderRadius: '14px',
+    borderRadius: '16px',
     border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     backgroundColor: 'color-mix(in srgb, var(--colorNeutralBackground2) 60%, transparent)',
     transition: 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.32s ease',
@@ -624,7 +628,7 @@ const useStyles = makeStyles({
   },
   ideaGhost: {
     minHeight: '64px',
-    borderRadius: '14px',
+    borderRadius: '16px',
     border: `${tokens.strokeWidthThin} dashed ${tokens.colorNeutralStroke3}`,
     opacity: 0.5,
   },
@@ -1180,6 +1184,7 @@ function Session({
   }, []);
   const [quickOpen, setQuickOpen] = useState(false);
   const [preview, setPreview] = useState<{ path: string; line?: number } | null>(null);
+  const [artifactId, setArtifactId] = useState<string | null>(null);
   const [browserOpen, setBrowserOpen] = useState(false);
   const [rewindTurn, setRewindTurn] = useState<string | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -1775,6 +1780,11 @@ function Session({
           onRefreshGit={git.refresh}
           onComment={comment}
         />
+        {artifactId && (
+          <div className={styles.artifactDock}>
+            <ArtifactPanel id={artifactId} onClose={() => setArtifactId(null)} focusToken={1} />
+          </div>
+        )}
         <QuickOpen sessionId={session.id} open={quickOpen} onClose={() => setQuickOpen(false)} onPick={(p) => setPreview({ path: p })} />
         <FilePreview
           sessionId={session.id}
@@ -1913,6 +1923,8 @@ function Session({
                 onRetry={() => code.retry(t.id).catch(() => undefined)}
                 onComment={comment}
                 onOpenFile={openFile}
+                onOpenArtifact={setArtifactId}
+                activeArtifact={artifactId}
                 onFork={isFinal(t.status) ? () => void fork(t.id) : undefined}
                 onRewind={isFinal(t.status) && !running ? () => setRewindTurn(t.id) : undefined}
                 onReview={i === lastChanged && !running ? () => openChanges('session') : undefined}
@@ -2197,6 +2209,8 @@ function TurnBlock({
   onRetry,
   onComment,
   onOpenFile,
+  onOpenArtifact,
+  activeArtifact,
   onFork,
   onRewind,
   onContinue,
@@ -2208,6 +2222,8 @@ function TurnBlock({
   onRetry: () => void;
   onComment: (path: string, line: string, note: string) => void;
   onOpenFile: (path: string, line?: number) => void;
+  onOpenArtifact: (id: string) => void;
+  activeArtifact: string | null;
   /** Set when the request has finished: a new session with the conversation up to here. */
   onFork?: () => void;
   /** Set when the request changed files that can be put back. */
@@ -2264,7 +2280,7 @@ function TurnBlock({
           e.kind === 'explored' ? (
             <ExploredRow key={`x${e.start}`} summary={e.summary} count={e.items.length}>
               {e.items.map((it, j) => (
-                <ItemView key={j} item={it} last={false} live={false} onAnswer={onAnswer} onComment={onComment} onOpenFile={onOpenFile} />
+                <ItemView key={j} item={it} last={false} live={false} onAnswer={onAnswer} onComment={onComment} onOpenFile={onOpenFile} onOpenArtifact={onOpenArtifact} activeArtifact={activeArtifact} />
               ))}
             </ExploredRow>
           ) : (
@@ -2276,6 +2292,8 @@ function TurnBlock({
               onAnswer={onAnswer}
               onComment={onComment}
               onOpenFile={onOpenFile}
+              onOpenArtifact={onOpenArtifact}
+              activeArtifact={activeArtifact}
             />
           ),
         )}
@@ -2420,6 +2438,8 @@ function ItemView({
   onAnswer,
   onComment,
   onOpenFile,
+  onOpenArtifact,
+  activeArtifact,
 }: {
   item: Item;
   last: boolean;
@@ -2427,6 +2447,8 @@ function ItemView({
   onAnswer: (jobId: string, choice: string, text?: string) => Promise<unknown>;
   onComment: (path: string, line: string, note: string) => void;
   onOpenFile: (path: string, line?: number) => void;
+  onOpenArtifact: (id: string) => void;
+  activeArtifact: string | null;
 }) {
   const styles = useStyles();
   switch (item.k) {
@@ -2456,6 +2478,18 @@ function ItemView({
         <Caption1 className={styles.notice}>
           <Warning16Regular /> {item.text}
         </Caption1>
+      );
+    case 'artifact':
+      return (
+        <ArtifactCard
+          id={item.id}
+          title={item.title}
+          kind={item.kind}
+          language={item.language}
+          version={item.version}
+          active={activeArtifact === item.id}
+          onOpen={onOpenArtifact}
+        />
       );
     case 'files':
       return (

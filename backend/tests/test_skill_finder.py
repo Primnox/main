@@ -56,7 +56,7 @@ def test_search_offers_only_skills_that_work_here(fake):
 def test_install_keeps_text_never_scripts_and_marks_it(fake, tmp_path):
     url = RAW + "skills/status-updates/SKILL.md"
     assert finder.install(url) == {"name": "status-updates", "files": 1, "source": "acme/skills"}
-    saved = sorted(str(p.relative_to(tmp_path / "skills")) for p in (tmp_path / "skills").rglob("*") if p.is_file())
+    saved = sorted(p.relative_to(tmp_path / "skills").as_posix() for p in (tmp_path / "skills").rglob("*") if p.is_file())
     assert saved == ["status-updates/SKILL.md", "status-updates/examples/weekly.md"]
     assert not any(u.endswith(".py") for u in fake)
     skill = loader.get("status-updates")

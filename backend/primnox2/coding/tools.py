@@ -42,7 +42,7 @@ ACTIVE: "contextvars.ContextVar[Path | None]" = contextvars.ContextVar("primnox_
 # folders. Advertised in a code session they compete with the code_* tools:
 # measured on a real repo, the first call of the first turn was read_file on
 # README.md, which failed, then the model corrected itself to code_read.
-HIDDEN_IN_CODE = frozenset({"list_folder", "read_file", "search_files", "change_files"})
+HIDDEN_IN_CODE = frozenset({"list_folder", "read_file", "search_files", "change_files", "open_study"})
 
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "env", "__pycache__", ".mypy_cache",
              ".pytest_cache", ".ruff_cache", "dist", "build", ".next", "target", ".idea", ".vs",

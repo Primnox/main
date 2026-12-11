@@ -438,3 +438,11 @@ def test_a_lone_angle_bracket_that_is_not_markup_is_released_at_the_end():
     hold = cc.MarkupHold()
     out = hold.feed("if a < b then") + hold.finish()
     assert out == "if a < b then"
+
+
+def test_antigravity_is_told_to_do_the_work_instead_of_asking_to_proceed():
+    """2026-12-10: run with --mode plan, it answered "make a calculator" with a
+    plan and "should I proceed?", so nothing was made and nothing opened."""
+    sent = json.loads(cc.stdin_for("agy", "SYSTEM", "make a calculator"))["message"]["content"]
+    assert "Do not write a plan" in sent
+    assert "ask for permission to proceed" in sent

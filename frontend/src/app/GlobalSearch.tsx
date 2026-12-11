@@ -110,7 +110,7 @@ const useStyles = makeStyles({
     alignItems: 'center',
     gap: tokens.spacingHorizontalM,
     padding: '9px 10px',
-    borderRadius: '10px',
+    borderRadius: '12px',
     border: 0,
     backgroundColor: 'transparent',
     font: 'inherit',

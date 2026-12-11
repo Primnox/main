@@ -1,6 +1,6 @@
 ---
 name: primnox-help
-description: questions about Primnox itself: what it can do, where a feature is, how to use or set something up
+description: questions about Primnox itself: what it can do, where things are, how to set them up
 triggers: primnox, this app, what can you do, what are your features, your features, your skills, what skills, can you code, keyboard shortcut, shortcuts, slash command, code tab, the code tab, lessons tab, the library tab, where is the, how do i change the model, switch model, change the model, accent colour, accent color, dark mode, light mode, incognito, artifact panel, export the artifact, download the artifact, save as pdf, artifact as pdf, artifact to pdf, save video, save the video, save audio, settings tab, connect gmail, connect github, connect notion, connect slack, rewind, undo the changes
 ---
 

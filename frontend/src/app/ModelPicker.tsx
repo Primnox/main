@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import {
   Menu,
   MenuDivider,
+  MenuGroup,
+  MenuGroupHeader,
   MenuItem,
   MenuItemRadio,
   MenuList,
@@ -49,7 +51,14 @@ const useStyles = makeStyles({
  * build rather than the existing CRT ModelSwitcher in packages/ui: same
  * "full rewrite, not a restyle" call already made for the account menu.
  */
-export function ModelPicker({ onManage }: { onManage?: () => void } = {}) {
+const EFFORTS = [
+  ['auto', 'Auto'],
+  ['low', 'Low'],
+  ['medium', 'Medium'],
+  ['high', 'High'],
+] as const;
+
+export function ModelPicker({ onManage, withEffort = false }: { onManage?: () => void; withEffort?: boolean } = {}) {
   const styles = useStyles();
   const [profiles, setProfiles] = useState<ModelProfile[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
@@ -66,6 +75,24 @@ export function ModelPicker({ onManage }: { onManage?: () => void } = {}) {
   useEffect(() => {
     refresh();
   }, []);
+
+  const [effort, setEffort] = useState('auto');
+  useEffect(() => {
+    if (!withEffort) return;
+    let live = true;
+    Promise.resolve(api.settings?.())
+      .then((s) => live && s?.stored?.['chat.effort'] && setEffort(s.stored['chat.effort']))
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, [withEffort]);
+
+  const chooseEffort = (value: string) => {
+    const before = effort;
+    setEffort(value);
+    api.writeSettings({ 'chat.effort': value })
+      .then((r) => r?.rejected?.['chat.effort'] && setEffort(before))
+      .catch(() => setEffort(before));
+  };
 
   const active = profiles.find((p) => p.active);
 
@@ -88,8 +115,12 @@ export function ModelPicker({ onManage }: { onManage?: () => void } = {}) {
   return (
     <Menu
       hasCheckmarks
-      checkedValues={{ model: active ? [active.name] : [] }}
+      checkedValues={{ model: active ? [active.name] : [], effort: [effort] }}
       onCheckedValueChange={(_, data) => {
+        if (data.name === 'effort') {
+          if (data.checkedItems[0]) chooseEffort(data.checkedItems[0]);
+          return;
+        }
         const name = data.checkedItems[0];
         if (name && name !== active?.name) select(name);
       }}
@@ -113,6 +144,19 @@ export function ModelPicker({ onManage }: { onManage?: () => void } = {}) {
               {p.name}
             </MenuItemRadio>
           ))}
+          {withEffort && (
+            <>
+              <MenuDivider />
+              <MenuGroup>
+                <MenuGroupHeader>Thinking effort</MenuGroupHeader>
+                {EFFORTS.map(([value, label]) => (
+                  <MenuItemRadio key={value} name="effort" value={value}>
+                    {label}
+                  </MenuItemRadio>
+                ))}
+              </MenuGroup>
+            </>
+          )}
           {onManage && (
             <>
               <MenuDivider />

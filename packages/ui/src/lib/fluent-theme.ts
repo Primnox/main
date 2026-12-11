@@ -195,10 +195,19 @@ const darkStatus: Partial<Theme> = {
    used it). Raised one pixel, it stays the smallest size and stays sharp. */
 const READABLE: Partial<Theme> = { fontSizeBase100: '11px', lineHeightBase100: '16px' };
 
+/* One family of corners: 8 for controls, 12 for cards, 16 for large surfaces.
+   Stock Fluent's 4 and 6 sat beside our own 10, 14, 16 and 18. */
+const SHAPE: Partial<Theme> = {
+  borderRadiusSmall: '4px',
+  borderRadiusMedium: '8px',
+  borderRadiusLarge: '12px',
+  borderRadiusXLarge: '16px',
+};
+
 export function createPrimnoxDarkTheme(name: PaletteName = DEFAULT_PALETTE, backdrop: Backdrop = DEFAULT_BACKDROP): Theme {
   const { ramp } = getPalette(name);
   const n = neutralsFor(backdrop, ramp);
-  return { ...createDarkTheme(ramp), ...n, ...darkInteraction(n), ...darkStatus, ...darkBrandText(ramp), ...focusRing(ramp, 'dark'), ...READABLE };
+  return { ...createDarkTheme(ramp), ...n, ...darkInteraction(n), ...darkStatus, ...darkBrandText(ramp), ...focusRing(ramp, 'dark'), ...READABLE, ...SHAPE };
 }
 
 // Light stays on Fluent's own neutrals: the board has no light-mode palette to
@@ -206,7 +215,7 @@ export function createPrimnoxDarkTheme(name: PaletteName = DEFAULT_PALETTE, back
 // text there is on step 80, at least 8.7:1 on white in every palette.
 export function createPrimnoxLightTheme(name: PaletteName = DEFAULT_PALETTE): Theme {
   const { ramp } = getPalette(name);
-  return { ...createLightTheme(ramp), ...focusRing(ramp, 'light'), ...READABLE };
+  return { ...createLightTheme(ramp), ...focusRing(ramp, 'light'), ...READABLE, ...SHAPE };
 }
 
 /* Built once each, on first use: switching palette or background swaps

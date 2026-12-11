@@ -1292,7 +1292,9 @@ def _is_false_positive_by_shape(text: str, start: int, end: int, label: str) -> 
         return True
     if label in _WALLET_RE and not _WALLET_RE[label].fullmatch(stripped):
         return True
-    if label in ("DOB", "DATE", "AGE") and re.fullmatch(r"\d{1,2}", stripped):
+    # Not AGE: every age is one or two digits, and this let all of them out.
+    # A stray number tagged AGE is caught below, by the words around it.
+    if label in ("DOB", "DATE") and re.fullmatch(r"\d{1,2}", stripped):
         return True
     if (label in ("DATE", "DOB") or _DATETIME_RE.fullmatch(stripped)) and _is_today(stripped):
         return True                                     # list_folder's "2026-11-24 12:28" was an ACCOUNTNUMBER

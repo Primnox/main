@@ -105,23 +105,70 @@ describe('regenerate', () => {
 describe('edit and ask again', () => {
   const box = () => screen.getByLabelText('Message') as HTMLTextAreaElement;
 
-  it('is offered on your newest message only, and brings its words back', async () => {
-    renderChat(chatState([turn('t1'), turn('t2')]));
+  const editBox = () => screen.getByLabelText('Edit your message') as HTMLTextAreaElement;
+
+  it('is offered on your newest message only, and sends the change as a new try', async () => {
+    const { onRetry } = renderChat(chatState([turn('t1'), turn('t2')]));
     const buttons = screen.getAllByRole('button', { name: 'Edit and ask again' });
     expect(buttons).toHaveLength(1);
     fireEvent.click(buttons[0]);
-    await waitFor(() => expect(box().value).toBe('question t2'));
+    expect(editBox().value).toBe('question t2');
+    fireEvent.change(editBox(), { target: { value: 'a better question' } });
+    fireEvent.keyDown(editBox(), { key: 'Enter' });
+    await waitFor(() => expect(onRetry).toHaveBeenCalledWith('t2', 'a better question'));
+    expect(screen.queryByLabelText('Edit your message')).toBeNull();
   });
 
-  it('keeps a draft already being typed, under the words brought back', async () => {
-    renderChat(chatState([turn('t1')]));
+  it('can be cancelled, leaving the message and a half-typed draft alone', () => {
+    const { onRetry } = renderChat(chatState([turn('t1')]));
     fireEvent.change(box(), { target: { value: 'half a thought' } });
     fireEvent.click(screen.getByRole('button', { name: 'Edit and ask again' }));
-    await waitFor(() => expect(box().value).toBe('question t1\n\nhalf a thought'));
+    fireEvent.keyDown(editBox(), { key: 'Escape' });
+    expect(screen.queryByLabelText('Edit your message')).toBeNull();
+    expect(box().value).toBe('half a thought');
+    expect(onRetry).not.toHaveBeenCalled();
   });
 
   it('is not offered while a reply is running', () => {
     renderChat(chatState([turn('t1', { status: 'streaming', assistantText: 'part' })]));
     expect(screen.queryByRole('button', { name: 'Edit and ask again' })).toBeNull();
+  });
+});
+
+describe('editing an older message', () => {
+  it('is sent as a new chat, not as a retry', async () => {
+    const onRetry = vi.fn(async () => {});
+    const onBranch = vi.fn(async () => {});
+    render(
+      <PrimnoxFluentProvider>
+        <ChatView
+          state={chatState([turn('t1'), turn('t2')])}
+          conversationTitle="Chat"
+          onSend={vi.fn(async () => {})}
+          onCancel={vi.fn(async () => {})}
+          onRetry={onRetry}
+          onBranch={onBranch}
+          onOpenSearch={() => {}}
+          onOpenMemory={() => {}}
+          contextOpen={false}
+          onToggleContext={() => {}}
+          onResume={() => {}}
+          onEndIncognito={() => {}}
+          onManageModels={() => {}}
+          onRenameConversation={async () => {}}
+          onStartIncognito={() => {}}
+          onDeleteConversation={() => {}}
+          railCollapsed={false}
+          onExpandRail={() => {}}
+          onOpenToolSettings={() => {}}
+        />
+      </PrimnoxFluentProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit in a new chat' }));
+    const edit = screen.getByLabelText('Edit your message');
+    fireEvent.change(edit, { target: { value: 'asked differently' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send in a new chat' }));
+    await waitFor(() => expect(onBranch).toHaveBeenCalledWith('t1', 'asked differently'));
+    expect(onRetry).not.toHaveBeenCalled();
   });
 });

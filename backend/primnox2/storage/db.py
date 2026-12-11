@@ -6,6 +6,7 @@ files they cannot without ATTACH and a shared journal.
 """
 from __future__ import annotations
 
+import json
 import sqlite3
 import threading
 import time
@@ -666,6 +667,22 @@ _MIGRATIONS = [
 ]
 
 
+def _keep_partial_reply(c, turn_id: str, now: int) -> None:
+    from ..ids import MSG, new_id
+
+    if c.execute("SELECT 1 FROM messages WHERE turn_id = ? AND role = 'assistant'",
+                 (turn_id,)).fetchone():
+        return
+    text = "".join(
+        json.loads(r["payload"]).get("text") or ""
+        for r in c.execute("SELECT payload FROM events WHERE turn_id = ? AND kind = 'token'"
+                           " ORDER BY sequence", (turn_id,))
+    )
+    if text.strip():
+        c.execute("INSERT INTO messages (id,turn_id,role,text,partial,blocks,created_at)"
+                  " VALUES (?,?,'assistant',?,1,'[]',?)", (new_id(MSG), turn_id, text, now))
+
+
 def sweep_on_boot() -> dict:
     """CRS §10.3 — nothing may stay non-terminal across a restart.
 
@@ -700,7 +717,11 @@ def sweep_on_boot() -> dict:
             " WHERE status NOT IN ('completed','failed','cancelled')"
         ).fetchall()
 
-        # Partial assistant text is preserved — the message row is untouched.
+        # A reply being written has no message row yet, only its token events,
+        # so without this the half the person watched arrive vanishes on reload.
+        for row in doomed:
+            _keep_partial_reply(c, row["id"], now)
+
         failed_turns = c.execute(
             "UPDATE turns SET status='failed', error_code='internal', "
             "       error_message='interrupted by shutdown', error_retryable=1, completed_at=? "

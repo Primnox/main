@@ -29,6 +29,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'Appearance', label: 'Colour', words: 'color accent palette' },
   { tab: 'Appearance', label: 'Background', words: 'backdrop black charcoal tinted dark surface' },
   { tab: 'Appearance', label: 'Density', words: 'compact spacious spacing padding' },
+  { tab: 'Appearance', label: 'Easier reading', words: 'dyslexia dyslexic font legible letters spacing accessibility' },
   // Models
   { tab: 'Models', label: 'OmniRoute', words: 'gateway router' },
   { tab: 'Models', label: 'Your providers', words: 'api key ollama openai anthropic local model add provider profile' },

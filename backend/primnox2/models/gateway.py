@@ -18,9 +18,11 @@ import json
 import logging
 import os
 import re
+import socket
 import sys
 import threading
 import time
+import urllib.request
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -331,6 +333,75 @@ _LOCAL_READ_TIMEOUT_S = 600.0
 _LOCAL_STREAM_DEADLINE_S = 900.0
 
 
+# "Has the user pressed Stop?", for the reply being streamed on this thread.
+_stop_asked: ContextVar["Callable[[], bool] | None"] = ContextVar("primnox_stop", default=None)
+_STOP_POLL_S = 0.5
+
+
+def stoppable(stream, asked: Callable[[], bool]):
+    """`stream`, but cut off as soon as `asked()` is true, even while the model
+    is silent. Raises local_slots.Abandoned, like Stop while waiting in line."""
+    token = _stop_asked.set(asked)
+    try:
+        yield from stream
+    finally:
+        _stop_asked.reset(token)
+
+
+def _open(req, timeout: float):
+    """urlopen, but Stop ends the wait for the first byte too. A server may
+    send nothing, not even headers, until the model's first word (the CLI
+    bridge does), and the read cannot be interrupted before there is one. So it
+    waits on another thread, which closes whatever arrives too late."""
+    asked = _stop_asked.get()
+    if asked is None:
+        return urllib.request.urlopen(req, timeout=timeout)
+    box: dict = {}
+    lock, ready, gone = threading.Lock(), threading.Event(), threading.Event()
+
+    def _wait():
+        try:
+            box["resp"] = urllib.request.urlopen(req, timeout=timeout)
+        except BaseException as exc:                       # noqa: BLE001
+            box["error"] = exc                             # raised on the caller's thread
+        with lock:
+            ready.set()
+            if gone.is_set() and "resp" in box:
+                _cut(box["resp"])
+
+    threading.Thread(target=_wait, daemon=True).start()
+    while not ready.wait(_STOP_POLL_S):
+        if asked():
+            with lock:
+                if not ready.is_set():
+                    gone.set()
+                    raise local_slots.Abandoned()
+    if "error" in box:
+        raise box["error"]
+    return box["resp"]
+
+
+def _cut(resp) -> None:
+    """Unblock a read of `resp` from another thread. The socket itself has to
+    be closed: on Windows neither close() nor shutdown() wakes a pending read
+    (close() waits behind it)."""
+    try:
+        sock = resp.fp.raw._sock
+        try:
+            sock.shutdown(socket.SHUT_RDWR)                # wakes it elsewhere
+        except OSError:
+            pass
+        # Not sock.close(): the response still holds the socket, so that only
+        # lowers a count. Detached first, so nothing closes the number twice.
+        socket.close(sock.detach())
+    except Exception:                                      # noqa: BLE001
+        pass
+    try:
+        resp.close()
+    except Exception:                                      # noqa: BLE001
+        pass  # the read this unblocks will raise; that IS the point
+
+
 def _bounded_stream(resp, deadline_s: float = _STREAM_DEADLINE_S):
     """Yield lines from an HTTP streaming response, force-closing it if the
     TOTAL time since the request opened exceeds `deadline_s`.
@@ -352,10 +423,8 @@ def _bounded_stream(resp, deadline_s: float = _STREAM_DEADLINE_S):
     on some platforms/timings, as a quiet early EOF on others (see below
     for why both are handled the same way).
 
-    This does not by itself fix a user's Stop button doing nothing against
-    a silent connection (that needs the cancel flag threaded down to here
-    too, a larger change) — it bounds the failure so a hung turn cannot
-    outlive this deadline regardless of whether anyone clicks anything.
+    The same thread watches for Stop (see `stoppable`): the token loop only
+    notices it when a token arrives, and a model can be silent for minutes.
 
     Whether a force-close makes the blocked read RAISE or just return an
     early, quiet EOF is platform- and timing-dependent — Windows and Linux
@@ -369,33 +438,58 @@ def _bounded_stream(resp, deadline_s: float = _STREAM_DEADLINE_S):
     surfaced.
     """
     watchdog_fired = False
+    stopped = False
+    done = threading.Event()
+    asked = _stop_asked.get()                               # read on this thread
 
     def _watchdog():
-        nonlocal watchdog_fired
-        watchdog_fired = True
-        try:
-            resp.close()
-        except Exception:                                  # noqa: BLE001
-            pass  # the read this unblocks will raise; that IS the point
+        nonlocal watchdog_fired, stopped
+        end = time.monotonic() + deadline_s
+        while True:
+            left = end - time.monotonic()
+            if done.wait(max(0.0, min(left, _STOP_POLL_S) if asked else left)):
+                return
+            if time.monotonic() >= end:
+                watchdog_fired = True
+                break
+            try:
+                if asked and asked():
+                    stopped = True
+                    break
+            except Exception:                              # noqa: BLE001
+                pass  # a failed check must not end a healthy reply
+        _cut(resp)
 
-    timer = threading.Timer(deadline_s, _watchdog)
-    timer.daemon = True                                     # never blocks process exit
-    timer.start()
+    threading.Thread(target=_watchdog, daemon=True).start()  # never blocks process exit
     try:
         for raw in resp:
-            if watchdog_fired:
+            if watchdog_fired or stopped:
                 break                                       # a byte and the close raced; don't trust it
             yield raw
     except Exception:
-        if not watchdog_fired:
+        if not (watchdog_fired or stopped):
             raise
-        # fall through — reported as a TimeoutError below either way
+        # fall through — reported below either way
     finally:
-        timer.cancel()
+        done.set()
+    if stopped:
+        raise local_slots.Abandoned()
     if watchdog_fired:
         raise TimeoutError(
             f"provider sent no complete reply within {deadline_s:.0f}s "
             "(connection force-closed; see _bounded_stream)")
+
+
+def _raise_stream_error(error) -> None:
+    """A provider can fail after answering 200, in the middle of the stream.
+    Skipped, that reads as a reply that simply ended."""
+    if not error:
+        return
+    if isinstance(error, dict):
+        kind = str(error.get("type") or error.get("code") or "").strip()
+        message = str(error.get("message") or error)
+        raise RuntimeError(f"{kind}: {message}" if kind else message)
+    raise RuntimeError(str(error))
 
 
 class OpenAICompatProvider:
@@ -504,7 +598,7 @@ class OpenAICompatProvider:
             )
         read_timeout, deadline = self._timeouts()
         try:
-            opened = urllib.request.urlopen(request(body), timeout=read_timeout)
+            opened = _open(request(body), timeout=read_timeout)
         except urllib.error.HTTPError as exc:
             # A model or server with no reasoning setting refuses the field
             # (400). The effort is the session's, the model is not, so it is
@@ -513,7 +607,8 @@ class OpenAICompatProvider:
                 raise
             plain = json.loads(body)
             plain.pop("reasoning_effort", None)
-            opened = urllib.request.urlopen(request(json.dumps(plain).encode()), timeout=read_timeout)
+            opened = _open(request(json.dumps(plain).encode()), timeout=read_timeout)
+        finished = False
         with opened as resp:
             for raw in _bounded_stream(resp, deadline):
                 line = raw.decode("utf-8", "replace").strip()
@@ -526,6 +621,7 @@ class OpenAICompatProvider:
                     chunk = json.loads(data)
                 except json.JSONDecodeError:
                     continue
+                _raise_stream_error(chunk.get("error"))
                 if usage is not None and chunk.get("usage"):
                     u = chunk["usage"]
                     usage["input_tokens"] = u.get("prompt_tokens")
@@ -536,6 +632,13 @@ class OpenAICompatProvider:
                     # unknown.
                     if isinstance(u.get("cost"), (int, float)):
                         usage["cost_usd"] = float(u["cost"])
+                choices = chunk.get("choices") or [{}]
+                reason = (choices[0] or {}).get("finish_reason")
+                finished = finished or bool(reason)
+                if usage is not None and reason == "length":
+                    usage["cut_off"] = True
+                if usage is not None and reason == "content_filter":
+                    usage["refused"] = True
                 try:
                     delta_obj = chunk["choices"][0]["delta"]
                 except (KeyError, IndexError):
@@ -552,6 +655,10 @@ class OpenAICompatProvider:
                 content = delta_obj.get("content")
                 if content:
                     yield content
+        # Reached only without "[DONE]". Some servers never send it, but one
+        # that sends no finish_reason either has hung up mid-reply.
+        if usage is not None and not finished:
+            usage["cut_off"] = "dropped"
 
     def _stream_ollama(self, messages: list[dict], model: str | None, usage: dict | None,
                        on_thinking: Callable[[str], None] | None) -> Iterator[str]:
@@ -584,7 +691,7 @@ class OpenAICompatProvider:
 
         read_timeout, deadline = self._timeouts()
         try:
-            resp = urllib.request.urlopen(request(payload), timeout=read_timeout)
+            resp = _open(request(payload), timeout=read_timeout)
         except urllib.error.HTTPError as exc:
             # A model with no thinking mode refuses any `think` (400 "does not
             # support thinking"). The setting is global, the model is not, so
@@ -592,7 +699,7 @@ class OpenAICompatProvider:
             if exc.code != 400 or "think" not in payload:
                 raise
             payload.pop("think")
-            resp = urllib.request.urlopen(request(payload), timeout=read_timeout)
+            resp = _open(request(payload), timeout=read_timeout)
         with resp:
             for raw in _bounded_stream(resp, deadline):
                 line = raw.decode("utf-8", "replace").strip()
@@ -611,10 +718,14 @@ class OpenAICompatProvider:
                     yield message["content"]
                 if chunk.get("done"):
                     if usage is not None:
+                        if chunk.get("done_reason") == "length":
+                            usage["cut_off"] = True
                         usage["input_tokens"] = chunk.get("prompt_eval_count")
                         usage["output_tokens"] = chunk.get("eval_count")
                         usage["model"] = chunk.get("model")
                     return
+        if usage is not None:
+            usage["cut_off"] = "dropped"
 
 
 def _absorb_usage(sink: dict, reported: dict) -> None:
@@ -749,6 +860,10 @@ def _cacheable_conversation(convo: list[dict]) -> list[dict]:
 
 
 
+REPLY_TOKENS = 16_000
+SMALL_REPLY_TOKENS = 4096
+
+
 class AnthropicProvider:
     """Anthropic's messages API — a different wire format, same contract.
 
@@ -791,36 +906,46 @@ class AnthropicProvider:
         convo = [m for m in messages if m["role"] != "system"]
 
         # Thinking's budget has to come out of max_tokens, not add to it — the
-        # API rejects a budget >= max_tokens outright. 4096 total, 1024 of it
-        # thinking, leaves 3072 for the actual reply; a smaller total budget
-        # here would starve one or the other.
-        max_tokens = 4096
+        # API rejects a budget >= max_tokens outright. The reply gets
+        # REPLY_TOKENS on top of it: at the old 4096 a long page or file was
+        # chopped partway. Only what is actually written is billed.
         budget = 1024
         e = turn_effort()
         if e == "low":
             thinking = False
         elif e in _ANTHROPIC_THINKING:
             thinking, budget = True, _ANTHROPIC_THINKING[e]
-            max_tokens = budget + 4096
-        body = json.dumps({
-            "model": model or self.model,
-            "max_tokens": max_tokens,
-            "stream": True,
-            **({"system": _cacheable_system(system)} if system else {}),
-            "messages": _cacheable_conversation(convo),
-            **({"thinking": {"type": "enabled", "budget_tokens": budget}} if thinking else {}),
-        }).encode()
-        req = urllib.request.Request(
-            f"{self.base_url}/v1/messages",
-            data=body,
-            headers={
-                "Content-Type": "application/json",
-                "User-Agent": USER_AGENT,
-                "x-api-key": self.api_key,
-                "anthropic-version": "2023-06-01",
-            },
-        )
-        with urllib.request.urlopen(req, timeout=120) as resp:
+
+        def request(reply_tokens: int):
+            total = reply_tokens + (budget if thinking else 0)
+            body = json.dumps({
+                "model": model or self.model,
+                "max_tokens": total,
+                "stream": True,
+                **({"system": _cacheable_system(system)} if system else {}),
+                "messages": _cacheable_conversation(convo),
+                **({"thinking": {"type": "enabled", "budget_tokens": budget}} if thinking else {}),
+            }).encode()
+            return urllib.request.Request(
+                f"{self.base_url}/v1/messages",
+                data=body,
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": USER_AGENT,
+                    "x-api-key": self.api_key,
+                    "anthropic-version": "2023-06-01",
+                },
+            )
+
+        try:
+            opened = _open(request(REPLY_TOKENS), timeout=120)
+        except urllib.error.HTTPError as exc:
+            # An older model allows less and refuses the request outright.
+            if exc.code != 400:
+                raise
+            opened = _open(request(SMALL_REPLY_TOKENS), timeout=120)
+        finished = False
+        with opened as resp:
             for raw in _bounded_stream(resp):
                 line = raw.decode("utf-8", "replace").strip()
                 if not line.startswith("data:"):
@@ -842,6 +967,22 @@ class AnthropicProvider:
                     elif event.get("type") == "message_delta":
                         _absorb_usage(usage, event.get("usage", {}) or {})
 
+                if event.get("type") == "error":
+                    _raise_stream_error(event.get("error") or "unknown error")
+
+                if event.get("type") == "message_stop" or (
+                        event.get("type") == "message_delta"
+                        and (event.get("delta") or {}).get("stop_reason")):
+                    finished = True
+
+                if usage is not None and event.get("type") == "message_delta" and (
+                        (event.get("delta") or {}).get("stop_reason")
+                        in ("max_tokens", "model_context_window_exceeded")):
+                    usage["cut_off"] = True
+                if usage is not None and event.get("type") == "message_delta" and (
+                        (event.get("delta") or {}).get("stop_reason") == "refusal"):
+                    usage["refused"] = True
+
                 if event.get("type") == "content_block_delta":
                     delta = event.get("delta", {})
                     # A thinking block streams as `thinking_delta` (payload
@@ -857,6 +998,8 @@ class AnthropicProvider:
                     text = delta.get("text")
                     if text:
                         yield text
+        if usage is not None and not finished:
+            usage["cut_off"] = "dropped"
 
 
 def _load_env_file() -> None:
@@ -1466,9 +1609,12 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
     working, mirroring V1's own "log and continue unscrubbed" choice at this
     exact boundary.
 
-    The system message is EXEMPT, and that is not a privacy hole: it is the
-    prompt Primnox wrote, it contains none of the user's data, and it carries
-    the tool syntax the model has to reproduce verbatim. Scrubbing it was
+    Primnox's own system prompt, the FIRST message, is EXEMPT, and that is not
+    a privacy hole: it contains none of the user's data, and it carries the
+    tool syntax the model has to reproduce verbatim. Later system messages are
+    the user's data (memory, attached files, the summary of earlier turns; see
+    context/service.py) and are scrubbed like anything else. Scrubbing the
+    prompt was
     measured doing real damage — `<run_python>...</run_python>` came back as
     §BIC_1§ (detected as a bank code), `react` as §STATE_1§, a lone `|` as
     §USERAGENT_1§ — so the model was being handed instructions it could no
@@ -1487,9 +1633,9 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
         ensure_model_ready(timeout=45)
         sess = ScrubSession()
         scrubbed = []
-        for m in messages:
+        for i, m in enumerate(messages):
             content = m.get("content")
-            if isinstance(content, str) and m.get("role") != "system":
+            if isinstance(content, str) and not (i == 0 and m.get("role") == "system"):
                 m = {**m, "content": sess.scrub(content)}
             scrubbed.append(m)
         if sess.to_original:

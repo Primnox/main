@@ -82,7 +82,7 @@ class TestContextService:
         assert bundle.messages[-1]["content"].startswith("THE ACTUAL QUESTION")
 
     def test_oversized_prompt_truncated_not_rejected(self, conversation):
-        bundle = context.build(conversation, "q" * 100_000, budget=500)
+        bundle = context.build(conversation, "q" * 100_000, budget=500, system_prompt="Be brief.")
         assert bundle.tokens <= bundle.budget
         assert any("truncat" in n for n in bundle.notes)
 
@@ -905,15 +905,16 @@ class TestSkills:
         # Still an order of magnitude under inlining all bodies. Two paths to
         # slides now: code generation (35-40% on 0.5B) and design routing
         # (70-85% target). Both live in system prompt index.
-        assert len(loader.index()) < 800, "the always-present cost grew"
+        # Fourteen skills now, about 1,470 chars: still one line each.
+        assert len(loader.index()) < 1600, "the always-present cost grew"
         assert "from primnox_docs import Deck" not in prompt, \
             "the whole skill is inlined again — the point was that it is not"
 
     def test_a_request_that_needs_it_selects_it(self):
         from primnox2.skills import loader
 
-        for asked in ("make me a deck about volcanoes",
-                      "write a PDF briefing on urban heat",
+        assert [s.name for s in loader.select("make me a deck about volcanoes")] == ["pptx"]
+        for asked in ("write a PDF briefing on urban heat",
                       "can you produce a word document",
                       "plot a chart of the results"):
             assert [s.name for s in loader.select(asked)] == ["themed-documents"], \
@@ -928,13 +929,12 @@ class TestSkills:
             assert loader.select(asked) == [], f"wrongly selected for: {asked}"
 
     def test_the_body_carries_what_the_model_needs(self):
-        """The deck is inline. Everything else is one `read_skill` away, and the
-        body has to name the file or it may as well not ship."""
+        """The document template is inline. Everything else is one `read_skill`
+        away, and the body has to name the file or it may as well not ship."""
         from primnox2.skills import loader
 
         skill = loader.get("themed-documents")
-        for expected in ("primnox_docs", "Deck", "midnight", "paper",
-                         "layouts.md", "pdf-and-word.md"):
+        for expected in ("primnox_docs", "Report", "layouts.md", "pdf-and-word.md"):
             assert expected in skill.body, f"the skill never mentions {expected}"
         for name, expected in (("layouts.md", ("kpi", "table", "chart", "palette")),
                                ("pdf-and-word.md", ("Report", "Doc", "chart_style"))):
@@ -943,22 +943,15 @@ class TestSkills:
             for token in expected:
                 assert token in text, f"{name} never mentions {token}"
 
-    def test_the_smallest_deck_comes_first(self):
+    def test_the_smallest_document_comes_first(self):
         """A small model reads the top of the body and copies whatever is there,
-        so the opening has to be a complete runnable deck and the instruction to
-        send it as a tool call. Measured on qwen2.5:0.5b, 20 runs each: the
-        previous 5k body produced 0 decks, this one produced 8. The difference
-        is almost entirely that the directive and the template come first."""
+        so the opening has to say to send a tool call and show a runnable file."""
         from primnox2.skills import loader
 
         body = loader.get("themed-documents").body
-        assert "run_python" in body[:200], \
+        assert "tool call" in body[:200], \
             "the reply-with-a-tool-call instruction is not the first thing said"
-        head = body[:900]
-        for expected in ("from primnox_docs import Deck", "Deck(", "bullets(",
-                         "print(d.save())"):
-            assert expected in head, \
-                f"the opening example is missing {expected}:\n{head}"
+        assert "from primnox_docs import Report" in body[:900], body[:900]
 
     def test_the_layout_file_warns_about_the_silent_failure(self):
         """`kpi('Metrics', ['Revenue', 'Users'])` unpacks each string into
@@ -990,7 +983,7 @@ class TestSkills:
         result = runtime.execute("read_skill", {"name": "themed-documents"},
                                  ToolContext())
         assert result["status"] == "success"
-        assert "from primnox_docs import Deck" in result["output"]
+        assert "from primnox_docs import Report" in result["output"]
 
     def test_the_skill_says_which_tool_runs_the_code(self):
         """It showed Python and never said how to execute it. The model wrote

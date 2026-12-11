@@ -288,7 +288,8 @@ def decide_reply(user_text: str | None, reply: str | None, *, incognito: bool = 
         return Decision(None, None, "declined too often")
     s = read_request(user_text)
     if s.kind == OPEN:
-        return Decision(None, None, "already opened")
+        # Asked plainly, and the model chose not to open it: the button stays.
+        return Decision(OFFER, s.topic, "asked to be taught")
     if s.topic is None and s.kind is None and s.reason != "no ask":
         return Decision(None, None, s.reason)
     words = len((reply or "").split())
