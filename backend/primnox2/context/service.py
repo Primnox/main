@@ -565,7 +565,9 @@ def _retrieve(conversation_id: str, user_text: str,
     # Permanent memory: who the user is. Injected whole, because it is small by
     # construction and filtering it by relevance would mean a preference only
     # applies to questions that happen to mention it.
-    if "user_memory" in decision.domains:
+    # An incognito chat neither reads nor writes memory (as in Claude): it starts
+    # from a blank slate and leaves nothing behind.
+    if "user_memory" in decision.domains and not ephemeral.is_incognito(conversation_id):
         try:
             from ..memory import service as memory
 
