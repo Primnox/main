@@ -1777,9 +1777,18 @@ export function ChatView({
                         <MessageBarBody>{n.message}</MessageBarBody>
                         {/* Only on the newest reply: continuing an older one
                             would add the rest after a different question. */}
-                        {n.code === 'reply_cut_off' && !runningTurn && t.id === state.turns[state.turns.length - 1]?.id && (
+                        {(n.code === 'reply_cut_off' || n.code === 'step_limit') && !runningTurn && t.id === state.turns[state.turns.length - 1]?.id && (
                           <MessageBarActions>
-                            <Button size="small" onClick={() => askFromArtifact('Continue exactly from where you stopped.')}>
+                            <Button
+                              size="small"
+                              onClick={() =>
+                                askFromArtifact(
+                                  n.code === 'step_limit'
+                                    ? 'Carry on with the task from where you stopped.'
+                                    : 'Continue exactly from where you stopped.',
+                                )
+                              }
+                            >
                               Continue
                             </Button>
                           </MessageBarActions>
