@@ -14,6 +14,7 @@ export const SHORTCUTS: ShortcutGroup[] = [
       { keys: [['Ctrl', 'K']], what: 'Search everything', where: 'App.tsx' },
       { keys: [['Ctrl', 'Shift', 'O']], what: 'New chat', where: 'App.tsx' },
       { keys: [['Ctrl', 'B']], what: 'Show or hide the sidebar', where: 'App.tsx' },
+      { keys: [['Ctrl', ',']], what: 'Open Settings', where: 'App.tsx' },
       { keys: [['Ctrl', '/'], ['?']], what: 'This list of shortcuts', where: 'App.tsx' },
       { keys: [['Esc']], what: 'Close a menu, a dialog or the side panel', where: 'App.tsx' },
     ],

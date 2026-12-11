@@ -95,3 +95,20 @@ html[data-pnx-motion='reduced'] *::after {
   transition-delay: 0ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Native checkboxes, radios and sliders in the brand colour, not the
+   browser's blue. */
+html {
+  accent-color: var(--pnx-main, #8e95e1);
+}
+
+/* Links in a reply: the line sits a little below the text, stays thin, and
+   skips the descenders, so it reads as a link without cutting through letters. */
+[data-reply] a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: auto;
+}
+[data-reply] a:hover {
+  text-decoration-thickness: 2px;
+}

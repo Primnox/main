@@ -108,7 +108,7 @@ const useStyles = makeStyles({
   frame: {
     display: 'flex',
     flexDirection: 'column',
-    height: '100vh',
+    height: ['100vh', '100dvh'],
     width: '100%',
     backgroundColor: tokens.colorNeutralBackground3,
     color: tokens.colorNeutralForeground1,
@@ -390,6 +390,12 @@ function Shell() {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o') {
         e.preventDefault();
         newInMode.current();
+      }
+      // Ctrl+, opens Settings, as it does in most desktop apps.
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key === ',') {
+        e.preventDefault();
+        setSettingsTab('Account');
+        setSettingsOpen(true);
       }
       if (!e.defaultPrevented && opensShortcuts(e)) {
         e.preventDefault();

@@ -104,6 +104,7 @@ function PendingStatus({
   since,
   waitingAhead = 0,
   behindReply = false,
+  onSendNow,
   onEdit,
   onRemove,
 }: {
@@ -111,6 +112,8 @@ function PendingStatus({
   since: number;
   waitingAhead?: number;
   behindReply?: boolean;
+  /** For the first message waiting its turn: stop the reply ahead of it and go now. */
+  onSendNow?: () => void;
   /** For a message still waiting its turn: take it back to change it, or drop it. */
   onEdit?: () => void;
   onRemove?: () => void;
@@ -132,6 +135,9 @@ function PendingStatus({
       <Caption1 aria-live="polite">{label}</Caption1>
       {seconds > 0 && (
         <Caption1 aria-hidden="true" className={styles.elapsed}>{formatElapsed(seconds)}</Caption1>
+      )}
+      {behindReply && onSendNow && (
+        <Button size="small" appearance="subtle" aria-label="Send now, stopping the reply above" onClick={onSendNow}>Send now</Button>
       )}
       {behindReply && onEdit && (
         <Button size="small" appearance="subtle" aria-label="Edit waiting message" onClick={onEdit}>Edit</Button>
@@ -1701,6 +1707,16 @@ export function ChatView({
                           since={t.createdAt}
                           waitingAhead={t.waitingAhead}
                           behindReply={waitsForReplyAbove(state.turns, i)}
+                          onSendNow={
+                            // Only the first one waiting: the ones behind it follow in order.
+                            waitsForReplyAbove(state.turns, i) && !state.turns.slice(0, i).some((x) => x.status === 'queued')
+                              ? () => {
+                                  for (const ahead of state.turns.slice(0, i)) {
+                                    if (!TERMINAL.includes(ahead.status)) onCancel(ahead.id).catch(() => undefined);
+                                  }
+                                }
+                              : undefined
+                          }
                           onEdit={() => {
                             // Back into the box, after anything already typed there.
                             setDraft((d) => [d.trim(), t.userText].filter(Boolean).join('\n\n'));

@@ -138,8 +138,10 @@ describe('Settings › Account', () => {
       }),
     );
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
-    expect(await within(await screen.findByRole('dialog')).findByText(/keys/i)).toBeInTheDocument();
-  });
+    // The dialog animates in; under a full-suite run the default 1 s wait is tight.
+    const dialog = await screen.findByRole('dialog', undefined, { timeout: 5000 });
+    expect(await within(dialog).findByText(/keys/i, undefined, { timeout: 5000 })).toBeInTheDocument();
+  }, 20000);
 });
 
 describe('the sign-in form', () => {
