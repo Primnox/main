@@ -260,7 +260,7 @@ def search_conversations(q: str, limit: int = 20) -> list[dict]:
         return []
     like = _like(q)
     rows = db.connect().execute(
-        "SELECT c.id, c.title, c.archived_at, c.updated_at,"
+        "SELECT c.id, c.title, c.archived_at, c.updated_at, c.folder_id,"
         "       (SELECT m.text FROM messages m JOIN turns t ON t.id = m.turn_id"
         "         WHERE t.conversation_id = c.id AND m.text LIKE ? ESCAPE '\\'"
         "         ORDER BY t.seq_in_conversation LIMIT 1) AS hit"
@@ -272,7 +272,16 @@ def search_conversations(q: str, limit: int = 20) -> list[dict]:
         (like, like, like, limit),
     ).fetchall()
     return [{"id": r["id"], "title": r["title"], "archived": r["archived_at"] is not None,
+             "folder_id": r["folder_id"],
              "snippet": snippet(r["hit"], q) if r["hit"] else ""} for r in rows]
+
+def folder_of(conversation_id: str | None) -> str | None:
+    """The project (folder) a chat is filed in, or None for a plain chat."""
+    if not conversation_id:
+        return None
+    row = db.connect().execute(
+        "SELECT folder_id FROM conversations WHERE id = ?", (conversation_id,)).fetchone()
+    return row["folder_id"] if row else None
 
 
 def list_conversations(limit: int = 100, archived: bool = False) -> list[dict]:

@@ -129,6 +129,10 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "never evicted regardless."),
 
     # ── Memory ───────────────────────────────────────────────────────────
+    _t("chats.search_past", 1, int, 0, 1,
+       "Let Primnox search your earlier chats when you refer back to them.",
+       "On (1) by default. Off (0): the search tool declines and answers only "
+       "from this chat and memory. Incognito chats are never searched either way."),
     _t("memory.sensitive", 0, int, 0, 1,
        "Let memory keep sensitive topics: health, religion, politics, orientation.",
        "Off (0) by default: Primnox does not save these on its own, and says so "

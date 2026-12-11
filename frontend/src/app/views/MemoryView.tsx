@@ -100,6 +100,8 @@ export function MemoryView() {
   const [paused, setPaused] = useState(false);
   // Health, religion, politics and the like are not saved unless this is on.
   const [sensitive, setSensitive] = useState(false);
+  // Whether Primnox may look through earlier chats when you refer back to them.
+  const [searchChats, setSearchChats] = useState(true);
   useEffect(() => {
     api
       .tunables()
@@ -107,6 +109,8 @@ export function MemoryView() {
         const on = (key: string) => Number(d.tunables.find((t) => t.key === key)?.value ?? 0) === 1;
         setPaused(on('memory.paused'));
         setSensitive(on('memory.sensitive'));
+        const found = d.tunables.find((t) => t.key === 'chats.search_past');
+        setSearchChats(found ? Number(found.value) === 1 : true);
       })
       .catch(() => undefined);
   }, []);
@@ -220,6 +224,18 @@ export function MemoryView() {
           setPaused(next);
           api.setTunables({ 'memory.paused': next ? 1 : 0 }).catch((e) => {
             setPaused(!next);
+            setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
+          });
+        }}
+      />
+      <Switch
+        checked={searchChats}
+        label="Search and reference chats"
+        onChange={(_, d) => {
+          const next = d.checked;
+          setSearchChats(next);
+          api.setTunables({ 'chats.search_past': next ? 1 : 0 }).catch((e) => {
+            setSearchChats(!next);
             setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
           });
         }}

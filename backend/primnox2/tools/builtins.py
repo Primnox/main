@@ -1041,6 +1041,12 @@ def _search_past_chats(args: dict, ctx: ToolContext) -> dict:
     if ctx.conversation_id and ephemeral.is_incognito(ctx.conversation_id):
         return {"status": "error", "summary": "off in incognito",
                 "output": "Past chats are not searched from an incognito chat."}
+    from ..settings import tunables as _tunables
+    if not _tunables.get("chats.search_past"):
+        return {"status": "error", "summary": "search of past chats is off",
+                "output": "Searching earlier chats is switched off. Tell the person it can be "
+                          "turned on in Memory (\"Search and reference chats\"), and answer from "
+                          "this conversation."}
     query = (args.get("query") or "").strip()
     words = [w for w in re.findall(r"\w+", query.lower()) if len(w) > 2 and w not in _CHAT_FILLER]
     if not words:
@@ -1048,10 +1054,12 @@ def _search_past_chats(args: dict, ctx: ToolContext) -> dict:
                 "output": "Pass a few words naming the topic, such as 'budget laptop'."}
 
     # Any word may match; chats matching more of them come first.
+    # Inside a project, only that project's chats; outside one, only plain chats.
+    scope = turns.folder_of(ctx.conversation_id)
     found: dict[str, dict] = {}
     for word in words[:6]:
         for hit in turns.search_conversations(word, limit=50):
-            if hit["id"] == ctx.conversation_id:
+            if hit["id"] == ctx.conversation_id or hit.get("folder_id") != scope:
                 continue
             entry = found.setdefault(hit["id"], {**hit, "matched": 0})
             entry["matched"] += 1
