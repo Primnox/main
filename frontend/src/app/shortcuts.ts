@@ -25,7 +25,7 @@ export const SHORTCUTS: ShortcutGroup[] = [
       { keys: [['Enter']], what: 'Send', where: 'ChatView.tsx, CodeComposer.tsx' },
       { keys: [['Shift', 'Enter']], what: 'New line', where: 'ChatView.tsx, CodeComposer.tsx' },
       { keys: [['Ctrl', 'Enter']], what: 'While a reply is running: stop it and send this now', where: 'ChatView.tsx' },
-      { keys: [['↑']], what: 'Bring back your last message, in an empty box', where: 'promptRecall.ts' },
+      { keys: [['↑'], ['Ctrl', '↑']], what: 'Bring back your last message, in an empty box', where: 'promptRecall.ts' },
       { keys: [['/']], what: 'Commands', where: 'ChatView.tsx, CodeComposer.tsx' },
       { keys: [['@']], what: 'Mention a file (Code)', where: 'CodeComposer.tsx' },
       { keys: [['Shift', 'Tab']], what: 'Switch how much Code asks before acting', where: 'CodeComposer.tsx' },

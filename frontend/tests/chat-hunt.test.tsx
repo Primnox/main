@@ -401,11 +401,17 @@ describe('Up recalls the last message (tracker 3.9)', () => {
     expect(box().value).toBe('half typed');
   });
 
-  it('does nothing with modifiers, or in a new chat with nothing sent', () => {
+  it('does nothing with Shift or Alt, or in a new chat with nothing sent', () => {
     renderChat(chatState([turn('t1', { status: 'completed', userText: 'first' })]));
     fireEvent.keyDown(box(), { key: 'ArrowUp', shiftKey: true });
-    fireEvent.keyDown(box(), { key: 'ArrowUp', ctrlKey: true });
+    fireEvent.keyDown(box(), { key: 'ArrowUp', altKey: true });
     expect(box().value).toBe('');
+  });
+
+  it('Ctrl+Up also brings the last message back (as in Claude)', () => {
+    renderChat(chatState([turn('t1', { status: 'completed', userText: 'first' })]));
+    fireEvent.keyDown(box(), { key: 'ArrowUp', ctrlKey: true });
+    expect(box().value).toBe('first');
   });
 
   it('skips a blank message and finds the one before it', () => {

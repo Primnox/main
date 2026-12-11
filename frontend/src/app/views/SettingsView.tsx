@@ -28,6 +28,7 @@ import {
 } from '@fluentui/react-icons';
 import { DENSITIES, useDensity, type Density } from '../density';
 import { readEasyReading, setEasyReading } from '../easyReading';
+import { NotificationsSection } from '../settings/NotificationsSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
 import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
 import { PrimnoxMark, useThemeMode, type ThemeMode, GooSpinner, ReadyChip, PALETTES, usePalette, BACKDROPS, useBackdrop, getPalette, primnoxTheme, type Backdrop } from '@primnox/ui';
@@ -526,6 +527,7 @@ export function SettingsView({
                 </>
               )}
               <br />
+              <NotificationsSection />
               <WellbeingSection />
             </>
           )}

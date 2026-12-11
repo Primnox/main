@@ -32,6 +32,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'Appearance', label: 'Easier reading', words: 'dyslexia dyslexic font legible letters spacing accessibility' },
   { tab: 'Appearance', label: 'Response font', words: 'serif typeface georgia replies reading' },
   { tab: 'Appearance', label: 'Motion', words: 'reduce motion animation vestibular accessibility' },
+  { tab: 'General', label: 'Notifications', words: 'notify alert reply ready finished banner sound' },
   { tab: 'General', label: 'Break reminders', words: 'wellbeing rest time focus screen' },
   { tab: 'General', label: 'Quiet hours', words: 'wellbeing night sleep schedule do not disturb' },
   // Models
