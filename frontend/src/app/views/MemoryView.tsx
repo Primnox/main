@@ -183,7 +183,7 @@ export function MemoryView() {
         actions={
           tab === 'memories' && (
             <>
-              <SearchBox placeholder="Search memories…" value={query} onChange={(_, d) => setQuery(d.value)} />
+              <SearchBox input={{ 'aria-label': 'Search memories' }} placeholder="Search memories…" value={query} onChange={(_, d) => setQuery(d.value)} />
               {/* Hidden rather than greyed out while there is nothing to
                   forget: a disabled destructive button is just noise. */}
               {memories.length > 0 && (

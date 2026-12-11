@@ -710,7 +710,7 @@ export function SettingsView({
               <Caption1 className={s.lead}>Everything the model can call on this device, and how much each one can change.</Caption1>
               <SkillsSection />
               <div className={styles.toolbar}>
-                <SearchBox placeholder="Search tools" value={toolQuery} onChange={(_, d) => setToolQuery(d.value)} />
+                <SearchBox input={{ 'aria-label': 'Search tools' }} placeholder="Search tools" value={toolQuery} onChange={(_, d) => setToolQuery(d.value)} />
                 {tools && (
                   <Caption1 className={s.sub}>
                     {shownTools.length} of {tools.length}

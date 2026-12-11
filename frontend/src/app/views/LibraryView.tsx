@@ -265,7 +265,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
 
   const actions = (
     <>
-        <SearchBox placeholder={filter === 'Artifacts' ? 'Search artifacts…' : 'Search files…'} value={query} onChange={(_, data) => setQuery(data.value)} />
+        <SearchBox input={{ 'aria-label': filter === 'Artifacts' ? 'Search artifacts' : 'Search files' }} placeholder={filter === 'Artifacts' ? 'Search artifacts…' : 'Search files…'} value={query} onChange={(_, data) => setQuery(data.value)} />
         <input
           ref={inputRef}
           type="file"
