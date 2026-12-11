@@ -29,7 +29,7 @@ import { slugForHeading } from '@primnox/ui';
 import { API } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
 import { SourceLink } from './webSources';
-import { bracketMath, protectCurrency, remarkSoftBreaks } from './markdownText';
+import { bracketMath, healStreaming, protectCurrency, remarkSoftBreaks } from './markdownText';
 import { DiagramBlock } from './DiagramBlock';
 import { scrollBehavior } from '../lib/motionPrefs';
 
@@ -354,7 +354,7 @@ export const MarkdownMessage = memo(function MarkdownMessage({ text, turnId, str
         rehypePlugins={[rehypeRaw, [rehypeSanitize, SANITIZE_SCHEMA], rehypeKatex]}
         components={components}
       >
-        {bracketMath(protectCurrency(text))}
+        {bracketMath(protectCurrency(streaming ? healStreaming(text) : text))}
       </ReactMarkdown>
     </div>
   );

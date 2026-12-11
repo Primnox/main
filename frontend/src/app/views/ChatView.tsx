@@ -55,6 +55,7 @@ import { extractOutline, hasStructure } from '@primnox/ui';
 import { scrollBehavior } from '../../lib/motionPrefs';
 import { useAutoGrow } from '../../lib/useAutoGrow';
 import { QuietNotice } from '../QuietNotice';
+import { withinAttachLimit } from '../../lib/attachLimit';
 import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPalette';
 import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
@@ -607,8 +608,13 @@ export function ChatView({
   const carriesFiles = (e: React.DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
   const takeFiles = (files: File[]) => {
     if (!files.length) return;
-    if (attachBlocked) setComposerError(attachBlocked);
-    else void attach(files);
+    if (attachBlocked) {
+      setComposerError(attachBlocked);
+      return;
+    }
+    const { take, message } = withinAttachLimit(files, attachments.length);
+    if (message) setComposerError(message);
+    if (take.length) void attach(take);
   };
   const dropProps = {
     onDragOver: (e: React.DragEvent) => {
@@ -1417,7 +1423,7 @@ export function ChatView({
         <ComposerActions
           canSend={!!state.id && !!draft.trim() && !uploading && !failedUpload}
           onSend={submit}
-          onAttach={attach}
+          onAttach={takeFiles}
           attachDisabledReason={attachBlocked}
           running={!!runningTurn}
           onStop={stopReply}

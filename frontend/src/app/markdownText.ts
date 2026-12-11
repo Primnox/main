@@ -123,3 +123,23 @@ export function remarkSoftBreaks() {
     walk(tree);
   };
 }
+
+/* While a reply is still arriving, its last paragraph may be cut mid-marker:
+ * "this is **important" shows two raw asterisks until the closing pair comes.
+ * Closing an open `code span`, **bold** or ~~strike~~ in that paragraph, for
+ * the drawing only, keeps raw symbols from flashing. Only the last paragraph is
+ * touched, and nothing inside an open code fence, so a finished reply is never
+ * changed (the caller passes the text through only while it streams). */
+export function healStreaming(markdown: string): string {
+  if (!markdown) return markdown;
+  const fences = (markdown.match(/^ {0,3}(?:```|~~~)/gm) ?? []).length;
+  if (fences % 2 === 1) return markdown;
+  const cut = markdown.lastIndexOf('\n\n');
+  const head = cut === -1 ? '' : markdown.slice(0, cut + 2);
+  let tail = cut === -1 ? markdown : markdown.slice(cut + 2);
+  const outsideCode = tail.replace(/`[^`\n]*`/g, '');
+  if ((outsideCode.match(/`/g) ?? []).length % 2 === 1) return `${head}${tail}\``;
+  if ((outsideCode.match(/\*\*/g) ?? []).length % 2 === 1) tail += '**';
+  if ((outsideCode.match(/~~/g) ?? []).length % 2 === 1) tail += '~~';
+  return head + tail;
+}

@@ -33,6 +33,7 @@ from ..ids import new_id
 from ..kernel.events import bus
 from ..storage import db
 from . import directives
+from . import never_save
 from . import embeddings
 from . import agent, head
 from . import verifier
@@ -157,6 +158,16 @@ def _vet(text: str) -> str:
             "makes and can undo, not a memory. If it IS a fact about the "
             "user, restate it as a statement about them (\"The user is "
             "allergic to shellfish\") and save that.")
+
+    # Some things are never kept, whoever asks: card and bank numbers, government
+    # ID numbers, criminal history and immigration status (memory/never_save.py).
+    # The reason is said in words the model can pass on to the person.
+    unsafe = never_save.reason(text)
+    if unsafe:
+        raise MemoryRejected(
+            f"that contains {unsafe}, and memory never keeps that kind of thing. "
+            "Nothing was saved. If the person only needs it for this chat, it is "
+            "already in the conversation; they can type it again when it is needed.")
 
     # A memory is one fact, not a transcript. The context service injects the
     # whole store into every prompt and says so in its own comment — "small by
