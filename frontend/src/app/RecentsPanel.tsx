@@ -40,6 +40,7 @@ import {
   RenameRegular,
 } from '@fluentui/react-icons';
 import { RailListSkeleton } from '@primnox/ui';
+import { api } from '../lib/crs';
 import type { ChatApi } from './data/useChat';
 import { ArchivedChatsDialog } from './ArchivedChatsDialog';
 import { NameDialog } from './NameDialog';
@@ -486,6 +487,7 @@ function ConvoList({
         <ListItem
           key={c.id}
           value={c.id}
+          onPointerEnter={() => api.prefetchHistory(c.id)}
           onAction={() => (actions.selected ? actions.onToggle(c.id) : onOpen(c.id))}
           aria-current={c.id === activeConversationId ? 'page' : undefined}
           onContextMenu={(e) => {

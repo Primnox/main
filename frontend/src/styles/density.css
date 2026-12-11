@@ -59,3 +59,18 @@ html[data-pnx-reading='easy'] :is(pre, code) {
   letter-spacing: normal;
   word-spacing: normal;
 }
+
+/* Phones: a thumb needs room. Fluent's small buttons are 24-32px, so the
+   buttons in the chat area grow to 44px, and the composer's to 40px so its row
+   (attach, tools, model, send) still fits on one line at 375px. The desktop
+   layout is untouched. */
+@media (max-width: 600px) {
+  .fui-FluentProvider main .fui-Button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .fui-FluentProvider main .pnx-composer .fui-Button {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}

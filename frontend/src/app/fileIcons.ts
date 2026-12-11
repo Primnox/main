@@ -6,5 +6,6 @@
 import { fileIconKey } from '@primnox/ui';
 
 export function fileIcon(kind: string, name = ''): string {
-  return `/filetypes/${fileIconKey(kind, name)}.png`;
+  const key = fileIconKey(kind, name);
+  return `/filetypes/${key}.${key === 'powerpoint' ? 'svg' : 'png'}`;
 }

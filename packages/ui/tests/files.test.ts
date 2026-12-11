@@ -55,7 +55,7 @@ describe('fileIconKey', () => {
     expect(fileIconKey('docx', 'a.docx')).toBe('word');
     expect(fileIconKey('image', 'a.png')).toBe('image');
     expect(fileIconKey('archive', 'a.zip')).toBe('zip');
-    expect(fileIconKey('pptx', 'a.pptx')).toBe('file');
+    expect(fileIconKey('pptx', 'a.pptx')).toBe('powerpoint');
   });
 });
 

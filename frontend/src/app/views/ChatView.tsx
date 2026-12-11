@@ -52,6 +52,8 @@ import { MarkdownMessage } from '../MarkdownMessage';
 import { lastPrompt, wantsRecall } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
 import { extractOutline, hasStructure } from '@primnox/ui';
+import { scrollBehavior } from '../../lib/motionPrefs';
+import { useAutoGrow } from '../../lib/useAutoGrow';
 import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPalette';
 import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
@@ -943,8 +945,7 @@ export function ChatView({
     if (!el) return;
     followEnd.current = true;
     setAwayFromEnd(false);
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    el.scrollTo({ top: el.scrollHeight, behavior: still ? 'auto' : 'smooth' });
+    el.scrollTo({ top: el.scrollHeight, behavior: scrollBehavior() });
   };
   useLayoutEffect(() => {
     const kept = state.id ? readingAt.current.get(state.id) : undefined;
@@ -994,7 +995,7 @@ export function ChatView({
     if (!scroller) return;
 
     const delta = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-    scroller.scrollTo({ top: scroller.scrollTop + delta, behavior: 'smooth' });
+    scroller.scrollTo({ top: scroller.scrollTop + delta, behavior: scrollBehavior() });
   };
 
   // The palette is open purely as a function of the draft's shape — "/"
@@ -1188,12 +1189,7 @@ export function ChatView({
      three lines whatever was pasted, so a long draft was edited through a
      slot with its first line cut off at the top. Re-measured when the width
      changes, since the same text wraps onto more lines in a narrower box. */
-  useLayoutEffect(() => {
-    const el = inputRef.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight}px`;
-  }, [draft, frameWidth, isHome]);
+  useAutoGrow(inputRef, [draft, frameWidth, isHome]);
 
   useEffect(() => {
     if (!isHome && refocusAfterSend.current) {
@@ -1385,6 +1381,14 @@ export function ChatView({
                   if (el) el.selectionStart = el.selectionEnd = el.value.length;
                 });
               }
+              return;
+            }
+            // Ctrl/Cmd+Enter while a reply is running cuts it off and sends the
+            // new message now, instead of queueing it behind the reply.
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && runningTurn && draft.trim()) {
+              e.preventDefault();
+              for (const t of inFlight) onCancel(t.id).catch(() => undefined);
+              submit();
               return;
             }
             if (e.key === 'Enter' && !e.shiftKey) {

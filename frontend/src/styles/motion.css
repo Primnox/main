@@ -21,7 +21,7 @@
    and without overshoot: it is the whole window moving. */
 .pnx-page {
   /* backwards, not both: a held transform would trap full-screen panels inside the page. */
-  animation: pnx-page-in 380ms var(--pnx-ease-out) backwards;
+  animation: pnx-page-in 240ms var(--pnx-ease-out) backwards;
 }
 @keyframes pnx-page-in {
   from { opacity: 0; filter: blur(6px); transform: translateY(14px); }
@@ -77,7 +77,7 @@
 }
 /* The artifact panel slides in from the side it lives on. */
 .pnx-panel-in {
-  animation: pnx-panel-in 300ms cubic-bezier(0.19, 1, 0.22, 1) backwards;
+  animation: pnx-panel-in 220ms cubic-bezier(0.19, 1, 0.22, 1) backwards;
 }
 @keyframes pnx-panel-in {
   from { opacity: 0; transform: translateX(24px); }
@@ -382,4 +382,12 @@
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) { animation: none !important; }
+}
+
+/* The message box eases to its new height (lib/useAutoGrow.ts). */
+.pnx-composer textarea {
+  transition: height 120ms var(--pnx-ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pnx-composer textarea { transition: none !important; }
 }

@@ -7,7 +7,7 @@ export const useSettingsStyles = makeStyles({
   section: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, marginBottom: tokens.spacingVerticalXXL },
   sectionHead: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
   sectionActions: { marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS },
-  lead: { color: tokens.colorNeutralForeground3, display: 'block', maxWidth: '72ch' },
+  lead: { color: tokens.colorNeutralForeground3, display: 'block', maxWidth: '72ch', fontSize: '13px', lineHeight: '20px' },
   sub: { color: tokens.colorNeutralForeground3 },
   mono: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
   ok: { color: tokens.colorPaletteGreenForeground1 },

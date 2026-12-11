@@ -49,7 +49,7 @@ export function fileKindLabel(kind: string, name = ''): string {
 /* Keys match the vendored icons in frontend/public/filetypes/. There is no
    PowerPoint icon there, so a deck gets the generic file rather than a
    wrong-but-specific one. */
-export type FileIconKey = 'pdf' | 'word' | 'markdown' | 'csv' | 'python' | 'image' | 'zip' | 'file';
+export type FileIconKey = 'pdf' | 'word' | 'markdown' | 'csv' | 'python' | 'image' | 'zip' | 'powerpoint' | 'file';
 
 export function fileIconKey(kind: string, name = ''): FileIconKey {
   const ext = extension(name);
@@ -58,6 +58,7 @@ export function fileIconKey(kind: string, name = ''): FileIconKey {
   if (ext === 'py') return 'python';
   if (kind === 'pdf') return 'pdf';
   if (kind === 'docx') return 'word';
+  if (kind === 'pptx') return 'powerpoint';
   if (kind === 'image') return 'image';
   if (kind === 'archive') return 'zip';
   return 'file';
