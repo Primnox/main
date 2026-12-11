@@ -98,8 +98,17 @@ export function MemoryView() {
   const [tab, setTab] = useState<MemoryTab>('memories');
   // Paused: what is remembered is kept, but not used and not added to.
   const [paused, setPaused] = useState(false);
+  // Health, religion, politics and the like are not saved unless this is on.
+  const [sensitive, setSensitive] = useState(false);
   useEffect(() => {
-    api.tunables().then((d) => setPaused(Number(d.tunables.find((t) => t.key === 'memory.paused')?.value ?? 0) === 1)).catch(() => undefined);
+    api
+      .tunables()
+      .then((d) => {
+        const on = (key: string) => Number(d.tunables.find((t) => t.key === key)?.value ?? 0) === 1;
+        setPaused(on('memory.paused'));
+        setSensitive(on('memory.sensitive'));
+      })
+      .catch(() => undefined);
   }, []);
   const queryRef = useRef(query);
   queryRef.current = query;
@@ -211,6 +220,18 @@ export function MemoryView() {
           setPaused(next);
           api.setTunables({ 'memory.paused': next ? 1 : 0 }).catch((e) => {
             setPaused(!next);
+            setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
+          });
+        }}
+      />
+      <Switch
+        checked={sensitive}
+        label="Remember sensitive topics (health, religion, politics)"
+        onChange={(_, d) => {
+          const next = d.checked;
+          setSensitive(next);
+          api.setTunables({ 'memory.sensitive': next ? 1 : 0 }).catch((e) => {
+            setSensitive(!next);
             setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
           });
         }}

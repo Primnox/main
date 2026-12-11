@@ -129,6 +129,11 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "never evicted regardless."),
 
     # ── Memory ───────────────────────────────────────────────────────────
+    _t("memory.sensitive", 0, int, 0, 1,
+       "Let memory keep sensitive topics: health, religion, politics, orientation.",
+       "Off (0) by default: Primnox does not save these on its own, and says so "
+       "when it declines. On (1) it may. Things typed into the Memory screen are "
+       "always kept, and card, bank and ID numbers are never kept either way."),
     _t("memory.paused", 0, int, 0, 1,
        "Pause memory: it is kept, but not used and not added to.",
        "While on (1), no memory reaches a prompt, nothing new is saved or learned from "

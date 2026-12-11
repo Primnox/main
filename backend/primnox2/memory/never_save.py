@@ -36,6 +36,47 @@ _IMMIGRATION = re.compile(
     re.IGNORECASE)
 
 
+# Sensitive, but not forbidden: kept only when the person opts in (Memory screen
+# > "Remember sensitive topics"). Narrow phrases rather than bare words, so
+# "a health app" or "the Democratic Convention's schedule" is not caught.
+_SENSITIVE = (
+    ("health", re.compile(
+        r"\b(?:diagnosed with|has been diagnosed|suffers? from|living with|treated for|prescribed|"
+        r"takes? medication|on medication for|(?:has|have|had) "
+        r"(?:cancer|diabetes|hiv|aids|epilepsy|asthma|depression|anxiety|adhd|autism|ptsd|bipolar|"
+        r"schizophrenia|an eating disorder|a chronic (?:illness|condition|disease))|"
+        r"(?:is|am|was) (?:pregnant|in therapy|in rehab|in recovery|bipolar|depressed|autistic)|"
+        r"mental health (?:condition|issue|diagnosis)|chronic (?:illness|condition|disease))\b",
+        re.IGNORECASE)),
+    ("religion", re.compile(
+        r"\b(?:is|am|was|are) (?:a |an )?(?:devout |practising |practicing |observant )?"
+        r"(?:christian|catholic|muslim|jewish|hindu|buddhist|sikh|atheist|agnostic|mormon|"
+        r"jehovah'?s witness|orthodox|protestant)\b|"
+        r"\b(?:religion|religious beliefs?|faith) (?:is|are)\b|\b(?:goes|attends|prays) (?:to )?"
+        r"(?:church|mosque|synagogue|temple|gurdwara)\b",
+        re.IGNORECASE)),
+    ("politics", re.compile(
+        r"\b(?:votes?|voted|will vote|plans? to vote) (?:for|republican|democrat|labour|conservative|"
+        r"liberal|green|bjp|congress)\b|"
+        r"\b(?:is|am|are) (?:a |an )?(?:registered )?(?:republican|democrat|conservative|liberal|"
+        r"socialist|communist|libertarian|trump supporter|maga)\b|"
+        r"\bpolitical (?:views?|beliefs?|leanings?|affiliation|party)\b",
+        re.IGNORECASE)),
+    ("sexual orientation or gender identity", re.compile(
+        r"\b(?:is|am|are|identifies as) (?:a |an )?(?:gay|lesbian|bisexual|pansexual|asexual|queer|"
+        r"transgender|trans|non-?binary|straight)\b|\bsexual orientation\b|\bgender identity\b",
+        re.IGNORECASE)),
+)
+
+
+def sensitive_topic(text: str) -> str | None:
+    """The kind of sensitive topic a memory is about, or None."""
+    for kind, pattern in _SENSITIVE:
+        if pattern.search(text):
+            return kind
+    return None
+
+
 def _luhn(digits: str) -> bool:
     total, flip = 0, False
     for ch in reversed(digits):

@@ -460,6 +460,14 @@ def _remember(args: dict, ctx: ToolContext) -> dict:
         return {"status": "error", "summary": "incognito",
                 "output": "This is an incognito chat — nothing here is saved, "
                           "including memories."}
+    from ..memory import never_save
+    from ..settings import tunables as _tunables
+    topic = never_save.sensitive_topic(text)
+    if topic and not _tunables.get("memory.sensitive"):
+        return {"status": "error", "summary": "sensitive topic",
+                "output": f"That is about {topic}, which memory does not save unless the "
+                          "person turns on \"Remember sensitive topics\" in Memory. "
+                          "Nothing was saved. Tell them that, and carry on."}
     from ..chat import turns as chat_turns
     if chat_turns.memory_is_off(ctx.conversation_id):
         return {"status": "error", "summary": "memory off",
