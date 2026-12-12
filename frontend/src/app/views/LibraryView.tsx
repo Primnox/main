@@ -48,7 +48,7 @@ const useStyles = makeStyles({
   grid: { marginTop: tokens.spacingVerticalM },
   icon: { width: '20px', height: '20px' },
   /* An image file shows itself, not a generic icon. */
-  thumb: { width: '28px', height: '28px', objectFit: 'cover', borderRadius: tokens.borderRadiusSmall },
+  thumb: { width: '20px', height: '20px', objectFit: 'cover', borderRadius: tokens.borderRadiusSmall },
   name: { overflowWrap: 'anywhere' },
   /* DataGrid gives every column an equal share, which left the file name a
      fifth of the table (wrapping to four lines) beside three mostly empty
