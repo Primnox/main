@@ -395,6 +395,12 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
           : c),
       })) };
 
+    case 'context.used': {
+      const summarized = Math.max(0, Number(e.payload.summarized_turns) || 0);
+      const dropped = Math.max(0, Number(e.payload.dropped_turns) || 0);
+      return { ...s, turns: upsert(s.turns, id, t => ({ ...t, contextUsed: { summarized, dropped } })) };
+    }
+
     case 'turn.waiting':
       return { ...s, turns: upsert(s.turns, id, t => ({ ...t, waitingAhead: Number(e.payload.ahead) || 0 })) };
 

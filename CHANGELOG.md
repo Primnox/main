@@ -21,6 +21,8 @@ Polish (from the Claude parity report and the design videos):
   hairline avatar rings, no tap delay on controls.
 - **Ask again with another model.** Beside the retry arrow on the newest reply,
   a menu lists your other saved models; the retry runs on the one you pick.
+- **Long chats say so.** When the model reads a summary of the oldest messages
+  to fit its window, the newest reply says "Earlier messages read as a summary".
 - Home greeting in a light serif; an overflowing chat says what to do next.
 
 Code:

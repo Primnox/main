@@ -2063,6 +2063,16 @@ export function ChatView({
                         </Button>
                       </Tooltip>
                     )}
+                    {t.id === state.turns[state.turns.length - 1]?.id && (t.contextUsed?.summarized || t.contextUsed?.dropped) ? (
+                      <Caption1
+                        className={styles.messageTime}
+                        title="This chat is long, so the model reads a summary of its oldest messages to stay within its window. Nothing is deleted."
+                      >
+                        {t.contextUsed.summarized
+                          ? 'Earlier messages read as a summary'
+                          : `${t.contextUsed.dropped} earlier message${t.contextUsed.dropped === 1 ? '' : 's'} left out`}
+                      </Caption1>
+                    ) : null}
                     {t.createdAt > 0 && <Caption1 className={styles.messageTime}>{messageStamp(t.createdAt)}</Caption1>}
                   </div>
                   {askingWhy === t.id && (
