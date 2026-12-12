@@ -177,6 +177,7 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground3,
   },
   stopped: { color: tokens.colorNeutralForeground3, fontStyle: 'italic' },
+  stoppedRow: { display: 'inline-flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
   notice: { marginTop: tokens.spacingVerticalXS },
   root: { flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0 },
   empty: {
@@ -1705,7 +1706,20 @@ export function ChatView({
                        "Thinking…" forever. */
                     !t.error &&
                     (t.status === 'cancelled' ? (
-                      <Caption1 className={styles.stopped}>Stopped before replying.</Caption1>
+                      <span className={styles.stoppedRow}>
+                        <Caption1 className={styles.stopped}>Stopped before replying.</Caption1>
+                        {!retried.has(t.id) && (
+                          <Button
+                            size="small"
+                            appearance="subtle"
+                            icon={<ArrowClockwiseRegular />}
+                            disabled={retrying === t.id}
+                            onClick={() => void retry(t.id)}
+                          >
+                            Try again
+                          </Button>
+                        )}
+                      </span>
                     ) : t.status === 'completed' ? (
                       /* Finished, but with nothing at all to show: no text,
                          no steps, no files. Under the question there was only
