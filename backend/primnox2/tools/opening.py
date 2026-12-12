@@ -26,6 +26,7 @@ The same bounds as the rest of Primnox's reach into the user's machine:
 from __future__ import annotations
 
 import os
+import pathlib
 import sys
 import time
 from pathlib import Path
@@ -41,6 +42,14 @@ RUNS = frozenset({
     ".exe", ".com", ".bat", ".cmd", ".ps1", ".psm1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh",
     ".msi", ".msp", ".msix", ".appx", ".appinstaller", ".scr", ".hta", ".cpl", ".reg", ".jar",
     ".py", ".pyw", ".lnk", ".url", ".appref-ms", ".application", ".gadget", ".inf", ".sys", ".dll",
+    # More Windows types that run, point elsewhere, or mount something that does.
+    ".pif", ".scf", ".msc", ".chm", ".ws", ".wsc", ".sct", ".vb", ".psc1", ".psd1", ".ps1xml",
+    ".settingcontent-ms", ".library-ms", ".search-ms", ".searchconnector-ms", ".website", ".diagcab",
+    ".xll", ".xbap", ".mst", ".mde", ".ade", ".adp", ".ins", ".isp", ".shb", ".shs",
+    ".vhd", ".vhdx", ".iso", ".img", ".theme", ".themepack",
+    # macOS and Linux.
+    ".app", ".command", ".tool", ".pkg", ".mpkg", ".dmg", ".terminal", ".workflow", ".scpt",
+    ".sh", ".bash", ".zsh", ".run", ".bin", ".desktop", ".appimage", ".deb", ".rpm", ".flatpakref",
 })
 # How long a folder window gets to appear before the result says it is coming.
 WINDOW_WAIT_S = 6.0
@@ -82,7 +91,9 @@ def resolve(text: str) -> "tuple[str, str, str]":
         raise Refused(f"{shown} does not exist. list_folder shows what is there.")
     if path.is_dir():
         return "folder", str(path), shown
-    if path.suffix.lower() in RUNS:
+    # Windows drops trailing dots and spaces when it opens a name, so
+    # "setup.exe." runs setup.exe; judge the name the way Windows will.
+    if pathlib.PurePath(path.name.rstrip(". ")).suffix.lower() in RUNS:
         raise Refused(f"{shown} is a program or shortcut. open_item only opens pages, folders and "
                       "documents; starting programs is launch_app's job, and it asks first.")
     return "file", str(path), shown

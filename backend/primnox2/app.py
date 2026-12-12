@@ -2066,7 +2066,7 @@ async def create_memory(request: Request) -> dict:
     body = await _json(request)
     text = _text_field(body)
     if not text:
-        raise HTTPException(status_code=400, detail="Type a message first.")
+        raise HTTPException(status_code=400, detail="Type what Primnox should remember.")
     try:
         return memory.remember(
             text,
@@ -2085,17 +2085,17 @@ async def edit_memory(memory_id: str, request: Request) -> dict:
     body = await _json(request)
     if body.get("restore"):
         if not memory.restore(memory_id):
-            raise HTTPException(status_code=404, detail=memory_id)
+            raise HTTPException(status_code=404, detail="That memory no longer exists. It may have been deleted.")
         return {"id": memory_id, "restored": True}
     text = _text_field(body)
     if not text:
-        raise HTTPException(status_code=400, detail="Type a message first.")
+        raise HTTPException(status_code=400, detail="Type what Primnox should remember.")
     try:
         updated = memory.update(memory_id, text)
     except (memory.MemoryTooLong, memory.MemoryRejected) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     if not updated:
-        raise HTTPException(status_code=404, detail=memory_id)
+        raise HTTPException(status_code=404, detail="That memory no longer exists. It may have been deleted.")
     return {"id": memory_id, "updated": True}
 
 
@@ -2104,7 +2104,7 @@ async def delete_memory(memory_id: str) -> dict:
     # Soft delete: `forget` sets deleted_at rather than removing the row, so a
     # later import cannot resurrect something the user chose to forget.
     if not memory.forget(memory_id):
-        raise HTTPException(status_code=404, detail=memory_id)
+        raise HTTPException(status_code=404, detail="That memory no longer exists. It may have been deleted.")
     return {"id": memory_id, "forgotten": True}
 
 
