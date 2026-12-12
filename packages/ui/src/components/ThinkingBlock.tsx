@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BrainCircuit, ChevronRight } from '../lib/icons';
+import { Lightbulb, ChevronRight } from '../lib/icons';
 import { Collapsible } from '@base-ui-components/react/collapsible';
 
 /* The model's reasoning, when the provider sends any — Anthropic's extended
@@ -23,7 +23,7 @@ export function ThinkingBlock({ thinking, live }: { thinking: string; live: bool
       className="mb-3 rounded-xl border border-on-surface/[0.09] bg-on-surface/[0.02]">
       <Collapsible.Trigger
         className="px-interactive w-full flex items-center gap-2.5 px-3.5 py-3 text-left">
-        <BrainCircuit size={13} className="shrink-0 text-on-surface/50" aria-hidden="true" />
+        <Lightbulb size={13} className="shrink-0 text-on-surface/50" aria-hidden="true" />
         <span className="px-label flex-1">
           {live && !open ? 'Thinking…' : 'Thinking'}
         </span>

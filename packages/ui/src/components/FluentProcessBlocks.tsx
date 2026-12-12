@@ -15,7 +15,6 @@ import {
 import { QueuedLoader, ThinkLoader, ToolOrbit } from './FluidLoaders';
 import {
   ArrowCounterclockwiseRegular,
-  BrainCircuitRegular,
   CheckmarkRegular,
   CodeRegular,
   CursorClickRegular,
@@ -25,6 +24,7 @@ import {
   HandRightRegular,
   KeyboardRegular,
   LightbulbRegular,
+  TaskListSquareLtrRegular,
   ArrowSortDownLinesRegular,
   TextTRegular,
   WarningRegular,
@@ -135,7 +135,7 @@ export function Reasoning({ thinking, live }: { thinking: string; live: boolean 
         <AccordionHeader
           size="small"
           button={{ className: styles.reasoningButton }}
-          icon={live ? <ThinkLoader scale={0.62} /> : <BrainCircuitRegular />}
+          icon={live ? <ThinkLoader scale={0.62} /> : <LightbulbRegular />}
         >
           <Caption1>{live ? 'Thinking…' : 'Reasoning'}</Caption1>
         </AccordionHeader>
@@ -155,7 +155,7 @@ export function PlanNote({ plan }: { plan: string }) {
   return (
     <div className={mergeClasses(styles.card, styles.pad)}>
       <div className={styles.rowStart}>
-        <LightbulbRegular className={styles.muted} />
+        <TaskListSquareLtrRegular className={styles.muted} />
         <div className={styles.grow}>
           <Caption1 className={styles.muted}>Plan</Caption1>
           <Body1 block className={styles.prewrap}>
