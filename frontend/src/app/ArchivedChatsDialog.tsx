@@ -14,7 +14,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
+import { RailListSkeleton } from '@primnox/ui';
 import { api, errorText } from '../lib/crs';
 
 const useStyles = makeStyles({
@@ -103,7 +103,7 @@ export function ArchivedChatsDialog({
               </MessageBar>
             )}
             {rows === null ? (
-              <GooSpinner size="tiny" />
+              <RailListSkeleton label="Loading archived chats…" rows={4} />
             ) : rows.length === 0 ? (
               <Caption1 className={styles.sub}>Nothing archived. Archive a chat from its menu to hide it without deleting it.</Caption1>
             ) : (

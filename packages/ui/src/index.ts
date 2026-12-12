@@ -11,7 +11,6 @@ export { AssetVersions } from './components/AssetVersions';
 export { Attachment } from './components/Attachment';
 export { Canvas } from './components/Canvas';
 export { ChatRow } from './components/ChatRow';
-export { ComingSoonPlaceholder } from './components/ComingSoonPlaceholder';
 export { ComputerBlock } from './components/ComputerBlock';
 export { ContextRail } from './components/ContextRail';
 export { ContextSidebar } from './components/ContextSidebar';
