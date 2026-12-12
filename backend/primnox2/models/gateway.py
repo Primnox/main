@@ -34,6 +34,37 @@ from . import failures, health, local_slots, memory_probe, routing
 log = logging.getLogger("primnox2.routing.gateway")
 
 
+
+# Python's urllib follows a redirect and carries every header with it, the
+# Authorization header included, to whatever host the redirect names. A
+# provider URL that redirects elsewhere (a moved endpoint, a captive portal, a
+# typo'd domain that is now someone else's) would hand that host the user's API
+# key. Installed once for the whole backend: a redirect to a different host, or
+# from https down to http, loses the key headers first; http -> https on the
+# same host keeps them.
+_KEY_HEADERS = frozenset({"authorization", "x-api-key", "api-key", "x-goog-api-key", "proxy-authorization"})
+
+
+class _KeySafeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is None:
+            return None
+        from urllib.parse import urlsplit
+        old, nxt = urlsplit(req.full_url), urlsplit(newurl)
+        moved = (old.hostname or "").lower() != (nxt.hostname or "").lower()
+        downgraded = old.scheme == "https" and nxt.scheme != "https"
+        if moved or downgraded:
+            for store in (new.headers, new.unredirected_hdrs):
+                for name in [k for k in store if k.lower() in _KEY_HEADERS]:
+                    del store[name]
+            log.warning("a provider request was redirected to another host; its key was not sent there")
+        return new
+
+
+urllib.request.install_opener(urllib.request.build_opener(_KeySafeRedirect))
+
+
 # ── Effort (tracker 9.16) ────────────────────────────────────────────────────
 # How hard the model thinks on this turn: a Code session's own setting, set by
 # the scheduler around the turn (kernel/scheduler.py _run) and read by each
