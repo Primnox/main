@@ -1,4 +1,4 @@
-import { PanelLeftClose, X } from 'lucide-react';
+import { PanelLeftClose, X } from '../lib/icons';
 import type { ReactNode } from 'react';
 
 /* The second column: 280px of whatever the active section needs.

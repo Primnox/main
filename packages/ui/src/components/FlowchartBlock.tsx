@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Share2, X } from 'lucide-react';
+import { Share2, X } from '../lib/icons';
 import { useHost } from '../host';
 
 /* A mermaid fence in a reply, rendered by the same engine as the knowledge

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronRight, FileText, History, Loader2, Maximize2, RotateCcw, X } from 'lucide-react';
+import { ChevronRight, FileText, History, Loader2, Maximize2, RotateCcw, X } from '../lib/icons';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useHost } from '../host';

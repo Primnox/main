@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Code2, ExternalLink, Eye } from 'lucide-react';
+import { Code2, ExternalLink, Eye } from '../lib/icons';
 
 /* A generated HTML page, rendered — with its source one click away.
  *

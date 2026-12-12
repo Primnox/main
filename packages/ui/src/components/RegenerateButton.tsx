@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw } from '../lib/icons';
 import { useHost } from '../host';
 
 /* Regenerate a completed reply — a new turn, not a rewrite of this one.

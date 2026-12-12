@@ -1,4 +1,4 @@
-import { ShieldAlert, ShieldCheck } from 'lucide-react';
+import { ShieldAlert, ShieldCheck } from '../lib/icons';
 import { useHost } from '../host';
 import { type PermissionRequest } from '../types';
 

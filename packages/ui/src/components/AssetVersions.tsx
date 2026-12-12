@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { History, RotateCcw } from 'lucide-react';
+import { History, RotateCcw } from '../lib/icons';
 import { useHost } from '../host';
 import { type AssetVersions as AssetVersionsData } from '../types';
 

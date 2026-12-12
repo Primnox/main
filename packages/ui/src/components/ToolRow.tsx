@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, Loader2 } from 'lucide-react';
+import { AlertTriangle, Check, Loader2 } from '../lib/icons';
 import { type ToolCall } from '../types';
 
 export function ToolRow({ call }: { call: ToolCall }) {

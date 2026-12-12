@@ -4,7 +4,7 @@
    truths; web has no execution backend and no asset endpoint. Keep that in
    mind before adding anything to this file that assumes a backend. */
 import { useMemo } from 'react';
-import { Check, Circle, Cpu, Download, FileText, Loader2, Package, PanelRight, ShieldAlert, ShieldCheck, Terminal } from 'lucide-react';
+import { Check, Circle, Cpu, Download, FileText, Loader2, Package, PanelRight, ShieldAlert, ShieldCheck, Terminal } from '../lib/icons';
 import { useHost } from '../host';
 import { type ConversationState, type Turn } from '../types';
 import { progressSteps, STATUS_COPY } from '../lib/status';

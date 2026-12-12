@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, Clock, Key, Zap, RotateCw, X, ChevronDown } from 'lucide-react';
+import { AlertTriangle, Clock, Key, Zap, RotateCw, X, ChevronDown } from '../lib/icons';
 import { motion, AnimatePresence } from 'motion/react';
 import { type TurnError } from '../types';
 import {

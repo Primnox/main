@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Circle, Share2, SlidersHorizontal } from 'lucide-react';
+import { Circle, Share2, SlidersHorizontal } from '../lib/icons';
 import { RowMenu } from './RowMenu';
 import { MenuItem } from './MenuItem';
 import { ThemeCycle } from './ThemePicker';

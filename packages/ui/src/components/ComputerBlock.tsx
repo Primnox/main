@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   AlertTriangle, Check, ChevronRight, Eye, Keyboard, Loader2,
   MousePointerClick, Monitor, ScrollText, Type, Undo2,
-} from 'lucide-react';
+} from '../lib/icons';
 import { type ComputerAction, type ComputerSession } from '../types';
 
 /* The live record of what the agent did to an application Primnox does not

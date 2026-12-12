@@ -1,6 +1,6 @@
 /* One sandbox run: what it was allowed to do, what it printed, what it changed. */
 import { useContext, useState } from 'react';
-import { AlertTriangle, Check, ChevronRight, Eye, Loader2, Terminal } from 'lucide-react';
+import { AlertTriangle, Check, ChevronRight, Eye, Loader2, Terminal } from '../lib/icons';
 import { type Execution, type TurnError } from '../types';
 import { ViewerContext } from '../lib/contexts';
 import { RecoveryBlock } from './RecoveryBlock';

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, StickyNote } from 'lucide-react';
+import { ChevronLeft, ChevronRight, StickyNote } from '../lib/icons';
 import { useHost } from '../host';
 
 type Box = { x: number; y: number; w: number; h: number } | null;

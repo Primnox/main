@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Check, ChevronDown, Loader2, SlidersHorizontal } from 'lucide-react';
+import { Check, ChevronDown, Loader2, SlidersHorizontal } from '../lib/icons';
 import { RowMenu } from './RowMenu';
 
 /* One saved provider, as much as this picker needs of it. Mirrors what

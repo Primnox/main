@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { HelpCircle } from 'lucide-react';
+import { HelpCircle } from '../lib/icons';
 import { useHost } from '../host';
 import { type UserQuestion } from '../types';
 

@@ -2,7 +2,7 @@
    There is no global "thinking" indicator anywhere in this file (CRS §5.3). */
 import { Suspense, lazy, useContext, useState } from 'react';
 import { motion } from 'motion/react';
-import { Ban, Check, ChevronRight, Loader2, Terminal } from 'lucide-react';
+import { Ban, Check, ChevronRight, Loader2, Terminal } from '../lib/icons';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useHost } from '../host';

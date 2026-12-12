@@ -1,5 +1,5 @@
 import { Suspense, lazy, useState } from 'react';
-import { ChevronRight, Download, FileText, Maximize2 } from 'lucide-react';
+import { ChevronRight, Download, FileText, Maximize2 } from '../lib/icons';
 import { useHost } from '../host';
 /* Split out of the initial chunk. It is already mounted lazily in time — only
    once an attachment is opened — so paying for the sheet/deck/web viewers it

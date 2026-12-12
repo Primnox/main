@@ -1,5 +1,5 @@
 import { useContext, useRef, useState } from 'react';
-import { Archive, EyeOff, Folder, MessageSquare, MoreHorizontal, Pencil, Pin, Trash2 } from 'lucide-react';
+import { Archive, EyeOff, Folder, MessageSquare, MoreHorizontal, Pencil, Pin, Trash2 } from '../lib/icons';
 import { ChatsContext } from '../lib/contexts';
 import { MenuItem } from './MenuItem';
 import { RowMenu } from './RowMenu';

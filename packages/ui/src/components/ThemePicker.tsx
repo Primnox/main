@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check } from '../lib/icons';
 import { THEMES, applyTheme, storedTheme, type ThemeName } from '../lib/themes';
 import { SectionHeader } from './ui';
 

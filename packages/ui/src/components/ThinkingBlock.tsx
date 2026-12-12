@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BrainCircuit, ChevronRight } from 'lucide-react';
+import { BrainCircuit, ChevronRight } from '../lib/icons';
 import { Collapsible } from '@base-ui-components/react/collapsible';
 
 /* The model's reasoning, when the provider sends any — Anthropic's extended

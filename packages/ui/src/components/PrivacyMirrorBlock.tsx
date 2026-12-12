@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ShieldCheck, ChevronRight } from 'lucide-react';
+import { ShieldCheck, ChevronRight } from '../lib/icons';
 import { Collapsible } from '@base-ui-components/react/collapsible';
 import type { ScrubItem } from '../types';
 

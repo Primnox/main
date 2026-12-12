@@ -9,7 +9,7 @@
    and SQLite are parsed server-side by the same libraries that wrote them,
    which is why this file needs no new dependency to read any of them. */
 import { useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2 } from '../lib/icons';
 import { useHost } from '../host';
 import { SheetTable } from './SheetTable';
 import { SlideDeck } from './SlideDeck';

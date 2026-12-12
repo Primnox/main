@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy } from '../lib/icons';
 
 /* Copy to clipboard, with the result actually reported.
  *
