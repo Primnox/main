@@ -34,8 +34,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxChevronDown16, PnxChevronRight16, PnxCopy16, PnxDelete16, PnxDocument16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxMore16, PnxOpen16, PnxRefresh16, PnxSearch16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
-import { Archive16Regular, CheckmarkCircle16Filled, DataUsage16Regular, DocumentSearch16Regular, DismissCircle16Filled, DocumentEdit16Regular, History20Regular, Pin12Filled, Pin16Regular, PinOff16Regular, Rename16Regular, ShieldKeyhole20Regular, TaskListSquareLtr16Regular, ArrowUndo16Regular, ArrowSplit16Regular, ArrowMinimize16Regular, ShieldCheckmark16Regular, PeopleTeam16Regular, WindowConsole20Regular, ArrowDownRegular, ChevronRight12Regular } from '@fluentui/react-icons';
+import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxChevronDown16, PnxChevronRight16, PnxCopy16, PnxDelete16, PnxDocument16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMore16, PnxOpen16, PnxPin16, PnxRefresh16, PnxSearch16, PnxShield16, PnxUndo16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
+import { Archive16Regular, CheckmarkCircle16Filled, DataUsage16Regular, DocumentSearch16Regular, DismissCircle16Filled, DocumentEdit16Regular, Pin12Filled, PinOff16Regular, Rename16Regular, ShieldKeyhole20Regular, TaskListSquareLtr16Regular, ArrowSplit16Regular, ArrowMinimize16Regular, PeopleTeam16Regular, WindowConsole20Regular, ArrowDownRegular, ChevronRight12Regular } from '@fluentui/react-icons';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
 import { api, type CodeEffort, type CodeMode, type CodeSearchHit, type CodeSessionRow } from '../../lib/crs';
@@ -844,7 +844,7 @@ export function CodeView({
                     Rename
                   </MenuItem>
                   <MenuItem
-                    icon={s.pinned_at ? <PinOff16Regular /> : <Pin16Regular />}
+                    icon={s.pinned_at ? <PinOff16Regular /> : <PnxPin16 />}
                     onClick={() => void list.update(s.id, { pinned: !s.pinned_at }).catch(() => undefined)}
                   >
                     {s.pinned_at ? 'Unpin' : 'Pin'}
@@ -1618,7 +1618,7 @@ function Session({
         <div className={styles.head}>
           {showSessions && (
             <Tooltip content="Sessions" relationship="label">
-              <Button appearance="subtle" icon={<History20Regular />} onClick={onShowSessions} />
+              <Button appearance="subtle" icon={<PnxHistory20 />} onClick={onShowSessions} />
             </Tooltip>
           )}
           <Subtitle2 className={mergeClasses(styles.headTitle, narrow && styles.headTitleNarrow)}>
@@ -1702,7 +1702,7 @@ function Session({
                   >
                     Compact into a fresh session
                   </MenuItem>
-                  <MenuItem icon={<ShieldCheckmark16Regular />} onClick={() => setRulesOpen(true)}>
+                  <MenuItem icon={<PnxShield16 />} onClick={() => setRulesOpen(true)}>
                     Commands that run without asking…
                   </MenuItem>
                   <MenuItem icon={<PnxAdd20 style={{ width: 16, height: 16 }} />} onClick={() => onNewSession(session.folder)}>
@@ -2222,7 +2222,7 @@ function TurnBlock({
             <div className={mergeClasses('pnx-turn-actions', styles.turnActions)}>
               {onRewind && (
                 <Tooltip content="Go back to before this request: its file changes, the conversation, or both" relationship="label">
-                  <Button appearance="subtle" size="small" icon={<ArrowUndo16Regular />} onClick={onRewind}>
+                  <Button appearance="subtle" size="small" icon={<PnxUndo16 />} onClick={onRewind}>
                     Rewind
                   </Button>
                 </Tooltip>
@@ -2350,7 +2350,7 @@ function ChangesCard({
         </span>
         {onUndo && (
           <Tooltip content="Put these files back as they were before this request" relationship="label">
-            <Button size="small" appearance="subtle" icon={<ArrowUndo16Regular />} onClick={onUndo}>
+            <Button size="small" appearance="subtle" icon={<PnxUndo16 />} onClick={onUndo}>
               Undo
             </Button>
           </Tooltip>
@@ -2378,7 +2378,7 @@ function ChangesCard({
       </div>
       {offer && (
         <div className={mergeClasses(styles.changedOffer, 'pnx-pop')}>
-          <ShieldCheckmark16Regular />
+          <PnxShield16 />
           <Caption1 className={styles.changedOfferText}>
             Run <code>{offer.command}</code> after every change, and fix what it reports?
           </Caption1>
@@ -2521,7 +2521,7 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
     }
     case 'code_check':
       // The summary beside it already says "failed (exit 1) · npm run lint".
-      return { verb: 'Check the project', target: '', icon: <ShieldCheckmark16Regular /> };
+      return { verb: 'Check the project', target: '', icon: <PnxShield16 /> };
     case 'code_output':
       return { verb: 'Check on', target: String(a.id ?? ''), icon: <WindowConsole20Regular style={{ width: 16, height: 16 }} /> };
     case 'code_stop':

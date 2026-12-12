@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Body1Strong, Button, Caption1, Tooltip, makeStyles, shorthands, tokens } from '@fluentui/react-components';
-import { SparkleRegular } from '@fluentui/react-icons';
-import { PnxDelete, PnxOpen, PnxRefresh, RailListSkeleton } from '@primnox/ui';
+import { PnxDelete, PnxOpen, PnxRefresh, PnxSparkle, RailListSkeleton } from '@primnox/ui';
 import { api, errorText, type ArtifactRow } from '../lib/crs';
 import { ACCENT, kindIcon, kindLabel } from './artifactMeta';
 import { EmptyState } from './PageChrome';
@@ -133,7 +132,7 @@ export function ArtifactsList({
       {shown.length === 0 ? (
         rows.length === 0 ? (
           !error && (
-            <EmptyState icon={<SparkleRegular />} title="No artifacts yet">
+            <EmptyState icon={<PnxSparkle />} title="No artifacts yet">
               When a chat makes a page, document, diagram or file for you, it is kept here. Ask for one in a chat to
               try it.
             </EmptyState>

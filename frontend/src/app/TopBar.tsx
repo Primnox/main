@@ -18,8 +18,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxChevronDown20, PnxDelete20, PnxDownload20 } from '@primnox/ui';
-import { EyeOff20Regular, PanelLeftExpand20Regular, PanelRightExpand20Regular, Rename20Regular } from '@fluentui/react-icons';
+import { PnxChevronDown20, PnxDelete20, PnxDownload20, PnxEyeOff20 } from '@primnox/ui';
+import { PanelLeftExpand20Regular, PanelRightExpand20Regular, Rename20Regular } from '@fluentui/react-icons';
 import { NameDialog } from './NameDialog';
 import { useOverflowTooltip } from './OverflowTooltip';
 import { TaskIndicator } from './TaskIndicator';
@@ -175,12 +175,12 @@ export function TopBar({
               </MenuItem>
             )}
             {incognito && onEndIncognito ? (
-              <MenuItem icon={<EyeOff20Regular />} onClick={() => setConfirmEnd(true)}>
+              <MenuItem icon={<PnxEyeOff20 />} onClick={() => setConfirmEnd(true)}>
                 End incognito chat
               </MenuItem>
             ) : (
               onStartIncognito && (
-                <MenuItem icon={<EyeOff20Regular />} onClick={onStartIncognito}>
+                <MenuItem icon={<PnxEyeOff20 />} onClick={onStartIncognito}>
                   New incognito chat
                 </MenuItem>
               )

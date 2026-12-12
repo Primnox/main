@@ -30,8 +30,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxAdd16, PnxCheck16, PnxCopy16, PnxDelete16, PnxDismiss20, PnxDocument16, PnxOpen16, PnxRefresh16, PnxSearch20, PnxSend16 } from '@primnox/ui';
-import { ArrowUpload16Regular, BranchFork16Regular, CheckmarkCircle16Filled, ChevronDown12Regular, Circle16Regular, CircleHalfFill16Regular, Mention16Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxAdd16, PnxCheck16, PnxCopy16, PnxDelete16, PnxDismiss20, PnxDocument16, PnxOpen16, PnxRefresh16, PnxSearch20, PnxSend16, PnxUpload16 } from '@primnox/ui';
+import { BranchFork16Regular, CheckmarkCircle16Filled, ChevronDown12Regular, Circle16Regular, CircleHalfFill16Regular, Mention16Regular } from '@fluentui/react-icons';
 import { api, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';
 import { CodeBlock } from '../CodeBlock';
@@ -656,7 +656,7 @@ export function BranchMenu({
         </MenuTrigger>
         <MenuPopover>
           <MenuList>
-            <MenuItem icon={<ArrowUpload16Regular />} onClick={onOpenChanges}>
+            <MenuItem icon={<PnxUpload16 />} onClick={onOpenChanges}>
               Commit, push or open a PR…
             </MenuItem>
             <MenuItem icon={<PnxAdd16 />} onClick={() => setCreating(true)}>
@@ -884,7 +884,7 @@ export function GitActions({
             Commit {selected.size ? `${count} ${count === 1 ? 'file' : 'files'}` : 'all'}
           </Button>
         )}
-        <Button icon={busy === 'push' ? <GooSpinner size="tiny" /> : <ArrowUpload16Regular />} disabled={busy !== null || !git.branch} onClick={() => void act('push')}>
+        <Button icon={busy === 'push' ? <GooSpinner size="tiny" /> : <PnxUpload16 />} disabled={busy !== null || !git.branch} onClick={() => void act('push')}>
           Push{git.ahead ? ` ${git.ahead}` : ''}
         </Button>
         {gh && (

@@ -16,8 +16,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, UpdateDropIcon, WaveBar } from '@primnox/ui';
-import { ArrowSync16Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxSync16, UpdateDropIcon, WaveBar } from '@primnox/ui';
 import { useUpdates, type Updates } from './UpdateContext';
 
 const useStyles = makeStyles({
@@ -86,7 +85,7 @@ export function UpdateButton() {
         appearance="primary"
         shape="rounded"
         className={styles.pill}
-        icon={<ArrowSync16Regular />}
+        icon={<PnxSync16 />}
         onClick={() => setOpen(true)}
       >
         Update ready

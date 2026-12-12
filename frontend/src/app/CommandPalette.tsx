@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Text, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { LightbulbRegular, TextBulletListRegular, WandRegular, DocumentSearchRegular } from '@fluentui/react-icons';
-import { PnxMemory, PnxSearch } from '@primnox/ui';
+import { TextBulletListRegular, WandRegular, DocumentSearchRegular } from '@fluentui/react-icons';
+import { PnxLightbulb, PnxMemory, PnxSearch } from '@primnox/ui';
 
 export interface SlashCommand {
   id: string;
@@ -14,7 +14,7 @@ export interface SlashCommand {
 }
 
 export const SLASH_COMMANDS: SlashCommand[] = [
-  { id: 'explain', label: 'Explain', description: 'Explain this in detail', icon: <LightbulbRegular fontSize={18} />, template: 'Explain this in detail: ' },
+  { id: 'explain', label: 'Explain', description: 'Explain this in detail', icon: <PnxLightbulb fontSize={18} />, template: 'Explain this in detail: ' },
   { id: 'summarize', label: 'Summarize', description: 'Make a concise summary', icon: <TextBulletListRegular fontSize={18} />, template: 'Summarize: ' },
   { id: 'improve', label: 'Improve', description: 'Rewrite and improve', icon: <WandRegular fontSize={18} />, template: 'Rewrite and improve: ' },
   { id: 'find', label: 'Find', description: 'Search my files and chats', icon: <PnxSearch fontSize={18} /> },

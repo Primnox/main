@@ -24,8 +24,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxOpen } from '@primnox/ui';
-import { ArrowSyncRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxOpen, PnxSync } from '@primnox/ui';
 import { api, ApiError, friendlyError, type Account } from '../../lib/crs';
 import { BackupSetup } from '../account/BackupSetup';
 import { useAccount } from '../account/context';
@@ -312,7 +311,7 @@ export function AccountTab() {
             <div className={styles.actions}>
               <Button
                 appearance="primary"
-                icon={<ArrowSyncRegular />}
+                icon={<PnxSync />}
                 disabled={busy || backup.state === 'running' || gh.reauth_needed}
                 onClick={() => run(api.backupRun)}
               >

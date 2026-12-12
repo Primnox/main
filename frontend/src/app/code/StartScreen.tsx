@@ -22,8 +22,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxFolder16 } from '@primnox/ui';
-import { ChevronDown12Regular, FolderAdd16Regular, FolderOpen16Regular, History20Regular, TaskListSquareLtr16Regular, BranchFork16Regular } from '@fluentui/react-icons';
+import { PnxFolder16, PnxHistory20 } from '@primnox/ui';
+import { ChevronDown12Regular, FolderAdd16Regular, FolderOpen16Regular, TaskListSquareLtr16Regular, BranchFork16Regular } from '@fluentui/react-icons';
 import { api, type CodeMode, type CodeProject } from '../../lib/crs';
 import { codeError } from './errors';
 import { ModelPicker } from '../ModelPicker';
@@ -244,7 +244,7 @@ export function StartScreen({
           {/* The app bar above already says Code, with the sidebar button.
               This opens Code's own session list, so it has its own icon and
               its name, not a second copy of that bar. */}
-          <Button appearance="subtle" icon={<History20Regular />} onClick={onShowSessions}>
+          <Button appearance="subtle" icon={<PnxHistory20 />} onClick={onShowSessions}>
             Sessions
           </Button>
         </div>

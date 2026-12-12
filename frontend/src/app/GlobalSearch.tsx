@@ -10,8 +10,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { SettingsRegular, FlashRegular } from '@fluentui/react-icons';
-import { PnxChat, PnxDocument, PnxFolder, PnxMemory, PnxSearch } from '@primnox/ui';
+import { FlashRegular } from '@fluentui/react-icons';
+import { PnxChat, PnxDocument, PnxFolder, PnxMemory, PnxSearch, PnxSettings } from '@primnox/ui';
 import { fileKindLabel, GooSpinner } from '@primnox/ui';
 import { api, type AssetRow, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
@@ -415,7 +415,7 @@ export function GlobalSearch({
         items: onOpenSetting
           ? searchSettings(q, undefined, PER_GROUP).map((e) => ({
               key: `setting:${e.tab}:${e.label}`,
-              icon: <SettingsRegular fontSize={16} />,
+              icon: <PnxSettings fontSize={16} />,
               text: e.label === e.tab ? e.tab : e.label,
               meta: e.label === e.tab ? 'Settings' : `Settings · ${e.tab}`,
               run: () => {

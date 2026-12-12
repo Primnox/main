@@ -13,8 +13,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { QueuedLoader, ThinkLoader, ToolOrbit } from './FluidLoaders';
-import { CursorClickRegular, DesktopRegular, EyeRegular, HandRightRegular, KeyboardRegular, LightbulbRegular, TaskListSquareLtrRegular, ArrowSortDownLinesRegular, TextTRegular, WrenchRegular, BookmarkRegular, HistoryRegular, BookRegular, PaintBrushRegular, SlideTextRegular, InfoRegular } from '@fluentui/react-icons';
-import { PnxCheck, PnxCode, PnxDocument, PnxFolder, PnxGlobe, PnxOpen, PnxRefreshBack, PnxSearch, PnxWarning } from '../icons';
+import { CursorClickRegular, DesktopRegular, HandRightRegular, TaskListSquareLtrRegular, ArrowSortDownLinesRegular, TextTRegular, WrenchRegular, BookmarkRegular, BookRegular, PaintBrushRegular, SlideTextRegular, InfoRegular } from '@fluentui/react-icons';
+import { PnxCheck, PnxCode, PnxDocument, PnxEye, PnxFolder, PnxGlobe, PnxHistory, PnxKeyboard, PnxLightbulb, PnxOpen, PnxRefreshBack, PnxSearch, PnxWarning } from '../icons';
 import { SHOWN_ELSEWHERE, toolWords, type ToolIcon } from './toolWords';
 import type { ComputerAction, ComputerSession, Execution, ToolCall } from '../types';
 
@@ -110,7 +110,7 @@ export function Reasoning({ thinking, live }: { thinking: string; live: boolean 
         <AccordionHeader
           size="small"
           button={{ className: styles.reasoningButton }}
-          icon={live ? <ThinkLoader scale={0.62} /> : <LightbulbRegular />}
+          icon={live ? <ThinkLoader scale={0.62} /> : <PnxLightbulb />}
         >
           <Caption1>{live ? 'Thinking…' : 'Reasoning'}</Caption1>
         </AccordionHeader>
@@ -150,7 +150,7 @@ const TOOL_ICONS: Record<ToolIcon, React.ReactElement> = {
   folder: <PnxFolder />,
   code: <PnxCode />,
   memory: <BookmarkRegular />,
-  history: <HistoryRegular />,
+  history: <PnxHistory />,
   skill: <BookRegular />,
   app: <PnxOpen />,
   draw: <PaintBrushRegular />,
@@ -235,12 +235,12 @@ export function ExecutionRun({
 }
 
 const ACTION_ICONS: Record<ComputerAction['kind'], React.ReactElement> = {
-  read: <EyeRegular />,
+  read: <PnxEye />,
   capture: <DesktopRegular />,
   click: <CursorClickRegular />,
   type: <TextTRegular />,
   scroll: <ArrowSortDownLinesRegular />,
-  keys: <KeyboardRegular />,
+  keys: <PnxKeyboard />,
   undo: <PnxRefreshBack />,
 };
 

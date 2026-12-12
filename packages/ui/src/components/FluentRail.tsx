@@ -18,8 +18,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxChat20, PnxChevronDown20, PnxCode20 } from '../icons';
-import { Book24Filled, Book24Regular, BrainCircuit24Filled, BrainCircuit24Regular, Chat20Filled, ChatAdd24Regular, Code20Filled, PanelLeftContract20Regular, PanelLeftExpand20Regular, KeyboardRegular, Search24Regular, SettingsRegular, bundleIcon } from '@fluentui/react-icons';
+import { PnxChat20, PnxChevronDown20, PnxCode20, PnxKeyboard, PnxSettings } from '../icons';
+import { Book24Filled, Book24Regular, BrainCircuit24Filled, BrainCircuit24Regular, Chat20Filled, ChatAdd24Regular, Code20Filled, PanelLeftContract20Regular, PanelLeftExpand20Regular, Search24Regular, bundleIcon } from '@fluentui/react-icons';
 import { useEffect, useRef, useState } from 'react';
 import { LiquidSelection } from './LiquidSelection';
 import { PrimnoxMark } from './PrimnoxMark';
@@ -449,12 +449,12 @@ export function FluentRail({
               Memory
             </MenuItem>
           )}
-          <MenuItem icon={<SettingsRegular />} onClick={onSettings}>
+          <MenuItem icon={<PnxSettings />} onClick={onSettings}>
             Settings
           </MenuItem>
           {onShortcuts && (
             <MenuItem
-              icon={<KeyboardRegular />}
+              icon={<PnxKeyboard />}
               onClick={onShortcuts}
               secondaryContent={KEYS.shortcuts}
               aria-keyshortcuts={KEYS.aria.shortcuts}

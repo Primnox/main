@@ -14,8 +14,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxEdit, PnxWarning } from '@primnox/ui';
-import { CheckmarkCircleRegular, CircleRegular, ClockRegular, ErrorCircleRegular, TaskListLtrRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxCheckCircle, PnxEdit, PnxWarning } from '@primnox/ui';
+import { CircleRegular, ClockRegular, ErrorCircleRegular, TaskListLtrRegular } from '@fluentui/react-icons';
 import { api, type TaskRecord } from '../lib/crs';
 
 const POLL_MS = 5000;
@@ -48,7 +48,7 @@ function StatusIcon({ status }: { status: TaskRecord['status'] }) {
     case 'partial':
       return <PnxWarning className={styles.warn} />;
     case 'completed':
-      return <CheckmarkCircleRegular />;
+      return <PnxCheckCircle />;
     case 'failed':
       return <ErrorCircleRegular className={styles.bad} />;
     default:

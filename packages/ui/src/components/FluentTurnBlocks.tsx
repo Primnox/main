@@ -14,7 +14,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { QuestionCircleRegular, ShieldCheckmarkRegular } from '@fluentui/react-icons';
+import { PnxHelp, PnxShield } from '../icons';
 import { WaitingPip } from './FluidLoaders';
 import type { PermissionRequest, ScrubItem, UserQuestion } from '../types';
 
@@ -75,7 +75,7 @@ export function PrivacyMirror({ items }: { items: ScrubItem[] }) {
   return (
     <Accordion collapsible className={styles.block}>
       <AccordionItem value="privacy">
-        <AccordionHeader icon={<ShieldCheckmarkRegular />}>
+        <AccordionHeader icon={<PnxShield />}>
           <Caption1>Privacy Mirror · {items.length} scrubbed</Caption1>
         </AccordionHeader>
         <AccordionPanel>
@@ -164,7 +164,7 @@ export function PermissionPrompt({
   return (
     <div className={styles.card} onKeyDown={onCardKey}>
       <div className={styles.cardHead}>
-        <ShieldCheckmarkRegular />
+        <PnxShield />
         <Body1Strong>{request.action}</Body1Strong>
       </div>
       <Body1 className={styles.detail}>{request.detail}</Body1>
@@ -355,7 +355,7 @@ export function QuestionPrompt({
     return (
       <div className={mergeClasses('pnx-ask', 'pnx-pop', styles.card)} role="group" aria-label="Answered question">
         <div className={styles.cardHead}>
-          <QuestionCircleRegular />
+          <PnxHelp />
           <Body1Strong>{question.question}</Body1Strong>
         </div>
         <Caption1 className={ask.said}>
@@ -382,7 +382,7 @@ export function QuestionPrompt({
       {/* A drop resting on the card, hopping now and then: your turn, not "busy". */}
       {!busy && <WaitingPip />}
       <div className={styles.cardHead}>
-        <QuestionCircleRegular />
+        <PnxHelp />
         <Body1Strong>{question.question}</Body1Strong>
       </div>
       <div className={mergeClasses('pnx-flow', ask.rows)}>

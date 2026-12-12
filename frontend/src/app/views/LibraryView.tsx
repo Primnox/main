@@ -21,8 +21,7 @@ import {
   type TableColumnDefinition,
   type TableColumnId,
 } from '@fluentui/react-components';
-import { ArrowUploadRegular } from '@fluentui/react-icons';
-import { PnxDelete, PnxDocument, PnxDownload, PnxRefresh } from '@primnox/ui';
+import { PnxDelete, PnxDocument, PnxDownload, PnxRefresh, PnxUpload } from '@primnox/ui';
 import { fileCategory, fileKindLabel, formatBytes, type FileCategory, BusyFill, SkeletonRows, busyButtonClass } from '@primnox/ui';
 import { api, type ArtifactRow, type AssetRow, errorText } from '../../lib/crs';
 import { ArtifactPanel } from '../ArtifactPanel';
@@ -295,7 +294,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
         </Tooltip>
         <Button className={uploading ? busyButtonClass('transfer', true) : 'pnx-jelly pnx-drop'}
           appearance="primary"
-          icon={<ArrowUploadRegular />}
+          icon={<PnxUpload />}
           disabled={uploading}
           onClick={() => inputRef.current?.click()}
         >
@@ -349,7 +348,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
             icon={<PnxDocument />}
             title="No files yet"
             action={
-              <Button appearance="secondary" icon={<ArrowUploadRegular />} onClick={() => inputRef.current?.click()}>
+              <Button appearance="secondary" icon={<PnxUpload />} onClick={() => inputRef.current?.click()}>
                 Upload a file
               </Button>
             }

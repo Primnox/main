@@ -30,8 +30,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxChevronLeft, PnxChevronRight, PnxDismiss, PnxDownload } from '@primnox/ui';
-import { HistoryRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxChevronLeft, PnxChevronRight, PnxDismiss, PnxDownload, PnxHistory } from '@primnox/ui';
 import { API, api, type AssetVersions } from '../lib/crs';
 import { ResizeHandle, usePaneWidth } from './ResizeHandle';
 
@@ -474,7 +473,7 @@ export function FilePreviewDialog({
             {versions && versions.versions.length > 1 && (
               <Menu>
                 <MenuTrigger disableButtonEnhancement>
-                  <MenuButton icon={<HistoryRegular />}>Versions ({versions.versions.length})</MenuButton>
+                  <MenuButton icon={<PnxHistory />}>Versions ({versions.versions.length})</MenuButton>
                 </MenuTrigger>
                 <MenuPopover>
                   <MenuList>

@@ -20,9 +20,9 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxCheck16, PnxChevronDown16, PnxChevronRight16, PnxCode16, PnxCopy16, PnxDismiss20, PnxRefresh16 } from '@primnox/ui';
+import { GooSpinner, PnxCheck16, PnxChevronDown16, PnxChevronRight16, PnxCode16, PnxCopy16, PnxDismiss20, PnxRefresh16, PnxShield16, PnxUndo16 } from '@primnox/ui';
 import { CheckDialog } from './CheckDialog';
-import { ShieldCheckmark16Regular, ArrowUndo16Regular, BranchFork16Regular, Checkmark12Regular, DocumentEdit16Regular, FolderOpen16Regular, Comment16Regular } from '@fluentui/react-icons';
+import { BranchFork16Regular, Checkmark12Regular, DocumentEdit16Regular, FolderOpen16Regular, Comment16Regular } from '@fluentui/react-icons';
 import { ApiError, api, type CodeFileDiff, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';
 import type { CodeTurn } from './codeFold';
@@ -315,7 +315,7 @@ export function DiffView({
                           size="small"
                           appearance="subtle"
                           className={s.hunkButton}
-                          icon={hunks.busy === hunkOf[i] ? <GooSpinner size="extra-tiny" /> : <ArrowUndo16Regular />}
+                          icon={hunks.busy === hunkOf[i] ? <GooSpinner size="extra-tiny" /> : <PnxUndo16 />}
                           disabled={hunks.busy !== null}
                           onClick={() => hunks.onReject(hunkOf[i])}
                           aria-label={`Reject change ${hunkOf[i] + 1}: put it back as in the last commit`}
@@ -797,7 +797,7 @@ export function FolderMenu({
             >
               Copy path
             </MenuItem>
-            <MenuItem icon={<ShieldCheckmark16Regular />} onClick={() => setCheckOpen(true)}>
+            <MenuItem icon={<PnxShield16 />} onClick={() => setCheckOpen(true)}>
               Check after changes…
             </MenuItem>
           </MenuList>

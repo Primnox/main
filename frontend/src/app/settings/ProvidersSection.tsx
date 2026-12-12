@@ -27,8 +27,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ArrowUploadRegular, CheckmarkCircleFilled, NoteRegular, PinFilled, PinOffRegular, PinRegular, PlugConnectedRegular } from '@fluentui/react-icons';
-import { BusyIcon, GooSpinner, onDeviceFor, PnxAdd, PnxDelete, PnxDownload, PnxEdit, PnxMore, PnxRefresh } from '@primnox/ui';
+import { CheckmarkCircleFilled, NoteRegular, PinFilled, PinOffRegular, PlugConnectedRegular } from '@fluentui/react-icons';
+import { BusyIcon, GooSpinner, onDeviceFor, PnxAdd, PnxDelete, PnxDownload, PnxEdit, PnxMore, PnxPin, PnxRefresh, PnxUpload } from '@primnox/ui';
 import { api, type ConnectionTest, type ModelHealth, type ModelProfileRow, type ModelProfiles, errorText } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
 import { ProfileDialog } from './ProfileDialog';
@@ -191,7 +191,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
             <Button appearance="subtle" size="small" icon={<PnxDownload />} disabled={profiles.length === 0} onClick={exportProfiles} />
           </Tooltip>
           <Tooltip content="Import from a file" relationship="label">
-            <Button appearance="subtle" size="small" icon={<ArrowUploadRegular />} onClick={() => fileInput.current?.click()} />
+            <Button appearance="subtle" size="small" icon={<PnxUpload />} onClick={() => fileInput.current?.click()} />
           </Tooltip>
           <input
             ref={fileInput}
@@ -300,7 +300,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
                         Refresh model list
                       </MenuItem>
                       <MenuItem
-                        icon={pinned ? <PinOffRegular /> : <PinRegular />}
+                        icon={pinned ? <PinOffRegular /> : <PnxPin />}
                         onClick={() =>
                           act(p.name, async () => {
                             const { favourites: next } = await api.favouriteProfile(p.name, !pinned);

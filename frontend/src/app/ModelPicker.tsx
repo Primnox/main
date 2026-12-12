@@ -13,8 +13,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { PnxChevronDown } from '@primnox/ui';
-import { SettingsRegular } from '@fluentui/react-icons';
+import { PnxChevronDown, PnxSettings } from '@primnox/ui';
 import { api } from '../lib/crs';
 
 interface ModelProfile {
@@ -161,7 +160,7 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
           {onManage && (
             <>
               <MenuDivider />
-              <MenuItem icon={<SettingsRegular />} onClick={onManage}>
+              <MenuItem icon={<PnxSettings />} onClick={onManage}>
                 Manage models…
               </MenuItem>
             </>

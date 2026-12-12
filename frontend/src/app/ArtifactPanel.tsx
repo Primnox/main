@@ -24,8 +24,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { CursorClickRegular, CopyAddRegular, ArrowUndoRegular, BugRegular, CommentRegular, PrintRegular, ReadingModeMobileRegular, TextCollapseRegular, TextExpandRegular, TextGrammarWandRegular, WandRegular, ArrowSwapRegular, EmojiRegular, TextBulletListSquareSearchRegular, CodeTextEditRegular, AppsListRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular, SparkleRegular, WrenchRegular } from '@fluentui/react-icons';
-import { PnxCheck, PnxChevronDown, PnxCopy, PnxDismiss, PnxDownload, PnxEdit, PnxGlobe, PnxRefresh, PnxRefreshBack, PnxSend } from '@primnox/ui';
+import { CursorClickRegular, CopyAddRegular, BugRegular, CommentRegular, PrintRegular, ReadingModeMobileRegular, TextCollapseRegular, TextExpandRegular, TextGrammarWandRegular, WandRegular, ArrowSwapRegular, EmojiRegular, TextBulletListSquareSearchRegular, CodeTextEditRegular, AppsListRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular, WrenchRegular } from '@fluentui/react-icons';
+import { PnxCheck, PnxChevronDown, PnxCopy, PnxDismiss, PnxDownload, PnxEdit, PnxGlobe, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxUndo } from '@primnox/ui';
 import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
@@ -777,7 +777,7 @@ export function ArtifactPanel({
             Updated to version {latest}
             {loaded.summary && loaded.summary !== 'created' ? ` · ${loaded.summary}` : ''}
           </Caption1>
-          <Button size="small" appearance="subtle" icon={<ArrowUndoRegular />} disabled={busy} onClick={undo}>
+          <Button size="small" appearance="subtle" icon={<PnxUndo />} disabled={busy} onClick={undo}>
             Undo
           </Button>
           <Button size="small" appearance="transparent" icon={<PnxDismiss />} aria-label="Dismiss" onClick={() => setUpdated(null)} />
@@ -974,7 +974,7 @@ export function ArtifactPanel({
                   <Button
                     size="small"
                     appearance="subtle"
-                    icon={<SparkleRegular />}
+                    icon={<PnxSparkle />}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => ask(`Explain this part of the artifact "${loaded.title}":\n\n${quoted(sel.text)}`)}
                   >

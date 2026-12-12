@@ -18,8 +18,8 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { DocumentGlobeRegular, EyeOffRegular, GlobeSearchRegular, OrganizationRegular } from '@fluentui/react-icons';
-import { PnxChat, PnxDismiss, PnxMemory } from '@primnox/ui';
+import { DocumentGlobeRegular, GlobeSearchRegular, OrganizationRegular } from '@fluentui/react-icons';
+import { PnxChat, PnxDismiss, PnxEyeOff, PnxMemory } from '@primnox/ui';
 import { fileKindLabel, type OutlineItem, GooSpinner } from '@primnox/ui';
 import { api, type Contradiction, type MemoryRow } from '../lib/crs';
 import { KnowledgeGraph } from './knowledge/KnowledgeGraph';
@@ -250,7 +250,7 @@ export function ContextPanel({
             <Text className={styles.sectionLabel}>This conversation</Text>
             <div className={styles.item}>
               {incognito ? (
-                <EyeOffRegular fontSize={16} className={styles.itemIcon} />
+                <PnxEyeOff fontSize={16} className={styles.itemIcon} />
               ) : (
                 <PnxChat fontSize={16} className={styles.itemIcon} />
               )}

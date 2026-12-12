@@ -24,8 +24,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { Archive20Regular, ArchiveRegular, EyeOff20Regular, EyeOffRegular, FolderAdd20Regular, FolderArrowRightRegular, MultiselectLtrRegular, PinFilled, PinOffRegular, PinRegular, RenameRegular } from '@fluentui/react-icons';
-import { PnxChevronRight, PnxDelete, PnxFolder, PnxMore, PnxRefresh, RailListSkeleton } from '@primnox/ui';
+import { Archive20Regular, ArchiveRegular, FolderAdd20Regular, FolderArrowRightRegular, MultiselectLtrRegular, PinFilled, PinOffRegular, RenameRegular } from '@fluentui/react-icons';
+import { PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxMore, PnxPin, PnxRefresh, RailListSkeleton } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { RANGE_LABEL, readRecentsRange, withinRange, writeRecentsRange, type RecentsRange } from './recentsRange';
 import type { ChatApi } from './data/useChat';
@@ -307,7 +307,7 @@ export function RecentsPanel({
                 ))}
               </MenuGroup>
               <MenuDivider />
-              <MenuItem icon={<EyeOff20Regular />} onClick={onIncognito}>
+              <MenuItem icon={<PnxEyeOff20 />} onClick={onIncognito}>
                 New incognito chat
               </MenuItem>
               <MenuItem icon={<FolderAdd20Regular />} onClick={() => setCreatingFolder(true)}>
@@ -527,7 +527,7 @@ function ConvoList({
               them Fluent logged a warning per row on every render (82+) and a
               screen reader heard rows with nothing in them. */}
           <OverflowText role="gridcell" className={styles.convoTitle} dir="auto" text={shownTitle(c.title)} positioning={ROW_TIP} suppressed={menuAt?.id === c.id}>
-            {c.incognito ? <EyeOffRegular fontSize={12} /> : null} {shownTitle(c.title)}
+            {c.incognito ? <PnxEyeOff fontSize={12} /> : null} {shownTitle(c.title)}
           </OverflowText>
           <span role="gridcell" className={styles.convoCell}>
             {actions.selected ? (
@@ -600,7 +600,7 @@ function RowMenu({
           <MenuItem icon={<RenameRegular />} onClick={() => actions.onRename(c)}>
             Rename
           </MenuItem>
-          <MenuItem icon={c.pinned_at ? <PinOffRegular /> : <PinRegular />} onClick={() => actions.onPin(c)}>
+          <MenuItem icon={c.pinned_at ? <PinOffRegular /> : <PnxPin />} onClick={() => actions.onPin(c)}>
             {c.pinned_at ? 'Unpin' : 'Pin'}
           </MenuItem>
           {!c.incognito && (
