@@ -38,6 +38,15 @@ const fromDay = (day: string): number | null => {
   return new Date(y, m - 1, d).getTime();
 };
 
+/* An exam that has already happened cannot be counted down to. A date that was
+   already on the course is left alone, so an old course can still be saved. */
+export const examHasPassed = (day: string, original: string, now = new Date()): boolean => {
+  if (!day || day === original) return false;
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  return (fromDay(day) ?? start) < start;
+};
+export const todayDay = (now = new Date()) => toDay(now.getTime());
+
 export function StudyCourseForm({
   open, course, subjects, onSave, onClose,
 }: {
@@ -67,6 +76,10 @@ export function StudyCourseForm({
 
   const save = async () => {
     if (!name.trim() || saving) return;
+    if (examHasPassed(exam, toDay(course?.exam_at ?? null))) {
+      setError('That exam date has already passed. Pick today or a later day.');
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -100,7 +113,7 @@ export function StudyCourseForm({
                 </Field>
               </div>
               <Field label="Exam date" hint="Optional; Study counts down to it">
-                <Input type="date" value={exam} onChange={(_, d) => setExam(d.value)} />
+                <Input type="date" min={todayDay()} value={exam} onChange={(_, d) => setExam(d.value)} />
               </Field>
               {error && <MessageBar intent="error"><MessageBarBody>{error}</MessageBarBody></MessageBar>}
             </DialogContent>

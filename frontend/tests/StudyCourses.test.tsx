@@ -88,10 +88,10 @@ describe('courses', () => {
     fireEvent.change(screen.getByRole('textbox', { name: /Name/ }), { target: { value: 'Discrete maths' } });
     fireEvent.change(screen.getByRole('textbox', { name: /Code/ }), { target: { value: 'MA 204' } });
     fireEvent.change(screen.getByRole('combobox', { name: /Subject/ }), { target: { value: 'maths' } });
-    fireEvent.change(screen.getByLabelText(/Exam date/), { target: { value: '2026-11-02' } });
+    fireEvent.change(screen.getByLabelText(/Exam date/), { target: { value: '2031-11-02' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create course' }));
     await waitFor(() => expect(onSave).toHaveBeenCalledWith({
-      name: 'Discrete maths', code: 'MA 204', subject: 'maths', exam_at: new Date(2026, 10, 2).getTime(),
+      name: 'Discrete maths', code: 'MA 204', subject: 'maths', exam_at: new Date(2031, 10, 2).getTime(),
     }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
