@@ -97,7 +97,9 @@ const DANGER_COLOR: Record<string, 'success' | 'warning' | 'danger' | 'informati
 };
 
 const useStyles = makeStyles({
-  root: { display: 'flex', height: '100%' },
+  /* Helper text under each setting is Caption1 (12px); 13px keeps it readable
+     without competing with the labels above it. */
+  root: { display: 'flex', height: '100%', '& .fui-Caption1': { fontSize: '13px', lineHeight: '18px' } },
   nav: { width: '220px', flex: 'none', padding: tokens.spacingHorizontalM, borderRight: `1px solid ${tokens.colorNeutralStroke1}` },
   tabs: { marginTop: tokens.spacingVerticalM },
   body: { flex: 1, minWidth: 0, overflowY: 'auto' },
