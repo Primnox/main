@@ -80,6 +80,12 @@ CREATE TABLE IF NOT EXISTS conversation_memory_off (
     conversation_id TEXT PRIMARY KEY
 );
 
+-- Projects whose chats leave memory alone, both ways. Same reason as above for
+-- being a side table.
+CREATE TABLE IF NOT EXISTS folder_memory_off (
+    folder_id TEXT PRIMARY KEY
+);
+
 CREATE INDEX IF NOT EXISTS idx_conversations_updated
     ON conversations(updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_conversations_folder

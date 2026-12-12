@@ -1092,6 +1092,11 @@ export const api = {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ instructions }),
     }).then(json),
+  setFolderMemoryOff: (id: string, memory_off: boolean) =>
+    fetch(`${API}/folders/${id}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ memory_off }),
+    }).then(json),
   deleteFolder: (id: string) =>
     fetch(`${API}/folders/${id}`, { method: 'DELETE' }).then(json),
   /** §3.3.3 — opening a conversation is a state read, never a replay. */

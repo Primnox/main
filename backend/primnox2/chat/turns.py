@@ -181,7 +181,10 @@ def memory_is_off(conversation_id: str | None) -> bool:
     if ephemeral.is_incognito(conversation_id):
         return True
     row = db.connect().execute(
-        "SELECT 1 FROM conversation_memory_off WHERE conversation_id = ?", (conversation_id,)).fetchone()
+        "SELECT 1 FROM conversation_memory_off WHERE conversation_id = ?"
+        " UNION ALL"
+        " SELECT 1 FROM conversations c JOIN folder_memory_off f ON f.folder_id = c.folder_id"
+        "  WHERE c.id = ?", (conversation_id, conversation_id)).fetchone()
     return row is not None
 
 
@@ -287,7 +290,8 @@ def folder_of(conversation_id: str | None) -> str | None:
 def list_conversations(limit: int = 100, archived: bool = False) -> list[dict]:
     rows = db.connect().execute(
         "SELECT c.*, (SELECT COUNT(*) FROM turns t WHERE t.conversation_id = c.id) AS turn_count,"
-        "       EXISTS(SELECT 1 FROM conversation_memory_off m WHERE m.conversation_id = c.id) AS memory_off"
+        "       (EXISTS(SELECT 1 FROM conversation_memory_off m WHERE m.conversation_id = c.id)"
+        "        OR EXISTS(SELECT 1 FROM folder_memory_off f WHERE f.folder_id = c.folder_id)) AS memory_off"
         "  FROM conversations c"
         f" WHERE c.archived_at IS {'NOT NULL' if archived else 'NULL'}"
         # `c.id DESC` is the tiebreak, and it is not cosmetic: two conversations
@@ -471,7 +475,8 @@ def list_folders() -> list[dict]:
         "SELECT f.*, (SELECT COUNT(*) FROM conversations c"
         "               WHERE c.folder_id = f.id AND c.archived_at IS NULL) AS conversation_count,"
         "       COALESCE((SELECT i.text FROM folder_instructions i"
-        "                  WHERE i.folder_id = f.id), '') AS instructions"
+        "                  WHERE i.folder_id = f.id), '') AS instructions,"
+        "       EXISTS(SELECT 1 FROM folder_memory_off m WHERE m.folder_id = f.id) AS memory_off"
         "  FROM folders f ORDER BY f.name COLLATE NOCASE")
     return [dict(r) for r in rows]
 
@@ -516,6 +521,18 @@ def set_folder_instructions(folder_id: str, text: str) -> dict:
     return {"id": folder_id, "instructions": text}
 
 
+def set_folder_memory_off(folder_id: str, off: bool) -> dict:
+    """Keep this project's chats out of memory, and memory out of them."""
+    with db.tx() as c:
+        if not c.execute("SELECT 1 FROM folders WHERE id = ?", (folder_id,)).fetchone():
+            raise KeyError(folder_id)
+        if off:
+            c.execute("INSERT OR IGNORE INTO folder_memory_off (folder_id) VALUES (?)", (folder_id,))
+        else:
+            c.execute("DELETE FROM folder_memory_off WHERE folder_id = ?", (folder_id,))
+    return {"id": folder_id, "memory_off": bool(off)}
+
+
 def instructions_for(conversation_id: str) -> str:
     """The instructions of the project this chat is filed in, or ""."""
     row = db.connect().execute(
@@ -535,6 +552,7 @@ def delete_folder(folder_id: str) -> dict:
         cur = c.execute("DELETE FROM folders WHERE id = ?", (folder_id,))
         if cur.rowcount == 0:
             raise KeyError(folder_id)
+        c.execute("DELETE FROM folder_memory_off WHERE folder_id = ?", (folder_id,))
     return {"id": folder_id, "deleted": True}
 
 

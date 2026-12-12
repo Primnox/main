@@ -716,6 +716,8 @@ async def create_folder(request: Request) -> dict:
 async def rename_folder(folder_id: str, request: Request) -> dict:
     body = await _json(request)
     try:
+        if "memory_off" in body:
+            return turns.set_folder_memory_off(folder_id, bool(body["memory_off"]))
         if "instructions" in body:
             return turns.set_folder_instructions(folder_id, _text_field(body, "instructions"))
         return turns.rename_folder(folder_id, _text_field(body, "name"))

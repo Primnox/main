@@ -190,6 +190,7 @@ interface Folder {
   id: string;
   name: string;
   instructions?: string;
+  memory_off?: number | boolean;
   conversation_count?: number;
 }
 
@@ -371,6 +372,7 @@ export function RecentsPanel({
                 project={f}
                 onRename={(name) => chat.renameFolder(f.id, name)}
                 onInstructions={(text) => chat.setFolderInstructions(f.id, text)}
+                onMemoryOff={(off) => chat.setFolderMemoryOff(f.id, off)}
                 onDelete={() => chat.deleteFolder(f.id)}
               />
             </div>

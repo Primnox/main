@@ -224,6 +224,14 @@ export function useChat() {
     [refreshList],
   );
 
+  const setFolderMemoryOff = useCallback(
+    async (id: string, off: boolean) => {
+      await api.setFolderMemoryOff(id, off);
+      await refreshList();
+    },
+    [refreshList],
+  );
+
   const deleteFolder = useCallback(
     async (id: string) => {
       await api.deleteFolder(id);
@@ -306,6 +314,7 @@ export function useChat() {
     renameFolder,
     deleteFolder,
     setFolderInstructions,
+    setFolderMemoryOff,
   };
 }
 

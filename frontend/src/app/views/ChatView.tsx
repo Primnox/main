@@ -38,6 +38,7 @@ import { api, errorText, type ConversationState, type TurnFeedback } from '../..
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
 import { pastedAsFile } from '../../lib/longPaste';
+import { readDismissed, rememberDismissed } from '../../lib/dismissedNotices';
 import { unsentFiles } from '../../lib/unsentFiles';
 import { retryVersions } from '../../lib/retryVersions';
 import { chatAsMarkdown } from '../../lib/exportChat';
@@ -749,7 +750,7 @@ export function ChatView({
   const [traceTurn, setTraceTurn] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [retryingAll, setRetryingAll] = useState<{ done: number; total: number } | null>(null);
-  const [dismissedDrift, setDismissedDrift] = useState<Set<string>>(new Set());
+  const [dismissedDrift, setDismissedDrift] = useState<Set<string>>(readDismissed);
   // How each turn's Study offer was answered here. An offer only shows on the
   // latest turn: moving on without opening it counts as a no (study/chat_offers.py).
   const [studyAnswers, setStudyAnswers] = useState<Record<string, 'opened' | 'declined'>>({});
@@ -1830,7 +1831,7 @@ export function ChatView({
                         <Button
                           size="small"
                           appearance="subtle"
-                          onClick={() => setDismissedDrift((prev) => new Set(prev).add(t.id))}
+                          onClick={() => setDismissedDrift(rememberDismissed(t.id))}
                         >
                           Dismiss
                         </Button>
