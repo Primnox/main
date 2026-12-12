@@ -47,7 +47,11 @@ ENV_KEYS = {
     "model.thinking_enabled": "PRIMNOX2_THINKING",
     "assets.version_retention": "PRIMNOX2_ASSET_VERSION_RETENTION",
     "chat.effort": "PRIMNOX2_CHAT_EFFORT",
+    # The person's instructions for every chat; read from the store by
+    # context/service.py, not from the environment.
+    "chat.instructions": "PRIMNOX2_CHAT_INSTRUCTIONS",
 }
+INSTRUCTIONS_MAX = 4000
 
 # Values a setting is allowed to take, where the set is closed. Free text would
 # let a typo ("saf") silently become "prompt for everything", which looks like
@@ -130,6 +134,9 @@ def set_many(values: dict) -> dict:
             rejected[key] = "unknown setting"
             continue
         text = "" if value is None else str(value).strip()
+        if key == "chat.instructions" and len(text) > INSTRUCTIONS_MAX:
+            rejected[key] = f"keep instructions under {INSTRUCTIONS_MAX:,} characters"
+            continue
         allowed = ALLOWED.get(key)
         if allowed and text and text not in allowed:
             rejected[key] = f"must be one of {sorted(allowed)}"

@@ -336,6 +336,8 @@ def build(
     # the Privacy Mirror treats them like anything else the user wrote.
     project_block = _project_block(conversation_id, bundle.budget)
     spent += estimate_tokens(project_block) if project_block else 0
+    personal_block = _personal_block(bundle.budget)
+    spent += estimate_tokens(personal_block) if personal_block else 0
 
     # ── retrieval, done by the runtime ────────────────────────────────────
     # FIRST, before assets and before history. The order is the architecture:
@@ -480,6 +482,10 @@ def build(
     selected.reverse()
 
     messages: list[dict] = [{"role": "system", "content": system_text}]
+    # The person's own instructions for every chat, then the project's, so a
+    # project can narrow what the general ones say.
+    if personal_block:
+        messages.append({"role": "system", "content": personal_block})
     if project_block:
         messages.append({"role": "system", "content": project_block})
     for block in retrieval_blocks:
@@ -751,6 +757,19 @@ def _render_assets(attached: list[dict], allowance: int) -> tuple[str, int, list
 
     block = "Attached documents:\n\n" + "\n\n".join(parts)
     return block, used, truncated
+
+
+def _personal_block(budget: int) -> str:
+    """The person's instructions for every chat (Settings > General), held to an
+    eighth of the window. Applied in incognito too: they say how to answer,
+    they are not something remembered from a chat."""
+    from ..settings import service as settings_service
+
+    text = str(settings_service.get("chat.instructions", "") or "").strip()
+    if not text:
+        return ""
+    return ("The user's instructions for every chat. Follow them unless this chat's "
+            "project or the user's message says otherwise:\n" + _clip(text, max(200, budget // 8)))
 
 
 def _project_block(conversation_id: str, budget: int) -> str:

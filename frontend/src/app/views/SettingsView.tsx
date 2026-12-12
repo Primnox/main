@@ -21,6 +21,7 @@ import {
 import { DENSITIES, useDensity, type Density } from '../density';
 import { EASY_FONTS, readEasyFont, readEasyReading, setEasyFont, setEasyReading, type EasyFont } from '../easyReading';
 import { NotificationsSection } from '../settings/NotificationsSection';
+import { InstructionsSection } from '../settings/InstructionsSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
 import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
 import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxCheckCircleFilled, PnxChevronDown, PnxChevronRight, PnxDesktop, PnxDismissCircleFilled, PnxMoon, PnxSun, PrimnoxMark, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
@@ -465,8 +466,9 @@ export function SettingsView({
           {tab === 'General' && (
             <>
               <Title2>General</Title2>
-              <Caption1 className={s.lead}>The Primnox service running on this device.</Caption1>
+              <Caption1 className={s.lead}>Your instructions, and the Primnox service running on this device.</Caption1>
               <br />
+              <InstructionsSection />
               <div className={s.row}>
                 <div className={s.rowText}>
                   <Text weight="semibold">Service</Text>
@@ -508,7 +510,9 @@ export function SettingsView({
                   </Text>
                 </div>
               )}
-              {described && (
+              {/* Only with the status in hand: a reply without it (an older or
+                  restarting backend) blanked the whole app here. */}
+              {described?.status && (
                 <>
                   <div className={s.row}>
                     <div className={s.rowText}>
