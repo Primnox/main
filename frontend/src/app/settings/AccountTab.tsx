@@ -240,7 +240,7 @@ export function AccountTab() {
         )}
       </Section>
 
-      <Section title="Encrypted backup" lead="A copy of your chats, memory and settings in a private primnox-data repository. Only encrypted data is uploaded.">
+      <Section title="Encrypted backup" lead="A copy of your chats, memory and settings in a private primnox-data repository. Only encrypted data is uploaded. Files you attached or Primnox made aren't included yet, so keep your own copies of those.">
         {settingUp ? (
           <Card className={styles.card}>
             <BackupSetup variant="settings" onClose={() => setSettingUp(false)} />
