@@ -449,16 +449,16 @@ def _docx_text(path: Path) -> str:
 def _sheet_text(path: Path) -> str:
     """Every sheet, one row per line, cells separated by " | ". Measured 2026-11-24
     (ST-022): "The file reader doesn't handle .xlsx ... could you upload it"."""
-    from openpyxl import load_workbook
+    from ..assets.sheet_rows import open_pair, sheet_rows
     try:
-        book = load_workbook(str(path), read_only=True, data_only=True)
+        book, formulas = open_pair(path)
     except Exception as e:
         raise Refused(f"{shown(path)} cannot be read as a spreadsheet ({type(e).__name__}).") from e
     out: list[str] = []
     try:
         for sheet in book.worksheets:
             out.append(f"[sheet: {sheet.title}]")
-            for n, row in enumerate(sheet.iter_rows(values_only=True)):
+            for n, row in enumerate(sheet_rows(sheet, formulas[sheet.title])):
                 if n >= SHEET_ROWS:
                     out.append(f"… sheet {sheet.title} has more rows; only the first {SHEET_ROWS} are shown.")
                     break
@@ -469,6 +469,7 @@ def _sheet_text(path: Path) -> str:
                     out.append(" | ".join(cells))
     finally:
         book.close()
+        formulas.close()
     return "\n".join(out)
 
 
