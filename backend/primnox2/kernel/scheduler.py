@@ -1957,6 +1957,13 @@ def _run_chat_taking_notes(self: Scheduler, job: dict) -> None:
             turns.fail(turn_id, code, message, retryable)
         self._finish(job["id"], "failed", error=f"{type(exc).__name__}: {exc}")
     finally:
+        # "Allow for this turn" ends with the turn; the grants were kept for
+        # the life of the process before.
+        try:
+            from ..tools.permissions import broker
+            broker.forget_turn(turn_id)
+        except Exception:                               # noqa: BLE001 — cleanup only
+            pass
         missed = steering.close(turn_id)
         if missed:
             try:

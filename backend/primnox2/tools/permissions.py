@@ -302,9 +302,10 @@ class PermissionBroker:
             else:
                 pending.choice = choice if choice in valid else ANSWER_UNCLEAR
         else:
+            # Only what the card offered: "Allow for this turn" sent for a
+            # request that never showed it is a denial, like any other stray value.
             offered = {o["id"] for o in pending.options}
-            pending.choice = (choice if choice in (ALLOW_ONCE, ALLOW_TURN, DENY)
-                              or (choice == ALLOW_ALWAYS and choice in offered) else DENY)
+            pending.choice = choice if choice in offered else DENY
         pending.event.set()
         return True
 
@@ -389,7 +390,9 @@ class PermissionBroker:
         with self._lock:
             items = [(rid, p) for rid, p in self._pending.items() if p.turn_id == turn_id]
         for rid, pending in items:
-            pending.choice = DENY
+            # A question was not answered "deny"; say it was cancelled, so the
+            # model does not report a choice the person never made.
+            pending.choice = ANSWER_CANCELLED if pending.kind == "question" else DENY
             pending.event.set()
             n += 1
         return n
