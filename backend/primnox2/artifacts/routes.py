@@ -11,6 +11,7 @@ the message written for a person, which the front end's request helper shows.
     POST   /artifacts/{id}/duplicate               a copy, as a new artifact
     PATCH  /artifacts/{id}          {"title"}      rename
     DELETE /artifacts/{id}
+    POST   /conversations/{id}/artifacts {"title","kind","content"}  save something from a reply
     PUT    /artifacts/{id}/content  {"content"}    the person's own edit, as a new version
     GET    /artifacts/{id}/export?format=docx|pptx a document as Word or PowerPoint
     GET    /artifacts/{id}/data                    what the page saved (localStorage)
@@ -28,6 +29,12 @@ router = APIRouter()
 
 class RestoreBody(BaseModel):
     version: StrictInt
+
+
+class NewArtifactBody(BaseModel):
+    title: StrictStr = Field(max_length=service.TITLE_MAX * 4)
+    kind: StrictStr
+    content: StrictStr
 
 
 class ContentBody(BaseModel):
@@ -176,3 +183,18 @@ def export(artifact_id: str, format: str = "docx") -> Response:
     return Response(data, media_type=exporter.FORMATS[fmt], headers={
         "Content-Disposition": f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(name)}",
         "X-Content-Type-Options": "nosniff"})
+
+
+@router.post("/conversations/{conversation_id}/artifacts")
+def save_as_artifact(conversation_id: str, body: NewArtifactBody) -> dict:
+    """The person saved something a reply drew (a diagram, a chart) as an
+    artifact of this chat, to keep, edit and download like any other."""
+    try:
+        return service.create(conversation_id, body.title, body.kind, body.content)
+    except KeyError:
+        # An incognito chat has no row: it keeps nothing, artifacts included.
+        raise HTTPException(status_code=400, detail="Artifacts aren't saved in an incognito chat, "
+                                                    "because an incognito chat keeps nothing.")
+    except service.ArtifactError as exc:
+        said = str(exc)
+        raise HTTPException(status_code=400, detail=said[:1].upper() + said[1:])

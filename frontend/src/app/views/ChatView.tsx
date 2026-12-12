@@ -6,7 +6,7 @@ import { useTranscriptJumps } from '../transcriptJump';
 import { FindBar } from '../findInTranscript';
 import { useNotifyChat } from '../notifyChat';
 import { askToNotify } from '../code/SessionExtras';
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Body1,
   Button,
@@ -47,6 +47,7 @@ import { ComposerActions } from '../ComposerActions';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { newFilesToOpen } from '../../lib/autoOpenFiles';
 import { fileIcon } from '../fileIcons';
+import { SaveAsArtifactContext } from '../saveAsArtifact';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { lastPrompt, wantsRecall } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
@@ -1134,6 +1135,14 @@ export function ChatView({
     setArtifactFocus((n) => n + 1);
     setArtifactId(id);
   };
+  /* "Save as artifact" on a diagram in a reply: saved to this chat, then
+     opened, so the person sees where it went. */
+  const saveAsArtifact = useCallback(async (title: string, kind: 'svg' | 'mermaid' | 'html' | 'markdown', content: string) => {
+    if (!state.id) return;
+    const art = await api.saveAsArtifact(state.id, title, kind, content);
+    openArtifact(art.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.id]);
   const closeArtifact = () => {
     const back = artifactOpener.current;
     artifactOpener.current = null;
@@ -1550,6 +1559,7 @@ export function ChatView({
         {topBar}
         {notice}
         <FindBar scroller={transcriptRef} />
+        <SaveAsArtifactContext.Provider value={state.incognito ? null : saveAsArtifact}>
         <div className={mergeClasses('pnx-fade-edges', styles.transcript, narrow && styles.transcriptNarrow)} ref={transcriptRef} onScroll={onTranscriptScroll}>
           {retryableFailed.length > 1 && (
             <MessageBar intent="warning" layout="multiline" className={styles.retryAll}>
@@ -2125,6 +2135,7 @@ export function ChatView({
           ))}
           </WebSourcesContext.Provider>
         </div>
+        </SaveAsArtifactContext.Provider>
         <div className={styles.jumpDock}>
           {jumped && (
             <Caption1 key={jumped.n} role="status" className={mergeClasses('pnx-pop', styles.jumpNote)}>

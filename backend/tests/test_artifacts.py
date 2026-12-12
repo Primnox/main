@@ -549,3 +549,28 @@ class TestDuplicate:
                                  headers={"Origin": "http://localhost:5273"})
         assert r.status_code == 200, r.text
         assert r.json()["title"] == "Copy of Notes"
+
+
+def test_a_diagram_from_a_reply_can_be_saved_as_an_artifact(client, conv):
+    r = client.post(f"/conversations/{conv}/artifacts",
+                    json={"title": "Flow", "kind": "mermaid", "content": "graph TD; A-->B"})
+    assert r.status_code == 200
+    aid = r.json()["id"]
+    assert client.get(f"/artifacts/{aid}").json()["content"] == "graph TD; A-->B"
+
+
+def test_saving_into_a_chat_that_does_not_exist_says_why(client):
+    r = client.post("/conversations/conv_nope/artifacts",
+                    json={"title": "Flow", "kind": "mermaid", "content": "graph TD; A-->B"})
+    assert r.status_code == 400 and "incognito" in r.json()["detail"]
+
+
+def test_user_edits_and_data_round_trip(client, conv):
+    aid = client.post(f"/conversations/{conv}/artifacts",
+                      json={"title": "Notes", "kind": "markdown", "content": "# A"}).json()["id"]
+    assert client.put(f"/artifacts/{aid}/content", json={"content": "# B"}).json()["version"] == 2
+    assert client.put(f"/artifacts/{aid}/content", json={"content": "  "}).status_code == 400
+    assert client.put(f"/artifacts/{aid}/data", json={"data": {"count": "4"}}).status_code == 200
+    assert client.get(f"/artifacts/{aid}/data").json()["data"] == {"count": "4"}
+    client.delete(f"/artifacts/{aid}")
+    assert client.get(f"/artifacts/{aid}/data").status_code == 404

@@ -1331,6 +1331,11 @@ export const api = {
     if (!r.ok) await json(r);           // throws the backend's sentence
     return r.blob();
   },
+  /** Keep something a reply drew as an artifact of this chat. */
+  saveAsArtifact: (conversationId: string, title: string, kind: string, content: string): Promise<{ id: string; title: string }> =>
+    fetch(`${API}/conversations/${conversationId}/artifacts`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, kind, content }),
+    }).then(json),
   /** The person's own edit of a document, saved as a new version. */
   saveArtifactContent: (id: string, content: string): Promise<{ version: number; unchanged: boolean }> =>
     fetch(`${API}/artifacts/${id}/content`, {

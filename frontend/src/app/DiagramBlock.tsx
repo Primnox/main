@@ -14,7 +14,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxBranch20, PnxCheck20, PnxCode20, PnxCopy20, PnxDownload20, PnxExpand20, PnxImage20, PnxOrganization20, useThemeMode } from '@primnox/ui';
+import { useSaveAsArtifact } from './saveAsArtifact';
+import { GooSpinner, PnxSparkle20, PnxBranch20, PnxCheck20, PnxCode20, PnxCopy20, PnxDownload20, PnxExpand20, PnxImage20, PnxOrganization20, useThemeMode } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { saveArtifact } from './artifactMeta';
 import { svgToPng } from '../lib/svgImage';
@@ -132,6 +133,9 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
   const counter = useRef(0);
   const { effectiveMode } = useThemeMode();
   const [state, setState] = useState<RenderState>({ status: 'drawing' });
+  const saveAs = useSaveAsArtifact();
+  const [savingAs, setSavingAs] = useState(false);
+  const [savedNote, setSavedNote] = useState<string | null>(null);
   const [showCode, setShowCode] = useState(false);
   const [copied, setCopied] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -247,6 +251,30 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
                 icon={imageNote === 'Copied as image' ? <PnxCheck20 className="pnx-pop" /> : <PnxImage20 />}
                 aria-label="Copy diagram as image"
                 onClick={copyImage}
+              />
+            </Tooltip>
+          )}
+          {drawn && saveAs && (
+            <Tooltip content={savedNote ?? 'Save as artifact: keep it, edit it, download it'} relationship="label">
+              <Button
+                size="small"
+                appearance="subtle"
+                icon={<PnxSparkle20 />}
+                aria-label="Save diagram as artifact"
+                disabled={savingAs}
+                onClick={async () => {
+                  setSavingAs(true);
+                  try {
+                    const first = source.split('\n').map((l) => l.trim()).find((l) => /^(title|%%)/i.test(l));
+                    const title = first?.replace(/^(title|%%)\s*:?\s*/i, '').slice(0, 80) || 'Diagram';
+                    await saveAs(title, 'mermaid', source);
+                    setSavedNote('Saved as an artifact');
+                  } catch (e) {
+                    setSavedNote(e instanceof Error ? e.message : 'Could not save it');
+                  } finally {
+                    setSavingAs(false);
+                  }
+                }}
               />
             </Tooltip>
           )}
