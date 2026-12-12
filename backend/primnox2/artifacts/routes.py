@@ -12,12 +12,13 @@ the message written for a person, which the front end's request helper shows.
     PATCH  /artifacts/{id}          {"title"}      rename
     DELETE /artifacts/{id}
     PUT    /artifacts/{id}/content  {"content"}    the person's own edit, as a new version
+    GET    /artifacts/{id}/export?format=docx|pptx a document as Word or PowerPoint
     GET    /artifacts/{id}/data                    what the page saved (localStorage)
     PUT    /artifacts/{id}/data     {"data"}       replace it
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, Field, StrictInt, StrictStr
 
 from . import service
@@ -145,3 +146,33 @@ def put_content(artifact_id: str, body: ContentBody) -> dict:
         elif said[:1].islower():
             said = said[:1].upper() + said[1:]
         raise HTTPException(status_code=400, detail=said)
+
+
+@router.get("/artifacts/{artifact_id}/export")
+def export(artifact_id: str, format: str = "docx") -> Response:
+    """The current version of a document artifact as a .docx or .pptx file."""
+    import re
+    from urllib.parse import quote
+
+    from . import export as exporter
+
+    try:
+        art = service.get(artifact_id)
+    except KeyError as exc:
+        raise _missing(exc)
+    if art is None:
+        raise HTTPException(status_code=404, detail="That artifact no longer exists. It may have been deleted.")
+    fmt = format.lower().lstrip(".")
+    try:
+        data = exporter.export(art["title"], art["kind"], art["content"], fmt)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except ImportError:
+        raise HTTPException(status_code=503, detail="Word and PowerPoint export need python-docx and "
+                                                    "python-pptx, which aren't installed.")
+    stem = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', " ", art["title"]).strip()[:80] or "document"
+    name = f"{stem}.{fmt}"
+    ascii_name = name.encode("ascii", "replace").decode().replace("?", "_").replace('"', "")
+    return Response(data, media_type=exporter.FORMATS[fmt], headers={
+        "Content-Disposition": f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(name)}",
+        "X-Content-Type-Options": "nosniff"})

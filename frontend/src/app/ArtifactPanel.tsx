@@ -25,7 +25,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxCollapse, PnxComment, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxGlobe, PnxList, PnxPhone, PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxTextLines, PnxUndo, PnxWand, PnxWrench } from '@primnox/ui';
+import { PnxDocument, PnxSlides, PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxCollapse, PnxComment, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxGlobe, PnxList, PnxPhone, PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxTextLines, PnxUndo, PnxWand, PnxWrench } from '@primnox/ui';
 import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
@@ -488,6 +488,22 @@ export function ArtifactPanel({
     setSavedVideo(`Saved ${safe} (${size}) to your downloads.`);
   }, []);
 
+  /* Word and PowerPoint, made by the backend from the document's Markdown
+     (artifacts/export.py), saved like any download. */
+  const exportAs = async (format: 'docx' | 'pptx') => {
+    if (!loaded) return;
+    setBusy(true);
+    try {
+      const file = await api.exportArtifact(loaded.id, format);
+      const stem = loaded.title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 80) || 'document';
+      onDownload(file, `${stem}.${format}`);
+    } catch (e) {
+      setError(errorText(e, format === 'docx' ? 'Could not make the Word document.' : 'Could not make the slides.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   /* What the page keeps in localStorage, kept between visits (backend
      artifacts/service.py). Loaded before the page is shown, so its first
      script already sees it; written back half a second after the page stops
@@ -815,6 +831,16 @@ export function ArtifactPanel({
                       >
                         Download as HTML
                       </MenuItem>
+                    )}
+                    {loaded.kind === 'markdown' && (
+                      <>
+                        <MenuItem icon={<PnxDocument />} secondaryContent=".docx" disabled={busy} onClick={() => exportAs('docx')}>
+                          Word document
+                        </MenuItem>
+                        <MenuItem icon={<PnxSlides />} secondaryContent=".pptx" disabled={busy} onClick={() => exportAs('pptx')}>
+                          PowerPoint slides
+                        </MenuItem>
+                      </>
                     )}
                     {(loaded.kind === 'markdown' || loaded.kind === 'code') && (
                       <MenuItem
