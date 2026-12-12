@@ -160,12 +160,13 @@ const useStyles = makeStyles({
     '@media (prefers-reduced-motion: reduce)': { transitionDuration: '0ms' },
   },
   headerCollapsed: { flexDirection: 'column', padding: `${tokens.spacingVerticalXL} 0 ${tokens.spacingVerticalXS}` },
-  /* The reference sets the name as a letter-spaced wordmark, not as a label. */
+  /* A wordmark, lightly spaced: at 0.38em the eight letters read as separate
+     characters and the name took half the header. */
   wordmark: {
     flex: 1,
     fontSize: tokens.fontSizeBase400,
     fontWeight: tokens.fontWeightRegular,
-    letterSpacing: '0.38em',
+    letterSpacing: '0.14em',
     textTransform: 'uppercase',
     color: tokens.colorNeutralForeground1,
     userSelect: 'none',
@@ -321,6 +322,9 @@ export function FluentRail({
   // An account with neither name nor email (and the dev guest) gave '' here,
   // which drew a nameless row and announced " — account menu".
   const name = accountName || 'Account';
+  /* The row shows the first name only; the full name stays in the accessible
+     name, the tooltip and the avatar's initials. */
+  const shortName = name.trim().split(/\s+/)[0] || name;
   const mode: 'chats' | 'code' = activeView === 'code' ? 'code' : 'chats';
   const newLabel = mode === 'code' && onNewSession ? 'New session' : 'New chat';
   const onNew = mode === 'code' && onNewSession ? onNewSession : onNewChat;
@@ -625,7 +629,7 @@ export function FluentRail({
             <Persona
               className={styles.persona}
               name={name}
-              primaryText={{ className: styles.personaText }}
+              primaryText={{ children: shortName, className: styles.personaText, title: name }}
               secondaryText={{ children: connected ? 'Connected' : 'Offline', className: styles.personaText }}
               presence={{ status: connected ? 'available' : 'offline' }}
               avatar={{ color: 'colorful' }}
