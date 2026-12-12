@@ -48,7 +48,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 
-from . import folders, head, verifier
+from . import folders, head, quiet, verifier
 
 log = logging.getLogger(__name__)
 
@@ -699,32 +699,7 @@ def _process(job: Job) -> None:
 # ── Running in the background ────────────────────────────────────────────────
 _jobs: "queue.Queue[tuple[float, Job]]" = queue.Queue()
 
-# The agent uses the same model as the chat, so it files queued memories when
-# no reply is being written, and has been quiet for QUIET_S (so it does not
-# start just as the next message is sent). However busy the chat, a memory is
-# filed at most MAX_WAIT_S after it was queued.
-QUIET_S = 20.0
-MAX_WAIT_S = 300.0
-POLL_S = 2.0
-
-
-def _chat_busy() -> bool:
-    import sys
-    if "pytest" in sys.modules:
-        # Tests run replies and saves back to back and drain() the queue;
-        # waiting for quiet there would only stall them.
-        return False
-    try:
-        from ..kernel import scheduler
-        return (scheduler.replies_in_progress() > 0
-                or scheduler.seconds_since_last_reply() < QUIET_S)
-    except Exception:                                   # noqa: BLE001 — never block filing on this
-        return False
-
-
-def _wait_for_quiet(queued_at: float) -> None:
-    while _chat_busy() and time.monotonic() - queued_at < MAX_WAIT_S:
-        time.sleep(POLL_S)
+# Filed once the chat is quiet, at most five minutes after queueing (memory/quiet.py).
 _lock = threading.Lock()
 _thread: threading.Thread | None = None
 _running = False
@@ -756,7 +731,7 @@ def _work() -> None:
                     _running = False
                     return
             try:
-                _wait_for_quiet(queued_at)
+                quiet.wait(queued_at)
                 _process(job)
             except Exception:
                 log.warning("memory agent: a job failed", exc_info=True)

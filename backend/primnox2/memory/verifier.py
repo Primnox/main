@@ -39,6 +39,7 @@ from typing import Callable
 
 from ..cognition import conflict
 from ..storage import db
+from . import quiet
 
 log = logging.getLogger(__name__)
 
@@ -348,7 +349,7 @@ def decisions() -> list[dict]:
 
 
 # ── Running in the background ────────────────────────────────────────────────
-_jobs: queue.Queue[Job] = queue.Queue()
+_jobs: "queue.Queue[tuple[float, Job]]" = queue.Queue()  # (queued at, job)
 _lock = threading.Lock()
 _thread: threading.Thread | None = None
 _running = False
@@ -358,8 +359,9 @@ def submit(jobs: list[Job]) -> None:
     jobs = [j for j in jobs if j and (j.candidates or j.build)]
     if not jobs:
         return
+    now = time.monotonic()
     for job in jobs:
-        _jobs.put(job)
+        _jobs.put((now, job))
     _ensure_worker()
 
 
@@ -382,11 +384,12 @@ def _work() -> None:
         while True:
             with _lock:
                 try:
-                    job = _jobs.get_nowait()
+                    queued_at, job = _jobs.get_nowait()
                 except queue.Empty:
                     _running = False
                     return
             try:
+                quiet.wait(queued_at)
                 _process(job)
             except Exception:
                 log.warning("memory verifier: a job failed", exc_info=True)

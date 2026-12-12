@@ -50,7 +50,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Callable
 
-from . import verifier
+from . import quiet, verifier
 
 log = logging.getLogger(__name__)
 
@@ -464,7 +464,7 @@ def _process(job: Job) -> None:
 
 
 # ── Running in the background ────────────────────────────────────────────────
-_jobs: queue.Queue[Job] = queue.Queue()
+_jobs: "queue.Queue[tuple[float, Job]]" = queue.Queue()  # (queued at, job)
 _lock = threading.Lock()
 _thread: threading.Thread | None = None
 _running = False
@@ -473,7 +473,7 @@ _running = False
 def submit(job: Job | None) -> None:
     if job is None:
         return
-    _jobs.put(job)
+    _jobs.put((time.monotonic(), job))
     with _lock:
         global _thread, _running
         if _running:
@@ -491,11 +491,12 @@ def _work() -> None:
         while True:
             with _lock:
                 try:
-                    job = _jobs.get_nowait()
+                    queued_at, job = _jobs.get_nowait()
                 except queue.Empty:
                     _running = False
                     return
             try:
+                quiet.wait(queued_at)
                 _process(job)
             except Exception:
                 log.warning("memory head: a job failed", exc_info=True)
