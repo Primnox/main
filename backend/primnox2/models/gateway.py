@@ -147,11 +147,30 @@ Support = Literal["native", "emulated", "none"]
 # may leave the machine — two answers that must never be able to disagree
 # about the same URL. It was duplicated in both provider classes before the
 # chain existed, when only the first of those two questions was being asked.
-_LOCAL_RE = re.compile(r"https?://(127\.0\.0\.1|localhost|\[::1\])")
+_LOCAL_RE = re.compile(r"https?://(127\.0\.0\.1|localhost|\[::1\])")   # kept for callers that import it
 
 
 def is_local_url(base_url: str) -> bool:
-    return bool(_LOCAL_RE.match(base_url or ""))
+    """Whether the URL's HOST is this machine. Judged on the parsed host, not
+    the start of the string: "http://localhost.attacker.com",
+    "http://127.0.0.1.nip.io" and "http://localhost@evil.com" all begin like a
+    local address and are not one, and counting them as local skipped the
+    Privacy Mirror and let a local session fall back to them."""
+    from urllib.parse import urlsplit
+    try:
+        parts = urlsplit((base_url or "").strip())
+        host = (parts.hostname or "").rstrip(".").lower()
+    except ValueError:
+        return False
+    if parts.scheme not in ("http", "https") or not host:
+        return False
+    if host in ("localhost", "::1"):
+        return True
+    import ipaddress
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 # A localhost ADDRESS is not a localhost DESTINATION. OmniRoute, LiteLLM and
