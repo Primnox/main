@@ -137,3 +137,9 @@ button, [role='button'], [role='tab'], [role='menuitem'], a, summary, label, inp
 html, body {
   overscroll-behavior: none;
 }
+
+/* Avatars carry a hairline ring so a dark avatar stays visible on a dark
+   surface and a light one on a light surface. */
+.fui-Avatar {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent);
+}
