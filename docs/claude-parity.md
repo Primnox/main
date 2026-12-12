@@ -43,7 +43,7 @@ Source: `Claude in full depth.md` (8,258 lines). Branch `feature/speed-and-polis
 | Rail folds to icons while Settings is open; toggle and Ctrl+B still work | Done |
 | Library image files show a thumbnail | Done |
 | Context-overflow message says what to do next | Done |
-| Export all chats as one Markdown file (Privacy & Security) | Done |
+| Export all chats as one Markdown file (Privacy & Security); Memory Export button | Done |
 | Long code blocks: Copy code at the bottom too | Done |
 | A turn stopped before any reply offers Try again | Done |
 | Easier reading prefers Atkinson Hyperlegible / OpenDyslexic when installed | Done (not bundled) |
