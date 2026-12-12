@@ -28,8 +28,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ThumbLikeFilled, ThumbDislikeFilled } from '@fluentui/react-icons';
-import { PnxArrowDown, PnxCheck, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxDocumentSearch, PnxEdit, PnxQuote, PnxRecord, PnxRefresh, PnxSpeaker, PnxTextLines, PnxThumbDown, PnxThumbUp, PnxWarning } from '@primnox/ui';
+import { PnxArrowDown, PnxCheck, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxDocumentSearch, PnxEdit, PnxQuote, PnxRecord, PnxRefresh, PnxSpeaker, PnxTextLines, PnxThumbDown, PnxThumbDownFilled, PnxThumbUp, PnxThumbUpFilled, PnxWarning } from '@primnox/ui';
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
@@ -1977,7 +1976,7 @@ export function ChatView({
                             size="small"
                             appearance="subtle"
                             aria-pressed={rated[t.id]?.rating === 1}
-                            icon={rated[t.id]?.rating === 1 ? <ThumbLikeFilled className="pnx-pop" /> : <PnxThumbUp />}
+                            icon={rated[t.id]?.rating === 1 ? <PnxThumbUpFilled className="pnx-pop" /> : <PnxThumbUp />}
                             onClick={() => void rate(t.id, 1)}
                           />
                         </Tooltip>
@@ -1986,7 +1985,7 @@ export function ChatView({
                             size="small"
                             appearance="subtle"
                             aria-pressed={rated[t.id]?.rating === -1}
-                            icon={rated[t.id]?.rating === -1 ? <ThumbDislikeFilled className="pnx-pop" /> : <PnxThumbDown />}
+                            icon={rated[t.id]?.rating === -1 ? <PnxThumbDownFilled className="pnx-pop" /> : <PnxThumbDown />}
                             onClick={() => void rate(t.id, -1)}
                           />
                         </Tooltip>

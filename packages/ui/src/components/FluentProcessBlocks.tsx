@@ -13,8 +13,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { QueuedLoader, ThinkLoader, ToolOrbit } from './FluidLoaders';
-import { HandRightRegular, SlideTextRegular } from '@fluentui/react-icons';
-import { PnxArrowDown, PnxBook, PnxBookmark, PnxCheck, PnxCode, PnxCursor, PnxDesktop, PnxDocument, PnxEye, PnxFolder, PnxGlobe, PnxHistory, PnxInfo, PnxKeyboard, PnxLightbulb, PnxOpen, PnxPaintbrush, PnxRefreshBack, PnxSearch, PnxTaskList, PnxTextT, PnxWarning, PnxWrench } from '../icons';
+import { PnxArrowDown, PnxBook, PnxBookmark, PnxCheck, PnxCode, PnxCursor, PnxDesktop, PnxDocument, PnxEye, PnxFolder, PnxGlobe, PnxHand, PnxHistory, PnxInfo, PnxKeyboard, PnxLightbulb, PnxOpen, PnxPaintbrush, PnxRefreshBack, PnxSearch, PnxSlides, PnxTaskList, PnxTextT, PnxWarning, PnxWrench } from '../icons';
 import { SHOWN_ELSEWHERE, toolWords, type ToolIcon } from './toolWords';
 import type { ComputerAction, ComputerSession, Execution, ToolCall } from '../types';
 
@@ -154,7 +153,7 @@ const TOOL_ICONS: Record<ToolIcon, React.ReactElement> = {
   skill: <PnxBook />,
   app: <PnxOpen />,
   draw: <PnxPaintbrush />,
-  slide: <SlideTextRegular />,
+  slide: <PnxSlides />,
   workspace: <PnxDocument />,
   info: <PnxInfo />,
   tool: <PnxWrench />,
@@ -323,7 +322,7 @@ export function ComputerTimeline({
         <AccordionPanel>
           {live && onTakeBack && (
             <div className={styles.pad}>
-              <Button size="small" icon={<HandRightRegular />} onClick={onTakeBack}>
+              <Button size="small" icon={<PnxHand />} onClick={onTakeBack}>
                 Take back control
               </Button>
               <Caption1 className={styles.muted}> or hold Esc</Caption1>

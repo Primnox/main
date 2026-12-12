@@ -10,8 +10,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { RecordStop20Filled } from '@fluentui/react-icons';
-import { formatElapsed, GooSpinner, PermissionPrompt, PnxCheckCircleFilled16, PnxErrorCircleFilled16, PnxExpand20, PnxPerson16, PnxSendFilled20, PrimnoxMark, QuestionPrompt, TERMINAL, type ComputerSession, type ConversationState, type Turn, useElapsed } from '@primnox/ui';
+import { formatElapsed, GooSpinner, PermissionPrompt, PnxCheckCircleFilled16, PnxErrorCircleFilled16, PnxExpand20, PnxPerson16, PnxRecordStopFilled20, PnxSendFilled20, PrimnoxMark, QuestionPrompt, TERMINAL, type ComputerSession, type ConversationState, type Turn, useElapsed } from '@primnox/ui';
 import { api } from '../lib/crs';
 
 /* The window while Primnox works in another one: small, on top, and showing
@@ -348,7 +347,7 @@ export function ControlPanel({
         <div className={styles.stopRow}>
           <Button
             className={styles.stop}
-            icon={<RecordStop20Filled />}
+            icon={<PnxRecordStopFilled20 />}
             onClick={stop}
             disabled={stopping || !working}
           >

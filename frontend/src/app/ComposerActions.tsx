@@ -15,8 +15,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxAdd20, PnxArrowUp20, PnxCode20, PnxDocument20, PnxGlobe20, PnxList20, PnxMemory20, PnxOptions20, PnxSearch20, PnxStopFilled20, PnxTerminal20, PnxWindowNew20 } from '@primnox/ui';
-import { SlideLayout20Regular } from '@fluentui/react-icons';
+import { PnxAdd20, PnxArrowUp20, PnxCode20, PnxDocument20, PnxGlobe20, PnxList20, PnxMemory20, PnxOptions20, PnxSearch20, PnxSlides20, PnxStopFilled20, PnxTerminal20, PnxWindowNew20 } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { useElementWidth } from './useWidth';
 
@@ -57,7 +56,7 @@ const EXTRAS_INLINE_MIN_COMPACT = 310;
 const TOOL_PROMPTS: { tool: string; label: string; prompt: string; icon: React.ReactElement; group: 'Make' | 'Find' | 'Act' }[] = [
   { tool: 'run_python', label: 'Run Python', prompt: 'Use Python to ', icon: <PnxCode20 />, group: 'Make' },
   { tool: 'create_workspace', label: 'Write a document', prompt: 'Write a document about ', icon: <PnxDocument20 />, group: 'Make' },
-  { tool: 'render_slide_json', label: 'Make a slide deck', prompt: 'Make a slide deck about ', icon: <SlideLayout20Regular />, group: 'Make' },
+  { tool: 'render_slide_json', label: 'Make a slide deck', prompt: 'Make a slide deck about ', icon: <PnxSlides20 />, group: 'Make' },
   { tool: 'search_assets', label: 'Search my files', prompt: 'Search my files for ', icon: <PnxSearch20 />, group: 'Find' },
   /* fetch_url, not read_page: read_page only reads a page inside a browser
      window Primnox already controls, so the entry was offered when nothing

@@ -662,6 +662,21 @@ export const PnxWindowNew = make('PnxWindowNew',
   <><path d="M2.4 5.6 A2 2 0 0 1 4.4 3.6 H11.6 A2 2 0 0 1 13.6 5.6 V10.4 A2 2 0 0 1 11.6 12.4 H4.4 A2 2 0 0 1 2.4 10.4 Z"/><path d="M8 6.24 V9.76"/><path d="M6.24 8 H9.76"/></>,
 );
 
+export const PnxSlides = make('PnxSlides',
+  <><path d="M3 7.0 A2.5 2.5 0 0 1 5.5 4.5 H14.5 A2.5 2.5 0 0 1 17 7.0 V13.0 A2.5 2.5 0 0 1 14.5 15.5 H5.5 A2.5 2.5 0 0 1 3 13.0 Z"/><path d="M7 8.5 H13"/><path d="M7 11.5 H11"/></>,
+  <><path d="M2.4 5.6 A2 2 0 0 1 4.4 3.6 H11.6 A2 2 0 0 1 13.6 5.6 V10.4 A2 2 0 0 1 11.6 12.4 H4.4 A2 2 0 0 1 2.4 10.4 Z"/><path d="M5.6 6.8 H10.4"/><path d="M5.6 9.2 H8.8"/></>,
+);
+
+export const PnxHand = make('PnxHand',
+  <><path d="M6.5 10.5 V6 A1 1 0 0 1 8.5 6 V9.5 V4.5 A1 1 0 0 1 10.5 4.5 V9.5 V5 A1 1 0 0 1 12.5 5 V10 V7 A1 1 0 0 1 14.5 7 V12 C14.5 15 12.5 17 10 17 C8 17 6.8 16 5.8 14.5 L3.8 11.5 A1 1 0 0 1 5.5 10.5 L6.5 12"/></>,
+  <><path d="M5.2 8.4 V4.8 A0.8 0.8 0 0 1 6.8 4.8 V7.6 V3.6 A0.8 0.8 0 0 1 8.4 3.6 V7.6 V4 A0.8 0.8 0 0 1 10 4 V8 V5.6 A0.8 0.8 0 0 1 11.6 5.6 V9.6 C11.6 12 10 13.6 8 13.6 C6.4 13.6 5.44 12.8 4.64 11.6 L3.04 9.2 A0.8 0.8 0 0 1 4.4 8.4 L5.2 9.6"/></>,
+);
+
+export const PnxPhone = make('PnxPhone',
+  <><path d="M6 5.5 A2.5 2.5 0 0 1 8.5 3 H11.5 A2.5 2.5 0 0 1 14 5.5 V14.5 A2.5 2.5 0 0 1 11.5 17 H8.5 A2.5 2.5 0 0 1 6 14.5 Z"/><path d="M9 14.5 H11"/></>,
+  <><path d="M4.8 4.4 A2 2 0 0 1 6.8 2.4 H9.2 A2 2 0 0 1 11.2 4.4 V11.6 A2 2 0 0 1 9.2 13.6 H6.8 A2 2 0 0 1 4.8 11.6 Z"/><path d="M7.2 11.6 H8.8"/></>,
+);
+
 export const PnxCheckCircleFilled = makeFilled('PnxCheckCircleFilled',
   <><circle cx="10" cy="10" r="6.8"/></>,
   <><path d="M6.8 10.2 L9 12.4 L13.2 8"/></>,
@@ -705,6 +720,26 @@ export const PnxSendFilled = makeFilled('PnxSendFilled',
 export const PnxChatFilled = makeFilled('PnxChatFilled',
   <><path d="M10 3.5 C13.8 3.5 17 6 17 9.4 C17 12.8 13.8 15.3 10 15.3 C9.3 15.3 8.6 15.2 8 15 L5.2 16.8 C4.7 17.1 4.2 16.6 4.4 16.1 L5.2 13.9 C3.9 12.9 3 11.3 3 9.4 C3 6 6.2 3.5 10 3.5 Z"/></>,
   null,
+);
+
+export const PnxBookFilled = makeFilled('PnxBookFilled',
+  <><path d="M5 15.5 V5 A2 2 0 0 1 7 3 H14 A1 1 0 0 1 15 4 V13.5 H7 A2 2 0 0 0 5 15.5 A2 2 0 0 0 7 17 H15"/></>,
+  null,
+);
+
+export const PnxThumbUpFilled = makeFilled('PnxThumbUpFilled',
+  <><path d="M7 9 V16 H5 A1 1 0 0 1 4 15 V10 A1 1 0 0 1 5 9 Z"/><path d="M7 9 L9.6 3.8 C10.4 3.6 11.5 4.3 11.4 5.4 L11 8 H15 A1.5 1.5 0 0 1 16.4 9.9 L15.4 14.6 A2 2 0 0 1 13.4 16 H7"/></>,
+  null,
+);
+
+export const PnxThumbDownFilled = makeFilled('PnxThumbDownFilled',
+  <><path d="M13.00 11.00 V4.00 H15.00 A1.00 1.00 0 0 1 16.00 5.00 V10.00 A1.00 1.00 0 0 1 15.00 11.00 Z"/><path d="M13.00 11.00 L10.40 16.20 C9.60 16.40 8.50 15.70 8.60 14.60 L9.00 12.00 H5.00 A1.50 1.50 0 0 1 3.60 10.10 L4.60 5.40 A2.00 2.00 0 0 1 6.60 4.00 H13.00"/></>,
+  null,
+);
+
+export const PnxRecordStopFilled = makeFilled('PnxRecordStopFilled',
+  <><circle cx="10" cy="10" r="6.8"/></>,
+  <><rect x="7.5" y="7.5" width="5" height="5" rx="1" fill="#000" stroke="none"/></>,
 );
 
 /* Fixed-size aliases for call sites that used Fluent's Name16Regular / Name20Regular. */
@@ -1187,6 +1222,18 @@ export const PnxWindowNew12 = sized(PnxWindowNew, 12, 'PnxWindowNew12');
 export const PnxWindowNew16 = sized(PnxWindowNew, 16, 'PnxWindowNew16');
 export const PnxWindowNew20 = sized(PnxWindowNew, 20, 'PnxWindowNew20');
 export const PnxWindowNew24 = sized(PnxWindowNew, 24, 'PnxWindowNew24');
+export const PnxSlides12 = sized(PnxSlides, 12, 'PnxSlides12');
+export const PnxSlides16 = sized(PnxSlides, 16, 'PnxSlides16');
+export const PnxSlides20 = sized(PnxSlides, 20, 'PnxSlides20');
+export const PnxSlides24 = sized(PnxSlides, 24, 'PnxSlides24');
+export const PnxHand12 = sized(PnxHand, 12, 'PnxHand12');
+export const PnxHand16 = sized(PnxHand, 16, 'PnxHand16');
+export const PnxHand20 = sized(PnxHand, 20, 'PnxHand20');
+export const PnxHand24 = sized(PnxHand, 24, 'PnxHand24');
+export const PnxPhone12 = sized(PnxPhone, 12, 'PnxPhone12');
+export const PnxPhone16 = sized(PnxPhone, 16, 'PnxPhone16');
+export const PnxPhone20 = sized(PnxPhone, 20, 'PnxPhone20');
+export const PnxPhone24 = sized(PnxPhone, 24, 'PnxPhone24');
 export const PnxCheckCircleFilled12 = sized(PnxCheckCircleFilled, 12, 'PnxCheckCircleFilled12');
 export const PnxCheckCircleFilled16 = sized(PnxCheckCircleFilled, 16, 'PnxCheckCircleFilled16');
 export const PnxCheckCircleFilled20 = sized(PnxCheckCircleFilled, 20, 'PnxCheckCircleFilled20');
@@ -1223,3 +1270,19 @@ export const PnxChatFilled12 = sized(PnxChatFilled, 12, 'PnxChatFilled12');
 export const PnxChatFilled16 = sized(PnxChatFilled, 16, 'PnxChatFilled16');
 export const PnxChatFilled20 = sized(PnxChatFilled, 20, 'PnxChatFilled20');
 export const PnxChatFilled24 = sized(PnxChatFilled, 24, 'PnxChatFilled24');
+export const PnxBookFilled12 = sized(PnxBookFilled, 12, 'PnxBookFilled12');
+export const PnxBookFilled16 = sized(PnxBookFilled, 16, 'PnxBookFilled16');
+export const PnxBookFilled20 = sized(PnxBookFilled, 20, 'PnxBookFilled20');
+export const PnxBookFilled24 = sized(PnxBookFilled, 24, 'PnxBookFilled24');
+export const PnxThumbUpFilled12 = sized(PnxThumbUpFilled, 12, 'PnxThumbUpFilled12');
+export const PnxThumbUpFilled16 = sized(PnxThumbUpFilled, 16, 'PnxThumbUpFilled16');
+export const PnxThumbUpFilled20 = sized(PnxThumbUpFilled, 20, 'PnxThumbUpFilled20');
+export const PnxThumbUpFilled24 = sized(PnxThumbUpFilled, 24, 'PnxThumbUpFilled24');
+export const PnxThumbDownFilled12 = sized(PnxThumbDownFilled, 12, 'PnxThumbDownFilled12');
+export const PnxThumbDownFilled16 = sized(PnxThumbDownFilled, 16, 'PnxThumbDownFilled16');
+export const PnxThumbDownFilled20 = sized(PnxThumbDownFilled, 20, 'PnxThumbDownFilled20');
+export const PnxThumbDownFilled24 = sized(PnxThumbDownFilled, 24, 'PnxThumbDownFilled24');
+export const PnxRecordStopFilled12 = sized(PnxRecordStopFilled, 12, 'PnxRecordStopFilled12');
+export const PnxRecordStopFilled16 = sized(PnxRecordStopFilled, 16, 'PnxRecordStopFilled16');
+export const PnxRecordStopFilled20 = sized(PnxRecordStopFilled, 20, 'PnxRecordStopFilled20');
+export const PnxRecordStopFilled24 = sized(PnxRecordStopFilled, 24, 'PnxRecordStopFilled24');

@@ -18,8 +18,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxBook24, PnxChat20, PnxChatAdd24, PnxChatFilled20, PnxChevronDown20, PnxCode20, PnxKeyboard, PnxMemory24, PnxMemoryFilled24, PnxPanelLeft20, PnxPanelLeftClose20, PnxSearch24, PnxSettings } from '../icons';
-import { Book24Filled, Code20Filled, bundleIcon } from '@fluentui/react-icons';
+import { PnxBook24, PnxBookFilled24, PnxChat20, PnxChatAdd24, PnxChatFilled20, PnxChevronDown20, PnxCode20, PnxKeyboard, PnxMemory24, PnxMemoryFilled24, PnxPanelLeft20, PnxPanelLeftClose20, PnxSearch24, PnxSettings } from '../icons';
+import { bundleIcon } from '@fluentui/react-icons';
 import { useEffect, useRef, useState } from 'react';
 import { LiquidSelection } from './LiquidSelection';
 import { PrimnoxMark } from './PrimnoxMark';
@@ -39,10 +39,12 @@ import { PrimnoxMark } from './PrimnoxMark';
  * Icons are the sized 24px set. The unsized icons are 1em, so inside a NavItem
  * they took the text size and read as specks beside the button icons.
  */
-const Book = bundleIcon(Book24Filled, PnxBook24);
+const Book = bundleIcon(PnxBookFilled24, PnxBook24);
 const BrainCircuit = bundleIcon(PnxMemoryFilled24, PnxMemory24);
 const ChatMode = bundleIcon(PnxChatFilled20, PnxChat20);
-const CodeMode = bundleIcon(Code20Filled, PnxCode20);
+/* No filled code glyph: the active state is the same drawing at a heavier stroke. */
+const CodeBold = (props: React.ComponentProps<typeof PnxCode20>) => <PnxCode20 {...props} strokeWidth={2.25} />;
+const CodeMode = bundleIcon(CodeBold, PnxCode20);
 
 export type RailView = 'chats' | 'code' | 'projects' | 'study' | 'memory' | 'notes' | 'calendar' | 'library';
 

@@ -24,8 +24,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ReadingModeMobileRegular } from '@fluentui/react-icons';
-import { PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxCollapse, PnxComment, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxGlobe, PnxList, PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxTextLines, PnxUndo, PnxWand, PnxWrench } from '@primnox/ui';
+import { PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxCollapse, PnxComment, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxGlobe, PnxList, PnxPhone, PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxTextLines, PnxUndo, PnxWand, PnxWrench } from '@primnox/ui';
 import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
@@ -581,7 +580,7 @@ export function ArtifactPanel({
                         </MenuItem>
                         <Menu>
                           <MenuTrigger disableButtonEnhancement>
-                            <MenuItem icon={<ReadingModeMobileRegular />}>Reading level</MenuItem>
+                            <MenuItem icon={<PnxPhone />}>Reading level</MenuItem>
                           </MenuTrigger>
                           <MenuPopover>
                             <MenuList>

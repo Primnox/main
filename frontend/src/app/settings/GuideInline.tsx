@@ -8,8 +8,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import { BookQuestionMarkRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxBook } from '@primnox/ui';
 import { api, type Guide } from '../../lib/crs';
 import { MarkdownMessage } from '../MarkdownMessage';
 
@@ -60,7 +59,7 @@ export function GuideInline({ slug, label }: { slug: string; label: string }) {
       onToggle={(_, d) => setOpen(d.openItems.includes('guide'))}
     >
       <AccordionItem value="guide">
-        <AccordionHeader size="small" icon={<BookQuestionMarkRegular />}>
+        <AccordionHeader size="small" icon={<PnxBook />}>
           {label}
         </AccordionHeader>
         <AccordionPanel className={styles.panel}>
