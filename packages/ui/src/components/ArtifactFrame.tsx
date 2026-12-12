@@ -88,6 +88,38 @@ export function withErrorProbe(doc: string): string {
   return at < 0 ? doc : doc.slice(0, at + META.length) + ERROR_PROBE + doc.slice(at + META.length);
 }
 
+/* Point and ask: while the app says so, the page outlines whatever is under
+ * the pointer and a click reports that element instead of doing what it would
+ * normally do. It only answers its own parent and only describes the element
+ * (tag, a little text, a short path and the opening of its HTML), so nothing in
+ * the page is changed and nothing leaves the machine. */
+const PICKER = `<script>(function(){var on=false,last=null,old='';
+function clear(){if(last){last.style.outline=old;last=null}}
+function path(el){var p=[];while(el&&el.nodeType===1&&p.length<4){var s=el.tagName.toLowerCase();if(el.id){p.unshift(s+'#'+el.id);break}var c=(el.getAttribute('class')||'').trim().split(/\\s+/)[0];if(c)s+='.'+c;p.unshift(s);el=el.parentElement}return p.join(' > ')}
+addEventListener('message',function(e){if(e.source!==parent)return;var d=e.data;if(d&&typeof d.pnxPick==='boolean'){on=d.pnxPick;if(!on)clear();document.documentElement.style.cursor=on?'crosshair':''}});
+document.addEventListener('mouseover',function(e){if(!on)return;clear();last=e.target;if(last.style){old=last.style.outline;last.style.outline='2px solid #0f6cbd'}},true);
+['mousedown','mouseup','submit','dblclick','contextmenu'].forEach(function(n){document.addEventListener(n,function(e){if(on){e.preventDefault();e.stopPropagation()}},true)});
+document.addEventListener('click',function(e){if(!on)return;e.preventDefault();e.stopPropagation();var t=e.target;clear();
+try{parent.postMessage({pnxPicked:{tag:t.tagName.toLowerCase(),text:String(t.innerText||t.alt||t.value||'').trim().slice(0,160),outer:t.outerHTML.slice(0,500),path:path(t)}},'*')}catch(x){}},true);
+document.addEventListener('keydown',function(e){if(on&&e.key==='Escape'){on=false;clear();document.documentElement.style.cursor='';try{parent.postMessage({pnxPickCancel:true},'*')}catch(x){}}},true);
+})();</script>`;
+
+/** The picker straight after the policy (and the error probe, when there is one). */
+export function withPicker(doc: string): string {
+  const at = doc.indexOf(META);
+  return at < 0 ? doc : doc.slice(0, at + META.length) + PICKER + doc.slice(at + META.length);
+}
+
+/** An element the person pointed at in a page. */
+export interface PickedElement {
+  tag: string;
+  text: string;
+  /** The opening of its HTML, enough to find it in the page's source. */
+  outer: string;
+  /** A short selector-like path, e.g. `main#app > section.hero > button`. */
+  path: string;
+}
+
 /** The largest recording a page may hand over (about ten minutes at 1080p). */
 export const MAX_VIDEO_BYTES = 600 * 1024 * 1024;
 const SAVABLE = /^(video\/(mp4|webm)|audio\/(mp4|webm|ogg|wav|mpeg))$/;
@@ -98,6 +130,9 @@ export function ArtifactFrame({
   className,
   onRuntimeError,
   onSave,
+  picking = false,
+  onPick,
+  onPickCancel,
 }: {
   html: string;
   title: string;
@@ -108,18 +143,45 @@ export function ArtifactFrame({
    *  piece's Save audio): the file, for the app to save. The page cannot
    *  download anything itself. */
   onSave?: (file: Blob, name: string) => void;
+  /** Point-and-ask: while true, a click in the page picks an element. */
+  picking?: boolean;
+  onPick?: (el: PickedElement) => void;
+  /** Escape inside the page while picking. */
+  onPickCancel?: () => void;
 }) {
-  const doc = useMemo(() => (onRuntimeError ? withErrorProbe(withArtifactCsp(html)) : withArtifactCsp(html)), [html, !!onRuntimeError]);
+  const doc = useMemo(() => {
+    let d = withArtifactCsp(html);
+    if (onRuntimeError) d = withErrorProbe(d);
+    if (onPick) d = withPicker(d);
+    return d;
+  }, [html, !!onRuntimeError, !!onPick]);
   const frame = useRef<HTMLIFrameElement>(null);
   const report = useRef(onRuntimeError);
   report.current = onRuntimeError;
   const save = useRef(onSave);
   save.current = onSave;
+  const picked = useRef(onPick);
+  picked.current = onPick;
+  const cancelled = useRef(onPickCancel);
+  cancelled.current = onPickCancel;
+  const tell = (on: boolean) => frame.current?.contentWindow?.postMessage({ pnxPick: on }, '*');
+  // The page only listens once it has loaded, and again after each refresh.
+  useEffect(() => { tell(picking); }, [picking, doc]);
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       // Only this frame's page, and only the probe's message shape.
       if (e.source !== frame.current?.contentWindow) return;
-      const data = e.data as { pnxArtifactError?: unknown; pnxVideo?: unknown; pnxAudio?: unknown; name?: unknown } | null;
+      const data = e.data as { pnxArtifactError?: unknown; pnxVideo?: unknown; pnxAudio?: unknown; name?: unknown; pnxPicked?: unknown; pnxPickCancel?: unknown } | null;
+      const p = data?.pnxPicked as Partial<PickedElement> | undefined;
+      if (p && typeof p.tag === 'string' && typeof p.path === 'string') {
+        picked.current?.({
+          tag: p.tag.slice(0, 20),
+          text: typeof p.text === 'string' ? p.text.slice(0, 160) : '',
+          outer: typeof p.outer === 'string' ? p.outer.slice(0, 500) : '',
+          path: p.path.slice(0, 200),
+        });
+      }
+      if (data?.pnxPickCancel === true) cancelled.current?.();
       const m = data?.pnxArtifactError;
       if (typeof m === 'string') report.current?.(m);
       // A recording it made of itself: a real video or audio file of sane
@@ -139,6 +201,7 @@ export function ArtifactFrame({
       srcDoc={doc}
       sandbox={ARTIFACT_SANDBOX}
       referrerPolicy="no-referrer"
+      onLoad={() => tell(picking)}
       className={className}
       // A white page, as in a browser: a page that sets no background must
       // not inherit the app's dark theme and turn its own black text invisible.
