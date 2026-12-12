@@ -54,8 +54,10 @@ const useStyles = makeStyles({
     margin: 0,
     fontSize: '32px',
     lineHeight: '40px',
-    fontWeight: tokens.fontWeightSemibold,
-    letterSpacing: '-0.5px',
+    /* A light serif, as Claude's greeting: the one display line on the page. */
+    fontFamily: "Georgia, 'Iowan Old Style', 'Times New Roman', serif",
+    fontWeight: tokens.fontWeightRegular,
+    letterSpacing: '-0.3px',
     color: tokens.colorNeutralForeground1,
   },
   // The name is the one brand-coloured element on an otherwise neutral screen,
