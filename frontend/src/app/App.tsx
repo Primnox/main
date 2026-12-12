@@ -347,14 +347,23 @@ function Shell() {
   /* Settings has its own list of sections, so the rail folds to its icon strip
      while it is open (the remembered choice is untouched): two full sidebars
      side by side left the settings column squeezed. */
-  const effectiveCollapsed = railForced || railCollapsed || settingsOpen;
-  const toggleSidebar = railForced ? () => setRailOverlay((o) => !o) : toggleRail;
+  const [settingsRailOpen, setSettingsRailOpen] = useState(false);
+  useEffect(() => {
+    if (!settingsOpen) setSettingsRailOpen(false);
+  }, [settingsOpen]);
+  const effectiveCollapsed = railForced || (settingsOpen ? !settingsRailOpen : railCollapsed);
+  /* In Settings the toggle opens and folds the rail for that visit only. */
+  const toggleSidebar = railForced
+    ? () => setRailOverlay((o) => !o)
+    : settingsOpen
+      ? () => setSettingsRailOpen((o) => !o)
+      : toggleRail;
   toggleSidebarRef.current = toggleSidebar;
   /* Where the sessions are not on screen (rail folded or hidden), Code's own
      "Sessions" button opens them; with the list beside the session it has
      nothing to open. */
   const showCodeSessions =
-    railForced || effectiveCollapsed ? (railForced ? () => setRailOverlay(true) : toggleRail) : undefined;
+    railForced || effectiveCollapsed ? (railForced ? () => setRailOverlay(true) : toggleSidebar) : undefined;
 
   /* Search gives focus back to wherever it was opened from. Closing it left
      focus on <body>, so the next keystrokes went nowhere. */
