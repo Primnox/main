@@ -3,8 +3,8 @@
  * icon in the app comes from one library with one stroke weight. `strokeWidth`
  * is accepted and ignored: Fluent icons have a fixed weight. */
 import type { ComponentType, SVGProps } from 'react';
-import { ArchiveRegular, ArrowClockwiseRegular, ArrowCounterclockwiseRegular, ArrowDownloadRegular, ArrowSyncRegular, ArrowUndoRegular, BoxRegular, CheckmarkRegular, ChevronDownRegular, ChevronLeftRegular, ChevronRightRegular, CircleRegular, ClockRegular, CodeRegular, DeleteRegular, DeveloperBoardRegular, DismissRegular, EditRegular, EyeOffRegular, EyeRegular, FlashRegular, FolderRegular, HistoryRegular, KeyRegular, KeyboardRegular, LightbulbRegular, FullScreenMaximizeRegular, MoreHorizontalRegular, OpenRegular, OptionsRegular, PanelLeftContractRegular, PanelRightRegular, PinRegular, ProhibitedRegular, QuestionCircleRegular, ShareRegular, ShieldCheckmarkRegular, ShieldErrorRegular, NoteRegular, TextFontRegular, WarningRegular, WindowConsoleRegular, DesktopRegular, CursorClickRegular, DocumentBulletListRegular } from '@fluentui/react-icons';
-import { PnxChat, PnxCopy, PnxDocument, PnxMemory } from '../icons';
+import { ArchiveRegular, ArrowClockwiseRegular, ArrowCounterclockwiseRegular, ArrowDownloadRegular, ArrowSyncRegular, ArrowUndoRegular, BoxRegular, ChevronLeftRegular, CircleRegular, ClockRegular, CodeRegular, DeveloperBoardRegular, EditRegular, EyeOffRegular, EyeRegular, FlashRegular, FolderRegular, HistoryRegular, KeyRegular, KeyboardRegular, LightbulbRegular, FullScreenMaximizeRegular, MoreHorizontalRegular, OpenRegular, OptionsRegular, PanelLeftContractRegular, PanelRightRegular, PinRegular, ProhibitedRegular, QuestionCircleRegular, ShareRegular, ShieldCheckmarkRegular, ShieldErrorRegular, NoteRegular, TextFontRegular, WarningRegular, WindowConsoleRegular, DesktopRegular, CursorClickRegular, DocumentBulletListRegular } from '@fluentui/react-icons';
+import { PnxChat, PnxCheck, PnxChevronDown, PnxChevronRight, PnxCopy, PnxDelete, PnxDismiss, PnxDocument, PnxMemory } from '../icons';
 
 export type IconProps = Omit<SVGProps<SVGSVGElement>, 'ref'> & { size?: number | string; strokeWidth?: number | string };
 export type Icon = ComponentType<IconProps>;
@@ -19,10 +19,10 @@ export const AlertTriangle = icon(WarningRegular);
 export const Archive = icon(ArchiveRegular);
 export const Ban = icon(ProhibitedRegular);
 export const BrainCircuit = icon(PnxMemory);
-export const Check = icon(CheckmarkRegular);
-export const ChevronDown = icon(ChevronDownRegular);
+export const Check = icon(PnxCheck);
+export const ChevronDown = icon(PnxChevronDown);
 export const ChevronLeft = icon(ChevronLeftRegular);
-export const ChevronRight = icon(ChevronRightRegular);
+export const ChevronRight = icon(PnxChevronRight);
 export const Circle = icon(CircleRegular);
 export const Clock = icon(ClockRegular);
 export const Code2 = icon(CodeRegular);
@@ -60,8 +60,8 @@ export const ShieldCheck = icon(ShieldCheckmarkRegular);
 export const SlidersHorizontal = icon(OptionsRegular);
 export const StickyNote = icon(NoteRegular);
 export const Terminal = icon(WindowConsoleRegular);
-export const Trash2 = icon(DeleteRegular);
+export const Trash2 = icon(PnxDelete);
 export const Type = icon(TextFontRegular);
 export const Undo2 = icon(ArrowUndoRegular);
-export const X = icon(DismissRegular);
+export const X = icon(PnxDismiss);
 export const Zap = icon(FlashRegular);

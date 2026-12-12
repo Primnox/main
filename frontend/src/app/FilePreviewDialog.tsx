@@ -30,8 +30,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import { ArrowDownloadRegular, ChevronLeftRegular, ChevronRightRegular, DismissRegular, HistoryRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxChevronRight, PnxDismiss } from '@primnox/ui';
+import { ArrowDownloadRegular, ChevronLeftRegular, HistoryRegular } from '@fluentui/react-icons';
 import { API, api, type AssetVersions } from '../lib/crs';
 import { ResizeHandle, usePaneWidth } from './ResizeHandle';
 
@@ -418,7 +418,7 @@ export function FilePreviewDialog({
             download={target.name}
             aria-label={`Download ${target.name}`}
           />
-          <Button appearance="subtle" size="small" icon={<DismissRegular />} aria-label="Close" onClick={onClose} />
+          <Button appearance="subtle" size="small" icon={<PnxDismiss />} aria-label="Close" onClick={onClose} />
         </div>
         <div className={styles.dockBody}>{content}</div>
       </aside>
@@ -456,7 +456,7 @@ export function FilePreviewDialog({
                   <Button
                     appearance="subtle"
                     size="small"
-                    icon={<ChevronRightRegular />}
+                    icon={<PnxChevronRight />}
                     aria-label="Next file"
                     aria-keyshortcuts="ArrowRight"
                     disabled={at === ring.length - 1}

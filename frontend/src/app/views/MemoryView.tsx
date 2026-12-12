@@ -24,8 +24,8 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { SkeletonRows } from '@primnox/ui';
-import { AddRegular, ArrowDownloadRegular, CheckmarkRegular, DeleteRegular, DismissRegular, EditRegular } from '@fluentui/react-icons';
+import { PnxAdd, PnxCheck, PnxDelete, PnxDismiss, SkeletonRows } from '@primnox/ui';
+import { ArrowDownloadRegular, EditRegular } from '@fluentui/react-icons';
 import { PnxMemory } from '@primnox/ui';
 import { memoriesAsMarkdown } from '../../lib/exportChat';
 import { saveArtifact } from '../artifactMeta';
@@ -212,7 +212,7 @@ export function MemoryView() {
                 </Button>
               )}
               {memories.length > 0 && (
-                <Button appearance="subtle" icon={<DeleteRegular />} disabled={busy} onClick={() => setConfirmWipe(true)}>
+                <Button appearance="subtle" icon={<PnxDelete />} disabled={busy} onClick={() => setConfirmWipe(true)}>
                   {query.trim() ? 'Forget these' : 'Forget all'}
                 </Button>
               )}
@@ -310,7 +310,7 @@ export function MemoryView() {
             ))}
           </Dropdown>
           <div className={styles.headerSpacer} />
-          <Button className="pnx-jelly pnx-drop" appearance="primary" icon={<AddRegular />} disabled={busy || !draft.trim()} onClick={add}>
+          <Button className="pnx-jelly pnx-drop" appearance="primary" icon={<PnxAdd />} disabled={busy || !draft.trim()} onClick={add}>
             Remember
           </Button>
         </div>
@@ -383,10 +383,10 @@ export function MemoryView() {
               {editId === m.id ? (
                 <>
                   <Tooltip content="Save" relationship="label">
-                    <Button appearance="subtle" size="small" icon={<CheckmarkRegular />} disabled={busy} onClick={() => saveEdit(m.id)} />
+                    <Button appearance="subtle" size="small" icon={<PnxCheck />} disabled={busy} onClick={() => saveEdit(m.id)} />
                   </Tooltip>
                   <Tooltip content="Cancel" relationship="label">
-                    <Button appearance="subtle" size="small" icon={<DismissRegular />} onClick={() => setEditId(null)} />
+                    <Button appearance="subtle" size="small" icon={<PnxDismiss />} onClick={() => setEditId(null)} />
                   </Tooltip>
                 </>
               ) : (
@@ -403,7 +403,7 @@ export function MemoryView() {
                     />
                   </Tooltip>
                   <Tooltip content="Forget" relationship="label">
-                    <Button appearance="subtle" size="small" icon={<DeleteRegular />} disabled={busy} onClick={() => forget(m.id)} />
+                    <Button appearance="subtle" size="small" icon={<PnxDelete />} disabled={busy} onClick={() => forget(m.id)} />
                   </Tooltip>
                 </>
               )}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Body1Strong, Button, Caption1, Tooltip, makeStyles, shorthands, tokens } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, DeleteRegular, OpenRegular, SparkleRegular } from '@fluentui/react-icons';
-import { RailListSkeleton } from '@primnox/ui';
+import { ArrowClockwiseRegular, OpenRegular, SparkleRegular } from '@fluentui/react-icons';
+import { PnxDelete, RailListSkeleton } from '@primnox/ui';
 import { api, errorText, type ArtifactRow } from '../lib/crs';
 import { ACCENT, kindIcon, kindLabel } from './artifactMeta';
 import { EmptyState } from './PageChrome';
@@ -167,7 +167,7 @@ export function ArtifactsList({
                   <Button appearance="subtle" size="small" icon={<OpenRegular />} onClick={() => (onOpenInChat ?? onOpen)(a)} aria-label={`Open ${a.title} in its chat`} />
                 </Tooltip>
                 <Tooltip content="Delete" relationship="label">
-                  <Button appearance="subtle" size="small" icon={<DeleteRegular />} onClick={() => remove(a)} aria-label={`Delete ${a.title}`} />
+                  <Button appearance="subtle" size="small" icon={<PnxDelete />} onClick={() => remove(a)} aria-label={`Delete ${a.title}`} />
                 </Tooltip>
               </div>
             </li>

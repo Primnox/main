@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Badge, Button, Caption1, Card, Dropdown, MessageBar, MessageBarBody, Option, Text, makeStyles, tokens } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, CheckmarkCircleFilled, CheckmarkRegular } from '@fluentui/react-icons';
-import { PnxCopy } from '@primnox/ui';
+import { ArrowClockwiseRegular, CheckmarkCircleFilled } from '@fluentui/react-icons';
+import { PnxCheck, PnxCopy } from '@primnox/ui';
 import { GooSpinner } from '@primnox/ui';
 import { api, errorText, type SubscriptionCli } from '../../lib/crs';
 import { Section, StatusDot, type Tone } from './shared';
@@ -66,7 +66,7 @@ function CopyCommand({ command }: { command: string }) {
       <Button
         size="small"
         appearance="subtle"
-        icon={copied ? <CheckmarkRegular /> : <PnxCopy />}
+        icon={copied ? <PnxCheck /> : <PnxCopy />}
         aria-label={`Copy ${command}`}
         onClick={() => {
           void navigator.clipboard?.writeText(command);

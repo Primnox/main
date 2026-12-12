@@ -13,8 +13,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { SkeletonRows } from '@primnox/ui';
-import { AddRegular, ArrowLeftRegular, CodeRegular, EditRegular } from '@fluentui/react-icons';
+import { PnxAdd, SkeletonRows } from '@primnox/ui';
+import { ArrowLeftRegular, CodeRegular, EditRegular } from '@fluentui/react-icons';
 import { PnxDocument } from '@primnox/ui';
 import { api, type WorkspaceRow, errorText } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
@@ -218,7 +218,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
         <div className={styles.listHeader}>
           <div className={styles.titleRow}>
             <Title2>Notes</Title2>
-            <Button className="pnx-jelly pnx-drop" appearance="primary" size="small" icon={<AddRegular />} onClick={newNote}>
+            <Button className="pnx-jelly pnx-drop" appearance="primary" size="small" icon={<PnxAdd />} onClick={newNote}>
               New note
             </Button>
           </div>
@@ -353,7 +353,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
                 icon={<PnxDocument />}
                 title="Nothing written yet"
                 action={
-                  <Button appearance="secondary" icon={<AddRegular />} onClick={newNote}>
+                  <Button appearance="secondary" icon={<PnxAdd />} onClick={newNote}>
                     Write a note
                   </Button>
                 }

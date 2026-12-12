@@ -16,8 +16,8 @@ import {
   tokens,
   useModalAttributes,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, DismissRegular, PanelLeftExpand20Regular } from '@fluentui/react-icons';
-import { ConversationSkeleton, FluentRail, FluentTitleBar, type RailView, GooSpinner } from '@primnox/ui';
+import { ArrowClockwiseRegular, PanelLeftExpand20Regular } from '@fluentui/react-icons';
+import { ConversationSkeleton, FluentRail, FluentTitleBar, GooSpinner, PnxDismiss, type RailView } from '@primnox/ui';
 import { useChat } from './data/useChat';
 import { api } from '../lib/crs';
 import { ControlPanel } from './ControlPanel';
@@ -650,7 +650,7 @@ function Shell() {
                         </MessageBarBody>
                         <MessageBarActions
                           containerAction={
-                            <Button appearance="transparent" icon={<DismissRegular />} aria-label="Dismiss" onClick={chat.dismissOpenError} />
+                            <Button appearance="transparent" icon={<PnxDismiss />} aria-label="Dismiss" onClick={chat.dismissOpenError} />
                           }
                         >
                           <Button size="small" icon={<ArrowClockwiseRegular />} onClick={retryOpen}>

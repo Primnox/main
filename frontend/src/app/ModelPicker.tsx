@@ -13,7 +13,8 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { ChevronDownRegular, SettingsRegular } from '@fluentui/react-icons';
+import { PnxChevronDown } from '@primnox/ui';
+import { SettingsRegular } from '@fluentui/react-icons';
 import { api } from '../lib/crs';
 
 interface ModelProfile {
@@ -128,7 +129,7 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
       <MenuTrigger disableButtonEnhancement>
         <button type="button" className={styles.trigger} title={active?.name ?? 'Model'} aria-label={`Model: ${active?.name ?? 'choose a model'}`}>
           <Text className={styles.triggerLabel}>{active?.name ?? 'Model'}</Text>
-          <ChevronDownRegular fontSize={12} className={styles.chevron} />
+          <PnxChevronDown fontSize={12} className={styles.chevron} />
         </button>
       </MenuTrigger>
       <MenuPopover>

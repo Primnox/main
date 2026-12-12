@@ -23,8 +23,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { AddRegular, DeleteRegular, FolderRegular, MoreHorizontalRegular, RenameRegular } from '@fluentui/react-icons';
-import { PnxChat } from '@primnox/ui';
+import { FolderRegular, MoreHorizontalRegular, RenameRegular } from '@fluentui/react-icons';
+import { PnxAdd, PnxChat, PnxDelete } from '@primnox/ui';
 import type { ChatApi } from '../data/useChat';
 import { NameDialog } from '../NameDialog';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
@@ -109,7 +109,7 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
         meta={folders.length > 0 ? `${folders.length}` : undefined}
         description="Group related conversations together. Move a chat into a project from its menu in the sidebar."
         actions={
-          <Button className="pnx-jelly pnx-drop" appearance="primary" icon={<AddRegular />} onClick={() => setCreating(true)}>
+          <Button className="pnx-jelly pnx-drop" appearance="primary" icon={<PnxAdd />} onClick={() => setCreating(true)}>
             New project
           </Button>
         }
@@ -126,7 +126,7 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
           icon={<FolderRegular />}
           title="No projects yet"
           action={
-            <Button appearance="secondary" icon={<AddRegular />} onClick={() => setCreating(true)}>
+            <Button appearance="secondary" icon={<PnxAdd />} onClick={() => setCreating(true)}>
               Create a project
             </Button>
           }
@@ -177,7 +177,7 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
                           <MenuItem icon={<RenameRegular />} onClick={() => setRenaming({ id: f.id, name: f.name })}>
                             Rename
                           </MenuItem>
-                          <MenuItem icon={<DeleteRegular />} onClick={() => setDeleting({ id: f.id, name: f.name })}>
+                          <MenuItem icon={<PnxDelete />} onClick={() => setDeleting({ id: f.id, name: f.name })}>
                             Delete
                           </MenuItem>
                         </MenuList>

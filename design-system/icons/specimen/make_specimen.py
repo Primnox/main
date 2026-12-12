@@ -88,6 +88,14 @@ FLUID = {
              '<path d="M7.5 7.5 V6 A3.5 3.5 0 0 1 11 2.5 H13.5 A3.5 3.5 0 0 1 17 6 V9 A3.5 3.5 0 0 1 13.5 12.5 H12.5"/>'],
     "chat": ['<path d="M10 3.5 C13.8 3.5 17 6 17 9.4 C17 12.8 13.8 15.3 10 15.3 C9.3 15.3 8.6 15.2 8 15 L5.2 16.8 C4.7 17.1 4.2 16.6 4.4 16.1 L5.2 13.9 C3.9 12.9 3 11.3 3 9.4 C3 6 6.2 3.5 10 3.5 Z"/>'],
     "memory": glyphs(2.0)["memory"],
+    "add": ['<path d="M10 4.5 V15.5"/>', '<path d="M4.5 10 H15.5"/>'],
+    "dismiss": ['<path d="M5.2 5.2 C8 8 12 12 14.8 14.8"/>', '<path d="M14.8 5.2 C12 8 8 12 5.2 14.8"/>'],
+    "check": ['<path d="M4.5 10.5 C6.2 12 7.2 13.2 8.2 14.8 C10 11 12.5 7.8 15.5 5.5"/>'],
+    "chevron-down": ['<path d="M5 7.5 C7 9.5 8.5 11 10 12.5 C11.5 11 13 9.5 15 7.5"/>'],
+    "chevron-right": ['<path d="M7.5 5 C9.5 7 11 8.5 12.5 10 C11 11.5 9.5 13 7.5 15"/>'],
+    "delete": ['<path d="M4 5.5 H16"/>', '<path d="M8 5.5 V4.5 A1 1 0 0 1 9 3.5 H11 A1 1 0 0 1 12 4.5 V5.5"/>',
+               '<path d="M5.5 5.5 L6.2 14.8 A2.5 2.5 0 0 0 8.7 17 H11.3 A2.5 2.5 0 0 0 13.8 14.8 L14.5 5.5"/>',
+               '<path d="M8.6 9 V13.5"/>', '<path d="M11.4 9 V13.5"/>'],
 }
 
 
@@ -146,6 +154,8 @@ def main():
     for gname, parts in FLUID.items():
         if gname == "document":
             parts = [parts[0], parts[1], '<path d="M7.6 12.5 H12.4"/>']   # one line at 16
+        if gname == "delete":
+            parts = parts[:3]   # no inner lines at 16
         scaled = glyphs(2.0, detail=False, k=0.8)["memory"] if gname == "memory" else scale_parts(parts, 0.8)
         (OUT / f"{gname}-fluid16-16.svg").write_text(svg(scaled, 1.5, "round", "round", size=16))
     print("wrote", len(list(OUT.glob("*.svg"))), "svgs to", OUT)

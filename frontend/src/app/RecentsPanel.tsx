@@ -24,25 +24,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import {
-  Archive20Regular,
-  ArchiveRegular,
-  ArrowClockwiseRegular,
-  ChevronRightRegular,
-  DeleteRegular,
-  EyeOff20Regular,
-  EyeOffRegular,
-  FolderAdd20Regular,
-  FolderArrowRightRegular,
-  FolderRegular,
-  MoreHorizontalRegular,
-  MultiselectLtrRegular,
-  PinFilled,
-  PinOffRegular,
-  PinRegular,
-  RenameRegular,
-} from '@fluentui/react-icons';
-import { RailListSkeleton } from '@primnox/ui';
+import { Archive20Regular, ArchiveRegular, ArrowClockwiseRegular, EyeOff20Regular, EyeOffRegular, FolderAdd20Regular, FolderArrowRightRegular, FolderRegular, MoreHorizontalRegular, MultiselectLtrRegular, PinFilled, PinOffRegular, PinRegular, RenameRegular } from '@fluentui/react-icons';
+import { PnxChevronRight, PnxDelete, RailListSkeleton } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { RANGE_LABEL, readRecentsRange, withinRange, writeRecentsRange, type RecentsRange } from './recentsRange';
 import type { ChatApi } from './data/useChat';
@@ -351,7 +334,7 @@ export function RecentsPanel({
           >
             {selected.size === filtered.length && filtered.length > 0 ? 'Select none' : 'Select all'}
           </Button>
-          <Button size="small" appearance="subtle" icon={<DeleteRegular />} disabled={selected.size === 0} onClick={() => setConfirmMany(true)}>
+          <Button size="small" appearance="subtle" icon={<PnxDelete />} disabled={selected.size === 0} onClick={() => setConfirmMany(true)}>
             Delete
           </Button>
           <Button size="small" appearance="subtle" onClick={() => setSelected(null)}>
@@ -368,7 +351,7 @@ export function RecentsPanel({
             <div className={styles.folderRow}>
             <button type="button" className={styles.folderToggle} onClick={() => toggleFolder(f.id)} aria-expanded={open}>
               {/* One chevron that turns, rather than two that swap. */}
-              <ChevronRightRegular fontSize={12} className={mergeClasses(styles.chevron, open && styles.chevronOpen)} />
+              <PnxChevronRight fontSize={12} className={mergeClasses(styles.chevron, open && styles.chevronOpen)} />
               <FolderRegular fontSize={16} />
               <OverflowText className={styles.folderName} text={f.name} positioning={ROW_TIP} />
               <span key={rows.length} className={mergeClasses('pnx-bump', styles.folderCount)}>{rows.length}</span>
@@ -647,7 +630,7 @@ function RowMenu({
             Archive
           </MenuItem>
           <MenuDivider />
-          <MenuItem icon={<DeleteRegular />} onClick={() => actions.onDelete(c)}>
+          <MenuItem icon={<PnxDelete />} onClick={() => actions.onDelete(c)}>
             Delete
           </MenuItem>
         </MenuList>

@@ -21,8 +21,8 @@ import {
   type TableColumnDefinition,
   type TableColumnId,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, ArrowDownloadRegular, ArrowUploadRegular, DeleteRegular } from '@fluentui/react-icons';
-import { PnxDocument } from '@primnox/ui';
+import { ArrowClockwiseRegular, ArrowDownloadRegular, ArrowUploadRegular } from '@fluentui/react-icons';
+import { PnxDelete, PnxDocument } from '@primnox/ui';
 import { fileCategory, fileKindLabel, formatBytes, type FileCategory, BusyFill, SkeletonRows, busyButtonClass } from '@primnox/ui';
 import { api, type ArtifactRow, type AssetRow, errorText } from '../../lib/crs';
 import { ArtifactPanel } from '../ArtifactPanel';
@@ -254,7 +254,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
               />
             </Tooltip>
             <Tooltip content="Delete" relationship="label">
-              <Button appearance="subtle" size="small" icon={<DeleteRegular />} onClick={() => remove(item)} />
+              <Button appearance="subtle" size="small" icon={<PnxDelete />} onClick={() => remove(item)} />
             </Tooltip>
           </div>
         ),

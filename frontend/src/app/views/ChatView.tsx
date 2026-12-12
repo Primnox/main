@@ -28,8 +28,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ChevronDownRegular, ChevronLeftRegular, ChevronRightRegular, TextDescriptionRegular, ThumbLikeRegular, ThumbLikeFilled, ThumbDislikeRegular, ThumbDislikeFilled, ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, EditRegular, TextQuoteRegular, DocumentSearchRegular, RecordRegular, WarningRegular, Speaker2Regular } from '@fluentui/react-icons';
-import { PnxCopy } from '@primnox/ui';
+import { ChevronLeftRegular, TextDescriptionRegular, ThumbLikeRegular, ThumbLikeFilled, ThumbDislikeRegular, ThumbDislikeFilled, ArrowClockwiseRegular, ArrowDownRegular, EditRegular, TextQuoteRegular, DocumentSearchRegular, RecordRegular, WarningRegular, Speaker2Regular } from '@fluentui/react-icons';
+import { PnxCheck, PnxChevronDown, PnxChevronRight, PnxCopy } from '@primnox/ui';
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
@@ -1907,7 +1907,7 @@ export function ChatView({
                           <Button size="small" appearance="subtle" icon={<ChevronLeftRegular />} aria-label="Previous version"
                             disabled={v.index === 0} onClick={() => go(v.index - 1)} />
                           <Caption1 aria-label={`Version ${v.index + 1} of ${v.ids.length}`}>{v.index + 1} / {v.ids.length}</Caption1>
-                          <Button size="small" appearance="subtle" icon={<ChevronRightRegular />} aria-label="Next version"
+                          <Button size="small" appearance="subtle" icon={<PnxChevronRight />} aria-label="Next version"
                             disabled={v.index === v.ids.length - 1} onClick={() => go(v.index + 1)} />
                         </span>
                       );
@@ -1924,14 +1924,14 @@ export function ChatView({
                           <Button
                             size="small"
                             appearance="subtle"
-                            icon={copied === t.id ? <CheckmarkRegular className="pnx-pop" /> : <PnxCopy />}
+                            icon={copied === t.id ? <PnxCheck className="pnx-pop" /> : <PnxCopy />}
                             onClick={() => copyReply(t.id, t.assistantText)}
                           />
                         </Tooltip>
                         <Menu positioning="below-start">
                           <MenuTrigger disableButtonEnhancement>
                             <Tooltip content="More ways to copy" relationship="label">
-                              <Button size="small" appearance="subtle" className={styles.copyMore} icon={<ChevronDownRegular />} />
+                              <Button size="small" appearance="subtle" className={styles.copyMore} icon={<PnxChevronDown />} />
                             </Tooltip>
                           </MenuTrigger>
                           <MenuPopover>
@@ -2020,7 +2020,7 @@ export function ChatView({
                                     size="small"
                                     appearance="subtle"
                                     className={styles.copyMore}
-                                    icon={<ChevronDownRegular />}
+                                    icon={<PnxChevronDown />}
                                     disabled={retrying === t.id}
                                   />
                                 </Tooltip>

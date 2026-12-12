@@ -10,8 +10,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { CheckmarkRegular } from '@fluentui/react-icons';
-import { PnxCopy } from '@primnox/ui';
+import { PnxCheck, PnxCopy } from '@primnox/ui';
 import { COPY_FEEDBACK_MS } from './context';
 
 const useStyles = makeStyles({
@@ -102,7 +101,7 @@ export function RecoveryWords({
             <div className={styles.actions}>
               <Button
                 size="small"
-                icon={copied ? <CheckmarkRegular className="pnx-pop" /> : <PnxCopy />}
+                icon={copied ? <PnxCheck className="pnx-pop" /> : <PnxCopy />}
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(list.join(' '));

@@ -25,16 +25,9 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
+import { GooSpinner, PnxAdd, PnxChevronRight } from '@primnox/ui';
 import { useElementWidth } from '../useWidth';
-import {
-  AddRegular,
-  CalendarLtrRegular,
-  ChevronLeftRegular,
-  ChevronRightRegular,
-  LocationRegular,
-  OpenRegular,
-} from '@fluentui/react-icons';
+import { CalendarLtrRegular, ChevronLeftRegular, LocationRegular, OpenRegular } from '@fluentui/react-icons';
 import { api, type CalendarEvent, type CalendarEventInput, errorText } from '../../lib/crs';
 
 const MAX_CHIPS = 3;
@@ -285,7 +278,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
             <Button appearance="subtle" icon={<ChevronLeftRegular />} onClick={() => move(-1)} />
           </Tooltip>
           <Tooltip content="Next month" relationship="label">
-            <Button appearance="subtle" icon={<ChevronRightRegular />} onClick={() => move(1)} />
+            <Button appearance="subtle" icon={<PnxChevronRight />} onClick={() => move(1)} />
           </Tooltip>
           <Title2 className={styles.label}>{label}</Title2>
           {events === null && <GooSpinner size="tiny" />}
@@ -293,7 +286,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
           <Button appearance="outline" onClick={goToday}>
             Today
           </Button>
-          <Button className="pnx-jelly pnx-drop" appearance="primary" icon={<AddRegular />} onClick={() => setEditing({ event: null, day: selected })}>
+          <Button className="pnx-jelly pnx-drop" appearance="primary" icon={<PnxAdd />} onClick={() => setEditing({ event: null, day: selected })}>
             New event
           </Button>
         </div>
@@ -372,7 +365,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
             <Title3>{monthDayFmt.format(selected)}</Title3>
           </div>
           <Tooltip content="Add an event on this day" relationship="label">
-            <Button appearance="subtle" icon={<AddRegular />} onClick={() => setEditing({ event: null, day: selected })} />
+            <Button appearance="subtle" icon={<PnxAdd />} onClick={() => setEditing({ event: null, day: selected })} />
           </Tooltip>
         </div>
         {selectedEvents.length === 0 && <Body1 className={styles.empty}>Nothing scheduled.</Body1>}

@@ -18,22 +18,13 @@ import {
   tokens,
   Switch,
 } from '@fluentui/react-components';
-import {
-  CheckmarkCircleFilled,
-  ChevronDownRegular,
-  ChevronRightRegular,
-  CheckmarkRegular,
-  DesktopRegular,
-  DismissCircleFilled,
-  WeatherMoonRegular,
-  WeatherSunnyRegular,
-} from '@fluentui/react-icons';
+import { CheckmarkCircleFilled, DesktopRegular, DismissCircleFilled, WeatherMoonRegular, WeatherSunnyRegular } from '@fluentui/react-icons';
 import { DENSITIES, useDensity, type Density } from '../density';
 import { EASY_FONTS, readEasyFont, readEasyReading, setEasyFont, setEasyReading, type EasyFont } from '../easyReading';
 import { NotificationsSection } from '../settings/NotificationsSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
 import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
-import { PrimnoxMark, useThemeMode, type ThemeMode, GooSpinner, ReadyChip, PALETTES, usePalette, BACKDROPS, useBackdrop, getPalette, primnoxTheme, type Backdrop } from '@primnox/ui';
+import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxChevronDown, PnxChevronRight, PrimnoxMark, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
 import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
 import { AccountTab } from '../settings/AccountTab';
 import { AdvancedTab } from '../settings/AdvancedTab';
@@ -552,7 +543,7 @@ export function SettingsView({
                   >
                     {opt.icon}
                     <Text weight="semibold">{opt.label}</Text>
-                    {mode === opt.mode && <CheckmarkRegular fontSize={16} className="pnx-pop" />}
+                    {mode === opt.mode && <PnxCheck fontSize={16} className="pnx-pop" />}
                   </button>
                 ))}
               </div>
@@ -577,7 +568,7 @@ export function SettingsView({
                       style={{ background: `radial-gradient(circle at 35% 30%, ${p.light}, ${p.main} 55%, ${p.deep})` }}
                     />
                     <Text weight="semibold">{p.label}</Text>
-                    {palette === p.name && <CheckmarkRegular fontSize={16} className="pnx-pop" />}
+                    {palette === p.name && <PnxCheck fontSize={16} className="pnx-pop" />}
                   </button>
                 ))}
               </div>
@@ -613,7 +604,7 @@ export function SettingsView({
                           </span>
                         </span>
                         <Text weight="semibold">{b.label}</Text>
-                        {backdrop === b.name && <CheckmarkRegular fontSize={16} className="pnx-pop" />}
+                        {backdrop === b.name && <PnxCheck fontSize={16} className="pnx-pop" />}
                       </button>
                     );
                   })}
@@ -684,7 +675,7 @@ export function SettingsView({
                         ))}
                       </span>
                       <Text weight="semibold">{DENSITY_LABEL[d]}</Text>
-                      {density === d && <CheckmarkRegular fontSize={16} className="pnx-pop" />}
+                      {density === d && <PnxCheck fontSize={16} className="pnx-pop" />}
                     </button>
                   ))}
                 </div>
@@ -710,7 +701,7 @@ export function SettingsView({
               <CompareSection refreshKey={modelsVersion} />
               <Button
                 appearance="subtle"
-                icon={modelDetails ? <ChevronDownRegular /> : <ChevronRightRegular />}
+                icon={modelDetails ? <PnxChevronDown /> : <PnxChevronRight />}
                 aria-expanded={modelDetails}
                 onClick={() => setModelDetails((v) => !v)}
                 className={styles.detailsToggle}

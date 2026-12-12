@@ -24,8 +24,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, CursorClickRegular, ArrowDownloadRegular, CopyAddRegular, ArrowUndoRegular, BugRegular, CommentRegular, PrintRegular, ReadingModeMobileRegular, TextCollapseRegular, TextExpandRegular, TextGrammarWandRegular, WandRegular, ArrowSwapRegular, EmojiRegular, TextBulletListSquareSearchRegular, CodeTextEditRegular, AppsListRegular, ArrowCounterclockwiseRegular, CheckmarkRegular, ChevronDownRegular, DismissRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular, EditRegular, GlobeRegular, SparkleRegular, WrenchRegular } from '@fluentui/react-icons';
-import { PnxCopy, PnxSend } from '@primnox/ui';
+import { ArrowClockwiseRegular, CursorClickRegular, ArrowDownloadRegular, CopyAddRegular, ArrowUndoRegular, BugRegular, CommentRegular, PrintRegular, ReadingModeMobileRegular, TextCollapseRegular, TextExpandRegular, TextGrammarWandRegular, WandRegular, ArrowSwapRegular, EmojiRegular, TextBulletListSquareSearchRegular, CodeTextEditRegular, AppsListRegular, ArrowCounterclockwiseRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular, EditRegular, GlobeRegular, SparkleRegular, WrenchRegular } from '@fluentui/react-icons';
+import { PnxCheck, PnxChevronDown, PnxCopy, PnxDismiss, PnxSend } from '@primnox/ui';
 import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
@@ -532,7 +532,7 @@ export function ArtifactPanel({
                 <Button
                   appearance="subtle"
                   size="small"
-                  icon={<ChevronDownRegular />}
+                  icon={<PnxChevronDown />}
                   iconPosition="after"
                   className={styles.version}
                   aria-label={`Version ${shown} of ${latest}. Choose a version`}
@@ -666,7 +666,7 @@ export function ArtifactPanel({
                   appearance="subtle"
                   size="small"
                   className={styles.splitMain}
-                  icon={copied ? <CheckmarkRegular className="pnx-pop" /> : <PnxCopy />}
+                  icon={copied ? <PnxCheck className="pnx-pop" /> : <PnxCopy />}
                   onClick={copy}
                   aria-label={copied ? 'Copied' : 'Copy'}
                 />
@@ -674,7 +674,7 @@ export function ArtifactPanel({
               <Menu positioning="below-end">
                 <MenuTrigger disableButtonEnhancement>
                   <Tooltip content="More ways to save" relationship="label">
-                    <Button appearance="subtle" size="small" className={styles.splitMore} icon={<ChevronDownRegular />} aria-label="More ways to save" />
+                    <Button appearance="subtle" size="small" className={styles.splitMore} icon={<PnxChevronDown />} aria-label="More ways to save" />
                   </Tooltip>
                 </MenuTrigger>
                 <MenuPopover>
@@ -755,7 +755,7 @@ export function ArtifactPanel({
           />
         </Tooltip>
         <Tooltip content="Close (Esc)" relationship="label">
-          <Button appearance="subtle" size="small" icon={<DismissRegular />} onClick={onClose} aria-label="Close artifact" />
+          <Button appearance="subtle" size="small" icon={<PnxDismiss />} onClick={onClose} aria-label="Close artifact" />
         </Tooltip>
       </div>
 
@@ -780,7 +780,7 @@ export function ArtifactPanel({
           <Button size="small" appearance="subtle" icon={<ArrowUndoRegular />} disabled={busy} onClick={undo}>
             Undo
           </Button>
-          <Button size="small" appearance="transparent" icon={<DismissRegular />} aria-label="Dismiss" onClick={() => setUpdated(null)} />
+          <Button size="small" appearance="transparent" icon={<PnxDismiss />} aria-label="Dismiss" onClick={() => setUpdated(null)} />
         </div>
       )}
 
@@ -789,7 +789,7 @@ export function ArtifactPanel({
           <MessageBarBody>{savedVideo}</MessageBarBody>
           <MessageBarActions
             containerAction={
-              <Button size="small" appearance="transparent" icon={<DismissRegular />} aria-label="Dismiss" onClick={() => setSavedVideo(null)} />
+              <Button size="small" appearance="transparent" icon={<PnxDismiss />} aria-label="Dismiss" onClick={() => setSavedVideo(null)} />
             }
           />
         </MessageBar>
@@ -939,7 +939,7 @@ export function ArtifactPanel({
                 aria-label="What should change in the chosen part"
               />
               <Button size="small" appearance="primary" type="submit" icon={<PnxSend />} disabled={!targetAsk.trim()} aria-label="Send change" />
-              <Button size="small" appearance="subtle" icon={<DismissRegular />} onClick={() => setTarget(null)} aria-label="Cancel" />
+              <Button size="small" appearance="subtle" icon={<PnxDismiss />} onClick={() => setTarget(null)} aria-label="Cancel" />
             </form>
           )}
 

@@ -27,22 +27,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import {
-  AddRegular,
-  ArrowClockwiseRegular,
-  ArrowDownloadRegular,
-  ArrowUploadRegular,
-  CheckmarkCircleFilled,
-  DeleteRegular,
-  EditRegular,
-  MoreHorizontalRegular,
-  NoteRegular,
-  PinFilled,
-  PinOffRegular,
-  PinRegular,
-  PlugConnectedRegular,
-} from '@fluentui/react-icons';
-import { onDeviceFor, GooSpinner, BusyIcon } from '@primnox/ui';
+import { ArrowClockwiseRegular, ArrowDownloadRegular, ArrowUploadRegular, CheckmarkCircleFilled, EditRegular, MoreHorizontalRegular, NoteRegular, PinFilled, PinOffRegular, PinRegular, PlugConnectedRegular } from '@fluentui/react-icons';
+import { BusyIcon, GooSpinner, onDeviceFor, PnxAdd, PnxDelete } from '@primnox/ui';
 import { api, type ConnectionTest, type ModelHealth, type ModelProfileRow, type ModelProfiles, errorText } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
 import { ProfileDialog } from './ProfileDialog';
@@ -174,7 +160,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
       lead="What you configured, and whether it still works. Keys live in the OS keyring and are never shown here."
       actions={
         <>
-          <Button appearance="primary" size="small" icon={<AddRegular />} onClick={() => setDialog({ open: true, editing: null })}>
+          <Button appearance="primary" size="small" icon={<PnxAdd />} onClick={() => setDialog({ open: true, editing: null })}>
             Add provider
           </Button>
           <Tooltip content="Test every provider" relationship="label">
@@ -334,7 +320,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
                         {notes[p.name] ? 'Edit note' : 'Add note'}
                       </MenuItem>
                       <MenuDivider />
-                      <MenuItem icon={<DeleteRegular />} onClick={() => setDeleting(p)}>
+                      <MenuItem icon={<PnxDelete />} onClick={() => setDeleting(p)}>
                         Delete
                       </MenuItem>
                     </MenuList>

@@ -13,8 +13,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { QueuedLoader, ThinkLoader, ToolOrbit } from './FluidLoaders';
-import { ArrowCounterclockwiseRegular, CheckmarkRegular, CodeRegular, CursorClickRegular, DesktopRegular, EyeRegular, HandRightRegular, KeyboardRegular, LightbulbRegular, TaskListSquareLtrRegular, ArrowSortDownLinesRegular, TextTRegular, WarningRegular, WrenchRegular, GlobeRegular, FolderRegular, BookmarkRegular, HistoryRegular, BookRegular, OpenRegular, PaintBrushRegular, SlideTextRegular, InfoRegular } from '@fluentui/react-icons';
-import { PnxDocument, PnxSearch } from '../icons';
+import { ArrowCounterclockwiseRegular, CodeRegular, CursorClickRegular, DesktopRegular, EyeRegular, HandRightRegular, KeyboardRegular, LightbulbRegular, TaskListSquareLtrRegular, ArrowSortDownLinesRegular, TextTRegular, WarningRegular, WrenchRegular, GlobeRegular, FolderRegular, BookmarkRegular, HistoryRegular, BookRegular, OpenRegular, PaintBrushRegular, SlideTextRegular, InfoRegular } from '@fluentui/react-icons';
+import { PnxCheck, PnxDocument, PnxSearch } from '../icons';
 import { SHOWN_ELSEWHERE, toolWords, type ToolIcon } from './toolWords';
 import type { ComputerAction, ComputerSession, Execution, ToolCall } from '../types';
 
@@ -94,7 +94,7 @@ function StatusIcon({ status }: { status: string }) {
   if (status === 'running') return <ToolOrbit scale={0.42} />;
   if (status === 'queued') return <QueuedLoader scale={0.7} />;
   if (status === 'error' || status === 'failed') return <WarningRegular className={styles.bad} />;
-  return <CheckmarkRegular className={styles.ok} />;
+  return <PnxCheck className={styles.ok} />;
 }
 
 /* The model's reasoning, when the provider sends any. Renders nothing at all

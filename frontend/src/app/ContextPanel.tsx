@@ -18,8 +18,8 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { DismissRegular, DocumentGlobeRegular, EyeOffRegular, GlobeSearchRegular, OrganizationRegular } from '@fluentui/react-icons';
-import { PnxChat, PnxMemory } from '@primnox/ui';
+import { DocumentGlobeRegular, EyeOffRegular, GlobeSearchRegular, OrganizationRegular } from '@fluentui/react-icons';
+import { PnxChat, PnxDismiss, PnxMemory } from '@primnox/ui';
 import { fileKindLabel, type OutlineItem, GooSpinner } from '@primnox/ui';
 import { api, type Contradiction, type MemoryRow } from '../lib/crs';
 import { KnowledgeGraph } from './knowledge/KnowledgeGraph';
@@ -229,7 +229,7 @@ export function ContextPanel({
       {resizable && <ResizeHandle pane={pane} edge="left" label="Resize context panel" />}
       <div className={styles.header}>
         <Text weight="semibold">Context</Text>
-        <Button appearance="subtle" size="small" icon={<DismissRegular />} onClick={onClose} aria-label="Close context panel" />
+        <Button appearance="subtle" size="small" icon={<PnxDismiss />} onClick={onClose} aria-label="Close context panel" />
       </div>
 
       <div className={styles.tabs}>
@@ -305,7 +305,7 @@ export function ContextPanel({
                     <DialogTitle
                       action={
                         <DialogTrigger action="close">
-                          <Button appearance="subtle" aria-label="Close" icon={<DismissRegular />} />
+                          <Button appearance="subtle" aria-label="Close" icon={<PnxDismiss />} />
                         </DialogTrigger>
                       }
                     >
