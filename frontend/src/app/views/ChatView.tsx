@@ -1483,6 +1483,7 @@ export function ChatView({
       contextOpen={contextOpen}
       onToggleContext={onToggleContext}
       incognito={state.incognito}
+      memoryOff={state.memoryOff}
       onEndIncognito={onEndIncognito}
       onRename={state.id ? onRenameConversation : undefined}
       onStartIncognito={onStartIncognito}

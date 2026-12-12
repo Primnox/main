@@ -67,6 +67,12 @@ const useStyles = makeStyles({
   // The chat's title is quoted in the dialog; an unbroken one ran out of it.
   dialogText: { overflowWrap: 'anywhere' },
   spacer: { flex: 1 },
+  memoryOff: {
+    flexShrink: 0,
+    marginLeft: tokens.spacingHorizontalS,
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+  },
   /* A button, not a real input: it opens the same Ctrl+K overlay that owns the
      query, so a second field here would mean two places holding search state.
      It looks like a field because that is what makes the shortcut findable. */
@@ -102,6 +108,7 @@ export function TopBar({
   contextOpen,
   onToggleContext,
   incognito = false,
+  memoryOff = false,
   onEndIncognito,
   onRename,
   onStartIncognito,
@@ -116,6 +123,8 @@ export function TopBar({
   contextOpen: boolean;
   onToggleContext: () => void;
   incognito?: boolean;
+  /** This chat was started with memory off (incognito says its own thing). */
+  memoryOff?: boolean;
   onEndIncognito?: () => void;
   onRename?: (title: string) => Promise<unknown>;
   onStartIncognito?: () => void;
@@ -196,6 +205,11 @@ export function TopBar({
       </Menu>}
 
       <TaskIndicator />
+      {memoryOff && !incognito && (
+        <Tooltip content="Nothing from this chat is saved to Memory, and saved memories aren't used in it." relationship="description">
+          <span className={styles.memoryOff}>Memory off</span>
+        </Tooltip>
+      )}
       <div className={styles.spacer} />
 
       {/* Search lives in the sidebar and the theme in Settings › Appearance
