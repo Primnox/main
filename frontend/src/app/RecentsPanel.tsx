@@ -157,6 +157,10 @@ const useStyles = makeStyles({
 
 /* By calendar day, not by elapsed hours. "Less than 24 hours ago" filed a
    chat from 11:47 last night under Today at 6:30 this evening. */
+/* Twenty pins show; the rest sit behind "Show more" so pins never push the
+   chat list off the screen. */
+const PINNED_MAX = 20;
+
 export function dayGroup(updatedAt: string | number, now = new Date()): string {
   const ms = typeof updatedAt === 'number' ? updatedAt : new Date(updatedAt).getTime();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -227,6 +231,7 @@ export function RecentsPanel({
   const styles = useStyles();
   const { conversations, folders, conversationsLoaded: loaded } = chat;
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [allPinned, setAllPinned] = useState(false);
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [renaming, setRenaming] = useState<Conversation | null>(null);
   const [deleting, setDeleting] = useState<Conversation | null>(null);
@@ -394,7 +399,12 @@ export function RecentsPanel({
           <Text className={styles.groupLabel}>
             <PinFilled fontSize={10} /> Pinned
           </Text>
-          <ConvoList rows={pinned} activeConversationId={activeConversationId} onOpen={onOpen} actions={actions} />
+          <ConvoList rows={allPinned ? pinned : pinned.slice(0, PINNED_MAX)} activeConversationId={activeConversationId} onOpen={onOpen} actions={actions} />
+          {pinned.length > PINNED_MAX && (
+            <Button size="small" appearance="subtle" onClick={() => setAllPinned((v) => !v)}>
+              {allPinned ? 'Show fewer' : `Show more (${pinned.length - PINNED_MAX})`}
+            </Button>
+          )}
         </>
       )}
 

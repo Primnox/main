@@ -1705,7 +1705,7 @@ export function ChatView({
                        "Thinking…" forever. */
                     !t.error &&
                     (t.status === 'cancelled' ? (
-                      <Caption1>Stopped before replying.</Caption1>
+                      <Caption1 className={styles.stopped}>Stopped before replying.</Caption1>
                     ) : t.status === 'completed' ? (
                       /* Finished, but with nothing at all to show: no text,
                          no steps, no files. Under the question there was only
