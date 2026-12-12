@@ -25,7 +25,7 @@ def table():
 def table16():
     head='<tr><th scope="col">Drawing</th>'+''.join(f'<th scope="col">{L[g]}</th>' for g in G)+'</tr>'
     rows=''
-    for c,n,d,suf in [('base','20 master, scaled','Stroke becomes 1.2px','20'),('m16','16 master','Own drawing, 1.5px','16')]:
+    for c,n,d,suf in [('fluid','Fluid 20, scaled','Stroke becomes 1.2px','20'),('fluid16','Fluid 16 master','Own drawing, 1.5px','16'),('m16','Geometric 16 master','Earlier draft','16')]:
         tr=''.join(f'<td>{svg(g,c,suf)}</td>' for g in G)
         rows+=f'<tr><th scope="row"><span class="vn">{n}</span><span class="vd">{d}</span></th>{tr}</tr>'
     return f'<table class="mx s16"><thead>{head}</thead><tbody>{rows}</tbody></table>'
@@ -100,7 +100,7 @@ ul.dec{{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
 <h3 style="margin-top:18px">Light surface</h3><div class="surface light" id="sl">{table()}</div>
 <p class="note">Sharp loses the fluid character. Round turns document and copy into blobs. Light and heavy are within tolerance but not preferred at 20.</p></section>
 <section><h2>The 16px master</h2>
-<p class="lede">The scaled 20 drawing thins to 1.2px. The own 16 drawing keeps 1.5px.</p>
+<p class="lede">The scaled 20 drawing thins to 1.2px. The own 16 drawing keeps 1.5px and drops the second text line and the drop's inner curl.</p>
 <div class="surface" style="margin-top:14px">{table16()}</div></section>
 <section class="gaps"><h2>Open for your call</h2><ul class="dec">{dec}</ul>
 <p class="note">Not yet checked: the glyphs inside the real app, next to the Fluent originals, or with people recognising them. Only six glyphs are drawn, so test the rules on a seventh, such as settings or branch.</p></section>

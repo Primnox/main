@@ -91,6 +91,30 @@ FLUID = {
 }
 
 
+def scale_path_d(d, k):
+    """Scale an absolute-command path string (M L H V C S A Z) by k; arc flags untouched."""
+    import re
+    out = []
+    for cmd, args in re.findall(r"([MLHVCSAZ])([^MLHVCSAZ]*)", d):
+        nums = [float(x) for x in re.findall(r"-?\d+\.?\d*", args)]
+        if cmd == "A":
+            nums = [v * k if i % 7 in (0, 1, 5, 6) else v for i, v in enumerate(nums)]
+        else:
+            nums = [v * k for v in nums]
+        out.append(cmd + " ".join(f"{v:.2f}".rstrip("0").rstrip(".") for v in nums))
+    return " ".join(out)
+
+
+def scale_parts(parts, k):
+    import re
+    res = []
+    for e in parts:
+        e = re.sub(r' d="([^"]+)"', lambda m: f' d="{scale_path_d(m.group(1), k)}"', e)
+        e = re.sub(r'(cx|cy|r)="([\d.]+)"', lambda m: f'{m.group(1)}="{float(m.group(2)) * k:.2f}"', e)
+        res.append(e)
+    return res
+
+
 CANDIDATES = {
     "base":  dict(sw=1.5,  cap="round", join="round", r=2.0),
     "w125":  dict(sw=1.25, cap="round", join="round", r=2.0),
@@ -119,6 +143,11 @@ def main():
     # the 16 master: geometry x0.8 (so 20 grid -> 16), stroke kept at 1.5 in 16 units, detail simplified
     for gname, parts in glyphs(1.6, detail=False, k=0.8).items():
         (OUT / f"{gname}-m16-16.svg").write_text(svg(parts, 1.5, "round", "round", size=16))
+    for gname, parts in FLUID.items():
+        if gname == "document":
+            parts = [parts[0], parts[1], '<path d="M7.6 12.5 H12.4"/>']   # one line at 16
+        scaled = glyphs(2.0, detail=False, k=0.8)["memory"] if gname == "memory" else scale_parts(parts, 0.8)
+        (OUT / f"{gname}-fluid16-16.svg").write_text(svg(scaled, 1.5, "round", "round", size=16))
     print("wrote", len(list(OUT.glob("*.svg"))), "svgs to", OUT)
 
 

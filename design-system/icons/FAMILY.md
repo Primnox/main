@@ -92,4 +92,4 @@ size 16: effective stroke 1.5 px, no findings.
 
 ## Fluid redraw (proposal, supersedes the geometric base as the lead candidate)
 
-`specimen/make_specimen.py` now emits `*-fluid-20.svg`: same 20 grid, 1.5px round stroke, but corners are soft curves (radius about 3.5), send is a leaf-shaped plane, chat is a blob bubble with a drip tail, search has a curved handle, document has a wavy text line. Audit: no findings. Not yet drawn: a fluid 16 master, and nothing here is accepted by the owner.
+`specimen/make_specimen.py` now emits `*-fluid-20.svg`: same 20 grid, 1.5px round stroke, but corners are soft curves (radius about 3.5), send is a leaf-shaped plane, chat is a blob bubble with a drip tail, search has a curved handle, document has a wavy text line. Audit: no findings. The fluid 16 master is drawn too (`*-fluid16-16.svg`, audit clean; second text line and the drop curl dropped). Nothing here is accepted by the owner.
