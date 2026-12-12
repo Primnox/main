@@ -1,0 +1,24 @@
+/* Windows high-contrast and the Mac "increase contrast" themes. The browser
+   swaps every colour for the system's, so decoration that carries no meaning
+   only gets in the way, and anything that was shown by colour alone needs an
+   edge. The report lists high contrast as something Claude had to fix. */
+@media (forced-colors: active) {
+  .pnx-aurora,
+  .pnx-aurora::before,
+  .pnx-aurora::after {
+    background-image: none !important;
+  }
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+  [role='row'][aria-selected='true'],
+  [role='row'][aria-current='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  textarea,
+  [role='textbox'] {
+    border: 1px solid CanvasText;
+  }
+}
