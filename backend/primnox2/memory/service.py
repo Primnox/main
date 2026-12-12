@@ -166,12 +166,13 @@ def _vet(text: str) -> str:
             "allergic to shellfish\") and save that.")
 
     # Some things are never kept, whoever asks: card and bank numbers, government
-    # ID numbers, criminal history and immigration status (memory/never_save.py).
+    # ID numbers, passwords and keys, criminal history and immigration status
+    # (memory/never_save.py).
     # The reason is said in words the model can pass on to the person.
     unsafe = never_save.reason(text)
     if unsafe:
         raise MemoryRejected(
-            f"that contains {unsafe}, and memory never keeps that kind of thing. "
+            f"That contains {unsafe}, and memory never keeps that kind of thing. "
             "Nothing was saved. If the person only needs it for this chat, it is "
             "already in the conversation; they can type it again when it is needed.")
 

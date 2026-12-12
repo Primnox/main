@@ -3,7 +3,8 @@
 A memory is replayed into every later prompt and shown in the Memory tab, so a
 card number or a national ID number written into one would be copied around for
 ever. Four kinds are refused outright: government ID numbers, financial account
-numbers, criminal history and immigration status. Checked in `service._vet`, so
+numbers, criminal history and immigration status, plus passwords and keys.
+Checked in `service._vet`, so
 an explicit "remember this", an import and an edit all meet it.
 
 The checks are deliberately narrow. A number is refused only when its own
@@ -33,6 +34,25 @@ _CRIMINAL = re.compile(
 _IMMIGRATION = re.compile(
     r"\b(?:immigration status|visa status|citizenship status|undocumented|asylum (?:seeker|claim|case)|"
     r"green card (?:status|application)|work permit status|overstayed (?:a |their |his |her )?visa)\b",
+    re.IGNORECASE)
+
+# Passwords and keys: a memory is replayed into every prompt and shown on the
+# Memory screen, so a saved password is a password copied everywhere. Caught
+# by format (the prefixes real keys carry) or by a label followed by a value
+# that looks like one: quoted, or containing a digit or symbol. "I forgot my
+# password" and "the password is on the fridge" have no such value.
+_KEY_FORMAT = re.compile(
+    r"\b(?:sk-(?:ant-|proj-)?[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|"
+    r"xox[abpr]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|"
+    r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})|"
+    r"-----BEGIN [A-Z ]*PRIVATE KEY-----")
+_SECRET_LABEL = re.compile(
+    r"\b(?:pass(?:word|code|phrase)|pwd|pin(?: code)?|wi-?fi (?:key|password)|api[ _-]?key|"
+    r"access[ _-]?token|auth[ _-]?token|secret[ _-]?key|client[ _-]?secret|private[ _-]?key)\b"
+    # Only "for the wifi" / "to my account" may sit between label and value, so
+    # "password manager is 1Password" and "token limit is 8000" are not caught.
+    r"(?:\s+(?:for|to|of|on|at)\s+(?:the\s+|my\s+|our\s+)?[\w.'-]+)?"
+    r"\s*(?:\bis\b|:|=)\s*(?P<value>[\"'`][^\"'`\n]{3,}[\"'`]|\S{4,})",
     re.IGNORECASE)
 
 
@@ -101,6 +121,12 @@ def _iban_ok(raw: str) -> bool:
 
 def reason(text: str) -> str | None:
     """Why this text may not be stored, or None when it may."""
+    if _KEY_FORMAT.search(text):
+        return "a password or access key"
+    for m in _SECRET_LABEL.finditer(text):
+        value = m.group("value").rstrip(".,;)")
+        if value[:1] in "\"'`" or re.search(r"[\d\W_]", value):
+            return "a password or access key"
     for m in _CARD.finditer(text):
         digits = re.sub(r"\D", "", m.group())
         if 13 <= len(digits) <= 19 and _luhn(digits):
