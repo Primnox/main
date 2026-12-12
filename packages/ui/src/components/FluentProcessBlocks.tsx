@@ -13,33 +13,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { QueuedLoader, ThinkLoader, ToolOrbit } from './FluidLoaders';
-import {
-  ArrowCounterclockwiseRegular,
-  CheckmarkRegular,
-  CodeRegular,
-  CursorClickRegular,
-  DesktopRegular,
-  DocumentRegular,
-  EyeRegular,
-  HandRightRegular,
-  KeyboardRegular,
-  LightbulbRegular,
-  TaskListSquareLtrRegular,
-  ArrowSortDownLinesRegular,
-  TextTRegular,
-  WarningRegular,
-  WrenchRegular,
-  GlobeRegular,
-  SearchRegular,
-  FolderRegular,
-  BookmarkRegular,
-  HistoryRegular,
-  BookRegular,
-  OpenRegular,
-  PaintBrushRegular,
-  SlideTextRegular,
-  InfoRegular,
-} from '@fluentui/react-icons';
+import { ArrowCounterclockwiseRegular, CheckmarkRegular, CodeRegular, CursorClickRegular, DesktopRegular, EyeRegular, HandRightRegular, KeyboardRegular, LightbulbRegular, TaskListSquareLtrRegular, ArrowSortDownLinesRegular, TextTRegular, WarningRegular, WrenchRegular, GlobeRegular, FolderRegular, BookmarkRegular, HistoryRegular, BookRegular, OpenRegular, PaintBrushRegular, SlideTextRegular, InfoRegular } from '@fluentui/react-icons';
+import { PnxDocument, PnxSearch } from '../icons';
 import { SHOWN_ELSEWHERE, toolWords, type ToolIcon } from './toolWords';
 import type { ComputerAction, ComputerSession, Execution, ToolCall } from '../types';
 
@@ -170,8 +145,8 @@ export function PlanNote({ plan }: { plan: string }) {
 const TOOL_ICONS: Record<ToolIcon, React.ReactElement> = {
   web: <GlobeRegular />,
   page: <GlobeRegular />,
-  file: <DocumentRegular />,
-  search: <SearchRegular />,
+  file: <PnxDocument />,
+  search: <PnxSearch />,
   folder: <FolderRegular />,
   code: <CodeRegular />,
   memory: <BookmarkRegular />,
@@ -180,7 +155,7 @@ const TOOL_ICONS: Record<ToolIcon, React.ReactElement> = {
   app: <OpenRegular />,
   draw: <PaintBrushRegular />,
   slide: <SlideTextRegular />,
-  workspace: <DocumentRegular />,
+  workspace: <PnxDocument />,
   info: <InfoRegular />,
   tool: <WrenchRegular />,
 };
@@ -398,7 +373,7 @@ export function AssetChips({
     <div className={styles.chips}>
       {assets.map((a) => (
         <span key={a.id} className={styles.chip}>
-          <DocumentRegular />
+          <PnxDocument />
           <Link onClick={() => onOpen?.(a.id, a.name)}>{a.name}</Link>
         </span>
       ))}

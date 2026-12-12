@@ -15,7 +15,8 @@ import {
   MenuTrigger,
   Textarea,
 } from '@fluentui/react-components';
-import { BrainCircuitRegular, DeleteRegular, MoreHorizontalRegular, RenameRegular, TextBulletListSquareEditRegular } from '@fluentui/react-icons';
+import { DeleteRegular, MoreHorizontalRegular, RenameRegular, TextBulletListSquareEditRegular } from '@fluentui/react-icons';
+import { PnxMemory } from '@primnox/ui';
 import { errorText } from '../lib/crs';
 import { NameDialog } from './NameDialog';
 
@@ -74,7 +75,7 @@ export function ProjectMenu({
             </MenuItem>
             {onMemoryOff && (
               <MenuItem
-                icon={<BrainCircuitRegular />}
+                icon={<PnxMemory />}
                 onClick={() => void onMemoryOff(!project.memory_off)}
               >
                 {project.memory_off ? 'Memory in this project: off' : 'Memory in this project: on'}

@@ -17,7 +17,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
-import { ArrowCounterclockwiseRegular, ArrowDownloadRegular, DocumentTextRegular, OpenRegular } from '@fluentui/react-icons';
+import { ArrowCounterclockwiseRegular, ArrowDownloadRegular, OpenRegular } from '@fluentui/react-icons';
+import { PnxDocument } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { CompareVersionsDialog } from './CompareVersionsDialog';
 import { MarkdownMessage } from './MarkdownMessage';
@@ -164,7 +165,7 @@ export function CanvasBlock({
   return (
     <div className={mergeClasses(styles.root, fill && styles.rootFill)}>
       <div className={styles.bar}>
-        <DocumentTextRegular />
+        <PnxDocument />
         <Body1Strong className={styles.title}>{ws?.title ?? title}</Body1Strong>
         <Caption1 className={styles.meta}>
           {path ?? ws?.kind ?? ''} · v{shown}

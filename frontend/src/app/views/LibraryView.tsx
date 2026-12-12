@@ -21,7 +21,8 @@ import {
   type TableColumnDefinition,
   type TableColumnId,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, ArrowDownloadRegular, ArrowUploadRegular, DeleteRegular, DocumentRegular } from '@fluentui/react-icons';
+import { ArrowClockwiseRegular, ArrowDownloadRegular, ArrowUploadRegular, DeleteRegular } from '@fluentui/react-icons';
+import { PnxDocument } from '@primnox/ui';
 import { fileCategory, fileKindLabel, formatBytes, type FileCategory, BusyFill, SkeletonRows, busyButtonClass } from '@primnox/ui';
 import { api, type ArtifactRow, type AssetRow, errorText } from '../../lib/crs';
 import { ArtifactPanel } from '../ArtifactPanel';
@@ -345,7 +346,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
       ) : files.length === 0 ? (
         assets.length === 0 ? (
           <EmptyState
-            icon={<DocumentRegular />}
+            icon={<PnxDocument />}
             title="No files yet"
             action={
               <Button appearance="secondary" icon={<ArrowUploadRegular />} onClick={() => inputRef.current?.click()}>

@@ -24,7 +24,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
-import { ArrowClockwiseRegular, DocumentTextRegular, PlayRegular, StopRegular } from '@fluentui/react-icons';
+import { ArrowClockwiseRegular, PlayRegular, StopRegular } from '@fluentui/react-icons';
+import { PnxDocument } from '@primnox/ui';
 import {
   api,
   type BenchmarkAgent,
@@ -459,7 +460,7 @@ export function BenchmarkTab() {
             detail?.has_report && (
               <Button
                 size="small"
-                icon={<DocumentTextRegular />}
+                icon={<PnxDocument />}
                 as="a"
                 href={api.benchmarkReportUrl(openRun)}
                 target="_blank"

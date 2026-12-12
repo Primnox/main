@@ -13,7 +13,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { SearchRegular } from '@fluentui/react-icons';
+import { PnxSearch } from '@primnox/ui';
 import { filterShortcuts, isMac, keysFor } from './shortcuts';
 
 const useStyles = makeStyles({
@@ -66,7 +66,7 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
               autoFocus
               value={q}
               onChange={(_, d) => setQ(d.value)}
-              contentBefore={<SearchRegular />}
+              contentBefore={<PnxSearch />}
               placeholder="Find a shortcut"
               aria-label="Find a shortcut"
             />

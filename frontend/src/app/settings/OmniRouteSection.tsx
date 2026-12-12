@@ -17,7 +17,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
-import { ArrowClockwiseRegular, CheckmarkRegular, CopyRegular, OpenRegular } from '@fluentui/react-icons';
+import { ArrowClockwiseRegular, CheckmarkRegular, OpenRegular } from '@fluentui/react-icons';
+import { PnxCopy } from '@primnox/ui';
 import { api, type ModelProfiles, type OmniRouteStatus, errorText } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
 import { Section, StatusDot, useSettingsStyles } from './shared';
@@ -150,7 +151,7 @@ export function OmniRouteSection({ refreshKey, onChanged }: { refreshKey: number
               <Button
                 size="small"
                 appearance="subtle"
-                icon={copied ? <CheckmarkRegular className="pnx-pop" /> : <CopyRegular />}
+                icon={copied ? <CheckmarkRegular className="pnx-pop" /> : <PnxCopy />}
                 onClick={async () => {
                   await navigator.clipboard.writeText(status?.install ?? 'npm install -g omniroute && omniroute');
                   setCopied(true);

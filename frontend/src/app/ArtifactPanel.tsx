@@ -24,38 +24,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import {
-  ArrowClockwiseRegular,
-  CursorClickRegular,
-  ArrowDownloadRegular,
-  CopyAddRegular,
-  ArrowUndoRegular,
-  BugRegular,
-  CommentRegular,
-  PrintRegular,
-  ReadingModeMobileRegular,
-  TextCollapseRegular,
-  TextExpandRegular,
-  TextGrammarWandRegular,
-  WandRegular,
-  ArrowSwapRegular,
-  EmojiRegular,
-  TextBulletListSquareSearchRegular,
-  CodeTextEditRegular,
-  AppsListRegular,
-  ArrowCounterclockwiseRegular,
-  CheckmarkRegular,
-  ChevronDownRegular,
-  CopyRegular,
-  DismissRegular,
-  FullScreenMaximizeRegular,
-  FullScreenMinimizeRegular,
-  EditRegular,
-  GlobeRegular,
-  SendRegular,
-  SparkleRegular,
-  WrenchRegular,
-} from '@fluentui/react-icons';
+import { ArrowClockwiseRegular, CursorClickRegular, ArrowDownloadRegular, CopyAddRegular, ArrowUndoRegular, BugRegular, CommentRegular, PrintRegular, ReadingModeMobileRegular, TextCollapseRegular, TextExpandRegular, TextGrammarWandRegular, WandRegular, ArrowSwapRegular, EmojiRegular, TextBulletListSquareSearchRegular, CodeTextEditRegular, AppsListRegular, ArrowCounterclockwiseRegular, CheckmarkRegular, ChevronDownRegular, DismissRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular, EditRegular, GlobeRegular, SparkleRegular, WrenchRegular } from '@fluentui/react-icons';
+import { PnxCopy, PnxSend } from '@primnox/ui';
 import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
@@ -696,7 +666,7 @@ export function ArtifactPanel({
                   appearance="subtle"
                   size="small"
                   className={styles.splitMain}
-                  icon={copied ? <CheckmarkRegular className="pnx-pop" /> : <CopyRegular />}
+                  icon={copied ? <CheckmarkRegular className="pnx-pop" /> : <PnxCopy />}
                   onClick={copy}
                   aria-label={copied ? 'Copied' : 'Copy'}
                 />
@@ -709,7 +679,7 @@ export function ArtifactPanel({
                 </MenuTrigger>
                 <MenuPopover>
                   <MenuList>
-                    <MenuItem icon={<CopyRegular />} onClick={copy}>
+                    <MenuItem icon={<PnxCopy />} onClick={copy}>
                       Copy
                     </MenuItem>
                     <MenuItem
@@ -968,7 +938,7 @@ export function ArtifactPanel({
                 onChange={(_, d) => setTargetAsk(d.value)}
                 aria-label="What should change in the chosen part"
               />
-              <Button size="small" appearance="primary" type="submit" icon={<SendRegular />} disabled={!targetAsk.trim()} aria-label="Send change" />
+              <Button size="small" appearance="primary" type="submit" icon={<PnxSend />} disabled={!targetAsk.trim()} aria-label="Send change" />
               <Button size="small" appearance="subtle" icon={<DismissRegular />} onClick={() => setTarget(null)} aria-label="Cancel" />
             </form>
           )}
@@ -994,7 +964,7 @@ export function ArtifactPanel({
                     onChange={(_, d) => setRequest(d.value)}
                     aria-label="Describe the change to the selected text"
                   />
-                  <Button size="small" appearance="primary" type="submit" icon={<SendRegular />} disabled={!request.trim()} aria-label="Send edit" />
+                  <Button size="small" appearance="primary" type="submit" icon={<PnxSend />} disabled={!request.trim()} aria-label="Send edit" />
                 </form>
               ) : (
                 <>

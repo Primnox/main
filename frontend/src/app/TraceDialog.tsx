@@ -15,7 +15,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
-import { CopyRegular } from '@fluentui/react-icons';
+import { PnxCopy } from '@primnox/ui';
 import { api } from '../lib/crs';
 
 const useStyles = makeStyles({
@@ -105,7 +105,7 @@ export function TraceDialog({ turnId, onClose }: { turnId: string | null; onClos
           </DialogContent>
           <DialogActions>
             {trace && (
-              <Button icon={<CopyRegular />} onClick={() => navigator.clipboard.writeText(text)}>
+              <Button icon={<PnxCopy />} onClick={() => navigator.clipboard.writeText(text)}>
                 Copy
               </Button>
             )}

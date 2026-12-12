@@ -23,14 +23,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import {
-  AddRegular,
-  ChatRegular,
-  DeleteRegular,
-  FolderRegular,
-  MoreHorizontalRegular,
-  RenameRegular,
-} from '@fluentui/react-icons';
+import { AddRegular, DeleteRegular, FolderRegular, MoreHorizontalRegular, RenameRegular } from '@fluentui/react-icons';
+import { PnxChat } from '@primnox/ui';
 import type { ChatApi } from '../data/useChat';
 import { NameDialog } from '../NameDialog';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
@@ -207,7 +201,7 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
           ) : (
             selectedConversations.map((c) => (
               <button key={c.id} type="button" className={styles.convo} onClick={() => onOpenConversation(c.id)}>
-                <ChatRegular fontSize={16} />
+                <PnxChat fontSize={16} />
                 <span className={styles.convoTitle}>{c.title}</span>
                 <Caption1 className={styles.meta}>{ago(c.updated_at)}</Caption1>
               </button>

@@ -14,7 +14,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { SkeletonRows } from '@primnox/ui';
-import { AddRegular, ArrowLeftRegular, CodeRegular, DocumentTextRegular, EditRegular } from '@fluentui/react-icons';
+import { AddRegular, ArrowLeftRegular, CodeRegular, EditRegular } from '@fluentui/react-icons';
+import { PnxDocument } from '@primnox/ui';
 import { api, type WorkspaceRow, errorText } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
 import { EmptyState } from '../PageChrome';
@@ -245,7 +246,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
               }}
             >
               {PROSE_KINDS.has(d.kind) ? (
-                <DocumentTextRegular fontSize={16} className={styles.rowIcon} />
+                <PnxDocument fontSize={16} className={styles.rowIcon} />
               ) : (
                 <CodeRegular fontSize={16} className={styles.rowIcon} />
               )}
@@ -349,7 +350,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
                is the primary; a second drop here repeated it. */
             <div className={styles.emptyPane}>
               <EmptyState
-                icon={<DocumentTextRegular />}
+                icon={<PnxDocument />}
                 title="Nothing written yet"
                 action={
                   <Button appearance="secondary" icon={<AddRegular />} onClick={newNote}>

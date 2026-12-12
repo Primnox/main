@@ -25,7 +25,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { SkeletonRows } from '@primnox/ui';
-import { AddRegular, ArrowDownloadRegular, BrainCircuitRegular, CheckmarkRegular, DeleteRegular, DismissRegular, EditRegular } from '@fluentui/react-icons';
+import { AddRegular, ArrowDownloadRegular, CheckmarkRegular, DeleteRegular, DismissRegular, EditRegular } from '@fluentui/react-icons';
+import { PnxMemory } from '@primnox/ui';
 import { memoriesAsMarkdown } from '../../lib/exportChat';
 import { saveArtifact } from '../artifactMeta';
 import { api, type MemoryList, type MemoryRow, errorText } from '../../lib/crs';
@@ -329,7 +330,7 @@ export function MemoryView() {
         query.trim() ? (
           <EmptyState compact title="Nothing matches">{`Nothing remembered matches "${query.trim()}".`}</EmptyState>
         ) : (
-          <EmptyState icon={<BrainCircuitRegular />} title="Nothing remembered yet">
+          <EmptyState icon={<PnxMemory />} title="Nothing remembered yet">
             Tell Primnox something above, or just chat. What it learns about you shows up here, and you can edit or forget any of it.
           </EmptyState>
         )

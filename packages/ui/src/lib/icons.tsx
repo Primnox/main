@@ -3,16 +3,8 @@
  * icon in the app comes from one library with one stroke weight. `strokeWidth`
  * is accepted and ignored: Fluent icons have a fixed weight. */
 import type { ComponentType, SVGProps } from 'react';
-import {
-  ArchiveRegular, ArrowClockwiseRegular, ArrowCounterclockwiseRegular, ArrowDownloadRegular, ArrowSyncRegular,
-  ArrowUndoRegular, BoxRegular, BrainCircuitRegular, ChatRegular, CheckmarkRegular, ChevronDownRegular,
-  ChevronLeftRegular, ChevronRightRegular, CircleRegular, ClockRegular, CodeRegular, CopyRegular, DeleteRegular,
-  DeveloperBoardRegular, DismissRegular, DocumentTextRegular, EditRegular, EyeOffRegular, EyeRegular, FlashRegular,
-  FolderRegular, HistoryRegular, KeyRegular, KeyboardRegular, LightbulbRegular, FullScreenMaximizeRegular,
-  MoreHorizontalRegular, OpenRegular, OptionsRegular, PanelLeftContractRegular, PanelRightRegular, PinRegular,
-  ProhibitedRegular, QuestionCircleRegular, ShareRegular, ShieldCheckmarkRegular, ShieldErrorRegular, NoteRegular,
-  TextFontRegular, WarningRegular, WindowConsoleRegular, DesktopRegular, CursorClickRegular, DocumentBulletListRegular,
-} from '@fluentui/react-icons';
+import { ArchiveRegular, ArrowClockwiseRegular, ArrowCounterclockwiseRegular, ArrowDownloadRegular, ArrowSyncRegular, ArrowUndoRegular, BoxRegular, CheckmarkRegular, ChevronDownRegular, ChevronLeftRegular, ChevronRightRegular, CircleRegular, ClockRegular, CodeRegular, DeleteRegular, DeveloperBoardRegular, DismissRegular, EditRegular, EyeOffRegular, EyeRegular, FlashRegular, FolderRegular, HistoryRegular, KeyRegular, KeyboardRegular, LightbulbRegular, FullScreenMaximizeRegular, MoreHorizontalRegular, OpenRegular, OptionsRegular, PanelLeftContractRegular, PanelRightRegular, PinRegular, ProhibitedRegular, QuestionCircleRegular, ShareRegular, ShieldCheckmarkRegular, ShieldErrorRegular, NoteRegular, TextFontRegular, WarningRegular, WindowConsoleRegular, DesktopRegular, CursorClickRegular, DocumentBulletListRegular } from '@fluentui/react-icons';
+import { PnxChat, PnxCopy, PnxDocument, PnxMemory } from '../icons';
 
 export type IconProps = Omit<SVGProps<SVGSVGElement>, 'ref'> & { size?: number | string; strokeWidth?: number | string };
 export type Icon = ComponentType<IconProps>;
@@ -26,7 +18,7 @@ const icon = (Glyph: FluentIcon): Icon =>
 export const AlertTriangle = icon(WarningRegular);
 export const Archive = icon(ArchiveRegular);
 export const Ban = icon(ProhibitedRegular);
-export const BrainCircuit = icon(BrainCircuitRegular);
+export const BrainCircuit = icon(PnxMemory);
 export const Check = icon(CheckmarkRegular);
 export const ChevronDown = icon(ChevronDownRegular);
 export const ChevronLeft = icon(ChevronLeftRegular);
@@ -34,13 +26,13 @@ export const ChevronRight = icon(ChevronRightRegular);
 export const Circle = icon(CircleRegular);
 export const Clock = icon(ClockRegular);
 export const Code2 = icon(CodeRegular);
-export const Copy = icon(CopyRegular);
+export const Copy = icon(PnxCopy);
 export const Cpu = icon(DeveloperBoardRegular);
 export const Download = icon(ArrowDownloadRegular);
 export const ExternalLink = icon(OpenRegular);
 export const Eye = icon(EyeRegular);
 export const EyeOff = icon(EyeOffRegular);
-export const FileText = icon(DocumentTextRegular);
+export const FileText = icon(PnxDocument);
 export const Folder = icon(FolderRegular);
 export const HelpCircle = icon(QuestionCircleRegular);
 export const History = icon(HistoryRegular);
@@ -49,7 +41,7 @@ export const Keyboard = icon(KeyboardRegular);
 export const Lightbulb = icon(LightbulbRegular);
 export const Loader2 = icon(ArrowSyncRegular);
 export const Maximize2 = icon(FullScreenMaximizeRegular);
-export const MessageSquare = icon(ChatRegular);
+export const MessageSquare = icon(PnxChat);
 export const Monitor = icon(DesktopRegular);
 export const MoreHorizontal = icon(MoreHorizontalRegular);
 export const MousePointerClick = icon(CursorClickRegular);

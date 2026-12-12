@@ -28,9 +28,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ChevronDownRegular, ChevronLeftRegular, ChevronRightRegular, TextDescriptionRegular, ThumbLikeRegular, ThumbLikeFilled, ThumbDislikeRegular, ThumbDislikeFilled, ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, EditRegular, TextQuoteRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular,
-  Speaker2Regular,
-} from '@fluentui/react-icons';
+import { ChevronDownRegular, ChevronLeftRegular, ChevronRightRegular, TextDescriptionRegular, ThumbLikeRegular, ThumbLikeFilled, ThumbDislikeRegular, ThumbDislikeFilled, ArrowClockwiseRegular, ArrowDownRegular, CheckmarkRegular, EditRegular, TextQuoteRegular, DocumentSearchRegular, RecordRegular, WarningRegular, Speaker2Regular } from '@fluentui/react-icons';
+import { PnxCopy } from '@primnox/ui';
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
@@ -1925,7 +1924,7 @@ export function ChatView({
                           <Button
                             size="small"
                             appearance="subtle"
-                            icon={copied === t.id ? <CheckmarkRegular className="pnx-pop" /> : <CopyRegular />}
+                            icon={copied === t.id ? <CheckmarkRegular className="pnx-pop" /> : <PnxCopy />}
                             onClick={() => copyReply(t.id, t.assistantText)}
                           />
                         </Tooltip>
@@ -1937,7 +1936,7 @@ export function ChatView({
                           </MenuTrigger>
                           <MenuPopover>
                             <MenuList>
-                              <MenuItem icon={<CopyRegular />} onClick={() => copyReply(t.id, t.assistantText)}>
+                              <MenuItem icon={<PnxCopy />} onClick={() => copyReply(t.id, t.assistantText)}>
                                 Copy as Markdown
                               </MenuItem>
                               <MenuItem icon={<TextDescriptionRegular />} onClick={() => copyReply(t.id, t.assistantText, true)}>

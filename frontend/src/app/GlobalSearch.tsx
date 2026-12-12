@@ -10,7 +10,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { BrainCircuitRegular, ChatRegular, DocumentTextRegular, FolderRegular, SearchRegular, SettingsRegular, FlashRegular } from '@fluentui/react-icons';
+import { FolderRegular, SettingsRegular, FlashRegular } from '@fluentui/react-icons';
+import { PnxChat, PnxDocument, PnxMemory, PnxSearch } from '@primnox/ui';
 import { fileKindLabel, GooSpinner } from '@primnox/ui';
 import { api, type AssetRow, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
@@ -297,7 +298,7 @@ export function GlobalSearch({
               label: 'Recent chats',
               items: recent.map((c) => ({
                 key: c.id,
-                icon: <ChatRegular fontSize={16} />,
+                icon: <PnxChat fontSize={16} />,
                 text: shownTitle(c.title),
                 run: () => {
                   onOpenConversation(c.id);
@@ -335,7 +336,7 @@ export function GlobalSearch({
           .slice(0, PER_GROUP)
           .map((c) => ({
             key: c.id,
-            icon: <ChatRegular fontSize={16} />,
+            icon: <PnxChat fontSize={16} />,
             text: shownTitle(c.title),
             snippet: c.snippet || undefined,
             run: () => {
@@ -384,7 +385,7 @@ export function GlobalSearch({
           .slice(0, PER_GROUP)
           .map((w) => ({
             key: w.id,
-            icon: <DocumentTextRegular fontSize={16} />,
+            icon: <PnxDocument fontSize={16} />,
             text: w.title,
             snippet: w.snippet || undefined,
             meta: w.meta,
@@ -398,7 +399,7 @@ export function GlobalSearch({
         label: 'Memory',
         items: memories.slice(0, PER_GROUP).map((m) => ({
           key: m.id,
-          icon: <BrainCircuitRegular fontSize={16} />,
+          icon: <PnxMemory fontSize={16} />,
           text: m.text,
           meta: m.category,
           run: () => {
@@ -455,7 +456,7 @@ export function GlobalSearch({
             <DialogTitle className={styles.srOnly}>Search</DialogTitle>
             <DialogContent className={styles.body}>
               <label className={styles.inputRow}>
-                <SearchRegular fontSize={20} aria-hidden="true" />
+                <PnxSearch fontSize={20} aria-hidden="true" />
                 <input
                   autoFocus
                   type="search"
