@@ -1,9 +1,88 @@
+# Primnox
+
+A local-first AI desktop app: a Tauri shell, a React + Fluent UI v9 frontend, and a
+Python (FastAPI) backend on `127.0.0.1:4109`. Windows is the main target; Linux and
+macOS build but lack some pieces (desktop control, terminal, the Windows sandbox).
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `frontend/` | The app UI (Vite, React 18, Fluent UI v9, Griffel `makeStyles`). `src/app/` screens, `src/lib/crs.ts` the API client and event reducer. |
+| `frontend/src-tauri/` | The desktop shell (Rust): windows, updater, native browser. |
+| `packages/ui/` | Shared components (`@primnox/ui`), imported from source. Includes the icon family in `src/icons/`. |
+| `backend/primnox2/` | The service: `app.py` routes, `kernel/scheduler.py` turns and failures, `context/` the prompt, `models/` providers and routing, `memory/`, `tools/`, `sandbox/`, `artifacts/`, `coding/` (Code sessions), `integrations/`, `account/` (sign-in, encrypted backup). |
+| `backend/tests/` | pytest. `frontend/tests/`, `packages/ui/tests/`: vitest. |
+| `design-system/` | Design rules. `design-system/icons/FAMILY.md` is the icon contract. |
+| `docs/` | Specs and trackers. `docs/claude-parity.md` maps the Claude-app research to Primnox. |
+| `web/` | Primnox Web: a separate product (server, client, Supabase). Not dead code. |
+| `website/` | The public marketing site (static). |
+
+`DESIGN.md` describes the visual language (fluid, one periwinkle accent `#8E95E1`,
+dark first, light supported). `CHANGELOG.md` keeps an Unreleased section.
+
+## Commands
+
+```bash
+# frontend (from frontend/)
+npm install
+npm run dev            # Vite on :5273 (needs the backend for data)
+npm run tauri:dev      # the desktop app
+npx tsc --noEmit       # typecheck: run after every frontend change
+npx vitest run         # tests (also in packages/ui/)
+
+# backend (from backend/)
+pip install -r requirements.txt
+python run.py          # serves on 127.0.0.1:4109
+python -m pytest -q    # fast suite; `-m computer` runs the Windows desktop tests
+```
+
+On Linux a handful of backend tests fail by design: they need PowerShell, Windows
+install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
+
+## Conventions
+
+- **Words people read.** Errors and notices are sentences that say what happened and
+  what to do next ("That chat no longer exists. It may have been deleted."). Never send
+  a raw exception, a quoted internal id or a bare name as an HTTP `detail`: the frontend
+  shows `detail` as-is. Model-facing tool results may keep ids.
+- **Comments explain why**, often with the measurement or bug behind a choice. Keep
+  that style; don't strip existing ones.
+- **Icons** come from the Primnox family (`PnxSearch`, `PnxCopy16`, `PnxCheckCircleFilled`…),
+  never `@fluentui/react-icons` icons or lucide. `packages/ui/src/icons/index.tsx` is
+  generated: change drawings in `design-system/icons/specimen/make_specimen.py`, then run
+  `make_specimen.py` and `make_icons_tsx.py`.
+- **Styling** through Fluent tokens and `makeStyles`; corner radii on the 4/8/12/16/24/pill scale.
+- **Settings search**: a new setting gets an entry in `frontend/src/app/settings/settingsIndex.ts`,
+  and its file must be listed for its tab in `frontend/tests/settings-search.test.tsx`.
+- **Slow work off the event loop**: heavy work in an `async def` route goes through
+  `run_in_threadpool` (or make the route a plain `def`).
+- Add or update a test with each change; run typecheck and the touched tests before committing.
+
+## Invariants: do not weaken
+
+- **Artifacts** run in a sandboxed iframe (`allow-scripts allow-forms`, never
+  `allow-same-origin`) with a CSP that blocks all network (`packages/ui/src/components/ArtifactFrame.tsx`).
+  Libraries, saved data, downloads and Escape go through the shims there, not by loosening it.
+- **Local never falls back to cloud.** `models/routing.py` keeps a local session's
+  fallbacks on-device; `gateway.is_local_url` judges the parsed host. Off-device requests
+  pass the Privacy Mirror.
+- **Keys stay with their host.** The redirect handler in `models/gateway.py` drops key
+  headers on a cross-host redirect; profile import never moves a saved profile to another host.
+- **Web fetches** (`integrations/net.py`) reach only public addresses and connect to the
+  address that was checked (DNS rebinding).
+- **Memory never keeps** card, bank or ID numbers, passwords or keys, criminal history or
+  immigration status (`memory/never_save.py`). A replacement outside the user's own folder
+  must name the person it changes (`memory/agent.py`).
+- **Permissions**: tools marked `always_ask` (control a window, launch an app, run a Code
+  command) ask whatever the auto-approve setting says. Model code runs only in the sandbox,
+  or is refused unless `PRIMNOX2_ALLOW_UNSANDBOXED=1`.
+- **Incognito** chats write nothing: no artifacts, uploads, memories or drafts.
+- **Backup** uploads only ciphertext, and only to a private repository.
+
 ## graphify
 
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
-
-Rules:
-- For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
-- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
-- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+If `graphify-out/graph.json` exists, use it for codebase questions before raw search:
+`graphify query "<question>"`, `graphify path "<A>" "<B>"`, `graphify explain "<concept>"`.
+Use `graphify-out/wiki/index.md` for broad navigation and `GRAPH_REPORT.md` only for
+architecture reviews. After changing code, run `graphify update .` (AST-only, no API cost).
