@@ -1224,6 +1224,16 @@ async def download_asset(asset_id: str, inline: bool = False):
         raise HTTPException(status_code=410, detail="The saved copy of this file is missing from disk. Attach it again.")
 
     media_type = asset.get("mime") or "application/octet-stream"
+    # An uploaded page or SVG opened at this URL would otherwise run its scripts
+    # as this backend's own origin, where they can read every chat and memory
+    # through the API. Served sandboxed (an opaque origin, no scripts) it is
+    # still shown; nothing in the app needs those scripts. nosniff for all, so
+    # a text file is never guessed into HTML.
+    safety = {"X-Content-Type-Options": "nosniff"}
+    kind = media_type.split(";", 1)[0].strip().lower()
+    if kind in ("text/html", "application/xhtml+xml", "image/svg+xml", "text/xml", "application/xml") \
+            or kind.endswith("+xml") or kind == "text/javascript" or kind == "application/javascript":
+        safety["Content-Security-Policy"] = "sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'"
     if inline:
         # original_name is whatever the uploaded file was called — fully
         # attacker-controlled. Stripping `"` alone isn't enough: a filename
@@ -1239,9 +1249,9 @@ async def download_asset(asset_id: str, inline: bool = False):
         # turns that into "renders with a slightly mangled name" instead.
         name = re.sub(r'[\x00-\x1f\x7f]', "", (asset["original_name"] or "file")).replace('"', "")
         return FileResponse(path, media_type=media_type, headers={
-            "Content-Disposition": f'inline; filename="{name}"'})
+            "Content-Disposition": f'inline; filename="{name}"', **safety})
     return FileResponse(path, media_type=media_type,
-                        filename=asset["original_name"])
+                        filename=asset["original_name"], headers=safety)
 
 
 # ── Workspaces ───────────────────────────────────────────────────────────────
@@ -1522,7 +1532,8 @@ async def benchmark_report(run_id: str):
         path = benchmark.report_path(run_id)
     except KeyError:
         raise HTTPException(status_code=404, detail="That run has no report yet. Wait for it to finish.")
-    return HTMLResponse(path.read_text(encoding="utf-8"))
+    # Model output is quoted in the report; sandboxed like the graph viewers.
+    return HTMLResponse(path.read_text(encoding="utf-8"), headers=_VIEWER_HEADERS)
 
 
 @app.post("/benchmark/guard")
@@ -2231,6 +2242,14 @@ async def knowledge_graph(scope: str) -> dict:
     return knowledge_service.graph_json(scope)
 
 
+# The graph pages run their own scripts (the viewer) over text taken from the
+# user's documents and memories. Sandboxed with scripts allowed, they run in an
+# opaque origin: drawn as before, but unable to read the API if a label ever
+# carried markup the exporter did not escape.
+_VIEWER_HEADERS = {"Content-Security-Policy": "sandbox allow-scripts allow-popups allow-downloads",
+                   "X-Content-Type-Options": "nosniff"}
+
+
 @app.post("/knowledge/flowchart", response_class=HTMLResponse)
 async def flowchart_view(request: Request) -> HTMLResponse:
     """Render a mermaid flowchart through Graphify's viewer.
@@ -2244,7 +2263,7 @@ async def flowchart_view(request: Request) -> HTMLResponse:
     if html is None:
         raise HTTPException(status_code=422,
                             detail="This diagram isn't a flowchart the viewer can draw.")
-    return HTMLResponse(html)
+    return HTMLResponse(html, headers=_VIEWER_HEADERS)
 
 
 @app.get("/knowledge/view", response_class=HTMLResponse)
@@ -2273,12 +2292,12 @@ async def knowledge_view(scope: str, limit: int | None = None) -> HTMLResponse:
                 status_code=404,
                 detail="Nothing saved yet. Memories, decisions and documents "
                        "appear here as you use Primnox.")
-        return HTMLResponse(html)
+        return HTMLResponse(html, headers=_VIEWER_HEADERS)
 
     html = await run_in_threadpool(knowledge_service.render_html, scope, node_limit=node_limit)
     if html is None:
         raise HTTPException(status_code=404, detail="Nothing has been indexed here yet.")
-    return HTMLResponse(html)
+    return HTMLResponse(html, headers=_VIEWER_HEADERS)
 
 
 async def _json(request: Request) -> dict:
