@@ -18,6 +18,7 @@ import {
   Checkmark20Regular,
   Code20Regular,
   Copy20Regular,
+  Image20Regular,
   ArrowDownload20Regular,
   Flowchart20Regular,
   FullScreenMaximize20Regular,
@@ -26,6 +27,7 @@ import {
 import { useThemeMode, GooSpinner } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { saveArtifact } from './artifactMeta';
+import { svgToPng } from '../lib/svgImage';
 
 const useStyles = makeStyles({
   card: {
@@ -180,6 +182,32 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
     };
   }, [source, streaming, effectiveMode, reactId]);
 
+  const [imageNote, setImageNote] = useState<string | null>(null);
+  /* Copy as image; where the window will not let a page write images to the
+     clipboard, the same PNG is saved as a file instead. */
+  const copyImage = async () => {
+    if (!state || state.status !== 'drawn') return;
+    try {
+      const png = await svgToPng(state.svg, effectiveMode === 'dark' ? '#191919' : '#ffffff');
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+        setImageNote('Copied as image');
+      } catch {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(png);
+        a.download = 'Diagram.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        setImageNote('Saved as Diagram.png');
+      }
+    } catch (e) {
+      setImageNote(e instanceof Error ? e.message : 'Could not make an image.');
+    }
+    window.setTimeout(() => setImageNote(null), 2200);
+  };
+
   const copy = async () => {
     await navigator.clipboard.writeText(source);
     setCopied(true);
@@ -221,6 +249,17 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
           <Tooltip content={copied ? 'Copied' : 'Copy the Mermaid source'} relationship="label">
             <Button size="small" appearance="subtle" icon={copied ? <Checkmark20Regular className="pnx-pop" /> : <Copy20Regular />} onClick={copy} />
           </Tooltip>
+          {drawn && (
+            <Tooltip content={imageNote ?? 'Copy as image'} relationship="label">
+              <Button
+                size="small"
+                appearance="subtle"
+                icon={imageNote === 'Copied as image' ? <Checkmark20Regular className="pnx-pop" /> : <Image20Regular />}
+                aria-label="Copy diagram as image"
+                onClick={copyImage}
+              />
+            </Tooltip>
+          )}
           {drawn && (
             <Tooltip content="Download as SVG" relationship="label">
               <Button
