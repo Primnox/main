@@ -112,3 +112,28 @@ html {
 [data-reply] a:hover {
   text-decoration-thickness: 2px;
 }
+
+/* Typography details.
+   Headings break into even lines rather than leaving a one-word last line;
+   reply paragraphs avoid a lone last word; an opening quote mark hangs in the
+   margin so the text edge stays straight (honoured where the engine supports
+   them, ignored elsewhere). */
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+[data-reply] :is(p, li, blockquote) {
+  text-wrap: pretty;
+}
+[data-reply] :is(p, li, blockquote) {
+  hanging-punctuation: first;
+}
+
+/* Touch: no 300ms tap delay or double-tap zoom on controls, no grey flash
+   under a finger, and a pull past the top of the page does not bounce it. */
+button, [role='button'], [role='tab'], [role='menuitem'], a, summary, label, input, select {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body {
+  overscroll-behavior: none;
+}
