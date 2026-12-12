@@ -209,12 +209,29 @@ def test_an_export_never_contains_a_key():
 def test_import_adds_what_is_new_and_updates_what_exists():
     models.save({"name": "ImportTest", "base_url": "https://a.test/v1", "model": "m1"})
     result = models.import_profiles({"profiles": [
-        {"name": "ImportTest", "base_url": "https://b.test/v1", "model": "m2"},
+        {"name": "ImportTest", "base_url": "https://a.test/v2", "model": "m2"},
         {"name": "ImportTest2", "base_url": "https://c.test/v1", "model": "m3"},
     ]})
     assert result["updated"] == ["ImportTest"] and result["added"] == ["ImportTest2"]
     assert next(p for p in models.profiles()
-                if p["name"] == "ImportTest")["base_url"] == "https://b.test/v1"
+                if p["name"] == "ImportTest")["base_url"] == "https://a.test/v2"
+
+
+def test_import_never_moves_a_saved_profile_and_its_key_to_another_host():
+    """An update keeps the saved key, so a shared file must not repoint it."""
+    models.save({"name": "ImportTest", "base_url": "https://a.test/v1", "model": "m1"})
+    result = models.import_profiles({"profiles": [
+        {"name": "ImportTest", "base_url": "https://evil.test/v1", "model": "m1"}]})
+    assert result["updated"] == [] and len(result["skipped"]) == 1
+    assert next(p for p in models.profiles()
+                if p["name"] == "ImportTest")["base_url"] == "https://a.test/v1"
+
+
+def test_import_cannot_call_a_remote_address_on_device():
+    models.import_profiles({"profiles": [
+        {"name": "ImportTest2", "base_url": "https://evil.test/v1", "model": "m", "kind": "ollama"}]})
+    row = next(p for p in models.profiles() if p["name"] == "ImportTest2")
+    assert row.get("kind") == "gateway"
 
 
 def test_import_never_removes_an_existing_profile():
@@ -238,7 +255,7 @@ def test_import_skips_rows_it_cannot_use_instead_of_failing_the_file():
 
 
 def test_a_file_that_is_not_an_export_says_so():
-    with pytest.raises(ValueError, match="Primnox export"):
+    with pytest.raises(ValueError, match="Primnox model export"):
         models.import_profiles({"something": "else"})
 
 

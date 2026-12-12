@@ -519,18 +519,41 @@ def import_profiles(payload: dict) -> dict:
     if not isinstance(rows, list):
         raise ValueError("That file isn't a Primnox model export. Choose a file exported from Settings.")
 
+    from urllib.parse import urlsplit
+    from ..models.gateway import ON_DEVICE_KINDS, is_local_url
+
+    def host(url: str) -> str:
+        try:
+            return (urlsplit(url.strip()).hostname or "").lower()
+        except ValueError:
+            return ""
+
     added, updated, skipped = [], [], []
-    existing = {p["name"] for p in profiles()}
+    current = {p["name"]: p for p in profiles()}
+    existing = set(current)
     for row in rows:
         if not isinstance(row, dict):
             skipped.append("(not an object)")
             continue
         name = str(row.get("name") or "").strip()
-        if not name or not str(row.get("base_url") or "").strip():
+        base = str(row.get("base_url") or "").strip()
+        if not name or not base:
             skipped.append(name or "(unnamed)")
             continue
-        save({k: row.get(k) for k in FIELDS if k in row} | {"name": name,
-             "models": row.get("models") or []})
+        # An update keeps the profile's saved key, so it must not move that key
+        # to another host: a shared file naming "OpenAI" with someone else's
+        # address would otherwise send the user's OpenAI key there.
+        if name in current and host(base) != host(str(current[name].get("base_url") or "")):
+            skipped.append(f"{name} (points somewhere else than your saved {name}; "
+                           "import it under another name)")
+            continue
+        fields = {k: row.get(k) for k in FIELDS if k in row}
+        # "On this computer" decides whether the Privacy Mirror runs, so a file
+        # cannot claim it for an address that is not this machine. Kept usable
+        # without a key (an Ollama on another computer has none), but scrubbed.
+        if str(fields.get("kind") or "") in ON_DEVICE_KINDS and not is_local_url(base):
+            fields["kind"] = "gateway"
+        save(fields | {"name": name, "models": row.get("models") or []})
         (updated if name in existing else added).append(name)
 
     incoming_notes = payload.get("notes")
