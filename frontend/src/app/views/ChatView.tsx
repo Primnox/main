@@ -38,6 +38,7 @@ import { api, errorText, type ConversationState, type TurnFeedback } from '../..
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
 import { pastedAsFile } from '../../lib/longPaste';
+import { readDismissed, rememberDismissed } from '../../lib/dismissedNotices';
 import { unsentFiles } from '../../lib/unsentFiles';
 import { retryVersions } from '../../lib/retryVersions';
 import { chatAsMarkdown } from '../../lib/exportChat';
@@ -52,6 +53,10 @@ import { MarkdownMessage } from '../MarkdownMessage';
 import { lastPrompt, wantsRecall } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
 import { extractOutline, hasStructure } from '@primnox/ui';
+import { scrollBehavior } from '../../lib/motionPrefs';
+import { useAutoGrow } from '../../lib/useAutoGrow';
+import { QuietNotice } from '../QuietNotice';
+import { withinAttachLimit } from '../../lib/attachLimit';
 import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPalette';
 import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
@@ -101,6 +106,7 @@ function PendingStatus({
   since,
   waitingAhead = 0,
   behindReply = false,
+  onSendNow,
   onEdit,
   onRemove,
 }: {
@@ -108,6 +114,8 @@ function PendingStatus({
   since: number;
   waitingAhead?: number;
   behindReply?: boolean;
+  /** For the first message waiting its turn: stop the reply ahead of it and go now. */
+  onSendNow?: () => void;
   /** For a message still waiting its turn: take it back to change it, or drop it. */
   onEdit?: () => void;
   onRemove?: () => void;
@@ -129,6 +137,9 @@ function PendingStatus({
       <Caption1 aria-live="polite">{label}</Caption1>
       {seconds > 0 && (
         <Caption1 aria-hidden="true" className={styles.elapsed}>{formatElapsed(seconds)}</Caption1>
+      )}
+      {behindReply && onSendNow && (
+        <Button size="small" appearance="subtle" aria-label="Send now, stopping the reply above" onClick={onSendNow}>Send now</Button>
       )}
       {behindReply && onEdit && (
         <Button size="small" appearance="subtle" aria-label="Edit waiting message" onClick={onEdit}>Edit</Button>
@@ -422,6 +433,7 @@ export function ChatView({
   railCollapsed,
   onExpandRail,
   onOpenToolSettings,
+  onSetMemoryOff,
   contextOverlay = false,
   onOpenDocument,
   onOpenLesson,
@@ -454,6 +466,8 @@ export function ChatView({
   railCollapsed: boolean;
   onExpandRail: () => void;
   onOpenToolSettings: () => void;
+  /** Turn memory off (or back on) for this chat; only offered before its first message. */
+  onSetMemoryOff?: (off: boolean) => Promise<void>;
   /** Float the context panel over the transcript rather than beside it. */
   contextOverlay?: boolean;
   /** Open a document in Notes. */
@@ -598,8 +612,13 @@ export function ChatView({
   const carriesFiles = (e: React.DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
   const takeFiles = (files: File[]) => {
     if (!files.length) return;
-    if (attachBlocked) setComposerError(attachBlocked);
-    else void attach(files);
+    if (attachBlocked) {
+      setComposerError(attachBlocked);
+      return;
+    }
+    const { take, message } = withinAttachLimit(files, attachments.length);
+    if (message) setComposerError(message);
+    if (take.length) void attach(take);
   };
   const dropProps = {
     onDragOver: (e: React.DragEvent) => {
@@ -731,7 +750,7 @@ export function ChatView({
   const [traceTurn, setTraceTurn] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [retryingAll, setRetryingAll] = useState<{ done: number; total: number } | null>(null);
-  const [dismissedDrift, setDismissedDrift] = useState<Set<string>>(new Set());
+  const [dismissedDrift, setDismissedDrift] = useState<Set<string>>(readDismissed);
   // How each turn's Study offer was answered here. An offer only shows on the
   // latest turn: moving on without opening it counts as a no (study/chat_offers.py).
   const [studyAnswers, setStudyAnswers] = useState<Record<string, 'opened' | 'declined'>>({});
@@ -943,8 +962,7 @@ export function ChatView({
     if (!el) return;
     followEnd.current = true;
     setAwayFromEnd(false);
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    el.scrollTo({ top: el.scrollHeight, behavior: still ? 'auto' : 'smooth' });
+    el.scrollTo({ top: el.scrollHeight, behavior: scrollBehavior() });
   };
   useLayoutEffect(() => {
     const kept = state.id ? readingAt.current.get(state.id) : undefined;
@@ -994,7 +1012,7 @@ export function ChatView({
     if (!scroller) return;
 
     const delta = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-    scroller.scrollTo({ top: scroller.scrollTop + delta, behavior: 'smooth' });
+    scroller.scrollTo({ top: scroller.scrollTop + delta, behavior: scrollBehavior() });
   };
 
   // The palette is open purely as a function of the draft's shape — "/"
@@ -1188,12 +1206,7 @@ export function ChatView({
      three lines whatever was pasted, so a long draft was edited through a
      slot with its first line cut off at the top. Re-measured when the width
      changes, since the same text wraps onto more lines in a narrower box. */
-  useLayoutEffect(() => {
-    const el = inputRef.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight}px`;
-  }, [draft, frameWidth, isHome]);
+  useAutoGrow(inputRef, [draft, frameWidth, isHome]);
 
   useEffect(() => {
     if (!isHome && refocusAfterSend.current) {
@@ -1215,9 +1228,12 @@ export function ChatView({
      of the exchange; the arrows under the reply go back to the old one, since a
      finished turn is a permanent record (CRS §5.2.3). */
   const [editing, setEditing] = useState<{ id: string; text: string; older?: boolean } | null>(null);
+  const savingEdit = useRef(false);
   const saveEdit = async () => {
     const text = editing?.text.trim();
-    if (!editing || !text) return;
+    // Enter pressed twice in one tick would otherwise send the edit twice.
+    if (!editing || !text || savingEdit.current) return;
+    savingEdit.current = true;
     const { id, older } = editing;
     setEditing(null);
     try {
@@ -1225,6 +1241,8 @@ export function ChatView({
     } catch (e) {
       setEditing({ id, text, older });
       setComposerError(`Couldn't send the edit. ${errorText(e, 'Try again.')}`);
+    } finally {
+      savingEdit.current = false;
     }
   };
 
@@ -1387,6 +1405,14 @@ export function ChatView({
               }
               return;
             }
+            // Ctrl/Cmd+Enter while a reply is running cuts it off and sends the
+            // new message now, instead of queueing it behind the reply.
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && runningTurn && draft.trim()) {
+              e.preventDefault();
+              for (const t of inFlight) onCancel(t.id).catch(() => undefined);
+              submit();
+              return;
+            }
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();
               submit();
@@ -1401,12 +1427,20 @@ export function ChatView({
         <ComposerActions
           canSend={!!state.id && !!draft.trim() && !uploading && !failedUpload}
           onSend={submit}
-          onAttach={attach}
+          onAttach={takeFiles}
           attachDisabledReason={attachBlocked}
           running={!!runningTurn}
           onStop={stopReply}
           onInsert={insertLeadIn}
           onOpenToolSettings={onOpenToolSettings}
+          memoryOff={!!state.memoryOff}
+          onToggleMemory={
+            state.id && !state.incognito && state.turns.length === 0
+              ? () => {
+                  onSetMemoryOff?.(!state.memoryOff).catch(() => undefined);
+                }
+              : undefined
+          }
           size={isHome ? 'large' : 'medium'}
           compact
           /* Privacy and model sit inside the composer on both screens. In a
@@ -1450,6 +1484,7 @@ export function ChatView({
       contextOpen={contextOpen}
       onToggleContext={onToggleContext}
       incognito={state.incognito}
+      memoryOff={state.memoryOff}
       onEndIncognito={onEndIncognito}
       onRename={state.id ? onRenameConversation : undefined}
       onStartIncognito={onStartIncognito}
@@ -1691,6 +1726,16 @@ export function ChatView({
                           since={t.createdAt}
                           waitingAhead={t.waitingAhead}
                           behindReply={waitsForReplyAbove(state.turns, i)}
+                          onSendNow={
+                            // Only the first one waiting: the ones behind it follow in order.
+                            waitsForReplyAbove(state.turns, i) && !state.turns.slice(0, i).some((x) => x.status === 'queued')
+                              ? () => {
+                                  for (const ahead of state.turns.slice(0, i)) {
+                                    if (!TERMINAL.includes(ahead.status)) onCancel(ahead.id).catch(() => undefined);
+                                  }
+                                }
+                              : undefined
+                          }
                           onEdit={() => {
                             // Back into the box, after anything already typed there.
                             setDraft((d) => [d.trim(), t.userText].filter(Boolean).join('\n\n'));
@@ -1701,6 +1746,12 @@ export function ChatView({
                       )
                     ))
                   )}
+
+                  {/* A reply that is running but has shown nothing for two minutes. */}
+                  <QuietNotice
+                    live={!TERMINAL.includes(t.status) && t.status !== 'queued'}
+                    signature={`${t.status}|${t.assistantText.length}|${t.toolCalls.length}|${t.thinking?.length ?? 0}`}
+                  />
 
                   {(t.notices ?? []).map((n, i) => {
                     // Study, reached from the chat (backend study/chat_offers.py).
@@ -1739,9 +1790,18 @@ export function ChatView({
                         <MessageBarBody>{n.message}</MessageBarBody>
                         {/* Only on the newest reply: continuing an older one
                             would add the rest after a different question. */}
-                        {n.code === 'reply_cut_off' && !runningTurn && t.id === state.turns[state.turns.length - 1]?.id && (
+                        {(n.code === 'reply_cut_off' || n.code === 'step_limit') && !runningTurn && t.id === state.turns[state.turns.length - 1]?.id && (
                           <MessageBarActions>
-                            <Button size="small" onClick={() => askFromArtifact('Continue exactly from where you stopped.')}>
+                            <Button
+                              size="small"
+                              onClick={() =>
+                                askFromArtifact(
+                                  n.code === 'step_limit'
+                                    ? 'Carry on with the task from where you stopped.'
+                                    : 'Continue exactly from where you stopped.',
+                                )
+                              }
+                            >
                               Continue
                             </Button>
                           </MessageBarActions>
@@ -1771,7 +1831,7 @@ export function ChatView({
                         <Button
                           size="small"
                           appearance="subtle"
-                          onClick={() => setDismissedDrift((prev) => new Set(prev).add(t.id))}
+                          onClick={() => setDismissedDrift(rememberDismissed(t.id))}
                         >
                           Dismiss
                         </Button>

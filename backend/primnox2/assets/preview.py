@@ -155,8 +155,6 @@ def _delimited(path: Path, delimiter: str, display_name: str) -> dict:
 
 # ── xlsx ─────────────────────────────────────────────────────────────────────
 def _spreadsheet(path: Path) -> dict:
-    import openpyxl
-
     # Handed the bytes, not the path. Assets are stored content-addressed —
     # the file on disk is named after its sha256 and has no extension — and
     # openpyxl decides the format from the filename, so it refuses a perfectly
@@ -166,13 +164,13 @@ def _spreadsheet(path: Path) -> dict:
     # read_only keeps a large workbook from being materialised in full, and
     # data_only asks for the last computed value rather than the formula —
     # a preview should show what the sheet says, not how it says it.
-    wb = openpyxl.load_workbook(io.BytesIO(path.read_bytes()),
-                                read_only=True, data_only=True)
+    from .sheet_rows import open_pair, sheet_rows
+    wb, formulas = open_pair(path.read_bytes())
     sheets = []
     for ws in wb.worksheets:
         rows: list[list] = []
         total = 0
-        for row in ws.iter_rows(values_only=True):
+        for row in sheet_rows(ws, formulas[ws.title]):
             if row is None or all(v is None for v in row):
                 continue
             total += 1
@@ -183,6 +181,7 @@ def _spreadsheet(path: Path) -> dict:
                        "total_rows": max(total - 1, 0),
                        "truncated": max(total - 1, 0) > len(body)})
     wb.close()
+    formulas.close()
     return {"kind": "sheets", "sheets": sheets}
 
 

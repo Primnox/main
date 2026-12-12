@@ -18,13 +18,17 @@ import {
   MessageBarTitle,
   Tab,
   TabList,
+  ToggleButton,
   Tooltip,
   makeStyles,
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
 import {
+  ArrowClockwiseRegular,
+  CursorClickRegular,
   ArrowDownloadRegular,
+  CopyAddRegular,
   ArrowUndoRegular,
   BugRegular,
   CommentRegular,
@@ -52,7 +56,7 @@ import {
   SparkleRegular,
   WrenchRegular,
 } from '@fluentui/react-icons';
-import { ArtifactFrame, CardLinesSkeleton, svgDataUrl } from '@primnox/ui';
+import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
 import { DiagramBlock } from './DiagramBlock';
@@ -165,6 +169,15 @@ const useStyles = makeStyles({
     animationDuration: '140ms',
     '@media (prefers-reduced-motion: reduce)': { animationName: 'none' },
   },
+  pointBar: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`,
+    borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: tokens.colorNeutralBackground1,
+  },
+  pointWhat: { flex: 'none', maxWidth: '40%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: tokens.colorNeutralForeground3 },
   selInput: {
     width: '260px',
     // One quiet field inside the pill: no underline, no focus bar.
@@ -207,6 +220,9 @@ const RENDERED = new Set(['html', 'svg', 'markdown', 'mermaid']);
  * Restoring copies that version forward as a new one (nothing is lost), so it
  * ends on the new latest.
  */
+/** What the chosen element is, in a few words. */
+const targetLabel = (t: PickedElement) => (t.text ? `${t.tag}: “${t.text.slice(0, 40)}”` : t.tag);
+
 export function ArtifactPanel({
   id,
   liveVersion,
@@ -241,6 +257,12 @@ export function ArtifactPanel({
   const [error, setError] = useState<string | null>(null);
   const [runtime, setRuntime] = useState<string[]>([]);
   const [full, setFull] = useState(false);
+  /* Restarts a page from its first line without fetching it again. */
+  const [restarts, setRestarts] = useState(0);
+  /* Point and ask: choose an element of a web page, then say what to change. */
+  const [pointing, setPointing] = useState(false);
+  const [target, setTarget] = useState<PickedElement | null>(null);
+  const [targetAsk, setTargetAsk] = useState('');
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [reload, setReload] = useState(0);
@@ -278,6 +300,11 @@ export function ArtifactPanel({
   }, [id, viewing, liveVersion, reload]);
 
   const loaded = art && art.id === id ? art : null;
+
+  // Leaving the page view (or the page) ends pointing.
+  useEffect(() => {
+    if (view !== 'preview' || loaded?.kind !== 'html') { setPointing(false); setTarget(null); }
+  }, [view, loaded?.kind]);
 
   // Opened by the person: focus moves to the panel's header, as it does in
   // Claude. Once per opening, and only once the header has its controls.
@@ -366,6 +393,20 @@ export function ArtifactPanel({
     },
     [latest],
   );
+
+  const duplicate = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const copy = await api.duplicateArtifact(id);
+      onChanged?.();
+      onSwitch?.(copy.id);
+    } catch (e) {
+      setError(errorText(e, 'Could not duplicate it.'));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const restore = async () => {
     if (!loaded) return;
@@ -701,11 +742,38 @@ export function ArtifactPanel({
                         Print or save as PDF
                       </MenuItem>
                     )}
+                    <MenuDivider />
+                    <MenuItem icon={<CopyAddRegular />} disabled={busy} onClick={duplicate}>
+                      Duplicate
+                    </MenuItem>
                   </MenuList>
                 </MenuPopover>
               </Menu>
             </span>
           </span>
+        )}
+        {onAsk && loaded?.kind === 'html' && view === 'preview' && (
+          <Tooltip content={pointing ? 'Click something in the page (Esc to stop)' : 'Point at part of the page and ask for a change'} relationship="label">
+            <ToggleButton
+              appearance="subtle"
+              size="small"
+              icon={<CursorClickRegular />}
+              checked={pointing}
+              onClick={() => { setTarget(null); setPointing((p) => !p); }}
+              aria-label="Point and ask"
+            />
+          </Tooltip>
+        )}
+        {loaded?.kind === 'html' && view === 'preview' && (
+          <Tooltip content="Refresh the page" relationship="label">
+            <Button
+              appearance="subtle"
+              size="small"
+              icon={<ArrowClockwiseRegular />}
+              onClick={() => setRestarts((n) => n + 1)}
+              aria-label="Refresh the page"
+            />
+          </Tooltip>
         )}
         <Tooltip content={full ? 'Exit full screen (Esc)' : 'Full screen'} relationship="label">
           <Button
@@ -854,7 +922,7 @@ export function ArtifactPanel({
                 </pre>
               )
             ) : loaded.kind === 'html' ? (
-              <ArtifactFrame html={content} title={loaded.title} onRuntimeError={onRuntimeError} onSave={onSave} />
+              <ArtifactFrame key={restarts} picking={pointing} onPick={onAsk ? (el) => { setPointing(false); setTarget(el); setTargetAsk(''); } : undefined} onPickCancel={() => setPointing(false)} html={content} title={loaded.title} onRuntimeError={onRuntimeError} onSave={onSave} />
             ) : loaded.kind === 'svg' ? (
               <div className={styles.imageWrap}>
                 <img src={svgDataUrl(content)} alt={loaded.title} className={styles.image} />
@@ -869,6 +937,41 @@ export function ArtifactPanel({
               </div>
             )}
           </div>
+
+          {target && loaded && (
+            <form
+              className={styles.pointBar}
+              role="group"
+              aria-label="Ask about the chosen part of the page"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!targetAsk.trim()) return;
+                const t = target;
+                setTarget(null);
+                onAsk?.(
+                  `In the artifact "${loaded.title}", change this ${t.tag} element` +
+                    (t.text ? ` (it reads "${t.text}")` : '') +
+                    `: ${targetAsk.trim()}\n\nWhere it is: ${t.path}\nIts HTML: \`${t.outer}\``,
+                );
+              }}
+            >
+              <Caption1 className={styles.pointWhat}>
+                {targetLabel(target)}
+              </Caption1>
+              <Input
+                autoFocus
+                size="small"
+                appearance="underline"
+                className={styles.selInput}
+                placeholder="What should change here?"
+                value={targetAsk}
+                onChange={(_, d) => setTargetAsk(d.value)}
+                aria-label="What should change in the chosen part"
+              />
+              <Button size="small" appearance="primary" type="submit" icon={<SendRegular />} disabled={!targetAsk.trim()} aria-label="Send change" />
+              <Button size="small" appearance="subtle" icon={<DismissRegular />} onClick={() => setTarget(null)} aria-label="Cancel" />
+            </form>
+          )}
 
           {sel && (
             <div ref={barRef} className={styles.selBar} style={{ left: sel.x, top: sel.y }} role="toolbar" aria-label="Selected text">

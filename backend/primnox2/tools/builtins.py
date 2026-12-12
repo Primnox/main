@@ -460,6 +460,19 @@ def _remember(args: dict, ctx: ToolContext) -> dict:
         return {"status": "error", "summary": "incognito",
                 "output": "This is an incognito chat — nothing here is saved, "
                           "including memories."}
+    from ..memory import never_save
+    from ..settings import tunables as _tunables
+    topic = never_save.sensitive_topic(text)
+    if topic and not _tunables.get("memory.sensitive"):
+        return {"status": "error", "summary": "sensitive topic",
+                "output": f"That is about {topic}, which memory does not save unless the "
+                          "person turns on \"Remember sensitive topics\" in Memory. "
+                          "Nothing was saved. Tell them that, and carry on."}
+    from ..chat import turns as chat_turns
+    if chat_turns.memory_is_off(ctx.conversation_id):
+        return {"status": "error", "summary": "memory off",
+                "output": "Memory is off for this chat, so nothing from it is saved "
+                          "to memory."}
 
     # `asked_by_user` decides whether the Memory tab shows "you said" or
     # "inferred", and a small model gets it wrong in both directions — it
@@ -1028,6 +1041,12 @@ def _search_past_chats(args: dict, ctx: ToolContext) -> dict:
     if ctx.conversation_id and ephemeral.is_incognito(ctx.conversation_id):
         return {"status": "error", "summary": "off in incognito",
                 "output": "Past chats are not searched from an incognito chat."}
+    from ..settings import tunables as _tunables
+    if not _tunables.get("chats.search_past"):
+        return {"status": "error", "summary": "search of past chats is off",
+                "output": "Searching earlier chats is switched off. Tell the person it can be "
+                          "turned on in Memory (\"Search and reference chats\"), and answer from "
+                          "this conversation."}
     query = (args.get("query") or "").strip()
     words = [w for w in re.findall(r"\w+", query.lower()) if len(w) > 2 and w not in _CHAT_FILLER]
     if not words:
@@ -1035,10 +1054,12 @@ def _search_past_chats(args: dict, ctx: ToolContext) -> dict:
                 "output": "Pass a few words naming the topic, such as 'budget laptop'."}
 
     # Any word may match; chats matching more of them come first.
+    # Inside a project, only that project's chats; outside one, only plain chats.
+    scope = turns.folder_of(ctx.conversation_id)
     found: dict[str, dict] = {}
     for word in words[:6]:
         for hit in turns.search_conversations(word, limit=50):
-            if hit["id"] == ctx.conversation_id:
+            if hit["id"] == ctx.conversation_id or hit.get("folder_id") != scope:
                 continue
             entry = found.setdefault(hit["id"], {**hit, "matched": 0})
             entry["matched"] += 1

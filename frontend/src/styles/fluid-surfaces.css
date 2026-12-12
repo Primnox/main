@@ -129,6 +129,7 @@
   height: 0;
   border-radius: 12px;
   background: linear-gradient(90deg, var(--pnx-brand-soft), var(--pnx-brand-softer));
+  background: linear-gradient(in oklch 90deg, var(--pnx-brand-soft), var(--pnx-brand-softer));
   box-shadow: inset 2px 0 0 var(--pnx-main, #8e95e1);
   pointer-events: none;
   z-index: 0;
@@ -174,7 +175,7 @@
   background-image: var(--pnx-glass);
   border-color: var(--pnx-edge);
   box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.6);
-  animation: pnx-jump-in 0.42s var(--pnx-ease-spring) both;
+  animation: pnx-jump-in 0.28s var(--pnx-ease-spring) both;
 }
 @keyframes pnx-jump-in { from { opacity: 0; transform: translateY(8px) scale(0.85); } }
 
@@ -185,7 +186,7 @@
   background-image: var(--pnx-glass);
   border-color: color-mix(in srgb, var(--pnx-main, #8e95e1) 35%, transparent);
   box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.6);
-  animation: pnx-jump-in 0.36s var(--pnx-ease-spring) both;
+  animation: pnx-jump-in 0.28s var(--pnx-ease-spring) both;
 }
 
 /* ── Picture zoom: fit and full size ease into each other ────────────────── */
@@ -264,6 +265,7 @@
   width: 2px;
   border-radius: 2px;
   background: linear-gradient(var(--colorNeutralStroke1, #262626), var(--pnx-main, #8e95e1));
+  background: linear-gradient(in oklch, var(--colorNeutralStroke1, #262626), var(--pnx-main, #8e95e1));
 }
 .pnx-thread > * { position: relative; }
 .pnx-thread > *::before {

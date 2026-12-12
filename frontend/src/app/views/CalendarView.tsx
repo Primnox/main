@@ -472,7 +472,12 @@ function EventDialog({
     );
   }
 
+  /* ISO date-times compare as text. An event cannot end before it starts, so
+     that is refused here, not left for the save to fail on. */
+  const endsBeforeStart = allDay ? endDate < startDate : `${endDate}T${endTime}` < `${startDate}T${startTime}`;
+
   const save = async () => {
+    if (endsBeforeStart) return;
     setBusy(true);
     setError(null);
     const input: CalendarEventInput = {
@@ -524,14 +529,14 @@ function EventDialog({
               className={styles.form}
               onSubmit={(e) => {
                 e.preventDefault();
-                if (title.trim() && !busy) save();
+                if (title.trim() && !busy && !endsBeforeStart) save();
               }}
               onKeyDown={(e) => {
                 // A form with date and time fields never submits on Enter by
                 // itself, so Enter in any single-line field saves explicitly.
                 if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') {
                   e.preventDefault();
-                  if (title.trim() && !busy) save();
+                  if (title.trim() && !busy && !endsBeforeStart) save();
                 }
               }}
             >
@@ -548,8 +553,12 @@ function EventDialog({
                     <Input type="time" value={startTime} onChange={(_, d) => setStartTime(d.value)} />
                   </Field>
                 )}
-                <Field label={allDay ? 'Last day' : 'Ends'}>
-                  <Input type="date" value={endDate} onChange={(_, d) => setEndDate(d.value)} />
+                <Field
+                  label={allDay ? 'Last day' : 'Ends'}
+                  validationState={endsBeforeStart ? 'error' : 'none'}
+                  validationMessage={endsBeforeStart ? 'This is before the start.' : undefined}
+                >
+                  <Input type="date" min={startDate} value={endDate} onChange={(_, d) => setEndDate(d.value)} />
                 </Field>
                 {!allDay && (
                   <Field label="at">
@@ -585,7 +594,7 @@ function EventDialog({
             <Button appearance="secondary" onClick={onClose}>
               Cancel
             </Button>
-            <Button appearance="primary" disabled={!title.trim() || busy} onClick={save}>
+            <Button appearance="primary" disabled={!title.trim() || busy || endsBeforeStart} onClick={save}>
               {busy ? 'Saving…' : 'Save'}
             </Button>
           </DialogActions>

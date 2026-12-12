@@ -225,6 +225,9 @@ export type ConversationState = {
   /** An incognito conversation the runtime no longer holds. §11.2.3 requires
       this to be said out loud rather than shown as an empty transcript. */
   gone: boolean;
+  /** Started with memory off: this chat neither reads nor writes memory. Fixed
+      after the first message. */
+  memoryOff?: boolean;
   /** Files in this conversation the backend couldn't read: asset id → why.
       `asset.failed` carries no turn when the file was attached before sending. */
   failedAssets?: Record<string, string>;

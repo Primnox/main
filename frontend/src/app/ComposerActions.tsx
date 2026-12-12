@@ -56,6 +56,10 @@ const useStyles = makeStyles({
    at 390px: attach, Tools and Send take ~210px of a ~240px row, and the
    privacy badge plus model name need ~190px more. */
 const EXTRAS_INLINE_MIN = 460;
+/* Compact: Tools is only its icon, so the privacy badge and a model name that
+   can shorten fit beside Send from about this width. At 375px a phone's row is
+   ~327px; below ~300 they still take a line of their own. */
+const EXTRAS_INLINE_MIN_COMPACT = 310;
 
 /* The tools a turn can be pointed at, each mapped to the backend tool that
  * does it. An entry only appears when GET /tools lists that tool, so the menu
@@ -101,6 +105,8 @@ export function ComposerActions({
   onStop,
   onInsert,
   onOpenToolSettings,
+  memoryOff,
+  onToggleMemory,
   extras,
   size = 'medium',
   compact = false,
@@ -115,6 +121,10 @@ export function ComposerActions({
   /** Writes a lead-in into the composer. */
   onInsert: (text: string) => void;
   onOpenToolSettings?: () => void;
+  /** This chat is started with memory off. Shown in the menu; only switchable
+      (onToggleMemory) while the chat has no messages. */
+  memoryOff?: boolean;
+  onToggleMemory?: () => void;
   /** Status controls shown beside Send (privacy, model). */
   extras?: React.ReactNode;
   size?: 'medium' | 'large';
@@ -126,7 +136,7 @@ export function ComposerActions({
   const [available, setAvailable] = useState<Set<string> | null>(null);
   const large = size === 'large';
   const rowRef = useRef<HTMLDivElement>(null);
-  const extrasBelow = useElementWidth(rowRef) < EXTRAS_INLINE_MIN;
+  const extrasBelow = useElementWidth(rowRef) < (compact ? EXTRAS_INLINE_MIN_COMPACT : EXTRAS_INLINE_MIN);
 
   useEffect(() => {
     api
@@ -204,6 +214,19 @@ export function ComposerActions({
                 </MenuGroup>
               </div>
             ))}
+            {(memoryOff || onToggleMemory) && (
+              <>
+                {groups.length > 0 && <MenuDivider />}
+                <MenuItem
+                  icon={<BrainCircuit20Regular />}
+                  disabled={!onToggleMemory}
+                  onClick={onToggleMemory}
+                  secondaryContent={memoryOff ? 'Off for this chat' : 'On'}
+                >
+                  Memory
+                </MenuItem>
+              </>
+            )}
             {onOpenToolSettings && (
               <>
                 <MenuDivider />

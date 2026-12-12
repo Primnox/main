@@ -76,6 +76,63 @@ describe('the sandbox', () => {
     expect(frame.getAttribute('referrerpolicy')).toBe('no-referrer');
   });
 
+  it('refreshes a page without fetching it again, and only offers that for pages', async () => {
+    const spy = vi.spyOn(api, 'artifact').mockResolvedValue(full({ kind: 'html', content: '<h1>hi</h1>' }));
+    const { container } = ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
+    await waitFor(() => expect(container.querySelector('iframe')).not.toBeNull());
+    const before = container.querySelector('iframe');
+    const calls = spy.mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh the page' }));
+    await waitFor(() => expect(container.querySelector('iframe')).not.toBe(before));
+    expect(spy.mock.calls.length).toBe(calls);
+  });
+
+  it('points at part of a page and asks for a change to just that part', async () => {
+    vi.spyOn(api, 'artifact').mockResolvedValue(full({ kind: 'html', content: '<button id="go">Buy now</button>' }));
+    const onAsk = vi.fn();
+    const { container } = ui(<ArtifactPanel id="art_1" onClose={() => {}} onAsk={onAsk} />);
+    await waitFor(() => expect(container.querySelector('iframe')).not.toBeNull());
+    const frame = container.querySelector('iframe') as HTMLIFrameElement;
+    expect(frame.srcdoc).toContain('pnxPicked'); // the picker is in the page
+    fireEvent.click(screen.getByRole('button', { name: 'Point and ask' }));
+    // The page reports the click; only this frame's messages count.
+    act(() => {
+      window.dispatchEvent(new MessageEvent('message', { source: frame.contentWindow, data: { pnxPicked: { tag: 'button', text: 'Buy now', outer: '<button id="go">Buy now</button>', path: 'body > button#go' } } }));
+    });
+    const input = await screen.findByLabelText('What should change in the chosen part');
+    fireEvent.change(input, { target: { value: 'make it green' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send change' }));
+    expect(onAsk).toHaveBeenCalledOnce();
+    const text = onAsk.mock.calls[0][0] as string;
+    expect(text).toContain('make it green');
+    expect(text).toContain('Buy now');
+    expect(text).toContain('body > button#go');
+  });
+
+  it('ignores a pick that did not come from the page', async () => {
+    vi.spyOn(api, 'artifact').mockResolvedValue(full({ kind: 'html', content: '<p>x</p>' }));
+    const { container } = ui(<ArtifactPanel id="art_1" onClose={() => {}} onAsk={() => {}} />);
+    await waitFor(() => expect(container.querySelector('iframe')).not.toBeNull());
+    act(() => {
+      window.dispatchEvent(new MessageEvent('message', { source: window, data: { pnxPicked: { tag: 'p', text: 'x', outer: '', path: 'p' } } }));
+    });
+    expect(screen.queryByLabelText('What should change in the chosen part')).toBeNull();
+  });
+
+  it('offers no pointing without a way to ask, or for a document', async () => {
+    vi.spyOn(api, 'artifact').mockResolvedValue(full({ kind: 'html', content: '<p>x</p>' }));
+    ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Refresh the page' })).toBeTruthy());
+    expect(screen.queryByRole('button', { name: 'Point and ask' })).toBeNull();
+  });
+
+  it('has no refresh for a document', async () => {
+    vi.spyOn(api, 'artifact').mockResolvedValue(full());
+    ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
+    await screen.findByText('Heading');
+    expect(screen.queryByRole('button', { name: 'Refresh the page' })).toBeNull();
+  });
+
   it('shows svg through <img>, never as injected markup', async () => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><rect/></svg>';
     vi.spyOn(api, 'artifact').mockResolvedValue(full({ kind: 'svg', content: svg }));

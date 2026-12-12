@@ -133,7 +133,8 @@ def _tunable(key: str):
 
 
 def enabled() -> bool:
-    return bool(_tunable("memory.agent"))
+    # A paused memory learns nothing from chats either (memory/service.py).
+    return bool(_tunable("memory.agent")) and not _tunable("memory.paused")
 
 
 ACTIVE = "active"

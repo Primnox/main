@@ -1,5 +1,5 @@
 import { useNoFileNavigation } from '../lib/useNoFileNavigation';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   Body1,
   Button,
@@ -26,14 +26,19 @@ import { GlobalSearch } from './GlobalSearch';
 import { RecentsPanel } from './RecentsPanel';
 import { CodeRailSlot } from './CodeRailSlot';
 import { ChatView } from './views/ChatView';
-import { CodeView } from './views/CodeView';
-import { ProjectsView } from './views/ProjectsView';
-import { MemoryView } from './views/MemoryView';
-import { NotesView } from './views/NotesView';
-import { CalendarView } from './views/CalendarView';
-import { LibraryView } from './views/LibraryView';
-import { StudyView } from './views/StudyView';
-import { SettingsView, type SettingsTab } from './views/SettingsView';
+import type { SettingsTab } from './views/SettingsView';
+import { WellbeingReminder } from './WellbeingReminder';
+
+/* Chat is what opens first; the other screens load when first visited, so the
+   first paint does not wait for the code editor, settings and study screens. */
+const CodeView = lazy(() => import('./views/CodeView').then((m) => ({ default: m.CodeView })));
+const ProjectsView = lazy(() => import('./views/ProjectsView').then((m) => ({ default: m.ProjectsView })));
+const MemoryView = lazy(() => import('./views/MemoryView').then((m) => ({ default: m.MemoryView })));
+const NotesView = lazy(() => import('./views/NotesView').then((m) => ({ default: m.NotesView })));
+const CalendarView = lazy(() => import('./views/CalendarView').then((m) => ({ default: m.CalendarView })));
+const LibraryView = lazy(() => import('./views/LibraryView').then((m) => ({ default: m.LibraryView })));
+const StudyView = lazy(() => import('./views/StudyView').then((m) => ({ default: m.StudyView })));
+const SettingsView = lazy(() => import('./views/SettingsView').then((m) => ({ default: m.SettingsView })));
 import { chatToOpen, rememberChat, rememberedChat } from './lastChat';
 import { useWindowWidth } from './useWidth';
 import { inTauri } from '../lib/updates';
@@ -97,13 +102,13 @@ import { UsageButton } from './UsagePanel';
 import { UpdateProvider } from './updates/UpdateContext';
 import { useAccount } from './account/context';
 import { ShortcutsDialog } from './ShortcutsDialog';
-import { opensShortcuts } from './shortcuts';
+import { opensShortcuts, pressed } from './shortcuts';
 
 const useStyles = makeStyles({
   frame: {
     display: 'flex',
     flexDirection: 'column',
-    height: '100vh',
+    height: ['100vh', '100dvh'],
     width: '100%',
     backgroundColor: tokens.colorNeutralBackground3,
     color: tokens.colorNeutralForeground1,
@@ -368,23 +373,29 @@ function Shell() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if ((e.ctrlKey || e.metaKey) && pressed(e, 'k')) {
         e.preventDefault();
         returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         setSearchOpen(true);
       }
       /* Ctrl+B shows or hides the sidebar, except where it means bold (a
          note being written) or belongs to the terminal. */
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && pressed(e, 'b')) {
         const t = e.target instanceof HTMLElement ? e.target : null;
         if (!t?.isContentEditable && !t?.closest('.xterm')) {
           e.preventDefault();
           toggleSidebarRef.current();
         }
       }
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o') {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && pressed(e, 'o')) {
         e.preventDefault();
         newInMode.current();
+      }
+      // Ctrl+, opens Settings, as it does in most desktop apps.
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && pressed(e, ',')) {
+        e.preventDefault();
+        setSettingsTab('Account');
+        setSettingsOpen(true);
       }
       if (!e.defaultPrevented && opensShortcuts(e)) {
         e.preventDefault();
@@ -543,6 +554,7 @@ function Shell() {
 
   return (
     <div className={styles.frame}>
+      <WellbeingReminder />
       <FluentTitleBar
         center={activeView === 'study' && !settingsOpen ? studyTitle : undefined}
         trailing={
@@ -584,6 +596,7 @@ function Shell() {
               between conversations does not re-key it, which would also
               have thrown away a half-typed message. */}
           <div key={settingsOpen ? 'settings' : activeView} className={`pnx-page ${styles.page}`}>
+          <Suspense fallback={null}>
           {settingsOpen ? (
             <SettingsView initialTab={settingsTab} landOn={settingLand} />
           ) : (
@@ -666,6 +679,7 @@ function Shell() {
                     newChat(true);
                   }}
                   onDeleteConversation={() => state.id && chat.deleteConversation(state.id).catch(() => undefined)}
+                  onSetMemoryOff={(off) => chat.setMemoryOff(off)}
                   /* Only when no rail is on screen: the icon rail carries its
                      own Show sidebar button, and the top bar repeated it. */
                   railCollapsed={railHidden}
@@ -727,6 +741,7 @@ function Shell() {
                 />}
             </>
           )}
+          </Suspense>
           </div>
         </main>
       </div>

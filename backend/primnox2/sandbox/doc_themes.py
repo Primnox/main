@@ -1072,6 +1072,55 @@ _PLACEHOLDER = re.compile(
 
 
 # ── PDF ──────────────────────────────────────────────────────────────────────
+# reportlab's built-in Helvetica is a Latin-1 font. Hindi, Chinese or Korean
+# text in it comes out as black squares, and nothing warns the model, which
+# reports a finished PDF. So text Helvetica cannot draw goes to a system
+# TrueType font that can. Right-to-left shaping (Arabic, Hebrew) is not done by
+# reportlab, so those letters show but join and run left-to-right.
+_PDF_FONTS = (
+    # (matches, regular files, bold files) — first file that exists wins
+    (re.compile(r"[\u3040-\u30ff]"), ("YuGothR.ttc", "yugothr.ttc"), ("YuGothB.ttc",)),
+    (re.compile(r"[\u1100-\u11ff\uac00-\ud7af]"), ("malgun.ttf",), ("malgunbd.ttf",)),
+    (re.compile(r"[\u3400-\u9fff\uf900-\ufaff]"), ("msyh.ttc",), ("msyhbd.ttc",)),
+    (re.compile(r"[\u0900-\u0dff]"), ("Nirmala.ttc",), ("NirmalaB.ttc", "Nirmala.ttc")),
+    (re.compile(r"[^\x00-\xff\u2010-\u2122]"),
+     ("segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"), ("segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf")),
+)
+_FONT_DIRS = ("C:/Windows/Fonts", "/usr/share/fonts/truetype/dejavu", "/usr/share/fonts/dejavu",
+              "/Library/Fonts", "/System/Library/Fonts/Supplemental")
+_registered: dict[str, str] = {}
+
+
+def _pdf_font(sample: str, bold: bool = False) -> str:
+    """The font name to use for `sample`: Helvetica when it can draw it all."""
+    import os
+    base = "Helvetica-Bold" if bold else "Helvetica"
+    try:
+        sample.encode("cp1252")
+        return base
+    except UnicodeEncodeError:
+        pass
+    for pattern, regular, heavy in _PDF_FONTS:
+        if not pattern.search(sample):
+            continue
+        for filename in (heavy if bold else regular) + (regular if bold else ()):
+            for folder in _FONT_DIRS:
+                path = os.path.join(folder, filename)
+                if not os.path.isfile(path):
+                    continue
+                if path not in _registered:
+                    from reportlab.pdfbase import pdfmetrics
+                    from reportlab.pdfbase.ttfonts import TTFont
+                    name = "pnx-" + re.sub(r"\W", "", filename)
+                    try:
+                        pdfmetrics.registerFont(TTFont(name, path))
+                    except Exception:
+                        continue
+                    _registered[path] = name
+                return _registered[path]
+    return base
+
+
 class Report:
     """A themed PDF.
 
@@ -1102,11 +1151,11 @@ class Report:
 
         return HexColor(f"#{hex6}")
 
-    def _style(self, name, size, colour, leading=None, bold=False, space=6):
+    def _style(self, name, size, colour, leading=None, bold=False, space=6, sample=""):
         from reportlab.lib.styles import ParagraphStyle
 
         return ParagraphStyle(
-            name, fontName="Helvetica-Bold" if bold else "Helvetica",
+            name, fontName=_pdf_font(sample, bold),
             fontSize=size, leading=leading or size * 1.45,
             textColor=self._colour(colour), spaceAfter=space,
         )
@@ -1114,9 +1163,9 @@ class Report:
     def title(self, text: str, subtitle: str | None = None) -> "Report":
         from reportlab.platypus import Paragraph, Spacer
 
-        self.story.append(Paragraph(text, self._style("t", 26, self.t["text"], bold=True, space=4)))
+        self.story.append(Paragraph(text, self._style("t", 26, self.t["text"], bold=True, space=4, sample=text)))
         if subtitle:
-            self.story.append(Paragraph(subtitle, self._style("st", 12, self.t["muted"])))
+            self.story.append(Paragraph(subtitle, self._style("st", 12, self.t["muted"], sample=subtitle)))
         self.story.append(Spacer(1, 14))
         return self
 
@@ -1124,19 +1173,19 @@ class Report:
         from reportlab.platypus import Paragraph, Spacer
 
         self.story.append(Spacer(1, 10))
-        self.story.append(Paragraph(text, self._style("h", 15, self.t["primary"], bold=True, space=4)))
+        self.story.append(Paragraph(text, self._style("h", 15, self.t["primary"], bold=True, space=4, sample=text)))
         return self
 
     def text(self, body: str) -> "Report":
         from reportlab.platypus import Paragraph
 
-        self.story.append(Paragraph(body, self._style("p", 10.5, self.t["text"], space=8)))
+        self.story.append(Paragraph(body, self._style("p", 10.5, self.t["text"], space=8, sample=body)))
         return self
 
     def bullets(self, items: list[str]) -> "Report":
         from reportlab.platypus import Paragraph
 
-        style = self._style("b", 10.5, self.t["text"], space=4)
+        style = self._style("b", 10.5, self.t["text"], space=4, sample="".join(items))
         for item in items:
             self.story.append(Paragraph(f"&mdash;&nbsp;&nbsp;{item}", style))
         return self
@@ -1147,8 +1196,9 @@ class Report:
         if not rows:
             return self
         t = Table([[str(c) for c in r] for r in rows], hAlign="LEFT")
+        everything = "".join(str(c) for r in rows for c in r)
         commands = [
-            ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+            ("FONTNAME", (0, 0), (-1, -1), _pdf_font(everything)),
             ("FONTSIZE", (0, 0), (-1, -1), 9),
             ("TEXTCOLOR", (0, 0), (-1, -1), self._colour(self.t["text"])),
             ("LINEBELOW", (0, 0), (-1, -1), 0.25, self._colour(self.t["muted"])),
@@ -1157,7 +1207,7 @@ class Report:
             ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
         ]
         if header:
-            commands += [("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            commands += [("FONTNAME", (0, 0), (-1, 0), _pdf_font(everything, bold=True)),
                          ("TEXTCOLOR", (0, 0), (-1, 0), self._colour(self.t["primary"]))]
         t.setStyle(TableStyle(commands))
         self.story.append(t)

@@ -11,7 +11,7 @@ const useStyles = makeStyles({
   frame: {
     display: 'flex',
     flexDirection: 'column',
-    height: '100vh',
+    height: ['100vh', '100dvh'],
     width: '100%',
     backgroundColor: tokens.colorNeutralBackground3,
     color: tokens.colorNeutralForeground1,

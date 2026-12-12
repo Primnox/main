@@ -275,17 +275,18 @@ def _extract_text(path: Path, kind: str) -> tuple[str | None, dict]:
             # `.xlsx` on the file on disk) and openpyxl decides the format
             # from the filename it is given, same reason preview.py's own
             # `_spreadsheet()` reads it this way.
-            wb = openpyxl.load_workbook(
-                io.BytesIO(path.read_bytes()), read_only=True, data_only=True)
+            from .sheet_rows import open_pair, sheet_rows
+            wb, formulas = open_pair(path.read_bytes())
             sheets = []
             for ws in wb.worksheets:
                 rows = []
-                for row in ws.iter_rows(values_only=True):
+                for row in sheet_rows(ws, formulas[ws.title]):
                     if row is None or all(v is None for v in row):
                         continue
                     rows.append(" | ".join("" if v is None else str(v) for v in row))
                 if rows:
                     sheets.append(f"--- Sheet: {ws.title} ---\n" + "\n".join(rows))
+            formulas.close()
             wb.close()
             meta["sheet_count"] = len(wb.sheetnames)
             text = "\n\n".join(sheets).strip()

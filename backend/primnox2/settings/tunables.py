@@ -129,6 +129,20 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "never evicted regardless."),
 
     # ── Memory ───────────────────────────────────────────────────────────
+    _t("chats.search_past", 1, int, 0, 1,
+       "Let Primnox search your earlier chats when you refer back to them.",
+       "On (1) by default. Off (0): the search tool declines and answers only "
+       "from this chat and memory. Incognito chats are never searched either way."),
+    _t("memory.sensitive", 0, int, 0, 1,
+       "Let memory keep sensitive topics: health, religion, politics, orientation.",
+       "Off (0) by default: Primnox does not save these on its own, and says so "
+       "when it declines. On (1) it may. Things typed into the Memory screen are "
+       "always kept, and card, bank and ID numbers are never kept either way."),
+    _t("memory.paused", 0, int, 0, 1,
+       "Pause memory: it is kept, but not used and not added to.",
+       "While on (1), no memory reaches a prompt, nothing new is saved or learned from "
+       "chats, and \"remember this\" is declined with a reason. Everything already "
+       "remembered stays. Turn it off (0) and memory carries on from where it was."),
     _t("memory.duplicate_threshold", 0.85, float, 0.0, 1.0,
        "Word-overlap score above which two memories are one.",
        "Too low merges distinct facts ('Postgres' vs 'Postgres 16'); too high "

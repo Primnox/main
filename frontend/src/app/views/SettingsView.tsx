@@ -28,6 +28,9 @@ import {
 } from '@fluentui/react-icons';
 import { DENSITIES, useDensity, type Density } from '../density';
 import { readEasyReading, setEasyReading } from '../easyReading';
+import { NotificationsSection } from '../settings/NotificationsSection';
+import { WellbeingSection } from '../settings/WellbeingSection';
+import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
 import { PrimnoxMark, useThemeMode, type ThemeMode, GooSpinner, ReadyChip, PALETTES, usePalette, BACKDROPS, useBackdrop, getPalette, primnoxTheme, type Backdrop } from '@primnox/ui';
 import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
 import { AccountTab } from '../settings/AccountTab';
@@ -100,7 +103,7 @@ const useStyles = makeStyles({
   body: { flex: 1, minWidth: 0, overflowY: 'auto' },
   // A reading width, as in Claude's and Linear's settings: an action stays near
   // the words it belongs to instead of at the window's far edge.
-  inner: { maxWidth: '760px', padding: tokens.spacingHorizontalXXL },
+  inner: { maxWidth: '760px', margin: '0 auto', padding: tokens.spacingHorizontalXXL },
   /* Narrow: the tab list runs across the top and scrolls sideways. Beside a
      220px vertical list the page had ~85px left, one word to a line. */
   rootNarrow: { flexDirection: 'column' },
@@ -267,6 +270,8 @@ export function SettingsView({
   const { backdrop, setBackdrop } = useBackdrop();
   const [density, setDensity] = useDensity();
   const [easyReading, setEasyReadingShown] = useState(readEasyReading);
+  const [serifReplies, setSerifRepliesShown] = useState(readSerifReplies);
+  const [reduceMotion, setReduceMotionShown] = useState(readReduceMotion);
   const rootRef = useRef<HTMLDivElement>(null);
   const narrow = useElementWidth(rootRef) < 720;
   const navRef = useRef<HTMLDivElement>(null);
@@ -521,6 +526,9 @@ export function SettingsView({
                   </div>
                 </>
               )}
+              <br />
+              <NotificationsSection />
+              <WellbeingSection />
             </>
           )}
 
@@ -616,6 +624,26 @@ export function SettingsView({
                   }}
                 />
               </Section>
+              <Section title="Response font" lead="The typeface replies are set in. Code stays in its own font.">
+                <Switch
+                  checked={serifReplies}
+                  label="Use a serif font for replies"
+                  onChange={(_, d) => {
+                    setSerifReplies(d.checked);
+                    setSerifRepliesShown(d.checked);
+                  }}
+                />
+              </Section>
+              <Section title="Motion" lead="Primnox already follows your system's reduce-motion setting. This turns it on here too.">
+                <Switch
+                  checked={reduceMotion}
+                  label="Reduce motion"
+                  onChange={(_, d) => {
+                    setReduceMotion(d.checked);
+                    setReduceMotionShown(d.checked);
+                  }}
+                />
+              </Section>
               <Section
                 title="Density"
                 lead="How much room there is between things. Text stays the same size."
@@ -682,7 +710,7 @@ export function SettingsView({
               <Caption1 className={s.lead}>Everything the model can call on this device, and how much each one can change.</Caption1>
               <SkillsSection />
               <div className={styles.toolbar}>
-                <SearchBox placeholder="Search tools" value={toolQuery} onChange={(_, d) => setToolQuery(d.value)} />
+                <SearchBox input={{ 'aria-label': 'Search tools' }} placeholder="Search tools" value={toolQuery} onChange={(_, d) => setToolQuery(d.value)} />
                 {tools && (
                   <Caption1 className={s.sub}>
                     {shownTools.length} of {tools.length}

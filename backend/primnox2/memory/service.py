@@ -33,6 +33,7 @@ from ..ids import new_id
 from ..kernel.events import bus
 from ..storage import db
 from . import directives
+from . import never_save
 from . import embeddings
 from . import agent, head
 from . import verifier
@@ -102,6 +103,12 @@ def _is_safety_fact(text: str) -> bool:
     return memory_topics.is_safety(text)
 
 
+def is_paused() -> bool:
+    """Memory is paused: kept as it is, but not used and not added to."""
+    from ..settings import tunables
+    return bool(tunables.get('memory.paused'))
+
+
 def _threshold() -> float:
     from ..settings import tunables
     return tunables.get('memory.duplicate_threshold')
@@ -158,6 +165,16 @@ def _vet(text: str) -> str:
             "user, restate it as a statement about them (\"The user is "
             "allergic to shellfish\") and save that.")
 
+    # Some things are never kept, whoever asks: card and bank numbers, government
+    # ID numbers, criminal history and immigration status (memory/never_save.py).
+    # The reason is said in words the model can pass on to the person.
+    unsafe = never_save.reason(text)
+    if unsafe:
+        raise MemoryRejected(
+            f"that contains {unsafe}, and memory never keeps that kind of thing. "
+            "Nothing was saved. If the person only needs it for this chat, it is "
+            "already in the conversation; they can type it again when it is needed.")
+
     # A memory is one fact, not a transcript. The context service injects the
     # whole store into every prompt and says so in its own comment — "small by
     # construction" — but nothing constructed it small, so a single pasted
@@ -191,6 +208,10 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
     the user asked to be remembered must outlive the conversation it was said
     in. Deleting a chat clears the attribution, not the memory.
     """
+    if is_paused():
+        raise MemoryRejected(
+            "memory is paused, so nothing was saved. The person can turn memory "
+            "back on in the Memory screen; what is already remembered is kept.")
     text = _vet(text)
 
     if category not in CATEGORIES:
@@ -1185,6 +1206,8 @@ def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = No
     `recorder.note()` is a no-op unless the turn is being traced, so this
     costs nothing when it isn't.
     """
+    if is_paused():
+        return ""
     rows = _prompt_rows(limit)
     if session_facts and rows:
         # Arbitration is an enhancement on top of a render that already works

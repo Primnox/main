@@ -100,6 +100,23 @@ describe('a message waiting its turn', () => {
     expect(onCancel).toHaveBeenCalledWith('t2');
   });
 
+  it('can be sent now, which stops the reply ahead of it and keeps itself', () => {
+    const { onCancel, box } = renderChat(running());
+    fireEvent.click(screen.getByRole('button', { name: 'Send now, stopping the reply above' }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onCancel).toHaveBeenCalledWith('t1');
+    expect(box.value).toBe('');
+  });
+
+  it('only the first waiting message offers Send now', () => {
+    renderChat([
+      turn('t1', { status: 'streaming', assistantText: 'Writing' }),
+      turn('t2', { status: 'queued', assistantText: '', userText: 'first' }),
+      turn('t3', { status: 'queued', assistantText: '', userText: 'second' }),
+    ]);
+    expect(screen.getAllByRole('button', { name: 'Send now, stopping the reply above' })).toHaveLength(1);
+  });
+
   it('can be removed', () => {
     const { onCancel, box } = renderChat(running());
     fireEvent.click(screen.getByRole('button', { name: 'Remove waiting message' }));

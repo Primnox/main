@@ -149,7 +149,8 @@ def _clean_title(title) -> str:
     return " ".join(title.split())[:USER_TITLE_MAX]
 
 
-def create_conversation(title: str = "New Chat", incognito: bool = False) -> dict:
+def create_conversation(title: str = "New Chat", incognito: bool = False,
+                        memory_off: bool = False) -> dict:
     """CRS §11.2.1 — an incognito conversation writes no row, here or anywhere.
 
     Everything downstream decides by asking whether the *id* is incognito
@@ -166,7 +167,46 @@ def create_conversation(title: str = "New Chat", incognito: bool = False) -> dic
             "INSERT INTO conversations (id,title,incognito,created_at,updated_at) VALUES (?,?,?,?,?)",
             (cid, title, 0, ts, ts),
         )
-    return {"id": cid, "title": title, "incognito": False, "created_at": ts, "updated_at": ts}
+        if memory_off:
+            c.execute("INSERT OR IGNORE INTO conversation_memory_off (conversation_id) VALUES (?)", (cid,))
+    return {"id": cid, "title": title, "incognito": False, "memory_off": bool(memory_off),
+            "created_at": ts, "updated_at": ts}
+
+
+def memory_is_off(conversation_id: str | None) -> bool:
+    """True when this chat must neither read nor write memory: incognito, or
+    started with memory turned off."""
+    if not conversation_id:
+        return False
+    if ephemeral.is_incognito(conversation_id):
+        return True
+    row = db.connect().execute(
+        "SELECT 1 FROM conversation_memory_off WHERE conversation_id = ?"
+        " UNION ALL"
+        " SELECT 1 FROM conversations c JOIN folder_memory_off f ON f.folder_id = c.folder_id"
+        "  WHERE c.id = ?", (conversation_id, conversation_id)).fetchone()
+    return row is not None
+
+
+def set_memory_off(conversation_id: str, off: bool) -> dict:
+    """Choose, before the first message, whether this chat uses memory.
+
+    Fixed once the chat has a message: what a chat did with memory must not
+    change underneath it, and a switch that could be flipped mid-chat would
+    leave earlier replies shaped by memory the chat now claims not to use.
+    """
+    if ephemeral.is_incognito(conversation_id):
+        raise ValueError("an incognito chat never uses memory")
+    with db.tx() as c:
+        if c.execute("SELECT 1 FROM conversations WHERE id = ?", (conversation_id,)).fetchone() is None:
+            raise KeyError(conversation_id)
+        if c.execute("SELECT 1 FROM turns WHERE conversation_id = ? LIMIT 1", (conversation_id,)).fetchone():
+            raise ValueError("memory can only be changed before the first message")
+        if off:
+            c.execute("INSERT OR IGNORE INTO conversation_memory_off (conversation_id) VALUES (?)", (conversation_id,))
+        else:
+            c.execute("DELETE FROM conversation_memory_off WHERE conversation_id = ?", (conversation_id,))
+    return {"id": conversation_id, "memory_off": bool(off)}
 
 
 def is_incognito(conversation_id: str | None) -> bool:
@@ -223,7 +263,7 @@ def search_conversations(q: str, limit: int = 20) -> list[dict]:
         return []
     like = _like(q)
     rows = db.connect().execute(
-        "SELECT c.id, c.title, c.archived_at, c.updated_at,"
+        "SELECT c.id, c.title, c.archived_at, c.updated_at, c.folder_id,"
         "       (SELECT m.text FROM messages m JOIN turns t ON t.id = m.turn_id"
         "         WHERE t.conversation_id = c.id AND m.text LIKE ? ESCAPE '\\'"
         "         ORDER BY t.seq_in_conversation LIMIT 1) AS hit"
@@ -235,12 +275,23 @@ def search_conversations(q: str, limit: int = 20) -> list[dict]:
         (like, like, like, limit),
     ).fetchall()
     return [{"id": r["id"], "title": r["title"], "archived": r["archived_at"] is not None,
+             "folder_id": r["folder_id"],
              "snippet": snippet(r["hit"], q) if r["hit"] else ""} for r in rows]
+
+def folder_of(conversation_id: str | None) -> str | None:
+    """The project (folder) a chat is filed in, or None for a plain chat."""
+    if not conversation_id:
+        return None
+    row = db.connect().execute(
+        "SELECT folder_id FROM conversations WHERE id = ?", (conversation_id,)).fetchone()
+    return row["folder_id"] if row else None
 
 
 def list_conversations(limit: int = 100, archived: bool = False) -> list[dict]:
     rows = db.connect().execute(
-        "SELECT c.*, (SELECT COUNT(*) FROM turns t WHERE t.conversation_id = c.id) AS turn_count"
+        "SELECT c.*, (SELECT COUNT(*) FROM turns t WHERE t.conversation_id = c.id) AS turn_count,"
+        "       (EXISTS(SELECT 1 FROM conversation_memory_off m WHERE m.conversation_id = c.id)"
+        "        OR EXISTS(SELECT 1 FROM folder_memory_off f WHERE f.folder_id = c.folder_id)) AS memory_off"
         "  FROM conversations c"
         f" WHERE c.archived_at IS {'NOT NULL' if archived else 'NULL'}"
         # `c.id DESC` is the tiebreak, and it is not cosmetic: two conversations
@@ -414,6 +465,7 @@ def delete_conversation(conversation_id: str) -> dict:
         cur = c.execute("DELETE FROM conversations WHERE id = ?", (conversation_id,))
         if cur.rowcount == 0:
             raise KeyError(conversation_id)
+        c.execute("DELETE FROM conversation_memory_off WHERE conversation_id = ?", (conversation_id,))
     return {"id": conversation_id, "deleted": True}
 
 
@@ -423,7 +475,8 @@ def list_folders() -> list[dict]:
         "SELECT f.*, (SELECT COUNT(*) FROM conversations c"
         "               WHERE c.folder_id = f.id AND c.archived_at IS NULL) AS conversation_count,"
         "       COALESCE((SELECT i.text FROM folder_instructions i"
-        "                  WHERE i.folder_id = f.id), '') AS instructions"
+        "                  WHERE i.folder_id = f.id), '') AS instructions,"
+        "       EXISTS(SELECT 1 FROM folder_memory_off m WHERE m.folder_id = f.id) AS memory_off"
         "  FROM folders f ORDER BY f.name COLLATE NOCASE")
     return [dict(r) for r in rows]
 
@@ -468,6 +521,18 @@ def set_folder_instructions(folder_id: str, text: str) -> dict:
     return {"id": folder_id, "instructions": text}
 
 
+def set_folder_memory_off(folder_id: str, off: bool) -> dict:
+    """Keep this project's chats out of memory, and memory out of them."""
+    with db.tx() as c:
+        if not c.execute("SELECT 1 FROM folders WHERE id = ?", (folder_id,)).fetchone():
+            raise KeyError(folder_id)
+        if off:
+            c.execute("INSERT OR IGNORE INTO folder_memory_off (folder_id) VALUES (?)", (folder_id,))
+        else:
+            c.execute("DELETE FROM folder_memory_off WHERE folder_id = ?", (folder_id,))
+    return {"id": folder_id, "memory_off": bool(off)}
+
+
 def instructions_for(conversation_id: str) -> str:
     """The instructions of the project this chat is filed in, or ""."""
     row = db.connect().execute(
@@ -487,6 +552,7 @@ def delete_folder(folder_id: str) -> dict:
         cur = c.execute("DELETE FROM folders WHERE id = ?", (folder_id,))
         if cur.rowcount == 0:
             raise KeyError(folder_id)
+        c.execute("DELETE FROM folder_memory_off WHERE folder_id = ?", (folder_id,))
     return {"id": folder_id, "deleted": True}
 
 

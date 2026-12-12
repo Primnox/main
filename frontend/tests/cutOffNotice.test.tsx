@@ -61,6 +61,13 @@ describe('a reply that hit the length limit', () => {
     expect(onSend).toHaveBeenCalledWith('Continue exactly from where you stopped.');
   });
 
+  it('a tool-step limit also offers Continue, resuming the task', () => {
+    const limit = { code: 'step_limit', message: 'Stopped after 8 tool steps.' };
+    const onSend = renderChat([turn('t1', { notices: [limit] })]);
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(onSend).toHaveBeenCalledWith('Carry on with the task from where you stopped.');
+  });
+
   it('offers nothing once there is a newer reply', () => {
     renderChat([turn('t1', { notices: [cut] }), turn('t2')]);
     expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();

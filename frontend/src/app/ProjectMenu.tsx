@@ -15,7 +15,7 @@ import {
   MenuTrigger,
   Textarea,
 } from '@fluentui/react-components';
-import { DeleteRegular, MoreHorizontalRegular, RenameRegular, TextBulletListSquareEditRegular } from '@fluentui/react-icons';
+import { BrainCircuitRegular, DeleteRegular, MoreHorizontalRegular, RenameRegular, TextBulletListSquareEditRegular } from '@fluentui/react-icons';
 import { errorText } from '../lib/crs';
 import { NameDialog } from './NameDialog';
 
@@ -25,11 +25,14 @@ export function ProjectMenu({
   project,
   onRename,
   onInstructions,
+  onMemoryOff,
   onDelete,
 }: {
-  project: { id: string; name: string; instructions?: string };
+  project: { id: string; name: string; instructions?: string; memory_off?: number | boolean };
   onRename: (name: string) => Promise<unknown>;
   onInstructions: (text: string) => Promise<unknown>;
+  /** Keep this project's chats out of memory, and memory out of them. */
+  onMemoryOff?: (off: boolean) => Promise<unknown>;
   onDelete: () => Promise<unknown>;
 }) {
   const [open, setOpen] = useState<'instructions' | 'rename' | 'delete' | null>(null);
@@ -69,6 +72,14 @@ export function ProjectMenu({
             >
               Instructions
             </MenuItem>
+            {onMemoryOff && (
+              <MenuItem
+                icon={<BrainCircuitRegular />}
+                onClick={() => void onMemoryOff(!project.memory_off)}
+              >
+                {project.memory_off ? 'Memory in this project: off' : 'Memory in this project: on'}
+              </MenuItem>
+            )}
             <MenuItem icon={<RenameRegular />} onClick={() => setOpen('rename')}>
               Rename project
             </MenuItem>

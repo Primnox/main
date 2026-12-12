@@ -18,12 +18,14 @@ import {
   Checkmark20Regular,
   Code20Regular,
   Copy20Regular,
+  ArrowDownload20Regular,
   Flowchart20Regular,
   FullScreenMaximize20Regular,
   Organization20Regular,
 } from '@fluentui/react-icons';
 import { useThemeMode, GooSpinner } from '@primnox/ui';
 import { api } from '../lib/crs';
+import { saveArtifact } from './artifactMeta';
 
 const useStyles = makeStyles({
   card: {
@@ -219,6 +221,17 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
           <Tooltip content={copied ? 'Copied' : 'Copy the Mermaid source'} relationship="label">
             <Button size="small" appearance="subtle" icon={copied ? <Checkmark20Regular className="pnx-pop" /> : <Copy20Regular />} onClick={copy} />
           </Tooltip>
+          {drawn && (
+            <Tooltip content="Download as SVG" relationship="label">
+              <Button
+                size="small"
+                appearance="subtle"
+                icon={<ArrowDownload20Regular />}
+                aria-label="Download diagram as SVG"
+                onClick={() => saveArtifact('Diagram', 'svg', null, drawn)}
+              />
+            </Tooltip>
+          )}
           {drawn && (
             <Tooltip content="View larger" relationship="label">
               <Button size="small" appearance="subtle" icon={<FullScreenMaximize20Regular />} onClick={() => setExpanded(true)} />

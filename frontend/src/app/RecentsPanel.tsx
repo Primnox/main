@@ -12,7 +12,10 @@ import {
   ListItem,
   Menu,
   MenuDivider,
+  MenuGroup,
+  MenuGroupHeader,
   MenuItem,
+  MenuItemRadio,
   MenuList,
   MenuPopover,
   MenuTrigger,
@@ -40,6 +43,8 @@ import {
   RenameRegular,
 } from '@fluentui/react-icons';
 import { RailListSkeleton } from '@primnox/ui';
+import { api } from '../lib/crs';
+import { RANGE_LABEL, readRecentsRange, withinRange, writeRecentsRange, type RecentsRange } from './recentsRange';
 import type { ChatApi } from './data/useChat';
 import { ArchivedChatsDialog } from './ArchivedChatsDialog';
 import { NameDialog } from './NameDialog';
@@ -185,6 +190,7 @@ interface Folder {
   id: string;
   name: string;
   instructions?: string;
+  memory_off?: number | boolean;
   conversation_count?: number;
 }
 
@@ -229,6 +235,7 @@ export function RecentsPanel({
   const [selected, setSelected] = useState<Set<string> | null>(null);
   const [confirmMany, setConfirmMany] = useState(false);
   const [shown, setShown] = useState(PAGE);
+  const [range, setRange] = useState<RecentsRange>(readRecentsRange);
 
   /* A chat nobody has written in is not listed unless it is the one open —
      New chat reuses it, so a row for it is only ever an empty "New Chat". */
@@ -238,7 +245,7 @@ export function RecentsPanel({
 
   const pinned = filtered.filter((c) => c.pinned_at);
   const inFolder = (id: string) => filtered.filter((c) => !c.pinned_at && c.folder_id === id);
-  const loose = filtered.filter((c) => !c.pinned_at && !c.folder_id);
+  const loose = filtered.filter((c) => !c.pinned_at && !c.folder_id && withinRange(c.updated_at, range));
   const groups = useMemo(() => {
     const byGroup = new Map<string, Conversation[]>();
     // Drawn a page at a time: hundreds of rows make every click in the rail slow.
@@ -294,7 +301,24 @@ export function RecentsPanel({
             <Button appearance="subtle" size="small" icon={<MoreHorizontalRegular />} aria-label="Chat list options" className={styles.headerMore} />
           </MenuTrigger>
           <MenuPopover>
-            <MenuList>
+            <MenuList
+              checkedValues={{ range: [range] }}
+              onCheckedValueChange={(_, d) => {
+                const next = (d.checkedItems[0] ?? 'all') as RecentsRange;
+                setRange(next);
+                setShown(PAGE);
+                writeRecentsRange(next);
+              }}
+            >
+              <MenuGroup>
+                <MenuGroupHeader>Show</MenuGroupHeader>
+                {(Object.keys(RANGE_LABEL) as RecentsRange[]).map((r) => (
+                  <MenuItemRadio key={r} name="range" value={r}>
+                    {RANGE_LABEL[r]}
+                  </MenuItemRadio>
+                ))}
+              </MenuGroup>
+              <MenuDivider />
               <MenuItem icon={<EyeOff20Regular />} onClick={onIncognito}>
                 New incognito chat
               </MenuItem>
@@ -315,6 +339,13 @@ export function RecentsPanel({
       {selected && (
         <div className={styles.selectBar} role="toolbar" aria-label="Selected chats">
           <Text className={styles.selectCount} aria-live="polite">{selected.size} selected</Text>
+          <Button
+            size="small"
+            appearance="subtle"
+            onClick={() => setSelected(selected.size === filtered.length ? new Set() : new Set(filtered.map((c) => c.id)))}
+          >
+            {selected.size === filtered.length && filtered.length > 0 ? 'Select none' : 'Select all'}
+          </Button>
           <Button size="small" appearance="subtle" icon={<DeleteRegular />} disabled={selected.size === 0} onClick={() => setConfirmMany(true)}>
             Delete
           </Button>
@@ -341,6 +372,7 @@ export function RecentsPanel({
                 project={f}
                 onRename={(name) => chat.renameFolder(f.id, name)}
                 onInstructions={(text) => chat.setFolderInstructions(f.id, text)}
+                onMemoryOff={(off) => chat.setFolderMemoryOff(f.id, off)}
                 onDelete={() => chat.deleteFolder(f.id)}
               />
             </div>
@@ -419,7 +451,7 @@ export function RecentsPanel({
           <DialogBody>
             <DialogTitle>Delete {selected?.size} {selected?.size === 1 ? 'chat' : 'chats'}?</DialogTitle>
             <DialogContent className={styles.dialogText}>
-              Their messages are deleted permanently. Files they produced stay in the Library.
+              Their messages are deleted permanently. Files they produced stay in the Library, and anything remembered from them stays in Memory.
             </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setConfirmMany(false)}>
@@ -437,8 +469,8 @@ export function RecentsPanel({
           <DialogBody>
             <DialogTitle>Delete this chat?</DialogTitle>
             <DialogContent className={styles.dialogText}>
-              “{deleting?.title}” and its messages will be deleted permanently. Files it produced stay in the Library. To
-              hide it but keep it, archive it instead.
+              “{deleting?.title}” and its messages will be deleted permanently. Files it produced stay in the Library, and
+              anything Primnox remembered from it stays in Memory. To hide it but keep it, archive it instead.
             </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setDeleting(null)}>
@@ -486,6 +518,7 @@ function ConvoList({
         <ListItem
           key={c.id}
           value={c.id}
+          onPointerEnter={() => api.prefetchHistory(c.id)}
           onAction={() => (actions.selected ? actions.onToggle(c.id) : onOpen(c.id))}
           aria-current={c.id === activeConversationId ? 'page' : undefined}
           onContextMenu={(e) => {

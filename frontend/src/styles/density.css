@@ -59,3 +59,56 @@ html[data-pnx-reading='easy'] :is(pre, code) {
   letter-spacing: normal;
   word-spacing: normal;
 }
+
+/* Phones: a thumb needs room. Fluent's small buttons are 24-32px, so the
+   buttons in the chat area grow to 44px, and the composer's to 40px so its row
+   (attach, tools, model, send) still fits on one line at 375px. The desktop
+   layout is untouched. */
+@media (max-width: 600px) {
+  .fui-FluentProvider main .fui-Button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .fui-FluentProvider main .pnx-composer .fui-Button {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+
+/* Replies in a serif face (app/displayPrefs.ts). Fluent's text styles read
+   --fontFamilyBase, so changing it here reaches every paragraph, list and
+   heading in a reply; code keeps --fontFamilyMonospace. */
+html[data-pnx-reply-font='serif'] [data-reply] {
+  --fontFamilyBase: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  font-family: var(--fontFamilyBase);
+}
+
+/* Reduce motion chosen inside Primnox (app/displayPrefs.ts): the same effect as
+   the system setting, for someone who has not set that. */
+html[data-pnx-motion='reduced'] *,
+html[data-pnx-motion='reduced'] *::before,
+html[data-pnx-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Native checkboxes, radios and sliders in the brand colour, not the
+   browser's blue. */
+html {
+  accent-color: var(--pnx-main, #8e95e1);
+}
+
+/* Links in a reply: the line sits a little below the text, stays thin, and
+   skips the descenders, so it reads as a link without cutting through letters. */
+[data-reply] a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: auto;
+}
+[data-reply] a:hover {
+  text-decoration-thickness: 2px;
+}

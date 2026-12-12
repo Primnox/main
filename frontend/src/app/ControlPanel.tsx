@@ -42,7 +42,7 @@ const useStyles = makeStyles({
   root: {
     display: 'flex',
     flexDirection: 'column',
-    height: '100vh',
+    height: ['100vh', '100dvh'],
     backgroundColor: tokens.colorNeutralBackground1,
     color: tokens.colorNeutralForeground1,
     borderTop: `3px solid ${tokens.colorBrandBackground}`,

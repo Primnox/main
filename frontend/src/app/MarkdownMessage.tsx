@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -29,8 +29,9 @@ import { slugForHeading } from '@primnox/ui';
 import { API } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
 import { SourceLink } from './webSources';
-import { bracketMath, protectCurrency, remarkSoftBreaks } from './markdownText';
+import { bracketMath, healStreaming, protectCurrency, remarkSoftBreaks } from './markdownText';
 import { DiagramBlock } from './DiagramBlock';
+import { scrollBehavior } from '../lib/motionPrefs';
 
 const JUSTIFY: Record<string, string> = { left: 'flex-start', center: 'center', right: 'flex-end' };
 
@@ -218,8 +219,12 @@ function textOf(node: React.ReactNode): string {
  * math, diagrams. This maps each node onto the Fluent type ramp and real
  * components, so the richness comes from what the model actually sent.
  */
-export function MarkdownMessage({ text, turnId, streaming = false }: { text: string; turnId?: string; streaming?: boolean }) {
+/* Memoised: every token re-renders the chat, and without this each finished
+   reply above the live one was parsed from scratch on every one of them. */
+export const MarkdownMessage = memo(function MarkdownMessage({ text, turnId, streaming = false }: { text: string; turnId?: string; streaming?: boolean }) {
   const styles = useStyles();
+  const streamingRef = useRef(streaming);
+  streamingRef.current = streaming;
   const rootRef = useRef<HTMLDivElement>(null);
 
   /* Ids come from the heading's own text, exactly as extractOutline derives
@@ -237,10 +242,12 @@ export function MarkdownMessage({ text, turnId, streaming = false }: { text: str
     const root = rootRef.current;
     const target =
       root?.querySelector(`[id="${CSS.escape(id)}"]`) ?? root?.querySelector(`[id="user-content-${CSS.escape(id)}"]`);
-    target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    target?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
   };
 
-  /* Built once per (styles, streaming, turnId). Inline, every render made new
+  /* Built once per (styles, turnId); `streaming` is read from a ref, because a
+     new set of renderers when the reply finished remounted every paragraph and
+     code block at once, which showed as a flash. Inline, every render made new
      component types, so react-markdown remounted each custom renderer on every
      re-render of the chat. A DiagramBlock was rebuilt ~9 times a second while
      idle, reset to "Drawing…" each time, and never finished: measured
@@ -328,13 +335,13 @@ export function MarkdownMessage({ text, turnId, streaming = false }: { text: str
         const code = String(children).replace(/\n$/, '');
         if (inline) return <code className={styles.inlineCode}>{children}</code>;
         const language = /language-([\w#+-]+)/.exec(className ?? '')?.[1] ?? '';
-        if (language === 'mermaid') return <DiagramBlock source={code} streaming={streaming} />;
+        if (language === 'mermaid') return <DiagramBlock source={code} streaming={streamingRef.current} />;
         return <CodeBlock language={language} code={code} />;
       },
       // react-markdown wraps fenced code in <pre><code>; CodeBlock already
       // renders its own <pre>, so this one must not nest another.
       pre: ({ children }) => <>{children}</>,
-  }), [styles, streaming, turnId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [styles, turnId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className={mergeClasses(styles.root, streaming && 'pnx-streaming')} ref={rootRef} dir="auto" data-reply={turnId ? '' : undefined}>
@@ -347,8 +354,8 @@ export function MarkdownMessage({ text, turnId, streaming = false }: { text: str
         rehypePlugins={[rehypeRaw, [rehypeSanitize, SANITIZE_SCHEMA], rehypeKatex]}
         components={components}
       >
-        {bracketMath(protectCurrency(text))}
+        {bracketMath(protectCurrency(streaming ? healStreaming(text) : text))}
       </ReactMarkdown>
     </div>
   );
-}
+});

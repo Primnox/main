@@ -73,6 +73,19 @@ CREATE TABLE IF NOT EXISTS conversations (
     pinned_at   INTEGER                       -- when, not whether: pins keep their order
 );
 
+-- Chats started with memory off. A side table rather than a column so the
+-- schema version does not move: a build that has never heard of it still opens
+-- this database, and just ignores the table.
+CREATE TABLE IF NOT EXISTS conversation_memory_off (
+    conversation_id TEXT PRIMARY KEY
+);
+
+-- Projects whose chats leave memory alone, both ways. Same reason as above for
+-- being a side table.
+CREATE TABLE IF NOT EXISTS folder_memory_off (
+    folder_id TEXT PRIMARY KEY
+);
+
 CREATE INDEX IF NOT EXISTS idx_conversations_updated
     ON conversations(updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_conversations_folder

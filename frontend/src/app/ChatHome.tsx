@@ -17,7 +17,7 @@ function firstName(full?: string): string | null {
   return name || null;
 }
 
-/* Below this the page is a phone-width column: the 50px greeting wrapped to
+/* Below this the page is a phone-width column: the greeting wrapped to
    three lines, and the two-up cards left each title a word per line with the
    arrow on top of it. */
 const NARROW_MAX = 600;
@@ -52,8 +52,8 @@ const useStyles = makeStyles({
   heroNarrow: { gap: tokens.spacingVerticalXS, marginBottom: 0 },
   title: {
     margin: 0,
-    fontSize: '50px',
-    lineHeight: '60px',
+    fontSize: '32px',
+    lineHeight: '40px',
     fontWeight: tokens.fontWeightSemibold,
     letterSpacing: '-0.5px',
     color: tokens.colorNeutralForeground1,

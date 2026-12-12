@@ -13,6 +13,7 @@ import {
   Dropdown,
   MessageBar,
   MessageBarBody,
+  Switch,
   Option,
   SearchBox,
   Tab,
@@ -95,6 +96,24 @@ export function MemoryView() {
   const [editText, setEditText] = useState('');
   const [confirmWipe, setConfirmWipe] = useState(false);
   const [tab, setTab] = useState<MemoryTab>('memories');
+  // Paused: what is remembered is kept, but not used and not added to.
+  const [paused, setPaused] = useState(false);
+  // Health, religion, politics and the like are not saved unless this is on.
+  const [sensitive, setSensitive] = useState(false);
+  // Whether Primnox may look through earlier chats when you refer back to them.
+  const [searchChats, setSearchChats] = useState(true);
+  useEffect(() => {
+    api
+      .tunables()
+      .then((d) => {
+        const on = (key: string) => Number(d.tunables.find((t) => t.key === key)?.value ?? 0) === 1;
+        setPaused(on('memory.paused'));
+        setSensitive(on('memory.sensitive'));
+        const found = d.tunables.find((t) => t.key === 'chats.search_past');
+        setSearchChats(found ? Number(found.value) === 1 : true);
+      })
+      .catch(() => undefined);
+  }, []);
   const queryRef = useRef(query);
   queryRef.current = query;
 
@@ -177,7 +196,7 @@ export function MemoryView() {
         actions={
           tab === 'memories' && (
             <>
-              <SearchBox placeholder="Search memories…" value={query} onChange={(_, d) => setQuery(d.value)} />
+              <SearchBox input={{ 'aria-label': 'Search memories' }} placeholder="Search memories…" value={query} onChange={(_, d) => setQuery(d.value)} />
               {/* Hidden rather than greyed out while there is nothing to
                   forget: a disabled destructive button is just noise. */}
               {memories.length > 0 && (
@@ -196,6 +215,50 @@ export function MemoryView() {
               : 'How what Primnox knows connects: memories, decisions, documents, and any folders you have indexed.'
         }
       />
+
+      <Switch
+        checked={paused}
+        label="Pause memory"
+        onChange={(_, d) => {
+          const next = d.checked;
+          setPaused(next);
+          api.setTunables({ 'memory.paused': next ? 1 : 0 }).catch((e) => {
+            setPaused(!next);
+            setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
+          });
+        }}
+      />
+      <Switch
+        checked={searchChats}
+        label="Search and reference chats"
+        onChange={(_, d) => {
+          const next = d.checked;
+          setSearchChats(next);
+          api.setTunables({ 'chats.search_past': next ? 1 : 0 }).catch((e) => {
+            setSearchChats(!next);
+            setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
+          });
+        }}
+      />
+      <Switch
+        checked={sensitive}
+        label="Remember sensitive topics (health, religion, politics)"
+        onChange={(_, d) => {
+          const next = d.checked;
+          setSensitive(next);
+          api.setTunables({ 'memory.sensitive': next ? 1 : 0 }).catch((e) => {
+            setSensitive(!next);
+            setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
+          });
+        }}
+      />
+      {paused && (
+        <MessageBar intent="warning" layout="multiline">
+          <MessageBarBody>
+            Memory is paused. What is remembered is kept, but it is not used in replies and nothing new is added until you turn this off.
+          </MessageBarBody>
+        </MessageBar>
+      )}
 
       <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as MemoryTab)} className={styles.tabs}>
         <Tab value="memories">Memories</Tab>

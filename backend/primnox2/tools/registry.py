@@ -296,7 +296,8 @@ ALWAYS_ADVERTISED = frozenset({
 
 def describe_for_prompt(*, exclude_persistent: bool = False,
                         focus: "str | None" = None,
-                        only: "list[str] | None" = None) -> str:
+                        only: "list[str] | None" = None,
+                        exclude: "frozenset[str] | None" = None) -> str:
     """The tool catalogue, optionally narrowed to what this turn is about.
 
     Narrowing is not a capability change, and that is what makes it safe: the
@@ -316,7 +317,8 @@ def describe_for_prompt(*, exclude_persistent: bool = False,
     The model was not reading that far.
     """
     specs = [s for s in all_specs()
-             if not (exclude_persistent and s.persistent) and s.is_available()]
+             if not (exclude_persistent and s.persistent) and s.is_available()
+             and not (exclude and s.name in exclude)]
     if focus == "desktop":
         chosen = [s for s in specs
                   if s.name in DESKTOP_TOOLS or s.name in ALWAYS_ADVERTISED]

@@ -85,6 +85,7 @@
 .pnx-streaming > :is(ul, ol):last-child > li:last-child::after {
   content: ""; display: inline-block; width: 7px; height: 1.05em; margin-left: 3px; vertical-align: -0.16em; border-radius: 4px;
   background: linear-gradient(var(--pnx-light, #c2c4ef), var(--pnx-main, #8e95e1));
+  background: linear-gradient(in oklch, var(--pnx-light, #c2c4ef), var(--pnx-main, #8e95e1));
   box-shadow: 0 0 8px color-mix(in srgb, var(--pnx-main, #8e95e1) 18%, transparent);
   animation: pnx-ld-w 0.55s var(--pnx-ease-spring, cubic-bezier(0.3, 1.5, 0.5, 1)) infinite;
 }

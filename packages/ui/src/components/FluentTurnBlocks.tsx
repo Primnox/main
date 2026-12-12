@@ -145,8 +145,24 @@ export function PermissionPrompt({
   // line for nothing a person had to do.
   if (request.auto || request.resolved === 'allow_auto') return null;
 
+  /* With focus inside the card, Ctrl+Enter allows once and Esc declines. Only
+     from inside it: a key pressed anywhere else must never approve anything. */
+  const onCardKey = (e: React.KeyboardEvent) => {
+    if (request.resolved || busy !== null) return;
+    const has = (id: string) => request.options.some((o) => o.id === id);
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && has('allow_once')) {
+      e.preventDefault();
+      e.stopPropagation();
+      void choose('allow_once');
+    } else if (e.key === 'Escape' && has('deny')) {
+      e.preventDefault();
+      e.stopPropagation();
+      void choose('deny');
+    }
+  };
+
   return (
-    <div className={styles.card}>
+    <div className={styles.card} onKeyDown={onCardKey}>
       <div className={styles.cardHead}>
         <ShieldCheckmarkRegular />
         <Body1Strong>{request.action}</Body1Strong>
@@ -161,8 +177,15 @@ export function PermissionPrompt({
       ) : (
         <>
           <div className={styles.options}>
-            {request.options.map((o) => (
-              <Button key={o.id} appearance={o.id === 'allow' ? 'primary' : 'secondary'} disabled={busy !== null} onClick={() => choose(o.id)}>
+            {/* Declining comes first, so Tab reaches the safe choice first. */}
+            {[...request.options].sort((x, y) => Number(y.id === 'deny') - Number(x.id === 'deny')).map((o) => (
+              <Button
+                key={o.id}
+                appearance={o.id === 'allow_once' ? 'primary' : 'secondary'}
+                disabled={busy !== null}
+                onClick={() => choose(o.id)}
+                title={o.id === 'allow_once' ? 'Ctrl+Enter' : o.id === 'deny' ? 'Esc' : undefined}
+              >
                 {o.label}
               </Button>
             ))}

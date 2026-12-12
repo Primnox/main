@@ -57,7 +57,7 @@ const useStyles = makeStyles({
   colCreated: { flexGrow: 0, flexShrink: 0, flexBasis: '132px' },
   colHidden: { display: 'none' },
   colActions: { flexGrow: 0, flexShrink: 0, flexBasis: '84px', justifyContent: 'flex-end' },
-  row: { cursor: 'pointer' },
+  row: { cursor: 'pointer', minHeight: '48px' },
   actions: { display: 'flex', gap: tokens.spacingHorizontalXXS },
   hiddenInput: { display: 'none' },
   message: { marginTop: tokens.spacingVerticalM },
@@ -72,6 +72,7 @@ const FILES_FULL_MIN = 560;
 const COMPACT_HIDES = new Set(['kind', 'created']);
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' });
 
 /* Every file Primnox holds — uploads, and what its tools produced — from
  * GET /assets.
@@ -179,6 +180,16 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
   const colClass = (id: TableColumnId): string | undefined =>
     mergeClasses(colClasses[String(id)], compact && COMPACT_HIDES.has(String(id)) && styles.colHidden) || undefined;
 
+  /* Five files called deck.pptx look like one file five times. Where a name
+     repeats, the line under it also says when that one was made. Read through
+     a ref because the columns below are built once. */
+  const repeatedNames = useRef(new Set<string>());
+  {
+    const seen = new Set<string>();
+    const again = new Set<string>();
+    for (const a of assets ?? []) (seen.has(a.original_name) ? again : seen).add(a.original_name);
+    repeatedNames.current = again;
+  }
   const columns: TableColumnDefinition<AssetRow>[] = useMemo(
     () => [
       createTableColumn<AssetRow>({
@@ -188,7 +199,11 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
         renderCell: (item) => (
           <TableCellLayout
             media={<img src={fileIcon(item.kind, item.original_name)} alt="" aria-hidden="true" className={styles.icon} />}
-            description={SOURCE_LABEL[item.source] ?? item.source}
+            description={
+              repeatedNames.current.has(item.original_name)
+                ? `${SOURCE_LABEL[item.source] ?? item.source} · ${timeFormat.format(new Date(item.created_at))}`
+                : SOURCE_LABEL[item.source] ?? item.source
+            }
           >
             <span className={styles.name}>{item.original_name}</span>
           </TableCellLayout>
@@ -250,7 +265,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
 
   const actions = (
     <>
-        <SearchBox placeholder={filter === 'Artifacts' ? 'Search artifacts…' : 'Search files…'} value={query} onChange={(_, data) => setQuery(data.value)} />
+        <SearchBox input={{ 'aria-label': filter === 'Artifacts' ? 'Search artifacts' : 'Search files' }} placeholder={filter === 'Artifacts' ? 'Search artifacts…' : 'Search files…'} value={query} onChange={(_, data) => setQuery(data.value)} />
         <input
           ref={inputRef}
           type="file"

@@ -1054,6 +1054,8 @@ export interface VaultStatus {
 }
 
 /** Sends not yet answered, by what they say, with the id each was given. */
+const PREFETCH_MAX_AGE_MS = 3000;
+const prefetched = new Map<string, { at: number; read: Promise<any> }>();
 const unanswered = new Map<string, string>();
 
 export const api = {
@@ -1065,7 +1067,7 @@ export const api = {
     }).then(json),
   /** Rename, pin, file or archive — all one row, so all one call. */
   updateConversation: (id: string, patch: {
-    title?: string; pinned?: boolean; folder_id?: string | null; archived?: boolean;
+    title?: string; pinned?: boolean; folder_id?: string | null; archived?: boolean; memory_off?: boolean;
   }) => fetch(`${API}/conversations/${id}`, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(patch),
@@ -1090,10 +1092,31 @@ export const api = {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ instructions }),
     }).then(json),
+  setFolderMemoryOff: (id: string, memory_off: boolean) =>
+    fetch(`${API}/folders/${id}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ memory_off }),
+    }).then(json),
   deleteFolder: (id: string) =>
     fetch(`${API}/folders/${id}`, { method: 'DELETE' }).then(json),
   /** §3.3.3 — opening a conversation is a state read, never a replay. */
-  history: (id: string) => fetch(`${API}/conversations/${id}/history`).then(json),
+  history: (id: string) => {
+    // A read started when the pointer reached the row is used once, if it is
+    // still fresh. Anything older is fetched again so a reply that finished in
+    // between is never missing.
+    const early = prefetched.get(id);
+    prefetched.delete(id);
+    if (early && Date.now() - early.at < PREFETCH_MAX_AGE_MS) return early.read;
+    return fetch(`${API}/conversations/${id}/history`).then(json);
+  },
+  /** Start reading a conversation before it is opened (pointer over its row). */
+  prefetchHistory: (id: string) => {
+    const early = prefetched.get(id);
+    if (early && Date.now() - early.at < PREFETCH_MAX_AGE_MS) return;
+    const read = fetch(`${API}/conversations/${id}/history`).then(json);
+    read.catch(() => prefetched.delete(id));
+    prefetched.set(id, { at: Date.now(), read });
+  },
   send: (conversationId: string, text: string, assetIds: string[] = []) => {
     // The same id is used until a send is answered, so pressing Send again
     // after a lost response cannot ask the model twice.
@@ -1269,6 +1292,9 @@ export const api = {
     fetch(`${API}/artifacts/${encodeURIComponent(id)}/restore`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version }),
     }).then(json),
+  /** A copy of the current version as a new artifact in the same chat. */
+  duplicateArtifact: (id: string): Promise<ArtifactRow> =>
+    fetch(`${API}/artifacts/${encodeURIComponent(id)}/duplicate`, { method: 'POST' }).then(json),
   renameArtifact: (id: string, title: string): Promise<ArtifactRow> =>
     fetch(`${API}/artifacts/${encodeURIComponent(id)}`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title }),

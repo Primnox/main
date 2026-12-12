@@ -114,6 +114,11 @@ def _check_public(url: str) -> None:
     host = parts.hostname
     if not host:
         raise BlockedAddress("That address has no host name.")
+    # "https://name:secret@host/" sends the secret to a site the person did not
+    # choose, or dresses one site's address up as another's. Refused, as Claude's
+    # own fetch tool does.
+    if parts.username is not None or parts.password is not None:
+        raise BlockedAddress("That address carries a username or password, which web fetches do not send.")
     try:
         infos = socket.getaddrinfo(host, parts.port or (443 if parts.scheme == "https" else 80))
     except socket.gaierror as exc:

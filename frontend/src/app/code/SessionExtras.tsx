@@ -37,6 +37,7 @@ import { codeError } from './errors';
 import { likelyBase, reviewPrompt, type ReviewTarget } from './reviewPrompt';
 import type { CodeTurn } from './codeFold';
 import { ResizeHandle, usePaneWidth } from '../ResizeHandle';
+import { readNotifyWhenReady } from '../notifyPref';
 
 const useStyles = makeStyles({
   /* ── Browser ── */
@@ -870,7 +871,7 @@ export function useNotifyOnChange(label: string, states: { id: string; state: st
 /* Said only while Primnox is not in front: a system notification when
    allowed, and a mark in the window title until it is looked at again. */
 function notifyAway(what: string, label: string, app = 'Primnox Code') {
-  if (document.hasFocus()) return;
+  if (document.hasFocus() || !readNotifyWhenReady()) return;
   if (!document.title.startsWith('● ')) document.title = `● ${document.title}`;
   try {
     if ('Notification' in window && Notification.permission === 'granted') {

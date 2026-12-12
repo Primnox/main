@@ -68,6 +68,10 @@ table rather than one number:
 For a chart, or a deck or PDF built from the numbers, ask for the
 `themed-documents` skill — it has the builders and the matching palettes.
 
+Formulas written by openpyxl (`ws['B9'] = '=SUM(B2:B8)'`) hold no result until Excel opens the file, so the
+app and any other reader show the formula text. When the numbers matter, write the computed value
+and say so, or write both: the value in the cell and the formula in a note beside it.
+
 Which libraries are actually installed is listed in your system prompt; pandas,
 numpy, matplotlib, openpyxl and xlsxwriter are normally among them. Do not
 import anything that is not on that list — there is no network to install it

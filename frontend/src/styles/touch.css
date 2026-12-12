@@ -1,0 +1,7 @@
+/* Touch screens: a text field smaller than 16px makes iOS zoom the page when it
+   is tapped. Every text field is at least 16px there; desktop is unchanged. */
+@media (pointer: coarse) {
+  .fui-FluentProvider :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit']), textarea, select) {
+    font-size: 16px !important;
+  }
+}
