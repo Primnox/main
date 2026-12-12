@@ -47,6 +47,8 @@ const useStyles = makeStyles({
   overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 22, display: 'flex', maxWidth: '100%', width: '100%' },
   grid: { marginTop: tokens.spacingVerticalM },
   icon: { width: '20px', height: '20px' },
+  /* An image file shows itself, not a generic icon. */
+  thumb: { width: '28px', height: '28px', objectFit: 'cover', borderRadius: tokens.borderRadiusSmall },
   name: { overflowWrap: 'anywhere' },
   /* DataGrid gives every column an equal share, which left the file name a
      fifth of the table (wrapping to four lines) beside three mostly empty
@@ -198,7 +200,14 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
         renderHeaderCell: () => 'Name',
         renderCell: (item) => (
           <TableCellLayout
-            media={<img src={fileIcon(item.kind, item.original_name)} alt="" aria-hidden="true" className={styles.icon} />}
+            media={
+              item.kind === 'image' ? (
+                <img src={api.assetUrl(item.id, true)} alt="" aria-hidden="true" loading="lazy" className={styles.thumb}
+                  onError={(e) => { e.currentTarget.src = fileIcon(item.kind, item.original_name); e.currentTarget.className = styles.icon; }} />
+              ) : (
+                <img src={fileIcon(item.kind, item.original_name)} alt="" aria-hidden="true" className={styles.icon} />
+              )
+            }
             description={
               repeatedNames.current.has(item.original_name)
                 ? `${SOURCE_LABEL[item.source] ?? item.source} · ${timeFormat.format(new Date(item.created_at))}`
