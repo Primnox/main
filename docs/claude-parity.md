@@ -43,6 +43,7 @@ Source: `Claude in full depth.md` (8,258 lines). Branch `feature/speed-and-polis
 | Rail folds to icons while Settings is open; toggle and Ctrl+B still work | Done |
 | Library image files show a thumbnail | Done |
 | Context-overflow message says what to do next | Done |
+| Retry the newest reply with another saved model | Done (backend route reads `model_profile`) |
 | Export all chats as one Markdown file (Privacy & Security); Memory Export button | Done |
 | Long code blocks: Copy code at the bottom too | Done |
 | A turn stopped before any reply offers Try again | Done |

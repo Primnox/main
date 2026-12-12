@@ -449,7 +449,7 @@ export function ChatView({
   conversationTitle: string;
   onSend: (text: string, assetIds?: string[]) => Promise<void>;
   onCancel: (turnId: string) => Promise<unknown>;
-  onRetry: (turnId: string, editedText?: string) => Promise<unknown>;
+  onRetry: (turnId: string, editedText?: string, modelProfile?: string) => Promise<unknown>;
   /** Editing an older message. Without it only the newest can be edited. */
   onBranch?: (turnId: string, text: string) => Promise<unknown>;
   /* Same question again, held to what was asked. Optional: without it the
@@ -542,6 +542,16 @@ export function ChatView({
   const [composerError, setComposerError] = useState<string | null>(null);
   const [preview, setPreview] = useState<PreviewTarget | null>(null);
   const [retrying, setRetrying] = useState<string | null>(null);
+  /* The saved models other than the one in use, for "Ask again with another
+     model". Read once, when the chat opens; none means no menu. */
+  const [otherModels, setOtherModels] = useState<{ name: string; model: string }[]>([]);
+  useEffect(() => {
+    let live = true;
+    api.models().then((d) => {
+      if (live) setOtherModels((d.profiles ?? []).filter((p: { active: boolean }) => !p.active).map((p: { name: string; model: string }) => ({ name: p.name, model: p.model })));
+    }).catch(() => undefined);
+    return () => { live = false; };
+  }, []);
   const sendingRef = useRef(false);
   /* An attachment is extracted before the turn starts, so no asset.ready
      event names it during the turn — history carries it, the live stream
@@ -896,8 +906,8 @@ export function ChatView({
 
   /* A focused retry is a new turn like any other retry; the reply it replaces
      stays in the transcript, so the two can be compared. */
-  const retry = async (turnId: string, { focused = false }: { focused?: boolean } = {}) => {
-    const send = focused ? onRetryFocused : onRetry;
+  const retry = async (turnId: string, { focused = false, profile }: { focused?: boolean; profile?: string } = {}) => {
+    const send = focused ? onRetryFocused : profile ? (id: string) => onRetry(id, undefined, profile) : onRetry;
     if (!send) return;
     setRetrying(turnId);
     try {
@@ -1992,16 +2002,42 @@ export function ChatView({
                       t.id === state.turns[state.turns.length - 1]?.id &&
                       !runningTurn &&
                       !retried.has(t.id) && (
-                        <Tooltip content="Ask again for a new reply" relationship="label">
-                          <Button
-                            size="small"
-                            appearance="subtle"
-                            icon={<ArrowClockwiseRegular />}
-                            className={busyButtonClass('retry', retrying === t.id)}
-                            disabled={retrying === t.id}
-                            onClick={() => retry(t.id)}
-                          />
-                        </Tooltip>
+                        <span className={styles.copyPair}>
+                          <Tooltip content="Ask again for a new reply" relationship="label">
+                            <Button
+                              size="small"
+                              appearance="subtle"
+                              icon={<ArrowClockwiseRegular />}
+                              className={busyButtonClass('retry', retrying === t.id)}
+                              disabled={retrying === t.id}
+                              onClick={() => retry(t.id)}
+                            />
+                          </Tooltip>
+                          {otherModels.length > 0 && (
+                            <Menu positioning="below-start">
+                              <MenuTrigger disableButtonEnhancement>
+                                <Tooltip content="Ask again with another model" relationship="label">
+                                  <Button
+                                    size="small"
+                                    appearance="subtle"
+                                    className={styles.copyMore}
+                                    icon={<ChevronDownRegular />}
+                                    disabled={retrying === t.id}
+                                  />
+                                </Tooltip>
+                              </MenuTrigger>
+                              <MenuPopover>
+                                <MenuList>
+                                  {otherModels.map((m) => (
+                                    <MenuItem key={m.name} onClick={() => retry(t.id, { profile: m.name })}>
+                                      {m.model ? `${m.name} · ${m.model}` : m.name}
+                                    </MenuItem>
+                                  ))}
+                                </MenuList>
+                              </MenuPopover>
+                            </Menu>
+                          )}
+                        </span>
                       )}
                     {(tracingOn || watched.has(t.id)) && (
                       <Tooltip content="What happened in this turn, step by step" relationship="description">

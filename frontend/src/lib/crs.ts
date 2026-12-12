@@ -1160,9 +1160,10 @@ export const api = {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
     }).then(json),
   /** `text` is an edit of the message; without it the same words are asked again. */
-  retry: (turnId: string, text?: string) =>
-    fetch(`${API}/turns/${turnId}/retry`, text === undefined ? { method: 'POST' } : {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
+  retry: (turnId: string, text?: string, modelProfile?: string) =>
+    fetch(`${API}/turns/${turnId}/retry`, text === undefined && modelProfile === undefined ? { method: 'POST' } : {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...(text !== undefined && { text }), ...(modelProfile !== undefined && { model_profile: modelProfile }) }),
     }).then(json),
   /** Same question again, held to what was asked. A new turn, like retry. */
   /* Thumbs on a finished reply, kept on this machine (tracker 1.10). */

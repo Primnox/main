@@ -19,6 +19,8 @@ Polish (from the Claude parity report and the design videos):
 - **Error prevention.** A new exam date in the past is refused.
 - Typography and touch: balanced headings, replies avoid a lone last word,
   hairline avatar rings, no tap delay on controls.
+- **Ask again with another model.** Beside the retry arrow on the newest reply,
+  a menu lists your other saved models; the retry runs on the one you pick.
 - Home greeting in a light serif; an overflowing chat says what to do next.
 
 Code:

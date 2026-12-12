@@ -142,7 +142,7 @@ export function useChat() {
   }, []);
 
   const cancelTurn = useCallback((turnId: string) => api.cancel(turnId), []);
-  const retryTurn = useCallback((turnId: string, text?: string) => api.retry(turnId, text), []);
+  const retryTurn = useCallback((turnId: string, text?: string, modelProfile?: string) => api.retry(turnId, text, modelProfile), []);
   const retryFocusedTurn = useCallback((turnId: string) => api.retryFocused(turnId), []);
 
   /* After the open conversation goes away (deleted, archived, or an incognito

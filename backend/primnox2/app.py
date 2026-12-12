@@ -1013,7 +1013,12 @@ async def retry_turn_focused(turn_id: str) -> dict:
 async def retry_turn(turn_id: str, request: Request = None) -> dict:
     """CRS §5.2.3 — retry makes a new turn, it never reopens the failed one.
     A "text" in the body is the user's edited message."""
-    edited = _text_field(await _json(request)) if request else ""
+    body = await _json(request) if request else {}
+    edited = _text_field(body)
+    # A per-turn model choice, as on a normal send: "Retry with another model".
+    # Best-effort — an unset or unknown name degrades to the active provider.
+    raw_profile = body.get("model_profile") if isinstance(body, dict) else None
+    model_profile = (raw_profile.strip() or None) if isinstance(raw_profile, str) else None
     try:
         turn = turns.retry_turn(turn_id, edited or None)
     except KeyError as exc:
@@ -1024,7 +1029,8 @@ async def retry_turn(turn_id: str, request: Request = None) -> dict:
     # table instead meant retrying an incognito turn found no row, raised, and
     # left a turn queued that nothing would ever pick up.
     scheduler.enqueue(turn["turn_id"], "chat.reply",
-                      {"conversation_id": turn["conversation_id"], "text": turn["text"]})
+                      {"conversation_id": turn["conversation_id"], "text": turn["text"],
+                       "model_profile": model_profile})
     return turn
 
 
