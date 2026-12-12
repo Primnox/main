@@ -11,6 +11,7 @@ the message written for a person, which the front end's request helper shows.
     POST   /artifacts/{id}/duplicate               a copy, as a new artifact
     PATCH  /artifacts/{id}          {"title"}      rename
     DELETE /artifacts/{id}
+    PUT    /artifacts/{id}/content  {"content"}    the person's own edit, as a new version
     GET    /artifacts/{id}/data                    what the page saved (localStorage)
     PUT    /artifacts/{id}/data     {"data"}       replace it
 """
@@ -26,6 +27,10 @@ router = APIRouter()
 
 class RestoreBody(BaseModel):
     version: StrictInt
+
+
+class ContentBody(BaseModel):
+    content: StrictStr
 
 
 class DataBody(BaseModel):
@@ -123,3 +128,20 @@ def put_data(artifact_id: str, body: DataBody) -> dict:
         raise _missing(exc)
     except service.ArtifactError as exc:
         raise HTTPException(status_code=413, detail=str(exc))
+
+
+@router.put("/artifacts/{artifact_id}/content")
+def put_content(artifact_id: str, body: ContentBody) -> dict:
+    """The person typed the change themselves (an editable document). A new
+    version like any other, so it can be compared and undone the same way."""
+    try:
+        return service.update(artifact_id, content=body.content, summary="edited by you")
+    except KeyError as exc:
+        raise _missing(exc)
+    except service.ArtifactError as exc:
+        said = str(exc)
+        if "empty" in said:
+            said = "A document can't be empty. Type something, or delete the artifact instead."
+        elif said[:1].islower():
+            said = said[:1].upper() + said[1:]
+        raise HTTPException(status_code=400, detail=said)

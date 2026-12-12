@@ -1429,6 +1429,15 @@ def _artifact_create(args: dict, ctx: ToolContext) -> dict:
     if not ctx.conversation_id:
         return {"status": "error", "summary": "no conversation",
                 "output": "An artifact belongs to a conversation, and this call has none."}
+    from ..chat import ephemeral
+    if ephemeral.is_incognito(ctx.conversation_id):
+        # An artifact is saved for good, and an incognito chat saves nothing.
+        # Said plainly, with what to do instead, rather than "no conversation".
+        return {"status": "error", "summary": "not in incognito",
+                "output": ("Artifacts aren't saved in an incognito chat, because an incognito chat "
+                           "keeps nothing. Put the content in your reply instead: a code block for "
+                           "a page or code, or the text itself for a document. If the person wants "
+                           "to keep it as an artifact, they can ask again in an ordinary chat.")}
     try:
         art = artifacts.create(ctx.conversation_id, args.get("title"), args.get("kind"),
                                args.get("content"), language=args.get("language"),

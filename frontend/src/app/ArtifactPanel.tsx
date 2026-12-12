@@ -18,6 +18,7 @@ import {
   MessageBarTitle,
   Tab,
   TabList,
+  Textarea,
   ToggleButton,
   Tooltip,
   makeStyles,
@@ -95,6 +96,14 @@ const useStyles = makeStyles({
   body: { flex: 1, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', position: 'relative' },
   inner: { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' },
   /* A document reads as a page: a measured column with room around it. */
+  editor: {
+    flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS,
+    padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalXXL}`, maxWidth: '760px', width: '100%',
+    boxSizing: 'border-box', margin: '0 auto',
+  },
+  editorBox: { flex: 1, minHeight: '320px', '& textarea': { fontFamily: tokens.fontFamilyMonospace, fontSize: '13.5px', lineHeight: '1.6', maxHeight: 'none' } },
+  muted: { color: tokens.colorNeutralForeground3 },
+  editorBar: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
   doc: { padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalXXL}`, maxWidth: '720px', width: '100%', boxSizing: 'border-box', margin: '0 auto' },
   image: { maxWidth: '100%', height: 'auto', display: 'block', margin: '0 auto' },
   imageWrap: { padding: tokens.spacingHorizontalL, backgroundColor: '#fff', flex: 1 },
@@ -236,6 +245,10 @@ export function ArtifactPanel({
   /* Renaming: the backend has always taken a new title (PATCH /artifacts/{id});
      the panel had no way to give it one. */
   const [renaming, setRenaming] = useState<string | null>(null);
+  /* Editing a document by hand: `draft` is the text being typed, null when not
+     editing. Saving makes a new version, like a change Primnox makes. */
+  const [draft, setDraft] = useState<string | null>(null);
+  const [savingDraft, setSavingDraft] = useState(false);
   const [copied, setCopied] = useState(false);
   const [reload, setReload] = useState(0);
   const [sel, setSel] = useState<Selected | null>(null);
@@ -365,6 +378,25 @@ export function ArtifactPanel({
     },
     [latest],
   );
+
+  const saveDraft = async () => {
+    if (!loaded || draft === null) return;
+    if (draft === loaded.content) { setDraft(null); return; }
+    setSavingDraft(true);
+    try {
+      await api.saveArtifactContent(loaded.id, draft);
+      setDraft(null);
+      setReload((n) => n + 1);
+      onChanged?.();
+    } catch (e) {
+      setError(errorText(e, 'Could not save your changes.'));
+    } finally {
+      setSavingDraft(false);
+    }
+  };
+  // Another artifact or version means a different text; an edit in progress
+  // belongs to the one it started on.
+  useEffect(() => { setDraft(null); }, [id]);
 
   const saveTitle = async () => {
     const next = (renaming ?? '').trim();
@@ -741,6 +773,11 @@ export function ArtifactPanel({
               </Menu>
             )}
             <span className={styles.split}>
+              {loaded.kind === 'markdown' && shown === latest && draft === null && (
+                <Tooltip content="Edit the text yourself" relationship="label">
+                  <Button appearance="subtle" size="small" icon={<PnxEdit />} aria-label="Edit" onClick={() => { setView('preview'); setDraft(loaded.content); }} />
+                </Tooltip>
+              )}
               <Tooltip content={copied ? 'Copied' : 'Copy'} relationship="label">
                 <Button
                   appearance="subtle"
@@ -979,6 +1016,32 @@ export function ArtifactPanel({
             ) : loaded.kind === 'svg' ? (
               <div className={styles.imageWrap}>
                 <img src={svgDataUrl(content)} alt={loaded.title} className={styles.image} />
+              </div>
+            ) : loaded.kind === 'markdown' && draft !== null ? (
+              <div className={styles.editor}>
+                <Textarea
+                  className={styles.editorBox}
+                  aria-label={`Edit ${loaded.title}`}
+                  value={draft}
+                  autoFocus
+                  resize="none"
+                  // Start at the end: adding to a document is the common edit.
+                  onFocus={(e) => { const t = e.currentTarget; t.selectionStart = t.selectionEnd = t.value.length; }}
+                  onChange={(_, d) => setDraft(d.value)}
+                  onKeyDown={(e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void saveDraft(); }
+                    if (e.key === 'Escape' && draft === loaded.content) { e.preventDefault(); e.stopPropagation(); setDraft(null); }
+                  }}
+                />
+                <div className={styles.editorBar}>
+                  <Button appearance="primary" size="small" disabled={savingDraft || draft === loaded.content} onClick={() => void saveDraft()}>
+                    {savingDraft ? 'Saving…' : 'Save as new version'}
+                  </Button>
+                  <Button appearance="subtle" size="small" disabled={savingDraft} onClick={() => setDraft(null)}>
+                    {draft === loaded.content ? 'Close' : 'Discard changes'}
+                  </Button>
+                  <Caption1 className={styles.muted}>Markdown. Ctrl+S saves.</Caption1>
+                </div>
               </div>
             ) : loaded.kind === 'markdown' ? (
               <div className={styles.doc} ref={docRef}>
