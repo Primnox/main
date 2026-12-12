@@ -13,6 +13,7 @@ import {
   Input,
   Link,
   MessageBar,
+  MessageBarActions,
   MessageBarBody,
   Switch,
   Text,
@@ -436,6 +437,12 @@ function EventDialog({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  /* Closing with edits not saved asks first, so a stray Esc or a click outside
+     does not throw away a half-written event. */
+  const fields = JSON.stringify([title, allDay, startDate, startTime, endDate, endTime, location, notes]);
+  const initialFields = useRef(fields);
+  const [discarding, setDiscarding] = useState(false);
+  const requestClose = () => (fields !== initialFields.current && !busy ? setDiscarding(true) : onClose());
 
   if (event?.source === 'google') {
     return (
@@ -520,7 +527,7 @@ function EventDialog({
   };
 
   return (
-    <Dialog open onOpenChange={(_, d) => !d.open && onClose()}>
+    <Dialog open onOpenChange={(_, d) => !d.open && requestClose()}>
       <DialogSurface>
         <DialogBody>
           <DialogTitle>{event ? 'Edit event' : 'New event'}</DialogTitle>
@@ -577,6 +584,15 @@ function EventDialog({
                   <MessageBarBody>{error}</MessageBarBody>
                 </MessageBar>
               )}
+              {discarding && (
+                <MessageBar intent="warning" role="alert">
+                  <MessageBarBody>Discard your changes to this event?</MessageBarBody>
+                  <MessageBarActions>
+                    <Button size="small" onClick={() => setDiscarding(false)}>Keep editing</Button>
+                    <Button size="small" appearance="primary" onClick={onClose}>Discard</Button>
+                  </MessageBarActions>
+                </MessageBar>
+              )}
             </form>
           </DialogContent>
           <DialogActions fluid>
@@ -591,7 +607,7 @@ function EventDialog({
                 </Button>
               ))}
             <div className={styles.spacer} />
-            <Button appearance="secondary" onClick={onClose}>
+            <Button appearance="secondary" onClick={requestClose}>
               Cancel
             </Button>
             <Button appearance="primary" disabled={!title.trim() || busy || endsBeforeStart} onClick={save}>
