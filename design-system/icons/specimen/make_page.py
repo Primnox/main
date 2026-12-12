@@ -36,6 +36,10 @@ RULES=[('Character','Fluid and calm. Corners are soft curves, shapes lean on the
 ('Direction','Chevrons, arrows and send mirror in right-to-left layouts. Search, document, copy and chat do not.'),
 ('Detail','Keep one inner detail per glyph. If it disappears at 16, it belongs in the 20 master only.')]
 DEC=['Dark mode stroke: keep 1.5px or lighten to 1.4px.','Which icons need a Filled variant.','Whether the drop motif goes beyond memory.','Naming and aliases for the @primnox/icons package.']
+names=sorted({f.name.split('-fluid-20')[0] for f in C.glob('*-fluid-20.svg')})
+def gcell(n):
+    return f'<div class="gc"><span class="gi">{svg(n,"fluid")}</span><span class="gn">{n}</span></div>'
+grid=''.join(gcell(n) for n in names)
 rules=''.join(f'<div class="rule"><h3>{a}</h3><p>{b}</p></div>' for a,b in RULES)
 dec=''.join(f'<li>{d}</li>' for d in DEC)
 html=f'''<!DOCTYPE html>
@@ -79,6 +83,9 @@ button:focus-visible{{outline:2px solid var(--accent);outline-offset:2px}}
 .t-proposed{{color:var(--accent)}} .t-rejected{{opacity:.55}} .t-alternate{{opacity:.7}}
 .ic{{width:var(--sz,20px);height:var(--sz,20px)}}
 .s16 .ic{{width:16px;height:16px}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:14px}}
+.gc{{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:10px}}
+.gi .ic{{width:24px;height:24px}} .gn{{font-size:11px;color:var(--mute);text-align:center;overflow-wrap:anywhere}}
 .note{{color:var(--mute);font-size:13px;margin-top:10px;max-width:70ch}}
 ul.dec{{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}}
 .gaps{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px}}
@@ -102,6 +109,7 @@ ul.dec{{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
 <section><h2>The 16px master</h2>
 <p class="lede">The scaled 20 drawing thins to 1.2px. The own 16 drawing keeps 1.5px and drops the second text line and the drop's inner curl.</p>
 <div class="surface" style="margin-top:14px">{table16()}</div></section>
+<section><h2>The full set</h2><p class="lede">{len(names)} outline glyphs now in the app, each with a 20 and a 16 drawing. Filled states are masked variants of the same shapes.</p><div class="grid">{grid}</div></section>
 <section class="gaps"><h2>Open for your call</h2><ul class="dec">{dec}</ul>
 <p class="note">Not yet checked: the glyphs inside the real app, next to the Fluent originals, or with people recognising them. Only six glyphs are drawn, so test the rules on a seventh, such as settings or branch.</p></section>
 </main>
