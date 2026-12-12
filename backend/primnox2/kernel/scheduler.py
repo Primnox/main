@@ -1938,13 +1938,33 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
     return "internal", "Something went wrong while writing this reply. Try again.", True
 
 
+# Replies being written right now, and when the last one ended. The memory
+# agent files queued memories with the same model, so it waits for quiet.
+_replies_lock = threading.Lock()
+_replies_running = 0
+_last_reply_end = 0.0
+
+
+def replies_in_progress() -> int:
+    with _replies_lock:
+        return _replies_running
+
+
+def seconds_since_last_reply() -> float:
+    with _replies_lock:
+        return float("inf") if _last_reply_end == 0 else time.monotonic() - _last_reply_end
+
+
 def _run_chat_taking_notes(self: Scheduler, job: dict) -> None:
     """A chat turn that accepts the user's notes while it runs (steering.py).
 
     Whatever it never read is announced as missed when it ends, and the
     client sends each as a follow-up message instead."""
+    global _replies_running, _last_reply_end
     turn_id = job["turn_id"]
     steering.open_turn(turn_id)
+    with _replies_lock:
+        _replies_running += 1
     try:
         Scheduler._run_chat(self, job)
     except Exception as exc:
@@ -1957,6 +1977,9 @@ def _run_chat_taking_notes(self: Scheduler, job: dict) -> None:
             turns.fail(turn_id, code, message, retryable)
         self._finish(job["id"], "failed", error=f"{type(exc).__name__}: {exc}")
     finally:
+        with _replies_lock:
+            _replies_running = max(0, _replies_running - 1)
+            _last_reply_end = time.monotonic()
         # "Allow for this turn" ends with the turn; the grants were kept for
         # the life of the process before.
         try:

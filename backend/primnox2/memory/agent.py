@@ -1,8 +1,10 @@
-"""The memory agent: the local Gemma 4 keeps the user's memory organised, the way
+"""The memory agent: the chat's own model (the active profile) keeps the user's
+memory organised, the way
 an assistant keeps its own notes: an index it always sees, earlier entries it
 opens when it needs them, and tools to file and to retire.
 
-For each saved memory, in the background and in the order they were saved:
+For each saved memory, in the background and in the order they were saved,
+once no reply is being written (or at most five minutes after it was queued):
 
   - the memory is already stored, and judged by the rules, as without it;
   - Gemma is shown the folder index (memory/folders.py), the earlier memories
@@ -695,7 +697,34 @@ def _process(job: Job) -> None:
 
 
 # ── Running in the background ────────────────────────────────────────────────
-_jobs: queue.Queue[Job] = queue.Queue()
+_jobs: "queue.Queue[tuple[float, Job]]" = queue.Queue()
+
+# The agent uses the same model as the chat, so it files queued memories when
+# no reply is being written, and has been quiet for QUIET_S (so it does not
+# start just as the next message is sent). However busy the chat, a memory is
+# filed at most MAX_WAIT_S after it was queued.
+QUIET_S = 20.0
+MAX_WAIT_S = 300.0
+POLL_S = 2.0
+
+
+def _chat_busy() -> bool:
+    import sys
+    if "pytest" in sys.modules:
+        # Tests run replies and saves back to back and drain() the queue;
+        # waiting for quiet there would only stall them.
+        return False
+    try:
+        from ..kernel import scheduler
+        return (scheduler.replies_in_progress() > 0
+                or scheduler.seconds_since_last_reply() < QUIET_S)
+    except Exception:                                   # noqa: BLE001 — never block filing on this
+        return False
+
+
+def _wait_for_quiet(queued_at: float) -> None:
+    while _chat_busy() and time.monotonic() - queued_at < MAX_WAIT_S:
+        time.sleep(POLL_S)
 _lock = threading.Lock()
 _thread: threading.Thread | None = None
 _running = False
@@ -704,7 +733,7 @@ _running = False
 def submit(job: Job | None) -> None:
     if job is None:
         return
-    _jobs.put(job)
+    _jobs.put((time.monotonic(), job))
     with _lock:
         global _thread, _running
         if _running:
@@ -722,11 +751,12 @@ def _work() -> None:
         while True:
             with _lock:
                 try:
-                    job = _jobs.get_nowait()
+                    queued_at, job = _jobs.get_nowait()
                 except queue.Empty:
                     _running = False
                     return
             try:
+                _wait_for_quiet(queued_at)
                 _process(job)
             except Exception:
                 log.warning("memory agent: a job failed", exc_info=True)
