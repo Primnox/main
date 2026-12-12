@@ -1672,7 +1672,13 @@ def _render_slide_json(args: dict, ctx: ToolContext) -> dict:
             return {"status": "error", "summary": "spec must be a JSON object",
                     "output": ""}
 
-        filename = args.get("filename") or "deck.pptx"
+        # Named after the deck, not "deck.pptx": the Library showed a column of
+        # identical deck.pptx files that could only be told apart by date.
+        filename = args.get("filename")
+        if not filename:
+            import re as _re
+            stem = _re.sub(r'[\\/:*?"<>|\x00-\x1f]+', " ", str(spec.get("title") or "")).strip()[:60]
+            filename = f"{stem or 'deck'}.pptx"
         theme = args.get("theme") or "light"
 
         ok, msg = render_layout_json(spec, filename, theme=theme)
@@ -1696,7 +1702,7 @@ register(ToolSpec(
         "spec": {"type": "object", "required": True,
                  "description": "Layout request: {slide_type, title, bullets, ...}"},
         "filename": {"type": "string", "required": False,
-                     "description": "Output filename, default 'deck.pptx'."},
+                     "description": "Output filename; defaults to the deck's title, e.g. 'Q3 review.pptx'."},
         "theme": {"type": "string", "required": False,
                   "description": "light | dark | brand"},
     },

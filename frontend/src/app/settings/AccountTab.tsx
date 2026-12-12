@@ -35,6 +35,9 @@ const useStyles = makeStyles({
   who: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM },
   whoText: { display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 },
   card: { gap: tokens.spacingVerticalM },
+  /* Backup's state, unboxed like every other section on the page (a box here
+     made it the one odd section out). */
+  status: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: tokens.spacingVerticalM },
   head: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
   actions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS },
   device: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: tokens.spacingVerticalM },
@@ -256,7 +259,7 @@ export function AccountTab() {
             </Button>
           </MessageBar>
         ) : backup.state === 'off' || backup.state === 'needs_install' ? (
-          <Card className={styles.card}>
+          <div className={styles.status}>
             <div className={styles.head}>
               <Badge appearance="tint" color="informative">
                 Off
@@ -274,9 +277,9 @@ export function AccountTab() {
                 Turn on backup
               </Button>
             </div>
-          </Card>
+          </div>
         ) : (
-          <Card className={styles.card}>
+          <div className={styles.status}>
             <div className={styles.head}>
               {backup.state === 'running' ? (
                 <>
@@ -324,7 +327,7 @@ export function AccountTab() {
             <Caption1 className={s.sub}>
               Turning it off stops uploads. What's already in the repository stays until you delete it on GitHub.
             </Caption1>
-          </Card>
+          </div>
         )}
       </Section>
 
