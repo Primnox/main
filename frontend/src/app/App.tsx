@@ -1,3 +1,4 @@
+import { matches } from './shortcutPrefs';
 import { useNoFileNavigation } from '../lib/useNoFileNavigation';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
@@ -101,7 +102,7 @@ import { UsageButton } from './UsagePanel';
 import { UpdateProvider } from './updates/UpdateContext';
 import { useAccount } from './account/context';
 import { ShortcutsDialog } from './ShortcutsDialog';
-import { opensShortcuts, pressed } from './shortcuts';
+import { opensShortcuts } from './shortcuts';
 
 const useStyles = makeStyles({
   frame: {
@@ -279,6 +280,9 @@ function Shell() {
       return !c;
     });
   const chat = useChat();
+  // The newest reply with words in it, for Copy the last reply.
+  const lastReply = useRef('');
+  lastReply.current = [...chat.state.turns].reverse().find((t) => t.assistantText.trim())?.assistantText ?? '';
   const { conversations, folders, conversationsLoaded, listError, openError, state, openConversation, newChat } = chat;
   /* While Primnox controls another window, this window is a compact panel on
      top of it (ControlPanel); the backend hands the foreground back to it after
@@ -384,29 +388,38 @@ function Shell() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && pressed(e, 'k')) {
+      if (matches(e, 'search')) {
         e.preventDefault();
         returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         setSearchOpen(true);
       }
       /* Ctrl+B shows or hides the sidebar, except where it means bold (a
          note being written) or belongs to the terminal. */
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && pressed(e, 'b')) {
+      if (matches(e, 'sidebar')) {
         const t = e.target instanceof HTMLElement ? e.target : null;
         if (!t?.isContentEditable && !t?.closest('.xterm')) {
           e.preventDefault();
           toggleSidebarRef.current();
         }
       }
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && pressed(e, 'o')) {
+      if (matches(e, 'newChat')) {
         e.preventDefault();
         newInMode.current();
       }
       // Ctrl+, opens Settings, as it does in most desktop apps.
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && pressed(e, ',')) {
+      if (matches(e, 'settings')) {
         e.preventDefault();
         setSettingsTab('Account');
         setSettingsOpen(true);
+      }
+      /* Copy the last reply, as plain Markdown. Not in the terminal, where
+         Ctrl+Shift+C is the terminal's own copy. */
+      if (matches(e, 'copyLast') && !(e.target instanceof HTMLElement && e.target.closest('.xterm'))) {
+        const text = lastReply.current;
+        if (text) {
+          e.preventDefault();
+          void navigator.clipboard?.writeText(text).catch(() => undefined);
+        }
       }
       if (!e.defaultPrevented && opensShortcuts(e)) {
         e.preventDefault();

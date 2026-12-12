@@ -4,17 +4,18 @@
  * Windows and Linux; keysFor() turns Ctrl and Alt into ⌘ and ⌥ on a Mac.
  */
 
-export type Shortcut = { keys: string[][]; what: string; where: string };
+export type Shortcut = { keys: string[][]; what: string; where: string; /** Changeable: shortcutPrefs.ts holds its keys. */ id?: import('./shortcutPrefs').ShortcutAction };
 export type ShortcutGroup = { title: string; items: Shortcut[] };
 
 export const SHORTCUTS: ShortcutGroup[] = [
   {
     title: 'Anywhere',
     items: [
-      { keys: [['Ctrl', 'K']], what: 'Search everything', where: 'App.tsx' },
-      { keys: [['Ctrl', 'Shift', 'O']], what: 'New chat', where: 'App.tsx' },
-      { keys: [['Ctrl', 'B']], what: 'Show or hide the sidebar', where: 'App.tsx' },
-      { keys: [['Ctrl', ',']], what: 'Open Settings', where: 'App.tsx' },
+      { keys: [['Ctrl', 'K']], what: 'Search everything', where: 'App.tsx', id: 'search' },
+      { keys: [['Ctrl', 'Shift', 'O']], what: 'New chat', where: 'App.tsx', id: 'newChat' },
+      { keys: [['Ctrl', 'B']], what: 'Show or hide the sidebar', where: 'App.tsx', id: 'sidebar' },
+      { keys: [['Ctrl', ',']], what: 'Open Settings', where: 'App.tsx', id: 'settings' },
+      { keys: [['Ctrl', 'Shift', 'C']], what: 'Copy the last reply', where: 'App.tsx', id: 'copyLast' },
       { keys: [['Ctrl', '/'], ['?']], what: 'This list of shortcuts', where: 'App.tsx' },
       { keys: [['Esc']], what: 'Close a menu, a dialog or the side panel', where: 'App.tsx' },
     ],

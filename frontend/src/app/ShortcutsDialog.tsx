@@ -15,6 +15,7 @@ import {
 } from '@fluentui/react-components';
 import { PnxSearch } from '@primnox/ui';
 import { filterShortcuts, isMac, keysFor } from './shortcuts';
+import { ACTIONS, bindingFor, comboFrom, isDefault, resetBinding, setBinding, takenBy, useShortcutPrefs, type ShortcutAction } from './shortcutPrefs';
 
 const useStyles = makeStyles({
   surface: { width: 'min(640px, 94vw)', maxWidth: 'none' },
@@ -48,6 +49,10 @@ const useStyles = makeStyles({
   },
   or: { color: tokens.colorNeutralForeground3, padding: '0 2px' },
   empty: { color: tokens.colorNeutralForeground3, padding: tokens.spacingVerticalM },
+  controls: { display: 'flex', alignItems: 'center', gap: '2px', marginLeft: tokens.spacingHorizontalS },
+  off: { color: tokens.colorNeutralForeground3 },
+  hidden: { visibility: 'hidden' },
+  listening: { color: tokens.colorBrandForeground1 },
 });
 
 export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -55,6 +60,23 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
   const [q, setQ] = useState('');
   const shown = useMemo(() => filterShortcuts(q), [q]);
   const mac = isMac();
+  useShortcutPrefs();
+  // The action waiting for its new keys, and what went wrong with the last try.
+  const [recording, setRecording] = useState<ShortcutAction | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const record = (e: React.KeyboardEvent) => {
+    if (!recording) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === 'Escape') { setRecording(null); setProblem(null); return; }
+    const combo = comboFrom(e.nativeEvent);
+    if (!combo) { setProblem('Use Ctrl or Alt with a key, so it never fires while you type.'); return; }
+    const other = takenBy(combo, recording);
+    if (other) { setProblem(`${combo.join('+')} is already “${ACTIONS[other].what}”. Change that one first.`); return; }
+    setBinding(recording, combo);
+    setRecording(null);
+    setProblem(null);
+  };
   if (!open) return null;
   return (
     <Dialog open onOpenChange={(_, d) => !d.open && (setQ(''), onClose())}>
@@ -71,6 +93,7 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
               aria-label="Find a shortcut"
             />
             {shown.length === 0 && <Body1 className={s.empty}>No shortcut matches “{q.trim()}”.</Body1>}
+            {problem && <Caption1 role="alert" className={s.listening}>{problem}</Caption1>}
             <div className="pnx-flow" style={{ display: 'contents' }}>
               {shown.map((g) => (
                 <section key={g.title} className={s.group} aria-label={g.title}>
@@ -78,6 +101,32 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
                   {g.items.map((it) => (
                     <div key={it.what} className={s.row}>
                       <Body1>{it.what}</Body1>
+                      {it.id ? (
+                        <span className={s.keys}>
+                          {recording === it.id ? (
+                            <Caption1 className={s.listening} role="status">Press the new keys… (Esc to cancel)</Caption1>
+                          ) : bindingFor(it.id) ? (
+                            keysFor(bindingFor(it.id)!, mac).map((k) => <kbd key={k} className={s.kbd}>{k}</kbd>)
+                          ) : (
+                            <Caption1 className={s.off}>Off</Caption1>
+                          )}
+                          <span className={s.controls}>
+                            <Button size="small" appearance="subtle" onClick={() => { setProblem(null); setRecording(it.id!); }} onKeyDown={recording === it.id ? record : undefined} aria-label={`Change the shortcut for ${it.what}`}>
+                              Change
+                            </Button>
+                            {/* Always laid out, hidden when they do nothing, so every row's
+                                Change sits in the same place. */}
+                            <Button size="small" appearance="subtle" onClick={() => setBinding(it.id!, null)} aria-label={`Turn off the shortcut for ${it.what}`}
+                              className={bindingFor(it.id) ? undefined : s.hidden} tabIndex={bindingFor(it.id) ? undefined : -1} aria-hidden={bindingFor(it.id) ? undefined : true}>
+                              Turn off
+                            </Button>
+                            <Button size="small" appearance="subtle" onClick={() => resetBinding(it.id!)} aria-label={`Reset the shortcut for ${it.what}`}
+                              className={isDefault(it.id) ? s.hidden : undefined} tabIndex={isDefault(it.id) ? -1 : undefined} aria-hidden={isDefault(it.id) ? true : undefined}>
+                              Reset
+                            </Button>
+                          </span>
+                        </span>
+                      ) : (
                       <span className={s.keys}>
                         {it.keys.map((combo, i) => (
                           <span key={i} className={s.keys}>
@@ -90,6 +139,7 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
                           </span>
                         ))}
                       </span>
+                      )}
                     </div>
                   ))}
                 </section>
