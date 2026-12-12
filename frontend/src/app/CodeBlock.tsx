@@ -76,7 +76,7 @@ const useStyles = makeStyles({
     paddingBottom: tokens.spacingVerticalS,
     backgroundImage: `linear-gradient(to bottom, transparent, ${tokens.colorNeutralBackground2} 70%)`,
   },
-  unfold: { display: 'flex', justifyContent: 'center', padding: `${tokens.spacingVerticalXS} 0 ${tokens.spacingVerticalS}` },
+  unfold: { display: 'flex', justifyContent: 'center', gap: tokens.spacingHorizontalS, padding: `${tokens.spacingVerticalXS} 0 ${tokens.spacingVerticalS}` },
 });
 
 /* Token colours from the Fluent palette, as CSS variables, so the same theme
@@ -205,6 +205,10 @@ export function CodeBlock({ language, code }: { language: string; code: string }
           <div className={styles.unfold}>
             <Button size="small" appearance="subtle" icon={<ChevronUp16Regular />} onClick={fold}>
               Show less
+            </Button>
+            {/* A long block's copy button is far above by now. */}
+            <Button size="small" appearance="subtle" icon={copied ? <Checkmark20Regular /> : <Copy20Regular />} onClick={copy}>
+              {copied ? 'Copied' : 'Copy code'}
             </Button>
           </div>
         )
