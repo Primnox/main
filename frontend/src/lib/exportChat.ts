@@ -11,3 +11,14 @@ export function chatAsMarkdown(title: string, turns: ReadonlyArray<ExportTurn>):
   }
   return `${parts.join('\n\n')}\n`;
 }
+
+/* Every chat in one Markdown file: each chat under its own title, newest
+ * first, separated by a rule. Chats whose history cannot be read are listed at
+ * the end instead of silently left out. */
+export type ExportedChat = { title: string; turns: ReadonlyArray<ExportTurn> };
+
+export function allChatsAsMarkdown(chats: ReadonlyArray<ExportedChat>, skipped: ReadonlyArray<string> = []): string {
+  const body = chats.map((c) => chatAsMarkdown(c.title, c.turns).trimEnd()).join('\n\n---\n\n');
+  const tail = skipped.length ? `\n\n---\n\nNot exported (could not be read): ${skipped.join(', ')}\n` : '\n';
+  return `${body}${tail}`;
+}

@@ -20,7 +20,9 @@ import {
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
 import { LockClosedRegular, LockOpenRegular } from '@fluentui/react-icons';
-import { api, friendlyError, type VaultStatus } from '../../lib/crs';
+import { api, friendlyError, turnsFromHistory, type VaultStatus } from '../../lib/crs';
+import { allChatsAsMarkdown, type ExportedChat } from '../../lib/exportChat';
+import { saveArtifact } from '../artifactMeta';
 import { inTauri, restartApp } from '../../lib/updates';
 import { useAccount } from '../account/context';
 import { RecoveryWords } from '../account/RecoveryWords';
@@ -66,6 +68,36 @@ export function PrivacyTab() {
   const s = useSettingsStyles();
   const [mirrorOn, setMirrorOn] = useState<boolean | null>(null);
   const [modelStatus, setModelStatus] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportNote, setExportNote] = useState<string | null>(null);
+  const exportAll = async () => {
+    setExporting(true);
+    setExportNote('Reading your chats…');
+    try {
+      const { conversations } = await api.listConversations();
+      const chats: ExportedChat[] = [];
+      const skipped: string[] = [];
+      for (const [i, c] of (conversations as { id: string; title: string }[]).entries()) {
+        setExportNote(`Reading chat ${i + 1} of ${conversations.length}…`);
+        try {
+          const h = await api.history(c.id);
+          chats.push({ title: c.title, turns: turnsFromHistory(h.turns) });
+        } catch {
+          skipped.push(c.title || c.id);
+        }
+      }
+      if (!chats.length) {
+        setExportNote(conversations.length ? 'None of your chats could be read.' : 'There are no chats to export.');
+        return;
+      }
+      saveArtifact('Primnox chats', 'markdown', null, allChatsAsMarkdown(chats, skipped));
+      setExportNote(`Exported ${chats.length} chat${chats.length === 1 ? '' : 's'}${skipped.length ? `; ${skipped.length} could not be read` : ''}.`);
+    } catch (e) {
+      setExportNote(`Export failed. ${friendlyError(e)}`);
+    } finally {
+      setExporting(false);
+    }
+  };
   const [mirrorBusy, setMirrorBusy] = useState(false);
   const [mirrorError, setMirrorError] = useState<string | null>(null);
 
@@ -230,6 +262,17 @@ export function PrivacyTab() {
           </MessageBar>
         )}
         <GuideInline slug="what-leaves-your-device" label="What leaves this device" />
+      </Section>
+
+      <Section title="Export your chats" lead="Everything you and Primnox said, in one Markdown file you can keep. Incognito chats were never saved, so they are not in it.">
+        <div className={s.row}>
+          <div className={s.rowText}>
+            <Caption1 className={s.sub}>{exportNote ?? 'Tool steps and thinking stay out; only the conversation is written.'}</Caption1>
+          </div>
+          <Button appearance="secondary" disabled={exporting} onClick={exportAll}>
+            {exporting ? 'Exporting…' : 'Export all chats'}
+          </Button>
+        </div>
       </Section>
 
       <Section title="Encrypted database" lead="Encrypts primnox.db at rest with a key derived from twelve words only you hold.">
