@@ -274,11 +274,6 @@ class LiveGraph:
             for b in found[i + 1:12]:
                 self.link(a, b, "co_occurs")
 
-    def observe_tool(self, name: str, summary: str, *, turn: int) -> None:
-        self.note(name, TOOL, turn=turn, detail=summary[:200])
-
-    def observe_asset(self, name: str, *, turn: int) -> None:
-        self.note(name, ASSET, turn=turn)
 
     # ── reads ───────────────────────────────────────────────────────────────
     def decisions(self) -> list[dict]:

@@ -424,5 +424,3 @@ def prompt_block(folder: Path | str | None) -> str:
     return "\n".join(lines)
 
 
-def known_tool(name: str) -> bool:
-    return name.startswith("mcp__") and get(name) is not None

@@ -57,9 +57,6 @@ class Report:
     def ok(self) -> bool:
         return not any(f.severity == "error" for f in self.findings)
 
-    def errors_for(self, beat: int) -> list[Finding]:
-        return [f for f in self.findings if f.severity == "error" and f.beat == beat]
-
 
 # A model types straight quotes and hyphens where a printed page has curly
 # quotes and dashes; that is the same quote.

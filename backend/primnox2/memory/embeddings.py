@@ -173,10 +173,6 @@ def search_encoder(wait_s: float = 0.0):
     return _search_fn
 
 
-def prepare_search(wait_s: float = 0.0) -> bool:
-    return search_encoder(wait_s) is not None
-
-
 def _search_encode(texts: list[str]) -> bool:
     fn = _search_fn
     for i in range(0, len(texts), BATCH):

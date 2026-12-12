@@ -358,5 +358,3 @@ def describe_for_prompt(*, exclude_persistent: bool = False,
     return "\n".join(s.to_grammar_line() for s in specs)
 
 
-def json_schemas() -> list[dict]:
-    return [s.to_json_schema() for s in all_specs()]

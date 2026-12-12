@@ -139,18 +139,6 @@ class Manifest:
             "cpu_cores": self.cpu_cores, "workspace_id": self.workspace_id,
         }
 
-    @staticmethod
-    def from_dict(d: dict) -> "Manifest":
-        return Manifest(
-            runtime=d["runtime"], tier=d.get("tier", SAFE),
-            filesystem=dict(d.get("filesystem") or {}),
-            network=d.get("network", OFFLINE), browser=bool(d.get("browser", False)),
-            timeout_s=int(d.get("timeout_s", DEFAULT_TIMEOUT_S)),
-            memory_mb=int(d.get("memory_mb", DEFAULT_MEMORY_MB)),
-            disk_mb=int(d.get("disk_mb", DEFAULT_DISK_MB)),
-            cpu_cores=int(d.get("cpu_cores", DEFAULT_CPU_CORES)),
-            workspace_id=d.get("workspace_id"),
-        )
 
     def describe(self) -> str:
         """One line, for the permission prompt. What the user actually decides on.
