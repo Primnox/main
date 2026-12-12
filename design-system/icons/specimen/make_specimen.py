@@ -76,6 +76,21 @@ def glyphs(r, detail=True, k=1.0):
     return g
 
 
+# Fluid redraw: same 20 grid, 1.5 round stroke, but corners are soft curves (radius ~3.5) and
+# shapes lean on the drop: leaf-shaped plane, blob bubble with a drip tail, curved search handle.
+FLUID = {
+    "search": ['<circle cx="8.5" cy="8.5" r="5.5"/>', '<path d="M12.6 12.8 C14.2 14.2 15.4 15.6 17 17.2"/>'],
+    "document": ['<path d="M5 6 A3.5 3.5 0 0 1 8.5 2.5 H10.8 A3.5 3.5 0 0 1 13.3 3.5 L14 4.2 A3.5 3.5 0 0 1 15 6.7 V14 A3.5 3.5 0 0 1 11.5 17.5 H8.5 A3.5 3.5 0 0 1 5 14 Z"/>',
+                 '<path d="M11.2 2.8 V5.2 A1.2 1.2 0 0 0 12.4 6.4 H14.8"/>',
+                 '<path d="M7.6 11 C8.8 10 10 12 11.2 11 S12.4 10.4 12.6 11"/>', '<path d="M7.6 14 H10.4"/>'],
+    "send": ['<path d="M3.6 4.4 C3.4 3.4 4.4 2.9 5.2 3.4 L16 9.2 C16.9 9.7 16.9 10.3 16 10.8 L5.2 16.6 C4.4 17.1 3.4 16.6 3.6 15.6 C3.9 13.8 4.6 11.6 6 10 C4.6 8.4 3.9 6.2 3.6 4.4 Z"/>'],
+    "copy": ['<path d="M3 11 A3.5 3.5 0 0 1 6.5 7.5 H9 A3.5 3.5 0 0 1 12.5 11 V14 A3.5 3.5 0 0 1 9 17.5 H6.5 A3.5 3.5 0 0 1 3 14 Z"/>',
+             '<path d="M7.5 7.5 V6 A3.5 3.5 0 0 1 11 2.5 H13.5 A3.5 3.5 0 0 1 17 6 V9 A3.5 3.5 0 0 1 13.5 12.5 H12.5"/>'],
+    "chat": ['<path d="M10 3.5 C13.8 3.5 17 6 17 9.4 C17 12.8 13.8 15.3 10 15.3 C9.3 15.3 8.6 15.2 8 15 L5.2 16.8 C4.7 17.1 4.2 16.6 4.4 16.1 L5.2 13.9 C3.9 12.9 3 11.3 3 9.4 C3 6 6.2 3.5 10 3.5 Z"/>'],
+    "memory": glyphs(2.0)["memory"],
+}
+
+
 CANDIDATES = {
     "base":  dict(sw=1.5,  cap="round", join="round", r=2.0),
     "w125":  dict(sw=1.25, cap="round", join="round", r=2.0),
@@ -99,6 +114,8 @@ def main():
     for name, c in CANDIDATES.items():
         for gname, parts in glyphs(c["r"]).items():
             (OUT / f"{gname}-{name}-20.svg").write_text(svg(parts, c["sw"], c["cap"], c["join"]))
+    for gname, parts in FLUID.items():
+        (OUT / f"{gname}-fluid-20.svg").write_text(svg(parts, 1.5, "round", "round"))
     # the 16 master: geometry x0.8 (so 20 grid -> 16), stroke kept at 1.5 in 16 units, detail simplified
     for gname, parts in glyphs(1.6, detail=False, k=0.8).items():
         (OUT / f"{gname}-m16-16.svg").write_text(svg(parts, 1.5, "round", "round", size=16))

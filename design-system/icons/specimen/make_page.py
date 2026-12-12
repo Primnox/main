@@ -4,7 +4,8 @@ HERE=pathlib.Path(__file__).parent
 C=HERE/'candidates'
 G=['search','document','send','copy','chat','memory']
 L={'search':'Search','document':'Document','send':'Send','copy':'Copy','chat':'Chat','memory':'Memory'}
-V=[('base','Base','1.5px, round, radius 2','Proposed'),
+V=[('fluid','Fluid','Soft curves, drop-led shapes','Proposed'),
+   ('base','Geometric','1.5px, round, radius 2','Alternate'),
    ('w125','Light','1.25px stroke','Alternate'),
    ('w175','Heavy','1.75px stroke','Alternate'),
    ('sharp','Sharp','Butt caps, mitre joins','Rejected'),
@@ -28,7 +29,7 @@ def table16():
         tr=''.join(f'<td>{svg(g,c,suf)}</td>' for g in G)
         rows+=f'<tr><th scope="row"><span class="vn">{n}</span><span class="vd">{d}</span></th>{tr}</tr>'
     return f'<table class="mx s16"><thead>{head}</thead><tbody>{rows}</tbody></table>'
-RULES=[('Character','Fluid and calm. Everything is round, and the drop is the shape the family returns to. Memory is the first glyph built on it.'),
+RULES=[('Character','Fluid and calm. Corners are soft curves, shapes lean on the drop, and nothing has a hard edge. Memory, send and chat share that language.'),
 ('Sizes','Two masters, 16 and 20, each drawn on its own. A 20 shrunk to 16 gets a 1.2px stroke and loses fine detail.'),
 ('Weight','One outline weight, 1.5px, with round caps and joins. Corner radius 2 (1.6 at 16). Colour comes from currentColor.'),
 ('Filled','Filled means the active state of the same icon. It never carries a different meaning.'),
@@ -88,7 +89,7 @@ ul.dec{{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
 <span class="status">Draft. No rules accepted yet.</span></header>
 <section><h2>The rules</h2><div class="rules">{rules}</div></section>
 <section><h2>Six glyphs, six variants</h2>
-<p class="lede">Base is the proposal. The others show what each rule rules out.</p>
+<p class="lede">Fluid is the proposal: soft curves, a leaf-shaped plane, a drip-tail bubble, a drop for memory. Geometric is the earlier draft. The rest show what each rule rules out.</p>
 <div class="bar"><span class="lab" id="szl">Size</span>
 <div class="seg" role="group" aria-labelledby="szl">
 <button type="button" data-sz="16px" aria-pressed="false">16</button>
