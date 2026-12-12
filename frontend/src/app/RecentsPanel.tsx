@@ -117,7 +117,7 @@ const useStyles = makeStyles({
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalXXS,
-    minHeight: '34px',
+    minHeight: '32px',
     padding: `0 ${tokens.spacingHorizontalXXS} 0 ${tokens.spacingHorizontalMNudge}`,
     borderRadius: tokens.borderRadiusLarge,
     // The rail's own size (FluentRail): chats are a list, not headings.
