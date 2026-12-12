@@ -25,7 +25,9 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { SkeletonRows } from '@primnox/ui';
-import { AddRegular, BrainCircuitRegular, CheckmarkRegular, DeleteRegular, DismissRegular, EditRegular } from '@fluentui/react-icons';
+import { AddRegular, ArrowDownloadRegular, BrainCircuitRegular, CheckmarkRegular, DeleteRegular, DismissRegular, EditRegular } from '@fluentui/react-icons';
+import { memoriesAsMarkdown } from '../../lib/exportChat';
+import { saveArtifact } from '../artifactMeta';
 import { api, type MemoryList, type MemoryRow, errorText } from '../../lib/crs';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
 import { FactList } from '../knowledge/FactList';
@@ -199,6 +201,15 @@ export function MemoryView() {
               <SearchBox input={{ 'aria-label': 'Search memories' }} placeholder="Search memories…" value={query} onChange={(_, d) => setQuery(d.value)} />
               {/* Hidden rather than greyed out while there is nothing to
                   forget: a disabled destructive button is just noise. */}
+              {memories.length > 0 && (
+                <Button
+                  appearance="subtle"
+                  icon={<ArrowDownloadRegular />}
+                  onClick={() => saveArtifact('Primnox memory', 'markdown', null, memoriesAsMarkdown(memories))}
+                >
+                  {query.trim() ? 'Export these' : 'Export'}
+                </Button>
+              )}
               {memories.length > 0 && (
                 <Button appearance="subtle" icon={<DeleteRegular />} disabled={busy} onClick={() => setConfirmWipe(true)}>
                   {query.trim() ? 'Forget these' : 'Forget all'}

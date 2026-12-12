@@ -22,3 +22,20 @@ export function allChatsAsMarkdown(chats: ReadonlyArray<ExportedChat>, skipped: 
   const tail = skipped.length ? `\n\n---\n\nNot exported (could not be read): ${skipped.join(', ')}\n` : '\n';
   return `${body}${tail}`;
 }
+
+/* What Primnox remembers, as Markdown grouped by category (largest group
+ * first would hide small ones, so categories keep their given order). */
+type ExportMemory = { text: string; category: string };
+
+export function memoriesAsMarkdown(rows: ReadonlyArray<ExportMemory>): string {
+  const groups = new Map<string, string[]>();
+  for (const r of rows) {
+    const text = r.text.trim();
+    if (!text) continue;
+    const key = r.category ? r.category.charAt(0).toUpperCase() + r.category.slice(1).replace(/_/g, ' ') : 'Other';
+    groups.set(key, [...(groups.get(key) ?? []), text]);
+  }
+  const parts = ['# What Primnox remembers'];
+  for (const [name, items] of groups) parts.push(`## ${name}\n\n${items.map((t) => `- ${t.replace(/\n+/g, ' ')}`).join('\n')}`);
+  return `${parts.join('\n\n')}\n`;
+}
