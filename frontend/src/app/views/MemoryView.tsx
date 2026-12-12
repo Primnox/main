@@ -22,13 +22,14 @@ import {
   Textarea,
   Tooltip,
   makeStyles,
+  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxAdd, PnxCheck, PnxDelete, PnxDismiss, PnxDownload, PnxEdit, SkeletonRows } from '@primnox/ui';
+import { PnxAdd, PnxCheck, PnxDelete, PnxDismiss, PnxDownload, PnxEdit, PnxUndo, SkeletonRows } from '@primnox/ui';
 import { PnxMemory } from '@primnox/ui';
 import { memoriesAsMarkdown } from '../../lib/exportChat';
 import { saveArtifact } from '../artifactMeta';
-import { api, type MemoryList, type MemoryRow, errorText } from '../../lib/crs';
+import { api, type MemoryList, type MemoryRow, type OrganisedAction, errorText } from '../../lib/crs';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
 import { FactList } from '../knowledge/FactList';
 import { KnowledgeGraph } from '../knowledge/KnowledgeGraph';
@@ -58,6 +59,18 @@ const useStyles = makeStyles({
   meta: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground3 },
   actions: { display: 'flex', gap: tokens.spacingHorizontalXXS, flex: 'none' },
   message: { marginBottom: tokens.spacingVerticalM },
+  organised: {
+    display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS,
+    padding: tokens.spacingHorizontalM, marginBottom: tokens.spacingVerticalL,
+  },
+  organisedHead: { display: 'flex', alignItems: 'baseline', gap: tokens.spacingHorizontalS },
+  organisedRow: {
+    display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS,
+    minHeight: '32px',
+  },
+  organisedText: { flex: 1, minWidth: 0 },
+  organisedUndone: { color: tokens.colorNeutralForeground3, textDecorationLine: 'line-through' },
+  muted: { color: tokens.colorNeutralForeground3 },
   loading: { padding: tokens.spacingVerticalXL, display: 'flex', justifyContent: 'center' },
 });
 
@@ -89,6 +102,10 @@ export const categoryLabel = (c: string) => (c ? c.charAt(0).toUpperCase() + c.s
 export function MemoryView() {
   const styles = useStyles();
   const [data, setData] = useState<MemoryList | null>(null);
+  /* What the memory organiser changed lately, so a wrong filing or replacement
+     can be seen and undone. Empty when nothing changed or the route fails. */
+  const [organised, setOrganised] = useState<OrganisedAction[]>([]);
+  const [showAllOrganised, setShowAllOrganised] = useState(false);
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState('');
   const [category, setCategory] = useState('personal');
@@ -124,6 +141,7 @@ export function MemoryView() {
       const d = await api.memories(q);
       // A slow response for an older keystroke must not overwrite a newer one.
       if (q === queryRef.current) setData(d);
+      if (!q) api.organisedMemory().then((r) => setOrganised(r.actions ?? []), () => setOrganised([]));
     } catch (e) {
       setData({ memories: [], stats: { total: 0, forgotten: 0, by_category: {} }, categories: [] });
       setNote({ intent: 'error', text: errorText(e, 'Could not read memory.') });
@@ -169,6 +187,16 @@ export function MemoryView() {
     });
 
   const forget = (id: string) => run(async () => void (await api.forgetMemory(id)));
+  const putBack = (id: string) =>
+    run(async () => {
+      await api.restoreMemory(id);
+      setNote({ intent: 'success', text: 'Put back. Primnox uses this memory again.' });
+    });
+  const undoOrganised = (id: number) =>
+    run(async () => {
+      await api.undoOrganised(id);
+      setNote({ intent: 'success', text: 'Undone.' });
+    });
 
   const wipe = () =>
     run(async () => {
@@ -321,6 +349,33 @@ export function MemoryView() {
         </MessageBar>
       )}
 
+      {!query.trim() && organised.length > 0 && (
+        <Card className={styles.organised} aria-labelledby="pnx-organised-title">
+          <div className={styles.organisedHead}>
+            <Text id="pnx-organised-title" weight="semibold">Recently organised</Text>
+            <Caption1 className={styles.muted}>What Primnox filed or replaced in the last 7 days. Undo anything that looks wrong.</Caption1>
+          </div>
+          {(showAllOrganised ? organised : organised.slice(0, 5)).map((a) => (
+            <div key={a.id} className={styles.organisedRow}>
+              <Text className={a.undone ? mergeClasses(styles.organisedText, styles.organisedUndone) : styles.organisedText}>{a.text}</Text>
+              <Caption1 className={styles.muted}>{dateFormat.format(new Date(a.at))}</Caption1>
+              {a.undone ? (
+                <Caption1 className={styles.muted}>Undone</Caption1>
+              ) : a.can_undo ? (
+                <Button size="small" appearance="subtle" icon={<PnxUndo />} disabled={busy} onClick={() => undoOrganised(a.id)}>
+                  Undo
+                </Button>
+              ) : null}
+            </div>
+          ))}
+          {organised.length > 5 && (
+            <Button size="small" appearance="transparent" onClick={() => setShowAllOrganised((v) => !v)}>
+              {showAllOrganised ? 'Show fewer' : `Show all ${organised.length}`}
+            </Button>
+          )}
+        </Card>
+      )}
+
       {data === null ? (
         <div className={styles.loading}>
           <SkeletonRows rows={3} flat label="Reading memory…" />
@@ -369,7 +424,7 @@ export function MemoryView() {
                     relationship="description"
                   >
                     <Badge appearance="outline" size="small">
-                      superseded
+                      Replaced
                     </Badge>
                   </Tooltip>
                 )}
@@ -390,6 +445,11 @@ export function MemoryView() {
                 </>
               ) : (
                 <>
+                  {m.superseded_by && (
+                    <Tooltip content="Put back: use this memory again" relationship="label">
+                      <Button appearance="subtle" size="small" icon={<PnxUndo />} disabled={busy} onClick={() => putBack(m.id)} />
+                    </Tooltip>
+                  )}
                   <Tooltip content="Edit" relationship="label">
                     <Button
                       appearance="subtle"

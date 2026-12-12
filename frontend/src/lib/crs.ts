@@ -847,6 +847,17 @@ export type MemoryRow = {
   superseded_by?: string | null;
 };
 
+/** A change the memory organiser made (GET /memories/organised). */
+export type OrganisedAction = {
+  id: number;
+  op: 'replace' | 'keep' | 'file' | 'new_folder' | 'update_folder';
+  at: number;
+  /** What happened, in words: "Replaced “Lives in Pune” with “Lives in Bengaluru”". */
+  text: string;
+  undone: boolean;
+  can_undo: boolean;
+};
+
 export type MemoryList = {
   memories: MemoryRow[];
   stats: { total: number; forgotten: number; by_category: Record<string, number> };
@@ -1237,6 +1248,16 @@ export const api = {
       body: JSON.stringify({ text }),
     }).then(json),
   forgetMemory: (id: string) => fetch(`${API}/memories/${id}`, { method: 'DELETE' }).then(json),
+  /** Bring back a memory a later one replaced. */
+  restoreMemory: (id: string) =>
+    fetch(`${API}/memories/${id}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ restore: true }),
+    }).then(json),
+  organisedMemory: (days = 7): Promise<{ actions: OrganisedAction[] }> =>
+    fetch(`${API}/memories/organised?days=${days}`).then(json),
+  undoOrganised: (id: number): Promise<{ undone: boolean }> =>
+    fetch(`${API}/memories/organised/${id}/undo`, { method: 'POST' }).then(json),
   forgetAllMemories: (): Promise<{ forgotten: number }> =>
     fetch(`${API}/memories`, { method: 'DELETE' }).then(json),
 

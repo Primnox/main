@@ -2049,6 +2049,59 @@ async def list_memories(category: str | None = None, q: str | None = None) -> di
             "categories": list(memory.CATEGORIES)}
 
 
+@app.get("/memories/organised")
+def recently_organised(days: int = 7, limit: int = 50) -> dict:
+    """What the memory organiser changed lately, in words, newest first, each
+    with whether it can still be undone. Declared before /memories/{id}."""
+    from .memory import folders
+    since = memory.now_ms() - max(1, min(days, 90)) * 86_400_000
+    rows = [a for a in folders.actions() if a["actor"] == "agent" and a["ts"] >= since]
+    rows = rows[::-1][:max(1, min(limit, 200))]
+
+    def text_of(mid: str | None) -> str:
+        found = memory.get(mid) if mid else None
+        return (found or {}).get("text", "")
+
+    def folder_name(fid: str | None) -> str:
+        found = folders.folder(fid) if fid else None
+        return (found or {}).get("name") or (fid or "a folder")
+
+    out = []
+    for a in rows:
+        d, op = a["detail"], a["op"]
+        if op == "replace":
+            said = f"Replaced \u201c{d.get('old_text', '')}\u201d with \u201c{text_of(d.get('new_id'))}\u201d"
+        elif op == "keep":
+            said = f"Kept \u201c{d.get('old_text', '')}\u201d next to \u201c{text_of(d.get('new_id'))}\u201d"
+        elif op == "file":
+            said = f"Filed \u201c{text_of(a['memory_id'])}\u201d under {folder_name(a['folder_id'])}"
+        elif op == "new_folder":
+            said = f"Made a folder for {folder_name(a['folder_id'])}"
+        elif op == "update_folder":
+            before = (d.get("before") or {}).get("name") or ""
+            now = folder_name(a["folder_id"])
+            said = (f"Renamed the folder {before} to {now}" if before and before != now
+                    else f"Updated the folder {now}")
+        else:
+            continue
+        out.append({"id": a["id"], "op": op, "at": a["ts"], "text": said,
+                    "undone": a.get("undone_at") is not None,
+                    "can_undo": a.get("undone_at") is None
+                    and not (op == "new_folder" and a["folder_id"] == folders.SPEAKER)})
+    return {"actions": out}
+
+
+@app.post("/memories/organised/{action_id}/undo")
+def undo_organised(action_id: int) -> dict:
+    from .memory import folders
+    if not folders.undo(action_id):
+        raise HTTPException(
+            status_code=409,
+            detail="That change can't be undone any more. It may already be undone, "
+                   "or a later change replaced it.")
+    return {"undone": True}
+
+
 @app.get("/memories/recheck")
 async def recheck_memories() -> dict:
     """Which standing memories today's conflict rules would retire. Changes
