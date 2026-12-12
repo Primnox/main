@@ -770,6 +770,23 @@ function Shell() {
           navigate('notes');
         }}
         onNavigate={navigate}
+        commands={[
+          { id: 'new-chat', label: 'New chat', words: 'start conversation', run: () => startNewChat.current() },
+          { id: 'incognito', label: 'New incognito chat', words: 'private ghost not saved', run: () => { navigate('chats'); newChat(true); } },
+          { id: 'settings', label: 'Open settings', words: 'preferences options', run: () => setSettingsOpen(true) },
+          {
+            id: 'export-chats',
+            label: 'Export all chats',
+            words: 'download save markdown backup',
+            run: () => {
+              setSettingsTab('Privacy & Security');
+              setSettingLand((l) => ({ tab: 'Privacy & Security', label: 'Export your chats', n: (l?.n ?? 0) + 1 }));
+              setSettingsOpen(true);
+            },
+          },
+          { id: 'sidebar', label: 'Show or hide the sidebar', words: 'toggle rail panel', run: () => toggleSidebarRef.current() },
+          { id: 'shortcuts', label: 'Keyboard shortcuts', words: 'keys hotkeys help', run: () => setShortcutsOpen(true) },
+        ]}
         onOpenSetting={(e) => {
           setSettingsTab(e.tab);
           setSettingLand((l) => ({ tab: e.tab, label: e.label, n: (l?.n ?? 0) + 1 }));

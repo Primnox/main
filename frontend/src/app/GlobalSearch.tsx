@@ -10,7 +10,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { BrainCircuitRegular, ChatRegular, DocumentTextRegular, FolderRegular, SearchRegular, SettingsRegular } from '@fluentui/react-icons';
+import { BrainCircuitRegular, ChatRegular, DocumentTextRegular, FolderRegular, SearchRegular, SettingsRegular, FlashRegular } from '@fluentui/react-icons';
 import { fileKindLabel, GooSpinner } from '@primnox/ui';
 import { api, type AssetRow, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
@@ -186,11 +186,14 @@ const ACTIONS: Record<string, string> = {
   Documents: 'Open in Notes',
   Memory: 'Show in Memory',
   Settings: 'Open setting',
+  Commands: 'Run command',
 };
 function actionFor(groups: Group[] | null, item: Item): string {
   const g = groups?.find((x) => x.items.includes(item));
   return (g && ACTIONS[g.label]) ?? 'Open';
 }
+
+export type PaletteCommand = { id: string; label: string; words?: string; run: () => void };
 
 type Item = { key: string; icon: React.ReactNode; text: string; snippet?: string; meta?: string; run: () => void };
 type Group = { label: string; items: Item[] };
@@ -217,6 +220,7 @@ export function GlobalSearch({
   onOpenDocument,
   onNavigate,
   onOpenSetting,
+  commands = [],
 }: {
   open: boolean;
   onClose: () => void;
@@ -229,6 +233,8 @@ export function GlobalSearch({
   onNavigate: (view: 'projects' | 'memory') => void;
   /** A setting, by the tab it is on and its label (tracker 4.11). */
   onOpenSetting?: (entry: SettingEntry) => void;
+  /** Things to do, matched by what they are called: type what you want, the app does it. */
+  commands?: PaletteCommand[];
 }) {
   const styles = useStyles();
   const [query, setQuery] = useState('');
@@ -303,6 +309,22 @@ export function GlobalSearch({
         : null;
     const has = (s: string | undefined) => !!s && s.toLowerCase().includes(q);
     return [
+      {
+        label: 'Commands',
+        items: commands
+          .filter((c) => has(c.label) || has(c.words))
+          .slice(0, PER_GROUP)
+          .map((c) => ({
+            key: `cmd:${c.id}`,
+            icon: <FlashRegular fontSize={16} />,
+            text: c.label,
+            meta: 'Command',
+            run: () => {
+              close();
+              c.run();
+            },
+          })),
+      },
       {
         label: 'Chats',
         items: [
@@ -404,7 +426,7 @@ export function GlobalSearch({
       },
     ].filter((g) => g.items.length > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, conversations, recent, folders, assets, documents, memories, content, onOpenSetting]);
+  }, [query, conversations, recent, folders, assets, documents, memories, content, onOpenSetting, commands]);
 
   const flat = useMemo(() => (groups ?? []).flatMap((g) => g.items), [groups]);
   const activeItem = flat[Math.min(active, flat.length - 1)];
