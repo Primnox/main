@@ -14,8 +14,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxArrowUp20, PnxAttach20, PnxChevronDown12, PnxDismiss12, PnxDocument16, PnxDocumentEdit16, PnxShieldKey16, PnxStopFilled20, PnxTaskList16 } from '@primnox/ui';
-import { NotepadEdit16Regular, Brain16Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxArrowUp20, PnxAttach20, PnxChevronDown12, PnxDismiss12, PnxDocument16, PnxDocumentEdit16, PnxMemory16, PnxShieldKey16, PnxStopFilled20, PnxTaskList16 } from '@primnox/ui';
 import { api, type CodeEffort, type CodeMode } from '../../lib/crs';
 import { expandCommand } from './customCommands';
 import { codeError } from './errors';
@@ -272,7 +271,7 @@ export function EffortPicker({ effort, onChange, disabled }: { effort: CodeEffor
             appearance="subtle"
             size="small"
             disabled={disabled}
-            icon={<Brain16Regular />}
+            icon={<PnxMemory16 />}
             className={mergeClasses(s.mode, current.value === 'high' && s.modePlan)}
             aria-label={`Effort: ${current.label}`}
           >
@@ -691,7 +690,7 @@ export function CodeComposer({
         )}
         {onRemember && REMEMBER.test(value) && !attachments.length && (
           <Caption1 className={mergeClasses(s.rememberHint, 'pnx-pop')}>
-            <NotepadEdit16Regular /> Enter adds this line to the project's instructions, for every session here
+            <PnxDocumentEdit16 /> Enter adds this line to the project's instructions, for every session here
           </Caption1>
         )}
         <Textarea

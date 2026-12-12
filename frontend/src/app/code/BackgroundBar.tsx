@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, makeStyles, mergeClasses, shorthands, tokens, Tooltip } from '@fluentui/react-components';
-import { PnxChevronRight12, PnxDismiss12, PnxGlobe16 } from '@primnox/ui';
-import { RecordStop16Regular } from '@fluentui/react-icons';
+import { PnxChevronRight12, PnxDismiss12, PnxGlobe16, PnxRecordStop16 } from '@primnox/ui';
 import { api, type BackgroundJob } from '../../lib/crs';
 import { fmtElapsed } from './nowDoing';
 
@@ -184,7 +183,7 @@ export function BackgroundBar({
                 </Button>
               )}
               {j.running ? (
-                <Button size="small" appearance="subtle" icon={<RecordStop16Regular />} aria-label="Stop it" onClick={() => act(j)}>
+                <Button size="small" appearance="subtle" icon={<PnxRecordStop16 />} aria-label="Stop it" onClick={() => act(j)}>
                   Stop
                 </Button>
               ) : (

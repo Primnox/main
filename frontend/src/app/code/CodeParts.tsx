@@ -20,9 +20,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxBranch16, PnxCheck12, PnxCheck16, PnxChevronDown16, PnxChevronRight16, PnxCode16, PnxCopy16, PnxDismiss20, PnxDocumentEdit16, PnxFolderOpen16, PnxRefresh16, PnxShield16, PnxUndo16 } from '@primnox/ui';
+import { GooSpinner, PnxBranch16, PnxCheck12, PnxCheck16, PnxChevronDown16, PnxChevronRight16, PnxCode16, PnxComment16, PnxCopy16, PnxDismiss20, PnxDocumentEdit16, PnxFolderOpen16, PnxRefresh16, PnxShield16, PnxUndo16 } from '@primnox/ui';
 import { CheckDialog } from './CheckDialog';
-import { Comment16Regular } from '@fluentui/react-icons';
 import { ApiError, api, type CodeFileDiff, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';
 import type { CodeTurn } from './codeFold';
@@ -287,7 +286,7 @@ export function DiffView({
                       setNote('');
                     }}
                   >
-                    <Comment16Regular style={{ width: 12, height: 12 }} />
+                    <PnxComment16 style={{ width: 12, height: 12 }} />
                   </button>
                 )}
                 <span className={s.gutter}>{kind === 'add' ? '+' : kind === 'del' ? '−' : ''}</span>

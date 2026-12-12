@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
-import { PnxDismiss16, PnxMinus16 } from '../icons';
-import { Square16Regular, SquareMultiple16Regular } from '@fluentui/react-icons';
+import { PnxCopy16, PnxDismiss16, PnxMinus16, PnxSquare16 } from '../icons';
 
 /* Fluent-styled port of the CRT `TitleBar` — same window-chrome logic, new
  * visuals. `decorations: false` in tauri.conf.json means the OS gives us
@@ -162,7 +161,7 @@ export function FluentTitleBar({
             // Two glyphs, not one: a maximised window's button restores
             // it, and showing the same icon for both states hides which
             // way it will go.
-            icon={maximized ? <SquareMultiple16Regular /> : <Square16Regular />}
+            icon={maximized ? <PnxCopy16 /> : <PnxSquare16 />}
             onClick={async () => (await appWindow()).toggleMaximize()}
           />
         </Tooltip>

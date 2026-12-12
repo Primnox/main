@@ -15,8 +15,7 @@ import {
   MenuTrigger,
   Textarea,
 } from '@fluentui/react-components';
-import { TextBulletListSquareEditRegular } from '@fluentui/react-icons';
-import { PnxDelete, PnxMemory, PnxMore, PnxRename } from '@primnox/ui';
+import { PnxDelete, PnxList, PnxMemory, PnxMore, PnxRename } from '@primnox/ui';
 import { errorText } from '../lib/crs';
 import { NameDialog } from './NameDialog';
 
@@ -65,7 +64,7 @@ export function ProjectMenu({
         <MenuPopover>
           <MenuList>
             <MenuItem
-              icon={<TextBulletListSquareEditRegular />}
+              icon={<PnxList />}
               onClick={() => {
                 setText(project.instructions ?? '');
                 setOpen('instructions');

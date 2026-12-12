@@ -28,8 +28,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { TextDescriptionRegular, ThumbLikeFilled, ThumbDislikeFilled, TextQuoteRegular, Speaker2Regular } from '@fluentui/react-icons';
-import { PnxArrowDown, PnxCheck, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxDocumentSearch, PnxEdit, PnxRecord, PnxRefresh, PnxThumbDown, PnxThumbUp, PnxWarning } from '@primnox/ui';
+import { ThumbLikeFilled, ThumbDislikeFilled } from '@fluentui/react-icons';
+import { PnxArrowDown, PnxCheck, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxDocumentSearch, PnxEdit, PnxQuote, PnxRecord, PnxRefresh, PnxSpeaker, PnxTextLines, PnxThumbDown, PnxThumbUp, PnxWarning } from '@primnox/ui';
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
@@ -1939,7 +1939,7 @@ export function ChatView({
                               <MenuItem icon={<PnxCopy />} onClick={() => copyReply(t.id, t.assistantText)}>
                                 Copy as Markdown
                               </MenuItem>
-                              <MenuItem icon={<TextDescriptionRegular />} onClick={() => copyReply(t.id, t.assistantText, true)}>
+                              <MenuItem icon={<PnxTextLines />} onClick={() => copyReply(t.id, t.assistantText, true)}>
                                 Copy as plain text
                               </MenuItem>
                             </MenuList>
@@ -1963,7 +1963,7 @@ export function ChatView({
                                 <i />
                               </span>
                             ) : (
-                              <Speaker2Regular />
+                              <PnxSpeaker />
                             )
                           }
                           onClick={() => speech.toggle(t.id, t.assistantText)}
@@ -2199,7 +2199,7 @@ export function ChatView({
           <Button
             size="small"
             shape="circular"
-            icon={<TextQuoteRegular />}
+            icon={<PnxQuote />}
             // Keep the selection while the press lands.
             onMouseDown={(e) => e.preventDefault()}
             onClick={askAboutSelection}

@@ -24,8 +24,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { FolderArrowRightRegular, MultiselectLtrRegular, PinOffRegular } from '@fluentui/react-icons';
-import { PnxArchive, PnxArchive20, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxFolderAdd20, PnxMore, PnxPin, PnxPinFilled, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
+import { PnxArchive, PnxArchive20, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxFolderAdd20, PnxList, PnxMore, PnxPin, PnxPinFilled, PnxPinOff, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { RANGE_LABEL, readRecentsRange, withinRange, writeRecentsRange, type RecentsRange } from './recentsRange';
 import type { ChatApi } from './data/useChat';
@@ -316,7 +315,7 @@ export function RecentsPanel({
               <MenuItem icon={<PnxArchive20 />} onClick={() => setArchivedOpen(true)}>
                 Archived chats
               </MenuItem>
-              <MenuItem icon={<MultiselectLtrRegular />} disabled={filtered.length === 0} onClick={() => setSelected(new Set())}>
+              <MenuItem icon={<PnxList />} disabled={filtered.length === 0} onClick={() => setSelected(new Set())}>
                 Select chats
               </MenuItem>
             </MenuList>
@@ -600,13 +599,13 @@ function RowMenu({
           <MenuItem icon={<PnxRename />} onClick={() => actions.onRename(c)}>
             Rename
           </MenuItem>
-          <MenuItem icon={c.pinned_at ? <PinOffRegular /> : <PnxPin />} onClick={() => actions.onPin(c)}>
+          <MenuItem icon={c.pinned_at ? <PnxPinOff /> : <PnxPin />} onClick={() => actions.onPin(c)}>
             {c.pinned_at ? 'Unpin' : 'Pin'}
           </MenuItem>
           {!c.incognito && (
             <Menu>
               <MenuTrigger disableButtonEnhancement>
-                <MenuItem icon={<FolderArrowRightRegular />}>Move to project</MenuItem>
+                <MenuItem icon={<PnxFolder />}>Move to project</MenuItem>
               </MenuTrigger>
               <MenuPopover onClick={(e) => e.stopPropagation()}>
                 <MenuList>

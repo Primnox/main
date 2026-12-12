@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Body1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { EyeOff24Regular } from '@fluentui/react-icons';
+import { PnxEyeOff24 } from '@primnox/ui';
 import { useElementWidth } from './useWidth';
 
 
@@ -194,7 +194,7 @@ export function ChatHome({
           {incognito ? (
             <>
               <div className={mergeClasses('pnx-pop', styles.incogMark)} aria-hidden="true">
-                <EyeOff24Regular />
+                <PnxEyeOff24 />
               </div>
               <h1 className={mergeClasses(styles.title, narrow && styles.titleNarrow)}>Incognito chat</h1>
               {/* What the backend guarantees (chat/ephemeral.py, CRS §11.2):

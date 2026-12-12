@@ -18,8 +18,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { DocumentGlobeRegular, GlobeSearchRegular } from '@fluentui/react-icons';
-import { PnxChat, PnxDismiss, PnxEyeOff, PnxMemory, PnxOrganization } from '@primnox/ui';
+import { PnxChat, PnxDismiss, PnxDocument, PnxEyeOff, PnxGlobe, PnxMemory, PnxOrganization } from '@primnox/ui';
 import { fileKindLabel, type OutlineItem, GooSpinner } from '@primnox/ui';
 import { api, type Contradiction, type MemoryRow } from '../lib/crs';
 import { KnowledgeGraph } from './knowledge/KnowledgeGraph';
@@ -349,9 +348,9 @@ export function ContextPanel({
             {links.map((l) => (
               <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className={styles.item} title={l.url}>
                 {l.opened ? (
-                  <DocumentGlobeRegular fontSize={16} className={styles.itemIcon} />
+                  <PnxDocument fontSize={16} className={styles.itemIcon} />
                 ) : (
-                  <GlobeSearchRegular fontSize={16} className={styles.itemIcon} />
+                  <PnxGlobe fontSize={16} className={styles.itemIcon} />
                 )}
                 <div className={styles.itemText}>
                   <Text>{l.title || hostOf(l.url)}</Text>

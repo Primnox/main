@@ -13,8 +13,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { QueuedLoader, ThinkLoader, ToolOrbit } from './FluidLoaders';
-import { HandRightRegular, ArrowSortDownLinesRegular, BookRegular, PaintBrushRegular, SlideTextRegular } from '@fluentui/react-icons';
-import { PnxBookmark, PnxCheck, PnxCode, PnxCursor, PnxDesktop, PnxDocument, PnxEye, PnxFolder, PnxGlobe, PnxHistory, PnxInfo, PnxKeyboard, PnxLightbulb, PnxOpen, PnxRefreshBack, PnxSearch, PnxTaskList, PnxTextT, PnxWarning, PnxWrench } from '../icons';
+import { HandRightRegular, SlideTextRegular } from '@fluentui/react-icons';
+import { PnxArrowDown, PnxBook, PnxBookmark, PnxCheck, PnxCode, PnxCursor, PnxDesktop, PnxDocument, PnxEye, PnxFolder, PnxGlobe, PnxHistory, PnxInfo, PnxKeyboard, PnxLightbulb, PnxOpen, PnxPaintbrush, PnxRefreshBack, PnxSearch, PnxTaskList, PnxTextT, PnxWarning, PnxWrench } from '../icons';
 import { SHOWN_ELSEWHERE, toolWords, type ToolIcon } from './toolWords';
 import type { ComputerAction, ComputerSession, Execution, ToolCall } from '../types';
 
@@ -151,9 +151,9 @@ const TOOL_ICONS: Record<ToolIcon, React.ReactElement> = {
   code: <PnxCode />,
   memory: <PnxBookmark />,
   history: <PnxHistory />,
-  skill: <BookRegular />,
+  skill: <PnxBook />,
   app: <PnxOpen />,
-  draw: <PaintBrushRegular />,
+  draw: <PnxPaintbrush />,
   slide: <SlideTextRegular />,
   workspace: <PnxDocument />,
   info: <PnxInfo />,
@@ -239,7 +239,7 @@ const ACTION_ICONS: Record<ComputerAction['kind'], React.ReactElement> = {
   capture: <PnxDesktop />,
   click: <PnxCursor />,
   type: <PnxTextT />,
-  scroll: <ArrowSortDownLinesRegular />,
+  scroll: <PnxArrowDown />,
   keys: <PnxKeyboard />,
   undo: <PnxRefreshBack />,
 };

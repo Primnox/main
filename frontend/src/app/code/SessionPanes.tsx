@@ -30,8 +30,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxAdd16, PnxBranch16, PnxCheck16, PnxCheckCircleFilled16, PnxChevronDown12, PnxCircle16, PnxCopy16, PnxDelete16, PnxDismiss20, PnxDocument16, PnxOpen16, PnxRefresh16, PnxSearch20, PnxSend16, PnxUpload16 } from '@primnox/ui';
-import { CircleHalfFill16Regular, Mention16Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxAdd16, PnxBranch16, PnxCheck16, PnxCheckCircleFilled16, PnxChevronDown12, PnxCircle16, PnxContrast16, PnxCopy16, PnxDelete16, PnxDismiss20, PnxDocument16, PnxMention16, PnxOpen16, PnxRefresh16, PnxSearch20, PnxSend16, PnxUpload16 } from '@primnox/ui';
 import { api, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';
 import { CodeBlock } from '../CodeBlock';
@@ -241,7 +240,7 @@ export function latestTasks(turns: CodeTurn[]): { tasks: Task[]; turnId: string 
 export function TaskIcon({ status, className }: { status: Task['status']; className?: string }) {
   const s = useStyles();
   if (status === 'done') return <PnxCheckCircleFilled16 className={mergeClasses(s.taskIcon, s.taskDoneIcon, className)} />;
-  if (status === 'active') return <CircleHalfFill16Regular className={mergeClasses(s.taskIcon, s.taskActiveIcon, className)} />;
+  if (status === 'active') return <PnxContrast16 className={mergeClasses(s.taskIcon, s.taskActiveIcon, className)} />;
   return <PnxCircle16 className={mergeClasses(s.taskIcon, className)} />;
 }
 
@@ -574,7 +573,7 @@ export function FilePreview({
                 </Tooltip>
               )}
               <Tooltip content="Mention in your message" relationship="label">
-                <Button appearance="subtle" icon={<Mention16Regular />} onClick={() => path && onMention(path)} />
+                <Button appearance="subtle" icon={<PnxMention16 />} onClick={() => path && onMention(path)} />
               </Tooltip>
               <Tooltip content="Copy path" relationship="label">
                 <Button appearance="subtle" icon={<PnxCopy16 />} onClick={() => path && navigator.clipboard.writeText(path).catch(() => undefined)} />

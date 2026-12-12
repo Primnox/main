@@ -18,8 +18,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxChat20, PnxChatFilled20, PnxChevronDown20, PnxCode20, PnxKeyboard, PnxMemory24, PnxMemoryFilled24, PnxPanelLeft20, PnxPanelLeftClose20, PnxSearch24, PnxSettings } from '../icons';
-import { Book24Filled, Book24Regular, ChatAdd24Regular, Code20Filled, bundleIcon } from '@fluentui/react-icons';
+import { PnxBook24, PnxChat20, PnxChatAdd24, PnxChatFilled20, PnxChevronDown20, PnxCode20, PnxKeyboard, PnxMemory24, PnxMemoryFilled24, PnxPanelLeft20, PnxPanelLeftClose20, PnxSearch24, PnxSettings } from '../icons';
+import { Book24Filled, Code20Filled, bundleIcon } from '@fluentui/react-icons';
 import { useEffect, useRef, useState } from 'react';
 import { LiquidSelection } from './LiquidSelection';
 import { PrimnoxMark } from './PrimnoxMark';
@@ -39,7 +39,7 @@ import { PrimnoxMark } from './PrimnoxMark';
  * Icons are the sized 24px set. The unsized icons are 1em, so inside a NavItem
  * they took the text size and read as specks beside the button icons.
  */
-const Book = bundleIcon(Book24Filled, Book24Regular);
+const Book = bundleIcon(Book24Filled, PnxBook24);
 const BrainCircuit = bundleIcon(PnxMemoryFilled24, PnxMemory24);
 const ChatMode = bundleIcon(PnxChatFilled20, PnxChat20);
 const CodeMode = bundleIcon(Code20Filled, PnxCode20);
@@ -485,7 +485,7 @@ export function FluentRail({
           <LiquidSelection selector={SELECTED} watch={activeView} />
           <div className={styles.collapsedActions}>
             <Tooltip content={`${newLabel} (${KEYS.newChat})`} relationship="description">
-              <Button appearance="subtle" size="large" className="pnx-ripple" icon={<ChatAdd24Regular />} onClick={onNew} aria-label={newLabel} aria-keyshortcuts={KEYS.aria.newChat} />
+              <Button appearance="subtle" size="large" className="pnx-ripple" icon={<PnxChatAdd24 />} onClick={onNew} aria-label={newLabel} aria-keyshortcuts={KEYS.aria.newChat} />
             </Tooltip>
             {onSearch && (
               <Tooltip content={`Search (${KEYS.search})`} relationship="description">
@@ -576,7 +576,7 @@ export function FluentRail({
         <div className={styles.actions}>
           <Button
             appearance="subtle"
-            icon={<ChatAdd24Regular className={styles.newChatIcon} />}
+            icon={<PnxChatAdd24 className={styles.newChatIcon} />}
             onClick={onNew}
             className={mergeClasses('pnx-jelly', 'pnx-ripple', styles.action, styles.actionWithHint, styles.newChat)}
             aria-keyshortcuts={KEYS.aria.newChat}

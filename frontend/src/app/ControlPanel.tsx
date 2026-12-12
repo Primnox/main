@@ -10,8 +10,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PersonChat16Regular, RecordStop20Filled } from '@fluentui/react-icons';
-import { formatElapsed, GooSpinner, PermissionPrompt, PnxCheckCircleFilled16, PnxErrorCircleFilled16, PnxExpand20, PnxSendFilled20, PrimnoxMark, QuestionPrompt, TERMINAL, type ComputerSession, type ConversationState, type Turn, useElapsed } from '@primnox/ui';
+import { RecordStop20Filled } from '@fluentui/react-icons';
+import { formatElapsed, GooSpinner, PermissionPrompt, PnxCheckCircleFilled16, PnxErrorCircleFilled16, PnxExpand20, PnxPerson16, PnxSendFilled20, PrimnoxMark, QuestionPrompt, TERMINAL, type ComputerSession, type ConversationState, type Turn, useElapsed } from '@primnox/ui';
 import { api } from '../lib/crs';
 
 /* The window while Primnox works in another one: small, on top, and showing
@@ -372,7 +372,7 @@ export function ControlPanel({
         {steps.map((s) =>
           s.kind === 'note' ? (
             <li key={s.key} className={styles.step}>
-              <span className={mergeClasses(styles.stepIcon, styles.note)}><PersonChat16Regular /></span>
+              <span className={mergeClasses(styles.stepIcon, styles.note)}><PnxPerson16 /></span>
               <div>
                 <Body1 className={mergeClasses(styles.stepText, styles.note)}>“{s.text}”</Body1>
                 <Caption1 block className={styles.noteState}>{NOTE_STATE[s.status]}</Caption1>

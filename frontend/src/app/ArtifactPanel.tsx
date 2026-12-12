@@ -24,8 +24,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { CopyAddRegular, BugRegular, CommentRegular, PrintRegular, ReadingModeMobileRegular, TextCollapseRegular, TextExpandRegular, TextGrammarWandRegular, ArrowSwapRegular, TextBulletListSquareSearchRegular, CodeTextEditRegular, AppsListRegular } from '@fluentui/react-icons';
-import { PnxCheck, PnxChevronDown, PnxCollapse, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxGlobe, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxUndo, PnxWand, PnxWrench } from '@primnox/ui';
+import { ReadingModeMobileRegular } from '@fluentui/react-icons';
+import { PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxCollapse, PnxComment, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxGlobe, PnxList, PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxTextLines, PnxUndo, PnxWand, PnxWrench } from '@primnox/ui';
 import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
@@ -550,7 +550,7 @@ export function ArtifactPanel({
                   {shown > 1 && (
                     <>
                       <MenuDivider />
-                      <MenuItem icon={<TextBulletListSquareSearchRegular />} onClick={() => setView(showing === 'changes' ? 'preview' : 'changes')}>
+                      <MenuItem icon={<PnxList />} onClick={() => setView(showing === 'changes' ? 'preview' : 'changes')}>
                         {showing === 'changes' ? 'Hide changes' : 'Show changes'}
                       </MenuItem>
                     </>
@@ -573,10 +573,10 @@ export function ArtifactPanel({
                   <MenuList>
                     {loaded.kind === 'markdown' ? (
                       <>
-                        <MenuItem icon={<TextCollapseRegular />} onClick={() => quick('Make it shorter. Keep every point that matters.')}>
+                        <MenuItem icon={<PnxTextLines />} onClick={() => quick('Make it shorter. Keep every point that matters.')}>
                           Make it shorter
                         </MenuItem>
-                        <MenuItem icon={<TextExpandRegular />} onClick={() => quick('Make it longer, with more detail where it helps.')}>
+                        <MenuItem icon={<PnxTextLines />} onClick={() => quick('Make it longer, with more detail where it helps.')}>
                           Make it longer
                         </MenuItem>
                         <Menu>
@@ -593,7 +593,7 @@ export function ArtifactPanel({
                             </MenuList>
                           </MenuPopover>
                         </Menu>
-                        <MenuItem icon={<TextGrammarWandRegular />} onClick={() => quick('Give it a final polish: grammar, clarity and flow. Keep its meaning and voice.')}>
+                        <MenuItem icon={<PnxTextLines />} onClick={() => quick('Give it a final polish: grammar, clarity and flow. Keep its meaning and voice.')}>
                           Final polish
                         </MenuItem>
                         <MenuItem icon={<PnxEmoji />} onClick={() => quick('Add fitting emojis, sparingly.')}>
@@ -602,22 +602,22 @@ export function ArtifactPanel({
                       </>
                     ) : (
                       <>
-                        <MenuItem icon={<TextBulletListSquareSearchRegular />} onClick={() => quick('Review the code: point out bugs, risks and improvements, then apply the ones that are clearly right.')}>
+                        <MenuItem icon={<PnxList />} onClick={() => quick('Review the code: point out bugs, risks and improvements, then apply the ones that are clearly right.')}>
                           Review code
                         </MenuItem>
-                        <MenuItem icon={<BugRegular />} onClick={() => quick('Find and fix the bugs.')}>
+                        <MenuItem icon={<PnxBug />} onClick={() => quick('Find and fix the bugs.')}>
                           Fix bugs
                         </MenuItem>
-                        <MenuItem icon={<CommentRegular />} onClick={() => quick('Add short comments where the code is not obvious.')}>
+                        <MenuItem icon={<PnxComment />} onClick={() => quick('Add short comments where the code is not obvious.')}>
                           Add comments
                         </MenuItem>
-                        <MenuItem icon={<CodeTextEditRegular />} onClick={() => quick('Add logging that would help debug it.')}>
+                        <MenuItem icon={<PnxCode />} onClick={() => quick('Add logging that would help debug it.')}>
                           Add logs
                         </MenuItem>
                         {loaded.kind === 'code' && (
                           <Menu>
                             <MenuTrigger disableButtonEnhancement>
-                              <MenuItem icon={<ArrowSwapRegular />}>Port to</MenuItem>
+                              <MenuItem icon={<PnxArrowSwap />}>Port to</MenuItem>
                             </MenuTrigger>
                             <MenuPopover>
                               <MenuList>
@@ -640,7 +640,7 @@ export function ArtifactPanel({
               <Menu positioning="below-end" checkedValues={{ artifact: [id] }} onCheckedValueChange={(_, d) => d.checkedItems[0] !== id && onSwitch(d.checkedItems[0])}>
                 <MenuTrigger disableButtonEnhancement>
                   <Tooltip content="Artifacts in this chat" relationship="label">
-                    <Button appearance="subtle" size="small" icon={<AppsListRegular />} aria-label={`Artifacts in this chat (${siblings.length})`} />
+                    <Button appearance="subtle" size="small" icon={<PnxList />} aria-label={`Artifacts in this chat (${siblings.length})`} />
                   </Tooltip>
                 </MenuTrigger>
                 <MenuPopover>
@@ -701,7 +701,7 @@ export function ArtifactPanel({
                     )}
                     {(loaded.kind === 'markdown' || loaded.kind === 'code') && (
                       <MenuItem
-                        icon={<PrintRegular />}
+                        icon={<PnxPrint />}
                         disabled={loaded.kind === 'markdown' && showing !== 'preview'}
                         onClick={() =>
                           loaded.kind === 'markdown'
@@ -713,7 +713,7 @@ export function ArtifactPanel({
                       </MenuItem>
                     )}
                     <MenuDivider />
-                    <MenuItem icon={<CopyAddRegular />} disabled={busy} onClick={duplicate}>
+                    <MenuItem icon={<PnxCopy />} disabled={busy} onClick={duplicate}>
                       Duplicate
                     </MenuItem>
                   </MenuList>

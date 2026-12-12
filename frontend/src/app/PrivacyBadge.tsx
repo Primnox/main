@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { ShieldProhibitedRegular, ShieldTaskRegular } from '@fluentui/react-icons';
-import { onDeviceFor, PnxShieldFilled } from '@primnox/ui';
+import { onDeviceFor, PnxShield, PnxShieldFilled, PnxShieldProhibited } from '@primnox/ui';
 import { api } from '../lib/crs';
 
 const useStyles = makeStyles({
@@ -74,7 +73,7 @@ export function PrivacyBadge({ compact = false }: { compact?: boolean } = {}) {
     return (
       <Tooltip content={`${state.profile} runs on this device — nothing is sent out`} relationship="label">
         <span className={mergeClasses(styles.badge, styles.local)}>
-          <ShieldTaskRegular fontSize={14} />
+          <PnxShield fontSize={14} />
           {!compact && <Caption1>On device</Caption1>}
         </span>
       </Tooltip>
@@ -92,7 +91,7 @@ export function PrivacyBadge({ compact = false }: { compact?: boolean } = {}) {
       relationship="label"
     >
       <span className={mergeClasses(styles.badge, on ? styles.on : styles.off)}>
-        {on ? <PnxShieldFilled fontSize={14} /> : <ShieldProhibitedRegular fontSize={14} />}
+        {on ? <PnxShieldFilled fontSize={14} /> : <PnxShieldProhibited fontSize={14} />}
         {!compact && <Caption1>{on ? 'Protected' : 'Not protected'}</Caption1>}
       </span>
     </Tooltip>

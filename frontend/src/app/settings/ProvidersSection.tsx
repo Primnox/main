@@ -27,8 +27,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PinOffRegular } from '@fluentui/react-icons';
-import { BusyIcon, GooSpinner, onDeviceFor, PnxAdd, PnxCheckCircleFilled, PnxDelete, PnxDownload, PnxEdit, PnxMore, PnxNote, PnxPin, PnxPinFilled, PnxPlug, PnxRefresh, PnxUpload } from '@primnox/ui';
+import { BusyIcon, GooSpinner, onDeviceFor, PnxAdd, PnxCheckCircleFilled, PnxDelete, PnxDownload, PnxEdit, PnxMore, PnxNote, PnxPin, PnxPinFilled, PnxPinOff, PnxPlug, PnxRefresh, PnxUpload } from '@primnox/ui';
 import { api, type ConnectionTest, type ModelHealth, type ModelProfileRow, type ModelProfiles, errorText } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
 import { ProfileDialog } from './ProfileDialog';
@@ -300,7 +299,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
                         Refresh model list
                       </MenuItem>
                       <MenuItem
-                        icon={pinned ? <PinOffRegular /> : <PnxPin />}
+                        icon={pinned ? <PnxPinOff /> : <PnxPin />}
                         onClick={() =>
                           act(p.name, async () => {
                             const { favourites: next } = await api.favouriteProfile(p.name, !pinned);

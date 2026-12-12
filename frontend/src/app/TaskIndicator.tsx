@@ -14,8 +14,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxCheckCircle, PnxCircle, PnxClock, PnxEdit, PnxErrorCircle, PnxWarning } from '@primnox/ui';
-import { TaskListLtrRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxCheckCircle, PnxCircle, PnxClock, PnxEdit, PnxErrorCircle, PnxTaskList, PnxWarning } from '@primnox/ui';
 import { api, type TaskRecord } from '../lib/crs';
 
 const POLL_MS = 5000;
@@ -140,7 +139,7 @@ export function TaskIndicator() {
     <Popover positioning="below-end" withArrow>
       <PopoverTrigger disableButtonEnhancement>
         <Tooltip content={`${open.length} open task${open.length === 1 ? '' : 's'}`} relationship="description">
-          <Button appearance="subtle" icon={<TaskListLtrRegular />} className={styles.trigger}>
+          <Button appearance="subtle" icon={<PnxTaskList />} className={styles.trigger}>
             <span className={styles.goal}>{lead.goal}</span>
             <Caption1 className={mergeClasses(styles.sub, styles.tally)}>
               {/* A task with no steps has no progress to show; "0/0" read as broken. */}

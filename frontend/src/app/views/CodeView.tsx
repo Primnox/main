@@ -34,8 +34,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMore16, PnxOpen16, PnxPin16, PnxPinFilled12, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxShieldKey20, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxUsage16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
-import { PinOff16Regular, ArrowSplit16Regular, PeopleTeam16Regular } from '@fluentui/react-icons';
+import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinFilled12, PnxPinOff16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxShieldKey20, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxUsage16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
 import { api, type CodeEffort, type CodeMode, type CodeSearchHit, type CodeSessionRow } from '../../lib/crs';
@@ -844,7 +843,7 @@ export function CodeView({
                     Rename
                   </MenuItem>
                   <MenuItem
-                    icon={s.pinned_at ? <PinOff16Regular /> : <PnxPin16 />}
+                    icon={s.pinned_at ? <PnxPinOff16 /> : <PnxPin16 />}
                     onClick={() => void list.update(s.id, { pinned: !s.pinned_at }).catch(() => undefined)}
                   >
                     {s.pinned_at ? 'Unpin' : 'Pin'}
@@ -1686,7 +1685,7 @@ function Session({
               </MenuTrigger>
               <MenuPopover>
                 <MenuList>
-                  <MenuItem icon={<ArrowSplit16Regular />} onClick={() => void fork()} disabled={!turns.length}>
+                  <MenuItem icon={<PnxBranch16 />} onClick={() => void fork()} disabled={!turns.length}>
                     Fork this session
                   </MenuItem>
                   <MenuItem icon={<PnxCopy16 />} onClick={() => void exportMarkdown('copy')} disabled={!turns.length}>
@@ -2229,7 +2228,7 @@ function TurnBlock({
               )}
               {onFork && (
                 <Tooltip content="A new session with the conversation up to here" relationship="label">
-                  <Button appearance="subtle" size="small" icon={<ArrowSplit16Regular />} onClick={onFork}>
+                  <Button appearance="subtle" size="small" icon={<PnxBranch16 />} onClick={onFork}>
                     Fork
                   </Button>
                 </Tooltip>
@@ -2516,7 +2515,7 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
       return {
         verb: tasks.length > 1 ? `${tasks.length} helpers` : 'Helper',
         target: tasks.length > 1 ? tasks.join(' · ') : (tasks[0] ?? ''),
-        icon: <PeopleTeam16Regular />,
+        icon: <PnxPeople16 />,
       };
     }
     case 'code_check':

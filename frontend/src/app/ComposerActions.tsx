@@ -15,8 +15,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxAdd20, PnxArrowUp20, PnxCode20, PnxDocument20, PnxGlobe20, PnxMemory20, PnxOptions20, PnxSearch20, PnxStopFilled20, PnxTerminal20 } from '@primnox/ui';
-import { AppsList20Regular, SlideLayout20Regular, WindowNew20Regular } from '@fluentui/react-icons';
+import { PnxAdd20, PnxArrowUp20, PnxCode20, PnxDocument20, PnxGlobe20, PnxList20, PnxMemory20, PnxOptions20, PnxSearch20, PnxStopFilled20, PnxTerminal20, PnxWindowNew20 } from '@primnox/ui';
+import { SlideLayout20Regular } from '@fluentui/react-icons';
 import { api } from '../lib/crs';
 import { useElementWidth } from './useWidth';
 
@@ -66,7 +66,7 @@ const TOOL_PROMPTS: { tool: string; label: string; prompt: string; icon: React.R
   { tool: 'fetch_url', label: 'Read a web page', prompt: 'Read this page and summarize it: ', icon: <PnxGlobe20 />, group: 'Find' },
   { tool: 'recall_memory', label: 'Ask what it remembers', prompt: 'What do you remember about ', icon: <PnxMemory20 />, group: 'Find' },
   { tool: 'run_shell', label: 'Run a shell command', prompt: 'Run a shell command to ', icon: <PnxTerminal20 />, group: 'Act' },
-  { tool: 'control_window', label: 'Work in an open window', prompt: 'In the window I have open, ', icon: <WindowNew20Regular />, group: 'Act' },
+  { tool: 'control_window', label: 'Work in an open window', prompt: 'In the window I have open, ', icon: <PnxWindowNew20 />, group: 'Act' },
 ];
 
 /* Attach, tools, and send.
@@ -217,7 +217,7 @@ export function ComposerActions({
             {onOpenToolSettings && (
               <>
                 <MenuDivider />
-                <MenuItem icon={<AppsList20Regular />} onClick={onOpenToolSettings}>
+                <MenuItem icon={<PnxList20 />} onClick={onOpenToolSettings}>
                   All tools…
                 </MenuItem>
               </>

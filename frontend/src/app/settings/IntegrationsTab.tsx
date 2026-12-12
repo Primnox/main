@@ -23,8 +23,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxGlobe, PnxLock } from '@primnox/ui';
-import { ChatMultipleRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxChatMultiple, PnxGlobe, PnxLock } from '@primnox/ui';
 import { api, type Integration } from '../../lib/crs';
 import { StatusDot, useSettingsStyles } from './shared';
 
@@ -70,7 +69,7 @@ function Logos({ integration }: { integration: Integration }) {
   if (logos.length === 0) {
     return (
       <span className={styles.logos} aria-hidden="true">
-        <ChatMultipleRegular className={styles.webLogo} />
+        <PnxChatMultiple className={styles.webLogo} />
       </span>
     );
   }
