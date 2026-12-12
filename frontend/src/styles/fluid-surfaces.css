@@ -75,7 +75,7 @@
 .pnx-rail.fui-NavDrawer {
   margin: 8px 0 8px 8px;
   height: calc(100% - 16px) !important;
-  border-radius: 18px;
+  border-radius: 16px;
   border: 1px solid var(--pnx-edge);
   /* The rail plane, one step off the pitch-black canvas. Fluent's drawer
      paints the raised plane, which read as a grey slab beside the black. */
@@ -107,7 +107,7 @@
    cards of one kind rather than a card and a flat strip. */
 .pnx-panel-card {
   margin: 8px 0 8px 8px;
-  border-radius: 18px;
+  border-radius: 16px;
   border: 1px solid var(--pnx-edge) !important;
   background-color: var(--colorNeutralBackground2) !important;
   background-image: var(--pnx-glass);
@@ -287,7 +287,7 @@
   background-image: radial-gradient(120% 120% at 0% 0%, var(--pnx-brand-soft), transparent 60%), var(--pnx-glass) !important;
   border-color: color-mix(in srgb, var(--pnx-main, #8e95e1) 35%, transparent) !important;
   box-shadow: var(--pnx-lit), 0 16px 40px -26px var(--pnx-deep, #676ca3);
-  border-radius: 18px !important;
+  border-radius: 16px !important;
 }
 
 /* ── The Primnox drop on Home ───────────────────────────────────────────── */

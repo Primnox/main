@@ -344,7 +344,10 @@ function Shell() {
   const toggleSidebarRef = useRef<() => void>(() => undefined);
   /* One remembered state for both modes: Code's sessions live in the rail
      now, so it no longer folds to icons by itself. */
-  const effectiveCollapsed = railForced || railCollapsed;
+  /* Settings has its own list of sections, so the rail folds to its icon strip
+     while it is open (the remembered choice is untouched): two full sidebars
+     side by side left the settings column squeezed. */
+  const effectiveCollapsed = railForced || railCollapsed || settingsOpen;
   const toggleSidebar = railForced ? () => setRailOverlay((o) => !o) : toggleRail;
   toggleSidebarRef.current = toggleSidebar;
   /* Where the sessions are not on screen (rail folded or hidden), Code's own

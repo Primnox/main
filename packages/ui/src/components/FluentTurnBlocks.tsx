@@ -261,7 +261,7 @@ const useAskStyles = makeStyles({
     placeItems: 'center',
     width: '22px',
     height: '22px',
-    borderRadius: '7px',
+    borderRadius: '8px',
     fontSize: tokens.fontSizeBase200,
     fontWeight: tokens.fontWeightSemibold,
     color: 'var(--pnx-light, #c2c4ef)',
