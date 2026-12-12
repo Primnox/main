@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import ipaddress
 import socket
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
 import httpx
 
@@ -107,7 +107,9 @@ class BlockedAddress(IntegrationError):
     pass
 
 
-def _check_public(url: str) -> None:
+def _check_public(url: str) -> str:
+    """Refuse anything not on the public internet; return the address checked,
+    which the request then connects to (see _fetch_as)."""
     parts = urlsplit(url)
     if parts.scheme not in ("http", "https"):
         raise BlockedAddress(f"Only http and https addresses can be fetched, not {parts.scheme or 'this'}.")
@@ -130,6 +132,7 @@ def _check_public(url: str) -> None:
                 f"{host} points inside this computer or its local network, which web fetches "
                 "are not allowed to reach."
             )
+    return infos[0][4][0].split("%")[0]
 
 
 def fetch_public(url: str, *, max_bytes: int) -> tuple[httpx.Response, bytes]:
@@ -156,9 +159,22 @@ def _fetch_as(url: str, user_agent: str, max_bytes: int) -> tuple[httpx.Response
     with httpx.Client(timeout=TIMEOUT_S, follow_redirects=False,
                       headers={"User-Agent": user_agent, "Accept-Language": "en"}) as client:
         for _ in range(MAX_REDIRECTS + 1):
-            _check_public(current)
+            # Connect to the address that was checked, not to whatever the name
+            # resolves to a moment later: a name answering "public" to the check
+            # and 127.0.0.1 or 192.168.x to the request (DNS rebinding) would
+            # otherwise reach this computer or its network. The Host header and
+            # TLS name stay the real ones, so the certificate is still verified.
+            ip = _check_public(current)
+            parts = urlsplit(current)
+            ip_host = f"[{ip}]" if ":" in ip else ip
+            pinned = urlunsplit((parts.scheme, ip_host + (f":{parts.port}" if parts.port else ""),
+                                 parts.path or "/", parts.query, ""))
+            extensions = {"sni_hostname": parts.hostname} if parts.scheme == "https" else {}
             try:
-                with client.stream("GET", current) as resp:
+                with client.stream("GET", pinned, headers={"Host": parts.netloc},
+                                   extensions=extensions) as resp:
+                    # Callers read resp.url as the page's address (citations).
+                    resp.request.url = httpx.URL(current)
                     if resp.is_redirect:
                         location = resp.headers.get("location")
                         if not location:
