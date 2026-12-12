@@ -38,7 +38,12 @@ Source: `Claude in full depth.md` (8,258 lines). Branch `feature/speed-and-polis
 | Library: 48px rows, times on repeated names, PowerPoint icon | Done |
 | Settings: centred column, serif replies, reduce motion, break reminders, notifications switch | Done |
 | Sidebar: Show all / last 7 days / last day (remembered) | Done |
-| Sidebar rows 34px, 14px text (report: 32px) | Left, within 2px |
+| Sidebar rows 32px, 14px text | Done |
+| Sidebar account row shows the first name; wordmark spacing 0.14em | Done |
+| Rail folds to icons while Settings is open; toggle and Ctrl+B still work | Done |
+| Library image files show a thumbnail | Done |
+| Context-overflow message says what to do next | Done |
+| Easier reading prefers Atkinson Hyperlegible / OpenDyslexic when installed | Done (not bundled) |
 | Page and panel motion shortened; reduced-motion honoured | Done |
 | Calendar rejects an end before the start | Done |
 | Approval card keys (Ctrl+Enter allows, Esc denies) | Done |
@@ -61,7 +66,7 @@ Checked against the code or the running app. "Matches" means every concrete beha
 | FE 2 Chat screen: thinking timer, streaming, jump button, message actions, branches, math, feedback, read aloud | Matches |
 | FE 2 "A dismissed notice stays dismissed" | Fixed (was missing) |
 | FE 3 Artifacts: panel, versions, Duplicate, error fix-up | Matches. Publishing and sharing roles are Anthropic-server features and not applicable |
-| FE 4 Sidebar, search, projects, incognito | Matches, except the project memory switch, which is now added. Pinned list does not cap at 20 with "Show more" |
+| FE 4 Sidebar, search, projects, incognito | Matches, except the project memory switch, which is now added. Pinned list now caps at 20 with "Show more" |
 | FE 5 Settings: appearance, memory controls, wellbeing | Matches. Fonts: Primnox has one easy-to-read font and a serif option, not OpenDyslexic or Atkinson |
 | FE 6 Notifications | Matches (finish notices, scheduled-task failures, wellbeing) |
 | FE 7 Error banners | Usage-limit banners not applicable. The "too long" wording is not reproduced |
