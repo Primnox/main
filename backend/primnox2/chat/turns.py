@@ -145,7 +145,7 @@ def _clean_title(title) -> str:
     if title is None:
         return ""
     if not isinstance(title, str):
-        raise ValueError("a chat title must be text")
+        raise ValueError("A chat title must be text.")
     return " ".join(title.split())[:USER_TITLE_MAX]
 
 
@@ -196,12 +196,12 @@ def set_memory_off(conversation_id: str, off: bool) -> dict:
     leave earlier replies shaped by memory the chat now claims not to use.
     """
     if ephemeral.is_incognito(conversation_id):
-        raise ValueError("an incognito chat never uses memory")
+        raise ValueError("Incognito chats never use memory.")
     with db.tx() as c:
         if c.execute("SELECT 1 FROM conversations WHERE id = ?", (conversation_id,)).fetchone() is None:
             raise KeyError(conversation_id)
         if c.execute("SELECT 1 FROM turns WHERE conversation_id = ? LIMIT 1", (conversation_id,)).fetchone():
-            raise ValueError("memory can only be changed before the first message")
+            raise ValueError("Memory can only be turned on or off before the first message.")
         if off:
             c.execute("INSERT OR IGNORE INTO conversation_memory_off (conversation_id) VALUES (?)", (conversation_id,))
         else:
@@ -401,7 +401,7 @@ def maybe_autotitle(conversation_id: str, text: str) -> str | None:
 def rename_conversation(conversation_id: str, title: str) -> dict:
     title = _clean_title(title)
     if not title:
-        raise ValueError("a conversation needs a title")
+        raise ValueError("Give the chat a title.")
     if ephemeral.is_incognito(conversation_id):
         record = ephemeral.conversation(conversation_id)
         if record is None:
@@ -421,7 +421,7 @@ def set_pinned(conversation_id: str, pinned: bool) -> dict:
     if ephemeral.is_incognito(conversation_id):
         # An incognito conversation cannot outlive the process, so pinning one
         # would promise a permanence it does not have.
-        raise ValueError("an incognito conversation cannot be pinned")
+        raise ValueError("Incognito chats can't be pinned.")
     stamp = now_ms() if pinned else None
     with db.tx() as c:
         cur = c.execute("UPDATE conversations SET pinned_at = ? WHERE id = ?",
@@ -434,7 +434,7 @@ def set_pinned(conversation_id: str, pinned: bool) -> dict:
 def archive_conversation(conversation_id: str, archived: bool = True) -> dict:
     """Out of the list, still on disk. Reversible, and named for what it is."""
     if ephemeral.is_incognito(conversation_id):
-        raise ValueError("an incognito conversation is closed, not archived")
+        raise ValueError("Incognito chats can't be archived. Close the chat instead.")
     stamp = now_ms() if archived else None
     with db.tx() as c:
         cur = c.execute(
@@ -484,7 +484,7 @@ def list_folders() -> list[dict]:
 def create_folder(name: str) -> dict:
     name = (name or "").strip()
     if not name:
-        raise ValueError("a folder needs a name")
+        raise ValueError("Give the folder a name.")
     fid, ts = new_id("folder"), now_ms()
     with db.tx() as c:
         c.execute("INSERT INTO folders (id,name,created_at) VALUES (?,?,?)",
@@ -495,7 +495,7 @@ def create_folder(name: str) -> dict:
 def rename_folder(folder_id: str, name: str) -> dict:
     name = (name or "").strip()
     if not name:
-        raise ValueError("a folder needs a name")
+        raise ValueError("Give the folder a name.")
     with db.tx() as c:
         cur = c.execute("UPDATE folders SET name = ? WHERE id = ?", (name[:120], folder_id))
         if cur.rowcount == 0:
@@ -510,7 +510,7 @@ def set_folder_instructions(folder_id: str, text: str) -> dict:
     """Blank text removes them."""
     text = (text or "").strip()
     if len(text) > FOLDER_INSTRUCTIONS_MAX:
-        raise ValueError(f"project instructions can be at most {FOLDER_INSTRUCTIONS_MAX} characters")
+        raise ValueError(f"Project instructions can be at most {FOLDER_INSTRUCTIONS_MAX:,} characters.")
     with db.tx() as c:
         if not c.execute("SELECT 1 FROM folders WHERE id = ?", (folder_id,)).fetchone():
             raise KeyError(folder_id)
@@ -558,7 +558,7 @@ def delete_folder(folder_id: str) -> dict:
 
 def move_conversation(conversation_id: str, folder_id: str | None) -> dict:
     if ephemeral.is_incognito(conversation_id):
-        raise ValueError("an incognito conversation cannot be filed")
+        raise ValueError("Incognito chats can't be moved into a folder.")
     with db.tx() as c:
         if folder_id and not c.execute("SELECT 1 FROM folders WHERE id = ?",
                                        (folder_id,)).fetchone():
@@ -679,7 +679,7 @@ def branch_before(turn_id: str) -> str:
     from ..context.service import _replaced
 
     if ephemeral.has_turn(turn_id):
-        raise ValueError("an incognito chat can't be branched")
+        raise ValueError("Incognito chats can't be branched.")
     conn = db.connect()
     source = conn.execute(
         "SELECT t.seq_in_conversation AS seq, c.id, c.title, c.folder_id FROM turns t"

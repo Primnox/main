@@ -672,7 +672,7 @@ async def update_conversation(conversation_id: str, request: Request) -> dict:
         if "memory_off" in body:
             result.update(turns.set_memory_off(conversation_id, bool(body["memory_off"])))
     except KeyError:
-        raise HTTPException(status_code=404, detail="no such conversation or folder")
+        raise HTTPException(status_code=404, detail="That chat or folder no longer exists. It may have been deleted.")
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     return result
@@ -689,7 +689,7 @@ async def delete_conversation(conversation_id: str) -> dict:
     try:
         result = turns.delete_conversation(conversation_id)
     except KeyError:
-        raise HTTPException(status_code=404, detail="no such conversation")
+        raise HTTPException(status_code=404, detail="That chat no longer exists. It may have been deleted.")
     # A Code session's terminals stop with it (they would run on unseen).
     from .coding import background, pty
     await run_in_threadpool(pty.close, conversation_id)
@@ -722,7 +722,7 @@ async def rename_folder(folder_id: str, request: Request) -> dict:
             return turns.set_folder_instructions(folder_id, _text_field(body, "instructions"))
         return turns.rename_folder(folder_id, _text_field(body, "name"))
     except KeyError:
-        raise HTTPException(status_code=404, detail="no such folder")
+        raise HTTPException(status_code=404, detail="That folder no longer exists. It may have been deleted.")
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
@@ -733,7 +733,7 @@ async def delete_folder(folder_id: str) -> dict:
     try:
         return turns.delete_folder(folder_id)
     except KeyError:
-        raise HTTPException(status_code=404, detail="no such folder")
+        raise HTTPException(status_code=404, detail="That folder no longer exists. It may have been deleted.")
 
 
 def _conversation_exists(conversation_id: str) -> bool:
@@ -842,7 +842,7 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
         return _accepted_messages[key]
     text = _text_field(body)
     if not text:
-        raise HTTPException(status_code=400, detail="text is required")
+        raise HTTPException(status_code=400, detail="Type a message first.")
     if not _conversation_exists(conversation_id):
         # Chiefly an incognito conversation the runtime has forgotten. Without
         # this the insert dies on a foreign key and the user gets a 500 for
@@ -959,7 +959,7 @@ async def steer_turn(turn_id: str, request: Request) -> dict:
     body = await _json(request)
     text = (body.get("text") or "").strip()
     if not text:
-        raise HTTPException(status_code=400, detail="text is required")
+        raise HTTPException(status_code=400, detail="Type a message first.")
     note = steering.add(turn_id, text)
     if note is None:
         raise HTTPException(status_code=409, detail="That reply has finished; send this as a new message.")
@@ -979,11 +979,11 @@ async def branch_turn(turn_id: str, request: Request) -> dict:
     """An edit of an older message: a new chat up to that point, asking the new words."""
     text = _text_field(await _json(request))
     if not text:
-        raise HTTPException(status_code=400, detail="text is required")
+        raise HTTPException(status_code=400, detail="Type a message first.")
     try:
         conversation_id = turns.branch_before(turn_id)
     except KeyError as exc:
-        raise HTTPException(status_code=404, detail=str(exc))
+        raise HTTPException(status_code=404, detail="That message no longer exists, so there is nothing to branch from.")
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     turn = turns.create_turn(conversation_id, text)
@@ -1002,7 +1002,7 @@ async def retry_turn_focused(turn_id: str) -> dict:
     try:
         turn = turns.retry_turn(turn_id)
     except KeyError as exc:
-        raise HTTPException(status_code=404, detail=str(exc))
+        raise HTTPException(status_code=404, detail="That reply no longer exists, so it can't be asked again.")
     _carry_attachments(turn_id, turn["turn_id"])
     scheduler.enqueue(turn["turn_id"], "chat.reply",
                       {"conversation_id": turn["conversation_id"], "text": turn["text"], "focus": True})
@@ -1022,7 +1022,7 @@ async def retry_turn(turn_id: str, request: Request = None) -> dict:
     try:
         turn = turns.retry_turn(turn_id, edited or None)
     except KeyError as exc:
-        raise HTTPException(status_code=404, detail=str(exc))
+        raise HTTPException(status_code=404, detail="That reply no longer exists, so it can't be retried.")
     _carry_attachments(turn_id, turn["turn_id"])
 
     # The new turn already knows both of these. Reading them back out of the
@@ -1084,7 +1084,7 @@ async def upload_asset(
         )
     data = await file.read()
     if not data:
-        raise HTTPException(status_code=400, detail="empty file")
+        raise HTTPException(status_code=400, detail="This file is empty, so there is nothing to attach.")
     if turns.is_incognito(conversation_id):
         # An asset is bytes on disk plus rows describing them. Accepting one
         # into an incognito conversation would persist the very thing the
@@ -1118,7 +1118,7 @@ async def reprocess_assets() -> dict:
 async def get_asset(asset_id: str) -> dict:
     asset = assets.get(asset_id)
     if asset is None:
-        raise HTTPException(status_code=404, detail="no such asset")
+        raise HTTPException(status_code=404, detail="That file no longer exists. It may have been deleted.")
     return asset
 
 
@@ -1147,7 +1147,7 @@ async def preview_asset(asset_id: str) -> dict:
     """
     asset = assets.get(asset_id)
     if asset is None:
-        raise HTTPException(status_code=404, detail="no such asset")
+        raise HTTPException(status_code=404, detail="That file no longer exists. It may have been deleted.")
     return preview.describe(asset)
 
 
@@ -1165,14 +1165,14 @@ async def slide_image(asset_id: str, ref: int):
 
     asset = assets.get(asset_id)
     if asset is None:
-        raise HTTPException(status_code=404, detail="no such asset")
+        raise HTTPException(status_code=404, detail="That file no longer exists. It may have been deleted.")
     path = Path(asset["path"])
     if not path.is_file():
-        raise HTTPException(status_code=410, detail="the stored file is gone")
+        raise HTTPException(status_code=410, detail="The saved copy of this file is missing from disk. Attach it again.")
 
     found = preview.slide_image(path, ref)
     if found is None:
-        raise HTTPException(status_code=404, detail="no such image in this deck")
+        raise HTTPException(status_code=404, detail="That image isn't in this deck any more.")
     blob, content_type = found
     return Response(content=blob, media_type=content_type,
                     headers={"Cache-Control": "private, max-age=31536000, immutable"})
@@ -1194,10 +1194,10 @@ async def download_asset(asset_id: str, inline: bool = False):
 
     asset = assets.get(asset_id)
     if asset is None:
-        raise HTTPException(status_code=404, detail="no such asset")
+        raise HTTPException(status_code=404, detail="That file no longer exists. It may have been deleted.")
     path = Path(asset["path"])
     if not path.is_file():
-        raise HTTPException(status_code=410, detail="the stored file is gone")
+        raise HTTPException(status_code=410, detail="The saved copy of this file is missing from disk. Attach it again.")
 
     media_type = asset.get("mime") or "application/octet-stream"
     if inline:
@@ -1230,7 +1230,7 @@ async def list_workspaces() -> dict:
 async def get_workspace(workspace_id: str, version: int | None = None) -> dict:
     ws = workspaces.get(workspace_id, version)
     if ws is None:
-        raise HTTPException(status_code=404, detail="no such workspace")
+        raise HTTPException(status_code=404, detail="That workspace no longer exists.")
     return ws
 
 
@@ -1241,7 +1241,7 @@ async def revert_workspace(workspace_id: str, request: Request) -> dict:
         return workspaces.revert(workspace_id, int(body.get("version", 1)),
                                  conversation_id=body.get("conversation_id"))
     except KeyError as exc:
-        raise HTTPException(status_code=404, detail=str(exc))
+        raise HTTPException(status_code=404, detail="That workspace or version no longer exists.")
 
 
 @app.get("/workspaces/{workspace_id}/diff")
@@ -1259,7 +1259,7 @@ async def asset_versions(asset_id: str) -> dict:
     """
     from .assets import versions as asset_versions_service
     if assets.get(asset_id) is None:
-        raise HTTPException(status_code=404, detail="no such asset")
+        raise HTTPException(status_code=404, detail="That file no longer exists. It may have been deleted.")
     return {"versions": asset_versions_service.versions(asset_id),
             "head": asset_versions_service.head(asset_id),
             "retention": asset_versions_service.retention()}
@@ -1273,12 +1273,12 @@ async def revert_asset(asset_id: str, request: Request) -> dict:
     try:
         version = int(body.get("version"))
     except (TypeError, ValueError):
-        raise HTTPException(status_code=400, detail="version must be an integer")
+        raise HTTPException(status_code=400, detail="Pick a version number to restore.")
     try:
         return asset_versions_service.revert(asset_id, version,
                                              turn_id=body.get("turn_id"))
     except KeyError as exc:
-        raise HTTPException(status_code=404, detail=str(exc))
+        raise HTTPException(status_code=404, detail="That file or version no longer exists.")
 
 
 # ── Facts ────────────────────────────────────────────────────────────────────
@@ -1312,7 +1312,7 @@ async def search_facts(q: str, project: str | None = None, kind: str | None = No
     other way round "search" is read as a fact id."""
     from v2 import world_model
     if not q.strip():
-        raise HTTPException(status_code=400, detail="q is required")
+        raise HTTPException(status_code=400, detail="Type something to search for.")
     return {"facts": world_model.search_facts(
         q, project=project, kind=kind, include_superseded=include_superseded,
         include_sensitive=include_sensitive, limit=max(1, min(limit, 100)))}
@@ -1323,7 +1323,7 @@ async def get_fact(fact_id: str) -> dict:
     from v2 import world_model
     fact = world_model.get_fact(fact_id)
     if fact is None:
-        raise HTTPException(status_code=404, detail="no such fact")
+        raise HTTPException(status_code=404, detail="That memory no longer exists. It may have been deleted.")
     return fact
 
 
@@ -1366,7 +1366,7 @@ async def get_task(task_id: str) -> dict:
     from v2 import task_state
     task = task_state.get(task_id)
     if task is None:
-        raise HTTPException(status_code=404, detail="no such task")
+        raise HTTPException(status_code=404, detail="That task no longer exists.")
     return task
 
 
@@ -1377,14 +1377,14 @@ async def retarget_task(task_id: str, request: Request) -> dict:
     body = await _json(request)
     goal = body.get("goal")
     if goal is not None and not str(goal).strip():
-        raise HTTPException(status_code=400, detail="goal cannot be empty")
+        raise HTTPException(status_code=400, detail="Give the task a goal.")
     constraints = body.get("constraints")
     if constraints is not None and not isinstance(constraints, list):
-        raise HTTPException(status_code=400, detail="constraints must be a list")
+        raise HTTPException(status_code=400, detail="Constraints must be a list of short rules.")
     task = task_state.retarget(task_id, goal=goal, constraints=constraints,
                                drop_pending=bool(body.get("drop_pending", True)))
     if task is None:
-        raise HTTPException(status_code=404, detail="no such task")
+        raise HTTPException(status_code=404, detail="That task no longer exists.")
     return task
 
 
@@ -1402,7 +1402,7 @@ async def finish_task(task_id: str, request: Request) -> dict:
     except ValidationError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     if task is None:
-        raise HTTPException(status_code=404, detail="no such task")
+        raise HTTPException(status_code=404, detail="That task no longer exists.")
     return task
 
 
@@ -1488,7 +1488,7 @@ async def benchmark_run(run_id: str) -> dict:
     try:
         return benchmark.get_run(run_id)
     except KeyError:
-        raise HTTPException(status_code=404, detail="no such benchmark run")
+        raise HTTPException(status_code=404, detail="That benchmark run no longer exists.")
 
 
 @app.get("/benchmark/runs/{run_id}/report")
@@ -1497,7 +1497,7 @@ async def benchmark_report(run_id: str):
     try:
         path = benchmark.report_path(run_id)
     except KeyError:
-        raise HTTPException(status_code=404, detail="that run has no report yet")
+        raise HTTPException(status_code=404, detail="That run has no report yet. Wait for it to finish.")
     return HTMLResponse(path.read_text(encoding="utf-8"))
 
 
@@ -1579,11 +1579,11 @@ async def choose_model(name: str, request: Request) -> dict:
     body = await _json(request)
     model = _text_field(body, "model")
     if not model:
-        raise HTTPException(status_code=400, detail="model is required")
+        raise HTTPException(status_code=400, detail="Pick a model first.")
     try:
         model_profiles.use_model(name, model)
     except KeyError:
-        raise HTTPException(status_code=404, detail=name)
+        raise HTTPException(status_code=404, detail=f"There is no saved model called \"{name}\". It may have been removed.")
     return await _profiles_view()
 
 
@@ -1594,7 +1594,7 @@ async def discover_models(name: str) -> dict:
     try:
         found = await run_in_threadpool(model_profiles.discover, name)
     except KeyError:
-        raise HTTPException(status_code=404, detail=name)
+        raise HTTPException(status_code=404, detail=f"There is no saved model called \"{name}\". It may have been removed.")
     return {"found": found, **(await _profiles_view())}
 
 
@@ -1603,14 +1603,14 @@ async def activate_model_profile(name: str) -> dict:
     try:
         model_profiles.activate(name)
     except KeyError:
-        raise HTTPException(status_code=404, detail=name)
+        raise HTTPException(status_code=404, detail=f"There is no saved model called \"{name}\". It may have been removed.")
     return await _profiles_view()
 
 
 @app.delete("/models/{name}")
 async def delete_model_profile(name: str) -> dict:
     if not model_profiles.delete(name):
-        raise HTTPException(status_code=404, detail=name)
+        raise HTTPException(status_code=404, detail=f"There is no saved model called \"{name}\". It may have been removed.")
     return await _profiles_view()
 
 
@@ -1628,7 +1628,7 @@ async def test_model_profile(name: str) -> dict:
     try:
         return await run_in_threadpool(connections.test_profile, name)
     except KeyError:
-        raise HTTPException(status_code=404, detail=name)
+        raise HTTPException(status_code=404, detail=f"There is no saved model called \"{name}\". It may have been removed.")
 
 
 @app.post("/models/test")
@@ -1847,7 +1847,7 @@ async def read_guide(slug: str) -> dict:
 
     guide = guides.get(slug)
     if guide is None:
-        raise HTTPException(status_code=404, detail=slug)
+        raise HTTPException(status_code=404, detail="That guide isn't available.")
     return guide
 
 
@@ -2042,7 +2042,7 @@ async def create_memory(request: Request) -> dict:
     body = await _json(request)
     text = _text_field(body)
     if not text:
-        raise HTTPException(status_code=400, detail="text is required")
+        raise HTTPException(status_code=400, detail="Type a message first.")
     try:
         return memory.remember(
             text,
@@ -2065,7 +2065,7 @@ async def edit_memory(memory_id: str, request: Request) -> dict:
         return {"id": memory_id, "restored": True}
     text = _text_field(body)
     if not text:
-        raise HTTPException(status_code=400, detail="text is required")
+        raise HTTPException(status_code=400, detail="Type a message first.")
     try:
         updated = memory.update(memory_id, text)
     except (memory.MemoryTooLong, memory.MemoryRejected) as exc:

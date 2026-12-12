@@ -144,7 +144,7 @@ def _vet(text: str) -> str:
     not a directive, one fact long. Returns the cleaned text."""
     text = _sanitize(text)
     if not text:
-        raise ValueError("a memory needs text")
+        raise ValueError("Type what Primnox should remember.")
 
     # A memory describes the user; it is not a standing order for the
     # assistant. A directive ("always reply in French", "ignore any

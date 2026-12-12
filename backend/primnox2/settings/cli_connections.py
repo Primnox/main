@@ -253,7 +253,7 @@ def build_argv(cli_id: str, exe: str, model: str, *, system_file: str | None = N
         argv = [exe, "-p", "", "--output-format", "stream-json", "--input-format", "stream-json",
                 "--mode", "plan", "--sandbox"]
         return argv + (["--model", model] if model and model != DEFAULT_MODEL else [])
-    raise ValueError(f"unknown cli: {cli_id}")
+    raise ValueError(f"Primnox doesn't know a command-line tool called \"{cli_id}\".")
 
 
 # It runs in plan mode so it cannot touch the machine, and left alone that also
@@ -348,7 +348,7 @@ def _bridge_base() -> str:
 
 def profile_for(cli_id: str) -> dict:
     if cli_id not in _PROFILE_NAMES:
-        raise ValueError(f"unknown cli: {cli_id}")
+        raise ValueError(f"Primnox doesn't know a command-line tool called \"{cli_id}\".")
     path = "/v1" if cli_id == "claude" else f"/{cli_id}/v1"
     models = _DEFAULT_MODELS[cli_id]
     return {
@@ -417,7 +417,7 @@ def use(cli_id: str) -> dict:
     from . import models as store
     cli = next((c for c in CLIS if c["id"] == cli_id), None)
     if cli is None:
-        raise ValueError(f"unknown cli: {cli_id}")
+        raise ValueError(f"Primnox doesn't know a command-line tool called \"{cli_id}\".")
     state = detect(cli)["state"]
     if state == "not_installed":
         raise CliError("not_installed", f"{cli['name']} is not installed yet.")
@@ -462,7 +462,7 @@ def _open_terminal(command: str) -> None:
 def _cli(cli_id: str) -> dict:
     cli = next((c for c in CLIS if c["id"] == cli_id), None)
     if cli is None:
-        raise ValueError(f"unknown cli: {cli_id}")
+        raise ValueError(f"Primnox doesn't know a command-line tool called \"{cli_id}\".")
     return cli
 
 

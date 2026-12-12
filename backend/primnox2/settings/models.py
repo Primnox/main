@@ -517,7 +517,7 @@ def import_profiles(payload: dict) -> dict:
     """
     rows = payload.get("profiles")
     if not isinstance(rows, list):
-        raise ValueError("that file has no `profiles` list — is it a Primnox export?")
+        raise ValueError("That file isn't a Primnox model export. Choose a file exported from Settings.")
 
     added, updated, skipped = [], [], []
     existing = {p["name"] for p in profiles()}
@@ -882,7 +882,7 @@ def save(profile: dict) -> dict:
     """
     name = (profile.get("name") or "").strip()
     if not name:
-        raise ValueError("a profile needs a name")
+        raise ValueError("Give the model a name.")
 
     existing = next((p for p in profiles() if p["name"] == name), {})
     record = {f: str(profile.get(f) or existing.get(f) or "").strip() for f in FIELDS}

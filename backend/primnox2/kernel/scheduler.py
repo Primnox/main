@@ -1882,28 +1882,11 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
     if isinstance(exc, gateway.ProviderBenched):
         return "provider_unreachable", str(exc), True
     text = str(exc).lower()
+    code = lambda c: re.search(rf"(?<!\d){c}(?!\d)", text) is not None
     if "no api key is configured" in text:
         return "provider_auth", str(exc), False
-    if "401" in text or "unauthor" in text or "invalid_api_key" in text:
-        return "provider_auth", "That API key was rejected. Check it in Settings.", False
-    # 403 is a refusal, not a hiccup. Classifying it as retryable would show a
-    # Retry button that can never succeed, which is exactly the dishonesty
-    # §10.1.2 exists to prevent.
-    if "403" in text or "forbidden" in text:
-        return ("provider_auth",
-                "The provider refused this request (403). The key is reaching it but "
-                "isn't allowed to use this model — check the key's permissions, or the "
-                "base URL if you're going through a proxy.", False)
-    # A model on this computer (tracker 7.3), before the hosted checks: "out
-    # of memory" arrives as a 500 and "insufficient memory" matched quota.
-    if local := _local_model_problem(str(exc)):
-        return local
-    if "429" in text or "rate limit" in text:
-        return "provider_rate_limited", _rate_limit_message(exc), True
-    if "402" in text or "quota" in text or "billing" in text or "insufficient" in text:
-        return "provider_quota", "The provider says this account is out of quota.", False
-    if "404" in text or "model_not_found" in text:
-        return "model_unavailable", "That model isn't available on this account.", False
+    # Before any status-code check: an overflow message quotes token counts
+    # ("you requested 8429 tokens") that would otherwise read as a 429 or 402.
     if "context" in text and ("length" in text or "window" in text) or "prompt is too long" in text:
         try:
             # The refusal usually names the real limit: keep it for the next turn.
@@ -1912,9 +1895,28 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
         except Exception:
             pass
         return "context_overflow", "This chat is too long for the model to read in one go. Shorten your message or remove files, or start a new chat.", False
-    if any(code in text for code in ("500", "502", "503", "504", "bad gateway",
-                                     "service unavailable", "gateway time")):
-        return "provider_unreachable", "The provider is having trouble right now.", True
+    if code("401") or "unauthor" in text or "invalid_api_key" in text:
+        return "provider_auth", "That API key was rejected. Check it in Settings.", False
+    # 403 is a refusal, not a hiccup. Classifying it as retryable would show a
+    # Retry button that can never succeed, which is exactly the dishonesty
+    # §10.1.2 exists to prevent.
+    if code("403") or "forbidden" in text:
+        return ("provider_auth",
+                "The provider refused this request (403). The key is reaching it but "
+                "isn't allowed to use this model — check the key's permissions, or the "
+                "base URL if you're going through a proxy.", False)
+    # A model on this computer (tracker 7.3), before the hosted checks: "out
+    # of memory" arrives as a 500 and "insufficient memory" matched quota.
+    if local := _local_model_problem(str(exc)):
+        return local
+    if code("429") or "rate limit" in text:
+        return "provider_rate_limited", _rate_limit_message(exc), True
+    if code("402") or "quota" in text or "billing" in text or "insufficient" in text:
+        return "provider_quota", "The provider says this account is out of credit or quota. Top it up with the provider, or pick another model in Settings.", False
+    if code("404") or "model_not_found" in text:
+        return "model_unavailable", "That model isn't available on this account. Pick another model in Settings.", False
+    if any(code(c) for c in ("500", "502", "503", "504")) or any(w in text for w in ("bad gateway", "service unavailable", "gateway time")):
+        return "provider_unreachable", "The provider is having trouble right now. Try again in a minute.", True
     # A proxy answering 200 with a non-JSON body lands here. V1 surfaced the raw
     # JSONDecodeError as a chat message from "Primnox"; naming it plainly is the
     # difference between an actionable failure and a baffling one.
@@ -1932,8 +1934,8 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
                     "model or a new chat. Nothing was lost.", True)
         return "provider_unreachable", "The provider took too long to answer. Try again.", True
     if "urlopen" in text or "connection" in text:
-        return "provider_unreachable", "Couldn't reach the model provider.", True
-    return "internal", "Something went wrong generating the reply.", True
+        return "provider_unreachable", "Couldn't reach the model provider. Check your internet connection and try again.", True
+    return "internal", "Something went wrong while writing this reply. Try again.", True
 
 
 def _run_chat_taking_notes(self: Scheduler, job: dict) -> None:

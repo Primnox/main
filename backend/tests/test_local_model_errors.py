@@ -72,8 +72,8 @@ def test_a_hosted_quota_is_still_quota():
     # The memory check must not swallow the cases it sits next to.
     assert _classify(RuntimeError("HTTP Error 402: insufficient_quota"))[0] == "provider_quota"
     assert _classify(RuntimeError("You exceeded your current quota, check billing"))[0] == "provider_quota"
-    assert _classify(RuntimeError("HTTP Error 404: model_not_found"))[1] == \
-        "That model isn't available on this account."
+    assert _classify(RuntimeError("HTTP Error 404: model_not_found"))[1].startswith(
+        "That model isn't available on this account.")
     assert _classify(RuntimeError("HTTP Error 503: Service Unavailable"))[0] == "provider_unreachable"
 
 
@@ -124,3 +124,11 @@ def test_end_to_end_a_turn_fails_with_the_plain_message(monkeypatch):
     assert "doesn't fit in this computer's memory" in row["error_message"]
     assert "12.3 GiB" in row["error_message"]
     assert not row["error_retryable"]
+
+
+def test_token_counts_in_an_overflow_are_not_status_codes():
+    # "8429 tokens" once read as a 429 and offered a Retry that could never work.
+    code, _, retryable = _classify(RuntimeError(
+        "This model's maximum context length is 8192 tokens. However, you requested 8429 tokens."))
+    assert code == "context_overflow" and retryable is False
+    assert _classify(RuntimeError("request id 14021 failed: connection reset"))[0] == "provider_unreachable"

@@ -738,8 +738,14 @@ async def session_pty(ws: WebSocket, conversation_id: str) -> None:
 
     try:
         term = await run_in_threadpool(pty.get, conversation_id, folder, _size("cols", 100), _size("rows", 24), False, tab)
-    except (pty.Unavailable, OSError) as exc:
+    except pty.Unavailable as exc:
         await ws.send_json({"type": "error", "message": str(exc)})
+        await ws.close()
+        return
+    except OSError as exc:
+        # str(OSError) reads "[Errno 2] No such file or directory: ..."; say what failed first.
+        reason = exc.strerror or str(exc)
+        await ws.send_json({"type": "error", "message": f"Couldn't start the terminal: {reason}."})
         await ws.close()
         return
 
