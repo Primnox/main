@@ -1453,7 +1453,14 @@ register(ToolSpec(
                  "that only makes sense inside the conversation: answer in the reply. To change "
                  "an artifact you already made, use artifact_update, not this. html must be one "
                  "self-contained page (inline CSS and JavaScript) that needs no network: it runs "
-                 "offline and cannot load scripts, fonts or images from the internet."),
+                 "offline and cannot load fonts, images or other scripts from the internet. "
+                 "The one exception is these libraries: add the usual <script src> tag and "
+                 "Primnox swaps it for an offline copy. Tailwind: https://cdn.tailwindcss.com . "
+                 "Chart.js: https://cdn.jsdelivr.net/npm/chart.js . D3: "
+                 "https://cdn.jsdelivr.net/npm/d3@7 . React: https://unpkg.com/react@18/umd/"
+                 "react.production.min.js, https://unpkg.com/react-dom@18/umd/"
+                 "react-dom.production.min.js and https://unpkg.com/@babel/standalone/babel.min.js, "
+                 "then write JSX in <script type=\"text/babel\">."),
     parameters={
         "title": {"type": "string", "required": True, "description": "A short name, e.g. 'Budget tracker'."},
         "kind": {"type": "string", "required": True,

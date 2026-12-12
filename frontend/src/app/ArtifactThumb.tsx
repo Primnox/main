@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { PREVIEW_SANDBOX, svgDataUrl, withArtifactCsp } from '@primnox/ui';
+import { PREVIEW_SANDBOX, svgDataUrl, useArtifactLibScripts, withArtifactCsp } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { htmlFlavor, kindIcon, type Flavor } from './artifactMeta';
 
@@ -166,7 +166,8 @@ export function ArtifactThumb({
     };
   }, [id, version, kind, width]);
 
-  const doc = useMemo(() => (kind === 'html' && content ? withArtifactCsp(content) : ''), [kind, content]);
+  const libs = useArtifactLibScripts(kind === 'html' && content ? content : '');
+  const doc = useMemo(() => (kind === 'html' && content && libs !== null ? withArtifactCsp(content, libs) : ''), [kind, content, libs]);
   const pageW = width / PAGE_SCALE;
 
   let body: JSX.Element;

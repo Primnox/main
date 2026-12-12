@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { PREVIEW_SANDBOX } from './WebPreview';
+import { stripArtifactLibTags, useArtifactLibScripts } from './artifactLibs';
 
 /* A model-written page, run with no way out.
  *
@@ -55,16 +56,22 @@ const ARTIFACT_SANDBOX = `${PREVIEW_SANDBOX} allow-forms`;
  *  governs what comes after it, so it goes straight after `<head>` (or
  *  `<html>`, or the doctype) and before anything the model wrote. Existing
  *  `<base>` tags are dropped: a base could point relative URLs anywhere, and
- *  `base-uri 'none'` only stops a base the CSP can see being SET. */
-export function withArtifactCsp(html: string): string {
-  const source = html.replace(/<base\b[^>]*>/gi, '');
+ *  `base-uri 'none'` only stops a base the CSP can see being SET.
+ *
+ *  `libs` is the inline text of the bundled libraries the page asked for (see
+ *  artifactLibs). It goes right after the policy and the storage shim, so it
+ *  is still governed by the CSP and is ready before the page's own scripts. The
+ *  CDN tags it replaces are removed from the page. */
+export function withArtifactCsp(html: string, libs = ''): string {
+  const source = stripArtifactLibTags(html.replace(/<base\b[^>]*>/gi, ''));
+  const first = FIRST + libs;
   const head = /<head\b[^>]*>/i.exec(source);
-  if (head) return source.slice(0, head.index + head[0].length) + FIRST + source.slice(head.index + head[0].length);
+  if (head) return source.slice(0, head.index + head[0].length) + first + source.slice(head.index + head[0].length);
   const root = /<html\b[^>]*>/i.exec(source);
-  if (root) return source.slice(0, root.index + root[0].length) + `<head>${FIRST}</head>` + source.slice(root.index + root[0].length);
+  if (root) return source.slice(0, root.index + root[0].length) + `<head>${first}</head>` + source.slice(root.index + root[0].length);
   const doctype = /^\s*<!doctype[^>]*>/i.exec(source);
-  if (doctype) return doctype[0] + `<head>${FIRST}</head>` + source.slice(doctype[0].length);
-  return `<head>${FIRST}</head>` + source;
+  if (doctype) return doctype[0] + `<head>${first}</head>` + source.slice(doctype[0].length);
+  return `<head>${first}</head>` + source;
 }
 
 /** An SVG as an image URL. Shown through <img>, a browser runs no script in it
@@ -149,12 +156,15 @@ export function ArtifactFrame({
   /** Escape inside the page while picking. */
   onPickCancel?: () => void;
 }) {
+  const libs = useArtifactLibScripts(html);
   const doc = useMemo(() => {
-    let d = withArtifactCsp(html);
+    // Wait for the libraries rather than run the page without them.
+    if (libs === null) return '';
+    let d = withArtifactCsp(html, libs);
     if (onRuntimeError) d = withErrorProbe(d);
     if (onPick) d = withPicker(d);
     return d;
-  }, [html, !!onRuntimeError, !!onPick]);
+  }, [html, libs, !!onRuntimeError, !!onPick]);
   const frame = useRef<HTMLIFrameElement>(null);
   const report = useRef(onRuntimeError);
   report.current = onRuntimeError;

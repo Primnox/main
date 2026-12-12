@@ -11,6 +11,7 @@ import './styles/contrast.css'
 import { applyDensity, readDensity } from './app/density'
 import { applyEasyReading, readEasyReading } from './app/easyReading'
 import { applyDisplayPrefs } from './app/displayPrefs'
+import './app/artifactLibSource'
 import { App } from './app/App'
 import { installRipple } from './app/ripple'
 
