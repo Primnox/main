@@ -18,8 +18,8 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { DocumentGlobeRegular, GlobeSearchRegular, OrganizationRegular } from '@fluentui/react-icons';
-import { PnxChat, PnxDismiss, PnxEyeOff, PnxMemory } from '@primnox/ui';
+import { DocumentGlobeRegular, GlobeSearchRegular } from '@fluentui/react-icons';
+import { PnxChat, PnxDismiss, PnxEyeOff, PnxMemory, PnxOrganization } from '@primnox/ui';
 import { fileKindLabel, type OutlineItem, GooSpinner } from '@primnox/ui';
 import { api, type Contradiction, type MemoryRow } from '../lib/crs';
 import { KnowledgeGraph } from './knowledge/KnowledgeGraph';
@@ -296,7 +296,7 @@ export function ContextPanel({
             {conversationId && !incognito && (
               <Dialog>
                 <DialogTrigger disableButtonEnhancement>
-                  <Button size="small" appearance="subtle" icon={<OrganizationRegular />} className={styles.graphButton}>
+                  <Button size="small" appearance="subtle" icon={<PnxOrganization />} className={styles.graphButton}>
                     What this conversation established
                   </Button>
                 </DialogTrigger>

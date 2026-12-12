@@ -10,8 +10,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ArrowMaximize20Regular, PersonChat16Regular, RecordStop20Filled } from '@fluentui/react-icons';
-import { formatElapsed, GooSpinner, PermissionPrompt, PnxCheckCircleFilled16, PnxErrorCircleFilled16, PnxSendFilled20, PrimnoxMark, QuestionPrompt, TERMINAL, type ComputerSession, type ConversationState, type Turn, useElapsed } from '@primnox/ui';
+import { PersonChat16Regular, RecordStop20Filled } from '@fluentui/react-icons';
+import { formatElapsed, GooSpinner, PermissionPrompt, PnxCheckCircleFilled16, PnxErrorCircleFilled16, PnxExpand20, PnxSendFilled20, PrimnoxMark, QuestionPrompt, TERMINAL, type ComputerSession, type ConversationState, type Turn, useElapsed } from '@primnox/ui';
 import { api } from '../lib/crs';
 
 /* The window while Primnox works in another one: small, on top, and showing
@@ -332,7 +332,7 @@ export function ControlPanel({
           <PrimnoxMark size={18} />
           <Caption1 data-tauri-drag-region className={styles.brandName}>Primnox</Caption1>
           <Tooltip content="Open the full window" relationship="label">
-            <Button appearance="subtle" size="small" icon={<ArrowMaximize20Regular />} onClick={onExpand} />
+            <Button appearance="subtle" size="small" icon={<PnxExpand20 />} onClick={onExpand} />
           </Tooltip>
         </div>
         <div data-tauri-drag-region className={styles.statusRow}>

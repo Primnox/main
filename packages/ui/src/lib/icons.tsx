@@ -3,8 +3,8 @@
  * icon in the app comes from one library with one stroke weight. `strokeWidth`
  * is accepted and ignored: Fluent icons have a fixed weight. */
 import type { ComponentType, SVGProps } from 'react';
-import { BoxRegular, DeveloperBoardRegular, KeyRegular, FullScreenMaximizeRegular, OptionsRegular, ProhibitedRegular, ShareRegular, ShieldErrorRegular, NoteRegular, TextFontRegular, DocumentBulletListRegular } from '@fluentui/react-icons';
-import { PnxArchive, PnxChat, PnxCheck, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCircle, PnxClock, PnxCode, PnxCopy, PnxCursor, PnxDelete, PnxDesktop, PnxDismiss, PnxDocument, PnxDownload, PnxEdit, PnxEye, PnxEyeOff, PnxFlash, PnxFolder, PnxHelp, PnxHistory, PnxKeyboard, PnxLightbulb, PnxMemory, PnxMore, PnxOpen, PnxPanelLeftClose, PnxPanelRight, PnxPin, PnxRefresh, PnxRefreshBack, PnxShield, PnxSync, PnxTerminal, PnxUndo, PnxWarning } from '../icons';
+import { BoxRegular, DeveloperBoardRegular, DocumentBulletListRegular } from '@fluentui/react-icons';
+import { PnxArchive, PnxBan, PnxChat, PnxCheck, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCircle, PnxClock, PnxCode, PnxCopy, PnxCursor, PnxDelete, PnxDesktop, PnxDismiss, PnxDocument, PnxDownload, PnxEdit, PnxExpand, PnxEye, PnxEyeOff, PnxFlash, PnxFolder, PnxHelp, PnxHistory, PnxKey, PnxKeyboard, PnxLightbulb, PnxMemory, PnxMore, PnxNote, PnxOpen, PnxOptions, PnxPanelLeftClose, PnxPanelRight, PnxPin, PnxRefresh, PnxRefreshBack, PnxShare, PnxShield, PnxShieldError, PnxSync, PnxTerminal, PnxTextFont, PnxUndo, PnxWarning } from '../icons';
 
 export type IconProps = Omit<SVGProps<SVGSVGElement>, 'ref'> & { size?: number | string; strokeWidth?: number | string };
 export type Icon = ComponentType<IconProps>;
@@ -17,7 +17,7 @@ const icon = (Glyph: FluentIcon): Icon =>
 
 export const AlertTriangle = icon(PnxWarning);
 export const Archive = icon(PnxArchive);
-export const Ban = icon(ProhibitedRegular);
+export const Ban = icon(PnxBan);
 export const BrainCircuit = icon(PnxMemory);
 export const Check = icon(PnxCheck);
 export const ChevronDown = icon(PnxChevronDown);
@@ -36,11 +36,11 @@ export const FileText = icon(PnxDocument);
 export const Folder = icon(PnxFolder);
 export const HelpCircle = icon(PnxHelp);
 export const History = icon(PnxHistory);
-export const Key = icon(KeyRegular);
+export const Key = icon(PnxKey);
 export const Keyboard = icon(PnxKeyboard);
 export const Lightbulb = icon(PnxLightbulb);
 export const Loader2 = icon(PnxSync);
-export const Maximize2 = icon(FullScreenMaximizeRegular);
+export const Maximize2 = icon(PnxExpand);
 export const MessageSquare = icon(PnxChat);
 export const Monitor = icon(PnxDesktop);
 export const MoreHorizontal = icon(PnxMore);
@@ -54,14 +54,14 @@ export const RefreshCw = icon(PnxSync);
 export const RotateCcw = icon(PnxRefreshBack);
 export const RotateCw = icon(PnxRefresh);
 export const ScrollText = icon(DocumentBulletListRegular);
-export const Share2 = icon(ShareRegular);
-export const ShieldAlert = icon(ShieldErrorRegular);
+export const Share2 = icon(PnxShare);
+export const ShieldAlert = icon(PnxShieldError);
 export const ShieldCheck = icon(PnxShield);
-export const SlidersHorizontal = icon(OptionsRegular);
-export const StickyNote = icon(NoteRegular);
+export const SlidersHorizontal = icon(PnxOptions);
+export const StickyNote = icon(PnxNote);
 export const Terminal = icon(PnxTerminal);
 export const Trash2 = icon(PnxDelete);
-export const Type = icon(TextFontRegular);
+export const Type = icon(PnxTextFont);
 export const Undo2 = icon(PnxUndo);
 export const X = icon(PnxDismiss);
 export const Zap = icon(PnxFlash);

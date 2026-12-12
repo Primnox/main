@@ -14,8 +14,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxArrowUp20, PnxAttach20, PnxChevronDown12, PnxDismiss12, PnxDocument16, PnxDocumentEdit16, PnxStopFilled20, PnxTaskList16 } from '@primnox/ui';
-import { NotepadEdit16Regular, Brain16Regular, ShieldKeyhole16Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxArrowUp20, PnxAttach20, PnxChevronDown12, PnxDismiss12, PnxDocument16, PnxDocumentEdit16, PnxShieldKey16, PnxStopFilled20, PnxTaskList16 } from '@primnox/ui';
+import { NotepadEdit16Regular, Brain16Regular } from '@fluentui/react-icons';
 import { api, type CodeEffort, type CodeMode } from '../../lib/crs';
 import { expandCommand } from './customCommands';
 import { codeError } from './errors';
@@ -31,7 +31,7 @@ export const MODES: { value: CodeMode; label: string; short: string; hint: strin
     label: 'Ask before edits',
     short: 'Ask before edits',
     hint: 'Every change to a file is shown and approved first.',
-    icon: <ShieldKeyhole16Regular />,
+    icon: <PnxShieldKey16 />,
   },
   {
     value: 'edits',

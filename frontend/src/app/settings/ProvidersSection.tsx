@@ -27,8 +27,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { NoteRegular, PinOffRegular, PlugConnectedRegular } from '@fluentui/react-icons';
-import { BusyIcon, GooSpinner, onDeviceFor, PnxAdd, PnxCheckCircleFilled, PnxDelete, PnxDownload, PnxEdit, PnxMore, PnxPin, PnxPinFilled, PnxRefresh, PnxUpload } from '@primnox/ui';
+import { PinOffRegular } from '@fluentui/react-icons';
+import { BusyIcon, GooSpinner, onDeviceFor, PnxAdd, PnxCheckCircleFilled, PnxDelete, PnxDownload, PnxEdit, PnxMore, PnxNote, PnxPin, PnxPinFilled, PnxPlug, PnxRefresh, PnxUpload } from '@primnox/ui';
 import { api, type ConnectionTest, type ModelHealth, type ModelProfileRow, type ModelProfiles, errorText } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
 import { ProfileDialog } from './ProfileDialog';
@@ -167,7 +167,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
             <Button
               appearance="subtle"
               size="small"
-              icon={busy === '__all__' ? <BusyIcon kind="network" /> : <PlugConnectedRegular />}
+              icon={busy === '__all__' ? <BusyIcon kind="network" /> : <PnxPlug />}
               disabled={busy !== null || profiles.length === 0}
               onClick={() =>
                 act('__all__', async () => {
@@ -311,7 +311,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
                         {pinned ? 'Unpin' : 'Pin to top'}
                       </MenuItem>
                       <MenuItem
-                        icon={<NoteRegular />}
+                        icon={<PnxNote />}
                         onClick={() => {
                           setNoting(p.name);
                           setNoteDraft(notes[p.name] ?? '');

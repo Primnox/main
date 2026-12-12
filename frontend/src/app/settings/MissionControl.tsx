@@ -10,8 +10,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxRefresh } from '@primnox/ui';
-import { PlugConnectedRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxPlug, PnxRefresh } from '@primnox/ui';
 import { api, type ConnectionTest, type ModelHealth, type Telemetry } from '../../lib/crs';
 import { Section, StatusDot, useSettingsStyles } from './shared';
 
@@ -212,7 +211,7 @@ export function MissionControl({ refreshKey, onMeasured }: { refreshKey: number;
               </div>
             ))}
           </dl>
-          <Button icon={testing ? <GooSpinner size="extra-tiny" /> : <PlugConnectedRegular />} disabled={testing} onClick={runTest}>
+          <Button icon={testing ? <GooSpinner size="extra-tiny" /> : <PnxPlug />} disabled={testing} onClick={runTest}>
             Run connection test
           </Button>
           {log.length > 0 && (

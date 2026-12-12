@@ -13,8 +13,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import { DataUsage16Regular, ThumbDislike16Regular, ThumbLike16Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxThumbDown16, PnxThumbUp16, PnxUsage16 } from '@primnox/ui';
 import { api, friendlyError, type UsageCounts, type UsageModel, type UsageSummary } from '../lib/crs';
 
 /* How much the models have been used: replies, tokens and what is known of
@@ -193,8 +192,8 @@ export function UsageView({ summary, onOpenConversation }: { summary: UsageSumma
               {m.local ? ' · on this machine' : ''}
               {(m.liked || m.disliked) ? (
                 <span className={styles.thumbs} title="Your thumbs on this model's replies">
-                  <ThumbLike16Regular aria-label="liked" /> {m.liked ?? 0}
-                  <ThumbDislike16Regular aria-label="disliked" /> {m.disliked ?? 0}
+                  <PnxThumbUp16 aria-label="liked" /> {m.liked ?? 0}
+                  <PnxThumbDown16 aria-label="disliked" /> {m.disliked ?? 0}
                 </span>
               ) : null}
             </Text>
@@ -310,7 +309,7 @@ export function UsageButton({ onOpenConversation }: { onOpenConversation?: (id: 
     <Popover open={open} onOpenChange={(_, d) => setOpen(d.open)} positioning="below-end" withArrow>
       <PopoverTrigger disableButtonEnhancement>
         <Tooltip content="Usage" relationship="label">
-          <Button appearance="subtle" size="small" icon={<DataUsage16Regular />} />
+          <Button appearance="subtle" size="small" icon={<PnxUsage16 />} />
         </Tooltip>
       </PopoverTrigger>
       <PopoverSurface className={styles.surface} aria-label="Usage">

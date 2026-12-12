@@ -14,8 +14,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxRefresh } from '@primnox/ui';
-import { FolderAddRegular, OrganizationRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxFolderAdd, PnxOrganization, PnxRefresh } from '@primnox/ui';
 import { api, type KnowledgeScope } from '../../lib/crs';
 
 const useStyles = makeStyles({
@@ -178,7 +177,7 @@ export function KnowledgeGraph({ initialScope, compact = false }: { initialScope
                 onKeyDown={(e) => e.key === 'Enter' && index()}
                 aria-label="Folder to index"
               />
-              <Button size="small" icon={indexing ? <GooSpinner size="extra-tiny" /> : <FolderAddRegular />} disabled={indexing || !target.trim()} onClick={index}>
+              <Button size="small" icon={indexing ? <GooSpinner size="extra-tiny" /> : <PnxFolderAdd />} disabled={indexing || !target.trim()} onClick={index}>
                 Index
               </Button>
             </>
@@ -206,7 +205,7 @@ export function KnowledgeGraph({ initialScope, compact = false }: { initialScope
         <iframe key={`${current.scope}-${all}`} src={api.knowledgeViewUrl(current.scope, all)} title="Knowledge graph" className={styles.frame} />
       ) : (
         <div className={styles.empty}>
-          <OrganizationRegular fontSize={32} />
+          <PnxOrganization fontSize={32} />
           <Text weight="semibold">Nothing to draw yet</Text>
           <Caption1>
             {initialScope?.startsWith('conv:')

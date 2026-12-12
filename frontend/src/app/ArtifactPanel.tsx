@@ -24,8 +24,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { CopyAddRegular, BugRegular, CommentRegular, PrintRegular, ReadingModeMobileRegular, TextCollapseRegular, TextExpandRegular, TextGrammarWandRegular, ArrowSwapRegular, EmojiRegular, TextBulletListSquareSearchRegular, CodeTextEditRegular, AppsListRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular, WrenchRegular } from '@fluentui/react-icons';
-import { PnxCheck, PnxChevronDown, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxGlobe, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxUndo, PnxWand } from '@primnox/ui';
+import { CopyAddRegular, BugRegular, CommentRegular, PrintRegular, ReadingModeMobileRegular, TextCollapseRegular, TextExpandRegular, TextGrammarWandRegular, ArrowSwapRegular, TextBulletListSquareSearchRegular, CodeTextEditRegular, AppsListRegular } from '@fluentui/react-icons';
+import { PnxCheck, PnxChevronDown, PnxCollapse, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxGlobe, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxUndo, PnxWand, PnxWrench } from '@primnox/ui';
 import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
@@ -596,7 +596,7 @@ export function ArtifactPanel({
                         <MenuItem icon={<TextGrammarWandRegular />} onClick={() => quick('Give it a final polish: grammar, clarity and flow. Keep its meaning and voice.')}>
                           Final polish
                         </MenuItem>
-                        <MenuItem icon={<EmojiRegular />} onClick={() => quick('Add fitting emojis, sparingly.')}>
+                        <MenuItem icon={<PnxEmoji />} onClick={() => quick('Add fitting emojis, sparingly.')}>
                           Add emojis
                         </MenuItem>
                       </>
@@ -749,7 +749,7 @@ export function ArtifactPanel({
           <Button
             appearance="subtle"
             size="small"
-            icon={full ? <FullScreenMinimizeRegular /> : <FullScreenMaximizeRegular />}
+            icon={full ? <PnxCollapse /> : <PnxExpand />}
             onClick={() => setFull((f) => !f)}
             aria-label={full ? 'Exit full screen' : 'Full screen'}
           />
@@ -819,7 +819,7 @@ export function ArtifactPanel({
             <MessageBarActions>
               <Button
                 size="small"
-                icon={<WrenchRegular />}
+                icon={<PnxWrench />}
                 onClick={() =>
                   ask(
                     `The artifact "${loaded.title}" (version ${shown}) shows ${runtime.length === 1 ? 'this error' : 'these errors'} when it runs:\n\n` +

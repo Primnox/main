@@ -28,8 +28,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { TextDescriptionRegular, ThumbLikeRegular, ThumbLikeFilled, ThumbDislikeRegular, ThumbDislikeFilled, TextQuoteRegular, DocumentSearchRegular, RecordRegular, Speaker2Regular } from '@fluentui/react-icons';
-import { PnxArrowDown, PnxCheck, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxEdit, PnxRefresh, PnxWarning } from '@primnox/ui';
+import { TextDescriptionRegular, ThumbLikeFilled, ThumbDislikeFilled, TextQuoteRegular, Speaker2Regular } from '@fluentui/react-icons';
+import { PnxArrowDown, PnxCheck, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxDocumentSearch, PnxEdit, PnxRecord, PnxRefresh, PnxThumbDown, PnxThumbUp, PnxWarning } from '@primnox/ui';
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
@@ -1977,7 +1977,7 @@ export function ChatView({
                             size="small"
                             appearance="subtle"
                             aria-pressed={rated[t.id]?.rating === 1}
-                            icon={rated[t.id]?.rating === 1 ? <ThumbLikeFilled className="pnx-pop" /> : <ThumbLikeRegular />}
+                            icon={rated[t.id]?.rating === 1 ? <ThumbLikeFilled className="pnx-pop" /> : <PnxThumbUp />}
                             onClick={() => void rate(t.id, 1)}
                           />
                         </Tooltip>
@@ -1986,7 +1986,7 @@ export function ChatView({
                             size="small"
                             appearance="subtle"
                             aria-pressed={rated[t.id]?.rating === -1}
-                            icon={rated[t.id]?.rating === -1 ? <ThumbDislikeFilled className="pnx-pop" /> : <ThumbDislikeRegular />}
+                            icon={rated[t.id]?.rating === -1 ? <ThumbDislikeFilled className="pnx-pop" /> : <PnxThumbDown />}
                             onClick={() => void rate(t.id, -1)}
                           />
                         </Tooltip>
@@ -2040,7 +2040,7 @@ export function ChatView({
                       )}
                     {(tracingOn || watched.has(t.id)) && (
                       <Tooltip content="What happened in this turn, step by step" relationship="description">
-                        <Button size="small" appearance="subtle" icon={<DocumentSearchRegular />} onClick={() => setTraceTurn(t.id)}>
+                        <Button size="small" appearance="subtle" icon={<PnxDocumentSearch />} onClick={() => setTraceTurn(t.id)}>
                           Trace
                         </Button>
                       </Tooltip>
@@ -2050,7 +2050,7 @@ export function ChatView({
                         <Button
                           size="small"
                           appearance="subtle"
-                          icon={<RecordRegular />}
+                          icon={<PnxRecord />}
                           onClick={() =>
                             api
                               .watchTrace(t.id)

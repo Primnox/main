@@ -34,8 +34,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMore16, PnxOpen16, PnxPin16, PnxPinFilled12, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
-import { DataUsage16Regular, DocumentSearch16Regular, PinOff16Regular, ShieldKeyhole20Regular, ArrowSplit16Regular, ArrowMinimize16Regular, PeopleTeam16Regular } from '@fluentui/react-icons';
+import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMore16, PnxOpen16, PnxPin16, PnxPinFilled12, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxShieldKey20, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxUsage16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
+import { PinOff16Regular, ArrowSplit16Regular, PeopleTeam16Regular } from '@fluentui/react-icons';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
 import { api, type CodeEffort, type CodeMode, type CodeSearchHit, type CodeSessionRow } from '../../lib/crs';
@@ -1606,7 +1606,7 @@ function Session({
       relationship="description"
     >
       <Caption1 className={styles.usage}>
-        <DataUsage16Regular /> {fmtTokens(usage.tokens)}
+        <PnxUsage16 /> {fmtTokens(usage.tokens)}
       </Caption1>
     </Tooltip>
   );
@@ -1640,7 +1640,7 @@ function Session({
               onOpen={() => openChanges('session')}
             />
             <Tooltip content={`Find a file (${keyHint(['Ctrl', 'P'])})`} relationship="label">
-              <Button appearance="subtle" size="small" icon={<DocumentSearch16Regular />} onClick={() => setQuickOpen(true)} />
+              <Button appearance="subtle" size="small" icon={<PnxDocumentSearch16 />} onClick={() => setQuickOpen(true)} />
             </Tooltip>
             <Tooltip content={`Terminal (${keyHint(['Ctrl', '`'])})`} relationship="label">
               <ToggleButton
@@ -1696,7 +1696,7 @@ function Session({
                     Save as Markdown
                   </MenuItem>
                   <MenuItem
-                    icon={<ArrowMinimize16Regular />}
+                    icon={<PnxCollapse16 />}
                     disabled={!turns.length || !!running}
                     onClick={() => void send(COMPACT_PROMPT).catch((e) => setActionError(codeError(e)))}
                   >
@@ -1902,7 +1902,7 @@ function Session({
             {last && isCompactTurn(last) && last.status === 'completed' && !running && (
               <div className={mergeClasses(styles.card, 'pnx-reply-in')} role="group" aria-label="Summary ready">
                 <div className={styles.cardHead}>
-                  <ArrowMinimize16Regular />
+                  <PnxCollapse16 />
                   <Body1Strong>Continue in a fresh session?</Body1Strong>
                 </div>
                 <Caption1 className={styles.emptyLead}>
@@ -2774,7 +2774,7 @@ export function PermissionCard({
   return (
     <div className={mergeClasses(styles.card, risk?.level === 'danger' && styles.cardDanger)} role="group" aria-label="Approval needed">
       <div className={styles.cardHead}>
-        <ShieldKeyhole20Regular />
+        <PnxShieldKey20 />
         <Body1Strong>{title}</Body1Strong>
         {item.action === 'code_run' && folder && <Caption1 className={styles.emptyTip}>in {baseName(folder)}</Caption1>}
       </div>

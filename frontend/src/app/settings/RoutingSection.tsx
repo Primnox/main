@@ -10,8 +10,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxRefresh, PnxRefreshBack } from '@primnox/ui';
-import { ShieldErrorRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxRefresh, PnxRefreshBack, PnxShieldError } from '@primnox/ui';
 import { api, type Circuit, type ModelHealth, type RouteStep } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
 import { Section, useSettingsStyles } from './shared';
@@ -178,7 +177,7 @@ function CircuitRow({ circuit, busy, onReset }: { circuit: Circuit; busy: boolea
     <Card size="small" className={styles.step}>
       {circuit.open ? (
         <Caption1 className={s.warn}>
-          <ShieldErrorRegular /> benched · {countdown(circuit.opens_in_s)}
+          <PnxShieldError /> benched · {countdown(circuit.opens_in_s)}
         </Caption1>
       ) : (
         <Caption1 className={s.sub}>{circuit.state === 'half_open' ? 'probing' : 'ok'}</Caption1>

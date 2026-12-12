@@ -46,7 +46,29 @@ NAMES = {"search": "PnxSearch", "document": "PnxDocument", "send": "PnxSend", "c
          "moon": "PnxMoon",
          "attach": "PnxAttach",
          "flash": "PnxFlash",
-         "location": "PnxLocation"}
+         "location": "PnxLocation",
+         "wrench": "PnxWrench",
+         "plug": "PnxPlug",
+         "organization": "PnxOrganization",
+         "note": "PnxNote",
+         "expand": "PnxExpand",
+         "collapse": "PnxCollapse",
+         "usage": "PnxUsage",
+         "thumb-up": "PnxThumbUp",
+         "thumb-down": "PnxThumbDown",
+         "text-t": "PnxTextT",
+         "text-font": "PnxTextFont",
+         "list": "PnxList",
+         "share": "PnxShare",
+         "record": "PnxRecord",
+         "ban": "PnxBan",
+         "key": "PnxKey",
+         "emoji": "PnxEmoji",
+         "folder-add": "PnxFolderAdd",
+         "options": "PnxOptions",
+         "shield-error": "PnxShieldError",
+         "shield-key": "PnxShieldKey",
+         "document-search": "PnxDocumentSearch"}
 
 # Filled variants: the "on" state of the same concept. The body is filled with currentColor and the
 # inner detail is cut out with a mask, so it works on any background and theme.

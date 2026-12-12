@@ -14,8 +14,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { Flowchart20Regular, FullScreenMaximize20Regular, Organization20Regular } from '@fluentui/react-icons';
-import { GooSpinner, PnxCheck20, PnxCode20, PnxCopy20, PnxDownload20, PnxImage20, useThemeMode } from '@primnox/ui';
+import { Flowchart20Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxCheck20, PnxCode20, PnxCopy20, PnxDownload20, PnxExpand20, PnxImage20, PnxOrganization20, useThemeMode } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { saveArtifact } from './artifactMeta';
 import { svgToPng } from '../lib/svgImage';
@@ -264,12 +264,12 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
           )}
           {drawn && (
             <Tooltip content="View larger" relationship="label">
-              <Button size="small" appearance="subtle" icon={<FullScreenMaximize20Regular />} onClick={() => setExpanded(true)} />
+              <Button size="small" appearance="subtle" icon={<PnxExpand20 />} onClick={() => setExpanded(true)} />
             </Tooltip>
           )}
           {!graphUnavailable && drawn && (
             <Tooltip content="Explore as an interactive graph" relationship="label">
-              <Button size="small" appearance="subtle" icon={<Organization20Regular />} onClick={exploreAsGraph} />
+              <Button size="small" appearance="subtle" icon={<PnxOrganization20 />} onClick={exploreAsGraph} />
             </Tooltip>
           )}
         </div>

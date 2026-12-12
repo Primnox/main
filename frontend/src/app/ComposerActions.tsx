@@ -15,8 +15,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxAdd20, PnxArrowUp20, PnxCode20, PnxDocument20, PnxGlobe20, PnxMemory20, PnxSearch20, PnxStopFilled20, PnxTerminal20 } from '@primnox/ui';
-import { AppsList20Regular, Options20Regular, SlideLayout20Regular, WindowNew20Regular } from '@fluentui/react-icons';
+import { PnxAdd20, PnxArrowUp20, PnxCode20, PnxDocument20, PnxGlobe20, PnxMemory20, PnxOptions20, PnxSearch20, PnxStopFilled20, PnxTerminal20 } from '@primnox/ui';
+import { AppsList20Regular, SlideLayout20Regular, WindowNew20Regular } from '@fluentui/react-icons';
 import { api } from '../lib/crs';
 import { useElementWidth } from './useWidth';
 
@@ -168,7 +168,7 @@ export function ComposerActions({
               <Button
                 appearance="subtle"
                 shape="circular"
-                icon={<Options20Regular />}
+                icon={<PnxOptions20 />}
                 className={mergeClasses(large && styles.circleLarge)}
                 disabled={!available || offered.length === 0}
                 aria-label="Tools"
@@ -178,7 +178,7 @@ export function ComposerActions({
             <MenuButton
               appearance="outline"
               shape="circular"
-              icon={<Options20Regular />}
+              icon={<PnxOptions20 />}
               className={mergeClasses(styles.pill, large && styles.pillLarge)}
               disabled={!available || offered.length === 0}
             >

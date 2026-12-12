@@ -13,8 +13,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { QueuedLoader, ThinkLoader, ToolOrbit } from './FluidLoaders';
-import { HandRightRegular, ArrowSortDownLinesRegular, TextTRegular, WrenchRegular, BookRegular, PaintBrushRegular, SlideTextRegular } from '@fluentui/react-icons';
-import { PnxBookmark, PnxCheck, PnxCode, PnxCursor, PnxDesktop, PnxDocument, PnxEye, PnxFolder, PnxGlobe, PnxHistory, PnxInfo, PnxKeyboard, PnxLightbulb, PnxOpen, PnxRefreshBack, PnxSearch, PnxTaskList, PnxWarning } from '../icons';
+import { HandRightRegular, ArrowSortDownLinesRegular, BookRegular, PaintBrushRegular, SlideTextRegular } from '@fluentui/react-icons';
+import { PnxBookmark, PnxCheck, PnxCode, PnxCursor, PnxDesktop, PnxDocument, PnxEye, PnxFolder, PnxGlobe, PnxHistory, PnxInfo, PnxKeyboard, PnxLightbulb, PnxOpen, PnxRefreshBack, PnxSearch, PnxTaskList, PnxTextT, PnxWarning, PnxWrench } from '../icons';
 import { SHOWN_ELSEWHERE, toolWords, type ToolIcon } from './toolWords';
 import type { ComputerAction, ComputerSession, Execution, ToolCall } from '../types';
 
@@ -157,7 +157,7 @@ const TOOL_ICONS: Record<ToolIcon, React.ReactElement> = {
   slide: <SlideTextRegular />,
   workspace: <PnxDocument />,
   info: <PnxInfo />,
-  tool: <WrenchRegular />,
+  tool: <PnxWrench />,
 };
 
 /* One step, in words (toolWords.ts): an icon for what kind of thing it did
@@ -238,7 +238,7 @@ const ACTION_ICONS: Record<ComputerAction['kind'], React.ReactElement> = {
   read: <PnxEye />,
   capture: <PnxDesktop />,
   click: <PnxCursor />,
-  type: <TextTRegular />,
+  type: <PnxTextT />,
   scroll: <ArrowSortDownLinesRegular />,
   keys: <PnxKeyboard />,
   undo: <PnxRefreshBack />,

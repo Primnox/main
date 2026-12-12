@@ -24,8 +24,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { FolderAdd20Regular, FolderArrowRightRegular, MultiselectLtrRegular, PinOffRegular } from '@fluentui/react-icons';
-import { PnxArchive, PnxArchive20, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxMore, PnxPin, PnxPinFilled, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
+import { FolderArrowRightRegular, MultiselectLtrRegular, PinOffRegular } from '@fluentui/react-icons';
+import { PnxArchive, PnxArchive20, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxFolderAdd20, PnxMore, PnxPin, PnxPinFilled, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { RANGE_LABEL, readRecentsRange, withinRange, writeRecentsRange, type RecentsRange } from './recentsRange';
 import type { ChatApi } from './data/useChat';
@@ -310,7 +310,7 @@ export function RecentsPanel({
               <MenuItem icon={<PnxEyeOff20 />} onClick={onIncognito}>
                 New incognito chat
               </MenuItem>
-              <MenuItem icon={<FolderAdd20Regular />} onClick={() => setCreatingFolder(true)}>
+              <MenuItem icon={<PnxFolderAdd20 />} onClick={() => setCreatingFolder(true)}>
                 New project
               </MenuItem>
               <MenuItem icon={<PnxArchive20 />} onClick={() => setArchivedOpen(true)}>

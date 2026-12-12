@@ -22,8 +22,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxBranch16, PnxChevronDown12, PnxFolder16, PnxFolderOpen16, PnxHistory20, PnxTaskList16 } from '@primnox/ui';
-import { FolderAdd16Regular } from '@fluentui/react-icons';
+import { PnxBranch16, PnxChevronDown12, PnxFolder16, PnxFolderAdd16, PnxFolderOpen16, PnxHistory20, PnxTaskList16 } from '@primnox/ui';
 import { api, type CodeMode, type CodeProject } from '../../lib/crs';
 import { codeError } from './errors';
 import { ModelPicker } from '../ModelPicker';
@@ -229,7 +228,7 @@ export function StartScreen({
           <MenuItem icon={<PnxFolderOpen16 />} onClick={() => void pick()}>
             Choose a folder…
           </MenuItem>
-          <MenuItem icon={<FolderAdd16Regular />} onClick={() => setPasting(true)}>
+          <MenuItem icon={<PnxFolderAdd16 />} onClick={() => setPasting(true)}>
             Paste a path…
           </MenuItem>
         </MenuList>
