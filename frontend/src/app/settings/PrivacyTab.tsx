@@ -19,8 +19,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import { LockClosedRegular, LockOpenRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxLock, PnxLockOpen } from '@primnox/ui';
 import { api, friendlyError, turnsFromHistory, type VaultStatus } from '../../lib/crs';
 import { allChatsAsMarkdown, type ExportedChat } from '../../lib/exportChat';
 import { saveArtifact } from '../artifactMeta';
@@ -308,7 +307,7 @@ export function PrivacyTab() {
         ) : !vault.enabled ? (
           <Card className={styles.vaultCard}>
             <div className={styles.vaultHead}>
-              <LockOpenRegular fontSize={20} />
+              <PnxLockOpen fontSize={20} />
               <Text weight="semibold">Off</Text>
             </div>
             {vault.pending === 'decrypt' ? (
@@ -338,7 +337,7 @@ export function PrivacyTab() {
         ) : (
           <Card className={styles.vaultCard}>
             <div className={styles.vaultHead}>
-              <LockClosedRegular fontSize={20} />
+              <PnxLock fontSize={20} />
               <Badge appearance="tint" color="success">
                 Encrypted
               </Badge>

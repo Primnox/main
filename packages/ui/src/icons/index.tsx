@@ -221,6 +221,181 @@ export const PnxSettings = make('PnxSettings',
   <><path d="M8 1.88 L8.53 2.01 L9 2.34 L9.38 2.82 L9.7 3.32 L9.98 3.74 L10.3 4.02 L10.7 4.15 L11.2 4.18 L11.79 4.21 L12.4 4.31 L12.93 4.55 L13.3 4.94 L13.46 5.46 L13.39 6.04 L13.18 6.62 L12.9 7.14 L12.68 7.59 L12.6 8 L12.68 8.41 L12.9 8.86 L13.18 9.38 L13.39 9.96 L13.46 10.54 L13.3 11.06 L12.93 11.45 L12.4 11.69 L11.79 11.79 L11.2 11.82 L10.7 11.85 L10.3 11.98 L9.98 12.26 L9.7 12.68 L9.38 13.18 L9 13.66 L8.53 13.99 L8 14.12 L7.47 13.99 L7 13.66 L6.62 13.18 L6.3 12.68 L6.02 12.26 L5.7 11.98 L5.3 11.85 L4.8 11.82 L4.21 11.79 L3.6 11.69 L3.07 11.45 L2.7 11.06 L2.54 10.54 L2.61 9.96 L2.82 9.38 L3.1 8.86 L3.32 8.41 L3.4 8 L3.32 7.59 L3.1 7.14 L2.82 6.62 L2.61 6.04 L2.54 5.46 L2.7 4.94 L3.07 4.55 L3.6 4.31 L4.21 4.21 L4.8 4.18 L5.3 4.15 L5.7 4.02 L6.02 3.74 L6.3 3.32 L6.62 2.82 L7 2.34 L7.47 2.01 Z"/><circle cx="8.00" cy="8.00" r="1.92"/></>,
 );
 
+export const PnxTaskList = make('PnxTaskList',
+  <><path d="M4 6.5 A2.5 2.5 0 0 1 6.5 4 H13.5 A2.5 2.5 0 0 1 16 6.5 V13.5 A2.5 2.5 0 0 1 13.5 16 H6.5 A2.5 2.5 0 0 1 4 13.5 Z"/><path d="M7.5 8 H12.5"/><path d="M7.5 12 H11"/></>,
+  <><path d="M3.2 5.2 A2 2 0 0 1 5.2 3.2 H10.8 A2 2 0 0 1 12.8 5.2 V10.8 A2 2 0 0 1 10.8 12.8 H5.2 A2 2 0 0 1 3.2 10.8 Z"/><path d="M6 6.4 H10"/><path d="M6 9.6 H8.8"/></>,
+);
+
+export const PnxDocumentEdit = make('PnxDocumentEdit',
+  <><path d="M5 8 V6 A3.5 3.5 0 0 1 8.5 2.5 H10.8 A3.5 3.5 0 0 1 13.3 3.5 L14 4.2 A3.5 3.5 0 0 1 15 6.7 V8"/><path d="M5 8 V14 A3.5 3.5 0 0 0 8.5 17.5 H9.5"/><path d="M11 16.5 L11.4 14.4 L15.2 10.6 C15.6 10.2 16.3 10.2 16.7 10.6 C17.1 11 17.1 11.7 16.7 12.1 L12.9 15.9 Z"/></>,
+  <><path d="M4 6.4 V4.8 A2.8 2.8 0 0 1 6.8 2 H8.64 A2.8 2.8 0 0 1 10.64 2.8 L11.2 3.36 A2.8 2.8 0 0 1 12 5.36 V6.4"/><path d="M4 6.4 V11.2 A2.8 2.8 0 0 0 6.8 14 H7.6"/><path d="M8.8 13.2 L9.12 11.52 L12.16 8.48 C12.48 8.16 13.04 8.16 13.36 8.48 C13.68 8.8 13.68 9.36 13.36 9.68 L10.32 12.72 Z"/></>,
+);
+
+export const PnxTerminal = make('PnxTerminal',
+  <><path d="M3 6.5 A2.5 2.5 0 0 1 5.5 4 H14.5 A2.5 2.5 0 0 1 17 6.5 V13.5 A2.5 2.5 0 0 1 14.5 16 H5.5 A2.5 2.5 0 0 1 3 13.5 Z"/><path d="M6.5 8.5 L8.8 10.4 L6.5 12.3"/><path d="M10.5 12.5 H13.5"/></>,
+  <><path d="M2.4 5.2 A2 2 0 0 1 4.4 3.2 H11.6 A2 2 0 0 1 13.6 5.2 V10.8 A2 2 0 0 1 11.6 12.8 H4.4 A2 2 0 0 1 2.4 10.8 Z"/><path d="M5.2 6.8 L7.04 8.32 L5.2 9.84"/><path d="M8.4 10 H10.8"/></>,
+);
+
+export const PnxDesktop = make('PnxDesktop',
+  <><path d="M3 5.5 A2 2 0 0 1 5 3.5 H15 A2 2 0 0 1 17 5.5 V12 A2 2 0 0 1 15 14 H5 A2 2 0 0 1 3 12 Z"/><path d="M7.5 16.5 H12.5"/><path d="M10 14 V16.5"/></>,
+  <><path d="M2.4 4.4 A1.6 1.6 0 0 1 4 2.8 H12 A1.6 1.6 0 0 1 13.6 4.4 V9.6 A1.6 1.6 0 0 1 12 11.2 H4 A1.6 1.6 0 0 1 2.4 9.6 Z"/><path d="M6 13.2 H10"/><path d="M8 11.2 V13.2"/></>,
+);
+
+export const PnxCursor = make('PnxCursor',
+  <><path d="M6 4 C5.8 3.6 6.3 3.3 6.6 3.5 L15 9.6 C15.4 9.9 15.2 10.5 14.7 10.5 L11.2 10.7 L12.8 14.4 C13 14.8 12.8 15.2 12.4 15.4 C12 15.6 11.6 15.4 11.4 15 L9.8 11.4 L7.2 13.7 C6.8 14 6.2 13.8 6.2 13.3 Z"/></>,
+  <><path d="M4.8 3.2 C4.64 2.88 5.04 2.64 5.28 2.8 L12 7.68 C12.32 7.92 12.16 8.4 11.76 8.4 L8.96 8.56 L10.24 11.52 C10.4 11.84 10.24 12.16 9.92 12.32 C9.6 12.48 9.28 12.32 9.12 12 L7.84 9.12 L5.76 10.96 C5.44 11.2 4.96 11.04 4.96 10.64 Z"/></>,
+);
+
+export const PnxBranch = make('PnxBranch',
+  <><circle cx="6" cy="5.5" r="1.8"/><circle cx="6" cy="14.5" r="1.8"/><circle cx="14" cy="8" r="1.8"/><path d="M6 7.3 V12.7"/><path d="M14 9.8 C14 12.6 9 11 6.4 12.8"/></>,
+  <><circle cx="4.80" cy="4.40" r="1.44"/><circle cx="4.80" cy="11.60" r="1.44"/><circle cx="11.20" cy="6.40" r="1.44"/><path d="M4.8 5.84 V10.16"/><path d="M11.2 7.84 C11.2 10.08 7.2 8.8 5.12 10.24"/></>,
+);
+
+export const PnxRename = make('PnxRename',
+  <><path d="M10 4 V16"/><path d="M7.5 4 H12.5"/><path d="M7.5 16 H12.5"/></>,
+  <><path d="M8 3.2 V12.8"/><path d="M6 3.2 H10"/><path d="M6 12.8 H10"/></>,
+);
+
+export const PnxPanelLeft = make('PnxPanelLeft',
+  <><path d="M3 6.5 A2.5 2.5 0 0 1 5.5 4 H14.5 A2.5 2.5 0 0 1 17 6.5 V13.5 A2.5 2.5 0 0 1 14.5 16 H5.5 A2.5 2.5 0 0 1 3 13.5 Z"/><path d="M7.5 4 V16"/><path d="M10.7 8 L12.7 10 L10.7 12"/></>,
+  <><path d="M2.4 5.2 A2 2 0 0 1 4.4 3.2 H11.6 A2 2 0 0 1 13.6 5.2 V10.8 A2 2 0 0 1 11.6 12.8 H4.4 A2 2 0 0 1 2.4 10.8 Z"/><path d="M6 3.2 V12.8"/><path d="M8.56 6.4 L10.16 8 L8.56 9.6"/></>,
+);
+
+export const PnxPanelLeftClose = make('PnxPanelLeftClose',
+  <><path d="M3 6.5 A2.5 2.5 0 0 1 5.5 4 H14.5 A2.5 2.5 0 0 1 17 6.5 V13.5 A2.5 2.5 0 0 1 14.5 16 H5.5 A2.5 2.5 0 0 1 3 13.5 Z"/><path d="M7.5 4 V16"/><path d="M12.7 8 L10.7 10 L12.7 12"/></>,
+  <><path d="M2.4 5.2 A2 2 0 0 1 4.4 3.2 H11.6 A2 2 0 0 1 13.6 5.2 V10.8 A2 2 0 0 1 11.6 12.8 H4.4 A2 2 0 0 1 2.4 10.8 Z"/><path d="M6 3.2 V12.8"/><path d="M10.16 6.4 L8.56 8 L10.16 9.6"/></>,
+);
+
+export const PnxPanelRight = make('PnxPanelRight',
+  <><path d="M3 6.5 A2.5 2.5 0 0 1 5.5 4 H14.5 A2.5 2.5 0 0 1 17 6.5 V13.5 A2.5 2.5 0 0 1 14.5 16 H5.5 A2.5 2.5 0 0 1 3 13.5 Z"/><path d="M12.5 4 V16"/></>,
+  <><path d="M2.4 5.2 A2 2 0 0 1 4.4 3.2 H11.6 A2 2 0 0 1 13.6 5.2 V10.8 A2 2 0 0 1 11.6 12.8 H4.4 A2 2 0 0 1 2.4 10.8 Z"/><path d="M10 3.2 V12.8"/></>,
+);
+
+export const PnxFolderOpen = make('PnxFolderOpen',
+  <><path d="M3 13.5 V6.5 A2.5 2.5 0 0 1 5.5 4 H8 C8.8 4 9.3 4.3 9.8 4.9 L10.4 5.6 C10.7 5.9 11 6 11.4 6 H14.5 A2.5 2.5 0 0 1 17 8 V9"/><path d="M3.2 15.5 L4.7 10.5 C4.9 9.8 5.5 9.3 6.2 9.3 H16.2 C17 9.3 17.6 10 17.4 10.8 L16.4 14.8 C16.2 15.5 15.6 16 14.8 16 H4.5 A1.3 1.3 0 0 1 3.2 15.5 Z"/></>,
+  <><path d="M2.4 10.8 V5.2 A2 2 0 0 1 4.4 3.2 H6.4 C7.04 3.2 7.44 3.44 7.84 3.92 L8.32 4.48 C8.56 4.72 8.8 4.8 9.12 4.8 H11.6 A2 2 0 0 1 13.6 6.4 V7.2"/><path d="M2.56 12.4 L3.76 8.4 C3.92 7.84 4.4 7.44 4.96 7.44 H12.96 C13.6 7.44 14.08 8 13.92 8.64 L13.12 11.84 C12.96 12.4 12.48 12.8 11.84 12.8 H3.6 A1.04 1.04 0 0 1 2.56 12.4 Z"/></>,
+);
+
+export const PnxWand = make('PnxWand',
+  <><path d="M4 16 L12 8"/><path d="M13 3.5 V6.5"/><path d="M11.5 5 H14.5"/><path d="M15.5 9.5 V11.5"/><path d="M14.5 10.5 H16.5"/></>,
+  <><path d="M3.2 12.8 L9.6 6.4"/><path d="M10.4 2.8 V5.2"/><path d="M9.2 4 H11.6"/><path d="M12.4 7.6 V9.2"/><path d="M11.6 8.4 H13.2"/></>,
+);
+
+export const PnxStop = make('PnxStop',
+  <><path d="M5 6.8 A1.8 1.8 0 0 1 6.8 5 H13.2 A1.8 1.8 0 0 1 15 6.8 V13.2 A1.8 1.8 0 0 1 13.2 15 H6.8 A1.8 1.8 0 0 1 5 13.2 Z"/></>,
+  <><path d="M4 5.44 A1.44 1.44 0 0 1 5.44 4 H10.56 A1.44 1.44 0 0 1 12 5.44 V10.56 A1.44 1.44 0 0 1 10.56 12 H5.44 A1.44 1.44 0 0 1 4 10.56 Z"/></>,
+);
+
+export const PnxLock = make('PnxLock',
+  <><path d="M5 10 A2 2 0 0 1 7 8 H13 A2 2 0 0 1 15 10 V14.5 A2 2 0 0 1 13 16.5 H7 A2 2 0 0 1 5 14.5 Z"/><path d="M7.5 8 V6.5 A2.5 2.5 0 0 1 12.5 6.5 V8"/><path d="M10 11.8 V12.6"/></>,
+  <><path d="M4 8 A1.6 1.6 0 0 1 5.6 6.4 H10.4 A1.6 1.6 0 0 1 12 8 V11.6 A1.6 1.6 0 0 1 10.4 13.2 H5.6 A1.6 1.6 0 0 1 4 11.6 Z"/><path d="M6 6.4 V5.2 A2 2 0 0 1 10 5.2 V6.4"/><path d="M8 9.44 V10.08"/></>,
+);
+
+export const PnxLockOpen = make('PnxLockOpen',
+  <><path d="M5 10 A2 2 0 0 1 7 8 H13 A2 2 0 0 1 15 10 V14.5 A2 2 0 0 1 13 16.5 H7 A2 2 0 0 1 5 14.5 Z"/><path d="M7.5 8 V6.5 A2.5 2.5 0 0 1 12.5 6.5"/><path d="M10 11.8 V12.6"/></>,
+  <><path d="M4 8 A1.6 1.6 0 0 1 5.6 6.4 H10.4 A1.6 1.6 0 0 1 12 8 V11.6 A1.6 1.6 0 0 1 10.4 13.2 H5.6 A1.6 1.6 0 0 1 4 11.6 Z"/><path d="M6 6.4 V5.2 A2 2 0 0 1 10 5.2"/><path d="M8 9.44 V10.08"/></>,
+);
+
+export const PnxImage = make('PnxImage',
+  <><path d="M3.5 7.0 A2.5 2.5 0 0 1 6.0 4.5 H14.0 A2.5 2.5 0 0 1 16.5 7.0 V13.0 A2.5 2.5 0 0 1 14.0 15.5 H6.0 A2.5 2.5 0 0 1 3.5 13.0 Z"/><circle cx="7.3" cy="8.5" r="1.2"/><path d="M3.8 13.5 C6 11 8 11 10 13 C11.5 11.5 13.5 11 16.2 13.3"/></>,
+  <><path d="M2.8 5.6 A2 2 0 0 1 4.8 3.6 H11.2 A2 2 0 0 1 13.2 5.6 V10.4 A2 2 0 0 1 11.2 12.4 H4.8 A2 2 0 0 1 2.8 10.4 Z"/><circle cx="5.84" cy="6.80" r="0.96"/><path d="M3.04 10.8 C4.8 8.8 6.4 8.8 8 10.4 C9.2 9.2 10.8 8.8 12.96 10.64"/></>,
+);
+
+export const PnxClock = make('PnxClock',
+  <><circle cx="10" cy="10" r="6.8"/><path d="M10 6.2 V10 L12.6 11.6"/></>,
+  <><circle cx="8.00" cy="8.00" r="5.44"/><path d="M8 4.96 V8 L10.08 9.28"/></>,
+);
+
+export const PnxArchive = make('PnxArchive',
+  <><path d="M3 5.5 A1 1 0 0 1 4 4.5 H16 A1 1 0 0 1 17 5.5 V7 A1 1 0 0 1 16 8 H4 A1 1 0 0 1 3 7 Z"/><path d="M4.5 8 V13.5 A2.5 2.5 0 0 0 7 16 H13 A2.5 2.5 0 0 0 15.5 13.5 V8"/><path d="M8.5 11 H11.5"/></>,
+  <><path d="M2.4 4.4 A0.8 0.8 0 0 1 3.2 3.6 H12.8 A0.8 0.8 0 0 1 13.6 4.4 V5.6 A0.8 0.8 0 0 1 12.8 6.4 H3.2 A0.8 0.8 0 0 1 2.4 5.6 Z"/><path d="M3.6 6.4 V10.8 A2 2 0 0 0 5.6 12.8 H10.4 A2 2 0 0 0 12.4 10.8 V6.4"/><path d="M6.8 8.8 H9.2"/></>,
+);
+
+export const PnxArrowUp = make('PnxArrowUp',
+  <><path d="M10.00 16.00 L10.00 4.00"/><path d="M5.50 8.50 C7.00 7.00 8.70 5.50 10.00 4.00 C11.30 5.50 13.00 7.00 14.50 8.50"/></>,
+  <><path d="M8 12.8 L8 3.2"/><path d="M4.4 6.8 C5.6 5.6 6.96 4.4 8 3.2 C9.04 4.4 10.4 5.6 11.6 6.8"/></>,
+);
+
+export const PnxArrowRight = make('PnxArrowRight',
+  <><path d="M4.00 10.00 L16.00 10.00"/><path d="M11.50 5.50 C13.00 7.00 14.50 8.70 16.00 10.00 C14.50 11.30 13.00 13.00 11.50 14.50"/></>,
+  <><path d="M3.2 8 L12.8 8"/><path d="M9.2 4.4 C10.4 5.6 11.6 6.96 12.8 8 C11.6 9.04 10.4 10.4 9.2 11.6"/></>,
+);
+
+export const PnxArrowDown = make('PnxArrowDown',
+  <><path d="M10.00 4.00 L10.00 16.00"/><path d="M14.50 11.50 C13.00 13.00 11.30 14.50 10.00 16.00 C8.70 14.50 7.00 13.00 5.50 11.50"/></>,
+  <><path d="M8 3.2 L8 12.8"/><path d="M11.6 9.2 C10.4 10.4 9.04 11.6 8 12.8 C6.96 11.6 5.6 10.4 4.4 9.2"/></>,
+);
+
+export const PnxArrowLeft = make('PnxArrowLeft',
+  <><path d="M16.00 10.00 L4.00 10.00"/><path d="M8.50 14.50 C7.00 13.00 5.50 11.30 4.00 10.00 C5.50 8.70 7.00 7.00 8.50 5.50"/></>,
+  <><path d="M12.8 8 L3.2 8"/><path d="M6.8 11.6 C5.6 10.4 4.4 9.04 3.2 8 C4.4 6.96 5.6 5.6 6.8 4.4"/></>,
+);
+
+export const PnxChevronUp = make('PnxChevronUp',
+  <><path d="M5 12.5 C7 10.5 8.5 9 10 7.5 C11.5 9 13 10.5 15 12.5"/></>,
+  <><path d="M4 10 C5.6 8.4 6.8 7.2 8 6 C9.2 7.2 10.4 8.4 12 10"/></>,
+);
+
+export const PnxMinus = make('PnxMinus',
+  <><path d="M4.5 10 H15.5"/></>,
+  <><path d="M3.6 8 H12.4"/></>,
+);
+
+export const PnxPlay = make('PnxPlay',
+  <><path d="M7 4.9 C7 4 8 3.5 8.7 4 L15.6 8.9 C16.3 9.4 16.3 10.6 15.6 11.1 L8.7 16 C8 16.5 7 16 7 15.1 Z"/></>,
+  <><path d="M5.6 3.92 C5.6 3.2 6.4 2.8 6.96 3.2 L12.48 7.12 C13.04 7.52 13.04 8.48 12.48 8.88 L6.96 12.8 C6.4 13.2 5.6 12.8 5.6 12.08 Z"/></>,
+);
+
+export const PnxCircle = make('PnxCircle',
+  <><circle cx="10" cy="10" r="6.8"/></>,
+  <><circle cx="8.00" cy="8.00" r="5.44"/></>,
+);
+
+export const PnxCalendar = make('PnxCalendar',
+  <><path d="M3.5 6.5 A2.5 2.5 0 0 1 6.0 4 H14.0 A2.5 2.5 0 0 1 16.5 6.5 V13.5 A2.5 2.5 0 0 1 14.0 16 H6.0 A2.5 2.5 0 0 1 3.5 13.5 Z"/><path d="M3.5 8.5 H16.5"/><path d="M7 2.8 V5.2"/><path d="M13 2.8 V5.2"/></>,
+  <><path d="M2.8 5.2 A2 2 0 0 1 4.8 3.2 H11.2 A2 2 0 0 1 13.2 5.2 V10.8 A2 2 0 0 1 11.2 12.8 H4.8 A2 2 0 0 1 2.8 10.8 Z"/><path d="M2.8 6.8 H13.2"/><path d="M5.6 2.24 V4.16"/><path d="M10.4 2.24 V4.16"/></>,
+);
+
+export const PnxInfo = make('PnxInfo',
+  <><circle cx="10" cy="10" r="6.8"/><path d="M10 9 V13"/><path d="M10 6.8 H10.01"/></>,
+  <><circle cx="8.00" cy="8.00" r="5.44"/><path d="M8 7.2 V10.4"/><path d="M8 5.44 H8.01"/></>,
+);
+
+export const PnxErrorCircle = make('PnxErrorCircle',
+  <><circle cx="10" cy="10" r="6.8"/><path d="M10 6.5 V10.5"/><path d="M10 13.2 H10.01"/></>,
+  <><circle cx="8.00" cy="8.00" r="5.44"/><path d="M8 5.2 V8.4"/><path d="M8 10.56 H8.01"/></>,
+);
+
+export const PnxBookmark = make('PnxBookmark',
+  <><path d="M6 4.5 A1.5 1.5 0 0 1 7.5 3 H12.5 A1.5 1.5 0 0 1 14 4.5 V16.5 C12.4 15.2 11.3 14.2 10 13.5 C8.7 14.2 7.6 15.2 6 16.5 Z"/></>,
+  <><path d="M4.8 3.6 A1.2 1.2 0 0 1 6 2.4 H10 A1.2 1.2 0 0 1 11.2 3.6 V13.2 C9.92 12.16 9.04 11.36 8 10.8 C6.96 11.36 6.08 12.16 4.8 13.2 Z"/></>,
+);
+
+export const PnxSun = make('PnxSun',
+  <><circle cx="10" cy="10" r="3"/><path d="M15.40 10.00 L17.20 10.00"/><path d="M13.82 13.82 L15.09 15.09"/><path d="M10.00 15.40 L10.00 17.20"/><path d="M6.18 13.82 L4.91 15.09"/><path d="M4.60 10.00 L2.80 10.00"/><path d="M6.18 6.18 L4.91 4.91"/><path d="M10.00 4.60 L10.00 2.80"/><path d="M13.82 6.18 L15.09 4.91"/></>,
+  <><circle cx="8.00" cy="8.00" r="2.40"/><path d="M12.32 8 L13.76 8"/><path d="M11.06 11.06 L12.07 12.07"/><path d="M8 12.32 L8 13.76"/><path d="M4.94 11.06 L3.93 12.07"/><path d="M3.68 8 L2.24 8"/><path d="M4.94 4.94 L3.93 3.93"/><path d="M8 3.68 L8 2.24"/><path d="M11.06 4.94 L12.07 3.93"/></>,
+);
+
+export const PnxMoon = make('PnxMoon',
+  <><path d="M15.5 11.5 A6 6 0 1 1 8.5 4.5 A4.7 4.7 0 0 0 15.5 11.5 Z"/></>,
+  <><path d="M12.4 9.2 A4.8 4.8 0 1 1 6.8 3.6 A3.76 3.76 0 0 0 12.4 9.2 Z"/></>,
+);
+
+export const PnxAttach = make('PnxAttach',
+  <><path d="M14.8 9.2 L9.2 14.8 C7.9 16.1 5.8 16.1 4.5 14.8 C3.2 13.5 3.2 11.4 4.5 10.1 L10.8 3.8 C11.9 2.7 13.7 2.7 14.8 3.8 C15.9 4.9 15.9 6.7 14.8 7.8 L8.8 13.8 C8.2 14.4 7.2 14.4 6.6 13.8 C6 13.2 6 12.2 6.6 11.6 L11.8 6.4"/></>,
+  <><path d="M11.84 7.36 L7.36 11.84 C6.32 12.88 4.64 12.88 3.6 11.84 C2.56 10.8 2.56 9.12 3.6 8.08 L8.64 3.04 C9.52 2.16 10.96 2.16 11.84 3.04 C12.72 3.92 12.72 5.36 11.84 6.24 L7.04 11.04 C6.56 11.52 5.76 11.52 5.28 11.04 C4.8 10.56 4.8 9.76 5.28 9.28 L9.44 5.12"/></>,
+);
+
+export const PnxFlash = make('PnxFlash',
+  <><path d="M11.2 2.8 L5 11 H9.4 L8.6 17.2 L15 8.8 H10.5 Z"/></>,
+  <><path d="M8.96 2.24 L4 8.8 H7.52 L6.88 13.76 L12 7.04 H8.4 Z"/></>,
+);
+
+export const PnxLocation = make('PnxLocation',
+  <><path d="M10 17 C10 17 4.5 12.2 4.5 8.3 A5.5 5.5 0 0 1 15.5 8.3 C15.5 12.2 10 17 10 17 Z"/><circle cx="10" cy="8.3" r="1.9"/></>,
+  <><path d="M8 13.6 C8 13.6 3.6 9.76 3.6 6.64 A4.4 4.4 0 0 1 12.4 6.64 C12.4 9.76 8 13.6 8 13.6 Z"/><circle cx="8.00" cy="6.64" r="1.52"/></>,
+);
+
 /* Fixed-size aliases for call sites that used Fluent's Name16Regular / Name20Regular. */
 function sized(Icon: ReturnType<typeof make>, n: number, display: string) {
   const Sized = forwardRef<SVGSVGElement, PnxIconProps>(function Sized(props, ref) {
@@ -229,77 +404,291 @@ function sized(Icon: ReturnType<typeof make>, n: number, display: string) {
   Sized.displayName = display;
   return Sized;
 }
+export const PnxSearch12 = sized(PnxSearch, 12, 'PnxSearch12');
 export const PnxSearch16 = sized(PnxSearch, 16, 'PnxSearch16');
 export const PnxSearch20 = sized(PnxSearch, 20, 'PnxSearch20');
+export const PnxSearch24 = sized(PnxSearch, 24, 'PnxSearch24');
+export const PnxDocument12 = sized(PnxDocument, 12, 'PnxDocument12');
 export const PnxDocument16 = sized(PnxDocument, 16, 'PnxDocument16');
 export const PnxDocument20 = sized(PnxDocument, 20, 'PnxDocument20');
+export const PnxDocument24 = sized(PnxDocument, 24, 'PnxDocument24');
+export const PnxSend12 = sized(PnxSend, 12, 'PnxSend12');
 export const PnxSend16 = sized(PnxSend, 16, 'PnxSend16');
 export const PnxSend20 = sized(PnxSend, 20, 'PnxSend20');
+export const PnxSend24 = sized(PnxSend, 24, 'PnxSend24');
+export const PnxCopy12 = sized(PnxCopy, 12, 'PnxCopy12');
 export const PnxCopy16 = sized(PnxCopy, 16, 'PnxCopy16');
 export const PnxCopy20 = sized(PnxCopy, 20, 'PnxCopy20');
+export const PnxCopy24 = sized(PnxCopy, 24, 'PnxCopy24');
+export const PnxChat12 = sized(PnxChat, 12, 'PnxChat12');
 export const PnxChat16 = sized(PnxChat, 16, 'PnxChat16');
 export const PnxChat20 = sized(PnxChat, 20, 'PnxChat20');
+export const PnxChat24 = sized(PnxChat, 24, 'PnxChat24');
+export const PnxMemory12 = sized(PnxMemory, 12, 'PnxMemory12');
 export const PnxMemory16 = sized(PnxMemory, 16, 'PnxMemory16');
 export const PnxMemory20 = sized(PnxMemory, 20, 'PnxMemory20');
+export const PnxMemory24 = sized(PnxMemory, 24, 'PnxMemory24');
+export const PnxAdd12 = sized(PnxAdd, 12, 'PnxAdd12');
 export const PnxAdd16 = sized(PnxAdd, 16, 'PnxAdd16');
 export const PnxAdd20 = sized(PnxAdd, 20, 'PnxAdd20');
+export const PnxAdd24 = sized(PnxAdd, 24, 'PnxAdd24');
+export const PnxDismiss12 = sized(PnxDismiss, 12, 'PnxDismiss12');
 export const PnxDismiss16 = sized(PnxDismiss, 16, 'PnxDismiss16');
 export const PnxDismiss20 = sized(PnxDismiss, 20, 'PnxDismiss20');
+export const PnxDismiss24 = sized(PnxDismiss, 24, 'PnxDismiss24');
+export const PnxCheck12 = sized(PnxCheck, 12, 'PnxCheck12');
 export const PnxCheck16 = sized(PnxCheck, 16, 'PnxCheck16');
 export const PnxCheck20 = sized(PnxCheck, 20, 'PnxCheck20');
+export const PnxCheck24 = sized(PnxCheck, 24, 'PnxCheck24');
+export const PnxChevronDown12 = sized(PnxChevronDown, 12, 'PnxChevronDown12');
 export const PnxChevronDown16 = sized(PnxChevronDown, 16, 'PnxChevronDown16');
 export const PnxChevronDown20 = sized(PnxChevronDown, 20, 'PnxChevronDown20');
+export const PnxChevronDown24 = sized(PnxChevronDown, 24, 'PnxChevronDown24');
+export const PnxChevronRight12 = sized(PnxChevronRight, 12, 'PnxChevronRight12');
 export const PnxChevronRight16 = sized(PnxChevronRight, 16, 'PnxChevronRight16');
 export const PnxChevronRight20 = sized(PnxChevronRight, 20, 'PnxChevronRight20');
+export const PnxChevronRight24 = sized(PnxChevronRight, 24, 'PnxChevronRight24');
+export const PnxDelete12 = sized(PnxDelete, 12, 'PnxDelete12');
 export const PnxDelete16 = sized(PnxDelete, 16, 'PnxDelete16');
 export const PnxDelete20 = sized(PnxDelete, 20, 'PnxDelete20');
+export const PnxDelete24 = sized(PnxDelete, 24, 'PnxDelete24');
+export const PnxRefresh12 = sized(PnxRefresh, 12, 'PnxRefresh12');
 export const PnxRefresh16 = sized(PnxRefresh, 16, 'PnxRefresh16');
 export const PnxRefresh20 = sized(PnxRefresh, 20, 'PnxRefresh20');
+export const PnxRefresh24 = sized(PnxRefresh, 24, 'PnxRefresh24');
+export const PnxRefreshBack12 = sized(PnxRefreshBack, 12, 'PnxRefreshBack12');
 export const PnxRefreshBack16 = sized(PnxRefreshBack, 16, 'PnxRefreshBack16');
 export const PnxRefreshBack20 = sized(PnxRefreshBack, 20, 'PnxRefreshBack20');
+export const PnxRefreshBack24 = sized(PnxRefreshBack, 24, 'PnxRefreshBack24');
+export const PnxOpen12 = sized(PnxOpen, 12, 'PnxOpen12');
 export const PnxOpen16 = sized(PnxOpen, 16, 'PnxOpen16');
 export const PnxOpen20 = sized(PnxOpen, 20, 'PnxOpen20');
+export const PnxOpen24 = sized(PnxOpen, 24, 'PnxOpen24');
+export const PnxDownload12 = sized(PnxDownload, 12, 'PnxDownload12');
 export const PnxDownload16 = sized(PnxDownload, 16, 'PnxDownload16');
 export const PnxDownload20 = sized(PnxDownload, 20, 'PnxDownload20');
+export const PnxDownload24 = sized(PnxDownload, 24, 'PnxDownload24');
+export const PnxEdit12 = sized(PnxEdit, 12, 'PnxEdit12');
 export const PnxEdit16 = sized(PnxEdit, 16, 'PnxEdit16');
 export const PnxEdit20 = sized(PnxEdit, 20, 'PnxEdit20');
+export const PnxEdit24 = sized(PnxEdit, 24, 'PnxEdit24');
+export const PnxMore12 = sized(PnxMore, 12, 'PnxMore12');
 export const PnxMore16 = sized(PnxMore, 16, 'PnxMore16');
 export const PnxMore20 = sized(PnxMore, 20, 'PnxMore20');
+export const PnxMore24 = sized(PnxMore, 24, 'PnxMore24');
+export const PnxGlobe12 = sized(PnxGlobe, 12, 'PnxGlobe12');
 export const PnxGlobe16 = sized(PnxGlobe, 16, 'PnxGlobe16');
 export const PnxGlobe20 = sized(PnxGlobe, 20, 'PnxGlobe20');
+export const PnxGlobe24 = sized(PnxGlobe, 24, 'PnxGlobe24');
+export const PnxFolder12 = sized(PnxFolder, 12, 'PnxFolder12');
 export const PnxFolder16 = sized(PnxFolder, 16, 'PnxFolder16');
 export const PnxFolder20 = sized(PnxFolder, 20, 'PnxFolder20');
+export const PnxFolder24 = sized(PnxFolder, 24, 'PnxFolder24');
+export const PnxChevronLeft12 = sized(PnxChevronLeft, 12, 'PnxChevronLeft12');
 export const PnxChevronLeft16 = sized(PnxChevronLeft, 16, 'PnxChevronLeft16');
 export const PnxChevronLeft20 = sized(PnxChevronLeft, 20, 'PnxChevronLeft20');
+export const PnxChevronLeft24 = sized(PnxChevronLeft, 24, 'PnxChevronLeft24');
+export const PnxCode12 = sized(PnxCode, 12, 'PnxCode12');
 export const PnxCode16 = sized(PnxCode, 16, 'PnxCode16');
 export const PnxCode20 = sized(PnxCode, 20, 'PnxCode20');
+export const PnxCode24 = sized(PnxCode, 24, 'PnxCode24');
+export const PnxWarning12 = sized(PnxWarning, 12, 'PnxWarning12');
 export const PnxWarning16 = sized(PnxWarning, 16, 'PnxWarning16');
 export const PnxWarning20 = sized(PnxWarning, 20, 'PnxWarning20');
+export const PnxWarning24 = sized(PnxWarning, 24, 'PnxWarning24');
+export const PnxPin12 = sized(PnxPin, 12, 'PnxPin12');
 export const PnxPin16 = sized(PnxPin, 16, 'PnxPin16');
 export const PnxPin20 = sized(PnxPin, 20, 'PnxPin20');
+export const PnxPin24 = sized(PnxPin, 24, 'PnxPin24');
+export const PnxHistory12 = sized(PnxHistory, 12, 'PnxHistory12');
 export const PnxHistory16 = sized(PnxHistory, 16, 'PnxHistory16');
 export const PnxHistory20 = sized(PnxHistory, 20, 'PnxHistory20');
+export const PnxHistory24 = sized(PnxHistory, 24, 'PnxHistory24');
+export const PnxEye12 = sized(PnxEye, 12, 'PnxEye12');
 export const PnxEye16 = sized(PnxEye, 16, 'PnxEye16');
 export const PnxEye20 = sized(PnxEye, 20, 'PnxEye20');
+export const PnxEye24 = sized(PnxEye, 24, 'PnxEye24');
+export const PnxEyeOff12 = sized(PnxEyeOff, 12, 'PnxEyeOff12');
 export const PnxEyeOff16 = sized(PnxEyeOff, 16, 'PnxEyeOff16');
 export const PnxEyeOff20 = sized(PnxEyeOff, 20, 'PnxEyeOff20');
+export const PnxEyeOff24 = sized(PnxEyeOff, 24, 'PnxEyeOff24');
+export const PnxShield12 = sized(PnxShield, 12, 'PnxShield12');
 export const PnxShield16 = sized(PnxShield, 16, 'PnxShield16');
 export const PnxShield20 = sized(PnxShield, 20, 'PnxShield20');
+export const PnxShield24 = sized(PnxShield, 24, 'PnxShield24');
+export const PnxKeyboard12 = sized(PnxKeyboard, 12, 'PnxKeyboard12');
 export const PnxKeyboard16 = sized(PnxKeyboard, 16, 'PnxKeyboard16');
 export const PnxKeyboard20 = sized(PnxKeyboard, 20, 'PnxKeyboard20');
+export const PnxKeyboard24 = sized(PnxKeyboard, 24, 'PnxKeyboard24');
+export const PnxLightbulb12 = sized(PnxLightbulb, 12, 'PnxLightbulb12');
 export const PnxLightbulb16 = sized(PnxLightbulb, 16, 'PnxLightbulb16');
 export const PnxLightbulb20 = sized(PnxLightbulb, 20, 'PnxLightbulb20');
+export const PnxLightbulb24 = sized(PnxLightbulb, 24, 'PnxLightbulb24');
+export const PnxCheckCircle12 = sized(PnxCheckCircle, 12, 'PnxCheckCircle12');
 export const PnxCheckCircle16 = sized(PnxCheckCircle, 16, 'PnxCheckCircle16');
 export const PnxCheckCircle20 = sized(PnxCheckCircle, 20, 'PnxCheckCircle20');
+export const PnxCheckCircle24 = sized(PnxCheckCircle, 24, 'PnxCheckCircle24');
+export const PnxHelp12 = sized(PnxHelp, 12, 'PnxHelp12');
 export const PnxHelp16 = sized(PnxHelp, 16, 'PnxHelp16');
 export const PnxHelp20 = sized(PnxHelp, 20, 'PnxHelp20');
+export const PnxHelp24 = sized(PnxHelp, 24, 'PnxHelp24');
+export const PnxUpload12 = sized(PnxUpload, 12, 'PnxUpload12');
 export const PnxUpload16 = sized(PnxUpload, 16, 'PnxUpload16');
 export const PnxUpload20 = sized(PnxUpload, 20, 'PnxUpload20');
+export const PnxUpload24 = sized(PnxUpload, 24, 'PnxUpload24');
+export const PnxSync12 = sized(PnxSync, 12, 'PnxSync12');
 export const PnxSync16 = sized(PnxSync, 16, 'PnxSync16');
 export const PnxSync20 = sized(PnxSync, 20, 'PnxSync20');
+export const PnxSync24 = sized(PnxSync, 24, 'PnxSync24');
+export const PnxUndo12 = sized(PnxUndo, 12, 'PnxUndo12');
 export const PnxUndo16 = sized(PnxUndo, 16, 'PnxUndo16');
 export const PnxUndo20 = sized(PnxUndo, 20, 'PnxUndo20');
+export const PnxUndo24 = sized(PnxUndo, 24, 'PnxUndo24');
+export const PnxSparkle12 = sized(PnxSparkle, 12, 'PnxSparkle12');
 export const PnxSparkle16 = sized(PnxSparkle, 16, 'PnxSparkle16');
 export const PnxSparkle20 = sized(PnxSparkle, 20, 'PnxSparkle20');
+export const PnxSparkle24 = sized(PnxSparkle, 24, 'PnxSparkle24');
+export const PnxSettings12 = sized(PnxSettings, 12, 'PnxSettings12');
 export const PnxSettings16 = sized(PnxSettings, 16, 'PnxSettings16');
 export const PnxSettings20 = sized(PnxSettings, 20, 'PnxSettings20');
+export const PnxSettings24 = sized(PnxSettings, 24, 'PnxSettings24');
+export const PnxTaskList12 = sized(PnxTaskList, 12, 'PnxTaskList12');
+export const PnxTaskList16 = sized(PnxTaskList, 16, 'PnxTaskList16');
+export const PnxTaskList20 = sized(PnxTaskList, 20, 'PnxTaskList20');
+export const PnxTaskList24 = sized(PnxTaskList, 24, 'PnxTaskList24');
+export const PnxDocumentEdit12 = sized(PnxDocumentEdit, 12, 'PnxDocumentEdit12');
+export const PnxDocumentEdit16 = sized(PnxDocumentEdit, 16, 'PnxDocumentEdit16');
+export const PnxDocumentEdit20 = sized(PnxDocumentEdit, 20, 'PnxDocumentEdit20');
+export const PnxDocumentEdit24 = sized(PnxDocumentEdit, 24, 'PnxDocumentEdit24');
+export const PnxTerminal12 = sized(PnxTerminal, 12, 'PnxTerminal12');
+export const PnxTerminal16 = sized(PnxTerminal, 16, 'PnxTerminal16');
+export const PnxTerminal20 = sized(PnxTerminal, 20, 'PnxTerminal20');
+export const PnxTerminal24 = sized(PnxTerminal, 24, 'PnxTerminal24');
+export const PnxDesktop12 = sized(PnxDesktop, 12, 'PnxDesktop12');
+export const PnxDesktop16 = sized(PnxDesktop, 16, 'PnxDesktop16');
+export const PnxDesktop20 = sized(PnxDesktop, 20, 'PnxDesktop20');
+export const PnxDesktop24 = sized(PnxDesktop, 24, 'PnxDesktop24');
+export const PnxCursor12 = sized(PnxCursor, 12, 'PnxCursor12');
+export const PnxCursor16 = sized(PnxCursor, 16, 'PnxCursor16');
+export const PnxCursor20 = sized(PnxCursor, 20, 'PnxCursor20');
+export const PnxCursor24 = sized(PnxCursor, 24, 'PnxCursor24');
+export const PnxBranch12 = sized(PnxBranch, 12, 'PnxBranch12');
+export const PnxBranch16 = sized(PnxBranch, 16, 'PnxBranch16');
+export const PnxBranch20 = sized(PnxBranch, 20, 'PnxBranch20');
+export const PnxBranch24 = sized(PnxBranch, 24, 'PnxBranch24');
+export const PnxRename12 = sized(PnxRename, 12, 'PnxRename12');
+export const PnxRename16 = sized(PnxRename, 16, 'PnxRename16');
+export const PnxRename20 = sized(PnxRename, 20, 'PnxRename20');
+export const PnxRename24 = sized(PnxRename, 24, 'PnxRename24');
+export const PnxPanelLeft12 = sized(PnxPanelLeft, 12, 'PnxPanelLeft12');
+export const PnxPanelLeft16 = sized(PnxPanelLeft, 16, 'PnxPanelLeft16');
+export const PnxPanelLeft20 = sized(PnxPanelLeft, 20, 'PnxPanelLeft20');
+export const PnxPanelLeft24 = sized(PnxPanelLeft, 24, 'PnxPanelLeft24');
+export const PnxPanelLeftClose12 = sized(PnxPanelLeftClose, 12, 'PnxPanelLeftClose12');
+export const PnxPanelLeftClose16 = sized(PnxPanelLeftClose, 16, 'PnxPanelLeftClose16');
+export const PnxPanelLeftClose20 = sized(PnxPanelLeftClose, 20, 'PnxPanelLeftClose20');
+export const PnxPanelLeftClose24 = sized(PnxPanelLeftClose, 24, 'PnxPanelLeftClose24');
+export const PnxPanelRight12 = sized(PnxPanelRight, 12, 'PnxPanelRight12');
+export const PnxPanelRight16 = sized(PnxPanelRight, 16, 'PnxPanelRight16');
+export const PnxPanelRight20 = sized(PnxPanelRight, 20, 'PnxPanelRight20');
+export const PnxPanelRight24 = sized(PnxPanelRight, 24, 'PnxPanelRight24');
+export const PnxFolderOpen12 = sized(PnxFolderOpen, 12, 'PnxFolderOpen12');
+export const PnxFolderOpen16 = sized(PnxFolderOpen, 16, 'PnxFolderOpen16');
+export const PnxFolderOpen20 = sized(PnxFolderOpen, 20, 'PnxFolderOpen20');
+export const PnxFolderOpen24 = sized(PnxFolderOpen, 24, 'PnxFolderOpen24');
+export const PnxWand12 = sized(PnxWand, 12, 'PnxWand12');
+export const PnxWand16 = sized(PnxWand, 16, 'PnxWand16');
+export const PnxWand20 = sized(PnxWand, 20, 'PnxWand20');
+export const PnxWand24 = sized(PnxWand, 24, 'PnxWand24');
+export const PnxStop12 = sized(PnxStop, 12, 'PnxStop12');
+export const PnxStop16 = sized(PnxStop, 16, 'PnxStop16');
+export const PnxStop20 = sized(PnxStop, 20, 'PnxStop20');
+export const PnxStop24 = sized(PnxStop, 24, 'PnxStop24');
+export const PnxLock12 = sized(PnxLock, 12, 'PnxLock12');
+export const PnxLock16 = sized(PnxLock, 16, 'PnxLock16');
+export const PnxLock20 = sized(PnxLock, 20, 'PnxLock20');
+export const PnxLock24 = sized(PnxLock, 24, 'PnxLock24');
+export const PnxLockOpen12 = sized(PnxLockOpen, 12, 'PnxLockOpen12');
+export const PnxLockOpen16 = sized(PnxLockOpen, 16, 'PnxLockOpen16');
+export const PnxLockOpen20 = sized(PnxLockOpen, 20, 'PnxLockOpen20');
+export const PnxLockOpen24 = sized(PnxLockOpen, 24, 'PnxLockOpen24');
+export const PnxImage12 = sized(PnxImage, 12, 'PnxImage12');
+export const PnxImage16 = sized(PnxImage, 16, 'PnxImage16');
+export const PnxImage20 = sized(PnxImage, 20, 'PnxImage20');
+export const PnxImage24 = sized(PnxImage, 24, 'PnxImage24');
+export const PnxClock12 = sized(PnxClock, 12, 'PnxClock12');
+export const PnxClock16 = sized(PnxClock, 16, 'PnxClock16');
+export const PnxClock20 = sized(PnxClock, 20, 'PnxClock20');
+export const PnxClock24 = sized(PnxClock, 24, 'PnxClock24');
+export const PnxArchive12 = sized(PnxArchive, 12, 'PnxArchive12');
+export const PnxArchive16 = sized(PnxArchive, 16, 'PnxArchive16');
+export const PnxArchive20 = sized(PnxArchive, 20, 'PnxArchive20');
+export const PnxArchive24 = sized(PnxArchive, 24, 'PnxArchive24');
+export const PnxArrowUp12 = sized(PnxArrowUp, 12, 'PnxArrowUp12');
+export const PnxArrowUp16 = sized(PnxArrowUp, 16, 'PnxArrowUp16');
+export const PnxArrowUp20 = sized(PnxArrowUp, 20, 'PnxArrowUp20');
+export const PnxArrowUp24 = sized(PnxArrowUp, 24, 'PnxArrowUp24');
+export const PnxArrowRight12 = sized(PnxArrowRight, 12, 'PnxArrowRight12');
+export const PnxArrowRight16 = sized(PnxArrowRight, 16, 'PnxArrowRight16');
+export const PnxArrowRight20 = sized(PnxArrowRight, 20, 'PnxArrowRight20');
+export const PnxArrowRight24 = sized(PnxArrowRight, 24, 'PnxArrowRight24');
+export const PnxArrowDown12 = sized(PnxArrowDown, 12, 'PnxArrowDown12');
+export const PnxArrowDown16 = sized(PnxArrowDown, 16, 'PnxArrowDown16');
+export const PnxArrowDown20 = sized(PnxArrowDown, 20, 'PnxArrowDown20');
+export const PnxArrowDown24 = sized(PnxArrowDown, 24, 'PnxArrowDown24');
+export const PnxArrowLeft12 = sized(PnxArrowLeft, 12, 'PnxArrowLeft12');
+export const PnxArrowLeft16 = sized(PnxArrowLeft, 16, 'PnxArrowLeft16');
+export const PnxArrowLeft20 = sized(PnxArrowLeft, 20, 'PnxArrowLeft20');
+export const PnxArrowLeft24 = sized(PnxArrowLeft, 24, 'PnxArrowLeft24');
+export const PnxChevronUp12 = sized(PnxChevronUp, 12, 'PnxChevronUp12');
+export const PnxChevronUp16 = sized(PnxChevronUp, 16, 'PnxChevronUp16');
+export const PnxChevronUp20 = sized(PnxChevronUp, 20, 'PnxChevronUp20');
+export const PnxChevronUp24 = sized(PnxChevronUp, 24, 'PnxChevronUp24');
+export const PnxMinus12 = sized(PnxMinus, 12, 'PnxMinus12');
+export const PnxMinus16 = sized(PnxMinus, 16, 'PnxMinus16');
+export const PnxMinus20 = sized(PnxMinus, 20, 'PnxMinus20');
+export const PnxMinus24 = sized(PnxMinus, 24, 'PnxMinus24');
+export const PnxPlay12 = sized(PnxPlay, 12, 'PnxPlay12');
+export const PnxPlay16 = sized(PnxPlay, 16, 'PnxPlay16');
+export const PnxPlay20 = sized(PnxPlay, 20, 'PnxPlay20');
+export const PnxPlay24 = sized(PnxPlay, 24, 'PnxPlay24');
+export const PnxCircle12 = sized(PnxCircle, 12, 'PnxCircle12');
+export const PnxCircle16 = sized(PnxCircle, 16, 'PnxCircle16');
+export const PnxCircle20 = sized(PnxCircle, 20, 'PnxCircle20');
+export const PnxCircle24 = sized(PnxCircle, 24, 'PnxCircle24');
+export const PnxCalendar12 = sized(PnxCalendar, 12, 'PnxCalendar12');
+export const PnxCalendar16 = sized(PnxCalendar, 16, 'PnxCalendar16');
+export const PnxCalendar20 = sized(PnxCalendar, 20, 'PnxCalendar20');
+export const PnxCalendar24 = sized(PnxCalendar, 24, 'PnxCalendar24');
+export const PnxInfo12 = sized(PnxInfo, 12, 'PnxInfo12');
+export const PnxInfo16 = sized(PnxInfo, 16, 'PnxInfo16');
+export const PnxInfo20 = sized(PnxInfo, 20, 'PnxInfo20');
+export const PnxInfo24 = sized(PnxInfo, 24, 'PnxInfo24');
+export const PnxErrorCircle12 = sized(PnxErrorCircle, 12, 'PnxErrorCircle12');
+export const PnxErrorCircle16 = sized(PnxErrorCircle, 16, 'PnxErrorCircle16');
+export const PnxErrorCircle20 = sized(PnxErrorCircle, 20, 'PnxErrorCircle20');
+export const PnxErrorCircle24 = sized(PnxErrorCircle, 24, 'PnxErrorCircle24');
+export const PnxBookmark12 = sized(PnxBookmark, 12, 'PnxBookmark12');
+export const PnxBookmark16 = sized(PnxBookmark, 16, 'PnxBookmark16');
+export const PnxBookmark20 = sized(PnxBookmark, 20, 'PnxBookmark20');
+export const PnxBookmark24 = sized(PnxBookmark, 24, 'PnxBookmark24');
+export const PnxSun12 = sized(PnxSun, 12, 'PnxSun12');
+export const PnxSun16 = sized(PnxSun, 16, 'PnxSun16');
+export const PnxSun20 = sized(PnxSun, 20, 'PnxSun20');
+export const PnxSun24 = sized(PnxSun, 24, 'PnxSun24');
+export const PnxMoon12 = sized(PnxMoon, 12, 'PnxMoon12');
+export const PnxMoon16 = sized(PnxMoon, 16, 'PnxMoon16');
+export const PnxMoon20 = sized(PnxMoon, 20, 'PnxMoon20');
+export const PnxMoon24 = sized(PnxMoon, 24, 'PnxMoon24');
+export const PnxAttach12 = sized(PnxAttach, 12, 'PnxAttach12');
+export const PnxAttach16 = sized(PnxAttach, 16, 'PnxAttach16');
+export const PnxAttach20 = sized(PnxAttach, 20, 'PnxAttach20');
+export const PnxAttach24 = sized(PnxAttach, 24, 'PnxAttach24');
+export const PnxFlash12 = sized(PnxFlash, 12, 'PnxFlash12');
+export const PnxFlash16 = sized(PnxFlash, 16, 'PnxFlash16');
+export const PnxFlash20 = sized(PnxFlash, 20, 'PnxFlash20');
+export const PnxFlash24 = sized(PnxFlash, 24, 'PnxFlash24');
+export const PnxLocation12 = sized(PnxLocation, 12, 'PnxLocation12');
+export const PnxLocation16 = sized(PnxLocation, 16, 'PnxLocation16');
+export const PnxLocation20 = sized(PnxLocation, 20, 'PnxLocation20');
+export const PnxLocation24 = sized(PnxLocation, 24, 'PnxLocation24');

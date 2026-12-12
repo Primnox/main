@@ -16,8 +16,7 @@ import {
   tokens,
   useModalAttributes,
 } from '@fluentui/react-components';
-import { PanelLeftExpand20Regular } from '@fluentui/react-icons';
-import { ConversationSkeleton, FluentRail, FluentTitleBar, GooSpinner, PnxDismiss, PnxRefresh, type RailView } from '@primnox/ui';
+import { ConversationSkeleton, FluentRail, FluentTitleBar, GooSpinner, PnxDismiss, PnxPanelLeft20, PnxRefresh, type RailView } from '@primnox/ui';
 import { useChat } from './data/useChat';
 import { api } from '../lib/crs';
 import { ControlPanel } from './ControlPanel';
@@ -598,7 +597,7 @@ function Shell() {
           {railHidden && (settingsOpen || activeView !== 'chats' || !state.id) && (
             <div className={styles.appBar}>
               <Tooltip content="Show sidebar" relationship="label">
-                <Button appearance="subtle" icon={<PanelLeftExpand20Regular />} onClick={() => setRailOverlay(true)} />
+                <Button appearance="subtle" icon={<PnxPanelLeft20 />} onClick={() => setRailOverlay(true)} />
               </Tooltip>
               <Subtitle2>{settingsOpen ? 'Settings' : VIEW_TITLES[activeView]}</Subtitle2>
             </div>

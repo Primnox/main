@@ -18,8 +18,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxChat20, PnxChevronDown20, PnxCode20, PnxKeyboard, PnxSettings } from '../icons';
-import { Book24Filled, Book24Regular, BrainCircuit24Filled, BrainCircuit24Regular, Chat20Filled, ChatAdd24Regular, Code20Filled, PanelLeftContract20Regular, PanelLeftExpand20Regular, Search24Regular, bundleIcon } from '@fluentui/react-icons';
+import { PnxChat20, PnxChevronDown20, PnxCode20, PnxKeyboard, PnxPanelLeft20, PnxPanelLeftClose20, PnxSearch24, PnxSettings } from '../icons';
+import { Book24Filled, Book24Regular, BrainCircuit24Filled, BrainCircuit24Regular, Chat20Filled, ChatAdd24Regular, Code20Filled, bundleIcon } from '@fluentui/react-icons';
 import { useEffect, useRef, useState } from 'react';
 import { LiquidSelection } from './LiquidSelection';
 import { PrimnoxMark } from './PrimnoxMark';
@@ -489,7 +489,7 @@ export function FluentRail({
             </Tooltip>
             {onSearch && (
               <Tooltip content={`Search (${KEYS.search})`} relationship="description">
-                <Button appearance="subtle" size="large" icon={<Search24Regular />} onClick={onSearch} aria-label="Search" aria-keyshortcuts={KEYS.aria.search} />
+                <Button appearance="subtle" size="large" icon={<PnxSearch24 />} onClick={onSearch} aria-label="Search" aria-keyshortcuts={KEYS.aria.search} />
               </Tooltip>
             )}
           </div>
@@ -554,7 +554,7 @@ export function FluentRail({
             <Tooltip content="Keep sidebar open" relationship="label">
               <Button
                 appearance="subtle"
-                icon={<PanelLeftExpand20Regular />}
+                icon={<PnxPanelLeft20 />}
                 onClick={() => {
                   setPeek(false);
                   onToggleCollapsed();
@@ -564,7 +564,7 @@ export function FluentRail({
             </Tooltip>
           ) : (
             <Tooltip content="Collapse sidebar" relationship="label">
-              <Button appearance="subtle" icon={<PanelLeftContract20Regular />} onClick={onToggleCollapsed} aria-label="Collapse sidebar" />
+              <Button appearance="subtle" icon={<PnxPanelLeftClose20 />} onClick={onToggleCollapsed} aria-label="Collapse sidebar" />
             </Tooltip>
           ))}
         {modeSwitch(false)}
@@ -587,7 +587,7 @@ export function FluentRail({
           {onSearch && (
             <Button
               appearance="subtle"
-              icon={<Search24Regular />}
+              icon={<PnxSearch24 />}
               onClick={onSearch}
               className={mergeClasses(styles.action, styles.actionWithHint)}
               aria-keyshortcuts={KEYS.aria.search}

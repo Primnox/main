@@ -14,8 +14,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { Image20Regular, Flowchart20Regular, FullScreenMaximize20Regular, Organization20Regular } from '@fluentui/react-icons';
-import { GooSpinner, PnxCheck20, PnxCode20, PnxCopy20, PnxDownload20, useThemeMode } from '@primnox/ui';
+import { Flowchart20Regular, FullScreenMaximize20Regular, Organization20Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxCheck20, PnxCode20, PnxCopy20, PnxDownload20, PnxImage20, useThemeMode } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { saveArtifact } from './artifactMeta';
 import { svgToPng } from '../lib/svgImage';
@@ -245,7 +245,7 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
               <Button
                 size="small"
                 appearance="subtle"
-                icon={imageNote === 'Copied as image' ? <PnxCheck20 className="pnx-pop" /> : <Image20Regular />}
+                icon={imageNote === 'Copied as image' ? <PnxCheck20 className="pnx-pop" /> : <PnxImage20 />}
                 aria-label="Copy diagram as image"
                 onClick={copyImage}
               />

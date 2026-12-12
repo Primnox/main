@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
 import { Highlight, Prism, type PrismTheme } from 'prism-react-renderer';
 import { Button, Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { PnxCheck20, PnxChevronDown16, PnxCopy20 } from '@primnox/ui';
-import { ChevronUp16Regular } from '@fluentui/react-icons';
+import { PnxCheck20, PnxChevronDown16, PnxChevronUp16, PnxCopy20 } from '@primnox/ui';
 import { LANGUAGE_ALIASES } from '../lib/prism-languages';
 
 /* Blocks longer than FOLD_AT lines open folded, showing that many lines.
@@ -204,7 +203,7 @@ export function CodeBlock({ language, code }: { language: string; code: string }
       ) : (
         foldable && (
           <div className={styles.unfold}>
-            <Button size="small" appearance="subtle" icon={<ChevronUp16Regular />} onClick={fold}>
+            <Button size="small" appearance="subtle" icon={<PnxChevronUp16 />} onClick={fold}>
               Show less
             </Button>
             {/* A long block's copy button is far above by now. */}

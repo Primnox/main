@@ -18,13 +18,13 @@ import {
   tokens,
   Switch,
 } from '@fluentui/react-components';
-import { CheckmarkCircleFilled, DesktopRegular, DismissCircleFilled, WeatherMoonRegular, WeatherSunnyRegular } from '@fluentui/react-icons';
+import { CheckmarkCircleFilled, DismissCircleFilled } from '@fluentui/react-icons';
 import { DENSITIES, useDensity, type Density } from '../density';
 import { EASY_FONTS, readEasyFont, readEasyReading, setEasyFont, setEasyReading, type EasyFont } from '../easyReading';
 import { NotificationsSection } from '../settings/NotificationsSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
 import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
-import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxChevronDown, PnxChevronRight, PrimnoxMark, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
+import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxChevronDown, PnxChevronRight, PnxDesktop, PnxMoon, PnxSun, PrimnoxMark, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
 import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
 import { AccountTab } from '../settings/AccountTab';
 import { AdvancedTab } from '../settings/AdvancedTab';
@@ -78,9 +78,9 @@ const DENSITY_LABEL: Record<Density, string> = { compact: 'Compact', comfortable
 const DENSITY_GAP: Record<Density, string> = { compact: '3px', comfortable: '6px', spacious: '9px' };
 
 const THEME_OPTIONS: { mode: ThemeMode; label: string; icon: React.ReactElement }[] = [
-  { mode: 'system', label: 'System', icon: <DesktopRegular fontSize={28} /> },
-  { mode: 'light', label: 'Light', icon: <WeatherSunnyRegular fontSize={28} /> },
-  { mode: 'dark', label: 'Dark', icon: <WeatherMoonRegular fontSize={28} /> },
+  { mode: 'system', label: 'System', icon: <PnxDesktop fontSize={28} /> },
+  { mode: 'light', label: 'Light', icon: <PnxSun fontSize={28} /> },
+  { mode: 'dark', label: 'Dark', icon: <PnxMoon fontSize={28} /> },
 ];
 
 const DANGER_COLOR: Record<string, 'success' | 'warning' | 'danger' | 'informative'> = {

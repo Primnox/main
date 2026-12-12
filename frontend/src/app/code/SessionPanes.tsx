@@ -30,8 +30,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxAdd16, PnxCheck16, PnxCopy16, PnxDelete16, PnxDismiss20, PnxDocument16, PnxOpen16, PnxRefresh16, PnxSearch20, PnxSend16, PnxUpload16 } from '@primnox/ui';
-import { BranchFork16Regular, CheckmarkCircle16Filled, ChevronDown12Regular, Circle16Regular, CircleHalfFill16Regular, Mention16Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxAdd16, PnxBranch16, PnxCheck16, PnxChevronDown12, PnxCircle16, PnxCopy16, PnxDelete16, PnxDismiss20, PnxDocument16, PnxOpen16, PnxRefresh16, PnxSearch20, PnxSend16, PnxUpload16 } from '@primnox/ui';
+import { CheckmarkCircle16Filled, CircleHalfFill16Regular, Mention16Regular } from '@fluentui/react-icons';
 import { api, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';
 import { CodeBlock } from '../CodeBlock';
@@ -242,7 +242,7 @@ export function TaskIcon({ status, className }: { status: Task['status']; classN
   const s = useStyles();
   if (status === 'done') return <CheckmarkCircle16Filled className={mergeClasses(s.taskIcon, s.taskDoneIcon, className)} />;
   if (status === 'active') return <CircleHalfFill16Regular className={mergeClasses(s.taskIcon, s.taskActiveIcon, className)} />;
-  return <Circle16Regular className={mergeClasses(s.taskIcon, className)} />;
+  return <PnxCircle16 className={mergeClasses(s.taskIcon, className)} />;
 }
 
 /** `animate`: a list that changes as you watch (the live one), where a
@@ -647,10 +647,10 @@ export function BranchMenu({
             content={`${status.branch ? `On ${status.branch}` : 'Detached HEAD'}${sync ? ` (${sync})` : ''} · ${n ? `${n} uncommitted ${n === 1 ? 'file' : 'files'}` : 'nothing uncommitted'}`}
             relationship="description"
           >
-            <Button appearance="subtle" size="small" icon={<BranchFork16Regular />} className={s.chip}>
+            <Button appearance="subtle" size="small" icon={<PnxBranch16 />} className={s.chip}>
               <span className={s.chipText}>{status.branch ?? 'detached'}</span>
               {n > 0 && <span className={s.dirty}>&nbsp;· {n}</span>}
-              <ChevronDown12Regular />
+              <PnxChevronDown12 />
             </Button>
           </Tooltip>
         </MenuTrigger>

@@ -25,9 +25,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxAdd, PnxChevronLeft, PnxChevronRight, PnxOpen } from '@primnox/ui';
+import { GooSpinner, PnxAdd, PnxCalendar, PnxChevronLeft, PnxChevronRight, PnxLocation, PnxOpen } from '@primnox/ui';
 import { useElementWidth } from '../useWidth';
-import { CalendarLtrRegular, LocationRegular } from '@fluentui/react-icons';
 import { api, type CalendarEvent, type CalendarEventInput, errorText } from '../../lib/crs';
 
 const MAX_CHIPS = 3;
@@ -383,7 +382,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
             </Caption1>
             {e.location && (
               <Caption1 className={styles.itemMeta}>
-                <LocationRegular fontSize={12} /> {e.location}
+                <PnxLocation fontSize={12} /> {e.location}
               </Caption1>
             )}
           </button>
@@ -446,11 +445,11 @@ function EventDialog({
             <DialogContent className={styles.readOnly}>
               <Body1>{describeWhen(event)}{event.all_day ? '' : ` · ${shortDayFmt.format(parseWhen(event.start))}`}</Body1>
               <Caption1 className={styles.itemMeta}>
-                <CalendarLtrRegular fontSize={14} /> Google Calendar · {event.calendar}
+                <PnxCalendar fontSize={14} /> Google Calendar · {event.calendar}
               </Caption1>
               {event.location && (
                 <Caption1 className={styles.itemMeta}>
-                  <LocationRegular fontSize={14} /> {event.location}
+                  <PnxLocation fontSize={14} /> {event.location}
                 </Caption1>
               )}
               {event.notes && <Body1 className={styles.notes}>{event.notes}</Body1>}

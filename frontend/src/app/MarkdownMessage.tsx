@@ -24,8 +24,7 @@ import {
   tokens,
   mergeClasses,
 } from '@fluentui/react-components';
-import { ImageRegular } from '@fluentui/react-icons';
-import { slugForHeading } from '@primnox/ui';
+import { PnxImage, slugForHeading } from '@primnox/ui';
 import { API } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
 import { SourceLink } from './webSources';
@@ -196,7 +195,7 @@ function ReplyImage({ src, alt, className }: { src?: string; alt?: string; class
   }
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: tokens.spacingHorizontalS, margin: `${tokens.spacingVerticalXS} 0` }}>
-      <Button size="small" appearance="outline" icon={<ImageRegular />} onClick={() => setLoad(true)}>
+      <Button size="small" appearance="outline" icon={<PnxImage />} onClick={() => setLoad(true)}>
         Show image{alt ? `: ${alt}` : ''}
       </Button>
       <Caption1>from {host}</Caption1>

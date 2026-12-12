@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
-import { PnxDismiss16 } from '../icons';
-import { Square16Regular, SquareMultiple16Regular, Subtract16Regular } from '@fluentui/react-icons';
+import { PnxDismiss16, PnxMinus16 } from '../icons';
+import { Square16Regular, SquareMultiple16Regular } from '@fluentui/react-icons';
 
 /* Fluent-styled port of the CRT `TitleBar` — same window-chrome logic, new
  * visuals. `decorations: false` in tauri.conf.json means the OS gives us
@@ -150,7 +150,7 @@ export function FluentTitleBar({
             appearance="subtle"
             shape="square"
             className={styles.control}
-            icon={<Subtract16Regular />}
+            icon={<PnxMinus16 />}
             onClick={async () => (await appWindow()).minimize()}
           />
         </Tooltip>

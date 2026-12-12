@@ -15,8 +15,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxAdd20, PnxCode20, PnxDocument20, PnxGlobe20, PnxSearch20 } from '@primnox/ui';
-import { AppsList20Regular, ArrowUp20Regular, BrainCircuit20Regular, Options20Regular, SlideLayout20Regular, Stop20Filled, WindowConsole20Regular, WindowNew20Regular } from '@fluentui/react-icons';
+import { PnxAdd20, PnxArrowUp20, PnxCode20, PnxDocument20, PnxGlobe20, PnxSearch20, PnxTerminal20 } from '@primnox/ui';
+import { AppsList20Regular, BrainCircuit20Regular, Options20Regular, SlideLayout20Regular, Stop20Filled, WindowNew20Regular } from '@fluentui/react-icons';
 import { api } from '../lib/crs';
 import { useElementWidth } from './useWidth';
 
@@ -65,7 +65,7 @@ const TOOL_PROMPTS: { tool: string; label: string; prompt: string; icon: React.R
      Agent Reach covers (integrations/reach.py). */
   { tool: 'fetch_url', label: 'Read a web page', prompt: 'Read this page and summarize it: ', icon: <PnxGlobe20 />, group: 'Find' },
   { tool: 'recall_memory', label: 'Ask what it remembers', prompt: 'What do you remember about ', icon: <BrainCircuit20Regular />, group: 'Find' },
-  { tool: 'run_shell', label: 'Run a shell command', prompt: 'Run a shell command to ', icon: <WindowConsole20Regular />, group: 'Act' },
+  { tool: 'run_shell', label: 'Run a shell command', prompt: 'Run a shell command to ', icon: <PnxTerminal20 />, group: 'Act' },
   { tool: 'control_window', label: 'Work in an open window', prompt: 'In the window I have open, ', icon: <WindowNew20Regular />, group: 'Act' },
 ];
 
@@ -249,7 +249,7 @@ export function ComposerActions({
           <Button
             appearance="primary"
             shape="circular"
-            icon={<ArrowUp20Regular />}
+            icon={<PnxArrowUp20 />}
             className={mergeClasses('pnx-jelly', 'pnx-send', styles.send, large && styles.circleLarge)}
             disabled={!canSend}
             onClick={onSend}

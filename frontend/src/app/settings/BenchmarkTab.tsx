@@ -23,8 +23,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxRefresh } from '@primnox/ui';
-import { PlayRegular, StopRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxPlay, PnxRefresh, PnxStop } from '@primnox/ui';
 import { PnxDocument } from '@primnox/ui';
 import {
   api,
@@ -299,7 +298,7 @@ export function BenchmarkTab() {
           <div className={styles.actions}>
             <Button
               appearance="primary"
-              icon={busy && !running ? <GooSpinner size="extra-tiny" /> : <PlayRegular />}
+              icon={busy && !running ? <GooSpinner size="extra-tiny" /> : <PnxPlay />}
               disabled={!status.available || running || busy}
               onClick={start}
             >
@@ -322,7 +321,7 @@ export function BenchmarkTab() {
                 {live.status === 'running' ? 'Running' : live.status.charAt(0).toUpperCase() + live.status.slice(1)}
               </Badge>
               {running && (
-                <Button size="small" icon={<StopRegular />} disabled={busy || live.status === 'stopping'} onClick={stop}>
+                <Button size="small" icon={<PnxStop />} disabled={busy || live.status === 'stopping'} onClick={stop}>
                   Stop
                 </Button>
               )}

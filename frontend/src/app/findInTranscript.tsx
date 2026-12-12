@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { Button, Caption1, Input, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { PnxChevronDown16, PnxDismiss16, PnxSearch16 } from '@primnox/ui';
-import { ChevronUp16Regular } from '@fluentui/react-icons';
+import { PnxChevronDown16, PnxChevronUp16, PnxDismiss16, PnxSearch16 } from '@primnox/ui';
 import { keyHint } from './shortcuts';
 
 /* Find in the conversation (tracker 1.18): Ctrl+F over the Chat or Code
@@ -292,7 +291,7 @@ export function FindBar({ scroller }: { scroller: RefObject<HTMLElement> }) {
           {label}
         </Caption1>
         <Tooltip content={`Previous (${keyHint(['Shift', 'Enter'])})`} relationship="label">
-          <Button appearance="subtle" size="small" icon={<ChevronUp16Regular />} disabled={count === 0} onClick={() => step(-1)} />
+          <Button appearance="subtle" size="small" icon={<PnxChevronUp16 />} disabled={count === 0} onClick={() => step(-1)} />
         </Tooltip>
         <Tooltip content="Next (Enter)" relationship="label">
           <Button appearance="subtle" size="small" icon={<PnxChevronDown16 />} disabled={count === 0} onClick={() => step(1)} />

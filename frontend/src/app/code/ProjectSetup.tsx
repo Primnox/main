@@ -24,8 +24,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxDelete16, PnxRefresh16 } from '@primnox/ui';
-import { Play16Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxDelete16, PnxPlay16, PnxRefresh16 } from '@primnox/ui';
 import {
   api,
   type CodeAgent,
@@ -389,7 +388,7 @@ function SchedulesTab({ sessionId, initialPrompt }: { sessionId: string; initial
                 </Caption1>
               </div>
               <Tooltip content="Run now" relationship="label">
-                <Button appearance="subtle" size="small" icon={<Play16Regular />} onClick={() => act(api.updateCodeSchedule(t.id, { run_now: true }))} />
+                <Button appearance="subtle" size="small" icon={<PnxPlay16 />} onClick={() => act(api.updateCodeSchedule(t.id, { run_now: true }))} />
               </Tooltip>
               <Tooltip content="Delete" relationship="label">
                 <Button appearance="subtle" size="small" icon={<PnxDelete16 />} onClick={() => act(api.deleteCodeSchedule(t.id))} />

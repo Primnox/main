@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Text, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { TextBulletListRegular, WandRegular, DocumentSearchRegular } from '@fluentui/react-icons';
-import { PnxLightbulb, PnxMemory, PnxSearch } from '@primnox/ui';
+import { TextBulletListRegular, DocumentSearchRegular } from '@fluentui/react-icons';
+import { PnxLightbulb, PnxMemory, PnxSearch, PnxWand } from '@primnox/ui';
 
 export interface SlashCommand {
   id: string;
@@ -16,7 +16,7 @@ export interface SlashCommand {
 export const SLASH_COMMANDS: SlashCommand[] = [
   { id: 'explain', label: 'Explain', description: 'Explain this in detail', icon: <PnxLightbulb fontSize={18} />, template: 'Explain this in detail: ' },
   { id: 'summarize', label: 'Summarize', description: 'Make a concise summary', icon: <TextBulletListRegular fontSize={18} />, template: 'Summarize: ' },
-  { id: 'improve', label: 'Improve', description: 'Rewrite and improve', icon: <WandRegular fontSize={18} />, template: 'Rewrite and improve: ' },
+  { id: 'improve', label: 'Improve', description: 'Rewrite and improve', icon: <PnxWand fontSize={18} />, template: 'Rewrite and improve: ' },
   { id: 'find', label: 'Find', description: 'Search my files and chats', icon: <PnxSearch fontSize={18} /> },
   { id: 'research', label: 'Research', description: 'A thorough report with sources', icon: <DocumentSearchRegular fontSize={18} />, template: 'Research thoroughly and give me a report with sources on: ' },
   { id: 'remember', label: 'Remember', description: 'Save to memory', icon: <PnxMemory fontSize={18} />, template: 'Remember this: ' },

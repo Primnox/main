@@ -10,8 +10,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { FlashRegular } from '@fluentui/react-icons';
-import { PnxChat, PnxDocument, PnxFolder, PnxMemory, PnxSearch, PnxSettings } from '@primnox/ui';
+import { PnxChat, PnxDocument, PnxFlash, PnxFolder, PnxMemory, PnxSearch, PnxSettings } from '@primnox/ui';
 import { fileKindLabel, GooSpinner } from '@primnox/ui';
 import { api, type AssetRow, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
@@ -317,7 +316,7 @@ export function GlobalSearch({
           .slice(0, PER_GROUP)
           .map((c) => ({
             key: `cmd:${c.id}`,
-            icon: <FlashRegular fontSize={16} />,
+            icon: <PnxFlash fontSize={16} />,
             text: c.label,
             meta: 'Command',
             run: () => {

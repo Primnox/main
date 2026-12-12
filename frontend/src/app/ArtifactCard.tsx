@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Button, Caption1, Body1Strong, Tooltip, makeStyles, mergeClasses, shorthands, tokens } from '@fluentui/react-components';
-import { PnxDownload } from '@primnox/ui';
-import { ArrowRightRegular } from '@fluentui/react-icons';
+import { PnxArrowRight, PnxDownload } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { ArtifactThumb, useFlavor } from './ArtifactThumb';
 import { morph } from '../lib/morph';
@@ -113,7 +112,7 @@ export function ArtifactCard({
         </Caption1>
       </span>
       <span className={mergeClasses('pnx-artifact-go', styles.go)} aria-hidden="true">
-        <ArrowRightRegular />
+        <PnxArrowRight />
       </span>
     </button>
     <Tooltip content="Download" relationship="label">

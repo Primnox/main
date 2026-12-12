@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, makeStyles, mergeClasses, shorthands, tokens, Tooltip } from '@fluentui/react-components';
-import { PnxGlobe16 } from '@primnox/ui';
-import { ChevronRight12Regular, Dismiss12Regular, RecordStop16Regular } from '@fluentui/react-icons';
+import { PnxChevronRight12, PnxDismiss12, PnxGlobe16 } from '@primnox/ui';
+import { RecordStop16Regular } from '@fluentui/react-icons';
 import { api, type BackgroundJob } from '../../lib/crs';
 import { fmtElapsed } from './nowDoing';
 
@@ -172,7 +172,7 @@ export function BackgroundBar({
                 title={j.command}
               >
                 <span className={mergeClasses(s.chevron, isOpen && s.chevronOpen)}>
-                  <ChevronRight12Regular />
+                  <PnxChevronRight12 />
                 </span>
                 <span className={mergeClasses(s.dot, j.running && s.dotLive, failed && s.dotFailed)} aria-hidden="true" />
                 <span className={mergeClasses(s.label, !j.description && s.cmd)}>{j.description || j.command}</span>
@@ -189,7 +189,7 @@ export function BackgroundBar({
                 </Button>
               ) : (
                 <Tooltip content="Remove from the list" relationship="label">
-                  <Button size="small" appearance="subtle" icon={<Dismiss12Regular />} onClick={() => act(j)} />
+                  <Button size="small" appearance="subtle" icon={<PnxDismiss12 />} onClick={() => act(j)} />
                 </Tooltip>
               )}
             </div>

@@ -23,8 +23,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { RenameRegular } from '@fluentui/react-icons';
-import { PnxAdd, PnxChat, PnxDelete, PnxFolder, PnxMore } from '@primnox/ui';
+import { PnxAdd, PnxChat, PnxDelete, PnxFolder, PnxMore, PnxRename } from '@primnox/ui';
 import type { ChatApi } from '../data/useChat';
 import { NameDialog } from '../NameDialog';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
@@ -174,7 +173,7 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
                           this a menu choice would also toggle the card. */}
                       <MenuPopover onClick={(e) => e.stopPropagation()}>
                         <MenuList>
-                          <MenuItem icon={<RenameRegular />} onClick={() => setRenaming({ id: f.id, name: f.name })}>
+                          <MenuItem icon={<PnxRename />} onClick={() => setRenaming({ id: f.id, name: f.name })}>
                             Rename
                           </MenuItem>
                           <MenuItem icon={<PnxDelete />} onClick={() => setDeleting({ id: f.id, name: f.name })}>

@@ -23,8 +23,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxGlobe } from '@primnox/ui';
-import { ChatMultipleRegular, LockClosedRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxGlobe, PnxLock } from '@primnox/ui';
+import { ChatMultipleRegular } from '@fluentui/react-icons';
 import { api, type Integration } from '../../lib/crs';
 import { StatusDot, useSettingsStyles } from './shared';
 
@@ -365,7 +365,7 @@ function ConnectDialog({
                 </Field>
               ))}
               <span className={styles.privacy}>
-                <LockClosedRegular fontSize={16} />
+                <PnxLock fontSize={16} />
                 <Caption1>
                   Stored in this device's keyring after {integration.name} accepts it. Primnox can only read — never send,
                   post or change anything.

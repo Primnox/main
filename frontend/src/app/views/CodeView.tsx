@@ -34,8 +34,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxChevronDown16, PnxChevronRight16, PnxCopy16, PnxDelete16, PnxDocument16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMore16, PnxOpen16, PnxPin16, PnxRefresh16, PnxSearch16, PnxShield16, PnxUndo16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
-import { Archive16Regular, CheckmarkCircle16Filled, DataUsage16Regular, DocumentSearch16Regular, DismissCircle16Filled, DocumentEdit16Regular, Pin12Filled, PinOff16Regular, Rename16Regular, ShieldKeyhole20Regular, TaskListSquareLtr16Regular, ArrowSplit16Regular, ArrowMinimize16Regular, PeopleTeam16Regular, WindowConsole20Regular, ArrowDownRegular, ChevronRight12Regular } from '@fluentui/react-icons';
+import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCopy16, PnxDelete16, PnxDocument16, PnxDocumentEdit16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMore16, PnxOpen16, PnxPin16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
+import { CheckmarkCircle16Filled, DataUsage16Regular, DocumentSearch16Regular, DismissCircle16Filled, Pin12Filled, PinOff16Regular, ShieldKeyhole20Regular, ArrowSplit16Regular, ArrowMinimize16Regular, PeopleTeam16Regular } from '@fluentui/react-icons';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
 import { api, type CodeEffort, type CodeMode, type CodeSearchHit, type CodeSessionRow } from '../../lib/crs';
@@ -784,7 +784,7 @@ export function CodeView({
                   title={g.folder ?? undefined}
                   onClick={() => toggleFold(g.key)}
                 >
-                  <ChevronRight12Regular className={mergeClasses(styles.groupChevron, !isFolded && styles.groupChevronOpen)} />
+                  <PnxChevronRight12 className={mergeClasses(styles.groupChevron, !isFolded && styles.groupChevronOpen)} />
                   {g.folder ? <PnxFolder16 className={styles.groupIcon} /> : <Pin12Filled className={styles.groupIcon} />}
                   <Caption1Strong className={styles.groupName}>{g.folder ? baseName(g.folder) : 'Pinned'}</Caption1Strong>
                   {isFolded && live ? <span className={mergeClasses('pnx-live-dot', styles.act_working)} aria-label="A session here is working" /> : null}
@@ -815,7 +815,7 @@ export function CodeView({
               <span className={styles.rowTitleLine}>
                 {s.pinned_at ? <Pin12Filled className={styles.pin} aria-label="Pinned" /> : null}
                 <Body1 className={styles.rowTitle}>{titleOf(s)}</Body1>
-                {s.mode === 'plan' && <TaskListSquareLtr16Regular className={styles.pin} aria-label="Plan mode" />}
+                {s.mode === 'plan' && <PnxTaskList16 className={styles.pin} aria-label="Plan mode" />}
               </span>
               {s.activity && !(s.id === activeId && !showStart) ? (
                 <Caption1 className={mergeClasses(styles.rowMeta, styles.rowActivity, styles[`act_${s.activity}`])}>
@@ -840,7 +840,7 @@ export function CodeView({
               </MenuTrigger>
               <MenuPopover>
                 <MenuList>
-                  <MenuItem icon={<Rename16Regular />} onClick={() => setRenaming(s)}>
+                  <MenuItem icon={<PnxRename16 />} onClick={() => setRenaming(s)}>
                     Rename
                   </MenuItem>
                   <MenuItem
@@ -857,7 +857,7 @@ export function CodeView({
                   </MenuItem>
                   {/* An archived session comes back from Settings, with the archived chats. */}
                   <MenuItem
-                    icon={<Archive16Regular />}
+                    icon={<PnxArchive16 />}
                     onClick={() => {
                       /* Archiving the open session moves to the next one
                          rather than leaving an empty screen. */
@@ -1647,7 +1647,7 @@ function Session({
                 appearance="subtle"
                 size="small"
                 checked={termOpen}
-                icon={<WindowConsole20Regular style={{ width: 16, height: 16 }} />}
+                icon={<PnxTerminal20 style={{ width: 16, height: 16 }} />}
                 onClick={() => setTermOpen((o) => !o)}
               />
             </Tooltip>
@@ -1656,7 +1656,7 @@ function Session({
                 appearance="subtle"
                 size="small"
                 checked={tasksOpen}
-                icon={<TaskListSquareLtr16Regular />}
+                icon={<PnxTaskList16 />}
                 onClick={() => showTasks(!tasksOpen)}
               >
                 {tasks ? `${tasks.tasks.filter((t) => t.status === 'done').length}/${tasks.tasks.length}` : null}
@@ -1926,7 +1926,7 @@ function Session({
             {planReady && !running && (
               <div className={mergeClasses(styles.card, 'pnx-reply-in')} role="group" aria-label="Plan ready">
                 <div className={styles.cardHead}>
-                  <TaskListSquareLtr16Regular />
+                  <PnxTaskList16 />
                   <Body1Strong>Build this plan?</Body1Strong>
                 </div>
                 <Caption1 className={styles.emptyLead}>Plan mode is on, so nothing has changed yet. Pick how edits should go, or keep refining the plan.</Caption1>
@@ -1951,7 +1951,7 @@ function Session({
           )}
           {awayFromEnd && (
             <Tooltip content="Jump to the latest" relationship="label">
-              <Button shape="circular" icon={<ArrowDownRegular />} className={mergeClasses('pnx-jump', styles.jump)} onClick={jumpToEnd} />
+              <Button shape="circular" icon={<PnxArrowDown />} className={mergeClasses('pnx-jump', styles.jump)} onClick={jumpToEnd} />
             </Tooltip>
           )}
         </div>
@@ -2075,7 +2075,7 @@ function ExploredRow({ summary, count, children }: { summary: string; count: num
         <Body1Strong>Explored</Body1Strong>
         <Caption1 className={styles.exploredText}>{summary}</Caption1>
         <Caption1 className={styles.exploredCount}>{count} steps</Caption1>
-        <ChevronRight12Regular className={mergeClasses(styles.groupChevron, open && styles.groupChevronOpen)} />
+        <PnxChevronRight12 className={mergeClasses(styles.groupChevron, open && styles.groupChevronOpen)} />
       </button>
       {open && <div className={mergeClasses(styles.exploredBody, 'pnx-flow')}>{children}</div>}
     </div>
@@ -2339,7 +2339,7 @@ function ChangesCard({
   return (
     <section className={mergeClasses(styles.changed, fresh && 'pnx-pop')} aria-label="Changes in this request">
       <div className={styles.changedHead}>
-        <DocumentEdit16Regular />
+        <PnxDocumentEdit16 />
         <span className={styles.changedTitle}>
           <Body1Strong>
             {files.length} file{files.length === 1 ? '' : 's'} changed
@@ -2502,14 +2502,14 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
     case 'code_search':
       return { verb: 'Search', target: `${a.pattern ?? ''}${a.path && a.path !== '.' ? `  in ${a.path}` : ''}`, icon: <PnxSearch16 /> };
     case 'code_edit':
-      return { verb: 'Edit', target: a.path ?? '', icon: <DocumentEdit16Regular /> };
+      return { verb: 'Edit', target: a.path ?? '', icon: <PnxDocumentEdit16 /> };
     case 'code_write':
-      return { verb: 'Write', target: a.path ?? '', icon: <DocumentEdit16Regular /> };
+      return { verb: 'Write', target: a.path ?? '', icon: <PnxDocumentEdit16 /> };
     case 'code_run':
       return {
         verb: a.description ? '' : 'Run',
         target: String(a.description ?? '').trim().replace(/\.$/, '') || a.command || '',
-        icon: <WindowConsole20Regular style={{ width: 16, height: 16 }} />,
+        icon: <PnxTerminal20 style={{ width: 16, height: 16 }} />,
       };
     case 'code_agent': {
       const tasks: string[] = Array.isArray(a.tasks) ? a.tasks.map(String) : a.tasks ? [String(a.tasks)] : [];
@@ -2523,9 +2523,9 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
       // The summary beside it already says "failed (exit 1) · npm run lint".
       return { verb: 'Check the project', target: '', icon: <PnxShield16 /> };
     case 'code_output':
-      return { verb: 'Check on', target: String(a.id ?? ''), icon: <WindowConsole20Regular style={{ width: 16, height: 16 }} /> };
+      return { verb: 'Check on', target: String(a.id ?? ''), icon: <PnxTerminal20 style={{ width: 16, height: 16 }} /> };
     case 'code_stop':
-      return { verb: 'Stop', target: String(a.id ?? ''), icon: <WindowConsole20Regular style={{ width: 16, height: 16 }} /> };
+      return { verb: 'Stop', target: String(a.id ?? ''), icon: <PnxTerminal20 style={{ width: 16, height: 16 }} /> };
     case 'code_browser':
       return { verb: 'Open in browser', target: String(a.url ?? '').replace(/^https?:\/\//, ''), icon: <PnxGlobe16 /> };
     default: {

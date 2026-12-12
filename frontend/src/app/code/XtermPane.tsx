@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { keyHint } from '../shortcuts';
 import { Body1Strong, Button, Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { PnxAdd16, PnxDismiss20, PnxRefresh16, PnxSend16 } from '@primnox/ui';
-import { Dismiss12Regular } from '@fluentui/react-icons';
+import { PnxAdd16, PnxDismiss12, PnxDismiss20, PnxRefresh16, PnxSend16 } from '@primnox/ui';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
@@ -365,7 +364,7 @@ export function TerminalTabs(props: {
               </button>
               <Tooltip content={`Close terminal ${n} (stops what runs in it)`} relationship="label">
                 <button type="button" tabIndex={-1} className={s.tabClose} onClick={() => close(n)}>
-                  <Dismiss12Regular />
+                  <PnxDismiss12 />
                 </button>
               </Tooltip>
             </div>

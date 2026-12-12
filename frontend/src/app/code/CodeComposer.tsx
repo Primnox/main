@@ -14,8 +14,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxDocument16 } from '@primnox/ui';
-import { Attach20Regular, NotepadEdit16Regular, Brain16Regular, ChevronDown12Regular, Dismiss12Regular, DocumentEdit16Regular, ArrowUp20Regular, ShieldKeyhole16Regular, Stop20Filled, TaskListSquareLtr16Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxArrowUp20, PnxAttach20, PnxChevronDown12, PnxDismiss12, PnxDocument16, PnxDocumentEdit16, PnxTaskList16 } from '@primnox/ui';
+import { NotepadEdit16Regular, Brain16Regular, ShieldKeyhole16Regular, Stop20Filled } from '@fluentui/react-icons';
 import { api, type CodeEffort, type CodeMode } from '../../lib/crs';
 import { expandCommand } from './customCommands';
 import { codeError } from './errors';
@@ -38,14 +38,14 @@ export const MODES: { value: CodeMode; label: string; short: string; hint: strin
     label: 'Edit automatically',
     short: 'Auto edits',
     hint: 'Edits apply straight away. Commands still ask.',
-    icon: <DocumentEdit16Regular />,
+    icon: <PnxDocumentEdit16 />,
   },
   {
     value: 'plan',
     label: 'Plan mode',
     short: 'Plan',
     hint: 'Read only. Primnox looks around and proposes a plan for you to approve before anything changes.',
-    icon: <TaskListSquareLtr16Regular />,
+    icon: <PnxTaskList16 />,
   },
 ];
 
@@ -231,7 +231,7 @@ export function ModePicker({ mode, onChange, disabled }: { mode: CodeMode; onCha
             className={mergeClasses(s.mode, mode === 'plan' && s.modePlan, mode === 'edits' && s.modeEdits)}
             aria-label={`Mode: ${current.label}`}
           >
-            {current.short} <ChevronDown12Regular />
+            {current.short} <PnxChevronDown12 />
           </Button>
         </Tooltip>
       </MenuTrigger>
@@ -684,7 +684,7 @@ export function CodeComposer({
               <span key={a.localId} className={mergeClasses(s.chip, a.status === 'failed' && s.chipBad)} title={a.name}>
                 {a.status === 'uploading' ? <GooSpinner size="extra-tiny" /> : <PnxDocument16 />}
                 <span className={s.chipName}>{a.name}</span>
-                <Button size="small" appearance="transparent" icon={<Dismiss12Regular />} aria-label={`Remove ${a.name}`} onClick={() => remove(a)} />
+                <Button size="small" appearance="transparent" icon={<PnxDismiss12 />} aria-label={`Remove ${a.name}`} onClick={() => remove(a)} />
               </span>
             ))}
           </div>
@@ -730,7 +730,7 @@ export function CodeComposer({
             }}
           />
           <Tooltip content="Attach files or images" relationship="label">
-            <Button appearance="subtle" size="small" icon={<Attach20Regular />} onClick={() => fileInput.current?.click()} />
+            <Button appearance="subtle" size="small" icon={<PnxAttach20 />} onClick={() => fileInput.current?.click()} />
           </Tooltip>
           {leading}
           <ModePicker mode={mode} onChange={onMode} />
@@ -746,7 +746,7 @@ export function CodeComposer({
               appearance="primary"
               shape="circular"
               className="pnx-jelly pnx-send"
-              icon={busy ? <GooSpinner size="tiny" /> : <ArrowUp20Regular />}
+              icon={busy ? <GooSpinner size="tiny" /> : <PnxArrowUp20 />}
               disabled={busy || (!value.trim() && !attachments.length) || uploading}
               onClick={() => void submit()}
             />

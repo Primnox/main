@@ -22,8 +22,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxFolder16, PnxHistory20 } from '@primnox/ui';
-import { ChevronDown12Regular, FolderAdd16Regular, FolderOpen16Regular, TaskListSquareLtr16Regular, BranchFork16Regular } from '@fluentui/react-icons';
+import { PnxBranch16, PnxChevronDown12, PnxFolder16, PnxFolderOpen16, PnxHistory20, PnxTaskList16 } from '@primnox/ui';
+import { FolderAdd16Regular } from '@fluentui/react-icons';
 import { api, type CodeMode, type CodeProject } from '../../lib/crs';
 import { codeError } from './errors';
 import { ModelPicker } from '../ModelPicker';
@@ -207,7 +207,7 @@ export function StartScreen({
           disabled={busy !== null}
         >
           <span className={s.projectText}>{folder ? baseName(folder) : 'Choose a project'}</span>
-          <ChevronDown12Regular />
+          <PnxChevronDown12 />
         </Button>
       </MenuTrigger>
       <MenuPopover>
@@ -226,7 +226,7 @@ export function StartScreen({
               <MenuDivider />
             </>
           )}
-          <MenuItem icon={<FolderOpen16Regular />} onClick={() => void pick()}>
+          <MenuItem icon={<PnxFolderOpen16 />} onClick={() => void pick()}>
             Choose a folder…
           </MenuItem>
           <MenuItem icon={<FolderAdd16Regular />} onClick={() => setPasting(true)}>
@@ -324,7 +324,7 @@ export function StartScreen({
                       <ToggleButton
                         size="small"
                         appearance="subtle"
-                        icon={<BranchFork16Regular />}
+                        icon={<PnxBranch16 />}
                         checked={worktree}
                         onClick={() => setWorktree((w) => !w)}
                       >
@@ -369,9 +369,9 @@ export function StartScreen({
             </div>
           ) : (
             <div className={s.emptyProjects}>
-              <TaskListSquareLtr16Regular />
+              <PnxTaskList16 />
               <Body1 style={{ flex: 1 }}>Projects you work in show up here.</Body1>
-              <Button size="small" icon={<FolderOpen16Regular />} onClick={() => void pick()} disabled={busy !== null}>
+              <Button size="small" icon={<PnxFolderOpen16 />} onClick={() => void pick()} disabled={busy !== null}>
                 Choose a folder…
               </Button>
             </div>

@@ -8,8 +8,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxCheck } from '@primnox/ui';
-import { SubtractRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxCheck, PnxMinus } from '@primnox/ui';
 import { api, type Capability } from '../../lib/crs';
 import { Section, useSettingsStyles } from './shared';
 
@@ -17,7 +16,7 @@ function Tri({ value }: { value: 'native' | 'emulated' | 'none' | boolean }) {
   const s = useSettingsStyles();
   if (value === 'native' || value === true) return <PnxCheck className={s.ok} aria-label="yes" />;
   if (value === 'emulated') return <Caption1 className={s.sub}>emulated</Caption1>;
-  return <SubtractRegular className={s.sub} aria-label="no" />;
+  return <PnxMinus className={s.sub} aria-label="no" />;
 }
 
 const fmtWindow = (n: number) =>

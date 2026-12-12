@@ -24,8 +24,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { CursorClickRegular, CopyAddRegular, BugRegular, CommentRegular, PrintRegular, ReadingModeMobileRegular, TextCollapseRegular, TextExpandRegular, TextGrammarWandRegular, WandRegular, ArrowSwapRegular, EmojiRegular, TextBulletListSquareSearchRegular, CodeTextEditRegular, AppsListRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular, WrenchRegular } from '@fluentui/react-icons';
-import { PnxCheck, PnxChevronDown, PnxCopy, PnxDismiss, PnxDownload, PnxEdit, PnxGlobe, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxUndo } from '@primnox/ui';
+import { CopyAddRegular, BugRegular, CommentRegular, PrintRegular, ReadingModeMobileRegular, TextCollapseRegular, TextExpandRegular, TextGrammarWandRegular, ArrowSwapRegular, EmojiRegular, TextBulletListSquareSearchRegular, CodeTextEditRegular, AppsListRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular, WrenchRegular } from '@fluentui/react-icons';
+import { PnxCheck, PnxChevronDown, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxGlobe, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxUndo, PnxWand } from '@primnox/ui';
 import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
@@ -566,7 +566,7 @@ export function ArtifactPanel({
               <Menu positioning="below-end">
                 <MenuTrigger disableButtonEnhancement>
                   <Tooltip content="Quick edits" relationship="label">
-                    <Button appearance="subtle" size="small" icon={<WandRegular />} aria-label="Quick edits" />
+                    <Button appearance="subtle" size="small" icon={<PnxWand />} aria-label="Quick edits" />
                   </Tooltip>
                 </MenuTrigger>
                 <MenuPopover>
@@ -727,7 +727,7 @@ export function ArtifactPanel({
             <ToggleButton
               appearance="subtle"
               size="small"
-              icon={<CursorClickRegular />}
+              icon={<PnxCursor />}
               checked={pointing}
               onClick={() => { setTarget(null); setPointing((p) => !p); }}
               aria-label="Point and ask"

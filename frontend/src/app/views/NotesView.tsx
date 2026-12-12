@@ -13,8 +13,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxAdd, PnxCode, PnxEdit, SkeletonRows } from '@primnox/ui';
-import { ArrowLeftRegular } from '@fluentui/react-icons';
+import { PnxAdd, PnxArrowLeft, PnxCode, PnxEdit, SkeletonRows } from '@primnox/ui';
 import { PnxDocument } from '@primnox/ui';
 import { api, type WorkspaceRow, errorText } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
@@ -268,7 +267,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
         {narrow && !onList && (
           <Button
             appearance="subtle"
-            icon={<ArrowLeftRegular />}
+            icon={<PnxArrowLeft />}
             className={styles.back}
             onClick={() => {
               setDraft(null);

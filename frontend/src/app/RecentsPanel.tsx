@@ -24,8 +24,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { Archive20Regular, ArchiveRegular, FolderAdd20Regular, FolderArrowRightRegular, MultiselectLtrRegular, PinFilled, PinOffRegular, RenameRegular } from '@fluentui/react-icons';
-import { PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxMore, PnxPin, PnxRefresh, RailListSkeleton } from '@primnox/ui';
+import { FolderAdd20Regular, FolderArrowRightRegular, MultiselectLtrRegular, PinFilled, PinOffRegular } from '@fluentui/react-icons';
+import { PnxArchive, PnxArchive20, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxMore, PnxPin, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { RANGE_LABEL, readRecentsRange, withinRange, writeRecentsRange, type RecentsRange } from './recentsRange';
 import type { ChatApi } from './data/useChat';
@@ -313,7 +313,7 @@ export function RecentsPanel({
               <MenuItem icon={<FolderAdd20Regular />} onClick={() => setCreatingFolder(true)}>
                 New project
               </MenuItem>
-              <MenuItem icon={<Archive20Regular />} onClick={() => setArchivedOpen(true)}>
+              <MenuItem icon={<PnxArchive20 />} onClick={() => setArchivedOpen(true)}>
                 Archived chats
               </MenuItem>
               <MenuItem icon={<MultiselectLtrRegular />} disabled={filtered.length === 0} onClick={() => setSelected(new Set())}>
@@ -597,7 +597,7 @@ function RowMenu({
           which would open the chat as a side effect of choosing "Rename". */}
       <MenuPopover onClick={(e) => e.stopPropagation()}>
         <MenuList>
-          <MenuItem icon={<RenameRegular />} onClick={() => actions.onRename(c)}>
+          <MenuItem icon={<PnxRename />} onClick={() => actions.onRename(c)}>
             Rename
           </MenuItem>
           <MenuItem icon={c.pinned_at ? <PinOffRegular /> : <PnxPin />} onClick={() => actions.onPin(c)}>
@@ -626,7 +626,7 @@ function RowMenu({
               </MenuPopover>
             </Menu>
           )}
-          <MenuItem icon={<ArchiveRegular />} onClick={() => actions.onArchive(c)}>
+          <MenuItem icon={<PnxArchive />} onClick={() => actions.onArchive(c)}>
             Archive
           </MenuItem>
           <MenuDivider />

@@ -20,9 +20,9 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxCheck16, PnxChevronDown16, PnxChevronRight16, PnxCode16, PnxCopy16, PnxDismiss20, PnxRefresh16, PnxShield16, PnxUndo16 } from '@primnox/ui';
+import { GooSpinner, PnxBranch16, PnxCheck12, PnxCheck16, PnxChevronDown16, PnxChevronRight16, PnxCode16, PnxCopy16, PnxDismiss20, PnxDocumentEdit16, PnxFolderOpen16, PnxRefresh16, PnxShield16, PnxUndo16 } from '@primnox/ui';
 import { CheckDialog } from './CheckDialog';
-import { BranchFork16Regular, Checkmark12Regular, DocumentEdit16Regular, FolderOpen16Regular, Comment16Regular } from '@fluentui/react-icons';
+import { Comment16Regular } from '@fluentui/react-icons';
 import { ApiError, api, type CodeFileDiff, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';
 import type { CodeTurn } from './codeFold';
@@ -296,7 +296,7 @@ export function DiffView({
                   <span className={s.hunkActions}>
                     {hunks.kept.has(hunkOf[i]) ? (
                       <span className={mergeClasses('pnx-pop', s.keptMark)}>
-                        <Checkmark12Regular /> Kept
+                        <PnxCheck12 /> Kept
                       </span>
                     ) : (
                       <>
@@ -304,7 +304,7 @@ export function DiffView({
                           size="small"
                           appearance="subtle"
                           className={s.hunkButton}
-                          icon={<Checkmark12Regular />}
+                          icon={<PnxCheck12 />}
                           disabled={hunks.busy !== null}
                           onClick={() => hunks.onKeep(hunkOf[i])}
                           aria-label={`Keep change ${hunkOf[i] + 1}`}
@@ -428,7 +428,7 @@ export function GitChip({ status, onOpen }: { status: CodeGitStatus | null; onOp
   }`;
   return (
     <Tooltip content={tip} relationship="description">
-      <Button appearance="subtle" size="small" icon={<BranchFork16Regular />} className={s.chip} onClick={onOpen}>
+      <Button appearance="subtle" size="small" icon={<PnxBranch16 />} className={s.chip} onClick={onOpen}>
         <span className={s.chipText}>{status.branch ?? 'detached'}</span>
         {n > 0 && <span className={s.dirty}>&nbsp;· {n}</span>}
       </Button>
@@ -676,7 +676,7 @@ export function ChangesDrawer({
           <>
             <div className={s.gitHead}>
               <Caption1 className={s.lead}>
-                <BranchFork16Regular style={{ verticalAlign: 'middle' }} /> {git.branch ?? 'Detached HEAD'}
+                <PnxBranch16 style={{ verticalAlign: 'middle' }} /> {git.branch ?? 'Detached HEAD'}
                 {git.ahead ? ` · ${git.ahead} ahead` : ''}
                 {git.behind ? ` · ${git.behind} behind` : ''}
               </Caption1>
@@ -729,7 +729,7 @@ export function ChangesButton({
       <Button
         appearance="subtle"
         size="small"
-        icon={<DocumentEdit16Regular />}
+        icon={<PnxDocumentEdit16 />}
         className={s.noShrink}
         onClick={onOpen}
         aria-label={count ? `Changes: ${files}, ${added} lines added, ${removed} removed` : 'Changes'}
@@ -781,7 +781,7 @@ export function FolderMenu({
         <MenuTrigger disableButtonEnhancement>{children}</MenuTrigger>
         <MenuPopover>
           <MenuList>
-            <MenuItem icon={<FolderOpen16Regular />} onClick={() => void open('explorer')}>
+            <MenuItem icon={<PnxFolderOpen16 />} onClick={() => void open('explorer')}>
               Open in File Explorer
             </MenuItem>
             {vscode && (

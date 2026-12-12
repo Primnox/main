@@ -13,8 +13,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { QueuedLoader, ThinkLoader, ToolOrbit } from './FluidLoaders';
-import { CursorClickRegular, DesktopRegular, HandRightRegular, TaskListSquareLtrRegular, ArrowSortDownLinesRegular, TextTRegular, WrenchRegular, BookmarkRegular, BookRegular, PaintBrushRegular, SlideTextRegular, InfoRegular } from '@fluentui/react-icons';
-import { PnxCheck, PnxCode, PnxDocument, PnxEye, PnxFolder, PnxGlobe, PnxHistory, PnxKeyboard, PnxLightbulb, PnxOpen, PnxRefreshBack, PnxSearch, PnxWarning } from '../icons';
+import { HandRightRegular, ArrowSortDownLinesRegular, TextTRegular, WrenchRegular, BookRegular, PaintBrushRegular, SlideTextRegular } from '@fluentui/react-icons';
+import { PnxBookmark, PnxCheck, PnxCode, PnxCursor, PnxDesktop, PnxDocument, PnxEye, PnxFolder, PnxGlobe, PnxHistory, PnxInfo, PnxKeyboard, PnxLightbulb, PnxOpen, PnxRefreshBack, PnxSearch, PnxTaskList, PnxWarning } from '../icons';
 import { SHOWN_ELSEWHERE, toolWords, type ToolIcon } from './toolWords';
 import type { ComputerAction, ComputerSession, Execution, ToolCall } from '../types';
 
@@ -130,7 +130,7 @@ export function PlanNote({ plan }: { plan: string }) {
   return (
     <div className={mergeClasses(styles.card, styles.pad)}>
       <div className={styles.rowStart}>
-        <TaskListSquareLtrRegular className={styles.muted} />
+        <PnxTaskList className={styles.muted} />
         <div className={styles.grow}>
           <Caption1 className={styles.muted}>Plan</Caption1>
           <Body1 block className={styles.prewrap}>
@@ -149,14 +149,14 @@ const TOOL_ICONS: Record<ToolIcon, React.ReactElement> = {
   search: <PnxSearch />,
   folder: <PnxFolder />,
   code: <PnxCode />,
-  memory: <BookmarkRegular />,
+  memory: <PnxBookmark />,
   history: <PnxHistory />,
   skill: <BookRegular />,
   app: <PnxOpen />,
   draw: <PaintBrushRegular />,
   slide: <SlideTextRegular />,
   workspace: <PnxDocument />,
-  info: <InfoRegular />,
+  info: <PnxInfo />,
   tool: <WrenchRegular />,
 };
 
@@ -236,8 +236,8 @@ export function ExecutionRun({
 
 const ACTION_ICONS: Record<ComputerAction['kind'], React.ReactElement> = {
   read: <PnxEye />,
-  capture: <DesktopRegular />,
-  click: <CursorClickRegular />,
+  capture: <PnxDesktop />,
+  click: <PnxCursor />,
   type: <TextTRegular />,
   scroll: <ArrowSortDownLinesRegular />,
   keys: <PnxKeyboard />,
@@ -307,7 +307,7 @@ export function ComputerTimeline({
       className={mergeClasses(styles.card, live && styles.cardLive)}
     >
       <AccordionItem value="session">
-        <AccordionHeader icon={<DesktopRegular />}>
+        <AccordionHeader icon={<PnxDesktop />}>
           <div className={mergeClasses(styles.row, styles.grow)}>
             <Caption1 className={styles.truncate}>
               {live ? 'Controlling' : 'Controlled'} {session.label}
@@ -335,7 +335,7 @@ export function ComputerTimeline({
             <ul className={styles.actions}>
               {session.actions.map((a) => (
                 <li key={a.id} className={styles.action}>
-                  <span className={styles.actionIcon}>{ACTION_ICONS[a.kind] ?? <CursorClickRegular />}</span>
+                  <span className={styles.actionIcon}>{ACTION_ICONS[a.kind] ?? <PnxCursor />}</span>
                   <div className={styles.grow}>
                     <Caption1 block>{a.description}</Caption1>
                     {a.status === 'failed' && a.detail && (

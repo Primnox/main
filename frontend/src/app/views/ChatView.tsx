@@ -28,8 +28,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { TextDescriptionRegular, ThumbLikeRegular, ThumbLikeFilled, ThumbDislikeRegular, ThumbDislikeFilled, ArrowDownRegular, TextQuoteRegular, DocumentSearchRegular, RecordRegular, Speaker2Regular } from '@fluentui/react-icons';
-import { PnxCheck, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxEdit, PnxRefresh, PnxWarning } from '@primnox/ui';
+import { TextDescriptionRegular, ThumbLikeRegular, ThumbLikeFilled, ThumbDislikeRegular, ThumbDislikeFilled, TextQuoteRegular, DocumentSearchRegular, RecordRegular, Speaker2Regular } from '@fluentui/react-icons';
+import { PnxArrowDown, PnxCheck, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxEdit, PnxRefresh, PnxWarning } from '@primnox/ui';
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
@@ -2117,7 +2117,7 @@ export function ChatView({
             <Tooltip content="Jump to the latest" relationship="label">
               <Button
                 shape="circular"
-                icon={<ArrowDownRegular />}
+                icon={<PnxArrowDown />}
                 className={mergeClasses('pnx-jump', styles.jump)}
                 onClick={jumpToEnd}
               />

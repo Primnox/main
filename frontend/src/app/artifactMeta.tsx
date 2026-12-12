@@ -1,5 +1,5 @@
-import { FlowchartRegular, ImageRegular, MusicNote2Regular, VideoClipRegular } from '@fluentui/react-icons';
-import { PnxCode, PnxDocument, PnxGlobe } from '@primnox/ui';
+import { FlowchartRegular, MusicNote2Regular, VideoClipRegular } from '@fluentui/react-icons';
+import { PnxCode, PnxDocument, PnxGlobe, PnxImage } from '@primnox/ui';
 import type { ArtifactKind } from '../lib/crs';
 
 /* What each kind is called, drawn as, and saved as. One place, so the card in
@@ -36,7 +36,7 @@ export function kindIcon(kind: string, flavor: Flavor = null) {
     case 'markdown':
       return <PnxDocument />;
     case 'svg':
-      return <ImageRegular />;
+      return <PnxImage />;
     case 'mermaid':
       return <FlowchartRegular />;
     default:

@@ -21,8 +21,7 @@ import {
   Option,
   Textarea,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxDelete16, PnxDismiss20, PnxGlobe16, PnxOpen16, PnxRefresh16 } from '@primnox/ui';
-import { ArrowLeft16Regular, ArrowRight16Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxArrowLeft16, PnxArrowRight16, PnxDelete16, PnxDismiss20, PnxGlobe16, PnxOpen16, PnxRefresh16 } from '@primnox/ui';
 import { api } from '../../lib/crs';
 import * as native from '../../lib/nativeBrowser';
 import { codeError } from './errors';
@@ -243,7 +242,7 @@ export function BrowserPane({
           <Button
             appearance="subtle"
             size="small"
-            icon={<ArrowLeft16Regular />}
+            icon={<PnxArrowLeft16 />}
             disabled={real ? !url : at <= 0}
             onClick={() => (real ? void native.go('back') : setAt((a) => a - 1))}
           />
@@ -252,7 +251,7 @@ export function BrowserPane({
           <Button
             appearance="subtle"
             size="small"
-            icon={<ArrowRight16Regular />}
+            icon={<PnxArrowRight16 />}
             disabled={real ? !url : at >= history.length - 1}
             onClick={() => (real ? void native.go('forward') : setAt((a) => a + 1))}
           />

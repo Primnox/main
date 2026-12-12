@@ -18,8 +18,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxChevronDown20, PnxDelete20, PnxDownload20, PnxEyeOff20 } from '@primnox/ui';
-import { PanelLeftExpand20Regular, PanelRightExpand20Regular, Rename20Regular } from '@fluentui/react-icons';
+import { PnxChevronDown20, PnxDelete20, PnxDownload20, PnxEyeOff20, PnxPanelLeft20, PnxPanelRight20, PnxRename20 } from '@primnox/ui';
 import { NameDialog } from './NameDialog';
 import { useOverflowTooltip } from './OverflowTooltip';
 import { TaskIndicator } from './TaskIndicator';
@@ -146,7 +145,7 @@ export function TopBar({
     <div ref={barRef} className={mergeClasses(styles.bar, !home && styles.divided, tight && styles.barTight)}>
       {railCollapsed && onExpandRail && (
         <Tooltip content="Show sidebar" relationship="label">
-          <Button appearance="subtle" icon={<PanelLeftExpand20Regular />} onClick={onExpandRail} aria-label="Show sidebar" />
+          <Button appearance="subtle" icon={<PnxPanelLeft20 />} onClick={onExpandRail} aria-label="Show sidebar" />
         </Tooltip>
       )}
 
@@ -165,7 +164,7 @@ export function TopBar({
         <MenuPopover>
           <MenuList>
             {onRename && (
-              <MenuItem icon={<Rename20Regular />} onClick={() => setRenaming(true)}>
+              <MenuItem icon={<PnxRename20 />} onClick={() => setRenaming(true)}>
                 Rename
               </MenuItem>
             )}
@@ -214,7 +213,7 @@ export function TopBar({
           <Button
             appearance="subtle"
             size="large"
-            icon={<PanelRightExpand20Regular />}
+            icon={<PnxPanelRight20 />}
             onClick={onToggleContext}
             aria-pressed={contextOpen}
             aria-label={contextOpen ? 'Hide context panel' : 'Show context panel'}

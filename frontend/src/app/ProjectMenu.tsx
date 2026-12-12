@@ -15,8 +15,8 @@ import {
   MenuTrigger,
   Textarea,
 } from '@fluentui/react-components';
-import { RenameRegular, TextBulletListSquareEditRegular } from '@fluentui/react-icons';
-import { PnxDelete, PnxMemory, PnxMore } from '@primnox/ui';
+import { TextBulletListSquareEditRegular } from '@fluentui/react-icons';
+import { PnxDelete, PnxMemory, PnxMore, PnxRename } from '@primnox/ui';
 import { errorText } from '../lib/crs';
 import { NameDialog } from './NameDialog';
 
@@ -81,7 +81,7 @@ export function ProjectMenu({
                 {project.memory_off ? 'Memory in this project: off' : 'Memory in this project: on'}
               </MenuItem>
             )}
-            <MenuItem icon={<RenameRegular />} onClick={() => setOpen('rename')}>
+            <MenuItem icon={<PnxRename />} onClick={() => setOpen('rename')}>
               Rename project
             </MenuItem>
             <MenuItem icon={<PnxDelete />} onClick={() => setOpen('delete')}>
