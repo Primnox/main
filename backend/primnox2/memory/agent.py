@@ -513,6 +513,17 @@ class _Session:
                 f"{', '.join(self.filed['slots'])}. A memory only replaces one about the same attribute of the same "
                 "person or thing. If the new memory really sets one of those, file it under that slot too and call "
                 "replace again; otherwise leave it.")
+        # Same slot is not enough when the slot belongs to someone else: a
+        # memory about Ravi filed by mistake under Priya's folder would share
+        # her "lives_in" and retire her address. Outside the speaker's own
+        # folder, the new memory must name whoever the slot is about (their
+        # name or an alias); when it does not, nothing is replaced.
+        shared = set(theirs["slots"]) & set(self.filed["slots"])
+        if not any(_names_owner(slot, self.new["text"]) for slot in shared):
+            owners = ", ".join(sorted({_owner_label(slot) for slot in shared}))
+            return self._refuse(
+                f"the new memory does not name {owners}, whose slot it would change, so {ref} stays. "
+                "If it really is about them, it will say so; otherwise file it in the right folder.")
         from . import service
         if service._is_safety_fact(old["text"]):
             sure = _tunable("memory.llm_verify_confidence")
@@ -568,6 +579,27 @@ class _Session:
 
 
 _SELF_LINKS = frozenset({"speaker", "me", "myself", "self", "user", "the user", "i", "the speaker"})
+
+
+def _names_owner(slot: str, text: str) -> bool:
+    """Whether `text` names the person or thing `slot` belongs to. The speaker's
+    own slots always pass: a memory is written about the user."""
+    import re
+    fid = slot.split(".", 1)[0]
+    if fid == folders.SPEAKER:
+        return True
+    owner = folders.folder(fid)
+    if owner is None:
+        return False
+    names = [owner.get("name") or "", *(owner.get("aliases") or [])]
+    lowered = text.lower()
+    return any(n.strip() and re.search(rf"(?<!\w){re.escape(n.strip().lower())}(?!\w)", lowered)
+               for n in names)
+
+
+def _owner_label(slot: str) -> str:
+    owner = folders.folder(slot.split(".", 1)[0])
+    return f"\"{owner['name']}\"" if owner and owner.get("name") else slot.split(".", 1)[0]
 
 
 def _transcript(job: Job, messages: list[dict]) -> None:

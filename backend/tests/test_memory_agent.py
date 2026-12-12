@@ -516,3 +516,26 @@ def test_the_prompt_groups_memories_by_folder(monkeypatch):
     block = memory.render_for_prompt()
     assert re.search(r"Me:\n- I take the tram to work\. \(\d{4}-\d\d-\d\d\)", block)
     assert re.search(r"Ana \(my sister\):\n- My sister Ana lives in Cork\. \(\d{4}-\d\d-\d\d\)", block)
+
+
+def test_a_replace_in_someone_elses_folder_needs_their_name(monkeypatch):
+    # Ravi's move filed by mistake under Ana's folder must not retire her address.
+    def check(messages):
+        assert "does not name" in last_tool_reply(messages)
+        return [DONE]
+
+    ana = ("new_folder", {"name": "Ana", "type": "person", "link": "my sister", "aliases": ["my sister"]})
+    cork = "My sister Ana lives in Cork."
+    gemma(monkeypatch, {cork: [[ana, FILE("F2.lives_in", folders_=["F2"]), DONE]],
+                        "Ravi moved to Galway.": [[FILE("F2.lives_in", folders_=["F2"])], replace(cork), check]})
+    first, _ = said(cork, "Ravi moved to Galway.")
+    assert retired_by(first) is None
+
+
+def test_a_replace_that_names_the_owner_still_works(monkeypatch):
+    ana = ("new_folder", {"name": "Ana", "type": "person", "link": "my sister", "aliases": ["my sister"]})
+    cork = "My sister Ana lives in Cork."
+    gemma(monkeypatch, {cork: [[ana, FILE("F2.lives_in", folders_=["F2"]), DONE]],
+                        "Ana moved to Galway.": [[FILE("F2.lives_in", folders_=["F2"])], replace(cork), [DONE]]})
+    first, second = said(cork, "Ana moved to Galway.")
+    assert retired_by(first) == second
