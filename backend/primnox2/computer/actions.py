@@ -568,6 +568,7 @@ def press_keys(target: targets.Target, keys: list[str], *,
 
     modifiers = [k for k in names if k in MODIFIERS]
     plain = [k for k in names if k not in MODIFIERS]
+    _refuse_system_shortcut(modifiers, plain)
     if not plain:
         raise ActionFailed("A key press needs a key, not only modifiers.")
     if modifiers and len(plain) != 1:
@@ -639,6 +640,31 @@ def press_keys(target: targets.Target, keys: list[str], *,
         # with. Falling back to the foreground is a real interruption, so it
         # happens only when it was authorised in advance.
         raise
+
+
+# Shortcuts Windows itself handles, whatever window has focus: Run, the system
+# menu, Task Manager, the Start menu, switching windows, locking the screen.
+# Approval is for one window; these act on the whole desktop, so no grant
+# covers them.
+_SYSTEM_SHORTCUTS = (
+    ({"ctrl", "shift"}, "esc"), ({"control", "shift"}, "esc"),
+    ({"ctrl"}, "esc"), ({"control"}, "esc"),
+    ({"alt"}, "tab"), ({"alt"}, "esc"), ({"alt", "shift"}, "tab"),
+)
+
+
+def _refuse_system_shortcut(modifiers: list[str], plain: list[str]) -> None:
+    if "win" in modifiers:
+        raise ActionFailed(
+            "Shortcuts with the Windows key act on the whole desktop, not the window "
+            "this session controls, so they are not sent. Use the window's own menus "
+            "or controls instead.")
+    mods = set(modifiers)
+    for need, key in _SYSTEM_SHORTCUTS:
+        if plain == [key] and mods == need:
+            raise ActionFailed(
+                f"{'+'.join(sorted(mods))}+{key} is handled by Windows itself and would "
+                "leave the window this session controls, so it is not sent.")
 
 
 def expand_keys(keys: list[str]) -> list[str]:
