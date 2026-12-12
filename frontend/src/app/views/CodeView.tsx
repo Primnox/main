@@ -98,7 +98,7 @@ import { startIdeas } from '../code/startIdeas';
 import { markdownFileName, sessionMarkdown } from '../code/sessionMarkdown';
 import { useTranscriptJumps } from '../transcriptJump';
 import { FindBar } from '../findInTranscript';
-import { isMac, keyHint } from '../shortcuts';
+import { isMac, keyHint, pressed } from '../shortcuts';
 import { lastPrompt } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
 import { StartScreen } from '../code/StartScreen';
@@ -1408,11 +1408,11 @@ function Session({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
-      const k = e.key.toLowerCase();
+      const k = (['p', 'd', 'b', 'm', 'i', 'e'] as const).find((c) => pressed(e, c)) ?? '';
       if (k === 'p' && !e.shiftKey) {
         e.preventDefault();
         setQuickOpen(true);
-      } else if (e.key === '`') {
+      } else if (pressed(e, '`')) {
         e.preventDefault();
         setTermOpen((o) => !o);
       } else if (e.shiftKey && k === 'd') {
@@ -1430,7 +1430,7 @@ function Session({
           button.click();
           button.focus();
         }
-      } else if (e.key === '\\' && !e.shiftKey) {
+      } else if (pressed(e, '\\') && !e.shiftKey) {
         e.preventDefault();
         paneKeys.current.closePanes();
       }

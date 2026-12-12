@@ -102,7 +102,7 @@ import { UsageButton } from './UsagePanel';
 import { UpdateProvider } from './updates/UpdateContext';
 import { useAccount } from './account/context';
 import { ShortcutsDialog } from './ShortcutsDialog';
-import { opensShortcuts } from './shortcuts';
+import { opensShortcuts, pressed } from './shortcuts';
 
 const useStyles = makeStyles({
   frame: {
@@ -373,26 +373,26 @@ function Shell() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if ((e.ctrlKey || e.metaKey) && pressed(e, 'k')) {
         e.preventDefault();
         returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         setSearchOpen(true);
       }
       /* Ctrl+B shows or hides the sidebar, except where it means bold (a
          note being written) or belongs to the terminal. */
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && pressed(e, 'b')) {
         const t = e.target instanceof HTMLElement ? e.target : null;
         if (!t?.isContentEditable && !t?.closest('.xterm')) {
           e.preventDefault();
           toggleSidebarRef.current();
         }
       }
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o') {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && pressed(e, 'o')) {
         e.preventDefault();
         newInMode.current();
       }
       // Ctrl+, opens Settings, as it does in most desktop apps.
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key === ',') {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && pressed(e, ',')) {
         e.preventDefault();
         setSettingsTab('Account');
         setSettingsOpen(true);

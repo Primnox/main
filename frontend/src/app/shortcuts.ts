@@ -64,6 +64,22 @@ export const SHORTCUTS: ShortcutGroup[] = [
   },
 ];
 
+/* Does this keydown mean `ch` (a letter or one of , / ` \)? On a Latin layout
+ * the key itself says so, which also keeps Dvorak and other remaps working.
+ * On a layout whose keys are not Latin (Russian, Greek, Arabic, Hebrew, Thai)
+ * Ctrl+K would never match, so there the physical key is used instead. */
+const CODES: Record<string, string> = { ',': 'Comma', '/': 'Slash', '`': 'Backquote', '\\': 'Backslash' };
+export function pressed(e: { key: string; code?: string }, ch: string): boolean {
+  if (e.key.toLowerCase() === ch.toLowerCase()) return true;
+  const isLetter = /^[a-z]$/i.test(ch);
+  const code = CODES[ch] ?? (isLetter ? `Key${ch.toUpperCase()}` : undefined);
+  if (code === undefined || e.code !== code) return false;
+  // A Latin letter typed there is the person's own layout speaking (Dvorak's
+  // K position types "t"): trust it. Anything else, a non-Latin letter or the
+  // punctuation a Russian "/" key types, is a layout that cannot say "k" at all.
+  return !/^[a-z]$/i.test(e.key);
+}
+
 export const isMac = (platform = typeof navigator !== 'undefined' ? navigator.platform || navigator.userAgent : '') =>
   /Mac|iPhone|iPad/i.test(platform);
 
@@ -94,8 +110,8 @@ export function filterShortcuts(q: string, groups = SHORTCUTS): ShortcutGroup[] 
 }
 
 /** Ctrl+/ from anywhere, or ? when not typing. */
-export function opensShortcuts(e: { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean; target: EventTarget | null }): boolean {
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key === '/') return true;
+export function opensShortcuts(e: { key: string; code?: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean; target: EventTarget | null }): boolean {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && pressed(e, '/')) return true;
   if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return false;
   const t = e.target as HTMLElement | null;
   return !(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.closest?.('.xterm')));
