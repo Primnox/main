@@ -4,7 +4,10 @@ import { Caption1, Subtitle2, makeStyles, mergeClasses, tokens } from '@fluentui
  * muted explanatory line, and a status that is a word plus an icon rather
  * than colour alone. Kept together so eight tabs read as one screen. */
 export const useSettingsStyles = makeStyles({
-  section: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, marginBottom: tokens.spacingVerticalXXL },
+  section: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, marginBottom: tokens.spacingVerticalXXL,
+    /* A switch's track has its own inset; pull it back so it lines up with the
+       section title above it. */
+    '& .fui-Switch': { marginLeft: '-8px' } },
   sectionHead: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
   sectionActions: { marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS },
   lead: { color: tokens.colorNeutralForeground3, display: 'block', maxWidth: '72ch', fontSize: '13px', lineHeight: '20px' },
