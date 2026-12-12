@@ -51,6 +51,32 @@ Usage windows and plan limits, usage credits, API retries and 4xx/5xx tables, pr
 Files API, MCP connectors and their permission prompts, computer use API, sandbox internals,
 organization retention settings, image resizing and token costs (Primnox reads images with local OCR).
 
+## Part-by-part audit (second pass)
+Checked against the code or the running app. "Matches" means every concrete behaviour I could test is there.
+
+| Report part | Result |
+|---|---|
+| FE 1 Composer: shortcuts, drafts, long paste, attach limits, Esc order, queued sends | Matches |
+| FE 1.8-1.9 Dictation and voice mode | **Missing, needs a decision**: browser speech recognition sends audio to a cloud service, and a local model means a download |
+| FE 2 Chat screen: thinking timer, streaming, jump button, message actions, branches, math, feedback, read aloud | Matches |
+| FE 2 "A dismissed notice stays dismissed" | Fixed (was missing) |
+| FE 3 Artifacts: panel, versions, Duplicate, error fix-up | Matches. Publishing and sharing roles are Anthropic-server features and not applicable |
+| FE 4 Sidebar, search, projects, incognito | Matches, except the project memory switch, which is now added. Pinned list does not cap at 20 with "Show more" |
+| FE 5 Settings: appearance, memory controls, wellbeing | Matches. Fonts: Primnox has one easy-to-read font and a serif option, not OpenDyslexic or Atkinson |
+| FE 6 Notifications | Matches (finish notices, scheduled-task failures, wellbeing) |
+| FE 7 Error banners | Usage-limit banners not applicable. The "too long" wording is not reproduced |
+| FE 8 Phone and desktop | Matches for layout; widgets, Siri and Watch are not applicable |
+| FE 9 Accessibility: finish announcer, landmarks, labels | Matches. High-contrast stylesheet was missing and is now added |
+| BE 1-14 (receiving, context, streaming, stop reasons, retries, stop, reconnect, saving, titles) | Primnox has its own equivalents: failure classification, Retry-After waits, a stall watchdog, fallback models, auto titles |
+| BE 15-26 (compaction, memory, search, projects, skills, incognito, deletion) | Matches after the memory work above |
+| Tools 1-6, 10-12 | Matches (tool loop, web search and fetch, citations, sandbox, file creation, memory, injection guard, uploads) |
+| Tools 9 Research | **Added** as a skill and a /Research command; it plans, searches each question, checks and writes with sources, but it is one agent, not a team |
+| Tools 7, 8, 13-16 MCP, computer-use API, vision tokens, Files API | Not applicable |
+| Servers (Part 4 of the report) | Describes Anthropic's infrastructure; not applicable |
+
+Not verified line by line: the report is 8,258 lines and large parts of it describe Anthropic's servers,
+billing and plans. I checked every part that names a behaviour a local app can have.
+
 ## Known gaps
 - The new-chat greeting is now 32px, as the report measures it (it was 50px).
 - `tests/hunt2.test.tsx` (h02) and one or two others fail only in full-suite runs under load; each passes alone.
