@@ -1911,7 +1911,7 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
             context_probe.learn_from_error(*_gw.active_provider(), str(exc))
         except Exception:
             pass
-        return "context_overflow", "This chat has outgrown the model's context window.", False
+        return "context_overflow", "This chat is too long for the model to read in one go. Shorten your message or remove files, or start a new chat.", False
     if any(code in text for code in ("500", "502", "503", "504", "bad gateway",
                                      "service unavailable", "gateway time")):
         return "provider_unreachable", "The provider is having trouble right now.", True
