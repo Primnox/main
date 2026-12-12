@@ -81,7 +81,7 @@ async def session_events(conversation_id: str) -> dict:
     are merged, which is most of the rows and none of the meaning.
     """
     if sessions.folder_for(conversation_id) is None:
-        raise HTTPException(status_code=404, detail="no such code session")
+        raise HTTPException(status_code=404, detail="That Code session no longer exists.")
     from ..kernel.events import bus
     from ..storage import db
 
@@ -126,7 +126,7 @@ async def pick_folder() -> dict:
 def _session_folder(conversation_id: str):
     folder = sessions.folder_for(conversation_id)
     if folder is None:
-        raise HTTPException(status_code=404, detail="no such code session")
+        raise HTTPException(status_code=404, detail="That Code session no longer exists.")
     return folder
 
 
@@ -155,7 +155,7 @@ async def session_revert_hunk(conversation_id: str, request: Request) -> dict:
     path, hunk, seen = body.get("path"), body.get("hunk"), body.get("seen")
     if not isinstance(path, str) or not path or isinstance(hunk, bool) or not isinstance(hunk, int) \
             or not isinstance(seen, str):
-        raise HTTPException(status_code=400, detail="path, hunk (a number) and seen are required")
+        raise HTTPException(status_code=400, detail="This change can't be marked: the file, the hunk number and whether it was seen are all needed.")
     try:
         return await run_in_threadpool(project.revert_hunk, folder, path, hunk, seen)
     except project.StaleDiff as exc:
@@ -790,7 +790,7 @@ async def session_terminals(conversation_id: str) -> dict:
     from . import pty
 
     if sessions.folder_for(conversation_id) is None:
-        raise HTTPException(status_code=404, detail="no such Code session")
+        raise HTTPException(status_code=404, detail="That Code session no longer exists.")
     return {"tabs": pty.tabs(conversation_id), "max": pty.MAX_TABS}
 
 
@@ -819,7 +819,7 @@ async def stop_session_background(conversation_id: str, job_id: str, forget: boo
     _session_folder(conversation_id)
     fn = background.dismiss if forget else background.stop
     if not await run_in_threadpool(fn, conversation_id, job_id):
-        raise HTTPException(status_code=404, detail="no such background command")
+        raise HTTPException(status_code=404, detail="That background command has already ended or was removed.")
     return {"jobs": background.jobs(conversation_id)}
 
 

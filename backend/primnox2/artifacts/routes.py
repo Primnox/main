@@ -51,7 +51,7 @@ def get_artifact(artifact_id: str, version: int | None = None) -> dict:
     except KeyError as exc:
         raise _missing(exc)
     if art is None:
-        raise HTTPException(status_code=404, detail=f"no artifact {artifact_id}")
+        raise HTTPException(status_code=404, detail="That artifact no longer exists. It may have been deleted.")
     return art
 
 

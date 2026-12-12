@@ -164,7 +164,7 @@ def test_the_facts_view_renders(client, clean):
 def test_the_facts_view_explains_an_empty_system(client, clean):
     r = client.get("/knowledge/view", params={"scope": "facts"})
     assert r.status_code == 404
-    assert "nothing saved yet" in r.json()["detail"]
+    assert "nothing saved yet" in r.json()["detail"].lower()
 
 
 # ── memories that never came from a chat ─────────────────────────────────────

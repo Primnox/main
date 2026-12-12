@@ -1049,7 +1049,7 @@ async def turn_trace(turn_id: str) -> dict:
     trace = recorder.dump(turn_id)
     if trace is None:
         raise HTTPException(status_code=404,
-                            detail="no trace for that turn (tracing is off by default)")
+                            detail="There is no trace for that reply. Tracing is off by default; turn it on in Settings to record one.")
     return {**trace, "timeline": recorder.timeline(turn_id)}
 
 
@@ -1116,7 +1116,8 @@ async def reprocess_assets() -> dict:
     own docstring. Safe to call more than once; a row already fixed is a
     no-op on the next call.
     """
-    return assets.reprocess_unsupported()
+    # Re-extracts every old Office file: slow, so off the event loop.
+    return await run_in_threadpool(assets.reprocess_unsupported)
 
 
 @app.get("/assets/{asset_id}")
@@ -1945,7 +1946,7 @@ async def read_settings() -> dict:
 async def write_settings(request: Request) -> dict:
     body = await _json(request)
     if not isinstance(body.get("settings") or {}, dict):
-        raise HTTPException(status_code=400, detail="settings must be an object of name: value")
+        raise HTTPException(status_code=400, detail="Settings must be sent as name: value pairs.")
     result = settings_service.set_many(body.get("settings") or {})
     if body.get("api_key") is not None:
         settings_service.set_api_key(body["api_key"])
@@ -2141,13 +2142,13 @@ async def knowledge_index(request: Request) -> dict:
     body = await _json(request)
     target = _text_field(body, "target")
     if not target:
-        raise HTTPException(status_code=400, detail="target is required")
+        raise HTTPException(status_code=400, detail="Pick a folder to index.")
     path = Path(target).expanduser()
     if not path.exists():
-        raise HTTPException(status_code=404, detail=f"{path} does not exist")
+        raise HTTPException(status_code=404, detail=f"There is nothing at {path}. Check the path and try again.")
     if not knowledge_importer.available():
         raise HTTPException(status_code=503,
-                            detail="graphify is not installed (pip install graphifyy)")
+                            detail="The knowledge graph needs the graphify package, which isn't installed. Install it with: pip install graphifyy")
 
     scope = _text_field(body, "scope") or f"dir:{path.name}"
     job_id = knowledge_service.request_build(path, scope=scope)
@@ -2168,10 +2169,10 @@ async def flowchart_view(request: Request) -> HTMLResponse:
     """
     body = await _json(request)
     source = body.get("source") or ""
-    html = flowchart.render_html(source)
+    html = await run_in_threadpool(flowchart.render_html, source)
     if html is None:
         raise HTTPException(status_code=422,
-                            detail="not a flowchart this renderer understands")
+                            detail="This diagram isn't a flowchart the viewer can draw.")
     return HTMLResponse(html)
 
 
@@ -2194,17 +2195,18 @@ async def knowledge_view(scope: str, limit: int | None = None) -> HTMLResponse:
     if scope == facts.SCOPE:
         if node_limit == -1:
             node_limit = tunables.get("knowledge.view_node_limit") or None
-        html = facts.render_html(node_limit)
+        # Laying out a large graph takes a while: off the event loop.
+        html = await run_in_threadpool(facts.render_html, node_limit)
         if html is None:
             raise HTTPException(
                 status_code=404,
-                detail="nothing saved yet — memories, decisions and documents "
-                       "appear here as you use Primnox")
+                detail="Nothing saved yet. Memories, decisions and documents "
+                       "appear here as you use Primnox.")
         return HTMLResponse(html)
 
-    html = knowledge_service.render_html(scope, node_limit=node_limit)
+    html = await run_in_threadpool(knowledge_service.render_html, scope, node_limit=node_limit)
     if html is None:
-        raise HTTPException(status_code=404, detail=f"nothing indexed under {scope!r}")
+        raise HTTPException(status_code=404, detail="Nothing has been indexed here yet.")
     return HTMLResponse(html)
 
 
