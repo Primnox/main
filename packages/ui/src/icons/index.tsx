@@ -96,6 +96,61 @@ export const PnxDelete = make('PnxDelete',
   <><path d="M3.2 4.4 H12.8"/><path d="M6.4 4.4 V3.6 A0.8 0.8 0 0 1 7.2 2.8 H8.8 A0.8 0.8 0 0 1 9.6 3.6 V4.4"/><path d="M4.4 4.4 L4.96 11.84 A2 2 0 0 0 6.96 13.6 H9.04 A2 2 0 0 0 11.04 11.84 L11.6 4.4"/></>,
 );
 
+export const PnxRefresh = make('PnxRefresh',
+  <><path d="M15.6 10 A5.6 5.6 0 1 1 14.2 6.3"/><path d="M14.2 3.4 V6.3 H11.3"/></>,
+  <><path d="M12.48 8 A4.48 4.48 0 1 1 11.36 5.04"/><path d="M11.36 2.72 V5.04 H9.04"/></>,
+);
+
+export const PnxRefreshBack = make('PnxRefreshBack',
+  <><path d="M4.4 10 A5.6 5.6 0 1 0 5.8 6.3"/><path d="M5.8 3.4 V6.3 H8.7"/></>,
+  <><path d="M3.52 8 A4.48 4.48 0 1 0 4.64 5.04"/><path d="M4.64 2.72 V5.04 H6.96"/></>,
+);
+
+export const PnxOpen = make('PnxOpen',
+  <><path d="M8.5 4.5 H7 A2.5 2.5 0 0 0 4.5 7 V13 A2.5 2.5 0 0 0 7 15.5 H13 A2.5 2.5 0 0 0 15.5 13 V11.5"/><path d="M11 4.5 H15.5 V9"/><path d="M15.5 4.5 L9.5 10.5"/></>,
+  <><path d="M6.8 3.6 H5.6 A2 2 0 0 0 3.6 5.6 V10.4 A2 2 0 0 0 5.6 12.4 H10.4 A2 2 0 0 0 12.4 10.4 V9.2"/><path d="M8.8 3.6 H12.4 V7.2"/><path d="M12.4 3.6 L7.6 8.4"/></>,
+);
+
+export const PnxDownload = make('PnxDownload',
+  <><path d="M10 3.5 V12"/><path d="M6.5 8.8 C8 10.2 9 11.2 10 12.2 C11 11.2 12 10.2 13.5 8.8"/><path d="M4 13 V14 A2.5 2.5 0 0 0 6.5 16.5 H13.5 A2.5 2.5 0 0 0 16 14 V13"/></>,
+  <><path d="M8 2.8 V9.6"/><path d="M5.2 7.04 C6.4 8.16 7.2 8.96 8 9.76 C8.8 8.96 9.6 8.16 10.8 7.04"/><path d="M3.2 10.4 V11.2 A2 2 0 0 0 5.2 13.2 H10.8 A2 2 0 0 0 12.8 11.2 V10.4"/></>,
+);
+
+export const PnxEdit = make('PnxEdit',
+  <><path d="M12.9 4.1 C13.5 3.5 14.5 3.5 15.1 4.1 L15.9 4.9 C16.5 5.5 16.5 6.5 15.9 7.1 L7.8 15.2 C7.5 15.5 7.1 15.7 6.7 15.8 L3.9 16.3 L4.4 13.4 C4.5 13 4.7 12.6 5 12.3 Z"/><path d="M11.2 5.8 L14.2 8.8"/></>,
+  <><path d="M10.32 3.28 C10.8 2.8 11.6 2.8 12.08 3.28 L12.72 3.92 C13.2 4.4 13.2 5.2 12.72 5.68 L6.24 12.16 C6 12.4 5.68 12.56 5.36 12.64 L3.12 13.04 L3.52 10.72 C3.6 10.4 3.76 10.08 4 9.84 Z"/><path d="M8.96 4.64 L11.36 7.04"/></>,
+);
+
+export const PnxMore = make('PnxMore',
+  <><circle cx="4.5" cy="10" r="0.75"/><circle cx="10" cy="10" r="0.75"/><circle cx="15.5" cy="10" r="0.75"/></>,
+  <><circle cx="3.60" cy="8.00" r="0.60"/><circle cx="8.00" cy="8.00" r="0.60"/><circle cx="12.40" cy="8.00" r="0.60"/></>,
+);
+
+export const PnxGlobe = make('PnxGlobe',
+  <><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5 C7.5 5.5 7 8 7 10 C7 12 7.5 14.5 10 16.5 C12.5 14.5 13 12 13 10 C13 8 12.5 5.5 10 3.5 Z"/><path d="M3.5 10 H16.5"/></>,
+  <><circle cx="8.00" cy="8.00" r="5.20"/><path d="M8 2.8 C6 4.4 5.6 6.4 5.6 8 C5.6 9.6 6 11.6 8 13.2 C10 11.6 10.4 9.6 10.4 8 C10.4 6.4 10 4.4 8 2.8 Z"/><path d="M2.8 8 H13.2"/></>,
+);
+
+export const PnxFolder = make('PnxFolder',
+  <><path d="M3 6.5 A2.5 2.5 0 0 1 5.5 4 H8 C8.8 4 9.3 4.3 9.8 4.9 L10.4 5.6 C10.7 5.9 11 6 11.4 6 H14.5 A2.5 2.5 0 0 1 17 8.5 V13.5 A2.5 2.5 0 0 1 14.5 16 H5.5 A2.5 2.5 0 0 1 3 13.5 Z"/></>,
+  <><path d="M2.4 5.2 A2 2 0 0 1 4.4 3.2 H6.4 C7.04 3.2 7.44 3.44 7.84 3.92 L8.32 4.48 C8.56 4.72 8.8 4.8 9.12 4.8 H11.6 A2 2 0 0 1 13.6 6.8 V10.8 A2 2 0 0 1 11.6 12.8 H4.4 A2 2 0 0 1 2.4 10.8 Z"/></>,
+);
+
+export const PnxChevronLeft = make('PnxChevronLeft',
+  <><path d="M12.5 5 C10.5 7 9 8.5 7.5 10 C9 11.5 10.5 13 12.5 15"/></>,
+  <><path d="M10 4 C8.4 5.6 7.2 6.8 6 8 C7.2 9.2 8.4 10.4 10 12"/></>,
+);
+
+export const PnxCode = make('PnxCode',
+  <><path d="M7.5 6 C5.8 7.7 4.8 8.8 3.8 10 C4.8 11.2 5.8 12.3 7.5 14"/><path d="M12.5 6 C14.2 7.7 15.2 8.8 16.2 10 C15.2 11.2 14.2 12.3 12.5 14"/><path d="M11 4.5 C10.4 7.5 9.6 12.5 9 15.5"/></>,
+  <><path d="M6 4.8 C4.64 6.16 3.84 7.04 3.04 8 C3.84 8.96 4.64 9.84 6 11.2"/><path d="M10 4.8 C11.36 6.16 12.16 7.04 12.96 8 C12.16 8.96 11.36 9.84 10 11.2"/><path d="M8.8 3.6 C8.32 6 7.68 10 7.2 12.4"/></>,
+);
+
+export const PnxWarning = make('PnxWarning',
+  <><path d="M8.4 4.4 C9.1 3.2 10.9 3.2 11.6 4.4 L16.6 13.4 C17.2 14.5 16.4 15.8 15.2 15.8 H4.8 C3.6 15.8 2.8 14.5 3.4 13.4 Z"/><path d="M10 8 V11"/><path d="M10 13.3 H10.01"/></>,
+  <><path d="M6.72 3.52 C7.28 2.56 8.72 2.56 9.28 3.52 L13.28 10.72 C13.76 11.6 13.12 12.64 12.16 12.64 H3.84 C2.88 12.64 2.24 11.6 2.72 10.72 Z"/><path d="M8 6.4 V8.8"/><path d="M8 10.64 H8.01"/></>,
+);
+
 /* Fixed-size aliases for call sites that used Fluent's Name16Regular / Name20Regular. */
 function sized(Icon: ReturnType<typeof make>, n: number, display: string) {
   const Sized = forwardRef<SVGSVGElement, PnxIconProps>(function Sized(props, ref) {
@@ -128,3 +183,25 @@ export const PnxChevronRight16 = sized(PnxChevronRight, 16, 'PnxChevronRight16')
 export const PnxChevronRight20 = sized(PnxChevronRight, 20, 'PnxChevronRight20');
 export const PnxDelete16 = sized(PnxDelete, 16, 'PnxDelete16');
 export const PnxDelete20 = sized(PnxDelete, 20, 'PnxDelete20');
+export const PnxRefresh16 = sized(PnxRefresh, 16, 'PnxRefresh16');
+export const PnxRefresh20 = sized(PnxRefresh, 20, 'PnxRefresh20');
+export const PnxRefreshBack16 = sized(PnxRefreshBack, 16, 'PnxRefreshBack16');
+export const PnxRefreshBack20 = sized(PnxRefreshBack, 20, 'PnxRefreshBack20');
+export const PnxOpen16 = sized(PnxOpen, 16, 'PnxOpen16');
+export const PnxOpen20 = sized(PnxOpen, 20, 'PnxOpen20');
+export const PnxDownload16 = sized(PnxDownload, 16, 'PnxDownload16');
+export const PnxDownload20 = sized(PnxDownload, 20, 'PnxDownload20');
+export const PnxEdit16 = sized(PnxEdit, 16, 'PnxEdit16');
+export const PnxEdit20 = sized(PnxEdit, 20, 'PnxEdit20');
+export const PnxMore16 = sized(PnxMore, 16, 'PnxMore16');
+export const PnxMore20 = sized(PnxMore, 20, 'PnxMore20');
+export const PnxGlobe16 = sized(PnxGlobe, 16, 'PnxGlobe16');
+export const PnxGlobe20 = sized(PnxGlobe, 20, 'PnxGlobe20');
+export const PnxFolder16 = sized(PnxFolder, 16, 'PnxFolder16');
+export const PnxFolder20 = sized(PnxFolder, 20, 'PnxFolder20');
+export const PnxChevronLeft16 = sized(PnxChevronLeft, 16, 'PnxChevronLeft16');
+export const PnxChevronLeft20 = sized(PnxChevronLeft, 20, 'PnxChevronLeft20');
+export const PnxCode16 = sized(PnxCode, 16, 'PnxCode16');
+export const PnxCode20 = sized(PnxCode, 20, 'PnxCode20');
+export const PnxWarning16 = sized(PnxWarning, 16, 'PnxWarning16');
+export const PnxWarning20 = sized(PnxWarning, 20, 'PnxWarning20');

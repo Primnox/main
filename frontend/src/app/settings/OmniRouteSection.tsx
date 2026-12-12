@@ -16,8 +16,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxCheck } from '@primnox/ui';
-import { ArrowClockwiseRegular, OpenRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxCheck, PnxOpen, PnxRefresh } from '@primnox/ui';
 import { PnxCopy } from '@primnox/ui';
 import { api, type ModelProfiles, type OmniRouteStatus, errorText } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
@@ -121,7 +120,7 @@ export function OmniRouteSection({ refreshKey, onChanged }: { refreshKey: number
       lead="Primnox's route to hosted models. It runs on this machine and forwards to whichever provider it picks, so your cloud keys live there rather than here."
       actions={
         <Tooltip content="Check again" relationship="label">
-          <Button appearance="subtle" size="small" icon={probing ? <GooSpinner size="extra-tiny" /> : <ArrowClockwiseRegular />} onClick={probe} />
+          <Button appearance="subtle" size="small" icon={probing ? <GooSpinner size="extra-tiny" /> : <PnxRefresh />} onClick={probe} />
         </Tooltip>
       }
     >
@@ -135,7 +134,7 @@ export function OmniRouteSection({ refreshKey, onChanged }: { refreshKey: number
           <Caption1 className={mergeClasses(styles.push, s.mono)}>{status?.host ?? ''}</Caption1>
           {running && (
             <Link href={status!.dashboard} target="_blank" rel="noreferrer">
-              Dashboard <OpenRegular fontSize={12} />
+              Dashboard <PnxOpen fontSize={12} />
             </Link>
           )}
         </div>

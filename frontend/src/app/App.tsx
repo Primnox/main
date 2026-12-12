@@ -16,8 +16,8 @@ import {
   tokens,
   useModalAttributes,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, PanelLeftExpand20Regular } from '@fluentui/react-icons';
-import { ConversationSkeleton, FluentRail, FluentTitleBar, GooSpinner, PnxDismiss, type RailView } from '@primnox/ui';
+import { PanelLeftExpand20Regular } from '@fluentui/react-icons';
+import { ConversationSkeleton, FluentRail, FluentTitleBar, GooSpinner, PnxDismiss, PnxRefresh, type RailView } from '@primnox/ui';
 import { useChat } from './data/useChat';
 import { api } from '../lib/crs';
 import { ControlPanel } from './ControlPanel';
@@ -617,7 +617,7 @@ function Shell() {
                 <div className={styles.failed} role="alert">
                   <Subtitle2>{listFailed ? "Couldn't load your chats" : openErrorTitle}</Subtitle2>
                   <Body1 className={styles.failedText}>{listFailed ? listError : openError?.message}</Body1>
-                  <Button appearance="primary" icon={<ArrowClockwiseRegular />} onClick={retryOpen}>
+                  <Button appearance="primary" icon={<PnxRefresh />} onClick={retryOpen}>
                     Try again
                   </Button>
                 </div>
@@ -653,7 +653,7 @@ function Shell() {
                             <Button appearance="transparent" icon={<PnxDismiss />} aria-label="Dismiss" onClick={chat.dismissOpenError} />
                           }
                         >
-                          <Button size="small" icon={<ArrowClockwiseRegular />} onClick={retryOpen}>
+                          <Button size="small" icon={<PnxRefresh />} onClick={retryOpen}>
                             Try again
                           </Button>
                         </MessageBarActions>

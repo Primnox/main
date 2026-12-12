@@ -30,8 +30,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxAdd16, PnxCheck16, PnxCopy16, PnxDelete16, PnxDismiss20, PnxDocument16, PnxSearch20, PnxSend16 } from '@primnox/ui';
-import { ArrowClockwise16Regular, ArrowUpload16Regular, BranchFork16Regular, CheckmarkCircle16Filled, ChevronDown12Regular, Circle16Regular, CircleHalfFill16Regular, Mention16Regular, Open16Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxAdd16, PnxCheck16, PnxCopy16, PnxDelete16, PnxDismiss20, PnxDocument16, PnxOpen16, PnxRefresh16, PnxSearch20, PnxSend16 } from '@primnox/ui';
+import { ArrowUpload16Regular, BranchFork16Regular, CheckmarkCircle16Filled, ChevronDown12Regular, Circle16Regular, CircleHalfFill16Regular, Mention16Regular } from '@fluentui/react-icons';
 import { api, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';
 import { CodeBlock } from '../CodeBlock';
@@ -570,7 +570,7 @@ export function FilePreview({
             <div className={s.headActions}>
               {onOpenInEditor && (
                 <Tooltip content={editorLabel} relationship="label">
-                  <Button appearance="subtle" icon={<Open16Regular />} onClick={() => path && onOpenInEditor(path)} />
+                  <Button appearance="subtle" icon={<PnxOpen16 />} onClick={() => path && onOpenInEditor(path)} />
                 </Tooltip>
               )}
               <Tooltip content="Mention in your message" relationship="label">
@@ -865,7 +865,7 @@ export function GitActions({
                 appearance="subtle"
                 size="small"
                 disabled={drafting}
-                icon={drafting ? <GooSpinner size="extra-tiny" /> : <ArrowClockwise16Regular />}
+                icon={drafting ? <GooSpinner size="extra-tiny" /> : <PnxRefresh16 />}
                 onClick={() => {
                   setMessage('');
                   setDrafted(null);
@@ -888,7 +888,7 @@ export function GitActions({
           Push{git.ahead ? ` ${git.ahead}` : ''}
         </Button>
         {gh && (
-          <Button icon={<Open16Regular />} disabled={busy !== null || !git.branch} onClick={() => setPrOpen((o) => !o)}>
+          <Button icon={<PnxOpen16 />} disabled={busy !== null || !git.branch} onClick={() => setPrOpen((o) => !o)}>
             Open a pull request
           </Button>
         )}
@@ -922,7 +922,7 @@ export function GitActions({
                 <Button
                   appearance="subtle"
                   size="small"
-                  icon={<ArrowClockwise16Regular />}
+                  icon={<PnxRefresh16 />}
                   onClick={() => {
                     setPrTitle('');
                     setPrBody('');

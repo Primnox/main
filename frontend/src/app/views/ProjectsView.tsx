@@ -23,8 +23,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { FolderRegular, MoreHorizontalRegular, RenameRegular } from '@fluentui/react-icons';
-import { PnxAdd, PnxChat, PnxDelete } from '@primnox/ui';
+import { RenameRegular } from '@fluentui/react-icons';
+import { PnxAdd, PnxChat, PnxDelete, PnxFolder, PnxMore } from '@primnox/ui';
 import type { ChatApi } from '../data/useChat';
 import { NameDialog } from '../NameDialog';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
@@ -123,7 +123,7 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
 
       {folders.length === 0 ? (
         <EmptyState
-          icon={<FolderRegular />}
+          icon={<PnxFolder />}
           title="No projects yet"
           action={
             <Button appearance="secondary" icon={<PnxAdd />} onClick={() => setCreating(true)}>
@@ -150,7 +150,7 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
                 <CardHeader
                   image={
                     <span className={styles.icon}>
-                      <FolderRegular fontSize={16} />
+                      <PnxFolder fontSize={16} />
                     </span>
                   }
                   header={<Text weight="semibold">{f.name}</Text>}
@@ -165,7 +165,7 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
                       <MenuTrigger disableButtonEnhancement>
                         <Button
                           appearance="transparent"
-                          icon={<MoreHorizontalRegular />}
+                          icon={<PnxMore />}
                           aria-label={`${f.name} options`}
                           onClick={(e) => e.stopPropagation()}
                         />

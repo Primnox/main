@@ -23,8 +23,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import { ArrowClockwiseRegular, PlayRegular, StopRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxRefresh } from '@primnox/ui';
+import { PlayRegular, StopRegular } from '@fluentui/react-icons';
 import { PnxDocument } from '@primnox/ui';
 import {
   api,
@@ -401,7 +401,7 @@ export function BenchmarkTab() {
         lead="Kept in the benchmark folder of Primnox’s data. A run stopped part-way keeps what it finished."
         actions={
           <Tooltip content="Refresh" relationship="label">
-            <Button appearance="subtle" size="small" icon={<ArrowClockwiseRegular />} onClick={load} />
+            <Button appearance="subtle" size="small" icon={<PnxRefresh />} onClick={load} />
           </Tooltip>
         }
       >

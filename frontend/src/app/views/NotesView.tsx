@@ -13,8 +13,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxAdd, SkeletonRows } from '@primnox/ui';
-import { ArrowLeftRegular, CodeRegular, EditRegular } from '@fluentui/react-icons';
+import { PnxAdd, PnxCode, PnxEdit, SkeletonRows } from '@primnox/ui';
+import { ArrowLeftRegular } from '@fluentui/react-icons';
 import { PnxDocument } from '@primnox/ui';
 import { api, type WorkspaceRow, errorText } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
@@ -248,7 +248,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
               {PROSE_KINDS.has(d.kind) ? (
                 <PnxDocument fontSize={16} className={styles.rowIcon} />
               ) : (
-                <CodeRegular fontSize={16} className={styles.rowIcon} />
+                <PnxCode fontSize={16} className={styles.rowIcon} />
               )}
               <span className={styles.rowText}>
                 <Text weight="semibold">{d.title}</Text>
@@ -329,7 +329,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
           <>
             {editable && (
               <div className={styles.paneBar}>
-                <Button icon={<EditRegular />} onClick={() => startEditing(active)}>
+                <Button icon={<PnxEdit />} onClick={() => startEditing(active)}>
                   Edit
                 </Button>
               </div>

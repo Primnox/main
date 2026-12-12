@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Body1, Button, Caption1, Link, MessageBar, MessageBarBody, makeStyles, tokens } from '@fluentui/react-components';
-import { GooSpinner, PnxCheck } from '@primnox/ui';
-import { OpenRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxCheck, PnxOpen } from '@primnox/ui';
 import { PnxCopy } from '@primnox/ui';
 import { api, friendlyError, type Account } from '../../lib/crs';
 import { COPY_FEEDBACK_MS } from './context';
@@ -75,7 +74,7 @@ export function DeviceCodePanel({ account, onChange }: { account: Account; onCha
         {device.user_code}
       </div>
       <div className={styles.actions}>
-        <Button appearance="primary" icon={<OpenRegular />} onClick={() => act(api.githubOpen)}>
+        <Button appearance="primary" icon={<PnxOpen />} onClick={() => act(api.githubOpen)}>
           Open GitHub
         </Button>
         <Button icon={copied ? <PnxCheck className="pnx-pop" /> : <PnxCopy />} onClick={copy}>

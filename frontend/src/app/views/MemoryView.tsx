@@ -24,8 +24,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { PnxAdd, PnxCheck, PnxDelete, PnxDismiss, SkeletonRows } from '@primnox/ui';
-import { ArrowDownloadRegular, EditRegular } from '@fluentui/react-icons';
+import { PnxAdd, PnxCheck, PnxDelete, PnxDismiss, PnxDownload, PnxEdit, SkeletonRows } from '@primnox/ui';
 import { PnxMemory } from '@primnox/ui';
 import { memoriesAsMarkdown } from '../../lib/exportChat';
 import { saveArtifact } from '../artifactMeta';
@@ -205,7 +204,7 @@ export function MemoryView() {
               {memories.length > 0 && (
                 <Button
                   appearance="subtle"
-                  icon={<ArrowDownloadRegular />}
+                  icon={<PnxDownload />}
                   onClick={() => saveArtifact('Primnox memory', 'markdown', null, memoriesAsMarkdown(memories))}
                 >
                   {query.trim() ? 'Export these' : 'Export'}
@@ -395,7 +394,7 @@ export function MemoryView() {
                     <Button
                       appearance="subtle"
                       size="small"
-                      icon={<EditRegular />}
+                      icon={<PnxEdit />}
                       onClick={() => {
                         setEditId(m.id);
                         setEditText(m.text);

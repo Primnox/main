@@ -21,8 +21,8 @@ import {
   type TableColumnDefinition,
   type TableColumnId,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, ArrowDownloadRegular, ArrowUploadRegular } from '@fluentui/react-icons';
-import { PnxDelete, PnxDocument } from '@primnox/ui';
+import { ArrowUploadRegular } from '@fluentui/react-icons';
+import { PnxDelete, PnxDocument, PnxDownload, PnxRefresh } from '@primnox/ui';
 import { fileCategory, fileKindLabel, formatBytes, type FileCategory, BusyFill, SkeletonRows, busyButtonClass } from '@primnox/ui';
 import { api, type ArtifactRow, type AssetRow, errorText } from '../../lib/crs';
 import { ArtifactPanel } from '../ArtifactPanel';
@@ -250,7 +250,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
                 download={item.original_name}
                 appearance="subtle"
                 size="small"
-                icon={<ArrowDownloadRegular />}
+                icon={<PnxDownload />}
               />
             </Tooltip>
             <Tooltip content="Delete" relationship="label">
@@ -289,7 +289,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
         />
         {filter !== 'Artifacts' && (<>
         <Tooltip content="Re-read Word, Excel and PowerPoint files uploaded before their text could be extracted" relationship="description">
-          <Button appearance="subtle" className={busyButtonClass('long', reprocessing)} icon={<ArrowClockwiseRegular />} disabled={reprocessing} onClick={reprocess}>
+          <Button appearance="subtle" className={busyButtonClass('long', reprocessing)} icon={<PnxRefresh />} disabled={reprocessing} onClick={reprocess}>
             Re-read old files
           </Button>
         </Tooltip>

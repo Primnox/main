@@ -14,8 +14,8 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import { ArrowClockwiseRegular, FolderAddRegular, OrganizationRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxRefresh } from '@primnox/ui';
+import { FolderAddRegular, OrganizationRegular } from '@fluentui/react-icons';
 import { api, type KnowledgeScope } from '../../lib/crs';
 
 const useStyles = makeStyles({
@@ -184,7 +184,7 @@ export function KnowledgeGraph({ initialScope, compact = false }: { initialScope
             </>
           )}
           <Tooltip content="Refresh" relationship="label">
-            <Button size="small" appearance="subtle" icon={<ArrowClockwiseRegular />} onClick={load} />
+            <Button size="small" appearance="subtle" icon={<PnxRefresh />} onClick={load} />
           </Tooltip>
         </div>
       </div>

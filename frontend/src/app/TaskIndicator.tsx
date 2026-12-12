@@ -14,16 +14,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import {
-  CheckmarkCircleRegular,
-  CircleRegular,
-  ClockRegular,
-  EditRegular,
-  ErrorCircleRegular,
-  TaskListLtrRegular,
-  WarningRegular,
-} from '@fluentui/react-icons';
+import { GooSpinner, PnxEdit, PnxWarning } from '@primnox/ui';
+import { CheckmarkCircleRegular, CircleRegular, ClockRegular, ErrorCircleRegular, TaskListLtrRegular } from '@fluentui/react-icons';
 import { api, type TaskRecord } from '../lib/crs';
 
 const POLL_MS = 5000;
@@ -54,7 +46,7 @@ function StatusIcon({ status }: { status: TaskRecord['status'] }) {
       return <ClockRegular />;
     case 'blocked':
     case 'partial':
-      return <WarningRegular className={styles.warn} />;
+      return <PnxWarning className={styles.warn} />;
     case 'completed':
       return <CheckmarkCircleRegular />;
     case 'failed':
@@ -215,7 +207,7 @@ export function TaskIndicator() {
                     <Button
                       size="small"
                       appearance="subtle"
-                      icon={<EditRegular />}
+                      icon={<PnxEdit />}
                       onClick={() => {
                         setEditing(task.id);
                         setGoal(task.goal);

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, makeStyles, mergeClasses, shorthands, tokens, Tooltip } from '@fluentui/react-components';
-import { ChevronRight12Regular, Dismiss12Regular, Globe16Regular, RecordStop16Regular } from '@fluentui/react-icons';
+import { PnxGlobe16 } from '@primnox/ui';
+import { ChevronRight12Regular, Dismiss12Regular, RecordStop16Regular } from '@fluentui/react-icons';
 import { api, type BackgroundJob } from '../../lib/crs';
 import { fmtElapsed } from './nowDoing';
 
@@ -178,7 +179,7 @@ export function BackgroundBar({
                 <span className={s.meta}>{state}</span>
               </button>
               {j.url && j.running && (
-                <Button size="small" appearance="subtle" icon={<Globe16Regular />} className={s.url} onClick={() => onOpen(j.url)}>
+                <Button size="small" appearance="subtle" icon={<PnxGlobe16 />} className={s.url} onClick={() => onOpen(j.url)}>
                   {j.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
                 </Button>
               )}

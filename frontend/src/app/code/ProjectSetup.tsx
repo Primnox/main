@@ -24,8 +24,8 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxDelete16 } from '@primnox/ui';
-import { ArrowClockwise16Regular, Play16Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxDelete16, PnxRefresh16 } from '@primnox/ui';
+import { Play16Regular } from '@fluentui/react-icons';
 import {
   api,
   type CodeAgent,
@@ -250,7 +250,7 @@ function McpTab({ sessionId }: { sessionId: string }) {
                 {m.tools.length > 0 && <Caption1 className={s.muted}>{m.tools.length} tools: {m.tools.slice(0, 8).join(', ')}{m.tools.length > 8 ? '…' : ''}</Caption1>}
               </div>
               <Tooltip content="Restart" relationship="label">
-                <Button appearance="subtle" size="small" icon={<ArrowClockwise16Regular />} disabled={busy}
+                <Button appearance="subtle" size="small" icon={<PnxRefresh16 />} disabled={busy}
                   onClick={() => act(api.restartCodeMcp(sessionId, m.name))} />
               </Tooltip>
             </div>
@@ -508,7 +508,7 @@ function PluginsTab() {
                   ))}
                 </div>
                 <Tooltip content="Update" relationship="label">
-                  <Button appearance="subtle" size="small" icon={<ArrowClockwise16Regular />} disabled={busy}
+                  <Button appearance="subtle" size="small" icon={<PnxRefresh16 />} disabled={busy}
                     onClick={() => act(api.setCodePlugin(p.name, { update: true }))} />
                 </Tooltip>
                 <Tooltip content="Remove" relationship="label">

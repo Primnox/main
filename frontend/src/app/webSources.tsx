@@ -5,7 +5,7 @@
  */
 import { createContext, useContext } from 'react';
 import { Caption1, Link, Text, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
-import { GlobeRegular } from '@fluentui/react-icons';
+import { PnxGlobe } from '@primnox/ui';
 
 export type WebSource = { title: string; url: string; snippet?: string; opened: boolean };
 
@@ -103,7 +103,7 @@ export function SourceLink({ href, children }: { href?: string; children: React.
       content={
         <span className={`pnx-pop ${s.card}`}>
           <Caption1 className={s.site}>
-            <GlobeRegular fontSize={12} aria-hidden />
+            <PnxGlobe fontSize={12} aria-hidden />
             {siteOf(source.url)}
           </Caption1>
           {source.title && <Text size={300} className={s.title}>{source.title}</Text>}

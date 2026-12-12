@@ -27,8 +27,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, ArrowDownloadRegular, ArrowUploadRegular, CheckmarkCircleFilled, EditRegular, MoreHorizontalRegular, NoteRegular, PinFilled, PinOffRegular, PinRegular, PlugConnectedRegular } from '@fluentui/react-icons';
-import { BusyIcon, GooSpinner, onDeviceFor, PnxAdd, PnxDelete } from '@primnox/ui';
+import { ArrowUploadRegular, CheckmarkCircleFilled, NoteRegular, PinFilled, PinOffRegular, PinRegular, PlugConnectedRegular } from '@fluentui/react-icons';
+import { BusyIcon, GooSpinner, onDeviceFor, PnxAdd, PnxDelete, PnxDownload, PnxEdit, PnxMore, PnxRefresh } from '@primnox/ui';
 import { api, type ConnectionTest, type ModelHealth, type ModelProfileRow, type ModelProfiles, errorText } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
 import { ProfileDialog } from './ProfileDialog';
@@ -182,13 +182,13 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
             <Button
               appearance="subtle"
               size="small"
-              icon={busy === '__discover__' ? <BusyIcon kind="network" /> : <ArrowClockwiseRegular />}
+              icon={busy === '__discover__' ? <BusyIcon kind="network" /> : <PnxRefresh />}
               disabled={busy !== null || profiles.length === 0}
               onClick={() => act('__discover__', () => api.discoverAllModels())}
             />
           </Tooltip>
           <Tooltip content="Copy an export (no keys)" relationship="label">
-            <Button appearance="subtle" size="small" icon={<ArrowDownloadRegular />} disabled={profiles.length === 0} onClick={exportProfiles} />
+            <Button appearance="subtle" size="small" icon={<PnxDownload />} disabled={profiles.length === 0} onClick={exportProfiles} />
           </Tooltip>
           <Tooltip content="Import from a file" relationship="label">
             <Button appearance="subtle" size="small" icon={<ArrowUploadRegular />} onClick={() => fileInput.current?.click()} />
@@ -289,14 +289,14 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
                 )}
                 <Menu>
                   <MenuTrigger disableButtonEnhancement>
-                    <Button size="small" appearance="subtle" icon={<MoreHorizontalRegular />} aria-label={`More for ${p.name}`} />
+                    <Button size="small" appearance="subtle" icon={<PnxMore />} aria-label={`More for ${p.name}`} />
                   </MenuTrigger>
                   <MenuPopover>
                     <MenuList>
-                      <MenuItem icon={<EditRegular />} onClick={() => setDialog({ open: true, editing: p })}>
+                      <MenuItem icon={<PnxEdit />} onClick={() => setDialog({ open: true, editing: p })}>
                         Edit
                       </MenuItem>
-                      <MenuItem icon={<ArrowClockwiseRegular />} onClick={() => act(p.name, () => api.discoverModels(p.name))}>
+                      <MenuItem icon={<PnxRefresh />} onClick={() => act(p.name, () => api.discoverModels(p.name))}>
                         Refresh model list
                       </MenuItem>
                       <MenuItem

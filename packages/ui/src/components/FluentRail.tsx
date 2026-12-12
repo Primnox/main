@@ -18,8 +18,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxChat20, PnxChevronDown20 } from '../icons';
-import { Book24Filled, Book24Regular, BrainCircuit24Filled, BrainCircuit24Regular, Chat20Filled, ChatAdd24Regular, Code20Filled, Code20Regular, PanelLeftContract20Regular, PanelLeftExpand20Regular, KeyboardRegular, Search24Regular, SettingsRegular, bundleIcon } from '@fluentui/react-icons';
+import { PnxChat20, PnxChevronDown20, PnxCode20 } from '../icons';
+import { Book24Filled, Book24Regular, BrainCircuit24Filled, BrainCircuit24Regular, Chat20Filled, ChatAdd24Regular, Code20Filled, PanelLeftContract20Regular, PanelLeftExpand20Regular, KeyboardRegular, Search24Regular, SettingsRegular, bundleIcon } from '@fluentui/react-icons';
 import { useEffect, useRef, useState } from 'react';
 import { LiquidSelection } from './LiquidSelection';
 import { PrimnoxMark } from './PrimnoxMark';
@@ -42,7 +42,7 @@ import { PrimnoxMark } from './PrimnoxMark';
 const Book = bundleIcon(Book24Filled, Book24Regular);
 const BrainCircuit = bundleIcon(BrainCircuit24Filled, BrainCircuit24Regular);
 const ChatMode = bundleIcon(Chat20Filled, PnxChat20);
-const CodeMode = bundleIcon(Code20Filled, Code20Regular);
+const CodeMode = bundleIcon(Code20Filled, PnxCode20);
 
 export type RailView = 'chats' | 'code' | 'projects' | 'study' | 'memory' | 'notes' | 'calendar' | 'library';
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, Caption1, Body1Strong, Tooltip, makeStyles, mergeClasses, shorthands, tokens } from '@fluentui/react-components';
-import { ArrowDownloadRegular, ArrowRightRegular } from '@fluentui/react-icons';
+import { PnxDownload } from '@primnox/ui';
+import { ArrowRightRegular } from '@fluentui/react-icons';
 import { api } from '../lib/crs';
 import { ArtifactThumb, useFlavor } from './ArtifactThumb';
 import { morph } from '../lib/morph';
@@ -120,7 +121,7 @@ export function ArtifactCard({
         appearance="subtle"
         size="small"
         className={styles.download}
-        icon={<ArrowDownloadRegular />}
+        icon={<PnxDownload />}
         disabled={saving}
         onClick={download}
         aria-label={`Download ${title}`}

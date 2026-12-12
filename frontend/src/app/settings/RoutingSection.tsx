@@ -10,8 +10,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import { ArrowClockwiseRegular, ArrowCounterclockwiseRegular, ShieldErrorRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxRefresh, PnxRefreshBack } from '@primnox/ui';
+import { ShieldErrorRegular } from '@fluentui/react-icons';
 import { api, type Circuit, type ModelHealth, type RouteStep } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
 import { Section, useSettingsStyles } from './shared';
@@ -97,7 +97,7 @@ export function RoutingSection({ refreshKey }: { refreshKey: number }) {
       }
       actions={
         <Tooltip content="Refresh" relationship="label">
-          <Button appearance="subtle" size="small" icon={<ArrowClockwiseRegular />} onClick={load} />
+          <Button appearance="subtle" size="small" icon={<PnxRefresh />} onClick={load} />
         </Tooltip>
       }
     >
@@ -194,7 +194,7 @@ function CircuitRow({ circuit, busy, onReset }: { circuit: Circuit; busy: boolea
         <Caption1 className={s.sub}>{circuit.reason || '—'}</Caption1>
       </Tooltip>
       <Tooltip content="Forget this and try it on the next turn" relationship="label">
-        <Button size="small" appearance="subtle" icon={<ArrowCounterclockwiseRegular />} disabled={busy} onClick={() => onReset(circuit.key)} />
+        <Button size="small" appearance="subtle" icon={<PnxRefreshBack />} disabled={busy} onClick={() => onReset(circuit.key)} />
       </Tooltip>
     </Card>
   );

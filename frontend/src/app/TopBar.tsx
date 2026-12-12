@@ -18,8 +18,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxChevronDown20, PnxDelete20 } from '@primnox/ui';
-import { ArrowDownload20Regular, EyeOff20Regular, PanelLeftExpand20Regular, PanelRightExpand20Regular, Rename20Regular } from '@fluentui/react-icons';
+import { PnxChevronDown20, PnxDelete20, PnxDownload20 } from '@primnox/ui';
+import { EyeOff20Regular, PanelLeftExpand20Regular, PanelRightExpand20Regular, Rename20Regular } from '@fluentui/react-icons';
 import { NameDialog } from './NameDialog';
 import { useOverflowTooltip } from './OverflowTooltip';
 import { TaskIndicator } from './TaskIndicator';
@@ -170,7 +170,7 @@ export function TopBar({
               </MenuItem>
             )}
             {onExport && !incognito && (
-              <MenuItem icon={<ArrowDownload20Regular />} onClick={onExport}>
+              <MenuItem icon={<PnxDownload20 />} onClick={onExport}>
                 Export chat
               </MenuItem>
             )}

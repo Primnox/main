@@ -13,8 +13,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { QueuedLoader, ThinkLoader, ToolOrbit } from './FluidLoaders';
-import { ArrowCounterclockwiseRegular, CodeRegular, CursorClickRegular, DesktopRegular, EyeRegular, HandRightRegular, KeyboardRegular, LightbulbRegular, TaskListSquareLtrRegular, ArrowSortDownLinesRegular, TextTRegular, WarningRegular, WrenchRegular, GlobeRegular, FolderRegular, BookmarkRegular, HistoryRegular, BookRegular, OpenRegular, PaintBrushRegular, SlideTextRegular, InfoRegular } from '@fluentui/react-icons';
-import { PnxCheck, PnxDocument, PnxSearch } from '../icons';
+import { CursorClickRegular, DesktopRegular, EyeRegular, HandRightRegular, KeyboardRegular, LightbulbRegular, TaskListSquareLtrRegular, ArrowSortDownLinesRegular, TextTRegular, WrenchRegular, BookmarkRegular, HistoryRegular, BookRegular, PaintBrushRegular, SlideTextRegular, InfoRegular } from '@fluentui/react-icons';
+import { PnxCheck, PnxCode, PnxDocument, PnxFolder, PnxGlobe, PnxOpen, PnxRefreshBack, PnxSearch, PnxWarning } from '../icons';
 import { SHOWN_ELSEWHERE, toolWords, type ToolIcon } from './toolWords';
 import type { ComputerAction, ComputerSession, Execution, ToolCall } from '../types';
 
@@ -93,7 +93,7 @@ function StatusIcon({ status }: { status: string }) {
   // R1 while a tool runs, Q2 while it waits its turn (the user's picks).
   if (status === 'running') return <ToolOrbit scale={0.42} />;
   if (status === 'queued') return <QueuedLoader scale={0.7} />;
-  if (status === 'error' || status === 'failed') return <WarningRegular className={styles.bad} />;
+  if (status === 'error' || status === 'failed') return <PnxWarning className={styles.bad} />;
   return <PnxCheck className={styles.ok} />;
 }
 
@@ -143,16 +143,16 @@ export function PlanNote({ plan }: { plan: string }) {
 }
 
 const TOOL_ICONS: Record<ToolIcon, React.ReactElement> = {
-  web: <GlobeRegular />,
-  page: <GlobeRegular />,
+  web: <PnxGlobe />,
+  page: <PnxGlobe />,
   file: <PnxDocument />,
   search: <PnxSearch />,
-  folder: <FolderRegular />,
-  code: <CodeRegular />,
+  folder: <PnxFolder />,
+  code: <PnxCode />,
   memory: <BookmarkRegular />,
   history: <HistoryRegular />,
   skill: <BookRegular />,
-  app: <OpenRegular />,
+  app: <PnxOpen />,
   draw: <PaintBrushRegular />,
   slide: <SlideTextRegular />,
   workspace: <PnxDocument />,
@@ -197,7 +197,7 @@ export function ExecutionRun({
       <AccordionItem value="exec">
         <AccordionHeader icon={<StatusIcon status={execution.status} />}>
           <div className={styles.row}>
-            <CodeRegular className={styles.muted} />
+            <PnxCode className={styles.muted} />
             <Caption1>{execution.summary || `${execution.runtime} run`}</Caption1>
             {changeCount > 0 && (
               <Caption1 className={styles.muted}>
@@ -241,7 +241,7 @@ const ACTION_ICONS: Record<ComputerAction['kind'], React.ReactElement> = {
   type: <TextTRegular />,
   scroll: <ArrowSortDownLinesRegular />,
   keys: <KeyboardRegular />,
-  undo: <ArrowCounterclockwiseRegular />,
+  undo: <PnxRefreshBack />,
 };
 
 /* Shown because the grant really does expire: someone watching an agent work

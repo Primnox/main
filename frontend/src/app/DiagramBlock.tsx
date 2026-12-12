@@ -14,8 +14,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { Code20Regular, Image20Regular, ArrowDownload20Regular, Flowchart20Regular, FullScreenMaximize20Regular, Organization20Regular } from '@fluentui/react-icons';
-import { GooSpinner, PnxCheck20, PnxCopy20, useThemeMode } from '@primnox/ui';
+import { Image20Regular, Flowchart20Regular, FullScreenMaximize20Regular, Organization20Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxCheck20, PnxCode20, PnxCopy20, PnxDownload20, useThemeMode } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { saveArtifact } from './artifactMeta';
 import { svgToPng } from '../lib/svgImage';
@@ -232,7 +232,7 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
         <div className={styles.push}>
           {!failed && (
             <Tooltip content={showCode ? 'Show the diagram' : 'Show the Mermaid source'} relationship="label">
-              <ToggleButton size="small" appearance="subtle" icon={<Code20Regular />} checked={showCode} onClick={() => setShowCode((s) => !s)}>
+              <ToggleButton size="small" appearance="subtle" icon={<PnxCode20 />} checked={showCode} onClick={() => setShowCode((s) => !s)}>
                 Code
               </ToggleButton>
             </Tooltip>
@@ -256,7 +256,7 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
               <Button
                 size="small"
                 appearance="subtle"
-                icon={<ArrowDownload20Regular />}
+                icon={<PnxDownload20 />}
                 aria-label="Download diagram as SVG"
                 onClick={() => saveArtifact('Diagram', 'svg', null, drawn)}
               />

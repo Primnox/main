@@ -28,8 +28,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ChevronLeftRegular, TextDescriptionRegular, ThumbLikeRegular, ThumbLikeFilled, ThumbDislikeRegular, ThumbDislikeFilled, ArrowClockwiseRegular, ArrowDownRegular, EditRegular, TextQuoteRegular, DocumentSearchRegular, RecordRegular, WarningRegular, Speaker2Regular } from '@fluentui/react-icons';
-import { PnxCheck, PnxChevronDown, PnxChevronRight, PnxCopy } from '@primnox/ui';
+import { TextDescriptionRegular, ThumbLikeRegular, ThumbLikeFilled, ThumbDislikeRegular, ThumbDislikeFilled, ArrowDownRegular, TextQuoteRegular, DocumentSearchRegular, RecordRegular, Speaker2Regular } from '@fluentui/react-icons';
+import { PnxCheck, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxEdit, PnxRefresh, PnxWarning } from '@primnox/ui';
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
@@ -1338,7 +1338,7 @@ export function ChatView({
                     a.status === 'uploading' ? (
                       <GooSpinner size="extra-tiny" />
                     ) : a.status === 'failed' ? (
-                      <WarningRegular />
+                      <PnxWarning />
                     ) : (
                       <img src={fileIcon('', a.name)} alt="" aria-hidden="true" className={styles.tagIcon} />
                     )
@@ -1540,7 +1540,7 @@ export function ChatView({
                 {retryingAll ? `Retrying ${retryingAll.done} of ${retryingAll.total}…` : 'They can be retried together, one after another.'}
               </MessageBarBody>
               <MessageBarActions>
-                <Button size="small" className={busyButtonClass('retry', !!retryingAll)} icon={<ArrowClockwiseRegular />} disabled={!!retryingAll} onClick={retryAll}>
+                <Button size="small" className={busyButtonClass('retry', !!retryingAll)} icon={<PnxRefresh />} disabled={!!retryingAll} onClick={retryAll}>
                   Retry all
                 </Button>
               </MessageBarActions>
@@ -1588,7 +1588,7 @@ export function ChatView({
                         className="pnx-edit-last"
                         size="small"
                         appearance="subtle"
-                        icon={<EditRegular />}
+                        icon={<PnxEdit />}
                         onClick={() => setEditing({ id: t.id, text: t.userText, older: !latest })}
                       />
                     </Tooltip>
@@ -1725,7 +1725,7 @@ export function ChatView({
                           <Button
                             size="small"
                             appearance="subtle"
-                            icon={<ArrowClockwiseRegular />}
+                            icon={<PnxRefresh />}
                             disabled={retrying === t.id}
                             onClick={() => void retry(t.id)}
                           >
@@ -1847,7 +1847,7 @@ export function ChatView({
                         {onRetryFocused && (
                           <Button
                             size="small"
-                            icon={<ArrowClockwiseRegular />}
+                            icon={<PnxRefresh />}
                             className={busyButtonClass('retry', retrying === t.id)}
                             disabled={retrying === t.id}
                             onClick={() => retry(t.id, { focused: true })}
@@ -1884,7 +1884,7 @@ export function ChatView({
                         <MessageBarActions>
                           <Button
                             size="small"
-                            icon={<ArrowClockwiseRegular />}
+                            icon={<PnxRefresh />}
                             className={busyButtonClass('retry', retrying === t.id)}
                             disabled={retrying === t.id}
                             onClick={() => retry(t.id)}
@@ -1904,7 +1904,7 @@ export function ChatView({
                         setPickedVersion((p) => ({ ...p, [v.key]: { id: v.ids[to], of: v.ids.length } }));
                       return (
                         <span className={styles.versions}>
-                          <Button size="small" appearance="subtle" icon={<ChevronLeftRegular />} aria-label="Previous version"
+                          <Button size="small" appearance="subtle" icon={<PnxChevronLeft />} aria-label="Previous version"
                             disabled={v.index === 0} onClick={() => go(v.index - 1)} />
                           <Caption1 aria-label={`Version ${v.index + 1} of ${v.ids.length}`}>{v.index + 1} / {v.ids.length}</Caption1>
                           <Button size="small" appearance="subtle" icon={<PnxChevronRight />} aria-label="Next version"
@@ -2006,7 +2006,7 @@ export function ChatView({
                             <Button
                               size="small"
                               appearance="subtle"
-                              icon={<ArrowClockwiseRegular />}
+                              icon={<PnxRefresh />}
                               className={busyButtonClass('retry', retrying === t.id)}
                               disabled={retrying === t.id}
                               onClick={() => retry(t.id)}
@@ -2087,7 +2087,7 @@ export function ChatView({
                           size="small"
                           appearance="primary"
                           shape="circular"
-                          icon={<ArrowClockwiseRegular />}
+                          icon={<PnxRefresh />}
                           onClick={() => {
                             setAskingWhy(null);
                             void retry(t.id);

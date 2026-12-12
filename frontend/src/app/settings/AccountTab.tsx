@@ -24,8 +24,8 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import { ArrowSyncRegular, OpenRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxOpen } from '@primnox/ui';
+import { ArrowSyncRegular } from '@fluentui/react-icons';
 import { api, ApiError, friendlyError, type Account } from '../../lib/crs';
 import { BackupSetup } from '../account/BackupSetup';
 import { useAccount } from '../account/context';
@@ -465,7 +465,7 @@ export function AccountTab() {
               Backup stops. What's already in the repository stays there, and you stay signed in to Primnox. To take away
               Primnox's GitHub access completely, also{' '}
               <Link as="button" inline onClick={() => run(() => api.openAccountPage('revoke'))}>
-                revoke it on GitHub <OpenRegular fontSize={12} />
+                revoke it on GitHub <PnxOpen fontSize={12} />
               </Link>
               .
             </DialogContent>

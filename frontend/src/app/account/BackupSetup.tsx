@@ -10,8 +10,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import { OpenRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxOpen } from '@primnox/ui';
 import { ApiError, api, friendlyError } from '../../lib/crs';
 import { useAccount } from './context';
 import { RecoveryWords } from './RecoveryWords';
@@ -277,7 +276,7 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
             </MessageBar>
           )}
           <div className={styles.actions}>
-            <Button appearance="primary" icon={<OpenRegular />} onClick={openInstall}>
+            <Button appearance="primary" icon={<PnxOpen />} onClick={openInstall}>
               Install Primnox on GitHub
             </Button>
             <Button onClick={enable}>I've installed it</Button>

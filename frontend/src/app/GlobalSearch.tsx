@@ -10,8 +10,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { FolderRegular, SettingsRegular, FlashRegular } from '@fluentui/react-icons';
-import { PnxChat, PnxDocument, PnxMemory, PnxSearch } from '@primnox/ui';
+import { SettingsRegular, FlashRegular } from '@fluentui/react-icons';
+import { PnxChat, PnxDocument, PnxFolder, PnxMemory, PnxSearch } from '@primnox/ui';
 import { fileKindLabel, GooSpinner } from '@primnox/ui';
 import { api, type AssetRow, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
@@ -352,7 +352,7 @@ export function GlobalSearch({
           .slice(0, PER_GROUP)
           .map((f) => ({
             key: f.id,
-            icon: <FolderRegular fontSize={16} />,
+            icon: <PnxFolder fontSize={16} />,
             text: f.name,
             run: () => {
               onNavigate('projects');

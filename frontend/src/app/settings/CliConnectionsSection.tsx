@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Badge, Button, Caption1, Card, Dropdown, MessageBar, MessageBarBody, Option, Text, makeStyles, tokens } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, CheckmarkCircleFilled } from '@fluentui/react-icons';
-import { PnxCheck, PnxCopy } from '@primnox/ui';
+import { CheckmarkCircleFilled } from '@fluentui/react-icons';
+import { PnxCheck, PnxCopy, PnxRefresh } from '@primnox/ui';
 import { GooSpinner } from '@primnox/ui';
 import { api, errorText, type SubscriptionCli } from '../../lib/crs';
 import { Section, StatusDot, type Tone } from './shared';
@@ -161,7 +161,7 @@ export function CliConnectionsSection({ refreshKey }: { refreshKey: number }) {
       actions={
         <Button
           appearance="subtle"
-          icon={checking ? <GooSpinner size="extra-tiny" /> : <ArrowClockwiseRegular />}
+          icon={checking ? <GooSpinner size="extra-tiny" /> : <PnxRefresh />}
           disabled={checking}
           onClick={() => void load()}
         >

@@ -20,9 +20,9 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxCheck16, PnxChevronDown16, PnxChevronRight16, PnxCopy16, PnxDismiss20 } from '@primnox/ui';
+import { GooSpinner, PnxCheck16, PnxChevronDown16, PnxChevronRight16, PnxCode16, PnxCopy16, PnxDismiss20, PnxRefresh16 } from '@primnox/ui';
 import { CheckDialog } from './CheckDialog';
-import { ArrowClockwise16Regular, ShieldCheckmark16Regular, ArrowUndo16Regular, BranchFork16Regular, Checkmark12Regular, Code16Regular, DocumentEdit16Regular, FolderOpen16Regular, Comment16Regular } from '@fluentui/react-icons';
+import { ShieldCheckmark16Regular, ArrowUndo16Regular, BranchFork16Regular, Checkmark12Regular, DocumentEdit16Regular, FolderOpen16Regular, Comment16Regular } from '@fluentui/react-icons';
 import { ApiError, api, type CodeFileDiff, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';
 import type { CodeTurn } from './codeFold';
@@ -637,7 +637,7 @@ export function ChangesDrawer({
             <div className={s.headActions}>
               {tab === 'git' && (
                 <Tooltip content="Read git again" relationship="label">
-                  <Button appearance="subtle" icon={<ArrowClockwise16Regular />} onClick={onRefreshGit} />
+                  <Button appearance="subtle" icon={<PnxRefresh16 />} onClick={onRefreshGit} />
                 </Tooltip>
               )}
               <Button appearance="subtle" aria-label="Close" icon={<PnxDismiss20 />} onClick={onClose} />
@@ -785,7 +785,7 @@ export function FolderMenu({
               Open in File Explorer
             </MenuItem>
             {vscode && (
-              <MenuItem icon={<Code16Regular />} onClick={() => void open('vscode')}>
+              <MenuItem icon={<PnxCode16 />} onClick={() => void open('vscode')}>
                 Open in VS Code
               </MenuItem>
             )}

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { keyHint } from '../shortcuts';
 import { Body1Strong, Button, Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { PnxAdd16, PnxDismiss20, PnxSend16 } from '@primnox/ui';
-import { ArrowClockwise16Regular, Dismiss12Regular } from '@fluentui/react-icons';
+import { PnxAdd16, PnxDismiss20, PnxRefresh16, PnxSend16 } from '@primnox/ui';
+import { Dismiss12Regular } from '@fluentui/react-icons';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
@@ -242,7 +242,7 @@ export function XtermPane({
           <Button appearance="subtle" size="small" icon={<PnxSend16 />} onClick={sendToChat} />
         </Tooltip>
         <Tooltip content="Restart the terminal" relationship="label">
-          <Button appearance="subtle" size="small" icon={<ArrowClockwise16Regular />} onClick={restart} disabled={status === 'error'} />
+          <Button appearance="subtle" size="small" icon={<PnxRefresh16 />} onClick={restart} disabled={status === 'error'} />
         </Tooltip>
         <Tooltip content={`Hide (${keyHint(['Ctrl', '`'])}). It keeps running.`} relationship="label">
           <Button appearance="subtle" size="small" icon={<PnxDismiss20 />} onClick={onClose} />

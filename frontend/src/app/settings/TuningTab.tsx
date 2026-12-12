@@ -21,8 +21,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import { ArrowCounterclockwiseRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxRefreshBack } from '@primnox/ui';
 import { api, type Tunable } from '../../lib/crs';
 import { useSettingsStyles } from './shared';
 
@@ -240,7 +239,7 @@ export function TuningTab() {
                   </Badge>
                   {!fromEnv && t.source === 'saved' && (
                     <Tooltip content={`Back to the default, ${t.default}`} relationship="label">
-                      <Button size="small" appearance="subtle" icon={<ArrowCounterclockwiseRegular />} disabled={busy} onClick={() => reset(t.key)} />
+                      <Button size="small" appearance="subtle" icon={<PnxRefreshBack />} disabled={busy} onClick={() => reset(t.key)} />
                     </Tooltip>
                   )}
                 </div>

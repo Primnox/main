@@ -21,8 +21,8 @@ import {
   Option,
   Textarea,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxDelete16, PnxDismiss20 } from '@primnox/ui';
-import { ArrowClockwise16Regular, ArrowLeft16Regular, ArrowRight16Regular, Globe16Regular, Open16Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxDelete16, PnxDismiss20, PnxGlobe16, PnxOpen16, PnxRefresh16 } from '@primnox/ui';
+import { ArrowLeft16Regular, ArrowRight16Regular } from '@fluentui/react-icons';
 import { api } from '../../lib/crs';
 import * as native from '../../lib/nativeBrowser';
 import { codeError } from './errors';
@@ -258,7 +258,7 @@ export function BrowserPane({
           />
         </Tooltip>
         <Tooltip content="Reload" relationship="label">
-          <Button appearance="subtle" size="small" icon={loading ? <GooSpinner size="extra-tiny" /> : <ArrowClockwise16Regular />}
+          <Button appearance="subtle" size="small" icon={loading ? <GooSpinner size="extra-tiny" /> : <PnxRefresh16 />}
             disabled={!url}
             onClick={() => (real ? void native.go('reload') : setNonce((n) => n + 1))}
           />
@@ -273,7 +273,7 @@ export function BrowserPane({
           <Input
             size="small"
             style={{ width: '100%' }}
-            contentBefore={<Globe16Regular />}
+            contentBefore={<PnxGlobe16 />}
             value={typed}
             placeholder="localhost:5173, or any address"
             aria-label="Address"
@@ -284,7 +284,7 @@ export function BrowserPane({
           <Button
             appearance="subtle"
             size="small"
-            icon={<Open16Regular />}
+            icon={<PnxOpen16 />}
             disabled={!url}
             as="a"
             href={(shown || url) || undefined}
@@ -313,7 +313,7 @@ export function BrowserPane({
           />
         ) : (
           <div className={s.blank}>
-            <Globe16Regular style={{ width: 28, height: 28 }} />
+            <PnxGlobe16 style={{ width: 28, height: 28 }} />
             <Body1>See what your project serves, beside the work.</Body1>
             {suggestions.length > 0 && (
               <>

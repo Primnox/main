@@ -24,8 +24,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, CursorClickRegular, ArrowDownloadRegular, CopyAddRegular, ArrowUndoRegular, BugRegular, CommentRegular, PrintRegular, ReadingModeMobileRegular, TextCollapseRegular, TextExpandRegular, TextGrammarWandRegular, WandRegular, ArrowSwapRegular, EmojiRegular, TextBulletListSquareSearchRegular, CodeTextEditRegular, AppsListRegular, ArrowCounterclockwiseRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular, EditRegular, GlobeRegular, SparkleRegular, WrenchRegular } from '@fluentui/react-icons';
-import { PnxCheck, PnxChevronDown, PnxCopy, PnxDismiss, PnxSend } from '@primnox/ui';
+import { CursorClickRegular, CopyAddRegular, ArrowUndoRegular, BugRegular, CommentRegular, PrintRegular, ReadingModeMobileRegular, TextCollapseRegular, TextExpandRegular, TextGrammarWandRegular, WandRegular, ArrowSwapRegular, EmojiRegular, TextBulletListSquareSearchRegular, CodeTextEditRegular, AppsListRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular, SparkleRegular, WrenchRegular } from '@fluentui/react-icons';
+import { PnxCheck, PnxChevronDown, PnxCopy, PnxDismiss, PnxDownload, PnxEdit, PnxGlobe, PnxRefresh, PnxRefreshBack, PnxSend } from '@primnox/ui';
 import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
@@ -683,7 +683,7 @@ export function ArtifactPanel({
                       Copy
                     </MenuItem>
                     <MenuItem
-                      icon={<ArrowDownloadRegular />}
+                      icon={<PnxDownload />}
                       secondaryContent={downloadName(loaded.title, loaded.kind, loaded.language).replace(/^.*(\.[^.]+)$/, '$1')}
                       onClick={() => saveArtifact(loaded.title, loaded.kind, loaded.language, loaded.content)}
                     >
@@ -691,7 +691,7 @@ export function ArtifactPanel({
                     </MenuItem>
                     {loaded.kind === 'markdown' && (
                       <MenuItem
-                        icon={<GlobeRegular />}
+                        icon={<PnxGlobe />}
                         secondaryContent=".html"
                         disabled={showing !== 'preview'}
                         onClick={() => docRef.current && saveDocAsPage(loaded.title, docRef.current.innerHTML)}
@@ -739,7 +739,7 @@ export function ArtifactPanel({
             <Button
               appearance="subtle"
               size="small"
-              icon={<ArrowClockwiseRegular />}
+              icon={<PnxRefresh />}
               onClick={() => setRestarts((n) => n + 1)}
               aria-label="Refresh the page"
             />
@@ -765,7 +765,7 @@ export function ArtifactPanel({
             Version {shown} of {latest}
             {loaded.summary && loaded.summary !== 'created' ? ` · ${loaded.summary}` : ''}
           </Caption1>
-          <Button size="small" appearance="primary" icon={<ArrowCounterclockwiseRegular />} disabled={busy} onClick={restore}>
+          <Button size="small" appearance="primary" icon={<PnxRefreshBack />} disabled={busy} onClick={restore}>
             Restore this version
           </Button>
         </div>
@@ -968,7 +968,7 @@ export function ArtifactPanel({
                 </form>
               ) : (
                 <>
-                  <Button size="small" appearance="subtle" icon={<EditRegular />} onMouseDown={(e) => e.preventDefault()} onClick={() => setEditing(true)}>
+                  <Button size="small" appearance="subtle" icon={<PnxEdit />} onMouseDown={(e) => e.preventDefault()} onClick={() => setEditing(true)}>
                     Edit
                   </Button>
                   <Button

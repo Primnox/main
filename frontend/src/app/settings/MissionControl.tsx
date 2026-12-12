@@ -10,8 +10,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import { ArrowClockwiseRegular, PlugConnectedRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxRefresh } from '@primnox/ui';
+import { PlugConnectedRegular } from '@fluentui/react-icons';
 import { api, type ConnectionTest, type ModelHealth, type Telemetry } from '../../lib/crs';
 import { Section, StatusDot, useSettingsStyles } from './shared';
 
@@ -143,7 +143,7 @@ export function MissionControl({ refreshKey, onMeasured }: { refreshKey: number;
                 : 'All clear'}
           </Badge>
           <Tooltip content="Refresh" relationship="label">
-            <Button appearance="subtle" size="small" icon={<ArrowClockwiseRegular />} onClick={load} />
+            <Button appearance="subtle" size="small" icon={<PnxRefresh />} onClick={load} />
           </Tooltip>
         </>
       }

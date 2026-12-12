@@ -16,8 +16,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import { ArrowCounterclockwiseRegular, ArrowDownloadRegular, OpenRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxDownload, PnxOpen, PnxRefreshBack } from '@primnox/ui';
 import { PnxDocument } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { CompareVersionsDialog } from './CompareVersionsDialog';
@@ -173,18 +172,18 @@ export function CanvasBlock({
         </Caption1>
         {ws && (
           <Tooltip content="Download" relationship="label">
-            <Button appearance="subtle" size="small" icon={<ArrowDownloadRegular />} onClick={download} aria-label={`Download ${ws.title}`} />
+            <Button appearance="subtle" size="small" icon={<PnxDownload />} onClick={download} aria-label={`Download ${ws.title}`} />
           </Tooltip>
         )}
         {onOpen && (
-          <Button appearance="subtle" size="small" icon={<OpenRegular />} onClick={onOpen}>
+          <Button appearance="subtle" size="small" icon={<PnxOpen />} onClick={onOpen}>
             Open
           </Button>
         )}
         {!pinned && versions.length > 1 && (
           <Menu>
             <MenuTrigger disableButtonEnhancement>
-              <MenuButton appearance="subtle" size="small" icon={<ArrowCounterclockwiseRegular />} disabled={busy}>
+              <MenuButton appearance="subtle" size="small" icon={<PnxRefreshBack />} disabled={busy}>
                 History
               </MenuButton>
             </MenuTrigger>

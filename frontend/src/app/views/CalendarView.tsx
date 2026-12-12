@@ -25,9 +25,9 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxAdd, PnxChevronRight } from '@primnox/ui';
+import { GooSpinner, PnxAdd, PnxChevronLeft, PnxChevronRight, PnxOpen } from '@primnox/ui';
 import { useElementWidth } from '../useWidth';
-import { CalendarLtrRegular, ChevronLeftRegular, LocationRegular, OpenRegular } from '@fluentui/react-icons';
+import { CalendarLtrRegular, LocationRegular } from '@fluentui/react-icons';
 import { api, type CalendarEvent, type CalendarEventInput, errorText } from '../../lib/crs';
 
 const MAX_CHIPS = 3;
@@ -275,7 +275,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
       <div className={mergeClasses(styles.main, stacked && styles.mainStacked)}>
         <div className={mergeClasses(styles.header, stacked && styles.headerStacked)}>
           <Tooltip content="Previous month" relationship="label">
-            <Button appearance="subtle" icon={<ChevronLeftRegular />} onClick={() => move(-1)} />
+            <Button appearance="subtle" icon={<PnxChevronLeft />} onClick={() => move(-1)} />
           </Tooltip>
           <Tooltip content="Next month" relationship="label">
             <Button appearance="subtle" icon={<PnxChevronRight />} onClick={() => move(1)} />
@@ -459,7 +459,7 @@ function EventDialog({
             <DialogActions>
               {event.url && (
                 <Link href={event.url} target="_blank" rel="noreferrer">
-                  <OpenRegular fontSize={14} /> Open in Google Calendar
+                  <PnxOpen fontSize={14} /> Open in Google Calendar
                 </Link>
               )}
               <Button appearance="primary" onClick={onClose}>

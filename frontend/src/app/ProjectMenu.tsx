@@ -15,8 +15,8 @@ import {
   MenuTrigger,
   Textarea,
 } from '@fluentui/react-components';
-import { MoreHorizontalRegular, RenameRegular, TextBulletListSquareEditRegular } from '@fluentui/react-icons';
-import { PnxDelete, PnxMemory } from '@primnox/ui';
+import { RenameRegular, TextBulletListSquareEditRegular } from '@fluentui/react-icons';
+import { PnxDelete, PnxMemory, PnxMore } from '@primnox/ui';
 import { errorText } from '../lib/crs';
 import { NameDialog } from './NameDialog';
 
@@ -60,7 +60,7 @@ export function ProjectMenu({
     <>
       <Menu>
         <MenuTrigger disableButtonEnhancement>
-          <Button size="small" appearance="subtle" icon={<MoreHorizontalRegular />} aria-label={`Options for project ${project.name}`} />
+          <Button size="small" appearance="subtle" icon={<PnxMore />} aria-label={`Options for project ${project.name}`} />
         </MenuTrigger>
         <MenuPopover>
           <MenuList>

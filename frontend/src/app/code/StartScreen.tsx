@@ -22,15 +22,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import {
-  ChevronDown12Regular,
-  Folder16Regular,
-  FolderAdd16Regular,
-  FolderOpen16Regular,
-  History20Regular,
-  TaskListSquareLtr16Regular,
-  BranchFork16Regular,
-} from '@fluentui/react-icons';
+import { PnxFolder16 } from '@primnox/ui';
+import { ChevronDown12Regular, FolderAdd16Regular, FolderOpen16Regular, History20Regular, TaskListSquareLtr16Regular, BranchFork16Regular } from '@fluentui/react-icons';
 import { api, type CodeMode, type CodeProject } from '../../lib/crs';
 import { codeError } from './errors';
 import { ModelPicker } from '../ModelPicker';
@@ -208,7 +201,7 @@ export function StartScreen({
         <Button
           appearance="subtle"
           size="small"
-          icon={<Folder16Regular />}
+          icon={<PnxFolder16 />}
           className={mergeClasses(s.project, !folder && s.projectEmpty)}
           title={folder ?? undefined}
           disabled={busy !== null}
@@ -224,7 +217,7 @@ export function StartScreen({
               <MenuGroup>
                 <MenuGroupHeader>Recent</MenuGroupHeader>
                 {projects.slice(0, 6).map((p) => (
-                  <MenuItem key={p.folder} icon={<Folder16Regular />} onClick={() => setFolder(p.folder)}>
+                  <MenuItem key={p.folder} icon={<PnxFolder16 />} onClick={() => setFolder(p.folder)}>
                     {baseName(p.folder)}
                     <span className={s.menuPath}>{p.folder}</span>
                   </MenuItem>
@@ -364,7 +357,7 @@ export function StartScreen({
                   title={p.folder}
                 >
                   <span className={s.cardName}>
-                    <Folder16Regular style={{ flexShrink: 0 }} />
+                    <PnxFolder16 style={{ flexShrink: 0 }} />
                     <Body1Strong className={s.cardTitle}>{baseName(p.folder)}</Body1Strong>
                   </span>
                   <span className={s.cardPath}>{p.folder}</span>

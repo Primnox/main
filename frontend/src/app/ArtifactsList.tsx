@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Body1Strong, Button, Caption1, Tooltip, makeStyles, shorthands, tokens } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, OpenRegular, SparkleRegular } from '@fluentui/react-icons';
-import { PnxDelete, RailListSkeleton } from '@primnox/ui';
+import { SparkleRegular } from '@fluentui/react-icons';
+import { PnxDelete, PnxOpen, PnxRefresh, RailListSkeleton } from '@primnox/ui';
 import { api, errorText, type ArtifactRow } from '../lib/crs';
 import { ACCENT, kindIcon, kindLabel } from './artifactMeta';
 import { EmptyState } from './PageChrome';
@@ -125,7 +125,7 @@ export function ArtifactsList({
       {error && (
         <div className={styles.error} role="alert">
           <Caption1>{error} </Caption1>
-          <Button size="small" appearance="subtle" icon={<ArrowClockwiseRegular />} onClick={load}>
+          <Button size="small" appearance="subtle" icon={<PnxRefresh />} onClick={load}>
             Try again
           </Button>
         </div>
@@ -164,7 +164,7 @@ export function ArtifactsList({
               </button>
               <div className={`pnx-tile-actions ${styles.actions}`}>
                 <Tooltip content="Open in its chat" relationship="label">
-                  <Button appearance="subtle" size="small" icon={<OpenRegular />} onClick={() => (onOpenInChat ?? onOpen)(a)} aria-label={`Open ${a.title} in its chat`} />
+                  <Button appearance="subtle" size="small" icon={<PnxOpen />} onClick={() => (onOpenInChat ?? onOpen)(a)} aria-label={`Open ${a.title} in its chat`} />
                 </Tooltip>
                 <Tooltip content="Delete" relationship="label">
                   <Button appearance="subtle" size="small" icon={<PnxDelete />} onClick={() => remove(a)} aria-label={`Delete ${a.title}`} />

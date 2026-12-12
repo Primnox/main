@@ -23,8 +23,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import { ChatMultipleRegular, GlobeRegular, LockClosedRegular } from '@fluentui/react-icons';
+import { GooSpinner, PnxGlobe } from '@primnox/ui';
+import { ChatMultipleRegular, LockClosedRegular } from '@fluentui/react-icons';
 import { api, type Integration } from '../../lib/crs';
 import { StatusDot, useSettingsStyles } from './shared';
 
@@ -60,7 +60,7 @@ function Logos({ integration }: { integration: Integration }) {
   if (integration.id === 'web') {
     return (
       <span className={styles.logos}>
-        <GlobeRegular className={styles.webLogo} />
+        <PnxGlobe className={styles.webLogo} />
       </span>
     );
   }
