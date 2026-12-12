@@ -112,12 +112,9 @@ const useStyles = makeStyles({
   },
   copyHost: { ':hover > button': { opacity: 1 } },
 
-  chip: { flexShrink: 0, maxWidth: '200px', fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
   noShrink: { flexShrink: 0 },
   diffStat: { display: 'inline-flex', alignItems: 'baseline', gap: '6px', fontVariantNumeric: 'tabular-nums' },
   statFiles: { color: tokens.colorNeutralForeground3 },
-  chipText: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  dirty: { color: tokens.colorPaletteDarkOrangeForeground1, fontFamily: tokens.fontFamilyBase },
 
   drawer: { width: 'min(560px, 100vw)' },
   body: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM, paddingBottom: tokens.spacingVerticalXL },
@@ -415,24 +412,6 @@ export function useGitStatus(sessionId: string, refreshKey: number) {
     };
   }, [sessionId, refreshKey, tick]);
   return { status, refresh: () => setTick((n) => n + 1) };
-}
-
-export function GitChip({ status, onOpen }: { status: CodeGitStatus | null; onOpen: () => void }) {
-  const s = useStyles();
-  if (!status || !status.repo) return null;
-  const n = status.files.length;
-  const sync = [status.ahead ? `${status.ahead} ahead` : '', status.behind ? `${status.behind} behind` : ''].filter(Boolean).join(', ');
-  const tip = `${status.branch ? `On ${status.branch}` : 'Detached HEAD'}${sync ? ` (${sync})` : ''} · ${
-    n ? `${n} uncommitted ${n === 1 ? 'file' : 'files'}` : 'nothing uncommitted'
-  }`;
-  return (
-    <Tooltip content={tip} relationship="description">
-      <Button appearance="subtle" size="small" icon={<PnxBranch16 />} className={s.chip} onClick={onOpen}>
-        <span className={s.chipText}>{status.branch ?? 'detached'}</span>
-        {n > 0 && <span className={s.dirty}>&nbsp;· {n}</span>}
-      </Button>
-    </Tooltip>
-  );
 }
 
 function StatusBadge({ status }: { status: string }) {

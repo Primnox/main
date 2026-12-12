@@ -41,7 +41,6 @@ export type {
   TurnStatus,
   UserQuestion,
 } from '@primnox/ui';
-export { COMPUTER_TOOLS, TERMINAL } from '@primnox/ui';
 
 /* The four this file itself speaks in — the fold's state, the turns it folds,
    and the two return types below. */
