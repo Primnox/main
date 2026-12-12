@@ -53,7 +53,10 @@ class Refused(PermissionError):
 def is_uninstaller(name: str, launch_path: str) -> bool:
     lowered_name, lowered_path = name.lower(), launch_path.lower()
     return (lowered_name.startswith("uninstall") or " uninstall" in lowered_name
-            or "unins000" in lowered_path
+            # unins000.exe, uninstall.exe, uninst.exe, uninstaller.exe, and
+            # "setup.exe /uninstall": the path says it even when the name does not.
+            or "uninst" in lowered_path.replace("\\", "/").rsplit("/", 1)[-1]
+            or "/uninstall" in lowered_path or "--uninstall" in lowered_path
             or ("msiexec" in lowered_path and "/x" in lowered_path))
 
 
