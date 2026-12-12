@@ -76,6 +76,7 @@ pandas
 # It was in the old shared dev venv and never listed: a fresh install on a
 # second machine (2026-11-24) failed on `import psutil` before serving anything.
 psutil
+rich            # the terminal client (primnox2/cli.py)
 # Chromium's DevTools socket (computer/chromium.py, imported when a browser
 # page is read through CDP). Same story: present by accident, never listed.
 websocket-client
