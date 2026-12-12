@@ -440,6 +440,51 @@ export function ArtifactPanel({
     [loaded?.title],
   );
 
+  /* The page's own Download button: the frame hands over the file, saved here
+     like any download. */
+  const onDownload = useCallback((file: Blob, name: string) => {
+    const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim() || 'download';
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = safe;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    const size = file.size < 1024 * 1024 ? `${Math.max(1, Math.round(file.size / 1024))} KB` : `${(file.size / 1024 / 1024).toFixed(1)} MB`;
+    setSavedVideo(`Saved ${safe} (${size}) to your downloads.`);
+  }, []);
+
+  /* What the page keeps in localStorage, kept between visits (backend
+     artifacts/service.py). Loaded before the page is shown, so its first
+     script already sees it; written back half a second after the page stops
+     changing it. `stored` is null while loading. */
+  const [stored, setStored] = useState<{ id: string } | null>(null);
+  const storedData = useRef<Record<string, string>>({});
+  const storeTimer = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (!id) return;
+    let live = true;
+    setStored(null);
+    api.artifactData(id).then(
+      (r) => { if (live) { storedData.current = r.data ?? {}; setStored({ id }); } },
+      () => { if (live) { storedData.current = {}; setStored({ id }); } },
+    );
+    return () => { live = false; };
+  }, [id]);
+  const storage = useMemo(() => (stored ? {
+    initial: () => storedData.current,
+    onChange: (data: Record<string, string>) => {
+      storedData.current = data;
+      window.clearTimeout(storeTimer.current);
+      const target = stored.id;
+      storeTimer.current = window.setTimeout(() => {
+        api.putArtifactData(target, data).catch((e) => setError(errorText(e, 'Could not save what the page stored.')));
+      }, 500);
+    },
+  } : undefined), [stored]);
+
   const onRuntimeError = useCallback((m: string) => {
     setRuntime((list) => (list.includes(m) || list.length >= 5 ? list : [...list, m]));
   }, []);
@@ -930,7 +975,7 @@ export function ArtifactPanel({
                 </pre>
               )
             ) : loaded.kind === 'html' ? (
-              <ArtifactFrame key={restarts} picking={pointing} onPick={onAsk ? (el) => { setPointing(false); setTarget(el); setTargetAsk(''); } : undefined} onPickCancel={() => setPointing(false)} html={content} title={loaded.title} onRuntimeError={onRuntimeError} onSave={onSave} />
+              storage ? (<ArtifactFrame key={restarts} picking={pointing} onPick={onAsk ? (el) => { setPointing(false); setTarget(el); setTargetAsk(''); } : undefined} onPickCancel={() => setPointing(false)} html={content} title={loaded.title} onRuntimeError={onRuntimeError} onSave={onSave} onDownload={onDownload} storage={storage} />) : <div />
             ) : loaded.kind === 'svg' ? (
               <div className={styles.imageWrap}>
                 <img src={svgDataUrl(content)} alt={loaded.title} className={styles.image} />

@@ -21,8 +21,10 @@ Edits are find-and-replace patches applied with tools/patching.py, the same code
 from __future__ import annotations
 
 import json
+import re
 import time
 
+from .. import paths
 from ..ids import new_id
 from ..kernel.events import bus
 from ..storage import db
@@ -307,6 +309,50 @@ def rename(artifact_id: str, title) -> dict:
     return row
 
 
+# ── Saved data ───────────────────────────────────────────────────────────────
+# What a page keeps in localStorage. The page runs in an opaque origin with no
+# storage of its own, so the frame hands every change to the app and the app
+# keeps it here, one JSON file per artifact, put back the next time it opens.
+# Shared by every version, so a fix to the page keeps the user's data.
+DATA_MAX_BYTES = 5 * 1024 * 1024
+_ID = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
+
+
+def _data_file(artifact_id: str):
+    if not _ID.match(artifact_id or ""):
+        raise KeyError("That artifact no longer exists. It may have been deleted.")
+    return paths.root() / "artifact_data" / f"{artifact_id}.json"
+
+
+def get_data(artifact_id: str) -> dict:
+    with db.tx() as c:
+        _exists(c, artifact_id)
+    path = _data_file(artifact_id)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {str(k): str(v) for k, v in data.items()} if isinstance(data, dict) else {}
+
+
+def set_data(artifact_id: str, data) -> dict:
+    if not isinstance(data, dict) or not all(isinstance(k, str) and isinstance(v, str)
+                                             for k, v in data.items()):
+        raise ArtifactError("Saved data must be text keys with text values.")
+    raw = json.dumps(data, ensure_ascii=False)
+    if len(raw.encode("utf-8")) > DATA_MAX_BYTES:
+        raise ArtifactError(f"This page tried to save more than {DATA_MAX_BYTES // (1024 * 1024)} MB, "
+                            "so the newest change wasn't kept.")
+    with db.tx() as c:
+        _exists(c, artifact_id)
+    path = _data_file(artifact_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(raw, encoding="utf-8")
+    tmp.replace(path)
+    return {"id": artifact_id, "bytes": len(raw), "keys": len(data)}
+
+
 def delete(artifact_id: str) -> dict:
     pending = []
     with db.tx() as c:
@@ -314,4 +360,8 @@ def delete(artifact_id: str) -> dict:
         c.execute("DELETE FROM artifacts WHERE id=?", (artifact_id,))
         pending.append(_announce(c, "artifact.deleted", row, row["current_version"], None))
     bus.deferred_fanout(pending)
+    try:
+        _data_file(artifact_id).unlink(missing_ok=True)
+    except (OSError, KeyError):
+        pass
     return {"id": artifact_id, "deleted": True}

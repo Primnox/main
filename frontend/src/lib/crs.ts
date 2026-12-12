@@ -1323,6 +1323,13 @@ export const api = {
   /** A copy of the current version as a new artifact in the same chat. */
   duplicateArtifact: (id: string): Promise<ArtifactRow> =>
     fetch(`${API}/artifacts/${encodeURIComponent(id)}/duplicate`, { method: 'POST' }).then(json),
+  /** What an artifact's page saved in localStorage, kept between visits. */
+  artifactData: (id: string): Promise<{ data: Record<string, string> }> =>
+    fetch(`${API}/artifacts/${id}/data`).then(json),
+  putArtifactData: (id: string, data: Record<string, string>): Promise<{ bytes: number }> =>
+    fetch(`${API}/artifacts/${id}/data`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data }),
+    }).then(json),
   renameArtifact: (id: string, title: string): Promise<ArtifactRow> =>
     fetch(`${API}/artifacts/${encodeURIComponent(id)}`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title }),

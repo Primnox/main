@@ -11,6 +11,8 @@ the message written for a person, which the front end's request helper shows.
     POST   /artifacts/{id}/duplicate               a copy, as a new artifact
     PATCH  /artifacts/{id}          {"title"}      rename
     DELETE /artifacts/{id}
+    GET    /artifacts/{id}/data                    what the page saved (localStorage)
+    PUT    /artifacts/{id}/data     {"data"}       replace it
 """
 from __future__ import annotations
 
@@ -26,12 +28,21 @@ class RestoreBody(BaseModel):
     version: StrictInt
 
 
+class DataBody(BaseModel):
+    data: dict[StrictStr, StrictStr]
+
+
 class RenameBody(BaseModel):
     title: StrictStr = Field(max_length=service.TITLE_MAX * 4)
 
 
 def _missing(exc: KeyError) -> HTTPException:
-    return HTTPException(status_code=404, detail=str(exc.args[0]) if exc.args else "not found")
+    # The service's KeyErrors name ids for the model ("no artifact art_1"); the
+    # person reading this answer needs the sentence, not the id.
+    said = str(exc.args[0]) if exc.args else ""
+    if "has no version" in said:
+        return HTTPException(status_code=404, detail="That version of the artifact doesn't exist.")
+    return HTTPException(status_code=404, detail="That artifact no longer exists. It may have been deleted.")
 
 
 @router.get("/artifacts")
@@ -94,3 +105,21 @@ def delete(artifact_id: str) -> dict:
         return service.delete(artifact_id)
     except KeyError as exc:
         raise _missing(exc)
+
+
+@router.get("/artifacts/{artifact_id}/data")
+def get_data(artifact_id: str) -> dict:
+    try:
+        return {"data": service.get_data(artifact_id)}
+    except KeyError as exc:
+        raise _missing(exc)
+
+
+@router.put("/artifacts/{artifact_id}/data")
+def put_data(artifact_id: str, body: DataBody) -> dict:
+    try:
+        return service.set_data(artifact_id, body.data)
+    except KeyError as exc:
+        raise _missing(exc)
+    except service.ArtifactError as exc:
+        raise HTTPException(status_code=413, detail=str(exc))

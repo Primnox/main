@@ -45,7 +45,44 @@ const STORAGE_SHIM = `<script>['localStorage','sessionStorage'].forEach(function
 var m=new Map(),s={getItem:function(k){k=String(k);return m.has(k)?m.get(k):null},setItem:function(k,v){m.set(String(k),String(v))},
 removeItem:function(k){m.delete(String(k))},clear:function(){m.clear()},key:function(i){var a=Array.from(m.keys());return i<a.length?a[i]:null},
 get length(){return m.size}};Object.defineProperty(window,n,{value:s,configurable:true})});</script>`;
-const FIRST = META + STORAGE_SHIM;
+/* Downloads. The sandbox has no allow-downloads (a page must not drop files on
+ * the person's disk by itself), so a page's own "Download CSV" or "Save image"
+ * did nothing at all. This hands the file to the app instead, which saves it
+ * and says so. Only right after the person clicked or typed in the page
+ * (navigator.userActivation), so nothing downloads on its own. Covers both
+ * ways pages do it: an <a download> clicked, or one made and .click()ed in a
+ * script, with a blob: URL (made here, so its Blob is remembered) or a data: URL. */
+const DOWNLOAD_SHIM = `<script>(function(){var blobs=new Map(),make=URL.createObjectURL;
+URL.createObjectURL=function(o){var u=make.call(URL,o);if(o instanceof Blob)blobs.set(u,o);return u};
+function active(){return !navigator.userActivation||navigator.userActivation.isActive}
+function named(a){var n=a.getAttribute('download')||'';if(!n){try{n=decodeURIComponent((a.href.split('/').pop()||'').split('?')[0])}catch(e){}}return n||'download'}
+function fromData(h){var i=h.indexOf(','),meta=h.slice(5,i),body=h.slice(i+1),bytes;
+if(/;base64/i.test(meta)){var bin=atob(body);bytes=new Uint8Array(bin.length);for(var j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j)}
+else bytes=new TextEncoder().encode(decodeURIComponent(body));return new Blob([bytes],{type:meta.split(';')[0]||'application/octet-stream'})}
+function send(a){if(!active())return false;var h=a.href||'',b=blobs.get(h);
+try{if(!b&&/^data:/i.test(h))b=fromData(h)}catch(e){return false}
+if(!b)return false;parent.postMessage({pnxDownload:b,name:named(a)},'*');return true}
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[download]');if(a&&send(a))e.preventDefault()},true);
+var click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.hasAttribute('download')&&send(this))return;return click.call(this)};
+})();</script>`;
+
+/* Saved data. localStorage in a page the app can keep: `stored` is what the
+ * page saved last time, put back before any of its code runs, and every change
+ * is posted to the app to keep (ArtifactFrame's `storage`). Installed before
+ * STORAGE_SHIM, which then leaves localStorage alone; sessionStorage stays
+ * in-memory, as its name says. */
+function persistentShim(stored: Record<string, string>): string {
+  const json = JSON.stringify(stored).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  return `<script>(function(){var m=new Map(Object.entries(${json}));
+function tell(){parent.postMessage({pnxStorage:Object.fromEntries(m)},'*')}
+var s={getItem:function(k){k=String(k);return m.has(k)?m.get(k):null},
+setItem:function(k,v){m.set(String(k),String(v));tell()},removeItem:function(k){if(m.delete(String(k)))tell()},
+clear:function(){if(m.size){m.clear();tell()}},key:function(i){var a=Array.from(m.keys());return i<a.length?a[i]:null},
+get length(){return m.size}};Object.defineProperty(window,'localStorage',{value:s,configurable:true})})();</script>`;
+}
+
+const MAX_DOWNLOAD_BYTES = 50 * 1024 * 1024;
+const FIRST = META + STORAGE_SHIM + DOWNLOAD_SHIM;
 
 /* `allow-forms` on top of the preview sandbox. Without it the browser never
  * fires `submit`, so every "type and press Add" page was dead. Nothing can be
@@ -62,9 +99,9 @@ const ARTIFACT_SANDBOX = `${PREVIEW_SANDBOX} allow-forms`;
  *  artifactLibs). It goes right after the policy and the storage shim, so it
  *  is still governed by the CSP and is ready before the page's own scripts. The
  *  CDN tags it replaces are removed from the page. */
-export function withArtifactCsp(html: string, libs = ''): string {
+export function withArtifactCsp(html: string, libs = '', stored?: Record<string, string> | null): string {
   const source = stripArtifactLibTags(html.replace(/<base\b[^>]*>/gi, ''));
-  const first = FIRST + libs;
+  const first = (stored ? META + persistentShim(stored) + STORAGE_SHIM + DOWNLOAD_SHIM : FIRST) + libs;
   const head = /<head\b[^>]*>/i.exec(source);
   if (head) return source.slice(0, head.index + head[0].length) + first + source.slice(head.index + head[0].length);
   const root = /<html\b[^>]*>/i.exec(source);
@@ -137,6 +174,8 @@ export function ArtifactFrame({
   className,
   onRuntimeError,
   onSave,
+  onDownload,
+  storage,
   picking = false,
   onPick,
   onPickCancel,
@@ -150,6 +189,13 @@ export function ArtifactFrame({
    *  piece's Save audio): the file, for the app to save. The page cannot
    *  download anything itself. */
   onSave?: (file: Blob, name: string) => void;
+  /** A file the page offered for download (its own Download button), for the
+   *  app to save. Only sent right after the person used the page. */
+  onDownload?: (file: Blob, name: string) => void;
+  /** Keep the page's localStorage: `initial()` is read each time the page is
+   *  (re)built, `onChange` gets every new state. Without it, storage lasts as
+   *  long as the page. */
+  storage?: { initial: () => Record<string, string>; onChange: (data: Record<string, string>) => void };
   /** Point-and-ask: while true, a click in the page picks an element. */
   picking?: boolean;
   onPick?: (el: PickedElement) => void;
@@ -160,16 +206,23 @@ export function ArtifactFrame({
   const doc = useMemo(() => {
     // Wait for the libraries rather than run the page without them.
     if (libs === null) return '';
-    let d = withArtifactCsp(html, libs);
+    let d = withArtifactCsp(html, libs, storage ? storage.initial() : null);
     if (onRuntimeError) d = withErrorProbe(d);
     if (onPick) d = withPicker(d);
     return d;
-  }, [html, libs, !!onRuntimeError, !!onPick]);
+    // `storage` is read, not watched: the page's own writes must not rebuild it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [html, libs, !!onRuntimeError, !!onPick, !!storage]);
   const frame = useRef<HTMLIFrameElement>(null);
   const report = useRef(onRuntimeError);
   report.current = onRuntimeError;
   const save = useRef(onSave);
   save.current = onSave;
+  const download = useRef(onDownload);
+  download.current = onDownload;
+  const keep = useRef(storage);
+  keep.current = storage;
+  const lastDownload = useRef(0);
   const picked = useRef(onPick);
   picked.current = onPick;
   const cancelled = useRef(onPickCancel);
@@ -181,7 +234,19 @@ export function ArtifactFrame({
     const onMessage = (e: MessageEvent) => {
       // Only this frame's page, and only the probe's message shape.
       if (e.source !== frame.current?.contentWindow) return;
-      const data = e.data as { pnxArtifactError?: unknown; pnxVideo?: unknown; pnxAudio?: unknown; name?: unknown; pnxPicked?: unknown; pnxPickCancel?: unknown } | null;
+      const data = e.data as { pnxArtifactError?: unknown; pnxVideo?: unknown; pnxAudio?: unknown; name?: unknown; pnxPicked?: unknown; pnxPickCancel?: unknown; pnxDownload?: unknown; pnxStorage?: unknown } | null;
+      // A file the page offered: a sane size, at most one a second.
+      const file = data?.pnxDownload;
+      if (file instanceof Blob && file.size > 0 && file.size <= MAX_DOWNLOAD_BYTES && Date.now() - lastDownload.current > 1000) {
+        lastDownload.current = Date.now();
+        download.current?.(file, typeof data?.name === 'string' ? data.name.slice(0, 120) : 'download');
+      }
+      // The page's localStorage, whole: text keys and values only.
+      const st = data?.pnxStorage;
+      if (st && typeof st === 'object' && !Array.isArray(st)
+          && Object.values(st as Record<string, unknown>).every((v) => typeof v === 'string')) {
+        keep.current?.onChange(st as Record<string, string>);
+      }
       const p = data?.pnxPicked as Partial<PickedElement> | undefined;
       if (p && typeof p.tag === 'string' && typeof p.path === 'string') {
         picked.current?.({

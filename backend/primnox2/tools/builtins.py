@@ -1460,7 +1460,10 @@ register(ToolSpec(
                  "https://cdn.jsdelivr.net/npm/d3@7 . React: https://unpkg.com/react@18/umd/"
                  "react.production.min.js, https://unpkg.com/react-dom@18/umd/"
                  "react-dom.production.min.js and https://unpkg.com/@babel/standalone/babel.min.js, "
-                 "then write JSX in <script type=\"text/babel\">."),
+                 "then write JSX in <script type=\"text/babel\">. localStorage is kept between "
+                 "visits (up to 5 MB), so trackers and tools can save their data there, and a "
+                 "download link or button (an <a download> with a blob: or data: URL) saves the "
+                 "file for the user when they click it."),
     parameters={
         "title": {"type": "string", "required": True, "description": "A short name, e.g. 'Budget tracker'."},
         "kind": {"type": "string", "required": True,
