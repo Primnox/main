@@ -359,8 +359,10 @@ describe('smoke — every exported component mounts', () => {
       'CODE_MOOD_LABEL', 'PREVIEW_SANDBOX', 'ARTIFACT_CSP', 'MAX_VIDEO_BYTES',
       'PEEK_OPEN_MS', 'PEEK_CLOSE_MS', 'ANSWER_TEXT', 'ANSWER_UNCLEAR',
     ]);
+    // The icon family (Pnx*) has its own test, tests/icons.test.tsx, which
+    // renders every one of them.
     const exported = Object.keys(barrel).filter(
-      k => !NON_COMPONENTS.has(k) && /^[A-Z]/.test(k),
+      k => !NON_COMPONENTS.has(k) && /^[A-Z]/.test(k) && !/^Pnx/.test(k),
     );
     const smoked = new Set(CASES.map(([n]) => n.replace(/^ui\//, '')));
     const missing = exported.filter(k => !smoked.has(k));

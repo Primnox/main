@@ -791,7 +791,7 @@ export function ArtifactPanel({
             <span className={styles.split}>
               {loaded.kind === 'markdown' && shown === latest && draft === null && (
                 <Tooltip content="Edit the text yourself" relationship="label">
-                  <Button appearance="subtle" size="small" icon={<PnxEdit />} aria-label="Edit" onClick={() => { setView('preview'); setDraft(loaded.content); }} />
+                  <Button appearance="subtle" size="small" icon={<PnxEdit />} aria-label="Edit text" onClick={() => { setView('preview'); setDraft(loaded.content); }} />
                 </Tooltip>
               )}
               <Tooltip content={copied ? 'Copied' : 'Copy'} relationship="label">
