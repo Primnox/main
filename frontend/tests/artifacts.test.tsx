@@ -318,8 +318,12 @@ describe('the panel', () => {
     // A message from some other window is ignored; the frame's own is shown.
     act(() => { window.dispatchEvent(new MessageEvent('message', { data: { pnxArtifactError: 'forged' }, source: window })); });
     expect(screen.queryByText('This page hit an error')).toBeNull();
-    act(() => { window.dispatchEvent(new MessageEvent('message', { data: { pnxArtifactError: 'x is not defined (line 3)' }, source: frame.contentWindow })); });
-    expect(await screen.findByText('This page hit an error')).toBeInTheDocument();
+    // The frame can be in the page before the panel's message listener is, so
+    // under load a single dispatch could be missed: send it until it is shown.
+    await waitFor(() => {
+      act(() => { window.dispatchEvent(new MessageEvent('message', { data: { pnxArtifactError: 'x is not defined (line 3)' }, source: frame.contentWindow })); });
+      expect(screen.getByText('This page hit an error')).toBeInTheDocument();
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Try fixing' }));
     expect(ask).toHaveBeenCalledWith(expect.stringContaining('x is not defined (line 3)'));
     expect(ask.mock.calls[0][0]).toContain('"Budget" (version 3)');

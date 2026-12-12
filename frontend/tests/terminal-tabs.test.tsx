@@ -82,7 +82,9 @@ describe('terminal tabs', () => {
     // which can pass the default second when the whole suite runs at once.
     expect(await screen.findByRole('button', { name: 'New terminal' }, { timeout: 5000 })).toBeEnabled();
     expect(screen.queryByRole('tablist')).toBeNull();
-    expect(open()).toEqual(['1']);
+    // The + is enabled before the first socket is opened; under load the
+    // socket can come a moment later.
+    await waitFor(() => expect(open()).toEqual(['1']));
   });
 
   it('+ opens terminal 2 in front; terminal 1 stays connected behind it', async () => {
