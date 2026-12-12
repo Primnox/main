@@ -24,8 +24,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { FolderAdd20Regular, FolderArrowRightRegular, MultiselectLtrRegular, PinFilled, PinOffRegular } from '@fluentui/react-icons';
-import { PnxArchive, PnxArchive20, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxMore, PnxPin, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
+import { FolderAdd20Regular, FolderArrowRightRegular, MultiselectLtrRegular, PinOffRegular } from '@fluentui/react-icons';
+import { PnxArchive, PnxArchive20, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxMore, PnxPin, PnxPinFilled, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { RANGE_LABEL, readRecentsRange, withinRange, writeRecentsRange, type RecentsRange } from './recentsRange';
 import type { ChatApi } from './data/useChat';
@@ -380,7 +380,7 @@ export function RecentsPanel({
       {pinned.length > 0 && (
         <>
           <Text className={styles.groupLabel}>
-            <PinFilled fontSize={10} /> Pinned
+            <PnxPinFilled fontSize={10} /> Pinned
           </Text>
           <ConvoList rows={allPinned ? pinned : pinned.slice(0, PINNED_MAX)} activeConversationId={activeConversationId} onOpen={onOpen} actions={actions} />
           {pinned.length > PINNED_MAX && (

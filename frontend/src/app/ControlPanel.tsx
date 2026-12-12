@@ -10,26 +10,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import {
-  ArrowMaximize20Regular,
-  CheckmarkCircle16Filled,
-  ErrorCircle16Filled,
-  PersonChat16Regular,
-  RecordStop20Filled,
-  Send20Filled,
-} from '@fluentui/react-icons';
-import {
-  PermissionPrompt,
-  PrimnoxMark,
-  QuestionPrompt,
-  TERMINAL,
-  formatElapsed,
-  useElapsed,
-  type ComputerSession,
-  type ConversationState,
-  type Turn,
-  GooSpinner,
-} from '@primnox/ui';
+import { ArrowMaximize20Regular, PersonChat16Regular, RecordStop20Filled } from '@fluentui/react-icons';
+import { formatElapsed, GooSpinner, PermissionPrompt, PnxCheckCircleFilled16, PnxErrorCircleFilled16, PnxSendFilled20, PrimnoxMark, QuestionPrompt, TERMINAL, type ComputerSession, type ConversationState, type Turn, useElapsed } from '@primnox/ui';
 import { api } from '../lib/crs';
 
 /* The window while Primnox works in another one: small, on top, and showing
@@ -402,9 +384,9 @@ export function ControlPanel({
                 {s.status === 'running' ? (
                   <GooSpinner size="extra-tiny" />
                 ) : s.status === 'failed' ? (
-                  <ErrorCircle16Filled className={styles.bad} />
+                  <PnxErrorCircleFilled16 className={styles.bad} />
                 ) : (
-                  <CheckmarkCircle16Filled className={styles.ok} />
+                  <PnxCheckCircleFilled16 className={styles.ok} />
                 )}
               </span>
               <div>
@@ -449,7 +431,7 @@ export function ControlPanel({
             <Button
               appearance="transparent"
               size="small"
-              icon={<Send20Filled />}
+              icon={<PnxSendFilled20 />}
               aria-label="Send"
               disabled={!draft.trim() || sending}
               onClick={() => void send()}

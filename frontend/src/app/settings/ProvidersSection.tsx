@@ -27,8 +27,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { CheckmarkCircleFilled, NoteRegular, PinFilled, PinOffRegular, PlugConnectedRegular } from '@fluentui/react-icons';
-import { BusyIcon, GooSpinner, onDeviceFor, PnxAdd, PnxDelete, PnxDownload, PnxEdit, PnxMore, PnxPin, PnxRefresh, PnxUpload } from '@primnox/ui';
+import { NoteRegular, PinOffRegular, PlugConnectedRegular } from '@fluentui/react-icons';
+import { BusyIcon, GooSpinner, onDeviceFor, PnxAdd, PnxCheckCircleFilled, PnxDelete, PnxDownload, PnxEdit, PnxMore, PnxPin, PnxPinFilled, PnxRefresh, PnxUpload } from '@primnox/ui';
 import { api, type ConnectionTest, type ModelHealth, type ModelProfileRow, type ModelProfiles, errorText } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
 import { ProfileDialog } from './ProfileDialog';
@@ -247,13 +247,13 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
                 <div className={s.titleLine}>
                   <StatusDot tone={status.tone} />
                   <Text weight="semibold">{p.name}</Text>
-                  {pinned && <PinFilled fontSize={12} aria-label="Pinned" />}
+                  {pinned && <PnxPinFilled fontSize={12} aria-label="Pinned" />}
                   <Badge appearance="tint" size="small" color={local ? 'success' : 'informative'}>
                     {local ? 'On device' : p.kind === 'gateway' ? 'Gateway' : 'Cloud'}
                   </Badge>
                   {p.active && (
                     <span className={mergeClasses(s.status, s.ok)}>
-                      <CheckmarkCircleFilled fontSize={14} /> Active
+                      <PnxCheckCircleFilled fontSize={14} /> Active
                     </span>
                   )}
                 </div>

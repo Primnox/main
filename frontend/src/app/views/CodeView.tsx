@@ -34,8 +34,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCopy16, PnxDelete16, PnxDocument16, PnxDocumentEdit16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMore16, PnxOpen16, PnxPin16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
-import { CheckmarkCircle16Filled, DataUsage16Regular, DocumentSearch16Regular, DismissCircle16Filled, Pin12Filled, PinOff16Regular, ShieldKeyhole20Regular, ArrowSplit16Regular, ArrowMinimize16Regular, PeopleTeam16Regular } from '@fluentui/react-icons';
+import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMore16, PnxOpen16, PnxPin16, PnxPinFilled12, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
+import { DataUsage16Regular, DocumentSearch16Regular, PinOff16Regular, ShieldKeyhole20Regular, ArrowSplit16Regular, ArrowMinimize16Regular, PeopleTeam16Regular } from '@fluentui/react-icons';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
 import { api, type CodeEffort, type CodeMode, type CodeSearchHit, type CodeSessionRow } from '../../lib/crs';
@@ -785,7 +785,7 @@ export function CodeView({
                   onClick={() => toggleFold(g.key)}
                 >
                   <PnxChevronRight12 className={mergeClasses(styles.groupChevron, !isFolded && styles.groupChevronOpen)} />
-                  {g.folder ? <PnxFolder16 className={styles.groupIcon} /> : <Pin12Filled className={styles.groupIcon} />}
+                  {g.folder ? <PnxFolder16 className={styles.groupIcon} /> : <PnxPinFilled12 className={styles.groupIcon} />}
                   <Caption1Strong className={styles.groupName}>{g.folder ? baseName(g.folder) : 'Pinned'}</Caption1Strong>
                   {isFolded && live ? <span className={mergeClasses('pnx-live-dot', styles.act_working)} aria-label="A session here is working" /> : null}
                   <Caption1 key={g.rows.length} className={mergeClasses('pnx-bump', styles.groupCount)}>{g.rows.length}</Caption1>
@@ -813,7 +813,7 @@ export function CodeView({
               onClick={() => open(s.id)}
             >
               <span className={styles.rowTitleLine}>
-                {s.pinned_at ? <Pin12Filled className={styles.pin} aria-label="Pinned" /> : null}
+                {s.pinned_at ? <PnxPinFilled12 className={styles.pin} aria-label="Pinned" /> : null}
                 <Body1 className={styles.rowTitle}>{titleOf(s)}</Body1>
                 {s.mode === 'plan' && <PnxTaskList16 className={styles.pin} aria-label="Plan mode" />}
               </span>
@@ -2071,7 +2071,7 @@ function ExploredRow({ summary, count, children }: { summary: string; count: num
   return (
     <div data-jump="tool">
       <button type="button" className={styles.explored} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <CheckmarkCircle16Filled className={styles.ok} />
+        <PnxCheckCircleFilled16 className={styles.ok} />
         <Body1Strong>Explored</Body1Strong>
         <Caption1 className={styles.exploredText}>{summary}</Caption1>
         <Caption1 className={styles.exploredCount}>{count} steps</Caption1>
@@ -2747,7 +2747,7 @@ export function PermissionCard({
   if (!item.resolved && expired) {
     return (
       <Caption1 className={styles.resolved}>
-        <DismissCircle16Filled className={styles.bad} />
+        <PnxDismissCircleFilled16 className={styles.bad} />
         Not answered · {title.replace(/\?$/, '')}
       </Caption1>
     );
@@ -2756,7 +2756,7 @@ export function PermissionCard({
     const ok = item.resolved !== 'deny' && !item.resolved.startsWith('__');
     return (
       <Caption1 className={styles.resolved}>
-        {ok ? <CheckmarkCircle16Filled className={styles.ok} /> : <DismissCircle16Filled className={styles.bad} />}
+        {ok ? <PnxCheckCircleFilled16 className={styles.ok} /> : <PnxDismissCircleFilled16 className={styles.bad} />}
         {RESOLVED[item.resolved] ?? item.resolved} · {title.replace(/\?$/, '')}
       </Caption1>
     );

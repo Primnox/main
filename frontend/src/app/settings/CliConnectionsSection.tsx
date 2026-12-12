@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Badge, Button, Caption1, Card, Dropdown, MessageBar, MessageBarBody, Option, Text, makeStyles, tokens } from '@fluentui/react-components';
-import { CheckmarkCircleFilled } from '@fluentui/react-icons';
-import { PnxCheck, PnxCopy, PnxRefresh } from '@primnox/ui';
+import { PnxCheck, PnxCheckCircleFilled, PnxCopy, PnxRefresh } from '@primnox/ui';
 import { GooSpinner } from '@primnox/ui';
 import { api, errorText, type SubscriptionCli } from '../../lib/crs';
 import { Section, StatusDot, type Tone } from './shared';
@@ -246,7 +245,7 @@ export function CliConnectionsSection({ refreshKey }: { refreshKey: number }) {
             {c.state === 'in_use' && (
               <Button
                 appearance="subtle"
-                icon={<CheckmarkCircleFilled />}
+                icon={<PnxCheckCircleFilled />}
                 disabled={busy !== null}
                 onClick={() => void act(c.id, 'disconnect')}
               >

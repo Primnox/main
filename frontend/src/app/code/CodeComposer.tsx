@@ -14,8 +14,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxArrowUp20, PnxAttach20, PnxChevronDown12, PnxDismiss12, PnxDocument16, PnxDocumentEdit16, PnxTaskList16 } from '@primnox/ui';
-import { NotepadEdit16Regular, Brain16Regular, ShieldKeyhole16Regular, Stop20Filled } from '@fluentui/react-icons';
+import { GooSpinner, PnxArrowUp20, PnxAttach20, PnxChevronDown12, PnxDismiss12, PnxDocument16, PnxDocumentEdit16, PnxStopFilled20, PnxTaskList16 } from '@primnox/ui';
+import { NotepadEdit16Regular, Brain16Regular, ShieldKeyhole16Regular } from '@fluentui/react-icons';
 import { api, type CodeEffort, type CodeMode } from '../../lib/crs';
 import { expandCommand } from './customCommands';
 import { codeError } from './errors';
@@ -738,7 +738,7 @@ export function CodeComposer({
           {trailing}
           {running && onStop ? (
             <Tooltip content="Stop (Esc)" relationship="label">
-              <Button appearance="secondary" shape="circular" className="pnx-jelly pnx-stop" icon={<Stop20Filled />} onClick={onStop} />
+              <Button appearance="secondary" shape="circular" className="pnx-jelly pnx-stop" icon={<PnxStopFilled20 />} onClick={onStop} />
             </Tooltip>
           ) : null}
           <Tooltip content={running ? 'Send now: Primnox reads it at its next step (Enter)' : 'Send (Enter)'} relationship="label">

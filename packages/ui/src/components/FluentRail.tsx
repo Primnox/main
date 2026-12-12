@@ -18,8 +18,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxChat20, PnxChevronDown20, PnxCode20, PnxKeyboard, PnxPanelLeft20, PnxPanelLeftClose20, PnxSearch24, PnxSettings } from '../icons';
-import { Book24Filled, Book24Regular, BrainCircuit24Filled, BrainCircuit24Regular, Chat20Filled, ChatAdd24Regular, Code20Filled, bundleIcon } from '@fluentui/react-icons';
+import { PnxChat20, PnxChatFilled20, PnxChevronDown20, PnxCode20, PnxKeyboard, PnxMemory24, PnxMemoryFilled24, PnxPanelLeft20, PnxPanelLeftClose20, PnxSearch24, PnxSettings } from '../icons';
+import { Book24Filled, Book24Regular, ChatAdd24Regular, Code20Filled, bundleIcon } from '@fluentui/react-icons';
 import { useEffect, useRef, useState } from 'react';
 import { LiquidSelection } from './LiquidSelection';
 import { PrimnoxMark } from './PrimnoxMark';
@@ -40,8 +40,8 @@ import { PrimnoxMark } from './PrimnoxMark';
  * they took the text size and read as specks beside the button icons.
  */
 const Book = bundleIcon(Book24Filled, Book24Regular);
-const BrainCircuit = bundleIcon(BrainCircuit24Filled, BrainCircuit24Regular);
-const ChatMode = bundleIcon(Chat20Filled, PnxChat20);
+const BrainCircuit = bundleIcon(PnxMemoryFilled24, PnxMemory24);
+const ChatMode = bundleIcon(PnxChatFilled20, PnxChat20);
 const CodeMode = bundleIcon(Code20Filled, PnxCode20);
 
 export type RailView = 'chats' | 'code' | 'projects' | 'study' | 'memory' | 'notes' | 'calendar' | 'library';

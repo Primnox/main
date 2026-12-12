@@ -18,13 +18,12 @@ import {
   tokens,
   Switch,
 } from '@fluentui/react-components';
-import { CheckmarkCircleFilled, DismissCircleFilled } from '@fluentui/react-icons';
 import { DENSITIES, useDensity, type Density } from '../density';
 import { EASY_FONTS, readEasyFont, readEasyReading, setEasyFont, setEasyReading, type EasyFont } from '../easyReading';
 import { NotificationsSection } from '../settings/NotificationsSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
 import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
-import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxChevronDown, PnxChevronRight, PnxDesktop, PnxMoon, PnxSun, PrimnoxMark, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
+import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxCheckCircleFilled, PnxChevronDown, PnxChevronRight, PnxDesktop, PnxDismissCircleFilled, PnxMoon, PnxSun, PrimnoxMark, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
 import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
 import { AccountTab } from '../settings/AccountTab';
 import { AdvancedTab } from '../settings/AdvancedTab';
@@ -475,11 +474,11 @@ export function SettingsView({
                 </div>
                 {health ? (
                   <span className={mergeClasses(s.status, s.ok)}>
-                    <CheckmarkCircleFilled fontSize={14} /> Running · {health.crs}
+                    <PnxCheckCircleFilled fontSize={14} /> Running · {health.crs}
                   </span>
                 ) : healthError ? (
                   <span className={mergeClasses(s.status, s.bad)}>
-                    <DismissCircleFilled fontSize={14} /> Not reachable
+                    <PnxDismissCircleFilled fontSize={14} /> Not reachable
                   </span>
                 ) : (
                   <GooSpinner size="tiny" />

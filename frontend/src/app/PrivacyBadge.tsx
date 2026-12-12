@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { ShieldCheckmarkFilled, ShieldProhibitedRegular, ShieldTaskRegular } from '@fluentui/react-icons';
-import { onDeviceFor } from '@primnox/ui';
+import { ShieldProhibitedRegular, ShieldTaskRegular } from '@fluentui/react-icons';
+import { onDeviceFor, PnxShieldFilled } from '@primnox/ui';
 import { api } from '../lib/crs';
 
 const useStyles = makeStyles({
@@ -92,7 +92,7 @@ export function PrivacyBadge({ compact = false }: { compact?: boolean } = {}) {
       relationship="label"
     >
       <span className={mergeClasses(styles.badge, on ? styles.on : styles.off)}>
-        {on ? <ShieldCheckmarkFilled fontSize={14} /> : <ShieldProhibitedRegular fontSize={14} />}
+        {on ? <PnxShieldFilled fontSize={14} /> : <ShieldProhibitedRegular fontSize={14} />}
         {!compact && <Caption1>{on ? 'Protected' : 'Not protected'}</Caption1>}
       </span>
     </Tooltip>

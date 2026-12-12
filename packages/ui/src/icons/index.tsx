@@ -4,7 +4,7 @@
  * fontSize of 16 or less draws the 16 master, which keeps the stroke at 1.5px instead of
  * scaling it down. Colour comes from currentColor. Direction: chevrons and arrows must be
  * mirrored by the caller in right-to-left layouts. */
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import type { SVGProps } from 'react';
 
 export type PnxIconProps = Omit<SVGProps<SVGSVGElement>, 'ref'>;
@@ -29,6 +29,42 @@ function make(display: string, big: JSX.Element, small: JSX.Element) {
         {...props}
       >
         {is16 ? small : big}
+      </svg>
+    );
+  });
+  Icon.displayName = display;
+  return Icon;
+}
+
+function makeFilled(display: string, body: JSX.Element, cut: JSX.Element | null) {
+  const Icon = forwardRef<SVGSVGElement, PnxIconProps>(function Icon(props, ref) {
+    const id = useId();
+    return (
+      <svg
+        ref={ref}
+        width="1em"
+        height="1em"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden={props['aria-label'] || props['aria-labelledby'] ? undefined : true}
+        focusable="false"
+        {...props}
+      >
+        {cut ? (
+          <>
+            <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20">
+              <rect width="20" height="20" fill="#fff" stroke="none" />
+              <g stroke="#000">{cut}</g>
+            </mask>
+            <g mask={`url(#${id})`} fill="currentColor">{body}</g>
+          </>
+        ) : (
+          <g fill="currentColor">{body}</g>
+        )}
       </svg>
     );
   });
@@ -396,6 +432,51 @@ export const PnxLocation = make('PnxLocation',
   <><path d="M8 13.6 C8 13.6 3.6 9.76 3.6 6.64 A4.4 4.4 0 0 1 12.4 6.64 C12.4 9.76 8 13.6 8 13.6 Z"/><circle cx="8.00" cy="6.64" r="1.52"/></>,
 );
 
+export const PnxCheckCircleFilled = makeFilled('PnxCheckCircleFilled',
+  <><circle cx="10" cy="10" r="6.8"/></>,
+  <><path d="M6.8 10.2 L9 12.4 L13.2 8"/></>,
+);
+
+export const PnxDismissCircleFilled = makeFilled('PnxDismissCircleFilled',
+  <><circle cx="10" cy="10" r="6.8"/></>,
+  <><path d="M7.6 7.6 L12.4 12.4"/><path d="M12.4 7.6 L7.6 12.4"/></>,
+);
+
+export const PnxErrorCircleFilled = makeFilled('PnxErrorCircleFilled',
+  <><circle cx="10" cy="10" r="6.8"/></>,
+  <><path d="M10 6.5 V10.5"/><path d="M10 13.2 H10.01"/></>,
+);
+
+export const PnxShieldFilled = makeFilled('PnxShieldFilled',
+  <><path d="M10 3 C12 4.4 14 5 16 5.1 V9.5 C16 13 13.5 15.6 10 17 C6.5 15.6 4 13 4 9.5 V5.1 C6 5 8 4.4 10 3 Z"/></>,
+  <><path d="M7.4 10 L9.2 11.8 L12.8 8.2"/></>,
+);
+
+export const PnxMemoryFilled = makeFilled('PnxMemoryFilled',
+  <><path d="M10.00 2.60 C10.00 2.60 4.60 8.00 4.60 12.00 a5.40 5.40 0 0 0 10.80 0 C15.40 8.00 10.00 2.60 10.00 2.60 Z"/></>,
+  <><path d="M7.6 12.4 a2.4 2.4 0 0 0 2.4 2.4"/></>,
+);
+
+export const PnxPinFilled = makeFilled('PnxPinFilled',
+  <><path d="M12.3 3.8 L16.2 7.7 C14.8 8 13.9 8.6 13.1 9.4 L12.6 11.9 L8.1 7.4 L10.6 6.9 C11.4 6.1 12 5.2 12.3 3.8 Z"/><path d="M7.4 12.6 L3.8 16.2"/></>,
+  null,
+);
+
+export const PnxStopFilled = makeFilled('PnxStopFilled',
+  <><rect x="5" y="5" width="10" height="10" rx="1.8"/></>,
+  null,
+);
+
+export const PnxSendFilled = makeFilled('PnxSendFilled',
+  <><path d="M3.6 4.4 C3.4 3.4 4.4 2.9 5.2 3.4 L16 9.2 C16.9 9.7 16.9 10.3 16 10.8 L5.2 16.6 C4.4 17.1 3.4 16.6 3.6 15.6 C3.9 13.8 4.6 11.6 6 10 C4.6 8.4 3.9 6.2 3.6 4.4 Z"/></>,
+  null,
+);
+
+export const PnxChatFilled = makeFilled('PnxChatFilled',
+  <><path d="M10 3.5 C13.8 3.5 17 6 17 9.4 C17 12.8 13.8 15.3 10 15.3 C9.3 15.3 8.6 15.2 8 15 L5.2 16.8 C4.7 17.1 4.2 16.6 4.4 16.1 L5.2 13.9 C3.9 12.9 3 11.3 3 9.4 C3 6 6.2 3.5 10 3.5 Z"/></>,
+  null,
+);
+
 /* Fixed-size aliases for call sites that used Fluent's Name16Regular / Name20Regular. */
 function sized(Icon: ReturnType<typeof make>, n: number, display: string) {
   const Sized = forwardRef<SVGSVGElement, PnxIconProps>(function Sized(props, ref) {
@@ -692,3 +773,39 @@ export const PnxLocation12 = sized(PnxLocation, 12, 'PnxLocation12');
 export const PnxLocation16 = sized(PnxLocation, 16, 'PnxLocation16');
 export const PnxLocation20 = sized(PnxLocation, 20, 'PnxLocation20');
 export const PnxLocation24 = sized(PnxLocation, 24, 'PnxLocation24');
+export const PnxCheckCircleFilled12 = sized(PnxCheckCircleFilled, 12, 'PnxCheckCircleFilled12');
+export const PnxCheckCircleFilled16 = sized(PnxCheckCircleFilled, 16, 'PnxCheckCircleFilled16');
+export const PnxCheckCircleFilled20 = sized(PnxCheckCircleFilled, 20, 'PnxCheckCircleFilled20');
+export const PnxCheckCircleFilled24 = sized(PnxCheckCircleFilled, 24, 'PnxCheckCircleFilled24');
+export const PnxDismissCircleFilled12 = sized(PnxDismissCircleFilled, 12, 'PnxDismissCircleFilled12');
+export const PnxDismissCircleFilled16 = sized(PnxDismissCircleFilled, 16, 'PnxDismissCircleFilled16');
+export const PnxDismissCircleFilled20 = sized(PnxDismissCircleFilled, 20, 'PnxDismissCircleFilled20');
+export const PnxDismissCircleFilled24 = sized(PnxDismissCircleFilled, 24, 'PnxDismissCircleFilled24');
+export const PnxErrorCircleFilled12 = sized(PnxErrorCircleFilled, 12, 'PnxErrorCircleFilled12');
+export const PnxErrorCircleFilled16 = sized(PnxErrorCircleFilled, 16, 'PnxErrorCircleFilled16');
+export const PnxErrorCircleFilled20 = sized(PnxErrorCircleFilled, 20, 'PnxErrorCircleFilled20');
+export const PnxErrorCircleFilled24 = sized(PnxErrorCircleFilled, 24, 'PnxErrorCircleFilled24');
+export const PnxShieldFilled12 = sized(PnxShieldFilled, 12, 'PnxShieldFilled12');
+export const PnxShieldFilled16 = sized(PnxShieldFilled, 16, 'PnxShieldFilled16');
+export const PnxShieldFilled20 = sized(PnxShieldFilled, 20, 'PnxShieldFilled20');
+export const PnxShieldFilled24 = sized(PnxShieldFilled, 24, 'PnxShieldFilled24');
+export const PnxMemoryFilled12 = sized(PnxMemoryFilled, 12, 'PnxMemoryFilled12');
+export const PnxMemoryFilled16 = sized(PnxMemoryFilled, 16, 'PnxMemoryFilled16');
+export const PnxMemoryFilled20 = sized(PnxMemoryFilled, 20, 'PnxMemoryFilled20');
+export const PnxMemoryFilled24 = sized(PnxMemoryFilled, 24, 'PnxMemoryFilled24');
+export const PnxPinFilled12 = sized(PnxPinFilled, 12, 'PnxPinFilled12');
+export const PnxPinFilled16 = sized(PnxPinFilled, 16, 'PnxPinFilled16');
+export const PnxPinFilled20 = sized(PnxPinFilled, 20, 'PnxPinFilled20');
+export const PnxPinFilled24 = sized(PnxPinFilled, 24, 'PnxPinFilled24');
+export const PnxStopFilled12 = sized(PnxStopFilled, 12, 'PnxStopFilled12');
+export const PnxStopFilled16 = sized(PnxStopFilled, 16, 'PnxStopFilled16');
+export const PnxStopFilled20 = sized(PnxStopFilled, 20, 'PnxStopFilled20');
+export const PnxStopFilled24 = sized(PnxStopFilled, 24, 'PnxStopFilled24');
+export const PnxSendFilled12 = sized(PnxSendFilled, 12, 'PnxSendFilled12');
+export const PnxSendFilled16 = sized(PnxSendFilled, 16, 'PnxSendFilled16');
+export const PnxSendFilled20 = sized(PnxSendFilled, 20, 'PnxSendFilled20');
+export const PnxSendFilled24 = sized(PnxSendFilled, 24, 'PnxSendFilled24');
+export const PnxChatFilled12 = sized(PnxChatFilled, 12, 'PnxChatFilled12');
+export const PnxChatFilled16 = sized(PnxChatFilled, 16, 'PnxChatFilled16');
+export const PnxChatFilled20 = sized(PnxChatFilled, 20, 'PnxChatFilled20');
+export const PnxChatFilled24 = sized(PnxChatFilled, 24, 'PnxChatFilled24');
