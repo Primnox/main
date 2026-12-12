@@ -3,6 +3,8 @@ import {
   Badge,
   Button,
   Caption1,
+  Field,
+  Select,
   Link,
   SearchBox,
   Tab,
@@ -27,7 +29,7 @@ import {
   WeatherSunnyRegular,
 } from '@fluentui/react-icons';
 import { DENSITIES, useDensity, type Density } from '../density';
-import { readEasyReading, setEasyReading } from '../easyReading';
+import { EASY_FONTS, readEasyFont, readEasyReading, setEasyFont, setEasyReading, type EasyFont } from '../easyReading';
 import { NotificationsSection } from '../settings/NotificationsSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
 import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
@@ -272,6 +274,7 @@ export function SettingsView({
   const { backdrop, setBackdrop } = useBackdrop();
   const [density, setDensity] = useDensity();
   const [easyReading, setEasyReadingShown] = useState(readEasyReading);
+  const [easyFont, setEasyFontShown] = useState<EasyFont>(readEasyFont);
   const [serifReplies, setSerifRepliesShown] = useState(readSerifReplies);
   const [reduceMotion, setReduceMotionShown] = useState(readReduceMotion);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -625,6 +628,21 @@ export function SettingsView({
                     setEasyReadingShown(d.checked);
                   }}
                 />
+                {easyReading && (
+                  <Field label="Typeface" hint="Fetched once, only if you pick it">
+                    <Select
+                      value={easyFont}
+                      onChange={(_, d) => {
+                        setEasyFontShown(d.value as EasyFont);
+                        setEasyFont(d.value as EasyFont);
+                      }}
+                    >
+                      {EASY_FONTS.map((f) => (
+                        <option key={f.id} value={f.id}>{f.label}</option>
+                      ))}
+                    </Select>
+                  </Field>
+                )}
               </Section>
               <Section title="Response font" lead="The typeface replies are set in. Code stays in its own font.">
                 <Switch

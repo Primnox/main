@@ -50,10 +50,18 @@ html[data-pnx-density='spacious'] .fui-FluentProvider {
 
 /* Easier reading (app/easyReading.ts). Code keeps its own font and spacing. */
 html[data-pnx-reading='easy'] .fui-FluentProvider {
-  --fontFamilyBase: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', OpenDyslexic, Verdana, 'Segoe UI', sans-serif;
+  --fontFamilyBase: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana, 'Segoe UI', sans-serif;
   font-family: var(--fontFamilyBase);
   letter-spacing: 0.02em;
   word-spacing: 0.1em;
+}
+html[data-pnx-reading='easy'][data-pnx-reading-font='opendyslexic'] .fui-FluentProvider {
+  --fontFamilyBase: 'OpenDyslexic', Verdana, 'Segoe UI', sans-serif;
+  font-family: var(--fontFamilyBase);
+}
+html[data-pnx-reading='easy'][data-pnx-reading-font='system'] .fui-FluentProvider {
+  --fontFamilyBase: Verdana, 'Segoe UI', sans-serif;
+  font-family: var(--fontFamilyBase);
 }
 html[data-pnx-reading='easy'] :is(pre, code) {
   letter-spacing: normal;

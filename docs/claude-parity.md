@@ -47,7 +47,7 @@ Source: `Claude in full depth.md` (8,258 lines). Branch `feature/speed-and-polis
 | Export all chats as one Markdown file (Privacy & Security); Memory Export button | Done |
 | Long code blocks: Copy code at the bottom too | Done |
 | A turn stopped before any reply offers Try again | Done |
-| Easier reading prefers Atkinson Hyperlegible / OpenDyslexic when installed | Done (not bundled) |
+| Easier reading: Atkinson Hyperlegible, OpenDyslexic or Verdana | Done (both fonts bundled, loaded on demand) |
 | Page and panel motion shortened; reduced-motion honoured | Done |
 | Calendar rejects an end before the start | Done |
 | Approval card keys (Ctrl+Enter allows, Esc denies) | Done |
@@ -71,7 +71,7 @@ Checked against the code or the running app. "Matches" means every concrete beha
 | FE 2 "A dismissed notice stays dismissed" | Fixed (was missing) |
 | FE 3 Artifacts: panel, versions, Duplicate, error fix-up | Matches. Publishing and sharing roles are Anthropic-server features and not applicable |
 | FE 4 Sidebar, search, projects, incognito | Matches, except the project memory switch, which is now added. Pinned list now caps at 20 with "Show more" |
-| FE 5 Settings: appearance, memory controls, wellbeing | Matches. Fonts: Primnox has one easy-to-read font and a serif option, not OpenDyslexic or Atkinson |
+| FE 5 Settings: appearance, memory controls, wellbeing | Matches. Fonts: Atkinson Hyperlegible and OpenDyslexic are bundled for easier reading, plus a serif option for replies |
 | FE 6 Notifications | Matches (finish notices, scheduled-task failures, wellbeing) |
 | FE 7 Error banners | Usage-limit banners not applicable. The "too long" wording is not reproduced |
 | FE 8 Phone and desktop | Matches for layout; widgets, Siri and Watch are not applicable |

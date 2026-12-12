@@ -23,6 +23,9 @@ Polish (from the Claude parity report and the design videos):
   a menu lists your other saved models; the retry runs on the one you pick.
 - **Long chats say so.** When the model reads a summary of the oldest messages
   to fit its window, the newest reply says "Earlier messages read as a summary".
+- **Easier reading fonts are bundled.** Atkinson Hyperlegible (the default for
+  this setting) and OpenDyslexic ship with the app and are fetched only when
+  chosen; Verdana from your system is still an option.
 - Home greeting in a light serif; an overflowing chat says what to do next.
 
 Code:
