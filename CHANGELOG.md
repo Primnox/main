@@ -2,6 +2,25 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+Polish (from the Claude parity report and the design videos):
+
+- **Export.** Privacy & Security has "Export all chats" (one Markdown file, with
+  a progress bar) and Memory has an Export button.
+- **Ctrl+K runs commands.** Type "export", "incognito", "sidebar" and Enter does
+  it, next to the chats, files and settings it already found.
+- **Diagrams** can be copied as an image. Long code blocks have Copy code at
+  the bottom too. A turn stopped before any reply offers Try again. Image
+  files in the Library show a thumbnail.
+- **Sidebar.** The account row shows your first name; pinned chats stop at 20
+  with Show more; rows are 32px. The sidebar folds to icons while Settings is
+  open, and its toggle still works there.
+- **One icon family.** The Code view's blocks drew Lucide icons; they now draw
+  Fluent icons like the rest of the app.
+- **Error prevention.** A new exam date in the past is refused.
+- Typography and touch: balanced headings, replies avoid a lone last word,
+  hairline avatar rings, no tap delay on controls.
+- Home greeting in a light serif; an overflowing chat says what to do next.
+
 Code:
 
 - **New step icons.** Each kind of step now moves its own way, with no two
