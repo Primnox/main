@@ -24,6 +24,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import {
+  ArrowClockwiseRegular,
   ArrowDownloadRegular,
   CopyAddRegular,
   ArrowUndoRegular,
@@ -242,6 +243,8 @@ export function ArtifactPanel({
   const [error, setError] = useState<string | null>(null);
   const [runtime, setRuntime] = useState<string[]>([]);
   const [full, setFull] = useState(false);
+  /* Restarts a page from its first line without fetching it again. */
+  const [restarts, setRestarts] = useState(0);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [reload, setReload] = useState(0);
@@ -726,6 +729,17 @@ export function ArtifactPanel({
             </span>
           </span>
         )}
+        {loaded?.kind === 'html' && view === 'preview' && (
+          <Tooltip content="Refresh the page" relationship="label">
+            <Button
+              appearance="subtle"
+              size="small"
+              icon={<ArrowClockwiseRegular />}
+              onClick={() => setRestarts((n) => n + 1)}
+              aria-label="Refresh the page"
+            />
+          </Tooltip>
+        )}
         <Tooltip content={full ? 'Exit full screen (Esc)' : 'Full screen'} relationship="label">
           <Button
             appearance="subtle"
@@ -873,7 +887,7 @@ export function ArtifactPanel({
                 </pre>
               )
             ) : loaded.kind === 'html' ? (
-              <ArtifactFrame html={content} title={loaded.title} onRuntimeError={onRuntimeError} onSave={onSave} />
+              <ArtifactFrame key={restarts} html={content} title={loaded.title} onRuntimeError={onRuntimeError} onSave={onSave} />
             ) : loaded.kind === 'svg' ? (
               <div className={styles.imageWrap}>
                 <img src={svgDataUrl(content)} alt={loaded.title} className={styles.image} />

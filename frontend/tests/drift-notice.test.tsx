@@ -8,6 +8,7 @@ import { api, emptyState, emptyTurn, reduce, type ConversationState, type Turn }
 import { ChatView } from '../src/app/views/ChatView';
 
 beforeEach(() => {
+  localStorage.clear(); // a dismissal is remembered, so each test starts without one
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } })));
 });
 
