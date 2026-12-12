@@ -20,24 +20,9 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
+import { GooSpinner, PnxCheck16, PnxChevronDown16, PnxChevronRight16, PnxCopy16, PnxDismiss20 } from '@primnox/ui';
 import { CheckDialog } from './CheckDialog';
-import {
-  ArrowClockwise16Regular,
-  ShieldCheckmark16Regular,
-  ArrowUndo16Regular,
-  BranchFork16Regular,
-  Checkmark12Regular,
-  Checkmark16Regular,
-  ChevronDown16Regular,
-  ChevronRight16Regular,
-  Code16Regular,
-  Copy16Regular,
-  Dismiss20Regular,
-  DocumentEdit16Regular,
-  FolderOpen16Regular,
-  Comment16Regular,
-} from '@fluentui/react-icons';
+import { ArrowClockwise16Regular, ShieldCheckmark16Regular, ArrowUndo16Regular, BranchFork16Regular, Checkmark12Regular, Code16Regular, DocumentEdit16Regular, FolderOpen16Regular, Comment16Regular } from '@fluentui/react-icons';
 import { ApiError, api, type CodeFileDiff, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';
 import type { CodeTurn } from './codeFold';
@@ -204,7 +189,7 @@ export function CopyIconButton({ text, label = 'Copy', className }: { text: stri
         className={className}
         appearance="subtle"
         size="small"
-        icon={done ? <Checkmark16Regular className="pnx-pop" /> : <Copy16Regular />}
+        icon={done ? <PnxCheck16 className="pnx-pop" /> : <PnxCopy16 />}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(text);
@@ -533,7 +518,7 @@ export function GitFile({
       <div style={{ display: 'flex', alignItems: 'center' }}>
       <FileCheck path={file.path} selected={selected} onToggle={onToggle} />
       <button type="button" className={s.fileRow} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <span className={s.chevron}>{open ? <ChevronDown16Regular /> : <ChevronRight16Regular />}</span>
+        <span className={s.chevron}>{open ? <PnxChevronDown16 /> : <PnxChevronRight16 />}</span>
         <StatusBadge status={file.status} />
         <span className={s.path} title={file.path}>
           {file.path}
@@ -579,7 +564,7 @@ function SessionFile({ change, onComment }: { change: FileChange; onComment?: (p
   return (
     <div className={s.file}>
       <button type="button" className={s.fileRow} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <span className={s.chevron}>{open ? <ChevronDown16Regular /> : <ChevronRight16Regular />}</span>
+        <span className={s.chevron}>{open ? <PnxChevronDown16 /> : <PnxChevronRight16 />}</span>
         <span className={s.path} title={change.path}>
           {change.path}
         </span>
@@ -655,7 +640,7 @@ export function ChangesDrawer({
                   <Button appearance="subtle" icon={<ArrowClockwise16Regular />} onClick={onRefreshGit} />
                 </Tooltip>
               )}
-              <Button appearance="subtle" aria-label="Close" icon={<Dismiss20Regular />} onClick={onClose} />
+              <Button appearance="subtle" aria-label="Close" icon={<PnxDismiss20 />} onClick={onClose} />
             </div>
           }
         >
@@ -805,7 +790,7 @@ export function FolderMenu({
               </MenuItem>
             )}
             <MenuItem
-              icon={<Copy16Regular />}
+              icon={<PnxCopy16 />}
               onClick={() => {
                 navigator.clipboard.writeText(folder).catch(() => onError("Couldn't copy the path."));
               }}

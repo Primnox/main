@@ -15,21 +15,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import {
-  Add20Regular,
-  AppsList20Regular,
-  ArrowUp20Regular,
-  BrainCircuit20Regular,
-  Code20Regular,
-  DocumentText20Regular,
-  Globe20Regular,
-  Options20Regular,
-  Search20Regular,
-  SlideLayout20Regular,
-  Stop20Filled,
-  WindowConsole20Regular,
-  WindowNew20Regular,
-} from '@fluentui/react-icons';
+import { PnxAdd20, PnxDocument20, PnxSearch20 } from '@primnox/ui';
+import { AppsList20Regular, ArrowUp20Regular, BrainCircuit20Regular, Code20Regular, Globe20Regular, Options20Regular, SlideLayout20Regular, Stop20Filled, WindowConsole20Regular, WindowNew20Regular } from '@fluentui/react-icons';
 import { api } from '../lib/crs';
 import { useElementWidth } from './useWidth';
 
@@ -69,9 +56,9 @@ const EXTRAS_INLINE_MIN_COMPACT = 310;
  */
 const TOOL_PROMPTS: { tool: string; label: string; prompt: string; icon: React.ReactElement; group: 'Make' | 'Find' | 'Act' }[] = [
   { tool: 'run_python', label: 'Run Python', prompt: 'Use Python to ', icon: <Code20Regular />, group: 'Make' },
-  { tool: 'create_workspace', label: 'Write a document', prompt: 'Write a document about ', icon: <DocumentText20Regular />, group: 'Make' },
+  { tool: 'create_workspace', label: 'Write a document', prompt: 'Write a document about ', icon: <PnxDocument20 />, group: 'Make' },
   { tool: 'render_slide_json', label: 'Make a slide deck', prompt: 'Make a slide deck about ', icon: <SlideLayout20Regular />, group: 'Make' },
-  { tool: 'search_assets', label: 'Search my files', prompt: 'Search my files for ', icon: <Search20Regular />, group: 'Find' },
+  { tool: 'search_assets', label: 'Search my files', prompt: 'Search my files for ', icon: <PnxSearch20 />, group: 'Find' },
   /* fetch_url, not read_page: read_page only reads a page inside a browser
      window Primnox already controls, so the entry was offered when nothing
      could actually open a link. fetch_url reads any public page, and the sites
@@ -166,7 +153,7 @@ export function ComposerActions({
         <Button
           appearance="subtle"
           shape="circular"
-          icon={<Add20Regular />}
+          icon={<PnxAdd20 />}
           className={mergeClasses(styles.fixed, large && styles.circleLarge)}
           disabledFocusable={!!attachDisabledReason}
           onClick={() => inputRef.current?.click()}

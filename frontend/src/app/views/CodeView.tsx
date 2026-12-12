@@ -34,45 +34,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { CODE_MOOD_LABEL, CodeReadLoader, ConversationSkeleton, RailListSkeleton, QuestionPrompt, QueuedLoader, StepBlocked, StepDone, StepFailed, StepGlyph, codeMoodFor } from '@primnox/ui';
-import {
-  Add20Regular,
-  Archive16Regular,
-  ArrowClockwise16Regular,
-  CheckmarkCircle16Filled,
-  ChevronDown16Regular,
-  DataUsage16Regular,
-  Delete16Regular,
-  DocumentSearch16Regular,
-  ChevronRight16Regular,
-  DismissCircle16Filled,
-  Document16Regular,
-  DocumentEdit16Regular,
-  Folder16Regular,
-  MoreHorizontal16Regular,
-  History20Regular,
-  Pin12Filled,
-  Pin16Regular,
-  PinOff16Regular,
-  Rename16Regular,
-  Search16Regular,
-  ShieldKeyhole20Regular,
-  TaskListSquareLtr16Regular,
-  Warning16Regular,
-  Globe16Regular,
-  ArrowUndo16Regular,
-  ArrowSplit16Regular,
-  ArrowDownload16Regular,
-  Copy16Regular,
-  ArrowMinimize16Regular,
-  ShieldCheckmark16Regular,
-  PeopleTeam16Regular,
-  Open16Regular,
-  WindowConsole20Regular,
-  ArrowDownRegular,
-  ChevronRight12Regular,
-  Add16Regular,
-} from '@fluentui/react-icons';
+import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxChevronDown16, PnxChevronRight16, PnxCopy16, PnxDelete16, PnxDocument16, PnxSearch16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
+import { Archive16Regular, ArrowClockwise16Regular, CheckmarkCircle16Filled, DataUsage16Regular, DocumentSearch16Regular, DismissCircle16Filled, DocumentEdit16Regular, Folder16Regular, MoreHorizontal16Regular, History20Regular, Pin12Filled, Pin16Regular, PinOff16Regular, Rename16Regular, ShieldKeyhole20Regular, TaskListSquareLtr16Regular, Warning16Regular, Globe16Regular, ArrowUndo16Regular, ArrowSplit16Regular, ArrowDownload16Regular, ArrowMinimize16Regular, ShieldCheckmark16Regular, PeopleTeam16Regular, Open16Regular, WindowConsole20Regular, ArrowDownRegular, ChevronRight12Regular } from '@fluentui/react-icons';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
 import { api, type CodeEffort, type CodeMode, type CodeSearchHit, type CodeSessionRow } from '../../lib/crs';
@@ -790,7 +753,7 @@ export function CodeView({
           <Input
             size="small"
             appearance="filled-darker"
-            contentBefore={<Search16Regular />}
+            contentBefore={<PnxSearch16 />}
             placeholder="Search sessions"
             aria-label="Search sessions"
             value={filter}
@@ -833,7 +796,7 @@ export function CodeView({
                       appearance="subtle"
                       size="small"
                       className={mergeClasses('pnx-row-more', styles.groupAdd)}
-                      icon={<Add16Regular />}
+                      icon={<PnxAdd16 />}
                       onClick={() => void list.create(g.folder!, {}).then((row) => open(row.id)).catch(() => undefined)}
                     />
                   </Tooltip>
@@ -887,7 +850,7 @@ export function CodeView({
                     {s.pinned_at ? 'Unpin' : 'Pin'}
                   </MenuItem>
                   <MenuItem
-                    icon={<Add20Regular style={{ width: 16, height: 16 }} />}
+                    icon={<PnxAdd20 style={{ width: 16, height: 16 }} />}
                     onClick={() => void list.create(s.folder, { mode: s.mode }).then((row) => open(row.id)).catch(() => undefined)}
                   >
                     New session in this folder
@@ -909,7 +872,7 @@ export function CodeView({
                     Archive
                   </MenuItem>
                   <MenuDivider />
-                  <MenuItem icon={<Delete16Regular />} onClick={() => setDeleting(s)}>
+                  <MenuItem icon={<PnxDelete16 />} onClick={() => setDeleting(s)}>
                     Delete…
                   </MenuItem>
                 </MenuList>
@@ -963,7 +926,7 @@ export function CodeView({
           <Button
             appearance="subtle"
             className="pnx-ripple"
-            icon={<Add20Regular />}
+            icon={<PnxAdd20 />}
             onClick={() => {
               setStarting(true);
               setSideOpen(false);
@@ -1726,7 +1689,7 @@ function Session({
                   <MenuItem icon={<ArrowSplit16Regular />} onClick={() => void fork()} disabled={!turns.length}>
                     Fork this session
                   </MenuItem>
-                  <MenuItem icon={<Copy16Regular />} onClick={() => void exportMarkdown('copy')} disabled={!turns.length}>
+                  <MenuItem icon={<PnxCopy16 />} onClick={() => void exportMarkdown('copy')} disabled={!turns.length}>
                     Copy as Markdown
                   </MenuItem>
                   <MenuItem icon={<ArrowDownload16Regular />} onClick={() => void exportMarkdown('save')} disabled={!turns.length}>
@@ -1742,7 +1705,7 @@ function Session({
                   <MenuItem icon={<ShieldCheckmark16Regular />} onClick={() => setRulesOpen(true)}>
                     Commands that run without asking…
                   </MenuItem>
-                  <MenuItem icon={<Add20Regular style={{ width: 16, height: 16 }} />} onClick={() => onNewSession(session.folder)}>
+                  <MenuItem icon={<PnxAdd20 style={{ width: 16, height: 16 }} />} onClick={() => onNewSession(session.folder)}>
                     New session in this folder
                   </MenuItem>
                 </MenuList>
@@ -2160,7 +2123,7 @@ function LiveLine({ loader, label, secs, tasks }: { loader: JSX.Element; label: 
           {loader}
           {words}
           <span className={mergeClasses(styles.liveChevron, open && styles.liveChevronOpen)}>
-            <ChevronRight16Regular />
+            <PnxChevronRight16 />
           </span>
         </button>
       ) : (
@@ -2501,7 +2464,7 @@ function ItemView({
               href={api.assetUrl(f.id)}
               size="small"
               appearance="outline"
-              icon={<Document16Regular />}
+              icon={<PnxDocument16 />}
             >
               {f.name}
             </Button>
@@ -2519,7 +2482,7 @@ function Thinking({ text }: { text: string }) {
   return (
     <div className={styles.step}>
       <button type="button" className={mergeClasses(styles.stepRow, styles.stepButton)} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <span className={styles.chevron}>{open ? <ChevronDown16Regular /> : <ChevronRight16Regular />}</span>
+        <span className={styles.chevron}>{open ? <PnxChevronDown16 /> : <PnxChevronRight16 />}</span>
         <Caption1 className={styles.thinking}>Thinking</Caption1>
       </button>
       {open && <Caption1 className={mergeClasses(styles.stepBody, styles.thinking)}>{text.trim()}</Caption1>}
@@ -2533,11 +2496,11 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
   const a = item.args ?? {};
   switch (item.name) {
     case 'code_read':
-      return { verb: 'Read', target: a.path ?? '', icon: <Document16Regular /> };
+      return { verb: 'Read', target: a.path ?? '', icon: <PnxDocument16 /> };
     case 'code_list':
       return { verb: a.pattern ? 'Find' : 'List', target: a.pattern || a.path || '.', icon: <Folder16Regular /> };
     case 'code_search':
-      return { verb: 'Search', target: `${a.pattern ?? ''}${a.path && a.path !== '.' ? `  in ${a.path}` : ''}`, icon: <Search16Regular /> };
+      return { verb: 'Search', target: `${a.pattern ?? ''}${a.path && a.path !== '.' ? `  in ${a.path}` : ''}`, icon: <PnxSearch16 /> };
     case 'code_edit':
       return { verb: 'Edit', target: a.path ?? '', icon: <DocumentEdit16Regular /> };
     case 'code_write':
@@ -2567,7 +2530,7 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
       return { verb: 'Open in browser', target: String(a.url ?? '').replace(/^https?:\/\//, ''), icon: <Globe16Regular /> };
     default: {
       const first = Object.values(a).find((v) => typeof v === 'string') as string | undefined;
-      return { verb: item.name.replace(/_/g, ' '), target: first ? first.split('\n')[0] : '', icon: <Search16Regular /> };
+      return { verb: item.name.replace(/_/g, ' '), target: first ? first.split('\n')[0] : '', icon: <PnxSearch16 /> };
     }
   }
 }
@@ -2593,7 +2556,7 @@ function PlanStep({ item }: { item: ToolItem }) {
         <span className={styles.summary}>
           {done}/{tasks.length}
         </span>
-        <span className={styles.chevron}>{open ? <ChevronDown16Regular /> : <ChevronRight16Regular />}</span>
+        <span className={styles.chevron}>{open ? <PnxChevronDown16 /> : <PnxChevronRight16 />}</span>
       </button>
       {open && (
         <div className={styles.stepBody}>
@@ -2674,7 +2637,7 @@ function ToolStep({
           item.status === 'running' ? '' : shortSummary(item)
         ) : null}
       </span>
-      {hasBody && <span className={styles.chevron}>{shownOpen ? <ChevronDown16Regular /> : <ChevronRight16Regular />}</span>}
+      {hasBody && <span className={styles.chevron}>{shownOpen ? <PnxChevronDown16 /> : <PnxChevronRight16 />}</span>}
     </>
   );
 

@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { Highlight, Prism, type PrismTheme } from 'prism-react-renderer';
 import { Button, Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { Checkmark20Regular, ChevronDown16Regular, ChevronUp16Regular, Copy20Regular } from '@fluentui/react-icons';
+import { PnxCheck20, PnxChevronDown16, PnxCopy20 } from '@primnox/ui';
+import { ChevronUp16Regular } from '@fluentui/react-icons';
 import { LANGUAGE_ALIASES } from '../lib/prism-languages';
 
 /* Blocks longer than FOLD_AT lines open folded, showing that many lines.
@@ -159,7 +160,7 @@ export function CodeBlock({ language, code }: { language: string; code: string }
           <Button
             appearance="subtle"
             size="small"
-            icon={copied ? <Checkmark20Regular className="pnx-pop" /> : <Copy20Regular />}
+            icon={copied ? <PnxCheck20 className="pnx-pop" /> : <PnxCopy20 />}
             onClick={copy}
             aria-label="Copy code"
           />
@@ -196,7 +197,7 @@ export function CodeBlock({ language, code }: { language: string; code: string }
       </Highlight>
       {folded ? (
         <div className={styles.fade}>
-          <Button size="small" appearance="secondary" shape="circular" icon={<ChevronDown16Regular />} onClick={unfold}>
+          <Button size="small" appearance="secondary" shape="circular" icon={<PnxChevronDown16 />} onClick={unfold}>
             Show all {lineCount} lines
           </Button>
         </div>
@@ -207,7 +208,7 @@ export function CodeBlock({ language, code }: { language: string; code: string }
               Show less
             </Button>
             {/* A long block's copy button is far above by now. */}
-            <Button size="small" appearance="subtle" icon={copied ? <Checkmark20Regular /> : <Copy20Regular />} onClick={copy}>
+            <Button size="small" appearance="subtle" icon={copied ? <PnxCheck20 /> : <PnxCopy20 />} onClick={copy}>
               {copied ? 'Copied' : 'Copy code'}
             </Button>
           </div>

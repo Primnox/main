@@ -18,15 +18,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import {
-  ChevronDown20Regular,
-  ArrowDownload20Regular,
-  Delete20Regular,
-  EyeOff20Regular,
-  PanelLeftExpand20Regular,
-  PanelRightExpand20Regular,
-  Rename20Regular,
-} from '@fluentui/react-icons';
+import { PnxChevronDown20, PnxDelete20 } from '@primnox/ui';
+import { ArrowDownload20Regular, EyeOff20Regular, PanelLeftExpand20Regular, PanelRightExpand20Regular, Rename20Regular } from '@fluentui/react-icons';
 import { NameDialog } from './NameDialog';
 import { useOverflowTooltip } from './OverflowTooltip';
 import { TaskIndicator } from './TaskIndicator';
@@ -162,7 +155,7 @@ export function TopBar({
       {!home && <Menu>
         <MenuTrigger disableButtonEnhancement>
           <Tooltip content={title && title !== 'New Chat' ? title : 'New chat'} positioning="below-start" {...titleTip.tooltipProps}>
-            <Button appearance="subtle" icon={<ChevronDown20Regular />} iconPosition="after" className={styles.title}>
+            <Button appearance="subtle" icon={<PnxChevronDown20 />} iconPosition="after" className={styles.title}>
               <span ref={titleTip.ref} className={styles.titleText}>
                 {title && title !== 'New Chat' ? title : 'New chat'}
               </span>
@@ -195,7 +188,7 @@ export function TopBar({
             {onDelete && !incognito && (
               <>
                 <MenuDivider />
-                <MenuItem icon={<Delete20Regular />} onClick={() => setConfirmDelete(true)}>
+                <MenuItem icon={<PnxDelete20 />} onClick={() => setConfirmDelete(true)}>
                   Delete chat
                 </MenuItem>
               </>

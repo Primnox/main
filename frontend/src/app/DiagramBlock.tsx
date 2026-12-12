@@ -14,17 +14,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import {
-  Checkmark20Regular,
-  Code20Regular,
-  Copy20Regular,
-  Image20Regular,
-  ArrowDownload20Regular,
-  Flowchart20Regular,
-  FullScreenMaximize20Regular,
-  Organization20Regular,
-} from '@fluentui/react-icons';
-import { useThemeMode, GooSpinner } from '@primnox/ui';
+import { Code20Regular, Image20Regular, ArrowDownload20Regular, Flowchart20Regular, FullScreenMaximize20Regular, Organization20Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxCheck20, PnxCopy20, useThemeMode } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { saveArtifact } from './artifactMeta';
 import { svgToPng } from '../lib/svgImage';
@@ -247,14 +238,14 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
             </Tooltip>
           )}
           <Tooltip content={copied ? 'Copied' : 'Copy the Mermaid source'} relationship="label">
-            <Button size="small" appearance="subtle" icon={copied ? <Checkmark20Regular className="pnx-pop" /> : <Copy20Regular />} onClick={copy} />
+            <Button size="small" appearance="subtle" icon={copied ? <PnxCheck20 className="pnx-pop" /> : <PnxCopy20 />} onClick={copy} />
           </Tooltip>
           {drawn && (
             <Tooltip content={imageNote ?? 'Copy as image'} relationship="label">
               <Button
                 size="small"
                 appearance="subtle"
-                icon={imageNote === 'Copied as image' ? <Checkmark20Regular className="pnx-pop" /> : <Image20Regular />}
+                icon={imageNote === 'Copied as image' ? <PnxCheck20 className="pnx-pop" /> : <Image20Regular />}
                 aria-label="Copy diagram as image"
                 onClick={copyImage}
               />

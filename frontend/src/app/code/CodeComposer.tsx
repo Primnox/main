@@ -14,20 +14,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import {
-  Attach20Regular,
-  NotepadEdit16Regular,
-  Brain16Regular,
-  ChevronDown12Regular,
-  Dismiss12Regular,
-  Document16Regular,
-  DocumentEdit16Regular,
-  ArrowUp20Regular,
-  ShieldKeyhole16Regular,
-  Stop20Filled,
-  TaskListSquareLtr16Regular,
-} from '@fluentui/react-icons';
+import { GooSpinner, PnxDocument16 } from '@primnox/ui';
+import { Attach20Regular, NotepadEdit16Regular, Brain16Regular, ChevronDown12Regular, Dismiss12Regular, DocumentEdit16Regular, ArrowUp20Regular, ShieldKeyhole16Regular, Stop20Filled, TaskListSquareLtr16Regular } from '@fluentui/react-icons';
 import { api, type CodeEffort, type CodeMode } from '../../lib/crs';
 import { expandCommand } from './customCommands';
 import { codeError } from './errors';
@@ -638,7 +626,7 @@ export function CodeComposer({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => pick(i)}
             >
-              <Document16Regular style={{ flexShrink: 0, alignSelf: 'center' }} />
+              <PnxDocument16 style={{ flexShrink: 0, alignSelf: 'center' }} />
               <span className={s.popPath} title={f}>
                 {f}
               </span>
@@ -694,7 +682,7 @@ export function CodeComposer({
           <div className={s.chips}>
             {attachments.map((a) => (
               <span key={a.localId} className={mergeClasses(s.chip, a.status === 'failed' && s.chipBad)} title={a.name}>
-                {a.status === 'uploading' ? <GooSpinner size="extra-tiny" /> : <Document16Regular />}
+                {a.status === 'uploading' ? <GooSpinner size="extra-tiny" /> : <PnxDocument16 />}
                 <span className={s.chipName}>{a.name}</span>
                 <Button size="small" appearance="transparent" icon={<Dismiss12Regular />} aria-label={`Remove ${a.name}`} onClick={() => remove(a)} />
               </span>

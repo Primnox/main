@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { keyHint } from '../shortcuts';
 import { Body1Strong, Button, Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { Add16Regular, ArrowClockwise16Regular, Dismiss12Regular, Dismiss20Regular, Send16Regular } from '@fluentui/react-icons';
+import { PnxAdd16, PnxDismiss20, PnxSend16 } from '@primnox/ui';
+import { ArrowClockwise16Regular, Dismiss12Regular } from '@fluentui/react-icons';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
@@ -238,13 +239,13 @@ export function XtermPane({
           {status === 'connecting' ? 'Starting…' : status === 'exited' ? 'Exited, restart to start again' : status === 'closed' ? 'Disconnected, restart to reconnect' : status === 'error' ? error : ''}
         </Caption1>
         <Tooltip content="Send the selection (or the last screen) to Primnox" relationship="label">
-          <Button appearance="subtle" size="small" icon={<Send16Regular />} onClick={sendToChat} />
+          <Button appearance="subtle" size="small" icon={<PnxSend16 />} onClick={sendToChat} />
         </Tooltip>
         <Tooltip content="Restart the terminal" relationship="label">
           <Button appearance="subtle" size="small" icon={<ArrowClockwise16Regular />} onClick={restart} disabled={status === 'error'} />
         </Tooltip>
         <Tooltip content={`Hide (${keyHint(['Ctrl', '`'])}). It keeps running.`} relationship="label">
-          <Button appearance="subtle" size="small" icon={<Dismiss20Regular />} onClick={onClose} />
+          <Button appearance="subtle" size="small" icon={<PnxDismiss20 />} onClick={onClose} />
         </Tooltip>
       </div>
       <div className={s.host} ref={host} />
@@ -372,7 +373,7 @@ export function TerminalTabs(props: {
         </div>
       )}
       <Tooltip content={full ? `Up to ${max} terminals in a session` : 'New terminal'} relationship="label">
-        <Button appearance="subtle" size="small" icon={<Add16Regular />} onClick={add} disabled={full} aria-label="New terminal" />
+        <Button appearance="subtle" size="small" icon={<PnxAdd16 />} onClick={add} disabled={full} aria-label="New terminal" />
       </Tooltip>
     </div>
   );

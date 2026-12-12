@@ -49,5 +49,18 @@ inner = lambda f: re.search(r"<svg[^>]*>(.*)</svg>", (C / f).read_text(), re.S).
 out = HEAD
 for g, n in NAMES.items():
     out += f"\nexport const {n} = make('{n}',\n  <>{inner(f'{g}-fluid-20.svg')}</>,\n  <>{inner(f'{g}-fluid16-16.svg')}</>,\n);\n"
+out += '''
+/* Fixed-size aliases for call sites that used Fluent's Name16Regular / Name20Regular. */
+function sized(Icon: ReturnType<typeof make>, n: number, display: string) {
+  const Sized = forwardRef<SVGSVGElement, PnxIconProps>(function Sized(props, ref) {
+    return <Icon ref={ref} fontSize={n} {...props} />;
+  });
+  Sized.displayName = display;
+  return Sized;
+}
+'''
+for n in NAMES.values():
+    for sz in (16, 20):
+        out += f"export const {n}{sz} = sized({n}, {sz}, '{n}{sz}');\n"
 OUT.write_text(out)
 print("wrote", OUT)

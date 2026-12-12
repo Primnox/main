@@ -24,8 +24,8 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import { ArrowClockwise16Regular, Delete16Regular, Play16Regular } from '@fluentui/react-icons';
+import { GooSpinner, PnxDelete16 } from '@primnox/ui';
+import { ArrowClockwise16Regular, Play16Regular } from '@fluentui/react-icons';
 import {
   api,
   type CodeAgent,
@@ -392,7 +392,7 @@ function SchedulesTab({ sessionId, initialPrompt }: { sessionId: string; initial
                 <Button appearance="subtle" size="small" icon={<Play16Regular />} onClick={() => act(api.updateCodeSchedule(t.id, { run_now: true }))} />
               </Tooltip>
               <Tooltip content="Delete" relationship="label">
-                <Button appearance="subtle" size="small" icon={<Delete16Regular />} onClick={() => act(api.deleteCodeSchedule(t.id))} />
+                <Button appearance="subtle" size="small" icon={<PnxDelete16 />} onClick={() => act(api.deleteCodeSchedule(t.id))} />
               </Tooltip>
             </div>
           ))}
@@ -512,7 +512,7 @@ function PluginsTab() {
                     onClick={() => act(api.setCodePlugin(p.name, { update: true }))} />
                 </Tooltip>
                 <Tooltip content="Remove" relationship="label">
-                  <Button appearance="subtle" size="small" icon={<Delete16Regular />} disabled={busy} onClick={() => act(api.removeCodePlugin(p.name))} />
+                  <Button appearance="subtle" size="small" icon={<PnxDelete16 />} disabled={busy} onClick={() => act(api.removeCodePlugin(p.name))} />
                 </Tooltip>
               </div>
             );

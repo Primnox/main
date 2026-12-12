@@ -2,22 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { keyHint } from '../shortcuts';
 import type { CSSProperties, ReactNode } from 'react';
 import { Button, makeStyles, Tooltip } from '@fluentui/react-components';
-import { Search20Regular } from '@fluentui/react-icons';
 import '@fontsource/geist-mono/400.css';
 import '@fontsource/geist-mono/500.css';
 import '@fontsource/geist-mono/600.css';
 import '@fontsource/geist-mono/700.css';
 import '@fontsource/patrick-hand/400.css';
-import {
-  STUDY_FONT,
-  StudyStage,
-  objectLabel,
-  onDeviceFor,
-  studyVar as v,
-  useStudyVars,
-  type StudyObject,
-  SkeletonRows,
-} from '@primnox/ui';
+import { objectLabel, onDeviceFor, PnxSearch20, SkeletonRows, STUDY_FONT, StudyStage, studyVar as v, type StudyObject, useStudyVars } from '@primnox/ui';
 import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState, errorText } from '../../lib/crs';
 import { StudyKeeping } from './study/StudyKeeping';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
@@ -378,7 +368,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, incognito = false, st
             (the calm pass of 2026-11-25 took the field out everywhere else). */}
         {chip}
         <Tooltip content={`Search (${keyHint(['Ctrl', 'K'])})`} relationship="label">
-          <Button appearance="subtle" size="large" icon={<Search20Regular />} onClick={() => searchRef.current?.()} aria-keyshortcuts="Control+K" />
+          <Button appearance="subtle" size="large" icon={<PnxSearch20 />} onClick={() => searchRef.current?.()} aria-keyshortcuts="Control+K" />
         </Tooltip>
       </div>
     ) : (

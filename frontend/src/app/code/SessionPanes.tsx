@@ -30,26 +30,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import {
-  Add16Regular,
-  ArrowClockwise16Regular,
-  ArrowUpload16Regular,
-  BranchFork16Regular,
-  Checkmark16Regular,
-  CheckmarkCircle16Filled,
-  ChevronDown12Regular,
-  Circle16Regular,
-  CircleHalfFill16Regular,
-  Copy16Regular,
-  Delete16Regular,
-  Dismiss20Regular,
-  Document16Regular,
-  Mention16Regular,
-  Open16Regular,
-  Search20Regular,
-  Send16Regular,
-} from '@fluentui/react-icons';
+import { GooSpinner, PnxAdd16, PnxCheck16, PnxCopy16, PnxDelete16, PnxDismiss20, PnxDocument16, PnxSearch20, PnxSend16 } from '@primnox/ui';
+import { ArrowClockwise16Regular, ArrowUpload16Regular, BranchFork16Regular, CheckmarkCircle16Filled, ChevronDown12Regular, Circle16Regular, CircleHalfFill16Regular, Mention16Regular, Open16Regular } from '@fluentui/react-icons';
 import { api, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';
 import { CodeBlock } from '../CodeBlock';
@@ -293,7 +275,7 @@ export function TasksPane({ turns, overlay, onClose }: { turns: CodeTurn[]; over
       {!overlay && <ResizeHandle pane={pane} edge="left" label="Resize tasks" />}
       <div className={s.paneHead}>
         <Body1Strong className={s.paneTitle}>Tasks</Body1Strong>
-        <Button appearance="subtle" aria-label="Close tasks" icon={<Dismiss20Regular />} onClick={onClose} />
+        <Button appearance="subtle" aria-label="Close tasks" icon={<PnxDismiss20 />} onClick={onClose} />
       </div>
       <div className={s.paneBody}>
         {found ? (
@@ -377,10 +359,10 @@ export function TerminalPane({
           PowerShell · {folder}
         </Caption1>
         <Tooltip content="Clear" relationship="label">
-          <Button appearance="subtle" size="small" icon={<Delete16Regular />} onClick={() => setEntries([])} disabled={!entries.length} />
+          <Button appearance="subtle" size="small" icon={<PnxDelete16 />} onClick={() => setEntries([])} disabled={!entries.length} />
         </Tooltip>
         <Tooltip content={`Close (${keyHint(['Ctrl', '`'])})`} relationship="label">
-          <Button appearance="subtle" size="small" icon={<Dismiss20Regular />} onClick={onClose} />
+          <Button appearance="subtle" size="small" icon={<PnxDismiss20 />} onClick={onClose} />
         </Tooltip>
       </div>
       <div className={s.termOut} ref={out}>
@@ -398,7 +380,7 @@ export function TerminalPane({
                     <Button
                       appearance="subtle"
                       size="small"
-                      icon={<Send16Regular />}
+                      icon={<PnxSend16 />}
                       onClick={() => onSendToChat(`I ran \`${e.command}\` (exit ${e.exit ?? '?'}):\n\n\`\`\`\n${(e.output || '(no output)').trim().slice(-6000)}\n\`\`\`\n\n`)}
                     />
                   </Tooltip>
@@ -501,7 +483,7 @@ export function QuickOpen({ sessionId, open, onClose, onPick }: { sessionId: str
             className={s.quickInput}
             autoFocus
             size="large"
-            contentBefore={<Search20Regular />}
+            contentBefore={<PnxSearch20 />}
             placeholder="Find a file by name"
             value={q}
             onChange={(_, d) => setQ(d.value)}
@@ -529,7 +511,7 @@ export function QuickOpen({ sessionId, open, onClose, onPick }: { sessionId: str
                   onMouseEnter={() => setActive(i)}
                   onClick={() => choose(f)}
                 >
-                  <Document16Regular style={{ flexShrink: 0 }} />
+                  <PnxDocument16 style={{ flexShrink: 0 }} />
                   <Body1 className={s.quickName}>{f.slice(cut + 1)}</Body1>
                   <span className={s.quickDir}>{cut > 0 ? f.slice(0, cut) : ''}</span>
                 </button>
@@ -595,9 +577,9 @@ export function FilePreview({
                 <Button appearance="subtle" icon={<Mention16Regular />} onClick={() => path && onMention(path)} />
               </Tooltip>
               <Tooltip content="Copy path" relationship="label">
-                <Button appearance="subtle" icon={<Copy16Regular />} onClick={() => path && navigator.clipboard.writeText(path).catch(() => undefined)} />
+                <Button appearance="subtle" icon={<PnxCopy16 />} onClick={() => path && navigator.clipboard.writeText(path).catch(() => undefined)} />
               </Tooltip>
-              <Button appearance="subtle" aria-label="Close" icon={<Dismiss20Regular />} onClick={onClose} />
+              <Button appearance="subtle" aria-label="Close" icon={<PnxDismiss20 />} onClick={onClose} />
             </div>
           }
         >
@@ -677,11 +659,11 @@ export function BranchMenu({
             <MenuItem icon={<ArrowUpload16Regular />} onClick={onOpenChanges}>
               Commit, push or open a PR…
             </MenuItem>
-            <MenuItem icon={<Add16Regular />} onClick={() => setCreating(true)}>
+            <MenuItem icon={<PnxAdd16 />} onClick={() => setCreating(true)}>
               New branch…
             </MenuItem>
             {status.branch && (
-              <MenuItem icon={<Copy16Regular />} onClick={() => void navigator.clipboard.writeText(status.branch ?? '').catch(() => undefined)}>
+              <MenuItem icon={<PnxCopy16 />} onClick={() => void navigator.clipboard.writeText(status.branch ?? '').catch(() => undefined)}>
                 Copy branch name
               </MenuItem>
             )}
@@ -898,7 +880,7 @@ export function GitActions({
       )}
       <div className={s.commitRow}>
         {git.files.length > 0 && (
-          <Button appearance="primary" icon={busy === 'commit' ? <GooSpinner size="tiny" /> : <Checkmark16Regular />} disabled={!message.trim() || busy !== null} onClick={() => void act('commit')}>
+          <Button appearance="primary" icon={busy === 'commit' ? <GooSpinner size="tiny" /> : <PnxCheck16 />} disabled={!message.trim() || busy !== null} onClick={() => void act('commit')}>
             Commit {selected.size ? `${count} ${count === 1 ? 'file' : 'files'}` : 'all'}
           </Button>
         )}

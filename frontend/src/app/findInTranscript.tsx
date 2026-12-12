@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { Button, Caption1, Input, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { ChevronDown16Regular, ChevronUp16Regular, Dismiss16Regular, Search16Regular } from '@fluentui/react-icons';
+import { PnxChevronDown16, PnxDismiss16, PnxSearch16 } from '@primnox/ui';
+import { ChevronUp16Regular } from '@fluentui/react-icons';
 import { keyHint } from './shortcuts';
 
 /* Find in the conversation (tracker 1.18): Ctrl+F over the Chat or Code
@@ -271,7 +272,7 @@ export function FindBar({ scroller }: { scroller: RefObject<HTMLElement> }) {
           size="small"
           appearance="underline"
           className={s.input}
-          contentBefore={<Search16Regular />}
+          contentBefore={<PnxSearch16 />}
           placeholder="Find in this conversation"
           aria-label="Find in this conversation"
           value={query}
@@ -294,10 +295,10 @@ export function FindBar({ scroller }: { scroller: RefObject<HTMLElement> }) {
           <Button appearance="subtle" size="small" icon={<ChevronUp16Regular />} disabled={count === 0} onClick={() => step(-1)} />
         </Tooltip>
         <Tooltip content="Next (Enter)" relationship="label">
-          <Button appearance="subtle" size="small" icon={<ChevronDown16Regular />} disabled={count === 0} onClick={() => step(1)} />
+          <Button appearance="subtle" size="small" icon={<PnxChevronDown16 />} disabled={count === 0} onClick={() => step(1)} />
         </Tooltip>
         <Tooltip content="Close (Esc)" relationship="label">
-          <Button appearance="subtle" size="small" icon={<Dismiss16Regular />} onClick={close} />
+          <Button appearance="subtle" size="small" icon={<PnxDismiss16 />} onClick={close} />
         </Tooltip>
       </div>
     </div>

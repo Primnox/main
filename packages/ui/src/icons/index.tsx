@@ -95,3 +95,36 @@ export const PnxDelete = make('PnxDelete',
   <><path d="M4 5.5 H16"/><path d="M8 5.5 V4.5 A1 1 0 0 1 9 3.5 H11 A1 1 0 0 1 12 4.5 V5.5"/><path d="M5.5 5.5 L6.2 14.8 A2.5 2.5 0 0 0 8.7 17 H11.3 A2.5 2.5 0 0 0 13.8 14.8 L14.5 5.5"/><path d="M8.6 9 V13.5"/><path d="M11.4 9 V13.5"/></>,
   <><path d="M3.2 4.4 H12.8"/><path d="M6.4 4.4 V3.6 A0.8 0.8 0 0 1 7.2 2.8 H8.8 A0.8 0.8 0 0 1 9.6 3.6 V4.4"/><path d="M4.4 4.4 L4.96 11.84 A2 2 0 0 0 6.96 13.6 H9.04 A2 2 0 0 0 11.04 11.84 L11.6 4.4"/></>,
 );
+
+/* Fixed-size aliases for call sites that used Fluent's Name16Regular / Name20Regular. */
+function sized(Icon: ReturnType<typeof make>, n: number, display: string) {
+  const Sized = forwardRef<SVGSVGElement, PnxIconProps>(function Sized(props, ref) {
+    return <Icon ref={ref} fontSize={n} {...props} />;
+  });
+  Sized.displayName = display;
+  return Sized;
+}
+export const PnxSearch16 = sized(PnxSearch, 16, 'PnxSearch16');
+export const PnxSearch20 = sized(PnxSearch, 20, 'PnxSearch20');
+export const PnxDocument16 = sized(PnxDocument, 16, 'PnxDocument16');
+export const PnxDocument20 = sized(PnxDocument, 20, 'PnxDocument20');
+export const PnxSend16 = sized(PnxSend, 16, 'PnxSend16');
+export const PnxSend20 = sized(PnxSend, 20, 'PnxSend20');
+export const PnxCopy16 = sized(PnxCopy, 16, 'PnxCopy16');
+export const PnxCopy20 = sized(PnxCopy, 20, 'PnxCopy20');
+export const PnxChat16 = sized(PnxChat, 16, 'PnxChat16');
+export const PnxChat20 = sized(PnxChat, 20, 'PnxChat20');
+export const PnxMemory16 = sized(PnxMemory, 16, 'PnxMemory16');
+export const PnxMemory20 = sized(PnxMemory, 20, 'PnxMemory20');
+export const PnxAdd16 = sized(PnxAdd, 16, 'PnxAdd16');
+export const PnxAdd20 = sized(PnxAdd, 20, 'PnxAdd20');
+export const PnxDismiss16 = sized(PnxDismiss, 16, 'PnxDismiss16');
+export const PnxDismiss20 = sized(PnxDismiss, 20, 'PnxDismiss20');
+export const PnxCheck16 = sized(PnxCheck, 16, 'PnxCheck16');
+export const PnxCheck20 = sized(PnxCheck, 20, 'PnxCheck20');
+export const PnxChevronDown16 = sized(PnxChevronDown, 16, 'PnxChevronDown16');
+export const PnxChevronDown20 = sized(PnxChevronDown, 20, 'PnxChevronDown20');
+export const PnxChevronRight16 = sized(PnxChevronRight, 16, 'PnxChevronRight16');
+export const PnxChevronRight20 = sized(PnxChevronRight, 20, 'PnxChevronRight20');
+export const PnxDelete16 = sized(PnxDelete, 16, 'PnxDelete16');
+export const PnxDelete20 = sized(PnxDelete, 20, 'PnxDelete20');

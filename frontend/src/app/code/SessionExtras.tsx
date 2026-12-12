@@ -21,16 +21,8 @@ import {
   Option,
   Textarea,
 } from '@fluentui/react-components';
-import { GooSpinner } from '@primnox/ui';
-import {
-  ArrowClockwise16Regular,
-  ArrowLeft16Regular,
-  ArrowRight16Regular,
-  Delete16Regular,
-  Dismiss20Regular,
-  Globe16Regular,
-  Open16Regular,
-} from '@fluentui/react-icons';
+import { GooSpinner, PnxDelete16, PnxDismiss20 } from '@primnox/ui';
+import { ArrowClockwise16Regular, ArrowLeft16Regular, ArrowRight16Regular, Globe16Regular, Open16Regular } from '@fluentui/react-icons';
 import { api } from '../../lib/crs';
 import * as native from '../../lib/nativeBrowser';
 import { codeError } from './errors';
@@ -301,7 +293,7 @@ export function BrowserPane({
           />
         </Tooltip>
         <Tooltip content="Close browser" relationship="label">
-          <Button appearance="subtle" size="small" icon={<Dismiss20Regular />} onClick={onClose} />
+          <Button appearance="subtle" size="small" icon={<PnxDismiss20 />} onClick={onClose} />
         </Tooltip>
       </div>
       <div className={mergeClasses(s.frameWrap, real && s.frameNative)} ref={frame}>
@@ -779,7 +771,7 @@ export function RulesDialog({ sessionId, open, onClose }: { sessionId: string; o
                       <Button
                         appearance="subtle"
                         size="small"
-                        icon={<Delete16Regular />}
+                        icon={<PnxDelete16 />}
                         onClick={() => api.deleteCodeRule(sessionId, r).then((x) => setRules(x.rules))}
                       />
                     </Tooltip>
