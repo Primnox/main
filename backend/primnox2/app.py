@@ -1074,29 +1074,34 @@ async def upload_asset(
     V1 parsed the file here, inside the request, on the event loop — which is
     why a large PDF froze the whole app.
     """
+    # Refused before reading: an incognito chat writes nothing, so there is no
+    # point pulling the whole file into memory first (§11.2.4).
+    if turns.is_incognito(conversation_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Attachments aren't available in an incognito chat. An "
+                   "uploaded file is stored on disk, and an incognito chat "
+                   "writes nothing.",
+        )
+    too_big = HTTPException(
+        status_code=413,
+        detail=f"This file is over {MAX_UPLOAD_BYTES // (1024 * 1024)} MB, "
+               "the largest Primnox takes.",
+    )
     # Checked before reading: the whole file is held in memory, and a disk
     # image dropped by mistake would take the app down with it.
     if (file.size or 0) > MAX_UPLOAD_BYTES:
-        raise HTTPException(
-            status_code=413,
-            detail=f"This file is over {MAX_UPLOAD_BYTES // (1024 * 1024)} MB, "
-                   "the largest Primnox takes.",
-        )
-    data = await file.read()
+        raise too_big
+    # Some clients send no size; read one byte past the limit so it still holds.
+    data = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise too_big
     if not data:
         raise HTTPException(status_code=400, detail="This file is empty, so there is nothing to attach.")
-    if turns.is_incognito(conversation_id):
-        # An asset is bytes on disk plus rows describing them. Accepting one
-        # into an incognito conversation would persist the very thing the
-        # conversation promises not to (§11.2.4).
-        raise HTTPException(
-            status_code=400,
-            detail="Attachments aren't available in an incognito chat — an "
-                   "uploaded file is stored on disk, and an incognito "
-                   "conversation writes nothing.",
-        )
-    return assets.ingest_bytes(data, file.filename or "upload",
-                               conversation_id=conversation_id, turn_id=turn_id)
+    # Hashing and writing a large file is slow; off the event loop, so the
+    # rest of the app keeps answering while it happens.
+    return await run_in_threadpool(assets.ingest_bytes, data, file.filename or "upload",
+                                   conversation_id=conversation_id, turn_id=turn_id)
 
 
 @app.get("/assets")
