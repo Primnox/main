@@ -626,6 +626,17 @@ async def health() -> dict:
 CHAT_LIST_LIMIT = 2000
 
 
+@app.get("/conversations/waiting")
+async def waiting_conversations() -> dict:
+    """Chats with a reply parked on the person: a permission to answer or a
+    question to reply to. The sidebar marks them, since its live events only
+    cover the chat that is open. Declared before /conversations/{id}."""
+    from .storage import db as _db
+    rows = _db.connect().execute(
+        "SELECT DISTINCT conversation_id FROM turns WHERE status = 'awaiting_input'").fetchall()
+    return {"waiting": [r["conversation_id"] for r in rows]}
+
+
 @app.get("/conversations")
 async def list_conversations(archived: bool = False, include_code: bool = False) -> dict:
     # Code sessions have their own list in the Code tab (/code/sessions).

@@ -81,8 +81,14 @@ clear:function(){if(m.size){m.clear();tell()}},key:function(i){var a=Array.from(
 get length(){return m.size}};Object.defineProperty(window,'localStorage',{value:s,configurable:true})})();</script>`;
 }
 
+/* A way back out by keyboard. Focus inside the page stays there: the app's own
+ * Escape never sees the key, so a keyboard user was trapped (the report lists
+ * this as a known limitation of Claude's older artifacts). On window, after the
+ * page's own handlers: a page that uses Escape itself (closing its own dialog)
+ * calls preventDefault, and the app leaves it alone. */
+const ESCAPE_SHIM = `<script>window.addEventListener('keydown',function(e){if(e.key==='Escape'&&!e.defaultPrevented)parent.postMessage({pnxEscape:true},'*')});</script>`;
 const MAX_DOWNLOAD_BYTES = 50 * 1024 * 1024;
-const FIRST = META + STORAGE_SHIM + DOWNLOAD_SHIM;
+const FIRST = META + STORAGE_SHIM + DOWNLOAD_SHIM + ESCAPE_SHIM;
 
 /* `allow-forms` on top of the preview sandbox. Without it the browser never
  * fires `submit`, so every "type and press Add" page was dead. Nothing can be
@@ -101,7 +107,7 @@ const ARTIFACT_SANDBOX = `${PREVIEW_SANDBOX} allow-forms`;
  *  CDN tags it replaces are removed from the page. */
 export function withArtifactCsp(html: string, libs = '', stored?: Record<string, string> | null): string {
   const source = stripArtifactLibTags(html.replace(/<base\b[^>]*>/gi, ''));
-  const first = (stored ? META + persistentShim(stored) + STORAGE_SHIM + DOWNLOAD_SHIM : FIRST) + libs;
+  const first = (stored ? META + persistentShim(stored) + STORAGE_SHIM + DOWNLOAD_SHIM + ESCAPE_SHIM : FIRST) + libs;
   const head = /<head\b[^>]*>/i.exec(source);
   if (head) return source.slice(0, head.index + head[0].length) + first + source.slice(head.index + head[0].length);
   const root = /<html\b[^>]*>/i.exec(source);
@@ -176,6 +182,7 @@ export function ArtifactFrame({
   onSave,
   onDownload,
   storage,
+  onEscape,
   picking = false,
   onPick,
   onPickCancel,
@@ -196,6 +203,8 @@ export function ArtifactFrame({
    *  (re)built, `onChange` gets every new state. Without it, storage lasts as
    *  long as the page. */
   storage?: { initial: () => Record<string, string>; onChange: (data: Record<string, string>) => void };
+  /** Escape pressed in the page and not used by it: give focus back. */
+  onEscape?: () => void;
   /** Point-and-ask: while true, a click in the page picks an element. */
   picking?: boolean;
   onPick?: (el: PickedElement) => void;
@@ -223,10 +232,14 @@ export function ArtifactFrame({
   const keep = useRef(storage);
   keep.current = storage;
   const lastDownload = useRef(0);
+  const escape = useRef(onEscape);
+  escape.current = onEscape;
   const picked = useRef(onPick);
   picked.current = onPick;
   const cancelled = useRef(onPickCancel);
   cancelled.current = onPickCancel;
+  const pickingRef = useRef(picking);
+  pickingRef.current = picking;
   const tell = (on: boolean) => frame.current?.contentWindow?.postMessage({ pnxPick: on }, '*');
   // The page only listens once it has loaded, and again after each refresh.
   useEffect(() => { tell(picking); }, [picking, doc]);
@@ -234,7 +247,8 @@ export function ArtifactFrame({
     const onMessage = (e: MessageEvent) => {
       // Only this frame's page, and only the probe's message shape.
       if (e.source !== frame.current?.contentWindow) return;
-      const data = e.data as { pnxArtifactError?: unknown; pnxVideo?: unknown; pnxAudio?: unknown; name?: unknown; pnxPicked?: unknown; pnxPickCancel?: unknown; pnxDownload?: unknown; pnxStorage?: unknown } | null;
+      const data = e.data as { pnxArtifactError?: unknown; pnxVideo?: unknown; pnxAudio?: unknown; name?: unknown; pnxPicked?: unknown; pnxPickCancel?: unknown; pnxDownload?: unknown; pnxStorage?: unknown; pnxEscape?: unknown } | null;
+      if (data?.pnxEscape === true && !pickingRef.current) escape.current?.();
       // A file the page offered: a sane size, at most one a second.
       const file = data?.pnxDownload;
       if (file instanceof Blob && file.size > 0 && file.size <= MAX_DOWNLOAD_BYTES && Date.now() - lastDownload.current > 1000) {

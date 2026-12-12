@@ -659,6 +659,7 @@ export function ChatView({
   };
 
   const uploading = attachments.some((a) => a.status === 'uploading');
+  const [sendWhenReady, setSendWhenReady] = useState(false);
   /* Uploaded fine, then couldn't be read (assets/service.py::fail_asset). The
      chip turns red with the reason instead of sending a file that will fail the reply. */
   const failedAssets = state.failedAssets;
@@ -1058,6 +1059,12 @@ export function ChatView({
      a failed send must never swallow what was typed. */
   const submit = async () => {
     const text = draft.trim();
+    if (text && uploading && !sendingRef.current) {
+      // Enter while a file is still uploading used to do nothing at all, as if
+      // the key were broken. Send it the moment the upload finishes instead.
+      setSendWhenReady(true);
+      return;
+    }
     if (!text || uploading || sendingRef.current) return;
     if (failedUpload) {
       // The red chip was the only sign it hadn't uploaded, and Send cleared
@@ -1091,6 +1098,15 @@ export function ChatView({
       sendingRef.current = false;
     }
   };
+  // The send asked for while a file uploaded: go once it is up, or give up
+  // quietly if the person cleared the box or the upload failed (its red chip
+  // and the send-time check say why).
+  useEffect(() => {
+    if (!sendWhenReady || uploading) return;
+    setSendWhenReady(false);
+    if (draft.trim() && !failedUpload) void submit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sendWhenReady, uploading]);
 
   const runCommand = (command: SlashCommand) => {
     if (command.id === 'find') {
@@ -1468,6 +1484,9 @@ export function ChatView({
           }
         />
       </div>
+      {sendWhenReady && uploading && (
+        <Caption1 role="status" className={styles.composerError}>Sends when the file finishes uploading.</Caption1>
+      )}
       {composerError && (
         <MessageBar intent="error" layout="multiline" className={styles.composerError}>
           <MessageBarBody>{composerError}</MessageBarBody>

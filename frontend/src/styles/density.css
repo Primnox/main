@@ -151,3 +151,15 @@ html, body {
 .fui-Avatar {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent);
 }
+
+
+/* Very long chats. The browser skips laying out and painting messages that are
+   far off screen; they stay in the page, so find-in-chat, the browser's own
+   find, copy and screen readers still see every word. `auto` in the intrinsic
+   size makes it remember each message's real height once drawn, so the
+   scrollbar does not jump. The newest three always draw normally: they are
+   the ones a streaming reply and "jump to latest" work on. */
+.pnx-turn:not(:nth-last-child(-n + 3)) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}

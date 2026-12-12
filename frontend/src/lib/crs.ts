@@ -1322,6 +1322,9 @@ export const api = {
   /** A copy of the current version as a new artifact in the same chat. */
   duplicateArtifact: (id: string): Promise<ArtifactRow> =>
     fetch(`${API}/artifacts/${encodeURIComponent(id)}/duplicate`, { method: 'POST' }).then(json),
+  /** Chats with a reply waiting on the person (permission or question). */
+  waitingConversations: (): Promise<{ waiting: string[] }> =>
+    fetch(`${API}/conversations/waiting`).then(json),
   /** A document artifact as a Word (.docx) or PowerPoint (.pptx) file. */
   exportArtifact: async (id: string, format: 'docx' | 'pptx'): Promise<Blob> => {
     const r = await fetch(`${API}/artifacts/${id}/export?format=${format}`);

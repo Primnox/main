@@ -1038,7 +1038,7 @@ export function ArtifactPanel({
                 </pre>
               )
             ) : loaded.kind === 'html' ? (
-              storage ? (<ArtifactFrame key={restarts} picking={pointing} onPick={onAsk ? (el) => { setPointing(false); setTarget(el); setTargetAsk(''); } : undefined} onPickCancel={() => setPointing(false)} html={content} title={loaded.title} onRuntimeError={onRuntimeError} onSave={onSave} onDownload={onDownload} storage={storage} />) : <div />
+              storage ? (<ArtifactFrame key={restarts} picking={pointing} onPick={onAsk ? (el) => { setPointing(false); setTarget(el); setTargetAsk(''); } : undefined} onPickCancel={() => setPointing(false)} html={content} title={loaded.title} onRuntimeError={onRuntimeError} onSave={onSave} onDownload={onDownload} storage={storage} onEscape={() => headerRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"], button')?.focus()} />) : <div />
             ) : loaded.kind === 'svg' ? (
               <div className={styles.imageWrap}>
                 <img src={svgDataUrl(content)} alt={loaded.title} className={styles.image} />

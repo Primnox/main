@@ -25,6 +25,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { PnxArchive, PnxArchive20, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxFolderAdd20, PnxList, PnxMore, PnxPin, PnxPinFilled, PnxPinOff, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
+import { useWaitingChats } from './data/waitingChats';
 import { api } from '../lib/crs';
 import { RANGE_LABEL, readRecentsRange, withinRange, writeRecentsRange, type RecentsRange } from './recentsRange';
 import type { ChatApi } from './data/useChat';
@@ -116,6 +117,11 @@ const useStyles = makeStyles({
   convoRowActive: {
     backgroundColor: tokens.colorNeutralBackground1Selected,
     color: tokens.colorNeutralForeground1,
+  },
+  needsYou: {
+    flex: 'none', marginLeft: tokens.spacingHorizontalXS, padding: '0 6px', borderRadius: '999px',
+    fontSize: tokens.fontSizeBase100, lineHeight: '18px', fontWeight: tokens.fontWeightSemibold,
+    color: tokens.colorBrandForeground1, backgroundColor: tokens.colorBrandBackground2,
   },
   convoTitle: {
     flex: 1,
@@ -504,6 +510,7 @@ function ConvoList({
   // A right-click opens the row's own menu at the pointer, so the list
   // has one menu per row however it was asked for.
   const [menuAt, setMenuAt] = useState<{ id: string; x: number; y: number } | null>(null);
+  const waiting = useWaitingChats();
   return (
     <List navigationMode="composite">
       {rows.map((c) => (
@@ -528,6 +535,11 @@ function ConvoList({
           <OverflowText role="gridcell" className={styles.convoTitle} dir="auto" text={shownTitle(c.title)} positioning={ROW_TIP} suppressed={menuAt?.id === c.id}>
             {c.incognito ? <PnxEyeOff fontSize={12} /> : null} {shownTitle(c.title)}
           </OverflowText>
+          {/* Waiting on you here, a permission or a question, while you
+              were in another chat. Said in words, not only a dot. */}
+          {waiting.has(c.id) && c.id !== activeConversationId && (
+            <span role="gridcell" className={styles.needsYou}>Needs you</span>
+          )}
           <span role="gridcell" className={styles.convoCell}>
             {actions.selected ? (
               <Checkbox
