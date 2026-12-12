@@ -17,7 +17,11 @@ def _used(conversation, turn_id, seen):
     return [e["payload"] for e in seen if e["turn_id"] == turn_id]
 
 
-def test_a_turn_reports_its_context_size(scripted, conversation):
+def test_a_turn_reports_its_context_size(scripted, conversation, monkeypatch):
+    # A window of its own: the echo provider's 8k is smaller than today's
+    # system prompt with every tool described, and the test passed only when an
+    # earlier test happened to leave a bigger one set.
+    monkeypatch.setattr(context, "budget_for_model", lambda: 100_000)
     seen: list[dict] = []
     sid = bus.subscribe(lambda e: seen.append(e) if e.get("kind") == "context.used" else None)
     try:

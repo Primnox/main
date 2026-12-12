@@ -150,7 +150,11 @@ def test_when_the_model_is_down_a_known_topic_falls_back_to_the_built_in_lesson(
     assert out["lesson"]["engine"]["name"] == "search"
 
 
-def test_when_the_model_is_down_an_unknown_topic_fails_with_a_reason():
+def test_when_the_model_is_down_an_unknown_topic_fails_with_a_reason(monkeypatch):
+    # The Ollama hint is for a model on this PC; say so, rather than inherit
+    # whichever provider an earlier test left active.
+    from primnox2.models import oneshot
+    monkeypatch.setattr(oneshot, "active_is_local", lambda: True)
     out = lessons.create("photosynthesis", background=False, call=Model(fail="connection refused"))
     assert out["status"] == "failed"
     assert "Ollama" in out["reason"]
