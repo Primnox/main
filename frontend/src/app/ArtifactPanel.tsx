@@ -233,6 +233,9 @@ export function ArtifactPanel({
   const [target, setTarget] = useState<PickedElement | null>(null);
   const [targetAsk, setTargetAsk] = useState('');
   const [busy, setBusy] = useState(false);
+  /* Renaming: the backend has always taken a new title (PATCH /artifacts/{id});
+     the panel had no way to give it one. */
+  const [renaming, setRenaming] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [reload, setReload] = useState(0);
   const [sel, setSel] = useState<Selected | null>(null);
@@ -362,6 +365,19 @@ export function ArtifactPanel({
     },
     [latest],
   );
+
+  const saveTitle = async () => {
+    const next = (renaming ?? '').trim();
+    setRenaming(null);
+    if (!loaded || !next || next === loaded.title) return;
+    try {
+      await api.renameArtifact(loaded.id, next);
+      setReload((n) => n + 1);
+      onChanged?.();
+    } catch (e) {
+      setError(errorText(e, 'Could not rename the artifact.'));
+    }
+  };
 
   const duplicate = async () => {
     setBusy(true);
@@ -519,9 +535,29 @@ export function ArtifactPanel({
           </span>
         )}
         <span className={styles.titleWrap}>
-          <Body1Strong className={styles.title} title={loaded ? `${loaded.title} · ${kindLabel(loaded.kind, loaded.language, htmlFlavor(loaded.kind === 'html' ? loaded.content : null))}` : undefined}>
-            {loaded ? loaded.title : 'Artifact'}
-          </Body1Strong>
+          {renaming !== null ? (
+            <Input
+              size="small"
+              autoFocus
+              aria-label="Artifact name"
+              value={renaming}
+              maxLength={120}
+              onChange={(_, d) => setRenaming(d.value)}
+              onBlur={saveTitle}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') { e.preventDefault(); void saveTitle(); }
+                if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setRenaming(null); }
+              }}
+            />
+          ) : (
+            <Body1Strong
+              className={styles.title}
+              title={loaded ? `${loaded.title} · ${kindLabel(loaded.kind, loaded.language, htmlFlavor(loaded.kind === 'html' ? loaded.content : null))}. Double-click to rename` : undefined}
+              onDoubleClick={() => loaded && setRenaming(loaded.title)}
+            >
+              {loaded ? loaded.title : 'Artifact'}
+            </Body1Strong>
+          )}
           {loaded && latest > 1 && (
             <Menu
               checkedValues={{ version: [String(shown)] }}
@@ -712,6 +748,9 @@ export function ArtifactPanel({
                       </MenuItem>
                     )}
                     <MenuDivider />
+                    <MenuItem icon={<PnxEdit />} disabled={busy} onClick={() => setRenaming(loaded.title)}>
+                      Rename
+                    </MenuItem>
                     <MenuItem icon={<PnxCopy />} disabled={busy} onClick={duplicate}>
                       Duplicate
                     </MenuItem>
