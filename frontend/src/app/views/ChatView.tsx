@@ -272,7 +272,9 @@ const useStyles = makeStyles({
        buttons (and was already hidden on home). */
     ':focus-within': { border: `1px solid ${tokens.colorCompoundBrandStroke}` },
   },
-  textarea: { '::after': { display: 'none' } },
+  /* Docked: one line tall until there is more to say (Fluent's 52px minimum
+     left a band of empty space between the text and the tool row). */
+  textarea: { '::after': { display: 'none' }, minHeight: '32px', '& textarea': { minHeight: '32px' } },
   composerActions: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   /* The home composer is the reference's larger card: it sits under the
      greeting as the page's main object rather than docked at the bottom. */
@@ -294,7 +296,8 @@ const useStyles = makeStyles({
     border: 'none',
     backgroundColor: 'transparent',
     '::after': { display: 'none' },
-    '& textarea': { fontSize: tokens.fontSizeBase500, lineHeight: tokens.lineHeightBase500, padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalXS}` },
+    minHeight: '52px',
+    '& textarea': { minHeight: '52px', fontSize: tokens.fontSizeBase500, lineHeight: tokens.lineHeightBase500, padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalXS}` },
   },
   offlineHint: { columnGap: tokens.spacingHorizontalS },
   composerFoot: { height: tokens.spacingVerticalL },
@@ -1420,6 +1423,7 @@ export function ChatView({
             }
           }}
           placeholder={state.id ? (isHome ? 'Ask anything…' : 'Ask anything… (try / for commands)') : 'Start a new chat to begin…'}
+          rows={isHome ? 2 : 1}
           resize="none"
           appearance="filled-lighter"
           className={mergeClasses(styles.textarea, isHome && styles.textareaHome)}
