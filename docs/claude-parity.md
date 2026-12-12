@@ -57,3 +57,6 @@ organization retention settings, image resizing and token costs (Primnox reads i
 - Backend: `test_code_race.py` and `test_sandbox_bubblewrap.py` do not collect on Windows;
   `test_context_used.py` and `test_v2_scenarios.py::test_27` (context budget, compaction) fail with or without
   the incognito change to `context/service.py`; not yet checked against the untouched base commit.
+- Full backend run (4895 passed): `test_study_lessons` (1) and `test_terminal_tabs` (3) failed once, but pass when
+  rerun together (102 passed). They look order- or load-dependent and sit in code the parity work did not touch.
+  The two context-budget tests above also passed in that full run, so they are intermittent.
