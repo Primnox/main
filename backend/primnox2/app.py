@@ -98,6 +98,24 @@ def allowed_hosts(testing: bool) -> list[str]:
 ALLOWED_ORIGINS = allowed_origins(frozen=bool(getattr(sys, "frozen", False)))
 
 app = FastAPI(title="Primnox V2")
+
+
+# Registered first, so it sits inside CORS: an unexpected crash still answers
+# with CORS headers and a sentence. Without it the browser hid the bare 500
+# behind "Failed to fetch", which the app reads as the backend being offline.
+@app.middleware("http")
+async def _unexpected_errors(request: Request, call_next):
+    try:
+        return await call_next(request)
+    except Exception:                                              # noqa: BLE001
+        import logging
+        logging.getLogger("primnox2.app").exception(
+            "unhandled error on %s %s", request.method, request.url.path)
+        return JSONResponse(
+            {"detail": "Something went wrong in Primnox's background service. "
+                       "Try again, and restart Primnox if it keeps happening."},
+            status_code=500)
+
 # A name that resolves to 127.0.0.1 is same-origin with this server, so the
 # Origin check below cannot see it (DNS rebinding). The Host header is what
 # tells "the app talking to its own backend" from "a page on the internet
