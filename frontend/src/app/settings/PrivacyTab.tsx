@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Badge,
   Button,
+  ProgressBar,
   Caption1,
   Card,
   Dialog,
@@ -70,6 +71,7 @@ export function PrivacyTab() {
   const [modelStatus, setModelStatus] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [exportNote, setExportNote] = useState<string | null>(null);
+  const [exportDone, setExportDone] = useState<{ done: number; total: number } | null>(null);
   const exportAll = async () => {
     setExporting(true);
     setExportNote('Reading your chats…');
@@ -79,6 +81,7 @@ export function PrivacyTab() {
       const skipped: string[] = [];
       for (const [i, c] of (conversations as { id: string; title: string }[]).entries()) {
         setExportNote(`Reading chat ${i + 1} of ${conversations.length}…`);
+        setExportDone({ done: i, total: conversations.length });
         try {
           const h = await api.history(c.id);
           chats.push({ title: c.title, turns: turnsFromHistory(h.turns) });
@@ -96,6 +99,7 @@ export function PrivacyTab() {
       setExportNote(`Export failed. ${friendlyError(e)}`);
     } finally {
       setExporting(false);
+      setExportDone(null);
     }
   };
   const [mirrorBusy, setMirrorBusy] = useState(false);
@@ -268,6 +272,7 @@ export function PrivacyTab() {
         <div className={s.row}>
           <div className={s.rowText}>
             <Caption1 className={s.sub}>{exportNote ?? 'Tool steps and thinking stay out; only the conversation is written.'}</Caption1>
+            {exportDone && <ProgressBar value={exportDone.done} max={exportDone.total} aria-label="Export progress" />}
           </div>
           <Button appearance="secondary" disabled={exporting} onClick={exportAll}>
             {exporting ? 'Exporting…' : 'Export all chats'}
