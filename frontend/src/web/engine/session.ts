@@ -79,6 +79,8 @@ const keyCache = {
 
 export interface VaultApi {
   get(): Promise<{ blob: VaultBlob | null; keysCt: Sealed | null }>;
+  /** This browser's last copy, without the network. */
+  peek(): Promise<{ blob: VaultBlob | null; keysCt: Sealed | null }>;
   put(blob: VaultBlob, keysCt: Sealed | null): Promise<void>;
 }
 
@@ -92,7 +94,15 @@ export function httpVaultApi(base: string, auth: SessionStore): VaultApi {
     del: (k: string) => local.del(`${uid()}:${k}`),
   } as unknown as LocalStore;
   const deps = { base, accessToken: auth.accessToken, store };
-  return { get: () => fetchVault(deps), put: (blob, keysCt) => putVault(deps, blob, keysCt) };
+  return {
+    get: () => fetchVault(deps),
+    // web/client/src/vault/remote.ts keeps these two after every fetch and save.
+    peek: async () => ({
+      blob: (await store.get<VaultBlob>('vaultBlob')) ?? null,
+      keysCt: (await store.get<Sealed>('keysBlob')) ?? null,
+    }),
+    put: (blob, keysCt) => putVault(deps, blob, keysCt),
+  };
 }
 
 export function memoryVaultApi(): VaultApi {
@@ -100,6 +110,7 @@ export function memoryVaultApi(): VaultApi {
   let keysCt: Sealed | null = null;
   return {
     get: async () => ({ blob, keysCt }),
+    peek: async () => ({ blob, keysCt }),
     put: async (b, k) => {
       blob = b;
       keysCt = k;
@@ -172,6 +183,29 @@ export class Session {
     await this.remember(created.dek);
     this.dek = created.dek;
     this.set({ vault: 'unlocked', pendingRecovery: false });
+  }
+
+  /** A returning standard account, opened from this browser alone: the kept
+      key and the cached vault, no network. The real vault is fetched behind
+      it (refreshVault). False whenever anything is missing. */
+  async quickUnlock(): Promise<boolean> {
+    const uid = this.userId;
+    if (!uid || this.dek) return !!this.dek;
+    const kept = await keyCache.get(uid).catch(() => null);
+    if (!kept) return false;
+    const { blob, keysCt } = await this.vault.peek().catch(() => ({ blob: null, keysCt: null }));
+    if (!blob || !keysCt) return false;
+    try {
+      this.keys = await openKeys(kept, keysCt);
+    } catch {
+      return false;
+    }
+    this.blob = blob;
+    this.keysCt = keysCt;
+    this.modeNow = 'standard';
+    this.dek = kept;
+    this.set({ vault: 'unlocked' });
+    return true;
   }
 
   /** Open without asking: the key kept in this browser, or the built-in

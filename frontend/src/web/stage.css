@@ -1,0 +1,258 @@
+/* Primnox Web's way in (Gate.tsx): the stage, the orb, the glass card.
+ * Built from the fluid language in DESIGN.md: near-black, one periwinkle,
+ * liquid motion. Colour comes from the --pnx-* ramp and Fluent tokens, so it
+ * follows light and dark. Everything that moves stops under reduced motion. */
+
+.pnx-stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden auto;
+  display: grid;
+  place-items: center;
+  padding: 48px 20px;
+  background:
+    radial-gradient(120% 80% at 50% 110%, color-mix(in srgb, var(--pnx-deep, #676ca3) 10%, transparent), transparent 60%),
+    var(--colorNeutralBackground1);
+  color: var(--colorNeutralForeground1);
+  isolation: isolate;
+}
+
+/* Two slow pools of brand light, larger and slower than the app's aurora.
+   On their own fixed, clipped layer: on the stage itself they made it scroll. */
+.pnx-stage-bg { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.pnx-stage-bg::before,
+.pnx-stage-bg::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.pnx-stage-bg::before {
+  left: -25vmax;
+  top: -35vmax;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--pnx-deep, #676ca3) 70%, transparent), transparent);
+  animation: pnx-stage-a 26s ease-in-out infinite;
+}
+.pnx-stage-bg::after {
+  right: -30vmax;
+  bottom: -40vmax;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--pnx-main, #8e95e1) 38%, transparent), transparent);
+  animation: pnx-stage-b 32s ease-in-out infinite;
+}
+@keyframes pnx-stage-a { 50% { transform: translate(18vmax, 10vmax) scale(1.15); } }
+@keyframes pnx-stage-b { 50% { transform: translate(-16vmax, -8vmax) scale(0.9); } }
+
+/* Film grain, so the near-black reads as a surface and not a void. */
+.pnx-stage-grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.05;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.pnx-stage-col {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  animation: pnx-stage-in 0.7s var(--pnx-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+@keyframes pnx-stage-in { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+
+/* Leaving for the app: the card dissolves and the orb rises toward where the
+   home screen draws it. */
+.pnx-stage.leaving .pnx-card { opacity: 0; transform: translateY(18px) scale(0.98); filter: blur(8px); }
+.pnx-stage.leaving .pnx-orb { transform: translateY(-28px) scale(0.8); }
+.pnx-stage.leaving .pnx-stage-head { opacity: 0; }
+.pnx-stage.leaving { transition: opacity 0.45s ease 0.1s; opacity: 0; }
+
+/* The orb: the home screen's drop (fluid-surfaces.css .pnx-pdrop), larger. */
+.pnx-orb {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  transition: transform 0.6s var(--pnx-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.pnx-orb .pnx-pdrop .core { inset: 22px; }
+.pnx-orb .pnx-pdrop-glow { inset: -48px; }
+/* A keystroke stirs it; working speeds it up; an error makes it flinch. */
+.pnx-orb.stir { animation: pnx-orb-stir 0.45s ease-out; }
+@keyframes pnx-orb-stir { 40% { transform: scale(1.06); } }
+.pnx-orb.busy .pnx-pdrop .core { animation-duration: 2.2s, 1.1s; }
+.pnx-orb.busy .pnx-pdrop-glow { animation-duration: 1.1s; opacity: 1; }
+.pnx-orb.flinch { animation: pnx-orb-flinch 0.5s ease-in-out; }
+@keyframes pnx-orb-flinch { 25% { transform: translateX(-6px) scale(0.96); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+
+.pnx-stage-head { text-align: center; transition: opacity 0.3s ease; }
+.pnx-stage-title {
+  margin: 0;
+  font-family: var(--pnx-font-display, Georgia, "Times New Roman", serif);
+  font-weight: 300;
+  font-size: 34px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.pnx-stage-title em { font-style: normal; color: var(--pnx-light, #c2c4ef); }
+.pnx-stage-sub { margin: 8px 0 0; color: var(--colorNeutralForeground3); font-size: 14px; line-height: 1.5; }
+
+/* The glass card. */
+.pnx-card {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 26px;
+  border-radius: 24px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--colorNeutralForeground1) 6%, transparent), transparent 40%),
+    color-mix(in srgb, var(--colorNeutralBackground2) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--colorNeutralForeground1) 10%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #fff 6%, transparent) inset,
+    0 30px 80px -30px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(22px) saturate(1.2);
+  transition: opacity 0.35s ease, transform 0.45s var(--pnx-ease-out, cubic-bezier(0.22, 1, 0.36, 1)), filter 0.35s ease;
+}
+.pnx-card.shake { animation: pnx-card-shake 0.42s ease-in-out; }
+@keyframes pnx-card-shake { 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+.pnx-card form { display: flex; flex-direction: column; gap: 14px; }
+
+/* Fields: tall, rounded, a brand ring on focus. */
+.pnx-field { display: flex; flex-direction: column; gap: 6px; }
+.pnx-field > label { font-size: 13px; font-weight: 600; color: var(--colorNeutralForeground2); }
+.pnx-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 46px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--colorNeutralBackground1) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--colorNeutralForeground1) 12%, transparent);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.pnx-input:focus-within {
+  border-color: var(--pnx-main, #8e95e1);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--pnx-main, #8e95e1) 22%, transparent);
+}
+.pnx-input input,
+.pnx-input textarea {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 14px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+}
+.pnx-input textarea { height: auto; min-height: 92px; padding: 12px 14px; resize: vertical; }
+.pnx-input:has(textarea) { height: auto; }
+.pnx-input input::placeholder { color: var(--colorNeutralForeground4); }
+.pnx-eye {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-right: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--colorNeutralForeground3);
+  cursor: pointer;
+}
+.pnx-eye:hover { background: color-mix(in srgb, var(--colorNeutralForeground1) 7%, transparent); color: var(--colorNeutralForeground1); }
+.pnx-eye:focus-visible { outline: 2px solid var(--pnx-main, #8e95e1); outline-offset: 1px; }
+.pnx-hint { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--colorPaletteYellowForeground1, #e8c25a); }
+
+/* The main action: a brand slab that glows, with a sheen on hover. */
+.pnx-go {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 999px;
+  color: #0e0f1a;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+  background: linear-gradient(180deg, var(--pnx-light, #c2c4ef), var(--pnx-main, #8e95e1) 55%, color-mix(in srgb, var(--pnx-main, #8e95e1) 80%, var(--pnx-deep, #676ca3)));
+  box-shadow: 0 0 0 1px color-mix(in srgb, #fff 18%, transparent) inset, 0 10px 30px -8px color-mix(in srgb, var(--pnx-main, #8e95e1) 70%, transparent);
+  transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+.pnx-go::after {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, 0.45) 50%, transparent 60%);
+  transform: translateX(-70%);
+  transition: transform 0.9s ease;
+}
+.pnx-go:hover:not(:disabled) { filter: brightness(1.05); box-shadow: 0 0 0 1px color-mix(in srgb, #fff 22%, transparent) inset, 0 14px 40px -8px color-mix(in srgb, var(--pnx-main, #8e95e1) 85%, transparent); }
+.pnx-go:hover:not(:disabled)::after { transform: translateX(70%); }
+.pnx-go:active:not(:disabled) { transform: scale(0.985); }
+.pnx-go:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
+.pnx-go:focus-visible { outline: 2px solid var(--pnx-light, #c2c4ef); outline-offset: 3px; }
+.pnx-go .dots { display: inline-flex; gap: 4px; }
+.pnx-go .dots i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pnx-dot 1s ease-in-out infinite; }
+.pnx-go .dots i:nth-child(2) { animation-delay: 0.15s; }
+.pnx-go .dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes pnx-dot { 50% { transform: translateY(-4px); opacity: 0.5; } }
+
+/* A quiet line, not a banner. */
+.pnx-say { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; animation: pnx-say-in 0.25s ease-out; }
+.pnx-say.err { color: var(--colorPaletteRedForeground1, #f1707b); }
+.pnx-say.ok { color: var(--pnx-light, #c2c4ef); }
+.pnx-say svg { flex: none; margin-top: 2px; }
+@keyframes pnx-say-in { from { opacity: 0; transform: translateY(-4px); } }
+
+.pnx-switch { text-align: center; font-size: 13.5px; color: var(--colorNeutralForeground3); }
+.pnx-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pnx-light, #c2c4ef);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-underline-offset: 3px;
+}
+.pnx-link:hover { text-decoration: underline; }
+.pnx-link:disabled { opacity: 0.5; cursor: default; text-decoration: none; }
+.pnx-link:focus-visible { outline: 2px solid var(--pnx-main, #8e95e1); outline-offset: 2px; border-radius: 4px; }
+.pnx-fine { max-width: 360px; text-align: center; font-size: 12px; line-height: 1.5; color: var(--colorNeutralForeground4); }
+.pnx-fine svg { vertical-align: -3px; margin-right: 4px; }
+
+/* "Opening your account…" only if it takes long enough to wonder. */
+.pnx-stage-wait { color: var(--colorNeutralForeground3); font-size: 13px; opacity: 0; animation: pnx-wait-in 0.4s ease 0.7s forwards; }
+@keyframes pnx-wait-in { to { opacity: 1; } }
+
+@media (max-width: 520px) {
+  .pnx-stage { padding: 28px 14px; align-items: start; }
+  .pnx-orb { width: 96px; height: 96px; }
+  .pnx-orb .pnx-pdrop .core { inset: 16px; }
+  .pnx-stage-title { font-size: 28px; }
+  .pnx-card { padding: 20px; border-radius: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pnx-stage-bg::before, .pnx-stage-bg::after, .pnx-stage-col, .pnx-orb, .pnx-orb *, .pnx-card,
+  .pnx-go, .pnx-go::after, .pnx-go .dots i, .pnx-say, .pnx-stage-wait {
+    animation: none !important;
+    transition: none !important;
+  }
+  .pnx-stage-wait { opacity: 1; }
+}
