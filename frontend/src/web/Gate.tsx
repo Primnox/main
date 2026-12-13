@@ -1,23 +1,22 @@
-/* Primnox Web's way in: the cinematic conversation.
+/* Primnox Web's way in, as a film title sequence.
  *
- * No card. One question fills the screen at a time, in huge type, and
- * Primnox speaks in one quiet line above it:
+ *   Who are you?      your email, typed into the frame
+ *   Your secret?      your password
+ *   Welcome back.     holds while the account opens, then the camera pushes
+ *                     in through it and the letterbox opens onto the app
  *
- *   01 IDENTITY  WHO ARE YOU?        email
- *   02 SECRET    A LITTLE SECRET?    password
- *   03 READY     SHALL WE?           sign in
- *                FINALLY. WELCOME BACK.   (holds while the account opens)
- *
- * On Continue the question's words lift away, the next ones rise in with a
- * slight blur, and the underline draws in again. Back keeps what was typed.
- * The password is never shown back (only on the eye, by choice), and nothing
- * here says whether an account exists. Styles: stage.css.
+ * Black, moving grain, a vignette and letterbox bars (stage.css). The bars
+ * open once and stay for the whole sequence; cards fade up out of black and
+ * leave by a hard cut. No labels, counters or hints in the frame: the little
+ * there is to click (Continue, Back, Make an account) sits in the bottom bar
+ * like a credit. Messages are subtitles. Nothing says whether an account
+ * exists. A returning visitor never sees any of it.
  *
  * A new account is set up with no passphrase (engine/session.ts, "standard");
- * a returning one opens from this browser with no screen at all. The unlock
- * question appears only for someone who turned on their own passphrase. */
+ * "One more key." only appears for someone who turned on their own. */
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
-import { PnxEye20, PnxEyeOff20 } from '@primnox/ui';
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
 import type { Session } from './engine/session';
 import { signInError } from './account';
 import './stage.css';
@@ -34,62 +33,76 @@ export function vaultError(e: unknown): string {
   return 'That didn’t work. Try again.';
 }
 
-const LEAVE_MS = 480;
-/** The welcome's words take ~1.4 s to rise; then it sits long enough to read. */
-const WELCOME_HOLD_MS = 2200;
+/** A hard frame of black between two cards. */
+const CUT_MS = 260;
+/** "Welcome back." fades up over ~1.6 s, then is held long enough to read. */
+const WELCOME_HOLD_MS = 2400;
+/** The push-in and the bars opening. */
+const PUSH_MS = 1400;
 const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const later = (ms: number, fn: () => void) => setTimeout(fn, reducedMotion() ? 0 : ms);
 
-/** The question, a word at a time. The last character takes the accent. */
-function Q({ text, hello = false }: { text: string; hello?: boolean }) {
-  const words = text.split(' ');
+/** The screening room: grain, vignette, flicker, and the two bars. */
+function Film({ push = false, children }: { push?: boolean; children: ReactNode }) {
   return (
-    <h1 className={`pnx-q${hello ? ' hello' : ''}`} aria-label={text}>
-      {words.map((w, i) => {
-        const last = i === words.length - 1 && /[?.!]$/.test(w);
-        return (
-          <span className="w" key={`${w}-${i}`} aria-hidden="true">
-            <span style={{ ['--i' as string]: i }}>
-              {last ? w.slice(0, -1) : w}
-              {last && <span className="acc">{w.slice(-1)}</span>}
-            </span>
-          </span>
-        );
-      })}
-    </h1>
-  );
-}
-
-/** Primnox's one line. Re-keyed so each new line animates in. */
-function Voice({ line }: { line: string }) {
-  return (
-    <p className="pnx-voice" aria-live="polite">
-      <span key={line}>{line}</span>
-    </p>
-  );
-}
-
-function Stage({ step, children, leaving = false }: { step?: string; children: ReactNode; leaving?: boolean }) {
-  return (
-    <div className={`pnx-stage${leaving ? ' leaving' : ''}`}>
-      <div className="pnx-stage-bg" />
-      <div className="pnx-stage-grain" />
-      <div className="pnx-corner left pnx-brand" aria-hidden="true">
-        <b>PRIMNOX</b>
-        <span>PERSONAL AI</span>
+    <div className={`cine${push ? ' push' : ''}`}>
+      <div className="cine-grain" aria-hidden="true" />
+      <div className="cine-vignette" aria-hidden="true" />
+      <div className="cine-flicker" aria-hidden="true" />
+      <div className="cine-bar top" aria-hidden="true">
+        <span className="studio">Primnox</span>
+        <span />
       </div>
-      {step && (
-        <div className="pnx-corner right" aria-label={`Step ${step}`}>
-          <span className="now">{step.split(' / ')[0]}</span>&nbsp;/&nbsp;{step.split(' / ')[1]}
-        </div>
-      )}
+      <div className="cine-bar bottom" />
       {children}
     </div>
   );
 }
 
-/** The line you type on, with the eye for secrets. */
-function Line(props: {
+/** One title card. `actions` go in the bottom bar, like a credit. */
+function Card({
+  title,
+  plain,
+  children,
+  sub,
+  actions,
+  delay,
+}: {
+  title: ReactNode;
+  plain: string;
+  children?: ReactNode;
+  sub?: { kind: 'err' | 'note'; text: string } | null;
+  actions?: ReactNode;
+  delay?: number;
+}) {
+  return (
+    <>
+      <div className="cine-frame">
+        <div className="cine-card">
+          <h1 className="cine-title" aria-label={plain} style={delay !== undefined ? ({ ['--delay' as string]: `${delay}s` } as React.CSSProperties) : undefined}>
+            <span aria-hidden="true">{title}</span>
+          </h1>
+          {children}
+        </div>
+        {sub && (
+          <p className={`cine-sub${sub.kind === 'err' ? ' err' : ''}`} role={sub.kind === 'err' ? 'alert' : 'status'} key={sub.text}>
+            {sub.text}
+          </p>
+        )}
+      </div>
+      {actions && (
+        <div className="cine-bar bottom cine-acts">
+          <span />
+          <span className="acts">{actions}</span>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** What you type, in the frame. */
+function Typed(props: {
   id: string;
   label: string;
   value: string;
@@ -98,337 +111,268 @@ function Line(props: {
   placeholder: string;
   autoComplete: string;
   bad: boolean;
-  disabled: boolean;
-  onCaps?: (on: boolean) => void;
+  busy: boolean;
 }) {
-  const [shown, setShown] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    // After the question has risen, not before: focus would scroll mid-animation.
-    const t = setTimeout(() => ref.current?.focus(), reducedMotion() ? 0 : 350);
+    // Once the title has started to show: focus would otherwise scroll mid-fade.
+    // preventScroll: focusing scrolled the whole film up and cut off the top bar.
+    const t = later(600, () => ref.current?.focus({ preventScroll: true }));
     return () => clearTimeout(t);
   }, []);
-  const secret = props.type === 'password';
   return (
-    <div className={`pnx-line${props.bad ? ' bad' : ''}`}>
-      <label htmlFor={props.id} className="pnx-sr">
+    <div className={`cine-type${props.value ? ' has' : ''}${props.bad ? ' bad' : ''}${props.busy ? ' busy' : ''}`}>
+      <label htmlFor={props.id} className="cine-sr">
         {props.label}
       </label>
       <input
         ref={ref}
         id={props.id}
-        type={secret && !shown ? 'password' : props.type === 'email' ? 'email' : 'text'}
+        type={props.type}
         value={props.value}
         placeholder={props.placeholder}
         autoComplete={props.autoComplete}
         spellCheck={false}
-        disabled={props.disabled}
+        readOnly={props.busy}
         onChange={(e) => props.onChange(e.target.value)}
-        onKeyDown={(e) => props.onCaps?.(e.getModifierState?.('CapsLock') ?? false)}
       />
-      {secret && (
-        <button type="button" className="pnx-eye" aria-label={shown ? 'Hide' : 'Show'} aria-pressed={shown} onClick={() => setShown((s) => !s)}>
-          {shown ? <PnxEyeOff20 /> : <PnxEye20 />}
-        </button>
-      )}
+      <div className="cine-rule" />
     </div>
   );
 }
 
-type Step = 'email' | 'secret' | 'ready';
+type Step = 'email' | 'secret';
 
-function SignIn({ client, onDone }: { client: Session; onDone: (fresh: boolean) => void }) {
+function SignIn({ client, onDone }: { client: Session; onDone: (isNew: boolean) => void }) {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [step, setStep] = useState<Step>('email');
-  const [out, setOut] = useState(false);
+  const [cut, setCut] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [bad, setBad] = useState(false);
-  const [caps, setCaps] = useState(false);
-  const [voice, setVoice] = useState('Everything begins somewhere. Let’s begin with you.');
-  const [note, setNote] = useState<{ kind: 'err' | 'ok'; text: string } | null>(null);
-  const firstVoice = useRef(true);
+  const [sub, setSub] = useState<{ kind: 'err' | 'note'; text: string } | null>(null);
 
-  /** Lift the question away, then bring the next one in. */
-  const go = (next: Step, line: string) => {
-    setNote(null);
+  const cutTo = (next: Step | null, then?: () => void) => {
+    setSub(null);
     setBad(false);
-    if (reducedMotion()) {
-      setStep(next);
-      setVoice(line);
-      return;
-    }
-    setOut(true);
-    setTimeout(() => {
-      setStep(next);
-      setVoice(line);
-      setOut(false);
-    }, LEAVE_MS);
+    setCut(true);
+    later(CUT_MS, () => {
+      if (next) setStep(next);
+      setCut(false);
+      then?.();
+    });
   };
-
-  const flinch = (line: string, text?: string) => {
+  const nudge = (text: string) => {
+    setSub({ kind: 'err', text });
     setBad(true);
-    setVoice(line);
-    if (text) setNote({ kind: 'err', text });
-    setTimeout(() => setBad(false), 450);
+    setTimeout(() => setBad(false), 460);
   };
 
-  // Primnox answers as you type, not after.
-  useEffect(() => {
-    if (step === 'email' && !firstVoice.current) {
-      setVoice(looksLikeEmail(email) ? 'That looks right.' : 'Let’s start with your email.');
-    }
-    if (email) firstVoice.current = false;
-  }, [email, step]);
-  // Once something is typed (or pasted), not on every key.
-  const hadPassword = useRef(false);
-  useEffect(() => {
-    const has = password.length > 0;
-    if (step === 'secret' && has && !hadPassword.current)
-      setVoice(mode === 'signin' ? 'Take your time.' : 'At least 8 characters. Something only you would pick.');
-    hadPassword.current = has;
-  }, [password, step, mode]);
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (busy || out) return;
+  const submit = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (busy || cut) return;
     if (step === 'email') {
-      if (!looksLikeEmail(email)) return flinch('Hmm. That doesn’t look like an email yet.');
-      return go('secret', mode === 'signin' ? 'A little secret, then.' : 'Now pick a secret.');
+      if (!looksLikeEmail(email)) return nudge('That doesn’t look like an email address.');
+      return cutTo('secret');
     }
-    if (step === 'secret') {
-      if (!password) return flinch('Take your time.');
-      if (mode === 'signup' && password.length < 8) return flinch('A little longer: at least 8 characters.');
-      return go('ready', mode === 'signin' ? 'Everything’s ready.' : 'One account, for the web and the desktop app.');
-    }
+    if (!password) return nudge('Type your password.');
+    if (mode === 'signup' && password.length < 8) return nudge('Use at least 8 characters.');
     setBusy(true);
-    setNote(null);
+    setSub(null);
     try {
       if (mode === 'signin') await client.auth.signInWithPassword(email.trim(), password);
       else await client.auth.signUpWithPassword(email.trim(), password);
-      setOut(true);
-      setTimeout(() => onDone(mode === 'signup'), reducedMotion() ? 0 : LEAVE_MS);
+      setCut(true);
+      later(CUT_MS, () => onDone(mode === 'signup'));
     } catch (err) {
       setBusy(false);
       const m = err instanceof Error ? err.message : '';
       if (mode === 'signup' && /check your email/i.test(m)) {
         setMode('signin');
-        setNote({ kind: 'ok', text: `Account made. Open the link we sent to ${email.trim()}, then come back and sign in.` });
-        setVoice('Almost there.');
-        return;
-      }
-      // Wrong email or wrong password read the same: nothing here says which accounts exist.
-      if (/invalid login credentials/i.test(m)) {
         setPassword('');
-        go('secret', 'That’s not quite right.');
-        setTimeout(() => setNote({ kind: 'err', text: 'That email and secret don’t match. Try again, or go back to change the email.' }), reducedMotion() ? 0 : LEAVE_MS + 20);
+        cutTo('email', () => setSub({ kind: 'note', text: `We sent a link to ${email.trim()}. Open it, then sign in here.` }));
         return;
       }
-      flinch('That didn’t go through.', signInError(err));
+      setPassword('');
+      // Wrong email or wrong password read the same: nothing here says which accounts exist.
+      nudge(/invalid login credentials/i.test(m) ? 'That isn’t right. Try again.' : signInError(err));
     }
   };
 
-  const back = () => go(step === 'ready' ? 'secret' : 'email', step === 'ready' ? 'Changed your mind?' : 'Let’s start with your email.');
-  const total = '03';
-  const meta: Record<Step, { n: string; kicker: string; q: string }> = {
-    email: { n: '01', kicker: 'IDENTITY', q: 'Who are you?' },
-    secret: { n: '02', kicker: 'SECRET', q: mode === 'signin' ? 'A little secret?' : 'Pick a secret.' },
-    ready: { n: '03', kicker: 'READY', q: 'Shall we?' },
-  };
-  const m = meta[step];
+  const title =
+    step === 'email' ? (
+      <>
+        Who are <em>you</em>?
+      </>
+    ) : mode === 'signin' ? (
+      <>
+        Your <em>secret</em>?
+      </>
+    ) : (
+      <>
+        Choose a <em>secret</em>.
+      </>
+    );
+  const plain = step === 'email' ? 'Who are you?' : mode === 'signin' ? 'Your secret?' : 'Choose a secret.';
 
+  if (cut) return null;
   return (
-    <Stage step={`${m.n} / ${total}`}>
-      <form className={`pnx-flow${out ? ' out' : ''}`} onSubmit={submit} noValidate>
-        <Voice line={voice} />
-        <div className="pnx-kicker" key={`k-${step}`}>
-          {m.n} — {m.kicker}
-        </div>
-        <Q key={`q-${step}-${mode}`} text={m.q} />
-
-        {step === 'email' && (
-          <Line
+    <form onSubmit={submit} noValidate>
+      <Card
+        key={`${step}-${mode}`}
+        title={title}
+        plain={plain}
+        sub={sub}
+        delay={step === 'email' ? 1.0 : 0.15}
+        actions={
+          <>
+            {step === 'email' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode(mode === 'signin' ? 'signup' : 'signin');
+                  setSub(null);
+                }}
+              >
+                {mode === 'signin' ? 'Make an account' : 'I have an account'}
+              </button>
+            ) : (
+              <button type="button" disabled={busy} onClick={() => cutTo('email')}>
+                Back
+              </button>
+            )}
+            <button type="submit" disabled={busy}>
+              {busy ? 'One moment' : step === 'secret' && mode === 'signup' ? 'Create account' : 'Continue'}
+            </button>
+          </>
+        }
+      >
+        {step === 'email' ? (
+          <Typed
             key="email"
-            id="pnx-email"
+            id="cine-email"
             label="Email"
             type="email"
             value={email}
             onChange={setEmail}
-            placeholder="Enter your email address"
+            placeholder="email address"
             autoComplete="email"
             bad={bad}
-            disabled={busy}
+            busy={busy}
           />
-        )}
-        {step === 'secret' && (
-          <Line
+        ) : (
+          <Typed
             key="secret"
-            id="pnx-password"
+            id="cine-password"
             label="Password"
             type="password"
             value={password}
             onChange={setPassword}
-            placeholder={mode === 'signin' ? 'Your password' : 'Choose a password'}
+            placeholder=""
             autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
             bad={bad}
-            disabled={busy}
-            onCaps={setCaps}
+            busy={busy}
           />
         )}
-        {step === 'ready' && (
-          <dl className="pnx-recap" key="recap">
-            <dt>EMAIL</dt>
-            <dd>{email.trim()}</dd>
-            <dt>SECRET</dt>
-            <dd aria-label="Password entered">{'•'.repeat(Math.min(password.length, 12))}</dd>
-          </dl>
-        )}
-
-        <div className="pnx-under" key={`u-${step}`}>
-          <span>
-            {note ? (
-              <span className={note.kind}>{note.text}</span>
-            ) : step === 'secret' && caps ? (
-              <span className="warn">Caps Lock is on.</span>
-            ) : step !== 'ready' ? (
-              <>
-                Press <kbd>Enter</kbd> to continue
-              </>
-            ) : null}
-          </span>
-          <span className="pnx-links">
-            {step !== 'email' && (
-              <button type="button" className="pnx-link" onClick={back} disabled={busy}>
-                ← Back
-              </button>
-            )}
-            {step === 'email' && (
-              <button
-                type="button"
-                className="pnx-link"
-                onClick={() => {
-                  setMode(mode === 'signin' ? 'signup' : 'signin');
-                  setNote(null);
-                  setVoice(mode === 'signin' ? 'New here. Good.' : 'Welcome back, then.');
-                }}
-              >
-                {mode === 'signin' ? 'New here? Make an account' : 'Have an account? Sign in'}
-              </button>
-            )}
-          </span>
-        </div>
-
-        <div className="pnx-actions" key={`a-${step}`}>
-          <span />
-          <button
-            type="submit"
-            // Step 03 has no field: Enter must still mean "sign in".
-            autoFocus={step === 'ready'}
-            className={`pnx-cta${step === 'ready' ? ' big' : ''}`}
-            disabled={busy || (step === 'email' && !email.trim()) || (step === 'secret' && !password)}
-          >
-            {busy ? (
-              <>
-                <span className="spin" aria-hidden="true" /> {mode === 'signin' ? 'SIGNING IN' : 'CREATING'}
-              </>
-            ) : step === 'ready' ? (
-              <>
-                {mode === 'signin' ? 'SIGN IN' : 'CREATE ACCOUNT'} <span className="arr">↗</span>
-              </>
-            ) : (
-              <>
-                CONTINUE <span className="arr">↗</span>
-              </>
-            )}
-          </button>
-        </div>
-      </form>
-    </Stage>
+      </Card>
+    </form>
   );
 }
 
 /** Only for someone who turned on their own passphrase. */
 function Unlock({ client }: { client: Session }) {
-  const [mode, setMode] = useState<'passphrase' | 'words'>('passphrase');
+  const [words, setWords] = useState(false);
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
   const [bad, setBad] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [voice, setVoice] = useState('You turned on your own passphrase. It never leaves this browser.');
+  const [sub, setSub] = useState<{ kind: 'err' | 'note'; text: string } | null>(null);
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  const submit = async (e?: FormEvent) => {
+    e?.preventDefault();
     if (!value.trim() || busy) return;
     setBusy(true);
-    setError(null);
+    setSub(null);
     try {
-      if (mode === 'passphrase') await client.unlock(value);
+      if (!words) await client.unlock(value);
       else await client.unlockWithMnemonic(value.trim().toLowerCase().replace(/\s+/g, ' '));
     } catch (err) {
-      setError(vaultError(err));
-      setVoice('That’s not quite right.');
-      setBad(true);
-      setTimeout(() => setBad(false), 450);
       setBusy(false);
+      setValue('');
+      setSub({ kind: 'err', text: vaultError(err) });
+      setBad(true);
+      setTimeout(() => setBad(false), 460);
     }
   };
 
   return (
-    <Stage>
-      <form className="pnx-flow" onSubmit={submit} noValidate>
-        <Voice line={voice} />
-        <div className="pnx-kicker">KEY</div>
-        <Q key={mode} text={mode === 'passphrase' ? 'One more key.' : 'Your 24 words.'} />
-        {mode === 'passphrase' ? (
-          <Line
-            key="pass"
-            id="pnx-pass"
+    <form onSubmit={submit} noValidate>
+      <Card
+        key={words ? 'words' : 'key'}
+        title={
+          words ? (
+            <>
+              Your <em>words</em>.
+            </>
+          ) : (
+            <>
+              One more <em>key</em>.
+            </>
+          )
+        }
+        plain={words ? 'Your words.' : 'One more key.'}
+        sub={sub}
+        actions={
+          <>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setWords(!words);
+                setValue('');
+                setSub(null);
+              }}
+            >
+              {words ? 'Use your passphrase' : 'Use your recovery words'}
+            </button>
+            <button type="button" disabled={busy} onClick={() => void client.signOut()}>
+              Sign out
+            </button>
+            <button type="submit" disabled={busy || !value.trim()}>
+              Unlock
+            </button>
+          </>
+        }
+      >
+        {words ? (
+          <div className={`cine-type has${bad ? ' bad' : ''}`}>
+            <label htmlFor="cine-words" className="cine-sr">
+              Recovery phrase
+            </label>
+            <textarea
+              id="cine-words"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              spellCheck={false}
+              ref={(el) => el?.focus({ preventScroll: true })}
+              placeholder="the twenty-four words, in order"
+            />
+          </div>
+        ) : (
+          <Typed
+            id="cine-pass"
             label="Passphrase"
             type="password"
             value={value}
             onChange={setValue}
-            placeholder="Your passphrase"
+            placeholder=""
             autoComplete="current-password"
             bad={bad}
-            disabled={busy}
+            busy={busy}
           />
-        ) : (
-          <div className={`pnx-line${bad ? ' bad' : ''}`} key="words">
-            <label htmlFor="pnx-words" className="pnx-sr">
-              Recovery phrase
-            </label>
-            <textarea id="pnx-words" value={value} onChange={(e) => setValue(e.target.value)} disabled={busy} spellCheck={false} placeholder="word word word…" autoFocus />
-          </div>
         )}
-        <div className="pnx-under">
-          <span>{error ? <span className="err">{error}</span> : null}</span>
-          <span className="pnx-links">
-            <button
-              type="button"
-              className="pnx-link"
-              disabled={busy}
-              onClick={() => {
-                setMode(mode === 'passphrase' ? 'words' : 'passphrase');
-                setValue('');
-                setError(null);
-              }}
-            >
-              {mode === 'passphrase' ? 'Use your recovery words' : 'Use your passphrase'}
-            </button>
-            <button type="button" className="pnx-link" disabled={busy} onClick={() => void client.signOut()}>
-              Sign out
-            </button>
-          </span>
-        </div>
-        <div className="pnx-actions">
-          <span />
-          <button type="submit" className="pnx-cta" disabled={busy || !value.trim()} aria-label="Unlock">
-            {busy ? <span className="spin" aria-hidden="true" /> : null} UNLOCK <span className="arr">↗</span>
-          </button>
-        </div>
-      </form>
-    </Stage>
+      </Card>
+    </form>
   );
 }
 
@@ -448,11 +392,11 @@ export function WebGate({
   const [vaultFor, setVaultFor] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [askPassphrase, setAskPassphrase] = useState(false);
-  const [leaving, setLeaving] = useState(false);
+  const [push, setPush] = useState(false);
   const [ready, setReady] = useState(false);
-  /** Signed in on this screen: its own exit plays before the welcome. */
+  /** Signed in on this screen: its own cut plays before the welcome. */
   const [form, setForm] = useState<'none' | 'open' | 'done'>('none');
-  const [fresh, setFresh] = useState(false);
+  const [isNew, setIsNew] = useState(false);
   const started = useRef(false);
   const welcomedAt = useRef(0);
 
@@ -493,63 +437,79 @@ export function WebGate({
     if (vault.vault !== 'unlocked' || vault.pendingRecovery || signingIn || started.current) return;
     started.current = true;
     void onUnlocked().finally(() => {
-      // A returning visit that never showed a screen goes straight in.
-      if (reducedMotion() || form === 'none') return setReady(true);
-      // Let WELCOME BACK be read before it spreads and fades into the app.
+      // A returning visit that never showed a card goes straight in.
+      if (reducedMotion() || (form === 'none' && !askPassphrase)) return setReady(true);
       const shown = welcomedAt.current ? performance.now() - welcomedAt.current : 0;
       setTimeout(() => {
-        setLeaving(true);
-        setTimeout(() => setReady(true), 700);
+        setPush(true);
+        setTimeout(() => setReady(true), PUSH_MS);
       }, Math.max(0, WELCOME_HOLD_MS - shown));
     });
-  }, [vault.vault, vault.pendingRecovery, signingIn, form, onUnlocked]);
+  }, [vault.vault, vault.pendingRecovery, signingIn, form, askPassphrase, onUnlocked]);
 
+  // Same tree shape throughout, so neither the app nor the film remounts: the
+  // app is mounted under the film when the push starts, and the film (with its
+  // title still in it) pushes in, opens its bars and lifts its black onto it.
   if (ready) return <>{children}</>;
-  if (auth.status === 'loading') return <Stage>{null}</Stage>;
-  if (signingIn)
-    return (
+
+  let scene: ReactNode = null;
+  if (auth.status === 'loading') scene = null;
+  else if (signingIn)
+    scene = (
       <SignIn
         client={client}
-        onDone={(isNew) => {
-          setFresh(isNew);
+        onDone={(created) => {
+          setIsNew(created);
           welcomedAt.current = performance.now();
           setForm('done');
         }}
       />
     );
-  if (loadError)
-    return (
-      <Stage>
-        <form
-          className="pnx-flow"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setVaultFor(null);
-          }}
-        >
-          <Voice line="Something got in the way." />
-          <Q text="Not quite yet." />
-          <div className="pnx-under">
-            <span className="err">{loadError}</span>
-          </div>
-          <div className="pnx-actions">
-            <span />
-            <button type="submit" className="pnx-cta">
-              TRY AGAIN <span className="arr">↗</span>
-            </button>
-          </div>
-        </form>
-      </Stage>
+  else if (loadError)
+    scene = (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          setVaultFor(null);
+        }}
+      >
+        <Card
+          title={
+            <>
+              Not <em>yet</em>.
+            </>
+          }
+          plain="Not yet."
+          sub={{ kind: 'err', text: loadError }}
+          actions={<button type="submit">Try again</button>}
+        />
+      </form>
     );
-  if (vault.vault === 'locked' && askPassphrase) return <Unlock client={client} />;
-  // Signed in, the account opening: the welcome holds until the app is ready.
-  if (form === 'done' && !welcomedAt.current) welcomedAt.current = performance.now();
+  else if (vault.vault === 'locked' && askPassphrase) scene = <Unlock client={client} />;
+  else if (form === 'done' || askPassphrase) {
+    if (!welcomedAt.current) welcomedAt.current = performance.now();
+    scene = (
+      <Card
+        key="welcome"
+        delay={0.1}
+        title={
+          isNew ? (
+            <>Welcome.</>
+          ) : (
+            <>
+              Welcome <em>back</em>.
+            </>
+          )
+        }
+        plain={isNew ? 'Welcome.' : 'Welcome back.'}
+      />
+    );
+  }
+
   return (
-    <Stage leaving={leaving}>
-      <div className="pnx-flow">
-        <Q hello text={fresh ? 'Welcome to Primnox.' : 'Finally. Welcome back.'} />
-        <p className="pnx-sub">{fresh ? 'Your account is ready.' : 'Opening your chats…'}</p>
-      </div>
-    </Stage>
+    <>
+      {push ? children : null}
+      <Film push={push}>{scene}</Film>
+    </>
   );
 }
