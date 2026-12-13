@@ -364,6 +364,20 @@ export class PrimnoxClient {
     return n;
   }
 
+  /** Replace every saved profile, and which is in use, in one vault write. The
+      desktop interface edits its provider list as a whole; matching by name
+      keeps each profile's id. */
+  async replaceProfiles(inputs: ProfileInput[], activeName: string | null): Promise<Profile[]> {
+    this.requireDek();
+    const prev = new Map(this.keys.list().map((p) => [p.name, p]));
+    for (const p of this.keys.list()) this.keys.remove(p.id);
+    const saved = inputs.map((i) => this.keys.save({ ...i, id: prev.get(i.name)?.id }));
+    const active = saved.find((p) => p.name === activeName) ?? saved[0];
+    if (active) this.keys.setActive(active.id);
+    await this.persistKeys();
+    return saved;
+  }
+
   private async persistKeys(): Promise<void> {
     this.keysCt = await this.keys.seal(this.requireDek());
     if (this.vaultBlob) await putVault(this.vaultRemote(), this.vaultBlob, this.keysCt);

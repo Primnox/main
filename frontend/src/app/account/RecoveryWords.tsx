@@ -12,6 +12,7 @@ import {
 } from '@fluentui/react-components';
 import { PnxCheck, PnxCopy } from '@primnox/ui';
 import { COPY_FEEDBACK_MS } from './context';
+import { IS_WEB } from '../../lib/platform';
 
 const useStyles = makeStyles({
   words: {
@@ -38,17 +39,18 @@ const useStyles = makeStyles({
 
 /* Three distinct positions, chosen so nobody can pass by memorising "the
    first three". Tests pass `positions` to make the check deterministic. */
-function pickPositions(): number[] {
+function pickPositions(count: number): number[] {
   const out = new Set<number>();
   const buf = new Uint32Array(1);
   while (out.size < 3) {
     crypto.getRandomValues(buf);
-    out.add(buf[0] % 12);
+    out.add(buf[0] % count);
   }
   return [...out].sort((a, b) => a - b);
 }
 
-/* The twelve words, shown exactly once.
+/* The recovery words, shown exactly once: twelve for a desktop backup, and
+ * twenty-four for Primnox Web's vault (web/client/src/crypto).
  *
  * `requireConfirm` asks for three of them back before continuing. Backup
  * setup uses it: a backup whose words were never written down is a file
@@ -67,7 +69,7 @@ export function RecoveryWords({
 }) {
   const styles = useStyles();
   const list = useMemo(() => words.trim().split(/\s+/), [words]);
-  const asked = useMemo(() => positions ?? pickPositions(), [positions]);
+  const asked = useMemo(() => positions ?? pickPositions(list.length), [positions, list.length]);
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
@@ -84,13 +86,13 @@ export function RecoveryWords({
   return (
     <MessageBar intent="warning" layout="multiline">
       <MessageBarBody>
-        <MessageBarTitle>Write down these 12 words now</MessageBarTitle>
-        This is the only time Primnox shows them. This computer's keychain keeps a copy so Primnox can unlock by
-        itself — but if this computer is lost or reset, what you write down is the only way to open your encrypted
-        data and your backup.
+        <MessageBarTitle>Write down these {list.length} words now</MessageBarTitle>
+        {IS_WEB
+          ? 'This is the only time Primnox shows them. If you forget your passphrase, what you write down is the only way to open your chats.'
+          : 'This is the only time Primnox shows them. This computer\u2019s keychain keeps a copy so Primnox can unlock by itself \u2014 but if this computer is lost or reset, what you write down is the only way to open your encrypted data and your backup.'}
         {phase === 'show' ? (
           <>
-            <ol className={styles.words} aria-label="Recovery phrase, 12 words in order">
+            <ol className={styles.words} aria-label={`Recovery phrase, ${list.length} words in order`}>
               {list.map((w, i) => (
                 <li key={i} className={styles.word}>
                   <span className={styles.wordIndex}>{i + 1}</span>

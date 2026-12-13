@@ -1,13 +1,69 @@
-/* Entry for the web build (`vite --mode web`, see .env.web): install the
-   in-page backend before the interface makes its first request. */
+/* Entry for the web build (`vite --mode web`, see .env.web).
 
-import { WebBackend, install } from './backend';
+   With the Supabase and Render addresses set (the deployed site), the person
+   signs in and opens their vault first (Gate.tsx); their chats and keys then
+   live in the encrypted account (sync.ts). With VITE_WEB_MOCK=1 the same flow
+   runs against web/client's in-memory server, for local testing. With neither,
+   it's phase 1: one person's chats kept in this browser. */
+import type { ReactNode } from 'react';
+import { createElement } from 'react';
+import { isConfigured } from '../../../web/client/src/config';
+import type { PrimnoxClient } from '../../../web/client/src/client';
+import { AccountRoutes } from './account';
+import { WebBackend, install, type Handles } from './backend';
+import { WebGate } from './Gate';
 import { indexedDbKV, memoryKV } from './store';
+import { syncFrom } from './sync';
+
+// Some private windows have no IndexedDB; then nothing outlasts the tab.
+const browserKV = () => (typeof indexedDB === 'undefined' ? memoryKV() : indexedDbKV());
 
 export function startWebBackend(): WebBackend {
-  // Some private windows have no IndexedDB; chats then last until the tab closes.
-  const kv = typeof indexedDB === 'undefined' ? memoryKV() : indexedDbKV();
-  const backend = new WebBackend({ kv });
+  const backend = new WebBackend({ kv: browserKV() });
   install(backend);
   return backend;
+}
+
+/** A first-run tester with no model gets their capped beta key. */
+async function claimBetaCredit(client: PrimnoxClient) {
+  if (client.listProfiles().length) return;
+  try {
+    const status = await client.testerCreditStatus();
+    if (status?.eligible) await client.claimTesterCredit(status.issued);
+  } catch {
+    // Not fatal: Settings, then Models, still takes a key of their own.
+  }
+}
+
+export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode): Promise<void> {
+  const mock = import.meta.env.VITE_WEB_MOCK === '1';
+  if (!mock && !isConfigured()) {
+    startWebBackend();
+    render(app);
+    return;
+  }
+  const client: PrimnoxClient = mock
+    ? (await import('../../../web/client/src/dev/mock')).createMockPrimnox()
+    : (await import('../../../web/client/src/setup')).createPrimnox();
+
+  // One fetch/WebSocket hook for the whole visit; what answers it changes once
+  // the vault is open.
+  let current: Handles = new AccountRoutes(client.auth);
+  install({
+    handle: (m, u, b) => current.handle(m, u, b),
+    get bus() {
+      return current.bus;
+    },
+  });
+  await client.init();
+
+  const onUnlocked = async () => {
+    await claimBetaCredit(client);
+    current = new WebBackend({
+      kv: browserKV(),
+      sync: syncFrom(client),
+      onSignedOut: () => window.location.reload(),
+    });
+  };
+  render(createElement(WebGate, { client, onUnlocked, children: app }));
 }

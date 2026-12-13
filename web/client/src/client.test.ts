@@ -255,6 +255,32 @@ describe('PrimnoxClient', () => {
     ]);
   });
 
+  it('replaceProfiles keeps ids by name and saves the list in one write', async () => {
+    const server = mockVaultServer();
+    const { client, auth } = make();
+    await client.init();
+    await auth.signInWithPassword('a@b.co', 'pw');
+    await client.refreshVault();
+    await client.createVault('pp');
+    const [first] = await client.replaceProfiles(
+      [{ name: 'A', provider: 'openrouter', model: 'm1', apiKey: 'k1' }],
+      'A',
+    );
+    const writes = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls.length;
+    const next = await client.replaceProfiles(
+      [
+        { name: 'A', provider: 'openrouter', model: 'm2', apiKey: 'k1' },
+        { name: 'B', provider: 'anthropic', model: 'c', apiKey: 'k2' },
+      ],
+      'B',
+    );
+    expect((globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls.length).toBe(writes + 1);
+    expect(next[0]!.id).toBe(first!.id);
+    expect(next[0]!.model).toBe('m2');
+    expect(client.listProfiles().find((p) => p.id === client.activeProfileId())?.name).toBe('B');
+    expect(JSON.stringify(server.stored())).not.toContain('k2');
+  });
+
   it('the provider key survives a lock / unlock cycle', async () => {
     mockVaultServer();
     const { client, auth } = make();

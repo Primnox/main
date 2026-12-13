@@ -105,13 +105,23 @@ export class WebStore {
   settings: Record<string, unknown> = {};
   drafts: Record<string, string> = {};
 
-  constructor(private kv: KV) {}
+  /**
+   * `synced`: chats and provider keys live in the encrypted account (sync.ts),
+   * so this browser keeps only its settings and drafts. Nothing readable about
+   * a signed-in person's chats or keys is written here.
+   */
+  constructor(
+    private kv: KV,
+    private synced = false,
+  ) {}
 
   async load(): Promise<void> {
-    const rows = (await this.kv.get<ConversationRow[]>('conversations')) ?? [];
-    for (const r of rows) this.conversations.set(r.id, r);
-    this.profiles = (await this.kv.get<ProfileRow[]>('profiles')) ?? [];
-    this.activeProfile = (await this.kv.get<string | null>('active_profile')) ?? null;
+    if (!this.synced) {
+      const rows = (await this.kv.get<ConversationRow[]>('conversations')) ?? [];
+      for (const r of rows) this.conversations.set(r.id, r);
+      this.profiles = (await this.kv.get<ProfileRow[]>('profiles')) ?? [];
+      this.activeProfile = (await this.kv.get<string | null>('active_profile')) ?? null;
+    }
     this.settings = (await this.kv.get<Record<string, unknown>>('settings')) ?? {};
     this.drafts = (await this.kv.get<Record<string, string>>('drafts')) ?? {};
   }
@@ -119,29 +129,42 @@ export class WebStore {
   async turnsOf(cid: string): Promise<TurnRow[]> {
     let t = this.turns.get(cid);
     if (!t) {
-      t = (await this.kv.get<TurnRow[]>(`turns:${cid}`)) ?? [];
+      t = (this.synced ? undefined : await this.kv.get<TurnRow[]>(`turns:${cid}`)) ?? [];
       this.turns.set(cid, t);
     }
     return t;
   }
 
+  /** Whatever is in memory for a chat, without reading storage. */
+  peekTurns(cid: string): TurnRow[] {
+    return this.turns.get(cid) ?? [];
+  }
+
+  /** The synced projection replaces a chat's turns wholesale. */
+  setTurns(cid: string, list: TurnRow[]): void {
+    this.turns.set(cid, list);
+  }
+
   async saveConversations(): Promise<void> {
+    if (this.synced) return;
     await this.kv.set('conversations', [...this.conversations.values()].filter((c) => !c.incognito));
   }
 
   async saveTurns(cid: string): Promise<void> {
-    if (this.conversations.get(cid)?.incognito) return;
+    if (this.synced || this.conversations.get(cid)?.incognito) return;
     await this.kv.set(`turns:${cid}`, this.turns.get(cid) ?? []);
   }
 
   async deleteConversation(cid: string): Promise<void> {
     this.conversations.delete(cid);
     this.turns.delete(cid);
+    if (this.synced) return;
     await this.kv.del(`turns:${cid}`);
     await this.saveConversations();
   }
 
   async saveProfiles(): Promise<void> {
+    if (this.synced) return;
     await this.kv.set('profiles', this.profiles);
     await this.kv.set('active_profile', this.activeProfile);
   }

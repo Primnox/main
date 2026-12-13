@@ -16,6 +16,7 @@ import {
 import { PrimnoxMark, GooSpinner } from '@primnox/ui';
 import { api, friendlyError, type Account } from '../../lib/crs';
 import { useAccount } from './context';
+import { IS_WEB } from '../../lib/platform';
 
 const useStyles = makeStyles({
   /* The full width of the card it sits in. At a fixed 400px inside the 560px
@@ -133,8 +134,9 @@ export function SignInScreen() {
           {mode === 'signup' ? 'Create your Primnox account' : 'Sign in to Primnox'}
         </Title2>
         <Body1 className={styles.lead}>
-          One account for Primnox here and on the web. Sign in once and Primnox opens straight into your chats, even
-          offline.
+          {IS_WEB
+            ? 'One account for Primnox here and in the desktop app. Your chats follow you to any browser you sign in on.'
+            : 'One account for Primnox here and on the web. Sign in once and Primnox opens straight into your chats, even offline.'}
         </Body1>
       </div>
 
@@ -223,12 +225,18 @@ export function SignInScreen() {
             </Button>
           </form>
 
-          {/* strong: the default stroke is invisible on the dark card, leaving "or" floating. */}
-          <Divider appearance="strong">or</Divider>
+          {/* Primnox Web signs in with email only: GitHub sign-in isn't set up
+              for its Supabase project (web/client never offered it). */}
+          {!IS_WEB && (
+            <>
+              {/* strong: the default stroke is invisible on the dark card, leaving "or" floating. */}
+              <Divider appearance="strong">or</Divider>
 
-          <Button size="large" icon={<GitHubMark />} disabled={busy !== null} onClick={() => act('github', api.signinGithub)}>
-            {busy === 'github' ? 'Opening your browser…' : 'Continue with GitHub'}
-          </Button>
+              <Button size="large" icon={<GitHubMark />} disabled={busy !== null} onClick={() => act('github', api.signinGithub)}>
+                {busy === 'github' ? 'Opening your browser…' : 'Continue with GitHub'}
+              </Button>
+            </>
+          )}
 
           <Caption1>
             {mode === 'signup' ? 'Have an account? ' : 'New here? '}
@@ -270,8 +278,9 @@ export function SignInScreen() {
           check-in made untrue. What it sends is in Settings › Account, where
           it can also be switched off. */}
       <Caption1 className={styles.fine}>
-        Your chats stay on this computer. While Primnox is in beta it records that this build is in use — nothing else
-        leaves this machine.
+        {IS_WEB
+          ? 'Your chats are encrypted in this browser before they\u2019re saved, so Primnox\u2019s servers can\u2019t read them.'
+          : 'Your chats stay on this computer. While Primnox is in beta it records that this build is in use \u2014 nothing else leaves this machine.'}
       </Caption1>
     </div>
   );

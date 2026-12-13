@@ -171,3 +171,27 @@ describe('the in-page web backend', () => {
     expect(other).toMatchObject({ provider: 'openrouter', baseUrl: 'https://api.example.com/v1' });
   });
 });
+
+describe('install', () => {
+  it('answers the backend address and passes every other fetch through, relative ones too', async () => {
+    const { install } = await import('../src/web/backend');
+    const realFetch = window.fetch;
+    const realWS = window.WebSocket;
+    const passed: string[] = [];
+    window.fetch = (async (input: RequestInfo | URL) => {
+      passed.push(String(input));
+      return new Response('ok');
+    }) as typeof fetch;
+    try {
+      install(new WebBackend({ kv: memoryKV() }));
+      const r = await fetch(`${WEB_API}/health`);
+      expect((await r.json()).web).toBe(true);
+      await fetch('/fonts/inter.woff2');
+      await fetch('https://openrouter.ai/api/v1/models');
+      expect(passed).toEqual(['/fonts/inter.woff2', 'https://openrouter.ai/api/v1/models']);
+    } finally {
+      window.fetch = realFetch;
+      window.WebSocket = realWS;
+    }
+  });
+});

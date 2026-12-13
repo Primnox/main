@@ -51,11 +51,6 @@ const est = (s: string): number => Math.ceil(s.length / 4);
 export function buildBundle(input: BundleInput): Bundle {
   const system = composeSystem(input);
 
-  const full: ChatMessage[] = [
-    ...input.history.map((t) => ({ role: t.role, content: t.text }) as ChatMessage),
-    { role: 'user', content: input.userText },
-  ];
-
   const budget = input.budgetTokens ?? DEFAULT_BUDGET;
   const fixed = est(system) + est(input.userText);
 

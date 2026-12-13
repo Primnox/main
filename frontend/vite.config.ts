@@ -37,6 +37,13 @@ export default defineConfig({
       'remark-gfm',
       // Study typesets maths with it, and the chat's markdown does too.
       'katex',
+      // The web build imports web/client's sign-in, vault and sync code from
+      // source. On Render only frontend/ is installed, so those imports must
+      // resolve here, not in web/client/node_modules.
+      '@supabase/supabase-js',
+      '@scure/bip39',
+      'hash-wasm',
+      'uuidv7',
     ],
   },
   // Serving from source means Vite reads files above its own root, which it

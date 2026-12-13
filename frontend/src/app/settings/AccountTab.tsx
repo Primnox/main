@@ -30,6 +30,7 @@ import { BackupSetup } from '../account/BackupSetup';
 import { useAccount } from '../account/context';
 import { CONNECT_ENDINGS, DeviceCodePanel } from '../account/DeviceCodePanel';
 import { Section, useSettingsStyles } from './shared';
+import { IS_WEB } from '../../lib/platform';
 
 const useStyles = makeStyles({
   who: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM },
@@ -147,7 +148,11 @@ export function AccountTab() {
   return (
     <>
       <Title2>Account</Title2>
-      <Caption1 className={s.lead}>Your Primnox account, the GitHub connection backup uses, and the encrypted backup.</Caption1>
+      <Caption1 className={s.lead}>
+        {IS_WEB
+          ? 'Your Primnox account. Your chats are kept in it, encrypted, so they follow you to any browser.'
+          : 'Your Primnox account, the GitHub connection backup uses, and the encrypted backup.'}
+      </Caption1>
       <br />
 
       {error && (
@@ -156,7 +161,7 @@ export function AccountTab() {
         </MessageBar>
       )}
 
-      <Section title="Primnox account" lead="The same account as Primnox on the web.">
+      <Section title="Primnox account" lead={IS_WEB ? 'The same account as the Primnox desktop app.' : 'The same account as Primnox on the web.'}>
         {!account.credentials_saved && (
           <MessageBar intent="warning" layout="multiline">
             <MessageBarBody>
@@ -183,6 +188,10 @@ export function AccountTab() {
         </div>
       </Section>
 
+      {/* GitHub backup and the beta check-in belong to the desktop app: the web
+          account is already the encrypted copy, kept by Primnox Web's server. */}
+      {!IS_WEB && (
+        <>
       <Section title="GitHub for backup" lead="Backup writes to one private repository in your GitHub account. This isn't how you sign in.">
         {gh.connected ? (
           <div className={styles.who}>
@@ -390,6 +399,8 @@ export function AccountTab() {
           )}
         </div>
       </Section>
+        </>
+      )}
 
       <Dialog open={confirmEscrow} onOpenChange={(_, d) => (d.open ? setConfirmEscrow(true) : closeEscrow())}>
         <DialogSurface>
@@ -436,8 +447,9 @@ export function AccountTab() {
           <DialogBody>
             <DialogTitle>Sign out of Primnox?</DialogTitle>
             <DialogContent>
-              Your chats stay on this computer, and any backup already on GitHub stays there. Backup stops and GitHub is
-              disconnected, and you'll need to sign in to use Primnox again.
+              {IS_WEB
+                ? 'Your chats stay in your account, encrypted. This browser forgets the key, and you\u2019ll need your passphrase to open them again.'
+                : 'Your chats stay on this computer, and any backup already on GitHub stays there. Backup stops and GitHub is disconnected, and you\u2019ll need to sign in to use Primnox again.'}
               {(account.beta.escrow || account.beta.escrow_withdraw_pending) &&
                 " The keys you uploaded to Primnox are deleted as you sign out — or, if you're offline, the next time you sign in on this computer."}
             </DialogContent>

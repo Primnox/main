@@ -11,9 +11,12 @@
    `detail`, which the interface already shows as-is (lib/crs.ts `json`).
    Coding, desktop control and local models stay desktop-only (D10). */
 
-import { ModelRouter, type ChatMessage, type ModelProfile } from '../../../web/client/src/model';
+import { ModelRouter, type ChatMessage, type ErrorCode, type StreamEvent } from '../../../web/client/src/model';
 import { EventBus, FakeSocket } from './bus';
+import { toModelProfile } from './profiles';
+export { toModelProfile };
 import { WebStore, type ConversationRow, type KV, type ProfileRow, type TurnRow } from './store';
+import type { ChatSync, ConversationMetaPatch, SyncedTurn } from './sync';
 
 export const WEB_API = 'https://backend.primnox.invalid';
 
@@ -36,7 +39,13 @@ export type BackendOptions = {
   router?: Pick<ModelRouter, 'stream'>;
   /** Token batching for live delivery, as web/client's turn driver. */
   flushMs?: number;
+  /** Signed in: chats and keys live in the encrypted account (sync.ts). */
+  sync?: ChatSync;
+  /** After sign-out; the page reloads to the sign-in screen. */
+  onSignedOut?: () => void;
 };
+
+const SAVE_FAILED = 'Primnox couldn\u2019t save this message to your account. Check your connection, then try again.';
 
 export class WebBackend {
   readonly store: WebStore;
@@ -46,13 +55,146 @@ export class WebBackend {
   private routes: { method: string; pattern: RegExp; keys: string[]; fn: Handler }[] = [];
   private ready: Promise<void>;
   private flushMs: number;
+  private sync: ChatSync | undefined;
+  private onSignedOut: (() => void) | undefined;
+  /** Turns started on this device: their echo from the log isn't news here. */
+  private mine = new Set<string>();
+  /** What was last shown of each other device's turn. */
+  private known = new Map<string, { status: string; len: number }>();
 
   constructor(opts: BackendOptions) {
-    this.store = new WebStore(opts.kv);
+    this.sync = opts.sync;
+    this.onSignedOut = opts.onSignedOut;
+    this.store = new WebStore(opts.kv, !!opts.sync);
     this.router = opts.router ?? new ModelRouter();
     this.flushMs = opts.flushMs ?? 300;
-    this.ready = this.store.load();
+    this.ready = this.store.load().then(() => this.attachSync());
     this.defineRoutes();
+  }
+
+  // ── the encrypted account ──────────────────────────────────────────────
+  private attachSync() {
+    const sync = this.sync;
+    if (!sync) return;
+    const { rows, active } = sync.profiles();
+    this.store.profiles = rows;
+    this.store.activeProfile = active;
+    this.project(true);
+    // Never let a fault here reach the feed: an exception in a runtime
+    // listener makes the feed drop the event it was folding (seen in tests).
+    sync.subscribe(() => {
+      try {
+        this.project(false);
+      } catch (e) {
+        console.error('[primnox web] could not show an update from your account', e);
+      }
+    });
+  }
+
+  /* Folds the account's chats into the store the routes read, and tells the
+     open interface about other devices' turns as the desktop backend would.
+     A turn still running here keeps its own row: the log echoes it late. */
+  private project(initial: boolean) {
+    const sync = this.sync!;
+    let listChanged = false;
+    for (const sc of sync.snapshot()) {
+      const had = this.store.conversations.get(sc.id);
+      if (sc.deleted) {
+        if (had) {
+          for (const t of this.store.peekTurns(sc.id)) this.running.get(t.turn_id)?.abort();
+          this.store.conversations.delete(sc.id);
+          this.store.setTurns(sc.id, []);
+          listChanged = true;
+        }
+        continue;
+      }
+      const local = this.store.peekTurns(sc.id);
+      const byId = new Map(local.map((t) => [t.turn_id, t]));
+      const synced = new Set(sc.turns.map((t) => t.id));
+      const list: TurnRow[] = sc.turns.map((st) =>
+        this.running.has(st.id) && byId.has(st.id) ? byId.get(st.id)! : turnRowFrom(sc.id, st),
+      );
+      // This device's turns the log hasn't echoed yet, or that never reached it.
+      for (const t of local) if (!synced.has(t.turn_id)) list.push(t);
+      this.store.setTurns(sc.id, list);
+
+      const row: ConversationRow = {
+        id: sc.id,
+        title: sc.title ?? had?.title ?? titleFrom(sc.turns[0]?.userText ?? ''),
+        created_at: had?.created_at ?? sc.createdAt,
+        updated_at: Math.max(had?.updated_at ?? 0, sc.updatedAt),
+        pinned_at: sc.pinnedAt,
+        archived_at: sc.archivedAt,
+        folder_id: sc.folderId,
+        incognito: false,
+        memory_off: sc.memoryOff,
+        turn_count: list.length,
+      };
+      if (
+        !had ||
+        had.title !== row.title ||
+        !!had.pinned_at !== !!row.pinned_at ||
+        !!had.archived_at !== !!row.archived_at ||
+        had.folder_id !== row.folder_id ||
+        had.turn_count !== row.turn_count
+      )
+        listChanged = true;
+      this.store.conversations.set(sc.id, had ? Object.assign(had, row) : row);
+
+      for (const st of sc.turns) {
+        if (this.mine.has(st.id)) continue;
+        if (initial) {
+          this.known.set(st.id, { status: st.status, len: st.assistantText.length });
+          continue;
+        }
+        this.announce(sc.id, st);
+      }
+    }
+    // The rail re-reads the list on this event (app/data/useChat.ts).
+    if (listChanged && !initial) this.bus.emit(null, null, 'conversation.titled', {});
+  }
+
+  /** Another device's turn, as live events for the open chat. */
+  private announce(cid: string, st: SyncedTurn) {
+    const prev = this.known.get(st.id);
+    const done = st.status === 'completed' || st.status === 'failed' || st.status === 'cancelled';
+    if (prev && (prev.status === 'completed' || prev.status === 'failed' || prev.status === 'cancelled')) return;
+    if (!prev) {
+      this.bus.emit(cid, st.id, 'turn.created', {
+        user_message: { text: st.userText },
+        retry_of: st.retryOf,
+        turn: { id: st.id, seq_in_conversation: st.seq },
+      });
+    }
+    const len = prev?.len ?? 0;
+    if (!done && st.status !== (prev?.status ?? 'queued')) this.bus.emit(cid, st.id, 'turn.status', { status: st.status });
+    if (!done && st.assistantText.length > len) this.bus.emit(cid, st.id, 'token', { text: st.assistantText.slice(len) });
+    if (st.status === 'completed') this.bus.emit(cid, st.id, 'turn.completed', { assistant_message: { text: st.assistantText } });
+    else if (st.status === 'failed')
+      this.bus.emit(cid, st.id, 'turn.failed', st.error ?? { code: 'error', message: 'The reply stopped with an error.', retryable: true });
+    else if (st.status === 'cancelled') this.bus.emit(cid, st.id, 'turn.cancelled', { partial_text: st.assistantText });
+    this.known.set(st.id, { status: st.status, len: st.assistantText.length });
+  }
+
+  private async setMeta(c: ConversationRow, patch: ConversationMetaPatch) {
+    if (!this.sync || c.incognito) return;
+    try {
+      await this.sync.setMeta(c.id, patch);
+    } catch {
+      throw new HttpError(503, 'That change couldn\u2019t be saved to your account. Check your connection, then try again.');
+    }
+  }
+
+  /** Provider keys: this browser's store, and the vault when signed in. */
+  private async saveProfiles() {
+    await this.store.saveProfiles();
+    if (this.sync) {
+      try {
+        await this.sync.saveProfiles(this.store.profiles, this.store.activeProfile);
+      } catch {
+        throw new HttpError(503, 'Your models couldn\u2019t be saved to your account. Check your connection, then try again.');
+      }
+    }
   }
 
   // ── routing ────────────────────────────────────────────────────────────
@@ -76,7 +218,9 @@ export class WebBackend {
       try {
         return { status: 200, json: await r.fn({ method, path, query: url.searchParams, body }, params) };
       } catch (e) {
-        if (e instanceof HttpError) return { status: e.status, json: { detail: e.detail } };
+        // lib/crs.ts friendlyError shows a 400's own sentence only when it has a code.
+        if (e instanceof HttpError)
+          return { status: e.status, json: { detail: e.status === 400 ? { code: 'invalid', message: e.detail } : e.detail } };
         return { status: 500, json: { detail: 'Something went wrong in Primnox Web. Try again.' } };
       }
     }
@@ -101,9 +245,14 @@ export class WebBackend {
 
     // Phase 1: this browser is the account. Phase 2 answers from Supabase Auth
     // (web/client/src/auth) and the encrypted vault.
+    this.on('POST', '/account/signout', async () => {
+      await this.sync?.signOut();
+      this.onSignedOut?.();
+      return { state: 'signed_out', user: null, pending: null };
+    });
     this.on('GET', '/account', () => ({
       state: 'signed_in',
-      user: { name: null, email: null, avatar_url: null, provider: 'web' },
+      user: { name: null, email: this.sync?.account().email ?? null, avatar_url: null, provider: this.sync ? 'email' : 'web' },
       // Saved in this browser, so the desktop's "couldn't save to the keychain" warning doesn't apply.
       credentials_saved: true,
       pending: null,
@@ -162,10 +311,19 @@ export class WebBackend {
       if ('memory_off' in (body ?? {})) c.memory_off = !!body.memory_off;
       if ('folder_id' in (body ?? {})) c.folder_id = body.folder_id || null;
       await this.store.saveConversations();
+      const patch: ConversationMetaPatch = {};
+      if (typeof body?.title === 'string') patch.title = c.title;
+      if ('pinned' in (body ?? {})) patch.pinned = !!body.pinned;
+      if ('archived' in (body ?? {})) patch.archived = !!body.archived;
+      if ('memory_off' in (body ?? {})) patch.memory_off = c.memory_off;
+      if ('folder_id' in (body ?? {})) patch.folder_id = c.folder_id;
+      await this.setMeta(c, patch);
       return { ...c };
     });
     this.on('DELETE', '/conversations/{id}', async (_r, { id }) => {
       for (const t of await this.store.turnsOf(id)) this.running.get(t.turn_id)?.abort();
+      const c = this.store.conversations.get(id);
+      if (c) await this.setMeta(c, { deleted: true });
       await this.store.deleteConversation(id);
       return { ok: true, id };
     });
@@ -221,26 +379,26 @@ export class WebBackend {
       };
       this.store.profiles = [...this.store.profiles.filter((p) => p.name !== name), row];
       if (body?.activate || !this.store.activeProfile) this.store.activeProfile = name;
-      await this.store.saveProfiles();
+      await this.saveProfiles();
       return this.describeProfiles();
     });
     this.on('DELETE', '/models/{name}', async (_r, { name }) => {
       this.store.profiles = this.store.profiles.filter((p) => p.name !== name);
       if (this.store.activeProfile === name) this.store.activeProfile = this.store.profiles[0]?.name ?? null;
-      await this.store.saveProfiles();
+      await this.saveProfiles();
       return this.describeProfiles();
     });
     this.on('POST', '/models/{name}/activate', async (_r, { name }) => {
       if (!this.store.profiles.some((p) => p.name === name)) throw new HttpError(404, 'That model isn’t set up any more.');
       this.store.activeProfile = name;
-      await this.store.saveProfiles();
+      await this.saveProfiles();
       return this.describeProfiles();
     });
     this.on('POST', '/models/{name}/model', async ({ body }, { name }) => {
       const p = this.store.profiles.find((x) => x.name === name);
       if (!p) throw new HttpError(404, 'That model isn’t set up any more.');
       p.model = String(body?.model ?? p.model);
-      await this.store.saveProfiles();
+      await this.saveProfiles();
       return this.describeProfiles();
     });
 
@@ -259,7 +417,7 @@ export class WebBackend {
         const r = await probeProvider(p.base_url, p.api_key, p.api_type);
         if (r.ok) p.models = r.models;
       }
-      await this.store.saveProfiles();
+      await this.saveProfiles();
       return this.describeProfiles();
     });
     this.on('POST', '/models/{name}/test', async (_r, { name }) => {
@@ -271,7 +429,7 @@ export class WebBackend {
       const r = await probeProvider(p.base_url, p.api_key, p.api_type);
       if (!r.ok) throw new HttpError(502, r.error || 'The provider didn\u2019t list its models. Check the address and key.');
       p.models = r.models;
-      await this.store.saveProfiles();
+      await this.saveProfiles();
       return { ...this.describeProfiles(), found: r.models };
     });
 
@@ -364,7 +522,11 @@ export class WebBackend {
     };
     list.push(turn);
     // A "New Chat" takes its name from its first message, as on desktop.
-    if (c.title === DEFAULT_TITLE && list.length === 1) c.title = titleFrom(text);
+    if (c.title === DEFAULT_TITLE && list.length === 1) {
+      c.title = titleFrom(text);
+      void this.setMeta(c, { title: c.title }).catch(() => undefined);
+    }
+    this.mine.add(turn.turn_id);
     c.turn_count = list.length;
     c.updated_at = now;
     await Promise.all([this.store.saveTurns(cid), this.store.saveConversations()]);
@@ -421,6 +583,15 @@ export class WebBackend {
     }
     clean.push({ role: 'user', content: turn.user_message.text });
 
+    const conv = this.store.conversations.get(cid);
+    const source: AsyncIterable<StreamEvent> =
+      this.sync && conv && !conv.incognito
+        ? this.syncedStream(turn, clean.slice(0, -1), profile, ac)
+        : this.router.stream(
+            { system: SYSTEM_PROMPT, messages: clean, profile: toModelProfile(profile), signal: ac.signal },
+            {},
+          );
+
     let text = '';
     let pending = '';
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -436,10 +607,7 @@ export class WebBackend {
     };
 
     try {
-      for await (const ev of this.router.stream(
-        { system: SYSTEM_PROMPT, messages: clean, profile: toModelProfile(profile), signal: ac.signal },
-        {},
-      )) {
+      for await (const ev of source) {
         if (ac.signal.aborted) break;
         if (ev.type === 'token') {
           if (!streaming) {
@@ -481,6 +649,59 @@ export class WebBackend {
     await this.store.saveTurns(cid);
     this.bus.emit(cid, tid, 'turn.completed', { assistant_message: { text } });
   }
+
+  /* A signed-in turn: web/client seals it into the account's log as it
+     streams, and its tokens reach this page as they arrive, the same events
+     the local model loop produces. */
+  private async *syncedStream(
+    turn: TurnRow,
+    history: ChatMessage[],
+    profile: ProfileRow,
+    ac: AbortController,
+  ): AsyncGenerator<StreamEvent> {
+    const sync = this.sync!;
+    const queue: StreamEvent[] = [];
+    let finished = false;
+    let wake: (() => void) | null = null;
+    const nudge = () => {
+      wake?.();
+      wake = null;
+    };
+    const push = (e: StreamEvent) => {
+      queue.push(e);
+      nudge();
+    };
+    const stop = () => sync.cancel(turn.turn_id);
+    ac.signal.addEventListener('abort', stop, { once: true });
+    sync
+      .send({
+        conversationId: turn.conversation_id,
+        turnId: turn.turn_id,
+        text: turn.user_message.text,
+        retryOf: turn.retry_of,
+        history: history.map((m) => ({ role: m.role as 'user' | 'assistant', text: m.content })),
+        profileName: profile.name,
+        systemPrompt: SYSTEM_PROMPT,
+        onEvent: (e) => {
+          if (e.type === 'token') push({ type: 'token', text: e.text });
+          else if (e.type === 'error') push({ type: 'error', code: e.code as ErrorCode, message: e.message, retryable: e.retryable });
+        },
+      })
+      .catch(() => push({ type: 'error', code: 'internal', message: SAVE_FAILED, retryable: true }))
+      .finally(() => {
+        finished = true;
+        ac.signal.removeEventListener('abort', stop);
+        nudge();
+      });
+    for (;;) {
+      if (queue.length) {
+        yield queue.shift()!;
+        continue;
+      }
+      if (finished) return;
+      await new Promise<void>((r) => (wake = r));
+    }
+  }
 }
 
 const SYSTEM_PROMPT =
@@ -491,27 +712,26 @@ function titleFrom(text: string): string {
   return one.length > TITLE_MAX ? `${one.slice(0, TITLE_MAX - 1).trimEnd()}…` : one || DEFAULT_TITLE;
 }
 
+function turnRowFrom(cid: string, st: SyncedTurn): TurnRow {
+  const done = st.status === 'completed';
+  return {
+    turn_id: st.id,
+    conversation_id: cid,
+    seq: st.seq,
+    status: st.status,
+    retry_of: st.retryOf,
+    user_message: { text: st.userText, partial: false, blocks: [], created_at: st.createdAt },
+    assistant_message: st.assistantText ? { text: st.assistantText, partial: !done, blocks: [], created_at: st.createdAt } : null,
+    error: st.error,
+  };
+}
+
 function publicTurn(t: TurnRow) {
   const { conversation_id: _c, ...rest } = t;
   return { ...rest, conversation_id: t.conversation_id };
 }
 
 /** The desktop profile shape → web/client's provider adapters. */
-export function toModelProfile(p: ProfileRow): ModelProfile {
-  const url = p.base_url.toLowerCase();
-  const provider: ModelProfile['provider'] =
-    p.api_type === 'anthropic' || url.includes('anthropic.com')
-      ? 'anthropic'
-      : url.includes('generativelanguage.googleapis.com')
-        ? 'gemini'
-        : url.includes('groq.com')
-          ? 'groq'
-          : 'openrouter';
-  const profile: ModelProfile = { provider, model: p.model, apiKey: p.api_key };
-  // Any other OpenAI-compatible host goes through the same adapter at its own address.
-  if (provider === 'openrouter' && p.base_url && !url.includes('openrouter.ai')) profile.baseUrl = p.base_url;
-  return profile;
-}
 
 /** GET {base}/models with the key, the way each kind of provider expects it. */
 export async function probeProvider(baseUrl: string, apiKey: string, apiType: 'anthropic' | 'openai') {
@@ -571,10 +791,14 @@ function friendlyModelError(code: string, message: string): string {
 // ── installing it in the page ───────────────────────────────────────────────
 
 /** Answer the interface's requests to WEB_API from `backend`, in this page. */
-export function install(backend: WebBackend): void {
+/** What install() routes to: the full backend, or sign-in only before the vault opens. */
+export type Handles = Pick<WebBackend, 'handle' | 'bus'>;
+
+export function install(backend: Handles): void {
   const realFetch = window.fetch.bind(window);
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
+    // Relative to the page, as fetch itself resolves them: `new URL('/x')` alone throws.
+    const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, window.location.href);
     if (url.origin !== WEB_API) return realFetch(input as RequestInfo, init);
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
     let body: unknown = undefined;

@@ -20,14 +20,14 @@ applyEasyReading(readEasyReading())
 applyDisplayPrefs()
 installRipple()
 
-function render() {
+function render(node: React.ReactNode = <App />) {
   ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <React.StrictMode>
       {/* Motion's animations (TurnBlock, RecoveryBlock) honour reduced motion
           only under this; the CSS animations have their own media rules. */}
       <MotionConfig reducedMotion="user">
         <PrimnoxFluentProvider>
-          <App />
+          {node}
         </PrimnoxFluentProvider>
       </MotionConfig>
     </React.StrictMode>,
@@ -38,9 +38,14 @@ function render() {
    (src/web/backend.ts). A dynamic import, so the desktop build carries none
    of it, and installed before the first render so no request misses it. */
 if (import.meta.env.VITE_PRIMNOX_WEB === '1') {
+  // Signed in (the deployed site), it renders the sign-in and vault screens
+  // first, then the app (src/web/Gate.tsx).
   import('./web/start')
-    .then(({ startWebBackend }) => startWebBackend())
-    .finally(render)
+    .then(({ bootWeb }) => bootWeb(render, <App />))
+    .catch((e) => {
+      console.error(e)
+      render()
+    })
 } else {
   render()
 }
