@@ -55,10 +55,11 @@ major revision of this document.
 | D3 | **BYO model key, stored encrypted in the user's GitHub repo.** | The key is vault data like any other. It is decrypted in the browser per session and sent directly to the provider. |
 | D4 | **Keep a real backend: Render + Supabase Postgres.** | Under D1/D2 it is a coordination plane, not an orchestrator. §3.2 lists exactly what it does. |
 | D5 | **Two independent auth relationships.** Supabase Auth = identity. GitHub App = repo authorization. | A user can disconnect GitHub without deleting their account, and vice versa. |
-| D6 | **Two desktop guarantees are given up on web and documented as such:** fully-local/offline inference, and OS-level sandbox isolation. | See §13, §15. The web sandbox is WASM; inference is always a network call. |
+| D6 | **Two desktop guarantees are given up on web and documented as such:** fully-local/offline inference, and OS-level sandbox isolation. | See §13, §15. Web runs no code at all (D10); inference is always a network call. |
 | D7 | **The Privacy Mirror / PII scrubber is removed.** | Plaintext context reaches the chosen provider, as with any BYO-key web client. The honest security statement is §2.2. |
 | D8 | **Host:** static SPA at `cyanexani.github.io/primnox-chat`, reusing the `frontend/` Tactical Telemetry UI. | Vite `base: '/primnox-chat/'`. No SSR. Deployed from a personal repo, not the org. |
-| D9 | **Build order:** Foundation → Memory → Assets/Canvas → Knowledge Graph → Tools/WASM → Ambient. | §16. Each phase ships independently and leaves a working app. |
+| D9 | **Build order:** Foundation → Memory → Assets/Canvas → Knowledge Graph → Tools → Ambient. | §16. Each phase ships independently and leaves a working app. |
+| D10 | **Web is for chatting; coding stays in the desktop app** (2026-12-13). Nothing the model writes is executed in the browser. | No Pyodide / QuickJS host, no Code sessions on web (§13). Keeps the tab light on low-end PCs, where a WASM runtime and its downloads would make the whole app lag. Web points people who want to code to the desktop app. |
 
 ---
 
@@ -156,7 +157,7 @@ Owns everything CRS/1.0 assigns to "the Runtime" that touches plaintext:
 - **Memory engine** (§11). Embeddings, retrieval, ranking, the poisoning
   classifier.
 - **Canvas engine** (§12). Local operations, CRDT merge.
-- **WASM sandbox** (§13). Pyodide / QuickJS, capability-gated.
+- ~~WASM sandbox~~. Dropped by D10: web does not execute model-written code (§13).
 - **Crypto core** (§5). Passphrase KDF, key unwrap, all encrypt/decrypt.
 - **The reducer.** A pure `reduce(state, event) → state` fold (CRS §8.4.3).
   It decrypts payloads as events arrive and never infers state the log did
@@ -803,6 +804,10 @@ Workspace version model (CRS §2.6) plus a CRDT for live editing.
 
 ## 13. Sandbox
 
+**Superseded by D10 (2026-12-13): web runs no code.** Coding, Code sessions and
+anything that executes model-written code are desktop-only. The design below is
+kept for reference only; do not build it without revisiting D10.
+
 Browser, so **not** the desktop AppContainer.
 
 | | Desktop | Web |
@@ -846,7 +851,7 @@ Reference: [sandbox-runtime-limitations.md](sandbox-runtime-limitations.md).
 |---|---|---|
 | On-device PII scrubbing before model calls (Privacy Mirror) | **removed** | D7. Plaintext context is inherent to BYO cloud inference; a JS scrubber would be security theatre. |
 | Fully-local inference, no cloud account, no network | **not available** | A tab cannot host a real local model. WebGPU/WebLLM is a possible later add (§17), not a substitute. |
-| OS-level AppContainer sandbox isolation | **downgraded to WASM** | No browser equivalent for FS/network/process isolation (§13). |
+| Coding: Code sessions, running model-written code (AppContainer sandbox) | **not available** | D10: web is for chatting; coding stays in the desktop app, so low-end PCs never carry a code runtime (§13). |
 | Runtime keeps streaming through a client drop | **downgraded** | Zero-knowledge forbids a server-side token source (§4.4). |
 | Single-file local vault the user physically holds | **replaced** | Vault is the wrapped-DEK + ciphertext in Supabase and the user's repo (§5). Equivalent control, different medium. |
 
@@ -886,10 +891,11 @@ workspaces, CRDT Canvas (`canvas_updates`, snapshotting), `Canvas` /
 Client-side graph build over ingested assets and memory, scoped queries,
 `GraphPanel`, `FlowchartBlock`.
 
-**Phase 5 — Tools & WASM sandbox** *(CRS stage 6)*
-Universal tool protocol, Model Capability Layer emulation grammar, Pyodide /
-QuickJS host, capability gating, `PermissionBlock` / `ExecutionBlock` /
-`permission.request` flow.
+**Phase 5 — Tools** *(CRS stage 6)*
+Universal tool protocol, Model Capability Layer emulation grammar, capability
+gating, `PermissionBlock` / `permission.request` flow, for tools that do not
+execute code (web search, connectors). No code execution and no Pyodide /
+QuickJS host (D10): coding is a desktop-app feature.
 
 **Phase 6 — Ambient** *(CRS stage 7)*
 Render triggers + client-composed content, reminders, proactive suggestions,
