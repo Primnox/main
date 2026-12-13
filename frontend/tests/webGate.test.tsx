@@ -57,9 +57,18 @@ describe('Primnox Web sign-in and vault', () => {
       await client.init();
       show(client);
       const user = userEvent.setup();
+      // 01 WHO ARE YOU?  02 A LITTLE SECRET?  03 SHALL WE?
+      expect(await screen.findByRole('heading', { name: 'Who are you?' })).toBeTruthy();
       await user.type(await screen.findByLabelText('Email'), 'someone@example.test');
-      await user.type(screen.getByLabelText('Password'), 'not-a-real-password');
-      await user.click(screen.getByRole('button', { name: 'Sign in' }));
+      await user.click(screen.getByRole('button', { name: /continue/i }));
+      expect(await screen.findByRole('heading', { name: 'A little secret?' }, { timeout: 3000 })).toBeTruthy();
+      await user.type(await screen.findByLabelText('Password'), 'not-a-real-password');
+      await user.click(screen.getByRole('button', { name: /continue/i }));
+      expect(await screen.findByRole('heading', { name: 'Shall we?' }, { timeout: 3000 })).toBeTruthy();
+      // The recap never shows the password itself.
+      expect(screen.queryByText('not-a-real-password')).toBeNull();
+      await user.click(screen.getByRole('button', { name: /sign in/i }));
+      expect(await screen.findByRole('heading', { name: 'Finally. Welcome back.' }, { timeout: 5000 })).toBeTruthy();
       expect(await screen.findByText('The app', {}, { timeout: 10_000 })).toBeTruthy();
       expect(screen.queryByText(/passphrase/i)).toBeNull();
     } finally {
