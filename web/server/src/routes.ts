@@ -61,6 +61,9 @@ const ALLOWED_EVENT_KINDS = new Set([
   'workspace.created',
   'workspace.updated',
   'asset.ready',
+  // A chat's title, pin, archive or delete, sealed by the client (CRS/1.0-W):
+  // the server stores it like any other event and can't read it.
+  'conversation.meta',
 ]);
 
 const TESTER_KEY_STATUS: Record<string, number> = {

@@ -142,14 +142,30 @@ export class HttpTransport implements Transport {
     await this.req(`/turns/${encodeURIComponent(turnId)}`, { method: 'DELETE' });
   }
 
+  /* The server answers at most REPLAY_PAGE events per call (events.ts
+     replayAfter). Asking once dropped everything after the first page, so a
+     long history came back missing its newest chats. Keep asking until a page
+     comes back short. */
   async replay(afterSequence: number): Promise<{ events: EventRow[]; head: number }> {
-    const r = await this.req<{ events: EventRow[]; sync: { head: number } }>(
-      `/replay?after=${afterSequence}`,
-      { method: 'GET' },
-    );
-    return { events: r.events, head: r.sync.head };
+    const events: EventRow[] = [];
+    let after = afterSequence;
+    let head = afterSequence;
+    for (let page = 0; page < REPLAY_MAX_PAGES; page++) {
+      const r = await this.req<{ events: EventRow[]; sync: { head: number } }>(`/replay?after=${after}`, {
+        method: 'GET',
+      });
+      events.push(...r.events);
+      head = Math.max(head, Number(r.sync.head));
+      if (r.events.length < REPLAY_PAGE) break;
+      after = Number(r.events[r.events.length - 1]!.sequence);
+    }
+    return { events, head };
   }
 }
+
+const REPLAY_PAGE = 1000;
+/** 200,000 events. Past that something is wrong, and an endless loop is worse. */
+const REPLAY_MAX_PAGES = 200;
 
 /* In-memory transport with a real event log — usable as an offline backend for
    dev and for round-trip tests through decryptEvent + the reducer. `pipeTo`

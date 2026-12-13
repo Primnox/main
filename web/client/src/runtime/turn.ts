@@ -56,6 +56,11 @@ export interface RunTurnInput {
   signal?: AbortSignal;
   /** called once the turn id exists — lets the caller register a cancel handle */
   onStart?: (turnId: string) => void;
+  /** Use this id instead of minting one: the desktop interface shows the turn
+      (and lets you stop it) before the server has heard of it. */
+  turnId?: string;
+  /** the earlier turn this one asks again */
+  retryOf?: string | null;
 }
 
 export type RunTurnResult =
@@ -81,7 +86,7 @@ export async function runTurn(deps: RunTurnDeps, input: RunTurnInput): Promise<R
     return { ok: false, turnId: '', error: err };
   }
 
-  const turnId = newId('turn');
+  const turnId = input.turnId ?? newId('turn');
   const userMsgId = newId('msg');
   const turnCreatedEventId = newId('evt');
 
@@ -89,6 +94,7 @@ export async function runTurn(deps: RunTurnDeps, input: RunTurnInput): Promise<R
   const turnCreated = await sealEventPayload(dek, turnCreatedEventId, 'turn.created', {
     turn: { id: turnId },
     user_text: input.userText,
+    ...(input.retryOf ? { retry_of: input.retryOf } : {}),
   });
 
   await transport.startTurn({

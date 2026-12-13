@@ -22,6 +22,8 @@ import { EventFeed } from './runtime/realtime';
 import type { RealtimeSource } from './runtime/realtime';
 import { RuntimeStore } from './runtime/store';
 import { runTurn, type LocalTurnEvent, type RunTurnResult } from './runtime/turn';
+import { sealEventPayload } from './runtime/eventcodec';
+import type { ConversationMetaPatch } from './runtime/events';
 import type { Transport } from './runtime/transport';
 import { OfflineAwareTransport } from './runtime/offline';
 import type { LocalStore } from './storage/idb';
@@ -275,7 +277,11 @@ export class PrimnoxClient {
 
   private async startFeed(): Promise<void> {
     if (!this.dek || this.feed) return;
-    const from = (await this.deps.store.get<number>('cursor')) ?? 0;
+    /* Always from the start. The chats themselves live only in memory, so
+       resuming from a saved cursor replayed into an empty store and every
+       earlier chat vanished on reload. Replaying the whole (batched) log is
+       cheap at beta sizes; a sealed local snapshot can shorten it later. */
+    const from = 0;
     this.feed = new EventFeed({
       store: this.runtime,
       transport: this.deps.transport,
@@ -372,6 +378,11 @@ export class PrimnoxClient {
       profileId?: string;
       history?: TurnRecord[];
       onEvent?: (e: LocalTurnEvent) => void;
+      /** the id the interface already shows for this turn */
+      turnId?: string;
+      retryOf?: string | null;
+      /** overrides the configured system prompt for this turn */
+      systemPrompt?: string;
     } = {},
   ): Promise<RunTurnResult> {
     const dek = this.requireDek();
@@ -393,8 +404,13 @@ export class PrimnoxClient {
       {
         conversationId,
         userText,
-        context: { systemPrompt: this.deps.config.systemPrompt || DEFAULT_SYSTEM_PROMPT, history: opts.history ?? [] },
+        context: {
+          systemPrompt: opts.systemPrompt || this.deps.config.systemPrompt || DEFAULT_SYSTEM_PROMPT,
+          history: opts.history ?? [],
+        },
         signal: ac.signal,
+        turnId: opts.turnId,
+        retryOf: opts.retryOf,
         onStart: (turnId) => this.aborts.set(turnId, ac),
       },
     );
@@ -402,6 +418,16 @@ export class PrimnoxClient {
     // let the feed fold the turn's events into the runtime store before we return
     await this.feed?.whenIdle().catch(() => undefined);
     return result;
+  }
+
+  /** Rename, pin, archive or delete a chat on every device: one sealed event. */
+  async setConversationMeta(conversationId: string, patch: ConversationMetaPatch): Promise<void> {
+    const dek = this.requireDek();
+    const eventId = newId('evt');
+    const payload = await sealEventPayload(dek, eventId, 'conversation.meta', patch);
+    // The log files every event under a turn; a chat's own settings use the
+    // chat's id there (the server checks only its shape).
+    await this.deps.transport.postEvent({ eventId, turnId: conversationId, conversationId, kind: 'conversation.meta', payload });
   }
 
   cancel(turnId: string): void {

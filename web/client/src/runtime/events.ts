@@ -27,6 +27,7 @@ export type EventKind =
   | 'workspace.updated'
   | 'memory.written'
   | 'model.egress'
+  | 'conversation.meta'
   | 'sync.complete';
 
 export type TurnStatus =
@@ -62,6 +63,16 @@ export interface TurnError {
   attempt?: number;
 }
 
+export interface ConversationMetaPatch {
+  title?: string;
+  pinned?: boolean;
+  archived?: boolean;
+  /** deleted on some device: hidden everywhere (the ciphertext stays until purged) */
+  deleted?: boolean;
+  memory_off?: boolean;
+  folder_id?: string | null;
+}
+
 export interface TurnUsage {
   input_tokens: number;
   output_tokens: number;
@@ -74,7 +85,16 @@ export interface PermissionOption {
 }
 
 export interface KnownPayloads {
-  'turn.created': { turn: { id: string; seq_in_conversation?: number }; user_text: string };
+  'turn.created': {
+    turn: { id: string; seq_in_conversation?: number };
+    user_text: string;
+    /** the earlier turn this one asks again; the interface shows the newer one */
+    retry_of?: string | null;
+  };
+  /* A chat's own settings, sealed like everything else, so a rename, pin,
+     archive or delete on one device shows on the others. Only the fields that
+     changed are sent; the latest event wins per field. */
+  'conversation.meta': ConversationMetaPatch;
   'turn.status': { status: TurnStatus; detail?: string };
   'turn.completed': { assistant_text: string; usage: TurnUsage };
   'turn.failed': TurnError;

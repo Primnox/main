@@ -13,6 +13,7 @@
 
 import {
   AnyEvent,
+  ConversationMetaPatch,
   RuntimeEvent,
   TurnError,
   TurnStatus,
@@ -58,6 +59,8 @@ export interface TurnState {
   seqInConversation: number;
   status: TurnStatus;
   userText: string | null;
+  /** the turn this one asks again, if it is a retry */
+  retryOf: string | null;
   assistantText: string; // append-only accumulation of `token` (CRS §3.6.1)
   error: TurnError | null;
   usage: TurnUsage | null;
@@ -77,6 +80,11 @@ export interface ConversationState {
   id: string;
   turns: Record<string, TurnState>;
   turnOrder: string[];
+  /** folded from conversation.meta, newest value per field */
+  meta: ConversationMetaPatch & { pinnedAt?: number | null; archivedAt?: number | null };
+  /** epoch ms of its first event, and of its latest */
+  createdAt: number;
+  updatedAt: number;
 }
 
 export interface RuntimeState {
@@ -97,7 +105,7 @@ export function initialState(cursor = 0): RuntimeState {
 function ensureConversation(state: RuntimeState, id: string): ConversationState {
   let c = state.conversations[id];
   if (!c) {
-    c = { id, turns: {}, turnOrder: [] };
+    c = { id, turns: {}, turnOrder: [], meta: {}, createdAt: 0, updatedAt: 0 };
     state.conversations[id] = c;
   }
   return c;
@@ -112,6 +120,7 @@ function ensureTurn(conv: ConversationState, id: string, seqInConversation = 0):
       seqInConversation,
       status: 'queued',
       userText: null,
+      retryOf: null,
       assistantText: '',
       error: null,
       usage: null,
@@ -135,13 +144,34 @@ function apply(state: RuntimeState, ev: AnyEvent): void {
     return;
   }
   const conv = ensureConversation(state, ev.conversation_id);
+  if (!conv.createdAt) conv.createdAt = ev.ts;
+  // A rename isn't activity: only turns move a chat up the list.
+  if (ev.kind !== 'conversation.meta') conv.updatedAt = Math.max(conv.updatedAt, ev.ts);
   const e = ev as RuntimeEvent;
 
   switch (e.kind) {
+    case 'conversation.meta': {
+      const p = e.payload;
+      const m = conv.meta;
+      if (typeof p.title === 'string') m.title = p.title;
+      if (typeof p.pinned === 'boolean') {
+        m.pinned = p.pinned;
+        m.pinnedAt = p.pinned ? ev.ts : null;
+      }
+      if (typeof p.archived === 'boolean') {
+        m.archived = p.archived;
+        m.archivedAt = p.archived ? ev.ts : null;
+      }
+      if (typeof p.deleted === 'boolean') m.deleted = p.deleted;
+      if (typeof p.memory_off === 'boolean') m.memory_off = p.memory_off;
+      if (p.folder_id !== undefined) m.folder_id = p.folder_id;
+      break;
+    }
     case 'turn.created': {
       const p = e.payload;
       const t = ensureTurn(conv, ev.turn_id ?? p.turn.id, p.turn.seq_in_conversation ?? 0);
       t.userText = p.user_text;
+      t.retryOf = p.retry_of ?? null;
       t.status = 'queued';
       if (!t.createdAt) t.createdAt = ev.ts;
       break;

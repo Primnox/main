@@ -41,6 +41,7 @@ const MUST_SEAL: ReadonlySet<string> = new Set([
   'workspace.created',
   'workspace.updated',
   'asset.ready',
+  'conversation.meta',
 ]);
 
 export async function sealEventPayload(

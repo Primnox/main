@@ -176,6 +176,85 @@ describe('PrimnoxClient', () => {
     expect(transport.rows.some((r) => r.kind === 'model.egress')).toBe(true);
   });
 
+  /* Regression: only the replay cursor was saved, not the chats. A reload
+     replayed the events after the cursor into an empty store, so every earlier
+     chat vanished from the list. */
+  it('a reload brings back the chats from before it', async () => {
+    mockVaultServer();
+    const a = make();
+    await a.client.init();
+    await a.auth.signInWithPassword('a@b.co', 'pw');
+    await a.client.refreshVault();
+    await a.client.createVault('pp');
+    await a.client.saveProfile({ name: 'OR', provider: 'openrouter', model: 'm', apiKey: 'sk-or-1' });
+    await a.client.activateProfile(a.client.listProfiles()[0]!.id);
+    expect(await a.client.send('conv_1', 'before the reload')).toMatchObject({ ok: true });
+
+    // Same browser storage and the same server; a fresh page.
+    const realtime = new MockRealtimeSource();
+    a.transport.pipeTo(realtime);
+    const b = new PrimnoxClient({
+      config: { renderApiBase: 'https://render.test', githubAppSlug: 'primnox-data', systemPrompt: 'sys' },
+      auth: a.auth,
+      transport: a.transport,
+      realtime,
+      store: a.store,
+    });
+    await b.init();
+    await b.refreshVault();
+    await b.unlock('pp');
+    const [t] = turnsOf(b.runtime.getState(), 'conv_1');
+    expect(t?.userText).toBe('before the reload');
+    expect(t?.assistantText).toBe('Hello');
+  });
+
+  it('a rename, pin and delete reach another device, sealed', async () => {
+    mockVaultServer();
+    const a = make();
+    await a.client.init();
+    await a.auth.signInWithPassword('a@b.co', 'pw');
+    await a.client.refreshVault();
+    await a.client.createVault('pp');
+    await a.client.setConversationMeta('conv_1', { title: 'Trip plans', pinned: true });
+    await a.client.setConversationMeta('conv_2', { title: 'Old', deleted: true });
+
+    const row = a.transport.rows.find((r) => r.kind === 'conversation.meta')!;
+    expect(JSON.stringify(row.payload_ct)).not.toContain('Trip plans');
+
+    const realtime = new MockRealtimeSource();
+    a.transport.pipeTo(realtime);
+    const b = new PrimnoxClient({
+      config: { renderApiBase: 'https://render.test', githubAppSlug: 'primnox-data', systemPrompt: 'sys' },
+      auth: a.auth,
+      transport: a.transport,
+      realtime,
+      store: a.store,
+    });
+    await b.init();
+    await b.refreshVault();
+    await b.unlock('pp');
+    const convs = b.runtime.getState().conversations;
+    expect(convs['conv_1']!.meta).toMatchObject({ title: 'Trip plans', pinned: true });
+    expect(convs['conv_2']!.meta.deleted).toBe(true);
+  });
+
+  it('a turn keeps the id it was given and the turn it retries', async () => {
+    mockVaultServer();
+    const { client, auth } = make();
+    await client.init();
+    await auth.signInWithPassword('a@b.co', 'pw');
+    await client.refreshVault();
+    await client.createVault('pp');
+    await client.saveProfile({ name: 'OR', provider: 'openrouter', model: 'm', apiKey: 'sk-or-1' });
+    await client.send('conv_1', 'first', { turnId: 'turn_00000000-aaaa' });
+    await client.send('conv_1', 'first again', { turnId: 'turn_00000000-bbbb', retryOf: 'turn_00000000-aaaa' });
+    const turns = turnsOf(client.runtime.getState(), 'conv_1');
+    expect(turns.map((t) => [t.id, t.retryOf])).toEqual([
+      ['turn_00000000-aaaa', null],
+      ['turn_00000000-bbbb', 'turn_00000000-aaaa'],
+    ]);
+  });
+
   it('the provider key survives a lock / unlock cycle', async () => {
     mockVaultServer();
     const { client, auth } = make();
