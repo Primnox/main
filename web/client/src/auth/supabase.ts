@@ -59,7 +59,10 @@ export class SupabaseAuthClient implements AuthClient {
   }
 
   async signUpWithPassword(email: string, password: string): Promise<Session> {
-    const { data, error } = await this.sb.auth.signUp({ email, password });
+    // The confirmation link comes back to the page that asked, not to the
+    // project's Site URL (which was localhost and sent people nowhere).
+    const emailRedirectTo = typeof window !== 'undefined' ? window.location.origin : undefined;
+    const { data, error } = await this.sb.auth.signUp({ email, password, options: { emailRedirectTo } });
     if (error) throw new Error(error.message);
     const session = toSession(data.session);
     if (!session) throw new Error('Account created. Check your email to confirm, then sign in.');

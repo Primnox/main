@@ -191,7 +191,7 @@ function SignIn({ client, onDone }: { client: Session; onDone: (isNew: boolean) 
       if (mode === 'signup' && /check your email/i.test(m)) {
         setMode('signin');
         setPassword('');
-        cutTo('email', () => setSub({ kind: 'note', text: `We sent a link to ${email.trim()}. Open it, then sign in here.` }));
+        cutTo('email', () => setSub({ kind: 'note', text: `Check ${email.trim()}. The link in that email signs you in.` }));
         return;
       }
       setPassword('');

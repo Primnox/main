@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:0;background:#000000;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#000000;">
+      <tr>
+        <td align="center" style="padding:56px 24px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
+            <tr>
+              <td style="padding:0 0 56px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:6px;color:#7d7a73;text-transform:uppercase;">
+                Primnox
+              </td>
+            </tr>
+            <tr>
+              <td style="font-family:'Instrument Serif',Georgia,'Times New Roman',serif;font-size:52px;line-height:1.05;color:#f1ede4;padding:0 0 24px;">
+                A new <em>secret</em>.
+              </td>
+            </tr>
+            <tr>
+              <td style="font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.6;color:#b9b5ac;padding:0 0 40px;">
+                Someone asked to reset the password for your Primnox account. The link below lets you choose a new one.
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0 0 48px;">
+                <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:16px 30px;border:1px solid #f1ede4;color:#f1ede4;text-decoration:none;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:4px;text-transform:uppercase;">
+                  Choose a new password
+                </a>
+              </td>
+            </tr>
+            <tr>
+              <td style="border-top:1px solid #2a2926;padding:24px 0 0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6e6b65;">
+                Sent to {{ .Email }}. If you didn&rsquo;t ask for this, ignore it: your password stays as it is.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
