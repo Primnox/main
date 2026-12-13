@@ -284,17 +284,21 @@
       //   "sender_name": "Admin"
       // },
 
-      // Primnox's own emails, in the sign-in's film style.
-      "template": {
-        "confirmation": {
-          "subject": "Confirm your Primnox account",
-          "content_path": "./supabase/templates/confirmation.html"
-        },
-        "recovery": {
-          "subject": "Reset your Primnox password",
-          "content_path": "./supabase/templates/recovery.html"
-        }
-      },
+      // Primnox's own emails, in the sign-in's film style. Supabase refuses
+      // template changes on the free plan with its built-in mail sender
+      // (entitlement_required, 2026-12-13): turn these on together with an
+      // "smtp" block below (e.g. Resend with a domain), which also makes the
+      // sender "Primnox" instead of Supabase's address.
+      // "template": {
+      //   "confirmation": {
+      //     "subject": "Confirm your Primnox account",
+      //     "content_path": "./supabase/templates/confirmation.html"
+      //   },
+      //   "recovery": {
+      //     "subject": "Reset your Primnox password",
+      //     "content_path": "./supabase/templates/recovery.html"
+      //   }
+      // },
 
       // Uncomment to customize notification email template
       // "notification": {
