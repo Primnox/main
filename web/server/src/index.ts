@@ -10,6 +10,7 @@ import { config } from './config.js';
 import { registerRoutes } from './routes.js';
 import { pool } from './db.js';
 import { startWatchdog } from './watchdog.js';
+import { startLimitWatcher } from './tester-limits-db.js';
 import { SyncQueue, type PendingRow, type VaultRow } from './sync.js';
 import { githubClientFor } from './github-connection.js';
 
@@ -78,9 +79,11 @@ app.setErrorHandler((err: FastifyError, req, reply) => {
 async function main() {
   await pool.query('SELECT 1'); // fail fast if the DB is unreachable
   const watchdog = startWatchdog(config.originGraceSeconds);
+  const limits = startLimitWatcher(config.testerUsageCheckMs, (msg, e) => app.log.warn({ err: e }, `[limits] ${msg}`));
 
   const shutdown = async () => {
     watchdog.stop();
+    limits.stop();
     await app.close();
     await pool.end();
     process.exit(0);

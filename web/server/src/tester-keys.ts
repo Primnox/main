@@ -17,6 +17,10 @@ const DAY_MS = 86_400_000;
 export interface OpenRouterKeys {
   create(name: string, limitUsd: number): Promise<{ key: string; hash: string }>;
   disable(hash: string): Promise<void>;
+  /** The key's lifetime spend, and what counts against its monthly limit (tester-limits.ts). */
+  usage(hash: string): Promise<{ usd: number; monthUsd: number | null }>;
+  /** Pause or resume a key without retiring it. */
+  setDisabled(hash: string, disabled: boolean): Promise<void>;
 }
 
 export function openRouterKeys(managementKey: string, fetchImpl: typeof fetch = fetch): OpenRouterKeys {
@@ -24,7 +28,7 @@ export function openRouterKeys(managementKey: string, fetchImpl: typeof fetch = 
     const res = await fetchImpl(url, {
       method,
       headers: { authorization: `Bearer ${managementKey}`, 'content-type': 'application/json' },
-      body: JSON.stringify(body),
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
     if (!res.ok) throw new Error(`OpenRouter keys API ${method} returned ${res.status}`);
     return res.json();
@@ -42,6 +46,23 @@ export function openRouterKeys(managementKey: string, fetchImpl: typeof fetch = 
     },
     async disable(hash) {
       await call(`${OPENROUTER_KEYS}/${encodeURIComponent(hash)}`, 'PATCH', { disabled: true });
+    },
+    async usage(hash) {
+      const out = (await call(`${OPENROUTER_KEYS}/${encodeURIComponent(hash)}`, 'GET', undefined)) as {
+        data?: { usage?: unknown; limit?: unknown; limit_remaining?: unknown };
+      };
+      const usd = Number(out.data?.usage);
+      if (!Number.isFinite(usd)) throw new Error('OpenRouter keys API returned no usage');
+      const limit = Number(out.data?.limit);
+      const left = Number(out.data?.limit_remaining);
+      const monthUsd =
+        out.data?.limit != null && out.data?.limit_remaining != null && Number.isFinite(limit) && Number.isFinite(left)
+          ? Math.max(0, limit - left)
+          : null;
+      return { usd, monthUsd };
+    },
+    async setDisabled(hash, disabled) {
+      await call(`${OPENROUTER_KEYS}/${encodeURIComponent(hash)}`, 'PATCH', { disabled });
     },
   };
 }
@@ -66,6 +87,8 @@ export interface TesterKeyDeps {
   /** Throws if the person already has an active key (a unique index). */
   saveKey(row: { userId: string; keyHash: string; limitUsd: number }): Promise<void>;
   markDisabled(id: string): Promise<void>;
+  /** Paused for a spent 5-hour or weekly window (tester-limits.ts): no new key until it frees up. */
+  isPaused?(userId: string): Promise<boolean>;
   openrouter: OpenRouterKeys;
 }
 
@@ -76,7 +99,10 @@ export interface Who {
 
 export type IssueResult =
   | { ok: true; key: string; limitUsd: number }
-  | { ok: false; code: 'not_configured' | 'not_a_tester' | 'already_issued' | 'too_many_replacements' | 'openrouter_failed' };
+  | {
+      ok: false;
+      code: 'not_configured' | 'not_a_tester' | 'already_issued' | 'too_many_replacements' | 'limit_reached' | 'openrouter_failed';
+    };
 
 const eligible = async (deps: TesterKeyDeps, who: Who): Promise<boolean> =>
   !!who.email && (await deps.isTester(who.email.trim().toLowerCase()));
@@ -96,6 +122,8 @@ export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { repl
 
   const active = await deps.activeKey(who.userId);
   if (active && !opts.replace) return { ok: false, code: 'already_issued' };
+  // A replacement would otherwise be a way round a spent window.
+  if (active && (await deps.isPaused?.(who.userId))) return { ok: false, code: 'limit_reached' };
 
   // Every fresh key starts a fresh monthly cap, so replacements are rationed.
   const since = new Date(deps.now().getTime() - REPLACEMENT_WINDOW_DAYS * DAY_MS);

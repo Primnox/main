@@ -27,6 +27,7 @@ const MESSAGES: Record<string, string> = {
   not_a_tester: 'This account is not on the beta tester list.',
   already_issued: 'You already have a beta key. Look for it in your saved models, or get a new one.',
   too_many_replacements: 'You have replaced your beta key too often this month. Ask the Primnox team for help.',
+  limit_reached: 'Your beta credit is paused until its limit frees up, so a new key wouldn’t help yet.',
   openrouter_failed: 'OpenRouter did not answer. Try again in a minute.',
 };
 
@@ -68,4 +69,68 @@ export async function claimTesterKey(deps: TesterCreditDeps, opts: { replace: bo
     apiKey: body.key,
     note: `Paid by Primnox, up to $${limit} a month.`,
   };
+}
+
+/** A tester's spend in each window (server: GET /model-key/usage). Times are ms since epoch. */
+export interface TesterUsage {
+  fiveHour: { usedUsd: number; limitUsd: number };
+  week: { usedUsd: number; limitUsd: number };
+  month: { usedUsd: number | null; limitUsd: number; resetsAt: number };
+  pausedUntil: number | null;
+  pausedWindow: 'five_hour' | 'week' | null;
+}
+
+export async function fetchTesterUsage(deps: TesterCreditDeps): Promise<TesterUsage | null> {
+  if (!deps.base) return null;
+  const f = deps.fetchImpl ?? fetch;
+  try {
+    const res = await f(`${deps.base}/model-key/usage`, {
+      headers: { authorization: `Bearer ${await deps.accessToken()}` },
+    });
+    if (!res.ok) return null;
+    const b = (await res.json()) as {
+      five_hour: { used_usd: number; limit_usd: number };
+      week: { used_usd: number; limit_usd: number };
+      month: { used_usd: number | null; limit_usd: number; resets_at: number };
+      paused_until: number | null;
+      paused_window: 'five_hour' | 'week' | null;
+    };
+    return {
+      fiveHour: { usedUsd: b.five_hour.used_usd, limitUsd: b.five_hour.limit_usd },
+      week: { usedUsd: b.week.used_usd, limitUsd: b.week.limit_usd },
+      month: { usedUsd: b.month.used_usd, limitUsd: b.month.limit_usd, resetsAt: b.month.resets_at },
+      pausedUntil: b.paused_until,
+      pausedWindow: b.paused_window,
+    };
+  } catch {
+    // Offline or no server: no figures to show.
+    return null;
+  }
+}
+
+/** "$0.15", "$1". */
+export const usd = (n: number): string => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`);
+
+/** "4:20 PM" later today, "Tue 4:20 PM" within the week, else "January 1". */
+export function whenFree(t: number, now: number, locale?: string): string {
+  const d = new Date(t);
+  const time = d.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+  if (new Date(now).toDateString() === d.toDateString()) return time;
+  if (t - now < 6 * 86_400_000) return `${d.toLocaleDateString(locale, { weekday: 'short' })} ${time}`;
+  return d.toLocaleDateString(locale, { month: 'long', day: 'numeric' });
+}
+
+/** Why a beta-credit reply was refused, as a sentence; null when no limit explains it. */
+export function limitMessage(u: TesterUsage, now: number, locale?: string): string | null {
+  if (u.pausedUntil !== null && u.pausedWindow === 'five_hour') {
+    return `You’ve used this 5-hour window’s beta credit (${usd(u.fiveHour.limitUsd)}). It frees up at ${whenFree(u.pausedUntil, now, locale)}.`;
+  }
+  if (u.pausedUntil !== null && u.pausedWindow === 'week') {
+    return `You’ve used this week’s beta credit (${usd(u.week.limitUsd)}). It frees up ${whenFree(u.pausedUntil, now, locale)}.`;
+  }
+  if (u.month.usedUsd !== null && u.month.usedUsd >= u.month.limitUsd - 0.001) {
+    const on = new Date(u.month.resetsAt).toLocaleDateString(locale, { month: 'long', day: 'numeric', timeZone: 'UTC' });
+    return `You’ve used this month’s ${usd(u.month.limitUsd)} of beta credit. It resets on ${on}.`;
+  }
+  return null;
 }

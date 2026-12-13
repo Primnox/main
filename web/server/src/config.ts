@@ -39,4 +39,8 @@ export const config = {
   openrouterManagementKey: process.env.OPENROUTER_MANAGEMENT_KEY ?? '',
   testerMonthlyLimitUsd: num('TESTER_MONTHLY_LIMIT_USD', 1),
   testerKeyReissuesPer30d: num('TESTER_KEY_REISSUES_PER_30D', 2),
+  // Rolling windows on top of the monthly cap (tester-limits.ts). 0 turns one off.
+  testerFiveHourLimitUsd: num('TESTER_5H_LIMIT_USD', 0.15),
+  testerWeekLimitUsd: num('TESTER_WEEK_LIMIT_USD', 0.4),
+  testerUsageCheckMs: num('TESTER_USAGE_CHECK_MS', 120_000),
 } as const;

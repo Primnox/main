@@ -14,6 +14,7 @@
 import { ModelRouter, type ChatMessage } from '../../../web/client/src/model';
 import { EventBus, FakeSocket } from './bus';
 import { toModelProfile } from './profiles';
+import { TESTER_PROFILE_NAME, limitMessage, type TesterUsage } from '../../../web/client/src/model/testerCredit';
 export { toModelProfile };
 import { WebStore, type ChatStore, type ConversationRow, type KV, type ProfileRow, type RemoteChange, type TurnRow } from './store';
 
@@ -47,6 +48,8 @@ export type BackendOptions = {
   flushMs?: number;
   /** After sign-out; the page reloads to the sign-in screen. */
   onSignedOut?: () => void;
+  /** A tester's beta-credit spend per window (server: GET /model-key/usage); null when they have none. */
+  testerUsage?: () => Promise<TesterUsage | null>;
 };
 
 export class WebBackend {
@@ -60,8 +63,10 @@ export class WebBackend {
   private account: BackendOptions['account'];
   private encryption: BackendOptions['encryption'];
   private onSignedOut: (() => void) | undefined;
+  private testerUsage: BackendOptions['testerUsage'];
 
   constructor(opts: BackendOptions) {
+    this.testerUsage = opts.testerUsage;
     this.account = opts.account;
     this.encryption = opts.encryption;
     this.onSignedOut = opts.onSignedOut;
@@ -178,6 +183,12 @@ export class WebBackend {
       } catch {
         throw new HttpError(503, 'Your passphrase couldn\u2019t be saved. Check your connection, then try again. Nothing changed.');
       }
+    });
+    // Settings › Account: what a tester's beta credit has left in each window.
+    this.on('GET', '/web/beta-credit', async () => {
+      const u = this.testerUsage ? await this.testerUsage() : null;
+      if (!u) throw new HttpError(404, 'This account has no beta credit.');
+      return u;
     });
     this.on('POST', '/account/signout', async () => {
       await this.account?.signOut();
@@ -544,7 +555,16 @@ export class WebBackend {
           if (ev.code === 'cancelled_by_user' || ac.signal.aborted) break;
           flush();
           turn.assistant_message = text ? { text, partial: true, blocks: [], created_at: Date.now() } : null;
-          await fail(ev.code, friendlyModelError(ev.code, ev.message), ev.retryable);
+          // A paused or spent beta key looks like a refused key to OpenRouter's caller:
+          // say which limit it was and when it frees up, not "check your key".
+          const limit =
+            profile.name === TESTER_PROFILE_NAME && (ev.code === 'provider_auth' || ev.code === 'provider_quota')
+              ? await this.testerUsage?.()
+                  .then((u) => (u ? limitMessage(u, Date.now()) : null))
+                  .catch(() => null)
+              : null;
+          if (limit) await fail('usage_limit', limit, false);
+          else await fail(ev.code, friendlyModelError(ev.code, ev.message), ev.retryable);
           return;
         }
       }

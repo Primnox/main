@@ -75,6 +75,40 @@ describe('the in-page web backend', () => {
     ]);
   });
 
+  it('a refused reply on the beta credit names the spent limit and when it frees up', async () => {
+    const router = fakeRouter([{ type: 'error', code: 'provider_auth', message: '401', retryable: false } as StreamEvent]);
+    const usage = {
+      fiveHour: { usedUsd: 0.16, limitUsd: 0.15 },
+      week: { usedUsd: 0.16, limitUsd: 0.4 },
+      month: { usedUsd: 0.16, limitUsd: 1, resetsAt: Date.UTC(2027, 0, 1) },
+      pausedUntil: Date.now() + 3_600_000,
+      pausedWindow: 'five_hour' as const,
+    };
+    const b = new WebBackend({ kv: memoryKV(), router: router as never, flushMs: 1, testerUsage: async () => usage });
+    await call(b, 'POST', '/models', { ...KEYED, name: 'Primnox beta credit' });
+    const { json: conv } = await call(b, 'POST', '/conversations', { title: 'New Chat' });
+    const cid = (conv as { id: string }).id;
+    await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'hi' });
+    const h = await settle(b, cid);
+    expect(h.turns[0].status).toBe('failed');
+    expect(h.turns[0].error).toMatchObject({ code: 'usage_limit', retryable: false });
+    expect(h.turns[0].error.message).toMatch(/^You’ve used this 5-hour window’s beta credit \(\$0\.15\)\. It frees up at /);
+    // Settings › Account reads the same figures.
+    expect((await call(b, 'GET', '/web/beta-credit')).json).toEqual(usage);
+  });
+
+  it('a refused reply on someone’s own key still says to check the key', async () => {
+    const router = fakeRouter([{ type: 'error', code: 'provider_auth', message: '401', retryable: false } as StreamEvent]);
+    const b = new WebBackend({ kv: memoryKV(), router: router as never, flushMs: 1, testerUsage: async () => null });
+    await call(b, 'POST', '/models', KEYED);
+    const { json: conv } = await call(b, 'POST', '/conversations', { title: 'New Chat' });
+    const cid = (conv as { id: string }).id;
+    await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'hi' });
+    const h = await settle(b, cid);
+    expect(h.turns[0].error.message).toMatch(/turned down the API key/);
+    expect((await call(b, 'GET', '/web/beta-credit')).status).toBe(404);
+  });
+
   it('fails a turn with a sentence when no model is set up', async () => {
     const b = new WebBackend({ kv: memoryKV(), router: fakeRouter([]) as never });
     const cid = ((await call(b, 'POST', '/conversations', {})).json as { id: string }).id;

@@ -4,6 +4,15 @@
 
 Primnox Web:
 
+- **Beta credit has 5-hour and weekly limits** on top of the monthly one
+  ($0.15 per 5 hours, $0.40 per 7 days, rolling; $1 a month). The server reads
+  each tester key's running total from OpenRouter (a number, never a message)
+  every 2 minutes and after each chat sync, pauses the key while a window is
+  spent and resumes it once that spend ages out (`web/server/src/tester-limits.ts`,
+  migration 0006). Windows are per person, so a replacement key doesn't reset
+  them, and no replacement is issued while paused. A refused reply says which
+  limit and when it frees up; Settings › Account shows three usage bars.
+  Enforcement lags by up to one check, so a tester can go a few cents over.
 - **The desktop interface runs as Primnox Web** (`npm run dev:web` / `build:web`
   in `frontend/`). Its backend runs in the page (`frontend/src/web/`), answering
   the same routes the desktop backend does, so every interface change reaches

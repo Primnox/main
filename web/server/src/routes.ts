@@ -15,6 +15,7 @@ import type { SyncQueue } from './sync.js';
 import { bootstrapUserRepo, resolveInstallation } from './github-connection.js';
 import { config } from './config.js';
 import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps } from './tester-keys.js';
+import { isPaused, nudge, usageFor } from './tester-limits-db.js';
 
 export interface RouteDeps {
   sync: SyncQueue;
@@ -72,6 +73,7 @@ const TESTER_KEY_STATUS: Record<string, number> = {
   not_a_tester: 403,
   already_issued: 409,
   too_many_replacements: 429,
+  limit_reached: 429,
   openrouter_failed: 502,
 };
 
@@ -113,6 +115,7 @@ function testerKeyDeps(): TesterKeyDeps {
     markDisabled: async (id) => {
       await pool.query(`UPDATE tester_model_keys SET disabled_at = now() WHERE id = $1`, [id]);
     },
+    isPaused,
     openrouter: openRouterKeys(config.openrouterManagementKey),
   };
 }
@@ -322,6 +325,8 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
       }
       const userId = req.principal!.userId;
       const { head } = await tx((c) => putRecords(c, userId, batch));
+      // A turn just ended, so a tester's spend just moved: check their windows soon.
+      nudge(userId);
       return reply.send({ head });
     });
     r.get<{ Querystring: { after?: string } }>('/sync', async (req, reply) => {
@@ -411,6 +416,20 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     r.get('/model-key', async (req) => {
       const st = await testerKeyStatus(testerKeyDeps(), req.principal!);
       return { eligible: st.eligible, issued: st.issued, limit_usd: st.limitUsd };
+    });
+
+    // What a tester has spent in each window, and whether their key is paused.
+    r.get('/model-key/usage', async (req, reply) => {
+      const u = await usageFor(req.principal!.userId, 30_000);
+      if (!u) return reply.code(404).send({ error: 'no_key' });
+      reply.header('cache-control', 'no-store');
+      return {
+        five_hour: { used_usd: u.fiveHour.usedUsd, limit_usd: u.fiveHour.limitUsd },
+        week: { used_usd: u.week.usedUsd, limit_usd: u.week.limitUsd },
+        month: { used_usd: u.month.usedUsd, limit_usd: u.month.limitUsd, resets_at: u.month.resetsAt },
+        paused_until: u.pausedUntil,
+        paused_window: u.pausedWindow,
+      };
     });
 
     // Give a listed tester their own capped OpenRouter key, returned once.

@@ -1,0 +1,153 @@
+/* tester-limits.ts against Postgres (migration 0006), plus the two ways a
+   check runs: a sweep every couple of minutes, and one shortly after a person
+   syncs a chat (a turn just ended, so their spend just moved). */
+
+import { pool } from './db.js';
+import { config } from './config.js';
+import { openRouterKeys } from './tester-keys.js';
+import { checkAll, checkKey, evaluate, nextMonthStart, WEEK_MS, type LimitDeps, type LiveKey, type UsageStatus, type WindowName } from './tester-limits.js';
+
+const ms = (d: Date | null): number | null => (d ? d.getTime() : null);
+
+export function limitDeps(): LimitDeps {
+  return {
+    limits: { fiveHourUsd: config.testerFiveHourLimitUsd, weekUsd: config.testerWeekLimitUsd },
+    now: () => Date.now(),
+    activeKeys: async (userId) => {
+      const { rows } = await pool.query<{
+        id: string;
+        user_id: string;
+        key_hash: string;
+        limit_usd: string;
+        usage_usd: string;
+        month_usd: string | null;
+        checked_at: Date | null;
+        paused_until: Date | null;
+        paused_window: WindowName | null;
+      }>(
+        `SELECT id, user_id, key_hash, limit_usd, usage_usd, month_usd, checked_at, paused_until, paused_window
+           FROM tester_model_keys
+          WHERE disabled_at IS NULL AND ($1::uuid IS NULL OR user_id = $1)`,
+        [userId ?? null],
+      );
+      return rows.map(
+        (r): LiveKey => ({
+          id: r.id,
+          userId: r.user_id,
+          keyHash: r.key_hash,
+          monthLimitUsd: Number(r.limit_usd),
+          usageUsd: Number(r.usage_usd),
+          monthUsd: r.month_usd === null ? null : Number(r.month_usd),
+          checkedAt: ms(r.checked_at),
+          pausedUntil: ms(r.paused_until),
+          pausedWindow: r.paused_window,
+        }),
+      );
+    },
+    retiredUsd: async (userId) => {
+      const { rows } = await pool.query<{ s: string | null }>(
+        `SELECT sum(usage_usd) AS s FROM tester_model_keys WHERE user_id = $1 AND disabled_at IS NOT NULL`,
+        [userId],
+      );
+      return Number(rows[0]?.s ?? 0);
+    },
+    samples: async (userId, since) => {
+      const { rows } = await pool.query<{ at: Date; usage_usd: string }>(
+        `(SELECT at, usage_usd FROM tester_usage_samples WHERE user_id = $1 AND at < $2 ORDER BY at DESC LIMIT 1)
+         UNION ALL
+         (SELECT at, usage_usd FROM tester_usage_samples WHERE user_id = $1 AND at >= $2)
+         ORDER BY at ASC`,
+        [userId, new Date(since)],
+      );
+      return rows.map((r) => ({ at: r.at.getTime(), usd: Number(r.usage_usd) }));
+    },
+    addSample: async (userId, at, usd) => {
+      await pool.query(
+        `INSERT INTO tester_usage_samples (user_id, at, usage_usd) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`,
+        [userId, new Date(at), usd],
+      );
+    },
+    saveKey: async (id, v) => {
+      await pool.query(
+        `UPDATE tester_model_keys
+            SET usage_usd = $2, month_usd = $3, checked_at = $4, paused_until = $5, paused_window = $6
+          WHERE id = $1`,
+        [id, v.usageUsd, v.monthUsd, new Date(v.checkedAt), v.pausedUntil === null ? null : new Date(v.pausedUntil), v.pausedWindow],
+      );
+    },
+    openrouter: openRouterKeys(config.openrouterManagementKey),
+  };
+}
+
+export async function isPaused(userId: string): Promise<boolean> {
+  const { rows } = await pool.query(
+    `SELECT 1 FROM tester_model_keys WHERE user_id = $1 AND disabled_at IS NULL AND paused_until IS NOT NULL`,
+    [userId],
+  );
+  return rows.length > 0;
+}
+
+/** Older than 8 days: gone, except each person's latest such sample (the baseline). */
+async function prune(): Promise<void> {
+  await pool.query(
+    `DELETE FROM tester_usage_samples s
+      WHERE s.at < now() - interval '8 days'
+        AND s.at < (SELECT max(at) FROM tester_usage_samples x
+                     WHERE x.user_id = s.user_id AND x.at < now() - interval '8 days')`,
+  );
+}
+
+const lastCheck = new Map<string, number>();
+
+/** The person's current figures. Re-reads OpenRouter if the last check is older than `freshMs`. */
+export async function usageFor(userId: string, freshMs: number): Promise<UsageStatus | null> {
+  const deps = limitDeps();
+  const key = (await deps.activeKeys(userId))[0];
+  if (!key) return null;
+  if (key.checkedAt === null || Date.now() - key.checkedAt > freshMs) {
+    try {
+      lastCheck.set(userId, Date.now());
+      return await checkKey(deps, key);
+    } catch {
+      // OpenRouter didn't answer: the last figures are still worth showing.
+    }
+  }
+  const samples = await deps.samples(userId, Date.now() - WEEK_MS);
+  const ev = evaluate(samples, Date.now(), deps.limits);
+  return {
+    fiveHour: ev.fiveHour,
+    week: ev.week,
+    month: { usedUsd: key.monthUsd, limitUsd: key.monthLimitUsd, resetsAt: nextMonthStart(Date.now()) },
+    pausedUntil: key.pausedUntil,
+    pausedWindow: key.pausedWindow,
+  };
+}
+
+/** After a chat syncs: check this person soon, at most once a minute. */
+export function nudge(userId: string): void {
+  if (!config.openrouterManagementKey) return;
+  const last = lastCheck.get(userId) ?? 0;
+  if (Date.now() - last < 60_000) return;
+  lastCheck.set(userId, Date.now());
+  void (async () => {
+    const deps = limitDeps();
+    for (const key of await deps.activeKeys(userId)) await checkKey(deps, key);
+  })().catch(() => undefined);
+}
+
+export function startLimitWatcher(intervalMs: number, log: (msg: string, e?: unknown) => void): { stop(): void } {
+  if (!config.openrouterManagementKey) return { stop: () => undefined };
+  let running = false;
+  const timer = setInterval(() => {
+    if (running) return;
+    running = true;
+    void checkAll(limitDeps(), log)
+      .then(prune)
+      .catch((e) => log('usage sweep failed', e))
+      .finally(() => {
+        running = false;
+      });
+  }, intervalMs);
+  if (typeof timer.unref === 'function') timer.unref();
+  return { stop: () => clearInterval(timer) };
+}

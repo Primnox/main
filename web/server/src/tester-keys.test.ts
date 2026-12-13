@@ -35,6 +35,8 @@ function makeDeps(over: Partial<TesterKeyDeps> = {}) {
       disable: async (hash) => {
         disabled.push(hash);
       },
+      usage: async () => ({ usd: 0, monthUsd: 0 }),
+      setDisabled: async () => undefined,
     },
     ...over,
   };
@@ -42,6 +44,14 @@ function makeDeps(over: Partial<TesterKeyDeps> = {}) {
 }
 
 describe('giving a tester their own capped key', () => {
+  it('no replacement key while a 5-hour or weekly window is spent', async () => {
+    const { deps, created } = makeDeps({ isPaused: async () => true });
+    expect((await issueTesterKey(deps, me, { replace: false })).ok).toBe(true);
+    const out = await issueTesterKey(deps, me, { replace: true });
+    expect(out).toEqual({ ok: false, code: 'limit_reached' });
+    expect(created).toHaveLength(1);
+  });
+
   it('a listed tester gets a key capped at the monthly limit, and only its hash is kept', async () => {
     const { deps, rows, created } = makeDeps();
     const out = await issueTesterKey(deps, me, { replace: false });

@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest';
+import {
+  FIVE_HOURS_MS,
+  WEEK_MS,
+  checkKey,
+  evaluate,
+  freesAt,
+  nextMonthStart,
+  spentWithin,
+  type LimitDeps,
+  type LiveKey,
+  type Sample,
+} from './tester-limits.js';
+
+const H = 3_600_000;
+const T0 = Date.UTC(2026, 11, 13, 12, 0, 0);
+const LIMITS = { fiveHourUsd: 0.15, weekUsd: 0.4 };
+
+describe('spending windows', () => {
+  it('counts only what was spent inside the window', () => {
+    const s: Sample[] = [
+      { at: T0, usd: 0 },
+      { at: T0 + 1 * H, usd: 0.05 },
+      { at: T0 + 6 * H, usd: 0.1 },
+    ];
+    expect(spentWithin(s, T0 + 6 * H, FIVE_HOURS_MS)).toBeCloseTo(0.05);
+    expect(spentWithin(s, T0 + 6 * H, WEEK_MS)).toBeCloseTo(0.1);
+  });
+
+  it('is over at the limit and says when the oldest spend ages out', () => {
+    const s: Sample[] = [
+      { at: T0, usd: 0 },
+      { at: T0 + 1 * H, usd: 0.1 },
+      { at: T0 + 2 * H, usd: 0.16 },
+    ];
+    const ev = evaluate(s, T0 + 2 * H, LIMITS);
+    expect(ev.over).toBe('five_hour');
+    // Under 0.15 once the 0.10 step (at +1h) is out of the window: +6h.
+    expect(ev.until).toBe(T0 + 1 * H + FIVE_HOURS_MS);
+    expect(freesAt(s, FIVE_HOURS_MS, 0.15)).toBe(T0 + 1 * H + FIVE_HOURS_MS);
+  });
+
+  it('the weekly window wins when it keeps the key off longer', () => {
+    const s: Sample[] = [{ at: T0, usd: 0 }];
+    for (let d = 1; d <= 4; d++) s.push({ at: T0 + d * 24 * H, usd: d * 0.1 });
+    const ev = evaluate(s, T0 + 4 * 24 * H, LIMITS);
+    expect(ev.over).toBe('week');
+    expect(ev.until).toBe(T0 + 24 * H + WEEK_MS);
+  });
+
+  it('a limit of 0 switches that window off', () => {
+    const s: Sample[] = [
+      { at: T0, usd: 0 },
+      { at: T0 + H, usd: 5 },
+    ];
+    expect(evaluate(s, T0 + H, { fiveHourUsd: 0, weekUsd: 0 }).over).toBeNull();
+  });
+
+  it('the month resets on the first, UTC', () => {
+    expect(nextMonthStart(T0)).toBe(Date.UTC(2027, 0, 1));
+  });
+});
+
+function fake(opts: { usage: number[]; retired?: number }) {
+  let now = T0;
+  const samples: Sample[] = [];
+  const calls: Array<[string, boolean]> = [];
+  const key: LiveKey = {
+    id: 'k1',
+    userId: 'u1',
+    keyHash: 'h1',
+    pausedUntil: null,
+    pausedWindow: null,
+    usageUsd: 0,
+    monthUsd: 0,
+    monthLimitUsd: 1,
+    checkedAt: null,
+  };
+  const usage = [...opts.usage];
+  const deps: LimitDeps = {
+    limits: LIMITS,
+    now: () => now,
+    activeKeys: async () => [key],
+    retiredUsd: async () => opts.retired ?? 0,
+    samples: async (_u, since) => {
+      const before = samples.filter((s) => s.at < since);
+      return [...before.slice(-1), ...samples.filter((s) => s.at >= since)];
+    },
+    addSample: async (_u, at, usd) => {
+      samples.push({ at, usd });
+    },
+    saveKey: async (_id, v) => {
+      key.pausedUntil = v.pausedUntil;
+      key.pausedWindow = v.pausedWindow;
+      key.checkedAt = v.checkedAt;
+    },
+    openrouter: {
+      usage: async () => ({ usd: usage.length > 1 ? usage.shift()! : usage[0]!, monthUsd: 0 }),
+      setDisabled: async (h, d) => {
+        calls.push([h, d]);
+      },
+    },
+  };
+  return { deps, key, calls, samples, advance: (ms: number) => (now += ms) };
+}
+
+describe('checking a key', () => {
+  it('pauses a key once its 5-hour window is spent, once, then resumes it', async () => {
+    const f = fake({ usage: [0, 0.16, 0.16, 0.16] });
+    await checkKey(f.deps, f.key);
+    f.advance(H);
+    const st = await checkKey(f.deps, f.key);
+    expect(st.pausedWindow).toBe('five_hour');
+    expect(st.pausedUntil).toBe(T0 + H + FIVE_HOURS_MS);
+    f.advance(H);
+    await checkKey(f.deps, f.key); // still over: no second disable
+    expect(f.calls).toEqual([['h1', true]]);
+    f.advance(5 * H);
+    const later = await checkKey(f.deps, f.key);
+    expect(later.pausedUntil).toBeNull();
+    expect(f.calls).toEqual([
+      ['h1', true],
+      ['h1', false],
+    ]);
+  });
+
+  it('counts a replaced key’s spend: windows are per person', async () => {
+    // 0.10 on the retired key, 0.06 on the new one.
+    const f = fake({ usage: [0, 0.06], retired: 0.1 });
+    f.samples.push({ at: T0 - H, usd: 0 });
+    await checkKey(f.deps, f.key);
+    f.advance(H);
+    const st = await checkKey(f.deps, f.key);
+    expect(st.fiveHour.usedUsd).toBeCloseTo(0.16);
+    expect(st.pausedWindow).toBe('five_hour');
+  });
+
+  it('records a sample only when the total moved', async () => {
+    const f = fake({ usage: [0.02, 0.02, 0.03] });
+    await checkKey(f.deps, f.key);
+    f.advance(60_000);
+    await checkKey(f.deps, f.key);
+    f.advance(60_000);
+    await checkKey(f.deps, f.key);
+    expect(f.samples.map((s) => s.usd)).toEqual([0.02, 0.03]);
+  });
+});

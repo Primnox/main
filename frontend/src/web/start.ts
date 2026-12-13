@@ -11,6 +11,7 @@ import { createElement } from 'react';
 import { SessionStore } from '../../../web/client/src/auth/session';
 import { MockAuthClient, SupabaseAuthClient, supabase } from '../../../web/client/src/auth/supabase';
 import { config, isConfigured } from '../../../web/client/src/config';
+import { fetchTesterUsage } from '../../../web/client/src/model/testerCredit';
 import { AccountRoutes } from './account';
 import { WebBackend, install, type Handles } from './backend';
 import { Engine } from './engine/engine';
@@ -71,6 +72,7 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       account: { email: () => auth.getSnapshot().session?.email ?? null, signOut: () => session.signOut() },
       encryption: { mode: () => session.mode, setPassphrase: (p) => session.setPassphrase(p) },
       onSignedOut: () => window.location.reload(),
+      testerUsage: () => fetchTesterUsage({ base: mock ? '' : config.renderApiBase, accessToken: auth.accessToken }),
     });
     current = backend;
     await backend.handle('GET', new URL('https://backend.primnox.invalid/health'), undefined);
