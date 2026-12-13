@@ -36,7 +36,7 @@ const ALL_KINDS: { value: string; label: string; hint: string }[] = [
 /* Primnox Web reaches hosted providers only, straight from the browser, and has
    no Privacy Mirror (docs/ARCHITECTURE_WEB.md D7): its one kind says so. */
 const KINDS = IS_WEB
-  ? [{ value: 'cloud', label: 'Cloud provider', hint: 'A hosted API. Your browser calls it directly, so Primnox\u2019s servers never see your messages.' }]
+  ? [{ value: 'cloud', label: 'Cloud provider', hint: 'A hosted API. Your browser calls it directly; Primnox doesn\u2019t relay your messages.' }]
   : ALL_KINDS;
 
 const DEFAULT_URL: Record<string, string> = {

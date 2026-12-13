@@ -21,7 +21,6 @@ import {
 import { PrimnoxMark, SplashLoader } from '@primnox/ui';
 import type { Session } from './engine/session';
 import { AccountContext } from '../app/account/context';
-import { RecoveryWords } from '../app/account/RecoveryWords';
 import { SignInScreen } from '../app/account/SignInScreen';
 import type { Account } from '../lib/crs';
 import { SIGNED_OUT } from './account';
@@ -57,10 +56,6 @@ const useStyles = makeStyles({
   row: { display: 'flex', gap: tokens.spacingHorizontalM, alignItems: 'center', flexWrap: 'wrap' },
   center: { margin: 'auto' },
 });
-
-/** The beta's suggested passphrase (web/client/src/ui/VaultGate.tsx): testers
-    who kept it are let straight in. Only offered while beta escrow is on. */
-const BETA_PASSPHRASE = 'primnox-beta-vault';
 
 /** What went wrong opening or saving the vault, as something to act on. */
 export function vaultError(e: unknown): string {
@@ -129,6 +124,21 @@ export function WebGate({
     };
   }, [auth.status, userId, vaultFor, client]);
 
+  // No passphrase to ask for: set up a new account, or open one without one.
+  const [askPassphrase, setAskPassphrase] = useState(false);
+  useEffect(() => {
+    if (vaultFor !== userId || !userId) return;
+    let live = true;
+    if (vault.vault === 'no-vault') {
+      client.createStandard().catch((e) => live && setLoadError(vaultError(e)));
+    } else if (vault.vault === 'locked') {
+      void client.autoUnlock().then((ok) => live && !ok && setAskPassphrase(true));
+    }
+    return () => {
+      live = false;
+    };
+  }, [vaultFor, userId, vault.vault, client]);
+
   useEffect(() => {
     if (vault.vault !== 'unlocked' || vault.pendingRecovery || started.current) return;
     started.current = true;
@@ -160,12 +170,13 @@ export function WebGate({
     );
   }
   if (vaultFor !== userId) return <Splash label="Opening your account…" />;
-  if (vault.vault === 'unlocked' && !vault.pendingRecovery) return <Splash label="Loading your chats…" />;
-  return (
-    <Card>
-      {vault.vault === 'locked' ? <Unlock client={client} /> : <CreateVault client={client} />}
-    </Card>
-  );
+  if (vault.vault === 'locked' && askPassphrase)
+    return (
+      <Card>
+        <Unlock client={client} />
+      </Card>
+    );
+  return <Splash label="Loading your chats…" />;
 }
 
 function Header({ title, lead }: { title: string; lead: string }) {
@@ -181,98 +192,12 @@ function Header({ title, lead }: { title: string; lead: string }) {
   );
 }
 
-function CreateVault({ client }: { client: Session }) {
-  const styles = useStyles();
-  const escrow = client.betaEscrow;
-  const [pass, setPass] = useState(escrow ? BETA_PASSPHRASE : '');
-  const [again, setAgain] = useState(escrow ? BETA_PASSPHRASE : '');
-  const [words, setWords] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  if (words) {
-    return (
-      <div className={styles.form}>
-        <Header
-          title="Save your recovery phrase"
-          lead="If you forget your passphrase, these words are the only other way into your chats. Primnox can't reset either."
-        />
-        <RecoveryWords words={words} requireConfirm onDone={() => client.acknowledgeRecovery()} />
-      </div>
-    );
-  }
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (pass.length < 8) return setError('Use at least 8 characters.');
-    if (pass !== again) return setError('The two passphrases don’t match.');
-    setBusy(true);
-    setError(null);
-    try {
-      const { mnemonic } = await client.createVault(pass);
-      if (escrow) await client.betaEscrowPassphrase(pass);
-      setWords(mnemonic);
-    } catch (err) {
-      setError(vaultError(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <form className={styles.form} onSubmit={submit}>
-      <Header
-        title="Lock your chats with a passphrase"
-        lead="Your chats and API keys are encrypted in this browser before they're saved. Primnox's servers can't read them, and can't reset this passphrase."
-      />
-      {escrow && (
-        <MessageBar intent="warning">
-          <MessageBarBody>
-            Beta: a passphrase is filled in, and Primnox keeps a copy so a locked-out tester can get back in. Change it to
-            one only you know, and don't reuse one from elsewhere.
-          </MessageBarBody>
-        </MessageBar>
-      )}
-      <Field label="Passphrase" required>
-        <Input type="password" value={pass} autoComplete="new-password" onChange={(_, d) => setPass(d.value)} disabled={busy} />
-      </Field>
-      <Field label="Type it again" required>
-        <Input type="password" value={again} autoComplete="new-password" onChange={(_, d) => setAgain(d.value)} disabled={busy} />
-      </Field>
-      {error && (
-        <MessageBar intent="error">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
-      )}
-      <Button appearance="primary" size="large" type="submit" disabled={busy || !pass || !again}>
-        {busy ? 'Encrypting…' : 'Continue'}
-      </Button>
-      <Link as="button" inline onClick={() => void client.auth.signOut()}>
-        Sign out
-      </Link>
-    </form>
-  );
-}
-
 function Unlock({ client }: { client: Session }) {
   const styles = useStyles();
   const [mode, setMode] = useState<'passphrase' | 'words'>('passphrase');
   const [value, setValue] = useState('');
-  const [busy, setBusy] = useState(client.betaEscrow);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // A tester who kept the suggested beta passphrase goes straight in.
-  useEffect(() => {
-    if (!client.betaEscrow) return;
-    let live = true;
-    client
-      .unlock(BETA_PASSPHRASE)
-      .catch(() => undefined)
-      .finally(() => live && setBusy(false));
-    return () => {
-      live = false;
-    };
-  }, [client]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();

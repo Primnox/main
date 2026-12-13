@@ -12,6 +12,11 @@ Primnox Web:
   control, local models, OmniRoute, guides and the Privacy Mirror badge are left
   out of the web build. Sign-in, encryption and sync come next, then it replaces
   the old web interface.
+- **Your own passphrase is optional.** Primnox Web signs in straight to your
+  chats; they're still encrypted before they're saved. Settings, Privacy &
+  Security turns on a passphrase only you know (with 24 recovery words), after
+  which Primnox can't open them. Standard accounts keep their key in the
+  browser, so a reload needs no key derivation.
 - **Engine v2** (`frontend/src/web/engine`): one sealed, deflated row per chat
   and turn instead of an event per token batch; write-behind saving so the model
   answers first; an IndexedDB cache with incremental sync; lazy decryption

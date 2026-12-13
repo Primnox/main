@@ -1,4 +1,12 @@
-/* The signed-in person, before and after the vault opens: Supabase sign-in,
+/* Your own passphrase is optional. By default ("standard") the vault is
+ * created and opened with a built-in passphrase, so signing in is all it
+ * takes: chats are still sealed in the browser and stored as ciphertext, but
+ * Primnox could open them, as with most chat apps. Turning on your own
+ * passphrase (Settings, Privacy & Security) rewraps the same key under it and
+ * adds 24 recovery words; from then on Primnox can't open new or old chats
+ * unless it kept the old key (it doesn't, but it could have, so say so).
+ *
+ * The signed-in person, before and after the vault opens: Supabase sign-in,
  * the passphrase-wrapped data key, provider keys (sealed in the vault row),
  * and the beta's capped OpenRouter key. Gate.tsx drives it; once it's
  * unlocked, start.ts builds the Engine from its data key.
@@ -8,6 +16,7 @@
 import type { SessionStore } from '../../../../web/client/src/auth/session';
 import {
   addRecovery,
+  changePassphrase,
   createVault,
   fromUtf8,
   open,
@@ -27,6 +36,46 @@ import { rowFromProfile } from '../profiles';
 
 export type VaultState = 'no-vault' | 'locked' | 'unlocked';
 export type SessionSnapshot = { vault: VaultState; pendingRecovery: boolean };
+/** standard: Primnox's built-in passphrase; passphrase: the person's own. */
+export type EncryptionMode = 'standard' | 'passphrase';
+
+/** The built-in passphrase. The same one the beta suggested, so a tester who
+    kept it opens straight in. Not a secret: it only stands in for "no passphrase". */
+export const STANDARD_PASSPHRASE = 'primnox-beta-vault';
+/** Its key derivation can be cheap: the passphrase is public, and Argon2id at
+    full cost is a second of CPU on a weak laptop at every sign-in. */
+const STANDARD_COST = { alg: 'argon2id', m: 1024, t: 1, p: 1 } as const;
+
+/** The opened key, kept in this browser for standard accounts only, so a
+    reload needs no key derivation at all. Never for a personal passphrase. */
+const keyCache = {
+  db: null as Promise<IDBDatabase> | null,
+  open() {
+    if (typeof indexedDB === 'undefined') return null;
+    return (this.db ??= new Promise((resolve, reject) => {
+      const r = indexedDB.open('pnx-keys', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('k');
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    }));
+  },
+  async get(uid: string): Promise<CryptoKey | null> {
+    const db = await this.open()?.catch(() => null);
+    if (!db) return null;
+    return new Promise((resolve) => {
+      const r = db.transaction('k').objectStore('k').get(uid);
+      r.onsuccess = () => resolve((r.result as CryptoKey | undefined) ?? null);
+      r.onerror = () => resolve(null);
+    });
+  },
+  async set(uid: string, key: CryptoKey | null) {
+    const db = await this.open()?.catch(() => null);
+    if (!db) return;
+    const t = db.transaction('k', 'readwrite');
+    if (key) t.objectStore('k').put(key, uid);
+    else t.objectStore('k').delete(uid);
+  },
+};
 
 export interface VaultApi {
   get(): Promise<{ blob: VaultBlob | null; keysCt: Sealed | null }>;
@@ -66,6 +115,7 @@ export class Session {
   private keysCt: Sealed | null = null;
   private keys: KeysV3 = { v: 3, profiles: [], active: null };
   private snap: SessionSnapshot = { vault: 'no-vault', pendingRecovery: false };
+  private modeNow: EncryptionMode = 'standard';
   private subs = new Set<() => void>();
 
   constructor(
@@ -74,6 +124,9 @@ export class Session {
     private opts: { renderApiBase: string; betaEscrow: boolean },
   ) {}
 
+  get mode(): EncryptionMode {
+    return this.modeNow;
+  }
   get betaEscrow() {
     return this.opts.betaEscrow;
   }
@@ -106,7 +159,69 @@ export class Session {
     if (!this.dek) this.set({ vault: blob ? 'locked' : 'no-vault' });
   }
 
-  /** First run: nothing is kept until the server has the vault. */
+  /** First run, no passphrase: the account opens straight away. */
+  async createStandard(): Promise<void> {
+    const created = await createVault(STANDARD_PASSPHRASE, STANDARD_COST);
+    const keys: KeysV3 = { v: 3, profiles: [], active: null };
+    const keysCt = await sealKeys(created.dek, keys);
+    await this.vault.put(created.blob, keysCt);
+    this.blob = created.blob;
+    this.keysCt = keysCt;
+    this.keys = keys;
+    this.modeNow = 'standard';
+    await this.remember(created.dek);
+    this.dek = created.dek;
+    this.set({ vault: 'unlocked', pendingRecovery: false });
+  }
+
+  /** Open without asking: the key kept in this browser, or the built-in
+      passphrase. False when the person set their own. */
+  async autoUnlock(): Promise<boolean> {
+    if (!this.blob) return false;
+    const uid = this.userId;
+    const kept = uid ? await keyCache.get(uid) : null;
+    if (kept && this.keysCt) {
+      try {
+        await openKeys(kept, this.keysCt);
+        this.modeNow = 'standard';
+        await this.opened(kept);
+        return true;
+      } catch {
+        await keyCache.set(uid!, null); // stale: the passphrase changed elsewhere
+      }
+    }
+    try {
+      const dek = await unlockVault(STANDARD_PASSPHRASE, this.blob);
+      this.modeNow = 'standard';
+      await this.remember(dek);
+      await this.opened(dek);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private async remember(dek: CryptoKey) {
+    const uid = this.userId;
+    if (uid) await keyCache.set(uid, dek).catch(() => undefined);
+  }
+
+  /** Turn on a personal passphrase: same key, rewrapped, plus recovery words. */
+  async setPassphrase(passphrase: string): Promise<{ mnemonic: string }> {
+    if (!this.blob || !this.dek) throw new Error('vault is locked');
+    if (this.modeNow !== 'standard') throw new Error('a passphrase is already set');
+    const rewrapped = await changePassphrase(STANDARD_PASSPHRASE, passphrase, this.blob);
+    const withWords = await addRecovery(passphrase, rewrapped);
+    await this.vault.put(withWords.blob, this.keysCt);
+    this.blob = withWords.blob;
+    this.modeNow = 'passphrase';
+    const uid = this.userId;
+    if (uid) await keyCache.set(uid, null);
+    await this.betaEscrowPassphrase(passphrase);
+    return { mnemonic: withWords.mnemonic };
+  }
+
+  /** First run with a personal passphrase from the start (kept for tests and API use). */
   async createVault(passphrase: string): Promise<{ mnemonic: string }> {
     const created = await createVault(passphrase);
     const withWords = await addRecovery(passphrase, created.blob);
@@ -117,6 +232,7 @@ export class Session {
     this.keysCt = keysCt;
     this.keys = keys;
     this.dek = created.dek;
+    this.modeNow = 'passphrase';
     this.set({ vault: 'unlocked', pendingRecovery: true });
     return { mnemonic: withWords.mnemonic };
   }
@@ -127,12 +243,16 @@ export class Session {
 
   async unlock(passphrase: string) {
     if (!this.blob) throw new Error('no vault to unlock');
-    await this.opened(await unlockVault(passphrase, this.blob));
+    const dek = await unlockVault(passphrase, this.blob);
+    this.modeNow = 'passphrase';
+    await this.opened(dek);
   }
 
   async unlockWithMnemonic(words: string) {
     if (!this.blob) throw new Error('no vault to unlock');
-    await this.opened(await unlockWithMnemonic(words, this.blob));
+    const dek = await unlockWithMnemonic(words, this.blob);
+    this.modeNow = 'passphrase';
+    await this.opened(dek);
   }
 
   private async opened(dek: CryptoKey) {
@@ -188,6 +308,8 @@ export class Session {
   }
 
   async signOut() {
+    const uid = this.userId;
+    if (uid) await keyCache.set(uid, null).catch(() => undefined);
     this.lock();
     await this.auth.signOut();
   }

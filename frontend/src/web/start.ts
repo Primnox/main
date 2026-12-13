@@ -69,6 +69,7 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
     const backend = new WebBackend({
       store: engine,
       account: { email: () => auth.getSnapshot().session?.email ?? null, signOut: () => session.signOut() },
+      encryption: { mode: () => session.mode, setPassphrase: (p) => session.setPassphrase(p) },
       onSignedOut: () => window.location.reload(),
     });
     current = backend;

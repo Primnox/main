@@ -39,6 +39,8 @@ export type BackendOptions = {
   store?: ChatStore;
   /** Who is signed in, and how to sign out. */
   account?: { email(): string | null; signOut(): Promise<void> };
+  /** The optional personal passphrase (engine/session.ts). */
+  encryption?: { mode(): 'standard' | 'passphrase'; setPassphrase(p: string): Promise<{ mnemonic: string }> };
   /** Injected in tests; the real one streams from the person's provider. */
   router?: Pick<ModelRouter, 'stream'>;
   /** Token batching for live delivery, as web/client's turn driver. */
@@ -56,10 +58,12 @@ export class WebBackend {
   private ready: Promise<void>;
   private flushMs: number;
   private account: BackendOptions['account'];
+  private encryption: BackendOptions['encryption'];
   private onSignedOut: (() => void) | undefined;
 
   constructor(opts: BackendOptions) {
     this.account = opts.account;
+    this.encryption = opts.encryption;
     this.onSignedOut = opts.onSignedOut;
     this.store = opts.store ?? new WebStore(opts.kv!);
     this.router = opts.router ?? new ModelRouter();
@@ -159,6 +163,22 @@ export class WebBackend {
 
     // Phase 1: this browser is the account. Phase 2 answers from Supabase Auth
     // (web/client/src/auth) and the encrypted vault.
+    // Settings › Privacy & Security: your own passphrase is optional.
+    this.on('GET', '/web/encryption', () => {
+      if (!this.encryption) throw new HttpError(404, 'Sign in to Primnox to use a passphrase.');
+      return { mode: this.encryption.mode() };
+    });
+    this.on('POST', '/web/encryption', async ({ body }) => {
+      if (!this.encryption) throw new HttpError(404, 'Sign in to Primnox to use a passphrase.');
+      const pass = String(body?.passphrase ?? '');
+      if (pass.length < 8) throw new HttpError(400, 'Use at least 8 characters.');
+      if (this.encryption.mode() === 'passphrase') throw new HttpError(409, 'Your own passphrase is already on.');
+      try {
+        return { words: (await this.encryption.setPassphrase(pass)).mnemonic };
+      } catch {
+        throw new HttpError(503, 'Your passphrase couldn\u2019t be saved. Check your connection, then try again. Nothing changed.');
+      }
+    });
     this.on('POST', '/account/signout', async () => {
       await this.account?.signOut();
       this.onSignedOut?.();

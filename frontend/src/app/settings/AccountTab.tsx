@@ -150,7 +150,7 @@ export function AccountTab() {
       <Title2>Account</Title2>
       <Caption1 className={s.lead}>
         {IS_WEB
-          ? 'Your Primnox account. Your chats are kept in it, encrypted, so they follow you to any browser.'
+          ? 'Your Primnox account. Your chats are kept in it, encrypted, so they follow you to any browser. Your own passphrase is in Privacy & Security.'
           : 'Your Primnox account, the GitHub connection backup uses, and the encrypted backup.'}
       </Caption1>
       <br />

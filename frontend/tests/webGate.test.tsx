@@ -40,7 +40,7 @@ afterEach(() => {
 });
 
 describe('Primnox Web sign-in and vault', () => {
-  it('signs in with the desktop sign-in screen, then asks for a new passphrase', async () => {
+  it('signs in with the desktop sign-in screen and goes straight to the app: no passphrase', async () => {
     restore = servers();
     const { client, auth } = makeClient();
     const before = window.fetch;
@@ -60,26 +60,42 @@ describe('Primnox Web sign-in and vault', () => {
       await user.type(await screen.findByLabelText('Email'), 'someone@example.test');
       await user.type(screen.getByLabelText('Password'), 'not-a-real-password');
       await user.click(screen.getByRole('button', { name: 'Sign in' }));
-      expect(await screen.findByText('Lock your chats with a passphrase')).toBeTruthy();
+      expect(await screen.findByText('The app', {}, { timeout: 10_000 })).toBeTruthy();
+      expect(screen.queryByText(/passphrase/i)).toBeNull();
     } finally {
       window.fetch = before;
     }
   });
 
-  it('creating a vault shows the 24 recovery words before the app', async () => {
+  it('a standard account opens on another browser without asking; one with a passphrase asks', async () => {
     restore = servers();
-    const { client, auth } = makeClient();
-    await client.init();
-    await auth.signInWithPassword('someone@example.test', 'pw');
-    const onUnlocked = show(client);
-    const user = userEvent.setup();
-    await user.type(await screen.findByLabelText(/^Passphrase/), 'a long passphrase');
-    await user.type(screen.getByLabelText(/^Type it again/), 'a long passphrase');
-    await user.click(screen.getByRole('button', { name: 'Continue' }));
-    expect(await screen.findByText('Write down these 24 words now', {}, { timeout: 10_000 })).toBeTruthy();
-    expect(screen.getAllByRole('listitem')).toHaveLength(24);
-    expect(onUnlocked).not.toHaveBeenCalled();
-  }, 20_000);
+    const first = makeClient();
+    await first.client.init();
+    await first.auth.signInWithPassword('someone@example.test', 'pw');
+    await first.client.refreshVault();
+    await first.client.createStandard();
+    expect(first.client.mode).toBe('standard');
+
+    const second = makeClient();
+    await second.client.init();
+    await second.auth.signInWithPassword('someone@example.test', 'pw');
+    await second.client.refreshVault();
+    expect(await second.client.autoUnlock()).toBe(true);
+
+    const { mnemonic } = await first.client.setPassphrase('my own passphrase');
+    expect(mnemonic.split(' ')).toHaveLength(24);
+    expect(first.client.mode).toBe('passphrase');
+
+    const third = makeClient();
+    await third.client.init();
+    await third.auth.signInWithPassword('someone@example.test', 'pw');
+    await third.client.refreshVault();
+    expect(await third.client.autoUnlock()).toBe(false);
+    await third.client.unlock('my own passphrase');
+    expect(third.client.getSnapshot().vault).toBe('unlocked');
+    // The same key: what the standard account saved still opens.
+    expect(third.client.key).toBeTruthy();
+  }, 30_000);
 
   it('a wrong passphrase says so; the right one opens the app', async () => {
     restore = servers();

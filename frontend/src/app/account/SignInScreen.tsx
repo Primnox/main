@@ -279,7 +279,7 @@ export function SignInScreen() {
           it can also be switched off. */}
       <Caption1 className={styles.fine}>
         {IS_WEB
-          ? 'Your chats are encrypted in this browser before they\u2019re saved, so Primnox\u2019s servers can\u2019t read them.'
+          ? 'Your chats are encrypted before they\u2019re saved. For a passphrase only you know, turn one on in Settings.'
           : 'Your chats stay on this computer. While Primnox is in beta it records that this build is in use \u2014 nothing else leaves this machine.'}
       </Caption1>
     </div>

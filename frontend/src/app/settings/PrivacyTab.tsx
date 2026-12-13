@@ -28,6 +28,8 @@ import { useAccount } from '../account/context';
 import { RecoveryWords } from '../account/RecoveryWords';
 import { GuideInline } from './GuideInline';
 import { Section, useSettingsStyles } from './shared';
+import { IS_WEB } from '../../lib/platform';
+import { EncryptionSection } from '../../web/EncryptionSection';
 
 const useStyles = makeStyles({
   vaultCard: { gap: tokens.spacingVerticalM },
@@ -231,6 +233,10 @@ export function PrivacyTab() {
       <Caption1 className={s.lead}>What leaves this device when a cloud model is in use, and how your data is stored on it.</Caption1>
       <br />
 
+      {/* The Privacy Mirror and the encrypted database belong to the desktop app;
+          the web has its own optional passphrase (web/EncryptionSection.tsx). */}
+      {IS_WEB && <EncryptionSection />}
+      {!IS_WEB && (
       <Section title="Privacy Mirror">
         <div className={s.row}>
           <div className={s.rowText}>
@@ -266,6 +272,7 @@ export function PrivacyTab() {
         )}
         <GuideInline slug="what-leaves-your-device" label="What leaves this device" />
       </Section>
+      )}
 
       <Section title="Export your chats" lead="Everything you and Primnox said, in one Markdown file you can keep. Incognito chats were never saved, so they are not in it.">
         <div className={s.row}>
@@ -279,6 +286,7 @@ export function PrivacyTab() {
         </div>
       </Section>
 
+      {!IS_WEB && (
       <Section title="Encrypted database" lead="Encrypts primnox.db at rest with a key derived from twelve words only you hold.">
         {vaultError && (
           <MessageBar intent="error" layout="multiline">
@@ -367,6 +375,7 @@ export function PrivacyTab() {
           </Card>
         )}
       </Section>
+      )}
 
       <Dialog open={confirmSetup} onOpenChange={(_, d) => setConfirmSetup(d.open)}>
         <DialogSurface>
