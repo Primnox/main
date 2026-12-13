@@ -74,7 +74,8 @@ describe('Primnox Web sign-in and vault', () => {
     } finally {
       window.fetch = before;
     }
-  });
+    // Three questions, their transitions and the welcome's hold take ~5 s.
+  }, 30_000);
 
   it('a standard account opens on another browser without asking; one with a passphrase asks', async () => {
     restore = servers();
