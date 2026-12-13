@@ -1,38 +1,32 @@
 /* Entry for the web build (`vite --mode web`, see .env.web).
 
    With the Supabase and Render addresses set (the deployed site), the person
-   signs in and opens their vault first (Gate.tsx); their chats and keys then
-   live in the encrypted account (sync.ts). With VITE_WEB_MOCK=1 the same flow
-   runs against web/client's in-memory server, for local testing. With neither,
-   it's phase 1: one person's chats kept in this browser. */
+   signs in and opens their vault (Gate.tsx); their chats then live in the
+   engine (engine/engine.ts): sealed, cached in this browser, synced through
+   Render. With VITE_WEB_MOCK=1 the same flow runs on in-memory twins of
+   Supabase and Render, for local testing. With neither, phase 1: one person's
+   chats kept in this browser. */
 import type { ReactNode } from 'react';
 import { createElement } from 'react';
-import { isConfigured } from '../../../web/client/src/config';
-import type { PrimnoxClient } from '../../../web/client/src/client';
+import { SessionStore } from '../../../web/client/src/auth/session';
+import { MockAuthClient, SupabaseAuthClient, supabase } from '../../../web/client/src/auth/supabase';
+import { config, isConfigured } from '../../../web/client/src/config';
 import { AccountRoutes } from './account';
 import { WebBackend, install, type Handles } from './backend';
+import { Engine } from './engine/engine';
+import { HttpRecordsApi, MemoryLiveHub, MemoryRecordsApi, idbCache, memoryCache, supabaseLive } from './engine/io';
+import { Session, httpVaultApi, memoryVaultApi } from './engine/session';
 import { WebGate } from './Gate';
 import { indexedDbKV, memoryKV } from './store';
-import { syncFrom } from './sync';
 
 // Some private windows have no IndexedDB; then nothing outlasts the tab.
-const browserKV = () => (typeof indexedDB === 'undefined' ? memoryKV() : indexedDbKV());
+const hasIdb = () => typeof indexedDB !== 'undefined';
+const browserKV = () => (hasIdb() ? indexedDbKV() : memoryKV());
 
 export function startWebBackend(): WebBackend {
   const backend = new WebBackend({ kv: browserKV() });
   install(backend);
   return backend;
-}
-
-/** A first-run tester with no model gets their capped beta key. */
-async function claimBetaCredit(client: PrimnoxClient) {
-  if (client.listProfiles().length) return;
-  try {
-    const status = await client.testerCreditStatus();
-    if (status?.eligible) await client.claimTesterCredit(status.issued);
-  } catch {
-    // Not fatal: Settings, then Models, still takes a key of their own.
-  }
 }
 
 export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode): Promise<void> {
@@ -42,28 +36,46 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
     render(app);
     return;
   }
-  const client: PrimnoxClient = mock
-    ? (await import('../../../web/client/src/dev/mock')).createMockPrimnox()
-    : (await import('../../../web/client/src/setup')).createPrimnox();
+
+  const auth = new SessionStore(mock ? new MockAuthClient() : new SupabaseAuthClient());
+  const session = new Session(auth, mock ? memoryVaultApi() : httpVaultApi(config.renderApiBase, auth), {
+    renderApiBase: mock ? '' : config.renderApiBase,
+    betaEscrow: config.betaEscrow,
+  });
+  const mockServer = mock ? { api: new MemoryRecordsApi(), hub: new MemoryLiveHub() } : null;
 
   // One fetch/WebSocket hook for the whole visit; what answers it changes once
   // the vault is open.
-  let current: Handles = new AccountRoutes(client.auth);
+  let current: Handles = new AccountRoutes(auth);
   install({
     handle: (m, u, b) => current.handle(m, u, b),
     get bus() {
       return current.bus;
     },
   });
-  await client.init();
+  await session.init();
 
   const onUnlocked = async () => {
-    await claimBetaCredit(client);
-    current = new WebBackend({
+    await session.claimBetaCredit();
+    const uid = session.userId ?? 'anon';
+    const engine = new Engine({
+      dek: session.key,
+      api: mockServer?.api ?? new HttpRecordsApi(config.renderApiBase, auth.accessToken),
+      live: mockServer ? mockServer.hub.channel() : supabaseLive(supabase(), uid),
+      cache: mock || !hasIdb() ? memoryCache() : idbCache(uid),
       kv: browserKV(),
-      sync: syncFrom(client),
+      keys: { load: () => session.loadKeys(), save: (p, a) => session.saveKeys(p, a) },
+    });
+    const backend = new WebBackend({
+      store: engine,
+      account: { email: () => auth.getSnapshot().session?.email ?? null, signOut: () => session.signOut() },
       onSignedOut: () => window.location.reload(),
     });
+    current = backend;
+    await backend.handle('GET', new URL('https://backend.primnox.invalid/health'), undefined);
+    console.info(
+      `[primnox web] opened ${engine.conversations.size} chats from ${engine.stats.rows} cached rows in ${engine.stats.openMs} ms`,
+    );
   };
-  render(createElement(WebGate, { client, onUnlocked, children: app }));
+  render(createElement(WebGate, { client: session, onUnlocked, children: app }));
 }

@@ -4,47 +4,25 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FluentProvider, webDarkTheme } from '@fluentui/react-components';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PrimnoxClient } from '../../web/client/src/client';
 import { SessionStore } from '../../web/client/src/auth/session';
 import { MockAuthClient } from '../../web/client/src/auth/supabase';
-import { MockTransport } from '../../web/client/src/runtime/transport';
-import { MockRealtimeSource } from '../../web/client/src/runtime/realtime';
-import { LocalStore } from '../../web/client/src/storage/idb';
+import { Session, memoryVaultApi, type VaultApi } from '../src/web/engine/session';
 import { WebGate, vaultError } from '../src/web/Gate';
 import { AccountRoutes, signInError } from '../src/web/account';
 
-let vault: unknown = null;
-function servers() {
-  const realFetch = window.fetch;
-  window.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
-    const u = String(url);
-    const method = init?.method ?? 'GET';
-    if (u.endsWith('/vault') && method === 'GET') return new Response(JSON.stringify(vault), { status: 200 });
-    if (u.endsWith('/vault') && method === 'POST') {
-      vault = JSON.parse(init!.body as string);
-      return new Response('{}', { status: 200 });
-    }
-    return new Response('{}', { status: 404 });
-  }) as typeof fetch;
-  return () => (window.fetch = realFetch);
-}
+let vault: VaultApi = memoryVaultApi();
+const servers = () => {
+  vault = memoryVaultApi();
+  return () => undefined;
+};
 
 function makeClient() {
-  const transport = new MockTransport();
-  const realtime = new MockRealtimeSource();
-  transport.pipeTo(realtime);
   const auth = new SessionStore(new MockAuthClient());
-  const client = new PrimnoxClient({
-    config: { renderApiBase: 'https://render.test', githubAppSlug: 'primnox-data', systemPrompt: 'sys' },
-    auth,
-    transport,
-    realtime,
-    store: new LocalStore(),
-  });
+  const client = new Session(auth, vault, { renderApiBase: '', betaEscrow: false });
   return { client, auth };
 }
 
-function show(client: PrimnoxClient, onUnlocked = vi.fn(async () => undefined)) {
+function show(client: Session, onUnlocked = vi.fn(async () => undefined)) {
   render(
     <FluentProvider theme={webDarkTheme}>
       <WebGate client={client} onUnlocked={onUnlocked}>
@@ -59,7 +37,6 @@ let restore: (() => void) | null = null;
 afterEach(() => {
   restore?.();
   restore = null;
-  vault = null;
 });
 
 describe('Primnox Web sign-in and vault', () => {

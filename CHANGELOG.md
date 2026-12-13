@@ -12,6 +12,12 @@ Primnox Web:
   control, local models, OmniRoute, guides and the Privacy Mirror badge are left
   out of the web build. Sign-in, encryption and sync come next, then it replaces
   the old web interface.
+- **Engine v2** (`frontend/src/web/engine`): one sealed, deflated row per chat
+  and turn instead of an event per token batch; write-behind saving so the model
+  answers first; an IndexedDB cache with incremental sync; lazy decryption
+  (2,000 chats open in ~70 ms); a sealed live broadcast for other devices; an
+  offline outbox. Server: PUT /records, GET /sync, per-person counters
+  (migration 0005).
 - **Phase 2, live:** Primnox Web signs in (the desktop's sign-in screen), opens
   the encrypted vault with a passphrase (24 recovery words on first run), and
   keeps chats and provider keys in the account, sealed in the browser. Chats,

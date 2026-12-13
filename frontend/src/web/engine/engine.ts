@@ -1,0 +1,555 @@
+/* Primnox Web's engine: the signed-in person's chats, sealed, synced, cached.
+ *
+ * What makes it fast, measured against the v1 runtime it replaces:
+ *
+ * - One row per chat and per turn, replaced in place (web/server records.ts),
+ *   not an event per streamed token batch kept forever. An exchange is one
+ *   row, deflated before sealing when long.
+ * - The model answers first. Saving is write-behind: writes made in the same
+ *   moment (a turn and its chat's new title) go to the server as one request,
+ *   from an outbox that survives a closed tab and retries when back online.
+ * - Opens from this browser's cache (sealed rows in IndexedDB) and asks the
+ *   server only for what changed since last time.
+ * - Decrypts lazily: chat titles at open, a chat's turns only when it's
+ *   opened. Ordering and counts come from row metadata, with no decryption.
+ * - Other devices see a reply stream over a sealed broadcast that touches no
+ *   database; a "changed" ping tells them to fetch the final rows.
+ *
+ * The routes in ../backend.ts use this through ChatStore, the same interface
+ * the one-browser WebStore has, in the desktop interface's own shapes: there
+ * is no second format to translate. */
+import type { ChatStore, ConversationRow, KV, ProfileRow, RemoteChange, TurnRow } from '../store';
+import type { Cache, Live, RecordsApi, Row } from './io';
+import { openLive, openRecord, sealLive, sealRecord, type Kind } from './seal';
+
+type ConvBody = Pick<ConversationRow, 'title' | 'created_at' | 'pinned_at' | 'archived_at' | 'folder_id' | 'memory_off'>;
+
+/** Streaming text for one turn, as broadcast between devices. */
+type LiveMsg =
+  | { p: number }
+  | { t: string; c: string; o: number; d: string; s: string; u?: string; r?: string | null; q?: number };
+
+export type KeyStore = {
+  load(): { profiles: ProfileRow[]; active: string | null };
+  save(profiles: ProfileRow[], active: string | null): Promise<void>;
+};
+
+export type EngineDeps = {
+  dek: CryptoKey;
+  api: RecordsApi;
+  cache: Cache;
+  live?: Live | null;
+  /** drafts: this device only */
+  kv: KV;
+  keys: KeyStore;
+  /** ms to gather writes into one request. Default 25. */
+  batchMs?: number;
+  /** ms between background checks while the page is visible. Default 60 s. */
+  pollMs?: number;
+  now?: () => number;
+};
+
+const SETTINGS_ID = 'set_main';
+const MAX_BATCH = 200;
+const TERMINAL = new Set(['completed', 'failed', 'cancelled']);
+
+export class Engine implements ChatStore {
+  conversations = new Map<string, ConversationRow>();
+  profiles: ProfileRow[] = [];
+  activeProfile: string | null = null;
+  settings: Record<string, unknown> = {};
+  drafts: Record<string, string> = {};
+
+  /** Every record known here, sealed, by id. */
+  private rows = new Map<string, Row>();
+  /** cid → its turn ids */
+  private turnIds = new Map<string, Set<string>>();
+  /** cid → decrypted turns, for chats that were opened */
+  private turns = new Map<string, TurnRow[]>();
+  private opening = new Map<string, Promise<TurnRow[]>>();
+  /** other devices' turns mid-stream, by turn id */
+  private live = new Map<string, TurnRow>();
+  private cursor = 0;
+  private outbox = new Map<string, Row>();
+  private dirty = new Set<string>();
+  private removed = new Set<string>();
+  private listeners = new Set<(e: RemoteChange) => void>();
+  private sealing: Promise<unknown> = Promise.resolve();
+  private flushTimer: ReturnType<typeof setTimeout> | null = null;
+  private flushing: Promise<void> | null = null;
+  private retryMs = 0;
+  private syncing: Promise<void> | null = null;
+  private syncAgain = false;
+  private saveTimer: ReturnType<typeof setTimeout> | null = null;
+  private stops: (() => void)[] = [];
+  private now: () => number;
+  /** Measured: the last open, for the boot log and tests. */
+  readonly stats = { openMs: 0, decrypted: 0, rows: 0, requests: 0 };
+
+  constructor(private d: EngineDeps) {
+    this.now = d.now ?? Date.now;
+  }
+
+  // ── open ───────────────────────────────────────────────────────────────
+
+  async load(): Promise<void> {
+    const t0 = performance.now();
+    const [cached, drafts] = await Promise.all([this.d.cache.load(), this.d.kv.get<Record<string, string>>('drafts')]);
+    this.drafts = drafts ?? {};
+    const keys = this.d.keys.load();
+    this.profiles = keys.profiles;
+    this.activeProfile = keys.active;
+    for (const r of cached.rows) this.index(r);
+    for (const r of cached.outbox) {
+      this.outbox.set(r.id, r);
+      this.index(r);
+    }
+    this.cursor = cached.cursor;
+    // Chats and settings only; turns wait until their chat is opened.
+    await Promise.all(
+      [...this.rows.values()].filter((r) => r.kind !== 'turn' && !r.deleted && r.body).map((r) => this.applyMeta(r)),
+    );
+    for (const cid of this.conversations.keys()) this.refreshCounts(cid);
+    this.stats.openMs = Math.round(performance.now() - t0);
+    this.stats.rows = this.rows.size;
+
+    const live = this.d.live;
+    if (live) this.stops.push(live.subscribe((b) => void this.onLive(b)));
+    if (typeof window !== 'undefined') {
+      const wake = () => {
+        if (document.visibilityState !== 'hidden') {
+          void this.sync();
+          this.scheduleFlush(0);
+        }
+      };
+      window.addEventListener('online', wake);
+      document.addEventListener('visibilitychange', wake);
+      this.stops.push(() => {
+        window.removeEventListener('online', wake);
+        document.removeEventListener('visibilitychange', wake);
+      });
+      const poll = setInterval(() => document.visibilityState === 'visible' && void this.sync(), this.d.pollMs ?? 60_000);
+      this.stops.push(() => clearInterval(poll));
+    }
+    // What changed elsewhere since the cache was written, and anything this
+    // device wrote but never got to send.
+    void this.sync();
+    if (this.outbox.size) this.scheduleFlush(0);
+  }
+
+  close(): void {
+    for (const s of this.stops.splice(0)) s();
+    if (this.flushTimer) clearTimeout(this.flushTimer);
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.d.live?.close();
+  }
+
+  onRemote(fn: (e: RemoteChange) => void): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  private emit(e: RemoteChange) {
+    for (const l of this.listeners) {
+      try {
+        l(e);
+      } catch (err) {
+        console.error('[primnox web] a listener failed on an update from your account', err);
+      }
+    }
+  }
+
+  // ── reading ────────────────────────────────────────────────────────────
+
+  peekTurns(cid: string): TurnRow[] {
+    return this.turns.get(cid) ?? [];
+  }
+
+  turnsOf(cid: string): Promise<TurnRow[]> {
+    const have = this.turns.get(cid);
+    if (have) return Promise.resolve(have);
+    let p = this.opening.get(cid);
+    if (!p) {
+      p = (async () => {
+        const ids = [...(this.turnIds.get(cid) ?? [])];
+        const opened = await Promise.all(ids.map((id) => this.openTurn(this.rows.get(id)!)));
+        const list = opened.filter((t): t is TurnRow => !!t);
+        for (const t of this.live.values()) if (t.conversation_id === cid && !list.some((x) => x.turn_id === t.turn_id)) list.push(t);
+        list.sort(byOrder);
+        // A turn saved while this was decrypting is already in the list it made.
+        const raced = this.turns.get(cid);
+        if (raced) return raced;
+        this.turns.set(cid, list);
+        this.opening.delete(cid);
+        return list;
+      })();
+      this.opening.set(cid, p);
+    }
+    return p;
+  }
+
+  private async openTurn(r: Row | undefined): Promise<TurnRow | null> {
+    if (!r?.body || r.deleted) return null;
+    try {
+      this.stats.decrypted++;
+      return await openRecord<TurnRow>(this.d.dek, 'turn', r.id, r.body);
+    } catch {
+      return null; // not ours or damaged: leave it out rather than fail the chat
+    }
+  }
+
+  // ── writing ────────────────────────────────────────────────────────────
+
+  saveConversation(c: ConversationRow): Promise<void> {
+    if (c.incognito) return Promise.resolve();
+    this.conversations.set(c.id, c);
+    const body: ConvBody = {
+      title: c.title,
+      created_at: c.created_at,
+      pinned_at: c.pinned_at,
+      archived_at: c.archived_at,
+      folder_id: c.folder_id,
+      memory_off: c.memory_off,
+    };
+    return this.write('conv', c.id, c.id, body);
+  }
+
+  saveTurn(t: TurnRow): Promise<void> {
+    const c = this.conversations.get(t.conversation_id);
+    if (!c || c.incognito) return Promise.resolve();
+    let ids = this.turnIds.get(t.conversation_id);
+    if (!ids) this.turnIds.set(t.conversation_id, (ids = new Set()));
+    ids.add(t.turn_id);
+    if (!this.turns.has(t.conversation_id) && !this.opening.has(t.conversation_id)) this.turns.set(t.conversation_id, [t]);
+    c.turn_count = ids.size;
+    c.updated_at = Math.max(c.updated_at, this.now());
+    return this.write('turn', t.turn_id, t.conversation_id, t);
+  }
+
+  async deleteConversation(cid: string): Promise<void> {
+    const c = this.conversations.get(cid);
+    this.dropConversation(cid);
+    if (c?.incognito) return;
+    await this.write('conv', cid, cid, null);
+  }
+
+  saveSettings(): Promise<void> {
+    return this.write('set', SETTINGS_ID, null, this.settings);
+  }
+
+  async saveDrafts(): Promise<void> {
+    await this.d.kv.set('drafts', this.drafts);
+  }
+
+  saveProfiles(): Promise<void> {
+    return this.d.keys.save(this.profiles, this.activeProfile);
+  }
+
+  /** Seal, keep locally, queue for the server. Resolves once it's safe on this device. */
+  private write(kind: Kind, id: string, cid: string | null, value: unknown | null): Promise<void> {
+    const ts = this.now();
+    // Sealed in call order, so a later write of a row can't land before an earlier one.
+    const p = this.sealing.then(async () => {
+      const body = value === null ? null : await sealRecord(this.d.dek, kind, id, value);
+      const row: Row = { id, kind, conversation_id: cid, seq: 0, ts, deleted: value === null, body };
+      this.rows.set(id, row);
+      this.outbox.set(id, row);
+      this.dirty.add(id);
+      this.removed.delete(id);
+      this.scheduleSave();
+      this.scheduleFlush(this.d.batchMs ?? 25);
+    });
+    this.sealing = p.catch(() => undefined);
+    return p;
+  }
+
+  private scheduleFlush(ms: number) {
+    if (this.flushTimer) return;
+    this.flushTimer = setTimeout(() => {
+      this.flushTimer = null;
+      void this.flush();
+    }, ms);
+  }
+
+  /** Send the outbox, a batch per request. Safe to call any time. */
+  flush(): Promise<void> {
+    if (this.flushing) return this.flushing;
+    if (!this.outbox.size) return Promise.resolve();
+    // Cleared below only if it's still this run: an async body that finishes
+    // before the assignment would otherwise leave a settled promise here for
+    // good, and nothing would ever be sent again (found by the engine tests).
+    const run = (async () => {
+      try {
+        while (this.outbox.size) {
+          const batch = [...this.outbox.values()].slice(0, MAX_BATCH);
+          this.stats.requests++;
+          const { head } = await this.d.api.put(batch);
+          for (const r of batch) if (this.outbox.get(r.id) === r) this.outbox.delete(r.id);
+          this.retryMs = 0;
+          this.scheduleSave();
+          void this.ping(head);
+        }
+      } catch {
+        // Offline or the server is down: keep the outbox and try again later.
+        this.retryMs = Math.min(this.retryMs ? this.retryMs * 2 : 1000, 30_000);
+        this.scheduleFlush(this.retryMs);
+      }
+    })();
+    this.flushing = run;
+    void run.finally(() => {
+      if (this.flushing === run) this.flushing = null;
+    });
+    return run;
+  }
+
+  // ── sync ───────────────────────────────────────────────────────────────
+
+  /** Fetch and apply everything that changed after the cursor. */
+  sync(): Promise<void> {
+    if (this.syncing) {
+      this.syncAgain = true;
+      return this.syncing;
+    }
+    const run = (async () => {
+      try {
+        do {
+          this.syncAgain = false;
+          for (;;) {
+            this.stats.requests++;
+            const page = await this.d.api.sync(this.cursor);
+            await this.apply(page.records);
+            const last = page.records[page.records.length - 1]?.seq ?? this.cursor;
+            this.cursor = page.more ? last : Math.max(last, page.head);
+            if (!page.more) break;
+          }
+          this.scheduleSave();
+        } while (this.syncAgain);
+      } catch {
+        // Next ping, focus, reconnect or poll tries again.
+      }
+    })();
+    this.syncing = run;
+    void run.finally(() => {
+      if (this.syncing === run) this.syncing = null;
+    });
+    return run;
+  }
+
+  private async apply(records: Row[]) {
+    // Decrypt the page in parallel, then fold it in order.
+    const fresh = records.filter((r) => {
+      if (this.outbox.has(r.id)) return false; // this device's newer write wins
+      const had = this.rows.get(r.id);
+      if (had && had.body === r.body && had.deleted === r.deleted) {
+        had.seq = r.seq; // our own write, back from the server
+        this.dirty.add(r.id);
+        return false;
+      }
+      return true;
+    });
+    const opened = await Promise.all(
+      fresh.map((r) => {
+        if (r.deleted || !r.body) return null;
+        if (r.kind === 'turn') {
+          const cid = r.conversation_id!;
+          return this.turns.has(cid) || this.live.has(r.id) ? this.openTurn(r) : null;
+        }
+        return openRecord<unknown>(this.d.dek, r.kind, r.id, r.body).catch(() => null);
+      }),
+    );
+    let listChanged = false;
+    fresh.forEach((r, i) => {
+      this.index(r);
+      this.dirty.add(r.id);
+      if (r.kind === 'conv') {
+        if (r.deleted) {
+          if (this.conversations.has(r.id)) listChanged = true;
+          this.dropConversation(r.id);
+        } else if (opened[i]) {
+          this.setConversation(r, opened[i] as ConvBody);
+          listChanged = true;
+        }
+      } else if (r.kind === 'set') {
+        if (opened[i]) this.settings = opened[i] as Record<string, unknown>;
+      } else {
+        const cid = r.conversation_id!;
+        this.refreshCounts(cid);
+        listChanged = true;
+        const next = opened[i] as TurnRow | null;
+        if (!next) return;
+        const list = this.turns.get(cid);
+        const prev = list?.find((t) => t.turn_id === next.turn_id) ?? this.live.get(next.turn_id) ?? null;
+        if (TERMINAL.has(next.status)) this.live.delete(next.turn_id);
+        if (list) upsert(list, next);
+        this.emit({ type: 'turn', cid, prev, next });
+      }
+    });
+    if (listChanged) this.emit({ type: 'list' });
+  }
+
+  // ── live ───────────────────────────────────────────────────────────────
+
+  liveTurn(t: TurnRow, offset: number, delta: string): void {
+    const live = this.d.live;
+    const c = this.conversations.get(t.conversation_id);
+    if (!live || !c || c.incognito) return;
+    const msg: LiveMsg = { t: t.turn_id, c: t.conversation_id, o: offset, d: delta, s: t.status };
+    if (offset === 0) Object.assign(msg, { u: t.user_message.text, r: t.retry_of, q: t.seq });
+    void sealLive(this.d.dek, msg).then((b) => live.publish(b));
+  }
+
+  private async ping(head: number) {
+    if (this.d.live) this.d.live.publish(await sealLive(this.d.dek, { p: head } satisfies LiveMsg));
+  }
+
+  private async onLive(body: string) {
+    let m: LiveMsg;
+    try {
+      m = await openLive<LiveMsg>(this.d.dek, body);
+    } catch {
+      return; // not sealed with this account's key
+    }
+    if ('p' in m) {
+      if (m.p > this.cursor) void this.sync();
+      return;
+    }
+    const list = this.turns.get(m.c);
+    const prev = list?.find((t) => t.turn_id === m.t) ?? this.live.get(m.t) ?? null;
+    if (prev && TERMINAL.has(prev.status)) return;
+    const text = prev?.assistant_message?.text ?? '';
+    // Joined mid-reply, or a batch went missing: wait for the saved row.
+    if ((!prev && m.o !== 0) || text.length !== m.o) return;
+    if (!prev && m.u === undefined) return;
+    const next: TurnRow = {
+      ...(prev ?? {
+        turn_id: m.t,
+        conversation_id: m.c,
+        seq: m.q ?? 0,
+        retry_of: m.r ?? null,
+        user_message: { text: m.u!, partial: false, blocks: [], created_at: this.now() },
+        assistant_message: null,
+        error: null,
+      }),
+      status: m.s,
+      assistant_message: text + m.d ? { text: text + m.d, partial: true, blocks: [], created_at: this.now() } : null,
+    };
+    this.live.set(m.t, next);
+    if (list) upsert(list, next);
+    if (!this.conversations.has(m.c)) void this.sync(); // a chat started elsewhere: fetch its title
+    this.emit({ type: 'turn', cid: m.c, prev, next });
+  }
+
+  // ── bookkeeping ────────────────────────────────────────────────────────
+
+  private index(r: Row) {
+    this.rows.set(r.id, r);
+    if (r.kind === 'turn' && r.conversation_id) {
+      let ids = this.turnIds.get(r.conversation_id);
+      if (!ids) this.turnIds.set(r.conversation_id, (ids = new Set()));
+      ids.add(r.id);
+    }
+  }
+
+  private async applyMeta(r: Row) {
+    try {
+      this.stats.decrypted++;
+      const body = await openRecord<unknown>(this.d.dek, r.kind, r.id, r.body!);
+      if (r.kind === 'conv') this.setConversation(r, body as ConvBody);
+      else this.settings = body as Record<string, unknown>;
+    } catch {
+      /* skip what doesn't open */
+    }
+  }
+
+  private setConversation(r: Row, b: ConvBody) {
+    const had = this.conversations.get(r.id);
+    const row: ConversationRow = {
+      id: r.id,
+      title: b.title,
+      created_at: b.created_at,
+      updated_at: Math.max(had?.updated_at ?? 0, r.ts),
+      pinned_at: b.pinned_at,
+      archived_at: b.archived_at,
+      folder_id: b.folder_id ?? null,
+      incognito: false,
+      memory_off: !!b.memory_off,
+      turn_count: had?.turn_count ?? 0,
+    };
+    // The interface may hold this object: update it in place.
+    if (had) Object.assign(had, row);
+    else this.conversations.set(r.id, row);
+    this.refreshCounts(r.id);
+  }
+
+  /** Order and counts from row metadata: no decryption. */
+  private refreshCounts(cid: string) {
+    const c = this.conversations.get(cid);
+    if (!c) return;
+    const ids = this.turnIds.get(cid);
+    c.turn_count = ids?.size ?? 0;
+    let latest = this.rows.get(cid)?.ts ?? c.updated_at;
+    for (const id of ids ?? []) latest = Math.max(latest, this.rows.get(id)?.ts ?? 0);
+    c.updated_at = Math.max(c.updated_at, latest);
+  }
+
+  private dropConversation(cid: string) {
+    this.conversations.delete(cid);
+    this.turns.delete(cid);
+    for (const id of this.turnIds.get(cid) ?? []) {
+      this.rows.delete(id);
+      this.outbox.delete(id);
+      this.live.delete(id);
+      this.removed.add(id);
+      this.dirty.delete(id);
+    }
+    this.turnIds.delete(cid);
+  }
+
+  private scheduleSave() {
+    if (this.saveTimer) return;
+    this.saveTimer = setTimeout(() => {
+      this.saveTimer = null;
+      void this.persist();
+    }, 200);
+  }
+
+  /** Write what changed to this browser's cache. */
+  async persist(): Promise<void> {
+    const changed = [...this.dirty].map((id) => this.rows.get(id)).filter((r): r is Row => !!r);
+    const removed = [...this.removed];
+    this.dirty.clear();
+    this.removed.clear();
+    await this.d.cache.save(changed, removed, this.cursor, [...this.outbox.values()]).catch(() => {
+      for (const r of changed) this.dirty.add(r.id);
+      for (const id of removed) this.removed.add(id);
+    });
+  }
+
+  /** For tests: let pending seals, sends and syncs finish. */
+  async settle(): Promise<void> {
+    for (let i = 0; i < 5; i++) {
+      await this.sealing;
+      if (this.flushTimer) {
+        clearTimeout(this.flushTimer);
+        this.flushTimer = null;
+      }
+      await this.flush();
+      await this.syncing;
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    await this.persist();
+  }
+}
+
+function byOrder(a: TurnRow, b: TurnRow) {
+  return a.seq - b.seq || a.user_message.created_at - b.user_message.created_at;
+}
+
+function upsert(list: TurnRow[], t: TurnRow) {
+  const i = list.findIndex((x) => x.turn_id === t.turn_id);
+  if (i >= 0) list[i] = t;
+  else {
+    list.push(t);
+    list.sort(byOrder);
+  }
+}

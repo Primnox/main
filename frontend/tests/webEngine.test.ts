@@ -1,0 +1,242 @@
+/* Engine v2 (src/web/engine): the desktop routes on sealed, cached, synced
+ * records. Devices share one in-memory server and live hub, as browsers share
+ * Render and Supabase Realtime. Each check that the engine is fast is a
+ * measured count: requests, rows, decryptions. */
+import { describe, expect, it } from 'vitest';
+import type { StreamEvent } from '../../web/client/src/model';
+import { WebBackend } from '../src/web/backend';
+import { Engine } from '../src/web/engine/engine';
+import { MemoryLiveHub, MemoryRecordsApi, memoryCache, type Cache, type RecordsApi } from '../src/web/engine/io';
+import { openRecord, sealRecord } from '../src/web/engine/seal';
+import { memoryKV, type ProfileRow } from '../src/web/store';
+
+const API = 'https://backend.primnox.invalid';
+const MODEL: ProfileRow = {
+  name: 'OpenRouter',
+  base_url: 'https://openrouter.ai/api/v1',
+  api_type: 'openai',
+  model: 'openrouter/auto',
+  kind: 'cloud',
+  api_key: 'sk-or-test',
+};
+
+const newKey = () => crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+
+/** A model that says `reply` a word at a time, `gapMs` apart. */
+function router(reply: string, gapMs = 0) {
+  return {
+    async *stream(): AsyncGenerator<StreamEvent> {
+      for (const w of reply.split(/(?<= )/)) {
+        if (gapMs) await new Promise((r) => setTimeout(r, gapMs));
+        yield { type: 'token', text: w } as StreamEvent;
+      }
+      yield { type: 'done', finishReason: 'stop' } as StreamEvent;
+    },
+  };
+}
+
+type World = { dek: CryptoKey; api: MemoryRecordsApi; hub: MemoryLiveHub };
+const world = async (): Promise<World> => ({ dek: await newKey(), api: new MemoryRecordsApi(), hub: new MemoryLiveHub() });
+
+async function device(w: World, opts: { cache?: Cache; api?: RecordsApi; reply?: string; gapMs?: number } = {}) {
+  let keys = { profiles: [MODEL], active: MODEL.name as string | null };
+  const engine = new Engine({
+    dek: w.dek,
+    api: opts.api ?? w.api,
+    live: w.hub.channel(),
+    cache: opts.cache ?? memoryCache(),
+    kv: memoryKV(),
+    keys: { load: () => keys, save: async (profiles, active) => void (keys = { profiles, active }) },
+    batchMs: 5,
+  });
+  const backend = new WebBackend({ store: engine, router: router(opts.reply ?? 'Hello there friend', opts.gapMs), flushMs: 5 });
+  const seen: { kind: string; payload: any; conversation_id: string | null }[] = [];
+  backend.bus.attach({ deliver: (e: any) => seen.push(e) } as any);
+  const call = async (method: string, path: string, body?: unknown) => {
+    const r = await backend.handle(method, new URL(API + path), body);
+    if (r.status !== 200) throw new Error(`${method} ${path} → ${r.status} ${JSON.stringify(r.json)}`);
+    return r.json as any;
+  };
+  return { engine, backend, call, seen };
+}
+
+const settle = async (...engines: Engine[]) => {
+  for (let i = 0; i < 4; i++) {
+    await new Promise((r) => setTimeout(r, 30));
+    for (const e of engines) await e.settle();
+  }
+};
+
+async function chat(d: Awaited<ReturnType<typeof device>>, text: string) {
+  const conv = await d.call('POST', '/conversations', {});
+  await d.call('POST', `/conversations/${conv.id}/turns`, { text });
+  return conv.id as string;
+}
+
+describe('engine v2', () => {
+  it('an exchange is two rows and two requests, sealed', async () => {
+    const w = await world();
+    const a = await device(w);
+    await a.call('GET', '/health');
+    const putsBefore = w.api.puts;
+    const id = await chat(a, 'Plan a weekend in Lisbon');
+    await settle(a.engine);
+
+    const h = await a.call('GET', `/conversations/${id}/history`);
+    expect(h.turns[0]).toMatchObject({ status: 'completed', assistant_message: { text: 'Hello there friend' } });
+    // The new chat: its row and its turn's row. Nothing per token.
+    expect([...w.api.rows.values()].map((r) => r.kind).sort()).toEqual(['conv', 'turn']);
+    // The turn and the chat's title go in one request, the finished turn in a second (one, when the reply is instant).
+    expect(w.api.puts - putsBefore).toBeLessThanOrEqual(2);
+    const onServer = JSON.stringify([...w.api.rows.values()]);
+    for (const secret of ['Lisbon', 'Hello there', 'sk-or']) expect(onServer).not.toContain(secret);
+  });
+
+  it('another device sees the chat, and the reply stream in, live', async () => {
+    const w = await world();
+    const a = await device(w, { reply: 'one two three four five six', gapMs: 8 });
+    const b = await device(w);
+    await Promise.all([a.call('GET', '/health'), b.call('GET', '/health')]);
+    const id = await chat(a, 'Count to six');
+    await settle(a.engine, b.engine);
+
+    const list = (await b.call('GET', '/conversations')).conversations;
+    expect(list.map((c: any) => [c.id, c.title])).toEqual([[id, 'Count to six']]);
+    const kinds = b.seen.filter((e) => e.conversation_id === id).map((e) => e.kind);
+    expect(kinds[0]).toBe('turn.created');
+    expect(kinds).toContain('token');
+    expect(kinds.at(-1)).toBe('turn.completed');
+    const streamed = b.seen.filter((e) => e.kind === 'token' && e.conversation_id === id).map((e) => e.payload.text).join('');
+    expect('one two three four five six'.startsWith(streamed)).toBe(true);
+    expect(b.seen.some((e) => e.kind === 'conversation.titled')).toBe(true);
+    // a never hears its own turn back as news.
+    expect(a.seen.filter((e) => e.kind === 'turn.created')).toHaveLength(1);
+  });
+
+  it('rename, pin and delete reach the other device; a delete takes its turns off the server', async () => {
+    const w = await world();
+    const a = await device(w);
+    const b = await device(w);
+    await Promise.all([a.call('GET', '/health'), b.call('GET', '/health')]);
+    const keep = await chat(a, 'Keep me');
+    const drop = await chat(a, 'Delete me');
+    await settle(a.engine, b.engine);
+    await a.call('PATCH', `/conversations/${keep}`, { title: 'Renamed', pinned: true });
+    await a.call('DELETE', `/conversations/${drop}`);
+    await settle(a.engine, b.engine);
+
+    const list = (await b.call('GET', '/conversations')).conversations;
+    expect(list.map((c: any) => c.title)).toEqual(['Renamed']);
+    expect(list[0].pinned_at).toBeTruthy();
+    expect([...w.api.rows.values()].filter((r) => r.conversation_id === drop).map((r) => [r.kind, r.deleted])).toEqual([['conv', true]]);
+  });
+
+  it('opens from this browser’s cache with the server unreachable', async () => {
+    const w = await world();
+    const cache = memoryCache();
+    const a = await device(w, { cache });
+    const id = await chat(a, 'Remember this');
+    await settle(a.engine);
+    a.engine.close();
+
+    const down: RecordsApi = { put: () => Promise.reject(new TypeError('Failed to fetch')), sync: () => Promise.reject(new TypeError('Failed to fetch')) };
+    const again = await device(w, { cache, api: down });
+    const list = (await again.call('GET', '/conversations')).conversations;
+    expect(list.map((c: any) => c.title)).toEqual(['Remember this']);
+    const h = await again.call('GET', `/conversations/${id}/history`);
+    expect(h.turns[0].assistant_message.text).toBe('Hello there friend');
+  });
+
+  it('writes made offline wait in the outbox, across a reload, and go when the server is back', async () => {
+    const w = await world();
+    const cache = memoryCache();
+    let up = false;
+    const flaky: RecordsApi = {
+      put: (rows) => (up ? w.api.put(rows) : Promise.reject(new TypeError('Failed to fetch'))),
+      sync: (after) => (up ? w.api.sync(after) : Promise.reject(new TypeError('Failed to fetch'))),
+    };
+    const a = await device(w, { cache, api: flaky });
+    const id = await chat(a, 'Written on a train');
+    await settle(a.engine);
+    expect(w.api.rows.size).toBe(0);
+    expect(cache.state.outbox.length).toBeGreaterThan(0);
+    a.engine.close();
+
+    up = true;
+    const again = await device(w, { cache, api: flaky });
+    await again.call('GET', '/health');
+    await settle(again.engine);
+    expect([...w.api.rows.keys()]).toContain(id);
+    expect(cache.state.outbox).toHaveLength(0);
+  });
+
+  it('decrypts titles at open and a chat’s turns only when it’s opened', async () => {
+    const w = await world();
+    const a = await device(w);
+    for (let i = 0; i < 20; i++) {
+      const id = await chat(a, `Chat ${i}`);
+      for (let j = 0; j < 3; j++) await a.call('POST', `/conversations/${id}/turns`, { text: `more ${j}` });
+    }
+    await settle(a.engine);
+    expect(w.api.rows.size).toBe(20 + 20 * 4);
+
+    const b = await device(w);
+    await b.call('GET', '/health');
+    await settle(b.engine);
+    expect((await b.call('GET', '/conversations')).conversations).toHaveLength(20);
+    const opened = b.engine.stats.decrypted;
+    expect(opened).toBeLessThanOrEqual(20);
+    const one = (await b.call('GET', '/conversations')).conversations[0].id;
+    expect((await b.call('GET', `/conversations/${one}/history`)).turns).toHaveLength(4);
+    expect(b.engine.stats.decrypted - opened).toBe(4);
+  });
+
+  it('long text is deflated before sealing; a body can’t be moved to another row', async () => {
+    const dek = await newKey();
+    const long = { text: 'The quick brown fox jumps over the lazy dog. '.repeat(200) };
+    const sealed = await sealRecord(dek, 'turn', 'turn_aaaa', long);
+    expect(sealed.startsWith('2.')).toBe(true);
+    expect(sealed.length).toBeLessThan(JSON.stringify(long).length / 4);
+    expect(await openRecord(dek, 'turn', 'turn_aaaa', sealed)).toEqual(long);
+    await expect(openRecord(dek, 'turn', 'turn_bbbb', sealed)).rejects.toThrow();
+    const short = await sealRecord(dek, 'conv', 'conv_aaaa', { title: 'Hi' });
+    expect(short.startsWith('1.')).toBe(true);
+  });
+
+  it('an incognito chat never reaches the server, the cache or another device', async () => {
+    const w = await world();
+    const cache = memoryCache();
+    const a = await device(w, { cache });
+    const b = await device(w);
+    await Promise.all([a.call('GET', '/health'), b.call('GET', '/health')]);
+    const conv = await a.call('POST', '/conversations', { incognito: true });
+    await a.call('POST', `/conversations/${conv.id}/turns`, { text: 'Secret' });
+    await settle(a.engine, b.engine);
+    expect(w.api.rows.size).toBe(0);
+    expect(cache.state.rows).toHaveLength(0);
+    expect(b.seen.some((e) => e.conversation_id === conv.id)).toBe(false);
+    expect((await a.call('GET', `/conversations/${conv.id}/history`)).turns[0].assistant_message.text).toBe('Hello there friend');
+  });
+
+  it('opens 2,000 chats from cache fast', async () => {
+    const w = await world();
+    const cache = memoryCache();
+    const rows = [];
+    for (let i = 0; i < 2000; i++) {
+      const id = `conv_${String(i).padStart(6, '0')}-bench`;
+      rows.push({ id, kind: 'conv' as const, conversation_id: id, seq: i * 11 + 1, ts: i, deleted: false, body: await sealRecord(w.dek, 'conv', id, { title: `Chat ${i}`, created_at: i, pinned_at: null, archived_at: null, folder_id: null, memory_off: false }) });
+      for (let j = 0; j < 10; j++) {
+        const tid = `turn_${String(i).padStart(6, '0')}-${j}`;
+        rows.push({ id: tid, kind: 'turn' as const, conversation_id: id, seq: i * 11 + 2 + j, ts: i, deleted: false, body: '1.AAAAAAAAAAAAAAAA.AAAA' });
+      }
+    }
+    await cache.save(rows, [], 22_000, []);
+    const silent: RecordsApi = { put: async () => ({ head: 22_000 }), sync: async () => ({ records: [], head: 22_000, more: false }) };
+    const d = await device(w, { cache, api: silent });
+    await d.call('GET', '/health');
+    expect(d.engine.conversations.size).toBe(2000);
+    expect(d.engine.stats.decrypted).toBe(2000); // titles only, not the 20,000 turns
+    console.info(`[bench] opened 2,000 chats / 22,000 rows from cache in ${d.engine.stats.openMs} ms`);
+    expect(d.engine.stats.openMs).toBeLessThan(3000);
+  });
+});

@@ -63,6 +63,25 @@ event feed); phase 2 backs `WebBackend`'s routes with it instead of `WebStore`:
    Split the Settings, Library and Code-only screens out of it before launch, and
    measure first load on a 6x-throttled CPU.
 
+## 0b. Engine v2 (2026-12-13): replaces the v1 event-log runtime
+
+`frontend/src/web/engine/` (Engine, Session, io, seal) with
+`web/server/src/records.ts` and migration `0005_records.sql`:
+
+| | v1 runtime (web/client) | v2 engine |
+|---|---|---|
+| Stored per exchange | every token batch as an event row, forever (~12 KB) | one sealed row per turn, replaced in place, deflated (~0.5-2 KB) |
+| Server lock | one global counter row for every user | each person's own counter row |
+| First word | waited for a Render round trip | model asked at once; saving is write-behind |
+| Requests per exchange | one per token batch plus start and finish | two (turn + title in one batch, then the finished turn) |
+| Opening the app | replayed and decrypted the whole log | sealed rows cached in IndexedDB; fetch only what changed; decrypt titles only (2,000 chats / 22,000 rows: ~70 ms) |
+| Other devices | Postgres-backed realtime on the events table | sealed Supabase broadcast (never stored) plus a "changed" ping |
+| Offline | lost writes | outbox in IndexedDB, retried with backoff |
+| Formats | its own events, translated to desktop shapes | the desktop's own rows, sealed |
+
+The passphrase stays separate from the login password. The v1 tables
+(events, turns, messages) are no longer written and can be dropped later.
+
 ## 1. One model call per turn
 
 ```

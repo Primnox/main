@@ -19,7 +19,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { PrimnoxMark, SplashLoader } from '@primnox/ui';
-import type { PrimnoxClient } from '../../../web/client/src/client';
+import type { Session } from './engine/session';
 import { AccountContext } from '../app/account/context';
 import { RecoveryWords } from '../app/account/RecoveryWords';
 import { SignInScreen } from '../app/account/SignInScreen';
@@ -101,7 +101,7 @@ export function WebGate({
   onUnlocked,
   children,
 }: {
-  client: PrimnoxClient;
+  client: Session;
   /** Runs once the vault is open; resolves when the app may render. */
   onUnlocked: () => Promise<void>;
   children: ReactNode;
@@ -181,7 +181,7 @@ function Header({ title, lead }: { title: string; lead: string }) {
   );
 }
 
-function CreateVault({ client }: { client: PrimnoxClient }) {
+function CreateVault({ client }: { client: Session }) {
   const styles = useStyles();
   const escrow = client.betaEscrow;
   const [pass, setPass] = useState(escrow ? BETA_PASSPHRASE : '');
@@ -254,7 +254,7 @@ function CreateVault({ client }: { client: PrimnoxClient }) {
   );
 }
 
-function Unlock({ client }: { client: PrimnoxClient }) {
+function Unlock({ client }: { client: Session }) {
   const styles = useStyles();
   const [mode, setMode] = useState<'passphrase' | 'words'>('passphrase');
   const [value, setValue] = useState('');

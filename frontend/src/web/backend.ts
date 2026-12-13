@@ -11,12 +11,11 @@
    `detail`, which the interface already shows as-is (lib/crs.ts `json`).
    Coding, desktop control and local models stay desktop-only (D10). */
 
-import { ModelRouter, type ChatMessage, type ErrorCode, type StreamEvent } from '../../../web/client/src/model';
+import { ModelRouter, type ChatMessage } from '../../../web/client/src/model';
 import { EventBus, FakeSocket } from './bus';
 import { toModelProfile } from './profiles';
 export { toModelProfile };
-import { WebStore, type ConversationRow, type KV, type ProfileRow, type TurnRow } from './store';
-import type { ChatSync, ConversationMetaPatch, SyncedTurn } from './sync';
+import { WebStore, type ChatStore, type ConversationRow, type KV, type ProfileRow, type RemoteChange, type TurnRow } from './store';
 
 export const WEB_API = 'https://backend.primnox.invalid';
 
@@ -34,166 +33,81 @@ export class HttpError extends Error {
 }
 
 export type BackendOptions = {
-  kv: KV;
+  /** No account: chats kept in this browser (WebStore on this KV). */
+  kv?: KV;
+  /** Signed in: the encrypted, synced account (engine/engine.ts). */
+  store?: ChatStore;
+  /** Who is signed in, and how to sign out. */
+  account?: { email(): string | null; signOut(): Promise<void> };
   /** Injected in tests; the real one streams from the person's provider. */
   router?: Pick<ModelRouter, 'stream'>;
   /** Token batching for live delivery, as web/client's turn driver. */
   flushMs?: number;
-  /** Signed in: chats and keys live in the encrypted account (sync.ts). */
-  sync?: ChatSync;
   /** After sign-out; the page reloads to the sign-in screen. */
   onSignedOut?: () => void;
 };
 
-const SAVE_FAILED = 'Primnox couldn\u2019t save this message to your account. Check your connection, then try again.';
-
 export class WebBackend {
-  readonly store: WebStore;
+  readonly store: ChatStore;
   readonly bus = new EventBus();
   private router: Pick<ModelRouter, 'stream'>;
   private running = new Map<string, AbortController>();
   private routes: { method: string; pattern: RegExp; keys: string[]; fn: Handler }[] = [];
   private ready: Promise<void>;
   private flushMs: number;
-  private sync: ChatSync | undefined;
+  private account: BackendOptions['account'];
   private onSignedOut: (() => void) | undefined;
-  /** Turns started on this device: their echo from the log isn't news here. */
-  private mine = new Set<string>();
-  /** What was last shown of each other device's turn. */
-  private known = new Map<string, { status: string; len: number }>();
 
   constructor(opts: BackendOptions) {
-    this.sync = opts.sync;
+    this.account = opts.account;
     this.onSignedOut = opts.onSignedOut;
-    this.store = new WebStore(opts.kv, !!opts.sync);
+    this.store = opts.store ?? new WebStore(opts.kv!);
     this.router = opts.router ?? new ModelRouter();
     this.flushMs = opts.flushMs ?? 300;
-    this.ready = this.store.load().then(() => this.attachSync());
+    this.ready = this.store.load();
+    this.store.onRemote?.((e) => this.remote(e));
     this.defineRoutes();
   }
 
-  // ── the encrypted account ──────────────────────────────────────────────
-  private attachSync() {
-    const sync = this.sync;
-    if (!sync) return;
-    const { rows, active } = sync.profiles();
-    this.store.profiles = rows;
-    this.store.activeProfile = active;
-    this.project(true);
-    // Never let a fault here reach the feed: an exception in a runtime
-    // listener makes the feed drop the event it was folding (seen in tests).
-    sync.subscribe(() => {
-      try {
-        this.project(false);
-      } catch (e) {
-        console.error('[primnox web] could not show an update from your account', e);
-      }
-    });
-  }
-
-  /* Folds the account's chats into the store the routes read, and tells the
-     open interface about other devices' turns as the desktop backend would.
-     A turn still running here keeps its own row: the log echoes it late. */
-  private project(initial: boolean) {
-    const sync = this.sync!;
-    let listChanged = false;
-    for (const sc of sync.snapshot()) {
-      const had = this.store.conversations.get(sc.id);
-      if (sc.deleted) {
-        if (had) {
-          for (const t of this.store.peekTurns(sc.id)) this.running.get(t.turn_id)?.abort();
-          this.store.conversations.delete(sc.id);
-          this.store.setTurns(sc.id, []);
-          listChanged = true;
-        }
-        continue;
-      }
-      const local = this.store.peekTurns(sc.id);
-      const byId = new Map(local.map((t) => [t.turn_id, t]));
-      const synced = new Set(sc.turns.map((t) => t.id));
-      const list: TurnRow[] = sc.turns.map((st) =>
-        this.running.has(st.id) && byId.has(st.id) ? byId.get(st.id)! : turnRowFrom(sc.id, st),
-      );
-      // This device's turns the log hasn't echoed yet, or that never reached it.
-      for (const t of local) if (!synced.has(t.turn_id)) list.push(t);
-      this.store.setTurns(sc.id, list);
-
-      const row: ConversationRow = {
-        id: sc.id,
-        title: sc.title ?? had?.title ?? titleFrom(sc.turns[0]?.userText ?? ''),
-        created_at: had?.created_at ?? sc.createdAt,
-        updated_at: Math.max(had?.updated_at ?? 0, sc.updatedAt),
-        pinned_at: sc.pinnedAt,
-        archived_at: sc.archivedAt,
-        folder_id: sc.folderId,
-        incognito: false,
-        memory_off: sc.memoryOff,
-        turn_count: list.length,
-      };
-      if (
-        !had ||
-        had.title !== row.title ||
-        !!had.pinned_at !== !!row.pinned_at ||
-        !!had.archived_at !== !!row.archived_at ||
-        had.folder_id !== row.folder_id ||
-        had.turn_count !== row.turn_count
-      )
-        listChanged = true;
-      this.store.conversations.set(sc.id, had ? Object.assign(had, row) : row);
-
-      for (const st of sc.turns) {
-        if (this.mine.has(st.id)) continue;
-        if (initial) {
-          this.known.set(st.id, { status: st.status, len: st.assistantText.length });
-          continue;
-        }
-        this.announce(sc.id, st);
-      }
+  /* Another tab or device changed something: tell the open interface what
+     the desktop backend would have. The rail re-reads the list on
+     conversation.titled (app/data/useChat.ts). */
+  private remote(e: RemoteChange) {
+    if (e.type === 'list') {
+      this.bus.emit(null, null, 'conversation.titled', {});
+      return;
     }
-    // The rail re-reads the list on this event (app/data/useChat.ts).
-    if (listChanged && !initial) this.bus.emit(null, null, 'conversation.titled', {});
-  }
-
-  /** Another device's turn, as live events for the open chat. */
-  private announce(cid: string, st: SyncedTurn) {
-    const prev = this.known.get(st.id);
-    const done = st.status === 'completed' || st.status === 'failed' || st.status === 'cancelled';
-    if (prev && (prev.status === 'completed' || prev.status === 'failed' || prev.status === 'cancelled')) return;
+    const { cid, prev, next } = e;
+    if (this.running.has(next.turn_id)) return; // this page is the one streaming it
+    const done = (s?: string) => s === 'completed' || s === 'failed' || s === 'cancelled';
+    if (done(prev?.status)) return;
+    const tid = next.turn_id;
     if (!prev) {
-      this.bus.emit(cid, st.id, 'turn.created', {
-        user_message: { text: st.userText },
-        retry_of: st.retryOf,
-        turn: { id: st.id, seq_in_conversation: st.seq },
+      this.bus.emit(cid, tid, 'turn.created', {
+        user_message: { text: next.user_message.text },
+        retry_of: next.retry_of,
+        turn: { id: tid, seq_in_conversation: next.seq },
       });
     }
-    const len = prev?.len ?? 0;
-    if (!done && st.status !== (prev?.status ?? 'queued')) this.bus.emit(cid, st.id, 'turn.status', { status: st.status });
-    if (!done && st.assistantText.length > len) this.bus.emit(cid, st.id, 'token', { text: st.assistantText.slice(len) });
-    if (st.status === 'completed') this.bus.emit(cid, st.id, 'turn.completed', { assistant_message: { text: st.assistantText } });
-    else if (st.status === 'failed')
-      this.bus.emit(cid, st.id, 'turn.failed', st.error ?? { code: 'error', message: 'The reply stopped with an error.', retryable: true });
-    else if (st.status === 'cancelled') this.bus.emit(cid, st.id, 'turn.cancelled', { partial_text: st.assistantText });
-    this.known.set(st.id, { status: st.status, len: st.assistantText.length });
-  }
-
-  private async setMeta(c: ConversationRow, patch: ConversationMetaPatch) {
-    if (!this.sync || c.incognito) return;
-    try {
-      await this.sync.setMeta(c.id, patch);
-    } catch {
-      throw new HttpError(503, 'That change couldn\u2019t be saved to your account. Check your connection, then try again.');
+    const before = prev?.assistant_message?.text ?? '';
+    const after = next.assistant_message?.text ?? '';
+    if (!done(next.status)) {
+      if (next.status !== (prev?.status ?? 'queued')) this.bus.emit(cid, tid, 'turn.status', { status: next.status });
+      if (after.length > before.length && after.startsWith(before)) this.bus.emit(cid, tid, 'token', { text: after.slice(before.length) });
+      return;
     }
+    if (next.status === 'completed') this.bus.emit(cid, tid, 'turn.completed', { assistant_message: { text: after } });
+    else if (next.status === 'failed')
+      this.bus.emit(cid, tid, 'turn.failed', next.error ?? { code: 'error', message: 'The reply stopped with an error.', retryable: true });
+    else this.bus.emit(cid, tid, 'turn.cancelled', { partial_text: after });
   }
 
-  /** Provider keys: this browser's store, and the vault when signed in. */
+  /** Provider keys: this browser's store, or the vault when signed in. */
   private async saveProfiles() {
-    await this.store.saveProfiles();
-    if (this.sync) {
-      try {
-        await this.sync.saveProfiles(this.store.profiles, this.store.activeProfile);
-      } catch {
-        throw new HttpError(503, 'Your models couldn\u2019t be saved to your account. Check your connection, then try again.');
-      }
+    try {
+      await this.store.saveProfiles();
+    } catch {
+      throw new HttpError(503, 'Your models couldn\u2019t be saved to your account. Check your connection, then try again.');
     }
   }
 
@@ -246,13 +160,13 @@ export class WebBackend {
     // Phase 1: this browser is the account. Phase 2 answers from Supabase Auth
     // (web/client/src/auth) and the encrypted vault.
     this.on('POST', '/account/signout', async () => {
-      await this.sync?.signOut();
+      await this.account?.signOut();
       this.onSignedOut?.();
       return { state: 'signed_out', user: null, pending: null };
     });
     this.on('GET', '/account', () => ({
       state: 'signed_in',
-      user: { name: null, email: this.sync?.account().email ?? null, avatar_url: null, provider: this.sync ? 'email' : 'web' },
+      user: { name: null, email: this.account?.email() ?? null, avatar_url: null, provider: this.account ? 'email' : 'web' },
       // Saved in this browser, so the desktop's "couldn't save to the keychain" warning doesn't apply.
       credentials_saved: true,
       pending: null,
@@ -300,7 +214,7 @@ export class WebBackend {
         turn_count: 0,
       };
       this.store.conversations.set(row.id, row);
-      await this.store.saveConversations();
+      await this.store.saveConversation(row);
       return row;
     });
     this.on('PATCH', '/conversations/{id}', async ({ body }, { id }) => {
@@ -310,20 +224,11 @@ export class WebBackend {
       if ('archived' in (body ?? {})) c.archived_at = body.archived ? Date.now() : null;
       if ('memory_off' in (body ?? {})) c.memory_off = !!body.memory_off;
       if ('folder_id' in (body ?? {})) c.folder_id = body.folder_id || null;
-      await this.store.saveConversations();
-      const patch: ConversationMetaPatch = {};
-      if (typeof body?.title === 'string') patch.title = c.title;
-      if ('pinned' in (body ?? {})) patch.pinned = !!body.pinned;
-      if ('archived' in (body ?? {})) patch.archived = !!body.archived;
-      if ('memory_off' in (body ?? {})) patch.memory_off = c.memory_off;
-      if ('folder_id' in (body ?? {})) patch.folder_id = c.folder_id;
-      await this.setMeta(c, patch);
+      await this.store.saveConversation(c);
       return { ...c };
     });
     this.on('DELETE', '/conversations/{id}', async (_r, { id }) => {
       for (const t of await this.store.turnsOf(id)) this.running.get(t.turn_id)?.abort();
-      const c = this.store.conversations.get(id);
-      if (c) await this.setMeta(c, { deleted: true });
       await this.store.deleteConversation(id);
       return { ok: true, id };
     });
@@ -522,14 +427,13 @@ export class WebBackend {
     };
     list.push(turn);
     // A "New Chat" takes its name from its first message, as on desktop.
-    if (c.title === DEFAULT_TITLE && list.length === 1) {
-      c.title = titleFrom(text);
-      void this.setMeta(c, { title: c.title }).catch(() => undefined);
-    }
-    this.mine.add(turn.turn_id);
+    const titled = c.title === DEFAULT_TITLE && list.length === 1;
+    if (titled) c.title = titleFrom(text);
     c.turn_count = list.length;
     c.updated_at = now;
-    await Promise.all([this.store.saveTurns(cid), this.store.saveConversations()]);
+    // Saved behind the reply, not before it: the model is asked right away.
+    // A signed-in store sends both in one request (engine write batching).
+    void Promise.all([this.store.saveTurn(turn), titled ? this.store.saveConversation(c) : null]).catch(() => undefined);
 
     this.bus.emit(cid, turn.turn_id, 'turn.created', {
       user_message: { text },
@@ -553,7 +457,7 @@ export class WebBackend {
     const fail = async (code: string, message: string, retryable: boolean) => {
       turn.status = 'failed';
       turn.error = { code, message, retryable };
-      await this.store.saveTurns(cid);
+      await this.store.saveTurn(turn).catch(() => undefined);
       this.bus.emit(cid, tid, 'turn.failed', { code, message, retryable });
     };
 
@@ -570,6 +474,8 @@ export class WebBackend {
     const ac = new AbortController();
     this.running.set(tid, ac);
     setStatus('thinking');
+    // Other tabs and devices see the question now, and the reply as it streams.
+    this.store.liveTurn?.(turn, 0, '');
 
     // Earlier turns of this chat, oldest first. A turn that was retried is
     // replaced by its retry, and one with no reply sends only its question.
@@ -583,14 +489,10 @@ export class WebBackend {
     }
     clean.push({ role: 'user', content: turn.user_message.text });
 
-    const conv = this.store.conversations.get(cid);
-    const source: AsyncIterable<StreamEvent> =
-      this.sync && conv && !conv.incognito
-        ? this.syncedStream(turn, clean.slice(0, -1), profile, ac)
-        : this.router.stream(
-            { system: SYSTEM_PROMPT, messages: clean, profile: toModelProfile(profile), signal: ac.signal },
-            {},
-          );
+    const source = this.router.stream(
+      { system: SYSTEM_PROMPT, messages: clean, profile: toModelProfile(profile), signal: ac.signal },
+      {},
+    );
 
     let text = '';
     let pending = '';
@@ -603,6 +505,7 @@ export class WebBackend {
       timer = null;
       if (!pending) return;
       this.bus.emit(cid, tid, 'token', { text: pending });
+      this.store.liveTurn?.(turn, text.length - pending.length, pending);
       pending = '';
     };
 
@@ -639,68 +542,15 @@ export class WebBackend {
     if (ac.signal.aborted) {
       turn.status = 'cancelled';
       turn.assistant_message = { text, partial: true, blocks: [], created_at: Date.now() };
-      await this.store.saveTurns(cid);
+      await this.store.saveTurn(turn).catch(() => undefined);
       this.bus.emit(cid, tid, 'turn.cancelled', { partial_text: text });
       return;
     }
     turn.status = 'completed';
     turn.model = profile.model;
     turn.assistant_message = { text, partial: false, blocks: [], created_at: Date.now() };
-    await this.store.saveTurns(cid);
+    await this.store.saveTurn(turn).catch(() => undefined);
     this.bus.emit(cid, tid, 'turn.completed', { assistant_message: { text } });
-  }
-
-  /* A signed-in turn: web/client seals it into the account's log as it
-     streams, and its tokens reach this page as they arrive, the same events
-     the local model loop produces. */
-  private async *syncedStream(
-    turn: TurnRow,
-    history: ChatMessage[],
-    profile: ProfileRow,
-    ac: AbortController,
-  ): AsyncGenerator<StreamEvent> {
-    const sync = this.sync!;
-    const queue: StreamEvent[] = [];
-    let finished = false;
-    let wake: (() => void) | null = null;
-    const nudge = () => {
-      wake?.();
-      wake = null;
-    };
-    const push = (e: StreamEvent) => {
-      queue.push(e);
-      nudge();
-    };
-    const stop = () => sync.cancel(turn.turn_id);
-    ac.signal.addEventListener('abort', stop, { once: true });
-    sync
-      .send({
-        conversationId: turn.conversation_id,
-        turnId: turn.turn_id,
-        text: turn.user_message.text,
-        retryOf: turn.retry_of,
-        history: history.map((m) => ({ role: m.role as 'user' | 'assistant', text: m.content })),
-        profileName: profile.name,
-        systemPrompt: SYSTEM_PROMPT,
-        onEvent: (e) => {
-          if (e.type === 'token') push({ type: 'token', text: e.text });
-          else if (e.type === 'error') push({ type: 'error', code: e.code as ErrorCode, message: e.message, retryable: e.retryable });
-        },
-      })
-      .catch(() => push({ type: 'error', code: 'internal', message: SAVE_FAILED, retryable: true }))
-      .finally(() => {
-        finished = true;
-        ac.signal.removeEventListener('abort', stop);
-        nudge();
-      });
-    for (;;) {
-      if (queue.length) {
-        yield queue.shift()!;
-        continue;
-      }
-      if (finished) return;
-      await new Promise<void>((r) => (wake = r));
-    }
   }
 }
 
@@ -712,19 +562,6 @@ function titleFrom(text: string): string {
   return one.length > TITLE_MAX ? `${one.slice(0, TITLE_MAX - 1).trimEnd()}…` : one || DEFAULT_TITLE;
 }
 
-function turnRowFrom(cid: string, st: SyncedTurn): TurnRow {
-  const done = st.status === 'completed';
-  return {
-    turn_id: st.id,
-    conversation_id: cid,
-    seq: st.seq,
-    status: st.status,
-    retry_of: st.retryOf,
-    user_message: { text: st.userText, partial: false, blocks: [], created_at: st.createdAt },
-    assistant_message: st.assistantText ? { text: st.assistantText, partial: !done, blocks: [], created_at: st.createdAt } : null,
-    error: st.error,
-  };
-}
 
 function publicTurn(t: TurnRow) {
   const { conversation_id: _c, ...rest } = t;

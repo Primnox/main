@@ -22,7 +22,7 @@ const app = Fastify({
 app.addHook('onRequest', async (req, reply) => {
   reply.header('access-control-allow-origin', config.clientOrigin);
   reply.header('access-control-allow-headers', 'authorization,content-type');
-  reply.header('access-control-allow-methods', 'GET,POST,DELETE,OPTIONS');
+  reply.header('access-control-allow-methods', 'GET,POST,PUT,DELETE,OPTIONS');
   if (req.method === 'OPTIONS') reply.code(204).send();
 });
 

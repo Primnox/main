@@ -10,6 +10,7 @@ import type { FastifyInstance } from 'fastify';
 import { requireAuth } from './auth.js';
 import { appendEvent, replayAfter, type EventPayload } from './events.js';
 import { pool, tx } from './db.js';
+import { BadBatch, putRecords, syncAfter, validateBatch } from './records.js';
 import type { SyncQueue } from './sync.js';
 import { bootstrapUserRepo, resolveInstallation } from './github-connection.js';
 import { config } from './config.js';
@@ -310,6 +311,25 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
       return reply.send({ ok: true });
     });
 
+    // Engine v2 (records.ts): write a batch of sealed rows; read what changed.
+    r.put('/records', { bodyLimit: 16 * 1024 * 1024 }, async (req, reply) => {
+      let batch;
+      try {
+        batch = validateBatch(req.body);
+      } catch (e) {
+        if (e instanceof BadBatch) return reply.code(400).send({ error: e.message });
+        throw e;
+      }
+      const userId = req.principal!.userId;
+      const { head } = await tx((c) => putRecords(c, userId, batch));
+      return reply.send({ head });
+    });
+    r.get<{ Querystring: { after?: string } }>('/sync', async (req, reply) => {
+      const after = Number(req.query.after ?? 0);
+      if (!Number.isSafeInteger(after) || after < 0) return reply.code(400).send({ error: 'after must be a whole number.' });
+      return reply.send(await syncAfter(pool, req.principal!.userId, after));
+    });
+
     // Start over — a lost passphrase with no recovery phrase. Drops the vault
     // row and this user's runtime content so first-run can build a new one.
     // The GitHub connection is intentionally left alone (the repo stays; a new
@@ -330,6 +350,8 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
         'folders',
         'usage',
         'sync_state',
+        'records',
+        'record_heads',
         'vault',
       ];
       for (const t of tables) {

@@ -270,7 +270,7 @@ describe('PrimnoxClient', () => {
     const next = await client.replaceProfiles(
       [
         { name: 'A', provider: 'openrouter', model: 'm2', apiKey: 'k1' },
-        { name: 'B', provider: 'anthropic', model: 'c', apiKey: 'k2' },
+        { name: 'B', provider: 'anthropic', model: 'c', apiKey: 'sk-second-secret-key' },
       ],
       'B',
     );
@@ -278,7 +278,7 @@ describe('PrimnoxClient', () => {
     expect(next[0]!.id).toBe(first!.id);
     expect(next[0]!.model).toBe('m2');
     expect(client.listProfiles().find((p) => p.id === client.activeProfileId())?.name).toBe('B');
-    expect(JSON.stringify(server.stored())).not.toContain('k2');
+    expect(JSON.stringify(server.stored())).not.toContain('sk-second-secret-key');
   });
 
   it('the provider key survives a lock / unlock cycle', async () => {
