@@ -29,11 +29,34 @@ retry, drafts, model providers (add, test, list models), stored in IndexedDB.
 Not yet live: it has no sign-in, encryption, sync or tester keys, which the
 current live client has.
 
-**Phase 2:** swap `WebStore` for the existing encrypted runtime: Supabase Auth
-sign-in and vault unlock screens, rows sealed with the DEK and synced through
-Render (`web/client/src/runtime`), provider keys and the tester key kept in the
-vault. Then Render's static site builds `frontend` (`npm run build:web`,
-publish `frontend/dist-web`) in place of `web/client`.
+**Phase 2, concretely.** `web/client/src/client.ts` `PrimnoxClient` already
+composes everything needed (auth, vault, provider keys, tester key, send, cancel,
+event feed); phase 2 backs `WebBackend`'s routes with it instead of `WebStore`:
+
+1. **Gate before the app.** In the web build, `main.tsx` shows sign-in (Supabase
+   email + password) and vault unlock / create (passphrase, recovery words) before
+   rendering `App`, restyled from `web/client/src/ui/AuthGate.tsx` and
+   `VaultGate.tsx` with the desktop's Fluent components. `/account` then answers
+   from the session: the signed-in email, sign out.
+2. **Turns:** `POST /conversations/{id}/turns` → `client.send()`; `DELETE /turns/{id}`
+   → `client.cancel()`. Translate the runtime store's CRS/1.0-W events into the
+   desktop's `CrsEvent` shapes (`turn.created.user_message`, `token`,
+   `turn.completed.assistant_message`, …) and emit them on the in-page bus, so
+   other devices' turns stream into the open chat live.
+3. **History** comes from the runtime store (decrypted turns), not IndexedDB rows.
+4. **Conversation metadata syncs.** Today web/client keeps titles, pins and archive
+   state per browser (`ui/conversations.ts`), so a rename on one device doesn't
+   reach the other. Add a sealed `conversation.meta` event (title, pinned,
+   archived, folder) so the list is the same everywhere.
+5. **Models:** `/models` routes map onto `ProviderKeyStore` (keys in the vault, so
+   they follow the person to other devices). On first unlock, a tester with no
+   profile gets the capped OpenRouter key via `claimTesterCredit()`, as now.
+6. **Ship:** Render's static site builds `frontend` (`npm ci` in `frontend/`, then
+   `npm run build:web`, publish `frontend/dist-web`) in place of `web/client`.
+   Keep the same Supabase project and Render server: nothing server-side changes.
+7. **Weak PCs:** the main web chunk is ~585 KB gzipped (the old client was smaller).
+   Split the Settings, Library and Code-only screens out of it before launch, and
+   measure first load on a 6x-throttled CPU.
 
 ## 1. One model call per turn
 
