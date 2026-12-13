@@ -133,6 +133,93 @@ describe('runTurn (end to end through crypto + reducer)', () => {
     await expect(decryptEvent(otherDek, events[0]!)).rejects.toThrow();
   });
 
+  it('batches tokens: a burst of 200 tokens becomes a handful of token events, and folds back whole', async () => {
+    const { dek } = await createVault('p', FAST);
+    const transport = new MockTransport();
+    const words = Array.from({ length: 200 }, (_, i) => `w${i} `);
+
+    const res = await runTurn(
+      {
+        router: routerYielding([...words.map((text) => ({ type: 'token', text }) as StreamEvent), { type: 'done', finishReason: 'stop' }]),
+        transport,
+        dek,
+        profile,
+      },
+      baseInput,
+    );
+
+    expect(res).toMatchObject({ ok: true, text: words.join('') });
+    const { events } = await transport.replay(0);
+    const tokenEvents = events.filter((e) => e.kind === 'token');
+    // ~1.2 KB of text: one or two 1 KB flushes, never one request per token.
+    expect(tokenEvents.length).toBeGreaterThan(0);
+    expect(tokenEvents.length).toBeLessThanOrEqual(3);
+
+    const [t] = turnsOf(await foldMock(transport, dek), 'conv_1');
+    expect(t!.assistantText).toBe(words.join(''));
+  });
+
+  it('shows tokens without waiting for the network, and still finishes once posts land', async () => {
+    const { dek } = await createVault('p', FAST);
+    const transport = new MockTransport();
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const realPost = transport.postEvent.bind(transport);
+    transport.postEvent = async (a) => {
+      if (a.kind === 'token') await gate;
+      return realPost(a);
+    };
+    const shown: string[] = [];
+
+    const running = runTurn(
+      {
+        router: routerYielding([
+          { type: 'token', text: 'a' },
+          { type: 'token', text: 'b' },
+          { type: 'token', text: 'c' },
+          { type: 'done', finishReason: 'stop' },
+        ]),
+        transport,
+        dek,
+        profile,
+        flushBytes: 1, // force a post after every token
+        onEvent: (e) => {
+          if (e.type === 'token') shown.push(e.text);
+        },
+      },
+      baseInput,
+    );
+
+    await new Promise((r) => setTimeout(r, 20));
+    expect(shown).toEqual(['a', 'b', 'c']); // all on screen while every post is still stuck
+    release();
+    const res = await running;
+    expect(res).toMatchObject({ ok: true, text: 'abc' });
+    const [t] = turnsOf(await foldMock(transport, dek), 'conv_1');
+    expect(t!.assistantText).toBe('abc'); // chunks arrived in order
+  });
+
+  it('flushes on the timer when tokens trickle in slowly', async () => {
+    const { dek } = await createVault('p', FAST);
+    const transport = new MockTransport();
+    const p: Provider = {
+      id: 'openrouter',
+      defaultBaseUrl: '',
+      async *stream() {
+        yield { type: 'token', text: 'slow ' } as StreamEvent;
+        await new Promise((r) => setTimeout(r, 60));
+        yield { type: 'token', text: 'reply' } as StreamEvent;
+        yield { type: 'done', finishReason: 'stop' } as StreamEvent;
+      },
+    };
+    const router = new ModelRouter({ providers: { openrouter: p } as Record<ProviderId, Provider> });
+
+    await runTurn({ router, transport, dek, profile, flushMs: 20 }, baseInput);
+    const { events } = await transport.replay(0);
+    const tokenEvents = events.filter((e) => e.kind === 'token');
+    expect(tokenEvents.length).toBe(2); // 'slow ' went out on the timer, 'reply' at the end
+  });
+
   it('refuses cleanly when the profile has no key', async () => {
     const { dek } = await createVault('p', FAST);
     const res = await runTurn(

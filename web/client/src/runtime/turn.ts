@@ -2,9 +2,16 @@
 
    The browser owns a turn end to end: generate the ids, seal the user message,
    open the turn on Render, build the context bundle locally, stream from the
-   provider, seal + POST each token before treating it as committed, then seal
-   the assistant message and complete the turn. Render only ever receives
-   ciphertext + envelope facts.
+   provider, then seal the assistant message and complete the turn. Render
+   only ever receives ciphertext + envelope facts.
+
+   Tokens are shown the moment they arrive and sent to Render in batches
+   (every `flushMs`, or sooner once `flushBytes` have built up), in order, in
+   the background. Before this, every token was its own awaited POST: a
+   1,000-token reply was 1,000 sequential requests and 1,000 event rows, and
+   the stream could go no faster than one Render round trip per token. The
+   batches only feed other devices live; `turn.completed` and `turn.cancelled`
+   carry the whole text, so a batch lost on the way is healed at the end.
 
    Abort (`signal`) is the local half of cancellation: post `turn.cancelled`
    with the partial text (CRS §9.3), then DELETE the turn. */
@@ -24,7 +31,14 @@ export interface RunTurnDeps {
   profile: ModelProfile;
   originDeviceId?: string;
   onEvent?: (e: LocalTurnEvent) => void;
+  /** send buffered tokens at least this often (ms). Default 300. */
+  flushMs?: number;
+  /** send as soon as this many characters are buffered. Default 1024. */
+  flushBytes?: number;
 }
+
+const DEFAULT_FLUSH_MS = 300;
+const DEFAULT_FLUSH_BYTES = 1024;
 
 export type LocalTurnEvent =
   | { type: 'status'; status: TurnPhase }
@@ -109,6 +123,34 @@ export async function runTurn(deps: RunTurnDeps, input: RunTurnInput): Promise<R
     );
   };
 
+  // Batched, ordered, background posting of streamed text.
+  const flushMs = deps.flushMs ?? DEFAULT_FLUSH_MS;
+  const flushBytes = deps.flushBytes ?? DEFAULT_FLUSH_BYTES;
+  let pending = '';
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let sending: Promise<void> = Promise.resolve();
+  const flush = () => {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    if (!pending) return;
+    const chunk = pending;
+    pending = '';
+    // Chained so batches reach Render in order. A failed batch is dropped, not
+    // retried: the final message carries the full text.
+    sending = sending.then(() =>
+      postEvent('token', { text: chunk }).then(
+        () => undefined,
+        () => undefined,
+      ),
+    );
+  };
+  const drain = async () => {
+    flush();
+    await sending;
+  };
+
   try {
     for await (const ev of router.stream(
       { system: bundle.system, messages: bundle.messages, profile, signal: input.signal },
@@ -131,11 +173,14 @@ export async function runTurn(deps: RunTurnDeps, input: RunTurnInput): Promise<R
         }
         text += ev.text;
         emit({ type: 'token', text: ev.text });
-        await postEvent('token', { text: ev.text }); // committed before render is final (§4.3)
+        pending += ev.text;
+        if (pending.length >= flushBytes) flush();
+        else if (!timer) timer = setTimeout(flush, flushMs);
       } else if (ev.type === 'usage') {
         usage = { input: ev.inputTokens, output: ev.outputTokens };
       } else if (ev.type === 'error') {
         if (ev.code === 'cancelled_by_user') break;
+        await drain();
         await postEvent('turn.failed', {
           code: ev.code,
           message: ev.message,
@@ -148,6 +193,7 @@ export async function runTurn(deps: RunTurnDeps, input: RunTurnInput): Promise<R
   } catch (e) {
     if (!isAbort(e)) {
       const msg = e instanceof Error ? e.message : String(e);
+      await drain();
       await postEvent('turn.failed', { code: 'internal', message: msg, retryable: true }).catch(
         () => undefined,
       );
@@ -155,6 +201,8 @@ export async function runTurn(deps: RunTurnDeps, input: RunTurnInput): Promise<R
       return { ok: false, turnId, error: { code: 'internal', message: msg, retryable: true } };
     }
   }
+
+  await drain();
 
   if (input.signal?.aborted) {
     await postEvent('turn.cancelled', { partial_text: text }).catch(() => undefined);
