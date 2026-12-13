@@ -24,7 +24,12 @@ The web client's own interface (`web/client/src/ui`) was ported from desktop on
 - The model call reuses `web/client/src/model` (provider adapters, SSE), with the
   same token batching as section 2.
 
-**Phase 1 (built, on branch `feature/web-desktop-ui`):** chats, streaming, stop,
+**Status, 2026-12-13: phases 1 and 2 are live** on primnox-tester.onrender.com
+(Render builds `frontend` with `npm ci && npm run build:web`, publishes
+`frontend/dist-web`; the old `web/client` interface is retired, its runtime
+kept). Still to do from phase 2: splitting the main chunk (step 7).
+
+**Phase 1:** chats, streaming, stop,
 retry, drafts, model providers (add, test, list models), stored in IndexedDB.
 Not yet live: it has no sign-in, encryption, sync or tester keys, which the
 current live client has.

@@ -12,6 +12,13 @@ Primnox Web:
   control, local models, OmniRoute, guides and the Privacy Mirror badge are left
   out of the web build. Sign-in, encryption and sync come next, then it replaces
   the old web interface.
+- **Phase 2, live:** Primnox Web signs in (the desktop's sign-in screen), opens
+  the encrypted vault with a passphrase (24 recovery words on first run), and
+  keeps chats and provider keys in the account, sealed in the browser. Chats,
+  renames, pins, archives and deletes show on every device; other devices'
+  replies stream in live. First-run testers get the capped beta key. Fixed on
+  the way: a reload lost every earlier chat, and long histories replayed only
+  their first 1000 events.
 - **Batched streaming** in the old web client: a reply is sent to Render in a few
   background batches, not one awaited request per token.
 
