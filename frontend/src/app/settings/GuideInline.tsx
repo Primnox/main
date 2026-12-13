@@ -10,6 +10,7 @@ import {
 } from '@fluentui/react-components';
 import { GooSpinner, PnxBook } from '@primnox/ui';
 import { api, type Guide } from '../../lib/crs';
+import { IS_WEB } from '../../lib/platform';
 import { MarkdownMessage } from '../MarkdownMessage';
 
 const useStyles = makeStyles({
@@ -33,7 +34,12 @@ const useStyles = makeStyles({
  * any of them, and paying for every body on each settings open is what makes
  * a panel feel slow.
  */
-export function GuideInline({ slug, label }: { slug: string; label: string }) {
+/* Guides ship with the desktop backend, so Primnox Web has none to open. */
+export function GuideInline(props: { slug: string; label: string }) {
+  return IS_WEB ? null : <GuideInlineBody {...props} />;
+}
+
+function GuideInlineBody({ slug, label }: { slug: string; label: string }) {
   const styles = useStyles();
   const [open, setOpen] = useState(false);
   const [guide, setGuide] = useState<Guide | null>(null);

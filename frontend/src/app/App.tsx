@@ -20,6 +20,7 @@ import {
 import { ConversationSkeleton, FluentRail, FluentTitleBar, GooSpinner, PnxDismiss, PnxPanelLeft20, PnxRefresh, type RailView } from '@primnox/ui';
 import { useChat } from './data/useChat';
 import { api } from '../lib/crs';
+import { IS_WEB } from '../lib/platform';
 import { ControlPanel } from './ControlPanel';
 import { useControlMode, useMissedNotes, useShellRegistration } from './useControlMode';
 import { GlobalSearch } from './GlobalSearch';
@@ -529,6 +530,7 @@ function Shell() {
       onNewChat={startNewChat.current}
       onNewSession={newCodeSession}
       onSearch={openSearch}
+      chatOnly={IS_WEB}
       collapsed={collapsed}
       onToggleCollapsed={onToggle}
       connected={state.connected}

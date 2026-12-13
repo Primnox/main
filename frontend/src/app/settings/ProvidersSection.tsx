@@ -29,6 +29,7 @@ import {
 } from '@fluentui/react-components';
 import { BusyIcon, GooSpinner, onDeviceFor, PnxAdd, PnxCheckCircleFilled, PnxDelete, PnxDownload, PnxEdit, PnxMore, PnxNote, PnxPin, PnxPinFilled, PnxPinOff, PnxPlug, PnxRefresh, PnxUpload } from '@primnox/ui';
 import { api, type ConnectionTest, type ModelHealth, type ModelProfileRow, type ModelProfiles, errorText } from '../../lib/crs';
+import { IS_WEB } from '../../lib/platform';
 import { GuideInline } from './GuideInline';
 import { ProfileDialog } from './ProfileDialog';
 import { Section, StatusDot, useSettingsStyles, type Tone } from './shared';
@@ -156,7 +157,11 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
   return (
     <Section
       title="Your providers"
-      lead="What you configured, and whether it still works. Keys live in the OS keyring and are never shown here."
+      lead={
+        IS_WEB
+          ? 'What you configured, and whether it still works. Keys stay in this browser and are never shown here.'
+          : 'What you configured, and whether it still works. Keys live in the OS keyring and are never shown here.'
+      }
       actions={
         <>
           <Button appearance="primary" size="small" icon={<PnxAdd />} onClick={() => setDialog({ open: true, editing: null })}>

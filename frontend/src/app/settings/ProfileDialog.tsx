@@ -19,18 +19,25 @@ import {
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
 import { api, type ConnectionTest, type ModelProfileRow, type ModelProfiles } from '../../lib/crs';
+import { IS_WEB } from '../../lib/platform';
 
 const useStyles = makeStyles({
   form: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
   two: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: tokens.spacingHorizontalM },
 });
 
-const KINDS: { value: string; label: string; hint: string }[] = [
+const ALL_KINDS: { value: string; label: string; hint: string }[] = [
   { value: 'ollama', label: 'Ollama (this device)', hint: 'Runs locally. Never scrubbed, because nothing leaves the device.' },
   { value: 'local', label: 'Other local server', hint: 'An OpenAI-compatible server on this machine.' },
   { value: 'gateway', label: 'Gateway', hint: 'A router such as OmniRoute that forwards to hosted providers.' },
   { value: 'cloud', label: 'Cloud provider', hint: 'A hosted API. Turns sent here are scrubbed when Privacy Mirror is on.' },
 ];
+
+/* Primnox Web reaches hosted providers only, straight from the browser, and has
+   no Privacy Mirror (docs/ARCHITECTURE_WEB.md D7): its one kind says so. */
+const KINDS = IS_WEB
+  ? [{ value: 'cloud', label: 'Cloud provider', hint: 'A hosted API. Your browser calls it directly, so Primnox\u2019s servers never see your messages.' }]
+  : ALL_KINDS;
 
 const DEFAULT_URL: Record<string, string> = {
   ollama: 'http://127.0.0.1:11434/v1',
@@ -168,7 +175,9 @@ export function ProfileDialog({
               hint={
                 editing?.has_key
                   ? 'A key is stored. Leave this blank to keep it.'
-                  : 'Kept in the OS keyring, never in the database, and never shown again.'
+                  : IS_WEB
+                    ? 'Kept in this browser, and never shown again.'
+                    : 'Kept in the OS keyring, never in the database, and never shown again.'
               }
             >
               <Input type="password" value={key} onChange={(_, d) => setKey(d.value)} placeholder={editing?.has_key ? '•••••••• stored' : ''} />
@@ -202,7 +211,7 @@ export function ProfileDialog({
                 <MessageBarBody>{error}</MessageBarBody>
               </MessageBar>
             )}
-            {!editing && (
+            {!editing && !IS_WEB && (
               <Caption1>
                 Hosted models are usually easier through OmniRoute, which keeps the keys on its side and falls back
                 between providers.

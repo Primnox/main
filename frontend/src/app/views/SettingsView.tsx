@@ -26,6 +26,7 @@ import { WellbeingSection } from '../settings/WellbeingSection';
 import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
 import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxCheckCircleFilled, PnxChevronDown, PnxChevronRight, PnxDesktop, PnxDismissCircleFilled, PnxMoon, PnxSun, PrimnoxMark, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
 import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
+import { IS_WEB } from '../../lib/platform';
 import { AccountTab } from '../settings/AccountTab';
 import { AdvancedTab } from '../settings/AdvancedTab';
 import { BenchmarkTab } from '../settings/BenchmarkTab';
@@ -697,11 +698,13 @@ export function SettingsView({
               {/* What you set up comes first. The measured numbers (Mission
                   control) are a look under the hood: there on request, not
                   the first thing on the page. */}
-              <CliConnectionsSection refreshKey={modelsVersion} />
+              {/* Subscriptions, OmniRoute and routing run on this machine: the web
+                  build has only the providers you add yourself. */}
+              {!IS_WEB && <CliConnectionsSection refreshKey={modelsVersion} />}
               <ProvidersSection refreshKey={modelsVersion} onChanged={bump} />
-              <OmniRouteSection refreshKey={modelsVersion} onChanged={bump} />
-              <RoutingSection refreshKey={modelsVersion} />
-              <CompareSection refreshKey={modelsVersion} />
+              {!IS_WEB && <OmniRouteSection refreshKey={modelsVersion} onChanged={bump} />}
+              {!IS_WEB && <RoutingSection refreshKey={modelsVersion} />}
+              {!IS_WEB && <CompareSection refreshKey={modelsVersion} />}
               <Button
                 appearance="subtle"
                 icon={modelDetails ? <PnxChevronDown /> : <PnxChevronRight />}

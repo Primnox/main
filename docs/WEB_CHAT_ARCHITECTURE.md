@@ -7,6 +7,34 @@ Goal: replies stream smoothly on a cheap laptop, the chat remembers things and m
 files, and each turn costs as little as possible in model tokens, server work and
 storage. Nothing here weakens D1/D2: the server and database only ever hold ciphertext.
 
+## 0. One interface, two backends (decided 2026-12-13)
+
+The web client's own interface (`web/client/src/ui`) was ported from desktop on
+2026-08-31 and fell 361 interface commits behind. So Primnox Web now runs the
+**desktop interface itself** (`frontend/`), built with `--mode web` (`.env.web`):
+
+- The interface talks to its backend in two ways only: `fetch` to lib/crs.ts's `API`,
+  and one WebSocket at `${API}/ws`. The web build points `API` at
+  `https://backend.primnox.invalid` and `frontend/src/web/backend.ts` answers both
+  in the page, with the desktop backend's routes and shapes. A route it doesn't
+  have answers 501 with a sentence, which the interface already shows.
+- `lib/platform.ts` `IS_WEB` hides what isn't true on the web: the Chat/Code
+  switch (D10), the Privacy Mirror badge (D7), subscriptions, OmniRoute, routing,
+  Compare and guides; provider wording says keys stay in the browser.
+- The model call reuses `web/client/src/model` (provider adapters, SSE), with the
+  same token batching as section 2.
+
+**Phase 1 (built, on branch `feature/web-desktop-ui`):** chats, streaming, stop,
+retry, drafts, model providers (add, test, list models), stored in IndexedDB.
+Not yet live: it has no sign-in, encryption, sync or tester keys, which the
+current live client has.
+
+**Phase 2:** swap `WebStore` for the existing encrypted runtime: Supabase Auth
+sign-in and vault unlock screens, rows sealed with the DEK and synced through
+Render (`web/client/src/runtime`), provider keys and the tester key kept in the
+vault. Then Render's static site builds `frontend` (`npm run build:web`,
+publish `frontend/dist-web`) in place of `web/client`.
+
 ## 1. One model call per turn
 
 ```

@@ -1,0 +1,173 @@
+import { describe, expect, it } from 'vitest';
+import type { StreamEvent } from '../../web/client/src/model';
+import { WEB_API, WebBackend, toModelProfile } from '../src/web/backend';
+import { FakeSocket } from '../src/web/bus';
+import { memoryKV } from '../src/web/store';
+
+/** A model that yields the given events, pausing `gapMs` between them. */
+function fakeRouter(events: StreamEvent[], gapMs = 0) {
+  const seen: { messages: unknown[] }[] = [];
+  return {
+    seen,
+    async *stream(req: { messages: unknown[]; signal?: AbortSignal }) {
+      seen.push({ messages: req.messages });
+      for (const e of events) {
+        if (gapMs) await new Promise((r) => setTimeout(r, gapMs));
+        if (req.signal?.aborted) return;
+        yield e;
+      }
+    },
+  };
+}
+
+const KEYED = { name: 'OpenRouter', base_url: 'https://openrouter.ai/api/v1', api_type: 'openai', model: 'm', api_key: 'k' };
+
+async function call(b: WebBackend, method: string, path: string, body?: unknown) {
+  return b.handle(method, new URL(WEB_API + path), body);
+}
+
+async function settle(b: WebBackend, cid: string) {
+  for (let i = 0; i < 200; i++) {
+    const { json } = await call(b, 'GET', `/conversations/${cid}/history`);
+    const turns = (json as { turns: { status: string }[] }).turns;
+    if (turns.length && turns.every((t) => ['completed', 'failed', 'cancelled'].includes(t.status))) return json as any;
+    await new Promise((r) => setTimeout(r, 5));
+  }
+  throw new Error('turn never finished');
+}
+
+describe('the in-page web backend', () => {
+  it('creates a chat, streams a reply, and the history read has it', async () => {
+    const router = fakeRouter([
+      { type: 'token', text: 'Hel' },
+      { type: 'token', text: 'lo' },
+      { type: 'done', finishReason: 'stop' },
+    ]);
+    const b = new WebBackend({ kv: memoryKV(), router: router as never, flushMs: 1 });
+    await call(b, 'POST', '/models', KEYED);
+    const { json: conv } = await call(b, 'POST', '/conversations', { title: 'New Chat' });
+    const cid = (conv as { id: string }).id;
+
+    const { status, json: turn } = await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'hi there' });
+    expect(status).toBe(200);
+    expect(turn).toMatchObject({ status: 'queued', user_message: { text: 'hi there' } });
+
+    const h = await settle(b, cid);
+    expect(h.turns[0]).toMatchObject({ status: 'completed', assistant_message: { text: 'Hello' } });
+    // A "New Chat" is named after its first message.
+    const { json: list } = await call(b, 'GET', '/conversations');
+    expect((list as any).conversations[0]).toMatchObject({ id: cid, title: 'hi there', turn_count: 1 });
+  });
+
+  it('sends earlier turns to the model as history, oldest first', async () => {
+    const router = fakeRouter([{ type: 'token', text: 'ok' }, { type: 'done', finishReason: 'stop' }]);
+    const b = new WebBackend({ kv: memoryKV(), router: router as never, flushMs: 1 });
+    await call(b, 'POST', '/models', KEYED);
+    const cid = ((await call(b, 'POST', '/conversations', {})).json as { id: string }).id;
+    await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'first' });
+    await settle(b, cid);
+    await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'second' });
+    await settle(b, cid);
+    expect(router.seen[1]!.messages).toEqual([
+      { role: 'user', content: 'first' },
+      { role: 'assistant', content: 'ok' },
+      { role: 'user', content: 'second' },
+    ]);
+  });
+
+  it('fails a turn with a sentence when no model is set up', async () => {
+    const b = new WebBackend({ kv: memoryKV(), router: fakeRouter([]) as never });
+    const cid = ((await call(b, 'POST', '/conversations', {})).json as { id: string }).id;
+    await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'hello' });
+    const h = await settle(b, cid);
+    expect(h.turns[0]).toMatchObject({ status: 'failed', error: { code: 'provider_auth', retryable: false } });
+    expect(h.turns[0].error.message).toMatch(/Settings/);
+  });
+
+  it('stops a reply and keeps what had arrived', async () => {
+    const router = fakeRouter(
+      [
+        { type: 'token', text: 'part ' },
+        { type: 'token', text: 'more ' },
+        { type: 'token', text: 'and more' },
+        { type: 'done', finishReason: 'stop' },
+      ],
+      15,
+    );
+    const b = new WebBackend({ kv: memoryKV(), router: router as never, flushMs: 1 });
+    await call(b, 'POST', '/models', KEYED);
+    const cid = ((await call(b, 'POST', '/conversations', {})).json as { id: string }).id;
+    const turn = (await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'go' })).json as { turn_id: string };
+    await new Promise((r) => setTimeout(r, 25));
+    await call(b, 'DELETE', `/turns/${turn.turn_id}`);
+    const h = await settle(b, cid);
+    expect(h.turns[0].status).toBe('cancelled');
+    expect(h.turns[0].assistant_message.text.startsWith('part')).toBe(true);
+    expect(h.turns[0].assistant_message.text).not.toContain('and more');
+  });
+
+  it('keeps chats across a reload (same storage, new backend)', async () => {
+    const kv = memoryKV();
+    const router = fakeRouter([{ type: 'token', text: 'saved' }, { type: 'done', finishReason: 'stop' }]);
+    const a = new WebBackend({ kv, router: router as never, flushMs: 1 });
+    await call(a, 'POST', '/models', KEYED);
+    const cid = ((await call(a, 'POST', '/conversations', {})).json as { id: string }).id;
+    await call(a, 'POST', `/conversations/${cid}/turns`, { text: 'remember me' });
+    await settle(a, cid);
+
+    const b = new WebBackend({ kv, router: router as never });
+    const { json } = await call(b, 'GET', `/conversations/${cid}/history`);
+    expect((json as any).turns[0].assistant_message.text).toBe('saved');
+    expect(((await call(b, 'GET', '/models')).json as any).profiles[0]).toMatchObject({ name: 'OpenRouter', has_key: true });
+  });
+
+  it('never writes an incognito chat to storage', async () => {
+    const kv = memoryKV();
+    const router = fakeRouter([{ type: 'token', text: 'x' }, { type: 'done', finishReason: 'stop' }]);
+    const a = new WebBackend({ kv, router: router as never, flushMs: 1 });
+    await call(a, 'POST', '/models', KEYED);
+    const cid = ((await call(a, 'POST', '/conversations', { incognito: true })).json as { id: string }).id;
+    await call(a, 'POST', `/conversations/${cid}/turns`, { text: 'secret' });
+    await settle(a, cid);
+    expect(await kv.get(`turns:${cid}`)).toBeUndefined();
+    expect(((await kv.get('conversations')) as unknown[]).length).toBe(0);
+  });
+
+  it('answers a route it does not have with a sentence, not a crash', async () => {
+    const b = new WebBackend({ kv: memoryKV(), router: fakeRouter([]) as never });
+    const { status, json } = await call(b, 'GET', '/code/sessions');
+    expect(status).toBe(501);
+    expect((json as { detail: string }).detail).toMatch(/desktop app/);
+  });
+
+  it('the socket replays missed events for the open chat, then says sync.complete', async () => {
+    const router = fakeRouter([{ type: 'token', text: 'hi' }, { type: 'done', finishReason: 'stop' }]);
+    const b = new WebBackend({ kv: memoryKV(), router: router as never, flushMs: 1 });
+    await call(b, 'POST', '/models', KEYED);
+    const cid = ((await call(b, 'POST', '/conversations', {})).json as { id: string }).id;
+    await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'q' });
+    await settle(b, cid);
+
+    const got: any[] = [];
+    const s = new FakeSocket(b.bus);
+    s.onmessage = (m) => got.push(JSON.parse(m.data));
+    await new Promise((r) => setTimeout(r, 0));
+    s.send(JSON.stringify({ type: 'hello', last_event_seen: 0, conversations: [cid] }));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(got.map((e) => e.kind)).toEqual(
+      expect.arrayContaining(['turn.created', 'token', 'turn.completed', 'sync.complete']),
+    );
+    expect(got.at(-1).kind).toBe('sync.complete');
+    const seqs = got.filter((e) => e.sequence != null).map((e) => e.sequence);
+    expect(seqs).toEqual([...seqs].sort((x, y) => x - y));
+  });
+
+  it('maps desktop profiles onto the web provider adapters', () => {
+    const base = { name: 'x', model: 'm', kind: 'cloud', api_key: 'k' };
+    expect(toModelProfile({ ...base, base_url: 'https://openrouter.ai/api/v1', api_type: 'openai' }).provider).toBe('openrouter');
+    expect(toModelProfile({ ...base, base_url: 'https://api.anthropic.com', api_type: 'anthropic' }).provider).toBe('anthropic');
+    expect(toModelProfile({ ...base, base_url: 'https://api.groq.com/openai/v1', api_type: 'openai' }).provider).toBe('groq');
+    const other = toModelProfile({ ...base, base_url: 'https://api.example.com/v1', api_type: 'openai' });
+    expect(other).toMatchObject({ provider: 'openrouter', baseUrl: 'https://api.example.com/v1' });
+  });
+});

@@ -20,14 +20,27 @@ applyEasyReading(readEasyReading())
 applyDisplayPrefs()
 installRipple()
 
-ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-  <React.StrictMode>
-    {/* Motion's animations (TurnBlock, RecoveryBlock) honour reduced motion
-        only under this; the CSS animations have their own media rules. */}
-    <MotionConfig reducedMotion="user">
-      <PrimnoxFluentProvider>
-        <App />
-      </PrimnoxFluentProvider>
-    </MotionConfig>
-  </React.StrictMode>,
-)
+function render() {
+  ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+    <React.StrictMode>
+      {/* Motion's animations (TurnBlock, RecoveryBlock) honour reduced motion
+          only under this; the CSS animations have their own media rules. */}
+      <MotionConfig reducedMotion="user">
+        <PrimnoxFluentProvider>
+          <App />
+        </PrimnoxFluentProvider>
+      </MotionConfig>
+    </React.StrictMode>,
+  )
+}
+
+/* Primnox Web runs this same interface with its backend in the page
+   (src/web/backend.ts). A dynamic import, so the desktop build carries none
+   of it, and installed before the first render so no request misses it. */
+if (import.meta.env.VITE_PRIMNOX_WEB === '1') {
+  import('./web/start')
+    .then(({ startWebBackend }) => startWebBackend())
+    .finally(render)
+} else {
+  render()
+}

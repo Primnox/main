@@ -281,6 +281,7 @@ export function FluentRail({
   collapsed = false,
   onToggleCollapsed,
   headerActions,
+  chatOnly = false,
   children,
 }: {
   activeView: RailView;
@@ -298,6 +299,9 @@ export function FluentRail({
   onShortcuts?: () => void;
   /** Icon-only rail. The destinations stay reachable; the chat list hides. */
   collapsed?: boolean;
+  /** No Chat/Code switch: Primnox Web is for chatting, coding stays in the
+   *  desktop app (docs/ARCHITECTURE_WEB.md, D10). */
+  chatOnly?: boolean;
   onToggleCollapsed?: () => void;
   /** Small buttons beside the sidebar toggle: where the app-wide ones (usage)
       go when there is no title bar to hold them. */
@@ -481,7 +485,7 @@ export function FluentRail({
         <NavDrawerHeader className={mergeClasses(styles.header, styles.headerCollapsed)}>
           <PrimnoxMark size={26} />
           {headerActions}
-          {modeSwitch(true)}
+          {!chatOnly && modeSwitch(true)}
         </NavDrawerHeader>
         <NavDrawerBody>
           <LiquidSelection selector={SELECTED} watch={activeView} />
@@ -569,7 +573,7 @@ export function FluentRail({
               <Button appearance="subtle" icon={<PnxPanelLeftClose20 />} onClick={onToggleCollapsed} aria-label="Collapse sidebar" />
             </Tooltip>
           ))}
-        {modeSwitch(false)}
+        {!chatOnly && modeSwitch(false)}
       </NavDrawerHeader>
 
       <NavDrawerBody>

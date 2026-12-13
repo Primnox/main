@@ -2,6 +2,19 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+Primnox Web:
+
+- **The desktop interface runs as Primnox Web** (`npm run dev:web` / `build:web`
+  in `frontend/`). Its backend runs in the page (`frontend/src/web/`), answering
+  the same routes the desktop backend does, so every interface change reaches
+  the web build with no port. Phase 1: chats, streaming, stop, retry, drafts and
+  model providers (add, test, list models) kept in the browser. Coding, desktop
+  control, local models, OmniRoute, guides and the Privacy Mirror badge are left
+  out of the web build. Sign-in, encryption and sync come next, then it replaces
+  the old web interface.
+- **Batched streaming** in the old web client: a reply is sent to Render in a few
+  background batches, not one awaited request per token.
+
 Polish (from the Claude parity report and the design videos):
 
 - **Export.** Privacy & Security has "Export all chats" (one Markdown file, with

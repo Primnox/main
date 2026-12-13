@@ -33,6 +33,7 @@ import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
 import { api, errorText, type ConversationState, type TurnFeedback } from '../../lib/crs';
+import { IS_WEB } from '../../lib/platform';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
 import { pastedAsFile } from '../../lib/longPaste';
@@ -1487,7 +1488,8 @@ export function ChatView({
              and the first reply. */
           extras={
             <>
-              <PrivacyBadge compact />
+              {/* No Privacy Mirror on the web (ARCHITECTURE_WEB D7): promising it would be false. */}
+              {!IS_WEB && <PrivacyBadge compact />}
               <ModelPicker onManage={onManageModels} withEffort />
             </>
           }
