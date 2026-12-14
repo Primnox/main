@@ -14,7 +14,7 @@ import {
 
 const H = 3_600_000;
 const T0 = Date.UTC(2026, 11, 13, 12, 0, 0);
-const LIMITS = { fiveHourUsd: 0.15, weekUsd: 0.4 };
+const LIMITS = { fiveHourUsd: 0.15, weekUsd: 0.4, monthUsd: 1 };
 
 describe('spending windows', () => {
   it('counts only what was spent inside the window', () => {
@@ -53,11 +53,39 @@ describe('spending windows', () => {
       { at: T0, usd: 0 },
       { at: T0 + H, usd: 5 },
     ];
-    expect(evaluate(s, T0 + H, { fiveHourUsd: 0, weekUsd: 0 }).over).toBeNull();
+    expect(evaluate(s, T0 + H, { fiveHourUsd: 0, weekUsd: 0, monthUsd: 0 }).over).toBeNull();
   });
 
   it('the month resets on the first, UTC', () => {
     expect(nextMonthStart(T0)).toBe(Date.UTC(2027, 0, 1));
+  });
+});
+
+describe('the month, per person', () => {
+  const D = (day: number, month = 11) => Date.UTC(2026, month, day, 12);
+  const roomy = { fiveHourUsd: 10, weekUsd: 10, monthUsd: 1 };
+
+  it('counts only this calendar month', () => {
+    const s: Sample[] = [
+      { at: D(28, 10), usd: 0 },
+      { at: D(30, 10), usd: 0.9 },
+      { at: D(10), usd: 1.2 },
+    ];
+    expect(evaluate(s, D(10), roomy).month.usedUsd).toBeCloseTo(0.3);
+    expect(evaluate(s, D(10), roomy).over).toBeNull();
+  });
+
+  it('is over at $1 across every key the person had, until the next month starts', () => {
+    // Spent on three keys in turn (each a fresh $1 at OpenRouter): the person's total is what counts.
+    const s: Sample[] = [
+      { at: D(1), usd: 0 },
+      { at: D(3), usd: 0.4 },
+      { at: D(12), usd: 0.8 },
+      { at: D(14), usd: 1.05 },
+    ];
+    const ev = evaluate(s, D(14), roomy);
+    expect(ev.over).toBe('month');
+    expect(ev.until).toBe(Date.UTC(2027, 0, 1));
   });
 });
 
@@ -133,6 +161,18 @@ describe('checking a key', () => {
     const st = await checkKey(f.deps, f.key);
     expect(st.fiveHour.usedUsd).toBeCloseTo(0.16);
     expect(st.pausedWindow).toBe('five_hour');
+  });
+
+  it('a re-added person’s new key starts at $0 at OpenRouter, but their month carries on', async () => {
+    // $0.95 spent this month on keys since retired; $0.06 on the new one.
+    const f = fake({ usage: [0, 0.06], retired: 0.95 });
+    f.samples.push({ at: Date.UTC(2026, 11, 2), usd: 0 });
+    await checkKey(f.deps, f.key);
+    f.advance(H);
+    const st = await checkKey(f.deps, f.key);
+    expect(st.month.usedUsd).toBeCloseTo(1.01);
+    expect(st.pausedWindow).toBe('month');
+    expect(st.pausedUntil).toBe(Date.UTC(2027, 0, 1));
   });
 
   it('records a sample only when the total moved', async () => {

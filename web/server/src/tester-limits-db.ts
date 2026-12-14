@@ -5,13 +5,17 @@
 import { pool } from './db.js';
 import { config } from './config.js';
 import { openRouterKeys } from './tester-keys.js';
-import { checkAll, checkKey, evaluate, nextMonthStart, WEEK_MS, type LimitDeps, type LiveKey, type UsageStatus, type WindowName } from './tester-limits.js';
+import { checkAll, checkKey, evaluate, nextMonthStart, samplesSince, type LimitDeps, type LiveKey, type UsageStatus, type WindowName } from './tester-limits.js';
 
 const ms = (d: Date | null): number | null => (d ? d.getTime() : null);
 
 export function limitDeps(): LimitDeps {
   return {
-    limits: { fiveHourUsd: config.testerFiveHourLimitUsd, weekUsd: config.testerWeekLimitUsd },
+    limits: {
+      fiveHourUsd: config.testerFiveHourLimitUsd,
+      weekUsd: config.testerWeekLimitUsd,
+      monthUsd: config.testerMonthlyLimitUsd,
+    },
     now: () => Date.now(),
     activeKeys: async (userId) => {
       const { rows } = await pool.query<{
@@ -87,13 +91,13 @@ export async function isPaused(userId: string): Promise<boolean> {
   return rows.length > 0;
 }
 
-/** Older than 8 days: gone, except each person's latest such sample (the baseline). */
+/** Older than 32 days (a month back, for the month window): gone, except each person's latest such sample (the baseline). */
 async function prune(): Promise<void> {
   await pool.query(
     `DELETE FROM tester_usage_samples s
-      WHERE s.at < now() - interval '8 days'
+      WHERE s.at < now() - interval '32 days'
         AND s.at < (SELECT max(at) FROM tester_usage_samples x
-                     WHERE x.user_id = s.user_id AND x.at < now() - interval '8 days')`,
+                     WHERE x.user_id = s.user_id AND x.at < now() - interval '32 days')`,
   );
 }
 
@@ -112,12 +116,12 @@ export async function usageFor(userId: string, freshMs: number): Promise<UsageSt
       // OpenRouter didn't answer: the last figures are still worth showing.
     }
   }
-  const samples = await deps.samples(userId, Date.now() - WEEK_MS);
+  const samples = await deps.samples(userId, samplesSince(Date.now()));
   const ev = evaluate(samples, Date.now(), deps.limits);
   return {
     fiveHour: ev.fiveHour,
     week: ev.week,
-    month: { usedUsd: key.monthUsd, limitUsd: key.monthLimitUsd, resetsAt: nextMonthStart(Date.now()) },
+    month: { usedUsd: ev.month.usedUsd, limitUsd: deps.limits.monthUsd, resetsAt: nextMonthStart(Date.now()) },
     pausedUntil: key.pausedUntil,
     pausedWindow: key.pausedWindow,
   };

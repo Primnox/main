@@ -320,16 +320,23 @@ export class Session {
     this.keysCt = keysCt;
   }
 
-  /** A first-run tester with no model gets their capped key. Never throws. */
+  /** A first-run tester with no model gets their capped key; so does someone
+   *  whose saved beta key was switched off (their role was removed, then given
+   *  back), who would otherwise be left with a key that only says no. Never throws. */
   async claimBetaCredit(): Promise<void> {
-    if (this.keys.profiles.length || !this.opts.renderApiBase) return;
+    const saved = this.keys.profiles.find((p) => p.name === TESTER_PROFILE_NAME);
+    if ((this.keys.profiles.length && !saved) || !this.opts.renderApiBase) return;
     try {
       const deps = { base: this.opts.renderApiBase, accessToken: this.auth.accessToken };
       const status = await fetchTesterStatus(deps);
       if (!status?.eligible) return;
-      const input = await claimTesterKey(deps, { replace: status.issued });
+      // Saved and still live on the server: nothing to do.
+      if (saved && status.issued) return;
+      const input = await claimTesterKey(deps, { replace: !saved && status.issued });
       const row = rowFromProfile({ ...input, id: 'beta', createdAt: Date.now() });
-      await this.saveKeys([...this.keys.profiles.filter((p) => p.name !== TESTER_PROFILE_NAME), row], row.name);
+      // Keep whichever model they had picked; a fresh account starts on the credit.
+      const active = this.keys.active && this.keys.active !== TESTER_PROFILE_NAME ? this.keys.active : row.name;
+      await this.saveKeys([...this.keys.profiles.filter((p) => p.name !== TESTER_PROFILE_NAME), row], active);
     } catch {
       // Settings, then Models still takes a key of their own.
     }

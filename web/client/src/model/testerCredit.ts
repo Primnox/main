@@ -77,7 +77,7 @@ export interface TesterUsage {
   week: { usedUsd: number; limitUsd: number };
   month: { usedUsd: number | null; limitUsd: number; resetsAt: number };
   pausedUntil: number | null;
-  pausedWindow: 'five_hour' | 'week' | null;
+  pausedWindow: 'five_hour' | 'week' | 'month' | null;
 }
 
 export async function fetchTesterUsage(deps: TesterCreditDeps): Promise<TesterUsage | null> {
@@ -93,7 +93,7 @@ export async function fetchTesterUsage(deps: TesterCreditDeps): Promise<TesterUs
       week: { used_usd: number; limit_usd: number };
       month: { used_usd: number | null; limit_usd: number; resets_at: number };
       paused_until: number | null;
-      paused_window: 'five_hour' | 'week' | null;
+      paused_window: 'five_hour' | 'week' | 'month' | null;
     };
     return {
       fiveHour: { usedUsd: b.five_hour.used_usd, limitUsd: b.five_hour.limit_usd },
@@ -128,7 +128,7 @@ export function limitMessage(u: TesterUsage, now: number, locale?: string): stri
   if (u.pausedUntil !== null && u.pausedWindow === 'week') {
     return `You’ve used this week’s beta credit (${usd(u.week.limitUsd)}). It frees up ${whenFree(u.pausedUntil, now, locale)}.`;
   }
-  if (u.month.usedUsd !== null && u.month.usedUsd >= u.month.limitUsd - 0.001) {
+  if ((u.pausedUntil !== null && u.pausedWindow === 'month') || (u.month.usedUsd !== null && u.month.usedUsd >= u.month.limitUsd - 0.001)) {
     const on = new Date(u.month.resetsAt).toLocaleDateString(locale, { month: 'long', day: 'numeric', timeZone: 'UTC' });
     return `You’ve used this month’s ${usd(u.month.limitUsd)} of beta credit. It resets on ${on}.`;
   }

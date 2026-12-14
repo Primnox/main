@@ -26,11 +26,24 @@ export interface Sample {
 export interface Limits {
   fiveHourUsd: number;
   weekUsd: number;
+  /** Per person and calendar month (UTC). OpenRouter's cap on each key is a
+   *  backstop only: a fresh key starts its own month at $0, so a person given
+   *  a new key (or removed and re-added) would otherwise get a fresh month. */
+  monthUsd: number;
 }
 
-export type WindowName = 'five_hour' | 'week';
+export type WindowName = 'five_hour' | 'week' | 'month';
 
-const SPANS: Record<WindowName, number> = { five_hour: FIVE_HOURS_MS, week: WEEK_MS };
+/** The start of this calendar month, UTC. */
+export function monthStart(now: number): number {
+  const d = new Date(now);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+}
+
+/** How far back samples are needed: the week, or the month if it began earlier. */
+export const samplesSince = (now: number) => Math.min(now - WEEK_MS, monthStart(now));
+
+const SPANS: Record<'five_hour' | 'week', number> = { five_hour: FIVE_HOURS_MS, week: WEEK_MS };
 
 /** Spend at time `t`: the last sample at or before it (or the earliest known). */
 export function usageAt(samples: Sample[], t: number): number {
@@ -61,6 +74,7 @@ export function freesAt(samples: Sample[], span: number, limit: number): number 
 export interface Evaluation {
   fiveHour: { usedUsd: number; limitUsd: number };
   week: { usedUsd: number; limitUsd: number };
+  month: { usedUsd: number; limitUsd: number };
   /** The window that keeps the key off longest, if any is spent. */
   over: WindowName | null;
   until: number | null;
@@ -70,13 +84,15 @@ export function evaluate(samples: Sample[], now: number, limits: Limits): Evalua
   const used = {
     five_hour: spentWithin(samples, now, FIVE_HOURS_MS),
     week: spentWithin(samples, now, WEEK_MS),
+    month: spentWithin(samples, now, now - monthStart(now)),
   };
-  const limit = { five_hour: limits.fiveHourUsd, week: limits.weekUsd };
+  const limit = { five_hour: limits.fiveHourUsd, week: limits.weekUsd, month: limits.monthUsd };
   let over: WindowName | null = null;
   let until: number | null = null;
-  for (const w of ['five_hour', 'week'] as WindowName[]) {
+  for (const w of ['five_hour', 'week', 'month'] as WindowName[]) {
     if (limit[w] <= 0 || used[w] < limit[w]) continue;
-    const t = freesAt(samples, SPANS[w], limit[w]) ?? now + SPANS[w];
+    // The month doesn't roll: it frees up when the next one starts.
+    const t = w === 'month' ? nextMonthStart(now) : (freesAt(samples, SPANS[w], limit[w]) ?? now + SPANS[w]);
     if (until === null || t > until) {
       until = t;
       over = w;
@@ -85,6 +101,7 @@ export function evaluate(samples: Sample[], now: number, limits: Limits): Evalua
   return {
     fiveHour: { usedUsd: used.five_hour, limitUsd: limits.fiveHourUsd },
     week: { usedUsd: used.week, limitUsd: limits.weekUsd },
+    month: { usedUsd: used.month, limitUsd: limits.monthUsd },
     over,
     until,
   };
@@ -147,7 +164,7 @@ export async function checkKey(deps: LimitDeps, key: LiveKey): Promise<UsageStat
   const u = await deps.openrouter.usage(key.keyHash);
   const total = (await deps.retiredUsd(key.userId)) + u.usd;
 
-  let samples = await deps.samples(key.userId, now - WEEK_MS);
+  let samples = await deps.samples(key.userId, samplesSince(now));
   const last = samples[samples.length - 1];
   // Totals only grow; a step is enough to know the spend at any moment.
   if (!last || total > last.usd + 1e-9) {
@@ -171,7 +188,8 @@ export async function checkKey(deps: LimitDeps, key: LiveKey): Promise<UsageStat
   return {
     fiveHour: ev.fiveHour,
     week: ev.week,
-    month: { usedUsd: u.monthUsd, limitUsd: key.monthLimitUsd, resetsAt: nextMonthStart(now) },
+    // The person's month, across every key they've had.
+    month: { usedUsd: ev.month.usedUsd, limitUsd: deps.limits.monthUsd, resetsAt: nextMonthStart(now) },
     pausedUntil,
     pausedWindow,
   };
