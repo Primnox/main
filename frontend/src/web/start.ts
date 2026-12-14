@@ -20,6 +20,7 @@ import { Session, httpVaultApi, memoryVaultApi } from './engine/session';
 import { WebGate, readRecovery } from './Gate';
 import { indexedDbKV, memoryKV } from './store';
 import { Files, memoryBlobs, supabaseBlobs } from './files';
+import { httpAdminApi, memoryAdminApi } from './admin';
 
 // Some private windows have no IndexedDB; then nothing outlasts the tab.
 const hasIdb = () => typeof indexedDB !== 'undefined';
@@ -76,6 +77,9 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       encryption: { mode: () => session.mode, setPassphrase: (p) => session.setPassphrase(p) },
       onSignedOut: () => window.location.reload(),
       testerUsage: () => fetchTesterUsage({ base: mock ? '' : config.renderApiBase, accessToken: auth.accessToken }),
+      admin: mock
+        ? memoryAdminApi(() => auth.getSnapshot().session?.email ?? null)
+        : httpAdminApi(config.renderApiBase, auth.accessToken),
       // Sealed here, stored in Supabase Storage (the person's own folder).
       files: new Files(
         mockServer?.blobs ??

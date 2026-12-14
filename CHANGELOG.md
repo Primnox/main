@@ -4,6 +4,10 @@
 
 Primnox Web:
 
+- Roles: admin, manager and beta tester. Admins and managers get a People section in
+  Settings › Account: everyone with an account, their role, sign-up and beta credit use. Managers
+  add and remove beta testers; admins change any role. A role can be given before someone signs
+  up. Every role gets beta credit; taking someone's last role away switches their credit off.
 - "Forgot your secret?" on the password card emails a reset link (the same answer whether or not
   an account exists). The link opens a "Choose a new secret." card, then the app; an expired link
   says so. Chats stay: without a personal passphrase they don't depend on the password.

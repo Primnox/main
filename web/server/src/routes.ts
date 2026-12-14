@@ -16,6 +16,7 @@ import { bootstrapUserRepo, resolveInstallation } from './github-connection.js';
 import { config } from './config.js';
 import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps } from './tester-keys.js';
 import { isPaused, nudge, usageFor } from './tester-limits-db.js';
+import { registerAdmin } from './admin.js';
 
 export interface RouteDeps {
   sync: SyncQueue;
@@ -84,7 +85,8 @@ function testerKeyDeps(): TesterKeyDeps {
     reissuesPer30d: config.testerKeyReissuesPer30d,
     now: () => new Date(),
     isTester: async (email) => {
-      const { rowCount } = await pool.query(`SELECT 1 FROM beta_testers WHERE lower(email) = $1`, [email]);
+      // Any role gets beta credit (migration 0008; admin.ts).
+      const { rowCount } = await pool.query(`SELECT 1 FROM roles WHERE email = $1`, [email]);
       return (rowCount ?? 0) > 0;
     },
     activeKey: async (userId) => {
@@ -125,6 +127,7 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
 
   app.register(async (r) => {
     r.addHook('preHandler', requireAuth);
+    registerAdmin(r);
 
     // CRS/1.0-W §4.3 — open a new turn; return before any model work.
     r.post<{ Params: { id: string }; Body: StartTurnBody }>(

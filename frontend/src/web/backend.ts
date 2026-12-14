@@ -13,6 +13,7 @@
 
 import { ModelRouter, type ChatMessage } from '../../../web/client/src/model';
 import type { Attachment } from '../../../web/client/src/model/types';
+import { AdminError, type AdminApi, type Role } from './admin';
 import { FileMissing, Files, MAX_FILE_BYTES, kindOf, readBytes, toBase64, type FileMeta } from './files';
 import { EventBus, FakeSocket } from './bus';
 import { toModelProfile } from './profiles';
@@ -54,6 +55,8 @@ export type BackendOptions = {
   testerUsage?: () => Promise<TesterUsage | null>;
   /** Attachments, sealed and stored (files.ts). Without it, files can't be attached. */
   files?: Files;
+  /** Roles and the admin dashboard (admin.ts). */
+  admin?: AdminApi;
 };
 
 export class WebBackend {
@@ -69,8 +72,10 @@ export class WebBackend {
   private onSignedOut: (() => void) | undefined;
   private testerUsage: BackendOptions['testerUsage'];
   private files: Files | undefined;
+  private admin: AdminApi | undefined;
 
   constructor(opts: BackendOptions) {
+    this.admin = opts.admin;
     this.testerUsage = opts.testerUsage;
     this.files = opts.files;
     this.account = opts.account;
@@ -193,6 +198,27 @@ export class WebBackend {
         throw new HttpError(503, 'Your passphrase couldn\u2019t be saved. Check your connection, then try again. Nothing changed.');
       }
     });
+    // Settings › Account › People (admins and managers): roles, on Primnox's server.
+    const admin = async <T,>(fn: (a: AdminApi) => Promise<T>): Promise<T> => {
+      if (!this.admin) throw new HttpError(404, 'Sign in to Primnox to see this.');
+      try {
+        return await fn(this.admin);
+      } catch (e) {
+        if (e instanceof AdminError) throw new HttpError(e.status, e.message);
+        throw new HttpError(503, 'Primnox\u2019s server didn\u2019t answer. Check your connection, then try again.');
+      }
+    };
+    this.on('GET', '/web/admin/me', async () => ({
+      role: this.admin ? await this.admin.me().catch(() => null) : null,
+      email: this.account?.email()?.toLowerCase() ?? null,
+    }));
+    this.on('GET', '/web/admin/people', async () => ({ people: await admin((a) => a.people()) }));
+    this.on('PUT', '/web/admin/people/{email}', async ({ body }, { email }) => {
+      const role = (body?.role ?? null) as Role | null;
+      await admin((a) => a.setRole(email, role));
+      return { email: email.trim().toLowerCase(), role };
+    });
+
     // Settings › Account: what a tester's beta credit has left in each window.
     this.on('GET', '/web/beta-credit', async () => {
       const u = this.testerUsage ? await this.testerUsage() : null;

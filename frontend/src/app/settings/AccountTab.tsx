@@ -32,6 +32,7 @@ import { CONNECT_ENDINGS, DeviceCodePanel } from '../account/DeviceCodePanel';
 import { Section, useSettingsStyles } from './shared';
 import { IS_WEB } from '../../lib/platform';
 import { BetaCreditSection } from '../../web/BetaCreditSection';
+import { AdminSection } from '../../web/AdminSection';
 
 const useStyles = makeStyles({
   who: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM },
@@ -190,6 +191,7 @@ export function AccountTab() {
       </Section>
 
       {IS_WEB && <BetaCreditSection />}
+      {IS_WEB && <AdminSection />}
 
       {/* GitHub backup and the beta check-in belong to the desktop app: the web
           account is already the encrypted copy, kept by Primnox Web's server. */}
