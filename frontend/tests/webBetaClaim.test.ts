@@ -71,3 +71,18 @@ describe('beta credit keys', () => {
     expect(posts).toEqual([]);
   });
 });
+
+describe('Jev for saved beta keys', () => {
+  it('a beta key saved on the old fixed model moves onto Jev; one the person changed stays', async () => {
+    server(true);
+    const s = await open();
+    await s.saveKeys([{ ...beta('sk-or-v1-live'), model: 'google/gemini-2.5-flash-lite' }], TESTER_PROFILE_NAME);
+    await s.claimBetaCredit();
+    expect(s.loadKeys().profiles[0]!.model).toBe('openrouter/auto');
+
+    const t = await open();
+    await t.saveKeys([{ ...beta('sk-or-v1-live'), model: 'anthropic/claude-haiku' }], TESTER_PROFILE_NAME);
+    await t.claimBetaCredit();
+    expect(t.loadKeys().profiles[0]!.model).toBe('anthropic/claude-haiku');
+  });
+});

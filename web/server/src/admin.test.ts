@@ -57,7 +57,24 @@ describe('credit, chats and reply stats', () => {
 
   it('a reply summary keeps numbers and a model, never text', () => {
     const s = parseTurnStat({ model: ' openrouter/auto ', status: 'completed', input_tokens: 812.4, output_tokens: 90, first_token_ms: 640, total_ms: 2100, text: 'my secret question' });
-    expect(s).toEqual({ model: 'openrouter/auto', input_tokens: 812, output_tokens: 90, first_token_ms: 640, total_ms: 2100, status: 'completed', error_code: null });
+    expect(s).toEqual({
+      model: 'openrouter/auto',
+      input_tokens: 812,
+      output_tokens: 90,
+      first_token_ms: 640,
+      total_ms: 2100,
+      status: 'completed',
+      error_code: null,
+      tier: null,
+      rerouted: false,
+      served_model: null,
+      reason: null,
+    });
+    // Jev's own fields: its tier, a switch away from the free router, the model that answered.
+    expect(
+      parseTurnStat({ model: 'Jev · low', status: 'completed', tier: 'low', rerouted: true, served_model: 'qwen/qwen3-32b', reason: 'free models busy', extra: 'x' }),
+    ).toMatchObject({ tier: 'low', rerouted: true, served_model: 'qwen/qwen3-32b', reason: 'free models busy' });
+    expect(parseTurnStat({ model: 'm', status: 'completed', tier: 'high', rerouted: 'yes' })).toMatchObject({ tier: null, rerouted: false });
     expect(JSON.stringify(s)).not.toContain('secret');
     expect(parseTurnStat({ model: 'm', status: 'failed', error_code: 'provider_auth; drop table' })?.error_code).toBe('provider_authdroptable');
     expect(parseTurnStat({ model: '', status: 'completed' })).toBeNull();

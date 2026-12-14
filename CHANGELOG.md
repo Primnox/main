@@ -4,6 +4,13 @@
 
 Primnox Web:
 
+- Jev picks the model for beta credit, per message: easy ones go to OpenRouter's free models, hard
+  ones (code, maths, files, long chats, and their follow-ups) to a paid model while the person's
+  budget allows, never the most expensive tier. It switches to a cheap paid model when the free
+  ones are busy or today's shared free requests are used up, and the Admin page shows where every
+  reply went, what was switched, and the free requests left today and this minute.
+- An Admin page for admins and managers: overview numbers, people and invitations, per-person credit
+  controls, an activity log, and (disclosed to testers) their chats.
 - Roles: admin, manager and beta tester. Admins and managers get a People section in
   Settings › Account: everyone with an account, their role, sign-up and beta credit use. Managers
   add and remove beta testers; admins change any role. A role can be given before someone signs

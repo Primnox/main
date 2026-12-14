@@ -117,12 +117,30 @@ async function spentSince(since: Date): Promise<number> {
   return Math.max(0, Number(rows[0]?.s ?? 0));
 }
 
+/** Free requests used across everyone: a free attempt is a reply on the free
+ *  tier, or one Jev switched away from it (the free try still counted). The day
+ *  is UTC, as OpenRouter's. */
+export async function freeQuota() {
+  const { rows } = await pool.query<{ today: string; minute: string }>(
+    `SELECT count(*) FILTER (WHERE at >= date_trunc('day', now() AT TIME ZONE 'utc') AT TIME ZONE 'utc') AS today,
+            count(*) FILTER (WHERE at > now() - interval '1 minute') AS minute
+       FROM turn_stats
+      WHERE (tier = 'free' OR rerouted) AND at > now() - interval '2 days'`,
+  );
+  return {
+    today: Number(rows[0]?.today ?? 0),
+    dayLimit: config.freeDailyLimit,
+    lastMinute: Number(rows[0]?.minute ?? 0),
+    minuteLimit: config.freeMinuteLimit,
+  };
+}
+
 async function overview() {
   const now = new Date();
   const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const week = new Date(now.getTime() - 7 * 86_400_000);
-  const [counts, spendToday, spendWeek, spendMonth, replies, byModel, daily] = await Promise.all([
+  const [counts, spendToday, spendWeek, spendMonth, replies, byModel, daily, free, jev, jevPeople] = await Promise.all([
     pool.query(
       `SELECT (SELECT count(*) FROM auth.users) AS accounts,
               (SELECT count(*) FROM auth.users WHERE email_confirmed_at IS NOT NULL) AS confirmed,
@@ -154,6 +172,24 @@ async function overview() {
               count(*) FILTER (WHERE status = 'failed') AS failed
          FROM turn_stats WHERE at > now() - interval '14 days'
         GROUP BY 1 ORDER BY 1`,
+    ),
+    freeQuota(),
+    // Jev, this week: where replies went, how many it switched, and why.
+    pool.query(
+      `SELECT coalesce(tier, 'chosen') AS tier, count(*) AS turns, count(*) FILTER (WHERE rerouted) AS rerouted,
+              count(*) FILTER (WHERE status = 'failed') AS failed, avg(first_token_ms) AS first_token_ms
+         FROM turn_stats WHERE at > now() - interval '7 days' GROUP BY 1 ORDER BY 1`,
+    ),
+    pool.query(
+      `SELECT lower(u.email) AS email,
+              count(*) FILTER (WHERE t.tier = 'free') AS free,
+              count(*) FILTER (WHERE t.tier = 'low') AS low,
+              count(*) FILTER (WHERE t.tier = 'medium') AS medium,
+              count(*) FILTER (WHERE t.rerouted) AS rerouted,
+              count(*) FILTER (WHERE t.tier = 'free' OR t.rerouted) AS free_requests
+         FROM turn_stats t JOIN auth.users u ON u.id = t.user_id
+        WHERE t.at > now() - interval '7 days'
+        GROUP BY 1 ORDER BY count(*) DESC LIMIT 50`,
     ),
   ]);
   const c = counts.rows[0] ?? {};
@@ -188,6 +224,22 @@ async function overview() {
       output_tokens: n(m.output_tokens),
     })),
     daily: daily.rows.map((d) => ({ day: d.day, turns: n(d.turns), failed: n(d.failed) })),
+    free,
+    jev: jev.rows.map((j) => ({
+      tier: j.tier,
+      turns: n(j.turns),
+      rerouted: n(j.rerouted),
+      failed: n(j.failed),
+      first_token_ms: j.first_token_ms === null ? null : Math.round(Number(j.first_token_ms)),
+    })),
+    jev_people: jevPeople.rows.map((p) => ({
+      email: p.email,
+      free: n(p.free),
+      low: n(p.low),
+      medium: n(p.medium),
+      rerouted: n(p.rerouted),
+      free_requests: n(p.free_requests),
+    })),
   };
 }
 
@@ -241,7 +293,7 @@ export function registerAdmin(r: FastifyInstance): void {
       uid ? usageFor(uid, 60_000).catch(() => null) : null,
       uid
         ? pool.query(
-            `SELECT at, model, input_tokens, output_tokens, first_token_ms, total_ms, status, error_code
+            `SELECT at, model, input_tokens, output_tokens, first_token_ms, total_ms, status, error_code, tier, rerouted, served_model, reason
                FROM turn_stats WHERE user_id = $1 ORDER BY at DESC LIMIT 50`,
             [uid],
           )
@@ -427,15 +479,35 @@ export function registerAdmin(r: FastifyInstance): void {
     return { version: rows[0]?.version ?? 0, current: NOTICE_VERSION };
   });
 
+  // Jev's view of the free requests everyone shares (web/client/src/model/jev.ts).
+  r.get('/jev/status', async (req, reply) => {
+    if (!(await roleOf(req.principal?.email))) return reply.code(204).send();
+    reply.header('cache-control', 'no-store');
+    return freeQuota();
+  });
+
   // How a reply on beta credit went: no text. Kept only for people with a role.
   r.post<{ Body: unknown }>('/telemetry/turn', async (req, reply) => {
     const stat = parseTurnStat(req.body);
     if (!stat) return refuse(reply, 400, 'That isn’t a reply summary.');
     if (!(await roleOf(req.principal?.email))) return reply.code(204).send();
     await pool.query(
-      `INSERT INTO turn_stats (user_id, model, input_tokens, output_tokens, first_token_ms, total_ms, status, error_code)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-      [req.principal!.userId, stat.model, stat.input_tokens, stat.output_tokens, stat.first_token_ms, stat.total_ms, stat.status, stat.error_code],
+      `INSERT INTO turn_stats (user_id, model, input_tokens, output_tokens, first_token_ms, total_ms, status, error_code, tier, rerouted, served_model, reason)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+      [
+        req.principal!.userId,
+        stat.model,
+        stat.input_tokens,
+        stat.output_tokens,
+        stat.first_token_ms,
+        stat.total_ms,
+        stat.status,
+        stat.error_code,
+        stat.tier,
+        stat.rerouted,
+        stat.served_model,
+        stat.reason,
+      ],
     );
     return reply.code(204).send();
   });

@@ -28,7 +28,7 @@ import {
   type VaultBlob,
 } from '../../../../web/client/src/crypto';
 import { aadFor } from '../../../../web/client/src/crypto/aad';
-import { claimTesterKey, fetchTesterStatus, TESTER_PROFILE_NAME } from '../../../../web/client/src/model/testerCredit';
+import { claimTesterKey, DEFAULT_MODEL, fetchTesterStatus, OLD_DEFAULT_MODEL, TESTER_PROFILE_NAME } from '../../../../web/client/src/model/testerCredit';
 import { fetchVault, putVault } from '../../../../web/client/src/vault/remote';
 import { LocalStore } from '../../../../web/client/src/storage/idb';
 import type { ProfileRow } from '../store';
@@ -324,6 +324,12 @@ export class Session {
    *  whose saved beta key was switched off (their role was removed, then given
    *  back), who would otherwise be left with a key that only says no. Never throws. */
   async claimBetaCredit(): Promise<void> {
+    // Saved before Jev, on the one fixed model: move it onto Jev. A model the person chose stays.
+    if (this.keys.profiles.some((p) => p.name === TESTER_PROFILE_NAME && p.model === OLD_DEFAULT_MODEL))
+      await this.saveKeys(
+        this.keys.profiles.map((p) => (p.name === TESTER_PROFILE_NAME && p.model === OLD_DEFAULT_MODEL ? { ...p, model: DEFAULT_MODEL } : p)),
+        this.keys.active,
+      ).catch(() => undefined);
     const saved = this.keys.profiles.find((p) => p.name === TESTER_PROFILE_NAME);
     if ((this.keys.profiles.length && !saved) || !this.opts.renderApiBase) return;
     try {

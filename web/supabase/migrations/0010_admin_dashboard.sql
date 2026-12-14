@@ -43,10 +43,18 @@ create table if not exists turn_stats (
   first_token_ms int check (first_token_ms is null or first_token_ms >= 0),
   total_ms       int check (total_ms is null or total_ms >= 0),
   status         text not null check (status in ('completed', 'failed', 'cancelled')),
-  error_code     text check (error_code is null or length(error_code) <= 64)
+  error_code     text check (error_code is null or length(error_code) <= 64),
+  -- Jev (web/client/src/model/jev.ts): its tier, whether the free router
+  -- couldn't take it and it switched, the model that actually answered, and why.
+  tier           text check (tier is null or tier in ('free', 'low', 'medium')),
+  rerouted       boolean not null default false,
+  served_model   text check (served_model is null or length(served_model) <= 200),
+  reason         text check (reason is null or length(reason) <= 80)
 );
 create index if not exists idx_turn_stats_user_at on turn_stats (user_id, at desc);
 create index if not exists idx_turn_stats_at on turn_stats (at desc);
+-- Free requests are counted per minute and per day across everyone (/jev/status).
+create index if not exists idx_turn_stats_free on turn_stats (at desc) where tier = 'free' or rerouted;
 alter table turn_stats enable row level security;
 
 create table if not exists admin_log (

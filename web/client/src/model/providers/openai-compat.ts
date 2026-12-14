@@ -59,6 +59,7 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
             stream_options: { include_usage: true },
             temperature: req.profile.temperature,
             max_tokens: req.profile.maxOutputTokens,
+            ...(req.profile.extraBody ?? {}),
           }),
         });
       } catch (e) {
@@ -77,6 +78,7 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
       }
 
       let finish = 'stop';
+      let named = false;
       for await (const msg of parseSSE(res.body, req.signal)) {
         const line = msg.data.trim();
         if (!line || line === '[DONE]') continue;
@@ -85,6 +87,10 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
           json = JSON.parse(line);
         } catch {
           continue;
+        }
+        if (!named && typeof json.model === 'string' && json.model) {
+          named = true;
+          yield { type: 'model', model: json.model };
         }
         const choice = json.choices?.[0];
         const delta = choice?.delta?.content;
@@ -113,6 +119,7 @@ async function safeText(res: Response): Promise<string> {
 }
 
 interface OACompletionChunk {
+  model?: string;
   choices?: Array<{
     delta?: { content?: string };
     finish_reason?: string | null;

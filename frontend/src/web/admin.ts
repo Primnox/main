@@ -37,6 +37,10 @@ export type TurnStat = {
   total_ms: number | null;
   status: string;
   error_code: string | null;
+  tier?: 'free' | 'low' | 'medium' | null;
+  rerouted?: boolean;
+  served_model?: string | null;
+  reason?: string | null;
 };
 
 export type LogEntry = { id: number; at: string; actor: string; action: string; target: string | null; detail: Record<string, unknown> | null };
@@ -66,6 +70,11 @@ export type Overview = {
   };
   models: { model: string; turns: number; failed: number; first_token_ms: number | null; output_tokens: number }[];
   daily: { day: string; turns: number; failed: number }[];
+  /** OpenRouter's free requests, shared by everyone (Jev steers around them). */
+  free?: { today: number; dayLimit: number; lastMinute: number; minuteLimit: number };
+  /** Jev this week: replies per tier ('chosen' = a model the person picked), switches, failures. */
+  jev?: { tier: string; turns: number; rerouted: number; failed: number; first_token_ms: number | null }[];
+  jev_people?: { email: string; free: number; low: number; medium: number; rerouted: number; free_requests: number }[];
 };
 
 /** A sealed vault row and sealed records, as the server keeps them. */

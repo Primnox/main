@@ -7,6 +7,7 @@
  * Reply stats: for replies on beta credit only, how it went, never what was
  * said (model, tokens, time to first word, total time, how it ended). */
 import { fetchTesterStatus } from '../../../web/client/src/model/testerCredit';
+import type { FreeQuota } from '../../../web/client/src/model/jev';
 
 export const NOTICE_VERSION = 1;
 
@@ -41,6 +42,20 @@ export function memoryNotice() {
       seen = true;
     },
   };
+}
+
+/** The free requests every tester shares, for Jev. Null when the server doesn't say. */
+export async function fetchJevStatus(base: string, accessToken: () => Promise<string>): Promise<FreeQuota | null> {
+  try {
+    const r = await fetch(`${base}/jev/status`, { headers: { authorization: `Bearer ${await accessToken()}` } });
+    if (r.status !== 200) return null;
+    const j = (await r.json()) as Partial<FreeQuota>;
+    return typeof j.today === 'number' && typeof j.dayLimit === 'number' && typeof j.lastMinute === 'number' && typeof j.minuteLimit === 'number'
+      ? (j as FreeQuota)
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function sendTurnStat(base: string, accessToken: () => Promise<string>, stat: unknown): Promise<void> {

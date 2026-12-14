@@ -153,7 +153,8 @@ describe('the full dashboard', () => {
     for (let i = 0; i < 100 && stats.length < 1; i++) await new Promise((r) => setTimeout(r, 5));
     await new Promise((r) => setTimeout(r, 30));
     expect(stats).toHaveLength(1);
-    expect(stats[0]).toMatchObject({ model: 'openrouter/auto', input_tokens: 12, output_tokens: 3, status: 'completed', error_code: null });
+    // The beta profile is on Jev: an easy message went free.
+    expect(stats[0]).toMatchObject({ model: 'Jev · free', tier: 'free', rerouted: false, input_tokens: 12, output_tokens: 3, status: 'completed', error_code: null });
     expect(JSON.stringify(stats)).not.toContain('private');
   });
 });

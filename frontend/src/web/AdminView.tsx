@@ -72,6 +72,9 @@ const useStyles = makeStyles({
   barFail: { backgroundColor: tokens.colorPaletteRedBackground3 },
   tableWrap: { overflowX: 'auto', borderRadius: tokens.borderRadiusXLarge, border: `1px solid ${tokens.colorNeutralStroke2}` },
   row: { cursor: 'pointer' },
+  /* Wide enough that the role menu never sits on the next column; narrower windows scroll sideways. */
+  peopleTable: { minWidth: '880px' },
+  roleMenu: { minWidth: '140px' },
   form: { display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap', alignItems: 'flex-end' },
   email: { minWidth: '240px', flex: '1 1 240px' },
   drawer: { width: 'min(620px, 100vw)' },
@@ -238,6 +241,67 @@ function OverviewTab() {
         </div>
       )}
       {r.turns === 0 && <Body1 className={s.dim}>No replies on beta credit this week yet.</Body1>}
+
+      {o.free && (
+        <>
+          <Subtitle1>Jev</Subtitle1>
+          <Caption1 className={s.dim}>
+            Free requests are shared by everyone on your OpenRouter account. Jev sends easy messages to free models, hard ones to a paid model while a
+            person&rsquo;s budget allows, and switches to a cheap paid model when the free ones are busy or used up.
+          </Caption1>
+          <div className={s.tiles}>
+            <Tile
+              label="Free requests today (UTC)"
+              value={`${o.free.today} of ${o.free.dayLimit}`}
+              note={o.free.dayLimit <= 50 ? 'Buying $10 of OpenRouter credit, once, raises this to 1000 a day' : undefined}
+            />
+            <Tile label="Free requests this minute" value={`${o.free.lastMinute} of ${o.free.minuteLimit}`} />
+            {(['free', 'low', 'medium', 'chosen'] as const).map((t) => {
+              const row = o.jev?.find((j) => j.tier === t);
+              if (!row) return null;
+              const label = t === 'chosen' ? 'A model they picked' : t === 'free' ? 'Free' : `Paid, ${t}`;
+              return (
+                <Tile
+                  key={t}
+                  label={`${label} (7 days)`}
+                  value={String(row.turns)}
+                  note={[row.rerouted ? `${row.rerouted} switched from free` : '', row.failed ? `${row.failed} failed` : '', row.first_token_ms !== null ? `first word ${secs(row.first_token_ms)}` : '']
+                    .filter(Boolean)
+                    .join(' · ') || undefined}
+                />
+              );
+            })}
+          </div>
+          {o.jev_people && o.jev_people.length > 0 && (
+            <div className={s.tableWrap}>
+              <Table size="small" aria-label="Jev by person">
+                <TableHeader>
+                  <TableRow>
+                    <TableHeaderCell>Person</TableHeaderCell>
+                    <TableHeaderCell>Free</TableHeaderCell>
+                    <TableHeaderCell>Paid, low</TableHeaderCell>
+                    <TableHeaderCell>Paid, medium</TableHeaderCell>
+                    <TableHeaderCell>Switched from free</TableHeaderCell>
+                    <TableHeaderCell>Free requests used</TableHeaderCell>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {o.jev_people.map((p) => (
+                    <TableRow key={p.email}>
+                      <TableCell>{p.email}</TableCell>
+                      <TableCell>{p.free}</TableCell>
+                      <TableCell>{p.low}</TableCell>
+                      <TableCell>{p.medium}</TableCell>
+                      <TableCell>{p.rerouted}</TableCell>
+                      <TableCell>{p.free_requests}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </>
+      )}
     </>
   );
 }
@@ -343,7 +407,7 @@ function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
         <Caption1 className={s.dim}>Loading…</Caption1>
       ) : (
         <div className={s.tableWrap}>
-          <Table size="small" aria-label="People">
+          <Table size="small" aria-label="People" className={s.peopleTable}>
             <TableHeader>
               <TableRow>
                 <TableHeaderCell>Email</TableHeaderCell>
@@ -362,6 +426,7 @@ function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
                     {canEdit(p) ? (
                       <Dropdown
                         size="small"
+                        className={s.roleMenu}
                         aria-label={`Role for ${p.email}`}
                         value={p.role ? LABEL[p.role] : 'No role'}
                         selectedOptions={[p.role ?? 'none']}
@@ -563,11 +628,11 @@ function PersonPanel({
                 <div className={s.section}>
                   <Subtitle2>Credit controls</Subtitle2>
                   <Switch
-                    checked={p.paused}
+                    checked={!p.paused}
                     disabled={busy}
-                    label={p.paused ? 'Paused: their beta credit is off' : 'Credit is on'}
+                    label={p.paused ? 'Beta credit paused by an admin' : 'Beta credit on'}
                     onChange={(_, v) =>
-                      void act(() => call('PUT', `${who(p.email)}/credit`, { paused: v.checked }), v.checked ? 'Their beta credit is paused.' : 'Their beta credit is back on.')
+                      void act(() => call('PUT', `${who(p.email)}/credit`, { paused: !v.checked }), v.checked ? 'Their beta credit is back on.' : 'Their beta credit is paused.')
                     }
                   />
                   <Caption1 className={s.dim}>Their own limits, in dollars. Leave a box empty for the default.</Caption1>
@@ -632,7 +697,8 @@ function PersonPanel({
                       <TableHeader>
                         <TableRow>
                           <TableHeaderCell>When</TableHeaderCell>
-                          <TableHeaderCell>Model</TableHeaderCell>
+                          <TableHeaderCell>Route</TableHeaderCell>
+                          <TableHeaderCell>Answered by</TableHeaderCell>
                           <TableHeaderCell>Tokens</TableHeaderCell>
                           <TableHeaderCell>First word</TableHeaderCell>
                           <TableHeaderCell>How it ended</TableHeaderCell>
@@ -642,7 +708,11 @@ function PersonPanel({
                         {d!.turns.map((t, i) => (
                           <TableRow key={`${t.at}-${i}`}>
                             <TableCell>{when(t.at)}</TableCell>
-                            <TableCell>{t.model}</TableCell>
+                            <TableCell title={t.reason ?? undefined}>
+                              {t.model}
+                              {t.rerouted ? ' (switched from free)' : ''}
+                            </TableCell>
+                            <TableCell>{t.served_model ?? '\u2014'}</TableCell>
                             <TableCell>
                               {t.input_tokens ?? '?'} / {t.output_tokens ?? '?'}
                             </TableCell>

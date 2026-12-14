@@ -51,6 +51,10 @@ export interface TurnStat {
   total_ms: number | null;
   status: 'completed' | 'failed' | 'cancelled';
   error_code: string | null;
+  tier: 'free' | 'low' | 'medium' | null;
+  rerouted: boolean;
+  served_model: string | null;
+  reason: string | null;
 }
 
 const count = (x: unknown, max: number): number | null =>
@@ -71,5 +75,9 @@ export function parseTurnStat(b: unknown): TurnStat | null {
     total_ms: count(o.total_ms, 3_600_000),
     status,
     error_code: code || null,
+    tier: o.tier === 'free' || o.tier === 'low' || o.tier === 'medium' ? o.tier : null,
+    rerouted: o.rerouted === true,
+    served_model: typeof o.served_model === 'string' && o.served_model.trim() ? o.served_model.trim().slice(0, 200) : null,
+    reason: typeof o.reason === 'string' && o.reason.trim() ? o.reason.trim().slice(0, 80) : null,
   };
 }

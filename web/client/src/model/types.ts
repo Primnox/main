@@ -29,6 +29,8 @@ export interface ModelProfile {
   baseUrl?: string;
   maxOutputTokens?: number;
   temperature?: number;
+  /** Provider-specific request fields (OpenRouter's router settings: jev.ts). */
+  extraBody?: Record<string, unknown>;
 }
 
 export interface ModelRequest {
@@ -41,6 +43,8 @@ export interface ModelRequest {
 export type StreamEvent =
   | { type: 'token'; text: string }
   | { type: 'usage'; inputTokens: number; outputTokens: number }
+  /** The model that actually answered, when a router picked it (OpenRouter's chunk `model`). */
+  | { type: 'model'; model: string }
   | { type: 'done'; finishReason: string }
   | { type: 'error'; code: ErrorCode; message: string; retryable: boolean };
 

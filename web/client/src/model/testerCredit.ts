@@ -4,11 +4,13 @@
    which follows the tester to their other devices. */
 
 import type { ProfileInput } from '../vault/keys';
+import { JEV_MODEL } from './jev';
 
 export const TESTER_PROFILE_NAME = 'Primnox beta credit';
-// Cheap enough that a $1 month lasts ($0.10/M in, $0.40/M out on OpenRouter,
-// December 2026); the tester can pick another model.
-const DEFAULT_MODEL = 'google/gemini-2.5-flash-lite';
+// Jev (jev.ts) picks per message: free models first, paid ones for hard work while the budget allows.
+export const DEFAULT_MODEL = JEV_MODEL;
+/** The one fixed model beta keys used before Jev; saved profiles move off it (engine/session.ts). */
+export const OLD_DEFAULT_MODEL = 'google/gemini-2.5-flash-lite';
 
 export interface TesterCreditDeps {
   base: string;

@@ -38,6 +38,10 @@ export const config = {
   // and switches off keys; it cannot call models. Unset = feature off.
   openrouterManagementKey: process.env.OPENROUTER_MANAGEMENT_KEY ?? '',
   testerMonthlyLimitUsd: num('TESTER_MONTHLY_LIMIT_USD', 1),
+  // OpenRouter's free models, shared by every tester on the operator's account:
+  // 20 a minute, and 50 a day (1000 once $10 of credit has ever been bought).
+  freeDailyLimit: num('OPENROUTER_FREE_DAILY_LIMIT', 50),
+  freeMinuteLimit: num('OPENROUTER_FREE_MINUTE_LIMIT', 20),
   testerKeyReissuesPer30d: num('TESTER_KEY_REISSUES_PER_30D', 2),
   // Rolling windows on top of the monthly cap (tester-limits.ts). 0 turns one off.
   testerFiveHourLimitUsd: num('TESTER_5H_LIMIT_USD', 0.15),
