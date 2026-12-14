@@ -20,6 +20,7 @@
  * is no second format to translate. */
 import type { ChatStore, ConversationRow, KV, ProfileRow, RemoteChange, TurnRow } from '../store';
 import type { Cache, Live, RecordsApi, Row } from './io';
+import type { FileMeta } from '../files';
 import { openLive, openRecord, sealLive, sealRecord, type Kind } from './seal';
 
 type ConvBody = Pick<ConversationRow, 'title' | 'created_at' | 'pinned_at' | 'archived_at' | 'folder_id' | 'memory_off'>;
@@ -50,6 +51,8 @@ export type EngineDeps = {
 };
 
 const SETTINGS_ID = 'set_main';
+/** The attachment list (files.ts), sealed like settings. A 'set' row, so the server needs no new kind. */
+const FILES_ID = 'set_files';
 const MAX_BATCH = 200;
 const TERMINAL = new Set(['completed', 'failed', 'cancelled']);
 
@@ -59,6 +62,7 @@ export class Engine implements ChatStore {
   activeProfile: string | null = null;
   settings: Record<string, unknown> = {};
   drafts: Record<string, string> = {};
+  files: FileMeta[] = [];
 
   /** Every record known here, sealed, by id. */
   private rows = new Map<string, Row>();
@@ -237,6 +241,10 @@ export class Engine implements ChatStore {
     return this.write('set', SETTINGS_ID, null, this.settings);
   }
 
+  saveFiles(): Promise<void> {
+    return this.write('set', FILES_ID, null, { files: this.files });
+  }
+
   async saveDrafts(): Promise<void> {
     await this.d.kv.set('drafts', this.drafts);
   }
@@ -370,7 +378,7 @@ export class Engine implements ChatStore {
           listChanged = true;
         }
       } else if (r.kind === 'set') {
-        if (opened[i]) this.settings = opened[i] as Record<string, unknown>;
+        if (opened[i]) this.applySet(r.id, opened[i]);
       } else {
         const cid = r.conversation_id!;
         this.refreshCounts(cid);
@@ -455,10 +463,15 @@ export class Engine implements ChatStore {
       this.stats.decrypted++;
       const body = await openRecord<unknown>(this.d.dek, r.kind, r.id, r.body!);
       if (r.kind === 'conv') this.setConversation(r, body as ConvBody);
-      else this.settings = body as Record<string, unknown>;
+      else this.applySet(r.id, body);
     } catch {
       /* skip what doesn't open */
     }
+  }
+
+  private applySet(id: string, body: unknown) {
+    if (id === FILES_ID) this.files = ((body as { files?: FileMeta[] })?.files ?? []).filter((f) => f && typeof f.id === 'string');
+    else if (id === SETTINGS_ID) this.settings = body as Record<string, unknown>;
   }
 
   private setConversation(r: Row, b: ConvBody) {

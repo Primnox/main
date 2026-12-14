@@ -32,6 +32,7 @@ import {
 } from '@fluentui/react-components';
 import { GooSpinner, PnxChevronLeft, PnxChevronRight, PnxDismiss, PnxDownload, PnxHistory } from '@primnox/ui';
 import { API, api, type AssetVersions } from '../lib/crs';
+import { assetLinkProps, useAssetUrl } from '../lib/assetUrl';
 import { ResizeHandle, usePaneWidth } from './ResizeHandle';
 
 export interface PreviewTarget {
@@ -226,8 +227,10 @@ export function FilePreviewDialog({
     };
   }, [target?.id]);
 
+  // Before the early return: a hook runs on every render.
+  const shownSrc = useAssetUrl(target?.id, true);
   if (!target) return null;
-  const inlineSrc = api.assetUrl(target.id, true);
+  const inlineSrc = shownSrc ?? '';
 
   let content: React.ReactNode;
   if (error) {
@@ -236,7 +239,7 @@ export function FilePreviewDialog({
         <MessageBarBody>Could not load a preview: {error}</MessageBarBody>
       </MessageBar>
     );
-  } else if (!preview) {
+  } else if (!preview || (!shownSrc && ['pdf', 'image', 'video', 'audio'].includes(preview.kind))) {
     content = (
       <div className={styles.center}>
         <GooSpinner size="tiny" />
@@ -413,8 +416,7 @@ export function FilePreviewDialog({
             size="small"
             icon={<PnxDownload />}
             as="a"
-            href={api.assetUrl(target.id)}
-            download={target.name}
+            {...assetLinkProps(target.id, target.name)}
             aria-label={`Download ${target.name}`}
           />
           <Button appearance="subtle" size="small" icon={<PnxDismiss />} aria-label="Close" onClick={onClose} />
@@ -509,8 +511,7 @@ export function FilePreviewDialog({
               appearance="primary"
               icon={<PnxDownload />}
               as="a"
-              href={api.assetUrl(target.id)}
-              download={target.name}
+              {...assetLinkProps(target.id, target.name)}
             >
               Download
             </Button>

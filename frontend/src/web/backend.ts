@@ -12,6 +12,8 @@
    Coding, desktop control and local models stay desktop-only (D10). */
 
 import { ModelRouter, type ChatMessage } from '../../../web/client/src/model';
+import type { Attachment } from '../../../web/client/src/model/types';
+import { FileMissing, Files, MAX_FILE_BYTES, kindOf, readBytes, toBase64, type FileMeta } from './files';
 import { EventBus, FakeSocket } from './bus';
 import { toModelProfile } from './profiles';
 import { TESTER_PROFILE_NAME, limitMessage, type TesterUsage } from '../../../web/client/src/model/testerCredit';
@@ -50,6 +52,8 @@ export type BackendOptions = {
   onSignedOut?: () => void;
   /** A tester's beta-credit spend per window (server: GET /model-key/usage); null when they have none. */
   testerUsage?: () => Promise<TesterUsage | null>;
+  /** Attachments, sealed and stored (files.ts). Without it, files can't be attached. */
+  files?: Files;
 };
 
 export class WebBackend {
@@ -64,9 +68,11 @@ export class WebBackend {
   private encryption: BackendOptions['encryption'];
   private onSignedOut: (() => void) | undefined;
   private testerUsage: BackendOptions['testerUsage'];
+  private files: Files | undefined;
 
   constructor(opts: BackendOptions) {
     this.testerUsage = opts.testerUsage;
+    this.files = opts.files;
     this.account = opts.account;
     this.encryption = opts.encryption;
     this.onSignedOut = opts.onSignedOut;
@@ -129,7 +135,7 @@ export class WebBackend {
     this.routes.push({ method, pattern, keys, fn });
   }
 
-  async handle(method: string, url: URL, body: any): Promise<{ status: number; json: unknown }> {
+  async handle(method: string, url: URL, body: any): Promise<{ status: number; json: unknown; raw?: Response }> {
     await this.ready;
     const path = url.pathname.replace(/\/+$/, '') || '/';
     for (const r of this.routes) {
@@ -139,7 +145,10 @@ export class WebBackend {
       const params: Record<string, string> = {};
       r.keys.forEach((k, i) => (params[k] = decodeURIComponent(m[i + 1]!)));
       try {
-        return { status: 200, json: await r.fn({ method, path, query: url.searchParams, body }, params) };
+        const out = await r.fn({ method, path, query: url.searchParams, body }, params);
+        // A file's bytes, sent as they are.
+        if (out instanceof Response) return { status: out.status, json: null, raw: out };
+        return { status: 200, json: out };
       } catch (e) {
         // lib/crs.ts friendlyError shows a 400's own sentence only when it has a code.
         if (e instanceof HttpError)
@@ -275,7 +284,7 @@ export class WebBackend {
     });
     this.on('GET', '/conversations/{id}/feedback', () => ({ feedback: {} }));
     this.on('POST', '/conversations/{id}/turns', ({ body }, { id }) =>
-      this.createTurn(id, String(body?.text ?? ''), null, body?.model_profile),
+      this.createTurn(id, String(body?.text ?? ''), null, body?.model_profile, Array.isArray(body?.asset_ids) ? body.asset_ids : []),
     );
     this.on('DELETE', '/turns/{id}', (_r, { id }) => {
       this.running.get(id)?.abort();
@@ -285,8 +294,16 @@ export class WebBackend {
       const found = await this.findTurn(id);
       if (!found) throw new HttpError(404, 'That message no longer exists. It may have been deleted.');
       const text = typeof body?.text === 'string' ? body.text : found.turn.user_message.text;
-      return this.createTurn(found.turn.conversation_id, text, id, body?.model_profile);
+      return this.createTurn(
+        found.turn.conversation_id,
+        text,
+        id,
+        body?.model_profile,
+        (found.turn.assets ?? []).map((a) => a.id),
+      );
     });
+
+    this.defineFileRoutes();
 
     this.on('GET', '/search', ({ query }) => {
       const q = (query.get('q') ?? '').trim().toLowerCase();
@@ -440,10 +457,150 @@ export class WebBackend {
     };
   }
 
-  private async createTurn(cid: string, rawText: string, retryOf: string | null, profileName?: unknown) {
+  // ── attachments (files.ts) ─────────────────────────────────────────────
+  private defineFileRoutes() {
+    const meta = (id: string) => {
+      const f = this.store.files.find((x) => x.id === id);
+      if (!f) throw new HttpError(404, 'That file no longer exists. It may have been deleted.');
+      return f;
+    };
+    const row = (f: FileMeta) => ({
+      id: f.id,
+      kind: f.kind,
+      source: 'upload',
+      original_name: f.name,
+      bytes: f.bytes,
+      status: 'ready',
+      created_at: f.created_at,
+      conversation_id: f.conversation_id,
+    });
+    this.on('POST', '/assets', async ({ body }) => {
+      if (!this.files) throw new HttpError(400, 'Sign in to Primnox to attach files.');
+      const file = body instanceof FormData ? body.get('file') : null;
+      if (!(file instanceof Blob)) throw new HttpError(400, 'Choose a file to attach.');
+      const name = (file as File).name || 'file';
+      const cid = body.get('conversation_id');
+      const conv = typeof cid === 'string' ? this.store.conversations.get(cid) : undefined;
+      if (conv?.incognito) throw new HttpError(400, 'Incognito chats keep nothing, so files can\u2019t be attached here.');
+      const kind = kindOf(name, file.type);
+      if (!kind)
+        throw new HttpError(400, `Primnox Web can read pictures, PDFs and text files. Save ${name} as a PDF or text first, or open it in the desktop app.`);
+      if (file.size > MAX_FILE_BYTES) throw new HttpError(400, `${name} is over 20 MB. Attach a smaller file, or use the desktop app.`);
+      const f: FileMeta = {
+        id: `asset_${crypto.randomUUID()}`,
+        name,
+        mime: kind.mime,
+        kind: kind.kind,
+        bytes: file.size,
+        created_at: Date.now(),
+        conversation_id: conv ? conv.id : null,
+        sent: false,
+      };
+      try {
+        await this.files.put(f.id, await readBytes(file));
+      } catch {
+        throw new HttpError(503, `${name} couldn\u2019t be uploaded. Check your connection, then try again.`);
+      }
+      this.store.files.unshift(f);
+      await this.store.saveFiles();
+      return row(f);
+    });
+    this.on('GET', '/assets', () => ({
+      assets: [...this.store.files].sort((a, b) => b.created_at - a.created_at).slice(0, 200).map(row),
+    }));
+    this.on('GET', '/assets/{id}', (_r, { id }) => row(meta(id)));
+    this.on('GET', '/assets/{id}/download', async ({ query }, { id }) => {
+      const f = meta(id);
+      const bytes = await this.fileBytes(f);
+      const inline = query.get('inline') === '1';
+      return new Response(bytes as unknown as BodyInit, {
+        status: 200,
+        headers: {
+          'content-type': f.mime,
+          'content-disposition': `${inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(f.name)}`,
+        },
+      });
+    });
+    this.on('GET', '/assets/{id}/preview', async (_r, { id }) => {
+      const f = meta(id);
+      if (f.kind !== 'text') return { kind: f.kind };
+      const text = new TextDecoder().decode(await this.fileBytes(f));
+      return { kind: 'text', text: text.slice(0, TEXT_CHARS), truncated: text.length > TEXT_CHARS };
+    });
+    this.on('DELETE', '/assets/{id}', async (_r, { id }) => {
+      const f = this.store.files.find((x) => x.id === id);
+      if (!f) return { deleted: true };
+      // As on desktop: a file sent in a chat stays with that chat.
+      if (f.sent) return { deleted: false };
+      this.store.files = this.store.files.filter((x) => x.id !== id);
+      await this.store.saveFiles();
+      await this.files?.del(id).catch(() => undefined);
+      return { deleted: true };
+    });
+  }
+
+  private async fileBytes(f: FileMeta): Promise<Uint8Array> {
+    if (!this.files) throw new HttpError(404, 'Sign in to Primnox to open files.');
+    try {
+      return await this.files.get(f.id);
+    } catch (e) {
+      if (e instanceof FileMissing) throw new HttpError(404, `${f.name} is no longer stored.`);
+      throw new HttpError(503, `${f.name} couldn\u2019t be opened. Check your connection, then try again.`);
+    }
+  }
+
+  /** Put the chat's files into its messages: pictures and PDFs as attachments,
+   *  text files as text. Newest first until the per-request budget is spent;
+   *  older files are named so the model knows they existed. */
+  private async attachFiles(asked: TurnRow[], clean: ChatMessage[]) {
+    const users = clean.filter((m) => m.role === 'user');
+    let count = 0;
+    let bytes = 0;
+    for (let i = asked.length - 1; i >= 0; i--) {
+      const list = asked[i]!.assets ?? [];
+      if (!list.length) continue;
+      const msg = users[i]!;
+      const parts: Attachment[] = [];
+      const notes: string[] = [];
+      for (const a of list) {
+        const f = this.store.files.find((x) => x.id === a.id);
+        if (!f || !this.files) {
+          notes.push(`[${a.name} was attached here but is no longer stored.]`);
+          continue;
+        }
+        if (count >= FILES_PER_REQUEST || bytes + f.bytes > FILE_BYTES_PER_REQUEST) {
+          notes.push(`[${f.name} was attached earlier in this chat; it isn't included again.]`);
+          continue;
+        }
+        let data: Uint8Array;
+        try {
+          data = await this.files.get(f.id);
+        } catch {
+          notes.push(`[${f.name} couldn't be opened, so it isn't included.]`);
+          continue;
+        }
+        count++;
+        bytes += data.length;
+        if (f.kind === 'text') {
+          const text = new TextDecoder().decode(data);
+          const cut = text.length > TEXT_CHARS ? `${text.slice(0, TEXT_CHARS)}\n[… the rest of ${f.name} is left out]` : text;
+          notes.push(`Attached file ${f.name}:\n\`\`\`\n${cut}\n\`\`\``);
+        } else if (f.kind === 'image') parts.push({ type: 'image', mime: f.mime, data: toBase64(data) });
+        else parts.push({ type: 'pdf', name: f.name, data: toBase64(data) });
+      }
+      if (notes.length) msg.content = `${msg.content}\n\n${notes.join('\n\n')}`;
+      if (parts.length) msg.attachments = parts;
+    }
+  }
+
+  private async createTurn(cid: string, rawText: string, retryOf: string | null, profileName?: unknown, assetIds: unknown[] = []) {
     const text = rawText.trim();
     if (!text) throw new HttpError(400, 'Type a message first.');
     const c = this.conversation(cid);
+    const assets = assetIds
+      .map((id) => this.store.files.find((f) => f.id === id))
+      .filter((f): f is FileMeta => !!f);
+    if (assets.length && c.incognito) throw new HttpError(400, 'Incognito chats keep nothing, so files can\u2019t be attached here.');
     const list = await this.store.turnsOf(cid);
     const now = Date.now();
     const turn: TurnRow = {
@@ -455,8 +612,14 @@ export class WebBackend {
       user_message: { text, partial: false, blocks: [], created_at: now },
       assistant_message: null,
       error: null,
+      ...(assets.length ? { assets: assets.map((f) => ({ id: f.id, name: f.name, kind: f.kind })) } : {}),
     };
     list.push(turn);
+    // Sent now: it stays with this chat.
+    if (assets.some((f) => !f.sent)) {
+      for (const f of assets) f.sent = true;
+      void this.store.saveFiles().catch(() => undefined);
+    }
     // A "New Chat" takes its name from its first message, as on desktop.
     const titled = c.title === DEFAULT_TITLE && list.length === 1;
     if (titled) c.title = titleFrom(text);
@@ -511,14 +674,18 @@ export class WebBackend {
     // Earlier turns of this chat, oldest first. A turn that was retried is
     // replaced by its retry, and one with no reply sends only its question.
     const retried = new Set(list.map((t) => t.retry_of).filter(Boolean));
+    const asked: TurnRow[] = [];
     const clean: ChatMessage[] = [];
     for (const t of list) {
       if (t === turn) break;
       if (retried.has(t.turn_id)) continue;
+      asked.push(t);
       clean.push({ role: 'user', content: t.user_message.text });
       if (t.assistant_message?.text) clean.push({ role: 'assistant', content: t.assistant_message.text });
     }
+    asked.push(turn);
     clean.push({ role: 'user', content: turn.user_message.text });
+    await this.attachFiles(asked, clean);
 
     const source = this.router.stream(
       { system: SYSTEM_PROMPT, messages: clean, profile: toModelProfile(profile), signal: ac.signal },
@@ -603,6 +770,12 @@ function titleFrom(text: string): string {
 }
 
 
+/** Files sent with the chat, newest first, until this much has gone with one request. */
+const FILES_PER_REQUEST = 10;
+const FILE_BYTES_PER_REQUEST = 24 * 1024 * 1024;
+/** A text file's words past this are left out (about 50k tokens). */
+const TEXT_CHARS = 200_000;
+
 function publicTurn(t: TurnRow) {
   const { conversation_id: _c, ...rest } = t;
   return { ...rest, conversation_id: t.conversation_id };
@@ -686,8 +859,9 @@ export function install(backend: Handles): void {
       } catch {
         body = raw;
       }
-    }
-    const { status, json } = await backend.handle(method, url, body);
+    } else if (raw instanceof FormData) body = raw; // an upload
+    const { status, json, raw: bytes } = await backend.handle(method, url, body);
+    if (bytes) return bytes;
     return new Response(JSON.stringify(json), {
       status,
       headers: { 'Content-Type': 'application/json' },

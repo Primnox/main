@@ -6,6 +6,8 @@
    shapes here are the desktop backend's (chat/turns.py), so that step changes
    where rows are kept, not what the interface reads. */
 
+import type { FileMeta } from './files';
+
 const DB_NAME = 'primnox-web';
 const STORE = 'kv';
 
@@ -34,6 +36,8 @@ export type TurnRow = {
   assistant_message: MessageRow | null;
   error: { code: string; message: string; retryable: boolean } | null;
   model?: string | null;
+  /** Files sent with the question (files.ts): what the desktop's history calls `assets`. */
+  assets?: { id: string; name: string; kind: string }[];
 };
 
 export type ProfileRow = {
@@ -61,6 +65,8 @@ export interface ChatStore {
   activeProfile: string | null;
   settings: Record<string, unknown>;
   drafts: Record<string, string>;
+  /** The person's attachments: names and types, never the bytes (files.ts). */
+  files: FileMeta[];
   load(): Promise<void>;
   turnsOf(cid: string): Promise<TurnRow[]>;
   peekTurns(cid: string): TurnRow[];
@@ -72,6 +78,7 @@ export interface ChatStore {
   saveProfiles(): Promise<void>;
   saveSettings(): Promise<void>;
   saveDrafts(): Promise<void>;
+  saveFiles(): Promise<void>;
   /** Streaming text to the person's other open tabs and devices. */
   liveTurn?(t: TurnRow, offset: number, delta: string): void;
   onRemote?(fn: (e: RemoteChange) => void): () => void;
@@ -134,6 +141,7 @@ export class WebStore implements ChatStore {
   activeProfile: string | null = null;
   settings: Record<string, unknown> = {};
   drafts: Record<string, string> = {};
+  files: FileMeta[] = [];
 
   constructor(private kv: KV) {}
 
@@ -144,6 +152,7 @@ export class WebStore implements ChatStore {
     this.activeProfile = (await this.kv.get<string | null>('active_profile')) ?? null;
     this.settings = (await this.kv.get<Record<string, unknown>>('settings')) ?? {};
     this.drafts = (await this.kv.get<Record<string, string>>('drafts')) ?? {};
+    this.files = (await this.kv.get<FileMeta[]>('files')) ?? [];
   }
 
   async turnsOf(cid: string): Promise<TurnRow[]> {
@@ -195,5 +204,9 @@ export class WebStore implements ChatStore {
 
   async saveDrafts(): Promise<void> {
     await this.kv.set('drafts', this.drafts);
+  }
+
+  async saveFiles(): Promise<void> {
+    await this.kv.set('files', this.files);
   }
 }

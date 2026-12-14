@@ -1,0 +1,156 @@
+import { describe, expect, it } from 'vitest';
+import type { StreamEvent } from '../../web/client/src/model';
+import { WEB_API, WebBackend } from '../src/web/backend';
+import { Files, kindOf, memoryBlobs, openFile, sealFile, supabaseBlobs } from '../src/web/files';
+import { memoryKV } from '../src/web/store';
+
+const KEYED = { name: 'OpenRouter', base_url: 'https://openrouter.ai/api/v1', api_type: 'openai', model: 'm', api_key: 'k' };
+const call = (b: WebBackend, method: string, path: string, body?: unknown) => b.handle(method, new URL(WEB_API + path), body);
+const dekP = crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+
+function router() {
+  const seen: { messages: { role: string; content: string; attachments?: unknown[] }[] }[] = [];
+  const events: StreamEvent[] = [{ type: 'token', text: 'ok' }, { type: 'done', finishReason: 'stop' }];
+  return {
+    seen,
+    async *stream(req: { messages: never[] }) {
+      seen.push({ messages: structuredClone(req.messages) });
+      for (const e of events) yield e;
+    },
+  };
+}
+
+async function setup() {
+  const dek = await dekP;
+  const blobs = memoryBlobs();
+  const r = router();
+  const b = new WebBackend({ kv: memoryKV(), router: r as never, flushMs: 1, files: new Files(blobs, () => dek) });
+  await call(b, 'POST', '/models', KEYED);
+  const { json } = await call(b, 'POST', '/conversations', { title: 'New Chat' });
+  return { b, r, blobs, dek, cid: (json as { id: string }).id };
+}
+
+const upload = (b: WebBackend, file: File, cid?: string) => {
+  const fd = new FormData();
+  fd.append('file', file);
+  if (cid) fd.append('conversation_id', cid);
+  return call(b, 'POST', '/assets', fd);
+};
+
+async function settle(b: WebBackend, cid: string) {
+  for (let i = 0; i < 200; i++) {
+    const { json } = await call(b, 'GET', `/conversations/${cid}/history`);
+    const turns = (json as { turns: { status: string }[] }).turns;
+    if (turns.length && turns.every((t) => ['completed', 'failed', 'cancelled'].includes(t.status))) return json as any;
+    await new Promise((r) => setTimeout(r, 5));
+  }
+  throw new Error('turn never finished');
+}
+
+describe('Primnox Web attachments', () => {
+  it('only ciphertext is stored, bound to the file id', async () => {
+    const dek = await dekP;
+    const plain = new TextEncoder().encode('a secret note');
+    const sealed = await sealFile(dek, 'asset_a', plain);
+    expect(new TextDecoder().decode(sealed)).not.toContain('secret');
+    expect(new TextDecoder().decode(await openFile(dek, 'asset_a', sealed))).toBe('a secret note');
+    // Moved onto another file's id, it doesn't open.
+    await expect(openFile(dek, 'asset_b', sealed)).rejects.toThrow();
+  });
+
+  it('knows what a model can read', () => {
+    expect(kindOf('a.png', 'image/png')).toEqual({ kind: 'image', mime: 'image/png' });
+    expect(kindOf('paper.pdf', '')).toEqual({ kind: 'pdf', mime: 'application/pdf' });
+    expect(kindOf('main.py', '')).toMatchObject({ kind: 'text' });
+    expect(kindOf('notes.md', 'text/markdown')).toMatchObject({ kind: 'text' });
+    expect(kindOf('deck.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation')).toBeNull();
+  });
+
+  it('uploads, lists and downloads a file; the bytes come back as they went in', async () => {
+    const { b, blobs, cid } = await setup();
+    const { status, json } = await upload(b, new File(['hello file'], 'hello.txt', { type: 'text/plain' }), cid);
+    expect(status).toBe(200);
+    const row = json as { id: string; original_name: string; kind: string; status: string };
+    expect(row).toMatchObject({ original_name: 'hello.txt', kind: 'text', status: 'ready' });
+    expect(blobs.size()).toBe(1);
+
+    const { json: list } = await call(b, 'GET', '/assets');
+    expect((list as any).assets.map((a: any) => a.id)).toEqual([row.id]);
+
+    const dl = await call(b, 'GET', `/assets/${row.id}/download`);
+    expect(dl.raw).toBeInstanceOf(Response);
+    expect(await dl.raw!.text()).toBe('hello file');
+    expect(dl.raw!.headers.get('content-disposition')).toContain('attachment');
+
+    const { json: preview } = await call(b, 'GET', `/assets/${row.id}/preview`);
+    expect(preview).toMatchObject({ kind: 'text', text: 'hello file' });
+  });
+
+  it('sends a picture to the model as an attachment and a text file as text, and keeps them on retry', async () => {
+    const { b, r, cid } = await setup();
+    const img = (await upload(b, new File([new Uint8Array([137, 80, 78, 71])], 'cat.png', { type: 'image/png' }), cid)).json as any;
+    const txt = (await upload(b, new File(['line one'], 'notes.txt', { type: 'text/plain' }), cid)).json as any;
+
+    const { json: turn } = await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'look', asset_ids: [img.id, txt.id] });
+    const h = await settle(b, cid);
+    expect(h.turns[0].assets).toEqual([
+      { id: img.id, name: 'cat.png', kind: 'image' },
+      { id: txt.id, name: 'notes.txt', kind: 'text' },
+    ]);
+    const sent = r.seen[0]!.messages.at(-1)!;
+    expect(sent.content).toContain('look');
+    expect(sent.content).toContain('line one');
+    expect(sent.attachments).toEqual([{ type: 'image', mime: 'image/png', data: 'iVBORw==' }]);
+
+    await call(b, 'POST', `/turns/${(turn as any).turn_id}/retry`, {});
+    await settle(b, cid);
+    expect(r.seen[1]!.messages.at(-1)!.attachments).toHaveLength(1);
+
+    // Sent in a chat: it stays with that chat.
+    const { json: del } = await call(b, 'DELETE', `/assets/${img.id}`);
+    expect(del).toEqual({ deleted: false });
+  });
+
+  it('removes an unsent file for good', async () => {
+    const { b, blobs, cid } = await setup();
+    const row = (await upload(b, new File(['x'], 'x.txt', { type: 'text/plain' }), cid)).json as any;
+    expect(blobs.size()).toBe(1);
+    expect(await call(b, 'DELETE', `/assets/${row.id}`)).toMatchObject({ json: { deleted: true } });
+    expect(blobs.size()).toBe(0);
+    expect(((await call(b, 'GET', '/assets')).json as any).assets).toEqual([]);
+  });
+
+  it('refuses what it cannot read, files over 20 MB, and incognito chats, in sentences', async () => {
+    const { b, cid } = await setup();
+    const odd = await upload(b, new File(['x'], 'deck.pptx', { type: 'application/vnd.ms-powerpoint' }), cid);
+    expect(odd.status).toBe(400);
+    expect(JSON.stringify(odd.json)).toContain('pictures, PDFs and text files');
+
+    const big = await upload(b, new File([new Uint8Array(20 * 1024 * 1024 + 1)], 'big.txt', { type: 'text/plain' }), cid);
+    expect(JSON.stringify(big.json)).toContain('over 20 MB');
+
+    const { json } = await call(b, 'POST', '/conversations', { title: 'New Chat', incognito: true });
+    const inc = await upload(b, new File(['x'], 'x.txt', { type: 'text/plain' }), (json as any).id);
+    expect(inc.status).toBe(400);
+    expect(JSON.stringify(inc.json)).toContain('Incognito');
+  });
+
+  it('talks to Supabase Storage inside the person’s own folder', async () => {
+    const calls: { url: string; method: string; auth: string | null }[] = [];
+    const fake = (async (url: string, init?: RequestInit) => {
+      const h = new Headers(init?.headers);
+      calls.push({ url, method: init?.method ?? 'GET', auth: h.get('authorization') });
+      return new Response(new Uint8Array([1, 2, 3]), { status: 200 });
+    }) as unknown as typeof fetch;
+    const s = supabaseBlobs({ url: 'https://x.supabase.co/', anonKey: 'anon', userId: () => 'u1', accessToken: async () => 't', fetchImpl: fake });
+    await s.put('asset_1', new Uint8Array([9]));
+    await s.get('asset_1');
+    await s.del('asset_1');
+    expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual([
+      'POST https://x.supabase.co/storage/v1/object/attachments/u1/asset_1',
+      'GET https://x.supabase.co/storage/v1/object/authenticated/attachments/u1/asset_1',
+      'DELETE https://x.supabase.co/storage/v1/object/attachments/u1/asset_1',
+    ]);
+    expect(calls.every((c) => c.auth === 'Bearer t')).toBe(true);
+  });
+});

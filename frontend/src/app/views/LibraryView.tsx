@@ -24,6 +24,8 @@ import {
 import { PnxDelete, PnxDocument, PnxDownload, PnxRefresh, PnxUpload } from '@primnox/ui';
 import { fileCategory, fileKindLabel, formatBytes, type FileCategory, BusyFill, SkeletonRows, busyButtonClass } from '@primnox/ui';
 import { api, type ArtifactRow, type AssetRow, errorText } from '../../lib/crs';
+import { AssetImage, assetLinkProps } from '../../lib/assetUrl';
+import { IS_WEB } from '../../lib/platform';
 import { ArtifactPanel } from '../ArtifactPanel';
 import { ArtifactsList } from '../ArtifactsList';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
@@ -202,7 +204,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
           <TableCellLayout
             media={
               item.kind === 'image' ? (
-                <img src={api.assetUrl(item.id, true)} alt="" aria-hidden="true" loading="lazy" className={styles.thumb}
+                <AssetImage assetId={item.id} alt="" aria-hidden="true" loading="lazy" className={styles.thumb}
                   onError={(e) => { e.currentTarget.src = fileIcon(item.kind, item.original_name); e.currentTarget.className = styles.icon; }} />
               ) : (
                 <img src={fileIcon(item.kind, item.original_name)} alt="" aria-hidden="true" className={styles.icon} />
@@ -245,8 +247,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
             <Tooltip content="Download" relationship="label">
               <Button
                 as="a"
-                href={api.assetUrl(item.id)}
-                download={item.original_name}
+                {...assetLinkProps(item.id, item.original_name)}
                 appearance="subtle"
                 size="small"
                 icon={<PnxDownload />}
@@ -287,11 +288,14 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
           }}
         />
         {filter !== 'Artifacts' && (<>
+        {/* Office files are the desktop's: Primnox Web keeps pictures, PDFs and text. */}
+        {!IS_WEB && (
         <Tooltip content="Re-read Word, Excel and PowerPoint files uploaded before their text could be extracted" relationship="description">
           <Button appearance="subtle" className={busyButtonClass('long', reprocessing)} icon={<PnxRefresh />} disabled={reprocessing} onClick={reprocess}>
             Re-read old files
           </Button>
         </Tooltip>
+        )}
         <Button className={uploading ? busyButtonClass('transfer', true) : 'pnx-jelly pnx-drop'}
           appearance="primary"
           icon={<PnxUpload />}

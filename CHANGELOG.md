@@ -4,6 +4,12 @@
 
 Primnox Web:
 
+- Attach pictures, PDFs and text files to a chat (drop, paste or +), up to 20 MB each. Each file
+  is encrypted in your browser before upload to a private Supabase Storage bucket that only you
+  can reach; Primnox never holds a readable copy. The model sees pictures and PDFs as attachments
+  (OpenRouter, Anthropic and Gemini formats) and text files as text. Files show in the chat's
+  Context panel and in Library, as on desktop. A public bucket holds files meant for anyone with
+  the link. Office files still need the desktop app.
 - **Beta credit has 5-hour and weekly limits** on top of the monthly one
   ($0.15 per 5 hours, $0.40 per 7 days, rolling; $1 a month). The server reads
   each tester key's running total from OpenRouter (a number, never a message)

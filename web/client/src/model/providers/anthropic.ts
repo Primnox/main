@@ -23,7 +23,21 @@ export const anthropicProvider: Provider = {
       stream: true,
       messages: req.messages
         .filter((m) => m.role === 'user' || m.role === 'assistant')
-        .map((m) => ({ role: m.role, content: m.content })),
+        .map((m) =>
+          m.attachments?.length
+            ? {
+                role: m.role,
+                content: [
+                  ...m.attachments.map((a) =>
+                    a.type === 'image'
+                      ? { type: 'image', source: { type: 'base64', media_type: a.mime, data: a.data } }
+                      : { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: a.data } },
+                  ),
+                  { type: 'text', text: m.content },
+                ],
+              }
+            : { role: m.role, content: m.content },
+        ),
     };
 
     let res: Response;

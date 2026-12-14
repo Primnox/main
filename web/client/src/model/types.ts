@@ -6,9 +6,14 @@
 
 export type Role = 'system' | 'user' | 'assistant' | 'tool';
 
+/** A picture or PDF sent with a user message, as base64. */
+export type Attachment = { type: 'image'; mime: string; data: string } | { type: 'pdf'; name: string; data: string };
+
 export interface ChatMessage {
   role: Role;
   content: string;
+  /** Pictures and PDFs with this (user) message; each provider sends them its own way. */
+  attachments?: Attachment[];
   /** set on role: 'tool' — which call this result answers */
   toolCallId?: string;
   name?: string;

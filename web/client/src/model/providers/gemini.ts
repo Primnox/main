@@ -22,7 +22,12 @@ export const geminiProvider: Provider = {
       .filter((m) => m.role === 'user' || m.role === 'assistant')
       .map((m) => ({
         role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }],
+        parts: [
+          ...(m.attachments ?? []).map((a) => ({
+            inline_data: { mime_type: a.type === 'image' ? a.mime : 'application/pdf', data: a.data },
+          })),
+          { text: m.content },
+        ],
       }));
 
     const body: Record<string, unknown> = {

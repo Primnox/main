@@ -24,9 +24,23 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
     defaultBaseUrl: opts.defaultBaseUrl,
     async *stream(req: ModelRequest): AsyncGenerator<StreamEvent> {
       const base = req.profile.baseUrl ?? opts.defaultBaseUrl;
-      const messages = req.system
-        ? [{ role: 'system', content: req.system }, ...req.messages]
-        : req.messages;
+      // Pictures as image_url parts; PDFs as OpenRouter's `file` part.
+      const wire = req.messages.map((m) =>
+        m.attachments?.length
+          ? {
+              role: m.role,
+              content: [
+                { type: 'text', text: m.content },
+                ...m.attachments.map((a) =>
+                  a.type === 'image'
+                    ? { type: 'image_url', image_url: { url: `data:${a.mime};base64,${a.data}` } }
+                    : { type: 'file', file: { filename: a.name, file_data: `data:application/pdf;base64,${a.data}` } },
+                ),
+              ],
+            }
+          : { role: m.role, content: m.content },
+      );
+      const messages = req.system ? [{ role: 'system', content: req.system }, ...wire] : wire;
 
       let res: Response;
       try {

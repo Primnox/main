@@ -100,3 +100,56 @@ describe('gemini provider', () => {
     expect(events.at(-1)).toEqual({ type: 'done', finishReason: 'STOP' });
   });
 });
+
+describe('pictures and PDFs with a message', () => {
+  const withFiles = req({
+    messages: [
+      {
+        role: 'user',
+        content: 'what is this?',
+        attachments: [
+          { type: 'image', mime: 'image/png', data: 'AAAA' },
+          { type: 'pdf', name: 'paper.pdf', data: 'BBBB' },
+        ],
+      },
+    ],
+  });
+  const sentBody = async (gen: AsyncGenerator<StreamEvent>) => {
+    mockFetch(['data: [DONE]\n\n']);
+    await drain(gen);
+    const [, init] = (globalThis.fetch as unknown as { mock: { calls: [string, RequestInit][] } }).mock.calls[0]!;
+    return JSON.parse(String(init.body));
+  };
+
+  it('OpenAI-style (OpenRouter): image_url and file parts after the text', async () => {
+    const body = await sentBody(makeOpenAICompatProvider({ id: 'openrouter', defaultBaseUrl: 'https://x/v1' }).stream(withFiles));
+    expect(body.messages[1].content).toEqual([
+      { type: 'text', text: 'what is this?' },
+      { type: 'image_url', image_url: { url: 'data:image/png;base64,AAAA' } },
+      { type: 'file', file: { filename: 'paper.pdf', file_data: 'data:application/pdf;base64,BBBB' } },
+    ]);
+  });
+
+  it('Anthropic: image and document blocks, then the text', async () => {
+    const body = await sentBody(anthropicProvider.stream({ ...withFiles, profile: { ...withFiles.profile, provider: 'anthropic' } }));
+    expect(body.messages[0].content).toEqual([
+      { type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'AAAA' } },
+      { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: 'BBBB' } },
+      { type: 'text', text: 'what is this?' },
+    ]);
+  });
+
+  it('Gemini: inline_data parts, then the text', async () => {
+    const body = await sentBody(geminiProvider.stream({ ...withFiles, profile: { ...withFiles.profile, provider: 'gemini' } }));
+    expect(body.contents[0].parts).toEqual([
+      { inline_data: { mime_type: 'image/png', data: 'AAAA' } },
+      { inline_data: { mime_type: 'application/pdf', data: 'BBBB' } },
+      { text: 'what is this?' },
+    ]);
+  });
+
+  it('a message without files is still a plain string', async () => {
+    const body = await sentBody(makeOpenAICompatProvider({ id: 'openrouter', defaultBaseUrl: 'https://x/v1' }).stream(req()));
+    expect(body.messages[1]).toEqual({ role: 'user', content: 'hi' });
+  });
+});

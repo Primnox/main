@@ -19,6 +19,7 @@ import { HttpRecordsApi, MemoryLiveHub, MemoryRecordsApi, idbCache, memoryCache,
 import { Session, httpVaultApi, memoryVaultApi } from './engine/session';
 import { WebGate } from './Gate';
 import { indexedDbKV, memoryKV } from './store';
+import { Files, memoryBlobs, supabaseBlobs } from './files';
 
 // Some private windows have no IndexedDB; then nothing outlasts the tab.
 const hasIdb = () => typeof indexedDB !== 'undefined';
@@ -43,7 +44,7 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
     renderApiBase: mock ? '' : config.renderApiBase,
     betaEscrow: config.betaEscrow,
   });
-  const mockServer = mock ? { api: new MemoryRecordsApi(), hub: new MemoryLiveHub() } : null;
+  const mockServer = mock ? { api: new MemoryRecordsApi(), hub: new MemoryLiveHub(), blobs: memoryBlobs() } : null;
 
   // One fetch/WebSocket hook for the whole visit; what answers it changes once
   // the vault is open.
@@ -73,6 +74,17 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       encryption: { mode: () => session.mode, setPassphrase: (p) => session.setPassphrase(p) },
       onSignedOut: () => window.location.reload(),
       testerUsage: () => fetchTesterUsage({ base: mock ? '' : config.renderApiBase, accessToken: auth.accessToken }),
+      // Sealed here, stored in Supabase Storage (the person's own folder).
+      files: new Files(
+        mockServer?.blobs ??
+          supabaseBlobs({
+            url: config.supabaseUrl,
+            anonKey: config.supabaseAnonKey,
+            userId: () => session.userId,
+            accessToken: auth.accessToken,
+          }),
+        () => session.key,
+      ),
     });
     current = backend;
     await backend.handle('GET', new URL('https://backend.primnox.invalid/health'), undefined);
