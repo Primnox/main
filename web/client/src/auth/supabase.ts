@@ -74,6 +74,16 @@ export class SupabaseAuthClient implements AuthClient {
     if (error) throw new Error(error.message);
   }
 
+  async requestPasswordReset(email: string, redirectTo: string): Promise<void> {
+    const { error } = await this.sb.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) throw new Error(error.message);
+  }
+
+  async updatePassword(password: string): Promise<void> {
+    const { error } = await this.sb.auth.updateUser({ password });
+    if (error) throw new Error(error.message);
+  }
+
   async signOut(): Promise<void> {
     await this.sb.auth.signOut();
   }
@@ -111,6 +121,16 @@ export class MockAuthClient implements AuthClient {
   async signInWithOAuth(): Promise<void> {
     // a real client would redirect; the mock just signs in
     await this.signInWithPassword('oauth@github');
+  }
+  /** test helper: the reset emails asked for, and the passwords set */
+  readonly resets: string[] = [];
+  readonly passwords: string[] = [];
+  async requestPasswordReset(email: string): Promise<void> {
+    this.resets.push(email);
+  }
+  async updatePassword(password: string): Promise<void> {
+    if (!this.session) throw new Error('Auth session missing!');
+    this.passwords.push(password);
   }
   async signOut(): Promise<void> {
     this.session = null;

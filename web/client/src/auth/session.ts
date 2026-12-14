@@ -79,6 +79,14 @@ export class SessionStore {
     return this.client.signInWithOAuth('github', redirectTo);
   }
 
+  requestPasswordReset(email: string, redirectTo: string): Promise<void> {
+    return this.client.requestPasswordReset(email, redirectTo);
+  }
+
+  updatePassword(password: string): Promise<void> {
+    return this.client.updatePassword(password);
+  }
+
   async signOut(): Promise<void> {
     await this.client.signOut();
     this.session = null;

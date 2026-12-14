@@ -4,6 +4,9 @@
 
 Primnox Web:
 
+- "Forgot your secret?" on the password card emails a reset link (the same answer whether or not
+  an account exists). The link opens a "Choose a new secret." card, then the app; an expired link
+  says so. Chats stay: without a personal passphrase they don't depend on the password.
 - Attach pictures, PDFs and text files to a chat (drop, paste or +), up to 20 MB each. Each file
   is encrypted in your browser before upload to a private Supabase Storage bucket that only you
   can reach; Primnox never holds a readable copy. The model sees pictures and PDFs as attachments

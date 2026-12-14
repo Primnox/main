@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SessionStore } from '../../web/client/src/auth/session';
 import { MockAuthClient } from '../../web/client/src/auth/supabase';
 import { Session, memoryVaultApi, type VaultApi } from '../src/web/engine/session';
-import { WebGate, vaultError } from '../src/web/Gate';
+import { WebGate, readRecovery, vaultError, type Recovery } from '../src/web/Gate';
 import { AccountRoutes, signInError } from '../src/web/account';
 
 let vault: VaultApi = memoryVaultApi();
@@ -137,4 +137,63 @@ describe('sentences', () => {
     expect(vaultError(new DOMException('', 'OperationError'))).toMatch(/doesn’t unlock this account/);
     expect(vaultError(new TypeError('Failed to fetch'))).toMatch(/couldn’t reach its server/);
   });
+});
+
+
+describe('Forgot your secret?', () => {
+  function showWith(mock: MockAuthClient, recovery?: Recovery) {
+    restore = servers();
+    const auth = new SessionStore(mock);
+    const client = new Session(auth, vault, { renderApiBase: '', betaEscrow: false });
+    render(
+      <FluentProvider theme={webDarkTheme}>
+        <WebGate client={client} onUnlocked={async () => undefined} recovery={recovery}>
+          <p>The app</p>
+        </WebGate>
+      </FluentProvider>,
+    );
+    return client;
+  }
+
+  it('reads a reset link, and one that failed', () => {
+    expect(readRecovery({ search: '?reset=1', hash: '#access_token=x&type=recovery' })).toEqual({ active: true, expired: false });
+    expect(readRecovery({ search: '?reset=1', hash: '#error=access_denied&error_code=otp_expired' })).toEqual({ active: true, expired: true });
+    expect(readRecovery({ search: '', hash: '' })).toEqual({ active: false, expired: false });
+  });
+
+  it('asks for a reset email and says the same thing whether or not the account exists', async () => {
+    const mock = new MockAuthClient();
+    const client = showWith(mock);
+    await client.init();
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Email'), 'someone@example.test');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(await screen.findByRole('button', { name: 'Forgot your secret?' }, { timeout: 3000 }));
+    expect(await screen.findByText(/If there\u2019s a Primnox account for someone@example.test/)).toBeTruthy();
+    expect(mock.resets).toEqual(['someone@example.test']);
+  }, 15_000);
+
+  it('back from the email: choose a new secret, then the app', async () => {
+    const mock = new MockAuthClient({ userId: 'u1', email: 'me@example.test', accessToken: 't', expiresAt: Math.floor(Date.now() / 1000) + 3600 });
+    const client = showWith(mock, { active: true, expired: false });
+    await client.init();
+    const user = userEvent.setup();
+    expect(await screen.findByRole('heading', { name: 'Choose a new secret.' })).toBeTruthy();
+    const box = await screen.findByLabelText('New password');
+    await user.type(box, 'short');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(await screen.findByText('Use at least 8 characters.')).toBeTruthy();
+    await user.type(box, '-but-longer-now');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(await screen.findByRole('heading', { name: 'Welcome back.' }, { timeout: 5000 })).toBeTruthy();
+    expect(mock.passwords).toEqual(['short-but-longer-now']);
+    expect(await screen.findByText('The app', {}, { timeout: 10_000 })).toBeTruthy();
+  }, 30_000);
+
+  it('a link that expired says so on the sign-in', async () => {
+    const client = showWith(new MockAuthClient(), { active: true, expired: true });
+    await client.init();
+    expect(await screen.findByText(/That link has expired or was already used/)).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Who are you?' })).toBeTruthy();
+  }, 15_000);
 });

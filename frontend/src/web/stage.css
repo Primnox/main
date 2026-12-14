@@ -17,7 +17,10 @@ html:has(.cine), body:has(.cine) { overflow: hidden; }
   position: fixed;
   inset: 0;
   z-index: 1000;
+  /* clip, not just hidden: the oversized grain layer gave a hidden box room
+     to scroll, and focusing a bar button scrolled the whole film off-frame. */
   overflow: hidden;
+  overflow: clip;
   background: #000;
   color: var(--ink);
   font-family: var(--serif);

@@ -39,6 +39,20 @@ const CUT_MS = 260;
 const WELCOME_HOLD_MS = 2400;
 /** The push-in and the bars opening. */
 const PUSH_MS = 1400;
+/** A reset link comes back to `/?reset=1`; Supabase adds the session (or an
+ *  error) after a #. Read before supabase-js consumes the hash (start.ts). */
+export type Recovery = { active: boolean; expired: boolean };
+export function readRecovery(loc: Pick<Location, 'search' | 'hash'>): Recovery {
+  const active = new URLSearchParams(loc.search).get('reset') === '1';
+  const expired = active && /(^|[#&])error(_code)?=/.test(loc.hash);
+  return { active, expired };
+}
+const clearRecoveryUrl = () => {
+  if (typeof window !== 'undefined') window.history.replaceState(null, '', window.location.pathname);
+};
+const resetRedirect = () => `${window.location.origin}/?reset=1`;
+const EXPIRED_LINK = 'That link has expired or was already used. Ask for a new one on the next card.';
+
 const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const later = (ms: number, fn: () => void) => setTimeout(fn, reducedMotion() ? 0 : ms);
@@ -143,7 +157,7 @@ function Typed(props: {
 
 type Step = 'email' | 'secret';
 
-function SignIn({ client, onDone }: { client: Session; onDone: (isNew: boolean) => void }) {
+function SignIn({ client, onDone, note }: { client: Session; onDone: (isNew: boolean) => void; note?: string }) {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [step, setStep] = useState<Step>('email');
   const [cut, setCut] = useState(false);
@@ -151,7 +165,27 @@ function SignIn({ client, onDone }: { client: Session; onDone: (isNew: boolean) 
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [bad, setBad] = useState(false);
-  const [sub, setSub] = useState<{ kind: 'err' | 'note'; text: string } | null>(null);
+  const [sub, setSub] = useState<{ kind: 'err' | 'note'; text: string } | null>(note ? { kind: 'note', text: note } : null);
+
+  // The same answer whether or not there's an account for that email.
+  const forgot = async () => {
+    if (busy) return;
+    setBusy(true);
+    setSub(null);
+    try {
+      await client.auth.requestPasswordReset(email.trim(), resetRedirect());
+      setSub({ kind: 'note', text: `If there\u2019s a Primnox account for ${email.trim()}, a link to choose a new secret is on its way.` });
+    } catch (err) {
+      const m = err instanceof Error ? err.message : '';
+      setSub(
+        /after \d+ seconds|rate limit|too many/i.test(m)
+          ? { kind: 'note', text: 'A link was sent a moment ago. Wait a minute before asking for another.' }
+          : { kind: 'err', text: 'That didn\u2019t go through. Check your connection, then try again.' },
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const cutTo = (next: Step | null, then?: () => void) => {
     setSub(null);
@@ -238,9 +272,16 @@ function SignIn({ client, onDone }: { client: Session; onDone: (isNew: boolean) 
                 {mode === 'signin' ? 'Make an account' : 'I have an account'}
               </button>
             ) : (
-              <button type="button" disabled={busy} onClick={() => cutTo('email')}>
-                Back
-              </button>
+              <>
+                {mode === 'signin' && (
+                  <button type="button" disabled={busy} onClick={() => void forgot()}>
+                    Forgot your secret?
+                  </button>
+                )}
+                <button type="button" disabled={busy} onClick={() => cutTo('email')}>
+                  Back
+                </button>
+              </>
             )}
             <button type="submit" disabled={busy}>
               {busy ? 'One moment' : step === 'secret' && mode === 'signup' ? 'Create account' : 'Continue'}
@@ -275,6 +316,78 @@ function SignIn({ client, onDone }: { client: Session; onDone: (isNew: boolean) 
             busy={busy}
           />
         )}
+      </Card>
+    </form>
+  );
+}
+
+/** Back from a reset email: signed in by the link, choosing the new secret. */
+function Reset({ client, onDone, onExpired }: { client: Session; onDone: () => void; onExpired: () => void }) {
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [bad, setBad] = useState(false);
+  const [cut, setCut] = useState(false);
+  const [sub, setSub] = useState<{ kind: 'err' | 'note'; text: string } | null>(null);
+  const nudge = (text: string) => {
+    setSub({ kind: 'err', text });
+    setBad(true);
+    setTimeout(() => setBad(false), 460);
+  };
+
+  const submit = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (busy) return;
+    if (password.length < 8) return nudge('Use at least 8 characters.');
+    setBusy(true);
+    setSub(null);
+    try {
+      await client.auth.updatePassword(password);
+      clearRecoveryUrl();
+      setCut(true);
+      later(CUT_MS, onDone);
+    } catch (err) {
+      setBusy(false);
+      const m = err instanceof Error ? err.message : '';
+      if (/session missing|not authenticated|expired|jwt/i.test(m)) return onExpired();
+      setPassword('');
+      nudge(
+        /different from the old|same.*password/i.test(m)
+          ? 'That\u2019s your current secret. Choose a different one.'
+          : /weak|at least|characters/i.test(m)
+            ? 'Choose a longer secret, at least 8 characters.'
+            : signInError(err),
+      );
+    }
+  };
+
+  if (cut) return null;
+  return (
+    <form onSubmit={submit} noValidate>
+      <Card
+        title={
+          <>
+            Choose a new <em>secret</em>.
+          </>
+        }
+        plain="Choose a new secret."
+        sub={sub}
+        actions={
+          <button type="submit" disabled={busy}>
+            {busy ? 'One moment' : 'Continue'}
+          </button>
+        }
+      >
+        <Typed
+          id="cine-new-password"
+          label="New password"
+          type="password"
+          value={password}
+          onChange={setPassword}
+          placeholder=""
+          autoComplete="new-password"
+          bad={bad}
+          busy={busy}
+        />
       </Card>
     </form>
   );
@@ -380,8 +493,11 @@ export function WebGate({
   client,
   onUnlocked,
   children,
+  recovery,
 }: {
   client: Session;
+  /** Arrived from a password-reset email (readRecovery). */
+  recovery?: Recovery;
   /** Runs once the vault is open; resolves when the app may render. */
   onUnlocked: () => Promise<void>;
   children: ReactNode;
@@ -395,12 +511,21 @@ export function WebGate({
   const [push, setPush] = useState(false);
   const [ready, setReady] = useState(false);
   /** Signed in on this screen: its own cut plays before the welcome. */
-  const [form, setForm] = useState<'none' | 'open' | 'done'>('none');
+  const [form, setForm] = useState<'none' | 'open' | 'reset' | 'done'>(recovery?.active && !recovery.expired ? 'reset' : 'none');
+  const [note, setNote] = useState<string | undefined>(recovery?.expired ? EXPIRED_LINK : undefined);
+  if (recovery?.expired && form === 'none') clearRecoveryUrl();
   const [isNew, setIsNew] = useState(false);
   const started = useRef(false);
   const welcomedAt = useRef(0);
 
-  if (auth.status !== 'loading' && auth.status !== 'authenticated' && form === 'none') setForm('open');
+  const signedOut = auth.status !== 'loading' && auth.status !== 'authenticated';
+  if (signedOut && form === 'none') setForm('open');
+  // A reset link that didn't sign anyone in: it expired or was used.
+  if (signedOut && form === 'reset') {
+    clearRecoveryUrl();
+    setNote(EXPIRED_LINK);
+    setForm('open');
+  }
 
   // Signed in: open from this browser if it can, and fetch the real vault.
   useEffect(() => {
@@ -432,7 +557,7 @@ export function WebGate({
     };
   }, [vaultFor, userId, vault.vault, client]);
 
-  const signingIn = form === 'open';
+  const signingIn = form === 'open' || form === 'reset';
   useEffect(() => {
     if (vault.vault !== 'unlocked' || vault.pendingRecovery || signingIn || started.current) return;
     started.current = true;
@@ -454,10 +579,26 @@ export function WebGate({
 
   let scene: ReactNode = null;
   if (auth.status === 'loading') scene = null;
+  else if (form === 'reset')
+    scene = (
+      <Reset
+        client={client}
+        onDone={() => {
+          welcomedAt.current = performance.now();
+          setForm('done');
+        }}
+        onExpired={() => {
+          clearRecoveryUrl();
+          setNote(EXPIRED_LINK);
+          void client.auth.signOut().finally(() => setForm('open'));
+        }}
+      />
+    );
   else if (signingIn)
     scene = (
       <SignIn
         client={client}
+        note={note}
         onDone={(created) => {
           setIsNew(created);
           welcomedAt.current = performance.now();

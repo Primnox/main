@@ -17,7 +17,7 @@ import { WebBackend, install, type Handles } from './backend';
 import { Engine } from './engine/engine';
 import { HttpRecordsApi, MemoryLiveHub, MemoryRecordsApi, idbCache, memoryCache, supabaseLive } from './engine/io';
 import { Session, httpVaultApi, memoryVaultApi } from './engine/session';
-import { WebGate } from './Gate';
+import { WebGate, readRecovery } from './Gate';
 import { indexedDbKV, memoryKV } from './store';
 import { Files, memoryBlobs, supabaseBlobs } from './files';
 
@@ -39,6 +39,8 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
     return;
   }
 
+  // Before supabase-js reads (and clears) the link's #: was this a reset link, and did it work?
+  const recovery = readRecovery(window.location);
   const auth = new SessionStore(mock ? new MockAuthClient() : new SupabaseAuthClient());
   const session = new Session(auth, mock ? memoryVaultApi() : httpVaultApi(config.renderApiBase, auth), {
     renderApiBase: mock ? '' : config.renderApiBase,
@@ -92,5 +94,5 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       `[primnox web] opened ${engine.conversations.size} chats from ${engine.stats.rows} cached rows in ${engine.stats.openMs} ms`,
     );
   };
-  render(createElement(WebGate, { client: session, onUnlocked, children: app }));
+  render(createElement(WebGate, { client: session, onUnlocked, recovery, children: app }));
 }
