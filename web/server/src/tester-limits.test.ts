@@ -175,6 +175,32 @@ describe('checking a key', () => {
     expect(st.pausedUntil).toBe(Date.UTC(2027, 0, 1));
   });
 
+  it('an admin’s pause holds the key off whatever the windows say, until lifted', async () => {
+    const f = fake({ usage: [0, 0, 0] });
+    f.key.manualPause = true;
+    const st = await checkKey(f.deps, f.key);
+    expect(st.pausedWindow).toBe('manual');
+    expect(f.calls).toEqual([['h1', true]]);
+    f.key.manualPause = false;
+    f.advance(H);
+    expect((await checkKey(f.deps, f.key)).pausedUntil).toBeNull();
+    expect(f.calls).toEqual([
+      ['h1', true],
+      ['h1', false],
+    ]);
+  });
+
+  it('a person’s own limits replace the defaults', async () => {
+    const f = fake({ usage: [0, 0.3] });
+    f.key.limits = { fiveHourUsd: 0.5, monthUsd: 5 };
+    await checkKey(f.deps, f.key);
+    f.advance(H);
+    const st = await checkKey(f.deps, f.key);
+    expect(st.pausedUntil).toBeNull(); // 0.30 is under their 0.50, though over the 0.15 default
+    expect(st.fiveHour.limitUsd).toBe(0.5);
+    expect(st.month.limitUsd).toBe(5);
+  });
+
   it('records a sample only when the total moved', async () => {
     const f = fake({ usage: [0.02, 0.02, 0.03] });
     await checkKey(f.deps, f.key);

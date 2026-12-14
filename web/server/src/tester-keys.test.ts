@@ -37,6 +37,7 @@ function makeDeps(over: Partial<TesterKeyDeps> = {}) {
       },
       usage: async () => ({ usd: 0, monthUsd: 0 }),
       setDisabled: async () => undefined,
+      setLimit: async () => undefined,
     },
     ...over,
   };

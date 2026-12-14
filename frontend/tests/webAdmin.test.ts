@@ -48,3 +48,112 @@ describe('the admin dashboard’s calls', () => {
     expect(seen.every((s) => s.auth === 'Bearer tok')).toBe(true);
   });
 });
+
+import { createVault } from '../../web/client/src/crypto';
+import { STANDARD_PASSPHRASE } from '../src/web/engine/session';
+import { sealRecord } from '../src/web/engine/seal';
+import { OWN_PASSPHRASE, openChats } from '../src/web/adminChats';
+import { TESTER_PROFILE_NAME } from '../../web/client/src/model/testerCredit';
+import type { SealedChats } from '../src/web/admin';
+
+const cheap = { alg: 'argon2id', m: 1024, t: 1, p: 1 } as const;
+async function sealedChats(passphrase: string): Promise<SealedChats> {
+  const { dek, blob } = await createVault(passphrase, cheap);
+  const conv = await sealRecord(dek, 'conv', 'conv_abc', { title: 'Trip plans', created_at: 1000 });
+  const turn = await sealRecord(dek, 'turn', 'turn_one', {
+    turn_id: 'turn_one',
+    conversation_id: 'conv_abc',
+    seq: 1,
+    status: 'completed',
+    retry_of: null,
+    user_message: { text: 'Where should I go?', partial: false, blocks: [], created_at: 2000 },
+    assistant_message: { text: 'Lisbon.', partial: false, blocks: [], created_at: 2100 },
+    error: null,
+    model: 'm1',
+  });
+  return {
+    vault: { kdf: blob.kdf, wrapped_dek: blob.wrappedDek, key_version: blob.keyVersion },
+    records: [
+      { id: 'conv_abc', kind: 'conv', conversation_id: 'conv_abc', seq: 1, ts: 1, deleted: false, body: conv },
+      { id: 'turn_one', kind: 'turn', conversation_id: 'conv_abc', seq: 2, ts: 2, deleted: false, body: turn },
+    ],
+  };
+}
+
+describe('the full dashboard', () => {
+  it('opens a standard account’s chats in the admin’s browser', async () => {
+    const chats = await openChats(await sealedChats(STANDARD_PASSPHRASE));
+    expect(chats).toEqual([
+      {
+        id: 'conv_abc',
+        title: 'Trip plans',
+        created_at: 1000,
+        turns: [{ id: 'turn_one', at: 2000, question: 'Where should I go?', answer: 'Lisbon.', status: 'completed', model: 'm1', error: null }],
+      },
+    ]);
+  });
+
+  it('can’t open an account with its own passphrase, and says so', async () => {
+    await expect(openChats(await sealedChats('their own secret phrase'))).rejects.toThrow(OWN_PASSPHRASE);
+  });
+
+  it('an invitation gives the role and emails a sign-in link; a mail refusal still keeps the role', async () => {
+    const sent: string[] = [];
+    const admin = memoryAdminApi(() => 'boss@example.com');
+    let fail = false;
+    const b = new WebBackend({
+      kv: memoryKV(),
+      admin,
+      sendSignInLink: async (e) => {
+        if (fail) throw new Error('For security purposes, you can only request this after 52 seconds.');
+        sent.push(e);
+      },
+    });
+    expect((await call(b, 'POST', '/web/admin/invite', { email: 'New@Example.com', role: 'beta_tester' })).json).toEqual({
+      email: 'new@example.com',
+      role: 'beta_tester',
+      sent: true,
+    });
+    expect(sent).toEqual(['new@example.com']);
+    fail = true;
+    const out = await call(b, 'POST', '/web/admin/invite', { email: 'two@example.com', role: 'beta_tester' });
+    expect(out.status).toBe(503);
+    expect(JSON.stringify(out.json)).toContain('has the role');
+    expect((await admin.people()).map((p) => p.email)).toContain('two@example.com');
+  });
+
+  it('credit changes and a fresh key go through; the log records them', async () => {
+    const b = new WebBackend({ kv: memoryKV(), admin: memoryAdminApi(() => 'boss@example.com') });
+    await call(b, 'PUT', `/web/admin/people/${encodeURIComponent('t@example.com')}`, { role: 'beta_tester' });
+    expect((await call(b, 'PUT', `/web/admin/people/${encodeURIComponent('t@example.com')}/credit`, { paused: true, limits: { month_usd: 2 } })).status).toBe(200);
+    expect((await call(b, 'POST', `/web/admin/people/${encodeURIComponent('t@example.com')}/fresh-key`)).status).toBe(200);
+    const { json } = await call(b, 'GET', `/web/admin/people/${encodeURIComponent('t@example.com')}`);
+    expect((json as any).person).toMatchObject({ paused: true, limits: { month_usd: 2 } });
+    const log = ((await call(b, 'GET', '/web/admin/log')).json as any).log.map((l: any) => l.action);
+    expect(log).toEqual(['credit.fresh_key', 'credit.changed', 'role.given']);
+  });
+
+  it('reports how beta-credit replies went, with no text, and nothing for other keys', async () => {
+    const stats: any[] = [];
+    const router = {
+      async *stream() {
+        yield { type: 'token' as const, text: 'hello' };
+        yield { type: 'usage' as const, inputTokens: 12, outputTokens: 3 };
+        yield { type: 'done' as const, finishReason: 'stop' };
+      },
+    };
+    const b = new WebBackend({ kv: memoryKV(), router: router as never, flushMs: 1, reportTurn: (s) => stats.push(s) });
+    const beta = { name: TESTER_PROFILE_NAME, base_url: 'https://openrouter.ai/api/v1', api_type: 'openai', model: 'openrouter/auto', api_key: 'k' };
+    const own = { name: 'Mine', base_url: 'https://x.test/v1', api_type: 'openai', model: 'mine', api_key: 'k2' };
+    await call(b, 'POST', '/models', own);
+    await call(b, 'POST', '/models', beta);
+    const cid = ((await call(b, 'POST', '/conversations', { title: 'New Chat' })).json as any).id;
+    await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'a private question', model_profile: TESTER_PROFILE_NAME });
+    await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'another', model_profile: 'Mine' });
+    for (let i = 0; i < 100 && stats.length < 1; i++) await new Promise((r) => setTimeout(r, 5));
+    await new Promise((r) => setTimeout(r, 30));
+    expect(stats).toHaveLength(1);
+    expect(stats[0]).toMatchObject({ model: 'openrouter/auto', input_tokens: 12, output_tokens: 3, status: 'completed', error_code: null });
+    expect(JSON.stringify(stats)).not.toContain('private');
+  });
+});

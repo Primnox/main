@@ -33,6 +33,10 @@ export interface Limits {
 }
 
 export type WindowName = 'five_hour' | 'week' | 'month';
+/** Why a key is off: a spent window, or an admin paused the person. */
+export type PauseReason = WindowName | 'manual';
+/** "Until an admin turns it back on", as a time the database can hold. */
+export const MANUAL_UNTIL = Date.UTC(3000, 0, 1);
 
 /** The start of this calendar month, UTC. */
 export function monthStart(now: number): number {
@@ -120,12 +124,23 @@ export interface LiveKey {
   userId: string;
   keyHash: string;
   pausedUntil: number | null;
-  pausedWindow: WindowName | null;
+  pausedWindow: PauseReason | null;
   usageUsd: number;
   monthUsd: number | null;
   monthLimitUsd: number;
   checkedAt: number | null;
+  /** This person's own limits, where an admin set them (roles.*_usd). */
+  limits?: Partial<Limits>;
+  /** An admin paused this person's credit (roles.paused). */
+  manualPause?: boolean;
 }
+
+/** The defaults, with this person's overrides on top. */
+export const limitsFor = (defaults: Limits, key: Pick<LiveKey, 'limits'>): Limits => ({
+  fiveHourUsd: key.limits?.fiveHourUsd ?? defaults.fiveHourUsd,
+  weekUsd: key.limits?.weekUsd ?? defaults.weekUsd,
+  monthUsd: key.limits?.monthUsd ?? defaults.monthUsd,
+});
 
 export interface KeyUsage {
   /** The key's lifetime spend. */
@@ -145,7 +160,7 @@ export interface LimitDeps {
   addSample(userId: string, at: number, usd: number): Promise<void>;
   saveKey(
     id: string,
-    v: { usageUsd: number; monthUsd: number | null; checkedAt: number; pausedUntil: number | null; pausedWindow: WindowName | null },
+    v: { usageUsd: number; monthUsd: number | null; checkedAt: number; pausedUntil: number | null; pausedWindow: PauseReason | null },
   ): Promise<void>;
   openrouter: { usage(hash: string): Promise<KeyUsage>; setDisabled(hash: string, disabled: boolean): Promise<void> };
 }
@@ -155,7 +170,7 @@ export interface UsageStatus {
   week: { usedUsd: number; limitUsd: number };
   month: { usedUsd: number | null; limitUsd: number; resetsAt: number };
   pausedUntil: number | null;
-  pausedWindow: WindowName | null;
+  pausedWindow: PauseReason | null;
 }
 
 /** Read one key's total, record it, and pause or resume it. */
@@ -172,10 +187,16 @@ export async function checkKey(deps: LimitDeps, key: LiveKey): Promise<UsageStat
     samples = [...samples, { at: now, usd: total }];
   }
 
-  const ev = evaluate(samples, now, deps.limits);
+  const limits = limitsFor(deps.limits, key);
+  const ev = evaluate(samples, now, limits);
   let pausedUntil = key.pausedUntil;
   let pausedWindow = key.pausedWindow;
-  if (ev.over) {
+  if (key.manualPause) {
+    // An admin's pause outranks the windows, and lasts until they lift it.
+    if (pausedUntil === null) await deps.openrouter.setDisabled(key.keyHash, true);
+    pausedUntil = MANUAL_UNTIL;
+    pausedWindow = 'manual';
+  } else if (ev.over) {
     if (pausedUntil === null) await deps.openrouter.setDisabled(key.keyHash, true);
     pausedUntil = ev.until;
     pausedWindow = ev.over;
@@ -189,7 +210,7 @@ export async function checkKey(deps: LimitDeps, key: LiveKey): Promise<UsageStat
     fiveHour: ev.fiveHour,
     week: ev.week,
     // The person's month, across every key they've had.
-    month: { usedUsd: ev.month.usedUsd, limitUsd: deps.limits.monthUsd, resetsAt: nextMonthStart(now) },
+    month: { usedUsd: ev.month.usedUsd, limitUsd: limits.monthUsd, resetsAt: nextMonthStart(now) },
     pausedUntil,
     pausedWindow,
   };

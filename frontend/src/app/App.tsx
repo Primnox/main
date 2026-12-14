@@ -19,7 +19,7 @@ import {
 } from '@fluentui/react-components';
 import { ConversationSkeleton, FluentRail, FluentTitleBar, GooSpinner, PnxDismiss, PnxPanelLeft20, PnxRefresh, type RailView } from '@primnox/ui';
 import { useChat } from './data/useChat';
-import { api } from '../lib/crs';
+import { API, api } from '../lib/crs';
 import { IS_WEB } from '../lib/platform';
 import { ControlPanel } from './ControlPanel';
 import { useControlMode, useMissedNotes, useShellRegistration } from './useControlMode';
@@ -29,6 +29,7 @@ import { CodeRailSlot } from './CodeRailSlot';
 import { ChatView } from './views/ChatView';
 import type { SettingsTab } from './views/SettingsView';
 import { WellbeingReminder } from './WellbeingReminder';
+import { BetaNotice } from '../web/BetaNotice';
 
 /* Chat is what opens first; the other screens load when first visited, so the
    first paint does not wait for the code editor, settings and study screens. */
@@ -38,6 +39,8 @@ const MemoryView = lazy(() => import('./views/MemoryView').then((m) => ({ defaul
 const NotesView = lazy(() => import('./views/NotesView').then((m) => ({ default: m.NotesView })));
 const CalendarView = lazy(() => import('./views/CalendarView').then((m) => ({ default: m.CalendarView })));
 const LibraryView = lazy(() => import('./views/LibraryView').then((m) => ({ default: m.LibraryView })));
+// Primnox Web only, for admins and managers.
+const AdminView = lazy(() => import('../web/AdminView').then((m) => ({ default: m.AdminView })));
 const StudyView = lazy(() => import('./views/StudyView').then((m) => ({ default: m.StudyView })));
 const SettingsView = lazy(() => import('./views/SettingsView').then((m) => ({ default: m.SettingsView })));
 import { chatToOpen, rememberChat, rememberedChat } from './lastChat';
@@ -96,6 +99,7 @@ const VIEW_TITLES: Record<RailView, string> = {
   notes: 'Notes',
   calendar: 'Calendar',
   library: 'Library',
+  admin: 'Admin',
 };
 import { AccountGate } from './account/AccountGate';
 import { UpdateButton } from './updates/UpdateButton';
@@ -243,6 +247,15 @@ function Shell() {
   const { account } = useAccount();
   const accountName = account.user?.name || account.user?.email?.split('@')[0] || '';
   const [activeView, setActiveView] = useState<RailView>('chats');
+  /* Admins and managers get Admin in the sidebar (web only; the server checks again). */
+  const [staff, setStaff] = useState(false);
+  useEffect(() => {
+    if (!IS_WEB) return;
+    fetch(`${API}/web/admin/me`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { role?: string } | null) => setStaff(j?.role === 'admin' || j?.role === 'manager'))
+      .catch(() => undefined);
+  }, []);
   const [artifactRequest, setArtifactRequest] = useState<{ id: string; conversationId: string } | null>(null);
   // Study puts its breadcrumb and model chip in the title bar, as the board does.
   const [studyTitle, setStudyTitle] = useState<React.ReactNode>(null);
@@ -531,6 +544,7 @@ function Shell() {
       onNewSession={newCodeSession}
       onSearch={openSearch}
       chatOnly={IS_WEB}
+      admin={staff}
       collapsed={collapsed}
       onToggleCollapsed={onToggle}
       connected={state.connected}
@@ -581,6 +595,14 @@ function Shell() {
   return (
     <div className={styles.frame}>
       <WellbeingReminder />
+      {IS_WEB && (
+        <BetaNotice
+          onPrivacy={() => {
+            setSettingsTab('Privacy & Security');
+            setSettingsOpen(true);
+          }}
+        />
+      )}
       <FluentTitleBar
         center={activeView === 'study' && !settingsOpen ? studyTitle : undefined}
         trailing={
@@ -747,6 +769,7 @@ function Shell() {
                   }}
                 />
               )}
+              {activeView === 'admin' && <AdminView />}
               {activeView === 'library' && (
                 <LibraryView
                   onOpenArtifact={(a) => {

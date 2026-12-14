@@ -41,11 +41,14 @@ const WELCOME_HOLD_MS = 2400;
 const PUSH_MS = 1400;
 /** A reset link comes back to `/?reset=1`; Supabase adds the session (or an
  *  error) after a #. Read before supabase-js consumes the hash (start.ts). */
-export type Recovery = { active: boolean; expired: boolean };
+export type Recovery = { active: boolean; expired: boolean; invite?: boolean };
 export function readRecovery(loc: Pick<Location, 'search' | 'hash'>): Recovery {
-  const active = new URLSearchParams(loc.search).get('reset') === '1';
+  const q = new URLSearchParams(loc.search);
+  // An invitation (Admin › Invite) lands the same way: signed in, choosing a secret.
+  const invite = q.get('invite') === '1';
+  const active = q.get('reset') === '1' || invite;
   const expired = active && /(^|[#&])error(_code)?=/.test(loc.hash);
-  return { active, expired };
+  return invite ? { active, expired, invite } : { active, expired };
 }
 const clearRecoveryUrl = () => {
   if (typeof window !== 'undefined') window.history.replaceState(null, '', window.location.pathname);
@@ -322,7 +325,7 @@ function SignIn({ client, onDone, note }: { client: Session; onDone: (isNew: boo
 }
 
 /** Back from a reset email: signed in by the link, choosing the new secret. */
-function Reset({ client, onDone, onExpired }: { client: Session; onDone: () => void; onExpired: () => void }) {
+function Reset({ client, onDone, onExpired, invite = false }: { client: Session; onDone: () => void; onExpired: () => void; invite?: boolean }) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [bad, setBad] = useState(false);
@@ -365,12 +368,18 @@ function Reset({ client, onDone, onExpired }: { client: Session; onDone: () => v
     <form onSubmit={submit} noValidate>
       <Card
         title={
-          <>
-            Choose a new <em>secret</em>.
-          </>
+          invite ? (
+            <>
+              Choose a <em>secret</em>.
+            </>
+          ) : (
+            <>
+              Choose a new <em>secret</em>.
+            </>
+          )
         }
-        plain="Choose a new secret."
-        sub={sub}
+        plain={invite ? 'Choose a secret.' : 'Choose a new secret.'}
+        sub={sub ?? (invite ? { kind: 'note', text: 'You were invited to Primnox. Pick a secret for signing in next time.' } : null)}
         actions={
           <button type="submit" disabled={busy}>
             {busy ? 'One moment' : 'Continue'}
@@ -583,7 +592,9 @@ export function WebGate({
     scene = (
       <Reset
         client={client}
+        invite={!!recovery?.invite}
         onDone={() => {
+          if (recovery?.invite) setIsNew(true);
           welcomedAt.current = performance.now();
           setForm('done');
         }}

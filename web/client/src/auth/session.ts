@@ -83,6 +83,10 @@ export class SessionStore {
     return this.client.requestPasswordReset(email, redirectTo);
   }
 
+  sendSignInLink(email: string, redirectTo: string): Promise<void> {
+    return this.client.sendSignInLink(email, redirectTo);
+  }
+
   updatePassword(password: string): Promise<void> {
     return this.client.updatePassword(password);
   }

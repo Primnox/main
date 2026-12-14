@@ -11,7 +11,7 @@ import type { LocalStore } from '../storage/idb';
 const VAULT_CACHE = 'vaultBlob';
 const KEYS_CACHE = 'keysBlob';
 
-interface WireVault {
+export interface WireVault {
   kdf: VaultBlob['kdf'];
   wrapped_dek: VaultBlob['wrappedDek'];
   wrapped_dek_recovery?: VaultBlob['wrappedDekRecovery'] | null;
@@ -20,7 +20,7 @@ interface WireVault {
   key_version: number;
 }
 
-const toBlob = (w: WireVault): VaultBlob => ({
+export const toBlob = (w: WireVault): VaultBlob => ({
   v: 1,
   kdf: w.kdf,
   wrappedDek: w.wrapped_dek,

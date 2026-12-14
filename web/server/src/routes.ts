@@ -118,6 +118,13 @@ function testerKeyDeps(): TesterKeyDeps {
       await pool.query(`UPDATE tester_model_keys SET disabled_at = now() WHERE id = $1`, [id]);
     },
     isPaused,
+    monthLimitFor: async (userId) => {
+      const { rows } = await pool.query<{ m: string | null }>(
+        `SELECT r.month_usd AS m FROM roles r JOIN auth.users u ON lower(u.email) = r.email WHERE u.id = $1`,
+        [userId],
+      );
+      return Number(rows[0]?.m ?? 0);
+    },
     openrouter: openRouterKeys(config.openrouterManagementKey),
   };
 }

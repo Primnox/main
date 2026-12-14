@@ -35,3 +35,32 @@ describe('who may change roles', () => {
     expect(normEmail(42)).toBeNull();
   });
 });
+
+import { isAdmin, isStaff, parseLimit, parseTurnStat } from './admin-rules.js';
+
+describe('credit, chats and reply stats', () => {
+  it('credit and chats are admins’ alone; managers are staff', () => {
+    expect(isAdmin('admin')).toBe(true);
+    expect(isAdmin('manager')).toBe(false);
+    expect(isStaff('manager')).toBe(true);
+    expect(isStaff('beta_tester')).toBe(false);
+  });
+
+  it('a limit is dollars from 0 to 100, or null for the default', () => {
+    expect(parseLimit(undefined)).toBeUndefined();
+    expect(parseLimit(null)).toBeNull();
+    expect(parseLimit('')).toBeNull();
+    expect(parseLimit('0.255')).toBe(0.26);
+    expect(() => parseLimit(-1)).toThrow('0 to 100');
+    expect(() => parseLimit('lots')).toThrow('0 to 100');
+  });
+
+  it('a reply summary keeps numbers and a model, never text', () => {
+    const s = parseTurnStat({ model: ' openrouter/auto ', status: 'completed', input_tokens: 812.4, output_tokens: 90, first_token_ms: 640, total_ms: 2100, text: 'my secret question' });
+    expect(s).toEqual({ model: 'openrouter/auto', input_tokens: 812, output_tokens: 90, first_token_ms: 640, total_ms: 2100, status: 'completed', error_code: null });
+    expect(JSON.stringify(s)).not.toContain('secret');
+    expect(parseTurnStat({ model: 'm', status: 'failed', error_code: 'provider_auth; drop table' })?.error_code).toBe('provider_authdroptable');
+    expect(parseTurnStat({ model: '', status: 'completed' })).toBeNull();
+    expect(parseTurnStat({ model: 'm', status: 'weird' })).toBeNull();
+  });
+});

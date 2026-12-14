@@ -25,6 +25,8 @@ export interface AuthClient {
   /** Email a link to choose a new password. Resolves the same whether or not
       the account exists; the link signs the person in to `redirectTo`. */
   requestPasswordReset(email: string, redirectTo: string): Promise<void>;
+  /** Email a link that signs the person in (and makes the account if new): an invitation. */
+  sendSignInLink(email: string, redirectTo: string): Promise<void>;
   /** Set the signed-in person's password (after a reset link). */
   updatePassword(password: string): Promise<void>;
   signOut(): Promise<void>;

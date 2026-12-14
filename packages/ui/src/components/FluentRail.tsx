@@ -18,7 +18,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxBook24, PnxBookFilled24, PnxChat20, PnxChatAdd24, PnxChatFilled20, PnxChevronDown20, PnxCode20, PnxKeyboard, PnxMemory24, PnxMemoryFilled24, PnxPanelLeft20, PnxPanelLeftClose20, PnxSearch24, PnxSettings } from '../icons';
+import { PnxShield24, PnxShieldFilled24, PnxBook24, PnxBookFilled24, PnxChat20, PnxChatAdd24, PnxChatFilled20, PnxChevronDown20, PnxCode20, PnxKeyboard, PnxMemory24, PnxMemoryFilled24, PnxPanelLeft20, PnxPanelLeftClose20, PnxSearch24, PnxSettings } from '../icons';
 import { bundleIcon } from '@fluentui/react-icons';
 import { useEffect, useRef, useState } from 'react';
 import { LiquidSelection } from './LiquidSelection';
@@ -40,13 +40,16 @@ import { PrimnoxMark } from './PrimnoxMark';
  * they took the text size and read as specks beside the button icons.
  */
 const Book = bundleIcon(PnxBookFilled24, PnxBook24);
+const Shield = bundleIcon(PnxShieldFilled24, PnxShield24);
+/** Primnox Web's admin dashboard: only for admins and managers (the `admin` prop). */
+const ADMIN_PLACE = { view: 'admin' as RailView, label: 'Admin', icon: <Shield /> };
 const BrainCircuit = bundleIcon(PnxMemoryFilled24, PnxMemory24);
 const ChatMode = bundleIcon(PnxChatFilled20, PnxChat20);
 /* No filled code glyph: the active state is the same drawing at a heavier stroke. */
 const CodeBold = (props: React.ComponentProps<typeof PnxCode20>) => <PnxCode20 {...props} strokeWidth={2.25} />;
 const CodeMode = bundleIcon(CodeBold, PnxCode20);
 
-export type RailView = 'chats' | 'code' | 'projects' | 'study' | 'memory' | 'notes' | 'calendar' | 'library';
+export type RailView = 'chats' | 'code' | 'projects' | 'study' | 'memory' | 'notes' | 'calendar' | 'library' | 'admin';
 
 /* The sidebar has two modes, Chat and Code, chosen by the switch in its header
  * (not by a place in the list): the list below it is that mode's own. */
@@ -282,6 +285,7 @@ export function FluentRail({
   onToggleCollapsed,
   headerActions,
   chatOnly = false,
+  admin = false,
   children,
 }: {
   activeView: RailView;
@@ -302,6 +306,8 @@ export function FluentRail({
   /** No Chat/Code switch: Primnox Web is for chatting, coding stays in the
    *  desktop app (docs/ARCHITECTURE_WEB.md, D10). */
   chatOnly?: boolean;
+  /** Show Admin (Primnox Web, for admins and managers). */
+  admin?: boolean;
   onToggleCollapsed?: () => void;
   /** Small buttons beside the sidebar toggle: where the app-wide ones (usage)
       go when there is no title bar to hold them. */
@@ -500,7 +506,7 @@ export function FluentRail({
             )}
           </div>
           <NavDivider />
-          {PLACES.map((d) => (
+          {(admin ? [...PLACES, ADMIN_PLACE] : PLACES).map((d) => (
             <Tooltip key={d.view} content={d.label} relationship="label" positioning="after">
               <NavItem value={d.view} icon={d.icon} aria-label={d.label} className={styles.item} />
             </Tooltip>
@@ -604,7 +610,7 @@ export function FluentRail({
           )}
         </div>
 
-        {PLACES.map((d) => (
+        {(admin ? [...PLACES, ADMIN_PLACE] : PLACES).map((d) => (
           <NavItem key={d.view} value={d.view} icon={d.icon} className={styles.item}>
             {d.label}
           </NavItem>

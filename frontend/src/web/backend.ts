@@ -13,7 +13,8 @@
 
 import { ModelRouter, type ChatMessage } from '../../../web/client/src/model';
 import type { Attachment } from '../../../web/client/src/model/types';
-import { AdminError, type AdminApi, type Role } from './admin';
+import { AdminError, type AdminApi, type Limits, type Role } from './admin';
+import { openChats } from './adminChats';
 import { FileMissing, Files, MAX_FILE_BYTES, kindOf, readBytes, toBase64, type FileMeta } from './files';
 import { EventBus, FakeSocket } from './bus';
 import { toModelProfile } from './profiles';
@@ -57,6 +58,20 @@ export type BackendOptions = {
   files?: Files;
   /** Roles and the admin dashboard (admin.ts). */
   admin?: AdminApi;
+  /** Email someone a link that signs them in (an invitation). */
+  sendSignInLink?: (email: string) => Promise<void>;
+  /** The beta condition (BetaNotice.tsx): whether to show it, and that it was. */
+  betaNotice?: { needed(): Promise<boolean>; seen(): Promise<void> };
+  /** How a reply on beta credit went, with no text in it (server: turn_stats). */
+  reportTurn?: (stat: {
+    model: string;
+    input_tokens: number | null;
+    output_tokens: number | null;
+    first_token_ms: number | null;
+    total_ms: number | null;
+    status: 'completed' | 'failed' | 'cancelled';
+    error_code: string | null;
+  }) => void;
 };
 
 export class WebBackend {
@@ -73,9 +88,15 @@ export class WebBackend {
   private testerUsage: BackendOptions['testerUsage'];
   private files: Files | undefined;
   private admin: AdminApi | undefined;
+  private sendSignInLink: BackendOptions['sendSignInLink'];
+  private betaNotice: BackendOptions['betaNotice'];
+  private reportTurn: BackendOptions['reportTurn'];
 
   constructor(opts: BackendOptions) {
     this.admin = opts.admin;
+    this.sendSignInLink = opts.sendSignInLink;
+    this.betaNotice = opts.betaNotice;
+    this.reportTurn = opts.reportTurn;
     this.testerUsage = opts.testerUsage;
     this.files = opts.files;
     this.account = opts.account;
@@ -208,15 +229,60 @@ export class WebBackend {
         throw new HttpError(503, 'Primnox\u2019s server didn\u2019t answer. Check your connection, then try again.');
       }
     };
+    // handle() has already decoded the path parameter.
+    const person = (p: Record<string, string>) => p.email ?? '';
     this.on('GET', '/web/admin/me', async () => ({
       role: this.admin ? await this.admin.me().catch(() => null) : null,
       email: this.account?.email()?.toLowerCase() ?? null,
     }));
+    this.on('GET', '/web/admin/overview', () => admin((a) => a.overview()));
     this.on('GET', '/web/admin/people', async () => ({ people: await admin((a) => a.people()) }));
-    this.on('PUT', '/web/admin/people/{email}', async ({ body }, { email }) => {
+    this.on('GET', '/web/admin/people/{email}', (_r, p) => admin((a) => a.person(person(p))));
+    this.on('PUT', '/web/admin/people/{email}', async ({ body }, p) => {
       const role = (body?.role ?? null) as Role | null;
-      await admin((a) => a.setRole(email, role));
-      return { email: email.trim().toLowerCase(), role };
+      await admin((a) => a.setRole(person(p), role));
+      return { email: person(p).trim().toLowerCase(), role };
+    });
+    this.on('PUT', '/web/admin/people/{email}/credit', async ({ body }, p) => {
+      const change: { paused?: boolean; limits?: Partial<Limits> } = {};
+      if (typeof body?.paused === 'boolean') change.paused = body.paused;
+      if (body?.limits && typeof body.limits === 'object') change.limits = body.limits as Partial<Limits>;
+      await admin((a) => a.setCredit(person(p), change));
+      return { ok: true };
+    });
+    this.on('POST', '/web/admin/people/{email}/fresh-key', async (_r, p) => {
+      await admin((a) => a.freshKey(person(p)));
+      return { ok: true };
+    });
+    this.on('POST', '/web/admin/invite', async ({ body }) => {
+      const email = String(body?.email ?? '').trim().toLowerCase();
+      const role = body?.role as Role;
+      await admin((a) => a.invite(email, role));
+      if (body?.send_link === false || !this.sendSignInLink) return { email, role, sent: false };
+      try {
+        await this.sendSignInLink(email);
+        return { email, role, sent: true };
+      } catch (e) {
+        const m = e instanceof Error ? e.message : '';
+        // The role is given either way; only the email didn't go.
+        throw new HttpError(
+          503,
+          /rate|seconds|too many/i.test(m)
+            ? `${email} has the role, but the sign-in email wasn\u2019t sent: Primnox\u2019s mail sender only allows a few emails an hour. They can still make an account at tester.primnox.tech with this email.`
+            : `${email} has the role, but the sign-in email didn\u2019t go. They can still make an account at tester.primnox.tech with this email.`,
+        );
+      }
+    });
+    this.on('GET', '/web/admin/log', async ({ query }) => ({ log: await admin((a) => a.log(Number(query.get('before') ?? 0) || undefined)) }));
+    this.on('GET', '/web/admin/people/{email}/chats', async (_r, p) => ({
+      chats: await admin(async (a) => openChats(await a.chats(person(p)))),
+    }));
+
+    // The beta condition, shown once to people on beta credit (BetaNotice.tsx).
+    this.on('GET', '/web/beta/notice', async () => ({ show: this.betaNotice ? await this.betaNotice.needed().catch(() => false) : false }));
+    this.on('POST', '/web/beta/notice', async () => {
+      await this.betaNotice?.seen();
+      return { ok: true };
     });
 
     // Settings › Account: what a tester's beta credit has left in each window.
@@ -722,6 +788,27 @@ export class WebBackend {
     let pending = '';
     let timer: ReturnType<typeof setTimeout> | null = null;
     let streaming = false;
+    // How the reply went, for beta credit only (the condition testers are shown): numbers, never text.
+    const started = performance.now();
+    let firstAt: number | null = null;
+    let tokensIn: number | null = null;
+    let tokensOut: number | null = null;
+    const report = (status: 'completed' | 'failed' | 'cancelled', code: string | null = null) => {
+      if (profile.name !== TESTER_PROFILE_NAME || !this.reportTurn) return;
+      try {
+        this.reportTurn({
+          model: profile.model,
+          input_tokens: tokensIn,
+          output_tokens: tokensOut,
+          first_token_ms: firstAt === null ? null : Math.round(firstAt - started),
+          total_ms: Math.round(performance.now() - started),
+          status,
+          error_code: code,
+        });
+      } catch {
+        /* a report that can't be sent changes nothing for the person */
+      }
+    };
     // Same batching as web/client's turn driver: the interface re-renders per
     // event, so a token per event on a slow laptop is a re-render per token.
     const flush = () => {
@@ -736,9 +823,13 @@ export class WebBackend {
     try {
       for await (const ev of source) {
         if (ac.signal.aborted) break;
-        if (ev.type === 'token') {
+        if (ev.type === 'usage') {
+          tokensIn = ev.inputTokens;
+          tokensOut = ev.outputTokens;
+        } else if (ev.type === 'token') {
           if (!streaming) {
             streaming = true;
+            firstAt = performance.now();
             setStatus('streaming');
           }
           text += ev.text;
@@ -756,6 +847,7 @@ export class WebBackend {
                   .then((u) => (u ? limitMessage(u, Date.now()) : null))
                   .catch(() => null)
               : null;
+          report('failed', limit ? 'usage_limit' : ev.code);
           if (limit) await fail('usage_limit', limit, false);
           else await fail(ev.code, friendlyModelError(ev.code, ev.message), ev.retryable);
           return;
@@ -764,6 +856,7 @@ export class WebBackend {
     } catch (e) {
       if (!ac.signal.aborted) {
         flush();
+        report('failed', 'provider_unreachable');
         await fail('provider_unreachable', 'The model couldn’t be reached. Check your connection, then try again.', true);
         return;
       }
@@ -777,6 +870,7 @@ export class WebBackend {
       turn.assistant_message = { text, partial: true, blocks: [], created_at: Date.now() };
       await this.store.saveTurn(turn).catch(() => undefined);
       this.bus.emit(cid, tid, 'turn.cancelled', { partial_text: text });
+      report('cancelled');
       return;
     }
     turn.status = 'completed';
@@ -784,6 +878,7 @@ export class WebBackend {
     turn.assistant_message = { text, partial: false, blocks: [], created_at: Date.now() };
     await this.store.saveTurn(turn).catch(() => undefined);
     this.bus.emit(cid, tid, 'turn.completed', { assistant_message: { text } });
+    report('completed');
   }
 }
 

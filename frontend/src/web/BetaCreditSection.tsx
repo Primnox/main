@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Caption1, ProgressBar, Text, makeStyles, tokens } from '@fluentui/react-components';
 import { API } from '../lib/crs';
 import { Section } from '../app/settings/shared';
+import { BETA_CONDITION } from './BetaNotice';
 import { usd, whenFree, type TesterUsage } from '../../../web/client/src/model/testerCredit';
 
 const useStyles = makeStyles({
@@ -66,7 +67,7 @@ export function BetaCreditSection() {
   return (
     <Section
       title="Beta credit"
-      lead="Primnox pays for your replies on the beta credit model, up to these limits. Your own API key in Models has no limits from Primnox."
+      lead={`Primnox pays for your replies on the beta credit model, up to these limits. Your own API key in Models has no limits from Primnox. ${BETA_CONDITION}`}
     >
       <div className={styles.rows}>
         <Bar

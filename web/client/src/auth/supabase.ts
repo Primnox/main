@@ -79,6 +79,11 @@ export class SupabaseAuthClient implements AuthClient {
     if (error) throw new Error(error.message);
   }
 
+  async sendSignInLink(email: string, redirectTo: string): Promise<void> {
+    const { error } = await this.sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo, shouldCreateUser: true } });
+    if (error) throw new Error(error.message);
+  }
+
   async updatePassword(password: string): Promise<void> {
     const { error } = await this.sb.auth.updateUser({ password });
     if (error) throw new Error(error.message);
@@ -127,6 +132,10 @@ export class MockAuthClient implements AuthClient {
   readonly passwords: string[] = [];
   async requestPasswordReset(email: string): Promise<void> {
     this.resets.push(email);
+  }
+  readonly links: string[] = [];
+  async sendSignInLink(email: string): Promise<void> {
+    this.links.push(email);
   }
   async updatePassword(password: string): Promise<void> {
     if (!this.session) throw new Error('Auth session missing!');

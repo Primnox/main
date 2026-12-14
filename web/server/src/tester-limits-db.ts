@@ -5,7 +5,7 @@
 import { pool } from './db.js';
 import { config } from './config.js';
 import { openRouterKeys } from './tester-keys.js';
-import { checkAll, checkKey, evaluate, nextMonthStart, samplesSince, type LimitDeps, type LiveKey, type UsageStatus, type WindowName } from './tester-limits.js';
+import { checkAll, checkKey, evaluate, limitsFor, nextMonthStart, samplesSince, type LimitDeps, type LiveKey, type PauseReason, type UsageStatus } from './tester-limits.js';
 
 const ms = (d: Date | null): number | null => (d ? d.getTime() : null);
 
@@ -27,11 +27,19 @@ export function limitDeps(): LimitDeps {
         month_usd: string | null;
         checked_at: Date | null;
         paused_until: Date | null;
-        paused_window: WindowName | null;
+        paused_window: PauseReason | null;
+        paused: boolean | null;
+        five_hour_usd: string | null;
+        week_usd: string | null;
+        role_month_usd: string | null;
       }>(
-        `SELECT id, user_id, key_hash, limit_usd, usage_usd, month_usd, checked_at, paused_until, paused_window
-           FROM tester_model_keys
-          WHERE disabled_at IS NULL AND ($1::uuid IS NULL OR user_id = $1)`,
+        // The person's role row carries an admin's pause and their own limits.
+        `SELECT k.id, k.user_id, k.key_hash, k.limit_usd, k.usage_usd, k.month_usd, k.checked_at, k.paused_until, k.paused_window,
+                r.paused, r.five_hour_usd, r.week_usd, r.month_usd AS role_month_usd
+           FROM tester_model_keys k
+           LEFT JOIN auth.users u ON u.id = k.user_id
+           LEFT JOIN roles r ON r.email = lower(u.email)
+          WHERE k.disabled_at IS NULL AND ($1::uuid IS NULL OR k.user_id = $1)`,
         [userId ?? null],
       );
       return rows.map(
@@ -45,6 +53,12 @@ export function limitDeps(): LimitDeps {
           checkedAt: ms(r.checked_at),
           pausedUntil: ms(r.paused_until),
           pausedWindow: r.paused_window,
+          manualPause: !!r.paused,
+          limits: {
+            ...(r.five_hour_usd !== null ? { fiveHourUsd: Number(r.five_hour_usd) } : {}),
+            ...(r.week_usd !== null ? { weekUsd: Number(r.week_usd) } : {}),
+            ...(r.role_month_usd !== null ? { monthUsd: Number(r.role_month_usd) } : {}),
+          },
         }),
       );
     },
@@ -117,11 +131,12 @@ export async function usageFor(userId: string, freshMs: number): Promise<UsageSt
     }
   }
   const samples = await deps.samples(userId, samplesSince(Date.now()));
-  const ev = evaluate(samples, Date.now(), deps.limits);
+  const limits = limitsFor(deps.limits, key);
+  const ev = evaluate(samples, Date.now(), limits);
   return {
     fiveHour: ev.fiveHour,
     week: ev.week,
-    month: { usedUsd: ev.month.usedUsd, limitUsd: deps.limits.monthUsd, resetsAt: nextMonthStart(Date.now()) },
+    month: { usedUsd: ev.month.usedUsd, limitUsd: limits.monthUsd, resetsAt: nextMonthStart(Date.now()) },
     pausedUntil: key.pausedUntil,
     pausedWindow: key.pausedWindow,
   };

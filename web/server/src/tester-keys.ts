@@ -21,6 +21,8 @@ export interface OpenRouterKeys {
   usage(hash: string): Promise<{ usd: number; monthUsd: number | null }>;
   /** Pause or resume a key without retiring it. */
   setDisabled(hash: string, disabled: boolean): Promise<void>;
+  /** Change a key's own monthly cap (an admin raised someone's month). */
+  setLimit(hash: string, limitUsd: number): Promise<void>;
 }
 
 export function openRouterKeys(managementKey: string, fetchImpl: typeof fetch = fetch): OpenRouterKeys {
@@ -64,6 +66,9 @@ export function openRouterKeys(managementKey: string, fetchImpl: typeof fetch = 
     async setDisabled(hash, disabled) {
       await call(`${OPENROUTER_KEYS}/${encodeURIComponent(hash)}`, 'PATCH', { disabled });
     },
+    async setLimit(hash, limitUsd) {
+      await call(`${OPENROUTER_KEYS}/${encodeURIComponent(hash)}`, 'PATCH', { limit: limitUsd });
+    },
   };
 }
 
@@ -87,6 +92,8 @@ export interface TesterKeyDeps {
   /** Throws if the person already has an active key (a unique index). */
   saveKey(row: { userId: string; keyHash: string; limitUsd: number }): Promise<void>;
   markDisabled(id: string): Promise<void>;
+  /** This person's monthly cap, where an admin raised it (roles.month_usd); default otherwise. */
+  monthLimitFor?(userId: string): Promise<number>;
   /** Paused for a spent 5-hour or weekly window (tester-limits.ts): no new key until it frees up. */
   isPaused?(userId: string): Promise<boolean>;
   openrouter: OpenRouterKeys;
@@ -141,19 +148,21 @@ export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { repl
     await deps.markDisabled(active.id);
   }
 
+  // Never below the default; above it where an admin raised this person's month.
+  const cap = Math.max(deps.monthlyLimitUsd, (await deps.monthLimitFor?.(who.userId).catch(() => 0)) ?? 0);
   let made: { key: string; hash: string };
   try {
-    made = await deps.openrouter.create(`Primnox tester ${who.userId.slice(0, 8)}`, deps.monthlyLimitUsd);
+    made = await deps.openrouter.create(`Primnox tester ${who.userId.slice(0, 8)}`, cap);
   } catch {
     return { ok: false, code: 'openrouter_failed' };
   }
 
   try {
-    await deps.saveKey({ userId: who.userId, keyHash: made.hash, limitUsd: deps.monthlyLimitUsd });
+    await deps.saveKey({ userId: who.userId, keyHash: made.hash, limitUsd: cap });
   } catch {
     // Another request won the race; don't leave a second key able to spend.
     await deps.openrouter.disable(made.hash).catch(() => undefined);
     return { ok: false, code: 'already_issued' };
   }
-  return { ok: true, key: made.key, limitUsd: deps.monthlyLimitUsd };
+  return { ok: true, key: made.key, limitUsd: cap };
 }
