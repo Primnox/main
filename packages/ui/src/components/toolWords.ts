@@ -25,7 +25,10 @@ type Words = { icon: ToolIcon; now: string; done: string };
 function words(name: string, a: Record<string, unknown>): Words {
   const w = (icon: ToolIcon, now: string, done: string): Words => ({ icon, now, done });
   switch (name) {
-    case 'web_search': return w('web', `Searching the web for ${q(a.query)}`, `Searched the web for ${q(a.query)}`);
+    // The web version's searches are run by OpenRouter, which doesn't say what it searched for.
+    case 'web_search': return a.query
+      ? w('web', `Searching the web for ${q(a.query)}`, `Searched the web for ${q(a.query)}`)
+      : w('web', 'Searching the web', 'Searched the web');
     case 'fetch_url':
     case 'read_page': return w('page', `Reading ${host(a.url)}`, `Read ${host(a.url)}`);
     case 'run_python': return w('code', 'Running Python', 'Ran Python');

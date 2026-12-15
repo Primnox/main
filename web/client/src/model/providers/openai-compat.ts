@@ -101,6 +101,7 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
             type: 'usage',
             inputTokens: json.usage.prompt_tokens ?? 0,
             outputTokens: json.usage.completion_tokens ?? 0,
+            webSearches: json.usage.server_tool_use_details?.web_search_requests ?? undefined,
           };
         }
       }
@@ -124,5 +125,10 @@ interface OACompletionChunk {
     delta?: { content?: string };
     finish_reason?: string | null;
   }>;
-  usage?: { prompt_tokens?: number; completion_tokens?: number };
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    /** OpenRouter server tools (web search) this request ran. */
+    server_tool_use_details?: { web_search_requests?: number };
+  };
 }

@@ -42,7 +42,7 @@ export interface ModelRequest {
 
 export type StreamEvent =
   | { type: 'token'; text: string }
-  | { type: 'usage'; inputTokens: number; outputTokens: number }
+  | { type: 'usage'; inputTokens: number; outputTokens: number; /** OpenRouter's web search tool, this request */ webSearches?: number }
   /** The model that actually answered, when a router picked it (OpenRouter's chunk `model`). */
   | { type: 'model'; model: string }
   | { type: 'done'; finishReason: string }

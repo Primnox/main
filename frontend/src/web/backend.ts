@@ -38,6 +38,7 @@ import {
   type ArtifactKind,
   type ArtifactRec,
 } from './artifacts';
+import { isOpenRouter, webSearchPrompt, withWebSearch } from '../../../web/client/src/model/webSearch';
 import {
   FREE_BUSY_NO_BUDGET,
   JEV_MODEL,
@@ -990,9 +991,12 @@ export class WebBackend {
     // Artifacts are kept for good, so an incognito chat gets none (as on desktop).
     const conv = this.store.conversations.get(cid);
     const keeps = !!conv && !conv.incognito;
-    const system = keeps
-      ? SYSTEM_PROMPT + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
-      : SYSTEM_PROMPT;
+    // OpenRouter can search the web for the model (webSearch.ts); other providers can't.
+    const searches = isOpenRouter(profile.base_url);
+    const system =
+      (keeps
+        ? SYSTEM_PROMPT + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
+        : SYSTEM_PROMPT) + (searches ? webSearchPrompt(new Date()) : '');
 
     const ac = new AbortController();
     this.running.set(tid, ac);
@@ -1041,7 +1045,9 @@ export class WebBackend {
         {
           system,
           messages: clean,
-          profile: route ? { ...base, model: route.model, extraBody: route.extraBody } : base,
+          profile: ((p) => (searches ? { ...p, extraBody: withWebSearch(p.extraBody) } : p))(
+            route ? { ...base, model: route.model, extraBody: route.extraBody } : base,
+          ),
           signal: ac.signal,
         },
         {},
@@ -1137,6 +1143,14 @@ export class WebBackend {
         } else if (ev.type === 'usage') {
           tokensIn = ev.inputTokens;
           tokensOut = ev.outputTokens;
+          // OpenRouter says at the end whether it searched: shown as a step, as desktop shows its web tools.
+          if (ev.webSearches) {
+            this.bus.emit(cid, tid, 'tool.call', { name: 'web_search', arguments: {} });
+            this.bus.emit(cid, tid, 'tool.result', {
+              status: 'success',
+              summary: ev.webSearches === 1 ? 'searched the web' : `searched the web ${ev.webSearches} times`,
+            });
+          }
         } else if (ev.type === 'token') {
           if (!streaming) {
             streaming = true;

@@ -6,6 +6,8 @@ describe('toolWords', () => {
   it('says what a web search looked for, while running and after', () => {
     expect(toolWords('web_search', 'running', { query: 'rust async' }).text).toBe('Searching the web for “rust async”…');
     expect(toolWords('web_search', 'success', { query: 'rust async' }).text).toBe('Searched the web for “rust async”');
+    // The web version doesn't learn what OpenRouter searched for: no dangling "for".
+    expect(toolWords('web_search', 'success', {}).text).toBe('Searched the web');
   });
 
   it('names the page it read by its site', () => {

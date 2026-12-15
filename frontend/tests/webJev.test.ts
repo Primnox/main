@@ -12,10 +12,18 @@ const BUSY: StreamEvent[] = [{ type: 'error', code: 'provider_rate_limited', mes
 /** A model that answers each request with the next script, and remembers what it was sent. */
 function router(scripts: StreamEvent[][]) {
   const sent: { model: string; extraBody?: unknown }[] = [];
+  /** The web search tool, per request (kept apart so the routing checks stay about routing). */
+  const tools: unknown[][] = [];
+  const systems: string[] = [];
   return {
     sent,
-    async *stream(req: { profile: { model: string; extraBody?: unknown } }) {
-      sent.push({ model: req.profile.model, extraBody: req.profile.extraBody });
+    tools,
+    systems,
+    async *stream(req: { system?: string; profile: { model: string; extraBody?: Record<string, unknown> } }) {
+      const { tools: t, ...rest } = req.profile.extraBody ?? {};
+      tools.push((t as unknown[]) ?? []);
+      systems.push(req.system ?? '');
+      sent.push({ model: req.profile.model, extraBody: Object.keys(rest).length ? rest : undefined });
       for (const e of scripts.shift() ?? OK) yield e;
     },
   };
@@ -146,5 +154,34 @@ describe('no model when a message is sent', () => {
     const turn = await ask(b, cid, 'hello');
     expect(turn.status).toBe('completed');
     expect(r.sent).toHaveLength(1);
+  });
+});
+
+describe('web search', () => {
+  it('every OpenRouter request carries the search tool, and the model is told the date', async () => {
+    const { b, r, cid } = await setup([OK]);
+    await ask(b, cid, 'hello');
+    expect(r.tools[0]).toEqual([expect.objectContaining({ type: 'openrouter:web_search' })]);
+    expect(r.systems[0]).toMatch(/Today is \d{4}-\d{2}-\d{2}\. You can search the web/);
+  });
+
+  it('another provider gets no search tool and no search instructions', async () => {
+    const r = router([OK]);
+    const b = new WebBackend({ kv: memoryKV(), router: r as never, flushMs: 1 });
+    await call(b, 'POST', '/models', { name: 'Mine', base_url: 'https://api.openai.com/v1', api_type: 'openai', model: 'gpt-x', api_key: 'k' });
+    const cid = ((await call(b, 'POST', '/conversations', { title: 'New Chat' })).json as any).id;
+    await ask(b, cid, 'hello');
+    expect(r.tools[0]).toEqual([]);
+    expect(r.systems[0]).not.toContain('search the web');
+  });
+
+  it('a reply that searched shows it as a step', async () => {
+    const searched: StreamEvent[] = [{ type: 'token', text: 'It rained.' }, { type: 'usage', inputTokens: 900, outputTokens: 5, webSearches: 2 }, { type: 'done', finishReason: 'stop' }];
+    const { b, cid } = await setup([searched]);
+    const events: any[] = [];
+    b.bus.attach({ deliver: (e: any) => events.push(e) } as any);
+    await ask(b, cid, 'did it rain in Hyderabad today?');
+    const steps = events.filter((e) => e.kind === 'tool.call' || e.kind === 'tool.result').map((e) => [e.kind, e.payload.name ?? e.payload.summary]);
+    expect(steps).toEqual([['tool.call', 'web_search'], ['tool.result', 'searched the web 2 times']]);
   });
 });

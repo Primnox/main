@@ -42,6 +42,16 @@ describe('openai-compat provider', () => {
     expect(events.at(-1)).toEqual({ type: 'done', finishReason: 'stop' });
   });
 
+  it('reads how many web searches OpenRouter ran', async () => {
+    mockFetch([
+      'data: {"choices":[{"delta":{"content":"Found it"},"finish_reason":"stop"}]}\n\n',
+      'data: {"choices":[],"usage":{"prompt_tokens":900,"completion_tokens":40,"server_tool_use_details":{"tool_calls_requested":2,"tool_calls_executed":2,"web_search_requests":2}}}\n\n',
+      'data: [DONE]\n\n',
+    ]);
+    const events = await drain(p.stream(req()));
+    expect(events).toContainEqual({ type: 'usage', inputTokens: 900, outputTokens: 40, webSearches: 2 });
+  });
+
   it('maps a 401 to provider_auth, not retryable', async () => {
     mockFetch(['nope'], { status: 401 });
     const events = await drain(p.stream(req()));

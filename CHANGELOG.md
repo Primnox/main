@@ -4,6 +4,9 @@
 
 Primnox Web:
 
+- Web search for models on OpenRouter (the `openrouter:web_search` server tool): the model searches
+  only when it needs to, up to 3 times a message, about $0.001 a search, and cites its sources. The
+  reply shows a "Searched the web" step.
 - Artifacts on the web, in the same card and panel as the desktop: the model writes a page,
   document, diagram, image or code file in its reply and it is converted into an artifact as it
   streams, so every model can make one, free ones included. Versions, restore, rename, copy, the
