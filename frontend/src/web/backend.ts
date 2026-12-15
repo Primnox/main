@@ -20,6 +20,25 @@ import { EventBus, FakeSocket } from './bus';
 import { toModelProfile } from './profiles';
 import { TESTER_PROFILE_NAME, limitMessage, type TesterUsage } from '../../../web/client/src/model/testerCredit';
 import {
+  ARTIFACT_PROMPT,
+  ArtifactStream,
+  KINDS,
+  MAX_CONTENT_BYTES,
+  MAX_DATA_BYTES,
+  artifactContext,
+  bytesOf,
+  cardOf,
+  current,
+  fit,
+  fullOf,
+  kindOf as artifactKindOf,
+  newArtifactId,
+  rowOf,
+  type ArtifactBlock,
+  type ArtifactKind,
+  type ArtifactRec,
+} from './artifacts';
+import {
   FREE_BUSY_NO_BUDGET,
   JEV_MODEL,
   retryAfterFree,
@@ -388,6 +407,7 @@ export class WebBackend {
     });
     this.on('DELETE', '/conversations/{id}', async (_r, { id }) => {
       for (const t of await this.store.turnsOf(id)) this.running.get(t.turn_id)?.abort();
+      for (const a of [...this.store.artifacts.values()]) if (a.conversation_id === id) await this.store.deleteArtifact(a.id).catch(() => undefined);
       await this.store.deleteConversation(id);
       return { ok: true, id };
     });
@@ -423,6 +443,117 @@ export class WebBackend {
     });
 
     this.defineFileRoutes();
+
+    // ── Artifacts (artifacts.ts): the desktop's routes, over sealed records ──
+    const art = (id: string) => {
+      const a = this.store.artifacts.get(id);
+      if (!a) throw new HttpError(404, 'That artifact no longer exists. It may have been deleted.');
+      return a;
+    };
+    const titled = (t: unknown, fallback: string) => {
+      const v = typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+      return v || fallback;
+    };
+    const fits = (content: unknown): string => {
+      if (typeof content !== 'string') throw new HttpError(400, 'An artifact needs its content.');
+      if (bytesOf(content) > MAX_CONTENT_BYTES) throw new HttpError(413, 'That is too large for an artifact on the web: keep it under 200 KB.');
+      return content;
+    };
+    const nextVersion = async (a: ArtifactRec, content: string, summary: string | null) => {
+      const v = current(a).version + 1;
+      const next = fit({ ...a, updated_at: Date.now(), versions: [...a.versions, { version: v, content, summary, turn_id: null, created_at: Date.now() }] });
+      await this.store.saveArtifact(next);
+      this.bus.emit(a.conversation_id, null, 'artifact.updated', { ...event(next), change: 'edited' });
+      return next;
+    };
+    const event = (a: ArtifactRec) => ({ artifact_id: a.id, title: a.title, kind: a.kind, language: a.language, version: current(a).version });
+    this.on('GET', '/artifacts', ({ query }) => {
+      const q = (query.get('q') ?? '').toLowerCase().trim();
+      const cid = query.get('conversation_id');
+      const list = [...this.store.artifacts.values()]
+        .filter((a) => (!cid || a.conversation_id === cid) && (!q || a.title.toLowerCase().includes(q)))
+        .sort((x, y) => y.updated_at - x.updated_at)
+        .map((a) => rowOf(a, this.store.conversations.get(a.conversation_id)?.title));
+      return { artifacts: list };
+    });
+    this.on('GET', '/artifacts/{id}', ({ query }, { id }) => fullOf(art(id), Number(query.get('version')) || undefined));
+    this.on('PATCH', '/artifacts/{id}', async ({ body }, { id }) => {
+      const a = { ...art(id), title: titled(body?.title, art(id).title), updated_at: Date.now() };
+      await this.store.saveArtifact(a);
+      this.bus.emit(a.conversation_id, null, 'artifact.updated', { ...event(a), change: 'renamed' });
+      return rowOf(a);
+    });
+    this.on('DELETE', '/artifacts/{id}', async (_r, { id }) => {
+      const a = art(id);
+      await this.store.deleteArtifact(id);
+      this.bus.emit(a.conversation_id, null, 'artifact.deleted', { artifact_id: id });
+      return { id, deleted: true };
+    });
+    this.on('POST', '/artifacts/{id}/restore', async ({ body }, { id }) => {
+      const a = art(id);
+      const old = a.versions.find((v) => v.version === Number(body?.version));
+      if (!old) throw new HttpError(404, 'That version is no longer kept. Older versions are dropped once an artifact’s history gets large.');
+      const next = await nextVersion(a, old.content, `restored v${old.version}`);
+      return { id, version: current(next).version };
+    });
+    this.on('POST', '/artifacts/{id}/duplicate', async (_r, { id }) => {
+      const a = art(id);
+      const now = Date.now();
+      const copy: ArtifactRec = {
+        ...a,
+        id: newArtifactId(),
+        title: `${a.title} (copy)`.slice(0, 120),
+        created_at: now,
+        updated_at: now,
+        versions: [{ ...current(a), version: 1, summary: null, turn_id: null, created_at: now }],
+        data: undefined,
+      };
+      await this.store.saveArtifact(copy);
+      this.bus.emit(copy.conversation_id, null, 'artifact.created', event(copy));
+      return rowOf(copy);
+    });
+    this.on('PUT', '/artifacts/{id}/content', async ({ body }, { id }) => {
+      const a = art(id);
+      const content = fits(body?.content);
+      if (content === current(a).content) return { version: current(a).version, unchanged: true };
+      const next = await nextVersion(a, content, 'edited by you');
+      return { version: current(next).version, unchanged: false };
+    });
+    this.on('GET', '/artifacts/{id}/data', (_r, { id }) => ({ data: { ...(art(id).data ?? {}) } }));
+    this.on('PUT', '/artifacts/{id}/data', async ({ body }, { id }) => {
+      const a = art(id);
+      const raw = body?.data && typeof body.data === 'object' ? (body.data as Record<string, unknown>) : {};
+      const data: Record<string, string> = {};
+      for (const [k, v] of Object.entries(raw)) if (typeof v === 'string') data[k] = v;
+      const bytes = bytesOf(JSON.stringify(data));
+      if (bytes > MAX_DATA_BYTES) throw new HttpError(413, 'This page saved more than the web keeps for it (100 KB). Clear some of its data, then try again.');
+      await this.store.saveArtifact({ ...a, data });
+      return { bytes };
+    });
+    this.on('GET', '/artifacts/{id}/export', () => {
+      throw new HttpError(400, 'Word and PowerPoint files are made by the Primnox desktop app. On the web, copy or download the artifact instead.');
+    });
+    this.on('POST', '/conversations/{id}/artifacts', async ({ body }, { id }) => {
+      const c = this.store.conversations.get(id);
+      if (!c) throw new HttpError(404, 'That chat no longer exists. It may have been deleted.');
+      if (c.incognito) throw new HttpError(400, 'Artifacts aren’t saved in an incognito chat, because it keeps nothing.');
+      const content = fits(body?.content);
+      const kind: ArtifactKind = (KINDS as readonly string[]).includes(body?.kind) ? body.kind : artifactKindOf({}, content);
+      const now = Date.now();
+      const a: ArtifactRec = {
+        id: newArtifactId(),
+        conversation_id: id,
+        title: titled(body?.title, 'Untitled'),
+        kind,
+        language: null,
+        created_at: now,
+        updated_at: now,
+        versions: [{ version: 1, content, summary: null, turn_id: null, created_at: now }],
+      };
+      await this.store.saveArtifact(a);
+      this.bus.emit(id, null, 'artifact.created', event(a));
+      return { id: a.id, title: a.title };
+    });
 
     this.on('GET', '/search', ({ query }) => {
       const q = (query.get('q') ?? '').trim().toLowerCase();
@@ -712,6 +843,67 @@ export class WebBackend {
     }
   }
 
+  /** An artifact the reply wrote: made, or a new version of one in this chat.
+   *  Returns a sentence for the reply when something needs saying. */
+  private async keepArtifact(b: ArtifactBlock, turn: TurnRow): Promise<string | null> {
+    const cid = turn.conversation_id;
+    const tid = turn.turn_id;
+    const result = (status: string, summary: string) => this.bus.emit(cid, tid, 'tool.result', { status, summary });
+    if (!b.content.trim()) {
+      result('error', 'nothing in it');
+      return null;
+    }
+    if (bytesOf(b.content) > MAX_CONTENT_BYTES) {
+      result('error', 'too large');
+      return 'That artifact was too large to keep on the web (over 200 KB), so it was left out. Ask for a smaller version.';
+    }
+    const now = Date.now();
+    const cut = b.closed ? null : 'cut off before the end';
+    const had = b.attrs.id ? this.store.artifacts.get(b.attrs.id.trim()) : undefined;
+    let a: ArtifactRec;
+    let made = false;
+    if (had && had.conversation_id === cid) {
+      if (current(had).content === b.content) {
+        result('success', 'no changes');
+        return null;
+      }
+      const title = b.attrs.title?.replace(/\s+/g, ' ').trim().slice(0, 120) || had.title;
+      const summary = cut ?? (b.attrs.summary?.replace(/\s+/g, ' ').trim().slice(0, 120) || null);
+      a = fit({
+        ...had,
+        title,
+        updated_at: now,
+        versions: [...had.versions, { version: current(had).version + 1, content: b.content, summary, turn_id: tid, created_at: now }],
+      });
+    } else {
+      // No id, or one this chat doesn't have: a new artifact.
+      const kind = artifactKindOf(b.attrs, b.content);
+      a = {
+        id: newArtifactId(),
+        conversation_id: cid,
+        title: b.attrs.title?.replace(/\s+/g, ' ').trim().slice(0, 120) || 'Untitled',
+        kind,
+        language: kind === 'code' ? b.attrs.language?.trim().slice(0, 40) || null : null,
+        created_at: now,
+        updated_at: now,
+        versions: [{ version: 1, content: b.content, summary: cut, turn_id: tid, created_at: now }],
+      };
+      made = true;
+    }
+    await this.store.saveArtifact(a);
+    const card = cardOf(a);
+    turn.artifacts = [...(turn.artifacts ?? []).filter((x) => x.id !== a.id), card];
+    this.bus.emit(cid, tid, made ? 'artifact.created' : 'artifact.updated', {
+      artifact_id: a.id,
+      title: a.title,
+      kind: a.kind,
+      language: a.language,
+      version: card.version,
+    });
+    result('success', made ? `created ${a.kind} artifact "${a.title}"` : `${a.title} is now v${card.version}`);
+    return cut ? 'The artifact was cut off before the end; ask to finish it.' : null;
+  }
+
   /** The beta budget's figures for Jev, at most 30 s old. */
   private async budget(): Promise<TesterUsage | null> {
     const now = Date.now();
@@ -795,6 +987,13 @@ export class WebBackend {
       return;
     }
 
+    // Artifacts are kept for good, so an incognito chat gets none (as on desktop).
+    const conv = this.store.conversations.get(cid);
+    const keeps = !!conv && !conv.incognito;
+    const system = keeps
+      ? SYSTEM_PROMPT + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
+      : SYSTEM_PROMPT;
+
     const ac = new AbortController();
     this.running.set(tid, ac);
     setStatus('thinking');
@@ -840,7 +1039,7 @@ export class WebBackend {
     const open = () =>
       this.router.stream(
         {
-          system: SYSTEM_PROMPT,
+          system,
           messages: clean,
           profile: route ? { ...base, model: route.model, extraBody: route.extraBody } : base,
           signal: ac.signal,
@@ -888,6 +1087,46 @@ export class WebBackend {
       this.store.liveTurn?.(turn, text.length - pending.length, pending);
       pending = '';
     };
+    // The reply is read as it streams: what's between <artifact> tags becomes
+    // an artifact (artifacts.ts) and the rest is the reply. While one is being
+    // written the person sees it as a step, as the desktop shows its tool call.
+    let gotAny = false;
+    let saving: Promise<void> = Promise.resolve();
+    const notes: string[] = [];
+    const arts = keeps
+      ? new ArtifactStream({
+          open: (attrs) => {
+            flush();
+            this.bus.emit(cid, tid, 'tool.call', {
+              name: attrs.id ? 'artifact_update' : 'artifact_create',
+              arguments: { title: attrs.title ?? '' },
+            });
+          },
+          close: (b) => {
+            saving = saving
+              .then(() => this.keepArtifact(b, turn))
+              .then((note) => void (note && notes.push(note)))
+              .catch(() => void notes.push('The artifact couldn’t be saved. Ask again to make it.'));
+          },
+        })
+      : null;
+    const finishArtifacts = async () => {
+      if (!arts) return;
+      const tail = arts.end();
+      if (tail) {
+        text += tail;
+        pending += tail;
+      }
+      flush();
+      await saving;
+      if (notes.length) {
+        const add = `${text ? '\n\n' : ''}${notes.join(' ')}`;
+        notes.length = 0;
+        text += add;
+        pending += add;
+        flush();
+      }
+    };
 
     try {
       attempts: for (;;) {
@@ -904,14 +1143,18 @@ export class WebBackend {
             firstAt = performance.now();
             setStatus('streaming');
           }
-          text += ev.text;
-          pending += ev.text;
-          if (!timer) timer = setTimeout(flush, this.flushMs);
+          gotAny = true;
+          const shown = arts ? arts.push(ev.text) : ev.text;
+          if (shown) {
+            text += shown;
+            pending += shown;
+            if (!timer) timer = setTimeout(flush, this.flushMs);
+          }
         } else if (ev.type === 'error') {
           if (ev.code === 'cancelled_by_user' || ac.signal.aborted) break;
           // The free router couldn't take it and nothing was shown: one cheap paid try, budget allowing.
           if (route?.tier === 'free' && !rerouted) {
-            const next = retryAfterFree(ev.code, text.length > 0, budget);
+            const next = retryAfterFree(ev.code, gotAny, budget);
             if (next) {
               route = next;
               rerouted = true;
@@ -920,7 +1163,7 @@ export class WebBackend {
               continue attempts;
             }
           }
-          flush();
+          await finishArtifacts();
           turn.assistant_message = text ? { text, partial: true, blocks: [], created_at: Date.now() } : null;
           // A paused or spent beta key looks like a refused key to OpenRouter's caller:
           // say which limit it was and when it frees up, not "check your key".
@@ -941,7 +1184,7 @@ export class WebBackend {
       }
     } catch (e) {
       if (!ac.signal.aborted) {
-        flush();
+        await finishArtifacts();
         report('failed', 'provider_unreachable');
         await fail('provider_unreachable', 'The model couldn’t be reached. Check your connection, then try again.', true);
         return;
@@ -949,6 +1192,7 @@ export class WebBackend {
     } finally {
       this.running.delete(tid);
     }
+    await finishArtifacts();
     flush();
 
     if (ac.signal.aborted) {

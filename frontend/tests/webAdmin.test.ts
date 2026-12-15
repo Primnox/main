@@ -143,7 +143,7 @@ describe('the full dashboard', () => {
       },
     };
     const b = new WebBackend({ kv: memoryKV(), router: router as never, flushMs: 1, reportTurn: (s) => stats.push(s) });
-    const beta = { name: TESTER_PROFILE_NAME, base_url: 'https://openrouter.ai/api/v1', api_type: 'openai', model: 'openrouter/auto', api_key: 'k' };
+    const beta = { name: TESTER_PROFILE_NAME, base_url: 'https://openrouter.ai/api/v1', api_type: 'openai', model: 'typesafe/jev-router', api_key: 'k' };
     const own = { name: 'Mine', base_url: 'https://x.test/v1', api_type: 'openai', model: 'mine', api_key: 'k2' };
     await call(b, 'POST', '/models', own);
     await call(b, 'POST', '/models', beta);

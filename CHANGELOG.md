@@ -4,6 +4,12 @@
 
 Primnox Web:
 
+- Artifacts on the web, in the same card and panel as the desktop: the model writes a page,
+  document, diagram, image or code file in its reply and it is converted into an artifact as it
+  streams, so every model can make one, free ones included. Versions, restore, rename, copy, the
+  page's own saved data, and sync to your other devices, all encrypted. None in incognito chats.
+- Jev is TypeSafe's Jev Router on OpenRouter (`typesafe/jev-router`): hard messages go to it,
+  easy ones still go to free models first.
 - Jev picks the model for beta credit, per message: easy ones go to OpenRouter's free models, hard
   ones (code, maths, files, long chats, and their follow-ups) to a paid model while the person's
   budget allows, never the most expensive tier. It switches to a cheap paid model when the free

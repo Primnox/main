@@ -1,14 +1,16 @@
-/* Jev: how Primnox's beta credit picks a model for each message.
+/* How Primnox's beta credit picks where each message goes.
  *
  * Free first. An easy message goes to OpenRouter's free router (openrouter/free,
  * $0). Hard work (code, maths, a long or detailed question, an attached
- * picture or PDF, a long chat) gets a paid model from OpenRouter's Auto Router,
- * but only while the person's budget allows, and never its most expensive
- * tier: one top-tier reply could spend a whole 5-hour window.
+ * picture or PDF, a long chat) goes to Jev, TypeSafe's Jev Router on
+ * OpenRouter (typesafe/jev-router), which picks the model and reasoning effort
+ * itself, but only while the person's budget allows. Jev is priced as
+ * whatever model it picks, so as the budget gets used it is asked for low
+ * reasoning effort, the cheaper end.
  *
  *   budget used (the most-used of 5 hours, week, month)
- *     under 1/3   hard → Auto Router, cost tier "medium"
- *     1/3 to 80%  hard → Auto Router, cost tier "low"
+ *     under 1/3   hard → Jev ("medium": Jev's own choice of effort)
+ *     1/3 to 80%  hard → Jev, low reasoning effort ("low")
  *     80% or more everything → free
  *
  * Jev reads the conversation, not just the last line: a short follow-up in a
@@ -21,8 +23,10 @@
  * Docs: openrouter.ai/docs/features/model-routing and
  * .../guides/routing/model-variants/free (December 2026). */
 
-/** The beta credit profile's model: Jev decides per message. Any other model the person picks is left alone. */
-export const JEV_MODEL = 'openrouter/auto';
+/** The beta credit profile's model: Jev, with free models first. Any other model the person picks is left alone. */
+export const JEV_MODEL = 'typesafe/jev-router';
+/** Beta profiles saved before Jev was TypeSafe's router; they move onto it (session.ts). */
+export const EARLIER_JEV_MODELS = ['openrouter/auto', 'google/gemini-2.5-flash-lite'];
 export const FREE_ROUTER = 'openrouter/free';
 
 export type Tier = 'free' | 'low' | 'medium';
@@ -118,7 +122,8 @@ export function isHard(s: Pick<Situation, 'text' | 'attachments' | 'history' | '
 const auto = (tier: 'low' | 'medium', reason: string): JevRoute => ({
   tier,
   model: JEV_MODEL,
-  extraBody: { plugins: [{ id: 'auto-router', cost_tier: tier }] },
+  // "medium" leaves the effort to Jev; "low" asks it to keep reasoning (and spend) down.
+  extraBody: tier === 'low' ? { reasoning: { effort: 'low' } } : undefined,
   label: `Jev · ${tier}`,
   reason,
 });

@@ -18,6 +18,7 @@
  * The routes in ../backend.ts use this through ChatStore, the same interface
  * the one-browser WebStore has, in the desktop interface's own shapes: there
  * is no second format to translate. */
+import type { ArtifactRec } from '../artifacts';
 import type { ChatStore, ConversationRow, KV, ProfileRow, RemoteChange, TurnRow } from '../store';
 import type { Cache, Live, RecordsApi, Row } from './io';
 import type { FileMeta } from '../files';
@@ -53,6 +54,9 @@ export type EngineDeps = {
 const SETTINGS_ID = 'set_main';
 /** The attachment list (files.ts), sealed like settings. A 'set' row, so the server needs no new kind. */
 const FILES_ID = 'set_files';
+/** One record per artifact (artifacts.ts): set_art_… , also a 'set' row. */
+const ARTIFACT_PREFIX = 'set_';
+const isArtifactRecord = (id: string) => id.startsWith('set_art_');
 const MAX_BATCH = 200;
 const TERMINAL = new Set(['completed', 'failed', 'cancelled']);
 
@@ -63,6 +67,7 @@ export class Engine implements ChatStore {
   settings: Record<string, unknown> = {};
   drafts: Record<string, string> = {};
   files: FileMeta[] = [];
+  artifacts = new Map<string, ArtifactRec>();
 
   /** Every record known here, sealed, by id. */
   private rows = new Map<string, Row>();
@@ -252,6 +257,19 @@ export class Engine implements ChatStore {
     return this.write('set', FILES_ID, null, { files: this.files });
   }
 
+  saveArtifact(a: ArtifactRec): Promise<void> {
+    this.artifacts.set(a.id, a);
+    if (this.conversations.get(a.conversation_id)?.incognito) return Promise.resolve();
+    return this.write('set', ARTIFACT_PREFIX + a.id, null, a);
+  }
+
+  deleteArtifact(id: string): Promise<void> {
+    const had = this.artifacts.get(id);
+    this.artifacts.delete(id);
+    if (had && this.conversations.get(had.conversation_id)?.incognito) return Promise.resolve();
+    return this.write('set', ARTIFACT_PREFIX + id, null, null);
+  }
+
   async saveDrafts(): Promise<void> {
     await this.d.kv.set('drafts', this.drafts);
   }
@@ -386,6 +404,7 @@ export class Engine implements ChatStore {
         }
       } else if (r.kind === 'set') {
         if (opened[i]) this.applySet(r.id, opened[i]);
+        else if (r.deleted && isArtifactRecord(r.id)) this.artifacts.delete(r.id.slice(ARTIFACT_PREFIX.length));
       } else {
         const cid = r.conversation_id!;
         this.refreshCounts(cid);
@@ -479,6 +498,10 @@ export class Engine implements ChatStore {
   private applySet(id: string, body: unknown) {
     if (id === FILES_ID) this.files = ((body as { files?: FileMeta[] })?.files ?? []).filter((f) => f && typeof f.id === 'string');
     else if (id === SETTINGS_ID) this.settings = body as Record<string, unknown>;
+    else if (isArtifactRecord(id)) {
+      const a = body as ArtifactRec;
+      if (a && typeof a.id === 'string' && Array.isArray(a.versions) && a.versions.length) this.artifacts.set(a.id, a);
+    }
   }
 
   private setConversation(r: Row, b: ConvBody) {

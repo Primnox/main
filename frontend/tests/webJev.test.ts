@@ -39,7 +39,7 @@ async function setup(scripts: StreamEvent[][], opts: { budget?: number; free?: {
     }),
     jevStatus: async () => (opts.free ? { ...opts.free, dayLimit: 50, minuteLimit: 20 } : { today: 0, lastMinute: 0, dayLimit: 50, minuteLimit: 20 }),
   });
-  await call(b, 'POST', '/models', { name: TESTER_PROFILE_NAME, base_url: 'https://openrouter.ai/api/v1', api_type: 'openai', model: opts.model ?? 'openrouter/auto', api_key: 'k' });
+  await call(b, 'POST', '/models', { name: TESTER_PROFILE_NAME, base_url: 'https://openrouter.ai/api/v1', api_type: 'openai', model: opts.model ?? 'typesafe/jev-router', api_key: 'k' });
   const cid = ((await call(b, 'POST', '/conversations', { title: 'New Chat' })).json as any).id;
   return { b, r, stats, cid };
 }
@@ -64,20 +64,20 @@ describe('Jev in a reply', () => {
     expect(stats[0]).toMatchObject({ tier: 'free', served_model: 'meta-llama/llama-3.3-70b-instruct:free', reason: 'easy message' });
   });
 
-  it('a hard message goes to the Auto Router with a cost tier, and its follow-up keeps it', async () => {
+  it('a hard message goes to Jev (typesafe/jev-router), and its follow-up keeps it', async () => {
     const { b, r, cid } = await setup([OK, OK]);
     await ask(b, cid, 'Refactor this TypeScript to remove the any types');
-    expect(r.sent[0]).toEqual({ model: 'openrouter/auto', extraBody: { plugins: [{ id: 'auto-router', cost_tier: 'medium' }] } });
+    expect(r.sent[0]).toEqual({ model: 'typesafe/jev-router', extraBody: undefined });
     await ask(b, cid, 'continue');
-    expect(r.sent[1]!.model).toBe('openrouter/auto');
+    expect(r.sent[1]!.model).toBe('typesafe/jev-router');
   });
 
   it('free models busy before any word: one cheap paid retry, recorded as switched', async () => {
     const { b, r, stats, cid } = await setup([BUSY, OK]);
     const turn = await ask(b, cid, 'hello');
     expect(turn.status).toBe('completed');
-    expect(r.sent.map((x) => x.model)).toEqual(['openrouter/free', 'openrouter/auto']);
-    expect(r.sent[1]!.extraBody).toEqual({ plugins: [{ id: 'auto-router', cost_tier: 'low' }] });
+    expect(r.sent.map((x) => x.model)).toEqual(['openrouter/free', 'typesafe/jev-router']);
+    expect(r.sent[1]!.extraBody).toEqual({ reasoning: { effort: 'low' } });
     expect(turn.model).toBe('Jev · low');
     expect(stats[0]).toMatchObject({ tier: 'low', rerouted: true, reason: 'free models busy' });
   });
@@ -101,7 +101,7 @@ describe('Jev in a reply', () => {
   it('today’s free requests used up: even easy messages go to the cheap paid tier', async () => {
     const { b, r, cid } = await setup([OK], { free: { today: 50, lastMinute: 0 } });
     await ask(b, cid, 'hello');
-    expect(r.sent[0]).toEqual({ model: 'openrouter/auto', extraBody: { plugins: [{ id: 'auto-router', cost_tier: 'low' }] } });
+    expect(r.sent[0]).toEqual({ model: 'typesafe/jev-router', extraBody: { reasoning: { effort: 'low' } } });
   });
 
   it('a model the person picked on beta credit is left alone', async () => {
@@ -138,7 +138,7 @@ describe('no model when a message is sent', () => {
       router: r as never,
       flushMs: 1,
       claimCredit: async () => {
-        await call(b, 'POST', '/models', { name: TESTER_PROFILE_NAME, base_url: 'https://openrouter.ai/api/v1', api_type: 'openai', model: 'openrouter/auto', api_key: 'k' });
+        await call(b, 'POST', '/models', { name: TESTER_PROFILE_NAME, base_url: 'https://openrouter.ai/api/v1', api_type: 'openai', model: 'typesafe/jev-router', api_key: 'k' });
         return null;
       },
     });

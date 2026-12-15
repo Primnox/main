@@ -11,6 +11,7 @@ export const TESTER_PROFILE_NAME = 'Primnox beta credit';
 export const DEFAULT_MODEL = JEV_MODEL;
 /** The one fixed model beta keys used before Jev; saved profiles move off it (engine/session.ts). */
 export const OLD_DEFAULT_MODEL = 'google/gemini-2.5-flash-lite';
+export { EARLIER_JEV_MODELS } from './jev';
 
 export interface TesterCreditDeps {
   base: string;

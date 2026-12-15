@@ -18,7 +18,7 @@ describe('Jev: free first', () => {
 
   it('hard work gets the Auto Router at medium while the budget is fine, never high', () => {
     const r = say('Can you refactor this function to be O(n log n)?');
-    expect(r).toMatchObject({ tier: 'medium', model: JEV_MODEL, extraBody: { plugins: [{ id: 'auto-router', cost_tier: 'medium' }] } });
+    expect(r).toMatchObject({ tier: 'medium', model: JEV_MODEL, extraBody: undefined });
     for (const t of ['```js\nconst x = 1;\n```', 'Prove that √2 is irrational', 'x^2 + 3x = 10, solve', '∫ x dx from 0 to 1', 'a'.repeat(1600)])
       expect(['low', 'medium']).toContain(say(t).tier);
   });

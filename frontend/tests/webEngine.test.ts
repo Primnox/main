@@ -131,6 +131,25 @@ describe('engine v2', () => {
     expect([...w.api.rows.values()].filter((r) => r.conversation_id === drop).map((r) => [r.kind, r.deleted])).toEqual([['conv', true]]);
   });
 
+  it('an artifact syncs to the other device, sealed, and its deletion follows', async () => {
+    const w = await world();
+    const a = await device(w, { reply: 'Here.\n<artifact title="Lisbon plan" kind="markdown">\n# Day one\n</artifact>' });
+    const b = await device(w);
+    await Promise.all([a.call('GET', '/health'), b.call('GET', '/health')]);
+    const id = await chat(a, 'Plan a weekend in Lisbon');
+    await settle(a.engine, b.engine);
+
+    const [art] = (await b.call('GET', '/artifacts')).artifacts;
+    expect(art).toMatchObject({ title: 'Lisbon plan', kind: 'markdown', conversation_id: id, current_version: 1 });
+    expect((await b.call('GET', `/artifacts/${art.id}`)).content).toBe('# Day one');
+    expect(w.api.rows.has(`set_${art.id}`)).toBe(true);
+    expect(JSON.stringify([...w.api.rows.values()])).not.toContain('Day one');
+
+    await a.call('DELETE', `/artifacts/${art.id}`);
+    await settle(a.engine, b.engine);
+    expect((await b.call('GET', '/artifacts')).artifacts).toEqual([]);
+  });
+
   it('opens from this browser’s cache with the server unreachable', async () => {
     const w = await world();
     const cache = memoryCache();

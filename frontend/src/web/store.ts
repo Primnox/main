@@ -7,6 +7,7 @@
    where rows are kept, not what the interface reads. */
 
 import type { FileMeta } from './files';
+import type { ArtifactRec } from './artifacts';
 
 const DB_NAME = 'primnox-web';
 const STORE = 'kv';
@@ -38,6 +39,8 @@ export type TurnRow = {
   model?: string | null;
   /** Files sent with the question (files.ts): what the desktop's history calls `assets`. */
   assets?: { id: string; name: string; kind: string }[];
+  /** Artifacts this reply made or changed (artifacts.ts), at the version it left. */
+  artifacts?: { id: string; title: string; kind: string; language: string | null; version: number }[];
 };
 
 export type ProfileRow = {
@@ -67,6 +70,8 @@ export interface ChatStore {
   drafts: Record<string, string>;
   /** The person's attachments: names and types, never the bytes (files.ts). */
   files: FileMeta[];
+  /** Pages, documents and diagrams the model made (artifacts.ts), by id. */
+  artifacts: Map<string, ArtifactRec>;
   load(): Promise<void>;
   turnsOf(cid: string): Promise<TurnRow[]>;
   peekTurns(cid: string): TurnRow[];
@@ -79,6 +84,9 @@ export interface ChatStore {
   saveSettings(): Promise<void>;
   saveDrafts(): Promise<void>;
   saveFiles(): Promise<void>;
+  /** One artifact changed (or is new); null content deletes it. */
+  saveArtifact(a: ArtifactRec): Promise<void>;
+  deleteArtifact(id: string): Promise<void>;
   /** Streaming text to the person's other open tabs and devices. */
   liveTurn?(t: TurnRow, offset: number, delta: string): void;
   onRemote?(fn: (e: RemoteChange) => void): () => void;
@@ -142,6 +150,7 @@ export class WebStore implements ChatStore {
   settings: Record<string, unknown> = {};
   drafts: Record<string, string> = {};
   files: FileMeta[] = [];
+  artifacts = new Map<string, ArtifactRec>();
 
   constructor(private kv: KV) {}
 
@@ -153,6 +162,7 @@ export class WebStore implements ChatStore {
     this.settings = (await this.kv.get<Record<string, unknown>>('settings')) ?? {};
     this.drafts = (await this.kv.get<Record<string, string>>('drafts')) ?? {};
     this.files = (await this.kv.get<FileMeta[]>('files')) ?? [];
+    for (const a of (await this.kv.get<ArtifactRec[]>('artifacts')) ?? []) this.artifacts.set(a.id, a);
   }
 
   async turnsOf(cid: string): Promise<TurnRow[]> {
@@ -208,5 +218,16 @@ export class WebStore implements ChatStore {
 
   async saveFiles(): Promise<void> {
     await this.kv.set('files', this.files);
+  }
+
+  async saveArtifact(a: ArtifactRec): Promise<void> {
+    this.artifacts.set(a.id, a);
+    if (this.conversations.get(a.conversation_id)?.incognito) return;
+    await this.kv.set('artifacts', [...this.artifacts.values()].filter((x) => !this.conversations.get(x.conversation_id)?.incognito));
+  }
+
+  async deleteArtifact(id: string): Promise<void> {
+    this.artifacts.delete(id);
+    await this.kv.set('artifacts', [...this.artifacts.values()].filter((x) => !this.conversations.get(x.conversation_id)?.incognito));
   }
 }

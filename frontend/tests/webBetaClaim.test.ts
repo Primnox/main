@@ -78,7 +78,13 @@ describe('Jev for saved beta keys', () => {
     const s = await open();
     await s.saveKeys([{ ...beta('sk-or-v1-live'), model: 'google/gemini-2.5-flash-lite' }], TESTER_PROFILE_NAME);
     await s.claimBetaCredit();
-    expect(s.loadKeys().profiles[0]!.model).toBe('openrouter/auto');
+    expect(s.loadKeys().profiles[0]!.model).toBe('typesafe/jev-router');
+
+    // Saved while Jev was OpenRouter's Auto Router: moves onto TypeSafe's Jev too.
+    const u = await open();
+    await u.saveKeys([{ ...beta('sk-or-v1-live'), model: 'openrouter/auto' }], TESTER_PROFILE_NAME);
+    await u.claimBetaCredit();
+    expect(u.loadKeys().profiles[0]!.model).toBe('typesafe/jev-router');
 
     const t = await open();
     await t.saveKeys([{ ...beta('sk-or-v1-live'), model: 'anthropic/claude-haiku' }], TESTER_PROFILE_NAME);

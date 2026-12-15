@@ -246,6 +246,10 @@ Mark a cache point after (3) and at the end of history for providers that suppor
 
 ## 7. Auto routing ("Jev"): pick the model per message
 
+> **Update 2026-12-15:** Jev is TypeSafe's Jev Router on OpenRouter (`typesafe/jev-router`), not
+> OpenRouter's Auto Router. Beta credit sends easy messages to `openrouter/free` and hard ones to
+> Jev while the budget allows (`web/client/src/model/jev.ts`). The text below is the earlier plan.
+
 "Auto" in the model picker. **Jev** decides which of OpenRouter's models answers each message
 (466 models listed on 2026-12-13). Decided 2026-12-13: let Jev decide, not fixed rules.
 
