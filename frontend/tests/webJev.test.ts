@@ -67,7 +67,7 @@ describe('Jev in a reply', () => {
   it('a hard message goes to Jev (typesafe/jev-router), and its follow-up keeps it', async () => {
     const { b, r, cid } = await setup([OK, OK]);
     await ask(b, cid, 'Refactor this TypeScript to remove the any types');
-    expect(r.sent[0]).toEqual({ model: 'typesafe/jev-router', extraBody: undefined });
+    expect(r.sent[0]).toEqual({ model: 'typesafe/jev-router', extraBody: { reasoning: { effort: 'low' } } });
     await ask(b, cid, 'continue');
     expect(r.sent[1]!.model).toBe('typesafe/jev-router');
   });

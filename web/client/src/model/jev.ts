@@ -5,13 +5,16 @@
  * picture or PDF, a long chat) goes to Jev, TypeSafe's Jev Router on
  * OpenRouter (typesafe/jev-router), which picks the model and reasoning effort
  * itself, but only while the person's budget allows. Jev is priced as
- * whatever model it picks, so as the budget gets used it is asked for low
- * reasoning effort, the cheaper end.
+ * whatever model it picks, and it is always asked for low reasoning effort:
+ * the owner found Jev on low as good as it needs to be ("jev low is goated",
+ * 2026-12-15), and it is faster and makes each tester's $1 last longer.
  *
  *   budget used (the most-used of 5 hours, week, month)
- *     under 1/3   hard → Jev ("medium": Jev's own choice of effort)
- *     1/3 to 80%  hard → Jev, low reasoning effort ("low")
+ *     under 80%   hard → Jev, low reasoning effort ("low")
  *     80% or more everything → free
+ *
+ * "medium" (Jev's own choice of effort) is still a tier the stats and old
+ * reply labels know, but nothing picks it now.
  *
  * Jev reads the conversation, not just the last line: a short follow-up in a
  * chat that was about code ("now make it faster", "why?") is still hard, and a
@@ -136,7 +139,7 @@ export function route(s: Situation): JevRoute {
   if (left !== 'ok' && p < 0.8) return auto('low', left === 'day' ? 'free requests used up today' : 'free requests used up this minute');
   if (p >= 0.8) return free('budget nearly spent');
   if (!isHard(s)) return free('easy message');
-  return p < 1 / 3 ? auto('medium', 'hard message, budget fine') : auto('low', 'hard message, budget a third used or more');
+  return auto('low', 'hard message');
 }
 
 /** Errors the free router gives when it can't serve this message: busy, no free

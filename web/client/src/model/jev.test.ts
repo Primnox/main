@@ -16,21 +16,21 @@ describe('Jev: free first', () => {
     expect(say('   ').tier).toBe('free');
   });
 
-  it('hard work gets the Auto Router at medium while the budget is fine, never high', () => {
+  it('hard work goes to Jev on low reasoning effort', () => {
     const r = say('Can you refactor this function to be O(n log n)?');
-    expect(r).toMatchObject({ tier: 'medium', model: JEV_MODEL, extraBody: undefined });
+    expect(r).toMatchObject({ tier: 'low', model: JEV_MODEL, extraBody: { reasoning: { effort: 'low' } } });
     for (const t of ['```js\nconst x = 1;\n```', 'Prove that √2 is irrational', 'x^2 + 3x = 10, solve', '∫ x dx from 0 to 1', 'a'.repeat(1600)])
-      expect(['low', 'medium']).toContain(say(t).tier);
+      expect(say(t).tier).toBe('low');
   });
 
   it('a picture or PDF is hard work: free models may not read it', () => {
-    expect(say('what is this?', { attachments: 1 }).tier).toBe('medium');
+    expect(say('what is this?', { attachments: 1 }).tier).toBe('low');
   });
 
-  it('a third of any window used: hard work drops to low; 80%: everything free', () => {
+  it('low whatever the budget until 80%, then everything free', () => {
     const hard = 'Debug this Python traceback please';
-    expect(say(hard, { budget: budget(0.049) }).tier).toBe('medium');
-    expect(say(hard, { budget: budget(0.05) }).tier).toBe('low'); // exactly a third of $0.15
+    expect(say(hard, { budget: budget(0) }).tier).toBe('low');
+    expect(say(hard, { budget: budget(0.05) }).tier).toBe('low');
     expect(say(hard, { budget: budget(0, 0.2) }).tier).toBe('low'); // the week is the most-used
     expect(say(hard, { budget: budget(0.12) }).tier).toBe('free'); // 80% of the 5 hours
     expect(say(hard, { budget: budget(0, 0, 0.95) })).toMatchObject({ tier: 'free', reason: 'budget nearly spent' });
