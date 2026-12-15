@@ -246,8 +246,8 @@ function OverviewTab() {
         <>
           <Subtitle1>Jev</Subtitle1>
           <Caption1 className={s.dim}>
-            Free requests are shared by everyone on your OpenRouter account. Jev sends easy messages to free models, hard ones to a paid model while a
-            person&rsquo;s budget allows, and switches to a cheap paid model when the free ones are busy or used up.
+            Every message goes to Jev (TypeSafe&rsquo;s Jev Router) on low reasoning effort. Free models are the backup: when Jev can&rsquo;t take a
+            message, and for everything once a person has used 80% of a budget window. Free requests are shared by everyone on your OpenRouter account.
           </Caption1>
           <div className={s.tiles}>
             <Tile
@@ -265,7 +265,7 @@ function OverviewTab() {
                   key={t}
                   label={`${label} (7 days)`}
                   value={String(row.turns)}
-                  note={[row.rerouted ? `${row.rerouted} switched from free` : '', row.failed ? `${row.failed} failed` : '', row.first_token_ms !== null ? `first word ${secs(row.first_token_ms)}` : '']
+                  note={[row.rerouted ? `${row.rerouted} switched to a backup` : '', row.failed ? `${row.failed} failed` : '', row.first_token_ms !== null ? `first word ${secs(row.first_token_ms)}` : '']
                     .filter(Boolean)
                     .join(' · ') || undefined}
                 />
@@ -281,7 +281,7 @@ function OverviewTab() {
                     <TableHeaderCell>Free</TableHeaderCell>
                     <TableHeaderCell>Paid, low</TableHeaderCell>
                     <TableHeaderCell>Paid, medium</TableHeaderCell>
-                    <TableHeaderCell>Switched from free</TableHeaderCell>
+                    <TableHeaderCell>Switched to a backup</TableHeaderCell>
                     <TableHeaderCell>Free requests used</TableHeaderCell>
                   </TableRow>
                 </TableHeader>
@@ -710,7 +710,7 @@ function PersonPanel({
                             <TableCell>{when(t.at)}</TableCell>
                             <TableCell title={t.reason ?? undefined}>
                               {t.model}
-                              {t.rerouted ? ' (switched from free)' : ''}
+                              {t.rerouted ? ' (switched: the first choice couldn’t take it)' : ''}
                             </TableCell>
                             <TableCell>{t.served_model ?? '\u2014'}</TableCell>
                             <TableCell>

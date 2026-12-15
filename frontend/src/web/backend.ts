@@ -43,6 +43,7 @@ import {
   FREE_BUSY_NO_BUDGET,
   JEV_MODEL,
   retryAfterFree,
+  retryAfterJev,
   route as jevRoute,
   tierOf,
   type FreeQuota,
@@ -1026,9 +1027,11 @@ export class WebBackend {
     let budget: TesterUsage | null = null;
     let rerouted = false;
     let servedModel: string | null = null;
+    let quota: FreeQuota | null = null;
     if (usesJev) {
       const [b, free] = await Promise.all([this.budget(), this.jevStatus ? this.jevStatus().catch(() => null) : Promise.resolve(null)]);
       budget = b;
+      quota = free;
       const before = list.filter((t) => t !== turn && t.seq < turn.seq);
       route = jevRoute({
         text: turn.user_message.text,
@@ -1167,6 +1170,17 @@ export class WebBackend {
         } else if (ev.type === 'error') {
           if (ev.code === 'cancelled_by_user' || ac.signal.aborted) break;
           // The free router couldn't take it and nothing was shown: one cheap paid try, budget allowing.
+          // Jev couldn't take it and nothing was shown: one try on the free models.
+          if (route && route.tier !== 'free' && !rerouted) {
+            const next = retryAfterJev(ev.code, gotAny, quota);
+            if (next) {
+              route = next;
+              rerouted = true;
+              servedModel = null;
+              source = open();
+              continue attempts;
+            }
+          }
           if (route?.tier === 'free' && !rerouted) {
             const next = retryAfterFree(ev.code, gotAny, budget);
             if (next) {

@@ -64,36 +64,33 @@ async function ask(b: WebBackend, cid: string, text: string) {
 }
 
 describe('Jev in a reply', () => {
-  it('an easy message is sent to the free router and labelled; the model that answered is kept', async () => {
+  it('every message goes to Jev on low, labelled; the model Jev picked is kept', async () => {
     const { b, r, stats, cid } = await setup([OK]);
     const turn = await ask(b, cid, 'hello there');
-    expect(r.sent).toEqual([{ model: 'openrouter/free', extraBody: undefined }]);
-    expect(turn.model).toBe('Jev · free');
-    expect(stats[0]).toMatchObject({ tier: 'free', served_model: 'meta-llama/llama-3.3-70b-instruct:free', reason: 'easy message' });
+    expect(r.sent).toEqual([{ model: 'typesafe/jev-router', extraBody: { reasoning: { effort: 'low' } } }]);
+    expect(turn.model).toBe('Jev · low');
+    expect(stats[0]).toMatchObject({ tier: 'low', served_model: 'meta-llama/llama-3.3-70b-instruct:free', reason: 'Jev' });
   });
 
-  it('a hard message goes to Jev (typesafe/jev-router), and its follow-up keeps it', async () => {
-    const { b, r, cid } = await setup([OK, OK]);
-    await ask(b, cid, 'Refactor this TypeScript to remove the any types');
-    expect(r.sent[0]).toEqual({ model: 'typesafe/jev-router', extraBody: { reasoning: { effort: 'low' } } });
-    await ask(b, cid, 'continue');
-    expect(r.sent[1]!.model).toBe('typesafe/jev-router');
+  it('a design request reaches Jev (the word-matching once sent it free)', async () => {
+    const { b, r, cid } = await setup([OK]);
+    await ask(b, cid, 'can you design me a platform similar to Google Apps Script web apps');
+    expect(r.sent[0]!.model).toBe('typesafe/jev-router');
   });
 
-  it('free models busy before any word: one cheap paid retry, recorded as switched', async () => {
+  it('Jev busy before any word: one try on the free models, recorded as switched', async () => {
     const { b, r, stats, cid } = await setup([BUSY, OK]);
     const turn = await ask(b, cid, 'hello');
     expect(turn.status).toBe('completed');
-    expect(r.sent.map((x) => x.model)).toEqual(['openrouter/free', 'typesafe/jev-router']);
-    expect(r.sent[1]!.extraBody).toEqual({ reasoning: { effort: 'low' } });
-    expect(turn.model).toBe('Jev · low');
-    expect(stats[0]).toMatchObject({ tier: 'low', rerouted: true, reason: 'free models busy' });
+    expect(r.sent.map((x) => x.model)).toEqual(['typesafe/jev-router', 'openrouter/free']);
+    expect(turn.model).toBe('Jev · free');
+    expect(stats[0]).toMatchObject({ tier: 'free', rerouted: true, reason: 'Jev busy' });
   });
 
-  it('busy and the budget nearly spent: no paid retry, and a sentence saying why', async () => {
+  it('budget nearly spent: free models, and if they are busy too, a sentence saying why', async () => {
     const { b, r, cid } = await setup([BUSY], { budget: 0.13 });
     const turn = await ask(b, cid, 'hello');
-    expect(r.sent).toHaveLength(1);
+    expect(r.sent.map((x) => x.model)).toEqual(['openrouter/free']);
     expect(turn.status).toBe('failed');
     expect(turn.error.message).toContain('free models are busy');
   });
@@ -106,10 +103,11 @@ describe('Jev in a reply', () => {
     expect(turn.status).toBe('failed');
   });
 
-  it('today’s free requests used up: even easy messages go to the cheap paid tier', async () => {
-    const { b, r, cid } = await setup([OK], { free: { today: 50, lastMinute: 0 } });
-    await ask(b, cid, 'hello');
-    expect(r.sent[0]).toEqual({ model: 'typesafe/jev-router', extraBody: { reasoning: { effort: 'low' } } });
+  it('Jev busy and today’s free requests used up: no backup, the error is shown', async () => {
+    const { b, r, cid } = await setup([BUSY], { free: { today: 50, lastMinute: 0 } });
+    const turn = await ask(b, cid, 'hello');
+    expect(r.sent).toHaveLength(1);
+    expect(turn.status).toBe('failed');
   });
 
   it('a model the person picked on beta credit is left alone', async () => {

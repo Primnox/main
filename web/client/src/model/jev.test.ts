@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FREE_ROUTER, JEV_MODEL, freeLeft, isHard, pressure, retryAfterFree, route, tierOf, type Budget } from './jev';
+import { FREE_ROUTER, JEV_MODEL, freeLeft, isHard, pressure, retryAfterFree, retryAfterJev, route, tierOf, type Budget } from './jev';
 
 const budget = (five: number, week = 0, month: number | null = 0): Budget => ({
   fiveHour: { usedUsd: five, limitUsd: 0.15 },
@@ -9,34 +9,20 @@ const budget = (five: number, week = 0, month: number | null = 0): Budget => ({
 const fresh = budget(0);
 const say = (text: string, more: Partial<Parameters<typeof route>[0]> = {}) => route({ text, attachments: 0, history: [], budget: fresh, ...more });
 
-describe('Jev: free first', () => {
-  it('easy messages go free, in any language', () => {
-    expect(say('hi! what’s a good name for a cat?')).toMatchObject({ tier: 'free', model: FREE_ROUTER, label: 'Jev · free' });
-    expect(say('¿Qué tiempo hace en Madrid en mayo?').tier).toBe('free');
-    expect(say('   ').tier).toBe('free');
-  });
-
-  it('hard work goes to Jev on low reasoning effort', () => {
-    const r = say('Can you refactor this function to be O(n log n)?');
-    expect(r).toMatchObject({ tier: 'low', model: JEV_MODEL, extraBody: { reasoning: { effort: 'low' } } });
-    for (const t of ['```js\nconst x = 1;\n```', 'Prove that √2 is irrational', 'x^2 + 3x = 10, solve', '∫ x dx from 0 to 1', 'a'.repeat(1600)])
-      expect(say(t).tier).toBe('low');
-  });
-
-  it('a picture or PDF is hard work: free models may not read it', () => {
+describe('Jev answers every message', () => {
+  it('easy or hard, any language: Jev on low reasoning effort', () => {
+    for (const t of ['hi', '¿Qué tiempo hace en Madrid en mayo?', 'design me a platform like Google Apps Script', 'Implement a trie in Rust', '   '])
+      expect(say(t)).toMatchObject({ tier: 'low', model: JEV_MODEL, extraBody: { reasoning: { effort: 'low' } }, label: 'Jev · low' });
     expect(say('what is this?', { attachments: 1 }).tier).toBe('low');
   });
 
-  it('low whatever the budget until 80%, then everything free', () => {
-    const hard = 'Debug this Python traceback please';
-    expect(say(hard, { budget: budget(0) }).tier).toBe('low');
-    expect(say(hard, { budget: budget(0.05) }).tier).toBe('low');
-    expect(say(hard, { budget: budget(0, 0.2) }).tier).toBe('low'); // the week is the most-used
-    expect(say(hard, { budget: budget(0.12) }).tier).toBe('free'); // 80% of the 5 hours
-    expect(say(hard, { budget: budget(0, 0, 0.95) })).toMatchObject({ tier: 'free', reason: 'budget nearly spent' });
+  it('80% of any budget window used: everything goes free', () => {
+    expect(say('hi', { budget: budget(0.11) }).tier).toBe('low');
+    expect(say('hi', { budget: budget(0.12) })).toMatchObject({ tier: 'free', model: FREE_ROUTER, reason: 'budget nearly spent' });
+    expect(say('hi', { budget: budget(0, 0, 0.95) }).tier).toBe('free');
   });
 
-  it('no budget figures: assume half, so hard work stays cheap', () => {
+  it('no budget figures: assume half, so Jev still answers', () => {
     expect(pressure(null)).toBe(0.5);
     expect(say('Implement a trie in Rust', { budget: null }).tier).toBe('low');
   });
@@ -50,6 +36,19 @@ describe('Jev: free first', () => {
   it('an unknown month (null) or nonsense figures don’t count against you', () => {
     expect(pressure(budget(0, 0, null))).toBe(0);
     expect(pressure({ ...fresh, fiveHour: { usedUsd: Number.NaN, limitUsd: 0.15 } })).toBe(0);
+  });
+});
+
+describe('when Jev can’t take it', () => {
+  const q = (today: number, lastMinute = 0) => ({ today, dayLimit: 50, lastMinute, minuteLimit: 20 });
+  it('busy or down before any word: one try on the free models', () => {
+    expect(retryAfterJev('provider_rate_limited', false, q(3))).toMatchObject({ tier: 'free', reason: 'Jev busy' });
+    expect(retryAfterJev('model_unavailable', false, null)).toMatchObject({ tier: 'free', reason: 'Jev unavailable' });
+  });
+  it('not once words were shown, for a refused key, or with the free requests spent', () => {
+    expect(retryAfterJev('provider_rate_limited', true, null)).toBeNull();
+    expect(retryAfterJev('provider_auth', false, null)).toBeNull();
+    expect(retryAfterJev('provider_rate_limited', false, q(49))).toBeNull();
   });
 });
 
@@ -112,12 +111,5 @@ describe('the shared free requests', () => {
     expect(freeLeft(q(10, 3))).toBe('ok');
     expect(freeLeft(q(49))).toBe('day');
     expect(freeLeft(q(10, 19))).toBe('minute');
-  });
-
-  it('spent free requests send even easy messages to the cheap paid tier, while the budget allows', () => {
-    expect(say('hi', { free: q(50) })).toMatchObject({ tier: 'low', reason: 'free requests used up today' });
-    expect(say('hi', { free: q(5, 20) })).toMatchObject({ tier: 'low', reason: 'free requests used up this minute' });
-    // No budget for paid either: free anyway (it may be turned away; the reply says so).
-    expect(say('hi', { free: q(50), budget: budget(0.14) }).tier).toBe('free');
   });
 });

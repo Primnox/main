@@ -1,30 +1,18 @@
 /* How Primnox's beta credit picks where each message goes.
  *
- * Free first. An easy message goes to OpenRouter's free router (openrouter/free,
- * $0). Hard work (code, maths, a long or detailed question, an attached
- * picture or PDF, a long chat) goes to Jev, TypeSafe's Jev Router on
- * OpenRouter (typesafe/jev-router), which picks the model and reasoning effort
- * itself, but only while the person's budget allows. Jev is priced as
- * whatever model it picks, and it is always asked for low reasoning effort:
- * the owner found Jev on low as good as it needs to be ("jev low is goated",
- * 2026-12-15), and it is faster and makes each tester's $1 last longer.
+ * Every message goes to Jev, TypeSafe's Jev Router on OpenRouter
+ * (typesafe/jev-router), which picks the model itself, on low reasoning
+ * effort: cheap and fast, and the owner wants Jev answering ("jev low is
+ * goated", 2026-12-15). An earlier version sent "easy" messages to free
+ * models by matching words; it called a platform-design request easy, so the
+ * owner's messages never reached Jev.
  *
- *   budget used (the most-used of 5 hours, week, month)
- *     under 80%   hard → Jev, low reasoning effort ("low")
- *     80% or more everything → free
- *
- * "medium" (Jev's own choice of effort) is still a tier the stats and old
- * reply labels know, but nothing picks it now.
- *
- * Jev reads the conversation, not just the last line: a short follow-up in a
- * chat that was about code ("now make it faster", "why?") is still hard, and a
- * chat that was answered on a paid tier keeps it for its follow-ups.
- *
- * When the free router can't serve a message (busy, no free model reads that
- * file, the chat is too long for free models), one retry goes to the cheap
- * paid tier, while under 80% and only if nothing has been shown yet.
- * Docs: openrouter.ai/docs/features/model-routing and
- * .../guides/routing/model-variants/free (December 2026). */
+ * Free models (openrouter/free, $0) are the backup only:
+ *   - once 80% of any budget window is used, everything goes free;
+ *   - when Jev can't take a message before showing anything (busy, down),
+ *     one retry goes to the free router while the shared free requests last.
+ * isHard() is kept for the stats and a possible return of tiering; route()
+ * does not use it. */
 
 /** The beta credit profile's model: Jev, with free models first. Any other model the person picks is left alone. */
 export const JEV_MODEL = 'typesafe/jev-router';
@@ -133,13 +121,17 @@ const auto = (tier: 'low' | 'medium', reason: string): JevRoute => ({
 const free = (reason: string): JevRoute => ({ tier: 'free', model: FREE_ROUTER, label: 'Jev · free', reason });
 
 export function route(s: Situation): JevRoute {
-  const p = pressure(s.budget);
-  const left = freeLeft(s.free);
-  // Free requests are spent for now (shared by everyone): a cheap paid model, if the budget allows.
-  if (left !== 'ok' && p < 0.8) return auto('low', left === 'day' ? 'free requests used up today' : 'free requests used up this minute');
-  if (p >= 0.8) return free('budget nearly spent');
-  if (!isHard(s)) return free('easy message');
-  return auto('low', 'hard message');
+  if (pressure(s.budget) >= 0.8) return free('budget nearly spent');
+  return auto('low', 'Jev');
+}
+
+/** Errors that mean Jev couldn't take this message just now. */
+const JEV_CANT = new Set(['provider_rate_limited', 'model_unavailable', 'internal']);
+
+/** After Jev failed before showing anything: one try on the free router, while today's and this minute's free requests last. */
+export function retryAfterJev(code: string, shownAnything: boolean, quota: FreeQuota | null | undefined): JevRoute | null {
+  if (shownAnything || !JEV_CANT.has(code) || freeLeft(quota) !== 'ok') return null;
+  return free(code === 'provider_rate_limited' ? 'Jev busy' : 'Jev unavailable');
 }
 
 /** Errors the free router gives when it can't serve this message: busy, no free
