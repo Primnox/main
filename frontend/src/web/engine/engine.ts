@@ -96,6 +96,13 @@ export class Engine implements ChatStore {
 
   // ── open ───────────────────────────────────────────────────────────────
 
+  /** Saved models changed outside the engine (the beta credit arrived late). */
+  reloadKeys(): void {
+    const keys = this.d.keys.load();
+    this.profiles = keys.profiles;
+    this.activeProfile = keys.active;
+  }
+
   async load(): Promise<void> {
     const t0 = performance.now();
     const [cached, drafts] = await Promise.all([this.d.cache.load(), this.d.kv.get<Record<string, string>>('drafts')]);

@@ -446,7 +446,7 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     r.post<{ Body: { replace?: boolean } }>('/model-key', async (req, reply) => {
       const out = await issueTesterKey(testerKeyDeps(), req.principal!, { replace: req.body?.replace === true });
       if (!out.ok) {
-        req.log.warn({ code: out.code }, 'tester model key not issued');
+        req.log.warn({ code: out.code, detail: out.detail }, 'tester model key not issued');
         return reply.code(TESTER_KEY_STATUS[out.code] ?? 400).send({ error: out.code });
       }
       // The key is shown once; keep it out of any cache between here and the browser.

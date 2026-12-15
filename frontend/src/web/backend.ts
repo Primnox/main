@@ -71,6 +71,9 @@ export type BackendOptions = {
   sendSignInLink?: (email: string) => Promise<void>;
   /** The beta condition (BetaNotice.tsx): whether to show it, and that it was. */
   betaNotice?: { needed(): Promise<boolean>; seen(): Promise<void> };
+  /** Try the beta credit again when there is no model to answer with; returns
+   *  why it failed in words for the person, or null. */
+  claimCredit?: () => Promise<string | null>;
   /** The free requests every tester shares, used today and this minute (server: /jev/status). */
   jevStatus?: () => Promise<FreeQuota | null>;
   /** How a reply on beta credit went, with no text in it (server: turn_stats). */
@@ -110,6 +113,7 @@ export class WebBackend {
   private betaNotice: BackendOptions['betaNotice'];
   private reportTurn: BackendOptions['reportTurn'];
   private jevStatus: BackendOptions['jevStatus'];
+  private claimCredit: BackendOptions['claimCredit'];
   /** The person's budget figures, for Jev: kept briefly, not fetched before every message. */
   private budgetCache: { at: number; value: TesterUsage | null } | null = null;
 
@@ -119,6 +123,7 @@ export class WebBackend {
     this.betaNotice = opts.betaNotice;
     this.reportTurn = opts.reportTurn;
     this.jevStatus = opts.jevStatus;
+    this.claimCredit = opts.claimCredit;
     this.testerUsage = opts.testerUsage;
     this.files = opts.files;
     this.account = opts.account;
@@ -778,13 +783,15 @@ export class WebBackend {
       this.bus.emit(cid, tid, 'turn.failed', { code, message, retryable });
     };
 
-    const profile = this.activeProfile(profileName);
+    let profile = this.activeProfile(profileName);
+    // No model yet: a tester's credit may have failed or arrived after the page opened. One more try, then say which it was.
+    let creditError: string | null = null;
+    if ((!profile || !profile.api_key) && this.claimCredit) {
+      creditError = await this.claimCredit().catch(() => null);
+      profile = this.activeProfile(profileName);
+    }
     if (!profile || !profile.api_key) {
-      await fail(
-        'provider_auth',
-        'No model is set up yet. Open Settings, then Models, and add a provider with its API key.',
-        false,
-      );
+      await fail('provider_auth', creditError ?? 'No model is set up yet. Open Settings, then Models, and add a provider with its API key.', false);
       return;
     }
 

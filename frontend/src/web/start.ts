@@ -85,6 +85,11 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       betaNotice: mock ? memoryNotice() : httpNotice(config.renderApiBase, auth.accessToken),
       reportTurn: mock ? undefined : (stat) => void sendTurnStat(config.renderApiBase, auth.accessToken, stat),
       jevStatus: mock ? undefined : () => fetchJevStatus(config.renderApiBase, auth.accessToken),
+      claimCredit: async () => {
+        const why = await session.claimBetaCredit();
+        engine.reloadKeys();
+        return why;
+      },
       // Sealed here, stored in Supabase Storage (the person's own folder).
       files: new Files(
         mockServer?.blobs ??

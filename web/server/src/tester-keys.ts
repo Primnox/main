@@ -32,7 +32,12 @@ export function openRouterKeys(managementKey: string, fetchImpl: typeof fetch = 
       headers: { authorization: `Bearer ${managementKey}`, 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    if (!res.ok) throw new Error(`OpenRouter keys API ${method} returned ${res.status}`);
+    // OpenRouter's own words go in the log: every beta key on the live site failed here,
+    // with nothing to say why (2026-12-15). Its error bodies never echo the key.
+    if (!res.ok) {
+      const said = (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
+      throw new Error(`OpenRouter keys API ${method} returned ${res.status}${said ? `: ${said}` : ''}`);
+    }
     return res.json();
   };
   return {
@@ -109,6 +114,8 @@ export type IssueResult =
   | {
       ok: false;
       code: 'not_configured' | 'not_a_tester' | 'already_issued' | 'too_many_replacements' | 'limit_reached' | 'openrouter_failed';
+      /** What OpenRouter said, for the server log only. */
+      detail?: string;
     };
 
 const eligible = async (deps: TesterKeyDeps, who: Who): Promise<boolean> =>
@@ -142,8 +149,8 @@ export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { repl
   if (active) {
     try {
       await deps.openrouter.disable(active.keyHash);
-    } catch {
-      return { ok: false, code: 'openrouter_failed' };
+    } catch (e) {
+      return { ok: false, code: 'openrouter_failed', detail: e instanceof Error ? e.message : String(e) };
     }
     await deps.markDisabled(active.id);
   }
@@ -153,8 +160,8 @@ export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { repl
   let made: { key: string; hash: string };
   try {
     made = await deps.openrouter.create(`Primnox tester ${who.userId.slice(0, 8)}`, cap);
-  } catch {
-    return { ok: false, code: 'openrouter_failed' };
+  } catch (e) {
+    return { ok: false, code: 'openrouter_failed', detail: e instanceof Error ? e.message : String(e) };
   }
 
   try {

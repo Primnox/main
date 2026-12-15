@@ -111,3 +111,40 @@ describe('Jev in a reply', () => {
     expect(turn.model).toBe('anthropic/claude-haiku');
   });
 });
+
+describe('no model when a message is sent', () => {
+  it('tries the beta credit again, and says why it failed instead of "No model"', async () => {
+    let tries = 0;
+    const b = new WebBackend({
+      kv: memoryKV(),
+      router: router([]) as never,
+      flushMs: 1,
+      claimCredit: async () => {
+        tries++;
+        return 'Your beta credit couldn’t be set up: OpenRouter turned down the request.';
+      },
+    });
+    const cid = ((await call(b, 'POST', '/conversations', { title: 'New Chat' })).json as any).id;
+    const turn = await ask(b, cid, 'hello');
+    expect(tries).toBe(1);
+    expect(turn.status).toBe('failed');
+    expect(turn.error.message).toContain('OpenRouter turned down');
+  });
+
+  it('a credit that arrives on that try answers the message', async () => {
+    const r = router([OK]);
+    const b: WebBackend = new WebBackend({
+      kv: memoryKV(),
+      router: r as never,
+      flushMs: 1,
+      claimCredit: async () => {
+        await call(b, 'POST', '/models', { name: TESTER_PROFILE_NAME, base_url: 'https://openrouter.ai/api/v1', api_type: 'openai', model: 'openrouter/auto', api_key: 'k' });
+        return null;
+      },
+    });
+    const cid = ((await call(b, 'POST', '/conversations', { title: 'New Chat' })).json as any).id;
+    const turn = await ask(b, cid, 'hello');
+    expect(turn.status).toBe('completed');
+    expect(r.sent).toHaveLength(1);
+  });
+});

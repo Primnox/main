@@ -118,7 +118,7 @@ describe('giving a tester their own capped key', () => {
     deps.openrouter.disable = async () => {
       throw new Error('OpenRouter 500');
     };
-    expect(await issueTesterKey(deps, me, { replace: true })).toEqual({ ok: false, code: 'openrouter_failed' });
+    expect(await issueTesterKey(deps, me, { replace: true })).toEqual({ ok: false, code: 'openrouter_failed', detail: 'OpenRouter 500' });
     expect(created).toHaveLength(1);
   });
 
@@ -171,5 +171,10 @@ describe('the OpenRouter key calls', () => {
   it('an error from OpenRouter throws with its status, not the key', async () => {
     const fetchImpl = vi.fn(async () => new Response('{"error":{"message":"nope"}}', { status: 401 }));
     await expect(openRouterKeys('mgmt', fetchImpl as never).create('x', 1)).rejects.toThrow(/401/);
+  });
+
+  it('a refusal keeps OpenRouter\'s own words, for the log', async () => {
+    const fetchImpl = async () => new Response('{"error":{"code":403,"message":"Only management keys can create keys"}}', { status: 403 });
+    await expect(openRouterKeys('mgmt', fetchImpl as never).create('x', 1)).rejects.toThrow(/403: .*Only management keys can create keys/);
   });
 });

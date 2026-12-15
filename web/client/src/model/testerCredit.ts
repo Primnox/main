@@ -30,7 +30,7 @@ const MESSAGES: Record<string, string> = {
   already_issued: 'You already have a beta key. Look for it in your saved models, or get a new one.',
   too_many_replacements: 'You have replaced your beta key too often this month. Ask the Primnox team for help.',
   limit_reached: 'Your beta credit is paused until its limit frees up, so a new key wouldn’t help yet.',
-  openrouter_failed: 'OpenRouter did not answer. Try again in a minute.',
+  openrouter_failed: 'Your beta credit couldn’t be set up: OpenRouter turned down the request. The Primnox team can see why; try again later.',
 };
 
 export const testerKeyError = (code: string): string => MESSAGES[code] ?? 'Could not get a beta key. Try again later.';

@@ -323,7 +323,9 @@ export class Session {
   /** A first-run tester with no model gets their capped key; so does someone
    *  whose saved beta key was switched off (their role was removed, then given
    *  back), who would otherwise be left with a key that only says no. Never throws. */
-  async claimBetaCredit(): Promise<void> {
+  /** Sets up the beta credit model when this person has a role. Returns why it
+   *  couldn't, in words for them, or null (done, already there, or not a tester). */
+  async claimBetaCredit(): Promise<string | null> {
     // Saved before Jev, on the one fixed model: move it onto Jev. A model the person chose stays.
     if (this.keys.profiles.some((p) => p.name === TESTER_PROFILE_NAME && p.model === OLD_DEFAULT_MODEL))
       await this.saveKeys(
@@ -331,20 +333,22 @@ export class Session {
         this.keys.active,
       ).catch(() => undefined);
     const saved = this.keys.profiles.find((p) => p.name === TESTER_PROFILE_NAME);
-    if ((this.keys.profiles.length && !saved) || !this.opts.renderApiBase) return;
+    if ((this.keys.profiles.length && !saved) || !this.opts.renderApiBase) return null;
     try {
       const deps = { base: this.opts.renderApiBase, accessToken: this.auth.accessToken };
       const status = await fetchTesterStatus(deps);
-      if (!status?.eligible) return;
+      if (!status?.eligible) return null;
       // Saved and still live on the server: nothing to do.
-      if (saved && status.issued) return;
+      if (saved && status.issued) return null;
       const input = await claimTesterKey(deps, { replace: !saved && status.issued });
       const row = rowFromProfile({ ...input, id: 'beta', createdAt: Date.now() });
       // Keep whichever model they had picked; a fresh account starts on the credit.
       const active = this.keys.active && this.keys.active !== TESTER_PROFILE_NAME ? this.keys.active : row.name;
       await this.saveKeys([...this.keys.profiles.filter((p) => p.name !== TESTER_PROFILE_NAME), row], active);
-    } catch {
-      // Settings, then Models still takes a key of their own.
+      return null;
+    } catch (e) {
+      // Said when they send a message (backend.ts); Settings, then Models still takes a key of their own.
+      return e instanceof Error && e.message ? e.message : 'Your beta credit couldn’t be set up just now. Try again later.';
     }
   }
 
