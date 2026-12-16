@@ -32,6 +32,7 @@ test('film', async () => {
     await a1.newChat();
     await a1.ask(q);
   }
+  await a1.newChat();
   await a1.saved();
   const storageState = await c1.storageState({ indexedDB: true });
   await c1.close();
