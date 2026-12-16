@@ -150,6 +150,10 @@ const useStyles = makeStyles({
   none: { color: tokens.colorPaletteRedForeground1 },
 });
 
+const OPEN_FIND = 'primnox:find';
+/** Open the find bar of the transcript on screen: a phone has no Ctrl+F. */
+export const openFind = () => window.dispatchEvent(new Event(OPEN_FIND));
+
 /** The find bar for one transcript. Render it just before the scroller. */
 export function FindBar({ scroller }: { scroller: RefObject<HTMLElement> }) {
   const s = useStyles();
@@ -222,6 +226,17 @@ export function FindBar({ scroller }: { scroller: RefObject<HTMLElement> }) {
       mo.disconnect();
     };
   }, [open, run, scroller]);
+
+  useEffect(() => {
+    const openIt = () => {
+      if (!scroller.current?.getClientRects().length) return;
+      setOpen(true);
+      // After the menu that asked has closed and given focus back.
+      window.setTimeout(() => input.current?.focus(), 60);
+    };
+    window.addEventListener(OPEN_FIND, openIt);
+    return () => window.removeEventListener(OPEN_FIND, openIt);
+  }, [scroller]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

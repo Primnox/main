@@ -21,6 +21,7 @@ import {
 import { DENSITIES, useDensity, type Density } from '../density';
 import { EASY_FONTS, readEasyFont, readEasyReading, setEasyFont, setEasyReading, type EasyFont } from '../easyReading';
 import { NotificationsSection } from '../settings/NotificationsSection';
+import { CommandsSection } from '../settings/CommandsSection';
 import { InstructionsSection } from '../settings/InstructionsSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
 import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
@@ -501,6 +502,7 @@ export function SettingsView({
               </Caption1>
               <br />
               <InstructionsSection />
+              <CommandsSection />
               {/* The service, its model and its database are this computer's: on the
                   web the address was a made-up one and "Answering with" was blank. */}
               {!IS_WEB && (

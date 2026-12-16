@@ -16,3 +16,11 @@ def test_the_block_carries_them_and_is_empty_without_them():
     assert "every chat" in block and "Use British spelling." in block
     settings.set_many({"chat.instructions": ""})
     assert context._personal_block(8000) == ""
+
+
+def test_own_commands_are_kept_and_a_broken_list_is_not():
+    good = '[{"name": "standup", "text": "Write my standup from: "}]'
+    assert settings.set_many({"chat.commands": good})["stored"]["chat.commands"] == good
+    for bad in ("not json", '{"name": "x"}', '[{"name": "x"}]', '["' + "x" * settings.COMMANDS_MAX + '"]'):
+        assert "chat.commands" in settings.set_many({"chat.commands": bad})["rejected"]
+    settings.set_many({"chat.commands": ""})

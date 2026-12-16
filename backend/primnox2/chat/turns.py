@@ -669,9 +669,10 @@ def retry_turn(turn_id: str, text: str | None = None) -> dict:
     return create_turn(row["conversation_id"], text or row["text"], retry_of=turn_id)
 
 
-def branch_before(turn_id: str) -> str:
+def branch_before(turn_id: str, *, including: bool = False) -> str:
     """A new conversation holding everything said before this turn, for when
-    the user edits an older message. The original is not touched.
+    the user edits an older message; `including` keeps this turn too, for
+    carrying on from it elsewhere. The original is not touched.
 
     Returns the new conversation's id. Replies a Retry had replaced are left
     behind, as they are for the model.
@@ -692,10 +693,14 @@ def branch_before(turn_id: str) -> str:
         (source["id"],))]
     gone = _replaced([(t["id"], t["retry_of_turn_id"], t["status"]) for t in all_turns])
     keep = [t for t in all_turns
-            if t["seq_in_conversation"] < source["seq"]
-            and t["id"] not in gone and t["status"] in TERMINAL]
+            # The reply continued from is kept even if a newer version replaced it:
+            # it is the one the person was looking at.
+            if ((including and t["id"] == turn_id)
+                or (t["seq_in_conversation"] < source["seq"] and t["id"] not in gone))
+            and t["status"] in TERMINAL]
 
-    new_conv = create_conversation(_clean_title(f"{source['title']} (edited)"))["id"]
+    new_conv = create_conversation(
+        _clean_title(f"{source['title']} ({'continued' if including else 'edited'})"))["id"]
     if source["folder_id"]:
         move_conversation(new_conv, source["folder_id"])
     with db.tx() as c:

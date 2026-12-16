@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Body1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PnxEyeOff24 } from '@primnox/ui';
 import { IS_WEB } from '../lib/platform';
+import { useLivelyDrop } from './useLivelyDrop';
 import { useElementWidth } from './useWidth';
 
 
@@ -197,6 +198,8 @@ export function ChatHome({
   const name = firstName(accountName);
   const rootRef = useRef<HTMLDivElement>(null);
   const narrow = useElementWidth(rootRef) < NARROW_MAX;
+  const dropRef = useRef<HTMLDivElement>(null);
+  useLivelyDrop(rootRef, dropRef, !incognito);
 
   return (
     <div className={styles.root} ref={rootRef}>
@@ -222,7 +225,7 @@ export function ChatHome({
             {/* The Primnox drop: the app's presence, resting and breathing. The
                 same drop gathers and ripples in the loaders. Decorative. */}
             {(
-              <div className={mergeClasses('pnx-pdrop-wrap', narrow && styles.dropNarrow)} aria-hidden="true">
+              <div ref={dropRef} className={mergeClasses('pnx-pdrop-wrap', narrow && styles.dropNarrow)} aria-hidden="true">
                 <span className="pnx-pdrop-glow" />
                 <div className="pnx-pdrop" style={{ filter: 'url(#pnx-pdrop-goo)' }}>
                   <i className="sat a" />

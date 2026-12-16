@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { landOn } from '../lib/landOn';
 
 /* Moving through a long transcript by what's in it (tracker 1.19):
  *
@@ -76,8 +77,6 @@ export function chooseJump(o: {
 /* How long after a jump a press counts on from it: about a smooth scroll. */
 const SETTLE_MS = 700;
 
-const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
 export function useTranscriptJumps(scroller: RefObject<HTMLElement>, enabled = true) {
   /* What the last jump did, said on screen for a moment and to screen
      readers; n changes every time, so the same words twice still show. */
@@ -126,7 +125,7 @@ export function useTranscriptJumps(scroller: RefObject<HTMLElement>, enabled = t
       }
       const el = marks[i];
       const goal = box.scrollTop + el.getBoundingClientRect().top - top - GAP;
-      box.scrollTo({ top: goal, behavior: reduced() ? 'auto' : 'smooth' });
+      landOn(box, el, GAP);
       // Where the scroll will come to rest: the last ones can't reach the top.
       const rest = Math.max(0, Math.min(goal, box.scrollHeight - box.clientHeight));
       last.current = { kind: want.kind, el, at: Date.now(), rest };

@@ -14,11 +14,8 @@ import {
   Link,
   Subtitle1,
   Subtitle2,
-  Table,
-  TableBody,
   TableCell,
   TableHeader,
-  TableHeaderCell,
   TableRow,
   makeStyles,
   tokens,
@@ -27,6 +24,7 @@ import {
 import { PnxImage, slugForHeading } from '@primnox/ui';
 import { API } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
+import { ReplyTable, SortBody, SortHead } from './ReplyTable';
 import { SourceLink } from './webSources';
 import { bracketMath, healStreaming, protectCurrency, remarkSoftBreaks } from './markdownText';
 import { DiagramBlock } from './DiagramBlock';
@@ -106,7 +104,7 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground4,
   },
   // 15px in a table: a step down from the text, not the two the control size gave.
-  tableWrap: { margin: '0 0 16px', overflowX: 'auto', '--fontSizeBase300': '15px', '--fontSizeBase200': '14px' },
+  tableWrap: { overflowX: 'auto', '--fontSizeBase300': '15px', '--fontSizeBase200': '14px' },
   /* Fluent's Table is fixed-layout at 100% width: nine columns got 75px each
      whatever they held, and the reply's anywhere-wrapping then split cells
      mid-number ("$12,400,0 / 00") and mid-word ("Headcou / nt"). Sized by its
@@ -339,25 +337,21 @@ export const MarkdownMessage = memo(function MarkdownMessage({ text, turnId, str
         <section className={className?.includes('footnotes') ? styles.footnotes : className}>{children}</section>
       ),
       table: ({ children }) => (
-        <div className={styles.tableWrap}>
-          <Table size="small" className={styles.table}>{children}</Table>
-        </div>
+        <ReplyTable wrapClass={styles.tableWrap} className={styles.table}>{children}</ReplyTable>
       ),
       thead: ({ children }) => <TableHeader>{children}</TableHeader>,
-      tbody: ({ children }) => <TableBody>{children}</TableBody>,
+      tbody: ({ children }) => <SortBody textOf={textOf}>{children}</SortBody>,
       tr: ({ children }) => <TableRow>{children}</TableRow>,
       // GFM column alignment (:--, :-:, --:) arrives as a style; it was
       // dropped, so every column rendered left-aligned.
       th: ({ children, style }) => (
-        <TableHeaderCell
+        <SortHead
           className={mergeClasses(styles.cell, styles.head)}
-          style={{ textAlign: style?.textAlign }}
-          // The label sits in a flex child, which ignores text-align: a right-
-          // aligned number column had its heading stuck on the left.
-          button={{ style: { justifyContent: JUSTIFY[style?.textAlign ?? 'left'] ?? 'flex-start' } }}
+          align={style?.textAlign as React.CSSProperties['textAlign']}
+          justify={JUSTIFY[style?.textAlign ?? 'left'] ?? 'flex-start'}
         >
           {children}
-        </TableHeaderCell>
+        </SortHead>
       ),
       td: ({ children, style }) => (
         <TableCell className={styles.cell} style={{ textAlign: style?.textAlign }}>

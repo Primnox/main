@@ -89,6 +89,23 @@ async function runningHere(tid: string): Promise<boolean> {
 }
 const TITLE_MAX = 60;
 
+/** "Shorter", "More detail" and "Simpler" under a reply (desktop: cognition/drift.py ADJUST_NOTES). */
+const ADJUST_NOTES = {
+  shorter:
+    'The user wants a shorter reply to this message: well under half the length you would normally give, keeping only what they need.',
+  longer:
+    'The user wants more detail in the reply to this message: go deeper, with the reasons, the steps and an example where one helps.',
+  simpler:
+    'The user wants a simpler reply to this message: everyday words, short sentences, no jargon, as you would explain it to someone new to the subject.',
+} as const;
+
+/** Settings › General › Instructions for every chat, as the desktop sends them
+ *  (context/service.py _personal_block). They were saved here and never sent. */
+export function personal(text: unknown): string {
+  const t = typeof text === 'string' ? text.trim().slice(0, 4000) : '';
+  return t ? `\n\nThe user's instructions for every chat. Follow them unless the user's message says otherwise:\n${t}` : '';
+}
+
 type Req = { method: string; path: string; query: URLSearchParams; body: any };
 type Handler = (req: Req, params: Record<string, string>) => Promise<unknown> | unknown;
 
@@ -520,20 +537,16 @@ export class WebBackend {
     });
     // An edit of an older message: a new chat holding what came before it, asking
     // the new words. The original isn't touched (desktop: chat/turns.py branch_before).
-    this.on('POST', '/turns/{id}/branch', async ({ body }, { id }) => {
-      const text = String(body?.text ?? '').trim();
-      if (!text) throw new HttpError(400, 'Type a message first.');
-      const found = await this.findTurn(id);
-      if (!found) throw new HttpError(404, 'That message no longer exists, so there is nothing to branch from.');
+    const copyChat = async (found: { turn: TurnRow; list: TurnRow[] }, including: boolean): Promise<ConversationRow> => {
       const from = this.conversation(found.turn.conversation_id);
       if (from.incognito) throw new HttpError(400, 'Incognito chats can’t be branched.');
       const retried = new Set(found.list.map((t) => t.retry_of).filter(Boolean));
-      const keep = found.list.filter((t) => t.seq < found.turn.seq && !retried.has(t.turn_id) && FINISHED.has(t.status));
+      const keep = found.list.filter((t) => ((including && t === found.turn) || (t.seq < found.turn.seq && !retried.has(t.turn_id))) && FINISHED.has(t.status));
       const now = Date.now();
       const c: ConversationRow = {
         ...from,
         id: `conv_${crypto.randomUUID()}`,
-        title: titleFrom(`${from.title} (edited)`),
+        title: titleFrom(`${from.title} (${including ? 'continued' : 'edited'})`),
         created_at: now,
         updated_at: now,
         pinned_at: null,
@@ -548,7 +561,24 @@ export class WebBackend {
         into.push(t);
         await this.store.saveTurn(t);
       }
+      c.turn_count = into.length;
+      return c;
+    };
+    this.on('POST', '/turns/{id}/branch', async ({ body }, { id }) => {
+      const text = String(body?.text ?? '').trim();
+      if (!text) throw new HttpError(400, 'Type a message first.');
+      const found = await this.findTurn(id);
+      if (!found) throw new HttpError(404, 'That message no longer exists, so there is nothing to branch from.');
+      const c = await copyChat(found, false);
       return this.createTurn(c.id, text, null, null, (found.turn.assets ?? []).map((a) => a.id));
+    });
+    // "Continue in a new chat": up to and including this reply, with nothing asked.
+    this.on('POST', '/turns/{id}/fork', async (_r, { id }) => {
+      const found = await this.findTurn(id);
+      if (!found) throw new HttpError(404, 'That reply no longer exists, so there is nothing to continue from.');
+      const c = await copyChat(found, true);
+      await this.store.saveConversation(c);
+      return { conversation_id: c.id };
     });
     this.on('POST', '/conversations/{id}/turns', ({ body }, { id }) =>
       this.createTurn(id, String(body?.text ?? ''), null, body?.model_profile, Array.isArray(body?.asset_ids) ? body.asset_ids : []),
@@ -573,6 +603,7 @@ export class WebBackend {
         id,
         body?.model_profile,
         (found.turn.assets ?? []).map((a) => a.id),
+        Object.keys(ADJUST_NOTES).includes(String(body?.adjust)) ? ADJUST_NOTES[body.adjust as keyof typeof ADJUST_NOTES] : '',
       );
     });
 
@@ -1061,7 +1092,7 @@ export class WebBackend {
     return value;
   }
 
-  private async createTurn(cid: string, rawText: string, retryOf: string | null, profileName?: unknown, assetIds: unknown[] = []) {
+  private async createTurn(cid: string, rawText: string, retryOf: string | null, profileName?: unknown, assetIds: unknown[] = [], note = '') {
     const text = rawText.trim();
     if (!text) throw new HttpError(400, 'Type a message first.');
     if (new TextEncoder().encode(text).length > MAX_MESSAGE_BYTES)
@@ -1109,12 +1140,12 @@ export class WebBackend {
     });
     // Copied before the run starts: it moves the same row on synchronously.
     const answer = structuredClone(publicTurn(turn));
-    void this.runTurn(turn, list, typeof profileName === 'string' ? profileName : null);
+    void this.runTurn(turn, list, typeof profileName === 'string' ? profileName : null, note);
     return answer;
   }
 
   /** The model call for one turn: stream, batch, persist, and say how it ended. */
-  private async runTurn(turn: TurnRow, list: TurnRow[], profileName: string | null): Promise<void> {
+  private async runTurn(turn: TurnRow, list: TurnRow[], profileName: string | null, note = ''): Promise<void> {
     const cid = turn.conversation_id;
     const tid = turn.turn_id;
     const setStatus = (status: string) => {
@@ -1148,7 +1179,10 @@ export class WebBackend {
     const system =
       (keeps
         ? SYSTEM_PROMPT + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
-        : SYSTEM_PROMPT) + (searches ? webSearchPrompt(new Date()) : '');
+        : SYSTEM_PROMPT) +
+      (searches ? webSearchPrompt(new Date()) : '') +
+      personal(this.store.settings['chat.instructions']) +
+      (note ? `\n\n${note}` : '');
 
     const ac = new AbortController();
     this.running.set(tid, ac);

@@ -239,6 +239,17 @@ log = logging.getLogger("primnox2.drift")
 # model call or two after every turn.
 FOCUS_NOTE = ("Answer only what the user just asked, in the terms they used. Do not add a tangent, "
               "a correction of something they did not ask about, or a change of topic.")
+# "Shorter", "More detail" and "Simpler" under a reply: the same question again,
+# with one line about how to answer it. Only these three; the words are ours, never
+# taken from the request.
+ADJUST_NOTES = {
+    "shorter": "The user wants a shorter reply to this message: well under half the length you would "
+               "normally give, keeping only what they need.",
+    "longer": "The user wants more detail in the reply to this message: go deeper, with the reasons, "
+              "the steps and an example where one helps.",
+    "simpler": "The user wants a simpler reply to this message: everyday words, short sentences, no "
+               "jargon, as you would explain it to someone new to the subject.",
+}
 NOTICE_MESSAGE = "This may have drifted from your question."
 
 

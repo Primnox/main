@@ -348,6 +348,10 @@ class Scheduler:
         cancelled = lambda: self._cancelled(job["id"])
         # A retry "focused" asks the same question again, held to what was asked.
         focus_note = [drift.FOCUS_NOTE] if payload.get("focus") else []
+        # "Shorter", "More detail", "Simpler": the same question, answered that way.
+        adjust = payload.get("adjust")
+        if isinstance(adjust, str) and adjust in drift.ADJUST_NOTES:
+            focus_note.append(drift.ADJUST_NOTES[adjust])
 
         status = turns.status_of(turn_id)
         if status is None or status in turns.TERMINAL:

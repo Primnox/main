@@ -32,6 +32,7 @@ import { IS_WEB } from '../lib/platform';
 import { RANGE_LABEL, readRecentsRange, withinRange, writeRecentsRange, type RecentsRange } from './recentsRange';
 import type { ChatApi } from './data/useChat';
 import { ArchivedChatsDialog } from './ArchivedChatsDialog';
+import { offerUndo } from './undo';
 import { NameDialog } from './NameDialog';
 import { ProjectMenu } from './ProjectMenu';
 import { OverflowText } from './OverflowTooltip';
@@ -290,7 +291,17 @@ export function RecentsPanel({
     onRename: setRenaming,
     onPin: (c) => chat.setPinned(c.id, !c.pinned_at).catch(() => undefined),
     onMove: (c, folderId) => chat.moveToFolder(c.id, folderId).catch(() => undefined),
-    onArchive: (c) => chat.archiveConversation(c.id).catch(() => undefined),
+    onArchive: (c) => {
+      const open = c.id === activeConversationId;
+      chat.archiveConversation(c.id).then(
+        () => offerUndo('Chat archived.', async () => {
+          await api.updateConversation(c.id, { archived: false });
+          await chat.refreshList();
+          if (open) onOpen(c.id);
+        }),
+        () => undefined,
+      );
+    },
     onDelete: setDeleting,
     selected,
     onToggle: (id) =>

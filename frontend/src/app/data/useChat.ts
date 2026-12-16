@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CrsSocket, api, emptyState, friendlyError, reduce, turnsFromHistory, type ConversationState } from '../../lib/crs';
+import { CrsSocket, api, emptyState, friendlyError, reduce, turnsFromHistory, type Adjust, type ConversationState } from '../../lib/crs';
 
 /* Why the screen has no chat to show, when it is because something failed.
    `id` is the chat that would not open; null means a new chat could not be
@@ -142,7 +142,7 @@ export function useChat() {
   }, []);
 
   const cancelTurn = useCallback((turnId: string) => api.cancel(turnId), []);
-  const retryTurn = useCallback((turnId: string, text?: string, modelProfile?: string) => api.retry(turnId, text, modelProfile), []);
+  const retryTurn = useCallback((turnId: string, text?: string, modelProfile?: string, adjust?: Adjust) => api.retry(turnId, text, modelProfile, adjust), []);
   const retryFocusedTurn = useCallback((turnId: string) => api.retryFocused(turnId), []);
 
   /* After the open conversation goes away (deleted, archived, or an incognito

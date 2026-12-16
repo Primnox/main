@@ -3,7 +3,7 @@ import { FinishAnnouncer } from '../finishAnnounce';
 import { WebSourcesContext, sourceIndex } from '../webSources';
 import { useReadAloud } from '../speech';
 import { useTranscriptJumps } from '../transcriptJump';
-import { FindBar } from '../findInTranscript';
+import { FindBar, openFind } from '../findInTranscript';
 import { useNotifyChat } from '../notifyChat';
 import { askToNotify } from '../code/SessionExtras';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -16,6 +16,9 @@ import {
   MessageBarBody,
   MessageBarTitle,
   Menu,
+  MenuDivider,
+  MenuGroup,
+  MenuGroupHeader,
   MenuItem,
   MenuList,
   MenuPopover,
@@ -28,11 +31,11 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxArrowDown, PnxCheck, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxDocumentSearch, PnxEdit, PnxQuote, PnxRecord, PnxRefresh, PnxSpeaker, PnxTextLines, PnxThumbDown, PnxThumbDownFilled, PnxThumbUp, PnxThumbUpFilled, PnxWarning } from '@primnox/ui';
+import { PnxArrowDown, PnxBranch, PnxCheck, PnxCollapse, PnxExpand, PnxLightbulb, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxDocumentSearch, PnxEdit, PnxQuote, PnxRecord, PnxRefresh, PnxSpeaker, PnxTextLines, PnxThumbDown, PnxThumbDownFilled, PnxThumbUp, PnxThumbUpFilled, PnxWarning } from '@primnox/ui';
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
-import { api, errorText, type ConversationState, type TurnFeedback } from '../../lib/crs';
+import { api, errorText, type Adjust, type ConversationState, type TurnFeedback } from '../../lib/crs';
 import { IS_WEB } from '../../lib/platform';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
@@ -58,7 +61,11 @@ import { prefersReducedMotion, scrollBehavior } from '../../lib/motionPrefs';
 import { useAutoGrow } from '../../lib/useAutoGrow';
 import { QuietNotice } from '../QuietNotice';
 import { withinAttachLimit } from '../../lib/attachLimit';
-import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPalette';
+import { CommandDialog } from '../CommandDialog';
+import { CommandPalette, NEW_COMMAND, commandsWith, matching, type SlashCommand } from '../CommandPalette';
+import { useMyCommands } from '../myCommands';
+import { ChatMap } from '../ChatMap';
+import { printChat } from '../printChat';
 import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
 import { PrivacyBadge } from '../PrivacyBadge';
@@ -399,6 +406,11 @@ const fullFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', tim
 /* A time alone only for today. Reopening yesterday's chat showed "11:48 PM"
    with nothing to say it was not this evening. */
 /* Reasons for a thumbs down; stored as their ids (chat/feedback.py REASONS). */
+const ADJUST: [Adjust, string, React.ReactElement][] = [
+  ['shorter', 'Shorter', <PnxCollapse />],
+  ['longer', 'More detail', <PnxExpand />],
+  ['simpler', 'Simpler words', <PnxLightbulb />],
+];
 const WHY: [string, string][] = [
   ['wrong', 'Wrong'],
   ['too_long', 'Too long'],
@@ -432,6 +444,7 @@ export function ChatView({
   onCancel,
   onRetry,
   onBranch,
+  onFork,
   onRetryFocused,
   onOpenSearch,
   onOpenMemory,
@@ -460,7 +473,9 @@ export function ChatView({
   conversationTitle: string;
   onSend: (text: string, assetIds?: string[]) => Promise<void>;
   onCancel: (turnId: string) => Promise<unknown>;
-  onRetry: (turnId: string, editedText?: string, modelProfile?: string) => Promise<unknown>;
+  onRetry: (turnId: string, editedText?: string, modelProfile?: string, adjust?: Adjust) => Promise<unknown>;
+  /** "Continue in a new chat" from this reply. */
+  onFork?: (turnId: string) => Promise<unknown>;
   /** Editing an older message. Without it only the newest can be edited. */
   onBranch?: (turnId: string, text: string) => Promise<unknown>;
   /* Same question again, held to what was asked. Optional: without it the
@@ -922,8 +937,8 @@ export function ChatView({
 
   /* A focused retry is a new turn like any other retry; the reply it replaces
      stays in the transcript, so the two can be compared. */
-  const retry = async (turnId: string, { focused = false, profile }: { focused?: boolean; profile?: string } = {}) => {
-    const send = focused ? onRetryFocused : profile ? (id: string) => onRetry(id, undefined, profile) : onRetry;
+  const retry = async (turnId: string, { focused = false, profile, adjust }: { focused?: boolean; profile?: string; adjust?: Adjust } = {}) => {
+    const send = focused ? onRetryFocused : adjust ? (id: string) => onRetry(id, undefined, undefined, adjust) : profile ? (id: string) => onRetry(id, undefined, profile) : onRetry;
     if (!send) return;
     setRetrying(turnId);
     try {
@@ -1125,7 +1140,15 @@ export function ChatView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sendWhenReady, uploading]);
 
+  const mine = useMyCommands();
+  const [makingCommand, setMakingCommand] = useState<{ text: string } | null>(null);
+  const commands = useMemo(() => commandsWith(mine.list), [mine.list]);
   const runCommand = (command: SlashCommand) => {
+    if (command.id === NEW_COMMAND) {
+      setDraft('');
+      setMakingCommand({ text: '' });
+      return;
+    }
     if (command.id === 'find') {
       setDraft('');
       onOpenSearch();
@@ -1316,6 +1339,7 @@ export function ChatView({
      finished turn is a permanent record (CRS §5.2.3). */
   const [editing, setEditing] = useState<{ id: string; text: string; older?: boolean } | null>(null);
   const savingEdit = useRef(false);
+  const [forking, setForking] = useState(false);
   const saveEdit = async () => {
     const text = editing?.text.trim();
     // Enter pressed twice in one tick would otherwise send the edit twice.
@@ -1371,9 +1395,7 @@ export function ChatView({
     if (quote) insertLeadIn(quote);
   };
 
-  const paletteMatches = paletteOpen
-    ? SLASH_COMMANDS.filter((c) => c.label.toLowerCase().includes(paletteFilter.trim().toLowerCase()))
-    : [];
+  const paletteMatches = paletteOpen ? matching(commands, paletteFilter) : [];
   const activeCommand = paletteMatches[paletteActiveIndex];
 
   const composer = (
@@ -1387,6 +1409,7 @@ export function ChatView({
           <CommandPalette
             id={paletteId}
             filter={paletteFilter}
+            commands={commands}
             activeIndex={paletteActiveIndex}
             onActiveIndexChange={setPaletteActiveIndex}
             onSelect={runCommand}
@@ -1456,7 +1479,7 @@ export function ChatView({
             // input) is part of typing, not a request to send half a word.
             if (e.nativeEvent.isComposing || e.keyCode === 229) return;
             if (paletteOpen) {
-              const matches = SLASH_COMMANDS.filter((c) => c.label.toLowerCase().includes(paletteFilter.trim().toLowerCase()));
+              const matches = paletteMatches;
               if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 setPaletteActiveIndex((i) => (i + 1) % Math.max(matches.length, 1));
@@ -1589,9 +1612,19 @@ export function ChatView({
         conversationTitle, 'markdown', null,
         chatAsMarkdown(conversationTitle, state.turns.filter((t) => !otherVersions.has(t.id))),
       )}
+      onFind={openFind}
+      onPrint={() => printChat(
+        conversationTitle || 'Chat',
+        state.turns.filter((t) => !otherVersions.has(t.id)),
+        transcriptRef.current,
+      )}
       railCollapsed={railCollapsed}
       onExpandRail={onExpandRail}
     />
+  );
+  const mapItems = useMemo(
+    () => state.turns.filter((t) => !otherVersions.has(t.id) && t.userText.trim()).map((t) => ({ id: t.id, text: t.userText })),
+    [state.turns, otherVersions],
   );
 
   const body =
@@ -1614,6 +1647,8 @@ export function ChatView({
         {topBar}
         {notice}
         <FindBar scroller={transcriptRef} />
+        {/* Only where there is an empty margin beside the words for it. */}
+        {frameWidth >= 860 && !artifactId && !dockedFile && !(contextOpen && !contextOverlay) && <ChatMap scroller={transcriptRef} items={mapItems} />}
         <SaveAsArtifactContext.Provider value={state.incognito ? null : saveAsArtifact}>
         <div className={mergeClasses('pnx-fade-edges', styles.transcript, narrow && styles.transcriptNarrow)} ref={transcriptRef} onScroll={onTranscriptScroll}>
           {retryableFailed.length > 1 && (
@@ -1632,7 +1667,7 @@ export function ChatView({
           <FinishAnnouncer turns={state.turns} scope={state.id ?? ''} />
           <WebSourcesContext.Provider value={sourceMap}>
           {state.turns.map((t, i) => otherVersions.has(t.id) ? null : (
-            <div key={t.id} className={mergeClasses('pnx-turn', styles.turn)}>
+            <div key={t.id} data-turn={t.id} className={mergeClasses('pnx-turn', styles.turn)}>
               {editing?.id === t.id ? (
                 <div className={styles.editBox}>
                   <Textarea
@@ -1662,6 +1697,17 @@ export function ChatView({
                 </div>
               ) : (
               <div className={mergeClasses('pnx-user-row', styles.userRow)}>
+                {t.userText.trim() && (
+                  <Tooltip content={copied === `you-${t.id}` ? 'Copied' : 'Copy your message'} relationship="label">
+                    <Button
+                      className="pnx-edit-last"
+                      size="small"
+                      appearance="subtle"
+                      icon={copied === `you-${t.id}` ? <PnxCheck className="pnx-pop" /> : <PnxCopy />}
+                      onClick={() => void copyReply(`you-${t.id}`, t.userText)}
+                    />
+                  </Tooltip>
+                )}
                 {(() => {
                   const latest = i === state.turns.length - 1 || !!versions.get(t.id)?.ids.includes(state.turns[state.turns.length - 1].id);
                   if (runningTurn || !t.userText.trim() || (!latest && (!onBranch || state.incognito))) return null;
@@ -2100,10 +2146,10 @@ export function ChatView({
                               onClick={() => retry(t.id)}
                             />
                           </Tooltip>
-                          {otherModels.length > 0 && (
+                          {(
                             <Menu positioning="below-start">
                               <MenuTrigger disableButtonEnhancement>
-                                <Tooltip content="Ask again with another model" relationship="label">
+                                <Tooltip content="Change this reply" relationship="label">
                                   <Button
                                     size="small"
                                     appearance="subtle"
@@ -2115,17 +2161,48 @@ export function ChatView({
                               </MenuTrigger>
                               <MenuPopover>
                                 <MenuList>
-                                  {otherModels.map((m) => (
+                                  {ADJUST.map(([how, label, icon]) => (
+                                    <MenuItem key={how} icon={icon} onClick={() => retry(t.id, { adjust: how })}>
+                                      {label}
+                                    </MenuItem>
+                                  ))}
+                                  {otherModels.length > 0 && <MenuDivider />}
+                                  {otherModels.length > 0 && (
+                                    <MenuGroup>
+                                      <MenuGroupHeader>Ask another model</MenuGroupHeader>
+                                      {otherModels.map((m) => (
                                     <MenuItem key={m.name} onClick={() => retry(t.id, { profile: m.name })}>
                                       {m.model ? `${m.name} · ${m.model}` : m.name}
                                     </MenuItem>
                                   ))}
+                                    </MenuGroup>
+                                  )}
                                 </MenuList>
                               </MenuPopover>
                             </Menu>
                           )}
                         </span>
                       )}
+                    {onFork && t.status === 'completed' && !state.incognito && (t.assistantText || !!t.artifacts?.length) && (
+                      <Tooltip content="Continue in a new chat from here" relationship="label">
+                        <Button
+                          size="small"
+                          appearance="subtle"
+                          icon={<PnxBranch />}
+                          disabled={forking}
+                          onClick={async () => {
+                            setForking(true);
+                            try {
+                              await onFork(t.id);
+                            } catch (e) {
+                              setComposerError(`Couldn’t continue in a new chat. ${errorText(e, 'Try again.')}`);
+                            } finally {
+                              setForking(false);
+                            }
+                          }}
+                        />
+                      </Tooltip>
+                    )}
                     {(tracingOn || watched.has(t.id)) && (
                       <Tooltip content="What happened in this turn, step by step" relationship="description">
                         <Button size="small" appearance="subtle" icon={<PnxDocumentSearch />} onClick={() => setTraceTurn(t.id)}>
@@ -2303,6 +2380,16 @@ export function ChatView({
         onClose={() => setPreview(null)}
         siblings={state.turns.flatMap((t) => t.assets.map((a) => ({ id: a.id, name: a.name })))}
         onNavigate={setPreview}
+      />
+      <CommandDialog
+        open={!!makingCommand}
+        startText={makingCommand?.text}
+        list={mine.list}
+        save={mine.save}
+        onClose={() => {
+          setMakingCommand(null);
+          focusComposer();
+        }}
       />
       <TraceDialog turnId={traceTurn} onClose={() => setTraceTurn(null)} />
     </div>

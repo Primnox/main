@@ -113,6 +113,8 @@ import { UpdateButton } from './updates/UpdateButton';
 import { UsageButton } from './UsagePanel';
 import { UpdateProvider } from './updates/UpdateContext';
 import { useAccount } from './account/context';
+import { UndoBar } from './undo';
+import { useSwipeDrawer } from '../lib/useSwipeDrawer';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { opensShortcuts } from './shortcuts';
 
@@ -345,6 +347,7 @@ function Shell() {
     if (!railForced) setRailOverlay(false);
   }, [railForced]);
   const railOverlayOpen = railForced && railOverlay;
+  useSwipeDrawer({ enabled: railForced, open: railOverlayOpen, drawer: railOverlayRef, setOpen: setRailOverlay });
   useEffect(() => {
     if (!railOverlayOpen) return;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -759,6 +762,11 @@ function Shell() {
                     await chat.refreshList();
                     await openConversation(turn.conversation_id);
                   }}
+                  onFork={async (turnId) => {
+                    const { conversation_id } = await api.fork(turnId);
+                    await chat.refreshList();
+                    await openConversation(conversation_id);
+                  }}
                   onRetryFocused={chat.retryFocusedTurn}
                   onOpenSearch={openSearch}
                   onOpenMemory={() => navigate('memory')}
@@ -885,6 +893,7 @@ function Shell() {
           setSettingsOpen(true);
         }}
       />
+      <UndoBar />
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   );

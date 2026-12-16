@@ -50,8 +50,30 @@ ENV_KEYS = {
     # The person's instructions for every chat; read from the store by
     # context/service.py, not from the environment.
     "chat.instructions": "PRIMNOX2_CHAT_INSTRUCTIONS",
+    # The person's own "/" commands, as a JSON list of {name, text}. The
+    # composer reads them; nothing in the engine does.
+    "chat.commands": "PRIMNOX2_CHAT_COMMANDS",
 }
 INSTRUCTIONS_MAX = 4000
+# Under Windows' 32,767 characters for one environment variable.
+COMMANDS_MAX = 20_000
+
+
+def _commands_problem(text: str) -> str | None:
+    """Why a stored command list can't be kept, or None."""
+    if len(text) > COMMANDS_MAX:
+        return "your commands are too long to keep together; shorten or remove one"
+    if not text:
+        return None
+    try:
+        rows = json.loads(text)
+    except ValueError:
+        return "the commands could not be read"
+    if not isinstance(rows, list) or not all(
+            isinstance(r, dict) and isinstance(r.get("name"), str) and isinstance(r.get("text"), str)
+            for r in rows):
+        return "each command needs a name and its text"
+    return None
 
 # Values a setting is allowed to take, where the set is closed. Free text would
 # let a typo ("saf") silently become "prompt for everything", which looks like
@@ -136,6 +158,9 @@ def set_many(values: dict) -> dict:
         text = "" if value is None else str(value).strip()
         if key == "chat.instructions" and len(text) > INSTRUCTIONS_MAX:
             rejected[key] = f"keep instructions under {INSTRUCTIONS_MAX:,} characters"
+            continue
+        if key == "chat.commands" and (problem := _commands_problem(text)):
+            rejected[key] = problem
             continue
         allowed = ALLOWED.get(key)
         if allowed and text and text not in allowed:

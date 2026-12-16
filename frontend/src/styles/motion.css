@@ -510,3 +510,13 @@ html[data-pnx-glide='screen']::view-transition-new(pnx-main) { animation: pnx-pa
 @keyframes pnx-i-plus { from { rotate: 0deg; } to { rotate: 180deg; } }
 @keyframes pnx-i-page { 45% { scale: 0.84 1; } }
 @keyframes pnx-i-tack { 45% { translate: 0 -2px; rotate: -8deg; } }
+
+/* "Chat archived. Undo" rises from the foot of the window. */
+.pnx-undo { animation: pnx-undo-in 260ms var(--pnx-ease-out) both; }
+@keyframes pnx-undo-in { from { opacity: 0; translate: 0 16px; } }
+/* The Home drop follows the pointer a little (app/useLivelyDrop.ts). */
+.pnx-pdrop-wrap { transition: translate 480ms var(--pnx-ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .pnx-undo { animation: none; }
+  .pnx-pdrop-wrap { transition: none; }
+}

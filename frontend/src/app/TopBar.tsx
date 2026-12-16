@@ -18,7 +18,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxChevronDown20, PnxDelete20, PnxDownload20, PnxEyeOff20, PnxPanelLeft20, PnxPanelRight20, PnxRename20 } from '@primnox/ui';
+import { PnxChevronDown20, PnxDelete20, PnxDownload20, PnxEyeOff20, PnxPanelLeft20, PnxPanelRight20, PnxPrint20, PnxRename20, PnxSearch20 } from '@primnox/ui';
 import { IS_WEB } from '../lib/platform';
 import { NameDialog } from './NameDialog';
 import { useOverflowTooltip } from './OverflowTooltip';
@@ -109,6 +109,8 @@ export function TopBar({
   onStartIncognito,
   onDelete,
   onExport,
+  onFind,
+  onPrint,
   railCollapsed = false,
   onExpandRail,
 }: {
@@ -126,6 +128,10 @@ export function TopBar({
   onDelete?: () => void;
   /** Save the chat as a file. */
   onExport?: () => void;
+  /** Find words in this chat. */
+  onFind?: () => void;
+  /** Print it, or save it as a PDF from the print window. */
+  onPrint?: () => void;
   railCollapsed?: boolean;
   onExpandRail?: () => void;
 }) {
@@ -172,9 +178,19 @@ export function TopBar({
                 Rename
               </MenuItem>
             )}
+            {onFind && (
+              <MenuItem icon={<PnxSearch20 />} onClick={onFind}>
+                Find in chat
+              </MenuItem>
+            )}
             {onExport && !incognito && (
               <MenuItem icon={<PnxDownload20 />} onClick={onExport}>
                 Export chat
+              </MenuItem>
+            )}
+            {onPrint && (
+              <MenuItem icon={<PnxPrint20 />} onClick={onPrint}>
+                Print or save as PDF
               </MenuItem>
             )}
             {incognito && onEndIncognito ? (

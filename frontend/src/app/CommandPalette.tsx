@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Text, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { IS_WEB } from '../lib/platform';
-import { PnxDocumentSearch, PnxLightbulb, PnxList, PnxMemory, PnxSearch, PnxWand } from '@primnox/ui';
+import type { MyCommand } from './myCommands';
+import { PnxAdd, PnxDocumentSearch, PnxLightbulb, PnxList, PnxMemory, PnxSearch, PnxTextLines, PnxWand } from '@primnox/ui';
 
 export interface SlashCommand {
   id: string;
@@ -24,6 +25,30 @@ const ALL_COMMANDS: SlashCommand[] = [
 /** There is no memory on the web, so nothing would be remembered. */
 export const SLASH_COMMANDS = IS_WEB ? ALL_COMMANDS.filter((c) => c.id !== 'remember') : ALL_COMMANDS;
 
+/** Names the person can't take for a command of their own. */
+export const BUILT_IN_NAMES = [...ALL_COMMANDS.map((c) => c.id), 'new-command'];
+export const NEW_COMMAND = 'new-command';
+
+/** What "/" offers: ours, then the person's own, then making one. */
+export function commandsWith(mine: MyCommand[]): SlashCommand[] {
+  return [
+    ...SLASH_COMMANDS,
+    ...mine.map((c) => ({
+      id: `mine-${c.name}`,
+      label: c.name,
+      description: c.text.replace(/\s+/g, ' ').trim(),
+      icon: <PnxTextLines fontSize={18} />,
+      template: c.text,
+    })),
+    { id: NEW_COMMAND, label: 'New command', description: 'Save words you write often', icon: <PnxAdd fontSize={18} /> },
+  ];
+}
+
+export const matching = (commands: SlashCommand[], filter: string) => {
+  const q = filter.trim().toLowerCase();
+  return q ? commands.filter((c) => c.label.toLowerCase().includes(q)) : commands;
+};
+
 const useStyles = makeStyles({
   root: {
     position: 'absolute',
@@ -36,6 +61,8 @@ const useStyles = makeStyles({
     borderRadius: tokens.borderRadiusXLarge,
     boxShadow: tokens.shadow16,
     padding: '6px',
+    maxHeight: 'min(46vh, 380px)',
+    overflowY: 'auto',
     display: 'flex',
     flexDirection: 'column',
     zIndex: 10,
@@ -50,7 +77,8 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground1,
   },
   rowActive: { backgroundColor: tokens.colorNeutralBackground1Hover },
-  desc: { color: tokens.colorNeutralForeground3, marginLeft: 'auto' },
+  desc: { color: tokens.colorNeutralForeground3, marginLeft: 'auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  label: { flex: 'none' },
 });
 
 /* Opens when the composer's draft is exactly "/" plus a filter fragment —
@@ -63,7 +91,9 @@ export function CommandPalette({
   onSelect,
   onActiveIndexChange,
   activeIndex,
+  commands = SLASH_COMMANDS,
 }: {
+  commands?: SlashCommand[];
   /** The listbox id the composer points at with aria-controls. */
   id?: string;
   filter: string;
@@ -72,20 +102,22 @@ export function CommandPalette({
   onActiveIndexChange: (index: number) => void;
 }) {
   const styles = useStyles();
-  const [matches, setMatches] = useState(SLASH_COMMANDS);
+  const matches = matching(commands, filter);
+  const list = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const q = filter.trim().toLowerCase();
-    const next = q ? SLASH_COMMANDS.filter((c) => c.label.toLowerCase().includes(q)) : SLASH_COMMANDS;
-    setMatches(next);
-    if (activeIndex >= next.length) onActiveIndexChange(0);
+    if (activeIndex >= matches.length) onActiveIndexChange(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter]);
+  }, [filter, matches.length]);
+  // A long list scrolls with the arrow keys: focus never enters it to do that itself.
+  useEffect(() => {
+    list.current?.children[activeIndex]?.scrollIntoView?.({ block: 'nearest' });
+  }, [activeIndex]);
 
   if (matches.length === 0) return null;
 
   return (
-    <div className={styles.root} id={id} role="listbox" aria-label="Commands">
+    <div ref={list} className={styles.root} id={id} role="listbox" aria-label="Commands">
       {matches.map((c, i) => (
         <button
           key={c.id}
@@ -100,7 +132,7 @@ export function CommandPalette({
           onClick={() => onSelect(c)}
         >
           {c.icon}
-          <Text weight="semibold">{c.label}</Text>
+          <Text weight="semibold" className={styles.label}>{c.label}</Text>
           <Text size={200} className={styles.desc}>
             {c.description}
           </Text>

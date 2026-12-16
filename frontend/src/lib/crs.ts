@@ -801,6 +801,9 @@ export type CodeRace = {
   entries: CodeRaceEntry[]; winner: { conversation_id: string; model: string; at: number } | null;
 };
 export type CodeRaceRow = { id: string; folder: string; prompt: string; created_at: number; winner: CodeRace['winner']; models: string[] };
+/** How a reply should differ from the one it replaces. */
+export type Adjust = 'shorter' | 'longer' | 'simpler';
+
 export type CodeSearchHit = { id: string; title: string; folder: string; updated_at: number; archived: boolean; snippet: string; role: string };
 
 /** GET /code/sessions/{id}/git — coding/project.py::git_status. */
@@ -1171,15 +1174,18 @@ export const api = {
     }).then(json),
   /** §5.2.3 — creates a new turn referencing the failed one, never reopens it. */
   /** An edit of an older message: opens a new chat up to that point. */
+  /** "Continue in a new chat": up to and including this reply, with nothing asked. */
+  fork: (turnId: string): Promise<{ conversation_id: string }> =>
+    fetch(`${API}/turns/${turnId}/fork`, { method: 'POST' }).then(json),
   branch: (turnId: string, text: string) =>
     fetch(`${API}/turns/${turnId}/branch`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
     }).then(json),
   /** `text` is an edit of the message; without it the same words are asked again. */
-  retry: (turnId: string, text?: string, modelProfile?: string) =>
-    fetch(`${API}/turns/${turnId}/retry`, text === undefined && modelProfile === undefined ? { method: 'POST' } : {
+  retry: (turnId: string, text?: string, modelProfile?: string, adjust?: Adjust) =>
+    fetch(`${API}/turns/${turnId}/retry`, text === undefined && modelProfile === undefined && adjust === undefined ? { method: 'POST' } : {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...(text !== undefined && { text }), ...(modelProfile !== undefined && { model_profile: modelProfile }) }),
+      body: JSON.stringify({ ...(text !== undefined && { text }), ...(modelProfile !== undefined && { model_profile: modelProfile }), ...(adjust !== undefined && { adjust }) }),
     }).then(json),
   /** Same question again, held to what was asked. A new turn, like retry. */
   /* Thumbs on a finished reply, kept on this machine (tracker 1.10). */

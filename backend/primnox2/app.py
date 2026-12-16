@@ -1022,6 +1022,19 @@ async def branch_turn(turn_id: str, request: Request) -> dict:
     return turn
 
 
+@app.post("/turns/{turn_id}/fork")
+async def fork_turn(turn_id: str) -> dict:
+    """"Continue in a new chat": everything up to and including this reply, in a
+    chat of its own. Nothing is asked; the person writes what comes next."""
+    try:
+        conversation_id = await run_in_threadpool(turns.branch_before, turn_id, including=True)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="That reply no longer exists, so there is nothing to continue from.")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {"conversation_id": conversation_id}
+
+
 @app.post("/turns/{turn_id}/retry-focused")
 async def retry_turn_focused(turn_id: str) -> dict:
     """The same question again, held to what was asked (cognition/drift.py).
@@ -1059,7 +1072,9 @@ async def retry_turn(turn_id: str, request: Request = None) -> dict:
     # left a turn queued that nothing would ever pick up.
     scheduler.enqueue(turn["turn_id"], "chat.reply",
                       {"conversation_id": turn["conversation_id"], "text": turn["text"],
-                       "model_profile": model_profile})
+                       "model_profile": model_profile,
+                       # "shorter", "longer" or "simpler"; anything else is no change.
+                       "adjust": body.get("adjust") if isinstance(body, dict) else None})
     return turn
 
 
