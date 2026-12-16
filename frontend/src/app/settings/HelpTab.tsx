@@ -29,10 +29,7 @@ export function HelpTab() {
       {guides === null && <GooSpinner size="small" />}
       {guides?.length === 0 && <Caption1 className={s.sub}>No guides were found. They ship with the backend.</Caption1>}
       {guides?.map((g) => (
-        <div key={g.slug}>
-          <GuideInline slug={g.slug} label={g.title} />
-          <Caption1 className={s.sub}>{g.summary}</Caption1>
-        </div>
+        <GuideInline key={g.slug} slug={g.slug} label={g.title} summary={g.summary} />
       ))}
     </>
   );

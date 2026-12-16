@@ -272,6 +272,7 @@ function Shell() {
   const [artifactRequest, setArtifactRequest] = useState<{ id: string; conversationId: string } | null>(null);
   // Study puts its breadcrumb and model chip in the title bar, as the board does.
   const [studyTitle, setStudyTitle] = useState<React.ReactNode>(null);
+  const [inLesson, setInLesson] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('General');
   /* A setting picked in search: the tab and the label to land on. `n` makes
@@ -827,11 +828,19 @@ function Shell() {
                   }}
                 />
               )}
-              {/* Library holds what you keep: its five places share one tab bar. */}
-              {LIBRARY_TABS.some((x) => x.view === activeView) && activeView !== 'study' && (
+              {/* Library holds what you keep: its five places share one tab bar. A lesson or a
+                  course is a page of its own, with a way back in its bar. */}
+              {LIBRARY_TABS.some((x) => x.view === activeView) && (activeView !== 'study' || !inLesson) && (
                 <LibraryTabs active={activeView} onSelect={navigate} />
               )}
-              {activeView === 'projects' && <ProjectsView chat={chat} onOpenConversation={goToConversation} />}
+              {activeView === 'projects' && <ProjectsView
+                chat={chat}
+                onOpenConversation={goToConversation}
+                onNewChat={(folderId) => {
+                  navigate('chats');
+                  newChat(false, folderId).catch(() => undefined);
+                }}
+              />}
               {activeView === 'memory' && <MemoryView />}
               {activeView === 'notes' && <NotesView selectedId={documentId} onSelect={setDocumentId} />}
               {activeView === 'calendar' && (
@@ -856,6 +865,7 @@ function Shell() {
               {activeView === 'study' && <StudyView
                   incognito={state.incognito}
                   onTitle={setStudyTitle}
+                  onInside={setInLesson}
                   onSearch={openSearch}
                   homeSignal={studyHome}
                   startTopic={studyTopic}

@@ -145,10 +145,12 @@ function remember(id: string | null) {
 
 const at = (x: number, y: number, w: number): CSSProperties => ({ left: x, top: y, width: w });
 
-export function StudyView({ onTitle, onSearch, homeSignal, incognito = false, startTopic = null, onStartTopicUsed }: {
+export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito = false, startTopic = null, onStartTopicUsed }: {
   /* An incognito chat is open: lessons are saved, so Study is not offered there. */
   incognito?: boolean;
   onTitle?: (node: ReactNode | null) => void;
+  /** Whether a course or a lesson is open, rather than the list of them. */
+  onInside?: (inside: boolean) => void;
   /* Opens the app's search, from the search box the home puts in the title bar. */
   onSearch?: () => void;
   /* Changes when the rail's Study item is clicked while Study is open. */
@@ -395,6 +397,10 @@ export function StudyView({ onTitle, onSearch, homeSignal, incognito = false, st
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onTitle, screen, starting, detail?.title, activeProfile?.model, local, vars, s, detail, crumbCourse, saveState]);
   useEffect(() => () => onTitle?.(null), [onTitle]);
+  useEffect(() => {
+    onInside?.(screen !== 'home');
+    return () => onInside?.(false);
+  }, [onInside, screen]);
 
   const objectsHere = useMemo(() => {
     const map = new Map<string, StudyObject>();

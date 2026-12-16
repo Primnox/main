@@ -11,6 +11,7 @@ import {
 import { GooSpinner, PnxBook } from '@primnox/ui';
 import { api, type Guide } from '../../lib/crs';
 import { IS_WEB } from '../../lib/platform';
+import { joinSoftBreaks } from '../../lib/softBreaks';
 import { MarkdownMessage } from '../MarkdownMessage';
 
 const useStyles = makeStyles({
@@ -21,6 +22,7 @@ const useStyles = makeStyles({
   },
   panel: { maxWidth: '68ch', paddingBottom: tokens.spacingVerticalM },
   note: { color: tokens.colorNeutralForeground3 },
+  head: { display: 'flex', flexDirection: 'column', gap: '2px', paddingBlock: tokens.spacingVerticalS, textAlign: 'left' },
 });
 
 /* A guide, opened where the question is asked.
@@ -35,11 +37,11 @@ const useStyles = makeStyles({
  * a panel feel slow.
  */
 /* Guides ship with the desktop backend, so Primnox Web has none to open. */
-export function GuideInline(props: { slug: string; label: string }) {
+export function GuideInline(props: { slug: string; label: string; summary?: string }) {
   return IS_WEB ? null : <GuideInlineBody {...props} />;
 }
 
-function GuideInlineBody({ slug, label }: { slug: string; label: string }) {
+function GuideInlineBody({ slug, label, summary }: { slug: string; label: string; summary?: string }) {
   const styles = useStyles();
   const [open, setOpen] = useState(false);
   const [guide, setGuide] = useState<Guide | null>(null);
@@ -66,7 +68,14 @@ function GuideInlineBody({ slug, label }: { slug: string; label: string }) {
     >
       <AccordionItem value="guide">
         <AccordionHeader size="small" icon={<PnxBook />}>
-          {label}
+          {summary ? (
+            <span className={styles.head}>
+              {label}
+              <Caption1 className={styles.note}>{summary}</Caption1>
+            </span>
+          ) : (
+            label
+          )}
         </AccordionHeader>
         <AccordionPanel className={styles.panel}>
           {failed ? (
@@ -76,7 +85,7 @@ function GuideInlineBody({ slug, label }: { slug: string; label: string }) {
           ) : guide ? (
             // The disclosure header already names the guide, so its own
             // top-level title is dropped rather than printed twice.
-            <MarkdownMessage text={guide.body.replace(/^#\s[^\n]*\n/, '')} />
+            <MarkdownMessage text={joinSoftBreaks(guide.body.replace(/^#\s[^\n]*\n/, ''))} />
           ) : (
             <GooSpinner size="tiny" />
           )}

@@ -19,6 +19,12 @@
   explained above the button, not at the bottom of the page.
 - **Settings:** every group in Account, Privacy and Advanced sits on the same kind of card.
 - **Calendar:** a day with nothing on it offers to add an event.
+- **With the sidebar folded,** Rename, Delete and Archived chats stay open. They used to vanish with the
+  sidebar before you could use them.
+- **The end of a chat stays in view** when a long message or files make the message box taller.
+- **Projects:** start a new chat right inside one.
+- **Lessons** keeps the Library's tabs, so there is a way back.
+- **Memory and Help** are easier to read: one row per switch, and each guide's summary sits on its own card.
 - **Settings on a phone:** buttons sit under the words, and the account card shows your whole address.
 
 ### More you can do in a chat (2026-12-16)

@@ -48,6 +48,7 @@ const useStyles = makeStyles({
   },
   meta: { color: tokens.colorNeutralForeground3 },
   section: { marginTop: tokens.spacingVerticalXXL },
+  sectionHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: tokens.spacingHorizontalM, marginBottom: tokens.spacingVerticalS },
   convo: {
     display: 'flex',
     alignItems: 'center',
@@ -80,7 +81,7 @@ function ago(ms: number): string {
  * invent. Deleting one returns its conversations to the top level; nothing in
  * them is lost, and the confirmation says so.
  */
-export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOpenConversation: (id: string) => void }) {
+export function ProjectsView({ chat, onOpenConversation, onNewChat }: { chat: ChatApi; onOpenConversation: (id: string) => void; onNewChat?: (folderId: string) => void }) {
   const styles = useStyles();
   const { folders, conversations } = chat;
   const [selected, setSelected] = useState<string | null>(null);
@@ -192,10 +193,19 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
 
       {selectedFolder && (
         <div className={styles.section}>
-          <Subtitle2>{selectedFolder.name}</Subtitle2>
+          <div className={styles.sectionHead}>
+            <Subtitle2>{selectedFolder.name}</Subtitle2>
+            {onNewChat && selectedConversations.length > 0 && (
+              <Button icon={<PnxAdd />} onClick={() => onNewChat(selectedFolder.id)}>New chat in this project</Button>
+            )}
+          </div>
           {selectedConversations.length === 0 ? (
-            <EmptyState compact title="Nothing in this project yet">
-              Open a chat’s menu in the sidebar and choose Move to project.
+            <EmptyState
+              compact
+              title="Nothing in this project yet"
+              action={onNewChat && <Button icon={<PnxAdd />} onClick={() => onNewChat(selectedFolder.id)}>New chat in this project</Button>}
+            >
+              To bring in a chat you already have, open its menu in the sidebar and choose Move to project.
             </EmptyState>
           ) : (
             selectedConversations.map((c) => (

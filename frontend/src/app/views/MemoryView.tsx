@@ -38,6 +38,23 @@ type MemoryTab = 'memories' | 'observed' | 'graph';
 
 const useStyles = makeStyles({
   headerSpacer: { flex: 1 },
+  choices: {
+    display: 'flex',
+    flexDirection: 'column',
+    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalXL}`,
+    marginBottom: tokens.spacingVerticalL,
+    borderRadius: tokens.borderRadiusXLarge,
+    border: '1px solid var(--pnx-edge, rgba(255,255,255,.07))',
+    backgroundColor: tokens.colorNeutralBackground1,
+    backgroundImage: 'var(--pnx-glass)',
+    boxShadow: 'var(--pnx-lit)',
+  },
+  /* The words on the left, the switch across from them: side by side they wrapped two and one. */
+  choice: {
+    justifyContent: 'space-between',
+    marginRight: '-8px',
+    '& .fui-Switch__label': { paddingLeft: 0 },
+  },
   add: {
     display: 'flex',
     flexDirection: 'column',
@@ -255,42 +272,50 @@ export function MemoryView() {
         }
       />
 
-      <Switch
-        checked={paused}
-        label="Pause memory"
-        onChange={(_, d) => {
-          const next = d.checked;
-          setPaused(next);
-          api.setTunables({ 'memory.paused': next ? 1 : 0 }).catch((e) => {
-            setPaused(!next);
-            setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
-          });
-        }}
-      />
-      <Switch
-        checked={searchChats}
-        label="Search and reference chats"
-        onChange={(_, d) => {
-          const next = d.checked;
-          setSearchChats(next);
-          api.setTunables({ 'chats.search_past': next ? 1 : 0 }).catch((e) => {
-            setSearchChats(!next);
-            setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
-          });
-        }}
-      />
-      <Switch
-        checked={sensitive}
-        label="Remember sensitive topics (health, religion, politics)"
-        onChange={(_, d) => {
-          const next = d.checked;
-          setSensitive(next);
-          api.setTunables({ 'memory.sensitive': next ? 1 : 0 }).catch((e) => {
-            setSensitive(!next);
-            setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
-          });
-        }}
-      />
+      <div className={styles.choices}>
+        <Switch
+          labelPosition="before"
+          className={styles.choice}
+          checked={paused}
+          label="Pause memory"
+          onChange={(_, d) => {
+            const next = d.checked;
+            setPaused(next);
+            api.setTunables({ 'memory.paused': next ? 1 : 0 }).catch((e) => {
+              setPaused(!next);
+              setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
+            });
+          }}
+        />
+        <Switch
+          labelPosition="before"
+          className={styles.choice}
+          checked={searchChats}
+          label="Search and reference chats"
+          onChange={(_, d) => {
+            const next = d.checked;
+            setSearchChats(next);
+            api.setTunables({ 'chats.search_past': next ? 1 : 0 }).catch((e) => {
+              setSearchChats(!next);
+              setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
+            });
+          }}
+        />
+        <Switch
+          labelPosition="before"
+          className={styles.choice}
+          checked={sensitive}
+          label="Remember sensitive topics (health, religion, politics)"
+          onChange={(_, d) => {
+            const next = d.checked;
+            setSensitive(next);
+            api.setTunables({ 'memory.sensitive': next ? 1 : 0 }).catch((e) => {
+              setSensitive(!next);
+              setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
+            });
+          }}
+        />
+      </div>
       {paused && (
         <MessageBar intent="warning" layout="multiline">
           <MessageBarBody>
