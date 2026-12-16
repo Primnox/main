@@ -455,3 +455,46 @@ test('EX-024 the drop can be pulled, lets a piece go, and takes it back', async 
   await app.ask('hi');
   await expect(p.locator('.pnx-chat-drop')).toHaveAttribute('data-mood', 'idle', { timeout: 15_000 });
 });
+
+test('EX-025 with the sidebar folded, a chat can still be renamed and deleted', async ({ app }) => {
+  const p = app.page;
+  await app.ask('first chat');
+  await p.getByRole('button', { name: 'Collapse sidebar' }).click();
+  const peek = async () => {
+    await p.getByTestId('rail-strip').hover();
+    await expect(p.getByTestId('rail-peek')).toBeVisible();
+  };
+  await peek();
+  await app.menu('first chat');
+  await p.getByRole('menuitem', { name: 'Rename' }).click();
+  const d = p.getByRole('dialog', { name: 'Rename chat' });
+  await expect(d).toBeVisible();
+  await p.mouse.move(900, 500);
+  await p.waitForTimeout(1200); // longer than the sidebar waits before it goes
+  await d.getByRole('textbox').fill('My own name');
+  await d.getByRole('button', { name: 'Save' }).click();
+  await expect(d).toHaveCount(0);
+  await expect(p.getByTestId('rail-peek')).toHaveCount(0);
+  await expect(p.locator('main').getByRole('button', { name: /My own name/ }).first()).toBeVisible();
+  await peek();
+  await app.menu('My own name');
+  await p.getByRole('menuitem', { name: 'Delete' }).click();
+  await p.mouse.move(900, 500);
+  await p.waitForTimeout(1200);
+  await p.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(p.getByRole('heading', { name: /^Good / })).toBeVisible();
+});
+
+test('EX-026 the end of a chat stays in view as the message box grows', async ({ app }) => {
+  const p = app.page;
+  for (let i = 0; i < 6; i++) await app.ask(`question ${i}`);
+  const gap = () => p.evaluate(() => {
+    let s: HTMLElement | null = document.querySelector<HTMLElement>('.pnx-chat-drop');
+    while (s && !(s.scrollHeight > s.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
+    return s ? Math.round(s.scrollHeight - s.scrollTop - s.clientHeight) : -1;
+  });
+  await expect.poll(gap).toBeLessThanOrEqual(1);
+  await app.composer.fill('one\ntwo\nthree\nfour\nfive\nsix\nseven');
+  await p.waitForTimeout(400);
+  expect(await gap()).toBeLessThanOrEqual(1);
+});

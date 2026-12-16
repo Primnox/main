@@ -357,7 +357,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
                   </Button>
                 }
               >
-                Start a note, or ask Primnox to draft something — an essay, a proposal, a script — and it will appear here.
+                Start a note, or ask Primnox in a chat to draft an essay, a proposal or a script. It will appear here.
               </EmptyState>
             </div>
           )

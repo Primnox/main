@@ -807,7 +807,7 @@ export function ArtifactPanel({
                 <Button
                   appearance="subtle"
                   size="small"
-                  className={styles.splitMain}
+                  className={mergeClasses(styles.splitMain, styles.roomy)}
                   icon={copied ? <PnxCheck className="pnx-pop" /> : <PnxCopy />}
                   onClick={copy}
                   aria-label={copied ? 'Copied' : 'Copy'}

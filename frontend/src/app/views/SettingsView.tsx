@@ -171,8 +171,12 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorBrandBackground2,
     color: tokens.colorNeutralForeground1,
   },
-  paletteCards: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalS },
-  paletteCard: { flex: '1 1 120px', minWidth: '120px' },
+  /* Equal columns: wrapped cards that grew left the last row wider than the others. At most
+     five, so nine colours are 5 and 4, or 3 by 3 on a phone. */
+  paletteCards: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(max(96px, 17%), 1fr))', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalS },
+  paletteCard: { minWidth: 0 },
+  colourCards: { '@media (max-width: 900px)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' } },
+  textCards: { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', '@media (max-width: 600px)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' } },
   /* Three bars at the density's own spacing, so the card shows the choice. */
   textPreview: { display: 'flex', alignItems: 'center', height: '32px', lineHeight: 1 },
   densityPreview: { display: 'flex', flexDirection: 'column', width: '56px', height: '32px', justifyContent: 'center', transitionProperty: 'gap', transitionDuration: '240ms' },
@@ -267,7 +271,8 @@ const useStyles = makeStyles({
   findRow: {
     display: 'flex',
     flexDirection: 'column',
-    alignItems: 'flex-start',
+    alignItems: 'flex-start !important', // touch.css centres every listbox row
+    justifyContent: 'center',
     gap: '1px',
     padding: '6px 10px',
     borderRadius: tokens.borderRadiusMedium,
@@ -602,7 +607,7 @@ export function SettingsView({
                 title="Colour"
                 lead="The colour of everything that moves: loaders, the drop, the aurora and lessons. Works in light and dark."
               >
-              <div className={styles.paletteCards}>
+              <div className={mergeClasses(styles.paletteCards, styles.colourCards)}>
                 {PALETTES.map((p) => (
                   <button
                     key={p.name}
@@ -685,7 +690,7 @@ export function SettingsView({
                 </div>
               </Section>
               <Section title="Text size" lead="How big the words in a chat are. Buttons and menus stay as they are.">
-                <div className={styles.paletteCards} role="radiogroup" aria-label="Text size">
+                <div className={mergeClasses(styles.paletteCards, styles.textCards)} role="radiogroup" aria-label="Text size">
                   {TEXT_SIZES.map((size) => (
                     <button
                       key={size}

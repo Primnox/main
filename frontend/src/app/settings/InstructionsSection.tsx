@@ -12,7 +12,7 @@ const MAX = 4000;
 const KEY = 'chat.instructions';
 
 const useStyles = makeStyles({
-  box: { width: '100%', maxWidth: '640px' },
+  box: { width: '100%' },
   bar: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, marginTop: tokens.spacingVerticalS },
   muted: { color: tokens.colorNeutralForeground3 },
 });
@@ -49,6 +49,7 @@ export function InstructionsSection() {
   const changed = saved !== null && draft.trim() !== saved;
   return (
     <Section
+      boxed
       title="Instructions for every chat"
       lead={`How you'd like Primnox to answer, for example the tone, the length, or what to assume about you.${IS_WEB ? '' : " A project's own instructions apply on top of these."}`}
     >
@@ -64,11 +65,11 @@ export function InstructionsSection() {
         />
       </Field>
       <div className={s.bar}>
-        <Button appearance="primary" size="small" disabled={!changed || busy} onClick={() => void save()}>
+        <Button appearance="primary" disabled={!changed || busy} onClick={() => void save()}>
           Save
         </Button>
         {changed && (
-          <Button appearance="subtle" size="small" disabled={busy} onClick={() => setDraft(saved ?? '')}>
+          <Button appearance="subtle" disabled={busy} onClick={() => setDraft(saved ?? '')}>
             Undo changes
           </Button>
         )}

@@ -423,8 +423,10 @@ export function FluentRail({
        in a portal, outside this element, so reaching for it reads as leaving
        the strip. Tucking the peek away then unmounted the menu's own trigger
        and the menu with it, before an item could be clicked. While a menu is
-       open the peek stays, and goes once the menu has closed. */
-    const menuOpen = () => !!document.querySelector('[role="menu"]');
+       open the peek stays, and goes once the menu has closed. The same for a
+       dialog that menu opened: Rename, Delete and Archived chats live in the
+       peek too, and were gone before they could be read (2026-12-16). */
+    const menuOpen = () => !!document.querySelector('[role="menu"], [aria-modal="true"]');
     const unpeekSoon = () => {
       clear();
       const tick = () => {

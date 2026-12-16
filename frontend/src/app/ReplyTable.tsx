@@ -58,6 +58,8 @@ const useStyles = makeStyles({
     height: '28px',
     color: tokens.colorNeutralForeground3,
     transition: 'opacity 160ms',
+    // Only there on hover: no empty band kept for them under every table.
+    '@media (hover: hover)': { position: 'absolute', right: 0, top: '100%', zIndex: 1 },
   },
 });
 

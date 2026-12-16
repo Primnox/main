@@ -47,7 +47,7 @@ const useStyles = makeStyles({
     ':focus-visible': { outline: `2px solid ${ACCENT}`, outlineOffset: '2px' },
   },
   thumb: { width: '100% !important' },
-  text: { display: 'flex', flexDirection: 'column', gap: '2px', padding: `0 ${tokens.spacingHorizontalS}`, minWidth: 0 },
+  text: { display: 'flex', flexDirection: 'column', gap: '2px', padding: `0 ${tokens.spacingHorizontalS}`, minWidth: 0, '@media (hover: none)': { paddingRight: '92px' } },
   title: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   meta: { display: 'flex', alignItems: 'center', gap: '6px', color: tokens.colorNeutralForeground3, overflow: 'hidden', whiteSpace: 'nowrap' },
   metaText: { overflow: 'hidden', textOverflow: 'ellipsis' },
@@ -65,7 +65,8 @@ const useStyles = makeStyles({
     opacity: 0,
     transitionProperty: 'opacity',
     transitionDuration: '150ms',
-    '@media (hover: none)': { opacity: 1 },
+    // Always there on a phone, so beside the name, not over the picture.
+    '@media (hover: none)': { opacity: 1, top: 'auto', bottom: '10px', right: '8px', backgroundColor: 'transparent', backdropFilter: 'none' },
   },
   error: { marginTop: tokens.spacingVerticalM },
 });

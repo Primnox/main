@@ -1076,7 +1076,11 @@ export function ChatView({
     const observer = new MutationObserver(stick);
     observer.observe(el, { childList: true, subtree: true, characterData: true });
     el.addEventListener('load', stick, true);         // images: `load` doesn't bubble, but it captures
+    // A longer message, or files on it, make the box taller and this shorter: the end stays in view.
+    const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(stick);
+    sized?.observe(el);
     return () => {
+      sized?.disconnect();
       observer.disconnect();
       el.removeEventListener('load', stick, true);
     };
