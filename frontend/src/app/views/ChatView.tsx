@@ -6,7 +6,7 @@ import { useTranscriptJumps } from '../transcriptJump';
 import { FindBar, openFind } from '../findInTranscript';
 import { useNotifyChat } from '../notifyChat';
 import { askToNotify } from '../code/SessionExtras';
-import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Body1,
   Button,
@@ -43,6 +43,7 @@ import { pastedAsFile } from '../../lib/longPaste';
 import { readDismissed, rememberDismissed } from '../../lib/dismissedNotices';
 import { unsentFiles } from '../../lib/unsentFiles';
 import { retryVersions } from '../../lib/retryVersions';
+import { Frozen } from '../../lib/Frozen';
 import { dayMarks } from '../../lib/dayMarks';
 import { replyTitle } from '../../lib/replyTitle';
 import { chatAsMarkdown } from '../../lib/exportChat';
@@ -161,6 +162,10 @@ function PendingStatus({
     </div>
   );
 }
+
+/* A chat longer than this is opened newest first (ChatView `firstShown`). */
+const LONG_CHAT = 16;
+const SHOWN_FIRST = 10;
 
 /* How long the engine may be unreachable before the composer says so. */
 export const OFFLINE_GRACE_MS = 2000;
@@ -803,7 +808,10 @@ export function ChatView({
     }
     return [...seen.values()];
   }, [state.turns]);
-  const sourceMap = useMemo(() => sourceIndex(conversationLinks), [conversationLinks]);
+  /* The same map until a link is added: it reaches every reply through a context. */
+  const linkKey = conversationLinks.map((l) => `${l.url} ${l.title} ${l.snippet ?? ''} ${l.opened}`).join('\n');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const sourceMap = useMemo(() => sourceIndex(conversationLinks), [linkKey]);
   const speech = useReadAloud(state.id ?? '');
 
   /* Whether every turn is traced. Read once per conversation: it is a global
@@ -1658,6 +1666,67 @@ export function ChatView({
     [state.turns, otherVersions],
   );
 
+  /* Whether a message is done changing, and everything its drawing reads (lib/Frozen.tsx).
+     The newest one is never frozen, nor is another version of it: they carry what
+     depends on being last (Ask again, Continue). Adding something to a message that can
+     change means adding it here. */
+  const lastId = state.turns[state.turns.length - 1]?.id;
+
+  /* A long chat opens on its newest messages, where you land anyway, and the older ones
+     are drawn a moment later, above, without holding up a click or a key. Not when you
+     left it part-way up: then the place you were reading has to be there at once. */
+  const [wholeChat, setWholeChat] = useState<string | null>(null);
+  const firstShown =
+    state.turns.length > LONG_CHAT && wholeChat !== state.id && !(state.id && readingAt.current.has(state.id))
+      ? state.turns.length - SHOWN_FIRST
+      : 0;
+  useEffect(() => {
+    const id = state.id;
+    if (!id || wholeChat === id) return undefined;
+    if (firstShown === 0) {
+      // An empty one too: the chat left for it is then no longer the whole one.
+      setWholeChat(id);
+      return undefined;
+    }
+    const t = window.setTimeout(() => startTransition(() => setWholeChat(id)), 50);
+    return () => window.clearTimeout(t);
+  }, [state.id, state.turns.length, wholeChat, firstShown]);
+  const settled = (t: ConversationState['turns'][number]): { frozen: boolean; deps: readonly unknown[] } => {
+    const v = versions.get(t.id);
+    const busy = editing?.id === t.id || t.id === lastId || !!v?.ids.includes(lastId ?? '') || !TERMINAL.includes(t.status);
+    const arts = t.artifacts ?? [];
+    return {
+      frozen: !busy,
+      deps: [
+        t,
+        !!runningTurn,
+        v ? `${v.index} ${v.ids.join()}` : '',
+        copied === t.id ? (copiedPlain ? 2 : 1) : copied === `you-${t.id}` ? 3 : 0,
+        copyFailed === t.id,
+        historyRuns[t.id],
+        arts.map((a) => artifactLatest(a.id)).join(),
+        arts.some((a) => a.id === artifactId) && artifactId,
+        studyAnswers[t.id],
+        dismissedDrift.has(t.id),
+        retried.has(t.id),
+        retrying === t.id,
+        speech.available,
+        speech.reading === t.id,
+        rated[t.id],
+        rateError === t.id,
+        askingWhy === t.id,
+        otherModels,
+        tracingOn || watched.has(t.id),
+        days.get(t.id),
+        narrow,
+        forking,
+        state.incognito,
+        state.id,
+        styles,
+      ],
+    };
+  };
+
   const body =
     isHome ? (
       <div className={styles.root} {...dropProps}>
@@ -1698,8 +1767,8 @@ export function ChatView({
           )}
           <FinishAnnouncer turns={state.turns} scope={state.id ?? ''} />
           <WebSourcesContext.Provider value={sourceMap}>
-          {state.turns.map((t, i) => otherVersions.has(t.id) ? null : (
-            <Fragment key={t.id}>
+          {state.turns.map((t, i) => i < firstShown || otherVersions.has(t.id) ? null : (
+            <Frozen key={t.id} {...settled(t)} render={() => (<>
             {days.has(t.id) && <div className={styles.day} data-find-skip><Caption1>{days.get(t.id)}</Caption1></div>}
             <div data-turn={t.id} className={mergeClasses('pnx-turn', styles.turn)}>
               {editing?.id === t.id ? (
@@ -2316,7 +2385,7 @@ export function ChatView({
                 </div>
               </div>
             </div>
-            </Fragment>
+            </>)} />
           ))}
           </WebSourcesContext.Provider>
         </div>

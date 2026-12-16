@@ -183,3 +183,43 @@ test('END-004 saving again after 3 failed saves needs no reload, and a 40-chat b
   });
   await expect.poll(async () => (await app.who.state()).rows.filter((r) => r.kind === 'conv').length, { timeout: 40_000 }).toBeGreaterThanOrEqual(40);
 });
+
+test('SPEED-LONG a reply in an 80-message chat does not redraw the chat', async ({ app }) => {
+  test.setTimeout(300_000);
+  const p = app.page;
+  const reply = bot('## Part\n\n' + 'Some words to read in a paragraph that is of a usual length for a reply. '.repeat(6) + '\n\n| a | b | c |\n|-|-|-|\n' + '| 1 | 2 | 3 |\n'.repeat(8) + '\n```js\nconst a = 1;\nconst b = 2;\n```\n');
+  for (let i = 0; i < 80; i++) await app.ask(`q${i} ${reply}`);
+  const cdp = await p.context().newCDPSession(p);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const watch = () => p.evaluate(() => { const w = window as any; w.g = []; let l = performance.now(); w.on = true; const t = (n: number) => { w.g.push(n - l); l = n; if (w.on) requestAnimationFrame(t); }; requestAnimationFrame(t); });
+  const stop = () => p.evaluate(() => { const w = window as any; w.on = false; const g = w.g.sort((a: number, b: number) => b - a); return { worst: Math.round(g[0]), median: Math.round(g[g.length >> 1]), n: g.length }; });
+  await watch();
+  await app.composer.pressSequentially('typing in a long chat feels fine', { delay: 60 });
+  const typing = await stop();
+  await app.composer.fill('');
+  await watch();
+  await app.send('slow [[slow:60,40]]');
+  // Not app.settled(): asking the page for its buttons over and over is slower than
+  // anything the page does itself, and was most of what this first measured.
+  await p.waitForTimeout(4500);
+  const writing = await stop();
+  await app.settled(60_000);
+  await app.newChat();
+  // Timed by the page: the tool's own click looks the page over first.
+  const opening = await p.evaluate(
+    () =>
+      new Promise<number>((done) => {
+        const row = [...document.querySelectorAll<HTMLElement>('[role=row]')].find((r) => r.textContent?.trim().startsWith('q0'))!;
+        const t0 = performance.now();
+        new MutationObserver((_, o) => {
+          if (![...document.querySelectorAll('.pnx-you')].some((e) => e.textContent?.includes('slow'))) return;
+          o.disconnect();
+          requestAnimationFrame(() => setTimeout(() => done(Math.round(performance.now() - t0))));
+        }).observe(document.body, { childList: true, subtree: true });
+        row.click();
+      }),
+  );
+  console.log(`long chat, quarter CPU: typing ${JSON.stringify(typing)}, writing ${JSON.stringify(writing)}, opening ${opening} ms`);
+  expect(writing.median).toBeLessThan(60);
+  expect(opening).toBeLessThan(1500);
+});

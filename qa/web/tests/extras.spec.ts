@@ -328,3 +328,32 @@ test('EX-016 it can be installed as an app @phone', async ({ app }) => {
   await expect(p.getByRole('button', { name: 'Install', exact: true })).toHaveCount(0);
   expect(await p.evaluate(() => (window as any).asked)).toBe(true);
 });
+
+test('EX-017 a long chat: opens at its end, its first message is there, search finds it, and your place is kept', async ({ app }) => {
+  const p = app.page;
+  for (let i = 0; i < 22; i++) await app.ask(i === 1 ? `q1 ${bot('The rare okapi lives here.\n\n' + 'More words. '.repeat(120))}` : `q${i} ${bot('Words. '.repeat(150))}`);
+  await app.newChat();
+  await app.ask('other chat');
+  await app.openChat(/^q0/);
+  await expect(app.asks.last()).toContainText('q21');
+  await expect(app.asks.last()).toBeInViewport();
+  await expect(app.asks).toHaveCount(22);
+  await expect(app.asks.last()).toBeInViewport();
+  await p.locator('.pnx-turn').nth(5).scrollIntoViewIfNeeded();
+  await p.mouse.move(700, 400);
+  await p.mouse.wheel(0, -50);
+  await p.waitForTimeout(400);
+  const at = () => p.locator('.pnx-fade-edges').evaluate((e) => Math.round(e.scrollTop));
+  const was = await at();
+  await app.openChat('other chat');
+  await expect(app.asks).toHaveCount(1);
+  await app.openChat(/^q0/);
+  await expect(app.asks).toHaveCount(22);
+  await expect.poll(at).toBeGreaterThan(was - 400);
+  expect(await at()).toBeLessThan(was + 400);
+  await app.openChat('other chat');
+  await p.keyboard.press('Control+k');
+  await p.getByRole('searchbox', { name: /^Search chats/ }).fill('okapi');
+  await p.getByRole('option', { name: /q0/ }).click();
+  await expect(p.getByText('The rare okapi lives here.')).toBeInViewport();
+});

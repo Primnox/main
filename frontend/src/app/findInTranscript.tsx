@@ -211,11 +211,13 @@ export function FindBar({ scroller }: { scroller: RefObject<HTMLElement> }) {
   const run = useCallback((keepNear: boolean) => {
     const box = scroller.current;
     const found = box && query ? findRanges(box, query) : [];
+    // The first match turned up late (a long chat's older messages arrive after it opens).
+    const late = keepNear && !ranges.current.length && found.length > 0;
     ranges.current = found;
     setCount(found.length);
     const i = keepNear ? Math.min(indexRef.current, Math.max(0, found.length - 1)) : 0;
     setIndex(i);
-    show(i, !keepNear);
+    show(i, !keepNear || late);
   }, [query, scroller, show]);
 
   useEffect(() => {
