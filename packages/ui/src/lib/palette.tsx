@@ -22,7 +22,7 @@ export function usePalette() {
   return ctx;
 }
 
-type ViewTransitionDocument = Document & { startViewTransition?: (update: () => void) => unknown };
+type ViewTransitionDocument = Document & { startViewTransition?: (update: () => void) => { ready: Promise<void>; finished: Promise<void> } };
 
 /* A palette change cross-fades where the webview can (WebView2 can), so the
  * loaders, the aurora and every brand surface change colour together instead
@@ -30,8 +30,14 @@ type ViewTransitionDocument = Document & { startViewTransition?: (update: () => 
 function withCrossFade(update: () => void) {
   const doc = typeof document === 'undefined' ? null : (document as ViewTransitionDocument);
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (doc?.startViewTransition && !reduce) doc.startViewTransition(update);
-  else update();
+  if (doc?.startViewTransition && !reduce) {
+    // Called off by a resize, the change is still made: nothing to report.
+    const t = doc.startViewTransition(update);
+    t?.ready?.catch(() => undefined);
+    t?.finished?.catch(() => undefined);
+  } else {
+    update();
+  }
 }
 
 export function usePaletteState(initial: PaletteName = DEFAULT_PALETTE): PaletteContextValue {

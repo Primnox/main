@@ -11,7 +11,11 @@ import { prefersReducedMotion } from './motionPrefs';
  * motion, the change just happens. */
 const NAME = 'pnx-morph';
 
-type VT = { finished: Promise<void> };
+type VT = { ready: Promise<void>; finished: Promise<void> };
+
+/* A phone's keyboard or a turn of the screen calls the animation off, and the browser says
+ * so as a failure nobody caught. The change itself is made either way. */
+const calledOff = () => undefined;
 type Doc = Document & { startViewTransition?: (update: () => void) => VT };
 
 export function morph(from: HTMLElement | null, to: string, update: () => void): void {
@@ -30,7 +34,8 @@ export function morph(from: HTMLElement | null, to: string, update: () => void):
       flushSync(update);
       target()?.style.setProperty('view-transition-name', NAME);
     });
-    t.finished.finally(() => target()?.style.removeProperty('view-transition-name'));
+    t.ready.catch(calledOff);
+    t.finished.catch(calledOff).then(() => target()?.style.removeProperty('view-transition-name'));
   } catch {
     from.style.removeProperty('view-transition-name');
     update();
@@ -73,7 +78,9 @@ export function glide(update: () => void, kind: 'screen' | 'fold' = 'screen'): v
     if (--gliding === 0) delete root.dataset.pnxGlide;
   };
   try {
-    doc.startViewTransition(run).finished.then(end, end);
+    const t = doc.startViewTransition(run);
+    t.ready.catch(calledOff);
+    t.finished.then(end, end);
   } catch {
     end();
     run();

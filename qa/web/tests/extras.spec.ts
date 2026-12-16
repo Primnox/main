@@ -357,3 +357,20 @@ test('EX-017 a long chat: opens at its end, its first message is there, search f
   await p.getByRole('option', { name: /q0/ }).click();
   await expect(p.getByText('The rare okapi lives here.')).toBeInViewport();
 });
+
+test('EX-018 a screen change cut short by the keyboard or a turn of the phone is no error @phone', async ({ app }) => {
+  const p = app.page;
+  const bad: string[] = [];
+  p.on('pageerror', (e) => bad.push(e.message));
+  await app.ask('hi');
+  const size = p.viewportSize()!;
+  for (let i = 0; i < 5; i++) {
+    await p.keyboard.press('Control+Shift+o');
+    await p.setViewportSize({ width: size.width, height: size.height - (i % 2 ? 0 : 300) });
+    await p.waitForTimeout(250);
+    await p.keyboard.press('Control+,');
+    await p.setViewportSize(i % 2 ? size : { width: size.height, height: size.width });
+    await p.waitForTimeout(250);
+  }
+  expect(bad).toEqual([]);
+});
