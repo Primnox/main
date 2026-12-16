@@ -27,6 +27,7 @@ type Strip = {
   where(w: Where): void;
   flash(): void;
   sound(on: boolean): void;
+  bySoftware(): boolean;
   dispose(): void;
 };
 
@@ -57,12 +58,18 @@ let raf = 0;
 let where: Where = IS_WEB ? 'cloud' : null;
 let last = 0;
 let resting = 0;
-/* Frames that came late. A device that can't keep up draws fewer pixels, then every other
- * frame, and in the end gets the drop back rather than a slow app. */
+/* Frames that came late. A device that can't keep up draws fewer pixels, then fewer frames,
+ * then a still picture for a while: a busy minute is not a reason to lose the face for good,
+ * and the face is never a reason for a slow app. */
 let late = 0;
 let counted = 0;
 let quality = 0;
-let odd = false;
+let floor = 0;
+let nap = 0;
+const NAP_MS = 20_000;
+let drawn = 0;
+/** Milliseconds between drawings. Standing by beside a reply is slow enough to need half. */
+const every = () => [at?.mood === 'idle' || at?.mood === 'night' ? 33 : 0, 0, 33][quality] + (quality && at?.mood === 'idle' ? 40 : 0);
 
 export const faceState = () => state;
 export const onFace = (l: () => void) => {
@@ -87,20 +94,48 @@ function paint() {
   still();
 }
 
+let size = '';
 function fit() {
   if (!strip || !at || !canvas) return;
   const w = at.el.clientWidth;
   const h = at.el.clientHeight;
   if (!w || !h) return;
-  strip.resize(w, h, quality ? 1 : window.devicePixelRatio, at.zoom);
+  const dpr = quality ? 1 : Math.max(1.5, window.devicePixelRatio);
+  // Making its pictures again costs more than drawing in them: only for a new size.
+  const want = `${w} ${h} ${dpr} ${at.zoom}`;
+  if (want === size) return;
+  size = want;
+  strip.resize(w, h, dpr, at.zoom);
   still();
 }
 
-/** One picture instead of a film, for people who asked for less motion. */
+/** One picture instead of a film: for people who asked for less motion, or while it rests. */
 function still() {
-  if (!strip || !prefersReducedMotion()) return;
-  strip.settle();
-  strip.frame(0);
+  if (!strip || !at || !(prefersReducedMotion() || quality > 2)) return;
+  try {
+    strip.settle();
+    strip.frame(0);
+  } catch (e) {
+    broke(e);
+  }
+}
+
+function broke(e: unknown) {
+  // Never a face frozen mid-movement.
+  console.error('[primnox] the strip stopped drawing; using the drop', e);
+  drop('failed');
+}
+
+function slower() {
+  quality++;
+  fit();
+  if (quality <= 2) return;
+  still();
+  nap = window.setTimeout(() => {
+    quality = Math.max(1, floor);
+    fit();
+    run();
+  }, NAP_MS);
 }
 
 function tick(now: number) {
@@ -108,23 +143,21 @@ function tick(now: number) {
   if (!strip || !at) return;
   const gap = last ? now - last : 16;
   last = now;
-  odd = !odd;
-  try {
-    if (quality < 2 || odd) strip.frame(Math.min(0.05, (quality < 2 ? gap : gap * 2) / 1000));
-  } catch (e) {
-    // Never a face frozen mid-movement.
-    console.error('[primnox] the strip stopped drawing; using the drop', e);
-    return giveUp();
+  // A hair early counts, or a 60 Hz screen would miss every other turn.
+  if (now - drawn >= every() - 4) {
+    const dt = Math.min(0.1, drawn ? (now - drawn) / 1000 : 0.016);
+    drawn = now;
+    try {
+      strip.frame(dt);
+    } catch (e) {
+      return broke(e);
+    }
   }
   if (gap < 250) {
     counted++;
     if (gap > 40) late++;
     if (counted >= 90) {
-      if (late > 54) {
-        quality++;
-        if (quality > 2) return giveUp();
-        fit();
-      }
+      if (late > 45) slower();
       counted = late = 0;
     }
   }
@@ -132,12 +165,13 @@ function tick(now: number) {
 }
 
 function run() {
-  const go = !!strip && !!at && seen && !document.hidden && !prefersReducedMotion();
+  const go = !!strip && !!at && seen && quality < 3 && !document.hidden && !prefersReducedMotion();
   if (go && !raf) raf = requestAnimationFrame(tick);
   if (!go) {
     cancelAnimationFrame(raf);
     raf = 0;
     last = 0;
+    drawn = 0;
   }
 }
 
@@ -208,18 +242,20 @@ function fly(el: HTMLElement, from: DOMRect) {
 function drop(to: FaceState) {
   cancelAnimationFrame(raf);
   raf = 0;
+  window.clearTimeout(nap);
+  const old = strip;
   canvas?.remove();
-  try {
-    strip?.dispose();
-  } catch {
-    /* the context is already gone */
-  }
   strip = null;
   canvas = null;
   at = null;
+  size = '';
+  try {
+    old?.dispose();
+  } catch {
+    /* the context is already gone */
+  }
   say(to);
 }
-const giveUp = () => drop('failed');
 
 let losses = 0;
 async function load() {
@@ -227,17 +263,22 @@ async function load() {
   say('loading');
   try {
     const { makeStrip } = await import('./strip');
+    // Its first drawing holds the page up (200 ms without a graphics card), so it waits
+    // for the app to have finished opening.
+    await new Promise<void>((go) => (window.requestIdleCallback ? window.requestIdleCallback(() => go(), { timeout: 1500 }) : window.setTimeout(go, 300)));
     const c = document.createElement('canvas');
     c.className = 'pnx-strip-canvas';
     c.setAttribute('aria-hidden', 'true');
     c.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
+      if (canvas !== c) return; // let go of on purpose
       // The graphics driver restarted, or too many pages wanted it. Once more, then the drop.
       drop(++losses > 2 ? 'failed' : 'idle');
       window.setTimeout(settle, 500);
     });
     strip = makeStrip(c) as Strip;
     canvas = c;
+    quality = floor = strip.bySoftware() ? 2 : 0;
   } catch (e) {
     console.info('[primnox] the strip can’t be drawn here; using the drop', e);
     strip = null;

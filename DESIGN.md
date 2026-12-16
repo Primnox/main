@@ -323,3 +323,13 @@ figures nothing timed.
 - Things react, then come to rest: the drop leans towards the pointer, an icon makes one small move. Nothing
   overshoots, nothing loops unless work is being done, and reduced motion stills all of it.
 - What can be taken back happens at once with Undo (`app/undo.tsx`); what can't asks first.
+
+## Primnox's face (2026-12-16)
+
+The memory strip (`frontend/src/app/face/`) comes from the sketch on branch `labs`.
+
+- `strip.ts` draws, `moods.ts` moves, `faceMood.ts` decides, `engine.ts` runs it on the one canvas there is.
+- **Only facts.** A mood is shown because the thing is happening. The sketch's floating labels told
+  made-up stories about the person ("Found it: the deposit…") and stay out.
+- The words beside it always say the same thing: the strip itself is `aria-hidden`.
+- Reduced motion gets a still picture; no WebGL, or too many late frames, gets the drop.

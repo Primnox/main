@@ -2,6 +2,17 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Primnox has a face (2026-12-16)
+
+- **The strip:** a see-through Möbius strip woven from light, on Home and beside replies. It looks where
+  you point, leans in as you type, and its mood is what Primnox is really doing: thinking, writing,
+  searching the web, running code, waiting for you.
+- **Privacy at a glance:** a closed ring round it when the model runs on this device; a strand going out
+  while a cloud model works, through a gate when the Privacy Mirror is on. Dotted in incognito.
+- **Full screen:** every mood, sounds if you want them, and a **time machine** that travels back through
+  your chats. Press the strip beside a reply, or use Settings › Appearance › Primnox’s face.
+- The drop is still there: pick it in the same place. It also stands in on devices that can't draw the strip.
+
 ### More you can do in a chat (2026-12-16)
 
 - **Your own commands.** Type / and pick words you saved (Settings › General › Your commands).

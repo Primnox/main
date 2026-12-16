@@ -309,7 +309,7 @@ composer.addPass(intoPage);
 let camZ = 3.9, fit = 1, reach = 1.75;
 /** `zoom` above 1 fills more of the box: the small one beside a reply has no room to waste. */
 function resize(w, h, dpr, zoom = 1) {
-  const pr = Math.min(2, Math.max(1.5, dpr || 1));
+  const pr = Math.min(2, dpr || 1);
   renderer.setPixelRatio(pr);
   composer.setPixelRatio(pr);
   renderer.setSize(w, h, false);
@@ -675,8 +675,16 @@ function draw(dt) {
   composer.render();
 }
 
+/** No graphics card: the processor draws every pixel, and the rest of the app needs it too. */
+const bySoftware = () => {
+  const gl = renderer.getContext();
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ''));
+};
+
 return {
   resize,
+  bySoftware,
   colours,
   setMood,
   /** Straight to how a mood settles, with no movement: for people who asked for less of it. */
@@ -692,6 +700,6 @@ return {
   marks(ds) { S.marks = ds.map((d, i) => ({ d, v: ((i * 0.618) % 1) * 1.3 - 0.65 })); },
   flash() { flashPlane(); sfx('lock'); },
   sound(on) { soundOn = on; if (on) { try { ac().resume(); } catch { /* no sound device */ } } },
-  dispose() { composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); bloom.dispose(); renderer.dispose(); },
+  dispose() { composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); bloom.dispose(); renderer.dispose(); renderer.forceContextLoss(); },
 };
 }
