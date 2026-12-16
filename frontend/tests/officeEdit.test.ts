@@ -69,6 +69,23 @@ describe('a Word document', () => {
     await e.split(b.at!, words.length);
     expect(doc(e).find((x) => x.at === e.caret!.at)).toMatchObject({ type: 'bullet', text: '' });
   });
+  it('pastes several lines as several paragraphs, and one Undo takes them back', async () => {
+    const e = await open('plan.docx');
+    const start = strip(e.view);
+    const b = doc(e).find((x) => x.text === 'Water')!;
+    await e.paste(b.at!, 2, 4, 'x\ny y\nz');
+    expect(doc(e).map((x) => x.text).slice(3, 6)).toEqual(['Wax', 'y y', 'zr']);
+    expect(e.caret).toMatchObject({ offset: 1 });
+    await e.undo();
+    expect(strip(e.view)).toEqual(start);
+    await e.redo();
+    expect(doc(e)).toHaveLength(start.blocks.length + 2);
+    await e.undo();
+    await e.enter(b.at!, 1, 4);
+    expect(doc(e).map((x) => x.text).slice(3, 5)).toEqual(['W', 'r']);
+    await e.undo();
+    expect(e.canUndo).toBe(false);
+  });
   it('writes after a heading in ordinary words', async () => {
     const e = await open('notes.docx');
     const h = doc(e).find((x) => x.type === 'heading')!;
@@ -195,6 +212,12 @@ describe('a workbook', () => {
     expect(typedValue('true', 'General')).toMatchObject({ bool: true });
     for (const words of ['Room 12', '31 Feb 2026', '1,2', '12-B', '+91 98765 43210', 'May']) expect(typedValue(words, 'General')).toBeNull();
   });
+  it('keeps every cell of a column typed faster than it adds up', async () => {
+    const e = await open('list.xlsx');
+    await Promise.all([10, 20, 30].map((v, i) => e.setCells('List', [{ r: 2 + i, c: 2, text: String(v) }])));
+    expect([2, 3, 4].map((r) => at(e, 'List', r, 2).v)).toEqual([10, 20, 30]);
+    expect(at(e, 'List', 6, 4).v).toBe(10 * 2 + 20 * 6 + 30 * 4);
+  });
   it('takes words, formulas, dates and empty, in new cells and old', async () => {
     const e = await open('trip.xlsx');
     const n = grid(e, 'Costs').total[0] + 3;
@@ -269,6 +292,7 @@ describe('formulas', () => {
 
 describe('a CSV', () => {
   it('is written back with its own separator, quotes and letters', async () => {
+    // The empty line is part of the file.
     const text = 'Name;Cost\r\n"Rao; Anil";1.200\r\nZoë;5\r\n';
     const e = await OfficeEdit.open('csv', new TextEncoder().encode(text), 'costs.csv');
     await e.setCells('costs', [{ r: 3, c: 2, text: '6' }, { r: 4, c: 1, text: 'She said "hi"' }]);

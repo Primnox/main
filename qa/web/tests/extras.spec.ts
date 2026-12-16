@@ -821,3 +821,101 @@ test('EX-038 a dialog opened with the pointer arrives, one opened by shortcut is
   await p.keyboard.press('Control+k');
   expect(await quick).toBe(80);
 });
+
+test('EX-039 Word, Excel and PowerPoint files are changed by hand, saved as a version, and the model reads the change @core @phone', async ({ app }) => {
+  test.setTimeout(120_000);
+  const { page } = app;
+  const viewer = page.getByRole('dialog').first();
+  const phone = (page.viewportSize()?.width ?? 1280) < 700;
+  const pics = process.env.SHOTS;
+  const snap = async (n: string) => { if (pics) await page.screenshot({ path: `${pics}/${phone ? 'phone' : 'desk'}-${n}.png` }); };
+  await page.locator('input[type=file]').first().setInputFiles(['plan.docx', 'list.xlsx', 'plan.pptx'].map((f) => path.join(OFFICE, f)));
+  await expect(page.getByText('plan.pptx').first()).toBeVisible();
+  await app.ask('What do these say?');
+  if (phone) await page.getByRole('button', { name: 'Show sidebar' }).first().click();
+  await page.getByRole('button', { name: 'Library', exact: true }).first().click();
+  const edit = async (name: string) => {
+    await page.getByText(name, { exact: true }).first().click();
+    await viewer.getByRole('button', { name: /^Edit/ }).click();
+    await expect(viewer.getByRole('toolbar', { name: 'Editing' })).toBeVisible();
+  };
+  const save = async () => {
+    await viewer.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(viewer.getByText(/Saved\. The version before/)).toBeVisible();
+  };
+  const shut = async () => {
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  };
+
+  // Word: a word changed, a bullet added with Enter, one made bold, one taken back.
+  await edit('plan.docx');
+  const line = viewer.getByRole('textbox').filter({ hasText: /^Water$/ });
+  await line.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' bottles');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Torch');
+  await expect(viewer.getByRole('listitem').filter({ hasText: 'Torch' })).toBeVisible();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Backspace');
+  await expect(viewer.getByRole('listitem')).toHaveCount(4);
+  await page.keyboard.press('Shift+Home');
+  await viewer.getByRole('button', { name: /^Bold/ }).click();
+  await expect(viewer.getByRole('textbox').filter({ hasText: /^Torch$/ }).locator('span')).toHaveCSS('font-weight', '600');
+  await snap('word');
+  await save();
+  await expect(viewer.getByText('Water bottles')).toBeVisible();
+  await expect(viewer.getByRole('button', { name: /Versions \(2\)/ })).toBeVisible();
+  await shut();
+
+  // Excel: a price typed over, and its total follows while it is open.
+  await edit('list.xlsx');
+  const cell = (at: string) => viewer.locator(`[data-at="${at}"]`);
+  if (phone) {
+    await cell('1-1').click();
+    await viewer.getByRole('textbox', { name: 'What is in this cell' }).fill('2000');
+    await page.keyboard.press('Enter');
+  } else {
+    await cell('1-1').click();
+    await page.keyboard.type('2000');
+    await page.keyboard.press('Enter');
+    await expect(cell('2-1')).toBeVisible();
+  }
+  await expect(cell('5-3')).toHaveText('4342');
+  await cell('7-0').click();
+  await viewer.getByRole('textbox', { name: 'What is in this cell' }).fill('=SUM(D2:D4');
+  await page.keyboard.press('Enter');
+  await expect(viewer.getByText(/isn’t finished/)).toBeVisible();
+  await viewer.getByRole('textbox', { name: 'What is in this cell' }).fill('=SUM(D2:D4)');
+  await page.keyboard.press('Enter');
+  await expect(cell('7-0')).toHaveText('4342');
+  await snap('excel');
+  await save();
+  await shut();
+
+  // PowerPoint: a title changed and the other slide put first.
+  await edit('plan.pptx');
+  await viewer.getByRole('textbox', { name: 'Slide text' }).first().click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('Two days in Hampi');
+  await page.waitForTimeout(500);
+  await snap('slides');
+  await viewer.getByRole('button', { name: 'Move this slide later' }).click();
+  await expect(viewer.getByText('2 of 2')).toBeVisible();
+  // Closed without Save: what was typed is kept.
+  await viewer.getByRole('button', { name: 'Close' }).or(viewer.getByRole('button', { name: 'Save', exact: true })).first().click();
+  if (!phone) await shut();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByText('plan.pptx', { exact: true }).first().click();
+  await expect(viewer.getByRole('button', { name: /Slide 2: Two days in Hampi/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // The model is given the files as they are now.
+  if (phone) await page.getByRole('button', { name: 'Show sidebar' }).first().click();
+  await app.openChat('What do these say?');
+  await expect(app.asks).toHaveCount(1);
+  await app.ask('and now?');
+  const said = JSON.stringify((await app.who.state()).completions.at(-1)!.messages);
+  for (const w of ['Water bottles', 'Torch', '4342', 'Two days in Hampi']) expect(said).toContain(w);
+});

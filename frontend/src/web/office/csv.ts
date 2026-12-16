@@ -11,7 +11,7 @@ export class Csv {
   constructor(public rows: string[][], readonly by: string, readonly nl: string, readonly bom: boolean) {}
 
   sheet(name: string): Sheet {
-    const cols = Math.min(COLS, Math.max(8, this.rows.reduce((n, r) => Math.max(n, r.length), 0) + 2));
+    const cols = Math.min(COLS, Math.max(16, this.rows.reduce((n, r) => Math.max(n, r.length), 0) + 2));
     const room = Math.min(ROWS, this.rows.length + 20);
     const [header = [], ...rows] = Array.from({ length: room }, (_, r) => Array.from({ length: cols }, (_, c) => this.rows[r]?.[c] ?? ''));
     return { name: name.replace(/\.[^.]+$/, ''), header, rows, total_rows: Math.max(0, this.rows.length - 1), truncated: this.rows.length > ROWS };
@@ -46,7 +46,7 @@ export function csvOpen(bytes: Uint8Array, name: string): Csv {
   if (text.length > MAX_CHARS) throw new Unreadable('This file is too large to edit here. Download it and change it in Excel.');
   const first = text.slice(0, 4000).split('\n')[0]!;
   const by = /\.tsv$/i.test(name) ? '\t' : [',', ';', '\t', '|'].reduce((a, b) => (first.split(b).length > first.split(a).length ? b : a));
-  return new Csv(csvRows(text, by), by, text.includes('\r\n') ? '\r\n' : '\n', bom);
+  return new Csv(csvRows(text, by, true), by, text.includes('\r\n') ? '\r\n' : '\n', bom);
 }
 
 export function csvSave({ rows, by, nl, bom }: Csv): Uint8Array {

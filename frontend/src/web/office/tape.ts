@@ -2,7 +2,7 @@
 import type { Live } from './zip';
 
 type Moved = { el: Element; parent: Node; ref: Node | null; added: boolean };
-type Step = { kids: { el: Element; before: ChildNode[]; after: ChildNode[] }[]; tree: Moved[]; swap?: { undo: () => void; redo: () => void }; key?: string; at: number };
+type Step = { kids: { el: Element; before: ChildNode[]; after: ChildNode[] }[]; tree: Moved[]; swap?: { undo: () => void; redo: () => void }; parts?: Step[]; key?: string; at: number };
 
 export class Tape {
   private steps: Step[] = [];
@@ -37,6 +37,18 @@ export class Tape {
       throw e;
     }
     done(true);
+  }
+  /** Several changes that are one to the person who made them. */
+  async group<T>(go: () => Promise<T>): Promise<T> {
+    const from = this.steps.length;
+    // A step of its own, so typing just before isn't drawn into this.
+    if (from) this.steps[from - 1]!.key = undefined;
+    try {
+      return await go();
+    } finally {
+      const parts = this.steps.splice(from);
+      if (parts.length) this.steps.push(parts.length === 1 ? parts[0]! : { kids: [], tree: [], parts, at: 0 });
+    }
   }
   /** A change to something that isn't XML. */
   swap(how: { undo: () => void; redo: () => void }) {
@@ -91,6 +103,7 @@ export class Tape {
   }
 
   private play(s: Step, back: boolean): Element[] {
+    if (s.parts) return (back ? [...s.parts].reverse() : s.parts).flatMap((p) => this.play(p, back));
     const put = (t: Moved, on: boolean) => (on ? void t.parent.insertBefore(t.el, t.ref) : t.el.remove());
     if (back) {
       for (const t of [...s.tree].reverse()) put(t, !t.added);

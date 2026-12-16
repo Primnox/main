@@ -185,6 +185,9 @@ export const OFFLINE_GRACE_MS = 2000;
 const stepShown = (c: { name: string; status: string }) =>
   !COMPUTER_TOOLS.has(c.name) && !(SHOWN_ELSEWHERE.has(c.name) && c.status !== 'error');
 
+/** Attached by you, not made by the reply. On the web every file in a message is. */
+const wasSent = (a: { sent?: boolean }) => IS_WEB || !!a.sent;
+
 const useStyles = makeStyles({
   frame: { position: 'relative', flex: 1, display: 'flex', minHeight: 0, minWidth: 0 },
   /* Below a laptop's width the context panel floats over the transcript
@@ -1869,8 +1872,8 @@ export function ChatView({
               </div>
               )}
 
-              {IS_WEB && t.assets.length > 0 && (
-                <SentFiles files={t.assets} onOpen={(id, name) => setPreview({ id, name })} />
+              {t.assets.some(wasSent) && (
+                <SentFiles files={t.assets.filter(wasSent)} onOpen={(id, name) => setPreview({ id, name })} />
               )}
 
               {/* Queued turns get the row too: a follow-up sent while a reply
@@ -1942,9 +1945,9 @@ export function ChatView({
                       </Caption1>
                     </div>
                   ))}
-                  {/* On the web a message's files are the ones you sent, so they sit with it above. */}
+                  {/* The files you sent sit with your message, above. */}
                   <AssetChips
-                    assets={IS_WEB ? [] : t.assets}
+                    assets={t.assets.filter((a) => !wasSent(a))}
                     onOpen={(id, name) => {
                       filesShown.current.add(id);
                       setArtifactId(null);
@@ -2012,7 +2015,7 @@ export function ChatView({
                       !t.toolCalls.length &&
                       !t.computer.length &&
                       !t.executions.length &&
-                      !t.assets.length &&
+                      t.assets.every(wasSent) &&
                       !t.workspaces.length &&
                       !(t.artifacts ?? []).length &&
                       !t.permissions.length &&

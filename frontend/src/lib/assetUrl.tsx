@@ -5,7 +5,7 @@
  * backend lives inside the page (web/backend.ts): fetch reaches it, but an
  * <img src> or a link can't. There the file is fetched once and shown from a
  * blob: URL, which also keeps the decrypted bytes inside this tab. */
-import { useEffect, useState, type ImgHTMLAttributes, type MouseEvent } from 'react';
+import { createContext, useContext, useEffect, useState, type ImgHTMLAttributes, type MouseEvent } from 'react';
 import { API, api } from './crs';
 import { IS_WEB } from './platform';
 
@@ -72,11 +72,29 @@ export function assetLinkProps(id: string, name: string): { href: string; downlo
    again: one address per picture, let go when another file is opened. */
 const taken = { id: '', urls: new Map<number, Promise<string | undefined>>() };
 
+/** The pictures of a file open for editing come from the copy being edited (web/office/edit.ts). */
+export const PicturesIn = createContext<{ picture: (ref: number) => Promise<string | undefined>; version: number } | null>(null);
+
+/** Changed by hand on the web, a file keeps its id: its pictures are read again. */
+export function forgetPictures(): void {
+  taken.id = '';
+}
+
 /** A picture inside a deck or a document, by the number its preview gave it. */
 export function useInnerPicture(id: string, ref: number | undefined): string | undefined {
   const [url, setUrl] = useState<string>();
+  const open = useContext(PicturesIn);
+  const version = open?.version;
   useEffect(() => {
-    if (!IS_WEB || ref === undefined) return undefined;
+    if (!open || ref === undefined) return undefined;
+    let live = true;
+    void open.picture(ref).then((u) => live && setUrl(u));
+    return () => {
+      live = false;
+    };
+  }, [open, version, ref]);
+  useEffect(() => {
+    if (!IS_WEB || open || ref === undefined) return undefined;
     let live = true;
     if (taken.id !== id) {
       for (const u of taken.urls.values()) void u.then((x) => x && URL.revokeObjectURL(x));
@@ -89,9 +107,9 @@ export function useInnerPicture(id: string, ref: number | undefined): string | u
     return () => {
       live = false;
     };
-  }, [id, ref]);
+  }, [id, ref, open]);
   if (ref === undefined) return undefined;
-  return IS_WEB ? url : `${API}/assets/${id}/slide-image/${ref}`;
+  return IS_WEB || open ? url : `${API}/assets/${id}/slide-image/${ref}`;
 }
 
 /** An <img> of one. Kinds a browser can't draw (EMF, TIFF) leave their words, not a broken picture. */

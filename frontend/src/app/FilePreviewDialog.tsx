@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   Body1,
   Button,
@@ -24,17 +24,22 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { Dialog } from './Dialog';
-import { ArtifactFrame, GooSpinner, PnxChevronLeft, PnxChevronRight, PnxDismiss, PnxDownload, PnxHistory } from '@primnox/ui';
+import { ArtifactFrame, GooSpinner, PnxChevronLeft, PnxChevronRight, PnxDismiss, PnxDownload, PnxEdit, PnxHistory } from '@primnox/ui';
 import { api, type AssetVersions } from '../lib/crs';
-import { assetLinkProps, useAssetUrl } from '../lib/assetUrl';
+import { assetLinkProps, forgetPictures, useAssetUrl } from '../lib/assetUrl';
 import { MarkdownMessage } from './MarkdownMessage';
 import { ResizeHandle, usePaneWidth } from './ResizeHandle';
 import { useWindowWidth } from './useWidth';
 import { CodeBlock } from './CodeBlock';
 import { DocViewer } from './viewer/DocViewer';
+import type { Keeper } from './viewer/EditFile';
 import { PdfViewer } from './viewer/PdfViewer';
 import { SheetViewer, type Sheet } from './viewer/SheetViewer';
 import { SlideViewer, type ViewerKeys } from './viewer/SlideViewer';
+
+/* The editor and its formulas are only fetched when a file is edited. */
+const EditFile = lazy(() => import('./viewer/EditFile').then((m) => ({ default: m.EditFile })));
+const EDITABLE = /\.(docx|docm|dotx|xlsx|xlsm|xltx|pptx|pptm|potx|ppsx|csv|tsv)$/i;
 
 export interface PreviewTarget {
   id: string;
@@ -103,6 +108,9 @@ const useStyles = makeStyles({
   center: { display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', gap: tokens.spacingHorizontalS },
 });
 
+/** A version's note in its history, in words. */
+const said = (note: string) => note.replace(/^reverted to v(\d+)$/, 'Version $1 put back').replace(/^created$/, 'First version').replace(/^regenerated$/, 'Made again');
+
 /** What a page opened from a file starts as: shown, with its code one press away. */
 type PageView = 'page' | 'code';
 
@@ -134,7 +142,7 @@ export function arrowNavigates(e: { key: string; altKey: boolean; ctrlKey: boole
 
 export function FilePreviewDialog({
   target,
-  onClose,
+  onClose: shutIt,
   siblings,
   onNavigate,
   docked = false,
@@ -156,9 +164,25 @@ export function FilePreviewDialog({
   const ring = siblings && onNavigate ? siblings.filter((f, i) => siblings.findIndex((g) => g.id === f.id) === i) : [];
   const at = target ? ring.findIndex((f) => f.id === target.id) : -1;
   const canMove = at >= 0 && ring.length > 1;
+  /* A file's card in an old message stands for the file, so its newest version opens.
+     `turn` goes up when it is saved here: on the web a file keeps its id. */
+  const [shown, setShown] = useState<{ of: string; id: string; turn: number } | null>(null);
+  const id = target ? (shown?.of === target.id ? shown.id : target.id) : '';
+  const [editing, setEditing] = useState(false);
+  const keeper = useRef<Keeper>(null);
+  /** Leaving keeps what was typed: each save is a version, so nothing is lost by it. */
+  const leave = (go: () => void) => {
+    if (!editing || !keeper.current) return go();
+    void keeper.current.keep().then((ok) => {
+      if (!ok) return;
+      setEditing(false);
+      go();
+    });
+  };
+  const onClose = () => leave(shutIt);
   const move = (step: -1 | 1) => {
     const next = ring[at + step];
-    if (canMove && next) onNavigate!(next);
+    if (canMove && next) leave(() => onNavigate!(next));
   };
   const [preview, setPreview] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
@@ -166,7 +190,7 @@ export function FilePreviewDialog({
   /* In a deck the arrows turn its slides; the buttons by the name still change file. */
   const deckKeys = useRef<ViewerKeys>(null);
   const turnsSlide = (e: React.KeyboardEvent) => {
-    if (preview?.kind !== 'slides' || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return false;
+    if (editing || preview?.kind !== 'slides' || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return false;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || (e.target as HTMLElement).closest('[role="menu"]')) return false;
     return !!deckKeys.current?.key(e.key);
   };
@@ -185,15 +209,17 @@ export function FilePreviewDialog({
     setZoomable(false);
     setVersions(null);
     setVersionNote(null);
-    api
-      .preview(target.id)
-      .then((p) => live && setPreview(p))
-      .catch((e: Error) => live && setError(e.message));
-    // Empty for anything never regenerated, which is most files.
-    api
-      .assetVersions(target.id)
-      .then((v) => live && setVersions(v))
-      .catch(() => live && setVersions(null));
+    setEditing(false);
+    void (async () => {
+      // Empty for anything never changed, which is most files.
+      const v = await api.assetVersions(target.id).catch(() => null);
+      if (!live) return;
+      setVersions(v);
+      const now = v?.head || target.id;
+      setShown({ of: target.id, id: now, turn: 0 });
+      const p = await api.preview(now);
+      if (live) setPreview(p);
+    })().catch((e: Error) => live && setError(e.message));
     return () => {
       live = false;
     };
@@ -231,13 +257,45 @@ export function FilePreviewDialog({
     return () => document.removeEventListener('keydown', lost);
   }, [docked, !target]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** Read the file again: it was saved here, or an older version was put back. */
+  const reload = async (now: string, note: string) => {
+    forgetPictures();
+    setPreview(null);
+    setError(null);
+    setShown((was) => ({ of: target!.id, id: now, turn: (was?.turn ?? 0) + 1 }));
+    setVersionNote(note);
+    try {
+      setVersions(await api.assetVersions(now).catch(() => null));
+      setPreview(await api.preview(now));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'This file couldn’t be read again.');
+    }
+  };
+
   // Before the early return: a hook runs on every render.
-  const shownSrc = useAssetUrl(target?.id, true);
+  const shownSrc = useAssetUrl(target ? id : undefined, true);
   if (!target) return null;
   const inlineSrc = shownSrc ?? '';
 
+  const key = `${id}-${shown?.turn ?? 0}`;
+  const canEdit = EDITABLE.test(target.name) && ['sheets', 'document', 'slides'].includes(preview?.kind);
   let content: React.ReactNode;
-  if (error) {
+  if (editing) {
+    content = (
+      <Suspense fallback={<div className={styles.center}><GooSpinner size="tiny" /></div>}>
+        <EditFile
+          key={key}
+          id={id}
+          name={target.name}
+          keeper={keeper}
+          onDone={(saved) => {
+            setEditing(false);
+            if (saved) void reload(saved, 'Saved. The version before is in Versions.');
+          }}
+        />
+      </Suspense>
+    );
+  } else if (error) {
     content = (
       <MessageBar intent="error" layout="multiline">
         <MessageBarBody>{error}</MessageBarBody>
@@ -335,15 +393,15 @@ export function FilePreviewDialog({
       </pre>
     );
   } else if (preview.kind === 'sheets' && preview.sheets?.length) {
-    content = <SheetViewer key={target.id} sheets={preview.sheets as Sheet[]} />;
+    content = <SheetViewer key={key} sheets={preview.sheets as Sheet[]} />;
   } else if (preview.kind === 'document') {
-    content = <DocViewer key={target.id} blocks={preview.blocks} assetId={target.id} cut={preview.cut} />;
+    content = <DocViewer key={key} blocks={preview.blocks} assetId={id} cut={preview.cut} />;
   } else if (preview.kind === 'slides') {
     content =
       preview.slides.length === 0 ? (
         <Body1 className={styles.note}>This deck has no slides.</Body1>
       ) : (
-        <SlideViewer key={target.id} deck={preview} assetId={target.id} name={target.name} keys={deckKeys} />
+        <SlideViewer key={key} deck={preview} assetId={id} name={target.name} keys={deckKeys} />
       );
   } else {
     content = (
@@ -393,14 +451,15 @@ export function FilePreviewDialog({
           <Subtitle2 key={target.id} className={mergeClasses('pnx-pop', styles.dockTitle)} title={target.name}>
             {target.name}
           </Subtitle2>
-          <Button
+          {canEdit && !editing && <Button appearance="subtle" size="small" icon={<PnxEdit />} onClick={() => setEditing(true)}>Edit</Button>}
+          {!editing && <Button
             appearance="subtle"
             size="small"
             icon={<PnxDownload />}
             as="a"
-            {...assetLinkProps(target.id, target.name)}
+            {...assetLinkProps(id, target.name)}
             aria-label={`Download ${target.name}`}
-          />
+          />}
           <Button appearance="subtle" size="small" icon={<PnxDismiss />} aria-label="Close" onClick={onClose} />
         </div>
         <div className={styles.dockBody}>{content}</div>
@@ -462,7 +521,8 @@ export function FilePreviewDialog({
               <div className={styles.phoneTitle}>
                 <span key={target.id} className="pnx-pop">{target.name}</span>
                 {steps}
-                <Button appearance="subtle" icon={<PnxDownload />} as="a" {...assetLinkProps(target.id, target.name)} aria-label={`Download ${target.name}`} />
+                {canEdit && !editing && <Button appearance="subtle" icon={<PnxEdit />} aria-label={`Edit ${target.name}`} onClick={() => setEditing(true)} />}
+                {!editing && <Button appearance="subtle" icon={<PnxDownload />} as="a" {...assetLinkProps(id, target.name)} aria-label={`Download ${target.name}`} />}
                 <Button appearance="subtle" icon={<PnxDismiss />} aria-label="Close" onClick={onClose} />
               </div>
             ) : (
@@ -470,7 +530,7 @@ export function FilePreviewDialog({
             )}
           </DialogTitle>
           <DialogContent className={styles.content}>{content}</DialogContent>
-          {(!phone || versionNote || (versions && versions.versions.length > 1)) && <DialogActions>
+          {!editing && (!phone || versionNote || (versions && versions.versions.length > 1)) && <DialogActions>
             {versionNote && <Caption1>{versionNote}</Caption1>}
             {versions && versions.versions.length > 1 && (
               <Menu>
@@ -485,30 +545,28 @@ export function FilePreviewDialog({
                         /* Restore is only offered when the old bytes are kept;
                            under "history" retention the record survives but
                            the file may not. */
-                        disabled={versions.retention !== 'keep' || v.asset_id === versions.head}
+                        disabled={versions.retention !== 'keep' || v === versions.versions[versions.versions.length - 1]}
                         onClick={async () => {
                           try {
-                            await api.revertAsset(target.id, v.version);
-                            setVersionNote(`Restored v${v.version} as a new version.`);
-                            setVersions(await api.assetVersions(target.id));
-                            setPreview(null);
-                            setPreview(await api.preview(target.id));
+                            const back = await api.revertAsset(id, v.version);
+                            await reload(back?.asset_id ?? id, `Version ${v.version} is back, as a new version.`);
                           } catch (e) {
                             setVersionNote(e instanceof Error ? e.message : 'Could not restore that version.');
                           }
                         }}
                       >
-                        v{v.version}
-                        {v.summary ? ` · ${v.summary}` : ''}
-                        {v.asset_id === versions.head ? ' (current)' : ''}
+                        Version {v.version}
+                        {v.summary ? ` · ${said(v.summary)}` : ''}
+                        {v === versions.versions[versions.versions.length - 1] ? ' (now)' : ''}
                       </MenuItem>
                     ))}
                   </MenuList>
                 </MenuPopover>
               </Menu>
             )}
+            {!phone && canEdit && <Button icon={<PnxEdit />} onClick={() => { setVersionNote(null); setEditing(true); }}>Edit</Button>}
             {!phone && (
-              <Button appearance="primary" icon={<PnxDownload />} as="a" {...assetLinkProps(target.id, target.name)}>
+              <Button appearance="primary" icon={<PnxDownload />} as="a" {...assetLinkProps(id, target.name)}>
                 Download
               </Button>
             )}

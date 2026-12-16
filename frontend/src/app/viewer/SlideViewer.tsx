@@ -1,10 +1,11 @@
-import { memo, useEffect, useId, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react';
+import { memo, useContext, useEffect, useId, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { Button, Caption1, ToggleButton, Tooltip, makeStyles, mergeClasses, tokens, useFluent } from '@fluentui/react-components';
-import { PnxChevronLeft, PnxChevronRight, PnxDismiss, PnxSlides, PnxTextLines } from '@primnox/ui';
+import { PnxArrowLeft, PnxArrowRight, PnxChevronLeft, PnxChevronRight, PnxDelete, PnxDismiss, PnxSlides, PnxTextLines } from '@primnox/ui';
 import { InnerPicture, useInnerPicture } from '../../lib/assetUrl';
 import { useElementWidth } from '../useWidth';
 import { ChartView, type ChartData } from './ChartView';
+import { EditText, Editing } from './EditText';
 import { CutShape, cut, roomIn } from './shapes';
 
 export type Run = { t: string; size?: number; b?: boolean; i?: boolean; u?: boolean; color?: string; font?: string };
@@ -84,13 +85,18 @@ const useStyles = makeStyles({
 });
 
 /** Type is set in points on a slide so many points wide; here both follow the width it is drawn at. */
-const Words = memo(function Words({ paras, wide, ink, scale = 1 }: { paras: Para[]; wide: number; ink: string; scale?: number }) {
+const Words = memo(function Words({ paras, wide, ink, scale = 1, edit = false }: { paras: Para[]; wide: number; ink: string; scale?: number; edit?: boolean }) {
   const s = useStyles();
   const pt = (v: number) => `${((v * scale) / wide) * 100}cqw`;
+  const lookOf = (r: Run): CSSProperties => ({
+    fontSize: r.size ? pt(r.size) : undefined, fontWeight: r.b ? 700 : /semibold/i.test(r.font ?? '') ? 600 : 400, fontStyle: r.i ? 'italic' : undefined,
+    textDecoration: r.u ? 'underline' : undefined, color: r.color ?? ink, whiteSpace: 'pre-wrap',
+    fontFamily: r.font ? `"${r.font.replace(/ (?:semibold|light)$/i, '')}", "Segoe UI", system-ui, sans-serif` : '"Segoe UI", system-ui, sans-serif',
+  });
   return (
     <>
       {paras.map((p, i) => {
-        const size = p.runs.find((r) => r.size)?.size ?? 18;
+        const size = p.runs.find((r) => r.size)?.size ?? p.size ?? 18;
         // The file's own indents; a bullet with none still needs room beside its words.
         const hang = p.bullet ? Math.max(size * 0.9, -(p.indent ?? 0)) : 0;
         const left = Math.max(p.left ?? (p.level ?? 0) * 24, hang);
@@ -105,19 +111,15 @@ const Words = memo(function Words({ paras, wide, ink, scale = 1 }: { paras: Para
           textIndent: hang ? pt(-hang) : p.indent ? pt(p.indent) : undefined,
         };
         return (
-          <p key={i} className={s.words} style={look}>
+          <p key={p.at ?? i} className={s.words} style={look} onMouseDown={edit ? (e) => { if (e.target === e.currentTarget) { e.preventDefault(); e.currentTarget.querySelector<HTMLElement>('[data-edit]')?.focus(); } } : undefined}>
             {p.bullet && <span aria-hidden="true" style={{ display: 'inline-block', width: pt(hang), textIndent: 0, color: p.runs[0]?.color ?? ink }}>{p.bullet}</span>}
-            {p.runs.map((r, k) =>
+            {edit && p.at ? <EditText at={p.at} runs={p.runs} look={lookOf} inline label="Slide text" /> : p.runs.map((r, k) =>
               r.t === '\n' ? (
                 <br key={k} />
               ) : (
                 <span
                   key={k}
-                  style={{
-                    fontSize: r.size ? pt(r.size) : undefined, fontWeight: r.b ? 700 : /semibold/i.test(r.font ?? '') ? 600 : 400, fontStyle: r.i ? 'italic' : undefined,
-                    textDecoration: r.u ? 'underline' : undefined, color: r.color ?? ink, whiteSpace: 'pre-wrap',
-                    fontFamily: r.font ? `"${r.font.replace(/ (?:semibold|light)$/i, '')}", "Segoe UI", system-ui, sans-serif` : '"Segoe UI", system-ui, sans-serif',
-                  }}
+                  style={lookOf(r)}
                 >
                   {r.t}
                 </span>
@@ -140,6 +142,7 @@ function Behind({ assetId, pic, round }: { assetId: string; pic: number; round?:
 export const SlidePicture = memo(function SlidePicture({ slide, aspect, wide, assetId, quiet = false }: { slide: Slide; aspect: number; wide: number; assetId: string; quiet?: boolean }) {
   const s = useStyles();
   const ink = slide.ink ?? '#000';
+  const edit = !!useContext(Editing) && !quiet;
   const headId = useId();
   return (
     <div className={s.slide} style={{ aspectRatio: String(aspect), background: slide.bg ?? '#fff' }} aria-hidden={quiet || undefined}>
@@ -215,7 +218,7 @@ export const SlidePicture = memo(function SlidePicture({ slide, aspect, wide, as
                     <tr key={k} style={{ height: `${((r.h * wide) / aspect / wide) * 100}cqw` }}>
                       {r.cells.map((c, n) => c.under ? null : (
                         <td key={n} colSpan={c.across} rowSpan={c.down} style={{ background: c.fill, padding: `${pt(4)} ${pt(8)}`, verticalAlign: 'middle' }}>
-                          <Words paras={c.paras} wide={wide} ink={ink} />
+                          <Words paras={c.paras} wide={wide} ink={ink} edit={edit} />
                         </td>
                       ))}
                     </tr>
@@ -225,6 +228,8 @@ export const SlidePicture = memo(function SlidePicture({ slide, aspect, wide, as
             </div>
           );
         if (sh.type === 'text' && (sh.paras || sh.text)) {
+          // An empty box shows where it is only where it can be typed in.
+          const empty = edit && !sh.text;
           const room = roomIn(sh.cut, bw, bh, sh.adj);
           const [l, t, r, b] = (sh.inset ?? [7.2, 3.6, 7.2, 3.6]).map((v, k) => v + room[k]! * (k % 2 ? bh : bw));
           return (
@@ -234,14 +239,14 @@ export const SlidePicture = memo(function SlidePicture({ slide, aspect, wide, as
               role={sh.title && !quiet ? 'heading' : undefined}
               aria-level={sh.title && !quiet ? 2 : undefined}
               style={{
-                ...skin, padding: `${pt(t!)} ${pt(r!)} ${pt(b!)} ${pt(l!)}`, justifyContent: sh.anchor === 'ctr' ? 'center' : sh.anchor === 'b' ? 'flex-end' : 'flex-start',
+                ...skin, outline: empty ? '1px dashed rgba(128,128,128,.6)' : undefined, padding: `${pt(t!)} ${pt(r!)} ${pt(b!)} ${pt(l!)}`, justifyContent: sh.anchor === 'ctr' ? 'center' : sh.anchor === 'b' ? 'flex-end' : 'flex-start',
                 whiteSpace: sh.nowrap ? 'nowrap' : undefined,
                 // Words on their side: read down the page, or up it.
                 ...(sh.vert ? { writingMode: 'vertical-rl' as const, transform: `${sh.vert === 'up' ? 'rotate(180deg)' : ''} ${at.transform ?? ''}`.trim() || undefined } : {}),
               }}
             >
               {under}
-              <Words paras={sh.paras ?? sh.text!.split('\n').map((t) => ({ runs: [{ t }] }))} wide={wide} ink={ink} scale={sh.scale} />
+              <Words paras={sh.paras ?? sh.text!.split('\n').map((t) => ({ runs: [{ t }] }))} wide={wide} ink={ink} scale={sh.scale} edit={edit} />
             </div>
           );
         }
@@ -276,8 +281,9 @@ function Thumb({ slide, on, narrow, onPick, ...rest }: { slide: Slide; on: boole
 export type ViewerKeys = { key: (key: string) => boolean };
 
 /** A deck as it looks: the slide, the others beside it, its notes, and the whole screen to present it. */
-export function SlideViewer({ deck, assetId, name, keys }: { deck: DeckPreview; assetId: string; name: string; keys?: Ref<ViewerKeys> }) {
+export function SlideViewer({ deck, assetId, name, keys, onRefused }: { deck: DeckPreview; assetId: string; name: string; keys?: Ref<ViewerKeys>; /** Runs a change and says why when it can't be made. */ onRefused?: (go: () => Promise<unknown>) => void }) {
   const s = useStyles();
+  const edit = useContext(Editing);
   const { targetDocument } = useFluent();
   const root = useRef<HTMLDivElement>(null);
   const show = useRef<HTMLDivElement>(null);
@@ -299,7 +305,7 @@ export function SlideViewer({ deck, assetId, name, keys }: { deck: DeckPreview; 
     const from = swipe.current;
     swipe.current = null;
     const to = e.changedTouches[0];
-    if (!from || !to || e.touches.length) return false;
+    if (!from || !to || e.touches.length || (e.target as HTMLElement).closest('[data-edit]')) return false;
     const [dx, dy] = [to.clientX - from[0], to.clientY - from[1]];
     if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return false;
     go(at + (dx < 0 ? 1 : -1));
@@ -358,7 +364,7 @@ export function SlideViewer({ deck, assetId, name, keys }: { deck: DeckPreview; 
       <div className={mergeClasses(s.main, narrow && s.mainNarrow)}>
         {slides.length > 1 && (
           <div className={mergeClasses(s.strip, narrow && s.stripNarrow)} role="group" aria-label="All slides">
-            {slides.map((one, i) => <Thumb key={one.index} slide={one} on={i === at} narrow={narrow} onPick={() => go(i)} {...picture} />)}
+            {slides.map((one, i) => <Thumb key={one.at ?? one.index} slide={one} on={i === at} narrow={narrow} onPick={() => go(i)} {...picture} />)}
           </div>
         )}
         <div
@@ -366,7 +372,7 @@ export function SlideViewer({ deck, assetId, name, keys }: { deck: DeckPreview; 
           onTouchStart={(e) => { swipe.current = e.touches.length === 1 ? [e.touches[0]!.clientX, e.touches[0]!.clientY] : null; }}
           onTouchEnd={turned}
         >
-          <div key={at} className={mergeClasses('pnx-reply-in', s.paper)} style={{ width: `min(100cqw, ${(aspect * 100).toFixed(2)}cqh)` }}>
+          <div key={slide.at ?? at} className={mergeClasses('pnx-reply-in', s.paper)} style={{ width: `min(100cqw, ${(aspect * 100).toFixed(2)}cqh)` }}>
             <SlidePicture slide={slide} {...picture} />
           </div>
         </div>
@@ -375,10 +381,17 @@ export function SlideViewer({ deck, assetId, name, keys }: { deck: DeckPreview; 
       <div className={s.bar}>
         {steps}
         <span className={s.grow} />
+        {edit && slide.at && onRefused && (
+          <>
+            <Tooltip content="Move this slide earlier" relationship="label"><Button appearance="subtle" size="small" icon={<PnxArrowLeft />} disabledFocusable={at === 0} onClick={() => onRefused(async () => { await edit.slide(slide.at!, -1); go(at - 1); })} /></Tooltip>
+            <Tooltip content="Move this slide later" relationship="label"><Button appearance="subtle" size="small" icon={<PnxArrowRight />} disabledFocusable={at >= last} onClick={() => onRefused(async () => { await edit.slide(slide.at!, 1); go(at + 1); })} /></Tooltip>
+            <Tooltip content="Delete this slide" relationship="label"><Button appearance="subtle" size="small" icon={<PnxDelete />} disabledFocusable={!last} onClick={() => onRefused(async () => { await edit.slide(slide.at!, 0); setAt((n) => Math.max(0, Math.min(last - 1, n))); })} /></Tooltip>
+          </>
+        )}
         {slides.some((x) => x.notes) && (
           <ToggleButton appearance="subtle" size="small" icon={<PnxTextLines />} checked={notes} onClick={() => setNotes((n) => !n)}>Notes</ToggleButton>
         )}
-        <Button appearance="subtle" size="small" icon={<PnxSlides />} onClick={() => { setMoved(true); setPresenting(true); }}>Present</Button>
+        {!edit && <Button appearance="subtle" size="small" icon={<PnxSlides />} onClick={() => { setMoved(true); setPresenting(true); }}>Present</Button>}
       </div>
       {presenting && createPortal(
         <div

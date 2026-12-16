@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Caption1, Tab, TabList, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { ChartView, type ChartData } from './ChartView';
+import { Editing } from './EditText';
 import { FindBox, findKey } from './FindBox';
 
 /** `t` what is shown, `v` the number behind it, `f` the formula behind that. */
@@ -22,6 +23,11 @@ const useStyles = makeStyles({
   },
   where: { color: tokens.colorNeutralForeground3, minWidth: '34px', flex: 'none', fontVariantNumeric: 'tabular-nums' },
   said: { userSelect: 'text' },
+  // What is typed is the whole width of its cell, in the cell's own type.
+  type: { position: 'absolute', inset: 0, width: '100%', height: '100%', boxSizing: 'border-box', padding: '0 5px', border: 'none', outline: '2px solid #5b64c9', outlineOffset: '-2px', backgroundColor: '#fff', color: '#1b1f24', font: 'inherit', zIndex: 6 },
+  // Typing a formula in half a phone's width showed six letters of it.
+  wide: { '@container (max-width: 480px)': { flexBasis: '100%' } },
+  formula: { flex: 1, minWidth: 0, height: '28px', padding: 0, border: 'none', outlineStyle: 'none', backgroundColor: 'transparent', color: 'inherit', font: 'inherit', fontSize: tokens.fontSizeBase300 },
   // A workbook is ink on white paper whatever the app's theme, as its own colours expect.
   paper: {
     flex: '1 1 50%', minHeight: 0, overflow: 'auto', backgroundColor: '#fff', color: '#1b1f24', borderRadius: '8px', border: `1px solid ${tokens.colorNeutralStroke2}`, colorScheme: 'light', userSelect: 'none', overscrollBehavior: 'contain',
@@ -100,8 +106,9 @@ export function sumOf(cells: (Cell | null | undefined)[]): { sum: string; averag
 }
 
 /** A workbook as Excel shows it: column letters, its own formats, frozen headers, its charts. */
-export function SheetViewer({ sheets }: { sheets: Sheet[] }) {
+export function SheetViewer({ sheets, onRefused }: { sheets: Sheet[]; /** Runs a change and says why when it can't be made. */ onRefused?: (go: () => Promise<unknown>) => void }) {
   const s = useStyles();
+  const edit = useContext(Editing);
   const [which, setWhich] = useState(0);
   // Where a selection starts and where it reaches.
   const [at, setAt] = useState<Spot | null>(null);
@@ -162,8 +169,8 @@ export function SheetViewer({ sheets }: { sheets: Sheet[] }) {
     setHit(0);
     setSeen([0, 60]);
     look();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- look reads this sheet's own heights
-  }, [g]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- another sheet, not this one with a cell changed
+  }, [which, edit ? null : g]);
 
   const needle = find.trim().toLowerCase();
   const hits = useMemo(() => {
@@ -209,10 +216,86 @@ export function SheetViewer({ sheets }: { sheets: Sheet[] }) {
     setAt(a);
     setTo(b);
   };
+  // ── typing in a cell ─────────────────────────────────────────────────────
+  /** What is being typed, and where: in the cell, or in the line above the sheet. */
+  const [draft, setDraft] = useState<{ text: string; spot: Spot; bar: boolean } | null>(null);
+  const draftNow = useRef(draft);
+  draftNow.current = draft;
+  const typedIn = (c: Cell | null | undefined) => c?.e ?? c?.t ?? '';
+  const change = async (list: { r: number; c: number; text: string }[]): Promise<boolean> => {
+    let ok = false;
+    await new Promise<void>((done) => onRefused!(async () => {
+      try {
+        await edit!.setCells(sheet.name, list);
+        ok = true;
+      } finally {
+        done();
+      }
+    }));
+    return ok;
+  };
+  const begin = (spot: Spot, text: string, bar = false) => {
+    if (!edit || !g.rows[spot[0]]?.[spot[1]]) return;
+    setDraft({ text, spot, bar });
+  };
+  /** Step on at once, and keep what was typed behind that: someone filling a column types on
+   *  without waiting for the totals. What can't be kept is opened again to be put right. */
+  const commit = async (by?: Spot): Promise<boolean> => {
+    const d = draftNow.current;
+    if (!d) return true;
+    draftNow.current = null;
+    setDraft(null);
+    const [r, c] = d.spot;
+    if (by) {
+      const next: Spot = [Math.max(0, Math.min(last[0], r + by[0])), Math.max(0, Math.min(last[1], c + by[1]))];
+      choose(next);
+      reveal(next);
+      paper.current?.focus({ preventScroll: true });
+    }
+    if (d.text === typedIn(g.rows[r]?.[c]) || (await change([{ r: r + 1, c: c + 1, text: d.text }]))) return true;
+    choose(d.spot);
+    setDraft(d);
+    return false;
+  };
+  useEffect(() => {
+    if (!edit) return undefined;
+    edit.settle = () => commit();
+    return () => { edit.settle = null; };
+  });
+  const clear = () => {
+    if (!area) return;
+    const list: { r: number; c: number; text: string }[] = [];
+    for (let r = area[0]; r <= area[2]; r++) for (let c = area[1]; c <= area[3]; c++) if (typedIn(g.rows[r]?.[c])) list.push({ r: r + 1, c: c + 1, text: '' });
+    if (list.length) void change(list);
+  };
+  const typing = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    e.stopPropagation();
+    if (e.nativeEvent.isComposing) return;
+    const step = e.key === 'Enter' ? [e.shiftKey ? -1 : 1, 0] : e.key === 'Tab' ? [0, e.shiftKey ? -1 : 1] : null;
+    if (step) void commit(step as Spot);
+    else if (e.key === 'Escape') {
+      draftNow.current = null;
+      setDraft(null);
+      paper.current?.focus({ preventScroll: true });
+    } else {
+      // Ctrl+S is the editor's.
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') void commit().then((ok) => ok && e.target instanceof HTMLElement && e.currentTarget?.blur());
+      return;
+    }
+    e.preventDefault();
+  };
+  const left = () => void commit();
+  /** Writing a formula, a click on a cell puts its name in. */
+  const points = (d: typeof draft) => !!d && d.text.startsWith('=') && /[=(,;+\-*/^&<>:]\s*$/.test(d.text);
   const byMouse = useRef(false);
   const press = (e: React.PointerEvent, spot: Spot) => {
     // A finger that lands on a cell may only be scrolling: it chooses when it lifts (onClick).
     byMouse.current = e.pointerType === 'mouse';
+    if (e.button === 0 && draft && points(draft)) {
+      e.preventDefault();
+      setDraft({ ...draft, text: `${draft.text}${letter(spot[1] + 1)}${spot[0] + 1}` });
+      return;
+    }
     if (e.button !== 0 || !byMouse.current) return;
     if (e.shiftKey && at) setTo(spot);
     else choose(spot);
@@ -233,6 +316,9 @@ export function SheetViewer({ sheets }: { sheets: Sheet[] }) {
       else choose(next);
       reveal(next);
     } else if (e.key === 'Escape' && many) choose(at!);
+    else if (edit && at && (e.key === 'Enter' || e.key === 'F2')) begin(at, typedIn(g.rows[at[0]]?.[at[1]]));
+    else if (edit && (e.key === 'Delete' || e.key === 'Backspace')) clear();
+    else if (edit && at && e.key.length === 1 && !ctrl && !e.altKey) begin(at, e.key);
     else return;
     e.preventDefault();
     e.stopPropagation();
@@ -273,10 +359,27 @@ export function SheetViewer({ sheets }: { sheets: Sheet[] }) {
               )}
               style={look}
               onPointerDown={(e) => press(e, [r, k])}
-              onClick={(e) => { if (byMouse.current && e.detail) return; if (e.shiftKey && at) setTo([r, k]); else choose([r, k]); }}
+              onDoubleClick={() => begin([r, k], typedIn(c))}
+              onClick={(e) => { if ((byMouse.current && e.detail) || points(draft)) return; if (e.shiftKey && at) setTo([r, k]); else choose([r, k]); }}
               onPointerEnter={(e) => e.buttons === 1 && e.pointerType === 'mouse' && at && setTo([r, k])}
             >
-              {c.t}
+              {draft && !draft.bar && draft.spot[0] === r && draft.spot[1] === k ? (
+                <input
+                  autoFocus
+                  aria-label={`${letter(k + 1)}${r + 1}`}
+                  className={s.type}
+                  style={{ textAlign: look.textAlign }}
+                  value={draft.text}
+                  onChange={(e) => setDraft({ ...draft, text: e.target.value })}
+                  onKeyDown={typing}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onDoubleClick={(e) => e.stopPropagation()}
+                  onCopy={(e) => e.stopPropagation()}
+                  onCut={(e) => e.stopPropagation()}
+                  onPaste={(e) => e.stopPropagation()}
+                  onBlur={left}
+                />
+              ) : c.t}
             </td>
           );
         })}
@@ -298,9 +401,21 @@ export function SheetViewer({ sheets }: { sheets: Sheet[] }) {
         </TabList>
       )}
       <div className={s.bar}>
-        <Caption1 className={s.cell} aria-live="polite">
+        <Caption1 className={mergeClasses(s.cell, !!edit && s.wide)} aria-live={edit ? undefined : 'polite'}>
           <span className={s.where}>{at ? `${letter(at[1] + 1)}${at[0] + 1}${many && area ? `:${letter(area[3] + 1)}${area[2] + 1}` : ''}` : ''}</span>
-          <span className={s.said} title={picked?.f ?? picked?.t}>{at ? picked?.f ?? picked?.t ?? '' : ''}</span>
+          {edit ? (
+            <input
+              className={s.formula}
+              aria-label="What is in this cell"
+              placeholder={at ? 'Type here, or = for a formula' : ''}
+              disabled={!at}
+              value={draft?.text ?? typedIn(picked)}
+              onFocus={() => at && !draft && begin(at, typedIn(picked), true)}
+              onChange={(e) => at && setDraft({ spot: draft?.spot ?? at, bar: true, text: e.target.value })}
+              onKeyDown={typing}
+              onBlur={left}
+            />
+          ) : <span className={s.said} title={picked?.f ?? picked?.t}>{at ? picked?.f ?? picked?.t ?? '' : ''}</span>}
         </Caption1>
         <FindBox label="Find in this sheet" value={find} onChange={(v) => { setFind(v); setHit(0); }} count={hits.length} at={Math.min(hit, hits.length - 1)} onStep={(by) => setHit((n) => (n + by + hits.length) % hits.length)} inputRef={box} />
       </div>
@@ -318,6 +433,22 @@ export function SheetViewer({ sheets }: { sheets: Sheet[] }) {
           e.clipboardData.setData('text/plain', cells.join('\n'));
           e.preventDefault();
         }}
+        onCut={edit ? (e) => {
+          if (!area) return;
+          e.clipboardData.setData('text/plain', g.rows.slice(area[0], area[2] + 1).map((r) => r.slice(area[1], area[3] + 1).map((c) => (c?.t ?? '').replace(/[\t\n]+/g, ' ')).join('\t')).join('\n'));
+          e.preventDefault();
+          clear();
+        } : undefined}
+        onPaste={edit ? (e) => {
+          if (!area) return;
+          e.preventDefault();
+          const rows = e.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n').map((l) => l.split('\t'));
+          const list: { r: number; c: number; text: string }[] = [];
+          // One value over many cells fills them all.
+          if (rows.length === 1 && rows[0]!.length === 1) for (let r = area[0]; r <= area[2]; r++) for (let c = area[1]; c <= area[3]; c++) list.push({ r: r + 1, c: c + 1, text: rows[0]![0]! });
+          else rows.forEach((row, i) => row.forEach((text, k) => list.push({ r: area[0] + i + 1, c: area[1] + k + 1, text })));
+          void change(list.filter((x) => g.rows[x.r - 1]?.[x.c - 1] !== null));
+        } : undefined}
       >
         <table className={s.table} style={{ width: gutter + g.widths.reduce((a, b) => a + b, 0) }}>
           <colgroup>

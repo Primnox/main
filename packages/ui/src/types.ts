@@ -165,7 +165,8 @@ export type Turn = {
   /* Artifacts this turn made or changed, each at the version THIS turn left it
      (backend artifacts/service.py). Optional so a host that has none ignores it. */
   artifacts?: { id: string; title: string; kind: string; language?: string | null; version: number }[];
-  assets: { id: string; name: string; kind: string }[];
+  /** `sent`: attached by the person, not made by the reply. */
+  assets: { id: string; name: string; kind: string; sent?: boolean }[];
   /* Every question this turn asked, in the order it asked them. */
   permissions: PermissionRequest[];
   questions: UserQuestion[];

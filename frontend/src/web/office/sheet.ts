@@ -258,7 +258,7 @@ export async function workbook(zip: Zip, maxRows = 2000, maxCols = 60): Promise<
     // A heading merged past the last column with anything in it keeps its width.
     const wide = kids(kid(root, 'mergeCells'), 'mergeCell').map((m) => (att(m, 'ref') ?? '').split(':').map(place)).filter(([a, b]) => a && b && a[1] <= last[1] && a[0] <= last[0] && b[1] - last[1] <= 12);
     for (const [, b] of wide) last[1] = Math.max(last[1], b![1]);
-    const colsN = Math.min(zip.live ? Math.max(8, last[1] + room[1]!) : last[1], maxCols);
+    const colsN = Math.min(zip.live ? Math.max(16, last[1] + room[1]!) : last[1], maxCols);
     const under = new Set<string>();
     const spans = new Map<string, [number, number]>();
     for (const m of kids(kid(root, 'mergeCells'), 'mergeCell')) {
@@ -327,7 +327,7 @@ export async function workbook(zip: Zip, maxRows = 2000, maxCols = 60): Promise<
 }
 
 /** A CSV's rows: quotes, commas inside them, doubled quotes, either line ending. */
-export function csvRows(text: string, by = ','): string[][] {
+export function csvRows(text: string, by = ',', blank = false): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = '';
@@ -353,7 +353,7 @@ export function csvRows(text: string, by = ','): string[][] {
     } else cell += ch;
   }
   if (cell || row.length) rows.push([...row, cell]);
-  return rows.filter((r) => r.some((c) => c !== ''));
+  return blank ? rows : rows.filter((r) => r.some((c) => c !== ''));
 }
 
 /** Semicolons in much of Europe, tabs from a copy: whichever the first line uses most. */

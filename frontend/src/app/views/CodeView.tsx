@@ -2452,7 +2452,7 @@ function ItemView({
             <Button
               key={f.id}
               as="a"
-              href={api.assetUrl(f.id)}
+              href={`${api.assetUrl(f.id)}?latest=1`}
               size="small"
               appearance="outline"
               icon={<PnxDocument16 />}

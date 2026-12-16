@@ -801,8 +801,7 @@ async def history(conversation_id: str) -> dict:
         # longer do, because they are the part with something behind them.
         files = assets.for_turn(row["turn_id"])
         if files:
-            row["assets"] = [{"id": a["id"], "name": a["original_name"],
-                              "kind": a["kind"]} for a in files]
+            row["assets"] = [_file_row(a) for a in files]
 
         # Documents the turn authored, for exactly the reason the files above
         # are carried: `turn_workspaces` is durable state, and leaving it out
@@ -861,6 +860,12 @@ _accepted_messages: "dict[tuple[str, str], dict]" = {}
 ACCEPTED_MESSAGES_KEPT = 500
 
 
+def _file_row(a: dict) -> dict:
+    """A file in a message. `sent` is one the person attached, not one a reply made."""
+    return {"id": a["id"], "name": a["original_name"], "kind": a["kind"],
+            "sent": a["source"] == "upload"}
+
+
 @app.post("/conversations/{conversation_id}/turns")
 async def create_turn(conversation_id: str, request: Request) -> dict:
     body = await _json(request)
@@ -904,7 +909,8 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
 
     # Returns before any model work starts (ARCH §4.1). The turn_id in this
     # response is what makes cancellation and attribution possible at all.
-    turn = turns.create_turn(conversation_id, text)
+    sent = [a for a in map(assets.get, asset_ids) if a]
+    turn = turns.create_turn(conversation_id, text, sent=[_file_row(a) for a in sent])
     for asset_id in asset_ids:
         assets.attach(turn["turn_id"], asset_id)
 

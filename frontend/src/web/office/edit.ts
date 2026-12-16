@@ -78,6 +78,8 @@ export class OfficeEdit {
   paints = new Map<string, number>();
   /** Where the caret belongs once they are. */
   caret: { at: string; offset: number; end?: number } | null = null;
+  /** Finish the cell being typed in. False when it can't be, and the page says why. */
+  settle: (() => Promise<boolean>) | null = null;
 
   private zip: Zip | null = null;
   private live = new Live();
@@ -151,8 +153,15 @@ export class OfficeEdit {
   get canUndo() { return this.tape.canUndo; }
   get canRedo() { return this.tape.canRedo; }
   get dirty() { return this.tape.dirty; }
-  undo = () => this.wind(true);
-  redo = () => this.wind(false);
+  undo = () => this.inTurn(() => this.wind(true));
+  redo = () => this.inTurn(() => this.wind(false));
+  /** Cells are worked out in the order they were typed. */
+  private line: Promise<unknown> = Promise.resolve();
+  private inTurn<T>(go: () => Promise<T>): Promise<T> {
+    const mine = this.line.then(go);
+    this.line = mine.catch(() => undefined);
+    return mine;
+  }
   private async wind(back: boolean): Promise<void> {
     const moved = back ? this.tape.undo() : this.tape.redo();
     if (!moved) return;
@@ -191,9 +200,10 @@ export class OfficeEdit {
       this.tape.touch(p);
       this.swap(p, a, was.length - b, text.slice(a, text.length - b));
     });
+    // Drawn afresh once the words have been read back: refresh() follows.
     if (redraw) this.paint(at);
+    else this.tell();
     // The thumbnails and the counts follow the typing, a moment behind.
-    for (const fn of this.watchers) fn();
     clearTimeout(this.timer);
     this.timer = setTimeout(() => void this.refresh().catch(() => undefined), 350);
     return true;
@@ -327,14 +337,43 @@ export class OfficeEdit {
     this.caret = { at: id, offset: 0 };
     await this.refresh();
   }
+  /** Enter over a selection: it goes, and the line is split there. */
+  enter(at: string, from: number, to: number): Promise<void> {
+    return this.tape.group(async () => {
+      if (to > from) {
+        const was = this.textOf(at);
+        this.setWords(at, was.slice(0, from) + was.slice(to), true);
+      }
+      await this.split(at, from);
+    });
+  }
+  /** Words from somewhere else, in place of the selection. Each line is a paragraph, and one Undo takes them all back. */
+  paste(at: string, from: number, to: number, text: string): Promise<void> {
+    return this.tape.group(async () => {
+      const was = this.textOf(at);
+      const [first = '', ...rest] = text.split('\n');
+      this.setWords(at, was.slice(0, from) + first + was.slice(to), true);
+      let offset = from + first.length;
+      for (const line of rest) {
+        await this.split(at, offset);
+        const here = this.caret!;
+        at = here.at;
+        offset = (here.offset || 0) + line.length;
+        const has = this.textOf(at);
+        if (line) this.setWords(at, has.slice(0, here.offset) + line + has.slice(here.offset), true);
+      }
+      this.caret = { at, offset };
+      await this.refresh();
+    });
+  }
   private heading(at: string): boolean {
     const b = this.view.kind === 'document' ? this.view.blocks.find((x) => x.at === at) : null;
     return b?.type === 'heading' || b?.type === 'subtitle';
   }
-  async breakLine(at: string, offset: number): Promise<void> {
+  async breakLine(at: string, from: number, to = from): Promise<void> {
     const was = this.textOf(at);
-    this.setWords(at, `${was.slice(0, offset)}\n${was.slice(offset)}`, true);
-    this.caret = { at, offset: offset + 1 };
+    this.setWords(at, `${was.slice(0, from)}\n${was.slice(to)}`, true);
+    this.caret = { at, offset: from + 1 };
     await this.refresh();
   }
 
@@ -417,14 +456,17 @@ export class OfficeEdit {
   /** Type into cells. Everything that adds them up follows. */
   async setCells(sheet: string, list: CellChange[]): Promise<void> {
     if (!list.length) return;
-    if (this.csv) this.tape.swap(this.csv.set(list));
-    else await this.cells!.set(sheet, list);
-    await this.refresh();
+    await this.inTurn(async () => {
+      if (this.csv) this.tape.swap(this.csv.set(list));
+      else await this.cells!.set(sheet, list);
+      await this.refresh();
+    });
   }
 
   // ── saving ────────────────────────────────────────────────────────────────
   async save(): Promise<Uint8Array> {
     clearTimeout(this.timer);
+    await this.line;
     if (this.csv) return csvSave(this.csv);
     const out = new Map<string, string | null>();
     const write = (part: string, root: Element) => out.set(part, HEAD + new XMLSerializer().serializeToString(root));

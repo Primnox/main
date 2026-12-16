@@ -724,7 +724,7 @@ def branch_before(turn_id: str, *, including: bool = False) -> str:
 
 
 def create_turn(conversation_id: str, text: str, *,
-                retry_of: str | None = None) -> dict:
+                retry_of: str | None = None, sent: list[dict] | None = None) -> dict:
     """Create a turn and return before any model work starts.
 
     The HTTP response carries a turn_id (§4.1) — which is the whole point.
@@ -802,6 +802,9 @@ def create_turn(conversation_id: str, text: str, *,
                     "turn": {"id": tid, "status": "queued", "seq": seq_in_conv},
                     "user_message": {"text": text, "created_at": ts},
                     "retry_of": retry_of,
+                    # The files it was sent with: without them an attached file was not
+                    # in the message until the chat was opened again.
+                    "assets": sent or [],
                 },
                 conversation_id=conversation_id, turn_id=tid, conn=c,
             )

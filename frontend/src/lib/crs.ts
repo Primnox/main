@@ -2359,7 +2359,7 @@ function turnFromHistory(r: any): Turn {
     // Durable, unlike the tool rows around them — so a reopened conversation
     // still offers the documents it produced.
     assets: (r.assets ?? []).map((a: any) => ({
-      id: a.id, name: a.name, kind: a.kind,
+      id: a.id, name: a.name, kind: a.kind, ...(a.sent ? { sent: true } : {}),
     })),
     // Durable for the same reason, and missed for years because nothing
     // rendered them: a document the model authored is a row in

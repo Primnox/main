@@ -2,13 +2,16 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
-### Changing Word, Excel and PowerPoint files by hand: the engine (2026-12-17, no button yet)
+### Change Word, Excel, PowerPoint and CSV files by hand (2026-12-17)
 
-- `frontend/src/web/office/edit.ts` changes a file's own XML and keeps the rest of it as it was; `calc.ts` works out
-  the formulas that follow. Saved as a new version (`POST /assets/{id}/edited`, desktop and web).
-- **Still to do:** the Edit button, the toolbar and typing in the three viewers (`FilePreviewDialog.tsx`), opening the
-  newest version from a file's card, and browser tests.
-- Primnox opens a chat's document and changes it, instead of writing it again, and is told what you changed.
+- **Edit** in the file viewer, on desktop, web and phone. Type into a document or a slide; bold, italic, underline;
+  Enter for a new line or bullet; move or delete slides. Type into cells, and the totals follow.
+- **Each save is a version.** The one before is in Versions. Closing the viewer keeps what was typed.
+- The rest of the file comes through as it was: only the parts that were touched are written again
+  (`frontend/src/web/office/edit.ts`). A formula Primnox can't work out is left for Excel, and it says so.
+- Asked to change a document in the chat, Primnox opens it and changes it instead of writing it again, starting from
+  your edited copy.
+- A file's card in an old message opens its newest version.
 
 ### Primnox's own screens, by the same rules (2026-12-17)
 

@@ -77,3 +77,46 @@ test('every screen opens, and nothing breaks', async ({ page: p }) => {
   }
   console.log('errors:', JSON.stringify([...new Set(errors)], null, 1));
 });
+
+test('a document is changed by hand, kept as a version, and its card opens the newest', async ({ page: p }) => {
+  await open(p);
+  const viewer = p.getByRole('dialog').first();
+  await p.locator('input[type=file]').first().setInputFiles(['list.xlsx', 'plan.docx', 'plan.pptx'].map((f) => `../../frontend/tests/fixtures/office/${f}`));
+  await expect(p.getByText('plan.pptx').first()).toBeVisible();
+  await ask(p, 'look at these');
+  const card = (name: string) => p.getByRole('main').getByRole('button', { name: new RegExp(name.replace('.', '\\.')) }).first();
+  await card('list.xlsx').click();
+  await viewer.getByRole('button', { name: 'Edit', exact: true }).click();
+  await viewer.locator('[data-at="1-1"]').click();
+  await p.keyboard.type('2000');
+  await p.keyboard.press('Enter');
+  await expect(viewer.locator('[data-at="5-3"]')).toHaveText('4342');
+  await p.keyboard.press('Control+z');
+  await expect(viewer.locator('[data-at="5-3"]')).toHaveText('2742');
+  await p.keyboard.press('Control+y');
+  await expect(viewer.locator('[data-at="5-3"]')).toHaveText('4342');
+  await snap(p, 'edit-excel');
+  await p.keyboard.press('Control+s');
+  await expect(viewer.getByText(/Saved\. The version before/)).toBeVisible();
+  await snap(p, 'edit-saved');
+  await p.keyboard.press('Escape');
+  await expect(p.getByRole('dialog')).toHaveCount(0);
+  // The same card in the same old message.
+  await card('list.xlsx').click();
+  await expect(viewer.locator('[data-at="5-3"]')).toHaveText('4342');
+  await viewer.getByRole('button', { name: /Versions \(2\)/ }).click();
+  await p.getByRole('menuitem', { name: /Version 1 · First version/ }).click();
+  await expect(viewer.locator('[data-at="5-3"]')).toHaveText('2742');
+  await p.keyboard.press('Escape');
+  await card('plan.docx').click();
+  await viewer.getByRole('button', { name: 'Edit', exact: true }).click();
+  await viewer.getByRole('textbox').filter({ hasText: /^Snacks$/ }).click();
+  await p.keyboard.press('End');
+  await p.keyboard.type(' for two');
+  // Closed without Save: kept all the same.
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Escape');
+  await expect(p.getByRole('dialog')).toHaveCount(0);
+  await card('plan.docx').click();
+  await expect(viewer.getByText('Snacks for two')).toBeVisible();
+});

@@ -1,7 +1,8 @@
-import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useContext, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Menu, MenuItem, MenuList, MenuPopover, MenuTrigger, Button, Caption1, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
 import { PnxAdd, PnxList, PnxMinus } from '@primnox/ui';
 import { InnerPicture } from '../../lib/assetUrl';
+import { EditText, Editing } from './EditText';
 import { FindBox, findKey, useFind } from './FindBox';
 import './viewer.css';
 
@@ -67,20 +68,26 @@ export function DocViewer({ blocks, assetId, cut = false }: { blocks: DocBlock[]
   const heads = useMemo(() => blocks.map((b, i) => ({ b, i })).filter(({ b }) => b.type === 'heading'), [blocks]);
   const words = useMemo(() => blocks.reduce((n, b) => n + (b.text || (b.rows ?? []).flat().join(' ')).split(/\s+/).filter(Boolean).length, 0), [blocks]);
 
+  const editing = !!useContext(Editing);
+  const lookOf = (r: DocRun): CSSProperties => ({
+    fontWeight: r.b ? 600 : undefined, fontStyle: r.i ? 'italic' : undefined, textDecoration: r.u ? 'underline' : r.x ? 'line-through' : undefined, color: r.c, whiteSpace: 'pre-wrap',
+    ...(r.v ? { verticalAlign: r.v, fontSize: '.75em', lineHeight: 0 } : {}),
+  });
+  const typed = (r: DocRun): CSSProperties => ({ ...lookOf(r), ...(r.href ? { color: '#1d4ed8', textDecoration: 'underline' } : {}), ...(r.code ? { fontFamily: 'Consolas, monospace', fontSize: '.92em' } : {}) });
+  /** The words of a block: to read, or to type in. */
+  const body = (b: DocBlock, read: React.ReactNode = say(b.runs, b.text)) => (editing && b.at ? <EditText at={b.at} runs={b.runs ?? []} look={typed} label={b.type === 'heading' ? 'Heading' : 'Text'} /> : read);
+  const inCell = (c: DocCell) => (editing && c.lines ? c.lines.map((l) => <EditText key={l.at} at={l.at} runs={l.runs} look={typed} label="Cell" />) : say(c.runs, ''));
+
   const say = (runs: DocRun[] | undefined, text: string) =>
     !runs?.length ? text : runs.map((r, k) => {
-      const look: CSSProperties = {
-        fontWeight: r.b ? 600 : undefined, fontStyle: r.i ? 'italic' : undefined, textDecoration: r.u ? 'underline' : r.x ? 'line-through' : undefined, color: r.c, whiteSpace: 'pre-wrap',
-        ...(r.v ? { verticalAlign: r.v, fontSize: '.75em', lineHeight: 0 } : {}),
-      };
-      const inner = <span key={k} style={look} className={r.code ? s.code : undefined}>{r.t}</span>;
+      const inner = <span key={k} style={lookOf(r)} className={r.code ? s.code : undefined}>{r.t}</span>;
       return r.href ? <a key={k} href={r.href} target="_blank" rel="noreferrer noopener">{inner}</a> : inner;
     });
   const table = (b: DocBlock, i: number) => {
     const rows: DocCell[][] = b.cells ?? (b.rows ?? []).map((r) => r.map((t) => ({ runs: [{ t }] })));
-    if (rows.length === 1 && rows[0]!.length === 1) return <div key={i} className={s.callout} style={{ backgroundColor: rows[0]![0]!.bg }}>{say(rows[0]![0]!.runs, '')}</div>;
+    if (rows.length === 1 && rows[0]!.length === 1) return <div key={i} className={s.callout} style={{ backgroundColor: rows[0]![0]!.bg }}>{inCell(rows[0]![0]!)}</div>;
     const line = (r: DocCell[], k: number, Tag: 'td' | 'th') => (
-      <tr key={k}>{r.map((c, n) => <Tag key={n} colSpan={c.span} scope={Tag === 'th' ? 'col' : undefined} style={{ textAlign: c.align as CSSProperties['textAlign'], backgroundColor: c.bg }}>{say(c.runs, '')}</Tag>)}</tr>
+      <tr key={k}>{r.map((c, n) => <Tag key={n} colSpan={c.span} scope={Tag === 'th' ? 'col' : undefined} style={{ textAlign: c.align as CSSProperties['textAlign'], backgroundColor: c.bg }}>{inCell(c)}</Tag>)}</tr>
     );
     return (
       <div key={i} className={s.scroll}>
@@ -117,21 +124,23 @@ export function DocViewer({ blocks, assetId, cut = false }: { blocks: DocBlock[]
       <div className={s.desk} tabIndex={0} role="region" aria-label="Document">
         <article ref={page} className={s.page} style={{ zoom: size } as CSSProperties}>
           {blocks.length === 0 && <p>This document has no text in it.</p>}
-          {blocks.map((b, i) => {
+          {blocks.map((b, n) => {
+            // Named by the file while it is edited: a line added above must not move the caret's own.
+            const i = b.at ?? n;
             const align = b.align as CSSProperties['textAlign'];
             if (b.type === 'heading') {
               const level = Math.min(5, b.level ?? 1);
               const Tag = `h${Math.max(1, level)}` as 'h1';
-              return <Tag key={i} data-block={i} style={{ fontSize: SIZES[level], color: b.color, textAlign: align, margin: i === 0 ? '0 0 6px' : `${level < 2 ? 28 : 20}px 0 8px` }}>{b.runs?.some((r) => r.c || r.i || r.v) ? say(b.runs, b.text) : b.text}</Tag>;
+              return <Tag key={i} data-block={n} style={{ fontSize: SIZES[level], color: b.color, textAlign: align, margin: n === 0 ? '0 0 6px' : `${level < 2 ? 28 : 20}px 0 8px` }}>{body(b, b.runs?.some((r) => r.c || r.i || r.v) ? say(b.runs, b.text) : b.text)}</Tag>;
             }
-            if (b.type === 'subtitle') return <p key={i} style={{ color: b.color ?? '#5b6370', fontSize: 17, marginBottom: 24, textAlign: align }}>{b.text}</p>;
+            if (b.type === 'subtitle') return <p key={i} style={{ color: b.color ?? '#5b6370', fontSize: 17, marginBottom: 24, textAlign: align }}>{body(b, b.text)}</p>;
             if (b.type === 'bullet' || b.type === 'number')
-              return <div key={i} role="listitem" className={s.item} style={{ marginLeft: (b.depth ?? 0) * 22 }}><span aria-hidden={b.type === 'bullet' || undefined}>{b.type === 'number' ? b.mark ?? `${b.n}.` : '•'}</span><span>{say(b.runs, b.text)}</span></div>;
-            if (b.type === 'quote') return <blockquote key={i} className={s.quote} style={{ color: b.color }}>{say(b.runs, b.text)}</blockquote>;
-            if (b.type === 'table') return table(b, i);
+              return <div key={i} role="listitem" className={s.item} style={{ marginLeft: (b.depth ?? 0) * 22 }}><span aria-hidden={b.type === 'bullet' || undefined}>{b.type === 'number' ? b.mark ?? `${b.n}.` : '•'}</span><span>{body(b)}</span></div>;
+            if (b.type === 'quote') return <blockquote key={i} className={s.quote} style={{ color: b.color }}>{body(b)}</blockquote>;
+            if (b.type === 'table') return table(b, n);
             if (b.type === 'image') return <InnerPicture key={i} className={s.image} assetId={assetId} pic={b.ref!} alt={b.alt ?? ''} style={{ width: b.w ? `min(100%, ${Math.round(b.w * 1.333)}px)` : undefined }} />;
             if (b.type === 'break') return <hr key={i} className={s.break} />;
-            return <p key={i} style={{ textAlign: align }}>{say(b.runs, b.text)}</p>;
+            return <p key={i} style={{ textAlign: align }}>{body(b)}</p>;
           })}
           {cut && <p style={{ color: '#5b6370' }}>The rest of this document isn’t shown here. Download it to read it all.</p>}
         </article>
