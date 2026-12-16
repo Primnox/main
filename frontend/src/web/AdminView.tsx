@@ -246,8 +246,8 @@ function OverviewTab() {
         <>
           <Subtitle1>Jev</Subtitle1>
           <Caption1 className={s.dim}>
-            Every message goes to Jev (TypeSafe&rsquo;s Jev Router) on low reasoning effort. Free models are the backup: when Jev can&rsquo;t take a
-            message, and for everything once a person has used 80% of a budget window. Free requests are shared by everyone on your OpenRouter account.
+            Jev (TypeSafe&rsquo;s decision model) judges how hard each message is, and Primnox sends it to the quick or the stronger model. Free models
+            are the backup: when those can&rsquo;t take a message, and for everything once a person has used 80% of a budget window. Free requests are shared by everyone on your OpenRouter account.
           </Caption1>
           <div className={s.tiles}>
             <Tile
@@ -259,7 +259,7 @@ function OverviewTab() {
             {(['free', 'low', 'medium', 'chosen'] as const).map((t) => {
               const row = o.jev?.find((j) => j.tier === t);
               if (!row) return null;
-              const label = t === 'chosen' ? 'A model they picked' : t === 'free' ? 'Free' : `Paid, ${t}`;
+              const label = t === 'chosen' ? 'A model they picked' : t === 'free' ? 'Free' : t === 'low' ? 'Quick model' : 'Stronger model';
               return (
                 <Tile
                   key={t}

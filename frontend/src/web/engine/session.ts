@@ -74,6 +74,11 @@ const keyCache = {
     const t = db.transaction('k', 'readwrite');
     if (key) t.objectStore('k').put(key, uid);
     else t.objectStore('k').delete(uid);
+    // Done means written: signing out reloads the page right after.
+    await new Promise<void>((resolve) => {
+      t.oncomplete = () => resolve();
+      t.onabort = t.onerror = () => resolve();
+    });
   },
 };
 
@@ -82,6 +87,8 @@ export interface VaultApi {
   /** This browser's last copy, without the network. */
   peek(): Promise<{ blob: VaultBlob | null; keysCt: Sealed | null }>;
   put(blob: VaultBlob, keysCt: Sealed | null): Promise<void>;
+  /** Drop this browser's copy (signing out). */
+  forget(): Promise<void>;
 }
 
 /** Render's /vault, with web/client's offline copy kept per account. */
@@ -102,6 +109,10 @@ export function httpVaultApi(base: string, auth: SessionStore): VaultApi {
       keysCt: (await store.get<Sealed>('keysBlob')) ?? null,
     }),
     put: (blob, keysCt) => putVault(deps, blob, keysCt),
+    forget: async () => {
+      await store.del('vaultBlob');
+      await store.del('keysBlob');
+    },
   };
 }
 
@@ -115,6 +126,7 @@ export function memoryVaultApi(): VaultApi {
       blob = b;
       keysCt = k;
     },
+    forget: async () => undefined,
   };
 }
 
@@ -361,9 +373,12 @@ export class Session {
 
   async signOut() {
     const uid = this.userId;
+    await this.vault.forget().catch(() => undefined); // kept per account, so before the account goes
+    // Signed out first: locking while still signed in opened the account again
+    // by itself (the sign-in screen's auto-unlock) and put the key back.
+    await this.auth.signOut();
     if (uid) await keyCache.set(uid, null).catch(() => undefined);
     this.lock();
-    await this.auth.signOut();
   }
 }
 

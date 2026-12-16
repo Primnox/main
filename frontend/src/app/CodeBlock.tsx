@@ -14,7 +14,7 @@ const useStyles = makeStyles({
   // The reference renders code as a titled panel with a Copy affordance and a
   // line-number gutter, not as a bare <pre>.
   card: {
-    margin: `${tokens.spacingVerticalM} 0`,
+    margin: '0 0 16px',
     borderRadius: tokens.borderRadiusXLarge,
     border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     // One plane up from the canvas the transcript sits on (Background3), so

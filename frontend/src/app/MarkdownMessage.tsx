@@ -58,23 +58,27 @@ const useStyles = makeStyles({
     // KaTeX's own layout must not inherit the anywhere-wrapping above.
     '& .katex': { overflowWrap: 'normal' },
   },
-  h1: { marginTop: tokens.spacingVerticalXL, marginBottom: tokens.spacingVerticalS, ':first-child': { marginTop: 0 } },
-  h2: { marginTop: tokens.spacingVerticalL, marginBottom: tokens.spacingVerticalXS, ':first-child': { marginTop: 0 } },
-  h3: { marginTop: tokens.spacingVerticalM, marginBottom: tokens.spacingVerticalXXS, ':first-child': { marginTop: 0 } },
+  /* One rhythm: 16px after anything, 24–28px before a heading and 8px after it, so a
+     heading belongs to what follows. Margins here don't collapse (a flex column), so
+     space is only ever set below, except above a heading. */
+  h1: { marginTop: '12px', marginBottom: '10px', ':first-child': { marginTop: 0 } },
+  h2: { marginTop: '10px', marginBottom: '8px', ':first-child': { marginTop: 0 } },
+  h3: { marginTop: '8px', marginBottom: '6px', ':first-child': { marginTop: 0 } },
   h4: {
     marginTop: tokens.spacingVerticalM,
     marginBottom: tokens.spacingVerticalXXS,
     color: tokens.colorNeutralForeground2,
     ':first-child': { marginTop: 0 },
   },
-  p: { marginTop: 0, marginBottom: tokens.spacingVerticalM, ':last-child': { marginBottom: 0 } },
+  p: { marginTop: 0, marginBottom: '16px', ':last-child': { marginBottom: 0 } },
   list: {
     marginTop: 0,
-    marginBottom: tokens.spacingVerticalM,
+    marginBottom: '16px',
     paddingLeft: tokens.spacingHorizontalXXL,
     display: 'flex',
     flexDirection: 'column',
-    gap: tokens.spacingVerticalXXS,
+    gap: '6px',
+    ':last-child': { marginBottom: 0 },
   },
   // A GFM task list is a checklist, not bullets with checkboxes beside them.
   taskList: { listStyleType: 'none', paddingLeft: tokens.spacingHorizontalS },
@@ -83,11 +87,12 @@ const useStyles = makeStyles({
     '& input[type=checkbox]': { marginRight: tokens.spacingHorizontalS, accentColor: tokens.colorBrandBackground },
     // A list inside an item kept its own bottom margin, so four levels of
     // nesting left ~50px of empty space before whatever followed the list.
-    '& ul, & ol': { marginTop: tokens.spacingVerticalXXS, marginBottom: 0 },
+    '& ul, & ol': { marginTop: '6px', marginBottom: 0 },
   },
   quote: {
-    margin: `${tokens.spacingVerticalM} 0`,
+    margin: '0 0 16px',
     paddingLeft: tokens.spacingHorizontalM,
+    '& > :last-child': { marginBottom: 0 },
     borderLeft: `${tokens.strokeWidthThick} solid ${tokens.colorNeutralStroke2}`,
     color: tokens.colorNeutralForeground2,
   },
@@ -100,7 +105,8 @@ const useStyles = makeStyles({
     // invisible. The raised plane lifts it by one step, as DESIGN.md's planes do.
     backgroundColor: tokens.colorNeutralBackground4,
   },
-  tableWrap: { margin: `${tokens.spacingVerticalM} 0`, overflowX: 'auto' },
+  // 15px in a table: a step down from the text, not the two the control size gave.
+  tableWrap: { margin: '0 0 16px', overflowX: 'auto', '--fontSizeBase300': '15px', '--fontSizeBase200': '14px' },
   /* Fluent's Table is fixed-layout at 100% width: nine columns got 75px each
      whatever they held, and the reply's anywhere-wrapping then split cells
      mid-number ("$12,400,0 / 00") and mid-word ("Headcou / nt"). Sized by its

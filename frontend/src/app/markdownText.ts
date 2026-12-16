@@ -27,6 +27,10 @@ export function bracketMath(markdown: string): string {
  * `$2 \times n$`), not a price. The closing `$` must touch the text before it
  * and not start another number, which is what "$5-$10" does. */
 const NUMERIC_MATH = /^\$\d[\d.,]*[ \t]*[\^_=+\-*<>\\][^$]*[^\s$\-+=]\$(?!\d)/;
+/* One that starts with a number and a letter needs TeX in it to count: a command, or a
+ * sub- or superscript (`$6CO_2 + 6H_2O \rightarrow C_6H_{12}O_6$`, `$3x^2$`). Chemistry and
+ * algebra showed as raw code; "$5 for file_a and $6" must not become maths. */
+const TEX_MATH = /^\$\d[^$\n]*?(?:\\[a-zA-Z]+|[A-Za-z)\]}][_^](?:\{|\d))[^$\n]*[^\s$]\$(?!\d)|^\$\d[\d.]*[A-Za-z)][_^][\dA-Za-z{][^$\s]*\$(?!\d)/;
 
 /* A lone `$` directly before a digit is money, not the start of maths.
  *
@@ -74,7 +78,7 @@ function escapeOutsideInlineCode(line: string): string {
       continue;
     }
     const ch = line[i];
-    const math = ch === '$' ? NUMERIC_MATH.exec(line.slice(i))?.[0] : undefined;
+    const math = ch === '$' ? (NUMERIC_MATH.exec(line.slice(i)) ?? TEX_MATH.exec(line.slice(i)))?.[0] : undefined;
     if (math) {
       out += math;
       i += math.length;

@@ -1,6 +1,11 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, vi } from 'vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
+
+/* The default wait is one second. With all 138 files running side by side a dialog can take
+   longer than that to open, so a different test failed each run. A wait ends as soon as it
+   succeeds, so a passing run is no slower. */
+configure({ asyncUtilTimeout: 5000 });
 
 /* Everything below is a jsdom gap, not a component concession.
    jsdom implements the DOM, not the whole browser: these four APIs are ones

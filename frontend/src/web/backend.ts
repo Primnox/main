@@ -26,6 +26,7 @@ import {
   MAX_CONTENT_BYTES,
   MAX_DATA_BYTES,
   artifactContext,
+  titleOf,
   bytesOf,
   cardOf,
   current,
@@ -41,9 +42,13 @@ import {
 import { isOpenRouter, webSearchPrompt, withWebSearch } from '../../../web/client/src/model/webSearch';
 import {
   FREE_BUSY_NO_BUDGET,
+  pressure,
   JEV_MODEL,
   retryAfterFree,
   retryAfterJev,
+  askJev,
+  nudge,
+  type Decision,
   route as jevRoute,
   tierOf,
   type FreeQuota,
@@ -56,6 +61,32 @@ export const WEB_API = 'https://backend.primnox.invalid';
 
 const NOT_ON_WEB = 'That isn’t available in Primnox Web yet. It works in the Primnox desktop app.';
 const DEFAULT_TITLE = 'New Chat';
+/** A message past this can't be stored (512 KB sealed), so it is turned away while its words are still in the box. */
+const MAX_MESSAGE_BYTES = 400_000;
+
+const FINISHED = new Set(['completed', 'failed', 'cancelled']);
+/** A reply on another device that has said nothing for this long is taken as left behind. */
+const FOREIGN_QUIET_MS = 150_000;
+const CHECKPOINT_MS = 1000;
+
+/** This browser, so a reply it started and never finished can be told from one another device is writing. */
+const DEVICE = (() => {
+  try {
+    const had = localStorage.getItem('primnox.device');
+    if (had) return had;
+    const id = crypto.randomUUID();
+    localStorage.setItem('primnox.device', id);
+    return id;
+  } catch {
+    return 'this-page';
+  }
+})();
+const turnLock = (tid: string) => `pnx-turn-${tid}`;
+/** Whether some open tab of this browser is running the reply. The browser drops a closed page's locks itself. */
+async function runningHere(tid: string): Promise<boolean> {
+  const held = await navigator.locks?.query().catch(() => null);
+  return !!held?.held?.some((l) => l.name === turnLock(tid));
+}
 const TITLE_MAX = 60;
 
 type Req = { method: string; path: string; query: URLSearchParams; body: any };
@@ -97,6 +128,8 @@ export type BackendOptions = {
   claimCredit?: () => Promise<string | null>;
   /** The free requests every tester shares, used today and this minute (server: /jev/status). */
   jevStatus?: () => Promise<FreeQuota | null>;
+  /** Asks Jev about a message (jev.ts askJev); tests stand in for it. */
+  decide?: typeof askJev;
   /** How a reply on beta credit went, with no text in it (server: turn_stats). */
   reportTurn?: (stat: {
     model: string;
@@ -134,6 +167,7 @@ export class WebBackend {
   private betaNotice: BackendOptions['betaNotice'];
   private reportTurn: BackendOptions['reportTurn'];
   private jevStatus: BackendOptions['jevStatus'];
+  private decide: typeof askJev;
   private claimCredit: BackendOptions['claimCredit'];
   /** The person's budget figures, for Jev: kept briefly, not fetched before every message. */
   private budgetCache: { at: number; value: TesterUsage | null } | null = null;
@@ -144,6 +178,7 @@ export class WebBackend {
     this.betaNotice = opts.betaNotice;
     this.reportTurn = opts.reportTurn;
     this.jevStatus = opts.jevStatus;
+    this.decide = opts.decide ?? askJev;
     this.claimCredit = opts.claimCredit;
     this.testerUsage = opts.testerUsage;
     this.files = opts.files;
@@ -155,6 +190,8 @@ export class WebBackend {
     this.flushMs = opts.flushMs ?? 300;
     this.ready = this.store.load();
     this.store.onRemote?.((e) => this.remote(e));
+    // A tab that closed mid-reply can't say so; the ones still open notice.
+    if (typeof window !== 'undefined' && opts.store) setInterval(() => void this.sweep(), 15_000);
     this.defineRoutes();
   }
 
@@ -166,7 +203,16 @@ export class WebBackend {
       this.bus.emit(null, null, 'conversation.titled', {});
       return;
     }
+    if (e.type === 'stop') {
+      this.running.get(e.tid)?.abort();
+      return;
+    }
+    if (e.type === 'gone') {
+      window.dispatchEvent(new CustomEvent('primnox:chat-gone', { detail: e.cid }));
+      return;
+    }
     const { cid, prev, next } = e;
+    this.heard.set(next.turn_id, Date.now());
     if (this.running.has(next.turn_id)) return; // this page is the one streaming it
     const done = (s?: string) => s === 'completed' || s === 'failed' || s === 'cancelled';
     if (done(prev?.status)) return;
@@ -189,6 +235,41 @@ export class WebBackend {
     else if (next.status === 'failed')
       this.bus.emit(cid, tid, 'turn.failed', next.error ?? { code: 'error', message: 'The reply stopped with an error.', retryable: true });
     else this.bus.emit(cid, tid, 'turn.cancelled', { partial_text: after });
+  }
+
+  /** When another tab or device last said something about a reply. */
+  private heard = new Map<string, number>();
+
+  /** Replies nothing is writing any more (the page was closed or reloaded mid-reply)
+   *  are ended, with the words they got to and a way to ask again. They stayed on
+   *  "Thinking…" for good, and Stop had nothing to stop. */
+  private async settleLeftBehind(list: TurnRow[], stopping?: string): Promise<void> {
+    for (const t of list) {
+      if (FINISHED.has(t.status) || this.running.has(t.turn_id)) continue;
+      const quiet = Date.now() - Math.max(t.user_message.created_at, this.heard.get(t.turn_id) ?? 0);
+      const alive = (await runningHere(t.turn_id)) || (t.origin !== DEVICE && quiet < FOREIGN_QUIET_MS);
+      if (alive && t.turn_id !== stopping) continue;
+      if (FINISHED.has(t.status) || this.running.has(t.turn_id)) continue; // settled while asking
+      if (alive) {
+        this.store.stopTurn?.(t.turn_id);
+        continue;
+      }
+      t.status = 'failed';
+      t.error = {
+        code: 'interrupted',
+        message: 'Primnox was closed or reloaded before this reply finished. Try again to get all of it.',
+        retryable: true,
+      };
+      await this.store.saveTurn(t).catch(() => undefined);
+      this.bus.emit(t.conversation_id, t.turn_id, 'turn.failed', t.error);
+    }
+  }
+
+  private async sweep() {
+    for (const cid of this.store.conversations.keys()) {
+      const open = this.store.peekTurns(cid);
+      if (open.some((t) => !FINISHED.has(t.status))) await this.settleLeftBehind(open);
+    }
   }
 
   /** Provider keys: this browser's store, or the vault when signed in. */
@@ -416,19 +497,69 @@ export class WebBackend {
     this.on('GET', '/conversations/{id}/history', async (_r, { id }) => {
       const c = this.store.conversations.get(id);
       if (!c) return { turns: [], head: this.bus.current(), gone: true };
+      const list = await this.store.turnsOf(id);
+      await this.settleLeftBehind(list);
       return {
-        turns: (await this.store.turnsOf(id)).map(publicTurn),
+        turns: list.map(publicTurn),
         head: this.bus.current(),
         incognito: c.incognito,
         memory_off: c.memory_off,
       };
     });
-    this.on('GET', '/conversations/{id}/feedback', () => ({ feedback: {} }));
+    this.on('GET', '/conversations/{id}/feedback', async (_r, { id }) => ({
+      feedback: Object.fromEntries((this.store.conversations.has(id) ? await this.store.turnsOf(id) : []).filter((t) => t.feedback).map((t) => [t.turn_id, t.feedback])),
+    }));
+    this.on('PUT', '/turns/{id}/feedback', async ({ body }, { id }) => {
+      const found = await this.findTurn(id);
+      if (!found) throw new HttpError(404, 'That message no longer exists. It may have been deleted.');
+      const rating = body?.rating === 1 || body?.rating === -1 ? (body.rating as 1 | -1) : null;
+      found.turn.feedback = rating === null ? null : { rating, reason: typeof body?.reason === 'string' ? body.reason.slice(0, 500) : null };
+      await this.store.saveTurn(found.turn);
+      return { feedback: found.turn.feedback };
+    });
+    // An edit of an older message: a new chat holding what came before it, asking
+    // the new words. The original isn't touched (desktop: chat/turns.py branch_before).
+    this.on('POST', '/turns/{id}/branch', async ({ body }, { id }) => {
+      const text = String(body?.text ?? '').trim();
+      if (!text) throw new HttpError(400, 'Type a message first.');
+      const found = await this.findTurn(id);
+      if (!found) throw new HttpError(404, 'That message no longer exists, so there is nothing to branch from.');
+      const from = this.conversation(found.turn.conversation_id);
+      if (from.incognito) throw new HttpError(400, 'Incognito chats can’t be branched.');
+      const retried = new Set(found.list.map((t) => t.retry_of).filter(Boolean));
+      const keep = found.list.filter((t) => t.seq < found.turn.seq && !retried.has(t.turn_id) && FINISHED.has(t.status));
+      const now = Date.now();
+      const c: ConversationRow = {
+        ...from,
+        id: `conv_${crypto.randomUUID()}`,
+        title: titleFrom(`${from.title} (edited)`),
+        created_at: now,
+        updated_at: now,
+        pinned_at: null,
+        archived_at: null,
+        turn_count: 0,
+      };
+      this.store.conversations.set(c.id, c);
+      await this.store.saveConversation(c);
+      const into = await this.store.turnsOf(c.id);
+      for (const [i, old] of keep.entries()) {
+        const t: TurnRow = { ...structuredClone(old), turn_id: `turn_${crypto.randomUUID()}`, conversation_id: c.id, seq: i + 1, retry_of: null };
+        into.push(t);
+        await this.store.saveTurn(t);
+      }
+      return this.createTurn(c.id, text, null, null, (found.turn.assets ?? []).map((a) => a.id));
+    });
     this.on('POST', '/conversations/{id}/turns', ({ body }, { id }) =>
       this.createTurn(id, String(body?.text ?? ''), null, body?.model_profile, Array.isArray(body?.asset_ids) ? body.asset_ids : []),
     );
-    this.on('DELETE', '/turns/{id}', (_r, { id }) => {
-      this.running.get(id)?.abort();
+    this.on('DELETE', '/turns/{id}', async (_r, { id }) => {
+      const ac = this.running.get(id);
+      if (ac) ac.abort();
+      else {
+        // Running in another tab or device: ask it to stop. Running nowhere: end it.
+        const found = await this.findTurn(id);
+        if (found) await this.settleLeftBehind([found.turn], id);
+      }
       return { ok: true, turn_id: id };
     });
     this.on('POST', '/turns/{id}/retry', async ({ body }, { id }) => {
@@ -557,13 +688,25 @@ export class WebBackend {
       return { id: a.id, title: a.title };
     });
 
-    this.on('GET', '/search', ({ query }) => {
+    this.on('GET', '/search', async ({ query }) => {
       const q = (query.get('q') ?? '').trim().toLowerCase();
-      const conversations = q
-        ? this.listConversations(false)
-            .filter((c) => c.title.toLowerCase().includes(q))
-            .map((c) => ({ id: c.id, title: c.title, archived: false, snippet: '' }))
-        : [];
+      if (!q) return { conversations: [], documents: [] };
+      const all = [...this.listConversations(false), ...this.listConversations(true)].filter((c) => !c.incognito);
+      const conversations: { id: string; title: string; archived: boolean; snippet: string }[] = [];
+      // Opened a few at a time: the words are decrypted here, in this browser, the first time they're searched.
+      for (let i = 0; i < all.length && conversations.length < 50; i += 16) {
+        const found = await Promise.all(
+          all.slice(i, i + 16).map(async (c) => {
+            const text = (await this.store.textOf?.(c.id)) ?? '';
+            const at = text.toLowerCase().indexOf(q);
+            if (at < 0 && !c.title.toLowerCase().includes(q)) return null;
+            const from = Math.max(0, at - 40);
+            const snippet = at < 0 ? '' : `${from ? '…' : ''}${text.slice(from, at + q.length + 80).replace(/\s+/g, ' ').trim()}…`;
+            return { id: c.id, title: c.title, archived: !!c.archived_at, snippet };
+          }),
+        );
+        conversations.push(...found.filter((f): f is NonNullable<typeof f> => !!f));
+      }
       return { conversations, documents: [] };
     });
 
@@ -836,7 +979,9 @@ export class WebBackend {
         if (f.kind === 'text') {
           const text = new TextDecoder().decode(data);
           const cut = text.length > TEXT_CHARS ? `${text.slice(0, TEXT_CHARS)}\n[… the rest of ${f.name} is left out]` : text;
-          notes.push(`Attached file ${f.name}:\n\`\`\`\n${cut}\n\`\`\``);
+          // A fence longer than any in the file, so nothing in it can end the block and read as the person's words.
+          const fence = '`'.repeat(Math.max(3, ...(cut.match(/`+/g) ?? []).map((r) => r.length + 1)));
+          notes.push(`Attached file ${f.name}:\n${fence}\n${cut}\n${fence}`);
         } else if (f.kind === 'image') parts.push({ type: 'image', mime: f.mime, data: toBase64(data) });
         else parts.push({ type: 'pdf', name: f.name, data: toBase64(data) });
       }
@@ -883,7 +1028,7 @@ export class WebBackend {
       a = {
         id: newArtifactId(),
         conversation_id: cid,
-        title: b.attrs.title?.replace(/\s+/g, ' ').trim().slice(0, 120) || 'Untitled',
+        title: (b.attrs.title || titleOf(b.content)).replace(/\s+/g, ' ').trim().slice(0, 120) || 'Untitled',
         kind,
         language: kind === 'code' ? b.attrs.language?.trim().slice(0, 40) || null : null,
         created_at: now,
@@ -918,12 +1063,15 @@ export class WebBackend {
   private async createTurn(cid: string, rawText: string, retryOf: string | null, profileName?: unknown, assetIds: unknown[] = []) {
     const text = rawText.trim();
     if (!text) throw new HttpError(400, 'Type a message first.');
+    if (new TextEncoder().encode(text).length > MAX_MESSAGE_BYTES)
+      throw new HttpError(400, 'That message is too long to keep. Save it as a text file and attach that instead.');
     const c = this.conversation(cid);
     const assets = assetIds
       .map((id) => this.store.files.find((f) => f.id === id))
       .filter((f): f is FileMeta => !!f);
     if (assets.length && c.incognito) throw new HttpError(400, 'Incognito chats keep nothing, so files can\u2019t be attached here.');
     const list = await this.store.turnsOf(cid);
+    await this.settleLeftBehind(list);
     const now = Date.now();
     const turn: TurnRow = {
       turn_id: `turn_${crypto.randomUUID()}`,
@@ -934,6 +1082,7 @@ export class WebBackend {
       user_message: { text, partial: false, blocks: [], created_at: now },
       assistant_message: null,
       error: null,
+      origin: DEVICE,
       ...(assets.length ? { assets: assets.map((f) => ({ id: f.id, name: f.name, kind: f.kind })) } : {}),
     };
     list.push(turn);
@@ -1001,6 +1150,10 @@ export class WebBackend {
 
     const ac = new AbortController();
     this.running.set(tid, ac);
+    // Held while this runs: how other tabs know a reply is alive (runningHere).
+    let release = () => {};
+    void navigator.locks?.request(turnLock(tid), () => new Promise<void>((r) => (release = r))).catch(() => undefined);
+    let checkpointed = performance.now();
     setStatus('thinking');
     // Other tabs and devices see the question now, and the reply as it streams.
     this.store.liveTurn?.(turn, 0, '');
@@ -1028,16 +1181,28 @@ export class WebBackend {
     let rerouted = false;
     let servedModel: string | null = null;
     let quota: FreeQuota | null = null;
+    let decision: Decision | null = null;
     if (usesJev) {
-      const [b, free] = await Promise.all([this.budget(), this.jevStatus ? this.jevStatus().catch(() => null) : Promise.resolve(null)]);
+      const said = {
+        text: turn.user_message.text,
+        attachments: clean[clean.length - 1]?.attachments?.length ?? 0,
+        history: clean.slice(0, -1).filter((m): m is ChatMessage & { role: 'user' | 'assistant' } => m.role === 'user' || m.role === 'assistant'),
+      };
+      const titles = [...this.store.artifacts.values()].filter((a) => a.conversation_id === cid).map((a) => a.title);
+      const [b, free, d] = await Promise.all([
+        this.budget(),
+        this.jevStatus ? this.jevStatus().catch(() => null) : Promise.resolve(null),
+        this.decide({ baseUrl: profile.base_url, apiKey: profile.api_key, signal: ac.signal }, said, titles),
+      ]);
+      decision = d;
       budget = b;
       quota = free;
       const before = list.filter((t) => t !== turn && t.seq < turn.seq);
       route = jevRoute({
-        text: turn.user_message.text,
-        attachments: clean[clean.length - 1]?.attachments?.length ?? 0,
-        history: clean.slice(0, -1).filter((m): m is ChatMessage & { role: 'user' | 'assistant' } => m.role === 'user' || m.role === 'assistant'),
-        lastTier: tierOf(before[before.length - 1]?.model),
+        ...said,
+        decision,
+        // A failed reply has no model: the level comes from the last one that has.
+        lastTier: before.map((t) => tierOf(t.model)).filter(Boolean).pop() ?? null,
         budget,
         free,
       });
@@ -1046,7 +1211,7 @@ export class WebBackend {
     const open = () =>
       this.router.stream(
         {
-          system,
+          system: system + nudge(decision, { artifacts: keeps, web: searches }),
           messages: clean,
           profile: ((p) => (searches ? { ...p, extraBody: withWebSearch(p.extraBody) } : p))(
             route ? { ...base, model: route.model, extraBody: route.extraBody } : base,
@@ -1088,13 +1253,28 @@ export class WebBackend {
     };
     // Same batching as web/client's turn driver: the interface re-renders per
     // event, so a token per event on a slow laptop is a re-render per token.
-    const flush = () => {
+    // This screen gets the words nearly as they come, less often as a reply grows
+    // (each batch is laid out again); other devices get them every flushMs, as one
+    // message is sent to each. At flushMs here too, replies arrived in lumps.
+    const paintMs = () => (this.flushMs < 40 ? this.flushMs : text.length < 6000 ? 40 : text.length < 24_000 ? 90 : 180);
+    let shared = 0;
+    let sharedAt = 0;
+    const share = () => {
+      if (text.length === shared) return;
+      this.store.liveTurn?.(turn, shared, text.slice(shared));
+      shared = text.length;
+      sharedAt = performance.now();
+    };
+    const flush = (last = true) => {
       if (timer) clearTimeout(timer);
       timer = null;
-      if (!pending) return;
-      this.bus.emit(cid, tid, 'token', { text: pending });
-      this.store.liveTurn?.(turn, text.length - pending.length, pending);
+      if (pending) this.bus.emit(cid, tid, 'token', { text: pending });
       pending = '';
+      if (last || performance.now() - sharedAt >= this.flushMs) share();
+      if (performance.now() - checkpointed > CHECKPOINT_MS) {
+        checkpointed = performance.now();
+        void this.store.checkpointTurn?.({ ...turn, assistant_message: { text, partial: true, blocks: [], created_at: Date.now() } }).catch(() => undefined);
+      }
     };
     // The reply is read as it streams: what's between <artifact> tags becomes
     // an artifact (artifacts.ts) and the rest is the reply. While one is being
@@ -1137,6 +1317,7 @@ export class WebBackend {
       }
     };
 
+    let finish = 'stop';
     try {
       attempts: for (;;) {
       for await (const ev of source) {
@@ -1165,12 +1346,14 @@ export class WebBackend {
           if (shown) {
             text += shown;
             pending += shown;
-            if (!timer) timer = setTimeout(flush, this.flushMs);
+            if (!timer) timer = setTimeout(() => flush(false), paintMs());
           }
+        } else if (ev.type === 'done') {
+          finish = ev.finishReason;
         } else if (ev.type === 'error') {
           if (ev.code === 'cancelled_by_user' || ac.signal.aborted) break;
           // The free router couldn't take it and nothing was shown: one cheap paid try, budget allowing.
-          // Jev couldn't take it and nothing was shown: one try on the free models.
+          // The paid models couldn't take it and nothing was shown: one try on the free ones.
           if (route && route.tier !== 'free' && !rerouted) {
             const next = retryAfterJev(ev.code, gotAny, quota);
             if (next) {
@@ -1203,8 +1386,9 @@ export class WebBackend {
               : null;
           report('failed', limit ? 'usage_limit' : ev.code);
           if (limit) await fail('usage_limit', limit, false);
-          else if (route?.tier === 'free' && ev.code === 'provider_rate_limited' && !text) await fail(ev.code, FREE_BUSY_NO_BUDGET, true);
-          else await fail(ev.code, friendlyModelError(ev.code, ev.message), ev.retryable);
+          else if (route?.tier === 'free' && ev.code === 'provider_rate_limited' && !text)
+            await fail(ev.code, pressure(budget) >= 0.8 ? FREE_BUSY_NO_BUDGET : 'The models are all busy right now. Try again in a minute.', true);
+          else await fail(ev.code, friendlyModelError(ev.code, ev.message, !!text), ev.retryable || ev.code === 'internal');
           return;
         }
       }
@@ -1213,12 +1397,14 @@ export class WebBackend {
     } catch (e) {
       if (!ac.signal.aborted) {
         await finishArtifacts();
+        turn.assistant_message = text ? { text, partial: true, blocks: [], created_at: Date.now() } : null;
         report('failed', 'provider_unreachable');
-        await fail('provider_unreachable', 'The model couldn’t be reached. Check your connection, then try again.', true);
+        await fail('provider_unreachable', friendlyModelError('provider_unreachable', e instanceof Error ? e.message : '', !!text), true);
         return;
       }
     } finally {
       this.running.delete(tid);
+      release();
     }
     await finishArtifacts();
     flush();
@@ -1231,10 +1417,21 @@ export class WebBackend {
       report('cancelled');
       return;
     }
+    if (!text.trim() && !turn.artifacts?.length) {
+      report('failed', 'empty_reply');
+      await fail('empty_reply', 'The model sent back nothing. Try again.', true);
+      return;
+    }
+    const blocks: unknown[] = [];
+    if (finish === 'length' || finish === 'max_tokens' || finish === 'MAX_TOKENS') {
+      const n = { code: 'reply_cut_off', message: 'This reply hit the length limit, so it stops early.' };
+      blocks.push({ type: 'notice', ...n });
+      this.bus.emit(cid, tid, 'turn.notice', n);
+    }
     turn.status = 'completed';
     // "Jev · low": the next message in this chat reads it (jev.ts tierOf).
     turn.model = route?.label ?? profile.model;
-    turn.assistant_message = { text, partial: false, blocks: [], created_at: Date.now() };
+    turn.assistant_message = { text, partial: false, blocks, created_at: Date.now() };
     await this.store.saveTurn(turn).catch(() => undefined);
     this.bus.emit(cid, tid, 'turn.completed', { assistant_message: { text } });
     report('completed');
@@ -1303,18 +1500,29 @@ export async function probeProvider(baseUrl: string, apiKey: string, apiType: 'a
   return result(true, 'ok', '', ids, r.status);
 }
 
-function friendlyModelError(code: string, message: string): string {
+/** What went wrong, for the person. What the provider or the browser said ("TypeError:
+ *  Failed to fetch", a block of JSON) goes to the console, never on screen. */
+function friendlyModelError(code: string, raw: string, started = false): string {
+  if (raw) console.warn(`[primnox web] model error ${code}: ${raw}`);
+  if (code === 'context_overflow' || /context.{0,20}(length|window)|maximum context|too many tokens|prompt is too long/i.test(raw))
+    return 'This chat has grown too long for the model. Start a new chat, or pick a model that takes more.';
+  if (code === 'provider_unreachable' && typeof navigator !== 'undefined' && navigator.onLine === false)
+    return 'You’re offline. Reconnect, then try again.';
   switch (code) {
     case 'provider_auth':
       return 'The provider turned down the API key. Check it in Settings, then Models.';
+    case 'provider_quota':
+      return 'The model provider says this account is out of credit. Add credit with them, or pick another model.';
     case 'provider_rate_limited':
       return 'The provider is limiting requests right now. Wait a moment, then try again.';
     case 'model_unavailable':
       return 'That model isn’t available from the provider. Pick another one in the model menu.';
+    case 'provider_unreachable':
+      return started
+        ? 'The connection to the model dropped, so this reply was cut off. Try again to get all of it.'
+        : 'The model couldn’t be reached. Check your connection, then try again.';
     default:
-      return message && !/^\d{3}\b/.test(message)
-        ? message
-        : 'The model stopped with an error. Try again.';
+      return 'The model turned this message down. Try again, or pick another model.';
   }
 }
 

@@ -23,6 +23,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
+    // Longer than the 5 s a single wait may take (tests/setup.ts).
+    testTimeout: 20_000,
     include: ['tests/**/*.test.{ts,tsx}'],
     restoreMocks: true,
   },

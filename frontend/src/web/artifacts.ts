@@ -168,9 +168,18 @@ function partialTail(s: string, token: string): number {
 /** Splits a streaming reply into what the person reads and the artifacts in it.
  *  push() returns the text that is safe to show now; anything that may be the
  *  start of a tag is held back until the next chunk says. */
+/* Small models often forget the tags and paste the whole page in a code block; that
+ * showed as a wall of code and nothing opened. A fenced block that starts as a whole
+ * page or picture is taken as an artifact once it is long enough to be one. */
+const FENCE = /(^|\n)([ \t]*```(?:html|svg|xml)?[ \t]*\r?\n\s*)(?=<!doctype html|<html[\s>]|<svg[\s>])/i;
+/** The end of the text might be the start of one: wait for more before showing it. */
+const FENCE_TAIL = /(?:^|\n)([ \t]*`{1,3}(?:[a-z]{0,4})?[ \t]*(?:\r?\n\s*(?:<[!a-z ]{0,13})?)?)$/i;
+const FENCE_END = /\r?\n[ \t]*```[ \t]*(?=\r?\n|$)/;
+const FENCED_MIN = 600;
+
 export class ArtifactStream {
   private buf = '';
-  private inside: { attrs: Record<string, string>; content: string } | null = null;
+  private inside: { attrs: Record<string, string>; content: string; fence?: string; opened: boolean } | null = null;
   /** A tag's own line break goes with it, even when it arrives in the next chunk. */
   private eatBreak = false;
   readonly blocks: ArtifactBlock[] = [];
@@ -197,8 +206,16 @@ export class ArtifactStream {
       }
       if (!this.inside) {
         const at = this.buf.search(/<artifact[\s>]/i);
+        const fence = FENCE.exec(this.buf);
+        if (fence && (at < 0 || fence.index < at)) {
+          const start = fence.index + fence[1]!.length;
+          shown += this.buf.slice(0, start);
+          this.buf = this.buf.slice(start + fence[2]!.length);
+          this.inside = { attrs: { kind: /^<svg/i.test(this.buf) ? 'svg' : 'html' }, content: '', fence: fence[2]!, opened: false };
+          continue;
+        }
         if (at < 0) {
-          const keep = partialTail(this.buf, OPEN);
+          const keep = Math.max(partialTail(this.buf, OPEN), FENCE_TAIL.exec(this.buf)?.[1]?.length ?? 0);
           shown += this.buf.slice(0, this.buf.length - keep);
           this.buf = this.buf.slice(this.buf.length - keep);
           return shown;
@@ -210,10 +227,34 @@ export class ArtifactStream {
           return shown;
         }
         shown += this.buf.slice(0, at);
-        this.inside = { attrs: parseAttrs(this.buf.slice(at + OPEN.length, end)), content: '' };
+        this.inside = { attrs: parseAttrs(this.buf.slice(at + OPEN.length, end)), content: '', opened: true };
         this.buf = this.buf.slice(end + 1);
         this.eatBreak = true;
         this.on.open?.(this.inside.attrs);
+      } else if (this.inside.fence !== undefined) {
+        const end = FENCE_END.exec(this.buf);
+        const take = end ? end.index : this.buf.length - (/\r?\n?[ \t]*`{0,3}$/.exec(this.buf)?.[0].length ?? 0);
+        this.inside.content += this.buf.slice(0, take);
+        this.buf = this.buf.slice(take);
+        if (!this.inside.opened && this.inside.content.length >= FENCED_MIN) {
+          this.inside.opened = true;
+          this.inside.attrs.title = titleOf(this.inside.content);
+          this.on.open?.(this.inside.attrs);
+        }
+        if (!end) return shown;
+        const { attrs, content, fence: head, opened } = this.inside;
+        this.inside = null;
+        if (!opened) {
+          // A few lines of example: part of the answer, shown as it was written.
+          shown += head + content + this.buf.slice(0, end[0].length);
+          this.buf = this.buf.slice(end[0].length);
+          continue;
+        }
+        this.buf = this.buf.slice(end[0].length);
+        this.eatBreak = true;
+        const b = { attrs, content, closed: true };
+        this.blocks.push(b);
+        this.on.close?.(b);
       } else {
         const at = this.buf.toLowerCase().indexOf(CLOSE);
         if (at < 0) {
@@ -236,6 +277,12 @@ export class ArtifactStream {
   /** The reply ended: what was held back is shown, and an artifact cut off
    *  mid-way is still kept (the person can ask to finish it). */
   end(): string {
+    if (this.inside && !this.inside.opened) {
+      const rest = `${this.inside.fence ?? ''}${this.inside.content}${this.buf}`;
+      this.inside = null;
+      this.buf = '';
+      return rest;
+    }
     if (this.inside) {
       const b = { attrs: this.inside.attrs, content: tidy(this.inside.content + this.buf), closed: false };
       this.inside = null;
@@ -248,6 +295,12 @@ export class ArtifactStream {
     this.buf = '';
     return rest;
   }
+}
+
+/** A name from the thing itself, for when the model gave none. */
+export function titleOf(content: string): string {
+  const m = /<title[^>]*>([^<]{1,200})<\/title>/i.exec(content) ?? /<h1[^>]*>([^<]{1,200})<\/h1>/i.exec(content) ?? /^#{1,2} +(.{1,200})$/m.exec(content);
+  return m ? m[1]!.trim() : '';
 }
 
 /** A model that fenced the content anyway: the fence is not part of it. */

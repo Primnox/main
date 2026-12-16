@@ -1,0 +1,18 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const url = 'http://localhost:5480';
+export default defineConfig({
+  testDir: '.', testMatch: 'look.spec.ts',
+  outputDir: './out/evidence',
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
+  fullyParallel: true,
+  workers: Number(process.env.WORKERS ?? 4),
+  retries: 0,
+  reporter: [['list'], ['json', { outputFile: process.env.RESULTS ?? 'out/look.json' }]],
+  use: { baseURL: url, screenshot: 'only-on-failure', trace: 'retain-on-failure', actionTimeout: 10_000, viewport: { width: 1280, height: 800 } },
+  webServer: { command: 'npx tsx rig/server.ts', stdout: 'pipe', stderr: 'pipe', url, reuseExistingServer: true, timeout: 30_000 },
+  projects: [
+    { name: 'chromium', use: { browserName: 'chromium' } },
+  ],
+});

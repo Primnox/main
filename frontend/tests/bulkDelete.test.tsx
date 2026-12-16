@@ -1,6 +1,6 @@
 /* Several chats can be ticked and deleted together, after one confirmation. */
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { PrimnoxFluentProvider } from '@primnox/ui';
 import { RecentsPanel } from '../src/app/RecentsPanel';
 import type { ChatApi } from '../src/app/data/useChat';
@@ -36,9 +36,10 @@ describe('deleting several chats', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     expect(chat.deleteConversation).not.toHaveBeenCalled();
-    expect(await screen.findByText('Delete 2 chats?')).toBeTruthy();
-    const buttons = screen.getAllByRole('button', { name: 'Delete' });
-    fireEvent.click(buttons[buttons.length - 1]);
+    // hidden: in jsdom, which has no layout, Fluent can leave the dialog aria-hidden when a menu
+    // closed just before it. Chromium does not (12 of 12 opens, with no pause between clicks).
+    const dialog = (await screen.findByText('Delete 2 chats?')).closest<HTMLElement>('[role="dialog"],[role="alertdialog"]')!;
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete', hidden: true }));
     await waitFor(() => expect(chat.deleteConversation).toHaveBeenCalledTimes(2));
     expect(vi.mocked(chat.deleteConversation).mock.calls.map((c) => c[0]).sort()).toEqual(['b', 'c']);
     expect(screen.queryByRole('checkbox')).toBeNull();

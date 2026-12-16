@@ -41,6 +41,9 @@ export type TurnRow = {
   assets?: { id: string; name: string; kind: string }[];
   /** Artifacts this reply made or changed (artifacts.ts), at the version it left. */
   artifacts?: { id: string; title: string; kind: string; language: string | null; version: number }[];
+  /** The browser running it (backend.ts DEVICE), so a reply left behind by a closed page is recognised. */
+  origin?: string;
+  feedback?: { rating: 1 | -1; reason: string | null } | null;
 };
 
 export type ProfileRow = {
@@ -55,7 +58,13 @@ export type ProfileRow = {
 };
 
 /** A change that came from another tab or device, for the open interface. */
-export type RemoteChange = { type: 'list' } | { type: 'turn'; cid: string; prev: TurnRow | null; next: TurnRow };
+export type RemoteChange =
+  | { type: 'list' }
+  | { type: 'turn'; cid: string; prev: TurnRow | null; next: TurnRow }
+  /** The open chat was deleted somewhere else. */
+  | { type: 'gone'; cid: string }
+  /** Stop was pressed on another tab or device. */
+  | { type: 'stop'; tid: string };
 
 /**
  * Where WebBackend keeps chats. WebStore: one browser, no account (phase 1).
@@ -89,6 +98,12 @@ export interface ChatStore {
   deleteArtifact(id: string): Promise<void>;
   /** Streaming text to the person's other open tabs and devices. */
   liveTurn?(t: TurnRow, offset: number, delta: string): void;
+  /** Ask whichever tab or device is running this reply to stop it. */
+  stopTurn?(tid: string): void;
+  /** Keep a reply's words so far in this browser while it streams: no request, only so a closed page loses little. */
+  checkpointTurn?(t: TurnRow): Promise<void>;
+  /** One chat's words, for search, without keeping the chat open in memory. */
+  textOf?(cid: string): Promise<string>;
   onRemote?(fn: (e: RemoteChange) => void): () => void;
 }
 

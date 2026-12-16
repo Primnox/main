@@ -30,6 +30,8 @@ import { ChatView } from './views/ChatView';
 import type { SettingsTab } from './views/SettingsView';
 import { WellbeingReminder } from './WellbeingReminder';
 import { BetaNotice } from '../web/BetaNotice';
+import { openedAt, usePlace, type Place } from '../web/place';
+import { SavingNotice } from '../web/SavingNotice';
 
 /* Chat is what opens first; the other screens load when first visited, so the
    first paint does not wait for the code editor, settings and study screens. */
@@ -65,15 +67,18 @@ const OPEN_ERROR_TITLE_MAX = 48;
 
 /* Library's tabs. Lessons is Study: it opens by itself from a chat, and its
    lessons are kept here with everything else. */
-const LIBRARY_TABS: { view: RailView; label: string }[] = [
+/* Primnox Web keeps files and artifacts; the rest need the desktop's backend, and
+   a tab that only says "not here" is worse than no tab. */
+const LIBRARY_TABS: { view: RailView; label: string }[] = ([
   { view: 'library', label: 'Files' },
   { view: 'notes', label: 'Notes' },
   { view: 'projects', label: 'Projects' },
   { view: 'calendar', label: 'Calendar' },
   { view: 'study', label: 'Lessons' },
-];
+] as { view: RailView; label: string }[]).filter((t) => !IS_WEB || t.view === 'library');
 
 function LibraryTabs({ active, onSelect }: { active: RailView; onSelect: (view: RailView) => void }) {
+  if (LIBRARY_TABS.length < 2) return null;
   return (
     <TabList
       selectedValue={active}
@@ -458,7 +463,8 @@ function Shell() {
     // as it disappears.
     // The chat open when Primnox last closed, if it is still there; else the
     // newest (lastChat.ts).
-    const latest = chatToOpen(conversations, rememberedChat());
+    // A link to a chat opens that one.
+    const latest = chatToOpen(conversations, (IS_WEB && openedAt?.chat) || rememberedChat());
     // A failure is held in openError and shown with a retry, not thrown here.
     (latest ? openConversation(latest.id) : newChat()).catch(() => undefined);
   }, [conversationsLoaded, conversations, openConversation, newChat]);
@@ -555,7 +561,7 @@ function Shell() {
         setSettingsOpen(true);
         setRailOverlay(false);
       }}
-      onMemory={() => {
+      onMemory={IS_WEB ? undefined : () => {
         setSettingsOpen(false);
         navigate('memory');
       }}
@@ -580,6 +586,36 @@ function Shell() {
     </FluentRail>
   );
 
+  /* Primnox Web: the address follows the screen, and Back moves inside the app (web/place.ts). */
+  const showPlace = (p: Place) => {
+    if (p.settings) {
+      setSettingsTab(p.settings as SettingsTab);
+      setSettingsOpen(true);
+      return;
+    }
+    if (p.chat) {
+      if (p.chat === state.id) navigate('chats');
+      else goToConversation(p.chat);
+    } else if (p.view === 'chats') {
+      navigate('chats');
+      if (state.turns.length) newChat().catch(() => undefined);
+    } else navigate(p.view as RailView);
+  };
+  usePlace(
+    IS_WEB,
+    conversationsLoaded && !!state.id,
+    { view: activeView, chat: state.id && state.turns.length && !state.incognito ? state.id : null, settings: settingsOpen ? settingsTab : null },
+    showPlace,
+  );
+  const openedPlace = useRef(false);
+  useEffect(() => {
+    if (!IS_WEB || openedPlace.current) return;
+    openedPlace.current = true;
+    if (openedAt && !openedAt.chat && (openedAt.settings || openedAt.view !== 'chats')) showPlace(openedAt);
+    // Once, as the app opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   if (control.compact && state.id) {
     return (
       <ControlPanel
@@ -595,6 +631,7 @@ function Shell() {
   return (
     <div className={styles.frame}>
       <WellbeingReminder />
+      {IS_WEB && <SavingNotice />}
       {IS_WEB && (
         <BetaNotice
           onPrivacy={() => {

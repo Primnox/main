@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FREE_ROUTER, JEV_MODEL, freeLeft, isHard, pressure, retryAfterFree, retryAfterJev, route, tierOf, type Budget } from './jev';
+import { afterEach, vi } from 'vitest';
+import { askJev, DECIDER, decisionRequest, FREE_ROUTER, freeLeft, MODELS, nudge, pressure, readDecision, retryAfterFree, retryAfterJev, route, tierOf, type Budget } from './jev';
 
 const budget = (five: number, week = 0, month: number | null = 0): Budget => ({
   fiveHour: { usedUsd: five, limitUsd: 0.15 },
@@ -9,11 +10,27 @@ const budget = (five: number, week = 0, month: number | null = 0): Budget => ({
 const fresh = budget(0);
 const say = (text: string, more: Partial<Parameters<typeof route>[0]> = {}) => route({ text, attachments: 0, history: [], budget: fresh, ...more });
 
-describe('Jev answers every message', () => {
-  it('easy or hard, any language: Jev on low reasoning effort', () => {
-    for (const t of ['hi', '¿Qué tiempo hace en Madrid en mayo?', 'design me a platform like Google Apps Script', 'Implement a trie in Rust', '   '])
-      expect(say(t)).toMatchObject({ tier: 'low', model: JEV_MODEL, extraBody: { reasoning: { effort: 'low' } }, label: 'Jev · low' });
-    expect(say('what is this?', { attachments: 1 }).tier).toBe('low');
+const jev = (level: number, web = 0, artifact = 0) => ({ level, web, artifact });
+
+describe('Jev decides, the code routes', () => {
+  it('simple goes to the quick model, hard to the stronger one, each with its backups', () => {
+    expect(say('hi', { decision: jev(0.1) })).toMatchObject({ tier: 'low', model: MODELS.low[0], extraBody: { models: MODELS.low }, label: 'Jev · low' });
+    expect(say('build me a platform', { decision: jev(1.9) })).toMatchObject({ tier: 'medium', model: MODELS.medium[0], extraBody: { models: MODELS.medium }, label: 'Jev · medium' });
+  });
+
+  it('never sends the chat to a router or to the decision model', () => {
+    for (const m of [...MODELS.low, ...MODELS.medium]) expect(m).not.toMatch(/jev|auto|router/);
+  });
+
+  it('an ordinary message keeps the model the chat is on, either way', () => {
+    expect(say('and then?', { decision: jev(1), lastTier: 'medium' }).tier).toBe('medium');
+    expect(say('and then?', { decision: jev(1), lastTier: 'low' }).tier).toBe('low');
+    expect(say('thanks!', { decision: jev(0.2), lastTier: 'medium' }).tier).toBe('low');
+  });
+
+  it('no answer from Jev: the chat stays where it was, or starts on the quick model', () => {
+    expect(say('hello')).toMatchObject({ tier: 'low', reason: 'Jev didn’t answer' });
+    expect(say('hello', { lastTier: 'medium' }).tier).toBe('medium');
   });
 
   it('80% of any budget window used: everything goes free', () => {
@@ -42,8 +59,8 @@ describe('Jev answers every message', () => {
 describe('when Jev can’t take it', () => {
   const q = (today: number, lastMinute = 0) => ({ today, dayLimit: 50, lastMinute, minuteLimit: 20 });
   it('busy or down before any word: one try on the free models', () => {
-    expect(retryAfterJev('provider_rate_limited', false, q(3))).toMatchObject({ tier: 'free', reason: 'Jev busy' });
-    expect(retryAfterJev('model_unavailable', false, null)).toMatchObject({ tier: 'free', reason: 'Jev unavailable' });
+    expect(retryAfterJev('provider_rate_limited', false, q(3))).toMatchObject({ tier: 'free', reason: 'paid models busy' });
+    expect(retryAfterJev('model_unavailable', false, null)).toMatchObject({ tier: 'free', reason: 'paid models unavailable' });
   });
   it('not once words were shown, for a refused key, or with the free requests spent', () => {
     expect(retryAfterJev('provider_rate_limited', true, null)).toBeNull();
@@ -52,33 +69,49 @@ describe('when Jev can’t take it', () => {
   });
 });
 
-describe('Jev reads the conversation', () => {
-  const codeChat = [
-    { role: 'user' as const, content: 'Why does this throw?\n```ts\nconst a = b!.c;\n```' },
-    { role: 'assistant' as const, content: '`b` is undefined at that point. Check it first.' },
-  ];
+describe('asking Jev', () => {
+  const at = { baseUrl: 'https://openrouter.ai/api/v1/', apiKey: 'k' };
+  const what = { text: 'hi', attachments: 0, history: [] };
+  const answer = (level: unknown, web: unknown = 0.1, artifact: unknown = 0.1) => ({ answers: { level: { score: level }, web: { noul: web }, artifact: { noul: artifact } } });
+  afterEach(() => vi.unstubAllGlobals());
 
-  it('a short follow-up in a code chat stays hard', () => {
-    expect(isHard({ text: 'now make it faster', attachments: 0, history: codeChat })).toBe(true);
-    expect(isHard({ text: 'why?', attachments: 0, history: codeChat })).toBe(true);
+  it('posts typed questions to /decisions and reads the numbers', async () => {
+    const f = vi.fn(async (_u: string, _i: RequestInit) => new Response(JSON.stringify(answer(1.8, 0.2, 0.9))));
+    vi.stubGlobal('fetch', f);
+    expect(await askJev(at, what)).toEqual({ level: 1.8, web: 0.2, artifact: 0.9 });
+    expect(f.mock.calls[0]![0]).toBe('https://openrouter.ai/api/v1/decisions');
+    expect(JSON.parse(String(f.mock.calls[0]![1].body))).toMatchObject({ model: DECIDER, questions: { level: { type: 'score' }, web: { type: 'noul' }, artifact: { type: 'noul' } } });
   });
 
-  it('the same follow-up in small talk stays free', () => {
-    const chat = [
-      { role: 'user' as const, content: 'Suggest a film for tonight' },
-      { role: 'assistant' as const, content: 'Try Paddington 2.' },
-    ];
-    expect(isHard({ text: 'why?', attachments: 0, history: chat })).toBe(false);
+  it('refused, broken, unreachable or slow: null, in time', async () => {
+    vi.stubGlobal('fetch', async () => new Response('no', { status: 503 }));
+    expect(await askJev(at, what)).toBeNull();
+    vi.stubGlobal('fetch', async () => new Response('<html>'));
+    expect(await askJev(at, what)).toBeNull();
+    vi.stubGlobal('fetch', async () => Promise.reject(new TypeError('Failed to fetch')));
+    expect(await askJev(at, what)).toBeNull();
+    vi.stubGlobal('fetch', (_u: string, i: RequestInit) => new Promise((_r, no) => i.signal!.addEventListener('abort', () => no(new Error('aborted')))));
+    const t = performance.now();
+    expect(await askJev(at, what, [], 50)).toBeNull();
+    expect(performance.now() - t).toBeLessThan(1000);
   });
 
-  it('a chat answered on a paid tier keeps it for its follow-ups', () => {
-    expect(isHard({ text: 'continue', attachments: 0, history: [], lastTier: 'low' })).toBe(true);
-    expect(isHard({ text: 'continue', attachments: 0, history: [], lastTier: 'free' })).toBe(false);
+  it('numbers that make no sense are not acted on', () => {
+    for (const bad of [null, {}, answer('2'), answer(7), answer(1, 1.5), answer(1, 0.5, Number.NaN)]) expect(readDecision(bad)).toBeNull();
   });
 
-  it('a long chat is hard: free models have smaller windows', () => {
-    const long = [{ role: 'user' as const, content: 'x '.repeat(6500) }];
-    expect(isHard({ text: 'and?', attachments: 0, history: long })).toBe(true);
+  it('a huge message or chat stays well under Jev’s limit, with both ends of the message', () => {
+    const r = decisionRequest({ text: `START${'x'.repeat(300_000)}END`, attachments: 2, history: Array.from({ length: 50 }, () => ({ role: 'user' as const, content: 'y'.repeat(50_000) })) });
+    expect(JSON.stringify(r).length).toBeLessThan(20_000);
+    expect(r.state.message).toMatch(/^START[\s\S]*END$/);
+  });
+
+  it('tells the model plainly when to make an artifact or search, only where it can', () => {
+    const can = { artifacts: true, web: true };
+    expect(nudge(jev(1, 0.9, 0.9), can)).toMatch(/<artifact>[\s\S]*search the web/);
+    expect(nudge(jev(1, 0.1, 0.1), can)).toBe('');
+    expect(nudge(jev(1, 0.9, 0.9), { artifacts: false, web: false })).toBe('');
+    expect(nudge(null, can)).toBe('');
   });
 
   it('reads back the tier from a saved reply', () => {

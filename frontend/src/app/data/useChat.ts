@@ -159,6 +159,13 @@ export function useChat() {
     [refreshList, openConversation, newChat],
   );
 
+  // Deleted on another tab or device while open here (Primnox Web).
+  useEffect(() => {
+    const gone = (e: Event) => void leave((e as CustomEvent<string>).detail).catch(() => undefined);
+    window.addEventListener('primnox:chat-gone', gone);
+    return () => window.removeEventListener('primnox:chat-gone', gone);
+  }, [leave]);
+
   const renameConversation = useCallback(
     async (id: string, title: string) => {
       await api.updateConversation(id, { title });

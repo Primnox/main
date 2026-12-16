@@ -11,13 +11,31 @@ Primnox Web:
   document, diagram, image or code file in its reply and it is converted into an artifact as it
   streams, so every model can make one, free ones included. Versions, restore, rename, copy, the
   page's own saved data, and sync to your other devices, all encrypted. None in incognito chats.
-- Jev is TypeSafe's Jev Router on OpenRouter (`typesafe/jev-router`): hard messages go to it,
-  easy ones still go to free models first.
-- Jev picks the model for beta credit, per message: easy ones go to OpenRouter's free models, hard
-  ones (code, maths, files, long chats, and their follow-ups) to a paid model while the person's
-  budget allows, never the most expensive tier. It switches to a cheap paid model when the free
-  ones are busy or today's shared free requests are used up, and the Admin page shows where every
-  reply went, what was switched, and the free requests left today and this minute.
+- Jev decides and Primnox routes. Jev (`typesafe/jev-1.14`, TypeSafe's decision model) says how hard
+  each beta credit message is, whether it needs the web and whether something should be made; the
+  app then picks from a fixed list (a quick model or a stronger one, each with backups). A chat stays
+  on its model unless a message is clearly harder or simpler. Jev has 1.2 seconds: if it is slow or
+  down the chat carries on as it was. Free models take over when the paid ones can't answer, and
+  from 80% of a budget window. The Admin page shows where every reply went.
+- Artifacts open by themselves every time, including when one is the last thing in a reply, and when a
+  later message changes one. A whole page a model pastes as a code block becomes an artifact too. On a
+  phone the panel's Close button stays on the screen.
+- A chat is never lost quietly: one message too big to store no longer stops everything after it from
+  saving, and a notice says when chats haven't been saved to the account yet.
+- A reply left behind by a refresh or a closed tab ends with what had arrived and a Retry, instead of
+  "Thinking…" for ever. Stop works from any tab or device. Replies that stall, end early, fail half-way
+  or come back empty say so.
+- Signing out forgets the key on this browser, signs the other tabs out too, and leaves no drafts for
+  the next person.
+- Back and Forward move between chats, and every chat has its own address.
+- Search looks inside messages. "Edit in a new chat" and thumbs up or down work.
+- Faster: the sign-in page no longer waits for the whole app, typing stays instant in long chats, and
+  replies arrive smoothly rather than in lumps.
+- Screens the web doesn't have (notes, projects, calendar, lessons, integrations, tuning, benchmark) are no
+  longer offered. Errors are sentences, never raw text. Chemistry and algebra that start with a number
+  show as maths.
+- `qa/web`: stress tests that drive the real web app in real browsers against a local stand-in for
+  sign-in, storage and models.
 - An Admin page for admins and managers: overview numbers, people and invitations, per-person credit
   controls, an activity log, and (disclosed to testers) their chats.
 - Roles: admin, manager and beta tester. Admins and managers get a People section in

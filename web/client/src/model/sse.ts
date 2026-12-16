@@ -15,9 +15,13 @@ export interface SSEMessage {
   data: string;
 }
 
+/** Providers send a comment every few seconds while they work, so this much silence is a dead connection. */
+export const IDLE_MS = 45_000;
+
 export async function* parseSSE(
   body: ReadableStream<Uint8Array>,
   signal?: AbortSignal,
+  idleMs = IDLE_MS,
 ): AsyncGenerator<SSEMessage> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
@@ -51,7 +55,13 @@ export async function* parseSSE(
   try {
     for (;;) {
       if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
-      const { done, value } = await reader.read();
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const { done, value } = await Promise.race([
+        reader.read(),
+        new Promise<never>((_, no) => {
+          timer = setTimeout(() => no(new Error('the model went quiet')), idleMs);
+        }),
+      ]).finally(() => clearTimeout(timer));
       if (done) break;
       buf += decoder.decode(value, { stream: true });
 
@@ -69,6 +79,9 @@ export async function* parseSSE(
     }
     const trailing = take();
     if (trailing) yield trailing;
+  } catch (e) {
+    void reader.cancel().catch(() => undefined); // hang up, or a silent stream stays open
+    throw e;
   } finally {
     reader.releaseLock();
   }

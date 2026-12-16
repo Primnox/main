@@ -171,3 +171,36 @@ describe('an artifact in a reply', () => {
     expect(((await call(b, 'GET', '/artifacts')).json as any).artifacts).toHaveLength(0);
   });
 });
+
+describe('a whole page in a code block, without the tags', () => {
+  const page = `<!DOCTYPE html>\n<html><head><title>Tip splitter</title></head><body>${'<p>row</p>\n'.repeat(90)}</body></html>`;
+  /** The reply pushed in pieces of `n` characters. */
+  const read = (reply: string, n: number) => {
+    const s = new ArtifactStream();
+    let shown = '';
+    for (let i = 0; i < reply.length; i += n) shown += s.push(reply.slice(i, i + n));
+    return { shown: shown + s.end(), blocks: s.blocks };
+  };
+  it.each([1, 2, 3, 7, 50, 100_000])('becomes an artifact named by its title, in pieces of %i', (n) => {
+    const r = read(`Sure!\n\n\`\`\`html\n${page}\n\`\`\`\n\nEnjoy.`, n);
+    expect(r.blocks).toEqual([{ attrs: { kind: 'html', title: 'Tip splitter' }, content: page, closed: true }]);
+    expect(r.shown.replace(/\s+/g, ' ')).toBe('Sure! Enjoy.');
+  });
+  it.each([1, 2, 3, 7, 50, 100_000])('short examples and other code are shown exactly as written, in pieces of %i', (n) => {
+    for (const reply of [
+      'So:\n\n```html\n<!doctype html><html><body>Hi</body></html>\n```\n\nThat is all.',
+      '```python\nprint("<html>")\n```\n\nand `x` and ```js\nlet a = `b`;\n```',
+      'Use ```` ``` ```` for a fence.\n\n```',
+      '```html\n<div>part of a page</div>\n```',
+      '```html\n<!doctype html><html>unfinished',
+    ]) {
+      const r = read(reply, n);
+      expect(r.shown).toBe(reply);
+      expect(r.blocks).toEqual([]);
+    }
+  });
+  it('cut off half-way: kept, and marked unfinished', () => {
+    const r = read(`\`\`\`html\n${page.slice(0, 900)}`, 20);
+    expect(r.blocks).toMatchObject([{ closed: false, attrs: { kind: 'html' } }]);
+  });
+});

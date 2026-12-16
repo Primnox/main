@@ -27,6 +27,7 @@ import {
 import { PnxArchive, PnxArchive20, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxFolderAdd20, PnxList, PnxMore, PnxPin, PnxPinFilled, PnxPinOff, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
 import { useWaitingChats } from './data/waitingChats';
 import { api } from '../lib/crs';
+import { IS_WEB } from '../lib/platform';
 import { RANGE_LABEL, readRecentsRange, withinRange, writeRecentsRange, type RecentsRange } from './recentsRange';
 import type { ChatApi } from './data/useChat';
 import { ArchivedChatsDialog } from './ArchivedChatsDialog';
@@ -614,7 +615,7 @@ function RowMenu({
           <MenuItem icon={c.pinned_at ? <PnxPinOff /> : <PnxPin />} onClick={() => actions.onPin(c)}>
             {c.pinned_at ? 'Unpin' : 'Pin'}
           </MenuItem>
-          {!c.incognito && (
+          {!c.incognito && !IS_WEB && (
             <Menu>
               <MenuTrigger disableButtonEnhancement>
                 <MenuItem icon={<PnxFolder />}>Move to project</MenuItem>

@@ -95,6 +95,8 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
   };
 
   const active = profiles.find((p) => p.active);
+  // Testers see which model answers, not how it's paid for.
+  const shown = (p?: { name: string; model: string }) => (p?.model === 'typesafe/jev-router' ? 'Jev' : p?.name);
 
   const select = async (name: string) => {
     setBusy(name);
@@ -126,8 +128,8 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
       }}
     >
       <MenuTrigger disableButtonEnhancement>
-        <button type="button" className={styles.trigger} title={active?.name ?? 'Model'} aria-label={`Model: ${active?.name ?? 'choose a model'}`}>
-          <Text className={styles.triggerLabel}>{active?.name ?? 'Model'}</Text>
+        <button type="button" className={styles.trigger} title={shown(active) ?? 'Model'} aria-label={`Model: ${shown(active) ?? 'choose a model'}`}>
+          <Text className={styles.triggerLabel}>{shown(active) ?? 'Model'}</Text>
           <PnxChevronDown fontSize={12} className={styles.chevron} />
         </button>
       </MenuTrigger>
@@ -139,9 +141,9 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
               name="model"
               value={p.name}
               disabled={busy === p.name}
-              secondaryContent={<span className={styles.itemModel}>{p.model}</span>}
+              secondaryContent={<span className={styles.itemModel}>{shown(p) === p.name ? p.model : p.name}</span>}
             >
-              {p.name}
+              {shown(p)}
             </MenuItemRadio>
           ))}
           {withEffort && (

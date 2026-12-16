@@ -1,0 +1,128 @@
+{
+ "fixed": [
+  {
+   "sev": "Critical",
+   "was": "One very long message silently stopped every later chat from saving, for good.",
+   "now": "Only that message stays on the device; everything else saves, and a notice says when something hasn't."
+  },
+  {
+   "sev": "Critical",
+   "was": "After signing out, the key stayed on the browser although the dialog said it was forgotten.",
+   "now": "It is deleted before sign-out finishes."
+  },
+  {
+   "sev": "Serious",
+   "was": "Refreshing during a reply left “Thinking…” for ever, lost the words so far, and Stop did nothing.",
+   "now": "The words are kept, the reply ends with a Retry, and Stop works from any tab or device."
+  },
+  {
+   "sev": "Serious",
+   "was": "On a phone an open artifact covered the chat and its Close button was off the screen.",
+   "now": "Close always stays on the screen, down to 320 pixels wide."
+  },
+  {
+   "sev": "Serious",
+   "was": "Artifacts often didn't open: when the artifact was the last thing in a reply, or when the model pasted the page as code.",
+   "now": "Both open by themselves."
+  },
+  {
+   "sev": "Serious",
+   "was": "The chat was sent to OpenRouter's own router, which could change model on every message.",
+   "now": "Jev only decides; Primnox picks from a fixed list and stays on one model in a chat."
+  },
+  {
+   "sev": "Serious",
+   "was": "Other open tabs kept showing the chats after sign-out, and unsent drafts could be read by the next person.",
+   "now": "Other tabs sign out too, and drafts belong to one account."
+  },
+  {
+   "sev": "Serious",
+   "was": "Replies that stalled, ended early, failed half-way or came back empty looked finished or never ended.",
+   "now": "Each says what happened and offers Retry."
+  },
+  {
+   "sev": "Serious",
+   "was": "When the paid model had a server error there was no backup.",
+   "now": "It tries the backup models, then the free ones."
+  },
+  {
+   "sev": "Serious",
+   "was": "A file you attached could close its own quote marks and pass its words off as yours.",
+   "now": "The quoting can't be closed from inside the file."
+  },
+  {
+   "sev": "Medium",
+   "was": "Back left the app, and chats had no link.",
+   "now": "Back and Forward move between chats; each has an address."
+  },
+  {
+   "sev": "Medium",
+   "was": "Every key press redrew the whole chat, so typing lagged in long chats.",
+   "now": "The letter shows at once."
+  },
+  {
+   "sev": "Medium",
+   "was": "Raw errors such as “TypeError: Failed to fetch” were shown.",
+   "now": "Plain sentences."
+  },
+  {
+   "sev": "Medium",
+   "was": "Search only looked at titles.",
+   "now": "It looks inside messages."
+  },
+  {
+   "sev": "Medium",
+   "was": "“Edit in a new chat” and thumbs up or down said “not available yet”.",
+   "now": "They work."
+  },
+  {
+   "sev": "Medium",
+   "was": "A chat deleted on another device stayed open and could come back.",
+   "now": "You are moved out of it and it stays deleted."
+  },
+  {
+   "sev": "Medium",
+   "was": "Calendar, Integrations, Notes and other screens led nowhere on the web.",
+   "now": "They are not offered on the web."
+  },
+  {
+   "sev": "Minor",
+   "was": "Sign-in buttons were hard to see.",
+   "now": "Bigger, brighter, with a clear focus ring."
+  },
+  {
+   "sev": "Minor",
+   "was": "Chemistry like 6CO₂ + 6H₂O showed as raw code.",
+   "now": "It shows as maths."
+  },
+  {
+   "sev": "Minor",
+   "was": "A reply that was only an artifact had no “ask again” button.",
+   "now": "It has one."
+  }
+ ],
+ "speed": [
+  {
+   "what": "Sign-in page usable (slow laptop, 10 Mbit/s)",
+   "before": "2.9 s",
+   "after": "1.5 s"
+  },
+  {
+   "what": "Largest thing on the sign-in page drawn",
+   "before": "3.9 s",
+   "after": "2.3 s"
+  },
+  {
+   "what": "Key press to letter on screen, long chat, slow laptop",
+   "before": "148 ms",
+   "after": "22 ms"
+  }
+ ],
+ "open": [
+  "The live site was not tested signed in: that needs your own sign-in.",
+  "Jev's real answers and speed were not tested: here it is a stand-in that answers on cue. The request follows OpenRouter's published format.",
+  "Firefox was not tested: Windows would not start the test copy of it on this PC.",
+  "Real Safari on an iPhone or Mac was not tested, only Safari's engine on Windows.",
+  "Not covered: voice, how good the AI's answers are, and a tab left open for 12 hours."
+ ]
+}

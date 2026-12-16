@@ -10,8 +10,9 @@
 html:has(.cine), body:has(.cine) { overflow: hidden; }
 .cine {
   --ink: #f1ede4;          /* warm film-title white */
-  --ink-dim: rgba(241, 237, 228, 0.42);
-  --ink-faint: rgba(241, 237, 228, 0.22);
+  --ink-soft: rgba(241, 237, 228, 0.82); /* what you press */
+  --ink-dim: rgba(241, 237, 228, 0.58);  /* what you read: 5.6:1 on the black */
+  --ink-faint: rgba(241, 237, 228, 0.5); /* hints: 4.5:1 */
   --bar: min(13vh, 120px);
   --serif: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   position: fixed;
@@ -80,17 +81,23 @@ html:has(.cine), body:has(.cine) { overflow: hidden; }
 @keyframes cine-bar-bottom { to { transform: translateY(0); } }
 .cine-bar .studio { color: var(--ink-dim); letter-spacing: 0.5em; }
 .cine-bar button {
-  padding: 6px 0;
+  min-height: 44px;
+  padding: 0 4px;
   border: 0;
   background: none;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font: inherit;
-  letter-spacing: inherit;
+  font-size: 14px;
+  letter-spacing: 0.14em;
   text-transform: inherit;
   cursor: pointer;
   transition: color 0.3s ease;
 }
-.cine-bar button:hover, .cine-bar button:focus-visible { color: var(--ink); outline: none; }
+.cine-bar button:hover { color: var(--ink); }
+.cine-bar button:focus-visible { color: var(--ink); outline: 2px solid var(--ink-dim); outline-offset: 2px; border-radius: 999px; }
+/* The way on, so it reads as the one to press. */
+.cine-bar button[type="submit"] { padding: 0 22px; border: 1px solid var(--ink-dim); border-radius: 999px; color: var(--ink); }
+.cine-bar button[type="submit"]:hover { border-color: var(--ink); }
 .cine-bar button:disabled { opacity: 0.4; cursor: default; }
 .cine-bar .acts { display: flex; gap: clamp(18px, 3vw, 40px); }
 

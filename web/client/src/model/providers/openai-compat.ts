@@ -77,16 +77,23 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
         return;
       }
 
-      let finish = 'stop';
+      let finish: string | null = null;
       let named = false;
       for await (const msg of parseSSE(res.body, req.signal)) {
         const line = msg.data.trim();
+        if (line === '[DONE]') finish ??= 'stop';
         if (!line || line === '[DONE]') continue;
         let json: OACompletionChunk;
         try {
           json = JSON.parse(line);
         } catch {
           continue;
+        }
+        // OpenRouter reports a provider that fails mid-reply inside the stream, after the 200.
+        if (json.error) {
+          const { code, retryable } = codeForStatus(Number(json.error.code) || 502);
+          yield { type: 'error', code, message: json.error.message ?? 'provider error', retryable };
+          return;
         }
         if (!named && typeof json.model === 'string' && json.model) {
           named = true;
@@ -105,6 +112,11 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
           };
         }
       }
+      // Every complete answer says it's done; one that just ends was cut off on the way.
+      if (finish === null) {
+        yield { type: 'error', code: 'provider_unreachable', message: 'the reply ended early', retryable: true };
+        return;
+      }
       yield { type: 'done', finishReason: finish };
     },
   };
@@ -120,6 +132,7 @@ async function safeText(res: Response): Promise<string> {
 }
 
 interface OACompletionChunk {
+  error?: { code?: number | string; message?: string };
   model?: string;
   choices?: Array<{
     delta?: { content?: string };

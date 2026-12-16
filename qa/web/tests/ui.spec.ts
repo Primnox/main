@@ -1,0 +1,243 @@
+import AxeBuilder from '@axe-core/playwright';
+import { bot, expect, sev, test, type App } from '../rig/fixtures';
+
+const axe = async (app: App, where: string) => {
+  const r = await new AxeBuilder({ page: app.page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).exclude('iframe')
+    .exclude('[data-tabster-dummy]') // Fluent's focus library puts these in; they pass focus on, by design
+    .analyze();
+  const list = r.violations.map((v) => `${where} · ${v.impact} · ${v.id} ×${v.nodes.length}: ${v.nodes[0]!.target.join(' ')} — ${(v.nodes[0]!.any[0]?.message ?? v.help).slice(0, 170)}`);
+  for (const l of list) test.info().annotations.push({ type: 'saw', description: l });
+  return list;
+};
+const sideways = (app: App) => app.page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth));
+
+test('A11Y-001 sign-in page passes the accessibility scan', sev('S1'), async ({ open }) => {
+  const app = await open();
+  await app.page.goto('/');
+  await expect(app.page.getByPlaceholder('email address')).toBeVisible();
+  await app.page.waitForTimeout(3500);
+  expect(await axe(app, 'sign-in')).toEqual([]);
+});
+
+test('A11Y-002 home, a chat and settings pass the accessibility scan (dark)', sev('S2'), async ({ app }) => {
+  const all = await axe(app, 'home');
+  await app.ask(`rich ${bot('# T\n\ntext `code` [l](https://example.com)\n\n```js\nconst a = 1 // note\n```\n\n|a|b|\n|-|-|\n|1|2|')}`);
+  await app.page.waitForTimeout(800);
+  all.push(...(await axe(app, 'chat')));
+  await app.settings('Account');
+  await app.page.waitForTimeout(600);
+  all.push(...(await axe(app, 'settings')));
+  expect(all).toEqual([]);
+});
+
+test('A11Y-003 home, a chat and settings pass the accessibility scan (light)', sev('S2'), async ({ app }) => {
+  await app.settings('Appearance');
+  await app.page.getByText('Light', { exact: true }).first().click();
+  await app.page.waitForTimeout(900);
+  const all = await axe(app, 'settings');
+  await app.page.keyboard.press('Escape');
+  await app.page.getByRole('button', { name: 'New chat', exact: true }).first().click();
+  await app.ask(`rich ${bot('# T\n\ntext `code` [l](https://example.com)\n\n```js\nconst a = 1 // note\n```')}`);
+  await app.page.waitForTimeout(800);
+  all.push(...(await axe(app, 'chat')));
+  await app.page.screenshot({ path: test.info().outputPath('light.png') });
+  expect(all).toEqual([]);
+});
+
+test('A11Y-004 everything in a chat can be reached with Tab, with a visible focus ring', sev('S1'), async ({ app }) => {
+  await app.ask('keyboard only');
+  await app.page.locator('body').click({ position: { x: 640, y: 5 } });
+  const seen = new Set<string>();
+  const noRing: string[] = [];
+  for (let i = 0; i < 45; i++) {
+    await app.page.keyboard.press('Tab');
+    const f = await app.page.evaluate(() => {
+      const e = document.activeElement as HTMLElement | null;
+      if (!e || e === document.body) return null;
+      const css = (x: Element, p?: string) => getComputedStyle(x, p);
+      const ring = [css(e), css(e, '::after'), css(e, '::before'), e.parentElement ? css(e.parentElement, '::after') : css(e), e.parentElement ? css(e.parentElement) : css(e)].some(
+        (s) => (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== 'none' || (parseFloat(s.borderTopWidth) >= 2 && s.borderTopStyle !== 'none'),
+      );
+      return { name: (e.getAttribute('aria-label') ?? e.textContent ?? e.tagName).trim().slice(0, 50), ring };
+    });
+    if (!f) continue;
+    seen.add(f.name);
+    if (!f.ring) noRing.push(f.name);
+  }
+  test.info().annotations.push({ type: 'saw', description: `reached: ${[...seen].join(', ')}` });
+  // The sidebar is one Tab stop; arrows move inside it.
+  await app.page.getByRole('button', { name: 'New chat', exact: true }).first().focus();
+  for (let i = 0; i < 4; i++) {
+    await app.page.keyboard.press('ArrowDown');
+    seen.add(await app.page.evaluate(() => document.activeElement?.textContent?.trim() ?? ''));
+  }
+  for (const want of ['New chat', 'Search', 'Library', 'Message', 'Attach files', 'Copy reply', 'Ask again for a new reply']) expect([...seen].join('|')).toContain(want);
+  expect([...new Set(noRing)]).toEqual([]);
+});
+
+test('A11Y-005 dialogs trap focus, close with Escape and give focus back', sev('S2'), async ({ app }) => {
+  await app.ask('dialog test');
+  const b = app.page.getByRole('button', { name: 'Search', exact: true });
+  await b.focus();
+  await app.page.keyboard.press('Enter');
+  const d = app.page.getByRole('dialog');
+  await expect(d).toBeVisible();
+  for (let i = 0; i < 12; i++) await app.page.keyboard.press('Tab');
+  expect(await app.page.evaluate(() => !!document.activeElement?.closest('[role=dialog]'))).toBe(true);
+  await app.page.keyboard.press('Escape');
+  await expect(d).toHaveCount(0);
+  await app.page.waitForTimeout(400);
+  expect(await app.page.evaluate(() => document.activeElement?.textContent ?? '')).toMatch(/Search/);
+});
+
+test('A11Y-006 every icon button has a name', sev('S2'), async ({ app }) => {
+  await app.ask('names test');
+  const bad = await app.page.locator('button:visible').evaluateAll((l) => l.filter((b) => !(b.getAttribute('aria-label') || b.textContent?.trim() || b.getAttribute('aria-labelledby') || b.title)).map((b) => b.outerHTML.slice(0, 150)));
+  expect(bad).toEqual([]);
+});
+
+test('A11Y-007 with reduced motion on, nothing keeps moving', sev('S3'), async ({ app }) => {
+  await app.page.emulateMedia({ reducedMotion: 'reduce' });
+  await app.page.reload();
+  await app.ready();
+  await app.page.waitForTimeout(1500);
+  const moving = await app.page.evaluate(() =>
+    document.getAnimations().filter((a) => a.playState === 'running' && Number(a.effect?.getComputedTiming().duration) > 50).map((a) => (a as CSSAnimation).animationName ?? 'transition'),
+  );
+  expect(moving).toEqual([]);
+});
+
+test('A11Y-008 screen readers are told when a reply finishes', sev('S2'), async ({ app }) => {
+  await app.ask('announce');
+  await expect(app.page.getByRole('status').filter({ hasText: 'Reply finished' }).first()).toBeAttached();
+});
+
+test('I18N-001 Hindi, Telugu, Arabic, Japanese, French and emoji come back unbroken @core', sev('S2'), async ({ app }) => {
+  const lines = ['नमस्ते, आप कैसे हैं?', 'నమస్కారం, మీరు ఎలా ఉన్నారు?', 'مرحبا، كيف حالك؟ hello', 'こんにちは、元気ですか', 'Ça va très bien, œuvre', '👨‍👩‍👧‍👦 🏳️‍🌈 é'];
+  for (const l of lines) await app.ask(l);
+  for (const l of lines) expect((await app.asks.allTextContents()).join('\n')).toContain(l);
+  await app.saved();
+  await app.page.reload();
+  await app.ready();
+  await app.openChat(/नमस्ते/);
+  await expect(app.asks).toHaveCount(lines.length);
+  const all = (await app.replies.allTextContents()).join('\n');
+  for (const l of lines) expect(all).toContain(l);
+  expect(await app.page.locator('body').innerText()).not.toContain('�');
+});
+
+test('I18N-002 an Arabic reply reads right to left', sev('S3'), async ({ app }) => {
+  await app.ask(`ar ${bot('مرحبا، هذا رد باللغة العربية مع كلمة English في الوسط.')}`);
+  expect(await app.replies.last().evaluate((e) => getComputedStyle(e).direction)).toBe('rtl');
+});
+
+test('I18N-003 pressing Enter to pick a word in a Japanese or Hindi keyboard does not send', sev('S1'), async ({ app }) => {
+  await app.composer.fill('にほ');
+  await app.composer.dispatchEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 229, isComposing: true, bubbles: true, cancelable: true });
+  await app.page.waitForTimeout(800);
+  expect((await app.who.state()).completions).toHaveLength(0);
+});
+
+for (const [w, h] of [[320, 640], [375, 812], [768, 1024], [1024, 700], [1920, 1080]] as const)
+  test(`BRW-004 nothing spills sideways at ${w}px, and you can type and send`, sev('S2'), async ({ app }) => {
+    await app.page.setViewportSize({ width: w, height: h });
+    await app.ask(`wide ${bot(`| ${'column | '.repeat(14)}\n|${'-|'.repeat(14)}\n| ${'some value | '.repeat(14)}\n\n\`\`\`\n${'x'.repeat(400)}\n\`\`\`\n\nhttps://example.com/${'a'.repeat(250)}\n\n$$\\sum_{i=0}^{n} \\frac{a_i x^i + b_i y^i + c_i z^i + d_i w^i}{\\sqrt{1 + x^2 + y^2 + z^2 + w^2}} + \\int_0^\\infty e^{-x^2} dx$$`)}`);
+    await app.page.waitForTimeout(600);
+    await app.page.screenshot({ path: test.info().outputPath(`w${w}.png`) });
+    expect(await sideways(app)).toBe(0);
+    const box = (await app.composer.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(w + 1);
+    expect(box.y + box.height).toBeLessThanOrEqual(h + 1);
+    const clipped = await app.replies.last().evaluate((e) => {
+      const r = e.getBoundingClientRect();
+      return [...e.querySelectorAll('p,pre,table,.katex-display')].filter((x) => x.getBoundingClientRect().right > Math.max(r.right, innerWidth) + 2 && !x.closest('[style*=overflow],pre,div')).length;
+    });
+    expect(clipped).toBe(0);
+  });
+
+test('BRW-007 usable at 200% and 400% zoom', sev('S2'), async ({ app }) => {
+  for (const z of [2, 4]) {
+    await app.page.setViewportSize({ width: Math.round(1280 / z), height: Math.round(800 / z) });
+    await app.page.waitForTimeout(700);
+    await app.page.screenshot({ path: test.info().outputPath(`zoom${z}.png`) });
+    expect(await sideways(app), `${z * 100}%`).toBe(0);
+    await app.composer.scrollIntoViewIfNeeded(); // a short window may scroll; it must not be cut off
+    const b = await app.composer.boundingBox();
+    expect(b && b.width > 100 && b.y + b.height <= 800 / z + 1, `message box on screen at ${z * 100}%`).toBeTruthy();
+  }
+});
+
+test('PHONE-001 on a phone, tap targets are big enough to hit @phone', sev('S2'), async ({ app }) => {
+  await app.ask('phone test');
+  await app.page.waitForTimeout(500);
+  const small = await app.page.locator('button:visible').evaluateAll((l) =>
+    l.map((b) => ({ n: (b.getAttribute('aria-label') ?? b.textContent ?? '').trim().slice(0, 40), r: b.getBoundingClientRect() })).filter((x) => x.r.width && (x.r.width < 24 || x.r.height < 24)).map((x) => `${x.n} ${Math.round(x.r.width)}×${Math.round(x.r.height)}`),
+  );
+  await app.page.screenshot({ path: test.info().outputPath('phone.png') });
+  expect(small).toEqual([]);
+});
+
+test('PHONE-002 on a phone: open the chat list, switch chats, start a new one @phone', sev('S1'), async ({ app }) => {
+  await app.ask('phone one');
+  const open = app.page.getByRole('button', { name: /sidebar|chats|menu/i }).first();
+  await open.click();
+  await app.page.waitForTimeout(600);
+  await app.page.screenshot({ path: test.info().outputPath('phone-list.png') });
+  await app.page.getByRole('button', { name: 'New chat', exact: true }).first().click();
+  await expect(app.asks).toHaveCount(0);
+  await app.ask('phone two');
+  await open.click();
+  await app.chatRow(/phone one/).click();
+  await expect(app.asks.first()).toContainText('phone one');
+});
+
+test('UI-001 a huge table, deep nesting, broken maths and an open code fence all render', sev('S2'), async ({ app }) => {
+  const md = `${Array.from({ length: 300 }, (_, i) => `| ${i} | a | b |`).join('\n').replace('| 0 |', '| n | x | y |\n|-|-|-|\n| 0 |')}\n\n${Array.from({ length: 12 }, (_, i) => `${'  '.repeat(i)}- level ${i}`).join('\n')}\n\n$\\frac{1}{$ and $$\\notacommand{x}$$\n\n\`\`\`python\nprint("never closed")`;
+  await app.ask(`render ${bot(md)}`);
+  await expect(app.replies.last().locator('tr')).toHaveCount(301);
+  await expect(app.replies.last()).toContainText('level 11');
+  await expect(app.replies.last()).toContainText('never closed');
+  expect(app.errors.filter((e) => e.startsWith('pageerror'))).toEqual([]);
+});
+
+test('UI-002 scrolling up while it writes is not fought', sev('S2'), async ({ app }) => {
+  await app.ask(`long ${bot(Array.from({ length: 80 }, (_, i) => `Paragraph ${i}`).join('\n\n'))}`);
+  await app.send('[[slow:200,25]]');
+  await expect(app.replies.last()).toContainText('w5');
+  const at = () => app.page.evaluate(() => Math.max(...[...document.querySelectorAll('main *')].filter((e) => e.scrollHeight > e.clientHeight + 200 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map((e) => e.scrollTop)));
+  await app.replies.first().hover();
+  await app.page.mouse.wheel(0, -1500);
+  await app.page.waitForTimeout(600);
+  const a = await at();
+  await app.page.waitForTimeout(2000);
+  expect(Math.abs((await at()) - a)).toBeLessThan(40);
+});
+
+test('UI-003 menus stay on screen when opened from the edges', sev('S3'), async ({ app }) => {
+  await app.ask('edges');
+  await app.page.setViewportSize({ width: 700, height: 480 });
+  await app.page.waitForTimeout(500);
+  for (const open of [() => app.page.getByRole('button', { name: /^Model:/ }).click(), () => app.page.getByRole('button', { name: 'More ways to copy' }).last().click()]) {
+    await open();
+    const m = app.page.getByRole('menu').or(app.page.getByRole('listbox')).or(app.page.getByRole('dialog')).last();
+    await expect(m).toBeVisible();
+    const b = (await m.boundingBox())!;
+    expect(b.x >= -1 && b.y >= -1 && b.x + b.width <= 701 && b.y + b.height <= 481, JSON.stringify(b)).toBe(true);
+    await app.page.keyboard.press('Escape');
+  }
+});
+
+test('PHONE-003 an artifact opens over the chat and its Close button is on the screen @phone', sev('S1'), async ({ app }) => {
+  for (const width of [390, 320]) {
+    await app.page.setViewportSize({ width, height: 740 });
+    for (const n of ['One', 'Two']) {
+      await app.send(`make ${n}${width} ${bot(`<artifact title="${n}${width}" kind="html">\n<h1>${n}</h1>\n</artifact>\nDone.`)}`);
+      const close = app.page.getByRole('button', { name: 'Close artifact' });
+      await expect(close).toBeInViewport({ ratio: 1, timeout: 15_000 });
+      await close.click();
+      await app.settled();
+      await expect(app.composer).toBeInViewport();
+    }
+  }
+});

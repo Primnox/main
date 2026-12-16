@@ -60,9 +60,12 @@ export type SettingsTab = (typeof SETTINGS_TABS)[number];
 /* Nine places in the list, not twelve: the rarely-opened pages sit under the
    one they belong with, behind a small row of tabs at its top. */
 const FOLDED: Partial<Record<SettingsTab, SettingsTab>> = { Tuning: 'Advanced', Benchmark: 'Advanced', Help: 'About' };
-const NAV_TABS = SETTINGS_TABS.filter((t) => !FOLDED[t]);
+/* Nothing behind these on the web: integrations, tuning and the benchmark are the desktop's. */
+const NOT_ON_WEB = new Set<SettingsTab>(['Integrations', 'Tuning', 'Benchmark']);
+const here = (t: SettingsTab) => !IS_WEB || !NOT_ON_WEB.has(t);
+const NAV_TABS = SETTINGS_TABS.filter((t) => !FOLDED[t] && here(t));
 const GROUPS: Partial<Record<SettingsTab, SettingsTab[]>> = {
-  Advanced: ['Advanced', 'Tuning', 'Benchmark'],
+  Advanced: (['Advanced', 'Tuning', 'Benchmark'] as SettingsTab[]).filter(here),
   About: ['About', 'Help'],
 };
 

@@ -18,6 +18,8 @@ export type Row = {
   ts: number;
   deleted: boolean;
   body: string | null;
+  /** Kept in this browser only: a reply mid-stream, or a record the server won't take. */
+  local?: boolean;
 };
 
 export type Page = { records: Row[]; head: number; more: boolean };
@@ -25,6 +27,13 @@ export type Page = { records: Row[]; head: number; more: boolean };
 export interface RecordsApi {
   put(rows: Row[]): Promise<{ head: number }>;
   sync(after: number): Promise<Page>;
+}
+
+/** The server answered, and said no. */
+export class HttpFail extends Error {
+  constructor(readonly status: number) {
+    super(`HTTP ${status}`);
+  }
 }
 
 export class HttpRecordsApi implements RecordsApi {
@@ -38,12 +47,12 @@ export class HttpRecordsApi implements RecordsApi {
       ...init,
       headers: { 'content-type': 'application/json', authorization: `Bearer ${await this.token()}` },
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) throw new HttpFail(res.status);
     return (await res.json()) as T;
   }
 
   put(rows: Row[]) {
-    const records = rows.map(({ seq: _seq, ...r }) => r);
+    const records = rows.map(({ seq: _seq, local: _local, ...r }) => r);
     return this.req<{ head: number }>('/records', { method: 'PUT', body: JSON.stringify({ records }) });
   }
 
@@ -135,6 +144,8 @@ export interface Cache {
   load(): Promise<CacheState>;
   /** Only what changed since the last save. */
   save(changed: Row[], removed: string[], cursor: number, outbox: Row[]): Promise<void>;
+  /** Forget everything (signing out on this computer). */
+  clear(): Promise<void>;
 }
 
 export function memoryCache(): Cache & { state: CacheState } {
@@ -148,6 +159,10 @@ export function memoryCache(): Cache & { state: CacheState } {
       for (const r of changed) rows.set(r.id, { ...r });
       for (const id of removed) rows.delete(id);
       c.state = { rows: [...rows.values()], cursor, outbox: [...outbox] };
+    },
+    async clear() {
+      rows.clear();
+      c.state = { rows: [], cursor: 0, outbox: [] };
     },
   };
   return c;
@@ -195,6 +210,12 @@ export function idbCache(userId: string): Cache {
       for (const id of removed) rows.delete(id);
       t.objectStore('meta').put(cursor, 'cursor');
       t.objectStore('meta').put(outbox, 'outbox');
+      await done(t);
+    },
+    async clear() {
+      const t = (await db()).transaction(['rows', 'meta'], 'readwrite');
+      t.objectStore('rows').clear();
+      t.objectStore('meta').clear();
       await done(t);
     },
   };

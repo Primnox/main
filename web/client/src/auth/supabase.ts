@@ -90,7 +90,8 @@ export class SupabaseAuthClient implements AuthClient {
   }
 
   async signOut(): Promise<void> {
-    await this.sb.auth.signOut();
+    // This browser only: the default signs the person out of their phone too.
+    await this.sb.auth.signOut({ scope: 'local' });
   }
 }
 

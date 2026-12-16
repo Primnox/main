@@ -12,7 +12,6 @@ import { applyDensity, readDensity } from './app/density'
 import { applyEasyReading, readEasyReading } from './app/easyReading'
 import { applyDisplayPrefs } from './app/displayPrefs'
 import './app/artifactLibSource'
-import { App } from './app/App'
 import { installRipple } from './app/ripple'
 
 applyDensity(readDensity())
@@ -20,7 +19,12 @@ applyEasyReading(readEasyReading())
 applyDisplayPrefs()
 installRipple()
 
-function render(node: React.ReactNode = <App />) {
+/* Asked for straight away but not waited for: on the web the sign-in page needs
+   none of it, and showed nothing until all of it (about 600 KB) had arrived. */
+const loadApp = import('./app/App').then((m) => ({ default: m.App }))
+const App = React.lazy(() => loadApp)
+
+function render(node: React.ReactNode = app) {
   ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <React.StrictMode>
       {/* Motion's animations (TurnBlock, RecoveryBlock) honour reduced motion
@@ -34,6 +38,12 @@ function render(node: React.ReactNode = <App />) {
   )
 }
 
+const app = (
+  <React.Suspense fallback={null}>
+    <App />
+  </React.Suspense>
+)
+
 /* Primnox Web runs this same interface with its backend in the page
    (src/web/backend.ts). A dynamic import, so the desktop build carries none
    of it, and installed before the first render so no request misses it. */
@@ -41,7 +51,7 @@ if (import.meta.env.VITE_PRIMNOX_WEB === '1') {
   // Signed in (the deployed site), it renders the sign-in and vault screens
   // first, then the app (src/web/Gate.tsx).
   import('./web/start')
-    .then(({ bootWeb }) => bootWeb(render, <App />))
+    .then(({ bootWeb }) => bootWeb(render, app))
     .catch((e) => {
       console.error(e)
       render()

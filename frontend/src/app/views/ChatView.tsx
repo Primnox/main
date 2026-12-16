@@ -44,6 +44,7 @@ import { chatAsMarkdown } from '../../lib/exportChat';
 import { saveArtifact } from '../artifactMeta';
 import { CanvasBlock } from '../CanvasBlock';
 import { ChatHome } from '../ChatHome';
+import { SmoothTextarea } from '../SmoothTextarea';
 import { ComposerActions } from '../ComposerActions';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { newFilesToOpen } from '../../lib/autoOpenFiles';
@@ -505,6 +506,10 @@ export function ChatView({
      An incognito chat's draft is never kept at all. */
   const drafts = useRef(new Map<string, string>());
   const draftOwner = useRef<{ id: string | null; incognito: boolean }>({ id: state.id, incognito: state.incognito });
+  /* What's in the box right now. In a long chat `draft` reaches this component a
+     moment after the letter is on screen (SmoothTextarea), and Enter must send the
+     words the person sees, so it asks the box itself. */
+  const boxText = () => inputRef.current?.value ?? draft;
   const draftNow = useRef(draft);
   draftNow.current = draft;
   useLayoutEffect(() => {
@@ -1060,7 +1065,7 @@ export function ChatView({
      the same tick has nothing to send, and handed back if the send fails —
      a failed send must never swallow what was typed. */
   const submit = async () => {
-    const text = draft.trim();
+    const text = boxText().trim();
     if (text && uploading && !sendingRef.current) {
       // Enter while a file is still uploading used to do nothing at all, as if
       // the key were broken. Send it the moment the upload finishes instead.
@@ -1071,7 +1076,7 @@ export function ChatView({
     if (failedUpload) {
       // The red chip was the only sign it hadn't uploaded, and Send cleared
       // it: the message went without the file the person meant to include.
-      setComposerError(`${failedUpload.name}: ${failedUpload.error ?? "didn't upload"}. Remove it or attach it again before sending.`);
+      setComposerError(`${failedUpload.name}: ${(failedUpload.error ?? "didn't upload").replace(/\.$/, '')}. Remove it or attach it again before sending.`);
       return;
     }
     sendingRef.current = true;
@@ -1155,11 +1160,13 @@ export function ChatView({
   };
   const artifactConv = useRef(state.id);
   const autoOpened = useRef<Set<string>>(new Set());
+  const sawRunning = useRef<Set<string>>(new Set());
   useEffect(() => {
     if (artifactConv.current === state.id) return;
     artifactConv.current = state.id;
     setArtifactId(null);
     autoOpened.current = new Set();
+    sawRunning.current = new Set();
   }, [state.id]);
   useEffect(() => {
     if (artifactRequest && artifactRequest.conversationId === state.id) {
@@ -1170,13 +1177,19 @@ export function ChatView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [artifactRequest, state.id]);
   /* A new artifact made while a turn is running opens itself, as the reply is
-     written. One from history, or one the person already closed, does not. */
+     written, and one a later turn changes opens again. One from history, or one
+     the person closed during the turn that made it, does not.
+     A turn counts if it was ever seen running here: when the artifact is the last
+     thing in a reply, "made" and "finished" reach React in one render, so asking
+     whether it is running now missed it and nothing opened. */
   useEffect(() => {
     for (const t of state.turns) {
-      if ((TERMINAL as readonly string[]).includes(t.status)) continue;
+      if (!(TERMINAL as readonly string[]).includes(t.status)) sawRunning.current.add(t.id);
+      else if (!sawRunning.current.has(t.id)) continue;
       for (const a of t.artifacts ?? []) {
-        if (autoOpened.current.has(a.id)) continue;
-        autoOpened.current.add(a.id);
+        const key = `${t.id} ${a.id}`;
+        if (autoOpened.current.has(key)) continue;
+        autoOpened.current.add(key);
         setArtifactId(a.id);
       }
     }
@@ -1375,9 +1388,11 @@ export function ChatView({
             ))}
           </TagGroup>
         )}
-        <Textarea
+        <SmoothTextarea
           ref={inputRef}
           value={draft}
+          // A command ("/…") is matched as it's typed, so that stays in step.
+          smooth={state.turns.length > 12 && !draft.startsWith('/')}
           dir="auto"
           aria-label="Message"
           // The "/" menu is announced as a list whose highlighted entry the
@@ -1385,7 +1400,7 @@ export function ChatView({
           aria-autocomplete="list"
           aria-controls={paletteOpen && paletteMatches.length ? paletteId : undefined}
           aria-activedescendant={paletteOpen && activeCommand ? `${paletteId}-${activeCommand.id}` : undefined}
-          onChange={(_, data) => setDraft(data.value)}
+          onText={(text) => setDraft(text)}
           onPaste={(e) => {
             // Pasted files become chips, and so does a very long text, unless
             // files can't be attached here: then the text stays in the box.
@@ -1430,7 +1445,7 @@ export function ChatView({
               stopReply();
               return;
             }
-            if (wantsRecall(e, draft)) {
+            if (wantsRecall(e, boxText())) {
               const last = lastPrompt(state.turns.map((t) => t.userText));
               if (last) {
                 e.preventDefault();
@@ -1445,7 +1460,7 @@ export function ChatView({
             }
             // Ctrl/Cmd+Enter while a reply is running cuts it off and sends the
             // new message now, instead of queueing it behind the reply.
-            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && runningTurn && draft.trim()) {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && runningTurn && boxText().trim()) {
               e.preventDefault();
               for (const t of inFlight) onCancel(t.id).catch(() => undefined);
               submit();
@@ -2027,7 +2042,7 @@ export function ChatView({
                         the two can be compared; it's offered on the newest
                         finished reply only, and not while anything runs. */}
                     {t.status === 'completed' &&
-                      t.assistantText &&
+                      (t.assistantText || !!t.artifacts?.length) &&
                       t.id === state.turns[state.turns.length - 1]?.id &&
                       !runningTurn &&
                       !retried.has(t.id) && (
@@ -2075,7 +2090,7 @@ export function ChatView({
                         </Button>
                       </Tooltip>
                     )}
-                    {!tracingOn && !watched.has(t.id) && !TERMINAL.includes(t.status) && (
+                    {!IS_WEB && !tracingOn && !watched.has(t.id) && !TERMINAL.includes(t.status) && (
                       <Tooltip content="Record a trace of this turn while it runs" relationship="description">
                         <Button
                           size="small"

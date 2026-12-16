@@ -20,7 +20,7 @@
  * is no second format to translate. */
 import type { ArtifactRec } from '../artifacts';
 import type { ChatStore, ConversationRow, KV, ProfileRow, RemoteChange, TurnRow } from '../store';
-import type { Cache, Live, RecordsApi, Row } from './io';
+import { HttpFail, type Cache, type Live, type RecordsApi, type Row } from './io';
 import type { FileMeta } from '../files';
 import { openLive, openRecord, sealLive, sealRecord, type Kind } from './seal';
 
@@ -29,6 +29,7 @@ type ConvBody = Pick<ConversationRow, 'title' | 'created_at' | 'pinned_at' | 'ar
 /** Streaming text for one turn, as broadcast between devices. */
 type LiveMsg =
   | { p: number }
+  | { x: string }
   | { t: string; c: string; o: number; d: string; s: string; u?: string; r?: string | null; q?: number };
 
 export type KeyStore = {
@@ -49,6 +50,8 @@ export type EngineDeps = {
   /** ms between background checks while the page is visible. Default 60 s. */
   pollMs?: number;
   now?: () => number;
+  /** Saving to the account has been failing (false), or works again (true). */
+  onSaving?: (ok: boolean) => void;
 };
 
 const SETTINGS_ID = 'set_main';
@@ -58,6 +61,10 @@ const FILES_ID = 'set_files';
 const ARTIFACT_PREFIX = 'set_';
 const isArtifactRecord = (id: string) => id.startsWith('set_art_');
 const MAX_BATCH = 200;
+/** The server takes 512 KB a record (web/server records.ts MAX_BODY). */
+const MAX_SEALED = 512 * 1024;
+/** Said only once it has lasted: a blip that fixes itself is nobody's business. */
+const SAY_UNSAVED_MS = 5000;
 const TERMINAL = new Set(['completed', 'failed', 'cancelled']);
 
 export class Engine implements ChatStore {
@@ -87,6 +94,8 @@ export class Engine implements ChatStore {
   private flushTimer: ReturnType<typeof setTimeout> | null = null;
   private flushing: Promise<void> | null = null;
   private retryMs = 0;
+  private failingSince: number | null = null;
+  private texts = new Map<string, { key: string; text: string }>();
   private syncing: Promise<void> | null = null;
   private syncAgain = false;
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -111,7 +120,6 @@ export class Engine implements ChatStore {
   async load(): Promise<void> {
     const t0 = performance.now();
     const [cached, drafts] = await Promise.all([this.d.cache.load(), this.d.kv.get<Record<string, string>>('drafts')]);
-    this.drafts = drafts ?? {};
     const keys = this.d.keys.load();
     this.profiles = keys.profiles;
     this.activeProfile = keys.active;
@@ -126,6 +134,8 @@ export class Engine implements ChatStore {
       [...this.rows.values()].filter((r) => r.kind !== 'turn' && !r.deleted && r.body).map((r) => this.applyMeta(r)),
     );
     for (const cid of this.conversations.keys()) this.refreshCounts(cid);
+    // Only this account's: drafts used to be kept under one name for everyone who used the browser.
+    this.drafts = Object.fromEntries(Object.entries(drafts ?? {}).filter(([cid]) => this.conversations.has(cid)));
     this.stats.openMs = Math.round(performance.now() - t0);
     this.stats.rows = this.rows.size;
 
@@ -140,7 +150,11 @@ export class Engine implements ChatStore {
       };
       window.addEventListener('online', wake);
       document.addEventListener('visibilitychange', wake);
+      // A page about to go: write the last words to this browser now, not in a moment.
+      const leave = () => void this.persist();
+      window.addEventListener('pagehide', leave);
       this.stops.push(() => {
+        window.removeEventListener('pagehide', leave);
         window.removeEventListener('online', wake);
         document.removeEventListener('visibilitychange', wake);
       });
@@ -278,14 +292,56 @@ export class Engine implements ChatStore {
     return this.d.keys.save(this.profiles, this.activeProfile);
   }
 
+  checkpointTurn(t: TurnRow): Promise<void> {
+    const c = this.conversations.get(t.conversation_id);
+    if (!c || c.incognito) return Promise.resolve();
+    return this.write('turn', t.turn_id, t.conversation_id, t, true);
+  }
+
+  stopTurn(tid: string): void {
+    const live = this.d.live;
+    if (live) void sealLive(this.d.dek, { x: tid } satisfies LiveMsg).then((b) => live.publish(b));
+  }
+
+  async textOf(cid: string): Promise<string> {
+    const ids = [...(this.turnIds.get(cid) ?? [])];
+    const key = ids.map((id) => `${id}:${this.rows.get(id)?.ts ?? 0}`).join();
+    const had = this.texts.get(cid);
+    if (had?.key === key) return had.text;
+    const turns = this.turns.get(cid) ?? (await Promise.all(ids.map((id) => this.openTurn(this.rows.get(id))))).filter((t): t is TurnRow => !!t).sort(byOrder);
+    const text = turns.map((t) => `${t.user_message.text}\n${t.assistant_message?.text ?? ''}`).join('\n');
+    this.texts.set(cid, { key, text });
+    return text;
+  }
+
+  /** Send what's waiting, then forget this account in this browser. What couldn't be
+   *  sent is kept (sealed) rather than lost; signing in again here sends it. */
+  async forget(): Promise<void> {
+    this.scheduleFlush(0);
+    await Promise.race([this.sealing.then(() => this.flush()), new Promise((r) => setTimeout(r, 3000))]).catch(() => undefined);
+    this.close();
+    await this.d.kv.del('drafts').catch(() => undefined);
+    if (this.outbox.size) await this.persist();
+    else await this.d.cache.clear().catch(() => undefined);
+  }
+
   /** Seal, keep locally, queue for the server. Resolves once it's safe on this device. */
-  private write(kind: Kind, id: string, cid: string | null, value: unknown | null): Promise<void> {
+  private write(kind: Kind, id: string, cid: string | null, value: unknown | null, local = false): Promise<void> {
     const ts = this.now();
     // Sealed in call order, so a later write of a row can't land before an earlier one.
     const p = this.sealing.then(async () => {
       const body = value === null ? null : await sealRecord(this.d.dek, kind, id, value);
-      const row: Row = { id, kind, conversation_id: cid, seq: 0, ts, deleted: value === null, body };
+      // Deleted while its last words were still being sealed: nothing brings it back.
+      if (kind === 'turn' && cid && !this.conversations.has(cid)) return;
+      const keep = local || (body?.length ?? 0) > MAX_SEALED;
+      const row: Row = { id, kind, conversation_id: cid, seq: 0, ts, deleted: value === null, body, ...(keep ? { local: true } : {}) };
       this.rows.set(id, row);
+      if (keep) {
+        this.outbox.delete(id);
+        this.dirty.add(id);
+        this.scheduleSave();
+        return;
+      }
       this.outbox.set(id, row);
       this.dirty.add(id);
       this.removed.delete(id);
@@ -316,13 +372,18 @@ export class Engine implements ChatStore {
         while (this.outbox.size) {
           const batch = [...this.outbox.values()].slice(0, MAX_BATCH);
           this.stats.requests++;
-          const { head } = await this.d.api.put(batch);
-          for (const r of batch) if (this.outbox.get(r.id) === r) this.outbox.delete(r.id);
+          const head = await this.send(batch);
           this.retryMs = 0;
+          if (this.failingSince !== null) {
+            this.failingSince = null;
+            this.d.onSaving?.(true);
+          }
           this.scheduleSave();
-          void this.ping(head);
+          if (head) void this.ping(head);
         }
       } catch {
+        this.failingSince ??= this.now();
+        if (this.now() - this.failingSince >= SAY_UNSAVED_MS) this.d.onSaving?.(false);
         // Offline or the server is down: keep the outbox and try again later.
         this.retryMs = Math.min(this.retryMs ? this.retryMs * 2 : 1000, 30_000);
         this.scheduleFlush(this.retryMs);
@@ -333,6 +394,28 @@ export class Engine implements ChatStore {
       if (this.flushing === run) this.flushing = null;
     });
     return run;
+  }
+
+  /** One batch. The server refuses a whole batch for one record it won't take, and
+   *  sending that again can never work: it held up every later save, for good. So a
+   *  refused batch is split until the record is found, and only that one stays here. */
+  private async send(batch: Row[]): Promise<number> {
+    let head = 0;
+    try {
+      head = (await this.d.api.put(batch)).head;
+    } catch (e) {
+      if (!(e instanceof HttpFail) || (e.status !== 400 && e.status !== 413)) throw e;
+      if (batch.length > 1) {
+        const half = batch.length >> 1;
+        head = await this.send(batch.slice(0, half));
+        return Math.max(head, await this.send(batch.slice(half)));
+      }
+      console.warn('[primnox web] the server refused a record; it stays in this browser', batch[0]!.id);
+      batch[0]!.local = true;
+      this.dirty.add(batch[0]!.id);
+    }
+    for (const r of batch) if (this.outbox.get(r.id) === r) this.outbox.delete(r.id);
+    return head;
   }
 
   // ── sync ───────────────────────────────────────────────────────────────
@@ -373,6 +456,7 @@ export class Engine implements ChatStore {
     const fresh = records.filter((r) => {
       if (this.outbox.has(r.id)) return false; // this device's newer write wins
       const had = this.rows.get(r.id);
+      if (had?.local && had.ts > r.ts) return false; // newer words kept only here
       if (had && had.body === r.body && had.deleted === r.deleted) {
         had.seq = r.seq; // our own write, back from the server
         this.dirty.add(r.id);
@@ -396,7 +480,10 @@ export class Engine implements ChatStore {
       this.dirty.add(r.id);
       if (r.kind === 'conv') {
         if (r.deleted) {
-          if (this.conversations.has(r.id)) listChanged = true;
+          if (this.conversations.has(r.id)) {
+            listChanged = true;
+            this.emit({ type: 'gone', cid: r.id });
+          }
           this.dropConversation(r.id);
         } else if (opened[i]) {
           this.setConversation(r, opened[i] as ConvBody);
@@ -445,6 +532,10 @@ export class Engine implements ChatStore {
     }
     if ('p' in m) {
       if (m.p > this.cursor) void this.sync();
+      return;
+    }
+    if ('x' in m) {
+      this.emit({ type: 'stop', tid: m.x });
       return;
     }
     const list = this.turns.get(m.c);
@@ -538,6 +629,7 @@ export class Engine implements ChatStore {
   private dropConversation(cid: string) {
     this.conversations.delete(cid);
     this.turns.delete(cid);
+    this.texts.delete(cid);
     for (const id of this.turnIds.get(cid) ?? []) {
       this.rows.delete(id);
       this.outbox.delete(id);
@@ -553,7 +645,7 @@ export class Engine implements ChatStore {
     this.saveTimer = setTimeout(() => {
       this.saveTimer = null;
       void this.persist();
-    }, 200);
+    }, 40);
   }
 
   /** Write what changed to this browser's cache. */

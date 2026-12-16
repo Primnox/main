@@ -63,6 +63,15 @@ const useStyles = makeStyles({
     minHeight: '52px',
     padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalS} ${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
     borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    '@media (max-width: 600px)': { overflowX: 'auto', scrollbarWidth: 'none' },
+  },
+  /* On a phone the panel covers the chat and the buttons are finger-sized: all of
+     them pushed Close off the edge, with no other way back. These go there (the panel
+     already fills the screen, and a change can be asked for in words), and Close is
+     held at the edge whatever is left. */
+  roomy: { '@media (max-width: 600px)': { display: 'none' } },
+  closeButton: {
+    '@media (max-width: 600px)': { position: 'sticky', right: 0, flex: 'none', marginLeft: 'auto', zIndex: 1, backgroundColor: tokens.colorNeutralBackground2 },
   },
   /* Preview | Code as a two-part switch, not tabs: it changes how the one
      thing below is shown, it doesn't go somewhere else. */
@@ -694,7 +703,7 @@ export function ArtifactPanel({
               <Menu positioning="below-end">
                 <MenuTrigger disableButtonEnhancement>
                   <Tooltip content="Quick edits" relationship="label">
-                    <Button appearance="subtle" size="small" icon={<PnxWand />} aria-label="Quick edits" />
+                    <Button className={styles.roomy} appearance="subtle" size="small" icon={<PnxWand />} aria-label="Quick edits" />
                   </Tooltip>
                 </MenuTrigger>
                 <MenuPopover>
@@ -873,6 +882,7 @@ export function ArtifactPanel({
             <ToggleButton
               appearance="subtle"
               size="small"
+              className={styles.roomy}
               icon={<PnxCursor />}
               checked={pointing}
               onClick={() => { setTarget(null); setPointing((p) => !p); }}
@@ -895,13 +905,14 @@ export function ArtifactPanel({
           <Button
             appearance="subtle"
             size="small"
+            className={styles.roomy}
             icon={full ? <PnxCollapse /> : <PnxExpand />}
             onClick={() => setFull((f) => !f)}
             aria-label={full ? 'Exit full screen' : 'Full screen'}
           />
         </Tooltip>
         <Tooltip content="Close (Esc)" relationship="label">
-          <Button appearance="subtle" size="small" icon={<PnxDismiss />} onClick={onClose} aria-label="Close artifact" />
+          <Button appearance="subtle" size="small" icon={<PnxDismiss />} onClick={onClose} aria-label="Close artifact" className={styles.closeButton} />
         </Tooltip>
       </div>
 

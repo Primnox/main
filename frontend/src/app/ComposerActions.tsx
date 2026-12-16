@@ -17,6 +17,7 @@ import {
 } from '@fluentui/react-components';
 import { PnxAdd20, PnxArrowUp20, PnxCode20, PnxDocument20, PnxGlobe20, PnxList20, PnxMemory20, PnxOptions20, PnxSearch20, PnxSlides20, PnxStopFilled20, PnxTerminal20, PnxWindowNew20 } from '@primnox/ui';
 import { api } from '../lib/crs';
+import { IS_WEB } from '../lib/platform';
 import { useElementWidth } from './useWidth';
 
 const useStyles = makeStyles({
@@ -160,7 +161,8 @@ export function ComposerActions({
         />
       </Tooltip>
 
-      <Menu>
+      {/* Tools are the desktop's: on the web this was a button that could never be pressed. */}
+      {!IS_WEB && <Menu>
         <MenuTrigger disableButtonEnhancement>
           {compact ? (
             <Tooltip content="Tools" relationship="label">
@@ -223,7 +225,7 @@ export function ComposerActions({
             )}
           </MenuList>
         </MenuPopover>
-      </Menu>
+      </Menu>}
 
       <div className={styles.spacer} />
       {extras && <div className={mergeClasses(styles.extras, extrasBelow && styles.extrasBelow)}>{extras}</div>}

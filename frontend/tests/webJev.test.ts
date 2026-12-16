@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { StreamEvent } from '../../web/client/src/model';
 import { WEB_API, WebBackend } from '../src/web/backend';
 import { memoryKV } from '../src/web/store';
+import { MODELS, type Decision } from '../../web/client/src/model/jev';
 import { TESTER_PROFILE_NAME } from '../../web/client/src/model/testerCredit';
 
 const call = (b: WebBackend, method: string, path: string, body?: unknown) => b.handle(method, new URL(WEB_API + path), body);
@@ -29,7 +30,7 @@ function router(scripts: StreamEvent[][]) {
   };
 }
 
-async function setup(scripts: StreamEvent[][], opts: { budget?: number; free?: { today: number; lastMinute: number }; model?: string } = {}) {
+async function setup(scripts: StreamEvent[][], opts: { budget?: number; free?: { today: number; lastMinute: number }; model?: string; decisions?: (Decision | null)[] } = {}) {
   const r = router(scripts);
   const stats: any[] = [];
   const used = opts.budget ?? 0;
@@ -38,6 +39,7 @@ async function setup(scripts: StreamEvent[][], opts: { budget?: number; free?: {
     router: r as never,
     flushMs: 1,
     reportTurn: (x) => stats.push(x),
+    decide: async () => opts.decisions?.shift() ?? null,
     testerUsage: async () => ({
       fiveHour: { usedUsd: used, limitUsd: 0.15 },
       week: { usedUsd: 0, limitUsd: 0.4 },
@@ -64,27 +66,40 @@ async function ask(b: WebBackend, cid: string, text: string) {
 }
 
 describe('Jev in a reply', () => {
-  it('every message goes to Jev on low, labelled; the model Jev picked is kept', async () => {
-    const { b, r, stats, cid } = await setup([OK]);
+  const LOW = { model: MODELS.low[0], extraBody: { models: MODELS.low, reasoning: { effort: 'low' } } };
+  const simple = { level: 0.2, web: 0, artifact: 0 };
+  const ordinary = { level: 1, web: 0, artifact: 0 };
+  const hard = { level: 1.9, web: 0, artifact: 0.9 };
+
+  it('Jev’s answer picks the model, and the label and the model that answered are kept', async () => {
+    const { b, r, stats, cid } = await setup([OK], { decisions: [simple] });
     const turn = await ask(b, cid, 'hello there');
-    expect(r.sent).toEqual([{ model: 'typesafe/jev-router', extraBody: { reasoning: { effort: 'low' } } }]);
+    expect(r.sent).toEqual([LOW]);
     expect(turn.model).toBe('Jev · low');
-    expect(stats[0]).toMatchObject({ tier: 'low', served_model: 'meta-llama/llama-3.3-70b-instruct:free', reason: 'Jev' });
+    expect(stats[0]).toMatchObject({ tier: 'low', served_model: 'meta-llama/llama-3.3-70b-instruct:free', reason: 'Jev: simple' });
   });
 
-  it('a design request reaches Jev (the word-matching once sent it free)', async () => {
-    const { b, r, cid } = await setup([OK]);
-    await ask(b, cid, 'can you design me a platform similar to Google Apps Script web apps');
-    expect(r.sent[0]!.model).toBe('typesafe/jev-router');
+  it('a chat moved to the stronger model stays there for follow-ups, and through Jev being down', async () => {
+    const { b, r, cid } = await setup([OK, OK, OK, OK], { decisions: [hard, ordinary, null, simple] });
+    for (const t of ['design me a platform', 'add a login', 'and the colours?', 'thanks']) await ask(b, cid, t);
+    expect(r.sent.map((x) => x.model)).toEqual([MODELS.medium[0], MODELS.medium[0], MODELS.medium[0], MODELS.low[0]]);
+  });
+
+  it('when something is to be made, the model is told to use an artifact for that message only', async () => {
+    const { b, r, cid } = await setup([OK, OK], { decisions: [hard, simple] });
+    await ask(b, cid, 'make a timer app');
+    await ask(b, cid, 'thanks');
+    expect(r.systems[0]).toContain('put it in an <artifact>');
+    expect(r.systems[1]).not.toContain('put it in an <artifact>');
   });
 
   it('Jev busy before any word: one try on the free models, recorded as switched', async () => {
     const { b, r, stats, cid } = await setup([BUSY, OK]);
     const turn = await ask(b, cid, 'hello');
     expect(turn.status).toBe('completed');
-    expect(r.sent.map((x) => x.model)).toEqual(['typesafe/jev-router', 'openrouter/free']);
+    expect(r.sent.map((x) => x.model)).toEqual([MODELS.low[0], 'openrouter/free']);
     expect(turn.model).toBe('Jev · free');
-    expect(stats[0]).toMatchObject({ tier: 'free', rerouted: true, reason: 'Jev busy' });
+    expect(stats[0]).toMatchObject({ tier: 'free', rerouted: true, reason: 'paid models busy' });
   });
 
   it('budget nearly spent: free models, and if they are busy too, a sentence saying why', async () => {

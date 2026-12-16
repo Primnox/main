@@ -18,7 +18,7 @@ import { Engine } from './engine/engine';
 import { HttpRecordsApi, MemoryLiveHub, MemoryRecordsApi, idbCache, memoryCache, supabaseLive } from './engine/io';
 import { Session, httpVaultApi, memoryVaultApi } from './engine/session';
 import { WebGate, readRecovery } from './Gate';
-import { indexedDbKV, memoryKV } from './store';
+import { indexedDbKV, memoryKV, type KV } from './store';
 import { Files, memoryBlobs, supabaseBlobs } from './files';
 import { httpAdminApi, memoryAdminApi } from './admin';
 import { fetchJevStatus, httpNotice, memoryNotice, sendTurnStat } from './beta';
@@ -26,6 +26,22 @@ import { fetchJevStatus, httpNotice, memoryNotice, sendTurnStat } from './beta';
 // Some private windows have no IndexedDB; then nothing outlasts the tab.
 const hasIdb = () => typeof indexedDB !== 'undefined';
 const browserKV = () => (hasIdb() ? indexedDbKV() : memoryKV());
+
+/** Drafts and the like, kept apart for each account that uses this browser. */
+function accountKV(kv: KV, uid: string): KV {
+  const k = (key: string) => `${uid}:${key}`;
+  return {
+    // Kept under one name for everybody until December 2026, readable by whoever signed in
+    // next: taken once (the engine keeps only this account's), then removed.
+    async get<T>(key: string) {
+      const old = await kv.get<T>(key);
+      if (old !== undefined) await kv.del(key);
+      return (await kv.get<T>(k(key))) ?? old;
+    },
+    set: (key, v) => kv.set(k(key), v),
+    del: (key) => kv.del(k(key)),
+  };
+}
 
 export function startWebBackend(): WebBackend {
   const backend = new WebBackend({ kv: browserKV() });
@@ -69,14 +85,31 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       api: mockServer?.api ?? new HttpRecordsApi(config.renderApiBase, auth.accessToken),
       live: mockServer ? mockServer.hub.channel() : supabaseLive(supabase(), uid),
       cache: mock || !hasIdb() ? memoryCache() : idbCache(uid),
-      kv: browserKV(),
+      kv: accountKV(browserKV(), uid),
+      onSaving: (ok) => window.dispatchEvent(new CustomEvent('primnox:saving', { detail: ok })),
       keys: { load: () => session.loadKeys(), save: (p, a) => session.saveKeys(p, a) },
+    });
+    // Signed out in another tab (or the session was ended): close this one too, so
+    // chats don't stay on screen. What was typed is kept in this browser, sealed.
+    let leaving = false;
+    auth.subscribe(() => {
+      if (leaving || auth.getSnapshot().session) return;
+      leaving = true;
+      void engine.persist().finally(() => window.location.reload());
     });
     const backend = new WebBackend({
       store: engine,
-      account: { email: () => auth.getSnapshot().session?.email ?? null, signOut: () => session.signOut() },
+      account: { email: () => auth.getSnapshot().session?.email ?? null, signOut: async () => {
+        leaving = true;
+        await engine.forget();
+        await session.signOut();
+      } },
       encryption: { mode: () => session.mode, setPassphrase: (p) => session.setPassphrase(p) },
-      onSignedOut: () => window.location.reload(),
+      // Whoever signs in next starts at the start, not in the settings this one left open.
+      onSignedOut: () => {
+        window.history.replaceState(null, '', '/');
+        window.location.reload();
+      },
       testerUsage: () => fetchTesterUsage({ base: mock ? '' : config.renderApiBase, accessToken: auth.accessToken }),
       admin: mock
         ? memoryAdminApi(() => auth.getSnapshot().session?.email ?? null)
