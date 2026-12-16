@@ -514,6 +514,26 @@ class TestMultiStepReplyText:
 class TestWeakModelFailureModes:
     """Both of these were produced by qwen2.5:7b, not imagined."""
 
+    def test_a_model_that_goes_silent_halfway_is_asked_to_go_on(self, conversation, scripted):
+        """2026-12-17: four tools had run, then the reply was two line breaks and
+        the whole job was thrown away."""
+        scripted('I will work it out.\n<tool name="run_python">\n{"code": "print(12*12)"}\n</tool>',
+                 "\n\n", "It is 144.")
+        tid = run_turn(conversation, "compute 12*12")
+        assert wait_for_turn(tid, timeout=180) == "completed"
+        text = db.connect().execute(
+            "SELECT text FROM messages WHERE turn_id=? AND role='assistant'", (tid,)).fetchone()["text"]
+        assert text.strip() == "It is 144."
+
+    def test_a_model_that_stays_silent_fails_and_says_how_far_it_got(self, conversation, scripted):
+        scripted('<tool name="run_python">\n{"code": "print(1)"}\n</tool>', "\n\n", "\n", "\n\n", "late")
+        tid = run_turn(conversation, "compute something")
+        assert wait_for_turn(tid, timeout=180) == "failed"
+        row = db.connect().execute(
+            "SELECT error_code, error_message, error_retryable FROM turns WHERE id=?", (tid,)).fetchone()
+        assert row["error_code"] == "empty_reply" and row["error_retryable"]
+        assert "after 1 step," in row["error_message"]
+
     def test_an_unfinished_tool_block_fails_rather_than_replying_blank(
             self, conversation, scripted):
         """2 of 8 turns completed with an empty assistant message: the model

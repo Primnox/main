@@ -490,6 +490,8 @@ class Scheduler:
         changed_agenda = False
         any_tool_succeeded = False
         claim_challenged = False
+        # Times the model went silent with the work half done, and was asked to go on.
+        silences = 0
         # Code sessions: files changed since the project's check last ran, and
         # how many times it has run by itself this turn (coding/checks.py).
         edited_since_check = False
@@ -626,6 +628,28 @@ class Scheduler:
                                  '{"argument": "value"}</tool>, or answer in plain text.'
                                  + "\n\nThe request is still: " + payload["text"]})
                 _routing_log.info("turn %s replied with call-like tags only; asked again", turn_id)
+                continue
+            if (call is None and totals["tool_calls"] and silences < _MAX_SILENCES
+                    and step < max_steps
+                    and not _strip_breadcrumbs("".join(visible_total[shown_before:])).strip()):
+                # Measured 2026-12-17 (a Downloads tidy through Jev Router): four
+                # tools ran, the model thought "let me read the result", and its
+                # reply was two line breaks. The turn failed, and Retry would have
+                # started the whole job again. Its thought is given back, because
+                # no provider sends one model's reasoning on to the next.
+                silences += 1
+                del visible_total[shown_before:]
+                step_prose.pop()
+                thought = "".join(step_thinking).strip()[-400:]
+                messages.append({"role": "assistant", "content": reply.strip() or "(no reply)"})
+                messages.append({"role": "user", "content":
+                                 "[check] Your last reply was empty, with no tool call, so nothing happened. "
+                                 + (f'You were thinking: "{thought}" ' if thought else "")
+                                 + "The steps above did run: do not repeat them. Go on from there: send the "
+                                 "next tool call, or, if the work is finished, tell the user what was done "
+                                 "and what was not.\n\nThe request is still: " + payload["text"]})
+                _routing_log.info("turn %s went silent after %d tool call(s); asked to go on (%d)",
+                                  turn_id, totals["tool_calls"], silences)
                 continue
             if call is None:
                 claim = (None if claim_challenged or step >= max_steps
@@ -1010,7 +1034,13 @@ class Scheduler:
             # The tool-block wording is kept for the case it was written for —
             # markup came through and the filter correctly withheld all of it
             # (measured on qwen2.5:7b, 2 of 8 turns).
-            if "".join(raw_total).strip():
+            if silences:
+                ran = totals["tool_calls"]
+                message = (f"The model stopped partway, after {ran} {'step' if ran == 1 else 'steps'}, "
+                           "and stayed silent when asked to go on. What it did so far is shown above. "
+                           "Ask it to continue, or pick a stronger model for this.")
+                reason = "silent after tools"
+            elif "".join(raw_total).strip():
                 message = ("The model replied with an unfinished tool call and no "
                            "text. Nothing was lost — try again.")
                 reason = "markup only, no prose"
@@ -1353,6 +1383,9 @@ class Scheduler:
 
         return "".join(raw), False
 
+
+# How often a model that goes silent halfway through a job is asked to go on.
+_MAX_SILENCES = 2
 
 _WRAP_UP = (
     "[tool limit] No more tools can be used in this turn. Do not call any tool. "
