@@ -1,6 +1,6 @@
 /* Your own commands, tables you can use, changing a reply, carrying on elsewhere, the map, swipes and undo. */
 import { readFileSync } from 'node:fs';
-import { bot, expect, test } from '../rig/fixtures';
+import { App, bot, expect, test, wire } from '../rig/fixtures';
 import type { Page } from '@playwright/test';
 
 const shot = (p: Page, name: string) => (process.env.OUT ? p.screenshot({ path: `${process.env.OUT}/${name}.png` }) : Promise.resolve());
@@ -276,4 +276,33 @@ test('EX-014 projects: make one, drag a chat in, its instructions are sent, a ne
   await p.reload();
   await app.ready();
   await expect(toggle).toContainText('2');
+});
+
+test('EX-015 a project made on one device shows on the other, and neither undoes the other', async ({ app, browser, person }) => {
+  const p = app.page;
+  await app.ask('shared chat');
+  await app.saved();
+  const ctx = await browser.newContext();
+  await wire(ctx);
+  const b = new App(await ctx.newPage(), person);
+  await b.signIn();
+  const make = async (a: App, name: string) => {
+    await a.page.getByRole('button', { name: 'Chat list options' }).click();
+    await a.page.getByRole('menuitem', { name: 'New project' }).click();
+    const d = a.page.getByRole('dialog', { name: 'New project' });
+    await d.getByRole('textbox').fill(name);
+    await d.getByRole('button', { name: 'Create' }).click();
+    await expect(d).toHaveCount(0);
+  };
+  await make(app, 'Alpha');
+  await expect(b.page.getByRole('button', { name: /^Alpha/ }).first()).toBeVisible();
+  await make(b, 'Beta');
+  await expect(p.getByRole('button', { name: /^Beta/ }).first()).toBeVisible();
+  // Both at once.
+  await Promise.all([make(app, 'Gamma'), make(b, 'Delta')]);
+  await app.saved();
+  await p.reload();
+  await app.ready();
+  for (const n of ['Alpha', 'Beta', 'Gamma', 'Delta']) await expect(p.getByRole('button', { name: new RegExp(`^${n}`) }).first()).toBeVisible();
+  await ctx.close();
 });

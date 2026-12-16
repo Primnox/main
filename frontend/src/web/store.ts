@@ -25,6 +25,9 @@ export type ConversationRow = {
   turn_count: number;
 };
 
+/** A project: a name, and what its chats should follow. A chat says which one it is in. */
+export type FolderRow = { id: string; name: string; created_at: number; instructions: string };
+
 export type MessageRow = { text: string; partial: boolean; blocks: unknown[]; created_at: number };
 
 export type TurnRow = {
@@ -81,6 +84,8 @@ export interface ChatStore {
   files: FileMeta[];
   /** Pages, documents and diagrams the model made (artifacts.ts), by id. */
   artifacts: Map<string, ArtifactRec>;
+  /** Projects, by id. Each is a record of its own, so two devices changing different ones keep both. */
+  folders: Map<string, FolderRow>;
   load(): Promise<void>;
   turnsOf(cid: string): Promise<TurnRow[]>;
   peekTurns(cid: string): TurnRow[];
@@ -96,6 +101,8 @@ export interface ChatStore {
   /** One artifact changed (or is new); null content deletes it. */
   saveArtifact(a: ArtifactRec): Promise<void>;
   deleteArtifact(id: string): Promise<void>;
+  saveFolder(f: FolderRow): Promise<void>;
+  deleteFolder(id: string): Promise<void>;
   /** Streaming text to the person's other open tabs and devices. */
   liveTurn?(t: TurnRow, offset: number, delta: string): void;
   /** Ask whichever tab or device is running this reply to stop it. */
@@ -166,6 +173,7 @@ export class WebStore implements ChatStore {
   drafts: Record<string, string> = {};
   files: FileMeta[] = [];
   artifacts = new Map<string, ArtifactRec>();
+  folders = new Map<string, FolderRow>();
 
   constructor(private kv: KV) {}
 
@@ -178,6 +186,7 @@ export class WebStore implements ChatStore {
     this.drafts = (await this.kv.get<Record<string, string>>('drafts')) ?? {};
     this.files = (await this.kv.get<FileMeta[]>('files')) ?? [];
     for (const a of (await this.kv.get<ArtifactRec[]>('artifacts')) ?? []) this.artifacts.set(a.id, a);
+    for (const f of (await this.kv.get<FolderRow[]>('folders')) ?? []) this.folders.set(f.id, f);
   }
 
   async turnsOf(cid: string): Promise<TurnRow[]> {
@@ -244,5 +253,15 @@ export class WebStore implements ChatStore {
   async deleteArtifact(id: string): Promise<void> {
     this.artifacts.delete(id);
     await this.kv.set('artifacts', [...this.artifacts.values()].filter((x) => !this.conversations.get(x.conversation_id)?.incognito));
+  }
+
+  async saveFolder(f: FolderRow): Promise<void> {
+    await this.kv.set('folders', [...this.folders.values()].filter((x) => x.id !== f.id).concat(f));
+    this.folders.set(f.id, f);
+  }
+
+  async deleteFolder(id: string): Promise<void> {
+    await this.kv.set('folders', [...this.folders.values()].filter((x) => x.id !== id));
+    this.folders.delete(id);
   }
 }

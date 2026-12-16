@@ -30,8 +30,8 @@ export function CommandsSection() {
   const remove = async (c: MyCommand) => {
     setError(null);
     try {
-      await save(list.filter((x) => x.name !== c.name));
-      offerUndo(`/${c.name} deleted.`, () => save(list));
+      await save((now) => now.filter((x) => x.name !== c.name));
+      offerUndo(`/${c.name} deleted.`, () => save((now) => (now.some((x) => x.name === c.name) ? now : [...now, c])));
     } catch (e) {
       setError(errorText(e, 'That command wasn’t deleted. Try again.'));
     }

@@ -55,7 +55,7 @@ import {
   type JevRoute,
 } from '../../../web/client/src/model/jev';
 export { toModelProfile };
-import { WebStore, type ChatStore, type ConversationRow, type KV, type ProfileRow, type RemoteChange, type TurnRow } from './store';
+import { WebStore, type ChatStore, type ConversationRow, type FolderRow, type KV, type ProfileRow, type RemoteChange, type TurnRow } from './store';
 
 export const WEB_API = 'https://backend.primnox.invalid';
 
@@ -106,9 +106,7 @@ export function personal(text: unknown): string {
   return t ? `\n\nThe user's instructions for every chat. Follow them unless the user's message says otherwise:\n${t}` : '';
 }
 
-const FOLDERS_KEY = 'web.folders';
 const FOLDER_INSTRUCTIONS_MAX = 8000;
-type FolderRow = { id: string; name: string; created_at: number; instructions: string };
 
 /** A project's own instructions (desktop: context/service.py _project_block). */
 export function forProject(text: unknown): string {
@@ -487,22 +485,25 @@ export class WebBackend {
       conversations: this.listConversations(query.get('archived') === 'true'),
       folders: this.listFolders(),
     }));
-    // Projects (desktop: chat/turns.py folders). Kept with the settings, so they are
-    // sealed and synced with them; a chat only says which one it is in.
+    // Projects (desktop: chat/turns.py folders), sealed and synced like everything else.
     const folderNamed = (name: unknown) => {
       const v = typeof name === 'string' ? name.trim().slice(0, 120) : '';
       if (!v) throw new HttpError(400, 'Give the project a name.');
       return v;
     };
+    const savedFolder = (write: Promise<void>) =>
+      write.catch(() => {
+        throw new HttpError(503, 'Your project couldn’t be saved to your account. Check your connection, then try again.');
+      });
     const folder = (id: string) => {
-      const f = this.folders().find((x) => x.id === id);
+      const f = this.store.folders.get(id);
       if (!f) throw new HttpError(404, 'That project no longer exists. It may have been deleted.');
       return f;
     };
     this.on('GET', '/folders', () => ({ folders: this.listFolders() }));
     this.on('POST', '/folders', async ({ body }) => {
       const f: FolderRow = { id: `folder_${crypto.randomUUID()}`, name: folderNamed(body?.name), created_at: Date.now(), instructions: '' };
-      await this.saveFolders([...this.folders(), f]);
+      await savedFolder(this.store.saveFolder(f));
       return { ...f, conversation_count: 0 };
     });
     this.on('PATCH', '/folders/{id}', async ({ body }, { id }) => {
@@ -514,12 +515,12 @@ export class WebBackend {
           throw new HttpError(400, `Project instructions can be at most ${FOLDER_INSTRUCTIONS_MAX.toLocaleString('en')} characters.`);
         next.instructions = text;
       }
-      await this.saveFolders(this.folders().map((f) => (f.id === id ? next : f)));
+      await savedFolder(this.store.saveFolder(next));
       return next;
     });
     this.on('DELETE', '/folders/{id}', async (_r, { id }) => {
       folder(id);
-      await this.saveFolders(this.folders().filter((f) => f.id !== id));
+      await savedFolder(this.store.deleteFolder(id));
       // Its chats are kept and go back to the main list (listConversations does that
       // already for a project that is gone; this writes it down).
       for (const c of this.store.conversations.values()) {
@@ -885,25 +886,9 @@ export class WebBackend {
   }
 
   // ── chat ───────────────────────────────────────────────────────────────
-  private folders(): FolderRow[] {
-    const rows = this.store.settings[FOLDERS_KEY];
-    return Array.isArray(rows) ? (rows as FolderRow[]) : [];
-  }
-
-  private async saveFolders(rows: FolderRow[]) {
-    const was = this.store.settings[FOLDERS_KEY];
-    this.store.settings[FOLDERS_KEY] = rows;
-    try {
-      await this.store.saveSettings();
-    } catch (e) {
-      this.store.settings[FOLDERS_KEY] = was;
-      throw new HttpError(503, 'Your projects couldn’t be saved to your account. Check your connection, then try again.');
-    }
-  }
-
   private listFolders() {
     const inside = this.listConversations(false);
-    return this.folders()
+    return [...this.store.folders.values()]
       .map((f) => ({ ...f, memory_off: 0, conversation_count: inside.filter((c) => c.folder_id === f.id).length }))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   }
@@ -911,10 +896,9 @@ export class WebBackend {
   private listConversations(archived: boolean): ConversationRow[] {
     // A chat whose project is gone (deleted on another device) belongs in the main
     // list: left as it was, the sidebar would show it nowhere.
-    const known = new Set(this.folders().map((f) => f.id));
     const all = [...this.store.conversations.values()]
       .filter((c) => !!c.archived_at === archived)
-      .map((c) => (c.folder_id && !known.has(c.folder_id) ? { ...c, folder_id: null } : c));
+      .map((c) => (c.folder_id && !this.store.folders.has(c.folder_id) ? { ...c, folder_id: null } : c));
     const pinned = all.filter((c) => c.pinned_at).sort((a, b) => (a.pinned_at! - b.pinned_at!) || a.id.localeCompare(b.id));
     const rest = all.filter((c) => !c.pinned_at).sort((a, b) => (b.updated_at - a.updated_at) || b.id.localeCompare(a.id));
     return [...pinned, ...rest].map((c) => ({ ...c }));
@@ -1265,7 +1249,7 @@ export class WebBackend {
         : SYSTEM_PROMPT) +
       (searches ? webSearchPrompt(new Date()) : '') +
       personal(this.store.settings['chat.instructions']) +
-      forProject(conv?.folder_id ? this.folders().find((f) => f.id === conv.folder_id)?.instructions : '') +
+      forProject(conv?.folder_id ? this.store.folders.get(conv.folder_id)?.instructions : '') +
       (note ? `\n\n${note}` : '');
 
     const ac = new AbortController();

@@ -25,7 +25,7 @@ export function CommandDialog({
   /** Words to begin with: a message being turned into a command. */
   startText?: string;
   list: MyCommand[];
-  save: (next: MyCommand[]) => Promise<void>;
+  save: (change: (now: MyCommand[]) => MyCommand[]) => Promise<void>;
   onClose: () => void;
 }) {
   const s = useStyles();
@@ -49,7 +49,8 @@ export function CommandDialog({
     if (why) return setError(why);
     setBusy(true);
     try {
-      await save(withCommand(list, next, editing?.name));
+      // Changed or deleted elsewhere meanwhile: it is kept as it was written here.
+      await save((now) => withCommand(now.filter((c) => editing?.name === c.name || c.name !== tidyName(name)), next, now.some((c) => c.name === editing?.name) ? editing?.name : undefined));
       onClose();
     } catch (e) {
       setError(errorText(e, 'Your command wasn’t saved. Try again.'));

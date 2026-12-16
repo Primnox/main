@@ -55,8 +55,8 @@ describe('projects on the web', () => {
     const f = (await t.call('POST', '/folders', { name: 'Old' })).json;
     const cid = await t.chat();
     await t.call('PATCH', `/conversations/${cid}`, { folder_id: f.id });
-    // Deleted on another device: only the list of projects has changed here so far.
-    t.b.store.settings['web.folders'] = [];
+    // Deleted on another device: the chat's own record hasn't changed here yet.
+    t.b.store.folders.clear();
     expect((await t.list()).conversations.find((c) => c.id === cid).folder_id).toBeNull();
     const g = (await t.call('POST', '/folders', { name: 'New' })).json;
     await t.call('PATCH', `/conversations/${cid}`, { folder_id: g.id });
@@ -82,7 +82,7 @@ describe('projects on the web', () => {
   it('says so, and keeps what was there, when saving fails', async () => {
     const t = await start();
     await t.call('POST', '/folders', { name: 'Kept' });
-    t.b.store.saveSettings = () => Promise.reject(new Error('offline'));
+    t.b.store.saveFolder = () => Promise.reject(new Error('offline'));
     const r = await t.call('POST', '/folders', { name: 'Lost' });
     expect(r.status).toBe(503);
     expect((await t.list()).folders.map((f) => f.name)).toEqual(['Kept']);

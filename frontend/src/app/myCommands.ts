@@ -69,7 +69,10 @@ export function useMyCommands() {
       window.removeEventListener(CHANGED, onChanged);
     };
   }, []);
-  const save = async (next: MyCommand[]) => {
+  /* Given as a change, and made to the list as it is now: another window or device may
+     have added one since this screen read it, and saving the old list dropped it. */
+  const save = async (change: (now: MyCommand[]) => MyCommand[]) => {
+    const next = change(parseCommands((await api.settings())?.stored?.[COMMANDS_KEY]));
     const r = await api.writeSettings({ [COMMANDS_KEY]: next.length ? JSON.stringify(next) : '' });
     const why = r?.rejected?.[COMMANDS_KEY];
     if (why) throw new Error(`Your commands weren’t saved: ${why}.`);

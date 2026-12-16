@@ -19,7 +19,7 @@
  * the one-browser WebStore has, in the desktop interface's own shapes: there
  * is no second format to translate. */
 import type { ArtifactRec } from '../artifacts';
-import type { ChatStore, ConversationRow, KV, ProfileRow, RemoteChange, TurnRow } from '../store';
+import type { ChatStore, ConversationRow, FolderRow, KV, ProfileRow, RemoteChange, TurnRow } from '../store';
 import { HttpFail, type Cache, type Live, type RecordsApi, type Row } from './io';
 import type { FileMeta } from '../files';
 import { openLive, openRecord, sealLive, sealRecord, type Kind } from './seal';
@@ -59,6 +59,8 @@ const SETTINGS_ID = 'set_main';
 const FILES_ID = 'set_files';
 /** One record per artifact (artifacts.ts): set_art_… , also a 'set' row. */
 const ARTIFACT_PREFIX = 'set_';
+/** One record per project: set_folder_… */
+const isFolderRecord = (id: string) => id.startsWith('set_folder_');
 const isArtifactRecord = (id: string) => id.startsWith('set_art_');
 const MAX_BATCH = 200;
 /** The server takes 512 KB a record (web/server records.ts MAX_BODY). */
@@ -75,6 +77,7 @@ export class Engine implements ChatStore {
   drafts: Record<string, string> = {};
   files: FileMeta[] = [];
   artifacts = new Map<string, ArtifactRec>();
+  folders = new Map<string, FolderRow>();
 
   /** Every record known here, sealed, by id. */
   private rows = new Map<string, Row>();
@@ -282,6 +285,16 @@ export class Engine implements ChatStore {
     this.artifacts.delete(id);
     if (had && this.conversations.get(had.conversation_id)?.incognito) return Promise.resolve();
     return this.write('set', ARTIFACT_PREFIX + id, null, null);
+  }
+
+  async saveFolder(f: FolderRow): Promise<void> {
+    await this.write('set', `set_${f.id}`, null, f);
+    this.folders.set(f.id, f);
+  }
+
+  async deleteFolder(id: string): Promise<void> {
+    await this.write('set', `set_${id}`, null, null);
+    this.folders.delete(id);
   }
 
   async saveDrafts(): Promise<void> {
@@ -492,6 +505,9 @@ export class Engine implements ChatStore {
       } else if (r.kind === 'set') {
         if (opened[i]) this.applySet(r.id, opened[i]);
         else if (r.deleted && isArtifactRecord(r.id)) this.artifacts.delete(r.id.slice(ARTIFACT_PREFIX.length));
+        else if (r.deleted && isFolderRecord(r.id)) this.folders.delete(r.id.slice('set_'.length));
+        // The sidebar lists projects with the chats.
+        if (isFolderRecord(r.id)) listChanged = true;
       } else {
         const cid = r.conversation_id!;
         this.refreshCounts(cid);
@@ -589,7 +605,10 @@ export class Engine implements ChatStore {
   private applySet(id: string, body: unknown) {
     if (id === FILES_ID) this.files = ((body as { files?: FileMeta[] })?.files ?? []).filter((f) => f && typeof f.id === 'string');
     else if (id === SETTINGS_ID) this.settings = body as Record<string, unknown>;
-    else if (isArtifactRecord(id)) {
+    else if (isFolderRecord(id)) {
+      const f = body as FolderRow;
+      if (f && typeof f.id === 'string' && typeof f.name === 'string') this.folders.set(f.id, f);
+    } else if (isArtifactRecord(id)) {
       const a = body as ArtifactRec;
       if (a && typeof a.id === 'string' && Array.isArray(a.versions) && a.versions.length) this.artifacts.set(a.id, a);
     }
