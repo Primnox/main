@@ -881,6 +881,8 @@ export type ArtifactRow = {
   bytes: number;
   created_at: number;
   updated_at: number;
+  /** When it was pinned to the sidebar. */
+  pinned_at?: number | null;
 };
 
 export type ArtifactVersionInfo = {
@@ -1311,10 +1313,11 @@ export const api = {
   workspace: (id: string, version?: number) =>
     fetch(`${API}/workspaces/${id}${version ? `?version=${version}` : ''}`).then(json),
   /* Artifacts (phase 1): list, read, step through versions, restore, rename, delete. */
-  artifacts: (opts: { q?: string; conversationId?: string | null } = {}): Promise<{ artifacts: ArtifactRow[] }> => {
+  artifacts: (opts: { q?: string; conversationId?: string | null; pinned?: boolean } = {}): Promise<{ artifacts: ArtifactRow[] }> => {
     const qs = new URLSearchParams();
     if (opts.q?.trim()) qs.set('q', opts.q.trim());
     if (opts.conversationId) qs.set('conversation_id', opts.conversationId);
+    if (opts.pinned) qs.set('pinned', 'true');
     const tail = qs.toString();
     return fetch(`${API}/artifacts${tail ? `?${tail}` : ''}`).then(json);
   },
@@ -1357,6 +1360,11 @@ export const api = {
   renameArtifact: (id: string, title: string): Promise<ArtifactRow> =>
     fetch(`${API}/artifacts/${encodeURIComponent(id)}`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title }),
+    }).then(json),
+  /** Keep it in the sidebar, or stop. */
+  pinArtifact: (id: string, pinned: boolean): Promise<ArtifactRow> =>
+    fetch(`${API}/artifacts/${encodeURIComponent(id)}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pinned }),
     }).then(json),
   deleteArtifact: (id: string): Promise<{ id: string; deleted: boolean }> =>
     fetch(`${API}/artifacts/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),

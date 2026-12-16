@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Body1Strong, Button, Caption1, Tooltip, makeStyles, shorthands, tokens } from '@fluentui/react-components';
-import { PnxDelete, PnxOpen, PnxRefresh, PnxSparkle, RailListSkeleton } from '@primnox/ui';
+import { PnxDelete, PnxOpen, PnxPin, PnxPinFilled, PnxRefresh, PnxSparkle, RailListSkeleton } from '@primnox/ui';
+import { refreshPins, setPinned, usePins } from './data/pinnedArtifacts';
 import { api, errorText, type ArtifactRow } from '../lib/crs';
 import { ACCENT, kindIcon, kindLabel } from './artifactMeta';
 import { EmptyState } from './PageChrome';
@@ -47,7 +48,7 @@ const useStyles = makeStyles({
     ':focus-visible': { outline: `2px solid ${ACCENT}`, outlineOffset: '2px' },
   },
   thumb: { width: '100% !important' },
-  text: { display: 'flex', flexDirection: 'column', gap: '2px', padding: `0 ${tokens.spacingHorizontalS}`, minWidth: 0, '@media (hover: none)': { paddingRight: '92px' } },
+  text: { display: 'flex', flexDirection: 'column', gap: '2px', padding: `0 ${tokens.spacingHorizontalS}`, minWidth: 0, '@media (hover: none)': { paddingRight: '136px' } },
   title: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   meta: { display: 'flex', alignItems: 'center', gap: '6px', color: tokens.colorNeutralForeground3, overflow: 'hidden', whiteSpace: 'nowrap' },
   metaText: { overflow: 'hidden', textOverflow: 'ellipsis' },
@@ -88,6 +89,7 @@ export function ArtifactsList({
   onOpenInChat?: (artifact: ArtifactRow) => void;
 }) {
   const styles = useStyles();
+  const pinned = new Set(usePins().map((p) => p.id));
   const [rows, setRows] = useState<ArtifactRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -109,6 +111,7 @@ export function ArtifactsList({
   const remove = async (a: ArtifactRow) => {
     try {
       await api.deleteArtifact(a.id);
+      void refreshPins();
       setRows((r) => (r ?? []).filter((x) => x.id !== a.id));
     } catch (e) {
       setError(errorText(e, 'Could not delete that artifact.'));
@@ -163,6 +166,15 @@ export function ArtifactsList({
                 </span>
               </button>
               <div className={`pnx-tile-actions ${styles.actions}`}>
+                <Tooltip content={pinned.has(a.id) ? 'Unpin from the sidebar' : 'Pin to the sidebar'} relationship="label">
+                  <Button
+                    appearance="subtle"
+                    size="small"
+                    icon={pinned.has(a.id) ? <PnxPinFilled /> : <PnxPin />}
+                    onClick={() => void setPinned(a, !pinned.has(a.id)).catch((e) => setError(errorText(e, 'Could not change that pin.')))}
+                    aria-label={`${pinned.has(a.id) ? 'Unpin' : 'Pin'} ${a.title}`}
+                  />
+                </Tooltip>
                 <Tooltip content="Open in its chat" relationship="label">
                   <Button appearance="subtle" size="small" icon={<PnxOpen />} onClick={() => (onOpenInChat ?? onOpen)(a)} aria-label={`Open ${a.title} in its chat`} />
                 </Tooltip>

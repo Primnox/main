@@ -19,6 +19,8 @@ import {
 } from '@fluentui/react-components';
 import { ConversationSkeleton, FluentRail, FluentTitleBar, GooSpinner, PnxDismiss, PnxPanelLeft20, PnxRefresh, type RailView } from '@primnox/ui';
 import { useChat } from './data/useChat';
+import { useLivePins } from './data/pinnedArtifacts';
+import { PinnedArtifacts } from './PinnedArtifacts';
 import { API, api } from '../lib/crs';
 import { IS_WEB } from '../lib/platform';
 import { ControlPanel } from './ControlPanel';
@@ -40,6 +42,7 @@ const ProjectsView = screen(() => import('./views/ProjectsView').then((m) => m.P
 const MemoryView = screen(() => import('./views/MemoryView').then((m) => m.MemoryView));
 const NotesView = screen(() => import('./views/NotesView').then((m) => m.NotesView));
 const CalendarView = screen(() => import('./views/CalendarView').then((m) => m.CalendarView));
+const ArtifactPanel = screen(() => import('./ArtifactPanel').then((m) => m.ArtifactPanel));
 const LibraryView = screen(() => import('./views/LibraryView').then((m) => m.LibraryView));
 // Primnox Web only, for admins and managers.
 const AdminView = screen(() => import('../web/AdminView').then((m) => m.AdminView));
@@ -269,7 +272,9 @@ function Shell() {
       .then((j: { role?: string } | null) => setStaff(j?.role === 'admin' || j?.role === 'manager'))
       .catch(() => undefined);
   }, []);
-  const [artifactRequest, setArtifactRequest] = useState<{ id: string; conversationId: string } | null>(null);
+  const [artifactRequest, setArtifactRequest] = useState<{ id: string; conversationId: string; ask?: string } | null>(null);
+  /* A pinned artifact open on its own, filling the window beside the sidebar. */
+  const [openArtifact, setOpenArtifact] = useState<string | null>(null);
   // Study puts its breadcrumb and model chip in the title bar, as the board does.
   const [studyTitle, setStudyTitle] = useState<React.ReactNode>(null);
   const [inLesson, setInLesson] = useState(false);
@@ -495,13 +500,23 @@ function Shell() {
     const go = () => {
       if (view === 'study' && activeView === 'study') setStudyHome((n) => n + 1);
       setSettingsOpen(false);
+      setOpenArtifact(null);
       setActiveView(view);
       setRailOverlay(false);
     };
     // The same screen again (another chat) has its own, smaller motion.
-    if (settingsOpen || view !== activeView) glide(go);
+    if (settingsOpen || openArtifact || view !== activeView) glide(go);
     else go();
   };
+
+  const showArtifact = (id: string) =>
+    glide(() => {
+      setSettingsOpen(false);
+      setActiveView('chats');
+      setOpenArtifact(id);
+      setRailOverlay(false);
+    });
+  useLivePins(conversationsLoaded, conversations.length);
 
   const openLesson = (topic: string) => {
     setStudyTopic(topic);
@@ -550,6 +565,7 @@ function Shell() {
      into this slot in the rail. */
   const newCodeSession = () => {
     setSettingsOpen(false);
+    setOpenArtifact(null);
     setActiveView('code');
     setCodeNew((n) => n + 1);
     setRailOverlay(false);
@@ -595,9 +611,18 @@ function Shell() {
       {inCode ? (
         <CodeRailSlot onSlot={setCodeSlot} />
       ) : (
+      <>
+      <PinnedArtifacts
+        activeId={settingsOpen ? null : openArtifact}
+        onOpen={showArtifact}
+        onOpenChat={(a) => {
+          setArtifactRequest({ id: a.id, conversationId: a.conversation_id });
+          goToConversation(a.conversation_id);
+        }}
+      />
       <RecentsPanel
         chat={chat}
-        activeConversationId={state.id ?? ''}
+        activeConversationId={openArtifact && !settingsOpen ? '' : state.id ?? ''}
         onOpen={goToConversation}
         onIncognito={() => {
           navigate('chats');
@@ -608,6 +633,7 @@ function Shell() {
           newChat(false, folderId).catch(() => undefined);
         }}
       />
+      </>
       )}
     </FluentRail>
   );
@@ -617,6 +643,10 @@ function Shell() {
     if (p.settings) {
       setSettingsTab(p.settings as SettingsTab);
       setSettingsOpen(true);
+      return;
+    }
+    if (p.artifact) {
+      showArtifact(p.artifact);
       return;
     }
     if (p.chat) {
@@ -630,7 +660,7 @@ function Shell() {
   usePlace(
     IS_WEB,
     conversationsLoaded && !!state.id,
-    { view: activeView, chat: state.id && state.turns.length && !state.incognito ? state.id : null, settings: settingsOpen ? settingsTab : null },
+    { view: activeView, chat: state.id && state.turns.length && !state.incognito ? state.id : null, settings: settingsOpen ? settingsTab : null, artifact: openArtifact },
     showPlace,
   );
   // The two screens everyone opens, fetched once the chats are up (lib/screen.tsx).
@@ -639,12 +669,12 @@ function Shell() {
   useEffect(() => {
     if (!IS_WEB || openedPlace.current) return;
     openedPlace.current = true;
-    if (openedAt && !openedAt.chat && (openedAt.settings || openedAt.view !== 'chats')) showPlace(openedAt);
+    if (openedAt && !openedAt.chat && (openedAt.settings || openedAt.artifact || openedAt.view !== 'chats')) showPlace(openedAt);
     // Once, as the app opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const pageKey = settingsOpen ? 'settings' : activeView;
+  const pageKey = settingsOpen ? 'settings' : openArtifact ? `artifact-${openArtifact}` : activeView;
   const pageIn = usePageIn(pageKey);
 
   if (control.compact && state.id) {
@@ -698,13 +728,13 @@ function Shell() {
           </>
         )}
 
-        <main className={mergeClasses(styles.main, activeView === 'chats' && !settingsOpen && 'pnx-aurora')}>
-          {railHidden && (settingsOpen || activeView !== 'chats' || !state.id) && (
+        <main className={mergeClasses(styles.main, activeView === 'chats' && !settingsOpen && !openArtifact && 'pnx-aurora')}>
+          {railHidden && (settingsOpen || openArtifact || activeView !== 'chats' || !state.id) && (
             <div className={styles.appBar}>
               <Tooltip content="Show sidebar" relationship="label">
                 <Button appearance="subtle" icon={<PnxPanelLeft20 />} onClick={() => setRailOverlay(true)} />
               </Tooltip>
-              <Subtitle2 as={settingsOpen ? 'h1' : 'span'} style={{ margin: 0 }}>{settingsOpen ? 'Settings' : VIEW_TITLES[activeView]}</Subtitle2>
+              <Subtitle2 as={settingsOpen ? 'h1' : 'span'} style={{ margin: 0 }}>{settingsOpen ? 'Settings' : openArtifact ? 'Artifact' : VIEW_TITLES[activeView]}</Subtitle2>
             </div>
           )}
           {/* Keyed by the screen, so each screen you open lifts in
@@ -715,6 +745,22 @@ function Shell() {
           <Suspense fallback={null}>
           {settingsOpen ? (
             <SettingsView initialTab={settingsTab} landOn={settingLand} />
+          ) : openArtifact ? (
+            <ArtifactPanel
+              id={openArtifact}
+              fill
+              focusToken={1}
+              onClose={() => navigate('chats')}
+              onSwitch={showArtifact}
+              // Said in the chat it came from, which opens with the artifact beside it.
+              onAsk={(ask) => {
+                const id = openArtifact;
+                api.artifact(id).then((a) => {
+                  setArtifactRequest({ id, conversationId: a.conversation_id, ask });
+                  goToConversation(a.conversation_id);
+                }, () => undefined);
+              }}
+            />
           ) : (
             <>
               {activeView === 'chats' && !state.id && (listFailed || openError) && (

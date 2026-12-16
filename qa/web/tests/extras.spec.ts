@@ -552,3 +552,50 @@ test('EX-028 a page at phone size, code edited by hand, and a diagram that zooms
   await stage.press('0');
   await expect(panel.getByRole('button', { name: /^Zoom 100%/ })).toBeVisible();
 });
+
+test('EX-029 a pinned artifact opens on its own, comes back after a reload, and can be asked about', async ({ app }) => {
+  const p = app.page;
+  await app.ask(`pin me ${TWEAK_PAGE}`);
+  const panel = p.getByRole('complementary', { name: /^Artifact panel/ });
+  await panel.getByRole('button', { name: 'Pin to the sidebar' }).click();
+  const pins = p.getByRole('region', { name: 'Pinned artifacts' });
+  await pins.getByRole('button', { name: 'Counter, Web page' }).click();
+  await expect(app.composer).toHaveCount(0);
+  await expect(panel.frameLocator('iframe').locator('#b')).toHaveText('0');
+  await expect(p).toHaveURL(/#\/artifact\/art_/);
+  await app.saved();
+  await p.reload();
+  await expect(panel.frameLocator('iframe').locator('#b')).toHaveText('0', { timeout: 20_000 });
+  await panel.getByLabel('Ask for a change to this artifact').fill('make it blue');
+  await panel.getByRole('button', { name: 'Send this change' }).click();
+  await expect(app.asks.last()).toContainText('In the artifact "Counter": make it blue', { timeout: 15_000 });
+  await expect(panel).toBeVisible();
+  await app.settled();
+  await pins.getByRole('button', { name: 'Options for Counter' }).click();
+  await p.getByRole('menuitem', { name: 'Unpin' }).click();
+  await expect(pins).toHaveCount(0);
+});
+
+test('EX-030 the timeline shows each version as a picture and goes back to one', async ({ app }) => {
+  const p = app.page;
+  await app.ask(`time me ${TWEAK_PAGE}`);
+  const panel = p.getByRole('complementary', { name: /^Artifact panel/ });
+  const b = panel.locator('iframe[title="Counter"]').contentFrame().locator('#b');
+  await expect(panel.getByRole('button', { name: 'Timeline' })).toHaveCount(0);
+  for (const c of ['#1f9d6b', '#c0392b']) {
+    await panel.getByRole('button', { name: 'Tweaks', exact: true }).click();
+    await panel.getByLabel(/^Colour 1/).fill(c);
+    await panel.getByRole('button', { name: 'Save as new version' }).click();
+    await expect(panel.getByRole('region', { name: 'Tweaks' })).toHaveCount(0);
+  }
+  await panel.getByRole('button', { name: 'Timeline' }).click();
+  const line = panel.getByRole('radiogroup', { name: 'Versions of Counter' });
+  await expect(line.getByRole('radio')).toHaveCount(3);
+  await line.getByRole('radio', { name: /^Version 1\./ }).click();
+  await expect(b).toHaveCSS('background-color', 'rgb(107, 112, 201)');
+  await p.keyboard.press('ArrowRight');
+  await expect(b).toHaveCSS('background-color', 'rgb(31, 157, 107)');
+  await panel.getByRole('button', { name: 'Restore this version' }).click();
+  await expect(line.getByRole('radio')).toHaveCount(4);
+  await expect(line.getByRole('radio', { name: /the latest\. Went back to version 2/ })).toBeChecked();
+});

@@ -10,13 +10,14 @@
  * its address would be a record that it existed. */
 import { useEffect, useRef } from 'react';
 
-export type Place = { view: string; chat: string | null; settings: string | null };
+export type Place = { view: string; chat: string | null; settings: string | null; /** A pinned artifact, open on its own. */ artifact?: string | null };
 
 /** The screens the web has (App.tsx LIBRARY_TABS). */
 const VIEWS = new Set(['library', 'admin']);
 
 export function placeToHash(p: Place): string {
   if (p.settings) return `#/settings/${encodeURIComponent(p.settings)}`;
+  if (p.artifact) return `#/artifact/${encodeURIComponent(p.artifact)}`;
   if (p.view !== 'chats') return `#/${p.view}`;
   return p.chat ? `#/chat/${encodeURIComponent(p.chat)}` : '#/';
 }
@@ -33,6 +34,7 @@ export function hashToPlace(hash: string): Place | null {
     return null;
   }
   if (m[1] === 'chat' && rest && /^conv_[\w-]+$/.test(rest)) return { view: 'chats', chat: rest, settings: null };
+  if (m[1] === 'artifact' && rest && /^art_[\w-]+$/.test(rest)) return { view: 'chats', chat: null, settings: null, artifact: rest };
   if (m[1] === 'settings') return { view: 'chats', chat: null, settings: rest ?? 'Account' };
   if (VIEWS.has(m[1]!) && !rest) return { view: m[1]!, chat: null, settings: null };
   return null;

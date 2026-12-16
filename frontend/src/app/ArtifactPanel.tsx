@@ -25,7 +25,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxDocument, PnxSlides, PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxDesktop, PnxImage, PnxMinus, PnxAdd, PnxOptions, PnxCollapse, PnxComment, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxGlobe, PnxList, PnxPhone, PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxTextLines, PnxUndo, PnxWand, PnxWrench } from '@primnox/ui';
+import { PnxDocument, PnxSlides, PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxDesktop, PnxImage, PnxMinus, PnxAdd, PnxOptions, PnxCollapse, PnxComment, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxGlobe, PnxHistory, PnxList, PnxPhone, PnxPin, PnxPinFilled, PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxTextLines, PnxUndo, PnxWand, PnxWrench } from '@primnox/ui';
 import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
@@ -35,8 +35,10 @@ import { ACCENT, htmlFlavor, codeAsPage, docAsPage, downloadLabel, downloadName,
 import { ResizeHandle, usePaneWidth } from './ResizeHandle';
 import { ArtifactDock } from './artifact/ArtifactDock';
 import { ArtifactStage, type StageHandle } from './artifact/ArtifactStage';
+import { ArtifactTimeline } from './artifact/ArtifactTimeline';
 import { ArtifactTweaks } from './artifact/ArtifactTweaks';
 import { Present } from './artifact/PresentDialog';
+import { refreshPins, setPinned, usePins } from './data/pinnedArtifacts';
 import { useElementWidth } from './useWidth';
 import { applyTweaks, extraCss, needsReload, numberStyles, savedTweaks, styleTexts, withoutTweaks, type Tweaks } from '../lib/artifactTweaks';
 import { readingTime, slidesOf, wordCount } from '../lib/docSlides';
@@ -53,6 +55,7 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground2,
     position: 'relative',
   },
+  fill: { flex: 1, width: 'auto !important', minHeight: 0 },
   fullScreen: { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1000 },
   /* Beside the chat it floats like the rail: its own card, inset from the
      window, rather than a strip ruled off the page. */
@@ -247,6 +250,7 @@ export function ArtifactPanel({
   siblings,
   onSwitch,
   working = false,
+  fill = false,
 }: {
   id: string;
   liveVersion?: number;
@@ -264,6 +268,8 @@ export function ArtifactPanel({
   onSwitch?: (id: string) => void;
   /** A reply is being written in the chat this belongs to. */
   working?: boolean;
+  /** It is the whole screen, opened from the sidebar, not a panel beside something. */
+  fill?: boolean;
 }) {
   const styles = useStyles();
   const pane = usePaneWidth('chat.artifact', 520, 320, 960);
@@ -442,6 +448,7 @@ export function ArtifactPanel({
     if (!loaded || !next || next === loaded.title) return;
     try {
       await api.renameArtifact(loaded.id, next);
+      void refreshPins();
       setReload((n) => n + 1);
       onChanged?.();
     } catch (e) {
@@ -704,6 +711,16 @@ export function ArtifactPanel({
     setHeadings([...(docRef.current?.querySelectorAll<HTMLElement>('h1, h2, h3') ?? [])].map((el) => ({ el, text: el.textContent?.trim() ?? '', level: Number(el.tagName[1]) })).filter((h) => h.text));
   const versionLabel = `v${shown}`;
 
+  const pinned = usePins().some((p) => p.id === id);
+  const togglePin = () => {
+    if (!loaded) return;
+    const { content: _c, versions, ...row } = loaded;
+    void setPinned({ ...row, bytes: versions[versions.length - 1]?.bytes ?? 0 }, !pinned).catch((e) => setError(errorText(e, pinned ? 'Could not unpin it.' : 'Could not pin it.')));
+  };
+
+  const [timeline, setTimeline] = useState(false);
+  useEffect(() => setTimeline(false), [id]);
+
   /* Ready-made asks, beside the words box. */
   const quickMenu = onAsk && loaded ? (
     <Menu positioning="above-start">
@@ -878,6 +895,11 @@ export function ArtifactPanel({
           <Button appearance="subtle" size="small" icon={<PnxEdit />} aria-label={loaded.kind === 'markdown' ? 'Edit text' : 'Edit code'} onClick={startEdit} />
         </Tooltip>
       )}
+      {loaded.versions.length > 1 && draft === null && (
+        <Tooltip content={`Timeline: ${loaded.versions.length} versions`} relationship="label">
+          <ToggleButton appearance="subtle" size="small" icon={<PnxHistory />} checked={timeline} aria-label="Timeline" onClick={() => { setTweaks(null); setTimeline((t) => !t); }} />
+        </Tooltip>
+      )}
       {isPage && looking && atLatest && (
         <Tooltip content="Tweaks: colours, corners, typeface and size" relationship="label">
           <ToggleButton
@@ -889,6 +911,7 @@ export function ArtifactPanel({
             onClick={() => {
               setPointing(false);
               setTarget(null);
+              setTimeline(false);
               setTweaks((t) => { const was = savedTweaks(content); return t ? null : { now: was, before: was }; });
             }}
           />
@@ -957,7 +980,7 @@ export function ArtifactPanel({
   return (
     <aside
       data-pnx-morph="artifact"
-      className={mergeClasses(!full && 'pnx-panel-in', styles.root, resizable && styles.floating, full && styles.fullScreen)}
+      className={mergeClasses(!full && 'pnx-panel-in', styles.root, resizable && styles.floating, fill && styles.fill, full && styles.fullScreen)}
       aria-label={loaded ? `Artifact panel: ${loaded.title}` : 'Artifact panel'}
       style={full ? { width: '100%', maxWidth: '100%' } : resizable ? { width: pane.width, maxWidth: '60%' } : { width: '100%' }}
       onKeyDown={(e) => {
@@ -1028,7 +1051,7 @@ export function ArtifactPanel({
                   size="small"
                   icon={<PnxChevronDown />}
                   iconPosition="after"
-                  className={styles.version}
+                  className={mergeClasses(styles.version, styles.roomy)}
                   aria-label={`Version ${shown} of ${latest}. Choose a version`}
                 >
                   {versionLabel}
@@ -1148,6 +1171,15 @@ export function ArtifactPanel({
                       </MenuItem>
                     )}
                     <MenuDivider />
+                    {shown > 1 && (
+                      <MenuItem icon={<PnxList />} onClick={() => setView(showing === 'changes' ? 'preview' : 'changes')}>
+                        {showing === 'changes' ? 'Hide changes' : 'Show changes'}
+                      </MenuItem>
+                    )}
+                    {/* Here as well as in the header, which has no room for it on a phone. */}
+                    <MenuItem icon={pinned ? <PnxPinFilled /> : <PnxPin />} onClick={togglePin}>
+                      {pinned ? 'Unpin from the sidebar' : 'Pin to the sidebar'}
+                    </MenuItem>
                     <MenuItem icon={<PnxEdit />} disabled={busy} onClick={() => setRenaming(loaded.title)}>
                       Rename
                     </MenuItem>
@@ -1159,6 +1191,19 @@ export function ArtifactPanel({
               </Menu>
             </span>
           </span>
+        )}
+        {loaded && (
+          <Tooltip content={pinned ? 'Unpin from the sidebar' : 'Pin to the sidebar'} relationship="label">
+            <ToggleButton
+              appearance="subtle"
+              size="small"
+              className={styles.roomy}
+              icon={pinned ? <PnxPinFilled className="pnx-pop" /> : <PnxPin />}
+              checked={pinned}
+              onClick={togglePin}
+              aria-label={pinned ? 'Unpin from the sidebar' : 'Pin to the sidebar'}
+            />
+          </Tooltip>
         )}
         <Tooltip content={full ? 'Exit full screen (Esc)' : 'Full screen'} relationship="label">
           <Button
@@ -1396,6 +1441,9 @@ export function ArtifactPanel({
         </div>
       )}
 
+      {loaded && timeline && draft === null && loaded.versions.length > 1 && (
+        <ArtifactTimeline id={id} kind={loaded.kind} title={loaded.title} versions={loaded.versions} shown={viewing ?? latest} onPick={go} onClose={() => setTimeline(false)} />
+      )}
       {loaded && tweaks && looking && (
         <ArtifactTweaks
           html={bare}

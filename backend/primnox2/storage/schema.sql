@@ -1091,5 +1091,12 @@ CREATE TABLE IF NOT EXISTS artifact_versions (
     created_at         INTEGER NOT NULL,
     PRIMARY KEY (artifact_id, version)
 );
+
+-- Artifacts the person keeps in the sidebar. A table of its own, not a column: the
+-- schema version stays where it is, so an older build still opens this database.
+CREATE TABLE IF NOT EXISTS artifact_pins (
+    artifact_id TEXT PRIMARY KEY REFERENCES artifacts(id) ON DELETE CASCADE,
+    pinned_at   INTEGER NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_artifact_versions_turn
     ON artifact_versions(created_by_turn_id) WHERE created_by_turn_id IS NOT NULL;

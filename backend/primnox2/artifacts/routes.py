@@ -20,7 +20,7 @@ the message written for a person, which the front end's request helper shows.
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Response
-from pydantic import BaseModel, Field, StrictInt, StrictStr
+from pydantic import BaseModel, Field, StrictInt, StrictBool, StrictStr
 
 from . import service
 
@@ -45,8 +45,9 @@ class DataBody(BaseModel):
     data: dict[StrictStr, StrictStr]
 
 
-class RenameBody(BaseModel):
-    title: StrictStr = Field(max_length=service.TITLE_MAX * 4)
+class PatchBody(BaseModel):
+    title: StrictStr | None = Field(default=None, max_length=service.TITLE_MAX * 4)
+    pinned: StrictBool | None = None
 
 
 def _missing(exc: KeyError) -> HTTPException:
@@ -59,8 +60,9 @@ def _missing(exc: KeyError) -> HTTPException:
 
 
 @router.get("/artifacts")
-def list_all(q: str | None = None, conversation_id: str | None = None, limit: int = 500) -> dict:
-    return {"artifacts": service.list_artifacts(conversation_id, q, limit)}
+def list_all(q: str | None = None, conversation_id: str | None = None, limit: int = 500,
+             pinned: bool = False) -> dict:
+    return {"artifacts": service.list_artifacts(conversation_id, q, limit, pinned)}
 
 
 @router.get("/conversations/{conversation_id}/artifacts")
@@ -103,9 +105,13 @@ def duplicate(artifact_id: str) -> dict:
 
 
 @router.patch("/artifacts/{artifact_id}")
-def rename(artifact_id: str, body: RenameBody) -> dict:
+def patch(artifact_id: str, body: PatchBody) -> dict:
+    """A new name, a pin, or both."""
+    if body.title is None and body.pinned is None:
+        raise HTTPException(status_code=400, detail="Nothing to change. Send a new name, or whether to pin it.")
     try:
-        return service.rename(artifact_id, body.title)
+        row = service.rename(artifact_id, body.title) if body.title is not None else None
+        return service.set_pinned(artifact_id, body.pinned) if body.pinned is not None else row
     except KeyError as exc:
         raise _missing(exc)
     except service.ArtifactError as exc:

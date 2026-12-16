@@ -2,6 +2,13 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Pinned artifacts and a version timeline (2026-12-16)
+
+- **Pin an artifact** and it stays in the sidebar under "Your artifacts". Pressing it opens it on its own, filling
+  the window like an app. Asking for a change there opens the chat it came from.
+- **Timeline:** every version of an artifact as a picture, with what changed and when. Step along it with the arrow
+  keys, and restore any of them.
+
 ### Artifacts you can work on yourself (2026-12-16)
 
 - **A bar at the foot of every artifact** holds its tools and a box to ask for a change, so you can ask from

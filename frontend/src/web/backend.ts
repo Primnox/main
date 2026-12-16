@@ -692,13 +692,20 @@ export class WebBackend {
       const q = (query.get('q') ?? '').toLowerCase().trim();
       const cid = query.get('conversation_id');
       const list = [...this.store.artifacts.values()]
-        .filter((a) => (!cid || a.conversation_id === cid) && (!q || a.title.toLowerCase().includes(q)))
+        .filter((a) => (!cid || a.conversation_id === cid) && (!q || a.title.toLowerCase().includes(q)) && (query.get('pinned') !== 'true' || !!a.pinned_at))
         .sort((x, y) => y.updated_at - x.updated_at)
         .map((a) => rowOf(a, this.store.conversations.get(a.conversation_id)?.title));
       return { artifacts: list };
     });
     this.on('GET', '/artifacts/{id}', ({ query }, { id }) => fullOf(art(id), Number(query.get('version')) || undefined));
     this.on('PATCH', '/artifacts/{id}', async ({ body }, { id }) => {
+      // Pinning is not a change to the artifact: its date stays, and no card is told.
+      if (typeof body?.pinned === 'boolean') {
+        const was = art(id);
+        const kept = { ...was, pinned_at: body.pinned ? was.pinned_at ?? Date.now() : null };
+        await this.store.saveArtifact(kept);
+        if (body.title === undefined) return rowOf(kept);
+      }
       const a = { ...art(id), title: titled(body?.title, art(id).title), updated_at: Date.now() };
       await this.store.saveArtifact(a);
       this.bus.emit(a.conversation_id, null, 'artifact.updated', { ...event(a), change: 'renamed' });
@@ -728,6 +735,7 @@ export class WebBackend {
         updated_at: now,
         versions: [{ ...current(a), version: 1, summary: null, turn_id: null, created_at: now }],
         data: undefined,
+        pinned_at: null,
       };
       await this.store.saveArtifact(copy);
       this.bus.emit(copy.conversation_id, null, 'artifact.created', event(copy));

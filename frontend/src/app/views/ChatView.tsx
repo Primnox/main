@@ -539,7 +539,7 @@ export function ChatView({
   onOpenLesson?: (topic: string) => void;
   /** Open this artifact's panel once its conversation is the open one (the
       Library's "Open in its chat"). */
-  artifactRequest?: { id: string; conversationId: string } | null;
+  artifactRequest?: { id: string; conversationId: string; /** Asked while it was open on its own. */ ask?: string } | null;
   onArtifactRequestHandled?: () => void;
   /** A message about this window rather than this chat (another chat failed
       to open), shown under the top bar. */
@@ -1137,7 +1137,13 @@ export function ChatView({
       setSendWhenReady(true);
       return;
     }
-    if (!text || uploading || sendingRef.current) return;
+    if (text && sendingRef.current) {
+      // The message before this one is still being saved. Enter was ignored then, and
+      // the words sat in the box as if the key were broken. They go next.
+      sendNext.current = true;
+      return;
+    }
+    if (!text || uploading) return;
     if (failedUpload) {
       // The red chip was the only sign it hadn't uploaded, and Send cleared
       // it: the message went without the file the person meant to include.
@@ -1168,8 +1174,18 @@ export function ChatView({
       setComposerError(`Couldn\u2019t send. ${errorText(e, 'Try again.')}`);
     } finally {
       sendingRef.current = false;
+      if (sendNext.current) setSentCount((n) => n + 1);
     }
   };
+  const sendNext = useRef(false);
+  const [sentCount, setSentCount] = useState(0);
+  // After a render, so it sees the box as it is now, not as it was when the last one left.
+  useEffect(() => {
+    if (!sendNext.current) return;
+    sendNext.current = false;
+    void submit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sentCount]);
   // The send asked for while a file uploaded: go once it is up, or give up
   // quietly if the person cleared the box or the upload failed (its red chip
   // and the send-time check say why).
@@ -1244,6 +1260,7 @@ export function ChatView({
   useEffect(() => {
     if (artifactRequest && artifactRequest.conversationId === state.id) {
       setArtifactId(artifactRequest.id);
+      if (artifactRequest.ask) askFromArtifact(artifactRequest.ask);
       onArtifactRequestHandled?.();
     }
     // The handler only clears the request in the parent.

@@ -151,19 +151,24 @@ def get(artifact_id: str, version: int | None = None) -> dict | None:
                   (artifact_id, want)).fetchone()
     if v is None:
         raise KeyError(f"artifact {artifact_id} has no version {want}")
-    return {**_row(r), "version": want, "content": v["content"], "summary": v["summary"],
+    pin = c.execute("SELECT pinned_at FROM artifact_pins WHERE artifact_id=?", (artifact_id,)).fetchone()
+    return {**_row(r), "pinned_at": pin["pinned_at"] if pin else None,
+            "version": want, "content": v["content"], "summary": v["summary"],
             "turn_id": v["created_by_turn_id"], "version_created_at": v["created_at"],
             "versions": _versions(c, artifact_id)}
 
 
 def list_artifacts(conversation_id: str | None = None, q: str | None = None,
-                   limit: int = 500) -> list[dict]:
+                   limit: int = 500, pinned: bool = False) -> list[dict]:
     """Newest first. No content: a list should not carry megabytes."""
-    sql = ("SELECT a.*, c.title AS conversation_title,"
+    sql = ("SELECT a.*, c.title AS conversation_title, p.pinned_at AS pinned_at,"
            "  (SELECT LENGTH(CAST(v.content AS BLOB)) FROM artifact_versions v"
            "    WHERE v.artifact_id=a.id AND v.version=a.current_version) AS bytes"
-           "  FROM artifacts a JOIN conversations c ON c.id=a.conversation_id")
+           "  FROM artifacts a JOIN conversations c ON c.id=a.conversation_id"
+           "  LEFT JOIN artifact_pins p ON p.artifact_id=a.id")
     where, args = [], []
+    if pinned:
+        where.append("p.pinned_at IS NOT NULL")
     if conversation_id:
         where.append("a.conversation_id=?")
         args.append(conversation_id)
@@ -175,7 +180,8 @@ def list_artifacts(conversation_id: str | None = None, q: str | None = None,
         sql += " WHERE " + " AND ".join(where)
     sql += " ORDER BY a.updated_at DESC, a.rowid DESC LIMIT ?"
     args.append(max(1, min(int(limit), 2000)))
-    return [{**_row(r), "conversation_title": r["conversation_title"], "bytes": r["bytes"]}
+    return [{**_row(r), "conversation_title": r["conversation_title"], "bytes": r["bytes"],
+             "pinned_at": r["pinned_at"]}
             for r in db.connect().execute(sql, args)]
 
 
@@ -307,6 +313,21 @@ def rename(artifact_id: str, title) -> dict:
                                  change="renamed"))
     bus.deferred_fanout(pending)
     return row
+
+
+def set_pinned(artifact_id: str, pinned: bool) -> dict:
+    """Keep it in the sidebar, or stop. Not a change to the artifact: it makes no
+    version, and leaves the date it was last changed alone."""
+    with db.tx() as c:
+        row = _row(_exists(c, artifact_id))
+        if pinned:
+            c.execute("INSERT OR IGNORE INTO artifact_pins (artifact_id,pinned_at) VALUES (?,?)",
+                      (artifact_id, now_ms()))
+        else:
+            c.execute("DELETE FROM artifact_pins WHERE artifact_id=?", (artifact_id,))
+        pin = c.execute("SELECT pinned_at FROM artifact_pins WHERE artifact_id=?",
+                        (artifact_id,)).fetchone()
+    return {**row, "pinned_at": pin["pinned_at"] if pin else None}
 
 
 # ── Saved data ───────────────────────────────────────────────────────────────

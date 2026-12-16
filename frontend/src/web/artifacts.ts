@@ -35,6 +35,8 @@ export type ArtifactRec = {
   updated_at: number;
   /** Oldest first; the last is the current version. */
   versions: ArtifactVersion[];
+  /** When it was pinned to the sidebar. */
+  pinned_at?: number | null;
   /** What the page saved in localStorage (ArtifactFrame's storage shim). */
   data?: Record<string, string>;
 };
@@ -78,6 +80,7 @@ export function rowOf(a: ArtifactRec, conversationTitle?: string) {
     bytes: bytesOf(v.content),
     created_at: a.created_at,
     updated_at: a.updated_at,
+    pinned_at: a.pinned_at ?? null,
   };
 }
 
