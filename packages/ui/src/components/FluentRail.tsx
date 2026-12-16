@@ -95,7 +95,7 @@ const useStyles = makeStyles({
     },
     '& .fui-Button__icon, & .fui-NavItem__icon': { margin: 0 },
     // Over the whole box: the item's own grid keeps a place for a label that isn't there.
-    '& .fui-NavItem__icon': { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' },
+    '& .fui-NavItem__icon': { position: 'absolute', top: '50%', left: '50%', translate: '-50% -50%' },
     '& .fui-Button__icon svg, & .fui-NavItem__icon svg': { width: '20px', height: '20px' },
     '& .fui-Button': { color: tokens.colorNeutralForeground2 },
     // One 4px gap between every control, as between New chat and Search.

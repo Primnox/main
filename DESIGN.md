@@ -312,3 +312,14 @@ figures nothing timed.
 | Pass 49 | A new Code session offers what fits its folder (`code/startIdeas.ts`), not the same three lines everywhere: review and commit only when something is uncommitted ("2 files changed on main"), a pull request description for a clean branch that is ahead, tests only where there are tests, PRIMNOX.md only where there is none, and Explain last. At most four, as cards in two columns with the reason under each (`pnx-flow` in, lift and `pnx-sheen` on hover); dashed placeholders hold the space while the folder is read, so nothing jumps. |
 | Pass 50 | A dev server that starts while you watch opens beside the session by itself, on its address, with one line saying so ("Opened localhost:5173 beside the session: it started just now"). Only addresses printed by a request still running, or by the terminal, count, so opening an old session opens nothing. Where the window is too narrow for a side pane, nothing covers the conversation: the Browser button gets a breathing lilac dot, and the tooltip names the address; one click opens it. |
 | Pass 51 | Commit messages draft themselves. Open Uncommitted with changes and the box fills from the diff of the files being committed (the ticked ones, or all), in the style of the repository's last eight subjects (`coding/commit_message.py`, `POST …/git/draft-message`). It is a draft, never a commit: a lilac light runs along the box while it is written, then a thin lilac edge and "Drafted from the diff. Edit it, or commit as it is." with Redraft. Ticking other files redrafts while the draft is untouched; once the person types, it is theirs. A model that doesn't answer leaves the box empty with one plain line and Try again (the technical reason in the tooltip). |
+
+## Motion that costs nothing (2026-12-16)
+
+- Move things with `translate`, `scale`, `rotate` and `opacity`. Animating a gradient's angle, a mask or a
+  `filter` redraws the page every frame, and the first conic gradient or blur a page draws stalls the graphics
+  card for 150 to 300 ms: draw a speck of it early (motion.css, `.pnx-orbit`).
+- A finished message is drawn once (`frontend/src/lib/Frozen.tsx`). Anything new a message shows that can
+  change must be added to `settled()` in ChatView.
+- Things react, then come to rest: the drop leans towards the pointer, an icon makes one small move. Nothing
+  overshoots, nothing loops unless work is being done, and reduced motion stills all of it.
+- What can be taken back happens at once with Undo (`app/undo.tsx`); what can't asks first.

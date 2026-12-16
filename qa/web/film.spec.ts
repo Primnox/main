@@ -9,6 +9,8 @@ const HABIT =
   'Here it is.\n\n```html\n<!doctype html><html><head><title>Habit tracker</title><style>body{font:16px system-ui;margin:0;padding:32px;background:#f6f5ff;color:#222}.r{display:flex;gap:8px;margin:10px 0}.r b{width:110px}.d{width:26px;height:26px;border-radius:8px;background:#ddd9f7}.on{background:#6b70c9}</style></head><body><h1>Habit tracker</h1>' +
   ['Reading', 'Gym', 'Water'].map((h, i) => `<div class=r><b>${h}</b>${[0, 1, 2, 3, 4, 5, 6].map((d) => `<span class="d ${(d + i) % 3 ? 'on' : ''}"></span>`).join('')}</div>`).join('') +
   '</body></html>\n```';
+const TRIPS =
+  'Three short trips, from Hyderabad:\n\n| Place | Days | Cost | Best month |\n|-|-:|-:|-|\n| Goa | 3 | ₹14,500 | December |\n| Hampi | 2 | ₹6,200 | January |\n| Coorg | 4 | ₹18,900 | October |\n| Gokarna | 3 | ₹9,800 | November |\n\nHampi is the cheapest, and the closest by train.';
 
 test('film', async () => {
   test.setTimeout(120_000);
@@ -21,6 +23,7 @@ test('film', async () => {
       'Why is my Python loop so slow?': bot('It copies the list on every pass.'),
       'What do plants do at night?': `[[slow:${NIGHT.split(' ').length},45]]`,
       'Make me a habit tracker': bot(HABIT),
+      'Compare three trips': bot(TRIPS),
     },
   });
   // Off camera: sign in and leave two chats behind.
@@ -72,6 +75,36 @@ test('film', async () => {
   await beat(2600);
   await p.getByRole('button', { name: 'Close artifact' }).click();
   await beat(800);
+  // Tables you can use, and a reply asked for again, shorter.
+  await app.send('Compare three trips');
+  await app.settled();
+  await beat(900);
+  await p.getByRole('columnheader', { name: 'Cost' }).getByRole('button').click();
+  await beat(1100);
+  await p.getByRole('button', { name: 'Change this reply' }).click();
+  await beat(900);
+  await p.keyboard.press('Escape');
+  await beat(300);
+  // A project, with a chat dragged into it.
+  await p.getByRole('button', { name: 'Chat list options' }).click();
+  await beat(400);
+  await p.getByRole('menuitem', { name: 'New project' }).click();
+  await beat(400);
+  await p.getByRole('dialog').getByRole('textbox').pressSequentially('Travel', { delay: 60 });
+  await p.getByRole('button', { name: 'Create' }).click();
+  await beat(700);
+  const from = (await app.chatRow('Plan a weekend in Goa').boundingBox())!;
+  const to = (await p.getByRole('button', { name: /^Travel/ }).first().boundingBox())!;
+  await p.mouse.move(from.x + 60, from.y + 12);
+  await p.mouse.down();
+  await p.mouse.move(to.x + 80, to.y + 16, { steps: 25 });
+  await beat(500);
+  await p.mouse.up();
+  await beat(1000);
+  // Your own commands.
+  await app.composer.pressSequentially('/', { delay: 60 });
+  await beat(1300);
+  await app.composer.fill('');
   await p.getByRole('button', { name: 'Collapse sidebar' }).click();
   await beat(800);
   await p.mouse.move(700, 300);
@@ -81,8 +114,17 @@ test('film', async () => {
   await beat(900);
   await p.getByText('Light', { exact: true }).first().click();
   await beat(1200);
+  await p.getByRole('radio', { name: 'Larger' }).scrollIntoViewIfNeeded();
+  await beat(500);
+  await p.getByRole('radio', { name: 'Large', exact: true }).click();
+  await beat(900);
   await p.getByRole('button', { name: 'New chat', exact: true }).first().click();
-  await beat(1500);
+  await beat(700);
+  // The drop follows the pointer.
+  await p.mouse.move(980, 180, { steps: 30 });
+  await beat(500);
+  await p.mouse.move(500, 560, { steps: 30 });
+  await beat(900);
   const v = p.video()!;
   await ctx.close();
   await v.saveAs('out/film/primnox.webm');

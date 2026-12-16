@@ -16,3 +16,12 @@ node report.mjs out/report.html out/results.json
 - `/records` is checked by the real server's own `validateBatch`.
 - `freeze.spec.ts` needs Microsoft Edge: Playwright's Chromium runs sandboxed frames in the page's process.
 - `findings.json` is what `report.mjs` lists as found and fixed.
+
+## Other runs
+
+| What | How |
+|---|---|
+| Every menu, dialog and state, photographed and measured | `STATES=1 npx playwright test -c look.config.ts` |
+| A film of the app | `FILM=1 npx playwright test -c look.config.ts` |
+| Where the time goes when a message is sent | `PROF=1 npx playwright test -c look.config.ts` |
+| The desktop app on its real Python service, in a throwaway data folder | `PY=<python> npx playwright test -c desk.config.ts` |
