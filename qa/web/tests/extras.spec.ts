@@ -185,3 +185,58 @@ test('EX-011 a reply saved to the Library is there under its own title', async (
   await expect(p.getByText('Packing list').first()).toBeVisible();
   await shot(p, 'saved');
 });
+
+test('EX-012 larger text: the chat grows, nothing spills, and it stays after a reload @phone', async ({ app }) => {
+  const p = app.page;
+  await app.ask(`size ${bot('## A heading\n\nSome words to read.\n\n| a | b |\n|-|-|\n| 1 | 2 |')}`);
+  const px = () => app.replies.last().locator('p').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  expect(await px()).toBe(16);
+  const side = p.getByRole('button', { name: 'Show sidebar' });
+  if (await side.isVisible()) await side.click();
+  await app.settings('Appearance');
+  await p.getByRole('radio', { name: 'Larger' }).click();
+  await shot(p, `text-size-${test.info().project.name}`);
+  await p.goBack();
+  await expect.poll(px).toBeCloseTo(20.8, 1);
+  await p.reload();
+  await app.ready();
+  await expect.poll(px).toBeCloseTo(20.8, 1);
+  expect(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  expect(await p.locator('td').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeCloseTo(19.5, 1);
+  await shot(p, `text-larger-${test.info().project.name}`);
+});
+
+test('EX-013 double-click renames, several archive at once and come back, files light up the chat', async ({ app }) => {
+  const p = app.page;
+  await app.ask('alpha');
+  await app.newChat();
+  await app.ask('beta');
+  await app.chatRow('alpha').dblclick();
+  const d = p.getByRole('dialog', { name: 'Rename chat' });
+  await d.getByRole('textbox').fill('Alpha renamed');
+  await d.getByRole('button', { name: 'Save' }).click();
+  await expect(app.chatRow('Alpha renamed')).toBeVisible();
+  await p.getByRole('button', { name: 'Chat list options' }).click();
+  await p.getByRole('menuitem', { name: 'Select chats' }).click();
+  await p.getByRole('button', { name: 'Select all' }).click();
+  await shot(p, 'select');
+  await p.getByRole('toolbar', { name: 'Selected chats' }).getByRole('button', { name: 'Archive' }).click();
+  await expect(p.getByText('2 chats archived.')).toBeVisible();
+  await p.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(app.chatRow('Alpha renamed')).toBeVisible();
+  await expect(app.chatRow('beta')).toBeVisible();
+  await app.openChat('beta');
+  const drag = (type: string) =>
+    p.evaluate((type) => {
+      const t = new DataTransfer();
+      t.items.add(new File(['hello'], 'dropped.txt', { type: 'text/plain' }));
+      document.querySelector('.pnx-composer')!.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: t }));
+    }, type);
+  await drag('dragover');
+  await expect(p.getByText('Drop to attach')).toBeVisible();
+  await p.waitForTimeout(300);
+  await shot(p, 'drop');
+  await drag('drop');
+  await expect(p.getByText('Drop to attach')).toHaveCount(0);
+  await expect(p.getByText('dropped.txt').first()).toBeVisible();
+});

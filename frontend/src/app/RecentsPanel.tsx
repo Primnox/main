@@ -48,8 +48,9 @@ const useStyles = makeStyles({
      children, and adding more pushed these rows' icons out of line with the
      NavItems above them. */
   selectBar: { flexWrap: 'wrap', display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, padding: `0 ${tokens.spacingHorizontalS}` },
-  /* A line of its own: beside three buttons it broke in two, or ran under them. */
-  selectCount: { flexBasis: '100%', fontSize: tokens.fontSizeBase200, color: tokens.colorNeutralForeground3 },
+  /* The count and Cancel on one line, what to do with them on the next. */
+  selectBreak: { flexBasis: '100%' },
+  selectCount: { flex: 1, fontSize: tokens.fontSizeBase200, color: tokens.colorNeutralForeground3 },
   root: {
     isolation: 'isolate',
     display: 'flex',
@@ -323,6 +324,18 @@ export function RecentsPanel({
     for (const id of ids) await Promise.resolve(chat.deleteConversation(id)).catch(() => undefined);
   };
 
+  const archiveSelected = async () => {
+    const ids = [...(selected ?? [])];
+    setSelected(null);
+    const done: string[] = [];
+    for (const id of ids) await Promise.resolve(chat.archiveConversation(id)).then(() => done.push(id), () => undefined);
+    if (!done.length) return;
+    offerUndo(`${done.length} ${done.length === 1 ? 'chat' : 'chats'} archived.`, async () => {
+      for (const id of done) await api.updateConversation(id, { archived: false });
+      await chat.refreshList();
+    });
+  };
+
   const toggleFolder = (id: string) =>
     setCollapsed((s) => {
       const next = new Set(s);
@@ -381,6 +394,10 @@ export function RecentsPanel({
       {selected && (
         <div className={styles.selectBar} role="toolbar" aria-label="Selected chats">
           <Text className={styles.selectCount} aria-live="polite">{selected.size} selected</Text>
+          <Button size="small" appearance="subtle" onClick={() => setSelected(null)}>
+            Cancel
+          </Button>
+          <span className={styles.selectBreak} />
           <Button
             size="small"
             appearance="subtle"
@@ -388,11 +405,11 @@ export function RecentsPanel({
           >
             {selected.size === filtered.length && filtered.length > 0 ? 'Select none' : 'Select all'}
           </Button>
-          <Button size="small" appearance="subtle" icon={<PnxDelete />} disabled={selected.size === 0} onClick={() => setConfirmMany(true)}>
-            Delete
+          <Button size="small" appearance="subtle" disabled={selected.size === 0} onClick={() => void archiveSelected()}>
+            Archive
           </Button>
-          <Button size="small" appearance="subtle" onClick={() => setSelected(null)}>
-            Cancel
+          <Button size="small" appearance="subtle" disabled={selected.size === 0} onClick={() => setConfirmMany(true)}>
+            Delete
           </Button>
         </div>
       )}
@@ -570,6 +587,13 @@ function ConvoList({
           onPointerEnter={() => api.prefetchHistory(c.id)}
           onAction={() => (actions.selected ? actions.onToggle(c.id) : onOpen(c.id))}
           aria-current={c.id === activeConversationId ? 'page' : undefined}
+          // As in a file manager: twice on a name, or F2, changes it.
+          onDoubleClick={() => !actions.selected && actions.onRename(c)}
+          onKeyDown={(e: React.KeyboardEvent) => {
+            if (e.key !== 'F2') return;
+            e.preventDefault();
+            actions.onRename(c);
+          }}
           onContextMenu={(e) => {
             e.preventDefault();
             // The context-menu key gives no pointer: open under the row.

@@ -546,3 +546,31 @@ html[data-pnx-glide='screen']::view-transition-new(pnx-main) { animation: pnx-pa
 .pnx-reply-mark[data-mark='new'] { animation: pnx-undo-in 260ms var(--pnx-ease-out); }
 @keyframes pnx-reply-mark { 0%, 100% { scale: 0.6; opacity: 0.5; } 50% { scale: 1; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .pnx-reply-mark[data-mark] { animation: none; } }
+
+/* Files held over the chat: the page steps back and a drop waits for them. Nothing here
+   takes the pointer, so the drop itself lands on the chat underneath. */
+.pnx-dropzone {
+  position: absolute;
+  inset: 8px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  border-radius: 24px;
+  border: 1.5px dashed color-mix(in srgb, var(--pnx-main, #8e95e1) 60%, transparent);
+  background: color-mix(in srgb, var(--colorNeutralBackground3) 88%, transparent);
+  color: var(--colorNeutralForeground1);
+  pointer-events: none;
+  animation: pnx-appear 180ms ease-out;
+}
+.pnx-dropzone-drop {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(70% 70% at 34% 28%, #fff 0%, var(--pnx-light, #c2c4ef) 16%, var(--pnx-main, #8e95e1) 50%, var(--pnx-deep, #676ca3) 100%);
+  animation: pnx-dropzone-wait 1.8s ease-in-out infinite;
+}
+@keyframes pnx-dropzone-wait { 0%, 100% { translate: 0 -6px; scale: 1 1; } 50% { translate: 0 6px; scale: 1.08 0.94; } }
+@media (prefers-reduced-motion: reduce) { .pnx-dropzone, .pnx-dropzone-drop { animation: none; } }

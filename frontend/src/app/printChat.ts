@@ -22,7 +22,7 @@ export function chatAsPage(title: string, turns: { id: string; userText: string 
     `main{max-width:none;padding:0;overflow-wrap:anywhere}th{text-align:left}td,th{overflow-wrap:break-word}
 section{margin:0 0 26px}
 .q{white-space:pre-wrap;font-weight:600;background:#f1f1fb;border-radius:12px;padding:10px 14px;break-after:avoid}
-pre{white-space:pre-wrap;break-inside:avoid}table{width:100%;break-inside:auto}tr{break-inside:avoid}h1,h2,h3{break-after:avoid}
+pre{white-space:pre-wrap;break-inside:avoid}pre *{color:#1b1b1f!important}table{width:100%;break-inside:auto}tr{break-inside:avoid}h1,h2,h3{break-after:avoid}
 .katex .katex-html{display:none}.katex math{font-size:1.1em}
 @page{margin:18mm}</style>`,
   );

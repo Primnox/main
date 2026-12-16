@@ -43,14 +43,14 @@ const useStyles = makeStyles({
     // Replies are for reading, so they get a bigger scale than the controls
     // around them: 16px text, headings that stand out, 13px code. Set as
     // Fluent's own variables, so every Text inside follows.
-    '--fontSizeBase200': '13px',
-    '--lineHeightBase200': '18px',
-    '--fontSizeBase300': '16px',
-    '--lineHeightBase300': '24px',
-    '--fontSizeBase400': '18px',
-    '--lineHeightBase400': '26px',
-    '--fontSizeBase500': '22px',
-    '--lineHeightBase500': '28px',
+    '--fontSizeBase200': 'calc(13px * var(--pnx-text, 1))',
+    '--lineHeightBase200': 'calc(18px * var(--pnx-text, 1))',
+    '--fontSizeBase300': 'calc(16px * var(--pnx-text, 1))',
+    '--lineHeightBase300': 'calc(24px * var(--pnx-text, 1))',
+    '--fontSizeBase400': 'calc(18px * var(--pnx-text, 1))',
+    '--lineHeightBase400': 'calc(26px * var(--pnx-text, 1))',
+    '--fontSizeBase500': 'calc(22px * var(--pnx-text, 1))',
+    '--lineHeightBase500': 'calc(28px * var(--pnx-text, 1))',
     // Display math is its own block and may be wider than the column.
     '& .katex-display': { overflowX: 'auto', overflowY: 'hidden', padding: `${tokens.spacingVerticalXS} 0` },
     // KaTeX's own layout must not inherit the anywhere-wrapping above.
@@ -104,7 +104,7 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground4,
   },
   // 15px in a table: a step down from the text, not the two the control size gave.
-  tableWrap: { overflowX: 'auto', '--fontSizeBase300': '15px', '--fontSizeBase200': '14px' },
+  tableWrap: { overflowX: 'auto', '--fontSizeBase300': 'calc(15px * var(--pnx-text, 1))', '--fontSizeBase200': 'calc(14px * var(--pnx-text, 1))' },
   /* Fluent's Table is fixed-layout at 100% width: nine columns got 75px each
      whatever they held, and the reply's anywhere-wrapping then split cells
      mid-number ("$12,400,0 / 00") and mid-word ("Headcou / nt"). Sized by its
@@ -112,7 +112,7 @@ const useStyles = makeStyles({
      tableWrap when it is wider. break-word still breaks a long URL in a cell,
      but does not let the browser size columns to a single character. */
   table: { tableLayout: 'auto', width: 'auto', minWidth: '100%' },
-  cell: { overflowWrap: 'break-word', minWidth: '64px' },
+  cell: { overflowWrap: 'break-word', minWidth: '64px', fontSize: tokens.fontSizeBase300, lineHeight: 1.45 },
   // The header row reads as a header: semibold, a step quieter than the data.
   head: { fontWeight: tokens.fontWeightSemibold, color: tokens.colorNeutralForeground2 },
   hr: {

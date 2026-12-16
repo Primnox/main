@@ -19,6 +19,7 @@ import {
   Switch,
 } from '@fluentui/react-components';
 import { DENSITIES, useDensity, type Density } from '../density';
+import { TEXT_SCALE, TEXT_SIZES, useTextSize, type TextSize } from '../textSize';
 import { EASY_FONTS, readEasyFont, readEasyReading, setEasyFont, setEasyReading, type EasyFont } from '../easyReading';
 import { NotificationsSection } from '../settings/NotificationsSection';
 import { CommandsSection } from '../settings/CommandsSection';
@@ -82,6 +83,7 @@ type Health = {
   node?: boolean;
 };
 
+const TEXT_LABEL: Record<TextSize, string> = { small: 'Small', standard: 'Standard', large: 'Large', larger: 'Larger' };
 const DENSITY_LABEL: Record<Density, string> = { compact: 'Compact', comfortable: 'Comfortable', spacious: 'Spacious' };
 const DENSITY_GAP: Record<Density, string> = { compact: '3px', comfortable: '6px', spacious: '9px' };
 
@@ -170,6 +172,7 @@ const useStyles = makeStyles({
   paletteCards: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalS },
   paletteCard: { flex: '1 1 120px', minWidth: '120px' },
   /* Three bars at the density's own spacing, so the card shows the choice. */
+  textPreview: { display: 'flex', alignItems: 'center', height: '32px', lineHeight: 1 },
   densityPreview: { display: 'flex', flexDirection: 'column', width: '56px', height: '32px', justifyContent: 'center', transitionProperty: 'gap', transitionDuration: '240ms' },
   /* A small picture of the dark theme on this background: the canvas, the
      sidebar and a card with the accent on it. */
@@ -294,6 +297,7 @@ export function SettingsView({
   const { palette, setPalette } = usePalette();
   const { backdrop, setBackdrop } = useBackdrop();
   const [density, setDensity] = useDensity();
+  const [textSize, setTextSize] = useTextSize();
   const [easyReading, setEasyReadingShown] = useState(readEasyReading);
   const [easyFont, setEasyFontShown] = useState<EasyFont>(readEasyFont);
   const [serifReplies, setSerifRepliesShown] = useState(readSerifReplies);
@@ -674,6 +678,24 @@ export function SettingsView({
                       </span>
                       <Text weight="semibold">{DENSITY_LABEL[d]}</Text>
                       {density === d && <PnxCheck fontSize={16} className={mergeClasses('pnx-pop', styles.cardCheck)} />}
+                    </button>
+                  ))}
+                </div>
+              </Section>
+              <Section title="Text size" lead="How big the words in a chat are. Buttons and menus stay as they are.">
+                <div className={styles.paletteCards} role="radiogroup" aria-label="Text size">
+                  {TEXT_SIZES.map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      role="radio"
+                      aria-checked={textSize === size}
+                      className={mergeClasses('pnx-sheen', styles.themeCard, styles.paletteCard, textSize === size && styles.themeCardActive)}
+                      onClick={() => setTextSize(size)}
+                    >
+                      <span aria-hidden="true" className={styles.textPreview} style={{ fontSize: `${Math.round(22 * TEXT_SCALE[size])}px` }}>Aa</span>
+                      <Text weight="semibold">{TEXT_LABEL[size]}</Text>
+                      {textSize === size && <PnxCheck fontSize={16} className={mergeClasses('pnx-pop', styles.cardCheck)} />}
                     </button>
                   ))}
                 </div>

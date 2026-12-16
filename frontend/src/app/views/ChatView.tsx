@@ -238,8 +238,8 @@ const useStyles = makeStyles({
      85% of the column, so a long message is not squeezed. */
   userRow: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: tokens.spacingHorizontalXS },
   userBubble: {
-    '--fontSizeBase300': '16px',
-    '--lineHeightBase300': '24px',
+    '--fontSizeBase300': 'calc(16px * var(--pnx-text, 1))',
+    '--lineHeightBase300': 'calc(24px * var(--pnx-text, 1))',
     maxWidth: '85%',
     minWidth: 0,
     boxSizing: 'border-box',
@@ -2333,6 +2333,12 @@ export function ChatView({
   return (
     <div className={styles.frame} ref={frameRef}>
       {body}
+      {dropping && (
+        <div className="pnx-dropzone" aria-hidden="true">
+          <span className="pnx-dropzone-drop" />
+          <Body1>{attachBlocked ? `${attachBlocked}.` : 'Drop to attach'}</Body1>
+        </div>
+      )}
       {artifactId && !isHome && contextOverlay && (
         <div className={styles.panelScrim} style={{ zIndex: 21 }} onClick={() => setArtifactId(null)} aria-hidden="true" />
       )}

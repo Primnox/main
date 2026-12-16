@@ -209,7 +209,7 @@
 /* ── Composer: a soft drop of a box; focus spreads a ring ───────────────── */
 /* What you type is read as much as the reply, so it gets the same 16px.
    (16px also stops a phone zooming in when the box is tapped.) */
-.fui-FluentProvider .pnx-composer textarea { font-size: 16px; line-height: 24px; }
+.fui-FluentProvider .pnx-composer textarea { font-size: max(16px, calc(16px * var(--pnx-text, 1))); line-height: max(24px, calc(24px * var(--pnx-text, 1))); }
 
 /* The small icon buttons under a message were 24px: easy to miss, harder on
    a touch screen. */

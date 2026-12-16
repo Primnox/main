@@ -153,7 +153,7 @@ export function CodeBlock({ language, code }: { language: string; code: string }
 
   return (
     <div className={styles.card}>
-      <div className={styles.bar}>
+      <div className={styles.bar} data-print-skip>
         <Caption1 className={styles.lang}>{language || 'code'}</Caption1>
         <Tooltip content={copied ? 'Copied' : 'Copy code'} relationship="label">
           <Button
@@ -176,7 +176,7 @@ export function CodeBlock({ language, code }: { language: string; code: string }
                   return (
                     <div key={i} {...lineProps} className={styles.line}>
                       {numbered && (
-                        <span className={styles.gutter} aria-hidden="true">
+                        <span className={styles.gutter} aria-hidden="true" data-print-skip>
                           {i + 1}
                         </span>
                       )}

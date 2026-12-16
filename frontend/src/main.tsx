@@ -9,12 +9,14 @@ import './styles/density.css'
 import './styles/touch.css'
 import './styles/contrast.css'
 import { applyDensity, readDensity } from './app/density'
+import { applyTextSize, readTextSize } from './app/textSize'
 import { applyEasyReading, readEasyReading } from './app/easyReading'
 import { applyDisplayPrefs } from './app/displayPrefs'
 import './app/artifactLibSource'
 import { installRipple } from './app/ripple'
 
 applyDensity(readDensity())
+applyTextSize(readTextSize())
 applyEasyReading(readEasyReading())
 applyDisplayPrefs()
 installRipple()
