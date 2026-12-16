@@ -2,7 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <!-- The bars a phone draws round the page take its colour (theme-mode.tsx keeps it in step). -->
+    <meta name="theme-color" content="#000000" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Primnox" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Primnox</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- Paint the canvas in the saved theme before any script loads, so a dark
@@ -22,6 +28,7 @@
         var bg = '#000000';
         try { if (localStorage.getItem('primnox.background') === 'charcoal') bg = '#141414'; } catch (e) {}
         d.style.backgroundColor = m === 'dark' ? bg : '#f5f5f5';
+        document.querySelector('meta[name=theme-color]').content = d.style.backgroundColor;
       })();
     </script>
   </head>

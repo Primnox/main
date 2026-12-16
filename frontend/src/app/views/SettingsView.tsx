@@ -22,6 +22,7 @@ import { DENSITIES, useDensity, type Density } from '../density';
 import { TEXT_SCALE, TEXT_SIZES, useTextSize, type TextSize } from '../textSize';
 import { EASY_FONTS, readEasyFont, readEasyReading, setEasyFont, setEasyReading, type EasyFont } from '../easyReading';
 import { NotificationsSection } from '../settings/NotificationsSection';
+import { InstallSection } from '../../web/InstallSection';
 import { CommandsSection } from '../settings/CommandsSection';
 import { InstructionsSection } from '../settings/InstructionsSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
@@ -879,6 +880,7 @@ export function SettingsView({
               </div>
             </div>
           )}
+          {tab === 'About' && IS_WEB && <InstallSection />}
         </div>
       </div>
     </div>

@@ -128,6 +128,9 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground3,
     color: tokens.colorNeutralForeground1,
     overflow: 'hidden',
+    // Installed on a phone, the page runs under the notch and the home bar.
+    boxSizing: 'border-box',
+    padding: 'env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)',
   },
   body: {
     position: 'relative',

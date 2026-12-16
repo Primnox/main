@@ -2,6 +2,24 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### More you can do in a chat (2026-12-16)
+
+- **Your own commands.** Type / and pick words you saved (Settings › General › Your commands).
+- **Change a reply:** Shorter, More detail or Simpler words, as a new version beside the old one.
+- **Continue in a new chat** from any reply, with everything before it.
+- **Tables** sort on a heading, copy into a spreadsheet and save as CSV.
+- **Long chats** get a map of your questions at the side, and a line where the day changes.
+- **Find in chat** and **Print or save as PDF** are in the chat's menu. A search result opens on the words.
+- **Save to Library** keeps a reply as a document.
+- **Projects on Primnox Web**, with their own instructions, sealed and synced. Drag a chat into one.
+- The sidebar shows which chats are still replying and which have a new reply. Double-click a chat to
+  rename it; archive several at once; archiving can be undone.
+- **Text size** for chats, in Settings › Appearance.
+- **Phones:** swipe to open and close the sidebar; install Primnox from Settings › About.
+- Fixed: Primnox Web saved your instructions for every chat and never sent them; jumping to an older
+  message in a long chat stopped short; the first message made the screen stutter; deleting a chat said
+  its artifacts were kept when they are deleted with it.
+
 ### The interface, smoother (2026-12-16)
 
 - **It moves.** The message box travels from home to the foot of the chat, the sidebar and screens

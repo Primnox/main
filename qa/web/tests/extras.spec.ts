@@ -306,3 +306,25 @@ test('EX-015 a project made on one device shows on the other, and neither undoes
   for (const n of ['Alpha', 'Beta', 'Gamma', 'Delta']) await expect(p.getByRole('button', { name: new RegExp(`^${n}`) }).first()).toBeVisible();
   await ctx.close();
 });
+
+test('EX-016 it can be installed as an app @phone', async ({ app }) => {
+  const p = app.page;
+  const cdp = await p.context().newCDPSession(p);
+  const m = (await cdp.send('Page.getAppManifest')) as { errors: unknown[]; data?: string };
+  expect(m.errors).toEqual([]);
+  expect(JSON.parse(m.data!).name).toBe('Primnox');
+  const { installabilityErrors } = (await cdp.send('Page.getInstallabilityErrors')) as { installabilityErrors: { errorId: string }[] };
+  expect(installabilityErrors.map((e) => e.errorId).filter((e) => e !== 'in-incognito')).toEqual([]);
+  // What Chrome sends when it is ready to ask.
+  await p.evaluate(() => {
+    const e = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => { (window as any).asked = true; }, userChoice: Promise.resolve({ outcome: 'accepted' }) });
+    window.dispatchEvent(e);
+  });
+  const side = p.getByRole('button', { name: 'Show sidebar' });
+  if (await side.isVisible()) await side.click();
+  await app.settings('About');
+  await shot(p, `install-${test.info().project.name}`);
+  await p.getByRole('button', { name: 'Install', exact: true }).click();
+  await expect(p.getByRole('button', { name: 'Install', exact: true })).toHaveCount(0);
+  expect(await p.evaluate(() => (window as any).asked)).toBe(true);
+});

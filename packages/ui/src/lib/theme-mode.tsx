@@ -63,6 +63,7 @@ export function useThemeModeState(initial: ThemeMode): ThemeModeContextValue {
       document.documentElement.style.colorScheme = effectiveMode;
       // For plain stylesheets that need the mode (fluid-surfaces.css's glass).
       document.documentElement.dataset.pnxMode = effectiveMode;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', effectiveMode === 'dark' ? '#000000' : '#f5f5f5');
     }
   }, [effectiveMode]);
 

@@ -19,6 +19,10 @@ html, body, #root {
   margin: 0;
   height: 100%;
 }
+/* The page itself never scrolls, so pulling down at the top of a chat must not reload it. */
+html, body {
+  overscroll-behavior: none;
+}
 
 /* Thin, theme-following scrollbars that only show while the pointer is over
  * the area that scrolls — the way ChatGPT and Claude do it. Always-on bars

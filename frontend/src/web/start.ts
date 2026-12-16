@@ -6,6 +6,7 @@
    Render. With VITE_WEB_MOCK=1 the same flow runs on in-memory twins of
    Supabase and Render, for local testing. With neither, phase 1: one person's
    chats kept in this browser. */
+import './install'; // listens for the browser's one offer to install
 import type { ReactNode } from 'react';
 import { createElement } from 'react';
 import { SessionStore } from '../../../web/client/src/auth/session';
