@@ -681,3 +681,72 @@ test('EX-033 a PDF is drawn by the app: pages, find, and a word for what can’t
   await page.getByText('bad.docx', { exact: true }).first().click();
   await expect(viewer.getByText(/won’t open here\. It is damaged/)).toBeVisible();
 });
+
+const POINT_PAGE = bot(`Here.\n<artifact title="Trip" kind="html">\n<!doctype html><html><head><title>Trip</title></head><body><h1>Coast</h1><p>Two days.</p><ul><li>Sand</li><li>Sea</li></ul><button onclick="this.textContent='Pressed'">Go</button></body></html>\n</artifact>`);
+test('EX-034 point at part of a page and change it by hand, then compare with how it was @core @phone', async ({ app }) => {
+  const panel = app.page.getByRole('complementary', { name: /^Artifact panel/ });
+  const page = panel.frameLocator('iframe').first();
+  await app.ask(`a page ${POINT_PAGE}`);
+  await panel.getByRole('button', { name: 'Point and change' }).click();
+  // Pointing at a button chooses it; it doesn't press it.
+  await page.getByRole('button', { name: 'Go' }).click();
+  await expect(panel.getByText('Button: \u201cGo\u201d')).toBeVisible();
+  await page.getByRole('heading', { name: 'Coast' }).click();
+  await expect(panel.getByLabel('Its words')).toHaveValue('Coast');
+  await panel.getByLabel('Its words').fill('The coast');
+  await expect(page.getByRole('heading', { name: 'The coast' })).toBeVisible();
+  // The bar grew, so the page under it moved: Chrome ignores clicks in a frame that has just moved.
+  await app.page.waitForTimeout(700);
+  await page.getByText('Sea').click();
+  await panel.getByRole('button', { name: 'Move it up' }).click();
+  await panel.getByRole('button', { name: 'Remove it' }).click();
+  await expect(page.getByText('Sea')).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Undo the last change' }).click();
+  await expect(page.getByText('Sea')).toBeVisible();
+  await panel.getByRole('button', { name: 'Save as new version' }).click();
+  await expect(panel.getByText(/Updated to version 2/)).toBeVisible();
+  await expect(page.getByRole('listitem')).toHaveText(['Sea', 'Sand']);
+  await panel.getByRole('tab', { name: 'Code' }).click();
+  await expect(panel.getByText(/<h1>The coast<\/h1>/)).toBeVisible();
+  await expect(panel.getByText(/data-pnx/)).toHaveCount(0);
+  await panel.getByRole('tab', { name: 'Preview' }).click();
+
+  await panel.getByRole('button', { name: 'Compare two versions' }).click();
+  await panel.getByRole('tab', { name: 'Slide between' }).click();
+  await expect(panel.frameLocator('iframe[title="Trip, version 1"]').getByRole('heading', { name: 'Coast', exact: true })).toBeVisible();
+  await expect(panel.frameLocator('iframe[title="Trip, version 2"]').getByRole('heading', { name: 'The coast' })).toBeAttached();
+  await panel.getByRole('slider').press('Home');
+  await expect(panel.getByRole('slider')).toHaveAttribute('aria-valuenow', '0');
+  await panel.getByRole('button', { name: 'Keep version 1' }).click();
+  await expect(page.getByRole('heading', { name: 'Coast', exact: true })).toBeVisible();
+});
+
+test('EX-035 a page that breaks as it opens is sent back once, unless told not to @core', async ({ app }, info) => {
+  const broken = (t: string) => bot(`Here.\n<artifact title="${t}" kind="html">\n<!doctype html><html><head><title>${t}</title></head><body>\n<p>Hi</p>\n<script>nope()</script></body></html>\n</artifact>`);
+  const panel = app.page.getByRole('complementary', { name: /^Artifact panel/ });
+  await app.ask(`a page ${broken('Jar')}`);
+  await expect(panel.getByText(/Primnox will fix it in/)).toBeVisible();
+  await expect(app.asks).toHaveCount(2, { timeout: 15_000 });
+  await expect(app.asks.last()).toContainText('The artifact "Jar" (version 1) shows this error');
+  // Safari says only that something broke.
+  await expect(app.asks.last()).toContainText(info.project.name === 'webkit' ? 'stopped with an error' : '(line 3)');
+  await app.settled();
+  await app.page.waitForTimeout(7000);
+  await expect(app.asks).toHaveCount(2);
+  await app.ask(`another ${broken('Cup')}`);
+  await panel.getByRole('button', { name: 'Don\u2019t fix' }).click();
+  await app.page.waitForTimeout(7000);
+  await expect(app.asks).toHaveCount(3);
+  await expect(panel.getByRole('button', { name: 'Try fixing' })).toBeVisible();
+});
+
+test('EX-036 a small change to a page sends only the change', async ({ app }) => {
+  const panel = app.page.getByRole('complementary', { name: /^Artifact panel/ });
+  await app.ask(`a page ${POINT_PAGE}`);
+  const id = /artifact id=\\?"(art_[0-9a-f]+)/;
+  await app.ask('what is in it');
+  const art = id.exec(JSON.stringify((await app.who.state()).completions.at(-1)!.messages))![1];
+  await app.ask(`bigger ${bot(`Done.\n<artifact id="${art}" summary="three days">\n<edit>\n<old><p>Two days.</p></old>\n<new><p>Three days.</p></new>\n</edit>\n</artifact>`)}`);
+  await expect(panel.frameLocator('iframe').getByText('Three days.')).toBeVisible();
+  await expect(panel.frameLocator('iframe').getByRole('heading', { name: 'Coast' })).toBeVisible();
+});

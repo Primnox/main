@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type Ref } from 'react';
 import { PREVIEW_SANDBOX } from './WebPreview';
 import { stripArtifactLibTags, useArtifactLibScripts } from './artifactLibs';
 
@@ -128,9 +128,16 @@ export function svgDataUrl(svg: string): string {
  * broke and offer to fix it. It is the first script in the page, so it is
  * listening before the model's code runs. It only posts to the parent window,
  * which stays inside the machine: the CSP still blocks every request. */
-const ERROR_PROBE = `<script>(function(){var n=0;function s(m){if(n++<5)try{parent.postMessage({pnxArtifactError:String(m).slice(0,600)},'*')}catch(e){}}
-addEventListener('error',function(e){s(e.message+(e.lineno?' (line '+e.lineno+')':''))});
-addEventListener('unhandledrejection',function(e){var r=e.reason;s('Unhandled promise rejection: '+(r&&r.message||r))});})();</script>`;
+/* `pnxEarly` says nobody had touched the page yet: it broke by itself, on opening. A page that
+ * throws nothing but draws nothing (a script that stopped, a root never filled) is told of too:
+ * to the person it is a blank sheet. */
+const ERROR_PROBE = `<script>(function(){var n=0,ours=0/*pnx-lines*/;
+function s(m){if(/^ResizeObserver loop/.test(m))return;if(/^Script error/.test(m))m='A script on the page stopped with an error. This browser does not say which.';if(n++<5)try{parent.postMessage({pnxArtifactError:String(m).slice(0,600),pnxEarly:!(navigator.userActivation&&navigator.userActivation.hasBeenActive)},'*')}catch(e){}}
+addEventListener('error',function(e){if(e.message)s(e.message+(e.lineno>ours?' (line '+(e.lineno-ours)+')':''))});
+addEventListener('unhandledrejection',function(e){var r=e.reason;s('Unhandled promise rejection: '+(r&&r.message||r))});
+addEventListener('load',function(){setTimeout(function(){if(n||!document.body||!innerWidth||document.visibilityState==='hidden')return;
+var all=document.body.querySelectorAll('*');for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();if(r.width*r.height>0)return}
+if(!document.body.innerText.trim()&&getComputedStyle(document.body).backgroundImage==='none')s('The page opened but shows nothing.')},2500)});})();</script>`;
 
 /** withArtifactCsp, plus the error probe straight after the policy. */
 export function withErrorProbe(doc: string): string {
@@ -138,21 +145,47 @@ export function withErrorProbe(doc: string): string {
   return at < 0 ? doc : doc.slice(0, at + META.length) + ERROR_PROBE + doc.slice(at + META.length);
 }
 
-/* Point and ask: while the app says so, the page outlines whatever is under
- * the pointer and a click reports that element instead of doing what it would
- * normally do. It only answers its own parent and only describes the element
- * (tag, a little text, a short path and the opening of its HTML), so nothing in
- * the page is changed and nothing leaves the machine. */
-const PICKER = `<script>(function(){var on=false,last=null,old='';
-function clear(){if(last){last.style.outline=old;last=null}}
+/* Pointing: while the app says so, the page outlines whatever is under the pointer and a
+ * click reports that element instead of doing what it would normally do. It answers only its
+ * own parent, and describes only the element: tag, a little text, a short path, the opening of
+ * its HTML and how it looks now. `e` is its number in the page's source (the app's
+ * elementEdit.ts); what a script drew has none.
+ *
+ * The app can then change that element here while the person tries things (`pnxEdit`), so
+ * nothing restarts; what is saved is the source, changed the same way by the app. */
+const PICKER = `<script>(function(){var on=false,hover=null,sel=null;
+var css=document.createElement('style');css.textContent='[data-pnx-hover]{outline:2px solid rgba(91,100,201,.75)!important;outline-offset:1px!important}[data-pnx-on]{outline:3px solid #8e95e1!important;outline-offset:2px!important}';
+function mark(el,name,was){if(was)was.removeAttribute(name);if(el){if(!css.isConnected)(document.head||document.documentElement).appendChild(css);el.setAttribute(name,'')}return el}
 function path(el){var p=[];while(el&&el.nodeType===1&&p.length<4){var s=el.tagName.toLowerCase();if(el.id){p.unshift(s+'#'+el.id);break}var c=(el.getAttribute('class')||'').trim().split(/\\s+/)[0];if(c)s+='.'+c;p.unshift(s);el=el.parentElement}return p.join(' > ')}
-addEventListener('message',function(e){if(e.source!==parent)return;var d=e.data;if(d&&typeof d.pnxPick==='boolean'){on=d.pnxPick;if(!on)clear();document.documentElement.style.cursor=on?'crosshair':''}});
-document.addEventListener('mouseover',function(e){if(!on)return;clear();last=e.target;if(last.style){old=last.style.outline;last.style.outline='2px solid #0f6cbd'}},true);
-['mousedown','mouseup','submit','dblclick','contextmenu'].forEach(function(n){document.addEventListener(n,function(e){if(on){e.preventDefault();e.stopPropagation()}},true)});
-document.addEventListener('click',function(e){if(!on)return;e.preventDefault();e.stopPropagation();var t=e.target;clear();
-try{parent.postMessage({pnxPicked:{tag:t.tagName.toLowerCase(),text:String(t.innerText||t.alt||t.value||'').trim().slice(0,160),outer:t.outerHTML.slice(0,500),path:path(t)}},'*')}catch(x){}},true);
-document.addEventListener('keydown',function(e){if(on&&e.key==='Escape'){on=false;clear();document.documentElement.style.cursor='';try{parent.postMessage({pnxPickCancel:true},'*')}catch(x){}}},true);
+function num(el){var v=el.getAttribute('data-pnx-e');return v===null?null:Number(v)}
+function find(e){return typeof e==='number'?document.querySelector('[data-pnx-e="'+e+'"]'):null}
+function pick(t){if(!t||t===document.documentElement)t=document.body;sel=mark(t,'data-pnx-on',sel);hover=mark(null,'data-pnx-hover',hover);
+var c=getComputedStyle(t);
+try{parent.postMessage({pnxPicked:{tag:t.tagName.toLowerCase(),text:String(t.innerText||t.alt||t.value||'').trim().slice(0,160),
+outer:t.outerHTML.replace(/ data-pnx-(?:e|on|hover)="\\d*"/g,'').slice(0,500),path:path(t),e:num(t),up:!!t.parentElement&&t!==document.body,
+look:{color:c.color,background:c.backgroundColor,size:parseFloat(c.fontSize)||16,weight:parseInt(c.fontWeight)||400,align:c.textAlign}}},'*')}catch(x){}}
+addEventListener('message',function(m){if(m.source!==parent)return;var d=m.data;if(!d)return;
+if(typeof d.pnxPick==='boolean'){on=d.pnxPick;if(!on)hover=mark(null,'data-pnx-hover',hover);document.documentElement.style.cursor=on?'crosshair':''}
+if('pnxSelect' in d){if(d.pnxSelect===null)sel=mark(null,'data-pnx-on',sel);else if(!sel||num(sel)!==d.pnxSelect){var f=find(d.pnxSelect);if(f)pick(f)}}
+if(d.pnxUp===true&&sel&&sel.parentElement)pick(sel.parentElement);
+var c=d.pnxEdit;if(!c)return;var el=find(c.e);if(!el)return;
+if(c.style)for(var k in c.style){if(c.style[k]===null)el.style.removeProperty(k);else el.style.setProperty(k,String(c.style[k]))}
+if(typeof c.text==='string')el.textContent=c.text;
+if(c.remove){if(sel===el)sel=null;el.remove()}
+if(c.move===1||c.move===-1){var o=el;do{o=c.move>0?o.nextElementSibling:o.previousElementSibling}while(o&&num(o)===null);if(o){o.parentNode.insertBefore(el,c.move>0?o.nextSibling:o);el.scrollIntoView({block:'nearest'})}}});
+/* Not for a finger: a page that changes as it is touched keeps the tap to itself. */document.addEventListener('pointerover',function(e){if(on&&e.pointerType==='mouse'&&e.target.nodeType===1)hover=mark(e.target===sel?null:e.target,'data-pnx-hover',hover)},true);
+['mousedown','mouseup','pointerdown','pointerup','touchstart','touchend','submit','dblclick','contextmenu'].forEach(function(n){document.addEventListener(n,function(e){if(on){if(e.cancelable&&n.indexOf('touch')<0)e.preventDefault();e.stopPropagation()}},{capture:true,passive:false})});
+document.addEventListener('click',function(e){if(!on)return;e.preventDefault();e.stopPropagation();pick(e.target)},true);
+document.addEventListener('keydown',function(e){if(on&&e.key==='Escape'){e.preventDefault();on=false;hover=mark(null,'data-pnx-hover',hover);sel=mark(null,'data-pnx-on',sel);document.documentElement.style.cursor='';try{parent.postMessage({pnxPickCancel:true},'*')}catch(x){}}},true);
 })();</script>`;
+
+/** Lines are told as they are in the page's own source. What is put in front of it is fifty
+ *  lines or so, and more with a library: "line 54" of a page with one sent the fix looking in
+ *  the wrong place. */
+export function countFromPage(doc: string, html: string): string {
+  const lines = (t: string) => t.split('\n').length;
+  return doc.replace('ours=0/*pnx-lines*/', `ours=${Math.max(0, lines(doc) - lines(html))}`);
+}
 
 /** The picker straight after the policy (and the error probe, when there is one). */
 export function withPicker(doc: string): string {
@@ -174,6 +207,19 @@ export function withRestyle(doc: string): string {
   return at < 0 ? doc : doc.slice(0, at + META.length) + RESTYLE + doc.slice(at + META.length);
 }
 
+/* Two versions side by side move together: each says how far down it is, as a share, and
+ * goes where it is told. Being told doesn't count as moving, or they would chase each other. */
+const SCROLLER = `<script>(function(){var told=0,due=0;function box(){return document.scrollingElement||document.documentElement}
+function room(){var b=box();return b.scrollHeight-b.clientHeight}
+addEventListener('scroll',function(){if(Date.now()<told||due)return;due=requestAnimationFrame(function(){due=0;var r=room();parent.postMessage({pnxScrolled:r>0?box().scrollTop/r:0},'*')})},{passive:true});
+addEventListener('message',function(e){if(e.source!==parent||!e.data||typeof e.data.pnxScrollTo!=='number')return;told=Date.now()+120;box().scrollTop=e.data.pnxScrollTo*room()});})();</script>`;
+
+/** The scroller straight after the policy. */
+export function withScroller(doc: string): string {
+  const at = doc.indexOf(META);
+  return at < 0 ? doc : doc.slice(0, at + META.length) + SCROLLER + doc.slice(at + META.length);
+}
+
 /** An element the person pointed at in a page. */
 export interface PickedElement {
   tag: string;
@@ -182,7 +228,17 @@ export interface PickedElement {
   outer: string;
   /** A short selector-like path, e.g. `main#app > section.hero > button`. */
   path: string;
+  /** Its number in the source (elementEdit.ts), or null when a script drew it. */
+  e?: number | null;
+  /** There is a larger part around it to choose instead. */
+  up?: boolean;
+  /** How it looks now, as the browser says it. */
+  look?: { color: string; background: string; size: number; weight: number; align: string };
 }
+
+/** A change to one element of the running page, while the person tries it. */
+export type PageEdit = { e: number; style?: Record<string, string | null>; text?: string; remove?: true; move?: 1 | -1 };
+export type FrameHandle = { edit: (change: PageEdit) => void; up: () => void; scrollTo: (share: number) => void };
 
 /** The largest recording a page may hand over (about ten minutes at 1080p). */
 export const MAX_VIDEO_BYTES = 600 * 1024 * 1024;
@@ -201,12 +257,15 @@ export function ArtifactFrame({
   picking = false,
   onPick,
   onPickCancel,
+  selected,
+  handle,
+  onScrolled,
 }: {
   html: string;
   title: string;
   className?: string;
   /** Called with each error the page throws while it runs. */
-  onRuntimeError?: (message: string) => void;
+  onRuntimeError?: (message: string, early: boolean) => void;
   /** A page recorded itself (a motion-graphics piece's Save video, a music
    *  piece's Save audio): the file, for the app to save. The page cannot
    *  download anything itself. */
@@ -228,6 +287,11 @@ export function ArtifactFrame({
   onPick?: (el: PickedElement) => void;
   /** Escape inside the page while picking. */
   onPickCancel?: () => void;
+  /** The element outlined as chosen, by its number; put back after the page restarts. */
+  selected?: number | null;
+  handle?: Ref<FrameHandle>;
+  /** How far down the page is, 0 to 1, each time it moves by itself. */
+  onScrolled?: (share: number) => void;
 }) {
   const libs = useArtifactLibScripts(html);
   const doc = useMemo(() => {
@@ -237,10 +301,11 @@ export function ArtifactFrame({
     if (onRuntimeError) d = withErrorProbe(d);
     if (onPick) d = withPicker(d);
     if (restyle !== undefined) d = withRestyle(d);
-    return d;
+    if (onScrolled) d = withScroller(d);
+    return countFromPage(d, html);
     // `storage` is read, not watched: the page's own writes must not rebuild it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [html, libs, !!onRuntimeError, !!onPick, !!storage, restyle !== undefined]);
+  }, [html, libs, !!onRuntimeError, !!onPick, !!storage, restyle !== undefined, !!onScrolled]);
   const frame = useRef<HTMLIFrameElement>(null);
   const report = useRef(onRuntimeError);
   report.current = onRuntimeError;
@@ -259,16 +324,24 @@ export function ArtifactFrame({
   cancelled.current = onPickCancel;
   const pickingRef = useRef(picking);
   pickingRef.current = picking;
-  const tell = (on: boolean) => frame.current?.contentWindow?.postMessage({ pnxPick: on }, '*');
+  const scrolled = useRef(onScrolled);
+  scrolled.current = onScrolled;
+  const say = (message: object) => frame.current?.contentWindow?.postMessage(message, '*');
+  const tell = (on: boolean) => say({ pnxPick: on });
+  const choose = () => { if (selected !== undefined) say({ pnxSelect: selected }); };
+  useImperativeHandle(handle, () => ({ edit: (change) => say({ pnxEdit: change }), up: () => say({ pnxUp: true }), scrollTo: (share) => say({ pnxScrollTo: share }) }));
   const dress = () => { if (restyle) frame.current?.contentWindow?.postMessage({ pnxStyle: restyle }, '*'); };
   useEffect(dress, [restyle, doc]);
   // The page only listens once it has loaded, and again after each refresh.
   useEffect(() => { tell(picking); }, [picking, doc]);
-  useEffect(() => {
+  useEffect(choose, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Before the browser paints: a short page can run, break and say so sooner than an ordinary
+  // effect starts listening (seen in Safari), and then nobody was told.
+  useLayoutEffect(() => {
     const onMessage = (e: MessageEvent) => {
       // Only this frame's page, and only the probe's message shape.
       if (e.source !== frame.current?.contentWindow) return;
-      const data = e.data as { pnxArtifactError?: unknown; pnxVideo?: unknown; pnxAudio?: unknown; name?: unknown; pnxPicked?: unknown; pnxPickCancel?: unknown; pnxDownload?: unknown; pnxStorage?: unknown; pnxEscape?: unknown } | null;
+      const data = e.data as { pnxArtifactError?: unknown; pnxVideo?: unknown; pnxAudio?: unknown; name?: unknown; pnxPicked?: unknown; pnxPickCancel?: unknown; pnxDownload?: unknown; pnxStorage?: unknown; pnxEscape?: unknown; pnxEarly?: unknown; pnxScrolled?: unknown } | null;
       if (data?.pnxEscape === true && !pickingRef.current) escape.current?.();
       // A file the page offered: a sane size, at most one a second.
       const file = data?.pnxDownload;
@@ -289,11 +362,16 @@ export function ArtifactFrame({
           text: typeof p.text === 'string' ? p.text.slice(0, 160) : '',
           outer: typeof p.outer === 'string' ? p.outer.slice(0, 500) : '',
           path: p.path.slice(0, 200),
+          e: typeof p.e === 'number' && Number.isInteger(p.e) ? p.e : null,
+          up: p.up === true,
+          ...(p.look && typeof p.look.color === 'string' ? { look: { color: p.look.color.slice(0, 60), background: String(p.look.background).slice(0, 60), size: Number(p.look.size) || 16, weight: Number(p.look.weight) || 400, align: String(p.look.align).slice(0, 12) } } : {}),
         });
       }
       if (data?.pnxPickCancel === true) cancelled.current?.();
       const m = data?.pnxArtifactError;
-      if (typeof m === 'string') report.current?.(m);
+      if (typeof m === 'string') report.current?.(m, data?.pnxEarly === true);
+      const moved = data?.pnxScrolled;
+      if (typeof moved === 'number' && moved >= 0 && moved <= 1.01) scrolled.current?.(Math.min(1, moved));
       // A recording it made of itself: a real video or audio file of sane
       // size, nothing else.
       const v = data?.pnxVideo ?? data?.pnxAudio;
@@ -311,7 +389,7 @@ export function ArtifactFrame({
       srcDoc={doc}
       sandbox={ARTIFACT_SANDBOX}
       referrerPolicy="no-referrer"
-      onLoad={() => { tell(picking); dress(); }}
+      onLoad={() => { tell(picking); dress(); choose(); }}
       className={className}
       // A white page, as in a browser: a page that sets no background must
       // not inherit the app's dark theme and turn its own black text invisible.

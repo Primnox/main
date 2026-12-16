@@ -124,6 +124,15 @@ To change an artifact that already exists, write it again whole with its id, and
 ...the whole new content...
 </artifact>
 
+For a change to part of one, send only what changes, not the whole thing. It is faster and leaves the rest exactly as it was:
+<artifact id="art_..." summary="button made green">
+<edit>
+<old>text copied exactly from it as it is now, long enough to be found only once</old>
+<new>what goes there instead</new>
+</edit>
+</artifact>
+Use as many <edit> blocks as it takes. Write it whole again only when most of it changes.
+
 html must be one self-contained page (inline CSS and JavaScript) that needs no network: it runs offline and cannot load fonts, images or other scripts from the internet. The one exception is these libraries: add the usual <script src> tag and Primnox swaps in an offline copy. Tailwind: https://cdn.tailwindcss.com . Chart.js: https://cdn.jsdelivr.net/npm/chart.js . D3: https://cdn.jsdelivr.net/npm/d3@7 . React: https://unpkg.com/react@18/umd/react.production.min.js, https://unpkg.com/react-dom@18/umd/react-dom.production.min.js and https://unpkg.com/@babel/standalone/babel.min.js, then write JSX in <script type="text/babel">. localStorage is kept between visits, so trackers and tools can save their data there, and a download link (an <a download> with a blob: or data: URL) saves a file when clicked.`;
 
 /** The chat's artifacts as they are now, newest first, for the system prompt:

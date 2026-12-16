@@ -94,7 +94,7 @@ describe('the sandbox', () => {
     await waitFor(() => expect(container.querySelector('iframe')).not.toBeNull());
     const frame = container.querySelector('iframe') as HTMLIFrameElement;
     expect(frame.srcdoc).toContain('pnxPicked'); // the picker is in the page
-    fireEvent.click(screen.getByRole('button', { name: 'Point and ask' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Point and change' }));
     // The page reports the click; only this frame's messages count.
     act(() => {
       window.dispatchEvent(new MessageEvent('message', { source: frame.contentWindow, data: { pnxPicked: { tag: 'button', text: 'Buy now', outer: '<button id="go">Buy now</button>', path: 'body > button#go' } } }));
@@ -119,11 +119,12 @@ describe('the sandbox', () => {
     expect(screen.queryByLabelText('What should change in the chosen part')).toBeNull();
   });
 
-  it('offers no pointing without a way to ask, or for a document', async () => {
+  it('can be changed by hand without a chat to ask in, but not asked about', async () => {
     vi.spyOn(api, 'artifact').mockResolvedValue(full({ kind: 'html', content: '<p>x</p>' }));
     ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Refresh the page' })).toBeTruthy());
-    expect(screen.queryByRole('button', { name: 'Point and ask' })).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'Point and change' }));
+    expect(screen.getByRole('region', { name: 'Change part of the page' })).toBeTruthy();
+    expect(screen.queryByLabelText('What should change in the chosen part')).toBeNull();
   });
 
   it('has no refresh for a document', async () => {

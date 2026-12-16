@@ -15,6 +15,7 @@ import { ModelRouter, type ChatMessage } from '../../../web/client/src/model';
 import type { Attachment } from '../../../web/client/src/model/types';
 import { AdminError, type AdminApi, type Limits, type Role } from './admin';
 import { openChats } from './adminChats';
+import { applyEdits, editsIn } from '../lib/patchText';
 import { FileMissing, Files, MAX_FILE_BYTES, isOffice, kindOf, readBytes, toBase64, type FileMeta } from './files';
 import { EventBus, FakeSocket } from './bus';
 import { toModelProfile } from './profiles';
@@ -1118,7 +1119,7 @@ export class WebBackend {
 
   /** An artifact the reply wrote: made, or a new version of one in this chat.
    *  Returns a sentence for the reply when something needs saying. */
-  private async keepArtifact(b: ArtifactBlock, turn: TurnRow): Promise<string | null> {
+  private async keepArtifact(b: ArtifactBlock, turn: TurnRow, misfits: ArtifactRec[]): Promise<string | null> {
     const cid = turn.conversation_id;
     const tid = turn.turn_id;
     const result = (status: string, summary: string) => this.bus.emit(cid, tid, 'tool.result', { status, summary });
@@ -1132,10 +1133,22 @@ export class WebBackend {
     }
     const now = Date.now();
     const cut = b.closed ? null : 'cut off before the end';
-    const had = b.attrs.id ? this.store.artifacts.get(b.attrs.id.trim()) : undefined;
+    const found = b.attrs.id ? this.store.artifacts.get(b.attrs.id.trim()) : undefined;
+    const had = found?.conversation_id === cid ? found : undefined;
+    // Only the changes were sent (patchText.ts): made to the text as it is now, all or none.
+    const edits = editsIn(b.content);
+    if (edits) {
+      const whole = had && edits.length ? applyEdits(current(had).content, edits) : null;
+      if (whole === null || !had) {
+        if (had) misfits.push(had);
+        result('error', 'the change didn\u2019t fit');
+        return had ? null : 'That change was for an artifact this chat doesn\u2019t have, so nothing was changed.';
+      }
+      b = { ...b, content: whole, closed: true };
+    }
     let a: ArtifactRec;
     let made = false;
-    if (had && had.conversation_id === cid) {
+    if (had) {
       if (current(had).content === b.content) {
         result('success', 'no changes');
         return null;
@@ -1360,6 +1373,9 @@ export class WebBackend {
     // How the reply went, for beta credit only (the condition testers are shown): numbers, never text.
     const started = performance.now();
     let firstAt: number | null = null;
+    /** Used by an earlier go at this same answer. */
+    let spentIn = 0;
+    let spentOut = 0;
     let tokensIn: number | null = null;
     let tokensOut: number | null = null;
     const report = (status: 'completed' | 'failed' | 'cancelled', code: string | null = null) => {
@@ -1413,6 +1429,9 @@ export class WebBackend {
     let gotAny = false;
     let saving: Promise<void> = Promise.resolve();
     const notes: string[] = [];
+    /** Artifacts whose change didn't match their text: asked for once more, whole. */
+    const misfits: ArtifactRec[] = [];
+    let askedWhole = false;
     const arts = keeps
       ? new ArtifactStream({
           open: (attrs) => {
@@ -1424,7 +1443,7 @@ export class WebBackend {
           },
           close: (b) => {
             saving = saving
-              .then(() => this.keepArtifact(b, turn))
+              .then(() => this.keepArtifact(b, turn, misfits))
               .then((note) => void (note && notes.push(note)))
               .catch(() => void notes.push('The artifact couldn’t be saved. Ask again to make it.'));
           },
@@ -1439,6 +1458,7 @@ export class WebBackend {
       }
       flush();
       await saving;
+      if (misfits.length) notes.push(`The change to ${misfits.splice(0).map((a) => `\u201c${a.title}\u201d`).join(' and ')} didn\u2019t fit, so it is as it was. Ask again, or point at the part to change.`);
       if (notes.length) {
         const add = `${text ? '\n\n' : ''}${notes.join(' ')}`;
         notes.length = 0;
@@ -1456,8 +1476,8 @@ export class WebBackend {
         if (ev.type === 'model') {
           servedModel = ev.model;
         } else if (ev.type === 'usage') {
-          tokensIn = ev.inputTokens;
-          tokensOut = ev.outputTokens;
+          tokensIn = spentIn + (ev.inputTokens ?? 0);
+          tokensOut = spentOut + (ev.outputTokens ?? 0);
           // OpenRouter says at the end whether it searched: shown as a step, as desktop shows its web tools.
           if (ev.webSearches) {
             this.bus.emit(cid, tid, 'tool.call', { name: 'web_search', arguments: {} });
@@ -1522,6 +1542,19 @@ export class WebBackend {
           else await fail(ev.code, friendlyModelError(ev.code, ev.message, !!text), ev.retryable || ev.code === 'internal');
           return;
         }
+      }
+      await saving;
+      if (misfits.length && !askedWhole && !ac.signal.aborted) {
+        askedWhole = true;
+        const names = misfits.splice(0).map((a) => `"${a.title}" (id ${a.id})`).join(', ');
+        clean.push(
+          { role: 'assistant', content: text.trim() || 'Here is the change.' },
+          { role: 'user', content: `The text in <old> wasn't found in ${names}, so nothing was changed. Write the whole artifact again with the change made, with its id and nothing outside the tags.` },
+        );
+        spentIn += tokensIn ?? 0;
+        spentOut += tokensOut ?? 0;
+        source = open();
+        continue attempts;
       }
       break;
       }

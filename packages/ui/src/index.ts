@@ -47,7 +47,7 @@ export { WebPreview, PREVIEW_SANDBOX } from './components/WebPreview';
 export { ArtifactFrame, ARTIFACT_CSP, MAX_VIDEO_BYTES, withArtifactCsp, withPicker, svgDataUrl } from './components/ArtifactFrame';
 export { setArtifactLibrarySource, useArtifactLibScripts, neededArtifactLibs } from './components/artifactLibs';
 export type { ArtifactLib } from './components/artifactLibs';
-export type { PickedElement } from './components/ArtifactFrame';
+export type { FrameHandle, PageEdit, PickedElement } from './components/ArtifactFrame';
 
 // ── Primitives ──────────────────────────────────────────────────────────────
 export * from './components/ui';

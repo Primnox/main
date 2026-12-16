@@ -2,6 +2,22 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### A long job no longer dies when the model goes quiet (2026-12-17)
+
+- **Fixed:** when a model went silent after some tools had run, the whole job failed. It is now asked to go on from where
+  it stopped, up to twice. If it still says nothing, the message says how many steps were done.
+
+### Change part of an artifact, compare versions, and pages that fix themselves (2026-12-17)
+
+- **Point and change:** choose any part of a page and change its words, size, colours or place yourself, at once and
+  with no model. Copy it, remove it, undo, and save it all as one new version. Or say what should change there, as before.
+- **Compare two versions** side by side or with a line to slide between them, scrolling together. Keep the one you like.
+- **A page that breaks as it opens is sent back once,** after five seconds in which you can say no. A blank page counts
+  as broken. Turn it off in Settings, General, Fix broken pages.
+- **Small changes are small on the web:** the model sends only what changes instead of the whole page again. If that
+  doesn't fit the page, it is asked once for the whole thing.
+- **Fixed:** the line number of a page's error counted Primnox's own lines, so a fix was sent looking in the wrong place.
+
 ### Every file opens on the web, and opens better everywhere (2026-12-17)
 
 - **Primnox Web reads Word, Excel and PowerPoint files.** Attach one and the model gets its words, tables, numbers and

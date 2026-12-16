@@ -26,14 +26,16 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { PnxDocument, PnxSlides, PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxDesktop, PnxImage, PnxMinus, PnxAdd, PnxOptions, PnxCollapse, PnxComment, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxGlobe, PnxHistory, PnxList, PnxPhone, PnxPin, PnxPinFilled, PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxTextLines, PnxUndo, PnxWand, PnxWrench } from '@primnox/ui';
-import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type PickedElement } from '@primnox/ui';
+import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type FrameHandle, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
 import { DiagramBlock } from './DiagramBlock';
 import { MarkdownMessage } from './MarkdownMessage';
 import { ACCENT, htmlFlavor, codeAsPage, docAsPage, downloadLabel, downloadName, kindIcon, kindLabel, printPage, saveArtifact, saveDocAsPage } from './artifactMeta';
 import { ResizeHandle, usePaneWidth } from './ResizeHandle';
+import { ArtifactCompare } from './artifact/ArtifactCompare';
 import { ArtifactDock } from './artifact/ArtifactDock';
+import { ArtifactPoint } from './artifact/ArtifactPoint';
 import { ArtifactStage, type StageHandle } from './artifact/ArtifactStage';
 import { ArtifactTimeline } from './artifact/ArtifactTimeline';
 import { ArtifactTweaks } from './artifact/ArtifactTweaks';
@@ -41,7 +43,9 @@ import { Present } from './artifact/PresentDialog';
 import { refreshPins, setPinned, usePins } from './data/pinnedArtifacts';
 import { useElementWidth } from './useWidth';
 import { applyTweaks, extraCss, needsReload, numberStyles, savedTweaks, styleTexts, withoutTweaks, type Tweaks } from '../lib/artifactTweaks';
+import { FIX_AFTER, fixMessage } from '../lib/autoFix';
 import { readingTime, slidesOf, wordCount } from '../lib/docSlides';
+import { canDo, editElement, numberElements, unnumbered, type ElementChange } from '../lib/elementEdit';
 import { svgToPng } from '../lib/svgImage';
 import { prefersReducedMotion } from '../lib/motionPrefs';
 
@@ -179,15 +183,6 @@ const useStyles = makeStyles({
     animationDuration: '140ms',
     '@media (prefers-reduced-motion: reduce)': { animationName: 'none' },
   },
-  pointBar: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalS,
-    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`,
-    borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground1,
-  },
-  pointWhat: { flex: 'none', maxWidth: '40%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: tokens.colorNeutralForeground3 },
   selInput: {
     width: '260px',
     // One quiet field inside the pill: no underline, no focus bar.
@@ -236,9 +231,6 @@ const RENDERED = new Set(['html', 'svg', 'markdown', 'mermaid']);
  * Restoring copies that version forward as a new one (nothing is lost), so it
  * ends on the new latest.
  */
-/** What the chosen element is, in a few words. */
-const targetLabel = (t: PickedElement) => (t.text ? `${t.tag}: “${t.text.slice(0, 40)}”` : t.tag);
-
 export function ArtifactPanel({
   id,
   liveVersion,
@@ -251,6 +243,7 @@ export function ArtifactPanel({
   onSwitch,
   working = false,
   fill = false,
+  autoFix = false,
 }: {
   id: string;
   liveVersion?: number;
@@ -270,6 +263,8 @@ export function ArtifactPanel({
   working?: boolean;
   /** It is the whole screen, opened from the sidebar, not a panel beside something. */
   fill?: boolean;
+  /** The newest answer has just made this version: if it breaks as it opens, ask once for a fix. */
+  autoFix?: boolean;
 }) {
   const styles = useStyles();
   const pane = usePaneWidth('chat.artifact', 520, 320, 960);
@@ -278,13 +273,20 @@ export function ArtifactPanel({
   const [view, setView] = useState<View>('preview');
   const [error, setError] = useState<string | null>(null);
   const [runtime, setRuntime] = useState<string[]>([]);
+  /** Seconds until a broken page is sent back to be fixed; null when nothing is on its way. */
+  const [fixIn, setFixIn] = useState<number | null>(null);
+  const brokeEarly = useRef(false);
+  const fixOffered = useRef('');
   const [full, setFull] = useState(false);
   /* Restarts a page from its first line without fetching it again. */
   const [restarts, setRestarts] = useState(0);
-  /* Point and ask: choose an element of a web page, then say what to change. */
+  /* Point and change: choose a part of a web page, then change it by hand or say what
+     should change. `work` is the page's source with the changes not saved yet, every tag
+     numbered (lib/elementEdit.ts); `page` is the text the frame was last started from. */
   const [pointing, setPointing] = useState(false);
   const [target, setTarget] = useState<PickedElement | null>(null);
-  const [targetAsk, setTargetAsk] = useState('');
+  const [work, setWork] = useState<{ html: string; page: string; undo: string[]; last: string } | null>(null);
+  const frameHandle = useRef<FrameHandle>(null);
   const [busy, setBusy] = useState(false);
   /* Renaming: the backend has always taken a new title (PATCH /artifacts/{id});
      the panel had no way to give it one. */
@@ -332,7 +334,7 @@ export function ArtifactPanel({
 
   // Leaving the page view (or the page) ends pointing.
   useEffect(() => {
-    if (view !== 'preview' || loaded?.kind !== 'html') { setPointing(false); setTarget(null); }
+    if (view !== 'preview' || loaded?.kind !== 'html') { setPointing(false); setTarget(null); setWork(null); }
   }, [view, loaded?.kind]);
 
   // Opened by the person: focus moves to the panel's header, as it does in
@@ -408,11 +410,15 @@ export function ArtifactPanel({
   );
 
   // A new page (another artifact, version or view) starts with no errors and
-  // no selection.
-  useEffect(() => {
+  // no selection. Before paint, so it can't wipe what the new page has already reported.
+  useLayoutEffect(() => {
     setRuntime([]);
+    setFixIn(null);
+    brokeEarly.current = false;
     setSel(null);
     setEditing(false);
+    setTarget(null);
+    setWork(null);
   }, [id, shown, showing]);
 
   const go = useCallback(
@@ -578,7 +584,8 @@ export function ArtifactPanel({
     },
   } : undefined), [stored]);
 
-  const onRuntimeError = useCallback((m: string) => {
+  const onRuntimeError = useCallback((m: string, early: boolean) => {
+    if (early) brokeEarly.current = true;
     setRuntime((list) => (list.includes(m) || list.length >= 5 ? list : [...list, m]));
   }, []);
 
@@ -628,10 +635,85 @@ export function ArtifactPanel({
     window.getSelection()?.removeAllRanges();
   };
 
+  /* Broken as it opened, and just made: count down, then ask. Once for a version, and only
+     when the answer that made it is finished. */
+  const fixKey = `${id}@${shown}`;
+  useEffect(() => {
+    if (!autoFix || working || !onAsk || !runtime.length || !brokeEarly.current || fixOffered.current === fixKey) return;
+    fixOffered.current = fixKey;
+    setFixIn(FIX_AFTER);
+  }, [autoFix, working, onAsk, runtime, fixKey]);
+  useEffect(() => {
+    if (fixIn === null) return undefined;
+    // Words being typed, or an answer begun: the person is ahead of this.
+    if (!autoFix || working) { setFixIn(null); return undefined; }
+    const t = window.setTimeout(() => {
+      if (fixIn > 1) { setFixIn(fixIn - 1); return; }
+      setFixIn(null);
+      if (loaded) ask(fixMessage(loaded.title, shown, runtime));
+    }, 1000);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one tick a second, from the count alone
+  }, [fixIn, autoFix, working]);
+
   const quick = (what: string) => loaded && ask(`In the artifact "${loaded.title}": ${what}`);
 
   const content = loaded?.content ?? '';
   const isPage = loaded?.kind === 'html';
+
+  /* ── Point and change ── */
+  const numbered = useMemo(() => (isPage ? numberElements(content) : ''), [isPage, content]);
+  const source = work?.html ?? numbered;
+  const can = useMemo(() => (target && atLatest && typeof target.e === 'number' ? canDo(source, target.e) : null), [target, atLatest, source]);
+  const changePart = (change: ElementChange) => {
+    if (!target || typeof target.e !== 'number') return;
+    const next = editElement(source, target.e, change);
+    if (next === source) return;
+    // One undo takes back a whole word typed or a colour dragged, not one letter of it.
+    const last = 'text' in change ? `${target.e} text` : 'style' in change ? `${target.e} ${Object.keys(change.style).join()}` : '';
+    const undo = work?.undo ?? [];
+    const copied = 'copy' in change;
+    setWork({ html: next, page: copied ? next : work?.page ?? numbered, undo: last && work?.last === last ? undo : [...undo, source], last });
+    // A copy brings new numbers, so the page starts again with them; the rest is done as it runs.
+    if (!copied) frameHandle.current?.edit({ e: target.e, ...('style' in change ? { style: change.style } : 'text' in change ? { text: change.text } : 'move' in change ? { move: change.move } : { remove: true }) });
+    if ('remove' in change) setTarget(null);
+  };
+  const undoPart = () => {
+    if (!work) return;
+    const before = work.undo[work.undo.length - 1]!;
+    const undo = work.undo.slice(0, -1);
+    setWork(undo.length ? { html: before, page: before, undo, last: '' } : null);
+    setRestarts((n) => n + 1);
+  };
+  const dropParts = () => {
+    if (work) setRestarts((n) => n + 1);
+    setWork(null);
+  };
+  const saveParts = async (): Promise<boolean> => {
+    if (!loaded || !work) return true;
+    setBusy(true);
+    try {
+      await api.saveArtifactContent(loaded.id, unnumbered(work.html));
+      setReload((n) => n + 1);
+      onChanged?.();
+      return true;
+    } catch (e) {
+      setError(errorText(e, 'Could not save these changes.'));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+  const askPart = async (what: string) => {
+    const t = target;
+    // What was changed by hand goes in first, or the answer would be written over it.
+    if (!t || !loaded || (work && !(await saveParts()))) return;
+    setTarget(null);
+    setPointing(false);
+    onAsk?.(
+      `In the artifact "${loaded.title}", change only this ${t.tag} element` + (t.text ? ` (it reads "${t.text}")` : '') + `: ${what}\n\nWhere it is: ${t.path}\nIts HTML: \`${t.outer}\``,
+    );
+  };
 
   /* ── Editing by hand: the picture follows half a second behind the typing ── */
   const panelWidth = useElementWidth(headerRef); // there from the first paint, as the body is not
@@ -643,6 +725,8 @@ export function ArtifactPanel({
   }, [draft]);
   const startEdit = () => {
     setTweaks(null);
+    setWork(null);
+    setTarget(null);
     setPointing(false);
     setView('preview');
     setShownDraft(content);
@@ -664,6 +748,9 @@ export function ArtifactPanel({
     const t = window.setTimeout(() => setRestarted(withoutTweaks(tweaked)), 250);
     return () => window.clearTimeout(t);
   }, [tweaks, tweaked, bare, restarted]);
+  // Numbered like the page was before Tweaks opened: a different text would start it again, and
+  // whatever had been done in it would be gone.
+  const numberedTweaks = useMemo(() => (tweaks ? numberElements(restarted ?? bare) : ''), [!!tweaks, restarted, bare]); // eslint-disable-line react-hooks/exhaustive-deps
   const restyle = useMemo(
     () => (tweaks && tweaked !== null ? { texts: styleTexts(withoutTweaks(tweaked)), extra: extraCss(tweaks.now) } : null),
     [tweaks, tweaked],
@@ -720,6 +807,37 @@ export function ArtifactPanel({
 
   const [timeline, setTimeline] = useState(false);
   useEffect(() => setTimeline(false), [id]);
+
+  /* Two versions at once. Code has "Show changes", which says more than two walls of it. */
+  const [comparing, setComparing] = useState(false);
+  useEffect(() => setComparing(false), [id]);
+  const compares = rendered && (loaded?.versions.length ?? 0) > 1;
+  const compare = () => {
+    setTweaks(null);
+    setPointing(false);
+    setTimeline(false);
+    setWork(null);
+    setTarget(null);
+    setComparing((c) => !c);
+  };
+  const keep = async (version: number) => {
+    if (!loaded) return;
+    if (version !== latest) {
+      setBusy(true);
+      try {
+        await api.restoreArtifact(id, version);
+        setReload((n) => n + 1);
+        onChanged?.();
+      } catch (e) {
+        setError(errorText(e, 'Could not keep that version.'));
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
+    setViewing(null);
+    setComparing(false);
+  };
 
   /* Ready-made asks, beside the words box. */
   const quickMenu = onAsk && loaded ? (
@@ -817,9 +935,11 @@ export function ArtifactPanel({
               <ArtifactFrame
                 key={restarts}
                 picking={pointing}
-                onPick={onAsk ? (el) => { setPointing(false); setTarget(el); setTargetAsk(''); } : undefined}
-                onPickCancel={() => setPointing(false)}
-                html={numberStyles(tweaks && restarted !== null ? restarted : tweaks ? bare : text)}
+                onPick={setTarget}
+                onPickCancel={() => { setPointing(false); setTarget(null); }}
+                selected={target?.e ?? null}
+                handle={frameHandle}
+                html={numberStyles(tweaks ? numberedTweaks : draft !== null ? text : work?.page ?? numbered)}
                 restyle={restyle}
                 title={loaded.title}
                 onRuntimeError={onRuntimeError}
@@ -893,7 +1013,7 @@ export function ArtifactPanel({
     </div>
   ) : null;
 
-  const looking = showing === 'preview' && draft === null;
+  const looking = showing === 'preview' && draft === null && !comparing;
   const tools = loaded && (
     <>
       {atLatest && draft === null && (
@@ -903,7 +1023,12 @@ export function ArtifactPanel({
       )}
       {loaded.versions.length > 1 && draft === null && (
         <Tooltip content={`Timeline: ${loaded.versions.length} versions`} relationship="label">
-          <ToggleButton appearance="subtle" size="small" icon={<PnxHistory />} checked={timeline} aria-label="Timeline" onClick={() => { setTweaks(null); setTimeline((t) => !t); }} />
+          <ToggleButton appearance="subtle" size="small" icon={<PnxHistory />} checked={timeline} aria-label="Timeline" onClick={() => { setTweaks(null); setComparing(false); setTimeline((t) => !t); }} />
+        </Tooltip>
+      )}
+      {compares && draft === null && (
+        <Tooltip content="Compare two versions" relationship="label">
+          <ToggleButton appearance="subtle" size="small" icon={<PnxArrowSwap />} checked={comparing} onClick={compare} />
         </Tooltip>
       )}
       {isPage && looking && atLatest && (
@@ -917,15 +1042,28 @@ export function ArtifactPanel({
             onClick={() => {
               setPointing(false);
               setTarget(null);
+              if (work) dropParts();
               setTimeline(false);
               setTweaks((t) => { const was = savedTweaks(content); return t ? null : { now: was, before: was }; });
             }}
           />
         </Tooltip>
       )}
-      {onAsk && isPage && looking && (
-        <Tooltip content={pointing ? 'Click something in the page (Esc to stop)' : 'Point at part of the page and ask for a change'} relationship="label">
-          <ToggleButton appearance="subtle" size="small" icon={<PnxCursor />} checked={pointing} onClick={() => { setTarget(null); setPointing((p) => !p); }} aria-label="Point and ask" />
+      {isPage && looking && (onAsk || atLatest) && (
+        <Tooltip content="Choose part of the page and change it" relationship="label">
+          <ToggleButton
+            appearance="subtle"
+            size="small"
+            icon={<PnxCursor />}
+            checked={pointing}
+            aria-label="Point and change"
+            onClick={() => {
+              setTweaks(null);
+              setTimeline(false);
+              setTarget(null);
+              setPointing((p) => !p);
+            }}
+          />
         </Tooltip>
       )}
       {isPage && looking && (
@@ -944,7 +1082,7 @@ export function ArtifactPanel({
           </MenuPopover>
         </Menu>
       )}
-      {isPage && showing === 'preview' && draft === null && (
+      {isPage && looking && (
         <Tooltip content="Refresh the page" relationship="label">
           <Button appearance="subtle" size="small" icon={<PnxRefresh />} onClick={() => setRestarts((n) => n + 1)} aria-label="Refresh the page" />
         </Tooltip>
@@ -991,7 +1129,16 @@ export function ArtifactPanel({
       style={full ? { width: '100%', maxWidth: '100%' } : resizable ? { width: pane.width, maxWidth: '60%' } : { width: '100%' }}
       onKeyDown={(e) => {
         if (e.key !== 'Escape' || e.defaultPrevented || (e.target as HTMLElement).closest('[role="dialog"],[role="menu"]')) return;
-        // Escape steps out one level: the selection bar, full screen, the panel.
+        // Escape steps out one level: choosing, comparing, the selection bar, full screen, the panel.
+        if (comparing) {
+          setComparing(false);
+          return;
+        }
+        if (pointing && !work) {
+          setPointing(false);
+          setTarget(null);
+          return;
+        }
         if (sel) {
           setSel(null);
           setEditing(false);
@@ -1275,28 +1422,20 @@ export function ArtifactPanel({
         </MessageBar>
       )}
 
-      {loaded && runtime.length > 0 && showing === 'preview' && (
+      {loaded && runtime.length > 0 && looking && (
         <MessageBar intent="error" layout="multiline" role="alert">
           <MessageBarBody>
-            <MessageBarTitle>This page hit an error</MessageBarTitle>
+            <MessageBarTitle>{runtime[0]!.startsWith('The page opened') ? 'This page is blank' : 'This page hit an error'}</MessageBarTitle>
+            {fixIn !== null ? `Primnox will fix it in ${fixIn} ${fixIn === 1 ? 'second' : 'seconds'}. ` : ''}
             {runtime[0]}
             {runtime.length > 1 ? ` (and ${runtime.length - 1} more)` : ''}
           </MessageBarBody>
-          {onAsk && (
+          {onAsk && !working && (
             <MessageBarActions>
-              <Button
-                size="small"
-                icon={<PnxWrench />}
-                onClick={() =>
-                  ask(
-                    `The artifact "${loaded.title}" (version ${shown}) shows ${runtime.length === 1 ? 'this error' : 'these errors'} when it runs:\n\n` +
-                      runtime.map((m) => `- ${m}`).join('\n') +
-                      '\n\nPlease fix it.',
-                  )
-                }
-              >
-                Try fixing
+              <Button size="small" icon={<PnxWrench />} onClick={() => { setFixIn(null); ask(fixMessage(loaded.title, shown, runtime)); }}>
+                {fixIn !== null ? 'Fix it now' : 'Try fixing'}
               </Button>
+              {fixIn !== null && <Button size="small" onClick={() => setFixIn(null)}>Don’t fix</Button>}
             </MessageBarActions>
           )}
         </MessageBar>
@@ -1311,7 +1450,7 @@ export function ArtifactPanel({
       ) : (
         <div
           className={styles.body}
-          key={`${loaded.id}-${shown}-${showing}`}
+          key={`${loaded.id}-${shown}-${showing}-${comparing}`}
           ref={bodyRef}
           onMouseUp={readSelection}
           onKeyUp={(e) => e.shiftKey && readSelection()}
@@ -1323,6 +1462,8 @@ export function ArtifactPanel({
                 {editorPane}
                 {sideBySide && <div className={styles.livePane} aria-label="How it looks" role="group">{picture(shownDraft)}</div>}
               </div>
+            ) : comparing && compares ? (
+              <ArtifactCompare id={id} kind={loaded.kind} title={loaded.title} versions={loaded.versions} shown={shown} storage={() => storedData.current} busy={busy} onKeep={(v) => void keep(v)} onClose={() => setComparing(false)} />
             ) : showing === 'changes' ? (
               !diff ? (
                 <div className={styles.status}>
@@ -1368,41 +1509,6 @@ export function ArtifactPanel({
             )}
           </div>
 
-          {target && loaded && (
-            <form
-              className={styles.pointBar}
-              role="group"
-              aria-label="Ask about the chosen part of the page"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!targetAsk.trim()) return;
-                const t = target;
-                setTarget(null);
-                onAsk?.(
-                  `In the artifact "${loaded.title}", change this ${t.tag} element` +
-                    (t.text ? ` (it reads "${t.text}")` : '') +
-                    `: ${targetAsk.trim()}\n\nWhere it is: ${t.path}\nIts HTML: \`${t.outer}\``,
-                );
-              }}
-            >
-              <Caption1 className={styles.pointWhat}>
-                {targetLabel(target)}
-              </Caption1>
-              <Input
-                autoFocus
-                size="small"
-                appearance="underline"
-                className={styles.selInput}
-                placeholder="What should change here?"
-                value={targetAsk}
-                onChange={(_, d) => setTargetAsk(d.value)}
-                aria-label="What should change in the chosen part"
-              />
-              <Button size="small" appearance="primary" type="submit" icon={<PnxSend />} disabled={!targetAsk.trim()} aria-label="Send change" />
-              <Button size="small" appearance="subtle" icon={<PnxDismiss />} onClick={() => setTarget(null)} aria-label="Cancel" />
-            </form>
-          )}
-
           {sel && (
             <div ref={barRef} className={styles.selBar} style={{ left: sel.x, top: sel.y }} role="toolbar" aria-label="Selected text">
               {editing ? (
@@ -1447,6 +1553,21 @@ export function ArtifactPanel({
         </div>
       )}
 
+      {loaded && looking && isPage && (pointing || target || work) && (
+        <ArtifactPoint
+          target={target}
+          can={can}
+          changes={work?.undo.length ?? 0}
+          busy={busy}
+          onChange={changePart}
+          onUp={() => frameHandle.current?.up()}
+          onUndo={undoPart}
+          onSave={() => void saveParts()}
+          onDiscard={dropParts}
+          onClose={() => { dropParts(); setPointing(false); setTarget(null); }}
+          onAsk={onAsk ? (what) => void askPart(what) : undefined}
+        />
+      )}
       {loaded && timeline && draft === null && loaded.versions.length > 1 && (
         <ArtifactTimeline id={id} kind={loaded.kind} title={loaded.title} versions={loaded.versions} shown={viewing ?? latest} onPick={go} onClose={() => setTimeline(false)} />
       )}

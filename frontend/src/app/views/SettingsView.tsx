@@ -25,6 +25,7 @@ import { NotificationsSection } from '../settings/NotificationsSection';
 import { InstallSection } from '../../web/InstallSection';
 import { CommandsSection } from '../settings/CommandsSection';
 import { InstructionsSection } from '../settings/InstructionsSection';
+import { PagesSection } from '../settings/PagesSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
 import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
 import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxCheckCircleFilled, PnxChevronDown, PnxChevronRight, PnxDesktop, PnxDismissCircleFilled, PnxMoon, PnxSun, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
@@ -514,6 +515,7 @@ export function SettingsView({
               <br />
               <InstructionsSection />
               <CommandsSection />
+              <PagesSection />
               <NotificationsSection />
               <WellbeingSection />
               {/* The service, its model and its database are this computer's: on the

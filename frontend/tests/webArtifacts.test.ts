@@ -156,6 +156,34 @@ describe('an artifact in a reply', () => {
     expect((await call(b, 'GET', `/artifacts/${id}`)).status).toBe(404);
   });
 
+  it('a small change sends only the change; one that does not fit is asked for again, whole, once', async () => {
+    const { b, m, cid } = await chat(['<artifact title="Page" kind="html">\n<h1>Hi</h1>\n<button>Go</button>\n</artifact>']);
+    const id = (await ask(b, cid, 'page')).artifacts[0].id;
+    const now = async () => ((await call(b, 'GET', `/artifacts/${id}`)).json as any);
+    const says = (...replies: string[]) => {
+      let i = 0;
+      m.stream = async function* () {
+        yield { type: 'token', text: replies[i++] ?? 'extra' } as StreamEvent;
+        yield { type: 'done', finishReason: 'stop' } as StreamEvent;
+      } as never;
+      return () => i;
+    };
+    const edit = (from: string, to: string) => `Done.\n<artifact id="${id}" summary="green">\n<edit>\n<old>${from}</old>\n<new>${to}</new>\n</edit>\n</artifact>`;
+    let calls = says(edit('<button>Go</button>', '<button class="g">Go</button>'));
+    expect((await ask(b, cid, 'green')).artifacts[0]).toMatchObject({ id, version: 2 });
+    expect(await now()).toMatchObject({ content: '<h1>Hi</h1>\n<button class="g">Go</button>', summary: 'green' });
+    expect(calls()).toBe(1);
+    calls = says(edit('<button>Gone</button>', 'x'), `<artifact id="${id}" summary="whole">\n<h1>New</h1>\n</artifact>`);
+    await ask(b, cid, 'again');
+    expect(calls()).toBe(2);
+    expect(await now()).toMatchObject({ version: 3, content: '<h1>New</h1>' });
+    calls = says(edit('nope', 'x'), edit('nope', 'y'), 'never');
+    const t = await ask(b, cid, 'and again');
+    expect(calls()).toBe(2);
+    expect(t.assistant_message.text).toContain('didn\u2019t fit');
+    expect((await now()).version).toBe(3);
+  });
+
   it('deleting the chat deletes its artifacts', async () => {
     const { b, cid } = await chat(['<artifact title="A" kind="markdown">a</artifact>']);
     const id = (await ask(b, cid, 'a')).artifacts[0].id;

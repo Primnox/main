@@ -54,6 +54,7 @@ import { SmoothTextarea } from '../SmoothTextarea';
 import { ComposerActions } from '../ComposerActions';
 import { ChatDrop, WaitingDrop } from '../ChatDrop';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
+import { fixesPages, worthFixing } from '../../lib/autoFix';
 import { newFilesToOpen } from '../../lib/autoOpenFiles';
 import { SaveAsArtifactContext } from '../saveAsArtifact';
 import { MarkdownMessage } from '../MarkdownMessage';
@@ -2477,6 +2478,7 @@ export function ChatView({
             onAsk={state.connected ? askFromArtifact : undefined}
             working={!!runningTurn}
             resizable={!contextOverlay}
+            autoFix={!draft.trim() && state.connected && fixesPages() && worthFixing(state.turns[state.turns.length - 1], artifactId, artifactLatest(artifactId) ?? 0) && sawRunning.current.has(state.turns[state.turns.length - 1]?.id ?? '')}
           />
         </div>
       )}
