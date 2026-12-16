@@ -19,6 +19,8 @@
   explained above the button, not at the bottom of the page.
 - **Settings:** every group in Account, Privacy and Advanced sits on the same kind of card.
 - **Calendar:** a day with nothing on it offers to add an event.
+- **The first reply on a new Windows install** no longer waits for the code sandbox to be set up. It could
+  sit at "Gathering context" for over a minute.
 - **With the sidebar folded,** Rename, Delete and Archived chats stay open. They used to vanish with the
   sidebar before you could use them.
 - **The end of a chat stays in view** when a long message or files make the message box taller.

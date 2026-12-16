@@ -20,6 +20,7 @@ the answer only changes when the environment does.
 from __future__ import annotations
 
 import json
+import threading
 import time
 from pathlib import Path
 
@@ -154,13 +155,56 @@ def available_names() -> list[str]:
     return [label for mod, label in PROBES.items() if detect().get(mod)]
 
 
+# How long a turn waits for a first probe once the sandbox itself is ready.
+PROBE_WAIT_S = 3.0
+_probe: threading.Thread | None = None
+_probe_lock = threading.Lock()
+
+
+def _probe_in_background() -> threading.Thread:
+    """Start the probe, or join the one already running."""
+    global _probe
+    with _probe_lock:
+        if _probe is None or not _probe.is_alive():
+            _probe = threading.Thread(target=_quiet_detect, name="primnox2-capabilities",
+                                      daemon=True)
+            _probe.start()
+        return _probe
+
+
+def _quiet_detect() -> None:
+    try:
+        detect()
+    except Exception:
+        pass        # the hint is simply missing, as describe() allows
+
+
+def _answered() -> bool:
+    """Whether detect() would answer from memory. The disk is read through the
+    probe, which is quick when the answer is there."""
+    return _memo is not None
+
+
 def describe() -> str:
-    """One line for the system prompt, or empty if nothing could be probed.
+    """One line for the system prompt, or empty if nothing is known yet.
 
     Empty rather than a guess: telling a model a library exists when it does
     not produces a confident failure halfway through a workflow, which is worse
     than it choosing a different approach up front.
+
+    A reply never waits for the sandbox to be set up. On a new install that is
+    an icacls walk over the whole Python folder, and the first message anyone
+    sent sat at "Gathering context" until it ended: over a minute, measured
+    2026-12-16. The next reply has the line.
     """
+    if not _answered():
+        from . import supervisor
+        probe = _probe_in_background()
+        ready = supervisor.cached_backend() is not supervisor.UNKNOWN_BACKEND
+        # Not ready: only long enough for an answer already on disk.
+        probe.join(PROBE_WAIT_S if ready else 0.25)
+        if not _answered():
+            return ""
     names = available_names()
     if not names:
         return ""
