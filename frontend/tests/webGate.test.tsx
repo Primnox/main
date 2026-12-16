@@ -169,7 +169,8 @@ describe('Forgot your password?', () => {
     await user.type(await screen.findByLabelText('Email'), 'someone@example.test');
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await user.click(await screen.findByRole('button', { name: 'Forgot your password?' }, { timeout: 3000 }));
-    expect(await screen.findByText(/If there\u2019s a Primnox account for someone@example.test/)).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Check your email.' }, { timeout: 3000 })).toBeTruthy();
+    expect(document.querySelector('.cine-lead')?.textContent).toMatch(/^If there\u2019s a Primnox account for someone@example\.test,/);
     expect(mock.resets).toEqual(['someone@example.test']);
   }, 15_000);
 

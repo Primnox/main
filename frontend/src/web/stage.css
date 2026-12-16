@@ -96,12 +96,13 @@ html:has(.cine), body:has(.cine) { overflow: hidden; }
 }
 .cine-face { flex: none; width: min(460px, 92vw); height: clamp(150px, 31vh, 270px); margin-bottom: -6px; display: grid; place-items: center; }
 .cine-mark { color: var(--ink); }
-.cine-scene { flex: none; width: 100%; min-height: 336px; }
+.cine-scene { flex: none; width: 100%; min-height: 384px; }
 .cine-card { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; }
-.cine-lead { margin: 12px 0 0; font-family: var(--ui); font-size: 16px; line-height: 1.45; color: var(--ink-dim); text-wrap: balance; opacity: 0; animation: cine-fade 0.7s ease 0.35s forwards; }
+.cine-lead { max-width: 46ch; margin: 12px 0 0; font-family: var(--ui); font-size: 16px; line-height: 1.45; color: var(--ink-dim); text-wrap: balance; opacity: 0; animation: cine-fade 0.7s ease 0.35s forwards; }
 .cine-lead b { font-weight: 600; color: var(--ink-soft); overflow-wrap: anywhere; }
 
 /* The way on, under what you type; the other ways, quieter, under that. */
+.cine-lead + .cine-acts { margin-top: 28px; }
 .cine-acts { display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; animation: cine-fade 0.6s ease 0.5s forwards; }
 .cine-acts .quiet { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; }
 .cine button { min-height: 44px; padding: 0 8px; border: 0; border-radius: 999px; background: none; color: var(--ink-dim); font-family: var(--ui); font-size: 14px; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease, scale 0.2s ease; }
@@ -165,11 +166,12 @@ html:has(.cine), body:has(.cine) { overflow: hidden; }
 @keyframes cine-fade { to { opacity: 1; } }
 
 /* Show password, and Caps Lock, right where the typing is. */
-.cine-peek { display: flex; justify-content: space-between; align-items: center; width: min(420px, 100%); min-height: 40px; margin: 0 auto; font-family: var(--ui); font-size: 14px; color: #e9c9a0; }
+.cine-peek { display: flex; justify-content: space-between; align-items: center; width: min(420px, 100%); min-height: 40px; margin: 0 auto; font-family: var(--ui); font-size: 14px; color: var(--ink-dim); }
+.cine-peek .warn { color: #e9c9a0; }
 .cine-peek button { margin-left: auto; min-height: 40px; }
 
 /* What happened, next to what it is about. Its room is kept, so nothing jumps. */
-.cine-says { min-height: 48px; display: grid; place-items: center; padding: 4px 0; }
+.cine-says { min-height: 58px; display: grid; place-items: center; padding: 10px 0 14px; box-sizing: border-box; }
 .cine-sub { margin: 0; max-width: 52ch; font-family: var(--ui); font-size: 15px; line-height: 1.4; color: var(--ink-soft); text-wrap: balance; animation: cine-fade-up 0.35s ease both; }
 .cine-sub.err { color: #e9b8b0; }
 @keyframes cine-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -187,7 +189,7 @@ html:has(.cine), body:has(.cine) { overflow: hidden; }
 
 @media (max-width: 600px) {
   .cine { --bar: calc(5vh + env(safe-area-inset-top, 0px)); }
-  .cine-scene { min-height: 320px; }
+  .cine-scene { min-height: 372px; }
   .cine button.go { width: 100%; max-width: 420px; }
   .cine-acts { width: 100%; }
 }

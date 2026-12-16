@@ -61,7 +61,7 @@ const clearRecoveryUrl = () => {
   if (typeof window !== 'undefined') window.history.replaceState(null, '', window.location.pathname);
 };
 const resetRedirect = () => `${window.location.origin}/?reset=1`;
-const EXPIRED_LINK = 'That link has expired or was already used. Ask for a new one on the next card.';
+const EXPIRED_LINK = 'That link has expired or was already used. Type your email, then press Forgot your password? for a new one.';
 
 const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -107,6 +107,7 @@ function Card({
   next,
   actions,
   delay,
+  alert = false,
 }: {
   title: ReactNode;
   plain: string;
@@ -119,13 +120,19 @@ function Card({
   /** The quieter ways to go. */
   actions?: ReactNode;
   delay?: number;
+  /** The plain sentence is what went wrong: read it out. */
+  alert?: boolean;
 }) {
   return (
     <div className="cine-card">
       <h1 className="cine-title" aria-label={plain} style={delay !== undefined ? ({ ['--delay' as string]: `${delay}s` } as React.CSSProperties) : undefined}>
         <span aria-hidden="true">{title}</span>
       </h1>
-      {lead && <p className="cine-lead">{lead}</p>}
+      {lead && (
+        <p className="cine-lead" role={alert ? 'alert' : undefined}>
+          {lead}
+        </p>
+      )}
       {children}
       {(children || sub) && (
         <div className="cine-says">
@@ -157,11 +164,14 @@ function Typed(props: {
   autoComplete: string;
   bad: boolean;
   busy: boolean;
+  /** A new password: say how far it has to go. */
+  atLeast?: number;
 }) {
   const ref = useRef<HTMLInputElement>(null);
   const [shown, setShown] = useState(false);
   const [caps, setCaps] = useState(false);
   const secret = props.type === 'password';
+  const toGo = (props.atLeast ?? 0) - props.value.length;
   useEffect(() => {
     // Once the title has started to show: focus would otherwise scroll mid-fade.
     // preventScroll: focusing scrolled the whole film up and cut off the top bar.
@@ -193,7 +203,9 @@ function Typed(props: {
       <div className="cine-rule" />
       {secret && (
         <div className="cine-peek">
-          <span role="status">{caps ? 'Caps Lock is on' : ''}</span>
+          <span role="status" className={caps ? 'warn' : ''}>
+            {caps ? 'Caps Lock is on' : props.atLeast ? (toGo > 0 ? (props.value ? `${toGo} more character${toGo === 1 ? '' : 's'}` : `At least ${props.atLeast} characters`) : 'Long enough') : ''}
+          </span>
           {props.value && (
             <button type="button" aria-pressed={shown} onClick={() => setShown(!shown)}>
               {shown ? 'Hide' : 'Show'} password
@@ -205,7 +217,8 @@ function Typed(props: {
   );
 }
 
-type Step = 'email' | 'secret';
+type Step = 'email' | 'secret' | 'sent';
+const MIN_SECRET = 8;
 
 function SignIn({ client, onDone, note }: { client: Session; onDone: (isNew: boolean) => void; note?: string }) {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
@@ -224,7 +237,8 @@ function SignIn({ client, onDone, note }: { client: Session; onDone: (isNew: boo
     setSub(null);
     try {
       await client.auth.requestPasswordReset(email.trim(), resetRedirect());
-      setSub({ kind: 'note', text: `If there\u2019s a Primnox account for ${email.trim()}, a link to choose a new password is on its way.` });
+      if (step === 'sent') setSub({ kind: 'note', text: 'Sent again.' });
+      else cutTo('sent');
     } catch (err) {
       const m = err instanceof Error ? err.message : '';
       setSub(
@@ -257,12 +271,13 @@ function SignIn({ client, onDone, note }: { client: Session; onDone: (isNew: boo
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
     if (busy || cut) return;
+    if (step === 'sent') return cutTo('secret');
     if (step === 'email') {
       if (!looksLikeEmail(email)) return nudge('That doesn’t look like an email address.');
       return cutTo('secret');
     }
     if (!password) return nudge('Type your password.');
-    if (mode === 'signup' && password.length < 8) return nudge('That’s a little short. Use at least 8 characters.');
+    if (mode === 'signup' && password.length < MIN_SECRET) return nudge('That’s a little short. Use at least 8 characters.');
     setBusy(true);
     setSub(null);
     try {
@@ -313,12 +328,47 @@ function SignIn({ client, onDone, note }: { client: Session; onDone: (isNew: boo
     ) : (
       <>
         {mode === 'signin' ? 'Password for ' : 'Pick a password for '}
-        <b>{email.trim()}</b>
-        {mode === 'signup' && '. At least 8 characters.'}
+        <b>{email.trim()}</b>.
       </>
     );
 
   if (cut) return null;
+  if (step === 'sent')
+    return (
+      <form onSubmit={submit} noValidate>
+        <Card
+          key="sent"
+          title={
+            <>
+              Check your <em>email</em>.
+            </>
+          }
+          plain="Check your email."
+          delay={0.15}
+          lead={
+            <>
+              If there’s a Primnox account for <b>{email.trim()}</b>, a link to choose a new password is on its way. It can take a minute, and it may be in spam.
+            </>
+          }
+          sub={sub}
+          next={
+            <button type="submit" className="go">
+              Back to sign in
+            </button>
+          }
+          actions={
+            <>
+              <button type="button" disabled={busy} onClick={() => void forgot()}>
+                {busy ? 'One moment' : 'Send it again'}
+              </button>
+              <button type="button" onClick={() => cutTo('email')}>
+                Use another email
+              </button>
+            </>
+          }
+        />
+      </form>
+    );
   return (
     <form onSubmit={submit} noValidate>
       <Card
@@ -391,6 +441,7 @@ function SignIn({ client, onDone, note }: { client: Session; onDone: (isNew: boo
             }}
             placeholder="password"
             autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+            atLeast={mode === 'signup' ? MIN_SECRET : undefined}
             bad={bad}
             busy={busy}
           />
@@ -418,7 +469,7 @@ function Reset({ client, onDone, onExpired, invite = false }: { client: Session;
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
     if (busy) return;
-    if (password.length < 8) return nudge('That’s a little short. Use at least 8 characters.');
+    if (password.length < MIN_SECRET) return nudge('That’s a little short. Use at least 8 characters.');
     setBusy(true);
     setSub(null);
     try {
@@ -458,7 +509,7 @@ function Reset({ client, onDone, onExpired, invite = false }: { client: Session;
         }
         plain={invite ? 'Choose a secret.' : 'Choose a new secret.'}
         sub={sub ?? (invite ? { kind: 'note', text: 'You were invited to Primnox. Pick a password for signing in next time.' } : null)}
-        lead="You’ll sign in with it from now on. At least 8 characters."
+        lead="You’ll sign in with it from now on."
         next={
           <button type="submit" className="go" disabled={busy}>
             {busy ? 'One moment' : 'Continue'}
@@ -471,7 +522,8 @@ function Reset({ client, onDone, onExpired, invite = false }: { client: Session;
           type="password"
           value={password}
           onChange={setPassword}
-          placeholder=""
+          placeholder="new password"
+          atLeast={MIN_SECRET}
           autoComplete="new-password"
           bad={bad}
           busy={busy}
@@ -723,7 +775,8 @@ export function WebGate({
             </>
           }
           plain="Not yet."
-          sub={{ kind: 'err', text: loadError }}
+          lead={loadError}
+          alert
           next={<button type="submit" className="go">Try again</button>}
         />
       </form>
