@@ -139,7 +139,8 @@ describe('Settings › Account', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     // The dialog animates in; under a full-suite run the default 1 s wait is tight.
-    const dialog = await screen.findByRole('dialog', undefined, { timeout: 5000 });
+    // hidden: jsdom has no layout, so Fluent can leave an open dialog aria-hidden there (see bulkDelete.test.tsx).
+    const dialog = await screen.findByRole('dialog', { hidden: true }, { timeout: 5000 });
     expect(await within(dialog).findByText(/keys/i, undefined, { timeout: 5000 })).toBeInTheDocument();
   }, 20000);
 });
