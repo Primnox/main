@@ -483,7 +483,7 @@ export function SettingsView({
 
       <div ref={bodyRef} className={styles.body}>
         {/* Each tab arrives with the screen lift, keyed so a switch replays it. */}
-        <div key={tab} className={mergeClasses(pageIn, styles.inner, narrow && styles.innerNarrow)}>
+        <div key={tab} className={mergeClasses(pageIn, 'pnx-settings', styles.inner, narrow && styles.innerNarrow)}>
           {(GROUPS[FOLDED[tab] ?? tab]?.length ?? 0) > 1 && (
             <TabList size="small" selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as SettingsTab)} className={styles.subTabs}>
               {GROUPS[FOLDED[tab] ?? tab]!.map((t) => (
@@ -503,6 +503,8 @@ export function SettingsView({
               <br />
               <InstructionsSection />
               <CommandsSection />
+              <NotificationsSection />
+              <WellbeingSection />
               {/* The service, its model and its database are this computer's: on the
                   web the address was a made-up one and "Answering with" was blank. */}
               {!IS_WEB && (
@@ -566,8 +568,6 @@ export function SettingsView({
               <br />
               </>
               )}
-              <NotificationsSection />
-              <WellbeingSection />
             </>
           )}
 

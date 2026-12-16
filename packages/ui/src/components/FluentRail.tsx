@@ -90,8 +90,12 @@ const useStyles = makeStyles({
       marginLeft: 'auto',
       marginRight: 'auto',
       justifyContent: 'center',
+      // The open place's icon sat against the top of its box.
+      alignItems: 'center',
     },
     '& .fui-Button__icon, & .fui-NavItem__icon': { margin: 0 },
+    // Over the whole box: the item's own grid keeps a place for a label that isn't there.
+    '& .fui-NavItem__icon': { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' },
     '& .fui-Button__icon svg, & .fui-NavItem__icon svg': { width: '20px', height: '20px' },
     '& .fui-Button': { color: tokens.colorNeutralForeground2 },
     // One 4px gap between every control, as between New chat and Search.

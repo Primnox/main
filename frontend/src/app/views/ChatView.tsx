@@ -1405,6 +1405,7 @@ export function ChatView({
         data-dropping={dropping || undefined}
         data-working={runningTurn && !isHome ? '' : undefined}
       >
+        <span className="pnx-orbit" aria-hidden="true"><i /><b /></span>
         {paletteOpen && (
           <CommandPalette
             id={paletteId}

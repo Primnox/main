@@ -335,6 +335,7 @@
    dirty and the drop nearly black. These three take the palette's own colour. */
 [data-pnx-mode='light'] .pnx-aurora::before,
 [data-pnx-mode='light'] .pnx-aurora::after { opacity: 0.34; background: color-mix(in srgb, var(--pnx-mark, #8e95e1) 62%, #fff); }
+[data-pnx-mode='light'] .pnx-orbit,
 [data-pnx-mode='light'] .pnx-pdrop-wrap {
   --pnx-main: var(--pnx-mark, #8e95e1);
   --pnx-light: color-mix(in srgb, var(--pnx-mark, #8e95e1) 50%, #fff);
@@ -415,3 +416,7 @@
   .fui-FluentProvider .pnx-composer button { min-height: 40px; }
   .fui-FluentProvider .fui-SearchBox__dismiss { min-width: 40px; min-height: 40px; }
 }
+
+/* Settings: a provider, an integration and a switch are all the same kind of card. */
+.pnx-settings .fui-Card { border-radius: 16px; padding: 14px 18px; }
+.pnx-settings .fui-Card::after { border-radius: 16px; }

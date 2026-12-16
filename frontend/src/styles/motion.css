@@ -265,12 +265,9 @@
 }
 .pnx-mark-nod .pnx-mark-flag { animation: pnx-mark-swing 760ms var(--pnx-ease-out) 120ms; }
 .pnx-mark-nod .pnx-mark-stem { animation: pnx-mark-dip 600ms var(--pnx-ease-spring); }
-.pnx-mark-nod { animation: pnx-mark-glow 1400ms var(--pnx-ease-out); }
+/* No glow with it: a blurred shadow held the graphics card for 160 ms the first time. */
 @keyframes pnx-mark-dip {
   40% { transform: scaleY(0.9); }
-}
-@keyframes pnx-mark-glow {
-  30% { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--pnx-main, #8e95e1) 85%, transparent)); }
 }
 .pnx-mark-intro .pnx-mark-stem { animation: pnx-mark-draw 620ms var(--pnx-ease-out) both; }
 .pnx-mark-intro .pnx-mark-flag { animation: pnx-mark-open 900ms var(--pnx-ease-spring) 380ms both; }
@@ -434,25 +431,46 @@ html[data-pnx-glide='screen']::view-transition-new(pnx-main) { animation: pnx-pa
 
 /* ── The message box while a reply is being written ─────────────────────────
    A drop of light runs round its edge until the reply is done. */
-@property --pnx-orbit { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-.pnx-composer[data-working]::before {
-  content: '';
+/* The light is a still picture that turns, with the box's own surface laid over its middle,
+   which leaves the ring. Animating the gradient's angle redrew it on the page's thread
+   every frame.
+
+   The first conic gradient a page draws holds the graphics card for about 250 ms, which
+   landed just as the first message was sent (measured 2026-12-16). So a speck of it is
+   drawn under the middle from the start, where it can't be seen, and is ready by then. */
+.pnx-composer { isolation: isolate; }
+.pnx-orbit {
   position: absolute;
   inset: -1px;
-  padding: 1.5px;
+  z-index: -1;
   border-radius: inherit;
+  overflow: hidden;
   pointer-events: none;
-  background: conic-gradient(from var(--pnx-orbit), transparent 0 52%, var(--pnx-deep, #676ca3) 68%, var(--pnx-main, #8e95e1) 84%, var(--pnx-light, #c2c4ef) 92%, transparent 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: pnx-orbit 3.2s linear infinite, pnx-appear 400ms ease-out;
 }
-@keyframes pnx-orbit { to { --pnx-orbit: 360deg; } }
+.pnx-orbit > i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(transparent 0 52%, var(--pnx-deep, #676ca3) 68%, var(--pnx-main, #8e95e1) 84%, var(--pnx-light, #c2c4ef) 92%, transparent 100%);
+}
+.pnx-orbit > b {
+  position: absolute;
+  inset: 1.5px;
+  border-radius: 22.5px;
+  background-color: var(--colorNeutralBackground1);
+  background-image: var(--pnx-glass);
+}
+.pnx-composer[data-working] { border-color: transparent !important; }
+.pnx-composer[data-dropping] > .pnx-orbit { display: none; }
+.pnx-composer[data-working] > .pnx-orbit > i { width: 110%; animation: pnx-orbit 3.2s linear infinite, pnx-appear 400ms ease-out; }
+@keyframes pnx-orbit { to { rotate: 360deg; } }
 
 @media (prefers-reduced-motion: reduce) {
   .pnx-word,
-  .pnx-composer[data-working]::before,
+  .pnx-orbit > i,
   .fui-MenuPopover,
   .fui-PopoverSurface,
   .fui-Listbox { animation: none !important; }
