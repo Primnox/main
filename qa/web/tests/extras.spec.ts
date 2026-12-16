@@ -142,3 +142,46 @@ test('EX-008 your instructions for every chat reach the model', async ({ app }) 
   await app.send('say hi there');
   expect((await sent).postData()).toContain('Always answer in verse.');
 });
+
+test('EX-009 a chat you left shows it is replying, then that it has a new reply', async ({ app }) => {
+  const p = app.page;
+  await app.ask('first chat');
+  await app.newChat();
+  await app.send('slow one [[slow:40,90]]');
+  await expect(app.stop).toBeVisible();
+  await app.openChat('first chat');
+  await expect(p.getByRole('img', { name: 'Replying' })).toBeVisible();
+  await shot(p, 'replying');
+  await expect(p.getByRole('img', { name: 'New reply' })).toBeVisible({ timeout: 20_000 });
+  await app.openChat(/slow one/);
+  await expect(p.getByRole('img', { name: 'New reply' })).toHaveCount(0);
+});
+
+test('EX-010 searching for words said in a chat lands on them', async ({ app }) => {
+  const p = app.page;
+  await app.ask(`long answer ${bot(Array.from({ length: 40 }, (_, i) => (i === 3 ? 'The purple heron nests here.' : `Paragraph ${i}`)).join('\n\n'))}`);
+  await app.newChat();
+  await app.ask('something else');
+  await p.keyboard.press('Control+k');
+  await p.getByRole('searchbox', { name: /^Search chats/ }).fill('purple heron');
+  await p.getByRole('option', { name: /long answer/ }).click();
+  await expect(p.getByRole('textbox', { name: 'Find in this conversation' })).toHaveValue('purple heron');
+  await expect(p.getByText('The purple heron nests here.')).toBeInViewport();
+  await p.waitForTimeout(600);
+  await shot(p, 'search-land');
+});
+
+test('EX-011 a reply saved to the Library is there under its own title', async ({ app }) => {
+  const p = app.page;
+  await app.ask(`save this ${bot('## Packing list\n\n- socks\n- hat')}`);
+  await p.getByRole('button', { name: 'Copy or save' }).click();
+  await p.getByRole('menuitem', { name: 'Save to Library' }).click();
+  await expect(p.getByRole('button', { name: 'Close artifact' })).toBeVisible();
+  await app.saved();
+  await p.reload();
+  await app.ready();
+  await p.getByRole('button', { name: 'Library', exact: true }).first().click();
+  await p.getByRole('tab', { name: 'Artifacts' }).click();
+  await expect(p.getByText('Packing list').first()).toBeVisible();
+  await shot(p, 'saved');
+});

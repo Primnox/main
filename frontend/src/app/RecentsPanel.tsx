@@ -26,6 +26,7 @@ import {
 } from '@fluentui/react-components';
 import { PnxArchive, PnxArchive20, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxFolderAdd20, PnxList, PnxMore, PnxPin, PnxPinFilled, PnxPinOff, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
 import { useWaitingChats } from './data/waitingChats';
+import { useReplyMarks } from './data/replyMarks';
 import { api } from '../lib/crs';
 import { prefersReducedMotion } from '../lib/motionPrefs';
 import { IS_WEB } from '../lib/platform';
@@ -150,6 +151,7 @@ const useStyles = makeStyles({
     whiteSpace: 'nowrap',
     padding: `${tokens.spacingVerticalXXS} 0`,
   },
+  replyCell: { flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '18px' },
   convoCell: { display: 'flex', flex: 'none', alignItems: 'center' },
   // The chat's title is quoted in the dialog; an unbroken one ran out of it.
   dialogText: { overflowWrap: 'anywhere' },
@@ -558,6 +560,7 @@ function ConvoList({
   // has one menu per row however it was asked for.
   const [menuAt, setMenuAt] = useState<{ id: string; x: number; y: number } | null>(null);
   const waiting = useWaitingChats();
+  const replies = useReplyMarks();
   return (
     <List navigationMode="composite">
       {rows.map((c) => (
@@ -587,6 +590,18 @@ function ConvoList({
               were in another chat. Said in words, not only a dot. */}
           {waiting.has(c.id) && c.id !== activeConversationId && (
             <span role="gridcell" className={styles.needsYou}>Needs you</span>
+          )}
+          {/* Writing in a chat you left, or done there and not looked at yet. */}
+          {replies.has(c.id) && c.id !== activeConversationId && !waiting.has(c.id) && (
+            <span role="gridcell" className={styles.replyCell}>
+              <span
+                role="img"
+                aria-label={replies.get(c.id) === 'writing' ? 'Replying' : 'New reply'}
+                title={replies.get(c.id) === 'writing' ? 'Replying' : 'New reply'}
+                className="pnx-reply-mark"
+                data-mark={replies.get(c.id)}
+              />
+            </span>
           )}
           <span role="gridcell" className={styles.convoCell}>
             {actions.selected ? (

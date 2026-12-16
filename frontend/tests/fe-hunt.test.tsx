@@ -286,7 +286,7 @@ describe('search', () => {
     const snippet = await screen.findByText((_, el) => el?.tagName === 'SPAN' && el.textContent === 'Start at Fushimi Inari');
     expect(snippet.querySelector('mark')?.textContent).toBe('Fushimi');
     await userEvent.keyboard('{ArrowDown}{ArrowUp}{Enter}');
-    expect(open).toHaveBeenCalledWith('kyoto');
+    expect(open).toHaveBeenCalledWith('kyoto', 'fushimi');
   });
 });
 

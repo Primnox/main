@@ -113,6 +113,7 @@ import { UpdateButton } from './updates/UpdateButton';
 import { UsageButton } from './UsagePanel';
 import { UpdateProvider } from './updates/UpdateContext';
 import { useAccount } from './account/context';
+import { findWhenShown } from './findInTranscript';
 import { UndoBar } from './undo';
 import { useSwipeDrawer } from '../lib/useSwipeDrawer';
 import { ShortcutsDialog } from './ShortcutsDialog';
@@ -864,7 +865,12 @@ function Shell() {
         conversations={conversations}
         recent={byRecency(conversations.filter((c) => !c.incognito)).slice(0, 5)}
         folders={folders}
-        onOpenConversation={goToConversation}
+        onOpenConversation={(id, words) => {
+          if (id !== state.id || activeView !== 'chats' || settingsOpen) {
+            navigate('chats');
+            openConversation(id).then(() => words && findWhenShown(words), () => undefined);
+          } else if (words) findWhenShown(words);
+        }}
         onOpenDocument={(id) => {
           setDocumentId(id);
           navigate('notes');

@@ -6,7 +6,7 @@ import { useTranscriptJumps } from '../transcriptJump';
 import { FindBar, openFind } from '../findInTranscript';
 import { useNotifyChat } from '../notifyChat';
 import { askToNotify } from '../code/SessionExtras';
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Body1,
   Button,
@@ -31,7 +31,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxArrowDown, PnxBranch, PnxCheck, PnxCollapse, PnxExpand, PnxLightbulb, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxDocumentSearch, PnxEdit, PnxQuote, PnxRecord, PnxRefresh, PnxSpeaker, PnxTextLines, PnxThumbDown, PnxThumbDownFilled, PnxThumbUp, PnxThumbUpFilled, PnxWarning } from '@primnox/ui';
+import { PnxArrowDown, PnxBookmark, PnxBranch, PnxCheck, PnxCollapse, PnxExpand, PnxLightbulb, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxDocumentSearch, PnxEdit, PnxQuote, PnxRecord, PnxRefresh, PnxSpeaker, PnxTextLines, PnxThumbDown, PnxThumbDownFilled, PnxThumbUp, PnxThumbUpFilled, PnxWarning } from '@primnox/ui';
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
 
@@ -43,6 +43,8 @@ import { pastedAsFile } from '../../lib/longPaste';
 import { readDismissed, rememberDismissed } from '../../lib/dismissedNotices';
 import { unsentFiles } from '../../lib/unsentFiles';
 import { retryVersions } from '../../lib/retryVersions';
+import { dayMarks } from '../../lib/dayMarks';
+import { replyTitle } from '../../lib/replyTitle';
 import { chatAsMarkdown } from '../../lib/exportChat';
 import { saveArtifact } from '../artifactMeta';
 import { CanvasBlock } from '../CanvasBlock';
@@ -337,6 +339,19 @@ const useStyles = makeStyles({
     border: '1px solid color-mix(in srgb, var(--pnx-main, #8e95e1) 35%, transparent)',
     whiteSpace: 'nowrap',
     pointerEvents: 'none',
+  },
+  /* One day's messages from the next's: a quiet word between two hairlines. */
+  day: {
+    flex: 'none',
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    width: '100%',
+    maxWidth: '680px',
+    margin: '0 auto',
+    color: tokens.colorNeutralForeground3,
+    '::before': { content: '""', flex: 1, height: '1px', backgroundColor: tokens.colorNeutralStroke2 },
+    '::after': { content: '""', flex: 1, height: '1px', backgroundColor: tokens.colorNeutralStroke2 },
   },
   jump: { position: 'absolute', left: 'calc(50% - 16px)', bottom: tokens.spacingVerticalM },
   composerError: { maxWidth: '680px', margin: `${tokens.spacingVerticalS} auto 0` },
@@ -1613,7 +1628,7 @@ export function ChatView({
         conversationTitle, 'markdown', null,
         chatAsMarkdown(conversationTitle, state.turns.filter((t) => !otherVersions.has(t.id))),
       )}
-      onFind={openFind}
+      onFind={() => openFind()}
       onPrint={() => printChat(
         conversationTitle || 'Chat',
         state.turns.filter((t) => !otherVersions.has(t.id)),
@@ -1623,6 +1638,7 @@ export function ChatView({
       onExpandRail={onExpandRail}
     />
   );
+  const days = useMemo(() => dayMarks(state.turns.filter((t) => !otherVersions.has(t.id))), [state.turns, otherVersions]);
   const mapItems = useMemo(
     () => state.turns.filter((t) => !otherVersions.has(t.id) && t.userText.trim()).map((t) => ({ id: t.id, text: t.userText })),
     [state.turns, otherVersions],
@@ -1668,7 +1684,9 @@ export function ChatView({
           <FinishAnnouncer turns={state.turns} scope={state.id ?? ''} />
           <WebSourcesContext.Provider value={sourceMap}>
           {state.turns.map((t, i) => otherVersions.has(t.id) ? null : (
-            <div key={t.id} data-turn={t.id} className={mergeClasses('pnx-turn', styles.turn)}>
+            <Fragment key={t.id}>
+            {days.has(t.id) && <div className={styles.day} data-find-skip><Caption1>{days.get(t.id)}</Caption1></div>}
+            <div data-turn={t.id} className={mergeClasses('pnx-turn', styles.turn)}>
               {editing?.id === t.id ? (
                 <div className={styles.editBox}>
                   <Textarea
@@ -2065,7 +2083,7 @@ export function ChatView({
                         </Tooltip>
                         <Menu positioning="below-start">
                           <MenuTrigger disableButtonEnhancement>
-                            <Tooltip content="More ways to copy" relationship="label">
+                            <Tooltip content="Copy or save" relationship="label">
                               <Button size="small" appearance="subtle" className={styles.copyMore} icon={<PnxChevronDown />} />
                             </Tooltip>
                           </MenuTrigger>
@@ -2077,6 +2095,21 @@ export function ChatView({
                               <MenuItem icon={<PnxTextLines />} onClick={() => copyReply(t.id, t.assistantText, true)}>
                                 Copy as plain text
                               </MenuItem>
+                              {!state.incognito && t.status === 'completed' && (
+                                <>
+                                  <MenuDivider />
+                                  <MenuItem
+                                    icon={<PnxBookmark />}
+                                    onClick={() =>
+                                      saveAsArtifact(replyTitle(t.assistantText, t.userText), 'markdown', t.assistantText).catch((e) =>
+                                        setComposerError(`That reply wasn’t saved. ${errorText(e, 'Try again.')}`),
+                                      )
+                                    }
+                                  >
+                                    Save to Library
+                                  </MenuItem>
+                                </>
+                              )}
                             </MenuList>
                           </MenuPopover>
                         </Menu>
@@ -2271,6 +2304,7 @@ export function ChatView({
                 </div>
               </div>
             </div>
+            </Fragment>
           ))}
           </WebSourcesContext.Provider>
         </div>

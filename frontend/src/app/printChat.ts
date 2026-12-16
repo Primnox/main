@@ -19,7 +19,7 @@ export function chatAsPage(title: string, turns: { id: string; userText: string 
     .join('');
   return docAsPage(title, `<h1>${escapeHtml(title)}</h1>${body}`).replace(
     '</style>',
-    `main{max-width:none;padding:0}
+    `main{max-width:none;padding:0;overflow-wrap:anywhere}th{text-align:left}td,th{overflow-wrap:break-word}
 section{margin:0 0 26px}
 .q{white-space:pre-wrap;font-weight:600;background:#f1f1fb;border-radius:12px;padding:10px 14px;break-after:avoid}
 pre{white-space:pre-wrap;break-inside:avoid}table{width:100%;break-inside:auto}tr{break-inside:avoid}h1,h2,h3{break-after:avoid}

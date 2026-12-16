@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CrsSocket, api, emptyState, friendlyError, reduce, turnsFromHistory, type Adjust, type ConversationState } from '../../lib/crs';
 
+import { noteReplyEvent, seenReply } from './replyMarks';
+
 /* Why the screen has no chat to show, when it is because something failed.
    `id` is the chat that would not open; null means a new chat could not be
    made. Every failure here used to be swallowed, which left "Loading your
@@ -74,6 +76,7 @@ export function useChat() {
     const { turns, head, incognito, gone, memory_off: memoryOff } = history;
     if (mine !== openSeq.current) return;          // a later open won
     setOpenError(null);
+    seenReply(id);
     setState((s) => ({
       ...s,
       id,
@@ -251,6 +254,7 @@ export function useChat() {
     const socket = new CrsSocket({
       onEvent: (e) => {
         // Named by the model after its reply (chat/titles.py): the rail shows it.
+        noteReplyEvent(e, stateRef.current.id);
         if (e.kind === 'conversation.titled') refreshList().catch(() => undefined);
         setState((s) => reduce(s, e));
       },

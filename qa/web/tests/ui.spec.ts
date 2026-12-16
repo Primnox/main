@@ -220,7 +220,7 @@ test('UI-003 menus stay on screen when opened from the edges', sev('S3'), async 
   await app.ask('edges');
   await app.page.setViewportSize({ width: 700, height: 480 });
   await app.page.waitForTimeout(500);
-  for (const open of [() => app.page.getByRole('button', { name: /^Model:/ }).click(), () => app.page.getByRole('button', { name: 'More ways to copy' }).last().click()]) {
+  for (const open of [() => app.page.getByRole('button', { name: /^Model:/ }).click(), () => app.page.getByRole('button', { name: 'Copy or save' }).last().click()]) {
     await open();
     const m = app.page.getByRole('menu').or(app.page.getByRole('listbox')).or(app.page.getByRole('dialog')).last();
     await expect(m).toBeVisible();

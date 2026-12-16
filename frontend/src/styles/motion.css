@@ -538,3 +538,11 @@ html[data-pnx-glide='screen']::view-transition-new(pnx-main) { animation: pnx-pa
   .pnx-undo { animation: none; }
   .pnx-pdrop-wrap { transition: none; }
 }
+
+/* A chat in the sidebar that is writing (a drop breathing), or has a reply you haven't
+   looked at (the drop, at rest). */
+.pnx-reply-mark { width: 8px; height: 8px; border-radius: 50%; background: var(--pnx-main, #8e95e1); }
+.pnx-reply-mark[data-mark='writing'] { animation: pnx-reply-mark 1.4s ease-in-out infinite; }
+.pnx-reply-mark[data-mark='new'] { animation: pnx-undo-in 260ms var(--pnx-ease-out); }
+@keyframes pnx-reply-mark { 0%, 100% { scale: 0.6; opacity: 0.5; } 50% { scale: 1; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pnx-reply-mark[data-mark] { animation: none; } }

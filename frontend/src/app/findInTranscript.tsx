@@ -151,8 +151,18 @@ const useStyles = makeStyles({
 });
 
 const OPEN_FIND = 'primnox:find';
-/** Open the find bar of the transcript on screen: a phone has no Ctrl+F. */
-export const openFind = () => window.dispatchEvent(new Event(OPEN_FIND));
+/** Open the find bar of the transcript on screen: a phone has no Ctrl+F. With `words`, it
+ *  looks for them straight away. False when no transcript was there to answer. */
+export const openFind = (words?: string) => !window.dispatchEvent(new CustomEvent(OPEN_FIND, { detail: words, cancelable: true }));
+
+/** Open it once the chat being opened has arrived (a search result's words). */
+export function findWhenShown(words: string, waitMs = 4000) {
+  const until = Date.now() + waitMs;
+  const go = () => {
+    if (!openFind(words) && Date.now() < until) window.setTimeout(go, 80);
+  };
+  window.setTimeout(go, 0);
+}
 
 /** The find bar for one transcript. Render it just before the scroller. */
 export function FindBar({ scroller }: { scroller: RefObject<HTMLElement> }) {
@@ -228,8 +238,11 @@ export function FindBar({ scroller }: { scroller: RefObject<HTMLElement> }) {
   }, [open, run, scroller]);
 
   useEffect(() => {
-    const openIt = () => {
+    const openIt = (e: Event) => {
       if (!scroller.current?.getClientRects().length) return;
+      e.preventDefault(); // taken
+      const words = (e as CustomEvent<string | undefined>).detail;
+      if (words) setQuery(words);
       setOpen(true);
       // After the menu that asked has closed and given focus back.
       window.setTimeout(() => input.current?.focus(), 60);

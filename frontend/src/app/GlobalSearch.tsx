@@ -199,6 +199,15 @@ export type PaletteCommand = { id: string; label: string; words?: string; run: (
 type Item = { key: string; icon: React.ReactNode; text: string; snippet?: string; meta?: string; run: () => void };
 type Group = { label: string; items: Item[] };
 
+/** What to look for inside a chat a search found: the words as typed if they are there
+ *  together, else the longest one that is. */
+export function wordsIn(snippet: string, query: string): string | undefined {
+  const hay = snippet.toLowerCase();
+  const q = query.trim();
+  if (hay.includes(q.toLowerCase())) return q;
+  return q.split(/\s+/).filter((w) => hay.includes(w.toLowerCase())).sort((a, b) => b.length - a.length)[0];
+}
+
 /* Ctrl+K — one box over everything Primnox holds.
  *
  * File and project names are matched here against lists read when the box
@@ -229,7 +238,8 @@ export function GlobalSearch({
   /** The newest chats, newest first: what an empty box offers. */
   recent?: { id: string; title: string }[];
   folders: { id: string; name: string }[];
-  onOpenConversation: (id: string) => void;
+  /** `words` are set when the match was inside the chat, to land on them there. */
+  onOpenConversation: (id: string, words?: string) => void;
   onOpenDocument: (id: string) => void;
   onNavigate: (view: 'projects' | 'memory') => void;
   /** A setting, by the tab it is on and its label (tracker 4.11). */
@@ -340,7 +350,7 @@ export function GlobalSearch({
             text: shownTitle(c.title),
             snippet: c.snippet || undefined,
             run: () => {
-              onOpenConversation(c.id);
+              onOpenConversation(c.id, c.snippet ? wordsIn(c.snippet, query) : undefined);
               close();
             },
           })),
