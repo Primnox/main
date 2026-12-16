@@ -198,7 +198,7 @@ const LANE_VS = `
     float isPeach = step(1.5, aLane) * step(aLane, 2.5);
     float ph = fract(aT * (2.0 + aLane) - uPulse * (1.0 + 0.18 * aLane) + aLane * 0.37);
     vPulse = (pow(ph, 22.0) * 1.7 + pow(ph, 4.0) * 0.32) * (1.0 - fr * 0.6 * step(0.5, hash(aP.x * 31.0 + floor(uTime * 14.0))));
-    float gv = max(step(aLane, uGrow * 4.0 + 0.5), smoothstep(0.2, 0.8, uExpand));
+    float gv = step(aLane, uGrow * 4.0 + 0.5);
     float vis = aLane < 0.5 ? 1.0 : mix(0.2, 1.0, uExpand);
     vA = depthFade(mv) * vis * gv * uBreath * gainAt(aP.x) * flick(aLane * 7.0 + floor(aP.x * 3.0));
     vPeach = isPeach; vLane = aLane;
@@ -362,7 +362,7 @@ const pose = (over = {}) => { for (const k in DEF) go(k, k in over ? over[k] : D
 const S = {
   mode: null, age: 0, yaw: 0.4, phi: 0.6, phiRate: 0.05, phiLock: null, pulse: 0, flow: 0, poke: 0,
   target: U.uTarget.value, cutU: 0, flipU: 0, ov: {}, ovT: {}, glints: [], flashes: [], debris: [], beads: [], knots: [], ends: [], cal: [], bg: [],
-  look: { x: 0, y: 0, tx: 0, ty: 0 }, pointer: null, searching: false, rate: 0.5, tmGoal: 0.3,
+  look: { x: 0, y: 0, tx: 0, ty: 0 }, pointer: null, searching: false, grown: 0.2, rate: 0.5, tmGoal: 0.3,
 };
 
 /* ── geometry helpers ── */
@@ -639,14 +639,15 @@ function step(dt) {
 }
 
 function draw(dt) {
-  const restW = 0.012 + 0.09 * Math.max(0, P.grow - 0.35) / 0.65;
+  const grow = mood === 'growing' ? P.grow : S.grown;
+  const restW = 0.012 + 0.09 * Math.max(0, grow - 0.35) / 0.65;
   U.uExpand.value = clamp(P.e, 0, 1);
   U.uW.value = restW + (0.39 - restW) * P.e;
   U.uScale.value = (0.42 + 0.58 * P.e) * P.size;
   U.uReveal.value = P.r; U.uSearch.value = P.search; U.uLock.value = P.lock; U.uTime.value = clock;
   U.uBreath.value = 0.9 + 0.1 * Math.sin(clock * (P.dim > 0.5 ? 0.6 : 1.3));
   U.uK.value = P.k; U.uKnot.value = P.knot; U.uGlitch.value = P.glitch; U.uGhost.value = P.ghost; U.uTopic.value = P.topic; U.uFray.value = P.fray;
-  U.uBraid.value = P.braid; U.uRipple.value = P.ripple; U.uHeat.value = P.heat; U.uGold.value = P.gold; U.uDim.value = P.dim; U.uGrow.value = P.grow;
+  U.uBraid.value = P.braid; U.uRipple.value = P.ripple; U.uHeat.value = P.heat; U.uGold.value = P.gold; U.uDim.value = P.dim; U.uGrow.value = mood === 'growing' ? P.grow : S.grown;
   U.uDraw.value = P.draw; U.uAlpha.value = P.alpha * (1 + 0.7 * S.poke); U.uCut.value = P.cut; U.uCutU.value = S.cutU; U.uFlip.value = P.flip;
   U.uFlipU.value = S.flipU; U.uFlipShow.value = P.flipShow; U.uFuture.value = P.future; U.uPhi.value = S.phi; U.uPulse.value = S.pulse; U.uFlow.value = S.flow;
 
@@ -697,6 +698,8 @@ return {
   time(d) { S.tmGoal = d; },
   /** Where the person's own chats sit on the loop, for the time machine. */
   where(w) { where = w; whereabouts(); },
+  /** How many of its strands it has, 0 to 1. */
+  grown(v) { S.grown = v; },
   marks(ds) { S.marks = ds.map((d, i) => ({ d, v: ((i * 0.618) % 1) * 1.3 - 0.65 })); },
   flash() { flashPlane(); sfx('lock'); },
   sound(on) { soundOn = on; if (on) { try { ac().resume(); } catch { /* no sound device */ } } },

@@ -116,6 +116,7 @@ import { useAccount } from './account/context';
 import { findWhenShown } from './findInTranscript';
 import { UndoBar } from './undo';
 import { useSwipeDrawer } from '../lib/useSwipeDrawer';
+import { face } from './face/engine';
 import { FaceStage } from './face/FaceStage';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { opensShortcuts } from './shortcuts';
@@ -312,6 +313,7 @@ function Shell() {
   const lastReply = useRef('');
   lastReply.current = [...chat.state.turns].reverse().find((t) => t.assistantText.trim())?.assistantText ?? '';
   const { conversations, folders, conversationsLoaded, listError, openError, state, openConversation, newChat } = chat;
+  useEffect(() => face.grown(conversations.length), [conversations.length]);
   /* While Primnox controls another window, this window is a compact panel on
      top of it (ControlPanel); the backend hands the foreground back to it after
      any action that had to take it. */

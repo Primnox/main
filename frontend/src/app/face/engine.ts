@@ -25,6 +25,7 @@ type Strip = {
   time(d: number): void;
   marks(ds: number[]): void;
   where(w: Where): void;
+  grown(v: number): void;
   flash(): void;
   sound(on: boolean): void;
   bySoftware(): boolean;
@@ -54,6 +55,7 @@ let canvas: HTMLCanvasElement | null = null;
 let at: Place | null = null;
 let seen = true;
 let raf = 0;
+let grown = 0.2;
 // The web version has no model of its own; the desktop says (PrivacyBadge).
 let where: Where = IS_WEB ? 'cloud' : null;
 let last = 0;
@@ -212,11 +214,11 @@ function settle() {
     inView?.observe(best.el);
     sized?.observe(best.el);
     fit();
-    strip.setMood(best.mood);
+    strip.setMood(moment ?? best.mood);
     still();
     if (from && !prefersReducedMotion()) fly(canvas, from);
   } else {
-    strip.setMood(best.mood);
+    strip.setMood(moment ?? best.mood);
     still();
   }
   run();
@@ -287,6 +289,7 @@ async function load() {
   }
   paint();
   strip.where(where);
+  strip.grown(grown);
   strip.sound(readFaceSound());
   say('ready');
   settle();
@@ -309,7 +312,7 @@ export function showFace(place: Place): { mood(m: Mood): void; leave(): void } {
     mood(m) {
       if (place.mood === m) return;
       place.mood = m;
-      if (at === place) {
+      if (at === place && !moment) {
         strip?.setMood(m);
         still();
       }
@@ -322,7 +325,31 @@ export function showFace(place: Place): { mood(m: Mood): void; leave(): void } {
   };
 }
 
+/* Something that happened, shown over whatever it was doing, and then it goes on. */
+let moment: Mood | null = null;
+let passing = 0;
+export function happened(m: Mood, ms = 2600) {
+  window.clearTimeout(passing);
+  moment = m;
+  strip?.setMood(m);
+  still();
+  passing = window.setTimeout(() => {
+    moment = null;
+    if (strip && at) strip.setMood(at.mood);
+    still();
+  }, ms);
+}
+
+/** How much the two of you have behind you, as strands: one on the first day, all of them
+ *  after about a hundred chats. */
+export const strandsFor = (chats: number) => Math.min(1, 0.2 + 0.8 * (Math.log10(1 + Math.max(0, chats)) / 2));
+
 export const face = {
+  grown(chats: number) {
+    grown = strandsFor(chats);
+    strip?.grown(grown);
+    still();
+  },
   look: (x: number, y: number) => strip?.look(x, y),
   poke: (strength?: number) => strip?.poke(strength),
   rate: (v: number) => strip?.rate(v),

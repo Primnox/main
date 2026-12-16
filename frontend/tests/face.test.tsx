@@ -3,7 +3,7 @@ import { act, render, renderHook } from '@testing-library/react';
 import { homeMood, paceOf, toolMood, turnMood } from '../src/app/face/faceMood';
 import { placeInTime, spanOf } from '../src/app/face/timeline';
 import { pokedTooMuch } from '../src/app/face/HomeFace';
-import { rgbOf } from '../src/app/face/engine';
+import { rgbOf, strandsFor } from '../src/app/face/engine';
 import { readFace, setFace, useFace } from '../src/app/face/facePref';
 import { addMoods, MOOD_INFO } from '../src/app/face/moods';
 import { Face } from '../src/app/face/Face';
@@ -96,4 +96,12 @@ it('leaves the drop where the strip can’t be drawn', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   const { findByText } = render(<Face mood="home" width={100} height={60} fallback={<p>the drop</p>} />);
   expect(await findByText('the drop', undefined, { timeout: 8000 })).toBeTruthy();
+});
+
+it('gains strands with your chats, from one on the first day to all of them', () => {
+  const at = [0, 1, 5, 20, 99, 5000].map(strandsFor);
+  expect(at[0]).toBeCloseTo(0.2);
+  expect([...at].sort((a, b) => a - b)).toEqual(at);
+  expect(at[4]).toBeCloseTo(1);
+  expect(at[5]).toBe(1);
 });

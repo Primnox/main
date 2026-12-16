@@ -10,6 +10,11 @@ export function pokedTooMuch(times: number[], now: number): boolean {
   return times.length >= 4;
 }
 
+/* Left alone this long on Home, it finds something to do. */
+export const BORED_MS = 75_000;
+/* Away this long, it wakes up when you come back. */
+export const AWAY_MS = 10 * 60_000;
+
 /* Once per opening of the app: after that it is simply there. */
 let born = false;
 
@@ -38,13 +43,30 @@ export function HomeFace({ root, incognito, narrow, fallback }: { root: RefObjec
       back = window.setTimeout(() => setMoment(null), ms);
     };
     const move = (e: PointerEvent) => {
+      here();
       if (e.pointerType === 'touch') return;
       const r = area.getBoundingClientRect();
       const b = el.getBoundingClientRect();
       face.look((e.clientX - (b.left + b.width / 2)) / r.width, (e.clientY - (b.top + b.height / 2)) / r.height);
     };
     const away = () => face.look(0, 0);
+    let alone = 0;
+    const here = () => {
+      window.clearTimeout(alone);
+      alone = window.setTimeout(() => setMoment('bored'), BORED_MS);
+      setMoment((m) => (m === 'bored' ? null : m));
+    };
+    let left = 0;
+    const seen = () => {
+      if (document.hidden) left = Date.now();
+      else {
+        if (left && Date.now() - left > AWAY_MS) for_('birth', 4200);
+        here();
+      }
+    };
+    here();
     const type = () => {
+      here();
       face.poke(0.25);
       for_('listening', 1600);
     };
@@ -57,10 +79,13 @@ export function HomeFace({ root, incognito, narrow, fallback }: { root: RefObjec
     };
     area.addEventListener('pointermove', move, { passive: true });
     area.addEventListener('pointerleave', away);
+    document.addEventListener('visibilitychange', seen);
     area.addEventListener('input', type);
     el.addEventListener('pointerdown', press);
     return () => {
       window.clearTimeout(back);
+      window.clearTimeout(alone);
+      document.removeEventListener('visibilitychange', seen);
       area.removeEventListener('pointermove', move);
       area.removeEventListener('pointerleave', away);
       area.removeEventListener('input', type);

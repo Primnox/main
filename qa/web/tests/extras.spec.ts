@@ -428,3 +428,22 @@ test('EX-020 with less motion asked for, the strip is a still picture @phone', a
   expect((await c.screenshot()).toString('base64')).toBe(one);
   await shot(p, `strip-still-${test.info().project.name}`);
 });
+
+test('EX-021 the strip on Home leans in while you type, minds being poked, and is dotted in incognito', async ({ app }) => {
+  const p = app.page;
+  const strip = p.locator('.pnx-strip');
+  await expect(strip).toHaveAttribute('data-mood', /home|night/, { timeout: 12_000 });
+  await app.composer.pressSequentially('hel');
+  await expect(strip).toHaveAttribute('data-mood', 'listening');
+  await expect(strip).toHaveAttribute('data-mood', /home|night/);
+  const at = (await strip.boundingBox())!;
+  for (let i = 0; i < 4; i++) await p.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+  await expect(strip).toHaveAttribute('data-mood', 'cheeky');
+  await app.composer.fill('[[slow:30,80]]');
+  await app.composer.press('Enter');
+  const small = p.locator('.pnx-strip').last();
+  await expect(small).toHaveAttribute('data-mood', 'writing');
+  await app.settled();
+  await expect(small).toHaveAttribute('data-mood', 'done');
+  await expect(small).toHaveAttribute('data-mood', 'idle');
+});

@@ -53,13 +53,13 @@ export function addMoods({ S, P, C, LANES, NOW, TAU, go, put, later, pose, flash
   const loop = (delay, fn) => later(delay, function again() { later(fn(), again); });
   const M = {};
 
-  M.home = { pose: { e: 0.62, r: 1.12, yaw: 0.14, grow: 0.8 }, turn: 0.16,
+  M.home = { pose: { e: 0.62, r: 1.12, yaw: 0.14 }, turn: 0.16,
     enter() { loop(3, () => { S.glints.push({ u: Math.random() * TAU, t: 0 }); go('e', 0.5 + Math.random() * 0.22, 3.2); return 3.4; }); } };
   M.rest = { pose: {} };
   M.idle = { pose: { e: 0.5, r: 1.12, yaw: 0.07, speed: 0.6 }, turn: 0.08 };
-  M.night = { pose: { e: 0.4, r: 1.12, dim: 1, alpha: 0.85, yaw: 0.04, speed: 0.4, grow: 0.8 }, turn: 0.05,
+  M.night = { pose: { e: 0.4, r: 1.12, dim: 1, alpha: 0.85, yaw: 0.04, speed: 0.4 }, turn: 0.05,
     enter() { loop(1, () => { go('e', P.e > 0.36 ? 0.3 : 0.42, 3.6); return 3.8; }); } };
-  M.listening = { pose: { e: 0.7, r: 1.12, yaw: 0.07, speed: 1.7, lean: 0.4, grow: 0.8 }, turn: 0.1 };
+  M.listening = { pose: { e: 0.7, r: 1.12, yaw: 0.07, speed: 1.7, lean: 0.4 }, turn: 0.1 };
   M.waiting = { pose: { e: 0.12, r: 1.12, dim: 0.6, speed: 0.5, yaw: 0.06 } };
   M.gathering = { pose: { e: 1, search: 1, yaw: 0.12 },
     enter() { sfx('unfold'); put('r', 0); const sweep = () => { put('r', 0); go('r', 1.12, 1.5); later(2.6, () => go('r', 0, 0.7)); return 3.4; }; later(0.2, () => loop(0, sweep)); } };
@@ -121,7 +121,7 @@ export function addMoods({ S, P, C, LANES, NOW, TAU, go, put, later, pose, flash
   M.confused = { pose: { e: 0.25, r: 1.12, yaw: 0.08 }, enter() { loop(0.2, () => { go('knot', 0.55, 1.6); go('k', 3, 1.6); later(1.9, () => { go('knot', 0, 1.6); go('k', 1, 1.6); }); return 4.2; }); } };
   M.bored = { pose: { e: 0.06, yaw: 0.04, speed: 0.45 }, enter() { loop(0.8, () => { go('knot', 0.6, 2.2); later(2.6, () => go('knot', 0, 2.2)); return 6; }); } };
 
-  M.birth = { pose: { e: 0, yaw: 0.14, grow: 0.8 }, turn: 0.16,
+  M.birth = { pose: { e: 0, yaw: 0.14 }, turn: 0.16,
     enter() {
       put('draw', 0); put('spark', 0); put('e', 0); put('r', 0); go('spark', 1, 0.35);
       later(0.3, () => go('draw', 1, 1.3));
