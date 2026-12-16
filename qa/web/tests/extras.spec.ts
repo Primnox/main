@@ -374,3 +374,57 @@ test('EX-018 a screen change cut short by the keyboard or a turn of the phone is
   }
   expect(bad).toEqual([]);
 });
+
+test('EX-019 the strip: every mood draws, the time machine opens a real chat, the drop can be chosen', async ({ app }) => {
+  test.setTimeout(180_000);
+  const p = app.page;
+  const bad: string[] = [];
+  p.on('pageerror', (e) => bad.push(e.message));
+  p.on('console', (m) => m.type() === 'error' && /primnox/.test(m.text()) && bad.push(m.text()));
+  await app.ask('plants at night');
+  await app.newChat();
+  await expect(p.locator('.pnx-strip[data-mood] canvas')).toBeVisible();
+  await app.ask('trip to Goa');
+  await p.getByRole('button', { name: 'See Primnox’s face' }).click();
+  const moods = p.getByRole('group', { name: 'Its moods' }).getByRole('button');
+  const n = await moods.count();
+  expect(n).toBeGreaterThan(35);
+  // Each one really draws something, and not the same thing as the one before.
+  let last = '';
+  for (let i = 0; i < n; i++) {
+    await moods.nth(i).click();
+    await p.waitForTimeout(900);
+    const now = (await p.locator('.pnx-strip-canvas').screenshot()).toString('base64');
+    expect(now, `mood ${i}`).not.toBe(last);
+    last = now;
+  }
+  expect(bad).toEqual([]);
+  await p.getByRole('button', { name: 'Time machine' }).click();
+  const slider = p.getByRole('slider', { name: 'Travel through your chats' });
+  await expect(slider).toBeVisible();
+  await slider.focus();
+  await p.keyboard.press('Home'); // the oldest
+  await p.getByRole('button', { name: 'plants at night' }).click();
+  await expect(app.asks.first()).toContainText('plants at night');
+  // One canvas, wherever it is.
+  await expect(p.locator('.pnx-strip-canvas')).toHaveCount(1);
+  await app.settings('Appearance');
+  await p.getByRole('radio', { name: 'Drop', exact: true }).click();
+  await app.newChat();
+  await expect(p.locator('.pnx-pdrop')).toBeVisible();
+  await expect(p.locator('.pnx-strip-canvas')).toHaveCount(0);
+});
+
+test('EX-020 with less motion asked for, the strip is a still picture @phone', async ({ app }) => {
+  const p = app.page;
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+  await p.reload();
+  await app.ready();
+  const c = p.locator('.pnx-strip-canvas');
+  await expect(c).toBeVisible();
+  await p.waitForTimeout(800);
+  const one = (await c.screenshot()).toString('base64');
+  await p.waitForTimeout(900);
+  expect((await c.screenshot()).toString('base64')).toBe(one);
+  await shot(p, `strip-still-${test.info().project.name}`);
+});

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { onDeviceFor, PnxShield, PnxShieldFilled, PnxShieldProhibited } from '@primnox/ui';
 import { api } from '../lib/crs';
+import { face } from './face/engine';
 
 const useStyles = makeStyles({
   badge: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS, whiteSpace: 'nowrap', flexShrink: 0 },
@@ -66,6 +67,11 @@ export function PrivacyBadge({ compact = false }: { compact?: boolean } = {}) {
       live = false;
     };
   }, []);
+
+  // The same fact, on Primnox's face (app/face).
+  useEffect(() => {
+    if (state.kind !== 'loading') face.where(state.kind === 'local' ? 'local' : state.kind === 'on' ? 'masked' : 'cloud');
+  }, [state.kind]);
 
   if (state.kind === 'loading') return null;
 

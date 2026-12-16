@@ -116,6 +116,7 @@ import { useAccount } from './account/context';
 import { findWhenShown } from './findInTranscript';
 import { UndoBar } from './undo';
 import { useSwipeDrawer } from '../lib/useSwipeDrawer';
+import { FaceStage } from './face/FaceStage';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { opensShortcuts } from './shortcuts';
 
@@ -908,6 +909,13 @@ function Shell() {
         }}
       />
       <UndoBar />
+      <FaceStage
+        chats={conversations}
+        onOpen={(id) => {
+          navigate('chats');
+          openConversation(id).catch(() => undefined);
+        }}
+      />
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   );

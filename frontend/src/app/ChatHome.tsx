@@ -2,6 +2,8 @@ import { useRef } from 'react';
 import { Body1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PnxEyeOff24 } from '@primnox/ui';
 import { IS_WEB } from '../lib/platform';
+import { useStrip } from './face/Face';
+import { HomeFace } from './face/HomeFace';
 import { useLivelyDrop } from './useLivelyDrop';
 import { useElementWidth } from './useWidth';
 
@@ -202,17 +204,44 @@ export function ChatHome({
   const rootRef = useRef<HTMLDivElement>(null);
   const narrow = useElementWidth(rootRef) < NARROW_MAX;
   const dropRef = useRef<HTMLDivElement>(null);
-  useLivelyDrop(rootRef, dropRef, !incognito);
+  useLivelyDrop(rootRef, dropRef, !incognito && !useStrip());
 
   return (
     <div className={styles.root} ref={rootRef}>
       <div className={mergeClasses(styles.column, narrow && styles.columnNarrow)}>
         <div className={mergeClasses(styles.hero, narrow && styles.heroNarrow)}>
+          <HomeFace
+            root={rootRef}
+            incognito={incognito}
+            narrow={narrow}
+            fallback={
+              incognito ? (
+                <div className={mergeClasses('pnx-pop', styles.incogMark)} aria-hidden="true">
+                  <PnxEyeOff24 />
+                </div>
+              ) : (
+                <div ref={dropRef} className={mergeClasses('pnx-pdrop-wrap', narrow && styles.dropNarrow)} aria-hidden="true">
+                  <span className="pnx-pdrop-glow" />
+                  <div className="pnx-pdrop" style={{ filter: 'url(#pnx-pdrop-goo)' }}>
+                    <i className="sat a" />
+                    <i className="core" />
+                    <i className="sat b" />
+                  </div>
+                  <svg width="0" height="0" style={{ position: 'absolute' }} focusable="false">
+                    <defs>
+                      <filter id="pnx-pdrop-goo" x="-50%" y="-50%" width="200%" height="200%">
+                        <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b" />
+                        <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="m" />
+                        <feComposite in="SourceGraphic" in2="m" operator="atop" />
+                      </filter>
+                    </defs>
+                  </svg>
+                </div>
+              )
+            }
+          />
           {incognito ? (
             <>
-              <div className={mergeClasses('pnx-pop', styles.incogMark)} aria-hidden="true">
-                <PnxEyeOff24 />
-              </div>
               <h1 className={mergeClasses(styles.title, narrow && styles.titleNarrow)}>Incognito chat</h1>
               {/* What the backend guarantees (chat/ephemeral.py, CRS §11.2):
                   held in memory only, never written to disk, and memory is
@@ -225,27 +254,6 @@ export function ChatHome({
             </>
           ) : (
             <>
-            {/* The Primnox drop: the app's presence, resting and breathing. The
-                same drop gathers and ripples in the loaders. Decorative. */}
-            {(
-              <div ref={dropRef} className={mergeClasses('pnx-pdrop-wrap', narrow && styles.dropNarrow)} aria-hidden="true">
-                <span className="pnx-pdrop-glow" />
-                <div className="pnx-pdrop" style={{ filter: 'url(#pnx-pdrop-goo)' }}>
-                  <i className="sat a" />
-                  <i className="core" />
-                  <i className="sat b" />
-                </div>
-                <svg width="0" height="0" style={{ position: 'absolute' }} focusable="false">
-                  <defs>
-                    <filter id="pnx-pdrop-goo" x="-50%" y="-50%" width="200%" height="200%">
-                      <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b" />
-                      <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="m" />
-                      <feComposite in="SourceGraphic" in2="m" operator="atop" />
-                    </filter>
-                  </defs>
-                </svg>
-              </div>
-            )}
             <h1 className={mergeClasses(styles.title, narrow && styles.titleNarrow)}>
               {greeting()}
               {name ? (

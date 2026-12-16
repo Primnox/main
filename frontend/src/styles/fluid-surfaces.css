@@ -421,3 +421,10 @@
 /* Settings: a provider, an integration and a switch are all the same kind of card. */
 .pnx-settings .fui-Card { border-radius: 16px; padding: 14px 18px; }
 .pnx-settings .fui-Card::after { border-radius: 16px; }
+
+/* ── Primnox's face: the strip (app/face) ───────────────────────────────── */
+.pnx-strip { position: relative; display: block; flex: none; max-width: 100%; }
+.pnx-strip-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; animation: pnx-appear 500ms ease-out; }
+.pnx-face-button { align-self: flex-start; margin-left: -12px; padding: 0; border-radius: 12px; transition: background-color 160ms; }
+.pnx-face-button:hover { background-color: var(--pnx-brand-softer); }
+.pnx-face-button:focus-visible { outline: 2px solid var(--pnx-main, #8e95e1); outline-offset: 2px; }
