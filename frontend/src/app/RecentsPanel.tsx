@@ -91,6 +91,8 @@ const useStyles = makeStyles({
     '& + * > :first-child, & + div': { paddingTop: tokens.spacingVerticalXS },
   },
   headerMore: { marginBottom: '2px' },
+  folder: { borderRadius: tokens.borderRadiusXLarge, transition: 'background-color 160ms, box-shadow 160ms' },
+  folderOver: { backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 12%, transparent)', boxShadow: 'inset 0 0 0 1.5px var(--pnx-main, #8e95e1)' },
   folderRow: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS },
   folderToggle: {
     display: 'flex',
@@ -243,13 +245,18 @@ type RowActions = {
  * a chat made it disappear from the sidebar entirely.
  */
 const PAGE = 100;
+/** A chat being dragged; its own type, so a project takes nothing else. */
+const CHAT_DRAG = 'application/x-primnox-chat';
 
 export function RecentsPanel({
   chat,
   activeConversationId,
   onOpen,
   onIncognito,
+  onNewChatIn,
 }: {
+  /** A new chat that belongs to this project. */
+  onNewChatIn?: (folderId: string) => void;
   chat: ChatApi;
   activeConversationId: string;
   onOpen: (id: string) => void;
@@ -257,6 +264,7 @@ export function RecentsPanel({
 }) {
   const styles = useStyles();
   const { conversations, folders, conversationsLoaded: loaded } = chat;
+  const [dropOn, setDropOn] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [allPinned, setAllPinned] = useState(false);
   const [creatingFolder, setCreatingFolder] = useState(false);
@@ -377,9 +385,9 @@ export function RecentsPanel({
               <MenuItem icon={<PnxEyeOff20 />} onClick={onIncognito}>
                 New incognito chat
               </MenuItem>
-              {!IS_WEB && <MenuItem icon={<PnxFolderAdd20 />} onClick={() => setCreatingFolder(true)}>
+              <MenuItem icon={<PnxFolderAdd20 />} onClick={() => setCreatingFolder(true)}>
                 New project
-              </MenuItem>}
+              </MenuItem>
               <MenuItem icon={<PnxArchive20 />} onClick={() => setArchivedOpen(true)}>
                 Archived chats
               </MenuItem>
@@ -418,7 +426,25 @@ export function RecentsPanel({
         const rows = inFolder(f.id);
         const open = !collapsed.has(f.id);
         return (
-          <div key={f.id}>
+          <div
+            key={f.id}
+            // A chat dragged onto a project goes into it.
+            onDragOver={(e) => {
+              if (!e.dataTransfer.types.includes(CHAT_DRAG)) return;
+              e.preventDefault();
+              e.dataTransfer.dropEffect = 'move';
+              if (dropOn !== f.id) setDropOn(f.id);
+            }}
+            onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setDropOn(null)}
+            onDrop={(e) => {
+              setDropOn(null);
+              const id = e.dataTransfer.getData(CHAT_DRAG);
+              if (!id) return;
+              e.preventDefault();
+              if (!rows.some((c) => c.id === id)) chat.moveToFolder(id, f.id).catch(() => undefined);
+            }}
+            className={mergeClasses(styles.folder, dropOn === f.id && styles.folderOver)}
+          >
             <div className={styles.folderRow}>
             <button type="button" className={styles.folderToggle} onClick={() => toggleFolder(f.id)} aria-expanded={open}>
               {/* One chevron that turns, rather than two that swap. */}
@@ -431,7 +457,8 @@ export function RecentsPanel({
                 project={f}
                 onRename={(name) => chat.renameFolder(f.id, name)}
                 onInstructions={(text) => chat.setFolderInstructions(f.id, text)}
-                onMemoryOff={(off) => chat.setFolderMemoryOff(f.id, off)}
+                onMemoryOff={IS_WEB ? undefined : (off) => chat.setFolderMemoryOff(f.id, off)}
+                onNewChat={onNewChatIn && (() => onNewChatIn(f.id))}
                 onDelete={() => chat.deleteFolder(f.id)}
               />
             </div>
@@ -515,7 +542,7 @@ export function RecentsPanel({
           <DialogBody>
             <DialogTitle>Delete {selected?.size} {selected?.size === 1 ? 'chat' : 'chats'}?</DialogTitle>
             <DialogContent className={styles.dialogText}>
-              Their messages are deleted permanently. Files they produced stay in the Library{IS_WEB ? '.' : ', and anything remembered from them stays in Memory.'}
+              Their messages are deleted permanently, and so are the artifacts made in them. Other files stay in the Library{IS_WEB ? '.' : ', and anything remembered from them stays in Memory.'}
             </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setConfirmMany(false)}>
@@ -533,7 +560,7 @@ export function RecentsPanel({
           <DialogBody>
             <DialogTitle>Delete this chat?</DialogTitle>
             <DialogContent className={styles.dialogText}>
-              “{deleting?.title}” and its messages will be deleted permanently. Files it produced stay in the Library{IS_WEB ? '. ' : ', and anything Primnox remembered from it stays in Memory. '}
+              “{deleting?.title}” and its messages will be deleted permanently, and so will the artifacts made in it. Other files stay in the Library{IS_WEB ? '. ' : ', and anything Primnox remembered from it stays in Memory. '}
               To hide it but keep it, archive it instead.
             </DialogContent>
             <DialogActions>
@@ -588,6 +615,11 @@ function ConvoList({
           onAction={() => (actions.selected ? actions.onToggle(c.id) : onOpen(c.id))}
           aria-current={c.id === activeConversationId ? 'page' : undefined}
           // As in a file manager: twice on a name, or F2, changes it.
+          draggable={!c.incognito && !actions.selected && actions.folders.length > 0}
+          onDragStart={(e: React.DragEvent) => {
+            e.dataTransfer.setData(CHAT_DRAG, c.id);
+            e.dataTransfer.effectAllowed = 'move';
+          }}
           onDoubleClick={() => !actions.selected && actions.onRename(c)}
           onKeyDown={(e: React.KeyboardEvent) => {
             if (e.key !== 'F2') return;
@@ -701,7 +733,7 @@ function RowMenu({
           <MenuItem icon={c.pinned_at ? <PnxPinOff /> : <PnxPin />} onClick={() => actions.onPin(c)}>
             {c.pinned_at ? 'Unpin' : 'Pin'}
           </MenuItem>
-          {!c.incognito && !IS_WEB && (
+          {!c.incognito && (
             <Menu>
               <MenuTrigger disableButtonEnhancement>
                 <MenuItem icon={<PnxFolder />}>Move to project</MenuItem>

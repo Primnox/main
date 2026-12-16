@@ -455,6 +455,7 @@ type PendingAttachment = {
 export function ChatView({
   state,
   conversationTitle,
+  projectName,
   onSend,
   onCancel,
   onRetry,
@@ -486,6 +487,8 @@ export function ChatView({
 }: {
   state: ConversationState;
   conversationTitle: string;
+  /** The project this chat is in, said on its empty home. */
+  projectName?: string;
   onSend: (text: string, assetIds?: string[]) => Promise<void>;
   onCancel: (turnId: string) => Promise<unknown>;
   onRetry: (turnId: string, editedText?: string, modelProfile?: string, adjust?: Adjust) => Promise<unknown>;
@@ -1662,6 +1665,7 @@ export function ChatView({
         {notice}
         <ChatHome
           accountName={accountName}
+          projectName={projectName}
           incognito={state.incognito}
           resumeTitle={resumeTitle}
           onResume={onResume}

@@ -598,6 +598,10 @@ function Shell() {
           navigate('chats');
           newChat(true);
         }}
+        onNewChatIn={(folderId) => {
+          navigate('chats');
+          newChat(false, folderId).catch(() => undefined);
+        }}
       />
       )}
     </FluentRail>
@@ -736,6 +740,7 @@ function Shell() {
                 <ChatView
                   state={state}
                   conversationTitle={openTitle}
+                  projectName={folders.find((f) => f.id === conversations.find((c) => c.id === state.id)?.folder_id)?.name}
                   notice={
                     openError && (
                       <MessageBar intent="error" layout="multiline" className={styles.openBar}>

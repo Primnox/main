@@ -15,7 +15,7 @@ import {
   MenuTrigger,
   Textarea,
 } from '@fluentui/react-components';
-import { PnxDelete, PnxList, PnxMemory, PnxMore, PnxRename } from '@primnox/ui';
+import { PnxChatAdd, PnxDelete, PnxList, PnxMemory, PnxMore, PnxRename } from '@primnox/ui';
 import { errorText } from '../lib/crs';
 import { NameDialog } from './NameDialog';
 
@@ -27,7 +27,10 @@ export function ProjectMenu({
   onInstructions,
   onMemoryOff,
   onDelete,
+  onNewChat,
 }: {
+  /** Start a chat that belongs to this project. */
+  onNewChat?: () => void;
   project: { id: string; name: string; instructions?: string; memory_off?: number | boolean };
   onRename: (name: string) => Promise<unknown>;
   onInstructions: (text: string) => Promise<unknown>;
@@ -63,6 +66,11 @@ export function ProjectMenu({
         </MenuTrigger>
         <MenuPopover>
           <MenuList>
+            {onNewChat && (
+              <MenuItem icon={<PnxChatAdd />} onClick={onNewChat}>
+                New chat in this project
+              </MenuItem>
+            )}
             <MenuItem
               icon={<PnxList />}
               onClick={() => {
@@ -83,7 +91,7 @@ export function ProjectMenu({
             <MenuItem icon={<PnxRename />} onClick={() => setOpen('rename')}>
               Rename project
             </MenuItem>
-            <MenuItem icon={<PnxDelete />} onClick={() => setOpen('delete')}>
+            <MenuItem className="pnx-danger" icon={<PnxDelete />} onClick={() => setOpen('delete')}>
               Delete project
             </MenuItem>
           </MenuList>
@@ -128,7 +136,7 @@ export function ProjectMenu({
       <Dialog open={open === 'delete'} onOpenChange={(_, d) => !d.open && close()}>
         <DialogSurface>
           <DialogBody>
-            <DialogTitle>Delete the project "{project.name}"?</DialogTitle>
+            <DialogTitle>Delete the project “{project.name}”?</DialogTitle>
             <DialogContent>
               {error ?? 'Its chats are kept and move back to the main list. Its instructions are removed.'}
             </DialogContent>
@@ -136,7 +144,7 @@ export function ProjectMenu({
               <Button appearance="secondary" onClick={close}>
                 Cancel
               </Button>
-              <Button appearance="primary" disabled={busy} onClick={() => run(onDelete)}>
+              <Button appearance="primary" className="pnx-danger" disabled={busy} onClick={() => run(onDelete)}>
                 Delete project
               </Button>
             </DialogActions>

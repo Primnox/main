@@ -110,7 +110,7 @@ test('UI-002 nothing on the web offers what only the desktop has', async ({ app 
   await app.ask('hello');
   await expect(p.getByRole('button', { name: 'Usage', exact: true })).toHaveCount(0);
   await p.getByRole('button', { name: 'Chat list options' }).click();
-  await expect(p.getByRole('menuitem', { name: 'New project' })).toHaveCount(0);
+  await expect(p.getByRole('menuitem', { name: 'New project' })).toBeVisible();
   await p.keyboard.press('Escape');
   await app.composer.fill('/');
   await expect(p.getByRole('option', { name: /Explain/ })).toBeVisible();

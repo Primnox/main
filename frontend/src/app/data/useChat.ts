@@ -90,12 +90,21 @@ export function useChat() {
   }, []);
 
   const newChat = useCallback(
-    async (incognito = false) => {
+    async (incognito = false, folderId: string | null = null) => {
+      /* An empty chat is used again, and may have been begun for a project. */
+      const filed = async (id: string) => {
+        const row = listRef.current.find((c) => c.id === id);
+        if ((row?.folder_id ?? null) !== folderId) {
+          await api.updateConversation(id, { folder_id: folderId });
+          await refreshList();
+        }
+        return id;
+      };
       /* Already on a chat nobody has written in: that IS a new chat. Making
          another left a trail of empty "New Chat" rows, one per click. */
       const current = stateRef.current;
       if (!incognito && current.id && !current.incognito && !current.gone && current.turns.length === 0) {
-        return current.id;
+        return filed(current.id);
       }
       /* Nor while another chat nobody has written in is sitting in the list:
          go back to that one. Otherwise each New chat pressed from a chat with
@@ -103,7 +112,7 @@ export function useChat() {
       const spare = !incognito && listRef.current.find((c) => !c.incognito && (c.turn_count ?? 0) === 0 && c.id !== current.id);
       if (spare) {
         await openConversation(spare.id);
-        return spare.id as string;
+        return filed(spare.id as string);
       }
       endIncognitoIfLeaving(null);
       const mine = ++openSeq.current;                 // nothing still loading may land over it
@@ -115,6 +124,7 @@ export function useChat() {
         throw e;
       }
       setOpenError(null);
+      if (folderId) await api.updateConversation(c.id, { folder_id: folderId });
       await refreshList();
       setState((s) => ({ ...s, id: c.id, turns: [], incognito, gone: false, memoryOff: false }));
       socketRef.current?.resubscribe([c.id]);

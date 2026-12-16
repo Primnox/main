@@ -247,7 +247,7 @@ export function TopBar({
             <DialogBody>
               <DialogTitle>Delete this chat?</DialogTitle>
               <DialogContent className={styles.dialogText}>
-                “{title && title !== 'New Chat' ? title : 'New chat'}” and its messages are deleted permanently. Files it produced stay in the Library{IS_WEB ? '.' : ', and anything remembered from it stays in Memory.'}
+                “{title && title !== 'New Chat' ? title : 'New chat'}” and its messages are deleted permanently, and so are the artifacts made in it. Other files stay in the Library{IS_WEB ? '.' : ', and anything remembered from it stays in Memory.'}
               </DialogContent>
               <DialogActions>
                 <Button appearance="secondary" onClick={() => setConfirmDelete(false)}>

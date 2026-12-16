@@ -181,10 +181,13 @@ const useStyles = makeStyles({
  */
 export function ChatHome({
   accountName,
+  projectName,
   composer,
   incognito = false,
 }: {
   accountName?: string;
+  /** The project this new chat belongs to. */
+  projectName?: string;
   /** An incognito chat says so where the greeting would be: otherwise its
    *  home is indistinguishable from a saved chat's. */
   incognito?: boolean;
@@ -253,6 +256,7 @@ export function ChatHome({
                 '.'
               )}
             </h1>
+            {projectName && <Body1 className={styles.incogNote}>New chat in {projectName}</Body1>}
             </>
           )}
         </div>

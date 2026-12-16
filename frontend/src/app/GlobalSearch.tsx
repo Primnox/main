@@ -357,7 +357,8 @@ export function GlobalSearch({
       },
       {
         label: 'Projects',
-        items: folders
+        // Their page is the desktop's; on the web they are in the sidebar.
+        items: (IS_WEB ? [] : folders)
           .filter((f) => has(f.name))
           .slice(0, PER_GROUP)
           .map((f) => ({

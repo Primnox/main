@@ -106,6 +106,16 @@ export function personal(text: unknown): string {
   return t ? `\n\nThe user's instructions for every chat. Follow them unless the user's message says otherwise:\n${t}` : '';
 }
 
+const FOLDERS_KEY = 'web.folders';
+const FOLDER_INSTRUCTIONS_MAX = 8000;
+type FolderRow = { id: string; name: string; created_at: number; instructions: string };
+
+/** A project's own instructions (desktop: context/service.py _project_block). */
+export function forProject(text: unknown): string {
+  const t = typeof text === 'string' ? text.trim().slice(0, FOLDER_INSTRUCTIONS_MAX) : '';
+  return t ? `\n\nThe user's instructions for this project. Follow them in this chat:\n${t}` : '';
+}
+
 type Req = { method: string; path: string; query: URLSearchParams; body: any };
 type Handler = (req: Req, params: Record<string, string>) => Promise<unknown> | unknown;
 
@@ -475,8 +485,50 @@ export class WebBackend {
 
     this.on('GET', '/conversations', ({ query }) => ({
       conversations: this.listConversations(query.get('archived') === 'true'),
-      folders: [],
+      folders: this.listFolders(),
     }));
+    // Projects (desktop: chat/turns.py folders). Kept with the settings, so they are
+    // sealed and synced with them; a chat only says which one it is in.
+    const folderNamed = (name: unknown) => {
+      const v = typeof name === 'string' ? name.trim().slice(0, 120) : '';
+      if (!v) throw new HttpError(400, 'Give the project a name.');
+      return v;
+    };
+    const folder = (id: string) => {
+      const f = this.folders().find((x) => x.id === id);
+      if (!f) throw new HttpError(404, 'That project no longer exists. It may have been deleted.');
+      return f;
+    };
+    this.on('GET', '/folders', () => ({ folders: this.listFolders() }));
+    this.on('POST', '/folders', async ({ body }) => {
+      const f: FolderRow = { id: `folder_${crypto.randomUUID()}`, name: folderNamed(body?.name), created_at: Date.now(), instructions: '' };
+      await this.saveFolders([...this.folders(), f]);
+      return { ...f, conversation_count: 0 };
+    });
+    this.on('PATCH', '/folders/{id}', async ({ body }, { id }) => {
+      const next = { ...folder(id) };
+      if (body?.name !== undefined) next.name = folderNamed(body.name);
+      if (typeof body?.instructions === 'string') {
+        const text = body.instructions.trim();
+        if (text.length > FOLDER_INSTRUCTIONS_MAX)
+          throw new HttpError(400, `Project instructions can be at most ${FOLDER_INSTRUCTIONS_MAX.toLocaleString('en')} characters.`);
+        next.instructions = text;
+      }
+      await this.saveFolders(this.folders().map((f) => (f.id === id ? next : f)));
+      return next;
+    });
+    this.on('DELETE', '/folders/{id}', async (_r, { id }) => {
+      folder(id);
+      await this.saveFolders(this.folders().filter((f) => f.id !== id));
+      // Its chats are kept and go back to the main list (listConversations does that
+      // already for a project that is gone; this writes it down).
+      for (const c of this.store.conversations.values()) {
+        if (c.folder_id !== id) continue;
+        c.folder_id = null;
+        await this.store.saveConversation(c).catch(() => undefined);
+      }
+      return { id, deleted: true };
+    });
     this.on('GET', '/conversations/waiting', () => ({ waiting: [] }));
     this.on('POST', '/conversations', async ({ body }) => {
       const now = Date.now();
@@ -502,7 +554,10 @@ export class WebBackend {
       if ('pinned' in (body ?? {})) c.pinned_at = body.pinned ? Date.now() : null;
       if ('archived' in (body ?? {})) c.archived_at = body.archived ? Date.now() : null;
       if ('memory_off' in (body ?? {})) c.memory_off = !!body.memory_off;
-      if ('folder_id' in (body ?? {})) c.folder_id = body.folder_id || null;
+      if ('folder_id' in (body ?? {})) {
+        if (body.folder_id && c.incognito) throw new HttpError(400, 'Incognito chats can’t be moved into a project.');
+        c.folder_id = body.folder_id ? folder(String(body.folder_id)).id : null;
+      }
       await this.store.saveConversation(c);
       return { ...c };
     });
@@ -830,8 +885,36 @@ export class WebBackend {
   }
 
   // ── chat ───────────────────────────────────────────────────────────────
+  private folders(): FolderRow[] {
+    const rows = this.store.settings[FOLDERS_KEY];
+    return Array.isArray(rows) ? (rows as FolderRow[]) : [];
+  }
+
+  private async saveFolders(rows: FolderRow[]) {
+    const was = this.store.settings[FOLDERS_KEY];
+    this.store.settings[FOLDERS_KEY] = rows;
+    try {
+      await this.store.saveSettings();
+    } catch (e) {
+      this.store.settings[FOLDERS_KEY] = was;
+      throw new HttpError(503, 'Your projects couldn’t be saved to your account. Check your connection, then try again.');
+    }
+  }
+
+  private listFolders() {
+    const inside = this.listConversations(false);
+    return this.folders()
+      .map((f) => ({ ...f, memory_off: 0, conversation_count: inside.filter((c) => c.folder_id === f.id).length }))
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }
+
   private listConversations(archived: boolean): ConversationRow[] {
-    const all = [...this.store.conversations.values()].filter((c) => !!c.archived_at === archived);
+    // A chat whose project is gone (deleted on another device) belongs in the main
+    // list: left as it was, the sidebar would show it nowhere.
+    const known = new Set(this.folders().map((f) => f.id));
+    const all = [...this.store.conversations.values()]
+      .filter((c) => !!c.archived_at === archived)
+      .map((c) => (c.folder_id && !known.has(c.folder_id) ? { ...c, folder_id: null } : c));
     const pinned = all.filter((c) => c.pinned_at).sort((a, b) => (a.pinned_at! - b.pinned_at!) || a.id.localeCompare(b.id));
     const rest = all.filter((c) => !c.pinned_at).sort((a, b) => (b.updated_at - a.updated_at) || b.id.localeCompare(a.id));
     return [...pinned, ...rest].map((c) => ({ ...c }));
@@ -1182,6 +1265,7 @@ export class WebBackend {
         : SYSTEM_PROMPT) +
       (searches ? webSearchPrompt(new Date()) : '') +
       personal(this.store.settings['chat.instructions']) +
+      forProject(conv?.folder_id ? this.folders().find((f) => f.id === conv.folder_id)?.instructions : '') +
       (note ? `\n\n${note}` : '');
 
     const ac = new AbortController();
