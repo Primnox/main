@@ -28,7 +28,16 @@ export type FileMeta = {
   conversation_id: string | null;
   /** Sent with a message: then it stays with that chat (deleting it from the Library is refused). */
   sent: boolean;
+  /** Where the bytes are, once it has been changed by hand: each version is sealed on its own. */
+  blob?: string;
+  /** The versions before this one, oldest first. */
+  past?: { blob: string; version: number; bytes: number; at: number; summary: string }[];
+  summary?: string;
+  changed_at?: number;
 };
+
+/** Older versions than this are let go. */
+export const KEEP_VERSIONS = 20;
 
 /** Where the sealed bytes go. */
 export interface FileBlobs {

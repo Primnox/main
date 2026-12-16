@@ -8,7 +8,7 @@ import { ChartView, type ChartData } from './ChartView';
 import { CutShape, cut, roomIn } from './shapes';
 
 export type Run = { t: string; size?: number; b?: boolean; i?: boolean; u?: boolean; color?: string; font?: string };
-export type Para = { runs: Run[]; align?: string; bullet?: string; level?: number; left?: number; indent?: number; before?: number; after?: number; lh?: number };
+export type Para = { runs: Run[]; align?: string; bullet?: string; level?: number; left?: number; indent?: number; before?: number; after?: number; lh?: number; /** Open for editing: its name (web/office/edit.ts), and its size while empty. */ at?: string; size?: number };
 type Box = { x: number; y: number; w: number; h: number };
 export type SlideShape = {
   type: 'text' | 'box' | 'image' | 'chart' | 'table';
@@ -47,7 +47,7 @@ export type SlideShape = {
   rows?: { h: number; cells: { text: string; paras: Para[]; fill?: string; across?: number; down?: number; /** Covered by a merged neighbour. */ under?: boolean }[] }[];
   cols?: number[];
 };
-export type Slide = { index: number; title: string; shapes: SlideShape[]; notes: string; bg?: string; bgPic?: number; ink?: string };
+export type Slide = { index: number; at?: string; title: string; shapes: SlideShape[]; notes: string; bg?: string; bgPic?: number; ink?: string };
 export type DeckPreview = { slides: Slide[]; aspect?: number; width_pt?: number };
 
 const useStyles = makeStyles({

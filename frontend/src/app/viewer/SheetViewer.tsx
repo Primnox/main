@@ -4,7 +4,7 @@ import { ChartView, type ChartData } from './ChartView';
 import { FindBox, findKey } from './FindBox';
 
 /** `t` what is shown, `v` the number behind it, `f` the formula behind that. */
-export type Cell = { t?: string; v?: number; f?: string; n?: 1; b?: 1; i?: 1; x?: 1; s?: number; c?: string; bg?: string; a?: string; w?: 1; top?: 1; u?: 1; span?: [number, number] };
+export type Cell = { t?: string; v?: number; f?: string; /** What to type to get it, where that isn't `t`. */ e?: string; n?: 1; b?: 1; i?: 1; x?: 1; s?: number; c?: string; bg?: string; a?: string; w?: 1; top?: 1; u?: 1; span?: [number, number] };
 export type Grid = { rows: (Cell | null)[][]; widths: number[]; heights?: Record<string, number>; freeze: [number, number]; lines: boolean; charts: ChartData[]; cut: boolean; total: [number, number]; tab?: string };
 export type Sheet = { name: string; header: string[]; rows: string[][]; total_rows: number; truncated: boolean; grid?: Grid };
 type Spot = [number, number];

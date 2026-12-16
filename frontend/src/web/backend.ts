@@ -16,7 +16,7 @@ import type { Attachment } from '../../../web/client/src/model/types';
 import { AdminError, type AdminApi, type Limits, type Role } from './admin';
 import { openChats } from './adminChats';
 import { applyEdits, editsIn } from '../lib/patchText';
-import { FileMissing, Files, MAX_FILE_BYTES, isOffice, kindOf, readBytes, toBase64, type FileMeta } from './files';
+import { FileMissing, Files, KEEP_VERSIONS, MAX_FILE_BYTES, isOffice, kindOf, readBytes, toBase64, type FileMeta } from './files';
 import { EventBus, FakeSocket } from './bus';
 import { toModelProfile } from './profiles';
 import { TESTER_PROFILE_NAME, limitMessage, type TesterUsage } from '../../../web/client/src/model/testerCredit';
@@ -1050,15 +1050,51 @@ export class WebBackend {
       if (f.sent) return { deleted: false };
       this.store.files = this.store.files.filter((x) => x.id !== id);
       await this.store.saveFiles();
-      await this.files?.del(id).catch(() => undefined);
+      for (const b of [f.blob ?? id, ...(f.past ?? []).map((p) => p.blob)]) await this.files?.del(b).catch(() => undefined);
       return { deleted: true };
+    });
+    /* Versions, as on desktop. Here the file keeps its id and only its bytes move on, so the
+       chat it was sent in, and the model, always have the newest. */
+    const number = (f: FileMeta) => (f.past?.[f.past.length - 1]?.version ?? 0) + 1;
+    const keep = async (f: FileMeta, bytes: Uint8Array, summary: string) => {
+      const blob = `asset_${crypto.randomUUID()}`;
+      try {
+        await this.files!.put(blob, bytes);
+      } catch {
+        throw new HttpError(503, 'Your changes couldn\u2019t be saved. Check your connection, then try again.');
+      }
+      const past = [...(f.past ?? []), { blob: f.blob ?? f.id, version: number(f), bytes: f.bytes, at: f.changed_at ?? f.created_at, summary: f.summary ?? 'created' }];
+      const gone = past.splice(0, Math.max(0, past.length - KEEP_VERSIONS));
+      Object.assign(f, { blob, bytes: bytes.length, past, summary, changed_at: Date.now() });
+      await this.store.saveFiles();
+      for (const p of gone) void this.files!.del(p.blob).catch(() => undefined);
+      return { asset_id: f.id, version: number(f) };
+    };
+    this.on('GET', '/assets/{id}/versions', (_r, { id }) => {
+      const f = meta(id);
+      const now = { version: number(f), asset_id: f.id, summary: f.summary ?? 'created', created_at: f.changed_at ?? f.created_at, bytes: f.bytes };
+      return { versions: f.past?.length ? [...f.past.map((p) => ({ version: p.version, asset_id: p.blob === f.id ? `${f.id}:1` : p.blob, summary: p.summary, created_at: p.at, bytes: p.bytes })), now] : [], head: f.id, retention: 'keep' };
+    });
+    this.on('POST', '/assets/{id}/edited', async ({ body }, { id }) => {
+      const f = meta(id);
+      const file = body instanceof FormData ? body.get('file') : null;
+      if (!this.files || !(file instanceof Blob)) throw new HttpError(400, 'The changed file didn\u2019t arrive whole, so it wasn\u2019t saved. Try again.');
+      if (!isOffice(f.kind) && !/\.(csv|tsv)$/i.test(f.name)) throw new HttpError(400, 'Only Word, Excel, PowerPoint and CSV files can be changed here.');
+      if (file.size > MAX_FILE_BYTES) throw new HttpError(413, 'The changed file is over 20 MB, so it can\u2019t be kept here. Download it instead.');
+      return keep(f, await readBytes(file), 'Changed by you');
+    });
+    this.on('POST', '/assets/{id}/revert', async ({ body }, { id }) => {
+      const f = meta(id);
+      const was = f.past?.find((p) => p.version === Number((body as { version?: unknown })?.version));
+      if (!was || !this.files) throw new HttpError(404, 'That file or version no longer exists.');
+      return keep(f, await this.files.get(was.blob), `reverted to v${was.version}`);
     });
   }
 
   private async fileBytes(f: FileMeta): Promise<Uint8Array> {
     if (!this.files) throw new HttpError(404, 'Sign in to Primnox to open files.');
     try {
-      return await this.files.get(f.id);
+      return await this.files.get(f.blob ?? f.id);
     } catch (e) {
       if (e instanceof FileMissing) throw new HttpError(404, `${f.name} is no longer stored.`);
       throw new HttpError(503, `${f.name} couldn\u2019t be opened. Check your connection, then try again.`);
@@ -1090,7 +1126,7 @@ export class WebBackend {
         }
         let data: Uint8Array;
         try {
-          data = await this.files.get(f.id);
+          data = await this.files.get(f.blob ?? f.id);
         } catch {
           notes.push(`[${f.name} couldn't be opened, so it isn't included.]`);
           continue;

@@ -1,7 +1,7 @@
 /* A PowerPoint file as the slide viewer draws it. The desktop's reader is office_view.deck. */
 import type { DeckPreview, Para, Run, Slide, SlideShape } from '../../app/viewer/SlideViewer';
 import { Theme, chartOf } from './look';
-import { Unreadable, all, att, kid, kids, num, parse, pictureAt, rid, yes, type Picture, type Rel, type Zip } from './zip';
+import { Unreadable, all, att, kid, kids, num, parse, pictureAt, rid, yes, type Live, type Picture, type Rel, type Zip } from './zip';
 
 const PT = 12700;
 const MAX_TABLE_ROWS = 60;
@@ -64,7 +64,7 @@ function beneath(ph: Element, layout: Part | null, master: Part | null): Element
   return [onLayout, onMaster].filter((x): x is Element => !!x);
 }
 
-function paragraphs(body: Element | null, styles: Styles | null, theme: Theme): Para[] {
+function paragraphs(body: Element | null, styles: Styles | null, theme: Theme, live?: Live | null): Para[] {
   const out: Para[] = [];
   const count = new Map<number, number>();
   for (const p of kids(body, 'p')) {
@@ -99,11 +99,16 @@ function paragraphs(body: Element | null, styles: Styles | null, theme: Theme): 
       if (face) run.font = face;
       runs.push(run);
     }
-    const para: Para = { runs };
+    const para: Para = { runs, ...(live ? { at: live.mark(p) } : {}) };
+    // Nothing in it yet: what is typed will be this size.
+    if (live && !runs.length) {
+      const size = num(att(kid(p, 'endParaRPr'), 'sz')) || num(styles?.look(level, (e) => att(kid(e, 'defRPr'), 'sz')));
+      if (size) para.size = size / 100;
+    }
     const align = inherit((e) => att(e, 'algn'));
     if (align) para.align = ALIGN[align] ?? 'left';
     let bullet: string | null = null;
-    if (runs.length && !kid(ppr, 'buNone')) {
+    if ((runs.length || live) && !kid(ppr, 'buNone')) {
       const mark = inherit((e) => (kid(e, 'buNone') ? '' : att(kid(e, 'buChar'), 'char') ?? (kid(e, 'buAutoNum') ? '#' : null)));
       if (mark === '#') {
         count.set(level, (count.get(level) ?? 0) + 1);
@@ -213,6 +218,8 @@ export async function deck(zip: Zip, maxSlides = 200): Promise<{ preview: DeckPr
     return pictured.get(rel.to)!;
   };
   const themes = new Map<string, Theme>();
+  /** Only what is on the slide itself is edited: the layout's words are every slide's. */
+  const mine = (part: Part) => (part.path.startsWith('ppt/slides/') ? zip.live : null);
 
   const draw = async (el: Element, part: Part, slide: { layout: Part | null; master: Part | null; theme: Theme; title: Element | null }, place: Place): Promise<SlideShape[]> => {
     const { theme } = slide;
@@ -265,7 +272,7 @@ export async function deck(zip: Zip, maxSlides = 200): Promise<{ preview: DeckPr
       const rows = kids(tbl, 'tr').slice(0, MAX_TABLE_ROWS).map((r, n) => ({
         h: round(num(att(r, 'h')) / sh, 5),
         cells: kids(r, 'tc').map((tc) => {
-          const cell: NonNullable<SlideShape['rows']>[number]['cells'][number] = { text: plainText(kid(tc, 'txBody')), paras: paragraphs(kid(tc, 'txBody'), null, theme) };
+          const cell: NonNullable<SlideShape['rows']>[number]['cells'][number] = { text: plainText(kid(tc, 'txBody')), paras: paragraphs(kid(tc, 'txBody'), null, theme, mine(part)) };
           const fill = theme.fill(kid(tc, 'tcPr'));
           const head = !!accent && top && n === 0;
           if (fill) cell.fill = fill;
@@ -326,11 +333,12 @@ export async function deck(zip: Zip, maxSlides = 200): Promise<{ preview: DeckPr
 
     const body = kid(el, 'txBody');
     const text = plainText(body);
-    if (text) {
+    // Being edited, a box that was emptied is still there to type in.
+    if (text || (body && ph && mine(part) && !/^(dt|ftr|sldNum)$/.test(att(ph, 'type') ?? ''))) {
       const bp = kid(body, 'bodyPr');
       const under = ph ? beneath(ph, slide.layout, slide.master).map((s) => kid(s, 'txBody/bodyPr')) : [];
       const say = (k: string) => [bp, ...under].map((b) => att(b, k)).find((v) => v !== null) ?? null;
-      const paras = paragraphs(body, new Styles(el, slide.layout, slide.master, theme), theme);
+      const paras = paragraphs(body, new Styles(el, slide.layout, slide.master, theme), theme, mine(part));
       const first = paras.flatMap((p) => p.runs).find((r) => r.t.trim());
       Object.assign(one, { type: 'text', text, paras, title: el === slide.title, size: first?.size, bold: !!first?.b, align: paras.find((p) => p.align)?.align });
       one.anchor = say('anchor') ?? 't';
@@ -384,7 +392,7 @@ export async function deck(zip: Zip, maxSlides = 200): Promise<{ preview: DeckPr
     }
     const noted = await open(toward(part, 'notesSlide'));
     const says = kids(kid(noted?.root, 'cSld/spTree')).find((s) => att(placeholder(s), 'type') === 'body');
-    slides.push({ index: i, title: name, shapes, notes: plainText(kid(says, 'txBody')), bg: bg ?? '#FFFFFF', ink: theme.ink, ...(bgPic !== null ? { bgPic } : {}) });
+    slides.push({ index: i, ...(zip.live ? { at: zip.live.mark(id) } : {}), title: name, shapes, notes: plainText(kid(says, 'txBody')), bg: bg ?? '#FFFFFF', ink: theme.ink, ...(bgPic !== null ? { bgPic } : {}) });
   }
   return { preview: { kind: 'slides', slides, aspect: round(sw / sh, 5), width_pt: round(sw / PT, 2), images: pictures.length }, pictures };
 }

@@ -380,6 +380,9 @@ def build(
             bundle.truncated_assets = truncated
             spent += used
 
+    files_block = _files_block(conversation_id, set(bundle.asset_ids) if turn_id else set())
+    spent += estimate_tokens(files_block) if files_block else 0
+
     # ── history, newest first, then restored to chronological order ───────
     # Only turns that actually produced a reply. A turn cancelled before its
     # first token has a user message and nothing else; including it puts an
@@ -492,6 +495,8 @@ def build(
         messages.append({"role": "system", "content": block})
     if asset_block:
         messages.append({"role": "system", "content": asset_block})
+    if files_block:
+        messages.append({"role": "system", "content": files_block})
     if summary_block:
         messages.append({"role": "system", "content": summary_block})
     messages.extend({"role": m["role"], "content": m["content"]} for m in selected)
@@ -757,6 +762,34 @@ def _render_assets(attached: list[dict], allowance: int) -> tuple[str, int, list
 
     block = "Attached documents:\n\n" + "\n\n".join(parts)
     return block, used, truncated
+
+
+# How much of a file the person changed by hand goes with every message. The rest is read
+# with read_asset when it is needed.
+EDITED_TOKENS = 1500
+_OFFICE = (".docx", ".docm", ".xlsx", ".xlsm", ".pptx", ".pptm", ".csv", ".tsv")
+
+
+def _files_block(conversation_id: str, shown: set[str]) -> str:
+    """The chat's documents: that code can open them, and what the person changed in them.
+
+    Asked to change a deck it had made, the model wrote the whole deck again from the code in
+    its history, and whatever the person had corrected by hand was gone.
+    """
+    from ..assets import versions
+
+    files = {n: a for n, a in versions.chat_files(conversation_id).items() if n.lower().endswith(_OFFICE)}
+    if not files:
+        return ""
+    lines = ["Documents in this chat: " + ", ".join(files) + ". In run_python or run_node, each is in the "
+             "folder the code starts in: open it by that name, change what was asked and save it under the same name. "
+             "Don't write a document again from the beginning when only part of it changes."]
+    for name, a in files.items():
+        if a["edited"] and a["id"] not in shown:
+            says = a.get("extracted_text")
+            lines.append(f"The person changed {name} by hand after you last saw it (asset {a['id']}). Keep their changes. "
+                         + (f"It now says:\n{_clip(says, EDITED_TOKENS)}" if says else "Open it to see what it says now."))
+    return "\n\n".join(lines)
 
 
 def _personal_block(budget: int) -> str:

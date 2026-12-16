@@ -2,6 +2,14 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Changing Word, Excel and PowerPoint files by hand: the engine (2026-12-17, no button yet)
+
+- `frontend/src/web/office/edit.ts` changes a file's own XML and keeps the rest of it as it was; `calc.ts` works out
+  the formulas that follow. Saved as a new version (`POST /assets/{id}/edited`, desktop and web).
+- **Still to do:** the Edit button, the toolbar and typing in the three viewers (`FilePreviewDialog.tsx`), opening the
+  newest version from a file's card, and browser tests.
+- Primnox opens a chat's document and changes it, instead of writing it again, and is told what you changed.
+
 ### Primnox's own screens, by the same rules (2026-12-17)
 
 - **Menus grow out of their button** instead of their own middle, and tooltips do too. The next tooltip along a row is

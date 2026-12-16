@@ -6,10 +6,12 @@ import { FindBox, findKey, useFind } from './FindBox';
 import './viewer.css';
 
 export type DocRun = { t?: string; b?: 1; i?: 1; u?: 1; x?: 1; code?: 1; c?: string; v?: 'super' | 'sub'; href?: string };
-export type DocCell = { runs: DocRun[]; bg?: string; align?: string; span?: number };
+/** `at` names a paragraph of a file open for editing (web/office/edit.ts). */
+export type DocCell = { runs: DocRun[]; bg?: string; align?: string; span?: number; lines?: { at: string; runs: DocRun[] }[] };
 export type DocBlock = {
   type: 'heading' | 'subtitle' | 'paragraph' | 'bullet' | 'number' | 'quote' | 'table' | 'image' | 'break';
   text: string;
+  at?: string;
   runs?: DocRun[];
   level?: number;
   depth?: number;

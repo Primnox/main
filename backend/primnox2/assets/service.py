@@ -627,7 +627,11 @@ def delete(asset_id: str) -> bool:
 
 def list_assets(limit: int = 200) -> list[dict]:
     rows = db.connect().execute(
-        "SELECT id,kind,source,original_name,bytes,status,created_at FROM assets"
+        "SELECT id,kind,source,original_name,bytes,status,created_at FROM assets a"
+        # One row per file: its older versions are in its history, not beside it.
+        " WHERE NOT EXISTS (SELECT 1 FROM asset_versions v WHERE v.asset_id = a.id)"
+        "    OR EXISTS (SELECT 1 FROM asset_versions v WHERE v.asset_id = a.id AND v.version ="
+        "               (SELECT MAX(version) FROM asset_versions w WHERE w.lineage_id = v.lineage_id))"
         " ORDER BY created_at DESC LIMIT ?", (limit,),
     )
     return [dict(r) for r in rows]

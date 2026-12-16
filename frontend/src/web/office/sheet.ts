@@ -12,7 +12,7 @@ const BUILT_IN: Record<number, string> = {
   40: '#,##0.00_);[Red](#,##0.00)', 45: 'mm:ss', 46: '[h]:mm:ss', 47: 'mmss.0', 48: '##0.0E+0', 49: '@',
 };
 const two = (n: number) => String(n).padStart(2, '0');
-const isDate = (fmt: string) =>
+export const isDate = (fmt: string) =>
   !/^general$/i.test(fmt) && /[dmyhs]/i.test(fmt.split(';')[0]!.replace(/"[^"]*"|\\.|_.|\[(?!h+\]|m+\]|s+\])[^\]]*\]/gi, ''));
 
 /** A date number as Excel would write it: 3 Jan 2026, 14:30. */
@@ -45,6 +45,10 @@ function shownDate(serial: number, fmt: string, from1904: boolean): string {
   }
   return out.trim();
 }
+
+/** A date as it is typed, whatever way round the cell shows it: 3 Apr 2026, 14:30. */
+const dateTyped = (serial: number, from1904: boolean) =>
+  serial < 1 ? shownDate(serial, 'h:mm:ss', from1904).replace(/:00$/, '') : shownDate(serial, serial % 1 ? 'd mmm yyyy h:mm' : 'd mmm yyyy', from1904);
 
 /** A number as Excel would write it: ₹2,800 · 12.5%. */
 export function shown(value: number, fmt = 'General', from1904 = false): string {
@@ -127,11 +131,11 @@ function looks(root: Element | null, theme: Theme): Look[] {
 }
 
 /** B7 → [7, 2]. */
-function place(ref: string): [number, number] {
+export function place(ref: string): [number, number] {
   const m = /^\$?([A-Z]+)\$?(\d+)$/i.exec(ref);
   return m ? [Number(m[2]), [...m[1]!.toUpperCase()].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0)] : [0, 0];
 }
-const letters = (n: number): string => (n > 0 ? letters(Math.floor((n - 1) / 26)) + String.fromCharCode(65 + ((n - 1) % 26)) : '');
+export const letters = (n: number): string => (n > 0 ? letters(Math.floor((n - 1) / 26)) + String.fromCharCode(65 + ((n - 1) % 26)) : '');
 
 /** A formula copied down is written once; the others only say which one. Each is the same, moved. */
 function moved(formula: string, rows: number, cols: number): string {
@@ -139,7 +143,12 @@ function moved(formula: string, rows: number, cols: number): string {
     c === undefined ? all : `${c$}${c$ ? c : letters(place(`${c}1`)[1] + cols)}${r$}${r$ ? r : Number(r) + rows}`);
 }
 
-type Raw = { v: string | number | null; text: string; f?: string; n?: 1; style: number };
+export type Raw = { v: string | number | null; text: string; f?: string; n?: 1; style: number; el?: Element };
+export type Page = { root: Element; cells: Map<number, Map<number, Raw>>; last: [number, number]; part: string };
+/** A workbook open for editing: every cell by its place, and how each format shows a number. */
+export type Book = { pages: Map<string, Page>; formats: string[]; from1904: boolean; names: Map<string, string> };
+/** More than this of sheets is slow to keep open cell by cell. */
+const MAX_LIVE = 8_000_000;
 
 /** The first rows of a sheet's XML, whole again. A 40,000-row sheet is 30 MB of it, and parsing
  *  all that to show the start would freeze the page. */
@@ -162,7 +171,7 @@ function firstRows(xml: string, most: number): { xml: string; last: number } {
 
 const said = (si: Element | null): string => (kid(si, 't') ? kid(si, 't')!.textContent ?? '' : kids(si, 'r').map((r) => kid(r, 't')?.textContent ?? '').join(''));
 
-export async function workbook(zip: Zip, maxRows = 2000, maxCols = 60): Promise<{ kind: 'sheets'; sheets: Sheet[] }> {
+export async function workbook(zip: Zip, maxRows = 2000, maxCols = 60): Promise<{ kind: 'sheets'; sheets: Sheet[]; book?: Book }> {
   const main = 'xl/workbook.xml';
   const book = await zip.xml(main);
   if (!book) throw new Unreadable('It is damaged: the sheets are missing.');
@@ -172,14 +181,16 @@ export async function workbook(zip: Zip, maxRows = 2000, maxCols = 60): Promise<
   const styles = looks(await zip.xml(at('styles')), theme);
   const strings = kids(await zip.xml(at('sharedStrings')), 'si').map(said);
   const from1904 = yes(att(kid(book, 'workbookPr'), 'date1904'));
-  const read = new Map<string, { root: Element; cells: Map<number, Map<number, Raw>>; last: [number, number]; part: string }>();
+  const read = new Map<string, Page>();
+  let live = 0;
 
   for (const s of kids(kid(book, 'sheets'), 'sheet')) {
     const part = rels.get(rid(s) ?? '')?.to ?? '';
-    const xml = await zip.text(part);
+    if (zip.live && (live += zip.entries.get(part)?.size ?? 0) > MAX_LIVE) throw new Unreadable('This workbook is too large to edit here. Download it and change it in Excel.');
+    const xml = zip.live ? '' : await zip.text(part);
     if (xml === null) continue;
-    const cut = firstRows(xml, maxRows);
-    const root = parse(cut.xml);
+    const cut = zip.live ? { xml: '', last: 0 } : firstRows(xml, maxRows);
+    const root = zip.live ? await zip.xml(part) : parse(cut.xml);
     if (root?.localName !== 'worksheet') continue;
     const cells = new Map<number, Map<number, Raw>>();
     const shared = new Map<string, { f: string; r: number; c: number }>();
@@ -199,7 +210,7 @@ export async function workbook(zip: Zip, maxRows = 2000, maxCols = 60): Promise<
         const first = si !== null ? shared.get(si) : undefined;
         if (si !== null && f) shared.set(si, { f, r, c });
         else if (first) f = moved(first.f, r - first.r, c - first.c);
-        const one: Raw = { v: null, text: '', style };
+        const one: Raw = { v: null, text: '', style, ...(zip.live ? { el } : {}) };
         if (t === 's') one.v = one.text = strings[num(raw, -1)] ?? '';
         else if (t === 'inlineStr') one.v = one.text = said(kid(el, 'is'));
         else if (t === 'str' || t === 'e') one.v = one.text = raw ?? '';
@@ -212,7 +223,7 @@ export async function workbook(zip: Zip, maxRows = 2000, maxCols = 60): Promise<
         // Nobody has worked it out yet: the formula is true, a blank would not be.
         if (f && one.v === null) one.v = one.text = `=${f}`;
         else if (f) one.f = `=${f}`;
-        if (one.v === null && !style) continue;
+        if (one.v === null && !style && !zip.live) continue;
         if (!cells.has(r)) cells.set(r, new Map());
         cells.get(r)!.set(c, one);
         if (one.v !== null) {
@@ -241,11 +252,13 @@ export async function workbook(zip: Zip, maxRows = 2000, maxCols = 60): Promise<
     const it = read.get(name);
     if (!it || (att(s, 'state') ?? 'visible') !== 'visible') continue;
     const { root, cells, last } = it;
-    const rowsN = Math.min(last[0], maxRows);
+    // Being edited, there is room under and beside what is there.
+    const room = zip.live ? [Math.max(12, Math.min(30, 60 - last[0])), 3] : [0, 0];
+    const rowsN = Math.min(last[0] + room[0]!, maxRows);
     // A heading merged past the last column with anything in it keeps its width.
     const wide = kids(kid(root, 'mergeCells'), 'mergeCell').map((m) => (att(m, 'ref') ?? '').split(':').map(place)).filter(([a, b]) => a && b && a[1] <= last[1] && a[0] <= last[0] && b[1] - last[1] <= 12);
     for (const [, b] of wide) last[1] = Math.max(last[1], b![1]);
-    const colsN = Math.min(last[1], maxCols);
+    const colsN = Math.min(zip.live ? Math.max(8, last[1] + room[1]!) : last[1], maxCols);
     const under = new Set<string>();
     const spans = new Map<string, [number, number]>();
     for (const m of kids(kid(root, 'mergeCells'), 'mergeCell')) {
@@ -273,6 +286,10 @@ export async function workbook(zip: Zip, maxRows = 2000, maxCols = 60): Promise<
           const one: Cell = { t: raw?.text ?? '', ...(raw?.f ? { f: raw.f } : {}), ...(raw?.n ? { n: 1 as const } : {}), ...look?.cell };
           // The number itself, so a selection adds up what is there and not what is shown.
           if (typeof raw?.v === 'number' && !isDate(look?.fmt ?? '')) one.v = raw.v;
+          if (zip.live && raw) {
+            const typed = raw.f ?? (typeof raw.v !== 'number' ? raw.text : isDate(look?.fmt ?? '') ? dateTyped(raw.v, from1904) : /%/.test(look?.fmt ?? '') ? `${Number((raw.v * 100).toPrecision(12))}%` : String(raw.v));
+            if (typed !== one.t) one.e = typed;
+          }
           if (look?.red && typeof raw?.v === 'number' && raw.v < 0) one.c = '#C00000';
           if (span && (span[0] > 1 || span[1] > 1)) one.span = span;
           line.push(one);
@@ -294,7 +311,7 @@ export async function workbook(zip: Zip, maxRows = 2000, maxCols = 60): Promise<
     const drawn = (await zip.rels(it.part)).get(rid(kid(root, 'drawing')) ?? '')?.to;
     if (drawn)
       for (const rel of (await zip.rels(drawn)).values()) {
-        const c = rel.kind === 'chart' ? chartOf(await zip.xml(rel.to), theme, range) : null;
+        const c = rel.kind === 'chart' ? chartOf(await zip.xml(rel.to), theme, range, !!zip.live) : null;
         if (c) charts.push(c);
       }
     const tab = att(kid(root, 'sheetPr/tabColor'), 'rgb');
@@ -304,7 +321,9 @@ export async function workbook(zip: Zip, maxRows = 2000, maxCols = 60): Promise<
     };
     sheets.push({ name, header: [], rows: [], total_rows: last[0], truncated: grid.cut, grid });
   }
-  return { kind: 'sheets', sheets };
+  if (!zip.live) return { kind: 'sheets', sheets };
+  const names = new Map(kids(kid(book, 'definedNames'), 'definedName').filter((n) => !att(n, 'localSheetId')).map((n) => [(att(n, 'name') ?? '').toUpperCase(), n.textContent ?? '']));
+  return { kind: 'sheets', sheets, book: { pages: read, formats: styles.map((x) => x.fmt), from1904, names } };
 }
 
 /** A CSV's rows: quotes, commas inside them, doubled quotes, either line ending. */

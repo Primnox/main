@@ -116,8 +116,11 @@ export async function wordDoc(zip: Zip, maxBlocks = 2000): Promise<{ preview: { 
     const made: DocBlock[] = found.filter(isPic).map((r) => ({ type: 'image', ref: r.image, w: r.w, alt: r.alt, text: '' }));
     const runs = found.filter((r): r is DocRun => !isPic(r));
     const text = runs.map((r) => r.t).join('').trim();
-    if (!text) return !made.length && all(p, 'br').some((b) => att(b, 'type') === 'page') ? [{ type: 'break', text: '' }] : made;
-    const one: DocBlock = { type: 'paragraph', text, runs };
+    const at = zip.live?.mark(p);
+    const paged = all(p, 'br').some((b) => att(b, 'type') === 'page');
+    // Being edited, an empty line is a place to type, and keeps its bullet.
+    if (!text && !(at && !made.length && !paged)) return !made.length && paged ? [{ type: 'break', text: '' }] : made;
+    const one: DocBlock = { type: 'paragraph', text, runs, ...(at ? { at } : {}) };
     const align = att(kid(ppr, 'jc'), 'val');
     if (align) one.align = ALIGN[align] ?? 'left';
     const list = kid(ppr, 'numPr') ?? style.num;
@@ -146,6 +149,7 @@ export async function wordDoc(zip: Zip, maxBlocks = 2000): Promise<{ preview: { 
       const rich = inside(tr).filter((c) => c.localName === 'tc').slice(0, 40).map((tc) => {
         const ps = all(tc, 'p');
         const one: DocCell = { runs: ps.flatMap((p, n) => [...(n ? [{ t: '\n' }] : []), ...runsOf(p).filter((r): r is DocRun => !isPic(r))]) };
+        if (zip.live) one.lines = ps.map((p) => ({ at: zip.live!.mark(p), runs: runsOf(p).filter((r): r is DocRun => !isPic(r)) }));
         const fill = att(kid(tc, 'tcPr/shd'), 'fill');
         if (fill && /^[0-9a-f]{6}$/i.test(fill)) one.bg = `#${fill}`;
         const align = ALIGN[att(kid(ps[0], 'pPr/jc'), 'val') ?? ''];

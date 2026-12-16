@@ -7,13 +7,41 @@ const MAX_UNPACKED = 120 * 1024 * 1024;
 /** Why a file will not open, in words the viewer shows as they are. */
 export class Unreadable extends Error {}
 
-type Entry = { method: number; packed: number; at: number };
+export type Entry = { method: number; packed: number; at: number; crc: number; size: number; flags: number };
+
+/** A file open for editing: its parts stay parsed, so a change is made to the file's own XML and
+ *  everything the viewer doesn't know about is kept. `mark` names a paragraph or a cell so the
+ *  page can say which one was changed (edit.ts). */
+export class Live {
+  readonly roots = new Map<string, Element>();
+  readonly changed = new Set<string>();
+  private ids = new Map<Element, string>();
+  private els = new Map<string, Element>();
+  mark(el: Element): string {
+    let id = this.ids.get(el);
+    if (!id) {
+      id = `e${this.ids.size + 1}`;
+      this.ids.set(el, id);
+      this.els.set(id, el);
+    }
+    return id;
+  }
+  find(id: string): Element | null {
+    return this.els.get(id) ?? null;
+  }
+  /** The part of the file this element is written in. */
+  partOf(el: Element): string | null {
+    for (const [part, root] of this.roots) if (root === el.ownerDocument.documentElement) return part;
+    return null;
+  }
+}
 
 export class Zip {
-  private entries = new Map<string, Entry>();
+  readonly entries = new Map<string, Entry>();
+  live: Live | null = null;
   private view: DataView;
 
-  constructor(private bytes: Uint8Array) {
+  constructor(readonly bytes: Uint8Array) {
     this.view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     // Password-protected Office files, and the formats before 2007, are another container altogether.
     if (bytes.length > 8 && bytes[0] === 0xd0 && bytes[1] === 0xcf) throw new Unreadable('It is password-protected or in an older Office format. Save it without a password as .docx, .xlsx or .pptx, then add it again.');
@@ -34,6 +62,9 @@ export class Zip {
         method: this.view.getUint16(p + 10, true),
         packed: this.view.getUint32(p + 20, true),
         at: this.view.getUint32(p + 42, true),
+        crc: this.view.getUint32(p + 16, true),
+        size: this.view.getUint32(p + 24, true),
+        flags: this.view.getUint16(p + 8, true),
       });
       p += 46 + name + more;
     }
@@ -43,11 +74,18 @@ export class Zip {
     return this.entries.has(name);
   }
 
-  async read(name: string): Promise<Uint8Array | null> {
+  /** A part as it is stored, still packed. */
+  raw(name: string): Uint8Array | null {
     const e = this.entries.get(name);
     if (!e || e.at + 30 > this.bytes.length) return null;
     const from = e.at + 30 + this.view.getUint16(e.at + 26, true) + this.view.getUint16(e.at + 28, true);
-    const raw = this.bytes.subarray(from, from + e.packed);
+    return this.bytes.subarray(from, from + e.packed);
+  }
+
+  async read(name: string): Promise<Uint8Array | null> {
+    const e = this.entries.get(name);
+    const raw = this.raw(name);
+    if (!e || !raw) return null;
     if (e.method === 0) return raw;
     if (e.method !== 8) return null;
     if (typeof DecompressionStream === 'undefined') throw new Unreadable('This browser is too old to open Office files. Update it, or download the file.');
@@ -84,8 +122,12 @@ export class Zip {
   }
 
   async xml(name: string): Promise<Element | null> {
+    const open = this.live?.roots.get(name);
+    if (open) return open;
     const t = await this.text(name);
-    return t === null ? null : parse(t);
+    const root = t === null ? null : parse(t);
+    if (root) this.live?.roots.set(name, root);
+    return root;
   }
 
   /** What a part points at: relationship id → its type's last word and the part or address. */

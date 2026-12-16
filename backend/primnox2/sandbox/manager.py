@@ -16,6 +16,7 @@ job. The job says what to do; the session records what happened.
 from __future__ import annotations
 
 import json
+import shutil
 import time
 from pathlib import Path
 from typing import Callable
@@ -148,6 +149,7 @@ def execute(
         "ephemeral": ephemeral,
     })
 
+    brought = _bring_files(session, directory, code)
     before = snapshots.snapshot(directory)
     session._update(status="running", started_at=now_ms())
     session.emit("sandbox.progress", {"phase": "running"})
@@ -168,7 +170,7 @@ def execute(
     # Files an execution produced become assets, so the user can actually open
     # them. Without this the only way to reach a generated PDF is to be told a
     # filesystem path and go digging — which is the same as not producing it.
-    artifacts = _register_artifacts(session, directory, changes)
+    artifacts = _register_artifacts(session, directory, changes, brought)
     session.emit("sandbox.snapshot", {
         "changes": changes,
         "summary": snapshots.summarize(changes),
@@ -244,8 +246,35 @@ def _reason_for(r: supervisor.ExecResult) -> str:
 MAX_ARTIFACT_BYTES = 64 * 1024 * 1024
 
 
+def _bring_files(session: "ExecutionSession", directory: Path, code: str) -> dict[str, str]:
+    """Put the chat's files that the code names where it can open them, newest version of each.
+
+    An execution starts in an empty folder, so "change the second slide" could only be done by
+    making the deck again. Copied, never linked: the stored file can't be changed from in there.
+    Returns each name and the asset it came from.
+    """
+    from ..assets import versions  # local: avoids an import cycle
+
+    out: dict[str, str] = {}
+    try:
+        files = versions.chat_files(session.conversation_id)
+    except Exception:
+        return out
+    for name, asset in files.items():
+        # The stored name may be anything an upload was called; only a plain one is used.
+        if name not in code or Path(name).name != name or (directory / name).exists():
+            continue
+        try:
+            if (asset.get("bytes") or 0) <= MAX_ARTIFACT_BYTES:
+                shutil.copyfile(asset["path"], directory / name)
+                out[name] = asset["id"]
+        except OSError:
+            continue        # the code says what it couldn't open
+    return out
+
+
 def _register_artifacts(session: "ExecutionSession", directory: Path,
-                        changes: dict) -> list[dict]:
+                        changes: dict, brought: dict[str, str] | None = None) -> list[dict]:
     """Turn files this execution wrote into openable assets."""
     from ..assets import service as assets  # local: avoids an import cycle
 
@@ -267,6 +296,14 @@ def _register_artifacts(session: "ExecutionSession", directory: Path,
             # A failed registration must never fail an execution that already
             # produced the file.
             continue
+        was = (brought or {}).get(Path(rel).name)
+        if was:
+            # The same file, changed: a new version of it, so the old one can be had back.
+            try:
+                from ..assets import versions
+                versions.supersede(was, asset["id"], summary="Changed by Primnox", turn_id=session.turn_id)
+            except Exception:
+                pass
         out.append({"asset_id": asset["id"], "name": Path(rel).name,
                     "path": rel, "bytes": len(data)})
     return out

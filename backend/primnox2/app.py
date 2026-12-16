@@ -1230,7 +1230,7 @@ async def slide_image(asset_id: str, ref: int):
 
 
 @app.get("/assets/{asset_id}/download")
-async def download_asset(asset_id: str, inline: bool = False):
+async def download_asset(asset_id: str, inline: bool = False, latest: bool = False):
     """Serve the bytes, so a generated file is one click away.
 
     Content is served from the content-addressed store under the *original*
@@ -1240,9 +1240,15 @@ async def download_asset(asset_id: str, inline: bool = False):
     `Content-Disposition: attachment`, and a browser given an attachment
     downloads it rather than rendering it — so an <iframe> pointed at the
     ordinary URL saves a PDF to disk instead of showing it.
+
+    `latest=1` gives the newest version: a file's card in an old message stands for
+    the file, not for how it was when that message was sent.
     """
     from fastapi.responses import FileResponse
 
+    if latest:
+        from .assets import versions as asset_versions_service
+        asset_id = asset_versions_service.head(asset_id)
     asset = assets.get(asset_id)
     if asset is None:
         raise HTTPException(status_code=404, detail="That file no longer exists. It may have been deleted.")
@@ -1324,6 +1330,27 @@ async def asset_versions(asset_id: str) -> dict:
     return {"versions": asset_versions_service.versions(asset_id),
             "head": asset_versions_service.head(asset_id),
             "retention": asset_versions_service.retention()}
+
+
+@app.post("/assets/{asset_id}/edited")
+async def save_edited_asset(asset_id: str, file: UploadFile = File(...)) -> dict:
+    """Keep a Word, Excel, PowerPoint or CSV file changed in the viewer, as a new version."""
+    from .assets import versions as asset_versions_service
+    asset = assets.get(asset_id)
+    if asset is None:
+        raise HTTPException(status_code=404, detail="That file no longer exists. It may have been deleted.")
+    suffix = Path(asset["original_name"] or "").suffix.lower()
+    if suffix not in asset_versions_service.EDITABLE:
+        raise HTTPException(status_code=400, detail="Only Word, Excel, PowerPoint and CSV files can be changed here.")
+    data = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="The changed file is too large to keep.")
+    if suffix not in (".csv", ".tsv") and not data.startswith(b"PK"):
+        raise HTTPException(status_code=400, detail="The changed file didn't arrive whole, so it wasn't saved. Try again.")
+    try:
+        return await run_in_threadpool(asset_versions_service.save_edited, asset_id, data)
+    except asset_versions_service.Moved:
+        raise HTTPException(status_code=409, detail="This file changed while you were editing it. Download your copy, then open the newest version.")
 
 
 @app.post("/assets/{asset_id}/revert")

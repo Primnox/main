@@ -182,11 +182,64 @@ def revert(asset_id: str, to_version: int, *, turn_id: str | None = None) -> dic
             "INSERT INTO asset_versions"
             " (lineage_id,version,asset_id,summary,created_by_turn_id,created_at)"
             " VALUES (?,?,?,?,?,?)",
-            (lineage, nxt, restored, f"reverted to v{to_version}", turn_id, ts),
+            (lineage, nxt, restored, f"{REVERTED}{to_version}", turn_id, ts),
         )
 
     return {"lineage_id": lineage, "version": nxt, "asset_id": restored,
             "reverted_to": to_version}
+
+
+# What a version made by hand in the viewer is called, in its history and below.
+EDITED = "Changed by you"
+REVERTED = "reverted to v"
+
+# What the viewer can change (frontend/src/web/office). Anything else is refused.
+EDITABLE = {".docx", ".docm", ".dotx", ".xlsx", ".xlsm", ".xltx", ".pptx", ".pptm", ".potx",
+            ".ppsx", ".csv", ".tsv"}
+
+
+class Moved(Exception):
+    """The file changed while it was open for editing."""
+
+
+def save_edited(asset_id: str, data: bytes) -> dict:
+    """Keep a file the person changed by hand as the newest version of it.
+
+    Refused when `asset_id` is no longer the newest: Primnox may have changed the file
+    while it was open, and saving over that would lose it without a word.
+    """
+    from . import service as assets
+
+    asset = assets.get(asset_id)
+    if asset is None:
+        raise KeyError(asset_id)
+    if head(asset_id) != asset_id:
+        raise Moved(asset_id)
+    made = assets.ingest_bytes(data, asset["original_name"], source=asset["source"])
+    done = supersede(asset_id, made["id"], summary=EDITED)
+    return {"asset_id": made["id"], "version": done["version"], "name": asset["original_name"]}
+
+
+def chat_files(conversation_id: str | None) -> dict[str, dict]:
+    """The files in a chat by name, each in its newest version. `edited` is the person's own change."""
+    if not conversation_id:
+        return {}
+    rows = db.connect().execute(
+        "SELECT a.id, a.original_name FROM assets a JOIN turn_assets ta ON ta.asset_id = a.id"
+        " JOIN turns t ON t.id = ta.turn_id WHERE t.conversation_id = ?"
+        " ORDER BY a.created_at", (conversation_id,)).fetchall()
+    from . import service as assets
+
+    out: dict[str, dict] = {}
+    for r in rows:
+        newest = head(r["id"])
+        asset = assets.get(newest)
+        if asset is None:
+            continue
+        last = (versions(newest) or [{}])[-1]
+        said = last.get("summary") or ""
+        out[r["original_name"]] = {**asset, "edited": said == EDITED or said.startswith(REVERTED)}
+    return out
 
 
 def superseded_assets(lineage_id: str) -> list[str]:

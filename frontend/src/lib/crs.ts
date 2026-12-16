@@ -1224,8 +1224,8 @@ export const api = {
       see the backend's assets.delete() docstring. Safe to call whenever an
       attachment leaves the composer unsent; a no-op is not an error here. */
   deleteAsset: (id: string) => fetch(`${API}/assets/${id}`, { method: 'DELETE' }).then(json),
-  /** A description of an asset shaped for display. Read-only: there is no
-      counterpart that writes, here or on the server. */
+  /** A description of an asset shaped for display. Changing one by hand is
+      web/office/edit.ts, kept with saveEdited. */
   preview: (id: string) => fetch(`${API}/assets/${id}/preview`).then(json),
 
   workspaces: (): Promise<{ workspaces: WorkspaceRow[] }> => fetch(`${API}/workspaces`).then(json),
@@ -1382,6 +1382,12 @@ export const api = {
      it so Revert is only offered when the bytes are actually still there. */
   assetVersions: (id: string): Promise<AssetVersionsData> =>
     fetch(`${API}/assets/${id}/versions`).then(json),
+  /** A document changed by hand in the viewer, kept as the newest version of it. */
+  saveEdited: (id: string, bytes: Uint8Array, name: string): Promise<{ asset_id: string; version: number }> => {
+    const body = new FormData();
+    body.append('file', new Blob([bytes as unknown as BlobPart]), name);
+    return fetch(`${API}/assets/${id}/edited`, { method: 'POST', body }).then(json);
+  },
   revertAsset: (id: string, version: number) =>
     fetch(`${API}/assets/${id}/revert`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },

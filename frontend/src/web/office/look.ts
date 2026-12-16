@@ -99,7 +99,8 @@ export type Range = (ref: string) => (string | number | null)[];
 
 const KINDS: Record<string, ChartData['kind']> = { lineChart: 'line', radarChart: 'line', pieChart: 'pie', doughnutChart: 'doughnut', ofPieChart: 'pie', areaChart: 'area', scatterChart: 'scatter', bubbleChart: 'scatter', stockChart: 'line' };
 
-export function chartOf(root: Element | null, theme: Theme, range?: Range): ChartData | null {
+/** `fresh`: from the cells themselves, not the copy the chart keeps, which is old once one is edited. */
+export function chartOf(root: Element | null, theme: Theme, range?: Range, fresh = false): ChartData | null {
   const area = kid(root, 'chart/plotArea');
   const plots = kids(area).filter((p) => /Chart$/.test(p.localName));
   if (!plots.length) return null;
@@ -109,6 +110,9 @@ export function chartOf(root: Element | null, theme: Theme, range?: Range): Char
   const axes = (p: Element) => kids(p, 'axId').map((a) => att(a, 'val')).join();
   // A cached point names its place: the ones left out are gaps.
   const points = (el: Element | null): (string | number | null)[] => {
+    const link = fresh && range ? kid(el, 'numRef/f')?.textContent ?? kid(el, 'strRef/f')?.textContent : null;
+    const now = link ? range!(link).slice(0, MAX_POINTS) : [];
+    if (now.some((v) => v !== null)) return now;
     const cache = kid(el, 'numRef/numCache') ?? kid(el, 'strRef/strCache') ?? kid(el, 'numLit') ?? kid(el, 'strLit') ?? kid(el, 'multiLvlStrRef/multiLvlStrCache');
     const from = cache?.localName === 'multiLvlStrCache' ? kid(cache, 'lvl') : cache;
     const pts = kids(from, 'pt');

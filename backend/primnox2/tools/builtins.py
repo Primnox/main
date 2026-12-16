@@ -14,6 +14,7 @@ import re
 
 from ..artifacts import review, service as artifacts
 from ..assets import service as assets
+from ..assets import versions as asset_versions
 from ..knowledge import graph as knowledge, live as live_graph
 from ..sandbox import manager, permissions as sandbox_permissions
 from ..storage import db
@@ -299,6 +300,9 @@ def _asset_named(name: str, ctx: ToolContext) -> dict | None:
 
 def _read_asset(args: dict, ctx: ToolContext) -> dict:
     asset = assets.get(args["asset_id"]) or _asset_named(str(args["asset_id"]).strip(), ctx)
+    if asset is not None:
+        # Changed since (by the person, or by a later turn): the newest is the file now.
+        asset = assets.get(asset_versions.head(asset["id"])) or asset
     if asset is None:
         return {"status": "error", "summary": "no such asset",
                 "output": "Pass the asset id (asset_…) or the exact file name shown in this chat."}
