@@ -30,6 +30,8 @@ export function useSwipeDrawer({ enabled, open, drawer, setOpen }: {
       if (t.clientX < EDGE || t.clientX > window.innerWidth - EDGE) return;
       // A dialog, menu or the artifact on top keeps its own touches.
       if (!open && document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"], .fui-MenuPopover')) return;
+      // So does a panel lying over the chat (an artifact, a file, the context panel).
+      if (target.closest('[data-no-swipe]')) return;
       if (scrollsSideways(target, null) || window.getSelection()?.toString()) return;
       from = { x: t.clientX, y: t.clientY, at: Date.now(), way: null };
     };

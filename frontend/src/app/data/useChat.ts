@@ -76,7 +76,7 @@ export function useChat() {
     const { turns, head, incognito, gone, memory_off: memoryOff } = history;
     if (mine !== openSeq.current) return;          // a later open won
     setOpenError(null);
-    seenReply(id);
+    seenReply(id, turns.some((t: { status: string }) => !['completed', 'failed', 'cancelled'].includes(t.status)));
     setState((s) => ({
       ...s,
       id,

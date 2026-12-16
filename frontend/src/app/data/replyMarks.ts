@@ -28,9 +28,11 @@ export function noteReplyEvent(e: Pick<CrsEvent, 'kind' | 'conversation_id'>, op
   else if (e.kind === 'turn.cancelled') set(id, null);
 }
 
-/** The person opened this chat. One still writing keeps its mark. */
-export function seenReply(id: string | null) {
-  if (id && marks.get(id) === 'new') set(id, null);
+/** The person opened this chat, and this is whether anything in it is still writing.
+ *  Asked rather than remembered: the event that said it had ended may have been missed
+ *  (a lost connection), and its mark would have gone on breathing for good. */
+export function seenReply(id: string | null, writing: boolean) {
+  if (id) set(id, writing ? 'writing' : null);
 }
 
 export function resetReplyMarks() {

@@ -135,7 +135,7 @@ for (const [name, w, h, light] of [['desk', 1280, 800, false], ['desk', 1280, 80
     await rail();
     await step('23delete', async () => { await app.menu('A question with'); await p.getByRole('menuitem', { name: 'Delete' }).click(); });
     await rail();
-    await step('24select', async () => { await p.getByRole('button', { name: 'Chat list options' }).click(); await p.getByRole('menuitem', { name: 'Select chats' }).click(); await p.getByRole('checkbox').first().click(); }, async () => p.getByRole('toolbar').getByRole('button').last().click());
+    await step('24select', async () => { await p.getByRole('button', { name: 'Chat list options' }).click(); await p.getByRole('menuitem', { name: 'Select chats' }).click(); await p.getByRole('checkbox').first().click(); }, async () => p.getByRole('toolbar').getByRole('button', { name: 'Cancel' }).click());
     await rail();
     await step('25archived', async () => { await p.getByRole('button', { name: 'Chat list options' }).click(); await p.getByRole('menuitem', { name: /archived/i }).click(); });
     await rail();

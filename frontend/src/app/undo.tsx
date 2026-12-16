@@ -16,7 +16,9 @@ export function offerUndo(text: string, undo: () => unknown) {
 }
 
 const useStyles = makeStyles({
-  dock: { position: 'fixed', left: 0, right: 0, bottom: '24px', zIndex: 60, display: 'flex', justifyContent: 'center', pointerEvents: 'none' },
+  dock: { position: 'fixed', left: 0, right: 0, bottom: '24px', zIndex: 60, display: 'flex', justifyContent: 'center', pointerEvents: 'none',
+    // A phone's message box is at the foot of the screen: this stays off it.
+    '@media (max-width: 640px)': { bottom: 'auto', top: '64px' } },
   bar: {
     pointerEvents: 'auto',
     display: 'flex',

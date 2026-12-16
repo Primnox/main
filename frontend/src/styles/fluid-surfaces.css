@@ -409,8 +409,9 @@
   .fui-MenuPopover .fui-MenuItemRadio,
   .fui-MenuPopover .fui-MenuItemCheckbox,
   .fui-Listbox .fui-Option,
-  [role='listbox'] > [role='option'] { min-height: 44px; }
+  [role='listbox'] > [role='option'] { min-height: 44px; align-items: center; }
   .fui-FluentProvider .fui-Tab { min-height: 44px; }
+  .fui-FluentProvider .fui-TableHeaderCell__button { min-height: 40px; }
   .fui-FluentProvider .fui-Button { min-height: 40px; min-width: 40px; }
   .fui-FluentProvider :is(.fui-Input, .fui-SearchBox, .fui-Dropdown) { min-height: 44px; }
   .fui-FluentProvider .pnx-composer button { min-height: 40px; }

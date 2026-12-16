@@ -261,7 +261,7 @@ const useStyles = makeStyles({
     clip: 'rect(0 0 0 0)',
     whiteSpace: 'nowrap',
   },
-  messageTime: { color: tokens.colorNeutralForeground3, marginLeft: tokens.spacingHorizontalXS },
+  messageTime: { whiteSpace: 'nowrap', color: tokens.colorNeutralForeground3, marginLeft: tokens.spacingHorizontalXS },
   assistantBody: { position: 'relative', minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
   assistantText: { whiteSpace: 'pre-wrap' },
   pending: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
@@ -1355,6 +1355,17 @@ export function ChatView({
   const [editing, setEditing] = useState<{ id: string; text: string; older?: boolean } | null>(null);
   const savingEdit = useRef(false);
   const [forking, setForking] = useState(false);
+  const fork = async (turnId: string) => {
+    if (!onFork) return;
+    setForking(true);
+    try {
+      await onFork(turnId);
+    } catch (e) {
+      setComposerError(`Couldn’t continue in a new chat. ${errorText(e, 'Try again.')}`);
+    } finally {
+      setForking(false);
+    }
+  };
   const saveEdit = async () => {
     const text = editing?.text.trim();
     // Enter pressed twice in one tick would otherwise send the edit twice.
@@ -2108,6 +2119,11 @@ export function ChatView({
                                   >
                                     Save to Library
                                   </MenuItem>
+                                  {narrow && onFork && (
+                                    <MenuItem icon={<PnxBranch />} disabled={forking} onClick={() => void fork(t.id)}>
+                                      Continue in a new chat
+                                    </MenuItem>
+                                  )}
                                 </>
                               )}
                             </MenuList>
@@ -2217,23 +2233,15 @@ export function ChatView({
                           )}
                         </span>
                       )}
-                    {onFork && t.status === 'completed' && !state.incognito && (t.assistantText || !!t.artifacts?.length) && (
+                    {/* A phone has no room for it here: it is in the Copy menu there. */}
+                    {!narrow && onFork && t.status === 'completed' && !state.incognito && (t.assistantText || !!t.artifacts?.length) && (
                       <Tooltip content="Continue in a new chat from here" relationship="label">
                         <Button
                           size="small"
                           appearance="subtle"
                           icon={<PnxBranch />}
                           disabled={forking}
-                          onClick={async () => {
-                            setForking(true);
-                            try {
-                              await onFork(t.id);
-                            } catch (e) {
-                              setComposerError(`Couldn’t continue in a new chat. ${errorText(e, 'Try again.')}`);
-                            } finally {
-                              setForking(false);
-                            }
-                          }}
+                          onClick={() => void fork(t.id)}
                         />
                       </Tooltip>
                     )}
@@ -2344,7 +2352,7 @@ export function ChatView({
       )}
       {artifactId && !isHome && (
         <div
-          className={contextOverlay ? styles.panelOverlay : undefined}
+          data-no-swipe className={contextOverlay ? styles.panelOverlay : undefined}
           style={contextOverlay ? { zIndex: 22, width: overlayWidth } : { display: 'contents' }}
         >
           <ArtifactPanel
@@ -2364,7 +2372,7 @@ export function ChatView({
       )}
       {dockedFile && !artifactId && !isHome && (
         <div
-          className={contextOverlay ? styles.panelOverlay : undefined}
+          data-no-swipe className={contextOverlay ? styles.panelOverlay : undefined}
           style={contextOverlay ? { zIndex: 22, width: overlayWidth } : { display: 'contents' }}
         >
           <FilePreviewDialog
@@ -2381,7 +2389,7 @@ export function ChatView({
         <div className={styles.panelScrim} onClick={onToggleContext} aria-hidden="true" />
       )}
       {contextOpen && !isHome && (
-        <div className={contextOverlay ? styles.panelOverlay : undefined} style={contextOverlay ? undefined : { display: 'contents' }}>
+        <div data-no-swipe className={contextOverlay ? styles.panelOverlay : undefined} style={contextOverlay ? undefined : { display: 'contents' }}>
           <ContextPanel
             conversationId={state.id}
             conversationTitle={conversationTitle}

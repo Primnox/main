@@ -15,7 +15,7 @@ describe('marks on chats in the sidebar', () => {
     expect(result.current.get('a')).toBe('writing');
     act(() => noteReplyEvent(ev('turn.completed'), 'b'));
     expect(result.current.get('a')).toBe('new');
-    act(() => seenReply('a'));
+    act(() => seenReply('a', false));
     expect(result.current.size).toBe(0);
   });
   it('says nothing about a reply you watched or stopped', () => {
@@ -27,8 +27,11 @@ describe('marks on chats in the sidebar', () => {
   });
   it('keeps the mark of a chat opened while it is still writing', () => {
     const { result } = renderHook(() => useReplyMarks());
-    act(() => { noteReplyEvent(ev('token'), 'b'); seenReply('a'); });
+    act(() => { noteReplyEvent(ev('token'), 'b'); seenReply('a', true); });
     expect(result.current.get('a')).toBe('writing');
+    // Its end was never heard of (the connection dropped): opening it finds out.
+    act(() => seenReply('a', false));
+    expect(result.current.size).toBe(0);
   });
 });
 
