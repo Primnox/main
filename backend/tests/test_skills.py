@@ -83,7 +83,9 @@ def test_competing_skills_do_not_both_load():
 def test_the_added_skills_are_reachable(request_text, expected):
     """A skill nothing selects is a skill that exists only in the index, where
     it is pure cost."""
-    assert [s.name for s in loader.select(request_text)] == [expected]
+    chosen = loader.select(request_text)
+    assert chosen[0].name == expected
+    assert [s.name for s in chosen[1:]] == chosen[0].along      # nothing but its own companions
 
 
 def test_no_two_skills_claim_the_same_trigger():
@@ -186,10 +188,14 @@ def test_read_skill_rejects_an_unknown_file_without_crashing():
 
 # ── skills that go together ──────────────────────────────────────────────────
 @pytest.mark.parametrize("request_text, expected", [
-    ("build me a small app to split a bill", ["interactive-apps", "ui-design"]),
-    ("make a dashboard of my sales", ["interactive-apps", "ui-design"]),
-    ("build a full stack app for bookings", ["ui-design", "backend-building"]),
+    ("build me a small app to split a bill", ["interactive-apps", "ui-design", "ui-feel"]),
+    ("make a dashboard of my sales", ["interactive-apps", "ui-design", "ui-feel"]),
+    ("build a full stack app for bookings", ["ui-design", "ui-feel", "backend-building"]),
     ("a rest api with a nice ui", ["backend-building", "ui-design"]),
+    ("the menu feels sluggish, fix it", ["ui-feel"]),
+    ("a recipe page that looks like apple", ["apple-style", "ui-design", "ui-feel"]),
+    ("redo it in ios style", ["apple-style", "ui-design", "ui-feel"]),
+    ("how do apples grow", []),
 ])
 def test_an_app_is_built_with_the_design_rules(request_text, expected):
     """Alternatives compete; these do not. An app without the design skill came out as
@@ -202,6 +208,39 @@ def test_every_companion_exists():
     for s in skills.values():
         for name in s.along + s.pairs:
             assert name in skills, f"{s.name} names {name}, which is not a skill"
+
+
+def test_apple_style_colours_can_be_read():
+    """Seen through where they are see-through, on the page and on a cell, light and dark."""
+    import re
+
+    from primnox2.artifacts.review import contrast
+    tokens = dict(re.findall(r"--([\w-]+): light-dark\((.+?)\);", loader.get("apple-style").body))
+
+    def solid(css: str, under: str) -> str:
+        if css.startswith("#"):
+            h = css[1:]
+            return "#" + ("".join(c * 2 for c in h) if len(h) == 3 else h)
+        r, g, b, a = (float(v) for v in re.findall(r"[\d.]+", css))
+        ground = [int(under[i:i + 2], 16) for i in (1, 3, 5)]
+        return "#" + "".join(f"{round(a * c + (1 - a) * u):02x}" for c, u in zip((r, g, b), ground))
+
+    def side(name: str, dark: int) -> str:
+        return re.split(r",\s*(?![^()]*\))", tokens[name])[dark]
+    for dark in (0, 1):
+        for ground in ("bg", "cell"):
+            under = solid(side(ground, dark), "#000000")
+            for ink in ("label", "label-2", "accent-text", "danger"):
+                got = contrast(solid(side(ink, dark), under), under)
+                assert got >= 4.5, f"{ink} on {ground}, {'dark' if dark else 'light'}: {got:.2f}:1"
+        assert contrast("#ffffff", solid(side("accent", dark), "#000000")) >= 4.5
+
+
+@pytest.mark.parametrize("name", ["ui-feel", "apple-style"])
+def test_a_skill_built_on_someone_elses_work_carries_their_licence(name):
+    skill = loader.get(name)
+    assert "MIT License" in (skill.root / "LICENSE").read_text(encoding="utf-8")
+    assert "github.com/" in skill.body and "MIT" in skill.body
 
 
 def test_every_direction_the_design_skill_offers_can_be_read():

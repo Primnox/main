@@ -5,7 +5,7 @@ import { pick, SKILLS, skillPrompt } from '../src/web/skills';
 const names = (t: string) => pick(t).map((s) => s.name);
 describe('skills on the web', () => {
   it('reads every one whole', () => {
-    expect(SKILLS.map((s) => s.name)).toEqual(['ui-design', 'backend-building', 'diagrams']);
+    expect(SKILLS.map((s) => s.name)).toEqual(['ui-design', 'ui-feel', 'apple-style', 'backend-building', 'diagrams']);
     for (const s of SKILLS) {
       expect(s.triggers.length).toBeGreaterThan(5);
       expect(s.body.length).toBeGreaterThan(900);
@@ -14,10 +14,12 @@ describe('skills on the web', () => {
     }
   });
   it.each([
-    ['Build a calculator for tips', ['ui-design']],
-    ['make it look better', ['ui-design']],
+    ['Build a calculator for tips', ['ui-design', 'ui-feel']],
+    ['make it look better', ['ui-design', 'ui-feel']],
     ['write a REST API for bookings', ['backend-building']],
-    ['build a full stack app for a library', ['ui-design', 'backend-building']],
+    ['build a full stack app for a library', ['ui-design', 'ui-feel', 'backend-building']],
+    ['the menu feels sluggish', ['ui-feel']],
+    ['a habit page in apple style', ['apple-style', 'ui-design', 'ui-feel']],
     ['draw a flowchart of signing in', ['diagrams']],
     ['what is the capital of Peru', []],
     ['explain recursion', []],

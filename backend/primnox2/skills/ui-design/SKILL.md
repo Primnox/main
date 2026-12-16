@@ -2,6 +2,7 @@
 name: ui-design
 description: making any page, app or screen look designed, not generated
 triggers: landing page, homepage, home page, portfolio site, portfolio page, pricing page, login page, signup page, sign up page, settings page, checkout page, build a website, make a website, create a website, design a website, website for my, make a web page, build a web page, make a webpage, user interface, ui, ux, ui design, web design, frontend, front end, full stack app, full-stack app, redesign, restyle, look better, look nicer, look good, looks bad, look professional, prettier, ugly, polish the design, better design, modern design
+with: ui-feel
 pairs: backend-building
 ---
 
@@ -44,7 +45,7 @@ Type, with no network (web fonts do not load in an artifact):
 
 ## 3. Rules with numbers
 
-- **Type**: text 16px at 1.5, small print 13px, never under 12px. Three or four sizes in all, with real jumps between them (16, 20, 32, 56). Headings 1.1 line height, `text-wrap: balance`. Lines of text 45 to 75 characters.
+- **Type**: text 16px at 1.5, small print 13px, never under 12px. Three or four sizes in all, with real jumps between them (16, 20, 32, 56). Headings 1.1 line height, `text-wrap: balance`, `letter-spacing: -.02em` from 32px up. Lines of text 45 to 75 characters.
 - **Space**: only 4, 8, 12, 16, 24, 32, 48, 64, 96. Space inside a group is at most half the space between groups. Use space to group things before you use a box.
 - **Colour**: about 90% page, surface and text. The accent is for the main action, what is selected, and the one thing to notice. Green, amber and red mean something or are not used.
 - **Contrast**: text 4.5:1 or more, muted text included. Large text and icons 3:1.
@@ -52,7 +53,8 @@ Type, with no network (web fonts do not load in an artifact):
 - **Depth**: a border or a shadow, not both. Corners: one size for controls, one for containers.
 - **Controls**: 40px tall, 44px for touch. One main button per view; the others are quieter. A button says what it does: "Add expense", not "Submit".
 - **Motion**: 150 to 250ms, on things that change. Nothing loops for decoration. Respect `prefers-reduced-motion`.
-- **Numbers** in columns: right-aligned, `font-variant-numeric: tabular-nums`, with their unit.
+- **Numbers** in columns: right-aligned, `font-variant-numeric: tabular-nums`, with their unit. A number that changes uses them too, or it jitters.
+- **Counts and dates**: "1 item", "2 items" (`Intl.PluralRules`). "3 hours ago" up to a week, then the date.
 - **Icons**: inline SVG, one stroke width, `currentColor`. Never emoji as icons.
 
 ## 4. What makes a page look generated

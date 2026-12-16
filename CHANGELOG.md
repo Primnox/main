@@ -2,6 +2,13 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Pages that feel better, and Apple's style when asked (2026-12-17)
+
+- **ui-feel**, a new skill that comes with every page and app: what should move, how fast, buttons that answer a press,
+  menus that grow from their button, drags that follow the finger. From Emil Kowalski's skills (MIT).
+- **apple-style**, a new skill for "make it look like an iPhone app". From dickwu/apple-design-skill (MIT), without
+  Apple's own guideline text, which that licence doesn't cover.
+
 ### Jev decides in the desktop app, and sees for computer use (2026-12-17)
 
 - **Pick Jev and it reads each message once,** then one model does the whole job: Claude Haiku 5.5 for easy
