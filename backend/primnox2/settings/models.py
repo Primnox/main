@@ -874,6 +874,8 @@ def discover(name: str) -> list[str]:
     # it here, a refresh would quietly move someone who chose it to another.
     if found and (urlsplit(profile["base_url"]).hostname or "") == jev.HOST:
         found.append(jev.JEV)
+        if jev.is_jev(profile["base_url"], profile.get("model") or ""):
+            found.append(profile["model"])      # an older Jev, chosen on purpose
     if found:
         profile["models"] = sorted(set(found))
         if profile.get("model") not in profile["models"]:

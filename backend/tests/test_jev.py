@@ -98,7 +98,7 @@ def test_it_is_asked_once_with_the_message_and_what_came_before(answers):
                                                           {"role": "assistant", "content": "Shall I write it?"}])
     assert said == jev.Decision(1.9, 0.1)
     assert len(asked) == 1
-    assert asked[0]["url"] == f"{OPENROUTER}/decisions" and asked[0]["model"] == "typesafe/jev-1.13"
+    assert asked[0]["url"] == f"{OPENROUTER}/decisions" and asked[0]["model"] == jev.JEV
     assert asked[0]["state"]["message"] == "yes, go on"
     assert [m["from"] for m in asked[0]["state"]["earlier_in_this_chat"]] == ["person", "assistant"]
 
@@ -160,14 +160,15 @@ def test_the_desktop_tools_are_listed_when_jev_says_so(monkeypatch):
         assert runtime._focus("conv_focus", text) is None
 
 
-def test_refreshing_the_model_list_keeps_jev_chosen(monkeypatch):
+@pytest.mark.parametrize("chosen", [jev.JEV, "typesafe/jev-1.13"])
+def test_refreshing_the_model_list_keeps_jev_chosen(monkeypatch, chosen):
     name = f"OR {time.time_ns()}"
-    profiles.save({"name": name, "base_url": OPENROUTER, "kind": "cloud", "model": jev.JEV})
+    profiles.save({"name": name, "base_url": OPENROUTER, "kind": "cloud", "model": chosen})
     try:
         monkeypatch.setattr(profiles, "get_key", lambda _: "k")
         monkeypatch.setattr(profiles, "_fetch", lambda *a, **k: {"data": [{"id": "a/first"}]})
         assert jev.JEV in profiles.discover(name)
-        assert next(p for p in profiles.profiles() if p["name"] == name)["model"] == jev.JEV
+        assert next(p for p in profiles.profiles() if p["name"] == name)["model"] == chosen
     finally:
         profiles.delete(name)
 
@@ -188,9 +189,7 @@ def test_find_wants_both_a_place_and_that_it_is_there(answers):
     assert jev.find((OPENROUTER, "k"), b"png", "the Save button") == (
         0.9, {"left": .1, "top": .2, "right": .3, "bottom": .4})
     assert asked[0]["state"][1]["image_url"]["url"].startswith("data:image/png;base64,")
-    assert asked[0]["model"] == jev.POINTER          # 1.13 refuses a box question
-    jev.check((OPENROUTER, "k"), b"png", "it is open")
-    assert asked[1]["model"] == jev.JEV
+    assert asked[0]["model"] == jev.JEV
     for box in ({"left": .5, "top": .2, "right": .3, "bottom": .4}, {"left": 12, "top": 0, "right": 40, "bottom": 9}, None):
         reply["where"] = {"box": box}
         assert jev.find((OPENROUTER, "k"), b"png", "x") is None

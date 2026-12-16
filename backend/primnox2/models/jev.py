@@ -1,6 +1,6 @@
 """Jev decides, another model does the work.
 
-Jev (typesafe/jev-1.13, TypeSafe, through OpenRouter) is a decision model. It
+Jev (~typesafe/jev-latest, TypeSafe, through OpenRouter) is a decision model. It
 writes nothing: it is sent a state with typed questions and answers with
 numbers, choices or a box on a picture (POST /decisions). So a person who picks
 it is asking for two things, and this module is both:
@@ -40,12 +40,11 @@ from urllib.parse import urlsplit
 log = logging.getLogger("primnox2.jev")
 
 HOST = "openrouter.ai"
-JEV = "typesafe/jev-1.13"
+# OpenRouter's own name for the newest Jev (1.14 on 2026-12-17), asked for by the
+# owner over a fixed version. 1.13 can be chosen too, but it can't say where
+# something is in a picture: it answers 400 to every shape of a `box` question.
+JEV = "~typesafe/jev-latest"
 ROUTER = "typesafe/jev-router"
-# Where something is in a picture is the one question 1.13 doesn't take: it
-# answers 400 to every shape of a `box` question, and 1.14 answered each of them
-# (both asked 2026-12-17, same price).
-POINTER = "typesafe/jev-1.14"
 
 # Each level's model, then the ones OpenRouter moves to by itself when it is
 # busy or down. The web app's list (web/client/src/model/jev.ts), so a chat is
@@ -291,7 +290,7 @@ def find(at: "tuple[str, str]", png: bytes, what: str) -> "tuple[float, dict] | 
     answers = ask(*at, ["A screenshot of one window of a computer program.", _picture(png)], {
         "there": {"type": "noul", "instructions": f"This can be seen in the screenshot: {what}"},
         "where": {"type": "box", "instructions": f"In the screenshot: {what}"},
-    }, model=POINTER, timeout=LOOK_S)
+    }, timeout=LOOK_S)
     there = _number(answers, "there", "noul", 1)
     box = ((answers or {}).get("where") or {}).get("box")
     if there is None or not isinstance(box, dict):
