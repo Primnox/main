@@ -29,6 +29,7 @@ import {
 } from '@fluentui/react-components';
 import { BusyIcon, GooSpinner, onDeviceFor, PnxAdd, PnxCheckCircleFilled, PnxDelete, PnxDownload, PnxEdit, PnxMore, PnxNote, PnxPin, PnxPinFilled, PnxPinOff, PnxPlug, PnxRefresh, PnxUpload } from '@primnox/ui';
 import { api, type ConnectionTest, type ModelHealth, type ModelProfileRow, type ModelProfiles, errorText } from '../../lib/crs';
+import { jevDecides, jevName } from '../../lib/jevName';
 import { IS_WEB } from '../../lib/platform';
 import { GuideInline } from './GuideInline';
 import { ProfileDialog } from './ProfileDialog';
@@ -48,9 +49,7 @@ const useStyles = makeStyles({
   hiddenInput: { display: 'none' },
 });
 
-/** The tester credit's model: Jev decides, and Primnox picks (web/client/src/model/jev.ts). */
-const JEV = 'typesafe/jev-router';
-const modelName = (m: string) => (m === JEV ? 'Jev' : m);
+const modelName = (m: string) => jevName(m) ?? m;
 
 /* Status comes from two sources that can disagree, and the disagreement is
    the interesting part: a probe says whether the endpoint answers right now,
@@ -266,7 +265,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
                   )}
                 </div>
                 <Caption1 className={s.sub}>
-                  {p.model === JEV && !result ? 'Jev reads each message and Primnox picks the model for it.' : `${status.label} · ${p.base_url}`}
+                  {jevDecides(p.model) && !result ? 'Jev reads each message and Primnox picks the model for it.' : `${status.label} · ${p.base_url}`}
                 </Caption1>
               </div>
               <div className={s.cardActions}>

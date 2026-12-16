@@ -58,8 +58,13 @@ class CaptureError(RuntimeError):
     """The window could not be drawn. The message is written for the model."""
 
 
-def capture(target: targets.Target) -> Image.Image:
-    """Render one window to an image, or raise with a reason worth reading."""
+def capture(target: targets.Target, whole: bool = False) -> Image.Image:
+    """Render one window to an image, or raise with a reason worth reading.
+
+    PrintWindow draws the frame too, from its top-left corner, so a picture the
+    size of the inside is missing a title bar's worth at the bottom. `whole`
+    asks for all of it: for a picture something is going to be located in.
+    """
     if target.minimized:
         raise CaptureError(
             f"{target.label()} is minimized, so there is nothing to capture. "
@@ -68,7 +73,7 @@ def capture(target: targets.Target) -> Image.Image:
             "accessibility tree instead, which works while minimized, or ask "
             "the user to restore the window.")
 
-    left, top, right, bottom = win32gui.GetClientRect(target.hwnd)
+    left, top, right, bottom = (win32gui.GetWindowRect if whole else win32gui.GetClientRect)(target.hwnd)
     width, height = right - left, bottom - top
     if width <= 0 or height <= 0:
         raise CaptureError(f"{target.label()} has no drawable area.")

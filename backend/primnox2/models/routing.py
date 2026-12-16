@@ -27,7 +27,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 
-from . import health
+from . import health, jev
 
 log = logging.getLogger("primnox2.routing")
 
@@ -197,14 +197,17 @@ def _capability_score(base_url: str, model: str) -> float:
     return round(tools * 0.75 + window * 0.25, 4)
 
 
-def _provider_for(base_url: str, api_type: str, api_key: str, model: str, kind: str = ""):
+def _provider_for(base_url: str, api_type: str, api_key: str, model: str, kind: str = "",
+                  backups: "list[str] | None" = None):
     from .gateway import (AnthropicProvider, OpenAICompatProvider,
                           on_device_for, requires_key_for)
     if api_type == "anthropic":
         return AnthropicProvider(base_url, api_key, model, on_device_for(kind, base_url),
                                  requires_key_for(kind, base_url))
-    return OpenAICompatProvider(base_url, api_key, model, on_device_for(kind, base_url),
-                                requires_key_for(kind, base_url), kind=kind)
+    provider = OpenAICompatProvider(base_url, api_key, model, on_device_for(kind, base_url),
+                                    requires_key_for(kind, base_url), kind=kind)
+    provider.backups = backups or []
+    return provider
 
 
 def head_candidate() -> Candidate:
@@ -238,6 +241,8 @@ def _candidate_from_row(row: dict, *, origin: str, preference: float,
                   name, base, model)
         return None
 
+    model, stand_ins = jev.writer(base, model)
+
     # `kind`, not the URL — a gateway listening on 127.0.0.1 is a cloud
     # destination wearing a local address, and treating it as on-device
     # here would let a local session fall back to it and skip scrubbing.
@@ -259,7 +264,8 @@ def _candidate_from_row(row: dict, *, origin: str, preference: float,
 
     return Candidate(
         label=name,
-        provider=_provider_for(base, str(row.get("api_type") or "openai"), key, model, kind),
+        provider=_provider_for(base, str(row.get("api_type") or "openai"), key, model, kind,
+                               *([stand_ins] if stand_ins else [])),
         # OmniRoute answers on its free tier with nothing configured, so a
         # keyless gateway belongs in the chain; a keyless cloud endpoint
         # does not, and was filtered out above.

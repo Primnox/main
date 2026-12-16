@@ -510,10 +510,10 @@ class Session:
                             f"{self.target.title}", status="done")
         return snapshot
 
-    def capture(self):
+    def capture(self, whole: bool = False):
         grants.require(self.grant, grants.READ, self.target)
         self.target = targets.resolve(self.grant.handle)
-        image = vision.capture(self.target)
+        image = vision.capture(self.target, whole=True) if whole else vision.capture(self.target)
         self.record("capture", f"captured {self.target.title} "
                                f"({image.width}×{image.height})", status="done")
         return image

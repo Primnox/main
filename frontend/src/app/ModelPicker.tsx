@@ -15,6 +15,7 @@ import {
 } from '@fluentui/react-components';
 import { PnxChevronDown, PnxSettings } from '@primnox/ui';
 import { IS_WEB } from '../lib/platform';
+import { jevName } from '../lib/jevName';
 import { api } from '../lib/crs';
 
 interface ModelProfile {
@@ -97,7 +98,7 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
 
   const active = profiles.find((p) => p.active);
   // Testers see which model answers, not how it's paid for.
-  const shown = (p?: { name: string; model: string }) => (p?.model === 'typesafe/jev-router' ? 'Jev' : p?.name);
+  const shown = (p?: { name: string; model: string }) => (p && (jevName(p.model) ?? p.name));
 
   const select = async (name: string) => {
     setBusy(name);

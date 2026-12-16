@@ -2,6 +2,15 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Jev decides in the desktop app, and sees for computer use (2026-12-17)
+
+- **Pick Jev 1.13 and it reads each message once,** then one model does the whole job: Claude Haiku 5.5 for easy
+  messages and quick jobs on your computer, GPT-6.1 Terra for hard ones. Jev Router could change model halfway.
+- **Primnox can click what only a picture shows** (games, players, drawn apps): Jev is shown the window and says where.
+  It asks before the first picture of a window is sent, and doesn't click when it isn't sure.
+- **Looking to check:** "is the video playing?" is answered from a picture of the window.
+- Pointing uses Jev 1.14, because 1.13 can't answer where something is.
+
 ### A long job no longer dies when the model goes quiet (2026-12-17)
 
 - **Fixed:** when a model went silent after some tools had run, the whole job failed. It is now asked to go on from where
