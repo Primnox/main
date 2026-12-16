@@ -15,7 +15,7 @@ import { ModelRouter, type ChatMessage } from '../../../web/client/src/model';
 import type { Attachment } from '../../../web/client/src/model/types';
 import { AdminError, type AdminApi, type Limits, type Role } from './admin';
 import { openChats } from './adminChats';
-import { FileMissing, Files, MAX_FILE_BYTES, kindOf, readBytes, toBase64, type FileMeta } from './files';
+import { FileMissing, Files, MAX_FILE_BYTES, isOffice, kindOf, readBytes, toBase64, type FileMeta } from './files';
 import { EventBus, FakeSocket } from './bus';
 import { toModelProfile } from './profiles';
 import { TESTER_PROFILE_NAME, limitMessage, type TesterUsage } from '../../../web/client/src/model/testerCredit';
@@ -987,7 +987,7 @@ export class WebBackend {
       if (conv?.incognito) throw new HttpError(400, 'Incognito chats keep nothing, so files can\u2019t be attached here.');
       const kind = kindOf(name, file.type);
       if (!kind)
-        throw new HttpError(400, `Primnox Web can read pictures, PDFs and text files. Save ${name} as a PDF or text first, or open it in the desktop app.`);
+        throw new HttpError(400, /\.(doc|xls|ppt)$/i.test(name) ? `${name} is in an older Office format. Save it as .${name.split('.').pop()!.toLowerCase()}x, then add it again.` : `Primnox Web can read Word, Excel and PowerPoint files, pictures, PDFs and text. Save ${name} as one of those first.`);
       if (file.size > MAX_FILE_BYTES) throw new HttpError(400, `${name} is over 20 MB. Attach a smaller file, or use the desktop app.`);
       const f: FileMeta = {
         id: `asset_${crypto.randomUUID()}`,
@@ -1026,9 +1026,21 @@ export class WebBackend {
     });
     this.on('GET', '/assets/{id}/preview', async (_r, { id }) => {
       const f = meta(id);
+      if (isOffice(f.kind)) return (await import('./office')).officePreview(f.kind, await this.fileBytes(f));
       if (f.kind !== 'text') return { kind: f.kind };
       const text = new TextDecoder().decode(await this.fileBytes(f));
-      return { kind: 'text', text: text.slice(0, TEXT_CHARS), truncated: text.length > TEXT_CHARS };
+      // The same shapes the desktop answers with, so a CSV is a sheet here too and a page is a page.
+      if (/\.(csv|tsv)$/i.test(f.name)) return { kind: 'sheets', sheets: [(await import('./office/sheet')).csvSheet(text, f.name)] };
+      const ext = /\.([^.]+)$/.exec(f.name)?.[1]?.toLowerCase() ?? 'text';
+      const part = { text: text.slice(0, TEXT_CHARS), truncated: text.length > TEXT_CHARS };
+      if (ext === 'html' || ext === 'htm') return { kind: 'web', language: 'html', ...part };
+      return { kind: 'text', language: ext === 'md' ? 'markdown' : ext, ...part };
+    });
+    this.on('GET', '/assets/{id}/slide-image/{ref}', async (_r, { id, ref }) => {
+      const f = meta(id);
+      const pic = isOffice(f.kind) ? await (await import('./office')).officePicture(f.kind, await this.fileBytes(f), Number(ref)).catch(() => null) : null;
+      if (!pic) throw new HttpError(404, 'That picture couldn\u2019t be read from the file.');
+      return new Response(pic.bytes as unknown as BodyInit, { status: 200, headers: { 'content-type': pic.mime } });
     });
     this.on('DELETE', '/assets/{id}', async (_r, { id }) => {
       const f = this.store.files.find((x) => x.id === id);
@@ -1084,8 +1096,14 @@ export class WebBackend {
         }
         count++;
         bytes += data.length;
-        if (f.kind === 'text') {
-          const text = new TextDecoder().decode(data);
+        if (f.kind === 'text' || isOffice(f.kind)) {
+          let text: string;
+          try {
+            text = isOffice(f.kind) ? await (await import('./office')).officeText(f.kind, data) : new TextDecoder().decode(data);
+          } catch {
+            notes.push(`[${f.name} was attached, but it couldn't be read. It may be password-protected or damaged.]`);
+            continue;
+          }
           const cut = text.length > TEXT_CHARS ? `${text.slice(0, TEXT_CHARS)}\n[… the rest of ${f.name} is left out]` : text;
           // A fence longer than any in the file, so nothing in it can end the block and read as the person's words.
           const fence = '`'.repeat(Math.max(3, ...(cut.match(/`+/g) ?? []).map((r) => r.length + 1)));

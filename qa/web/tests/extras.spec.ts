@@ -1,5 +1,6 @@
 /* Your own commands, tables you can use, changing a reply, carrying on elsewhere, the map, swipes and undo. */
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { App, bot, expect, test, wire } from '../rig/fixtures';
 import type { Page } from '@playwright/test';
 
@@ -613,4 +614,70 @@ test('EX-031 the design rules go with a page, and not with a question', async ({
   await expect(app.asks.last()).toContainText('Polish the design');
   await app.settled();
   expect(await said()).toContain('Designing a screen');
+});
+
+const OFFICE = path.resolve('../../frontend/tests/fixtures/office');
+test('EX-032 Word, Excel, PowerPoint and PDF files open as they look, and their words reach the model @core @phone', async ({ app }) => {
+  const { page } = app;
+  const viewer = page.getByRole('dialog').first();
+  await page.locator('input[type=file]').first().setInputFiles(['real.pptx', 'trip.xlsx', 'notes.docx'].map((f) => path.join(OFFICE, f)));
+  await expect(page.getByText('notes.docx').first()).toBeVisible();
+  await app.ask('What do these say?');
+  const said = JSON.stringify((await app.who.state()).completions.at(-1)!.messages);
+  for (const words of ['Speaker notes: Welcome everyone.', '₹2,800', 'These words sit inside a content control']) expect(said).toContain(words);
+
+  const phone = (page.viewportSize()?.width ?? 1280) < 700;
+  if (phone) await page.getByRole('button', { name: 'Show sidebar' }).first().click();
+  await page.getByRole('button', { name: 'Library', exact: true }).first().click();
+  const open = async (name: string) => {
+    await page.getByText(name, { exact: true }).first().click();
+    await expect(viewer).toBeVisible();
+  };
+  const shut = async () => {
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  };
+  await open('real.pptx');
+  await expect(viewer.getByRole('heading', { name: 'Quarterly review' })).toBeVisible();
+  for (let i = 2; i <= 5; i++) await viewer.getByRole('button', { name: 'Next slide' }).click();
+  await expect(viewer.getByText('5 of 5')).toBeVisible();
+  // The button at the end is off, and the keys still work.
+  if (!phone) {
+    await page.keyboard.press('Home');
+    await expect(viewer.getByText('1 of 5')).toBeVisible();
+  }
+  await shut();
+  await open('trip.xlsx');
+  await viewer.getByRole('tab', { name: 'Costs' }).click();
+  await viewer.locator('[data-at="4-4"]').click();
+  await expect(viewer.getByText('=C5-D5')).toBeVisible();
+  await shut();
+  await open('notes.docx');
+  await viewer.getByRole('searchbox', { name: 'Find in this document' }).fill('control');
+  await expect(viewer.getByText('1 of 2')).toBeVisible();
+});
+
+test('EX-033 a PDF is drawn by the app: pages, find, and a word for what can’t be opened @core @phone', async ({ app }) => {
+  const { page } = app;
+  // Three pages of Helvetica, written by hand: nothing to install and nothing to keep.
+  const parts = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R 4 0 R 5 0 R]/Count 3>>', ...[6, 7, 8].map((c) => `<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 560]/Contents ${c} 0 R/Resources<</Font<</F 9 0 R>>>>>>`),
+    ...['one', 'two', 'three'].map((w) => { const t = `BT /F 24 Tf 40 480 Td (Page ${w} of the book) Tj ET`; return `<</Length ${t.length}>>stream\n${t}\nendstream`; }), '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'];
+  let pdf = '%PDF-1.4\n';
+  const at = parts.map((x, i) => { const o = pdf.length; pdf += `${i + 1} 0 obj${x}endobj\n`; return o; });
+  const x = pdf.length;
+  pdf += `xref\n0 ${parts.length + 1}\n0000000000 65535 f \n${at.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}trailer<</Size ${parts.length + 1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
+  if ((page.viewportSize()?.width ?? 1280) < 700) await page.getByRole('button', { name: 'Show sidebar' }).first().click();
+  await page.getByRole('button', { name: 'Library', exact: true }).first().click();
+  await expect(page.getByRole('tab', { name: 'Artifacts' })).toBeVisible();
+  await page.getByRole('main').locator('input[type=file]').last().setInputFiles([{ name: 'book.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf) }, { name: 'bad.docx', mimeType: '', buffer: Buffer.from('only words') }]);
+  await page.getByText('book.pdf', { exact: true }).first().click();
+  const viewer = page.getByRole('dialog').first();
+  await expect(viewer.getByText('Page 1 of 3')).toBeVisible({ timeout: 20_000 });
+  await expect(viewer.getByText('Page one of the book')).toBeAttached();
+  await viewer.getByRole('searchbox', { name: 'Find in this PDF' }).fill('three');
+  await expect(viewer.getByText('1 of 1', { exact: true })).toBeVisible();
+  await expect(viewer.getByText(/Page [23] of 3/)).toBeVisible();
+  await viewer.getByRole('button', { name: 'Close' }).first().click();
+  await page.getByText('bad.docx', { exact: true }).first().click();
+  await expect(viewer.getByText(/won’t open here\. It is damaged/)).toBeVisible();
 });

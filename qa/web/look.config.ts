@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const url = 'http://localhost:5480';
 export default defineConfig({
-  testDir: '.', testMatch: process.env.PIN ? 'pin.look.spec.ts' : process.env.ART ? 'art.look.spec.ts' : process.env.DROP ? 'drop.look.spec.ts' : process.env.MONKEY ? 'monkey.spec.ts' : process.env.PROF ? 'prof.spec.ts' : process.env.FILM ? /film\.spec\.ts/ : process.env.STATES ? 'states.spec.ts' : 'look.spec.ts',
+  testDir: '.', testMatch: process.env.FILES ? 'files.look.spec.ts' : process.env.PIN ? 'pin.look.spec.ts' : process.env.ART ? 'art.look.spec.ts' : process.env.DROP ? 'drop.look.spec.ts' : process.env.MONKEY ? 'monkey.spec.ts' : process.env.PROF ? 'prof.spec.ts' : process.env.FILM ? /film\.spec\.ts/ : process.env.STATES ? 'states.spec.ts' : 'look.spec.ts',
   outputDir: './out/evidence',
   timeout: 240_000,
   expect: { timeout: 10_000 },
@@ -13,6 +13,6 @@ export default defineConfig({
   use: { baseURL: url, screenshot: 'only-on-failure', trace: 'retain-on-failure', actionTimeout: 10_000, viewport: { width: 1280, height: 800 } },
   webServer: { command: 'npx tsx rig/server.ts', stdout: 'pipe', stderr: 'pipe', url, reuseExistingServer: true, timeout: 30_000 },
   projects: [
-    { name: 'chromium', use: { browserName: 'chromium' } },
+    { name: 'chromium', use: { browserName: (process.env.BROWSER_NAME ?? 'chromium') as 'chromium' } },
   ],
 });

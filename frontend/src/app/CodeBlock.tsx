@@ -102,11 +102,11 @@ const THEME: PrismTheme = {
  * a wrong grammar colours code confidently and misleadingly. One-line blocks
  * drop the gutter, since a lone "1" says nothing.
  */
-export function CodeBlock({ language, code }: { language: string; code: string }) {
+export function CodeBlock({ language, code, whole = false }: { language: string; code: string; /** A file opened to be read: never folded. */ whole?: boolean }) {
   const styles = useStyles();
   const [copied, setCopied] = useState(false);
   const lineCount = code.split('\n').length;
-  const foldable = lineCount > FOLD_AT;
+  const foldable = !whole && lineCount > FOLD_AT;
   const [open, setOpen] = useState(false);
   const folded = foldable && !open;
   const preRef = useRef<HTMLPreElement | null>(null);

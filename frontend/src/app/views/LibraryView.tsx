@@ -136,7 +136,8 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
       try {
         await api.upload(file);
       } catch (e) {
-        failed.push(`${file.name}: ${errorText(e, 'failed')}`);
+        const why = errorText(e, 'failed');
+        failed.push(why.startsWith(file.name) ? why : `${file.name}: ${why}`);
       }
     }
     setUploading(false);
@@ -296,7 +297,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
           }}
         />
         {filter !== 'Artifacts' && (<>
-        {/* Office files are the desktop's: Primnox Web keeps pictures, PDFs and text. */}
+        {/* Primnox Web reads a file afresh each time, so it has no old ones to read again. */}
         {!IS_WEB && (
         <Tooltip content="Re-read Word, Excel and PowerPoint files uploaded before their text could be extracted" relationship="description">
           <Button appearance="subtle" className={busyButtonClass('long', reprocessing)} icon={<PnxRefresh />} disabled={reprocessing} onClick={reprocess}>

@@ -29,7 +29,10 @@ import { api, type AssetVersions } from '../lib/crs';
 import { assetLinkProps, useAssetUrl } from '../lib/assetUrl';
 import { MarkdownMessage } from './MarkdownMessage';
 import { ResizeHandle, usePaneWidth } from './ResizeHandle';
+import { useWindowWidth } from './useWidth';
+import { CodeBlock } from './CodeBlock';
 import { DocViewer } from './viewer/DocViewer';
+import { PdfViewer } from './viewer/PdfViewer';
 import { SheetViewer, type Sheet } from './viewer/SheetViewer';
 import { SlideViewer, type ViewerKeys } from './viewer/SlideViewer';
 
@@ -41,6 +44,11 @@ export interface PreviewTarget {
 const useStyles = makeStyles({
   // Slides, sheets and pages are read here, not glanced at.
   surface: { width: 'min(1180px, 94vw)', maxWidth: 'none', outlineStyle: 'none' },
+  /* A phone's whole screen, and Download and Close as two buttons by the name: stacked
+     under the file they took a fifth of it. */
+  phone: { width: '100vw', height: '100dvh', maxHeight: '100dvh', margin: 0, padding: '10px 12px max(10px, env(safe-area-inset-bottom))', borderRadius: 0, border: 'none', boxSizing: 'border-box' },
+  phoneBody: { height: '100%', maxHeight: 'none' },
+  phoneTitle: { display: 'flex', alignItems: 'center', gap: '2px', gridColumnEnd: 'span 3', '& > h2, & > span:first-child': { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: tokens.fontSizeBase400 } },
   /* Docked: the same viewer as a panel beside the chat, floating like the
      artifact panel, so a file a reply makes can open without covering it. */
   dock: {
@@ -144,6 +152,7 @@ export function FilePreviewDialog({
 }) {
   const styles = useStyles();
   const pane = usePaneWidth('chat.file', 520, 320, 960);
+  const phone = useWindowWidth() < 640;
   const ring = siblings && onNavigate ? siblings.filter((f, i) => siblings.findIndex((g) => g.id === f.id) === i) : [];
   const at = target ? ring.findIndex((f) => f.id === target.id) : -1;
   const canMove = at >= 0 && ring.length > 1;
@@ -197,12 +206,30 @@ export function FilePreviewDialog({
     if (docked || !preview) return undefined;
     const claim = () => {
       const el = surface.current;
-      if (el && !el.contains(document.activeElement) && !document.activeElement?.closest('[role="dialog"],[role="menu"]')) el.focus();
+      const on = document.activeElement;
+      if (!el || (on?.closest('[role="dialog"],[role="menu"]') && !el.contains(on))) return;
+      // Onto the file itself: the arrows and Page Down should move through it, and Enter not download it.
+      if (!el.contains(on) || on === el || on?.matches('a,button')) (el.querySelector<HTMLElement>('[role="region"],[aria-label^="Slides in"]') ?? el).focus({ preventScroll: true });
     };
     claim();
-    const t = setTimeout(claim, 250);
+    const t = setTimeout(() => !surface.current?.contains(document.activeElement) && claim(), 250);
     return () => clearTimeout(t);
   }, [preview, docked]);
+
+  /* What had focus can leave the page (a link on a PDF page scrolled away), and the keys went
+     with it: Esc did nothing until something was clicked. */
+  const shut = useRef(onClose);
+  shut.current = onClose;
+  useEffect(() => {
+    if (docked || !target) return undefined;
+    const lost = (e: KeyboardEvent) => {
+      if (document.activeElement !== document.body || !surface.current) return;
+      if (e.key === 'Escape') shut.current();
+      else surface.current.focus({ preventScroll: true });
+    };
+    document.addEventListener('keydown', lost);
+    return () => document.removeEventListener('keydown', lost);
+  }, [docked, !target]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Before the early return: a hook runs on every render.
   const shownSrc = useAssetUrl(target?.id, true);
@@ -213,7 +240,7 @@ export function FilePreviewDialog({
   if (error) {
     content = (
       <MessageBar intent="error" layout="multiline">
-        <MessageBarBody>Could not load a preview: {error}</MessageBarBody>
+        <MessageBarBody>{error}</MessageBarBody>
       </MessageBar>
     );
   } else if (!preview || (!shownSrc && ['pdf', 'image', 'video', 'audio'].includes(preview.kind))) {
@@ -224,7 +251,7 @@ export function FilePreviewDialog({
       </div>
     );
   } else if (preview.kind === 'pdf') {
-    content = <iframe src={inlineSrc} title={target.name} className={styles.frame} />;
+    content = <PdfViewer key={target.id} url={inlineSrc} name={target.name} fallback={<iframe src={inlineSrc} title={target.name} className={styles.frame} />} />;
   } else if (preview.kind === 'image') {
     const img = (
       <img
@@ -298,6 +325,8 @@ export function FilePreviewDialog({
         <MarkdownMessage text={preview.text} />
       </article>
     );
+  } else if (preview.kind === 'text' && preview.language && !['text', 'txt', 'log'].includes(preview.language) && !preview.truncated && preview.text.length < 60_000) {
+    content = <CodeBlock whole language={preview.language} code={preview.text} />;
   } else if (preview.kind === 'text' || preview.kind === 'web') {
     content = (
       <pre className={styles.pre}>
@@ -308,7 +337,7 @@ export function FilePreviewDialog({
   } else if (preview.kind === 'sheets' && preview.sheets?.length) {
     content = <SheetViewer key={target.id} sheets={preview.sheets as Sheet[]} />;
   } else if (preview.kind === 'document') {
-    content = <DocViewer blocks={preview.blocks} assetId={target.id} />;
+    content = <DocViewer key={target.id} blocks={preview.blocks} assetId={target.id} cut={preview.cut} />;
   } else if (preview.kind === 'slides') {
     content =
       preview.slides.length === 0 ? (
@@ -323,7 +352,7 @@ export function FilePreviewDialog({
           {preview.kind === 'missing'
             ? 'The stored file is gone.'
             : preview.kind === 'unreadable'
-              ? `This file could not be read${preview.error ? `: ${preview.error}` : '.'}`
+              ? `This file won’t open here. ${preview.reason ?? 'It may be damaged. Download it to open it elsewhere.'}`
               : 'No built-in viewer for this format. Download it to open it elsewhere.'}
         </Body1>
       </div>
@@ -379,12 +408,38 @@ export function FilePreviewDialog({
     );
   }
 
+  const steps = canMove ? (
+      <div className={styles.nav}>
+        <Button
+          appearance="subtle"
+          size="small"
+          icon={<PnxChevronLeft />}
+          aria-label="Previous file"
+          aria-keyshortcuts="ArrowLeft"
+          disabledFocusable={at === 0}
+          onClick={() => move(-1)}
+        />
+        <Caption1 aria-live="polite" className={styles.navCount}>
+          {at + 1} of {ring.length}
+        </Caption1>
+        <Button
+          appearance="subtle"
+          size="small"
+          icon={<PnxChevronRight />}
+          aria-label="Next file"
+          aria-keyshortcuts="ArrowRight"
+          disabledFocusable={at === ring.length - 1}
+          onClick={() => move(1)}
+        />
+      </div>
+  ) : null;
+
   return (
     <Dialog open onOpenChange={(_, d) => !d.open && onClose()}>
       <DialogSurface
         ref={surface}
         tabIndex={-1}
-        className={styles.surface}
+        className={mergeClasses(styles.surface, phone && styles.phone, phone && 'pnx-file-full')}
         onKeyDown={(e) => {
           if (closes(e)) {
             onClose();
@@ -400,40 +455,22 @@ export function FilePreviewDialog({
           move(step);
         }}
       >
-        <DialogBody className={styles.body}>
-          <DialogTitle
-            action={
-              canMove ? (
-                <div className={styles.nav}>
-                  <Button
-                    appearance="subtle"
-                    size="small"
-                    icon={<PnxChevronLeft />}
-                    aria-label="Previous file"
-                    aria-keyshortcuts="ArrowLeft"
-                    disabled={at === 0}
-                    onClick={() => move(-1)}
-                  />
-                  <Caption1 aria-live="polite" className={styles.navCount}>
-                    {at + 1} of {ring.length}
-                  </Caption1>
-                  <Button
-                    appearance="subtle"
-                    size="small"
-                    icon={<PnxChevronRight />}
-                    aria-label="Next file"
-                    aria-keyshortcuts="ArrowRight"
-                    disabled={at === ring.length - 1}
-                    onClick={() => move(1)}
-                  />
-                </div>
-              ) : undefined
-            }
-          >
-            <span key={target.id} className="pnx-pop">{target.name}</span>
+        <DialogBody className={mergeClasses(styles.body, phone && styles.phoneBody)}>
+          {/* An `action` of its own keeps Fluent from adding a second way to close. */}
+          <DialogTitle action={phone ? null : steps}>
+            {phone ? (
+              <div className={styles.phoneTitle}>
+                <span key={target.id} className="pnx-pop">{target.name}</span>
+                {steps}
+                <Button appearance="subtle" icon={<PnxDownload />} as="a" {...assetLinkProps(target.id, target.name)} aria-label={`Download ${target.name}`} />
+                <Button appearance="subtle" icon={<PnxDismiss />} aria-label="Close" onClick={onClose} />
+              </div>
+            ) : (
+              <span key={target.id} className="pnx-pop">{target.name}</span>
+            )}
           </DialogTitle>
           <DialogContent className={styles.content}>{content}</DialogContent>
-          <DialogActions>
+          {(!phone || versionNote || (versions && versions.versions.length > 1)) && <DialogActions>
             {versionNote && <Caption1>{versionNote}</Caption1>}
             {versions && versions.versions.length > 1 && (
               <Menu>
@@ -470,18 +507,13 @@ export function FilePreviewDialog({
                 </MenuPopover>
               </Menu>
             )}
-            <Button
-              appearance="primary"
-              icon={<PnxDownload />}
-              as="a"
-              {...assetLinkProps(target.id, target.name)}
-            >
-              Download
-            </Button>
-            <Button appearance="secondary" onClick={onClose}>
-              Close
-            </Button>
-          </DialogActions>
+            {!phone && (
+              <Button appearance="primary" icon={<PnxDownload />} as="a" {...assetLinkProps(target.id, target.name)}>
+                Download
+              </Button>
+            )}
+            {!phone && <Button appearance="secondary" onClick={onClose}>Close</Button>}
+          </DialogActions>}
         </DialogBody>
       </DialogSurface>
     </Dialog>

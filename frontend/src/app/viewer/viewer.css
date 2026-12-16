@@ -1,0 +1,46 @@
+/* Found words in a document or a PDF (FindBox.tsx). makeStyles can't reach ::highlight. */
+::highlight(pnx-found) {
+  background-color: #ffe27a;
+  color: #1b1f24;
+}
+::highlight(pnx-found-now) {
+  background-color: #ff9d3c;
+  color: #1b1f24;
+}
+
+/* pdf.js places each piece of a page's text, unseen, over the picture of it, so it can be
+   selected, copied and found. It sets these properties on the pieces itself. */
+.pnx-pdf-text {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  opacity: 1;
+}
+.pnx-pdf-text :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.pnx-pdf-text span.markedContent {
+  top: 0;
+  height: 0;
+}
+.pnx-pdf-text ::selection {
+  background: rgba(91, 100, 201, 0.35);
+}
+/* Over a picture of the words, so the highlight must let them through. */
+.pnx-pdf-text ::highlight(pnx-found) {
+  background-color: rgba(255, 210, 60, 0.45);
+  color: transparent;
+}
+.pnx-pdf-text ::highlight(pnx-found-now) {
+  background-color: rgba(255, 130, 20, 0.55);
+  color: transparent;
+}

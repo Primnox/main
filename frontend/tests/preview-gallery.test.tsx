@@ -41,13 +41,13 @@ describe('moving through files in the viewer', () => {
   it('stops at the ends instead of wrapping, and the buttons say so', async () => {
     open(files[0]);
     await screen.findByText('1 of 3');
-    expect(screen.getByRole('button', { name: 'Previous file' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Previous file' })).toHaveAttribute('aria-disabled', 'true');
     press('ArrowLeft');
     expect(screen.getByText('1 of 3')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Next file' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Next file' }));
     expect(await screen.findByText('3 of 3')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Next file' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Next file' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('a modified arrow is not navigation', async () => {

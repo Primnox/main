@@ -348,3 +348,7 @@ went back (both are kept on branch `labs`, `labs/strip-face`).
   A check speaks only when it is sure: taste stays in the skill.
 - **A file is shown as it looks** (`assets/office_view.py`, `frontend/src/app/viewer/`). Slides, sheets and pages keep
   their own colours, on white paper in a dark app too.
+- **The web reads files itself** (`frontend/src/web/office/`), since only the page can unseal them. It and the desktop's
+  reader are held to the same answers (`frontend/tests/fixtures/office/*.json`): change both, then write those anew.
+- **Every viewer has the same find** (`FindBox.tsx`): Ctrl+F, how many, Enter for the next. On a phone a file fills the
+  screen, with Download and Close by its name. A button that turns off stays focusable, or the keys go with it.

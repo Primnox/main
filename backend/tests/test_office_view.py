@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import datetime as dt
 import io
+import json
+import os
+from pathlib import Path
 
 import pytest
 
@@ -106,3 +109,51 @@ def test_a_broken_file_says_so(tmp_path):
     for name in ("a.pptx", "a.xlsx", "a.docx"):
         (tmp_path / name).write_bytes(b"not a zip")
         assert described(tmp_path / name)["kind"] == "unreadable"
+
+
+# The web reads these files with its own code (frontend/src/web/office). Both readers are held to
+# the same answers: frontend/tests/webOffice.test.ts checks the other side. After a change meant to
+# alter them, write them anew with PRIMNOX_WRITE_GOLDEN=1 and read the difference.
+SHARED = Path(__file__).resolve().parents[2] / "frontend" / "tests" / "fixtures" / "office"
+
+
+@pytest.mark.parametrize("name", ["real.pptx", "dark.pptx", "orders.xlsx", "trip.xlsx", "notes.docx"])
+def test_the_web_and_the_desktop_read_a_file_the_same(name):
+    got = {k: v for k, v in described(SHARED / name).items() if k not in ("asset_id", "name", "bytes", "mime")}
+    got = json.loads(json.dumps(got))
+    golden = SHARED / f"{name}.json"
+    if os.environ.get("PRIMNOX_WRITE_GOLDEN"):
+        golden.write_text(json.dumps(got, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+    assert got == json.loads(golden.read_text(encoding="utf-8"))
+
+
+def test_a_file_made_by_hand_in_powerpoint_keeps_its_look():
+    one, shapes, photo, numbers, last = described(SHARED / "real.pptx")["slides"]
+    by = {s["text"]: s for s in shapes["shapes"] if s["type"] == "text"}
+    # Coloured only by its style: these were white words on nothing.
+    assert by["Rectangle"]["fill"] == "#4F81BD" and by["Rectangle"]["paras"][0]["runs"][0]["color"] == "#FFFFFF"
+    assert by["Chevron"]["cut"] == "chevron" and any(s.get("line", {}).get("ends") == "e" for s in shapes["shapes"])
+    assert photo["bgPic"] == 0 and any(s.get("path") for s in photo["shapes"])
+    assert any(s["type"] == "image" and s["geom"] == "ellipse" for s in photo["shapes"])
+    table = next(s for s in numbers["shapes"] if s["type"] == "table")
+    assert table["rows"][0]["cells"][0]["fill"] == "#4F81BD" and table["rows"][4]["cells"][0]["across"] == 2
+    chart = next(s for s in numbers["shapes"] if s["type"] == "chart")["chart"]
+    assert chart["kind"] == "column" and chart["series"][1]["line"] and chart["series"][1]["own"] and "₹" in chart["fmt"]
+    assert [s["text"] for s in last["shapes"]] == ["Read me upwards", "From the fallback"] and last["shapes"][0]["vert"] == "up"
+    dark = described(SHARED / "dark.pptx")["slides"][0]
+    assert dark["bg"] == "#000000" and dark["ink"] == "#FFFFFF"
+
+
+def test_word_lists_are_numbered_as_word_numbers_them():
+    blocks = described(SHARED / "notes.docx")["blocks"]
+    said = [(b.get("mark") or f"{b['n']}.", b["text"]) for b in blocks if b["type"] == "number"]
+    assert said == [("1.", "Pack"), ("2.", "Leave"), ("1.", "Plan"), ("a)", "Book the bus"), ("b)", "Book the room"), ("1.I", "Deep"),
+                    ("2.", "Go"), ("1.", "A new list"), ("2.", "Its second")]
+    assert any("content control" in b["text"] for b in blocks)
+
+
+def test_a_file_that_will_not_open_says_why(tmp_path):
+    (tmp_path / "a.docx").write_bytes(b"\xd0\xcf\x11\xe0" + b"\0" * 600)
+    (tmp_path / "b.xlsx").write_bytes(b"only words")
+    assert "password-protected" in described(tmp_path / "a.docx")["reason"]
+    assert described(tmp_path / "b.xlsx")["reason"].startswith("It may be damaged")

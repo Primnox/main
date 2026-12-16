@@ -1,0 +1,331 @@
+{
+ "kind": "document",
+ "blocks": [
+  {
+   "type": "heading",
+   "text": "Field notes",
+   "runs": [
+    {
+     "t": "Field notes"
+    }
+   ],
+   "level": 0,
+   "color": "#17365D"
+  },
+  {
+   "type": "subtitle",
+   "text": "A subtitle",
+   "runs": [
+    {
+     "t": "A subtitle"
+    }
+   ],
+   "color": "#4F81BD"
+  },
+  {
+   "type": "paragraph",
+   "text": "Water is H2O, and 103 is a thousand. Struck out",
+   "runs": [
+    {
+     "t": "Water is H"
+    },
+    {
+     "t": "2",
+     "v": "sub"
+    },
+    {
+     "t": "O, and 10"
+    },
+    {
+     "t": "3",
+     "v": "super"
+    },
+    {
+     "t": " is a thousand. "
+    },
+    {
+     "t": "Struck out",
+     "x": 1
+    }
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "Steps",
+   "runs": [
+    {
+     "t": "Steps"
+    }
+   ],
+   "level": 1,
+   "color": "#365F91"
+  },
+  {
+   "type": "number",
+   "text": "Pack",
+   "runs": [
+    {
+     "t": "Pack"
+    }
+   ],
+   "depth": 0,
+   "n": 1
+  },
+  {
+   "type": "bullet",
+   "text": "Boots",
+   "runs": [
+    {
+     "t": "Boots"
+    }
+   ],
+   "depth": 0
+  },
+  {
+   "type": "number",
+   "text": "Leave",
+   "runs": [
+    {
+     "t": "Leave"
+    }
+   ],
+   "depth": 0,
+   "n": 2
+  },
+  {
+   "type": "image",
+   "ref": 0,
+   "w": 360,
+   "alt": "",
+   "text": ""
+  },
+  {
+   "type": "table",
+   "rows": [
+    [
+     "Day",
+     "Plan",
+     "Cost"
+    ],
+    [
+     "Friday",
+     "Climb",
+     "₹400"
+    ],
+    [
+     "Saturday",
+     "Rest",
+     "₹0"
+    ]
+   ],
+   "cells": [
+    [
+     {
+      "runs": [
+       {
+        "t": "Day"
+       }
+      ]
+     },
+     {
+      "runs": [
+       {
+        "t": "Plan"
+       }
+      ]
+     },
+     {
+      "runs": [
+       {
+        "t": "Cost"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "runs": [
+       {
+        "t": "Friday"
+       }
+      ]
+     },
+     {
+      "runs": [
+       {
+        "t": "Climb"
+       }
+      ]
+     },
+     {
+      "runs": [
+       {
+        "t": "₹400"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "runs": [
+       {
+        "t": "Saturday"
+       }
+      ]
+     },
+     {
+      "runs": [
+       {
+        "t": "Rest"
+       }
+      ]
+     },
+     {
+      "runs": [
+       {
+        "t": "₹0"
+       }
+      ]
+     }
+    ]
+   ],
+   "head": true,
+   "text": ""
+  },
+  {
+   "type": "heading",
+   "text": "Inside a control",
+   "runs": [
+    {
+     "t": "Inside a control"
+    }
+   ],
+   "level": 1,
+   "color": "#365F91"
+  },
+  {
+   "type": "paragraph",
+   "text": "These words sit inside a content control, as whole templates do.",
+   "runs": [
+    {
+     "t": "These words sit inside a content control, as whole templates do."
+    }
+   ]
+  },
+  {
+   "type": "break",
+   "text": ""
+  },
+  {
+   "type": "heading",
+   "text": "Second page",
+   "runs": [
+    {
+     "t": "Second page"
+    }
+   ],
+   "level": 1,
+   "color": "#365F91"
+  },
+  {
+   "type": "paragraph",
+   "text": "The end.",
+   "runs": [
+    {
+     "t": "The end."
+    }
+   ],
+   "align": "center"
+  },
+  {
+   "type": "number",
+   "text": "Plan",
+   "runs": [
+    {
+     "t": "Plan"
+    }
+   ],
+   "depth": 0,
+   "n": 1
+  },
+  {
+   "type": "number",
+   "text": "Book the bus",
+   "runs": [
+    {
+     "t": "Book the bus"
+    }
+   ],
+   "depth": 1,
+   "n": 1,
+   "mark": "a)"
+  },
+  {
+   "type": "number",
+   "text": "Book the room",
+   "runs": [
+    {
+     "t": "Book the room"
+    }
+   ],
+   "depth": 1,
+   "n": 2,
+   "mark": "b)"
+  },
+  {
+   "type": "number",
+   "text": "Deep",
+   "runs": [
+    {
+     "t": "Deep"
+    }
+   ],
+   "depth": 2,
+   "n": 1,
+   "mark": "1.I"
+  },
+  {
+   "type": "paragraph",
+   "text": "Words in between.",
+   "runs": [
+    {
+     "t": "Words in between."
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "text": "Go",
+   "runs": [
+    {
+     "t": "Go"
+    }
+   ],
+   "depth": 0,
+   "n": 2
+  },
+  {
+   "type": "number",
+   "text": "A new list",
+   "runs": [
+    {
+     "t": "A new list"
+    }
+   ],
+   "depth": 0,
+   "n": 1
+  },
+  {
+   "type": "number",
+   "text": "Its second",
+   "runs": [
+    {
+     "t": "Its second"
+    }
+   ],
+   "depth": 0,
+   "n": 2
+  }
+ ],
+ "images": 1
+}

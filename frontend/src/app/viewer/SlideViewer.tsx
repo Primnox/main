@@ -1,13 +1,14 @@
-import { memo, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react';
+import { memo, useEffect, useId, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { Button, Caption1, ToggleButton, Tooltip, makeStyles, mergeClasses, tokens, useFluent } from '@fluentui/react-components';
 import { PnxChevronLeft, PnxChevronRight, PnxDismiss, PnxSlides, PnxTextLines } from '@primnox/ui';
-import { API } from '../../lib/crs';
+import { InnerPicture, useInnerPicture } from '../../lib/assetUrl';
 import { useElementWidth } from '../useWidth';
 import { ChartView, type ChartData } from './ChartView';
+import { CutShape, cut, roomIn } from './shapes';
 
-type Run = { t: string; size?: number; b?: boolean; i?: boolean; u?: boolean; color?: string; font?: string };
-type Para = { runs: Run[]; align?: string; bullet?: string; level?: number; left?: number; indent?: number; before?: number; after?: number; lh?: number };
+export type Run = { t: string; size?: number; b?: boolean; i?: boolean; u?: boolean; color?: string; font?: string };
+export type Para = { runs: Run[]; align?: string; bullet?: string; level?: number; left?: number; indent?: number; before?: number; after?: number; lh?: number };
 type Box = { x: number; y: number; w: number; h: number };
 export type SlideShape = {
   type: 'text' | 'box' | 'image' | 'chart' | 'table';
@@ -15,8 +16,21 @@ export type SlideShape = {
   behind?: boolean;
   rot?: number;
   fill?: string;
-  line?: { color: string; w: number };
+  /** `ends`: an arrowhead at its start (s), its end (e), or both. */
+  line?: { color: string; w: number; dash?: boolean; ends?: string };
   geom?: 'ellipse' | 'line';
+  /** A shape PowerPoint names (shapes.tsx), with its handles; or one drawn point by point. */
+  cut?: string;
+  adj?: number[];
+  path?: { w: number; h: number; d: string };
+  fh?: boolean;
+  fv?: boolean;
+  /** A picture it is filled with. */
+  pic?: number;
+  size?: number;
+  bold?: boolean;
+  align?: string;
+  vert?: 'up' | 'down';
   flip?: boolean;
   radius?: number;
   text?: string;
@@ -30,10 +44,10 @@ export type SlideShape = {
   crop?: number[];
   alt?: string;
   chart?: ChartData;
-  rows?: { h: number; cells: { text: string; paras: Para[]; fill?: string }[] }[];
+  rows?: { h: number; cells: { text: string; paras: Para[]; fill?: string; across?: number; down?: number; /** Covered by a merged neighbour. */ under?: boolean }[] }[];
   cols?: number[];
 };
-export type Slide = { index: number; title: string; shapes: SlideShape[]; notes: string; bg?: string; ink?: string };
+export type Slide = { index: number; title: string; shapes: SlideShape[]; notes: string; bg?: string; bgPic?: number; ink?: string };
 export type DeckPreview = { slides: Slide[]; aspect?: number; width_pt?: number };
 
 const useStyles = makeStyles({
@@ -58,7 +72,7 @@ const useStyles = makeStyles({
   notes: { flex: 'none', maxHeight: '24%', overflow: 'auto', padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`, borderRadius: '12px', backgroundColor: tokens.colorNeutralBackground3, whiteSpace: 'pre-wrap', lineHeight: 1.5, color: tokens.colorNeutralForeground2 },
   slide: { position: 'relative', width: '100%', overflow: 'hidden', containerType: 'inline-size', userSelect: 'text' },
   shape: { position: 'absolute', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' },
-  words: { margin: 0, overflowWrap: 'break-word' },
+  words: { margin: 0, overflowWrap: 'break-word', position: 'relative' },
   picture: { width: '100%', height: '100%', overflow: 'hidden', position: 'relative' },
   table: { width: '100%', height: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' },
   show: { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1000001, display: 'grid', placeItems: 'center', backgroundColor: '#000', outlineStyle: 'none', cursor: 'default' },
@@ -116,12 +130,20 @@ const Words = memo(function Words({ paras, wide, ink, scale = 1 }: { paras: Para
   );
 });
 
+/** A picture behind something: it covers, as PowerPoint's stretched fills nearly always do. */
+function Behind({ assetId, pic, round }: { assetId: string; pic: number; round?: string }) {
+  const src = useInnerPicture(assetId, pic);
+  return src ? <div aria-hidden="true" style={{ position: 'absolute', inset: 0, backgroundImage: `url("${src}")`, backgroundSize: '100% 100%', borderRadius: round }} /> : null;
+}
+
 /** One slide as it looks, at whatever width it is given. */
 export const SlidePicture = memo(function SlidePicture({ slide, aspect, wide, assetId, quiet = false }: { slide: Slide; aspect: number; wide: number; assetId: string; quiet?: boolean }) {
   const s = useStyles();
   const ink = slide.ink ?? '#000';
+  const headId = useId();
   return (
     <div className={s.slide} style={{ aspectRatio: String(aspect), background: slide.bg ?? '#fff' }} aria-hidden={quiet || undefined}>
+      {slide.bgPic !== undefined && <Behind assetId={assetId} pic={slide.bgPic} />}
       {slide.shapes.map((given, i) => {
         // Words with no place of their own are still shown: losing them is worse than guessing.
         const sh: SlideShape = given.box ? given : { ...given, box: { x: 0.07, y: given.title ? 0.08 : 0.3, w: 0.86, h: given.title ? 0.16 : 0.6 } };
@@ -134,24 +156,38 @@ export const SlidePicture = memo(function SlidePicture({ slide, aspect, wide, as
         if (sh.geom === 'line' && sh.line)
           return (
             <svg key={i} className={s.shape} style={{ ...at, overflow: 'visible', minWidth: '1px', minHeight: '1px' }} aria-hidden="true">
-              <line x1="0" x2="100%" y1={sh.flip ? '100%' : '0'} y2={sh.flip ? '0' : '100%'} stroke={sh.line.color} strokeWidth={Math.max(1, sh.line.w)} />
+              {sh.line.ends && (
+                <marker id={`${headId}-${i}`} viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill={sh.line.color} /></marker>
+              )}
+              <line
+                x1="0" x2="100%" y1={sh.flip ? '100%' : '0'} y2={sh.flip ? '0' : '100%'} stroke={sh.line.color} strokeWidth={Math.max(1, sh.line.w)} strokeDasharray={sh.line.dash ? '6 5' : undefined}
+                markerStart={sh.line.ends?.includes('s') ? `url(#${headId}-${i})` : undefined} markerEnd={sh.line.ends?.includes('e') ? `url(#${headId}-${i})` : undefined}
+              />
             </svg>
           );
-        const skin: CSSProperties = {
-          ...at,
-          background: sh.fill,
-          border: sh.line ? `max(1px, ${pt(sh.line.w)}) solid ${sh.line.color}` : undefined,
-          borderRadius: sh.geom === 'ellipse' ? '50%' : sh.radius ? pt(sh.radius) : undefined,
-        };
+        // A named or drawn outline is cut out; everything else is a box, rounded or not.
+        const [bw, bh] = [Math.max(1, sh.box.w * wide), Math.max(1, (sh.box.h * wide) / aspect)];
+        const form = sh.path ?? (sh.cut ? { w: bw, h: bh, d: cut(sh.cut, bw, bh, sh.adj) } : null);
+        const round = sh.geom === 'ellipse' ? '50%' : sh.radius ? pt(sh.radius) : undefined;
+        const skin: CSSProperties = form?.d
+          ? at
+          : { ...at, background: sh.fill, border: sh.line ? `max(1px, ${pt(sh.line.w)}) ${sh.line.dash ? 'dashed' : 'solid'} ${sh.line.color}` : undefined, borderRadius: round };
+        const under = (
+          <>
+            {form?.d && <CutShape {...form} d={form.d} fill={sh.fill} line={sh.line} fh={sh.fh} fv={sh.fv} />}
+            {sh.pic !== undefined && <Behind assetId={assetId} pic={sh.pic} round={round} />}
+          </>
+        );
         if (sh.type === 'image') {
           const [l = 0, t = 0, r = 0, b = 0] = sh.crop ?? [];
           const kw = 1 / Math.max(0.01, 1 - l - r);
           const kh = 1 / Math.max(0.01, 1 - t - b);
           return (
             <div key={i} className={s.shape} style={skin}>
-              <div className={s.picture}>
-                <img
-                  src={`${API}/assets/${assetId}/slide-image/${sh.ref}`}
+              <div className={s.picture} style={{ borderRadius: round }}>
+                <InnerPicture
+                  assetId={assetId}
+                  pic={sh.ref!}
                   alt={quiet ? '' : sh.alt ?? ''}
                   loading="lazy"
                   draggable={false}
@@ -177,8 +213,8 @@ export const SlidePicture = memo(function SlidePicture({ slide, aspect, wide, as
                 <tbody>
                   {sh.rows.map((r, k) => (
                     <tr key={k} style={{ height: `${((r.h * wide) / aspect / wide) * 100}cqw` }}>
-                      {r.cells.map((c, n) => (
-                        <td key={n} style={{ background: c.fill, padding: `${pt(4)} ${pt(8)}`, verticalAlign: 'middle' }}>
+                      {r.cells.map((c, n) => c.under ? null : (
+                        <td key={n} colSpan={c.across} rowSpan={c.down} style={{ background: c.fill, padding: `${pt(4)} ${pt(8)}`, verticalAlign: 'middle' }}>
                           <Words paras={c.paras} wide={wide} ink={ink} />
                         </td>
                       ))}
@@ -189,7 +225,8 @@ export const SlidePicture = memo(function SlidePicture({ slide, aspect, wide, as
             </div>
           );
         if (sh.type === 'text' && (sh.paras || sh.text)) {
-          const [l, t, r, b] = sh.inset ?? [7.2, 3.6, 7.2, 3.6];
+          const room = roomIn(sh.cut, bw, bh, sh.adj);
+          const [l, t, r, b] = (sh.inset ?? [7.2, 3.6, 7.2, 3.6]).map((v, k) => v + room[k]! * (k % 2 ? bh : bw));
           return (
             <div
               key={i}
@@ -199,13 +236,16 @@ export const SlidePicture = memo(function SlidePicture({ slide, aspect, wide, as
               style={{
                 ...skin, padding: `${pt(t!)} ${pt(r!)} ${pt(b!)} ${pt(l!)}`, justifyContent: sh.anchor === 'ctr' ? 'center' : sh.anchor === 'b' ? 'flex-end' : 'flex-start',
                 whiteSpace: sh.nowrap ? 'nowrap' : undefined,
+                // Words on their side: read down the page, or up it.
+                ...(sh.vert ? { writingMode: 'vertical-rl' as const, transform: `${sh.vert === 'up' ? 'rotate(180deg)' : ''} ${at.transform ?? ''}`.trim() || undefined } : {}),
               }}
             >
+              {under}
               <Words paras={sh.paras ?? sh.text!.split('\n').map((t) => ({ runs: [{ t }] }))} wide={wide} ink={ink} scale={sh.scale} />
             </div>
           );
         }
-        return <div key={i} className={s.shape} style={skin} aria-hidden="true" />;
+        return <div key={i} className={s.shape} style={skin} aria-hidden="true">{under}</div>;
       })}
     </div>
   );
@@ -253,6 +293,18 @@ export function SlideViewer({ deck, assetId, name, keys }: { deck: DeckPreview; 
   const last = slides.length - 1;
   const slide = slides[Math.min(at, last)]!;
   const go = (n: number) => setAt(Math.max(0, Math.min(last, n)));
+  // A finger across the slide turns it, as in every other slide app.
+  const swipe = useRef<[number, number] | null>(null);
+  const turned = (e: React.TouchEvent): boolean => {
+    const from = swipe.current;
+    swipe.current = null;
+    const to = e.changedTouches[0];
+    if (!from || !to || e.touches.length) return false;
+    const [dx, dy] = [to.clientX - from[0], to.clientY - from[1]];
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return false;
+    go(at + (dx < 0 ? 1 : -1));
+    return true;
+  };
   const press = (key: string): boolean => {
     if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(key)) go(at + 1);
     else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(key)) go(at - 1);
@@ -293,11 +345,11 @@ export function SlideViewer({ deck, assetId, name, keys }: { deck: DeckPreview; 
   const steps = (
     <>
       <Tooltip content="Previous slide" relationship="label">
-        <Button appearance="subtle" size="small" icon={<PnxChevronLeft />} disabled={at === 0} onClick={() => go(at - 1)} />
+        <Button appearance="subtle" size="small" icon={<PnxChevronLeft />} disabledFocusable={at === 0} onClick={() => go(at - 1)} />
       </Tooltip>
       <Caption1 className={s.count} style={presenting ? { color: 'inherit' } : undefined} aria-live="polite">{at + 1} of {slides.length}</Caption1>
       <Tooltip content="Next slide" relationship="label">
-        <Button appearance="subtle" size="small" icon={<PnxChevronRight />} disabled={at === last} onClick={() => go(at + 1)} />
+        <Button appearance="subtle" size="small" icon={<PnxChevronRight />} disabledFocusable={at === last} onClick={() => go(at + 1)} />
       </Tooltip>
     </>
   );
@@ -309,7 +361,11 @@ export function SlideViewer({ deck, assetId, name, keys }: { deck: DeckPreview; 
             {slides.map((one, i) => <Thumb key={one.index} slide={one} on={i === at} narrow={narrow} onPick={() => go(i)} {...picture} />)}
           </div>
         )}
-        <div className={s.stage}>
+        <div
+          className={s.stage}
+          onTouchStart={(e) => { swipe.current = e.touches.length === 1 ? [e.touches[0]!.clientX, e.touches[0]!.clientY] : null; }}
+          onTouchEnd={turned}
+        >
           <div key={at} className={mergeClasses('pnx-reply-in', s.paper)} style={{ width: `min(100cqw, ${(aspect * 100).toFixed(2)}cqh)` }}>
             <SlidePicture slide={slide} {...picture} />
           </div>
@@ -334,6 +390,8 @@ export function SlideViewer({ deck, assetId, name, keys }: { deck: DeckPreview; 
           tabIndex={-1}
           style={{ cursor: moved ? 'default' : 'none' }}
           onPointerMove={() => setMoved(true)}
+          onTouchStart={(e) => { swipe.current = e.touches.length === 1 ? [e.touches[0]!.clientX, e.touches[0]!.clientY] : null; }}
+          onTouchEnd={(e) => { if (turned(e)) e.preventDefault(); }}
           onClick={(e) => !(e.target as HTMLElement).closest('button') && go(at + (e.clientX < window.innerWidth / 3 ? -1 : 1))}
           onKeyDown={(e) => {
             if (e.key === 'Escape') stop();

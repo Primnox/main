@@ -1,0 +1,1304 @@
+{
+ "kind": "slides",
+ "slides": [
+  {
+   "index": 1,
+   "title": "Quarterly review",
+   "lines": [
+    "Made by hand in PowerPoint"
+   ],
+   "shapes": [
+    {
+     "type": "text",
+     "box": {
+      "x": 0.05625,
+      "y": 0.31065,
+      "w": 0.63752,
+      "h": 0.21435
+     },
+     "text": "Quarterly review",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Quarterly review",
+         "size": 44.0,
+         "color": "#000000",
+         "font": "Calibri"
+        }
+       ],
+       "align": "center"
+      }
+     ],
+     "title": true,
+     "size": 44.0,
+     "bold": false,
+     "align": "center",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.1125,
+      "y": 0.56667,
+      "w": 0.52501,
+      "h": 0.25556
+     },
+     "text": "Made by hand in PowerPoint",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Made by hand in PowerPoint",
+         "size": 32.0,
+         "color": "#404040",
+         "font": "Calibri"
+        }
+       ],
+       "align": "center"
+      }
+     ],
+     "title": false,
+     "size": 32.0,
+     "bold": false,
+     "align": "center",
+     "anchor": "t",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    }
+   ],
+   "notes": "Welcome everyone.",
+   "bg": "#FFFFFF",
+   "ink": "#000000"
+  },
+  {
+   "index": 2,
+   "title": "Rectangle",
+   "lines": [
+    "Rounded_Rectangle",
+    "Chevron",
+    "Right_Arrow",
+    "Isosceles_Triangle",
+    "Diamond",
+    "Hexagon",
+    "Octagon",
+    "Star_5_Point",
+    "Pentagon",
+    "Down_Arrow",
+    "Left_Right_Arrow",
+    "Cross",
+    "Parallelogram",
+    "Oval",
+    "Rectangular_Callout"
+   ],
+   "shapes": [
+    {
+     "type": "text",
+     "box": {
+      "x": 0.045,
+      "y": 0.06667,
+      "w": 0.195,
+      "h": 0.16
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "text": "Rectangle",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Rectangle",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.27751,
+      "y": 0.06667,
+      "w": 0.195,
+      "h": 0.16
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "radius": 14.4,
+     "text": "Rounded_Rectangle",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Rounded_Rectangle",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.51001,
+      "y": 0.06667,
+      "w": 0.195,
+      "h": 0.16
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "cut": "chevron",
+     "text": "Chevron",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Chevron",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.74252,
+      "y": 0.06667,
+      "w": 0.195,
+      "h": 0.16
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "cut": "rightArrow",
+     "text": "Right_Arrow",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Right_Arrow",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.045,
+      "y": 0.29333,
+      "w": 0.195,
+      "h": 0.16
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "cut": "triangle",
+     "text": "Isosceles_Triangle",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Isosceles_Triangle",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.27751,
+      "y": 0.29333,
+      "w": 0.195,
+      "h": 0.16
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "cut": "diamond",
+     "text": "Diamond",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Diamond",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.51001,
+      "y": 0.29333,
+      "w": 0.195,
+      "h": 0.16
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "cut": "hexagon",
+     "text": "Hexagon",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Hexagon",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.74252,
+      "y": 0.29333,
+      "w": 0.195,
+      "h": 0.16
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "cut": "octagon",
+     "text": "Octagon",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Octagon",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.045,
+      "y": 0.52,
+      "w": 0.195,
+      "h": 0.16
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "cut": "star5",
+     "text": "Star_5_Point",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Star_5_Point",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.27751,
+      "y": 0.52,
+      "w": 0.195,
+      "h": 0.16
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "cut": "homePlate",
+     "text": "Pentagon",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Pentagon",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.51001,
+      "y": 0.52,
+      "w": 0.195,
+      "h": 0.16
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "cut": "downArrow",
+     "text": "Down_Arrow",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Down_Arrow",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.74252,
+      "y": 0.52,
+      "w": 0.195,
+      "h": 0.16
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "cut": "leftRightArrow",
+     "text": "Left_Right_Arrow",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Left_Right_Arrow",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.045,
+      "y": 0.74667,
+      "w": 0.195,
+      "h": 0.16
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "cut": "plus",
+     "text": "Cross",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Cross",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.27751,
+      "y": 0.74667,
+      "w": 0.195,
+      "h": 0.16
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "cut": "parallelogram",
+     "text": "Parallelogram",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Parallelogram",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.51001,
+      "y": 0.74667,
+      "w": 0.195,
+      "h": 0.16
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "geom": "ellipse",
+     "text": "Oval",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Oval",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.74252,
+      "y": 0.74667,
+      "w": 0.195,
+      "h": 0.16
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "cut": "wedgeRectCallout",
+     "text": "Rectangular_Callout",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Rectangular_Callout",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "box",
+     "box": {
+      "x": 0.24001,
+      "y": 0.14667,
+      "w": 0.0375,
+      "h": 0.0
+     },
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75,
+      "ends": "e"
+     },
+     "geom": "line"
+    }
+   ],
+   "notes": "",
+   "bg": "#FFFFFF",
+   "ink": "#000000"
+  },
+  {
+   "index": 3,
+   "title": "A picture behind everything",
+   "lines": [
+    "Drawn by hand"
+   ],
+   "shapes": [
+    {
+     "type": "text",
+     "box": {
+      "x": 0.075,
+      "y": 0.26667,
+      "w": 0.60002,
+      "h": 0.53333
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "path": {
+      "w": 7315200.0,
+      "h": 3657600.0,
+      "d": "M0 3657600L1828800 914400L3657600 2743200L5486400 0L7315200 3657600Z"
+     },
+     "text": "Drawn by hand",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Drawn by hand",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.075,
+      "y": 0.08,
+      "w": 0.67502,
+      "h": 0.13333
+     },
+     "text": "A picture behind everything",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "A picture behind everything",
+         "size": 40.0,
+         "b": true,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 40.0,
+     "bold": true,
+     "align": "left",
+     "anchor": "t",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ],
+     "nowrap": true
+    },
+    {
+     "type": "image",
+     "box": {
+      "x": 0.75002,
+      "y": 0.13333,
+      "w": 0.18,
+      "h": 0.32
+     },
+     "geom": "ellipse",
+     "ref": 1,
+     "alt": "image.png"
+    }
+   ],
+   "notes": "",
+   "bg": "#FFFFFF",
+   "ink": "#000000",
+   "bgPic": 0
+  },
+  {
+   "index": 4,
+   "title": "Numbers",
+   "lines": [],
+   "shapes": [
+    {
+     "type": "text",
+     "box": {
+      "x": 0.0375,
+      "y": 0.04005,
+      "w": 0.67502,
+      "h": 0.16667
+     },
+     "text": "Numbers",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Numbers",
+         "size": 44.0,
+         "color": "#000000",
+         "font": "Calibri"
+        }
+       ],
+       "align": "center"
+      }
+     ],
+     "title": true,
+     "size": 44.0,
+     "bold": false,
+     "align": "center",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    },
+    {
+     "type": "table",
+     "box": {
+      "x": 0.045,
+      "y": 0.24,
+      "w": 0.42001,
+      "h": 0.4
+     },
+     "rows": [
+      {
+       "h": 0.08,
+       "cells": [
+        {
+         "text": "City",
+         "paras": [
+          {
+           "runs": [
+            {
+             "t": "City",
+             "font": "Calibri",
+             "b": true,
+             "color": "#FFFFFF"
+            }
+           ]
+          }
+         ],
+         "fill": "#4F81BD"
+        },
+        {
+         "text": "Trips",
+         "paras": [
+          {
+           "runs": [
+            {
+             "t": "Trips",
+             "font": "Calibri",
+             "b": true,
+             "color": "#FFFFFF"
+            }
+           ]
+          }
+         ],
+         "fill": "#4F81BD"
+        },
+        {
+         "text": "Share",
+         "paras": [
+          {
+           "runs": [
+            {
+             "t": "Share",
+             "font": "Calibri",
+             "b": true,
+             "color": "#FFFFFF"
+            }
+           ]
+          }
+         ],
+         "fill": "#4F81BD"
+        }
+       ]
+      },
+      {
+       "h": 0.08,
+       "cells": [
+        {
+         "text": "Hampi",
+         "paras": [
+          {
+           "runs": [
+            {
+             "t": "Hampi",
+             "font": "Calibri"
+            }
+           ]
+          }
+         ],
+         "fill": "#B9CDE5"
+        },
+        {
+         "text": "42",
+         "paras": [
+          {
+           "runs": [
+            {
+             "t": "42",
+             "font": "Calibri"
+            }
+           ]
+          }
+         ],
+         "fill": "#B9CDE5"
+        },
+        {
+         "text": "31%",
+         "paras": [
+          {
+           "runs": [
+            {
+             "t": "31%",
+             "font": "Calibri"
+            }
+           ]
+          }
+         ],
+         "fill": "#B9CDE5"
+        }
+       ]
+      },
+      {
+       "h": 0.08,
+       "cells": [
+        {
+         "text": "Mysuru",
+         "paras": [
+          {
+           "runs": [
+            {
+             "t": "Mysuru",
+             "font": "Calibri"
+            }
+           ]
+          }
+         ],
+         "fill": "#DCE6F2"
+        },
+        {
+         "text": "58",
+         "paras": [
+          {
+           "runs": [
+            {
+             "t": "58",
+             "font": "Calibri"
+            }
+           ]
+          }
+         ],
+         "fill": "#DCE6F2"
+        },
+        {
+         "text": "43%",
+         "paras": [
+          {
+           "runs": [
+            {
+             "t": "43%",
+             "font": "Calibri"
+            }
+           ]
+          }
+         ],
+         "fill": "#DCE6F2"
+        }
+       ]
+      },
+      {
+       "h": 0.08,
+       "cells": [
+        {
+         "text": "Coorg",
+         "paras": [
+          {
+           "runs": [
+            {
+             "t": "Coorg",
+             "font": "Calibri"
+            }
+           ]
+          }
+         ],
+         "fill": "#B9CDE5"
+        },
+        {
+         "text": "36",
+         "paras": [
+          {
+           "runs": [
+            {
+             "t": "36",
+             "font": "Calibri"
+            }
+           ]
+          }
+         ],
+         "fill": "#B9CDE5"
+        },
+        {
+         "text": "26%",
+         "paras": [
+          {
+           "runs": [
+            {
+             "t": "26%",
+             "font": "Calibri"
+            }
+           ]
+          }
+         ],
+         "fill": "#B9CDE5"
+        }
+       ]
+      },
+      {
+       "h": 0.08,
+       "cells": [
+        {
+         "text": "All of them",
+         "paras": [
+          {
+           "runs": [
+            {
+             "t": "All of them",
+             "font": "Calibri"
+            }
+           ]
+          }
+         ],
+         "fill": "#DCE6F2",
+         "across": 2
+        },
+        {
+         "text": "",
+         "paras": [
+          {
+           "runs": []
+          }
+         ],
+         "fill": "#DCE6F2",
+         "under": true
+        },
+        {
+         "text": "100%",
+         "paras": [
+          {
+           "runs": [
+            {
+             "t": "100%",
+             "font": "Calibri"
+            }
+           ]
+          }
+         ],
+         "fill": "#DCE6F2"
+        }
+       ]
+      }
+     ],
+     "cols": [
+      0.3333,
+      0.3333,
+      0.3333
+     ]
+    },
+    {
+     "type": "chart",
+     "box": {
+      "x": 0.49501,
+      "y": 0.24,
+      "w": 0.46501,
+      "h": 0.58667
+     },
+     "chart": {
+      "kind": "column",
+      "cats": [
+       "Q1",
+       "Q2",
+       "Q3",
+       "Q4"
+      ],
+      "series": [
+       {
+        "name": "Sales",
+        "values": [
+         1200.0,
+         1800.0,
+         1500.0,
+         2400.0
+        ],
+        "color": "#4F81BD"
+       },
+       {
+        "name": "Margin",
+        "values": [
+         0.12,
+         0.18,
+         0.16,
+         0.22
+        ],
+        "color": "#C0504D",
+        "line": true,
+        "own": true,
+        "fmt": "0%"
+       }
+      ],
+      "title": "",
+      "stacked": false,
+      "fmt": "\"₹\"#,##0"
+     }
+    }
+   ],
+   "notes": "",
+   "bg": "#FFFFFF",
+   "ink": "#000000"
+  },
+  {
+   "index": 5,
+   "title": "Read me upwards",
+   "lines": [
+    "From the fallback"
+   ],
+   "shapes": [
+    {
+     "type": "text",
+     "box": {
+      "x": 0.0375,
+      "y": 0.13333,
+      "w": 0.075,
+      "h": 0.66667
+     },
+     "text": "Read me upwards",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Read me upwards",
+         "size": 18.0,
+         "color": "#000000",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "t",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ],
+     "vert": "up",
+     "nowrap": true
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.22501,
+      "y": 0.26667,
+      "w": 0.30001,
+      "h": 0.26667
+     },
+     "fill": "#4F81BD",
+     "line": {
+      "color": "#4F81BD",
+      "w": 0.75
+     },
+     "text": "From the fallback",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "From the fallback",
+         "size": 18.0,
+         "color": "#FFFFFF",
+         "font": "Calibri"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 18.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      7.2,
+      3.6,
+      7.2,
+      3.6
+     ]
+    }
+   ],
+   "notes": "",
+   "bg": "#FFFFFF",
+   "ink": "#000000"
+  }
+ ],
+ "aspect": 1.77773,
+ "width_pt": 959.98,
+ "images": 2
+}

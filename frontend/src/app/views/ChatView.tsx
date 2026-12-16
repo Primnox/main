@@ -672,7 +672,8 @@ export function ChatView({
       } catch (e) {
         const message = errorText(e, 'Upload failed.');
         settle(localId, { status: 'failed', error: message });
-        if (here()) setComposerError(`${file.name}: ${message}`);
+        // Most of these name the file already.
+        if (here()) setComposerError(message.startsWith(file.name) ? message : `${file.name}: ${message}`);
       }
     }
   };

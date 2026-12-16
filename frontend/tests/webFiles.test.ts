@@ -63,7 +63,9 @@ describe('Primnox Web attachments', () => {
     expect(kindOf('paper.pdf', '')).toEqual({ kind: 'pdf', mime: 'application/pdf' });
     expect(kindOf('main.py', '')).toMatchObject({ kind: 'text' });
     expect(kindOf('notes.md', 'text/markdown')).toMatchObject({ kind: 'text' });
-    expect(kindOf('deck.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation')).toBeNull();
+    expect(kindOf('deck.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation')).toMatchObject({ kind: 'pptx' });
+    expect(kindOf('budget.xlsm', '')).toMatchObject({ kind: 'xlsx' });
+    expect(kindOf('old.doc', 'application/msword')).toBeNull();
   });
 
   it('uploads, lists and downloads a file; the bytes come back as they went in', async () => {
@@ -122,9 +124,11 @@ describe('Primnox Web attachments', () => {
 
   it('refuses what it cannot read, files over 20 MB, and incognito chats, in sentences', async () => {
     const { b, cid } = await setup();
-    const odd = await upload(b, new File(['x'], 'deck.pptx', { type: 'application/vnd.ms-powerpoint' }), cid);
+    const odd = await upload(b, new File(['x'], 'old.ppt', { type: 'application/vnd.ms-powerpoint' }), cid);
     expect(odd.status).toBe(400);
-    expect(JSON.stringify(odd.json)).toContain('pictures, PDFs and text files');
+    expect(JSON.stringify(odd.json)).toContain('Save it as .pptx, then add it again');
+    const zip = await upload(b, new File(['x'], 'all.zip', { type: 'application/zip' }), cid);
+    expect(JSON.stringify(zip.json)).toContain('can read Word, Excel and PowerPoint files');
 
     const big = await upload(b, new File([new Uint8Array(20 * 1024 * 1024 + 1)], 'big.txt', { type: 'text/plain' }), cid);
     expect(JSON.stringify(big.json)).toContain('over 20 MB');

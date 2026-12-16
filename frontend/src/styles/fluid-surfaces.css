@@ -363,6 +363,9 @@
   .fui-DialogActions .fui-Button { min-height: 44px; }
 }
 
+/* A file on a phone is the whole screen (FilePreviewDialog). */
+.fui-DialogSurface.fui-DialogSurface.pnx-file-full { width: 100vw; border: none; border-radius: 0; }
+
 /* Deleting is red: in its menu, and on the button that does it. */
 .fui-MenuItem.pnx-danger,
 .fui-MenuItem.pnx-danger .fui-MenuItem__icon { color: var(--colorPaletteRedForeground1); }

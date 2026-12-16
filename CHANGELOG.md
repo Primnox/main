@@ -2,6 +2,23 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Every file opens on the web, and opens better everywhere (2026-12-17)
+
+- **Primnox Web reads Word, Excel and PowerPoint files.** Attach one and the model gets its words, tables, numbers and
+  speaker notes; open one and it looks as it does on the desktop. The file is read inside the page, so it still never
+  leaves it unsealed. CSVs open as sheets, Markdown as a document and web pages as pages; all were plain text.
+- **PDFs are drawn by Primnox itself,** in one look with the rest: zoom, find, links and passwords. They show on phones
+  now, where the browser showed one page or nothing.
+- **Decks made in PowerPoint look right:** shapes keep their colours, arrows and drawings their outlines, with picture
+  backgrounds, dark templates, styled tables and a line over bars. On a phone a swipe turns the slide.
+- **Sheets:** choose a range to see its sum, average and count, and copy it. Find steps from match to match. 2,000 rows
+  open instead of 500, and only those in view are drawn.
+- **Word:** lists are numbered as Word numbers them, text inside content controls is no longer missing, and there is
+  find and a text size.
+- **On a phone a file fills the screen.** Download and Close are small buttons by its name.
+- **Fixed:** the keys stopped working at the last slide, and after using a link in a PDF. In Safari, words typed while a
+  file was attaching could vanish.
+
 ### Skills with taste, better files, and viewers that show them (2026-12-16)
 
 - **New skills:** designing a screen (nine worked-out looks, rules with numbers, what makes a page look generated,

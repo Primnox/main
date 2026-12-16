@@ -11,7 +11,7 @@ for (const [tag, width, height, theme] of [['desk', 1280, 800, 'dark'], ['light'
     p.on('pageerror', (e) => console.log('ERR', tag, e.message));
     p.on('console', (m) => m.type() === 'error' && console.log('LOG', tag, m.text().slice(0, 200)));
     await p.addInitScript((m) => localStorage.setItem('primnox.theme-mode', m), theme);
-    const names = ['hampi.pptx', 'plain.pptx', 'trip.xlsx', 'guide.docx', 'guide.pdf'];
+    const names = ['hampi.pptx', 'plain.pptx', 'trip.xlsx', 'guide.docx', 'guide.pdf', 'real.pptx', 'long.pdf'];
     if (tag === 'desk') for (const n of names) {
       const r = await request.post(`${API}/assets`, { multipart: { file: { name: n, mimeType: 'application/octet-stream', buffer: readFileSync(path.join(process.env.VIEW!, n)) } } });
       expect(r.ok()).toBeTruthy();
@@ -41,5 +41,7 @@ for (const [tag, width, height, theme] of [['desk', 1280, 800, 'dark'], ['light'
       await p.getByRole('tab', { name: 'Costs' }).click(); await p.locator('[data-at="5-4"]').click(); await snap('sheet-costs');
       await p.getByRole('tab', { name: 'Packing' }).click(); await p.getByLabel('Find in this sheet').fill('water'); await snap('sheet-packing'); await shut();
     });
+    await step('real', async () => { await open('real.pptx'); for (let i = 2; i <= 4; i++) { await p.keyboard.press('ArrowRight'); await snap(`real${i}`); } await shut(); });
+    await step('pdf', async () => { await open('guide.pdf'); await snap('pdf'); await shut(); await open('long.pdf'); await expect(p.getByText('Page 1 of 40')).toBeVisible(); await p.getByRole('searchbox', { name: 'Find in this PDF' }).fill('chapter 17'); await snap('pdf-find'); await p.getByRole('button', { name: 'Close' }).first().click(); });
     await step('doc', async () => { await open('guide.docx'); await snap('doc'); await p.getByRole('region', { name: 'Document' }).evaluate((e) => e.scrollTo(0, 600)); await snap('doc2'); await shut(); });
   });

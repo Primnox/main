@@ -6,7 +6,7 @@
  * <img src> or a link can't. There the file is fetched once and shown from a
  * blob: URL, which also keeps the decrypted bytes inside this tab. */
 import { useEffect, useState, type ImgHTMLAttributes, type MouseEvent } from 'react';
-import { api } from './crs';
+import { API, api } from './crs';
 import { IS_WEB } from './platform';
 
 /** A URL to show the file at, or undefined while it loads (web) or if it can't. */
@@ -66,4 +66,39 @@ export function assetLinkProps(id: string, name: string): { href: string; downlo
       void downloadAsset(id, name).catch(() => undefined);
     },
   };
+}
+
+/* A deck shows the same picture on its slide and its thumbnail, and turning a slide drew it
+   again: one address per picture, let go when another file is opened. */
+const taken = { id: '', urls: new Map<number, Promise<string | undefined>>() };
+
+/** A picture inside a deck or a document, by the number its preview gave it. */
+export function useInnerPicture(id: string, ref: number | undefined): string | undefined {
+  const [url, setUrl] = useState<string>();
+  useEffect(() => {
+    if (!IS_WEB || ref === undefined) return undefined;
+    let live = true;
+    if (taken.id !== id) {
+      for (const u of taken.urls.values()) void u.then((x) => x && URL.revokeObjectURL(x));
+      taken.id = id;
+      taken.urls = new Map();
+    }
+    if (!taken.urls.has(ref))
+      taken.urls.set(ref, fetch(`${API}/assets/${id}/slide-image/${ref}`).then(async (r) => (r.ok ? URL.createObjectURL(await r.blob()) : undefined)).catch(() => undefined));
+    void taken.urls.get(ref)!.then((u) => live && setUrl(u));
+    return () => {
+      live = false;
+    };
+  }, [id, ref]);
+  if (ref === undefined) return undefined;
+  return IS_WEB ? url : `${API}/assets/${id}/slide-image/${ref}`;
+}
+
+/** An <img> of one. Kinds a browser can't draw (EMF, TIFF) leave their words, not a broken picture. */
+export function InnerPicture({ assetId, pic, ...rest }: { assetId: string; pic: number } & ImgHTMLAttributes<HTMLImageElement>) {
+  const src = useInnerPicture(assetId, pic);
+  const [broken, setBroken] = useState(false);
+  if (broken) return rest.alt ? <span style={{ fontSize: '12px', opacity: 0.6 }}>{rest.alt}</span> : null;
+  // eslint-disable-next-line jsx-a11y/alt-text -- alt comes from the caller
+  return src ? <img src={src} onError={() => setBroken(true)} {...rest} /> : null;
 }

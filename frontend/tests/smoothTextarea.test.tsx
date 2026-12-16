@@ -33,3 +33,24 @@ describe.each([true, false])('smooth=%s', (smooth) => {
     expect(box().value).toBe('a template');
   });
 });
+
+it('keeps what was typed when the box is redrawn before React hears of it (Safari)', () => {
+  const heard: string[] = [];
+  const Box = () => {
+    const [v, setV] = useState('');
+    return <SmoothTextarea aria-label="race" value={v} smooth={false} onText={(t) => { heard.push(t); setV(t); }} />;
+  };
+  render(<PrimnoxFluentProvider><Box /></PrimnoxFluentProvider>);
+  const el = screen.getByLabelText('race') as HTMLTextAreaElement;
+  const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+  // A redraw with the old text, between the letter landing and the app's own listener.
+  const redraw = () => set.call(el, '');
+  document.addEventListener('input', redraw, true);
+  act(() => {
+    set.call(el, 'hello');
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  document.removeEventListener('input', redraw, true);
+  expect(heard).toEqual(['hello']);
+  expect(el.value).toBe('hello');
+});

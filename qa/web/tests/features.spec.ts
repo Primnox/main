@@ -42,9 +42,14 @@ test('FILE-003 an empty file is refused or clearly marked, not sent as nothing',
   expect(await toast(app)).toMatch(/empty|nothing in it|0 bytes|no text/i);
 });
 
-test('FILE-004 Word files are refused with what to do instead', sev('S2'), async ({ app }) => {
-  await attach(app, [{ name: 'essay.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from('PK broken') }]);
-  await expect(app.page.getByText(/PDF or text first|desktop app/i).first()).toBeVisible();
+test('FILE-004 an old .doc is refused with what to do instead, and a damaged .docx still sends', sev('S2'), async ({ app }) => {
+  await attach(app, [{ name: 'essay.doc', mimeType: 'application/msword', buffer: Buffer.from('old words') }]);
+  await expect(app.page.getByText(/Save it as \.docx/).first()).toBeVisible();
+  await app.page.getByRole('button', { name: /Remove essay\.doc/ }).click();
+  await attach(app, [{ name: 'broken.docx', mimeType: '', buffer: Buffer.from('PK broken') }]);
+  await app.page.waitForTimeout(800);
+  await app.ask('what does it say');
+  expect(await sentText(app)).toContain("broken.docx was attached, but it couldn't be read");
 });
 
 test('FILE-005 a 21 MB file is refused with a reason, quickly', sev('S2'), async ({ app }) => {

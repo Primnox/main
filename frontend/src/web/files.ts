@@ -11,11 +11,12 @@
  * the chats (ChatStore.files). Incognito chats keep nothing, so they can't
  * attach (backend.ts refuses).
  *
- * The models can read three kinds: pictures, PDFs and plain text. Office
- * files need converting to text first, which the desktop app does. */
+ * The models read pictures, PDFs and plain text. Word, Excel and PowerPoint
+ * files are opened in this page too (office/): the viewer draws them, and the
+ * model gets the words, tables and numbers in them. */
 import { randomBytes } from '../../../web/client/src/crypto';
 
-export type FileKind = 'image' | 'pdf' | 'text';
+export type FileKind = 'image' | 'pdf' | 'text' | 'docx' | 'xlsx' | 'pptx';
 
 export type FileMeta = {
   id: string;
@@ -43,9 +44,19 @@ const IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif
 const TEXT_EXT =
   /\.(txt|md|markdown|csv|tsv|json|jsonl|xml|yaml|yml|toml|ini|log|html?|css|js|jsx|ts|tsx|mjs|cjs|py|rb|go|rs|java|kt|c|h|cc|cpp|hpp|cs|php|swift|sh|ps1|bat|sql|r|lua|dart|scala|vue|svelte)$/i;
 
+export const isOffice = (k: FileKind): k is 'docx' | 'xlsx' | 'pptx' => k === 'docx' || k === 'xlsx' || k === 'pptx';
+/** Templates and files with macros are the same inside; the macros are never run. */
+const OFFICE: [RegExp, 'docx' | 'xlsx' | 'pptx', string][] = [
+  [/\.(docx|docm|dotx)$/i, 'docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+  [/\.(xlsx|xlsm|xltx)$/i, 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+  [/\.(pptx|pptm|potx|ppsx)$/i, 'pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'],
+];
+
 /** What a file is to a model, or null when Primnox Web can't read it. */
 export function kindOf(name: string, mime: string): { kind: FileKind; mime: string } | null {
   const m = (mime || '').toLowerCase();
+  const office = OFFICE.find(([ext, , type]) => ext.test(name) || m === type);
+  if (office) return { kind: office[1], mime: office[2] };
   if (IMAGE_TYPES.has(m)) return { kind: 'image', mime: m };
   if (m === 'application/pdf' || /\.pdf$/i.test(name)) return { kind: 'pdf', mime: 'application/pdf' };
   if (m.startsWith('text/') || m === 'application/json' || m === 'application/xml' || TEXT_EXT.test(name))

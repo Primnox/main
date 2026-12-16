@@ -2,9 +2,11 @@
 export type ChartData = {
   kind: 'column' | 'bar' | 'line' | 'area' | 'pie' | 'doughnut' | 'scatter';
   cats: string[];
-  series: { name: string; values: (number | null)[]; color: string; colors?: string[]; x?: number[] }[];
+  series: { name: string; values: (number | null)[]; color: string; colors?: string[]; x?: number[]; /** Drawn as a line over the bars; `own`: to a scale of its own. */ line?: boolean; own?: boolean; fmt?: string }[];
   title: string;
   stacked: boolean;
+  /** The number format its values have in the file. */
+  fmt?: string;
 };
 
 /** Round steps for an axis that holds `lo` to `hi`: 0, 500, 1000… */
@@ -19,14 +21,27 @@ export function steps(lo: number, hi: number, about = 5): number[] {
   return out;
 }
 
-const short = (v: number) =>
+/** "₹" or "%" from a number format: enough to say what the numbers are of. */
+export function unitOf(fmt = ''): { before: string; after: string; times: number } {
+  const part = fmt.split(';')[0]!;
+  return part.includes('%') ? { before: '', after: '%', times: 100 } : { before: /[₹$€£¥]/.exec(part.replace(/\[\$([^\]-]*)[^\]]*\]/g, '$1'))?.[0] ?? '', after: '', times: 1 };
+}
+
+const brief = (v: number) =>
   Math.abs(v) >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : Math.abs(v) >= 1e4 ? `${+(v / 1e3).toFixed(1)}K` : v.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, Math.max(1, n - 1))}…` : s);
 
 /** `ink` is the colour of the words on what it is drawn on; `font` their size in the drawing's own units. */
 export function ChartView({ chart, ink, w = 640, h = 360, font = 13 }: { chart: ChartData; ink: string; w?: number; h?: number; font?: number }) {
-  const { kind, cats, series, title } = chart;
+  const { kind, cats, title } = chart;
+  const over = chart.series.filter((x) => x.line);
+  // Bars first, so a line lies on top of them.
+  const series = over.length ? [...chart.series.filter((x) => !x.line), ...over] : chart.series;
+  const unit = unitOf(chart.fmt);
+  const say = (u: typeof unit) => (v: number) => `${v < 0 ? '-' : ''}${u.before}${brief(Math.abs(v * u.times))}${u.after}`;
+  const short = say(unit);
+  const short2 = say(unitOf(series.find((s) => s.own)?.fmt));
   const round = kind === 'pie' || kind === 'doughnut';
   const keyed = !round && series.length > 1;
   const top = (title ? font * 2.4 : font) + 2;
@@ -72,13 +87,20 @@ export function ChartView({ chart, ink, w = 640, h = 360, font = 13 }: { chart: 
   } else {
     const n = Math.max(cats.length, ...series.map((s) => s.values.length), 1);
     const across = kind === 'bar';
-    const sums = chart.stacked ? Array.from({ length: n }, (_, i) => series.reduce((t, s) => t + (s.values[i] ?? 0), 0)) : series.flatMap((s) => s.values.filter((v): v is number => v !== null));
+    const based = series.filter((s) => !s.own);
+    const bars = series.filter((s) => !s.line);
+    const numbers = (list: typeof series) => list.flatMap((s) => s.values.filter((v): v is number => v !== null));
+    const sums = chart.stacked
+      ? [...Array.from({ length: n }, (_, i) => bars.reduce((t, s) => t + (s.values[i] ?? 0), 0)), ...numbers(based.filter((s) => s.line))]
+      : numbers(based);
     const filled = kind !== 'line' && kind !== 'scatter';
     const ticks = steps(Math.min(filled ? 0 : Infinity, ...(sums.length ? sums : [0])), Math.max(filled ? 0 : -Infinity, ...(sums.length ? sums : [1])), across ? 4 : 5);
     const lo = ticks[0]!;
     const hi = ticks[ticks.length - 1]!;
     const left = across ? Math.min(w * 0.32, Math.max(...cats.map((c) => Math.min(c.length, 20)), 3) * font * 0.56 + 12) : Math.max(...ticks.map((t) => short(t).length)) * font * 0.6 + 12;
-    const right = w - font;
+    const apart = series.filter((s) => s.own);
+    const second = apart.length ? steps(Math.min(0, ...numbers(apart)), Math.max(...numbers(apart), 0), 4) : [];
+    const right = w - font - (second.length ? Math.max(...second.map((t) => short2(t).length)) * font * 0.6 + 8 : 0);
     const base = bottom - font * 1.8;
     const pos = (v: number) => (across ? left + ((v - lo) / (hi - lo || 1)) * (right - left) : base - ((v - lo) / (hi - lo || 1)) * (base - top));
     for (const t of ticks) {
@@ -88,6 +110,9 @@ export function ChartView({ chart, ink, w = 640, h = 360, font = 13 }: { chart: 
         <text key={`t${t}`} x={across ? p : left - 6} y={across ? base + font * 1.4 : p + font * 0.35} textAnchor={across ? 'middle' : 'end'} {...text} opacity={0.65}>{short(t)}</text>,
       );
     }
+    const [lo2, hi2] = [second[0] ?? 0, second[second.length - 1] ?? 1];
+    const pos2 = (v: number) => base - ((v - lo2) / (hi2 - lo2 || 1)) * (base - top);
+    for (const t of second) parts.push(<text key={`r${t}`} x={right + 8} y={pos2(t) + font * 0.35} {...text} opacity={0.65}>{short2(t)}</text>);
     const band = (across ? base - top : right - left) / n;
     const start = across ? top : left;
     const every = across ? 1 : Math.ceil((Math.max(...cats.map((c) => Math.min(c.length, 12)), 1) * font * 0.6) / band);
@@ -113,11 +138,11 @@ export function ChartView({ chart, ink, w = 640, h = 360, font = 13 }: { chart: 
       const zero = pos(Math.max(lo, 0));
       for (let i = 0; i < n; i++) {
         let up = 0;
-        series.forEach((s, k) => {
+        bars.forEach((s, k) => {
           const v = s.values[i];
           if (v === null || v === undefined) return;
           const wide = band * 0.68;
-          const thick = chart.stacked ? wide : wide / series.length;
+          const thick = chart.stacked ? wide : wide / bars.length;
           const at = start + band * (i + 0.5) - wide / 2 + (chart.stacked ? 0 : k * thick);
           const a = chart.stacked ? pos(up) : zero;
           const b = pos(chart.stacked ? up + v : v);
@@ -125,13 +150,19 @@ export function ChartView({ chart, ink, w = 640, h = 360, font = 13 }: { chart: 
           const size = Math.abs(b - a);
           const r = Math.min(3, size / 2, thick / 4);
           const color = s.colors?.[i] ?? s.color;
-          const gap = chart.stacked || series.length === 1 ? 0 : 1;
+          const gap = chart.stacked || bars.length === 1 ? 0 : 1;
           parts.push(
             across ? <rect key={`b${i}-${k}`} x={Math.min(a, b)} y={at + gap} width={size} height={Math.max(1, thick - gap * 2)} rx={r} fill={color} /> : <rect key={`b${i}-${k}`} x={at + gap} y={Math.min(a, b)} width={Math.max(1, thick - gap * 2)} height={size} rx={r} fill={color} />,
           );
-          if (series.length === 1 && n <= 12) parts.push(<text key={`v${i}`} x={across ? b + 6 : at + thick / 2} y={across ? at + thick / 2 + font * 0.35 : b - 6} textAnchor={across ? 'start' : 'middle'} {...text}>{short(v)}</text>);
+          if (series.length === 1 && n <= 12) parts.push(<text key={`v${i}`} x={across ? b + (v < 0 ? -6 : 6) : at + thick / 2} y={across ? at + thick / 2 + font * 0.35 : v < 0 ? b + font * 1.1 : b - 6} textAnchor={across ? (v < 0 ? 'end' : 'start') : 'middle'} {...text}>{short(v)}</text>);
         });
       }
+      if (!across) over.forEach((s, k) => {
+        const y = s.own ? pos2 : pos;
+        const pts = s.values.map((v, i) => (v === null ? null : ([start + band * (i + 0.5), y(v)] as const)));
+        parts.push(<path key={`o${k}`} d={pts.reduce((d, p, i) => (p ? `${d}${i && pts[i - 1] ? 'L' : 'M'}${p[0]} ${p[1]}` : d), '')} fill="none" stroke={s.color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />);
+        if (pts.length <= 14) pts.forEach((p, i) => p && parts.push(<circle key={`q${k}-${i}`} cx={p[0]} cy={p[1]} r={3.2} fill={s.color} />));
+      });
     }
     if (keyed) {
       const widths = series.map((s) => clip(s.name || 'Series', 22).length * font * 0.56 + font * 2.6);

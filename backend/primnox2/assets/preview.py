@@ -24,12 +24,13 @@ from pathlib import Path
 # Generous enough for a real document, bounded enough that a pathological file
 # cannot hand the client a hundred megabytes of JSON.
 MAX_TEXT_CHARS = 200_000
-MAX_ROWS_PER_SHEET = 500
-MAX_COLS = 40
+# The viewer draws only the rows on screen, so this is what is sent, not what is drawn.
+MAX_ROWS_PER_SHEET = 2_000
+MAX_COLS = 60
 MAX_BLOCKS = 2_000
 MAX_SLIDES = 200
 # Formats, widths and charts mean reading a workbook whole. Past this it is read row by row
-# without them: 40,000 rows (1 MB) took 4.7 s with its look, and only 500 are shown.
+# without them: 40,000 rows (1 MB) took 4.7 s with its look, and only the first are shown.
 MAX_STYLED_BYTES = 1024 * 1024
 
 TEXTUAL = {".txt", ".md", ".markdown", ".log", ".py", ".js", ".ts", ".tsx", ".jsx",
@@ -103,9 +104,18 @@ def describe(asset: dict) -> dict:
     except Exception as exc:
         # A file that cannot be parsed is still a file the user may download.
         # Reporting why beats rendering an empty viewer.
-        return {**base, "kind": "unreadable", "error": f"{type(exc).__name__}: {exc}"}
+        return {**base, "kind": "unreadable", "error": f"{type(exc).__name__}: {exc}", "reason": _why(path)}
 
     return {**base, "kind": "unsupported"}
+
+
+def _why(path: Path) -> str:
+    """Why it will not open, for a person. The library's own words stay in `error`."""
+    with path.open("rb") as f:
+        if f.read(4) == b"\xd0\xcf\x11\xe0":
+            return ("It is password-protected or in an older Office format. Save it without a password "
+                    "as .docx, .xlsx or .pptx, then add it again.")
+    return "It may be damaged. Download it to open it elsewhere."
 
 
 # ── text ─────────────────────────────────────────────────────────────────────
@@ -210,7 +220,7 @@ def _word(path: Path) -> dict:
     from . import office_view
 
     blocks, pictures = office_view.document(path, MAX_BLOCKS)
-    return {"kind": "document", "blocks": blocks, "images": len(pictures)}
+    return {"kind": "document", "blocks": blocks, "images": len(pictures), **({"cut": True} if len(blocks) >= MAX_BLOCKS else {})}
 
 
 # ── pptx ─────────────────────────────────────────────────────────────────────

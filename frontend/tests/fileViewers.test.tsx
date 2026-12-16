@@ -5,7 +5,10 @@ import { PrimnoxFluentProvider } from '@primnox/ui';
 import { api } from '../src/lib/crs';
 import { FilePreviewDialog } from '../src/app/FilePreviewDialog';
 import { steps } from '../src/app/viewer/ChartView';
-import { gridOf, letter } from '../src/app/viewer/SheetViewer';
+import { gridOf, letter, sumOf } from '../src/app/viewer/SheetViewer';
+import { unitOf } from '../src/app/viewer/ChartView';
+import { cut } from '../src/app/viewer/shapes';
+import { rangesOf } from '../src/app/viewer/FindBox';
 
 afterEach(() => vi.restoreAllMocks());
 const open = (preview: object, name = 'a.pptx', extra = {}) => {
@@ -57,9 +60,14 @@ describe('sheets', () => {
     fireEvent.click(await screen.findByText('₹100'));
     expect(screen.getByText('B2')).toBeTruthy();
     expect(screen.getByText('=50*2')).toBeTruthy();
+    // Shift and a click reach further; what is chosen is added up in its own money.
+    fireEvent.click(document.querySelector('[data-at="1-1"]')!);
+    fireEvent.click(screen.getByText('-₹5'), { shiftKey: true });
+    expect(screen.getByText('B2:B3')).toBeTruthy();
+    expect(screen.getByText('Sum ₹95')).toBeTruthy();
     expect(screen.getByRole('img', { name: /^Sales/ })).toBeTruthy();
     fireEvent.change(screen.getByRole('searchbox', { name: 'Find in this sheet' }), { target: { value: 'b' } });
-    expect(await screen.findByText('2 found')).toBeTruthy();
+    expect(await screen.findByText('1 of 2')).toBeTruthy();
   });
   it('makes a sheet of plain rows: header, numbers on the right', () => {
     const g = gridOf({ name: 'x', header: ['Name', 'Age'], rows: [['Asha', '31'], ['Ravi', '']], total_rows: 2, truncated: false });
@@ -96,4 +104,50 @@ it('a page opens as a page, sealed, with its code beside it', async () => {
   expect(frame.getAttribute('sandbox')).not.toContain('allow-same-origin');
   fireEvent.click(screen.getByRole('tab', { name: 'Code' }));
   expect(await screen.findByText('<h1>Hi</h1>')).toBeTruthy();
+});
+
+describe('the small parts', () => {
+  it('adds up what is in the cells, not what is shown', () => {
+    expect(sumOf([{ t: '33%', n: 1, v: 0.333 }, { t: '33%', n: 1, v: 0.333 }])).toMatchObject({ sum: '66.6%', count: 2 });
+    expect(sumOf([{ t: '1,200', n: 1 }, { t: '-50', n: 1 }, { t: 'x' }])).toEqual({ sum: '1,150', average: '575', count: 3 });
+    expect(sumOf([{ t: 'a' }, { t: '4', n: 1, v: 4 }])).toBeNull();
+  });
+  it('draws only the rows in view, and can still find the last one', async () => {
+    const rows = Array.from({ length: 1500 }, (_, i) => [{ t: `Row ${i}` }]);
+    open({ kind: 'sheets', sheets: [{ name: 'Long', header: [], rows: [], total_rows: 1500, truncated: false, grid: { rows, widths: [90], freeze: [0, 0], lines: true, charts: [], cut: false, total: [1500, 1] } }] }, 'a.xlsx');
+    expect((await screen.findAllByText('Row 0')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Row 1400')).toBeNull();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Find in this sheet' }), { target: { value: 'row 1499' } });
+    expect(await screen.findByText('1 of 1')).toBeTruthy();
+  });
+  it('finds words split between styles, and never across two paragraphs', () => {
+    const el = document.createElement('div');
+    el.innerHTML = '<p>The <b>riv</b>er</p><p>side</p>';
+    expect(rangesOf(el, 'RIVER').map(String)).toEqual(['river']);
+    expect(rangesOf(el, 'riverside')).toEqual([]);
+  });
+  it('knows money, percent and the shapes it can cut', () => {
+    expect(unitOf('"₹"#,##0').before).toBe('₹');
+    expect(unitOf('0%')).toMatchObject({ after: '%', times: 100 });
+    for (const n of ['triangle', 'chevron', 'rightArrow', 'upArrow', 'star5', 'plus', 'wedgeRectCallout']) expect(cut(n, 100, 50)).toMatch(/^M[^N]*Z$/);
+    expect(cut('cloud', 100, 50)).toBeNull();
+  });
+  it('gives a line over bars its own scale, in its own unit', async () => {
+    const two = { ...chart, fmt: '"₹"#,##0', series: [chart.series[0], { name: 'Margin', values: [0.1, 0.2], color: '#00f', line: true, own: true, fmt: '0%' }] };
+    open({ ...deck, slides: [{ ...deck.slides[0], shapes: [{ type: 'chart', box, chart: two }] }] });
+    expect((await screen.findAllByText('20%')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^₹\d/).length).toBeGreaterThan(0);
+  });
+  it('closes with Esc even when what had focus is gone', async () => {
+    const onClose = open(deck);
+    await screen.findByRole('heading', { name: 'First' });
+    (document.activeElement as HTMLElement).blur();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalled();
+  });
+  it('says in words why a file will not open', async () => {
+    open({ kind: 'unreadable', error: 'BadZipFile: File is not a zip file', reason: 'It is password-protected.' }, 'a.docx');
+    expect(await screen.findByText('This file won’t open here. It is password-protected.')).toBeTruthy();
+    expect(screen.queryByText(/BadZipFile/)).toBeNull();
+  });
 });
