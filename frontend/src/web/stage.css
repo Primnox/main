@@ -81,7 +81,7 @@ html:has(.cine), body:has(.cine) { overflow: hidden; }
 @keyframes cine-bar-top { to { transform: translateY(0); } }
 @keyframes cine-bar-bottom { to { transform: translateY(0); } }
 .cine-bar .studio { color: var(--ink-dim); letter-spacing: 0.5em; }
-/* Between the bars: the face, then the card under it, together in the middle. */
+/* Between the bars: the drop, then the card under it, together in the middle. */
 .cine-body {
   position: absolute;
   inset: var(--bar) 0;
@@ -94,8 +94,7 @@ html:has(.cine), body:has(.cine) { overflow: hidden; }
   scrollbar-width: none;
   padding: 0 max(22px, 6vw);
 }
-.cine-face { flex: none; width: min(460px, 92vw); height: clamp(150px, 31vh, 270px); margin-bottom: -6px; display: grid; place-items: center; }
-.cine-mark { color: var(--ink); }
+.cine-face { flex: none; width: min(460px, 92vw); height: clamp(120px, 22vh, 180px); display: grid; place-items: center; }
 .cine-scene { flex: none; width: 100%; min-height: 384px; }
 .cine-card { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; }
 .cine-lead { max-width: 46ch; margin: 12px 0 0; font-family: var(--ui); font-size: 16px; line-height: 1.45; color: var(--ink-dim); text-wrap: balance; opacity: 0; animation: cine-fade 0.7s ease 0.35s forwards; }
@@ -196,7 +195,7 @@ html:has(.cine), body:has(.cine) { overflow: hidden; }
 /* The keyboard is up, or the window is short: the words and the field come first. */
 @media (max-height: 620px) {
   .cine { --bar: 28px; }
-  .cine-face { height: 120px; }
+  .cine-face { height: 104px; }
 }
 @media (max-height: 480px) {
   .cine-face { display: none; }

@@ -19,9 +19,6 @@ import {
   Switch,
 } from '@fluentui/react-components';
 import { DENSITIES, useDensity, type Density } from '../density';
-import { FACES, setFace, useFace } from '../face/facePref';
-import { openFaceStage } from '../face/FaceStage';
-import { StripPicture } from '../face/StripPicture';
 import { TEXT_SCALE, TEXT_SIZES, useTextSize, type TextSize } from '../textSize';
 import { EASY_FONTS, readEasyFont, readEasyReading, setEasyFont, setEasyReading, type EasyFont } from '../easyReading';
 import { NotificationsSection } from '../settings/NotificationsSection';
@@ -176,9 +173,6 @@ const useStyles = makeStyles({
   paletteCards: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalS },
   paletteCard: { flex: '1 1 120px', minWidth: '120px' },
   /* Three bars at the density's own spacing, so the card shows the choice. */
-  facePreview: { display: 'flex', alignItems: 'center', height: '40px', color: 'var(--pnx-main)' },
-  dropPicture: { width: '30px', height: '30px', borderRadius: '46% 54% 52% 48% / 50% 46% 54% 50%', backgroundImage: 'radial-gradient(70% 70% at 34% 28%, #fff 0%, var(--pnx-light) 16%, var(--pnx-main) 50%, var(--pnx-deep) 100%)' },
-  meet: { marginTop: tokens.spacingVerticalM, alignSelf: 'flex-start', width: 'fit-content' },
   textPreview: { display: 'flex', alignItems: 'center', height: '32px', lineHeight: 1 },
   densityPreview: { display: 'flex', flexDirection: 'column', width: '56px', height: '32px', justifyContent: 'center', transitionProperty: 'gap', transitionDuration: '240ms' },
   /* A small picture of the dark theme on this background: the canvas, the
@@ -305,7 +299,6 @@ export function SettingsView({
   const { backdrop, setBackdrop } = useBackdrop();
   const [density, setDensity] = useDensity();
   const [textSize, setTextSize] = useTextSize();
-  const faceKind = useFace();
   const [easyReading, setEasyReadingShown] = useState(readEasyReading);
   const [easyFont, setEasyFontShown] = useState<EasyFont>(readEasyFont);
   const [serifReplies, setSerifRepliesShown] = useState(readSerifReplies);
@@ -689,25 +682,6 @@ export function SettingsView({
                     </button>
                   ))}
                 </div>
-              </Section>
-              <Section title="Primnox’s face" lead="What Primnox looks like on Home and beside its replies.">
-                <div className={styles.paletteCards} role="radiogroup" aria-label="Primnox’s face">
-                  {FACES.map((f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      role="radio"
-                      aria-checked={faceKind === f}
-                      className={mergeClasses('pnx-sheen', styles.themeCard, styles.paletteCard, faceKind === f && styles.themeCardActive)}
-                      onClick={() => setFace(f)}
-                    >
-                      <span aria-hidden="true" className={styles.facePreview}>{f === 'strip' ? <StripPicture /> : <span className={styles.dropPicture} />}</span>
-                      <Text weight="semibold">{f === 'strip' ? 'Strip' : 'Drop'}</Text>
-                      {faceKind === f && <PnxCheck fontSize={16} className={mergeClasses('pnx-pop', styles.cardCheck)} />}
-                    </button>
-                  ))}
-                </div>
-                {faceKind === 'strip' && <Button className={styles.meet} onClick={() => openFaceStage()}>See it full screen</Button>}
               </Section>
               <Section title="Text size" lead="How big the words in a chat are. Buttons and menus stay as they are.">
                 <div className={styles.paletteCards} role="radiogroup" aria-label="Text size">

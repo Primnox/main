@@ -1,4 +1,3 @@
-import { Face } from './face/Face';
 import type { ReactNode } from 'react';
 import { Body1, Caption1, Subtitle1, Title2, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 
@@ -129,12 +128,7 @@ export function EmptyState({
   const styles = useStyles();
   return (
     <div className={mergeClasses(styles.empty, compact && styles.emptyCompact)} role="status">
-      {icon &&
-        (compact ? (
-          <div className={styles.emptyIcon} aria-hidden>{icon}</div>
-        ) : (
-          <Face mood="curious" width={280} height={150} zoom={1.25} fallback={<div className={styles.emptyIcon} aria-hidden>{icon}</div>} />
-        ))}
+      {icon && <div className={styles.emptyIcon} aria-hidden>{icon}</div>}
       <Subtitle1 as="p" style={{ margin: 0 }}>
         {title}
       </Subtitle1>

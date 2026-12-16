@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import {
   Body1,
   Button,
@@ -15,16 +15,14 @@ import {
 } from '@fluentui/react-components';
 import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
-import { PrimnoxMark, GooSpinner } from '@primnox/ui';
+import { GooSpinner } from '@primnox/ui';
 import { api, friendlyError, type Account } from '../../lib/crs';
 import { useAccount } from './context';
-import { homeMood } from '../face/faceMood';
 import { IS_WEB } from '../../lib/platform';
-import { Face } from '../face/Face';
-import { face, happened } from '../face/engine';
+import { Drop } from '../Drop';
 
 const useStyles = makeStyles({
-  /* Two halves with no box round them: its face and a word of welcome, and the form beside
+  /* Two halves with no box round them: the drop and a word of welcome, and the form beside
      it. One above the other where there isn't the width. */
   panel: {
     margin: 'auto',
@@ -36,13 +34,11 @@ const useStyles = makeStyles({
     '@media (max-width: 900px)': { gridTemplateColumns: 'minmax(0, 420px)', justifyContent: 'center', gap: tokens.spacingVerticalXL },
   },
   hello: { display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', minWidth: 0 },
-  face: {
-    width: 'min(560px, 100%)',
-    height: 'clamp(150px, 46vh, 380px)',
-    '@media (max-width: 900px)': { height: 'clamp(120px, 26vh, 210px)' },
+  drop: {
+    '&.pnx-pdrop-wrap': { scale: '1.7', margin: '48px auto 64px' },
+    '@media (max-width: 900px)': { '&.pnx-pdrop-wrap': { scale: '1', margin: '0 auto' } },
     '@media (max-width: 900px) and (max-height: 620px)': { display: 'none' },
   },
-  mark: { display: 'grid', placeItems: 'center', height: '100%' },
   greeting: {
     margin: 0,
     fontFamily: "'Instrument Serif', Georgia, serif",
@@ -94,6 +90,7 @@ export function SignInScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [shown, setShown] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState<'password' | 'github' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -110,8 +107,6 @@ export function SignInScreen() {
   const typed = () => {
     movedOn();
     setError(null); // it was about what stood there before
-    face.poke(0.25);
-    happened('listening', 1400);
   };
 
   const act = async (kind: 'password' | 'github', fn: () => Promise<Account>) => {
@@ -128,7 +123,6 @@ export function SignInScreen() {
       setAccount(next);
     } catch (e) {
       setError(friendlyError(e));
-      happened('error', 1800);
     } finally {
       setBusy(null);
       if (kind === 'password') {
@@ -147,18 +141,9 @@ export function SignInScreen() {
   };
 
   return (
-    <div className={styles.panel}>
+    <div className={styles.panel} ref={panelRef}>
       <div className={styles.hello}>
-        <div className={styles.face} onPointerDown={() => face.poke()}>
-          <Face
-            mood={githubWaiting ? 'waiting' : busy ? 'thinking' : homeMood()}
-            width="100%"
-            height="100%"
-            zoom={1.3}
-            rank={5}
-            fallback={<span className={styles.mark} aria-hidden="true"><PrimnoxMark size={96} intro /></span>}
-          />
-        </div>
+        <Drop root={panelRef} className={styles.drop} />
         <p className={styles.greeting} aria-hidden="true">
           {mode === 'signup' ? <>Nice to <em>meet</em> you.</> : <>Who are <em>you</em>?</>}
         </p>

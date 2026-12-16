@@ -9,9 +9,8 @@
  * open once and stay for the whole sequence; cards fade up out of black and
  * leave by a hard cut. Under each title one plain line says what it is for, and
  * the way on is right below what you type: in the bottom bar, where it used to be,
- * people looked for it (2026-12-16). Primnox's face is above it all: it wakes with
- * the film, leans in while you type, glitches at a wrong password, and goes with
- * you into the app. Nothing says whether an account exists. A returning visitor
+ * people looked for it (2026-12-16). The drop from Home is above it all: it leans
+ * towards the pointer and dips as you type. Nothing says whether an account exists. A returning visitor
  * never sees any of it.
  *
  * A new account is set up with no passphrase (engine/session.ts, "standard");
@@ -22,11 +21,7 @@ import '@fontsource/instrument-serif/latin-400-italic.css';
 import type { Session } from './engine/session';
 import { signInError } from './account';
 import './stage.css';
-import { PrimnoxMark } from '@primnox/ui';
-import { Face } from '../app/face/Face';
-import { face, happened } from '../app/face/engine';
-import type { Mood } from '../app/face/faceMood';
-import { wokeUp } from '../app/face/HomeFace';
+import { Drop } from '../app/Drop';
 
 /** What went wrong opening or saving the vault, as something to act on. */
 export function vaultError(e: unknown): string {
@@ -67,8 +62,9 @@ const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.tri
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const later = (ms: number, fn: () => void) => setTimeout(fn, reducedMotion() ? 0 : ms);
 
-/** The screening room: grain, vignette, flicker, the two bars, and Primnox's face. */
-function Film({ push = false, mood, children }: { push?: boolean; mood: Mood; children: ReactNode }) {
+/** The screening room: grain, vignette, flicker, the two bars, and the drop. */
+function Film({ push = false, children }: { push?: boolean; children: ReactNode }) {
+  const body = useRef<HTMLDivElement>(null);
   return (
     <div className={`cine${push ? ' push' : ''}`}>
       <div className="cine-grain" aria-hidden="true" />
@@ -78,19 +74,11 @@ function Film({ push = false, mood, children }: { push?: boolean; mood: Mood; ch
         <span className="studio">Primnox</span>
       </div>
       <div className="cine-bar bottom" aria-hidden="true" />
-      <div className="cine-body">
-        <div className="cine-face" onPointerDown={() => face.poke()} aria-hidden="true">
-          <Face
-            mood={mood}
-            width="100%"
-            height="100%"
-            zoom={1.3}
-            rank={5}
-            dark
-            fallback={<span className="cine-mark"><PrimnoxMark size={64} intro /></span>}
-          />
+      <div className="cine-body" ref={body}>
+        <div className="cine-face">
+          <Drop root={body} />
         </div>
-        {/* Holds its room through the cuts, or the face would jump. */}
+        {/* Holds its room through the cuts, or the drop would jump. */}
         <div className="cine-scene">{children}</div>
       </div>
     </div>
@@ -196,8 +184,6 @@ function Typed(props: {
         readOnly={props.busy}
         onChange={(e) => {
           props.onChange(e.target.value);
-          face.poke(0.25);
-          happened('listening', 1400);
         }}
       />
       <div className="cine-rule" />
@@ -263,7 +249,6 @@ function SignIn({ client, onDone, note }: { client: Session; onDone: (isNew: boo
   };
   const nudge = (text: string) => {
     setSub({ kind: 'err', text });
-    happened('error', 1800);
     setBad(true);
     setTimeout(() => setBad(false), 460);
   };
@@ -461,7 +446,6 @@ function Reset({ client, onDone, onExpired, invite = false }: { client: Session;
   const [sub, setSub] = useState<{ kind: 'err' | 'note'; text: string } | null>(null);
   const nudge = (text: string) => {
     setSub({ kind: 'err', text });
-    happened('error', 1800);
     setBad(true);
     setTimeout(() => setBad(false), 460);
   };
@@ -553,7 +537,6 @@ function Unlock({ client }: { client: Session }) {
       setBusy(false);
       setValue('');
       setSub({ kind: 'err', text: vaultError(err) });
-      happened('error', 1800);
       setBad(true);
       setTimeout(() => setBad(false), 460);
     }
@@ -659,14 +642,6 @@ export function WebGate({
   const [note, setNote] = useState<string | undefined>(recovery?.expired ? EXPIRED_LINK : undefined);
   if (recovery?.expired && form === 'none') clearRecoveryUrl();
   const [isNew, setIsNew] = useState(false);
-  const [awake, setAwake] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setAwake(true);
-      wokeUp();
-    }, 4200);
-    return () => clearTimeout(t);
-  }, []);
   const started = useRef(false);
   const welcomedAt = useRef(0);
 
@@ -805,7 +780,7 @@ export function WebGate({
   return (
     <>
       {push ? children : null}
-      <Film push={push} mood={loadError ? 'stopped' : form === 'done' ? 'proud' : awake ? 'home' : 'birth'}>{scene}</Film>
+      <Film push={push}>{scene}</Film>
     </>
   );
 }

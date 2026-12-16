@@ -105,24 +105,6 @@ test('film', async () => {
   await app.composer.pressSequentially('/', { delay: 60 });
   await beat(1300);
   await app.composer.fill('');
-  // Its face, full screen: some moods, then back through the chats.
-  await p.keyboard.press('Escape');
-  await p.getByRole('button', { name: 'See Primnox’s face' }).click();
-  await beat(1800);
-  for (const m of ['Remembering', 'Running code', 'Proud', 'Cheeky', 'Inverted']) {
-    await p.getByRole('button', { name: m, exact: true }).click();
-    await beat(m === 'Remembering' ? 2600 : 2000);
-  }
-  await p.getByRole('button', { name: 'Time machine' }).click();
-  await beat(1200);
-  await p.mouse.move(400, 350, { steps: 10 });
-  await p.mouse.down();
-  await p.mouse.move(560, 350, { steps: 50 });
-  await beat(300);
-  await p.mouse.up();
-  await beat(1200);
-  await p.getByRole('button', { name: 'Close' }).click();
-  await beat(400);
   await p.getByRole('button', { name: 'Collapse sidebar' }).click();
   await beat(800);
   await p.mouse.move(700, 300);

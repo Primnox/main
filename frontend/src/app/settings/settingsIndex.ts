@@ -30,7 +30,6 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'Appearance', label: 'Colour', words: 'color accent palette' },
   { tab: 'Appearance', label: 'Background', words: 'backdrop black charcoal tinted dark surface' },
   { tab: 'Appearance', label: 'Density', words: 'compact spacious spacing padding' },
-  { tab: 'Appearance', label: 'Primnox’s face', words: 'mobius strip hologram drop avatar look orb animation sound' },
   { tab: 'Appearance', label: 'Text size', words: 'font size bigger larger smaller zoom letters accessibility' },
   { tab: 'Appearance', label: 'Easier reading', words: 'dyslexia dyslexic font legible letters spacing accessibility' },
   { tab: 'Appearance', label: 'Response font', words: 'serif typeface georgia replies reading' },
