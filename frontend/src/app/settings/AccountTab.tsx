@@ -22,6 +22,7 @@ import {
   Textarea,
   Title2,
   makeStyles,
+  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
 import { GooSpinner, PnxOpen, PnxSync } from '@primnox/ui';
@@ -35,6 +36,14 @@ import { BetaCreditSection } from '../../web/BetaCreditSection';
 
 const useStyles = makeStyles({
   who: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM },
+  whoCard: {
+    padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalXL}`,
+    borderRadius: tokens.borderRadiusXLarge,
+    border: '1px solid var(--pnx-edge, rgba(255,255,255,.07))',
+    backgroundColor: tokens.colorNeutralBackground1,
+    backgroundImage: 'var(--pnx-glass)',
+    boxShadow: 'var(--pnx-lit)',
+  },
   whoText: { display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 },
   card: { gap: tokens.spacingVerticalM },
   /* Backup's state, unboxed like every other section on the page (a box here
@@ -172,8 +181,8 @@ export function AccountTab() {
             </MessageBarBody>
           </MessageBar>
         )}
-        <div className={styles.who}>
-          <Avatar name={displayName} image={user?.avatar_url ? { src: user.avatar_url } : undefined} size={48} />
+        <div className={mergeClasses(styles.who, styles.whoCard)}>
+          <Avatar name={displayName} color="colorful" image={user?.avatar_url ? { src: user.avatar_url } : undefined} size={48} />
           <div className={styles.whoText}>
             <Text weight="semibold">{displayName}</Text>
             {user?.name && user.email && <Caption1 className={s.sub}>{user.email}</Caption1>}
@@ -451,7 +460,7 @@ export function AccountTab() {
             <DialogTitle>Sign out of Primnox?</DialogTitle>
             <DialogContent>
               {IS_WEB
-                ? 'Your chats stay in your account, encrypted. This browser forgets the key, and you\u2019ll need your passphrase to open them again.'
+                ? 'Your chats stay in your account, encrypted. Sign in again, here or anywhere, to open them. If you set your own passphrase, you\u2019ll need that too.'
                 : 'Your chats stay on this computer, and any backup already on GitHub stays there. Backup stops and GitHub is disconnected, and you\u2019ll need to sign in to use Primnox again.'}
               {(account.beta.escrow || account.beta.escrow_withdraw_pending) &&
                 " The keys you uploaded to Primnox are deleted as you sign out — or, if you're offline, the next time you sign in on this computer."}

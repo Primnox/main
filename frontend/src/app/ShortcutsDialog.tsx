@@ -21,7 +21,7 @@ const useStyles = makeStyles({
   surface: { width: 'min(640px, 94vw)', maxWidth: 'none' },
   content: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL, maxHeight: '64vh', overflowY: 'auto' },
   group: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
-  groupTitle: { color: tokens.colorNeutralForeground3, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' },
+  groupTitle: { color: tokens.colorNeutralForeground3, fontWeight: tokens.fontWeightSemibold, marginBottom: '2px' },
   row: {
     display: 'grid',
     gridTemplateColumns: '1fr auto',
@@ -29,7 +29,16 @@ const useStyles = makeStyles({
     gap: tokens.spacingHorizontalM,
     padding: '6px 8px',
     borderRadius: tokens.borderRadiusMedium,
+    minHeight: '36px',
     ':hover': { backgroundColor: tokens.colorSubtleBackgroundHover },
+    /* Change and Turn off wait for the row to be pointed at or reached: on every
+       row at once they were louder than the keys. Always there on a touch screen. */
+    '@media (hover: hover)': {
+      '& .pnx-key-controls': { opacity: 0, transitionProperty: 'opacity', transitionDuration: '160ms' },
+      ':hover .pnx-key-controls': { opacity: 1 },
+      ':focus-within .pnx-key-controls': { opacity: 1 },
+    },
+    '@media (max-width: 560px)': { gridTemplateColumns: 'minmax(0, 1fr)', gap: '4px', '& > span': { justifyContent: 'flex-start' } },
   },
   keys: { display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap', justifyContent: 'flex-end' },
   /* A keycap: raised a step, with a lilac underside, as Primnox's planes. */
@@ -49,7 +58,8 @@ const useStyles = makeStyles({
   },
   or: { color: tokens.colorNeutralForeground3, padding: '0 2px' },
   empty: { color: tokens.colorNeutralForeground3, padding: tokens.spacingVerticalM },
-  controls: { display: 'flex', alignItems: 'center', gap: '2px', marginLeft: tokens.spacingHorizontalS },
+  // Before the keys, so every row's keys end on the same edge.
+  controls: { order: -1, display: 'flex', alignItems: 'center', gap: '2px', marginLeft: tokens.spacingHorizontalS },
   off: { color: tokens.colorNeutralForeground3 },
   hidden: { visibility: 'hidden' },
   listening: { color: tokens.colorBrandForeground1 },
@@ -110,7 +120,7 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
                           ) : (
                             <Caption1 className={s.off}>Off</Caption1>
                           )}
-                          <span className={s.controls}>
+                          <span className={`pnx-key-controls ${s.controls}`}>
                             <Button size="small" appearance="subtle" onClick={() => { setProblem(null); setRecording(it.id!); }} onKeyDown={recording === it.id ? record : undefined} aria-label={`Change the shortcut for ${it.what}`}>
                               Change
                             </Button>

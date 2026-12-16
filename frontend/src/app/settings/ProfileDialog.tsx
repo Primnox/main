@@ -23,7 +23,9 @@ import { IS_WEB } from '../../lib/platform';
 
 const useStyles = makeStyles({
   form: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
-  two: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: tokens.spacingHorizontalM },
+  // Top-aligned: the hint under one stretched the other's box to match. One column on a phone.
+  two: { display: 'grid', gridTemplateColumns: IS_WEB ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))', alignItems: 'start', gap: tokens.spacingHorizontalM, '@media (max-width: 480px)': { gridTemplateColumns: 'minmax(0, 1fr)' }, '& .fui-Dropdown': { minWidth: 0 } },
+  actions: { '& .fui-Button': { whiteSpace: 'nowrap', flexShrink: 0 } },
 });
 
 const ALL_KINDS: { value: string; label: string; hint: string }[] = [
@@ -139,7 +141,7 @@ export function ProfileDialog({
               <Input value={name} disabled={!!editing} onChange={(_, d) => setName(d.value)} placeholder="My Anthropic account" />
             </Field>
             <div className={styles.two}>
-              <Field label="Kind" hint={kindHint}>
+              {KINDS.length > 1 && <Field label="Kind" hint={kindHint}>
                 <Dropdown
                   value={KINDS.find((k) => k.value === kind)?.label}
                   selectedOptions={[kind]}
@@ -155,8 +157,8 @@ export function ProfileDialog({
                     </Option>
                   ))}
                 </Dropdown>
-              </Field>
-              <Field label="API style">
+              </Field>}
+              <Field label="API style" hint={KINDS.length > 1 ? undefined : kindHint}>
                 <Dropdown
                   value={apiType === 'anthropic' ? 'Anthropic' : 'OpenAI-compatible'}
                   selectedOptions={[apiType]}
@@ -218,7 +220,7 @@ export function ProfileDialog({
               </Caption1>
             )}
           </DialogContent>
-          <DialogActions>
+          <DialogActions className={styles.actions}>
             <Button appearance="subtle" onClick={runTest} disabled={!baseUrl.trim() || test === 'running'}>
               Test connection
             </Button>

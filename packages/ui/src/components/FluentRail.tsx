@@ -72,7 +72,9 @@ export const LIBRARY_VIEWS: ReadonlySet<RailView> = new Set<RailView>(['library'
 const railValue = (view: RailView): RailView => (LIBRARY_VIEWS.has(view) ? 'library' : view);
 
 const useStyles = makeStyles({
-  drawer: { width: '296px', height: '100%', flexShrink: 0 },
+  /* The same 10px either side. Fluent's body has 10 and 4, so every row and the
+     open chat's plate ran nearly to the sidebar's right edge. */
+  drawer: { width: '288px', height: '100%', flexShrink: 0, '& .fui-NavDrawerBody': { paddingRight: tokens.spacingHorizontalMNudge, paddingInlineEnd: tokens.spacingHorizontalMNudge } },
   /* The icon strip: every control the same 44×40 box, centred on the strip,
      with a 20px icon in the same colour. Buttons and NavItems used to sit on
      three different centres (49, 45, 39px), at 16 and 20px, in three colours.
@@ -206,9 +208,11 @@ const useStyles = makeStyles({
     '@media (prefers-reduced-motion: reduce)': { transitionDuration: '0ms' },
   },
   actionWithHint: { ':hover .pnx-hint': { opacity: 1 }, ':focus-visible .pnx-hint': { opacity: 1 } },
-  actions: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, marginBottom: tokens.spacingVerticalS },
+  actions: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, marginBottom: tokens.spacingVerticalXXS },
   peekHost: { position: 'relative', display: 'flex', height: '100%', flexShrink: 0 },
   peek: { position: 'absolute', top: 0, left: 0, bottom: 0, zIndex: 40, display: 'flex' },
+  // Between the buttons, not a line cutting the strip in two.
+  stripDivider: { width: '24px', margin: `${tokens.spacingVerticalXS} auto` },
   collapsedActions: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: tokens.spacingVerticalXS },
   /* At least ~5 rows tall. With minHeight 0 the fixed destinations above took
      the height first: at 375×812 the chat list got one row, at 320×640 none,
@@ -218,7 +222,7 @@ const useStyles = makeStyles({
     flex: 1,
     minHeight: '240px',
     overflowY: 'auto',
-    marginTop: tokens.spacingVerticalS,
+    marginTop: tokens.spacingVerticalXS,
   },
   /* Fluent 9.74's NavDrawerFooter sets a five-value `padding` shorthand
      (`2px 4px 2px 4px  10px`), which browsers drop as invalid — the footer
@@ -255,6 +259,9 @@ const useStyles = makeStyles({
   personaText: { display: 'block', minWidth: 0, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   footerCollapsed: { alignItems: 'center', paddingLeft: 0, paddingRight: 0 },
 });
+
+/** A tablet or phone: nothing can rest on the strip to slide the sidebar out. */
+const NO_HOVER = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none)').matches;
 
 const SELECTED = '.fui-NavItem[aria-current="page"]';
 
@@ -486,10 +493,19 @@ export function FluentRail({
         open
         className={mergeClasses('pnx-rail', styles.drawer, styles.drawerCollapsed)}
         selectedValue={railValue(activeView)}
+        // Pressed something on the strip: the sidebar waiting to slide out doesn't.
+        onClickCapture={clear}
+        aria-label="Sidebar"
         onNavItemSelect={(_, data) => onNavigate(data.value as RailView)}
       >
         <NavDrawerHeader className={mergeClasses(styles.header, styles.headerCollapsed)}>
           <PrimnoxMark size={26} />
+          {/* The strip opens by resting the pointer on it, which a tablet has no way to do. */}
+          {onToggleCollapsed && NO_HOVER && (
+            <Tooltip content="Show sidebar" relationship="label" positioning="after">
+              <Button appearance="subtle" icon={<PnxPanelLeft20 />} onClick={onToggleCollapsed} aria-label="Show sidebar" />
+            </Tooltip>
+          )}
           {headerActions}
           {!chatOnly && modeSwitch(true)}
         </NavDrawerHeader>
@@ -505,7 +521,7 @@ export function FluentRail({
               </Tooltip>
             )}
           </div>
-          <NavDivider />
+          <NavDivider className={styles.stripDivider} />
           {(admin ? [...PLACES, ADMIN_PLACE] : PLACES).map((d) => (
             <Tooltip key={d.view} content={d.label} relationship="label" positioning="after">
               <NavItem value={d.view} icon={d.icon} aria-label={d.label} className={styles.item} />
@@ -553,6 +569,7 @@ export function FluentRail({
     <NavDrawer
       type="inline"
       open
+      aria-label={peeking ? 'Whole sidebar' : 'Sidebar'}
       className={mergeClasses('pnx-rail', styles.drawer)}
       selectedValue={railValue(activeView)}
       onNavItemSelect={(_, data) => onNavigate(data.value as RailView)}

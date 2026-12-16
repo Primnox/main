@@ -37,7 +37,7 @@ const useStyles = makeStyles({
     },
     ':hover .pnx-artifact-go': { transform: 'translateX(3px)', color: ACCENT },
     ':active': { transform: 'translateY(0)' },
-    ':focus-visible': { outline: `2px solid ${ACCENT}`, outlineOffset: '2px' },
+    ':focus-visible': { outline: `2px solid ${ACCENT}`, outlineOffset: '-1px' },
     '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'border-color, background-color', ':hover': { transform: 'none' } },
   },
   active: { ...shorthands.borderColor(ACCENT), backgroundColor: tokens.colorNeutralBackground1Selected },
@@ -107,7 +107,9 @@ export function ArtifactCard({
       <span className={styles.text}>
         <Body1Strong className={styles.title}>{title}</Body1Strong>
         <Caption1 className={styles.meta}>
-          {kindLabel(kind, language, flavor)} · Version {version}
+          {kindLabel(kind, language, flavor)}
+          {/* A first and only version needs no number. */}
+          {version > 1 || (latest && latest > version) ? ` · Version ${version}` : ''}
           {latest && latest > version ? ` · latest is ${latest}` : ''}
         </Caption1>
       </span>

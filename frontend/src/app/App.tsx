@@ -1,6 +1,6 @@
 import { matches } from './shortcutPrefs';
 import { useNoFileNavigation } from '../lib/useNoFileNavigation';
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import {
   Body1,
   Button,
@@ -35,18 +35,20 @@ import { SavingNotice } from '../web/SavingNotice';
 
 /* Chat is what opens first; the other screens load when first visited, so the
    first paint does not wait for the code editor, settings and study screens. */
-const CodeView = lazy(() => import('./views/CodeView').then((m) => ({ default: m.CodeView })));
-const ProjectsView = lazy(() => import('./views/ProjectsView').then((m) => ({ default: m.ProjectsView })));
-const MemoryView = lazy(() => import('./views/MemoryView').then((m) => ({ default: m.MemoryView })));
-const NotesView = lazy(() => import('./views/NotesView').then((m) => ({ default: m.NotesView })));
-const CalendarView = lazy(() => import('./views/CalendarView').then((m) => ({ default: m.CalendarView })));
-const LibraryView = lazy(() => import('./views/LibraryView').then((m) => ({ default: m.LibraryView })));
+const CodeView = screen(() => import('./views/CodeView').then((m) => m.CodeView));
+const ProjectsView = screen(() => import('./views/ProjectsView').then((m) => m.ProjectsView));
+const MemoryView = screen(() => import('./views/MemoryView').then((m) => m.MemoryView));
+const NotesView = screen(() => import('./views/NotesView').then((m) => m.NotesView));
+const CalendarView = screen(() => import('./views/CalendarView').then((m) => m.CalendarView));
+const LibraryView = screen(() => import('./views/LibraryView').then((m) => m.LibraryView));
 // Primnox Web only, for admins and managers.
-const AdminView = lazy(() => import('../web/AdminView').then((m) => ({ default: m.AdminView })));
-const StudyView = lazy(() => import('./views/StudyView').then((m) => ({ default: m.StudyView })));
-const SettingsView = lazy(() => import('./views/SettingsView').then((m) => ({ default: m.SettingsView })));
+const AdminView = screen(() => import('../web/AdminView').then((m) => m.AdminView));
+const StudyView = screen(() => import('./views/StudyView').then((m) => m.StudyView));
+const SettingsView = screen(() => import('./views/SettingsView').then((m) => m.SettingsView));
 import { chatToOpen, rememberChat, rememberedChat } from './lastChat';
 import { useWindowWidth } from './useWidth';
+import { glide, usePageIn } from '../lib/morph';
+import { preloadWhenIdle, screen } from '../lib/screen';
 import { inTauri } from '../lib/updates';
 
 /* Below these window widths the rail and the context panel stop taking room
@@ -375,11 +377,12 @@ function Shell() {
   }, [settingsOpen]);
   const effectiveCollapsed = railForced || (settingsOpen ? !settingsRailOpen : railCollapsed);
   /* In Settings the toggle opens and folds the rail for that visit only. */
-  const toggleSidebar = railForced
+  const flipSidebar = railForced
     ? () => setRailOverlay((o) => !o)
     : settingsOpen
       ? () => setSettingsRailOpen((o) => !o)
       : toggleRail;
+  const toggleSidebar = railForced ? flipSidebar : () => glide(flipSidebar, 'fold');
   toggleSidebarRef.current = toggleSidebar;
   /* Where the sessions are not on screen (rail folded or hidden), Code's own
      "Sessions" button opens them; with the list beside the session it has
@@ -481,10 +484,15 @@ function Shell() {
   const [studyTopic, setStudyTopic] = useState<string | null>(null);
   const studyOpened = useRef(new Set<string>());
   const navigate = (view: RailView) => {
-    if (view === 'study' && activeView === 'study') setStudyHome((n) => n + 1);
-    setSettingsOpen(false);
-    setActiveView(view);
-    setRailOverlay(false);
+    const go = () => {
+      if (view === 'study' && activeView === 'study') setStudyHome((n) => n + 1);
+      setSettingsOpen(false);
+      setActiveView(view);
+      setRailOverlay(false);
+    };
+    // The same screen again (another chat) has its own, smaller motion.
+    if (settingsOpen || view !== activeView) glide(go);
+    else go();
   };
 
   const openLesson = (topic: string) => {
@@ -555,17 +563,22 @@ function Shell() {
       onToggleCollapsed={onToggle}
       connected={state.connected}
       accountName={accountName}
-      headerActions={IN_APP ? undefined : <UsageButton onOpenConversation={goToConversation} />}
-      onSettings={() => {
-        setSettingsTab('Account');
-        setSettingsOpen(true);
-        setRailOverlay(false);
-      }}
+      // Nothing counts usage on the web: the panel only ever said the service had a
+      // problem. What's left of the beta credit is in Settings › Account.
+      headerActions={IN_APP || IS_WEB ? undefined : <UsageButton onOpenConversation={goToConversation} />}
+      onSettings={() =>
+        glide(() => {
+          setSettingsTab('Account');
+          setSettingsOpen(true);
+          setRailOverlay(false);
+        })
+      }
       onMemory={IS_WEB ? undefined : () => {
         setSettingsOpen(false);
         navigate('memory');
       }}
-      onShortcuts={() => {
+      // A phone has no keys to list.
+      onShortcuts={window.matchMedia?.('(pointer: coarse) and (hover: none)').matches ? undefined : () => {
         setRailOverlay(false);
         setShortcutsOpen(true);
       }}
@@ -607,6 +620,8 @@ function Shell() {
     { view: activeView, chat: state.id && state.turns.length && !state.incognito ? state.id : null, settings: settingsOpen ? settingsTab : null },
     showPlace,
   );
+  // The two screens everyone opens, fetched once the chats are up (lib/screen.tsx).
+  useEffect(() => (conversationsLoaded ? preloadWhenIdle([SettingsView, LibraryView]) : undefined), [conversationsLoaded]);
   const openedPlace = useRef(false);
   useEffect(() => {
     if (!IS_WEB || openedPlace.current) return;
@@ -615,6 +630,9 @@ function Shell() {
     // Once, as the app opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const pageKey = settingsOpen ? 'settings' : activeView;
+  const pageIn = usePageIn(pageKey);
 
   if (control.compact && state.id) {
     return (
@@ -667,20 +685,20 @@ function Shell() {
           </>
         )}
 
-        <main className={mergeClasses(styles.main, activeView === 'chats' && !state.id && !settingsOpen && 'pnx-aurora')}>
+        <main className={mergeClasses(styles.main, activeView === 'chats' && !settingsOpen && 'pnx-aurora')}>
           {railHidden && (settingsOpen || activeView !== 'chats' || !state.id) && (
             <div className={styles.appBar}>
               <Tooltip content="Show sidebar" relationship="label">
                 <Button appearance="subtle" icon={<PnxPanelLeft20 />} onClick={() => setRailOverlay(true)} />
               </Tooltip>
-              <Subtitle2>{settingsOpen ? 'Settings' : VIEW_TITLES[activeView]}</Subtitle2>
+              <Subtitle2 as={settingsOpen ? 'h1' : 'span'} style={{ margin: 0 }}>{settingsOpen ? 'Settings' : VIEW_TITLES[activeView]}</Subtitle2>
             </div>
           )}
           {/* Keyed by the screen, so each screen you open lifts in
               (.pnx-page, styles/motion.css). Chats is one screen: moving
               between conversations does not re-key it, which would also
               have thrown away a half-typed message. */}
-          <div key={settingsOpen ? 'settings' : activeView} className={`pnx-page ${styles.page}`}>
+          <div key={pageKey} className={mergeClasses(pageIn, styles.page)}>
           <Suspense fallback={null}>
           {settingsOpen ? (
             <SettingsView initialTab={settingsTab} landOn={settingLand} />

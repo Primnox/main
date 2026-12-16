@@ -149,7 +149,8 @@ export function ComposerActions({
           if (files.length) onAttach(files);
         }}
       />
-      <Tooltip content={attachDisabledReason ?? 'Attach files'} relationship="label">
+      {/* Below: above it lay over the words being typed. */}
+      <Tooltip content={attachDisabledReason ?? 'Attach files'} relationship="label" positioning="below-start">
         <Button
           appearance="subtle"
           shape="circular"

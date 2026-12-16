@@ -4,6 +4,8 @@
  * Windows and Linux; keysFor() turns Ctrl and Alt into ⌘ and ⌥ on a Mac.
  */
 
+import { IS_WEB } from '../lib/platform';
+
 export type Shortcut = { keys: string[][]; what: string; where: string; /** Changeable: shortcutPrefs.ts holds its keys. */ id?: import('./shortcutPrefs').ShortcutAction };
 export type ShortcutGroup = { title: string; items: Shortcut[] };
 
@@ -97,7 +99,13 @@ export function keyHint(keys: string[], mac = isMac()): string {
 }
 
 /** The shortcuts whose words or keys contain the query. */
-export function filterShortcuts(q: string, groups = SHORTCUTS): ShortcutGroup[] {
+/** Primnox Web has no Code, no notes and no tools to step through. */
+export const WEB_SHORTCUTS: ShortcutGroup[] = SHORTCUTS.filter((g) => g.title !== 'Code' && g.title !== 'Notes').map((g) => ({
+  ...g,
+  items: g.items.filter((i) => !/\bCode\b|tool step|asks a question/.test(i.what)),
+}));
+
+export function filterShortcuts(q: string, groups = IS_WEB ? WEB_SHORTCUTS : SHORTCUTS): ShortcutGroup[] {
   const needle = q.trim().toLowerCase();
   if (!needle) return groups;
   return groups

@@ -57,11 +57,11 @@
    under it. Applied to new turns only (ChatView), not to a whole history
    being opened. */
 .pnx-bubble-in {
-  animation: pnx-bubble-in 200ms var(--pnx-ease-bubble) both;
+  animation: pnx-bubble-in 360ms var(--pnx-ease-bubble) both;
   transform-origin: var(--pnx-origin, right bottom);
 }
 @keyframes pnx-bubble-in {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(36px) scale(0.96); }
 }
 .pnx-reply-in {
   animation: pnx-rise 460ms var(--pnx-ease-out) 120ms both;
@@ -391,3 +391,122 @@
 @media (prefers-reduced-motion: reduce) {
   .pnx-composer textarea { transition: none !important; }
 }
+
+/* ── Words of a reply ───────────────────────────────────────────────────────
+   Opacity only: nothing already on the line moves. (MarkdownMessage,
+   rehypeLiveWords.) */
+.pnx-word { animation: pnx-appear 380ms ease-out backwards; }
+
+/* ── Glide ──────────────────────────────────────────────────────────────────
+   The sidebar folding, a screen opening, a panel closing (lib/morph.ts). The
+   sidebar and the page are two pictures that stretch to their new size; what is
+   inside keeps its own size and stays centred, so no line of text is squashed. */
+html[data-pnx-glide] .pnx-rail:not(.pnx-peek *, [role='dialog'] *) { view-transition-name: pnx-rail; }
+html[data-pnx-glide] main { view-transition-name: pnx-main; }
+/* A click during the move goes to the app, not to the picture of it. */
+::view-transition { pointer-events: none; }
+::view-transition-group(pnx-rail),
+::view-transition-group(pnx-main) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--pnx-ease-out);
+  overflow: hidden;
+}
+::view-transition-group(pnx-rail) { border-radius: 16px; z-index: 1; }
+::view-transition-old(pnx-rail),
+::view-transition-new(pnx-rail) { width: 100%; height: 100%; object-fit: none; object-position: left top; animation-duration: 200ms; }
+::view-transition-old(pnx-main),
+::view-transition-new(pnx-main) { width: 100%; height: 100%; object-fit: none; object-position: center top; animation-duration: 200ms; }
+
+/* Another screen also rises a little as it comes; the same screen only widens. */
+html[data-pnx-glide='screen']::view-transition-old(pnx-main) { animation-duration: 120ms; }
+html[data-pnx-glide='screen']::view-transition-new(pnx-main) { animation: pnx-page-up 300ms var(--pnx-ease-out) both; }
+@keyframes pnx-page-up { from { opacity: 0; transform: translateY(16px); } }
+
+/* ── Menus and popovers ─────────────────────────────────────────────────────
+   They swell out of their button. `scale`, not `transform`: Fluent places them
+   with transform. */
+.fui-MenuPopover,
+.fui-PopoverSurface,
+.fui-Listbox { animation: pnx-menu-in 200ms var(--pnx-ease-out) backwards; }
+@keyframes pnx-menu-in {
+  from { opacity: 0; scale: 0.96; }
+}
+
+/* ── The message box while a reply is being written ─────────────────────────
+   A drop of light runs round its edge until the reply is done. */
+@property --pnx-orbit { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.pnx-composer[data-working]::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--pnx-orbit), transparent 0 52%, var(--pnx-deep, #676ca3) 68%, var(--pnx-main, #8e95e1) 84%, var(--pnx-light, #c2c4ef) 92%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: pnx-orbit 3.2s linear infinite, pnx-appear 400ms ease-out;
+}
+@keyframes pnx-orbit { to { --pnx-orbit: 360deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pnx-word,
+  .pnx-composer[data-working]::before,
+  .fui-MenuPopover,
+  .fui-PopoverSurface,
+  .fui-Listbox { animation: none !important; }
+}
+
+/* ── Icons that do what they say ────────────────────────────────────────────
+   Point at a button and its icon makes one small move: the bin lifts its lid, the
+   arrow drops into its tray, the page turns. Once per visit, never a loop. The icon
+   is named by data-pnx (packages/ui/src/icons). */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-pnx], [data-pnx] > * { transform-box: view-box; transform-origin: center; }
+  :is(button, a, [role='button'], [role='menuitem'], [role='tab'], .fui-NavItem):hover {
+    & [data-pnx='Refresh'], & [data-pnx='Sync'] { animation: pnx-i-turn 620ms var(--pnx-ease-out); }
+    & [data-pnx='RefreshBack'], & [data-pnx='Undo'], & [data-pnx='History'] { animation: pnx-i-turn-back 620ms var(--pnx-ease-out); }
+    & [data-pnx='Settings'] { animation: pnx-i-gear 700ms var(--pnx-ease-out); }
+    & [data-pnx='Add'] { animation: pnx-i-quarter 420ms var(--pnx-ease-out); }
+    & [data-pnx='Dismiss'] { animation: pnx-i-quarter 360ms var(--pnx-ease-out); }
+    & [data-pnx='Delete'] > :nth-child(-n + 2) { transform-origin: 78% 28%; animation: pnx-i-lid 520ms var(--pnx-ease-out); }
+    & [data-pnx='Download'] > :nth-child(-n + 2) { animation: pnx-i-down 520ms var(--pnx-ease-out); }
+    & [data-pnx='Upload'] > :nth-child(-n + 2) { animation: pnx-i-up 520ms var(--pnx-ease-out); }
+    & [data-pnx='ArrowUp'] { animation: pnx-i-up 460ms var(--pnx-ease-out); }
+    & [data-pnx='ArrowRight'] { animation: pnx-i-right 460ms var(--pnx-ease-out); }
+    & [data-pnx='Open'] > :nth-child(n + 2) { animation: pnx-i-out 480ms var(--pnx-ease-out); }
+    & [data-pnx='Copy'] > :first-child { animation: pnx-i-apart 480ms var(--pnx-ease-out); }
+    & [data-pnx='Edit'], & [data-pnx='DocumentEdit'] > :last-child, & [data-pnx='Wand'] { animation: pnx-i-write 560ms ease-in-out; }
+    & [data-pnx='Search'] { animation: pnx-i-look 560ms ease-in-out; }
+    & [data-pnx='ThumbUp'] { transform-origin: 20% 80%; animation: pnx-i-thumb 520ms var(--pnx-ease-out); }
+    & [data-pnx='ThumbDown'] { transform-origin: 80% 20%; animation: pnx-i-thumb 520ms var(--pnx-ease-out); }
+    & [data-pnx='Speaker'] > :nth-child(n + 2) { animation: pnx-i-sound 640ms ease-in-out; }
+    & [data-pnx='ChatAdd'] > :nth-child(n + 2) { animation: pnx-i-plus 420ms var(--pnx-ease-out); }
+    & [data-pnx='Book'] { transform-origin: 25% 50%; animation: pnx-i-page 560ms var(--pnx-ease-out); }
+    & [data-pnx='Pin'] { transform-origin: 50% 90%; animation: pnx-i-tack 520ms var(--pnx-ease-out); }
+    & [data-pnx='Archive'] > :first-child { animation: pnx-i-up 480ms var(--pnx-ease-out); }
+    & [data-pnx='PanelLeftClose'] > :last-child { animation: pnx-i-left 460ms var(--pnx-ease-out); }
+    & [data-pnx='PanelLeft'] > :last-child { animation: pnx-i-right 460ms var(--pnx-ease-out); }
+    & [data-pnx='Sun'] { animation: pnx-i-gear 900ms var(--pnx-ease-out); }
+    & [data-pnx='Moon'] { animation: pnx-i-thumb 620ms var(--pnx-ease-out); }
+  }
+}
+@keyframes pnx-i-turn { from { rotate: 0deg; } to { rotate: 360deg; } }
+@keyframes pnx-i-turn-back { from { rotate: 0deg; } to { rotate: -360deg; } }
+@keyframes pnx-i-gear { from { rotate: 0deg; } to { rotate: 60deg; } }
+@keyframes pnx-i-quarter { from { rotate: 0deg; } to { rotate: 90deg; } }
+@keyframes pnx-i-lid { 45% { rotate: 14deg; translate: 0 -1px; } }
+@keyframes pnx-i-down { 40% { translate: 0 2px; } }
+@keyframes pnx-i-up { 40% { translate: 0 -2px; } }
+@keyframes pnx-i-right { 40% { translate: 2px 0; } }
+@keyframes pnx-i-left { 40% { translate: -2px 0; } }
+@keyframes pnx-i-out { 40% { translate: 1.5px -1.5px; } }
+@keyframes pnx-i-apart { 40% { translate: -1px 1px; } }
+@keyframes pnx-i-write { 25% { rotate: -9deg; } 60% { rotate: 7deg; } }
+@keyframes pnx-i-look { 30% { translate: -1.5px 1px; } 65% { translate: 1.5px -1px; } }
+@keyframes pnx-i-thumb { 45% { rotate: -14deg; } }
+@keyframes pnx-i-sound { 0%, 100% { opacity: 1; } 40% { opacity: 0.25; } }
+@keyframes pnx-i-plus { from { rotate: 0deg; } to { rotate: 180deg; } }
+@keyframes pnx-i-page { 45% { scale: 0.84 1; } }
+@keyframes pnx-i-tack { 45% { translate: 0 -2px; rotate: -8deg; } }

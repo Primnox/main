@@ -10,15 +10,16 @@ export function NotificationsSection() {
     <Section
       title="Notifications"
       lead="Say so when a reply is ready, fails or needs your approval while Primnox is in the background. Only the chat's title is shown, never the reply."
-    >
-      <Switch
-        checked={on}
-        label="Notify me when a reply is ready"
-        onChange={(_, d) => {
-          setNotifyWhenReady(d.checked);
-          setOn(d.checked);
-        }}
-      />
-    </Section>
+      control={
+        <Switch
+          checked={on}
+          aria-label="Notify me when a reply is ready"
+          onChange={(_, d) => {
+            setNotifyWhenReady(d.checked);
+            setOn(d.checked);
+          }}
+        />
+      }
+    />
   );
 }

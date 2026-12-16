@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Caption1, Field, Textarea, makeStyles, tokens } from '@fluentui/react-components';
 import { api, errorText } from '../../lib/crs';
+import { IS_WEB } from '../../lib/platform';
 import { Section } from './shared';
 
 /* Instructions for every chat: how the person wants Primnox to answer, said
@@ -49,7 +50,7 @@ export function InstructionsSection() {
   return (
     <Section
       title="Instructions for every chat"
-      lead="How you'd like Primnox to answer, for example the tone, the length, or what to assume about you. A project's own instructions apply on top of these."
+      lead={`How you'd like Primnox to answer, for example the tone, the length, or what to assume about you.${IS_WEB ? '' : " A project's own instructions apply on top of these."}`}
     >
       <Field className={s.box} label="Your instructions" hint={`${draft.length.toLocaleString()} of ${MAX.toLocaleString()} characters`}>
         <Textarea

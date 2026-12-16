@@ -16,6 +16,7 @@ import { api, type AssetRow, type MemoryRow, type SearchResults, type WorkspaceR
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
 import { fileIcon } from './fileIcons';
 import { shownTitle } from './RecentsPanel';
+import { IS_WEB } from '../lib/platform';
 import { searchSettings, type SettingEntry } from './settings/settingsIndex';
 
 const PER_GROUP = 5;
@@ -100,7 +101,7 @@ const useStyles = makeStyles({
   groupLabel: {
     display: 'block',
     padding: `${tokens.spacingVerticalS} 10px ${tokens.spacingVerticalXS}`,
-    fontSize: tokens.fontSizeBase100,
+    fontSize: tokens.fontSizeBase200,
     fontWeight: tokens.fontWeightSemibold,
     color: tokens.colorNeutralForeground3,
   },
@@ -461,7 +462,7 @@ export function GlobalSearch({
                   type="search"
                   className={styles.input}
                   aria-label="Search chats, projects, files, documents, memory and settings"
-                  placeholder="Search chats, files, documents, memory, settings…"
+                  placeholder={IS_WEB ? 'Search chats, files and settings…' : 'Search chats, files, documents, memory, settings…'}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={onKeyDown}
@@ -473,12 +474,12 @@ export function GlobalSearch({
                 <kbd className={styles.kbd}>Esc</kbd>
               </label>
               {groups && (
-                <div className={styles.results} id={listId} role="listbox" aria-label="Results">
+                <div className={styles.results} id={listId} {...(groups.length ? { role: 'listbox', 'aria-label': 'Results' } : { role: 'status' })}>
                   {groups.length === 0 &&
                     (searchingMemory ? (
                       <GooSpinner size="tiny" />
                     ) : (
-                      <Text className={styles.empty}>No matches for "{query}"</Text>
+                      <Text className={styles.empty}>Nothing matches “{query}”. Try fewer or different words.</Text>
                     ))}
                   {groups.map((g) => (
                     <div key={g.label} role="group" aria-label={g.label}>
@@ -516,7 +517,7 @@ export function GlobalSearch({
                 </div>
               )}
               <div className={styles.footer} aria-hidden="true">
-                <span className={styles.footerAction}>{activeItem ? actionFor(groups, activeItem) : 'Type to search everything Primnox keeps'}</span>
+                <span className={styles.footerAction}>{activeItem ? actionFor(groups, activeItem) : (IS_WEB ? 'Chats, files and settings' : 'Type to search everything Primnox keeps')}</span>
                 <span className={styles.hint}><kbd className={styles.kbd}>↑</kbd><kbd className={styles.kbd}>↓</kbd> move</span>
                 <span className={styles.hint}><kbd className={styles.kbd}>↵</kbd> open</span>
               </div>

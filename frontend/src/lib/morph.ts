@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { flushSync } from 'react-dom';
+import { prefersReducedMotion } from './motionPrefs';
 
 /* One thing turning into another: a card in the transcript grows into the
  * panel it opens (styles/motion.css, "Morph"). The browser's View
@@ -14,7 +16,7 @@ type Doc = Document & { startViewTransition?: (update: () => void) => VT };
 
 export function morph(from: HTMLElement | null, to: string, update: () => void): void {
   const doc = document as Doc;
-  if (!doc.startViewTransition || !from || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!doc.startViewTransition || !from || prefersReducedMotion()) {
     update();
     return;
   }
@@ -33,4 +35,58 @@ export function morph(from: HTMLElement | null, to: string, update: () => void):
     from.style.removeProperty('view-transition-name');
     update();
   }
+}
+
+let gliding = 0;
+
+/** The screen's own way in (.pnx-page), or nothing while the window glides: the glide
+ *  brings the new screen in itself, and an animation begun inside one waits for it to
+ *  end, so the screen stayed black until then (700 ms, measured 2026-12-16). Decided
+ *  once per screen; adding the class later would play it late. */
+export function usePageIn(key: string): string {
+  const was = useRef<{ key: string; cls: string } | null>(null);
+  if (was.current?.key !== key) was.current = { key, cls: gliding ? '' : 'pnx-page' };
+  return was.current.cls;
+}
+
+/* The whole window going from one layout to another: the sidebar folding, a
+ * screen opening, a panel closing. The sidebar and the page beside it keep their
+ * places in the picture and stretch to the new size (motion.css, "Glide");
+ * changing the width itself would re-wrap every line of a long chat on each frame. */
+export function glide(update: () => void, kind: 'screen' | 'fold' = 'screen'): void {
+  const doc = document as Doc;
+  if (!doc.startViewTransition || prefersReducedMotion() || document.visibilityState === 'hidden') {
+    update();
+    return;
+  }
+  const root = document.documentElement;
+  // Counted: a second glide starts before the first one's `finished` is told.
+  gliding++;
+  root.dataset.pnxGlide = kind;
+  let done = false;
+  const run = () => {
+    if (done) return;
+    done = true;
+    flushSync(update);
+  };
+  const end = () => {
+    if (--gliding === 0) delete root.dataset.pnxGlide;
+  };
+  try {
+    doc.startViewTransition(run).finished.then(end, end);
+  } catch {
+    end();
+    run();
+  }
+}
+
+/** Something that moved without leaving the page (the message box, from the middle
+ *  of home to the foot of the chat) travels there from where it was. */
+export function travel(el: HTMLElement | null | undefined, from: DOMRect | null, ms = 420): void {
+  if (!el?.animate || !from || prefersReducedMotion()) return;
+  const to = el.getBoundingClientRect();
+  const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+  const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+  if (!from.height || !to.height || (Math.abs(dx) < 2 && Math.abs(dy) < 2)) return;
+  el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: ms, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
 }

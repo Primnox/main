@@ -1,6 +1,7 @@
 /* Front-end bug hunt, 2026-09-24 — four testers on real local models found
  * these through the UI. Each probe states what a user saw and what must hold
  * instead, and was written to fail against the code as it stood. */
+import { resetDraftStore } from '../src/app/data/draftStore';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -42,6 +43,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // One test's unsent words came back in the next one's box, when the PC was slow enough to have saved them.
+  resetDraftStore();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });

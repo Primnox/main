@@ -230,7 +230,11 @@ export function PrivacyTab() {
   return (
     <>
       <Title2>Privacy & Security</Title2>
-      <Caption1 className={s.lead}>What leaves this device when a cloud model is in use, and how your data is stored on it.</Caption1>
+      <Caption1 className={s.lead}>
+        {IS_WEB
+          ? 'Who can open your chats, and how to take a copy of them with you.'
+          : 'What leaves this device when a cloud model is in use, and how your data is stored on it.'}
+      </Caption1>
       <br />
 
       {/* The Privacy Mirror and the encrypted database belong to the desktop app;
@@ -274,16 +278,15 @@ export function PrivacyTab() {
       </Section>
       )}
 
-      <Section title="Export your chats" lead="Everything you and Primnox said, in one Markdown file you can keep. Incognito chats were never saved, so they are not in it.">
-        <div className={s.row}>
-          <div className={s.rowText}>
-            <Caption1 className={s.sub}>{exportNote ?? 'Tool steps and thinking stay out; only the conversation is written.'}</Caption1>
-            {exportDone && <ProgressBar value={exportDone.done} max={exportDone.total} aria-label="Export progress" />}
-          </div>
+      <Section title="Export your chats" lead="Everything you and Primnox said, in one Markdown file you can keep. Incognito chats were never saved, so they are not in it."
+        control={
           <Button appearance="secondary" disabled={exporting} onClick={exportAll}>
             {exporting ? 'Exporting…' : 'Export all chats'}
           </Button>
-        </div>
+        }
+      >
+        {exportNote && <Caption1 className={s.sub} role="status">{exportNote}</Caption1>}
+        {exportDone && <ProgressBar value={exportDone.done} max={exportDone.total} aria-label="Export progress" />}
       </Section>
 
       {!IS_WEB && (

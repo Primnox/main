@@ -45,6 +45,7 @@ import { TuningTab } from '../settings/TuningTab';
 import { Section, useSettingsStyles } from '../settings/shared';
 import { landOnSetting, searchSettings, type SettingEntry } from '../settings/settingsIndex';
 import { useElementWidth } from '../useWidth';
+import { usePageIn } from '../../lib/morph';
 import { SkillsSection } from '../settings/SkillsSection';
 import { AREA_ORDER, toolInfo, toolRank } from '../settings/toolInfo';
 
@@ -60,13 +61,15 @@ export type SettingsTab = (typeof SETTINGS_TABS)[number];
 /* Nine places in the list, not twelve: the rarely-opened pages sit under the
    one they belong with, behind a small row of tabs at its top. */
 const FOLDED: Partial<Record<SettingsTab, SettingsTab>> = { Tuning: 'Advanced', Benchmark: 'Advanced', Help: 'About' };
-/* Nothing behind these on the web: integrations, tuning and the benchmark are the desktop's. */
-const NOT_ON_WEB = new Set<SettingsTab>(['Integrations', 'Tuning', 'Benchmark']);
+/* Nothing behind these on the web (web/backend.ts): no tools or skills to list, no
+   approvals or traces to set, and the guides ship with the desktop app. Tools read
+   "0 of 0" and Advanced saved switches nothing looked at. */
+const NOT_ON_WEB = new Set<SettingsTab>(['Integrations', 'Tuning', 'Benchmark', 'Tools', 'Advanced', 'Help']);
 const here = (t: SettingsTab) => !IS_WEB || !NOT_ON_WEB.has(t);
 const NAV_TABS = SETTINGS_TABS.filter((t) => !FOLDED[t] && here(t));
 const GROUPS: Partial<Record<SettingsTab, SettingsTab[]>> = {
   Advanced: (['Advanced', 'Tuning', 'Benchmark'] as SettingsTab[]).filter(here),
-  About: ['About', 'Help'],
+  About: (['About', 'Help'] as SettingsTab[]).filter(here),
 };
 
 type Health = {
@@ -97,12 +100,30 @@ const useStyles = makeStyles({
   /* Helper text under each setting is Caption1 (12px); 13px keeps it readable
      without competing with the labels above it. */
   root: { display: 'flex', height: '100%', '& .fui-Caption1': { fontSize: '13px', lineHeight: '18px' } },
-  nav: { width: '220px', flex: 'none', padding: tokens.spacingHorizontalM, borderRight: `1px solid ${tokens.colorNeutralStroke1}` },
+  /* The title starts on the same line as the page's own (both 32px down), and on
+     the same edge as the tab names under it. */
+  nav: {
+    width: '232px',
+    flex: 'none',
+    boxSizing: 'border-box',
+    padding: `${tokens.spacingVerticalXXXL} ${tokens.spacingHorizontalM} ${tokens.spacingVerticalM}`,
+    borderRight: `1px solid ${tokens.colorNeutralStroke2}`,
+  },
+  navTitle: { display: 'block', margin: 0, paddingLeft: tokens.spacingHorizontalMNudge },
   tabs: { marginTop: tokens.spacingVerticalM },
   body: { flex: 1, minWidth: 0, overflowY: 'auto' },
   // A reading width, as in Claude's and Linear's settings: an action stays near
   // the words it belongs to instead of at the window's far edge.
-  inner: { maxWidth: '760px', margin: '0 auto', padding: tokens.spacingHorizontalXXL },
+  inner: {
+    maxWidth: '760px',
+    margin: '0 auto',
+    padding: `${tokens.spacingVerticalXXXL} ${tokens.spacingHorizontalXXL}`,
+    /* One heading rhythm for every tab: title, its line, then a clear gap. The
+       titles sat 2px above their line, with a stray <br> doing the rest. */
+    '& > .fui-Title2': { display: 'block', marginBottom: tokens.spacingVerticalXS },
+    '& > .fui-Title2 + .fui-Caption1': { marginBottom: tokens.spacingVerticalXXL },
+    '& > br': { display: 'none' },
+  },
   /* Narrow: the tab list runs across the top and scrolls sideways. Beside a
      220px vertical list the page had ~85px left, one word to a line. */
   rootNarrow: { flexDirection: 'column' },
@@ -121,8 +142,12 @@ const useStyles = makeStyles({
   fadeBoth: { maskImage: 'linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent)' },
   tabsNarrow: { marginTop: 0, flexWrap: 'nowrap', width: 'max-content' },
   innerNarrow: { padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalL}` },
-  themeCards: { display: 'flex', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalL, marginBottom: tokens.spacingVerticalXXL },
+  themeCards: { display: 'flex', gap: tokens.spacingHorizontalM, marginBottom: tokens.spacingVerticalXXXL },
+  /* In the corner, not under the label: there it made the chosen card's row
+     taller, so every other card had an empty band at its foot. */
+  cardCheck: { position: 'absolute', top: '8px', right: '8px', color: tokens.colorBrandForeground1 },
   themeCard: {
+    position: 'relative',
     flex: 1,
     display: 'flex',
     flexDirection: 'column',
@@ -379,11 +404,12 @@ export function SettingsView({
   }, [shownTools]);
 
   const bump = () => setModelsVersion((v) => v + 1);
+  const pageIn = usePageIn(tab);
 
   const findUI = (
     <div className={mergeClasses(styles.find, narrow && styles.findNarrow)}>
       <SearchBox
-        size="small"
+        size="medium"
         value={find}
         onChange={(_, d) => setFind(d.value)}
         onKeyDown={(e) => {
@@ -437,7 +463,7 @@ export function SettingsView({
           narrow && (more.before && more.after ? styles.fadeBoth : more.after ? styles.fadeEnd : more.before ? styles.fadeStart : undefined),
         )}
       >
-        {!narrow && <Title3>Settings</Title3>}
+        {!narrow && <Title3 as="h1" className={styles.navTitle}>Settings</Title3>}
         {!narrow && findUI}
         <TabList
           vertical={!narrow}
@@ -456,8 +482,8 @@ export function SettingsView({
 
       <div ref={bodyRef} className={styles.body}>
         {/* Each tab arrives with the screen lift, keyed so a switch replays it. */}
-        <div key={tab} className={mergeClasses('pnx-page', styles.inner, narrow && styles.innerNarrow)}>
-          {GROUPS[FOLDED[tab] ?? tab] && (
+        <div key={tab} className={mergeClasses(pageIn, styles.inner, narrow && styles.innerNarrow)}>
+          {(GROUPS[FOLDED[tab] ?? tab]?.length ?? 0) > 1 && (
             <TabList size="small" selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as SettingsTab)} className={styles.subTabs}>
               {GROUPS[FOLDED[tab] ?? tab]!.map((t) => (
                 <Tab key={t} value={t}>
@@ -470,9 +496,15 @@ export function SettingsView({
           {tab === 'General' && (
             <>
               <Title2>General</Title2>
-              <Caption1 className={s.lead}>Your instructions, and the Primnox service running on this device.</Caption1>
+              <Caption1 className={s.lead}>
+                {IS_WEB ? 'How Primnox answers you, and when it speaks up.' : 'Your instructions, and the Primnox service running on this device.'}
+              </Caption1>
               <br />
               <InstructionsSection />
+              {/* The service, its model and its database are this computer's: on the
+                  web the address was a made-up one and "Answering with" was blank. */}
+              {!IS_WEB && (
+              <>
               <div className={s.row}>
                 <div className={s.rowText}>
                   <Text weight="semibold">Service</Text>
@@ -530,6 +562,8 @@ export function SettingsView({
                 </>
               )}
               <br />
+              </>
+              )}
               <NotificationsSection />
               <WellbeingSection />
             </>
@@ -550,7 +584,7 @@ export function SettingsView({
                   >
                     {opt.icon}
                     <Text weight="semibold">{opt.label}</Text>
-                    {mode === opt.mode && <PnxCheck fontSize={16} className="pnx-pop" />}
+                    {mode === opt.mode && <PnxCheck fontSize={16} className={mergeClasses('pnx-pop', styles.cardCheck)} />}
                   </button>
                 ))}
               </div>
@@ -575,7 +609,7 @@ export function SettingsView({
                       style={{ background: `radial-gradient(circle at 35% 30%, ${p.light}, ${p.main} 55%, ${p.deep})` }}
                     />
                     <Text weight="semibold">{p.label}</Text>
-                    {palette === p.name && <PnxCheck fontSize={16} className="pnx-pop" />}
+                    {palette === p.name && <PnxCheck fontSize={16} className={mergeClasses('pnx-pop', styles.cardCheck)} />}
                   </button>
                 ))}
               </div>
@@ -611,56 +645,11 @@ export function SettingsView({
                           </span>
                         </span>
                         <Text weight="semibold">{b.label}</Text>
-                        {backdrop === b.name && <PnxCheck fontSize={16} className="pnx-pop" />}
+                        {backdrop === b.name && <PnxCheck fontSize={16} className={mergeClasses('pnx-pop', styles.cardCheck)} />}
                       </button>
                     );
                   })}
                 </div>
-              </Section>
-              <Section title="Easier reading" lead="A wider font with more space between letters and words.">
-                <Switch
-                  checked={easyReading}
-                  label="Use the easy-to-read font"
-                  onChange={(_, d) => {
-                    setEasyReading(d.checked);
-                    setEasyReadingShown(d.checked);
-                  }}
-                />
-                {easyReading && (
-                  <Field label="Typeface" hint="Fetched once, only if you pick it">
-                    <Select
-                      value={easyFont}
-                      onChange={(_, d) => {
-                        setEasyFontShown(d.value as EasyFont);
-                        setEasyFont(d.value as EasyFont);
-                      }}
-                    >
-                      {EASY_FONTS.map((f) => (
-                        <option key={f.id} value={f.id}>{f.label}</option>
-                      ))}
-                    </Select>
-                  </Field>
-                )}
-              </Section>
-              <Section title="Response font" lead="The typeface replies are set in. Code stays in its own font.">
-                <Switch
-                  checked={serifReplies}
-                  label="Use a serif font for replies"
-                  onChange={(_, d) => {
-                    setSerifReplies(d.checked);
-                    setSerifRepliesShown(d.checked);
-                  }}
-                />
-              </Section>
-              <Section title="Motion" lead="Primnox already follows your system's reduce-motion setting. This turns it on here too.">
-                <Switch
-                  checked={reduceMotion}
-                  label="Reduce motion"
-                  onChange={(_, d) => {
-                    setReduceMotion(d.checked);
-                    setReduceMotionShown(d.checked);
-                  }}
-                />
               </Section>
               <Section
                 title="Density"
@@ -682,11 +671,61 @@ export function SettingsView({
                         ))}
                       </span>
                       <Text weight="semibold">{DENSITY_LABEL[d]}</Text>
-                      {density === d && <PnxCheck fontSize={16} className="pnx-pop" />}
+                      {density === d && <PnxCheck fontSize={16} className={mergeClasses('pnx-pop', styles.cardCheck)} />}
                     </button>
                   ))}
                 </div>
               </Section>
+              <Section
+                title="Easier reading"
+                lead="A wider font with more space between letters and words."
+                control={<Switch
+                  checked={easyReading}
+                  aria-label="Use the easy-to-read font"
+                  onChange={(_, d) => {
+                    setEasyReading(d.checked);
+                    setEasyReadingShown(d.checked);
+                  }}
+                />}
+              >
+                {easyReading && (
+                  <Field label="Typeface" hint="Fetched once, only if you pick it">
+                    <Select
+                      value={easyFont}
+                      onChange={(_, d) => {
+                        setEasyFontShown(d.value as EasyFont);
+                        setEasyFont(d.value as EasyFont);
+                      }}
+                    >
+                      {EASY_FONTS.map((f) => (
+                        <option key={f.id} value={f.id}>{f.label}</option>
+                      ))}
+                    </Select>
+                  </Field>
+                )}
+              </Section>
+              <Section
+                title="Response font"
+                lead="Set replies in a serif typeface. Code stays in its own font."
+                control={<Switch
+                  checked={serifReplies}
+                  aria-label="Use a serif font for replies"
+                  onChange={(_, d) => {
+                    setSerifReplies(d.checked);
+                    setSerifRepliesShown(d.checked);
+                  }}
+                />}
+              />
+              <Section title="Motion" lead="Primnox already follows your system's reduce-motion setting. This turns it on here too."
+                control={<Switch
+                  checked={reduceMotion}
+                  aria-label="Reduce motion"
+                  onChange={(_, d) => {
+                    setReduceMotion(d.checked);
+                    setReduceMotionShown(d.checked);
+                  }}
+                />}
+              />
             </>
           )}
 
@@ -708,7 +747,7 @@ export function SettingsView({
               {!IS_WEB && <OmniRouteSection refreshKey={modelsVersion} onChanged={bump} />}
               {!IS_WEB && <RoutingSection refreshKey={modelsVersion} />}
               {!IS_WEB && <CompareSection refreshKey={modelsVersion} />}
-              <Button
+              {!IS_WEB && <Button
                 appearance="subtle"
                 icon={modelDetails ? <PnxChevronDown /> : <PnxChevronRight />}
                 aria-expanded={modelDetails}
@@ -716,7 +755,7 @@ export function SettingsView({
                 className={styles.detailsToggle}
               >
                 {modelDetails ? 'Hide details' : 'Details'}
-              </Button>
+              </Button>}
               {modelDetails && <MissionControl refreshKey={modelsVersion} onMeasured={bump} />}
             </>
           )}
@@ -794,8 +833,14 @@ export function SettingsView({
               <Title1>Primnox</Title1>
               <Text className={s.sub}>Think. Create. Explore.</Text>
               <Caption1 className={s.sub}>
-                Version {currentVersion ?? '2.0.0-alpha'}{health ? ` · ${health.crs}` : ''}
-                {described ? ` · schema v${described.status.schema_version}` : ''}
+                {IS_WEB ? (
+                  'Primnox Web, in beta'
+                ) : (
+                  <>
+                    Version {currentVersion ?? '2.0.0-alpha'}{health ? ` · ${health.crs}` : ''}
+                    {described ? ` · schema v${described.status.schema_version}` : ''}
+                  </>
+                )}
               </Caption1>
               {/* Required by Icons8's free tier for the vendored file-type and
                   service icons — see public/filetypes/README.md. */}

@@ -23,10 +23,18 @@ const useStyles = makeStyles({
   wide: { maxWidth: '1120px' },
   narrow: { maxWidth: '820px' },
   header: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM, flexWrap: 'wrap', minHeight: '32px' },
-  titleGroup: { display: 'flex', alignItems: 'baseline', gap: tokens.spacingHorizontalS, minWidth: 0, flex: 1 },
+  titleGroup: { display: 'flex', alignItems: 'baseline', gap: tokens.spacingHorizontalS, minWidth: 0, flex: '1 1 auto' },
   title: { letterSpacing: '-0.01em', margin: 0 },
   meta: { color: tokens.colorNeutralForeground3, whiteSpace: 'nowrap' },
-  actions: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
+  /* On a phone they take their own row, the search box filling it: beside the
+     title the box covered the word "Files". */
+  actions: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    flexWrap: 'wrap',
+    '@media (max-width: 600px)': { width: '100%', flexWrap: 'nowrap', '& .fui-SearchBox': { flex: 1, minWidth: 0 } },
+  },
   description: {
     display: 'block',
     maxWidth: '640px',
@@ -60,7 +68,7 @@ const useStyles = makeStyles({
     fontSize: '22px',
     marginBottom: tokens.spacingVerticalXS,
   },
-  emptyBody: { color: tokens.colorNeutralForeground3, maxWidth: '420px' },
+  emptyBody: { color: tokens.colorNeutralForeground3, maxWidth: '420px', textAlign: 'center', textWrap: 'balance' } as Record<string, string>,
   emptyAction: { marginTop: tokens.spacingVerticalS },
 });
 

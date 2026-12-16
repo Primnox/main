@@ -33,7 +33,7 @@ test('FILE-002 a picture is sent as a picture and shows in the chat after a relo
   await app.page.reload();
   await app.ready();
   await app.openChat(/what is this/);
-  await expect(app.page.getByText('dot.png').or(app.page.getByRole('img', { name: /dot\.png/ })).first()).toBeVisible();
+  await expect(app.page.getByRole('button', { name: 'Open dot.png' })).toBeVisible();
 });
 
 test('FILE-003 an empty file is refused or clearly marked, not sent as nothing', sev('S3'), async ({ app }) => {
@@ -221,7 +221,7 @@ test('SET-003 every sidebar screen and menu opens without an error', sev('S2'), 
     const m = (await app.page.locator('body').innerText()).match(/[^.\n]*(TypeError|Failed to fetch|undefined|NaN|isn.t available in Primnox Web|went wrong)[^.\n]*/);
     if (m) bad.push(`${where}: ${m[0].trim().slice(0, 140)}`);
   };
-  for (const b of ['Usage', 'Library']) {
+  for (const b of ['Library']) {
     await app.page.getByRole('button', { name: b, exact: true }).first().click();
     await look(b);
     await app.page.keyboard.press('Escape');

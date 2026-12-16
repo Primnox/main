@@ -9,7 +9,20 @@ import { BETA_CONDITION } from './BetaNotice';
 import { usd, whenFree, type TesterUsage } from '../../../web/client/src/model/testerCredit';
 
 const useStyles = makeStyles({
-  rows: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL, maxWidth: '480px' },
+  rows: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXL,
+    padding: tokens.spacingHorizontalXL,
+    borderRadius: tokens.borderRadiusXLarge,
+    border: '1px solid var(--pnx-edge, rgba(255,255,255,.07))',
+    backgroundColor: tokens.colorNeutralBackground1,
+    backgroundImage: 'var(--pnx-glass)',
+    boxShadow: 'var(--pnx-lit)',
+  },
+  /* The beta's condition stands on its own: run into the line about limits it
+     was six grey lines nobody read. */
+  condition: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, marginTop: tokens.spacingVerticalS, maxWidth: '76ch' },
   row: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
   head: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: tokens.spacingHorizontalM },
   dim: { color: tokens.colorNeutralForeground3 },
@@ -67,7 +80,7 @@ export function BetaCreditSection() {
   return (
     <Section
       title="Beta credit"
-      lead={`Primnox pays for your replies on the beta credit model, up to these limits. Your own API key in Models has no limits from Primnox. ${BETA_CONDITION}`}
+      lead={`Primnox pays for your replies on the beta credit model, up to these limits. Your own API key in Models has no limits from Primnox.`}
     >
       <div className={styles.rows}>
         <Bar
@@ -93,6 +106,10 @@ export function BetaCreditSection() {
             note={`Resets on ${monthOn}.`}
           />
         )}
+      </div>
+      <div className={styles.condition}>
+        <Text weight="semibold">Who can read your chats</Text>
+        <Caption1 className={styles.dim}>{BETA_CONDITION}</Caption1>
       </div>
     </Section>
   );

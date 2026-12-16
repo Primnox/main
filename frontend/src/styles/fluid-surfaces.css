@@ -234,8 +234,10 @@
 }
 [data-pnx-mode='light'] .pnx-composer { box-shadow: 0 8px 24px -14px rgba(20, 20, 40, 0.25); }
 .pnx-composer:focus-within {
+  /* The box has focus nearly all the time, so this is how the chat normally looks:
+     a lit edge, without the 4px halo that made it glow all day. */
   border-color: color-mix(in srgb, var(--pnx-main, #8e95e1) 55%, transparent) !important;
-  box-shadow: 0 0 0 4px var(--pnx-brand-softer), 0 10px 32px -12px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 10px 32px -12px rgba(0, 0, 0, 0.5);
 }
 /* Plan mode (Code): a steady brand edge, so a plan-only session reads
    differently before anything is typed. */
@@ -318,4 +320,98 @@
   .pnx-aurora::before, .pnx-aurora::after, .pnx-pdrop *, .pnx-pdrop-glow { animation: none !important; }
   .pnx-liquid, .pnx-send.fui-Button, .pnx-composer, .pnx-sheen::after { transition: none !important; }
   .pnx-jump.fui-Button, .pnx-quote .fui-Button, .pnx-zoom { animation: none !important; }
+}
+
+/* ── Search boxes: one soft pill, everywhere
+   Fluent draws a lighter line under every input. On a search box, which its icon and
+   words already name, that line read as a stray underline. Focus keeps a full brand edge. */
+.fui-FluentProvider .fui-SearchBox { border-radius: 999px; border-color: var(--colorNeutralStroke1); padding-left: 12px; }
+.fui-FluentProvider .fui-SearchBox::after { display: none; }
+.fui-FluentProvider .fui-SearchBox:focus-within { border-color: var(--pnx-main, #8e95e1); }
+
+/* ── Light mode: the colour itself, not its shade ──────────────────────────
+   Light mode's three tones are dark steps, right for lines and words on white. As a
+   wash of colour they came out grey: the aurora was a smudge, your messages looked
+   dirty and the drop nearly black. These three take the palette's own colour. */
+[data-pnx-mode='light'] .pnx-aurora::before,
+[data-pnx-mode='light'] .pnx-aurora::after { opacity: 0.34; background: color-mix(in srgb, var(--pnx-mark, #8e95e1) 62%, #fff); }
+[data-pnx-mode='light'] .pnx-pdrop-wrap {
+  --pnx-main: var(--pnx-mark, #8e95e1);
+  --pnx-light: color-mix(in srgb, var(--pnx-mark, #8e95e1) 50%, #fff);
+  --pnx-deep: color-mix(in srgb, var(--pnx-mark, #8e95e1) 78%, #23264d);
+}
+[data-pnx-mode='light'] .pnx-you {
+  background-color: color-mix(in srgb, var(--pnx-mark, #8e95e1) 20%, #fff) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* ── Menus, dialogs, tooltips: one soft shape ──────────────────────────────
+   Fluent's are 4 to 8px corners with rows touching the edge; everything else here is
+   12 to 24. Same surface, rounder, with air round the rows. */
+.fui-MenuPopover.fui-MenuPopover { border-radius: 12px; padding: 6px; min-width: 176px; }
+.fui-MenuPopover .fui-MenuItem,
+.fui-MenuPopover .fui-MenuItemRadio,
+.fui-MenuPopover .fui-MenuItemCheckbox { border-radius: 8px; min-height: 34px; padding-inline: 8px; }
+.fui-PopoverSurface.fui-PopoverSurface { border-radius: 16px; }
+.fui-Listbox.fui-Listbox { border-radius: 12px; padding: 6px; }
+.fui-Listbox .fui-Option { border-radius: 8px; min-height: 32px; }
+.fui-Tooltip__content.fui-Tooltip__content { border-radius: 8px; padding: 5px 10px; }
+.fui-DialogSurface.fui-DialogSurface { border-radius: 24px; }
+/* The button you came for is nearest your thumb, and nothing touches the glass. */
+@media (max-width: 480px) {
+  .fui-DialogSurface.fui-DialogSurface { width: calc(100vw - 24px); }
+  .fui-DialogActions.fui-DialogActions { display: flex; flex-direction: column-reverse; align-items: stretch; }
+  .fui-DialogActions .fui-Button { min-height: 44px; }
+}
+
+/* Deleting is red: in its menu, and on the button that does it. */
+.fui-MenuItem.pnx-danger,
+.fui-MenuItem.pnx-danger .fui-MenuItem__icon { color: var(--colorPaletteRedForeground1); }
+.fui-MenuItem.pnx-danger:hover { background-color: color-mix(in srgb, var(--colorPaletteRedForeground1) 12%, transparent); color: var(--colorPaletteRedForeground1); }
+.fui-Button.pnx-danger.pnx-danger { background-color: #b3363b; color: #fff; }
+.fui-Button.pnx-danger.pnx-danger:hover { background-color: #c24046; }
+
+/* ── Fields: an even edge all round ─────────────────────────────────────────
+   The heavier underline made each box look like two. The edge is a step stronger
+   instead, and turns the brand colour with focus. */
+.fui-FluentProvider :is(.fui-Input, .fui-Textarea, .fui-Dropdown, .fui-Combobox):not(.pnx-composer *, .fui-SearchBox) {
+  border: 1px solid color-mix(in srgb, var(--colorNeutralStrokeAccessible) 62%, transparent);
+  border-radius: 8px;
+}
+.fui-FluentProvider :is(.fui-Input, .fui-Textarea, .fui-Dropdown, .fui-Combobox):not(.pnx-composer *, .fui-SearchBox)::after { display: none; }
+.fui-FluentProvider :is(.fui-Input, .fui-Textarea, .fui-Dropdown, .fui-Combobox):not(.pnx-composer *, .fui-SearchBox):focus-within { border-color: var(--pnx-main, #8e95e1); box-shadow: 0 0 0 3px var(--pnx-brand-softer); }
+/* The cross that clears a search was 16px. */
+.fui-SearchBox__dismiss { min-width: 24px; min-height: 24px; display: inline-grid !important; place-items: center; }
+
+/* ── A reply that failed ────────────────────────────────────────────────────
+   A solid red slab with its button on a line of its own was the loudest thing in the
+   chat. A tint, a soft corner, and Retry beside the words where there is room. */
+.fui-FluentProvider .fui-MessageBar { border-radius: 12px; }
+.fui-FluentProvider .fui-MessageBar[data-jump='error'] {
+  background-color: color-mix(in srgb, var(--colorPaletteRedForeground1) 9%, transparent);
+  border-color: color-mix(in srgb, var(--colorPaletteRedForeground1) 32%, transparent);
+  align-items: center;
+  padding-block: 10px;
+}
+@container pnx-chat (min-width: 520px) {
+  .fui-MessageBar[data-jump='error'] { grid-template: 'icon body secondaryActions actions' auto / auto 1fr auto auto !important; }
+  .fui-MessageBar[data-jump='error'] .fui-MessageBarActions { grid-area: secondaryActions; margin: 0; padding-right: 8px; }
+}
+.pnx-turn { container: pnx-chat / inline-size; }
+
+/* ── Fingers ────────────────────────────────────────────────────────────────
+   On a touch screen everything pressed is at least 40px tall; menus were 34, tabs 32
+   and the model button 24. */
+@media (pointer: coarse) {
+  .fui-MenuPopover .fui-MenuItem,
+  .fui-MenuPopover .fui-MenuItemRadio,
+  .fui-MenuPopover .fui-MenuItemCheckbox,
+  .fui-Listbox .fui-Option,
+  [role='listbox'] > [role='option'] { min-height: 44px; }
+  .fui-FluentProvider .fui-Tab { min-height: 44px; }
+  .fui-FluentProvider .fui-Button { min-height: 40px; min-width: 40px; }
+  .fui-FluentProvider :is(.fui-Input, .fui-SearchBox, .fui-Dropdown) { min-height: 44px; }
+  .fui-FluentProvider .pnx-composer button { min-height: 40px; }
+  .fui-FluentProvider .fui-SearchBox__dismiss { min-width: 40px; min-height: 40px; }
 }

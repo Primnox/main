@@ -119,7 +119,7 @@ export function ArchivedChatsDialog({
                     {confirming === c.id ? (
                       <>
                         <Caption1>Delete permanently?</Caption1>
-                        <Button size="small" appearance="primary" disabled={busy === c.id} onClick={() => act(c.id, () => api.closeConversation(c.id))}>
+                        <Button size="small" appearance="primary" className="pnx-danger" disabled={busy === c.id} onClick={() => act(c.id, () => api.closeConversation(c.id))}>
                           Delete
                         </Button>
                         <Button size="small" appearance="subtle" onClick={() => setConfirming(null)}>
@@ -164,7 +164,7 @@ export function ArchivedChatsDialog({
             )}
           </DialogContent>
           <DialogActions>
-            <Button appearance="primary" onClick={onClose}>
+            <Button appearance="secondary" onClick={onClose}>
               Close
             </Button>
           </DialogActions>

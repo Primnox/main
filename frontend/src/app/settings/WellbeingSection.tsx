@@ -21,12 +21,14 @@ export function WellbeingSection() {
       <Section
         title="Break reminders"
         lead="A gentle note after you have been using Primnox for a while. It never stops anything, and you can snooze or dismiss it."
+        control={
+          <Switch
+            checked={breakOn}
+            aria-label="Remind me to take a break"
+            onChange={(_, d) => save({ ...w, breakMinutes: d.checked ? 60 : 0 })}
+          />
+        }
       >
-        <Switch
-          checked={breakOn}
-          label="Remind me to take a break"
-          onChange={(_, d) => save({ ...w, breakMinutes: d.checked ? 60 : 0 })}
-        />
         {breakOn && (
           <div className={s.row}>
             <Text>Remind me after (minutes)</Text>
@@ -48,15 +50,17 @@ export function WellbeingSection() {
       <Section
         title="Quiet hours"
         lead="Pick the hours you would rather not be working. Primnox shows one reminder when they begin, with a Continue button."
+        control={
+          <Switch
+            checked={w.quietOn}
+            aria-label="Turn on quiet hours"
+            onChange={(_, d) => save({ ...w, quietOn: d.checked })}
+          />
+        }
       >
-        <Switch
-          checked={w.quietOn}
-          label="Turn on quiet hours"
-          onChange={(_, d) => save({ ...w, quietOn: d.checked })}
-        />
         {w.quietOn && (
           <>
-            <div className={s.row}>
+            <div className={s.row} style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
               <Text>From</Text>
               <Input
                 type="time"
@@ -73,7 +77,7 @@ export function WellbeingSection() {
               />
             </div>
             {badWindow && <Text className={s.warn}>Start and end are the same, so there are no quiet hours.</Text>}
-            <div className={s.row} role="group" aria-label="Quiet hours days">
+            <div className={s.row} style={{ justifyContent: 'flex-start', flexWrap: 'wrap', gap: 4 }} role="group" aria-label="Quiet hours days">
               {DAYS.map((name, day) => (
                 <Checkbox
                   key={name}

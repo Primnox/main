@@ -2,6 +2,7 @@
  * Answered by WebBackend's /web/encryption (engine/session.ts setPassphrase). */
 import { useEffect, useState, type FormEvent } from 'react';
 import { Body1, Button, Field, Input, MessageBar, MessageBarBody, makeStyles, tokens } from '@fluentui/react-components';
+import { PnxLock20 } from '@primnox/ui';
 import { API, friendlyError } from '../lib/crs';
 import { RecoveryWords } from '../app/account/RecoveryWords';
 import { Section } from '../app/settings/shared';
@@ -65,16 +66,19 @@ export function EncryptionSection() {
           ? 'On. Your chats and keys open only with your passphrase or your recovery words. Primnox can’t reset either.'
           : 'Off. Your chats are encrypted in this browser and stored encrypted, but Primnox could open them, as with most chat apps. Turn this on so only you can.'
       }
-    >
-      {words ? (
-        <RecoveryWords words={words} requireConfirm onDone={() => setWords(null)} />
-      ) : mode === 'standard' && !open ? (
-        <div>
+      control={
+        mode === 'standard' && !open && !words ? (
           <Button appearance="primary" onClick={() => setOpen(true)}>
             Turn on
           </Button>
-        </div>
-      ) : mode === 'standard' ? (
+        ) : (
+          <PnxLock20 aria-hidden="true" />
+        )
+      }
+    >
+      {words ? (
+        <RecoveryWords words={words} requireConfirm onDone={() => setWords(null)} />
+      ) : mode === 'standard' && !open ? null : mode === 'standard' ? (
         <form className={styles.form} onSubmit={submit}>
           <Body1>
             You&apos;ll type it each time you sign in on a new browser. If you forget it, your 24 recovery words are

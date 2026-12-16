@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Body1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PnxEyeOff24 } from '@primnox/ui';
+import { IS_WEB } from '../lib/platform';
 import { useElementWidth } from './useWidth';
 
 
@@ -11,10 +12,15 @@ function greeting(now = new Date()): string {
   return 'Good evening';
 }
 
-/** First name only — "Good evening, Ada Lovelace." reads like a form letter. */
-function firstName(full?: string): string | null {
+/** First name only — "Good evening, Ada Lovelace." reads like a form letter.
+ *  An account with no name gives its email's first part ("ada.l92"), which is an
+ *  address, not a name: the word it opens with, capitalised, or nothing at all. */
+export function firstName(full?: string): string | null {
   const name = full?.trim().split(/\s+/)[0];
-  return name || null;
+  if (!name) return null;
+  if (!/^[a-z0-9._+-]+$/.test(name)) return name;
+  const word = /^[a-z]+/.exec(name)?.[0] ?? '';
+  return word.length < 3 ? null : word[0].toUpperCase() + word.slice(1);
 }
 
 /* Below this the page is a phone-width column: the greeting wrapped to
@@ -47,9 +53,14 @@ const useStyles = makeStyles({
     padding: `${tokens.spacingVerticalXXXL} ${tokens.spacingHorizontalXXL}`,
     boxSizing: 'border-box',
   },
-  columnNarrow: { justifyContent: 'flex-start', gap: tokens.spacingVerticalXL, padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalM}` },
+  /* A phone: the box sits at the bottom under the thumb, exactly where it stays
+     once the chat starts, and the greeting has the room above it. Both used to
+     hang from the top with two thirds of the screen empty below. */
+  columnNarrow: { gap: 0, padding: `0 ${tokens.spacingHorizontalM} ${tokens.spacingVerticalM}` },
   hero: { textAlign: 'center', display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM, marginBottom: tokens.spacingVerticalL },
-  heroNarrow: { gap: tokens.spacingVerticalXS, marginBottom: 0 },
+  heroNarrow: { flex: 1, justifyContent: 'center', marginBottom: 0, padding: `${tokens.spacingVerticalL} 0` },
+  // With the keyboard up there is only room for the words.
+  dropNarrow: { '@media (max-height: 560px)': { display: 'none' } },
   title: {
     margin: 0,
     fontSize: '32px',
@@ -202,7 +213,7 @@ export function ChatHome({
                   read but never written. */}
               <div className="pnx-flow">
                 <Body1 className={styles.incogNote}>
-                  Nothing here is saved or remembered. The chat ends when you leave it or Primnox restarts.
+                  Nothing here is saved or remembered. The chat ends when you leave it or {IS_WEB ? 'close this tab' : 'Primnox restarts'}.
                 </Body1>
               </div>
             </>
@@ -210,8 +221,8 @@ export function ChatHome({
             <>
             {/* The Primnox drop: the app's presence, resting and breathing. The
                 same drop gathers and ripples in the loaders. Decorative. */}
-            {!narrow && (
-              <div className="pnx-pdrop-wrap" aria-hidden="true">
+            {(
+              <div className={mergeClasses('pnx-pdrop-wrap', narrow && styles.dropNarrow)} aria-hidden="true">
                 <span className="pnx-pdrop-glow" />
                 <div className="pnx-pdrop" style={{ filter: 'url(#pnx-pdrop-goo)' }}>
                   <i className="sat a" />

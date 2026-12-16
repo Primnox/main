@@ -4,13 +4,28 @@ import { Caption1, Subtitle2, makeStyles, mergeClasses, tokens } from '@fluentui
  * muted explanatory line, and a status that is a word plus an icon rather
  * than colour alone. Kept together so eight tabs read as one screen. */
 export const useSettingsStyles = makeStyles({
-  section: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, marginBottom: tokens.spacingVerticalXXL,
+  section: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, marginBottom: tokens.spacingVerticalXXXL,
     /* A switch's track has its own inset; pull it back so it lines up with the
        section title above it. */
     '& .fui-Switch': { marginLeft: '-8px' } },
+  panel: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalM,
+    marginBottom: tokens.spacingVerticalM,
+    padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalXL}`,
+    borderRadius: tokens.borderRadiusXLarge,
+    border: '1px solid var(--pnx-edge, rgba(255,255,255,.07))',
+    backgroundColor: tokens.colorNeutralBackground1,
+    backgroundImage: 'var(--pnx-glass)',
+    boxShadow: 'var(--pnx-lit)',
+  },
+  panelRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacingHorizontalXL },
+  panelText: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
+  panelControl: { flex: 'none', '& .fui-Switch': { marginRight: '-8px' } },
   sectionHead: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
   sectionActions: { marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS },
-  lead: { color: tokens.colorNeutralForeground3, display: 'block', maxWidth: '72ch', fontSize: '13px', lineHeight: '20px' },
+  lead: { color: tokens.colorNeutralForeground3, display: 'block', maxWidth: '76ch', fontSize: '13px', lineHeight: '20px', textWrap: 'pretty' } as Record<string, string>,
   sub: { color: tokens.colorNeutralForeground3 },
   mono: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
   ok: { color: tokens.colorPaletteGreenForeground1 },
@@ -27,7 +42,7 @@ export const useSettingsStyles = makeStyles({
   rowText: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
   card: { marginBottom: tokens.spacingVerticalS },
   cardRow: { alignItems: 'center' },
-  cardMain: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
+  cardMain: { flex: '1 1 240px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
   cardActions: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS, flex: 'none' },
   titleLine: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap', minWidth: 0 },
   status: { display: 'inline-flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS, fontSize: tokens.fontSizeBase200 },
@@ -62,14 +77,31 @@ export function Section({
   title,
   lead,
   actions,
+  control,
   children,
 }: {
   title: string;
   lead?: React.ReactNode;
   actions?: React.ReactNode;
-  children: React.ReactNode;
+  /** One switch or button that is the whole setting: it sits across from the words,
+   *  on a card, and anything it opens goes below them. */
+  control?: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   const s = useSettingsStyles();
+  if (control)
+    return (
+      <section className={s.panel}>
+        <div className={s.panelRow}>
+          <div className={s.panelText}>
+            <Subtitle2>{title}</Subtitle2>
+            {lead && <Caption1 className={s.lead}>{lead}</Caption1>}
+          </div>
+          <div className={s.panelControl}>{control}</div>
+        </div>
+        {children}
+      </section>
+    );
   return (
     <section className={s.section}>
       <div className={s.sectionHead}>

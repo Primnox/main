@@ -8,6 +8,7 @@
  * without renaming it here fails a test instead of leaving a dead result.
  * `words` are the other things someone might type for it.
  */
+import { IS_WEB } from '../../lib/platform';
 import type { SettingsTab } from '../views/SettingsView';
 
 export type SettingEntry = { tab: SettingsTab; label: string; words?: string };
@@ -71,12 +72,20 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'About', label: 'Primnox', words: 'about version credits icons' },
 ];
 
+/* What the web build leaves out of Settings, so a search there never lands on nothing. */
+const DESKTOP_ONLY = new Set([
+  'Encrypted backup', 'Your 12 recovery words', 'GitHub for backup', 'Beta', 'Service', 'Answering with', 'Code sandbox', 'Database', 'OmniRoute', 'Compare', 'Routing',
+  'Privacy Mirror', 'Detection model', 'Encrypted database', 'What leaves this device', 'Check for updates automatically',
+]);
+const DESKTOP_TABS = new Set<SettingsTab>(['Integrations', 'Tuning', 'Benchmark', 'Tools', 'Advanced', 'Help']);
+export const WEB_SETTINGS = SETTINGS_INDEX.filter((e) => !DESKTOP_ONLY.has(e.label) && !DESKTOP_TABS.has(e.tab));
+
 const norm = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 /** Settings matching every word of the query, best first: a label that starts
  *  with the query, then a label containing it, then the tab's name or the
  *  extra words. An empty query matches nothing (the search is not a menu). */
-export function searchSettings(query: string, index = SETTINGS_INDEX, limit = 8): SettingEntry[] {
+export function searchSettings(query: string, index = IS_WEB ? WEB_SETTINGS : SETTINGS_INDEX, limit = 8): SettingEntry[] {
   const q = norm(query);
   if (!q) return [];
   const parts = q.split(' ');

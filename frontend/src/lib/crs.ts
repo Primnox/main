@@ -143,7 +143,7 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
       if (s.turns.some(t => t.id === id)) return s;
       return {
         ...s,
-        turns: [...s.turns, { ...emptyTurn(id, e.payload?.user_message?.text ?? '', e.ts), retryOf: e.payload?.retry_of ?? null }],
+        turns: [...s.turns, { ...emptyTurn(id, e.payload?.user_message?.text ?? '', e.ts), retryOf: e.payload?.retry_of ?? null, assets: e.payload?.assets ?? [] }],
       };
 
     case 'turn.status':

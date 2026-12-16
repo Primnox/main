@@ -3,7 +3,8 @@
  * Props match Fluent icons (fontSize, className, aria-*), so they swap in place. A numeric
  * fontSize of 16 or less draws the 16 master, which keeps the stroke at 1.5px instead of
  * scaling it down. Colour comes from currentColor. Direction: chevrons and arrows must be
- * mirrored by the caller in right-to-left layouts. */
+ * mirrored by the caller in right-to-left layouts. `data-pnx` names the drawing, so
+ * styles/motion.css can give each one its own small move when its button is pointed at. */
 import { forwardRef, useId } from 'react';
 import type { SVGProps } from 'react';
 
@@ -26,6 +27,7 @@ function make(display: string, big: JSX.Element, small: JSX.Element) {
         strokeLinejoin="round"
         aria-hidden={props['aria-label'] || props['aria-labelledby'] ? undefined : true}
         focusable="false"
+        data-pnx={display.slice(3)}
         {...props}
       >
         {is16 ? small : big}
@@ -52,6 +54,7 @@ function makeFilled(display: string, body: JSX.Element, cut: JSX.Element | null)
         strokeLinejoin="round"
         aria-hidden={props['aria-label'] || props['aria-labelledby'] ? undefined : true}
         focusable="false"
+        data-pnx={display.slice(3)}
         {...props}
       >
         {cut ? (
@@ -78,8 +81,8 @@ export const PnxSearch = make('PnxSearch',
 );
 
 export const PnxDocument = make('PnxDocument',
-  <><path d="M5 6 A3.5 3.5 0 0 1 8.5 2.5 H10.8 A3.5 3.5 0 0 1 13.3 3.5 L14 4.2 A3.5 3.5 0 0 1 15 6.7 V14 A3.5 3.5 0 0 1 11.5 17.5 H8.5 A3.5 3.5 0 0 1 5 14 Z"/><path d="M11.2 2.8 V5.2 A1.2 1.2 0 0 0 12.4 6.4 H14.8"/><path d="M7.6 11 C8.8 10 10 12 11.2 11 S12.4 10.4 12.6 11"/><path d="M7.6 14 H10.4"/></>,
-  <><path d="M4 4.8 A2.8 2.8 0 0 1 6.8 2 H8.64 A2.8 2.8 0 0 1 10.64 2.8 L11.2 3.36 A2.8 2.8 0 0 1 12 5.36 V11.2 A2.8 2.8 0 0 1 9.2 14 H6.8 A2.8 2.8 0 0 1 4 11.2 Z"/><path d="M8.96 2.24 V4.16 A0.96 0.96 0 0 0 9.92 5.12 H11.84"/><path d="M6.08 10 H9.92"/></>,
+  <><path d="M5 4.5 A2 2 0 0 1 7 2.5 H11 L15 6.5 V15.5 A2 2 0 0 1 13 17.5 H7 A2 2 0 0 1 5 15.5 Z"/><path d="M11 2.5 V5.5 A1 1 0 0 0 12 6.5 H15"/><path d="M7.8 10.5 H12.2"/><path d="M7.8 13.7 H10.6"/></>,
+  <><path d="M4 3.6 A1.6 1.6 0 0 1 5.6 2 H8.8 L12 5.2 V12.4 A1.6 1.6 0 0 1 10.4 14 H5.6 A1.6 1.6 0 0 1 4 12.4 Z"/><path d="M8.8 2 V4.4 A0.8 0.8 0 0 0 9.6 5.2 H12"/><path d="M6.08 10 H9.92"/></>,
 );
 
 export const PnxSend = make('PnxSend',
@@ -88,8 +91,8 @@ export const PnxSend = make('PnxSend',
 );
 
 export const PnxCopy = make('PnxCopy',
-  <><path d="M3 11 A3.5 3.5 0 0 1 6.5 7.5 H9 A3.5 3.5 0 0 1 12.5 11 V14 A3.5 3.5 0 0 1 9 17.5 H6.5 A3.5 3.5 0 0 1 3 14 Z"/><path d="M7.5 7.5 V6 A3.5 3.5 0 0 1 11 2.5 H13.5 A3.5 3.5 0 0 1 17 6 V9 A3.5 3.5 0 0 1 13.5 12.5 H12.5"/></>,
-  <><path d="M2.4 8.8 A2.8 2.8 0 0 1 5.2 6 H7.2 A2.8 2.8 0 0 1 10 8.8 V11.2 A2.8 2.8 0 0 1 7.2 14 H5.2 A2.8 2.8 0 0 1 2.4 11.2 Z"/><path d="M6 6 V4.8 A2.8 2.8 0 0 1 8.8 2 H10.8 A2.8 2.8 0 0 1 13.6 4.8 V7.2 A2.8 2.8 0 0 1 10.8 10 H10"/></>,
+  <><path d="M3 9.5 A2 2 0 0 1 5 7.5 H10.5 A2 2 0 0 1 12.5 9.5 V15.5 A2 2 0 0 1 10.5 17.5 H5 A2 2 0 0 1 3 15.5 Z"/><path d="M7.5 7.5 V4.5 A2 2 0 0 1 9.5 2.5 H15 A2 2 0 0 1 17 4.5 V10.5 A2 2 0 0 1 15 12.5 H12.5"/></>,
+  <><path d="M2.4 7.6 A1.6 1.6 0 0 1 4 6 H8.4 A1.6 1.6 0 0 1 10 7.6 V12.4 A1.6 1.6 0 0 1 8.4 14 H4 A1.6 1.6 0 0 1 2.4 12.4 Z"/><path d="M6 6 V3.6 A1.6 1.6 0 0 1 7.6 2 H12 A1.6 1.6 0 0 1 13.6 3.6 V8.4 A1.6 1.6 0 0 1 12 10 H10"/></>,
 );
 
 export const PnxChat = make('PnxChat',
@@ -113,8 +116,8 @@ export const PnxDismiss = make('PnxDismiss',
 );
 
 export const PnxCheck = make('PnxCheck',
-  <><path d="M4.5 10.5 C6.2 12 7.2 13.2 8.2 14.8 C10 11 12.5 7.8 15.5 5.5"/></>,
-  <><path d="M3.6 8.4 C4.96 9.6 5.76 10.56 6.56 11.84 C8 8.8 10 6.24 12.4 4.4"/></>,
+  <><path d="M4.5 10.6 L8.2 14.3 L15.5 6.2"/></>,
+  <><path d="M3.6 8.48 L6.56 11.44 L12.4 4.96"/></>,
 );
 
 export const PnxChevronDown = make('PnxChevronDown',
@@ -188,8 +191,8 @@ export const PnxWarning = make('PnxWarning',
 );
 
 export const PnxPin = make('PnxPin',
-  <><path d="M12.3 3.8 L16.2 7.7 C14.8 8 13.9 8.6 13.1 9.4 L12.6 11.9 L8.1 7.4 L10.6 6.9 C11.4 6.1 12 5.2 12.3 3.8 Z"/><path d="M7.4 12.6 L3.8 16.2"/></>,
-  <><path d="M9.84 3.04 L12.96 6.16 C11.84 6.4 11.12 6.88 10.48 7.52 L10.08 9.52 L6.48 5.92 L8.48 5.52 C9.12 4.88 9.6 4.16 9.84 3.04 Z"/><path d="M5.92 10.08 L3.04 12.96"/></>,
+  <><path d="M7.2 3 H12.8"/><path d="M8 3 V7.6 L5.9 10.6 A1 1 0 0 0 6.7 12.2 H13.3 A1 1 0 0 0 14.1 10.6 L12 7.6 V3"/><path d="M10 12.2 V17"/></>,
+  <><path d="M5.76 2.4 H10.24"/><path d="M6.4 2.4 V6.08 L4.72 8.48 A0.8 0.8 0 0 0 5.36 9.76 H10.64 A0.8 0.8 0 0 0 11.28 8.48 L9.6 6.08 V2.4"/><path d="M8 9.76 V13.6"/></>,
 );
 
 export const PnxHistory = make('PnxHistory',
@@ -203,8 +206,8 @@ export const PnxEye = make('PnxEye',
 );
 
 export const PnxEyeOff = make('PnxEyeOff',
-  <><path d="M2.8 10 C4.4 6.8 7 5.2 10 5.2 C13 5.2 15.6 6.8 17.2 10 C15.6 13.2 13 14.8 10 14.8 C7 14.8 4.4 13.2 2.8 10 Z"/><path d="M4.5 4.5 L15.5 15.5"/></>,
-  <><path d="M2.24 8 C3.52 5.44 5.6 4.16 8 4.16 C10.4 4.16 12.48 5.44 13.76 8 C12.48 10.56 10.4 11.84 8 11.84 C5.6 11.84 3.52 10.56 2.24 8 Z"/><path d="M3.6 3.6 L12.4 12.4"/></>,
+  <><path d="M8 5.4 C8.6 5.3 9.3 5.2 10 5.2 C13 5.2 15.6 6.8 17.2 10 C16.7 11 16.1 11.9 15.4 12.6"/><path d="M12.9 14.3 C12 14.6 11 14.8 10 14.8 C7 14.8 4.4 13.2 2.8 10 C3.6 8.4 4.7 7.2 6 6.4"/><path d="M8.5 8.5 A2.2 2.2 0 0 0 11.5 11.5"/><path d="M4 4 L16 16"/></>,
+  <><path d="M6.4 4.32 C6.88 4.24 7.44 4.16 8 4.16 C10.4 4.16 12.48 5.44 13.76 8 C13.36 8.8 12.88 9.52 12.32 10.08"/><path d="M10.32 11.44 C9.6 11.68 8.8 11.84 8 11.84 C5.6 11.84 3.52 10.56 2.24 8 C2.88 6.72 3.76 5.76 4.8 5.12"/><path d="M6.8 6.8 A1.76 1.76 0 0 0 9.2 9.2"/><path d="M3.2 3.2 L12.8 12.8"/></>,
 );
 
 export const PnxShield = make('PnxShield',
@@ -263,8 +266,8 @@ export const PnxTaskList = make('PnxTaskList',
 );
 
 export const PnxDocumentEdit = make('PnxDocumentEdit',
-  <><path d="M5 8 V6 A3.5 3.5 0 0 1 8.5 2.5 H10.8 A3.5 3.5 0 0 1 13.3 3.5 L14 4.2 A3.5 3.5 0 0 1 15 6.7 V8"/><path d="M5 8 V14 A3.5 3.5 0 0 0 8.5 17.5 H9.5"/><path d="M11 16.5 L11.4 14.4 L15.2 10.6 C15.6 10.2 16.3 10.2 16.7 10.6 C17.1 11 17.1 11.7 16.7 12.1 L12.9 15.9 Z"/></>,
-  <><path d="M4 6.4 V4.8 A2.8 2.8 0 0 1 6.8 2 H8.64 A2.8 2.8 0 0 1 10.64 2.8 L11.2 3.36 A2.8 2.8 0 0 1 12 5.36 V6.4"/><path d="M4 6.4 V11.2 A2.8 2.8 0 0 0 6.8 14 H7.6"/><path d="M8.8 13.2 L9.12 11.52 L12.16 8.48 C12.48 8.16 13.04 8.16 13.36 8.48 C13.68 8.8 13.68 9.36 13.36 9.68 L10.32 12.72 Z"/></>,
+  <><path d="M15 8 V6.5 L11 2.5 H7 A2 2 0 0 0 5 4.5 V15.5 A2 2 0 0 0 7 17.5 H8.8"/><path d="M11 2.5 V5.5 A1 1 0 0 0 12 6.5 H15"/><path d="M11 16.5 L11.4 14.4 L15.2 10.6 C15.6 10.2 16.3 10.2 16.7 10.6 C17.1 11 17.1 11.7 16.7 12.1 L12.9 15.9 Z"/></>,
+  <><path d="M12 6.4 V5.2 L8.8 2 H5.6 A1.6 1.6 0 0 0 4 3.6 V12.4 A1.6 1.6 0 0 0 5.6 14 H7.04"/><path d="M8.8 2 V4.4 A0.8 0.8 0 0 0 9.6 5.2 H12"/><path d="M8.8 13.2 L9.12 11.52 L12.16 8.48 C12.48 8.16 13.04 8.16 13.36 8.48 C13.68 8.8 13.68 9.36 13.36 9.68 L10.32 12.72 Z"/></>,
 );
 
 export const PnxTerminal = make('PnxTerminal',
@@ -278,8 +281,8 @@ export const PnxDesktop = make('PnxDesktop',
 );
 
 export const PnxCursor = make('PnxCursor',
-  <><path d="M6 4 C5.8 3.6 6.3 3.3 6.6 3.5 L15 9.6 C15.4 9.9 15.2 10.5 14.7 10.5 L11.2 10.7 L12.8 14.4 C13 14.8 12.8 15.2 12.4 15.4 C12 15.6 11.6 15.4 11.4 15 L9.8 11.4 L7.2 13.7 C6.8 14 6.2 13.8 6.2 13.3 Z"/></>,
-  <><path d="M4.8 3.2 C4.64 2.88 5.04 2.64 5.28 2.8 L12 7.68 C12.32 7.92 12.16 8.4 11.76 8.4 L8.96 8.56 L10.24 11.52 C10.4 11.84 10.24 12.16 9.92 12.32 C9.6 12.48 9.28 12.32 9.12 12 L7.84 9.12 L5.76 10.96 C5.44 11.2 4.96 11.04 4.96 10.64 Z"/></>,
+  <><path d="M4.6 4.1 C4.4 3.5 5 3 5.6 3.3 L16.2 8.7 C16.8 9 16.7 9.8 16.1 10 L11.4 11.4 L9.5 15.9 C9.2 16.5 8.4 16.4 8.2 15.8 Z"/></>,
+  <><path d="M3.68 3.28 C3.52 2.8 4 2.4 4.48 2.64 L12.96 6.96 C13.44 7.2 13.36 7.84 12.88 8 L9.12 9.12 L7.6 12.72 C7.36 13.2 6.72 13.12 6.56 12.64 Z"/></>,
 );
 
 export const PnxBranch = make('PnxBranch',
@@ -313,8 +316,8 @@ export const PnxFolderOpen = make('PnxFolderOpen',
 );
 
 export const PnxWand = make('PnxWand',
-  <><path d="M4 16 L12 8"/><path d="M13 3.5 V6.5"/><path d="M11.5 5 H14.5"/><path d="M15.5 9.5 V11.5"/><path d="M14.5 10.5 H16.5"/></>,
-  <><path d="M3.2 12.8 L9.6 6.4"/><path d="M10.4 2.8 V5.2"/><path d="M9.2 4 H11.6"/><path d="M12.4 7.6 V9.2"/><path d="M11.6 8.4 H13.2"/></>,
+  <><path d="M3.8 16.2 L10.4 9.6"/><path d="M13.8 2.8 C14.1 5 14.9 5.9 17.2 6.2 C14.9 6.5 14.1 7.4 13.8 9.6 C13.5 7.4 12.7 6.5 10.4 6.2 C12.7 5.9 13.5 5 13.8 2.8 Z"/><path d="M5.5 4 V6.4"/><path d="M4.3 5.2 H6.7"/></>,
+  <><path d="M3.04 12.96 L8.32 7.68"/><path d="M11.04 2.24 C11.28 4 11.92 4.72 13.76 4.96 C11.92 5.2 11.28 5.92 11.04 7.68 C10.8 5.92 10.16 5.2 8.32 4.96 C10.16 4.72 10.8 4 11.04 2.24 Z"/><path d="M4.4 3.2 V5.12"/><path d="M3.44 4.16 H5.36"/></>,
 );
 
 export const PnxStop = make('PnxStop',
@@ -328,13 +331,13 @@ export const PnxLock = make('PnxLock',
 );
 
 export const PnxLockOpen = make('PnxLockOpen',
-  <><path d="M5 10 A2 2 0 0 1 7 8 H13 A2 2 0 0 1 15 10 V14.5 A2 2 0 0 1 13 16.5 H7 A2 2 0 0 1 5 14.5 Z"/><path d="M7.5 8 V6.5 A2.5 2.5 0 0 1 12.5 6.5"/><path d="M10 11.8 V12.6"/></>,
-  <><path d="M4 8 A1.6 1.6 0 0 1 5.6 6.4 H10.4 A1.6 1.6 0 0 1 12 8 V11.6 A1.6 1.6 0 0 1 10.4 13.2 H5.6 A1.6 1.6 0 0 1 4 11.6 Z"/><path d="M6 6.4 V5.2 A2 2 0 0 1 10 5.2"/><path d="M8 9.44 V10.08"/></>,
+  <><path d="M5 10 A2 2 0 0 1 7 8 H13 A2 2 0 0 1 15 10 V14.5 A2 2 0 0 1 13 16.5 H7 A2 2 0 0 1 5 14.5 Z"/><path d="M7.5 8 V5.2 A2.5 2.5 0 0 1 12.4 4.5"/><path d="M10 11.8 V12.6"/></>,
+  <><path d="M4 8 A1.6 1.6 0 0 1 5.6 6.4 H10.4 A1.6 1.6 0 0 1 12 8 V11.6 A1.6 1.6 0 0 1 10.4 13.2 H5.6 A1.6 1.6 0 0 1 4 11.6 Z"/><path d="M6 6.4 V4.16 A2 2 0 0 1 9.92 3.6"/><path d="M8 9.44 V10.08"/></>,
 );
 
 export const PnxImage = make('PnxImage',
-  <><path d="M3.5 7.0 A2.5 2.5 0 0 1 6.0 4.5 H14.0 A2.5 2.5 0 0 1 16.5 7.0 V13.0 A2.5 2.5 0 0 1 14.0 15.5 H6.0 A2.5 2.5 0 0 1 3.5 13.0 Z"/><circle cx="7.3" cy="8.5" r="1.2"/><path d="M3.8 13.5 C6 11 8 11 10 13 C11.5 11.5 13.5 11 16.2 13.3"/></>,
-  <><path d="M2.8 5.6 A2 2 0 0 1 4.8 3.6 H11.2 A2 2 0 0 1 13.2 5.6 V10.4 A2 2 0 0 1 11.2 12.4 H4.8 A2 2 0 0 1 2.8 10.4 Z"/><circle cx="5.84" cy="6.80" r="0.96"/><path d="M3.04 10.8 C4.8 8.8 6.4 8.8 8 10.4 C9.2 9.2 10.8 8.8 12.96 10.64"/></>,
+  <><path d="M3.5 7 A2.5 2.5 0 0 1 6 4.5 H14 A2.5 2.5 0 0 1 16.5 7 V13 A2.5 2.5 0 0 1 14 15.5 H6 A2.5 2.5 0 0 1 3.5 13 Z"/><circle cx="12.7" cy="8" r="1.1"/><path d="M3.8 13.4 L6.8 10.5 C7.4 9.9 8.3 9.9 8.9 10.5 L13.6 15.2"/></>,
+  <><path d="M2.8 5.6 A2 2 0 0 1 4.8 3.6 H11.2 A2 2 0 0 1 13.2 5.6 V10.4 A2 2 0 0 1 11.2 12.4 H4.8 A2 2 0 0 1 2.8 10.4 Z"/><circle cx="10.16" cy="6.40" r="0.88"/><path d="M3.04 10.72 L5.44 8.4 C5.92 7.92 6.64 7.92 7.12 8.4 L10.88 12.16"/></>,
 );
 
 export const PnxClock = make('PnxClock',
@@ -538,8 +541,8 @@ export const PnxShieldKey = make('PnxShieldKey',
 );
 
 export const PnxDocumentSearch = make('PnxDocumentSearch',
-  <><path d="M5 9 V6 A3.5 3.5 0 0 1 8.5 2.5 H10.8 A3.5 3.5 0 0 1 13.3 3.5 L14 4.2 A3.5 3.5 0 0 1 15 6.7 V9"/><path d="M5 9 V14 A3.5 3.5 0 0 0 8.5 17.5 H9"/><circle cx="12.8" cy="13.2" r="2.6"/><path d="M14.7 15.1 L16.8 17.2"/></>,
-  <><path d="M4 7.2 V4.8 A2.8 2.8 0 0 1 6.8 2 H8.64 A2.8 2.8 0 0 1 10.64 2.8 L11.2 3.36 A2.8 2.8 0 0 1 12 5.36 V7.2"/><path d="M4 7.2 V11.2 A2.8 2.8 0 0 0 6.8 14 H7.2"/><circle cx="10.24" cy="10.56" r="2.08"/><path d="M11.76 12.08 L13.44 13.76"/></>,
+  <><path d="M15 8.5 V6.5 L11 2.5 H7 A2 2 0 0 0 5 4.5 V15.5 A2 2 0 0 0 7 17.5 H9"/><path d="M11 2.5 V5.5 A1 1 0 0 0 12 6.5 H15"/><circle cx="12.8" cy="13.2" r="2.6"/><path d="M14.7 15.1 L16.8 17.2"/></>,
+  <><path d="M12 6.8 V5.2 L8.8 2 H5.6 A1.6 1.6 0 0 0 4 3.6 V12.4 A1.6 1.6 0 0 0 5.6 14 H7.2"/><path d="M8.8 2 V4.4 A0.8 0.8 0 0 0 9.6 5.2 H12"/><circle cx="10.24" cy="10.56" r="2.08"/><path d="M11.76 12.08 L13.44 13.76"/></>,
 );
 
 export const PnxBook = make('PnxBook',
@@ -583,8 +586,8 @@ export const PnxSquare = make('PnxSquare',
 );
 
 export const PnxSpeaker = make('PnxSpeaker',
-  <><path d="M4.5 8.5 H7 L10.5 5.5 V14.5 L7 11.5 H4.5 Z"/><path d="M13 8 C14 9 14 11 13 12"/><path d="M15 6 C17 8.5 17 11.5 15 14"/></>,
-  <><path d="M3.6 6.8 H5.6 L8.4 4.4 V11.6 L5.6 9.2 H3.6 Z"/><path d="M10.4 6.4 C11.2 7.2 11.2 8.8 10.4 9.6"/><path d="M12 4.8 C13.6 6.8 13.6 9.2 12 11.2"/></>,
+  <><path d="M3.5 8.8 A0.8 0.8 0 0 1 4.3 8 H6.6 L9.8 5.2 C10.2 4.8 10.8 5.1 10.8 5.6 V14.4 C10.8 14.9 10.2 15.2 9.8 14.8 L6.6 12 H4.3 A0.8 0.8 0 0 1 3.5 11.2 Z"/><path d="M13.3 7.8 C14.4 9 14.4 11 13.3 12.2"/><path d="M15.4 5.8 C17.6 8.2 17.6 11.8 15.4 14.2"/></>,
+  <><path d="M2.8 7.04 A0.64 0.64 0 0 1 3.44 6.4 H5.28 L7.84 4.16 C8.16 3.84 8.64 4.08 8.64 4.48 V11.52 C8.64 11.92 8.16 12.16 7.84 11.84 L5.28 9.6 H3.44 A0.64 0.64 0 0 1 2.8 8.96 Z"/><path d="M10.64 6.24 C11.52 7.2 11.52 8.8 10.64 9.76"/><path d="M12.32 4.64 C14.08 6.56 14.08 9.44 12.32 11.36"/></>,
 );
 
 export const PnxMusic = make('PnxMusic',
@@ -618,8 +621,8 @@ export const PnxPeople = make('PnxPeople',
 );
 
 export const PnxPinOff = make('PnxPinOff',
-  <><path d="M12.3 3.8 L16.2 7.7 C14.8 8 13.9 8.6 13.1 9.4 L12.6 11.9 L8.1 7.4 L10.6 6.9 C11.4 6.1 12 5.2 12.3 3.8 Z"/><path d="M7.4 12.6 L3.8 16.2"/><path d="M4 4 L16 16"/></>,
-  <><path d="M9.84 3.04 L12.96 6.16 C11.84 6.4 11.12 6.88 10.48 7.52 L10.08 9.52 L6.48 5.92 L8.48 5.52 C9.12 4.88 9.6 4.16 9.84 3.04 Z"/><path d="M5.92 10.08 L3.04 12.96"/><path d="M3.2 3.2 L12.8 12.8"/></>,
+  <><path d="M7.2 3 H12.8"/><path d="M8 3 V7.6 L5.9 10.6 A1 1 0 0 0 6.7 12.2 H13.3 A1 1 0 0 0 14.1 10.6 L12 7.6 V3"/><path d="M10 12.2 V17"/><path d="M4 4 L16 16"/></>,
+  <><path d="M5.76 2.4 H10.24"/><path d="M6.4 2.4 V6.08 L4.72 8.48 A0.8 0.8 0 0 0 5.36 9.76 H10.64 A0.8 0.8 0 0 0 11.28 8.48 L9.6 6.08 V2.4"/><path d="M8 9.76 V13.6"/><path d="M3.2 3.2 L12.8 12.8"/></>,
 );
 
 export const PnxRecordStop = make('PnxRecordStop',
@@ -703,7 +706,7 @@ export const PnxMemoryFilled = makeFilled('PnxMemoryFilled',
 );
 
 export const PnxPinFilled = makeFilled('PnxPinFilled',
-  <><path d="M12.3 3.8 L16.2 7.7 C14.8 8 13.9 8.6 13.1 9.4 L12.6 11.9 L8.1 7.4 L10.6 6.9 C11.4 6.1 12 5.2 12.3 3.8 Z"/><path d="M7.4 12.6 L3.8 16.2"/></>,
+  <><path d="M7.2 3 H12.8"/><path d="M8 3 V7.6 L5.9 10.6 A1 1 0 0 0 6.7 12.2 H13.3 A1 1 0 0 0 14.1 10.6 L12 7.6 V3"/><path d="M10 12.2 V17"/></>,
   null,
 );
 

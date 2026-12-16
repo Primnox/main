@@ -178,7 +178,9 @@ test('PHONE-001 on a phone, tap targets are big enough to hit @phone', sev('S2')
   expect(small).toEqual([]);
 });
 
-test('PHONE-002 on a phone: open the chat list, switch chats, start a new one @phone', sev('S1'), async ({ app }) => {
+test('PHONE-002 on a phone: open the chat list, switch chats, start a new one @phone', sev('S1'), async ({ app }, info) => {
+  // With a mouse the folded sidebar opens by hovering, which rail-peek.test.tsx covers.
+  test.skip(info.project.name !== 'phone');
   await app.ask('phone one');
   const open = app.page.getByRole('button', { name: /sidebar|chats|menu/i }).first();
   await open.click();

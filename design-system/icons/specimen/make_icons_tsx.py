@@ -119,7 +119,8 @@ HEAD = '''/* Primnox icon family: fluid drawings, 1.5px round stroke, two master
  * Props match Fluent icons (fontSize, className, aria-*), so they swap in place. A numeric
  * fontSize of 16 or less draws the 16 master, which keeps the stroke at 1.5px instead of
  * scaling it down. Colour comes from currentColor. Direction: chevrons and arrows must be
- * mirrored by the caller in right-to-left layouts. */
+ * mirrored by the caller in right-to-left layouts. `data-pnx` names the drawing, so
+ * styles/motion.css can give each one its own small move when its button is pointed at. */
 import { forwardRef, useId } from 'react';
 import type { SVGProps } from 'react';
 
@@ -142,6 +143,7 @@ function make(display: string, big: JSX.Element, small: JSX.Element) {
         strokeLinejoin="round"
         aria-hidden={props['aria-label'] || props['aria-labelledby'] ? undefined : true}
         focusable="false"
+        data-pnx={display.slice(3)}
         {...props}
       >
         {is16 ? small : big}
@@ -169,6 +171,7 @@ function makeFilled(display: string, body: JSX.Element, cut: JSX.Element | null)
         strokeLinejoin="round"
         aria-hidden={props['aria-label'] || props['aria-labelledby'] ? undefined : true}
         focusable="false"
+        data-pnx={display.slice(3)}
         {...props}
       >
         {cut ? (

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PREVIEW_SANDBOX, svgDataUrl, useArtifactLibScripts, withArtifactCsp } from '@primnox/ui';
 import { api } from '../lib/crs';
@@ -168,7 +168,20 @@ export function ArtifactThumb({
 
   const libs = useArtifactLibScripts(kind === 'html' && content ? content : '');
   const doc = useMemo(() => (kind === 'html' && content && libs !== null ? withArtifactCsp(content, libs) : ''), [kind, content, libs]);
-  const pageW = width / PAGE_SCALE;
+  /* The box is at least `width`, but a grid may stretch it: the page is laid out for
+     what it really is. At a fixed 260px a wider tile had a black strip down its side. */
+  const boxRef = useRef<HTMLSpanElement>(null);
+  const [boxW, setBoxW] = useState(width);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el || kind !== 'html') return;
+    const read = () => setBoxW(Math.max(width, Math.round(el.clientWidth)));
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [kind, width]);
+  const pageW = boxW / PAGE_SCALE;
 
   let body: JSX.Element;
   let fade = false;
@@ -214,7 +227,7 @@ export function ArtifactThumb({
   }
 
   return (
-    <span className={mergeClasses(styles.root, fade && styles.fade, className)} style={{ width, height }} aria-hidden="true">
+    <span ref={boxRef} className={mergeClasses(styles.root, fade && styles.fade, className)} style={{ width, height }} aria-hidden="true">
       {body}
     </span>
   );

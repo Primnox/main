@@ -220,6 +220,7 @@ export class WebBackend {
     if (!prev) {
       this.bus.emit(cid, tid, 'turn.created', {
         user_message: { text: next.user_message.text },
+        assets: next.assets ?? [],
         retry_of: next.retry_of,
         turn: { id: tid, seq_in_conversation: next.seq },
       });
@@ -1102,6 +1103,7 @@ export class WebBackend {
 
     this.bus.emit(cid, turn.turn_id, 'turn.created', {
       user_message: { text },
+      assets: turn.assets ?? [],
       retry_of: retryOf,
       turn: { id: turn.turn_id, seq_in_conversation: turn.seq },
     });

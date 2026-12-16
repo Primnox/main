@@ -2,6 +2,23 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### The interface, smoother (2026-12-16)
+
+- **It moves.** The message box travels from home to the foot of the chat, the sidebar and screens
+  glide instead of snapping, the open chat's highlight slides to the one you pick, words of a reply
+  fade in as they arrive, and a light runs round the message box while one is written. All of it stops
+  for anyone who asks for less motion.
+- **Icons.** Copy, document, pin, unlocked, hidden, wand, cursor, speaker, picture and check are
+  redrawn, and an icon makes one small move when you point at its button.
+- **Phones and tablets.** Home puts the message box under your thumb; Library, the model card, dialogs
+  and file names fit; everything pressed is at least 40px; a tablet has a button to open the sidebar.
+- **Primnox Web shows only what it has.** Usage, projects, memory, tools, approvals and the engine's
+  details are the desktop app's and no longer appear there.
+- The files you send show with your message. Opening Library or Settings for the first time no longer
+  shows half a second of black. Light mode's colours are no longer grey.
+- Settings are cards with their switch beside them; deleting is red; a failed reply is calmer, with
+  Retry beside it; menus, dialogs and fields share one soft shape.
+
 Primnox Web:
 
 - Web search for models on OpenRouter (the `openrouter:web_search` server tool): the model searches

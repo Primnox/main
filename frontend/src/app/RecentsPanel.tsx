@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Button,
   Checkbox,
@@ -27,6 +27,7 @@ import {
 import { PnxArchive, PnxArchive20, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxFolderAdd20, PnxList, PnxMore, PnxPin, PnxPinFilled, PnxPinOff, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
 import { useWaitingChats } from './data/waitingChats';
 import { api } from '../lib/crs';
+import { prefersReducedMotion } from '../lib/motionPrefs';
 import { IS_WEB } from '../lib/platform';
 import { RANGE_LABEL, readRecentsRange, withinRange, writeRecentsRange, type RecentsRange } from './recentsRange';
 import type { ChatApi } from './data/useChat';
@@ -44,9 +45,11 @@ const useStyles = makeStyles({
   /* No horizontal padding of its own: the drawer body already insets its
      children, and adding more pushed these rows' icons out of line with the
      NavItems above them. */
-  selectBar: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, padding: `0 ${tokens.spacingHorizontalS}` },
-  selectCount: { flex: 1, minWidth: 0, fontSize: tokens.fontSizeBase200, color: tokens.colorNeutralForeground3 },
+  selectBar: { flexWrap: 'wrap', display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, padding: `0 ${tokens.spacingHorizontalS}` },
+  /* A line of its own: beside three buttons it broke in two, or ran under them. */
+  selectCount: { flexBasis: '100%', fontSize: tokens.fontSizeBase200, color: tokens.colorNeutralForeground3 },
   root: {
+    isolation: 'isolate',
     display: 'flex',
     flexDirection: 'column',
     gap: tokens.spacingVerticalXS,
@@ -76,7 +79,14 @@ const useStyles = makeStyles({
   },
   /* Bottom-aligned: the label keeps the group labels' 16 px top padding, so
      centring put the … button 7 px above the word. */
-  header: { display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', paddingRight: tokens.spacingHorizontalXS },
+  header: {
+    display: 'flex',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    paddingRight: tokens.spacingHorizontalXS,
+    // "Chats" then "Today" 44px apart read as two empty headings.
+    '& + * > :first-child, & + div': { paddingTop: tokens.spacingVerticalXS },
+  },
   headerMore: { marginBottom: '2px' },
   folderRow: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS },
   folderToggle: {
@@ -95,7 +105,7 @@ const useStyles = makeStyles({
   folderName: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   chevron: { flexShrink: 0, transition: 'transform 0.28s var(--pnx-ease-spring)' },
   chevronOpen: { transform: 'rotate(90deg)' },
-  folderCount: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase100 },
+  folderCount: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
   nested: { paddingLeft: tokens.spacingHorizontalM },
   convoRow: {
     display: 'flex',
@@ -115,13 +125,19 @@ const useStyles = makeStyles({
     ':hover .row-more': { opacity: 1 },
     ':focus-within .row-more': { opacity: 1 },
   },
-  convoRowActive: {
+  convoRowActive: { position: 'relative', color: tokens.colorNeutralForeground1, ':hover': { backgroundColor: 'transparent' } },
+  /* Behind every row's words (the list is its own layer, below), so it can slide past them. */
+  plate: {
+    position: 'absolute',
+    inset: 0,
+    zIndex: -1,
+    borderRadius: tokens.borderRadiusLarge,
     backgroundColor: tokens.colorNeutralBackground1Selected,
-    color: tokens.colorNeutralForeground1,
+    pointerEvents: 'none',
   },
   needsYou: {
     flex: 'none', marginLeft: tokens.spacingHorizontalXS, padding: '0 6px', borderRadius: '999px',
-    fontSize: tokens.fontSizeBase100, lineHeight: '18px', fontWeight: tokens.fontWeightSemibold,
+    fontSize: tokens.fontSizeBase200, lineHeight: '18px', fontWeight: tokens.fontWeightSemibold,
     color: tokens.colorBrandForeground1, backgroundColor: tokens.colorBrandBackground2,
   },
   convoTitle: {
@@ -187,6 +203,24 @@ interface Folder {
   conversation_count?: number;
 }
 
+/* The open chat's plate: one plate that slides to the chat you pick, as the rail's
+   own selection does, instead of one going out and another coming on. It belongs to
+   its row, so it is always in the right place whatever the list does meanwhile. */
+let plateWas: number | null = null;
+function OpenPlate({ className }: { className: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top;
+    const moved = plateWas === null ? 0 : plateWas - top;
+    plateWas = top;
+    if (!moved || Math.abs(moved) > 900 || prefersReducedMotion()) return;
+    el.animate?.([{ translate: `0 ${moved}px` }, { translate: '0 0' }], { duration: 360, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+  }, []);
+  return <span ref={ref} className={className} aria-hidden="true" />;
+}
+
 type RowActions = {
   folders: Folder[];
   onRename: (c: Conversation) => void;
@@ -231,10 +265,11 @@ export function RecentsPanel({
   const [shown, setShown] = useState(PAGE);
   const [range, setRange] = useState<RecentsRange>(readRecentsRange);
 
-  /* A chat nobody has written in is not listed unless it is the one open —
-     New chat reuses it, so a row for it is only ever an empty "New Chat". */
+  /* A chat nobody has written in is not listed: New chat reuses it, so a row for
+     it is only ever an empty "New Chat". The open one joins the list when its
+     first message names it, a moment before its turn is counted. */
   const filtered = (conversations as Conversation[]).filter(
-    (c) => (c.turn_count ?? 1) > 0 || c.id === activeConversationId,
+    (c) => (c.turn_count ?? 1) > 0 || (c.id === activeConversationId && c.title !== 'New Chat'),
   );
 
   const pinned = filtered.filter((c) => c.pinned_at);
@@ -316,9 +351,9 @@ export function RecentsPanel({
               <MenuItem icon={<PnxEyeOff20 />} onClick={onIncognito}>
                 New incognito chat
               </MenuItem>
-              <MenuItem icon={<PnxFolderAdd20 />} onClick={() => setCreatingFolder(true)}>
+              {!IS_WEB && <MenuItem icon={<PnxFolderAdd20 />} onClick={() => setCreatingFolder(true)}>
                 New project
-              </MenuItem>
+              </MenuItem>}
               <MenuItem icon={<PnxArchive20 />} onClick={() => setArchivedOpen(true)}>
                 Archived chats
               </MenuItem>
@@ -450,13 +485,13 @@ export function RecentsPanel({
           <DialogBody>
             <DialogTitle>Delete {selected?.size} {selected?.size === 1 ? 'chat' : 'chats'}?</DialogTitle>
             <DialogContent className={styles.dialogText}>
-              Their messages are deleted permanently. Files they produced stay in the Library, and anything remembered from them stays in Memory.
+              Their messages are deleted permanently. Files they produced stay in the Library{IS_WEB ? '.' : ', and anything remembered from them stays in Memory.'}
             </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setConfirmMany(false)}>
                 Cancel
               </Button>
-              <Button appearance="primary" onClick={deleteSelected}>
+              <Button appearance="primary" className="pnx-danger" onClick={deleteSelected}>
                 Delete
               </Button>
             </DialogActions>
@@ -468,8 +503,8 @@ export function RecentsPanel({
           <DialogBody>
             <DialogTitle>Delete this chat?</DialogTitle>
             <DialogContent className={styles.dialogText}>
-              “{deleting?.title}” and its messages will be deleted permanently. Files it produced stay in the Library, and
-              anything Primnox remembered from it stays in Memory. To hide it but keep it, archive it instead.
+              “{deleting?.title}” and its messages will be deleted permanently. Files it produced stay in the Library{IS_WEB ? '. ' : ', and anything Primnox remembered from it stays in Memory. '}
+              To hide it but keep it, archive it instead.
             </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setDeleting(null)}>
@@ -477,7 +512,7 @@ export function RecentsPanel({
               </Button>
               <Button
                 appearance="primary"
-                onClick={() => {
+                className="pnx-danger" onClick={() => {
                   const target = deleting;
                   setDeleting(null);
                   if (target) chat.deleteConversation(target.id).catch(() => undefined);
@@ -530,6 +565,7 @@ function ConvoList({
           }}
           className={mergeClasses('pnx-nudge-row', styles.convoRow, c.id === activeConversationId && styles.convoRowActive)}
         >
+          {c.id === activeConversationId && <OpenPlate className={styles.plate} />}
           {/* A composite List is a grid, and a grid row holds cells. Without
               them Fluent logged a warning per row on every render (82+) and a
               screen reader heard rows with nothing in them. */}
@@ -642,7 +678,7 @@ function RowMenu({
             Archive
           </MenuItem>
           <MenuDivider />
-          <MenuItem icon={<PnxDelete />} onClick={() => actions.onDelete(c)}>
+          <MenuItem className="pnx-danger" icon={<PnxDelete />} onClick={() => actions.onDelete(c)}>
             Delete
           </MenuItem>
         </MenuList>

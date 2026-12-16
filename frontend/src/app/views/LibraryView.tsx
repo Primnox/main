@@ -33,7 +33,8 @@ import { fileIcon } from '../fileIcons';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
 import { useElementWidth } from '../useWidth';
 
-const FILTERS = ['All', 'Documents', 'Images', 'Code', 'Others', 'Artifacts'] as const;
+// Artifacts second: last, a phone showed only "Artif".
+const FILTERS = ['All', 'Artifacts', 'Documents', 'Images', 'Code', 'Others'] as const;
 type Filter = 'All' | 'Artifacts' | FileCategory;
 
 const SOURCE_LABEL: Record<string, string> = {
@@ -47,15 +48,21 @@ const useStyles = makeStyles({
   pageSlot: { flex: 1, minWidth: 0, minHeight: 0 },
   scrim: { position: 'absolute', inset: 0, zIndex: 21, backgroundColor: tokens.colorBackgroundOverlay },
   overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 22, display: 'flex', maxWidth: '100%', width: '100%' },
+  /* A phone is narrower than the six names: they scroll sideways. */
+  filters: { overflowX: 'auto', scrollbarWidth: 'none', marginLeft: '-12px' },
   grid: { marginTop: tokens.spacingVerticalM },
   icon: { width: '20px', height: '20px' },
   /* An image file shows itself, not a generic icon. */
   thumb: { width: '20px', height: '20px', objectFit: 'cover', borderRadius: tokens.borderRadiusSmall },
-  name: { overflowWrap: 'anywhere' },
+  // Two lines at most; the whole name is in its tooltip and the preview.
+  name: { overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' },
   /* DataGrid gives every column an equal share, which left the file name a
      fifth of the table (wrapping to four lines) beside three mostly empty
      columns. The name takes what is left; the rest are sized to their content. */
   colName: { flexGrow: 4, minWidth: '220px' },
+  /* A phone: the name gives way, so Download and Delete stay on the screen. */
+  colNameCompact: { flexGrow: 4, minWidth: 0 },
+  colSizeCompact: { flexBasis: '64px' },
   colKind: { flexGrow: 0, flexShrink: 0, flexBasis: '120px' },
   colSize: { flexGrow: 0, flexShrink: 0, flexBasis: '96px' },
   colCreated: { flexGrow: 0, flexShrink: 0, flexBasis: '132px' },
@@ -64,6 +71,7 @@ const useStyles = makeStyles({
   row: { cursor: 'pointer', minHeight: '48px' },
   actions: { display: 'flex', gap: tokens.spacingHorizontalXXS },
   hiddenInput: { display: 'none' },
+  srOnly: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
   message: { marginTop: tokens.spacingVerticalM },
   loading: { padding: tokens.spacingVerticalXXL, display: 'flex', justifyContent: 'center' },
 });
@@ -182,7 +190,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
   };
   // Hidden rather than dropped, so the newest-first sort on Added still holds.
   const colClass = (id: TableColumnId): string | undefined =>
-    mergeClasses(colClasses[String(id)], compact && COMPACT_HIDES.has(String(id)) && styles.colHidden) || undefined;
+    mergeClasses(colClasses[String(id)], compact && id === 'name' && styles.colNameCompact, compact && id === 'size' && styles.colSizeCompact, compact && COMPACT_HIDES.has(String(id)) && styles.colHidden) || undefined;
 
   /* Five files called deck.pptx look like one file five times. Where a name
      repeats, the line under it also says when that one was made. Read through
@@ -216,7 +224,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
                 : SOURCE_LABEL[item.source] ?? item.source
             }
           >
-            <span className={styles.name}>{item.original_name}</span>
+            <span className={styles.name} title={item.original_name}>{item.original_name}</span>
           </TableCellLayout>
         ),
       }),
@@ -240,7 +248,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
       }),
       createTableColumn<AssetRow>({
         columnId: 'actions',
-        renderHeaderCell: () => '',
+        renderHeaderCell: () => <span className={styles.srOnly}>Actions</span>,
         renderCell: (item) => (
           /* Stop propagation so a button press does not also open the row. */
           <div className={styles.actions} onClick={(e) => e.stopPropagation()}>
@@ -314,12 +322,12 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
       {/* Measures the column, which is always here; the table is not. */}
       <div ref={widthRef} aria-hidden="true" />
       <PageHeader
-        title="Files"
-        meta={assets && assets.length > 0 ? `${assets.length} ${assets.length === 1 ? 'file' : 'files'}` : undefined}
+        title={filter === 'Artifacts' ? 'Artifacts' : 'Files'}
+        meta={filter !== 'Artifacts' && assets && assets.length > 0 ? `${assets.length} ${assets.length === 1 ? 'file' : 'files'}` : undefined}
         actions={actions}
       />
 
-      <TabList selectedValue={filter} onTabSelect={(_, data) => setFilter(data.value as Filter)}>
+      <TabList className={styles.filters} selectedValue={filter} onTabSelect={(_, data) => setFilter(data.value as Filter)}>
         {FILTERS.map((f) => (
           <Tab key={f} value={f}>
             {f}

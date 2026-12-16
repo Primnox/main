@@ -41,6 +41,8 @@ type User = {
   telemetry: unknown[];
   tokensRevoked: boolean;
   usage: Record<string, unknown> | null;
+  /** What the model should be told instead of exactly this message, so a picture shows plain words. */
+  script: Record<string, string>;
 };
 const users = new Map<string, User>();
 const byId = new Map<string, User>();
@@ -50,7 +52,7 @@ function user(email: string, password = 'correct horse'): User {
   if (!u) {
     u = {
       id: crypto.randomUUID(), email, password, tester: true, noticed: true, vault: null, rows: new Map(), head: 0,
-      files: new Map(), faults: new Map(), completions: [], decisions: [], hits: {}, telemetry: [], tokensRevoked: false, usage: null,
+      files: new Map(), faults: new Map(), completions: [], decisions: [], hits: {}, telemetry: [], tokensRevoked: false, usage: null, script: {},
     };
     users.set(email, u);
     byId.set(u.id, u);
@@ -141,7 +143,8 @@ async function model(req: http.IncomingMessage, res: http.ServerResponse) {
   u?.completions.push(log);
   if (await faulted(u ?? null, 'model', res)) return;
   if (await faulted(u ?? null, `model:${raw.model}`, res)) return;
-  const last = textOf(raw.messages[raw.messages.length - 1]?.content);
+  const said = textOf(raw.messages[raw.messages.length - 1]?.content);
+  const last = u?.script[said.trim()] ?? said;
   const mark = (k: string) => new RegExp(`\\[\\[${k}(?::([^\\]]*))?\\]\\]`).exec(last);
   let m = mark('status');
   if (m) return json(res, Number(m[1]), { error: { message: `upstream ${m[1]}`, code: Number(m[1]) } });

@@ -14,6 +14,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { PnxChevronDown, PnxSettings } from '@primnox/ui';
+import { IS_WEB } from '../lib/platform';
 import { api } from '../lib/crs';
 
 interface ModelProfile {
@@ -43,7 +44,7 @@ const useStyles = makeStyles({
   chevron: { flex: 'none' },
   itemModel: {
     color: tokens.colorNeutralForeground3,
-    fontSize: tokens.fontSizeBase100,
+    fontSize: tokens.fontSizeBase200,
   },
 });
 
@@ -146,7 +147,8 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
               {shown(p)}
             </MenuItemRadio>
           ))}
-          {withEffort && (
+          {/* On the web Jev sets how hard to think, per message. */}
+          {withEffort && !IS_WEB && (
             <>
               <MenuDivider />
               <MenuGroup>

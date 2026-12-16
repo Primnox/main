@@ -19,6 +19,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { PnxChevronDown20, PnxDelete20, PnxDownload20, PnxEyeOff20, PnxPanelLeft20, PnxPanelRight20, PnxRename20 } from '@primnox/ui';
+import { IS_WEB } from '../lib/platform';
 import { NameDialog } from './NameDialog';
 import { useOverflowTooltip } from './OverflowTooltip';
 import { TaskIndicator } from './TaskIndicator';
@@ -59,6 +60,8 @@ const useStyles = makeStyles({
   // The chat's title is quoted in the dialog; an unbroken one ran out of it.
   dialogText: { overflowWrap: 'anywhere' },
   spacer: { flex: 1 },
+  // The page's heading for a screen reader: what's on screen is a menu button.
+  srOnly: { position: 'absolute', width: '1px', height: '1px', margin: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
   memoryOff: {
     flexShrink: 0,
     marginLeft: tokens.spacingHorizontalS,
@@ -151,6 +154,7 @@ export function TopBar({
 
       {/* The open conversation's name, and what can be done to it. Not on
           Home: a "New Chat" title over an empty page was clutter. */}
+      {!home && <h1 className={styles.srOnly}>{title && title !== 'New Chat' ? title : 'New chat'}</h1>}
       {!home && <Menu>
         <MenuTrigger disableButtonEnhancement>
           <Tooltip content={title && title !== 'New Chat' ? title : 'New chat'} positioning="below-start" {...titleTip.tooltipProps}>
@@ -187,7 +191,7 @@ export function TopBar({
             {onDelete && !incognito && (
               <>
                 <MenuDivider />
-                <MenuItem icon={<PnxDelete20 />} onClick={() => setConfirmDelete(true)}>
+                <MenuItem className="pnx-danger" icon={<PnxDelete20 />} onClick={() => setConfirmDelete(true)}>
                   Delete chat
                 </MenuItem>
               </>
@@ -227,7 +231,7 @@ export function TopBar({
             <DialogBody>
               <DialogTitle>Delete this chat?</DialogTitle>
               <DialogContent className={styles.dialogText}>
-                “{title && title !== 'New Chat' ? title : 'New chat'}” and its messages are deleted permanently. Files it produced stay in the Library, and anything remembered from it stays in Memory.
+                “{title && title !== 'New Chat' ? title : 'New chat'}” and its messages are deleted permanently. Files it produced stay in the Library{IS_WEB ? '.' : ', and anything remembered from it stays in Memory.'}
               </DialogContent>
               <DialogActions>
                 <Button appearance="secondary" onClick={() => setConfirmDelete(false)}>
@@ -235,6 +239,7 @@ export function TopBar({
                 </Button>
                 <Button
                   appearance="primary"
+                  className="pnx-danger"
                   onClick={() => {
                     setConfirmDelete(false);
                     onDelete();

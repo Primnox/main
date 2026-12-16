@@ -155,7 +155,7 @@ export function ArtifactsList({
                       {kindIcon(a.kind)}
                     </span>
                     <span className={styles.metaText}>
-                      {kindLabel(a.kind, a.language)} · v{a.current_version}
+                      {kindLabel(a.kind, a.language)}{a.current_version > 1 ? ` · Version ${a.current_version}` : ''}
                       {a.conversation_title ? ` · ${a.conversation_title}` : ''} · {dateFormat.format(new Date(a.updated_at))}
                     </span>
                   </Caption1>

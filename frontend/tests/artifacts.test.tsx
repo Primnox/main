@@ -156,9 +156,9 @@ describe('the card', () => {
 
   it('is keyboard usable and shows the language for code', () => {
     const open = vi.fn();
-    ui(<ArtifactCard id="a" title="Sorter" kind="code" language="python" version={1} onOpen={open} />);
+    ui(<ArtifactCard id="a" title="Sorter" kind="code" language="python" version={2} onOpen={open} />);
     const card = screen.getByRole('button', { name: /^Open .*Sorter/ });
-    expect(card).toHaveTextContent('Python · Version 1');
+    expect(card).toHaveTextContent('Python · Version 2');
     expect(card.tagName).toBe('BUTTON'); // Enter and Space come with it
   });
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Text, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
+import { IS_WEB } from '../lib/platform';
 import { PnxDocumentSearch, PnxLightbulb, PnxList, PnxMemory, PnxSearch, PnxWand } from '@primnox/ui';
 
 export interface SlashCommand {
@@ -12,7 +13,7 @@ export interface SlashCommand {
   template?: string;
 }
 
-export const SLASH_COMMANDS: SlashCommand[] = [
+const ALL_COMMANDS: SlashCommand[] = [
   { id: 'explain', label: 'Explain', description: 'Explain this in detail', icon: <PnxLightbulb fontSize={18} />, template: 'Explain this in detail: ' },
   { id: 'summarize', label: 'Summarize', description: 'Make a concise summary', icon: <PnxList fontSize={18} />, template: 'Summarize: ' },
   { id: 'improve', label: 'Improve', description: 'Rewrite and improve', icon: <PnxWand fontSize={18} />, template: 'Rewrite and improve: ' },
@@ -20,6 +21,8 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   { id: 'research', label: 'Research', description: 'A thorough report with sources', icon: <PnxDocumentSearch fontSize={18} />, template: 'Research thoroughly and give me a report with sources on: ' },
   { id: 'remember', label: 'Remember', description: 'Save to memory', icon: <PnxMemory fontSize={18} />, template: 'Remember this: ' },
 ];
+/** There is no memory on the web, so nothing would be remembered. */
+export const SLASH_COMMANDS = IS_WEB ? ALL_COMMANDS.filter((c) => c.id !== 'remember') : ALL_COMMANDS;
 
 const useStyles = makeStyles({
   root: {
@@ -30,9 +33,9 @@ const useStyles = makeStyles({
     marginBottom: tokens.spacingVerticalS,
     backgroundColor: tokens.colorNeutralBackground1,
     border: `1px solid ${tokens.colorNeutralStroke1}`,
-    borderRadius: tokens.borderRadiusLarge,
+    borderRadius: tokens.borderRadiusXLarge,
     boxShadow: tokens.shadow16,
-    padding: tokens.spacingVerticalXS,
+    padding: '6px',
     display: 'flex',
     flexDirection: 'column',
     zIndex: 10,

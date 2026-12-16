@@ -16,10 +16,12 @@ import {
   TabList,
   Text,
   makeStyles,
+  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
 import { PnxChat, PnxDismiss, PnxDocument, PnxEyeOff, PnxGlobe, PnxMemory, PnxOrganization } from '@primnox/ui';
 import { fileKindLabel, type OutlineItem, GooSpinner } from '@primnox/ui';
+import { IS_WEB } from '../lib/platform';
 import { api, type Contradiction, type MemoryRow } from '../lib/crs';
 import { KnowledgeGraph } from './knowledge/KnowledgeGraph';
 import { fileIcon } from './fileIcons';
@@ -41,6 +43,16 @@ const useStyles = makeStyles({
     flexDirection: 'column',
     borderLeft: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
     backgroundColor: tokens.colorNeutralBackground2,
+  },
+  /* Beside the chat it is a card like the sidebar and the artifact panel, not a strip
+     cut off the window. */
+  card: {
+    margin: '8px 8px 8px 0',
+    borderRadius: tokens.borderRadiusXLarge,
+    border: '1px solid var(--pnx-edge, rgba(255,255,255,.07))',
+    backgroundImage: 'var(--pnx-glass)',
+    boxShadow: 'var(--pnx-lit)',
+    overflow: 'hidden',
   },
   header: {
     display: 'flex',
@@ -69,7 +81,7 @@ const useStyles = makeStyles({
   empty: { display: 'block', color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, padding: tokens.spacingHorizontalXS },
   sectionLabel: {
     display: 'block',
-    fontSize: tokens.fontSizeBase100,
+    fontSize: tokens.fontSizeBase200,
     fontWeight: tokens.fontWeightSemibold,
     color: tokens.colorNeutralForeground3,
     padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalXS} ${tokens.spacingVerticalXXS}`,
@@ -224,16 +236,16 @@ export function ContextPanel({
   const tabs: PanelTab[] = hasPlan ? ['Plan', ...BASE_TABS] : [...BASE_TABS];
 
   return (
-    <aside className={styles.root} style={resizable ? { width: pane.width, maxWidth: '45%', position: 'relative' } : undefined}>
+    <aside className={mergeClasses('pnx-panel-in', styles.root, resizable && styles.card)} style={resizable ? { width: pane.width, maxWidth: '45%', position: 'relative' } : undefined}>
       {resizable && <ResizeHandle pane={pane} edge="left" label="Resize context panel" />}
       <div className={styles.header}>
-        <Text weight="semibold">Context</Text>
+        <Text weight="semibold" size={400}>About this chat</Text>
         <Button appearance="subtle" size="small" icon={<PnxDismiss />} onClick={onClose} aria-label="Close context panel" />
       </div>
 
       <div className={styles.tabs}>
         <TabList size="small" selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as PanelTab)}>
-          {tabs.map((t) => (
+          {tabs.filter((t) => !IS_WEB || t !== 'Memory').map((t) => (
             <Tab key={t} value={t}>
               {t}
             </Tab>
@@ -246,7 +258,7 @@ export function ContextPanel({
 
         {tab === 'Context' && (
           <>
-            <Text className={styles.sectionLabel}>This conversation</Text>
+            <Text className={styles.sectionLabel}>Open now</Text>
             <div className={styles.item}>
               {incognito ? (
                 <PnxEyeOff fontSize={16} className={styles.itemIcon} />
@@ -292,7 +304,7 @@ export function ContextPanel({
               </>
             )}
 
-            {conversationId && !incognito && (
+            {conversationId && !incognito && !IS_WEB && (
               <Dialog>
                 <DialogTrigger disableButtonEnhancement>
                   <Button size="small" appearance="subtle" icon={<PnxOrganization />} className={styles.graphButton}>

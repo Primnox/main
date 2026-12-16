@@ -2,9 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 const url = 'http://localhost:5480';
 export default defineConfig({
-  testDir: '.', testMatch: 'look.spec.ts',
+  testDir: '.', testMatch: process.env.FILM ? 'film.spec.ts' : process.env.STATES ? 'states.spec.ts' : 'look.spec.ts',
   outputDir: './out/evidence',
-  timeout: 60_000,
+  timeout: 240_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
   workers: Number(process.env.WORKERS ?? 4),

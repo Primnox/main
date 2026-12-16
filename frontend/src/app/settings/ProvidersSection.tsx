@@ -48,6 +48,10 @@ const useStyles = makeStyles({
   hiddenInput: { display: 'none' },
 });
 
+/** The tester credit's model: Jev decides, and Primnox picks (web/client/src/model/jev.ts). */
+const JEV = 'typesafe/jev-router';
+const modelName = (m: string) => (m === JEV ? 'Jev' : m);
+
 /* Status comes from two sources that can disagree, and the disagreement is
    the interesting part: a probe says whether the endpoint answers right now,
    a circuit says what the chain learned from real turns. A provider that
@@ -262,7 +266,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
                   )}
                 </div>
                 <Caption1 className={s.sub}>
-                  {status.label} · {p.base_url}
+                  {p.model === JEV && !result ? 'Jev reads each message and Primnox picks the model for it.' : `${status.label} · ${p.base_url}`}
                 </Caption1>
               </div>
               <div className={s.cardActions}>
@@ -270,7 +274,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
                   className={styles.modelPicker}
                   size="small"
                   aria-label={`Model for ${p.name}`}
-                  value={p.model}
+                  value={modelName(p.model)}
                   selectedOptions={[p.model]}
                   disabled={busy !== null}
                   onOptionSelect={(_, d) =>
@@ -278,8 +282,8 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
                   }
                 >
                   {choices.map((m) => (
-                    <Option key={m} value={m}>
-                      {m}
+                    <Option key={m} value={m} text={modelName(m)}>
+                      {modelName(m)}
                     </Option>
                   ))}
                 </Dropdown>

@@ -48,13 +48,13 @@ import { SmoothTextarea } from '../SmoothTextarea';
 import { ComposerActions } from '../ComposerActions';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { newFilesToOpen } from '../../lib/autoOpenFiles';
-import { fileIcon } from '../fileIcons';
 import { SaveAsArtifactContext } from '../saveAsArtifact';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { lastPrompt, wantsRecall } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
 import { extractOutline, hasStructure } from '@primnox/ui';
-import { scrollBehavior } from '../../lib/motionPrefs';
+import { glide, travel } from '../../lib/morph';
+import { prefersReducedMotion, scrollBehavior } from '../../lib/motionPrefs';
 import { useAutoGrow } from '../../lib/useAutoGrow';
 import { QuietNotice } from '../QuietNotice';
 import { withinAttachLimit } from '../../lib/attachLimit';
@@ -62,6 +62,7 @@ import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPal
 import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
 import { PrivacyBadge } from '../PrivacyBadge';
+import { FileFace, SentFiles } from '../SentFiles';
 import { TopBar } from '../TopBar';
 import { useElementWidth } from '../useWidth';
 import { TraceDialog } from '../TraceDialog';
@@ -203,10 +204,12 @@ const useStyles = makeStyles({
     padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalXXXL}`,
     display: 'flex',
     flexDirection: 'column',
-    gap: tokens.spacingVerticalXXXL,
+    /* Each reply ends in its row of buttons, hidden until pointed at but always
+       holding its 28px: 32px more on top left a hole between exchanges. */
+    gap: tokens.spacingVerticalL,
   },
   // A phone-width window keeps its width for the words, not for margins.
-  transcriptNarrow: { padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalM}`, gap: tokens.spacingVerticalXXL },
+  transcriptNarrow: { padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalM}`, gap: tokens.spacingVerticalM },
   turn: {
     maxWidth: '680px',
     width: '100%',
@@ -331,7 +334,14 @@ const useStyles = makeStyles({
   jump: { position: 'absolute', left: 'calc(50% - 16px)', bottom: tokens.spacingVerticalM },
   composerError: { maxWidth: '680px', margin: `${tokens.spacingVerticalS} auto 0` },
   composerHintGap: { display: "flex", alignItems: "center", gap: tokens.spacingHorizontalM },
-  tagIcon: { width: '16px', height: '16px' },
+  /* Wrapped, and each name cut to fit: one long name ran off a phone with its cross. */
+  chips: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '6px',
+    '& .fui-Tag, & .fui-InteractionTag': { maxWidth: '220px', minHeight: '32px', borderRadius: tokens.borderRadiusLarge, backgroundColor: tokens.colorNeutralBackground4 },
+    '& .fui-Tag__primaryText': { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  },
   /* Copy, trace and the time, in one quiet row under the reply. The copy
      icon used to sit alone on its own line under every message. */
   copyPair: { display: 'inline-flex', alignItems: 'center' },
@@ -1152,7 +1162,7 @@ export function ChatView({
   const closeArtifact = () => {
     const back = artifactOpener.current;
     artifactOpener.current = null;
-    setArtifactId(null);
+    glide(() => setArtifactId(null), 'fold');
     requestAnimationFrame(() => {
       if (back?.isConnected) back.focus();
       else focusComposer();
@@ -1200,6 +1210,8 @@ export function ChatView({
   const [dockedFile, setDockedFile] = useState<PreviewTarget | null>(null);
   const filesShown = useRef<Set<string>>(new Set());
   useEffect(() => {
+    // On the web a message's files are the ones you just sent: nothing to show you.
+    if (IS_WEB) return;
     const fresh = newFilesToOpen(state.turns, filesShown.current);
     if (!fresh.length) return;
     for (const f of fresh) filesShown.current.add(f.id);
@@ -1258,6 +1270,30 @@ export function ChatView({
      slot with its first line cut off at the top. Re-measured when the width
      changes, since the same text wraps onto more lines in a narrower box. */
   useAutoGrow(inputRef, [draft, frameWidth, isHome]);
+
+  /* The message box is one thing: sending the first message carries it from the
+     middle of home down to the foot of the chat, and New chat carries it back. Where
+     it was is read while rendering, since by the time an effect runs it has moved. */
+  const boxWas = useRef<{ home: boolean; at: DOMRect | null }>({ home: isHome, at: null });
+  if (boxWas.current.home !== isHome) {
+    boxWas.current = { home: isHome, at: frameRef.current?.querySelector('.pnx-composer')?.getBoundingClientRect() ?? null };
+  }
+  useLayoutEffect(() => {
+    travel(frameRef.current?.querySelector<HTMLElement>('.pnx-composer'), boxWas.current.at);
+    boxWas.current.at = null;
+  }, [isHome]);
+
+  /* Another chat's messages float up into place. Not the first message of a new
+     chat: its bubble has its own way in. */
+  const chatShown = useRef<string | null | undefined>(undefined);
+  const hasTurns = state.turns.length > 0;
+  useLayoutEffect(() => {
+    if (!hasTurns || chatShown.current === state.id) return;
+    chatShown.current = state.id;
+    if (isFresh(state.turns[0].createdAt) || prefersReducedMotion()) return;
+    transcriptRef.current?.animate?.([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.id, hasTurns]);
 
   useEffect(() => {
     if (!isHome && refocusAfterSend.current) {
@@ -1345,6 +1381,7 @@ export function ChatView({
       <div
         className={mergeClasses('pnx-composer', styles.composer, isHome && styles.composerHome)}
         data-dropping={dropping || undefined}
+        data-working={runningTurn && !isHome ? '' : undefined}
       >
         {paletteOpen && (
           <CommandPalette
@@ -1357,6 +1394,7 @@ export function ChatView({
         )}
         {attachments.length > 0 && (
           <TagGroup
+            className={styles.chips}
             aria-label="Attached files"
             size="small"
             onDismiss={(_, d) => removeAttachment(d.value as string)}
@@ -1378,7 +1416,7 @@ export function ChatView({
                     ) : a.status === 'failed' ? (
                       <PnxWarning />
                     ) : (
-                      <img src={fileIcon('', a.name)} alt="" aria-hidden="true" className={styles.tagIcon} />
+                      <FileFace id={a.id} name={a.name} size={20} />
                     )
                   }
                 >
@@ -1471,7 +1509,7 @@ export function ChatView({
               submit();
             }
           }}
-          placeholder={state.id ? (isHome ? 'Ask anything…' : 'Ask anything… (try / for commands)') : 'Start a new chat to begin…'}
+          placeholder={state.id ? (isHome || narrow ? 'Ask anything…' : 'Ask anything… (try / for commands)') : 'Start a new chat to begin…'}
           rows={isHome ? 2 : 1}
           resize="none"
           appearance="filled-lighter"
@@ -1648,6 +1686,10 @@ export function ChatView({
               </div>
               )}
 
+              {IS_WEB && t.assets.length > 0 && (
+                <SentFiles files={t.assets} onOpen={(id, name) => setPreview({ id, name })} />
+              )}
+
               {/* Queued turns get the row too: a follow-up sent while a reply
                   is still running used to show nothing under it, so waiting
                   behind the other reply looked like being ignored. It now
@@ -1717,8 +1759,9 @@ export function ChatView({
                       </Caption1>
                     </div>
                   ))}
+                  {/* On the web a message's files are the ones you sent, so they sit with it above. */}
                   <AssetChips
-                    assets={t.assets}
+                    assets={IS_WEB ? [] : t.assets}
                     onOpen={(id, name) => {
                       filesShown.current.add(id);
                       setArtifactId(null);
@@ -1918,7 +1961,7 @@ export function ChatView({
                   {t.error && (
                     <MessageBar intent="error" layout="multiline" data-jump="error">
                       <MessageBarBody>
-                        <MessageBarTitle>Couldn't complete that</MessageBarTitle>
+                        <MessageBarTitle>That reply didn’t arrive.</MessageBarTitle>
                         {t.error.message ?? 'The reply stopped without a reason from the model. Try again, or check the model under Settings › Models.'}
                       </MessageBarBody>
                       {/* Retry makes a new turn that references this one
@@ -2117,7 +2160,8 @@ export function ChatView({
                           : `${t.contextUsed.dropped} earlier message${t.contextUsed.dropped === 1 ? '' : 's'} left out`}
                       </Caption1>
                     ) : null}
-                    {t.createdAt > 0 && <Caption1 className={styles.messageTime}>{messageStamp(t.createdAt)}</Caption1>}
+                    {/* Once there is a reply to date: under "Thinking…" it read as part of it. */}
+                    {t.createdAt > 0 && TERMINAL.includes(t.status) && <Caption1 className={styles.messageTime}>{messageStamp(t.createdAt)}</Caption1>}
                   </div>
                   {askingWhy === t.id && (
                     <div className={mergeClasses('pnx-pop', styles.whyRow)} role="group" aria-label="What was wrong with this reply?">

@@ -220,6 +220,34 @@ function textOf(node: React.ReactNode): string {
   return '';
 }
 
+type Hast = { type: string; tagName?: string; value?: string; properties?: Record<string, unknown>; children?: Hast[] };
+const WHOLE = new Set(['code', 'pre', 'svg', 'math', 'img', 'input']);
+
+/* Each new word of a reply fades in as it lands, instead of the line growing in
+ * jerks. Only in the block being written: the ones above it go back to plain text,
+ * so a long reply is never thousands of spans. A word keeps its place in the line,
+ * so React keeps its span and it fades once. */
+export function rehypeLiveWords() {
+  const split = (n: Hast) => {
+    if (!n.children || WHOLE.has(n.tagName ?? '') || String(n.properties?.className ?? '').includes('katex')) return;
+    n.children = n.children.flatMap((c) => {
+      if (c.type !== 'text') {
+        split(c);
+        return [c];
+      }
+      return (c.value ?? '').split(/(\s+)/).filter(Boolean).map((w): Hast =>
+        w.trim() ? { type: 'element', tagName: 'span', properties: { className: ['pnx-word'] }, children: [{ type: 'text', value: w }] } : { type: 'text', value: w },
+      );
+    });
+  };
+  return (tree: Hast) => {
+    const last = tree.children?.filter((c) => c.type === 'element').pop();
+    if (last) split(last);
+  };
+}
+const REHYPE = [rehypeRaw, [rehypeSanitize, SANITIZE_SCHEMA], rehypeKatex] as NonNullable<React.ComponentProps<typeof ReactMarkdown>['rehypePlugins']>;
+const REHYPE_LIVE = [...REHYPE, rehypeLiveWords] as typeof REHYPE;
+
 /* Assistant replies arrive as markdown — headings, fenced code, lists, tables,
  * math, diagrams. This maps each node onto the Fluent type ramp and real
  * components, so the richness comes from what the model actually sent.
@@ -356,7 +384,7 @@ export const MarkdownMessage = memo(function MarkdownMessage({ text, turnId, str
         remarkPlugins={[[remarkGfm, { singleTilde: false }], remarkMath, remarkSoftBreaks]}
         // Order matters: raw HTML is parsed, then sanitised, and only then is
         // math rendered, so KaTeX's own markup is not stripped by the allowlist.
-        rehypePlugins={[rehypeRaw, [rehypeSanitize, SANITIZE_SCHEMA], rehypeKatex]}
+        rehypePlugins={streaming ? REHYPE_LIVE : REHYPE}
         components={components}
       >
         {bracketMath(protectCurrency(streaming ? healStreaming(text) : text))}
