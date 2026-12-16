@@ -22,6 +22,8 @@ import type { Session } from './engine/session';
 import { signInError } from './account';
 import './stage.css';
 import { Drop } from '../app/Drop';
+import { happened, type Mood } from '../app/dropMood';
+import { wokeUp } from '../app/HomeDrop';
 
 /** What went wrong opening or saving the vault, as something to act on. */
 export function vaultError(e: unknown): string {
@@ -63,7 +65,7 @@ const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(pr
 const later = (ms: number, fn: () => void) => setTimeout(fn, reducedMotion() ? 0 : ms);
 
 /** The screening room: grain, vignette, flicker, the two bars, and the drop. */
-function Film({ push = false, children }: { push?: boolean; children: ReactNode }) {
+function Film({ push = false, mood, children }: { push?: boolean; mood: Mood; children: ReactNode }) {
   const body = useRef<HTMLDivElement>(null);
   return (
     <div className={`cine${push ? ' push' : ''}`}>
@@ -76,7 +78,7 @@ function Film({ push = false, children }: { push?: boolean; children: ReactNode 
       <div className="cine-bar bottom" aria-hidden="true" />
       <div className="cine-body" ref={body}>
         <div className="cine-face">
-          <Drop root={body} />
+          <Drop root={body} mood={mood} />
         </div>
         {/* Holds its room through the cuts, or the drop would jump. */}
         <div className="cine-scene">{children}</div>
@@ -249,6 +251,7 @@ function SignIn({ client, onDone, note }: { client: Session; onDone: (isNew: boo
   };
   const nudge = (text: string) => {
     setSub({ kind: 'err', text });
+    happened('error', 1800);
     setBad(true);
     setTimeout(() => setBad(false), 460);
   };
@@ -446,6 +449,7 @@ function Reset({ client, onDone, onExpired, invite = false }: { client: Session;
   const [sub, setSub] = useState<{ kind: 'err' | 'note'; text: string } | null>(null);
   const nudge = (text: string) => {
     setSub({ kind: 'err', text });
+    happened('error', 1800);
     setBad(true);
     setTimeout(() => setBad(false), 460);
   };
@@ -537,6 +541,7 @@ function Unlock({ client }: { client: Session }) {
       setBusy(false);
       setValue('');
       setSub({ kind: 'err', text: vaultError(err) });
+      happened('error', 1800);
       setBad(true);
       setTimeout(() => setBad(false), 460);
     }
@@ -642,6 +647,12 @@ export function WebGate({
   const [note, setNote] = useState<string | undefined>(recovery?.expired ? EXPIRED_LINK : undefined);
   if (recovery?.expired && form === 'none') clearRecoveryUrl();
   const [isNew, setIsNew] = useState(false);
+  const [awake, setAwake] = useState(false);
+  useEffect(() => {
+    wokeUp();
+    const t = setTimeout(() => setAwake(true), 1800);
+    return () => clearTimeout(t);
+  }, []);
   const started = useRef(false);
   const welcomedAt = useRef(0);
 
@@ -780,7 +791,7 @@ export function WebGate({
   return (
     <>
       {push ? children : null}
-      <Film push={push}>{scene}</Film>
+      <Film push={push} mood={loadError ? 'stopped' : form === 'done' ? 'proud' : awake ? 'home' : 'birth'}>{scene}</Film>
     </>
   );
 }

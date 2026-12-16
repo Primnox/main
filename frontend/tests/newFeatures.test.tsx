@@ -9,7 +9,6 @@ import { ChatMap, readingIndex } from '../src/app/ChatMap';
 import { chatAsPage } from '../src/app/printChat';
 import { UndoBar, offerUndo } from '../src/app/undo';
 import { scrollsSideways } from '../src/lib/useSwipeDrawer';
-import { leanFor } from '../src/app/useLivelyDrop';
 
 const show = (ui: React.ReactElement) => render(<FluentProvider theme={webDarkTheme}>{ui}</FluentProvider>);
 
@@ -122,11 +121,4 @@ it('leaves a sideways swipe to what scrolls sideways', () => {
   document.body.append(wide);
   expect(scrollsSideways(inside, null)).toBe(true);
   expect(scrollsSideways(document.body.appendChild(document.createElement('p')), null)).toBe(false);
-});
-
-it('leans the drop a little, never far', () => {
-  expect(leanFor(0, 0)).toEqual({ x: 0, y: 0 });
-  const far = leanFor(4000, 0);
-  expect(far.x).toBeGreaterThan(5);
-  expect(far.x).toBeLessThanOrEqual(9);
 });

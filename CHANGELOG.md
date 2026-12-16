@@ -2,6 +2,15 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### The drop is alive (2026-12-16)
+
+- **Touch it:** it bulges towards the pointer, dents when pressed, stretches when pulled until a piece comes
+  off in your hand, and takes it back. Five quick taps burst it; it gathers again.
+- **It has moods,** each from something really happening: thinking, remembering, searching the web, running
+  code, writing at the pace of the words, waiting for your answer, an error, a deleted chat. It sleeps after
+  eleven and gets bored when left alone.
+- **It is on Home, both sign-ins and at the foot of every chat.**
+
 ### Signing in (2026-12-16)
 
 - **The web's sign-in** appears at once, says what each step is for, shows which email you are signing in

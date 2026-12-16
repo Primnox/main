@@ -52,6 +52,7 @@ import { CanvasBlock } from '../CanvasBlock';
 import { ChatHome } from '../ChatHome';
 import { SmoothTextarea } from '../SmoothTextarea';
 import { ComposerActions } from '../ComposerActions';
+import { ChatDrop, WaitingDrop } from '../ChatDrop';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { newFilesToOpen } from '../../lib/autoOpenFiles';
 import { SaveAsArtifactContext } from '../saveAsArtifact';
@@ -115,6 +116,7 @@ export function waitsForReplyAbove(turns: { status: string }[], index: number): 
 
 function PendingStatus({
   status,
+  toolCalls,
   since,
   waitingAhead = 0,
   behindReply = false,
@@ -123,6 +125,7 @@ function PendingStatus({
   onRemove,
 }: {
   status: string;
+  toolCalls: { name: string; status: string }[];
   since: number;
   waitingAhead?: number;
   behindReply?: boolean;
@@ -145,7 +148,13 @@ function PendingStatus({
   return (
     <div className={styles.pending}>
       {/* Each stage has its own loader (Q2, G1b, T4, R1 from the user's picks). */}
-      {waitingAhead > 0 || behindReply ? <QueuedLoader /> : <TurnLoader status={status} />}
+      {waitingAhead > 0 || behindReply ? (
+        <QueuedLoader />
+      ) : prefersReducedMotion() ? (
+        <TurnLoader status={status} />
+      ) : (
+        <WaitingDrop status={status} toolCalls={toolCalls} />
+      )}
       <Caption1 aria-live="polite">{label}</Caption1>
       {seconds > 0 && (
         <Caption1 aria-hidden="true" className={styles.elapsed}>{formatElapsed(seconds)}</Caption1>
@@ -233,6 +242,7 @@ const useStyles = makeStyles({
     flexDirection: 'column',
     gap: tokens.spacingVerticalXL,
   },
+  dropRow: { gap: 0, marginTop: '-8px' },
   /* Your words in a bubble on the right, the reply as plain text across the
      column — the user chose this over the reference's rows (2026-11-22),
      where an avatar, name and time headed every message on both sides, so
@@ -1987,6 +1997,7 @@ export function ChatView({
                       !TERMINAL.includes(t.status) && (
                         <PendingStatus
                           status={t.status}
+                          toolCalls={t.toolCalls}
                           since={t.createdAt}
                           waitingAhead={t.waitingAhead}
                           behindReply={waitsForReplyAbove(state.turns, i)}
@@ -2388,6 +2399,11 @@ export function ChatView({
             </>)} />
           ))}
           </WebSourcesContext.Provider>
+          {/* Not while the waiting line has it, beside its words. */}
+          {!state.turns.some((t) => !TERMINAL.includes(t.status) && !t.assistantText) && (
+            /* Not a div: the newest reply's buttons are kept in view by being in the last of those (reset.css). */
+            <section className={mergeClasses(styles.turn, styles.dropRow)}><ChatDrop turn={state.turns[state.turns.length - 1]} /></section>
+          )}
         </div>
         </SaveAsArtifactContext.Provider>
         <div className={styles.jumpDock}>

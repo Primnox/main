@@ -294,22 +294,19 @@
 
 /* ── The Primnox drop on Home ───────────────────────────────────────────── */
 .pnx-pdrop-wrap { position: relative; width: 104px; height: 104px; margin: 0 auto 4px; }
-.pnx-pdrop { position: absolute; inset: 0; }
-.pnx-pdrop .core {
-  position: absolute;
-  inset: 17px;
-  border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
-  background: radial-gradient(70% 70% at 34% 28%, #fff 0%, var(--pnx-light, #c2c4ef) 16%, var(--pnx-main, #8e95e1) 50%, var(--pnx-deep, #676ca3) 100%);
-  animation: pnx-pdrop-m 9s ease-in-out infinite, pnx-pdrop-b 4.5s ease-in-out infinite;
-}
-.pnx-pdrop .sat { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--pnx-main, #8e95e1); }
-.pnx-pdrop .sat.a { left: 2px; top: 22px; animation: pnx-pdrop-sa 7s ease-in-out infinite; }
-.pnx-pdrop .sat.b { right: 0; bottom: 16px; width: 14px; height: 14px; background: var(--pnx-light, #c2c4ef); animation: pnx-pdrop-sb 7s ease-in-out 2.2s infinite; }
-.pnx-pdrop-glow { position: absolute; inset: -32px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--pnx-main, #8e95e1) 32%, transparent), transparent); filter: blur(14px); animation: pnx-pdrop-b 4.5s ease-in-out infinite; }
-@keyframes pnx-pdrop-m { 0%, 100% { border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%; transform: rotate(0); } 33% { border-radius: 56% 44% 46% 54% / 44% 56% 44% 56%; transform: rotate(40deg); } 66% { border-radius: 44% 56% 58% 42% / 54% 42% 58% 46%; transform: rotate(-30deg); } }
-@keyframes pnx-pdrop-b { 0%, 100% { scale: 1; } 50% { scale: 1.05; } }
-@keyframes pnx-pdrop-sa { 0%, 100% { transform: translate(-4px, -4px) scale(0.8); } 45% { transform: translate(-10px, -8px) scale(1); } 72%, 80% { transform: translate(28px, 20px) scale(0.4); } }
-@keyframes pnx-pdrop-sb { 0%, 100% { transform: translate(6px, 6px) scale(0.9); } 50% { transform: translate(10px, 2px) scale(1); } 76%, 84% { transform: translate(-22px, -16px) scale(0.3); } }
+/* Drawn in a bigger room than it takes up: it can be pulled well out of its place (app/Drop.tsx). */
+.pnx-pdrop { position: absolute; left: 50%; top: 50%; translate: -50% -50%; overflow: visible; pointer-events: none; z-index: 1; }
+.pnx-pdrop .skin { pointer-events: auto; cursor: grab; touch-action: none; }
+.pnx-pdrop-wrap[data-held] .skin { cursor: grabbing; }
+.pnx-pdrop { transition: opacity 700ms var(--pnx-ease-out); }
+.pnx-pdrop stop { transition: stop-color 600ms var(--pnx-ease-out); }
+.pnx-pdrop-wrap:is([data-mood='night'], [data-mood='stopped'], [data-mood='waiting']) .pnx-pdrop { opacity: 0.72; }
+.pnx-pdrop-wrap.pnx-pdrop-wrap[data-mood='error'] { --pnx-main: #d98a8f; --pnx-light: #f2c4c4; --pnx-deep: #9a5560; }
+.pnx-pdrop-wrap.pnx-pdrop-wrap[data-mood='proud'] { --pnx-main: #dcae68; --pnx-light: #f6dfb4; --pnx-deep: #a0743a; }
+/* In a chat: small, its glow kept close. */
+.pnx-chat-drop { flex: none; }
+.pnx-chat-drop .pnx-pdrop-glow { inset: -10px; filter: blur(8px); }
+.pnx-pdrop-glow { position: absolute; inset: -32px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--pnx-main, #8e95e1) 32%, transparent), transparent); filter: blur(14px); pointer-events: none; }
 
 /* Suggestion cards and other cards that lift: a sheen passes over on hover. */
 .pnx-sheen { position: relative; overflow: hidden; isolation: isolate; }

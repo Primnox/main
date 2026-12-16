@@ -27,6 +27,9 @@ vi.mock('@tauri-apps/api/core', () => ({
   },
 }));
 
+/* Hours go by here on a fake clock, and the sign-in's drop would draw every frame of them. */
+vi.mock('../src/app/Drop', () => ({ Drop: () => null }));
+
 const UPDATE = { version: '2.0.1', currentVersion: '2.0.0', notes: 'Fixes sign-in on first launch.', date: null, downloaded: false };
 
 function shellWith(over: Record<string, (args?: any) => unknown> = {}) {

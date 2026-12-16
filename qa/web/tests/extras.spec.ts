@@ -430,3 +430,28 @@ test('EX-023 the newest reply keeps its buttons in view, and Settings marks noth
   await app.settings('General');
   await expect(p.getByRole('navigation', { name: 'Sidebar' }).locator('[aria-current]:not([aria-current=false])')).toHaveCount(0);
 });
+
+test('EX-024 the drop can be pulled, lets a piece go, and takes it back', async ({ app }) => {
+  const p = app.page;
+  const drop = p.locator('.pnx-pdrop-wrap').first();
+  const skin = drop.locator('.skin');
+  await expect(drop).toHaveAttribute('data-mood', /home|night/, { timeout: 15_000 });
+  const b = (await drop.boundingBox())!;
+  const at = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  const wide = async () => (await skin.boundingBox())!.width;
+  const rest = await wide();
+  await p.mouse.move(at.x + 8, at.y);
+  await p.mouse.down();
+  await p.mouse.move(at.x + 85, at.y, { steps: 8 });
+  await expect.poll(wide).toBeGreaterThan(rest + 18);
+  await p.mouse.move(at.x + 170, at.y, { steps: 8 });
+  const bits = () => drop.locator('circle').evaluateAll((all) => all.slice(3).filter((c) => Number(c.getAttribute('r')) > 0).length);
+  await expect.poll(bits).toBe(1);
+  await p.mouse.up();
+  await expect.poll(bits).toBe(0);
+  // It minds what you type, and the message box still has the keyboard.
+  await app.composer.fill('hello');
+  await expect(drop).toHaveAttribute('data-mood', 'listening');
+  await app.ask('hi');
+  await expect(p.locator('.pnx-chat-drop')).toHaveAttribute('data-mood', 'idle', { timeout: 15_000 });
+});

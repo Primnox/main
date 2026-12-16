@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Body1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PnxEyeOff24 } from '@primnox/ui';
 import { IS_WEB } from '../lib/platform';
-import { Drop } from './Drop';
+import { HomeDrop } from './HomeDrop';
 import { useElementWidth } from './useWidth';
 
 
@@ -223,7 +223,7 @@ export function ChatHome({
             </>
           ) : (
             <>
-            <Drop root={rootRef} className={narrow ? styles.dropNarrow : undefined} />
+            <HomeDrop root={rootRef} className={narrow ? styles.dropNarrow : undefined} />
             <h1 className={mergeClasses(styles.title, narrow && styles.titleNarrow)}>
               {greeting()}
               {name ? (

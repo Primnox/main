@@ -323,3 +323,12 @@ figures nothing timed.
 - Things react, then come to rest: the drop leans towards the pointer, an icon makes one small move. Nothing
   overshoots, nothing loops unless work is being done, and reduced motion stills all of it.
 - What can be taken back happens at once with Undo (`app/undo.tsx`); what can't asks first.
+
+## The drop (2026-12-16)
+
+Primnox's face is the drop. A memory strip was tried in its place, as a hologram and as metal, and the owner
+went back (both are kept on branch `labs`, `labs/strip-face`).
+
+- **A soft body** (`app/dropBody.ts`): it gives and comes back, and never swings past.
+- **Moods are facts** (`app/dropMood.ts`). It never acts out something that isn't happening.
+- **Decoration only:** hidden from screen readers and Tab. With reduced motion it is still.

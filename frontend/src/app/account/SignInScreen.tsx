@@ -20,6 +20,7 @@ import { api, friendlyError, type Account } from '../../lib/crs';
 import { useAccount } from './context';
 import { IS_WEB } from '../../lib/platform';
 import { Drop } from '../Drop';
+import { happened, homeMood } from '../dropMood';
 
 const useStyles = makeStyles({
   /* Two halves with no box round them: the drop and a word of welcome, and the form beside
@@ -123,6 +124,7 @@ export function SignInScreen() {
       setAccount(next);
     } catch (e) {
       setError(friendlyError(e));
+      happened('error', 1800);
     } finally {
       setBusy(null);
       if (kind === 'password') {
@@ -143,7 +145,7 @@ export function SignInScreen() {
   return (
     <div className={styles.panel} ref={panelRef}>
       <div className={styles.hello}>
-        <Drop root={panelRef} className={styles.drop} />
+        <Drop root={panelRef} mood={githubWaiting ? 'waiting' : busy ? 'thinking' : homeMood()} className={styles.drop} />
         <p className={styles.greeting} aria-hidden="true">
           {mode === 'signup' ? <>Nice to <em>meet</em> you.</> : <>Who are <em>you</em>?</>}
         </p>

@@ -1,3 +1,4 @@
+import { happened } from '../dropMood';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CrsSocket, api, emptyState, friendlyError, reduce, turnsFromHistory, type Adjust, type ConversationState } from '../../lib/crs';
 
@@ -214,6 +215,7 @@ export function useChat() {
   const deleteConversation = useCallback(
     async (id: string) => {
       await api.closeConversation(id);
+      happened('forget');
       await leave(id);
     },
     [leave],
