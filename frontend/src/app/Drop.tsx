@@ -40,6 +40,7 @@ export function Drop({
   const shine = useRef<SVGRadialGradientElement>(null);
   const glow = useRef<HTMLSpanElement>(null);
   const drops = useRef<SVGGElement>(null);
+  const goo = useRef<SVGGElement>(null);
   // useId gives ":r1:"; a colon in url(#…) is read as part of a URL scheme.
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
 
@@ -51,8 +52,16 @@ export function Drop({
     const light = { x: -0.32, y: -0.44 };
     const circles = Array.from(drops.current?.children ?? []) as SVGCircleElement[];
 
+    let melting: boolean | null = null;
     const draw = () => {
       path.setAttribute('d', body.path());
+      // The melting is the dear part, and one drop alone has nothing to melt into.
+      const melts = body.beads.length > 0 || body.moons.some((m) => m.r > 0.5);
+      if (melts !== melting) {
+        melting = melts;
+        if (melts) goo.current?.setAttribute('filter', `url(#pnx-drop-goo-${id})`);
+        else goo.current?.removeAttribute('filter');
+      }
       circles.forEach((c, i) => {
         const b = i < 3 ? body.moons[i] : body.beads[i - 3];
         c.setAttribute('r', b ? b.r.toFixed(1) : '0');
@@ -63,7 +72,7 @@ export function Drop({
       });
       shine.current?.setAttribute('cx', (body.at.x + light.x * 35).toFixed(1));
       shine.current?.setAttribute('cy', (body.at.y + light.y * 35).toFixed(1));
-      if (glow.current) {
+      if (glow.current && size === SIZE) {
         glow.current.style.translate = `${body.at.x.toFixed(1)}px ${body.at.y.toFixed(1)}px`;
         glow.current.style.opacity = (0.82 + 0.5 * body.heat).toFixed(2);
       }
@@ -77,7 +86,8 @@ export function Drop({
     let last = 0;
     let seen = true;
     const tick = (now: number) => {
-      if (last && body.calm && now - last < 28) {
+      // Half the frames when it rests, and beside words, where it is small and the words need the time.
+      if (last && now - last < 28 && (body.calm || (size < SIZE && !body.held))) {
         frame = requestAnimationFrame(tick);
         return;
       }
@@ -176,7 +186,7 @@ export function Drop({
       window.removeEventListener('pointercancel', up);
       document.removeEventListener('visibilitychange', run);
     };
-  }, [root, body]);
+  }, [root, body, id, size]);
 
   const half = ROOM / 2;
   const wide = (ROOM * size) / SIZE;
@@ -204,7 +214,7 @@ export function Drop({
             <feComposite in="SourceGraphic" in2="m" operator="atop" />
           </filter>
         </defs>
-        <g filter={`url(#pnx-drop-goo-${id})`} fill={`url(#pnx-drop-skin-${id})`}>
+        <g ref={goo} fill={`url(#pnx-drop-skin-${id})`}>
           {/* Under it, so one coming home sinks in. */}
           <g ref={drops} fill={`url(#pnx-drop-bead-${id})`}>
             {Array.from({ length: BEADS }, (_, i) => <circle key={i} r="0" />)}
