@@ -9,7 +9,7 @@
 - **It has moods,** each from something really happening: thinking, remembering, searching the web, running
   code, writing at the pace of the words, waiting for your answer, an error, a deleted chat. It sleeps after
   eleven and gets bored when left alone.
-- **It is on Home, both sign-ins and at the foot of every chat.**
+- **It is on Home, both sign-ins, Code's start page, About and at the foot of every chat.**
 
 ### Signing in (2026-12-16)
 
@@ -17,6 +17,8 @@
   with, has Show password, and counts down to a long enough new one. "Check your email" is a page of its own.
 - **The desktop's** has no box round it: the drop and a welcome beside the form. A wrong password is
   explained above the button, not at the bottom of the page.
+- **Settings:** every group in Account, Privacy and Advanced sits on the same kind of card.
+- **Calendar:** a day with nothing on it offers to add an event.
 - **Settings on a phone:** buttons sit under the words, and the account card shows your whole address.
 
 ### More you can do in a chat (2026-12-16)

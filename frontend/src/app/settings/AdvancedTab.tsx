@@ -145,7 +145,7 @@ export function AdvancedTab() {
       <Caption1 className={s.lead}>Permissions, reasoning, file history, diagnostics, and a manual provider override.</Caption1>
       <br />
 
-      <Section title="Permissions" lead="When a tool wants to change something, whether Primnox asks you first.">
+      <Section boxed title="Permissions" lead="When a tool wants to change something, whether Primnox asks you first.">
         <Field hint={envNote('sandbox.auto_approve') ?? approvalHint}>
           <RadioGroup value={approval} onChange={(_, d) => set('sandbox.auto_approve', d.value)}>
             {APPROVAL.map((a) => (
@@ -155,7 +155,7 @@ export function AdvancedTab() {
         </Field>
       </Section>
 
-      <Section title="Model behaviour">
+      <Section boxed title="Model behaviour">
         <div className={s.row}>
           <div className={s.rowText}>
             <Text weight="semibold">Extended thinking</Text>
@@ -186,7 +186,7 @@ export function AdvancedTab() {
         </div>
       </Section>
 
-      <Section title="Diagnostics">
+      <Section boxed title="Diagnostics">
         <div className={s.row}>
           <div className={s.rowText}>
             <Text weight="semibold">Record a trace for every turn</Text>

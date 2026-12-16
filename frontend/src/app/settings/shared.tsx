@@ -26,6 +26,11 @@ export const useSettingsStyles = makeStyles({
   panelRow: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalXL}` },
   panelText: { flex: '1 1 220px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
   panelControl: { flex: 'none', '& .fui-Switch': { marginRight: '-8px' } },
+  /* The first row's line would sit right under the title, and the last row's room doubles the card's. */
+  boxed: {
+    gap: tokens.spacingVerticalS,
+    '& .fui-Switch': { marginInline: '-8px' },
+  },
   panelRowSwitch: { flexWrap: 'nowrap' },
   panelTextSwitch: { flexBasis: '0' },
   sectionHead: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
@@ -83,6 +88,7 @@ export function Section({
   lead,
   actions,
   control,
+  boxed = false,
   children,
 }: {
   title: string;
@@ -91,6 +97,8 @@ export function Section({
   /** One switch or button that is the whole setting: it sits across from the words,
    *  on a card, and anything it opens goes below them. */
   control?: React.ReactNode;
+  /** On a card like the ones with a control: for a section whose insides aren't cards already. */
+  boxed?: boolean;
   children?: React.ReactNode;
 }) {
   const s = useSettingsStyles();
@@ -109,7 +117,7 @@ export function Section({
       </section>
     );
   return (
-    <section className={s.section}>
+    <section className={boxed ? mergeClasses(s.panel, s.boxed) : s.section}>
       <div className={s.sectionHead}>
         <Subtitle2>{title}</Subtitle2>
         {actions && <div className={s.sectionActions}>{actions}</div>}

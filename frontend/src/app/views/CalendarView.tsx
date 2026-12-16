@@ -44,8 +44,8 @@ const useStyles = makeStyles({
   grid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
-    borderRadius: tokens.borderRadiusMedium,
+    border: '1px solid var(--pnx-edge, rgba(255,255,255,.07))',
+    borderRadius: tokens.borderRadiusXLarge,
     overflow: 'hidden',
   },
   dow: {
@@ -72,7 +72,7 @@ const useStyles = makeStyles({
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
   outside: { backgroundColor: tokens.colorNeutralBackground2, color: tokens.colorNeutralForeground4 },
-  selected: { boxShadow: `inset 0 0 0 2px ${tokens.colorBrandStroke1}` },
+  selected: { boxShadow: `inset 0 0 0 2px ${tokens.colorBrandStroke1}`, borderRadius: tokens.borderRadiusLarge },
   // The cell is a flex column, which would stretch the today badge across it.
   dayNum: { alignSelf: 'flex-start', fontSize: tokens.fontSizeBase200, color: tokens.colorNeutralForeground3, marginBottom: '2px' },
   today: {
@@ -150,6 +150,8 @@ const useStyles = makeStyles({
   },
   itemMeta: { color: tokens.colorNeutralForeground3, display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS },
   empty: { color: tokens.colorNeutralForeground3 },
+  nothing: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: tokens.spacingVerticalM, paddingBlock: tokens.spacingVerticalXXXL },
+  nothingIcon: { display: 'grid', color: tokens.colorNeutralForeground4 },
   form: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
   pair: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: tokens.spacingHorizontalM },
   readOnly: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
@@ -367,7 +369,13 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
             <Button appearance="subtle" icon={<PnxAdd />} onClick={() => setEditing({ event: null, day: selected })} />
           </Tooltip>
         </div>
-        {selectedEvents.length === 0 && <Body1 className={styles.empty}>Nothing scheduled.</Body1>}
+        {selectedEvents.length === 0 && (
+          <div className={styles.nothing}>
+            <span className={styles.nothingIcon} aria-hidden="true"><PnxCalendar /></span>
+            <Body1 className={styles.empty}>Nothing scheduled.</Body1>
+            <Button size="small" onClick={() => setEditing({ event: null, day: selected })}>Add an event</Button>
+          </div>
+        )}
         {selectedEvents.map((e) => (
           <button
             key={e.id}

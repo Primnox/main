@@ -241,7 +241,7 @@ export function PrivacyTab() {
           the web has its own optional passphrase (web/EncryptionSection.tsx). */}
       {IS_WEB && <EncryptionSection />}
       {!IS_WEB && (
-      <Section title="Privacy Mirror">
+      <Section boxed title="Privacy Mirror">
         <div className={s.row}>
           <div className={s.rowText}>
             <Caption1 className={s.sub}>

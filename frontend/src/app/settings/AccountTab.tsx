@@ -205,7 +205,7 @@ export function AccountTab() {
           account is already the encrypted copy, kept by Primnox Web's server. */}
       {!IS_WEB && (
         <>
-      <Section title="GitHub for backup" lead="Backup writes to one private repository in your GitHub account. This isn't how you sign in.">
+      <Section boxed title="GitHub for backup" lead="Backup writes to one private repository in your GitHub account. This isn't how you sign in.">
         {gh.connected ? (
           <div className={styles.who}>
             <Avatar name={gh.login ?? undefined} image={gh.avatar_url ? { src: gh.avatar_url } : undefined} size={32} />
@@ -265,7 +265,7 @@ export function AccountTab() {
         )}
       </Section>
 
-      <Section title="Encrypted backup" lead="A copy of your chats, memory and settings in a private primnox-data repository. Only encrypted data is uploaded. Files you attached or Primnox made aren't included yet, so keep your own copies of those.">
+      <Section boxed title="Encrypted backup" lead="A copy of your chats, memory and settings in a private primnox-data repository. Only encrypted data is uploaded. Files you attached or Primnox made aren't included yet, so keep your own copies of those.">
         {settingUp ? (
           <Card className={styles.card}>
             <BackupSetup variant="settings" onClose={() => setSettingUp(false)} />
@@ -353,7 +353,7 @@ export function AccountTab() {
         )}
       </Section>
 
-      <Section title="Beta" lead="Primnox is in beta. These two are the only things it sends about you, and both are yours to switch off.">
+      <Section boxed title="Beta" lead="Primnox is in beta. These two are the only things it sends about you, and both are yours to switch off.">
         <div className={styles.betaRow}>
           <Switch
             checked={account.beta.checkin}

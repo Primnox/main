@@ -27,7 +27,8 @@ import { CommandsSection } from '../settings/CommandsSection';
 import { InstructionsSection } from '../settings/InstructionsSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
 import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
-import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxCheckCircleFilled, PnxChevronDown, PnxChevronRight, PnxDesktop, PnxDismissCircleFilled, PnxMoon, PnxSun, PrimnoxMark, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
+import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxCheckCircleFilled, PnxChevronDown, PnxChevronRight, PnxDesktop, PnxDismissCircleFilled, PnxMoon, PnxSun, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
+import { Drop } from '../Drop';
 import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
 import { IS_WEB } from '../../lib/platform';
 import { AccountTab } from '../settings/AccountTab';
@@ -852,9 +853,9 @@ export function SettingsView({
 
           {tab === 'About' && (
             <div className={styles.about}>
-              <span className={styles.aboutMark}>
-                <PrimnoxMark size={72} intro />
-              </span>
+              <div className={styles.aboutMark}>
+                <Drop />
+              </div>
               <Title1>Primnox</Title1>
               <Text className={s.sub}>Think. Create. Explore.</Text>
               <Caption1 className={s.sub}>

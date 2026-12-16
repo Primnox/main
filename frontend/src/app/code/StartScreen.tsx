@@ -27,6 +27,8 @@ import { api, type CodeMode, type CodeProject } from '../../lib/crs';
 import { codeError } from './errors';
 import { ModelPicker } from '../ModelPicker';
 import { CodeComposer } from './CodeComposer';
+import { Drop } from '../Drop';
+import { homeMood } from '../dropMood';
 
 /* The Code tab with no session open: where a session starts.
  *
@@ -72,7 +74,7 @@ const useStyles = makeStyles({
   },
   hero: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, textAlign: 'center', alignItems: 'center' },
   title: { letterSpacing: '-0.01em' },
-  lead: { color: tokens.colorNeutralForeground3, maxWidth: '520px' },
+  lead: { color: tokens.colorNeutralForeground3, maxWidth: '460px', textAlign: 'center', textWrap: 'balance' } as Record<string, string>,
   project: { maxWidth: '240px', minWidth: 0, fontWeight: tokens.fontWeightRegular, color: tokens.colorNeutralForeground1 },
   projectEmpty: { color: tokens.colorBrandForeground1 },
   projectText: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
@@ -158,6 +160,7 @@ export function StartScreen({
   const [pasting, setPasting] = useState(false);
   const [path, setPath] = useState('');
   const [busy, setBusy] = useState<'pick' | 'start' | null>(null);
+  const page = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const composer = useRef<import('./CodeComposer').ComposerHandle | null>(null);
@@ -248,9 +251,10 @@ export function StartScreen({
           </Button>
         </div>
       )}
-      <div className={s.scroll}>
+      <div className={s.scroll} ref={page}>
         <div className={s.column}>
           <div className={mergeClasses(s.hero, 'pnx-reply-in')}>
+            <Drop root={page} mood={busy === 'start' ? 'thinking' : homeMood()} />
             <Title2 as="h1" className={s.title}>
               What are we building?
             </Title2>
