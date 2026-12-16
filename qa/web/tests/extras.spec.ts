@@ -431,7 +431,7 @@ test('EX-020 with less motion asked for, the strip is a still picture @phone', a
 
 test('EX-021 the strip on Home leans in while you type, minds being poked, and is dotted in incognito', async ({ app }) => {
   const p = app.page;
-  const strip = p.locator('.pnx-strip');
+  const strip = p.locator('.pnx-strip:not(.cine *)');
   await expect(strip).toHaveAttribute('data-mood', /home|night/, { timeout: 12_000 });
   await app.composer.pressSequentially('hel');
   await expect(strip).toHaveAttribute('data-mood', 'listening');
