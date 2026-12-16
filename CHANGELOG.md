@@ -4,11 +4,11 @@
 
 ### Primnox has a face (2026-12-16)
 
-- **The strip:** a see-through Möbius strip woven from light, on Home and beside replies. It looks where
+- **The strip:** a Möbius strip of polished metal with one line of light set in it, on Home and beside replies. It looks where
   you point, leans in as you type, and its mood is what Primnox is really doing: thinking, writing,
   searching the web, running code, waiting for you.
 - **Privacy at a glance:** a closed ring round it when the model runs on this device; a strand going out
-  while a cloud model works, through a gate when the Privacy Mirror is on. Dotted in incognito.
+  while a cloud model works, through a gate when the Privacy Mirror is on. Smoked glass in incognito.
 - **Full screen:** every mood, sounds if you want them, and a **time machine** that travels back through
   your chats. Press the strip beside a reply, or use Settings › Appearance › Primnox’s face.
 - **Signing in:** the strip is there from the start, on the web and in the app. The web's sign-in appears at

@@ -29,6 +29,7 @@ type Strip = {
   flash(): void;
   sound(on: boolean): void;
   bySoftware(): boolean;
+  plain(): void;
   dispose(): void;
 };
 
@@ -283,6 +284,7 @@ async function load() {
     strip = makeStrip(c) as Strip;
     canvas = c;
     quality = floor = strip.bySoftware() ? 2 : 0;
+    if (floor) strip.plain();
   } catch (e) {
     console.info('[primnox] the strip can’t be drawn here; using the drop', e);
     strip = null;

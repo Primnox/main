@@ -329,6 +329,9 @@ figures nothing timed.
 The memory strip (`frontend/src/app/face/`) comes from the sketch on branch `labs`.
 
 - `strip.ts` draws, `moods.ts` moves, `faceMood.ts` decides, `engine.ts` runs it on the one canvas there is.
+- **An object, not a hologram.** The first one glowed: threads, dust, purple fog. It looked like every other AI
+  picture (the owner, 2026-12-16). It is metal now: thickness, brushed grain, lamps to reflect, a shadow. Nothing
+  glows but the one line set into it. Keep bloom, particles and gradients off it.
 - **Only facts.** A mood is shown because the thing is happening. The sketch's floating labels told
   made-up stories about the person ("Found it: the deposit…") and stay out.
 - The words beside it always say the same thing: the strip itself is `aria-hidden`.

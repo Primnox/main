@@ -1,45 +1,30 @@
 // @ts-nocheck -- shader code and per-frame maths moved over from a sketch; engine.ts is its typed face.
-/* Primnox's face: a see-through Möbius strip woven from one thread of light.
+/* Primnox's face: a Möbius strip of polished metal, one thin line of light set into it.
  *
- * The drawing is the owner's sketch (branch `labs`, labs/memory-strip, 2026-10-05), kept as it was:
- * the same shaders, threads, dust and glow. What differs here:
- *   - the page shows through it (the sketch had its own black stage), in dark and light;
- *   - its colours are the app's accent;
+ * The shape and the way it moves are the owner's sketch (branch `labs`, labs/memory-strip,
+ * 2026-10-05). It was drawn there as glowing threads and dust; the owner found that it looked
+ * like every other AI hologram (2026-12-16), so here it is an object: it has thickness and
+ * rounded edges, brushed grain, studio lamps to reflect and its own shadow. Nothing glows but
+ * the line, and the line is what carries a mood. Other differences from the sketch:
+ *   - the page shows through round it, in dark and light;
+ *   - its tint is the app's accent;
  *   - the sketch's floating labels are gone: they told made-up stories about the person;
  *   - moods come from what Primnox is doing (moods.ts), not from a tour. */
 import * as THREE from 'three';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { addMoods } from './moods';
-
-/* Last of all: how bright a point is becomes how solid it is, so dark parts are the page itself.
-   Light can't glow on white, so in the light theme the same threads are drawn as ink. */
-const INTO_PAGE = {
-  uniforms: { tDiffuse: { value: null }, uInk: { value: 0 } },
-  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uInk; varying vec2 vUv;
-    void main() {
-      /* The glow dies away before the edge, or it ends in a faint box on the page. */
-      vec2 e = abs(vUv - 0.5) * 2.0;
-      float edge = 1.0 - smoothstep(0.5, 1.0, length(e));
-      vec3 c = min(max(texture2D(tDiffuse, vUv).rgb - 0.012, 0.0) * mix(edge, 1.0, smoothstep(0.35, 0.8, max(texture2D(tDiffuse, vUv).r, texture2D(tDiffuse, vUv).b)) * (1.0 - smoothstep(0.94, 1.0, max(e.x, e.y)))), vec3(1.0));
-      float a = max(c.r, max(c.g, c.b));
-      vec3 hue = a > 0.001 ? c / a : vec3(0.0);
-      float ink = pow(a, 0.8);
-      gl_FragColor = mix(vec4(c, a), vec4(hue * hue * 0.62 * ink, ink), uInk);
-    }`,
-};
 
 /** Throws where the browser has no WebGL. */
 export function makeStrip(canvas) {
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
 renderer.setClearColor(0x000000, 0);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const TAU = Math.PI * 2, FOUR_PI = TAU * 2;
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
 const strip = new THREE.Group();
 scene.add(strip);
 const BASE_TILT = 0.3;
@@ -50,199 +35,176 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 const U = {
   uTime: { value: 0 }, uW: { value: 0.012 }, uPhi: { value: 0.6 }, uScale: { value: 0.42 }, uReveal: { value: 0 }, uNow: { value: NOW },
-  uExpand: { value: 0 }, uTarget: { value: new THREE.Vector2(NOW - 0.42 * TAU, LANES[2]) }, uLock: { value: 0 }, uSearch: { value: 0 }, uBreath: { value: 1 }, uPR: { value: 1 },
+  uExpand: { value: 0 }, uTarget: { value: new THREE.Vector2(NOW - 0.42 * TAU, LANES[2]) }, uLock: { value: 0 }, uSearch: { value: 0 }, uBreath: { value: 1 },
   uK: { value: 1 }, uKnot: { value: 0 }, uGlitch: { value: 0 }, uGhost: { value: 0 }, uTopic: { value: 0 }, uFray: { value: 0 }, uBraid: { value: 0 }, uRipple: { value: 0 },
-  uHeat: { value: 0 }, uGold: { value: 0 }, uDim: { value: 0 }, uGrow: { value: 0.35 }, uDraw: { value: 1 }, uAlpha: { value: 1 }, uCutU: { value: 0 }, uCut: { value: 0 },
-  uFlipU: { value: 0 }, uFlip: { value: 0 }, uFlipShow: { value: 0 }, uPulse: { value: 0 }, uFlow: { value: 0 }, uFuture: { value: 0 },
-  uThin: { value: 1 }, uDeep: { value: new THREE.Color(0x2d2e48) }, uPeri: { value: new THREE.Color(0x8b93e0) }, uPeriHi: { value: new THREE.Color(0xc0c0fc) },
-  uPeach: { value: new THREE.Color(0xfcb494) }, uGoldC: { value: new THREE.Color(0xf2c77b) },
+  uGold: { value: 0 }, uDim: { value: 0 }, uGrow: { value: 0.35 }, uDraw: { value: 1 }, uAlpha: { value: 1 }, uCutU: { value: 0 }, uCut: { value: 0 },
+  uFlipU: { value: 0 }, uFlip: { value: 0 }, uFlipShow: { value: 0 }, uPulse: { value: 0 }, uFuture: { value: 0 },
+  uThin: { value: 1 }, uThick: { value: 0.05 }, uLine: { value: new THREE.Color(0xc0c0fc) }, uMetal: { value: new THREE.Color(0xb9bce0) },
 };
 
 const COMMON = `
-  uniform float uThin, uTime, uW, uPhi, uScale, uReveal, uNow, uExpand, uLock, uSearch, uBreath, uPR;
-  uniform float uK, uKnot, uGlitch, uGhost, uTopic, uFray, uBraid, uRipple, uHeat, uGold, uDim, uGrow, uDraw, uAlpha;
-  uniform float uCutU, uCut, uFlipU, uFlip, uFlipShow, uPulse, uFlow, uFuture;
+  uniform float uTime, uW, uPhi, uScale, uReveal, uNow, uExpand, uLock, uSearch, uBreath, uThin, uThick;
+  uniform float uK, uKnot, uGlitch, uGhost, uTopic, uFray, uBraid, uRipple, uGold, uDim, uGrow, uDraw, uAlpha;
+  uniform float uCutU, uCut, uFlipU, uFlip, uFlipShow, uPulse, uFuture;
   uniform vec2 uTarget;
-  uniform vec3 uDeep, uPeri, uPeriHi, uPeach, uGoldC;
+  uniform vec3 uLine, uMetal;
   const float TAU = 6.28318530718;
   float hash(float n) { return fract(sin(n) * 43758.5453); }
   float wrapPi(float x) { return x - TAU * floor((x + 3.14159265) / TAU); }
-  vec3 mobius(float u, float v) {
-    float fm = uFlip > 0.001 ? exp(-pow(wrapPi(u - uFlipU), 2.0) * 28.0) : 0.0;
-    v *= mix(1.0, cos(uFlip * 3.14159265), fm);
-    float a = 0.5 * uK * u + uPhi;
-    float w = uW * (1.0 + uRipple * 0.2 * sin(3.0 * u - uTime * 7.0));
-    float r = 1.0 + w * v * cos(a) + uKnot * 0.22 * cos(3.0 * u);
-    vec3 p = uScale * vec3(r * cos(u), w * v * sin(a) + uKnot * 0.32 * sin(3.0 * u), r * sin(u));
-    float band = floor(u * 5.0) + floor(uTime * 13.0) * 7.0;
-    p += uGlitch * 0.07 * uScale * vec3(hash(band) - 0.5, hash(band + 1.3) - 0.5, hash(band + 2.7) - 0.5) * step(0.55, hash(band + 5.1));
-    return p;
-  }
-  vec3 acrossDir(float u) { float a = 0.5 * uK * u + uPhi; return vec3(cos(a) * cos(u), sin(a), cos(a) * sin(u)); }
-  vec3 normalAt(float u) { return normalize(cross(vec3(-sin(u), 0.0, cos(u)), acrossDir(u))); }
   float backDist(float u) { return fract((uNow - u) / TAU); }
-  float revealAt(float u) { return 1.0 - smoothstep(uReveal - 0.14, uReveal, backDist(u)); }
-  float depthFade(vec4 mv) { return mix(0.2, 1.0, smoothstep(5.4, 3.0, -mv.z)); }
-  float targetGlow(float u, float v, float sharp) {
-    float raw = u - uTarget.x; float k = floor(raw / TAU + 0.5); float d1 = raw - k * TAU;
-    float ve = mod(k, 2.0) > 0.5 ? -v : v; vec2 d = vec2(d1, (ve - uTarget.y) * 0.6);
-    return exp(-dot(d, d) * sharp);
-  }
-  float dens(float d) { return 0.3 + 0.7 * (0.5 + 0.5 * sin(d * 41.0)) * (0.5 + 0.5 * sin(d * 13.0 + 1.3)); }
-  float cutMask(float u) { return 1.0 - uCut * exp(-pow(wrapPi(u - uCutU), 2.0) * 140.0); }
-  float drawMask(float u) { if (uDraw > 0.999) return 1.0; float uu = mod(u, 12.5663706); return 1.0 - smoothstep(uDraw * 12.566 - 0.25, uDraw * 12.566 + 0.001, uu); }
-  float futureMask(float u) { return mix(1.0, 0.16, uFuture * step(0.5, backDist(u))); }
-  float flipMask(float u) { return uFlipShow * exp(-pow(wrapPi(u - uFlipU), 2.0) * 28.0); }
-  vec3 flipCol() { return uFlip < 0.5 ? vec3(0.5, 0.5, 0.56) : uPeach; }
-  float gainAt(float u) { return cutMask(u) * drawMask(u) * uAlpha * (1.0 - 0.55 * uDim); }
-  float flick(float seed) { return 1.0 - uGlitch * 0.7 * step(0.6, hash(seed + floor(uTime * 20.0))); }
-  vec3 warm(vec3 c) { return mix(c, uGoldC, uGold); }
 `;
-const mat = (vs, fs, uniforms = U) => new THREE.ShaderMaterial({
-  uniforms, vertexShader: COMMON + vs, fragmentShader: COMMON + fs,
-  transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-});
-const geo = (attrs, count, index) => {
+/* Where a point of the ribbon is: u round the loop, q and n its place and direction on the
+   ribbon's own edge-on outline (a flat bar with rounded corners). */
+const SHAPE = `
+  attribute float aU; attribute vec2 aQ; attribute vec2 aN;
+  varying float vU; varying float vX; varying float vFlat;
+  vec3 ribbonAt(float u, vec2 q, vec2 n) {
+    float near = exp(-pow(wrapPi(u - uFlipU), 2.0) * 10.0) * uFlipShow;
+    float a = 0.5 * uK * u + uPhi + near * sin(uFlip * 3.14159265) * 1.5707963;
+    float t = uThick;
+    float w = max(uW, t) * (1.0 + uRipple * 0.16 * sin(3.0 * u - uTime * 7.0));
+    // Unsure: it wavers, slowly, like something held in a hand that isn't steady.
+    w *= 1.0 + uFray * (0.14 * sin(u * 4.0 + uTime * 1.7) + 0.07 * sin(u * 7.0 - uTime * 2.6));
+    float pinch = 1.0 - uCut * exp(-pow(wrapPi(u - uCutU), 2.0) * 60.0);
+    w = max(w * pinch, t * pinch); t *= pinch;
+    float b = t * mix(1.0, 0.42, uExpand);
+    vec2 s = q * vec2(max(w - b, 0.0), max(t - b, 0.0)) + n * b;
+    vec3 R = vec3(cos(u), 0.0, sin(u)), Y = vec3(0.0, 1.0, 0.0), T = vec3(-sin(u), 0.0, cos(u));
+    vec3 A = cos(a) * R + sin(a) * Y;
+    vec3 N = cross(T, A);
+    vec3 c = R * (1.0 + uKnot * 0.22 * cos(3.0 * u)) + Y * uKnot * 0.32 * sin(3.0 * u);
+    float band = floor(u * 5.0) + floor(uTime * 13.0) * 7.0;
+    c += uGlitch * 0.045 * vec3(hash(band) - 0.5, hash(band + 1.3) - 0.5, hash(band + 2.7) - 0.5) * step(0.55, hash(band + 5.1));
+    return uScale * (c + A * s.x + N * s.y);
+  }
+`;
+const PLACE = `
+    vec3 rp = ribbonAt(aU, aQ, aN);
+    vU = aU; vX = aQ.x; vFlat = abs(aN.y);
+`;
+const NORMAL = `
+    /* Its true direction, from its own shape: a guess from the outline alone shaded the twist wrongly. */
+    vec3 along = ribbonAt(aU + 0.004, aQ, aN) - ribbonAt(aU - 0.004, aQ, aN);
+    vec2 tn = vec2(-aN.y, aN.x);
+    float fa = 0.5 * uK * aU + uPhi + exp(-pow(wrapPi(aU - uFlipU), 2.0) * 10.0) * uFlipShow * sin(uFlip * 3.14159265) * 1.5707963;
+    vec3 fA = cos(fa) * vec3(cos(aU), 0.0, sin(aU)) + vec3(0.0, sin(fa), 0.0);
+    vec3 fN = cross(vec3(-sin(aU), 0.0, cos(aU)), fA);
+    vec3 rn = normalize(cross(fA * tn.x + fN * tn.y, along));
+    if (dot(rn, fA * aN.x + fN * aN.y) < 0.0) rn = -rn;
+    vec3 objectNormal = rn;
+`;
+/* Parts that are not there: not yet drawn, or cut. */
+const GAPS = `
+    if (vU > uDraw * TAU + 0.001) discard;
+    if (uCut > 0.93 && abs(wrapPi(vU - uCutU)) < 0.05) discard;
+`;
+
+const geometry = (() => {
+  const q = [], n = [];
+  const push = (x, y, a, b) => { q.push([x, y]); n.push([a, b]); };
+  const corner = (x, y, from) => { for (let i = 1; i < 5; i++) { const t = from + (i / 5) * (Math.PI / 2); push(x, y, Math.cos(t), Math.sin(t)); } };
+  for (let i = 0; i <= 12; i++) push(1 - i / 6, 1, 0, 1);
+  corner(-1, 1, Math.PI / 2);
+  push(-1, 1, -1, 0); push(-1, -1, -1, 0);
+  corner(-1, -1, Math.PI);
+  for (let i = 0; i <= 12; i++) push(-1 + i / 6, -1, 0, -1);
+  corner(1, -1, Math.PI * 1.5);
+  push(1, -1, 1, 0); push(1, 1, 1, 0);
+  corner(1, 1, 0);
+  const m = q.length, NU = 360, aU = [], aQ = [], aN = [], idx = [];
+  for (let i = 0; i <= NU; i++) for (let j = 0; j < m; j++) { aU.push((i / NU) * TAU); aQ.push(...q[j]); aN.push(...n[j]); }
+  for (let i = 0; i < NU; i++) for (let j = 0; j < m; j++) { const a = i * m + j, b = i * m + ((j + 1) % m), c = a + m, d = b + m; idx.push(a, c, b, b, c, d); }
   const g = new THREE.BufferGeometry();
-  for (const [name, arr, size] of attrs) g.setAttribute(name, new THREE.Float32BufferAttribute(arr, size));
-  g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(count * 3), 3));
-  if (index) g.setIndex(index);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(aU.length * 3), 3));
+  g.setAttribute('aU', new THREE.Float32BufferAttribute(aU, 1));
+  g.setAttribute('aQ', new THREE.Float32BufferAttribute(aQ, 2));
+  g.setAttribute('aN', new THREE.Float32BufferAttribute(aN, 2));
+  g.setIndex(idx);
   return g;
+})();
+
+function metal(uniforms) {
+  const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.27, clearcoat: 0.45, clearcoatRoughness: 0.16, envMapIntensity: 1, side: THREE.DoubleSide, transparent: true });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, uniforms);
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\n' + COMMON + SHAPE)
+      .replace('#include <beginnormal_vertex>', PLACE + NORMAL)
+      .replace('#include <begin_vertex>', 'vec3 transformed = rp;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\n' + COMMON + `
+        varying float vU; varying float vX; varying float vFlat;
+        float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float n = i.x * 157.0 + i.y * 113.0;
+          return mix(mix(hash(n), hash(n + 157.0), f.x), mix(hash(n + 113.0), hash(n + 270.0), f.x), f.y); }
+        vec3 topicOf(float x) { float l = floor((x * 0.5 + 0.5) * 4.999); if (l < 1.0) return vec3(0.3, 0.34, 0.9); if (l < 2.0) return vec3(0.12, 0.62, 0.42); if (l < 3.0) return vec3(0.85, 0.85, 0.92); if (l < 4.0) return vec3(0.85, 0.24, 0.42); return vec3(0.92, 0.55, 0.12); }
+        /* How close to the line set into the middle; while tools run it is three that cross. Half
+           turns in the sines, because once round the loop left is right. */
+        float inlay() {
+          float half_ = mix(0.15, 0.035, uThin);
+          if (uBraid < 0.02) return smoothstep(half_, half_ * 0.45, abs(vX));
+          float d = 1.0;
+          for (int i = 0; i < 3; i++) d = min(d, abs(vX - uBraid * 0.5 * sin(vU * 4.5 + uTime * 2.4 * (i == 1 ? -1.0 : 1.0) + float(i) * 2.1)));
+          return smoothstep(half_, half_ * 0.45, d);
+        }`)
+      .replace('#include <clipping_planes_fragment>', GAPS)
+      .replace('#include <color_fragment>', `
+        float face_ = smoothstep(0.9, 1.0, vFlat);
+        float line_ = inlay() * face_ * smoothstep(0.03, 0.2, uExpand);
+        // At rest it is too thin for a line: the ring itself carries the light.
+        line_ = max(line_, (1.0 - smoothstep(0.03, 0.2, uExpand)) * 0.5);
+        vec3 tint = mix(uMetal, vec3(1.0, 0.72, 0.34), uGold);
+        tint = mix(tint, topicOf(vX), uTopic * face_);
+        tint *= mix(1.0, 0.42, uDim) * (1.0 - 0.55 * uGhost) * mix(1.0, 0.22, uFuture * step(0.5, backDist(vU)));
+        diffuseColor.rgb = tint * (1.0 - 0.9 * line_);
+        // Incognito is smoked glass: the same shape with nothing held in it.
+        diffuseColor.a *= clamp(uAlpha, 0.0, 1.0) * mix(1.0, 0.34 + 0.4 * (1.0 - face_), uGhost);`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        /* Brushed along its length: streaks a hair wide that run with the loop. */
+        float streak = grain(vec2(vX * 130.0, vU * 2.2)) * 0.6 + grain(vec2(vX * 310.0, vU * 5.0)) * 0.4;
+        // Finer than a pixel it only shimmers, so it fades before that.
+        float brushed = face_ * uThin * (1.0 - smoothstep(0.25, 0.8, fwidth(vX) * 130.0));
+        roughnessFactor = clamp(roughnessFactor + (streak - 0.5) * 0.16 * brushed + uFray * 0.25 + (1.0 - uThin) * 0.1, 0.05, 1.0);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec3 gx = normalize(dFdx(vX) * cross(dFdy(-vViewPosition), normal) + dFdy(vX) * cross(normal, dFdx(-vViewPosition)) + 1e-6);
+          normal = normalize(normal + gx * (streak - 0.5) * 0.085 * brushed); }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        {
+          float run = fract(vU / TAU * 3.0 - uPulse * 2.0);
+          float pulse = pow(run, 9.0) * 1.6 + 0.16;
+          vec3 light = mix(uLine, vec3(1.0, 0.78, 0.42), uGold);
+          light = mix(light, topicOf(vX), uTopic * 0.6);
+          float e = (1.0 - uGhost) * line_ * pulse * uBreath * mix(1.0, 0.45, uDim) * (1.0 + 1.4 * uSearch);
+          // Looking back through what it knows: a bright edge that travels round.
+          float sweep = exp(-pow(backDist(vU) - (uReveal - 0.06), 2.0) * 1400.0) * (1.0 - smoothstep(1.0, 1.1, uReveal)) * uSearch * face_;
+          // And the place it was after.
+          float k = floor((vU - uTarget.x) / TAU + 0.5); float du = vU - uTarget.x - k * TAU;
+          float x = mod(abs(k), 2.0) > 0.5 ? -vX : vX;
+          float spot = exp(-(du * du * 90.0 + pow(x - uTarget.y, 2.0) * 14.0)) * clamp(uLock, 0.0, 1.0) * face_;
+          totalEmissiveRadiance += light * (e * 2.6 + sweep * 2.2) + vec3(1.0, 0.62, 0.42) * spot * 2.4;
+        }`);
+  };
+  return m;
+}
+const depth = (uniforms) => {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, uniforms);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + COMMON + SHAPE).replace('#include <begin_vertex>', PLACE + '\n vec3 transformed = rp;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + COMMON + '\n varying float vU; varying float vX; varying float vFlat;').replace('#include <clipping_planes_fragment>', GAPS);
+  };
+  return m;
 };
-const add = (obj, parent = strip) => { obj.frustumCulled = false; parent.add(obj); return obj; };
+const ribbon = (uniforms, parent) => {
+  const mesh = new THREE.Mesh(geometry, metal(uniforms));
+  mesh.customDepthMaterial = depth(uniforms);
+  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  parent.add(mesh);
+  return mesh;
+};
+ribbon(U, strip);
 
-/* Glass body: almost invisible face-on, brighter where the surface turns edge-on to you. */
-{
-  const NU = 360, NV = 10, pos = [], idx = [];
-  for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) pos.push((i / NU) * TAU, -1 + (2 * j) / NV);
-  for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + NV + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-  add(new THREE.Mesh(geo([['aP', pos, 2]], pos.length / 2, idx), mat(`
-    attribute vec2 aP; varying float vA; varying float vF; varying float vG; varying float vFm;
-    void main() {
-      vec3 p = mobius(aP.x, aP.y); vec4 mv = modelViewMatrix * vec4(p, 1.0);
-      vec3 n = normalize(normalMatrix * normalAt(aP.x));
-      vF = 1.0 - abs(dot(n, normalize(-mv.xyz)));
-      vA = revealAt(aP.x) * depthFade(mv) * uExpand * gainAt(aP.x) * (1.0 - uGhost) * futureMask(aP.x);
-      vG = targetGlow(aP.x, aP.y, 60.0) * clamp(uLock, 0.0, 1.0);
-      vFm = flipMask(aP.x);
-      gl_Position = projectionMatrix * mv;
-    }`, `
-    varying float vA; varying float vF; varying float vG; varying float vFm;
-    void main() {
-      vec3 c = mix(warm(mix(mix(uDeep, uPeri, vF), uPeach, vG)), flipCol(), vFm);
-      gl_FragColor = vec4(c, vA * (0.04 + 0.3 * pow(vF, 3.0)) + (vG * 0.3 + vFm * 0.25) * vA);
-    }`)));
-}
-
-/* The weave: diagonal threads across the band. On a Möbius strip one family of diagonals, run twice
-   around, comes back as the crossing family, so this is a single thread woven into the whole surface. */
-{
-  const N = 190, S = 10, span = (TAU / 90) * 3, pos = [], seeds = [];
-  for (let k = 0; k < N; k++) {
-    const u0 = (k / N) * FOUR_PI, seed = Math.random() * 100;
-    for (let s = 0; s < S; s++) { const a = s / S, b = (s + 1) / S; pos.push(u0 + span * a, -1 + 2 * a, u0 + span * b, -1 + 2 * b); seeds.push(seed, seed); }
-  }
-  add(new THREE.LineSegments(geo([['aP', pos, 2], ['aSeed', seeds, 1]], pos.length / 2), mat(`
-    attribute vec2 aP; attribute float aSeed; varying float vA; varying float vG; varying float vFl; varying float vFront; varying float vFm;
-    void main() {
-      vec3 p = mobius(aP.x, aP.y); vec4 mv = modelViewMatrix * vec4(p, 1.0);
-      float heat = mix(1.0, dens(backDist(aP.x)) * 1.7, uHeat);
-      vA = revealAt(aP.x) * depthFade(mv) * uExpand * gainAt(aP.x) * heat * (1.0 - uGhost) * futureMask(aP.x) * flick(aSeed);
-      vFl = uSearch * step(0.86, hash(aSeed * 17.0 + floor(uTime * 10.0)));
-      float d = backDist(aP.x) - (uReveal - 0.06);
-      vFront = exp(-d * d * 900.0) * (1.0 - smoothstep(1.0, 1.1, uReveal)) * uExpand * gainAt(aP.x);
-      vG = targetGlow(aP.x, aP.y, 28.0) * clamp(uLock, 0.0, 1.0);
-      vFm = flipMask(aP.x);
-      gl_Position = projectionMatrix * mv;
-    }`, `
-    varying float vA; varying float vG; varying float vFl; varying float vFront; varying float vFm;
-    void main() {
-      vec3 c = warm(mix(mix(uPeri, uPeriHi, 0.3 + 0.6 * vFl), uPeach, clamp(vG * 1.4, 0.0, 1.0)));
-      c = mix(c, flipCol(), vFm);
-      gl_FragColor = vec4(c, (vA * (0.14 + vFl * 0.7 + vG * 1.6 + vFm * 1.2) + vFront * 0.9) * uThin);
-    }`)));
-}
-
-/* The single edge (a Möbius strip has only one), drawn twice around. */
-const edgePos = [];
-for (let i = 0; i <= 1000; i++) edgePos.push((i / 1000) * FOUR_PI, 1);
-const edgeGeo = geo([['aP', edgePos, 2]], edgePos.length / 2);
-const EDGE_VS = `
-  attribute vec2 aP; varying float vA;
-  void main() {
-    vec3 p = mobius(aP.x, aP.y); vec4 mv = modelViewMatrix * vec4(p, 1.0);
-    float dash = mix(1.0, step(0.5, fract(aP.x * 22.0 - uTime * 0.8)), uGhost);
-    vA = depthFade(mv) * (0.06 + 0.6 * uExpand * revealAt(aP.x) * futureMask(aP.x)) * gainAt(aP.x) * dash;
-    gl_Position = projectionMatrix * mv;
-  }`, EDGE_FS = `varying float vA; void main() { gl_FragColor = vec4(warm(uPeriHi), vA * mix(0.62, 1.0, uThin)); }`;
-add(new THREE.Line(edgeGeo, mat(EDGE_VS, EDGE_FS)));
-
-/* Strands: lanes along the band with pulses of light running down them. At rest they all sit on the
-   centre line, which is what makes the rest state read as one thread. */
-const lanePos = [], laneT = [], laneIdx = [];
-LANES.forEach((v, li) => {
-  const len = li === 0 ? TAU : FOUR_PI, n = li === 0 ? 500 : 1000;
-  for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; lanePos.push(a * len, v, b * len, v); laneT.push(a, b); laneIdx.push(li, li); }
-});
-const laneGeo = geo([['aP', lanePos, 2], ['aT', laneT, 1], ['aLane', laneIdx, 1]], lanePos.length / 2);
-const LANE_VS = `
-  attribute vec2 aP; attribute float aT; attribute float aLane;
-  varying float vA; varying float vPulse; varying float vPeach; varying float vLock; varying float vLane; varying float vDash;
-  void main() {
-    float v = aP.y + uBraid * 0.42 * sin(aP.x * 5.0 + uTime * 2.4 + aLane * 2.1);
-    float fr = uFray * step(2.5, aLane);
-    v += fr * 0.2 * sin(aP.x * 47.0 + uTime * 9.0 + aLane * 3.0) * sin(aP.x * 13.0 - uTime * 4.0);
-    v = clamp(v, -1.1, 1.1);
-    vec3 p = mobius(aP.x, v) + normalAt(aP.x) * 0.014 * uScale * sin(aLane * 2.3) * uExpand;
-    vec4 mv = modelViewMatrix * vec4(p, 1.0);
-    float isPeach = step(1.5, aLane) * step(aLane, 2.5);
-    float ph = fract(aT * (2.0 + aLane) - uPulse * (1.0 + 0.18 * aLane) + aLane * 0.37);
-    vPulse = (pow(ph, 22.0) * 1.7 + pow(ph, 4.0) * 0.32) * (1.0 - fr * 0.6 * step(0.5, hash(aP.x * 31.0 + floor(uTime * 14.0))));
-    float gv = step(aLane, uGrow * 4.0 + 0.5);
-    float vis = aLane < 0.5 ? 1.0 : mix(0.2, 1.0, uExpand);
-    vA = depthFade(mv) * vis * gv * uBreath * gainAt(aP.x) * flick(aLane * 7.0 + floor(aP.x * 3.0));
-    vPeach = isPeach; vLane = aLane;
-    vLock = isPeach * targetGlow(aP.x, v, 26.0) * clamp(uLock, 0.0, 1.0);
-    vDash = mix(1.0, step(0.5, fract(aP.x * 22.0 - uTime * 0.8)), uGhost);
-    gl_Position = projectionMatrix * mv;
-  }`, LANE_FS = `
-  varying float vA; varying float vPulse; varying float vPeach; varying float vLock; varying float vLane; varying float vDash;
-  vec3 topicCol(float l) {
-    if (l < 0.5) return uPeriHi; if (l < 1.5) return vec3(0.5, 0.84, 0.72); if (l < 2.5) return vec3(0.91, 0.6, 0.75); if (l < 3.5) return vec3(0.91, 0.77, 0.42); return uPeri;
-  }
-  void main() {
-    vec3 base = mix(mix(uPeri, uPeach, vPeach * 0.85), topicCol(vLane), uTopic);
-    vec3 hi = mix(mix(uPeriHi, uPeach, vPeach), min(topicCol(vLane) * 1.25, vec3(1.0)), uTopic);
-    vec3 c = warm(mix(mix(base, hi, clamp(vPulse, 0.0, 1.0)), uPeach, clamp(vLock, 0.0, 1.0)));
-    gl_FragColor = vec4(c, (vA * (0.15 + vPulse) + vLock * 2.2) * vDash * mix(0.5, 1.0, uThin));
-  }`;
-add(new THREE.LineSegments(laneGeo, mat(LANE_VS, LANE_FS)));
-
-/* Dust: points of light drifting along the surface, faster while searching. */
-{
-  const n = 2200, d = [], sz = [];
-  for (let i = 0; i < n; i++) {
-    d.push(Math.random() * TAU, Math.random() * 2 - 1, (0.04 + Math.random() * 0.12) * (Math.random() < 0.5 ? 1 : -1), Math.random());
-    sz.push(0.12 + Math.random() * Math.random() * 0.4);
-  }
-  add(new THREE.Points(geo([['aD', d, 4], ['aSize', sz, 1]], n), mat(`
-    attribute vec4 aD; attribute float aSize; varying float vA; varying float vPeach;
-    void main() {
-      float u = aD.x + uFlow * aD.z;
-      float v = clamp(aD.y + 0.05 * sin(uTime * 0.7 + aD.w * 40.0), -1.0, 1.0);
-      vec3 p = mobius(u, v) + normalAt(u) * uScale * 0.06 * (hash(aD.w * 7.0) - 0.5) * uExpand;
-      vec4 mv = modelViewMatrix * vec4(p, 1.0);
-      float tw = 0.55 + 0.45 * sin(uTime * 2.2 + aD.w * 60.0);
-      vA = depthFade(mv) * tw * mix(0.08, revealAt(u), uExpand) * gainAt(u) * (1.0 - 0.8 * uGhost) * futureMask(u);
-      vPeach = step(0.95, hash(aD.w * 13.0));
-      gl_PointSize = aSize * uPR * mix(0.6, 1.0, uExpand) * (60.0 / -mv.z);
-      gl_Position = projectionMatrix * mv;
-    }`, `
-    varying float vA; varying float vPeach;
-    void main() { float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(warm(mix(mix(uPeri, uPeriHi, 0.55), uPeach, vPeach)), a * a * vA * 0.9 * uThin * uThin); }`)));
-}
-
-/* A second, scrambled copy of the thread for the backup behaviour. It shares the geometry. */
+/* A second one, for the backup's copy that drifts away. */
 const U2 = Object.assign({}, U, {
   uScale: { value: 0.4 }, uGlitch: { value: 0 }, uAlpha: { value: 0 }, uExpand: { value: 0 }, uW: { value: 0.03 }, uGhost: { value: 0 },
   uCut: { value: 0 }, uLock: { value: 0 }, uTopic: { value: 0 }, uBraid: { value: 0 }, uFray: { value: 0 }, uKnot: { value: 0 }, uK: { value: 1 }, uFlipShow: { value: 0 }, uFlip: { value: 0 }, uDraw: { value: 1 },
@@ -250,8 +212,73 @@ const U2 = Object.assign({}, U, {
 const copyGroup = new THREE.Group();
 copyGroup.visible = false;
 scene.add(copyGroup);
-add(new THREE.LineSegments(laneGeo, mat(LANE_VS, LANE_FS, U2)), copyGroup);
-add(new THREE.Line(edgeGeo, mat(EDGE_VS, EDGE_FS, U2)), copyGroup);
+ribbon(U2, copyGroup).castShadow = false;
+
+/* ── the studio ── */
+/* Metal is only what it reflects. This is the room it stands in: long soft lamps and black
+   flags in the dark one; in the light one, white walls, with the flags doing the drawing. */
+function studio(light) {
+  const room = new THREE.Scene();
+  const card = (w, h, x, y, z, v, tint = [1, 1, 1]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(tint[0] * v, tint[1] * v, tint[2] * v), side: THREE.DoubleSide }));
+    m.position.set(x, y, z);
+    m.lookAt(0, 0, 0);
+    room.add(m);
+  };
+  /* Walls that go from lit above to dark below: one even grey all round makes metal look like card. */
+  const ball = new THREE.SphereGeometry(12, 32, 24), at = ball.attributes.position, shade = [];
+  for (let i = 0; i < at.count; i++) {
+    const up = clamp(at.getY(i) / 24 + 0.5, 0, 1);
+    const v = light ? 0.05 + 0.95 * up * up : 0.018;
+    shade.push(v, v, v * 1.05);
+  }
+  ball.setAttribute('color', new THREE.Float32BufferAttribute(shade, 3));
+  room.add(new THREE.Mesh(ball, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  if (light) {
+    card(9, 1.6, 0, 6, 1.4, 5);
+    card(1.2, 8, -7, 1.4, 2.4, 4.5);
+    card(2.4, 8, 6.5, 0.6, 3.5, 0.015);
+    card(6, 2.2, -3, 1.2, -8, 0.02);
+    card(1, 6, 3, 2, -8, 3.5);
+    card(10, 2.4, 0, -4, 6, 0.02);
+  } else {
+    card(9, 1.5, 0, 6, 1.2, 9, [1, 0.98, 0.95]);
+    card(1.1, 8, -7, 1.4, 2.4, 6, [0.86, 0.9, 1]);
+    card(7, 0.7, 2, 1.6, -8, 7, [0.9, 0.92, 1]);
+    card(1.4, 4, 7.5, -0.5, 3, 2.2, [1, 0.86, 0.74]);
+    card(10, 3, 0, -6, 3, 0.16);
+  }
+  const maker = new THREE.PMREMGenerator(renderer);
+  const env = maker.fromScene(room, 0.025).texture;
+  maker.dispose();
+  room.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+  return env;
+}
+const rooms = {};
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.position.set(1.6, 5, 2.4);
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+Object.assign(key.shadow.camera, { left: -1.9, right: 1.9, top: 1.9, bottom: -1.9, near: 1, far: 10 });
+key.shadow.bias = -0.0006;
+key.shadow.normalBias = 0.02;
+key.shadow.radius = 5;
+scene.add(key);
+/* In the light it hovers over the page and dims it a little there: soft, as under a lamp as
+   wide as the room. A sharp shadow looked like a second ring, and ran off the picture. */
+const under = new THREE.Mesh(
+  new THREE.PlaneGeometry(1, 1),
+  new THREE.ShaderMaterial({
+    uniforms: { uO: { value: 0 }, uH: { value: 1 } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uO, uH; varying vec2 vUv; void main() { float d = length(vUv); float a = smoothstep(0.0, 0.2, gl_FragCoord.y / uH) * exp(-pow((d - 0.5) / 0.26, 2.0)) * (1.0 - smoothstep(0.7, 1.0, d)); gl_FragColor = vec4(vec3(0.02, 0.02, 0.06) * a * uO, a * uO); }',
+    transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  }),
+);
+under.rotation.x = -Math.PI / 2;
+under.position.y = -0.46;
+under.renderOrder = -1;
+scene.add(under);
 
 /* Soft dot texture for every sprite. */
 const DOT = (() => {
@@ -266,26 +293,26 @@ const DOT = (() => {
 function pool(kind, cap, size) {
   const g = new THREE.BufferGeometry();
   const pos = new THREE.BufferAttribute(new Float32Array(cap * 3), 3).setUsage(THREE.DynamicDrawUsage);
-  const col = new THREE.BufferAttribute(new Float32Array(cap * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  const col = new THREE.BufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage);
   g.setAttribute('position', pos); g.setAttribute('color', col);
-  const common = { vertexColors: true, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending };
-  const obj = kind === 'line' ? new THREE.LineSegments(g, new THREE.LineBasicMaterial(common)) : new THREE.Points(g, new THREE.PointsMaterial(Object.assign({ size, map: DOT }, common)));
+  const common = { vertexColors: true, transparent: true, depthTest: true, depthWrite: false, toneMapped: false };
+  const obj = kind === 'line' ? new THREE.LineSegments(g, new THREE.LineBasicMaterial(common)) : new THREE.Points(g, new THREE.PointsMaterial(Object.assign({ size, map: DOT }, common, { depthTest: false })));
   obj.frustumCulled = false; obj.renderOrder = 5; scene.add(obj);
   let n = 0;
-  const put = (x, y, z, c, a) => { if (n >= cap) return; const i = n * 3; pos.array[i] = x; pos.array[i + 1] = y; pos.array[i + 2] = z; col.array[i] = c[0] * a; col.array[i + 1] = c[1] * a; col.array[i + 2] = c[2] * a; n++; };
+  const put = (x, y, z, c, a) => { if (n >= cap) return; const i = n * 3; pos.array[i] = x; pos.array[i + 1] = y; pos.array[i + 2] = z; const j = n * 4; col.array[j] = c[0]; col.array[j + 1] = c[1]; col.array[j + 2] = c[2]; col.array[j + 3] = Math.min(1, a * (S.ink ? 1 : 0.85)); n++; };
   return {
     reset() { n = 0; },
     dot(p, c, a) { if (a > 0.003) put(p.x, p.y, p.z, c, a); },
     seg(p, q, c, a, c2 = c, a2 = a) { if (a < 0.003 && a2 < 0.003) return; if (n + 2 > cap) return; put(p.x, p.y, p.z, c, a); put(q.x, q.y, q.z, c2, a2); },
-    commit() { g.setDrawRange(0, n); pos.updateRange.count = col.updateRange.count = n * 3; pos.needsUpdate = col.needsUpdate = true; },
+    commit() { g.setDrawRange(0, n); pos.updateRange.count = n * 3; col.updateRange.count = n * 4; pos.needsUpdate = col.needsUpdate = true; },
   };
 }
-const LN = pool('line', 30000), DS = pool('dot', 900, 0.05), DM = pool('dot', 240, 0.13), DL = pool('dot', 40, 0.4);
+const LN = pool('line', 30000), DS = pool('dot', 900, 0.04), DM = pool('dot', 240, 0.1), DL = pool('dot', 40, 0.2);
 
 /* Lock-on ring, billboarded at the found memory. */
 const ring = new THREE.Group(), arcs = new THREE.Group();
-const ringMat = new THREE.LineBasicMaterial({ color: 0xfcb494, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false });
-const beadMat = new THREE.PointsMaterial({ size: 0.26, map: DOT, color: 0xfcb494, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false });
+const ringMat = new THREE.LineBasicMaterial({ color: 0xfcb494, transparent: true, opacity: 0, toneMapped: false, depthTest: false, depthWrite: false });
+const beadMat = new THREE.PointsMaterial({ size: 0.12, map: DOT, color: 0xfcb494, transparent: true, opacity: 0, toneMapped: false, depthTest: false, depthWrite: false });
 {
   const circle = (r, a0, a1, n) => { const pts = []; for (let i = 0; i <= n; i++) { const a = a0 + ((a1 - a0) * i) / n; pts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 0)); } return new THREE.BufferGeometry().setFromPoints(pts); };
   for (let q = 0; q < 4; q++) arcs.add(new THREE.Line(circle(1, q * (TAU / 4) + 0.22, (q + 1) * (TAU / 4) - 0.22, 24), ringMat));
@@ -297,43 +324,35 @@ const beadMat = new THREE.PointsMaterial({ size: 0.26, map: DOT, color: 0xfcb494
   ring.renderOrder = 10; scene.add(ring);
 }
 
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 1.1, 0.6, 0.06);
-composer.addPass(bloom);
-const intoPage = new ShaderPass(INTO_PAGE);
-intoPage.material.transparent = true;
-intoPage.material.blending = THREE.NoBlending;
-composer.addPass(intoPage);
-
-let camZ = 3.9, fit = 1, reach = 1.75;
+let camZ = 3.9, reach = 1.75;
 /** `zoom` above 1 fills more of the box: the small one beside a reply has no room to waste. */
 function resize(w, h, dpr, zoom = 1) {
-  const pr = Math.min(2, dpr || 1);
-  renderer.setPixelRatio(pr);
-  composer.setPixelRatio(pr);
+  renderer.setPixelRatio(Math.min(2, dpr || 1));
   renderer.setSize(w, h, false);
-  composer.setSize(w, h);
-  U.uPR.value = pr * Math.min(1, Math.max(0.35, h / 420));
-  /* The same thousands of threads on a few pixels add up to a white blob: fewer of them show. */
-  U.uThin.value = Math.min(1, Math.max(0.16, (h - 20) / 150));
-  bloom.strength = 0.35 + 0.75 * U.uThin.value;
+  under.material.uniforms.uH.value = canvas.height;
+  /* Small, it is drawn stouter and plainer: fine grain and a hair-thin line only shimmer there. */
+  U.uThin.value = clamp((h - 40) / 130, 0, 1);
   camera.aspect = w / Math.max(1, h);
-  fit = zoom;
-  camZ = (3.9 * Math.max(1, 1.25 / camera.aspect)) / fit;
+  camZ = (4.5 * Math.max(1, 1.2 / camera.aspect)) / zoom;
   camera.updateProjectionMatrix();
   // The ring round it stays inside the picture.
-  reach = Math.min(1.75, Math.tan((17 * Math.PI) / 180) * camZ * camera.aspect * 0.74);
+  reach = Math.min(1.75, Math.tan((15 * Math.PI) / 180) * camZ * camera.aspect * 0.8);
 }
 
 /** The app's accent, as [r, g, b] from 0 to 1. */
 function colours(main, light, deep, ink) {
-  U.uPeri.value.setRGB(...main);
-  U.uPeriHi.value.setRGB(...light);
-  U.uDeep.value.setRGB(...deep).multiplyScalar(0.5);
-  C.peri = main;
-  C.hi = light;
-  intoPage.uniforms.uInk.value = ink ? 1 : 0;
+  // Steel first, the accent second: full tint made a toy of it.
+  const steel = ink ? [0.74, 0.75, 0.8] : [0.8, 0.81, 0.86];
+  U.uMetal.value.setRGB(...[0, 1, 2].map((i) => steel[i] * 0.6 + light[i] * 0.4)).convertSRGBToLinear();
+  U.uLine.value.setRGB(...(ink ? main : light)).convertSRGBToLinear();
+  C.peri = ink ? deep : main;
+  C.hi = ink ? deep : light;
+  C.peach = ink ? [0.78, 0.4, 0.26] : [0.988, 0.706, 0.58];
+  S.ink = ink;
+  const k = ink ? 'light' : 'dark';
+  scene.environment = rooms[k] ??= studio(ink);
+  renderer.toneMappingExposure = ink ? 1 : 1.05;
+  key.intensity = ink ? 1.1 : 1.5;
 }
 
 /* ── parameters, tweens and a clock-based event queue ── */
@@ -586,7 +605,7 @@ function drawOverlays(dt) {
       }
     } else billCircle(f.pos, 0.04 + 0.26 * easeOut(p), f.col, a, 32);
   }
-  if (P.spark > 0.01) { stripPoint(P.draw * FOUR_PI, 0, tC); DL.dot(tC, C.peach, P.spark); DM.dot(tC, C.white, P.spark); }
+  if (P.spark > 0.01) { stripPoint(P.draw * TAU, 0, tC); DL.dot(tC, C.peach, P.spark); DM.dot(tC, C.white, P.spark); }
 }
 
 /* ── moods ── */
@@ -640,16 +659,17 @@ function step(dt) {
 
 function draw(dt) {
   const grow = mood === 'growing' ? P.grow : S.grown;
-  const restW = 0.012 + 0.09 * Math.max(0, grow - 0.35) / 0.65;
+  // Folded up it is a ring of wire; open, a ribbon.
   U.uExpand.value = clamp(P.e, 0, 1);
-  U.uW.value = restW + (0.39 - restW) * P.e;
-  U.uScale.value = (0.42 + 0.58 * P.e) * P.size;
+  U.uThick.value = (0.034 + 0.016 * clamp(P.e, 0, 1) + 0.01 * grow) * (1 + 0.7 * (1 - U.uThin.value));
+  U.uW.value = 0.02 + 0.4 * Math.max(0, P.e) * (1 + 0.15 * (1 - U.uThin.value));
+  U.uScale.value = (0.46 + 0.5 * P.e) * P.size;
   U.uReveal.value = P.r; U.uSearch.value = P.search; U.uLock.value = P.lock; U.uTime.value = clock;
-  U.uBreath.value = 0.9 + 0.1 * Math.sin(clock * (P.dim > 0.5 ? 0.6 : 1.3));
+  U.uBreath.value = (0.85 + 0.15 * Math.sin(clock * (P.dim > 0.5 ? 0.6 : 1.3))) * (1 + 1.2 * S.poke);
   U.uK.value = P.k; U.uKnot.value = P.knot; U.uGlitch.value = P.glitch; U.uGhost.value = P.ghost; U.uTopic.value = P.topic; U.uFray.value = P.fray;
-  U.uBraid.value = P.braid; U.uRipple.value = P.ripple; U.uHeat.value = P.heat; U.uGold.value = P.gold; U.uDim.value = P.dim; U.uGrow.value = mood === 'growing' ? P.grow : S.grown;
-  U.uDraw.value = P.draw; U.uAlpha.value = P.alpha * (1 + 0.7 * S.poke); U.uCut.value = P.cut; U.uCutU.value = S.cutU; U.uFlip.value = P.flip;
-  U.uFlipU.value = S.flipU; U.uFlipShow.value = P.flipShow; U.uFuture.value = P.future; U.uPhi.value = S.phi; U.uPulse.value = S.pulse; U.uFlow.value = S.flow;
+  U.uBraid.value = P.braid; U.uRipple.value = P.ripple; U.uGold.value = P.gold; U.uDim.value = P.dim; U.uGrow.value = grow;
+  U.uDraw.value = P.draw; U.uAlpha.value = P.alpha; U.uCut.value = P.cut; U.uCutU.value = S.cutU; U.uFlip.value = P.flip;
+  U.uFlipU.value = S.flipU; U.uFlipShow.value = P.flipShow; U.uFuture.value = P.future; U.uPhi.value = S.phi; U.uPulse.value = S.pulse;
 
   strip.rotation.set(BASE_TILT + P.invert * Math.PI, S.yaw, -0.12);
   const lean = 1 + 2 * P.lean;
@@ -673,7 +693,9 @@ function draw(dt) {
   ringMat.opacity = Math.min(1, lk) * 0.95;
   beadMat.opacity = Math.min(1, lk) * (0.85 + 0.15 * Math.sin(clock * 3));
   arcs.rotation.z = clock * 0.9;
-  composer.render();
+  under.material.uniforms.uO.value = S.ink ? 0.2 * clamp(P.alpha, 0, 1) * P.draw * (1 - 0.8 * P.ghost) : 0;
+  under.scale.setScalar(U.uScale.value * 3.2);
+  renderer.render(scene, camera);
 }
 
 /** No graphics card: the processor draws every pixel, and the rest of the app needs it too. */
@@ -686,6 +708,8 @@ const bySoftware = () => {
 return {
   resize,
   bySoftware,
+  /** Without the shadow it throws on itself: half the work. */
+  plain() { renderer.shadowMap.enabled = false; key.castShadow = false; },
   colours,
   setMood,
   /** Straight to how a mood settles, with no movement: for people who asked for less of it. */
@@ -703,6 +727,6 @@ return {
   marks(ds) { S.marks = ds.map((d, i) => ({ d, v: ((i * 0.618) % 1) * 1.3 - 0.65 })); },
   flash() { flashPlane(); sfx('lock'); },
   sound(on) { soundOn = on; if (on) { try { ac().resume(); } catch { /* no sound device */ } } },
-  dispose() { composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); bloom.dispose(); renderer.dispose(); renderer.forceContextLoss(); },
+  dispose() { geometry.dispose(); Object.values(rooms).forEach((t) => t.dispose()); renderer.dispose(); renderer.forceContextLoss(); },
 };
 }
