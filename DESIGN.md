@@ -332,3 +332,10 @@ went back (both are kept on branch `labs`, `labs/strip-face`).
 - **A soft body** (`app/dropBody.ts`): it gives and comes back, and never swings past.
 - **Moods are facts** (`app/dropMood.ts`). It never acts out something that isn't happening.
 - **Decoration only:** hidden from screen readers and Tab. With reduced motion it is still.
+
+## The artifact panel (2026-12-16)
+
+- **The header says what it is** (view, name, version, save, full screen, close). **The bar at the foot is what
+  you can do to it.** A new tool goes in the bar, and only for the kinds it works on.
+- **By hand or by asking, it is a version.** Tweaks and typed edits save the same way a reply's change does.
+- Tweaks touch styling only, never a page's scripts (`lib/artifactTweaks.ts`).

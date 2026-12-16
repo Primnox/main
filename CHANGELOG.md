@@ -2,6 +2,18 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Artifacts you can work on yourself (2026-12-16)
+
+- **A bar at the foot of every artifact** holds its tools and a box to ask for a change, so you can ask from
+  full screen or a phone without going back to the chat. It says when Primnox is working on it.
+- **Tweaks:** change a page's colours, corners, typeface and size and see it at once. The page keeps running
+  while you do. Saved as a new version, so it can be undone.
+- **Edit any artifact by hand,** not only documents: web pages, images, diagrams and code, with the result
+  beside the text as you type.
+- **See a page at phone or tablet size.**
+- **Pictures and diagrams** zoom and drag, with the wheel, a pinch or the keys. Pictures download as PNG.
+- **Documents** have an outline, a reading time and **Present**, which turns the headings into slides.
+
 ### The drop is alive (2026-12-16)
 
 - **Touch it:** it bulges towards the pointer, dents when pressed, stretches when pulled until a piece comes

@@ -56,7 +56,7 @@ export class App {
     page.on('console', (m) => m.type() === 'error' && this.errors.push(`console: ${m.text()}`));
   }
   get composer() {
-    return this.page.getByRole('textbox', { name: /message|ask/i }).last();
+    return this.page.getByRole('textbox', { name: 'Message', exact: true }).last();
   }
   async signIn() {
     const p = this.page;

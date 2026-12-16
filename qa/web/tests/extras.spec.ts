@@ -498,3 +498,57 @@ test('EX-026 the end of a chat stays in view as the message box grows', async ({
   await p.waitForTimeout(400);
   expect(await gap()).toBeLessThanOrEqual(1);
 });
+
+const TWEAK_PAGE = bot('<artifact title="Counter" kind="html">\n<!doctype html><html><head><title>Counter</title><style>:root{--a:#6b70c9}button{background:var(--a);border-radius:10px;border:0;padding:12px}</style></head><body><button id="b" onclick="this.textContent=++n">0</button><script>let n=0</script></body></html>\n</artifact>');
+
+test('EX-027 a page is tweaked while it runs, and the tweak is saved as a version', async ({ app }) => {
+  const p = app.page;
+  await app.ask(`tweak me ${TWEAK_PAGE}`);
+  const panel = p.getByRole('complementary', { name: /^Artifact panel/ });
+  await expect(panel).toBeVisible();
+  const b = panel.frameLocator('iframe').locator('#b');
+  await b.click();
+  await b.click();
+  await expect(b).toHaveText('2');
+  await panel.getByRole('button', { name: 'Tweaks', exact: true }).click();
+  await panel.getByLabel(/^Colour 1/).fill('#1f9d6b');
+  await panel.getByRole('tab', { name: 'Square' }).click();
+  await expect(b).toHaveCSS('background-color', 'rgb(31, 157, 107)');
+  await expect(b).toHaveCSS('border-radius', '0px');
+  // It never started again: what was done in the page is still there.
+  await expect(b).toHaveText('2');
+  await panel.getByRole('button', { name: 'Reset' }).click();
+  await expect(b).toHaveCSS('background-color', 'rgb(107, 112, 201)');
+  await panel.getByLabel(/^Colour 1/).fill('#1f9d6b');
+  await panel.getByRole('button', { name: 'Save as new version' }).click();
+  await expect(panel.getByRole('button', { name: /^Version 2 of 2/ })).toBeVisible();
+  await expect(b).toHaveCSS('background-color', 'rgb(31, 157, 107)');
+  await panel.getByRole('button', { name: 'Undo' }).click();
+  await expect(b).toHaveCSS('background-color', 'rgb(107, 112, 201)');
+});
+
+test('EX-028 a page at phone size, code edited by hand, and a diagram that zooms', async ({ app }) => {
+  const p = app.page;
+  await app.ask(`size me ${TWEAK_PAGE}`);
+  const panel = p.getByRole('complementary', { name: /^Artifact panel/ });
+  const frame = panel.frameLocator('iframe');
+  await panel.getByRole('button', { name: /^Size:/ }).click();
+  await p.getByRole('menuitemradio', { name: /Phone/ }).click();
+  await expect.poll(() => frame.locator('body').evaluate(() => innerWidth)).toBe(390);
+  await panel.getByRole('button', { name: 'Edit code' }).click();
+  const box = panel.getByRole('textbox', { name: 'Edit Counter' });
+  await box.fill((await box.inputValue()).replace('>0<', '>start<'));
+  await expect(frame.locator('#b')).toHaveText('start');
+  await box.press('Control+s');
+  await expect(panel.getByRole('button', { name: /^Version 2 of 2/ })).toBeVisible();
+
+  await app.ask(`draw ${bot('<artifact title="Flow" kind="mermaid">\ngraph TD; A[Start] --> B[End]\n</artifact>')}`);
+  await expect(panel.locator('svg .node').first()).toBeVisible({ timeout: 20_000 });
+  const stage = panel.getByRole('group', { name: /^Flow\. Drag to move/ });
+  const node = panel.locator('svg .node').first();
+  const before = (await node.boundingBox())!;
+  await panel.getByRole('button', { name: 'Zoom in' }).click();
+  await expect.poll(async () => (await node.boundingBox())!.width).toBeGreaterThan(before.width * 1.15);
+  await stage.press('0');
+  await expect(panel.getByRole('button', { name: /^Zoom 100%/ })).toBeVisible();
+});

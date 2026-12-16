@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const url = 'http://localhost:5480';
 export default defineConfig({
-  testDir: '.', testMatch: process.env.DROP ? 'drop.look.spec.ts' : process.env.MONKEY ? 'monkey.spec.ts' : process.env.PROF ? 'prof.spec.ts' : process.env.FILM ? /film\.spec\.ts/ : process.env.STATES ? 'states.spec.ts' : 'look.spec.ts',
+  testDir: '.', testMatch: process.env.ART ? 'art.look.spec.ts' : process.env.DROP ? 'drop.look.spec.ts' : process.env.MONKEY ? 'monkey.spec.ts' : process.env.PROF ? 'prof.spec.ts' : process.env.FILM ? /film\.spec\.ts/ : process.env.STATES ? 'states.spec.ts' : 'look.spec.ts',
   outputDir: './out/evidence',
   timeout: 240_000,
   expect: { timeout: 10_000 },

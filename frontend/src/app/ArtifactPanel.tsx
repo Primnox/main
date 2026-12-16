@@ -25,7 +25,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxDocument, PnxSlides, PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxCollapse, PnxComment, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxGlobe, PnxList, PnxPhone, PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxTextLines, PnxUndo, PnxWand, PnxWrench } from '@primnox/ui';
+import { PnxDocument, PnxSlides, PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxDesktop, PnxImage, PnxMinus, PnxAdd, PnxOptions, PnxCollapse, PnxComment, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxGlobe, PnxList, PnxPhone, PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxTextLines, PnxUndo, PnxWand, PnxWrench } from '@primnox/ui';
 import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
@@ -33,6 +33,15 @@ import { DiagramBlock } from './DiagramBlock';
 import { MarkdownMessage } from './MarkdownMessage';
 import { ACCENT, htmlFlavor, codeAsPage, docAsPage, downloadLabel, downloadName, kindIcon, kindLabel, printPage, saveArtifact, saveDocAsPage } from './artifactMeta';
 import { ResizeHandle, usePaneWidth } from './ResizeHandle';
+import { ArtifactDock } from './artifact/ArtifactDock';
+import { ArtifactStage, type StageHandle } from './artifact/ArtifactStage';
+import { ArtifactTweaks } from './artifact/ArtifactTweaks';
+import { Present } from './artifact/PresentDialog';
+import { useElementWidth } from './useWidth';
+import { applyTweaks, extraCss, needsReload, numberStyles, savedTweaks, styleTexts, withoutTweaks, type Tweaks } from '../lib/artifactTweaks';
+import { readingTime, slidesOf, wordCount } from '../lib/docSlides';
+import { svgToPng } from '../lib/svgImage';
+import { prefersReducedMotion } from '../lib/motionPrefs';
 
 const useStyles = makeStyles({
   root: {
@@ -136,6 +145,17 @@ const useStyles = makeStyles({
     flex: 1,
     ':focus-visible': { outline: `2px solid ${ACCENT}`, outlineOffset: '-2px' },
   },
+  /* A page at the size of a phone or a tablet: the screen it would be on, in the middle. */
+  device: { flex: 1, minHeight: 0, display: 'flex', justifyContent: 'center', overflow: 'hidden' },
+  deviceOn: { padding: '16px', backgroundColor: tokens.colorNeutralBackground3 },
+  screen: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' },
+  screenOn: { flex: 'none', borderRadius: '24px', overflow: 'hidden', border: `6px solid ${tokens.colorNeutralStroke1}`, boxShadow: tokens.shadow16, boxSizing: 'content-box' },
+  split2: { flex: 1, minHeight: 0, display: 'flex', flexWrap: 'wrap' },
+  livePane: { flex: '1 1 380px', minHeight: '260px', minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'auto', borderLeft: `1px solid ${tokens.colorNeutralStroke2}` },
+  codeEditor: { maxWidth: 'none', margin: 0, flex: '1 1 380px', width: 'auto', minWidth: 0, padding: tokens.spacingHorizontalM },
+  quiet: { color: tokens.colorNeutralForeground3, paddingInline: '6px', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
+  deepHeading: { paddingLeft: '16px' },
+  deeperHeading: { paddingLeft: '32px' },
   wrapPad: { padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}` },
   status: { padding: tokens.spacingHorizontalM },
   hint: { color: tokens.colorNeutralForeground3 },
@@ -175,6 +195,12 @@ const useStyles = makeStyles({
 });
 
 type View = 'preview' | 'source' | 'changes';
+type Device = 'full' | 'tablet' | 'phone';
+const DEVICES: Record<Device, { label: string; width: number | null }> = {
+  full: { label: 'Fill the panel', width: null },
+  tablet: { label: 'Tablet', width: 768 },
+  phone: { label: 'Phone', width: 390 },
+};
 
 const READING_LEVELS = ['Kindergarten', 'Middle school', 'High school', 'College', 'Graduate school'];
 const PORT_TARGETS = ['JavaScript', 'TypeScript', 'Python', 'Java', 'C++', 'C#', 'Go', 'Rust', 'PHP'];
@@ -220,6 +246,7 @@ export function ArtifactPanel({
   focusToken,
   siblings,
   onSwitch,
+  working = false,
 }: {
   id: string;
   liveVersion?: number;
@@ -235,6 +262,8 @@ export function ArtifactPanel({
   /** Every artifact in this chat, to switch between them from the header. */
   siblings?: { id: string; title: string; kind: string; language?: string | null }[];
   onSwitch?: (id: string) => void;
+  /** A reply is being written in the chat this belongs to. */
+  working?: boolean;
 }) {
   const styles = useStyles();
   const pane = usePaneWidth('chat.artifact', 520, 320, 960);
@@ -595,7 +624,335 @@ export function ArtifactPanel({
   const quick = (what: string) => loaded && ask(`In the artifact "${loaded.title}": ${what}`);
 
   const content = loaded?.content ?? '';
+  const isPage = loaded?.kind === 'html';
+
+  /* ── Editing by hand: the picture follows half a second behind the typing ── */
+  const panelWidth = useElementWidth(headerRef); // there from the first paint, as the body is not
+  const [shownDraft, setShownDraft] = useState('');
+  useEffect(() => {
+    if (draft === null) return undefined;
+    const t = window.setTimeout(() => setShownDraft(draft), 450);
+    return () => window.clearTimeout(t);
+  }, [draft]);
+  const startEdit = () => {
+    setTweaks(null);
+    setPointing(false);
+    setView('preview');
+    setShownDraft(content);
+    setDraft(content);
+  };
+  // A document is read as it is written; beside a narrow editor there is no room for both.
+  const sideBySide = rendered && (loaded?.kind !== 'markdown' || panelWidth >= 760);
+
+  /* ── Tweaks ── */
+  const [tweaks, setTweaks] = useState<{ now: Tweaks; before: Tweaks } | null>(null);
+  useEffect(() => setTweaks(null), [id, shown]);
+  const bare = useMemo(() => (isPage ? withoutTweaks(content) : ''), [isPage, content]);
+  const tweaked = useMemo(() => (tweaks ? applyTweaks(bare, tweaks.now) : null), [tweaks, bare]);
+  // Most changes are sent to the running page; only ones outside its style sheets restart it.
+  const [restarted, setRestarted] = useState<string | null>(null);
+  useEffect(() => {
+    if (!tweaks || tweaked === null) { setRestarted(null); return undefined; }
+    if (!needsReload(withoutTweaks(restarted ?? bare), withoutTweaks(tweaked))) return undefined;
+    const t = window.setTimeout(() => setRestarted(withoutTweaks(tweaked)), 250);
+    return () => window.clearTimeout(t);
+  }, [tweaks, tweaked, bare, restarted]);
+  const restyle = useMemo(
+    () => (tweaks && tweaked !== null ? { texts: styleTexts(withoutTweaks(tweaked)), extra: extraCss(tweaks.now) } : null),
+    [tweaks, tweaked],
+  );
+  const saveTweaks = async () => {
+    if (!loaded || tweaked === null) return;
+    setBusy(true);
+    try {
+      await api.saveArtifactContent(loaded.id, tweaked);
+      setTweaks(null);
+      setReload((n) => n + 1);
+      onChanged?.();
+    } catch (e) {
+      setError(errorText(e, 'Could not save these tweaks.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /* ── The size a page is shown at ── */
+  const [device, setDevice] = useState<Device>('full');
+  const wide = DEVICES[device].width;
+  const scale = wide && Number.isFinite(panelWidth) ? Math.min(1, (panelWidth - 44) / wide) : 1;
+
+  /* ── Pictures ── */
+  const stage = useRef<StageHandle>(null);
+  const [zoom, setZoom] = useState(1);
+  const savePng = async () => {
+    if (!loaded) return;
+    try {
+      onDownload(await svgToPng(content, 'transparent'), downloadName(loaded.title, 'svg').replace(/svg$/, 'png'));
+    } catch {
+      setError('Could not turn this into a PNG. Download it as SVG instead.');
+    }
+  };
+
+  /* ── Documents ── */
+  const isDoc = loaded?.kind === 'markdown';
+  const words = useMemo(() => (isDoc ? wordCount(content) : 0), [isDoc, content]);
+  const slideCount = useMemo(() => (isDoc ? slidesOf(content).length : 0), [isDoc, content]);
+  const [presenting, setPresenting] = useState(false);
+  useEffect(() => setPresenting(false), [id]);
+  const [headings, setHeadings] = useState<{ text: string; level: number; el: HTMLElement }[]>([]);
+  const readHeadings = () =>
+    setHeadings([...(docRef.current?.querySelectorAll<HTMLElement>('h1, h2, h3') ?? [])].map((el) => ({ el, text: el.textContent?.trim() ?? '', level: Number(el.tagName[1]) })).filter((h) => h.text));
   const versionLabel = `v${shown}`;
+
+  /* Ready-made asks, beside the words box. */
+  const quickMenu = onAsk && loaded ? (
+    <Menu positioning="above-start">
+      <MenuTrigger disableButtonEnhancement>
+        <Tooltip content="Quick edits" relationship="label">
+          <Button appearance="subtle" size="small" icon={<PnxWand />} aria-label="Quick edits" />
+        </Tooltip>
+      </MenuTrigger>
+      <MenuPopover>
+        <MenuList>
+          {loaded.kind === 'markdown' ? (
+            <>
+              <MenuItem icon={<PnxTextLines />} onClick={() => quick('Make it shorter. Keep every point that matters.')}>
+                Make it shorter
+              </MenuItem>
+              <MenuItem icon={<PnxTextLines />} onClick={() => quick('Make it longer, with more detail where it helps.')}>
+                Make it longer
+              </MenuItem>
+              <Menu>
+                <MenuTrigger disableButtonEnhancement>
+                  <MenuItem icon={<PnxPhone />}>Reading level</MenuItem>
+                </MenuTrigger>
+                <MenuPopover>
+                  <MenuList>
+                    {READING_LEVELS.map((l) => (
+                      <MenuItem key={l} onClick={() => quick(`Rewrite it for a ${l.toLowerCase()} reading level.`)}>
+                        {l}
+                      </MenuItem>
+                    ))}
+                  </MenuList>
+                </MenuPopover>
+              </Menu>
+              <MenuItem icon={<PnxTextLines />} onClick={() => quick('Give it a final polish: grammar, clarity and flow. Keep its meaning and voice.')}>
+                Final polish
+              </MenuItem>
+              <MenuItem icon={<PnxEmoji />} onClick={() => quick('Add fitting emojis, sparingly.')}>
+                Add emojis
+              </MenuItem>
+            </>
+          ) : (
+            <>
+              <MenuItem icon={<PnxList />} onClick={() => quick('Review the code: point out bugs, risks and improvements, then apply the ones that are clearly right.')}>
+                Review code
+              </MenuItem>
+              <MenuItem icon={<PnxBug />} onClick={() => quick('Find and fix the bugs.')}>
+                Fix bugs
+              </MenuItem>
+              <MenuItem icon={<PnxComment />} onClick={() => quick('Add short comments where the code is not obvious.')}>
+                Add comments
+              </MenuItem>
+              <MenuItem icon={<PnxCode />} onClick={() => quick('Add logging that would help debug it.')}>
+                Add logs
+              </MenuItem>
+              {loaded.kind === 'code' && (
+                <Menu>
+                  <MenuTrigger disableButtonEnhancement>
+                    <MenuItem icon={<PnxArrowSwap />}>Port to</MenuItem>
+                  </MenuTrigger>
+                  <MenuPopover>
+                    <MenuList>
+                      {PORT_TARGETS.filter((l) => l.toLowerCase() !== (loaded.language ?? '').toLowerCase()).map((l) => (
+                        <MenuItem key={l} onClick={() => quick(`Port it to ${l}, as a new artifact.`)}>
+                          {l}
+                        </MenuItem>
+                      ))}
+                    </MenuList>
+                  </MenuPopover>
+                </Menu>
+              )}
+            </>
+          )}
+        </MenuList>
+      </MenuPopover>
+    </Menu>
+  ) : null;
+
+  /* What it looks like, for whichever text: what is saved, or what is being typed. */
+  const picture = (text: string) => {
+    if (!loaded) return null;
+    if (loaded.kind === 'html') {
+      return (
+        <div className={mergeClasses(styles.device, wide ? styles.deviceOn : undefined)}>
+          <div
+            className={mergeClasses(styles.screen, wide ? styles.screenOn : undefined)}
+            style={wide ? { width: wide, height: `calc((100% - 12px) / ${scale})`, transform: `scale(${scale})`, transformOrigin: 'top center', marginInline: `${(wide * scale - wide) / 2}px` } : undefined}
+          >
+            {storage ? (
+              <ArtifactFrame
+                key={restarts}
+                picking={pointing}
+                onPick={onAsk ? (el) => { setPointing(false); setTarget(el); setTargetAsk(''); } : undefined}
+                onPickCancel={() => setPointing(false)}
+                html={numberStyles(tweaks && restarted !== null ? restarted : tweaks ? bare : text)}
+                restyle={restyle}
+                title={loaded.title}
+                onRuntimeError={onRuntimeError}
+                onSave={onSave}
+                onDownload={onDownload}
+                storage={storage}
+                onEscape={() => headerRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"], button')?.focus()}
+              />
+            ) : null}
+          </div>
+        </div>
+      );
+    }
+    if (loaded.kind === 'svg') {
+      return (
+        <ArtifactStage ref={stage} white label={loaded.title} onZoom={setZoom}>
+          <img src={svgDataUrl(text)} alt={loaded.title} className={styles.image} draggable={false} />
+        </ArtifactStage>
+      );
+    }
+    if (loaded.kind === 'markdown') {
+      return (
+        <div className={styles.doc} ref={docRef}>
+          <MarkdownMessage text={text} />
+        </div>
+      );
+    }
+    return (
+      <ArtifactStage ref={stage} label={loaded.title} onZoom={setZoom}>
+        <div className={styles.wrapPad}>
+          <DiagramBlock source={text} />
+        </div>
+      </ArtifactStage>
+    );
+  };
+
+  const editorPane = draft !== null && loaded ? (
+    <div className={mergeClasses(styles.editor, (sideBySide || loaded.kind !== 'markdown') && styles.codeEditor)}>
+      <Textarea
+        className={styles.editorBox}
+        aria-label={`Edit ${loaded.title}`}
+        value={draft}
+        autoFocus
+        resize="none"
+        spellCheck={loaded.kind === 'markdown'}
+        // Adding to a document is the common edit; code is read from its top.
+        onFocus={(e) => { const t = e.currentTarget; t.selectionStart = t.selectionEnd = loaded.kind === 'markdown' ? t.value.length : 0; }}
+        onChange={(_, d) => setDraft(d.value)}
+        onKeyDown={(e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void saveDraft(); }
+          if (e.key === 'Escape' && draft === loaded.content) { e.preventDefault(); e.stopPropagation(); setDraft(null); }
+          // In code Tab indents. Escape, then Tab, still leaves the box.
+          if (e.key === 'Tab' && !e.shiftKey && loaded.kind !== 'markdown' && !e.ctrlKey && !e.altKey) {
+            e.preventDefault();
+            const t = e.currentTarget;
+            const at = t.selectionStart;
+            setDraft(`${draft.slice(0, at)}  ${draft.slice(t.selectionEnd)}`);
+            requestAnimationFrame(() => { t.selectionStart = t.selectionEnd = at + 2; });
+          }
+        }}
+      />
+      <div className={styles.editorBar}>
+        <Button appearance="primary" size="small" disabled={savingDraft || draft === loaded.content} onClick={() => void saveDraft()}>
+          {savingDraft ? 'Saving…' : 'Save as new version'}
+        </Button>
+        <Button appearance="subtle" size="small" disabled={savingDraft} onClick={() => setDraft(null)}>
+          {draft === loaded.content ? 'Close' : 'Discard changes'}
+        </Button>
+        <Caption1 className={styles.muted}>{loaded.kind === 'markdown' ? 'Markdown. ' : ''}Ctrl+S saves.</Caption1>
+      </div>
+    </div>
+  ) : null;
+
+  const looking = showing === 'preview' && draft === null;
+  const tools = loaded && (
+    <>
+      {atLatest && draft === null && (
+        <Tooltip content={loaded.kind === 'markdown' ? 'Edit the text yourself' : 'Edit the code yourself'} relationship="label">
+          <Button appearance="subtle" size="small" icon={<PnxEdit />} aria-label={loaded.kind === 'markdown' ? 'Edit text' : 'Edit code'} onClick={startEdit} />
+        </Tooltip>
+      )}
+      {isPage && looking && atLatest && (
+        <Tooltip content="Tweaks: colours, corners, typeface and size" relationship="label">
+          <ToggleButton
+            appearance="subtle"
+            size="small"
+            icon={<PnxOptions />}
+            checked={!!tweaks}
+            aria-label="Tweaks"
+            onClick={() => {
+              setPointing(false);
+              setTarget(null);
+              setTweaks((t) => { const was = savedTweaks(content); return t ? null : { now: was, before: was }; });
+            }}
+          />
+        </Tooltip>
+      )}
+      {onAsk && isPage && looking && (
+        <Tooltip content={pointing ? 'Click something in the page (Esc to stop)' : 'Point at part of the page and ask for a change'} relationship="label">
+          <ToggleButton appearance="subtle" size="small" icon={<PnxCursor />} checked={pointing} onClick={() => { setTarget(null); setPointing((p) => !p); }} aria-label="Point and ask" />
+        </Tooltip>
+      )}
+      {isPage && looking && (
+        <Menu positioning="above-start" checkedValues={{ device: [device] }} onCheckedValueChange={(_, d) => setDevice(d.checkedItems[0] as Device)}>
+          <MenuTrigger disableButtonEnhancement>
+            <Tooltip content="See it at another size" relationship="label">
+              <Button appearance="subtle" size="small" icon={device === 'phone' ? <PnxPhone /> : <PnxDesktop />} aria-label={`Size: ${DEVICES[device].label}`} />
+            </Tooltip>
+          </MenuTrigger>
+          <MenuPopover>
+            <MenuList>
+              {(Object.keys(DEVICES) as Device[]).map((k) => (
+                <MenuItemRadio key={k} name="device" value={k} secondaryContent={DEVICES[k].width ? `${DEVICES[k].width} px` : undefined}>{DEVICES[k].label}</MenuItemRadio>
+              ))}
+            </MenuList>
+          </MenuPopover>
+        </Menu>
+      )}
+      {isPage && showing === 'preview' && draft === null && (
+        <Tooltip content="Refresh the page" relationship="label">
+          <Button appearance="subtle" size="small" icon={<PnxRefresh />} onClick={() => setRestarts((n) => n + 1)} aria-label="Refresh the page" />
+        </Tooltip>
+      )}
+      {(loaded.kind === 'svg' || loaded.kind === 'mermaid') && looking && (
+        <>
+          <Tooltip content="Zoom out" relationship="label"><Button appearance="subtle" size="small" icon={<PnxMinus />} onClick={() => stage.current?.zoomBy(0.8)} /></Tooltip>
+          <Tooltip content="Fit to the panel" relationship="label"><Button appearance="subtle" size="small" aria-label={`Zoom ${Math.round(zoom * 100)}%. Fit to the panel`} onClick={() => stage.current?.fit()}>{Math.round(zoom * 100)}%</Button></Tooltip>
+          <Tooltip content="Zoom in" relationship="label"><Button appearance="subtle" size="small" icon={<PnxAdd />} onClick={() => stage.current?.zoomBy(1.25)} /></Tooltip>
+        </>
+      )}
+      {isDoc && looking && (
+        <>
+          <Menu positioning="above-start" onOpenChange={(_, d) => d.open && readHeadings()}>
+            <MenuTrigger disableButtonEnhancement>
+              <Tooltip content="Outline" relationship="label"><Button appearance="subtle" size="small" icon={<PnxList />} aria-label="Outline" /></Tooltip>
+            </MenuTrigger>
+            <MenuPopover>
+              <MenuList style={{ maxHeight: '50vh', overflowY: 'auto' }}>
+                {headings.length === 0 && <MenuItem disabled>No headings in this document</MenuItem>}
+                {headings.map((h, i) => (
+                  <MenuItem key={i} onClick={() => h.el.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}>
+                    <span className={h.level === 2 ? styles.deepHeading : h.level === 3 ? styles.deeperHeading : undefined}>{h.text}</span>
+                  </MenuItem>
+                ))}
+              </MenuList>
+            </MenuPopover>
+          </Menu>
+          <Tooltip content={`Present as ${slideCount === 1 ? '1 slide' : `${slideCount} slides`}`} relationship="label">
+            <Button appearance="subtle" size="small" icon={<PnxSlides />} aria-label="Present" disabled={!slideCount} onClick={() => setPresenting(true)} />
+          </Tooltip>
+          <Caption1 className={styles.quiet} title={`${words.toLocaleString()} words`}>{readingTime(words)}</Caption1>
+        </>
+      )}
+      {loaded.kind === 'code' && draft === null && <Caption1 className={styles.quiet}>{content.split('\n').length.toLocaleString()} lines</Caption1>}
+    </>
+  );
 
   return (
     <aside
@@ -699,80 +1056,6 @@ export function ArtifactPanel({
         </span>
         {loaded && (
           <span className={styles.actions}>
-            {onAsk && (
-              <Menu positioning="below-end">
-                <MenuTrigger disableButtonEnhancement>
-                  <Tooltip content="Quick edits" relationship="label">
-                    <Button className={styles.roomy} appearance="subtle" size="small" icon={<PnxWand />} aria-label="Quick edits" />
-                  </Tooltip>
-                </MenuTrigger>
-                <MenuPopover>
-                  <MenuList>
-                    {loaded.kind === 'markdown' ? (
-                      <>
-                        <MenuItem icon={<PnxTextLines />} onClick={() => quick('Make it shorter. Keep every point that matters.')}>
-                          Make it shorter
-                        </MenuItem>
-                        <MenuItem icon={<PnxTextLines />} onClick={() => quick('Make it longer, with more detail where it helps.')}>
-                          Make it longer
-                        </MenuItem>
-                        <Menu>
-                          <MenuTrigger disableButtonEnhancement>
-                            <MenuItem icon={<PnxPhone />}>Reading level</MenuItem>
-                          </MenuTrigger>
-                          <MenuPopover>
-                            <MenuList>
-                              {READING_LEVELS.map((l) => (
-                                <MenuItem key={l} onClick={() => quick(`Rewrite it for a ${l.toLowerCase()} reading level.`)}>
-                                  {l}
-                                </MenuItem>
-                              ))}
-                            </MenuList>
-                          </MenuPopover>
-                        </Menu>
-                        <MenuItem icon={<PnxTextLines />} onClick={() => quick('Give it a final polish: grammar, clarity and flow. Keep its meaning and voice.')}>
-                          Final polish
-                        </MenuItem>
-                        <MenuItem icon={<PnxEmoji />} onClick={() => quick('Add fitting emojis, sparingly.')}>
-                          Add emojis
-                        </MenuItem>
-                      </>
-                    ) : (
-                      <>
-                        <MenuItem icon={<PnxList />} onClick={() => quick('Review the code: point out bugs, risks and improvements, then apply the ones that are clearly right.')}>
-                          Review code
-                        </MenuItem>
-                        <MenuItem icon={<PnxBug />} onClick={() => quick('Find and fix the bugs.')}>
-                          Fix bugs
-                        </MenuItem>
-                        <MenuItem icon={<PnxComment />} onClick={() => quick('Add short comments where the code is not obvious.')}>
-                          Add comments
-                        </MenuItem>
-                        <MenuItem icon={<PnxCode />} onClick={() => quick('Add logging that would help debug it.')}>
-                          Add logs
-                        </MenuItem>
-                        {loaded.kind === 'code' && (
-                          <Menu>
-                            <MenuTrigger disableButtonEnhancement>
-                              <MenuItem icon={<PnxArrowSwap />}>Port to</MenuItem>
-                            </MenuTrigger>
-                            <MenuPopover>
-                              <MenuList>
-                                {PORT_TARGETS.filter((l) => l.toLowerCase() !== (loaded.language ?? '').toLowerCase()).map((l) => (
-                                  <MenuItem key={l} onClick={() => quick(`Port it to ${l}, as a new artifact.`)}>
-                                    {l}
-                                  </MenuItem>
-                                ))}
-                              </MenuList>
-                            </MenuPopover>
-                          </Menu>
-                        )}
-                      </>
-                    )}
-                  </MenuList>
-                </MenuPopover>
-              </Menu>
-            )}
             {siblings && siblings.length > 1 && onSwitch && (
               <Menu positioning="below-end" checkedValues={{ artifact: [id] }} onCheckedValueChange={(_, d) => d.checkedItems[0] !== id && onSwitch(d.checkedItems[0])}>
                 <MenuTrigger disableButtonEnhancement>
@@ -798,11 +1081,6 @@ export function ArtifactPanel({
               </Menu>
             )}
             <span className={styles.split}>
-              {loaded.kind === 'markdown' && shown === latest && draft === null && (
-                <Tooltip content="Edit the text yourself" relationship="label">
-                  <Button appearance="subtle" size="small" icon={<PnxEdit />} aria-label="Edit text" onClick={() => { setView('preview'); setDraft(loaded.content); }} />
-                </Tooltip>
-              )}
               <Tooltip content={copied ? 'Copied' : 'Copy'} relationship="label">
                 <Button
                   appearance="subtle"
@@ -831,6 +1109,11 @@ export function ArtifactPanel({
                     >
                       {downloadLabel(loaded.kind, loaded.language)}
                     </MenuItem>
+                    {loaded.kind === 'svg' && (
+                      <MenuItem icon={<PnxImage />} secondaryContent=".png" onClick={() => void savePng()}>
+                        Download as PNG
+                      </MenuItem>
+                    )}
                     {loaded.kind === 'markdown' && (
                       <MenuItem
                         icon={<PnxGlobe />}
@@ -876,30 +1159,6 @@ export function ArtifactPanel({
               </Menu>
             </span>
           </span>
-        )}
-        {onAsk && loaded?.kind === 'html' && view === 'preview' && (
-          <Tooltip content={pointing ? 'Click something in the page (Esc to stop)' : 'Point at part of the page and ask for a change'} relationship="label">
-            <ToggleButton
-              appearance="subtle"
-              size="small"
-              className={styles.roomy}
-              icon={<PnxCursor />}
-              checked={pointing}
-              onClick={() => { setTarget(null); setPointing((p) => !p); }}
-              aria-label="Point and ask"
-            />
-          </Tooltip>
-        )}
-        {loaded?.kind === 'html' && view === 'preview' && (
-          <Tooltip content="Refresh the page" relationship="label">
-            <Button
-              appearance="subtle"
-              size="small"
-              icon={<PnxRefresh />}
-              onClick={() => setRestarts((n) => n + 1)}
-              aria-label="Refresh the page"
-            />
-          </Tooltip>
         )}
         <Tooltip content={full ? 'Exit full screen (Esc)' : 'Full screen'} relationship="label">
           <Button
@@ -1008,7 +1267,12 @@ export function ArtifactPanel({
           onScroll={() => !editing && sel && setSel(null)}
         >
           <div className={`pnx-reply-in ${styles.inner}`}>
-            {showing === 'changes' ? (
+            {draft !== null ? (
+              <div className={styles.split2}>
+                {editorPane}
+                {sideBySide && <div className={styles.livePane} aria-label="How it looks" role="group">{picture(shownDraft)}</div>}
+              </div>
+            ) : showing === 'changes' ? (
               !diff ? (
                 <div className={styles.status}>
                   <CardLinesSkeleton label="Comparing versions…" lines={4} />
@@ -1048,46 +1312,8 @@ export function ArtifactPanel({
                   {content}
                 </pre>
               )
-            ) : loaded.kind === 'html' ? (
-              storage ? (<ArtifactFrame key={restarts} picking={pointing} onPick={onAsk ? (el) => { setPointing(false); setTarget(el); setTargetAsk(''); } : undefined} onPickCancel={() => setPointing(false)} html={content} title={loaded.title} onRuntimeError={onRuntimeError} onSave={onSave} onDownload={onDownload} storage={storage} onEscape={() => headerRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"], button')?.focus()} />) : <div />
-            ) : loaded.kind === 'svg' ? (
-              <div className={styles.imageWrap}>
-                <img src={svgDataUrl(content)} alt={loaded.title} className={styles.image} />
-              </div>
-            ) : loaded.kind === 'markdown' && draft !== null ? (
-              <div className={styles.editor}>
-                <Textarea
-                  className={styles.editorBox}
-                  aria-label={`Edit ${loaded.title}`}
-                  value={draft}
-                  autoFocus
-                  resize="none"
-                  // Start at the end: adding to a document is the common edit.
-                  onFocus={(e) => { const t = e.currentTarget; t.selectionStart = t.selectionEnd = t.value.length; }}
-                  onChange={(_, d) => setDraft(d.value)}
-                  onKeyDown={(e) => {
-                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void saveDraft(); }
-                    if (e.key === 'Escape' && draft === loaded.content) { e.preventDefault(); e.stopPropagation(); setDraft(null); }
-                  }}
-                />
-                <div className={styles.editorBar}>
-                  <Button appearance="primary" size="small" disabled={savingDraft || draft === loaded.content} onClick={() => void saveDraft()}>
-                    {savingDraft ? 'Saving…' : 'Save as new version'}
-                  </Button>
-                  <Button appearance="subtle" size="small" disabled={savingDraft} onClick={() => setDraft(null)}>
-                    {draft === loaded.content ? 'Close' : 'Discard changes'}
-                  </Button>
-                  <Caption1 className={styles.muted}>Markdown. Ctrl+S saves.</Caption1>
-                </div>
-              </div>
-            ) : loaded.kind === 'markdown' ? (
-              <div className={styles.doc} ref={docRef}>
-                <MarkdownMessage text={content} />
-              </div>
             ) : (
-              <div className={styles.wrapPad}>
-                <DiagramBlock source={content} />
-              </div>
+              picture(content)
             )}
           </div>
 
@@ -1169,6 +1395,21 @@ export function ArtifactPanel({
           )}
         </div>
       )}
+
+      {loaded && tweaks && looking && (
+        <ArtifactTweaks
+          html={bare}
+          value={tweaks.now}
+          before={tweaks.before}
+          busy={busy}
+          onChange={(now) => setTweaks((t) => t && { ...t, now })}
+          onSave={() => void saveTweaks()}
+          onClose={() => setTweaks(null)}
+        />
+      )}
+      {/* Not while editing by hand: a change from the chat would land under the typing. */}
+      {loaded && draft === null && <ArtifactDock title={loaded.title} tools={tools} lead={quickMenu} working={working} onAsk={onAsk ? ask : undefined} />}
+      {presenting && loaded && <Present title={loaded.title} markdown={content} onClose={() => setPresenting(false)} />}
     </aside>
   );
 }

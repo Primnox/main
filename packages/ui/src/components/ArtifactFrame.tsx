@@ -160,6 +160,20 @@ export function withPicker(doc: string): string {
   return at < 0 ? doc : doc.slice(0, at + META.length) + PICKER + doc.slice(at + META.length);
 }
 
+/* Tweaks: the app sends new text for the page's own numbered <style> blocks, and the page
+ * changes without starting again. Only its own parent is heard, and only text goes into
+ * styles that are there already (plus one of ours), under the same policy as the rest. */
+const RESTYLE = `<script>addEventListener('message',function(e){if(e.source!==parent)return;var d=e.data&&e.data.pnxStyle;if(!d||!Array.isArray(d.texts))return;
+d.texts.forEach(function(t,i){var s=document.querySelector('style[data-pnx-s="'+i+'"]');if(s&&typeof t==='string'&&s.textContent!==t)s.textContent=t});
+var x=document.getElementById('pnx-live');if(!x){x=document.createElement('style');x.id='pnx-live';(document.head||document.documentElement).appendChild(x)}
+x.textContent=String(d.extra||'')});</script>`;
+
+/** The restyler straight after the policy. */
+export function withRestyle(doc: string): string {
+  const at = doc.indexOf(META);
+  return at < 0 ? doc : doc.slice(0, at + META.length) + RESTYLE + doc.slice(at + META.length);
+}
+
 /** An element the person pointed at in a page. */
 export interface PickedElement {
   tag: string;
@@ -183,6 +197,7 @@ export function ArtifactFrame({
   onDownload,
   storage,
   onEscape,
+  restyle,
   picking = false,
   onPick,
   onPickCancel,
@@ -203,6 +218,9 @@ export function ArtifactFrame({
    *  (re)built, `onChange` gets every new state. Without it, storage lasts as
    *  long as the page. */
   storage?: { initial: () => Record<string, string>; onChange: (data: Record<string, string>) => void };
+  /** New text for the page's `<style data-pnx-s>` blocks, and rules of our own after them.
+   *  Applied while it runs; `null` when there is nothing to say, undefined for never. */
+  restyle?: { texts: string[]; extra: string } | null;
   /** Escape pressed in the page and not used by it: give focus back. */
   onEscape?: () => void;
   /** Point-and-ask: while true, a click in the page picks an element. */
@@ -218,10 +236,11 @@ export function ArtifactFrame({
     let d = withArtifactCsp(html, libs, storage ? storage.initial() : null);
     if (onRuntimeError) d = withErrorProbe(d);
     if (onPick) d = withPicker(d);
+    if (restyle !== undefined) d = withRestyle(d);
     return d;
     // `storage` is read, not watched: the page's own writes must not rebuild it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [html, libs, !!onRuntimeError, !!onPick, !!storage]);
+  }, [html, libs, !!onRuntimeError, !!onPick, !!storage, restyle !== undefined]);
   const frame = useRef<HTMLIFrameElement>(null);
   const report = useRef(onRuntimeError);
   report.current = onRuntimeError;
@@ -241,6 +260,8 @@ export function ArtifactFrame({
   const pickingRef = useRef(picking);
   pickingRef.current = picking;
   const tell = (on: boolean) => frame.current?.contentWindow?.postMessage({ pnxPick: on }, '*');
+  const dress = () => { if (restyle) frame.current?.contentWindow?.postMessage({ pnxStyle: restyle }, '*'); };
+  useEffect(dress, [restyle, doc]);
   // The page only listens once it has loaded, and again after each refresh.
   useEffect(() => { tell(picking); }, [picking, doc]);
   useEffect(() => {
@@ -290,7 +311,7 @@ export function ArtifactFrame({
       srcDoc={doc}
       sandbox={ARTIFACT_SANDBOX}
       referrerPolicy="no-referrer"
-      onLoad={() => tell(picking)}
+      onLoad={() => { tell(picking); dress(); }}
       className={className}
       // A white page, as in a browser: a page that sets no background must
       // not inherit the app's dark theme and turn its own black text invisible.

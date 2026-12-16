@@ -2456,6 +2456,7 @@ export function ChatView({
             siblings={chatArtifacts}
             onSwitch={setArtifactId}
             onAsk={state.connected ? askFromArtifact : undefined}
+            working={!!runningTurn}
             resizable={!contextOverlay}
           />
         </div>
