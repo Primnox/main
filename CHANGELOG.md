@@ -2,6 +2,16 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Primnox's own screens, by the same rules (2026-12-17)
+
+- **Menus grow out of their button** instead of their own middle, and tooltips do too. The next tooltip along a row is
+  there at once.
+- **Quicker where you wait:** lists arrive in half a second (it took nearly one), dialogs close in about half the time.
+- **Shortcuts don't wait for motion.** Ctrl+K and moving between screens by key go straight there.
+- **Rows, cards and tiles press in** under the pointer, not only buttons.
+- **Settings are one list** with lines between, not a box round every switch. Large headings sit tighter.
+- Tabs that run off the side of Library fade where there are more. Code says the day for anything over a week old.
+
 ### Pages that feel better, and Apple's style when asked (2026-12-17)
 
 - **ui-feel**, a new skill that comes with every page and app: what should move, how fast, buttons that answer a press,

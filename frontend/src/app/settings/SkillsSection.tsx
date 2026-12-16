@@ -7,7 +7,6 @@ import {
   Body1,
   Button,
   Caption1,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -19,6 +18,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from '../Dialog';
 import { GooSpinner } from '@primnox/ui';
 import { api, type DownloadedSkill, type FoundSkill } from '../../lib/crs';
 import { useSettingsStyles } from './shared';

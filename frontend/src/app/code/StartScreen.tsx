@@ -22,6 +22,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { ago } from '../../lib/ago';
 import { PnxBranch16, PnxChevronDown12, PnxFolder16, PnxFolderAdd16, PnxFolderOpen16, PnxHistory20, PnxTaskList16 } from '@primnox/ui';
 import { api, type CodeMode, type CodeProject } from '../../lib/crs';
 import { codeError } from './errors';
@@ -39,16 +40,6 @@ import { homeMood } from '../dropMood';
  * /review, /init), not a row of chips under it. */
 
 const baseName = (folder: string) => folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || folder;
-
-function ago(ms: number | null | undefined): string {
-  if (!ms) return '';
-  const s = Math.max(0, (Date.now() - ms) / 1000);
-  if (s < 60) return 'just now';
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return `${Math.floor(s / 86400)}d ago`;
-}
-
 
 const useStyles = makeStyles({
   head: {

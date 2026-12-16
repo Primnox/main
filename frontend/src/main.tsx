@@ -13,6 +13,7 @@ import { applyTextSize, readTextSize } from './app/textSize'
 import { applyEasyReading, readEasyReading } from './app/easyReading'
 import { applyDisplayPrefs } from './app/displayPrefs'
 import './app/artifactLibSource'
+import { watchInput } from './lib/inputKind'
 import { installRipple } from './app/ripple'
 
 applyDensity(readDensity())
@@ -27,6 +28,7 @@ const loadApp = import('./app/App').then((m) => ({ default: m.App }))
 const App = React.lazy(() => loadApp)
 
 function render(node: React.ReactNode = app) {
+  watchInput();
   ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <React.StrictMode>
       {/* Motion's animations (TurnBlock, RecoveryBlock) honour reduced motion

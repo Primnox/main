@@ -167,18 +167,21 @@ Every animation in the app is catalogued in [docs/ANIMATIONS.md](docs/ANIMATIONS
 
 | Curve | Value | Use |
 |---|---|---|
-| `--pnx-ease-out` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | Plain settle, used for anything large |
-| `--pnx-ease-spring` | `cubic-bezier(0.3, 1.5, 0.5, 1)` | Overshoots, reads as fluid |
-| `--pnx-ease-pop` | `cubic-bezier(0.3, 1.6, 0.5, 1)` | A stronger overshoot |
-| `--pnx-ease-bubble` | `cubic-bezier(0.2, 0.9, 0.3, 1.2)` | Soft bubble |
-| `--pnx-ease-inout` | `cubic-bezier(0.65, 0, 0.35, 1)` | Symmetric moves |
+| `--pnx-ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Everything that arrives, leaves or answers a press |
+| `--pnx-ease-inout` | `cubic-bezier(0.77, 0, 0.175, 1)` | Something already on screen moving elsewhere |
+| `--pnx-ease-travel` | `cubic-bezier(0.32, 0.72, 0, 1)` | A long way across the screen: the message box, from home to the foot of the chat |
 
-The curves are borrowed from the Paydrop project.
+(`-spring`, `-pop` and `-bubble` are older names for the first. Nothing overshoots.)
 
-- **Screens** blur up into place in 380 ms (`.pnx-page`), with no overshoot,
-  because the whole window is moving.
-- **Lists** rise one after another (`.pnx-stagger`, 520 ms each). Only on first
-  appearance. The delay stops growing after the twelfth row.
+- **What is done often stays under 300 ms**, and leaving is quicker than arriving.
+- **Menus, popovers and tooltips grow out of the button that opened them**; dialogs grow from
+  their centre (`app/Dialog.tsx`, which every dialog uses in place of Fluent's). Nothing starts
+  from a point: 96% for a surface, 80% for a tick.
+- **A shortcut is not kept waiting.** Reached by Ctrl, Alt or Cmd with a key, a screen or a menu
+  is just there (`lib/inputKind.ts`). So is the next tooltip along a row.
+- **Everything pressed gives:** 97% for a button, 98.5% for a row, card or tile.
+- **Lists** rise one after another (`.pnx-stagger`), first appearance only, all there in about
+  half a second.
 - **Reduced motion** (`prefers-reduced-motion`) stops the aurora, the Primnox
   drop and the sheen, removes the transitions on the selection blob, send button
   and composer, and loaders hold a calm resting frame.

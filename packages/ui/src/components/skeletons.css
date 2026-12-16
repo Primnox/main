@@ -27,7 +27,7 @@
   background-size: 300% 100%;
   background-attachment: fixed;
   animation:
-    pnx-sk-rise 520ms var(--pnx-ease-out, cubic-bezier(0.2, 0.8, 0.2, 1)) both,
+    pnx-sk-rise 520ms var(--pnx-ease-out, cubic-bezier(0.23, 1, 0.32, 1)) both,
     pnx-sk-sheen 2.2s ease-in-out 400ms infinite;
 }
 @keyframes pnx-sk-sheen {

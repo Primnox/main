@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import {
   Button,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -16,6 +15,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from '../Dialog';
 import { GooSpinner, PnxSync16, UpdateDropIcon, WaveBar } from '@primnox/ui';
 import { useUpdates, type Updates } from './UpdateContext';
 

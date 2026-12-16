@@ -28,7 +28,7 @@ const useStyles = makeStyles({
     font: 'inherit',
     transitionProperty: 'border-color, background-color, transform, box-shadow',
     transitionDuration: '180ms',
-    transitionTimingFunction: 'cubic-bezier(.2,.8,.2,1)',
+    transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
     ':hover': {
       backgroundColor: tokens.colorNeutralBackground1Hover,
       ...shorthands.borderColor(`color-mix(in srgb, ${ACCENT} 45%, ${tokens.colorNeutralStroke1})`),

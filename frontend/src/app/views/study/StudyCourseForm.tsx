@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   Button,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -14,6 +13,7 @@ import {
   Select,
   makeStyles,
 } from '@fluentui/react-components';
+import { Dialog } from '../../Dialog';
 import type { CourseInput, StudyCourse } from '../../../lib/crs';
 import { errorText } from '../../../lib/crs';
 

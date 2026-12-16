@@ -1374,7 +1374,7 @@ export function ChatView({
     if (!hasTurns || chatShown.current === state.id) return;
     chatShown.current = state.id;
     if (isFresh(state.turns[0].createdAt) || prefersReducedMotion()) return;
-    transcriptRef.current?.animate?.([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    transcriptRef.current?.animate?.([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.id, hasTurns]);
 

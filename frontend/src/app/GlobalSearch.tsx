@@ -1,6 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import {
-  Dialog,
   DialogBody,
   DialogContent,
   DialogSurface,
@@ -10,6 +9,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from './Dialog';
 import { PnxChat, PnxDocument, PnxFlash, PnxFolder, PnxMemory, PnxSearch, PnxSettings } from '@primnox/ui';
 import { fileKindLabel, GooSpinner } from '@primnox/ui';
 import { api, type AssetRow, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';

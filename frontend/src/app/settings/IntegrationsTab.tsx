@@ -5,7 +5,6 @@ import {
   Button,
   Caption1,
   Card,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -23,6 +22,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from '../Dialog';
 import { GooSpinner, PnxChatMultiple, PnxGlobe, PnxLock } from '@primnox/ui';
 import { api, type Integration } from '../../lib/crs';
 import { StatusDot, useSettingsStyles } from './shared';

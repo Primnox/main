@@ -5,7 +5,6 @@ import {
   Button,
   Caption1,
   Checkbox,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -20,6 +19,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from '../Dialog';
 import { GooSpinner } from '@primnox/ui';
 import { api, type CodeRace, type ModelProfileRow } from '../../lib/crs';
 import { codeError } from './errors';

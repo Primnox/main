@@ -4,7 +4,6 @@ import {
   Button,
   Caption1,
   Checkbox,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -21,6 +20,7 @@ import {
   Option,
   Textarea,
 } from '@fluentui/react-components';
+import { Dialog } from '../Dialog';
 import { GooSpinner, PnxArrowLeft16, PnxArrowRight16, PnxDelete16, PnxDismiss20, PnxGlobe16, PnxOpen16, PnxRefresh16 } from '@primnox/ui';
 import { api } from '../../lib/crs';
 import * as native from '../../lib/nativeBrowser';

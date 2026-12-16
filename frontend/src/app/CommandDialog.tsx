@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import {
-  Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, Textarea,
+  Button, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, Textarea,
   makeStyles, tokens,
 } from '@fluentui/react-components';
+import { Dialog } from './Dialog';
 import { errorText } from '../lib/crs';
 import { BUILT_IN_NAMES } from './CommandPalette';
 import { COMMANDS_KEY, NAME_MAX, TEXT_MAX, commandProblem, tidyName, withCommand, type MyCommand } from './myCommands';

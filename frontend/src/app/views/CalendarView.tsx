@@ -3,7 +3,6 @@ import {
   Body1,
   Button,
   Caption1,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -25,6 +24,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from '../Dialog';
 import { GooSpinner, PnxAdd, PnxCalendar, PnxChevronLeft, PnxChevronRight, PnxLocation, PnxOpen } from '@primnox/ui';
 import { useElementWidth } from '../useWidth';
 import { api, type CalendarEvent, type CalendarEventInput, errorText } from '../../lib/crs';

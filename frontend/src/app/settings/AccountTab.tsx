@@ -7,7 +7,6 @@ import {
   Caption1,
   Card,
   Field,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -25,6 +24,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from '../Dialog';
 import { GooSpinner, PnxOpen, PnxSync } from '@primnox/ui';
 import { api, ApiError, friendlyError, type Account } from '../../lib/crs';
 import { BackupSetup } from '../account/BackupSetup';

@@ -750,3 +750,74 @@ test('EX-036 a small change to a page sends only the change', async ({ app }) =>
   await expect(panel.frameLocator('iframe').getByText('Three days.')).toBeVisible();
   await expect(panel.frameLocator('iframe').getByRole('heading', { name: 'Coast' })).toBeVisible();
 });
+
+test('EX-037 menus grow from their button, dialogs leave quickly, and a shortcut is not kept waiting @core', async ({ app }) => {
+  const p = app.page;
+  // Where a thing grows from, and what is moving on it, the first time it is there to ask.
+  const firstSeen = (selector: string) => p.evaluate((sel) => new Promise<{ origin: string; w: number; h: number; moving: number }>((ok) => {
+    const look = () => {
+      const el = document.querySelector<HTMLElement>(sel);
+      if (!el?.offsetWidth || !el.getAttribute('data-popper-placement')) return requestAnimationFrame(look);
+      requestAnimationFrame(() => ok({ origin: getComputedStyle(el).transformOrigin, w: el.offsetWidth, h: el.offsetHeight, moving: el.getAnimations().filter((a) => a.playState === 'running').length }));
+    };
+    look();
+  }), selector);
+  await app.ask('hello there');
+  const menu = firstSeen('.fui-MenuPopover');
+  await p.getByRole('main').getByRole('button', { name: /hello there/ }).first().click();
+  const m = await menu;
+  const [x, y] = m.origin.split(' ').map(parseFloat);
+  // A corner or an edge, never the middle.
+  expect(x < 2 || Math.abs(x - m.w) < 2 || y < 2 || Math.abs(y - m.h) < 2).toBe(true);
+  expect(Math.abs(y - m.h / 2)).toBeGreaterThan(2);
+  await p.keyboard.press('Escape');
+  await expect(p.locator('.fui-MenuPopover')).toHaveCount(0);
+
+  // Moving along a row of buttons: the second tooltip is simply there.
+  const row = p.locator('.pnx-turn-footer').last().getByRole('button');
+  await row.nth(0).hover();
+  await expect(p.locator('.fui-Tooltip__content')).toBeVisible();
+  const tip = p.evaluate(() => new Promise<number>((ok) => {
+    const before = document.querySelector('.fui-Tooltip__content');
+    const look = () => {
+      const now = [...document.querySelectorAll<HTMLElement>('.fui-Tooltip__content')].find((t) => t !== before && t.offsetWidth);
+      if (!now) return requestAnimationFrame(look);
+      requestAnimationFrame(() => ok(now.getAnimations().filter((a) => a.playState === 'running').length));
+    };
+    look();
+  }));
+  await row.nth(1).hover();
+  await row.nth(2).hover();
+  expect(await tip).toBe(0);
+});
+
+test('EX-038 a dialog opened with the pointer arrives, one opened by shortcut is there, and both go quickly', async ({ app }) => {
+  const p = app.page;
+  await app.ask('hello there');
+  // How long the box itself is moving for, from the browser's own record of it.
+  const opening = () => p.evaluate(() => new Promise<number>((ok) => {
+    const look = () => {
+      const el = document.querySelector<HTMLElement>('.fui-DialogSurface');
+      const a = el?.getAnimations().find((x) => (x.effect as KeyframeEffect).getKeyframes().some((k) => 'scale' in k));
+      if (!a) return requestAnimationFrame(look);
+      ok(Number(a.effect!.getTiming().duration));
+    };
+    look();
+  }));
+  const gone = () => p.evaluate(() => new Promise<number>((ok) => {
+    const t = performance.now();
+    document.addEventListener('keydown', () => undefined, { once: true });
+    const look = () => (document.querySelector('.fui-DialogSurface') ? requestAnimationFrame(look) : ok(performance.now() - t));
+    look();
+  }));
+  const slow = opening();
+  await p.getByRole('navigation').getByRole('button', { name: 'Search' }).first().click();
+  expect(await slow).toBe(220);
+  await p.waitForTimeout(300);
+  const left = gone();
+  await p.keyboard.press('Escape');
+  expect(await left).toBeLessThan(450);
+  const quick = opening();
+  await p.keyboard.press('Control+k');
+  expect(await quick).toBe(80);
+});

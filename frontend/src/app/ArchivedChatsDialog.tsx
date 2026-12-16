@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Button,
   Caption1,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -14,6 +13,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from './Dialog';
 import { RailListSkeleton } from '@primnox/ui';
 import { api, errorText } from '../lib/crs';
 

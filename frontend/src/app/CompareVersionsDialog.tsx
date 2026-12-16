@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Button,
   Caption1,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -14,6 +13,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from './Dialog';
 import { diffLines, diffStats, GooSpinner } from '@primnox/ui';
 import { api } from '../lib/crs';
 

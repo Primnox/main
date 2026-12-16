@@ -68,7 +68,7 @@ export function useSwipeDrawer({ enabled, open, drawer, setOpen }: {
         if (away) setOpen(false);
         return;
       }
-      const run = el.animate([{ translate: at }, { translate: away ? '-110% 0' : '0 0' }], { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: away ? 'forwards' : 'none' });
+      const run = el.animate([{ translate: at }, { translate: away ? '-110% 0' : '0 0' }], { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: away ? 'forwards' : 'none' });
       if (away) run.finished.then(() => setOpen(false), () => setOpen(false));
     };
     const cancel = () => {

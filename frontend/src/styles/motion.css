@@ -7,13 +7,17 @@
  * Nothing overshoots: bouncing made the app feel like a toy. `spring`, `pop`
  * and `bubble` keep their names, and all settle without passing the mark.
  *
+ * The times and the curves are Emil Kowalski's (the ui-feel skill): most of the way there in
+ * the first third, then a long soft landing. What the person does often is under 300 ms.
+ *
  * Nothing here moves for someone who has asked for less motion (last block). */
 :root {
-  --pnx-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --pnx-ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --pnx-ease-pop: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --pnx-ease-bubble: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --pnx-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --pnx-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --pnx-ease-spring: var(--pnx-ease-out);
+  --pnx-ease-pop: var(--pnx-ease-out);
+  --pnx-ease-bubble: var(--pnx-ease-out);
+  --pnx-ease-inout: cubic-bezier(0.77, 0, 0.175, 1);
+  --pnx-ease-travel: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* ── Screens ────────────────────────────────────────────────────────────────
@@ -30,26 +34,27 @@
 /* ── Lists and cards ────────────────────────────────────────────────────────
    Children of a `.pnx-stagger` container rise in one after another. Only on
    first appearance: a row added later rises on its own, rows already there
-   stay still. The delay stops growing after the twelfth row, so a long list
-   is not still arriving a second later. */
+   stay still. Each step is a little shorter than the one before and they stop growing
+   after the twelfth row: the whole list has arrived in about half a second (it took
+   nearly a second), and reads as one thing unrolling. */
 .pnx-stagger > * {
-  animation: pnx-rise 520ms var(--pnx-ease-out) both;
-  animation-delay: 360ms;
+  animation: pnx-rise 320ms var(--pnx-ease-out) both;
+  animation-delay: 220ms;
 }
 .pnx-stagger > :nth-child(1) { animation-delay: 0ms; }
-.pnx-stagger > :nth-child(2) { animation-delay: 30ms; }
-.pnx-stagger > :nth-child(3) { animation-delay: 60ms; }
-.pnx-stagger > :nth-child(4) { animation-delay: 90ms; }
-.pnx-stagger > :nth-child(5) { animation-delay: 120ms; }
+.pnx-stagger > :nth-child(2) { animation-delay: 40ms; }
+.pnx-stagger > :nth-child(3) { animation-delay: 75ms; }
+.pnx-stagger > :nth-child(4) { animation-delay: 105ms; }
+.pnx-stagger > :nth-child(5) { animation-delay: 130ms; }
 .pnx-stagger > :nth-child(6) { animation-delay: 150ms; }
-.pnx-stagger > :nth-child(7) { animation-delay: 180ms; }
-.pnx-stagger > :nth-child(8) { animation-delay: 210ms; }
-.pnx-stagger > :nth-child(9) { animation-delay: 240ms; }
-.pnx-stagger > :nth-child(10) { animation-delay: 270ms; }
-.pnx-stagger > :nth-child(11) { animation-delay: 300ms; }
-.pnx-stagger > :nth-child(12) { animation-delay: 330ms; }
+.pnx-stagger > :nth-child(7) { animation-delay: 167ms; }
+.pnx-stagger > :nth-child(8) { animation-delay: 181ms; }
+.pnx-stagger > :nth-child(9) { animation-delay: 193ms; }
+.pnx-stagger > :nth-child(10) { animation-delay: 203ms; }
+.pnx-stagger > :nth-child(11) { animation-delay: 211ms; }
+.pnx-stagger > :nth-child(12) { animation-delay: 217ms; }
 @keyframes pnx-rise {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(10px); }
 }
 
 /* ── Chat ───────────────────────────────────────────────────────────────────
@@ -57,14 +62,14 @@
    under it. Applied to new turns only (ChatView), not to a whole history
    being opened. */
 .pnx-bubble-in {
-  animation: pnx-bubble-in 360ms var(--pnx-ease-bubble) both;
+  animation: pnx-bubble-in 320ms var(--pnx-ease-bubble) both;
   transform-origin: var(--pnx-origin, right bottom);
 }
 @keyframes pnx-bubble-in {
   from { opacity: 0; transform: translateY(36px) scale(0.96); }
 }
 .pnx-reply-in {
-  animation: pnx-rise 460ms var(--pnx-ease-out) 120ms both;
+  animation: pnx-rise 340ms var(--pnx-ease-out) 60ms both;
 }
 /* While a reply is being written, each new paragraph, list or block fades in
    instead of popping. Opacity only, so nothing already on screen moves. */
@@ -77,7 +82,7 @@
 }
 /* The artifact panel slides in from the side it lives on. */
 .pnx-panel-in {
-  animation: pnx-panel-in 220ms cubic-bezier(0.19, 1, 0.22, 1) backwards;
+  animation: pnx-panel-in 240ms var(--pnx-ease-out) backwards;
 }
 @keyframes pnx-panel-in {
   from { opacity: 0; transform: translateX(24px); }
@@ -90,15 +95,16 @@
 /* Steps of a running task (Code) rise as each one arrives, without the
    list's stagger: a step that waited 300ms to show would look like lag. */
 .pnx-flow > * {
-  animation: pnx-rise 380ms var(--pnx-ease-out) both;
+  animation: pnx-rise 280ms var(--pnx-ease-out) both;
 }
 
 /* Small things that appear: badges, chips, a status dot. */
 .pnx-pop {
-  animation: pnx-pop 460ms var(--pnx-ease-pop) both;
+  animation: pnx-pop 220ms var(--pnx-ease-pop) both;
 }
+/* From nearly its size, not from a point: nothing real comes out of nothing. */
 @keyframes pnx-pop {
-  from { transform: scale(0); }
+  from { opacity: 0; transform: scale(0.8); }
 }
 
 /* Where a jump in the transcript landed (transcriptJump.ts): a lilac ring
@@ -132,9 +138,15 @@
 .fui-FluentProvider .fui-ToggleButton:active:not(:disabled):not([aria-disabled='true']),
 .fui-FluentProvider .fui-MenuButton:active:not(:disabled):not([aria-disabled='true']),
 .fui-FluentProvider .fui-CompoundButton:active:not(:disabled):not([aria-disabled='true']) {
-  scale: 0.95;
+  scale: 0.97;
   transition-duration: var(--durationFaster), var(--durationFaster), var(--durationFaster), 90ms;
 }
+
+/* Everything else that is pressed (chat rows, cards, tiles, the rail) gives a little too.
+   Less than a button: the larger a thing is, the less of its size it takes to see it. */
+:where(button:not([class*='fui-'])) { transition: scale 160ms var(--pnx-ease-out); }
+button:not([class*='fui-']):active:not(:disabled):not([aria-disabled='true']),
+.fui-FluentProvider .fui-NavItem:active { scale: 0.985; }
 
 /* ── Sidebar ────────────────────────────────────────────────────────────────
    Rows fade their hover rather than snapping it. */
@@ -185,16 +197,17 @@
 .pnx-speaking > i {
   display: block;
   width: 3px;
-  height: 40%;
+  height: 95%;
   border-radius: 2px;
   background: var(--pnx-main, #8e95e1);
+  transform: scaleY(0.4);
   animation: pnx-speak 900ms ease-in-out infinite;
 }
 .pnx-speaking > i:nth-child(2) { animation-delay: -300ms; }
 .pnx-speaking > i:nth-child(3) { animation-delay: -600ms; }
 @keyframes pnx-speak {
-  0%, 100% { height: 30%; }
-  50% { height: 95%; }
+  0%, 100% { transform: scaleY(0.32); }
+  50% { transform: scaleY(1); }
 }
 
 
@@ -217,22 +230,22 @@
 }
 
 /* Clicking into the composer: the ring swells once, then rests. */
-.pnx-composer:focus-within { animation: pnx-focus-swell 700ms var(--pnx-ease-out); }
+.pnx-composer:focus-within { animation: pnx-focus-swell 420ms var(--pnx-ease-out); }
 @keyframes pnx-focus-swell {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pnx-main, #8e95e1) 35%, transparent); }
   45% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--pnx-main, #8e95e1) 14%, transparent); }
 }
 
 /* The open row's lilac edge draws itself down when you pick it. */
-.pnx-edge-in { animation: pnx-edge-in 420ms var(--pnx-ease-spring); }
+.pnx-edge-in { animation: pnx-edge-in 260ms var(--pnx-ease-spring); }
 @keyframes pnx-edge-in {
   from { box-shadow: inset 0 0 0 var(--pnx-main, #8e95e1); }
 }
 
 /* A count that changed (a folder's chats, a group's sessions) bumps. */
-.pnx-bump { display: inline-block; animation: pnx-bump 420ms var(--pnx-ease-pop); }
+.pnx-bump { display: inline-block; animation: pnx-bump 260ms var(--pnx-ease-pop); }
 @keyframes pnx-bump {
-  from { transform: scale(0.4); opacity: 0.3; }
+  from { transform: scale(0.8); opacity: 0.4; }
 }
 
 /* A row nudges toward you under the pointer. */
@@ -309,7 +322,9 @@
   .fui-FluentProvider .fui-Button:active,
   .fui-FluentProvider .fui-ToggleButton:active,
   .fui-FluentProvider .fui-MenuButton:active,
-  .fui-FluentProvider .fui-CompoundButton:active {
+  .fui-FluentProvider .fui-CompoundButton:active,
+  .fui-FluentProvider .fui-NavItem:active,
+  button:not([class*='fui-']):active:not(:disabled):not([aria-disabled='true']) {
     scale: none;
   }
 }
@@ -359,7 +374,7 @@
    A card grows into the panel it opens (lib/morph.ts). The rest of the
    window cross-fades quickly underneath, so only the card is seen moving. */
 ::view-transition-group(pnx-morph) {
-  animation-duration: 420ms;
+  animation-duration: 340ms;
   animation-timing-function: var(--pnx-ease-out);
   border-radius: 14px;
   overflow: hidden;
@@ -368,7 +383,7 @@
 ::view-transition-new(pnx-morph) {
   height: 100%;
   object-fit: cover;
-  animation-duration: 420ms;
+  animation-duration: 340ms;
   animation-timing-function: var(--pnx-ease-out);
 }
 ::view-transition-old(root),
@@ -404,7 +419,7 @@ html[data-pnx-glide] main { view-transition-name: pnx-main; }
 ::view-transition { pointer-events: none; }
 ::view-transition-group(pnx-rail),
 ::view-transition-group(pnx-main) {
-  animation-duration: 320ms;
+  animation-duration: 280ms;
   animation-timing-function: var(--pnx-ease-out);
   overflow: hidden;
 }
@@ -420,11 +435,31 @@ html[data-pnx-glide='screen']::view-transition-new(pnx-main) { animation: pnx-pa
 @keyframes pnx-page-up { from { opacity: 0; transform: translateY(16px); } }
 
 /* ── Menus and popovers ─────────────────────────────────────────────────────
-   They swell out of their button. `scale`, not `transform`: Fluent places them
-   with transform. */
+   They swell out of their button: `transform-origin` is the corner nearest to it, from
+   the placement Fluent writes on them. They grew from their own middle until 2026-12-17.
+   `scale`, not `transform`: Fluent places them with transform. */
 .fui-MenuPopover,
 .fui-PopoverSurface,
-.fui-Listbox { animation: pnx-menu-in 200ms var(--pnx-ease-out) backwards; }
+.fui-Listbox { animation: pnx-menu-in 180ms var(--pnx-ease-out) backwards; }
+[data-popper-placement^='bottom'] { transform-origin: top; }
+[data-popper-placement='bottom-start'] { transform-origin: top left; }
+[data-popper-placement='bottom-end'] { transform-origin: top right; }
+[data-popper-placement^='top'] { transform-origin: bottom; }
+[data-popper-placement='top-start'] { transform-origin: bottom left; }
+[data-popper-placement='top-end'] { transform-origin: bottom right; }
+[data-popper-placement^='right'] { transform-origin: left; }
+[data-popper-placement='right-start'] { transform-origin: top left; }
+[data-popper-placement='right-end'] { transform-origin: bottom left; }
+[data-popper-placement^='left'] { transform-origin: right; }
+[data-popper-placement='left-start'] { transform-origin: top right; }
+[data-popper-placement='left-end'] { transform-origin: bottom right; }
+/* A tooltip the same, quicker. The next one along is simply there (lib/inputKind.ts). */
+.fui-Tooltip__content { animation: pnx-tip-in 125ms var(--pnx-ease-out) backwards; }
+html[data-pnx-tips] .fui-Tooltip__content,
+html[data-pnx-shortcut] :is(.fui-MenuPopover, .fui-PopoverSurface, .fui-Listbox) { animation: none; }
+@keyframes pnx-tip-in {
+  from { opacity: 0; scale: 0.97; }
+}
 @keyframes pnx-menu-in {
   from { opacity: 0; scale: 0.96; }
 }
@@ -473,6 +508,7 @@ html[data-pnx-glide='screen']::view-transition-new(pnx-main) { animation: pnx-pa
   .pnx-orbit > i,
   .fui-MenuPopover,
   .fui-PopoverSurface,
+  .fui-Tooltip__content,
   .fui-Listbox { animation: none !important; }
 }
 

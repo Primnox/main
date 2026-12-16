@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Button,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -13,6 +12,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from '../../Dialog';
 import { fileKindLabel, formatBytes, SkeletonRows } from '@primnox/ui';
 import type { AssetRow } from '../../../lib/crs';
 import { errorText } from '../../../lib/crs';

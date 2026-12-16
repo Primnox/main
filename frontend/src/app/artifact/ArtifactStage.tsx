@@ -4,7 +4,7 @@ import { makeStyles, mergeClasses } from '@fluentui/react-components';
 const useStyles = makeStyles({
   root: { flex: 1, minHeight: '240px', position: 'relative', overflow: 'hidden', cursor: 'grab', touchAction: 'none', userSelect: 'none', ':active': { cursor: 'grabbing' } },
   page: { backgroundColor: '#fff' },
-  inner: { position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', transformOrigin: '0 0', padding: '16px', boxSizing: 'border-box', '@media (prefers-reduced-motion: no-preference)': { transition: 'transform 180ms cubic-bezier(.2,.8,.2,1)' } },
+  inner: { position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', transformOrigin: '0 0', padding: '16px', boxSizing: 'border-box', '@media (prefers-reduced-motion: no-preference)': { transition: 'transform 180ms cubic-bezier(0.23, 1, 0.32, 1)' } },
   moving: { transition: 'none !important' },
 });
 

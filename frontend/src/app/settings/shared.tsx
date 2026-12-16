@@ -94,8 +94,9 @@ export function Section({
   title: string;
   lead?: React.ReactNode;
   actions?: React.ReactNode;
-  /** One switch or button that is the whole setting: it sits across from the words,
-   *  on a card, and anything it opens goes below them. */
+  /** One switch or button that is the whole setting: it sits across from the words, and
+   *  anything it opens goes below them. Several in a row share one card, with a line
+   *  between them (fluid-surfaces.css, "One list, not a box each"). */
   control?: React.ReactNode;
   /** On a card like the ones with a control: for a section whose insides aren't cards already. */
   boxed?: boolean;
@@ -105,7 +106,7 @@ export function Section({
   const small = isValidElement(control) && control.type === Switch;
   if (control)
     return (
-      <section className={s.panel}>
+      <section className={mergeClasses('pnx-set-row', s.panel)}>
         <div className={mergeClasses(s.panelRow, small && s.panelRowSwitch)}>
           <div className={mergeClasses(s.panelText, small && s.panelTextSwitch)}>
             <Subtitle2>{title}</Subtitle2>

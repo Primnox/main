@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { flushSync } from 'react-dom';
+import { byShortcut } from './inputKind';
 import { prefersReducedMotion } from './motionPrefs';
 
 /* One thing turning into another: a card in the transcript grows into the
@@ -60,7 +61,9 @@ export function usePageIn(key: string): string {
  * changing the width itself would re-wrap every line of a long chat on each frame. */
 export function glide(update: () => void, kind: 'screen' | 'fold' = 'screen'): void {
   const doc = document as Doc;
-  if (!doc.startViewTransition || prefersReducedMotion() || document.visibilityState === 'hidden') {
+  // A shortcut goes straight there: someone flicking between screens with Alt+1 and Alt+2 was
+  // waiting 300 ms for each.
+  if (!doc.startViewTransition || prefersReducedMotion() || byShortcut() || document.visibilityState === 'hidden') {
     update();
     return;
   }
@@ -95,5 +98,7 @@ export function travel(el: HTMLElement | null | undefined, from: DOMRect | null,
   const dx = from.left + from.width / 2 - (to.left + to.width / 2);
   const dy = from.top + from.height / 2 - (to.top + to.height / 2);
   if (!from.height || !to.height || (Math.abs(dx) < 2 && Math.abs(dy) < 2)) return;
-  el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: ms, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+  // A long way to go: on the usual curve it was nearly there in the first few frames, which
+  // looked like a jump. This one starts at once too, but is seen crossing (--pnx-ease-travel).
+  el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: ms, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
 }

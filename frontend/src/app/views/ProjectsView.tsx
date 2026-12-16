@@ -4,7 +4,6 @@ import {
   Caption1,
   Card,
   CardHeader,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -23,6 +22,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from '../Dialog';
 import { PnxAdd, PnxChat, PnxDelete, PnxFolder, PnxMore, PnxRename } from '@primnox/ui';
 import type { ChatApi } from '../data/useChat';
 import { NameDialog } from '../NameDialog';

@@ -9,7 +9,7 @@
   --sg-ok: var(--colorPaletteGreenForeground1, #6fcf73);
   --sg-no: var(--colorPaletteRedForeground1, #ef6b73);
   --sg-bg: var(--colorNeutralBackground1, #0e0e11);
-  --sg-out: var(--pnx-ease-out, cubic-bezier(0.2, 0.8, 0.2, 1));
+  --sg-out: var(--pnx-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   --sg-inout: cubic-bezier(0.6, 0, 0.3, 1);
   --sg-spring: var(--pnx-ease-spring, cubic-bezier(0.3, 1.5, 0.5, 1));
   --sg-bouncy: cubic-bezier(0.34, 1.9, 0.5, 1);

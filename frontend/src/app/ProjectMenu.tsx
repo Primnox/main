@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   Button,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -15,6 +14,7 @@ import {
   MenuTrigger,
   Textarea,
 } from '@fluentui/react-components';
+import { Dialog } from './Dialog';
 import { PnxChatAdd, PnxDelete, PnxList, PnxMemory, PnxMore, PnxRename } from '@primnox/ui';
 import { errorText } from '../lib/crs';
 import { NameDialog } from './NameDialog';

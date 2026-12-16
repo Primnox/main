@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   Button,
   Caption1,
-  Dialog,
   DialogBody,
   DialogContent,
   DialogSurface,
@@ -19,6 +18,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from './Dialog';
 import { PnxChat, PnxDismiss, PnxDocument, PnxEyeOff, PnxGlobe, PnxMemory, PnxOrganization } from '@primnox/ui';
 import { fileKindLabel, type OutlineItem, GooSpinner } from '@primnox/ui';
 import { IS_WEB } from '../lib/platform';

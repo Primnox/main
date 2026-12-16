@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import {
   Button,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -18,6 +17,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from './Dialog';
 import { PnxChevronDown20, PnxDelete20, PnxDownload20, PnxEyeOff20, PnxPanelLeft20, PnxPanelRight20, PnxPrint20, PnxRename20, PnxSearch20 } from '@primnox/ui';
 import { IS_WEB } from '../lib/platform';
 import { NameDialog } from './NameDialog';

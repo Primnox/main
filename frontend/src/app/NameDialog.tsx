@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   Button,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -10,6 +9,7 @@ import {
   Field,
   Input,
 } from '@fluentui/react-components';
+import { Dialog } from './Dialog';
 import { errorText } from '../lib/crs';
 
 /* One dialog for every "give it a name" action — new folder, rename folder,

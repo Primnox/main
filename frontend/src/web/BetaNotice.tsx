@@ -6,7 +6,8 @@
  * Anyone who'd rather nobody could read them turns on their own passphrase:
  * then the chats can't be opened by anyone else at all. */
 import { useEffect, useState } from 'react';
-import { Body1, Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle } from '@fluentui/react-components';
+import { Body1, Button, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle } from '@fluentui/react-components';
+import { Dialog } from '../app/Dialog';
 import { API } from '../lib/crs';
 
 export const BETA_CONDITION =

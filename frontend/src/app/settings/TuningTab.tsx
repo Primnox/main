@@ -3,7 +3,6 @@ import {
   Badge,
   Button,
   Caption1,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -21,6 +20,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from '../Dialog';
 import { GooSpinner, PnxRefreshBack } from '@primnox/ui';
 import { api, type Tunable } from '../../lib/crs';
 import { useSettingsStyles } from './shared';

@@ -6,7 +6,6 @@ import {
   Button,
   Caption1,
   Checkbox,
-  Dialog,
   DialogBody,
   DialogSurface,
   DrawerBody,
@@ -30,6 +29,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from '../Dialog';
 import { GooSpinner, PnxAdd16, PnxBranch16, PnxCheck16, PnxCheckCircleFilled16, PnxChevronDown12, PnxCircle16, PnxContrast16, PnxCopy16, PnxDelete16, PnxDismiss20, PnxDocument16, PnxMention16, PnxOpen16, PnxRefresh16, PnxSearch20, PnxSend16, PnxUpload16 } from '@primnox/ui';
 import { api, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';

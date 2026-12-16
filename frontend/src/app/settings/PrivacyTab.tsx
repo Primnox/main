@@ -5,7 +5,6 @@ import {
   ProgressBar,
   Caption1,
   Card,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -19,6 +18,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from '../Dialog';
 import { GooSpinner, PnxLock, PnxLockOpen } from '@primnox/ui';
 import { api, friendlyError, turnsFromHistory, type VaultStatus } from '../../lib/crs';
 import { allChatsAsMarkdown, type ExportedChat } from '../../lib/exportChat';

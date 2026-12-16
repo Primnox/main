@@ -3,7 +3,6 @@ import {
   Body1,
   Button,
   Caption1,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -13,6 +12,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from './Dialog';
 import { PnxSearch } from '@primnox/ui';
 import { filterShortcuts, isMac, keysFor } from './shortcuts';
 import { ACTIONS, bindingFor, comboFrom, isDefault, resetBinding, setBinding, takenBy, useShortcutPrefs, type ShortcutAction } from './shortcutPrefs';

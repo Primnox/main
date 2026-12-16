@@ -20,7 +20,7 @@
   --ld-line: var(--colorNeutralStroke1, #262626);
   --ld-soft: color-mix(in srgb, var(--ld-1) 18%, transparent);
   --ld-spring: var(--pnx-ease-spring, cubic-bezier(0.3, 1.5, 0.5, 1));
-  --ld-out: var(--pnx-ease-out, cubic-bezier(0.2, 0.8, 0.2, 1));
+  --ld-out: var(--pnx-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   --ld-scale: 1;
   position: relative;
   display: inline-block;

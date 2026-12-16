@@ -24,7 +24,7 @@ const useStyles = makeStyles({
   count: { color: tokens.colorNeutralForeground3, fontVariantNumeric: 'tabular-nums', minWidth: '56px', textAlign: 'center' },
   grow: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: tokens.colorNeutralForeground3 },
   line: { height: '3px', backgroundColor: 'color-mix(in srgb, currentColor 10%, transparent)' },
-  done: { height: '100%', backgroundColor: 'var(--pnx-main, #8e95e1)', transition: 'width 260ms cubic-bezier(.2,.8,.2,1)' },
+  done: { height: '100%', backgroundColor: 'var(--pnx-main, #8e95e1)', transition: 'width 260ms cubic-bezier(0.23, 1, 0.32, 1)' },
 });
 
 /** A document shown as slides, over everything. Arrows, space, a click or a swipe turn them. */

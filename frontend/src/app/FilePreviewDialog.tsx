@@ -3,7 +3,6 @@ import {
   Body1,
   Button,
   Caption1,
-  Dialog,
   Menu,
   MenuButton,
   MenuItem,
@@ -24,6 +23,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from './Dialog';
 import { ArtifactFrame, GooSpinner, PnxChevronLeft, PnxChevronRight, PnxDismiss, PnxDownload, PnxHistory } from '@primnox/ui';
 import { api, type AssetVersions } from '../lib/crs';
 import { assetLinkProps, useAssetUrl } from '../lib/assetUrl';

@@ -7,7 +7,6 @@ import {
   Button,
   Caption1,
   Caption1Strong,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -34,6 +33,8 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { ago } from '../../lib/ago';
+import { Dialog } from '../Dialog';
 import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinFilled12, PnxPinOff16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxShieldKey20, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxUsage16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
@@ -599,15 +600,6 @@ const useStyles = makeStyles({
 const baseName = (folder: string) => folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || folder;
 
 const ACTIVITY_LABEL = { working: 'Working', waiting: 'Needs your approval', failed: 'Stopped with an error' } as const;
-
-function ago(ms: number | null | undefined): string {
-  if (!ms) return '';
-  const s = Math.max(0, (Date.now() - ms) / 1000);
-  if (s < 60) return 'just now';
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return `${Math.floor(s / 86400)}d ago`;
-}
 
 function useTick(active: boolean) {
   const [, setN] = useState(0);
@@ -2550,7 +2542,7 @@ function PlanStep({ item }: { item: ToolItem }) {
         </span>
         <span className={styles.verb}>Tasks</span>
         <span className={styles.target} style={{ fontFamily: 'inherit' }}>
-          {active ? active.text : done === tasks.length ? 'All done' : `${tasks.length} steps`}
+          {active ? active.text : done === tasks.length ? 'All done' : `${tasks.length} ${tasks.length === 1 ? 'step' : 'steps'}`}
         </span>
         <span className={styles.summary}>
           {done}/{tasks.length}

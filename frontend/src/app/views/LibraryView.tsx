@@ -328,7 +328,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
         actions={actions}
       />
 
-      <TabList className={styles.filters} selectedValue={filter} onTabSelect={(_, data) => setFilter(data.value as Filter)}>
+      <TabList className={mergeClasses('pnx-fade-x', styles.filters)} selectedValue={filter} onTabSelect={(_, data) => setFilter(data.value as Filter)}>
         {FILTERS.map((f) => (
           <Tab key={f} value={f}>
             {f}

@@ -33,25 +33,28 @@ names, never a fresh `cubic-bezier`.
 
 | Variable | Value | Use it for |
 |---|---|---|
-| `--pnx-ease-out` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | Anything large. Plain settle, no overshoot |
-| `--pnx-ease-spring` | `cubic-bezier(0.3, 1.5, 0.5, 1)` | Small things that should feel liquid. Overshoots |
-| `--pnx-ease-pop` | `cubic-bezier(0.3, 1.6, 0.5, 1)` | Something appearing from nothing. Stronger overshoot |
-| `--pnx-ease-bubble` | `cubic-bezier(0.2, 0.9, 0.3, 1.2)` | Chat bubbles |
-| `--pnx-ease-inout` | `cubic-bezier(0.65, 0, 0.35, 1)` | Symmetric moves |
+| `--pnx-ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Everything that arrives, leaves or answers a press. Most of the way in the first third, then a long soft landing |
+| `--pnx-ease-spring`, `-pop`, `-bubble` | the same curve | Older names, kept so their users need no change. Nothing overshoots |
+| `--pnx-ease-inout` | `cubic-bezier(0.77, 0, 0.175, 1)` | Something already on screen moving to another place |
+| `--pnx-ease-travel` | `cubic-bezier(0.32, 0.72, 0, 1)` | A long way across the screen: the message box, from home to the foot of the chat |
 
-Rule of thumb: overshoot on small things, never on the whole window, because a
-window that overshoots looks like the layout jumping.
+Rules (2026-12-17, from `backend/primnox2/skills/ui-feel`): what is done often stays under 300 ms. Leaving is
+quicker than arriving. A shortcut (Ctrl, Alt or Cmd with a key) is not kept waiting: `lib/inputKind.ts`
+marks `<html>` for a moment and the motion is left out. Nothing grows from a point.
 
 ## 1. Arrivals — things coming onto the screen
 
 | Animation | Class | Duration and curve | What you see | Used in |
 |---|---|---|---|---|
 | Screen lift | `.pnx-page` | 380 ms, out | The screen blurs up from 14 px below. No overshoot | `App.tsx` (one wrapper for every screen); `SettingsView.tsx` replays it on each tab switch |
-| List rise | `.pnx-stagger` on the parent | 520 ms each, out, 30 ms apart | Rows rise one after another, first appearance only. Delay stops growing after row 12 | Calendar, Code (`CodeParts`, `CodeView`), Library, Memory, Notes, Projects, Start screen, Study home, Settings › Tools and Integrations |
-| Your message | `.pnx-bubble-in` | 480 ms, bubble | Springs out of the composer's corner (origin `--pnx-origin`, default bottom right) | `ChatView.tsx`, new turns only |
-| The reply | `.pnx-reply-in` | 460 ms, out, 120 ms delay | Rises under your message | `ChatView`, `CodeView`, `StartScreen` |
-| Task steps | `.pnx-flow` on the parent | 380 ms, out, no stagger | Each step of a running Code task rises as it arrives | `CodeView.tsx` |
-| Pop | `.pnx-pop` | 460 ms, pop | A tick grows from 0 with a small overshoot | Every Copy button's "Copied" tick (reply, code block, diagram, Code view, recovery words, device code, OmniRoute), and the checkmark on the chosen theme and colour cards in Appearance |
+| List rise | `.pnx-stagger` on the parent | 320 ms each, out, steps of 40 ms shrinking to 6 | Rows rise one after another, first appearance only; all there in about half a second | Calendar, Code (`CodeParts`, `CodeView`), Library, Memory, Notes, Projects, Start screen, Study home, Settings › Tools and Integrations |
+| Your message | `.pnx-bubble-in` | 320 ms, out | Rises out of the composer's corner (origin `--pnx-origin`, default bottom right) | `ChatView.tsx`, new turns only |
+| The reply | `.pnx-reply-in` | 340 ms, out, 60 ms delay | Rises under your message | `ChatView`, `CodeView`, `StartScreen` |
+| Task steps | `.pnx-flow` on the parent | 280 ms, out, no stagger | Each step of a running Code task rises as it arrives | `CodeView.tsx` |
+| Pop | `.pnx-pop` | 220 ms, out | A tick, badge or chip fades in from 80% of its size | Every Copy button's tick, badges, the find bar, names in the viewer |
+| Menu, popover, list box | `.fui-MenuPopover`, `.fui-PopoverSurface`, `.fui-Listbox` | 180 ms, out | Grows from 96% out of the corner nearest its button (`data-popper-placement`) | Everywhere |
+| Tooltip | `.fui-Tooltip__content` | 125 ms, out | Grows out of its button. The next one along is simply there | Everywhere |
+| Dialog | `app/Dialog.tsx` | 220 ms in, 120 ms out; 80 ms fade by shortcut | From 96% of its size, from its centre. Use this `Dialog`, not Fluent's | Every dialog |
 | Turn block | `motion.div` in `TurnBlock.tsx` | 200 ms, `[0.23, 1, 0.32, 1]` | A turn fades in from 8 px below | Chat and Code threads, Thinking block, context rail |
 | Recovery card | `motion.div` in `RecoveryBlock.tsx` | 200 ms | Fades in from 4 px above. Its details open by growing in height | Error recovery under a failed step |
 | Row menu | inline style in `RowMenu.tsx` | 150 ms | Scales 0.96 → 1 and fades in from the corner it opens toward | Chat row, model switcher, account menu, recents |
@@ -64,7 +67,8 @@ window that overshoots looks like the layout jumping.
 
 | Animation | Where | Duration and curve | What you see | Used in |
 |---|---|---|---|---|
-| Button squish | every Fluent button (`motion.css`) | press 90 ms, spring back 260 ms | Scales to 0.95 under the pointer and springs back | Everywhere |
+| Button press | every Fluent button (`motion.css`) | press 90 ms, back 150 ms | Scales to 0.97 under the pointer | Everywhere |
+| Row and card press | every other `<button>`, and the rail's items | 160 ms back | Scales to 0.985 | Chat rows, cards, tiles |
 | Jelly | `.pnx-jelly` | 550 ms | The main action of a screen wobbles on hover: squash, overshoot, settle. Hover devices only. Kept to a few buttons on purpose | Calendar, composer actions, rail, Library, Memory, Notes, Projects, Study home |
 | Sidebar nudge | the current `NavItem` icon | 520 ms, spring | The icon of the screen you just chose springs up 22 % with a small tilt | The rail |
 | Rail hover | `NavItem` | 200 ms, out | Hover fades in rather than snapping | The rail |

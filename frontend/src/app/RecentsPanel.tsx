@@ -2,7 +2,6 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Button,
   Checkbox,
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -24,6 +23,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { Dialog } from './Dialog';
 import { PnxArchive, PnxArchive20, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxFolderAdd20, PnxList, PnxMore, PnxPin, PnxPinFilled, PnxPinOff, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
 import { useWaitingChats } from './data/waitingChats';
 import { useReplyMarks } from './data/replyMarks';
@@ -222,7 +222,7 @@ function OpenPlate({ className }: { className: string }) {
     const moved = plateWas === null ? 0 : plateWas - top;
     plateWas = top;
     if (!moved || Math.abs(moved) > 900 || prefersReducedMotion()) return;
-    el.animate?.([{ translate: `0 ${moved}px` }, { translate: '0 0' }], { duration: 360, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    el.animate?.([{ translate: `0 ${moved}px` }, { translate: '0 0' }], { duration: 360, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
   }, []);
   return <span ref={ref} className={className} aria-hidden="true" />;
 }
