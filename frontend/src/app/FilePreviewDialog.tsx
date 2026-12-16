@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Body1,
   Button,
@@ -20,20 +20,18 @@ import {
   Subtitle2,
   Tab,
   TabList,
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableHeaderCell,
-  TableRow,
   makeStyles,
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxChevronLeft, PnxChevronRight, PnxDismiss, PnxDownload, PnxHistory } from '@primnox/ui';
-import { API, api, type AssetVersions } from '../lib/crs';
+import { ArtifactFrame, GooSpinner, PnxChevronLeft, PnxChevronRight, PnxDismiss, PnxDownload, PnxHistory } from '@primnox/ui';
+import { api, type AssetVersions } from '../lib/crs';
 import { assetLinkProps, useAssetUrl } from '../lib/assetUrl';
+import { MarkdownMessage } from './MarkdownMessage';
 import { ResizeHandle, usePaneWidth } from './ResizeHandle';
+import { DocViewer } from './viewer/DocViewer';
+import { SheetViewer, type Sheet } from './viewer/SheetViewer';
+import { SlideViewer, type ViewerKeys } from './viewer/SlideViewer';
 
 export interface PreviewTarget {
   id: string;
@@ -41,7 +39,8 @@ export interface PreviewTarget {
 }
 
 const useStyles = makeStyles({
-  surface: { width: 'min(960px, 92vw)', maxWidth: 'none' },
+  // Slides, sheets and pages are read here, not glanced at.
+  surface: { width: 'min(1180px, 94vw)', maxWidth: 'none', outlineStyle: 'none' },
   /* Docked: the same viewer as a panel beside the chat, floating like the
      artifact panel, so a file a reply makes can open without covering it. */
   dock: {
@@ -72,7 +71,7 @@ const useStyles = makeStyles({
   /* Previous / next sit quietly by the title, out of the picture's way. */
   nav: { display: 'flex', alignItems: 'center', gap: '2px', opacity: 0.75, ':hover': { opacity: 1 }, ':focus-within': { opacity: 1 } },
   navCount: { minWidth: '44px', textAlign: 'center', color: tokens.colorNeutralForeground3, fontVariantNumeric: 'tabular-nums' },
-  body: { height: '72vh', display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
+  body: { height: '80vh', display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
   content: { flex: 1, minHeight: 0, overflow: 'auto' },
   frame: { width: '100%', height: '100%', border: 0, backgroundColor: '#fff', borderRadius: tokens.borderRadiusMedium },
   image: { display: 'block', maxWidth: '100%', maxHeight: '100%', margin: '0 auto', objectFit: 'contain' },
@@ -92,55 +91,12 @@ const useStyles = makeStyles({
   },
   note: { color: tokens.colorNeutralForeground3 },
   article: { maxWidth: '680px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
-  bullet: { paddingLeft: tokens.spacingHorizontalL },
-  slide: {
-    padding: tokens.spacingHorizontalM,
-    marginBottom: tokens.spacingVerticalM,
-    borderRadius: tokens.borderRadiusLarge,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground2,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: tokens.spacingVerticalXS,
-  },
-  slideImage: { maxWidth: '240px', borderRadius: tokens.borderRadiusMedium },
+  web: { display: 'flex', flexDirection: 'column', height: '100%', gap: tokens.spacingVerticalS },
   center: { display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', gap: tokens.spacingHorizontalS },
 });
 
-type Sheet = { name: string; header: string[]; rows: string[][]; total_rows: number; truncated: boolean };
-
-function SheetView({ sheet }: { sheet: Sheet }) {
-  const styles = useStyles();
-  return (
-    <>
-      <Table size="small">
-        {sheet.header?.length > 0 && (
-          <TableHeader>
-            <TableRow>
-              {sheet.header.map((h, i) => (
-                <TableHeaderCell key={i}>{h}</TableHeaderCell>
-              ))}
-            </TableRow>
-          </TableHeader>
-        )}
-        <TableBody>
-          {sheet.rows.map((row, r) => (
-            <TableRow key={r}>
-              {row.map((cell, c) => (
-                <TableCell key={c}>{cell}</TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      {sheet.truncated && (
-        <Caption1 className={styles.note}>
-          Showing {sheet.rows.length} of {sheet.total_rows} rows.
-        </Caption1>
-      )}
-    </>
-  );
-}
+/** What a page opened from a file starts as: shown, with its code one press away. */
+type PageView = 'page' | 'code';
 
 /* Opening a file without leaving the app.
  *
@@ -197,7 +153,14 @@ export function FilePreviewDialog({
   };
   const [preview, setPreview] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
-  const [sheet, setSheet] = useState(0);
+  const [pageView, setPageView] = useState<PageView>('page');
+  /* In a deck the arrows turn its slides; the buttons by the name still change file. */
+  const deckKeys = useRef<ViewerKeys>(null);
+  const turnsSlide = (e: React.KeyboardEvent) => {
+    if (preview?.kind !== 'slides' || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return false;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || (e.target as HTMLElement).closest('[role="menu"]')) return false;
+    return !!deckKeys.current?.key(e.key);
+  };
   const [actualSize, setActualSize] = useState(false);
   const [zoomable, setZoomable] = useState(false);
   const [versions, setVersions] = useState<AssetVersions | null>(null);
@@ -208,7 +171,7 @@ export function FilePreviewDialog({
     let live = true;
     setPreview(null);
     setError(null);
-    setSheet(0);
+    setPageView('page');
     setActualSize(false);
     setZoomable(false);
     setVersions(null);
@@ -226,6 +189,20 @@ export function FilePreviewDialog({
       live = false;
     };
   }, [target?.id]);
+
+  /* Opened straight after another closed, the closing one hands focus back to the page
+     behind, and neither Esc nor the arrows reached this one. */
+  const surface = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (docked || !preview) return undefined;
+    const claim = () => {
+      const el = surface.current;
+      if (el && !el.contains(document.activeElement) && !document.activeElement?.closest('[role="dialog"],[role="menu"]')) el.focus();
+    };
+    claim();
+    const t = setTimeout(claim, 250);
+    return () => clearTimeout(t);
+  }, [preview, docked]);
 
   // Before the early return: a hook runs on every render.
   const shownSrc = useAssetUrl(target?.id, true);
@@ -300,6 +277,27 @@ export function FilePreviewDialog({
         <audio src={inlineSrc} controls preload="metadata" aria-label={target.name} style={{ width: 'min(520px, 100%)' }} />
       </div>
     );
+  } else if (preview.kind === 'web' && !preview.truncated) {
+    content = (
+      <div className={styles.web}>
+        <TabList size="small" selectedValue={pageView} onTabSelect={(_, d) => setPageView(d.value as PageView)} aria-label="View as">
+          <Tab value="page">Page</Tab>
+          <Tab value="code">Code</Tab>
+        </TabList>
+        {pageView === 'page' ? (
+          // Sealed as an artifact is: the file may have come from anywhere.
+          <ArtifactFrame html={preview.text} title={target.name} className={styles.frame} />
+        ) : (
+          <pre className={styles.pre}>{preview.text}</pre>
+        )}
+      </div>
+    );
+  } else if (preview.kind === 'text' && preview.language === 'markdown' && !preview.truncated) {
+    content = (
+      <article className={styles.article}>
+        <MarkdownMessage text={preview.text} />
+      </article>
+    );
   } else if (preview.kind === 'text' || preview.kind === 'web') {
     content = (
       <pre className={styles.pre}>
@@ -308,72 +306,15 @@ export function FilePreviewDialog({
       </pre>
     );
   } else if (preview.kind === 'sheets' && preview.sheets?.length) {
-    const sheets: Sheet[] = preview.sheets;
-    content = (
-      <>
-        {sheets.length > 1 && (
-          <TabList size="small" selectedValue={sheet} onTabSelect={(_, d) => setSheet(d.value as number)}>
-            {sheets.map((s, i) => (
-              <Tab key={`${s.name}-${i}`} value={i}>
-                {s.name}
-              </Tab>
-            ))}
-          </TabList>
-        )}
-        <SheetView sheet={sheets[Math.min(sheet, sheets.length - 1)]} />
-      </>
-    );
+    content = <SheetViewer key={target.id} sheets={preview.sheets as Sheet[]} />;
   } else if (preview.kind === 'document') {
-    content = (
-      <article className={styles.article}>
-        {preview.blocks.length === 0 && <Body1 className={styles.note}>This document has no text in it.</Body1>}
-        {preview.blocks.map((b: any, i: number) =>
-          b.type === 'heading' ? (
-            <Subtitle2 key={i}>{b.text}</Subtitle2>
-          ) : b.type === 'bullet' ? (
-            <Body1 key={i} className={styles.bullet}>
-              • {b.text}
-            </Body1>
-          ) : b.type === 'table' ? (
-            <SheetView
-              key={i}
-              sheet={{ name: '', header: b.rows[0] ?? [], rows: b.rows.slice(1), total_rows: b.rows.length - 1, truncated: false }}
-            />
-          ) : (
-            <Body1 key={i}>{b.text}</Body1>
-          ),
-        )}
-      </article>
-    );
+    content = <DocViewer blocks={preview.blocks} assetId={target.id} />;
   } else if (preview.kind === 'slides') {
-    /* The deck's positioned layout needs the old CRT stylesheet; this reads
-       the same slides as an outline — each slide's text in order, its
-       pictures beside it — which is what someone checking a generated deck
-       is actually reading for. */
     content =
       preview.slides.length === 0 ? (
         <Body1 className={styles.note}>This deck has no slides.</Body1>
       ) : (
-        preview.slides.map((slide: any) => (
-          <section key={slide.index} className={styles.slide}>
-            <Caption1 className={styles.note}>Slide {slide.index}</Caption1>
-            {slide.shapes
-              .filter((s: any) => s.type !== 'image' && s.text)
-              .map((s: any, i: number) =>
-                s.title ? <Subtitle2 key={i}>{s.text}</Subtitle2> : <Body1 key={i}>{s.text}</Body1>,
-              )}
-            {slide.shapes
-              .filter((s: any) => s.type === 'image' && s.ref)
-              .map((s: any, i: number) => (
-                <img
-                  key={`img-${i}`}
-                  src={`${API}/assets/${target.id}/slide-image/${s.ref}`}
-                  alt={s.alt || ''}
-                  className={styles.slideImage}
-                />
-              ))}
-          </section>
-        ))
+        <SlideViewer key={target.id} deck={preview} assetId={target.id} name={target.name} keys={deckKeys} />
       );
   } else {
     content = (
@@ -389,6 +330,14 @@ export function FilePreviewDialog({
     );
   }
 
+  /* Esc closes it from anywhere inside: a menu button in here (Outline) kept the key for
+     itself even with its menu shut. An open menu or a search with words in it goes first. */
+  const closes = (e: React.KeyboardEvent) => {
+    if (e.key !== 'Escape' || e.isPropagationStopped()) return false;
+    const el = e.target as HTMLElement;
+    return !el.closest('[role="menu"],[aria-expanded="true"]') && !(el instanceof HTMLInputElement && el.value);
+  };
+
   if (docked) {
     return (
       <aside
@@ -398,6 +347,10 @@ export function FilePreviewDialog({
         onKeyDown={(e) => {
           if (e.key === 'Escape' && !e.defaultPrevented && !(e.target as HTMLElement).closest('[role="dialog"],[role="menu"]')) {
             onClose();
+            return;
+          }
+          if (turnsSlide(e)) {
+            e.preventDefault();
             return;
           }
           const step = canMove ? arrowNavigates(e, actualSize) : 0;
@@ -429,8 +382,18 @@ export function FilePreviewDialog({
   return (
     <Dialog open onOpenChange={(_, d) => !d.open && onClose()}>
       <DialogSurface
+        ref={surface}
+        tabIndex={-1}
         className={styles.surface}
         onKeyDown={(e) => {
+          if (closes(e)) {
+            onClose();
+            return;
+          }
+          if (turnsSlide(e)) {
+            e.preventDefault();
+            return;
+          }
           const step = canMove ? arrowNavigates(e, actualSize) : 0;
           if (!step) return;
           e.preventDefault();

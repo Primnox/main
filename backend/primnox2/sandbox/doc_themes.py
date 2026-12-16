@@ -27,15 +27,16 @@ THEMES: dict[str, dict] = {
     "midnight":  {"bg": "060A1A", "text": "E7EAF7", "muted": "878CA1", "primary": "6EA8FF", "accent": "FF7AB8", "dark": True},
     "ember":     {"bg": "140F0B", "text": "F6ECE0", "muted": "908779", "primary": "F5A524", "accent": "FF6B5E", "dark": True},
     "phosphor":  {"bg": "040A06", "text": "D4E8D6", "muted": "7C8C7E", "primary": "4ADE80", "accent": "D9F99D", "dark": True},
-    "paper":     {"bg": "F6F4EF", "text": "100F0E", "muted": "6B6862", "primary": "4B3FBF", "accent": "B8501F", "dark": False},
+    "paper":     {"bg": "F6F4EF", "text": "100F0E", "muted": "64615B", "primary": "4B3FBF", "accent": "B8501F", "dark": False},
     "clinical":  {"bg": "FFFFFF", "text": "0A0A0A", "muted": "6B6B6B", "primary": "1447E6", "accent": "D81B4A", "dark": False},
     # sand's muted was 7A7266 and mono's was 6E6E6E: 3.79:1 and 4.51:1 against
     # their own backgrounds, so captions and footers on the light themes sat at
     # or under the WCAG AA floor. Darkened to 4.8:1 and 4.79:1 — the same colour
     # a shade down, which nobody will notice except the people who could not
-    # read it. `test_every_theme_meets_contrast` holds the line.
-    "sand":      {"bg": "ECE5D8", "text": "241D13", "muted": "6A6255", "primary": "1C6B47", "accent": "B0451A", "dark": False},
-    "mono":      {"bg": "F2F1EE", "text": "121212", "muted": "6A6A6A", "primary": "121212", "accent": "3F3F3F", "dark": False},
+    # read it. `test_every_theme_meets_contrast` holds the line. A shade further on
+    # 2026-12-16, with paper's: they passed on the page but not on a card.
+    "sand":      {"bg": "ECE5D8", "text": "241D13", "muted": "605949", "primary": "1C6B47", "accent": "B0451A", "dark": False},
+    "mono":      {"bg": "F2F1EE", "text": "121212", "muted": "606060", "primary": "121212", "accent": "3F3F3F", "dark": False},
 }
 
 # Topic palettes, from the palette table in Anthropic's pptx skill (Apache-2.0,
@@ -424,7 +425,9 @@ class Deck:
         if not cover:
             return {"bg": None, "text": self.t["text"], "muted": self.t["muted"],
                     "ghost": self.t["surface"], "accent": self.t["accent"]}
-        return {"bg": cover, "text": "FFFFFF", "muted": mix("FFFFFF", cover, 0.18),
+        # As quiet as it can be and still be read: 18% was 3.9:1 on terracotta.
+        quiet = next((m for m in (mix("FFFFFF", cover, k / 100) for k in (18, 12, 8, 4)) if contrast_ratio(m, cover) >= 4.5), "FFFFFF")
+        return {"bg": cover, "text": "FFFFFF", "muted": quiet,
                 "ghost": mix(cover, "FFFFFF", 0.12), "accent": mix("FFFFFF", cover, 0.1)}
 
     def _chrome(self, slide, muted: str | None = None) -> None:
@@ -542,8 +545,18 @@ class Deck:
                      "right": PP_ALIGN.RIGHT}[align]
         for i, line in enumerate(items):
             p = frame.paragraphs[0] if (first and i == 0) else frame.add_paragraph()
-            p.text = f"{prefix}{line}"
+            p.text = str(line) if prefix else f"{line}"
             p.alignment = alignment
+            if prefix:
+                # A real bullet with a hanging indent: typed into the text, a long
+                # point's second line began under the dash instead of under its words.
+                from pptx.oxml.ns import qn
+                ppr = p._p.get_or_add_pPr()
+                hang = int(size * 1.3) * 12700
+                ppr.set("marL", str(hang))
+                ppr.set("indent", str(-hang))
+                mark = ppr.makeelement(qn("a:buChar"), {"char": prefix.strip()})
+                ppr.append(mark)
             p.line_spacing = leading(size)
             for target in (p.font, *(r.font for r in p.runs)):
                 target.size = Pt(size)
@@ -608,7 +621,7 @@ class Deck:
             frame.word_wrap = True
             frame.auto_size = MSO_AUTO_SIZE.NONE
             size = _fit_list(items, CONTENT_W - 40, height, start="h3", space=16)
-            self._lines(frame, items, size, self.t["text"], prefix="—   ", space=16)
+            self._lines(frame, items, size, self.t["text"], prefix="–", space=16)
         return self
 
     def two_column(self, title: str, left: list[str], right: list[str],
@@ -635,7 +648,7 @@ class Deck:
             frame.auto_size = MSO_AUTO_SIZE.NONE
             if items:
                 size = _fit_list(items, col_w - 32, height, start="h3")
-                self._lines(frame, items, size, self.t["text"], prefix="—   ")
+                self._lines(frame, items, size, self.t["text"], prefix="–")
         return self
 
     def compare(self, title: str, left_title: str, left: list[str],
@@ -666,7 +679,7 @@ class Deck:
             self._lines(frame, [heading], SCALE["h3"], colour, bold=True, space=16)
             if items:
                 self._lines(frame, items, shared, self.t["text"], first=False,
-                            prefix="—   ")
+                            prefix="–")
         return self
 
     def bento(self, title: str, cards: list) -> "Deck":
@@ -808,6 +821,7 @@ class Deck:
     def table(self, title: str, rows: list[list], header: bool = True) -> "Deck":
         """A real table. The spec asks for 15+ row comparisons, so this paginates
         rather than shrinking type past the readability floor."""
+        from pptx.enum.text import PP_ALIGN
         from pptx.util import Pt
 
         rows = [list(r) for r in rows if r]
@@ -833,17 +847,23 @@ class Deck:
             tbl.first_row = bool(head)
             tbl.horz_banding = False
             cell_size = SCALE["small"] if n_rows <= 7 else SCALE["caption"]
+            right = _right_columns(data, bool(head))
             for r, row in enumerate(data):
                 for c in range(n_cols):
                     cell = tbl.cell(r, c)
                     cell.text = str(row[c]) if c < len(row) else ""
                     para = cell.text_frame.paragraphs[0]
-                    para.font.size = Pt(cell_size)
-                    para.font.name = self.body_font
                     is_head = head is not None and r == 0
-                    para.font.bold = is_head
-                    para.font.color.rgb = _rgb(self.t["primary"] if is_head
-                                               else self.t["text"])
+                    if c in right:
+                        para.alignment = PP_ALIGN.RIGHT
+                    # On the runs too: PowerPoint ignores a paragraph's own default type,
+                    # so a table set that way came out in the template's 18pt black.
+                    for font in (para.font, *(x.font for x in para.runs)):
+                        font.size = Pt(cell_size)
+                        font.name = self.body_font
+                        font.bold = is_head
+                        font.color.rgb = _rgb(self.t["primary"] if is_head
+                                              else self.t["text"])
                     cell.fill.solid()
                     cell.fill.fore_color.rgb = _rgb(
                         self.t["surface"] if is_head else self.t["bg"])
@@ -998,7 +1018,7 @@ class Deck:
                         bold=True, space=12)
             if items:
                 self._lines(frame, [str(v) for v in items], SCALE["caption"],
-                            self.t["text"], first=False, space=6, prefix="—   ")
+                            self.t["text"], first=False, space=6, prefix="–")
         return self
 
     def appendix(self, title: str, rows: list) -> "Deck":
@@ -1135,7 +1155,7 @@ class Report:
         from reportlab.platypus import SimpleDocTemplate
 
         self.filename = filename
-        self.t = globals()["theme"](theme)
+        self.t = globals()["theme"](theme or PAGE_THEME)
         self.story: list = []
         self._doc = SimpleDocTemplate(
             filename, pagesize=A4,
@@ -1143,6 +1163,7 @@ class Report:
             topMargin=22 * mm, bottomMargin=20 * mm,
             title=title or filename,
         )
+        self._label = title or ""
         if title:
             self.title(title, subtitle)
 
@@ -1163,17 +1184,43 @@ class Report:
     def title(self, text: str, subtitle: str | None = None) -> "Report":
         from reportlab.platypus import Paragraph, Spacer
 
-        self.story.append(Paragraph(text, self._style("t", 26, self.t["text"], bold=True, space=4, sample=text)))
+        self.story.append(Paragraph(text, self._style("t", 26, self.t["text"], leading=30, bold=True, space=4, sample=text)))
         if subtitle:
             self.story.append(Paragraph(subtitle, self._style("st", 12, self.t["muted"], sample=subtitle)))
         self.story.append(Spacer(1, 14))
         return self
 
-    def heading(self, text: str) -> "Report":
+    def heading(self, text: str, level: int = 1) -> "Report":
+        from reportlab.platypus import Paragraph
+
+        size, colour = (15, self.t["primary"]) if level <= 1 else (12, self.t["text"])
+        style = self._style("h", size, colour, leading=size * 1.25, bold=True, space=5, sample=text)
+        style.spaceBefore = 18 if level <= 1 else 12
+        style.keepWithNext = 1      # never alone at the foot of a page
+        self.story.append(Paragraph(text, style))
+        return self
+
+    def callout(self, text: str) -> "Report":
+        """The one thing to take away, on a quiet panel."""
         from reportlab.platypus import Paragraph, Spacer
 
-        self.story.append(Spacer(1, 10))
-        self.story.append(Paragraph(text, self._style("h", 15, self.t["primary"], bold=True, space=4, sample=text)))
+        style = self._style("c", 11, self.t["text"], space=0, sample=text)
+        style.backColor = self._colour(surfaces(self.t)["surface"])
+        style.borderPadding = 10
+        style.leftIndent = style.rightIndent = 10
+        self.story += [Spacer(1, 14), Paragraph(text, style), Spacer(1, 18)]
+        return self
+
+    def picture(self, path: str, caption: str | None = None) -> "Report":
+        from reportlab.lib.utils import ImageReader
+        from reportlab.platypus import Image, KeepTogether, Paragraph, Spacer
+
+        w, h = ImageReader(path).getSize()
+        scale = min(self._doc.width / w, self._doc.height * 0.6 / h)
+        parts = [Image(path, width=w * scale, height=h * scale, hAlign="LEFT"), Spacer(1, 4)]
+        if caption:
+            parts.append(Paragraph(caption, self._style("cap", 9, self.t["muted"], space=10, sample=caption)))
+        self.story.append(KeepTogether(parts))
         return self
 
     def text(self, body: str) -> "Report":
@@ -1185,9 +1232,11 @@ class Report:
     def bullets(self, items: list[str]) -> "Report":
         from reportlab.platypus import Paragraph
 
-        style = self._style("b", 10.5, self.t["text"], space=4, sample="".join(items))
+        # A hanging indent: a long point's second line starts under its words, not its mark.
+        style = self._style("b", 10.5, self.t["text"], space=4, sample="".join(str(i) for i in items))
+        style.leftIndent, style.bulletIndent = 14, 2
         for item in items:
-            self.story.append(Paragraph(f"&mdash;&nbsp;&nbsp;{item}", style))
+            self.story.append(Paragraph(str(item), style, bulletText="\u2022"))
         return self
 
     def table(self, rows: list[list], header: bool = True) -> "Report":
@@ -1195,22 +1244,31 @@ class Report:
 
         if not rows:
             return self
-        t = Table([[str(c) for c in r] for r in rows], hAlign="LEFT")
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.platypus import Paragraph, Spacer
+
+        width = max(len(r) for r in rows)
+        right = _right_columns(rows, header)
         everything = "".join(str(c) for r in rows for c in r)
-        commands = [
-            ("FONTNAME", (0, 0), (-1, -1), _pdf_font(everything)),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("TEXTCOLOR", (0, 0), (-1, -1), self._colour(self.t["text"])),
-            ("LINEBELOW", (0, 0), (-1, -1), 0.25, self._colour(self.t["muted"])),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("LEFTPADDING", (0, 0), (-1, -1), 4),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-        ]
+        # Cells are paragraphs, so a long one wraps. Plain strings ran off the page's edge.
+        plain = self._style("td", 9.5, self.t["text"], leading=13, space=0, sample=everything)
+        head = self._style("th", 9.5, self.t["primary"], leading=13, bold=True, space=0, sample=everything)
+
+        def cell(n, c, value):
+            style = head if header and n == 0 else plain
+            return Paragraph(str(value), ParagraphStyle(f"{style.name}r", parent=style, alignment=2) if c in right else style)
+
+        share = [min(40, max([8] + [len(str(r[c])) for r in rows if c < len(r)])) for c in range(width)]
+        t = Table([[cell(n, c, r[c] if c < len(r) else "") for c in range(width)] for n, r in enumerate(rows)],
+                  colWidths=[self._doc.width * x / sum(share) for x in share], hAlign="LEFT", repeatRows=1 if header else 0)
+        s = surfaces(self.t)
+        commands = [("LINEBELOW", (0, 0), (-1, -1), 0.5, self._colour(s["line"])), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 6), ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]
         if header:
-            commands += [("FONTNAME", (0, 0), (-1, 0), _pdf_font(everything, bold=True)),
-                         ("TEXTCOLOR", (0, 0), (-1, 0), self._colour(self.t["primary"]))]
+            commands.append(("BACKGROUND", (0, 0), (-1, 0), self._colour(s["surface"])))
         t.setStyle(TableStyle(commands))
-        self.story.append(t)
+        self.story += [Spacer(1, 4), t, Spacer(1, 10)]
         return self
 
     def _paint(self, canvas, doc):
@@ -1224,8 +1282,12 @@ class Report:
         canvas.saveState()
         canvas.setFillColor(self._colour(self.t["bg"]))
         canvas.rect(0, 0, doc.pagesize[0], doc.pagesize[1], stroke=0, fill=1)
-        canvas.setFillColor(self._colour(self.t["primary"]))
-        canvas.rect(0, 0, 3 * mm, doc.pagesize[1], stroke=0, fill=1)
+        canvas.setFillColor(self._colour(self.t["muted"]))
+        canvas.setFont(_pdf_font(self._label), 8.5)
+        # The document's name on every page after the first, and the number on all of them.
+        if doc.page > 1 and self._label:
+            canvas.drawString(22 * mm, 11 * mm, self._label[:80])
+        canvas.drawRightString(doc.pagesize[0] - 22 * mm, 11 * mm, str(doc.page))
         canvas.restoreState()
 
     def save(self, filename: str | None = None) -> str:
@@ -1236,23 +1298,185 @@ class Report:
 
 
 # ── Word ─────────────────────────────────────────────────────────────────────
-class Doc:
-    """A themed Word document.
+# A document someone prints or sends on is dark text on a white page unless a theme is asked for.
+PAGE_THEME = "executive"
 
-        d = Doc("brief.docx", theme="sand", title="Urban Heat Islands")
-        d.heading("Causes"); d.text("…"); d.save()
+
+def _number_like(value) -> bool:
+    """A cell that lines up on the right: 1,200 · ₹2,800 · 12% · -4.5"""
+    return bool(re.fullmatch(r"\s*[-–(]?\s*[^\w\s.,-]{0,3}\s*-?\d[\d,.]*\s*(?:%|[A-Za-z]{1,3})?\)?\s*", str(value)))
+
+
+def _right_columns(rows: list[list], header: bool) -> set[int]:
+    body = rows[1:] if header else rows
+    width = max((len(r) for r in rows), default=0)
+    out = set()
+    for c in range(width):
+        cells = [str(r[c]).strip() for r in body if c < len(r) and str(r[c]).strip()]
+        if cells and all(_number_like(x) for x in cells):
+            out.add(c)
+    return out
+
+
+def style_docx(document, t: dict) -> None:
+    """Set the document's own styles, so headings appear in Word's navigation and a
+    table of contents works, and changing a style changes the whole document."""
+    from docx.enum.text import WD_LINE_SPACING
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Cm, Pt, RGBColor
+
+    def face(style, font, size, colour, before=0, after=0, line=None):
+        style.font.name, style.font.size, style.font.bold, style.font.italic = font, Pt(size), False, False
+        style.font.color.rgb = RGBColor.from_string(colour)
+        props = style.element.get_or_add_rPr()
+        fonts = props.find(qn("w:rFonts"))
+        if fonts is None:
+            fonts = OxmlElement("w:rFonts")
+            props.insert(0, fonts)
+        # The built-in headings name theme fonts, which win over a plain name.
+        for a in ("asciiTheme", "hAnsiTheme", "eastAsiaTheme", "cstheme"):
+            fonts.attrib.pop(qn(f"w:{a}"), None)
+        for a in ("ascii", "hAnsi", "cs"):
+            fonts.set(qn(f"w:{a}"), font)
+        f = style.paragraph_format
+        f.space_before, f.space_after = Pt(before), Pt(after)
+        if line:
+            f.line_spacing_rule, f.line_spacing = WD_LINE_SPACING.MULTIPLE, line
+
+    st = document.styles
+    face(st["Normal"], BODY_FONT, 11, t["text"], after=8, line=1.25)
+    face(st["Title"], DISPLAY_FONT, 28, t["text"], after=4, line=1.05)
+    face(st["Subtitle"], BODY_FONT, 13, t["muted"], after=20, line=1.2)
+    for name, size, colour, before, after in (("Heading 1", 18, t["primary"], 24, 6),
+                                              ("Heading 2", 14, t["text"], 18, 4),
+                                              ("Heading 3", 12, t["text"], 14, 2),
+                                              ("Heading 4", 11, t["muted"], 12, 2)):
+        face(st[name], DISPLAY_FONT, size, colour, before=before, after=after, line=1.1)
+        st[name].paragraph_format.keep_with_next = True
+    for name in ("List Bullet", "List Number"):
+        face(st[name], BODY_FONT, 11, t["text"], after=4, line=1.25)
+    face(st["Intense Quote"], BODY_FONT, 12, t["muted"], before=8, after=12, line=1.35)
+    # The built-in title and quote draw blue rules, which belong to no theme here.
+    for name in ("Title", "Intense Quote"):
+        ppr = st[name].element.get_or_add_pPr()
+        for border in ppr.findall(qn("w:pBdr")):
+            ppr.remove(border)
+    zoom = document.settings.element.find(qn("w:zoom"))
+    if zoom is not None and zoom.get(qn("w:percent")) is None:
+        zoom.set(qn("w:percent"), "100")      # python-docx's template leaves out what the format requires
+    for section in document.sections:
+        section.page_width, section.page_height = Cm(21), Cm(29.7)
+        section.left_margin = section.right_margin = Cm(2.5)
+        section.top_margin, section.bottom_margin = Cm(2.4), Cm(2.2)
+
+
+def page_numbers(document, t: dict, label: str = "") -> None:
+    """"Label · 3" at the foot of every page: the number is a field Word keeps right."""
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Pt, RGBColor
+
+    p = document.sections[0].footer.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    run = p.add_run(f"{label}  ·  " if label else "")
+    number = p.add_run()
+    for kind in ("begin", None, "end"):
+        el = OxmlElement("w:fldChar" if kind else "w:instrText")
+        if kind:
+            el.set(qn("w:fldCharType"), kind)
+        else:
+            el.text = "PAGE"
+        number._r.append(el)
+    for r in (run, number):
+        r.font.size = Pt(9)
+        r.font.color.rgb = RGBColor.from_string(t["muted"])
+
+
+def docx_table(document, t: dict, rows: list[list], header: bool = True, write=None):
+    """Rules between rows and none between columns, numbers on the right, and a header
+    row that comes back on the next page."""
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Pt, RGBColor
+
+    def el(tag, **attrs):
+        made = OxmlElement(f"w:{tag}")
+        for k, v in attrs.items():
+            made.set(qn(f"w:{k}"), str(v))
+        return made
+
+    s = surfaces(t)
+    width = max(len(r) for r in rows)
+    right = _right_columns(rows, header)
+    table = document.add_table(rows=0, cols=width)
+    table.autofit = True
+    props = table._tbl.tblPr
+    borders = el("tblBorders")
+    for side in ("top", "bottom", "insideH"):
+        borders.append(el(side, val="single", sz=4, space=0, color=s["line"]))
+    margins = el("tblCellMar")
+    for side, size in (("top", 70), ("left", 100), ("bottom", 70), ("right", 100)):
+        margins.append(el(side, w=size, type="dxa"))
+    # Word refuses a table whose properties are out of the schema's order.
+    look = props.find(qn("w:tblLook"))
+    for part in (borders, margins):
+        if look is not None:
+            look.addprevious(part)
+        else:
+            props.append(part)
+    layout = props.find(qn("w:tblLayout"))
+    if layout is not None:
+        props.remove(layout)
+        margins.addprevious(layout)
+    for n, row in enumerate(rows):
+        made = table.add_row()
+        trpr = made._tr.get_or_add_trPr()
+        trpr.append(el("cantSplit"))
+        if header and n == 0:
+            trpr.append(el("tblHeader"))
+        for c, value in enumerate(list(row) + [""] * (width - len(row))):
+            cell = made.cells[c]
+            p = cell.paragraphs[0]
+            p.paragraph_format.space_after = Pt(0)
+            p.paragraph_format.line_spacing = 1.1
+            if c in right:
+                p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+            write(p, str(value)) if write else p.add_run(str(value))
+            for run in p.runs:
+                run.font.size = Pt(10)
+                if header and n == 0:
+                    run.bold = True
+                    run.font.color.rgb = RGBColor.from_string(t["primary"])
+            if header and n == 0:
+                cell._tc.get_or_add_tcPr().append(el("shd", val="clear", color="auto", fill=s["surface"]))
+    document.add_paragraph().paragraph_format.space_after = Pt(4)
+    return table
+
+
+class Doc:
+    """A themed Word document, built on Word's own styles.
+
+        d = Doc("brief.docx", title="Urban Heat Islands", subtitle="A short briefing")
+        d.heading("Causes"); d.text("…"); d.table([["Surface", "Peak"], ["Asphalt", "60 C"]])
+        print(d.save())
     """
 
     def __init__(self, filename: str, theme: str | None = None,
-                 title: str | None = None) -> None:
+                 title: str | None = None, subtitle: str | None = None) -> None:
         import docx
 
         self.filename = filename
-        self.t = globals()["theme"](theme)
+        self.t = globals()["theme"](theme or PAGE_THEME)
         self.document = docx.Document()
+        style_docx(self.document, self.t)
         self._paint_page()
+        self._label = title or ""
         if title:
-            self.title(title)
+            self.document.core_properties.title = title
+            self.title(title, subtitle)
 
     def _paint_page(self) -> None:
         """Word ignores a background colour unless it is told to display one,
@@ -1260,6 +1484,8 @@ class Doc:
         from docx.oxml.ns import qn
         from docx.oxml import OxmlElement
 
+        if self.t["bg"].upper() == "FFFFFF":
+            return
         root = self.document.element
         background = OxmlElement("w:background")
         background.set(qn("w:color"), self.t["bg"])
@@ -1267,44 +1493,434 @@ class Doc:
 
         settings = self.document.settings.element
         display = OxmlElement("w:displayBackgroundShape")
-        settings.append(display)
+        # The schema fixes the order of settings: this one follows the zoom.
+        zoom = settings.find(qn("w:zoom"))
+        if zoom is not None:
+            zoom.addnext(display)
+        else:
+            settings.insert(0, display)
 
-    def _colour(self):
-        from docx.shared import RGBColor
-
-        return RGBColor.from_string
-
-    def _write(self, text: str, size: int, colour: str, bold=False, font=BODY_FONT):
-        from docx.shared import Pt, RGBColor
-
-        p = self.document.add_paragraph()
-        run = p.add_run(text)
-        run.bold = bold
-        run.font.size = Pt(size)
-        run.font.name = font
-        run.font.color.rgb = RGBColor.from_string(colour)
-        return p
-
-    def title(self, text: str) -> "Doc":
-        self._write(text, 24, self.t["text"], bold=True, font=DISPLAY_FONT)
+    def title(self, text: str, subtitle: str | None = None) -> "Doc":
+        self.document.add_paragraph(str(text), style="Title")
+        if subtitle:
+            self.document.add_paragraph(str(subtitle), style="Subtitle")
         return self
 
-    def heading(self, text: str) -> "Doc":
-        self._write(text, 14, self.t["primary"], bold=True, font=DISPLAY_FONT)
+    def heading(self, text: str, level: int = 1) -> "Doc":
+        self.document.add_paragraph(str(text), style=f"Heading {max(1, min(4, int(level)))}")
         return self
 
     def text(self, body: str) -> "Doc":
-        self._write(body, 11, self.t["text"])
+        for part in str(body).split("\n\n"):
+            if part.strip():
+                self.document.add_paragraph(part.strip())
         return self
 
     def bullets(self, items: list[str]) -> "Doc":
         for item in items:
-            self._write(f"—  {item}", 11, self.t["text"])
+            self.document.add_paragraph(str(item), style="List Bullet")
+        return self
+
+    def steps(self, items: list[str]) -> "Doc":
+        for item in items:
+            self.document.add_paragraph(str(item), style="List Number")
+        return self
+
+    def table(self, rows: list[list], header: bool = True) -> "Doc":
+        if rows:
+            docx_table(self.document, self.t, rows, header)
+        return self
+
+    def callout(self, text: str, label: str | None = None) -> "Doc":
+        """The one thing to take away, on a quiet panel. Once or twice in a document."""
+        from docx.shared import RGBColor
+
+        table = docx_table(self.document, self.t, [[""]], header=False)
+        p = table.rows[0].cells[0].paragraphs[0]
+        from docx.oxml import OxmlElement
+        from docx.oxml.ns import qn
+        shade = OxmlElement("w:shd")
+        for k, v in (("val", "clear"), ("color", "auto"), ("fill", surfaces(self.t)["surface"])):
+            shade.set(qn(f"w:{k}"), v)
+        table.rows[0].cells[0]._tc.get_or_add_tcPr().append(shade)
+        if label:
+            run = p.add_run(f"{label}  ")
+            run.bold = True
+            run.font.color.rgb = RGBColor.from_string(self.t["primary"])
+        p.add_run(str(text))
+        return self
+
+    def picture(self, path: str, caption: str | None = None) -> "Doc":
+        from docx.shared import Cm, Pt, RGBColor
+
+        self.document.add_picture(path, width=Cm(16))
+        self.document.paragraphs[-1].paragraph_format.keep_with_next = bool(caption)
+        if caption:
+            run = self.document.add_paragraph().add_run(caption)
+            run.font.size = Pt(9)
+            run.font.color.rgb = RGBColor.from_string(self.t["muted"])
         return self
 
     def save(self, filename: str | None = None) -> str:
         target = filename or self.filename
+        if not self.document.sections[0].footer.paragraphs[0].runs:
+            page_numbers(self.document, self.t, self._label)
         self.document.save(target)
+        return target
+
+
+# ── Excel ────────────────────────────────────────────────────────────────────
+_REF = re.compile(r"\[([^\[\]]+)\]")
+
+
+def _work_out(expression: str) -> float | None:
+    """The value of a sum of plain numbers, so a formula can be stored with its answer.
+
+    A workbook holds a formula and its last result. Written with no result, every reader
+    but Excel (Primnox's own table view, a phone preview) shows 0 or the formula."""
+    import ast
+    import operator as op
+    ops = {ast.Add: op.add, ast.Sub: op.sub, ast.Mult: op.mul, ast.Div: op.truediv,
+           ast.USub: op.neg, ast.UAdd: op.pos}
+
+    def walk(n):
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)):
+            return n.value
+        if isinstance(n, ast.BinOp) and type(n.op) in ops:
+            return ops[type(n.op)](walk(n.left), walk(n.right))
+        if isinstance(n, ast.UnaryOp) and type(n.op) in ops:
+            return ops[type(n.op)](walk(n.operand))
+        raise ValueError(expression)
+    try:
+        return walk(ast.parse(expression, mode="eval").body)
+    except ZeroDivisionError:
+        return None
+
+
+class Sheet:
+    """A themed Excel workbook whose formulas work and already show their answers.
+
+        s = Sheet("budget.xlsx", title="Trip budget", currency="₹")
+        s.table("Costs", ["Item", "Planned", "Spent"],
+                [["Stay", 2800, 2600], ["Food", 1900, 2150]],
+                formats={"Planned": "money", "Spent": "money", "Left": "money"},
+                formulas={"Left": "=[Planned]-[Spent]"}, total=True)
+        s.chart("Costs", x="Item", y=["Planned", "Spent"])
+        s.summary([("Spent so far", "Costs.Spent"), ("Left", "Costs.Left")])
+        print(s.save())
+
+    Each table is a sheet of its own. Nothing is written until save()."""
+
+    FORMATS = ("text", "int", "number", "money", "percent", "date")
+    # Adding these up means nothing, so total=True leaves them out.
+    _NO_TOTAL = re.compile(r"\b(?:year|id|no|code|zip|pin|rate|price|age|rank|score)\b", re.I)
+
+    def __init__(self, filename: str, theme: str | None = None, title: str | None = None,
+                 subtitle: str | None = None, currency: str = "") -> None:
+        self.filename, self.heading, self.subtitle, self.currency = filename, title, subtitle, currency
+        self.t = globals()["theme"](theme or PAGE_THEME)
+        if self.t["dark"]:
+            # Excel's own cells and menus stay white, so a dark sheet is a dark patch in a white one.
+            print("primnox_docs: spreadsheets use a light theme; using executive.")
+            self.t = globals()["theme"](PAGE_THEME)
+        self._tables: dict[str, dict] = {}
+        self._charts: list[dict] = []
+        self._figures: list[tuple] = []
+
+    def table(self, name: str, columns, rows=None, formats: dict | None = None,
+              formulas: dict | None = None, total=False, note: str | None = None) -> "Sheet":
+        """`columns` and `rows`, or a pandas DataFrame in place of `columns`. A formula names
+        columns in brackets. `total` is True for every number column, or a list of names."""
+        if hasattr(columns, "itertuples"):
+            frame = columns
+            columns = [str(c) for c in frame.columns]
+            rows = [list(r) for r in frame.itertuples(index=False, name=None)]
+        name = re.sub(r"[\[\]:*?/\\]", " ", str(name)).strip()[:31] or "Sheet"
+        if name in self._tables:
+            raise ValueError(f"There is already a table called {name!r}; give each its own name.")
+        columns = [str(c) for c in columns]
+        formulas, formats = dict(formulas or {}), dict(formats or {})
+        data = [c for c in columns if c not in formulas]
+        everything = columns + [c for c in formulas if c not in columns]
+        clean: list[list] = []
+        for n, r in enumerate(rows or [], 1):
+            r = [r.get(c) for c in data] if isinstance(r, dict) else list(r)
+            if len(r) == len(columns) and len(data) != len(columns):
+                r = [v for c, v in zip(columns, r) if c not in formulas]
+            if len(r) != len(data):
+                raise ValueError(f"{name}: row {n} has {len(r)} values for {len(data)} columns ({', '.join(data)}).")
+            clean.append(r)
+        for c, f in formats.items():
+            if c not in everything:
+                raise ValueError(f"{name}: there is no column called {c!r} to format.")
+            if f not in self.FORMATS:
+                raise ValueError(f"{name}: format {f!r} is not one of {', '.join(self.FORMATS)}.")
+        for c, f in formulas.items():
+            for ref in _REF.findall(f):
+                if ref not in everything:
+                    raise ValueError(f"{name}: the formula for {c!r} names [{ref}], which is not a column.")
+        values = []
+        for r in clean:
+            row = {c: self._clean(v) for c, v in zip(data, r)}
+            for c, f in formulas.items():
+                row[c] = self._answer(f, row, c)
+            values.append(row)
+        kinds = {c: formats.get(c) or self._guess([r[c] for r in values]) for c in everything}
+        for c, k in kinds.items():
+            if k == "date":
+                for r in values:
+                    r[c] = self._date(r[c])
+        if total is True:
+            totals = [c for c in everything if kinds[c] in ("int", "number", "money") and not self._NO_TOTAL.search(c)]
+        else:
+            totals = [c for c in (total or []) if c in everything]
+        self._tables[name] = {"columns": everything, "rows": values, "kinds": kinds,
+                              "formulas": formulas, "totals": totals, "note": note}
+        return self
+
+    def chart(self, table: str, x: str, y, kind: str = "column", title: str | None = None) -> "Sheet":
+        """A native chart beside its table: column, bar, line, area or pie."""
+        y = [y] if isinstance(y, str) else list(y)
+        t = self._tables.get(table)
+        if not t:
+            raise ValueError(f"There is no table called {table!r} to chart.")
+        for c in [x, *y]:
+            if c not in t["columns"]:
+                raise ValueError(f"{table} has no column called {c!r}.")
+        if kind not in ("column", "bar", "line", "area", "pie"):
+            raise ValueError("A chart is column, bar, line, area or pie.")
+        self._charts.append({"table": table, "x": x, "y": y, "kind": kind,
+                             "title": title or f"{' and '.join(y)} by {x.lower()}"})
+        return self
+
+    def summary(self, figures: list) -> "Sheet":
+        """Big figures on a first sheet. Each is (label, value) or (label, value, format); the
+        value "Costs.Spent" is the total of that column, and stays linked to it."""
+        self._figures += [tuple(f) for f in figures]
+        return self
+
+    # ── reading what was passed ──
+    @staticmethod
+    def _clean(v):
+        if v is None or (isinstance(v, float) and v != v):
+            return None
+        if hasattr(v, "to_pydatetime"):
+            return v.to_pydatetime()      # pandas
+        if hasattr(v, "item") and not isinstance(v, (str, bytes)):
+            return v.item()               # numpy
+        return v
+
+    @staticmethod
+    def _date(v):
+        import datetime as dt
+        if isinstance(v, str):
+            try:
+                return dt.datetime.fromisoformat(v.strip())
+            except ValueError:
+                return v
+        return v
+
+    @staticmethod
+    def _guess(values: list) -> str:
+        import datetime as dt
+        have = [v for v in values if v not in (None, "")]
+        if not have:
+            return "text"
+        if all(isinstance(v, (dt.date, dt.datetime))
+               or (isinstance(v, str) and re.fullmatch(r"\d{4}-\d\d-\d\d", v)) for v in have):
+            return "date"
+        if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in have):
+            return "int" if all(float(v).is_integer() for v in have) else "number"
+        return "text"
+
+    @staticmethod
+    def _answer(formula: str, row: dict, column: str):
+        def put(m):
+            v = row.get(m.group(1))
+            return f"({v if isinstance(v, (int, float)) else 0})"
+        try:
+            return _work_out(_REF.sub(put, formula.strip().lstrip("=")))
+        except (ValueError, SyntaxError):
+            raise ValueError(f"The formula for {column!r} can use [column names], numbers and + - * / ( ). "
+                             "Work anything else out in Python and write the values.") from None
+
+    # ── writing ──
+    def save(self, filename: str | None = None) -> str:
+        import datetime as dt
+
+        import xlsxwriter
+        from xlsxwriter.utility import xl_col_to_name, xl_rowcol_to_cell
+
+        if not self._tables:
+            raise ValueError("Add a table before saving.")
+        known = {f"{n}.{c}" for n, table in self._tables.items() for c in table["totals"] if table["rows"]}
+        for f in self._figures:
+            v = f[1]
+            if isinstance(v, str) and v not in known and v.split(".", 1)[0] in self._tables and "." in v:
+                raise ValueError(f"{v!r} is not a totalled column. Totals here: "
+                                 f"{', '.join(sorted(known)) or 'none (pass total=True to table)'}.")
+        target = filename or self.filename
+        book = xlsxwriter.Workbook(target, {"strings_to_formulas": False, "strings_to_urls": False,
+                                            "nan_inf_to_errors": True})
+        t, s = self.t, surfaces(self.t)
+        base = {"font_name": BODY_FONT, "font_size": 11, "font_color": f"#{t['text']}", "valign": "vcenter"}
+        line = {"bottom": 1, "bottom_color": f"#{s['line']}"}
+        cur = f'"{self.currency}"' if self.currency else ""
+        shapes = {"text": "General", "int": "#,##0", "number": "#,##0.00", "percent": "0.0%",
+                  "date": "d mmm yyyy", "money": f"{cur}#,##0.00;[Red]-{cur}#,##0.00"}
+
+        def look_of(kind, values):
+            # Money in round numbers reads better without .00 down the column.
+            if kind != "money" or any(isinstance(v, (int, float)) and abs(v - round(v)) > 1e-9 for v in values):
+                return shapes[kind]
+            return f"{cur}#,##0;[Red]-{cur}#,##0"
+
+        made: dict[tuple, object] = {}
+
+        def fmt(**over):
+            key = tuple(sorted(over.items()))
+            if key not in made:
+                made[key] = book.add_format({**base, **over})
+            return made[key]
+
+        big = fmt(font_name=DISPLAY_FONT, font_size=20)
+        small = fmt(font_color=f"#{t['muted']}")
+        book.set_properties({"title": self.heading or ""})
+        front = book.add_worksheet("Summary" if "Summary" not in self._tables else "Overview") if self._figures else None
+        sheets = {n: book.add_worksheet(n) for n in self._tables}
+        totals_at: dict[str, tuple[str, float, str]] = {}
+
+        for name, table in self._tables.items():
+            ws, cols, rows = sheets[name], table["columns"], table["rows"]
+            only = len(self._tables) == 1
+            ws.hide_gridlines(2)
+            ws.set_row(0, 34)
+            ws.write_string(0, 0, self.heading if only and self.heading else name, big)
+            say = table["note"] or (self.subtitle if only else None)
+            if say:
+                ws.write_string(1, 0, say, small)
+            top = 3
+            ws.set_row(top, 24)
+            first, last = top + 1, top + max(len(rows), 1)
+            for c, col in enumerate(cols):
+                kind = table["kinds"][col]
+                side = "left" if kind == "text" else "right"
+                values = [r[col] for r in rows]
+                look = look_of(kind, values)
+                ws.write_string(top, c, col, fmt(bold=True, font_color=f"#{t['primary']}", bg_color=f"#{s['surface']}",
+                                                 bottom=2, bottom_color=f"#{t['primary']}", align=side))
+                cell = fmt(num_format=look, align=side, **line)
+                wrapped = fmt(num_format=look, align=side, text_wrap=True, **line)
+                longest = len(col) + 5      # room for the filter's arrow
+                for i, v in enumerate(values):
+                    at = (first + i, c)
+                    if col in table["formulas"]:
+                        sums = _REF.sub(lambda m: xl_rowcol_to_cell(at[0], cols.index(m.group(1))),
+                                        table["formulas"][col])
+                        ws.write_formula(*at, sums if sums.startswith("=") else f"={sums}", cell, "" if v is None else v)
+                    elif v is None or v == "":
+                        ws.write_blank(*at, None, cell)
+                    elif isinstance(v, bool):
+                        ws.write_string(*at, "Yes" if v else "No", cell)
+                    elif isinstance(v, (int, float)):
+                        ws.write_number(*at, v, cell)
+                    elif isinstance(v, (dt.date, dt.datetime)):
+                        ws.write_datetime(*at, v.replace(tzinfo=None) if isinstance(v, dt.datetime) else v, cell)
+                    else:
+                        ws.write_string(*at, str(v), wrapped if len(str(v)) > 44 else cell)
+                    if isinstance(v, (dt.date, dt.datetime)):
+                        shown = 12
+                    elif isinstance(v, (int, float)):
+                        shown = len(f"{v:,.2f}") + len(self.currency)
+                    else:
+                        shown = len(str(v or ""))
+                    longest = max(longest, shown + 2)
+                edge = {"top": 2, "top_color": f"#{t['primary']}"}
+                if col in table["totals"] and rows:
+                    added = sum(v for v in values if isinstance(v, (int, float)))
+                    letter = xl_col_to_name(c)
+                    ws.write_formula(last + 1, c, f"=SUM({letter}{first + 1}:{letter}{last + 1})",
+                                     fmt(num_format=look, bold=True, align="right", **edge), added)
+                    quoted = name.replace("'", "''")
+                    totals_at[f"{name}.{col}"] = (f"='{quoted}'!{xl_rowcol_to_cell(last + 1, c, True, True)}", added, look)
+                    longest = max(longest, len(f"{added:,.2f}") + len(self.currency) + 3)
+                elif table["totals"] and rows:
+                    ws.write_string(last + 1, c, "Total" if c == 0 else "", fmt(bold=True, **edge))
+                ws.set_column(c, c, max(10, min(longest, 46)), fmt())
+            if rows:
+                ws.autofilter(top, 0, last, len(cols) - 1)
+            ws.freeze_panes(top + 1, 1 if len(cols) > 5 else 0)
+            # On paper: a wide table lies down, the width fits, the header comes back on each page.
+            if len(cols) > 6:
+                ws.set_landscape()
+            ws.set_paper(9)
+            ws.fit_to_pages(1, 0)
+            ws.repeat_rows(top)
+            ws.set_footer("&R&9&P / &N")
+
+            shades = [t["primary"], mix(t["accent"], t["bg"], .35), t["muted"], mix(t["primary"], t["bg"], .6),
+                      mix(t["muted"], t["bg"], .5)]
+            for n, ch in enumerate(c for c in self._charts if c["table"] == name):
+                pie, one = ch["kind"] == "pie", len(ch["y"]) == 1
+                font = {"name": BODY_FONT, "size": 10, "color": f"#{t['muted']}", "bold": False}
+                chart = book.add_chart({"type": ch["kind"]})
+                x = cols.index(ch["x"])
+                for k, col in enumerate(ch["y"]):
+                    c = cols.index(col)
+                    part = {"name": [name, top, c], "categories": [name, first, x, last, x],
+                            "values": [name, first, c, last, c]}
+                    if pie:
+                        part["points"] = [{"fill": {"color": f"#{mix(t['primary'], t['bg'], min(.8, i * .16))}"},
+                                           "border": {"color": f"#{t['bg']}", "width": 1.5}} for i in range(len(rows))]
+                        part["data_labels"] = {"percentage": True, "category": True, "separator": "\n",
+                                               "position": "outside_end", "font": font}
+                    elif ch["kind"] == "line":
+                        part["line"] = {"color": f"#{shades[k % 5]}", "width": 2.25}
+                    else:
+                        part["fill"], part["gap"], part["overlap"] = {"color": f"#{shades[k % 5]}"}, 70, -6
+                        if one and len(rows) <= 12 and ch["kind"] != "area":
+                            part["data_labels"] = {"value": True, "font": font}
+                    chart.add_series(part)
+                chart.set_title({"name": ch["title"], "overlay": False,
+                                 "name_font": {"name": DISPLAY_FONT, "size": 13, "color": f"#{t['text']}", "bold": False}})
+                if not pie:
+                    grid = {"color": f"#{s['line']}", "width": .75}
+                    names = {"num_font": font, "line": grid, "major_tick_mark": "none", "major_gridlines": {"visible": False}}
+                    amounts = {"num_font": font, "line": {"none": True}, "major_tick_mark": "none",
+                               "major_gridlines": {"visible": True, "line": grid}}
+                    if ch["kind"] == "bar":
+                        names["reverse"] = True      # the first row at the top, as in the table
+                    chart.set_x_axis(names)
+                    chart.set_y_axis(amounts)
+                chart.set_legend({"none": True} if pie or one else {"position": "bottom", "font": font})
+                chart.set_chartarea({"border": {"none": True}, "fill": {"color": f"#{t['bg']}"}})
+                chart.set_size({"width": 560, "height": 320})
+                ws.insert_chart(top + n * 17, len(cols) + 1, chart, {"description": ch["title"]})
+
+        if front:
+            front.hide_gridlines(2)
+            front.set_column(0, 0, 34, fmt())
+            front.set_column(1, 1, 24, fmt())
+            front.set_row(0, 34)
+            front.write_string(0, 0, self.heading or "Summary", big)
+            if self.subtitle:
+                front.write_string(1, 0, self.subtitle, small)
+            for n, f in enumerate(self._figures):
+                label, value, row = str(f[0]), f[1], 3 + n
+                figure = {"font_name": DISPLAY_FONT, "font_size": 18, "font_color": f"#{t['primary']}", "align": "right", **line}
+                front.set_row(row, 36)
+                front.write_string(row, 0, label, fmt(font_color=f"#{t['muted']}", **line))
+                if isinstance(value, str) and value in totals_at:
+                    ref, worked, look = totals_at[value]
+                    front.write_formula(row, 1, ref, fmt(num_format=shapes[f[2]] if len(f) > 2 else look, **figure), worked)
+                elif isinstance(value, (int, float)) and not isinstance(value, bool):
+                    kind = f[2] if len(f) > 2 else ("int" if float(value).is_integer() else "number")
+                    front.write_number(row, 1, value, fmt(num_format=look_of(kind, [value]), **figure))
+                else:
+                    front.write_string(row, 1, str(value), fmt(**figure))
+            front.set_paper(9)
+            front.activate()
+        book.close()
         return target
 
 

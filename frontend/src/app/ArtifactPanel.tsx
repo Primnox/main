@@ -762,6 +762,12 @@ export function ArtifactPanel({
             </>
           ) : (
             <>
+              {isPage && (
+                // The words "polish the design" also bring the design skill with them.
+                <MenuItem icon={<PnxSparkle />} onClick={() => quick('Polish the design. Keep everything it does and says. Give it a clear look that fits its subject, stronger type and spacing, and fix anything hard to read or use.')}>
+                  Polish the design
+                </MenuItem>
+              )}
               <MenuItem icon={<PnxList />} onClick={() => quick('Review the code: point out bugs, risks and improvements, then apply the ones that are clearly right.')}>
                 Review code
               </MenuItem>

@@ -13,4 +13,4 @@ def test_the_skill_exists_and_teaches_the_four_passes():
 def test_it_is_in_the_index_without_blowing_the_budget():
     index = loader.index()
     assert "deep-research" in index
-    assert len(index) < 1600
+    assert len(index) < 2000

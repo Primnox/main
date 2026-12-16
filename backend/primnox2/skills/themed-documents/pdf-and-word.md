@@ -15,8 +15,11 @@ file was actually written.
     r.table([['Surface', 'Peak temp'], ['Asphalt', '60 C'], ['Grass', '32 C']])
     print(r.save())
 
-`title` `heading` `text` `bullets` `table` — and `table` takes a list of rows,
-each row a list, the first row being the header.
+`title` `heading` `text` `bullets` `table` `callout` `picture`. `heading(text, level=2)`
+is the smaller one. `table` takes a list of rows, each row a list, the first being the
+header: long cells wrap, number columns line up on the right, and the header comes back
+on the next page. `callout(text)` is the one thing to take away. `picture(path, caption)`
+places an image the script made. Pages are numbered for you.
 
 ## Word
 
@@ -25,11 +28,13 @@ each row a list, the first row being the header.
     w.heading('Observations')
     w.text('The canopy dropped ambient temperature by four degrees.')
     w.bullets(['Measured at noon', 'Repeated over five days'])
+    w.table([['Surface', 'Peak'], ['Asphalt', '60 C'], ['Grass', '32 C']])
     print(w.save())
 
-`title` `heading` `text` `bullets`. A Word document has no table method — if the
-content is tabular, either build a deck with `Deck.table` or a PDF with
-`Report.table`.
+The same calls as the PDF, plus `steps([...])` for a numbered list and
+`callout(text, label='Note')`. Everything uses Word's own styles, so the navigation pane
+and a table of contents work, and the user can restyle it all at once. Never type a dash
+or a number to make a list.
 
 ## A chart that matches the document
 

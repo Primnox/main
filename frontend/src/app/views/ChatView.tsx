@@ -1168,6 +1168,7 @@ export function ChatView({
         ...sent.filter((a) => a.status === 'ready' && a.id).map((a) => ({ id: a.id as string, name: a.name, kind: '' })),
       ]);
     } catch (e) {
+      sendNext.current = false; // it would send this same one again, unasked
       setDraft(text);
       setAttachments(sent);
       // In words, not the browser's "Failed to fetch" when the engine is down.

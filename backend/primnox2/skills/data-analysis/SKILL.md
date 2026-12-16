@@ -61,16 +61,19 @@ Check your own result before reporting it. An empty dataframe, a column of
 
 Files the script writes become openable in the app. An `.xlsx` renders as a
 browsable table there, so it is the better deliverable when the answer is a
-table rather than one number:
+table rather than one number. Make it with `Sheet`, which formats it and writes
+totals that work (the `spreadsheets` skill has the rest):
 
-    df.to_excel('sales.xlsx', index=False)
+    from primnox_docs import Sheet
+    s = Sheet('sales.xlsx', title='Sales')
+    s.table('By month', df, formats={'sales': 'money'}, total=True)
+    print(s.save())
 
 For a chart, or a deck or PDF built from the numbers, ask for the
 `themed-documents` skill — it has the builders and the matching palettes.
 
 Formulas written by openpyxl (`ws['B9'] = '=SUM(B2:B8)'`) hold no result until Excel opens the file, so the
-app and any other reader show the formula text. When the numbers matter, write the computed value
-and say so, or write both: the value in the cell and the formula in a note beside it.
+app and any other reader show the formula text. `Sheet` stores the answer with the formula.
 
 Which libraries are actually installed is listed in your system prompt; pandas,
 numpy, matplotlib, openpyxl and xlsxwriter are normally among them. Do not

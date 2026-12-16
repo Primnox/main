@@ -28,6 +28,9 @@ onto Primnox, which has no shell, no `npm` and no network in the sandbox.
 - **Each run starts in a fresh directory.** A file written by one run is gone
   in the next, so write, apply the theme, validate and read back the deck all
   inside `deck.js`, in one run.
+- **Primnox looks over the finished file** and its answer lists what is wrong: text
+  past its box, type too small or too faint, the same layout over and over. Fix those
+  in `deck.js` and run it once more before you reply.
 - **There is no LibreOffice and no `pdftoppm`**, so `soffice.py`,
   `thumbnail.py` and the image-based Visual QA cannot run. Do Content QA and
   File QA, and tell the user you have not seen the slides rendered.

@@ -4,8 +4,8 @@ The artifact is Markdown. It is read into a short list of blocks (headings,
 paragraphs, lists, tables, code, quotes) and each format draws those blocks its
 own way:
 
-  Word        built-in styles (Heading 1-3, List Bullet, List Number, Table
-              Grid), so headings show in the navigation pane and a table of
+  Word        built-in styles (Heading 1-3, List Bullet, List Number) in
+              Primnox's type and colours, so headings show in the navigation pane and a table of
               contents works, and bold, italic and code survive as runs.
   PowerPoint  the themed Deck the slide tools already use (sandbox/doc_themes):
               a title slide, then a slide per section, long lists split
@@ -170,7 +170,11 @@ def to_docx(title: str, markdown: str) -> bytes:
     import docx
     from docx.shared import Pt
 
+    from ..sandbox import doc_themes
+
     document = docx.Document()
+    look = doc_themes.theme(doc_themes.PAGE_THEME)
+    doc_themes.style_docx(document, look)
     blocks = parse(markdown)
     # The document's own first heading is its title; otherwise the artifact's.
     if not (blocks and blocks[0].kind == "heading" and blocks[0].level == 1):
@@ -202,17 +206,8 @@ def to_docx(title: str, markdown: str) -> bytes:
             run.font.name = "Consolas"
             run.font.size = Pt(9.5)
         elif b.kind == "table" and b.rows:
-            width = max(len(r) for r in b.rows)
-            table = document.add_table(rows=0, cols=width)
-            table.style = "Table Grid"
-            for n, row in enumerate(b.rows):
-                cells = table.add_row().cells
-                for c, value in enumerate(row + [""] * (width - len(row))):
-                    para = cells[c].paragraphs[0]
-                    write(para, value)
-                    if n == 0:
-                        for run in para.runs:
-                            run.bold = True
+            doc_themes.docx_table(document, look, b.rows, write=write)
+    doc_themes.page_numbers(document, look, title)
     buf = io.BytesIO()
     document.save(buf)
     return buf.getvalue()

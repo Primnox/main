@@ -2,6 +2,23 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Skills with taste, better files, and viewers that show them (2026-12-16)
+
+- **New skills:** designing a screen (nine worked-out looks, rules with numbers, what makes a page look generated,
+  and a checklist), building a backend, spreadsheets and diagrams. The app-building skill makes artifacts now,
+  not stored files that never run. **Primnox Web has the design, backend and diagram ones too**: it had none.
+- **Primnox checks finished work itself** (desktop). A page, deck, workbook or Word file is looked over as it is made,
+  and what is wrong (things that can't work here, text too faint or cut off, missing labels, numbers stored as
+  text) goes back to the model to fix before it answers.
+- **Excel files are designed:** formats, frozen headers, real totals, native charts and a summary sheet, with every
+  formula showing its answer in any viewer. Word files use real styles, with tables and page numbers. Tables in
+  a PDF no longer run off the page.
+- **The file viewers are new.** Slides look like slides, with charts, tables, thumbnails, notes and Present. Excel has
+  its formats, formulas, frozen headers, charts and search. Word reads in order on its page. A saved web page
+  opens as a page. Before, slides were a list of their words.
+- **Polish the design** is in a page's quick edits.
+- Wrapped points on a slide line up, and slide tables keep their type in PowerPoint.
+
 ### Pinned artifacts and a version timeline (2026-12-16)
 
 - **Pin an artifact** and it stays in the sidebar under "Your artifacts". Pressing it opens it on its own, filling

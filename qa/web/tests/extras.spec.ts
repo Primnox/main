@@ -599,3 +599,18 @@ test('EX-030 the timeline shows each version as a picture and goes back to one',
   await expect(line.getByRole('radio')).toHaveCount(4);
   await expect(line.getByRole('radio', { name: /the latest\. Went back to version 2/ })).toBeChecked();
 });
+
+test('EX-031 the design rules go with a page, and not with a question', async ({ app }) => {
+  const said = async () => JSON.stringify((await app.who.state()).completions.at(-1)!.messages);
+  await app.ask('build a calculator for tips');
+  expect(await said()).toContain('Designing a screen');
+  await app.ask('what is the capital of Peru');
+  expect(await said()).not.toContain('Designing a screen');
+  await app.ask(`a page ${TWEAK_PAGE}`);
+  const panel = app.page.getByRole('complementary', { name: /^Artifact panel/ });
+  await panel.getByRole('button', { name: 'Quick edits' }).click();
+  await app.page.getByRole('menuitem', { name: 'Polish the design' }).click();
+  await expect(app.asks.last()).toContainText('Polish the design');
+  await app.settled();
+  expect(await said()).toContain('Designing a screen');
+});

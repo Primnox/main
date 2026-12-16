@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import re
 
-from ..artifacts import service as artifacts
+from ..artifacts import review, service as artifacts
 from ..assets import service as assets
 from ..knowledge import graph as knowledge, live as live_graph
 from ..sandbox import manager, permissions as sandbox_permissions
@@ -121,6 +121,10 @@ def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str) -> dict:
             f"Run it again with {show} around the value you want. Do not state "
             "a result you have not seen."
         )
+
+    if result["ok"]:
+        # A deck, sheet or document is looked over before the model says it is done.
+        output += review.of_files(result.get("workspace"), created + (changes.get("modified") or []))
 
     return {
         "status": "success" if result["ok"] else "error",
@@ -1448,7 +1452,8 @@ def _artifact_create(args: dict, ctx: ToolContext) -> dict:
             "summary": f'created {art["kind"]} artifact "{art["title"]}"',
             "output": (f'artifact {art["id"]} v1 ({art["kind"]}, {art["bytes"]} bytes) is open beside '
                        "the chat for the user. Do not paste its content into your reply; say in a "
-                       "sentence what you made. To change it later, use artifact_update with this id."),
+                       "sentence what you made. To change it later, use artifact_update with this id."
+                       + review.of_artifact(art["kind"], args.get("content") or "")),
             "artifact_id": art["id"]}
 
 
@@ -1463,6 +1468,9 @@ register(ToolSpec(
                  "an artifact you already made, use artifact_update, not this. html must be one "
                  "self-contained page (inline CSS and JavaScript) that needs no network: it runs "
                  "offline and cannot load fonts, images or other scripts from the internet. "
+                 "Design it for its subject: no purple gradients, rows of identical cards or emoji "
+                 "icons, and every control works. Unless the ui-design skill is already in your "
+                 "instructions, read it first for a page people will look at or use. "
                  "The one exception is these libraries: add the usual <script src> tag and "
                  "Primnox swaps it for an offline copy. Tailwind: https://cdn.tailwindcss.com . "
                  "Chart.js: https://cdn.jsdelivr.net/npm/chart.js . D3: "

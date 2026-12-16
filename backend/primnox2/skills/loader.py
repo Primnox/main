@@ -52,6 +52,11 @@ class Skill:
     name: str
     description: str
     triggers: list[str] = field(default_factory=list)
+    # Skills that go WITH this one rather than instead of it. `with` always comes along
+    # (building an app needs the design rules); `pairs` only when the request matched
+    # that one too (a full-stack app is a screen and a server).
+    along: list[str] = field(default_factory=list)
+    pairs: list[str] = field(default_factory=list)
     body: str = ""
     root: Path | None = None
     # Where a downloaded skill came from (skills/finder.py); None for Primnox's own.
@@ -100,6 +105,10 @@ class Skill:
 _FRONTMATTER = re.compile(r"^---\s*\n(.*?)\n---\s*\n(.*)$", re.S)
 
 
+def _names(value: str | None) -> list[str]:
+    return [n.strip().lower() for n in (value or "").split(",") if n.strip()]
+
+
 def _parse(text: str, fallback_name: str, root: Path | None = None) -> Skill | None:
     match = _FRONTMATTER.match(text)
     if not match:
@@ -122,6 +131,8 @@ def _parse(text: str, fallback_name: str, root: Path | None = None) -> Skill | N
         name=fields.get("name") or fallback_name,
         description=fields.get("description", "").strip('"').strip("'"),
         triggers=triggers,
+        along=_names(fields.get("with")),
+        pairs=_names(fields.get("pairs")),
         body=body,
         root=root,
         source=source,
@@ -255,4 +266,13 @@ def select(text: str, limit: int = 2) -> list[Skill]:
             break
         chosen.append(skill)
         spent += len(skill.body)
+
+    # Companions, in what is left of the budget.
+    known, matched = all_skills(), {s.name for _, s in scored}
+    for skill in list(chosen):
+        for name in skill.along + [n for n in skill.pairs if n in matched]:
+            extra = known.get(name)
+            if extra and extra not in chosen and spent + len(extra.body) <= _budget():
+                chosen.append(extra)
+                spent += len(extra.body)
     return chosen

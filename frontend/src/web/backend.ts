@@ -39,6 +39,7 @@ import {
   type ArtifactKind,
   type ArtifactRec,
 } from './artifacts';
+import { skillPrompt } from './skills';
 import { isOpenRouter, webSearchPrompt, withWebSearch } from '../../../web/client/src/model/webSearch';
 import {
   FREE_BUSY_NO_BUDGET,
@@ -1323,7 +1324,7 @@ export class WebBackend {
     const open = () =>
       this.router.stream(
         {
-          system: system + nudge(decision, { artifacts: keeps, web: searches }),
+          system: system + skillPrompt(turn.user_message.text, keeps && (decision?.artifact ?? 0) >= 0.6) + nudge(decision, { artifacts: keeps, web: searches }),
           messages: clean,
           profile: ((p) => (searches ? { ...p, extraBody: withWebSearch(p.extraBody) } : p))(
             route ? { ...base, model: route.model, extraBody: route.extraBody } : base,

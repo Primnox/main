@@ -339,3 +339,12 @@ went back (both are kept on branch `labs`, `labs/strip-face`).
   you can do to it.** A new tool goes in the bar, and only for the kinds it works on.
 - **By hand or by asking, it is a version.** Tweaks and typed edits save the same way a reply's change does.
 - Tweaks touch styling only, never a page's scripts (`lib/artifactTweaks.ts`).
+
+## What Primnox makes for people (2026-12-16)
+
+- **The rules the model designs by are in `backend/primnox2/skills/ui-design/SKILL.md`**, shared by desktop and web.
+  Its palettes are tested for contrast; change a colour and the test says if it can't be read.
+- **What a machine can check is checked** (`artifacts/review.py`), never left to a checklist the model says it did.
+  A check speaks only when it is sure: taste stays in the skill.
+- **A file is shown as it looks** (`assets/office_view.py`, `frontend/src/app/viewer/`). Slides, sheets and pages keep
+  their own colours, on white paper in a dark app too.

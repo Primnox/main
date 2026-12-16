@@ -10,6 +10,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
    jsdom setup is shared with packages/ui — tests/setup.ts is a copy of it. */
 export default defineConfig({
   plugins: [react()],
+  // As in vite.config.ts: src/web/skills.ts reads the desktop's skill files, above this folder.
+  server: { fs: { allow: [path.resolve(here, '..')] } },
   resolve: {
     alias: { '@primnox/ui': path.resolve(here, '../packages/ui/src') },
     /* packages/ui carries its own React and Fluent for its own tests. The app

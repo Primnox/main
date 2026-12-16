@@ -1,64 +1,31 @@
 ---
 name: interactive-apps
-description: building a small app, page or diagram the user keeps
-triggers: build an app, web app, small app, single-file, calculator app, build a calculator, make a calculator, dashboard, simulator, prototype, mockup, widget, a tool that, make a game, build a game, simple game, workspace, react component, html page, javascript app, flowchart, diagram, mermaid
+description: building a small app, page, tool or game the user keeps
+triggers: build an app, make an app, web app, small app, single-file, calculator app, build a calculator, make a calculator, dashboard, simulator, prototype, mockup, widget, a tool that, make a game, build a game, simple game, workspace, react component, html page, javascript app
+with: ui-design
 ---
 
-Code the user keeps goes in a workspace. It is versioned, it survives the chat,
-and it shows in the rail beside the conversation:
+Something to look at or use now is an artifact: `artifact_create` with kind `html`. It runs beside
+the chat, keeps its versions, and the user can pin it to the sidebar like an app. Change it later
+with `artifact_update`.
 
-    <tool name="create_workspace">{"kind": "html", "title": "Tip calculator",
-      "files": {"index.html": "<!doctype html>…"}}</tool>
+Use `create_workspace` only for source with several files that the user will run themselves.
+Nothing in a workspace runs: it stores text.
 
-`kind` is one of `react` `python` `markdown` `html` `notebook` `doc` `shell`.
-Editing later takes `update_workspace` with the `workspace_id` and **only the
-files that changed** — the rest carry forward on their own.
+Never store `.pdf`, `.pptx`, `.xlsx` or `.png` as text. Make those with `run_python`, which gives
+a real file.
 
-## A workspace is storage, not a computer
+## What the page has to survive
 
-Nothing in it runs. Creating one holds text and returns a version number, which
-is easy to mistake for having built something — measured: asked for a deck, the
-model wrote correct code, filed it in a workspace, and reported the deck as
-created. No file existed.
+- One self-contained file: the CSS and JavaScript are inside it. No build step, no package manager.
+- No network. Fonts, images and scripts from elsewhere do not load, apart from the libraries
+  `artifact_create` names. Draw with SVG, CSS or canvas.
+- Plain JavaScript for a small tool. React only when there is a lot of changing state.
+- Keep the data apart from the drawing: one `state`, one `render()`, one `save()`.
 
-So decide which of these you were actually asked for:
+## Build all of it
 
-- **Source the user will run themselves** — a script, a component, a page.
-  A workspace is right, and the job is done when it is stored.
-- **Something to look at or open now** — a document, a table, a chart, a
-  diagram. A workspace cannot deliver it. Produce a real file with `run_python`
-  instead; files a script writes become assets with a download, and `.pptx`,
-  `.xlsx`, `.pdf`, `.docx` and images all open in the app's own viewer.
-- **A picture of how something works** — put a ```mermaid fence in your reply.
-  It renders as a live, explorable flowchart, no workspace involved.
+Write the whole thing, with no "add the rest here". Think through the sums first: rounding, dates,
+dividing by zero, a negative number. If the logic matters, prove it with a few lines of `run_python`.
 
-Never store `.pdf`, `.pptx`, `.xlsx` or `.png` in a workspace. Those are
-binaries; text saved under that name is a broken file, not a document.
-
-## What the code has to survive
-
-There is no build step, no package manager, and no network — not when you write
-it, and not when the user opens it. `npm install`, a CDN `<script src>` and an
-`import` from node_modules all fail.
-
-Write one self-contained file. Inline the CSS and the JavaScript, keep the
-whole thing under a single `index.html`, and use no dependency the browser does
-not already have. A React `kind` means the file is JSX the user can drop into
-their own build — not something this app will compile.
-
-A whole one, as the tool actually takes it — one JSON object, the file content
-as one string:
-
-    <tool name="create_workspace">
-    {"kind": "html", "title": "Tip calculator", "files": {"index.html":
-     "<!doctype html><meta charset=utf-8><title>Tip</title><style>body{font:16px system-ui;margin:2rem}</style><input id=bill type=number><output id=out></output><script>bill.oninput=()=>out.value=(bill.value*0.15).toFixed(2)</script>"}}
-    </tool>
-
-## Before you hand it over
-
-If the logic can be checked, check it. A pure function is worth ten lines of
-`run_python` proving it returns what you claim; a rounding rule you asserted and
-never ran is the one that is wrong.
-
-Say where it went and what it is: the title, the version, and the one sentence
-of what it does. "Created a workspace" tells the user nothing they can act on.
+Then say in a sentence what it does and the one thing to try first.

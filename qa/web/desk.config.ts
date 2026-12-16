@@ -12,7 +12,7 @@ const off = { PRIMNOX2_MEMORY_PROBE: '0', PRIMNOX2_MEMORY_EMBEDDINGS: '0', PRIMN
 
 export default defineConfig({
   testDir: '.',
-  testMatch: 'desk.spec.ts',
+  testMatch: process.env.VIEW ? 'view.look.spec.ts' : 'desk.spec.ts',
   outputDir: './out/evidence-desk',
   timeout: 180_000,
   expect: { timeout: 10_000 },

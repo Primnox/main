@@ -905,8 +905,8 @@ class TestSkills:
         # Still an order of magnitude under inlining all bodies. Two paths to
         # slides now: code generation (35-40% on 0.5B) and design routing
         # (70-85% target). Both live in system prompt index.
-        # Fourteen skills now, about 1,470 chars: still one line each.
-        assert len(loader.index()) < 1600, "the always-present cost grew"
+        # Eighteen skills now, about 1,800 chars: still one line each.
+        assert len(loader.index()) < 2000, "the always-present cost grew"
         assert "from primnox_docs import Deck" not in prompt, \
             "the whole skill is inlined again — the point was that it is not"
 

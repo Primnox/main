@@ -1198,7 +1198,8 @@ async def preview_asset(asset_id: str) -> dict:
     asset = assets.get(asset_id)
     if asset is None:
         raise HTTPException(status_code=404, detail="That file no longer exists. It may have been deleted.")
-    return preview.describe(asset)
+    # A large workbook takes seconds to read, and every chat waited for it.
+    return await run_in_threadpool(preview.describe, asset)
 
 
 @app.get("/assets/{asset_id}/slide-image/{ref}")
@@ -1220,7 +1221,7 @@ async def slide_image(asset_id: str, ref: int):
     if not path.is_file():
         raise HTTPException(status_code=410, detail="The saved copy of this file is missing from disk. Attach it again.")
 
-    found = preview.slide_image(path, ref)
+    found = await run_in_threadpool(preview.slide_image, path, ref)
     if found is None:
         raise HTTPException(status_code=404, detail="That image isn't in this deck any more.")
     blob, content_type = found

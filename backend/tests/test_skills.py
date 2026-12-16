@@ -34,7 +34,8 @@ def test_the_always_on_index_stays_small():
     # 0.5B) via themed-documents, and design routing (70-85% target) via
     # design-routes. The index cost is still an order of magnitude under
     # inlining the bodies.
-    assert len(index) < 1600, f"skill index has grown to {len(index)} chars"
+    # Eighteen skills since 2026-12-16 (design, backend, diagrams, spreadsheets): about 450 tokens.
+    assert len(index) < 2000, f"skill index has grown to {len(index)} chars"
     for line in index.splitlines():
         if line.startswith("- "):
             assert len(line) < 110, f"a description sprawled: {line}"
@@ -67,8 +68,13 @@ def test_competing_skills_do_not_both_load():
 @pytest.mark.parametrize("request_text, expected", [
     ("what is the average of column B in this csv", "data-analysis"),
     ("analyse this spreadsheet for a correlation", "data-analysis"),
-    ("build me a small app to split a bill", "interactive-apps"),
-    ("draw a flowchart of the pipeline", "interactive-apps"),
+    ("draw a flowchart of the pipeline", "diagrams"),
+    ("make a spreadsheet to track rent", "spreadsheets"),
+    ("put this in excel", "spreadsheets"),
+    ("redesign my landing page", "ui-design"),
+    ("make it look better", "ui-design"),
+    ("write a rest api for bookings", "backend-building"),
+    ("add a webhook for payments", "backend-building"),
     ("remember that I work on Windows", "memory-and-recall"),
     ("search the knowledge graph for ingest_bytes", "memory-and-recall"),
     ("run the tests", "running-commands"),
@@ -176,3 +182,49 @@ def test_read_skill_rejects_an_unknown_file_without_crashing():
     out = registry.get("read_skill").handler(
         {"name": "frontend-slides", "file": "nope.css"}, ctx)
     assert out["status"] == "error"
+
+
+# ── skills that go together ──────────────────────────────────────────────────
+@pytest.mark.parametrize("request_text, expected", [
+    ("build me a small app to split a bill", ["interactive-apps", "ui-design"]),
+    ("make a dashboard of my sales", ["interactive-apps", "ui-design"]),
+    ("build a full stack app for bookings", ["ui-design", "backend-building"]),
+    ("a rest api with a nice ui", ["backend-building", "ui-design"]),
+])
+def test_an_app_is_built_with_the_design_rules(request_text, expected):
+    """Alternatives compete; these do not. An app without the design skill came out as
+    a bare page, and one with only the design skill stored it where nothing runs."""
+    assert [s.name for s in loader.select(request_text)] == expected
+
+
+def test_every_companion_exists():
+    skills = loader.all_skills()
+    for s in skills.values():
+        for name in s.along + s.pairs:
+            assert name in skills, f"{s.name} names {name}, which is not a skill"
+
+
+def test_every_direction_the_design_skill_offers_can_be_read():
+    """Colours given to the model as safe have to be. Text, muted text and the main
+    button's words at 4.5:1, on the page and on its surfaces."""
+    import re
+
+    from primnox2.artifacts.review import contrast
+    rows = re.findall(r"^\| (\w+) \|[^|]+\| (#\w+) \| (#\w+) \| (#\w+) \| (#\w+) \| (#\w+) \| (#\w+) \| (#\w+) \|",
+                      loader.get("ui-design").body, re.M)
+    assert len(rows) == 9
+    for name, page, surface, text, muted, _line, accent, on_accent in rows:
+        for what, ink, ground in (("text", text, page), ("text", text, surface), ("muted", muted, page),
+                                  ("muted", muted, surface), ("on accent", on_accent, accent), ("accent", accent, page)):
+            assert contrast(ink, ground) >= 4.5, f"{name}: {what} {ink} on {ground} is {contrast(ink, ground):.2f}:1"
+
+
+@pytest.mark.parametrize("theme", [t for t in __import__("primnox2.sandbox.doc_themes", fromlist=["THEMES"]).THEMES])
+def test_a_cover_can_be_read_on_every_theme(theme, tmp_path):
+    from primnox2.artifacts import review
+    from primnox2.sandbox import doc_themes
+    d = doc_themes.Deck(str(tmp_path / "a.pptx"), theme=theme, title="A title", subtitle="What it is about", footer="Foot")
+    d.section("Part one", "What comes next", number="01").kpi("Numbers", [("Days", "3"), ("Cost", "40")])
+    d.table("Costs", [["What", "Cost"], ["Boat", "100"]]).bullets("Points", ["One", "Two"])
+    d.save()
+    assert [n for n in review.review_pptx(tmp_path / "a.pptx") if "faint" in n] == []
