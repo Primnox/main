@@ -32,7 +32,8 @@ type Strip = {
   dispose(): void;
 };
 
-export type Place = { el: HTMLElement; mood: Mood; zoom: number; rank: number };
+/** `dark`: this place is dark whatever the theme is (the sign-in film). */
+export type Place = { el: HTMLElement; mood: Mood; zoom: number; rank: number; dark?: boolean };
 export type FaceState = 'idle' | 'loading' | 'ready' | 'failed';
 
 /** "#8e95e1" or "rgb(1 2 3)" as [r, g, b] from 0 to 1. */
@@ -91,7 +92,7 @@ function paint() {
     of('--pnx-main', [0.545, 0.576, 0.878]),
     of('--pnx-light', [0.753, 0.753, 0.988]),
     of('--pnx-deep', [0.36, 0.37, 0.57]),
-    document.documentElement.dataset.pnxMode === 'light',
+    document.documentElement.dataset.pnxMode === 'light' && !at?.dark,
   );
   still();
 }
@@ -214,6 +215,7 @@ function settle() {
     inView?.observe(best.el);
     sized?.observe(best.el);
     fit();
+    paint();
     strip.setMood(moment ?? best.mood);
     still();
     if (from && !prefersReducedMotion()) fly(canvas, from);

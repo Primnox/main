@@ -13,7 +13,8 @@ html:has(.cine), body:has(.cine) { overflow: hidden; }
   --ink-soft: rgba(241, 237, 228, 0.82); /* what you press */
   --ink-dim: rgba(241, 237, 228, 0.58);  /* what you read: 5.6:1 on the black */
   --ink-faint: rgba(241, 237, 228, 0.5); /* hints: 4.5:1 */
-  --bar: min(13vh, 120px);
+  --bar: min(9vh, 84px);
+  --ui: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
   --serif: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   position: fixed;
   inset: 0;
@@ -75,56 +76,51 @@ html:has(.cine), body:has(.cine) { overflow: hidden; }
   color: var(--ink-faint);
   transition: transform 1.1s cubic-bezier(0.76, 0, 0.24, 1);
 }
-.cine-bar.top { top: 0; transform: translateY(-100%); animation: cine-bar-top 1.2s cubic-bezier(0.76, 0, 0.24, 1) 0.15s forwards; }
-.cine-bar.bottom { bottom: 0; transform: translateY(100%); animation: cine-bar-bottom 1.2s cubic-bezier(0.76, 0, 0.24, 1) 0.15s forwards; }
+.cine-bar.top { top: 0; transform: translateY(-100%); animation: cine-bar-top 0.9s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
+.cine-bar.bottom { bottom: 0; transform: translateY(100%); animation: cine-bar-bottom 0.9s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
 @keyframes cine-bar-top { to { transform: translateY(0); } }
 @keyframes cine-bar-bottom { to { transform: translateY(0); } }
 .cine-bar .studio { color: var(--ink-dim); letter-spacing: 0.5em; }
-.cine-bar button {
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  color: var(--ink-soft);
-  font: inherit;
-  font-size: 14px;
-  letter-spacing: 0.14em;
-  text-transform: inherit;
-  cursor: pointer;
-  transition: color 0.3s ease;
-}
-.cine-bar button:hover { color: var(--ink); }
-.cine-bar button:focus-visible { color: var(--ink); outline: 2px solid var(--ink-dim); outline-offset: 2px; border-radius: 999px; }
-/* The way on, so it reads as the one to press. */
-.cine-bar button[type="submit"] { padding: 0 22px; border: 1px solid var(--ink-dim); border-radius: 999px; color: var(--ink); }
-.cine-bar button[type="submit"]:hover { border-color: var(--ink); }
-.cine-bar button:disabled { opacity: 0.4; cursor: default; }
-.cine-bar .acts { display: flex; gap: clamp(18px, 3vw, 40px); }
-
-/* The bottom bar's credits (Continue, Back…), over the bar once it's in. */
-.cine-bar.bottom.cine-acts { z-index: 4; background: transparent; transform: none; opacity: 0; animation: cine-fade 0.8s ease 0.9s forwards; }
-.cine.push .cine-bar.bottom.cine-acts { opacity: 0; animation: none; transition: opacity 0.3s ease; }
-
-/* The frame between the bars. */
-.cine-frame {
+/* Between the bars: the face, then the card under it, together in the middle. */
+.cine-body {
   position: absolute;
   inset: var(--bar) 0;
   z-index: 2;
-  display: grid;
-  place-items: center;
-  padding: 0 6vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 0 max(22px, 6vw);
 }
+.cine-face { flex: none; width: min(460px, 92vw); height: clamp(150px, 31vh, 270px); margin-bottom: -6px; display: grid; place-items: center; }
+.cine-mark { color: var(--ink); }
+.cine-scene { flex: none; width: 100%; min-height: 336px; }
 .cine-card { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; }
+.cine-lead { margin: 12px 0 0; font-family: var(--ui); font-size: 16px; line-height: 1.45; color: var(--ink-dim); text-wrap: balance; opacity: 0; animation: cine-fade 0.7s ease 0.35s forwards; }
+.cine-lead b { font-weight: 600; color: var(--ink-soft); overflow-wrap: anywhere; }
+
+/* The way on, under what you type; the other ways, quieter, under that. */
+.cine-acts { display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; animation: cine-fade 0.6s ease 0.5s forwards; }
+.cine-acts .quiet { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; }
+.cine button { min-height: 44px; padding: 0 8px; border: 0; border-radius: 999px; background: none; color: var(--ink-dim); font-family: var(--ui); font-size: 14px; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease, scale 0.2s ease; }
+.cine button:hover { color: var(--ink); }
+.cine button:focus-visible { color: var(--ink); outline: 2px solid var(--ink-soft); outline-offset: 2px; }
+.cine button.go { min-width: 220px; min-height: 48px; padding: 0 30px; background: var(--ink); color: #0b0b0d; font-size: 16px; font-weight: 600; }
+.cine button.go:hover { color: #0b0b0d; background: #fff; }
+.cine button.go:active { scale: 0.98; }
+.cine button:disabled { opacity: 0.45; cursor: default; }
 
 /* A title fades up out of black, its letters drifting a little closer. */
 .cine-title {
   margin: 0;
   font-weight: 400;
-  font-size: clamp(52px, 8.4vw, 148px);
+  font-size: clamp(44px, min(6.6vw, 10vh), 104px);
   line-height: 1;
   letter-spacing: -0.005em;
   opacity: 0;
-  animation: cine-title-in 2.6s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0.25s) forwards;
+  animation: cine-title-in 1.5s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0.25s) forwards;
 }
 .cine-title em { font-style: italic; }
 @keyframes cine-title-in {
@@ -135,10 +131,10 @@ html:has(.cine), body:has(.cine) { overflow: hidden; }
 
 /* What you type, set in the same face, part of the frame. No box. */
 .cine-type {
-  width: min(900px, 100%);
-  margin-top: clamp(28px, 5vh, 56px);
+  width: min(560px, 100%);
+  margin-top: clamp(14px, 2.6vh, 28px);
   opacity: 0;
-  animation: cine-fade 1.4s ease var(--type-delay, 1.1s) forwards;
+  animation: cine-fade 0.7s ease 0.4s forwards;
 }
 .cine-type input,
 .cine-type textarea {
@@ -151,14 +147,15 @@ html:has(.cine), body:has(.cine) { overflow: hidden; }
   caret-color: var(--ink);
   text-align: center;
   font-family: var(--serif);
-  font-size: clamp(26px, 3.4vw, 54px);
+  font-size: clamp(26px, 2.6vw, 36px);
   line-height: 1.2;
 }
 .cine-type input[type="password"] { letter-spacing: 0.25em; font-family: system-ui, sans-serif; font-size: clamp(22px, 2.6vw, 40px); }
+.cine-type input[type="password"]::placeholder { letter-spacing: normal; font-family: var(--serif); font-size: clamp(26px, 2.6vw, 36px); }
 .cine-type textarea { resize: none; min-height: 3.6em; font-size: clamp(20px, 2.2vw, 32px); }
 .cine-type input::placeholder, .cine-type textarea::placeholder { color: var(--ink-faint); font-style: italic; }
 /* A single hairline under what you type, barely there until you type. */
-.cine-rule { height: 1px; width: min(420px, 70%); margin: 18px auto 0; background: var(--ink-faint); transform: scaleX(0.2); transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s ease; }
+.cine-rule { height: 1px; width: min(420px, 100%); margin: 10px auto 0; background: var(--ink-faint); transform: scaleX(0.2); transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s ease; }
 .cine-type:focus-within .cine-rule, .cine-type.has .cine-rule { transform: scaleX(1); }
 .cine-type.bad .cine-rule { background: #e0796c; transform: scaleX(1); }
 .cine-type.bad { animation: cine-fade 0s forwards, cine-nudge 0.45s ease-in-out; }
@@ -167,26 +164,18 @@ html:has(.cine), body:has(.cine) { overflow: hidden; }
 @keyframes cine-breathe { 50% { opacity: 0.35; } }
 @keyframes cine-fade { to { opacity: 1; } }
 
-/* Messages are subtitles: lower third, italic, quiet. */
-.cine-sub {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: clamp(18px, 6vh, 64px);
-  text-align: center;
-  font-style: italic;
-  font-size: clamp(17px, 1.6vw, 24px);
-  color: var(--ink-dim);
-  animation: cine-fade-up 0.6s ease both;
-  padding: 0 8vw;
-}
+/* Show password, and Caps Lock, right where the typing is. */
+.cine-peek { display: flex; justify-content: space-between; align-items: center; width: min(420px, 100%); min-height: 40px; margin: 0 auto; font-family: var(--ui); font-size: 14px; color: #e9c9a0; }
+.cine-peek button { margin-left: auto; min-height: 40px; }
+
+/* What happened, next to what it is about. Its room is kept, so nothing jumps. */
+.cine-says { min-height: 48px; display: grid; place-items: center; padding: 4px 0; }
+.cine-sub { margin: 0; max-width: 52ch; font-family: var(--ui); font-size: 15px; line-height: 1.4; color: var(--ink-soft); text-wrap: balance; animation: cine-fade-up 0.35s ease both; }
 .cine-sub.err { color: #e9b8b0; }
 @keyframes cine-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-/* The cut: a hard frame of black between cards. */
-.cine.cut .cine-frame { visibility: hidden; }
-
 /* The end: push in through the title while the bars open and the black lifts. */
+.cine.push :is(.cine-lead, .cine-acts, .cine-type, .cine-says) { animation: none; opacity: 0; transition: opacity 0.3s ease; }
 .cine.push .cine-title { animation: none; transform: scale(2.6); filter: blur(14px); opacity: 0; transition: transform 1.3s cubic-bezier(0.7, 0, 0.3, 1), filter 1.1s ease 0.15s, opacity 0.9s ease 0.35s; }
 .cine.push .cine-bar.top { animation: none; transform: translateY(-100%); }
 .cine.push .cine-bar.bottom { animation: none; transform: translateY(100%); }
@@ -197,16 +186,26 @@ html:has(.cine), body:has(.cine) { overflow: hidden; }
 .cine-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (max-width: 600px) {
-  .cine { --bar: 9vh; }
-  .cine-bar { font-size: 10px; letter-spacing: 0.2em; }
-  .cine-bar .studio { display: none; }
+  .cine { --bar: calc(5vh + env(safe-area-inset-top, 0px)); }
+  .cine-scene { min-height: 320px; }
+  .cine button.go { width: 100%; max-width: 420px; }
+  .cine-acts { width: 100%; }
+}
+/* The keyboard is up, or the window is short: the words and the field come first. */
+@media (max-height: 620px) {
+  .cine { --bar: 28px; }
+  .cine-face { height: 120px; }
+}
+@media (max-height: 480px) {
+  .cine-face { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .cine-grain, .cine-flicker, .cine-title, .cine-type, .cine-type.bad, .cine-sub, .cine-bar.top, .cine-bar.bottom, .cine-type.busy input, .cine-acts {
     animation: none !important;
   }
-  .cine-title, .cine-type, .cine-bar.bottom.cine-acts { opacity: 1; }
+  .cine-lead { animation: none !important; }
+  .cine-title, .cine-type, .cine-acts, .cine-lead { opacity: 1; }
   .cine-bar.top, .cine-bar.bottom { transform: none; }
   .cine.push .cine-title, .cine.push .cine-bar, .cine.push, .cine-rule { transition: none !important; }
 }

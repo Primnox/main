@@ -64,7 +64,7 @@ describe('Primnox Web sign-in and vault', () => {
       expect(await screen.findByRole('heading', { name: 'Your secret?' }, { timeout: 3000 })).toBeTruthy();
       await user.type(await screen.findByLabelText('Password'), 'not-a-real-password');
       expect(screen.queryByText('not-a-real-password')).toBeNull();
-      await user.click(screen.getByRole('button', { name: 'Continue' }));
+      await user.click(screen.getByRole('button', { name: 'Sign in' }));
       expect(await screen.findByRole('heading', { name: 'Welcome back.' }, { timeout: 5000 })).toBeTruthy();
       expect(await screen.findByText('The app', {}, { timeout: 10_000 })).toBeTruthy();
       expect(screen.queryByText(/passphrase/i)).toBeNull();
@@ -140,7 +140,7 @@ describe('sentences', () => {
 });
 
 
-describe('Forgot your secret?', () => {
+describe('Forgot your password?', () => {
   function showWith(mock: MockAuthClient, recovery?: Recovery) {
     restore = servers();
     const auth = new SessionStore(mock);
@@ -168,7 +168,7 @@ describe('Forgot your secret?', () => {
     const user = userEvent.setup();
     await user.type(await screen.findByLabelText('Email'), 'someone@example.test');
     await user.click(screen.getByRole('button', { name: 'Continue' }));
-    await user.click(await screen.findByRole('button', { name: 'Forgot your secret?' }, { timeout: 3000 }));
+    await user.click(await screen.findByRole('button', { name: 'Forgot your password?' }, { timeout: 3000 }));
     expect(await screen.findByText(/If there\u2019s a Primnox account for someone@example.test/)).toBeTruthy();
     expect(mock.resets).toEqual(['someone@example.test']);
   }, 15_000);
@@ -182,7 +182,7 @@ describe('Forgot your secret?', () => {
     const box = await screen.findByLabelText('New password');
     await user.type(box, 'short');
     await user.click(screen.getByRole('button', { name: 'Continue' }));
-    expect(await screen.findByText('Use at least 8 characters.')).toBeTruthy();
+    expect(await screen.findByText(/Use at least 8 characters\./)).toBeTruthy();
     await user.type(box, '-but-longer-now');
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     expect(await screen.findByRole('heading', { name: 'Welcome back.' }, { timeout: 5000 })).toBeTruthy();

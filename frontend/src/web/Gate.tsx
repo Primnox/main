@@ -7,10 +7,12 @@
  *
  * Black, moving grain, a vignette and letterbox bars (stage.css). The bars
  * open once and stay for the whole sequence; cards fade up out of black and
- * leave by a hard cut. No labels, counters or hints in the frame: the little
- * there is to click (Continue, Back, Make an account) sits in the bottom bar
- * like a credit. Messages are subtitles. Nothing says whether an account
- * exists. A returning visitor never sees any of it.
+ * leave by a hard cut. Under each title one plain line says what it is for, and
+ * the way on is right below what you type: in the bottom bar, where it used to be,
+ * people looked for it (2026-12-16). Primnox's face is above it all: it wakes with
+ * the film, leans in while you type, glitches at a wrong password, and goes with
+ * you into the app. Nothing says whether an account exists. A returning visitor
+ * never sees any of it.
  *
  * A new account is set up with no passphrase (engine/session.ts, "standard");
  * "One more key." only appears for someone who turned on their own. */
@@ -20,6 +22,11 @@ import '@fontsource/instrument-serif/latin-400-italic.css';
 import type { Session } from './engine/session';
 import { signInError } from './account';
 import './stage.css';
+import { PrimnoxMark } from '@primnox/ui';
+import { Face } from '../app/face/Face';
+import { face, happened } from '../app/face/engine';
+import type { Mood } from '../app/face/faceMood';
+import { wokeUp } from '../app/face/HomeFace';
 
 /** What went wrong opening or saving the vault, as something to act on. */
 export function vaultError(e: unknown): string {
@@ -35,8 +42,8 @@ export function vaultError(e: unknown): string {
 
 /** A hard frame of black between two cards. */
 const CUT_MS = 260;
-/** "Welcome back." fades up over ~1.6 s, then is held long enough to read. */
-const WELCOME_HOLD_MS = 2400;
+/** "Welcome back." fades up over about a second, then is held long enough to read. */
+const WELCOME_HOLD_MS = 1500;
 /** The push-in and the bars opening. */
 const PUSH_MS = 1400;
 /** A reset link comes back to `/?reset=1`; Supabase adds the session (or an
@@ -60,8 +67,8 @@ const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.tri
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const later = (ms: number, fn: () => void) => setTimeout(fn, reducedMotion() ? 0 : ms);
 
-/** The screening room: grain, vignette, flicker, and the two bars. */
-function Film({ push = false, children }: { push?: boolean; children: ReactNode }) {
+/** The screening room: grain, vignette, flicker, the two bars, and Primnox's face. */
+function Film({ push = false, mood, children }: { push?: boolean; mood: Mood; children: ReactNode }) {
   return (
     <div className={`cine${push ? ' push' : ''}`}>
       <div className="cine-grain" aria-hidden="true" />
@@ -69,52 +76,73 @@ function Film({ push = false, children }: { push?: boolean; children: ReactNode 
       <div className="cine-flicker" aria-hidden="true" />
       <div className="cine-bar top" aria-hidden="true">
         <span className="studio">Primnox</span>
-        <span />
       </div>
-      <div className="cine-bar bottom" />
-      {children}
+      <div className="cine-bar bottom" aria-hidden="true" />
+      <div className="cine-body">
+        <div className="cine-face" onPointerDown={() => face.poke()} aria-hidden="true">
+          <Face
+            mood={mood}
+            width="100%"
+            height="100%"
+            zoom={1.3}
+            rank={5}
+            dark
+            fallback={<span className="cine-mark"><PrimnoxMark size={64} intro /></span>}
+          />
+        </div>
+        {/* Holds its room through the cuts, or the face would jump. */}
+        <div className="cine-scene">{children}</div>
+      </div>
     </div>
   );
 }
 
-/** One title card. `actions` go in the bottom bar, like a credit. */
+/** One title card: the title, what it is for, what you type, what happened, the way on. */
 function Card({
   title,
   plain,
+  lead,
   children,
   sub,
+  next,
   actions,
   delay,
 }: {
   title: ReactNode;
   plain: string;
+  /** One plain sentence. */
+  lead?: ReactNode;
   children?: ReactNode;
   sub?: { kind: 'err' | 'note'; text: string } | null;
+  /** The button that goes on. */
+  next?: ReactNode;
+  /** The quieter ways to go. */
   actions?: ReactNode;
   delay?: number;
 }) {
   return (
-    <>
-      <div className="cine-frame">
-        <div className="cine-card">
-          <h1 className="cine-title" aria-label={plain} style={delay !== undefined ? ({ ['--delay' as string]: `${delay}s` } as React.CSSProperties) : undefined}>
-            <span aria-hidden="true">{title}</span>
-          </h1>
-          {children}
-        </div>
-        {sub && (
-          <p className={`cine-sub${sub.kind === 'err' ? ' err' : ''}`} role={sub.kind === 'err' ? 'alert' : 'status'} key={sub.text}>
-            {sub.text}
-          </p>
-        )}
-      </div>
-      {actions && (
-        <div className="cine-bar bottom cine-acts">
-          <span />
-          <span className="acts">{actions}</span>
+    <div className="cine-card">
+      <h1 className="cine-title" aria-label={plain} style={delay !== undefined ? ({ ['--delay' as string]: `${delay}s` } as React.CSSProperties) : undefined}>
+        <span aria-hidden="true">{title}</span>
+      </h1>
+      {lead && <p className="cine-lead">{lead}</p>}
+      {children}
+      {(children || sub) && (
+        <div className="cine-says">
+          {sub && (
+            <p className={`cine-sub${sub.kind === 'err' ? ' err' : ''}`} role={sub.kind === 'err' ? 'alert' : 'status'} key={sub.text}>
+              {sub.text}
+            </p>
+          )}
         </div>
       )}
-    </>
+      {(next || actions) && (
+        <div className="cine-acts">
+          {next}
+          {actions && <span className="quiet">{actions}</span>}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -131,10 +159,13 @@ function Typed(props: {
   busy: boolean;
 }) {
   const ref = useRef<HTMLInputElement>(null);
+  const [shown, setShown] = useState(false);
+  const [caps, setCaps] = useState(false);
+  const secret = props.type === 'password';
   useEffect(() => {
     // Once the title has started to show: focus would otherwise scroll mid-fade.
     // preventScroll: focusing scrolled the whole film up and cut off the top bar.
-    const t = later(600, () => ref.current?.focus({ preventScroll: true }));
+    const t = later(250, () => ref.current?.focus({ preventScroll: true }));
     return () => clearTimeout(t);
   }, []);
   return (
@@ -145,15 +176,31 @@ function Typed(props: {
       <input
         ref={ref}
         id={props.id}
-        type={props.type}
+        type={secret && shown ? 'text' : props.type}
+        autoCapitalize="none"
+        onKeyUp={(e) => secret && setCaps(e.getModifierState?.('CapsLock') ?? false)}
         value={props.value}
         placeholder={props.placeholder}
         autoComplete={props.autoComplete}
         spellCheck={false}
         readOnly={props.busy}
-        onChange={(e) => props.onChange(e.target.value)}
+        onChange={(e) => {
+          props.onChange(e.target.value);
+          face.poke(0.25);
+          happened('listening', 1400);
+        }}
       />
       <div className="cine-rule" />
+      {secret && (
+        <div className="cine-peek">
+          <span role="status">{caps ? 'Caps Lock is on' : ''}</span>
+          {props.value && (
+            <button type="button" aria-pressed={shown} onClick={() => setShown(!shown)}>
+              {shown ? 'Hide' : 'Show'} password
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -177,7 +224,7 @@ function SignIn({ client, onDone, note }: { client: Session; onDone: (isNew: boo
     setSub(null);
     try {
       await client.auth.requestPasswordReset(email.trim(), resetRedirect());
-      setSub({ kind: 'note', text: `If there\u2019s a Primnox account for ${email.trim()}, a link to choose a new secret is on its way.` });
+      setSub({ kind: 'note', text: `If there\u2019s a Primnox account for ${email.trim()}, a link to choose a new password is on its way.` });
     } catch (err) {
       const m = err instanceof Error ? err.message : '';
       setSub(
@@ -202,6 +249,7 @@ function SignIn({ client, onDone, note }: { client: Session; onDone: (isNew: boo
   };
   const nudge = (text: string) => {
     setSub({ kind: 'err', text });
+    happened('error', 1800);
     setBad(true);
     setTimeout(() => setBad(false), 460);
   };
@@ -214,7 +262,7 @@ function SignIn({ client, onDone, note }: { client: Session; onDone: (isNew: boo
       return cutTo('secret');
     }
     if (!password) return nudge('Type your password.');
-    if (mode === 'signup' && password.length < 8) return nudge('Use at least 8 characters.');
+    if (mode === 'signup' && password.length < 8) return nudge('That’s a little short. Use at least 8 characters.');
     setBusy(true);
     setSub(null);
     try {
@@ -233,15 +281,21 @@ function SignIn({ client, onDone, note }: { client: Session; onDone: (isNew: boo
       }
       setPassword('');
       // Wrong email or wrong password read the same: nothing here says which accounts exist.
-      nudge(/invalid login credentials/i.test(m) ? 'That isn’t right. Try again.' : signInError(err));
+      nudge(/invalid login credentials/i.test(m) ? 'That email and password don’t match. Try again.' : signInError(err));
     }
   };
 
   const title =
     step === 'email' ? (
-      <>
-        Who are <em>you</em>?
-      </>
+      mode === 'signin' ? (
+        <>
+          Who are <em>you</em>?
+        </>
+      ) : (
+        <>
+          Nice to <em>meet</em> you.
+        </>
+      )
     ) : mode === 'signin' ? (
       <>
         Your <em>secret</em>?
@@ -251,45 +305,57 @@ function SignIn({ client, onDone, note }: { client: Session; onDone: (isNew: boo
         Choose a <em>secret</em>.
       </>
     );
-  const plain = step === 'email' ? 'Who are you?' : mode === 'signin' ? 'Your secret?' : 'Choose a secret.';
+  const plain = step === 'email' ? (mode === 'signin' ? 'Who are you?' : 'Nice to meet you.') : mode === 'signin' ? 'Your secret?' : 'Choose a secret.';
+
+  const lead =
+    step === 'email' ? (
+      mode === 'signin' ? 'Sign in to Primnox with your email.' : 'Make your Primnox account. Your email first.'
+    ) : (
+      <>
+        {mode === 'signin' ? 'Password for ' : 'Pick a password for '}
+        <b>{email.trim()}</b>
+        {mode === 'signup' && '. At least 8 characters.'}
+      </>
+    );
 
   if (cut) return null;
   return (
     <form onSubmit={submit} noValidate>
       <Card
         key={`${step}-${mode}`}
+        lead={lead}
         title={title}
         plain={plain}
         sub={sub}
-        delay={step === 'email' ? 1.0 : 0.15}
+        delay={0.15}
+        next={
+          <button type="submit" className="go" disabled={busy}>
+            {busy ? 'One moment' : step === 'email' ? 'Continue' : mode === 'signup' ? 'Create account' : 'Sign in'}
+          </button>
+        }
         actions={
-          <>
-            {step === 'email' ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setMode(mode === 'signin' ? 'signup' : 'signin');
-                  setSub(null);
-                }}
-              >
-                {mode === 'signin' ? 'Make an account' : 'I have an account'}
-              </button>
-            ) : (
-              <>
-                {mode === 'signin' && (
-                  <button type="button" disabled={busy} onClick={() => void forgot()}>
-                    Forgot your secret?
-                  </button>
-                )}
-                <button type="button" disabled={busy} onClick={() => cutTo('email')}>
-                  Back
-                </button>
-              </>
-            )}
-            <button type="submit" disabled={busy}>
-              {busy ? 'One moment' : step === 'secret' && mode === 'signup' ? 'Create account' : 'Continue'}
+          step === 'email' ? (
+            <button
+              type="button"
+              onClick={() => {
+                setMode(mode === 'signin' ? 'signup' : 'signin');
+                setSub(null);
+              }}
+            >
+              {mode === 'signin' ? 'New here? Make an account' : 'Have an account? Sign in'}
             </button>
-          </>
+          ) : (
+            <>
+              <button type="button" disabled={busy} onClick={() => cutTo('email')}>
+                Use another email
+              </button>
+              {mode === 'signin' && (
+                <button type="button" disabled={busy} onClick={() => void forgot()}>
+                  Forgot your password?
+                </button>
+              )}
+            </>
+          )
         }
       >
         {step === 'email' ? (
@@ -299,25 +365,36 @@ function SignIn({ client, onDone, note }: { client: Session; onDone: (isNew: boo
             label="Email"
             type="email"
             value={email}
-            onChange={setEmail}
+            onChange={(v) => {
+              setEmail(v);
+              setSub(null);
+            }}
             placeholder="email address"
-            autoComplete="email"
+            autoComplete="username"
             bad={bad}
             busy={busy}
           />
         ) : (
+          <>
+          {/* For the password manager: which account this password is for. */}
+          <input className="cine-sr" type="email" name="username" autoComplete="username" value={email.trim()} readOnly tabIndex={-1} aria-hidden="true" />
           <Typed
             key="secret"
             id="cine-password"
             label="Password"
             type="password"
             value={password}
-            onChange={setPassword}
-            placeholder=""
+            onChange={(v) => {
+              setPassword(v);
+              // What was wrong was the one before.
+              setSub((was) => (was?.kind === 'err' ? null : was));
+            }}
+            placeholder="password"
             autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
             bad={bad}
             busy={busy}
           />
+          </>
         )}
       </Card>
     </form>
@@ -333,6 +410,7 @@ function Reset({ client, onDone, onExpired, invite = false }: { client: Session;
   const [sub, setSub] = useState<{ kind: 'err' | 'note'; text: string } | null>(null);
   const nudge = (text: string) => {
     setSub({ kind: 'err', text });
+    happened('error', 1800);
     setBad(true);
     setTimeout(() => setBad(false), 460);
   };
@@ -340,7 +418,7 @@ function Reset({ client, onDone, onExpired, invite = false }: { client: Session;
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
     if (busy) return;
-    if (password.length < 8) return nudge('Use at least 8 characters.');
+    if (password.length < 8) return nudge('That’s a little short. Use at least 8 characters.');
     setBusy(true);
     setSub(null);
     try {
@@ -355,9 +433,9 @@ function Reset({ client, onDone, onExpired, invite = false }: { client: Session;
       setPassword('');
       nudge(
         /different from the old|same.*password/i.test(m)
-          ? 'That\u2019s your current secret. Choose a different one.'
+          ? 'That\u2019s your current password. Choose a different one.'
           : /weak|at least|characters/i.test(m)
-            ? 'Choose a longer secret, at least 8 characters.'
+            ? 'Choose a longer password, at least 8 characters.'
             : signInError(err),
       );
     }
@@ -379,9 +457,10 @@ function Reset({ client, onDone, onExpired, invite = false }: { client: Session;
           )
         }
         plain={invite ? 'Choose a secret.' : 'Choose a new secret.'}
-        sub={sub ?? (invite ? { kind: 'note', text: 'You were invited to Primnox. Pick a secret for signing in next time.' } : null)}
-        actions={
-          <button type="submit" disabled={busy}>
+        sub={sub ?? (invite ? { kind: 'note', text: 'You were invited to Primnox. Pick a password for signing in next time.' } : null)}
+        lead="You’ll sign in with it from now on. At least 8 characters."
+        next={
+          <button type="submit" className="go" disabled={busy}>
             {busy ? 'One moment' : 'Continue'}
           </button>
         }
@@ -422,6 +501,7 @@ function Unlock({ client }: { client: Session }) {
       setBusy(false);
       setValue('');
       setSub({ kind: 'err', text: vaultError(err) });
+      happened('error', 1800);
       setBad(true);
       setTimeout(() => setBad(false), 460);
     }
@@ -460,10 +540,13 @@ function Unlock({ client }: { client: Session }) {
             <button type="button" disabled={busy} onClick={() => void client.signOut()}>
               Sign out
             </button>
-            <button type="submit" disabled={busy || !value.trim()}>
-              Unlock
-            </button>
           </>
+        }
+        lead={words ? 'The recovery words you wrote down when you turned on your passphrase.' : 'Your chats are locked with a passphrase only you know.'}
+        next={
+          <button type="submit" className="go" disabled={busy || !value.trim()}>
+            {busy ? 'One moment' : 'Unlock'}
+          </button>
         }
       >
         {words ? (
@@ -524,6 +607,14 @@ export function WebGate({
   const [note, setNote] = useState<string | undefined>(recovery?.expired ? EXPIRED_LINK : undefined);
   if (recovery?.expired && form === 'none') clearRecoveryUrl();
   const [isNew, setIsNew] = useState(false);
+  const [awake, setAwake] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setAwake(true);
+      wokeUp();
+    }, 4200);
+    return () => clearTimeout(t);
+  }, []);
   const started = useRef(false);
   const welcomedAt = useRef(0);
 
@@ -633,7 +724,7 @@ export function WebGate({
           }
           plain="Not yet."
           sub={{ kind: 'err', text: loadError }}
-          actions={<button type="submit">Try again</button>}
+          next={<button type="submit" className="go">Try again</button>}
         />
       </form>
     );
@@ -661,7 +752,7 @@ export function WebGate({
   return (
     <>
       {push ? children : null}
-      <Film push={push}>{scene}</Film>
+      <Film push={push} mood={loadError ? 'stopped' : form === 'done' ? 'proud' : awake ? 'home' : 'birth'}>{scene}</Film>
     </>
   );
 }

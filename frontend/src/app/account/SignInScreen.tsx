@@ -11,12 +11,16 @@ import {
   MessageBarBody,
   Title2,
   makeStyles,
+  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
 import { PrimnoxMark, GooSpinner } from '@primnox/ui';
 import { api, friendlyError, type Account } from '../../lib/crs';
 import { useAccount } from './context';
+import { homeMood } from '../face/faceMood';
 import { IS_WEB } from '../../lib/platform';
+import { Face, useStrip } from '../face/Face';
+import { face, happened } from '../face/engine';
 
 const useStyles = makeStyles({
   /* The full width of the card it sits in. At a fixed 400px inside the 560px
@@ -46,6 +50,11 @@ const useStyles = makeStyles({
     textTransform: 'uppercase',
     userSelect: 'none',
   },
+  /* Its face first, then the words under it, in the middle; the form keeps its left edge. */
+  headFace: { alignItems: 'center', textAlign: 'center' },
+  face: { alignSelf: 'center', maxWidth: '100%', marginTop: `calc(-1 * ${tokens.spacingVerticalL})`, '@media (max-height: 640px)': { display: 'none' } },
+  peek: { minWidth: 0 },
+  centred: { textAlign: 'center' },
   title: { margin: 0 },
   lead: { color: tokens.colorNeutralForeground2 },
   form: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
@@ -82,6 +91,8 @@ export function SignInScreen() {
   const [mode, setMode] = useState<Mode>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [shown, setShown] = useState(false);
+  const strip = useStrip();
   const [busy, setBusy] = useState<'password' | 'github' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -94,6 +105,13 @@ export function SignInScreen() {
   const githubWaiting = account.pending?.status === 'pending';
   const githubFailed = account.pending?.status === 'failed' ? account.pending.error : null;
   const movedOn = () => githubFailed && setDismissed(githubFailed);
+
+  const typed = () => {
+    movedOn();
+    setError(null); // it was about what stood there before
+    face.poke(0.25);
+    happened('listening', 1400);
+  };
 
   const act = async (kind: 'password' | 'github', fn: () => Promise<Account>) => {
     setBusy(kind);
@@ -109,9 +127,13 @@ export function SignInScreen() {
       setAccount(next);
     } catch (e) {
       setError(friendlyError(e));
+      happened('error', 1800);
     } finally {
       setBusy(null);
-      if (kind === 'password') setPassword('');
+      if (kind === 'password') {
+        setPassword('');
+        setShown(false);
+      }
     }
   };
 
@@ -125,15 +147,26 @@ export function SignInScreen() {
 
   return (
     <div className={styles.panel}>
-      <div className={styles.head}>
-        <div className={styles.brand} aria-hidden="true">
-          <PrimnoxMark size={28} />
-          <span className={styles.wordmark}>Primnox</span>
+      <div className={mergeClasses(styles.head, strip && styles.headFace)}>
+        <div className={strip ? styles.face : undefined} onPointerDown={() => face.poke()}>
+          <Face
+            mood={githubWaiting ? 'waiting' : busy ? 'thinking' : homeMood()}
+            width={400}
+            height={200}
+            zoom={1.3}
+            rank={5}
+            fallback={
+              <div className={styles.brand} aria-hidden="true">
+                <PrimnoxMark size={28} />
+                <span className={styles.wordmark}>Primnox</span>
+              </div>
+            }
+          />
         </div>
         <Title2 as="h1" className={styles.title}>
           {mode === 'signup' ? 'Create your Primnox account' : 'Sign in to Primnox'}
         </Title2>
-        <Body1 className={styles.lead}>
+        <Body1 className={mergeClasses(styles.lead, strip && styles.centred)}>
           {IS_WEB
             ? 'One account for Primnox here and in the desktop app. Your chats follow you to any browser you sign in on.'
             : 'One account for Primnox here and on the web. Sign in once and Primnox opens straight into your chats, even offline.'}
@@ -142,6 +175,11 @@ export function SignInScreen() {
 
       {githubWaiting ? (
         <>
+          {error && (
+            <MessageBar intent="error" layout="multiline">
+              <MessageBarBody>{error}</MessageBarBody>
+            </MessageBar>
+          )}
           <div className={styles.waiting} role="status">
             <GooSpinner size="tiny" />
             <Body1>Finish signing in with GitHub in your browser…</Body1>
@@ -186,7 +224,7 @@ export function SignInScreen() {
                 autoFocus
                 onChange={(_, d) => {
                   setEmail(d.value);
-                  movedOn();
+                  typed();
                 }}
                 disabled={busy !== null}
               />
@@ -198,17 +236,30 @@ export function SignInScreen() {
               <Input
                 size="large"
                 required
-                type="password"
+                type={shown ? 'text' : 'password'}
+                contentAfter={
+                  password ? (
+                    <Button size="small" appearance="transparent" className={styles.peek} aria-label={shown ? 'Hide password' : 'Show password'} aria-pressed={shown} onClick={() => setShown(!shown)}>
+                      {shown ? 'Hide' : 'Show'}
+                    </Button>
+                  ) : undefined
+                }
                 name="password"
                 value={password}
                 autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                 onChange={(_, d) => {
                   setPassword(d.value);
-                  movedOn();
+                  typed();
                 }}
                 disabled={busy !== null}
               />
             </Field>
+            {/* Above the button, beside what it is about: under "Continue with GitHub" it was off the screen. */}
+            {error && (
+              <MessageBar intent="error" layout="multiline">
+                <MessageBarBody>{error}</MessageBarBody>
+              </MessageBar>
+            )}
             <Button
               appearance="primary"
               size="large"
@@ -238,7 +289,7 @@ export function SignInScreen() {
             </>
           )}
 
-          <Caption1>
+          <Caption1 className={mergeClasses(strip && styles.centred)}>
             {mode === 'signup' ? 'Have an account? ' : 'New here? '}
             <Link
               as="button"
@@ -268,19 +319,13 @@ export function SignInScreen() {
           <MessageBarBody>{notice}</MessageBarBody>
         </MessageBar>
       )}
-      {error && (
-        <MessageBar intent="error" layout="multiline">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
-      )}
-
       {/* This used to say "signing in doesn't upload anything", which the beta
           check-in made untrue. What it sends is in Settings › Account, where
           it can also be switched off. */}
-      <Caption1 className={styles.fine}>
+      <Caption1 className={mergeClasses(styles.fine, strip && styles.centred)}>
         {IS_WEB
           ? 'Your chats are encrypted before they\u2019re saved. For a passphrase only you know, turn one on in Settings.'
-          : 'Your chats stay on this computer. While Primnox is in beta it records that this build is in use \u2014 nothing else leaves this machine.'}
+          : 'Your chats are kept on this computer. They leave it only when you pick a cloud model or turn on backup. While Primnox is in beta it also records that this build is in use.'}
       </Caption1>
     </div>
   );

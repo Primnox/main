@@ -17,6 +17,10 @@ export const AWAY_MS = 10 * 60_000;
 
 /* Once per opening of the app: after that it is simply there. */
 let born = false;
+/** It already woke up somewhere else (the sign-in film). */
+export const wokeUp = () => {
+  born = true;
+};
 
 /** The strip on Home: it looks where you point, leans in while you type, and minds being poked. */
 export function HomeFace({ root, incognito, narrow, fallback }: { root: RefObject<HTMLElement>; incognito: boolean; narrow: boolean; fallback: ReactNode }) {

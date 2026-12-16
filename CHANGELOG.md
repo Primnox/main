@@ -11,6 +11,9 @@
   while a cloud model works, through a gate when the Privacy Mirror is on. Dotted in incognito.
 - **Full screen:** every mood, sounds if you want them, and a **time machine** that travels back through
   your chats. Press the strip beside a reply, or use Settings › Appearance › Primnox’s face.
+- **Signing in:** the strip is there from the start, on the web and in the app. The web's sign-in appears at
+  once, says what each step is for, shows which email you are signing in with, and has Show password. A wrong
+  password is explained next to the button, not at the bottom of the page.
 - The drop is still there: pick it in the same place. It also stands in on devices that can't draw the strip.
 
 ### More you can do in a chat (2026-12-16)

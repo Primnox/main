@@ -23,7 +23,7 @@ const INTO_PAGE = {
     void main() {
       /* The glow dies away before the edge, or it ends in a faint box on the page. */
       vec2 e = abs(vUv - 0.5) * 2.0;
-      float edge = (1.0 - smoothstep(0.62, 1.0, e.x)) * (1.0 - smoothstep(0.62, 1.0, e.y));
+      float edge = 1.0 - smoothstep(0.5, 1.0, length(e));
       vec3 c = min(max(texture2D(tDiffuse, vUv).rgb - 0.012, 0.0) * mix(edge, 1.0, smoothstep(0.35, 0.8, max(texture2D(tDiffuse, vUv).r, texture2D(tDiffuse, vUv).b)) * (1.0 - smoothstep(0.94, 1.0, max(e.x, e.y)))), vec3(1.0));
       float a = max(c.r, max(c.g, c.b));
       vec3 hue = a > 0.001 ? c / a : vec3(0.0);

@@ -18,6 +18,7 @@ export function Face({
   height,
   zoom = 1,
   rank = 0,
+  dark = false,
   fallback = null,
   className,
   style,
@@ -28,6 +29,8 @@ export function Face({
   zoom?: number;
   /** The highest-ranked place on screen has it. */
   rank?: number;
+  /** This place is dark whatever the theme is. */
+  dark?: boolean;
   fallback?: ReactNode;
   className?: string;
   style?: CSSProperties;
@@ -39,13 +42,13 @@ export function Face({
   wanted.current = mood;
   useLayoutEffect(() => {
     if (!on || !ref.current) return undefined;
-    const p = showFace({ el: ref.current, mood: wanted.current, zoom, rank });
+    const p = showFace({ el: ref.current, mood: wanted.current, zoom, rank, dark });
     place.current = p;
     return () => {
       place.current = null;
       p.leave();
     };
-  }, [on, zoom, rank]);
+  }, [on, zoom, rank, dark]);
   useLayoutEffect(() => place.current?.mood(mood), [mood]);
   if (!on) return <>{fallback}</>;
   return <span ref={ref} className={`pnx-strip${className ? ` ${className}` : ''}`} data-mood={mood} aria-hidden="true" style={{ width, height, ...style }} />;
