@@ -11,52 +11,54 @@ import {
   MessageBarBody,
   Title2,
   makeStyles,
-  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
 import { PrimnoxMark, GooSpinner } from '@primnox/ui';
 import { api, friendlyError, type Account } from '../../lib/crs';
 import { useAccount } from './context';
 import { homeMood } from '../face/faceMood';
 import { IS_WEB } from '../../lib/platform';
-import { Face, useStrip } from '../face/Face';
+import { Face } from '../face/Face';
 import { face, happened } from '../face/engine';
 
 const useStyles = makeStyles({
-  /* The full width of the card it sits in. At a fixed 400px inside the 560px
-     card it had ~80px of empty space either side and 32px above and below,
-     so the card looked too big for what was in it. */
+  /* Two halves with no box round them: its face and a word of welcome, and the form beside
+     it. One above the other where there isn't the width. */
   panel: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'stretch',
-    gap: tokens.spacingVerticalL,
-    width: '100%',
-  },
-  head: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: tokens.spacingVerticalS },
-  /* The rail's lockup — mark and letter-spaced wordmark — so the first screen
-     anyone sees is signed the way the app is. */
-  brand: {
-    display: 'flex',
+    margin: 'auto',
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 392px)',
     alignItems: 'center',
-    gap: tokens.spacingHorizontalM,
-    marginBottom: tokens.spacingVerticalL,
+    gap: 'clamp(32px, 6vw, 96px)',
+    width: 'min(1080px, 100%)',
+    '@media (max-width: 900px)': { gridTemplateColumns: 'minmax(0, 420px)', justifyContent: 'center', gap: tokens.spacingVerticalXL },
+  },
+  hello: { display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', minWidth: 0 },
+  face: {
+    width: 'min(560px, 100%)',
+    height: 'clamp(150px, 46vh, 380px)',
+    '@media (max-width: 900px)': { height: 'clamp(120px, 26vh, 210px)' },
+    '@media (max-width: 900px) and (max-height: 620px)': { display: 'none' },
+  },
+  mark: { display: 'grid', placeItems: 'center', height: '100%' },
+  greeting: {
+    margin: 0,
+    fontFamily: "'Instrument Serif', Georgia, serif",
+    fontWeight: 400,
+    fontSize: 'clamp(40px, 5vw, 68px)',
+    lineHeight: 1.05,
+    letterSpacing: '-0.005em',
     color: tokens.colorNeutralForeground1,
+    '@media (max-width: 900px)': { display: 'none' },
   },
-  wordmark: {
-    fontSize: tokens.fontSizeBase400,
-    fontWeight: tokens.fontWeightRegular,
-    letterSpacing: '0.38em',
-    textTransform: 'uppercase',
-    userSelect: 'none',
-  },
-  /* Its face first, then the words under it, in the middle; the form keeps its left edge. */
-  headFace: { alignItems: 'center', textAlign: 'center' },
-  face: { alignSelf: 'center', maxWidth: '100%', marginTop: `calc(-1 * ${tokens.spacingVerticalL})`, '@media (max-height: 640px)': { display: 'none' } },
-  peek: { minWidth: 0 },
-  centred: { textAlign: 'center' },
+  motto: { marginTop: tokens.spacingVerticalS, color: tokens.colorNeutralForeground3, '@media (max-width: 900px)': { display: 'none' } },
+  side: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL, minWidth: 0 },
+  head: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
   title: { margin: 0 },
   lead: { color: tokens.colorNeutralForeground2 },
+  peek: { minWidth: 0 },
   form: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
   actions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS },
   waiting: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground2 },
@@ -92,7 +94,6 @@ export function SignInScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [shown, setShown] = useState(false);
-  const strip = useStrip();
   const [busy, setBusy] = useState<'password' | 'github' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -147,26 +148,28 @@ export function SignInScreen() {
 
   return (
     <div className={styles.panel}>
-      <div className={mergeClasses(styles.head, strip && styles.headFace)}>
-        <div className={strip ? styles.face : undefined} onPointerDown={() => face.poke()}>
+      <div className={styles.hello}>
+        <div className={styles.face} onPointerDown={() => face.poke()}>
           <Face
             mood={githubWaiting ? 'waiting' : busy ? 'thinking' : homeMood()}
-            width={400}
-            height={200}
+            width="100%"
+            height="100%"
             zoom={1.3}
             rank={5}
-            fallback={
-              <div className={styles.brand} aria-hidden="true">
-                <PrimnoxMark size={28} />
-                <span className={styles.wordmark}>Primnox</span>
-              </div>
-            }
+            fallback={<span className={styles.mark} aria-hidden="true"><PrimnoxMark size={96} intro /></span>}
           />
         </div>
+        <p className={styles.greeting} aria-hidden="true">
+          {mode === 'signup' ? <>Nice to <em>meet</em> you.</> : <>Who are <em>you</em>?</>}
+        </p>
+        <Body1 className={styles.motto}>Think. Create. Explore.</Body1>
+      </div>
+      <div className={styles.side}>
+      <div className={styles.head}>
         <Title2 as="h1" className={styles.title}>
           {mode === 'signup' ? 'Create your Primnox account' : 'Sign in to Primnox'}
         </Title2>
-        <Body1 className={mergeClasses(styles.lead, strip && styles.centred)}>
+        <Body1 className={styles.lead}>
           {IS_WEB
             ? 'One account for Primnox here and in the desktop app. Your chats follow you to any browser you sign in on.'
             : 'One account for Primnox here and on the web. Sign in once and Primnox opens straight into your chats, even offline.'}
@@ -289,7 +292,7 @@ export function SignInScreen() {
             </>
           )}
 
-          <Caption1 className={mergeClasses(strip && styles.centred)}>
+          <Caption1>
             {mode === 'signup' ? 'Have an account? ' : 'New here? '}
             <Link
               as="button"
@@ -322,11 +325,12 @@ export function SignInScreen() {
       {/* This used to say "signing in doesn't upload anything", which the beta
           check-in made untrue. What it sends is in Settings › Account, where
           it can also be switched off. */}
-      <Caption1 className={mergeClasses(styles.fine, strip && styles.centred)}>
+      <Caption1 className={styles.fine}>
         {IS_WEB
           ? 'Your chats are encrypted before they\u2019re saved. For a passphrase only you know, turn one on in Settings.'
           : 'Your chats are kept on this computer. They leave it only when you pick a cloud model or turn on backup. While Primnox is in beta it also records that this build is in use.'}
       </Caption1>
+      </div>
     </div>
   );
 }

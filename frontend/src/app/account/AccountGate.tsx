@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { MessageBar, MessageBarBody, MessageBarTitle, makeStyles, tokens } from '@fluentui/react-components';
+import { MessageBar, MessageBarBody, MessageBarTitle, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { FluentTitleBar, SplashLoader } from '@primnox/ui';
 import { ApiError, api, friendlyError, type Account } from '../../lib/crs';
 import { BackupSetup } from './BackupSetup';
@@ -156,14 +156,14 @@ export function AccountGate({ children }: { children: ReactNode }) {
       {gated ? (
         <div className={styles.frame}>
           <FluentTitleBar trailing={<UpdateButton />} />
-          <main className={styles.stage}>
-            <div className={styles.card}>
-              {account.state !== 'signed_in' ? (
-                <SignInScreen />
-              ) : (
+          <main className={mergeClasses('pnx-aurora', styles.stage)}>
+            {account.state !== 'signed_in' ? (
+              <SignInScreen />
+            ) : (
+              <div className={styles.card}>
                 <BackupSetup variant="first-run" onClose={() => setOfferBackup(false)} />
-              )}
-            </div>
+              </div>
+            )}
           </main>
         </div>
       ) : (
