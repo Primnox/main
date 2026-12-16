@@ -2401,7 +2401,8 @@ export function ChatView({
           </WebSourcesContext.Provider>
           {/* Not while the waiting line has it, beside its words. */}
           {!state.turns.some((t) => !TERMINAL.includes(t.status) && !t.assistantText) && (
-            <div className={mergeClasses(styles.turn, styles.faceRow)}><ChatFace turn={state.turns[state.turns.length - 1]} /></div>
+            /* Not a div: the newest reply's buttons are kept in view by being in the last of those (reset.css). */
+            <section className={mergeClasses(styles.turn, styles.faceRow)}><ChatFace turn={state.turns[state.turns.length - 1]} /></section>
           )}
         </div>
         </SaveAsArtifactContext.Provider>

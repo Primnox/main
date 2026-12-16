@@ -80,7 +80,8 @@ const useStyles = makeStyles({
     fontSize: tokens.fontSizeBase200,
   },
   footerAction: { flex: 1, minWidth: 0, color: tokens.colorNeutralForeground2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  hint: { display: 'inline-flex', alignItems: 'center', gap: '6px' },
+  // Keys, for where there are some.
+  hint: { display: 'inline-flex', alignItems: 'center', gap: '6px', '@media (pointer: coarse)': { display: 'none' } },
   // A match reads as lifted in the palette's tint, keeping its own colour.
   mark: {
     backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 34%, transparent)',

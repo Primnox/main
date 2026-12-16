@@ -490,3 +490,16 @@ test('EX-022 signing in: a new account says so, a wrong password is explained an
   expect(bad).toEqual([]);
   await ctx.close();
 });
+
+test('EX-023 the newest reply keeps its buttons in view, and Settings marks nothing else as open', async ({ app }) => {
+  const p = app.page;
+  await app.ask('one');
+  await app.ask('two');
+  await p.mouse.move(5, 5);
+  const row = p.locator('.pnx-turn-footer');
+  await expect(row.last()).toHaveCSS('opacity', '1');
+  await expect(row.first()).toHaveCSS('opacity', '0');
+  await p.getByRole('button', { name: 'Library', exact: true }).first().click();
+  await app.settings('General');
+  await expect(p.getByRole('navigation', { name: 'Sidebar' }).locator('[aria-current]:not([aria-current=false])')).toHaveCount(0);
+});

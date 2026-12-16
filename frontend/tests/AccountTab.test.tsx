@@ -15,13 +15,13 @@ describe('AccountTab', () => {
     renderWithAccount(<AccountTab />, makeAccount());
     expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
     expect(screen.getByText('ada@example.com')).toBeInTheDocument();
-    expect(screen.getByText('Email')).toBeInTheDocument();
+    expect(screen.getByText('Signed in with email')).toBeInTheDocument();
   });
 
   it('an account without a name shows its email once, not twice', () => {
     renderWithAccount(<AccountTab />, makeAccount({ user: { name: null, email: 'ada@example.com', avatar_url: null, provider: 'github' } }));
     expect(screen.getAllByText('ada@example.com')).toHaveLength(1);
-    expect(screen.getByText('GitHub')).toBeInTheDocument();
+    expect(screen.getByText('Signed in with GitHub')).toBeInTheDocument();
   });
 
   it('signs out only after confirming, and hands the signed-out account back', async () => {

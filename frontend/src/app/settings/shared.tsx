@@ -1,4 +1,5 @@
-import { Caption1, Subtitle2, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
+import { isValidElement } from 'react';
+import { Caption1, Subtitle2, Switch, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 
 /* The few pieces every settings section repeats — a titled section, the
  * muted explanatory line, and a status that is a word plus an icon rather
@@ -20,11 +21,15 @@ export const useSettingsStyles = makeStyles({
     backgroundImage: 'var(--pnx-glass)',
     boxShadow: 'var(--pnx-lit)',
   },
-  panelRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacingHorizontalXL },
-  panelText: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
+  /* A button goes under the words when there isn't room beside them: next to one, on a phone,
+     the words ran down the card four at a time. A switch is small enough to stay. */
+  panelRow: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalXL}` },
+  panelText: { flex: '1 1 220px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
   panelControl: { flex: 'none', '& .fui-Switch': { marginRight: '-8px' } },
+  panelRowSwitch: { flexWrap: 'nowrap' },
+  panelTextSwitch: { flexBasis: '0' },
   sectionHead: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
-  sectionActions: { marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS },
+  sectionActions: { marginLeft: 'auto', '@media (max-width: 600px)': { marginLeft: 0, width: '100%' }, display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS },
   lead: { color: tokens.colorNeutralForeground3, display: 'block', maxWidth: '76ch', fontSize: '13px', lineHeight: '20px', textWrap: 'pretty' } as Record<string, string>,
   sub: { color: tokens.colorNeutralForeground3 },
   mono: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
@@ -89,11 +94,12 @@ export function Section({
   children?: React.ReactNode;
 }) {
   const s = useSettingsStyles();
+  const small = isValidElement(control) && control.type === Switch;
   if (control)
     return (
       <section className={s.panel}>
-        <div className={s.panelRow}>
-          <div className={s.panelText}>
+        <div className={mergeClasses(s.panelRow, small && s.panelRowSwitch)}>
+          <div className={mergeClasses(s.panelText, small && s.panelTextSwitch)}>
             <Subtitle2>{title}</Subtitle2>
             {lead && <Caption1 className={s.lead}>{lead}</Caption1>}
           </div>

@@ -174,7 +174,7 @@ const EDGE_VS = `
     float dash = mix(1.0, step(0.5, fract(aP.x * 22.0 - uTime * 0.8)), uGhost);
     vA = depthFade(mv) * (0.06 + 0.6 * uExpand * revealAt(aP.x) * futureMask(aP.x)) * gainAt(aP.x) * dash;
     gl_Position = projectionMatrix * mv;
-  }`, EDGE_FS = `varying float vA; void main() { gl_FragColor = vec4(warm(uPeriHi), vA); }`;
+  }`, EDGE_FS = `varying float vA; void main() { gl_FragColor = vec4(warm(uPeriHi), vA * mix(0.62, 1.0, uThin)); }`;
 add(new THREE.Line(edgeGeo, mat(EDGE_VS, EDGE_FS)));
 
 /* Strands: lanes along the band with pulses of light running down them. At rest they all sit on the

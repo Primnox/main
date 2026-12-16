@@ -63,7 +63,7 @@ const when = (iso: string | null) => {
     : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(d);
 };
 
-const PROVIDER_LABEL: Record<string, string> = { email: 'Email', github: 'GitHub' };
+const PROVIDER_LABEL: Record<string, string> = { email: 'email', github: 'GitHub' };
 
 /* The Primnox account, the GitHub connection, and the encrypted backup —
  * three sections because they are three things. The account is who you are
@@ -184,14 +184,15 @@ export function AccountTab() {
         <div className={mergeClasses(styles.who, styles.whoCard)}>
           <Avatar name={displayName} color="colorful" image={user?.avatar_url ? { src: user.avatar_url } : undefined} size={48} />
           <div className={styles.whoText}>
-            <Text weight="semibold">{displayName}</Text>
-            {user?.name && user.email && <Caption1 className={s.sub}>{user.email}</Caption1>}
+            <Text weight="semibold" truncate wrap={false} block title={displayName}>{displayName}</Text>
+            {/* How they sign in, under the address: beside it, on a phone, it lay on top of it. */}
+            <Caption1 className={s.sub} truncate wrap={false} block>
+              {user?.name && user.email ? user.email : user?.provider ? `Signed in with ${PROVIDER_LABEL[user.provider] ?? user.provider}` : ''}
+            </Caption1>
+            {user?.name && user.email && user.provider && (
+              <Caption1 className={s.sub}>Signed in with {PROVIDER_LABEL[user.provider] ?? user.provider}</Caption1>
+            )}
           </div>
-          {user?.provider && (
-            <Badge appearance="tint" color="informative">
-              {PROVIDER_LABEL[user.provider] ?? user.provider}
-            </Badge>
-          )}
           <Button disabled={busy} onClick={() => setConfirmSignOut(true)}>
             Sign out
           </Button>

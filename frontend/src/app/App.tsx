@@ -562,7 +562,8 @@ function Shell() {
   newInMode.current = activeView === 'code' && !settingsOpen ? newCodeSession : startNewChat.current;
   const rail = (collapsed: boolean, onToggle: () => void) => (
     <FluentRail
-      activeView={inCode || activeView !== 'code' ? activeView : 'chats'}
+      // Settings is none of the places in it: the one left behind looked chosen.
+      activeView={settingsOpen ? 'chats' : activeView}
       onNavigate={navigate}
       onNewChat={startNewChat.current}
       onNewSession={newCodeSession}
