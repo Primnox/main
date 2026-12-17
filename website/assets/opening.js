@@ -86,6 +86,8 @@
   }
 
   play().catch(end);
+  // Whatever happens to an animation, nobody is kept waiting on this side of the page.
+  setTimeout(end, 6000);
   // The address is for getting here, not for sharing.
   if (from) history.replaceState(null, '', location.pathname);
 })();
