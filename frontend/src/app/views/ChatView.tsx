@@ -63,6 +63,8 @@ import { newFilesToOpen } from '../../lib/autoOpenFiles';
 import { SaveAsArtifactContext } from '../saveAsArtifact';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { SayContext } from '../ReplyCards';
+import { AllowMore } from '../settings/SpendSection';
+import { replyPrice } from '../UsagePanel';
 import { lastPrompt, wantsRecall } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
 import { extractOutline, hasStructure } from '@primnox/ui';
@@ -2207,13 +2209,18 @@ export function ChatView({
                   {t.error && (
                     <MessageBar intent="error" layout="multiline" data-jump="error">
                       <MessageBarBody>
-                        <MessageBarTitle>That reply didn’t arrive.</MessageBarTitle>
+                        <MessageBarTitle>{t.error.code === 'spend_limit' ? 'Stopped at your daily limit.' : 'That reply didn’t arrive.'}</MessageBarTitle>
                         {t.error.message ?? 'The reply stopped without a reason from the model. Try again, or check the model under Settings › Models.'}
                       </MessageBarBody>
                       {/* Retry makes a new turn that references this one
                           (§5.2.3); an error the runtime marked
                           non-retryable gets no button, since pressing it
                           would only fail the same way. */}
+                      {t.error.code === 'spend_limit' && !retried.has(t.id) && (
+                        <MessageBarActions>
+                          <AllowMore onAllowed={() => retry(t.id)} />
+                        </MessageBarActions>
+                      )}
                       {t.error.retryable !== false && !retried.has(t.id) && (
                         <MessageBarActions>
                           <Button
@@ -2450,7 +2457,7 @@ export function ChatView({
                       </Caption1>
                     ) : null}
                     {/* Once there is a reply to date: under "Thinking…" it read as part of it. */}
-                    {t.createdAt > 0 && TERMINAL.includes(t.status) && <Caption1 className={styles.messageTime}>{messageStamp(t.createdAt)}</Caption1>}
+                    {t.createdAt > 0 && TERMINAL.includes(t.status) && <Caption1 className={styles.messageTime}>{messageStamp(t.createdAt)}{t.cost !== undefined && <span title="What the model's provider charged for this reply"> · {replyPrice(t.cost)}</span>}</Caption1>}
                   </div>
                   {askingWhy === t.id && (
                     <div className={mergeClasses('pnx-pop', styles.whyRow)} role="group" aria-label="What was wrong with this reply?">

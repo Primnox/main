@@ -50,6 +50,8 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 |---|---|
 | **OmniRoute** | Whether OmniRoute is running, and the way to its own screen. |
 | **Your providers** | Every model you have connected. Add, test, change and choose them here. See [Connect a model](models.html). |
+| **Daily limit** | The most paid models may cost in a day, $0.25 until you change it. At the limit Primnox stops and asks. Empty means no limit. |
+| **Stronger model for hard questions** | With Jev, lets hard questions go to a model that costs about ten times more. Off until you turn it on. |
 | **Compare** | What each provider can do, side by side, and how fast it begins to answer. |
 | **Routing** | What is tried next when a model fails, and how each has been doing. |
 

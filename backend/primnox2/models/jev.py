@@ -100,7 +100,10 @@ def writer(base_url: str, model: str) -> "tuple[str, list[str]]":
     the ones standing in for Jev at this turn's level."""
     if not is_jev(base_url, model):
         return model, []
-    chosen = WRITERS[_turn.get().level]
+    from . import spend
+    # Terra costs ten times the easy model. One reply of four steps came to $0.055
+    # and was a surprise, so it is the person's to turn on (Settings › Models).
+    chosen = WRITERS[_turn.get().level if spend.strong_model() else "easy"]
     return chosen[0], list(chosen)
 
 
@@ -155,9 +158,13 @@ def ask(base_url: str, api_key: str, state, questions: dict, *, model: str = JEV
         headers={"Content-Type": "application/json", "User-Agent": gateway.USER_AGENT,
                  "Authorization": f"Bearer {api_key}"})
     started = time.monotonic()
+    from . import spend
     try:
+        spend.check()
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            answers = json.loads(resp.read(2_000_000)).get("answers")
+            said = json.loads(resp.read(2_000_000))
+        answers = said.get("answers")
+        spend.record((said.get("usage") or {}).get("cost"))
     except Exception as exc:                                  # noqa: BLE001
         said = ""
         if hasattr(exc, "read"):

@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 277 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 280 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. A request that changes something must come from an origin Primnox knows, or with none at all; a web page you happen to have open is refused.
@@ -382,6 +382,14 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `DELETE` `/skills/{name}` | Remove skill. |
 | `GET` `/skills/{name}` | Read one skill. |
 | `POST` `/skills/{name}/switch` | Switch skill. |
+
+## spend
+
+| Route | What it does |
+|---|---|
+| `GET` `/spend` | What paid models cost today, and the most they may (models/spend.py). |
+| `PUT` `/spend` | {limit?, strong?}: dollars a day (0: no limit), and whether Jev may use its expensive model. |
+| `POST` `/spend/allow` | As much again as the limit, for today only. |
 
 ## tasks
 

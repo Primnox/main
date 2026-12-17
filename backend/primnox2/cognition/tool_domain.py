@@ -64,6 +64,55 @@ _DESKTOP_SHAPE_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Which families of tools (tools/registry.FAMILIES) a request is about. As
+# permissive as the desktop words above and for the same reason: a needless
+# match costs some tokens, a miss costs one more step, never the ability.
+_FAMILY_RE = {
+    "making": re.compile(
+        r"\b(?:mak(?:e|ing)|creat\w*|writ(?:e|ing)|draft\w*|buil[dt]\w*|design\w*|draw\w*|generat\w*|prepar\w*|produc\w*|"
+        r"sketch\w*|cod(?:e|ing)|program(?:me)?|script|html|css|react|page|website|web ?site|site|app|game|"
+        r"docs?|docx|documents?|pdf|reports?|essays?|letters?|cv|resume|résumé|slides?|deck|pptx?|presentation|powerpoint|"
+        r"sheets?|spreadsheets?|excel|xlsx?|csv|tables?|charts?|graphs?|diagrams?|flow ?charts?|mind ?maps?|whiteboard|board|"
+        r"posters?|logo|svg|icons?|images?|pictures?|invitation|invite|flyer|brochure|templates?|forms?|calculator|tracker|"
+        r"planner|timetable|dashboard|quiz|export|download|artifacts?|workspace|project|convert|turn (?:it|this|that) into)\b", re.I),
+    "calendar": re.compile(
+        r"\b(?:calendar|events?|meetings?|appointments?|remind\w*|schedul\w*|reschedul\w*|agenda|deadline|due|birthdays?|"
+        r"anniversary|exams?|today|tonight|tomorrow|yesterday|weekend|week|month|mon|tues?|wed|thu(?:rs)?|fri|sat|"
+        r"(?:mon|tues|wednes|thurs|fri|satur|sun)day|jan(?:uary)?|feb(?:ruary)?|march|april|june|july|aug(?:ust)?|"
+        r"sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|o'?clock|alarm|busy|free|postpone|cancel|booking|book|plans?|"
+        r"noon|midnight|morning|evening|\d{1,2}(?::\d\d)?\s?(?:am|pm)|\d{1,2}:\d\d|\d{1,2}(?:st|nd|rd|th))\b", re.I),
+    "own_tools": re.compile(
+        r"\b(?:skills?|tools?|plugins?|automat\w*|every time|whenever|from now on|shortcut|install|uninstall|macro|workflow|"
+        r"reus\w*|teach you|learn (?:how|to)|save (?:this|that|it)|command)\b", re.I),
+}
+# Words above are English. A request in another script says nothing to them, so
+# nothing is left out for it; Latin-script languages get the names and one step.
+_OTHER_SCRIPT_RE = re.compile(r"[^\W\d_a-zA-Z\u00c0-\u024f]")
+_SHORT_WORDS = 8
+
+
+def families(exchanges: "list[tuple[str, str]]") -> set[str]:
+    """The families this chat has been about, from (what was said, the reply before it).
+
+    The whole chat and not its last message: once described a family stays
+    described, so "make it shorter" still has the tool that made it, and the
+    prompt keeps the same beginning, which providers charge far less for.
+    A short answer ("yes, do that") is read together with what it answers.
+    """
+    found: set[str] = set()
+    for said, before in exchanges:
+        said = said or ""
+        if _OTHER_SCRIPT_RE.search(said):
+            return set(_FAMILY_RE)
+        text = f"{said}\n{before or ''}" if len(said.split()) <= _SHORT_WORDS else said
+        # Read for signals in the reply only when it is short itself: a long one
+        # uses half the dictionary.
+        if text is not said and len((before or "").split()) > 120:
+            text = said + "\n" + " ".join(before.split()[-60:])
+        found |= {name for name, pattern in _FAMILY_RE.items() if pattern.search(text)}
+    return found
+
+
 # Window-title separators, and words too generic to count as naming an app.
 _TITLE_SPLIT_RE = re.compile(r"\s+[-—–·|:]\s+")
 _GENERIC = {"new", "tab", "home", "page", "untitled", "window", "document", "file", "the",

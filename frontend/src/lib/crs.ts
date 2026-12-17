@@ -176,6 +176,7 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
           partial: false,
           // Trust the runtime's final text over the accumulated stream.
           assistantText: e.payload?.assistant_message?.text ?? t.assistantText,
+          ...(typeof e.payload?.usage?.cost_usd === 'number' ? { cost: e.payload.usage.cost_usd as number } : {}),
         })),
       };
 
@@ -762,6 +763,9 @@ const postJson = (url: string, body: unknown = {}) =>
 
 const putJson = <T>(url: string, body: unknown): Promise<T> =>
   fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(json);
+
+/** What paid models cost today, and the most they may (backend models/spend.py). `limit` 0: none. */
+export type Spend = { limit: number; strong: boolean; spent: number; requests: number; unpriced: number; allowed: number; reached: boolean };
 
 export type CodeHookRow = { event: string; matcher: string; command: string; timeout?: number; source: string; type?: 'command' | 'http' | 'prompt'; if?: string; async?: boolean };
 export type CodeDirs = { folders: { folder: string; exists: boolean }[] };
@@ -1592,6 +1596,9 @@ export const api = {
     postJson(`${API}/code/sessions/${id}/worktree/merge`),
   removeCodeWorktree: (id: string, deleteBranch: boolean, force = false): Promise<{ ok: boolean; removed: string }> =>
     fetch(`${API}/code/sessions/${id}/worktree?delete_branch=${deleteBranch}&force=${force}`, { method: 'DELETE' }).then(json),
+  spend: (): Promise<Spend> => fetch(`${API}/spend`).then(json),
+  changeSpend: (to: { limit?: number; strong?: boolean }): Promise<Spend> => putJson<Spend>(`${API}/spend`, to),
+  allowMoreSpend: (): Promise<Spend> => postJson(`${API}/spend/allow`),
   codeDirs: (id: string): Promise<CodeDirs> => fetch(`${API}/code/sessions/${id}/dirs`).then(json),
   addCodeDir: (id: string, folder: string): Promise<CodeDirs> => postJson(`${API}/code/sessions/${id}/dirs`, { folder }),
   removeCodeDir: (id: string, folder: string): Promise<CodeDirs> =>
@@ -2417,6 +2424,7 @@ function turnFromHistory(r: any): Turn {
     retryOf: r.retry_of ?? null,
     assistantText: r.assistant_message?.text ?? '',
     partial: !!r.assistant_message?.partial,
+    ...(typeof r.assistant_message?.cost_usd === 'number' ? { cost: r.assistant_message.cost_usd as number } : {}),
     error: r.error,
     // Durable, unlike the tool rows around them — so a reopened conversation
     // still offers the documents it produced.

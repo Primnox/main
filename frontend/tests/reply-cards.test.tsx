@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { FluentProvider, webLightTheme } from '@fluentui/react-components';
 import { describe, expect, it, vi } from 'vitest';
-import { cardsAsText, MAX_CARDS, readCards } from '../src/app/cards';
+import { cardsAsText, isCardJson, MAX_CARDS, readCards } from '../src/app/cards';
 import { markdownToPlain } from '../src/app/plainText';
 import { ReplyCards, SayContext } from '../src/app/ReplyCards';
 import { speakable } from '../src/app/speech';
@@ -31,6 +31,27 @@ describe('reading the cards a model writes', () => {
     expect(c.bars).toEqual([{ label: 'ok', value: 1200, shown: '₹1,200' }]);
     expect(c.rows).toEqual([['A', '1']]);
     expect(readCards(JSON.stringify(Array(40).fill({ title: 'x' })))).toHaveLength(MAX_CARDS);
+  });
+  it.each([
+    ['a comma too many', '{"title": "Dentist", "big": "10:00",}'],
+    ['a list with one too', '[{"title": "Dentist", "big": "10:00"},]'],
+    ['no list around them', '{"title": "Dentist", "big": "10:00"}\n{"title": "B"}'],
+    ['notes', '{\n  // the visit\n  "title": "Dentist", /* when */ "big": "10:00"\n}'],
+    ['curly quotes', '{“title”: “Dentist”, “big”: “10:00”}'],
+    ['Python', "{'title': 'Dentist', 'big': '10:00', 'list': [{'text': 'Bring Asha\\'s form', 'done': False}], 'text': None}"],
+    ['bare names', '{title: "Dentist", big: "10:00"}'],
+    ['words before it', 'Here:\n{"title": "Dentist", "big": "10:00"}'],
+  ])('reads %s', (_, source) => {
+    expect(readCards(source)![0]).toMatchObject({ title: 'Dentist', big: '10:00' });
+  });
+  it('mends nothing inside a text', () => {
+    expect(readCards('{"title": "a // b, } True: \\"x\\"", "text": "two\nlines",}')![0]).toMatchObject({ title: 'a // b, } True: "x"', text: 'two lines' });
+    expect(readCards("{'title': 'Asha's day', 'text': 'It's on'}")![0]).toMatchObject({ title: "Asha's day", text: "It's on" });
+  });
+  it('knows a card under the name json, and leaves other JSON as code', () => {
+    expect(isCardJson('{"title": "Dentist", "big": "10:00", "colour": "amber"}')).toBe(true);
+    expect(isCardJson('{"cards": [{"title": "A", "buttons": ["Go"]}]}')).toBe(true);
+    for (const s of ['{"title": "Dune", "author": "Herbert"}', '{"title": "Dune", "text": "x"}', '{"color": "red", "size": 3, "title": "Shirt"}', '[]', '{"cards": 52}']) expect(isCardJson(s), s).toBe(false);
   });
   it('says the same in words, where a tile cannot go', () => {
     const words = 'Dentist: Fri 10:00\nWhere: MG Road\n☐ Bring the form';

@@ -45,6 +45,7 @@ import { CliConnectionsSection } from '../settings/CliConnectionsSection';
 import { OmniRouteSection } from '../settings/OmniRouteSection';
 import { PrivacyTab } from '../settings/PrivacyTab';
 import { ProvidersSection } from '../settings/ProvidersSection';
+import { SpendSection } from '../settings/SpendSection';
 import { RoutingSection } from '../settings/RoutingSection';
 import { TuningTab } from '../settings/TuningTab';
 import { Section, useSettingsStyles } from '../settings/shared';
@@ -777,6 +778,7 @@ export function SettingsView({
                   build has only the providers you add yourself. */}
               {!IS_WEB && <CliConnectionsSection refreshKey={modelsVersion} />}
               <ProvidersSection refreshKey={modelsVersion} onChanged={bump} />
+              {!IS_WEB && <SpendSection />}
               {!IS_WEB && <OmniRouteSection refreshKey={modelsVersion} onChanged={bump} />}
               {!IS_WEB && <RoutingSection refreshKey={modelsVersion} />}
               {!IS_WEB && <CompareSection refreshKey={modelsVersion} />}

@@ -11,7 +11,7 @@ const FILES: Record<string, string[]> = {
   Account: ['settings/AccountTab.tsx'],
   General: ['views/SettingsView.tsx', 'settings/WellbeingSection.tsx', 'settings/NotificationsSection.tsx', 'settings/PagesSection.tsx', 'settings/InstructionsSection.tsx', 'settings/CommandsSection.tsx'],
   Appearance: ['views/SettingsView.tsx'],
-  Models: ['settings/OmniRouteSection.tsx', 'settings/ProvidersSection.tsx', 'settings/CompareSection.tsx', 'settings/RoutingSection.tsx'],
+  Models: ['settings/SpendSection.tsx', 'settings/OmniRouteSection.tsx', 'settings/ProvidersSection.tsx', 'settings/CompareSection.tsx', 'settings/RoutingSection.tsx'],
   Tuning: ['settings/TuningTab.tsx'],
   Integrations: ['settings/IntegrationsTab.tsx'],
   Tools: ['views/SettingsView.tsx'],

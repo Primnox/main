@@ -295,6 +295,45 @@ ALWAYS_ADVERTISED = frozenset({
 })
 
 
+# Tools that come in families a request either is about or isn't. When nothing in
+# a chat has been about one, its tools are named and not described: 43 tools in
+# full were 6,200 of the 8,300 tokens sent to answer "hi" (2026-12-17), on every
+# step of every reply. Nothing is taken away: the list says how to see what one
+# takes, and calling it works as ever (runtime.execute answers a call with
+# missing arguments with the tool's own description).
+#
+# Only families that are cleanly about something else belong here. Memory,
+# ask_user, the web, files and running code stay in full: isolating the memory
+# tools was measured to make recall worse (cognition/tool_domain.py).
+FAMILIES: dict[str, tuple[str, frozenset[str]]] = {
+    "making": ("documents, pages, small apps, sheets, slides, diagrams and code projects", frozenset({
+        "artifact_create", "artifact_update", "artifact_read", "create_workspace", "read_workspace",
+        "update_workspace", "run_workspace_script", "render_slide_json"})),
+    "calendar": ("calendar and reminders", frozenset({
+        "calendar_add", "calendar_events", "calendar_update", "calendar_delete"})),
+    "own_tools": ("skills and tools of the user's own", frozenset({
+        "save_tool", "list_my_tools", "delete_my_tool", "make_skill", "install_skill", "remove_skill"})),
+}
+
+
+def named_only(families: "set[str] | frozenset[str]", *, exclude_persistent: bool = False,
+               exclude: "frozenset[str] | None" = None) -> str:
+    """The families not described this turn, one line each."""
+    lines = []
+    for family in FAMILIES:
+        if family not in families:
+            continue
+        about, names = FAMILIES[family]
+        here = [s.name for s in all_specs() if s.name in names and s.is_available()
+                and not (exclude_persistent and s.persistent) and not (exclude and s.name in exclude)]
+        if here:
+            lines.append(f"- {about}: {', '.join(here)}")
+    if not lines:
+        return ""
+    return ("\nMore tools, by name only. When one fits, call it with {} first: the answer says what it takes.\n"
+            + "\n".join(lines))
+
+
 def describe_for_prompt(*, exclude_persistent: bool = False,
                         focus: "str | None" = None,
                         only: "list[str] | None" = None,

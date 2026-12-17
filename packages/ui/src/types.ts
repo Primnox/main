@@ -145,6 +145,8 @@ export type Turn = {
   status: TurnStatus;
   userText: string;
   assistantText: string;
+  /** Dollars the provider charged for this reply, when it said. */
+  cost?: number;
   /* The model's reasoning, when the provider sends it — Anthropic's extended
      thinking (opt-in, since it's a real request change) or a reasoning
      model's unprompted `reasoning_content`. Kept apart from `assistantText`

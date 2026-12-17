@@ -175,11 +175,18 @@ def _post_active(body: dict) -> dict:
     if found is None:
         raise ValueError("the active chat model is not an OpenAI-compatible endpoint")
     url, headers, model = found
+    from ..models import gateway, spend
+    paid = not gateway.active_provider()[0].is_local
+    if paid:
+        spend.check()
     req = urllib.request.Request(url, data=json.dumps(dict(body, model=model)).encode(), headers=headers)
     for attempt in range(2):
         try:
             with urllib.request.urlopen(req, timeout=max(head.TIMEOUT_S, 180)) as r:
-                return json.loads(r.read())
+                reply = json.loads(r.read())
+            if paid:
+                spend.record((reply.get("usage") or {}).get("cost"))
+            return reply
         except urllib.error.HTTPError as e:
             if e.code < 500 or attempt:
                 raise

@@ -7,10 +7,17 @@ import time
 import pytest
 
 from primnox2.kernel import scheduler
-from primnox2.models import gateway, jev, routing
+from primnox2.models import gateway, jev, routing, spend
 from primnox2.settings import models as profiles
 
 OPENROUTER = "https://openrouter.ai/api/v1"
+
+
+@pytest.fixture(autouse=True)
+def _strong_model_on(monkeypatch):
+    """These are about which level is chosen; that the expensive one is off until
+    the person turns it on is in test_spend.py."""
+    monkeypatch.setattr(spend, "strong_model", lambda: True)
 
 
 @pytest.fixture

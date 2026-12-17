@@ -46,6 +46,21 @@ A service that keeps failing is rested for a while before it is tried again.
 
 The usage panel shows replies, tokens and cost. Cost is what the service reported, never a guess, so a service that doesn't report it shows none.
 
+### A daily limit
+
+Primnox stops when paid models have cost $0.25 in a day, says so, and sends nothing more. One button allows as much again for today and tries the reply again. Change the limit in **Settings › Models**, or empty it for none.
+
+- It counts everything, not only replies: saving memories, Study, side questions and replies that failed.
+- It counts the price the provider reports with each answer. OpenRouter reports one. If yours doesn't, the setting says how many requests had no price.
+- It is checked before each request, so the last one can pass the limit by its own price.
+- Models on this computer are free and never stopped.
+
+The price of each reply is under it, beside the time.
+
+### Why one question can cost more than another
+
+A reply that uses tools is several requests, and each sends the conversation again. Primnox describes only the tools a chat looks like it needs, and names the rest, so a simple question sends about a third less.
+
 ## How hard it thinks
 
 In a Code session, **Effort** is auto, low, medium or high. Higher is slower and costs more, and helps with problems that have several steps.

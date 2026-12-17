@@ -2,6 +2,22 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Costs less, and says what it costs (2026-12-17)
+
+- **A daily limit for paid models**, $0.25 until you change it (Settings › Models). At the limit Primnox stops and asks; one
+  button goes on. It counts every request, also the ones nobody sees, like saving a memory.
+- **The price of a reply is under it**, when the provider says what it charged.
+- **A simple question sends about a third less.** Tools a chat shows no sign of needing are named instead of described, and
+  explain themselves when called.
+- **Jev no longer uses its expensive model** unless you turn that on.
+
+### Works with more models (2026-12-17)
+
+- Tool calls are understood in every form we know of, from Llama, Qwen, Mistral, Gemma, GLM, Kimi, DeepSeek, gpt-oss,
+  Granite, Phi, Cohere, Nemotron, MiniMax, LFM, Seed and Claude, and when a server sends them in a field of their own.
+- A reply that gets lost on the way is asked for once more by itself.
+- Cards are read even when a model writes them a little wrong.
+
 ### Cards Primnox designs (2026-12-17)
 
 - **A reply can be a card.** When an answer is something to glance at or act on, the model designs a card for it: the

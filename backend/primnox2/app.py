@@ -39,6 +39,7 @@ from .knowledge import flowchart
 from .knowledge import importer as knowledge_importer
 from .knowledge import service as knowledge_service   # noqa: F401 — registers memory.graph_build
 from .memory import service as memory
+from .models import spend
 from .settings import cli_connections
 from .settings import models as model_profiles
 from .settings import service as settings_service
@@ -661,6 +662,31 @@ async def usage_summary(since: int | None = None, session: bool = False,
     return await run_in_threadpool(
         usage_stats.summary, since=usage_stats.STARTED_AT if session else since,
         conversation_id=conversation_id)
+
+
+@app.get("/spend")
+async def spend_today() -> dict:
+    """What paid models cost today, and the most they may (models/spend.py)."""
+    return await run_in_threadpool(spend.summary)
+
+
+@app.put("/spend")
+async def change_spend(request: Request) -> dict:
+    """{limit?, strong?}: dollars a day (0: no limit), and whether Jev may use its expensive model."""
+    body = await _json(request)
+    strong = body.get("strong")
+    try:
+        await run_in_threadpool(lambda: spend.change(limit=body.get("limit"),
+                                                     strong=strong if isinstance(strong, bool) else None))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return await run_in_threadpool(spend.summary)
+
+
+@app.post("/spend/allow")
+async def allow_more_spend() -> dict:
+    """As much again as the limit, for today only."""
+    return await run_in_threadpool(spend.allow_more)
 
 
 @app.get("/search")

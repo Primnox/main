@@ -66,6 +66,13 @@ export function money(counts: Pick<UsageCounts, 'cost_usd' | 'cost_known'>, loca
   return counts.cost_known ? amount : `${amount}+`;
 }
 
+/** The price under one reply. Tenths of a cent are kept: many small replies are the whole bill. */
+export function replyPrice(usd: number): string {
+  if (usd <= 0) return 'Free';
+  if (usd < 0.001) return '<$0.001';
+  return `$${usd.toFixed(usd < 0.1 ? 3 : 2)}`;
+}
+
 /* "huihui_ai/qwen3.5-abliterated:9b" → "qwen3.5-abliterated:9b",
    "gemma4:26b-a4b-it-q4_K_M" → "gemma4:26b": the publisher and the build
    variant don't tell two models apart in a 96px column. The full name is the

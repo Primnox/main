@@ -37,6 +37,12 @@ STREAM_BLOCKS: dict[str, tuple[str, ...]] = {
     "[TOOL_CALLS]": (END,),
     "<|python_tag|>": ("<|eom_id|>", "<|eot_id|>", END),
     "<|tool_call|>": ("<|/tool_call|>", END),
+    "<|tool_call_start|>": ("<|tool_call_end|>", END),
+    "<|START_ACTION|>": ("<|END_ACTION|>", END),
+    "<TOOLCALL>": ("</TOOLCALL>", END),
+    "<seed:tool_call>": ("</seed:tool_call>",),
+    "<function=": ("</function>",),
+    "<|start|>assistant<|channel|>commentary to=": ("<|call|>", END),
     "<|channel|>commentary to=": ("<|call|>", END),
     "```tool_code": ("```",),
     **{f"<{b}tool▁calls▁begin{b}>": (f"<{b}tool▁calls▁end{b}>", END) for b in _BARS},
@@ -66,8 +72,17 @@ _DEEPSEEK = re.compile(rf"<{_B}tool{_S}call{_S}begin{_B}>\s*(?:function\s*<{_B}t
                        rf"|({_NAME})\s*<{_B}tool{_S}sep{_B}>)")
 _DEEPSEEK_END = re.compile(rf"\s*<{_B}tool{_S}call{_S}end{_B}>")
 _MISTRAL = re.compile(rf"\[TOOL_CALLS\]\s*(?:({_NAME})\s*(?:\[CALL_ID\]\s*\w+\s*)?\[ARGS\])?")
-_JSON_MARKER = re.compile(r"<\|python_tag\|>|<\|tool_call\|>|\bAction:\s*(?=```)")
-_JSON_MARKER_END = re.compile(r"\s*(?:<\|/tool_call\|>|<\|eom_id\|>|<\|eot_id\|>)")
+_JSON_MARKER = re.compile(r"<\|python_tag\|>|<\|tool_call(?:_start)?\|>|<\|START_ACTION\|>|<TOOLCALL>|\bAction:\s*(?=```)")
+_JSON_MARKER_END = re.compile(r"\s*(?:<\|/tool_call\|>|<\|tool_call_end\|>|<\|END_ACTION\|>|</TOOLCALL>|<\|eom_id\|>|<\|eot_id\|>)")
+# The same markers with Python written after them: Llama's built-in tools
+# (`web_search.call(query="…")`) and LFM2's `[web_search(query="…")]`.
+_PY_MARKER = re.compile(r"(?:<\|python_tag\|>|<\|tool_call_start\|>)\s*(?=[\[A-Za-z_])"
+                        r"(.*?)\s*(?:<\|tool_call_end\|>|<\|eom_id\|>|<\|eot_id\|>|$)", re.S)
+# `<function=name>` outside any <tool_call>: Llama 3's custom tools (JSON inside)
+# and Seed-OSS (parameters inside).
+_FUNCTION_TAG = re.compile(r"(?:<seed:tool_call>\s*)?<function=([^>\s]+)>(.*?)</function>(?:\s*</seed:tool_call>)?", re.S)
+# A call with no markup as the LAST line of a reply that said something first.
+_LAST_LINE = re.compile(r"^[ \t]*([\[{].*)\Z", re.S | re.M)
 _HARMONY = re.compile(r"(?:<\|start\|>\s*assistant\s*)?(?:<\|channel\|>\s*\w+\s*)?"
                       r"to=functions\.([A-Za-z_][\w-]*)[^<{]*(?:<\|constrain\|>\s*\w+\s*)?<\|message\|>")
 _HARMONY_END = re.compile(r"\s*<\|call\|>")
@@ -83,7 +98,7 @@ _NAME_KEYS = ("name", "tool_name", "tool", "function", "action", "recipient_name
 _ARG_KEYS = ("arguments", "parameters", "args", "input", "tool_input", "action_input", "params")
 # Anything else in the object means it is data that mentions a tool — a list of
 # tools with descriptions, say — not a call.
-_CALL_KEYS = frozenset({*_NAME_KEYS, *_ARG_KEYS, "type", "id", "call_id", "index"})
+_CALL_KEYS = frozenset({*_NAME_KEYS, *_ARG_KEYS, "type", "id", "call_id", "tool_call_id", "index"})
 
 
 def parse(text: str) -> dict | None:
@@ -189,6 +204,37 @@ def _tool_code(text: str, names: set[str]) -> Iterator[Found]:
             yield m.start(), m.end(), *call
 
 
+def _python_marker(text: str, names: set[str]) -> Iterator[Found]:
+    for m in _PY_MARKER.finditer(text):
+        if call := _pythonic(m.group(1), names):
+            yield m.start(), m.end(), *call
+
+
+def _function_tags(text: str, names: set[str]) -> Iterator[Found]:
+    for m in _FUNCTION_TAG.finditer(text):
+        name, body = _bare_name(m.group(1)), m.group(2).strip()
+        if name not in names:
+            continue
+        if params := _QWEN_PARAM.findall(body):
+            yield m.start(), m.end(), name, {k: _typed(name, k, v) for k, v in params}
+        elif not body:
+            yield m.start(), m.end(), name, {}
+        elif isinstance(value := _loads(body), dict):
+            yield m.start(), m.end(), name, value
+
+
+def _last_line(text: str, names: set[str]) -> Iterator[Found]:
+    """"I'll look that up." and then the bare call. Only to the very end: a model
+    explaining what a call looks like goes on talking after it."""
+    for m in _LAST_LINE.finditer(text):
+        body = m.group(1).strip()
+        if not text[:m.start()].strip() or text[:m.start()].count("```") % 2:
+            continue
+        if call := _from_json(_loads(body), names) or (body.startswith("[") and _pythonic(body, names)) or None:
+            yield m.start(), len(text), *call
+            return
+
+
 def _whole_reply(text: str, names: set[str]) -> Iterator[Found]:
     """A reply that IS a call: bare or fenced JSON, or `[name(k=v)]`."""
     stripped = text.strip()
@@ -217,7 +263,10 @@ _FINDERS = (
     _json_after(_HARMONY, _HARMONY_END),
     _react,
     _tool_code,
+    _python_marker,
+    _function_tags,
     _whole_reply,
+    _last_line,
 )
 
 
@@ -253,6 +302,8 @@ def _from_json(value, names: set[str]) -> "tuple[str, dict] | None":
         value = value[0] if value else None
     if not isinstance(value, dict):
         return None
+    if isinstance(value.get("tool_calls"), list) and set(value) <= {"tool_calls", "role", "content"}:
+        return _from_json(value["tool_calls"], names)
     if isinstance(value.get("function"), dict):
         return _from_json(value["function"], names)
     name = next((value[k] for k in _NAME_KEYS if isinstance(value.get(k), str)), None)
@@ -324,6 +375,8 @@ def _pythonic(src: str, names: set[str]) -> "tuple[str, dict] | None":
         return None
     func = node.func
     name = func.id if isinstance(func, ast.Name) else func.attr if isinstance(func, ast.Attribute) else None
+    if name == "call" and isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+        name = func.value.id                     # Llama's `web_search.call(…)`
     if name not in names:
         return None
     try:

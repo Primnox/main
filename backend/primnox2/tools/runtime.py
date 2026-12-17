@@ -61,9 +61,9 @@ except Exception as _exc:                       # pragma: no cover - platform
     COMPUTER_USE = False
     COMPUTER_USE_UNAVAILABLE = f"{type(_exc).__name__}: {_exc}"
 from .permissions import DENY, broker
-from .registry import HIGH, LOW, ToolContext, all_specs, describe_for_prompt, get, tool_names
+from .registry import FAMILIES, HIGH, LOW, ToolContext, all_specs, describe_for_prompt, get, named_only, tool_names
 
-_TOOL_BLOCK = re.compile(r'<tool\s+name="([^"]+)"\s*>(.*?)</tool>', re.S)
+_TOOL_BLOCK = re.compile(r"""<tool\s+name=["']([^"']+)["']\s*>(.*?)</tool>""", re.S)
 
 # Which OS the sandbox is, for the model. Linux (bubblewrap) has a /tmp, but it
 # is a small in-memory scratch area thrown away after the run, so files written
@@ -75,6 +75,7 @@ _SANDBOX_OS_LINE = (
     "- The sandbox is Linux, and run_shell runs `sh`. Do not write to `/tmp` or "
     "absolute paths — only the current directory is kept.\n"
 )
+_EMPTY_FENCE = re.compile(r"```[a-zA-Z0-9_+-]*\s*```")
 _PLAN_BLOCK = re.compile(r"<plan>\s*(.*?)\s*</plan>", re.S)
 _FENCE = re.compile(r"^```[a-zA-Z0-9_+-]*\s*\n?(.*?)\n?```$", re.S)
 
@@ -162,7 +163,8 @@ class StreamFilter:
         # tag, with and without the space the model sometimes leaves out.
         for bar in ("｜｜", "｜", "|"):
             self._CLOSE[f"<{bar}DSML{bar}"] = tuple(
-                f"</{bar}DSML{bar}{gap}{end}>" for end in ("calls", "invoke") for gap in (" ", ""))
+                f"</{bar}DSML{bar}{gap}{end}>" for end in ("function_calls", "tool_calls", "calls", "invoke")
+                for gap in (" ", ""))
         self._CLOSE.update(native_calls.STREAM_BLOCKS)
         self._OPEN = tuple(self._CLOSE)
         # Every closer, checked for on its own — not just as the thing that
@@ -305,6 +307,46 @@ def _focus(conversation_id: "str | None", user_text: "str | None" = None) -> "st
     return None
 
 
+def _left_out(conversation_id: "str | None", user_text: "str | None", incognito: bool) -> "set[str]":
+    """The tool families this chat has given no sign of needing (registry.FAMILIES).
+    None of them when the caller didn't say what was asked."""
+    if user_text is None or not conversation_id:
+        return set()
+    from ..cognition.tool_domain import families
+    try:
+        if not incognito and _has_made_something(conversation_id):
+            made = {"making"}
+        else:
+            made = set()
+        wanted = families([*_exchanges(conversation_id), (user_text, next(iter(_last_exchange(conversation_id)), ""))])
+        return set(FAMILIES) - wanted - made
+    except Exception:                                        # noqa: BLE001 - then all are described
+        return set()
+
+
+def _exchanges(conversation_id: str) -> "list[tuple[str, str]]":
+    """Each thing the person said in this chat with the reply just before it."""
+    from ..storage import db
+    rows = db.connect().execute(
+        "SELECT m.role, m.text FROM messages m JOIN turns t ON t.id = m.turn_id WHERE t.conversation_id = ?"
+        " ORDER BY t.seq_in_conversation, CASE m.role WHEN 'user' THEN 0 ELSE 1 END", (conversation_id,)).fetchall()
+    out, before = [], ""
+    for r in rows:
+        if r[0] == "user":
+            out.append((r[1] or "", before))
+        else:
+            before = r[1] or ""
+    return out
+
+
+def _has_made_something(conversation_id: str) -> bool:
+    from ..storage import db
+    return db.connect().execute(
+        "SELECT 1 FROM artifacts WHERE conversation_id = ? UNION ALL SELECT 1 FROM turn_workspaces w"
+        " JOIN turns t ON t.id = w.turn_id WHERE t.conversation_id = ? LIMIT 1",
+        (conversation_id, conversation_id)).fetchone() is not None
+
+
 def _advertised(name: str) -> bool:
     """Whether the catalogue lists `name` right now."""
     spec = get(name)
@@ -445,6 +487,9 @@ def _system_prompt(*, incognito: bool = False,
     # tools (coding/tools.py HIDDEN_IN_CODE).
     focus = "no_desktop" if code_folder else _focus(conversation_id, user_text)
     only = _shortlist(request)
+    # Driving a window already narrows to the desktop tools.
+    left_out = set() if focus == "desktop" else _left_out(conversation_id, user_text, incognito)
+    left_out_names = frozenset(n for f in left_out for n in FAMILIES[f][1])
     if code_folder:
         from ..coding.sessions import mode_for
         from ..coding.tools import HIDDEN_IN_CODE, PLAN_HIDDEN
@@ -508,7 +553,8 @@ def _system_prompt(*, incognito: bool = False,
         "downloadable file. Do not tell them a filesystem path; just name the file.\n\n"
         "Available tools:\n" + describe_for_prompt(
             exclude_persistent=incognito, focus=focus,
-            only=only, exclude=_memory_tools_if_off(conversation_id))
+            only=only, exclude=(_memory_tools_if_off(conversation_id) or frozenset()) | left_out_names)
+        + (named_only(left_out, exclude_persistent=incognito) if only is None or code_folder else "")
     )
 
     # The desktop tools get a shape as well as a description, and only they do.
@@ -935,6 +981,11 @@ def _parse_body(name: str, body: str) -> dict:
     # naming the argument rather than a complaint about punctuation.
     if not body:
         return {"name": name, "arguments": {}}
+    # The JSON in a code fence, as many models write any JSON at all. Code in a
+    # fence is a different thing and is read further down.
+    in_fence = _FENCE.match(body)
+    if in_fence and in_fence.group(1).lstrip().startswith("{") and re.match(r"```(?:json)?\s", body):
+        body = in_fence.group(1).strip()
     if body.startswith("{"):
         try:
             # strict=False: a line break typed for real inside a string rather
@@ -1353,7 +1404,7 @@ def _unterminated() -> re.Pattern:
     if _UNTERMINATED is None or names != _UNTERMINATED_NAMES:
         alternation = "|".join(re.escape(n) for n in names)
         _UNTERMINATED = re.compile(
-            rf'<tool\s+name="({alternation})"\s*>(.*)$', re.S)
+            rf'''<tool\s+name=["']({alternation})["']\s*>(.*)$''', re.S)
         _UNTERMINATED_NAMES[:] = names
     return _UNTERMINATED
 
@@ -1377,7 +1428,14 @@ def visible_text(text: str) -> str:
     # The inside of a call whose wrapper never arrived (EV-005, 2026-11-24):
     # protocol, not prose, even with no invoke around it.
     without = _XML_PARAM.sub("", without)
+    if without != (text or ""):
+        # The fence a call was wrapped in, left with nothing in it.
+        without = _EMPTY_FENCE.sub("", without)
     return native_calls.strip(without).strip()
+
+
+def without_empty_fence(text: str) -> str:
+    return _EMPTY_FENCE.sub("", text)
 
 
 def needs_permission(spec) -> bool:
@@ -1417,7 +1475,10 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
     if errors:
         # Reported back to the model as a correctable result rather than a
         # failure, so it can fix the call instead of the turn dying.
-        return _error(name, "invalid_arguments", "; ".join(errors))
+        # A tool that was only named in the prompt is described here, when it is wanted.
+        how = (f"How to call it:\n{spec.to_grammar_line()}"
+               if any(name in names for _, names in FAMILIES.values()) else "")
+        return {**_error(name, "invalid_arguments", "; ".join(errors)), "output": how}
     problem = spec.precheck(arguments, ctx) if spec.precheck else None
     if problem:
         return _error(name, "invalid_arguments", problem)

@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterator, Literal
 
-from . import failures, health, jev, local_slots, memory_probe, routing
+from . import failures, health, jev, local_slots, memory_probe, routing, spend
 
 log = logging.getLogger("primnox2.routing.gateway")
 
@@ -542,6 +542,32 @@ def _raise_stream_error(error) -> None:
     raise RuntimeError(str(error))
 
 
+class _StructuredCalls:
+    """Tool calls a server sent in their own field, put back into the reply as the
+    text Primnox reads. No tools are ever passed in the request, but some servers
+    still recognise the model's own call markup and lift it out of the text:
+    the reply then looked empty and the turn failed."""
+
+    def __init__(self) -> None:
+        self._calls: dict[int, list[str]] = {}
+
+    def add(self, calls) -> None:
+        for at, call in enumerate(calls if isinstance(calls, list) else ()):
+            fn = call.get("function") if isinstance(call, dict) else None
+            if not isinstance(fn, dict):
+                continue
+            entry = self._calls.setdefault(call.get("index") if isinstance(call.get("index"), int) else at, ["", ""])
+            entry[0] = entry[0] or str(fn.get("name") or "")
+            args = fn.get("arguments")
+            entry[1] += args if isinstance(args, str) else json.dumps(args) if isinstance(args, dict) else ""
+
+    def as_text(self) -> Iterator[str]:
+        for _, (name, args) in sorted(self._calls.items()):
+            if name:
+                yield f'\n<tool name="{name.removeprefix("functions.")}">\n{args.strip() or "{}"}\n</tool>'
+        self._calls.clear()
+
+
 class OpenAICompatProvider:
     """Anything speaking the OpenAI chat-completions wire format.
 
@@ -662,6 +688,8 @@ class OpenAICompatProvider:
             plain.pop("reasoning_effort", None)
             opened = _open(request(json.dumps(plain).encode()), timeout=read_timeout)
         finished = False
+        structured = _StructuredCalls()
+        priced = self.is_local
         with opened as resp:
             for raw in _bounded_stream(resp, deadline):
                 line = raw.decode("utf-8", "replace").strip()
@@ -669,12 +697,16 @@ class OpenAICompatProvider:
                     continue
                 data = line[5:].strip()
                 if data == "[DONE]":
+                    yield from structured.as_text()
                     return
                 try:
                     chunk = json.loads(data)
                 except json.JSONDecodeError:
                     continue
                 _raise_stream_error(chunk.get("error"))
+                if isinstance(chunk.get("usage"), dict) and not priced:
+                    priced = True
+                    spend.record(chunk["usage"].get("cost"))
                 if usage is not None and chunk.get("usage"):
                     u = chunk["usage"]
                     usage["input_tokens"] = u.get("prompt_tokens")
@@ -708,6 +740,9 @@ class OpenAICompatProvider:
                 content = delta_obj.get("content")
                 if content:
                     yield content
+                structured.add(delta_obj.get("tool_calls"))
+        if finished:              # a connection that dropped leaves half a call
+            yield from structured.as_text()
         # Reached only without "[DONE]". Some servers never send it, but one
         # that sends no finish_reason either has hung up mid-reply.
         if usage is not None and not finished:
@@ -753,6 +788,7 @@ class OpenAICompatProvider:
                 raise
             payload.pop("think")
             resp = _open(request(payload), timeout=read_timeout)
+        structured = _StructuredCalls()
         with resp:
             for raw in _bounded_stream(resp, deadline):
                 line = raw.decode("utf-8", "replace").strip()
@@ -769,7 +805,9 @@ class OpenAICompatProvider:
                     on_thinking(message["thinking"])
                 if message.get("content"):
                     yield message["content"]
+                structured.add(message.get("tool_calls"))
                 if chunk.get("done"):
+                    yield from structured.as_text()
                     if usage is not None:
                         if chunk.get("done_reason") == "length":
                             usage["cut_off"] = True
@@ -1396,6 +1434,11 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
                     f"{getattr(cand.provider, 'base_url', 'this provider')}. "
                     "Add one in Settings — the model name is not the problem.")
             continue
+
+        # Raised, not skipped: the next provider would cost money as well, and a
+        # quiet move to a local model would hide why the answer got worse.
+        if not cand.is_local:
+            spend.check()
 
         # An open breaker costs nothing to consult and saves a full connect
         # timeout, so it is checked before the attempt is counted: being

@@ -43,6 +43,8 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   // Models
   { tab: 'Models', label: 'OmniRoute', words: 'gateway router' },
   { tab: 'Models', label: 'Your providers', words: 'api key ollama openai anthropic local model add provider profile' },
+  { tab: 'Models', label: 'Daily limit', words: 'spend spending money cost price budget dollars cap expensive openrouter' },
+  { tab: 'Models', label: 'Stronger model for hard questions', words: 'jev terra expensive hard cost' },
   { tab: 'Models', label: 'Compare', words: 'capabilities vision tools context' },
   { tab: 'Models', label: 'Routing', words: 'which model fallback route' },
   // Tuning

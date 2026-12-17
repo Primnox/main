@@ -20,7 +20,7 @@ import traceback
 
 from ..chat import ephemeral, titles, turns
 from ..ids import JOB, new_id
-from ..models import gateway, jev, local_slots
+from ..models import gateway, jev, local_slots, spend
 from ..skills import loader as skills
 from ..tools import native_calls, observations
 from ..tools.registry import READING_TOOLS, SIGHT_TOOLS, get as get_tool
@@ -626,7 +626,7 @@ class Scheduler:
                 # cannot be held back while it streams, so it comes out of the
                 # step's shown text once it is known to be a call.
                 shown = "".join(visible_total[shown_before:])
-                cleaned = native_calls.strip(shown)
+                cleaned = tools.without_empty_fence(native_calls.strip(shown))
                 if cleaned != shown:
                     visible_total[shown_before:] = [cleaned.rstrip()] if cleaned.strip() else []
             if (call is None and not claim_challenged and step < max_steps
@@ -647,7 +647,13 @@ class Scheduler:
                                  + "\n\nThe request is still: " + payload["text"]})
                 _routing_log.info("turn %s replied with call-like tags only; asked again", turn_id)
                 continue
-            if (call is None and totals["tool_calls"] and silences < _MAX_SILENCES
+            # Nothing arrived though the model wrote something: it thought, or was
+            # charged for words. Measured 2026-12-17, DeepSeek Flash through
+            # OpenRouter: 7 of 20 replies, from suppliers that take the model's
+            # own tool markup out and send nothing in its place. Asked once more.
+            lost = (not totals["tool_calls"] and not silences and not totals.get("refused")
+                    and bool("".join(step_thinking).strip() or totals.get("output_tokens")))
+            if (call is None and (totals["tool_calls"] or lost) and silences < _MAX_SILENCES
                     and step < max_steps
                     and not _strip_breadcrumbs("".join(visible_total[shown_before:])).strip()):
                 # Measured 2026-12-17 (a Downloads tidy through Jev Router): four
@@ -663,9 +669,12 @@ class Scheduler:
                 messages.append({"role": "user", "content":
                                  "[check] Your last reply was empty, with no tool call, so nothing happened. "
                                  + (f'You were thinking: "{thought}" ' if thought else "")
-                                 + "The steps above did run: do not repeat them. Go on from there: send the "
-                                 "next tool call, or, if the work is finished, tell the user what was done "
-                                 "and what was not.\n\nThe request is still: " + payload["text"]})
+                                 + ("The steps above did run: do not repeat them. Go on from there: send the "
+                                    "next tool call, or, if the work is finished, tell the user what was done "
+                                    "and what was not." if not lost else
+                                    'To use a tool, write it as text in your reply, exactly like this: '
+                                    '<tool name="TOOL_NAME">{"argument": "value"}</tool>. Otherwise answer now.')
+                                 + "\n\nThe request is still: " + payload["text"]})
                 _routing_log.info("turn %s went silent after %d tool call(s); asked to go on (%d)",
                                   turn_id, totals["tool_calls"], silences)
                 continue
@@ -1052,7 +1061,7 @@ class Scheduler:
             # The tool-block wording is kept for the case it was written for —
             # markup came through and the filter correctly withheld all of it
             # (measured on qwen2.5:7b, 2 of 8 turns).
-            if silences:
+            if silences and totals["tool_calls"]:
                 ran = totals["tool_calls"]
                 message = (f"The model stopped partway, after {ran} {'step' if ran == 1 else 'steps'}, "
                            "and stayed silent when asked to go on. What it did so far is shown above. "
@@ -1345,6 +1354,8 @@ class Scheduler:
                     if route[-1].get("local") is not None:
                         totals["local"] = bool(route[-1]["local"]) and totals.get("local", True)
             if usage.get("refused"):
+                if totals is not None:
+                    totals["refused"] = True
                 turns.add_notice(turn_id, "model_refused",
                                  "The model declined to answer this. Rewording it, or "
                                  "switching model, may help.")
@@ -1994,6 +2005,8 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
     # the retry, and it may quote a 401 that is not Primnox's key to fix.
     if isinstance(exc, gateway.ProviderBenched):
         return "provider_unreachable", str(exc), True
+    if isinstance(exc, spend.LimitReached):
+        return "spend_limit", str(exc), False
     text = str(exc).lower()
     code = lambda c: re.search(rf"(?<!\d){c}(?!\d)", text) is not None
     if "no api key is configured" in text:

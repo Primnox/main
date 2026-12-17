@@ -58,7 +58,7 @@ export type CodeTurn = {
   userText: string;
   status: string;
   items: Item[];
-  error: { message: string; retryable: boolean } | null;
+  error: { code?: string; message: string; retryable: boolean } | null;
   startedAt: number;
   /** How much of the model's window this turn's context took (context.used). */
   context?: TurnContext;
@@ -261,7 +261,7 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
         };
       }
       case 'turn.failed':
-        return { ...t, status: 'failed', error: { message: p.message ?? p.code ?? 'The reply failed.', retryable: !!p.retryable } };
+        return { ...t, status: 'failed', error: { code: p.code, message: p.message ?? p.code ?? 'The reply failed.', retryable: !!p.retryable } };
       case 'turn.cancelled':
         return { ...t, status: 'cancelled' };
       default:
@@ -287,7 +287,7 @@ export function mergeHistory(state: CodeState, rows: any[]): CodeState {
       if (r.assets?.length) items.push({ k: 'files', files: r.assets });
       return {
         id: r.turn_id, userText: r.user_message?.text ?? '', status: r.status, items,
-        error: r.error ? { message: r.error.message, retryable: !!r.error.retryable } : null,
+        error: r.error ? { code: r.error.code, message: r.error.message, retryable: !!r.error.retryable } : null,
         startedAt: r.user_message?.created_at ?? 0,
       };
     });

@@ -57,19 +57,92 @@ function card(raw: unknown, at: number): Card | null {
     rows,
     list,
     bars,
-    buttons: [...new Set(many(c.buttons, 4).map((b) => say(b, 60)).filter(Boolean))],
+    buttons: [...new Set(many(c.buttons, 4).map((b) => say(obj(b)?.text ?? obj(b)?.label ?? b, 60)).filter(Boolean))],
   };
   return made.title || made.big || made.text || rows.length || list.length || bars.length ? made : null;
 }
 
-/** The cards in a fence, or null when it isn't (yet) something to show. */
-export function readCards(source: string): Card[] | null {
-  let data: unknown;
+/** JSON as smaller models write it: a comma too many, notes, curly quotes round a name, a line
+ *  break inside a text, Python's True, or cards one after another with no list around them. Only
+ *  what is outside a text is touched, and what still can't be read is null. */
+function loose(source: string): unknown {
   try {
-    data = JSON.parse(source);
+    return JSON.parse(source);
+  } catch {
+    /* mended below */
+  }
+  const out: string[] = [];
+  let depth = 0;
+  let tops = 0;
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i];
+    const close = c === '"' ? '"' : c === '“' || c === '”' ? '”' : c === "'" ? "'" : '';
+    if (close) {
+      let text = '';
+      let end = i + 1;
+      // An apostrophe in a 'text' ends it only where something can follow a text.
+      const ends = (at: number) => source[at] === close && (close !== "'" || /^\s*([,:\]}]|$)/.test(source.slice(at + 1)));
+      while (end < source.length && !ends(end)) {
+        if (source[end] === '\\') {
+          text += source[end + 1] === "'" ? "'" : source.slice(end, end + 2);
+          end += 2;
+        } else {
+          text += source[end] === '\n' ? '\\n' : source[end] === '\r' ? '' : source[end] === '\t' ? '\\t' : source[end] === '"' ? '\\"' : source[end];
+          end++;
+        }
+      }
+      if (end >= source.length) return null; // still being written
+      out.push(`"${text}"`);
+      i = end;
+    } else if (c === '/' && source[i + 1] === '/') {
+      while (i < source.length && source[i] !== '\n') i++;
+    } else if (c === '/' && source[i + 1] === '*') {
+      i = source.indexOf('*/', i);
+      if (i < 0) return null;
+      i++;
+    } else {
+      if ('{['.includes(c)) {
+        if (depth === 0 && tops++) out.push(',');
+        depth++;
+      }
+      if ('}]'.includes(c)) depth--;
+      if (depth > 0 || '}]'.includes(c)) out.push(c);
+    }
+  }
+  // The texts are whole pieces of `out`, so these see only what is between them.
+  const isText = (s: string) => s.length > 1 && s[0] === '"';
+  const tidy = out
+    .reduce<string[]>((all, s) => {
+      if (isText(s) || !all.length || isText(all[all.length - 1])) all.push(s);
+      else all[all.length - 1] += s;
+      return all;
+    }, [])
+    .map((s) => (isText(s) ? s : s.replace(/,(\s*[}\]])/g, '$1').replace(/\bTrue\b/g, 'true').replace(/\bFalse\b/g, 'false').replace(/\bNone\b/g, 'null').replace(/([{,]\s*)([A-Za-z_]\w*)(\s*:)/g, '$1"$2"$3')))
+    .join('');
+  try {
+    return JSON.parse(tops > 1 ? `[${tidy}]` : tidy);
   } catch {
     return null;
   }
+}
+
+const FIELDS = new Set(['title', 'big', 'text', 'rows', 'list', 'bars', 'buttons', 'colour', 'color', 'drawing']);
+/** Whether a ```json block is really a card: some models write the right thing under the usual name. */
+export function isCardJson(source: string): boolean {
+  if (!/"(?:cards|drawing|colou?r|buttons|big)"\s*:/.test(source)) return false;
+  const data = loose(source);
+  const one = (v: unknown) => {
+    const o = obj(v);
+    return !!o && Object.keys(o).every((k) => FIELDS.has(k)) && 'title' in o && ('drawing' in o || 'buttons' in o || 'big' in o || 'colour' in o);
+  };
+  const cards = obj(data)?.cards ?? data;
+  return Array.isArray(cards) ? cards.length > 0 && cards.every(one) : one(cards);
+}
+
+/** The cards in a fence, or null when it isn't (yet) something to show. */
+export function readCards(source: string): Card[] | null {
+  const data = loose(source);
+  if (data === null) return null;
   const raw = Array.isArray(data) ? data : Array.isArray(obj(data)?.cards) ? (obj(data)!.cards as unknown[]) : [data];
   const made = raw.slice(0, MAX_CARDS).map(card).filter((c): c is Card => !!c);
   return made.length ? made : null;

@@ -585,7 +585,7 @@ def get_history(conversation_id: str) -> list[dict]:
 
     rows = db.connect().execute(
         "SELECT t.id AS turn_id, t.status, t.error_code, t.error_message, t.error_retryable,"
-        "       t.seq_in_conversation, t.retry_of_turn_id, m.role, m.text, m.partial, m.blocks, m.created_at"
+        "       t.seq_in_conversation, t.retry_of_turn_id, m.role, m.text, m.partial, m.blocks, m.usage, m.created_at"
         "  FROM turns t LEFT JOIN messages m ON m.turn_id = t.id"
         " WHERE t.conversation_id = ?"
         " ORDER BY t.seq_in_conversation, CASE m.role WHEN 'user' THEN 0 ELSE 1 END",
@@ -617,8 +617,19 @@ def get_history(conversation_id: str) -> list[dict]:
             "blocks": json.loads(r["blocks"]) if r["blocks"] else [],
             "created_at": r["created_at"],
         }
+        if r["role"] == "assistant" and (cost := _cost(r["usage"])) is not None:
+            msg["cost_usd"] = cost
         t["user_message" if r["role"] == "user" else "assistant_message"] = msg
     return sorted(turns.values(), key=lambda t: t["seq"])
+
+
+def _cost(usage: "str | None") -> "float | None":
+    """What the provider said a reply cost, when it said."""
+    try:
+        cost = json.loads(usage or "{}").get("cost_usd")
+    except (TypeError, ValueError, AttributeError):
+        return None
+    return float(cost) if isinstance(cost, (int, float)) and not isinstance(cost, bool) else None
 
 
 # ── Turns ────────────────────────────────────────────────────────────────────

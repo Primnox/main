@@ -103,6 +103,7 @@ import {
 import { NameDialog } from '../NameDialog';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { SayContext } from '../ReplyCards';
+import { AllowMore } from '../settings/SpendSection';
 import { ModelPicker } from '../ModelPicker';
 import { useElementWidth } from '../useWidth';
 import { riskOf } from '../code/risk';
@@ -2411,6 +2412,7 @@ function TurnBlock({
         {turn.status === 'failed' && turn.error && (
           <MessageBar intent="error" layout="multiline" data-jump="error">
             <MessageBarBody>{turn.error.message}</MessageBarBody>
+            {turn.error.code === 'spend_limit' && <AllowMore onAllowed={onRetry} />}
             {turn.error.retryable && (
               <Button size="small" icon={<PnxRefresh16 />} onClick={onRetry}>
                 Retry
