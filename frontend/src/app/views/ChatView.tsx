@@ -62,6 +62,7 @@ import { fixesPages, worthFixing } from '../../lib/autoFix';
 import { newFilesToOpen } from '../../lib/autoOpenFiles';
 import { SaveAsArtifactContext } from '../saveAsArtifact';
 import { MarkdownMessage } from '../MarkdownMessage';
+import { SayContext } from '../ReplyCards';
 import { lastPrompt, wantsRecall } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
 import { extractOutline, hasStructure } from '@primnox/ui';
@@ -2036,7 +2037,9 @@ export function ChatView({
 
                   {t.assistantText ? (
                     <>
-                      <MarkdownMessage text={t.assistantText} turnId={t.id} streaming={!TERMINAL.includes(t.status)} />
+                      <SayContext.Provider value={askFromArtifact}>
+                        <MarkdownMessage text={t.assistantText} turnId={t.id} streaming={!TERMINAL.includes(t.status)} />
+                      </SayContext.Provider>
                       {/* A reply cut short with Stop ended mid-word with
                           nothing to say so, before and after a reload. */}
                       {t.status === 'cancelled' && (

@@ -39,6 +39,7 @@ import {
   type ArtifactBlock,
   type ArtifactKind,
   type ArtifactRec, BY_HAND, SITTING_MS } from './artifacts';
+import { CARDS_PROMPT } from './cardsPrompt';
 import { skillPrompt } from './skills';
 import { isOpenRouter, webSearchPrompt, withWebSearch } from '../../../web/client/src/model/webSearch';
 import {
@@ -1332,8 +1333,8 @@ export class WebBackend {
     const searches = isOpenRouter(profile.base_url);
     const system =
       (keeps
-        ? SYSTEM_PROMPT + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
-        : SYSTEM_PROMPT) +
+        ? SYSTEM_PROMPT + CARDS_PROMPT + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
+        : SYSTEM_PROMPT + CARDS_PROMPT) +
       (searches ? webSearchPrompt(new Date()) : '') +
       personal(this.store.settings['chat.instructions']) +
       forProject(conv?.folder_id ? this.store.folders.get(conv.folder_id)?.instructions : '') +

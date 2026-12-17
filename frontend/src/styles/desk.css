@@ -242,3 +242,130 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
   .pnx-draft-part, .pnx-draft-change, .pnx-draft-end, .pnx-draft-head { padding-inline: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .pnx-skill-ask, .pnx-draft { animation: none; } }
+
+/* ── Cards in a reply, designed by the model (app/cards.ts) ─────────────── */
+.pnx-cards { container: pnx-cards / inline-size; display: grid; gap: 10px; margin: 14px 0; }
+.pnx-cards[data-many] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.pnx-card { position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; min-height: 150px; padding: 22px 24px; border-radius: 24px; display: flex; animation: pnx-tile-in 560ms var(--pnx-ease-spring) both; }
+.pnx-card p { margin: 0; }
+.pnx-card-words { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.pnx-card[data-art][data-alone] .pnx-card-words { max-width: 64%; }
+.pnx-card-art { position: absolute; z-index: 0; right: 0; bottom: 0; width: 46%; height: 62%; }
+.pnx-card[data-alone] .pnx-card-art { width: 36%; height: 100%; }
+.pnx-card:not([data-alone])[data-art] { min-height: 230px; }
+.pnx-card-title { font-size: 26px; line-height: 1.1; font-weight: 700; letter-spacing: -0.042em; text-wrap: balance; }
+.pnx-card[data-alone] .pnx-card-title { font-size: clamp(26px, 5.4cqi, 38px); }
+.pnx-card-label { font-size: 16px; font-weight: 600; }
+.pnx-card-big { font-size: clamp(34px, 8cqi, 60px); line-height: 1; font-weight: 700; letter-spacing: -0.052em; overflow-wrap: anywhere; }
+.pnx-card:not([data-alone]) .pnx-card-big { font-size: clamp(30px, 6cqi, 42px); }
+.pnx-card-text { font-size: 16px; line-height: 1.42; font-weight: 500; text-wrap: pretty; }
+.pnx-card-rows { margin: 4px 0 0; display: grid; }
+.pnx-card-rows > div { display: flex; justify-content: space-between; gap: 18px; padding: 8px 0; border-top: 2px solid rgba(12, 12, 20, 0.14); font-size: 16px; line-height: 1.35; }
+.pnx-card-rows dt { font-weight: 500; }
+.pnx-card-rows dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.pnx-card-list, .pnx-card-bars { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; font-size: 16px; line-height: 1.4; font-weight: 500; }
+.pnx-card-list li { position: relative; padding-left: 26px; }
+.pnx-card-list li::before { content: ''; position: absolute; left: 2px; top: 0.42em; width: 10px; height: 10px; border-radius: 50%; background: var(--pnx-ink); }
+.pnx-card-list li[data-done='false']::before { background: none; box-shadow: inset 0 0 0 3px var(--pnx-ink); }
+.pnx-card-list li[data-done='true'] { text-decoration: line-through; opacity: 0.72; }
+.pnx-card-bars li { display: grid; grid-template-columns: minmax(70px, auto) 1fr auto; align-items: center; gap: 12px; }
+.pnx-card-bars li > i { height: 18px; border-radius: 9px; background: rgba(12, 12, 20, 0.12); overflow: hidden; }
+.pnx-card-bars li > i > i { display: block; height: 100%; border-radius: 9px; background: var(--pnx-ink); transform-origin: 0 50%; animation: pnx-bar-in 800ms 200ms var(--pnx-ease-out) both; }
+@keyframes pnx-bar-in { from { transform: scaleX(0); } }
+.pnx-card-bars b { font-variant-numeric: tabular-nums; }
+.pnx-card-do { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 10px; }
+.pnx-card-do button { border: 0; border-radius: 99px; min-height: 38px; padding: 8px 16px; font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; background: var(--pnx-ink); color: #fff; transition: background-color 160ms, transform 300ms var(--pnx-ease-spring); }
+.pnx-card-do button:hover:not(:disabled) { background: #2a2a38; }
+.pnx-card-do button:active { transform: scale(0.96); }
+.pnx-card-do button:focus-visible { outline: 3px solid var(--pnx-ink); outline-offset: 2px; }
+.pnx-card-do button:disabled:not([data-sent]) { background: rgba(12, 12, 20, 0.14); color: var(--pnx-ink); cursor: default; }
+.pnx-card-ghost { background: var(--pnx-desk); animation: pnx-ghost 1.4s ease-in-out infinite; }
+@keyframes pnx-ghost { 50% { background: var(--pnx-desk-up); } }
+.pnx-hidden-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@container pnx-cards (max-width: 460px) {
+  .pnx-card { padding: 18px 20px; }
+  .pnx-card[data-art][data-alone] .pnx-card-words { max-width: none; }
+  .pnx-card[data-alone] .pnx-card-art { opacity: 0.22; width: 60%; height: 80%; }
+}
+
+/* ── Code: what it asks you, in the same tiles ──────────────────────────── */
+.pnx-approve { display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; border-radius: 24px; background: #E0A85C; color: var(--pnx-ink); overflow-wrap: anywhere; animation: pnx-tile-in 420ms var(--pnx-ease-spring) both; }
+.pnx-approve[data-danger] { background: #D9826C; }
+.pnx-approve[data-kind='ready'] { background: #3FB8AE; }
+.pnx-approve-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.pnx-approve-head b { font-size: 26px; line-height: 1.12; font-weight: 700; letter-spacing: -0.042em; }
+.pnx-approve-head span { font-size: 14px; font-weight: 600; }
+.fui-FluentProvider .pnx-approve .fui-Caption1 { color: inherit; font-size: 15px; line-height: 1.4; font-weight: 500; }
+.fui-FluentProvider .pnx-approve .fui-Button { background: rgba(12, 12, 20, 0.12); color: var(--pnx-ink); border-color: transparent; min-height: 38px; }
+.fui-FluentProvider .pnx-approve .fui-Button:hover { background: rgba(12, 12, 20, 0.22); color: var(--pnx-ink); }
+.fui-FluentProvider .pnx-approve > div:last-child > .fui-Button:first-child { background: var(--pnx-ink); color: #fff; }
+.fui-FluentProvider .pnx-approve > div:last-child > .fui-Button:first-child:hover { background: #2a2a38; color: #fff; }
+
+.pnx-window.fui-DialogSurface { width: min(720px, 94vw); padding: 0; overflow: hidden; border-radius: 24px; }
+.pnx-window .fui-DialogBody { gap: 0; max-height: min(86vh, 860px); }
+.fui-FluentProvider .pnx-window-head.fui-DialogTitle { position: relative; isolation: isolate; overflow: hidden; grid-column: 1 / -1; min-height: 140px; box-sizing: border-box; padding: 24px 28px; font-size: clamp(28px, 5vw, 44px); line-height: 1.04; letter-spacing: -0.05em; }
+.pnx-window-head .pnx-tile-art { inset: 0 0 0 auto; width: 42%; height: 100%; }
+.pnx-window-head > span { display: block; max-width: 66%; text-wrap: balance; }
+.pnx-window-body.fui-DialogContent { padding: 20px 28px 8px; display: flex; flex-direction: column; gap: 16px; }
+.pnx-window-about { margin: 0; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.pnx-window .fui-DialogActions { padding: 12px 28px 24px; }
+.pnx-window-body h3 { margin: 6px 0 4px; font-size: 19px; letter-spacing: -0.03em; }
+.pnx-window-note { color: var(--colorNeutralForeground3); }
+.pnx-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pnx-lines > li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px; background: var(--pnx-desk-up); min-width: 0; }
+.pnx-lines > li:has(.fui-Checkbox) { padding: 4px 8px; }
+.pnx-line-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; line-height: 1.4; }
+.pnx-line-main b { font-weight: 600; }
+.pnx-line-main small { font-size: 14px; color: var(--colorNeutralForeground3); }
+.pnx-code-words { font-family: var(--fontFamilyMonospace); font-size: 14px; }
+.pnx-line-none { margin: 0; color: var(--colorNeutralForeground3); }
+.pnx-window-add { display: flex; gap: 8px; }
+.pnx-window-add .fui-Input { flex: 1; min-width: 0; border-radius: 99px; }
+.pnx-picks { gap: 2px; }
+.pnx-state { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #3FB8AE; }
+[data-state='warn'] > .pnx-state { background: #E0A85C; border-radius: 4px; }
+[data-state='bad'] > .pnx-state { background: #D9826C; border-radius: 4px; transform: rotate(45deg); }
+.pnx-days { display: flex; gap: 4px; }
+.pnx-days button { border: 0; border-radius: 99px; padding: 8px 16px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; background: none; color: var(--colorNeutralForeground2); }
+.pnx-days button[aria-checked='true'] { background: var(--colorNeutralForeground1); color: var(--colorNeutralBackground3); }
+.pnx-days button:focus-visible { outline: 2px solid var(--colorStrokeFocus2); }
+.pnx-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pnx-stats > div { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 92px; box-sizing: border-box; padding: 14px 16px; border-radius: 16px; font-weight: 600; font-size: 14px; }
+.pnx-stats b { font-size: 34px; line-height: 1; letter-spacing: -0.05em; }
+.pnx-bars { display: flex; align-items: flex-end; gap: 3px; height: 84px; }
+.pnx-bars i { flex: 1; min-width: 2px; border-radius: 4px; background: var(--pnx-main); }
+.pnx-bars i[data-none] { background: var(--pnx-desk-up); }
+.pnx-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.pnx-batch { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 24px; background: var(--pnx-desk); }
+.pnx-batch header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.pnx-batch header b { font-size: 24px; line-height: 1.15; letter-spacing: -0.04em; }
+.pnx-batch header span { flex: none; color: var(--colorNeutralForeground3); }
+.pnx-batch-parts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.pnx-batch-parts > li { display: flex; flex-direction: column; min-height: 124px; border-radius: 16px; background: var(--pnx-desk-up); transition: background-color 600ms var(--pnx-ease-out); }
+.pnx-batch-open { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 8px; border: 0; border-radius: 16px; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; }
+.pnx-batch-open:disabled { cursor: default; }
+.pnx-batch-open:focus-visible { outline: 3px solid var(--colorStrokeFocus2); }
+.pnx-batch-open b { font-size: 18px; line-height: 1.15; letter-spacing: -0.03em; }
+.pnx-batch-do { display: flex; gap: 6px; padding: 0 12px 12px; }
+.fui-FluentProvider .pnx-batch-parts [style] .fui-Button { background: rgba(12, 12, 20, 0.12); color: var(--pnx-ink); border-color: transparent; }
+.fui-FluentProvider .pnx-batch-parts [style] .fui-Button:first-child:not(:only-child) { background: var(--pnx-ink); color: #fff; }
+.pnx-batch footer { display: flex; gap: 8px; }
+@media (max-width: 640px) {
+  .pnx-stats { grid-template-columns: 1fr 1fr; }
+  .pnx-two { grid-template-columns: 1fr; }
+  .pnx-window-add { flex-wrap: wrap; }
+  .pnx-window-body.fui-DialogContent, .pnx-window .fui-DialogActions, .fui-FluentProvider .pnx-window-head.fui-DialogTitle { padding-inline: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .pnx-card, .pnx-approve, .pnx-card-bars li > i > i, .pnx-card-ghost { animation: none; } }
+@media (forced-colors: active) { .pnx-card, .pnx-approve, .pnx-batch-parts > li { border: 2px solid ButtonText; } }
+.pnx-approve pre { color: var(--colorNeutralForeground1); }
+.fui-FluentProvider .pnx-approve pre ~ .fui-Button, .fui-FluentProvider .pnx-approve .fui-Button:has(~ pre) { color: var(--colorNeutralForeground2); min-height: 0; background: none; }
+.pnx-window-body > * { flex-shrink: 0; }
+/* The older Code windows wear the same head, lower. */
+.fui-FluentProvider .pnx-window-head.fui-DialogTitle[data-small] { min-height: 92px; padding-block: 20px; font-size: clamp(24px, 4vw, 32px); display: flex; align-items: center; }
+.pnx-window .fui-DialogContent:not(.pnx-window-body) { padding: 20px 28px 8px; }
+@media (max-width: 640px) { .pnx-window .fui-DialogContent:not(.pnx-window-body) { padding-inline: 18px; } }
+.pnx-window.fui-DialogSurface:has(.pnx-window-body) { max-width: 720px; }
+.fui-FluentProvider .pnx-window .fui-DialogActions .fui-Button { white-space: nowrap; }
+.pnx-window-head[data-small] .pnx-tile-art { width: 32%; }

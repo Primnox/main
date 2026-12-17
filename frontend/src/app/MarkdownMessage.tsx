@@ -24,6 +24,7 @@ import {
 import { PnxImage, slugForHeading } from '@primnox/ui';
 import { API } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
+import { ReplyCards } from './ReplyCards';
 import { ReplyTable, SortBody, SortHead } from './ReplyTable';
 import { SourceLink } from './webSources';
 import { bracketMath, healStreaming, protectCurrency, remarkSoftBreaks } from './markdownText';
@@ -363,6 +364,8 @@ export const MarkdownMessage = memo(function MarkdownMessage({ text, turnId, str
         if (inline) return <code className={styles.inlineCode}>{children}</code>;
         const language = /language-([\w#+-]+)/.exec(className ?? '')?.[1] ?? '';
         if (language === 'mermaid') return <DiagramBlock source={code} streaming={streamingRef.current} />;
+        // Cards the model designed for this reply (cards.ts).
+        if (language === 'cards' || language === 'card') return <ReplyCards source={code} streaming={streamingRef.current} />;
         return <CodeBlock language={language} code={code} />;
       },
       // react-markdown wraps fenced code in <pre><code>; CodeBlock already

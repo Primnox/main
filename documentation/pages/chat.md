@@ -31,6 +31,12 @@ Use the paperclip, paste, or drop files on the window: up to 20 in one message, 
 
 Primnox asks when it needs to: to run something, or because your request could mean two things. Press a number to pick an answer. A question that gets no answer in ten minutes counts as no.
 
+## Cards
+
+When an answer is better seen than read (a time, an amount, next steps, a few choices), Primnox designs a card for it: what it says, its colour, its drawing and its buttons. Pressing a button sends those words as your next message.
+
+Copying the reply gives you the same thing in plain words. A model with a small context window (under 12,000 tokens) goes without cards.
+
 ## Keep chats in order
 
 Rename, pin, archive or delete a chat from its **…** menu, or put it in a folder. A **project** groups chats, notes and files about one thing; Primnox then looks for past chats inside the project first.

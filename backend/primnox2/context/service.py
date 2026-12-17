@@ -25,6 +25,7 @@ from ..assets import service as assets
 from ..chat import ephemeral
 from ..models import gateway
 from ..storage import db
+from . import cards
 
 # Every number below is a DECLARED TUNABLE (settings/tunables.py), resolved per
 # call: environment, then stored setting, then default. They are read through
@@ -304,6 +305,8 @@ def build(
     spent = 0
 
     system_text = system_prompt or _default_system()
+    if system_prompt is None and bundle.budget >= cards.MIN_BUDGET:
+        system_text += "\n\n" + cards.PROMPT
     # Everything the caller will actually put in front of the model, costed
     # here rather than bolted on afterwards. The tool grammar (~2,530 tokens)
     # and any inlined skill bodies (up to `skills.inline_budget_chars`, ~9,100
