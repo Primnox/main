@@ -58,6 +58,7 @@ Primnox stops when paid models have cost $0.25 in a day, says so, and sends noth
 - It counts the price the provider reports with each answer. OpenRouter reports one. If yours doesn't, the setting says how many requests had no price.
 - It is checked before each request, so the last one can pass the limit by its own price.
 - Models on this computer are free and never stopped.
+- In Primnox Web it is for your own keys. Beta credit has limits of its own, under **Settings › Account**.
 
 The price of each reply is under it, beside the time.
 

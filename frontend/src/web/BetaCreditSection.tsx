@@ -80,7 +80,7 @@ export function BetaCreditSection() {
   return (
     <Section
       title="Beta credit"
-      lead={`Primnox pays for your replies on the beta credit model, up to these limits. Your own API key in Models has no limits from Primnox.`}
+      lead={`Primnox pays for your replies on the beta credit model, up to these limits. Your own API key has the daily limit you set in Models.`}
     >
       <div className={styles.rows}>
         <Bar

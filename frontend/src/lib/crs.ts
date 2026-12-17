@@ -751,7 +751,7 @@ export type CodeSessionRow = {
 };
 
 /** How a Code session works: edits approved first, edits applied, or read-only planning. */
-export type CodeMode = 'ask' | 'edits' | 'plan';
+export type CodeMode = 'ask' | 'edits' | 'auto' | 'plan';
 /** How hard a Code session's model thinks; 'auto' changes nothing (9.16). */
 export type CodeEffort = 'auto' | 'low' | 'medium' | 'high';
 

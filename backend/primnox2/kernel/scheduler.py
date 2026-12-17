@@ -508,9 +508,12 @@ class Scheduler:
         changed_agenda = False
         any_tool_succeeded = False
         claim_challenged = False
-        # Times the model went silent with the work half done, and was asked to go on.
+        # Times in a row the model went silent, and was asked to go on. Back to none
+        # with every step that runs: counted over the whole turn, two blanks an hour's
+        # work apart ended a Code job at its twelfth step (2026-12-17).
         silences = 0
-        # Set when a reply arrived blank: the next request offers the tools itself.
+        # Set when a reply arrived blank: from then on the requests offer the tools
+        # themselves, for the rest of the turn. Whoever lost one call loses the next.
         offer_next = False
         # Code sessions: files changed since the project's check last ran, and
         # how many times it has run by itself this turn (coding/checks.py).
@@ -576,7 +579,6 @@ class Scheduler:
                                                    # Later steps carry tool results that
                                                    # must stay with their calls.
                                                    may_trim=step == 0)
-            offer_next = False
             if stopped:
                 return
             raw_total.append(reply)
@@ -657,7 +659,8 @@ class Scheduler:
             # own tool markup out and send nothing in its place. Asked once more.
             lost = (not totals["tool_calls"] and not silences and not totals.get("refused")
                     and bool("".join(step_thinking).strip() or totals.get("output_tokens")))
-            if (call is None and (totals["tool_calls"] or lost) and silences < _MAX_SILENCES
+            overthought = totals.pop("overthought", False)
+            if (call is None and (totals["tool_calls"] or lost or overthought) and silences < _MAX_SILENCES
                     and step < max_steps
                     and not _strip_breadcrumbs("".join(visible_total[shown_before:])).strip()):
                 # Measured 2026-12-17 (a Downloads tidy through Jev Router): four
@@ -666,13 +669,24 @@ class Scheduler:
                 # started the whole job again. Its thought is given back, because
                 # no provider sends one model's reasoning on to the next.
                 silences += 1
-                offer_next = True
+                offer_next = offer_next or not overthought
                 del visible_total[shown_before:]
                 step_prose.pop()
-                thought = "".join(step_thinking).strip()[-400:]
+                thought = "".join(step_thinking).strip()[-(4000 if overthought else 400):]
                 messages.append({"role": "assistant", "content": reply.strip() or "(no reply)"})
+                if overthought:
+                    messages.append({"role": "user", "content":
+                                     "[check] You were stopped: you planned for a long time and nothing was saved, "
+                                     "because only what a tool writes is kept. Act now. Make the next tool call, for "
+                                     "one file or one step, with at most a few lines of thought before it. "
+                                     f'The end of your planning: "{thought}"' + "\n\nThe request is still: " + payload["text"]})
+                    _routing_log.warning("turn %s planned without acting; told to act (%d)", turn_id, silences)
+                    continue
                 messages.append({"role": "user", "content":
-                                 "[check] Your last reply was empty, with no tool call, so nothing happened. "
+                                 ("[check] Your last reply was a tool call that broke off before its end, so nothing "
+                                  "ran. Send it again, whole. For a long file, write the first part and add the rest "
+                                  "with further calls. " if _UNFINISHED_CALL.search(reply) else
+                                  "[check] Your last reply was empty, with no tool call, so nothing happened. ")
                                  + (f'You were thinking: "{thought}" ' if thought else "")
                                  + ("The steps above did run: do not repeat them. Go on from there: send the "
                                     "next tool call, or, if the work is finished, tell the user what was done "
@@ -859,6 +873,7 @@ class Scheduler:
 
             turns.set_status(turn_id, "tool_running")
             totals["tool_calls"] += 1
+            silences = 0
             result = tools.execute(call["name"], call["arguments"], ctx)
             if skipped_for_answer:
                 result = dict(result)
@@ -1265,11 +1280,15 @@ class Scheduler:
         thinking_last_flush = time.time()
 
         thinking_tail, looping = [""], [False]
+        thought_chars, room = [0], _planning_room(conversation_id)
 
         def on_thinking(piece: str) -> None:
             nonlocal thinking_last_flush
             thinking_buf.append(piece)
             thinking_tail[0] = (thinking_tail[0] + piece)[-_LOOP_WINDOW:]
+            thought_chars[0] += len(piece)
+            if room and thought_chars[0] > room and not raw and totals is not None:
+                totals["overthought"] = looping[0] = True
             if thinking_out is not None:
                 thinking_out.append(piece)
             if time.time() - thinking_last_flush > FLUSH_INTERVAL_S or len(thinking_buf) >= FLUSH_TOKENS:
@@ -1325,6 +1344,8 @@ class Scheduler:
                     self._finish(job["id"], "cancelled")
                     return "", True
 
+                if looping[0] and not raw:
+                    raise local_slots.Abandoned()        # already being stopped
                 raw.append(token)
                 shown = screen.feed(token)
                 if shown:
@@ -1401,10 +1422,10 @@ class Scheduler:
                 # Given back as an empty reply, which is asked for once more.
                 flush()
                 flush_thinking()
-                _routing_log.info("turn %s was going round in its own thoughts; stopped", turn_id)
+                _routing_log.warning("turn %s stopped in its thoughts after %d characters", turn_id, thought_chars[0])
                 if totals is not None:
                     totals["model_calls"] += 1
-                    totals["looped"] = True
+                    totals["looped"] = not totals.get("overthought")
                 return "".join(raw), False
             # Stopped while waiting for a slot: nothing was sent, so this is a
             # cancel, not a failure of the model.
@@ -1442,8 +1463,11 @@ class Scheduler:
         return "".join(raw), False
 
 
+# The start of a call, in Primnox's form or a model's own.
+_UNFINISHED_CALL = re.compile(r'<tool\b|<tool_call|DSML|<\|tool|<invoke\b|\[TOOL_CALLS\]')
+
 # How often a model that goes silent halfway through a job is asked to go on.
-_MAX_SILENCES = 2
+_MAX_SILENCES = 3
 
 _WRAP_UP = (
     "[tool limit] No more tools can be used in this turn. Do not call any tool. "
@@ -1791,6 +1815,23 @@ _GARBLED_CALL = re.compile(r'\{\s*"(?:name|tool|tool_name|function)"')
 # every round of it is paid for. Recorded 2026-12-17: 53,000 characters of "I should
 # search for current specs. Let me do a web search." and nothing else.
 _LOOP_WINDOW, _LOOP_PROBE, _LOOP_TIMES = 6000, 120, 5
+
+# In a Code session, how many characters a step may think before it does anything.
+# Recorded 2026-12-17, DeepSeek Flash told to go on building an app: 138,000
+# characters of it written out in its thoughts, not one file saved, and the reply cut
+# off. About 8,000 tokens, or 40 seconds; three times that when the effort is high.
+_PLANNING_ROOM = 30_000
+
+
+def _planning_room(conversation_id: "str | None") -> int:
+    """0 outside a Code session: a hard question may be thought about for long."""
+    from ..coding import sessions as code_sessions
+    try:
+        if code_sessions.folder_for(conversation_id) is None:
+            return 0
+        return _PLANNING_ROOM * (3 if code_sessions.effort_for(conversation_id) == "high" else 1)
+    except Exception:                                         # noqa: BLE001
+        return 0
 
 
 def _repeats_itself(thinking: str) -> bool:

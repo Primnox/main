@@ -778,7 +778,7 @@ export function SettingsView({
                   build has only the providers you add yourself. */}
               {!IS_WEB && <CliConnectionsSection refreshKey={modelsVersion} />}
               <ProvidersSection refreshKey={modelsVersion} onChanged={bump} />
-              {!IS_WEB && <SpendSection />}
+              <SpendSection />
               {!IS_WEB && <OmniRouteSection refreshKey={modelsVersion} onChanged={bump} />}
               {!IS_WEB && <RoutingSection refreshKey={modelsVersion} />}
               {!IS_WEB && <CompareSection refreshKey={modelsVersion} />}

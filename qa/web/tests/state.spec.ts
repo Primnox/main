@@ -107,6 +107,7 @@ test('ST-008 rename in one tab shows in the other; delete in one removes it from
   const box = app.page.getByRole('textbox', { name: /rename|title|name/i }).first();
   await box.fill('new title here');
   await box.press('Enter');
+  await b.chatsShown();
   await expect(b.chatRow(/new title here/)).toBeVisible();
   await b.openChat(/new title here/);
   await app.menu('new title here');
@@ -178,7 +179,8 @@ test('ST-012 a chat can be linked to: its address is its own', sev('S3'), async 
   expect(app.page.url()).not.toBe(a);
   const other = await app.page.context().newPage();
   await other.goto(a);
-  await expect(other.locator('.pnx-you').first()).toContainText('link me', { timeout: 20_000 });
-  await expect(other.locator('.pnx-you')).toHaveCount(1);
-  expect((await other.locator('.pnx-you').first().textContent())!.endsWith('link me')).toBe(true);
+  const asks = other.locator('.pnx-you, .pnx-cover');
+  await expect(asks.first()).toContainText('link me', { timeout: 20_000 });
+  await expect(asks).toHaveCount(1);
+  expect((await asks.first().textContent())!.endsWith('link me')).toBe(true);
 });

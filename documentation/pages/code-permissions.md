@@ -4,17 +4,34 @@ lead: What Primnox may do in a project without asking, and what it never may.
 ---
 ## Modes
 
-<kbd>Shift</kbd> <kbd>Tab</kbd> goes round the three. Each session has its own.
+<kbd>Shift</kbd> <kbd>Tab</kbd> goes round the four. Each session has its own.
 
 | Mode | Reading | Editing | Commands |
 |---|---|---|---|
 | **Ask before edits** | goes ahead | asks, showing the change | ask |
 | **Edit automatically** | goes ahead | goes ahead | ask |
+| **Auto** | goes ahead | goes ahead | go ahead, with the stops below |
 | **Plan mode** | goes ahead | not possible | only to look |
 
 When it asks, you see the exact change or the exact command, and a warning on commands that delete, publish or reach outside the project. If you say **no**, Primnox goes on without it. Tell it what to do instead in your next message.
 
 **Always allow** on a command remembers it for that session. `/permissions` lists those and takes them back.
+
+## Auto
+
+Primnox works through the task by itself. It still stops for a command that:
+
+- deletes files, or throws away work or changes the history in git
+- sends something out: `git push`, `npm publish`, a deploy, `ssh`
+- reaches the internet with `curl` and the like (package installs go ahead)
+- changes the computer: programs, services, the registry, global installs
+- may show a password or key
+- reaches outside the project folder
+- hides what it runs, or may change a file that runs by itself later
+
+It says which of these it was. Your project's `deny` and `ask` rules hold as well.
+
+This reads the command, not what a script does once it is running, so use Auto in a project you trust and have in git. A session starts in **Auto** only if you pick it.
 
 ## Rules for a project
 

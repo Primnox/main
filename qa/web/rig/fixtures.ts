@@ -10,7 +10,7 @@ const ctl = async <T = Record<string, never>>(path: string, body: unknown): Prom
 export type RigState = {
   id: string;
   decisions: { state: { message: string } }[];
-  completions: { model: string; messages: { role: string; content: unknown }[]; at: number; aborted: boolean }[];
+  completions: { model: string; messages: { role: string; content: unknown }[]; provider?: unknown; at: number; aborted: boolean }[];
   hits: Record<string, number>;
   head: number;
   files: number;
@@ -102,16 +102,25 @@ export class App {
   chatRow(title: string | RegExp) {
     return this.page.getByRole('gridcell', { name: title }).first();
   }
+  /** The desk folds the sidebar away; the chats are in it. */
+  async chatsShown() {
+    await this.page.waitForTimeout(300);
+    const fold = this.page.getByRole('button', { name: 'Show sidebar' }).first();
+    if (await fold.isVisible()) return fold.click();
+    if (!(await this.page.getByRole('button', { name: 'Collapse sidebar' }).first().isVisible())) await this.page.keyboard.press('Control+b');
+  }
   async openChat(title: string | RegExp) {
+    if (!(await this.chatRow(title).isVisible())) await this.chatsShown();
     await this.chatRow(title).click();
   }
   async menu(title: string) {
+    if (!(await this.chatRow(title).isVisible())) await this.chatsShown();
     const row = this.page.getByRole('row', { name: title }).first();
     await row.hover();
     await row.getByRole('button', { name: /^Options for/ }).click();
   }
   async settings(tab?: string) {
-    await this.page.getByRole('button', { name: /, connected$|account menu/ }).click();
+    await this.page.getByRole('button', { name: /, connected$|account menu/ }).last().click();
     await this.page.getByRole('menuitem', { name: 'Settings' }).click();
     if (tab) await this.page.getByRole('tab', { name: tab, exact: true }).click();
   }

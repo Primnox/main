@@ -29,7 +29,9 @@ export const EARLIER_JEV_MODELS = ['openrouter/auto', 'google/gemini-2.5-flash-l
  *  (openrouter.ai/api/v1/models, 2026-12-16, $ per million in/out). */
 export const MODELS: Record<'low' | 'medium', string[]> = {
   low: ['anthropic/claude-haiku-5.5', 'openai/gpt-6-luna'], // 0.10/0.50 both
-  medium: ['openai/gpt-6.1-terra', 'google/gemini-3.8-flash', 'anthropic/claude-haiku-5.5'], // 1/5, 0.83/4.13
+  // The same two, thinking harder. GPT-6.1 Terra ($1/5) was first here until 2026-12-17: one reply cost 5 cents,
+  // a third of a tester's five hours. The desktop asks for it only when the person turns that on.
+  medium: ['anthropic/claude-haiku-5.5', 'openai/gpt-6-luna'],
 };
 export const FREE_ROUTER = 'openrouter/free';
 

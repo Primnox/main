@@ -48,10 +48,11 @@ export function arrange(
   ago: (ms: number) => string,
   { starters = STARTERS, now = new Date() }: { starters?: Thing[]; now?: Date } = {},
 ): Thing[] {
-  const kept = chats.filter((c) => !c.incognito && (c.turn_count ?? 0) > 0);
   // A chat that made a file is shown as that file: it is what you would recognise.
   const byChat = new Map<string, ArtifactRow>();
   for (const f of [...files].sort((a, b) => b.updated_at - a.updated_at)) if (!byChat.has(f.conversation_id)) byChat.set(f.conversation_id, f);
+  // One with a file in it is something to come back to, though nothing was said in it.
+  const kept = chats.filter((c) => !c.incognito && ((c.turn_count ?? 0) > 0 || byChat.has(c.id)));
   const things: Thing[] = [
     ...kept.map((c): Thing => {
       const f = byChat.get(c.id);

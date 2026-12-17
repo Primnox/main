@@ -1558,6 +1558,13 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
     # command (coding/hooks.py), which is what makes waving one through safe.
     if gate.approved and spec.always_ask and name != "code_run":
         gate.approved = None
+    # A Code session in Auto mode (the person chose it, for that session) runs its
+    # commands, but for the ones worth a look (coding/command_risk.py).
+    auto_stop = None
+    if name == "code_run" and not gate.approved and not gate.must_ask:
+        auto, auto_stop = _code_auto(arguments, ctx)
+        if auto:
+            gate.approved = "Auto mode"
     if gate.approved and needs_permission(spec) and not gate.must_ask:
         broker.announce_grant(action=name, detail=f"Allowed by {gate.approved}.",
                               turn_id=ctx.turn_id, conversation_id=ctx.conversation_id,
@@ -1584,6 +1591,8 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
                 code = f"(Could not show the change: {type(exc).__name__}: {exc})"
         else:
             code = None if spec.prompt is not None else _preview(arguments)
+        if auto_stop:
+            detail = f"{detail}\n\nAuto mode stops here because {auto_stop}."
         _code_notify(name, detail, ctx)
         choice = broker.request(
             # `id(arguments)` was a memory address, and CPython reuses one as
@@ -1676,6 +1685,18 @@ def _code_gate(name: str, arguments: dict, ctx):
                                  ctx.conversation_id)
     except Exception:  # pragma: no cover - a broken rule file must not stop the tool, nor grant more
         return hooks.Gate()
+
+
+def _code_auto(arguments: dict, ctx) -> tuple[bool, str | None]:
+    """(run it without asking, why it asks although Auto mode is on)."""
+    from ..coding import command_risk, sessions as code_sessions
+    try:
+        if code_sessions.mode_for(ctx.conversation_id) != "auto":
+            return False, None
+        why = command_risk.reason_to_ask(str(arguments.get("command") or ""), code_sessions.folder_for(ctx.conversation_id))
+        return why is None, why
+    except Exception:  # pragma: no cover - never let this grant more
+        return False, None
 
 
 def _code_after(name: str, arguments: dict, result: dict, ctx) -> list[str]:

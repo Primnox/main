@@ -41,6 +41,7 @@ import {
   type ArtifactRec, BY_HAND, SITTING_MS } from './artifacts';
 import { CARDS_PROMPT } from './cardsPrompt';
 import { skillPrompt } from './skills';
+import * as spend from './spend';
 import { isOpenRouter, webSearchPrompt, withWebSearch } from '../../../web/client/src/model/webSearch';
 import {
   FREE_BUSY_NO_BUDGET,
@@ -891,6 +892,19 @@ export class WebBackend {
       return { ...this.describeProfiles(), found: r.models };
     });
 
+    this.on('GET', '/spend', () => spend.summary(this.store.settings));
+    this.on('PUT', '/spend', async ({ body }) => {
+      const wrong = body?.limit === undefined ? null : spend.setLimit(this.store.settings, body.limit);
+      if (wrong) throw new HttpError(400, wrong);
+      await this.store.saveSettings();
+      return spend.summary(this.store.settings);
+    });
+    this.on('POST', '/spend/allow', async () => {
+      spend.allowMore(this.store.settings);
+      await this.store.saveSettings();
+      return spend.summary(this.store.settings);
+    });
+
     this.on('GET', '/settings', () => ({
       stored: { ...this.store.settings },
       effective: {},
@@ -1326,6 +1340,13 @@ export class WebBackend {
       return;
     }
 
+    const paying = spend.counts(profile);
+    const stopped = paying ? spend.refusal(this.store.settings) : null;
+    if (stopped) {
+      await fail('spend_limit', stopped, false);
+      return;
+    }
+
     // Artifacts are kept for good, so an incognito chat gets none (as on desktop).
     const conv = this.store.conversations.get(cid);
     const keeps = !!conv && !conv.incognito;
@@ -1475,6 +1496,9 @@ export class WebBackend {
     // an artifact (artifacts.ts) and the rest is the reply. While one is being
     // written the person sees it as a step, as the desktop shows its tool call.
     let gotAny = false;
+    /** Anything but blanks arrived; a reply lost on the way is asked for once more. */
+    let replied = false;
+    let askedAgain = false;
     let saving: Promise<void> = Promise.resolve();
     const notes: string[] = [];
     /** Artifacts whose change didn't match their text: asked for once more, whole. */
@@ -1524,6 +1548,10 @@ export class WebBackend {
         if (ev.type === 'model') {
           servedModel = ev.model;
         } else if (ev.type === 'usage') {
+          if (paying) {
+            spend.record(this.store.settings, ev.costUsd);
+            void this.store.saveSettings().catch(() => undefined);
+          }
           tokensIn = spentIn + (ev.inputTokens ?? 0);
           tokensOut = spentOut + (ev.outputTokens ?? 0);
           // OpenRouter says at the end whether it searched: shown as a step, as desktop shows its web tools.
@@ -1541,6 +1569,7 @@ export class WebBackend {
             setStatus('streaming');
           }
           gotAny = true;
+          if (ev.text.trim()) replied = true;
           const shown = arts ? arts.push(ev.text) : ev.text;
           if (shown) {
             text += shown;
@@ -1591,6 +1620,13 @@ export class WebBackend {
           return;
         }
       }
+      if (!replied && !askedAgain && !ac.signal.aborted) {
+        askedAgain = true;
+        spentIn = tokensIn ?? 0;
+        spentOut = tokensOut ?? 0;
+        source = open();
+        continue attempts;
+      }
       await saving;
       if (misfits.length && !askedWhole && !ac.signal.aborted) {
         askedWhole = true;
@@ -1599,8 +1635,8 @@ export class WebBackend {
           { role: 'assistant', content: text.trim() || 'Here is the change.' },
           { role: 'user', content: `The text in <old> wasn't found in ${names}, so nothing was changed. Write the whole artifact again with the change made, with its id and nothing outside the tags.` },
         );
-        spentIn += tokensIn ?? 0;
-        spentOut += tokensOut ?? 0;
+        spentIn = tokensIn ?? 0;            // already holds what went before it
+        spentOut = tokensOut ?? 0;
         source = open();
         continue attempts;
       }

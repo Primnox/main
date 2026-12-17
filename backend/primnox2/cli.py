@@ -2054,8 +2054,8 @@ def build_parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.Argumen
         formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("words", nargs="*")
     p.add_argument("-d", "--dir", metavar="FOLDER", help="the project folder (default: the current folder)")
-    p.add_argument("--mode", choices=["ask", "edits", "plan"], default=None,
-                   help="ask (default): approve every edit · edits: edits apply · plan: read only")
+    p.add_argument("--mode", choices=["ask", "edits", "auto", "plan"], default=None,
+                   help="ask (default): approve every edit · edits: edits apply · auto: edits and ordinary commands run · plan: read only")
     p.add_argument("--every", metavar="INTERVAL", help="repeat the prompt, e.g. 10m, until --until or --times")
     p.add_argument("--until", metavar="TEXT", help="with --every: stop once a reply contains TEXT")
     p.add_argument("--times", type=int, metavar="N", help="with --every: at most N runs")

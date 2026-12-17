@@ -14,7 +14,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxArrowUp20, PnxAttach20, PnxChevronDown12, PnxDismiss12, PnxDocument16, PnxDocumentEdit16, PnxMemory16, PnxShieldKey16, PnxStopFilled20, PnxTaskList16 } from '@primnox/ui';
+import { GooSpinner, PnxArrowUp20, PnxAttach20, PnxChevronDown12, PnxDismiss12, PnxDocument16, PnxDocumentEdit16, PnxMemory16, PnxPlay16, PnxShieldKey16, PnxStopFilled20, PnxTaskList16 } from '@primnox/ui';
 import { api, type CodeEffort, type CodeMode } from '../../lib/crs';
 import { expandCommand } from './customCommands';
 import { codeError } from './errors';
@@ -38,6 +38,13 @@ export const MODES: { value: CodeMode; label: string; short: string; hint: strin
     short: 'Auto edits',
     hint: 'Edits apply straight away. Commands still ask.',
     icon: <PnxDocumentEdit16 />,
+  },
+  {
+    value: 'auto',
+    label: 'Auto',
+    short: 'Auto',
+    hint: 'Edits and commands both go ahead. It still asks before deleting, publishing, downloading or leaving the project folder.',
+    icon: <PnxPlay16 />,
   },
   {
     value: 'plan',
@@ -271,7 +278,7 @@ export function ModePicker({ mode, onChange, disabled }: { mode: CodeMode; onCha
             size="small"
             disabled={disabled}
             icon={current.icon}
-            className={mergeClasses(s.mode, mode === 'plan' && s.modePlan, mode === 'edits' && s.modeEdits)}
+            className={mergeClasses(s.mode, mode === 'plan' && s.modePlan, (mode === 'edits' || mode === 'auto') && s.modeEdits)}
             aria-label={`Mode: ${current.label}`}
           >
             {current.short} <PnxChevronDown12 />

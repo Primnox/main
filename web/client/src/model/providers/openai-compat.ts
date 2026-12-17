@@ -4,6 +4,8 @@
    wire format is identical; only the base URL and a couple of headers differ. */
 
 import { parseSSE } from '../sse';
+import { blankReply, suppliersToSkip } from '../suppliers';
+import { isOpenRouter } from '../webSearch';
 import {
   ModelRequest,
   Provider,
@@ -42,9 +44,10 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
       );
       const messages = req.system ? [{ role: 'system', content: req.system }, ...wire] : wire;
 
-      let res: Response;
-      try {
-        res = await fetch(`${base}/chat/completions`, {
+      const onOpenRouter = isOpenRouter(base);
+      const skip = onOpenRouter ? suppliersToSkip(req.profile.model) : [];
+      const send = (ignore: string[]) =>
+        fetch(`${base}/chat/completions`, {
           method: 'POST',
           signal: req.signal,
           headers: {
@@ -59,9 +62,16 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
             stream_options: { include_usage: true },
             temperature: req.profile.temperature,
             max_tokens: req.profile.maxOutputTokens,
+            ...(ignore.length ? { provider: { ignore } } : {}),
             ...(req.profile.extraBody ?? {}),
           }),
         });
+
+      let res: Response;
+      try {
+        res = await send(skip);
+        // Passing suppliers over left the model with none: better one of them than no answer.
+        if (res.status === 404 && skip.length) res = await send([]);
       } catch (e) {
         if ((e as Error).name === 'AbortError') {
           yield { type: 'error', code: 'cancelled_by_user', message: 'cancelled', retryable: false };
@@ -79,6 +89,9 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
 
       let finish: string | null = null;
       let named = false;
+      let supplier: string | null = null;
+      let said = false;
+      let wrote = 0;
       for await (const msg of parseSSE(res.body, req.signal)) {
         const line = msg.data.trim();
         if (line === '[DONE]') finish ??= 'stop';
@@ -99,16 +112,23 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
           named = true;
           yield { type: 'model', model: json.model };
         }
+        if (typeof json.provider === 'string') supplier = json.provider;
         const choice = json.choices?.[0];
         const delta = choice?.delta?.content;
-        if (delta) yield { type: 'token', text: delta };
+        if (delta) {
+          said ||= !!delta.trim();
+          yield { type: 'token', text: delta };
+        }
+        if (choice?.delta?.tool_calls) said = true;
         if (choice?.finish_reason) finish = choice.finish_reason;
         if (json.usage) {
+          wrote = json.usage.completion_tokens ?? wrote;
           yield {
             type: 'usage',
             inputTokens: json.usage.prompt_tokens ?? 0,
             outputTokens: json.usage.completion_tokens ?? 0,
             webSearches: json.usage.server_tool_use_details?.web_search_requests ?? undefined,
+            costUsd: json.usage.cost,
           };
         }
       }
@@ -117,6 +137,8 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
         yield { type: 'error', code: 'provider_unreachable', message: 'the reply ended early', retryable: true };
         return;
       }
+      // Words were written and paid for, and none arrived: ask someone else next time.
+      if (onOpenRouter && !said && wrote > 0 && finish === 'stop') blankReply(req.profile.model, supplier);
       yield { type: 'done', finishReason: finish };
     },
   };
@@ -134,13 +156,16 @@ async function safeText(res: Response): Promise<string> {
 interface OACompletionChunk {
   error?: { code?: number | string; message?: string };
   model?: string;
+  /** Which of OpenRouter's suppliers answered. */
+  provider?: string;
   choices?: Array<{
-    delta?: { content?: string };
+    delta?: { content?: string; tool_calls?: unknown };
     finish_reason?: string | null;
   }>;
   usage?: {
     prompt_tokens?: number;
     completion_tokens?: number;
+    cost?: number;
     /** OpenRouter server tools (web search) this request ran. */
     server_tool_use_details?: { web_search_requests?: number };
   };

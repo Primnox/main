@@ -1,0 +1,128 @@
+"""What Auto mode still asks about: why a command should be looked at first, or None.
+
+Auto mode (asked for by the owner 2026-12-17, after "Edit automatically" stopped
+seven times in 45 seconds to list a folder) runs commands without asking. What
+can't be taken back, leaves the project or reaches another computer is still put
+to the person.
+
+This reads the command's text. It is a net and not a wall: a script the model
+writes and then runs can do what its command line doesn't say. So it leans
+towards asking, and a command it can't read asks too.
+"""
+from __future__ import annotations
+
+import os
+import re
+from pathlib import Path
+
+MAX_CHARS = 4000
+
+# A word that starts a command: at the start, or after something that begins a new one.
+_AT = r"(?:^|[;|&({\n`]|\b(?:do|then|else|cmd(?:\.exe)?\s+/[ck]|powershell(?:\.exe)?(?:\s+-\w+)*|pwsh(?:\s+-\w+)*|npx|sudo|xargs|foreach-object|%)\s)\s*['\"]?\s*(?:&\s*)?"
+
+
+def _cmd(*names: str) -> re.Pattern:
+    return re.compile(_AT + r"(?:" + "|".join(names) + r")(?:\.exe|\.cmd|\.ps1|\.bat)?(?![\w.-])", re.I)
+
+
+def _any(pattern: str) -> re.Pattern:
+    return re.compile(pattern, re.I)
+
+
+_REASONS: list[tuple[str, tuple[re.Pattern, ...]]] = [
+    ("it hides what it runs", (
+        _any(r"\b(?:iex|invoke-expression)\b"), _any(r"\s-e(?:nc|ncodedcommand|c)?\s+[A-Za-z0-9+/=]{16,}"),
+        _any(r"frombase64string|\badd-type\b|\[(?:system\.)?reflection\.|downloadstring|downloadfile|scriptblock\]::create"),
+        # A program whose name is worked out as it runs.
+        _any(r"(?:^|[;|\n{(])\s*[&.]\s*[\(\$]"), _any(r"\|\s*(?:sh|bash|zsh|powershell|pwsh|cmd|python3?|node)(?:\.exe)?\b"),
+    )),
+    ("it deletes files", (
+        _cmd("remove-item", "rm", "del", "erase", "rd", "rmdir", "ri", "unlink", "rimraf", "clear-content", "clc", "shred", "del-cli"),
+        _any(r"\brmtree\b|\bos\.(?:remove|unlink|rmdir)\b|\b(?:unlink|rm|rmdir)(?:sync)?\s*\(|\.delete\s*\(|-delete\b|\brobocopy\b.*/(?:mir|purge|move)\b"),
+    )),
+    ("it throws away work or changes the history in git", (
+        _any(r"\bgit\b[^;|&\n]*\s(?:reset\b[^;|&\n]*--(?:hard|merge|keep)|clean\b|restore\b|rebase\b|filter-branch\b|filter-repo\b|gc\b|reflog\s+(?:expire|delete)|update-ref\b|worktree\s+remove\b|stash\s+(?:drop|clear)\b|rm\b)"),
+        _any(r"\bgit\b[^;|&\n]*\scheckout\b[^;|&\n]*(?:\s--(?:\s|$)|\s-f\b|\s--force\b|\s\.(?:\s|$))"), _any(r"\bgit\b[^;|&\n]*\sswitch\b[^;|&\n]*(?:\s-f\b|--force|--discard-changes)"),
+        _any(r"\bgit\b[^;|&\n]*\s(?:branch|tag)\b[^;|&\n]*\s(?:-d|--delete|-f|--force)\b"), _any(r"\bgit\b[^;|&\n]*\scommit\b[^;|&\n]*--amend"),
+        _any(r"\bgit\b[^;|&\n]*\sconfig\b(?![^;|&\n]*(?:--get|--list|\s-l\b))"),
+    )),
+    ("it sends something out of this computer", (
+        _any(r"\bgit\b[^;|&\n]*\s(?:push|send-email|remote\s+(?:add|set-url))\b"),
+        _any(r"\bgh\s+(?!(?:\w+\s+)?(?:view|list|status|diff|checks)\b)\w"),
+        _any(r"\b(?:npm|pnpm|yarn|bun|cargo|poetry|uv|gem|dotnet\s+nuget|docker|podman)\s+(?:run\s+)?(?:publish|push|login|adduser|unpublish|deprecate)\b"),
+        _cmd("twine", "vercel", "netlify", "wrangler", "cf", "flyctl", "fly", "heroku", "firebase", "supabase", "aws", "gcloud", "az", "terraform",
+             "kubectl", "helm", "ssh", "scp", "sftp", "ftp", "rsync", "rclone", "ngrok", "cloudflared", "nc", "ncat", "telnet", "send-mailmessage"),
+        _any(r"\b(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?(?:deploy|release)\b"),
+    )),
+    ("it changes this computer, not the project", (
+        _cmd("shutdown", "restart-computer", "stop-computer", "stop-process", "spps", "kill", "pkill", "taskkill", "reg", "regedit", "sc", "netsh", "schtasks",
+             "setx", "icacls", "takeown", "attrib", "cacls", "chmod", "chown", "format", "diskpart", "bcdedit", "cipher", "wmic", "msiexec", "runas", "sudo",
+             "start-process", "saps", "start", "explorer", "invoke-item", "ii", "winget", "choco", "scoop", "apt", "apt-get", "brew", "dism",
+             "set-executionpolicy", "set-service", "stop-service", "start-service", "new-service", "remove-service", "register-scheduledtask", "new-localuser",
+             "mklink", "set-acl", "set-clipboard", "invoke-command", "icm", "enter-pssession", "new-pssession", "invoke-wmimethod", "invoke-cimmethod"),
+        _any(r"\bhk(?:lm|cu|cr|u)(?::|\\)|\bhkey_\w+|\bregistry::"), _any(r"setenvironmentvariable"),
+        _any(r"\b(?:npm|pnpm|yarn|bun)\b[^;|&\n]*\s(?:-g|--global|global)\b"), _any(r"\b(?:npm|pnpm|yarn)\s+config\s+set\b"),
+    )),
+    ("it may show a password or key", (
+        _any(r"(?<![\w$])\.env(?![\w(])|\bid_(?:rsa|ed25519|ecdsa)\b|\.(?:pem|pfx|p12|key)\b(?!\s*=)|[\\/]\.(?:ssh|aws|gnupg|kube|azure|docker)\b|\.(?:npmrc|pypirc|netrc|git-credentials)\b"),
+        _any(r"\bcmdkey\b|\bvaultcmd\b|get-credential|get-secret|convertfrom-securestring|credential\s+fill|login\s+data"),
+        _any(r"\b(?:get-childitem|gci|ls|dir|get-item)\s+env:|\$env:\w*(?:key|token|secret|pass|pwd\b)\w*|^\s*(?:set|printenv|env)\s*$"),
+    )),
+]
+
+_WEB = _any(r"\b(?:invoke-webrequest|iwr|invoke-restmethod|irm|start-bitstransfer|curl|wget|aria2c|certutil|bitsadmin)\b")
+_LOCAL_URL = _any(r"https?://(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?=[/\s'\"?#)]|$)")
+_URL = _any(r"\b(?:https?|ftp|file|wss?)://[^\s'\")]+")
+
+# Files that run by themselves later, or say what may run (coding/hooks.py PROTECTED).
+_LATER = _any(r"(?:^|[\s'\"\\/=])\.(?:git|primnox|claude|vscode|husky)[\\/]|\.github[\\/]workflows|\.mcp\.json|\$profile\b")
+_WRITES = _any(r">|\b(?:set-content|sc|add-content|ac|out-file|tee-object|tee|copy-item|copy|cp|cpi|move-item|move|mv|mi|new-item|ni|ren|rename-item|writeall\w+|writefile\w*|open)\b")
+_NOT_A_WRITE = _any(r"\d?>\s*&\s*\d|\d?>\s*(?:\$null|nul|/dev/null)\b|=>|->|\*>\s*\$null")
+
+_DRIVE = re.compile(r"(?<![A-Za-z])([A-Za-z]:[\\/][^\s'\"`;|<>,)]*)")
+_QUOTED = re.compile(r"(['\"])([A-Za-z]:[\\/].*?)\1")
+_UP = re.compile(r"(?:^|[\s'\"=\\/(,])\.\.(?:[\\/]|$|[\s'\",;)|])")
+_HOME = _any(r"(?:^|[\s'\"=(,])~(?:[\\/]|$|\s)|\$home\b|\$env:(?:userprofile|appdata|localappdata|programdata|programfiles|systemroot|windir|temp|tmp|public|onedrive|homepath)\b"
+             r"|%(?:userprofile|appdata|localappdata|programdata|programfiles|systemroot|windir|temp|tmp|public|homepath)%|getfolderpath")
+_UNC = re.compile(r"(?:^|[\s'\"=(,])\\\\[\w.$?-]+\\")
+
+# What a name is compared with is a pattern, not a place: '\\\\node_modules\\\\' read as a network share.
+_PATTERN = re.compile(r"(-[ci]?(?:not)?(?:match|like|replace|split|contains)\s+)(['\"]).*?\2", re.I)
+
+
+def _inside(path: str, folder: Path) -> bool:
+    try:
+        # The text as it would be opened: "C:\\proj\\..\\other" is other.
+        target, root = os.path.normcase(os.path.abspath(path)), os.path.normcase(os.path.abspath(folder))
+        return target == root or target.startswith(root.rstrip("\\/") + os.sep)
+    except (OSError, ValueError):
+        return False
+
+
+def _leaves(command: str, folder: Path) -> bool:
+    quoted = [m[1] for m in _QUOTED.findall(command)]
+    paths = quoted + _DRIVE.findall(_QUOTED.sub(" ", command))
+    return (any(not _inside(p, folder) for p in paths) or bool(_UP.search(command)) or bool(_HOME.search(command))
+            or bool(_UNC.search(command)))
+
+
+def reason_to_ask(command: str, folder: "Path | None") -> str | None:
+    """Why Auto mode puts `command` to the person, as the end of "Auto mode stops here because …"."""
+    text = command or ""
+    if folder is None or not text.strip():
+        return "there is no project folder to run it in"
+    if len(text) > MAX_CHARS:
+        return "it is too long to check"
+    plain = _URL.sub(" ", text)
+    for why, patterns in _REASONS:
+        if any(p.search(text) for p in patterns):
+            return why
+    if _WEB.search(text):
+        urls = _URL.findall(text)
+        if not urls or any(not _LOCAL_URL.match(u) for u in urls):
+            return "it reaches the internet"
+    if _LATER.search(plain) and _WRITES.search(_NOT_A_WRITE.sub(" ", plain)):
+        return "it may change a file that runs by itself later"
+    if _leaves(_PATTERN.sub(r"\1 ", plain), folder):
+        return "it reaches outside the project folder"
+    return None

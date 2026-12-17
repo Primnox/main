@@ -111,7 +111,7 @@ def test_the_second_try_offers_the_tools_in_the_request(monkeypatch):
     wait_for_turn(run_turn(conv, "Give me dinner ideas with eggs"))
     turn = turns.get_history(conv)[-1]
     assert turn["status"] == "completed" and turn["assistant_message"]["text"] == "Egg curry."
-    assert ["tools" in s for s in sent] == [False, True, False]
+    assert ["tools" in s for s in sent] == [False, True, True]
     offered = {t["function"]["name"]: t["function"] for t in sent[1]["tools"]}
     assert "recall_memory" in offered and offered["recall_memory"]["parameters"]["required"] == [
         k for k, p in registry.get("recall_memory").parameters.items() if p.get("required")]
@@ -213,3 +213,111 @@ def test_a_structured_failure_is_told_in_the_chats_words(monkeypatch):
     monkeypatch.setattr(gateway, "stream_completion", refuse)
     got = oneshot.complete_json_any([{"role": "user", "content": "x"}], {"type": "object"}, max_tokens=10)
     assert got.unanswered == "error" and "urlopen" not in got.error and got.error.endswith(".")
+
+
+def _tool(query):
+    return [{"index": 0, "function": {"name": "recall_memory", "arguments": json.dumps({"query": query})}}]
+
+
+def test_a_long_job_survives_a_blank_between_every_step(monkeypatch):
+    """Two blanks in the whole turn ended a Code job at step 12, however much ran between them."""
+    steps = [r for i in range(6) for r in (_reply(), _reply(calls=_tool(f"food {i}")))]
+    sent, _ = _serve(monkeypatch, *steps, _reply(), _reply("All done."))
+    conv = turns.create_conversation("t")["id"]
+    wait_for_turn(run_turn(conv, "Look through everything you know about my food"))
+    turn = turns.get_history(conv)[-1]
+    assert turn["status"] == "completed" and turn["assistant_message"]["text"] == "All done."
+    assert "tools" not in sent[0] and all("tools" in s for s in sent[1:])
+
+
+def test_a_model_silent_three_times_in_a_row_is_given_up_on(monkeypatch):
+    sent, _ = _serve(monkeypatch, _reply(calls=_tool("food")), _reply())
+    conv = turns.create_conversation("t")["id"]
+    wait_for_turn(run_turn(conv, "Look through what you know about my food"))
+    assert turns.get_history(conv)[-1]["status"] == "failed"
+    assert len(sent) == 5                                  # the call, the blank, and three more tries
+
+
+def test_a_blank_that_says_it_was_a_tool_call_counts_against_the_supplier(monkeypatch):
+    raw = _reply().getvalue().replace(b'"finish_reason": "stop"', b'"finish_reason": "tool_calls"')
+    _, provider = _serve(monkeypatch, io.BytesIO(raw))
+    assert _ask(provider) == ""
+    assert suppliers.to_skip(MODEL) == ["blank-co"]
+
+
+def test_a_call_that_broke_off_is_called_that(monkeypatch):
+    sent, _ = _serve(monkeypatch, _reply(calls=_tool("food")), _reply('<tool name="recall_memory">\n{"query": "fo', supplier="Good Co"), _reply("Done."))
+    conv = turns.create_conversation("t")["id"]
+    wait_for_turn(run_turn(conv, "Look through what you know about my food"))
+    asked_again = " ".join(str(m["content"]) for m in sent[2]["messages"][-2:])
+    assert "broke off before its end" in asked_again or "unfinished" in asked_again.lower() or "could not be read" in asked_again.lower(), asked_again[:400]
+
+
+# ── planning that never becomes work, and slow replies (2026-12-17) ──────────
+def _code_turn(monkeypatch, tmp_path, *replies):
+    from primnox2.coding import sessions
+    sent, _ = _serve(monkeypatch, *replies)
+    conv = sessions.create(str(tmp_path), "auto")["id"]
+    wait_for_turn(run_turn(conv, "Build the app"))
+    return sent, turns.get_history(conv)[-1]
+
+
+def _planning(chars):
+    """A reply that only thinks, in many pieces, for `chars` characters."""
+    pieces = [{"provider": "Good Co", "choices": [{"delta": {"reasoning": f"Then file {n} holds part {n * 7} of it. "}}]} for n in range(chars // 30)]
+    return io.BytesIO(b"".join(b"data: " + json.dumps(p).encode() + b"\n" for p in pieces) + _reply("Too late.", thinking="").getvalue())
+
+
+def test_a_code_session_that_only_plans_is_told_to_act(monkeypatch, tmp_path):
+    write = [{"index": 0, "function": {"name": "code_write", "arguments": json.dumps({"path": "a.txt", "content": "hello"})}}]
+    sent, turn = _code_turn(monkeypatch, tmp_path, _planning(60_000), _reply(calls=write), _reply("Wrote it."))
+    assert (tmp_path / "a.txt").read_text() == "hello"
+    assert turn["status"] == "completed" and turn["assistant_message"]["text"] == "Wrote it."
+    told = sent[1]["messages"][-1]["content"]
+    assert "Act now" in told and "The end of your planning" in told and "Build the app" in told
+
+
+def test_a_code_session_may_think_for_a_while(monkeypatch, tmp_path):
+    sent, turn = _code_turn(monkeypatch, tmp_path, _planning(9_000))
+    assert turn["assistant_message"]["text"] == "Too late." and len(sent) == 1
+
+
+def test_a_chat_may_think_as_long_as_it_needs(monkeypatch):
+    sent, _ = _serve(monkeypatch, _planning(60_000))
+    conv = turns.create_conversation("t")["id"]
+    wait_for_turn(run_turn(conv, "A hard question"))
+    assert turns.get_history(conv)[-1]["assistant_message"]["text"] == "Too late." and len(sent) == 1
+
+
+class _Slow:
+    """Lines that come `gap` seconds apart."""
+
+    def __init__(self, lines, gap):
+        self.lines, self.gap, self.open = lines, gap, True
+
+    def __iter__(self):
+        for line in self.lines:
+            time.sleep(self.gap)
+            if not self.open:
+                return
+            yield line
+
+    def close(self):
+        self.open = False
+
+
+def test_a_reply_still_arriving_is_not_cut_at_its_deadline():
+    words = [b'data: {"choices":[{"delta":{"content":"word "}}]}\n'] * 8
+    assert len(list(gateway._bounded_stream(_Slow(words, 0.1), 0.3))) == 8
+
+
+@pytest.mark.parametrize("line", [b": OPENROUTER PROCESSING\n", b'data: {"choices":[{"delta":{"content":""}}]}\n', b'data: {"type": "ping"}\n'])
+def test_a_connection_with_nothing_in_it_still_is(line):
+    with pytest.raises(TimeoutError):
+        list(gateway._bounded_stream(_Slow([line] * 20, 0.1), 0.3))
+
+
+def test_even_steady_words_have_an_end():
+    words = [b'data: {"choices":[{"delta":{"content":"word "}}]}\n'] * 60
+    with pytest.raises(TimeoutError):
+        list(gateway._bounded_stream(_Slow(words, 0.05), 0.2))

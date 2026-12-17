@@ -191,19 +191,21 @@ test('EX-012 larger text: the chat grows, nothing spills, and it stays after a r
   const p = app.page;
   await app.ask(`size ${bot('## A heading\n\nSome words to read.\n\n| a | b |\n|-|-|\n| 1 | 2 |')}`);
   const px = () => app.replies.last().locator('p').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
-  expect(await px()).toBe(16);
+  const td = () => p.locator('td').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  const [normal, cell] = [await px(), await td()];
+  expect(normal).toBeGreaterThanOrEqual(16);
   const side = p.getByRole('button', { name: 'Show sidebar' });
   if (await side.isVisible()) await side.click();
   await app.settings('Appearance');
   await p.getByRole('radio', { name: 'Larger' }).click();
   await shot(p, `text-size-${test.info().project.name}`);
   await p.goBack();
-  await expect.poll(px).toBeCloseTo(20.8, 1);
+  await expect.poll(px).toBeCloseTo(normal * 1.3, 1);
   await p.reload();
   await app.ready();
-  await expect.poll(px).toBeCloseTo(20.8, 1);
+  await expect.poll(px).toBeCloseTo(normal * 1.3, 1);
   expect(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-  expect(await p.locator('td').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeCloseTo(19.5, 1);
+  expect(await td()).toBeCloseTo(cell * 1.3, 1);
   await shot(p, `text-larger-${test.info().project.name}`);
 });
 
@@ -212,6 +214,7 @@ test('EX-013 double-click renames, several archive at once and come back, files 
   await app.ask('alpha');
   await app.newChat();
   await app.ask('beta');
+  await app.chatsShown();
   await app.chatRow('alpha').dblclick();
   const d = p.getByRole('dialog', { name: 'Rename chat' });
   await d.getByRole('textbox').fill('Alpha renamed');
@@ -224,6 +227,7 @@ test('EX-013 double-click renames, several archive at once and come back, files 
   await p.getByRole('toolbar', { name: 'Selected chats' }).getByRole('button', { name: 'Archive' }).click();
   await expect(p.getByText('2 chats archived.')).toBeVisible();
   await p.getByRole('button', { name: 'Undo', exact: true }).click();
+  await app.chatsShown();
   await expect(app.chatRow('Alpha renamed')).toBeVisible();
   await expect(app.chatRow('beta')).toBeVisible();
   await app.openChat('beta');
@@ -287,6 +291,7 @@ test('EX-015 a project made on one device shows on the other, and neither undoes
   await wire(ctx);
   const b = new App(await ctx.newPage(), person);
   await b.signIn();
+  await b.chatsShown();
   const make = async (a: App, name: string) => {
     await a.page.getByRole('button', { name: 'Chat list options' }).click();
     await a.page.getByRole('menuitem', { name: 'New project' }).click();

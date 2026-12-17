@@ -20,6 +20,16 @@
 
 - Tool calls are understood in every form we know of, from Llama, Qwen, Mistral, Gemma, GLM, Kimi, DeepSeek, gpt-oss,
   Granite, Phi, Cohere, Nemotron, MiniMax, LFM, Seed, Inkling and Claude, and when a server sends them in a field of their own.
+- **Long Code jobs keep going.** Blank replies are counted in a row, not over the whole job; a model that plans for
+  thousands of words without saving a file is told to act; and a reply that is still arriving is not cut at three minutes.
+- **Auto mode in Code**: edits and commands run without asking. It still stops before deleting, publishing, downloading,
+  showing a key, changing the computer or leaving the project folder, and says why. "Edit automatically" asked for every
+  command, seven times in 45 seconds to list one folder.
+- **Primnox Web has the daily limit** for your own keys, asks once more by itself after a blank reply, and passes over the
+  OpenRouter companies that send them. Jev no longer uses GPT-6.1 Terra there: hard questions get more thinking instead.
+- A file made in a chat before anything was said opens again with that chat, and is on the desk. The desk has no gap when
+  it holds four things.
+- Searching for words said in a long chat scrolls to them again.
 - **Study:** a lesson cut short by the daily limit or a silent model says so, stops asking, and offers more for today in
   place. The arrow keys step through a lesson from the start, and the zoom buttons no longer hide behind the ask box.
 - Cards: a plan gets the whole width, rows of cards fill it, and on a phone nothing is drawn over the buttons.

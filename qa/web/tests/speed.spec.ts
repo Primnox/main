@@ -205,6 +205,7 @@ test('SPEED-LONG a reply in an 80-message chat does not redraw the chat', async 
   const writing = await stop();
   await app.settled(60_000);
   await app.newChat();
+  await app.chatsShown();
   // Timed by the page: the tool's own click looks the page over first.
   const opening = await p.evaluate(
     () =>
@@ -212,7 +213,7 @@ test('SPEED-LONG a reply in an 80-message chat does not redraw the chat', async 
         const row = [...document.querySelectorAll<HTMLElement>('[role=row]')].find((r) => r.textContent?.trim().startsWith('q0'))!;
         const t0 = performance.now();
         new MutationObserver((_, o) => {
-          if (![...document.querySelectorAll('.pnx-you')].some((e) => e.textContent?.includes('slow'))) return;
+          if (![...document.querySelectorAll('.pnx-you, .pnx-cover')].some((e) => e.textContent?.includes('slow'))) return;
           o.disconnect();
           requestAnimationFrame(() => setTimeout(() => done(Math.round(performance.now() - t0))));
         }).observe(document.body, { childList: true, subtree: true });

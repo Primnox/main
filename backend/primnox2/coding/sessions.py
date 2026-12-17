@@ -15,9 +15,10 @@ class FolderError(ValueError):
 
 # How a session works. 'ask': every edit is shown and approved first. 'edits':
 # edits apply straight away. 'plan': read only — Primnox looks around and
-# proposes a plan, and nothing in the folder changes. Commands ask in every
-# mode (coding/tools.py code_run is always_ask).
-MODES = ("ask", "edits", "plan")
+# proposes a plan, and nothing in the folder changes. 'auto': edits and commands
+# both go ahead, except the commands coding/command_risk.py puts to the person.
+# Commands ask in every other mode (coding/tools.py code_run is always_ask).
+MODES = ("ask", "edits", "auto", "plan")
 DEFAULT_MODE = "ask"
 
 # How hard the model thinks (tracker 9.16; models/gateway.py turn_effort says
@@ -114,12 +115,12 @@ def approval_mode(conversation_id: str | None, global_mode: str) -> str:
     """The approval preset for a request in this conversation.
 
     Outside a code session, the Primnox-wide setting. Inside one, the
-    session's mode decides edits: 'edits' approves them, 'ask' and 'plan' ask
+    session's mode decides edits: 'edits' and 'auto' approve them, 'ask' and 'plan' ask
     (never looser than the global setting: 'off' stays 'off')."""
     mode = mode_for(conversation_id)
     if mode is None:
         return global_mode
-    if mode == "edits":
+    if mode in ("edits", "auto"):
         return "all"
     return "off" if global_mode == "off" else "safe"
 

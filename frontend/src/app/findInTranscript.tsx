@@ -165,7 +165,9 @@ export function findWhenShown(words: string, waitMs = 4000) {
 }
 
 /** The find bar for one transcript. Render it just before the scroller. */
-export function FindBar({ scroller }: { scroller: RefObject<HTMLElement> }) {
+export function FindBar({ scroller, onMove }: { scroller: RefObject<HTMLElement>; /** About to scroll to a match. */ onMove?: () => void }) {
+  const moving = useRef(onMove);
+  moving.current = onMove;
   const s = useStyles();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -196,6 +198,7 @@ export function FindBar({ scroller }: { scroller: RefObject<HTMLElement> }) {
         const max = Math.max(0, box.scrollHeight - box.clientHeight);
         const goal = Math.max(0, Math.min(max, rest + y - box.clientHeight / 3));
         aim.current = { top: goal, at: Date.now() };
+        moving.current?.();
         box.scrollTo({ top: goal, behavior: reduced() ? 'auto' : 'smooth' });
       }
     }

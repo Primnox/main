@@ -504,6 +504,7 @@ export function ChatView({
   onDeleteConversation,
   railCollapsed,
   onExpandRail,
+  nothingSaid = false,
   onOpenToolSettings,
   onSetMemoryOff,
   contextOverlay = false,
@@ -543,6 +544,8 @@ export function ChatView({
   onDeleteConversation: () => void;
   railCollapsed: boolean;
   onExpandRail: () => void;
+  /** The list says this chat has no messages. Its turns arrive later, so they can't say it. */
+  nothingSaid?: boolean;
   onOpenToolSettings: () => void;
   /** Turn memory off (or back on) for this chat; only offered before its first message. */
   onSetMemoryOff?: (off: boolean) => Promise<void>;
@@ -1275,11 +1278,12 @@ export function ChatView({
     if (!state.incognito && state.turns.length === 0 && /^new chat$/i.test(conversationTitle)) onRenameConversation(title).catch(() => undefined);
   };
   // Opened again with nothing said in it, its file is all there is to see.
+  const fileToShow = () => (nothingSaid && state.id && !state.incognito ? lastFileOf(state.id) : null);
   useEffect(() => {
-    const last = state.id && !state.incognito && state.turns.length === 0 ? lastFileOf(state.id) : null;
+    const last = fileToShow();
     if (last) setArtifactId(last);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- when a chat is opened, not when it changes
-  }, [state.id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the chat this opened with; another is below
+  }, []);
   const startFile = async (f: NewFile) => {
     if (!state.id) return;
     try {
@@ -1308,9 +1312,10 @@ export function ChatView({
   useEffect(() => {
     if (artifactConv.current === state.id) return;
     artifactConv.current = state.id;
-    setArtifactId(null);
+    setArtifactId(fileToShow());
     autoOpened.current = new Set();
     sawRunning.current = new Set();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- when a chat is opened, not when it changes
   }, [state.id]);
   useEffect(() => {
     if (artifactRequest && artifactRequest.conversationId === state.id) {
@@ -1839,7 +1844,9 @@ export function ChatView({
       <div className={styles.root} {...dropProps}>
         {topBar}
         {notice}
-        <FindBar scroller={transcriptRef} />
+        {/* A chat still filling in is kept at its end: without this, a match found meanwhile was
+            scrolled to and then scrolled away from (a search opened the chat and showed its last lines). */}
+        <FindBar scroller={transcriptRef} onMove={() => { followEnd.current = false; setAwayFromEnd(true); }} />
         {/* Only where there is an empty margin beside the words for it. */}
         {frameWidth >= 860 && !artifactId && !dockedFile && !(contextOpen && !contextOverlay) && <ChatMap scroller={transcriptRef} items={mapItems} />}
         <SaveAsArtifactContext.Provider value={state.incognito ? null : saveAsArtifact}>

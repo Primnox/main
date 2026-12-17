@@ -76,7 +76,9 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   immigration status (`memory/never_save.py`). A replacement outside the user's own folder
   must name the person it changes (`memory/agent.py`).
 - **Permissions**: tools marked `always_ask` (control a window, launch an app, run a Code
-  command) ask whatever the auto-approve setting says. Model code runs only in the sandbox,
+  command) ask whatever the auto-approve setting says. The one exception is a Code session the
+  person put in Auto: its commands run, but those `coding/command_risk.py` stops still ask, as do
+  project `ask` rules. Auto is never a default, and nothing but the person switches it on. Model code runs only in the sandbox,
   or is refused unless `PRIMNOX2_ALLOW_UNSANDBOXED=1`.
 - **Incognito** chats write nothing: no artifacts, uploads, memories or drafts.
 - **Backup** uploads only ciphertext, and only to a private repository.

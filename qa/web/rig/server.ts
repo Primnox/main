@@ -36,7 +36,7 @@ type User = {
   /** route name → fault */
   faults: Map<string, Fault>;
   decisions: { state: { message: string } }[];
-  completions: { model: string; messages: { role: string; content: unknown }[]; at: number; aborted: boolean }[];
+  completions: { model: string; messages: { role: string; content: unknown }[]; provider?: unknown; at: number; aborted: boolean }[];
   hits: Record<string, number>;
   telemetry: unknown[];
   tokensRevoked: boolean;
@@ -133,13 +133,13 @@ async function decisions(req: http.IncomingMessage, res: http.ServerResponse) {
 
 /** [[say:…]] answers exactly that; [[b64:…]] the decoded text; [[slow:n,ms]] n words, one per ms;
  *  [[status:429]]; [[hang]] accepts, then nothing; [[stall:n]] n words, then nothing; [[cut:n]] n words, then the
- *  connection drops; [[end:n]] n words, then closes with no finish; [[length:n]] stops for length; [[empty]]; [[midError:n]];
+ *  connection drops; [[end:n]] n words, then closes with no finish; [[length:n]] stops for length; [[empty]]; [[lost]] blank once, then answers; [[cost:0.2]] what it cost; [[midError:n]];
  *  [[recall:KEY]] answers with what the conversation said KEY was. Anything else: "Reply to: …". */
 async function model(req: http.IncomingMessage, res: http.ServerResponse) {
-  const raw = JSON.parse((await read(req)).toString()) as { model: string; messages: { role: string; content: unknown }[] };
+  const raw = JSON.parse((await read(req)).toString()) as { model: string; messages: { role: string; content: unknown }[]; provider?: unknown };
   const id = String(req.headers.authorization ?? '').replace('Bearer sk-or-', '');
   const u = byId.get(id);
-  const log = { model: raw.model, messages: raw.messages, at: Date.now(), aborted: false };
+  const log = { model: raw.model, messages: raw.messages, provider: raw.provider, at: Date.now(), aborted: false };
   u?.completions.push(log);
   if (await faulted(u ?? null, 'model', res)) return;
   if (await faulted(u ?? null, `model:${raw.model}`, res)) return;
@@ -162,7 +162,7 @@ async function model(req: http.IncomingMessage, res: http.ServerResponse) {
   const say = (content: string) => frame({ id: 'gen', model: 'rig/model', choices: [{ index: 0, delta: { content } }] });
   const finish = (reason = 'stop') => {
     frame({ choices: [{ index: 0, delta: {}, finish_reason: reason }] });
-    frame({ choices: [], usage: { prompt_tokens: 10, completion_tokens: 10 } });
+    frame({ choices: [], usage: { prompt_tokens: 10, completion_tokens: 10, ...(mark('cost') ? { cost: Number(mark('cost')![1]) } : {}) } });
     res.write('data: [DONE]\n\n');
     res.end();
   };
@@ -174,6 +174,11 @@ async function model(req: http.IncomingMessage, res: http.ServerResponse) {
   };
   if (mark('hang')) return;
   if (mark('empty')) return finish();
+  // Blank the first time it is asked, as a supplier that loses the reply; then "Found it."
+  if (mark('lost') && u!.completions.filter((c) => textOf(c.messages[c.messages.length - 1]?.content) === said).length === 1) {
+    frame({ provider: 'Blank Co', choices: [{ index: 0, delta: { content: '' } }] });
+    return finish();
+  }
   if ((m = mark('stall'))) return void (await words(Number(m[1]), 5));
   if ((m = mark('cut'))) {
     await words(Number(m[1]), 10);

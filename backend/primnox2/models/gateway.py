@@ -452,6 +452,12 @@ def _cut(resp) -> None:
         pass  # the read this unblocks will raise; that IS the point
 
 
+# A line that brings words (a reply's, a thought's or a call's), not a keep-alive or a ping.
+_WORDS = re.compile(rb'"(?:content|reasoning|reasoning_content|text|thinking|arguments|partial_json)"\s*:\s*"[^"]')
+# However steadily the words come, a reply is cut after this many of its deadlines.
+_MOST_DEADLINES = 5
+
+
 def _bounded_stream(resp, deadline_s: float = _STREAM_DEADLINE_S):
     """Yield lines from an HTTP streaming response, force-closing it if the
     TOTAL time since the request opened exceeds `deadline_s`.
@@ -486,20 +492,26 @@ def _bounded_stream(resp, deadline_s: float = _STREAM_DEADLINE_S):
     only from an exception handler — whichever way the close surfaces,
     the watchdog having fired is what makes this a timeout, not how it
     surfaced.
+
+    The time counts from the last words that came, up to `_MOST_DEADLINES` of it:
+    what hung was a connection with nothing in it. Counted from the start, it cut a
+    Code reply at 180 s that had been arriving all along (2026-12-17), and threw
+    away everything in it.
     """
     watchdog_fired = False
+    began = heard = time.monotonic()
     stopped = False
     done = threading.Event()
     asked = _stop_asked.get()                               # read on this thread
 
     def _watchdog():
         nonlocal watchdog_fired, stopped
-        end = time.monotonic() + deadline_s
         while True:
+            end = min(heard + deadline_s, began + deadline_s * _MOST_DEADLINES)
             left = end - time.monotonic()
             if done.wait(max(0.0, min(left, _STOP_POLL_S) if asked else left)):
                 return
-            if time.monotonic() >= end:
+            if time.monotonic() >= min(heard + deadline_s, began + deadline_s * _MOST_DEADLINES):
                 watchdog_fired = True
                 break
             try:
@@ -515,6 +527,8 @@ def _bounded_stream(resp, deadline_s: float = _STREAM_DEADLINE_S):
         for raw in resp:
             if watchdog_fired or stopped:
                 break                                       # a byte and the close raced; don't trust it
+            if _WORDS.search(raw):
+                heard = time.monotonic()
             yield raw
     except Exception:
         if not (watchdog_fired or stopped):
@@ -718,6 +732,15 @@ class OpenAICompatProvider:
         structured = _StructuredCalls()
         priced = self.is_local
         supplier, wrote, said, ended = None, 0, False, None
+
+        def last():
+            """The calls sent in their own field; with none and no words, the supplier lost the reply.
+            It may still say it ended with "tool_calls": on 2026-12-17 a Code job died of such blanks
+            and not one was counted, because only "stop" was."""
+            calls = list(structured.as_text())
+            if on_openrouter and wrote and not said and not calls and ended in ("stop", "tool_calls"):
+                suppliers.blank(model or self.model, supplier)
+            yield from calls
         with opened as resp:
             for raw in _bounded_stream(resp, deadline):
                 line = raw.decode("utf-8", "replace").strip()
@@ -725,9 +748,7 @@ class OpenAICompatProvider:
                     continue
                 data = line[5:].strip()
                 if data == "[DONE]":
-                    if on_openrouter and wrote and not said and not structured and ended == "stop":
-                        suppliers.blank(model or self.model, supplier)
-                    yield from structured.as_text()
+                    yield from last()
                     return
                 try:
                     chunk = json.loads(data)
@@ -777,7 +798,7 @@ class OpenAICompatProvider:
                     yield content
                 structured.add(delta_obj.get("tool_calls"))
         if finished:              # a connection that dropped leaves half a call
-            yield from structured.as_text()
+            yield from last()
         # Reached only without "[DONE]". Some servers never send it, but one
         # that sends no finish_reason either has hung up mid-reply.
         if usage is not None and not finished:

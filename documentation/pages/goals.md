@@ -26,7 +26,7 @@ The line above the box shows the goal, the round and what is still missing. It s
 Write a goal something can prove: "`npm test` passes", not "the code is good". Say what must not happen as well: "without deleting any tests".
 :::
 
-A goal gives no extra permission. A command that asks still asks, so for a long run choose **Edit automatically** and allow your test command in [the project's rules](code-permissions.html#rules-for-a-project).
+A goal gives no extra permission. A command that asks still asks, so for a long run choose [**Auto**](code-permissions.html#auto), or allow your test command in [the project's rules](code-permissions.html#rules-for-a-project).
 
 ## Run something again and again
 

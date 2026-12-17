@@ -889,6 +889,7 @@ function Shell() {
                      own Show sidebar button, and the top bar repeated it. */
                   railCollapsed={railHidden}
                   onExpandRail={toggleSidebar}
+                  nothingSaid={conversations.find((c) => c.id === state.id)?.turn_count === 0}
                   contextOverlay={panelOverlay}
                   onOpenDocument={(id) => {
                     setDocumentId(id);

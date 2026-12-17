@@ -1063,6 +1063,10 @@ def _mode_block(mode: "str | None") -> str:
             "\"## Plan\" heading, one \"- [ ] step\" per line, naming the files each step touches. "
             "Stop there: the user approves the plan before anything is built."
         )
+    if mode == "auto":
+        return ("\n\nAUTO MODE is on: edits and commands run without asking, so work through the task without "
+                "stopping to check in. Commands that delete, publish, download, show secrets, change this computer or "
+                "leave the project folder are still put to the user: use them only when the task needs them.")
     if mode == "edits":
         return "\n\nEdits apply without asking in this session; commands still ask."
     return ""
@@ -1100,6 +1104,8 @@ def prompt_block(folder: Path, mode: "str | None" = None, conversation_id: "str 
         "for new files.\n"
         "- Run tests, builds and git with code_run (PowerShell, in the project folder). The user "
         "approves each command, so run what is needed, not exploratory one-liners.\n"
+        "- Think briefly, then act. Never draft a file in your thoughts: write it with code_write, one "
+        "file at a time, and go on to the next. Only what you write is kept.\n"
         "- Paths are relative to the project folder. \"@some/file.ts\" in a message names a file "
         "in the project: read it with code_read before answering about it.\n"
         + ("- After changing code, check it: run the tests or the program if there is a way to.\n" if coding else "") +

@@ -234,7 +234,9 @@ test('JEV-001 Jev decides and the chat never goes to a router: hard moves up and
   for (const t of ['hello [[level:0.1]]', 'design a platform [[level:1.9]]', 'now add a login [[level:1]]', 'thanks [[level:0.1]]']) await app.ask(t);
   const s = await app.who.state();
   expect(s.decisions).toHaveLength(4);
-  expect(s.completions.map((c) => c.model)).toEqual(['anthropic/claude-haiku-5.5', 'openai/gpt-6.1-terra', 'openai/gpt-6.1-terra', 'anthropic/claude-haiku-5.5']);
+  expect(s.telemetry.map((t) => t.tier)).toEqual(['low', 'medium', 'medium', 'low']);
+  // Hard ones think harder on the same model: the costly one is never asked for.
+  expect(new Set(s.completions.map((c) => c.model))).toEqual(new Set(['anthropic/claude-haiku-5.5']));
 });
 
 test('JEV-002 Jev down or hanging: the message is still answered, within two seconds', sev('S1'), async ({ app }) => {

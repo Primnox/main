@@ -66,7 +66,7 @@ def blank(model: str, supplier: "str | None") -> None:
             times = [t for t in seen.get(model, {}).get(slug, []) if isinstance(t, (int, float)) and now - t < LONG_S]
             seen.setdefault(model, {})[slug] = [*times, now][-5:]
             _store()._write(_KEY, dict(list(seen.items())[-50:]))
-        log.info("%s sent a blank reply for %s (%d this week)", supplier, model, len(times) + 1)
+        log.warning("%s sent a blank reply for %s (%d this week)", supplier, model, len(times) + 1)
     except Exception:                                         # noqa: BLE001
         log.debug("a blank reply was not kept", exc_info=True)
 

@@ -2019,11 +2019,12 @@ function Session({
                 <div className="pnx-approve-head">
                   <b>Build this plan?</b>
                 </div>
-                <Caption1>Plan mode is on, so nothing has changed yet. Pick how edits should go, or keep refining the plan.</Caption1>
+                <Caption1>Plan mode is on, so nothing has changed yet. Pick how it should go, or keep refining the plan.</Caption1>
                 <div className={styles.cardActions}>
                   <Button appearance="primary" onClick={() => void build('edits')}>
                     Build it, edit automatically
                   </Button>
+                  <Button onClick={() => void build('auto')}>Build it on Auto</Button>
                   <Button onClick={() => void build('ask')}>Build it, ask before edits</Button>
                   <Button appearance="subtle" onClick={() => composer.current?.focus()}>
                     Keep planning

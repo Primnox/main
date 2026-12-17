@@ -32,6 +32,8 @@ describe('what is on the desk', () => {
   });
   it('shows a chat that made a file as that file, once', () => {
     const t = arrange({ ...nothing, chats: [chat('a', 5)], files: [file] }, ago, { now });
+    // A file made before anything was said in its chat is on the desk too.
+    expect(arrange({ ...nothing, chats: [chat('a', 5, { turn_count: 0 })], files: [file] }, ago, { now })[0]).toMatchObject({ kind: 'file', id: t[0].id });
     expect(t.filter((x) => x.key === 'a')).toEqual([expect.objectContaining({ kind: 'file', id: 'f', title: 'Budget' })]);
   });
   it('keeps room for what is next, and not only chats', () => {
