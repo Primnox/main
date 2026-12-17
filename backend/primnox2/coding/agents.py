@@ -272,6 +272,11 @@ def _run_tool(name: str, args: dict, ctx: ToolContext, allowed: tuple[str, ...] 
         gate = hooks.Gate()
     if gate.refusal:
         return f"[tool {name}] error: {gate.refusal}"
+    if gate.must_ask:
+        # An ask rule covers looking too: through the whole pipeline, which puts the question.
+        from ..tools import runtime
+        res = runtime.execute(name, args, ctx)
+        return f"[tool {name}] {res.get('status', 'success')}: {res.get('summary', '')}\n{str(res.get('output') or '')[:MAX_RESULT_CHARS]}"
     try:
         res = spec.handler(args, ctx)
     except Exception as exc:                                        # noqa: BLE001
@@ -283,6 +288,25 @@ def _run_tool(name: str, args: dict, ctx: ToolContext, allowed: tuple[str, ...] 
 
 
 def _one(task: str, folder: str, ctx: ToolContext, no: int, total: int, agent: "Agent | None" = None) -> str:
+    """One helper, with the project's SubagentStart and SubagentStop hooks either side of it."""
+    from . import hooks
+    kind = agent.name if agent else "helper"
+    about = {"agent_type": kind, "agent_id": f"{ctx.turn_id or 'turn'}-{no}"}
+    try:
+        begun = hooks.run("SubagentStart", folder, {**about, "prompt": task}, name=kind,
+                          session_id=ctx.conversation_id)
+    except Exception:                                               # noqa: BLE001
+        begun = hooks.Outcome()
+    if begun.blocked:
+        return f"(not started: {begun.reason})"
+    if begun.context:
+        task += "\n\nFrom this project's hooks:\n" + "\n".join(begun.context)
+    report = _work(task, folder, ctx, no, total, agent)
+    hooks.tell("SubagentStop", folder, ctx.conversation_id, {**about, "last_message": report[:2000]}, name=kind)
+    return report
+
+
+def _work(task: str, folder: str, ctx: ToolContext, no: int, total: int, agent: "Agent | None" = None) -> str:
     from ..tools import runtime
 
     tag = f"[{no}{' ' + agent.name if agent else ''}] " if total > 1 else (f"[{agent.name}] " if agent else "")

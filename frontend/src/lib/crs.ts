@@ -761,8 +761,11 @@ const postJson = (url: string, body: unknown = {}) =>
   fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(json);
 
 export type CodeHookRow = { event: string; matcher: string; command: string; timeout?: number; source: string };
+export type CodeGoal = { condition: string; state: 'working' | 'paused' | 'met'; rounds: number; missing: string; set_at: number };
+export type CodeContext = { parts: { name: string; tokens: number }[]; used: number; budget: number; free: number; dropped_turns: number; summarized_turns: number };
 export type CodeHooks = {
   deny: string[];
+  ask?: string[];
   allow: string[];
   hooks: CodeHookRow[];
   waiting: { allow: string[]; hooks: CodeHookRow[] } | null;
@@ -1570,6 +1573,15 @@ export const api = {
     postJson(`${API}/code/sessions/${id}/worktree/merge`),
   removeCodeWorktree: (id: string, deleteBranch: boolean, force = false): Promise<{ ok: boolean; removed: string }> =>
     fetch(`${API}/code/sessions/${id}/worktree?delete_branch=${deleteBranch}&force=${force}`, { method: 'DELETE' }).then(json),
+  codeGoal: (id: string): Promise<{ goal: CodeGoal | null }> => fetch(`${API}/code/sessions/${id}/goal`).then(json),
+  setCodeGoal: (id: string, body: { condition?: string; resume?: boolean }): Promise<{ goal: CodeGoal; text: string }> =>
+    fetch(`${API}/code/sessions/${id}/goal`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  clearCodeGoal: (id: string): Promise<{ goal: null }> => fetch(`${API}/code/sessions/${id}/goal`, { method: 'DELETE' }).then(json),
+  codeAside: (id: string, body: { question?: string; recap?: boolean }): Promise<{ answer: string }> =>
+    postJson(`${API}/code/sessions/${id}/aside`, body),
+  codeContext: (id: string): Promise<CodeContext> => fetch(`${API}/code/sessions/${id}/context`).then(json),
   codeUsage: (id: string): Promise<CodeUsage> => fetch(`${API}/code/sessions/${id}/usage`).then(json),
   codeMemory: (id: string, scope: 'project' | 'user'): Promise<CodeMemory> =>
     fetch(`${API}/code/sessions/${id}/memory?scope=${scope}`).then(json),

@@ -295,6 +295,8 @@ class Scheduler:
             )
         # A reply waiting behind this one can go now, not at the next poll.
         _wake.set()
+        if status in ("failed", "cancelled"):
+            _code_ended_badly(job_id, status, error)
 
     def _cancelled(self, job_id: str) -> bool:
         if ephemeral.has_job(job_id):
@@ -451,6 +453,18 @@ class Scheduler:
             turns.finish_cancelled(turn_id, "")
             self._finish(job["id"], "cancelled")
             return
+
+        # The project's UserPromptSubmit hooks (coding/hooks.py): they may refuse the
+        # message before the model sees it, or add to what the model reads with it.
+        hooked = _prompt_hook(conversation_id, payload["text"])
+        if hooked is not None and hooked.blocked:
+            turns.fail(turn_id, "blocked_by_hook",
+                       f"A hook in this project refused this message: {hooked.reason}", False)
+            self._finish(job["id"], "failed", error="refused by a UserPromptSubmit hook")
+            return
+        if hooked is not None and hooked.context and messages:
+            messages[-1] = {**messages[-1], "content": str(messages[-1].get("content") or "")
+                            + "\n\n[From this project's hooks]\n" + "\n".join(hooked.context)}
 
         visible_total: list[str] = []
         # Each model call's own prose. The closing reply is the LAST step's,
@@ -1131,6 +1145,12 @@ class Scheduler:
         bus.emit("job.completed", {"job_id": job["id"], "status": "completed"},
                  conversation_id=conversation_id, turn_id=turn_id)
         self._finish(job["id"], "completed")
+        # A Code session with a goal (coding/goals.py): is it met, and if not, go on.
+        try:
+            from ..coding import goals
+            goals.schedule(conversation_id, turn_id, final)
+        except Exception:
+            logging.getLogger(__name__).warning("could not check the goal of %s", conversation_id, exc_info=True)
 
     def _await_assets(self, job: dict, turn_id: str, conversation_id: str, assets) -> bool:
         """Block until referenced assets finish ingesting. False == turn ended.
@@ -1405,6 +1425,32 @@ _USERS_FOLDERS = re.compile(
 def _code_checks():
     from ..coding import checks
     return checks
+
+
+def _prompt_hook(conversation_id: str, text: str):
+    from ..coding import hooks, sessions as code_sessions
+    try:
+        folder = code_sessions.folder_for(conversation_id)
+        return hooks.prompt_gate(folder, conversation_id, text) if folder else None
+    except Exception:  # pragma: no cover - a broken hook must not hold the turn
+        return None
+
+
+def _code_ended_badly(job_id: str, status: str, error: "str | None") -> None:
+    """A Code reply was stopped or failed: its goal waits, and StopFailure hooks hear of a failure."""
+    from ..coding import goals, hooks, sessions as code_sessions
+    try:
+        row = db.connect().execute("SELECT payload FROM jobs WHERE id=?", (job_id,)).fetchone()
+        conversation_id = json.loads(row["payload"] or "{}").get("conversation_id") if row else None
+        folder = code_sessions.folder_for(conversation_id) if conversation_id else None
+        if folder is None:
+            return
+        goals.pause(conversation_id, "You stopped the reply." if status == "cancelled"
+                    else "The last reply failed.")
+        if status == "failed":
+            hooks.tell("StopFailure", folder, conversation_id, {"error": str(error or "")[:500]})
+    except Exception:  # pragma: no cover - never in the way of the next turn
+        pass
 
 
 def _stop_hook(ctx: ToolContext, again: bool = False) -> "str | None":

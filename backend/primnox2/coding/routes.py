@@ -9,7 +9,7 @@ import sys
 from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 
-from . import background, checks, hooks, project, sessions
+from . import aside, background, checks, goals, hooks, project, sessions
 from . import tools as _tools  # noqa: F401 - registers the code_* tools
 
 router = APIRouter()
@@ -324,6 +324,57 @@ async def revoke_session_hooks(conversation_id: str) -> dict:
     folder = _session_folder(conversation_id)
     await run_in_threadpool(hooks.revoke, folder)
     return await run_in_threadpool(hooks.summary, folder)
+
+
+@router.get("/code/sessions/{conversation_id}/goal")
+async def session_goal(conversation_id: str) -> dict:
+    """What the session keeps working towards (goals.py), or null."""
+    _session_folder(conversation_id)
+    return {"goal": goals.get(conversation_id)}
+
+
+@router.put("/code/sessions/{conversation_id}/goal")
+async def set_session_goal(conversation_id: str, request: Request) -> dict:
+    """{condition} sets one; {resume: true} goes on with one that paused. `text` is the
+    request to send, so it goes through the composer's own path and shows as the person's."""
+    _session_folder(conversation_id)
+    body = await _body(request)
+    try:
+        goal = goals.resume(conversation_id) if body.get("resume") else \
+            goals.set_goal(conversation_id, str(body.get("condition") or ""))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if goal is None:
+        raise HTTPException(status_code=404, detail="This session has no goal. Set one with /goal.")
+    return {"goal": goal, "text": goals.request_text(goal["condition"])}
+
+
+@router.delete("/code/sessions/{conversation_id}/goal")
+async def clear_session_goal(conversation_id: str) -> dict:
+    _session_folder(conversation_id)
+    goals.clear(conversation_id)
+    return {"goal": None}
+
+
+@router.post("/code/sessions/{conversation_id}/aside")
+async def session_aside(conversation_id: str, request: Request) -> dict:
+    """/btw and /recap: an answer about the session that is not kept in it (aside.py)."""
+    _session_folder(conversation_id)
+    body = await _body(request)
+    question = aside.RECAP if body.get("recap") else str(body.get("question") or "")
+    try:
+        return {"answer": await run_in_threadpool(aside.ask, conversation_id, question)}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:                                        # noqa: BLE001
+        from ..kernel.scheduler import _classify
+        raise HTTPException(status_code=502, detail=_classify(exc)[1])
+
+
+@router.get("/code/sessions/{conversation_id}/context")
+async def session_context(conversation_id: str) -> dict:
+    """What fills the model's window in the next request, part by part."""
+    return await run_in_threadpool(aside.breakdown, conversation_id, _session_folder(conversation_id))
 
 
 @router.get("/code/sessions/{conversation_id}/usage")

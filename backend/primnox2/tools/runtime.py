@@ -1435,7 +1435,7 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         broker.announce_grant(action=name, detail=f"Allowed by {gate.approved}.",
                               turn_id=ctx.turn_id, conversation_id=ctx.conversation_id,
                               code=(arguments.get("command") if name == "code_run" else None))
-    elif needs_permission(spec):
+    elif needs_permission(spec) or gate.must_ask:
         if spec.prompt is not None:
             try:
                 detail = spec.prompt(arguments)
@@ -1457,6 +1457,7 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
                 code = f"(Could not show the change: {type(exc).__name__}: {exc})"
         else:
             code = None if spec.prompt is not None else _preview(arguments)
+        _code_notify(name, detail, ctx)
         choice = broker.request(
             # `id(arguments)` was a memory address, and CPython reuses one as
             # soon as the previous dict is collected — so two questions in one
@@ -1557,6 +1558,17 @@ def _code_after(name: str, arguments: dict, result: dict, ctx) -> list[str]:
                                 ctx.conversation_id)
     except Exception:  # pragma: no cover
         return []
+
+
+def _code_notify(name: str, detail: str, ctx) -> None:
+    """Notification hooks: Primnox is about to wait for the person."""
+    from ..coding import hooks, sessions as code_sessions
+    try:
+        hooks.tell("Notification", code_sessions.folder_for(ctx.conversation_id), ctx.conversation_id,
+                   {"message": f"Primnox is waiting for your answer: {name}", "tool_name": name,
+                    "detail": str(detail)[:500]})
+    except Exception:  # pragma: no cover - a broken hook must not hold the question
+        pass
 
 
 def _benchmark_refusal(name: str, arguments: dict, ctx) -> str | None:

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
 import sys
 import re
@@ -698,6 +699,8 @@ async def update_conversation(conversation_id: str, request: Request) -> dict:
             result.update(turns.move_conversation(conversation_id, body["folder_id"] or None))
         if "archived" in body:
             result.update(turns.archive_conversation(conversation_id, bool(body["archived"])))
+            if body["archived"]:
+                await run_in_threadpool(_code_session_ended, conversation_id, "archived")
         if "memory_off" in body:
             result.update(turns.set_memory_off(conversation_id, bool(body["memory_off"])))
     except KeyError:
@@ -705,6 +708,16 @@ async def update_conversation(conversation_id: str, request: Request) -> dict:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     return result
+
+
+def _code_session_ended(conversation_id: str, why: str) -> None:
+    """A Code session is closed: its goal goes, and the project's SessionEnd hooks run."""
+    from .coding import goals, hooks, sessions as code_sessions
+    try:
+        goals.clear(conversation_id)
+        hooks.tell("SessionEnd", code_sessions.folder_for(conversation_id), conversation_id, {"reason": why})
+    except Exception:
+        logging.getLogger(__name__).warning("could not run the end hooks of %s", conversation_id, exc_info=True)
 
 
 @app.delete("/conversations/{conversation_id}")
@@ -715,6 +728,7 @@ async def delete_conversation(conversation_id: str) -> dict:
     it, along with its turns, messages and events. Assets survive: a report
     should not vanish because the chat that produced it was tidied away.
     """
+    await run_in_threadpool(_code_session_ended, conversation_id, "deleted")
     try:
         result = turns.delete_conversation(conversation_id)
     except KeyError:

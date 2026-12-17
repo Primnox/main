@@ -59,6 +59,7 @@ import { fmtElapsed, nowDoing, runningKind, stepKind, turnTasks } from '../code/
 import { COMMANDS, MODES, CodeComposer, EffortPicker, type ComposerHandle } from '../code/CodeComposer';
 import { startIdeas } from '../code/startIdeas';
 import { markdownFileName, sessionMarkdown } from '../code/sessionMarkdown';
+import { AsideDialog, ContextDialog, GoalBar, useGoal } from '../code/Aside';
 import { useTranscriptJumps } from '../transcriptJump';
 import { FindBar } from '../findInTranscript';
 import { isMac, keyHint, pressed } from '../shortcuts';
@@ -1475,7 +1476,57 @@ function Session({
     hooks: 'rules', mcp: 'mcp', agents: 'agents', schedules: 'schedules', plugins: 'plugins',
     memory: 'memory', worktree: 'session', usage: 'session',
   };
+  const { goal, setGoal, checking } = useGoal(session.id, !!running);
+  const [asideFor, setAsideFor] = useState<{ question?: string; recap?: boolean } | null>(null);
+  const [contextOpen, setContextOpen] = useState(false);
+  const pursue = (body: { condition?: string; resume?: boolean }) =>
+    api
+      .setCodeGoal(session.id, body)
+      .then(async (r) => {
+        setActionError(null);
+        setGoal(r.goal);
+        await code.send(r.text);
+      })
+      .catch((e) => setActionError(codeError(e)));
+  /** Opens one of the composer's own menus, as its shortcut does. */
+  const openMenu = (label: 'Model' | 'Effort') =>
+    // After the "/" menu has closed and given the keys back.
+    window.setTimeout(() => shellRef.current?.querySelector<HTMLElement>(`[aria-label^="${label}: "]:not([disabled])`)?.click(), 60);
   const command = (action: string, args?: string) => {
+    if (action === 'goal') {
+      if (!args) {
+        if (goal) setInfo(goal.state === 'met' ? `The goal is met: ${goal.condition}` : `Working towards: ${goal.condition}`);
+        else composer.current?.insert('/goal ');
+      } else if (/^(clear|stop|off|none|cancel)$/i.test(args)) {
+        void api.clearCodeGoal(session.id).then(() => setGoal(null), (e) => setActionError(codeError(e)));
+      } else void pursue({ condition: args });
+      return;
+    }
+    if (action === 'btw' || action === 'recap') {
+      setAsideFor(action === 'recap' ? { recap: true } : { question: args || undefined });
+      return;
+    }
+    if (action === 'context') { setContextOpen(true); return; }
+    if (action === 'model') { openMenu('Model'); return; }
+    if (action === 'effort') { openMenu('Effort'); return; }
+    if (action === 'export') { void exportMarkdown('save'); return; }
+    if (action === 'rewind') {
+      const done = [...turns].reverse().find((t) => isFinal(t.status));
+      if (done) setRewindTurn(done.id);
+      else setInfo('Nothing to go back to yet.');
+      return;
+    }
+    if (action === 'rename') {
+      if (!args) composer.current?.insert('/rename ');
+      else void api.updateConversation(session.id, { title: args.slice(0, 200) }).then(onSettled, (e) => setActionError(codeError(e)));
+      return;
+    }
+    if (action === 'copy') {
+      const said = [...turns].reverse().flatMap((t) => t.items.filter((i) => i.k === 'text').map((i) => (i as { text: string }).text).slice(-1)).find(Boolean);
+      if (!said) { setInfo('There is no reply to copy yet.'); return; }
+      navigator.clipboard.writeText(said).then(() => setInfo('Copied the last reply.'), () => setActionError('Couldn’t copy: the clipboard wasn’t available.'));
+      return;
+    }
     if (action === 'loop') {
       const parsed = args ? parseLoop(args) : null;
       if (parsed) {
@@ -1811,6 +1862,8 @@ function Session({
             setRulesOpen(true);
           }}
         />
+        {asideFor && <AsideDialog sessionId={session.id} first={asideFor} onClose={() => setAsideFor(null)} />}
+        {contextOpen && <ContextDialog sessionId={session.id} onClose={() => setContextOpen(false)} onCompact={() => command('compact')} />}
         <ReviewDialog
           sessionId={session.id}
           open={reviewOpen}
@@ -1987,6 +2040,7 @@ function Session({
               <MessageBarBody>{info}</MessageBarBody>
             </MessageBar>
           )}
+          {goal && <GoalBar goal={goal} checking={checking} onGo={() => void pursue({ resume: true })} onClear={() => void api.clearCodeGoal(session.id).then(() => setGoal(null), (e) => setActionError(codeError(e)))} />}
           <CodeComposer
             sessionId={session.id}
             handle={composer}

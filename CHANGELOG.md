@@ -2,6 +2,18 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Code: goals, side questions, and more say over what runs (2026-12-17)
+
+- **/goal all tests pass**: Primnox keeps working until that is true. After each reply it checks what the tools really
+  returned, and goes on if something is missing. It stops when the goal is met, when you stop it, or after 20 rounds.
+- **/btw** asks something on the side and **/recap** says where a session is. Neither is added to the conversation.
+- **/context** shows what fills the model's window, part by part.
+- New commands: /security-review, /simplify, /run, /rewind, /model, /effort, /rename, /copy, /export. /diff and /clear
+  find /changes and /new.
+- **Ask rules** (`"ask": ["Bash(git push:*)"]`) always ask, whatever else allows it.
+- Hooks for seven more moments: before a message is read, when a tool fails, when a helper starts or ends, when Primnox
+  waits for you, when a reply fails, and when a session closes.
+
 ### The panel beside a chat is a place to work (2026-12-17)
 
 - **Tabs** for the files you have open, kept for each chat, and **+** to open another or start a new one.

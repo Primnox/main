@@ -109,7 +109,7 @@ function RulesTab({ sessionId }: { sessionId: string }) {
     <div className={s.section}>
       <Body1 className={s.muted}>
         From <span className={s.mono}>.primnox/settings.json</span> or <span className={s.mono}>.claude/settings.json</span> in the project, and
-        your own <span className={s.mono}>code_settings.json</span>. A deny rule always applies. A project’s allow rules and hooks run programs or skip
+        your own <span className={s.mono}>code_settings.json</span>. Deny and ask rules always apply. A project’s allow rules and hooks run programs or skip
         questions, so they wait for you.
       </Body1>
       <ErrorBar error={error} />
@@ -134,7 +134,7 @@ function RulesTab({ sessionId }: { sessionId: string }) {
               <Badge appearance="tint" color="warning">{h.event}</Badge>
               <div className={s.grow}>
                 <span className={s.mono}>{h.command}</span>
-                <Caption1 className={s.muted}>{h.matcher ? `on ${h.matcher}` : 'on every tool'} · {h.source}</Caption1>
+                <Caption1 className={s.muted}>{h.matcher ? `on ${h.matcher}` : /ToolUse/.test(h.event) ? 'on every tool' : HOOK_WHEN[h.event] ?? 'every time'} · {h.source}</Caption1>
               </div>
             </div>
           ))}
@@ -151,6 +151,12 @@ function RulesTab({ sessionId }: { sessionId: string }) {
       ) : (
         <Empty>No deny rules.</Empty>
       )}
+      <Body1 className={s.heading}>Always ask</Body1>
+      {data.ask?.length ? (
+        <div className={s.list}>{data.ask.map((r) => <div key={r} className={s.row}><span className={s.mono}>{r}</span></div>)}</div>
+      ) : (
+        <Empty>No ask rules.</Empty>
+      )}
       <Body1 className={s.heading}>Allow without asking</Body1>
       {data.allow.length ? (
         <div className={s.list}>{data.allow.map((r) => <div key={r} className={s.row}><span className={s.mono}>{r}</span></div>)}</div>
@@ -165,7 +171,7 @@ function RulesTab({ sessionId }: { sessionId: string }) {
               <Badge appearance="tint">{h.event}</Badge>
               <div className={s.grow}>
                 <span className={s.mono}>{h.command}</span>
-                <Caption1 className={s.muted}>{h.matcher ? `on ${h.matcher}` : 'on every tool'} · {h.source}</Caption1>
+                <Caption1 className={s.muted}>{h.matcher ? `on ${h.matcher}` : /ToolUse/.test(h.event) ? 'on every tool' : HOOK_WHEN[h.event] ?? 'every time'} · {h.source}</Caption1>
               </div>
             </div>
           ))}
@@ -319,6 +325,13 @@ export const fmtSecs = (secs: number) => {
 };
 
 /* "/loop 10m run the tests until they pass" → the schedule it asks for. */
+/** When the hooks that aren't about a tool run. */
+const HOOK_WHEN: Record<string, string> = {
+  SessionStart: 'when a session begins', SessionEnd: 'when a session is archived or deleted', UserPromptSubmit: 'before each message is read',
+  SubagentStart: 'when a helper starts', SubagentStop: 'when a helper is done', Notification: 'when Primnox waits for an answer',
+  Stop: 'before Primnox finishes', StopFailure: 'when a reply fails',
+};
+
 export function parseLoop(text: string): { every: string; prompt: string; until?: string } | null {
   const unit = String.raw`\d+(?:\.\d+)?\s*(?:days?|d|hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)`;
   const m = new RegExp(String.raw`^\s*((?:${unit})(?:\s*${unit})*)\s+([\s\S]+)$`, 'i').exec(text);

@@ -4,6 +4,7 @@ Two things a project (or the person, for every project) can say in a settings
 file, in Claude Code's own shape so a project that already has one just works:
 
     {"permissions": {"allow": ["Bash(npm test:*)", "Read"],
+                     "ask":   ["Bash(git push:*)"],
                      "deny":  ["Bash(rm:*)", "Edit(.env)", "Write(.env)"]},
      "hooks": {"PreToolUse":  [{"matcher": "Bash",
                                 "hooks": [{"type": "command", "command": "./check.sh"}]}],
@@ -17,7 +18,9 @@ Files, later ones adding to earlier ones:
     <project>/.primnox/settings.json            > or Primnox's own
     <project>/.primnox/settings.local.json     /
 
-A DENY rule always applies: it only ever takes something away. An ALLOW rule
+A DENY rule always applies: it only ever takes something away. So does an ASK
+rule: what it names asks every time, whatever the mode, an allow rule or a hook
+says. An ALLOW rule
 or a hook is different: it runs commands, or waves them through, and a folder
 you just cloned could carry one. So whatever a PROJECT file adds there waits
 until the person approves it (`trust`), and approval is tied to the exact text:
@@ -26,6 +29,13 @@ change one hook and it waits again. The person's own file needs no approval.
 A hook is a command. It gets the event as JSON on stdin and answers with its
 exit code: 0 carries on (any JSON it prints may add context or decide), 2
 blocks and its stderr goes to the model, anything else is shown and ignored.
+
+Events: SessionStart and SessionEnd (the session is archived or deleted);
+UserPromptSubmit (may add context, or refuse the message), Stop and StopFailure;
+PreToolUse, PostToolUse and PostToolUseFailure; SubagentStart and SubagentStop;
+Notification (Primnox is waiting for an answer). Only the first, UserPromptSubmit,
+PreToolUse, PostToolUse, PostToolUseFailure, SubagentStart and Stop are listened to;
+the others are told and not asked.
 """
 from __future__ import annotations
 
@@ -44,7 +54,10 @@ from pathlib import Path
 from .. import paths
 from .sessions import _CHAINING
 
-EVENTS = ("PreToolUse", "PostToolUse", "Stop", "SessionStart")
+EVENTS = ("SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure",
+          "SubagentStart", "SubagentStop", "Notification", "Stop", "StopFailure", "SessionEnd")
+# Whose matcher is a tool (or agent) name.
+MATCHED = ("PreToolUse", "PostToolUse", "PostToolUseFailure", "SubagentStart", "SubagentStop")
 DEFAULT_TIMEOUT_S = 30
 MAX_TIMEOUT_S = 300
 MAX_OUTPUT = 4000
@@ -121,6 +134,7 @@ def _hook_entries(raw, source: str) -> list[dict]:
 @dataclass
 class Config:
     deny: list[str] = field(default_factory=list)
+    ask: list[str] = field(default_factory=list)
     allow: list[str] = field(default_factory=list)         # in force: the person's, plus approved project ones
     hooks: list[dict] = field(default_factory=list)        # in force
     waiting_allow: list[str] = field(default_factory=list)  # from the project, not approved
@@ -155,6 +169,7 @@ def load(folder: Path | str | None) -> Config:
     user = _read(_user_file())
     perms = user.get("permissions") if isinstance(user.get("permissions"), dict) else {}
     cfg.deny += _strings(perms.get("deny"))
+    cfg.ask += _strings(perms.get("ask"))
     cfg.allow += _strings(perms.get("allow"))
     cfg.hooks += _hook_entries(user.get("hooks"), "your settings")
     try:
@@ -171,9 +186,11 @@ def load(folder: Path | str | None) -> Config:
             continue
         perms = data.get("permissions") if isinstance(data.get("permissions"), dict) else {}
         cfg.deny += _strings(perms.get("deny"))            # taking away needs no approval
+        cfg.ask += _strings(perms.get("ask"))              # nor does asking more
         p_allow += _strings(perms.get("allow"))
         p_hooks += _hook_entries(data.get("hooks"), f"{file.parent.name}/{file.name}")
     cfg.deny = list(dict.fromkeys(cfg.deny))
+    cfg.ask = list(dict.fromkeys(cfg.ask))
     if p_allow or p_hooks:
         cfg.digest = hashlib.sha256(json.dumps(
             [sorted(set(p_allow)), [(h["event"], h["matcher"], h["command"], h["timeout"]) for h in p_hooks]],
@@ -217,7 +234,7 @@ def revoke(folder: Path | str) -> None:
 def summary(folder: Path | str | None) -> dict:
     """What a screen shows: the rules and hooks in force, and what waits."""
     cfg = load(folder)
-    return {"deny": cfg.deny, "allow": cfg.allow, "hooks": cfg.hooks,
+    return {"deny": cfg.deny, "ask": cfg.ask, "allow": cfg.allow, "hooks": cfg.hooks,
             "waiting": {"allow": cfg.waiting_allow, "hooks": cfg.waiting_hooks} if cfg.waiting else None}
 
 
@@ -460,7 +477,7 @@ def run(event: str, folder: Path | str | None, payload: dict, *, name: str = "",
     cfg = cfg or load(folder)
     body = {"hook_event_name": event, "cwd": str(folder), "session_id": session_id, **payload}
     for hook in cfg.hooks:
-        if hook["event"] != event or (event in ("PreToolUse", "PostToolUse") and not _matcher_ok(hook["matcher"], name)):
+        if hook["event"] != event or (event in MATCHED and not _matcher_ok(hook["matcher"], name)):
             continue
         code, stdout, stderr = _run_one(hook, folder, body)
         label = hook["command"][:80]
@@ -549,6 +566,9 @@ def before_tool(name: str, arguments: dict, folder: Path | None, session_id: str
         if guarded:
             return Gate(must_ask=guarded)
     allow = allowed_by(cfg, name, arguments, folder)
+    asked = next((r for r in cfg.ask if rule_matches(r, name, arguments, folder, strict=False)), None)
+    if asked:
+        return Gate(must_ask=asked)
     if hooked.decision == "ask":
         return Gate()
     if hooked.decision == "allow":
@@ -563,7 +583,8 @@ def after_tool(name: str, arguments: dict, result: dict, folder: Path | None, se
     blocking hook's reason, notes about hooks that broke)."""
     if folder is None:
         return []
-    out = run("PostToolUse", folder,
+    failed = result.get("status") == "error"
+    out = run("PostToolUseFailure" if failed else "PostToolUse", folder,
               {"tool_name": name, "tool_input": arguments,
                "tool_response": {"status": result.get("status"), "summary": result.get("summary"),
                                  "output": (result.get("output") or "")[:2000]}},
@@ -582,6 +603,27 @@ def stop_gate(folder: Path | None, session_id: str | None, *, again: bool = Fals
         return None
     out = run("Stop", folder, {"stop_hook_active": again}, session_id=session_id)
     return out.reason if out.blocked else None
+
+
+def prompt_gate(folder: Path | None, session_id: str | None, text: str) -> Outcome:
+    """UserPromptSubmit: refuse a message before the model sees it, or add to what it reads."""
+    return run("UserPromptSubmit", folder, {"prompt": text}, session_id=session_id)
+
+
+def tell(event: str, folder: Path | str | None, session_id: str | None, payload: dict | None = None,
+         *, name: str = "", wait: bool = False) -> None:
+    """Run hooks that are told and not asked. Off the caller's thread: nothing waits for them,
+    except where the folder is about to go (`wait`)."""
+    if folder is None:
+        return
+    cfg = load(folder)
+    if not any(h["event"] == event for h in cfg.hooks):
+        return
+    if wait:
+        run(event, folder, payload or {}, name=name, session_id=session_id, cfg=cfg)
+        return
+    threading.Thread(target=run, args=(event, folder, payload or {}), name="code-hook", daemon=True,
+                     kwargs={"name": name, "session_id": session_id, "cfg": cfg}).start()
 
 
 _started: dict[str, str] = {}

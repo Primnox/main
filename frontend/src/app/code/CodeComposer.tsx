@@ -60,6 +60,8 @@ export type SlashCommand = {
   action?: string;
   /** An action that takes what follows the command (e.g. /loop 10m …). */
   takesArgs?: boolean;
+  /** Another name it answers to, as in Claude Code. */
+  also?: string;
   template?: string;
   source?: string;
 };
@@ -92,8 +94,36 @@ export const COMMANDS: SlashCommand[] = [
       'Write a PRIMNOX.md at the root of this project for future sessions: what the project is, how it is laid out, how to build, run and test it, and the conventions the code follows. Keep it short and specific. Read the code first. If the project already has a PRIMNOX.md, CLAUDE.md or AGENTS.md, improve that file instead of starting a new one, and keep what is still true.',
   },
   { name: 'explain', hint: 'Explain how this project is laid out', prompt: 'Explain how this project is laid out: the main parts, how they connect, and where to start reading.' },
+  {
+    name: 'security-review',
+    hint: 'Look for security problems in what changed',
+    prompt:
+      'Review the changes on this branch (git status, git diff, and git diff against the default branch) for security problems only: injection, missing or wrong access checks, secrets in code or logs, unsafe handling of files and paths, unsafe deserialisation, weak cryptography, and data sent where it should not go. For each, give the file and line, how it could be used against someone, how sure you are, and the fix. Leave out style and general bugs. If there is nothing, say so. Do not change anything.',
+  },
+  {
+    name: 'simplify',
+    hint: 'Clean up what changed, without changing what it does',
+    prompt:
+      'Look at the uncommitted changes (git status, git diff) and make them simpler without changing what they do: reuse what the project already has instead of repeating it, remove what is not needed, and shorten what is longer than it has to be. Stay inside the code that changed. Run the tests afterwards, and say what you changed and why.',
+  },
+  {
+    name: 'run',
+    hint: 'Start the app and check that a change works',
+    prompt:
+      'Find how this project is started, start it in the background, and check that the most recent change really works in the running app and not only in tests: open the page in the browser beside this session, or call it. Say what you saw. Stop what you started at the end.',
+  },
+  { name: 'goal', hint: 'Keep working until something is true: /goal all tests pass', action: 'goal', takesArgs: true },
+  { name: 'btw', hint: 'Ask on the side; nothing is added to the session', action: 'btw', takesArgs: true },
+  { name: 'recap', hint: 'Where this session is, in a sentence or two', action: 'recap' },
+  { name: 'context', hint: 'What fills the model’s window', action: 'context' },
+  { name: 'rewind', hint: 'Put files or the conversation back to before a request', action: 'rewind' },
+  { name: 'model', hint: 'Choose the model', action: 'model' },
+  { name: 'effort', hint: 'Choose how hard the model thinks', action: 'effort' },
+  { name: 'rename', hint: 'Name this session: /rename login fix', action: 'rename', takesArgs: true },
+  { name: 'copy', hint: 'Copy the last reply', action: 'copy' },
+  { name: 'export', hint: 'Save this session as Markdown', action: 'export' },
   { name: 'files', hint: 'Find a file to preview or mention', action: 'files' },
-  { name: 'changes', hint: 'Show what changed', action: 'changes' },
+  { name: 'changes', hint: 'Show what changed', action: 'changes', also: 'diff' },
   { name: 'terminal', hint: 'Open the terminal', action: 'terminal' },
   { name: 'tasks', hint: 'Show the task list', action: 'tasks' },
   { name: 'compact', hint: 'Summarise, then continue in a fresh session', action: 'compact' },
@@ -101,7 +131,7 @@ export const COMMANDS: SlashCommand[] = [
   { name: 'browser', hint: 'Open the browser beside the session', action: 'browser' },
   { name: 'permissions', hint: 'Commands that run without asking', action: 'rules' },
   { name: 'status', hint: 'Folder, branch, context and instructions in use', action: 'status' },
-  { name: 'new', hint: 'New session in this folder', action: 'new' },
+  { name: 'new', hint: 'New session in this folder', action: 'new', also: 'clear' },
   { name: 'loop', hint: 'Run a prompt again by itself: /loop 15m run the tests', action: 'loop', takesArgs: true },
   { name: 'race', hint: 'Give the same request to 2–4 models and keep the best', action: 'race', takesArgs: true },
   { name: 'schedules', hint: 'What runs by itself in this session', action: 'schedules' },
@@ -405,7 +435,7 @@ export function CodeComposer({
   const commands = useMemo(
     () =>
       token?.kind === '/'
-        ? [...COMMANDS.filter((c) => sessionId || !c.action), ...projectCommands].filter((c) => c.name.toLowerCase().startsWith(token.query))
+        ? [...COMMANDS.filter((c) => sessionId || !c.action), ...projectCommands].filter((c) => c.name.toLowerCase().startsWith(token.query) || (!!token.query && !!c.also?.startsWith(token.query)))
         : [],
     [token?.kind, token?.query, sessionId, projectCommands],
   );
