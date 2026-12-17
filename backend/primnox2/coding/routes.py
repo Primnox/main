@@ -9,10 +9,11 @@ import sys
 from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 
-from . import aside, background, checks, goals, hooks, project, sessions
+from . import aside, background, checks, dirs, goals, hooks, project, routes_setup, sessions
 from . import tools as _tools  # noqa: F401 - registers the code_* tools
 
 router = APIRouter()
+router.include_router(routes_setup.router)
 
 # A native "choose folder" dialog, in its own process so a Tk window never
 # shares a thread with the server. Topmost, because it opens from a request
@@ -225,7 +226,7 @@ async def session_commands(conversation_id: str) -> dict:
 async def session_files(conversation_id: str, q: str = "", limit: int = 50) -> dict:
     """Files in the folder matching `q`, for quick open and @-mentions."""
     folder = _session_folder(conversation_id)
-    return await run_in_threadpool(project.list_files, folder, q, max(1, min(limit, 200)))
+    return await run_in_threadpool(project.list_files, folder, q, max(1, min(limit, 200)), dirs.roots(conversation_id))
 
 
 @router.get("/code/sessions/{conversation_id}/file")
@@ -233,7 +234,7 @@ async def session_file(conversation_id: str, path: str) -> dict:
     """One file's text, for the preview (read-only)."""
     folder = _session_folder(conversation_id)
     try:
-        return await run_in_threadpool(project.read_file, folder, path)
+        return await run_in_threadpool(project.read_file, folder, path, dirs.roots(conversation_id))
     except project.PathError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
@@ -686,7 +687,8 @@ async def session_open_file(conversation_id: str, request: Request) -> dict:
     line = body.get("line")
     try:
         await run_in_threadpool(project.open_file, folder, str(body.get("path") or ""),
-                                int(line) if isinstance(line, (int, float, str)) and str(line).isdigit() else None)
+                                int(line) if isinstance(line, (int, float, str)) and str(line).isdigit() else None,
+                                dirs.roots(conversation_id))
     except project.PathError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     return {"ok": True}

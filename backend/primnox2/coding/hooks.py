@@ -26,14 +26,23 @@ you just cloned could carry one. So whatever a PROJECT file adds there waits
 until the person approves it (`trust`), and approval is tied to the exact text:
 change one hook and it waits again. The person's own file needs no approval.
 
-A hook is a command. It gets the event as JSON on stdin and answers with its
-exit code: 0 carries on (any JSON it prints may add context or decide), 2
-blocks and its stderr goes to the model, anything else is shown and ignored.
+A hook is a command, an address or a question (hook_kinds.py runs them):
+
+    {"type": "command", "command": "./check.sh"}     the event is JSON on stdin; exit 0
+        carries on (any JSON it prints may add context or decide), 2 blocks and its
+        stderr goes to the model, anything else is shown and ignored. "async" runs it
+        without waiting; "asyncRewake" also sends the session back to work on exit 2.
+    {"type": "http", "url": "https://…"}             the event is POSTed; the JSON it
+        answers means what a command's would.
+    {"type": "prompt", "prompt": "Block …"}          the session's model says yes or no.
+
+Any of them may carry "if" (a permission rule such as "Bash(git push *)", for tool
+events), "timeout", and "onFailure": "block" for a check that must have worked.
 
 Events: SessionStart and SessionEnd (the session is archived or deleted);
 UserPromptSubmit (may add context, or refuse the message), Stop and StopFailure;
 PreToolUse, PostToolUse and PostToolUseFailure; SubagentStart and SubagentStop;
-Notification (Primnox is waiting for an answer). Only the first, UserPromptSubmit,
+Notification (Primnox is waiting for an answer); DirectoryAdded. Only the first, UserPromptSubmit,
 PreToolUse, PostToolUse, PostToolUseFailure, SubagentStart and Stop are listened to;
 the others are told and not asked.
 """
@@ -45,18 +54,19 @@ import json
 import os
 import posixpath
 import re
-import signal
-import subprocess
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import paths
+from . import hook_kinds
 from .sessions import _CHAINING
 
 EVENTS = ("SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure",
-          "SubagentStart", "SubagentStop", "Notification", "Stop", "StopFailure", "SessionEnd")
+          "SubagentStart", "SubagentStop", "Notification", "DirectoryAdded", "Stop", "StopFailure",
+          "SessionEnd")
 # Whose matcher is a tool (or agent) name.
+TOOL_EVENTS = ("PreToolUse", "PostToolUse", "PostToolUseFailure")
 MATCHED = ("PreToolUse", "PostToolUse", "PostToolUseFailure", "SubagentStart", "SubagentStop")
 DEFAULT_TIMEOUT_S = 30
 MAX_TIMEOUT_S = 300
@@ -117,17 +127,14 @@ def _hook_entries(raw, source: str) -> list[dict]:
                 continue
             matcher = group.get("matcher") if isinstance(group.get("matcher"), str) else ""
             for hook in group.get("hooks") or []:
-                if not isinstance(hook, dict) or hook.get("type", "command") != "command":
-                    continue
-                command = hook.get("command")
-                if not isinstance(command, str) or not command.strip():
+                made = hook_kinds.clean(event, hook)
+                if made is None:
                     continue
                 try:
                     timeout = min(MAX_TIMEOUT_S, max(1, int(hook.get("timeout") or DEFAULT_TIMEOUT_S)))
                 except (TypeError, ValueError):
                     timeout = DEFAULT_TIMEOUT_S
-                out.append({"event": event, "matcher": matcher.strip(), "command": command.strip(),
-                            "timeout": timeout, "source": source})
+                out.append({"event": event, "matcher": matcher.strip(), **made, "timeout": timeout, "source": source})
     return out
 
 
@@ -144,6 +151,15 @@ class Config:
     @property
     def waiting(self) -> bool:
         return bool(self.waiting_allow or self.waiting_hooks)
+
+
+def _fingerprint(hook: dict):
+    """What approving a project's hook agrees to: every field that changes what
+    it does. A plain command keeps the short form, so one approved before hooks
+    had other kinds is still approved."""
+    plain = (hook["event"], hook["matcher"], hook["command"], hook["timeout"])
+    rest = {k: v for k, v in hook.items() if k not in ("event", "matcher", "command", "timeout", "source")}
+    return plain if rest == {"type": "command"} else (*plain, rest)
 
 
 def _key(folder: Path | str) -> str:
@@ -171,6 +187,7 @@ def load(folder: Path | str | None) -> Config:
     cfg.deny += _strings(perms.get("deny"))
     cfg.ask += _strings(perms.get("ask"))
     cfg.allow += _strings(perms.get("allow"))
+    cfg.allow += own_rules(folder)
     cfg.hooks += _hook_entries(user.get("hooks"), "your settings")
     try:
         from . import plugins
@@ -193,7 +210,7 @@ def load(folder: Path | str | None) -> Config:
     cfg.ask = list(dict.fromkeys(cfg.ask))
     if p_allow or p_hooks:
         cfg.digest = hashlib.sha256(json.dumps(
-            [sorted(set(p_allow)), [(h["event"], h["matcher"], h["command"], h["timeout"]) for h in p_hooks]],
+            [sorted(set(p_allow)), [_fingerprint(h) for h in p_hooks]],
             sort_keys=True).encode()).hexdigest()
         if _trusted_digest(folder) == cfg.digest:
             cfg.allow += p_allow
@@ -202,6 +219,29 @@ def load(folder: Path | str | None) -> Config:
             cfg.waiting_allow, cfg.waiting_hooks = list(dict.fromkeys(p_allow)), p_hooks
     cfg.allow = list(dict.fromkeys(cfg.allow))
     return cfg
+
+
+def _own_file() -> Path:
+    return paths.root() / "code_project_rules.json"
+
+
+def own_rules(folder: Path | str) -> list[str]:
+    """What the person always allows in this one project. Kept in the app's data
+    and not in the project: there it would wait for approval like any rule a
+    cloned folder brings, and approving it would approve the folder's own too."""
+    return _strings(_read(_own_file()).get(_key(folder)))
+
+
+def set_own_rules(folder: Path | str, rules: list[str]) -> list[str]:
+    kept = list(dict.fromkeys(r.strip() for r in rules if isinstance(r, str) and _RULE.match(r)))
+    with _lock:
+        data = _read(_own_file())
+        data.pop(_key(folder), None)
+        if kept:
+            data[_key(folder)] = kept
+        _own_file().parent.mkdir(parents=True, exist_ok=True)
+        _own_file().write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
+    return kept
 
 
 def trust(folder: Path | str) -> str | None:
@@ -231,11 +271,19 @@ def revoke(folder: Path | str) -> None:
             _trust_file().write_text(json.dumps(data, indent=1), encoding="utf-8")
 
 
+def _shown(hook: dict) -> dict:
+    """A hook as the screen gets it: a header may hold a key, which it has no use for."""
+    return {k: v for k, v in hook.items() if k != "headers"}
+
+
 def summary(folder: Path | str | None) -> dict:
     """What a screen shows: the rules and hooks in force, and what waits."""
     cfg = load(folder)
-    return {"deny": cfg.deny, "ask": cfg.ask, "allow": cfg.allow, "hooks": cfg.hooks,
-            "waiting": {"allow": cfg.waiting_allow, "hooks": cfg.waiting_hooks} if cfg.waiting else None}
+    return {"deny": cfg.deny, "ask": cfg.ask, "allow": cfg.allow,
+            "own": own_rules(folder) if folder is not None else [],
+            "hooks": [_shown(h) for h in cfg.hooks],
+            "waiting": ({"allow": cfg.waiting_allow, "hooks": [_shown(h) for h in cfg.waiting_hooks]}
+                        if cfg.waiting else None)}
 
 
 # ── Rules ────────────────────────────────────────────────────────────────────
@@ -423,47 +471,73 @@ def _matcher_ok(matcher: str, name: str) -> bool:
     return any(rx.match(n) for n in names)
 
 
-def _kill_tree(proc: subprocess.Popen) -> None:
-    """Everything the hook started, not just its shell: a child left behind
-    holds the output pipes open and the wait never ends."""
-    try:
-        if os.name == "nt":
-            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True, timeout=10)
-        else:
-            os.killpg(proc.pid, signal.SIGKILL)
-    except (OSError, subprocess.SubprocessError):
-        pass
-    try:
-        proc.kill()
-    except OSError:
-        pass
+# What background hooks said, by session, until the model next reads something:
+# (text, whether it was found serious enough to go back to work for).
+_late: dict[str, list[tuple[str, bool]]] = {}
+_wakes: dict[str, int] = {}
+MAX_WAKES = 5                 # in a row, before the person has said anything
+WAKE_HEAD = "A check that ran in the background found something:"
 
 
-def _run_one(hook: dict, folder: Path, payload: dict) -> tuple[int | None, str, str]:
-    env = {**os.environ, "PRIMNOX_PROJECT_DIR": str(folder), "CLAUDE_PROJECT_DIR": str(folder)}
-    # Output is read as UTF-8; without this a Python hook on Windows writes the
-    # legacy code page and dies on the first symbol it has no letter for.
-    env.setdefault("PYTHONIOENCODING", "utf-8")
-    if hook.get("plugin_root"):
-        env["CLAUDE_PLUGIN_ROOT"] = env["PRIMNOX_PLUGIN_ROOT"] = hook["plugin_root"]
-    kw = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt"
-          else {"start_new_session": True})
-    try:
-        proc = subprocess.Popen(hook["command"], shell=True, cwd=str(folder), env=env,
-                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                text=True, encoding="utf-8", errors="replace", **kw)
-    except OSError as exc:
-        return None, "", f"could not run: {exc}"
-    try:
-        stdout, stderr = proc.communicate(json.dumps(payload), timeout=hook["timeout"])
-    except subprocess.TimeoutExpired:
-        _kill_tree(proc)
+def take_late(session_id: str | None, *, serious_only: bool = False) -> list[str]:
+    with _lock:
+        rows = _late.pop(session_id or "", [])
+        if serious_only and (rest := [r for r in rows if not r[1]]):
+            _late[session_id or ""] = rest
+    return [text for text, serious in rows if serious or not serious_only]
+
+
+def _wake(session_id: str) -> None:
+    """Nothing is running that would read it: ask the session to look."""
+    from . import goals, schedules
+    if schedules._busy(session_id) or schedules._gone(session_id):
+        return                                          # read by the running reply (after_tool, stop_gate)
+    with _lock:
+        if _wakes.get(session_id, 0) >= MAX_WAKES:
+            return
+        _wakes[session_id] = _wakes.get(session_id, 0) + 1
+    found = take_late(session_id, serious_only=True)
+    if found:
+        goals._continue(session_id, f"{WAKE_HEAD}\n\n" + "\n\n".join(found))
+
+
+def _background(hook: dict, folder: Path, body: dict, session_id: str | None) -> None:
+    """Run a hook nobody waits for, and keep what it says for the model's next look."""
+    code, stdout, stderr = hook_kinds.run_one(hook, folder, body)
+    if not session_id:
+        return
+    serious = bool(hook.get("rewake")) and code == 2
+    text = (stderr.strip() or stdout.strip()) if serious else ""
+    if not serious and code == 0 and stdout.strip():
         try:
-            proc.communicate(timeout=5)
-        except (subprocess.TimeoutExpired, OSError, ValueError):
-            pass
-        return None, "", f"timed out after {hook['timeout']}s"
-    return proc.returncode, (stdout or "")[:MAX_OUTPUT], (stderr or "")[:MAX_OUTPUT]
+            data = json.loads(stdout)
+        except ValueError:
+            return                                      # a log, not an answer
+        special = data.get("hookSpecificOutput") if isinstance(data, dict) else None
+        text = str((special.get("additionalContext") if isinstance(special, dict) else None)
+                   or (data.get("additionalContext") if isinstance(data, dict) else None) or "").strip()
+    if not text:
+        return
+    with _lock:
+        _late.setdefault(session_id, []).append((text[:MAX_OUTPUT], serious))
+    if serious:
+        from ..storage import db
+        try:
+            _wake(session_id)
+        finally:
+            db.close_connection()
+
+
+def _wanted(hook: dict, event: str, name: str, payload: dict, folder: Path) -> bool:
+    if hook["event"] != event or (event in MATCHED and not _matcher_ok(hook["matcher"], name)):
+        return False
+    rule = hook.get("if")
+    if not rule:
+        return True
+    if event not in TOOL_EVENTS:
+        return False                                    # nothing for the rule to look at
+    # A rule that can't be read lets the hook run: it may be there to stop something.
+    return _RULE.match(rule) is None or rule_matches(rule, name, payload.get("tool_input") or {}, folder, strict=False)
 
 
 def run(event: str, folder: Path | str | None, payload: dict, *, name: str = "",
@@ -476,11 +550,21 @@ def run(event: str, folder: Path | str | None, payload: dict, *, name: str = "",
     folder = Path(folder)
     cfg = cfg or load(folder)
     body = {"hook_event_name": event, "cwd": str(folder), "session_id": session_id, **payload}
-    for hook in cfg.hooks:
-        if hook["event"] != event or (event in MATCHED and not _matcher_ok(hook["matcher"], name)):
+    wanted = [h for h in cfg.hooks if _wanted(h, event, name, payload, folder)]
+    for hook in wanted:
+        if hook.get("async"):
+            threading.Thread(target=_background, args=(hook, folder, body, session_id), name="code-hook-async",
+                             daemon=True).start()
+    for hook in wanted:
+        if hook.get("async"):
             continue
-        code, stdout, stderr = _run_one(hook, folder, body)
+        code, stdout, stderr = hook_kinds.run_one(hook, folder, body)
         label = hook["command"][:80]
+        if code not in (0, 2) and hook.get("must_work"):
+            out.blocked = True
+            out.reason = (f"The hook `{label}` has to work for this to go ahead, and it "
+                          + (stderr if code is None else f"failed (exit {code}): {(stderr.strip() or stdout.strip())[:300]}"))
+            return out
         if code is None:
             out.notes.append(f"Hook `{label}` {stderr}")
             continue
@@ -553,7 +637,12 @@ def before_tool(name: str, arguments: dict, folder: Path | None, session_id: str
     if folder is None:
         return Gate()
     cfg = load(folder)
-    rule = denied_by(cfg, name, arguments, folder)
+    # A file in a folder added to the session is judged as that folder's own too,
+    # or ".env" and ".git/" there would be nothing special.
+    from . import dirs
+    also = dirs.root_of(str(arguments.get("path") or ""), session_id) if canonical(name) in _PATH_TOOLS else None
+    places = [folder] + ([also] if also is not None else [])
+    rule = next((r for p in places if (r := denied_by(cfg, name, arguments, p))), None)
     if rule:
         return Gate(refusal=f"Your project's rules deny this: `{rule}`. Do not try it again or find another way "
                             "round it; continue without it, or ask the user to change the rule.")
@@ -562,11 +651,11 @@ def before_tool(name: str, arguments: dict, folder: Path | None, session_id: str
     if hooked.blocked:
         return Gate(refusal=f"A hook blocked this call: {hooked.reason} Fix what it says, or continue without it.")
     if canonical(name) in _WRITE_TOOLS:
-        guarded = protected(str(arguments.get("path") or ""), folder)
+        guarded = next((g for p in places if (g := protected(str(arguments.get("path") or ""), p))), None)
         if guarded:
             return Gate(must_ask=guarded)
     allow = allowed_by(cfg, name, arguments, folder)
-    asked = next((r for r in cfg.ask if rule_matches(r, name, arguments, folder, strict=False)), None)
+    asked = next((r for r in cfg.ask for p in places if rule_matches(r, name, arguments, p, strict=False)), None)
     if asked:
         return Gate(must_ask=asked)
     if hooked.decision == "ask":
@@ -589,25 +678,41 @@ def after_tool(name: str, arguments: dict, result: dict, folder: Path | None, se
                "tool_response": {"status": result.get("status"), "summary": result.get("summary"),
                                  "output": (result.get("output") or "")[:2000]}},
               name=name, session_id=session_id)
-    lines = list(out.context)
+    lines = list(out.context) + [f"{WAKE_HEAD} {t}" for t in take_late(session_id)]
     if out.blocked:
         lines.append(f"A hook objects to this result: {out.reason}")
     lines += out.notes
     return lines
 
 
-def stop_gate(folder: Path | None, session_id: str | None, *, again: bool = False) -> str | None:
+def stop_gate(folder: Path | None, session_id: str | None, *, again: bool = False, turn_id: str | None = None,
+              reply: str = "") -> str | None:
     """Stop hooks: text to send the model back with, or None to let it finish.
     `again` (stop_hook_active) tells a hook it already sent the model back once."""
     if folder is None:
         return None
-    out = run("Stop", folder, {"stop_hook_active": again}, session_id=session_id)
+    found = take_late(session_id, serious_only=True)
+    if found:
+        return "\n\n".join([WAKE_HEAD, *found])
+    cfg = load(folder)
+    payload: dict = {"stop_hook_active": again, "last_assistant_message": (reply or "")[-4000:]}
+    if turn_id and any(h["event"] == "Stop" and h.get("type") == "prompt" for h in cfg.hooks):
+        # A command can look at the project itself; a model has only what it is told.
+        from . import goals
+        payload["tools_used"] = goals._evidence(turn_id)
+    out = run("Stop", folder, payload, session_id=session_id, cfg=cfg)
     return out.reason if out.blocked else None
 
 
 def prompt_gate(folder: Path | None, session_id: str | None, text: str) -> Outcome:
     """UserPromptSubmit: refuse a message before the model sees it, or add to what it reads."""
-    return run("UserPromptSubmit", folder, {"prompt": text}, session_id=session_id)
+    if not text.startswith(WAKE_HEAD):
+        with _lock:
+            _wakes.pop(session_id or "", None)
+    out = run("UserPromptSubmit", folder, {"prompt": text}, session_id=session_id)
+    if not out.blocked:
+        out.context += [f"{WAKE_HEAD} {t}" for t in take_late(session_id)]
+    return out
 
 
 def tell(event: str, folder: Path | str | None, session_id: str | None, payload: dict | None = None,

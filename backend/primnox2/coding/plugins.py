@@ -111,7 +111,8 @@ def contents(root: Path) -> dict:
     hook_rows = hooks_mod._hook_entries(_hooks_raw(root), "plugin")
     servers = _servers_raw(root)
     return {"commands": cmds, "agents": agents, "skills": skills,
-            "hooks": [{"event": h["event"], "matcher": h["matcher"], "command": h["command"]} for h in hook_rows],
+            "hooks": [{"event": h["event"], "matcher": h["matcher"], "type": h["type"], "command": h["command"]}
+                      for h in hook_rows],
             "servers": [{"name": n, "target": c.get("url") or " ".join([str(c.get("command") or ""),
                                                                          *map(str, c.get("args") or [])]).strip()}
                         for n, c in servers.items() if isinstance(c, dict)]}
@@ -273,7 +274,7 @@ def hook_entries() -> list[dict]:
     out = []
     for name, root in enabled_roots():
         for h in hooks_mod._hook_entries(_hooks_raw(root), f"plugin {name}"):
-            out.append({**h, "command": expand_root(h["command"], root), "plugin_root": str(root)})
+            out.append({**_expand_all(h, root), "plugin_root": str(root)})
     return out
 
 

@@ -8,7 +8,6 @@ import {
   DialogBody,
   DialogContent,
   DialogSurface,
-  DialogTitle,
   Field,
   Input,
   MessageBar,
@@ -21,8 +20,10 @@ import {
   Textarea,
   Tooltip,
   makeStyles,
+  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { DeskTitle } from '../desk/DeskTitle';
 import { Dialog } from '../Dialog';
 import { GooSpinner, PnxDelete16, PnxPlay16, PnxRefresh16 } from '@primnox/ui';
 import {
@@ -35,6 +36,7 @@ import {
   type CodeSchedule,
   type CodeUsage,
   type CodeWorktree,
+  type CodeHookRow,
 } from '../../lib/crs';
 import { codeError } from './errors';
 
@@ -134,7 +136,7 @@ function RulesTab({ sessionId }: { sessionId: string }) {
               <Badge appearance="tint" color="warning">{h.event}</Badge>
               <div className={s.grow}>
                 <span className={s.mono}>{h.command}</span>
-                <Caption1 className={s.muted}>{h.matcher ? `on ${h.matcher}` : /ToolUse/.test(h.event) ? 'on every tool' : HOOK_WHEN[h.event] ?? 'every time'} · {h.source}</Caption1>
+                <Caption1 className={s.muted}>{h.matcher ? `on ${h.matcher}` : /ToolUse/.test(h.event) ? 'on every tool' : HOOK_WHEN[h.event] ?? 'every time'}{hookKind(h)} · {h.source}</Caption1>
               </div>
             </div>
           ))}
@@ -171,7 +173,7 @@ function RulesTab({ sessionId }: { sessionId: string }) {
               <Badge appearance="tint">{h.event}</Badge>
               <div className={s.grow}>
                 <span className={s.mono}>{h.command}</span>
-                <Caption1 className={s.muted}>{h.matcher ? `on ${h.matcher}` : /ToolUse/.test(h.event) ? 'on every tool' : HOOK_WHEN[h.event] ?? 'every time'} · {h.source}</Caption1>
+                <Caption1 className={s.muted}>{h.matcher ? `on ${h.matcher}` : /ToolUse/.test(h.event) ? 'on every tool' : HOOK_WHEN[h.event] ?? 'every time'}{hookKind(h)} · {h.source}</Caption1>
               </div>
             </div>
           ))}
@@ -703,9 +705,9 @@ export function ProjectSetupDialog({
   const s = useStyles();
   return (
     <Dialog open={open} onOpenChange={(_, d) => !d.open && onClose()}>
-      <DialogSurface className={s.surface}>
+      <DialogSurface className={mergeClasses('pnx-window', s.surface)}>
         <DialogBody>
-          <DialogTitle>Project setup</DialogTitle>
+          <DeskTitle small hue={1} drawn={2}>Project setup</DeskTitle>
           <DialogContent className={s.body}>
             <TabList size="small" selectedValue={tab} onTabSelect={(_, d) => onTab(d.value as SetupTab)}>
               {TABS.map((t) => (
@@ -736,6 +738,9 @@ export function ProjectSetupDialog({
 /* Whether this project has rules, hooks or servers waiting for the person:
    a banner says so when the session opens. */
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+/** What a hook is beyond a command that Primnox waits for. */
+export const hookKind = (h: CodeHookRow) =>
+  `${h.if ? `, if ${h.if}` : ''}${h.type === 'http' ? ' · sent to this address' : h.type === 'prompt' ? ' · answered by the model' : h.async ? ' · runs alongside' : ''}`;
 export function waitingText(w: { rules: number; hooks: number; servers: number }): string {
   const parts = [
     w.rules && plural(w.rules, 'allow rule'),

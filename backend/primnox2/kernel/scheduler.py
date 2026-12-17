@@ -760,7 +760,7 @@ class Scheduler:
                 # Stop hooks (coding/hooks.py): the project's own last word before
                 # the model finishes. A blocking one sends the model back, twice
                 # at most, so a hook that never passes cannot hold a turn forever.
-                stopped = _stop_hook(ctx, stop_hooks > 0) if stop_hooks < 2 and step < max_steps else None
+                stopped = _stop_hook(ctx, stop_hooks > 0, reply) if stop_hooks < 2 and step < max_steps else None
                 if stopped:
                     stop_hooks += 1
                     del visible_total[shown_before:]
@@ -1453,11 +1453,11 @@ def _code_ended_badly(job_id: str, status: str, error: "str | None") -> None:
         pass
 
 
-def _stop_hook(ctx: ToolContext, again: bool = False) -> "str | None":
+def _stop_hook(ctx: ToolContext, again: bool = False, reply: str = "") -> "str | None":
     from ..coding import hooks, sessions as code_sessions
     try:
         return hooks.stop_gate(code_sessions.folder_for(ctx.conversation_id), ctx.conversation_id,
-                                again=again)
+                                again=again, turn_id=ctx.turn_id, reply=reply)
     except Exception:  # pragma: no cover - a broken hook must not hold the turn
         return None
 

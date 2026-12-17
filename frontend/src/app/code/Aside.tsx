@@ -1,9 +1,10 @@
 /* A Code session's goal, a question on the side, and what fills the model's window
  * (coding/goals.py, coding/aside.py). */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Caption1, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Textarea, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
+import { Button, Caption1, DialogActions, DialogBody, DialogContent, DialogSurface, Textarea, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { GooSpinner, PnxCheckCircleFilled, PnxDismiss, PnxPlay, PnxSend, PnxTaskList } from '@primnox/ui';
 import { api, type CodeContext, type CodeGoal } from '../../lib/crs';
+import { DeskTitle } from '../desk/DeskTitle';
 import { Dialog } from '../Dialog';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { codeError } from './errors';
@@ -98,9 +99,9 @@ export function AsideDialog({ sessionId, first, onClose }: { sessionId: string; 
   };
   return (
     <Dialog open onOpenChange={(_, d) => !d.open && onClose()}>
-      <DialogSurface style={{ maxWidth: 600 }}>
+      <DialogSurface className="pnx-window" style={{ maxWidth: 600 }}>
         <DialogBody>
-          <DialogTitle>{first.recap ? 'Where this session is' : 'On the side'}</DialogTitle>
+          <DeskTitle small hue={0} drawn={0}>{first.recap ? 'Where this session is' : 'On the side'}</DeskTitle>
           <DialogContent>
             {!first.recap && <Caption1 className={s.muted}>Primnox reads the session to answer. Nothing here is added to it.</Caption1>}
             <div className={s.answer} aria-live="polite">
@@ -140,9 +141,9 @@ export function ContextDialog({ sessionId, onClose, onCompact }: { sessionId: st
   const pct = (n: number) => `${Math.round((100 * n) / whole)}%`;
   return (
     <Dialog open onOpenChange={(_, d) => !d.open && onClose()}>
-      <DialogSurface style={{ maxWidth: 520 }}>
+      <DialogSurface className="pnx-window" style={{ maxWidth: 520 }}>
         <DialogBody>
-          <DialogTitle>What fills the context</DialogTitle>
+          <DeskTitle small hue={3} drawn={5}>What fills the context</DeskTitle>
           <DialogContent>
             {error && <Caption1 role="alert" style={{ color: tokens.colorPaletteRedForeground1 }}>{error}</Caption1>}
             {!data ? !error && <GooSpinner size="small" /> : (

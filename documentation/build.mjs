@@ -53,10 +53,10 @@ async function fromApp() {
   const src = read(front, 'src/app/code/CodeComposer.tsx');
   const list = src.slice(src.indexOf('= [', src.indexOf('export const COMMANDS')) + 2, src.indexOf('\n];', src.indexOf('export const COMMANDS')) + 2);
   const commands = new Function(`return ${list}`)();
-  const order = [['Change how it works', (c) => c.mode || ['model', 'effort', 'permissions', 'hooks', 'mcp', 'agents', 'plugins', 'memory'].includes(c.name)],
-    ['Keep going by itself', (c) => ['goal', 'loop', 'schedules', 'race'].includes(c.name)],
+  const order = [['Change how it works', (c) => c.mode || ['model', 'effort', 'permissions', 'hooks', 'mcp', 'agents', 'plugins', 'memory', 'output-style', 'fewer-permission-prompts', 'check', 'import'].includes(c.name)],
+    ['Keep going by itself', (c) => ['goal', 'loop', 'schedules', 'race', 'batch'].includes(c.name)],
     ['Work on the code', (c) => c.prompt || c.name === 'review'],
-    ['Look at something', (c) => ['files', 'changes', 'terminal', 'tasks', 'browser', 'status', 'context', 'usage', 'btw', 'recap'].includes(c.name)],
+    ['Look at something', (c) => ['files', 'changes', 'terminal', 'tasks', 'browser', 'status', 'context', 'usage', 'btw', 'recap', 'doctor', 'insights', 'focus'].includes(c.name)],
     ['This session', () => true]];
   let left = commands;
   const parts = order.map(([title, is]) => {

@@ -1037,6 +1037,14 @@ CREATE TABLE IF NOT EXISTS code_command_rules (
     PRIMARY KEY (conversation_id, prefix)
 );
 
+-- Folders a Code session may work in besides its own (coding/dirs.py, /add-dir).
+CREATE TABLE IF NOT EXISTS code_session_dirs (
+    conversation_id TEXT    NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    folder          TEXT    NOT NULL,
+    created_at      INTEGER NOT NULL,
+    PRIMARY KEY (conversation_id, folder)
+);
+
 -- What a file held before each edit Primnox made (coding/checkpoints.py), so
 -- a session can be rewound: `before` is NULL for a file the edit created.
 CREATE TABLE IF NOT EXISTS code_checkpoints (

@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import { Cover, wordCount } from '../desk/Cover';
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FinishAnnouncer } from '../finishAnnounce';
 import {
   Body1,
@@ -36,7 +36,7 @@ import {
 } from '@fluentui/react-components';
 import { ago } from '../../lib/ago';
 import { Dialog } from '../Dialog';
-import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinFilled12, PnxPinOff16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxShieldKey20, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxUsage16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
+import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinFilled12, PnxPinOff16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxUsage16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
 import { api, type CodeEffort, type CodeMode, type CodeSearchHit, type CodeSessionRow } from '../../lib/crs';
@@ -82,6 +82,8 @@ import {
   useNotifyWhenDone,
   useNotifyFromList,
 } from '../code/SessionExtras';
+import { CheckDialog } from '../code/CheckDialog';
+import { BatchBoard, CodeSheet, SHEETS, type SheetName } from '../code/CodeSheets';
 import { RaceDialog } from '../code/RaceDialog';
 import { ProjectSetupDialog, parseLoop, useWaitingApproval, waitingText, type SetupTab } from '../code/ProjectSetup';
 import {
@@ -100,6 +102,7 @@ import {
 } from '../code/SessionPanes';
 import { NameDialog } from '../NameDialog';
 import { MarkdownMessage } from '../MarkdownMessage';
+import { SayContext } from '../ReplyCards';
 import { ModelPicker } from '../ModelPicker';
 import { useElementWidth } from '../useWidth';
 import { riskOf } from '../code/risk';
@@ -703,7 +706,8 @@ export function CodeView({
     const byFolder = new Map<string, CodeSessionRow[]>();
     for (const s of shown) {
       if (s.pinned_at) continue;
-      byFolder.set(s.folder, [...(byFolder.get(s.folder) ?? []), s]);
+      const home = projectOf(s.folder);
+      byFolder.set(home, [...(byFolder.get(home) ?? []), s]);
     }
     for (const [folder, rows] of byFolder) out.push({ key: folder, folder, rows });
     return out;
@@ -1442,6 +1446,10 @@ function Session({
     setAwayFromEnd(!stick.current && el.scrollHeight - el.scrollTop - el.clientHeight >= 80);
   }, [turns.length, steps, tail, code.loading]);
 
+  const keepAtEnd = useCallback(() => {
+    if (stick.current && scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
+  }, []);
+
   /* The transcript gets shorter when something appears under it (the
      background bar, a notice, a taller composer): if you were at the end,
      stay there instead of letting the last lines slip behind it. */
@@ -1483,6 +1491,9 @@ function Session({
     return true;
   };
 
+  /** A card's button: its words are the next message. */
+  const say = (text: string) => send(text).catch((e) => setActionError(codeError(e)));
+
   const SETUP: Record<string, SetupTab> = {
     hooks: 'rules', mcp: 'mcp', agents: 'agents', schedules: 'schedules', plugins: 'plugins',
     memory: 'memory', worktree: 'session', usage: 'session',
@@ -1490,6 +1501,16 @@ function Session({
   const { goal, setGoal, checking } = useGoal(session.id, !!running);
   const [asideFor, setAsideFor] = useState<{ question?: string; recap?: boolean } | null>(null);
   const [contextOpen, setContextOpen] = useState(false);
+  const [sheet, setSheet] = useState<{ name: SheetName; args?: string } | null>(null);
+  const [checkOpen, setCheckOpen] = useState(false);
+  const [focused, setFocused] = useState(() => localStorage.getItem(FOCUS_KEY) === '1');
+  /** A fix a sheet offers: the slash command of that name, as if it were typed. */
+  const fix = (name: string) => {
+    setSheet(null);
+    const known = COMMANDS.find((c) => c.name === name);
+    if (known?.action) command(known.action);
+    else if (known?.prompt) void send(known.prompt).catch((e) => setActionError(codeError(e)));
+  };
   const pursue = (body: { condition?: string; resume?: boolean }) =>
     api
       .setCodeGoal(session.id, body)
@@ -1515,6 +1536,15 @@ function Session({
     }
     if (action === 'btw' || action === 'recap') {
       setAsideFor(action === 'recap' ? { recap: true } : { question: args || undefined });
+      return;
+    }
+    if (SHEETS.has(action)) { setSheet({ name: action as SheetName, args: args || undefined }); return; }
+    if (action === 'check') { setCheckOpen(true); return; }
+    if (action === 'focus') {
+      const next = !focused;
+      setFocused(next);
+      try { localStorage.setItem(FOCUS_KEY, next ? '1' : ''); } catch { /* kept until the window closes */ }
+      setInfo(next ? 'Only requests and answers are shown. /focus shows everything again.' : 'Every step is shown again.');
       return;
     }
     if (action === 'context') { setContextOpen(true); return; }
@@ -1666,6 +1696,7 @@ function Session({
 
   return (
     <FolderContext.Provider value={session.folder}>
+    <SayContext.Provider value={say}>
     <div className={styles.shell} ref={shellRef}>
       <div className={styles.main}>
         <div className={styles.head}>
@@ -1873,6 +1904,8 @@ function Session({
             setRulesOpen(true);
           }}
         />
+        {sheet && <CodeSheet key={sheet.name} name={sheet.name} args={sheet.args} sessionId={session.id} onClose={() => setSheet(null)} onFix={fix} />}
+        <CheckDialog sessionId={session.id} open={checkOpen} onClose={() => setCheckOpen(false)} onSaved={(c) => setInfo(c ? `Primnox runs ${c} after it changes files here.` : 'No check runs after changes now.')} />
         {asideFor && <AsideDialog sessionId={session.id} first={asideFor} onClose={() => setAsideFor(null)} />}
         {contextOpen && <ContextDialog sessionId={session.id} onClose={() => setContextOpen(false)} onCompact={() => command('compact')} />}
         <ReviewDialog
@@ -1937,6 +1970,7 @@ function Session({
               <TurnBlock
                 key={t.id}
                 turn={t}
+                focused={focused}
                 coverId={i === 0 ? session.id : undefined}
                 onAnswer={code.answer}
                 onRetry={() => code.retry(t.id).catch(() => undefined)}
@@ -1955,13 +1989,13 @@ function Session({
                 }
               />
             ))}
+            <BatchBoard sessionId={session.id} tick={turns.filter((t) => isFinal(t.status)).length} onOpenSession={onOpenSession} onGrow={keepAtEnd} />
             {last && isCompactTurn(last) && last.status === 'completed' && !running && (
-              <div className={mergeClasses(styles.card, 'pnx-reply-in')} role="group" aria-label="Summary ready">
-                <div className={styles.cardHead}>
-                  <PnxCollapse16 />
-                  <Body1Strong>Continue in a fresh session?</Body1Strong>
+              <div className="pnx-approve pnx-reply-in" data-kind="ready" role="group" aria-label="Summary ready">
+                <div className="pnx-approve-head">
+                  <b>Continue in a fresh session?</b>
                 </div>
-                <Caption1 className={styles.emptyLead}>
+                <Caption1>
                   A new session in this folder starts from the summary above, with a clean context. This one stays as it is.
                 </Caption1>
                 <div className={styles.cardActions}>
@@ -1980,12 +2014,11 @@ function Session({
               </div>
             )}
             {planReady && !running && (
-              <div className={mergeClasses(styles.card, 'pnx-reply-in')} role="group" aria-label="Plan ready">
-                <div className={styles.cardHead}>
-                  <PnxTaskList16 />
-                  <Body1Strong>Build this plan?</Body1Strong>
+              <div className="pnx-approve pnx-reply-in" data-kind="ready" role="group" aria-label="Plan ready">
+                <div className="pnx-approve-head">
+                  <b>Build this plan?</b>
                 </div>
-                <Caption1 className={styles.emptyLead}>Plan mode is on, so nothing has changed yet. Pick how edits should go, or keep refining the plan.</Caption1>
+                <Caption1>Plan mode is on, so nothing has changed yet. Pick how edits should go, or keep refining the plan.</Caption1>
                 <div className={styles.cardActions}>
                   <Button appearance="primary" onClick={() => void build('edits')}>
                     Build it, edit automatically
@@ -2117,6 +2150,7 @@ function Session({
       {tasksOpen && <TasksPane turns={turns} overlay={paneOverlay} onClose={() => setTasksOpen(false)} />}
       {browserOpen && <BrowserPane key={browserStart} start={browserStart} overlay={paneOverlay} suggestions={urls} onClose={() => setBrowserOpen(false)} />}
     </div>
+    </SayContext.Provider>
     </FolderContext.Provider>
   );
 }
@@ -2223,8 +2257,14 @@ function YouText({ text, compact }: { text: string; compact: boolean }) {
   );
 }
 
+const FOCUS_KEY = 'primnox.code.focus';
+
+/** A worktree's project: a race, a batch or a session of its own is listed with the project it works on. */
+export const projectOf = (folder: string) => folder.replace(/[\\/]\.primnox[\\/]worktrees[\\/][^\\/]+[\\/]?$/i, '');
+
 function TurnBlock({
   turn,
+  focused,
   coverId,
   onAnswer,
   onRetry,
@@ -2239,6 +2279,8 @@ function TurnBlock({
   checkOffer,
 }: {
   turn: CodeTurn;
+  /** /focus: the request and its answer, without the steps between. */
+  focused?: boolean;
   /** The session's first request, whose words are its head (desk/Cover.tsx). */
   coverId?: string;
   onAnswer: (jobId: string, choice: string, text?: string) => Promise<unknown>;
@@ -2269,7 +2311,12 @@ function TurnBlock({
      column of "Tasks". Only the newest stays, and none while the live list
      under the working line shows it. */
   const lastPlan = turn.items.reduce((at, it, i) => (it.k === 'tool' && it.name === 'code_plan' ? i : at), -1);
-  const shown = turn.items.filter((it, i) => !(it.k === 'tool' && it.name === 'code_plan') || (i === lastPlan && !live));
+  const every = turn.items.filter((it, i) => !(it.k === 'tool' && it.name === 'code_plan') || (i === lastPlan && !live));
+  const answer = every.reduce((at, it, i) => (it.k === 'text' ? i : at), -1);
+  // What still needs an answer is never put away with the steps.
+  const shown = focused
+    ? every.filter((it, i) => (i === answer && !live) || (it.k === 'permission' && !it.resolved) || (it.k === 'question' && !it.answered))
+    : every;
   /* A turn you just sent, or one still running, has its steps rise in as
      they arrive (styles/motion.css); an opened session's history is still. */
   const fresh = live || (turn.startedAt > 0 && Date.now() - turn.startedAt < FRESH_MS);
@@ -2575,6 +2622,8 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
         target: String(a.description ?? '').trim().replace(/\.$/, '') || a.command || '',
         icon: <PnxTerminal20 style={{ width: 16, height: 16 }} />,
       };
+    case 'code_batch':
+      return { verb: 'Split into parts', target: String(a.goal ?? ''), icon: <PnxPeople16 /> };
     case 'code_agent': {
       const tasks: string[] = Array.isArray(a.tasks) ? a.tasks.map(String) : a.tasks ? [String(a.tasks)] : [];
       return {
@@ -2803,7 +2852,9 @@ export function PermissionCard({
         : 'Run this command?'
       : item.action === 'code_edit' || item.action === 'code_write'
         ? `${item.detail || 'Change a file'}?`
-        : `Allow ${item.action.replace(/_/g, ' ')}?`;
+        : item.action === 'code_batch'
+          ? `${item.detail.replace(/ at once for: [\s\S]*$/, '') || 'Start these sessions'}?`
+          : `Allow ${item.action.replace(/_/g, ' ')}?`;
   const isDiff = !!item.code && /^(---|\+\+\+|@@)/m.test(item.code);
   const folder = useContext(FolderContext);
   const risk = item.action === 'code_run' && item.code ? riskOf(item.code) : null;
@@ -2836,18 +2887,18 @@ export function PermissionCard({
   const turnOption = item.options.find((o) => o.id === 'allow_turn');
   const alwaysOption = item.options.find((o) => o.id === 'allow_always');
   return (
-    <div className={mergeClasses(styles.card, risk?.level === 'danger' && styles.cardDanger)} role="group" aria-label="Approval needed">
-      <div className={styles.cardHead}>
-        <PnxShieldKey20 />
-        <Body1Strong>{title}</Body1Strong>
-        {item.action === 'code_run' && folder && <Caption1 className={styles.emptyTip}>in {baseName(folder)}</Caption1>}
+    <div className="pnx-approve" data-danger={risk?.level === 'danger' || undefined} role="group" aria-label="Approval needed">
+      <div className="pnx-approve-head">
+        <b>{title}</b>
+        {item.action === 'code_run' && folder && <span>in {baseName(folder)}</span>}
+        {item.action === 'code_batch' && <span>{item.detail.replace(/^.*? at once for: /, '')}</span>}
       </div>
       {risk && (
-        <Caption1 className={mergeClasses(styles.riskLine, risk.level === 'danger' ? styles.bad : styles.warnText)}>
+        <Caption1 className={styles.riskLine}>
           <PnxWarning16 aria-hidden /> {risk.text}
         </Caption1>
       )}
-      {item.action !== 'code_edit' && item.action !== 'code_write' && item.action !== 'code_run' && item.detail && (
+      {!['code_edit', 'code_write', 'code_run', 'code_batch'].includes(item.action) && item.detail && (
         <Caption1>{item.detail}</Caption1>
       )}
       {item.code && (isDiff ? <DiffView text={item.code} /> : <Output lines={item.code.split('\n')} copyLabel={item.action === 'code_run' ? 'Copy command' : undefined} />)}

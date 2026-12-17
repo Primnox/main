@@ -42,7 +42,7 @@ def breakdown(conversation_id: str, folder: Path) -> dict:
     from . import sessions, tools as code_tools
     cost = context.estimate_tokens
     prompt = runtime.system_prompt(conversation_id=conversation_id, user_text="")
-    project = code_tools.prompt_block(folder, sessions.mode_for(conversation_id))
+    project = code_tools.prompt_block(folder, sessions.mode_for(conversation_id), conversation_id)
     found = code_tools.project_instructions(folder)
     own = cost(found[1]) if found else 0
     bundle = context.build(conversation_id, "", extra_system=prompt)

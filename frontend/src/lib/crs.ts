@@ -760,7 +760,22 @@ export type CodeProject = { folder: string; updated_at: number; sessions: number
 const postJson = (url: string, body: unknown = {}) =>
   fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(json);
 
-export type CodeHookRow = { event: string; matcher: string; command: string; timeout?: number; source: string };
+const putJson = <T>(url: string, body: unknown): Promise<T> =>
+  fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(json);
+
+export type CodeHookRow = { event: string; matcher: string; command: string; timeout?: number; source: string; type?: 'command' | 'http' | 'prompt'; if?: string; async?: boolean };
+export type CodeDirs = { folders: { folder: string; exists: boolean }[] };
+export type CodeStyles = { current: string; styles: { name: string; description: string; source: string }[] };
+export type CodeAllow = { suggestions: { rule: string; label: string; times: number; safe: boolean }[]; own: string[] };
+export type CodeDoctor = { rows: { state: 'ok' | 'warn' | 'bad'; title: string; detail: string; command: string | null }[]; bad: number; warn: number };
+export type CodeInsights = {
+  days: number; requests: number; sessions: number; stopped: number; files_changed: number; questions: number; declined: number; tokens: number;
+  projects: { folder: string; sessions: number; requests: number }[]; models: { name: string; requests: number }[]; by_day: { day: string; requests: number }[];
+  tools: { name: string; calls: number; failed: number }[]; wrong: { what: string; times: number }[]; ideas: { text: string; command: string }[];
+};
+export type CodeImport = { apps: string[]; items: { id: string; app: string; kind: string; name: string; about: string; runs: boolean; here: boolean }[] };
+export type CodeBatchPart = { conversation_id: string; title: string; state: 'open' | 'merged' | 'removed'; status: string; files: number; insertions: number; deletions: number };
+export type CodeBatch = { id: string; goal: string; created_at: number; units: CodeBatchPart[] };
 export type CodeGoal = { condition: string; state: 'working' | 'paused' | 'met'; rounds: number; missing: string; set_at: number };
 export type CodeContext = { parts: { name: string; tokens: number }[]; used: number; budget: number; free: number; dropped_turns: number; summarized_turns: number };
 export type CodeHooks = {
@@ -1577,6 +1592,21 @@ export const api = {
     postJson(`${API}/code/sessions/${id}/worktree/merge`),
   removeCodeWorktree: (id: string, deleteBranch: boolean, force = false): Promise<{ ok: boolean; removed: string }> =>
     fetch(`${API}/code/sessions/${id}/worktree?delete_branch=${deleteBranch}&force=${force}`, { method: 'DELETE' }).then(json),
+  codeDirs: (id: string): Promise<CodeDirs> => fetch(`${API}/code/sessions/${id}/dirs`).then(json),
+  addCodeDir: (id: string, folder: string): Promise<CodeDirs> => postJson(`${API}/code/sessions/${id}/dirs`, { folder }),
+  removeCodeDir: (id: string, folder: string): Promise<CodeDirs> =>
+    fetch(`${API}/code/sessions/${id}/dirs?folder=${encodeURIComponent(folder)}`, { method: 'DELETE' }).then(json),
+  codeStyles: (id: string): Promise<CodeStyles> => fetch(`${API}/code/sessions/${id}/style`).then(json),
+  setCodeStyle: (id: string, style: string): Promise<CodeStyles> => putJson<CodeStyles>(`${API}/code/sessions/${id}/style`, { style }),
+  codeAllow: (id: string): Promise<CodeAllow> => fetch(`${API}/code/sessions/${id}/allow`).then(json),
+  setCodeAllow: (id: string, rules: string[]): Promise<CodeAllow> => putJson<CodeAllow>(`${API}/code/sessions/${id}/allow`, { rules }),
+  codeDoctor: (id: string): Promise<CodeDoctor> => fetch(`${API}/code/sessions/${id}/doctor`).then(json),
+  codeInsights: (days: number): Promise<CodeInsights> => fetch(`${API}/code/insights?days=${days}`).then(json),
+  codeImportScan: (): Promise<CodeImport> => fetch(`${API}/code/import`).then(json),
+  codeImport: (ids: string[]): Promise<{ done: { name: string }[]; skipped: { name: string; why: string }[] }> => postJson(`${API}/code/import`, { ids }),
+  codeBatches: (id: string): Promise<{ batches: CodeBatch[] }> => fetch(`${API}/code/sessions/${id}/batches`).then(json),
+  mergeCodeBatch: (batch: string, part?: string): Promise<CodeBatch & { problems?: { title: string; why: string }[] }> => postJson(`${API}/code/batches/${batch}/merge`, { conversation_id: part }),
+  discardCodeBatch: (batch: string, part?: string): Promise<{ batch: CodeBatch | null }> => postJson(`${API}/code/batches/${batch}/discard`, { conversation_id: part }),
   codeGoal: (id: string): Promise<{ goal: CodeGoal | null }> => fetch(`${API}/code/sessions/${id}/goal`).then(json),
   setCodeGoal: (id: string, body: { condition?: string; resume?: boolean }): Promise<{ goal: CodeGoal; text: string }> =>
     fetch(`${API}/code/sessions/${id}/goal`, {

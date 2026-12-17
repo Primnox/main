@@ -2,7 +2,7 @@
 title: Hooks
 lead: Run your own program at set moments, so a rule is kept every time and not only when the model remembers it.
 ---
-A hook is a command you write. Primnox runs it when something happens, hands it the details, and does what it says.
+A hook is a command, a web address or a question you write. Primnox runs it when something happens, hands it the details, and does what it says.
 
 ```json title=".primnox/settings.json"
 {
@@ -35,6 +35,7 @@ A hook runs on your computer as you. One that comes with a project does nothing 
 | `SubagentStart` | Before a helper begins | Add to its task, or stop it |
 | `SubagentStop` | A helper is done | Told only |
 | `Notification` | Primnox is waiting for your answer | Told only |
+| `DirectoryAdded` | Another folder was added with `/add-dir` | Told only |
 | `Stop` | Before Primnox finishes | Send it back to work, twice at most |
 | `StopFailure` | A reply failed | Told only |
 | `SessionEnd` | A session is archived or deleted | Told only |
@@ -82,7 +83,31 @@ Or print JSON for more say:
 
 A hook has 30 seconds, or what you set as `timeout`, up to 300. If it runs over, it is stopped and Primnox goes on.
 
+## Other kinds
+
+| `type` | What happens | Needs |
+|---|---|---|
+| `command` | Runs on your computer | `command` |
+| `http` | The event is sent to an address, and its JSON answer means what a command's would | `url` |
+| `prompt` | The session's model says yes or no | `prompt` |
+
+An `http` hook can send `headers`. A `$NAME` in one is filled from your environment only if you list it in `allowedEnvVars`.
+
+Any hook can also have:
+
+- **`if`**: a permission rule, such as `Bash(git push:*)`, so it runs only for that.
+- **`async`**: for a command, carry on without waiting. With `asyncRewake`, exit code `2` later sends the session back to work.
+- **`"onFailure": "block"`**: stop when the hook itself couldn't run. Without it, Primnox carries on and tells you.
+
+`/doctor` names any hook that can never run, and why.
+
 ## Examples
+
+**Ask a question before a push**
+
+```json
+{ "hooks": { "PreToolUse": [{ "matcher": "Bash", "hooks": [{ "type": "prompt", "if": "Bash(git push:*)", "prompt": "Allow only a push to a branch that isn't main." }] }] } }
+```
 
 **Don't finish while the types are broken**
 

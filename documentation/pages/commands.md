@@ -1,6 +1,6 @@
 ---
 title: Commands
-lead: The 42 commands in a Code session, and the ones in a chat.
+lead: The 51 commands in a Code session, and the ones in a chat.
 ---
 <!-- Written by documentation/build.mjs from the code. Change the code, not this page. -->
 
@@ -13,6 +13,10 @@ Type `/` in the box to see them and keep typing to narrow the list. Words after 
 | `/plan` | Switch to plan mode: look first, propose a plan |
 | `/auto` | Edits apply without asking |
 | `/ask` | Ask before every edit |
+| `/import` | Bring your setup from Claude Code, Codex, Gemini CLI or Cursor |
+| `/fewer-permission-prompts` | Stop being asked about commands you always allow |
+| `/output-style` | Change how Primnox answers: shorter, explaining, teaching |
+| `/check` | A command Primnox runs after it changes files |
 | `/model` | Choose the model |
 | `/effort` | Choose how hard the model thinks |
 | `/permissions` | Commands that run without asking |
@@ -26,6 +30,7 @@ Type `/` in the box to see them and keep typing to narrow the list. Words after 
 
 | Command | What it does |
 |---|---|
+| `/batch` | Split one big change into parts done at the same time: /batch move every form to the new input |
 | `/goal` | Keep working until something is true: /goal all tests pass |
 | `/loop` | Run a prompt again by itself: /loop 15m run the tests |
 | `/race` | Give the same request to 2–4 models and keep the best |
@@ -49,6 +54,9 @@ Type `/` in the box to see them and keep typing to narrow the list. Words after 
 
 | Command | What it does |
 |---|---|
+| `/doctor` | Check that everything Code needs is working |
+| `/insights` | How you used Code lately, and what would help |
+| `/focus` | Show only requests and answers, or everything again |
 | `/btw` | Ask on the side; nothing is added to the session |
 | `/recap` | Where this session is, in a sentence or two |
 | `/context` | What fills the model’s window |
@@ -64,6 +72,7 @@ Type `/` in the box to see them and keep typing to narrow the list. Words after 
 
 | Command | What it does |
 |---|---|
+| `/add-dir` | Let this session work in another folder too: /add-dir ../library |
 | `/rewind` | Put files or the conversation back to before a request |
 | `/rename` | Name this session: /rename login fix |
 | `/copy` | Copy the last reply |

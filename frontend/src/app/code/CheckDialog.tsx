@@ -7,12 +7,12 @@ import {
   DialogBody,
   DialogContent,
   DialogSurface,
-  DialogTitle,
   Field,
   Input,
   makeStyles,
   tokens,
 } from "@fluentui/react-components";
+import { DeskTitle } from "../desk/DeskTitle";
 import { Dialog } from "../Dialog";
 import { api } from "../../lib/crs";
 import { codeError } from "./errors";
@@ -92,9 +92,9 @@ export function CheckDialog({
 
   return (
     <Dialog open={open} onOpenChange={(_, d) => !d.open && onClose()}>
-      <DialogSurface>
+      <DialogSurface className="pnx-window">
         <DialogBody>
-          <DialogTitle>Check after changes</DialogTitle>
+          <DeskTitle small hue={0} drawn={4}>Check after changes</DeskTitle>
           <DialogContent>
             <Body1 className={s.lead}>
               When Primnox has changed files and is about to finish, it runs

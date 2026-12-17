@@ -401,7 +401,7 @@ def system_prompt(*, incognito: bool = False,
         started = code_hooks.session_start(folder, conversation_id)
     except Exception:  # pragma: no cover - a broken hook must not stop the turn
         pass
-    return (prompt + code_tools.prompt_block(folder, code_sessions.mode_for(conversation_id))
+    return (prompt + code_tools.prompt_block(folder, code_sessions.mode_for(conversation_id), conversation_id)
             + mcp_note
             + (f"\n\nFrom this project's start-up hooks:\n{started}" if started else ""))
 

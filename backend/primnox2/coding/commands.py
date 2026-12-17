@@ -5,6 +5,8 @@
       /frontend:component.
   .claude/skills/<name>/SKILL.md, .primnox/skills/<name>/SKILL.md
       /<name>, unless its front matter says user-invocable: false.
+  <app data>/commands/, <app data>/code-skills/
+      the person's own, in every project. A project's of the same name wins.
 
 Front matter gives the description and argument-hint; the body is the
 prompt, with $ARGUMENTS (and $ARGUMENTS[N] / $N) filled in by the app when the
@@ -62,6 +64,14 @@ def _entry(name: str, path: Path, root: Path, source: str) -> dict | None:
     }
 
 
+def _own_dir() -> Path | None:
+    try:
+        from .. import paths
+        return paths.root()
+    except RuntimeError:
+        return None
+
+
 def project_commands(folder: Path) -> list[dict]:
     """Every command the project defines, first definition of a name wins."""
     root = folder.resolve()
@@ -83,6 +93,16 @@ def project_commands(folder: Path) -> list[dict]:
             name = path.parent.name
             if name not in out and (e := _entry(name, path, root, "skill")):
                 out[name] = e
+    mine = _own_dir()
+    if mine is not None:
+        for path in sorted((mine / "commands").rglob("*.md")):
+            name = ":".join(path.relative_to(mine / "commands").with_suffix("").parts)
+            if name not in out and (e := _entry(name, path, mine, "command")):
+                out[name] = {**e, "source": f"yours/{e['source']}"}
+        for path in sorted((mine / "code-skills").glob("*/SKILL.md")):
+            name = path.parent.name
+            if name not in out and (e := _entry(name, path, mine, "skill")):
+                out[name] = {**e, "source": f"yours/{e['source']}"}
     # Plugins that are on (plugins.py): namespaced as /<plugin>:<name>.
     try:
         from . import plugins

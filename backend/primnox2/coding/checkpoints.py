@@ -57,10 +57,13 @@ def _plan(folder: Path, rows) -> list[dict]:
     root = Path(os.path.realpath(folder))
     out = []
     for rel, before in first.items():
+        # A file in a folder added to the session is recorded by its full, real
+        # path. It is put back only while that path still leads to itself: a
+        # link put there since must not send the write somewhere else.
+        recorded = Path(rel)
         target = Path(os.path.realpath(root / rel))
-        try:
-            target.relative_to(root)
-        except ValueError:
+        kept = target == recorded if recorded.is_absolute() else root in target.parents
+        if not kept:
             continue
         current = target.read_bytes() if target.is_file() else None
         out.append({"path": rel, "target": target, "before": before,

@@ -196,8 +196,9 @@ def _tool_doc(tools: tuple[str, ...] = TOOLS) -> str:
     return "\n".join(lines)
 
 
-def _system(folder: str, task_no: int, total: int, agent: "Agent | None" = None) -> str:
+def _system(folder: str, task_no: int, total: int, agent: "Agent | None" = None, extra: str = "") -> str:
     others = f" You are helper {task_no} of {total}; the others have their own questions." if total > 1 else ""
+    folder += extra                             # folders added to the session, named under its own
     if agent is not None:
         steps = MAX_STEPS_ACTING if agent.acts else MAX_STEPS
         can = ("You can look, and also use the other tools listed below; the user may be asked to "
@@ -312,7 +313,10 @@ def _work(task: str, folder: str, ctx: ToolContext, no: int, total: int, agent: 
     tag = f"[{no}{' ' + agent.name if agent else ''}] " if total > 1 else (f"[{agent.name}] " if agent else "")
     allowed = agent.tools if agent else TOOLS
     limit = MAX_STEPS_ACTING if agent and agent.acts else MAX_STEPS
-    messages = [{"role": "system", "content": _system(folder, no, total, agent)},
+    from . import dirs
+    added = dirs.roots(ctx.conversation_id)
+    extra = ("\nand, named by their full path, these folders:\n" + "\n".join(f"  {d}" for d in added)) if added else ""
+    messages = [{"role": "system", "content": _system(folder, no, total, agent, extra)},
                 {"role": "user", "content": task}]
     # Which model looks: the agent's own, else the one the person chose for
     # helpers (a small local model to read, say, while a stronger one edits).

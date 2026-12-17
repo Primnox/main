@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 263 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 277 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. A request that changes something must come from an origin Primnox knows, or with none at all; a web page you happen to have open is refused.
@@ -98,6 +98,11 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 
 | Route | What it does |
 |---|---|
+| `POST` `/code/batches/{batch_id}/discard` | {conversation_id}: throw one part away. |
+| `POST` `/code/batches/{batch_id}/merge` | {conversation_id}: keep one finished part. |
+| `GET` `/code/import` | What other coding apps on this PC have that Primnox can use. |
+| `POST` `/code/import` | {ids}: copy these. |
+| `GET` `/code/insights` | How Code was used lately, counted on this machine. |
 | `POST` `/code/pick-folder` | Blocks until the person chooses or cancels; null when they cancel. |
 | `GET` `/code/plugins` | Code plugins. |
 | `POST` `/code/plugins` | {source: a git URL (…#branch) or a folder, subdir?}. |
@@ -115,14 +120,21 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/code/sessions/search` | Sessions whose requests or replies mention every word of q. |
 | `PATCH` `/code/sessions/{conversation_id}` | The session's own settings: its mode (ask / edits / plan) and effort (auto / low / medium / high). |
 | `GET` `/code/sessions/{conversation_id}/agents` | The named agents this project's sessions can hand a task to. |
+| `GET` `/code/sessions/{conversation_id}/allow` | Commands approved by hand again and again here, and the ones already always allowed. |
+| `PUT` `/code/sessions/{conversation_id}/allow` | {rules}: the whole list the person always allows in this project. |
 | `POST` `/code/sessions/{conversation_id}/aside` | /btw and /recap: an answer about the session that is not kept in it (aside.py). |
 | `GET` `/code/sessions/{conversation_id}/background` | Commands Code left running in this session (background.py), newest first. |
 | `DELETE` `/code/sessions/{conversation_id}/background/{job_id}` | Stop one; with forget, also take it off the list. |
+| `GET` `/code/sessions/{conversation_id}/batches` | The batches this session started, with how each part is doing. |
 | `GET` `/code/sessions/{conversation_id}/check` | The command that checks this project after changes, and ones it already has. |
 | `PUT` `/code/sessions/{conversation_id}/check` | Set it (for the folder, so every session there uses it); empty turns it off. |
 | `GET` `/code/sessions/{conversation_id}/checkpoints` | Which requests changed files that can be rewound. |
 | `GET` `/code/sessions/{conversation_id}/commands` | The project's own slash commands (.claude/commands, skills; see coding/commands.py). |
 | `GET` `/code/sessions/{conversation_id}/context` | What fills the model's window in the next request, part by part. |
+| `DELETE` `/code/sessions/{conversation_id}/dirs` | Remove session dir. |
+| `GET` `/code/sessions/{conversation_id}/dirs` | The other folders this session may read and change. |
+| `POST` `/code/sessions/{conversation_id}/dirs` | {folder}: let this session work there too. |
+| `GET` `/code/sessions/{conversation_id}/doctor` | What is wrong with this session's setup, and what to do about it. |
 | `GET` `/code/sessions/{conversation_id}/events` | The session's stored events, for drawing it again on reopen. |
 | `GET` `/code/sessions/{conversation_id}/file` | One file's text, for the preview (read-only). |
 | `GET` `/code/sessions/{conversation_id}/files` | Files in the folder matching `q`, for quick open and @-mentions. |
@@ -161,6 +173,8 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/code/sessions/{conversation_id}/rules` | Commands this session runs without asking. |
 | `GET` `/code/sessions/{conversation_id}/schedules` | Session schedules. |
 | `POST` `/code/sessions/{conversation_id}/schedules` | {prompt, every: "10m"} or {prompt, watch: "src/**"}, with optional until (words that end it) and times. |
+| `GET` `/code/sessions/{conversation_id}/style` | How Primnox answers here, and the styles there are. |
+| `PUT` `/code/sessions/{conversation_id}/style` | Set session style. |
 | `POST` `/code/sessions/{conversation_id}/terminal` | Run a command the person typed in the session's folder. |
 | `GET` `/code/sessions/{conversation_id}/terminals` | The session's terminal tabs that exist now (running or exited). |
 | `DELETE` `/code/sessions/{conversation_id}/terminals/{tab}` | Stop one terminal tab and whatever runs in it. |

@@ -31,7 +31,7 @@ from typing import Callable
 
 from ..kernel.events import bus
 from ..tools.registry import HIGH, LOW, MEDIUM, ToolContext, ToolSpec, register
-from . import background, checks, checkpoints, sessions
+from . import background, checks, checkpoints, dirs, sessions
 
 # The folder of the code session whose prompt is being built. Set by
 # tools/runtime.py::system_prompt for the length of that call; the code tools
@@ -86,7 +86,7 @@ def _root(ctx: ToolContext) -> Path:
 
 # Plan mode is read only: these are neither advertised (tools/runtime.py) nor
 # allowed to run, so a model that calls one from memory is refused, not obeyed.
-PLAN_HIDDEN = frozenset({"code_edit", "code_write"})
+PLAN_HIDDEN = frozenset({"code_edit", "code_write", "code_batch"})
 
 
 def _not_planning(ctx: ToolContext) -> None:
@@ -95,16 +95,20 @@ def _not_planning(ctx: ToolContext) -> None:
                       "Finish looking around, then write the plan for the user to approve.")
 
 
-def _inside(root: Path, rel: str | None) -> Path:
+def _inside(root: Path, rel: str | None, ctx: "ToolContext | None" = None) -> Path:
+    """The real place `rel` names: in the project, or in a folder the person
+    added to this session (dirs.py), which is named by its full path."""
     raw = (rel or ".").strip().strip('"') or "."
     p = Path(raw)
     real = Path(os.path.realpath(p if p.is_absolute() else root / p))
-    try:
-        real.relative_to(root)
-    except ValueError:
-        raise Refused(f"{raw} is outside the project folder ({root}). Use a path inside it, "
-                      "relative to the folder.")
-    return real
+    if real == root or root in real.parents:
+        return real
+    added = dirs.roots(ctx.conversation_id) if ctx is not None else []
+    if any(real == d or d in real.parents for d in added):
+        return real
+    also = f", or a full path inside {', '.join(map(str, added))}" if added else ""
+    raise Refused(f"{raw} is outside the project folder ({root}). Use a path inside it, "
+                  f"relative to the folder{also}.")
 
 
 def _rel(root: Path, path: Path) -> str:
@@ -167,7 +171,7 @@ def _guard(fn):
 @_guard
 def _list(args: dict, ctx: ToolContext) -> dict:
     root = _root(ctx)
-    start = _inside(root, args.get("path"))
+    start = _inside(root, args.get("path"), ctx)
     pattern = (args.get("pattern") or "").strip()
     if not start.exists():
         raise Refused(f"{_rel(root, start)} does not exist.")
@@ -203,7 +207,7 @@ def _list(args: dict, ctx: ToolContext) -> dict:
 @_guard
 def _read(args: dict, ctx: ToolContext) -> dict:
     root = _root(ctx)
-    path = _inside(root, args.get("path"))
+    path = _inside(root, args.get("path"), ctx)
     rel = _rel(root, path)
     if not path.is_file():
         raise Refused(f"{rel} is not a file." if path.exists() else f"{rel} does not exist.")
@@ -224,7 +228,7 @@ def _read(args: dict, ctx: ToolContext) -> dict:
 @_guard
 def _search(args: dict, ctx: ToolContext) -> dict:
     root = _root(ctx)
-    start = _inside(root, args.get("path"))
+    start = _inside(root, args.get("path"), ctx)
     try:
         rx = re.compile(args.get("pattern") or "", re.IGNORECASE if args.get("ignore_case") else 0)
     except re.error as exc:
@@ -262,7 +266,7 @@ def _plan_edit(args: dict, ctx: ToolContext) -> tuple[Path, str, str, str, bool]
     the approval preview and the edit itself, so what is approved is what runs."""
     _not_planning(ctx)
     root = _root(ctx)
-    path = _inside(root, args.get("path"))
+    path = _inside(root, args.get("path"), ctx)
     rel = _rel(root, path)
     if not path.is_file():
         raise Refused(f"{rel} does not exist. To make a new file use code_write.")
@@ -308,7 +312,7 @@ def _edit(args: dict, ctx: ToolContext) -> dict:
 def _plan_write(args: dict, ctx: ToolContext) -> tuple[Path, str, str | None, str, bool]:
     _not_planning(ctx)
     root = _root(ctx)
-    path = _inside(root, args.get("path"))
+    path = _inside(root, args.get("path"), ctx)
     rel = _rel(root, path)
     if path.is_dir():
         raise Refused(f"{rel} is a folder.")
@@ -656,9 +660,13 @@ def _map(args: dict, ctx: ToolContext) -> dict:
     """The project's files with their top-level names (repomap.py)."""
     from . import repomap
     root = _root(ctx)
-    sub = str(args.get("path") or "").strip().strip("/\\")
+    sub = str(args.get("path") or "").strip().rstrip("/\\")
+    if not Path(sub).is_absolute():
+        sub = sub.lstrip("/\\")
     if sub:
-        _inside(root, sub)
+        at = _inside(root, sub, ctx)
+        if root not in at.parents and at != root:
+            root, sub = at, ""                  # a folder added to the session, mapped from itself
     text, n, cut = repomap.build(root, sub, str(args.get("pattern") or "") or None)
     if not n:
         return _result("success", "no source files there", "No source files found.")
@@ -707,6 +715,58 @@ _spec(name="code_schedule",
       handler=_schedule, danger=MEDIUM,
       prompt=lambda a: (f"Repeat “{str(a.get('prompt') or '')[:120]}” "
                         + (f"every {a.get('every')}" if a.get("every") else f"when {a.get('watch')} changes")))
+
+
+@_guard
+def _batch(args: dict, ctx: ToolContext) -> dict:
+    """Split one large change into parts done at the same time (batch.py)."""
+    from . import batch
+    _root(ctx)
+    _not_planning(ctx)
+    try:
+        made = batch.start(ctx.conversation_id, str(args.get("goal") or ""), args.get("parts"))
+    except batch.BatchError as exc:
+        raise Refused(str(exc))
+    n = len(made["units"])
+    return _result("success", f"{n} parts started", f"{n} sessions are working, each on its own branch. The user sees how "
+                   "they do on the batch card and merges each one. Nothing more to do here: say in one or two sentences "
+                   "what was started, then stop.", batch=made["id"])
+
+
+def _batch_precheck(args: dict, ctx: ToolContext) -> str | None:
+    from . import batch
+    try:
+        batch.check_repo(_root(ctx))
+        batch.parts_of(args.get("parts"))
+    except (Refused, batch.BatchError) as exc:
+        return str(exc)
+    return None
+
+
+def _batch_preview(args: dict, ctx: ToolContext) -> str:
+    from . import batch
+    try:
+        parts = batch.parts_of(args.get("parts"))
+        unsaved = batch.check_repo(_root(ctx))
+    except (Refused, batch.BatchError) as exc:
+        return str(exc)
+    note = (f"\n\n{unsaved} file{'s have' if unsaved != 1 else ' has'} changes that aren't committed. "
+            "The parts won't see them." if unsaved else "")
+    return "\n\n".join(f"{i}. {p['title']}\n   {p['task'][:400]}" for i, p in enumerate(parts, 1)) + note
+
+
+_spec(name="code_batch",
+      description="Split one large change into 2 to 20 parts that different sessions do at the same time, each in its own "
+                  "copy of the project. Only for a change the user asked to do this way, or one far too wide for this "
+                  "session (the same edit in dozens of places). Look around first. Each part must be whole on its own, "
+                  "touch files no other part touches, and work if merged alone, in any order. The user sees every part "
+                  "and decides before anything starts.",
+      parameters={"goal": {"type": "string", "required": True, "description": "The whole change, in one line"},
+                  "parts": {"type": "array", "required": True,
+                            "description": "Each {\"title\": a few words, \"task\": everything that session needs to know: "
+                                           "which files, what to do, how to check it}"}},
+      handler=_batch, danger=MEDIUM, always_ask=True, precheck=_batch_precheck, preview=_batch_preview,
+      prompt=lambda a: f"Start {len(a.get('parts') or [])} sessions at once for: {str(a.get('goal') or '')[:200]}")
 
 
 # ── The built-in browser ─────────────────────────────────────────────────────
@@ -1008,8 +1068,13 @@ def _mode_block(mode: "str | None") -> str:
     return ""
 
 
-def prompt_block(folder: Path, mode: "str | None" = None) -> str:
+def prompt_block(folder: Path, mode: "str | None" = None, conversation_id: "str | None" = None) -> str:
     """What a code session adds to the system prompt (tools/runtime.py)."""
+    from . import styles
+    style = styles.current(folder)
+    # A style someone wrote may make Primnox something other than a programmer,
+    # so the advice on how to program goes unless the style keeps it.
+    coding = style is None or style["coding"]
     found = project_instructions(folder)
     check = checks.get(folder)
     check_line = (f"- The user set this project's check: `{check}`. It runs by itself when you finish "
@@ -1037,7 +1102,7 @@ def prompt_block(folder: Path, mode: "str | None" = None) -> str:
         "approves each command, so run what is needed, not exploratory one-liners.\n"
         "- Paths are relative to the project folder. \"@some/file.ts\" in a message names a file "
         "in the project: read it with code_read before answering about it.\n"
-        "- After changing code, check it: run the tests or the program if there is a way to.\n"
+        + ("- After changing code, check it: run the tests or the program if there is a way to.\n" if coding else "") +
         "- Primnox has its own browser, built in beside this session. To show the user a page "
         "or check that one works (a dev server you started, a local file served over http, "
         "docs), call code_browser: it opens the page there and gives you its status and text. "
@@ -1046,9 +1111,9 @@ def prompt_block(folder: Path, mode: "str | None" = None) -> str:
         "- For work with three or more steps, keep a task list with code_plan and update it "
         "as each step finishes. Mark exactly one step [~] while you work on it; the user sees "
         "it as what you are doing now.\n"
-        "- Before a batch of steps, say in one short sentence what you are about to do and why "
-        "(\"The test fails on an empty list, so I'm checking the parser.\"). One line, not one "
-        "per call; no filler.\n"
+        + ("- Before a batch of steps, say in one short sentence what you are about to do and why "
+           "(\"The test fails on an empty list, so I'm checking the parser.\"). One line, not one "
+           "per call; no filler.\n" if coding else "") +
         "- For a broad look around the project (where something is handled, every caller of "
         "something), send code_agent with up to three questions at once instead of reading "
         "file after file yourself.\n"
@@ -1056,7 +1121,7 @@ def prompt_block(folder: Path, mode: "str | None" = None) -> str:
         "foreground (they never end). Stop them with code_stop when you are done with them.\n"
         "- Give every code_run a description: a few plain words on what it does (\"Run the "
         "parser tests\"), shown to the user while it runs.\n"
-        + check_line + agent_lines +
-        "- When you are done, say briefly what you changed and what you ran, with the result. "
-        "Do not paste whole files back."
-    ) + _mode_block(mode) + extra
+        + dirs.prompt_lines(conversation_id) + check_line + agent_lines
+        + ("- When you are done, say briefly what you changed and what you ran, with the result. "
+           "Do not paste whole files back." if coding else "")
+    ) + _mode_block(mode) + extra + styles.prompt_lines(style)

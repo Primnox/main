@@ -118,12 +118,18 @@ class PathError(ValueError):
     pass
 
 
-def _inside(folder: Path, rel: str) -> Path:
+def _inside(folder: Path, rel: str, also: "list[Path] | tuple" = ()) -> Path:
+    """`also`: folders added to the session (dirs.py). Only looking at a file
+    passes them; git and commits stay with the session's own folder."""
     target = (folder / rel).resolve()
-    root = folder.resolve()
-    if target != root and root not in target.parents:
+    if not any(target == root or root in target.parents for root in (folder.resolve(), *also)):
         raise PathError(f"{rel} is outside this session's folder.")
     return target
+
+
+def _name_of(folder: Path, target: Path) -> str:
+    root = folder.resolve()
+    return target.relative_to(root).as_posix() if target == root or root in target.parents else target.as_posix()
 
 
 def git_diff(folder: Path, rel: str) -> dict:
@@ -294,7 +300,7 @@ def _files_of(root: Path) -> tuple[list[str], bool]:
     return rels, truncated
 
 
-def list_files(folder: Path, query: str = "", limit: int = 50) -> dict:
+def list_files(folder: Path, query: str = "", limit: int = 50, also: "list[Path] | tuple" = ()) -> dict:
     """Files of the folder whose path matches `query` (in order, not
     necessarily together: "cvw" finds CodeView.tsx), best first.
 
@@ -302,6 +308,9 @@ def list_files(folder: Path, query: str = "", limit: int = 50) -> dict:
     mentioned is what Primnox would read."""
     q = query.strip().lower().replace("\\", "/")
     rels, truncated = _files_of(folder.resolve())
+    for extra in also:                          # named by their full path, as the tools name them
+        more, cut = _files_of(extra)
+        rels, truncated = rels + [f"{extra.as_posix()}/{r}" for r in more], truncated or cut
     found: list[tuple[float, str]] = []
     for rel in rels:
         low = rel.lower()
@@ -331,9 +340,9 @@ def _match(q: str, rel: str, name: str) -> float | None:
     return score
 
 
-def read_file(folder: Path, rel: str) -> dict:
-    target = _inside(folder, rel)
-    rel = target.relative_to(folder.resolve()).as_posix()
+def read_file(folder: Path, rel: str, also: "list[Path] | tuple" = ()) -> dict:
+    target = _inside(folder, rel, also)
+    rel = _name_of(folder, target)
     if not target.is_file():
         raise PathError(f"{rel} is not a file.")
     size = target.stat().st_size
@@ -648,10 +657,10 @@ def run_command(folder: Path, command: str) -> dict:
             "timed_out": timed_out}
 
 
-def open_file(folder: Path, rel: str, line: int | None = None) -> None:
+def open_file(folder: Path, rel: str, line: int | None = None, also: "list[Path] | tuple" = ()) -> None:
     """Open one file of the folder in VS Code, at `line` when given; with no
     VS Code, in the file's default app."""
-    target = _inside(folder, rel)
+    target = _inside(folder, rel, also)
     if not target.is_file():
         raise PathError(f"{rel} is not a file.")
     exe = _vscode()

@@ -58,6 +58,8 @@ function toolPhrase(t: ToolItem): string | null {
       return a.path ? `Writing ${a.path}` : 'Writing';
     case 'code_check':
       return 'Checking the project';
+    case 'code_batch':
+      return 'Starting the parts';
     case 'code_agent': {
       const tasks = Array.isArray(a.tasks) ? a.tasks : a.tasks ? [a.tasks] : [];
       return tasks.length > 1 ? `Sending ${tasks.length} helpers to look around` : `Sending a helper: ${clip(String(tasks[0] ?? ''), 50)}`;

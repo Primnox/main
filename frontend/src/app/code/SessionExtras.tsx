@@ -8,7 +8,6 @@ import {
   DialogBody,
   DialogContent,
   DialogSurface,
-  DialogTitle,
   Input,
   Tooltip,
   makeStyles,
@@ -20,6 +19,7 @@ import {
   Option,
   Textarea,
 } from '@fluentui/react-components';
+import { DeskTitle } from '../desk/DeskTitle';
 import { Dialog } from '../Dialog';
 import { GooSpinner, PnxArrowLeft16, PnxArrowRight16, PnxDelete16, PnxDismiss20, PnxGlobe16, PnxOpen16, PnxRefresh16 } from '@primnox/ui';
 import { api } from '../../lib/crs';
@@ -394,9 +394,9 @@ export function RewindDialog({
   };
   return (
     <Dialog open={!!turnId} onOpenChange={(_, d) => !d.open && onClose()}>
-      <DialogSurface style={{ maxWidth: 520 }}>
+      <DialogSurface className="pnx-window" style={{ maxWidth: 520 }}>
         <DialogBody>
-          <DialogTitle>Rewind to before this request</DialogTitle>
+          <DeskTitle small hue={3} drawn={0}>Rewind to before this request</DeskTitle>
           <DialogContent>
             {onRestoreConversation && (
               <RadioGroup value={what} onChange={(_, d) => setWhat(d.value as typeof what)} aria-label="What to rewind">
@@ -510,9 +510,9 @@ export function ReviewDialog({
   };
   return (
     <Dialog open={open} onOpenChange={(_, d) => !d.open && onClose()}>
-      <DialogSurface style={{ maxWidth: 520 }}>
+      <DialogSurface className="pnx-window" style={{ maxWidth: 520 }}>
         <DialogBody>
-          <DialogTitle>Review</DialogTitle>
+          <DeskTitle small hue={1} drawn={1}>Review</DeskTitle>
           <DialogContent>
             <Body1 className={s.muted}>
               Primnox reads the changes and lists what it finds, most serious first. Nothing is changed.
@@ -640,9 +640,9 @@ export function StatusDialog({
   );
   return (
     <Dialog open={open} onOpenChange={(_, d) => !d.open && onClose()}>
-      <DialogSurface style={{ maxWidth: 540 }}>
+      <DialogSurface className="pnx-window" style={{ maxWidth: 540 }}>
         <DialogBody>
-          <DialogTitle>Session status</DialogTitle>
+          <DeskTitle small hue={0} drawn={5}>Session status</DeskTitle>
           <DialogContent>
             <div className={s.statusGrid}>
               {row('Folder', <span className={s.mono} title={folder}>{folder}</span>)}
@@ -751,9 +751,9 @@ export function RulesDialog({ sessionId, open, onClose }: { sessionId: string; o
   }, [open, sessionId]);
   return (
     <Dialog open={open} onOpenChange={(_, d) => !d.open && onClose()}>
-      <DialogSurface style={{ maxWidth: 480 }}>
+      <DialogSurface className="pnx-window" style={{ maxWidth: 480 }}>
         <DialogBody>
-          <DialogTitle>Commands that run without asking</DialogTitle>
+          <DeskTitle small hue={3} drawn={3}>Commands that run without asking</DeskTitle>
           <DialogContent>
             <Body1 className={s.muted}>
               Added with “Always allow” on a command. Each covers that command with other arguments, never one chained to

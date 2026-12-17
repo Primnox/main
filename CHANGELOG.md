@@ -2,6 +2,24 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Cards Primnox designs (2026-12-17)
+
+- **A reply can be a card.** When an answer is something to glance at or act on, the model designs a card for it: the
+  words, a big figure, rows, a checklist or bars, its colour, its drawing and its buttons. A button sends its words as
+  your next message. Cards are data only: no HTML, links or scripts. Copying or reading aloud gives the same in words.
+
+### Code: the rest of Claude Code's commands (2026-12-17)
+
+- **`/batch`** splits one big change into 2 to 20 parts, each done in a session and a copy of the project of its own, with
+  a board that shows them and merges each when you say. The parts are shown to you before anything starts.
+- **`/add-dir`** lets a session work in another folder too. **`/output-style`** changes how Primnox answers in a project.
+- **`/import`** brings instructions, commands, skills, agents, rules, hooks and servers from Claude Code, Codex, Gemini CLI
+  and Cursor. Nothing is replaced, and what runs by itself is yours to tick.
+- **`/doctor`** names what is wrong with the setup and offers the fix. **`/insights`** looks back on how Code was used.
+- **`/fewer-permission-prompts`** stops asking about commands you always approve. **`/focus`** hides the steps.
+- **Hooks** can also call a web address or ask the model, run alongside, and apply only `if` a rule matches.
+- What Code asks you is a tile like the rest of the app, and sessions in a copy of a project are listed with the project.
+
 ### Skills you make by asking (2026-12-17)
 
 - **Library › Skills.** Say what Primnox should be good at and the model writes the skill. Read it, change it, or ask for

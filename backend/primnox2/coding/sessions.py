@@ -315,4 +315,6 @@ def fork(conversation_id: str, up_to_turn_id: str | None = None) -> dict:
         for rule in command_rules(conversation_id):
             c.execute("INSERT OR IGNORE INTO code_command_rules (conversation_id, prefix, created_at) VALUES (?,?,?)",
                       (new_conv, rule, int(time.time() * 1000)))
+    from . import dirs
+    dirs.copy(conversation_id, new_conv)
     return {**row, "title": title, "turn_count": len(turn_rows)}

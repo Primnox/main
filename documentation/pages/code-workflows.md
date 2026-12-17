@@ -52,6 +52,27 @@ In **Changes**, tick the files and press **Commit**. A message is drafted in you
 
 `/btw why did we drop the cache?` answers from the session and adds nothing to it. `/recap` says where the session is in a sentence or two.
 
+## One big change, many sessions
+
+```text
+/batch move every form to the new input
+```
+
+Primnox looks around, splits the change into 2 to 20 parts, and shows you them. If you agree, each part gets a session and a copy of the project of its own. They work at the same time, and a board in your session shows how they do.
+
+Nothing reaches your project until you press **Merge**, for one part or for all. A part that clashes with another is named and kept, so you can open it. This needs a git repository, and your own changes committed before you merge.
+
+## Work across two folders
+
+`/add-dir ../shared-library` lets this session read and change files there too, with the same approvals. The other folder's own hooks and servers are not started.
+
 ## Two things at once
 
 Start a second session on a branch of its own. The two work in separate folders. `/worktree` merges the branch back or removes it.
+
+## Look back, and fix the setup
+
+- `/doctor` checks what Code needs here (model, git, instructions, rules, hooks, servers) and offers a fix for each thing that is wrong.
+- `/insights` shows how you used Code in the last 7, 30 or 90 days, counted on your computer, and what would help.
+- `/fewer-permission-prompts` lists commands you keep approving, so you can stop being asked.
+- `/focus` hides the steps and shows only requests and answers.

@@ -9,7 +9,6 @@ import {
   DialogBody,
   DialogContent,
   DialogSurface,
-  DialogTitle,
   Field,
   MessageBar,
   MessageBarBody,
@@ -17,8 +16,10 @@ import {
   RadioGroup,
   Textarea,
   makeStyles,
+  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { DeskTitle } from '../desk/DeskTitle';
 import { Dialog } from '../Dialog';
 import { GooSpinner } from '@primnox/ui';
 import { api, type CodeRace, type ModelProfileRow } from '../../lib/crs';
@@ -175,9 +176,9 @@ export function RaceDialog({
 
   return (
     <Dialog open={open} onOpenChange={(_, d) => !d.open && close()}>
-      <DialogSurface className={s.surface}>
+      <DialogSurface className={mergeClasses('pnx-window', s.surface)}>
         <DialogBody>
-          <DialogTitle>Race models</DialogTitle>
+          <DeskTitle small hue={4} drawn={3}>Race models</DeskTitle>
           <DialogContent className={s.body}>
             {error && (
               <MessageBar intent="error" layout="multiline">

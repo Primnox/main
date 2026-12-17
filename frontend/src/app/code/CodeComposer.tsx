@@ -112,6 +112,20 @@ export const COMMANDS: SlashCommand[] = [
     prompt:
       'Find how this project is started, start it in the background, and check that the most recent change really works in the running app and not only in tests: open the page in the browser beside this session, or call it. Say what you saw. Stop what you started at the end.',
   },
+  {
+    name: 'batch',
+    hint: 'Split one big change into parts done at the same time: /batch move every form to the new input',
+    prompt:
+      'Do this as a batch. Look around the project first, then split the change into parts that touch different files and work in any order, and offer them with code_batch. Do not make the change here. The change:',
+  },
+  { name: 'doctor', hint: 'Check that everything Code needs is working', action: 'doctor' },
+  { name: 'insights', hint: 'How you used Code lately, and what would help', action: 'insights' },
+  { name: 'import', hint: 'Bring your setup from Claude Code, Codex, Gemini CLI or Cursor', action: 'import' },
+  { name: 'fewer-permission-prompts', hint: 'Stop being asked about commands you always allow', action: 'fewer-permission-prompts' },
+  { name: 'output-style', hint: 'Change how Primnox answers: shorter, explaining, teaching', action: 'output-style', takesArgs: true },
+  { name: 'add-dir', hint: 'Let this session work in another folder too: /add-dir ../library', action: 'add-dir', takesArgs: true },
+  { name: 'focus', hint: 'Show only requests and answers, or everything again', action: 'focus' },
+  { name: 'check', hint: 'A command Primnox runs after it changes files', action: 'check' },
   { name: 'goal', hint: 'Keep working until something is true: /goal all tests pass', action: 'goal', takesArgs: true },
   { name: 'btw', hint: 'Ask on the side; nothing is added to the session', action: 'btw', takesArgs: true },
   { name: 'recap', hint: 'Where this session is, in a sentence or two', action: 'recap' },

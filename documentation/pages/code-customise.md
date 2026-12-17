@@ -40,6 +40,30 @@ description: Cut a release the way this team does it
 
 With `user-invocable: false` it stays out of the command list.
 
+## Yours, in every project
+
+Put commands in `commands` and skills in `code-skills`, in Primnox's data folder. A project's own command of the same name wins.
+
+## How it answers
+
+`/output-style` changes how Primnox talks in this project: **proactive**, **concise**, **explanatory** or **learning**, which leaves small pieces for you to write. It changes no permission.
+
+Write your own in Markdown:
+
+```markdown title=".primnox/output-styles/mentor.md"
+---
+name: mentor
+description: Asks before it tells
+---
+Ask me one question that leads to the answer before you give it.
+```
+
+## Bring it from another app
+
+`/import` finds what you already set up in Claude Code, Codex, Gemini CLI or Cursor: instructions, commands, skills, agents, styles, rules, hooks and MCP servers. Pick what to copy. Their files are not changed, and nothing of yours is replaced.
+
+Hooks and servers run programs by themselves, so those are not ticked for you.
+
 ## Commands in a chat
 
 Those are separate: **Settings › General › Your commands**.
