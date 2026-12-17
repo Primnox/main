@@ -14,8 +14,10 @@
 ### Works with more models (2026-12-17)
 
 - Tool calls are understood in every form we know of, from Llama, Qwen, Mistral, Gemma, GLM, Kimi, DeepSeek, gpt-oss,
-  Granite, Phi, Cohere, Nemotron, MiniMax, LFM, Seed and Claude, and when a server sends them in a field of their own.
+  Granite, Phi, Cohere, Nemotron, MiniMax, LFM, Seed, Inkling and Claude, and when a server sends them in a field of their own.
 - A reply that gets lost on the way is asked for once more by itself.
+- A model that goes round and round in its own thoughts is stopped instead of paid for, and a garbled tool call is asked
+  for again instead of shown.
 - Cards are read even when a model writes them a little wrong.
 
 ### Cards Primnox designs (2026-12-17)

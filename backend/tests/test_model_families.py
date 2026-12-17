@@ -52,6 +52,8 @@ FAMILIES = {
     "tool tag fenced":f'```xml\n<tool name="web_search">\n{A}\n</tool>\n```',
     "tool tag json fence":f'<tool name="web_search">\n```json\n{A}\n```\n</tool>',
     "lfm":'<|tool_call_start|>[web_search(query="cheap laptops")]<|tool_call_end|>',
+    "inkling": '<|message_model|>web_search<|content_invoke_tool_json|>{"name":"web_search", "args":{"query":"cheap laptops"}}<|end_message|>',
+    "inkling without its opening": 'web_search<|content_invoke_tool_json|>{"name":"web_search","args":{"query":"cheap laptops"}}',
     "seed":'<seed:tool_call>\n<function=web_search>\n<parameter=query>cheap laptops</parameter>\n</function>\n</seed:tool_call>',
 }
 WANT = [{"name": "web_search", "arguments": {"query": "cheap laptops"}}]
@@ -131,3 +133,44 @@ def test_a_model_that_stays_silent_is_not_asked_for_ever(monkeypatch):
     # Nothing at all, not even a thought: a supplier out of quota. Asking again only costs time.
     asked, turn = _turn(monkeypatch, [("", "")])
     assert turn["status"] == "failed" and len(asked) == 1
+
+
+@pytest.mark.parametrize("garbled", ['{"name"""recall_memory","args":{"query":"savings"}}',
+                                     '{"name":"recall_memory">{"query":"food allergies"}}'])
+def test_a_garbled_call_is_asked_for_again_and_never_shown(monkeypatch, garbled):
+    asked, turn = _turn(monkeypatch, [("", garbled), ("", "Save a fifth of it.")])
+    assert turn["assistant_message"]["text"] == "Save a fifth of it." and len(asked) == 2
+
+
+def test_json_somebody_asked_for_is_not_a_garbled_call():
+    from primnox2.kernel.scheduler import _broken_call_markup
+    assert not _broken_call_markup('{"name": "Asha", "age": 4}')
+    assert not _broken_call_markup('{"title": "recall_memory"}')
+
+
+def test_a_model_going_round_in_its_thoughts_is_stopped(monkeypatch):
+    round_ = "I should search for current specs of both phones first. Let me do a web search. The user wants a comparison. "
+    given = {"n": 0}
+
+    def endless(messages, usage=None, on_thinking=None, **_):
+        given["n"] += 1
+        for i in range(3000):
+            on_thinking(round_)
+            if i > 20 and gateway._stop_asked.get()():
+                given["stopped_at"] = i
+                from primnox2.models import local_slots
+                raise local_slots.Abandoned()
+        yield "never"
+    from conftest import run_turn, wait_for_turn
+    monkeypatch.setattr(gateway, "stream_completion", endless)
+    conv = turns.create_conversation("t")["id"]
+    wait_for_turn(run_turn(conv, "Compare two phones"))
+    turn = turns.get_history(conv)[-1]
+    assert turn["status"] == "failed" and "stuck repeating" in turn["error"]["message"]
+    assert given["n"] == 2 and given["stopped_at"] < 200        # asked once more, then said so
+
+
+def test_long_thinking_that_gets_somewhere_is_left_alone():
+    from primnox2.kernel.scheduler import _repeats_itself
+    assert not _repeats_itself(" ".join(f"Step {i}: the total is now {i * 37}, so compare it with {i * 41}." for i in range(400)))
+    assert _repeats_itself("Let me do a web search. The user wants a comparison of two phones. " * 200)

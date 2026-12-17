@@ -40,6 +40,7 @@ STREAM_BLOCKS: dict[str, tuple[str, ...]] = {
     "<|tool_call_start|>": ("<|tool_call_end|>", END),
     "<|START_ACTION|>": ("<|END_ACTION|>", END),
     "<TOOLCALL>": ("</TOOLCALL>", END),
+    "<|content_invoke_tool_json|>": ("<|end_message|>", END),
     "<seed:tool_call>": ("</seed:tool_call>",),
     "<function=": ("</function>",),
     "<|start|>assistant<|channel|>commentary to=": ("<|call|>", END),
@@ -81,6 +82,10 @@ _PY_MARKER = re.compile(r"(?:<\|python_tag\|>|<\|tool_call_start\|>)\s*(?=[\[A-Z
 # `<function=name>` outside any <tool_call>: Llama 3's custom tools (JSON inside)
 # and Seed-OSS (parameters inside).
 _FUNCTION_TAG = re.compile(r"(?:<seed:tool_call>\s*)?<function=([^>\s]+)>(.*?)</function>(?:\s*</seed:tool_call>)?", re.S)
+# Inkling: the tool's name, then a marker, then the whole call as JSON (recorded
+# 2026-12-17 from Inkling 2 Mini, with and without the opening marker).
+_INKLING = re.compile(rf"(?:<\|message_model\|>\s*)?(?:({_NAME})\s*)?<\|content_invoke_tool_json\|>\s*(?=\{{)")
+_INKLING_END = re.compile(r"\s*<\|end_message\|>")
 # A call with no markup as the LAST line of a reply that said something first.
 _LAST_LINE = re.compile(r"^[ \t]*([\[{].*)\Z", re.S | re.M)
 _HARMONY = re.compile(r"(?:<\|start\|>\s*assistant\s*)?(?:<\|channel\|>\s*\w+\s*)?"
@@ -92,7 +97,7 @@ _TRAILING_FENCE = re.compile(r"```(?:json|tool_call|tool)?[ \t]*\n((?:(?!```).)*
 # Markup with no arguments of its own, removed with the calls it wraps.
 _WRAPPERS = re.compile(
     rf"</?(?:function_calls|minimax:tool_call)>|<\|tool_calls_section_(?:begin|end)\|>"
-    rf"|<{_B}tool{_S}calls{_S}(?:begin|end){_B}>|<\|(?:eom_id|eot_id|call|end)\|>")
+    rf"|<{_B}tool{_S}calls{_S}(?:begin|end){_B}>|<\|(?:eom_id|eot_id|call|end|message_model|end_message)\|>")
 
 _NAME_KEYS = ("name", "tool_name", "tool", "function", "action", "recipient_name")
 _ARG_KEYS = ("arguments", "parameters", "args", "input", "tool_input", "action_input", "params")
@@ -210,6 +215,18 @@ def _python_marker(text: str, names: set[str]) -> Iterator[Found]:
             yield m.start(), m.end(), *call
 
 
+def _inkling(text: str, names: set[str]) -> Iterator[Found]:
+    for m in _INKLING.finditer(text):
+        value, end = _json_at(text, m.end())
+        if value is None:
+            continue
+        call = _from_json(value, names) or (_from_args(m.group(1), value) if m.group(1) in names else None)
+        if call:
+            if closed := _INKLING_END.match(text, end):
+                end = closed.end()
+            yield m.start(), end, *call
+
+
 def _function_tags(text: str, names: set[str]) -> Iterator[Found]:
     for m in _FUNCTION_TAG.finditer(text):
         name, body = _bare_name(m.group(1)), m.group(2).strip()
@@ -265,6 +282,7 @@ _FINDERS = (
     _tool_code,
     _python_marker,
     _function_tags,
+    _inkling,
     _whole_reply,
     _last_line,
 )

@@ -1067,6 +1067,10 @@ class Scheduler:
                            "and stayed silent when asked to go on. What it did so far is shown above. "
                            "Ask it to continue, or pick a stronger model for this.")
                 reason = "silent after tools"
+            elif totals.get("looped"):
+                message = ("The model got stuck repeating the same thought, so Primnox stopped it. "
+                           "Try again, or pick another model.")
+                reason = "looped in its thinking"
             elif "".join(raw_total).strip():
                 message = ("The model replied with an unfinished tool call and no "
                            "text. Nothing was lost — try again.")
@@ -1255,14 +1259,18 @@ class Scheduler:
         thinking_buf: list[str] = []
         thinking_last_flush = time.time()
 
+        thinking_tail, looping = [""], [False]
+
         def on_thinking(piece: str) -> None:
             nonlocal thinking_last_flush
             thinking_buf.append(piece)
+            thinking_tail[0] = (thinking_tail[0] + piece)[-_LOOP_WINDOW:]
             if thinking_out is not None:
                 thinking_out.append(piece)
             if time.time() - thinking_last_flush > FLUSH_INTERVAL_S or len(thinking_buf) >= FLUSH_TOKENS:
                 flush_thinking()
                 thinking_last_flush = time.time()
+                looping[0] = looping[0] or _repeats_itself(thinking_tail[0])
 
         def flush_thinking() -> None:
             if not thinking_buf:
@@ -1300,7 +1308,8 @@ class Scheduler:
                                                      override_profile=model_profile,
                                                      on_wait=on_wait,
                                                      **pin_kwargs)
-            for token in gateway.stoppable(reply_stream, lambda: self._cancelled(job["id"])):
+            for token in gateway.stoppable(reply_stream,
+                                           lambda: looping[0] or self._cancelled(job["id"])):
                 # CRS §9.2 — a cancellation checkpoint on every iteration of
                 # the token loop. Without one, "stop" cannot take effect until
                 # the provider finishes on its own.
@@ -1383,6 +1392,15 @@ class Scheduler:
                 bus.emit("privacy.scrub", {"mapping": scrub_map},
                          conversation_id=conversation_id, turn_id=turn_id)
         except local_slots.Abandoned:
+            if looping[0] and not self._cancelled(job["id"]):
+                # Given back as an empty reply, which is asked for once more.
+                flush()
+                flush_thinking()
+                _routing_log.info("turn %s was going round in its own thoughts; stopped", turn_id)
+                if totals is not None:
+                    totals["model_calls"] += 1
+                    totals["looped"] = True
+                return "".join(raw), False
             # Stopped while waiting for a slot: nothing was sent, so this is a
             # cancel, not a failure of the model.
             flush()
@@ -1758,6 +1776,23 @@ _JSON_BLOB = re.compile(r"\{.*\}", re.S)
 _PROSE_RUN = re.compile(r"[A-Za-z']{2,}(?:[ ,]+[A-Za-z']{2,}){4,}")
 
 
+# JSON that was meant as a call and came out broken, so no parser took it. Recorded
+# 2026-12-17 from Inkling 2 Mini: '{"name"""recall_memory","args":…' and
+# '{"name":"recall_memory">{"query":…}}' were shown to the person as the answer.
+_GARBLED_CALL = re.compile(r'\{\s*"(?:name|tool|tool_name|function)"')
+
+
+# A model that thinks the same sentence over and over never gets to an answer, and
+# every round of it is paid for. Recorded 2026-12-17: 53,000 characters of "I should
+# search for current specs. Let me do a web search." and nothing else.
+_LOOP_WINDOW, _LOOP_PROBE, _LOOP_TIMES = 6000, 120, 5
+
+
+def _repeats_itself(thinking: str) -> bool:
+    tail = thinking[-_LOOP_WINDOW:]
+    return len(tail) == _LOOP_WINDOW and tail.count(tail[-_LOOP_PROBE:]) >= _LOOP_TIMES
+
+
 def _broken_call_markup(reply: str) -> bool:
     """A reply that is nothing but tags (with at most JSON, paths or a tool name
     between them), which no call parser took. Measured 2026-11-24 on Haiku via
@@ -1765,6 +1800,8 @@ def _broken_call_markup(reply: str) -> bool:
     "markup only"), '<parse> read_file </parse> <parse> {"path": …} </parse>' and
     '<parameter> {"question": …} </parameter>' reached the user as the answer."""
     text = (reply or "").strip()
+    if _GARBLED_CALL.match(text) and len(text) < 600 and any(name in text for name in native_calls.tool_names()):
+        return True
     if not (text.startswith("<") and text.endswith(">")) or not _ANY_TAG.search(text):
         return False
     rest = _JSON_BLOB.sub(" ", _ANY_TAG.sub(" ", text))

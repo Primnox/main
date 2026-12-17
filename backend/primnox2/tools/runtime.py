@@ -158,6 +158,9 @@ class StreamFilter:
         for name in tool_names():
             self._CLOSE[f"<{name}>"] = f"</{name}>"
             self._CLOSE[f"{name}({{"] = "})"
+            # Inkling writes the name before its marker, so the name is held back too.
+            for start in ("", "<|message_model|>"):
+                self._CLOSE[f"{start}{name}<|content_invoke_tool_json|>"] = ("<|end_message|>", native_calls.END)
         # DeepSeek's DSML (see _parse_dsml). The opening and closing `calls`
         # tags differ only by the slash, so the closer is the whole slashed
         # tag, with and without the space the model sometimes leaves out.
