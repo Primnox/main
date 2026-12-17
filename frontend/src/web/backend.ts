@@ -38,8 +38,7 @@ import {
   rowOf,
   type ArtifactBlock,
   type ArtifactKind,
-  type ArtifactRec,
-} from './artifacts';
+  type ArtifactRec, BY_HAND, SITTING_MS } from './artifacts';
 import { skillPrompt } from './skills';
 import { isOpenRouter, webSearchPrompt, withWebSearch } from '../../../web/client/src/model/webSearch';
 import {
@@ -746,6 +745,17 @@ export class WebBackend {
     this.on('PUT', '/artifacts/{id}/content', async ({ body }, { id }) => {
       const a = art(id);
       const content = fits(body?.content);
+      const now = current(a);
+      if (typeof body?.base === 'number') {
+        // What has been typed so far, by someone still typing.
+        if (body.base !== now.version) throw new HttpError(409, 'This was changed while you were typing.');
+        if (content === now.content) return { version: now.version, unchanged: true };
+        if (BY_HAND.includes(now.summary ?? '') && Date.now() - now.created_at < SITTING_MS) {
+          const same = fit({ ...a, updated_at: Date.now(), versions: [...a.versions.slice(0, -1), { ...now, content }] });
+          await this.store.saveArtifact(same);
+          return { version: now.version, unchanged: false };
+        }
+      }
       if (content === current(a).content) return { version: current(a).version, unchanged: true };
       const next = await nextVersion(a, content, 'edited by you');
       return { version: current(next).version, unchanged: false };
@@ -769,6 +779,7 @@ export class WebBackend {
       if (!c) throw new HttpError(404, 'That chat no longer exists. It may have been deleted.');
       if (c.incognito) throw new HttpError(400, 'Artifacts aren’t saved in an incognito chat, because it keeps nothing.');
       const content = fits(body?.content);
+      const summary = body?.started ? 'started by you' : null;
       const kind: ArtifactKind = (KINDS as readonly string[]).includes(body?.kind) ? body.kind : artifactKindOf({}, content);
       const now = Date.now();
       const a: ArtifactRec = {
@@ -779,7 +790,7 @@ export class WebBackend {
         language: null,
         created_at: now,
         updated_at: now,
-        versions: [{ version: 1, content, summary: null, turn_id: null, created_at: now }],
+        versions: [{ version: 1, content, summary, turn_id: null, created_at: now }],
       };
       await this.store.saveArtifact(a);
       this.bus.emit(id, null, 'artifact.created', event(a));

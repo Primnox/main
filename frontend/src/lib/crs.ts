@@ -867,7 +867,7 @@ export type MemoryList = {
 };
 
 /** What an artifact is (backend artifacts/service.py KINDS). */
-export type ArtifactKind = 'html' | 'markdown' | 'svg' | 'mermaid' | 'code';
+export type ArtifactKind = 'html' | 'markdown' | 'svg' | 'mermaid' | 'code' | 'sheet' | 'board' | 'slides' | 'design';
 
 /** A row of GET /artifacts — no content, so a list stays light. */
 export type ArtifactRow = {
@@ -1345,6 +1345,18 @@ export const api = {
     fetch(`${API}/conversations/${conversationId}/artifacts`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, kind, content }),
     }).then(json),
+  /** A new file the person starts: a blank page, sheet or board in this chat. */
+  startArtifact: (conversationId: string, title: string, kind: string, content: string): Promise<ArtifactRow> =>
+    fetch(`${API}/conversations/${conversationId}/artifacts`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, kind, content, started: true }),
+    }).then(json),
+  /** What has been typed so far in version `base`. Null when something else changed the file meanwhile. */
+  saveArtifactLive: async (id: string, content: string, base: number): Promise<{ version: number } | null> => {
+    const r = await fetch(`${API}/artifacts/${id}/content`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content, base }),
+    });
+    return r.status === 409 ? null : json(r);
+  },
   /** The person's own edit of a document, saved as a new version. */
   saveArtifactContent: (id: string, content: string): Promise<{ version: number; unchanged: boolean }> =>
     fetch(`${API}/artifacts/${id}/content`, {

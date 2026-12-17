@@ -2,6 +2,16 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### The panel beside a chat is a place to work (2026-12-17)
+
+- **Tabs** for the files you have open, kept for each chat, and **+** to open another or start a new one.
+- **Documents are typed on where they stand**: headings, lists, checklists, tables, links, quotes, code, pictures and
+  diagrams, from the bar at the foot, "/" or Markdown as you type. They save themselves; one sitting is one version.
+  A block nobody touched keeps its Markdown exactly as it was written.
+- Editing, Viewing or As text; Share holds copy, download and print; **Ask Primnox** sits in the same bar.
+- If the chat changes a document while you type in it, you choose which to keep.
+- Fixed: opening a diagram from its card crashed the page in Safari.
+
 ### Change Word, Excel, PowerPoint and CSV files by hand (2026-12-17)
 
 - **Edit** in the file viewer, on desktop, web and phone. Type into a document or a slide; bold, italic, underline;

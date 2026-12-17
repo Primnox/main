@@ -93,7 +93,27 @@ NAMES = {"search": "PnxSearch", "document": "PnxDocument", "send": "PnxSend", "c
          "contrast": "PnxContrast",
          "chip": "PnxChip",
          "window-new": "PnxWindowNew",
-         "slides": "PnxSlides", "hand": "PnxHand", "phone": "PnxPhone"}
+         "slides": "PnxSlides", "hand": "PnxHand", "phone": "PnxPhone",
+         "table": "PnxTable",
+         "palette": "PnxPalette",
+         "chart": "PnxChart",
+         "board": "PnxBoard",
+         "redo": "PnxRedo",
+         "list-number": "PnxListNumber",
+         "frame": "PnxFrame",
+         "timer": "PnxTimer",
+         "connector": "PnxConnector",
+         "line": "PnxLine",
+         "align-left": "PnxAlignLeft",
+         "align-center": "PnxAlignCenter",
+         "align-right": "PnxAlignRight",
+         "bold": "PnxBold",
+         "italic": "PnxItalic",
+         "underline": "PnxUnderline",
+         "strike": "PnxStrike",
+         "fill": "PnxFill",
+         "dropdown": "PnxDropdown",
+         "checkbox": "PnxCheckbox"}
 
 # Filled variants: the "on" state of the same concept. The body is filled with currentColor and the
 # inner detail is cut out with a mask, so it works on any background and theme.

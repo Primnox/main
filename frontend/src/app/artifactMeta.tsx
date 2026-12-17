@@ -1,4 +1,4 @@
-import { PnxBranch, PnxCode, PnxDocument, PnxGlobe, PnxImage, PnxMusic, PnxVideo } from '@primnox/ui';
+import { PnxBoard, PnxBranch, PnxCode, PnxDocument, PnxGlobe, PnxImage, PnxMusic, PnxPalette, PnxSlides, PnxTable, PnxVideo } from '@primnox/ui';
 import type { ArtifactKind } from '../lib/crs';
 
 /* What each kind is called, drawn as, and saved as. One place, so the card in
@@ -10,6 +10,10 @@ export const KIND_LABEL: Record<ArtifactKind, string> = {
   svg: 'Image',
   mermaid: 'Diagram',
   code: 'Code',
+  sheet: 'Sheet',
+  board: 'Whiteboard',
+  slides: 'Slides',
+  design: 'Design',
 };
 
 /* The lilac accent every artifact surface borrows. */
@@ -38,10 +42,24 @@ export function kindIcon(kind: string, flavor: Flavor = null) {
       return <PnxImage />;
     case 'mermaid':
       return <PnxBranch />;
+    case 'sheet':
+      return <PnxTable />;
+    case 'board':
+      return <PnxBoard />;
+    case 'slides':
+      return <PnxSlides />;
+    case 'design':
+      return <PnxPalette />;
     default:
       return <PnxCode />;
   }
 }
+
+/* Each kind's own colour, so a row of tabs is told apart at a glance. */
+const KIND_COLOR: Record<string, string> = {
+  markdown: '#5b9bf0', slides: '#e8804d', design: '#9a8cf0', sheet: '#43a860', data: '#e5646a', html: '#e5646a', board: '#e070a8', svg: '#3fa9a5', mermaid: '#c79a3a', code: '#8a93a6',
+};
+export const kindColor = (kind: string): string => KIND_COLOR[kind] ?? ACCENT;
 
 /* Languages as people write them, not as a model tags a code fence. */
 const LANGUAGE_LABEL: Record<string, string> = {
@@ -71,6 +89,9 @@ const CODE_EXT: Record<string, string> = {
   css: 'css', json: 'json', yaml: 'yml', toml: 'toml', html: 'html', xml: 'xml', r: 'r', lua: 'lua',
 };
 
+/** Edited as they look, kept as JSON. */
+export const KIND_IS_JSON = new Set(['sheet', 'board', 'slides', 'design']);
+
 /** A file name for saving: the title made safe, plus the kind's extension. */
 export function downloadName(title: string, kind: string, language?: string | null): string {
   const ext =
@@ -78,6 +99,7 @@ export function downloadName(title: string, kind: string, language?: string | nu
       : kind === 'markdown' ? 'md'
         : kind === 'svg' ? 'svg'
           : kind === 'mermaid' ? 'mmd'
+          : KIND_IS_JSON.has(kind) ? 'json'
             : CODE_EXT[(language ?? '').toLowerCase()] ?? 'txt';
   // eslint-disable-next-line no-control-regex
   const base = title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+/, '') || 'artifact';

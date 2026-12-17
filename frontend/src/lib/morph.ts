@@ -19,9 +19,14 @@ type VT = { ready: Promise<void>; finished: Promise<void> };
 const calledOff = () => undefined;
 type Doc = Document & { startViewTransition?: (update: () => void) => VT };
 
+/* Safari's engine crashes, and takes the whole page with it, when a diagram is drawn into a panel
+ * while a card is growing into it (WebKit, Playwright 1.66, every time; 2026-12-17). There the
+ * panel slides in by itself (.pnx-panel-in). Every browser on an iPhone is Safari underneath. */
+const isSafari = () => /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg\/|Android/.test(navigator.userAgent);
+
 export function morph(from: HTMLElement | null, to: string, update: () => void): void {
   const doc = document as Doc;
-  if (!doc.startViewTransition || !from || prefersReducedMotion()) {
+  if (!doc.startViewTransition || !from || prefersReducedMotion() || isSafari()) {
     update();
     return;
   }

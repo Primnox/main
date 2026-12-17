@@ -42,11 +42,33 @@ PAGE = "<!doctype html>\n<html><body>\n<h1>Hello</h1>\n<p>One</p>\n</body></html
 class TestCreate:
     @pytest.mark.parametrize("kind", service.KINDS)
     def test_every_kind_is_accepted(self, conv, kind):
-        content = "<svg></svg>" if kind == "svg" else "x = 1"
+        content = "<svg></svg>" if kind == "svg" else '{"v": 1}' if kind in service.JSON_KINDS else "x = 1"
         art = service.create(conv, "Thing", kind, content, language="python" if kind == "code" else None)
         got = service.get(art["id"])
         assert got["kind"] == kind and got["current_version"] == 1 and got["content"] == content
         assert got["language"] == ("python" if kind == "code" else None)
+
+    def test_a_new_kind_is_stored_so_an_older_primnox_can_still_open_the_database(self, conv):
+        art = service.create(conv, "Budget", "sheet", '{"v": 1}')
+        raw = db.connect().execute("SELECT kind, language FROM artifacts WHERE id=?", (art["id"],)).fetchone()
+        assert (raw["kind"], raw["language"]) == ("code", "pnx-sheet")
+        assert service.list_artifacts(conv)[0]["kind"] == "sheet"
+        with pytest.raises(ArtifactError, match="doesn't parse"):
+            service.update(art["id"], edits=[{"old": '{"v"', "new": '{"v'}])
+        assert service.get(art["id"])["content"] == '{"v": 1}'
+
+    def test_typing_is_one_version_until_the_sitting_ends_or_someone_else_changes_it(self, conv):
+        art = service.create(conv, "Notes", "markdown", "", blank=True, summary=service.BY_HAND[1])
+        assert service.save_live(art["id"], "a", 1) == {"version": 1, "unchanged": False}
+        assert service.save_live(art["id"], "a", 1)["unchanged"] is True
+        service.update(art["id"], content="from the model")
+        with pytest.raises(service.Moved):
+            service.save_live(art["id"], "mine", 1)
+        assert service.save_live(art["id"], "ab", 2)["version"] == 3
+        assert service.save_live(art["id"], "abc", 3)["version"] == 3
+        db.connect().execute("UPDATE artifact_versions SET created_at=0 WHERE artifact_id=?", (art["id"],))
+        assert service.save_live(art["id"], "abcd", 3)["version"] == 4
+        assert [service.get(art["id"], n)["content"] for n in (1, 2, 3, 4)] == ["a", "from the model", "abc", "abcd"]
 
     def test_unknown_kind_is_refused_with_the_choices(self, conv):
         with pytest.raises(ArtifactError, match="html, markdown, svg, mermaid, code"):

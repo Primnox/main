@@ -1,0 +1,36 @@
+/* The document page. Plain CSS: what is typed is made of bare elements, with no classes on them. */
+.pnx-doc { outline: none; min-height: 100%; flex: 1; font-size: calc(16px * var(--pnx-text, 1)); line-height: 1.65; color: var(--colorNeutralForeground1); overflow-wrap: anywhere; caret-color: var(--pnx-main, #8e95e1); padding-bottom: 30vh; }
+.pnx-doc > * { margin: 0 0 12px; }
+.pnx-doc h1, .pnx-doc h2, .pnx-doc h3, .pnx-doc h4, .pnx-doc h5, .pnx-doc h6 { font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
+.pnx-doc h1 { font-size: calc(32px * var(--pnx-text, 1)); margin: 24px 0 12px; }
+.pnx-doc h2 { font-size: calc(23px * var(--pnx-text, 1)); margin: 24px 0 8px; }
+.pnx-doc h3 { font-size: calc(18px * var(--pnx-text, 1)); margin: 16px 0 6px; }
+.pnx-doc h4, .pnx-doc h5, .pnx-doc h6 { font-size: inherit; margin: 12px 0 4px; }
+.pnx-doc > :first-child { margin-top: 0; }
+.pnx-doc ul, .pnx-doc ol { padding-inline-start: 26px; }
+.pnx-doc li > ul, .pnx-doc li > ol { margin: 4px 0 0; }
+.pnx-doc li + li { margin-top: 4px; }
+.pnx-doc li::marker { color: var(--colorNeutralForeground3); }
+.pnx-doc li[data-task] { list-style: none; position: relative; }
+.pnx-doc li[data-task]::before { content: ''; position: absolute; inset-inline-start: -25px; top: calc(0.825em - 8.5px); width: 17px; height: 17px; box-sizing: border-box; border: 1.5px solid var(--colorNeutralStrokeAccessible); border-radius: 4px; cursor: pointer; transition: background-color 120ms ease-out, border-color 120ms ease-out; }
+.pnx-doc li[data-task='true']::before { border-color: var(--pnx-main, #8e95e1); background: var(--pnx-main, #8e95e1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23101014' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7.4 5.8 10 11 4.4'/%3E%3C/svg%3E") center / 100% no-repeat; }
+.pnx-doc li[data-task='true'] { color: var(--colorNeutralForeground3); }
+.pnx-doc li[data-task='true'] li { color: var(--colorNeutralForeground1); }
+.pnx-doc blockquote { border-inline-start: 2px solid var(--colorNeutralStroke1); padding-inline-start: 14px; color: var(--colorNeutralForeground2); }
+.pnx-doc blockquote > * { margin: 0 0 8px; }
+.pnx-doc blockquote > :last-child { margin-bottom: 0; }
+.pnx-doc pre { font-family: var(--fontFamilyMonospace); font-size: 0.86em; line-height: 1.55; padding: 12px 14px; border-radius: 8px; background: var(--colorNeutralBackground4); white-space: pre; overflow-x: auto; }
+.pnx-doc code { font-family: var(--fontFamilyMonospace); }
+.pnx-doc :not(pre) > code { font-size: 0.88em; padding: 1px 5px; border-radius: 4px; background: var(--colorNeutralBackground4); }
+.pnx-doc a { color: var(--colorBrandForegroundLink); text-decoration: underline; text-underline-offset: 2px; }
+.pnx-doc hr { border: none; border-top: 1px solid var(--colorNeutralStroke1); margin: 24px 0; cursor: default; }
+.pnx-doc table { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; font-size: 0.94em; line-height: 1.45; }
+.pnx-doc th, .pnx-doc td { border: 1px solid var(--colorNeutralStroke2); padding: 7px 11px; min-width: 88px; text-align: start; vertical-align: top; }
+.pnx-doc th { font-weight: 600; background: var(--colorNeutralBackground3); }
+.pnx-doc td:focus-within { outline: none; }
+.pnx-doc [data-island] { position: relative; border-radius: 8px; cursor: default; user-select: none; }
+.pnx-doc [data-picked] { outline: 2px solid var(--pnx-main, #8e95e1); outline-offset: 4px; }
+.pnx-doc [data-math] { user-select: all; }
+.pnx-doc [data-empty]::before { content: attr(data-empty); color: var(--colorNeutralForeground4); opacity: 0.75; pointer-events: none; float: left; height: 0; }
+@media (hover: hover) { .pnx-doc li[data-task]:hover::before { border-color: var(--pnx-main, #8e95e1); } }
+@media (prefers-reduced-motion: reduce) { .pnx-doc li[data-task]::before { transition: none; } }

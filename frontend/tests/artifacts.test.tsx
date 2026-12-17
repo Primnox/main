@@ -206,17 +206,23 @@ describe('the panel', () => {
     expect(screen.queryByRole('tab', { name: 'Preview' })).toBeNull();
   });
 
-  it('toggles Preview and Code', async () => {
+  const mode = async (to: string) => {
+    fireEvent.click(screen.getByRole('button', { name: /^Mode:/ }));
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: to }));
+  };
+  it('works on a document, looks at it, or shows its text', async () => {
     vi.spyOn(api, 'artifact').mockResolvedValue(full());
     ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
     await screen.findByRole('heading', { name: 'Heading' });
-    fireEvent.click(screen.getByRole('tab', { name: 'Code' }));
+    expect(screen.getByRole('textbox', { name: 'Budget' })).toHaveAttribute('contenteditable', 'true');
+    await mode('As text');
     const src = await screen.findByLabelText('Code of Budget');
     expect(src).toHaveTextContent('# Heading');
     expect(src).toHaveAttribute('tabindex', '0');
     expect(screen.queryByRole('heading', { name: 'Heading' })).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: 'Preview' }));
+    await mode('Viewing');
     expect(await screen.findByRole('heading', { name: 'Heading' })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Budget' })).toBeNull();
   });
 
   it('picks versions from the menu, and restores an old one as a new version', async () => {
@@ -258,12 +264,13 @@ describe('the panel', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: write }, configurable: true });
     ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
     await onVersion(3, 3);
-    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Copy' }));
     await waitFor(() => expect(write).toHaveBeenCalledWith('# Heading\n\nbody'));
     expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
   });
 
-  it('downloads a file named for the title and kind, from the Copy menu', async () => {
+  it('downloads a file named for the title and kind, from Share', async () => {
     vi.spyOn(api, 'artifact').mockResolvedValue(full({ title: 'a/b: plan?' }));
     const create = vi.fn(() => 'blob:x');
     Object.assign(URL, { createObjectURL: create, revokeObjectURL: vi.fn() });
@@ -272,7 +279,7 @@ describe('the panel', () => {
     });
     ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
     await onVersion(3, 3);
-    fireEvent.click(screen.getByRole('button', { name: 'More ways to save' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
     fireEvent.click(await screen.findByRole('menuitem', { name: /Download as Markdown/ }));
     expect(click).toHaveBeenCalled();
     expect(downloadName('', 'code', 'rust')).toBe('artifact.rs');
@@ -364,7 +371,7 @@ describe('the panel, like Claude', () => {
     expect(screen.getByRole('complementary', { name: 'Artifact panel: Budget' })).toBeInTheDocument();
     r.rerender(<PrimnoxFluentProvider><ArtifactPanel id="art_1" focusToken={1} onClose={() => {}} /></PrimnoxFluentProvider>);
     await waitFor(() => expect(document.activeElement).toHaveAttribute('role', 'tab'));
-    expect(document.activeElement).toHaveTextContent('Preview');
+    expect(document.activeElement).toHaveTextContent('Budget');
   });
 
   it('offers Undo when a change arrives, putting the previous version back', async () => {
@@ -393,9 +400,9 @@ describe('the panel, like Claude', () => {
     ];
     ui(<ArtifactPanel id="art_1" siblings={sib} onSwitch={sw} onClose={() => {}} />);
     await onVersion(3, 3);
-    fireEvent.click(screen.getByRole('button', { name: 'Artifacts in this chat (2)' }));
-    expect(await screen.findByRole('menuitemradio', { name: /Budget/ })).toHaveAttribute('aria-checked', 'true');
-    fireEvent.click(screen.getByRole('menuitemradio', { name: /Sorter/ }));
+    expect(screen.getByRole('tab', { name: 'Budget' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Open or make a file' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Sorter' }));
     expect(sw).toHaveBeenCalledWith('art_2');
   });
 
@@ -404,6 +411,7 @@ describe('the panel, like Claude', () => {
     const ask = vi.fn();
     const r = ui(<ArtifactPanel id="art_1" onAsk={ask} onClose={() => {}} />);
     await onVersion(3, 3);
+    fireEvent.click(screen.getByRole('button', { name: 'Ask Primnox' }));
     fireEvent.click(screen.getByRole('button', { name: 'Quick edits' }));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Make it shorter' }));
     expect(ask).toHaveBeenLastCalledWith('In the artifact "Budget": Make it shorter. Keep every point that matters.');
@@ -411,6 +419,7 @@ describe('the panel, like Claude', () => {
     get.mockResolvedValue(full({ kind: 'code', language: 'python', content: 'x = 1' }));
     ui(<ArtifactPanel id="art_1" onAsk={ask} onClose={() => {}} />);
     await onVersion(3, 3);
+    fireEvent.click(screen.getByRole('button', { name: 'Ask Primnox' }));
     fireEvent.click(screen.getByRole('button', { name: 'Quick edits' }));
     expect(await screen.findByRole('menuitem', { name: 'Review code' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Fix bugs' }));
@@ -464,7 +473,7 @@ describe('the panel, like Claude', () => {
     });
     ui(<ArtifactPanel id="art_1" onClose={() => {}} />);
     await screen.findByRole('heading', { name: 'Heading' });
-    fireEvent.click(screen.getByRole('button', { name: 'More ways to save' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
     fireEvent.click(await screen.findByRole('menuitem', { name: /Download as HTML/ }));
     expect(click).toHaveBeenCalled();
     await waitFor(() => expect(saved).toContain('<title>Budget</title>'));

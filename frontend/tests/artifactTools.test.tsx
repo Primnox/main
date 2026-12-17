@@ -83,12 +83,13 @@ describe('the panel', () => {
     vi.spyOn(api, 'artifact').mockResolvedValue(full());
     const ask = vi.fn();
     const r = ui(<ArtifactPanel id="art_1" onClose={() => {}} onAsk={ask} />);
-    const box = await screen.findByLabelText('Ask for a change to this artifact');
+    fireEvent.click(await screen.findByRole('button', { name: 'Ask Primnox' }));
+    const box = screen.getByLabelText('Ask for a change to this artifact');
     expect(screen.getByRole('button', { name: 'Send this change' })).toBeDisabled();
     fireEvent.change(box, { target: { value: ' add a total ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send this change' }));
     expect(ask).toHaveBeenCalledWith('In the artifact "Budget": add a total');
-    expect(box).toHaveValue('');
+    expect(box).not.toBeInTheDocument();
     r.rerender(<PrimnoxFluentProvider><ArtifactPanel id="art_1" onClose={() => {}} onAsk={ask} working /></PrimnoxFluentProvider>);
     expect(screen.getByText('Primnox is working on it…')).toBeInTheDocument();
   });

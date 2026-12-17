@@ -33,7 +33,18 @@ from ..tools import patching
 now_ms = lambda: int(time.time() * 1000)
 
 ART = "art"
-KINDS = ("html", "markdown", "svg", "mermaid", "code")
+KINDS = ("html", "markdown", "svg", "mermaid", "code", "sheet", "board", "slides", "design")
+
+# Files the person edits as they look, kept as JSON (frontend/src/lib/canvas, lib/sheetDoc.ts).
+# The table only knows the first five kinds, and widening that means a new schema version, which
+# an older Primnox refuses to open. They are stored as code in a language of their own instead:
+# everything above this file sees the real kind, and an older build shows their text.
+JSON_KINDS = ("sheet", "board", "slides", "design")
+_OWN = "pnx-"
+
+# Versions made by hand. Someone typing is making one change, not a version per pause.
+BY_HAND = ("edited by you", "started by you")
+SITTING_MS = 10 * 60 * 1000
 
 # 2 MB of UTF-8. A single page that size is already far past what a model writes
 # in one go; the cap exists so a runaway generation or a pasted blob cannot fill
@@ -45,6 +56,21 @@ LANGUAGE_MAX = 40
 
 class ArtifactError(ValueError):
     """Refused, with a sentence the model (or the person) can act on."""
+
+
+class Moved(ValueError):
+    """It was changed by something else while the person was typing."""
+
+
+def _kind_of(r) -> tuple[str, str | None]:
+    language = r["language"]
+    if r["kind"] == "code" and (language or "").startswith(_OWN):
+        return language[len(_OWN):], None
+    return r["kind"], language
+
+
+def _stored(kind: str, language: str | None) -> tuple[str, str | None]:
+    return ("code", _OWN + kind) if kind in JSON_KINDS else (kind, language)
 
 
 def _clean_title(title) -> str:
@@ -66,11 +92,11 @@ def _clean_language(language) -> str | None:
     return text[:LANGUAGE_MAX] or None
 
 
-def check_content(kind: str, content) -> str:
-    """The content, if it is acceptable for `kind`; else ArtifactError."""
+def check_content(kind: str, content, *, blank: bool = False) -> str:
+    """The content, if it is acceptable for `kind`; else ArtifactError. `blank`: an empty page is fine."""
     if not isinstance(content, str):
         raise ArtifactError("content must be text.")
-    if not content.strip():
+    if not content.strip() and not (blank and kind == "markdown"):
         raise ArtifactError("content is empty: an artifact needs something in it.")
     size = len(content.encode("utf-8", errors="replace"))
     if size > MAX_BYTES:
@@ -79,12 +105,20 @@ def check_content(kind: str, content) -> str:
             "limit for one artifact. Make it smaller or split it into several artifacts.")
     if kind == "svg" and "<svg" not in content.lower():
         raise ArtifactError("an svg artifact must contain an <svg> element.")
+    if kind in JSON_KINDS:
+        try:
+            ok = isinstance(json.loads(content), dict)
+        except ValueError as exc:
+            raise ArtifactError(f"a {kind} is JSON, and this doesn't parse: {exc}. Nothing was changed.")
+        if not ok:
+            raise ArtifactError(f"a {kind} is one JSON object. Nothing was changed.")
     return content
 
 
 def _row(r) -> dict:
+    kind, language = _kind_of(r)
     return {"id": r["id"], "conversation_id": r["conversation_id"], "title": r["title"],
-            "kind": r["kind"], "language": r["language"],
+            "kind": kind, "language": language,
             "current_version": r["current_version"],
             "created_at": r["created_at"], "updated_at": r["updated_at"]}
 
@@ -105,10 +139,10 @@ def _announce(c, kind: str, row: dict, version: int, turn_id: str | None, **extr
 
 
 def create(conversation_id: str, title, kind, content, *, language=None,
-           turn_id: str | None = None, summary: str | None = None) -> dict:
+           turn_id: str | None = None, summary: str | None = None, blank: bool = False) -> dict:
     title, kind = _clean_title(title), _clean_kind(kind)
-    content = check_content(kind, content)
-    language = _clean_language(language) if kind == "code" else None
+    content = check_content(kind, content, blank=blank)
+    kind, language = _stored(kind, _clean_language(language) if kind == "code" else None)
     aid, ts = new_id(ART), now_ms()
     pending = []
     with db.tx() as c:
@@ -195,7 +229,7 @@ def for_turn(turn_id: str) -> list[dict]:
         "  FROM artifacts a JOIN artifact_versions v ON v.artifact_id=a.id"
         " WHERE v.created_by_turn_id=? GROUP BY a.id ORDER BY MIN(v.created_at), a.rowid",
         (turn_id,))
-    return [dict(r) for r in rows]
+    return [{**dict(r), "kind": _kind_of(r)[0], "language": _kind_of(r)[1]} for r in rows]
 
 
 def parse_edits(edits) -> list[dict]:
@@ -250,9 +284,10 @@ def update(artifact_id: str, *, content=None, edits=None, turn_id: str | None = 
             raise KeyError(f"no artifact {artifact_id}")
         cur = c.execute("SELECT content FROM artifact_versions WHERE artifact_id=? AND version=?",
                         (artifact_id, art["current_version"])).fetchone()["content"]
-        new = cur if content is None else check_content(art["kind"], content)
+        kind, _ = _kind_of(art)
+        new = cur if content is None else check_content(kind, content)
         new = apply_edits(new, edits) if edits else new
-        new = check_content(art["kind"], new)
+        new = check_content(kind, new)
         if new == cur:
             return {**_row(art), "version": art["current_version"], "unchanged": True}
         version, ts = art["current_version"] + 1, now_ms()
@@ -267,6 +302,37 @@ def update(artifact_id: str, *, content=None, edits=None, turn_id: str | None = 
     bus.deferred_fanout(pending)
     return {**row, "version": version, "unchanged": False,
             "bytes": len(new.encode("utf-8", errors="replace")), "edits": len(edits)}
+
+
+def save_live(artifact_id: str, content, base: int) -> dict:
+    """What the person has typed so far. The same sitting is one version, kept up to date;
+    a new one starts ten minutes on, or after anyone else's change.
+
+    `base` is the version they are typing in. When it is no longer the newest, Moved: the
+    page asks which to keep, rather than one quietly writing over the other."""
+    pending = []
+    with db.tx() as c:
+        art = _exists(c, artifact_id)
+        if int(base) != art["current_version"]:
+            raise Moved(artifact_id)
+        new = check_content(_kind_of(art)[0], content, blank=True)
+        cur = c.execute("SELECT content, summary, created_at FROM artifact_versions WHERE artifact_id=? AND version=?",
+                        (artifact_id, art["current_version"])).fetchone()
+        version, ts = art["current_version"], now_ms()
+        if new == cur["content"]:
+            return {"version": version, "unchanged": True}
+        if cur["summary"] in BY_HAND and ts - cur["created_at"] < SITTING_MS:
+            c.execute("UPDATE artifact_versions SET content=? WHERE artifact_id=? AND version=?",
+                      (new, artifact_id, version))
+            c.execute("UPDATE artifacts SET updated_at=? WHERE id=?", (ts, artifact_id))
+            return {"version": version, "unchanged": False}
+        version += 1
+        c.execute("INSERT INTO artifact_versions (artifact_id,version,content,summary,created_by_turn_id,"
+                  "created_at) VALUES (?,?,?,?,NULL,?)", (artifact_id, version, new, BY_HAND[0], ts))
+        c.execute("UPDATE artifacts SET current_version=?, updated_at=? WHERE id=?", (version, ts, artifact_id))
+        pending.append(_announce(c, "artifact.updated", _row(_exists(c, artifact_id)), version, None, change="edited"))
+    bus.deferred_fanout(pending)
+    return {"version": version, "unchanged": False}
 
 
 def restore(artifact_id: str, version: int, *, turn_id: str | None = None) -> dict:
@@ -299,7 +365,7 @@ def duplicate(artifact_id: str) -> dict:
     if art is None:
         raise KeyError(f"no artifact {artifact_id}")
     return create(art["conversation_id"], f"Copy of {art['title']}", art["kind"], art["content"],
-                  language=art.get("language"), summary="duplicated")
+                  language=art.get("language"), summary="duplicated", blank=True)
 
 def rename(artifact_id: str, title) -> dict:
     title = _clean_title(title)

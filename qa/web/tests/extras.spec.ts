@@ -558,7 +558,8 @@ test('EX-029 a pinned artifact opens on its own, comes back after a reload, and 
   const p = app.page;
   await app.ask(`pin me ${TWEAK_PAGE}`);
   const panel = p.getByRole('complementary', { name: /^Artifact panel/ });
-  await panel.getByRole('button', { name: 'Pin to the sidebar' }).click();
+  await panel.getByRole('button', { name: 'Options for Counter' }).click();
+  await p.getByRole('menuitem', { name: 'Pin to the sidebar' }).click();
   const pins = p.getByRole('region', { name: 'Pinned artifacts' });
   await pins.getByRole('button', { name: 'Counter, Web page' }).click();
   await expect(app.composer).toHaveCount(0);
@@ -567,6 +568,7 @@ test('EX-029 a pinned artifact opens on its own, comes back after a reload, and 
   await app.saved();
   await p.reload();
   await expect(panel.frameLocator('iframe').locator('#b')).toHaveText('0', { timeout: 20_000 });
+  await panel.getByRole('button', { name: 'Ask Primnox' }).click();
   await panel.getByLabel('Ask for a change to this artifact').fill('make it blue');
   await panel.getByRole('button', { name: 'Send this change' }).click();
   await expect(app.asks.last()).toContainText('In the artifact "Counter": make it blue', { timeout: 15_000 });
@@ -609,6 +611,7 @@ test('EX-031 the design rules go with a page, and not with a question', async ({
   expect(await said()).not.toContain('Designing a screen');
   await app.ask(`a page ${TWEAK_PAGE}`);
   const panel = app.page.getByRole('complementary', { name: /^Artifact panel/ });
+  await panel.getByRole('button', { name: 'Ask Primnox' }).click();
   await panel.getByRole('button', { name: 'Quick edits' }).click();
   await app.page.getByRole('menuitem', { name: 'Polish the design' }).click();
   await expect(app.asks.last()).toContainText('Polish the design');

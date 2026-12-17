@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { diffCounts, lineDiff } from './lineDiff';
 import {
-  Body1Strong,
   Button,
   Caption1,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogSurface,
+  DialogTitle,
   Input,
   Menu,
   MenuDivider,
@@ -25,13 +29,13 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxDocument, PnxSlides, PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxDesktop, PnxImage, PnxMinus, PnxAdd, PnxOptions, PnxCollapse, PnxComment, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxGlobe, PnxHistory, PnxList, PnxPhone, PnxPin, PnxPinFilled, PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxTextLines, PnxUndo, PnxWand, PnxWrench } from '@primnox/ui';
+import { PnxDocument, PnxSlides, PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxDesktop, PnxImage, PnxMinus, PnxAdd, PnxOptions, PnxCollapse, PnxComment, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxEye, PnxGlobe, PnxHistory, PnxList, PnxPhone,  PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxTextLines, PnxUndo, PnxUpload, PnxWand, PnxWrench } from '@primnox/ui';
 import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type FrameHandle, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
 import { DiagramBlock } from './DiagramBlock';
 import { MarkdownMessage } from './MarkdownMessage';
-import { ACCENT, htmlFlavor, codeAsPage, docAsPage, downloadLabel, downloadName, kindIcon, kindLabel, printPage, saveArtifact, saveDocAsPage } from './artifactMeta';
+import { ACCENT, codeAsPage, docAsPage, downloadLabel, downloadName, printPage, saveArtifact, saveDocAsPage } from './artifactMeta';
 import { ResizeHandle, usePaneWidth } from './ResizeHandle';
 import { ArtifactCompare } from './artifact/ArtifactCompare';
 import { ArtifactDock } from './artifact/ArtifactDock';
@@ -42,6 +46,11 @@ import { ArtifactTweaks } from './artifact/ArtifactTweaks';
 import { Present } from './artifact/PresentDialog';
 import { refreshPins, setPinned, usePins } from './data/pinnedArtifacts';
 import { useElementWidth } from './useWidth';
+import { DocEditor } from './workspace/DocEditor';
+import { freshName, type NewFile } from './workspace/newFiles';
+import { TabStrip, type TabFile } from './workspace/TabStrip';
+import { useTabs } from './workspace/tabs';
+import { Dialog } from './Dialog';
 import { applyTweaks, extraCss, needsReload, numberStyles, savedTweaks, styleTexts, withoutTweaks, type Tweaks } from '../lib/artifactTweaks';
 import { FIX_AFTER, fixMessage } from '../lib/autoFix';
 import { readingTime, slidesOf, wordCount } from '../lib/docSlides';
@@ -75,12 +84,16 @@ const useStyles = makeStyles({
   header: {
     display: 'flex',
     alignItems: 'center',
-    gap: tokens.spacingHorizontalS,
-    minHeight: '52px',
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalS} ${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+    gap: '2px',
+    minHeight: '48px',
+    padding: '0 8px',
+    boxSizing: 'border-box',
+    flex: 'none',
     borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    '@media (max-width: 600px)': { overflowX: 'auto', scrollbarWidth: 'none' },
   },
+  /* Under the tabs: which version, how it is being worked on, and where it can go. */
+  second: { flex: 'none', display: 'flex', alignItems: 'center', gap: '4px', minHeight: '44px', padding: '0 8px', boxSizing: 'border-box' },
+  caret: { marginInlineStart: '4px', fontSize: '12px' },
   /* On a phone the panel covers the chat and the buttons are finger-sized: all of
      them pushed Close off the edge, with no other way back. These go there (the panel
      already fills the screen, and a change can be asked for in words), and Close is
@@ -100,15 +113,7 @@ const useStyles = makeStyles({
     '& .fui-Tab[aria-selected="true"]': { backgroundColor: tokens.colorNeutralBackground1 },
     '& .fui-Tab::after, & .fui-Tab::before': { display: 'none' },
   },
-  headerIcon: { color: ACCENT, fontSize: '18px', display: 'grid', flex: 'none' },
-  titleWrap: { flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '2px' },
-  title: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   version: { minWidth: 0, flex: 'none', fontVariantNumeric: 'tabular-nums', color: tokens.colorNeutralForeground3 },
-  menuKind: { display: 'inline-flex', fontSize: '16px', color: tokens.colorNeutralForeground3 },
-  actions: { display: 'flex', alignItems: 'center', gap: '2px', flex: 'none' },
-  split: { display: 'flex', alignItems: 'center' },
-  splitMain: { borderTopRightRadius: 0, borderBottomRightRadius: 0, minWidth: 0 },
-  splitMore: { borderTopLeftRadius: 0, borderBottomLeftRadius: 0, minWidth: '24px', paddingLeft: 0, paddingRight: 0 },
   older: {
     display: 'flex',
     alignItems: 'center',
@@ -193,6 +198,8 @@ const useStyles = makeStyles({
 });
 
 type View = 'preview' | 'source' | 'changes';
+type Mode = 'edit' | 'view' | 'text';
+const MODES: Record<Mode, string> = { edit: 'Editing', view: 'Viewing', text: 'As text' };
 type Device = 'full' | 'tablet' | 'phone';
 const DEVICES: Record<Device, { label: string; width: number | null }> = {
   full: { label: 'Fill the panel', width: null },
@@ -206,6 +213,19 @@ type Selected = { text: string; x: number; y: number };
 
 /* Kinds with something to show besides their text. Code is only ever code,
    so it opens on the code with no switch to flip. */
+/** A document's page without what only the editor needs. */
+function docHtml(el: HTMLElement): string {
+  const c = el.cloneNode(true) as HTMLElement;
+  for (const x of c.querySelectorAll('*')) for (const a of ['data-b', 'data-island', 'data-empty', 'data-math', 'contenteditable']) x.removeAttribute(a);
+  for (const li of c.querySelectorAll<HTMLElement>('li[data-task]')) {
+    li.prepend(li.dataset.task === 'true' ? '☑ ' : '☐ ');
+    li.style.listStyle = 'none';
+  }
+  return c.innerHTML;
+}
+
+/** Worked on as they look, and saved as you go. */
+const LIVE = new Set<string>(['markdown']);
 const RENDERED = new Set(['html', 'svg', 'markdown', 'mermaid']);
 
 /* The artifact, opened beside the chat.
@@ -219,8 +239,8 @@ const RENDERED = new Set(['html', 'svg', 'markdown', 'mermaid']);
  *   code      CodeBlock
  * Code is the raw text for all of them.
  *
- * One header row holds everything: Preview | Code, the title, a version menu,
- * Copy with a menu for Download, and Close. A web page that throws while it
+ * The open files are tabs along the top, with + for another. Under them: how it is
+ * shown, which version, and Share (copy, download, print). Tools float at the foot. A web page that throws while it
  * runs says so under the header, with "Try fixing", which asks in the chat.
  * Selecting text in a document or in the code offers Edit (type the change)
  * and Explain, both asked in the chat about exactly that passage.
@@ -271,6 +291,13 @@ export function ArtifactPanel({
   const [art, setArt] = useState<ArtifactFull | null>(null);
   const [viewing, setViewing] = useState<number | null>(null); // null = follow the latest
   const [view, setView] = useState<View>('preview');
+  const [writing, setWriting] = useState(true);
+  // A file you work on opens ready to be worked on; the others are looked at first.
+  const mode: Mode = view === 'source' ? 'text' : writing ? 'edit' : 'view';
+  const setMode = (m: Mode) => {
+    setWriting(m !== 'view');
+    setView(m === 'text' ? 'source' : 'preview');
+  };
   const [error, setError] = useState<string | null>(null);
   const [runtime, setRuntime] = useState<string[]>([]);
   /** Seconds until a broken page is sent back to be fixed; null when nothing is on its way. */
@@ -288,9 +315,6 @@ export function ArtifactPanel({
   const [work, setWork] = useState<{ html: string; page: string; undo: string[]; last: string } | null>(null);
   const frameHandle = useRef<FrameHandle>(null);
   const [busy, setBusy] = useState(false);
-  /* Renaming: the backend has always taken a new title (PATCH /artifacts/{id});
-     the panel had no way to give it one. */
-  const [renaming, setRenaming] = useState<string | null>(null);
   /* Editing a document by hand: `draft` is the text being typed, null when not
      editing. Saving makes a new version, like a change Primnox makes. */
   const [draft, setDraft] = useState<string | null>(null);
@@ -367,7 +391,9 @@ export function ArtifactPanel({
       undoing.current = false;
     }
   }, [id, latest, loaded]);
-  const showUpdated = updated !== null && updated === latest && atLatest && latest > 1;
+  // What you did yourself is not news.
+  const mine = !!loaded && LIVE.has(loaded.kind) && loaded.summary === 'edited by you';
+  const showUpdated = !mine && updated !== null && updated === latest && atLatest && latest > 1;
 
   const undo = async () => {
     if (!loaded) return;
@@ -448,9 +474,7 @@ export function ArtifactPanel({
   // belongs to the one it started on.
   useEffect(() => { setDraft(null); }, [id]);
 
-  const saveTitle = async () => {
-    const next = (renaming ?? '').trim();
-    setRenaming(null);
+  const nameIt = async (next: string) => {
     if (!loaded || !next || next === loaded.title) return;
     try {
       await api.renameArtifact(loaded.id, next);
@@ -798,6 +822,67 @@ export function ArtifactPanel({
     setHeadings([...(docRef.current?.querySelectorAll<HTMLElement>('h1, h2, h3') ?? [])].map((el) => ({ el, text: el.textContent?.trim() ?? '', level: Number(el.tagName[1]) })).filter((h) => h.text));
   const versionLabel = `v${shown}`;
 
+  /* ── Files open beside this chat ── */
+  const chat = loaded?.conversation_id ?? null;
+  const { ids: openIds, close: dropTab } = useTabs(chat, id);
+  // Titles come from the chat and from what Primnox holds for it: a file made by hand is in no reply.
+  const [held, setHeld] = useState<TabFile[]>([]);
+  useEffect(() => {
+    if (!chat || !onSwitch) return undefined;
+    let on = true;
+    let timer = 0;
+    // Just after a reload the web app is still opening what it holds: a tab with no file yet is asked for again.
+    const ask = (left: number) => void api.artifacts({ conversationId: chat }).then((r) => {
+      if (!on) return;
+      setHeld(r.artifacts);
+      if (left && openIds.some((x) => !r.artifacts.some((a) => a.id === x))) timer = window.setTimeout(() => ask(left - 1), 1200);
+    }, () => undefined);
+    ask(5);
+    return () => { on = false; window.clearTimeout(timer); };
+  }, [chat, id, siblings, onSwitch, loaded?.title, openIds.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const files = useMemo(() => {
+    const all = new Map<string, TabFile>();
+    for (const f of [...(siblings ?? []), ...held]) all.set(f.id, f);
+    if (loaded) all.set(loaded.id, loaded);
+    return all;
+  }, [siblings, held, loaded]);
+  // Looked at on its own (the Library, a Code session), there is only the one.
+  const tabs = onSwitch ? openIds.map((x) => files.get(x)).filter((f): f is TabFile => !!f) : loaded ? [loaded] : [];
+  const others = onSwitch ? [...files.values()].filter((f) => !openIds.includes(f.id)) : [];
+  const closeTab = (x: string) => {
+    const next = dropTab(x);
+    if (x !== id) return;
+    if (next && onSwitch) onSwitch(next);
+    else onClose();
+  };
+  const makeFile = async (f: NewFile) => {
+    if (!chat || !onSwitch) return;
+    try {
+      const made = await api.startArtifact(chat, freshName([...files.values()].map((x) => x.title)), f.kind, f.content);
+      setHeld((h) => [made, ...h]);
+      onChanged?.();
+      onSwitch(made.id);
+    } catch (e) {
+      setError(errorText(e, 'Could not make a new file.'));
+    }
+  };
+  const [deleting, setDeleting] = useState(false);
+  const remove = async () => {
+    setDeleting(false);
+    setBusy(true);
+    try {
+      await api.deleteArtifact(id);
+      setHeld((h) => h.filter((x) => x.id !== id));
+      void refreshPins();
+      onChanged?.();
+      closeTab(id);
+    } catch (e) {
+      setError(errorText(e, 'Could not delete it.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const pinned = usePins().some((p) => p.id === id);
   const togglePin = () => {
     if (!loaded) return;
@@ -1014,7 +1099,48 @@ export function ArtifactPanel({
   ) : null;
 
   const looking = showing === 'preview' && draft === null && !comparing;
-  const tools = loaded && (
+  const live = !!loaded && LIVE.has(loaded.kind) && atLatest && looking && mode === 'edit';
+  const [toolsAt, setToolsAt] = useState<HTMLElement | null>(null);
+  const [stateAt, setStateAt] = useState<HTMLElement | null>(null);
+  const [problemsAt, setProblemsAt] = useState<HTMLElement | null>(null);
+  const onLiveSaved = useCallback((version: number, text: string) => {
+    let grew = false;
+    setArt((a) => {
+      if (!a || a.id !== id) return a;
+      grew = version > a.current_version;
+      const bytes = new Blob([text]).size;
+      return {
+        ...a, content: text, version, current_version: version, summary: 'edited by you',
+        versions: grew
+          ? [...a.versions, { version, summary: 'edited by you', turn_id: null, created_at: Date.now(), bytes }]
+          : a.versions.map((v) => (v.version === version ? { ...v, bytes } : v)),
+      };
+    });
+    if (grew) onChanged?.();
+  }, [id, onChanged]);
+  const docNav = (
+    <>
+          <Menu positioning="below-start" onOpenChange={(_, d) => d.open && readHeadings()}>
+            <MenuTrigger disableButtonEnhancement>
+              <Tooltip content="Outline" relationship="label"><Button appearance="subtle" size="small" icon={<PnxTextLines />} aria-label="Outline" /></Tooltip>
+            </MenuTrigger>
+            <MenuPopover>
+              <MenuList style={{ maxHeight: '50vh', overflowY: 'auto' }}>
+                {headings.length === 0 && <MenuItem disabled>No headings in this document</MenuItem>}
+                {headings.map((h, i) => (
+                  <MenuItem key={i} onClick={() => h.el.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}>
+                    <span className={h.level === 2 ? styles.deepHeading : h.level === 3 ? styles.deeperHeading : undefined}>{h.text}</span>
+                  </MenuItem>
+                ))}
+              </MenuList>
+            </MenuPopover>
+          </Menu>
+          <Tooltip content={`Present as ${slideCount === 1 ? '1 slide' : `${slideCount} slides`}`} relationship="label">
+            <Button appearance="subtle" size="small" icon={<PnxSlides />} aria-label="Present" disabled={!slideCount} onClick={() => setPresenting(true)} />
+          </Tooltip>
+    </>
+  );
+  const tools = loaded && (live ? <span ref={setToolsAt} style={{ display: 'contents' }} /> : (
     <>
       {atLatest && draft === null && (
         <Tooltip content={loaded.kind === 'markdown' ? 'Edit the text yourself' : 'Edit the code yourself'} relationship="label">
@@ -1096,30 +1222,13 @@ export function ArtifactPanel({
       )}
       {isDoc && looking && (
         <>
-          <Menu positioning="above-start" onOpenChange={(_, d) => d.open && readHeadings()}>
-            <MenuTrigger disableButtonEnhancement>
-              <Tooltip content="Outline" relationship="label"><Button appearance="subtle" size="small" icon={<PnxList />} aria-label="Outline" /></Tooltip>
-            </MenuTrigger>
-            <MenuPopover>
-              <MenuList style={{ maxHeight: '50vh', overflowY: 'auto' }}>
-                {headings.length === 0 && <MenuItem disabled>No headings in this document</MenuItem>}
-                {headings.map((h, i) => (
-                  <MenuItem key={i} onClick={() => h.el.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}>
-                    <span className={h.level === 2 ? styles.deepHeading : h.level === 3 ? styles.deeperHeading : undefined}>{h.text}</span>
-                  </MenuItem>
-                ))}
-              </MenuList>
-            </MenuPopover>
-          </Menu>
-          <Tooltip content={`Present as ${slideCount === 1 ? '1 slide' : `${slideCount} slides`}`} relationship="label">
-            <Button appearance="subtle" size="small" icon={<PnxSlides />} aria-label="Present" disabled={!slideCount} onClick={() => setPresenting(true)} />
-          </Tooltip>
+          {docNav}
           <Caption1 className={styles.quiet} title={`${words.toLocaleString()} words`}>{readingTime(words)}</Caption1>
         </>
       )}
       {loaded.kind === 'code' && draft === null && <Caption1 className={styles.quiet}>{content.split('\n').length.toLocaleString()} lines</Caption1>}
     </>
-  );
+  ));
 
   return (
     <aside
@@ -1153,7 +1262,38 @@ export function ArtifactPanel({
     >
       {resizable && !full && <ResizeHandle pane={pane} edge="left" label="Resize artifact panel" />}
       <div className={styles.header} ref={headerRef}>
-        {rendered ? (
+        {loaded ? (
+          <TabStrip
+            tabs={tabs}
+            active={id}
+            others={others}
+            pinned={pinned}
+            busy={busy}
+            onOpen={onSwitch}
+            onClose={closeTab}
+            onNew={onSwitch ? (f) => void makeFile(f) : undefined}
+            onRename={(t) => void nameIt(t)}
+            onDuplicate={() => void duplicate()}
+            onPin={togglePin}
+            onDelete={() => setDeleting(true)}
+          />
+        ) : <span className={styles.grow} />}
+        <Tooltip content={full ? 'Exit full screen (Esc)' : 'Full screen'} relationship="label">
+          <Button
+            appearance="subtle"
+            className={styles.roomy}
+            icon={full ? <PnxCollapse /> : <PnxExpand />}
+            onClick={() => setFull((f) => !f)}
+            aria-label={full ? 'Exit full screen' : 'Full screen'}
+          />
+        </Tooltip>
+        <Tooltip content="Close (Esc)" relationship="label">
+          <Button appearance="subtle" icon={<PnxDismiss />} onClick={onClose} aria-label="Close artifact" className={styles.closeButton} />
+        </Tooltip>
+      </div>
+      {loaded && (
+        <div className={styles.second}>
+          {rendered && !LIVE.has(loaded.kind) && (
           <TabList
             size="small"
             selectedValue={showing === 'changes' ? undefined : showing}
@@ -1164,34 +1304,6 @@ export function ArtifactPanel({
             <Tab value="preview">Preview</Tab>
             <Tab value="source">Code</Tab>
           </TabList>
-        ) : (
-          <span className={styles.headerIcon} aria-hidden="true">
-            {kindIcon(loaded?.kind ?? '', htmlFlavor(loaded?.kind === 'html' ? loaded.content : null))}
-          </span>
-        )}
-        <span className={styles.titleWrap}>
-          {renaming !== null ? (
-            <Input
-              size="small"
-              autoFocus
-              aria-label="Artifact name"
-              value={renaming}
-              maxLength={120}
-              onChange={(_, d) => setRenaming(d.value)}
-              onBlur={saveTitle}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') { e.preventDefault(); void saveTitle(); }
-                if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setRenaming(null); }
-              }}
-            />
-          ) : (
-            <Body1Strong
-              className={styles.title}
-              title={loaded ? `${loaded.title} · ${kindLabel(loaded.kind, loaded.language, htmlFlavor(loaded.kind === 'html' ? loaded.content : null))}. Double-click to rename` : undefined}
-              onDoubleClick={() => loaded && setRenaming(loaded.title)}
-            >
-              {loaded ? loaded.title : 'Artifact'}
-            </Body1Strong>
           )}
           {loaded && latest > 1 && (
             <Menu
@@ -1204,7 +1316,7 @@ export function ArtifactPanel({
                   size="small"
                   icon={<PnxChevronDown />}
                   iconPosition="after"
-                  className={mergeClasses(styles.version, styles.roomy)}
+                  className={styles.version}
                   aria-label={`Version ${shown} of ${latest}. Choose a version`}
                 >
                   {versionLabel}
@@ -1217,6 +1329,13 @@ export function ArtifactPanel({
                       Version {v}
                     </MenuItemRadio>
                   ))}
+                  {live && latest > 1 && (
+                    <>
+                      <MenuDivider />
+                      <MenuItem icon={<PnxHistory />} onClick={() => { setComparing(false); setTimeline((t) => !t); }}>Timeline</MenuItem>
+                      <MenuItem icon={<PnxArrowSwap />} onClick={compare}>Compare two versions</MenuItem>
+                    </>
+                  )}
                   {shown > 1 && (
                     <>
                       <MenuDivider />
@@ -1229,51 +1348,26 @@ export function ArtifactPanel({
               </MenuPopover>
             </Menu>
           )}
-        </span>
-        {loaded && (
-          <span className={styles.actions}>
-            {siblings && siblings.length > 1 && onSwitch && (
-              <Menu positioning="below-end" checkedValues={{ artifact: [id] }} onCheckedValueChange={(_, d) => d.checkedItems[0] !== id && onSwitch(d.checkedItems[0])}>
-                <MenuTrigger disableButtonEnhancement>
-                  <Tooltip content="Artifacts in this chat" relationship="label">
-                    <Button appearance="subtle" size="small" icon={<PnxList />} aria-label={`Artifacts in this chat (${siblings.length})`} />
-                  </Tooltip>
-                </MenuTrigger>
-                <MenuPopover>
-                  <MenuList>
-                    {siblings.map((a) => (
-                      <MenuItemRadio
-                        key={a.id}
-                        name="artifact"
-                        value={a.id}
-                        icon={<span className={styles.menuKind}>{kindIcon(a.kind)}</span>}
-                        secondaryContent={kindLabel(a.kind, a.language)}
-                      >
-                        {a.title}
-                      </MenuItemRadio>
-                    ))}
-                  </MenuList>
-                </MenuPopover>
-              </Menu>
-            )}
-            <span className={styles.split}>
-              <Tooltip content={copied ? 'Copied' : 'Copy'} relationship="label">
-                <Button
-                  appearance="subtle"
-                  size="small"
-                  className={mergeClasses(styles.splitMain, styles.roomy)}
-                  icon={copied ? <PnxCheck className="pnx-pop" /> : <PnxCopy />}
-                  onClick={copy}
-                  aria-label={copied ? 'Copied' : 'Copy'}
-                />
-              </Tooltip>
-              <Menu positioning="below-end">
-                <MenuTrigger disableButtonEnhancement>
-                  <Tooltip content="More ways to save" relationship="label">
-                    <Button appearance="subtle" size="small" className={styles.splitMore} icon={<PnxChevronDown />} aria-label="More ways to save" />
-                  </Tooltip>
-                </MenuTrigger>
-                <MenuPopover>
+          {live && isDoc && docNav}
+          {live && <span ref={setStateAt} />}
+          <span className={styles.grow} />
+          {LIVE.has(loaded.kind) && atLatest && (
+            <Menu positioning="below-end" checkedValues={{ mode: [mode] }} onCheckedValueChange={(_, d) => setMode(d.checkedItems[0] as Mode)}>
+              <MenuTrigger disableButtonEnhancement>
+                <Button appearance="subtle" size="small" icon={mode === 'edit' ? <PnxEdit /> : mode === 'view' ? <PnxEye /> : <PnxCode />} aria-label={`Mode: ${MODES[mode]}`}>
+                  {MODES[mode]}<PnxChevronDown className={styles.caret} />
+                </Button>
+              </MenuTrigger>
+              <MenuPopover><MenuList>
+                {(Object.keys(MODES) as Mode[]).map((m) => <MenuItemRadio key={m} name="mode" value={m}>{MODES[m]}</MenuItemRadio>)}
+              </MenuList></MenuPopover>
+            </Menu>
+          )}
+          <Menu positioning="below-end">
+            <MenuTrigger disableButtonEnhancement>
+              <Button appearance="subtle" size="small" icon={copied ? <PnxCheck className="pnx-pop" /> : <PnxUpload />}>{copied ? 'Copied' : 'Share'}</Button>
+            </MenuTrigger>
+            <MenuPopover>
                   <MenuList>
                     <MenuItem icon={<PnxCopy />} onClick={copy}>
                       Copy
@@ -1295,7 +1389,7 @@ export function ArtifactPanel({
                         icon={<PnxGlobe />}
                         secondaryContent=".html"
                         disabled={showing !== 'preview'}
-                        onClick={() => docRef.current && saveDocAsPage(loaded.title, docRef.current.innerHTML)}
+                        onClick={() => docRef.current && saveDocAsPage(loaded.title, docHtml(docRef.current))}
                       >
                         Download as HTML
                       </MenuItem>
@@ -1316,62 +1410,24 @@ export function ArtifactPanel({
                         disabled={loaded.kind === 'markdown' && showing !== 'preview'}
                         onClick={() =>
                           loaded.kind === 'markdown'
-                            ? docRef.current && printPage(docAsPage(loaded.title, docRef.current.innerHTML))
+                            ? docRef.current && printPage(docAsPage(loaded.title, docHtml(docRef.current)))
                             : printPage(codeAsPage(loaded.title, loaded.content))
                         }
                       >
                         Print or save as PDF
                       </MenuItem>
                     )}
-                    <MenuDivider />
+                    {shown > 1 && <MenuDivider />}
                     {shown > 1 && (
                       <MenuItem icon={<PnxList />} onClick={() => setView(showing === 'changes' ? 'preview' : 'changes')}>
                         {showing === 'changes' ? 'Hide changes' : 'Show changes'}
                       </MenuItem>
                     )}
-                    {/* Here as well as in the header, which has no room for it on a phone. */}
-                    <MenuItem icon={pinned ? <PnxPinFilled /> : <PnxPin />} onClick={togglePin}>
-                      {pinned ? 'Unpin from the sidebar' : 'Pin to the sidebar'}
-                    </MenuItem>
-                    <MenuItem icon={<PnxEdit />} disabled={busy} onClick={() => setRenaming(loaded.title)}>
-                      Rename
-                    </MenuItem>
-                    <MenuItem icon={<PnxCopy />} disabled={busy} onClick={duplicate}>
-                      Duplicate
-                    </MenuItem>
                   </MenuList>
-                </MenuPopover>
-              </Menu>
-            </span>
-          </span>
-        )}
-        {loaded && (
-          <Tooltip content={pinned ? 'Unpin from the sidebar' : 'Pin to the sidebar'} relationship="label">
-            <ToggleButton
-              appearance="subtle"
-              size="small"
-              className={styles.roomy}
-              icon={pinned ? <PnxPinFilled className="pnx-pop" /> : <PnxPin />}
-              checked={pinned}
-              onClick={togglePin}
-              aria-label={pinned ? 'Unpin from the sidebar' : 'Pin to the sidebar'}
-            />
-          </Tooltip>
-        )}
-        <Tooltip content={full ? 'Exit full screen (Esc)' : 'Full screen'} relationship="label">
-          <Button
-            appearance="subtle"
-            size="small"
-            className={styles.roomy}
-            icon={full ? <PnxCollapse /> : <PnxExpand />}
-            onClick={() => setFull((f) => !f)}
-            aria-label={full ? 'Exit full screen' : 'Full screen'}
-          />
-        </Tooltip>
-        <Tooltip content="Close (Esc)" relationship="label">
-          <Button appearance="subtle" size="small" icon={<PnxDismiss />} onClick={onClose} aria-label="Close artifact" className={styles.closeButton} />
-        </Tooltip>
-      </div>
+            </MenuPopover>
+          </Menu>
+        </div>
+      )}
 
       {loaded && !atLatest && (
         <div className={styles.older} role="status">
@@ -1384,6 +1440,8 @@ export function ArtifactPanel({
           </Button>
         </div>
       )}
+
+      {live && <div ref={setProblemsAt} />}
 
       {loaded && showUpdated && (
         <div className={styles.older} role="status">
@@ -1450,7 +1508,8 @@ export function ArtifactPanel({
       ) : (
         <div
           className={styles.body}
-          key={`${loaded.id}-${shown}-${showing}-${comparing}`}
+          // A document saved while it is typed in is the same page, whatever its version says.
+          key={live ? `${loaded.id}-live` : `${loaded.id}-${shown}-${showing}-${comparing}`}
           ref={bodyRef}
           onMouseUp={readSelection}
           onKeyUp={(e) => e.shiftKey && readSelection()}
@@ -1504,6 +1563,21 @@ export function ArtifactPanel({
                   {content}
                 </pre>
               )
+            ) : live ? (
+              <DocEditor
+                id={loaded.id}
+                title={loaded.title}
+                content={content}
+                version={shown}
+                newest={() => api.artifact(loaded.id)}
+                bar={toolsAt}
+                note={stateAt}
+                problems={problemsAt}
+                docRef={docRef}
+                onSaved={onLiveSaved}
+                onNamed={(t) => void nameIt(t)}
+                onTyping={() => setSel(null)}
+              />
             ) : (
               picture(content)
             )}
@@ -1583,7 +1657,19 @@ export function ArtifactPanel({
         />
       )}
       {/* Not while editing by hand: a change from the chat would land under the typing. */}
-      {loaded && draft === null && <ArtifactDock title={loaded.title} tools={tools} lead={quickMenu} working={working} onAsk={onAsk ? ask : undefined} />}
+      {loaded && draft === null && <ArtifactDock over={live} title={loaded.title} tools={tools} lead={quickMenu} working={working} onAsk={onAsk ? ask : undefined} />}
+      {deleting && loaded && (
+        <Dialog open onOpenChange={(_, d) => !d.open && setDeleting(false)}>
+          <DialogSurface><DialogBody>
+            <DialogTitle>Delete “{loaded.title}”?</DialogTitle>
+            <DialogContent>Every version of it goes too. This can’t be undone.</DialogContent>
+            <DialogActions>
+              <Button onClick={() => setDeleting(false)}>Cancel</Button>
+              <Button appearance="primary" onClick={() => void remove()}>Delete</Button>
+            </DialogActions>
+          </DialogBody></DialogSurface>
+        </Dialog>
+      )}
       {presenting && loaded && <Present title={loaded.title} markdown={content} onClose={() => setPresenting(false)} />}
     </aside>
   );

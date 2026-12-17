@@ -35,10 +35,14 @@ class NewArtifactBody(BaseModel):
     title: StrictStr = Field(max_length=service.TITLE_MAX * 4)
     kind: StrictStr
     content: StrictStr
+    # A blank file the person starts, not something kept from a reply.
+    started: StrictBool = False
 
 
 class ContentBody(BaseModel):
     content: StrictStr
+    # The version being typed in: then this is one sitting's work, saved as it goes.
+    base: StrictInt | None = None
 
 
 class DataBody(BaseModel):
@@ -149,9 +153,13 @@ def put_content(artifact_id: str, body: ContentBody) -> dict:
     """The person typed the change themselves (an editable document). A new
     version like any other, so it can be compared and undone the same way."""
     try:
+        if body.base is not None:
+            return service.save_live(artifact_id, body.content, body.base)
         return service.update(artifact_id, content=body.content, summary="edited by you")
     except KeyError as exc:
         raise _missing(exc)
+    except service.Moved:
+        raise HTTPException(status_code=409, detail="This was changed while you were typing.")
     except service.ArtifactError as exc:
         said = str(exc)
         if "empty" in said:
@@ -196,7 +204,8 @@ def save_as_artifact(conversation_id: str, body: NewArtifactBody) -> dict:
     """The person saved something a reply drew (a diagram, a chart) as an
     artifact of this chat, to keep, edit and download like any other."""
     try:
-        return service.create(conversation_id, body.title, body.kind, body.content)
+        return service.create(conversation_id, body.title, body.kind, body.content, blank=body.started,
+                              summary=service.BY_HAND[1] if body.started else None)
     except KeyError:
         # An incognito chat has no row: it keeps nothing, artifacts included.
         raise HTTPException(status_code=400, detail="Artifacts aren't saved in an incognito chat, "

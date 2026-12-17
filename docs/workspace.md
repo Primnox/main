@@ -1,0 +1,62 @@
+# The workspace: Docs, Slides, Design, Sheets, Data, Whiteboard
+
+What the panel beside a chat can make and edit, asked for on 2026-12-17 from screenshots of Claude's.
+A line is ticked only when it works in the app and a test or a screenshot shows it. Keep this
+file true: it is the answer to "is that done?".
+
+Every file is an artifact (`artifacts/service.py`, `web/artifacts.ts`), so it has versions, a pin,
+a place in the Library, and the model can read and change it. New kinds: `sheet`, `board`,
+`slides`, `design`. A Doc is `markdown`. Comments are in the artifact's saved data, not its text.
+
+## The panel
+- [x] A tab for each open file, with its own icon and colour; close, and … (rename, duplicate, pin, download, delete)
+- [x] **+**: what this chat has made, then New (Docs so far; each kind is added once it works)
+- [x] The tabs of a chat are still there when it is opened again
+- [x] Full screen
+- [ ] Ask Primnox, in the floating bar of every kind, about the whole file or what is selected
+- [x] Saves itself while you work; undo and redo; versions
+- [ ] Comments: add to a place, reply, resolve
+- [x] Share: copy, download, the kinds of file each can be saved as
+
+## Docs
+- [x] Blank page: Title, then Start typing
+- [x] Type on the page: headings, bold, italic, strikethrough, code, links
+- [x] Bulleted, numbered and check lists, with levels
+- [x] Tables: add and remove rows and columns
+- [x] Insert: quote, code, divider, picture, diagram, date; and / to insert while typing
+- [x] Outline of the document
+- [ ] Editing, Suggesting, Viewing
+
+## Sheets
+- [ ] Name box, formula line, formulas that follow
+- [ ] Bold, italic, underline, strikethrough; alignment; text and fill colour; borders
+- [ ] Number formats: number, money, percent, date
+- [ ] Dropdown, person, date and checkbox cells
+- [ ] Charts
+- [ ] Several sheets: add, rename, delete, move
+- [ ] Insert and delete rows and columns; column width; sort; freeze
+- [ ] Opens and saves Excel and CSV
+
+## Whiteboard
+- [ ] Endless canvas: pan, zoom
+- [ ] Select, hand, text, sticky note, pen, shapes, connectors, stamps
+- [ ] Ready-made boards (retro, flowchart, kanban, mind map)
+- [ ] Timer
+- [ ] Several pages
+
+## Slides
+- [ ] First slide: Title, Bullets, Image + caption, Blank
+- [ ] Move, resize, edit text, pictures, shapes; slide list; add, duplicate, move, delete
+- [ ] Themes; speaker notes; Present
+- [ ] Saves as PowerPoint
+
+## Design
+- [ ] Artboards: Desktop, Phone, Square, Letter
+- [ ] Select, hand, text, artboard, note, pen, shapes; layers; align
+- [ ] Present; several pages; saves as PNG and SVG
+
+## Data
+- [ ] Dashboard, Visual analysis, Scrollyteller, Visual short: pick one, give it data, Primnox builds it
+
+## Not possible here
+- Two people in one file at once, and sharing by link: Primnox has no server that could read it.

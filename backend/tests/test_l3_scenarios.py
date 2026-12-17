@@ -196,10 +196,11 @@ class TestScenario029RunEditRerun:
 
     def test_executions_are_isolated_from_each_other(self, conversation, scripted,
                                                      sandbox_ready):
-        """Two runs in one turn must not see each other's files."""
+        """Two runs in one turn must not see each other's files. (A file the code names is brought
+        in as a copy, so "change slide 2" works: test_office_edited.py. This one isn't named.)"""
         scripted(
             '<tool name="run_python">\n{"code": "open(\'leak.txt\',\'w\').write(\'first run\')\\nprint(\'wrote\')"}\n</tool>',
-            '<tool name="run_python">\n{"code": "import os; print(\'leak.txt\' in os.listdir(\'.\'))"}\n</tool>',
+            '<tool name="run_python">\n{"code": "import os; print(any(f.startswith(\'leak\') for f in os.listdir(\'.\')))"}\n</tool>',
             "Each run had its own directory.",
         )
         tid = run_turn(conversation, "write a file then check for it")
