@@ -62,7 +62,7 @@ function useFound(chats: ChatRow[]): Found | null {
 /* What can be recognised from a glance; the rest (code, a diagram) gets its colour's drawing. */
 const PICTURED = ['html', 'svg', 'slides', 'design', 'board', 'markdown', 'sheet'];
 
-function Picture({ thing }: { thing: Thing }) {
+function Picture({ thing, big }: { thing: Thing; big: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [at, setAt] = useState<{ w: number; h: number } | null>(null);
   useEffect(() => {
@@ -72,9 +72,15 @@ function Picture({ thing }: { thing: Thing }) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // Words and figures at a size you can read on the desk, not a page seen from far off.
+  const near = thing.file?.kind === 'markdown' || thing.file?.kind === 'sheet' ? (big ? 1.9 : 1.4) : 1;
   return (
     <span ref={ref} className="pnx-tile-picture" data-of={thing.file?.kind} aria-hidden="true">
-      {at && at.w > 160 && at.h > 60 && thing.file && <ArtifactThumb id={thing.id} kind={thing.file.kind} version={thing.file.version} title={thing.title} width={at.w} height={at.h} />}
+      {at && at.w > 160 && at.h > 60 && thing.file && (
+        <span style={{ display: 'block', width: at.w / near, height: at.h / near, zoom: near }}>
+          <ArtifactThumb id={thing.id} kind={thing.file.kind} version={thing.file.version} title={thing.title} width={Math.floor(at.w / near)} height={Math.floor(at.h / near)} />
+        </span>
+      )}
     </span>
   );
 }
@@ -103,7 +109,7 @@ export function Desk({ onStart }: { onStart: (text: string) => void }) {
       {things.map((t, i) => (
         <li key={t.key} className="pnx-slot" data-slot={i} style={{ animationDelay: `${i * 45}ms` }}>
           <button type="button" className="pnx-tile" data-kind={t.kind} style={{ backgroundColor: colours[i], color: INK }} onClick={(e) => open(t, e.currentTarget)}>
-            {i < 2 && t.file && PICTURED.includes(t.file.kind) ? <Picture thing={t} /> : i !== 2 && <DeskArt seed={t.key} drawn={(COLOURS as readonly string[]).indexOf(colours[i])} />}
+            {i < 2 && t.file && PICTURED.includes(t.file.kind) ? <Picture thing={t} big={i === 0} /> : i !== 2 && <DeskArt seed={t.key} drawn={(COLOURS as readonly string[]).indexOf(colours[i])} />}
             <span className="pnx-tile-title">{t.title}</span>
             <span className="pnx-tile-line">
               {t.live === 'working' && <i className="pnx-tile-live" aria-hidden="true" />}

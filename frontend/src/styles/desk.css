@@ -51,7 +51,8 @@
 @keyframes pnx-tile-live { 50% { transform: scale(0.45); } }
 /* What was made, laid on the tile like a sheet of paper, running off its edge. */
 .pnx-tile-picture { position: relative; order: 2; flex: 1; min-height: 0; margin: 10px -34px -40px 12%; display: block; }
-.pnx-tile-picture > * { display: block; border-radius: 14px !important; box-shadow: none !important; transform: rotate(-2deg); transform-origin: 0 100%; }
+.pnx-tile-picture > span > span { display: block; border-radius: 14px !important; box-shadow: none !important; }
+.pnx-tile-picture > * { transform: rotate(-2deg); transform-origin: 0 100%; }
 .pnx-tile-picture:is([data-of='slides'], [data-of='design'], [data-of='board']) img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
 .pnx-tile-picture[data-of='board'] img { inset: 14px; width: calc(100% - 14px); }
 
