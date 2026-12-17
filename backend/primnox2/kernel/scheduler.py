@@ -528,7 +528,7 @@ class Scheduler:
         # Bound once, not per iteration: a settings change landing mid-turn
         # would otherwise move the ceiling under a loop that is already running.
         in_code = _planning_room(conversation_id) > 0
-        max_steps = tools.max_tool_steps(in_code)
+        max_steps = tools.max_tool_steps(in_code, _model_for(payload.get("model_profile")))
 
         # One ledger per turn. It holds counters and the decisions already
         # taken, never the message list — so it cannot edit what has been
@@ -924,6 +924,8 @@ class Scheduler:
             if failing_streak.get(call["name"], 0) >= _FAIL_END_AT:
                 ended_early = "repeating"
                 break
+            if in_code and earlier is None and result.get("status", "success") == "success":
+                corrections = blocked_repeats = 0
             if call["name"] in _WRITE_TOOLS and result.get("summary") == "no changes":
                 no_change_streak += 1
             elif call["name"] in _WRITE_TOOLS:
@@ -935,6 +937,12 @@ class Scheduler:
                     and result.get("status", "success") == "success"
                     and result.get("summary") != "no changes"):
                 edited_since_check = True
+                # A file changed, so the job moved on: what is counted to catch a model
+                # going in circles starts again. Six builds that fail with a fix between
+                # each, or two slips an hour apart, are work.
+                failing_streak.clear()
+                for seen in seen_calls.values():
+                    seen["streak"] = 0
             elif call["name"] == "code_check":
                 edited_since_check = False      # it just ran; the model saw how it went
             if call["name"] in _CODE_TOOLS:
@@ -1598,6 +1606,17 @@ def _call_key(call: dict) -> str:
     except (TypeError, ValueError):
         args = repr(call.get("arguments"))
     return f'{call.get("name")}:{args}'
+
+
+def _model_for(profile: "str | None") -> str:
+    """The model a turn is about to use, or "" when that can't be told."""
+    try:
+        if profile:
+            from ..settings import models as saved
+            return next((str(p.get("model") or "") for p in saved.profiles() if p.get("name") == profile), "")
+        return str(gateway.active_provider()[1] or "")
+    except Exception:                                         # noqa: BLE001
+        return ""
 
 
 def _repeat_is_pointless(name: str, earlier: dict) -> bool:

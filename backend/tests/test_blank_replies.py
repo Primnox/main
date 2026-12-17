@@ -329,3 +329,33 @@ def test_a_code_job_gets_more_steps_than_a_chat(monkeypatch, tmp_path):
     _, turn = _code_turn(monkeypatch, tmp_path, *writes, _reply("Built."))
     assert len(list(tmp_path.glob("f*.txt"))) == 35
     assert turn["assistant_message"]["text"].endswith("Built.")
+
+
+def test_deepseek_has_no_step_limit_unless_the_person_set_one(monkeypatch):
+    from primnox2.settings import tunables
+    for code in (False, True):
+        assert runtime.max_tool_steps(code, "deepseek/deepseek-v4.1-flash-1214") == runtime.NO_LIMIT
+        assert runtime.max_tool_steps(code, "deepseek-chat") == runtime.NO_LIMIT
+    assert runtime.max_tool_steps(True, "openai/gpt-6-luna") == 150 and runtime.max_tool_steps(False, "") == 30
+    assert runtime.max_tool_steps(True, "someone/not-deepseek") == 150
+    real = tunables.get
+    monkeypatch.setattr(tunables, "get", lambda k: 12 if k == "tools.code_max_steps" else real(k))
+    assert runtime.max_tool_steps(True, "deepseek/deepseek-v4.1-flash") == 12
+
+
+def _write_call(n, text=None):
+    return _reply(calls=[{"index": 0, "function": {"name": "code_write", "arguments": json.dumps({"path": f"f{n}.txt", "content": text or str(n)})}}])
+
+
+def test_a_deepseek_job_goes_past_every_old_limit(monkeypatch, tmp_path):
+    """160 files, with a broken call now and then: past 30 and 150 steps, and past the second slip."""
+    from primnox2.coding import sessions
+    broken = _reply('<tool name="code_write">\n{"path": "x.txt", "content": "a" b}\n</tool>')
+    replies = [r for n in range(160) for r in ([broken, _write_call(n)] if n % 50 == 10 else [_write_call(n)])]
+    _serve(monkeypatch, *replies, _reply("Built."), model="deepseek/deepseek-v4.1-flash")
+    monkeypatch.setattr(gateway, "active_provider", lambda: (gateway.OpenAICompatProvider("https://openrouter.ai/api/v1", "k", "deepseek/deepseek-v4.1-flash"), "deepseek/deepseek-v4.1-flash"))
+    conv = sessions.create(str(tmp_path), "auto")["id"]
+    wait_for_turn(run_turn(conv, "Build the app"), timeout=400)
+    turn = turns.get_history(conv)[-1]
+    assert len(list(tmp_path.glob("f*.txt"))) == 160, turn["status"]
+    assert turn["status"] == "completed" and turn["assistant_message"]["text"].endswith("Built.")

@@ -109,9 +109,21 @@ _VARIANTS: list[re.Pattern] | None = None
 _VARIANT_NAMES: list[str] = []
 
 # A model that emits tool blocks forever is a loop, not a conversation.
-def max_tool_steps(code: bool = False) -> int:
+# Models whose turns have no step limit (the owner's choice, 2026-12-18): cheap enough
+# that the daily limit is what should end a job. Still in place for them: that limit,
+# Stop, and the checks for a model going round in circles.
+_NO_STEP_LIMIT = re.compile(r"(?:^|/)deepseek", re.I)
+NO_LIMIT = 1_000_000
+
+
+def max_tool_steps(code: bool = False, model: str = "") -> int:
     from ..settings import tunables
-    return tunables.get("tools.code_max_steps" if code else "tools.max_steps")
+    key = "tools.code_max_steps" if code else "tools.max_steps"
+    steps = tunables.get(key)
+    # A number the person set themselves is kept, whatever the model.
+    if _NO_STEP_LIMIT.search(model or "") and steps == tunables.REGISTRY[key].default:
+        return NO_LIMIT
+    return steps
 
 
 MAX_TOOL_STEPS = 8   # default; the live value comes from max_tool_steps()

@@ -62,6 +62,10 @@ Primnox stops when paid models have cost $0.25 in a day, says so, and sends noth
 
 The price of each reply is under it, beside the time.
 
+### How long a job may run
+
+DeepSeek models have no limit on steps. Others stop after 30 in a chat and 150 in a Code session; say **continue** to go on. Set your own number under [Tuning](tuning.html), and it holds for every model. The daily limit, **Stop**, and the check for a model going in circles work either way.
+
 ### Why one question can cost more than another
 
 A reply that uses tools is several requests, and each sends the conversation again. Primnox describes only the tools a chat looks like it needs, and names the rest, so a simple question sends about a third less.
