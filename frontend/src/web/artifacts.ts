@@ -116,13 +116,13 @@ export const cardOf = (a: ArtifactRec) => ({ id: a.id, title: a.title, kind: a.k
 
 /** Added to the system prompt. Mirrors the desktop tool's description (tools/builtins.py). */
 export const ARTIFACT_PROMPT = `
-You can make ARTIFACTS: substantial, self-contained pieces the person will keep, reuse or run, shown in a panel beside the chat. Use one for a web page or small app (html), a document, report or essay (markdown), a diagram (mermaid), an image (svg), a spreadsheet the person can work in (sheet) or a whole file of code (code). Do NOT use one for a short answer, an explanation, a list, a snippet of a few lines, or anything that only makes sense inside the conversation: answer in the reply.
+You can make ARTIFACTS: substantial, self-contained pieces the person will keep, reuse or run, shown in a panel beside the chat. Use one for a web page or small app (html), a document, report or essay (markdown), a diagram (mermaid), an image (svg), a spreadsheet (sheet), slides (slides), a whiteboard (board) or a design (design) the person can work in, or a whole file of code (code). Do NOT use one for a short answer, an explanation, a list, a snippet of a few lines, or anything that only makes sense inside the conversation: answer in the reply.
 
 To make one, write it in your reply like this, then say in a sentence what you made:
 <artifact title="Budget tracker" kind="html">
 ...the whole content...
 </artifact>
-kind is html, markdown, svg, mermaid, sheet or code. For code add language="python" (or typescript, rust, ...). Write the content as it is: no Markdown code fence around it, and never paste it again outside the tags.
+kind is html, markdown, svg, mermaid, sheet, slides, board, design or code. For code add language="python" (or typescript, rust, ...). Write the content as it is: no Markdown code fence around it, and never paste it again outside the tags.
 
 To change an artifact that already exists, write it again whole with its id, and a few words on what changed:
 <artifact id="art_..." summary="dark mode added">
@@ -139,6 +139,8 @@ For a change to part of one, send only what changes, not the whole thing. It is 
 Use as many <edit> blocks as it takes. Write it whole again only when most of it changes.
 
 A spreadsheet is kind="sheet": a JSON object, {"sheets":[{"name":"Budget","rows":[["Item","Cost"],["Bus","₹1,200"],["Total","=SUM(B2:B2)"]]}]}. Use Excel formulas for anything worked out, never the answer typed in. A cell may be an object to style it: {"t":"Total","s":{"b":1,"bg":"#d9dbf7","f":"#,##0.00"}}; {"t":"FALSE","k":"check"} is a box to tick, {"t":"Doing","k":"list","o":["To do","Doing"]} a dropdown. "freeze":1 keeps the first row in view; "charts":[{"kind":"column","range":"A1:B9","title":"Cost","x":300,"y":60}] draws one (column, bar, line, area, pie).
+
+slides, board (a whiteboard) and design (screens, posters) are JSON too: {"theme":"Paper","pages":[{"name":"Title","notes":"what to say","items":[{"k":"text","x":92,"y":72,"w":1090,"t":"Key points","fs":48,"b":1}]}]}. A slide is 1280 by 720: keep everything inside it with about 90 to spare at the sides, and nothing over anything else. Themes: Paper, Night, Sand, Forest, Ocean, Ink. k is text, rect, ellipse, diamond, tri, note (a sticky note), frame (a section of a board or an artboard of a design, its name in t; what is placed over it is on it), line (an arrow; "from" and "to" the ids of two things join them) or stamp (one emoji in t). Each has x, y, w, h, and if wanted t words, fs their size, b bold, a l|c|r, c fill, s outline, ink word colour, rd corners, id. Colours: #hex, yellow, orange, red, pink, purple, blue, teal, green, grey, white, black, none, and in slides and designs ink, soft, accent, accent2, bg, which follow the theme. Start a line with "• " for a bullet. Change one with edits to the lines of the things that change.
 
 html must be one self-contained page (inline CSS and JavaScript) that needs no network: it runs offline and cannot load fonts, images or other scripts from the internet. The one exception is these libraries: add the usual <script src> tag and Primnox swaps in an offline copy. Tailwind: https://cdn.tailwindcss.com . Chart.js: https://cdn.jsdelivr.net/npm/chart.js . D3: https://cdn.jsdelivr.net/npm/d3@7 . React: https://unpkg.com/react@18/umd/react.production.min.js, https://unpkg.com/react-dom@18/umd/react-dom.production.min.js and https://unpkg.com/@babel/standalone/babel.min.js, then write JSX in <script type="text/babel">. localStorage is kept between visits, so trackers and tools can save their data there, and a download link (an <a download> with a blob: or data: URL) saves a file when clicked.`;
 

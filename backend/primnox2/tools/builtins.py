@@ -1466,7 +1466,7 @@ register(ToolSpec(
     description=("Make an ARTIFACT: a substantial, self-contained piece the user will keep, "
                  "reuse or run, shown in a panel beside the chat. Use it for a web page or "
                  "small app (html), a document, report or essay (markdown), a diagram "
-                 "(mermaid) or image (svg), a spreadsheet the user can work in (sheet), or a whole file of code (code). Do NOT use it for "
+                 "(mermaid) or image (svg), a spreadsheet (sheet), slides (slides), a whiteboard (board) or a design (design) the user can work in, or a whole file of code (code). Do NOT use it for "
                  "a short answer, an explanation, a list, a snippet of a few lines or anything "
                  "that only makes sense inside the conversation: answer in the reply. To change "
                  "an artifact you already made, use artifact_update, not this. html must be one "
@@ -1485,11 +1485,12 @@ register(ToolSpec(
                  "visits (up to 5 MB), so trackers and tools can save their data there, and a "
                  "download link or button (an <a download> with a blob: or data: URL) saves the "
                  "file for the user when they click it. "
-                 'A spreadsheet is kind="sheet": a JSON object, {"sheets":[{"name":"Budget","rows":[["Item","Cost"],["Bus","₹1,200"],["Total","=SUM(B2:B2)"]]}]}. Use Excel formulas for anything worked out, never the answer typed in. A cell may be an object to style it: {"t":"Total","s":{"b":1,"bg":"#d9dbf7","f":"#,##0.00"}}; {"t":"FALSE","k":"check"} is a box to tick, {"t":"Doing","k":"list","o":["To do","Doing"]} a dropdown. "freeze":1 keeps the first row in view; "charts":[{"kind":"column","range":"A1:B9","title":"Cost","x":300,"y":60}] draws one (column, bar, line, area, pie).'),
+                 'A spreadsheet is kind="sheet": a JSON object, {"sheets":[{"name":"Budget","rows":[["Item","Cost"],["Bus","₹1,200"],["Total","=SUM(B2:B2)"]]}]}. Use Excel formulas for anything worked out, never the answer typed in. A cell may be an object to style it: {"t":"Total","s":{"b":1,"bg":"#d9dbf7","f":"#,##0.00"}}; {"t":"FALSE","k":"check"} is a box to tick, {"t":"Doing","k":"list","o":["To do","Doing"]} a dropdown. "freeze":1 keeps the first row in view; "charts":[{"kind":"column","range":"A1:B9","title":"Cost","x":300,"y":60}] draws one (column, bar, line, area, pie). '
+                 'slides, board (a whiteboard) and design (screens, posters) are JSON too: {"theme":"Paper","pages":[{"name":"Title","notes":"what to say","items":[{"k":"text","x":92,"y":72,"w":1090,"t":"Key points","fs":48,"b":1}]}]}. A slide is 1280 by 720: keep everything inside it with about 90 to spare at the sides, and nothing over anything else. Themes: Paper, Night, Sand, Forest, Ocean, Ink. k is text, rect, ellipse, diamond, tri, note (a sticky note), frame (a section of a board or an artboard of a design, its name in t; what is placed over it is on it), line (an arrow; "from" and "to" the ids of two things join them) or stamp (one emoji in t). Each has x, y, w, h, and if wanted t words, fs their size, b bold, a l|c|r, c fill, s outline, ink word colour, rd corners, id. Colours: #hex, yellow, orange, red, pink, purple, blue, teal, green, grey, white, black, none, and in slides and designs ink, soft, accent, accent2, bg, which follow the theme. Start a line with "• " for a bullet. Change one with edits to the lines of the things that change.'),
     parameters={
         "title": {"type": "string", "required": True, "description": "A short name, e.g. 'Budget tracker'."},
         "kind": {"type": "string", "required": True,
-                 "description": "html | markdown | svg | mermaid | sheet | code"},
+                 "description": "html | markdown | svg | mermaid | sheet | slides | board | design | code"},
         "content": {"type": "string", "required": True,
                     "description": "The whole thing: the page's HTML, the document's markdown, the "
                                    "<svg> markup, the mermaid source or the file's code. At most 2 MB."},

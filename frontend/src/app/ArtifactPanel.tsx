@@ -46,13 +46,14 @@ import { ArtifactTweaks } from './artifact/ArtifactTweaks';
 import { Present } from './artifact/PresentDialog';
 import { refreshPins, setPinned, usePins } from './data/pinnedArtifacts';
 import { useElementWidth } from './useWidth';
+import { DataStart, isBlankData } from './workspace/DataStart';
 import { DocEditor } from './workspace/DocEditor';
 import { SheetEditor } from './workspace/SheetEditor';
 import { CanvasEditor } from './workspace/CanvasEditor';
 import { DesignEditor, SlidesEditor } from './workspace/SlidesEditor';
-import { readCanvas, svgOf } from '../lib/canvas';
+import { svgOf } from '../lib/canvas';
 import { canvasAsPptx } from '../lib/canvasPptx';
-import { artboards } from '../lib/slideLayouts';
+import { artboards, openCanvas } from '../lib/slideLayouts';
 import { asText, readSheet, size } from '../lib/sheetDoc';
 import { sheetAsXlsx } from '../lib/sheetXlsx';
 import { freshName, type NewFile } from './workspace/newFiles';
@@ -224,15 +225,15 @@ type Selected = { text: string; x: number; y: number };
 /** The app's own words colour, for a board saved as a picture: it has no background of its own. */
 const appInk = () => getComputedStyle(document.querySelector('.fui-FluentProvider') ?? document.body).color || '#1b1b20';
 /** A board, slides or a design to look at: each page as a picture. */
-function CanvasLook({ text, title }: { text: string; title: string }) {
+function CanvasLook({ kind, text, title }: { kind: string; text: string; title: string }) {
   const made = useMemo(() => {
     try {
-      const f = readCanvas(text);
+      const f = openCanvas(kind, text);
       return f.pages.map((p, i) => ({ id: p.id, name: p.name, svg: svgOf(f, i, { ink: appInk() }) }));
     } catch {
       return null;
     }
-  }, [text]);
+  }, [kind, text]);
   if (!made) return <div style={{ padding: 24 }}>This version can’t be shown. Switch to As text to read it.</div>;
   return (
     <div style={{ padding: 24, display: 'grid', gap: 24 }} aria-label={title}>
@@ -739,7 +740,9 @@ export function ArtifactPanel({
   const quick = (what: string) => loaded && ask(`In the artifact "${loaded.title}": ${what}`);
 
   const content = loaded?.content ?? '';
-  const isPage = loaded?.kind === 'html';
+  /** A Data file nothing has been built in yet: there is no page to look at or to change. */
+  const blankData = loaded?.kind === 'html' && isBlankData(content);
+  const isPage = loaded?.kind === 'html' && !blankData;
 
   /* ── Point and change ── */
   const numbered = useMemo(() => (isPage ? numberElements(content) : ''), [isPage, content]);
@@ -1101,7 +1104,7 @@ export function ArtifactPanel({
         </ArtifactStage>
       );
     }
-    if (CANVAS.has(loaded.kind)) return <CanvasLook text={text} title={loaded.title} />;
+    if (CANVAS.has(loaded.kind)) return <CanvasLook kind={loaded.kind} text={text} title={loaded.title} />;
     if (loaded.kind === 'sheet') return <SheetLook text={text} title={loaded.title} />;
     if (loaded.kind === 'markdown') {
       return (
@@ -1164,11 +1167,11 @@ export function ArtifactPanel({
   const [pageShown, setPageShown] = useState(0);
   const canvas = !!loaded && CANVAS.has(loaded.kind);
   /** The page on screen, or the last there is in the version being looked at. */
-  const pageAtMost = (() => { try { return canvas ? Math.min(pageShown, readCanvas(content).pages.length - 1) : 0; } catch { return 0; } })();
+  const pageAtMost = (() => { try { return canvas ? Math.min(pageShown, openCanvas(loaded!.kind, content).pages.length - 1) : 0; } catch { return 0; } })();
   const readable = useMemo(() => {
     if (!loaded || (loaded.kind !== 'sheet' && !CANVAS.has(loaded.kind))) return true;
     try {
-      return !!(loaded.kind === 'sheet' ? readSheet(loaded.content) : readCanvas(loaded.content));
+      return !!(loaded.kind === 'sheet' ? readSheet(loaded.content) : openCanvas(loaded.kind, loaded.content));
     } catch {
       return false;
     }
@@ -1216,7 +1219,7 @@ export function ArtifactPanel({
   };
   const tools = loaded && (live ? <span ref={setToolsAt} style={{ display: 'contents' }} /> : (
     <>
-      {atLatest && draft === null && (
+      {atLatest && draft === null && !blankData && (
         <Tooltip content={loaded.kind === 'markdown' ? 'Edit the text yourself' : 'Edit the code yourself'} relationship="label">
           <Button appearance="subtle" size="small" icon={<PnxEdit />} aria-label={loaded.kind === 'markdown' ? 'Edit text' : 'Edit code'} onClick={startEdit} />
         </Tooltip>
@@ -1367,7 +1370,7 @@ export function ArtifactPanel({
       </div>
       {loaded && (
         <div className={styles.second}>
-          {rendered && !LIVE.has(loaded.kind) && (
+          {rendered && !LIVE.has(loaded.kind) && !blankData && (
           <TabList
             size="small"
             selectedValue={showing === 'changes' ? undefined : showing}
@@ -1470,19 +1473,19 @@ export function ArtifactPanel({
                     {canvas && readable && (
                       <>
                         {loaded.kind === 'slides' && (
-                          <MenuItem icon={<PnxSlides />} secondaryContent=".pptx" onClick={() => void canvasAsPptx(readCanvas(content)).then((b) => onDownload(b, downloadName(loaded.title, 'svg').replace(/svg$/, 'pptx')), (e) => setError(errorText(e, 'Could not make the PowerPoint file.')))}>
+                          <MenuItem icon={<PnxSlides />} secondaryContent=".pptx" onClick={() => void canvasAsPptx(openCanvas(loaded!.kind, content)).then((b) => onDownload(b, downloadName(loaded.title, 'svg').replace(/svg$/, 'pptx')), (e) => setError(errorText(e, 'Could not make the PowerPoint file.')))}>
                             PowerPoint slides
                           </MenuItem>
                         )}
-                        {loaded.kind === 'design' && artboards(readCanvas(content), pageAtMost).slice(0, 12).map((a, n) => (
+                        {loaded.kind === 'design' && artboards(openCanvas(loaded!.kind, content), pageAtMost).slice(0, 12).map((a, n) => (
                           <MenuItem key={n} icon={<PnxImage />} secondaryContent=".png" onClick={() => void svgToPng(svgOf(a.file, 0), 'transparent').then((b) => onDownload(b, downloadName(`${loaded.title} ${a.name}`, 'svg').replace(/svg$/, 'png')), () => setError('Could not turn this into a PNG. Save it as SVG instead.'))}>
                             {a.name}
                           </MenuItem>
                         ))}
-                        <MenuItem icon={<PnxImage />} secondaryContent=".png" onClick={() => void svgToPng(svgOf(readCanvas(content), pageAtMost, { ink: '#1b1b20', bg: loaded.kind === 'board' ? '#ffffff' : undefined }), 'transparent').then((b) => onDownload(b, downloadName(loaded.title, 'svg').replace(/svg$/, 'png')), () => setError('Could not turn this into a PNG. Save it as SVG instead.'))}>
+                        <MenuItem icon={<PnxImage />} secondaryContent=".png" onClick={() => void svgToPng(svgOf(openCanvas(loaded!.kind, content), pageAtMost, { ink: '#1b1b20', bg: loaded.kind === 'board' ? '#ffffff' : undefined }), 'transparent').then((b) => onDownload(b, downloadName(loaded.title, 'svg').replace(/svg$/, 'png')), () => setError('Could not turn this into a PNG. Save it as SVG instead.'))}>
                           This page as a PNG
                         </MenuItem>
-                        <MenuItem icon={<PnxImage />} secondaryContent=".svg" onClick={() => saveArtifact(loaded.title, 'svg', null, svgOf(readCanvas(content), pageAtMost, { ink: '#1b1b20', bg: loaded.kind === 'board' ? '#ffffff' : undefined }))}>
+                        <MenuItem icon={<PnxImage />} secondaryContent=".svg" onClick={() => saveArtifact(loaded.title, 'svg', null, svgOf(openCanvas(loaded!.kind, content), pageAtMost, { ink: '#1b1b20', bg: loaded.kind === 'board' ? '#ffffff' : undefined }))}>
                           This page as an SVG
                         </MenuItem>
                       </>
@@ -1671,6 +1674,8 @@ export function ArtifactPanel({
                   {content}
                 </pre>
               )
+            ) : blankData && looking ? (
+              <DataStart key={loaded.id} title={loaded.title} working={working} onAsk={onAsk ? ask : undefined} />
             ) : live && !readable ? (
               <div className={styles.status}>This file has a mistake in it, so it can’t be opened to work on. Go back a version, fix it under As text, or ask Primnox to repair it.</div>
             ) : live && loaded.kind === 'board' ? (
@@ -1775,7 +1780,7 @@ export function ArtifactPanel({
         />
       )}
       {/* Not while editing by hand: a change from the chat would land under the typing. */}
-      {loaded && draft === null && <ArtifactDock over={live} lift={loaded.kind === 'sheet'} title={loaded.title} tools={tools} lead={quickMenu} working={working} onAsk={onAsk ? ask : undefined} />}
+      {loaded && draft === null && !blankData && <ArtifactDock over={live} lift={loaded.kind === 'sheet'} title={loaded.title} tools={tools} lead={quickMenu} working={working} onAsk={onAsk ? ask : undefined} />}
       {deleting && loaded && (
         <Dialog open onOpenChange={(_, d) => !d.open && setDeleting(false)}>
           <DialogSurface><DialogBody>

@@ -17,6 +17,7 @@ import {
   type Box, type CanvasFile, type Item, type Kind, type Page, type Theme,
 } from '../../lib/canvas';
 import { svgDataUrl } from '@primnox/ui';
+import { openCanvas } from '../../lib/slideLayouts';
 import { Dialog } from '../Dialog';
 import { keyHint } from '../shortcuts';
 import { SavedNote } from './DocEditor';
@@ -75,7 +76,7 @@ export function CanvasEditor(props: WorkProps & {
 }) {
   const { title, mode, bar, note, problems, onPage, onAsk } = props;
   const s = useStyles();
-  const { steps, live, problem } = useWorkFile(props, readCanvas, writeCanvas);
+  const { steps, live, problem } = useWorkFile(props, (t) => openCanvas(mode, t), writeCanvas);
   const file = steps.now;
   const [pageAt, setPageAt] = useState(0);
   const at = Math.min(pageAt, file.pages.length - 1);

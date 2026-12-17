@@ -1,8 +1,14 @@
 /* Ready-made slides and artboards. Colours are the theme's words (ink, accent…), so a deck changes
  * its whole look by changing its theme. */
-import { newId, svgOf, textBox, touches, writeCanvas, type CanvasFile, type Item } from './canvas';
+import { newId, readCanvas, svgOf, textBox, touches, writeCanvas, type CanvasFile, type Item } from './canvas';
 
 export const SLIDE: [number, number] = [1280, 720];
+/** A board, slides or a design as it is opened. Slides have a size, whether or not whoever wrote them said so. */
+export function openCanvas(kind: string, text: string): CanvasFile {
+  const f = readCanvas(text);
+  if (kind === 'board') return { v: 1, pages: f.pages };
+  return kind === 'slides' ? { theme: 'Paper', ...f, size: f.size ?? SLIDE } : { v: 1, theme: f.theme ?? 'Paper', pages: f.pages };
+}
 type Part = Partial<Item> & Pick<Item, 'k' | 'x' | 'y' | 'w'>;
 const part = (p: Part): Item => {
   const it = { id: newId(), h: 40, ...p } as Item;

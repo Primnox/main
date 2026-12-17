@@ -10,6 +10,13 @@
   A block nobody touched keeps its Markdown exactly as it was written.
 - **Sheets**: a grid with formulas (across sheets too), number formats, colours, borders, checkboxes, dropdowns, charts,
   sorting and frozen rows. Saves as Excel or CSV. The model can make and change one.
+- **Whiteboard**: notes, shapes, sections, arrows that follow what they join, pen, highlighter, stamps, pictures, five
+  ready-made boards, pages and a timer. Saves as PNG or SVG.
+- **Slides**: ready-made layouts, six themes, speaker notes, presenting. Saves as PowerPoint with real text and shapes.
+- **Design**: artboards (Desktop, Phone, Square, Letter), layers, lining up, presenting, each artboard as a picture.
+- **Data**: paste rows or choose a file, pick a dashboard, an analysis, a scrolling story or a short, and Primnox builds it.
+- **New file** beside the message box starts one before anything has been said.
+- The model can make and change all of these, and is told which files are open and which you changed by hand.
 - Editing, Viewing or As text; Share holds copy, download and print; **Ask Primnox** sits in the same bar.
 - If the chat changes a document while you type in it, you choose which to keep.
 - Fixed: opening a diagram from its card crashed the page in Safari.

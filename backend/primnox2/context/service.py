@@ -380,7 +380,8 @@ def build(
             bundle.truncated_assets = truncated
             spent += used
 
-    files_block = _files_block(conversation_id, set(bundle.asset_ids) if turn_id else set())
+    files_block = "\n\n".join(x for x in (_files_block(conversation_id, set(bundle.asset_ids) if turn_id else set()),
+                                             _artifacts_block(conversation_id)) if x)
     spent += estimate_tokens(files_block) if files_block else 0
 
     # ── history, newest first, then restored to chronological order ───────
@@ -790,6 +791,29 @@ def _files_block(conversation_id: str, shown: set[str]) -> str:
             lines.append(f"The person changed {name} by hand after you last saw it (asset {a['id']}). Keep their changes. "
                          + (f"It now says:\n{_clip(says, EDITED_TOKENS)}" if says else "Open it to see what it says now."))
     return "\n\n".join(lines)
+
+
+ARTIFACTS_LISTED = 20
+
+
+def _artifacts_block(conversation_id: str) -> str:
+    """The artifacts of the chat by id, and which the person has worked on since.
+
+    Someone can start one themselves and then ask for a change to it: no reply in the history
+    made it, so without this the model had never heard of it. And one they changed by hand is not
+    what the model last wrote; changed from memory, their work would be written over."""
+    from ..artifacts import service as artifacts
+
+    if ephemeral.is_incognito(conversation_id):
+        return ""
+    rows = artifacts.list_artifacts(conversation_id, limit=ARTIFACTS_LISTED)
+    if not rows:
+        return ""
+    by_hand = artifacts.worked_on_by_hand([r["id"] for r in rows])
+    return "Artifacts open in this chat, newest first. Change one with artifact_update and its id:\n" + "\n".join(
+        f'- {r["id"]}: "{r["title"]}" ({r["kind"]}, v{r["current_version"]})'
+        + (". The person has changed it by hand: artifact_read it first, and keep what they did" if r["id"] in by_hand else "")
+        for r in rows)
 
 
 def _personal_block(budget: int) -> str:

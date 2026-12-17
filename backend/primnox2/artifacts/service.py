@@ -219,6 +219,16 @@ def list_artifacts(conversation_id: str | None = None, q: str | None = None,
             for r in db.connect().execute(sql, args)]
 
 
+def worked_on_by_hand(ids: list[str]) -> set[str]:
+    """Those whose newest version the person wrote, not a reply."""
+    if not ids:
+        return set()
+    marks = ",".join("?" * len(ids))
+    return {r["id"] for r in db.connect().execute(
+        "SELECT a.id FROM artifacts a JOIN artifact_versions v ON v.artifact_id=a.id AND v.version=a.current_version"
+        f" WHERE a.id IN ({marks}) AND v.summary IN (?,?)", (*ids, *BY_HAND))}
+
+
 def for_turn(turn_id: str) -> list[dict]:
     """The artifacts a turn made or changed, each at the newest version THAT
     turn wrote — so a reopened transcript shows each card at its own turn's

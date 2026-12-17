@@ -70,6 +70,17 @@ class TestCreate:
         assert service.save_live(art["id"], "abcd", 3)["version"] == 4
         assert [service.get(art["id"], n)["content"] for n in (1, 2, 3, 4)] == ["a", "from the model", "abc", "abcd"]
 
+    def test_the_model_is_told_what_is_open_and_what_the_person_changed(self, conv):
+        from primnox2.context import service as context
+        assert context._artifacts_block(conv) == ""
+        mine = service.create(conv, "Plan", "markdown", "", blank=True, summary=service.BY_HAND[1])
+        theirs = service.create(conv, "Page", "html", "<p>x</p>")
+        said = context._artifacts_block(conv)
+        lines = {line.split(":")[0][2:]: line for line in said.splitlines()[1:]}
+        assert "changed it by hand" in lines[mine["id"]] and "changed it by hand" not in lines[theirs["id"]]
+        service.save_live(theirs["id"], "<p>y</p>", 1)
+        assert said.count("by hand") == 1 and context._artifacts_block(conv).count("by hand") == 2
+
     def test_unknown_kind_is_refused_with_the_choices(self, conv):
         with pytest.raises(ArtifactError, match="html, markdown, svg, mermaid, code"):
             service.create(conv, "T", "powerpoint", "x")

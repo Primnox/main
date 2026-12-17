@@ -437,3 +437,35 @@ test('WS-008 a design: artboards, layers, lining up, and an artboard as a pictur
   await p.getByRole('menuitem', { name: /^Phone/ }).click();
   await (await file).saveAs(`out/ws/${test.info().project.name}-artboard.png`);
 });
+
+test('WS-009 data: a format, some rows, and Primnox is asked to build it @core @phone', async ({ app }) => {
+  const p = app.page;
+  await p.getByRole('button', { name: 'New file' }).click();
+  await p.getByRole('menuitem', { name: 'Data' }).click();
+  const panel = p.getByRole('complementary', { name: /^Artifact panel/ });
+  await panel.getByRole('radio', { name: 'Visual analysis' }).click();
+  await shot(p, 'data-blank');
+  await expect(panel.getByRole('button', { name: 'Build it' })).toBeDisabled();
+  await panel.getByLabel('Your data').fill('Month,Sales\nJan,10\nFeb,14');
+  await panel.getByLabel('Choose a data file').setInputFiles({ name: 'more.csv', mimeType: 'text/csv', buffer: Buffer.from('City,Days\nGoa,3\n') });
+  await expect(panel.getByText('more.csv, 2 lines')).toBeVisible();
+  await panel.getByRole('button', { name: 'Build it' }).click();
+  await expect(app.asks.last()).toContainText('build a visual analysis from the data below', { timeout: 15_000 });
+  await expect(app.asks.last()).toContainText('Goa,3');
+  await app.settled();
+});
+
+test('WS-010 the model makes slides, a board and a sheet, and they open to be worked on @core', async ({ app }) => {
+  const p = app.page;
+  const panel = p.getByRole('complementary', { name: /^Artifact panel/ });
+  const make = (kind: string, title: string, body: unknown) => app.ask(`make ${bot(`<artifact title="${title}" kind="${kind}">\n${JSON.stringify(body)}\n</artifact>`)}`);
+  await make('slides', 'Deck', { theme: 'Night', pages: [{ name: 'One', items: [{ k: 'text', x: 92, y: 72, w: 1000, t: 'Hello deck', fs: 60, b: 1 }] }, { name: 'Two', items: [] }] });
+  await expect(panel.getByRole('application').locator('.ci.text')).toHaveText('Hello deck');
+  await expect(panel.getByRole('tablist', { name: 'Slides' }).getByRole('tab')).toHaveCount(2);
+  await make('board', 'Ideas', { pages: [{ items: [{ id: 'a', k: 'note', x: 0, y: 0, t: 'First' }, { id: 'b', k: 'note', x: 300, y: 0, t: 'Second', c: 'blue' }, { k: 'line', from: 'a', to: 'b' }] }] });
+  await expect(panel.getByRole('application').locator('.ci.note')).toHaveCount(2);
+  await make('sheet', 'Money', { sheets: [{ name: 'Costs', rows: [['Item', 'Cost'], ['Bus', 1200], ['Total', '=SUM(B2:B2)']] }] });
+  await expect(panel.getByRole('grid').locator('[aria-rowindex="3"] [aria-colindex="2"]')).toHaveText('1200');
+  await expect(panel.getByRole('tablist', { name: 'Open files' }).getByRole('tab')).toHaveText(['Deck', 'Ideas', 'Money']);
+  await shot(p, 'model-made');
+});

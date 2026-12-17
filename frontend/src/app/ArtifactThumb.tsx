@@ -1,4 +1,5 @@
-import { readCanvas, svgOf } from '../lib/canvas';
+import { svgOf } from '../lib/canvas';
+import { openCanvas } from '../lib/slideLayouts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PREVIEW_SANDBOX, svgDataUrl, useArtifactLibScripts, withArtifactCsp } from '@primnox/ui';
@@ -187,7 +188,7 @@ export function ArtifactThumb({
   const drawn = useMemo(() => {
     if (!content || !['board', 'design', 'slides'].includes(kind)) return '';
     try {
-      const f = readCanvas(content);
+      const f = openCanvas(kind, content);
       return f.pages[0]!.items.length || f.size ? svgOf(f, 0, { ink: '#8a8f9c' }) : '';
     } catch {
       return '';
