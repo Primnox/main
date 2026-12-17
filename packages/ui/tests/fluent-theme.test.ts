@@ -128,8 +128,9 @@ describe('primnoxDarkTheme', () => {
     expect(lum(primnoxDarkTheme.colorNeutralBackgroundDisabled)).toBeGreaterThan(lum(primnoxDarkTheme.colorNeutralBackground1));
   });
 
-  it('uses Fluent\'s own Segoe-first font stack', () => {
-    expect(primnoxDarkTheme.fontFamilyBase).toBe(webDarkTheme.fontFamilyBase);
+  it('is set in DM Sans, with Segoe and an Indian face behind it', () => {
+    expect(primnoxDarkTheme.fontFamilyBase.startsWith("'DM Sans'")).toBe(true);
+    expect(primnoxDarkTheme.fontFamilyBase).toContain('Nirmala UI');
     expect(primnoxDarkTheme.fontFamilyBase).toContain('Segoe UI');
   });
 

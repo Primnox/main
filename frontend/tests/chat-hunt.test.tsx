@@ -305,7 +305,7 @@ describe('what a reply may load', () => {
 });
 
 describe('opening the app', () => {
-  it('c20 — lands on the most recent chat, not the oldest pin', async () => {
+  it('c20 — lands on the desk, the most recent chat first and not the oldest pin', async () => {
     const { App } = await import('../src/app/App');
     // The app now sits behind the sign-in gate; this is about what opens once in.
     const { makeAccount } = await import('./account-helpers');
@@ -313,8 +313,9 @@ describe('opening the app', () => {
     vi.spyOn(api, 'listConversations').mockResolvedValue({
       conversations: [
         // The server puts pins first, oldest pin on top — so row 0 is not "the most recent".
-        { id: 'pinned-reference', title: 'Style guide', pinned_at: 1_700_000_000_000, updated_at: 1_700_000_000_000 },
-        { id: 'yesterday', title: 'What I was doing', pinned_at: null, updated_at: 1_758_600_000_000 },
+        { id: 'pinned-reference', title: 'Style guide', turn_count: 2, pinned_at: 1_700_000_000_000, updated_at: 1_700_000_000_000 },
+        { id: 'yesterday', title: 'What I was doing', turn_count: 2, pinned_at: null, updated_at: 1_758_600_000_000 },
+        { id: 'empty', title: 'New Chat', turn_count: 0, pinned_at: null, updated_at: 1 },
       ],
       folders: [],
     } as never);
@@ -325,7 +326,9 @@ describe('opening the app', () => {
       </PrimnoxFluentProvider>,
     );
     await waitFor(() => expect(history).toHaveBeenCalled());
-    expect(history.mock.calls[0][0]).toBe('yesterday');
+    expect(history.mock.calls[0][0]).toBe('empty');
+    const desk = await screen.findByRole('list', { name: 'On your desk' });
+    await waitFor(() => expect(desk.querySelector('button')?.textContent).toContain('What I was doing'));
   });
 });
 

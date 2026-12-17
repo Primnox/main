@@ -21,6 +21,7 @@ import { ConversationSkeleton, FluentRail, FluentTitleBar, GooSpinner, PnxDismis
 import { useChat } from './data/useChat';
 import { useLivePins } from './data/pinnedArtifacts';
 import { PinnedArtifacts } from './PinnedArtifacts';
+import { DeskContext, type DeskActions } from './desk/Desk';
 import { API, api } from '../lib/crs';
 import { IS_WEB } from '../lib/platform';
 import { ControlPanel } from './ControlPanel';
@@ -48,7 +49,6 @@ const LibraryView = screen(() => import('./views/LibraryView').then((m) => m.Lib
 const AdminView = screen(() => import('../web/AdminView').then((m) => m.AdminView));
 const StudyView = screen(() => import('./views/StudyView').then((m) => m.StudyView));
 const SettingsView = screen(() => import('./views/SettingsView').then((m) => m.SettingsView));
-import { chatToOpen, rememberChat, rememberedChat } from './lastChat';
 import { useWindowWidth } from './useWidth';
 import { glide, usePageIn } from '../lib/morph';
 import { preloadWhenIdle, screen } from '../lib/screen';
@@ -391,12 +391,21 @@ function Shell() {
   useEffect(() => {
     if (!settingsOpen) setSettingsRailOpen(false);
   }, [settingsOpen]);
-  const effectiveCollapsed = railForced || (settingsOpen ? !settingsRailOpen : railCollapsed);
+  /* Home's desk already shows the newest things, so the sidebar is its icon strip there too,
+     until you open it for that visit. */
+  const onDesk = activeView === 'chats' && !settingsOpen && !openArtifact && !!state.id && !state.incognito && state.turns.length === 0;
+  const [deskRailOpen, setDeskRailOpen] = useState(false);
+  useEffect(() => {
+    if (!onDesk) setDeskRailOpen(false);
+  }, [onDesk]);
+  const effectiveCollapsed = railForced || (settingsOpen ? !settingsRailOpen : onDesk ? !deskRailOpen : railCollapsed);
   /* In Settings the toggle opens and folds the rail for that visit only. */
   const flipSidebar = railForced
     ? () => setRailOverlay((o) => !o)
     : settingsOpen
       ? () => setSettingsRailOpen((o) => !o)
+      : onDesk
+        ? () => setDeskRailOpen((o) => !o)
       : toggleRail;
   const toggleSidebar = railForced ? flipSidebar : () => glide(flipSidebar, 'fold');
   toggleSidebarRef.current = toggleSidebar;
@@ -468,30 +477,17 @@ function Shell() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Open the most recent conversation if one exists, otherwise start a fresh
-  // one — never leave the chat view pointed at nothing once the list has
-  // actually loaded. "Most recent" by updated_at: the list puts pins first,
-  // oldest pin on top, so row 0 was a reference chat pinned months ago rather
-  // than whatever the person was doing yesterday.
+  /* Primnox opens on the desk, where the chat you left is the first tile. A link to a chat
+     (Primnox Web) opens that one. newChat goes back to an empty chat if there is one, so opening
+     the app again and again leaves nothing behind. */
   const openedInitial = useRef(false);
   useEffect(() => {
     if (!conversationsLoaded || openedInitial.current) return;
     openedInitial.current = true;
-    // Never an incognito chat left over from before a reload: useChat ends
-    // those as the list arrives, and opening one here would land on it just
-    // as it disappears.
-    // The chat open when Primnox last closed, if it is still there; else the
-    // newest (lastChat.ts).
-    // A link to a chat opens that one.
-    const latest = chatToOpen(conversations, (IS_WEB && openedAt?.chat) || rememberedChat());
+    const linked = IS_WEB && openedAt?.chat ? conversations.find((c) => c.id === openedAt?.chat && !c.incognito) : undefined;
     // A failure is held in openError and shown with a retry, not thrown here.
-    (latest ? openConversation(latest.id) : newChat()).catch(() => undefined);
+    (linked ? openConversation(linked.id) : newChat()).catch(() => undefined);
   }, [conversationsLoaded, conversations, openConversation, newChat]);
-  // Only once the launch choice is made: before it, the empty start state
-  // would overwrite the chat that should be reopened.
-  useEffect(() => {
-    if (openedInitial.current && state.id) rememberChat(state.id, !!state.incognito);
-  }, [state.id, state.incognito]);
 
   // Clicking Study while already in it goes back to the Study home.
   const [studyHome, setStudyHome] = useState(0);
@@ -550,6 +546,27 @@ function Shell() {
   //
   // Not an empty chat (it led to another blank "New Chat") and not an
   // incognito one (it offered back a chat that promised to keep nothing).
+  /* What Home's tiles open. */
+  const [codeOpen, setCodeOpen] = useState<{ id: string; n: number } | null>(null);
+  const desk: DeskActions = {
+    chats: byRecency(conversations).slice(0, 12),
+    openChat: (id) => openConversation(id).catch(() => undefined),
+    openFile: (id) => {
+      api.artifact(id).then((a) => {
+        setArtifactRequest({ id, conversationId: a.conversation_id });
+        goToConversation(a.conversation_id);
+      }, () => undefined);
+    },
+    openCode: (id) => {
+      setCodeOpen((o) => ({ id, n: (o?.n ?? 0) + 1 }));
+      navigate('code');
+    },
+    openNote: (id) => {
+      setDocumentId(id);
+      navigate('notes');
+    },
+    go: navigate,
+  };
   const resumeConversation = byRecency(conversations).find(
     (c) => c.id !== state.id && !c.incognito && (c.turn_count ?? 0) > 0,
   );
@@ -791,6 +808,7 @@ function Shell() {
                 )
               )}
               {activeView === 'chats' && state.id && (
+                <DeskContext.Provider value={desk}>
                 <ChatView
                   state={state}
                   conversationTitle={openTitle}
@@ -864,11 +882,13 @@ function Shell() {
                   artifactRequest={artifactRequest}
                   onArtifactRequestHandled={() => setArtifactRequest(null)}
                 />
+                </DeskContext.Provider>
               )}
               {activeView === 'code' && (
                 <CodeView
                   railSlot={codeSlot}
                   newSessionTick={codeNew}
+                  openSession={codeOpen}
                   onShowSessions={showCodeSessions}
                   onSessionOpen={() => setRailOverlay(false)}
                   onManageModels={() => {

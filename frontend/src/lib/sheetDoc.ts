@@ -333,3 +333,17 @@ export function asText(f: SheetFile, n: number, a: Area, by: string): string {
   const w = worker(f);
   return Array.from({ length: a.r2 - a.r1 + 1 }, (_, i) => Array.from({ length: a.c2 - a.c1 + 1 }, (__, j) => quote(w.show(f.sheets[n]!.name, a.r1 + i, a.c1 + j).text, by)).join(by)).join('\n');
 }
+
+/** The top-left corner of a sheet, worked out, for a picture of it. */
+export function firstCells(text: string, rows = 7, cols = 3): { text: string; look: { fontWeight?: number; backgroundColor?: string; color?: string } }[][] {
+  const f = readSheet(text);
+  const page = f.sheets[0];
+  const [h, w] = size(page);
+  const work = worker(f);
+  return Array.from({ length: Math.min(h, rows) }, (_, r) =>
+    Array.from({ length: Math.max(1, Math.min(w, cols)) }, (_x, c) => {
+      const s = page.cells[at(r + 1, c + 1)]?.s;
+      return { text: work.show(page.name, r + 1, c + 1).text, look: { ...(s?.b ? { fontWeight: 700 } : {}), ...(s?.bg ? { backgroundColor: s.bg } : {}), ...(s?.fg ? { color: s.fg } : {}) } };
+    }),
+  );
+}

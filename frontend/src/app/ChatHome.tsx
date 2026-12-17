@@ -1,7 +1,8 @@
-import { useRef } from 'react';
+import { useContext, useRef } from 'react';
 import { Body1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PnxEyeOff24 } from '@primnox/ui';
 import { IS_WEB } from '../lib/platform';
+import { Desk, DeskContext } from './desk/Desk';
 import { HomeDrop } from './HomeDrop';
 import { useElementWidth } from './useWidth';
 
@@ -184,6 +185,7 @@ export function ChatHome({
   projectName,
   composer,
   incognito = false,
+  onPickSuggestion,
 }: {
   accountName?: string;
   /** The project this new chat belongs to. */
@@ -201,6 +203,39 @@ export function ChatHome({
   const name = firstName(accountName);
   const rootRef = useRef<HTMLDivElement>(null);
   const narrow = useElementWidth(rootRef) < NARROW_MAX;
+
+  const hello = (
+    <>
+      {greeting()}
+      {name ? (
+        <>
+          , <span className={styles.name}>{name}.</span>
+        </>
+      ) : (
+        '.'
+      )}
+    </>
+  );
+  const desk = useContext(DeskContext);
+
+  if (desk && !incognito) {
+    const today = new Date();
+    return (
+      <div className="pnx-desk" ref={rootRef}>
+        <header className="pnx-desk-head">
+          <h1>{hello}</h1>
+          <time dateTime={today.toLocaleDateString('en-CA')}>
+            {projectName ? `New chat in ${projectName}` : today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+          </time>
+        </header>
+        <Desk onStart={onPickSuggestion} />
+        <div className="pnx-ask-tile">
+          <HomeDrop root={rootRef} />
+          {composer}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.root} ref={rootRef}>
@@ -225,14 +260,7 @@ export function ChatHome({
             <>
             <HomeDrop root={rootRef} className={narrow ? styles.dropNarrow : undefined} />
             <h1 className={mergeClasses(styles.title, narrow && styles.titleNarrow)}>
-              {greeting()}
-              {name ? (
-                <>
-                  , <span className={styles.name}>{name}.</span>
-                </>
-              ) : (
-                '.'
-              )}
+              {hello}
             </h1>
             {projectName && <Body1 className={styles.incogNote}>New chat in {projectName}</Body1>}
             </>

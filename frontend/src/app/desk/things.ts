@@ -1,0 +1,81 @@
+/* What lies on the desk: the newest of your chats, files, Code sessions and notes, and what is
+ * next in the calendar. All real; a desk with room left over offers things to start instead. */
+import type { ArtifactRow, CalendarEvent, CodeSessionRow, WorkspaceRow } from '../../lib/crs';
+
+export type ChatRow = { id: string; title: string; updated_at?: number | null; turn_count?: number; incognito?: boolean };
+
+export type Thing = {
+  key: string;
+  kind: 'chat' | 'file' | 'code' | 'event' | 'note' | 'start';
+  id: string;
+  title: string;
+  /** The line at the tile's foot. */
+  line?: string;
+  at: number;
+  /** A file's kind and version, for its picture. */
+  file?: { kind: string; version: number; conversationId: string };
+  live?: 'working' | 'waiting' | 'failed' | null;
+  /** What a starter writes in the box, or the screen it opens. */
+  starts?: { text?: string; view?: 'code' | 'study' | 'calendar' | 'library' };
+};
+
+export const SLOTS = 5;
+
+export const STARTERS: Thing[] = [
+  { key: 'start-plan', kind: 'start', id: 'plan', title: 'Plan something', line: 'A trip, a week, a budget', at: 0, starts: { text: 'Plan ' } },
+  { key: 'start-make', kind: 'start', id: 'make', title: 'Make a file', line: 'Slides, a sheet, a document', at: 0, starts: { text: 'Make a presentation about ' } },
+  { key: 'start-code', kind: 'start', id: 'code', title: 'Work on code', line: 'Open a folder and say what to change', at: 0, starts: { view: 'code' } },
+  { key: 'start-learn', kind: 'start', id: 'learn', title: 'Learn a topic', line: 'Drawn while it is explained', at: 0, starts: { view: 'study' } },
+  { key: 'start-day', kind: 'start', id: 'day', title: 'See your week', line: 'Events and reminders', at: 0, starts: { view: 'calendar' } },
+];
+
+const base = (folder: string) => folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || folder;
+
+export function eventLine(e: CalendarEvent, now = new Date()): string {
+  const start = new Date(e.start);
+  const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((day(start) - day(now)) / 86_400_000);
+  const when = days <= 0 ? 'Today' : days === 1 ? 'Tomorrow' : start.toLocaleDateString(undefined, { weekday: 'long' });
+  const time = e.all_day ? '' : ` at ${start.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
+  return `${when}${time}${e.location ? `, ${e.location}` : ''}`;
+}
+
+const doing = { working: 'Working now', waiting: 'Waiting for your answer', failed: 'Stopped with an error' } as const;
+
+/** Newest first, but never a desk of one kind while there is something else to show. */
+export function arrange(
+  { chats, files, code, notes, events }: { chats: ChatRow[]; files: ArtifactRow[]; code: CodeSessionRow[]; notes: WorkspaceRow[]; events: CalendarEvent[] },
+  ago: (ms: number) => string,
+  { starters = STARTERS, now = new Date() }: { starters?: Thing[]; now?: Date } = {},
+): Thing[] {
+  const kept = chats.filter((c) => !c.incognito && (c.turn_count ?? 0) > 0);
+  // A chat that made a file is shown as that file: it is what you would recognise.
+  const byChat = new Map<string, ArtifactRow>();
+  for (const f of [...files].sort((a, b) => b.updated_at - a.updated_at)) if (!byChat.has(f.conversation_id)) byChat.set(f.conversation_id, f);
+  const things: Thing[] = [
+    ...kept.map((c): Thing => {
+      const f = byChat.get(c.id);
+      const at = Math.max(c.updated_at ?? 0, f?.updated_at ?? 0);
+      return f
+        ? { key: c.id, kind: 'file', id: f.id, title: f.title, line: ago(at), at, file: { kind: f.kind, version: f.current_version, conversationId: c.id } }
+        : { key: c.id, kind: 'chat', id: c.id, title: c.title, line: ago(at), at };
+    }),
+    ...code.filter((s) => s.turn_count > 0).map((s): Thing => ({
+      key: s.id, kind: 'code', id: s.id, title: s.title, line: `${base(s.folder)}, ${s.activity ? doing[s.activity].toLowerCase() : ago(s.updated_at)}`, at: s.updated_at, live: s.activity,
+    })),
+    ...notes.map((n): Thing => ({ key: n.id, kind: 'note', id: n.id, title: n.title, line: ago(n.updated_at), at: n.updated_at })),
+  ].sort((a, b) => Number(!!b.live) - Number(!!a.live) || b.at - a.at);
+
+  const next = events
+    .filter((e) => new Date(e.end).getTime() >= now.getTime() || e.all_day)
+    .sort((a, b) => a.start.localeCompare(b.start))[0];
+  const room = SLOTS - (next ? 1 : 0);
+  const picked: Thing[] = [];
+  const count = (k: Thing['kind']) => picked.filter((t) => t.kind === k).length;
+  for (const t of things) if (picked.length < room && count(t.kind) < 2) picked.push(t);
+  for (const t of things) if (picked.length < room && !picked.includes(t)) picked.push(t);
+  picked.sort((a, b) => things.indexOf(a) - things.indexOf(b));
+  for (const t of starters) if (picked.length < room && !(t.id === 'code' && count('code')) && !(t.id === 'day' && next)) picked.push(t);
+  if (next) picked.splice(Math.min(3, picked.length), 0, { key: next.id, kind: 'event', id: next.id, title: next.title, line: eventLine(next, now), at: 0 });
+  return picked;
+}

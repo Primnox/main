@@ -155,14 +155,12 @@ const useStyles = makeStyles({
     '@media (prefers-reduced-motion: reduce)': { transitionDuration: '0ms' },
   },
   headerCollapsed: { flexDirection: 'column', padding: `${tokens.spacingVerticalXL} 0 ${tokens.spacingVerticalXS}` },
-  /* A wordmark, lightly spaced: at 0.38em the eight letters read as separate
-     characters and the name took half the header. */
+  /* The name, set as every heading is. */
   wordmark: {
     flex: 1,
     fontSize: tokens.fontSizeBase400,
-    fontWeight: tokens.fontWeightRegular,
-    letterSpacing: '0.14em',
-    textTransform: 'uppercase',
+    fontWeight: tokens.fontWeightBold,
+    letterSpacing: '-0.035em',
     color: tokens.colorNeutralForeground1,
     userSelect: 'none',
   },

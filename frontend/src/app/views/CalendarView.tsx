@@ -27,6 +27,7 @@ import {
 import { Dialog } from '../Dialog';
 import { GooSpinner, PnxAdd, PnxCalendar, PnxChevronLeft, PnxChevronRight, PnxLocation, PnxOpen } from '@primnox/ui';
 import { useElementWidth } from '../useWidth';
+import { INK } from '../desk/colours';
 import { api, type CalendarEvent, type CalendarEventInput, errorText } from '../../lib/crs';
 
 const MAX_CHIPS = 3;
@@ -95,15 +96,16 @@ const useStyles = makeStyles({
     fontSize: tokens.fontSizeBase100,
     lineHeight: tokens.lineHeightBase200,
     padding: `1px ${tokens.spacingHorizontalXS}`,
-    borderRadius: tokens.borderRadiusSmall,
-    borderLeft: `3px solid ${tokens.colorBrandStroke1}`,
-    backgroundColor: tokens.colorBrandBackground2,
-    color: tokens.colorNeutralForeground1,
+    borderRadius: '6px',
+    // The colour events have on Home's desk.
+    backgroundColor: '#E0A85C',
+    color: INK,
+    fontWeight: tokens.fontWeightSemibold,
     textAlign: 'left',
     cursor: 'pointer',
-    ':hover': { backgroundColor: tokens.colorBrandBackground2Hover },
+    ':hover': { backgroundColor: '#EBBB78' },
   },
-  chipGoogle: { backgroundColor: tokens.colorNeutralBackground3, ':hover': { backgroundColor: tokens.colorNeutralBackground3Hover } },
+  chipGoogle: { backgroundColor: '#8E95E1', ':hover': { backgroundColor: '#A5AAEA' } },
   more: { fontSize: tokens.fontSizeBase100, color: tokens.colorNeutralForeground3, paddingLeft: tokens.spacingHorizontalXS },
   side: {
     width: '320px',

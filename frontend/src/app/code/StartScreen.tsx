@@ -28,6 +28,8 @@ import { api, type CodeMode, type CodeProject } from '../../lib/crs';
 import { codeError } from './errors';
 import { ModelPicker } from '../ModelPicker';
 import { CodeComposer } from './CodeComposer';
+import { COLOURS, dress, INK } from '../desk/colours';
+import { DeskArt } from '../desk/DeskArt';
 import { Drop } from '../Drop';
 import { homeMood } from '../dropMood';
 
@@ -77,42 +79,6 @@ const useStyles = makeStyles({
   sectionHead: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: tokens.spacingVerticalL },
   sectionMeta: { color: tokens.colorNeutralForeground3 },
   grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: tokens.spacingHorizontalM },
-  card: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: '2px',
-    minWidth: 0,
-    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalL}`,
-    borderRadius: tokens.borderRadiusLarge,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground2,
-    color: tokens.colorNeutralForeground1,
-    textAlign: 'left',
-    cursor: 'pointer',
-    transition: `border-color ${tokens.durationFaster} ${tokens.curveEasyEase}, background-color ${tokens.durationFaster} ${tokens.curveEasyEase}`,
-    ':hover': { backgroundColor: tokens.colorNeutralBackground2Hover, border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}` },
-    ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '1px' },
-  },
-  cardOn: {
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorBrandStroke1}`,
-    backgroundColor: tokens.colorBrandBackground2,
-    ':hover': { border: `${tokens.strokeWidthThin} solid ${tokens.colorBrandStroke1}`, backgroundColor: tokens.colorBrandBackground2 },
-  },
-  cardName: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, width: '100%', minWidth: 0 },
-  cardTitle: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  cardPath: {
-    width: '100%',
-    color: tokens.colorNeutralForeground3,
-    fontFamily: tokens.fontFamilyMonospace,
-    fontSize: tokens.fontSizeBase100,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    direction: 'rtl',
-    textAlign: 'left',
-  },
-  cardMeta: { color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalXXS },
   emptyProjects: {
     display: 'flex',
     alignItems: 'center',
@@ -144,6 +110,8 @@ export function StartScreen({
   onManageModels?: () => void;
 }) {
   const s = useStyles();
+  // Each project keeps its colour, as the things on Home's desk do.
+  const hues = dress(projects.map((p) => p.folder));
   const [folder, setFolder] = useState<string | null>(projects[0]?.folder ?? null);
   const [mode, setMode] = useState<CodeMode>('ask');
   const [draft, setDraft] = useState('');
@@ -338,11 +306,12 @@ export function StartScreen({
           </div>
           {projects.length ? (
             <div className={mergeClasses('pnx-stagger', s.grid)}>
-              {projects.map((p) => (
+              {projects.map((p, i) => (
                 <button
                   key={p.folder}
                   type="button"
-                  className={mergeClasses(s.card, p.folder === folder && s.cardOn)}
+                  className="pnx-tile pnx-project"
+                  style={{ backgroundColor: hues[i], color: INK }}
                   aria-pressed={p.folder === folder}
                   onClick={() => {
                     setFolder(p.folder);
@@ -350,14 +319,11 @@ export function StartScreen({
                   }}
                   title={p.folder}
                 >
-                  <span className={s.cardName}>
-                    <PnxFolder16 style={{ flexShrink: 0 }} />
-                    <Body1Strong className={s.cardTitle}>{baseName(p.folder)}</Body1Strong>
+                  <DeskArt seed={p.folder} drawn={(COLOURS as readonly string[]).indexOf(hues[i])} />
+                  <span className="pnx-tile-title">{baseName(p.folder)}</span>
+                  <span className="pnx-tile-line">
+                    {p.sessions} {p.sessions === 1 ? 'session' : 'sessions'}, {ago(p.updated_at)}
                   </span>
-                  <span className={s.cardPath}>{p.folder}</span>
-                  <Caption1 className={s.cardMeta}>
-                    {p.sessions} {p.sessions === 1 ? 'session' : 'sessions'} · {ago(p.updated_at)}
-                  </Caption1>
                 </button>
               ))}
             </div>

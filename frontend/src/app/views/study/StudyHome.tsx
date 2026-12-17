@@ -20,7 +20,7 @@ import { startedLabel } from './StudyCards';
  * counterparts: lessons instead of courses, your predictions instead of a
  * midterm, your answers instead of review cards. */
 
-const DISPLAY = "'Segoe UI Variable Display', 'Segoe UI', Geist, sans-serif";
+const DISPLAY = 'var(--fontFamilyBase)';
 const WEEK = 7;
 const UP_NEXT = 4;
 const GRID = 6;

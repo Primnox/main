@@ -55,9 +55,9 @@ const TEXT = {
 
 const darkNeutrals: Neutrals = {
   colorNeutralBackground3: '#000000', // app canvas: pitch black
-  colorNeutralBackground2: '#0B0B0B', // rail, side panels (pressed lands on #000)
-  colorNeutralBackground1: '#121212', // cards, composer, default surface
-  colorNeutralBackground4: '#1A1A1A', // raised / hovered surface
+  colorNeutralBackground2: '#111111', // side panels
+  colorNeutralBackground1: '#181818', // cards, composer: the desk's dark tile
+  colorNeutralBackground4: '#232323', // raised / hovered surface
   ...TEXT,
   /* Deliberately low contrast. Separation should come from the surface steps
      above, not from drawing lines between them. */
@@ -204,10 +204,29 @@ const SHAPE: Partial<Theme> = {
   borderRadiusXLarge: '16px',
 };
 
+/* The button you came for is the lightest thing on a dark page, with ink on it: beside tiles of solid
+ * colour a brand-coloured button was one more tile. What is switched on is the palette's main colour. */
+const darkPrimary = (r: BrandVariants): Partial<Theme> => ({
+  colorBrandBackground: '#F4F4F7',
+  colorBrandBackgroundHover: '#FFFFFF',
+  colorBrandBackgroundPressed: '#D6D6DE',
+  colorBrandBackgroundSelected: '#FFFFFF',
+  colorNeutralForegroundOnBrand: '#0C0C14',
+  colorCompoundBrandBackground: r[120],
+  colorCompoundBrandBackgroundHover: r[130],
+  colorCompoundBrandBackgroundPressed: r[110],
+});
+
+/* DM Sans (frontend/src/styles/type.css): bold and close-set at large sizes, plain at small
+   ones. It has no Indian letters, so Windows' Nirmala UI takes those before the generic font. */
+const TYPE: Partial<Theme> = {
+  fontFamilyBase: "'DM Sans', 'Segoe UI Variable Text', 'Segoe UI', 'Nirmala UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif",
+};
+
 export function createPrimnoxDarkTheme(name: PaletteName = DEFAULT_PALETTE, backdrop: Backdrop = DEFAULT_BACKDROP): Theme {
   const { ramp } = getPalette(name);
   const n = neutralsFor(backdrop, ramp);
-  return { ...createDarkTheme(ramp), ...n, ...darkInteraction(n), ...darkStatus, ...darkBrandText(ramp), ...focusRing(ramp, 'dark'), ...READABLE, ...SHAPE };
+  return { ...createDarkTheme(ramp), ...n, ...darkInteraction(n), ...darkStatus, ...darkBrandText(ramp), ...darkPrimary(ramp), ...focusRing(ramp, 'dark'), ...READABLE, ...SHAPE, ...TYPE };
 }
 
 // Light stays on Fluent's own neutrals: the board has no light-mode palette to
@@ -215,7 +234,7 @@ export function createPrimnoxDarkTheme(name: PaletteName = DEFAULT_PALETTE, back
 // text there is on step 80, at least 8.7:1 on white in every palette.
 export function createPrimnoxLightTheme(name: PaletteName = DEFAULT_PALETTE): Theme {
   const { ramp } = getPalette(name);
-  return { ...createLightTheme(ramp), ...focusRing(ramp, 'light'), ...READABLE, ...SHAPE };
+  return { ...createLightTheme(ramp), ...focusRing(ramp, 'light'), ...READABLE, ...SHAPE, ...TYPE };
 }
 
 /* Built once each, on first use: switching palette or background swaps

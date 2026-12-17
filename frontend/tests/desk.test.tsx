@@ -1,0 +1,78 @@
+/* Home's desk: what lies on it, in which colour, and what pressing a tile opens. */
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { PrimnoxFluentProvider } from '@primnox/ui';
+import { api } from '../src/lib/crs';
+import { Desk, DeskContext, type DeskActions } from '../src/app/desk/Desk';
+import { COLOURS, colourOf, dress } from '../src/app/desk/colours';
+import { wordCount } from '../src/app/desk/Cover';
+import { arrange, eventLine, SLOTS } from '../src/app/desk/things';
+
+const now = new Date(2026, 11, 17, 12);
+const chat = (id: string, at: number, extra = {}) => ({ id, title: `Chat ${id}`, updated_at: at, turn_count: 1, ...extra });
+const nothing = { chats: [], files: [], code: [], notes: [], events: [] };
+const ago = (ms: number) => `at ${ms}`;
+const file = { id: 'f', conversation_id: 'a', title: 'Budget', kind: 'sheet', language: null, current_version: 2, bytes: 1, created_at: 1, updated_at: 9 } as const;
+const event = { id: 'e', source: 'local', calendar: null, title: 'Dentist', start: '2026-12-18T10:00:00', end: '2026-12-18T10:45:00', all_day: false, location: null, notes: null } as const;
+
+beforeEach(() => localStorage.clear());
+
+describe('what is on the desk', () => {
+  it('is always full: starters fill what your own things do not', () => {
+    const first = arrange(nothing, ago, { now });
+    expect(first).toHaveLength(SLOTS);
+    expect(first.every((t) => t.kind === 'start')).toBe(true);
+    const some = arrange({ ...nothing, chats: [chat('a', 5)] }, ago, { now });
+    expect(some[0].id).toBe('a');
+    expect(some).toHaveLength(SLOTS);
+  });
+  it('leaves out empty chats and incognito ones', () => {
+    const t = arrange({ ...nothing, chats: [chat('empty', 9, { turn_count: 0 }), chat('secret', 8, { incognito: true })] }, ago, { now });
+    expect(t.some((x) => x.kind === 'chat')).toBe(false);
+  });
+  it('shows a chat that made a file as that file, once', () => {
+    const t = arrange({ ...nothing, chats: [chat('a', 5)], files: [file] }, ago, { now });
+    expect(t.filter((x) => x.key === 'a')).toEqual([expect.objectContaining({ kind: 'file', id: 'f', title: 'Budget' })]);
+  });
+  it('keeps room for what is next, and not only chats', () => {
+    const chats = [1, 2, 3, 4, 5, 6].map((n) => chat(`c${n}`, n * 10));
+    const t = arrange({ ...nothing, chats, notes: [{ id: 'n', kind: 'document', title: 'Note', current_version: 1, created_at: 1, updated_at: 1 }], events: [event] }, ago, { now });
+    expect(t).toHaveLength(SLOTS);
+    expect(t.map((x) => x.kind)).toEqual(expect.arrayContaining(['event', 'note']));
+  });
+  it('says when an event is the way you would', () => {
+    expect(eventLine(event, now)).toMatch(/^Tomorrow at 10/);
+    expect(eventLine({ ...event, all_day: true, location: 'Mysuru' }, now)).toBe('Tomorrow, Mysuru');
+  });
+});
+
+describe('colours', () => {
+  it('a thing keeps its colour, and the newest five are all different', () => {
+    const five = ['a', 'b', 'c', 'd', 'e'].map(colourOf);
+    expect(new Set(five).size).toBe(COLOURS.length);
+    expect(colourOf('a')).toBe(five[0]);
+    expect(dress(['e', 'c', 'a', 'b', 'd'])).toEqual([five[4], five[2], five[0], five[1], five[3]]);
+  });
+});
+
+it('sets a long message as text, not as a heading', () => {
+  expect(wordCount('Plan a weekend in Coorg')).toBe('few');
+  expect(wordCount('x'.repeat(120))).toBe('some');
+  expect(wordCount('one\ntwo\nthree\nfour')).toBe('many');
+});
+
+it('opens what you press, and a starter writes in the box', async () => {
+  vi.spyOn(api, 'artifacts').mockResolvedValue({ artifacts: [] });
+  vi.spyOn(api, 'codeSessions').mockRejectedValue(new Error('off'));
+  vi.spyOn(api, 'workspaces').mockResolvedValue({ workspaces: [] });
+  vi.spyOn(api, 'calendarEvents').mockResolvedValue({ events: [event], google: { connected: false } });
+  const desk: DeskActions = { chats: [chat('a', 5)], openChat: vi.fn(() => Promise.resolve()), openFile: vi.fn(), openCode: vi.fn(), openNote: vi.fn(), go: vi.fn() };
+  const onStart = vi.fn();
+  render(<PrimnoxFluentProvider><DeskContext.Provider value={desk}><Desk onStart={onStart} /></DeskContext.Provider></PrimnoxFluentProvider>);
+  fireEvent.click(await screen.findByRole('button', { name: /Chat a/ }));
+  expect(desk.openChat).toHaveBeenCalledWith('a');
+  fireEvent.click(screen.getByRole('button', { name: /Dentist/ }));
+  expect(desk.go).toHaveBeenCalledWith('calendar');
+  fireEvent.click(screen.getByRole('button', { name: /Plan something/ }));
+  expect(onStart).toHaveBeenCalledWith('Plan ');
+});

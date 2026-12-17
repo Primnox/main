@@ -153,7 +153,7 @@ export const BOARD = {
   card: '#FFFFFF',
 } as const;
 
-export const STUDY_FONT = "'Segoe UI Variable Text', 'Segoe UI', Geist, system-ui, sans-serif";
+export const STUDY_FONT = "'DM Sans', 'Segoe UI Variable Text', 'Segoe UI', 'Nirmala UI', system-ui, sans-serif";
 export const STUDY_MONO = "'Geist Mono', ui-monospace, 'Cascadia Mono', monospace";
 /* The whiteboard's handwriting. Patrick Hand ships with the app (OFL,
    @fontsource/patrick-hand, imported by StudyView) so labels look handwritten

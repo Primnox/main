@@ -45,8 +45,8 @@ const useStyles = makeStyles({
     // Fluent's own variables, so every Text inside follows.
     '--fontSizeBase200': 'calc(13px * var(--pnx-text, 1))',
     '--lineHeightBase200': 'calc(18px * var(--pnx-text, 1))',
-    '--fontSizeBase300': 'calc(16px * var(--pnx-text, 1))',
-    '--lineHeightBase300': 'calc(24px * var(--pnx-text, 1))',
+    '--fontSizeBase300': 'calc(17px * var(--pnx-text, 1))',
+    '--lineHeightBase300': 'calc(27px * var(--pnx-text, 1))',
     '--fontSizeBase400': 'calc(18px * var(--pnx-text, 1))',
     '--lineHeightBase400': 'calc(26px * var(--pnx-text, 1))',
     '--fontSizeBase500': 'calc(22px * var(--pnx-text, 1))',

@@ -1,0 +1,154 @@
+/* Desk: Primnox's look since 2026-12-17. Solid tiles on pitch black, one bold family of letters,
+ * colour that belongs to a thing and stays with it. Over fluid-surfaces.css, which it flattens:
+ * depth here is a step of grey or a whole tile of colour, never a gradient or a hairline. */
+
+:root { --pnx-desk: #181818; --pnx-desk-up: #262626; --pnx-ink: #0c0c14; }
+[data-pnx-mode='dark'] {
+  --pnx-glass: none;
+  --pnx-edge: transparent;
+  --pnx-lit: 0 0 #0000;
+}
+[data-pnx-mode='light'] { --pnx-desk: #e9e9ee; --pnx-desk-up: #dcdce3; }
+.pnx-aurora::before,
+.pnx-aurora::after { display: none; }
+/* Kept drawn, unseen: motion.css says why. */
+.pnx-composer:not([data-working]) > .pnx-orbit { opacity: 0.01; }
+
+/* ── Letters ────────────────────────────────────────────────────────────── */
+:is(.fui-Title1, .fui-Title2, .fui-Title3, .fui-LargeTitle, .fui-Display, .fui-Subtitle1, .fui-DialogTitle) { font-weight: 700; letter-spacing: -0.035em; }
+.fui-Subtitle2 { font-weight: 700; letter-spacing: -0.02em; }
+
+/* ── Home ───────────────────────────────────────────────────────────────── */
+.pnx-desk { container: pnx-desk / inline-size; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 20px; overflow-y: auto; overflow-x: hidden; }
+.pnx-desk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 0 4px 4px; flex: none; }
+.pnx-desk-head h1 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.04em; color: var(--colorNeutralForeground1); }
+.pnx-desk-head time { font-size: 16px; color: var(--colorNeutralForeground3); white-space: nowrap; }
+.pnx-board { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; min-height: 400px; display: grid; gap: 12px; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); }
+.pnx-slot { display: flex; min-width: 0; min-height: 0; animation: pnx-tile-in 620ms var(--pnx-ease-spring) both; }
+@keyframes pnx-tile-in { from { opacity: 0; transform: translateY(26px) scale(0.97); } }
+.pnx-slot[data-slot='0'] { grid-area: 1 / 1 / 5 / 6; }
+.pnx-slot[data-slot='1'] { grid-area: 1 / 6 / 4 / 10; }
+.pnx-slot[data-slot='2'] { grid-area: 4 / 6 / 5 / 10; }
+.pnx-slot[data-slot='3'] { grid-area: 1 / 10 / 3 / 13; }
+.pnx-slot[data-slot='4'] { grid-area: 3 / 10 / 5 / 13; }
+
+.pnx-tile { position: relative; isolation: isolate; overflow: hidden; width: 100%; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; padding: 20px 22px; border: 0; border-radius: 24px; font: inherit; text-align: left; cursor: pointer; transition: transform 420ms var(--pnx-ease-spring); }
+.pnx-tile:hover { transform: scale(1.012); }
+.pnx-tile:active { transform: scale(0.98); transition-duration: 90ms; }
+.pnx-tile:focus-visible { outline: 3px solid var(--colorNeutralForeground1); outline-offset: 3px; }
+.pnx-tile-title { position: relative; z-index: 1; font-weight: 700; font-size: clamp(19px, 2.1cqi, 28px); line-height: 1.1; letter-spacing: -0.04em; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; padding-bottom: 0.08em; }
+.pnx-slot[data-slot='0'] .pnx-tile { padding: 24px 26px; }
+.pnx-slot[data-slot='0'] .pnx-tile-title { font-size: clamp(30px, 4.5cqi, 62px); line-height: 1; letter-spacing: -0.052em; }
+.pnx-slot[data-slot='2'] .pnx-tile { justify-content: center; }
+.pnx-slot[data-slot='2'] .pnx-tile-title { -webkit-line-clamp: 2; font-size: clamp(18px, 1.75cqi, 23px); }
+.pnx-tile-line { position: relative; z-index: 1; font-size: 15px; line-height: 1.35; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; }
+.pnx-tile-art { position: absolute; inset: auto 0 0 0; width: 100%; height: 72%; z-index: -1; }
+.pnx-slot:is([data-slot='3'], [data-slot='4']) .pnx-tile-art { height: 66%; }
+.pnx-slot[data-slot='1'] .pnx-tile-art { opacity: 0.85; }
+.pnx-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pnx-draw 1.5s 0.35s var(--pnx-ease-out) forwards; }
+@keyframes pnx-draw { to { stroke-dashoffset: 0; } }
+.pnx-tile-live { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: currentColor; animation: pnx-tile-live 1.2s ease-in-out infinite; }
+@keyframes pnx-tile-live { 50% { transform: scale(0.45); } }
+/* What was made, laid on the tile like a sheet of paper, running off its edge. */
+.pnx-tile-picture { position: relative; order: 2; flex: 1; min-height: 0; margin: 10px -34px -40px 12%; display: block; }
+.pnx-tile-picture > * { display: block; border-radius: 14px !important; box-shadow: none !important; transform: rotate(-2deg); transform-origin: 0 100%; }
+.pnx-tile-picture:is([data-of='slides'], [data-of='design'], [data-of='board']) img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+.pnx-tile-picture[data-of='board'] img { inset: 14px; width: calc(100% - 14px); }
+
+/* The box: the widest tile there is. */
+.pnx-ask-tile { position: relative; flex: none; }
+.fui-FluentProvider .pnx-composer.pnx-askbox { max-width: none; min-height: clamp(150px, 24vh, 230px); margin: 0; padding: 22px 22px 16px 30px; gap: 8px; justify-content: space-between; border: 0 !important; background: var(--pnx-desk); box-shadow: none; }
+.fui-FluentProvider .pnx-composer.pnx-askbox:focus-within { box-shadow: inset 0 0 0 3px var(--pnx-main); }
+.fui-FluentProvider .pnx-composer.pnx-askbox .fui-Textarea { max-width: calc(100% - 130px); }
+.fui-FluentProvider .pnx-composer.pnx-askbox textarea { font-size: clamp(28px, 3.5vw, 50px); line-height: 1.12; font-weight: 700; letter-spacing: -0.045em; padding: 0; min-height: 60px; caret-color: var(--pnx-main); }
+.fui-FluentProvider .pnx-composer.pnx-askbox[data-long] textarea { font-size: 21px; line-height: 1.4; font-weight: 500; letter-spacing: -0.01em; }
+.pnx-askbox textarea::placeholder { color: #65656f; opacity: 1; }
+.pnx-ask-tile .pnx-pdrop-wrap { position: absolute; right: 26px; top: 14px; margin: 0; z-index: 2; }
+.pnx-ask-tile .pnx-pdrop-glow { opacity: 0.5; }
+
+@container pnx-desk (max-width: 860px) {
+  .pnx-board { flex: none; grid-template-columns: 1fr 1fr; grid-template-rows: none; grid-auto-rows: minmax(150px, auto); }
+  .pnx-slot.pnx-slot { grid-area: auto; }
+  .pnx-slot.pnx-slot[data-slot='0'] { grid-column: 1 / -1; min-height: 260px; }
+}
+@container pnx-desk (max-width: 520px) {
+  .pnx-desk-head time { display: none; }
+  .pnx-slot.pnx-slot[data-slot='0'] .pnx-tile-title { font-size: 36px; }
+  .pnx-slot.pnx-slot[data-slot='1'] { grid-column: 1 / -1; }
+  .pnx-tile { padding: 16px 18px; }
+  .pnx-slot.pnx-slot .pnx-tile-art { height: 54%; }
+  .pnx-tile-line { white-space: normal; }
+  .pnx-ask-tile { position: sticky; bottom: -20px; padding-bottom: 20px; margin-bottom: -20px; background: var(--colorNeutralBackground3); border-radius: 24px 24px 0 0; z-index: 3; }
+  .fui-FluentProvider .pnx-composer.pnx-askbox { min-height: 0; padding: 14px 12px 10px 20px; }
+  .fui-FluentProvider .pnx-composer.pnx-askbox .fui-Textarea { max-width: none; }
+  .fui-FluentProvider .pnx-composer.pnx-askbox textarea { font-size: 24px; min-height: 40px; }
+  .pnx-ask-tile .pnx-pdrop-wrap { display: none; }
+}
+
+/* ── A chat: what you asked is its head ─────────────────────────────────── */
+.pnx-cover { position: relative; isolation: isolate; overflow: hidden; width: 100%; box-sizing: border-box; min-height: 190px; padding: 26px 30px; border-radius: 24px; color: var(--pnx-ink); display: flex; align-items: flex-start; }
+.pnx-cover .pnx-cover-words { max-width: 78%; font-weight: 700; font-size: clamp(30px, 5cqi, 50px); line-height: 1.02; letter-spacing: -0.05em; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: balance; padding-bottom: 0.08em; }
+.pnx-cover[data-words='some'] .pnx-cover-words { font-size: 26px; line-height: 1.18; letter-spacing: -0.035em; text-wrap: pretty; }
+.pnx-cover .pnx-tile-art { color: inherit; inset: 0 0 0 auto; width: 46%; height: 100%; }
+.pnx-user-row:has(> .pnx-cover) { position: relative; }
+.pnx-user-row:has(> .pnx-cover) > .fui-Button { position: absolute; right: 12px; bottom: 12px; z-index: 2; background: var(--pnx-ink); color: #fff; border-radius: 99px; }
+.pnx-user-row:has(> .pnx-cover) > .fui-Button + .fui-Button { right: 48px; }
+.pnx-you { background: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; max-width: 100% !important; }
+.pnx-you .pnx-you-words { font-weight: 700; font-size: calc(24px * var(--pnx-text, 1)); line-height: 1.25; letter-spacing: -0.032em; }
+.pnx-you[data-words='many'] { background: var(--pnx-desk) !important; padding: 16px 20px !important; border-radius: 16px !important; }
+.pnx-you[data-words='many'] .pnx-you-words { font-weight: 500; font-size: calc(17px * var(--pnx-text, 1)); line-height: 1.5; letter-spacing: 0; }
+.pnx-user-row { justify-content: flex-start !important; }
+.pnx-user-row > .fui-Button { order: 2; }
+.pnx-user-row > .pnx-cover { order: 0; }
+.pnx-turn:not(:first-child) { margin-top: 20px; }
+@container pnx-chat (max-width: 520px) {
+  .pnx-cover { min-height: 150px; padding: 20px 22px; }
+  .pnx-cover .pnx-cover-words { max-width: 92%; }
+}
+
+.pnx-bar-title { transition: opacity 220ms, transform 320ms var(--pnx-ease-out); }
+.pnx-bar-title[data-said] { opacity: 0; transform: translateY(8px); width: 0; }
+[data-said].fui-Button { gap: 0; min-width: 0; }
+
+/* A tile opening: it keeps its corners and springs a little as it lands. */
+html[data-pnx-open]::view-transition-group(pnx-morph) { animation-duration: 560ms; animation-timing-function: var(--pnx-ease-spring); border-radius: 24px; }
+html[data-pnx-open]::view-transition-old(pnx-morph),
+html[data-pnx-open]::view-transition-new(pnx-morph) { animation-duration: 260ms; object-position: left top; }
+
+/* ── The rest of the window ─────────────────────────────────────────────── */
+.pnx-rail.fui-NavDrawer, .pnx-panel-card { border-radius: 24px; border: 0 !important; background: var(--pnx-desk) !important; }
+.pnx-rail .fui-NavItem { border-radius: 14px; font-size: 15px; }
+.pnx-liquid { border-radius: 14px; background: var(--pnx-desk-up); box-shadow: none; }
+.fui-FluentProvider .pnx-composer:not(.pnx-askbox) { border: 0 !important; background: var(--pnx-desk); box-shadow: none; }
+.fui-FluentProvider .pnx-composer:not(.pnx-askbox):focus-within { box-shadow: inset 0 0 0 2px var(--pnx-desk-up); }
+[data-pnx-mode='dark'] .pnx-drop.fui-Button:not(:disabled):not([aria-disabled='true']),
+[data-pnx-mode='dark'] .pnx-send.fui-Button:not(:disabled):not([aria-disabled='true']) { background: #f4f4f7; color: var(--pnx-ink); box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pnx-slot, .pnx-tile-live { animation: none; }
+  .pnx-draw { animation: none; stroke-dashoffset: 0; }
+  .pnx-tile { transition: none; }
+}
+@media (forced-colors: active) { .pnx-tile, .pnx-cover { border: 2px solid ButtonText; } }
+
+main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height: 1.06; letter-spacing: -0.042em; font-weight: 700; }
+@media (max-width: 640px) { main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 32px; } }
+
+/* Tabs: the one you are on is a light pill, not an underline. */
+.fui-FluentProvider .fui-Tab { border-radius: 99px; padding: 7px 14px; transition: background-color 220ms, color 220ms; }
+.fui-FluentProvider .fui-Tab::before, .fui-FluentProvider .fui-Tab::after { display: none; }
+.fui-FluentProvider .fui-TabList { gap: 2px; }
+.fui-FluentProvider .fui-Tab:not([aria-selected='true']):hover { background: var(--pnx-desk-up); }
+.fui-FluentProvider .fui-Tab[aria-selected='true'] { background: var(--colorNeutralForeground1) !important; }
+.fui-FluentProvider .fui-Tab[aria-selected='true'] :is(.fui-Tab__content, .fui-Tab__icon) { color: var(--colorNeutralBackground3) !important; font-weight: 600; }
+
+/* Code's projects: tiles too, the chosen one ringed. */
+.pnx-project { min-height: 168px; }
+.pnx-project .pnx-tile-title { font-size: 25px; }
+.pnx-project[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--colorNeutralBackground3), 0 0 0 6px var(--colorNeutralForeground1); }
+
+.fui-FluentProvider .fui-Button { border-radius: 99px; }
+.fui-FluentProvider :is(.pnx-rail .fui-Button, .fui-Button.fui-Button[class*='pnx-row']) { border-radius: 14px; }
+
+/* Replies: a step larger than the controls round them. */
+.pnx-panel-in, .pnx-artifact-panel { border-radius: 24px; }

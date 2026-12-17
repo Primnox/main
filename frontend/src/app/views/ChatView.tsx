@@ -6,7 +6,7 @@ import { useTranscriptJumps } from '../transcriptJump';
 import { FindBar, openFind } from '../findInTranscript';
 import { useNotifyChat } from '../notifyChat';
 import { askToNotify } from '../code/SessionExtras';
-import { startTransition, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Body1,
   Button,
@@ -52,6 +52,8 @@ import { chatAsMarkdown } from '../../lib/exportChat';
 import { saveArtifact } from '../artifactMeta';
 import { CanvasBlock } from '../CanvasBlock';
 import { ChatHome } from '../ChatHome';
+import { Cover, wordCount } from '../desk/Cover';
+import { DeskContext } from '../desk/Desk';
 import { SmoothTextarea } from '../SmoothTextarea';
 import { ComposerActions } from '../ComposerActions';
 import { ChatDrop, WaitingDrop } from '../ChatDrop';
@@ -240,7 +242,7 @@ const useStyles = makeStyles({
   // A phone-width window keeps its width for the words, not for margins.
   transcriptNarrow: { padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalM}`, gap: tokens.spacingVerticalM },
   turn: {
-    maxWidth: '680px',
+    maxWidth: '760px',
     width: '100%',
     marginLeft: 'auto',
     marginRight: 'auto',
@@ -291,7 +293,7 @@ const useStyles = makeStyles({
   composerWrapNarrow: { padding: `0 ${tokens.spacingHorizontalM} ${tokens.spacingVerticalM}` },
   composer: {
     position: 'relative',
-    maxWidth: '680px',
+    maxWidth: '760px',
     margin: '0 auto',
     display: 'flex',
     flexDirection: 'column',
@@ -336,7 +338,7 @@ const useStyles = makeStyles({
   offlineHint: { columnGap: tokens.spacingHorizontalS },
   composerFoot: { height: tokens.spacingVerticalL },
   composerHint: {
-    maxWidth: '680px',
+    maxWidth: '760px',
     margin: `${tokens.spacingVerticalS} auto 0`,
     display: 'flex',
     alignItems: 'center',
@@ -368,14 +370,14 @@ const useStyles = makeStyles({
     alignItems: 'center',
     gap: tokens.spacingHorizontalM,
     width: '100%',
-    maxWidth: '680px',
+    maxWidth: '760px',
     margin: '0 auto',
     color: tokens.colorNeutralForeground3,
     '::before': { content: '""', flex: 1, height: '1px', backgroundColor: tokens.colorNeutralStroke2 },
     '::after': { content: '""', flex: 1, height: '1px', backgroundColor: tokens.colorNeutralStroke2 },
   },
   jump: { position: 'absolute', left: 'calc(50% - 16px)', bottom: tokens.spacingVerticalM },
-  composerError: { maxWidth: '680px', margin: `${tokens.spacingVerticalS} auto 0` },
+  composerError: { maxWidth: '760px', margin: `${tokens.spacingVerticalS} auto 0` },
   composerHintGap: { display: "flex", alignItems: "center", gap: tokens.spacingHorizontalM },
   /* Wrapped, and each name cut to fit: one long name ran off a phone with its cross. */
   chips: {
@@ -403,7 +405,7 @@ const useStyles = makeStyles({
   /* flexShrink 0: in the scrolling transcript column, MessageBar's
      overflow: hidden let flexbox squash it to one line, and Retry all hung
      outside the bar, on top of the first message. */
-  retryAll: { maxWidth: '680px', width: '100%', marginLeft: 'auto', marginRight: 'auto', flexShrink: 0 },
+  retryAll: { maxWidth: '760px', width: '100%', marginLeft: 'auto', marginRight: 'auto', flexShrink: 0 },
   runRow: {
     display: 'flex',
     alignItems: 'center',
@@ -1028,9 +1030,13 @@ export function ChatView({
   const readingAt = useRef(new Map<string, number>());
   const restoreTo = useRef<number | null>(null);
   const lastTop = useRef(0);
+  /* The chat's head already says its name; the bar says it once that has scrolled away. */
+  const [pastCover, setPastCover] = useState(false);
+  const coverShown = !pastCover && !state.incognito && !!state.turns[0]?.userText && wordCount(state.turns[0].userText) !== 'many';
   const onTranscriptScroll = () => {
     const el = transcriptRef.current;
     if (!el) return;
+    setPastCover(el.scrollTop > 150);
     setQuoteAt(null);      // its anchor moved with the text
     const gap = el.scrollHeight - el.scrollTop - el.clientHeight;
     const movedUp = el.scrollTop < lastTop.current;
@@ -1057,6 +1063,7 @@ export function ChatView({
     restoreTo.current = kept ?? null;
     followEnd.current = kept === undefined;
     setAwayFromEnd(kept !== undefined);
+    setPastCover(false);
   }, [state.id]);
   useLayoutEffect(() => {
     const el = transcriptRef.current;
@@ -1224,6 +1231,7 @@ export function ChatView({
   };
 
   const isHome = !state.id || state.turns.length === 0;
+  const onDesk = !!useContext(DeskContext) && isHome && !state.incognito;
 
   /* The artifact open beside the chat. A different conversation starts without
      one — unless it was opened FOR one (the Library), in which case the request
@@ -1500,7 +1508,8 @@ export function ChatView({
   const composer = (
     <div className={mergeClasses(styles.composerWrap, narrow && styles.composerWrapNarrow, isHome && styles.composerWrapHome)}>
       <div
-        className={mergeClasses('pnx-composer', styles.composer, isHome && styles.composerHome)}
+        className={mergeClasses('pnx-composer', styles.composer, isHome && styles.composerHome, onDesk && 'pnx-askbox')}
+        data-long={onDesk && draft.length > 70 ? '' : undefined}
         data-dropping={dropping || undefined}
         data-working={runningTurn && !isHome ? '' : undefined}
       >
@@ -1703,6 +1712,7 @@ export function ChatView({
     <TopBar
       title={conversationTitle}
       home={isHome}
+      said={coverShown}
       onOpenSearch={onOpenSearch}
       contextOpen={contextOpen}
       onToggleContext={onToggleContext}
@@ -1796,7 +1806,7 @@ export function ChatView({
   const body =
     isHome ? (
       <div className={styles.root} {...dropProps}>
-        {topBar}
+        {(!onDesk || railCollapsed) && topBar}
         {notice}
         <ChatHome
           accountName={accountName}
@@ -1892,12 +1902,16 @@ export function ChatView({
                     </Tooltip>
                   );
                 })()}
-                <div data-jump="prompt" className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
+                {i === 0 && !state.incognito && wordCount(t.userText) !== 'many' ? (
+                  <Cover id={state.id ?? t.id} text={t.userText} />
+                ) : (
+                <div data-jump="prompt" data-words={wordCount(t.userText)} className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
                   <span className={styles.speaker}>You:</span>
-                  <Body1 className={styles.userText} dir="auto">
+                  <Body1 className={mergeClasses('pnx-you-words', styles.userText)} dir="auto">
                     {t.userText}
                   </Body1>
                 </div>
+                )}
               </div>
               )}
 

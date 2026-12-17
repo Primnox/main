@@ -18,7 +18,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { Dialog } from './Dialog';
-import { PnxChevronDown20, PnxDelete20, PnxDownload20, PnxEyeOff20, PnxPanelLeft20, PnxPanelRight20, PnxPrint20, PnxRename20, PnxSearch20 } from '@primnox/ui';
+import { PnxChevronDown20,
+  PnxMore20, PnxDelete20, PnxDownload20, PnxEyeOff20, PnxPanelLeft20, PnxPanelRight20, PnxPrint20, PnxRename20, PnxSearch20 } from '@primnox/ui';
 import { IS_WEB } from '../lib/platform';
 import { NameDialog } from './NameDialog';
 import { useOverflowTooltip } from './OverflowTooltip';
@@ -100,6 +101,7 @@ const useStyles = makeStyles({
 export function TopBar({
   title,
   home = false,
+  said = false,
   contextOpen,
   onToggleContext,
   incognito = false,
@@ -116,6 +118,8 @@ export function TopBar({
 }: {
   title: string;
   home?: boolean;
+  /** The chat's name is already on screen, large: the menu keeps its place without it. */
+  said?: boolean;
   onOpenSearch: () => void;
   contextOpen: boolean;
   onToggleContext: () => void;
@@ -164,8 +168,8 @@ export function TopBar({
       {!home && <Menu>
         <MenuTrigger disableButtonEnhancement>
           <Tooltip content={title && title !== 'New Chat' ? title : 'New chat'} positioning="below-start" {...titleTip.tooltipProps}>
-            <Button appearance="subtle" icon={<PnxChevronDown20 />} iconPosition="after" className={styles.title}>
-              <span ref={titleTip.ref} className={styles.titleText}>
+            <Button appearance="subtle" icon={said ? <PnxMore20 /> : <PnxChevronDown20 />} iconPosition="after" className={styles.title} data-said={said || undefined}>
+              <span ref={titleTip.ref} className={mergeClasses('pnx-bar-title', styles.titleText)} data-said={said || undefined}>
                 {title && title !== 'New Chat' ? title : 'New chat'}
               </span>
             </Button>

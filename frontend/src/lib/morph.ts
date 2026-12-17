@@ -107,3 +107,34 @@ export function travel(el: HTMLElement | null | undefined, from: DOMRect | null,
   // looked like a jump. This one starts at once too, but is seen crossing (--pnx-ease-travel).
   el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: ms, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
 }
+
+/** One thing becoming the head of the screen it opens, when that screen has to be fetched first.
+ *  The picture of the old screen holds until `to` is there, or briefly: never longer than
+ *  OPEN_WAIT_MS, since nothing on the page answers meanwhile. */
+const OPEN_WAIT_MS = 450;
+export function openInto(from: HTMLElement | null, to: string, update: () => Promise<unknown>): Promise<unknown> {
+  const doc = document as unknown as { startViewTransition?: (update: () => Promise<void>) => VT };
+  if (!doc.startViewTransition || !from || prefersReducedMotion() || isSafari()) return update();
+  from.style.setProperty('view-transition-name', NAME);
+  document.documentElement.dataset.pnxOpen = '';
+  gliding++;
+  let opened: Promise<unknown> = Promise.resolve();
+  const end = () => {
+    gliding--;
+    delete document.documentElement.dataset.pnxOpen;
+    from.style.removeProperty('view-transition-name');
+    document.querySelector<HTMLElement>(to)?.style.removeProperty('view-transition-name');
+  };
+  const t = doc.startViewTransition(async () => {
+    opened = update();
+    opened.catch(calledOff);
+    from.style.removeProperty('view-transition-name');
+    const until = Date.now() + OPEN_WAIT_MS;
+    // Frames do not run while the picture holds, so this counts time instead.
+    while (!document.querySelector(to) && Date.now() < until) await new Promise((r) => window.setTimeout(r, 16));
+    document.querySelector<HTMLElement>(to)?.style.setProperty('view-transition-name', NAME);
+  });
+  t.ready.catch(calledOff);
+  t.finished.then(end, end);
+  return opened;
+}

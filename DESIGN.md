@@ -101,6 +101,9 @@ five as the Project P deck and end card.
 
 ### Surfaces (dark)
 
+Since 2026-12-17 the default dark is pitch black with neutral planes: canvas `#000000`, side `#111111`, cards `#181818`,
+raised `#232323` (`fluent-theme.ts`). The table below is the older tinted set.
+
 Stock Fluent's dark neutrals make the content area lighter than the rail. Primnox
 wants the opposite: near-black throughout, with each plane lifting slightly as it
 comes forward. The ordering is the load-bearing part.
@@ -247,6 +250,20 @@ Loaders use three colour slots: `--ld-1` (brand foreground, tone 120), `--ld-2`
 surrounding text colour (`currentColor`), so it is ink on dark and near-black on
 light. The second panel is `#8B93E0`, the seed of the ramp.
 
+## The desk (2026-12-17)
+
+Home is a desk, not an empty chat: up to five tiles of what you are working on, and one large box to ask in.
+
+- **Five colours** (`frontend/src/app/desk/colours.ts`): teal `#3FB8AE`, periwinkle `#8E95E1`, bone `#E4E2DC`, amber
+  `#E0A85C`, clay `#D9826C`, always with ink `#0C0C14` on them. They are solid: no gradient, border or shadow.
+- **A thing keeps its colour** wherever it is shown: its tile, the cover at the head of its chat, its Code project.
+- **What lies there** (`things.ts`): recent chats, files, Code sessions and notes, with the next event of the coming week.
+  A chat that made a file is shown as that file, once. Starters fill what is left, so the desk is never empty.
+- **Pictures are real.** A tile shows the first slide, the page or the sheet's own figures; anything else gets a line
+  drawing grown from its id, so it is the same drawing every time.
+- **Opening** a tile grows it into the chat's cover (`lib/morph.ts`). With reduced motion it simply opens.
+- **The main button is the lightest thing on a dark page**, with ink on it. Brand colour marks what is switched on.
+
 ## Direction, not built yet
 
 These are decided, but none of them exists in the code today.
@@ -267,6 +284,10 @@ is still used by Primnox Web (`web/client`), so it stays until that moves off
 it. Do not build new desktop screens on them.
 
 ## Typography
+
+Superseded 2026-12-17: the app is set in **DM Sans** (variable, SIL Open Font License 1.1, self-hosted through
+`frontend/src/styles/type.css`, so no font host is contacted), with Segoe UI and Nirmala UI behind it for scripts it
+lacks. Headings are bold and tight: 40px page titles, up to 84px on the desk. What follows is history.
 
 The live app does not import a font file. `frontend/src/main.tsx` imports only
 `reset.css`, `motion.css` and `fluid-surfaces.css`, and `reset.css` sets

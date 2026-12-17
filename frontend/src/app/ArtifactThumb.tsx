@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PREVIEW_SANDBOX, svgDataUrl, useArtifactLibScripts, withArtifactCsp } from '@primnox/ui';
 import { api } from '../lib/crs';
+import type { firstCells as FirstCells } from '../lib/sheetDoc';
 import { htmlFlavor, kindIcon, type Flavor } from './artifactMeta';
 
 /* A miniature of an artifact: what it actually looks like, not an icon.
@@ -108,6 +109,19 @@ const useStyles = makeStyles({
     lineHeight: '15px',
   },
   code: { fontFamily: tokens.fontFamilyMonospace },
+  cells: { position: 'absolute', inset: 0, display: 'grid', alignContent: 'start' },
+  cell: {
+    padding: '4px 8px',
+    minHeight: '22px',
+    boxSizing: 'border-box',
+    fontSize: '11px',
+    lineHeight: '14px',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    color: tokens.colorNeutralForeground1,
+    borderBottom: `1px solid ${tokens.colorNeutralStroke1}`,
+  },
   doc: { whiteSpace: 'pre-wrap', fontFamily: tokens.fontFamilyBase },
   docTitle: { display: 'block', color: tokens.colorNeutralForeground1, fontSize: '13px', lineHeight: '18px', fontWeight: 600, marginBottom: '4px' },
   icon: {
@@ -195,6 +209,18 @@ export function ArtifactThumb({
     }
   }, [content, kind]);
 
+  /* A sheet as its first cells, worked out: it was the JSON it is kept as. */
+  const [cells, setCells] = useState<ReturnType<typeof FirstCells> | null>(null);
+  useEffect(() => {
+    if (!content || kind !== 'sheet') return;
+    let live = true;
+    // The sums are a large file that most chats never need.
+    import('../lib/sheetDoc').then((m) => live && setCells(m.firstCells(content))).catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [content, kind]);
+
   let body: JSX.Element;
   let fade = false;
   if (kind === 'mermaid' || (width < TEXT_MIN_W && kind !== 'svg') || failed || (content !== null && !content.trim())) {
@@ -217,6 +243,14 @@ export function ArtifactThumb({
     );
   } else if (kind === 'svg' || drawn) {
     body = <img src={svgDataUrl(drawn || content)} alt="" className={styles.img} />;
+  } else if (kind === 'sheet' && !cells) {
+    body = <span className={styles.icon}>{kindIcon(kind, flavor)}</span>;
+  } else if (cells?.length) {
+    body = (
+      <span className={styles.cells} style={{ gridTemplateColumns: `1.6fr repeat(${Math.max(1, cells[0].length - 1)}, 1fr)` }}>
+        {cells.flatMap((row, r) => row.map((c, i) => <span key={`${r}-${i}`} className={styles.cell} style={{ textAlign: i ? 'right' : 'left', ...c.look }}>{c.text}</span>))}
+      </span>
+    );
   } else if (kind === 'markdown') {
     const lines = content.split('\n');
     const head = lines.find((l) => /^#{1,3}\s/.test(l));

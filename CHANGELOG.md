@@ -2,6 +2,16 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### The desk: a new look (2026-12-17)
+
+- **Primnox opens on your desk**: large coloured tiles of what you are working on (chats, files, Code sessions, notes
+  and your next event) over one big box to ask in. Files show a picture of themselves. Press a tile and it grows into
+  its chat. The chat you left is the first tile, so Primnox no longer opens inside it.
+- **Your first question is the cover of its chat**, in the colour its tile has. Code sessions and projects have one too.
+- Bold type throughout (DM Sans, kept in the app), larger replies, light main buttons on dark, pill tabs, and calendar
+  events in solid colour.
+- A sheet's picture shows its figures; it showed the code the sheet is kept as.
+
 ### Documentation (2026-12-17)
 
 - 49 pages on using Primnox, Code, models, privacy, and how it works inside, with search. Every command, shortcut,

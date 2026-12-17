@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import { Cover, wordCount } from '../desk/Cover';
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FinishAnnouncer } from '../finishAnnounce';
 import {
@@ -335,11 +336,10 @@ const useStyles = makeStyles({
   columnNarrow: { padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalM}` },
   turn: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
   youWrap: {
-    alignSelf: 'flex-end',
-    maxWidth: '85%',
+    width: '100%',
     display: 'flex',
     flexDirection: 'column',
-    alignItems: 'flex-end',
+    alignItems: 'flex-start',
     gap: '2px',
     ':hover .pnx-turn-actions': { opacity: 1 },
     ':focus-within .pnx-turn-actions': { opacity: 1 },
@@ -618,6 +618,7 @@ export function CodeView({
   onManageModels,
   railSlot,
   newSessionTick,
+  openSession,
   onShowSessions,
   onSessionOpen,
 }: {
@@ -625,6 +626,8 @@ export function CodeView({
   railSlot?: HTMLElement | null;
   /** Bumped by the sidebar's "New session": opens the start screen. */
   newSessionTick?: number;
+  /** A session picked on Home's desk; `n` makes picking the same one again open it again. */
+  openSession?: { id: string; n: number } | null;
   /** Only while the sidebar is not showing the list: opens it. */
   onShowSessions?: () => void;
   /** A session was picked (the sidebar over a narrow window closes). */
@@ -721,6 +724,14 @@ export function CodeView({
     setStarting(true);
     setSideOpen(false);
   }, [newSessionTick]);
+
+  const openedFor = useRef(0);
+  useEffect(() => {
+    if (!openSession || openSession.n === openedFor.current) return;
+    openedFor.current = openSession.n;
+    setActiveId(openSession.id);
+    setStarting(false);
+  }, [openSession]);
 
   const open = (id: string) => {
     setActiveId(id);
@@ -1926,6 +1937,7 @@ function Session({
               <TurnBlock
                 key={t.id}
                 turn={t}
+                coverId={i === 0 ? session.id : undefined}
                 onAnswer={code.answer}
                 onRetry={() => code.retry(t.id).catch(() => undefined)}
                 onComment={comment}
@@ -2198,7 +2210,7 @@ function YouText({ text, compact }: { text: string; compact: boolean }) {
   const [full, setFull] = useState(false);
   const label = useMemo(() => (compact ? null : commandLabel(text)), [text, compact]);
   if (compact) return <Body1 className={styles.you}>Summarise this session to continue in a fresh one.</Body1>;
-  if (!label) return <Body1 className={styles.you}>{text}</Body1>;
+  if (!label) return <div className="pnx-you" data-words={wordCount(text)}><Body1 className="pnx-you-words" block style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{text}</Body1></div>;
   return (
     <div className={styles.you}>
       <span className={styles.youCmd}>/{label.name}</span>
@@ -2213,6 +2225,7 @@ function YouText({ text, compact }: { text: string; compact: boolean }) {
 
 function TurnBlock({
   turn,
+  coverId,
   onAnswer,
   onRetry,
   onComment,
@@ -2226,6 +2239,8 @@ function TurnBlock({
   checkOffer,
 }: {
   turn: CodeTurn;
+  /** The session's first request, whose words are its head (desk/Cover.tsx). */
+  coverId?: string;
   onAnswer: (jobId: string, choice: string, text?: string) => Promise<unknown>;
   onRetry: () => void;
   onComment: (path: string, line: string, note: string) => void;
@@ -2262,7 +2277,11 @@ function TurnBlock({
     <article className={mergeClasses(styles.turn, fresh && 'pnx-reply-in')}>
       {turn.userText && (
         <div className={styles.youWrap} data-jump="prompt">
-          <YouText text={turn.userText} compact={isCompactTurn(turn)} />
+          {coverId && !isCompactTurn(turn) && !commandLabel(turn.userText) && wordCount(turn.userText) !== 'many' ? (
+            <Cover id={coverId} text={turn.userText} />
+          ) : (
+            <YouText text={turn.userText} compact={isCompactTurn(turn)} />
+          )}
           {(onFork || onRewind) && (
             <div className={mergeClasses('pnx-turn-actions', styles.turnActions)}>
               {onRewind && (
