@@ -201,7 +201,7 @@ addEventListener('hashchange', () => { const k = TRAILERS.findIndex((t) => t.id 
 const N = 24;
 const drops = new Float32Array(N * 4).fill(-99);
 /* Set when the P is guessed: where the pool goes down, and when it started to. */
-const sink = { at: 0, x: 0, y: 0 }, SINK_MS = 2600;
+const sink = { at: 0, x: 0, y: 0 }, SINK_MS = 3200;
 let di = 0, T = 40, intro = still.matches ? 1 : 0;
 const toUV = (cx, cy) => [(cx - innerWidth / 2) / innerHeight, (innerHeight / 2 - cy) / innerHeight];
 function drop(cx, cy, size = 1, ring = true) {
@@ -226,11 +226,31 @@ float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);
 void main(){
   float asp=R.x/R.y;
   vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;
-  /* Solved: the pool turns, faster near the middle, and goes down into the P (SP), drawing in
-     from the edges until nothing of it is left. S runs from 0 to 1. */
-  float sl0=length(uv-SP),pull=S*S;
-  if(S>0.){vec2 sd=uv-SP;float a=pull*9./(sl0*3.+.3);
-    uv=SP+mat2(cos(a),-sin(a),sin(a),cos(a))*sd*(1.+pull*3./(sl0*3.+.5));}
+  /* Solved: the pool drains into the P (SP) the way water leaves a basin.
+     - Area is kept: the ink now at radius r came from sqrt(r^2 + R0^2 e), so the edge of what is
+       left closes in on the drain, and it is gone when e reaches 1.
+     - It turns like a drain vortex: slowly far out, very fast near the hole (1/r^2), so the ink
+       winds into tight spiral streaks as it goes in.
+     - The surface dips into a funnel there: it is lit from the top left, dark down the throat, with
+       a glint on the funnel's lip and a bright, ragged rim where the ink meets dry ground. */
+  float sl0=length(uv-SP),dr=pow(S,1.55),fall=1.,rim=0.,throat=0.,lit=1.,glint=0.;
+  if(S>0.){
+    vec2 sd=uv-SP;float r=sl0,ang=atan(sd.y,sd.x);
+    vec2 gurgle=vec2(sin(T*5.3),cos(T*4.1))*.006*dr;
+    const float R0=1.35;
+    float rs=sqrt(r*r+R0*R0*dr);
+    float a=ang-dr*(.22/(r*r+.012)+5.);
+    uv=SP+gurgle+vec2(cos(a),sin(a))*rs;
+    // The wet edge, a little uneven, measured where it is now rather than where it started.
+    float left=R0*sqrt(max(0.,1.-dr))*(1.+.035*sin(ang*3.+T*1.3)+.02*sin(ang*7.-T*2.1)+.012*sin(ang*13.+T*3.));
+    fall=1.-smoothstep(left-.02,left+.006,r);
+    rim=exp(-pow((r-left+.008)*70.,2.));
+    float k=.006+.05*(1.-dr),slope=2.*dr*r/((r*r+k)*(r*r+k));
+    vec3 nrm=normalize(vec3(-sd/max(r,1e-4)*slope*.012,1.));
+    lit=.72+.28*dot(nrm,normalize(vec3(-.45,.55,.7)));
+    glint=pow(max(0.,dot(reflect(-normalize(vec3(-.45,.55,.7)),nrm),vec3(0,0,1))),40.)*smoothstep(0.,.25,dr);
+    throat=1.-smoothstep(0.,.05+.07*dr,r);
+  }
   float zoom=mix(2.4,1.6,smoothstep(.5,1.3,asp));
   vec2 p=uv*zoom+(M-.5)*.12;float t=T*.035;
   float ring=0.,bloom=0.;
@@ -263,9 +283,13 @@ void main(){
   c*=1.-.85*exp(-dot(e,e));
   c+=mix(main,ink,.35)*ring*.6;
   c*=1.-.35*smoothstep(.55,1.25,length(uv*vec2(.8,1.)));
-  if(S>0.){float hole=mix(2.4,0.,smoothstep(0.,1.,S));
-    c+=mix(CM,CL,.5)*exp(-pow((sl0-hole)*14.,2.))*S*(1.-S)*2.2;
-    c=mix(vec3(.043,.043,.051),c,1.-smoothstep(hole*.5,hole+.02,sl0));}
+  if(S>0.){
+    vec3 bgc=vec3(.043,.043,.051);
+    c=c*lit+mix(CL,vec3(1),.4)*glint*.55;
+    c+=mix(CM,CL,.6)*rim*.35;
+    c=mix(bgc,c,fall);
+    c=mix(c,bgc*.4,throat*smoothstep(0.,.3,dr));
+  }
   gl_FragColor=vec4(c,1.);
 }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };

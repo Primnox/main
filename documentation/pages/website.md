@@ -1,0 +1,54 @@
+---
+title: The website
+nav: The website
+lead: How primnox.tech and Project P are built, checked and published.
+---
+The public site is plain files: no framework and no build server. It lives in `website/`. Project P, the teaser page, is in `project-p/`.
+
+## What is there
+
+| Address | What it is | Where it comes from |
+|---|---|---|
+| `/` | The desk: pick a request and the app's own footage answers | `website/index.html`, `assets/site.js` |
+| `/pricing/`, `/download/`, `/whats-new/`, `/privacy/` | One tile at the head, plain words below | `website/<page>/index.html` |
+| `/docs/` | These docs | `documentation/site/`, copied in |
+| Project P | The guessing game | `project-p/index.html`, on its own host |
+
+The top bar and the foot are written once, in `website/_parts/`, and filled into every page when the site is put together.
+
+## Look at it before it goes out
+
+```powershell
+node documentation/build.mjs
+node scripts/build-site.mjs
+node scripts/serve-site.mjs
+```
+
+Then open `http://127.0.0.1:5295/` for the site and `http://127.0.0.1:5295/project-p/` for Project P. Here, a right guess in Project P goes to this copy of the site instead of the live one.
+
+`build-site.mjs` stops if a page links to a page or a file that isn't there.
+
+## From Project P to Primnox
+
+Guessing the P right drains Project P's ink into the P like water down a drain: it turns faster near the middle, dips into a funnel and pulls in from the edges. The page then sends the visitor to the site with its colour in the address (`#p-deep-sea`, for example).
+
+The site's first frame is Project P's last one: the same mark and the same name, in the same place. "Project" falls away, the P grows the rest of its name, and the mark's panel opens into the first tile (`assets/opening.js`). People who arrive any other way see a shorter version, once a visit. A key, a click or a scroll skips it, and it ends by itself after nine seconds whatever happens.
+
+:::warning
+The answer must never be written in Project P's page, comments included. The page keeps only a number made from it, and builds the address to go to from the guess itself.
+:::
+
+## Publish
+
+| What | Where it is served from | How |
+|---|---|---|
+| The site | The `Primnox/primnox.github.io` repository, branch `master`, on GitHub Pages | Replace its files with `website-dist/`, keeping `.gitattributes`, and push |
+| Project P | A static site on Render, from the `guess-project-p` repository | Copy `project-p/index.html` in and push. Render publishes it by itself |
+
+Both take a minute or two to show.
+
+## Keep it true
+
+- The download page and the what's new page say which build can be downloaded and what is only in the next one. Change them when a release goes out.
+- Pricing says Primnox is free while it is in testing, and that no later price is set. Nothing else may be promised there.
+- The films are cut from the tour video. A new look means new films.

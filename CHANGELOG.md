@@ -23,7 +23,8 @@
 - **A new website** (`website/`), in the app's own look: pick a request and the real app answers it. It opens by turning
   Project P into Primnox, and Project P (`project-p/`) now leads there when the P is guessed. See both with
   `node scripts/build-site.mjs` and `node scripts/serve-site.mjs`. Live since 2026-12-18, with pages for pricing, download,
-  what's new and privacy, and the docs.
+  what's new and privacy, and the docs. Project P is live on its own host, and a right guess drains its ink into the P like water
+  down a drain before the site takes over. [The website](documentation/pages/website.md) says how all of it is published.
 - **Privacy Mirror reads each message once.** It scanned the whole conversation again at every step, half a second more each
   time: a 35-step Code job took over four minutes and now takes 17 seconds, without the model's own time.
 - **Long Code jobs keep going.** DeepSeek has no step limit, and other models 150 steps in a

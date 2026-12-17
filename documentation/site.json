@@ -25,7 +25,7 @@
     ] },
     { "title": "Building Primnox", "groups": [
       { "title": "Inside", "pages": ["architecture", "security"] },
-      { "title": "Working on it", "pages": ["build-from-source", "testing", "releasing"] }
+      { "title": "Working on it", "pages": ["build-from-source", "testing", "releasing", "website"] }
     ] }
   ]
 }
