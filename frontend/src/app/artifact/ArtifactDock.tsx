@@ -7,6 +7,7 @@ const useStyles = makeStyles({
      keeps its whole height; under a web page it has its own row, or it would cover that page's own foot. */
   root: { flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', padding: '8px', boxSizing: 'border-box', maxWidth: '100%' },
   over: { position: 'absolute', left: 0, right: 0, bottom: '6px', zIndex: 6, pointerEvents: 'none', '& > *': { pointerEvents: 'auto' } },
+  lift: { bottom: '42px' },
   bar: {
     display: 'flex', alignItems: 'center', gap: '4px', maxWidth: '100%', boxSizing: 'border-box', padding: '4px', borderRadius: '12px', overflowX: 'auto', scrollbarWidth: 'none',
     border: '1px solid var(--pnx-edge, rgba(255,255,255,.07))', backgroundColor: tokens.colorNeutralBackground1, boxShadow: 'var(--pnx-lit), 0 8px 24px -10px rgba(0,0,0,.55)',
@@ -28,7 +29,7 @@ const useStyles = makeStyles({
 });
 
 /** The tools for what is open, and a place to ask for a change without going back to the chat. */
-export function ArtifactDock({ title, tools, lead, working = false, over = false, onAsk }: {
+export function ArtifactDock({ title, tools, lead, working = false, over = false, lift = false, onAsk }: {
   title: string;
   tools: ReactNode;
   /** Sits inside the ask box, before the words. */
@@ -37,6 +38,8 @@ export function ArtifactDock({ title, tools, lead, working = false, over = false
   working?: boolean;
   /** Floats over what it is for. */
   over?: boolean;
+  /** There is a row of its own under it: it sits above that. */
+  lift?: boolean;
   onAsk?: (text: string) => void;
 }) {
   const s = useStyles();
@@ -49,7 +52,7 @@ export function ArtifactDock({ title, tools, lead, working = false, over = false
     requestAnimationFrame(() => opener.current?.focus());
   };
   return (
-    <div className={mergeClasses(s.root, over && s.over)} role="group" aria-label="Artifact tools">
+    <div className={mergeClasses(s.root, over && s.over, over && lift && s.lift)} role="group" aria-label="Artifact tools">
       {onAsk && asking && !working && (
         <form
           className={mergeClasses(s.form, 'pnx-reply-in')}

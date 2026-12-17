@@ -10,7 +10,7 @@ a place in the Library, and the model can read and change it. New kinds: `sheet`
 
 ## The panel
 - [x] A tab for each open file, with its own icon and colour; close, and … (rename, duplicate, pin, download, delete)
-- [x] **+**: what this chat has made, then New (Docs so far; each kind is added once it works)
+- [x] **+**: what this chat has made, then New (Docs and Sheets so far; each kind is added once it works)
 - [x] The tabs of a chat are still there when it is opened again
 - [x] Full screen
 - [ ] Ask Primnox, in the floating bar of every kind, about the whole file or what is selected
@@ -28,14 +28,15 @@ a place in the Library, and the model can read and change it. New kinds: `sheet`
 - [ ] Editing, Suggesting, Viewing
 
 ## Sheets
-- [ ] Name box, formula line, formulas that follow
-- [ ] Bold, italic, underline, strikethrough; alignment; text and fill colour; borders
-- [ ] Number formats: number, money, percent, date
-- [ ] Dropdown, person, date and checkbox cells
-- [ ] Charts
-- [ ] Several sheets: add, rename, delete, move
-- [ ] Insert and delete rows and columns; column width; sort; freeze
-- [ ] Opens and saves Excel and CSV
+- [x] Name box, formula line, formulas that follow
+- [x] Bold, italic, underline, strikethrough; alignment; text and fill colour; borders
+- [x] Number formats: number, money, percent, date
+- [x] Dropdown, person, date and checkbox cells
+- [x] Charts
+- [x] Several sheets: add, rename, delete, move
+- [x] Insert and delete rows and columns; column width; sort; freeze
+- [x] Saves as Excel and CSV (charts are left out of the Excel file)
+- [ ] Opens an Excel or CSV file as a sheet
 
 ## Whiteboard
 - [ ] Endless canvas: pan, zoom

@@ -49,7 +49,14 @@ export function TabStrip({ tabs, active, others, pinned, busy, onOpen, onClose, 
   const [name, setName] = useState<string | null>(null);
   useEffect(() => {
     setName(null);
-    strip.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    // Only this row: scrollIntoView moves everything around it too, and on a phone the whole
+    // panel slid 14 px off the screen.
+    const row = strip.current;
+    const on = row?.querySelector('[aria-selected="true"]')?.parentElement;
+    if (!row || !on) return;
+    const [r, t] = [row.getBoundingClientRect(), on.getBoundingClientRect()];
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right;
   }, [active, tabs.length]);
   const save = () => {
     if (name !== null) onRename(name.trim());

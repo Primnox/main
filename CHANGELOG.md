@@ -8,6 +8,8 @@
 - **Documents are typed on where they stand**: headings, lists, checklists, tables, links, quotes, code, pictures and
   diagrams, from the bar at the foot, "/" or Markdown as you type. They save themselves; one sitting is one version.
   A block nobody touched keeps its Markdown exactly as it was written.
+- **Sheets**: a grid with formulas (across sheets too), number formats, colours, borders, checkboxes, dropdowns, charts,
+  sorting and frozen rows. Saves as Excel or CSV. The model can make and change one.
 - Editing, Viewing or As text; Share holds copy, download and print; **Ask Primnox** sits in the same bar.
 - If the chat changes a document while you type in it, you choose which to keep.
 - Fixed: opening a diagram from its card crashed the page in Safari.

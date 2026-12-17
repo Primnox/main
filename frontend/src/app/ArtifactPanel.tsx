@@ -47,6 +47,9 @@ import { Present } from './artifact/PresentDialog';
 import { refreshPins, setPinned, usePins } from './data/pinnedArtifacts';
 import { useElementWidth } from './useWidth';
 import { DocEditor } from './workspace/DocEditor';
+import { SheetEditor } from './workspace/SheetEditor';
+import { asText, readSheet, size } from '../lib/sheetDoc';
+import { sheetAsXlsx } from '../lib/sheetXlsx';
 import { freshName, type NewFile } from './workspace/newFiles';
 import { TabStrip, type TabFile } from './workspace/TabStrip';
 import { useTabs } from './workspace/tabs';
@@ -213,6 +216,32 @@ type Selected = { text: string; x: number; y: number };
 
 /* Kinds with something to show besides their text. Code is only ever code,
    so it opens on the code with no switch to flip. */
+/** A sheet to look at: an older version, or one open only for reading. */
+function SheetLook({ text, title }: { text: string; title: string }) {
+  const made = useMemo(() => {
+    try {
+      const f = readSheet(text);
+      return f.sheets.map((p, i) => {
+        const [r2, c2] = size(p);
+        return { name: p.name, rows: r2 ? asText(f, i, { r1: 1, c1: 1, r2: Math.min(r2, 500), c2 }, '\u0001').split('\n').map((l) => l.split('\u0001')) : [] };
+      });
+    } catch {
+      return null;
+    }
+  }, [text]);
+  if (!made) return <div style={{ padding: 24 }}>This version can’t be shown as a sheet. Switch to As text to read it.</div>;
+  return (
+    <div className="pnx-doc" style={{ padding: 24 }} aria-label={title}>
+      {made.map((p) => (
+        <section key={p.name}>
+          {made.length > 1 && <h3>{p.name}</h3>}
+          {p.rows.length ? <table><tbody>{p.rows.map((r, i) => <tr key={i}>{r.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody></table> : <p>Nothing in this sheet yet.</p>}
+        </section>
+      ))}
+    </div>
+  );
+}
+
 /** A document's page without what only the editor needs. */
 function docHtml(el: HTMLElement): string {
   const c = el.cloneNode(true) as HTMLElement;
@@ -225,8 +254,8 @@ function docHtml(el: HTMLElement): string {
 }
 
 /** Worked on as they look, and saved as you go. */
-const LIVE = new Set<string>(['markdown']);
-const RENDERED = new Set(['html', 'svg', 'markdown', 'mermaid']);
+const LIVE = new Set<string>(['markdown', 'sheet']);
+const RENDERED = new Set(['html', 'svg', 'markdown', 'mermaid', 'sheet']);
 
 /* The artifact, opened beside the chat.
  *
@@ -1045,6 +1074,7 @@ export function ArtifactPanel({
         </ArtifactStage>
       );
     }
+    if (loaded.kind === 'sheet') return <SheetLook text={text} title={loaded.title} />;
     if (loaded.kind === 'markdown') {
       return (
         <div className={styles.doc} ref={docRef}>
@@ -1379,6 +1409,20 @@ export function ArtifactPanel({
                     >
                       {downloadLabel(loaded.kind, loaded.language)}
                     </MenuItem>
+                    {loaded.kind === 'sheet' && (
+                      <>
+                        <MenuItem icon={<PnxDownload />} secondaryContent=".xlsx" onClick={() => void sheetAsXlsx(readSheet(content)).then((b) => onDownload(b, downloadName(loaded.title, 'sheet').replace(/json$/, 'xlsx')), (e) => setError(errorText(e, 'Could not make the Excel file.')))}>
+                          Excel workbook
+                        </MenuItem>
+                        <MenuItem icon={<PnxDownload />} secondaryContent=".csv" onClick={() => {
+                          const f = readSheet(content);
+                          const [r2, c2] = size(f.sheets[0]!);
+                          onDownload(new Blob(['\ufeff', asText(f, 0, { r1: 1, c1: 1, r2: Math.max(1, r2), c2: Math.max(1, c2) }, ',')], { type: 'text/csv' }), downloadName(loaded.title, 'sheet').replace(/json$/, 'csv'));
+                        }}>
+                          CSV, the first sheet
+                        </MenuItem>
+                      </>
+                    )}
                     {loaded.kind === 'svg' && (
                       <MenuItem icon={<PnxImage />} secondaryContent=".png" onClick={() => void savePng()}>
                         Download as PNG
@@ -1563,6 +1607,18 @@ export function ArtifactPanel({
                   {content}
                 </pre>
               )
+            ) : live && loaded.kind === 'sheet' ? (
+              <SheetEditor
+                id={loaded.id}
+                title={loaded.title}
+                content={content}
+                version={shown}
+                newest={() => api.artifact(loaded.id)}
+                bar={toolsAt}
+                note={stateAt}
+                problems={problemsAt}
+                onSaved={onLiveSaved}
+              />
             ) : live ? (
               <DocEditor
                 id={loaded.id}
@@ -1657,7 +1713,7 @@ export function ArtifactPanel({
         />
       )}
       {/* Not while editing by hand: a change from the chat would land under the typing. */}
-      {loaded && draft === null && <ArtifactDock over={live} title={loaded.title} tools={tools} lead={quickMenu} working={working} onAsk={onAsk ? ask : undefined} />}
+      {loaded && draft === null && <ArtifactDock over={live} lift={loaded.kind === 'sheet'} title={loaded.title} tools={tools} lead={quickMenu} working={working} onAsk={onAsk ? ask : undefined} />}
       {deleting && loaded && (
         <Dialog open onOpenChange={(_, d) => !d.open && setDeleting(false)}>
           <DialogSurface><DialogBody>

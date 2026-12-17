@@ -136,3 +136,91 @@ test('WS-003 a diagram in the panel opens, closes and opens again @core', async 
   await expect(panel.locator('svg .node').first()).toBeVisible({ timeout: 20_000 });
   expect(crashed).toBe(false);
 });
+
+test('WS-004 a sheet: type, total, format, fill, chart, sort, and save as Excel @core @phone', async ({ app }) => {
+  const p = app.page;
+  await app.ask(`write it ${bot('<artifact title="Trip" kind="markdown">\n# Trip\n</artifact>')}`);
+  await app.settled();
+  const panel = p.getByRole('complementary', { name: /^Artifact panel/ });
+  await panel.getByRole('button', { name: 'Open or make a file' }).click();
+  await p.getByRole('menuitem', { name: 'Sheets' }).click();
+  const grid = panel.getByRole('grid');
+  const at = (r: number, c: number) => grid.locator(`[aria-rowindex="${r}"] [aria-colindex="${c}"]`);
+  await expect(at(1, 1)).toBeVisible();
+  await shot(p, 'sheet-blank');
+  await at(1, 1).click();
+  for (const row of [['Item', 'Cost'], ['Bus', '₹1,200'], ['Rope', '₹2,500'], ['Food', '₹800']]) {
+    await p.keyboard.type(row[0]!);
+    await p.keyboard.press('Tab');
+    await p.keyboard.press('F2'); // the rig has no ₹ key: the cell's own box takes it
+    await p.keyboard.type(row[1]!);
+    await p.keyboard.press('Enter');
+    await p.keyboard.press('ArrowLeft');
+  }
+  await p.keyboard.type('Total');
+  await p.keyboard.press('Tab');
+  // A formula is pointed at: the cells that are dragged over write their own names.
+  await p.keyboard.type('=sum(');
+  const [a, b] = [(await at(2, 2).boundingBox())!, (await at(4, 2).boundingBox())!];
+  await p.mouse.move(a.x + 20, a.y + 10);
+  await p.mouse.down();
+  await p.mouse.move(b.x + 20, b.y + 10, { steps: 4 });
+  await p.mouse.up();
+  await expect(panel.getByLabel('Cell B5')).toHaveValue('=sum(B2:B4');
+  await p.keyboard.press('Enter');
+  await expect(at(5, 2)).toHaveText('₹4,500');
+  await at(4, 2).click();
+  await p.keyboard.type('1000');
+  await p.keyboard.press('Enter');
+  await expect(at(5, 2)).toHaveText('₹4,700');
+  await expect(at(4, 2)).toHaveText('₹1,000');
+
+  await panel.getByLabel('Cell', { exact: true }).fill('A1:B1');
+  await p.keyboard.press('Enter');
+  await panel.getByRole('button', { name: 'Bold' }).click();
+  await panel.getByRole('button', { name: 'Fill colour' }).click();
+  await p.getByRole('button', { name: '#d9dbf7' }).click();
+  await expect(at(1, 1)).toHaveCSS('background-color', 'rgb(217, 219, 247)');
+
+  await panel.getByLabel('Cell', { exact: true }).fill('A1:B4');
+  await p.keyboard.press('Enter');
+  await expect(panel.getByText(/^Sum 4,700/)).toBeVisible();
+  await panel.getByRole('button', { name: 'Insert', exact: true }).click();
+  await p.getByRole('menuitem', { name: 'Chart' }).click();
+  await p.getByRole('menuitem', { name: 'Columns' }).click();
+  await expect(panel.getByRole('group', { name: 'Chart of A1:B4' }).locator('svg').last()).toBeVisible();
+
+  await at(2, 3).click();
+  await panel.getByRole('button', { name: 'Insert', exact: true }).click();
+  await p.getByRole('menuitem', { name: 'Checkbox' }).click();
+  await at(2, 3).locator('.tick').click();
+  await expect(at(2, 3)).toHaveAttribute('aria-label', 'Ticked');
+  expect((await panel.boundingBox())!.x).toBeGreaterThanOrEqual(0);
+  await shot(p, 'sheet-typed');
+
+  await at(2, 2).click();
+  await panel.getByRole('button', { name: 'More for this sheet' }).click();
+  await p.getByRole('menuitem', { name: 'Insert row above' }).click();
+  await expect(at(6, 2)).toHaveText('₹4,700');
+  await expect(grid).toBeFocused();
+  await p.keyboard.press('Control+z');
+  await expect(at(5, 2)).toHaveText('₹4,700');
+
+  await panel.getByRole('button', { name: 'Add a sheet' }).click();
+  await at(1, 1).click();
+  await p.keyboard.type('=Sheet1!B5*2');
+  await p.keyboard.press('Enter');
+  await expect(at(1, 1)).toHaveText('₹9,400');
+  await expect(panel.getByText('Saved', { exact: true })).toBeVisible();
+
+  const file = p.waitForEvent('download');
+  await panel.getByRole('button', { name: 'Share' }).click();
+  await p.getByRole('menuitem', { name: /Excel workbook/ }).click();
+  await (await file).saveAs(`out/office/${test.info().project.name}-sheet.xlsx`);
+  await app.saved();
+  await p.reload();
+  await app.ready();
+  await p.getByRole('button', { name: /^Open .*Trip/ }).first().click();
+  await panel.getByRole('tab', { name: 'Untitled' }).click();
+  await expect(at(5, 2)).toHaveText('₹4,700', { timeout: 20_000 });
+});

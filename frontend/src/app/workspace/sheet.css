@@ -1,0 +1,23 @@
+/* The grid. Plain CSS: there are hundreds of cells, and they move as you scroll. */
+.pnx-sheet { position: relative; flex: 1; min-height: 0; overflow: auto; outline: none; font-size: 13.5px; line-height: 1; color: var(--colorNeutralForeground1); background: var(--colorNeutralBackground2); overscroll-behavior: contain; user-select: none; -webkit-user-select: none; cursor: cell; --line: color-mix(in srgb, currentColor 11%, transparent); }
+.pnx-sheet-top { position: sticky; top: 0; z-index: 3; background: var(--colorNeutralBackground3); }
+.pnx-sheet .h { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: var(--colorNeutralBackground3); color: var(--colorNeutralForeground3); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 12px; cursor: default; }
+.pnx-sheet .h.on { background: color-mix(in srgb, var(--pnx-main, #8e95e1) 22%, var(--colorNeutralBackground3)); color: var(--colorNeutralForeground1); }
+.pnx-sheet .h i { position: absolute; top: 0; right: -4px; width: 8px; height: 100%; cursor: col-resize; z-index: 1; touch-action: none; }
+.pnx-sheet .row { position: absolute; left: 0; }
+.pnx-sheet .row > .h { position: sticky; left: 0; z-index: 2; }
+.pnx-sheet .c { position: absolute; top: 0; box-sizing: border-box; display: flex; align-items: center; padding: 0 7px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: pre; overflow: hidden; }
+.pnx-sheet .c > span { overflow: hidden; text-overflow: ellipsis; }
+.pnx-sheet .c.num { justify-content: flex-end; font-variant-numeric: tabular-nums; }
+.pnx-sheet .c.bad { color: var(--colorPaletteRedForeground1); }
+.pnx-sheet .tick { width: 16px; height: 16px; box-sizing: border-box; border: 1.5px solid currentColor; opacity: 0.75; border-radius: 4px; margin: auto; display: grid; place-items: center; cursor: pointer; }
+.pnx-sheet .tick[data-on='true'] { background: var(--pnx-main, #8e95e1); border-color: var(--pnx-main, #8e95e1); color: #101014; opacity: 1; }
+.pnx-sheet .pill { display: flex; align-items: center; gap: 5px; max-width: 100%; box-sizing: border-box; padding: 4px 8px; border-radius: 999px; background: color-mix(in srgb, var(--pnx-main, #8e95e1) 24%, transparent); }
+.pnx-sheet-sel { position: absolute; pointer-events: none; box-sizing: border-box; border: 2px solid var(--pnx-main, #8e95e1); background: color-mix(in srgb, var(--pnx-main, #8e95e1) 12%, transparent); z-index: 1; }
+.pnx-sheet-sel.one { background: none; }
+.pnx-sheet-sel b { position: absolute; right: -5px; bottom: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--pnx-main, #8e95e1); border: 1.5px solid var(--colorNeutralBackground2); pointer-events: auto; cursor: crosshair; touch-action: none; }
+.pnx-sheet-sel.copying { border-style: dashed; }
+.pnx-sheet-in { position: absolute; z-index: 4; box-sizing: border-box; border: 2px solid var(--pnx-main, #8e95e1); outline: none; padding: 0 6px; font: inherit; color: inherit; background: var(--colorNeutralBackground1); border-radius: 0; user-select: text; -webkit-user-select: text; }
+.pnx-sheet-chart { position: absolute; z-index: 2; width: 440px; box-sizing: border-box; padding: 12px; border-radius: 12px; border: 1px solid var(--colorNeutralStroke2); background: var(--colorNeutralBackground1); box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.5); cursor: grab; touch-action: none; }
+.pnx-sheet-chart.on { outline: 2px solid var(--pnx-main, #8e95e1); }
+@media (pointer: coarse) { .pnx-sheet-in { font-size: 16px; } .pnx-sheet-sel b { width: 14px; height: 14px; right: -8px; bottom: -8px; } }
