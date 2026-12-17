@@ -97,21 +97,24 @@ class ReplayRecorder:
 
     # ── output ───────────────────────────────────────────────────────────
     def flush(self, turn_id: str) -> Path | None:
+        # The lock is held until the file is whole. Let go before the write, a
+        # trace was for a moment neither in memory nor on disk, and the dialog
+        # said none was recorded (a full test run caught it, 2026-12-18).
         with self._lock:
             entries = self._traces.pop(turn_id, None)
             self._watched.discard(turn_id)
-        if not entries:
-            return None
-        path = paths.traces_dir() / f"{turn_id}.json"
-        try:
-            path.write_text(json.dumps({
-                "turn_id": turn_id,
-                "recorded_at": now_ms(),
-                "entries": entries,
-            }, indent=2), encoding="utf-8")
-        except OSError:
-            return None
-        return path
+            if not entries:
+                return None
+            path = paths.traces_dir() / f"{turn_id}.json"
+            try:
+                path.write_text(json.dumps({
+                    "turn_id": turn_id,
+                    "recorded_at": now_ms(),
+                    "entries": entries,
+                }, indent=2), encoding="utf-8")
+            except OSError:
+                return None
+            return path
 
     def dump(self, turn_id: str) -> dict | None:
         """Read a trace back — live if still in memory, else from disk."""

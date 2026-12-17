@@ -211,3 +211,27 @@ def test_a_turn_watched_mid_flight_reads_back_before_its_next_event():
         assert recorder.timeline(tid)
     finally:
         recorder.flush(tid)
+
+
+def test_a_trace_can_be_read_while_it_is_being_saved(monkeypatch):
+    """It left memory before its file was written, and was "not recorded" in between."""
+    import threading
+    import time
+    from pathlib import Path
+
+    tid = "turn_being_saved"
+    recorder.watch(tid)
+    writing, real = threading.Event(), Path.write_text
+
+    def slow(self, *args, **kwargs):
+        writing.set()
+        time.sleep(0.3)
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", slow)
+    saving = threading.Thread(target=recorder.flush, args=(tid,))
+    saving.start()
+    assert writing.wait(5)
+    trace = recorder.dump(tid)
+    saving.join()
+    assert trace is not None and trace["entries"]
