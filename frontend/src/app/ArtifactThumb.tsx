@@ -1,3 +1,4 @@
+import { readCanvas, svgOf } from '../lib/canvas';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PREVIEW_SANDBOX, svgDataUrl, useArtifactLibScripts, withArtifactCsp } from '@primnox/ui';
@@ -182,6 +183,16 @@ export function ArtifactThumb({
     return () => ro.disconnect();
   }, [kind, width]);
   const pageW = boxW / PAGE_SCALE;
+  /* A board or a deck as the picture of its first page. */
+  const drawn = useMemo(() => {
+    if (!content || !['board', 'design', 'slides'].includes(kind)) return '';
+    try {
+      const f = readCanvas(content);
+      return f.pages[0]!.items.length || f.size ? svgOf(f, 0, { ink: '#8a8f9c' }) : '';
+    } catch {
+      return '';
+    }
+  }, [content, kind]);
 
   let body: JSX.Element;
   let fade = false;
@@ -203,8 +214,8 @@ export function ArtifactThumb({
         style={{ width: pageW, height: height / PAGE_SCALE, transform: `scale(${PAGE_SCALE})` }}
       />
     );
-  } else if (kind === 'svg') {
-    body = <img src={svgDataUrl(content)} alt="" className={styles.img} />;
+  } else if (kind === 'svg' || drawn) {
+    body = <img src={svgDataUrl(drawn || content)} alt="" className={styles.img} />;
   } else if (kind === 'markdown') {
     const lines = content.split('\n');
     const head = lines.find((l) => /^#{1,3}\s/.test(l));

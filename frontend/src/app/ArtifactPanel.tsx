@@ -48,6 +48,8 @@ import { refreshPins, setPinned, usePins } from './data/pinnedArtifacts';
 import { useElementWidth } from './useWidth';
 import { DocEditor } from './workspace/DocEditor';
 import { SheetEditor } from './workspace/SheetEditor';
+import { CanvasEditor } from './workspace/CanvasEditor';
+import { readCanvas, svgOf } from '../lib/canvas';
 import { asText, readSheet, size } from '../lib/sheetDoc';
 import { sheetAsXlsx } from '../lib/sheetXlsx';
 import { freshName, type NewFile } from './workspace/newFiles';
@@ -216,6 +218,26 @@ type Selected = { text: string; x: number; y: number };
 
 /* Kinds with something to show besides their text. Code is only ever code,
    so it opens on the code with no switch to flip. */
+/** The app's own words colour, for a board saved as a picture: it has no background of its own. */
+const appInk = () => getComputedStyle(document.querySelector('.fui-FluentProvider') ?? document.body).color || '#1b1b20';
+/** A board, slides or a design to look at: each page as a picture. */
+function CanvasLook({ text, title }: { text: string; title: string }) {
+  const made = useMemo(() => {
+    try {
+      const f = readCanvas(text);
+      return f.pages.map((p, i) => ({ id: p.id, name: p.name, svg: svgOf(f, i, { ink: appInk() }) }));
+    } catch {
+      return null;
+    }
+  }, [text]);
+  if (!made) return <div style={{ padding: 24 }}>This version can’t be shown. Switch to As text to read it.</div>;
+  return (
+    <div style={{ padding: 24, display: 'grid', gap: 24 }} aria-label={title}>
+      {made.map((p) => <img key={p.id} src={svgDataUrl(p.svg)} alt={p.name} style={{ width: '100%', height: 'auto' }} />)}
+    </div>
+  );
+}
+
 /** A sheet to look at: an older version, or one open only for reading. */
 function SheetLook({ text, title }: { text: string; title: string }) {
   const made = useMemo(() => {
@@ -254,8 +276,10 @@ function docHtml(el: HTMLElement): string {
 }
 
 /** Worked on as they look, and saved as you go. */
-const LIVE = new Set<string>(['markdown', 'sheet']);
-const RENDERED = new Set(['html', 'svg', 'markdown', 'mermaid', 'sheet']);
+const LIVE = new Set<string>(['markdown', 'sheet', 'board']);
+const RENDERED = new Set(['html', 'svg', 'markdown', 'mermaid', 'sheet', 'board']);
+/** Made of things placed on a page (lib/canvas.ts). */
+const CANVAS = new Set(['board', 'design', 'slides']);
 
 /* The artifact, opened beside the chat.
  *
@@ -1074,6 +1098,7 @@ export function ArtifactPanel({
         </ArtifactStage>
       );
     }
+    if (CANVAS.has(loaded.kind)) return <CanvasLook text={text} title={loaded.title} />;
     if (loaded.kind === 'sheet') return <SheetLook text={text} title={loaded.title} />;
     if (loaded.kind === 'markdown') {
       return (
@@ -1133,6 +1158,18 @@ export function ArtifactPanel({
   const [toolsAt, setToolsAt] = useState<HTMLElement | null>(null);
   const [stateAt, setStateAt] = useState<HTMLElement | null>(null);
   const [problemsAt, setProblemsAt] = useState<HTMLElement | null>(null);
+  const [pageShown, setPageShown] = useState(0);
+  const canvas = !!loaded && CANVAS.has(loaded.kind);
+  /** The page on screen, or the last there is in the version being looked at. */
+  const pageAtMost = (() => { try { return canvas ? Math.min(pageShown, readCanvas(content).pages.length - 1) : 0; } catch { return 0; } })();
+  const readable = useMemo(() => {
+    if (!loaded || (loaded.kind !== 'sheet' && !CANVAS.has(loaded.kind))) return true;
+    try {
+      return !!(loaded.kind === 'sheet' ? readSheet(loaded.content) : readCanvas(loaded.content));
+    } catch {
+      return false;
+    }
+  }, [loaded]);
   const onLiveSaved = useCallback((version: number, text: string) => {
     let grew = false;
     setArt((a) => {
@@ -1170,6 +1207,10 @@ export function ArtifactPanel({
           </Tooltip>
     </>
   );
+  const fileProps = {
+    id: loaded?.id ?? '', title: loaded?.title ?? '', content, version: shown, newest: () => api.artifact(loaded!.id),
+    bar: toolsAt, note: stateAt, problems: problemsAt, onSaved: onLiveSaved,
+  };
   const tools = loaded && (live ? <span ref={setToolsAt} style={{ display: 'contents' }} /> : (
     <>
       {atLatest && draft === null && (
@@ -1423,6 +1464,16 @@ export function ArtifactPanel({
                         </MenuItem>
                       </>
                     )}
+                    {canvas && readable && (
+                      <>
+                        <MenuItem icon={<PnxImage />} secondaryContent=".png" onClick={() => void svgToPng(svgOf(readCanvas(content), pageAtMost, { ink: '#1b1b20', bg: loaded.kind === 'board' ? '#ffffff' : undefined }), 'transparent').then((b) => onDownload(b, downloadName(loaded.title, 'svg').replace(/svg$/, 'png')), () => setError('Could not turn this into a PNG. Save it as SVG instead.'))}>
+                          This page as a PNG
+                        </MenuItem>
+                        <MenuItem icon={<PnxImage />} secondaryContent=".svg" onClick={() => saveArtifact(loaded.title, 'svg', null, svgOf(readCanvas(content), pageAtMost, { ink: '#1b1b20', bg: loaded.kind === 'board' ? '#ffffff' : undefined }))}>
+                          This page as an SVG
+                        </MenuItem>
+                      </>
+                    )}
                     {loaded.kind === 'svg' && (
                       <MenuItem icon={<PnxImage />} secondaryContent=".png" onClick={() => void savePng()}>
                         Download as PNG
@@ -1607,18 +1658,12 @@ export function ArtifactPanel({
                   {content}
                 </pre>
               )
+            ) : live && !readable ? (
+              <div className={styles.status}>This file has a mistake in it, so it can’t be opened to work on. Go back a version, fix it under As text, or ask Primnox to repair it.</div>
+            ) : live && loaded.kind === 'board' ? (
+              <CanvasEditor key={loaded.id} {...fileProps} mode="board" onPage={setPageShown} onAsk={onAsk ? ask : undefined} />
             ) : live && loaded.kind === 'sheet' ? (
-              <SheetEditor
-                id={loaded.id}
-                title={loaded.title}
-                content={content}
-                version={shown}
-                newest={() => api.artifact(loaded.id)}
-                bar={toolsAt}
-                note={stateAt}
-                problems={problemsAt}
-                onSaved={onLiveSaved}
-              />
+              <SheetEditor {...fileProps} />
             ) : live ? (
               <DocEditor
                 id={loaded.id}

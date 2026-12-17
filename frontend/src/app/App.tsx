@@ -188,6 +188,9 @@ const useStyles = makeStyles({
     minWidth: 0,
     display: 'flex',
     flexDirection: 'column',
+    // Not just out of sight: with `hidden` the browser still scrolls it to show something half
+    // off the edge, and a panel opening over the chat on a phone stayed pushed to one side.
+    overflow: 'clip !important',
   },
   // The screen inside main, laid out exactly as main lays out its children.
   page: {

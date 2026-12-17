@@ -1,0 +1,43 @@
+/* The canvas: whiteboard, design and slides. Plain CSS, as there may be hundreds of things on one. */
+.pnx-canvas { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; outline: none; touch-action: none; user-select: none; -webkit-user-select: none; color: var(--colorNeutralForeground1); background-color: var(--colorNeutralBackground2); cursor: default; }
+.pnx-canvas.grid { background-image: linear-gradient(to right, color-mix(in srgb, currentColor 5%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, currentColor 5%, transparent) 1px, transparent 1px); }
+.pnx-canvas[data-tool='hand'] { cursor: grab; }
+.pnx-canvas[data-tool='hand']:active { cursor: grabbing; }
+.pnx-canvas[data-tool='text'] { cursor: text; }
+.pnx-canvas[data-tool='pen'], .pnx-canvas[data-tool='eraser'], .pnx-canvas[data-tool='line'], .pnx-canvas[data-tool='shape'], .pnx-canvas[data-tool='note'], .pnx-canvas[data-tool='frame'], .pnx-canvas[data-tool='stamp'] { cursor: crosshair; }
+.pnx-canvas:focus-visible::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--colorStrokeFocus2); pointer-events: none; z-index: 8; }
+.pnx-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.pnx-sheet-page { position: absolute; left: 0; top: 0; box-shadow: 0 10px 40px -14px rgba(0, 0, 0, 0.6), 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent); overflow: hidden; }
+.ci { position: absolute; left: 0; top: 0; box-sizing: border-box; transform-origin: 50% 50%; }
+.ci.pen, .ci.pen > svg { pointer-events: none; }
+.ci.pen path:first-child { pointer-events: stroke; }
+.ci > svg.shape { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.ci.note { box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.18); }
+.ci .words { position: absolute; inset: 0; box-sizing: border-box; display: flex; overflow: hidden; line-height: 1.3; }
+.ci.text .words, .ci .words.writing { overflow: visible; }
+.ci .words > div { width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; min-height: 1em; }
+.ci .words.writing > div { user-select: text; -webkit-user-select: text; cursor: text; }
+.ci .label { position: absolute; left: 0; bottom: 100%; padding-bottom: 5px; white-space: pre; font-weight: 600; outline: none; line-height: 1.3; min-width: 20px; }
+.ci .label.writing { user-select: text; -webkit-user-select: text; cursor: text; }
+.ci img { width: 100%; height: 100%; display: block; pointer-events: none; }
+.ci .stamp { position: absolute; inset: 0; display: grid; place-items: center; line-height: 1; }
+.cl { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.cl .hit { pointer-events: stroke; stroke: transparent; fill: none; cursor: pointer; }
+.pnx-over { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 3; }
+.pnx-over rect, .pnx-over line { vector-effect: non-scaling-stroke; }
+.pnx-grip { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; box-sizing: border-box; border-radius: 3px; background: #fff; border: 1.5px solid var(--pnx-main, #8e95e1); z-index: 4; touch-action: none; }
+.pnx-grip.dot { border-radius: 50%; }
+.pnx-grip.join { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--pnx-main, #8e95e1); border-color: #fff; opacity: 0.75; cursor: crosshair; }
+.pnx-grip.join:hover { opacity: 1; scale: 1.25; }
+.pnx-canvas-bar { position: absolute; z-index: 5; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 12px; border: 1px solid var(--pnx-edge, rgba(255, 255, 255, 0.07)); background: var(--colorNeutralBackground1); box-shadow: var(--pnx-lit, 0 0 0 0 transparent), 0 10px 28px -10px rgba(0, 0, 0, 0.6); max-width: calc(100% - 16px); box-sizing: border-box; overflow-x: auto; scrollbar-width: none; }
+.pnx-canvas-bar > * { flex: none; }
+.pnx-canvas-empty { position: absolute; inset: 0 0 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; pointer-events: none; text-align: center; padding: 16px; }
+.pnx-canvas-empty > * { pointer-events: auto; }
+.pnx-canvas-empty .picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 720px; }
+.pnx-canvas-empty .pick { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; border: none; background: none; color: var(--colorNeutralForeground3); font: inherit; cursor: pointer; border-radius: 12px; }
+.pnx-canvas-empty .pick > span:first-child { width: 132px; height: 92px; display: grid; place-items: center; box-sizing: border-box; padding: 10px; border-radius: 12px; border: 1px solid var(--colorNeutralStroke2); transition: border-color 140ms ease-out, background-color 140ms ease-out; }
+.pnx-canvas-empty .pick img { max-width: 100%; max-height: 100%; border-radius: 4px; min-width: 0; min-height: 0; }
+.pnx-canvas-empty .pick:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 4px; }
+@media (hover: hover) { .pnx-canvas-empty .pick:hover { color: var(--colorNeutralForeground1); } .pnx-canvas-empty .pick:hover > span:first-child { border-color: var(--pnx-main, #8e95e1); background: color-mix(in srgb, var(--pnx-main, #8e95e1) 8%, transparent); } }
+@media (pointer: coarse) { .pnx-grip { width: 16px; height: 16px; margin: -8px 0 0 -8px; } }
+@media (max-width: 600px) { .pnx-canvas-empty .pick > span:first-child { width: 112px; height: 80px; } }

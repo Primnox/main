@@ -9,13 +9,14 @@ export function useSteps<T>(first: T, changed: () => void) {
   const ref = useRef(first);
   const last = useRef({ tag: '', at: 0 });
   const put = (v: T) => { ref.current = v; setNow(v); };
-  /** A step. Steps with the same `tag`, close together, are one: a colour dragged, a box moved. */
+  /** A step. Steps with the same `tag`, close together, are one: words typed, a colour dragged.
+   *  A tag that starts with # is one drag, however long it is held still. */
   const set = useCallback((to: (was: T) => T, tag = '') => {
     const was = ref.current;
     const v = to(was);
     if (v === was) return;
     const t = Date.now();
-    if (!tag || tag !== last.current.tag || t - last.current.at > 1200) {
+    if (!tag || tag !== last.current.tag || (tag[0] !== '#' && t - last.current.at > 1200)) {
       past.current.push(was);
       if (past.current.length > 300) past.current.shift();
     }

@@ -224,3 +224,118 @@ test('WS-004 a sheet: type, total, format, fill, chart, sort, and save as Excel 
   await panel.getByRole('tab', { name: 'Untitled' }).click();
   await expect(at(5, 2)).toHaveText('₹4,700', { timeout: 20_000 });
 });
+
+test('WS-005 a whiteboard: notes, shapes, connectors, pen, undo, templates, and saved as a picture @core @phone', async ({ app }) => {
+  const p = app.page;
+  const phone = test.info().project.name === 'phone';
+  await app.ask(`write it ${bot('<artifact title="Trip" kind="markdown">\n# Trip\n</artifact>')}`);
+  await app.settled();
+  const panel = p.getByRole('complementary', { name: /^Artifact panel/ });
+  await panel.getByRole('button', { name: 'Open or make a file' }).click();
+  await p.getByRole('menuitem', { name: 'Whiteboard' }).click();
+  const board = panel.getByRole('application');
+  await expect(panel.getByText('Nothing here yet')).toBeVisible();
+  await shot(p, 'board-blank');
+  const box = (await board.boundingBox())!;
+  const tool = (name: string) => panel.getByRole('button', { name, exact: true }).click();
+  const note = (t: string) => board.locator('.ci.note', { hasText: t });
+
+  // A note, typed on straight away.
+  await tool('Sticky note');
+  await p.mouse.click(box.x + box.width * 0.3, box.y + 130);
+  await p.keyboard.type('Book the bus');
+  await p.keyboard.press('Escape');
+  await expect(note('Book the bus')).toBeVisible();
+  await expect(note('Book the bus')).toHaveCSS('background-color', 'rgb(255, 224, 102)');
+
+  // A shape, dragged out to a size.
+  await tool('Shapes');
+  await p.getByRole('menuitemradio', { name: 'Rectangle' }).click();
+  await p.mouse.move(box.x + box.width * 0.55, box.y + 290);
+  await p.mouse.down();
+  await p.mouse.move(box.x + box.width * 0.55 + 130, box.y + 370, { steps: 5 });
+  await p.mouse.up();
+  const rect = board.locator('.ci.rect');
+  await expect(rect).toBeVisible();
+  await p.keyboard.press('Enter');
+  await p.keyboard.type('Go');
+  await p.keyboard.press('Escape');
+  await expect(rect).toHaveText('Go');
+
+  // Joined by an arrow that follows when one of them is moved.
+  const mid = async (l: typeof rect) => { const b = (await l.boundingBox())!; return [b.x + b.width / 2, b.y + b.height / 2] as const; };
+  await tool('Connector');
+  const [ax, ay] = await mid(note('Book the bus'));
+  const [bx, by] = await mid(rect);
+  await p.mouse.move(ax, ay);
+  await p.mouse.down();
+  await p.mouse.move(bx, by, { steps: 6 });
+  await p.mouse.up();
+  const line = board.locator('svg.cl path').nth(1);
+  const before = await line.getAttribute('d');
+  await p.mouse.move(bx, by);
+  await p.mouse.down();
+  await p.mouse.move(bx - 30, by + 60, { steps: 6 });
+  await p.mouse.up();
+  await expect(line).not.toHaveAttribute('d', before!);
+  await p.keyboard.press('Control+z');
+  await expect(line).toHaveAttribute('d', before!);
+
+  await tool('Pen');
+  await p.mouse.move(box.x + 40, box.y + 330);
+  await p.mouse.down();
+  for (let i = 1; i < 20; i++) await p.mouse.move(box.x + 40 + i * 5, box.y + 330 + Math.sin(i / 2) * 18);
+  await p.mouse.up();
+  await expect(board.locator('.ci.pen')).toHaveCount(1);
+  await tool('Select');
+
+  // Picked: its own bar, with colour and size.
+  await p.mouse.click(ax, ay);
+  const its = panel.getByRole('toolbar', { name: 'What is picked' });
+  await its.getByRole('button', { name: 'Fill' }).click();
+  await p.getByRole('button', { name: 'Green' }).click();
+  await expect(note('Book the bus')).toHaveCSS('background-color', 'rgb(134, 217, 146)');
+  await shot(p, 'board-made');
+
+  await p.keyboard.press('Control+d');
+  await expect(board.locator('.ci.note')).toHaveCount(2);
+  await p.keyboard.press('Delete');
+  await expect(board.locator('.ci.note')).toHaveCount(1);
+
+  // Zoomed where the pointer is, and back.
+  await p.mouse.move(box.x + 100, box.y + 200);
+  await p.keyboard.down('Control');
+  await p.mouse.wheel(0, -240);
+  await p.keyboard.up('Control');
+  await expect(panel.getByRole('button', { name: /^Zoom (1[1-9]\d|[2-9]\d\d)%/ })).toBeVisible();
+
+  await panel.getByRole('button', { name: 'Page 1' }).click();
+  await p.getByRole('menuitem', { name: 'Add a page' }).click();
+  await expect(panel.getByText('Nothing here yet')).toBeVisible();
+  await panel.getByRole('button', { name: 'Retro' }).click();
+  await expect(board.locator('.ci.frame .label')).toHaveText(['Went well', 'To improve', 'Actions']);
+  await shot(p, 'board-retro');
+  if (!phone) {
+    const f = board.locator('.ci.frame').first();
+    const had = (await note('Demo').boundingBox())!;
+    const fb = (await f.boundingBox())!;
+    await p.mouse.move(fb.x + fb.width / 2, fb.y + fb.height - 20);
+    await p.mouse.down();
+    await p.mouse.move(fb.x + fb.width / 2, fb.y + fb.height + 20, { steps: 5 });
+    await p.mouse.up();
+    expect((await note('Demo').boundingBox())!.y).toBeGreaterThan(had.y + 25);
+  }
+  await expect(panel.getByText('Saved', { exact: true })).toBeVisible();
+  expect((await panel.boundingBox())!.x).toBeGreaterThanOrEqual(0);
+
+  const file = p.waitForEvent('download');
+  await panel.getByRole('button', { name: 'Share' }).click();
+  await p.getByRole('menuitem', { name: /as a PNG/ }).click();
+  await (await file).saveAs(`out/ws/${test.info().project.name}-board.png`);
+  await app.saved();
+  await p.reload();
+  await app.ready();
+  await p.getByRole('button', { name: /^Open .*Trip/ }).first().click();
+  await panel.getByRole('tab', { name: 'Untitled' }).click();
+  await expect(note('Book the bus')).toBeVisible({ timeout: 20_000 });
+});
