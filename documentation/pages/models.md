@@ -42,6 +42,10 @@ Primnox tries your other saved models and says which one answered. Two things ar
 
 A service that keeps failing is rested for a while before it is tried again.
 
+## When a reply comes back blank
+
+OpenRouter passes each request to one of many companies. Some of them send nothing back when a model wants to use a tool. Primnox asks once more by itself, offers the tools in the request, and passes that company over: for ten minutes after one blank, for a week after two. For DeepSeek V4.1 Flash it starts without three that did this.
+
 ## What it costs
 
 The usage panel shows replies, tokens and cost. Cost is what the service reported, never a guess, so a service that doesn't report it shows none.

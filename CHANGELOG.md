@@ -11,11 +11,17 @@
   explain themselves when called.
 - **Jev no longer uses its expensive model** unless you turn that on.
 
+### Fixed: memories left without names hidden (2026-12-17)
+
+- Filing a saved memory with a cloud model now goes through the Privacy Mirror, as chat messages do. Names, numbers and
+  addresses in it were sent as they were written.
+
 ### Works with more models (2026-12-17)
 
 - Tool calls are understood in every form we know of, from Llama, Qwen, Mistral, Gemma, GLM, Kimi, DeepSeek, gpt-oss,
   Granite, Phi, Cohere, Nemotron, MiniMax, LFM, Seed, Inkling and Claude, and when a server sends them in a field of their own.
-- A reply that gets lost on the way is asked for once more by itself.
+- A reply that gets lost on the way is asked for once more by itself, with the tools offered in the request itself.
+- **OpenRouter companies that send blank replies are passed over**, for ten minutes after one and for a week after two.
 - A model that goes round and round in its own thoughts is stopped instead of paid for, and a garbled tool call is asked
   for again instead of shown.
 - Cards are read even when a model writes them a little wrong.

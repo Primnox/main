@@ -1437,6 +1437,26 @@ def visible_text(text: str) -> str:
     return native_calls.strip(without).strip()
 
 
+def schemas_in(prompt: str) -> list[dict]:
+    """The tools described in `prompt`, as an OpenAI-style request lists them
+    (gateway.offering). Short: the prompt beside it has the full descriptions."""
+    out = []
+    for name in dict.fromkeys(re.findall(r'^<tool name="([\w.-]+)">\{', prompt or "", re.M)):
+        spec = get(name)
+        if spec is None:
+            continue
+        properties = {}
+        for key, p in spec.parameters.items():
+            kind = p.get("type") if p.get("type") in ("string", "integer", "number", "boolean", "array", "object") else "string"
+            properties[key] = {"type": kind, **({"items": {}} if kind == "array" else {}),
+                               **({"description": str(p["description"])[:160]} if p.get("description") else {})}
+        out.append({"type": "function", "function": {
+            "name": name, "description": spec.description[:200],
+            "parameters": {"type": "object", "properties": properties,
+                           "required": [k for k, p in spec.parameters.items() if p.get("required")]}}})
+    return out
+
+
 def without_empty_fence(text: str) -> str:
     return _EMPTY_FENCE.sub("", text)
 

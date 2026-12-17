@@ -170,7 +170,54 @@ def _active_endpoint() -> "tuple[str, dict, str] | None":
     return f"{base}/chat/completions", headers, model
 
 
+def _off_device(body: dict, send) -> dict:
+    """`send(body)` with names, numbers and addresses replaced on the way out and
+    put back in the answer, as a chat message's are (gateway._scrub_outbound).
+    Memories are the most personal text there is, and until 2026-12-17 they left
+    for the active cloud model as they were written."""
+    from ..models import gateway
+    session, sent = gateway._scrub_outbound(body.get("messages") or [])
+    if session is None:                                # switched off by the person
+        return send(body)
+
+    def each(value, change):
+        if isinstance(value, str):
+            return change(value)
+        if isinstance(value, dict):
+            return {k: each(v, change) for k, v in value.items()}
+        return [each(v, change) for v in value] if isinstance(value, list) else value
+
+    def calls(message: dict, change) -> dict:
+        if not message.get("tool_calls"):
+            return message
+        out = []
+        for c in message["tool_calls"]:
+            fn = dict(c.get("function") or {})
+            try:
+                fn["arguments"] = json.dumps(each(json.loads(fn.get("arguments") or "{}"), change), ensure_ascii=False)
+            except (TypeError, ValueError):
+                fn["arguments"] = change(str(fn.get("arguments") or ""))
+            out.append({**c, "function": fn})
+        return {**message, "tool_calls": out}
+
+    reply = send({**body, "messages": [calls(m, session.scrub) for m in sent]})
+    for choice in reply.get("choices") or []:
+        message = choice.get("message")
+        if isinstance(message, dict):
+            if isinstance(message.get("content"), str):
+                message["content"] = session.rehydrate(message["content"])
+            choice["message"] = calls(message, session.rehydrate)
+    return reply
+
+
 def _post_active(body: dict) -> dict:
+    from ..models import gateway
+    if gateway.active_provider()[0].is_local:
+        return _send_active(body)
+    return _off_device(body, _send_active)
+
+
+def _send_active(body: dict) -> dict:
     found = _active_endpoint()
     if found is None:
         raise ValueError("the active chat model is not an OpenAI-compatible endpoint")
@@ -223,6 +270,10 @@ def _omniroute() -> str:
 
 
 def _post_cloud(body: dict) -> dict:
+    return _off_device(body, _send_cloud)
+
+
+def _send_cloud(body: dict) -> dict:
     # OmniRoute caches replies by prompt; a job must see the model's own answer.
     req = urllib.request.Request(f"{_omniroute()}/v1/chat/completions", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "x-omniroute-no-cache": "true"})

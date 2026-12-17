@@ -192,6 +192,8 @@ def _post_openai(model: str, old: str, new: str) -> tuple[str, list]:
     body = {"model": model, "stream": False, "temperature": 0, "max_tokens": 400,
             "messages": [{"role": "system", "content": _SYSTEM},
                          {"role": "user", "content": f"OLD: {old}\nNEW: {new}"}]}
+    from ..models import gateway
+    body["messages"] = gateway._scrub_outbound(body["messages"])[1]     # leaves this computer, as a chat does
     if want_logprobs:
         body |= {"logprobs": True, "top_logprobs": 5}
     # OmniRoute caches replies by prompt and ignores max_tokens when it does, so

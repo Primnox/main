@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterator, Literal
 
-from . import failures, health, jev, local_slots, memory_probe, routing, spend
+from . import failures, health, jev, local_slots, memory_probe, routing, spend, suppliers
 
 log = logging.getLogger("primnox2.routing.gateway")
 
@@ -542,6 +542,22 @@ def _raise_stream_error(error) -> None:
     raise RuntimeError(str(error))
 
 
+# The tools to offer in the request itself, for one step. Primnox's tools go in the
+# prompt as text and work with any model; this is only for asking again after a
+# reply whose call was lost on the way. Offered like this, a supplier that takes
+# the model's call markup out sends the call back in the field made for it.
+_offered: "ContextVar[list | None]" = ContextVar("primnox_offered_tools", default=None)
+
+
+@contextmanager
+def offering(tools: "list | None"):
+    token = _offered.set(tools or None)
+    try:
+        yield
+    finally:
+        _offered.reset(token)
+
+
 class _StructuredCalls:
     """Tool calls a server sent in their own field, put back into the reply as the
     text Primnox reads. No tools are ever passed in the request, but some servers
@@ -550,6 +566,9 @@ class _StructuredCalls:
 
     def __init__(self) -> None:
         self._calls: dict[int, list[str]] = {}
+
+    def __bool__(self) -> bool:
+        return bool(self._calls)
 
     def add(self, calls) -> None:
         for at, call in enumerate(calls if isinstance(calls, list) else ()):
@@ -644,6 +663,8 @@ class OpenAICompatProvider:
             yield from self._stream_ollama(messages, model, usage, on_thinking)
             return
 
+        on_openrouter = suppliers.is_openrouter(self.base_url)
+        skip = suppliers.to_skip(model or self.model) if on_openrouter else []
         body = json.dumps({
             "model": model or self.model,
             "messages": messages,
@@ -663,6 +684,8 @@ class OpenAICompatProvider:
             # The turn's effort (9.16), for servers with reasoning models.
             **({"reasoning_effort": turn_effort()} if turn_effort() != "auto" else {}),
             **({"models": self.backups} if self.backups else {}),
+            **({"tools": _offered.get()} if _offered.get() else {}),
+            **({"provider": {"ignore": skip}} if skip else {}),
         }).encode()
 
         def request(data: bytes):
@@ -681,15 +704,20 @@ class OpenAICompatProvider:
         except urllib.error.HTTPError as exc:
             # A model or server with no reasoning setting refuses the field
             # (400). The effort is the session's, the model is not, so it is
-            # asked again without it rather than failing the turn.
-            if exc.code != 400 or turn_effort() == "auto":
-                raise
+            # asked again without it rather than failing the turn. The same for
+            # tools offered in the request, and for passing suppliers over when
+            # that leaves the model with none (404).
             plain = json.loads(body)
-            plain.pop("reasoning_effort", None)
+            extras = {"reasoning_effort", "tools"} & set(plain) if exc.code == 400 else {"provider"} & set(plain)
+            if exc.code not in (400, 404) or not extras:
+                raise
+            for extra in extras:
+                plain.pop(extra)
             opened = _open(request(json.dumps(plain).encode()), timeout=read_timeout)
         finished = False
         structured = _StructuredCalls()
         priced = self.is_local
+        supplier, wrote, said, ended = None, 0, False, None
         with opened as resp:
             for raw in _bounded_stream(resp, deadline):
                 line = raw.decode("utf-8", "replace").strip()
@@ -697,6 +725,8 @@ class OpenAICompatProvider:
                     continue
                 data = line[5:].strip()
                 if data == "[DONE]":
+                    if on_openrouter and wrote and not said and not structured and ended == "stop":
+                        suppliers.blank(model or self.model, supplier)
                     yield from structured.as_text()
                     return
                 try:
@@ -704,6 +734,9 @@ class OpenAICompatProvider:
                 except json.JSONDecodeError:
                     continue
                 _raise_stream_error(chunk.get("error"))
+                supplier = chunk.get("provider") or supplier
+                if isinstance(chunk.get("usage"), dict):
+                    wrote = chunk["usage"].get("completion_tokens") or wrote
                 if isinstance(chunk.get("usage"), dict) and not priced:
                     priced = True
                     spend.record(chunk["usage"].get("cost"))
@@ -720,6 +753,7 @@ class OpenAICompatProvider:
                 choices = chunk.get("choices") or [{}]
                 reason = (choices[0] or {}).get("finish_reason")
                 finished = finished or bool(reason)
+                ended = reason or ended
                 if usage is not None and reason == "length":
                     usage["cut_off"] = True
                 if usage is not None and reason == "content_filter":
@@ -739,6 +773,7 @@ class OpenAICompatProvider:
                     on_thinking(reasoning)
                 content = delta_obj.get("content")
                 if content:
+                    said = said or bool(content.strip())
                     yield content
                 structured.add(delta_obj.get("tool_calls"))
         if finished:              # a connection that dropped leaves half a call

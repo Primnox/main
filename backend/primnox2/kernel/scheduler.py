@@ -510,6 +510,8 @@ class Scheduler:
         claim_challenged = False
         # Times the model went silent with the work half done, and was asked to go on.
         silences = 0
+        # Set when a reply arrived blank: the next request offers the tools itself.
+        offer_next = False
         # Code sessions: files changed since the project's check last ran, and
         # how many times it has run by itself this turn (coding/checks.py).
         edited_since_check = False
@@ -565,14 +567,16 @@ class Scheduler:
             step_scrub_map: list = []
             step_thinking: list[str] = []
             shown_before = len(visible_total)
-            reply, stopped = self._stream_once(job, turn_id, conversation_id,
-                                               messages, visible_total, totals,
-                                               scrub_map_out=step_scrub_map,
-                                               model_profile=payload.get("model_profile"),
-                                               thinking_out=step_thinking,
-                                               # Later steps carry tool results that
-                                               # must stay with their calls.
-                                               may_trim=step == 0)
+            with gateway.offering(tools.schemas_in(preamble) if offer_next else None):
+                reply, stopped = self._stream_once(job, turn_id, conversation_id,
+                                                   messages, visible_total, totals,
+                                                   scrub_map_out=step_scrub_map,
+                                                   model_profile=payload.get("model_profile"),
+                                                   thinking_out=step_thinking,
+                                                   # Later steps carry tool results that
+                                                   # must stay with their calls.
+                                                   may_trim=step == 0)
+            offer_next = False
             if stopped:
                 return
             raw_total.append(reply)
@@ -662,6 +666,7 @@ class Scheduler:
                 # started the whole job again. Its thought is given back, because
                 # no provider sends one model's reasoning on to the next.
                 silences += 1
+                offer_next = True
                 del visible_total[shown_before:]
                 step_prose.pop()
                 thought = "".join(step_thinking).strip()[-400:]
@@ -672,7 +677,7 @@ class Scheduler:
                                  + ("The steps above did run: do not repeat them. Go on from there: send the "
                                     "next tool call, or, if the work is finished, tell the user what was done "
                                     "and what was not." if not lost else
-                                    'To use a tool, write it as text in your reply, exactly like this: '
+                                    'To use a tool, call it, or write it as text in your reply, exactly like this: '
                                     '<tool name="TOOL_NAME">{"argument": "value"}</tool>. Otherwise answer now.')
                                  + "\n\nThe request is still: " + payload["text"]})
                 _routing_log.info("turn %s went silent after %d tool call(s); asked to go on (%d)",
