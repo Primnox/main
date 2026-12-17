@@ -78,9 +78,11 @@ h2 { font-size: clamp(42px, 7.4vw, 124px); }
 .bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 28px; padding: 12px calc(var(--edge) + 4px); background: var(--page); }
 .brand { display: flex; align-items: center; gap: 8px; font-size: 22px; line-height: 1; font-weight: 700; letter-spacing: -0.045em; text-decoration: none; }
 .brand svg { height: 30px; }
-.bar nav { display: flex; gap: 4px; margin-left: auto; }
+.links { display: flex; gap: 4px; margin-left: auto; }
+.menu { display: none; }
 .bar nav a { padding: 10px 14px; border-radius: 99px; text-decoration: none; color: var(--soft); transition: background-color 220ms, color 220ms; }
 .bar nav a:hover { background: var(--up); color: var(--text); }
+.bar nav a[aria-current] { color: var(--text); font-weight: 700; }
 
 main { padding: 0 var(--edge); }
 
@@ -190,7 +192,9 @@ main { padding: 0 var(--edge); }
 .facts dt { font-weight: 700; font-size: 20px; letter-spacing: -0.03em; }
 .facts dd { max-width: 22em; font-weight: 600; line-height: 1.4; }
 
-footer { display: flex; justify-content: space-between; padding: 26px calc(var(--edge) + 4px) 36px; color: var(--soft); }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 40px; margin-top: clamp(56px, 8vw, 120px); padding: 26px calc(var(--edge) + 4px) 40px; color: var(--soft); }
+footer nav { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+footer a { padding: 6px 0; }
 
 /* Each tile comes up as it enters, tied to the scroll. Where that isn't supported it is simply there. */
 @supports (animation-timeline: view()) {
@@ -199,6 +203,49 @@ footer { display: flex; justify-content: space-between; padding: 26px calc(var(-
   }
 }
 @keyframes rise { from { transform: translateY(70px) scale(0.95); } }
+
+/* ── The other pages: one tile of colour at the head, then plain words on the page ─────────────── */
+.lead { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; min-height: min(62svh, 560px); padding: clamp(24px, 3.4vw, 52px); }
+.lead h1 { max-width: 9.5em; font-size: clamp(46px, 9vw, 150px); }
+.lead p { max-width: 28em; font-size: clamp(18px, 1.6vw, 24px); line-height: 1.35; font-weight: 600; }
+.lead > h1 + p { margin-top: auto; }
+.lead .small { font-size: 16px; }
+.two { display: grid; gap: var(--gap); grid-template-columns: 1fr 1fr; margin-top: var(--gap); }
+.cost { display: flex; flex-direction: column; gap: 14px; min-height: 380px; padding: clamp(22px, 2.6vw, 38px); }
+.cost h2 { font-size: clamp(22px, 1.9vw, 30px); letter-spacing: -0.035em; }
+.cost .sum { margin-top: auto; font-size: clamp(54px, 7.6vw, 128px); line-height: 0.95; font-weight: 700; letter-spacing: -0.055em; }
+.cost p:last-child { max-width: 27em; font-weight: 600; line-height: 1.4; }
+.note { margin-top: var(--gap); padding: clamp(22px, 2.6vw, 38px); display: grid; gap: 14px; }
+.note h2 { font-size: clamp(30px, 3.8vw, 60px); max-width: 14em; }
+.note p { max-width: 36em; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.4; font-weight: 600; }
+.text { padding: clamp(56px, 7vw, 108px) 4px 0; display: grid; gap: 0; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); column-gap: clamp(20px, 3vw, 48px); }
+.text > h2, .when h2 { font-size: clamp(30px, 3.4vw, 54px); grid-row: span 6; }
+.text > :not(h2, .when) { grid-column: 2; }
+.text > * + * + * { margin-top: 18px; }
+.text p, .text dd { max-width: 36em; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.5; }
+.text a:not(.button) { text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.text a:not(.button):hover, footer a:hover { text-decoration-color: #8e95e1; }
+.when p { margin-top: 10px; color: var(--soft); }
+.text dl { display: grid; gap: 30px; }
+.text dt, .steps h3 { font-size: clamp(21px, 1.8vw, 28px); line-height: 1.2; font-weight: 700; letter-spacing: -0.035em; }
+.text dd, .steps p { margin-top: 6px; color: var(--soft); }
+.text dd b, .steps b { color: var(--text); font-weight: 700; }
+.bill div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 24px; padding: 20px 24px; border-radius: 16px; background: var(--up); }
+.text .bill { gap: 8px; margin-top: 10px; }
+.bill dd { margin: 0; color: var(--text); font-weight: 700; white-space: nowrap; }
+.bill dt { font-size: clamp(18px, 1.4vw, 21px); letter-spacing: -0.02em; }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 30px; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 2.6em 1fr; }
+.steps li::before { content: counter(step); grid-row: span 2; font-size: clamp(21px, 1.8vw, 28px); line-height: 1.2; font-weight: 700; color: #8e95e1; }
+
+/* Going from page to page, the tile at the head becomes the next one's. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+.lead, .hello { view-transition-name: head; }
+.bar { view-transition-name: bar; }
+::view-transition-group(head) { animation-duration: 520ms; animation-timing-function: var(--out); border-radius: 24px; overflow: clip; }
+::view-transition-old(head), ::view-transition-new(head) { animation-duration: 240ms; height: 100%; object-fit: cover; object-position: left top; }
+::view-transition-group(bar) { z-index: 5; }
 
 /* ── Smaller ────────────────────────────────────────────────────────────── */
 @media (max-width: 1000px) {
@@ -212,8 +259,22 @@ footer { display: flex; justify-content: space-between; padding: 26px calc(var(-
 }
 @media (max-width: 640px) {
   body { font-size: 17px; }
-  .bar nav { display: none; }
-  .bar { justify-content: space-between; }
+  .links { display: none; }
+  .bar { gap: 8px; }
+  .menu { display: block; margin-left: auto; }
+  .menu summary { display: flex; align-items: center; min-height: 46px; padding: 0 16px; border-radius: 99px; font-weight: 700; list-style: none; cursor: pointer; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu[open] summary { background: var(--up); }
+  .menu nav { position: absolute; left: var(--edge); right: var(--edge); top: 100%; display: grid; padding: 10px; border-radius: 24px; background: var(--upper); }
+  .menu nav a { padding: 14px 16px; font-size: 26px; line-height: 1.1; font-weight: 700; letter-spacing: -0.04em; color: var(--text); border-radius: 16px; }
+  .bar .button { padding: 0 18px; }
+  .lead { min-height: 420px; }
+  .two { grid-template-columns: minmax(0, 1fr); }
+  .cost { min-height: 300px; }
+  .text { grid-template-columns: minmax(0, 1fr); }
+  .text > :not(h2, .when) { grid-column: 1; }
+  .text > h2 { grid-row: auto; margin-bottom: 14px; }
+  .when { margin-bottom: 22px; }
   .tile { padding: 22px; }
   .hello .art { display: none; }
   .hello-foot { flex: none; min-height: 0; margin: 0; }

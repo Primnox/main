@@ -173,3 +173,7 @@ dialog input::placeholder { color: var(--quiet); }
 }
 @media (max-width: 430px) { .brand em, .find i { display: none; } .find { min-width: 110px; } td:nth-child(2) { min-width: 190px; } }
 @media print { .top, .side, .toc, .around, .copy, .copy-page { display: none; } .layout { display: block; } }
+/* The way back to the site the docs are part of. */
+.to-site { color: inherit; opacity: 0.75; text-decoration: none; white-space: nowrap; }
+.to-site:hover { opacity: 1; text-decoration: underline; }
+@media (max-width: 720px) { .to-site { display: none; } }

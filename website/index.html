@@ -55,18 +55,7 @@
 
 <a class="skip" href="#main">Skip to the page</a>
 
-<header class="bar">
-  <a class="brand" href="/" aria-label="Primnox, home">
-    <svg viewBox="0 0 48 56" aria-hidden="true"><path d="M22 8 C22 6.3 20.6 5 18.9 5.4 L15.2 6.3 C13.8 6.6 12.8 7.9 12.8 9.3 L12.8 42.5 C12.8 44.6 15.3 45.7 16.8 44.2 L21.4 39.6 C21.8 39.2 22 38.7 22 38.1 Z" fill="currentColor"/><path d="M26 3.6 C26 2.1 27.6 1.1 28.9 1.8 L34.3 4.6 C35.3 5.1 36 6.2 36 7.4 L36 24.6 C36 25.8 35.3 26.9 34.3 27.4 L28.9 30.2 C27.6 30.9 26 29.9 26 28.4 Z" fill="#8E95E1"/></svg>
-    <span>Primnox</span>
-  </a>
-  <nav aria-label="On this page">
-    <a href="#files">Files</a>
-    <a href="#privacy">Privacy</a>
-    <a href="#models">Models</a>
-  </nav>
-  <a class="button" href="https://github.com/Primnox/public/releases/latest" rel="noopener">Try the test build</a>
-</header>
+<!-- part:bar -->
 
 <main id="main">
 
@@ -140,7 +129,7 @@
         </div>
       </div>
       <p class="message" aria-live="polite">Write to <span class="pii" data-real="Meera" data-tag="NAME 1">Meera</span> at <span class="pii" data-real="meera@example.com" data-tag="EMAIL 1">meera@example.com</span> about the flat on <span class="pii" data-real="Church Street" data-tag="STREET 1">Church Street</span>.</p>
-      <p class="honest">It isn’t perfect. In our own test of hard cases, about one detail in five still got through. For anything that must never leave, use a model on your own computer. Then nothing is sent at all.</p>
+      <p class="honest">It isn’t perfect. In our own test of hard cases, about one detail in five still got through. For anything that must never leave, use a model on your own computer. Then nothing is sent at all. <a href="/privacy/">What leaves, and when</a></p>
     </div>
   </section>
 
@@ -179,19 +168,16 @@
 
   <section class="tile last rise" data-c="amber" aria-labelledby="last-h">
     <h2 id="last-h">Put it on your desk.</h2>
-    <a class="button ink" href="https://github.com/Primnox/public/releases/latest" rel="noopener">Try the test build</a>
+    <a class="button ink" href="/download/">Try the test build</a>
     <dl class="facts">
       <div><dt>Still in testing</dt><dd>Things will break, and things will change. Keep copies of what matters.</dd></div>
       <div><dt>Runs on</dt><dd>Windows 10 or 11. The download is about 650&nbsp;MB.</dd></div>
-      <div><dt>You’ll need</dt><dd>A model, and the internet once, to sign in. After that it opens offline.</dd></div>
+      <div><dt>You’ll need</dt><dd>A model, and the internet once, to sign in. Primnox itself is <a href="/pricing/">free while it’s in testing</a>.</dd></div>
     </dl>
   </section>
 </main>
 
-<footer>
-  <span>Primnox</span>
-  <a href="https://github.com/Primnox/public/releases" rel="noopener">All releases</a>
-</footer>
+<!-- part:foot -->
 
 <svg class="goo" aria-hidden="true" focusable="false"><filter id="goo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="m"/><feComposite in="SourceGraphic" in2="m" operator="atop"/></filter></svg>
 </body>

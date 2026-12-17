@@ -181,6 +181,7 @@ pages.forEach((p, i) => {
   <div class="bar">
     <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
     <a class="brand" href="index.html">${mark}<span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
     <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
     <span class="version">${esc(version)}</span>
     <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>

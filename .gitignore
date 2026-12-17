@@ -189,3 +189,4 @@ web/client/.vite/
 # The web build of the desktop interface (npm run build:web)
 frontend/dist-web/
 documentation/site/
+website-dist/

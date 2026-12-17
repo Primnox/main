@@ -1,5 +1,6 @@
-/* Looks at the public site before it is published: node scripts/serve-site.mjs, then
- * http://127.0.0.1:5295/ for the site and http://127.0.0.1:5295/project-p/ for Project P.
+/* Looks at the public site before it is published: node scripts/build-site.mjs, then
+ * node scripts/serve-site.mjs:
+ * http://127.0.0.1:5295/ is the site and http://127.0.0.1:5295/project-p/ is Project P.
  * Project P sends a solver to the live address; here it sends them to this copy instead.
  * Not python's http.server: that can't serve part of a file, and the films then can't rewind. */
 import fs from 'node:fs';
@@ -13,7 +14,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 http.createServer((req, res) => {
   let at = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (at.endsWith('/')) at += 'index.html';
-  const dir = path.join(root, at.startsWith('/project-p/') ? '' : 'website');
+  const dir = path.join(root, at.startsWith('/project-p/') ? '' : 'website-dist');
   const file = path.join(dir, at);
   if (!file.startsWith(dir) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); res.end('Not found'); return; }
   let body = fs.readFileSync(file);

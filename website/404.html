@@ -2,10 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Primnox</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nothing here · Primnox</title>
 <meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="0; url=/">
-<script>location.replace('/');</script>
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<!-- Someone already inside the site isn't shown its opening when they go to the front page. -->
+<script>try { sessionStorage.setItem('opened', '1'); } catch (e) {}</script>
 </head>
-<body><p>Nothing built here yet. <a href="/">Back to the site</a>.</p></body>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<!-- part:bar -->
+<main id="main">
+<section class="tile lead" data-c="peri">
+    <h1>There’s nothing on this part of the desk.</h1>
+    <p>The page has moved, or was never here.</p>
+    <a class="button ink" href="/">Go to the front page</a>
+  </section>
+</main>
+<!-- part:foot -->
+</body>
 </html>
