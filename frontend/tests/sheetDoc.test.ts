@@ -1,4 +1,6 @@
+import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { sheetAsXlsx } from '../src/lib/sheetXlsx';
 import { BLANK_SHEET, asText, chartData, fill, moved, readSheet, renameSheet, setBorders, setCells, setLook, shift, sortRows, worker, writeSheet, type SheetChart } from '../src/lib/sheetDoc';
 
 const F = () => readSheet(JSON.stringify({ sheets: [{ name: 'Trip', rows: [['Item', 'Cost'], ['Bus', '₹1,200'], ['Rope', '₹2,500'], ['Total', '=SUM(B2:B3)']] }, { name: 'Two', rows: [['=Trip!B4*2']] }] }));
@@ -45,5 +47,18 @@ describe('a sheet', () => {
     expect(asText(F(), 0, { r1: 1, c1: 1, r2: 2, c2: 2 }, ',')).toBe('Item,Cost\nBus,"₹1,200"');
     const ch: SheetChart = { id: '1', kind: 'column', range: 'A1:B3', title: '', x: 0, y: 0 };
     expect(chartData(F(), 0, ch, ['#f00'])).toMatchObject({ cats: ['Bus', 'Rope'], series: [{ name: 'Cost', values: [1200, 2500] }] });
+  });
+});
+
+describe('saved as Excel', () => {
+  it('keeps values, formulas and looks (opened by openpyxl and Microsoft\u2019s schemas in test_office_edited.py)', async () => {
+    let f = setLook(F(), 0, { r1: 1, c1: 1, r2: 1, c2: 2 }, { b: 1, i: 1, u: 1, x: 1, bg: '#d9dbf7', fg: '#e5646a', a: 'c' });
+    f = setBorders(f, 0, { r1: 1, c1: 1, r2: 4, c2: 2 }, 'all');
+    f = setCells(f, 0, [{ r: 6, c: 1, text: '=1/0' }, { r: 6, c: 2, text: '="a"&"<b>"' }, { r: 7, c: 1, cell: { k: 'list', o: ['To do', 'Done, "really"'], t: 'To do' } }, { r: 7, c: 2, cell: { k: 'check', t: 'TRUE' } }, { r: 8, c: 1, text: '3 Apr 2026' }]);
+    f.sheets[0]!.freeze = 1;
+    f.sheets[0]!.w = { 2: 180 };
+    const b = await new Promise<Uint8Array>((ok) => { void sheetAsXlsx(f).then((x) => { const r = new FileReader(); r.onload = () => ok(new Uint8Array(r.result as ArrayBuffer)); r.readAsArrayBuffer(x); }); });
+    expect(String.fromCharCode(b[0]!, b[1]!)).toBe('PK');
+    if (process.env.OFFICE_OUT) writeFileSync(`${process.env.OFFICE_OUT}/made-sheet.xlsx`, b);
   });
 });

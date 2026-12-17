@@ -2,9 +2,10 @@
 
 The frontend's officeEdit.test.ts writes them when OFFICE_OUT is set; this reads them with the
 Python libraries and checks every part against Microsoft's schemas, comparing with the file
-before the change so a fault the original had is not blamed on the edit:
+before the change so a fault the original had is not blamed on the edit. Files made from nothing
+(a sheet or slides saved from the workspace: sheetDoc.test.ts, canvas.test.ts) may have none:
 
-    OFFICE_OUT=<dir> npx vitest run tests/officeEdit.test.ts   (in frontend/)
+    OFFICE_OUT=<dir> npx vitest run tests/officeEdit.test.ts tests/sheetDoc.test.ts tests/canvas.test.ts   (in frontend/)
     OFFICE_OUT=<dir> python -m pytest tests/test_office_edited.py   (in backend/)
 """
 from __future__ import annotations
@@ -35,7 +36,7 @@ def faults(path: Path) -> set[str]:
                 continue
             root = etree.fromstring(z.read(name))
             xsd = {"word": "wml.xsd", "ppt": "pml.xsd", "xl": "sml.xsd"}.get(name.split("/")[0])
-            if not xsd or "_rels" in name or not re.search(r"(document|slide\d+|presentation|sheet\d+|workbook|styles|table\d+)\.xml$", name):
+            if not xsd or "_rels" in name or not re.search(r"(document|slide\d+|slideMaster\d+|slideLayout\d+|notesSlide\d+|notesMaster\d+|presentation|sheet\d+|workbook|styles|table\d+)\.xml$", name):
                 continue
             schema = _schema(xsd)
             if not schema.validate(root):
@@ -66,7 +67,8 @@ def test_an_edited_file_opens_and_breaks_no_rule(name):
     else:
         import openpyxl
         assert openpyxl.load_workbook(path).worksheets
-    new = {re.sub(r"'[^']*'", "''", f) for f in faults(path)} - {re.sub(r"'[^']*'", "''", f) for f in faults(original)}
+    had = faults(original) if original.is_file() else set()
+    new = {re.sub(r"'[^']*'", "''", f) for f in faults(path)} - {re.sub(r"'[^']*'", "''", f) for f in had}
     assert not new
 
 

@@ -1,5 +1,8 @@
 /* What a whiteboard, slides and a design are made of (lib/canvas.ts). */
+import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { canvasAsPptx } from '../src/lib/canvasPptx';
+import { LAYOUTS, SLIDE, artboardItems, ARTBOARDS, artboards } from '../src/lib/slideLayouts';
 import { TEMPLATES, blankCanvas, boxOf, copies, inkOn, lineEnds, linePath, penItem, penPath, readCanvas, sizeOf, snap, svgOf, without, wrap, writeCanvas, type Item } from '../src/lib/canvas';
 
 const item = (k: Item['k'], more: Partial<Item> = {}): Item => ({ id: 'a', k, x: 0, y: 0, w: 100, h: 60, ...more });
@@ -61,5 +64,28 @@ describe('a page of things', () => {
     expect(svg).toContain('A &amp; B');
     expect(new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror')).toBeNull();
     expect(inkOn('#ffe066', 'x')).toBe('#1b1b20');
+  });
+});
+
+const bytes = (b: Blob) => new Promise<Uint8Array>((ok) => { const r = new FileReader(); r.onload = () => ok(new Uint8Array(r.result as ArrayBuffer)); r.readAsArrayBuffer(b); });
+const DOT = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+describe('slides and artboards', () => {
+  it('saves every kind of thing as PowerPoint (opened by python-pptx and Microsoft\u2019s schemas in test_office_edited.py)', async () => {
+    const all: Item[] = [
+      item('rect', { id: 'r', t: 'Box', c: 'accent', rd: 12, r: 20 }), item('ellipse', { id: 'e', x: 400, s: 'ink', dash: 1 }), item('diamond', { id: 'd', x: 600, o: 0.5 }), item('tri', { id: 't', x: 800, c: '#86d99233' }),
+      item('line', { id: 'l', from: 'r', to: 'e', ar: 2 }), item('line', { id: 'm', x: 900, y: 500, w: -200, h: -80, bend: 1, dash: 1 }), penItem([[10, 400], [60, 440], [90, 400]], 'red', 4), item('image', { id: 'i', x: 100, y: 500, src: DOT }),
+      item('image', { id: 'n', x: 300, y: 500 }), item('stamp', { id: 's', t: '🎉' }), item('text', { id: 'w', t: '• One & <two>\n\n• Three\u0007', auto: 1, b: 1, i: 1, u: 1 }), item('note', { id: 'o', t: 'Note' }),
+    ];
+    const deck = { v: 1 as const, size: SLIDE, theme: 'Sand', pages: [{ id: '1', name: 'A "first" one', items: all, notes: 'Say\n\nthis & that' }, ...LAYOUTS.map((l, n) => ({ id: `l${n}`, name: l.name, items: l.make() }))] };
+    const b = await bytes(await canvasAsPptx(deck));
+    expect(String.fromCharCode(b[0]!, b[1]!)).toBe('PK');
+    if (process.env.OFFICE_OUT) writeFileSync(`${process.env.OFFICE_OUT}/made-slides.pptx`, b);
+  });
+  it('cuts each artboard out on its own', () => {
+    const f = { v: 1 as const, theme: 'Paper', pages: [{ id: '1', name: '', items: [...artboardItems(ARTBOARDS[1]!, 0, 0), ...artboardItems(ARTBOARDS[2]!, 500, 0)] }] };
+    const a = artboards(f, 0);
+    expect(a.map((x) => [x.name, x.file.size, x.file.pages[0]!.items.length])).toEqual([['Phone', [390, 844], 3], ['Square', [1080, 1080], 2]]);
+    expect(a[1]!.file.pages[0]!.items[0]!.x).toBe(80);
   });
 });

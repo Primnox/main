@@ -1,0 +1,47 @@
+/* Around the canvas: the slides in order, the layers of a design, and presenting. */
+.pnx-canvas-row { flex: 1; min-height: 0; min-width: 0; display: flex; container-type: inline-size; position: relative; }
+.pnx-canvas-in { flex: 1; min-height: 0; min-width: 0; display: flex; }
+.pnx-strip { flex: none; width: 148px; box-sizing: border-box; padding: 10px 10px 64px; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 10px; border-right: 1px solid var(--colorNeutralStroke2); }
+.pnx-slide { position: relative; flex: none; display: block; width: 100%; padding: 0; border: none; background: none; cursor: pointer; border-radius: 8px; }
+.pnx-slide img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 6px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--colorNeutralForeground1) 14%, transparent); transition: box-shadow 140ms ease-out; }
+.pnx-slide[aria-selected='true'] img { box-shadow: 0 0 0 2px var(--pnx-main, #8e95e1); }
+.pnx-slide:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 4px; }
+.pnx-slide.to::before { content: ''; position: absolute; left: 0; right: 0; top: -6px; height: 3px; border-radius: 2px; background: var(--pnx-main, #8e95e1); }
+.pnx-slide > span { position: absolute; left: 5px; bottom: 5px; font-size: 11px; line-height: 16px; min-width: 16px; text-align: center; border-radius: 4px; color: #fff; background: rgba(0, 0, 0, 0.55); font-variant-numeric: tabular-nums; }
+.pnx-slide-add { flex: none; width: 100%; height: 40px; border: 1px dashed var(--colorNeutralStroke1); }
+.pnx-layout .fui-MenuItem__icon { width: 64px; height: 36px; }
+.pnx-layout img { width: 64px; height: 36px; border-radius: 4px; box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); }
+.pnx-theme { width: 24px; height: 18px; border-radius: 4px; border: 1px solid; display: grid; place-items: center; font-size: 11px; font-weight: 600; box-sizing: border-box; }
+.pnx-notes { flex: none; height: 148px; padding: 8px 8px 58px; box-sizing: border-box; border-top: 1px solid var(--colorNeutralStroke2); display: flex; }
+.pnx-notes > * { flex: 1; }
+.pnx-canvas-empty.cover { inset: 0; background: var(--colorNeutralBackground2); z-index: 4; padding-bottom: 76px; }
+.pnx-canvas-empty .quiet, .pnx-layers .quiet { color: var(--colorNeutralForeground3); }
+.pnx-layers { flex: none; width: 188px; box-sizing: border-box; padding: 8px 6px 64px; overflow-y: auto; border-right: 1px solid var(--colorNeutralStroke2); display: flex; flex-direction: column; gap: 1px; }
+.pnx-layers .layer { display: flex; align-items: center; height: 32px; padding-inline-start: 8px; border-radius: 8px; cursor: default; font-size: 13px; }
+.pnx-layers .layer > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pnx-layers .layer .off { opacity: 0.5; }
+.pnx-layers .layer[aria-selected='true'] { background: color-mix(in srgb, var(--pnx-main, #8e95e1) 22%, transparent); }
+.pnx-layers .layer:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: -2px; }
+.pnx-layers .layer button { min-width: 26px; width: 26px; opacity: 0; transition: opacity 120ms ease-out; }
+.pnx-layers .layer button[aria-pressed='true'], .pnx-layers .layer:focus-within button { opacity: 1; }
+@media (hover: hover) { .pnx-layers .layer:hover { background: color-mix(in srgb, currentColor 6%, transparent); } .pnx-layers .layer:hover button { opacity: 1; } }
+@media (hover: none) { .pnx-layers .layer button { opacity: 1; } }
+/* Too narrow for a column beside the slide: the slides go along the top. */
+@container (max-width: 620px) {
+  .pnx-canvas-in { flex-direction: column; }
+  .pnx-strip { width: auto; flex-direction: row; padding: 8px 10px; overflow: auto hidden; border-right: none; border-bottom: 1px solid var(--colorNeutralStroke2); }
+  .pnx-slide { width: 92px; }
+  .pnx-slide.to::before { left: -6px; right: auto; top: 0; bottom: 0; width: 3px; height: auto; }
+  .pnx-slide-add { width: 52px; height: auto; min-width: 0; }
+  .pnx-layers { width: auto; max-height: 180px; padding-bottom: 8px; border-right: none; border-bottom: 1px solid var(--colorNeutralStroke2); }
+}
+.pnx-show { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: #000; color: #fff; outline: none; }
+.pnx-show .stage { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; }
+.pnx-show .stage img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.pnx-show .said { flex: none; max-height: 36vh; overflow: auto; padding: 16px 24px 76px; font-size: 18px; line-height: 1.5; white-space: pre-wrap; background: #16161a; }
+.pnx-show .foot { position: absolute; left: 50%; bottom: 16px; translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 12px; background: rgba(22, 22, 26, 0.92); border: 1px solid rgba(255, 255, 255, 0.1); transition: opacity 240ms ease-out; }
+.pnx-show .foot * { color: #fff; }
+.pnx-show .foot button:disabled { opacity: 0.4; }
+.pnx-show .foot .name { max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-inline: 8px; opacity: 0.7; }
+.pnx-show.quiet .foot:not(:focus-within):not(:hover) { opacity: 0; }
+.pnx-show.quiet .stage { cursor: none; }

@@ -42,7 +42,7 @@ async function squeeze(b: Uint8Array): Promise<Uint8Array | null> {
 }
 
 /** The file again, with `changed` parts in place of the old ones (null takes one out). */
-export async function pack(zip: Zip, changed: Map<string, string | null>): Promise<Uint8Array> {
+export async function pack(zip: Zip, changed: Map<string, string | Uint8Array | null>): Promise<Uint8Array> {
   const names = new TextEncoder();
   const body: Uint8Array[] = [];
   const index: Uint8Array[] = [];
@@ -53,7 +53,7 @@ export async function pack(zip: Zip, changed: Map<string, string | null>): Promi
     let { method, crc, size } = e;
     let data = zip.raw(name)!;
     if (text !== undefined) {
-      const plain = names.encode(text);
+      const plain = typeof text === 'string' ? names.encode(text) : text;
       const small = await squeeze(plain);
       [method, crc, size, data] = [small ? 8 : 0, crc32(plain), plain.length, small ?? plain];
     }

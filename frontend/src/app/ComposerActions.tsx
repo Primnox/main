@@ -19,6 +19,8 @@ import { PnxAdd20, PnxArrowUp20, PnxCode20, PnxDocument20, PnxGlobe20, PnxList20
 import { api } from '../lib/crs';
 import { IS_WEB } from '../lib/platform';
 import { useElementWidth } from './useWidth';
+import { kindColor } from './artifactMeta';
+import { NEW_FILES, type NewFile } from './workspace/newFiles';
 
 const useStyles = makeStyles({
   row: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS, minWidth: 0 },
@@ -92,6 +94,7 @@ export function ComposerActions({
   onStop,
   onInsert,
   onOpenToolSettings,
+  onNewFile,
   memoryOff,
   onToggleMemory,
   extras,
@@ -108,6 +111,8 @@ export function ComposerActions({
   /** Writes a lead-in into the composer. */
   onInsert: (text: string) => void;
   onOpenToolSettings?: () => void;
+  /** Starts a blank document, sheet or board beside this chat. */
+  onNewFile?: (f: NewFile) => void;
   /** This chat is started with memory off. Shown in the menu; only switchable
       (onToggleMemory) while the chat has no messages. */
   memoryOff?: boolean;
@@ -161,6 +166,19 @@ export function ComposerActions({
           aria-label="Attach files"
         />
       </Tooltip>
+
+      {onNewFile && (
+        <Menu>
+          <MenuTrigger disableButtonEnhancement>
+            <Tooltip content="New file" relationship="label">
+              <Button appearance="subtle" shape="circular" icon={<PnxDocument20 />} className={mergeClasses(styles.fixed, large && styles.circleLarge)} aria-label="New file" />
+            </Tooltip>
+          </MenuTrigger>
+          <MenuPopover><MenuList>
+            {NEW_FILES.map((f) => <MenuItem key={f.label} icon={<span style={{ color: kindColor(f.look) }}>{f.icon}</span>} onClick={() => onNewFile(f)}>{f.label}</MenuItem>)}
+          </MenuList></MenuPopover>
+        </Menu>
+      )}
 
       {/* Tools are the desktop's: on the web this was a button that could never be pressed. */}
       {!IS_WEB && <Menu>

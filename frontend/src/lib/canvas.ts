@@ -386,7 +386,7 @@ function svgItem(it: Item, theme: Theme | null, find: (id: string) => Item | und
     const v = it.v ?? (it.k === 'text' || it.k === 'note' ? 't' : 'm');
     const top = it.k === 'frame' ? -fs * LEAD - 4 : v === 't' ? pad : v === 'b' ? it.h - pad - tall : (it.h - tall) / 2;
     const x = a === 'l' ? pad : a === 'r' ? it.w - pad : it.w / 2;
-    words = `<text font-family="${esc(font)}" font-size="${fs}" fill="${it.k === 'frame' && !theme ? 'currentColor' : ink}"${bold ? ' font-weight="600"' : ''}${it.i ? ' font-style="italic"' : ''}${it.u ? ' text-decoration="underline"' : ''} text-anchor="${{ l: 'start', c: 'middle', r: 'end' }[a]}">${lines.map((l, i) => `<tspan x="${neat(x)}" y="${neat(top + (i + 0.8) * fs * LEAD - fs * 0.04)}">${esc(l) || ' '}</tspan>`).join('')}</text>`;
+    words = `<text font-family="${esc(font)}" font-size="${fs}" fill="${it.k === 'frame' ? 'currentColor' : ink}"${bold ? ' font-weight="600"' : ''}${it.i ? ' font-style="italic"' : ''}${it.u ? ' text-decoration="underline"' : ''} text-anchor="${{ l: 'start', c: 'middle', r: 'end' }[a]}">${lines.map((l, i) => `<tspan x="${neat(x)}" y="${neat(top + (i + 0.8) * fs * LEAD - fs * 0.04)}">${esc(l) || ' '}</tspan>`).join('')}</text>`;
   }
   return `<g ${at}>${shape}${words}</g>`;
 }

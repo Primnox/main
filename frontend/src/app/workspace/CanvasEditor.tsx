@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Button, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Input, Menu, MenuDivider, MenuItem, MenuItemRadio, MenuList, MenuPopover, MenuTrigger, ToggleButton, Tooltip, makeStyles, tokens,
+  Button, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Input, Menu, MenuDivider, MenuItem, MenuItemRadio, MenuList, MenuPopover, MenuTrigger, ToggleButton, Tooltip, makeStyles, mergeClasses, tokens,
 } from '@fluentui/react-components';
 import {
   PnxAdd, PnxAlignCenter, PnxAlignLeft, PnxAlignRight, PnxArrowDown, PnxArrowUp, PnxBold, PnxConnector, PnxCopy, PnxCursor, PnxDelete, PnxEdit, PnxEmoji, PnxFrame, PnxHand, PnxImage, PnxItalic, PnxLine,
@@ -25,6 +25,7 @@ import { Colour, PagesMenu, Timer } from './canvasBits';
 import { pictureFor } from './picture';
 import { follow, useWorkFile, type WorkProps } from './useWorkFile';
 import './canvas.css';
+import './slides.css';
 
 export type Mode = 'board' | 'design' | 'slides';
 type Tool = 'select' | 'hand' | 'text' | 'note' | 'pen' | 'eraser' | 'shape' | 'line' | 'stamp' | 'frame';
@@ -35,7 +36,7 @@ export type CanvasKit = {
   set: (go: (f: CanvasFile) => CanvasFile, tag?: string) => void;
   edit: (go: (p: Page) => Page, tag?: string) => void;
   patch: (ids: Iterable<string>, how: Partial<Item> | ((i: Item) => Item), tag?: string) => void;
-  go: (i: number) => void; select: (ids: Iterable<string>) => void; add: (items: Item[]) => void; focus: () => void;
+  go: (i: number) => void; select: (ids: Iterable<string>) => void; add: (items: Item[]) => void; focus: () => void; fit: () => void;
 };
 
 const STAMPS = ['👍', '❤️', '⭐', '✅', '❓', '🎉', '👀', '🔥', '💡', '⚠️'];
@@ -48,10 +49,10 @@ const CLIP = 'application/x-primnox-canvas';
 
 const useStyles = makeStyles({
   root: { flex: 1, minHeight: 0, minWidth: 0, display: 'flex', flexDirection: 'column' },
-  row: { flex: 1, minHeight: 0, minWidth: 0, display: 'flex' },
   second: { display: 'inline-flex', alignItems: 'center', gap: '2px' },
   quiet: { color: tokens.colorNeutralForeground3 },
   rule: { width: '1px', height: '20px', margin: '0 4px', backgroundColor: tokens.colorNeutralStroke2 },
+  roomy: { '@media (max-width: 600px)': { display: 'none' } },
   num: { minWidth: '34px', paddingInline: 0, fontVariantNumeric: 'tabular-nums' },
   stamps: { display: 'grid', gridTemplateColumns: 'repeat(5, 36px)', gap: '4px', padding: '6px' },
   stampBtn: { minWidth: 0, width: '36px', height: '36px', fontSize: '20px', padding: 0 },
@@ -87,7 +88,9 @@ export function CanvasEditor(props: WorkProps & {
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [cam, setCamState] = useState<Cam>({ x: 0, y: 0, z: 1 });
   const camera = useRef(cam);
-  const setCam = useCallback((c: Cam) => { camera.current = c; setCamState(c); }, []);
+  /** Nobody has moved the view since it was fitted, so a change of room fits it again. */
+  const untouched = useRef(true);
+  const setCam = useCallback((c: Cam) => { untouched.current = false; camera.current = c; setCamState(c); }, []);
   const [tool, setTool] = useState<Tool>('select');
   const [shape, setShape] = useState<Kind>('rect');
   const [stamp, setStamp] = useState(STAMPS[0]!);
@@ -102,6 +105,7 @@ export function CanvasEditor(props: WorkProps & {
   const [moving, setMoving] = useState(false);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [naming, setNaming] = useState<string | null>(null);
+  const [barWide, setBarWide] = useState(340);
   const [trouble, setTrouble] = useState('');
   const files = useRef<HTMLInputElement>(null);
   const space = useRef(false);
@@ -140,7 +144,11 @@ export function CanvasEditor(props: WorkProps & {
     const foot = 64;
     const z = Math.max(0.05, Math.min(most, (w - pad * 2) / Math.max(1, b.w), (h - pad - foot - (fixed ? 8 : 24)) / Math.max(1, b.h)));
     setCam({ z, x: (w - b.w * z) / 2 - b.x * z, y: (h - foot + (fixed ? 0 : 20) - b.h * z) / 2 - b.y * z });
+    untouched.current = true;
   }, [page, fixed, setCam]);
+  /** As the page is when it is called, not when it was asked for. */
+  const fitNow = useRef(() => fit());
+  fitNow.current = () => fit();
   const fitted = useRef(false);
   useLayoutEffect(() => {
     const r = root.current;
@@ -152,8 +160,8 @@ export function CanvasEditor(props: WorkProps & {
     return () => o?.disconnect();
   }, []);
   useLayoutEffect(() => {
-    // A slide always fills its place. A board is shown whole once, and then left where it was put.
-    if (size.w && (fixed || !fitted.current)) {
+    // A slide always fills its place. A board is shown whole until someone moves about on it.
+    if (size.w && (fixed || !fitted.current || untouched.current)) {
       fitted.current = true;
       fit();
     }
@@ -640,7 +648,7 @@ export function CanvasEditor(props: WorkProps & {
     }
   };
 
-  const kit: CanvasKit = { file, at, page, theme, sel, size, set: steps.set, edit, patch, go, select: (ids) => setSel(new Set(ids)), add, focus };
+  const kit: CanvasKit = { file, at, page, theme, sel, size, set: steps.set, edit, patch, go, select: (ids) => setSel(new Set(ids)), add, focus, fit: () => fitNow.current() };
   useEffect(() => {
     // Something done from the tools: the keys go back to the canvas.
     const t = window.setTimeout(() => {
@@ -674,7 +682,7 @@ export function CanvasEditor(props: WorkProps & {
   const lined = picked.some((i) => ['line', 'pen', 'rect', 'ellipse', 'diamond', 'tri', 'frame'].includes(i.k));
   const lines = picked.filter((i) => i.k === 'line');
   const barTop = bounds ? bounds.y * cam.z + cam.y - (one && one.k !== 'line' ? 84 : 60) : 0;
-  const barStyle = bounds && { left: Math.max(8, Math.min((bounds.x + bounds.w / 2) * cam.z + cam.x - 170, size.w - 360)), top: barTop > 6 ? barTop : Math.min(size.h - 120, (bounds.y + bounds.h) * cam.z + cam.y + 36) };
+  const barStyle = bounds && { left: Math.max(8, Math.min((bounds.x + bounds.w / 2) * cam.z + cam.x - barWide / 2, size.w - barWide - 8)), top: barTop > 6 ? barTop : Math.min(size.h - 120, (bounds.y + bounds.h) * cam.z + cam.y + 36) };
   const selMenu = (
     <>
       <MenuItem icon={<PnxCopy />} secondaryContent={keyHint(['Ctrl', 'D'])} onClick={() => duplicate()}>Duplicate</MenuItem>
@@ -750,8 +758,18 @@ export function CanvasEditor(props: WorkProps & {
   const grid = mode === 'board' ? { backgroundSize: `${48 * cam.z}px ${48 * cam.z}px`, backgroundPosition: `${cam.x}px ${cam.y}px` } : undefined;
 
   return (
-    <div className={s.root}>
-      <div className={s.row}>
+    <div
+      className={s.root}
+      onKeyDown={(e) => {
+        // Undo works from the layers and the slides too, not only with the keys on the canvas.
+        const k = e.key.toLowerCase();
+        if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || (k !== 'z' && k !== 'y') || (e.target as HTMLElement).closest('input,textarea,[contenteditable]')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (k === 'y' || e.shiftKey) steps.redo(); else steps.undo();
+      }}
+    >
+      <div className="pnx-canvas-row"><div className="pnx-canvas-in">
         {props.left?.(kit)}
         <div
           ref={root} className={`pnx-canvas${mode === 'board' ? ' grid' : ''}`} data-tool={space.current ? 'hand' : tool} style={grid} tabIndex={0} role="application" aria-label={`${title}, ${page.name}`} aria-describedby={`${props.id}-said`}
@@ -808,7 +826,7 @@ export function CanvasEditor(props: WorkProps & {
           {tool === 'select' && !moving && !marquee && picked.length > 1 && bounds && ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([x, y], n) => <span key={n} className="pnx-grip" data-grip={`size ${x} ${y}`} style={{ ...screen(bounds.x + (bounds.w * (x + 1)) / 2, bounds.y + (bounds.h * (y + 1)) / 2), cursor: CURSOR[n % 2 ? 2 : 0] }} />)}
 
           {barStyle && !moving && !marquee && tool === 'select' && (
-            <div className="pnx-canvas-bar" style={barStyle} role="toolbar" aria-label="What is picked">
+            <div className="pnx-canvas-bar" ref={(b) => { if (b && Math.abs(b.offsetWidth - barWide) > 1) setBarWide(b.offsetWidth); }} style={barStyle} role="toolbar" aria-label="What is picked">
               {filled && <Colour label="Fill" now={one?.c ?? (one?.k === 'note' ? 'yellow' : undefined)} theme={theme} onPick={(c, tag) => patch(sel, (i) => (i.k === 'line' || i.k === 'pen' || i.k === 'text' ? i : { ...i, c }), tag && `c${tag}`)} />}
               {lined && <Colour label="Line" ring now={one?.s} theme={theme} onPick={(c, tag) => patch(sel, (i) => (i.k === 'text' || i.k === 'note' ? i : { ...i, s: c }), tag && `s${tag}`)} />}
               {lined && <Menu positioning="above" checkedValues={{ sw: [String(one?.sw ?? 2)], ar: [String(one?.ar ?? 1)], bend: one?.bend ? ['1'] : ['0'], dash: one?.dash ? ['1'] : ['0'] }}>
@@ -870,7 +888,7 @@ export function CanvasEditor(props: WorkProps & {
           ))}
           <span id={`${props.id}-said`} className={s.sr} role="status">{one ? `${one.k === 'rect' ? 'Shape' : one.k}${one.t ? `, ${one.t}` : ''}` : picked.length ? `${picked.length} picked` : ''}</span>
         </div>
-      </div>
+      </div></div>
       {props.under?.(kit)}
 
       {bar && createPortal(tools, bar)}
@@ -883,7 +901,7 @@ export function CanvasEditor(props: WorkProps & {
             onDelete={() => { steps.set((f) => ({ ...f, pages: f.pages.filter((_, i) => i !== at) })); go(Math.max(0, at - 1)); }}
           />
           <Menu positioning="below-start">
-            <MenuTrigger disableButtonEnhancement><Button appearance="subtle" size="small" className={s.num} aria-label={`Zoom ${Math.round(cam.z * 100)}%`}>{`${Math.round(cam.z * 100)}%`}</Button></MenuTrigger>
+            <MenuTrigger disableButtonEnhancement><Button appearance="subtle" size="small" className={mergeClasses(s.num, s.roomy)} aria-label={`Zoom ${Math.round(cam.z * 100)}%`}>{`${Math.round(cam.z * 100)}%`}</Button></MenuTrigger>
             <MenuPopover><MenuList>
               <MenuItem secondaryContent={keyHint(['Ctrl', '+'])} onClick={() => zoomBy(1.25)}>Zoom in</MenuItem>
               <MenuItem secondaryContent={keyHint(['Ctrl', '-'])} onClick={() => zoomBy(0.8)}>Zoom out</MenuItem>

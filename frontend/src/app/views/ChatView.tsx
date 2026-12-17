@@ -39,6 +39,7 @@ import { api, errorText, type Adjust, type ConversationState, type TurnFeedback 
 import { IS_WEB } from '../../lib/platform';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
+import { freshName, type NewFile } from '../workspace/newFiles';
 import { pastedAsFile } from '../../lib/longPaste';
 import { readDismissed, rememberDismissed } from '../../lib/dismissedNotices';
 import { unsentFiles } from '../../lib/unsentFiles';
@@ -1244,6 +1245,17 @@ export function ChatView({
     openArtifact(art.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.id]);
+  const startFile = async (f: NewFile) => {
+    if (!state.id) return;
+    try {
+      const made = await api.startArtifact(state.id, freshName(chatArtifacts.map((a) => a.title)), f.kind, f.content);
+      // Not openArtifact: that puts the keys on the panel's tabs, and a new page takes them itself.
+      artifactOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setArtifactId(made.id);
+    } catch (e) {
+      setComposerError(errorText(e, 'Could not make a new file.'));
+    }
+  };
   const closeArtifact = () => {
     const back = artifactOpener.current;
     artifactOpener.current = null;
@@ -1623,6 +1635,7 @@ export function ChatView({
           onStop={stopReply}
           onInsert={insertLeadIn}
           onOpenToolSettings={onOpenToolSettings}
+          onNewFile={state.id && !state.incognito && !artifactId ? (f) => void startFile(f) : undefined}
           memoryOff={!!state.memoryOff}
           onToggleMemory={
             state.id && !state.incognito && state.turns.length === 0
@@ -2463,10 +2476,10 @@ export function ChatView({
           <Body1>{attachBlocked ? `${attachBlocked}.` : 'Drop to attach'}</Body1>
         </div>
       )}
-      {artifactId && !isHome && contextOverlay && (
+      {artifactId && contextOverlay && (
         <div className={styles.panelScrim} style={{ zIndex: 21 }} onClick={() => setArtifactId(null)} aria-hidden="true" />
       )}
-      {artifactId && !isHome && (
+      {artifactId && (
         <div
           data-no-swipe className={contextOverlay ? styles.panelOverlay : undefined}
           style={contextOverlay ? { zIndex: 22, width: overlayWidth } : { display: 'contents' }}

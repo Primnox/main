@@ -49,7 +49,7 @@ export async function sheetAsXlsx(f: SheetFile): Promise<Blob> {
       if (typeof v === 'number') xml = `<c r="${ref}"${s}>${fx}<v>${v}</v></c>`;
       else if (typeof v === 'boolean') xml = `<c r="${ref}"${s} t="b">${fx}<v>${v ? 1 : 0}</v></c>`;
       else if (typeof v === 'string' && formula) xml = `<c r="${ref}"${s} t="str">${fx}<v>${esc(v)}</v></c>`;
-      else if (typeof v === 'string') xml = `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+      else if (typeof v === 'string') xml = `<c r="${ref}"${s} t="inlineStr"><is><t${/^\s|\s$|\n/.test(v) ? ' xml:space="preserve"' : ''}>${esc(v)}</t></is></c>`;
       // One Primnox couldn't work out goes as it was written: Excel may know better.
       else if (formula) xml = `<c r="${ref}"${s}>${fx}</c>`;
       rows.set(r, [...(rows.get(r) ?? []), [c, xml]]);

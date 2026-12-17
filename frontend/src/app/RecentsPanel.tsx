@@ -1,3 +1,4 @@
+import { chatHasFiles, useTabsChanged } from './workspace/tabs';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Button,
@@ -264,6 +265,7 @@ export function RecentsPanel({
 }) {
   const styles = useStyles();
   const { conversations, folders, conversationsLoaded: loaded } = chat;
+  useTabsChanged();
   const [dropOn, setDropOn] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [allPinned, setAllPinned] = useState(false);
@@ -281,7 +283,7 @@ export function RecentsPanel({
      it is only ever an empty "New Chat". The open one joins the list when its
      first message names it, a moment before its turn is counted. */
   const filtered = (conversations as Conversation[]).filter(
-    (c) => (c.turn_count ?? 1) > 0 || (c.id === activeConversationId && c.title !== 'New Chat'),
+    (c) => (c.turn_count ?? 1) > 0 || chatHasFiles(c.id) || (c.id === activeConversationId && c.title !== 'New Chat'),
   );
 
   const pinned = filtered.filter((c) => c.pinned_at);

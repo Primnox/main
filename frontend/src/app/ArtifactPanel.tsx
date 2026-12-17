@@ -49,7 +49,10 @@ import { useElementWidth } from './useWidth';
 import { DocEditor } from './workspace/DocEditor';
 import { SheetEditor } from './workspace/SheetEditor';
 import { CanvasEditor } from './workspace/CanvasEditor';
+import { DesignEditor, SlidesEditor } from './workspace/SlidesEditor';
 import { readCanvas, svgOf } from '../lib/canvas';
+import { canvasAsPptx } from '../lib/canvasPptx';
+import { artboards } from '../lib/slideLayouts';
 import { asText, readSheet, size } from '../lib/sheetDoc';
 import { sheetAsXlsx } from '../lib/sheetXlsx';
 import { freshName, type NewFile } from './workspace/newFiles';
@@ -276,8 +279,8 @@ function docHtml(el: HTMLElement): string {
 }
 
 /** Worked on as they look, and saved as you go. */
-const LIVE = new Set<string>(['markdown', 'sheet', 'board']);
-const RENDERED = new Set(['html', 'svg', 'markdown', 'mermaid', 'sheet', 'board']);
+const LIVE = new Set<string>(['markdown', 'sheet', 'board', 'slides', 'design']);
+const RENDERED = new Set(['html', 'svg', 'markdown', 'mermaid', 'sheet', 'board', 'slides', 'design']);
 /** Made of things placed on a page (lib/canvas.ts). */
 const CANVAS = new Set(['board', 'design', 'slides']);
 
@@ -1426,7 +1429,7 @@ export function ArtifactPanel({
             <Menu positioning="below-end" checkedValues={{ mode: [mode] }} onCheckedValueChange={(_, d) => setMode(d.checkedItems[0] as Mode)}>
               <MenuTrigger disableButtonEnhancement>
                 <Button appearance="subtle" size="small" icon={mode === 'edit' ? <PnxEdit /> : mode === 'view' ? <PnxEye /> : <PnxCode />} aria-label={`Mode: ${MODES[mode]}`}>
-                  {MODES[mode]}<PnxChevronDown className={styles.caret} />
+                  <span className={styles.roomy}>{MODES[mode]}</span><PnxChevronDown className={styles.caret} />
                 </Button>
               </MenuTrigger>
               <MenuPopover><MenuList>
@@ -1466,6 +1469,16 @@ export function ArtifactPanel({
                     )}
                     {canvas && readable && (
                       <>
+                        {loaded.kind === 'slides' && (
+                          <MenuItem icon={<PnxSlides />} secondaryContent=".pptx" onClick={() => void canvasAsPptx(readCanvas(content)).then((b) => onDownload(b, downloadName(loaded.title, 'svg').replace(/svg$/, 'pptx')), (e) => setError(errorText(e, 'Could not make the PowerPoint file.')))}>
+                            PowerPoint slides
+                          </MenuItem>
+                        )}
+                        {loaded.kind === 'design' && artboards(readCanvas(content), pageAtMost).slice(0, 12).map((a, n) => (
+                          <MenuItem key={n} icon={<PnxImage />} secondaryContent=".png" onClick={() => void svgToPng(svgOf(a.file, 0), 'transparent').then((b) => onDownload(b, downloadName(`${loaded.title} ${a.name}`, 'svg').replace(/svg$/, 'png')), () => setError('Could not turn this into a PNG. Save it as SVG instead.'))}>
+                            {a.name}
+                          </MenuItem>
+                        ))}
                         <MenuItem icon={<PnxImage />} secondaryContent=".png" onClick={() => void svgToPng(svgOf(readCanvas(content), pageAtMost, { ink: '#1b1b20', bg: loaded.kind === 'board' ? '#ffffff' : undefined }), 'transparent').then((b) => onDownload(b, downloadName(loaded.title, 'svg').replace(/svg$/, 'png')), () => setError('Could not turn this into a PNG. Save it as SVG instead.'))}>
                           This page as a PNG
                         </MenuItem>
@@ -1662,6 +1675,10 @@ export function ArtifactPanel({
               <div className={styles.status}>This file has a mistake in it, so it can’t be opened to work on. Go back a version, fix it under As text, or ask Primnox to repair it.</div>
             ) : live && loaded.kind === 'board' ? (
               <CanvasEditor key={loaded.id} {...fileProps} mode="board" onPage={setPageShown} onAsk={onAsk ? ask : undefined} />
+            ) : live && loaded.kind === 'slides' ? (
+              <SlidesEditor key={loaded.id} {...fileProps} onPage={setPageShown} onAsk={onAsk ? ask : undefined} />
+            ) : live && loaded.kind === 'design' ? (
+              <DesignEditor key={loaded.id} {...fileProps} onPage={setPageShown} onAsk={onAsk ? ask : undefined} />
             ) : live && loaded.kind === 'sheet' ? (
               <SheetEditor {...fileProps} />
             ) : live ? (

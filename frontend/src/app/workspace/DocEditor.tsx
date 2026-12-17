@@ -22,6 +22,8 @@ import './doc.css';
 const useStyles = makeStyles({
   wrap: { flex: 1, display: 'flex', flexDirection: 'column', width: '100%', maxWidth: '760px', boxSizing: 'border-box', margin: '0 auto', padding: '32px 32px 0', '@media (max-width: 600px)': { padding: '20px 18px 0' } },
   kind: { minWidth: 0, fontWeight: 400, paddingInline: '8px' },
+  // On a phone there is no room to say that all is well; only trouble is said.
+  roomy: { '@media (max-width: 600px)': { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)' } },
   state: { color: tokens.colorNeutralForeground3, whiteSpace: 'nowrap', paddingInline: '6px' },
   slash: {
     position: 'fixed', zIndex: 1000, width: '232px', maxHeight: '320px', overflowY: 'auto', padding: '6px', boxSizing: 'border-box', borderRadius: '12px',
@@ -46,7 +48,7 @@ const DIAGRAM = '```mermaid\nflowchart LR\n  A[Start] --> B[Next] --> C[Done]\n`
 /** Says what saving is doing, quietly. Only a problem speaks up. */
 export function SavedNote({ state }: { state: LiveState }) {
   const s = useStyles();
-  return <Caption1 className={s.state} role="status">{state === 'failed' ? 'Not saved' : state === 'moved' ? 'Waiting for you' : state === 'saved' ? 'Saved' : 'Saving…'}</Caption1>;
+  return <Caption1 className={mergeClasses(s.state, state !== 'failed' && state !== 'moved' && s.roomy)} role="status">{state === 'failed' ? 'Not saved' : state === 'moved' ? 'Waiting for you' : state === 'saved' ? 'Saved' : 'Saving…'}</Caption1>;
 }
 
 /** What to say, and offer, when a file could not be saved as it is. */

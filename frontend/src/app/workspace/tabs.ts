@@ -1,6 +1,6 @@
 /* Which files are open beside a chat, so they are still there when it is opened again.
  * Only ids are kept here: on a shared computer a title would say what was being worked on. */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 const KEY = 'pnx.tabs';
 const CHATS = 40;
@@ -23,7 +23,14 @@ const write = (chat: string, ids: string[]) => {
   } catch {
     /* Storage is full or off: the tabs last until the chat is closed. */
   }
+  for (const go of watching) go();
 };
+const watching = new Set<() => void>();
+/** Draws again when a chat gets its first file or loses its last. */
+export const useTabsChanged = () => useSyncExternalStore((go) => { watching.add(go); return () => void watching.delete(go); }, () => { try { return localStorage.getItem(KEY); } catch { return null; } });
+
+/** A chat with files in it isn't an empty one, though nothing has been said in it yet. */
+export const chatHasFiles = (chat: string | null | undefined) => !!chat && (read()[chat]?.length ?? 0) > 0;
 
 /** The open files of a chat. The one being looked at is always among them. */
 export function useTabs(chat: string | null, active: string) {

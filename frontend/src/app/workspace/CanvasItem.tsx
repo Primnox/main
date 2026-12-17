@@ -38,6 +38,17 @@ function Words({ it, writing, onText, onDone, className }: { it: Item; writing: 
         if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey || className === 'label writing'))) {
           e.preventDefault();
           e.currentTarget.blur();
+        } else if (e.key === 'Enter' && !e.shiftKey) {
+          // A bulleted line goes on to another; Enter on an empty one ends the list.
+          const s = window.getSelection();
+          const r = s?.rangeCount ? s.getRangeAt(0).cloneRange() : null;
+          if (!r) return;
+          r.setStart(e.currentTarget, 0);
+          const line = r.toString().split('\n').pop()!;
+          if (!line.startsWith('• ')) return;
+          e.preventDefault();
+          if (line.length > 2) document.execCommand('insertText', false, '\n• ');
+          else { document.execCommand('delete'); document.execCommand('delete'); }
         }
       }}
       onPointerDown={(e) => writing && e.stopPropagation()}
@@ -56,7 +67,7 @@ export const CanvasItem = memo(function CanvasItem({ it, theme, writing = false,
     ...(css ? { background: fill, borderRadius: rd, border: line === 'none' ? undefined : `${sw}px ${it.dash ? 'dashed' : 'solid'} ${line}` } : {}),
   };
   const say = (t: string) => onText?.(it.id, t);
-  const type: React.CSSProperties = { fontSize: fs, color: it.k === 'frame' && !theme ? 'currentColor' : ink, fontFamily: font, fontWeight: it.b ? 600 : undefined, fontStyle: it.i ? 'italic' : undefined, textDecoration: it.u ? 'underline' : undefined };
+  const type: React.CSSProperties = { fontSize: fs, color: it.k === 'frame' ? 'currentColor' : ink, fontFamily: font, fontWeight: it.b ? 600 : undefined, fontStyle: it.i ? 'italic' : undefined, textDecoration: it.u ? 'underline' : undefined };
   return (
     <div data-id={it.id} className={`ci ${it.k}`} style={style}>
       {it.k === 'pen' && (

@@ -1,3 +1,4 @@
+import { chatHasFiles } from '../workspace/tabs';
 import { happened } from '../dropMood';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CrsSocket, api, emptyState, friendlyError, reduce, turnsFromHistory, type Adjust, type ConversationState } from '../../lib/crs';
@@ -104,13 +105,13 @@ export function useChat() {
       /* Already on a chat nobody has written in: that IS a new chat. Making
          another left a trail of empty "New Chat" rows, one per click. */
       const current = stateRef.current;
-      if (!incognito && current.id && !current.incognito && !current.gone && current.turns.length === 0) {
+      if (!incognito && current.id && !current.incognito && !current.gone && current.turns.length === 0 && !chatHasFiles(current.id)) {
         return filed(current.id);
       }
       /* Nor while another chat nobody has written in is sitting in the list:
          go back to that one. Otherwise each New chat pressed from a chat with
          something in it left one more empty row behind. */
-      const spare = !incognito && listRef.current.find((c) => !c.incognito && (c.turn_count ?? 0) === 0 && c.id !== current.id);
+      const spare = !incognito && listRef.current.find((c) => !c.incognito && (c.turn_count ?? 0) === 0 && c.id !== current.id && !chatHasFiles(c.id));
       if (spare) {
         await openConversation(spare.id);
         return filed(spare.id as string);
