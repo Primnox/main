@@ -2052,6 +2052,12 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
                 "proxy or gateway error page rather than the model.", True)
     # A timeout is not "unreachable": the provider was reached and did not
     # answer in time. On this machine that means the model is slow for it.
+    if "no complete reply within" in text:
+        # It answered, and was still going (usually thinking) at the deadline. This
+        # read as "check your internet connection" (a free model, 2026-12-17).
+        return ("provider_unreachable",
+                "The model was still working on this when Primnox stopped waiting for it. "
+                "Try again, or pick a quicker model.", True)
     if "timed out" in text or "timeout" in text:
         if _served_locally():
             return ("provider_unreachable",

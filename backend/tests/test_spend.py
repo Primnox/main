@@ -161,3 +161,11 @@ def test_a_tool_only_named_explains_itself_when_called():
     result = runtime.execute("calendar_add", {}, ToolContext(conversation_id=conv, turn_id=None))
     assert result["status"] == "error" and '<tool name="calendar_add">' in result["output"]
     assert '<tool name="calendar_add">' in runtime.format_result(result)
+
+
+def test_a_model_still_thinking_at_the_deadline_is_not_a_connection_problem():
+    from primnox2.kernel import scheduler
+    _, words, retry = scheduler._classify(RuntimeError(
+        "All 2 providers failed this turn. active: provider sent no complete reply within 180s "
+        "(connection force-closed; see _bounded_stream)"))
+    assert "still working" in words and "internet" not in words and retry
