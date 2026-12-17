@@ -3,461 +3,196 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Primnox is still being built</title>
-<meta name="description" content="Primnox is a personal AI that lives on your own computer. It is still being built. An early alpha is out for Windows.">
-<meta name="theme-color" content="#14152A">
-<meta property="og:title" content="Primnox is still being built">
-<meta property="og:description" content="A personal AI that lives on your own computer. An early alpha is out for Windows.">
+<title>Primnox, a personal AI on your own computer</title>
+<meta name="description" content="Ask for slides, a budget, a lesson or a working app, and Primnox makes it. Your chats and files stay on your own computer. It’s still in testing, on Windows.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="Everything you’re working on, on one desk.">
+<meta property="og:description" content="Primnox is a personal AI that lives on your own computer. It’s still in testing.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Primnox">
 <meta property="og:url" content="https://www.primnox.tech/">
 <meta property="og:image" content="https://www.primnox.tech/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A construction drawing of the Primnox mark: a crane lowers its glass panel into place.">
+<meta property="og:image:alt" content="Primnox: everything you’re working on, on one desk.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://www.primnox.tech/">
 <link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/archivo-narrow-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/app-motion.css">
+<link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
+<script>
+  /* Before the first paint: the opening plays once a visit, and always for someone who has just
+     solved Project P (which sends #p-<colour>). Never where motion isn't wanted. */
+  (function (d) {
+    var from = /^#p-?([\w-]*)$/.exec(location.hash), seen = false;
+    try { seen = sessionStorage.getItem('opened'); sessionStorage.setItem('opened', '1'); } catch (e) {}
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!from && (seen || location.hash)) return;
+    d.classList.add('opening');
+    if (from) {
+      d.dataset.from = from[1] || 'lavender';
+      // Its name is on screen from the first frame, so its letters are fetched first.
+      document.write('<link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>');
+    }
+    setTimeout(function () { if (!window.primnoxOpening) d.classList.remove('opening'); }, 4000);
+  })(document.documentElement);
+</script>
+<script src="/assets/opening.js" defer></script>
+<script src="/assets/site.js" defer></script>
 </head>
 <body>
-<!-- shell:start -->
+<!-- Project P's last frame, which becomes this page (assets/opening.js). -->
+<div class="opening-sheet" aria-hidden="true">
+  <div class="o-back"></div>
+  <div class="o-lock">
+    <svg class="o-mark" viewBox="0 0 48 56"><path class="o-stem" d="M22 8 C22 6.3 20.6 5 18.9 5.4 L15.2 6.3 C13.8 6.6 12.8 7.9 12.8 9.3 L12.8 42.5 C12.8 44.6 15.3 45.7 16.8 44.2 L21.4 39.6 C21.8 39.2 22 38.7 22 38.1 Z"/><path class="o-panel" d="M26 3.6 C26 2.1 27.6 1.1 28.9 1.8 L34.3 4.6 C35.3 5.1 36 6.2 36 7.4 L36 24.6 C36 25.8 35.3 26.9 34.3 27.4 L28.9 30.2 C27.6 30.9 26 29.9 26 28.4 Z"/></svg>
+    <p class="o-old"><i>P</i><i>r</i><i>o</i><i>j</i><i>e</i><i>c</i><i>t</i> <b>P</b></p>
+    <p class="o-new"><b>P</b><i>r</i><i>i</i><i>m</i><i>n</i><i>o</i><i>x</i></p>
+  </div>
+</div>
+
+<a class="skip" href="#main">Skip to the page</a>
+
 <header class="bar">
   <a class="brand" href="/" aria-label="Primnox, home">
-    <svg class="mark" viewBox="0 0 48 56" aria-hidden="true"><path d="M22 8 C22 6.3 20.6 5 18.9 5.4 L15.2 6.3 C13.8 6.6 12.8 7.9 12.8 9.3 L12.8 42.5 C12.8 44.6 15.3 45.7 16.8 44.2 L21.4 39.6 C21.8 39.2 22 38.7 22 38.1 Z" fill="currentColor"/><path d="M26 3.6 C26 2.1 27.6 1.1 28.9 1.8 L34.3 4.6 C35.3 5.1 36 6.2 36 7.4 L36 24.6 C36 25.8 35.3 26.9 34.3 27.4 L28.9 30.2 C27.6 30.9 26 29.9 26 28.4 Z" fill="#8E95E1"/></svg>
+    <svg viewBox="0 0 48 56" aria-hidden="true"><path d="M22 8 C22 6.3 20.6 5 18.9 5.4 L15.2 6.3 C13.8 6.6 12.8 7.9 12.8 9.3 L12.8 42.5 C12.8 44.6 15.3 45.7 16.8 44.2 L21.4 39.6 C21.8 39.2 22 38.7 22 38.1 Z" fill="currentColor"/><path d="M26 3.6 C26 2.1 27.6 1.1 28.9 1.8 L34.3 4.6 C35.3 5.1 36 6.2 36 7.4 L36 24.6 C36 25.8 35.3 26.9 34.3 27.4 L28.9 30.2 C27.6 30.9 26 29.9 26 28.4 Z" fill="#8E95E1"/></svg>
     <span>Primnox</span>
   </a>
-  <a class="bar-link" href="https://github.com/Primnox/public/releases/latest" rel="noopener">Get the alpha</a>
+  <nav aria-label="On this page">
+    <a href="#files">Files</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#models">Models</a>
+  </nav>
+  <a class="button" href="https://github.com/Primnox/public/releases/latest" rel="noopener">Try the test build</a>
 </header>
-<!-- shell:end -->
 
-<svg class="pnx-ld-filter" aria-hidden="true" focusable="false"><defs>
-  <filter id="pnx-goo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -6" result="g"/><feBlend in="SourceGraphic" in2="g"/></filter>
-  <filter id="pnx-pdrop-goo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="m"/><feComposite in="SourceGraphic" in2="m" operator="atop"/></filter>
-</defs></svg>
-<main id="main" data-stage="3">
-  <div class="hero">
-  <figure class="drawing">
-<!-- drawing:start -->
-<svg class="sheet" viewBox="0 0 1600 900" data-crop="330 34 600 810" role="img" aria-labelledby="sheet-t sheet-d" xmlns="http://www.w3.org/2000/svg">
-<title id="sheet-t">Construction drawing, sheet 3 of 5: fitting the second panel</title>
-<desc id="sheet-d">The tall stone panel of the Primnox mark is finished. A crane is lowering the glass second panel into place while a worker on top guides it.</desc>
-<defs><clipPath id="clip-a"><path transform="translate(267.2 265.2) scale(12)" d="M22 8 C22 6.3 20.6 5 18.9 5.4 L15.2 6.3 C13.8 6.6 12.8 7.9 12.8 9.3 L12.8 42.5 C12.8 44.6 15.3 45.7 16.8 44.2 L21.4 39.6 C21.8 39.2 22 38.7 22 38.1 Z"/></clipPath><clipPath id="clip-b"><path d="M26 3.6 C26 2.1 27.6 1.1 28.9 1.8 L34.3 4.6 C35.3 5.1 36 6.2 36 7.4 L36 24.6 C36 25.8 35.3 26.9 34.3 27.4 L28.9 30.2 C27.6 30.9 26 29.9 26 28.4 Z"/></clipPath><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" class="grid"/></pattern><pattern id="grid-major" width="125" height="125" patternUnits="userSpaceOnUse"><path d="M125 0H0V125" class="grid major"/></pattern><pattern id="earth" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="14" class="hatch"/></pattern></defs>
-<rect class="fade paper" x="-1600" y="-900" width="4800" height="2700" fill="url(#grid)" style="--d:0s"/>
-<rect class="fade paper" x="-1600" y="-900" width="4800" height="2700" fill="url(#grid-major)" style="--d:0s"/>
-<line class="l strong" x1="40" y1="810" x2="1106" y2="810" pathLength="1" style="--d:0.1s"/>
-<rect class="fade" x="40" y="810" width="1066" height="26" fill="url(#earth)" style="--d:0.3s"/>
-<rect class="l" x="405.2" y="810" width="144" height="22" pathLength="1" style="--d:0.3s"/>
-<rect class="l" x="561.2" y="810" width="156" height="22" pathLength="1" style="--d:0.3s"/>
-<line class="l faint" x1="369.2" y1="810" x2="369.2" y2="313.2" pathLength="1" style="--d:0.5s"/>
-<line class="l faint" x1="412.4" y1="810" x2="412.4" y2="313.2" pathLength="1" style="--d:0.5s"/>
-<line class="l faint" x1="545.6" y1="810" x2="545.6" y2="313.2" pathLength="1" style="--d:0.5s"/>
-<line class="l faint" x1="567.2" y1="810" x2="567.2" y2="313.2" pathLength="1" style="--d:0.5s"/>
-<line class="l faint" x1="355.2" y1="710" x2="412.4" y2="710" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="545.6" y1="710" x2="581.2" y2="710" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="369.2" y1="810" x2="412.4" y2="710" pathLength="1" style="--d:0.7s"/>
-<line class="l faint" x1="355.2" y1="610" x2="412.4" y2="610" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="545.6" y1="610" x2="581.2" y2="610" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="355.2" y1="510" x2="412.4" y2="510" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="545.6" y1="510" x2="581.2" y2="510" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="369.2" y1="610" x2="412.4" y2="510" pathLength="1" style="--d:0.7s"/>
-<line class="l faint" x1="355.2" y1="410" x2="412.4" y2="410" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="545.6" y1="410" x2="581.2" y2="410" pathLength="1" style="--d:0.6s"/>
-<line class="l" x1="329.2" y1="510" x2="412.4" y2="510" pathLength="1" style="--d:0.8s"/>
-<g clip-path="url(#clip-a)">
-<rect class="fade stone" x="387.2" y="325.2" width="192" height="492" style="--d:1.2s"/>
-<rect class="course-hl" data-course="0" x="387.2" y="790.8" width="144" height="26.4"/>
-<rect class="course-hl" data-course="1" x="387.2" y="764.4" width="144" height="26.4"/>
-<rect class="course-hl" data-course="2" x="387.2" y="738.0" width="144" height="26.4"/>
-<rect class="course-hl" data-course="3" x="387.2" y="711.6" width="144" height="26.4"/>
-<rect class="course-hl" data-course="4" x="387.2" y="685.2" width="144" height="26.4"/>
-<rect class="course-hl" data-course="5" x="387.2" y="658.8" width="144" height="26.4"/>
-<rect class="course-hl" data-course="6" x="387.2" y="632.4" width="144" height="26.4"/>
-<rect class="course-hl" data-course="7" x="387.2" y="606.0" width="144" height="26.4"/>
-<rect class="course-hl" data-course="8" x="387.2" y="579.6" width="144" height="26.4"/>
-<rect class="course-hl" data-course="9" x="387.2" y="553.2" width="144" height="26.4"/>
-<rect class="course-hl" data-course="10" x="387.2" y="526.8" width="144" height="26.4"/>
-<rect class="course-hl" data-course="11" x="387.2" y="500.4" width="144" height="26.4"/>
-<rect class="course-hl" data-course="12" x="387.2" y="474.0" width="144" height="26.4"/>
-<rect class="course-hl" data-course="13" x="387.2" y="447.6" width="144" height="26.4"/>
-<rect class="course-hl" data-course="14" x="387.2" y="421.2" width="144" height="26.4"/>
-<rect class="course-hl" data-course="15" x="387.2" y="394.8" width="144" height="26.4"/>
-<rect class="course-hl" data-course="16" x="387.2" y="368.4" width="144" height="26.4"/>
-<rect class="course-hl" data-course="17" x="387.2" y="342.0" width="144" height="26.4"/>
-<rect class="course-hl" data-course="18" x="387.2" y="315.6" width="144" height="26.4"/>
-<line class="l course" x1="387.2" y1="817.2" x2="579.2" y2="817.2" pathLength="1" style="--d:1.2s"/>
-<line class="l course" x1="420.8" y1="817.2" x2="420.8" y2="790.8" pathLength="1" style="--d:1.25s"/>
-<line class="l course" x1="476" y1="817.2" x2="476" y2="790.8" pathLength="1" style="--d:1.25s"/>
-<line class="l course" x1="387.2" y1="790.8" x2="579.2" y2="790.8" pathLength="1" style="--d:1.23s"/>
-<line class="l course" x1="448.4" y1="790.8" x2="448.4" y2="764.4" pathLength="1" style="--d:1.28s"/>
-<line class="l course" x1="503.6" y1="790.8" x2="503.6" y2="764.4" pathLength="1" style="--d:1.28s"/>
-<line class="l course" x1="387.2" y1="764.4" x2="579.2" y2="764.4" pathLength="1" style="--d:1.26s"/>
-<line class="l course" x1="420.8" y1="764.4" x2="420.8" y2="738" pathLength="1" style="--d:1.31s"/>
-<line class="l course" x1="476" y1="764.4" x2="476" y2="738" pathLength="1" style="--d:1.31s"/>
-<line class="l course" x1="387.2" y1="738" x2="579.2" y2="738" pathLength="1" style="--d:1.29s"/>
-<line class="l course" x1="448.4" y1="738" x2="448.4" y2="711.6" pathLength="1" style="--d:1.34s"/>
-<line class="l course" x1="503.6" y1="738" x2="503.6" y2="711.6" pathLength="1" style="--d:1.34s"/>
-<line class="l course" x1="387.2" y1="711.6" x2="579.2" y2="711.6" pathLength="1" style="--d:1.3199999999999998s"/>
-<line class="l course" x1="420.8" y1="711.6" x2="420.8" y2="685.2" pathLength="1" style="--d:1.37s"/>
-<line class="l course" x1="476" y1="711.6" x2="476" y2="685.2" pathLength="1" style="--d:1.37s"/>
-<line class="l course" x1="387.2" y1="685.2" x2="579.2" y2="685.2" pathLength="1" style="--d:1.3499999999999999s"/>
-<line class="l course" x1="448.4" y1="685.2" x2="448.4" y2="658.8" pathLength="1" style="--d:1.4s"/>
-<line class="l course" x1="503.6" y1="685.2" x2="503.6" y2="658.8" pathLength="1" style="--d:1.4s"/>
-<line class="l course" x1="387.2" y1="658.8" x2="579.2" y2="658.8" pathLength="1" style="--d:1.38s"/>
-<line class="l course" x1="420.8" y1="658.8" x2="420.8" y2="632.4" pathLength="1" style="--d:1.43s"/>
-<line class="l course" x1="476" y1="658.8" x2="476" y2="632.4" pathLength="1" style="--d:1.43s"/>
-<line class="l course" x1="387.2" y1="632.4" x2="579.2" y2="632.4" pathLength="1" style="--d:1.41s"/>
-<line class="l course" x1="448.4" y1="632.4" x2="448.4" y2="606" pathLength="1" style="--d:1.46s"/>
-<line class="l course" x1="503.6" y1="632.4" x2="503.6" y2="606" pathLength="1" style="--d:1.46s"/>
-<line class="l course" x1="387.2" y1="606" x2="579.2" y2="606" pathLength="1" style="--d:1.44s"/>
-<line class="l course" x1="420.8" y1="606" x2="420.8" y2="579.6" pathLength="1" style="--d:1.49s"/>
-<line class="l course" x1="476" y1="606" x2="476" y2="579.6" pathLength="1" style="--d:1.49s"/>
-<line class="l course" x1="387.2" y1="579.6" x2="579.2" y2="579.6" pathLength="1" style="--d:1.47s"/>
-<line class="l course" x1="448.4" y1="579.6" x2="448.4" y2="553.2" pathLength="1" style="--d:1.52s"/>
-<line class="l course" x1="503.6" y1="579.6" x2="503.6" y2="553.2" pathLength="1" style="--d:1.52s"/>
-<line class="l course" x1="387.2" y1="553.2" x2="579.2" y2="553.2" pathLength="1" style="--d:1.5s"/>
-<line class="l course" x1="420.8" y1="553.2" x2="420.8" y2="526.8" pathLength="1" style="--d:1.55s"/>
-<line class="l course" x1="476" y1="553.2" x2="476" y2="526.8" pathLength="1" style="--d:1.55s"/>
-<line class="l course" x1="387.2" y1="526.8" x2="579.2" y2="526.8" pathLength="1" style="--d:1.5299999999999998s"/>
-<line class="l course" x1="448.4" y1="526.8" x2="448.4" y2="500.4" pathLength="1" style="--d:1.58s"/>
-<line class="l course" x1="503.6" y1="526.8" x2="503.6" y2="500.4" pathLength="1" style="--d:1.58s"/>
-<line class="l course" x1="387.2" y1="500.4" x2="579.2" y2="500.4" pathLength="1" style="--d:1.56s"/>
-<line class="l course" x1="420.8" y1="500.4" x2="420.8" y2="474" pathLength="1" style="--d:1.6099999999999999s"/>
-<line class="l course" x1="476" y1="500.4" x2="476" y2="474" pathLength="1" style="--d:1.6099999999999999s"/>
-<line class="l course" x1="387.2" y1="474" x2="579.2" y2="474" pathLength="1" style="--d:1.5899999999999999s"/>
-<line class="l course" x1="448.4" y1="474" x2="448.4" y2="447.6" pathLength="1" style="--d:1.6400000000000001s"/>
-<line class="l course" x1="503.6" y1="474" x2="503.6" y2="447.6" pathLength="1" style="--d:1.6400000000000001s"/>
-<line class="l course" x1="387.2" y1="447.6" x2="579.2" y2="447.6" pathLength="1" style="--d:1.6199999999999999s"/>
-<line class="l course" x1="420.8" y1="447.6" x2="420.8" y2="421.2" pathLength="1" style="--d:1.67s"/>
-<line class="l course" x1="476" y1="447.6" x2="476" y2="421.2" pathLength="1" style="--d:1.67s"/>
-<line class="l course" x1="387.2" y1="421.2" x2="579.2" y2="421.2" pathLength="1" style="--d:1.65s"/>
-<line class="l course" x1="448.4" y1="421.2" x2="448.4" y2="394.8" pathLength="1" style="--d:1.7s"/>
-<line class="l course" x1="503.6" y1="421.2" x2="503.6" y2="394.8" pathLength="1" style="--d:1.7s"/>
-<line class="l course" x1="387.2" y1="394.8" x2="579.2" y2="394.8" pathLength="1" style="--d:1.68s"/>
-<line class="l course" x1="420.8" y1="394.8" x2="420.8" y2="368.4" pathLength="1" style="--d:1.73s"/>
-<line class="l course" x1="476" y1="394.8" x2="476" y2="368.4" pathLength="1" style="--d:1.73s"/>
-<line class="l course" x1="387.2" y1="368.4" x2="579.2" y2="368.4" pathLength="1" style="--d:1.71s"/>
-<line class="l course" x1="448.4" y1="368.4" x2="448.4" y2="342" pathLength="1" style="--d:1.76s"/>
-<line class="l course" x1="503.6" y1="368.4" x2="503.6" y2="342" pathLength="1" style="--d:1.76s"/>
-<line class="l course" x1="387.2" y1="342" x2="579.2" y2="342" pathLength="1" style="--d:1.74s"/>
-<line class="l course" x1="420.8" y1="342" x2="420.8" y2="325.2" pathLength="1" style="--d:1.79s"/>
-<line class="l course" x1="476" y1="342" x2="476" y2="325.2" pathLength="1" style="--d:1.79s"/>
-</g>
-<path class="l strong fade" transform="translate(267.2 265.2) scale(12)" d="M22 8 C22 6.3 20.6 5 18.9 5.4 L15.2 6.3 C13.8 6.6 12.8 7.9 12.8 9.3 L12.8 42.5 C12.8 44.6 15.3 45.7 16.8 44.2 L21.4 39.6 C21.8 39.2 22 38.7 22 38.1 Z" vector-effect="non-scaling-stroke" style="--d:0.9s"/>
-<path class="seat fade" transform="translate(267.2 265.2) scale(12)" d="M26 3.6 C26 2.1 27.6 1.1 28.9 1.8 L34.3 4.6 C35.3 5.1 36 6.2 36 7.4 L36 24.6 C36 25.8 35.3 26.9 34.3 27.4 L28.9 30.2 C27.6 30.9 26 29.9 26 28.4 Z" vector-effect="non-scaling-stroke" style="--d:1.4s"/>
-<line class="l" x1="552.8" y1="639.6" x2="783.2" y2="639.6" pathLength="1" style="--d:1.4s"/>
-<g class="lowering" style="--lower:94px">
-<g class="sway" style="transform-origin:639.2px 126.4px">
-<g class="drop" style="--d:1.8s"><g transform="translate(267.2 153.2) scale(12)">
-<path class="glass" data-part="glass" d="M26 3.6 C26 2.1 27.6 1.1 28.9 1.8 L34.3 4.6 C35.3 5.1 36 6.2 36 7.4 L36 24.6 C36 25.8 35.3 26.9 34.3 27.4 L28.9 30.2 C27.6 30.9 26 29.9 26 28.4 Z" vector-effect="non-scaling-stroke"/>
-<g clip-path="url(#clip-b)">
-<line class="glint" x1="27.5" y1="13" x2="30.7" y2="8" vector-effect="non-scaling-stroke"/>
-<line class="glint" x1="29.5" y1="10.5" x2="32.7" y2="5.5" vector-effect="non-scaling-stroke"/>
-<line class="glint" x1="32.5" y1="24" x2="35.7" y2="19" vector-effect="non-scaling-stroke"/>
-</g></g></g>
-<path class="l" d="M639.2 126.4 L593.6 189.2 M639.2 126.4 L684.8 222.8" pathLength="1" style="--d:1.9s"/>
-<rect class="l solid" x="630.2" y="112.4" width="18" height="14" rx="3" pathLength="1" style="--d:1.9s"/>
-</g>
-</g>
-<line class="l strong" x1="1038" y1="810" x2="1038" y2="70" pathLength="1" style="--d:0.4s"/>
-<line class="l strong" x1="1082" y1="810" x2="1082" y2="70" pathLength="1" style="--d:0.4s"/>
-<line class="l faint" x1="1038" y1="810" x2="1082" y2="766" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="766" x2="1082" y2="766" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="766" x2="1082" y2="722" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="722" x2="1082" y2="722" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="722" x2="1082" y2="678" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="678" x2="1082" y2="678" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="678" x2="1082" y2="634" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="634" x2="1082" y2="634" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="634" x2="1082" y2="590" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="590" x2="1082" y2="590" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="590" x2="1082" y2="546" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="546" x2="1082" y2="546" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="546" x2="1082" y2="502" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="502" x2="1082" y2="502" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="502" x2="1082" y2="458" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="458" x2="1082" y2="458" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="458" x2="1082" y2="414" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="414" x2="1082" y2="414" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="414" x2="1082" y2="370" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="370" x2="1082" y2="370" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="370" x2="1082" y2="326" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="326" x2="1082" y2="326" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="326" x2="1082" y2="282" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="282" x2="1082" y2="282" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="282" x2="1082" y2="238" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="238" x2="1082" y2="238" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="238" x2="1082" y2="194" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="194" x2="1082" y2="194" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="194" x2="1082" y2="150" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="150" x2="1082" y2="150" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="150" x2="1082" y2="106" pathLength="1" style="--d:0.6s"/>
-<line class="l faint" x1="1038" y1="106" x2="1082" y2="106" pathLength="1" style="--d:0.6s"/>
-<line class="l strong" x1="489.2" y1="70" x2="1530" y2="70" pathLength="1" style="--d:0.7s"/>
-<line class="l" x1="489.2" y1="92" x2="1082" y2="92" pathLength="1" style="--d:0.7s"/>
-<path class="l faint" d="M489.2 92 L504.2 70 L519.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M519.2 92 L534.2 70 L549.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M549.2 92 L564.2 70 L579.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M579.2 92 L594.2 70 L609.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M609.2 92 L624.2 70 L639.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M639.2 92 L654.2 70 L669.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M669.2 92 L684.2 70 L699.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M699.2 92 L714.2 70 L729.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M729.2 92 L744.2 70 L759.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M759.2 92 L774.2 70 L789.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M789.2 92 L804.2 70 L819.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M819.2 92 L834.2 70 L849.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M849.2 92 L864.2 70 L879.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M879.2 92 L894.2 70 L909.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M909.2 92 L924.2 70 L939.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M939.2 92 L954.2 70 L969.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M969.2 92 L984.2 70 L999.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l faint" d="M999.2 92 L1014.2 70 L1029.2 92" pathLength="1" style="--d:0.8s"/>
-<path class="l" d="M549.2 70 L1060 24 L1510 70" pathLength="1" style="--d:0.9s"/>
-<line class="l" x1="1060" y1="70" x2="1060" y2="24" pathLength="1" style="--d:0.9s"/>
-<rect class="l" x="1460" y="74" width="58" height="34" pathLength="1" style="--d:1s"/>
-<rect class="l" x="1086.0" y="98" width="40" height="30" rx="3" pathLength="1" style="--d:1s"/>
-<circle class="beacon" cx="1060" cy="18" r="4"/>
-<rect class="l solid" data-part="trolley" x="623.2" y="88" width="32" height="10" pathLength="1" style="--d:1.6s"/>
-<g class="paying-out" style="transform-origin:639.2px 98px;--cs:7.528">
-<line class="l" x1="636.2" y1="98" x2="636.2" y2="112.4" pathLength="1" style="--d:1.7s"/>
-<line class="l" x1="642.2" y1="98" x2="642.2" y2="112.4" pathLength="1" style="--d:1.7s"/>
-</g>
-<g class="fig guide" style="transform-origin:473.6px 342px">
-<g class="body">
-<circle class="l fig" cx="473.6" cy="298.5" r="6.5" pathLength="1" style="--d:2.0s"/>
-<line class="l fig" x1="473.6" y1="305" x2="473.6" y2="319.5" pathLength="1" style="--d:2.0s"/>
-<g class="leg-a" style="transform-origin:473.6px 319.5px">
-<line class="l fig" x1="473.6" y1="319.5" x2="467.6" y2="342" pathLength="1" style="--d:2.0s"/>
-</g>
-<g class="leg-b" style="transform-origin:473.6px 319.5px">
-<line class="l fig" x1="473.6" y1="319.5" x2="479.6" y2="342" pathLength="1" style="--d:2.0s"/>
-</g>
-<g class="arm-up" style="transform-origin:473.6px 309px">
-<line class="l fig" x1="473.6" y1="309" x2="485.6" y2="292" pathLength="1" style="--d:2.0s"/>
-</g>
-<line class="l fig" x1="473.6" y1="309" x2="465.6" y2="323" pathLength="1" style="--d:2.0s"/>
-</g></g>
-<g class="fig weld" style="transform-origin:351.2px 510px">
-<g class="body">
-<circle class="l fig" cx="351.2" cy="470" r="6" pathLength="1" style="--d:2.0s"/>
-<line class="l fig" x1="351.2" y1="476" x2="351.2" y2="489.3" pathLength="1" style="--d:2.0s"/>
-<g class="leg-a" style="transform-origin:351.2px 489.3px">
-<line class="l fig" x1="351.2" y1="489.3" x2="345.7" y2="510" pathLength="1" style="--d:2.0s"/>
-</g>
-<g class="leg-b" style="transform-origin:351.2px 489.3px">
-<line class="l fig" x1="351.2" y1="489.3" x2="356.7" y2="510" pathLength="1" style="--d:2.0s"/>
-</g>
-<g class="arm-work" style="transform-origin:351.2px 480px">
-<line class="l fig" x1="351.2" y1="480" x2="366.8" y2="483.6" pathLength="1" style="--d:2.0s"/>
-<g class="sparks" style="transform-origin:366.8px 483.6px">
-<line class="spark" x1="366.8" y1="483.6" x2="372.4" y2="479.6" style="--sx:14px;--sy:-10px;animation-delay:3.20s"/>
-<line class="spark" x1="366.8" y1="483.6" x2="374" y2="484.4" style="--sx:18px;--sy:2px;animation-delay:3.33s"/>
-<line class="spark" x1="366.8" y1="483.6" x2="370.8" y2="488.4" style="--sx:10px;--sy:12px;animation-delay:3.46s"/>
-<line class="spark" x1="366.8" y1="483.6" x2="368.4" y2="477.6" style="--sx:4px;--sy:-15px;animation-delay:3.59s"/>
-<line class="spark" x1="366.8" y1="483.6" x2="373.2" y2="487.2" style="--sx:16px;--sy:9px;animation-delay:3.72s"/>
-<line class="spark" x1="366.8" y1="483.6" x2="370" y2="482" style="--sx:8px;--sy:-4px;animation-delay:3.85s"/>
-</g></g>
-<line class="l fig" x1="351.2" y1="480" x2="343.8" y2="493.8" pathLength="1" style="--d:2.0s"/>
-</g></g>
-<g class="fig guide" style="transform-origin:754.4px 639.6px">
-<g class="body">
-<circle class="l fig" cx="754.4" cy="599.6" r="6" pathLength="1" style="--d:2.1s"/>
-<line class="l fig" x1="754.4" y1="605.6" x2="754.4" y2="618.9" pathLength="1" style="--d:2.1s"/>
-<g class="leg-a" style="transform-origin:754.4px 618.9px">
-<line class="l fig" x1="754.4" y1="618.9" x2="748.9" y2="639.6" pathLength="1" style="--d:2.1s"/>
-</g>
-<g class="leg-b" style="transform-origin:754.4px 618.9px">
-<line class="l fig" x1="754.4" y1="618.9" x2="759.9" y2="639.6" pathLength="1" style="--d:2.1s"/>
-</g>
-<g class="arm-up" style="transform-origin:754.4px 609.6px">
-<line class="l fig" x1="754.4" y1="609.6" x2="765.4" y2="593.6" pathLength="1" style="--d:2.1s"/>
-</g>
-<line class="l fig" x1="754.4" y1="609.6" x2="747" y2="622.4" pathLength="1" style="--d:2.1s"/>
-</g></g>
-<g class="fig walk" style="transform-origin:120px 810px">
-<g class="body">
-<circle class="l fig" cx="120" cy="768.2" r="6.2" pathLength="1" style="--d:2.1s"/>
-<line class="l fig" x1="120" y1="774.5" x2="120" y2="788.4" pathLength="1" style="--d:2.1s"/>
-<g class="leg-a" style="transform-origin:120px 788.4px">
-<line class="l fig" x1="120" y1="788.4" x2="114.2" y2="810" pathLength="1" style="--d:2.1s"/>
-</g>
-<g class="leg-b" style="transform-origin:120px 788.4px">
-<line class="l fig" x1="120" y1="788.4" x2="125.8" y2="810" pathLength="1" style="--d:2.1s"/>
-</g>
-<g class="arm-a" style="transform-origin:120px 778.5px">
-<line class="l fig" x1="120" y1="778.5" x2="112.3" y2="792.9" pathLength="1" style="--d:2.1s"/>
-</g>
-<g class="arm-b" style="transform-origin:120px 778.5px">
-<line class="l fig" x1="120" y1="778.5" x2="127.7" y2="792.9" pathLength="1" style="--d:2.1s"/>
-</g>
-</g></g>
-<g class="fig idle" style="transform-origin:72px 810px">
-<g class="body">
-<circle class="l fig" cx="72" cy="770" r="6" pathLength="1" style="--d:2.15s"/>
-<line class="l fig" x1="72" y1="776" x2="72" y2="789.3" pathLength="1" style="--d:2.15s"/>
-<g class="leg-a" style="transform-origin:72px 789.3px">
-<line class="l fig" x1="72" y1="789.3" x2="66.5" y2="810" pathLength="1" style="--d:2.15s"/>
-</g>
-<g class="leg-b" style="transform-origin:72px 789.3px">
-<line class="l fig" x1="72" y1="789.3" x2="77.5" y2="810" pathLength="1" style="--d:2.15s"/>
-</g>
-<g class="arm-a" style="transform-origin:72px 780px">
-<line class="l fig" x1="72" y1="780" x2="64.6" y2="793.8" pathLength="1" style="--d:2.15s"/>
-</g>
-<g class="arm-b" style="transform-origin:72px 780px">
-<line class="l fig" x1="72" y1="780" x2="79.4" y2="793.8" pathLength="1" style="--d:2.15s"/>
-</g>
-</g></g>
-<g class="notes">
-<circle class="dot fade" cx="420.8" cy="625.2" r="3" style="--d:2.3s"/>
-<path class="l leader" d="M420.8 625.2 L250 565.2 L230 565.2" pathLength="1" style="--d:2.3s"/>
-<text class="note fade strong" x="222" y="573.2" text-anchor="end" style="--d:2.5s">Panel A, stone</text>
-<text class="note fade" x="222" y="602.2" text-anchor="end" style="--d:2.5s">Laid and set</text>
-<circle class="dot fade" cx="699.2" cy="321.2" r="3" style="--d:2.5s"/>
-<path class="l leader" d="M699.2 321.2 L809.2 281.2 L829.2 281.2" pathLength="1" style="--d:2.5s"/>
-<text class="note fade strong" x="837.2" y="289.2" text-anchor="start" style="--d:2.7s">Panel B, glass</text>
-<text class="note fade" x="837.2" y="318.2" text-anchor="start" style="--d:2.7s">Being lowered</text>
-<text class="note fade" x="837.2" y="347.2" text-anchor="start" style="--d:2.7s">into its seat</text>
-<circle class="dot fade" cx="699.2" cy="529.2" r="3" style="--d:2.6s"/>
-<path class="l leader" d="M699.2 529.2 L849.2 505.2 L869.2 505.2" pathLength="1" style="--d:2.6s"/>
-<text class="note fade strong" x="877.2" y="513.2" text-anchor="start" style="--d:2.8000000000000003s">Its seat</text>
-</g>
-<g class="fade tblock" style="--d:2.4s"><rect class="block" x="1130" y="664" width="430" height="196"/>
-<line class="l" x1="1130" y1="738" x2="1560" y2="738"/>
-<line class="l" x1="1130" y1="800" x2="1560" y2="800"/>
-<line class="l" x1="1330" y1="800" x2="1330" y2="860"/>
-<text class="tb-name" x="1154" y="716" text-anchor="start">Primnox</text>
-<text class="tb-row" x="1154" y="779" text-anchor="start">Fitting the second panel</text>
-<text class="tb-small" x="1154" y="840" text-anchor="start">Sheet 3 of 5</text>
-<text class="tb-small" x="1354" y="840" text-anchor="start">December 2026</text>
-</g>
-<g class="crosshair" aria-hidden="true"><line class="ch-x" x1="0" x2="1600" y1="0" y2="0"/><line class="ch-y" y1="0" y2="900" x1="0" x2="0"/><circle class="ch-dot" r="3"/><text class="ch-read" x="0" y="0"></text></g>
-<g class="part-tag" aria-hidden="true"><line class="pt-lead" x1="0" y1="0" x2="0" y2="0"/><circle class="pt-dot" r="3.5"/><text class="pt-text" x="0" y="0"></text></g>
-</svg>
-<!-- drawing:end -->
-    <figcaption class="sheet-cap">Sheet 3 of 5, fitting the second panel. The stone panel is laid and set; the glass one is being lowered into its seat.</figcaption>
-  </figure>
+<main id="main">
 
-  <section class="intro pnx-aurora">
-    <div class="intro-head">
-      <div class="pnx-pdrop-wrap" aria-hidden="true">
-        <span class="pnx-pdrop-glow"></span>
-        <div class="pnx-pdrop" style="filter:url(#pnx-pdrop-goo)"><i class="sat a"></i><i class="core"></i><i class="sat b"></i></div>
+  <!-- The first screen is the app's own: tiles, and one box to ask in. -->
+  <section class="desk" aria-labelledby="title">
+    <div class="tile hello" data-c="peri">
+      <h1 id="title">Everything you’re working on, on one desk.</h1>
+      <p>Primnox is a personal AI that lives on your own computer. Ask for something, and it makes it.</p>
+      <div class="hello-foot">
+      <p class="stage-note">Still in testing.</p>
+      <svg class="art" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true">
+        <g stroke-width="1.6" opacity=".24"><circle cx="100" cy="100" r="36"/><circle cx="100" cy="100" r="90"/></g>
+        <circle class="draws" cx="100" cy="100" r="64" pathLength="1" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="100" cy="100" r="19" fill="currentColor" stroke="none"/>
+        <circle class="moon" cx="10" cy="100" r="8" fill="currentColor" stroke="none"/>
+      </svg>
       </div>
-      <h1>Still being <span class="nw">built<span class="drop-stop" aria-hidden="true"></span></span><span class="sr">.</span></h1>
     </div>
-    <div class="intro-body">
-      <p>Primnox is a personal AI that lives on your own computer. It remembers what you tell it, reads your files, teaches by drawing, and runs code in a locked sandbox, with your data staying on your machine.</p>
-      <p class="intro-cta"><a class="button pnx-drop-btn pnx-jelly" href="https://github.com/Primnox/public/releases/latest" rel="noopener">Get the alpha build</a><span>Windows only, and early. Expect rough edges.</span></p>
+
+    <div class="stage" role="group" aria-label="The app doing it">
+      <div class="shot on" data-c="amber" data-shot="slides" data-near="3.7"><div class="film"><video muted playsinline preload="auto" poster="/assets/film/slides.webp" src="/assets/film/slides.mp4" aria-label="Primnox makes three slides about why bees dance, then presents them."></video></div></div>
+      <div class="shot" data-c="bone" data-shot="app"><div class="film"><video muted playsinline preload="none" poster="/assets/film/app.webp" src="/assets/film/app.mp4" aria-label="Primnox builds a habit tracker beside the chat. Days are tapped and the count goes up."></video></div></div>
+      <div class="shot" data-c="teal" data-shot="lesson"><div class="film"><video muted playsinline preload="none" poster="/assets/film/lesson.webp" src="/assets/film/lesson.mp4" aria-label="Primnox draws a search tree step by step, and asks which move would fix it."></video></div></div>
+      <div class="shot" data-c="clay" data-shot="code"><div class="film"><video muted playsinline preload="none" poster="/assets/film/code.webp" src="/assets/film/code.mp4" aria-label="Primnox edits a line of code, asks to run the tests, and they pass."></video></div></div>
+    </div>
+
+    <div class="ask">
+      <p class="ask-words" aria-hidden="true"><span class="typed">Make slides about why bees dance</span><i class="caret"></i></p>
+      <div class="ask-foot">
+        <div class="picks" role="group" aria-label="Pick something to ask for">
+          <button type="button" data-c="amber" data-show="slides" data-say="Make slides about why bees dance" aria-pressed="true">Slides</button>
+          <button type="button" data-c="bone" data-show="app" data-say="Build me a habit tracker" aria-pressed="false">An app</button>
+          <button type="button" data-c="teal" data-show="lesson" data-say="Teach me how a search tree stays balanced" aria-pressed="false">A lesson</button>
+          <button type="button" data-c="clay" data-show="code" data-say="Fix the search so capitals don’t matter" aria-pressed="false">A bug fix</button>
+        </div>
+        <button class="hold" type="button" aria-pressed="false">Pause</button>
+      </div>
+      <div class="drop" aria-hidden="true"><i class="sat a"></i><i class="core"></i><i class="sat b"></i></div>
     </div>
   </section>
-  </div>
 
-  <section class="progress" aria-labelledby="progress-h">
-    <h2 id="progress-h">How far along it is</h2>
-    <ol class="stages">
-      <li data-n="1" class="done"><span class="now-ld" aria-hidden="true"><span class="pnx-ld" style="width:24px;height:24px"><span class="pnx-ld pnx-ld-scaled pnx-ld-think" style="--ld-scale:.92;position:absolute;left:0;top:0"><i class="drop"></i><b></b><b></b></span></span></span>Foundations</li>
-      <li data-n="2" class="done"><span class="now-ld" aria-hidden="true"><span class="pnx-ld" style="width:24px;height:24px"><span class="pnx-ld pnx-ld-scaled pnx-ld-think" style="--ld-scale:.92;position:absolute;left:0;top:0"><i class="drop"></i><b></b><b></b></span></span></span>First panel</li>
-      <li data-n="3" class="now" aria-current="step"><span class="now-ld" aria-hidden="true"><span class="pnx-ld" style="width:24px;height:24px"><span class="pnx-ld pnx-ld-scaled pnx-ld-think" style="--ld-scale:.92;position:absolute;left:0;top:0"><i class="drop"></i><b></b><b></b></span></span></span>Second panel</li>
-      <li data-n="4"><span class="now-ld" aria-hidden="true"><span class="pnx-ld" style="width:24px;height:24px"><span class="pnx-ld pnx-ld-scaled pnx-ld-think" style="--ld-scale:.92;position:absolute;left:0;top:0"><i class="drop"></i><b></b><b></b></span></span></span>Colour</li>
-      <li data-n="5"><span class="now-ld" aria-hidden="true"><span class="pnx-ld" style="width:24px;height:24px"><span class="pnx-ld pnx-ld-scaled pnx-ld-think" style="--ld-scale:.92;position:absolute;left:0;top:0"><i class="drop"></i><b></b><b></b></span></span></span>Final checks</li>
-    </ol>
+  <section class="part" id="files" aria-labelledby="files-h">
+    <h2 id="files-h">Ask for a file.<br>Get the file.</h2>
+    <ul class="made">
+      <li class="tile rise" data-c="bone">
+        <h3>“Put the trip costs in a sheet”</h3>
+        <p>Change a number and the total follows. It saves as Excel too.</p>
+        <img src="/assets/img/sheet.webp" width="616" height="900" loading="lazy" alt="A spreadsheet named Coorg budget, with costs in rupees, a total and a chart.">
+      </li>
+      <li class="tile rise" data-c="amber">
+        <h3>“Write the invitation”</h3>
+        <p>Click any line to change it, or ask for a different tone.</p>
+        <img src="/assets/img/invitation.webp" width="616" height="900" loading="lazy" alt="A document headed Come and eat bread, inviting people to a bakery opening.">
+      </li>
+      <li class="tile rise" data-c="clay">
+        <h3>“Plan the opening on a whiteboard”</h3>
+        <p>Drag the notes around. Primnox can see where you put them.</p>
+        <img src="/assets/img/board.webp" width="616" height="900" loading="lazy" alt="A whiteboard with sticky notes under Now, Next and Later.">
+      </li>
+    </ul>
   </section>
 
-  <section class="spec" aria-labelledby="spec-h">
-    <h2 id="spec-h">What's going into it</h2>
-    <table>
-      <thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">State</th></tr></thead>
-      <tbody>
-        <tr data-light="course:2"><th scope="row">Memory</th><td>Tell it something once and it still knows weeks later. It notices when a fact changes, and keeps the old one in history.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
-        <tr data-light="course:5"><th scope="row">Your documents</th><td>Drop in notes, slides and PDFs. It answers from them and shows how they connect.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
-        <tr data-light="course:8"><th scope="row">Notes and calendar</th><td>It writes notes and plans events with you, and every note keeps its full history.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
-        <tr data-light="course:11"><th scope="row">Study</th><td>Ask it to teach something and it draws the lesson as it explains: trees, sorting, searches.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
-        <tr data-light="course:14"><th scope="row">Running code</th><td>It writes code and runs it inside a sandbox the operating system locks down.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
-        <tr data-light="course:17"><th scope="row">Working offline</th><td>Runs on a model on your own machine. It needs one sign-in online the first time.</td><td><span class="state built"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10.2 2.8" pathLength="1"/></svg>Built</span></td></tr>
-        <tr data-light="glass"><th scope="row">Privacy</th><td>Scrubs personal details on your laptop before anything goes to a cloud model. It still misses some names typed in Roman-script Hindi and Telugu.</td><td><span class="state tuning"><span class="pnx-ld" aria-hidden="true" style="width:20px;height:20px"><span class="pnx-ld pnx-ld-scaled pnx-ld-gather" style="--ld-scale:.6;position:absolute;left:0;top:0;filter:url(#pnx-goo)"><i class="dot core"></i><i class="dot orb"></i><i class="dot orb"></i><i class="dot orb"></i><i class="dot orb"></i></span></span>Being tuned</span></td></tr>
-        <tr data-light="glass"><th scope="row">Your languages</th><td>Built for how people here type: Telugu, Hindi and Tamil mixed with English.</td><td><span class="state tuning"><span class="pnx-ld" aria-hidden="true" style="width:20px;height:20px"><span class="pnx-ld pnx-ld-scaled pnx-ld-gather" style="--ld-scale:.6;position:absolute;left:0;top:0;filter:url(#pnx-goo)"><i class="dot core"></i><i class="dot orb"></i><i class="dot orb"></i><i class="dot orb"></i><i class="dot orb"></i></span></span>Being tuned</span></td></tr>
-        <tr data-light="trolley"><th scope="row">Using your desktop</th><td>Opens and drives apps for you. The screen edge glows while it does, and holding Esc stops it.</td><td><span class="state trial"><span class="pnx-ld" aria-hidden="true" style="width:22px;height:22px"><span class="pnx-ld pnx-ld-scaled pnx-ld-tool" style="--ld-scale:.5;position:absolute;left:0;top:0"><span class="ic"><i class="dot" style="position:static;width:6px;height:6px"></i></span><span class="orbit" style="filter:url(#pnx-goo)"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></span></span></span>Experimental</span></td></tr>
-      </tbody>
-    </table>
+  <section class="part" id="privacy" aria-labelledby="privacy-h">
+    <h2 id="privacy-h">Your chats and files stay on your computer.</h2>
+    <div class="mirror rise" data-view="typed">
+      <div class="mirror-top">
+        <p>If you use a model in the cloud, Primnox looks for personal details first and swaps them for placeholders. The answer comes back with the real ones in it.</p>
+        <div class="switch" role="group" aria-label="Show the message as">
+          <button type="button" data-view="typed" aria-pressed="true">What you type</button>
+          <button type="button" data-view="sent" aria-pressed="false">What leaves</button>
+        </div>
+      </div>
+      <p class="message" aria-live="polite">Write to <span class="pii" data-real="Meera" data-tag="NAME 1">Meera</span> at <span class="pii" data-real="meera@example.com" data-tag="EMAIL 1">meera@example.com</span> about the flat on <span class="pii" data-real="Church Street" data-tag="STREET 1">Church Street</span>.</p>
+      <p class="honest">It isn’t perfect. In our own test of hard cases, about one detail in five still got through. For anything that must never leave, use a model on your own computer. Then nothing is sent at all.</p>
+    </div>
+  </section>
+
+  <section class="pair" aria-label="Memory and permission">
+    <div class="tile memory rise" data-c="peri">
+      <h2>Tell it once.</h2>
+      <p>It remembers weeks later, and notices when something changes. The old fact stays in its history.</p>
+      <dl>
+        <div class="was"><dt>June</dt><dd>The flour comes from Devaiah Mills</dd></div>
+        <div><dt>Now</dt><dd>The flour comes from Anand Stores</dd></div>
+      </dl>
+      <p class="small">Card numbers, passwords and ID numbers are never saved.</p>
+    </div>
+    <div class="tile consent rise" data-c="teal">
+      <h2>It asks first.</h2>
+      <p>Commands, apps and changes to your files wait for your yes, until you tell it otherwise.</p>
+      <div class="consent-shot"><img src="/assets/img/ask.webp" width="934" height="154" loading="lazy" alt="Primnox asking: Run the tests? With buttons for Run, Always allow, and Deny."></div>
+    </div>
+  </section>
+
+  <section class="part models" id="models" aria-labelledby="models-h">
+    <h2 id="models-h">Bring any model.</h2>
+    <div class="cols">
+      <div>
+        <h3>On your own computer</h3>
+        <p>Nothing you type leaves, and it keeps working with no internet.</p>
+        <ul><li>Ollama</li><li>LM Studio</li><li>llama.cpp</li></ul>
+      </div>
+      <div>
+        <h3>In the cloud, with your key</h3>
+        <p>Set a daily limit in dollars, and Primnox stops when it’s reached.</p>
+        <ul><li>OpenRouter</li><li>OpenAI</li><li>Anthropic</li><li>Anything that speaks their APIs</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="tile last rise" data-c="amber" aria-labelledby="last-h">
+    <h2 id="last-h">Put it on your desk.</h2>
+    <a class="button ink" href="https://github.com/Primnox/public/releases/latest" rel="noopener">Try the test build</a>
+    <dl class="facts">
+      <div><dt>Still in testing</dt><dd>Things will break, and things will change. Keep copies of what matters.</dd></div>
+      <div><dt>Runs on</dt><dd>Windows 10 or 11. The download is about 650&nbsp;MB.</dd></div>
+      <div><dt>You’ll need</dt><dd>A model, and the internet once, to sign in. After that it opens offline.</dd></div>
+    </dl>
   </section>
 </main>
-<script>
-  // Sections play the app's arrivals (rows rising, steps popping) the first time they come into view.
-  (function () {
-    var els = document.querySelectorAll('.progress, .spec');
-    if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -12% 0px' });
-    els.forEach(function (e) { io.observe(e); });
-  })();
-  // The drafting cursor: over the drawing, a mouse becomes a crosshair with a live reading.
-  (function () {
-    var fig = document.querySelector('.drawing'), svg = fig.querySelector('.sheet'), ch = svg.querySelector('.crosshair');
-    if (!ch || !matchMedia('(pointer: fine)').matches) return;
-    var lx = ch.querySelector('.ch-x'), ly = ch.querySelector('.ch-y'), dot = ch.querySelector('.ch-dot'), read = ch.querySelector('.ch-read');
-    var vb = svg.viewBox.baseVal, GROUND = 810, M_PER_UNIT = 24 / 492; // panel A is drawn 24 m tall
-    svg.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
-      var p = pt.matrixTransform(svg.getScreenCTM().inverse());
-      lx.setAttribute('y1', p.y); lx.setAttribute('y2', p.y); ly.setAttribute('x1', p.x); ly.setAttribute('x2', p.x);
-      dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y);
-      var across = ((p.x - 40) * M_PER_UNIT).toFixed(1), up = ((GROUND - p.y) * M_PER_UNIT).toFixed(1);
-      read.textContent = across + ' m across, ' + up + ' m up';
-      var flip = p.x > vb.width - 260;
-      read.setAttribute('x', p.x + (flip ? -14 : 14)); read.setAttribute('y', p.y - 12);
-      read.setAttribute('text-anchor', flip ? 'end' : 'start');
-      fig.classList.add('measuring');
-    });
-    svg.addEventListener('pointerleave', function () { fig.classList.remove('measuring'); });
-  })();
-  // Every part is a piece of the build: pointing at a row lights its piece in the drawing.
-  (function () {
-    var svg = document.querySelector('.sheet');
-    function targets(row) {
-      var l = row.getAttribute('data-light') || '';
-      if (l.indexOf('course:') === 0) return svg.querySelectorAll('[data-course="' + l.slice(7) + '"]');
-      return svg.querySelectorAll('[data-part="' + l + '"]');
-    }
-    document.querySelectorAll('tr[data-light]').forEach(function (row) {
-      var tag = svg.querySelector('.part-tag'), name = row.querySelector('th').textContent;
-      function on() {
-        var ts = targets(row); if (!ts.length) return;
-        ts.forEach(function (t) { t.classList.add('lit'); });
-        // name the piece on the drawing, with a leader out to the right of it
-        var b = ts[0].getBBox(), ctm = ts[0].getCTM(), sctm = svg.getCTM();
-        var m = sctm.inverse().multiply(ctm), pt = svg.createSVGPoint();
-        pt.x = b.x + b.width; pt.y = b.y + b.height / 2; pt = pt.matrixTransform(m);
-        var lead = tag.querySelector('.pt-lead'), dot = tag.querySelector('.pt-dot'), txt = tag.querySelector('.pt-text');
-        lead.setAttribute('x1', pt.x); lead.setAttribute('y1', pt.y); lead.setAttribute('x2', pt.x + 70); lead.setAttribute('y2', pt.y);
-        dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
-        txt.setAttribute('x', pt.x + 78); txt.setAttribute('y', pt.y + 6); txt.textContent = name;
-        tag.classList.add('on');
-      }
-      function off() { targets(row).forEach(function (t) { t.classList.remove('lit'); }); tag.classList.remove('on'); }
-      row.addEventListener('mouseenter', on); row.addEventListener('mouseleave', off);
-      row.addEventListener('focus', on); row.addEventListener('blur', off);
-    });
-  })();
-  // A phone shows a crop of the sheet: the two panels, the hook and the crew, big
-  // enough to see. The caption under it says what the notes would have said.
-  (function () {
-    var svg = document.querySelector('.sheet'), full = svg.getAttribute('viewBox'), crop = svg.getAttribute('data-crop');
-    var mq = matchMedia('(max-width: 700px)');
-    function fit() { svg.setAttribute('viewBox', mq.matches && crop ? crop : full); }
-    fit(); mq.addEventListener('change', fit);
-  })();
-</script>
 
-<!-- shell:start -->
-<footer class="foot">
-  <span>© 2026 Primnox</span>
-  <a href="https://github.com/Primnox/public" rel="noopener">GitHub</a>
+<footer>
+  <span>Primnox</span>
+  <a href="https://github.com/Primnox/public/releases" rel="noopener">All releases</a>
 </footer>
-<!-- shell:end -->
+
+<svg class="goo" aria-hidden="true" focusable="false"><filter id="goo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="m"/><feComposite in="SourceGraphic" in2="m" operator="atop"/></filter></svg>
 </body>
 </html>

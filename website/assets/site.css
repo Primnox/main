@@ -1,346 +1,245 @@
-/* primnox.tech while it is being built.
- *
- * The page is a construction sheet: an indigo drafting ground (step 20 of the
- * brand ramp, lifted), drawn in the mark's own light and main tones. Inter
- * carries the words; Archivo Narrow is only the drawing's lettering. One
- * moment of motion: the sheet draws itself on load, then the glass panel
- * sways on the crane. Nothing moves under reduced motion. */
-
-@font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url(/assets/fonts/inter-400.woff2) format("woff2"); }
-@font-face { font-family: Inter; font-weight: 500; font-display: swap; src: url(/assets/fonts/inter-500.woff2) format("woff2"); }
-@font-face { font-family: Letter; font-weight: 400; font-display: swap; src: url(/assets/fonts/archivo-narrow-400.woff2) format("woff2"); }
-@font-face { font-family: Letter; font-weight: 500; font-display: swap; src: url(/assets/fonts/archivo-narrow-500.woff2) format("woff2"); }
+/* The site is the app's desk (DESIGN.md, "The desk"): solid tiles in five colours with ink on them,
+ * one family of bold, tight letters, no gradient, border or shadow. The drop is the only round, lit thing. */
+@font-face { font-family: 'DM Sans'; src: url('/assets/fonts/dm-sans.woff2') format('woff2'); font-weight: 100 1000; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/assets/fonts/inter-400.woff2') format('woff2'); font-weight: 400; font-display: block; }
 
 :root {
-  --ground: #14152A;   /* drafting board */
-  --sheet: #191A33;    /* the drawing's paper, one step up */
-  --text: #EEEDF6;
-  --soft: #A3A5C7;     /* 7.5:1 on the ground */
-  --line: #C2C4EF;     /* lavender light: the pencil */
-  --main: #8E95E1;     /* lavender main: glass, the current stage */
-  --amber: #E8B44A;    /* the crane's warning light, and work still going on */
-  --rule: rgba(194, 196, 239, 0.14);
-  --ease: cubic-bezier(.2, .8, .2, 1);
-  --pnx-deep: #676CA3; --pnx-main: #8E95E1; --pnx-light: #C2C4EF;
-  --pnx-drop-from: #676CA3; --pnx-drop-to: #4F527B;
-  color-scheme: dark;
+  color-scheme: dark light;
+  --page: #000;
+  --up: #181818;
+  --upper: #2a2a2a;
+  --text: #f4f4f7;
+  --soft: #a9a9b4;
+  --ink: #0c0c14;
+  --gap: 12px;
+  --edge: clamp(12px, 1.4vw, 20px);
+  --spring: cubic-bezier(0.34, 1.36, 0.5, 1);
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
 }
+@media (prefers-color-scheme: light) {
+  :root { --page: #fff; --up: #ececf1; --upper: #dadae2; --text: #0c0c14; --soft: #55555f; }
+}
+[data-c='teal'] { --c: #3fb8ae; }
+[data-c='peri'] { --c: #8e95e1; }
+[data-c='bone'] { --c: #e4e2dc; }
+[data-c='amber'] { --c: #e0a85c; }
+[data-c='clay'] { --c: #d9826c; }
 
 * { box-sizing: border-box; }
-html { background: var(--ground); overflow-x: clip; }
-body { margin: 0; overflow-x: clip; color: var(--text); font: 400 17px/1.6 Inter, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--text); font: 500 18px/1.5 'DM Sans', 'Segoe UI', system-ui, sans-serif; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
+img, video { display: block; max-width: 100%; }
 a { color: inherit; }
-:focus-visible { outline: 2px solid var(--line); outline-offset: 3px; border-radius: 4px; }
+button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.tile :focus-visible { outline-color: var(--ink); }
+.skip { position: fixed; left: 12px; top: -60px; z-index: 20; padding: 12px 18px; border-radius: 99px; background: var(--text); color: var(--page); }
+.skip:focus { top: 12px; }
+.goo { position: absolute; width: 0; height: 0; }
 
-.bar, main, .foot { width: min(1560px, 100% - 2 * clamp(20px, 4vw, 56px)); margin-inline: auto; }
+h1, h2 { font-weight: 700; letter-spacing: -0.052em; line-height: 0.98; text-wrap: balance; }
+h2 { font-size: clamp(42px, 7.4vw, 124px); }
 
-/* ── bar ── */
-.bar { display: flex; align-items: center; justify-content: space-between; height: var(--bar-h); }
-:root { --bar-h: 76px; }
-.brand { display: inline-flex; align-items: center; gap: 11px; min-height: 44px; text-decoration: none; font-weight: 500; font-size: 21px; letter-spacing: -.015em; }
-.brand .mark { width: 28px; height: 33px; color: var(--text); }
-.bar-link {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px;
-  font-size: 15px; font-weight: 500; color: var(--text); text-decoration: none;
-  box-shadow: inset 0 0 0 1px rgba(194, 196, 239, .32); transition: background-color .2s, box-shadow .2s;
-}
-.bar-link:hover { background: rgba(194, 196, 239, .08); box-shadow: inset 0 0 0 1px rgba(194, 196, 239, .55); }
+.button { display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 99px; background: var(--text); color: var(--page); font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform 420ms var(--spring); }
+.button:hover { transform: scale(1.04); }
+.button:active { transform: scale(0.96); transition-duration: 90ms; }
+.button.ink { background: var(--ink); color: #fff; min-height: 60px; padding: 0 30px; font-size: 20px; }
 
-/* ── the sheet ── */
-.drawing {
-  margin: 0; border-radius: 6px; overflow: hidden; background: var(--sheet);
-  box-shadow: 0 0 0 1px var(--rule), 0 50px 90px -60px #000;
-}
-/* The whole sheet, title block included, fits the window on a laptop at 100%
-   zoom, with the headline showing under it. When the window is short the
-   sheet gets shorter, not cropped: the paper runs on either side. */
-.sheet {
-  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; overflow: visible;
-  max-height: max(330px, calc(100svh - var(--bar-h) - var(--peek, 0px)));
-}
-@media (min-width: 701px) { :root { --peek: 190px; } }
+/* ── The opening (opening.js). Sizes are Project P's own, so its last frame is this first one ── */
+.opening-sheet { display: none; }
+.opening { overflow: hidden; background: #0b0b0d; }
+.opening .opening-sheet { display: grid; place-items: center; position: fixed; inset: 0; z-index: 50; padding: 24px; color: #f1efea; overflow: hidden; }
+.o-back { position: absolute; inset: 0; background: #0b0b0d; }
+.o-lock { position: relative; display: grid; justify-items: center; gap: clamp(16px, 2.6vh, 28px); visibility: hidden; }
+.ready .o-lock, [data-from] .o-lock { visibility: visible; }
+/* Project P comes in five colours, and says which one it was in. */
+[data-from='dusk'] { --accent: #f0b49a; }
+[data-from='mercury'] { --accent: #a9acb4; }
+[data-from='deep-sea'] { --accent: #3fb8ae; }
+[data-from='candlelight'] { --accent: #e0a85c; }
+.o-mark { display: block; width: clamp(64px, 9vw, 104px); height: auto; overflow: visible; transform-origin: 0 0; }
+.o-stem { fill: #f1efea; transform-box: fill-box; transform-origin: 50% 100%; }
+.o-panel { fill: var(--accent, #8e95e1); transform-box: fill-box; transform-origin: 50% 0; }
+.o-old { font: 400 clamp(30px, 6.2vw, 64px) / 1.05 'Inter', 'Segoe UI', sans-serif; letter-spacing: 0.38em; margin-right: -0.38em; text-transform: uppercase; white-space: nowrap; }
+.o-old i, .o-old b, .o-new i, .o-new b { display: inline-block; font-style: normal; font-weight: inherit; }
+.o-new { position: absolute; left: 50%; bottom: 0; translate: -50% 22%; font: 700 clamp(54px, 9vw, 112px) / 1 'DM Sans', 'Segoe UI', sans-serif; letter-spacing: -0.045em; white-space: nowrap; transform-origin: 0 0; }
+.o-new > * { opacity: 0; }
+.o-grow { position: absolute; }
+/* The page waits behind, its place already taken, so the panel knows where to open to. */
+.opening .desk > * { animation: none; }
+.opening:not(.landing) .desk > :not(.hello), .opening:not(.landing) .bar > :not(.brand) { opacity: 0; }
+.opening .brand, .opening:not(.placed) .hello { opacity: 0; }
+.landing .desk > :nth-child(2) { animation: lands 720ms 120ms var(--spring) both; }
+.landing .desk > :nth-child(3) { animation: lands 720ms 210ms var(--spring) both; }
 
-/* A wide window puts the words beside the sheet, so the whole drawing and the
-   headline and button share the first screen at a size worth looking at. */
-@media (min-width: 1100px) {
-  :root { --peek: 32px; }
-  .hero {
-    display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr); gap: clamp(36px, 3.6vw, 64px);
-    align-items: center; min-height: calc(100svh - var(--bar-h) - 24px); padding-bottom: 24px;
-  }
-  .hero .intro { grid-template-columns: 1fr; gap: 26px; padding: 0; }
-  .hero .intro-head { flex-direction: column; align-items: flex-start; gap: 14px; }
-  .hero h1 { font-size: clamp(54px, min(5vw, 10svh), 92px); }
-  .hero + .progress { padding-top: clamp(56px, 6vw, 88px); }
-}
-@media (min-width: 1100px) and (min-height: 820px) { .hero h1 { font-size: clamp(54px, 5vw, 96px); } }
-.sheet-cap { display: none; }
-.sheet .grid { fill: none; stroke: var(--line); stroke-opacity: .05; stroke-width: 1; }
-.sheet .grid.major { stroke-opacity: .09; }
-.sheet .hatch { stroke: var(--line); stroke-opacity: .22; stroke-width: 1.2; }
-.sheet .l { fill: none; stroke: var(--line); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.sheet .l.strong { stroke-width: 2.2; }
-.sheet .l.faint { stroke-opacity: .42; stroke-width: 1.2; }
-.sheet .l.course { stroke: var(--ground); stroke-opacity: .55; stroke-width: 1.1; }
-.sheet .l.solid { fill: var(--sheet); }
-.sheet .l.fig { stroke: var(--text); stroke-width: 2; }
-.sheet .l.leader { stroke-opacity: .7; stroke-width: 1; }
-.sheet .stone { fill: var(--line); fill-opacity: .82; }
-.sheet .seat { fill: none; stroke: var(--main); stroke-width: 1.6; stroke-dasharray: 7 6; stroke-opacity: .8; }
-.sheet .glass { fill: var(--main); fill-opacity: .16; stroke: var(--main); stroke-width: 2.4; }
-.sheet .glint { stroke: var(--line); stroke-width: 1.6; stroke-opacity: .7; }
-.sheet .poured { fill: var(--main); }
-.sheet .dot { fill: var(--line); }
-.sheet .spark { stroke: #FFD48A; stroke-width: 2; stroke-linecap: round; opacity: 0; }
-.sheet .beacon { fill: var(--amber); }
-.sheet .block { fill: var(--ground); stroke: var(--line); stroke-width: 1.4; }
-.sheet text { fill: var(--text); font-family: Letter, "Arial Narrow", sans-serif; }
-.sheet .note { font-size: 26px; fill: var(--soft); }
-.sheet .note.strong { fill: var(--text); font-weight: 500; }
-.sheet .tb-name { font-family: Inter, sans-serif; font-size: 40px; font-weight: 500; letter-spacing: -.01em; }
-.sheet .tb-row { font-size: 29px; }
-.sheet .tb-small { font-size: 23px; fill: var(--soft); }
+/* ── Top ────────────────────────────────────────────────────────────────── */
+.bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 28px; padding: 12px calc(var(--edge) + 4px); background: var(--page); }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 22px; line-height: 1; font-weight: 700; letter-spacing: -0.045em; text-decoration: none; }
+.brand svg { height: 30px; }
+.bar nav { display: flex; gap: 4px; margin-left: auto; }
+.bar nav a { padding: 10px 14px; border-radius: 99px; text-decoration: none; color: var(--soft); transition: background-color 220ms, color 220ms; }
+.bar nav a:hover { background: var(--up); color: var(--text); }
 
-/* the one orchestrated moment: the sheet draws itself */
-@media (prefers-reduced-motion: no-preference) {
-  .sheet [pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.1s var(--ease) var(--d, 0s) forwards; }
-  .sheet .fade { opacity: 0; animation: appear .8s var(--ease) var(--d, 0s) forwards; }
-  .sheet .drop { opacity: 0; transform: translateY(-40px); animation: lower 1.6s var(--ease) var(--d, 0s) forwards; }
-  .sheet .sway { animation: sway 7s ease-in-out 3.4s infinite; }
-  .sheet .beacon { animation: blink 2.4s steps(1) 2.6s infinite; }
+main { padding: 0 var(--edge); }
 
-  /* the crew, once the sheet has drawn */
-  .sheet .fig .body, .sheet .fig g { transform-box: view-box; }
-  .sheet .guide .arm-up { animation: signal 2.6s ease-in-out 3s infinite alternate; }
-  .sheet .guide .body { animation: bob 2.6s ease-in-out 3s infinite alternate; }
-  .sheet .weld .arm-work { animation: torch .9s ease-in-out 3s infinite alternate; }
-  .sheet .spark { animation: spark .9s ease-out infinite; }
-  .sheet .walk { animation: stroll 16s ease-in-out 3s infinite alternate; }
-  .sheet .walk .leg-a, .sheet .walk .arm-b { animation: swing .55s ease-in-out 3s infinite alternate; }
-  .sheet .walk .leg-b, .sheet .walk .arm-a { animation: swing .55s ease-in-out 3s infinite alternate-reverse; }
-  .sheet .idle .body { animation: shift 5s ease-in-out 3.5s infinite alternate; }
-}
+/* ── Tiles ──────────────────────────────────────────────────────────────── */
+.tile { position: relative; isolation: isolate; overflow: hidden; border-radius: 24px; padding: 26px 28px; background: var(--c); color: var(--ink); }
+/* The drawing takes the height the words leave, so however they wrap it never lies over them. */
+.hello-foot { flex: 1 1 96px; min-height: 96px; display: flex; align-items: flex-end; justify-content: space-between; margin: 0 -10px -10px 0; }
+.art { display: block; height: 100%; width: auto; max-height: 240px; max-width: 60%; overflow: visible; }
+.draws { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s 0.5s var(--out) forwards; }
+.opening .draws { animation: none; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes appear { to { opacity: 1; } }
-@keyframes lower { to { opacity: 1; transform: none; } }
-@keyframes sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(.9deg); } 70% { transform: rotate(-.7deg); } }
-@keyframes signal { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
-@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
-@keyframes torch { from { transform: rotate(-4deg); } to { transform: rotate(3deg); } }
-@keyframes spark { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(var(--sx), var(--sy)); } }
-@keyframes stroll { from { transform: translateX(0); } to { transform: translateX(190px); } }
-@keyframes swing { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
-@keyframes shift { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
-@keyframes blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .25; } }
 
-/* ── intro ── */
-.intro {
-  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px);
-  align-items: center; padding: clamp(30px, 4vw, 52px) 0 clamp(64px, 8vw, 112px);
-}
-.intro-head { display: flex; align-items: center; gap: clamp(12px, 1.6vw, 22px); }
-h1 { margin: 0; font-weight: 500; font-size: clamp(44px, min(7.2vw, 11svh), 116px); line-height: .95; letter-spacing: -.045em; }
-h1 .nw { white-space: nowrap; }
-.intro-body p { margin: 0 0 22px; color: var(--soft); max-width: 46ch; }
-.intro-body p:first-child { color: var(--text); font-size: 18px; }
-.intro-cta { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 18px; }
-.intro-cta span { font-size: 15px; }
-.button {
-  display: inline-block; padding: 12px 22px; border-radius: 999px; text-decoration: none;
-  background: var(--line); color: var(--ground); font-weight: 500; font-size: 16px;
-  transition: background-color .2s;
-}
-.button.pnx-drop-btn {
-  color: #fff; background-color: var(--pnx-drop-to);
-  background-image: radial-gradient(120% 140% at 30% 20%, var(--pnx-drop-from) 0%, var(--pnx-drop-to) 70%);
-}
-.button.pnx-drop-btn:hover { background-color: var(--pnx-drop-to); }
+/* ── The desk ───────────────────────────────────────────────────────────── */
+/* The whole first screen, as in the app: the box takes what height is left. */
+.desk { display: grid; gap: var(--gap); grid-template-columns: 5fr 8fr; grid-template-rows: auto 1fr; min-height: calc(100svh - 70px - var(--edge)); }
+@keyframes lands { from { opacity: 0; transform: translateY(40px) scale(0.96); } }
 
-/* the Primnox drop sits above the headline, as on the app's Home */
-/* the drop keeps its own proportions and is scaled as a whole */
-.intro-head .pnx-pdrop-wrap { --k: .78; flex: none; margin: calc(-52px * (1 - var(--k))) calc(-52px * (1 - var(--k)) - 8px); transform: scale(var(--k)); }
-@media (max-width: 700px) { .intro-head .pnx-pdrop-wrap { --k: .6; } }
-.intro.pnx-aurora { overflow: visible; }
+.hello { display: flex; flex-direction: column; gap: 18px; min-height: 420px; }
+.hello h1 { font-size: clamp(42px, 4.9vw, 92px); }
+.hello p { max-width: 25em; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.35; font-weight: 600; }
+.hello .stage-note { margin-bottom: 10px; white-space: nowrap; padding: 9px 16px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 700; }
+.moon { transform-origin: 100px 100px; animation: round 26s linear infinite; }
+@keyframes round { to { transform: rotate(360deg); } }
 
-h2 { margin: 0 0 28px; font-size: 22px; font-weight: 500; letter-spacing: -.01em; }
+.stage { position: relative; aspect-ratio: 16 / 9; border-radius: 24px; overflow: hidden; }
+.shot { position: absolute; inset: 0; padding: 12px; background: var(--c); visibility: hidden; }
+.shot.on { visibility: visible; }
+.shot.in { animation: wipe 760ms var(--out) both; }
+@keyframes wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+.film { width: 100%; height: 100%; overflow: hidden; border-radius: 14px; background: #000; }
+.film video { width: 100%; height: 100%; object-fit: cover; }
 
-/* ── progress: five stages, done ones filled, the current one ringed ── */
-.progress { padding: 0 0 clamp(56px, 7vw, 96px); }
-.stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); counter-reset: stage; }
-.stages li { position: relative; padding-top: 30px; color: var(--soft); font-size: 16px; }
-.stages li::before {
-  content: counter(stage); counter-increment: stage;
-  position: absolute; top: 0; left: 0; z-index: 1; width: 20px; height: 20px; border-radius: 50%;
-  display: grid; place-items: center; font-size: 12px; font-variant-numeric: tabular-nums;
-  background: var(--ground); border: 1.5px solid var(--rule); color: var(--soft);
-}
-.stages li::after { content: ""; position: absolute; top: 10px; left: 20px; right: 0; height: 1.5px; background: var(--rule); }
-.stages li:last-child::after { display: none; }
-.now-ld { display: none; position: absolute; top: -2px; left: -2px; z-index: 2; }
-.stages li.now .now-ld { display: block; }
-.stages li.now::before { content: ""; border-color: var(--amber); }
-.stages li.done { color: var(--text); }
-.stages li.done::before { background: var(--line); border-color: var(--line); color: var(--ground); }
-.stages li.done::after { background: var(--line); }
-.stages li.now { color: var(--text); font-weight: 500; }
-.stages li.now::before { border-color: var(--amber); color: var(--amber); box-shadow: 0 0 0 4px rgba(232, 180, 74, .16); }
-.stages li.now::after { background: linear-gradient(90deg, var(--amber), var(--rule) 40%); }
+.ask { position: relative; grid-column: 1 / -1; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; min-height: 178px; padding: 24px 28px 20px; border-radius: 24px; background: var(--up); }
+.ask-words { min-height: 1.12em; padding-right: 150px; font-size: clamp(30px, 4.7vw, 88px); line-height: 1.08; font-weight: 700; letter-spacing: -0.048em; }
+.caret { display: inline-block; width: 3px; height: 0.86em; margin-left: 4px; vertical-align: -0.1em; background: #8e95e1; animation: blink 1.1s steps(1) infinite; }
+[data-busy] .caret { animation: none; }
+@keyframes blink { 50% { opacity: 0; } }
+.ask-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.picks button { min-height: 46px; padding: 0 20px; border-radius: 99px; background: var(--upper); font-weight: 700; transition: background-color 260ms, color 260ms, transform 420ms var(--spring); }
+.picks button:hover { transform: scale(1.04); }
+.picks button:active { transform: scale(0.95); transition-duration: 90ms; }
+.picks button[aria-pressed='true'] { background: var(--c); color: var(--ink); }
+/* On a light page the bone one would hardly show that it's chosen. */
+@media (prefers-color-scheme: light) { .picks button[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--ink); } }
+.hold { min-height: 46px; padding: 0 16px; border-radius: 99px; color: var(--soft); }
+.hold:hover { background: var(--upper); color: var(--text); }
 
-/* ── spec ── */
-.spec { padding: 0 0 clamp(64px, 8vw, 112px); }
-.spec table { width: 100%; border-collapse: collapse; }
-.spec thead th { text-align: left; font-weight: 400; font-size: 14px; color: var(--soft); padding: 0 16px 12px 0; border-bottom: 1px solid var(--rule); }
-.spec tbody th, .spec td { text-align: left; vertical-align: top; padding: 18px 16px 18px 0; border-bottom: 1px solid var(--rule); }
-.spec tbody th { font-weight: 500; width: 22%; }
-.spec td { color: var(--soft); }
-.spec td:nth-child(2) { max-width: 62ch; }
-.spec td:last-child { width: 140px; padding-right: 0; }
-.state { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: var(--text); white-space: nowrap; }
-.state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; }
-.state.built::before { background: var(--line); }
-.state.tuning::before { background: var(--amber); }
-.state.tuning::before, .state.trial::before { display: none; }
-.state .pnx-ld { flex: none; }
+/* The app's drop, by the box it listens to. */
+.drop { position: absolute; right: 30px; top: 20px; width: 116px; height: 116px; filter: url(#goo); transition: transform 700ms var(--spring); }
+[data-busy] .drop { transform: scale(0.82) rotate(50deg); }
+.core { position: absolute; inset: 16px; background: radial-gradient(circle at 34% 28%, #c2c4ef 0 12%, #8e95e1 46%, #676ca3); animation: wobble 9s ease-in-out infinite; }
+.sat { position: absolute; width: 17px; height: 17px; border-radius: 50%; background: #8e95e1; }
+.sat.a { left: 2px; top: 18px; animation: sat-a 7s ease-in-out infinite; }
+.sat.b { right: 0; bottom: 14px; width: 13px; height: 13px; background: #c2c4ef; animation: sat-b 7s ease-in-out 2.2s infinite; }
+@keyframes wobble { 0%, 100% { border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%; } 33% { border-radius: 56% 44% 46% 54% / 44% 56% 44% 56%; } 66% { border-radius: 44% 56% 58% 42% / 54% 42% 58% 46%; } }
+@keyframes sat-a { 0%, 100% { transform: translate(-4px, -4px) scale(0.8); } 45% { transform: translate(-8px, -6px); } 72%, 80% { transform: translate(26px, 18px) scale(0.4); } }
+@keyframes sat-b { 0%, 100% { transform: translate(4px, 4px) scale(0.9); } 50% { transform: translate(8px, 2px); } 76%, 84% { transform: translate(-20px, -14px) scale(0.3); } }
 
-/* arrivals, the app's way: steps pop and rows rise the first time they're seen */
-@media (prefers-reduced-motion: no-preference) {
-  .progress.in li.done::before { animation: pnx-pop 460ms var(--pnx-ease-pop) both; }
-  .progress.in li:nth-child(2)::before { animation-delay: 90ms; }
-  .progress.in li:nth-child(3)::before { animation-delay: 180ms; }
-  .progress.in li.done::after { transform-origin: left; animation: grow 600ms var(--pnx-ease-out) 120ms both; }
-  .spec.in tbody tr { animation: pnx-rise 520ms var(--pnx-ease-out) both; }
-  .spec.in tbody tr:nth-child(2) { animation-delay: 30ms; }
-  .spec.in tbody tr:nth-child(3) { animation-delay: 60ms; }
-  .spec.in tbody tr:nth-child(4) { animation-delay: 90ms; }
-  .spec.in tbody tr:nth-child(5) { animation-delay: 120ms; }
-  .spec.in tbody tr:nth-child(6) { animation-delay: 150ms; }
-  .spec.in tbody tr:nth-child(7) { animation-delay: 180ms; }
-  .spec.in tbody tr:nth-child(8) { animation-delay: 210ms; }
-  .spec.in tbody tr:nth-child(9) { animation-delay: 240ms; }
-}
-@keyframes grow { from { transform: scaleX(0); } }
+/* ── Parts ──────────────────────────────────────────────────────────────── */
+.part { padding-top: clamp(96px, 13vw, 200px); }
+.part > h2 { max-width: 11em; padding: 0 4px; margin-bottom: clamp(28px, 4vw, 56px); }
 
-/* the app's start (A4): the mark springs up and the name settles its spacing */
-@media (prefers-reduced-motion: no-preference) {
-  .brand .mark { animation: mark-up 700ms var(--pnx-ease-spring) 150ms both; }
-  .brand span { animation: name-settle 900ms var(--pnx-ease-out) 250ms both; }
-}
-@keyframes mark-up { from { opacity: 0; transform: translateY(8px) scale(.7); } }
-@keyframes name-settle { from { opacity: 0; letter-spacing: .32em; filter: blur(3px); } }
+.made { display: grid; gap: var(--gap); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.made li { display: flex; flex-direction: column; gap: 10px; height: clamp(520px, 49vw, 720px); }
+.made h3 { font-size: clamp(25px, 2.5vw, 42px); line-height: 1.03; font-weight: 700; letter-spacing: -0.045em; text-wrap: balance; }
+.made p { font-weight: 600; line-height: 1.35; max-width: 22em; }
+/* Laid on the tile like a sheet of paper, running off its edge: the app does the same. */
+.made img { width: 94%; height: auto; margin: 16px 0 0 14%; border-radius: 16px; transform: rotate(-2deg); transform-origin: 0 0; transition: transform 700ms var(--spring); }
+.made li:hover img { transform: rotate(0) translate(-3%, -10px); }
 
-/* the app's sheen: a highlight passes over a row on hover */
-.spec tbody tr { position: relative; }
-.spec tbody tr::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(110deg, transparent 35%, rgba(142, 149, 225, .08) 50%, transparent 65%);
-  background-size: 250% 100%; background-position: 100% 0; transition: background-position .9s var(--pnx-ease-out);
-}
-@media (hover: hover) { .spec tbody tr:hover::after { background-position: 0 0; } }
-@media (prefers-reduced-motion: reduce) { .spec tbody tr::after { transition: none; } }
+.mirror { padding: clamp(22px, 3vw, 44px); border-radius: 24px; background: var(--up); }
+.mirror-top { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; justify-content: space-between; }
+.mirror-top p { max-width: 33em; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.4; }
+.switch { display: flex; padding: 5px; border-radius: 99px; background: var(--page); }
+.switch button { min-height: 44px; padding: 0 20px; border-radius: 99px; font-weight: 700; color: var(--soft); transition: background-color 260ms, color 260ms; }
+.switch button[aria-pressed='true'] { background: var(--text); color: var(--page); }
+.message { margin: clamp(40px, 6vw, 92px) 0; font-size: clamp(30px, 5.2vw, 84px); line-height: 1.2; font-weight: 700; letter-spacing: -0.048em; text-wrap: pretty; }
+.pii { display: inline-block; max-width: 100%; padding: 0 0.16em 0.03em; margin: 0 -0.04em; border-radius: 0.2em; line-height: 1.08; overflow-wrap: anywhere; background: #8e95e1; color: var(--ink); }
+[data-view='sent'] .pii { background: var(--text); color: var(--page); font-size: 0.72em; letter-spacing: 0; animation: swap 460ms calc(var(--i) * 110ms) var(--spring) both; }
+@keyframes swap { from { transform: scaleX(0.2); opacity: 0; } }
+.honest { max-width: 44em; color: var(--soft); }
 
-/* ── foot ── */
-.foot { display: flex; justify-content: space-between; align-items: center; padding: 14px 0 28px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--soft); }
-.foot a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; }
-.foot a:hover { color: var(--text); }
+.pair { display: grid; gap: var(--gap); grid-template-columns: 7fr 6fr; margin-top: var(--gap); }
+.pair .tile { display: flex; flex-direction: column; gap: 16px; padding: clamp(24px, 2.8vw, 40px); }
+.pair h2 { font-size: clamp(42px, 5.6vw, 92px); }
+.pair p { max-width: 27em; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.38; font-weight: 600; }
+.memory dl { margin: auto 0 0; padding-top: 48px; display: grid; gap: 14px; }
+.memory dl div { display: grid; grid-template-columns: 3.4em 1fr; align-items: baseline; gap: 10px; }
+.memory dt { font-weight: 700; }
+.memory dd { font-size: clamp(21px, 2.2vw, 34px); line-height: 1.1; font-weight: 700; letter-spacing: -0.04em; }
+.memory .was dd { text-decoration: line-through; text-decoration-thickness: 3px; }
+.memory .was { opacity: 0.86; }
+.memory .small { font-size: 16px; padding-top: 12px; }
+.consent-shot { margin: auto -60px 10px 0; padding-top: 48px; }
+.consent-shot img { width: 100%; min-width: 620px; max-width: none; height: auto; border-radius: 14px; }
 
-@media (max-width: 700px) {
-  /* The page script crops the sheet to the panels and the crew; the notes and
-     title block are too small to read here, so the caption says it instead. */
-  :root { --bar-h: 64px; }
-  .sheet { aspect-ratio: 600 / 810; max-height: none; }
-  .sheet .notes, .sheet .tblock { display: none; }
-  .sheet-cap { display: block; padding: 12px 16px 14px; border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.5; color: var(--soft); }
-  .brand { font-size: 19px; }
-  .brand .mark { width: 24px; height: 28px; }
-  .bar-link { padding: 0 14px; font-size: 14px; }
-}
-@media (max-width: 900px) {
-  .intro { grid-template-columns: 1fr; align-items: start; }
-  .stages { grid-template-columns: 1fr; gap: 18px; }
-  .stages li { padding: 0 0 0 34px; min-height: 20px; }
-  .stages li::after { top: 20px; left: 9.5px; right: auto; width: 1.5px; height: calc(100% - 2px); }
-  .spec thead { display: none; }
-  .spec tbody tr { display: grid; grid-template-columns: 1fr auto; border-bottom: 1px solid var(--rule); padding: 16px 0; }
-  .spec tbody th, .spec td { border: 0; padding: 0; width: auto !important; }
-  .spec td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; padding-top: 6px; }
-  .spec td:last-child { grid-column: 2; grid-row: 1; }
-}
+.cols { display: grid; gap: var(--gap); grid-template-columns: 1fr 1fr; }
+.cols > div { padding: 0 4px; }
+.cols h3 { font-size: 20px; font-weight: 700; }
+.cols p { max-width: 25em; color: var(--soft); }
+.cols ul { margin-top: 28px; }
+.cols li { font-size: clamp(27px, 3.7vw, 60px); line-height: 1.16; font-weight: 700; letter-spacing: -0.048em; }
 
+.last { margin: clamp(96px, 13vw, 200px) var(--none, 0) 0; padding: clamp(26px, 4vw, 60px); display: flex; flex-direction: column; align-items: flex-start; gap: 34px; }
+.facts { display: grid; gap: 28px; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; margin-top: clamp(40px, 7vw, 110px); }
+.facts dt { font-weight: 700; font-size: 20px; letter-spacing: -0.03em; }
+.facts dd { max-width: 22em; font-weight: 600; line-height: 1.4; }
 
-/* ── New, made for this page ───────────────────────────────────────────── */
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+footer { display: flex; justify-content: space-between; padding: 26px calc(var(--edge) + 4px) 36px; color: var(--soft); }
 
-/* 1. The crane lowers the glass toward its seat, stops just short, and lifts it
-      back to try again. The cable pays out with it. */
-@media (prefers-reduced-motion: no-preference) {
-  .sheet .lowering { animation: lower-cycle 18s var(--pnx-ease-inout, ease-in-out) 4s infinite; }
-  .sheet .paying-out { animation: pay-out 18s var(--pnx-ease-inout, ease-in-out) 4s infinite; }
-}
-@keyframes lower-cycle { 0%, 10% { transform: translateY(0); } 48%, 64% { transform: translateY(var(--lower)); } 100% { transform: translateY(0); } }
-@keyframes pay-out { 0%, 10% { transform: scaleY(1); } 48%, 64% { transform: scaleY(var(--cs)); } 100% { transform: scaleY(1); } }
-
-/* 2. The headline's full stop is a drop: it falls in, squashes as it lands, and
-      sends out one ripple. */
-.drop-stop {
-  position: relative; display: inline-block; width: .17em; height: .17em; margin-left: .05em;
-  border-radius: 50%; background: var(--text); vertical-align: baseline;
-}
-.drop-stop::after {
-  content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--pnx-main); opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .drop-stop { animation: stop-fall 1.1s cubic-bezier(.55, 0, .9, .45) .6s both, stop-land .7s var(--pnx-ease-spring) 1.7s both; }
-  .drop-stop::after { animation: stop-ripple 1.1s var(--pnx-ease-out) 1.7s both; }
-}
-@keyframes stop-fall { from { transform: translateY(-1.6em) scale(.7, 1.25); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(0) scale(.8, 1.2); } }
-@keyframes stop-land { 0% { transform: scale(1.5, .55); } 55% { transform: scale(.9, 1.1); } 100% { transform: none; } }
-@keyframes stop-ripple { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(4.2, 1.6); } }
-
-/* 3. Work flows down the finished part of the line toward the current stage. */
-@media (prefers-reduced-motion: no-preference) {
-  .progress.in li.done::after {
-    background: linear-gradient(90deg, var(--line) 0 40%, #fff 50%, var(--line) 60% 100%) 0 0 / 300% 100%;
-    animation: grow 600ms var(--pnx-ease-out) 120ms both, flow 2.6s linear 1s infinite;
+/* Each tile comes up as it enters, tied to the scroll. Where that isn't supported it is simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
   }
-  .progress.in li.done:nth-child(2)::after { animation-delay: 120ms, 2.3s; }
 }
-@keyframes flow { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes rise { from { transform: translateY(70px) scale(0.95); } }
 
-/* 4. "Built" is signed off with a check that draws itself as its row arrives. */
-.state.built::before { display: none; }
-.tick { width: 13px; height: 13px; flex: none; }
-.tick path { fill: none; stroke: var(--line); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (prefers-reduced-motion: no-preference) {
-  .tick path { stroke-dasharray: 1; stroke-dashoffset: 1; }
-  .spec.in .tick path { animation: draw .5s var(--pnx-ease-out) forwards; }
-  .spec.in tbody tr:nth-child(1) .tick path { animation-delay: .35s; }
-  .spec.in tbody tr:nth-child(2) .tick path { animation-delay: .45s; }
-  .spec.in tbody tr:nth-child(3) .tick path { animation-delay: .55s; }
-  .spec.in tbody tr:nth-child(4) .tick path { animation-delay: .65s; }
-  .spec.in tbody tr:nth-child(5) .tick path { animation-delay: .75s; }
-  .spec.in tbody tr:nth-child(6) .tick path { animation-delay: .85s; }
+/* ── Smaller ────────────────────────────────────────────────────────────── */
+@media (max-width: 1000px) {
+  .desk { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; min-height: 0; }
+  .hello { min-height: 0; padding-bottom: 28px; }
+  .made { grid-template-columns: minmax(0, 1fr); }
+  .made li { height: 560px; }
+  .made img { width: min(94%, 560px); }
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .consent { min-height: 400px; }
+}
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  .bar nav { display: none; }
+  .bar { justify-content: space-between; }
+  .tile { padding: 22px; }
+  .hello .art { display: none; }
+  .hello-foot { flex: none; min-height: 0; margin: 0; }
+  .hello .stage-note { margin: 0; }
+  .shot { padding: 10px; }
+  .stage { aspect-ratio: 4 / 3; }
+  /* The part of the window where it happens, close enough to read. */
+  .film video { object-position: 0 50%; }
+  [data-shot='app'] video { object-position: 100% 50%; transform: scale(1.75); transform-origin: 100% 12%; }
+  [data-shot='lesson'] video { object-position: 45% 50%; transform: scale(1.7); transform-origin: 48% 12%; }
+  [data-shot='code'] video { object-position: 62% 50%; transform: scale(1.45); transform-origin: 52% 20%; }
+  .ask { padding: 20px 20px 16px; }
+  .ask-words { padding-right: 0; min-height: 2.16em; }
+  .drop { display: none; }
+  .picks button { padding: 0 16px; }
+  .hold { padding: 0 12px; }
+  .cols { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .button.ink { font-size: 18px; padding: 0 24px; }
+  .switch { width: 100%; }
+  .switch button { flex: 1; padding: 0 8px; }
 }
 
-
-/* ── The drawing answers you ── */
-/* the drafting cursor */
-.sheet .crosshair { opacity: 0; pointer-events: none; transition: opacity .2s; }
-.drawing.measuring .crosshair { opacity: 1; }
-@media (pointer: fine) { .drawing.measuring .sheet { cursor: none; } }
-.sheet .ch-x, .sheet .ch-y { stroke: var(--main); stroke-width: 1; stroke-dasharray: 5 5; opacity: .55; }
-.sheet .ch-dot { fill: none; stroke: var(--line); stroke-width: 1.5; }
-.sheet .ch-read { font-family: Letter, "Arial Narrow", sans-serif; font-size: 17px; fill: var(--line); paint-order: stroke; stroke: var(--sheet); stroke-width: 6px; stroke-linejoin: round; }
-
-/* a part of the table lights its piece of the build */
-.sheet .course-hl { fill: var(--pnx-main); opacity: 0; transition: opacity .35s var(--pnx-ease-out); }
-.sheet .course-hl.lit { opacity: 1; fill: #E6E7FB; filter: drop-shadow(0 0 10px rgba(194, 196, 239, .9)); }
-.sheet .glass { transition: fill-opacity .35s var(--pnx-ease-out), filter .35s; }
-.sheet .glass.lit { fill-opacity: .45; filter: drop-shadow(0 0 14px rgba(142, 149, 225, .7)); }
-.sheet [data-part="trolley"] { transition: stroke .3s, fill .3s; }
-.sheet [data-part="trolley"].lit { stroke: var(--amber); fill: rgba(232, 180, 74, .35); }
-.spec tbody tr[data-light] { cursor: default; }
-.sheet .part-tag { opacity: 0; transition: opacity .25s; pointer-events: none; }
-.sheet .part-tag.on { opacity: 1; }
-.sheet .pt-lead { stroke: var(--amber); stroke-width: 1.5; }
-.sheet .pt-dot { fill: var(--amber); }
-.sheet .pt-text { font-family: Letter, "Arial Narrow", sans-serif; font-size: 22px; font-weight: 500; fill: var(--amber); paint-order: stroke; stroke: var(--sheet); stroke-width: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+  .draws { stroke-dashoffset: 0; }
+}
+@media (forced-colors: active) { .tile, .ask, .mirror, .picks button, .switch button { border: 2px solid ButtonText; } }
