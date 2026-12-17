@@ -935,6 +935,10 @@ def save(profile: dict) -> dict:
 
     if profile.get("api_key") is not None:
         set_key(name, str(profile["api_key"]))
+        # A provider paused for refusing the old key is asked again with the new one at
+        # once: it stayed "paused for about 247s" after the key was put right.
+        from ..models import health
+        health.reset()
     return record
 
 

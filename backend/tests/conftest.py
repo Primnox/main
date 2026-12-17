@@ -22,6 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 # Set before importing the tool package: the broker reads it at import time.
 os.environ.setdefault("PRIMNOX2_AUTO_APPROVE", "all")
+# No test may reach the keys saved on this computer (primnox2/memory_keyring.py).
+os.environ["PRIMNOX2_KEYRING"] = "memory"
 
 # Computer Use is the one subsystem whose TESTS cannot be gated by a mark alone.
 # `pytest.ini` deselects them by default, but deselection happens after
