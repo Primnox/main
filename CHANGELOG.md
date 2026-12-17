@@ -20,7 +20,9 @@
 
 - Tool calls are understood in every form we know of, from Llama, Qwen, Mistral, Gemma, GLM, Kimi, DeepSeek, gpt-oss,
   Granite, Phi, Cohere, Nemotron, MiniMax, LFM, Seed, Inkling and Claude, and when a server sends them in a field of their own.
-- **Long Code jobs keep going.** Blank replies are counted in a row, not over the whole job; a model that plans for
+- **Privacy Mirror reads each message once.** It scanned the whole conversation again at every step, half a second more each
+  time: a 35-step Code job took over four minutes and now takes 17 seconds, without the model's own time.
+- **Long Code jobs keep going.** A Code job may take 150 steps, where it was stopped at a chat's 30. Blank replies are counted in a row, not over the whole job; a model that plans for
   thousands of words without saving a file is told to act; and a reply that is still arriving is not cut at three minutes.
 - **Auto mode in Code**: edits and commands run without asking. It still stops before deleting, publishing, downloading,
   showing a key, changing the computer or leaving the project folder, and says why. "Edit automatically" asked for every

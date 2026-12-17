@@ -258,7 +258,7 @@ def _code_turn(monkeypatch, tmp_path, *replies):
     from primnox2.coding import sessions
     sent, _ = _serve(monkeypatch, *replies)
     conv = sessions.create(str(tmp_path), "auto")["id"]
-    wait_for_turn(run_turn(conv, "Build the app"))
+    wait_for_turn(run_turn(conv, "Build the app"), timeout=240)
     return sent, turns.get_history(conv)[-1]
 
 
@@ -321,3 +321,11 @@ def test_even_steady_words_have_an_end():
     words = [b'data: {"choices":[{"delta":{"content":"word "}}]}\n'] * 60
     with pytest.raises(TimeoutError):
         list(gateway._bounded_stream(_Slow(words, 0.05), 0.2))
+
+
+def test_a_code_job_gets_more_steps_than_a_chat(monkeypatch, tmp_path):
+    """Stopped at a chat's 30, fourteen files into building an app (2026-12-17)."""
+    writes = [_reply(calls=[{"index": 0, "function": {"name": "code_write", "arguments": json.dumps({"path": f"f{n}.txt", "content": str(n)})}}]) for n in range(35)]
+    _, turn = _code_turn(monkeypatch, tmp_path, *writes, _reply("Built."))
+    assert len(list(tmp_path.glob("f*.txt"))) == 35
+    assert turn["assistant_message"]["text"].endswith("Built.")

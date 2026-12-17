@@ -527,7 +527,8 @@ class Scheduler:
 
         # Bound once, not per iteration: a settings change landing mid-turn
         # would otherwise move the ceiling under a loop that is already running.
-        max_steps = tools.max_tool_steps()
+        in_code = _planning_room(conversation_id) > 0
+        max_steps = tools.max_tool_steps(in_code)
 
         # One ledger per turn. It holds counters and the decisions already
         # taken, never the message list — so it cannot edit what has been
@@ -1143,7 +1144,9 @@ class Scheduler:
 
         if ended_early:
             turns.add_notice(turn_id, ended_early, {
-                "step_limit": f"Stopped after {max_steps} tool steps. This answer is "
+                "step_limit": f"Stopped after {max_steps} steps. What it did is saved. Say \"continue\" to go on."
+                              if in_code else
+                              f"Stopped after {max_steps} tool steps. This answer is "
                               "built from what those steps found, so it may be "
                               "incomplete.",
                 "repeating": "Stopped the model repeating the same tool call. This "

@@ -13,11 +13,13 @@ inline), not from a spec, so they are ported rather than re-derived.
 
 from __future__ import annotations
 
+import hashlib
 import ipaddress
 import logging
 import re
 import sys
 import threading
+from collections import OrderedDict
 from pathlib import Path
 
 log = logging.getLogger("primnox2.privacy")
@@ -913,7 +915,39 @@ def _is_unrecognised_card_issuer(text: str, start: int, end: int) -> bool:
     return text[start:end].strip().lower() not in _KNOWN_CARD_ISSUERS
 
 
-def _detect_spans(text: str) -> list[dict]:
+# What was found in a text, kept while Primnox runs: each step of a reply sends the
+# whole conversation again, and each scan read all of it. Measured 2026-12-17 on a
+# Code job: half a second more with every step, 6 s of scanning at the twelfth. The
+# key is a digest, and one model's findings are never used for another's.
+_FOUND_MOST = 2000
+_found: "OrderedDict[bytes, list[dict]]" = OrderedDict()
+_found_by: object = None
+_found_lock = threading.Lock()
+
+
+def _spans_of(text: str) -> list[dict]:
+    global _found_by
+    pipeline, key = _pipeline, hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest()
+    with _found_lock:
+        if _found_by is not pipeline:
+            _found.clear()
+            _found_by = pipeline
+        if key in _found:
+            _found.move_to_end(key)
+            return [dict(s) for s in _found[key]]
+    trouble: list[str] = []
+    spans = _detect_spans(text, trouble)
+    # A scan the model missed part of is done again next time, not remembered.
+    if not trouble and pipeline is not None and pipeline is _pipeline:
+        with _found_lock:
+            if _found_by is pipeline:
+                _found[key] = [dict(s) for s in spans]
+                while len(_found) > _FOUND_MOST:
+                    _found.popitem(last=False)
+    return spans
+
+
+def _detect_spans(text: str, trouble: "list[str] | None" = None) -> list[dict]:
     """Return non-overlapping PII spans [{start, end, label, text}] for `text`,
     using the DeBERTa model when ready, always backstopped by regex, then
     re-checked sentence by sentence for repeated values and extended to every
@@ -933,6 +967,8 @@ def _detect_spans(text: str) -> list[dict]:
                 log.error("PII MODEL SKIPPED %d chars at offset %d (%s) — "
                           "names and places in this window were NOT redacted",
                           len(chunk), i, exc)
+                if trouble is not None:
+                    trouble.append("window")
                 continue
             # The score is CARRIED, not applied here. Gating a subword piece
             # before the merge below reassembles it decapitates the entity:
@@ -970,7 +1006,7 @@ def _detect_spans(text: str) -> list[dict]:
     found = _merge_and_gate(text, spans)
 
     if _pipeline is not None:
-        for sp in _merge_and_gate(text, _isolation_spans(text)):
+        for sp in _merge_and_gate(text, _isolation_spans(text, trouble)):
             # Only a value that repeats — see _SENTENCE_END_RE for why the
             # pass is not trusted with anything else.
             if _occurrence_count(text, sp["text"]) < 2:
@@ -1014,7 +1050,7 @@ def _entity_spans(text: str, offset: int, entities: list[dict]) -> list[dict]:
     return spans
 
 
-def _isolation_spans(text: str) -> list[dict]:
+def _isolation_spans(text: str, trouble: "list[str] | None" = None) -> list[dict]:
     """Raw spans from running the model over each sentence on its own."""
     windows = _isolation_windows(text)
     if not windows:
@@ -1029,6 +1065,8 @@ def _isolation_spans(text: str) -> list[dict]:
         log.error("PII ISOLATION PASS SKIPPED over %d sentence(s) (%s) — "
                   "repeated names and places were NOT re-checked",
                   len(windows), exc)
+        if trouble is not None:
+            trouble.append("sentences")
         return []
     spans: list[dict] = []
     for (offset, _), entities in zip(windows, results):
@@ -1569,7 +1607,7 @@ class ScrubSession:
     def scrub(self, text: str) -> str:
         if not text:
             return text
-        spans = _detect_spans(text)  # left-to-right (reading order)
+        spans = _spans_of(text)  # left-to-right (reading order)
         if not spans:
             return text
         # Assign placeholders in reading order so numbering reads naturally…

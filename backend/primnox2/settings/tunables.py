@@ -369,6 +369,12 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "task needs before anything goes wrong: find the window, control it, "
        "read it, act, read again to check. Measured on the computer-use "
        "benchmark, 8 ended 7 of 12 real-app tasks mid-way."),
+    _t("tools.code_max_steps", 150, int, 1, 500,
+       "Tool calls the model may chain inside one turn of a Code session.",
+       "Building something writes a file a step. With a chat's 30, DeepSeek Flash "
+       "was stopped fourteen files into an app (2026-12-17). What keeps a long job "
+       "in hand is the daily limit, the Stop button, and the check for a model "
+       "repeating itself."),
     _t("tools.inline_output_chars", 2_000, int, 200, 200_000,
        "Characters of tool output shown to the model inline.",
        "The remainder is stored as an asset and referenced instead. Raising "

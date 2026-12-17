@@ -4,7 +4,7 @@ lead: Every number in Primnox you can change, with what it costs to move it.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-There are 81. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
+There are 82. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
 
 ## context
 
@@ -116,6 +116,7 @@ There are 81. Change them in **Settings › Advanced › Tuning**, or with an en
 | Key | Default | Range | What it is, and what moving it costs |
 |---|---|---|---|
 | `tools.max_steps` | 30 | 1 to 100 | **Tool calls the model may chain inside one turn.** Each step is a full model round-trip. Too low and a multi-step task stops half-finished; too high and a model stuck in a loop spends the whole turn before answering. It was 8, which is fewer than a desktop task needs before anything goes wrong: find the window, control it, read it, act, read again to check. Measured on the computer-use benchmark, 8 ended 7 of 12 real-app tasks mid-way. |
+| `tools.code_max_steps` | 150 | 1 to 500 | **Tool calls the model may chain inside one turn of a Code session.** Building something writes a file a step. With a chat's 30, DeepSeek Flash was stopped fourteen files into an app (2026-12-17). What keeps a long job in hand is the daily limit, the Stop button, and the check for a model repeating itself. |
 | `tools.inline_output_chars` | 2000 | 200 to 200000 | **Characters of tool output shown to the model inline.** The remainder is stored as an asset and referenced instead. Raising it puts a long log straight into the context window — what storing it separately is there to prevent. |
 
 ## skills

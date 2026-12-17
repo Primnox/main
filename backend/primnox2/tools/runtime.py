@@ -109,9 +109,9 @@ _VARIANTS: list[re.Pattern] | None = None
 _VARIANT_NAMES: list[str] = []
 
 # A model that emits tool blocks forever is a loop, not a conversation.
-def max_tool_steps() -> int:
+def max_tool_steps(code: bool = False) -> int:
     from ..settings import tunables
-    return tunables.get("tools.max_steps")
+    return tunables.get("tools.code_max_steps" if code else "tools.max_steps")
 
 
 MAX_TOOL_STEPS = 8   # default; the live value comes from max_tool_steps()
