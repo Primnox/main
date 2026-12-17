@@ -1,6 +1,8 @@
 ---
 name: running-commands
 description: running code or a command, and what the sandbox cannot reach
+title: Run commands
+example: Run the tests in my project and tell me what fails
 triggers: run the tests, pytest, git status, git log, git diff, in my repo, my project folder, command line, shell command, terminal, npm, node script, install the package, powershell, bash
 ---
 

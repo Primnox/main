@@ -72,7 +72,7 @@ const useStyles = makeStyles({
 
 type Preview = { name: string; description: string; body: string; source: string; url: string; files: string[] };
 
-export function SkillsSection() {
+export function SkillsSection({ findOnly = false, onAdded }: { /** On the Skills page, which lists them itself: just the finding. */ findOnly?: boolean; onAdded?: () => void } = {}) {
   const s = useSettingsStyles();
   const st = useStyles();
   const [own, setOwn] = useState<{ name: string; description: string }[] | null>(null);
@@ -131,6 +131,7 @@ export function SkillsSection() {
       setFound(null);
       setAdded(done.name);
       await load();
+      onAdded?.();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -146,14 +147,14 @@ export function SkillsSection() {
   return (
     <section className={st.wrap} aria-label="Skills">
       <Text weight="semibold" className={st.head}>
-        Skills
+        {findOnly ? 'Find more' : 'Skills'}
       </Text>
       <Caption1 className={s.lead}>
-        Instructions Primnox reads when a task needs them. When none fits, it can look in{' '}
+        {findOnly ? 'Skills other people wrote.' : 'Instructions Primnox reads when a task needs them. Make your own in Library › Skills.'} When none fits, it can look in{' '}
         {collections.length ? collections.join(', ') : 'known collections'} and asks before adding one. Only text is
         saved; nothing is run.
       </Caption1>
-      {own === null ? (
+      {findOnly ? null : own === null ? (
         <GooSpinner size="small" />
       ) : (
         <div className={st.own} aria-label="Primnox's skills">
@@ -165,7 +166,7 @@ export function SkillsSection() {
         </div>
       )}
 
-      {mine.length > 0 && (
+      {!findOnly && mine.length > 0 && (
         <div className={st.list} aria-label="Skills you added">
           {mine.map((k) => (
             <div key={k.name} className={st.row}>

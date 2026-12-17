@@ -1,6 +1,8 @@
 ---
 name: design-routes
 description: composing slides by routing through a design system, not writing code
+title: Slide layouts
+example: Compose slides for a 5 minute talk on sleep
 triggers: compose slides, slide layout, presentation layout, slide composition
 ---
 

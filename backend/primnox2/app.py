@@ -1964,12 +1964,12 @@ async def read_guide(slug: str) -> dict:
 @app.get("/skills")
 async def list_skills() -> dict:
     """Primnox's own skills and the ones the user added (skills/finder.py)."""
-    from .skills import finder, loader
+    from .skills import finder, loader, maker
 
     def run():
-        own = [{"name": s.name, "description": s.description} for s in loader.all_skills(refresh=True).values()
-               if not s.source]
-        return {"skills": own, "downloaded": finder.downloaded(),
+        every = [maker.view(s) for s in loader.all_skills(refresh=True).values()]
+        return {"all": every,
+                "skills": [{"name": s["name"], "description": s["description"]} for s in every if s["kind"] == "primnox"], "downloaded": finder.downloaded(),
                 "collections": [f"{o}/{r}" for o, r, _ in finder.CATALOGS]}
     return await run_in_threadpool(run)
 
@@ -2007,12 +2007,63 @@ async def install_skill(request: Request) -> dict:
         raise HTTPException(status_code=400, detail=str(exc))
 
 
+@app.post("/skills/design")
+async def design_skill(request: Request) -> dict:
+    """The model writes a skill for what the user asked. A draft: nothing is saved."""
+    from .skills import maker
+
+    body = await request.json()
+    current = body.get("current")
+    try:
+        return await run_in_threadpool(maker.design, str(body.get("ask") or ""),
+                                       current if isinstance(current, dict) else None)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/skills/mine")
+async def save_skill(request: Request) -> dict:
+    """Keep a skill the user made, or their changes to it (`name`)."""
+    from .skills import maker
+
+    body = await request.json()
+    try:
+        return await run_in_threadpool(maker.save, body, str(body.get("name") or "") or None)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/skills/{name}")
+async def read_one_skill(name: str) -> dict:
+    from .skills import maker
+
+    found = await run_in_threadpool(maker.detail, name)
+    if not found:
+        raise HTTPException(status_code=404, detail="That skill is no longer here.")
+    return found
+
+
+@app.post("/skills/{name}/switch")
+async def switch_skill(name: str, request: Request) -> dict:
+    from .skills import maker
+
+    body = await request.json()
+    if not await run_in_threadpool(maker.detail, name):
+        raise HTTPException(status_code=404, detail="That skill is no longer here.")
+    await run_in_threadpool(maker.switch, name, bool(body.get("on")))
+    return {"ok": True}
+
+
 @app.delete("/skills/{name}")
 async def remove_skill(name: str) -> dict:
-    from .skills import finder
+    from .skills import finder, maker
 
-    if not await run_in_threadpool(finder.remove, name):
-        raise HTTPException(status_code=404, detail="No downloaded skill by that name.")
+    def run() -> bool:
+        return maker.remove(name) or finder.remove(name)
+
+    if not await run_in_threadpool(run):
+        raise HTTPException(status_code=404, detail="Only skills you made or added can be removed. "
+                                                    "You can turn Primnox's own off.")
     return {"ok": True}
 
 

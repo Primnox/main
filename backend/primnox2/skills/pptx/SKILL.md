@@ -1,6 +1,8 @@
 ---
 name: pptx
 description: making, reading or editing a PowerPoint deck (.pptx)
+title: PowerPoint
+example: Make a 6 slide PowerPoint on why bees matter
 triggers: slide deck, deck of slides, slides on, slides about, slides for, slide presentation, presentation, ppt, powerpoint, pptx, potx, make slides, make a deck, make me a deck, make a presentation, create a presentation, build a slide deck, create a slideshow, design a presentation, powerpoint presentation, pptx file, ppt file, as a ppt, as a pptx, in powerpoint
 ---
 

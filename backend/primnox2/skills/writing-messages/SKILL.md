@@ -1,6 +1,8 @@
 ---
 name: writing-messages
 description: writing an email, mail, message or reply for the user
+title: Messages
+example: Write a mail to my landlord asking for the deposit back
 triggers: email, e-mail, mail to, a mail, write a mail, reply to my, text my, message my, msg my, write mail, draft a mail, draft an email, draft a message, compose a mail, compose an email, message to, reply to his, reply to her, reply to the, send a message, whatsapp, dm to, write a letter
 ---
 

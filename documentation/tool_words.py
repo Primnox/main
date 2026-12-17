@@ -111,6 +111,7 @@ TOOLS = {
         "read_skill": "Reads a skill's instructions",
         "find_skill": "Looks for a skill in known public collections",
         "install_skill": "Adds one it found",
-        "remove_skill": "Removes one you added",
+        "make_skill": "Keeps one it wrote for you",
+        "remove_skill": "Removes one you made or added",
     },
 }

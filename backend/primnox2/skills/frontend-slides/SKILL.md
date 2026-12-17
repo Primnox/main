@@ -1,6 +1,8 @@
 ---
 name: frontend-slides
 description: building a presentation as an animated HTML deck, or converting a .pptx into one
+title: Animated slides
+example: Make an animated deck about black holes
 triggers: html slides, html deck, web deck, animated slides, animated deck, interactive presentation, pitch deck, keynote, beautiful slides, slides for a talk, convert pptx, pptx to html, with animations, with animation, animated presentation, animated ppt, presentation with animations, slides with animations, ppt with animations, transitions
 ---
 

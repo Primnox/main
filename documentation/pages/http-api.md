@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 259 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 263 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. A request that changes something must come from an origin Primnox knows, or with none at all; a web page you happen to have open is refused.
@@ -360,10 +360,14 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | Route | What it does |
 |---|---|
 | `GET` `/skills` | Primnox's own skills and the ones the user added (skills/finder.py). |
+| `POST` `/skills/design` | The model writes a skill for what the user asked. |
 | `POST` `/skills/install` | Install skill. |
+| `POST` `/skills/mine` | Keep a skill the user made, or their changes to it (`name`). |
 | `POST` `/skills/preview` | What adding would save: the user reads this before Add. |
 | `GET` `/skills/search` | Search skills. |
 | `DELETE` `/skills/{name}` | Remove skill. |
+| `GET` `/skills/{name}` | Read one skill. |
+| `POST` `/skills/{name}/switch` | Switch skill. |
 
 ## tasks
 

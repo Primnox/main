@@ -1,6 +1,8 @@
 ---
 name: music
 description: music, beats and songs made as code that play in the panel and save as an audio file
+title: Music
+example: Make me a slow lofi beat to study to
 triggers: make music, make some music, make me music, make a song, make me a song, create a song, generate a song, generate music, create music, compose a song, compose music, compose a melody, make a beat, make me a beat, lofi beat, lo-fi beat, hip hop beat, drum beat, a melody, make a tune, play a tune, a jingle, make a jingle, background music, a soundtrack, chiptune, synthwave, ambient music, play some music, play me something
 ---
 

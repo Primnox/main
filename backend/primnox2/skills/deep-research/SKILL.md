@@ -1,6 +1,8 @@
 ---
 name: deep-research
 description: a thorough, sourced report on a topic
+title: Deep research
+example: Research whether an electric scooter is worth it in Bengaluru, with sources
 triggers: deep research, research this, research report, research thoroughly, thorough research, literature review, state of the art, with sources, with citations
 ---
 

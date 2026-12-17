@@ -321,6 +321,8 @@ def downloaded() -> list[dict]:
     out = []
     for path in sorted(user_dir().glob("*/SKILL.md")):
         fields, body = parse(path.read_text(encoding="utf-8", errors="replace"))
+        if not fields.get("source"):
+            continue   # one they made themselves (maker.py)
         out.append({"name": fields.get("name") or path.parent.name,
                     "description": fields.get("description", ""),
                     "source": fields.get("source", ""), "installed": fields.get("installed", ""),
@@ -336,6 +338,7 @@ def remove(name: str) -> bool:
     if not (target / "SKILL.md").is_file():
         return False
     shutil.rmtree(target)
-    from . import loader
-    loader.all_skills(refresh=True)
+    # Added again one day, it starts switched on.
+    from . import maker
+    maker.switch(name, True)
     return True

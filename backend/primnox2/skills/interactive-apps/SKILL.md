@@ -1,6 +1,8 @@
 ---
 name: interactive-apps
 description: building a small app, page, tool or game the user keeps
+title: Build an app
+example: Build an app that splits the bill between 5 friends
 triggers: build an app, make an app, web app, small app, single-file, calculator app, build a calculator, make a calculator, dashboard, simulator, prototype, mockup, widget, a tool that, make a game, build a game, simple game, workspace, react component, html page, javascript app
 with: ui-design, ui-feel
 ---

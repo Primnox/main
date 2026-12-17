@@ -1619,7 +1619,7 @@ def _read_skill(args: dict, ctx: ToolContext) -> dict:
 
     skill = skills.get(args["name"])
     if skill is None:
-        known = ", ".join(skills.all_skills()) or "none"
+        known = ", ".join(skills.active_skills()) or "none"
         return {"status": "error",
                 "summary": f'no skill called {args["name"]!r}',
                 "output": f"Available skills: {known}."}

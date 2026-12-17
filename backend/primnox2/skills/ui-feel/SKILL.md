@@ -1,6 +1,8 @@
 ---
 name: ui-feel
 description: motion, presses, drags and timing, so a screen feels good to use
+title: Smooth motion
+example: Make this menu feel smooth when it opens
 triggers: micro-interaction, micro interaction, microinteraction, hover effect, button animation, animate the button, animate the menu, page transition, css animation, css transition, smooth animations, feel smooth, feel smoother, feels smooth, feels sluggish, feels laggy, feels clunky, swipe to dismiss, swipe to delete, drag to reorder, drag and drop, bottom sheet, toast message, hold to delete, spring animation, easing
 ---
 

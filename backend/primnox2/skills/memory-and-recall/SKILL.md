@@ -1,6 +1,8 @@
 ---
 name: memory-and-recall
 description: saving or finding what is known about the user, this chat, or the corpus
+title: Remember things
+example: Remember that I am vegetarian and hate coriander
 triggers: remember, remind me, don't forget, forget that, what do you know about, my notes, my preferences, knowledge graph, indexed code, last time, we discussed, earlier chat, previous conversation
 ---
 

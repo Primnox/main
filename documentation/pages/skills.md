@@ -7,20 +7,38 @@ lead: Instructions Primnox reads when a task needs them.
 A skill is a page of instructions Primnox reads when a task needs it: how to make a deck that looks right,
 how to draw a lesson, what the sandbox can't reach. Only the ones your message calls for are read, so the rest cost nothing.
 
-## The 21 that come with Primnox
+## Make your own
+
+Open **Library › Skills** and say what Primnox should be good at, like "write my captions the way I talk". The model you
+have chosen writes the skill. Read it, change any of it, or ask for a change in your own words, then **Save**. Nothing is
+kept before that.
+
+You can ask in a chat too: "make a skill for how I like my invoices". Primnox shows you the whole skill and asks first.
+
+A skill you made works together with the ones below: yours says how you like an invoice, Primnox's says how to make a PDF.
+
+Every skill has a switch and, on its tile, something to try. One that is off is never read.
+
+## The 28 that come with Primnox
 
 | Skill | What it's for | Read when you say things like |
 |---|---|---|
 | `apple-style` | Pages and apps in the style of iPhone, iPad and Mac apps | “apple style”, “apple-style”, “apple design” |
 | `backend-building` | Building a server, API or database that holds up in real use | “backend”, “back end”, “back-end” |
+| `captions-and-posts` | Captions, posts and bios that sound like you | “caption”, “instagram post”, “insta post” |
 | `computer-use` | Clicking, typing and reading in another application's window | “type into”, “click the”, “press the button” |
+| `cv-and-cover-letters` | A CV or cover letter that sounds like a person and gets read | “cv”, “my cv”, “resume” |
 | `data-analysis` | Computing numbers from a CSV, table or spreadsheet | “csv”, “spreadsheet”, “excel” |
 | `deep-research` | A thorough, sourced report on a topic | “deep research”, “research this”, “research report” |
 | `design-routes` | Composing slides by routing through a design system, not writing code | “compose slides”, “slide layout”, “presentation layout” |
 | `diagrams` | Drawing a flowchart or diagram that explains something | “flowchart”, “flow chart”, “diagram” |
 | `frontend-slides` | Building a presentation as an animated HTML deck, or converting a .pptx into one | “html slides”, “html deck”, “web deck” |
+| `hard-choices` | Thinking through a choice and coming out with an answer | “should i take”, “should i buy”, “should i quit” |
 | `interactive-apps` | Building a small app, page, tool or game the user keeps | “build an app”, “make an app”, “web app” |
+| `interview-practice` | A practice interview that asks like a real one | “interview me”, “mock interview”, “practice interview” |
+| `learn-anything` | Explaining so it sticks, and making a plan to learn it | “teach me”, “explain like”, “eli5” |
 | `make-video` | A video FILE (MP4 or GIF) drawn frame by frame in the sandbox and attached to the reply | “render a video”, “render it as a video”, “as an mp4” |
+| `meal-planning` | What to cook, from what you have and how long you have | “what can i cook”, “what should i cook”, “what can i make with” |
 | `memory-and-recall` | Saving or finding what is known about the user, this chat, or the corpus | “remember”, “remind me”, “don't forget” |
 | `motion-graphics` | Animated explainers and motion graphics that play in the panel and save as a video | “motion graphics”, “motion graphic”, “make a video” |
 | `music` | Music, beats and songs made as code that play in the panel and save as an audio file | “make music”, “make some music”, “make me music” |
@@ -29,18 +47,19 @@ how to draw a lesson, what the sandbox can't reach. Only the ones your message c
 | `running-commands` | Running code or a command, and what the sandbox cannot reach | “run the tests”, “pytest”, “git status” |
 | `spreadsheets` | Making an Excel file people can use and change | “excel file”, “excel sheet”, “excel template” |
 | `themed-documents` | Making a PDF, Word document or styled chart | “pdf”, “docx”, “word document” |
+| `trip-planning` | Planning a trip or a day out that really works | “plan a trip”, “plan my trip”, “plan a weekend” |
 | `ui-design` | Making any page, app or screen look designed, not generated | “landing page”, “homepage”, “home page” |
 | `ui-feel` | Motion, presses, drags and timing, so a screen feels good to use | “micro-interaction”, “micro interaction”, “microinteraction” |
 | `writing-messages` | Writing an email, mail, message or reply for the user | “email”, “e-mail”, “mail to” |
 
-## Add one
+## Add one somebody else wrote
 
-**Settings › Tools › Find** lists skills from a known collection. You read the whole skill before adding it, and
+**Find more**, at the foot of Library › Skills, lists skills from a known collection. You read the whole skill before adding it, and
 **Remove** takes it away again. Ask for one in a chat and Primnox can look for it too; installing always asks you.
 
 In a Code session, a project's own skills work as commands: see [Commands and skills](code-customise.html).
 
-## Write one
+## Write one by hand
 
 A skill is a folder with a `SKILL.md`:
 

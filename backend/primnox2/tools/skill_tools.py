@@ -5,7 +5,7 @@ text and where it comes from, because once added the model follows it.
 """
 from __future__ import annotations
 
-from ..skills import finder
+from ..skills import finder, maker
 from .registry import LOW, MEDIUM, ToolContext, ToolSpec, register
 
 
@@ -68,11 +68,46 @@ def _install(args: dict, ctx: ToolContext) -> dict:
     return {"status": "success", "summary": f"added skill {done['name']}", "output": out}
 
 
+def _draft(args: dict) -> dict:
+    return {k: args.get(k) for k in ("title", "description", "triggers", "example")} | {"body": args.get("instructions")}
+
+
+def _make_describe(args: dict) -> str:
+    try:
+        d = maker.tidy(_draft(args))
+    except ValueError as exc:
+        return f"Primnox wanted to keep a skill, but it can't yet: {exc}"
+    return (f"Keep the skill “{d['title']}”?\n\n{d['description']}\n\nPrimnox will follow the text below whenever a "
+            f"message mentions: {', '.join(d['triggers'])}. You can change it or remove it in Library › Skills.")
+
+
+def _make_preview(args: dict, ctx: ToolContext) -> str:
+    return str(args.get("instructions") or "")
+
+
+def _make_precheck(args: dict, ctx: ToolContext) -> str | None:
+    try:
+        maker.tidy(_draft(args))
+    except ValueError as exc:
+        return str(exc)
+    return None
+
+
+def _make(args: dict, ctx: ToolContext) -> dict:
+    try:
+        done = maker.save(_draft(args))
+    except ValueError as exc:
+        return {"status": "error", "summary": str(exc), "output": str(exc)}
+    return {"status": "success", "summary": f"kept the skill {done['title']}",
+            "output": f"Kept the skill “{done['title']}”. It is in Library › Skills, and comes in by itself from the next message."}
+
+
 def _remove(args: dict, ctx: ToolContext) -> dict:
     name = (args.get("name") or "").strip().lower()
-    if finder.remove(name):
+    if maker.remove(name) or finder.remove(name):
         return {"status": "success", "summary": f"removed skill {name}", "output": f"Removed the skill {name}."}
-    msg = f"There is no downloaded skill called {name}. Primnox's own skills can't be removed."
+    msg = (f"There is no skill called {name} that the user made or added. Primnox's own can't be removed, "
+           "but they can be turned off in Library › Skills.")
     return {"status": "error", "summary": msg, "output": msg}
 
 
@@ -103,9 +138,32 @@ _install_spec = ToolSpec(
 _install_spec.preview = _preview  # the card's code block: the instructions being added
 register(_install_spec)
 
+_make_spec = ToolSpec(
+    name="make_skill",
+    description=("Keep a skill: instructions Primnox follows from now on whenever a message needs them. Use it when the "
+                 "user asks for a skill, or says how they always want a kind of task done. They read it and decide."),
+    parameters={
+        "title": {"type": "string", "required": True, "description": "1 to 4 plain words."},
+        "description": {"type": "string", "required": True, "description": "One line: what it does for them."},
+        "triggers": {"type": "string", "required": True,
+                     "description": "4 to 10 short phrases they would type when they want this, separated by commas."},
+        "example": {"type": "string", "required": False, "description": "One message to try it with."},
+        "instructions": {"type": "string", "required": True,
+                         "description": "The skill, in Markdown: steps, what a good result looks like, what to avoid, checks."},
+    },
+    danger=MEDIUM,
+    always_ask=True,
+    persistent=True,
+    prompt=_make_describe,
+    precheck=_make_precheck,
+    handler=_make,
+)
+_make_spec.preview = _make_preview
+register(_make_spec)
+
 register(ToolSpec(
     name="remove_skill",
-    description="Remove a skill the user downloaded, when they ask.",
+    description="Remove a skill the user made or downloaded, when they ask.",
     parameters={"name": {"type": "string", "required": True, "description": "The skill's name."}},
     danger=MEDIUM,
     handler=_remove,

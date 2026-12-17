@@ -97,7 +97,8 @@ const T: Record<string, Info> = {
   read_skill: { area: 'Sandbox', label: 'Read a skill', about: 'Reads a skill’s instructions.' },
   find_skill: { area: 'Sandbox', label: 'Find a skill', about: 'Looks in known collections for a skill Primnox doesn’t have yet.' },
   install_skill: { area: 'Sandbox', label: 'Add a skill', about: 'Adds a skill it found, after you read it and agree. Text only.' },
-  remove_skill: { area: 'Sandbox', label: 'Remove a skill', about: 'Removes a skill you added.' },
+  remove_skill: { area: 'Sandbox', label: 'Remove a skill', about: 'Removes a skill you made or added.' },
+  make_skill: { area: 'Sandbox', label: 'Keep a new skill', about: 'Keeps a skill it wrote for you, after you read it and agree.' },
 
   create_workspace: { area: 'Workspaces', label: 'Make a workspace', about: 'Starts a versioned workspace for a larger piece of work.' },
   read_workspace: { area: 'Workspaces', label: 'Read a workspace', about: 'Reads back a workspace it made.' },

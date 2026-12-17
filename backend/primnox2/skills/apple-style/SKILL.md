@@ -1,6 +1,8 @@
 ---
 name: apple-style
 description: pages and apps in the style of iPhone, iPad and Mac apps
+title: Apple look
+example: Make a page for my coffee stall in Apple style
 triggers: apple style, apple-style, apple design, apple look, apple-like, looks like apple, look like apple, look like an apple, like an iphone app, like an ios app, like a mac app, ios style, ios-style, ios look, ios design, iphone style, iphone look, macos style, macos look, mac style, liquid glass, human interface guidelines
 with: ui-design, ui-feel
 ---

@@ -495,6 +495,8 @@ export function ChatView({
   onEndIncognito,
   onManageModels,
   onRenameConversation,
+  toTry,
+  onTried,
   onStartIncognito,
   onDeleteConversation,
   railCollapsed,
@@ -533,6 +535,8 @@ export function ChatView({
   onManageModels: () => void;
   onRenameConversation: (title: string) => Promise<unknown>;
   onStartIncognito: () => void;
+  toTry?: string | null;
+  onTried?: () => void;
   onDeleteConversation: () => void;
   railCollapsed: boolean;
   onExpandRail: () => void;
@@ -591,6 +595,15 @@ export function ChatView({
   }, [state.id, state.incognito]);
   /* …and across restarts (data/draftStore.ts). */
   usePersistedDraft(state.id, state.incognito, draft, setDraft);
+
+  /* A skill's example, put in the box to be sent or changed. */
+  useEffect(() => {
+    if (!toTry) return;
+    setDraft(toTry);
+    onTried?.();
+    focusComposer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toTry]);
 
   /* Choosing a tool, a starter or a command puts text in the composer; the
      caret has to follow it. Focus used to stay on the button that was

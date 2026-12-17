@@ -175,3 +175,70 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
   .pnx-empty-art { position: absolute; right: -10%; bottom: -3%; width: 72%; max-height: none; padding: 0; z-index: 0; }
   .pnx-empty[data-compact] .pnx-empty-art { width: 52%; max-height: none; opacity: 0.4; }
 }
+
+/* ── Skills ─────────────────────────────────────────────────────────────── */
+.pnx-skill-ask { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: 6px; min-height: 290px; box-sizing: border-box; padding: 30px 32px 24px; border-radius: 24px; animation: pnx-tile-in 620ms var(--pnx-ease-spring) both; }
+.pnx-skill-ask .pnx-tile-art { inset: 0 0 0 auto; width: 52%; height: 100%; opacity: 0.5; }
+.pnx-skill-q { font-size: 17px; font-weight: 600; }
+.pnx-skill-ask textarea { flex: 1; width: 100%; min-height: 96px; resize: none; border: 0; outline: none; padding: 0; background: none; color: inherit; font: inherit; font-size: clamp(28px, 4.4vw, 48px); line-height: 1.08; font-weight: 700; letter-spacing: -0.046em; field-sizing: content; max-height: 40vh; }
+.pnx-skill-ask textarea::placeholder { color: inherit; opacity: 0.62; }
+.pnx-skill-ask:focus-within { box-shadow: 0 0 0 3px var(--colorNeutralBackground3), 0 0 0 6px var(--colorNeutralForeground1); }
+.pnx-skill-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.pnx-skill-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
+.pnx-skill-ideas button, .pnx-word { border: 0; border-radius: 99px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; color: inherit; background: rgba(12, 12, 20, 0.12); transition: background-color 160ms, transform 300ms var(--pnx-ease-spring); }
+.pnx-skill-ideas button:hover { background: rgba(12, 12, 20, 0.22); }
+.pnx-skill-ideas button:active { transform: scale(0.96); }
+.pnx-skill-ideas button:focus-visible { outline: 2px solid var(--pnx-ink); outline-offset: 2px; }
+.fui-FluentProvider .pnx-skill-foot .fui-Button { flex: none; background: var(--pnx-ink); color: #fff; border-color: transparent; }
+.fui-FluentProvider .pnx-skill-foot .fui-Button:disabled { background: rgba(12, 12, 20, 0.16); color: rgba(12, 12, 20, 0.6); }
+.pnx-skill-busy { font-size: 17px; font-weight: 600; }
+.pnx-skill-group { margin-top: 36px; }
+.pnx-skill-grid { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.pnx-skill-grid li { display: flex; }
+.pnx-skill { min-height: 216px; padding: 18px 20px; }
+.pnx-skill .pnx-tile-title { font-size: 25px; -webkit-line-clamp: 2; }
+.pnx-skill .pnx-tile-art { inset: auto 0 0 auto; width: 62%; height: 56%; }
+.pnx-skill-about::first-letter, .pnx-look-about::first-letter { text-transform: uppercase; }
+.fui-FluentProvider .fui-DialogTitle:has(+ .pnx-look) { font-size: 34px; line-height: 1.1; letter-spacing: -0.045em; }
+.pnx-skill-about { position: relative; z-index: 1; font-size: 14px; line-height: 1.35; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.pnx-skill[data-off] { background: var(--pnx-desk); color: var(--colorNeutralForeground3); }
+
+.pnx-draft { border-radius: 24px; overflow: hidden; background: var(--pnx-desk); animation: pnx-tile-in 620ms var(--pnx-ease-spring) both; }
+.pnx-draft-head { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; min-height: 180px; box-sizing: border-box; padding: 26px 30px; }
+.pnx-draft-head .pnx-tile-art { inset: 0 0 0 auto; width: 46%; height: 100%; }
+.pnx-draft-head input { width: 100%; border: 0; border-radius: 8px; outline: none; background: none; color: inherit; font: inherit; padding: 2px 0; }
+.pnx-draft-head input:focus-visible { background: rgba(12, 12, 20, 0.1); }
+.pnx-draft-head .pnx-draft-title { font-size: clamp(30px, 4.4vw, 50px); line-height: 1.05; font-weight: 700; letter-spacing: -0.05em; }
+.pnx-draft-head .pnx-draft-about { font-size: 17px; font-weight: 600; }
+.pnx-draft-part { display: flex; flex-direction: column; gap: 10px; padding: 20px 30px 0; }
+.pnx-draft-label { font-size: 14px; font-weight: 600; color: var(--colorNeutralForeground3); }
+.fui-FluentProvider .pnx-draft-part .fui-Textarea { border: 0; border-radius: 16px; background: var(--pnx-desk-up); max-height: none; }
+.fui-FluentProvider .pnx-draft-part .fui-Textarea::after { display: none; }
+.fui-FluentProvider .pnx-draft-part textarea { max-height: 60vh; padding: 16px 18px; font-size: 16px; line-height: 1.55; }
+.pnx-words { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pnx-word { display: inline-flex; align-items: center; gap: 8px; background: var(--pnx-desk-up); color: var(--colorNeutralForeground1); }
+.pnx-word:hover { text-decoration: line-through; }
+.pnx-word:focus-visible { outline: 2px solid var(--colorStrokeFocus2); }
+.pnx-words input { width: 130px; border: 0; outline: none; background: none; color: var(--colorNeutralForeground1); font: inherit; font-size: 14px; padding: 8px 6px; }
+.pnx-words input:focus-visible { box-shadow: 0 2px 0 var(--pnx-main); }
+.pnx-draft-change { display: flex; gap: 8px; padding: 16px 30px 0; }
+.pnx-draft-change .fui-Input { flex: 1; min-width: 0; border-radius: 99px; }
+.pnx-draft-end { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 24px 30px 28px; }
+.pnx-draft-note { margin-left: auto; color: var(--colorNeutralForeground3); }
+
+.pnx-look { display: flex; flex-direction: column; align-items: flex-start; }
+.pnx-look-about { margin: 0 0 6px; font-size: 17px; line-height: 1.45; }
+.pnx-look-try { box-sizing: border-box; width: 100%; margin: 12px 0 18px; padding: 18px 20px; border-radius: 16px; background: #8E95E1; color: var(--pnx-ink); font-size: 21px; line-height: 1.25; font-weight: 700; letter-spacing: -0.03em; }
+.pnx-look-words { margin: 4px 0 16px; line-height: 1.5; }
+.pnx-look details { width: 100%; }
+.pnx-look summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.pnx-look-body { max-height: 44vh; overflow: auto; padding: 4px 18px; border-radius: 16px; background: var(--pnx-desk-up); }
+@media (max-width: 640px) {
+  .pnx-skill-ask { padding: 22px; min-height: 340px; }
+  .pnx-skill-foot { flex-direction: column; align-items: stretch; }
+  .pnx-skill-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pnx-skill { padding: 14px; }
+  .pnx-skill .pnx-tile-title { font-size: 20px; }
+  .pnx-draft-part, .pnx-draft-change, .pnx-draft-end, .pnx-draft-head { padding-inline: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .pnx-skill-ask, .pnx-draft { animation: none; } }

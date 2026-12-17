@@ -1,6 +1,8 @@
 ---
 name: spreadsheets
 description: making an Excel file people can use and change
+title: Excel files
+example: Make an Excel file to track rent for 4 flatmates
 triggers: excel file, excel sheet, excel template, excel workbook, in excel, as an excel, as excel, to excel, make a spreadsheet, create a spreadsheet, build a spreadsheet, a spreadsheet for, a spreadsheet to, a spreadsheet of, spreadsheet template, budget spreadsheet, budget sheet, workbook, xlsx file, as an xlsx, as a spreadsheet
 ---
 

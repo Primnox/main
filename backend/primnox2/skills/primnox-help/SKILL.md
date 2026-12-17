@@ -1,6 +1,8 @@
 ---
 name: primnox-help
 description: questions about Primnox itself: what it can do, where things are, how to set them up
+title: Ask about Primnox
+example: What can you do?
 triggers: primnox, this app, what can you do, what are your features, your features, your skills, what skills, can you code, keyboard shortcut, shortcuts, slash command, code tab, the code tab, lessons tab, the library tab, where is the, how do i change the model, switch model, change the model, accent colour, accent color, dark mode, light mode, incognito, artifact panel, export the artifact, download the artifact, save as pdf, artifact as pdf, artifact to pdf, save video, save the video, save audio, settings tab, connect gmail, connect github, connect notion, connect slack, rewind, undo the changes
 ---
 
@@ -111,5 +113,8 @@ Its tools are listed in every turn (files in your personal folders, the
 project in Code, a sandbox for Python, JavaScript and shell, web search and
 links when connected, memory, calendar, connected apps, workspaces, slide
 decks). Its skills are listed too, and it reads one when a task needs it.
+Skills have their own page, Library > Skills: say what Primnox should be good at and
+it writes the skill for you to read, change and save; turn any skill on or off; try one.
+Asking in a chat works too: it shows the skill and asks before keeping it.
 Primnox remembers lasting facts about you when you ask it to, and you can
 see and delete them in Memory.

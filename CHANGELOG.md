@@ -2,6 +2,15 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Skills you make by asking (2026-12-17)
+
+- **Library › Skills.** Say what Primnox should be good at and the model writes the skill. Read it, change it, or ask for
+  a change in your own words. Nothing is kept until you save it. Asking in a chat works too, and asks before keeping.
+- Every skill is a tile with its whole text, something to try and a switch. One that is off is never read.
+- **Seven everyday skills**: trips, CVs and cover letters, captions and posts, food, hard choices, learning anything and
+  interview practice. They cost nothing until a message needs them.
+- A skill you made works together with Primnox's own instead of replacing them.
+
 ### The desk: a new look (2026-12-17)
 
 - **Primnox opens on your desk**: large coloured tiles of what you are working on (chats, files, Code sessions, notes

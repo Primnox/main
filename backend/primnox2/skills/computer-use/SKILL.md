@@ -1,6 +1,8 @@
 ---
 name: computer-use
 description: clicking, typing and reading in another application's window
+title: Use my apps
+example: Open Notepad and write my shopping list in it
 triggers: type into, click the, press the button, that window, this window, on my screen, on screen, open the app, my browser, notepad, explorer, take control, control the window, fill in the form, what does it say, read the window, switch to, the dialog, the popup
 ---
 

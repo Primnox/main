@@ -25,6 +25,7 @@ and `triggers`; everything after it is the instruction body.
 """
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -61,6 +62,13 @@ class Skill:
     root: Path | None = None
     # Where a downloaded skill came from (skills/finder.py); None for Primnox's own.
     source: str | None = None
+    # What people see: a name in plain words, and a message to try it with.
+    title: str = ""
+    example: str = ""
+    # The day the user made it (skills/maker.py); empty for every other skill.
+    made: str = ""
+    # Not in the list every turn carries: its triggers alone bring it in.
+    quiet: bool = False
 
     def index_line(self) -> str:
         desc = self.description if len(self.description) <= 200 else self.description[:197].rstrip() + "…"
@@ -136,14 +144,40 @@ def _parse(text: str, fallback_name: str, root: Path | None = None) -> Skill | N
         body=body,
         root=root,
         source=source,
+        title=fields.get("title", ""),
+        example=fields.get("example", ""),
+        made="" if source else fields.get("made", ""),
+        quiet=fields.get("quiet", "").lower() in ("yes", "true"),
     )
 
 
 _cache: dict[str, Skill] | None = None
+_off: set[str] = set()
+OFF_FILE = "off.json"
+
+
+def switched_off() -> set[str]:
+    """The skills the user turned off (skills/maker.py)."""
+    all_skills()
+    return set(_off)
+
+
+def _read_off() -> set[str]:
+    try:
+        from .finder import user_dir
+        names = json.loads((user_dir() / OFF_FILE).read_text(encoding="utf-8"))
+        return {str(n) for n in names} if isinstance(names, list) else set()
+    except Exception:
+        return set()   # none turned off, or storage not configured yet
+
+
+def active_skills() -> dict[str, Skill]:
+    known = all_skills()
+    return {n: s for n, s in known.items() if n not in _off} if _off else known
 
 
 def all_skills(refresh: bool = False) -> dict[str, Skill]:
-    global _cache
+    global _cache, _off
     if _cache is not None and not refresh:
         return _cache
     found: dict[str, Skill] = {}
@@ -168,24 +202,25 @@ def all_skills(refresh: bool = False) -> dict[str, Skill]:
         if skill and skill.name and skill.name not in found:
             found[skill.name.lower()] = skill
     _cache = found
+    _off = _read_off()
     return found
 
 
 def index() -> str:
     """The always-present cost: one line each, so the model knows what exists."""
-    skills = all_skills()
+    skills = [s for s in active_skills().values() if not s.quiet]
     if not skills:
         return ""
-    lines = "\n".join(s.index_line() for s in skills.values())
+    lines = "\n".join(s.index_line() for s in skills)
     return ("Skills — extra instructions available on demand. Ask for one with "
             '<tool name="read_skill">{"name": "…"}</tool> if a turn needs it:\n'
             f"{lines}\n"
             "If none of these fits a task a skill would clearly help with, find_skill "
-            "looks in known collections; install_skill adds one only after the user agrees.")
+            "looks in known collections; install_skill adds one only after the user agrees. make_skill keeps one the user asks for.")
 
 
 def get(name: str) -> Skill | None:
-    return all_skills().get((name or "").strip().lower())
+    return active_skills().get((name or "").strip().lower())
 
 
 # Skill bodies are inlined into the prompt, so an unbounded selection is an
@@ -242,12 +277,14 @@ def select(text: str, limit: int = 2) -> list[Skill]:
     """
     lowered = (text or "").lower()
     scored: list[tuple[int, Skill]] = []
-    for skill in all_skills().values():
+    mine: list[tuple[int, Skill]] = []
+    for skill in active_skills().values():
         matched = [t for t in skill.triggers if _says(lowered, t)]
         if matched:
-            scored.append((max(len(t) for t in matched), skill))
-    if not scored:
+            (mine if skill.made else scored).append((max(len(t) for t in matched), skill))
+    if not scored and not mine:
         return []
+    mine.sort(key=lambda pair: (-pair[0], pair[1].name))
     scored.sort(key=lambda pair: (-pair[0], pair[1].name))
 
     # Only skills matching as specifically as the best one. Two skills that
@@ -256,9 +293,14 @@ def select(text: str, limit: int = 2) -> list[Skill]:
     # bare "deck", and loading both hands the model one set of instructions for
     # building an HTML deck and another for building a .pptx, for the same
     # sentence. An exact tie is real ambiguity and does load both.
-    best = scored[0][0]
-    chosen: list[Skill] = []
-    spent = 0
+    #
+    # One the user made is not an alternative to anything: "my invoices, my way"
+    # and "how to make a PDF" are both needed for an invoice as a PDF. It comes
+    # first, and takes none of the places.
+    chosen: list[Skill] = [s for _, s in mine[:2]]
+    spent = sum(len(s.body) for s in chosen)
+    limit += len(chosen)
+    best = scored[0][0] if scored else 0
     for score, skill in scored:
         if score < best or len(chosen) >= limit:
             break
@@ -268,7 +310,7 @@ def select(text: str, limit: int = 2) -> list[Skill]:
         spent += len(skill.body)
 
     # Companions, in what is left of the budget.
-    known, matched = all_skills(), {s.name for _, s in scored}
+    known, matched = active_skills(), {s.name for _, s in scored}
     for skill in list(chosen):
         for name in skill.along + [n for n in skill.pairs if n in matched]:
             extra = known.get(name)

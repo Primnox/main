@@ -173,20 +173,32 @@ def skills() -> None:
     body = f"""A skill is a page of instructions Primnox reads when a task needs it: how to make a deck that looks right,
 how to draw a lesson, what the sandbox can't reach. Only the ones your message calls for are read, so the rest cost nothing.
 
+## Make your own
+
+Open **Library › Skills** and say what Primnox should be good at, like "write my captions the way I talk". The model you
+have chosen writes the skill. Read it, change any of it, or ask for a change in your own words, then **Save**. Nothing is
+kept before that.
+
+You can ask in a chat too: "make a skill for how I like my invoices". Primnox shows you the whole skill and asks first.
+
+A skill you made works together with the ones below: yours says how you like an invoice, Primnox's says how to make a PDF.
+
+Every skill has a switch and, on its tile, something to try. One that is off is never read.
+
 ## The {len(rows)} that come with Primnox
 
 | Skill | What it's for | Read when you say things like |
 |---|---|---|
 """ + "\n".join(rows) + """
 
-## Add one
+## Add one somebody else wrote
 
-**Settings › Tools › Find** lists skills from a known collection. You read the whole skill before adding it, and
+**Find more**, at the foot of Library › Skills, lists skills from a known collection. You read the whole skill before adding it, and
 **Remove** takes it away again. Ask for one in a chat and Primnox can look for it too; installing always asks you.
 
 In a Code session, a project's own skills work as commands: see [Commands and skills](code-customise.html).
 
-## Write one
+## Write one by hand
 
 A skill is a folder with a `SKILL.md`:
 

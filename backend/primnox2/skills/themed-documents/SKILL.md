@@ -1,6 +1,8 @@
 ---
 name: themed-documents
 description: making a PDF, Word document or styled chart
+title: PDF and Word
+example: Make a one page PDF about saving water at home
 triggers: pdf, docx, word document, word file, as a document, into a document, make a document, create a document, write a report, make a report, create a report, pdf report, bar chart, pie chart, line chart, make a chart, draw a chart, chart of, plot the, plot a, plot y, plot x, plot f, graph y, graph of, draw a graph, save it as a file, as a file
 ---
 

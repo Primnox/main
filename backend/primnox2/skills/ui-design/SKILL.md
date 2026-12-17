@@ -1,6 +1,8 @@
 ---
 name: ui-design
 description: making any page, app or screen look designed, not generated
+title: Screen design
+example: Design a website for my sister’s bakery
 triggers: landing page, homepage, home page, portfolio site, portfolio page, pricing page, login page, signup page, sign up page, settings page, checkout page, build a website, make a website, create a website, design a website, website for my, make a web page, build a web page, make a webpage, user interface, ui, ux, ui design, web design, frontend, front end, full stack app, full-stack app, redesign, restyle, look better, look nicer, look good, looks bad, look professional, prettier, ugly, polish the design, better design, modern design
 with: ui-feel
 pairs: backend-building

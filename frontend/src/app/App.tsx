@@ -41,6 +41,7 @@ import { SavingNotice } from '../web/SavingNotice';
 const CodeView = screen(() => import('./views/CodeView').then((m) => m.CodeView));
 const ProjectsView = screen(() => import('./views/ProjectsView').then((m) => m.ProjectsView));
 const MemoryView = screen(() => import('./views/MemoryView').then((m) => m.MemoryView));
+const SkillsView = screen(() => import('./views/SkillsView').then((m) => m.SkillsView));
 const NotesView = screen(() => import('./views/NotesView').then((m) => m.NotesView));
 const CalendarView = screen(() => import('./views/CalendarView').then((m) => m.CalendarView));
 const ArtifactPanel = screen(() => import('./ArtifactPanel').then((m) => m.ArtifactPanel));
@@ -76,6 +77,7 @@ const OPEN_ERROR_TITLE_MAX = 48;
    a tab that only says "not here" is worse than no tab. */
 const LIBRARY_TABS: { view: RailView; label: string }[] = ([
   { view: 'library', label: 'Files' },
+  { view: 'skills', label: 'Skills' },
   { view: 'notes', label: 'Notes' },
   { view: 'projects', label: 'Projects' },
   { view: 'calendar', label: 'Calendar' },
@@ -109,6 +111,7 @@ const VIEW_TITLES: Record<RailView, string> = {
   notes: 'Notes',
   calendar: 'Calendar',
   library: 'Library',
+  skills: 'Skills',
   admin: 'Admin',
 };
 import { AccountGate } from './account/AccountGate';
@@ -547,6 +550,12 @@ function Shell() {
   // incognito one (it offered back a chat that promised to keep nothing).
   /* What Home's tiles open. */
   const [codeOpen, setCodeOpen] = useState<{ id: string; n: number } | null>(null);
+  /* A message put in a new chat's box for you to send: a skill's "Try it". */
+  const [toTry, setToTry] = useState<string | null>(null);
+  const tryText = (text: string) => {
+    navigate('chats');
+    newChat().then(() => setToTry(text), () => undefined);
+  };
   const desk: DeskActions = {
     chats: byRecency(conversations).slice(0, 12),
     openChat: (id) => openConversation(id).catch(() => undefined),
@@ -816,6 +825,8 @@ function Shell() {
                 <DeskContext.Provider value={desk}>
                 <ChatView
                   state={state}
+                  toTry={toTry}
+                  onTried={() => setToTry(null)}
                   conversationTitle={openTitle}
                   projectName={folders.find((f) => f.id === conversations.find((c) => c.id === state.id)?.folder_id)?.name}
                   notice={
@@ -915,6 +926,7 @@ function Shell() {
                   newChat(false, folderId).catch(() => undefined);
                 }}
               />}
+              {activeView === 'skills' && <SkillsView onTry={tryText} />}
               {activeView === 'memory' && <MemoryView />}
               {activeView === 'notes' && <NotesView selectedId={documentId} onSelect={setDocumentId} />}
               {activeView === 'calendar' && (

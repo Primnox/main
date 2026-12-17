@@ -1,6 +1,8 @@
 ---
 name: diagrams
 description: drawing a flowchart or diagram that explains something
+title: Diagrams
+example: Draw a flowchart of how a UPI payment works
 triggers: flowchart, flow chart, diagram, mermaid, sequence diagram, architecture diagram, er diagram, mind map, mindmap
 ---
 

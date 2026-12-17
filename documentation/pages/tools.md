@@ -4,7 +4,7 @@ lead: Everything the model can ask Primnox to do, and which of it asks you first
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-Primnox has 91 tools on Windows. The model asks for one, the app checks the request, asks you if it has to, runs it and hands back the result.
+Primnox has 92 tools on Windows. The model asks for one, the app checks the request, asks you if it has to, runs it and hands back the result.
 
 Under **Takes**, a `?` marks what can be left out. Under **Asks**: *every time* can't be switched off in Settings; *when set to* follows **Settings › Advanced › Permissions**; *no* only reads, or changes something inside Primnox that you can undo.
 
@@ -151,4 +151,5 @@ In a [Code session](code-permissions.html) the session's mode and the project's 
 | `read_skill` | Reads a skill's instructions | `name`, `file`? | no |
 | `find_skill` | Looks for a skill in known public collections | `query` | no |
 | `install_skill` | Adds one it found | `url` | every time |
-| `remove_skill` | Removes one you added | `name` | when set to |
+| `make_skill` | Keeps one it wrote for you | `title`, `description`, `triggers`, `example`?, `instructions` | every time |
+| `remove_skill` | Removes one you made or added | `name` | when set to |

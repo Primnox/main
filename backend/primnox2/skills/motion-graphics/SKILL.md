@@ -1,6 +1,8 @@
 ---
 name: motion-graphics
 description: animated explainers and motion graphics that play in the panel and save as a video
+title: Motion graphics
+example: Make a video about how rain forms
 triggers: motion graphics, motion graphic, make a video, make me a video, create a video, generate a video, a video about, video explaining, video that shows, explainer video, animated explainer, animate this, animate it, animate how, animated video, animated diagram, an animation, animation of, animation that, animation showing, animation explaining, video with music, video with sound, mp4 with music, mp4 with sound, animation with music, animation with sound
 ---
 

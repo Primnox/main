@@ -49,7 +49,7 @@ const ChatMode = bundleIcon(PnxChatFilled20, PnxChat20);
 const CodeBold = (props: React.ComponentProps<typeof PnxCode20>) => <PnxCode20 {...props} strokeWidth={2.25} />;
 const CodeMode = bundleIcon(CodeBold, PnxCode20);
 
-export type RailView = 'chats' | 'code' | 'projects' | 'study' | 'memory' | 'notes' | 'calendar' | 'library' | 'admin';
+export type RailView = 'chats' | 'code' | 'projects' | 'study' | 'memory' | 'notes' | 'calendar' | 'library' | 'skills' | 'admin';
 
 /* The sidebar has two modes, Chat and Code, chosen by the switch in its header
  * (not by a place in the list): the list below it is that mode's own. */
@@ -68,7 +68,7 @@ const PLACES: { view: RailView; label: string; icon: React.ReactElement }[] = [
 ];
 
 /** The views that live inside Library, so the rail shows Library while you are in one. */
-export const LIBRARY_VIEWS: ReadonlySet<RailView> = new Set<RailView>(['library', 'notes', 'projects', 'calendar', 'study']);
+export const LIBRARY_VIEWS: ReadonlySet<RailView> = new Set<RailView>(['library', 'skills', 'notes', 'projects', 'calendar', 'study']);
 const railValue = (view: RailView): RailView => (LIBRARY_VIEWS.has(view) ? 'library' : view);
 
 const useStyles = makeStyles({
