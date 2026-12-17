@@ -20,20 +20,24 @@ export const MAX_CARDS = 8;
 const HUES: Record<string, string> = { teal: COLOURS[0], green: COLOURS[0], lavender: COLOURS[1], purple: COLOURS[1], blue: COLOURS[1], bone: COLOURS[2], white: COLOURS[2], grey: COLOURS[2], amber: COLOURS[3], yellow: COLOURS[3], orange: COLOURS[3], clay: COLOURS[4], red: COLOURS[4], pink: COLOURS[4] };
 
 const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
-const say = (v: unknown, max: number): string => (typeof v === 'string' || typeof v === 'number' ? String(v).replace(/\s+/g, ' ').trim().slice(0, max) : '');
+/** One line of text. Cut at a word, and shown as cut: a model's long line ended "(Haleem is R". */
+const say = (v: unknown, max: number): string => {
+  const s = typeof v === 'string' || typeof v === 'number' ? String(v).replace(/\s+/g, ' ').trim() : '';
+  return s.length <= max ? s : `${s.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
+};
 const many = (v: unknown, max: number): unknown[] => (Array.isArray(v) ? v.slice(0, max) : []);
 
 function card(raw: unknown, at: number): Card | null {
   const c = obj(raw);
   if (!c) return null;
   const rows = (Array.isArray(c.rows) ? c.rows : Object.entries(obj(c.rows) ?? {}))
-    .slice(0, 8)
-    .map((r: unknown): [string, string] => (Array.isArray(r) ? [say(r[0], 60), say(r[1], 120)] : [say(obj(r)?.label, 60), say(obj(r)?.value, 120)]))
+    .slice(0, 12)
+    .map((r: unknown): [string, string] => (Array.isArray(r) ? [say(r[0], 60), say(r[1], 280)] : [say(obj(r)?.label, 60), say(obj(r)?.value, 280)]))
     .filter(([a, b]: [string, string]) => a || b);
-  const list = many(c.list, 10)
+  const list = many(c.list, 16)
     .map((i) => {
       const o = obj(i);
-      return o ? { text: say(o.text, 160), ...(typeof o.done === 'boolean' ? { done: o.done } : {}) } : { text: say(i, 160) };
+      return o ? { text: say(o.text, 240), ...(typeof o.done === 'boolean' ? { done: o.done } : {}) } : { text: say(i, 240) };
     })
     .filter((i) => i.text);
   const bars = many(c.bars, 12)

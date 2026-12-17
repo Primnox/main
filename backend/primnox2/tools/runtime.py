@@ -1042,8 +1042,20 @@ def parse_calls(text: str) -> list[dict]:
     """
     text = text or ""
     found: list[tuple[int, int, dict]] = []
-    for m in _TOOL_BLOCK.finditer(text):
+    mixed = {m.start(): m for m in _mixed_calls(text)}
+    pos = 0
+    while (m := _TOOL_BLOCK.search(text, pos)) is not None:
+        # One that began in our form and went on in DSML ends where the DSML does,
+        # not at some later call's </tool>.
+        if m.start() in mixed:
+            pos = mixed[m.start()].end()
+            continue
         found.append((m.start(), m.end(), _parse_body(m.group(1), m.group(2))))
+        pos = m.end()
+    for m in mixed.values():
+        call = _dsml_call(m)
+        if call is not None:
+            found.append((m.start(), m.end(), call))
     for m in _DSML_INVOKE.finditer(text):
         call = _dsml_call(m)
         if call is not None:
@@ -1129,6 +1141,34 @@ _DSML_PARAM = re.compile(
     rf"<{_BAR}\s*DSML\s*{_BAR}\s*parameter\s+name=\"([^\"]+)\"(?:\s+string=\"(true|false)\")?\s*>"
     rf"(.*?)</{_BAR}\s*DSML\s*{_BAR}\s*parameter\s*>",
     re.S)
+# Half and half: our opener, then DSML all the way down. Measured 2026-12-17 on
+# deepseek-v4.1-flash through OpenRouter: 2 of 19 first questions came back as
+#   <tool name="web_search">
+#   <｜DSML｜ parameter name="query" string="true">…</｜DSML｜ parameter>
+#   </｜DSML｜ invoke>
+#   </｜DSML｜ calls>
+# and each failed as an "unfinished tool call", though the call was whole.
+_DSML_MIXED = re.compile(
+    rf"<tool\s+name=\"([^\"]+)\"\s*>(?=\s*<{_BAR}\s*DSML\s*{_BAR}\s*parameter)(.*?)"
+    rf"(?:</{_BAR}\s*DSML\s*{_BAR}\s*(?:invoke|calls)\s*>|</tool>)",
+    re.S)
+# The same, with the arguments in our JSON and only the closing in DSML.
+_DSML_MIXED_JSON = re.compile(
+    rf"<tool\s+name=\"([^\"]+)\"\s*>\s*(\{{.*?\}})\s*(?:</{_BAR}\s*DSML\s*{_BAR}\s*parameter\s*>\s*)?"
+    rf"</{_BAR}\s*DSML\s*{_BAR}\s*invoke\s*>",
+    re.S)
+
+
+def _mixed_calls(text: str) -> list["re.Match"]:
+    def whole(body: str) -> bool:
+        # A document body that only quotes a DSML tag is not closed by it.
+        try:
+            return isinstance(json.loads(body, strict=False), dict)
+        except json.JSONDecodeError:
+            return False
+    return [*_DSML_MIXED.finditer(text), *(m for m in _DSML_MIXED_JSON.finditer(text) if whole(m.group(2)))]
+
+
 _DSML_ANY = re.compile(rf"</?{_BAR}\s*DSML\s*{_BAR}[^>]*>")
 
 
@@ -1324,7 +1364,10 @@ _UNTERMINATED_NAMES: list[str] = []
 
 def visible_text(text: str) -> str:
     """Strip machinery so the user sees prose, not protocol."""
-    without = _TOOL_BLOCK.sub("", text or "")
+    without = text or ""
+    for m in sorted(_mixed_calls(without), key=lambda m: -m.start()):
+        without = without[:m.start()] + without[m.end():]
+    without = _TOOL_BLOCK.sub("", without)
     for pattern in _variant_patterns():
         without = pattern.sub("", without)
     without = _PLAN_BLOCK.sub("", without)

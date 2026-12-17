@@ -432,3 +432,27 @@ def test_calendar_replies_that_claim_no_new_change_are_left_alone(conversation, 
     tid = run_turn(conversation, "what's on tomorrow?")
     assert wait_for_turn(tid) == "completed"
     assert reply in _final_text(conversation, tid) and state["n"] == 1
+
+def test_a_call_that_starts_in_our_form_and_goes_on_in_dsml_runs():
+    """deepseek-v4.1-flash, 2026-12-17: every word of the call is there, under two grammars."""
+    from primnox2.tools import runtime
+    mixed = ('<tool name="web_search">\n<｜DSML｜ parameter name="query" string="true">old buildings</｜DSML｜ parameter>\n'
+             '<｜DSML｜ parameter name="limit" string="false">6</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>')
+    want = {"name": "web_search", "arguments": {"query": "old buildings", "limit": 6}}
+    assert runtime.parse_calls(mixed) == [want]
+    assert runtime.visible_text("Looking.\n" + mixed) == "Looking."
+    assert runtime.parse_calls(mixed.replace("</｜DSML｜ invoke>\n</｜DSML｜ calls>", "</tool>")) == [want]
+    # A second call after it is its own, not swallowed by the first.
+    two = runtime.parse_calls(mixed + '\n<tool name="web_search">{"query": "food"}</tool>')
+    assert two == [want, {"name": "web_search", "arguments": {"query": "food"}}]
+    # Cut off before its end, it still doesn't run.
+    assert not [c for c in runtime.parse_calls(mixed[:mixed.index("</｜DSML｜ invoke>")]) if not c.get("malformed")]
+
+def test_a_call_in_our_json_closed_in_dsml_runs():
+    from primnox2.tools import runtime
+    reply = '<tool name="recall_memory">\n{"query": "food allergies"}</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n'
+    assert runtime.parse_calls(reply) == [{"name": "recall_memory", "arguments": {"query": "food allergies"}}]
+    assert runtime.visible_text("Checking.\n" + reply) == "Checking."
+    # Quoted inside an argument, the tag closes nothing.
+    quoted = '<tool name="recall_memory">{"query": "what is {}</｜DSML｜ invoke> for"}</tool>'
+    assert runtime.parse_calls(quoted) == [{"name": "recall_memory", "arguments": {"query": "what is {}</｜DSML｜ invoke> for"}}]

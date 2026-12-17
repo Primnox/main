@@ -369,3 +369,7 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .pnx-window.fui-DialogSurface:has(.pnx-window-body) { max-width: 720px; }
 .fui-FluentProvider .pnx-window .fui-DialogActions .fui-Button { white-space: nowrap; }
 .pnx-window-head[data-small] .pnx-tile-art { width: 32%; }
+/* Rows that are sentences. */
+.pnx-card-rows[data-long] > div { justify-content: flex-start; }
+.pnx-card-rows[data-long] dt { flex: none; width: 88px; font-weight: 700; overflow-wrap: anywhere; }
+.pnx-card-rows[data-long] dd { text-align: left; font-weight: 500; }

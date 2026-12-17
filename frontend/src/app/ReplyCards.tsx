@@ -24,7 +24,8 @@ function Tile({ card, at, alone }: { card: Card; at: number; alone: boolean }) {
         {card.big && <p className="pnx-card-big">{card.big}</p>}
         {card.text && <p className="pnx-card-text">{card.text}</p>}
         {card.rows.length > 0 && (
-          <dl className="pnx-card-rows">
+          // A plan's rows are sentences: those read from the left, under each other.
+          <dl className="pnx-card-rows" data-long={card.rows.some(([, b]) => b.length > 34) || undefined}>
             {card.rows.map(([a, b], i) => <div key={i}><dt>{a}</dt><dd>{b}</dd></div>)}
           </dl>
         )}
