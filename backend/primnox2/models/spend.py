@@ -109,6 +109,12 @@ def check() -> None:
             "Allow more for today, change the limit in Settings › Models, or use a model on this computer.")
 
 
+def is_free(model: "str | None") -> bool:
+    """OpenRouter's free models say so in their name, so the limit leaves them alone."""
+    name = (model or "").strip().lower()
+    return name.endswith(":free") or name == "openrouter/free"
+
+
 def strong_model() -> bool:
     try:
         return settings()["strong"]

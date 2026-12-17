@@ -87,6 +87,17 @@ def test_no_limit_a_new_day_and_a_free_model(monkeypatch, client):
     assert client.get("/spend").json()["spent"] == 9.0
 
 
+def test_a_free_model_still_answers_when_the_limit_is_used_up(monkeypatch, client):
+    asked = _reply(monkeypatch, cost=0)
+    profiles._write("spend.today", {**spend._today(), "usd": 9.0})
+    assert _say()["status"] == "failed" and not asked
+    chain = gateway.routing.chain()
+    monkeypatch.setattr(gateway.routing, "chain",
+                        lambda *a, **k: [gateway.routing.Candidate("active", chain[0].provider, "some/model:free")])
+    assert _say()["status"] == "completed" and asked
+    assert client.get("/spend").json()["spent"] == 9.0
+
+
 def test_a_provider_that_gives_no_price_is_said_to(monkeypatch, client):
     _reply(monkeypatch, cost=None)
     assert "cost_usd" not in _say()["assistant_message"]

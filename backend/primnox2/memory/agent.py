@@ -176,7 +176,7 @@ def _post_active(body: dict) -> dict:
         raise ValueError("the active chat model is not an OpenAI-compatible endpoint")
     url, headers, model = found
     from ..models import gateway, spend
-    paid = not gateway.active_provider()[0].is_local
+    paid = not gateway.active_provider()[0].is_local and not spend.is_free(model)
     if paid:
         spend.check()
     req = urllib.request.Request(url, data=json.dumps(dict(body, model=model)).encode(), headers=headers)

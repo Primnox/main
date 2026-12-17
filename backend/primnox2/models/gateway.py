@@ -1437,7 +1437,7 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
 
         # Raised, not skipped: the next provider would cost money as well, and a
         # quiet move to a local model would hide why the answer got worse.
-        if not cand.is_local:
+        if not cand.is_local and not spend.is_free(cand.model):
             spend.check()
 
         # An open breaker costs nothing to consult and saves a full connect
