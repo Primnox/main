@@ -26,6 +26,8 @@ const write = (chat: string, ids: string[]) => {
   for (const go of watching) go();
 };
 const watching = new Set<() => void>();
+/** The file to open again with a chat that has nothing else to show. */
+export const lastFileOf = (chat: string): string | null => read()[chat]?.slice(-1)[0] ?? null;
 /** Draws again when a chat gets its first file or loses its last. */
 export const useTabsChanged = () => useSyncExternalStore((go) => { watching.add(go); return () => void watching.delete(go); }, () => { try { return localStorage.getItem(KEY); } catch { return null; } });
 

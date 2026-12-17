@@ -7,7 +7,7 @@ import {
   Popover, PopoverSurface, PopoverTrigger, Textarea, ToggleButton, Tooltip, makeStyles, mergeClasses, tokens,
 } from '@fluentui/react-components';
 import {
-  PnxAdd, PnxAlignCenter, PnxAlignLeft, PnxAlignRight, PnxBold, PnxCalendar, PnxChart, PnxCheck, PnxCheckbox, PnxChevronDown, PnxDelete, PnxDismiss, PnxDropdown, PnxFill, PnxItalic, PnxList,
+  PnxAdd, PnxAlignCenter, PnxAlignLeft, PnxAlignRight, PnxBold, PnxCalendar, PnxChart, PnxCheck, PnxCheckbox, PnxComment, PnxChevronDown, PnxDelete, PnxDismiss, PnxDropdown, PnxFill, PnxItalic, PnxList,
   PnxMore, PnxPerson, PnxRedo, PnxStrike, PnxTable, PnxTextFont, PnxUnderline, PnxUndo,
 } from '@primnox/ui';
 import { letters } from '../../web/office/sheet';
@@ -21,6 +21,7 @@ import { keyHint } from '../shortcuts';
 import { LiveProblem, SavedNote } from './DocEditor';
 import { useLive } from './useLive';
 import { useSteps } from './useSteps';
+import type { Marks } from './useWorkFile';
 import './sheet.css';
 
 const ROW = 29;
@@ -72,7 +73,7 @@ function follow(move: (e: PointerEvent) => void, done?: () => void) {
   window.addEventListener('pointercancel', end);
 }
 
-export function SheetEditor({ id, title, content, version, newest, bar, note, problems, onSaved }: {
+export function SheetEditor({ id, title, content, version, newest, bar, note, problems, onSaved, noted, onPicked, onRemark, show }: Marks & {
   id: string;
   title: string;
   content: string;
@@ -126,6 +127,18 @@ export function SheetEditor({ id, title, content, version, newest, bar, note, pr
   const single = area.r1 === area.r2 && area.c1 === area.c2;
   const cell = page.cells[at(sel.r, sel.c)];
   const grid = useRef<HTMLDivElement>(null);
+  const said = useMemo(() => new Set((noted ?? []).flatMap((r) => (r.place?.k === 'cells' && !r.done && r.place.sheet === page.name ? [r.place.ref.split(':')[0]!] : []))), [noted, page.name]);
+  // The cell it opens on was chosen by nobody.
+  const opening = useRef(sel);
+  const told = useRef(onPicked);
+  told.current = onPicked;
+  const where = areaName(area);
+  useEffect(() => {
+    if (opening.current === sel && !tab) return;
+    told.current?.({ label: where, what: `${single ? 'cell' : 'cells'} ${where} of the sheet "${page.name}"`, place: { k: 'cells', sheet: page.name, ref: where } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- when another place is chosen, not when a cell changes
+  }, [where, page.name]);
+  useEffect(() => () => told.current?.(null), []);
   const box = useRef<HTMLInputElement>(null);
   const [view, setView] = useState({ x: 0, y: 0, w: 600, h: 600 });
 
@@ -187,6 +200,16 @@ export function SheetEditor({ id, title, content, version, newest, bar, note, pr
     reveal(y, x);
   };
   const back = () => grid.current?.focus({ preventScroll: true });
+  useEffect(() => {
+    const p = show?.place;
+    const a = p?.k === 'cells' ? readArea(p.ref) : null;
+    const i = p?.k === 'cells' ? file.sheets.findIndex((x) => x.name === p.sheet) : -1;
+    if (!a || i < 0) return;
+    setTab(i);
+    setSel({ r: a.r1, c: a.c1, r2: a.r2, c2: a.c2 });
+    reveal(a.r1, a.c1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each time it is asked for
+  }, [show?.n]);
   // Something done from the tools: the keys go back to the sheet, or Ctrl+Z would be said to a button.
   const opened = useRef(file);
   useEffect(() => {
@@ -469,14 +492,14 @@ export function SheetEditor({ id, title, content, version, newest, bar, note, pr
   // ── drawing ──────────────────────────────────────────────────────────────
   const drawCell = (r: number, c: number) => {
     const its = page.cells[at(r, c)];
-    const show = its ? work.show(page.name, r, c) : null;
+    const shows = its ? work.show(page.name, r, c) : null;
     const l = its?.s;
     const line = (side: string) => (l?.bd?.includes(side) ? '1px solid currentColor' : undefined);
     return (
       <div
         key={c} role="gridcell" aria-colindex={c} aria-selected={r >= area.r1 && r <= area.r2 && c >= area.c1 && c <= area.c2}
         aria-label={its?.k === 'check' ? (its.t === 'TRUE' ? 'Ticked' : 'Not ticked') : undefined}
-        className={`c${show?.num ? ' num' : ''}${show?.bad ? ' bad' : ''}`} title={show?.bad}
+        className={`c${shows?.num ? ' num' : ''}${shows?.bad ? ' bad' : ''}${said.has(at(r, c)) ? ' said' : ''}`} title={shows?.bad}
         style={{
           left: lefts[c]! + NUMS, width: widthOf(c), height: ROW, fontWeight: l?.b ? 650 : undefined, fontStyle: l?.i ? 'italic' : undefined,
           textDecoration: l?.u || l?.x ? `${l.u ? 'underline ' : ''}${l.x ? 'line-through' : ''}` : undefined, justifyContent: l?.a && { l: 'flex-start', c: 'center', r: 'flex-end' }[l.a],
@@ -485,9 +508,9 @@ export function SheetEditor({ id, title, content, version, newest, bar, note, pr
         }}
       >
         {its?.k === 'check' ? <span className="tick" data-on={its.t === 'TRUE'}>{its.t === 'TRUE' && <PnxCheck fontSize={13} />}</span>
-          : its?.k === 'list' ? <span className="pill"><span>{show?.text || 'Choose'}</span><PnxChevronDown fontSize={11} /></span>
-            : its?.k === 'person' && show?.text ? <span className="pill"><PnxPerson fontSize={13} /><span>{show.text}</span></span>
-              : show?.text ? <span>{show.text}</span> : null}
+          : its?.k === 'list' ? <span className="pill"><span>{shows?.text || 'Choose'}</span><PnxChevronDown fontSize={11} /></span>
+            : its?.k === 'person' && shows?.text ? <span className="pill"><PnxPerson fontSize={13} /><span>{shows.text}</span></span>
+              : shows?.text ? <span>{shows.text}</span> : null}
       </div>
     );
   };
@@ -561,6 +584,7 @@ export function SheetEditor({ id, title, content, version, newest, bar, note, pr
   const many = (x: number, one: string) => (x === 1 ? one : `${x} ${one}s`);
   const gridMenu = (
     <>
+      {onRemark && <><MenuItem icon={<PnxComment />} onClick={onRemark}>Comment</MenuItem><MenuDivider /></>}
       <MenuItem icon={<PnxAdd />} onClick={() => steps.set((f) => shift(f, n, 'r', area.r1, rowsN))}>{`Insert ${many(rowsN, 'row')} above`}</MenuItem>
       <MenuItem icon={<PnxAdd />} onClick={() => steps.set((f) => shift(f, n, 'r', area.r2 + 1, rowsN))}>{`Insert ${many(rowsN, 'row')} below`}</MenuItem>
       <MenuItem icon={<PnxAdd />} onClick={() => steps.set((f) => shift(f, n, 'c', area.c1, colsN))}>{`Insert ${many(colsN, 'column')} before`}</MenuItem>

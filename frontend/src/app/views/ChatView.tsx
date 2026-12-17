@@ -39,7 +39,8 @@ import { api, errorText, type Adjust, type ConversationState, type TurnFeedback 
 import { IS_WEB } from '../../lib/platform';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
-import { freshName, type NewFile } from '../workspace/newFiles';
+import { lastFileOf } from '../workspace/tabs';
+import { freshName, fromComputer, type NewFile } from '../workspace/newFiles';
 import { pastedAsFile } from '../../lib/longPaste';
 import { readDismissed, rememberDismissed } from '../../lib/dismissedNotices';
 import { unsentFiles } from '../../lib/unsentFiles';
@@ -1245,13 +1246,25 @@ export function ChatView({
     openArtifact(art.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.id]);
+  /** A chat nobody has spoken in is called after the file in it, or the list says "New chat" for each. */
+  const nameAfter = (title: string) => {
+    if (!state.incognito && state.turns.length === 0 && /^new chat$/i.test(conversationTitle)) onRenameConversation(title).catch(() => undefined);
+  };
+  // Opened again with nothing said in it, its file is all there is to see.
+  useEffect(() => {
+    const last = state.id && !state.incognito && state.turns.length === 0 ? lastFileOf(state.id) : null;
+    if (last) setArtifactId(last);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- when a chat is opened, not when it changes
+  }, [state.id]);
   const startFile = async (f: NewFile) => {
     if (!state.id) return;
     try {
-      const made = await api.startArtifact(state.id, freshName(chatArtifacts.map((a) => a.title)), f.kind, f.content);
+      const made = await api.startArtifact(state.id, f.title ?? freshName(chatArtifacts.map((a) => a.title)), f.kind, f.content);
       // Not openArtifact: that puts the keys on the panel's tabs, and a new page takes them itself.
       artifactOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       setArtifactId(made.id);
+      if (f.left) setComposerError(f.left);
+      if (f.title) nameAfter(f.title);
     } catch (e) {
       setComposerError(errorText(e, 'Could not make a new file.'));
     }
@@ -1636,6 +1649,9 @@ export function ChatView({
           onInsert={insertLeadIn}
           onOpenToolSettings={onOpenToolSettings}
           onNewFile={state.id && !state.incognito && !artifactId ? (f) => void startFile(f) : undefined}
+          filesHere={state.id && !state.incognito && !artifactId ? () => api.artifacts({ conversationId: state.id! }).then((r) => r.artifacts) : undefined}
+          onOpenFile={(x) => setArtifactId(x)}
+          onOpenSheet={state.id && !state.incognito && !artifactId ? (f) => void fromComputer(f).then(startFile, (e) => setComposerError(errorText(e, 'That file could not be opened.'))) : undefined}
           memoryOff={!!state.memoryOff}
           onToggleMemory={
             state.id && !state.incognito && state.turns.length === 0
@@ -2491,6 +2507,7 @@ export function ChatView({
             focusToken={artifactFocus}
             siblings={chatArtifacts}
             onSwitch={setArtifactId}
+            onNamed={nameAfter}
             onAsk={state.connected ? askFromArtifact : undefined}
             working={!!runningTurn}
             resizable={!contextOverlay}

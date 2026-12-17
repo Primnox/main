@@ -13,9 +13,9 @@ a place in the Library, and the model can read and change it. New kinds: `sheet`
 - [x] **+**: what this chat has made, then New: Docs, Slides, Design, Sheets, Data, Whiteboard; also from a chat with nothing in it
 - [x] The tabs of a chat are still there when it is opened again
 - [x] Full screen
-- [ ] Ask Primnox, in the floating bar of every kind, about the whole file or what is selected
+- [x] Ask Primnox, in the floating bar of every kind, about the whole file or what is selected
 - [x] Saves itself while you work; undo and redo; versions
-- [ ] Comments: add to a place, reply, resolve
+- [x] Comments: on words, a cell, a thing on a board or the whole file; reply, resolve; hand one or all to Primnox
 - [x] Share: copy, download, the kinds of file each can be saved as
 
 ## Docs
@@ -25,7 +25,7 @@ a place in the Library, and the model can read and change it. New kinds: `sheet`
 - [x] Tables: add and remove rows and columns
 - [x] Insert: quote, code, divider, picture, diagram, date; and / to insert while typing
 - [x] Outline of the document
-- [ ] Editing, Suggesting, Viewing
+- [x] Editing, Suggesting (accept or reject each), Viewing
 
 ## Sheets
 - [x] Name box, formula line, formulas that follow
@@ -36,7 +36,7 @@ a place in the Library, and the model can read and change it. New kinds: `sheet`
 - [x] Several sheets: add, rename, delete, move
 - [x] Insert and delete rows and columns; column width; sort; freeze
 - [x] Saves as Excel and CSV (charts are left out of the Excel file)
-- [ ] Opens an Excel or CSV file as a sheet
+- [x] Opens an Excel or CSV file as a sheet (the first 2,000 rows; charts are left behind)
 
 ## Whiteboard
 - [x] Endless canvas: pan, zoom

@@ -317,6 +317,9 @@ test('WS-005 a whiteboard: notes, shapes, connectors, pen, undo, templates, and 
   await shot(p, 'board-retro');
   if (!phone) {
     const f = board.locator('.ci.frame').first();
+    // The view is still moving to show the whole new board.
+    let at = '';
+    await expect.poll(async () => { const was = at; at = JSON.stringify(await note('Demo').boundingBox()); return was === at; }, { intervals: [250] }).toBe(true);
     const had = (await note('Demo').boundingBox())!;
     const fb = (await f.boundingBox())!;
     await p.mouse.move(fb.x + fb.width / 2, fb.y + fb.height - 20);
@@ -468,4 +471,144 @@ test('WS-010 the model makes slides, a board and a sheet, and they open to be wo
   await expect(panel.getByRole('grid').locator('[aria-rowindex="3"] [aria-colindex="2"]')).toHaveText('1200');
   await expect(panel.getByRole('tablist', { name: 'Open files' }).getByRole('tab')).toHaveText(['Deck', 'Ideas', 'Money']);
   await shot(p, 'model-made');
+});
+
+test('WS-011 comments: on words, on a cell, on a note; reply, resolve, and still there after a reload @core @phone', async ({ app }) => {
+  const p = app.page;
+  const panel = p.getByRole('complementary', { name: /^Artifact panel/ });
+  const side = panel.getByRole('complementary', { name: 'Comments' });
+  const fresh = side.getByLabel('New comment');
+  await p.getByRole('button', { name: 'New file' }).click();
+  await p.getByRole('menuitem', { name: 'Docs' }).click();
+  await expect(panel.locator('.pnx-doc')).toBeFocused();
+  await p.keyboard.type('Trip');
+  await p.keyboard.press('Enter');
+  await p.keyboard.type('We leave at six sharp.');
+  await expect(panel.getByText('Saved', { exact: true })).toBeAttached();
+  await panel.locator('.pnx-doc p').first().evaluate((el) => {
+    const r = document.createRange();
+    r.setStart(el.firstChild!, 3);
+    r.setEnd(el.firstChild!, 15);
+    getSelection()!.removeAllRanges();
+    getSelection()!.addRange(r);
+  });
+  await p.keyboard.press('Control+Alt+m');
+  await expect(fresh).toBeFocused();
+  await expect(side.locator('.new .about')).toHaveText('leave at six');
+  await p.keyboard.type('Too early?');
+  await p.keyboard.press('Enter');
+  const card = side.getByRole('group', { name: 'Comment: Too early?' });
+  await card.getByLabel('Reply').fill('Seven then');
+  await card.getByLabel('Reply').press('Enter');
+  await expect(card.getByText('Seven then')).toBeVisible();
+  // The words are tinted by the browser; the document itself has nothing new in it.
+  if (await p.evaluate(() => 'highlights' in CSS)) await expect.poll(() => p.evaluate(() => [...((CSS as unknown as { highlights: Map<string, Set<Range>> }).highlights.get('pnx-remark-on') ?? [])].map(String).join())).toBe('leave at six');
+  await shot(p, 'comments-doc');
+  await card.getByRole('button', { name: 'Resolve' }).click();
+  await expect(card).toHaveCount(0);
+  await side.getByRole('button', { name: 'Close comments' }).click();
+
+  await panel.getByRole('button', { name: 'Open or make a file' }).click();
+  await p.getByRole('menuitem', { name: 'Sheets' }).click();
+  const cell = panel.getByRole('grid').locator('[aria-rowindex="3"] [aria-colindex="2"]');
+  await cell.click();
+  await p.keyboard.type('1200');
+  await p.keyboard.press('Enter');
+  await cell.click({ button: 'right' });
+  await p.getByRole('menuitem', { name: 'Comment' }).click();
+  await fresh.fill('Is this per person?');
+  await fresh.press('Enter');
+  await expect(side.getByRole('button', { name: 'B3' }).first()).toBeVisible();
+  await side.getByRole('button', { name: 'Close comments' }).click();
+  await expect(cell).toHaveClass(/said/);
+
+  await panel.getByRole('button', { name: 'Open or make a file' }).click();
+  await p.getByRole('menuitem', { name: 'Whiteboard' }).click();
+  const board = panel.getByRole('application');
+  await panel.getByRole('button', { name: 'Kanban' }).click();
+  await panel.getByRole('button', { name: 'Comments' }).click();
+  await fresh.fill('Who owns this?');
+  await fresh.press('Enter');
+  await expect(side.getByText('The whole file')).toBeVisible();
+  await side.getByRole('button', { name: 'Close comments' }).click();
+  const note = board.locator('.ci.rect', { hasText: 'First task' });
+  await note.click({ button: 'right' });
+  await p.getByRole('menuitem', { name: 'Comment' }).click();
+  await fresh.fill('Move to Doing');
+  await fresh.press('Enter');
+  await side.getByRole('button', { name: 'Close comments' }).click();
+  await expect(board.getByRole('button', { name: /^1 comment on/ })).toBeVisible();
+  await shot(p, 'comments-board');
+  await app.saved();
+  await p.reload();
+  await app.ready();
+  // Nothing was ever said in this chat: it is found by its file's name, and opens on its files.
+  const bar = p.getByRole('button', { name: 'Show sidebar' });
+  // On a phone the chat that was open comes back with its files over everything.
+  await p.waitForTimeout(1500);
+  if (!(await panel.isVisible())) {
+    if (await bar.isVisible()) await bar.click();
+    await app.openChat(/^Trip/);
+  }
+  await panel.getByRole('tab', { name: 'Trip' }).click();
+  await panel.getByRole('button', { name: 'Comments' }).click();
+  await side.getByLabel('Resolved').click();
+  await expect(side.getByText('Seven then')).toBeVisible();
+});
+
+test('WS-012 suggesting: the document stays as it is until a suggestion is accepted @core @phone', async ({ app }) => {
+  const p = app.page;
+  const panel = p.getByRole('complementary', { name: /^Artifact panel/ });
+  const side = panel.getByRole('complementary', { name: 'Comments' });
+  await p.getByRole('button', { name: 'New file' }).click();
+  await p.getByRole('menuitem', { name: 'Docs' }).click();
+  const doc = panel.locator('.pnx-doc');
+  await expect(doc).toBeFocused();
+  await p.keyboard.type('Trip');
+  await p.keyboard.press('Enter');
+  await p.keyboard.type('We leave at six.');
+  await p.keyboard.press('Enter');
+  await p.keyboard.type('Bring rope.');
+  await expect(panel.getByText('Saved', { exact: true })).toBeAttached();
+  const mode = async (name: string) => { await panel.getByRole('button', { name: /^Mode:/ }).click(); await p.getByRole('menuitemradio', { name }).click(); };
+  await mode('Suggesting');
+  await doc.locator('p').nth(0).click();
+  await p.keyboard.press('End');
+  await p.keyboard.type(' Sharp.');
+  await doc.locator('p').nth(1).click();
+  await p.keyboard.press('End');
+  await p.keyboard.press('Enter');
+  await p.keyboard.type('And water.');
+  await expect(panel.getByRole('button', { name: 'Comments' })).toHaveText('2');
+  await panel.getByRole('button', { name: 'Comments' }).click();
+  const cards = side.getByRole('group', { name: 'Suggested change' });
+  await expect(cards).toHaveCount(2);
+  await shot(p, 'suggesting');
+  await expect(cards.first().locator('ins')).toHaveText('Sharp.');
+  await cards.first().getByRole('button', { name: 'Accept' }).click();
+  await expect(cards).toHaveCount(1);
+  await cards.first().getByRole('button', { name: 'Reject' }).click();
+  await expect(cards).toHaveCount(0);
+  await side.getByRole('button', { name: 'Close comments' }).click();
+  await mode('Editing');
+  await expect(doc.locator('p')).toHaveText(['We leave at six. Sharp.', 'Bring rope.']);
+});
+
+test('WS-013 an Excel file opens as a sheet, and the ask is about the cells chosen @core @phone', async ({ app }) => {
+  const p = app.page;
+  const panel = p.getByRole('complementary', { name: /^Artifact panel/ });
+  await p.getByLabel('Open a spreadsheet').setInputFiles({ name: 'costs.csv', mimeType: 'text/csv', buffer: Buffer.from('Item,Cost\nBus,"1,200"\nTent,800\n') });
+  await expect(panel.getByRole('tablist', { name: 'Open files' }).getByRole('tab', { name: 'costs' })).toBeVisible();
+  const grid = panel.getByRole('grid');
+  const cell = (r: number, c: number) => grid.locator(`[aria-rowindex="${r}"] [aria-colindex="${c}"]`);
+  await expect(cell(2, 2)).toHaveText('1,200');
+  await cell(2, 2).click();
+  await cell(3, 2).click({ modifiers: ['Shift'] });
+  await panel.getByRole('button', { name: 'Ask Primnox' }).click();
+  await expect(panel.getByRole('button', { name: /^About B2:B3/ })).toBeVisible();
+  await shot(p, 'ask-cells');
+  await panel.getByLabel('Ask for a change to this artifact').fill('make these bold');
+  await panel.getByRole('button', { name: 'Send this change' }).click();
+  await expect(app.asks.last()).toContainText('about cells B2:B3 of the sheet "costs": make these bold', { timeout: 15_000 });
+  await app.settled();
 });

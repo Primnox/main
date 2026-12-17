@@ -16,6 +16,10 @@
 - **Design**: artboards (Desktop, Phone, Square, Letter), layers, lining up, presenting, each artboard as a picture.
 - **Data**: paste rows or choose a file, pick a dashboard, an analysis, a scrolling story or a short, and Primnox builds it.
 - **New file** beside the message box starts one before anything has been said.
+- **Comments** on words, a cell, a note or the whole file: reply, resolve, or ask Primnox to do what one says.
+- **Suggesting** in documents: what you type is put forward, and each change is accepted or rejected on its own.
+- **Open Excel or CSV** as a sheet. **Ask Primnox** is about the cells or things you have chosen.
+- A chat with only files in it is named after the first one, and opens on them.
 - The model can make and change all of these, and is told which files are open and which you changed by hand.
 - Editing, Viewing or As text; Share holds copy, download and print; **Ask Primnox** sits in the same bar.
 - If the chat changes a document while you type in it, you choose which to keep.

@@ -6,7 +6,7 @@ import { api, errorText } from '../../lib/crs';
 export type LiveState = 'saved' | 'waiting' | 'saving' | 'failed' | 'moved';
 const PAUSE = 700;
 
-export function useLive({ id, content, version, read, onSaved }: {
+export function useLive({ id, content, version, read, onSaved, keep }: {
   id: string;
   /** What is saved now, and as which version. */
   content: string;
@@ -14,6 +14,8 @@ export function useLive({ id, content, version, read, onSaved }: {
   /** The work as it stands. */
   read: () => string;
   onSaved: (version: number, content: string) => void;
+  /** Where the work goes when it isn't a change to the file: what is suggested is kept beside it. */
+  keep?: (text: string) => Promise<void>;
 }) {
   const [state, setState] = useState<LiveState>('saved');
   const [why, setWhy] = useState('');
@@ -21,7 +23,8 @@ export function useLive({ id, content, version, read, onSaved }: {
   const timer = useRef(0);
   const dirty = useRef(false);
   const going = useRef<Promise<void> | null>(null);
-  const now = useRef({ read, onSaved, live: true });
+  const now = useRef({ read, onSaved, keep, live: true });
+  now.current.keep = keep;
   now.current.read = read;
   now.current.onSaved = onSaved;
 
@@ -39,6 +42,12 @@ export function useLive({ id, content, version, read, onSaved }: {
     const run = (async () => {
       if (now.current.live) setState('saving');
       try {
+        if (now.current.keep) {
+          await now.current.keep(text);
+          at.current = { ...at.current, text };
+          if (now.current.live) setState(dirty.current ? 'waiting' : 'saved');
+          return;
+        }
         const done = await api.saveArtifactLive(id, text, at.current.base);
         if (!done) {
           dirty.current = true;
@@ -86,7 +95,7 @@ export function useLive({ id, content, version, read, onSaved }: {
   return {
     state, why, touch, save,
     /** Something newer than the version being worked on, which wasn't this page's doing. */
-    isNews: (v: number, text: string) => v > at.current.base && text !== at.current.text,
+    isNews: (v: number, text: string) => !now.current.keep && v > at.current.base && text !== at.current.text,
     busy: () => dirty.current || !!going.current,
     /** Carry on from this version: take what it says, or (mine) write over it. */
     follow: (v: number, text: string, mine = false) => {

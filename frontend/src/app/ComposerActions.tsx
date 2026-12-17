@@ -15,12 +15,13 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxAdd20, PnxArrowUp20, PnxCode20, PnxDocument20, PnxGlobe20, PnxList20, PnxMemory20, PnxOptions20, PnxSearch20, PnxSlides20, PnxStopFilled20, PnxTerminal20, PnxWindowNew20 } from '@primnox/ui';
+import { PnxAdd20, PnxArrowUp20, PnxCode20, PnxDocument20, PnxGlobe20, PnxList20, PnxMemory20, PnxOptions20, PnxSearch20, PnxSlides20, PnxStopFilled20, PnxTerminal20, PnxUpload, PnxWindowNew20 } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { IS_WEB } from '../lib/platform';
 import { useElementWidth } from './useWidth';
-import { kindColor } from './artifactMeta';
-import { NEW_FILES, type NewFile } from './workspace/newFiles';
+import { kindColor, kindIcon } from './artifactMeta';
+import type { TabFile } from './workspace/TabStrip';
+import { NEW_FILES, SHEET_FILES, type NewFile } from './workspace/newFiles';
 
 const useStyles = makeStyles({
   row: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS, minWidth: 0 },
@@ -95,6 +96,9 @@ export function ComposerActions({
   onInsert,
   onOpenToolSettings,
   onNewFile,
+  onOpenSheet,
+  filesHere,
+  onOpenFile,
   memoryOff,
   onToggleMemory,
   extras,
@@ -113,6 +117,11 @@ export function ComposerActions({
   onOpenToolSettings?: () => void;
   /** Starts a blank document, sheet or board beside this chat. */
   onNewFile?: (f: NewFile) => void;
+  /** Opens a spreadsheet from the computer as a sheet. */
+  onOpenSheet?: (f: File) => void;
+  /** The files this chat has already, asked for as the menu opens. */
+  filesHere?: () => Promise<TabFile[]>;
+  onOpenFile?: (id: string) => void;
   /** This chat is started with memory off. Shown in the menu; only switchable
       (onToggleMemory) while the chat has no messages. */
   memoryOff?: boolean;
@@ -125,6 +134,8 @@ export function ComposerActions({
 }) {
   const styles = useStyles();
   const inputRef = useRef<HTMLInputElement>(null);
+  const sheetRef = useRef<HTMLInputElement>(null);
+  const [here, setHere] = useState<TabFile[]>([]);
   const [available, setAvailable] = useState<Set<string> | null>(null);
   const large = size === 'large';
   const rowRef = useRef<HTMLDivElement>(null);
@@ -154,6 +165,7 @@ export function ComposerActions({
           if (files.length) onAttach(files);
         }}
       />
+      {onOpenSheet && <input ref={sheetRef} type="file" accept={SHEET_FILES} className={styles.hiddenInput} aria-label="Open a spreadsheet" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onOpenSheet(f); }} />}
       {/* Below: above it lay over the words being typed. */}
       <Tooltip content={attachDisabledReason ?? 'Attach files'} relationship="label" positioning="below-start">
         <Button
@@ -168,14 +180,24 @@ export function ComposerActions({
       </Tooltip>
 
       {onNewFile && (
-        <Menu>
+        <Menu onOpenChange={(_, d) => { if (d.open) filesHere?.().then((f) => setHere(f.slice(0, 8)), () => setHere([])); }}>
           <MenuTrigger disableButtonEnhancement>
             <Tooltip content="New file" relationship="label">
               <Button appearance="subtle" shape="circular" icon={<PnxDocument20 />} className={mergeClasses(styles.fixed, large && styles.circleLarge)} aria-label="New file" />
             </Tooltip>
           </MenuTrigger>
           <MenuPopover><MenuList>
+            {here.length > 0 && onOpenFile && (
+              <>
+                <MenuGroup>
+                  <MenuGroupHeader>In this chat</MenuGroupHeader>
+                  {here.map((f) => <MenuItem key={f.id} icon={<span style={{ color: kindColor(f.kind) }}>{kindIcon(f.kind)}</span>} onClick={() => onOpenFile(f.id)}>{f.title}</MenuItem>)}
+                </MenuGroup>
+                <MenuDivider />
+              </>
+            )}
             {NEW_FILES.map((f) => <MenuItem key={f.label} icon={<span style={{ color: kindColor(f.look) }}>{f.icon}</span>} onClick={() => onNewFile(f)}>{f.label}</MenuItem>)}
+            {onOpenSheet && <><MenuDivider /><MenuItem icon={<PnxUpload />} onClick={() => sheetRef.current?.click()}>Open Excel or CSV…</MenuItem></>}
           </MenuList></MenuPopover>
         </Menu>
       )}

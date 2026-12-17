@@ -366,7 +366,8 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
               </Button>
             }
           >
-            Files you upload, attach in a chat, or that Primnox makes for you are kept here.
+            Files you upload, attach in a chat, or that Primnox makes for you are kept here. Docs, sheets, slides and
+            boards are under Artifacts.
           </EmptyState>
         ) : (
           <EmptyState compact title="Nothing matches">

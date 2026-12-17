@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Button, Input, Menu, MenuDivider, MenuGroup, MenuGroupHeader, MenuItem, MenuList, MenuPopover, MenuTrigger, Tooltip, makeStyles, mergeClasses, tokens,
 } from '@fluentui/react-components';
-import { PnxAdd, PnxCopy, PnxDelete, PnxDismiss, PnxEdit, PnxMore, PnxPin, PnxPinFilled } from '@primnox/ui';
+import { PnxAdd, PnxCopy, PnxDelete, PnxDismiss, PnxEdit, PnxMore, PnxPin, PnxPinFilled, PnxUpload } from '@primnox/ui';
 import { kindColor, kindIcon } from '../artifactMeta';
-import { NEW_FILES, type NewFile } from './newFiles';
+import { NEW_FILES, SHEET_FILES, type NewFile } from './newFiles';
 
 export type TabFile = { id: string; title: string; kind: string; language?: string | null };
 
@@ -29,7 +29,7 @@ const useStyles = makeStyles({
   rename: { width: '150px', marginInline: '4px' },
 });
 
-export function TabStrip({ tabs, active, others, pinned, busy, onOpen, onClose, onNew, onRename, onDuplicate, onPin, onDelete }: {
+export function TabStrip({ tabs, active, others, pinned, busy, onOpen, onClose, onNew, onFile, onRename, onDuplicate, onPin, onDelete }: {
   tabs: TabFile[];
   active: string;
   /** What this chat has made that isn't open. */
@@ -39,6 +39,8 @@ export function TabStrip({ tabs, active, others, pinned, busy, onOpen, onClose, 
   onOpen?: (id: string) => void;
   onClose: (id: string) => void;
   onNew?: (file: NewFile) => void;
+  /** Opens a spreadsheet from the computer as a sheet. */
+  onFile?: (f: File) => void;
   onRename: (title: string) => void;
   onDuplicate: () => void;
   onPin: () => void;
@@ -46,6 +48,7 @@ export function TabStrip({ tabs, active, others, pinned, busy, onOpen, onClose, 
 }) {
   const s = useStyles();
   const strip = useRef<HTMLDivElement>(null);
+  const chooser = useRef<HTMLInputElement>(null);
   const [name, setName] = useState<string | null>(null);
   useEffect(() => {
     setName(null);
@@ -136,9 +139,11 @@ export function TabStrip({ tabs, active, others, pinned, busy, onOpen, onClose, 
                 {NEW_FILES.map((f) => <MenuItem key={f.label} icon={<span style={{ color: kindColor(f.look) }}>{f.icon}</span>} onClick={() => onNew(f)}>{f.label}</MenuItem>)}
               </MenuGroup>
             )}
+            {onFile && <><MenuDivider /><MenuItem icon={<PnxUpload />} onClick={() => chooser.current?.click()}>Open Excel or CSV…</MenuItem></>}
           </MenuList></MenuPopover>
         </Menu>
       )}
+      {onFile && <input ref={chooser} type="file" accept={SHEET_FILES} hidden aria-label="Open a spreadsheet" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />}
     </div>
   );
 }

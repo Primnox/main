@@ -94,6 +94,10 @@ function block(n: Md): string {
   }
 }
 
+/** A document's blocks, as they are written and where. */
+export const pieces = (md: string): { src: string; start: number; end: number }[] =>
+  reader.parse(md).children.map((n: Md) => ({ src: md.slice(n.position.start.offset, n.position.end.offset), start: n.position.start.offset, end: n.position.end.offset }));
+
 /** The page for a piece of Markdown, without remembering where it came from (a paste). */
 export function pageOf(md: string): string {
   return reader.parse(protectCurrency(md)).children.map((n: Md) => {

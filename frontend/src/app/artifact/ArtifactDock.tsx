@@ -25,11 +25,13 @@ const useStyles = makeStyles({
     flex: 1, minWidth: 0, height: '32px', padding: '0 6px', border: 'none', outlineStyle: 'none', backgroundColor: 'transparent', color: 'inherit', font: 'inherit', fontSize: tokens.fontSizeBase300,
     '::placeholder': { color: tokens.colorNeutralForeground4 },
   },
+  part: { flex: 'none', maxWidth: '40%', minWidth: 0, borderRadius: '8px', fontWeight: 400, backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 22%, transparent)' },
+  partName: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   working: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground3, paddingInline: tokens.spacingHorizontalS, height: '32px', whiteSpace: 'nowrap' },
 });
 
 /** The tools for what is open, and a place to ask for a change without going back to the chat. */
-export function ArtifactDock({ title, tools, lead, working = false, over = false, lift = false, onAsk }: {
+export function ArtifactDock({ title, tools, lead, working = false, over = false, lift = false, about, onAsk }: {
   title: string;
   tools: ReactNode;
   /** Sits inside the ask box, before the words. */
@@ -40,11 +42,16 @@ export function ArtifactDock({ title, tools, lead, working = false, over = false
   over?: boolean;
   /** There is a row of its own under it: it sits above that. */
   lift?: boolean;
+  /** What is chosen in the file: the change asked for is to that, unless it is taken off. */
+  about?: { label: string; what: string } | null;
   onAsk?: (text: string) => void;
 }) {
   const s = useStyles();
   const [text, setText] = useState('');
   const [asking, setAsking] = useState(false);
+  const [whole, setWhole] = useState(false);
+  useEffect(() => setWhole(false), [about?.what]);
+  const part = whole ? null : about;
   const opener = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (working) setAsking(false); }, [working]);
   const shut = () => {
@@ -63,10 +70,11 @@ export function ArtifactDock({ title, tools, lead, working = false, over = false
             if (!what) return;
             setText('');
             setAsking(false);
-            onAsk(`In the artifact "${title}": ${what}`);
+            onAsk(`In the artifact "${title}"${part ? `, about ${part.what}` : ''}: ${what}`);
           }}
         >
           {lead}
+          {part && <Button type="button" size="small" appearance="subtle" className={s.part} icon={<PnxDismiss />} iconPosition="after" aria-label={`About ${part.label}. Ask about the whole file instead`} onClick={() => setWhole(true)}><span className={s.partName}>{part.label}</span></Button>}
           <input className={s.input} type="text" autoFocus value={text} placeholder="Ask for a change…" aria-label="Ask for a change to this artifact" onChange={(e) => setText(e.target.value)} />
           <Tooltip content="Send" relationship="label">
             <Button type="submit" appearance={text.trim() ? 'primary' : 'subtle'} shape="circular" size="small" icon={<PnxSend />} disabled={!text.trim()} aria-label="Send this change" />

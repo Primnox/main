@@ -29,7 +29,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxDocument, PnxSlides, PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxDesktop, PnxImage, PnxMinus, PnxAdd, PnxOptions, PnxCollapse, PnxComment, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxEye, PnxGlobe, PnxHistory, PnxList, PnxPhone,  PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxTextLines, PnxUndo, PnxUpload, PnxWand, PnxWrench } from '@primnox/ui';
+import { PnxDocument, PnxSlides, PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxDesktop, PnxImage, PnxMinus, PnxAdd, PnxOptions, PnxCollapse, PnxComment, PnxNote, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxEye, PnxGlobe, PnxHistory, PnxList, PnxPhone,  PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxTextLines, PnxUndo, PnxUpload, PnxWand, PnxWrench } from '@primnox/ui';
 import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type FrameHandle, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
@@ -54,9 +54,13 @@ import { DesignEditor, SlidesEditor } from './workspace/SlidesEditor';
 import { svgOf } from '../lib/canvas';
 import { canvasAsPptx } from '../lib/canvasPptx';
 import { artboards, openCanvas } from '../lib/slideLayouts';
+import { agreed, brief, carried, changesOf, findPlace, placeOf, refused, stillThere, withChange, type Change, type Picked, type Place, type Remark } from '../lib/remarks';
+import { keyHint } from './shortcuts';
+import { Remarks } from './workspace/Remarks';
+import { useRemarks } from './workspace/useRemarks';
 import { asText, readSheet, size } from '../lib/sheetDoc';
 import { sheetAsXlsx } from '../lib/sheetXlsx';
-import { freshName, type NewFile } from './workspace/newFiles';
+import { freshName, fromComputer, type NewFile } from './workspace/newFiles';
 import { TabStrip, type TabFile } from './workspace/TabStrip';
 import { useTabs } from './workspace/tabs';
 import { Dialog } from './Dialog';
@@ -207,8 +211,8 @@ const useStyles = makeStyles({
 });
 
 type View = 'preview' | 'source' | 'changes';
-type Mode = 'edit' | 'view' | 'text';
-const MODES: Record<Mode, string> = { edit: 'Editing', view: 'Viewing', text: 'As text' };
+type Mode = 'edit' | 'suggest' | 'view' | 'text';
+const MODES: Record<Mode, string> = { edit: 'Editing', suggest: 'Suggesting', view: 'Viewing', text: 'As text' };
 type Device = 'full' | 'tablet' | 'phone';
 const DEVICES: Record<Device, { label: string; width: number | null }> = {
   full: { label: 'Fill the panel', width: null },
@@ -313,6 +317,7 @@ export function ArtifactPanel({
   liveVersion,
   onClose,
   onChanged,
+  onNamed,
   onAsk,
   resizable = false,
   focusToken,
@@ -327,6 +332,8 @@ export function ArtifactPanel({
   onClose: () => void;
   /** After a restore, so the caller can refresh anything that lists artifacts. */
   onChanged?: () => void;
+  /** The file was given this name. */
+  onNamed?: (title: string) => void;
   /** Ask in the chat: Try fixing, and Edit or Explain on a selection. */
   onAsk?: (text: string) => void;
   /** Beside the chat (not floated over it): its left edge can be dragged. */
@@ -349,10 +356,12 @@ export function ArtifactPanel({
   const [viewing, setViewing] = useState<number | null>(null); // null = follow the latest
   const [view, setView] = useState<View>('preview');
   const [writing, setWriting] = useState(true);
+  const [suggesting, setSuggesting] = useState(false);
   // A file you work on opens ready to be worked on; the others are looked at first.
-  const mode: Mode = view === 'source' ? 'text' : writing ? 'edit' : 'view';
+  const mode: Mode = view === 'source' ? 'text' : !writing ? 'view' : suggesting ? 'suggest' : 'edit';
   const setMode = (m: Mode) => {
     setWriting(m !== 'view');
+    setSuggesting(m === 'suggest');
     setView(m === 'text' ? 'source' : 'preview');
   };
   const [error, setError] = useState<string | null>(null);
@@ -535,6 +544,7 @@ export function ArtifactPanel({
     if (!loaded || !next || next === loaded.title) return;
     try {
       await api.renameArtifact(loaded.id, next);
+      onNamed?.(next);
       void refreshPins();
       setReload((n) => n + 1);
       onChanged?.();
@@ -917,10 +927,11 @@ export function ArtifactPanel({
   const makeFile = async (f: NewFile) => {
     if (!chat || !onSwitch) return;
     try {
-      const made = await api.startArtifact(chat, freshName([...files.values()].map((x) => x.title)), f.kind, f.content);
+      const made = await api.startArtifact(chat, f.title ?? freshName([...files.values()].map((x) => x.title)), f.kind, f.content);
       setHeld((h) => [made, ...h]);
       onChanged?.();
       onSwitch(made.id);
+      if (f.left) setError(f.left);
     } catch (e) {
       setError(errorText(e, 'Could not make a new file.'));
     }
@@ -1160,7 +1171,7 @@ export function ArtifactPanel({
   ) : null;
 
   const looking = showing === 'preview' && draft === null && !comparing;
-  const live = !!loaded && LIVE.has(loaded.kind) && atLatest && looking && mode === 'edit';
+  const live = !!loaded && LIVE.has(loaded.kind) && atLatest && looking && (mode === 'edit' || (mode === 'suggest' && loaded.kind === 'markdown'));
   const [toolsAt, setToolsAt] = useState<HTMLElement | null>(null);
   const [stateAt, setStateAt] = useState<HTMLElement | null>(null);
   const [problemsAt, setProblemsAt] = useState<HTMLElement | null>(null);
@@ -1213,9 +1224,120 @@ export function ArtifactPanel({
           </Tooltip>
     </>
   );
+  /* ── Comments, and changes suggested to a document (lib/remarks.ts) ── */
+  const works = !!loaded && LIVE.has(loaded.kind);
+  const marks = useRemarks(works ? loaded.id : null, setError);
+  const [remarking, setRemarking] = useState(false);
+  const [onRemark, setOnRemark] = useState<string | null>(null);
+  const [about, setAbout] = useState<Picked | null>(null);
+  const [newRemark, setNewRemark] = useState(0);
+  const [shownPlace, setShow] = useState<{ place: Place; n: number } | null>(null);
+  const [lost, setLost] = useState<Set<string>>(new Set());
+  useEffect(() => { setAbout(null); setOnRemark(null); setShow(null); setSuggesting(false); }, [id]);
+  const page = () => docRef.current ?? bodyRef.current;
+  /** Comment on what is chosen; in a document, on the words that are. */
+  const remark = () => {
+    const s = window.getSelection();
+    if (isDoc && s?.rangeCount && !s.isCollapsed && page()?.contains(s.anchorNode)) {
+      const place = placeOf(page()!, s.getRangeAt(0));
+      if (place) setAbout({ label: brief(place.quote), what: `“${place.quote}”`, place });
+    }
+    setSel(null);
+    setRemarking(true);
+    setNewRemark((n) => n + 1);
+  };
+  const changes = useMemo(() => (marks.proposal ? changesOf(marks.proposal).map((change) => ({ change, fits: withChange(content, change) !== null })) : []), [marks.proposal, content]);
+  /* The words are tinted where they stand, by the browser and not in the page: the document is
+     never touched for it. Asked for again a moment after it changes, as the page draws itself. */
+  const [drawn, setDrawn] = useState(0);
+  const redraw = useCallback(() => setDrawn((n) => n + 1), []);
+  useEffect(() => {
+    const sheetOrBoard = works && !isDoc;
+    const timer = window.setTimeout(() => {
+      const root = page();
+      const gone = new Set<string>();
+      const tint = (CSS as unknown as { highlights?: Map<string, unknown> }).highlights;
+      const Tint = (window as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
+      const found: { id: string; r: Range }[] = [];
+      for (const r of marks.remarks) {
+        if (!r.place || r.done) continue;
+        if (r.place.k === 'words') {
+          const at = root && isDoc ? findPlace(root, r.place) : null;
+          if (at) found.push({ id: r.id, r: at }); else if (root && looking) gone.add(r.id);
+        } else if (sheetOrBoard && !stillThere(loaded!.kind, content, r.place)) gone.add(r.id);
+      }
+      setLost((was) => (was.size === gone.size && [...gone].every((x) => was.has(x)) ? was : gone));
+      places.current = found;
+      if (!tint || !Tint) return;
+      tint.set('pnx-remark', new Tint(...found.filter((f) => f.id !== onRemark).map((f) => f.r)));
+      tint.set('pnx-remark-on', new Tint(...found.filter((f) => f.id === onRemark).map((f) => f.r)));
+      const put: Range[] = [];
+      if (root && mode === 'suggest' && live) for (const { change: c } of changes) for (let i = 0; i < c.now.length; i++) {
+        const el = root.children[c.to + i];
+        if (el) { const r = document.createRange(); r.selectNodeContents(el); put.push(r); }
+      }
+      tint.set('pnx-suggest', new Tint(...put));
+    }, 120);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [marks.remarks, changes, content, onRemark, isDoc, works, live, looking, mode, drawn]);
+  useEffect(() => () => {
+    const tint = (CSS as unknown as { highlights?: Map<string, unknown> }).highlights;
+    for (const k of ['pnx-remark', 'pnx-remark-on', 'pnx-suggest']) tint?.delete(k);
+  }, []);
+  const places = useRef<{ id: string; r: Range }[]>([]);
+  const openRemark = (r: Remark) => {
+    setOnRemark(r.id);
+    if (!r.place) return;
+    if (r.place.k !== 'words') { setShow((was) => ({ place: r.place!, n: (was?.n ?? 0) + 1 })); return; }
+    const at = places.current.find((x) => x.id === r.id)?.r;
+    const body = bodyRef.current;
+    if (at && body) body.scrollTo({ top: body.scrollTop + at.getBoundingClientRect().top - body.getBoundingClientRect().top - 90, behavior: 'smooth' });
+  };
+  const stamp = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const askRemarks = (list: Remark[]) => ask(`In the artifact "${loaded!.title}", do what ${list.length > 1 ? 'these comments ask' : 'this comment asks'}, and change nothing else:\n\n${list.map((r) => `- ${r.place ? `About ${r.place.k === 'words' ? `“${r.place.quote.slice(0, 400)}”` : r.place.k === 'cells' ? `${r.place.ref} of the sheet "${r.place.sheet}"` : `"${r.label}" (id ${r.place.id})`}: ` : ''}${[r.text, ...r.replies.map((x) => x.text)].join(' / ')}`).join('\n')}`);
+  const flushDoc = useRef<(() => Promise<void>) | null>(null);
+  /** Goes up when what is suggested was changed here and not by typing: the page starts again from it. */
+  const [putRev, setPutRev] = useState(0);
+  const putNow = useRef(0);
+  putNow.current = putRev;
+  const decide = async (list: Change[], yes: boolean) => {
+    if (live) await flushDoc.current?.();
+    let p = marks.latest();
+    if (!p || !loaded) return;
+    const doc = await api.artifact(loaded.id);
+    let text = doc.content;
+    // From the end, so a change made doesn't move the ones still to come.
+    for (const c of [...list].reverse()) {
+      const next = yes ? withChange(text, c) : text;
+      if (next === null) { setError('The document has changed there since, so that suggestion could not be put in.'); return; }
+      text = next;
+      p = yes ? agreed(p, c) : refused(p, c);
+    }
+    if (yes) {
+      const done = await api.saveArtifactLive(loaded.id, text, doc.current_version);
+      if (!done) { setError('The document was being changed at the same moment. Try again.'); return; }
+      onLiveSaved(done.version, text);
+    }
+    setPutRev((n) => n + 1);
+    await marks.propose(p);
+  };
+  // The document changed under what is being suggested (the chat, another window): begin again on the
+  // new one, or the old words would be put forward as if someone wanted them back.
+  useEffect(() => { if (mode === 'suggest') setPutRev((n) => n + 1); }, [content]); // eslint-disable-line react-hooks/exhaustive-deps
+  const suggested = marks.proposal ? carried(marks.proposal, content) : null;
+  const keepSuggestion = (rev: number) => async (text: string) => {
+    if (rev !== putNow.current) return;
+    const was = marks.latest();
+    await marks.propose({ base: was ? carried(was, contentNow.current).base : contentNow.current, text });
+  };
+  const contentNow = useRef(content);
+  contentNow.current = content;
+
   const fileProps = {
     id: loaded?.id ?? '', title: loaded?.title ?? '', content, version: shown, newest: () => api.artifact(loaded!.id),
     bar: toolsAt, note: stateAt, problems: problemsAt, onSaved: onLiveSaved,
+    noted: marks.remarks, onPicked: setAbout, onRemark: () => remark(), onNoted: (x: string) => { setOnRemark(x); setRemarking(true); }, show: shownPlace,
   };
   const tools = loaded && (live ? <span ref={setToolsAt} style={{ display: 'contents' }} /> : (
     <>
@@ -1314,6 +1436,7 @@ export function ArtifactPanel({
       aria-label={loaded ? `Artifact panel: ${loaded.title}` : 'Artifact panel'}
       style={full ? { width: '100%', maxWidth: '100%' } : resizable ? { width: pane.width, maxWidth: '60%' } : { width: '100%' }}
       onKeyDown={(e) => {
+        if (works && looking && atLatest && (e.ctrlKey || e.metaKey) && e.altKey && e.code === 'KeyM') { e.preventDefault(); remark(); return; }
         if (e.key !== 'Escape' || e.defaultPrevented || (e.target as HTMLElement).closest('[role="dialog"],[role="menu"]')) return;
         // Escape steps out one level: choosing, comparing, the selection bar, full screen, the panel.
         if (comparing) {
@@ -1349,6 +1472,7 @@ export function ArtifactPanel({
             onOpen={onSwitch}
             onClose={closeTab}
             onNew={onSwitch ? (f) => void makeFile(f) : undefined}
+            onFile={onSwitch && chat ? (f) => void fromComputer(f).then(makeFile, (e) => setError(errorText(e, 'That file could not be opened.'))) : undefined}
             onRename={(t) => void nameIt(t)}
             onDuplicate={() => void duplicate()}
             onPin={togglePin}
@@ -1428,15 +1552,20 @@ export function ArtifactPanel({
           {live && isDoc && docNav}
           {live && <span ref={setStateAt} />}
           <span className={styles.grow} />
+          {works && draft === null && atLatest && looking && (
+            <Tooltip content={`Comments (${keyHint(['Ctrl', 'Alt', 'M'])})`} relationship="label">
+              <ToggleButton appearance="subtle" size="small" icon={<PnxComment />} checked={remarking} aria-label="Comments" onClick={() => { setRemarking((r) => !r); setOnRemark(null); }}>{marks.remarks.filter((r) => !r.done).length + changes.length || undefined}</ToggleButton>
+            </Tooltip>
+          )}
           {LIVE.has(loaded.kind) && atLatest && (
             <Menu positioning="below-end" checkedValues={{ mode: [mode] }} onCheckedValueChange={(_, d) => setMode(d.checkedItems[0] as Mode)}>
               <MenuTrigger disableButtonEnhancement>
-                <Button appearance="subtle" size="small" icon={mode === 'edit' ? <PnxEdit /> : mode === 'view' ? <PnxEye /> : <PnxCode />} aria-label={`Mode: ${MODES[mode]}`}>
+                <Button appearance="subtle" size="small" icon={mode === 'edit' ? <PnxEdit /> : mode === 'suggest' ? <PnxNote /> : mode === 'view' ? <PnxEye /> : <PnxCode />} aria-label={`Mode: ${MODES[mode]}`}>
                   <span className={styles.roomy}>{MODES[mode]}</span><PnxChevronDown className={styles.caret} />
                 </Button>
               </MenuTrigger>
               <MenuPopover><MenuList>
-                {(Object.keys(MODES) as Mode[]).map((m) => <MenuItemRadio key={m} name="mode" value={m}>{MODES[m]}</MenuItemRadio>)}
+                {(Object.keys(MODES) as Mode[]).filter((m) => m !== 'suggest' || isDoc).map((m) => <MenuItemRadio key={m} name="mode" value={m}>{MODES[m]}</MenuItemRadio>)}
               </MenuList></MenuPopover>
             </Menu>
           )}
@@ -1617,12 +1746,19 @@ export function ArtifactPanel({
           </div>
         )
       ) : (
+        <div className="pnx-beside">
         <div
           className={styles.body}
           // A document saved while it is typed in is the same page, whatever its version says.
-          key={live ? `${loaded.id}-live` : `${loaded.id}-${shown}-${showing}-${comparing}`}
+          key={live ? `${loaded.id}-${mode === 'suggest' ? `put${putRev}` : 'live'}` : `${loaded.id}-${shown}-${showing}-${comparing}`}
           ref={bodyRef}
-          onMouseUp={readSelection}
+          onMouseUp={() => {
+            readSelection();
+            // A press on words someone has said something about opens it.
+            const s = window.getSelection();
+            const hit = isDoc && s?.isCollapsed && s.anchorNode ? places.current.find((x) => x.r.isPointInRange(s.anchorNode!, s.anchorOffset)) : undefined;
+            if (hit) { setOnRemark(hit.id); setRemarking(true); }
+          }}
           onKeyUp={(e) => e.shiftKey && readSelection()}
           onScroll={() => !editing && sel && setSel(null)}
         >
@@ -1690,16 +1826,18 @@ export function ArtifactPanel({
               <DocEditor
                 id={loaded.id}
                 title={loaded.title}
-                content={content}
+                content={mode === 'suggest' ? suggested?.text ?? content : content}
                 version={shown}
                 newest={() => api.artifact(loaded.id)}
+                keep={mode === 'suggest' ? keepSuggestion(putRev) : undefined}
+                flush={flushDoc}
                 bar={toolsAt}
                 note={stateAt}
                 problems={problemsAt}
                 docRef={docRef}
                 onSaved={onLiveSaved}
                 onNamed={(t) => void nameIt(t)}
-                onTyping={() => setSel(null)}
+                onTyping={() => { setSel(null); redraw(); }}
               />
             ) : (
               picture(content)
@@ -1743,10 +1881,30 @@ export function ArtifactPanel({
                   >
                     Explain
                   </Button>
+                  {isDoc && looking && atLatest && (
+                    <Button size="small" appearance="subtle" icon={<PnxComment />} onMouseDown={(e) => e.preventDefault()} onClick={remark}>
+                      Comment
+                    </Button>
+                  )}
                 </>
               )}
             </div>
           )}
+        </div>
+        {remarking && works && looking && atLatest && draft === null && (
+          <Remarks
+            list={marks.remarks} on={onRemark} about={about} lost={lost} changes={changes} focusNew={newRemark}
+            onAbout={setAbout} onOpen={openRemark}
+            onAdd={(text) => { const x = stamp(); marks.change((l) => [...l, { id: x, text, at: Date.now(), replies: [], ...(about ? { place: about.place, label: about.label } : {}) }]); setOnRemark(x); if (isDoc) setAbout(null); }}
+            onReply={(x, text) => marks.change((l) => l.map((r) => (r.id === x ? { ...r, replies: [...r.replies, { text, at: Date.now() }] } : r)))}
+            onDone={(x, yes) => marks.change((l) => l.map((r) => { const { done: _, ...rest } = r; return r.id === x ? (yes ? { ...rest, done: Date.now() } : rest) : r; }))}
+            onDelete={(x) => marks.change((l) => l.filter((r) => r.id !== x))}
+            onAsk={onAsk && !working ? askRemarks : undefined}
+            onAccept={(c) => void decide(c, true).catch((e) => setError(errorText(e, 'That could not be saved. Try again.')))}
+            onReject={(c) => void decide(c, false).catch((e) => setError(errorText(e, 'That could not be saved. Try again.')))}
+            onClose={() => { setRemarking(false); setOnRemark(null); }}
+          />
+        )}
         </div>
       )}
 
@@ -1780,7 +1938,7 @@ export function ArtifactPanel({
         />
       )}
       {/* Not while editing by hand: a change from the chat would land under the typing. */}
-      {loaded && draft === null && !blankData && <ArtifactDock over={live} lift={loaded.kind === 'sheet'} title={loaded.title} tools={tools} lead={quickMenu} working={working} onAsk={onAsk ? ask : undefined} />}
+      {loaded && draft === null && !blankData && <ArtifactDock over={live} lift={loaded.kind === 'sheet'} title={loaded.title} about={live && !isDoc ? about : null} tools={tools} lead={quickMenu} working={working} onAsk={onAsk ? ask : undefined} />}
       {deleting && loaded && (
         <Dialog open onOpenChange={(_, d) => !d.open && setDeleting(false)}>
           <DialogSurface><DialogBody>

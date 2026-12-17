@@ -9,7 +9,7 @@ import {
   Button, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Input, Menu, MenuDivider, MenuItem, MenuItemRadio, MenuList, MenuPopover, MenuTrigger, ToggleButton, Tooltip, makeStyles, mergeClasses, tokens,
 } from '@fluentui/react-components';
 import {
-  PnxAdd, PnxAlignCenter, PnxAlignLeft, PnxAlignRight, PnxArrowDown, PnxArrowUp, PnxBold, PnxConnector, PnxCopy, PnxCursor, PnxDelete, PnxEdit, PnxEmoji, PnxFrame, PnxHand, PnxImage, PnxItalic, PnxLine,
+  PnxAdd, PnxAlignCenter, PnxAlignLeft, PnxAlignRight, PnxArrowDown, PnxArrowUp, PnxBold, PnxConnector, PnxComment, PnxCopy, PnxCursor, PnxDelete, PnxEdit, PnxEmoji, PnxFrame, PnxHand, PnxImage, PnxItalic, PnxLine,
   PnxLock, PnxLockOpen, PnxMinus, PnxMore, PnxNote, PnxRedo, PnxSquare, PnxStrike, PnxTextT, PnxUndo,
 } from '@primnox/ui';
 import {
@@ -74,7 +74,7 @@ export function CanvasEditor(props: WorkProps & {
   empty?: (k: CanvasKit) => ReactNode;
   more?: (k: CanvasKit) => ReactNode;
 }) {
-  const { title, mode, bar, note, problems, onPage, onAsk } = props;
+  const { title, mode, bar, note, problems, onPage, onAsk, noted, onPicked, onRemark, onNoted, show } = props;
   const s = useStyles();
   const { steps, live, problem } = useWorkFile(props, (t) => openCanvas(mode, t), writeCanvas);
   const file = steps.now;
@@ -660,6 +660,29 @@ export function CanvasEditor(props: WorkProps & {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file]);
 
+  // ── comments ─────────────────────────────────────────────────────────────
+  const told = useRef(onPicked);
+  told.current = onPicked;
+  const chosen = picked.map((i) => i.id).join(' ');
+  useEffect(() => {
+    if (!picked.length) { told.current?.(null); return; }
+    const say = (i: Item) => `${i.k}${i.t ? ` "${i.t.replace(/\s+/g, ' ').slice(0, 60)}"` : ''} (id ${i.id})`;
+    const label = picked.length > 1 ? `${picked.length} things` : picked[0]!.t?.split('\n')[0]?.slice(0, 40) || { note: 'Note', text: 'Text', rect: 'Rectangle', ellipse: 'Ellipse', diamond: 'Diamond', tri: 'Triangle', frame: 'Section', pen: 'Drawing', line: 'Line', stamp: picked[0]!.t ?? 'Stamp', image: 'Picture' }[picked[0]!.k];
+    told.current?.({ label, what: `${picked.slice(0, 12).map(say).join(', ')} on "${page.name}"`, place: { k: 'item', page: page.id, id: picked[0]!.id } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- when something else is picked, not while it is dragged
+  }, [chosen, page.id]);
+  useEffect(() => () => told.current?.(null), []);
+  useEffect(() => {
+    const p = show?.place;
+    const i = p?.k === 'item' ? file.pages.findIndex((x) => x.id === p.page) : -1;
+    if (p?.k !== 'item' || i < 0) return;
+    if (i !== at) go(i);
+    if (file.pages[i]!.items.some((x) => x.id === p.id)) setSel(new Set([p.id]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each time it is asked for
+  }, [show?.n]);
+  const pins = new Map<string, { id: string; n: number }>();
+  for (const r of noted ?? []) if (r.place?.k === 'item' && !r.done && r.place.page === page.id) pins.set(r.place.id, { id: r.id, n: (pins.get(r.place.id)?.n ?? 0) + 1 });
+
   // ── drawing ──────────────────────────────────────────────────────────────
   const bounds = picked.length ? around(picked.map((i) => { if (i.k !== 'line') return boxOf(i); const [a, b] = lineEnds(i, find); return { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1]) }; })) : null;
   const screen = (x: number, y: number) => ({ left: x * cam.z + cam.x, top: y * cam.z + cam.y });
@@ -686,6 +709,7 @@ export function CanvasEditor(props: WorkProps & {
   const barStyle = bounds && { left: Math.max(8, Math.min((bounds.x + bounds.w / 2) * cam.z + cam.x - barWide / 2, size.w - barWide - 8)), top: barTop > 6 ? barTop : Math.min(size.h - 120, (bounds.y + bounds.h) * cam.z + cam.y + 36) };
   const selMenu = (
     <>
+      {onRemark && <MenuItem icon={<PnxComment />} onClick={onRemark}>Comment</MenuItem>}
       <MenuItem icon={<PnxCopy />} secondaryContent={keyHint(['Ctrl', 'D'])} onClick={() => duplicate()}>Duplicate</MenuItem>
       <MenuItem icon={<PnxArrowUp />} secondaryContent={keyHint(['Ctrl', ']'])} onClick={() => order(true)}>Bring to front</MenuItem>
       <MenuItem icon={<PnxArrowDown />} secondaryContent={keyHint(['Ctrl', '['])} onClick={() => order(false)}>Send to back</MenuItem>
@@ -764,6 +788,13 @@ export function CanvasEditor(props: WorkProps & {
       onKeyDown={(e) => {
         // Undo works from the layers and the slides too, not only with the keys on the canvas.
         const k = e.key.toLowerCase();
+        // Just after a colour is picked the keys are still on its button: a shortcut then is meant for what is picked.
+        if (!e.defaultPrevented && (e.target as HTMLElement).closest('.pnx-canvas-bar button') && (e.ctrlKey || e.metaKey || k === 'delete' || k === 'backspace')) {
+          focus();
+          onKey(e as React.KeyboardEvent<HTMLDivElement>);
+          e.stopPropagation();
+          return;
+        }
         if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || (k !== 'z' && k !== 'y') || (e.target as HTMLElement).closest('input,textarea,[contenteditable]')) return;
         e.preventDefault();
         e.stopPropagation();
@@ -826,6 +857,12 @@ export function CanvasEditor(props: WorkProps & {
           {tool === 'select' && !moving && one?.k === 'line' && lineEnds(one, find).map((p, n) => <span key={n} className="pnx-grip dot" data-grip={`end ${n ? 'q' : 'p'}`} style={{ ...screen(p[0], p[1]), cursor: 'move' }} />)}
           {tool === 'select' && !moving && !marquee && picked.length > 1 && bounds && ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([x, y], n) => <span key={n} className="pnx-grip" data-grip={`size ${x} ${y}`} style={{ ...screen(bounds.x + (bounds.w * (x + 1)) / 2, bounds.y + (bounds.h * (y + 1)) / 2), cursor: CURSOR[n % 2 ? 2 : 0] }} />)}
 
+          {!moving && page.items.map((i) => {
+            const pin = pins.get(i.id);
+            if (!pin || i.hide) return null;
+            const b = i.k === 'line' ? (() => { const [p, q] = lineEnds(i, find); return { x: (p[0] + q[0]) / 2, y: (p[1] + q[1]) / 2, w: 0 }; })() : i;
+            return <button key={`pin${i.id}`} type="button" className="pnx-pin" style={screen(b.x + b.w, b.y)} aria-label={`${pin.n === 1 ? '1 comment' : `${pin.n} comments`} on ${i.t?.slice(0, 40) || 'this'}`} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onNoted?.(pin.id); }}>{pin.n}</button>;
+          })}
           {barStyle && !moving && !marquee && tool === 'select' && (
             <div className="pnx-canvas-bar" ref={(b) => { if (b && Math.abs(b.offsetWidth - barWide) > 1) setBarWide(b.offsetWidth); }} style={barStyle} role="toolbar" aria-label="What is picked">
               {filled && <Colour label="Fill" now={one?.c ?? (one?.k === 'note' ? 'yellow' : undefined)} theme={theme} onPick={(c, tag) => patch(sel, (i) => (i.k === 'line' || i.k === 'pen' || i.k === 'text' ? i : { ...i, c }), tag && `c${tag}`)} />}

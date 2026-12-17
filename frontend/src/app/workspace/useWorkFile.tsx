@@ -3,8 +3,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { LiveProblem } from './DocEditor';
 import { useLive } from './useLive';
 import { useSteps } from './useSteps';
+import type { Picked, Place, Remark } from '../../lib/remarks';
 
-export type WorkProps = {
+/** What an editor does about comments: it says what is chosen, marks what has one, and goes to one. */
+export type Marks = {
+  noted?: Remark[];
+  onPicked?: (p: Picked | null) => void;
+  /** Comment on what is chosen. */
+  onRemark?: () => void;
+  onNoted?: (id: string) => void;
+  show?: { place: Place; n: number } | null;
+};
+
+export type WorkProps = Marks & {
   id: string;
   title: string;
   content: string;

@@ -71,7 +71,7 @@ export function LiveProblem({ state, why, onRetry, onMine, onTheirs }: { state: 
   );
 }
 
-export function DocEditor({ id, title, content, version, newest, bar, note, problems, docRef, onSaved, onNamed, onTyping }: {
+export function DocEditor({ id, title, content, version, newest, bar, note, problems, docRef, onSaved, onNamed, onTyping, keep, flush }: {
   id: string;
   title: string;
   content: string;
@@ -88,6 +88,10 @@ export function DocEditor({ id, title, content, version, newest, bar, note, prob
   /** A page called Untitled takes the name written at its top. */
   onNamed?: (title: string) => void;
   onTyping?: () => void;
+  /** Set when what is typed is only suggested. */
+  keep?: (text: string) => Promise<void>;
+  /** Saves what is still waiting, for something about to read it. */
+  flush?: MutableRefObject<(() => Promise<void>) | null>;
 }) {
   const s = useStyles();
   const root = useRef<HTMLDivElement>(null);
@@ -104,7 +108,7 @@ export function DocEditor({ id, title, content, version, newest, bar, note, prob
 
   const read = useCallback(() => (root.current && source.current ? writeDoc(root.current, source.current) : content), [content]);
   const live = useLive({
-    id, content, version, read,
+    id, content, version, read, keep,
     onSaved: (v, text) => {
       onSaved(v, text);
       const first = root.current?.firstElementChild;
@@ -112,6 +116,8 @@ export function DocEditor({ id, title, content, version, newest, bar, note, prob
       if (name && /^Untitled( \d+)?$/.test(title)) onNamed?.(name.slice(0, 120));
     },
   });
+
+  if (flush) flush.current = live.save;
 
   // ── the page ─────────────────────────────────────────────────────────────
   /** What only shows on the screen: pieces drawn by Primnox, and the words that hold an empty page open. */
