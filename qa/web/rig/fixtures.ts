@@ -68,7 +68,8 @@ export class App {
     await this.ready();
   }
   get asks() {
-    return this.page.locator('.pnx-you');
+    // A chat's first message is its cover (desk/Cover.tsx); the rest are lines of their own.
+    return this.page.locator('.pnx-you, .pnx-cover');
   }
   get replies() {
     return this.page.locator('[data-reply]');
@@ -110,7 +111,7 @@ export class App {
     await row.getByRole('button', { name: /^Options for/ }).click();
   }
   async settings(tab?: string) {
-    await this.page.getByRole('button', { name: /account menu/ }).click();
+    await this.page.getByRole('button', { name: /, connected$|account menu/ }).click();
     await this.page.getByRole('menuitem', { name: 'Settings' }).click();
     if (tab) await this.page.getByRole('tab', { name: tab, exact: true }).click();
   }

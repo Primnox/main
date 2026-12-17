@@ -77,6 +77,10 @@ describe('a card in a reply', () => {
     expect(screen.getByText('Fri 10:00')).toBeInTheDocument();
     expect(screen.queryByRole('button')).toBeNull();
   });
+  it('gives a plan the whole width, and only a plan', () => {
+    const { container } = show(JSON.stringify([{ title: 'Saturday', rows: [['7:30', 'Golconda Fort, before the sun gets strong']] }, { title: 'Cost', rows: [['Food', '₹900']] }]));
+    expect([...container.querySelectorAll('.pnx-card')].map((c) => c.hasAttribute('data-wide'))).toEqual([true, false]);
+  });
   it('never becomes HTML', () => {
     const { container } = show('{"title":"<img src=x onerror=alert(1)>","text":"[a](http://x.test)"}');
     expect(container.querySelector('img, a')).toBeNull();

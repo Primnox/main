@@ -20,6 +20,7 @@
 
 - Tool calls are understood in every form we know of, from Llama, Qwen, Mistral, Gemma, GLM, Kimi, DeepSeek, gpt-oss,
   Granite, Phi, Cohere, Nemotron, MiniMax, LFM, Seed, Inkling and Claude, and when a server sends them in a field of their own.
+- Cards: a plan gets the whole width, rows of cards fill it, and on a phone nothing is drawn over the buttons.
 - A reply that gets lost on the way is asked for once more by itself, with the tools offered in the request itself.
 - **OpenRouter companies that send blank replies are passed over**, for ten minutes after one and for a week after two.
 - A model that goes round and round in its own thoughts is stopped instead of paid for, and a garbled tool call is asked

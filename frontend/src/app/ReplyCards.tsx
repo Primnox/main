@@ -15,17 +15,18 @@ function Tile({ card, at, alone }: { card: Card; at: number; alone: boolean }) {
   const most = Math.max(...card.bars.map((b) => b.value), 1e-9);
   // Words and drawing share a tile only when the words leave it room.
   const busy = card.rows.length + card.list.length + card.bars.length > 0;
+  // A plan's rows are sentences: those read from the left, under each other, and want the whole width.
+  const long = card.rows.some(([, b]) => b.length > 34);
   const art = card.drawing && !card.bars.length && !(busy && !alone);
   return (
-    <section className="pnx-card" data-alone={alone || undefined} data-art={art || undefined} aria-label={card.title || card.big || 'Card'} style={{ backgroundColor: card.colour, color: INK, animationDelay: `${at * 60}ms` }}>
+    <section className="pnx-card" data-alone={alone || undefined} data-art={art || undefined} data-wide={long || undefined} aria-label={card.title || card.big || 'Card'} style={{ backgroundColor: card.colour, color: INK, animationDelay: `${at * 60}ms` }}>
       {art && (card.drawing === 'lines' ? <DeskArt className="pnx-card-art" seed={card.title + card.big} drawn={at} /> : <Scene name={card.drawing!} className="pnx-card-art" />)}
       <div className="pnx-card-words">
         {card.title && <p className={card.big ? 'pnx-card-label' : 'pnx-card-title'}>{card.title}</p>}
         {card.big && <p className="pnx-card-big">{card.big}</p>}
         {card.text && <p className="pnx-card-text">{card.text}</p>}
         {card.rows.length > 0 && (
-          // A plan's rows are sentences: those read from the left, under each other.
-          <dl className="pnx-card-rows" data-long={card.rows.some(([, b]) => b.length > 34) || undefined}>
+          <dl className="pnx-card-rows" data-long={long || undefined}>
             {card.rows.map(([a, b], i) => <div key={i}><dt>{a}</dt><dd>{b}</dd></div>)}
           </dl>
         )}

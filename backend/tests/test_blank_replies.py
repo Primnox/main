@@ -181,3 +181,14 @@ def test_with_the_mirror_off_memories_go_as_they_are(monkeypatch):
                         lambda key, *a: "off" if key == "privacy.mirror_enabled" else real(key, *a))
     body = {"messages": [{"role": "system", "content": "s"}, {"role": "user", "content": "Asha lives at 12 Park Road"}]}
     assert agent._off_device(body, lambda b: {"sent": b})["sent"] == body
+
+
+def test_a_lesson_stopped_by_the_daily_limit_says_only_that(monkeypatch):
+    from primnox2.models import oneshot, spend
+
+    def stopped(*_a, **_k):
+        raise spend.LimitReached("Today's limit is used up.")
+    monkeypatch.setattr(gateway, "active_provider", lambda: (gateway.OpenAICompatProvider("https://api.example.com/v1", "k", "m"), "m"))
+    monkeypatch.setattr(gateway, "stream_completion", stopped)
+    got = oneshot.complete_json_any([{"role": "user", "content": "x"}], {"type": "object"}, max_tokens=10)
+    assert got.error == "Today's limit is used up."

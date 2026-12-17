@@ -29,7 +29,7 @@ import urllib.request
 from dataclasses import dataclass
 from typing import Callable
 
-from . import gateway
+from . import gateway, spend
 
 _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
 REPAIR_PROMPT = ("Your last answer was not valid JSON for the requested shape. "
@@ -192,6 +192,8 @@ def _complete_json_cloud(messages: list[dict], schema: dict, started: float) -> 
     for attempt in (1, 2):
         try:
             raw = "".join(gateway.stream_completion(msgs))
+        except spend.LimitReached as e:      # already a sentence that says what to do
+            return JsonResult(None, str(e), raw, attempt, _ms(started), model)
         except Exception as e:  # noqa: BLE001 — errors are values here, as for Ollama
             return JsonResult(None, f"The model didn't answer: {e}.", raw, attempt,
                               _ms(started), model)

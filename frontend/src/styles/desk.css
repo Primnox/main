@@ -94,6 +94,8 @@
 .pnx-user-row:has(> .pnx-cover) { position: relative; }
 .pnx-user-row:has(> .pnx-cover) > .fui-Button { position: absolute; right: 12px; bottom: 12px; z-index: 2; background: var(--pnx-ink); color: #fff; border-radius: 99px; }
 .pnx-user-row:has(> .pnx-cover) > .fui-Button + .fui-Button { right: 48px; }
+/* Touch makes them 40 px wide (fluid-surfaces.css), so they need that much more between them. */
+@media (pointer: coarse) { .pnx-user-row:has(> .pnx-cover) > .fui-Button + .fui-Button { right: 60px; } }
 .pnx-you { background: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; max-width: 100% !important; }
 .pnx-you .pnx-you-words { font-weight: 700; font-size: calc(24px * var(--pnx-text, 1)); line-height: 1.25; letter-spacing: -0.032em; }
 .pnx-you[data-words='many'] { background: var(--pnx-desk) !important; padding: 16px 20px !important; border-radius: 16px !important; }
@@ -245,7 +247,9 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 
 /* ── Cards in a reply, designed by the model (app/cards.ts) ─────────────── */
 .pnx-cards { container: pnx-cards / inline-size; display: grid; gap: 10px; margin: 14px 0; }
-.pnx-cards[data-many] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+/* Flex and not a grid: the cards of every row fill it, also the last two of three. */
+.pnx-cards[data-many] { display: flex; flex-wrap: wrap; }
+.pnx-cards[data-many] > .pnx-card { flex: 1 1 230px; min-width: 0; }
 .pnx-card { position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; min-height: 150px; padding: 22px 24px; border-radius: 24px; display: flex; animation: pnx-tile-in 560ms var(--pnx-ease-spring) both; }
 .pnx-card p { margin: 0; }
 .pnx-card-words { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -286,6 +290,8 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
   .pnx-card { padding: 18px 20px; }
   .pnx-card[data-art][data-alone] .pnx-card-words { max-width: none; }
   .pnx-card[data-alone] .pnx-card-art { opacity: 0.22; width: 60%; height: 80%; }
+  /* Nothing to press is drawn over. */
+  .pnx-card[data-alone]:has(.pnx-card-do) .pnx-card-art { display: none; }
 }
 
 /* ── Code: what it asks you, in the same tiles ──────────────────────────── */
@@ -370,6 +376,7 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .fui-FluentProvider .pnx-window .fui-DialogActions .fui-Button { white-space: nowrap; }
 .pnx-window-head[data-small] .pnx-tile-art { width: 32%; }
 /* Rows that are sentences. */
+.pnx-cards[data-many] > .pnx-card[data-wide] { flex-basis: 100%; }
 .pnx-card-rows[data-long] > div { justify-content: flex-start; }
 .pnx-card-rows[data-long] dt { flex: none; width: 88px; font-weight: 700; overflow-wrap: anywhere; }
 .pnx-card-rows[data-long] dd { text-align: left; font-weight: 500; }
