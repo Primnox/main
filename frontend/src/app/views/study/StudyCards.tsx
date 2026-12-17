@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { Tooltip, makeStyles, mergeClasses } from '@fluentui/react-components';
 import { STUDY_FONT, STUDY_MONO, studyVar as v, type StudyMaterialPage, type StudySource, GooSpinner, DrawFillLoader } from '@primnox/ui';
 import type { LessonBranch, LessonCanvasObject, LessonDepth, LessonSummary, StudyCourse } from '../../../lib/crs';
@@ -387,7 +387,8 @@ export function BranchCard({
               {r.label}
             </button>
           ))}
-          {!branch.checked && <span className={mergeClasses(s.chip, s.chipAmber)}>Facts only: the model’s answer didn’t pass the checks</span>}
+          {/* The answer says why (the checks, the daily limit, no reply), so this only says what it is. */}
+          {!branch.checked && <span className={mergeClasses(s.chip, s.chipAmber)}>Facts from the drawing only</span>}
         </div>
       )}
     </section>
@@ -617,8 +618,8 @@ export function StartLessonCard({
   );
 }
 
-export function StatusCard({ title, body, busy, action, secondary }: {
-  title: string; body: string; busy?: boolean;
+export function StatusCard({ title, body, busy, action, secondary, extra }: {
+  title: string; body: string; busy?: boolean; extra?: ReactNode;
   action?: { label: string; run: () => void };
   secondary?: { label: string; run: () => void };
 }) {
@@ -630,8 +631,9 @@ export function StatusCard({ title, body, busy, action, secondary }: {
         {busy && <DrawFillLoader scale={0.8} />}
         <span className={s.statusTitle}>{title}</span>
         <span>{body}</span>
-        {(action || secondary) && (
+        {(action || secondary || extra) && (
           <span className={s.statusActions}>
+            {extra}
             {action && <button type="button" className={s.primary} onClick={action.run}>{action.label}</button>}
             {secondary && <button type="button" className={s.secondary} onClick={secondary.run}>{secondary.label}</button>}
           </span>

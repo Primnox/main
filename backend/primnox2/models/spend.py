@@ -27,6 +27,10 @@ _KEY = "spend.settings"
 _lock = threading.Lock()
 
 
+# How the message below starts: a lesson keeps only the words it failed with.
+LIMIT_WORDS = "Today's limit of $"
+
+
 class LimitReached(RuntimeError):
     """Today's limit is spent. Not the provider's doing, so no other is tried."""
 
@@ -105,7 +109,7 @@ def check() -> None:
         return
     if now["reached"]:
         raise LimitReached(
-            f"Today's limit of ${now['allowed']:.2f} for paid models is used up, so nothing was sent. "
+            f"{LIMIT_WORDS}{now['allowed']:.2f} for paid models is used up, so nothing was sent. "
             "Allow more for today, change the limit in Settings › Models, or use a model on this computer.")
 
 

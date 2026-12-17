@@ -139,7 +139,7 @@ describe('branch card', () => {
 describe('canvas first view', () => {
   it('shows the whole board, centred, when there is room, never past 100%', () => {
     expect(fitView(1600)).toEqual({ x: Math.round((1600 - BOARD_W) / 2), y: 0, zoom: 1 });
-    expect(fitView(1200)).toEqual({ x: Math.round((1200 - BOARD_W * 0.85) / 2), y: 0, zoom: 0.85 });
+    expect(fitView(1200)).toEqual({ x: Math.round((1200 - BOARD_W * 0.85) / 2), y: 11, zoom: 0.85 });
   });
 
   it('in a narrow window it stays readable and keeps the lesson card on screen', () => {

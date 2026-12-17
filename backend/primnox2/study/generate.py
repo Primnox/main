@@ -65,6 +65,9 @@ class GenerationResult:
     failures: list[str] = field(default_factory=list)
     reason: str | None = None
     model: str | None = None
+    # Steps the model gave no answer for, and the last reason why.
+    unanswered: int = 0
+    stopped_by: str | None = None
 
 
 def _page_resolver(sources: list[dict] | None):
@@ -147,6 +150,8 @@ def _drawn_ids(plan: dict, report: validate.Report, index: int) -> list[str]:
     return sorted(ids)
 
 
+# Two steps with no answer in a row, each already asked twice: it is gone for now.
+GIVE_UP_AFTER = 2
 ARROW_ONLY_GOAL = ("only the new arrow: say what this link means and why it happens, "
                    "without describing the parts again")
 
@@ -159,6 +164,7 @@ def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
     report = validate.validate(plan, page_text=page_text, max_words=limits.max_words)
     name = plan["engine"]["name"] if plan.get("engine") else None
     can_draw = name not in engines.NO_NOTES
+    silent = 0          # steps in a row with no answer
     for i, beat in enumerate(plan["beats"]):
         if cancelled and cancelled():
             result.outcome = "partial"
@@ -178,12 +184,22 @@ def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
             can_draw=can_draw, earlier=[b["say"] for b in plan["beats"][:i]], computed=name == "maths",
             sketching=name is None)
         accepted = False
-        for attempt in range(limits.repair_rounds + 1):
+        # With the money spent or the model gone, the rest keep the computed wording:
+        # asking for each of fourteen steps meant fourteen waits for the same refusal.
+        given_up = silent >= GIVE_UP_AFTER
+        if given_up:
+            result.unanswered += 1
+        for attempt in range(0 if given_up else limits.repair_rounds + 1):
             res = call(msgs, prompts.NARRATION_SCHEMA,
                        max_tokens=limits.sketch_beat_tokens if name is None else limits.beat_tokens, **call_kw)
             if not res.ok:
                 result.failures.append(f"Beat {i + 1}: {res.error}")
+                if getattr(res, "unanswered", None):
+                    result.unanswered += 1
+                    result.stopped_by = res.error
+                    silent = GIVE_UP_AFTER if res.unanswered == "limit" else silent + 1
                 break
+            silent = 0
             data = res.data
             if name == "maths" and isinstance(data.get("say"), str):
                 data = {**data, "say": plain_caption(data["say"])}

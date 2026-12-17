@@ -180,6 +180,17 @@ describe('StudyStage', () => {
     expect(caption()).toBe('Insert 30. It becomes the root.');
   });
 
+  it('the arrow keys work before anything is clicked, and leave a field alone', () => {
+    wrap(<><StudyStage lesson={sampleAvlLesson} /><input aria-label="ask" /></>);
+    fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+    expect(caption()).toBe('Insert 20. Walk 30, then place it.');
+    fireEvent.keyDown(screen.getByLabelText('ask'), { key: 'ArrowRight' });
+    fireEvent.keyDown(document.body, { key: 'ArrowRight', ctrlKey: true });
+    expect(caption()).toBe('Insert 20. Walk 30, then place it.');
+    fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
+    expect(caption()).toBe('Insert 30. It becomes the root.');
+  });
+
   it('the step dots jump straight to a beat', () => {
     wrap(<StudyStage lesson={sampleAvlLesson} />);
     fireEvent.click(screen.getByRole('button', { name: 'Go to step 5' }));

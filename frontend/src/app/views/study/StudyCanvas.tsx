@@ -59,6 +59,8 @@ const MINI_W = 160;
    zoom controls take its corner. */
 const MINIMAP_MIN_W = 1000;
 const MINI_H = 92;
+/* Where the cards start at 100% (COL in StudyView.tsx). */
+const CARDS_TOP = 76;
 
 const useStyles = makeStyles({
   root: {
@@ -87,7 +89,8 @@ const useStyles = makeStyles({
   zoom: {
     position: 'absolute',
     right: '208px',
-    bottom: '96px',
+    // Clear of the ask box, which is 110 px from the bottom to its top edge.
+    bottom: '124px',
     display: 'flex',
     alignItems: 'center',
     columnGap: '2px',
@@ -115,7 +118,8 @@ const useStyles = makeStyles({
   mini: {
     position: 'absolute',
     right: '20px',
-    bottom: '96px',
+    // Clear of the ask box, which is 110 px from the bottom to its top edge.
+    bottom: '124px',
     width: '176px',
     height: '108px',
     padding: '8px',
@@ -151,11 +155,13 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
    window, the lesson card alone. */
 export function fitView(w: number): { x: number; y: number; zoom: number } {
   const zoom = clamp(Math.floor((w / BOARD_W) * 20) / 20, FIT_MIN, 1);
-  if (BOARD_W * zoom <= w) return { x: Math.round((w - BOARD_W * zoom) / 2), y: 0, zoom };
+  // The tools float over the top and don't shrink with the board, so it moves down as much as it shrank.
+  const y = Math.round(CARDS_TOP * (1 - zoom));
+  if (BOARD_W * zoom <= w) return { x: Math.round((w - BOARD_W * zoom) / 2), y, zoom };
   // As far left as keeps the path's edge in view, so more of the right shows.
   let x = Math.max(EDGE - PATH_LEFT * zoom, w - BOARD_W * zoom);
   if (x + CARD_RIGHT * zoom > w) x = w / 2 - CARD_CENTER * zoom;
-  return { x: Math.round(x), y: 0, zoom };
+  return { x: Math.round(x), y, zoom };
 }
 
 interface Box { x: number; y: number; w: number; h: number; kind: string }

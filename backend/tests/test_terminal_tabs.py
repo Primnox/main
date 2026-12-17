@@ -118,8 +118,9 @@ def client(monkeypatch, tmp_path):
 
 
 def _ws(client, path):
-    from primnox2.app import ALLOWED_ORIGINS
-    origin = next(o for o in ALLOWED_ORIGINS if o and "localhost" in o)
+    from primnox2.app import _CLI_ORIGINS, ALLOWED_ORIGINS
+    # Not the terminal client's own, which this route refuses: a set has no order, so it was picked now and then.
+    origin = sorted(o for o in ALLOWED_ORIGINS - _CLI_ORIGINS if "localhost" in o)[0]
     return client.websocket_connect(path, headers={"origin": origin})
 
 

@@ -426,10 +426,26 @@ export function StudyStage({
     if (stepIndex < frames.length - 1) setStepIndex(stepIndex + 1);
     else if (!waiting && beatIndex < beats.length - 1) goTo(beatIndex + 1);
   };
+  /* The arrows from the start, before anything is clicked: the buttons promise
+     them. Only when nothing has the focus, so a field, menu or list keeps its own. */
+  const keys = useRef({ next, previous: () => {} });
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.target !== document.body || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      if (e.key === 'ArrowRight') keys.current.next();
+      else if (e.key === 'ArrowLeft') keys.current.previous();
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', down);
+    return () => window.removeEventListener('keydown', down);
+  }, []);
+
   const previous = () => {
     if (stepIndex > 0) setStepIndex(stepIndex - 1);
     else if (beatIndex > 0) goTo(beatIndex - 1, Math.max((beats[beatIndex - 1]?.frames.length ?? 1) - 1, 0));
   };
+  keys.current = { next, previous };
 
   /* Playback: steps at their offsets, beats at their duration, and a stop at
      any prediction the learner hasn't answered. */

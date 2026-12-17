@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from ..cognition import drift
-from ..models import oneshot
+from ..models import oneshot, spend
 from ..models.oneshot import JsonResult
 from ..settings import tunables
 from . import engines
@@ -440,7 +440,7 @@ def answer(board: Board, question: str, selected: list[str], *, max_words: int,
     facts = [board.facts[s] for s in focus] or [f"The step on screen: {board.caption}"]
     # A setup error is already a sentence saying what to change; anything else
     # goes in brackets. Facts end in a full stop of their own.
-    lead = (error if error in oneshot.SETUP_ERRORS
+    lead = (error if error in oneshot.SETUP_ERRORS or (error and spend.LIMIT_WORDS in error)
             else f"The model couldn't answer just now ({error.rstrip('.')})." if error
             else "I couldn't give a checked answer to that.")
     shown = " ".join(f if f.endswith((".", "!", "?")) else f + "." for f in facts)

@@ -16,7 +16,9 @@ Sorting, searching, stacks, queues and lists, binary search trees and their rota
 
 ## In a lesson
 
-Go forward and back through the steps, answer the questions along the way, and ask about what you see. Lessons are written in the language you ask in, and wait for you under **Library › Lessons**.
+Go forward and back through the steps (the `←` and `→` keys work too), answer the questions along the way, and ask about what you see. Lessons are written in the language you ask in, and wait for you under **Library › Lessons**.
+
+If the daily limit for paid models runs out while a lesson is being written, the steps left use simpler wording from Primnox and the lesson says so. **Allow more today** writes it again.
 
 ## From a chat
 

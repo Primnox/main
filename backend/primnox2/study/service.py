@@ -104,7 +104,8 @@ def build_plan(topic: str, *, level: str = "beginner", sources: list[dict] | Non
         log.exception("couldn't record study plan run %s", run_id)
     return {**base, "outcome": result.outcome, "plan": result.plan, "frames": frames,
             "durations": durations, "reason": result.reason, "repairs": result.repairs,
-            "fallback_beats": result.fallback_beats, "failures": result.failures}
+            "fallback_beats": result.fallback_beats, "unanswered": result.unanswered,
+            "stopped_by": result.stopped_by, "failures": result.failures}
 
 
 def _record(run_id: str, lesson_id: str | None, topic: str,

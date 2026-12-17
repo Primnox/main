@@ -10,6 +10,7 @@ import '@fontsource/patrick-hand/400.css';
 import { objectLabel, onDeviceFor, PnxSearch20, SkeletonRows, STUDY_FONT, StudyStage, studyVar as v, type StudyObject, useStudyVars } from '@primnox/ui';
 import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState, errorText } from '../../lib/crs';
 import { StudyKeeping } from './study/StudyKeeping';
+import { AllowMore } from '../settings/SpendSection';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { createAutosaver, type Autosaver, type SaveStatus } from '../data/autosave';
 import { StudyCanvas, type CanvasApi, type CanvasTool, type ConnectorSpec } from './study/StudyCanvas';
@@ -530,11 +531,22 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
       setSelected(made.id);
       setStarting(false);
       void refresh();
+      return true;
     } catch (e) {
       setStartError(errorText(e, 'Couldn’t start that lesson.'));
+      return false;
     } finally {
       setBusy(false);
     }
+  };
+
+  /* Written afresh. One that never got written has nothing in it to keep. */
+  const again = async () => {
+    if (!detail) return;
+    const old = detail;
+    if (!(await start({ topic: old.topic, depth: old.depth })) || old.status !== 'failed') return;
+    await api.deleteLesson(old.id).catch(() => undefined);
+    void refresh();
   };
 
   // A topic from a chat. Waits for the lesson list, so a lesson already made
@@ -769,7 +781,8 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
       <StatusCard
         title="This lesson couldn’t be written"
         body={detail.reason ?? 'The model didn’t produce a lesson.'}
-        action={{ label: 'Try again', run: () => void start({ topic: detail.topic, depth: detail.depth }) }}
+        action={detail.limit_reached ? undefined : { label: 'Try again', run: () => void again() }}
+        extra={detail.limit_reached && <AllowMore onAllowed={() => void again()} />}
       />
     );
   }
@@ -905,7 +918,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
             />
           </div>
           {detail?.reason && !generating && detail.status !== 'failed' && (
-            <div data-canvas-item="info"><StatusCard title="About this lesson" body={detail.reason} /></div>
+            <div data-canvas-item="info"><StatusCard title="About this lesson" body={detail.reason} extra={detail.limit_reached && <AllowMore onAllowed={() => void again()} />} /></div>
           )}
           {keeping && (
             <div data-canvas-item="keeping">

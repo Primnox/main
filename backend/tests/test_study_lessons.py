@@ -454,3 +454,46 @@ def test_each_removal_in_the_stack_vs_queue_lesson_shows_two_different_values():
     steps = engines.run("linear", [(o["op"], o["args"]) for o in spec["ops"]], **spec["params"])
     removals = [s.data for s in steps if s.kind == "remove"]
     assert removals and all(r["stack_value"] != r["queue_value"] for r in removals)
+
+
+# ── a model that stops part-way (2026-12-17) ─────────────────────────────────
+class Stops(Model):
+    """Writes the outline and the first caption, then gives no answer."""
+
+    def __init__(self, error, kind):
+        super().__init__()
+        self.error, self.kind, self.asked = error, kind, 0
+
+    def __call__(self, messages, schema, **kw):
+        if schema is plan_schema.OUTLINE_SCHEMA:
+            return super().__call__(messages, schema, **kw)
+        self.asked += 1
+        if self.asked == 1:
+            return super().__call__(messages, schema, **kw)
+        return JsonResult(None, self.error, "", 1, 1, "fake", self.kind)
+
+
+LIMIT = "Today's limit of $0.25 for paid models is used up, so nothing was sent."
+
+
+def test_a_lesson_the_daily_limit_cut_short_says_so_and_stops_asking():
+    """It said the model's wording "didn't pass its accuracy checks", and asked for every step left."""
+    model = Stops(LIMIT, "limit")
+    out = lessons.create("AVL rotations", background=False, call=model)
+    assert out["status"] == "ready" and out["limit_reached"] is True
+    assert out["reason"] == f"{out['beats'] - 1} of {out['beats']} steps use simpler wording from Primnox. {LIMIT}"
+    assert model.asked == 2
+    assert all(b["beat"]["say"] for b in out["lesson"]["beats"])
+
+
+def test_a_model_that_goes_silent_is_asked_for_two_steps_and_no_more():
+    model = Stops("The model provider timed out.", "error")
+    out = lessons.create("AVL rotations", background=False, call=model)
+    assert out["beats"] >= 4 and model.asked == 3
+    assert "accuracy" not in out["reason"] and out["reason"].endswith("The model provider timed out.")
+    assert out["limit_reached"] is False
+
+
+def test_a_lesson_never_begun_for_the_limit_says_only_that():
+    out = lessons.create("photosynthesis", background=False, call=Model(fail=LIMIT))
+    assert (out["status"], out["reason"], out["limit_reached"]) == ("failed", LIMIT, True)

@@ -192,3 +192,24 @@ def test_a_lesson_stopped_by_the_daily_limit_says_only_that(monkeypatch):
     monkeypatch.setattr(gateway, "stream_completion", stopped)
     got = oneshot.complete_json_any([{"role": "user", "content": "x"}], {"type": "object"}, max_tokens=10)
     assert got.error == "Today's limit is used up."
+
+
+def test_a_blank_structured_reply_is_asked_again_as_it_was(monkeypatch):
+    from primnox2.models import oneshot
+    sent, _ = _serve(monkeypatch, _reply(), _reply('{"a": 1}'))
+    monkeypatch.setattr(gateway, "active_provider", lambda: (gateway.OpenAICompatProvider("https://openrouter.ai/api/v1", "k", MODEL), MODEL))
+    got = oneshot.complete_json_any([{"role": "user", "content": "x"}], {"type": "object"}, max_tokens=10)
+    assert got.data == {"a": 1}
+    assert sent[0]["messages"] == sent[1]["messages"]          # no empty assistant message between
+    assert sent[1]["provider"] == {"ignore": ["blank-co"]}
+
+
+def test_a_structured_failure_is_told_in_the_chats_words(monkeypatch):
+    from primnox2.models import oneshot
+
+    def refuse(*_a, **_k):
+        raise RuntimeError("HTTP Error 401: Unauthorized <urlopen blah>")
+    monkeypatch.setattr(gateway, "active_provider", lambda: (gateway.OpenAICompatProvider("https://api.example.com/v1", "k", "m"), "m"))
+    monkeypatch.setattr(gateway, "stream_completion", refuse)
+    got = oneshot.complete_json_any([{"role": "user", "content": "x"}], {"type": "object"}, max_tokens=10)
+    assert got.unanswered == "error" and "urlopen" not in got.error and got.error.endswith(".")

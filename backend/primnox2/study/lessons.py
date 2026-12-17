@@ -24,7 +24,7 @@ import threading
 from ..ids import new_id
 from ..storage import db
 from ..cognition import drift
-from ..models import oneshot
+from ..models import oneshot, spend
 from . import ask as asking, courses, engines, material, service, skeleton, validate
 from .plan_schema import LEVELS
 
@@ -163,6 +163,7 @@ def _summary(row, answers: list[tuple[int, bool, bool]] | None = None,
     return {"id": row["id"], "title": row["title"], "topic": row["topic"], "depth": row["depth"],
             "style": row["style"], "status": row["status"], "current_step": step,
             "beats": len(beats), "reason": row["reason"],
+            "limit_reached": spend.LIMIT_WORDS in (row["reason"] or ""),
             "engine": ((lesson or {}).get("engine") or {}).get("name"),
             "minutes_left": int(-(-left_s // 60)) if beats else 0,
             "predictions": len(predict_steps),
@@ -386,7 +387,11 @@ def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = 
             # Rebuilt from the final plan: a beat repaired after it was first
             # saved, or a step offset that changed, is now what is stored.
             reason = out["reason"]
-            if out["fallback_beats"]:
+            if out["unanswered"]:
+                why = out["stopped_by"] or "The model didn't answer."
+                reason = (f"{out['fallback_beats']} of {len(out['plan']['beats'])} steps use simpler "
+                          f"wording from Primnox. {why}")
+            elif out["fallback_beats"]:
                 reason = (f"{out['fallback_beats']} of {len(out['plan']['beats'])} steps use "
                           f"simpler wording from Primnox, because the model's own didn't pass "
                           f"its accuracy checks.")
@@ -398,21 +403,21 @@ def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = 
         key = match_built_in(topic)
         # No model to call is a setting to change, said on its own; a local
         # model failing is when "check that Ollama is running" helps.
-        setup = out["reason"] in oneshot.SETUP_ERRORS
+        setup = out["reason"] in oneshot.SETUP_ERRORS or spend.LIMIT_WORDS in (out["reason"] or "")
         check = " Check that Ollama is running, then try again." if oneshot.active_is_local() else " Try again."
         if key is not None:
             _finish_built_in(lesson_id, key, depth, status="fallback",
                              reason=(f"{out['reason']} Until then, this is the built-in lesson."
                                      if setup else
                                      f"The model couldn't write this lesson "
-                                     f"({out['reason']}), so this is the built-in one."))
+                                     f"({str(out['reason']).rstrip('.')}), so this is the built-in one."))
         else:
             _update(lesson_id, status="failed",
                     reason=(out["reason"] if setup else
-                            f"The model couldn't write this lesson ({out['reason']}).{check}"))
+                            f"The model couldn't write this lesson ({str(out['reason']).rstrip('.')}).{check}"))
     except Exception as exc:
         log.exception("lesson %s failed", lesson_id)
-        _update(lesson_id, status="failed", reason=f"Something went wrong writing this lesson ({exc}).")
+        _update(lesson_id, status="failed", reason="Something went wrong writing this lesson. Try again.")
     finally:
         with _running_lock:
             _running.discard(lesson_id)

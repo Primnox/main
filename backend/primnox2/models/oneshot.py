@@ -22,6 +22,7 @@ on the outcome, not catch it.
 from __future__ import annotations
 
 import json
+import logging
 import re
 import time
 import urllib.error
@@ -31,6 +32,7 @@ from typing import Callable
 
 from . import gateway, spend
 
+log = logging.getLogger(__name__)
 _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
 REPAIR_PROMPT = ("Your last answer was not valid JSON for the requested shape. "
                  "Reply again with only the corrected JSON object, nothing else.")
@@ -50,6 +52,9 @@ class JsonResult:
     attempts: int
     duration_ms: int
     model: str | None = None
+    # Why nothing came back at all: "limit" (today's money is spent) or "error".
+    # None when the model answered, even if the answer was no use.
+    unanswered: str | None = None
 
     @property
     def ok(self) -> bool:
@@ -155,10 +160,10 @@ def complete_json(messages: list[dict], schema: dict, *, model: str | None = Non
                 reply = post(f"{root}/api/chat", payload, timeout_s)
         except HttpError as e:
             return JsonResult(None, f"The local model returned an error ({e.status}).", raw,
-                              attempt, _ms(started), model)
+                              attempt, _ms(started), model, "error")
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             return JsonResult(None, f"The local model didn't answer: {e}.", raw, attempt,
-                              _ms(started), model)
+                              _ms(started), model, "error")
         raw = ((reply or {}).get("message") or {}).get("content") or ""
         data = _parse(raw)
         if data is not None:
@@ -193,15 +198,21 @@ def _complete_json_cloud(messages: list[dict], schema: dict, started: float) -> 
         try:
             raw = "".join(gateway.stream_completion(msgs))
         except spend.LimitReached as e:      # already a sentence that says what to do
-            return JsonResult(None, str(e), raw, attempt, _ms(started), model)
+            return JsonResult(None, str(e), raw, attempt, _ms(started), model, "limit")
         except Exception as e:  # noqa: BLE001 — errors are values here, as for Ollama
-            return JsonResult(None, f"The model didn't answer: {e}.", raw, attempt,
-                              _ms(started), model)
+            log.warning("a structured call failed: %s", e)
+            from ..kernel.scheduler import _classify        # the words the chat uses for the same failure
+            return JsonResult(None, _classify(e)[1], raw, attempt, _ms(started), model, "error")
         data = _parse(raw)
         if data is not None:
             return JsonResult(data, None, raw, attempt, _ms(started), model)
-        msgs = msgs + [{"role": "assistant", "content": raw},
-                       {"role": "user", "content": REPAIR_PROMPT}]
+        # A blank reply has nothing to correct, and some suppliers refuse an empty
+        # assistant message: the same question is simply asked again.
+        if raw.strip():
+            msgs = msgs + [{"role": "assistant", "content": raw},
+                           {"role": "user", "content": REPAIR_PROMPT}]
+    if not raw.strip():
+        return JsonResult(None, "The model sent back an empty reply, twice.", raw, 2, _ms(started), model, "error")
     return JsonResult(None, "The model's answer wasn't valid JSON, even after one repair.",
                       raw, 2, _ms(started), model)
 

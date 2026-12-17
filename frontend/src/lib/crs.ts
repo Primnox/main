@@ -2048,6 +2048,8 @@ export type LessonSummary = {
   current_step: number;
   beats: number;
   reason: string | null;
+  /** Today's money for paid models ran out before it was all written (models/spend.py). */
+  limit_reached?: boolean;
   /** The engine that draws it ("avl", "search", ...), or null for a plain lesson. */
   engine: string | null;
   /** Reading time left from the current step, by each step's timing. */

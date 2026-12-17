@@ -20,6 +20,8 @@
 
 - Tool calls are understood in every form we know of, from Llama, Qwen, Mistral, Gemma, GLM, Kimi, DeepSeek, gpt-oss,
   Granite, Phi, Cohere, Nemotron, MiniMax, LFM, Seed, Inkling and Claude, and when a server sends them in a field of their own.
+- **Study:** a lesson cut short by the daily limit or a silent model says so, stops asking, and offers more for today in
+  place. The arrow keys step through a lesson from the start, and the zoom buttons no longer hide behind the ask box.
 - Cards: a plan gets the whole width, rows of cards fill it, and on a phone nothing is drawn over the buttons.
 - A reply that gets lost on the way is asked for once more by itself, with the tools offered in the request itself.
 - **OpenRouter companies that send blank replies are passed over**, for ten minutes after one and for a week after two.
