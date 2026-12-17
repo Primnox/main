@@ -1,5 +1,6 @@
 import { PnxBoard, PnxBranch, PnxCode, PnxDocument, PnxGlobe, PnxImage, PnxMusic, PnxPalette, PnxSlides, PnxTable, PnxVideo } from '@primnox/ui';
 import type { ArtifactKind } from '../lib/crs';
+import { COLOURS } from './desk/colours';
 
 /* What each kind is called, drawn as, and saved as. One place, so the card in
    the transcript, the panel and the Library list never disagree. */
@@ -60,6 +61,11 @@ const KIND_COLOR: Record<string, string> = {
   markdown: '#5b9bf0', slides: '#e8804d', design: '#9a8cf0', sheet: '#43a860', data: '#e5646a', html: '#e5646a', board: '#e070a8', svg: '#3fa9a5', mermaid: '#c79a3a', code: '#8a93a6',
 };
 export const kindColor = (kind: string): string => KIND_COLOR[kind] ?? ACCENT;
+
+/* The same, as a solid tile with ink on it. The desk's five colours: each is at least 6:1 under the ink. */
+const [TEAL, PERI, BONE, AMBER, CLAY] = COLOURS;
+const KIND_TILE: Record<string, string> = { markdown: PERI, slides: AMBER, design: CLAY, sheet: TEAL, html: CLAY, board: AMBER, svg: TEAL, mermaid: PERI, code: BONE };
+export const kindTile = (kind: string, flavor: Flavor = null): string => (flavor === 'music' ? AMBER : flavor === 'animation' ? PERI : KIND_TILE[kind] ?? BONE);
 
 /* Languages as people write them, not as a model tags a code fence. */
 const LANGUAGE_LABEL: Record<string, string> = {

@@ -349,7 +349,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
                is the primary; a second drop here repeated it. */
             <div className={styles.emptyPane}>
               <EmptyState
-                icon={<PnxDocument />}
+                scene="notes"
                 title="Nothing written yet"
                 action={
                   <Button appearance="secondary" icon={<PnxAdd />} onClick={newNote}>

@@ -5,7 +5,8 @@ import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PREVIEW_SANDBOX, svgDataUrl, useArtifactLibScripts, withArtifactCsp } from '@primnox/ui';
 import { api } from '../lib/crs';
 import type { firstCells as FirstCells } from '../lib/sheetDoc';
-import { htmlFlavor, kindIcon, type Flavor } from './artifactMeta';
+import { htmlFlavor, kindIcon, kindTile, type Flavor } from './artifactMeta';
+import { INK } from './desk/colours';
 
 /* A miniature of an artifact: what it actually looks like, not an icon.
  *
@@ -129,11 +130,9 @@ const useStyles = makeStyles({
     inset: 0,
     display: 'grid',
     placeItems: 'center',
-    color: 'var(--pnx-light, #c2c4ef)',
-    fontSize: '26px',
-    /* A smooth wash of the palette's colour, lit from the top left: no
-       pixel-sized pattern to shimmer or blur at small sizes. */
-    backgroundImage: `radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--pnx-main, #8e95e1) 30%, transparent), color-mix(in srgb, var(--pnx-deep, #676ca3) 10%, transparent))`,
+    // The kind's own colour, solid, with ink on it: a small tile off the desk.
+    color: INK,
+    fontSize: '28px',
   },
   shimmer: {
     position: 'absolute',
@@ -224,7 +223,7 @@ export function ArtifactThumb({
   let body: JSX.Element;
   let fade = false;
   if (kind === 'mermaid' || (width < TEXT_MIN_W && kind !== 'svg') || failed || (content !== null && !content.trim())) {
-    body = <span className={styles.icon}>{kindIcon(kind, flavor)}</span>;
+    body = <span className={styles.icon} style={{ backgroundColor: kindTile(kind, flavor) }}>{kindIcon(kind, flavor)}</span>;
   } else if (content === null) {
     body = <span className={styles.shimmer} />;
   } else if (kind === 'html') {
@@ -244,7 +243,7 @@ export function ArtifactThumb({
   } else if (kind === 'svg' || drawn) {
     body = <img src={svgDataUrl(drawn || content)} alt="" className={styles.img} />;
   } else if (kind === 'sheet' && !cells) {
-    body = <span className={styles.icon}>{kindIcon(kind, flavor)}</span>;
+    body = <span className={styles.icon} style={{ backgroundColor: kindTile(kind, flavor) }}>{kindIcon(kind, flavor)}</span>;
   } else if (cells?.length) {
     body = (
       <span className={styles.cells} style={{ gridTemplateColumns: `1.6fr repeat(${Math.max(1, cells[0].length - 1)}, 1fr)` }}>

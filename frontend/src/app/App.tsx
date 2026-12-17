@@ -2,7 +2,6 @@ import { matches } from './shortcutPrefs';
 import { useNoFileNavigation } from '../lib/useNoFileNavigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import {
-  Body1,
   Button,
   MessageBar,
   MessageBarActions,
@@ -29,6 +28,7 @@ import { useControlMode, useMissedNotes, useShellRegistration } from './useContr
 import { GlobalSearch } from './GlobalSearch';
 import { RecentsPanel } from './RecentsPanel';
 import { CodeRailSlot } from './CodeRailSlot';
+import { EmptyState } from './PageChrome';
 import { ChatView } from './views/ChatView';
 import type { SettingsTab } from './views/SettingsView';
 import { WellbeingReminder } from './WellbeingReminder';
@@ -173,7 +173,6 @@ const useStyles = makeStyles({
     textAlign: 'center',
     overflowWrap: 'anywhere',
   },
-  failedText: { maxWidth: '420px', color: tokens.colorNeutralForeground2, marginBottom: tokens.spacingVerticalS },
   // Switching chats failed while another is open: said above the open one.
   openBar: {
     flexShrink: 0,
@@ -785,11 +784,17 @@ function Shell() {
             <>
               {activeView === 'chats' && !state.id && (listFailed || openError) && (
                 <div className={styles.failed} role="alert">
-                  <Subtitle2>{listFailed ? "Couldn't load your chats" : openErrorTitle}</Subtitle2>
-                  <Body1 className={styles.failedText}>{listFailed ? listError : openError?.message}</Body1>
-                  <Button appearance="primary" icon={<PnxRefresh />} onClick={retryOpen}>
-                    Try again
-                  </Button>
+                  <EmptyState
+                    scene="offline"
+                    title={listFailed ? "Couldn't load your chats" : openErrorTitle}
+                    action={
+                      <Button appearance="primary" icon={<PnxRefresh />} onClick={retryOpen}>
+                        Try again
+                      </Button>
+                    }
+                  >
+                    {listFailed ? listError : openError?.message}
+                  </EmptyState>
                 </div>
               )}
               {activeView === 'chats' && !state.id && !listFailed && !openError && (

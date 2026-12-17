@@ -28,6 +28,7 @@ import { Dialog } from '../Dialog';
 import { GooSpinner, PnxAdd, PnxCalendar, PnxChevronLeft, PnxChevronRight, PnxLocation, PnxOpen } from '@primnox/ui';
 import { useElementWidth } from '../useWidth';
 import { INK } from '../desk/colours';
+import { EmptyState } from '../PageChrome';
 import { api, type CalendarEvent, type CalendarEventInput, errorText } from '../../lib/crs';
 
 const MAX_CHIPS = 3;
@@ -152,8 +153,7 @@ const useStyles = makeStyles({
   },
   itemMeta: { color: tokens.colorNeutralForeground3, display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS },
   empty: { color: tokens.colorNeutralForeground3 },
-  nothing: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: tokens.spacingVerticalM, paddingBlock: tokens.spacingVerticalXXXL },
-  nothingIcon: { display: 'grid', color: tokens.colorNeutralForeground4 },
+  nothing: { display: 'block' },
   form: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
   pair: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: tokens.spacingHorizontalM },
   readOnly: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
@@ -373,9 +373,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
         </div>
         {selectedEvents.length === 0 && (
           <div className={styles.nothing}>
-            <span className={styles.nothingIcon} aria-hidden="true"><PnxCalendar /></span>
-            <Body1 className={styles.empty}>Nothing scheduled.</Body1>
-            <Button size="small" onClick={() => setEditing({ event: null, day: selected })}>Add an event</Button>
+            <EmptyState scene="calendar" compact title="Nothing scheduled." action={<Button onClick={() => setEditing({ event: null, day: selected })}>Add an event</Button>} />
           </div>
         )}
         {selectedEvents.map((e) => (

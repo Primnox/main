@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Button,
   DataGrid,
@@ -21,7 +21,7 @@ import {
   type TableColumnDefinition,
   type TableColumnId,
 } from '@fluentui/react-components';
-import { PnxDelete, PnxDocument, PnxDownload, PnxRefresh, PnxUpload } from '@primnox/ui';
+import { PnxDelete, PnxDownload, PnxRefresh, PnxUpload } from '@primnox/ui';
 import { fileCategory, fileKindLabel, formatBytes, type FileCategory, BusyFill, SkeletonRows, busyButtonClass } from '@primnox/ui';
 import { api, type ArtifactRow, type AssetRow, errorText } from '../../lib/crs';
 import { AssetImage, assetLinkProps } from '../../lib/assetUrl';
@@ -44,12 +44,13 @@ const SOURCE_LABEL: Record<string, string> = {
 };
 
 const useStyles = makeStyles({
+  made: { marginTop: tokens.spacingVerticalXXL },
   frame: { position: 'relative', flex: 1, display: 'flex', minHeight: 0, minWidth: 0 },
   pageSlot: { flex: 1, minWidth: 0, minHeight: 0 },
   scrim: { position: 'absolute', inset: 0, zIndex: 21, backgroundColor: tokens.colorBackgroundOverlay },
   overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 22, display: 'flex', maxWidth: '100%', width: '100%' },
   /* A phone is narrower than the six names: they scroll sideways. */
-  filters: { overflowX: 'auto', scrollbarWidth: 'none', marginLeft: '-12px' },
+  filters: { overflowX: 'auto', scrollbarWidth: 'none' },
   grid: { marginTop: tokens.spacingVerticalM },
   icon: { width: '20px', height: '20px' },
   /* An image file shows itself, not a generic icon. */
@@ -318,6 +319,31 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
     </>
   );
 
+  /* What Primnox made is a file too, so All shows it whether or not anything was uploaded. */
+  const nothing =
+    assets === null ? null : assets.length === 0 ? (
+          <EmptyState
+            scene="files"
+            title="No files yet"
+            action={
+              <Button appearance="secondary" icon={<PnxUpload />} onClick={() => inputRef.current?.click()}>
+                Upload a file
+              </Button>
+            }
+          >
+            Files you upload, attach in a chat, or that Primnox makes for you are kept here.
+          </EmptyState>
+        ) : (
+          <EmptyState scene="nothing" compact title="Nothing matches">
+            {query.trim()
+              ? `No ${filter === 'All' ? '' : `${filter.toLowerCase()} `}files match "${query.trim()}".`
+              : filter === 'Others'
+                ? 'No other files yet.'
+                : `No ${filter.toLowerCase()} yet.`}
+          </EmptyState>
+        );
+  const made = (empty: ReactNode) => <ArtifactsList query={query} onOpen={(a) => setOpenArtifactId(a.id)} onOpenInChat={(a) => onOpenArtifact?.(a)} empty={empty} />;
+
   const page = (
     <Page>
       {/* Measures the column, which is always here; the table is not. */}
@@ -356,28 +382,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
           <SkeletonRows rows={5} label="Loading files…" />
         </div>
       ) : files.length === 0 ? (
-        assets.length === 0 ? (
-          <EmptyState
-            icon={<PnxDocument />}
-            title="No files yet"
-            action={
-              <Button appearance="secondary" icon={<PnxUpload />} onClick={() => inputRef.current?.click()}>
-                Upload a file
-              </Button>
-            }
-          >
-            Files you upload, attach in a chat, or that Primnox makes for you are kept here. Docs, sheets, slides and
-            boards are under Artifacts.
-          </EmptyState>
-        ) : (
-          <EmptyState compact title="Nothing matches">
-            {query.trim()
-              ? `No ${filter === 'All' ? '' : `${filter.toLowerCase()} `}files match "${query.trim()}".`
-              : filter === 'Others'
-                ? 'No other files yet.'
-                : `No ${filter.toLowerCase()} yet.`}
-          </EmptyState>
-        )
+        filter === 'All' ? made(nothing) : nothing
       ) : (
         <DataGrid
           items={files}
@@ -411,6 +416,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
           </DataGridBody>
         </DataGrid>
       )}
+      {filter === 'All' && files.length > 0 && <div className={styles.made}>{made(null)}</div>}
 
       </>
       )}

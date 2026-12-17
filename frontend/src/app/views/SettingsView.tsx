@@ -875,8 +875,8 @@ export function SettingsView({
                   </>
                 )}
               </Caption1>
-              {/* Required by Icons8's free tier for the vendored file-type and
-                  service icons — see public/filetypes/README.md. */}
+              {/* Required by Icons8's free tier for the vendored service icons:
+                  see public/integrations/README.md. */}
               <Text size={200} className={styles.credit}>
                 Icons by{' '}
                 <Link href="https://icons8.com" target="_blank" rel="noreferrer">

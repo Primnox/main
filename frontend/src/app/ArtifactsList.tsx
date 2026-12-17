@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Body1Strong, Button, Caption1, Tooltip, makeStyles, shorthands, tokens } from '@fluentui/react-components';
-import { PnxDelete, PnxOpen, PnxPin, PnxPinFilled, PnxRefresh, PnxSparkle, RailListSkeleton } from '@primnox/ui';
+import { PnxDelete, PnxOpen, PnxPin, PnxPinFilled, PnxRefresh, RailListSkeleton } from '@primnox/ui';
 import { refreshPins, setPinned, usePins } from './data/pinnedArtifacts';
 import { api, errorText, type ArtifactRow } from '../lib/crs';
 import { ACCENT, kindIcon, kindLabel } from './artifactMeta';
@@ -81,12 +81,15 @@ export function ArtifactsList({
   query,
   onOpen,
   onOpenInChat,
+  empty,
 }: {
   query: string;
   /** Show it here, beside the list. */
   onOpen: (artifact: ArtifactRow) => void;
   /** Go to the conversation it was made in. */
   onOpenInChat?: (artifact: ArtifactRow) => void;
+  /** Shown instead of this list's own words when it has nothing to show: it is then part of a longer one. */
+  empty?: ReactNode;
 }) {
   const styles = useStyles();
   const pinned = new Set(usePins().map((p) => p.id));
@@ -134,15 +137,17 @@ export function ArtifactsList({
         </div>
       )}
       {shown.length === 0 ? (
-        rows.length === 0 ? (
+        empty !== undefined && !error ? (
+          empty
+        ) : rows.length === 0 ? (
           !error && (
-            <EmptyState icon={<PnxSparkle />} title="No artifacts yet">
+            <EmptyState scene="made" title="No artifacts yet">
               When a chat makes a page, document, diagram or file for you, it is kept here. Ask for one in a chat to
               try it.
             </EmptyState>
           )
         ) : (
-          <EmptyState compact title="Nothing matches">
+          <EmptyState scene="nothing" compact title="Nothing matches">
             {`No artifact is titled "${query.trim()}".`}
           </EmptyState>
         )

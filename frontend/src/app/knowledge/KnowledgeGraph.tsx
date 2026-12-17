@@ -8,13 +8,13 @@ import {
   MessageBarBody,
   Option,
   OptionGroup,
-  Text,
   ToggleButton,
   Tooltip,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxFolderAdd, PnxOrganization, PnxRefresh } from '@primnox/ui';
+import { GooSpinner, PnxFolderAdd, PnxRefresh } from '@primnox/ui';
+import { EmptyState } from '../PageChrome';
 import { api, type KnowledgeScope } from '../../lib/crs';
 
 const useStyles = makeStyles({
@@ -205,13 +205,11 @@ export function KnowledgeGraph({ initialScope, compact = false }: { initialScope
         <iframe key={`${current.scope}-${all}`} src={api.knowledgeViewUrl(current.scope, all)} title="Knowledge graph" className={styles.frame} />
       ) : (
         <div className={styles.empty}>
-          <PnxOrganization fontSize={32} />
-          <Text weight="semibold">Nothing to draw yet</Text>
-          <Caption1>
+          <EmptyState scene="graph" title="Nothing to draw yet">
             {initialScope?.startsWith('conv:')
               ? 'This conversation has not established anything yet. Entities, files and decisions appear here as you discuss them.'
               : 'Memories you keep, decisions made in chats and documents you share appear here as they accumulate.'}
-          </Caption1>
+          </EmptyState>
         </div>
       )}
     </div>

@@ -217,6 +217,14 @@ const darkPrimary = (r: BrandVariants): Partial<Theme> => ({
   colorCompoundBrandBackgroundPressed: r[110],
 });
 
+/* And the darkest thing on a light one. Switches keep the palette's colour, which Fluent sets apart. */
+const LIGHT_PRIMARY: Partial<Theme> = {
+  colorBrandBackground: '#0C0C14',
+  colorBrandBackgroundHover: '#2A2A38',
+  colorBrandBackgroundPressed: '#000000',
+  colorBrandBackgroundSelected: '#2A2A38',
+};
+
 /* DM Sans (frontend/src/styles/type.css): bold and close-set at large sizes, plain at small
    ones. It has no Indian letters, so Windows' Nirmala UI takes those before the generic font. */
 const TYPE: Partial<Theme> = {
@@ -234,7 +242,7 @@ export function createPrimnoxDarkTheme(name: PaletteName = DEFAULT_PALETTE, back
 // text there is on step 80, at least 8.7:1 on white in every palette.
 export function createPrimnoxLightTheme(name: PaletteName = DEFAULT_PALETTE): Theme {
   const { ramp } = getPalette(name);
-  return { ...createLightTheme(ramp), ...focusRing(ramp, 'light'), ...READABLE, ...SHAPE, ...TYPE };
+  return { ...createLightTheme(ramp), ...LIGHT_PRIMARY, ...focusRing(ramp, 'light'), ...READABLE, ...SHAPE, ...TYPE };
 }
 
 /* Built once each, on first use: switching palette or background swaps

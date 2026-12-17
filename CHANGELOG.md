@@ -11,6 +11,11 @@
 - Bold type throughout (DM Sans, kept in the app), larger replies, light main buttons on dark, pill tabs, and calendar
   events in solid colour.
 - A sheet's picture shows its figures; it showed the code the sheet is kept as.
+- **A drawing for every empty place** (files, artifacts, notes, projects, calendar, memory, lessons, the graph, a search
+  with no results, no connection), on a whole tile of its colour with the one thing to do next.
+- **File icons of Primnox's own**, one matching set, in place of the borrowed ones.
+- Library's All shows what Primnox made as well as what you uploaded. It said "No files yet" over them.
+- The window is black from its first frame, as the app is.
 
 ### Documentation (2026-12-17)
 

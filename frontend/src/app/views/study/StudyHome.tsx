@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { makeStyles, mergeClasses } from '@fluentui/react-components';
+import { Button, makeStyles, mergeClasses } from '@fluentui/react-components';
 import {
   STUDY_FONT,
   STUDY_MONO,
@@ -12,6 +12,7 @@ import {
 } from '@primnox/ui';
 import type { CourseSource, LessonDetail, LessonSummary, StudyCourse } from '../../../lib/crs';
 import { startedLabel } from './StudyCards';
+import { EmptyState } from '../../PageChrome';
 
 /* The Study home, as the design board's Home screen draws it, from what
  * Primnox actually knows: your lessons, how far along each is, and how your
@@ -56,7 +57,7 @@ const useStyles = makeStyles({
   card: { backgroundColor: v('homeCard'), border: `1px solid ${v('homeBorder')}`, borderRadius: '16px' },
   lbl: { fontSize: '11px', letterSpacing: '.08em', textTransform: 'uppercase', color: v('text3'), fontWeight: 600 },
   btn: {
-    display: 'inline-flex', alignItems: 'center', columnGap: '8px', height: '40px', padding: '0 16px', borderRadius: '12px',
+    display: 'inline-flex', alignItems: 'center', columnGap: '8px', height: '40px', padding: '0 18px', borderRadius: '99px',
     border: `1px solid ${v('line')}`, backgroundColor: v('raised'), color: v('text'), fontSize: '14px', fontWeight: 600,
     fontFamily: STUDY_FONT, cursor: 'pointer', boxSizing: 'content-box',
     ':hover': { border: `1px solid ${v('nodeLine')}` },
@@ -113,17 +114,16 @@ const useStyles = makeStyles({
   grid: { marginTop: '14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '14px' },
   more: { marginTop: '12px' },
   newCourse: {
-    minHeight: '150px', padding: '20px', borderRadius: '16px', border: `1px dashed ${v('line')}`, backgroundColor: 'transparent',
+    minHeight: '150px', padding: '20px', borderRadius: '24px', border: '1px solid transparent', backgroundColor: v('raised'),
     color: v('text2'), fontFamily: STUDY_FONT, fontSize: '14px', lineHeight: '20px', textAlign: 'left', cursor: 'pointer',
     display: 'flex', flexDirection: 'column', justifyContent: 'center', rowGap: '6px',
-    ':hover': { border: `1px dashed ${v('nodeLine')}`, color: v('text') },
+    ':hover': { color: v('text') },
     ':focus-visible': { outline: `2px solid ${v('brand')}`, outlineOffset: '2px' },
   },
-  newCourseTitle: { fontWeight: 600, color: v('text') },
+  newCourseTitle: { fontWeight: 700, fontSize: '20px', letterSpacing: '-0.03em', color: v('text') },
   pageHead: { display: 'flex', flexDirection: 'column', rowGap: '8px' },
   examLine: { fontSize: '14px', color: v('text2') },
   examSoon: { color: v('amber') },
-  emptyCard: { padding: '22px', fontSize: '14px', lineHeight: '21px', color: v('text2') },
   lessonCard: {
     overflow: 'hidden', textAlign: 'left', padding: 0, cursor: 'pointer', fontFamily: STUDY_FONT, color: v('text'),
     ':hover': { border: `1px solid ${v('nodeLine')}` },
@@ -514,13 +514,10 @@ export function StudyHome({
             </div>
           </section>
         ) : (
-          <section className={mergeClasses(s.card, s.cont)} aria-label="Start">
-            <div className={s.contBody}>
-              <div className={s.contText}>Type a topic and the model plans a lesson; Primnox computes every step of the drawing.</div>
-              <div className={s.actions}>
-                <button type="button" className={mergeClasses('pnx-jelly', s.btn, s.primary)} onClick={onNew}>Start a lesson</button>
-              </div>
-            </div>
+          <section aria-label="Start">
+            <EmptyState scene="lessons" title="Pick a topic. Watch it get drawn." action={<Button className="pnx-jelly" onClick={onNew}>Start a lesson</Button>}>
+              Type a topic and the model plans a lesson; Primnox computes every step of the drawing.
+            </EmptyState>
           </section>
         )}
 
@@ -717,9 +714,9 @@ export function StudyCoursePage({
               {rows.map((r) => <LessonCard key={r.id} r={r} rows={rows} onOpen={onOpen} />)}
             </div>
           ) : (
-            <div className={mergeClasses(s.card, s.emptyCard)} style={{ marginTop: 14 }}>
-              No lessons yet. Start one and the model plans it for {course.code || course.name}, with examples from {course.subject_label.toLowerCase()}{quotes ? ', quoting this course’s material' : ''}.
-            </div>
+            <EmptyState scene="lessons" compact title="No lessons yet">
+              Start one and the model plans it for {course.code || course.name}, with examples from {course.subject_label.toLowerCase()}{quotes ? ', quoting this course’s material' : ''}.
+            </EmptyState>
           )}
         </section>
       </div>

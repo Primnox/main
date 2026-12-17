@@ -123,7 +123,7 @@ export function ProjectsView({ chat, onOpenConversation, onNewChat }: { chat: Ch
 
       {folders.length === 0 ? (
         <EmptyState
-          icon={<PnxFolder />}
+          scene="projects"
           title="No projects yet"
           action={
             <Button appearance="secondary" icon={<PnxAdd />} onClick={() => setCreating(true)}>
@@ -201,6 +201,7 @@ export function ProjectsView({ chat, onOpenConversation, onNewChat }: { chat: Ch
           </div>
           {selectedConversations.length === 0 ? (
             <EmptyState
+              scene="projects"
               compact
               title="Nothing in this project yet"
               action={onNewChat && <Button icon={<PnxAdd />} onClick={() => onNewChat(selectedFolder.id)}>New chat in this project</Button>}

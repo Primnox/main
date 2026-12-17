@@ -10,6 +10,9 @@ import { Body1, Caption1, Subtitle1, Title2, makeStyles, mergeClasses, tokens } 
  * it) and one empty state make them read as one product.
  *
  * Built from Fluent tokens only; nothing here sets a colour of its own. */
+import { INK } from './desk/colours';
+import { Scene, sceneColour, type SceneName } from './desk/Scene';
+
 const useStyles = makeStyles({
   scroll: { height: '100%', overflowY: 'auto' },
   column: {
@@ -113,12 +116,15 @@ export function PageHeader({
  * the one thing to do next, instead of a grey line of text. `compact` drops
  * the frame for narrow places (a sidebar list) and for "no results". */
 export function EmptyState({
+  scene,
   icon,
   title,
   children,
   action,
   compact,
 }: {
+  /** The place's own drawing: the words then stand on a tile of its colour (desk/Scene.tsx). */
+  scene?: SceneName;
   icon?: ReactNode;
   title: ReactNode;
   children?: ReactNode;
@@ -126,6 +132,18 @@ export function EmptyState({
   compact?: boolean;
 }) {
   const styles = useStyles();
+  if (scene) {
+    return (
+      <div className="pnx-empty" data-compact={compact || undefined} style={{ backgroundColor: sceneColour(scene), color: INK }} role="status">
+        <div className="pnx-empty-words">
+          <p className="pnx-empty-title">{title}</p>
+          {children && <p className="pnx-empty-body">{children}</p>}
+          {action && <div className="pnx-empty-action">{action}</div>}
+        </div>
+        <Scene name={scene} className="pnx-empty-art" />
+      </div>
+    );
+  }
   return (
     <div className={mergeClasses(styles.empty, compact && styles.emptyCompact)} role="status">
       {icon && <div className={styles.emptyIcon} aria-hidden>{icon}</div>}

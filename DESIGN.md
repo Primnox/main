@@ -264,6 +264,15 @@ Home is a desk, not an empty chat: up to five tiles of what you are working on, 
 - **Opening** a tile grows it into the chat's cover (`lib/morph.ts`). With reduced motion it simply opens.
 - **The main button is the lightest thing on a dark page**, with ink on it. Brand colour marks what is switched on.
 
+### Drawings and file icons (2026-12-17)
+
+- **An empty place is a tile** (`EmptyState scene=…`, `frontend/src/app/desk/Scene.tsx`): solid colour, big words, one
+  action in ink, one drawing. A drawing is ink only: faint 2px lines behind, solid shapes, and exactly one 8px line
+  that draws itself in. Draw what the place is for, not a picture of its icon.
+- **File icons** come from `design-system/icons/make_filetypes.py`: a sheet with a folded corner, a colour for the kind.
+- **A file with no picture** is a solid tile of its kind's colour (`kindTile`) with the icon in ink.
+- **In light mode the main button is ink**, the mirror of dark.
+
 ## Direction, not built yet
 
 These are decided, but none of them exists in the code today.

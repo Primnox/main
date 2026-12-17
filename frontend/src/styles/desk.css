@@ -122,15 +122,17 @@ html[data-pnx-open]::view-transition-new(pnx-morph) { animation-duration: 260ms;
 .pnx-liquid { border-radius: 14px; background: var(--pnx-desk-up); box-shadow: none; }
 .fui-FluentProvider .pnx-composer:not(.pnx-askbox) { border: 0 !important; background: var(--pnx-desk); box-shadow: none; }
 .fui-FluentProvider .pnx-composer:not(.pnx-askbox):focus-within { box-shadow: inset 0 0 0 2px var(--pnx-desk-up); }
+[data-pnx-mode='light'] .pnx-drop.fui-Button:not(:disabled):not([aria-disabled='true']),
+[data-pnx-mode='light'] .pnx-send.fui-Button:not(:disabled):not([aria-disabled='true']) { background: var(--pnx-ink); color: #fff; box-shadow: none; }
 [data-pnx-mode='dark'] .pnx-drop.fui-Button:not(:disabled):not([aria-disabled='true']),
 [data-pnx-mode='dark'] .pnx-send.fui-Button:not(:disabled):not([aria-disabled='true']) { background: #f4f4f7; color: var(--pnx-ink); box-shadow: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pnx-slot, .pnx-tile-live { animation: none; }
+  .pnx-slot, .pnx-tile-live, .pnx-empty { animation: none; }
   .pnx-draw { animation: none; stroke-dashoffset: 0; }
   .pnx-tile { transition: none; }
 }
-@media (forced-colors: active) { .pnx-tile, .pnx-cover { border: 2px solid ButtonText; } }
+@media (forced-colors: active) { .pnx-tile, .pnx-cover, .pnx-empty { border: 2px solid ButtonText; } }
 
 main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height: 1.06; letter-spacing: -0.042em; font-weight: 700; }
 @media (max-width: 640px) { main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 32px; } }
@@ -153,3 +155,23 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 
 /* Replies: a step larger than the controls round them. */
 .pnx-panel-in, .pnx-artifact-panel { border-radius: 24px; }
+
+/* A place with nothing in it yet: a whole tile of its colour, its drawing, and the one thing to do. */
+.pnx-empty { position: relative; isolation: isolate; overflow: hidden; container: pnx-empty / inline-size; display: flex; align-items: stretch; width: 100%; max-width: 1060px; box-sizing: border-box; text-align: left; min-height: 340px; margin-top: 20px; border-radius: 24px; animation: pnx-tile-in 620ms var(--pnx-ease-spring) both; }
+.pnx-empty[data-compact] { min-height: 190px; margin-top: 12px; }
+.pnx-empty-words { position: relative; z-index: 1; flex: 1 1 56%; min-width: 0; padding: 30px 0 30px 32px; display: flex; flex-direction: column; align-items: flex-start; }
+.pnx-empty-title { margin: 0; font-weight: 700; font-size: clamp(30px, 6cqi, 56px); line-height: 1.02; letter-spacing: -0.048em; text-wrap: balance; }
+.pnx-empty[data-compact] .pnx-empty-title { font-size: clamp(24px, 4cqi, 34px); }
+.pnx-empty-body { margin: 14px 0 0; max-width: 44ch; font-size: 16px; line-height: 1.45; font-weight: 500; text-wrap: pretty; }
+.pnx-empty-action { margin-top: auto; padding-top: 22px; }
+.fui-FluentProvider .pnx-empty-action .fui-Button { background: var(--pnx-ink); color: #fff; border-color: transparent; min-height: 40px; padding: 0 18px; }
+.fui-FluentProvider .pnx-empty-action .fui-Button:hover { background: #2a2a38; color: #fff; }
+.fui-FluentProvider .pnx-empty-action .fui-Button .fui-Button__icon { color: inherit; }
+.pnx-empty-art { flex: 0 1 44%; min-width: 0; align-self: center; padding: 14px 18px 14px 0; box-sizing: border-box; max-height: 340px; }
+.pnx-empty[data-compact] .pnx-empty-art { flex-basis: 30%; max-height: 180px; }
+@container pnx-empty (max-width: 520px) {
+  .pnx-empty-words { flex-basis: 100%; padding: 24px 22px; }
+  .pnx-empty:not([data-compact]) { min-height: 420px; }
+  .pnx-empty-art { position: absolute; right: -10%; bottom: -3%; width: 72%; max-height: none; padding: 0; z-index: 0; }
+  .pnx-empty[data-compact] .pnx-empty-art { width: 52%; max-height: none; opacity: 0.4; }
+}
