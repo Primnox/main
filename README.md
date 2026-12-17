@@ -96,6 +96,7 @@ Tests: `cd backend && python -m pytest tests/ -q`. End-to-end harness: `python -
 
 | | |
 |---|---|
+| [documentation/](documentation/) | **The documentation**: how to use Primnox, all of Code, a full reference, how it works inside. `node documentation/build.mjs` makes the site in `documentation/site` |
 | [PRODUCT.md](PRODUCT.md) | What Primnox is for, its four claims, and where each falls short |
 | [DESIGN.md](DESIGN.md) | The interface: Fluent v9 theme, the brand ramp, the fluid motion language, and what is decided but not built |
 | [docs/ANIMATIONS.md](docs/ANIMATIONS.md) | Every animation and loader in the app: what it shows, where it is used, timing, reduced motion |

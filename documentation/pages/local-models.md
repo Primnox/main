@@ -1,0 +1,33 @@
+---
+title: Local models
+lead: Run the model on your own computer, and nothing you type leaves it.
+---
+Install one of these, start it, and add it in **Settings › Models**. Each has an entry with its address filled in.
+
+| Program | Address |
+|---|---|
+| [Ollama](https://ollama.com) | `http://127.0.0.1:11434` |
+| [LM Studio](https://lmstudio.ai) | `http://127.0.0.1:1234` |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | `http://127.0.0.1:8080` |
+
+With Ollama, get a model first:
+
+```powershell
+ollama pull qwen3.5:9b
+```
+
+Primnox then lists every model Ollama has.
+
+## Choosing a size
+
+Primnox's tools take a large part of what a small model can read at once, so a model with a small window has little room for your chat. In a Code session, `/context` shows how full it is. `models.ollama_context` in [Tuning](tuning.html#models) sets the window Primnox asks Ollama for; a larger one needs more memory.
+
+Small models talk well and use tools badly. For Code, and for work with many steps, use the largest your computer runs comfortably.
+
+## Several chats at once
+
+Ollama answers one request at a time unless you tell it otherwise. Primnox keeps the rest in line, fairly, and says how many replies are ahead of yours. `models.ollama_parallel` allows more at once, if you have the memory.
+
+## Working offline
+
+With a local model Primnox works with no connection at all, after the first sign-in. Searching the web and connected apps need one, of course.

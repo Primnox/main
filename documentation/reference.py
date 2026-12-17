@@ -1,0 +1,212 @@
+"""Writes the reference pages that come from the backend's own code, so they cannot say
+something the code doesn't. Run from anywhere:  python documentation/reference.py
+
+Pages written: tools, tuning, http-api, environment, skills. build.mjs writes the ones
+that come from the frontend (commands, shortcuts, settings).
+"""
+from __future__ import annotations
+
+import ast
+import os
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+BACKEND = HERE.parent / "backend"
+OUT = HERE / "pages"
+sys.path[:0] = [str(BACKEND), str(HERE)]
+os.environ.setdefault("PRIMNOX2_HOME", tempfile.mkdtemp(prefix="primnox-docs-"))   # never the person's own data
+
+NOTE = "<!-- Written by documentation/reference.py from the code. Change the code, not this page. -->\n"
+
+
+def cell(text: object) -> str:
+    return " ".join(str(text).split()).replace("|", "\\|").replace("<", "&lt;")
+
+
+def first_sentence(text: str, limit: int = 220) -> str:
+    text = " ".join((text or "").split())
+    m = re.match(r"(.+?[.!?])(?:\s|$)", text)
+    said = m.group(1) if m else text
+    return said if len(said) <= limit else said[:limit].rsplit(" ", 1)[0] + "…"
+
+
+def write(name: str, title: str, lead: str, body: str) -> None:
+    (OUT / f"{name}.md").write_text(f"---\ntitle: {title}\nlead: {lead}\n---\n{NOTE}\n{body.strip()}\n",
+                                    encoding="utf-8", newline="\n")
+    print("wrote", name)
+
+
+def tools() -> None:
+    import primnox2.app  # noqa: F401 - registers every tool
+    from primnox2.tools.registry import all_specs
+    from tool_words import TOOLS
+    specs = {s.name: s for s in all_specs()}
+    said = {n for rows in TOOLS.values() for n in rows}
+    if said != set(specs):
+        raise SystemExit(f"tool_words.py: needs words for {sorted(set(specs) - said)}; gone: {sorted(said - set(specs))}")
+    total = len(specs)
+    parts: list[str] = []
+    for title, rows in TOOLS.items():
+        parts.append(f"## {title}\n\n| Tool | What it does | Takes | Asks |\n|---|---|---|---|")
+        for name, words in rows.items():
+            s = specs[name]
+            takes = ", ".join(f"`{k}`" + ("" if v.get("required") else "?") for k, v in s.parameters.items()) or "nothing"
+            asks = "every time" if s.always_ask else "when set to" if s.danger != "low" or s.manifest is not None else "no"
+            parts.append(f"| `{name}` | {words} | {takes} | {asks} |")
+        parts.append("")
+    body = (f"Primnox has {total} tools on Windows. The model asks for one, the app checks the request, asks you if it has "
+            "to, runs it and hands back the result.\n\nUnder **Takes**, a `?` marks what can be left out. Under **Asks**: "
+            "*every time* can't be switched off in Settings; *when set to* follows **Settings › Advanced › Permissions**; *no* "
+            "only reads, or changes something inside Primnox that you can undo.\n\n:::note\nIn a "
+            "[Code session](code-permissions.html) the session's mode and the project's rules decide for the `code_` tools. "
+            "Tools an [MCP server](mcp.html) adds are named `mcp__server__tool`.\n:::\n\n" + "\n".join(parts))
+    write("tools", "Tools", "Everything the model can ask Primnox to do, and which of it asks you first.", body)
+
+
+def tuning() -> None:
+    from primnox2.settings.tunables import REGISTRY
+    groups: dict[str, list] = {}
+    for t in REGISTRY.values():
+        groups.setdefault(t.key.split(".")[0], []).append(t)
+    parts = [f"There are {len(REGISTRY)}. Change them in **Settings › Advanced › Tuning**, or with an environment variable, "
+             "which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: "
+             "`context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.\n"]
+    for name, rows in groups.items():
+        parts.append(f"## {name}\n\n| Key | Default | Range | What it is, and what moving it costs |\n|---|---|---|---|")
+        for t in rows:
+            parts.append(f"| `{t.key}` | {t.default} | {t.minimum} to {t.maximum} | **{cell(t.summary)}** {cell(t.cost)} |")
+        parts.append("")
+    write("tuning", "Tuning", "Every number in Primnox you can change, with what it costs to move it.", "\n".join(parts))
+
+
+def http_api() -> None:
+    rows: dict[str, list[tuple[str, str, str]]] = {}
+    for file in sorted(BACKEND.glob("primnox2/**/*.py")):
+        tree = ast.parse(file.read_text(encoding="utf-8-sig"))
+        for fn in ast.walk(tree):
+            if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            for d in fn.decorator_list:
+                if (isinstance(d, ast.Call) and isinstance(d.func, ast.Attribute) and d.args
+                        and d.func.attr in {"get", "post", "put", "patch", "delete", "websocket"}
+                        and isinstance(d.func.value, ast.Name) and d.func.value.id in {"app", "router"}
+                        and isinstance(d.args[0], ast.Constant)):
+                    path = str(d.args[0].value)
+                    group = path.strip("/").split("/")[0] or "root"
+                    method = "WS" if d.func.attr == "websocket" else d.func.attr.upper()
+                    said = first_sentence(ast.get_docstring(fn) or fn.name.replace("_", " ").capitalize() + ".", 200)
+                    rows.setdefault(group, []).append((path, method, said))
+    total = sum(len(v) for v in rows.values())
+    parts = [f"The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its {total} routes, read from the "
+             "source.\n\n:::warning\nThis is how the app talks to its own engine, not a public API: routes change between "
+             "versions without notice. A request that changes something must come from an origin Primnox knows, or with none "
+             "at all; a web page you happen to have open is refused.\n:::\n\nErrors come back as `{\"detail\": \"a sentence "
+             "for a person\"}`. Replies stream over the socket at `/ws`: see [How a reply is made](architecture.html).\n"]
+    for group in sorted(rows):
+        parts.append(f"## {group}\n\n| Route | What it does |\n|---|---|")
+        for path, method, said in sorted(rows[group]):
+            parts.append(f"| `{method}` `{path}` | {cell(said)} |")
+        parts.append("")
+    write("http-api", "HTTP API", "Every route the local engine answers.", "\n".join(parts))
+
+
+# The variables worth setting, in words; the check below makes sure each is still read.
+ENV = [
+    ("Where things are", [
+        ("PRIMNOX2_HOME", "The data folder. Default: `Documents/Primnox2` in your user folder."),
+        ("PRIMNOX2_PORT", "The port of the installed app's engine. The app itself expects 4109."),
+        ("PRIMNOX_URL", "Where the [terminal client](cli.html) looks for the engine."),
+        ("PRIMNOX_SAVE_DIR", "Where the terminal client saves files Primnox makes."),
+    ]),
+    ("The model", [
+        ("PRIMNOX_PROVIDER", "`echo` answers with a built-in stand-in: no network, no key."),
+        ("PRIMNOX_BASE_URL", "The address of the model service. Together with `PRIMNOX_MODEL` it wins over Settings."),
+        ("PRIMNOX_MODEL", "The model's name."),
+        ("PRIMNOX_API_KEY", "The key for that service."),
+        ("PRIMNOX_API_TYPE", "`openai` (the default) or `anthropic`."),
+        ("PRIMNOX_REPLY_TIMEOUT_S", "How long to wait for a model to start answering."),
+        ("PRIMNOX2_CHAT_EFFORT", "How hard the model thinks in chats."),
+    ]),
+    ("Safety", [
+        ("PRIMNOX2_AUTO_APPROVE", "What runs without asking: `all`, `safe` or `off`. Tools that always ask still ask."),
+        ("PRIMNOX2_ALLOW_UNSANDBOXED", "`1` lets code run where no sandbox is available. Off, it is refused."),
+        ("PRIMNOX2_PRIVACY_MIRROR", "Whether personal details are swapped out before a request leaves."),
+    ]),
+    ("For finding faults", [
+        ("PRIMNOX2_TRACE", "`1` keeps a trace of every turn on disk, with what was sent to the model."),
+        ("PRIMNOX_COMPUTER_BACKEND", "Which way desktop control reads windows."),
+        ("PRIMNOX_OCR_PATH", "Where Tesseract is, for reading text in pictures."),
+    ]),
+    ("Set by Primnox for hooks and plugins", [
+        ("PRIMNOX_PROJECT_DIR", "The session's folder. `CLAUDE_PROJECT_DIR` holds the same."),
+        ("PRIMNOX_PLUGIN_ROOT", "The plugin's folder, in its hooks and servers."),
+    ]),
+]
+
+
+def environment() -> None:
+    source = "\n".join(p.read_text(encoding="utf-8-sig", errors="replace") for p in BACKEND.glob("**/*.py")
+                       if "tests" not in p.parts and "venv" not in p.parts)
+    parts = ["Set these before Primnox starts. Every [tuning](tuning.html) number can be set this way as well.\n"]
+    for title, rows in ENV:
+        parts.append(f"## {title}\n\n| Variable | What it does |\n|---|---|")
+        for name, said in rows:
+            key = name.removeprefix("PRIMNOX2_").lower().replace("_", ".", 1)
+            if name not in source and key not in source:
+                raise SystemExit(f"{name} is documented but nothing reads it any more.")
+            parts.append(f"| `{name}` | {said} |")
+        parts.append("")
+    write("environment", "Environment variables", "What you can set outside the app.", "\n".join(parts))
+
+
+def skills() -> None:
+    rows = []
+    for file in sorted((BACKEND / "primnox2/skills").glob("*/SKILL.md")):
+        head = file.read_text(encoding="utf-8-sig").split("---")[1]
+        get = lambda k: (re.search(rf"^{k}:\s*(.+)$", head, re.M) or [None, ""])[1].strip()
+        said = get("description")
+        triggers = ", ".join(f"“{t.strip()}”" for t in get("triggers").split(",")[:3])
+        rows.append(f"| `{get('name')}` | {cell(said[:1].upper() + said[1:])} | {cell(triggers)} |")
+    body = f"""A skill is a page of instructions Primnox reads when a task needs it: how to make a deck that looks right,
+how to draw a lesson, what the sandbox can't reach. Only the ones your message calls for are read, so the rest cost nothing.
+
+## The {len(rows)} that come with Primnox
+
+| Skill | What it's for | Read when you say things like |
+|---|---|---|
+""" + "\n".join(rows) + """
+
+## Add one
+
+**Settings › Tools › Find** lists skills from a known collection. You read the whole skill before adding it, and
+**Remove** takes it away again. Ask for one in a chat and Primnox can look for it too; installing always asks you.
+
+In a Code session, a project's own skills work as commands: see [Commands and skills](code-customise.html).
+
+## Write one
+
+A skill is a folder with a `SKILL.md`:
+
+```markdown title="SKILL.md"
+---
+name: release-notes
+description: writing release notes in our style
+triggers: release notes, changelog entry, what's new
+---
+
+Write for someone who uses the app, not someone who builds it.
+One line for each change, starting with what they can now do.
+```
+
+`triggers` are the words that bring it in. Keep them specific: a trigger as common as "write" would read the skill in
+chats that have nothing to do with it.
+"""
+    write("skills", "Skills", "Instructions Primnox reads when a task needs them.", body)
+
+
+if __name__ == "__main__":
+    OUT.mkdir(exist_ok=True)
+    tools(); tuning(); http_api(); environment(); skills()

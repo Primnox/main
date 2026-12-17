@@ -23,10 +23,15 @@ then ask. It reads, edits and runs commands in that folder.
 - @ mentions a file. / lists commands: /review (choose uncommitted changes, a
   base branch, a commit, or your own instructions), /test, /commit, /init
   (writes or improves PRIMNOX.md), /explain, /status, /permissions, /compact,
-  /fork, /files, /changes, /terminal, /browser, /tasks, /new. The project's
+  /fork, /files, /changes, /terminal, /browser, /tasks, /new, /rewind, /rename,
+  /copy, /export, /model, /effort, /security-review, /simplify, /run. The project's
   own .claude/commands, .primnox/commands and skills appear there too.
 - It follows the project's PRIMNOX.md, CLAUDE.md or AGENTS.md, with @imports
   and .claude/rules; /status shows which files it read.
+- /goal all tests pass: keeps working until that is true, checking after each
+  reply, for up to 20 rounds. /goal clear ends it. /loop 15m … repeats a prompt.
+- /btw asks something on the side and /recap says where the session is; neither
+  is added to it. /context shows what fills the model's window.
 - Check after changes (folder menu, under the box): a command such as
   `npm run lint` or `python -m pytest -q`, offered from the project's own
   scripts. When Primnox has changed files and is about to finish it runs it,
@@ -69,6 +74,12 @@ recording, sound included, and saves an MP4 to your downloads. Ask for music
 visualiser and the song's sections, and Save audio. It is synth music made
 as code, with no singing. Ask for "an mp4" or "a gif" instead and it renders the
 file in the sandbox and attaches it to the reply, where it plays.
+
+## The workspace
+
+The + in the panel beside a chat starts a Doc, Slides, a Design, a Sheet, Data or
+a Whiteboard, which the user and Primnox both edit. Comments and Suggesting are at
+the top of the panel; Share saves as Word, PowerPoint, Excel, CSV, PNG or SVG.
 
 ## Library
 

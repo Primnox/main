@@ -1,0 +1,57 @@
+---
+title: Chat
+lead: Everything you can do in a conversation.
+---
+## Send a message
+
+<kbd>Enter</kbd> sends and <kbd>Shift</kbd> <kbd>Enter</kbd> starts a new line. <kbd>↑</kbd> in an empty box brings your last message back. Type `/` for [commands](commands.html#in-a-chat).
+
+While a reply is being written:
+
+- <kbd>Enter</kbd> puts your next message in line. You can take it out again.
+- <kbd>Ctrl</kbd> <kbd>Enter</kbd> stops the reply and sends now.
+- The line under your message says what is happening: gathering what it needs, thinking, running a tool, waiting for you.
+
+A message you were writing is still there after a restart.
+
+## Attach files
+
+Use the paperclip, paste, or drop files on the window: up to 20 in one message, 500 MB each. Primnox reads PDF, Word, Excel, PowerPoint, text, code and pictures. What it can't read it says so about, rather than guessing.
+
+## Change your mind
+
+| To | Do this |
+|---|---|
+| Fix a message you sent | Edit it. The old version stays, and arrows move between the two. |
+| Get another answer | Retry, with the same model or another one you have saved. |
+| Try a different direction | Branch from that point into a new chat. |
+| Carry on a reply that was cut off | Press **Continue**. |
+
+## Answer its questions
+
+Primnox asks when it needs to: to run something, or because your request could mean two things. Press a number to pick an answer. A question that gets no answer in ten minutes counts as no.
+
+## Keep chats in order
+
+Rename, pin, archive or delete a chat from its **…** menu, or put it in a folder. A **project** groups chats, notes and files about one thing; Primnox then looks for past chats inside the project first.
+
+<kbd>Ctrl</kbd> <kbd>K</kbd> searches everything: chats, files, notes and settings. <kbd>Ctrl</kbd> <kbd>F</kbd> searches the conversation you are in.
+
+Deleting a chat deletes its messages and the files made in it. Files you uploaded stay in the Library, and facts Primnox remembered stay in Memory.
+
+## Chat without keeping anything
+
+An **incognito** chat is never written to disk: no messages, no files, no memory. It can't read your memory either. When Primnox closes, it is gone.
+
+## Instructions for every chat
+
+**Settings › General › Instructions for every chat** holds what Primnox should always know: how you like answers, what you work on. It is read with every message, so keep it short.
+
+## Long conversations
+
+When a chat nearly fills what the model can read, Primnox writes a summary of the oldest part and sends that in its place. You still see every message. If a message is too long by itself, Primnox says how much of it was sent.
+
+## What it checks before you see a reply
+
+- A reply that says "saved" or "added to your calendar" when nothing was saved is caught and corrected.
+- If text you pasted contains instructions, Primnox points them out and doesn't follow them quietly.

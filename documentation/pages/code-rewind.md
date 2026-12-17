@@ -1,0 +1,24 @@
+---
+title: Go back
+lead: Put files, or the conversation, back to how they were.
+---
+Press <kbd>Esc</kbd> twice in an empty box, type `/rewind`, or use **Rewind** on any request. Choose what goes back:
+
+- **Files:** as they were before that request
+- **Conversation:** a new session that ends there, with your request back in the box
+- **Both**
+
+You see which files will change before anything happens.
+
+## What it won't do
+
+- **Overwrite your work.** A file you changed after Primnox did is listed and left alone, unless you say otherwise.
+- **Undo commands.** Only Primnox's own edits are recorded. What `npm install` or a script changed stays.
+
+It isn't a replacement for git: commit what you want to keep.
+
+## Try another way
+
+`/fork` copies the conversation into a new session, so you can try something else and keep this one. `/compact` writes a summary and goes on in a fresh session, for when the old one is long.
+
+`/context` shows how full the model's window is, and with what.

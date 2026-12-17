@@ -1,0 +1,31 @@
+{
+  "tabs": [
+    { "title": "Getting started", "groups": [
+      { "title": "Start", "pages": ["index", "install", "quickstart"] },
+      { "title": "Your data", "pages": ["privacy", "files"] },
+      { "title": "Help", "pages": ["troubleshooting", "known-limits"] }
+    ] },
+    { "title": "Using Primnox", "groups": [
+      { "title": "Chat", "pages": ["chat", "memory", "files-and-library", "integrations"] },
+      { "title": "The workspace", "pages": ["workspace", "documents", "sheets", "slides", "whiteboard", "artifacts"] },
+      { "title": "More", "pages": ["study", "notes-and-calendar", "computer-control", "skills"] },
+      { "title": "Other ways in", "pages": ["web"] }
+    ] },
+    { "title": "Code", "groups": [
+      { "title": "Primnox Code", "pages": ["code", "code-workflows", "code-permissions", "goals", "code-rewind"] },
+      { "title": "Make it yours", "pages": ["code-instructions", "code-customise", "hooks", "agents", "mcp", "plugins"] },
+      { "title": "From a prompt", "pages": ["cli"] }
+    ] },
+    { "title": "Models", "groups": [
+      { "title": "Models", "pages": ["models", "local-models", "jev"] }
+    ] },
+    { "title": "Reference", "groups": [
+      { "title": "In the app", "pages": ["commands", "shortcuts", "settings", "tuning"] },
+      { "title": "Underneath", "pages": ["tools", "environment", "http-api"] }
+    ] },
+    { "title": "Building Primnox", "groups": [
+      { "title": "Inside", "pages": ["architecture", "security"] },
+      { "title": "Working on it", "pages": ["build-from-source", "testing", "releasing"] }
+    ] }
+  ]
+}

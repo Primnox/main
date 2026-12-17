@@ -1,0 +1,33 @@
+---
+title: Install Primnox
+nav: Install
+lead: Get the app, sign in once, and keep it up to date.
+---
+## What you need
+
+- Windows 10 or 11. Linux and macOS run from source, without the desktop tools; see [what is missing there](known-limits.html#linux-and-macos).
+- An internet connection for the first sign-in. After that Primnox opens without one.
+- A model. That can be one on your own computer, a service you have a key for, or a subscription you already pay for. See [Connect a model](models.html).
+
+## Install the app
+
+:::steps
+1. Download the installer from [the releases page](https://github.com/Primnox/public/releases).
+2. Run it and open Primnox.
+3. Sign in with your email address or with GitHub. You do this once.
+4. Choose a model in **Settings › Models**.
+:::
+
+To run it from its source code instead, see [Build from source](build-from-source.html).
+
+## Keep it up to date
+
+Primnox looks for a new version when it starts and every six hours. When there is one, **Update ready** shows in the title bar. Nothing is installed until you say so, and an installer that isn't signed with Primnox's key is refused.
+
+Turn the checking off in **Settings › About**.
+
+## Where your data is
+
+In `Documents\Primnox2`, unless you set `PRIMNOX2_HOME` to another place. [Files and folders](files.html) says what each thing in there is.
+
+Uninstalling the app leaves that folder alone. Delete it yourself if you want everything gone.

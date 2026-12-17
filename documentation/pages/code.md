@@ -1,0 +1,49 @@
+---
+title: Primnox Code
+nav: Overview
+lead: Work on a project with Primnox: it reads the code, changes it, runs it and shows you everything.
+---
+A **Code session** belongs to one folder on your computer. Primnox works on the real files there, with the tools a developer would use: searching, editing, running commands, git, a terminal and a browser.
+
+## Start a session
+
+:::steps
+1. Choose **Code** at the top of the sidebar.
+2. Pick a folder. You can also have the session work on **a branch of its own**, in a separate folder, so what you have checked out isn't touched.
+3. Say what you want. `@` names a file, `/` lists [commands](commands.html).
+:::
+
+```text
+The date picker is a day off for people west of London. Find out why, fix it, and add a test.
+```
+
+## The screen
+
+| Part | What it's for | Key |
+|---|---|---|
+| **Changes** | Every file that changed. Take back one part, comment on a line, commit, push, open a pull request. | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd> |
+| **Terminal** | Your own shell in the folder, up to six tabs | <kbd>Ctrl</kbd> <kbd>`</kbd> |
+| **Browser** | The app you are building, beside the session. Primnox can read the page too. | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd> |
+| **Tasks** | What Primnox is doing, what is done and what is next | `/tasks` |
+| **Files** | Find any file by name | <kbd>Ctrl</kbd> <kbd>P</kbd> |
+
+The line under your request says what is happening right now, and for how long.
+
+## While it works
+
+Type to steer it: your message reaches Primnox during the same task, without stopping it. <kbd>Esc</kbd> stops it.
+
+A dev server or a watcher runs in the background, up to four at once. Each one shows above the box with its address, its last lines and a **Stop** button. They end with the session or the app.
+
+## How careful it is
+
+It asks before it edits and before it runs a command, until you say otherwise. <kbd>Shift</kbd> <kbd>Tab</kbd> changes how much it asks. [Modes and permissions](code-permissions.html) has all of it.
+
+## Next
+
+:::cards
+- [Ways to work](code-workflows.html): What to ask for, and how to get a better result.
+- [Project instructions](code-instructions.html): Teach Primnox how your project works, once.
+- [Keep going until it's done](goals.html): Goals, schedules and races.
+- [Primnox in a terminal](cli.html): The same thing from a prompt, or from a script.
+:::

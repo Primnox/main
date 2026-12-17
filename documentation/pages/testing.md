@@ -1,0 +1,28 @@
+---
+title: Tests
+lead: What is checked, and how to run it.
+---
+## Run them
+
+| What | Where | Command |
+|---|---|---|
+| The engine | `backend/` | `python -m pytest -q` |
+| Desktop control, on a real Windows desktop | `backend/` | `python -m pytest -m computer` |
+| The interface's types | `frontend/` | `npx tsc --noEmit` |
+| The interface | `frontend/`, `packages/ui/` | `npx vitest run` |
+| Whole pages in real browsers | `qa/web/` | `npx playwright test` |
+| The app itself, doing whole jobs | the top folder | `python -m scripts.harness` |
+
+On Windows, leave out two files that need Linux or a long race:
+
+```powershell
+python -m pytest -q --ignore=tests/test_code_race.py --ignore=tests/test_sandbox_bubblewrap.py
+```
+
+On Linux a handful fail on purpose: they need PowerShell, Windows folders or bubblewrap. Any other failure is real.
+
+## What a good test is here
+
+It checks what a person would notice, and it fails without the change. Many carry the date and the measurement of the fault they came from; keep that when you change one.
+
+No test uses a real model or a key. Anything that asks one is given a scripted answer.

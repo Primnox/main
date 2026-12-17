@@ -188,3 +188,4 @@ web/client/.vite/
 .impeccable/
 # The web build of the desktop interface (npm run build:web)
 frontend/dist-web/
+documentation/site/

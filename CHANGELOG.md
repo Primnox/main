@@ -2,6 +2,11 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Documentation (2026-12-17)
+
+- 49 pages on using Primnox, Code, models, privacy, and how it works inside, with search. Every command, shortcut,
+  setting, tool and route is listed from the code itself, so the lists can't go out of date.
+
 ### Code: goals, side questions, and more say over what runs (2026-12-17)
 
 - **/goal all tests pass**: Primnox keeps working until that is true. After each reply it checks what the tools really

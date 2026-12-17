@@ -1,0 +1,113 @@
+---
+title: Settings
+lead: Every setting, and what it changes.
+---
+<!-- Written by documentation/build.mjs from the code. Change the code, not this page. -->
+
+Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of the sidebar. The box at the top of Settings finds any of these by name, or by what you would call it.
+
+## Account
+
+| Setting | What it does |
+|---|---|
+| **Primnox account** | Who is signed in, and signing out. |
+| **Encrypted backup** | Keeps an encrypted copy of your chats, memory and settings in your own GitHub. See [Privacy](privacy.html#back-up). |
+| **Your 12 recovery words** | Shows the words that open your encrypted database. Keep them on paper. |
+| **GitHub for backup** | Which GitHub account the backup is written to. It isn't how you sign in. |
+| **Beta** | The two things the beta may send, each with its own switch. |
+
+## General
+
+| Setting | What it does |
+|---|---|
+| **Service** | Whether the engine is running. |
+| **Answering with** | The model that answers now. |
+| **Code sandbox** | What runs code safely on this computer: AppContainer, bubblewrap or nothing. |
+| **Database** | The database's version. |
+| **Instructions for every chat** | What Primnox reads with every message: how you like answers, what you work on. |
+| **Your commands** | Your own `/` commands: a name, and the words it puts in the box. |
+| **Fix broken pages** | When a page Primnox just made breaks as it opens, ask the model for one fix. |
+| **Notifications** | Tells you when a reply is ready, fails or needs you while Primnox is in the background. It shows the chat's title and never the reply. |
+| **Break reminders** | A gentle note after a while of use. It never stops anything. |
+| **Quiet hours** | Hours you'd rather not be working. One reminder when they begin. |
+
+## Appearance
+
+| Setting | What it does |
+|---|---|
+| **Appearance** | Dark, light or the same as your system. |
+| **Colour** | The colour of what moves and what is selected. Lavender is the default. |
+| **Background** | How dark the dark look is. Pure black is the default. |
+| **Density** | How much room there is between things. Text keeps its size. |
+| **Text size** | How big the words in a chat are. |
+| **Easier reading** | A clearer font with more space: Atkinson Hyperlegible, OpenDyslexic or Verdana. |
+| **Response font** | Sets replies in a serif font. |
+| **Motion** | Less movement. Your system's own setting is followed as well. |
+
+## Models
+
+| Setting | What it does |
+|---|---|
+| **OmniRoute** | Whether OmniRoute is running, and the way to its own screen. |
+| **Your providers** | Every model you have connected. Add, test, change and choose them here. See [Connect a model](models.html). |
+| **Compare** | What each provider can do, side by side, and how fast it begins to answer. |
+| **Routing** | What is tried next when a model fails, and how each has been doing. |
+
+## Tuning
+
+| Setting | What it does |
+|---|---|
+| **Tuning** | Every number you can change. [The list](tuning.html). |
+
+## Integrations
+
+| Setting | What it does |
+|---|---|
+| **Integrations** | Connect GitHub, Google, Notion and Slack. See [Apps and the web](integrations.html). |
+| **Let Primnox search and read the web** | Whether Primnox may look things up online. |
+
+## Tools
+
+| Setting | What it does |
+|---|---|
+| **Tools** | The [skills](skills.html) and [tools](tools.html) Primnox has, and adding more skills. |
+
+## Privacy & Security
+
+| Setting | What it does |
+|---|---|
+| **Privacy Mirror** | Swaps personal details for placeholders before anything goes to a hosted model. See [Privacy](privacy.html#the-privacy-mirror). |
+| **Detection model** | What looks for personal details on this computer: the small model, or only patterns. |
+| **Export your chats** | Saves every chat as one Markdown file. |
+| **Encrypted database** | Encrypts everything Primnox keeps with a key made from 12 words. Takes effect when Primnox next starts. |
+| **What leaves this device** | A short guide to what is sent, and when. |
+
+## Advanced
+
+| Setting | What it does |
+|---|---|
+| **Permissions** | How much Primnox asks in chats. **Always ask:** every tool that can change something. **Ask for shell only:** code in the sandbox runs, shell commands ask. **Never ask:** nothing asks, except the [tools that always do](tools.html). |
+| **Extended thinking** | Lets Anthropic models that can, think before they answer, and shows it above the reply. |
+| **Keep old versions of regenerated files** | Keeps the earlier copy when Primnox makes a file again. |
+| **Record a trace for every turn** | Writes what was sent to the model to the disk, for finding faults. Off by default, because it holds your words. |
+| **Use the echo provider** | Answers with your own words, with no model and no network. For telling whose fault it is. |
+
+## Benchmark
+
+| Setting | What it does |
+|---|---|
+| **New run** | Measures how Primnox does on real tasks with the model you use. |
+| **Past benchmark runs** | What earlier runs found. |
+
+## Help
+
+| Setting | What it does |
+|---|---|
+| **Help** | Short guides inside the app. |
+
+## About
+
+| Setting | What it does |
+|---|---|
+| **Check for updates automatically** | Looks when Primnox starts and every six hours. Nothing installs by itself. |
+| **Primnox** | The version, and looking for an update. |

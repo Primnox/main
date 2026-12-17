@@ -1,0 +1,43 @@
+---
+title: Privacy
+lead: What leaves your computer, when, and what never does.
+---
+## In short
+
+| | Leaves your computer? |
+|---|---|
+| Your chats, memory, files and settings | No |
+| What you send to a **local** model | No |
+| What you send to a **hosted** model | Yes, to that service, with personal details swapped out where they were found |
+| Web searches and pages you ask for | Yes, to the search service and that site |
+| An encrypted backup, if you turn it on | Yes, to your own GitHub |
+| Signing in | Yes, your email address, to Primnox's account service |
+| The beta check-in | Yes: your account, the version, the operating system and the time. Nothing about what you did. Switch it off in **Settings › Account › Beta**. |
+
+The engine listens only on your own computer and can't be reached from your network.
+
+## The Privacy Mirror
+
+Before a request goes to a hosted model, Primnox looks for names, email addresses, phone numbers, card numbers, keys and addresses, and puts a placeholder in place of each. When the reply comes back it puts the real ones in again, so you see an ordinary answer. You can see what was swapped under a reply.
+
+This happens on your computer, with a small model made for finding personal details, and patterns behind it.
+
+:::warning
+It misses some. In our own test of hard cases about one in five got through. [Known limits](known-limits.html#privacy-mirror) says which kinds. For something that must not leave, use a [local model](local-models.html).
+:::
+
+It's on by default. The switch is in **Settings › Privacy & Security**.
+
+## Encrypt the database
+
+**Settings › Privacy & Security › Encrypted database** encrypts everything Primnox keeps, with a key made from 12 words. It is off until you turn it on. Write the words on paper: they are the only way in, and Primnox can't recover them.
+
+It stays encrypted on the disk while the app is open as well. The key is held in your computer's keychain, so you don't type the words each time.
+
+## Back up
+
+Primnox can keep an encrypted copy of your chats, memory and settings in a private repository in your own GitHub account. It needs the encrypted database, so only scrambled data is ever uploaded. Files you attached and files Primnox made **aren't in it yet**.
+
+## Take it with you, or delete it
+
+**Export your chats** saves all of them as one Markdown file. To remove everything, close Primnox and delete [the data folder](files.html).

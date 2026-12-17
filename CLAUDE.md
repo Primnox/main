@@ -14,6 +14,7 @@ macOS build but lack some pieces (desktop control, terminal, the Windows sandbox
 | `backend/primnox2/` | The service: `app.py` routes, `kernel/scheduler.py` turns and failures, `context/` the prompt, `models/` providers and routing, `memory/`, `tools/`, `sandbox/`, `artifacts/`, `coding/` (Code sessions), `integrations/`, `account/` (sign-in, encrypted backup). |
 | `backend/tests/` | pytest. `frontend/tests/`, `packages/ui/tests/`: vitest. |
 | `design-system/` | Design rules. `design-system/icons/FAMILY.md` is the icon contract. |
+| `documentation/` | The documentation site: `pages/*.md`, built by `build.mjs`. Tools, settings, shortcuts, commands, tuning and routes are written from the code (`reference.py`, `build.mjs`); a new tool or setting needs words in `tool_words.py` or `settings-words.json`. |
 | `docs/` | Specs and trackers. `docs/claude-parity.md` maps the Claude-app research to Primnox. |
 | `web/` | Primnox Web: a separate product (server, client, Supabase). Not dead code. |
 | `website/` | The public marketing site (static). |

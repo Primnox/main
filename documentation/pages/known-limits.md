@@ -1,0 +1,45 @@
+---
+title: Known limits
+lead: What doesn't work, or not well enough, said plainly.
+---
+## Privacy Mirror
+
+Before a request goes to a hosted model, Primnox swaps personal details for placeholders. It misses some.
+
+- On a test of 560 hard cases, **130 of 633 personal details got through**. Phone numbers, Indian ID numbers (PAN, UPI), names in Indian scripts and names split by invisible characters are the weak ones.
+- In Hindi and Telugu written in Latin letters, **about half** of them get through, and greetings such as "namaste" are taken for names.
+- Pictures can't be checked this way, so Primnox asks before it sends one to a model that isn't on your computer.
+
+If something must not leave your computer, use a [local model](local-models.html). Then nothing is sent at all.
+
+## The sandbox
+
+- On Windows, code in the sandbox can still read parts of the registry that every program can read.
+- The limit on disk space is checked every moment or so, and a very quick burst can go past it.
+
+## Encryption
+
+If you encrypt the database and your computer's keychain loses the key, the app has no screen for getting back in with your 12 words yet. Keep a copy of what matters.
+
+## Using your apps
+
+Letting Primnox work a window is experimental. It does best with ordinary apps and web pages, and worst with games and programs that draw everything themselves.
+
+## Code
+
+- Going back to an earlier point restores files Primnox edited. What a **command** changed isn't recorded and can't be put back.
+- Schedules and goals run only while Primnox is open.
+- A session has one folder. Other folders can't be added to it.
+
+## The workspace
+
+- Charts don't travel: they are left out of a saved Excel file, and left behind when you open one.
+- Two people can't edit one file together, and there are no share links. Primnox has no server that could read your files.
+
+## Linux and macOS
+
+Chat, the workspace and the parts of Code that don't need a terminal work from source. Missing: desktop control, your-files tools, the built-in terminal, and, on macOS, the sandbox, so code won't run there.
+
+## Signing in
+
+The first sign-in needs the internet. After it, Primnox opens and works offline with a local model.

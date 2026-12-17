@@ -1,0 +1,66 @@
+---
+title: Modes and permissions
+lead: What Primnox may do in a project without asking, and what it never may.
+---
+## Modes
+
+<kbd>Shift</kbd> <kbd>Tab</kbd> goes round the three. Each session has its own.
+
+| Mode | Reading | Editing | Commands |
+|---|---|---|---|
+| **Ask before edits** | goes ahead | asks, showing the change | ask |
+| **Edit automatically** | goes ahead | goes ahead | ask |
+| **Plan mode** | goes ahead | not possible | only to look |
+
+When it asks, you see the exact change or the exact command, and a warning on commands that delete, publish or reach outside the project. If you say **no**, Primnox goes on without it. Tell it what to do instead in your next message.
+
+**Always allow** on a command remembers it for that session. `/permissions` lists those and takes them back.
+
+## Rules for a project
+
+Write rules in `.primnox/settings.json` in the project, or in your own `code_settings.json` for every project. Primnox reads `.claude/settings.json` as well, so rules you already have work.
+
+```json title=".primnox/settings.json"
+{
+  "permissions": {
+    "allow": ["Bash(npm test:*)", "Bash(git status)"],
+    "ask":   ["Bash(git push:*)"],
+    "deny":  ["Read(.env)", "Edit(migrations/**)", "Bash(rm:*)"]
+  }
+}
+```
+
+| List | What it does |
+|---|---|
+| `deny` | Refused, always. Nothing overrides it. |
+| `ask` | Asks every time, whatever the mode, an allow rule or a hook says. |
+| `allow` | Goes ahead without asking. |
+
+They are looked at in that order: deny, then ask, then allow.
+
+### How to write one
+
+| Rule | Covers |
+|---|---|
+| `Bash` | Every command |
+| `Bash(npm test:*)` | `npm test` and anything after it, but not `npm testing` |
+| `Bash(git status)` | Exactly that |
+| `Edit(src/**)` | Changing files under `src` |
+| `Read(.env)` | Reading any file named `.env`, in any folder |
+| `mcp__github` | Every tool of the `github` [server](mcp.html) |
+
+Tools go by their names here (`code_run`, `code_edit`) or by Claude Code's (`Bash`, `Edit`, `Write`, `Read`, `Grep`, `Glob`).
+
+A command joined to another (`npm test; rm -rf x`) is never covered by an allow rule, while a deny or ask rule sees every part of it.
+
+### Rules that come with a project
+
+Deny and ask rules in a project's files apply at once, because they only make Primnox more careful. **Allow** rules wait for you: the session shows them, and they do nothing until you approve them. If the file changes, they wait again.
+
+## Files that always ask
+
+Some files can run code or hold secrets. Changing one asks every time, in every mode: `.git`, `.env` files, keys and certificates, `.npmrc`, `.mcp.json`, agents, GitHub workflows, VS Code's tasks and settings, and the permission files themselves.
+
+## Commands from a chat
+
+Outside a Code session, Primnox runs code in a [sandbox](security.html#the-sandbox) that can't see your files. How much it asks there is in **Settings › Advanced › Permissions**.

@@ -1,0 +1,51 @@
+---
+title: Connect a model
+lead: Use a model on your own computer, a service you have a key for, or a subscription you already pay for.
+---
+Everything here is in **Settings › Models**. Each thing you connect is saved under a name, and you pick one in the box under your message.
+
+## Which to choose
+
+| You want | Choose |
+|---|---|
+| Nothing to leave your computer | A [local model](local-models.html) |
+| The best answers | A hosted model with your own key |
+| To use what you already pay for | Claude Code, Codex or Antigravity on this computer |
+| Not to think about it | [Jev](jev.html), which picks a model for each message |
+
+## A service you have a key for
+
+Press **Add provider**, choose the kind, put in its address, the model's name and your key, then **Test**. Anything that speaks OpenAI's or Anthropic's API works.
+
+The key goes into your computer's keychain, not into a file. If a service sends Primnox on to another address, the key isn't sent along.
+
+## A subscription you already pay for
+
+If you are signed in to one of these command-line apps, Primnox can send its requests through it:
+
+- **Claude Code**, with your Claude account
+- **Codex**, with your ChatGPT account
+- **Antigravity**, with your Google account
+
+Primnox asks the app whether you are signed in. It never sees your login. Each reply starts the app afresh, so it is slower than a direct connection.
+
+## OmniRoute
+
+[OmniRoute](https://github.com/diegosouzapw/OmniRoute) is a separate program that runs on your computer and passes requests on to many services. Your keys live in it, and Primnox needs none.
+
+## When one is down
+
+Primnox tries your other saved models and says which one answered. Two things are never done quietly:
+
+- A **local** model is never replaced by a hosted one.
+- A model **you chose** for a message isn't swapped for another unless the service is down or limiting you, and then you are told.
+
+A service that keeps failing is rested for a while before it is tried again.
+
+## What it costs
+
+The usage panel shows replies, tokens and cost. Cost is what the service reported, never a guess, so a service that doesn't report it shows none.
+
+## How hard it thinks
+
+In a Code session, **Effort** is auto, low, medium or high. Higher is slower and costs more, and helps with problems that have several steps.

@@ -1,0 +1,163 @@
+---
+title: Tuning
+lead: Every number in Primnox you can change, with what it costs to move it.
+---
+<!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
+
+There are 81. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
+
+## context
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `context.history_turns` | 2000 | 10 to 100000 | **Hard cap on turns fetched for history.** A safety valve only — truncation should come from the token budget. Set it low and a long conversation silently loses the earlier turns you refer back to. |
+| `context.compact_at` | 0.8 | 0.0 to 1.0 | **Summarise a conversation's older turns once a request fills this share of the window (0 off).** After the reply, on a background thread, one call to the active model; from then on the summary is sent in place of the turns that no longer fit. Off, those turns are simply left out. Never for an incognito chat. |
+| `context.chars_per_token` | 3.5 | 2.0 to 8.0 | **Characters per token, for budget estimation.** Too high and prompts are rejected by the provider; too low and the window is under-used. Conservative beats accurate. |
+| `context.output_reserve` | 0.25 | 0.05 to 0.6 | **Share of the window held back for the reply.** Too small and long answers are cut off mid-sentence. |
+| `context.asset_share` | 0.2 | 0.0 to 0.9 | **Max share of the remaining budget spent on raw asset text.** Raw text is the fallback for documents the graph has not indexed. Raising it re-creates the problem the graph exists to solve. |
+| `context.graph_share` | 0.35 | 0.0 to 0.9 | **Share of the remaining budget for knowledge-graph retrieval.** This is the primary retrieval path. Zero disables it and returns the system to answering from history alone. |
+| `context.graph_tokens_min` | 400 | 0 to 20000 | **Floor for the graph block.** Below ~200 a hit arrives without its citations. |
+| `context.graph_tokens_max` | 4000 | 0 to 100000 | **Ceiling for the graph block.** Guards a 200k model from spending it all on graph. |
+| `context.memory_tokens` | 1500 | 0 to 20000 | **Budget for permanent memory.** At 300 a store of ~20 facts already overflowed and older facts were clipped from the prompt while the Memory tab still listed them. Safety facts, such as an allergy, go first so a clip never drops them, but the budget should still hold everything an ordinary user keeps. |
+| `context.live_tokens` | 400 | 0 to 20000 | **Budget for the conversation's own graph.** Too low and 'the option we picked earlier' stops resolving. |
+| `context.session_tokens` | 250 | 0 to 20000 | **Budget for session context (goal, open questions, working facts).** Small by construction — a handful of short lines, not a document. |
+| `context.documents_tokens` | 600 | 0 to 20000 | **Budget for documents attached earlier in this conversation.** Too low and 'what did the PDF say' stops resolving for anything but the current turn. |
+
+## knowledge
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `knowledge.query_tokens` | 2000 | 100 to 50000 | **Default token budget for a graph query.** Bounds the answer. The corpus side is unbounded, which is the point. |
+| `knowledge.walk_depth` | 2 | 1 to 6 | **Hops from a seed node.** Each hop multiplies results and latency; 3+ is a hairball on a large graph. |
+| `knowledge.walk_limit` | 60 | 5 to 5000 | **Max nodes returned by one walk.** Directly bounds query cost. |
+| `knowledge.seed_limit` | 12 | 1 to 500 | **Candidate seed nodes per query.** More seeds, broader and slower answers. |
+| `knowledge.view_node_limit` | 400 | 0 to 200000 | **Nodes before the viewer switches to a community overview.** 0 means always render everything, which is a hairball above a few thousand. |
+
+## live
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `live.max_nodes` | 400 | 20 to 20000 | **Working-set cap for a conversation's own graph.** Unbounded turns a long chat into a slow memory leak. Decisions are never evicted regardless. |
+
+## chats
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `chats.search_past` | 1 | 0 to 1 | **Let Primnox search your earlier chats when you refer back to them.** On (1) by default. Off (0): the search tool declines and answers only from this chat and memory. Incognito chats are never searched either way. |
+
+## memory
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `memory.sensitive` | 0 | 0 to 1 | **Let memory keep sensitive topics: health, religion, politics, orientation.** Off (0) by default: Primnox does not save these on its own, and says so when it declines. On (1) it may. Things typed into the Memory screen are always kept, and card, bank and ID numbers are never kept either way. |
+| `memory.paused` | 0 | 0 to 1 | **Pause memory: it is kept, but not used and not added to.** While on (1), no memory reaches a prompt, nothing new is saved or learned from chats, and "remember this" is declined with a reason. Everything already remembered stays. Turn it off (0) and memory carries on from where it was. |
+| `memory.duplicate_threshold` | 0.85 | 0.0 to 1.0 | **Word-overlap score above which two memories are one.** Too low merges distinct facts ('Postgres' vs 'Postgres 16'); too high fills the store with restatements of one sentence. |
+| `memory.max_chars` | 240 | 40 to 2000 | **Longest a single memory may be.** Memory is injected into every prompt whole, on the assumption that it is small. One pasted paragraph spends the entire budget and silently clips every other fact out of the prompt. |
+| `memory.embeddings` | 1 | 0 to 1 | **Blend meaning-based matching into memory search. 1 is on.** On, 'what pets do I have' finds 'My dog is called Biscuit'. The first search after startup answers by words alone while the encoder loads in the background (seconds of CPU, about 90 MB), and so does any search that would first have to embed a store of more than a few dozen memories: that is done on a thread. Every search after it pays one query encoding and a comparison with each memory, under 10 ms at a few hundred. Off, nothing changes. |
+| `memory.search_encoder` | 1 | 0 to 1 | **Rank memory search with its own encoder (gte-small, about 130 MB) rather than the shared one. 1 is on. Needs memory.embeddings.** The shared encoder scores a question about a category low against its members ('what creative hobbies do I do' / 'I knit'), so such questions came back empty; on the dev questions this took search from 35/45 to 42/45. Loads in the background on the first search; until then, and if it fails, search ranks as before. Each memory is encoded once per run of the app. |
+| `memory.search_min_similarity` | 0.8 | 0.0 to 1.0 | **Similarity to a question that a memory needs to count as a meaning-based match, on the search encoder's own scale (it runs 0.7-0.9, not 0.2-0.6).** Lower returns something for more questions about things never said; higher drops real answers. 0.80 kept 92% of dev answers and left a third of the never-said questions empty, as the shared encoder's 0.30 floor did. |
+| `memory.embeddings_min_similarity` | 0.3 | 0.0 to 1.0 | **Cosine similarity a memory needs to count as a meaning-based match.** Too low and every question returns something, including questions about things never said; too high and the synonym gap this exists to close reopens. |
+| `memory.embeddings_supersede` | 1 | 0 to 1 | **Let meaning-based similarity flag a new memory as updating an old one. 1 is on.** Catches updates that share no words with what they replace ('Got a Pixel 9' after 'My phone is an iPhone 13'), when the new memory is also worded as a change, not a second one of something, and clearly closer to one memory than to any other. Costs one encoding on every write while the encoder is up; with the encoder down, writes are judged by words alone. Similarity cannot tell a replacement from an addition, so it can still retire a memory that is true. |
+| `memory.embeddings_supersede_similarity` | 0.3 | 0.0 to 1.0 | **Cosine similarity at which a new memory, worded as a change, is taken to fill the same slot as an old one that shares no word with it.** Lower finds more updates and retires more memories that were never replaced; higher is safer and misses updates phrased differently. A memory that does share a specific word with the new one needs only 0.25. |
+| `memory.actor_guard` | 1 | 0 to 1 | **A statement about someone else never updates one about you. 1 is on. Not an embeddings setting.** Off, 'My brother works at Google' retires 'I work at Acme' and 'My sister lives in Madrid' retires 'I live in Leeds', because they fill the same slot. On, whose statement it is must match. Judged from the relatives named in the first words, so it can miss a third party introduced later in the sentence. |
+| `memory.llm_verify` | 0 | 0 to 1 | **Have the local model, in the background, check updates the rules were unsure of. 1 is on.** A save never waits for it and never needs it: the rule-based result is stored at once, and a retirement the model confirms is applied a few seconds later. It catches implicit updates and paraphrases the word and meaning rules cannot tie to one slot. On, every save with a plausible candidate costs the local model one or more short calls (each is also recorded in memory_verifications), which competes with chat for the GPU; with Ollama unreachable it does nothing. A wrong 'replaces' removes a true fact from the prompt, so the confidence bar below is what keeps it safe. |
+| `memory.llm_verify_confidence` | 0.95 | 0.0 to 1.0 | **Probability the model must give 'replaces' (read from the tokens it chose between, not the number it states) before a memory is retired.** Lower retires more of the real updates and more true facts with them; higher is safer and leaves more stale memories standing. On the dev sets every real update scored 0.98 or more, and 0.9 let a second wrong pair through. |
+| `memory.llm_verify_similarity` | 0.15 | 0.0 to 1.0 | **Cosine similarity a standing memory needs to be put to the model at all.** Lower asks about more pairs (more model calls per save, more updates found); higher skips pairs whose wording is too far apart for the encoder to see they share a slot. |
+| `memory.llm_verify_candidates` | 4 | 1 to 10 | **Most memories one save is checked against.** Each is a model call, most similar first, stopping at the first the model says is replaced. More finds updates the encoder ranked lower. |
+| `memory.agent` | 1 | 0 to 1 | **Let the local Gemma 4 keep memory organised: file each saved memory in folders and a slot, and say which earlier memory it replaced, through tools. 1 is on. Needs Ollama with the model pulled (PRIMNOX2_MEMORY_AGENT_MODEL, default gemma4:26b-a4b-it-q4_K_M); without it, nothing changes. Takes precedence over memory.head.** A save is still stored and judged by the rules at once; seconds later, in the background, Gemma files it and retires what it replaced, which code allows only within the same slot. A few seconds of GPU per save (one to three short calls), shared with chat. With Ollama down it does nothing and saves go to the verifier. |
+| `memory.agent_steps` | 8 | 1 to 20 | **Most model turns the memory agent may take for one save.** Each turn is one call (a second or two warm). Most saves need two or three: file, replace, done. Fewer can cut a job off before it files the memory. |
+| `memory.agent_related` | 15 | 1 to 100 | **Earlier memories the agent is shown with each save: the most similar, plus those filed in folders the new memory names.** More shows it more to choose from and costs prompt reading (about 300 tokens a second); fewer can hide the memory a change replaced. |
+| `memory.head` | 0 | 0 to 1 | **Let the local Gemma 4 have the last word on which older memories a new one replaced. 1 is on. Needs Ollama with the model pulled (PRIMNOX2_MEMORY_HEAD_MODEL, default gemma4:26b-a4b-it-q4_K_M, about 17 GB).** A save is still stored and judged by the rules at once; in the background Gemma then retires what they missed and undoes retirements it does not back. Each comparison is one short Gemma call (seconds, against 47 ms for the trained head it replaced), about ten per save, and it shares the GPU with chat. With Ollama down or the model missing it does nothing and saves go to the verifier as before. |
+| `memory.head_threshold` | 0.5 | 0.0 to 1.0 | **Probability of 'replaces', read from the tokens Gemma weighed, at which an older memory is retired.** Fixed in advance at 0.5 and never tuned on a test set. Lower retires more real updates and more true facts; higher leaves more stale memories standing. |
+| `memory.head_candidates` | 15 | 1 to 100 | **Most similar standing memories each save is compared with.** Top 15 reached 80% of real replacements at 200 memories, top 50 93%; each is one Gemma call. |
+| `memory.head_linked` | 12 | 0 to 100 | **Further memories compared because they share a named person or thing with the save, beyond the similarity cap.** What catches one statement ending several ('we broke up' and 'weekend trips with Tom'). Zero compares by similarity alone. |
+| `memory.head_supervise` | 1 | 0 to 1 | **Have Gemma look again, reasoning first, at pairs it is unsure of. 1 is on.** The second look overrides the first only when it is at least memory.llm_verify_confidence sure. It costs half a minute or so a pair, so it is kept to the unsure band. Off, the first look decides alone. Safety facts are never retired on the first look alone either way. |
+| `memory.head_unsure` | 0.3 | 0.0 to 0.5 | **How far from the threshold Gemma's probability may be and still count as unsure (0.3 means 0.2 to 0.8).** Wider sends more pairs to the second look. Gemma's first-look probabilities sit near 0 or 1 for most pairs, so few land in the band. |
+
+## assets
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `assets.chunk_chars` | 1200 | 200 to 20000 | **Target retrieval chunk size.** Smaller is more specific and more numerous; larger keeps a thought whole. |
+| `assets.chunk_overlap` | 150 | 0 to 5000 | **Overlap between chunks.** Zero means a sentence spanning a boundary is retrievable from neither. |
+
+## scheduler
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `scheduler.asset_wait_s` | 120 | 5 to 3600 | **How long a turn waits for an attached asset to finish ingesting.** Too short and a large PDF fails a turn that would have succeeded. |
+| `scheduler.flush_interval_s` | 0.1 | 0.01 to 2.0 | **Token batching interval for streaming.** Lower feels smoother and costs more socket writes. |
+| `scheduler.flush_tokens` | 5 | 1 to 200 | **Tokens batched per socket write.** Higher is choppier but cheaper. |
+
+## facts
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `facts.min_mentions` | 2 | 1 to 50 | **Conversations that must mention something before it is a subject.** At 1 every passing remark becomes a node and the canvas turns to confetti. Above 3 a thing discussed twice — which is most of them — never appears at all. |
+
+## models
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `models.temperature` | 0.0 | 0.0 to 2.0 | **Sampling temperature sent to OpenAI-compatible providers.** Nothing was sent before, so the provider's own default applied — about 0.8 on Ollama. A tool call is structured output: there is one correct token sequence, and temperature is an instruction to wander off it. Measured on qwen2.5:0.5b, 5 runs per cell across three desktop requests: the provider default picked the right tool 8 times in 15, 0.0 managed 10, and 0.2 and 0.5 both managed 8. The effect is real but modest, and it is not the whole story — one of the three requests failed at every temperature tried, which is a prompting problem rather than a sampling one. Raise it if replies feel flat. |
+| `models.ollama_context` | 32768 | 2048 to 262144 | **Context window, in tokens, Ollama loads a model with.** Ollama's default is 4,096, and the desktop system prompt alone is 4,318 — so a local model lost its tool instructions on every Computer Use turn and answered in prose. Larger costs memory while the model is loaded; a model's own maximum still caps it. |
+| `models.ollama_parallel` | 0 | 0 to 8 | **Replies the local model works on at once ("split KV"): 0 auto, or 1-8.** Each slot is its own KV cache on one shared copy of the weights, so it costs memory per slot, not another model. Ollama answers one at a time unless told otherwise (measured on 0.40.14), so a second chat waited behind the first without saying so. Applied when Primnox starts Ollama itself; auto measures how many still fit in VRAM. An Ollama started elsewhere keeps its own OLLAMA_NUM_PARALLEL. |
+| `models.ollama_kv_cache` | 0 | 0 to 2 | **KV cache precision for an Ollama Primnox starts: 0 default (f16), 1 q8_0, 2 q4_0.** 1 halves the memory each slot's cache needs and 2 quarters it, so more slots fit. Costs a little accuracy on long contexts; needs flash attention, which Primnox turns on with it. |
+| `models.ollama_keep_alive_minutes` | 30 | 0 to 1440 | **Minutes Ollama keeps the model loaded after the last request.** Ollama's own default is 5, so a reply after a short break first waited for the model to load again (seconds on a GPU, far longer on a CPU). Longer keeps the model's memory (VRAM or RAM) in use while idle; 0 unloads it after every reply. |
+| `models.ollama_think` | 0 | 0 to 2 | **Thinking for a local model: 0 the model's own default, 1 off, 2 on.** Gemma 4 thinks by default under Ollama, and every reply waits for it. Measured on Gemma 4 E2B, 756 held-out questions at equal 4,096-token budgets: thinking off 78.6% at 7.7 s a question, on 78.8% at 12.6 s. Off is the same accuracy, 1.6x faster. A model that cannot think ignores 1 and 2. |
+| `models.discovery_timeout_s` | 10.0 | 0.5 to 120.0 | **Seconds to wait while asking a provider what models it offers.** A cloud endpoint behind a CDN can take several seconds on a cold handshake, and a timeout is indistinguishable from the provider offering nothing. A local daemon that is not running refuses at once and never waits, so raising this costs local setups nothing. |
+| `models.failover_attempts` | 3 | 1 to 10 | **How many providers one turn may try before it gives up.** A latency budget, not a reliability dial: every extra attempt can cost a full connect timeout before the user sees a token. 1 disables failover entirely and restores single-provider behaviour. |
+| `models.breaker_threshold` | 2 | 1 to 10 | **Consecutive failures before a provider is skipped without being called.** 1 trips on a single flake and can bench a working provider for the whole cooldown; high values pay that provider's timeout on every turn while it is down. Rejected credentials and exhausted quota ignore this and trip at 1 — neither is a flake. |
+| `models.breaker_cooldown_s` | 30.0 | 1.0 to 3600.0 | **First cooldown after a provider trips. Doubles on each further trip.** Short cooldowns notice a recovery quickly but keep paying the failure's timeout to find out. The doubling is what stops a genuinely dead endpoint from being probed every 30 seconds all day. |
+| `models.breaker_cooldown_max_s` | 900.0 | 5.0 to 86400.0 | **Ceiling on the doubled cooldown.** Raise it and a provider that recovers may sit benched long after it is healthy; lower it and a dead one is retried more often. Restarting Primnox clears every breaker regardless. |
+
+## tools
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `tools.max_steps` | 30 | 1 to 100 | **Tool calls the model may chain inside one turn.** Each step is a full model round-trip. Too low and a multi-step task stops half-finished; too high and a model stuck in a loop spends the whole turn before answering. It was 8, which is fewer than a desktop task needs before anything goes wrong: find the window, control it, read it, act, read again to check. Measured on the computer-use benchmark, 8 ended 7 of 12 real-app tasks mid-way. |
+| `tools.inline_output_chars` | 2000 | 200 to 200000 | **Characters of tool output shown to the model inline.** The remainder is stored as an asset and referenced instead. Raising it puts a long log straight into the context window — what storing it separately is there to prevent. |
+
+## skills
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `skills.inline_budget_chars` | 32000 | 1000 to 500000 | **Max characters of skill instructions inlined into one prompt.** A large skill can otherwise consume most of a small model's window before it reads the question. |
+| `skills.max_asset_chars` | 60000 | 1000 to 1000000 | **Max characters read from one asset a skill pulls in.** Bounds a single file's share of the prompt. Too low and a skill's reference material arrives cut off mid-section. |
+
+## drawing
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `drawing.max_words_per_beat` | 40 | 10 to 120 | **Longest caption one lesson step may have.** Long captions turn a drawing into a wall of text the learner reads instead of watching; short ones force the model to drop the reason a step happens. |
+| `drawing.words_per_minute` | 160 | 80 to 320 | **Reading speed used to time each step when there is no voice.** Too fast and steps change before the caption is read; too slow and a lesson drags. A local voice's own timing replaces this when installed. |
+| `drawing.repair_rounds` | 1 | 0 to 3 | **Times a step that fails the checks is sent back to the model.** Each round is another model call the learner waits for. After the last round the step keeps its plain, computed caption instead. |
+| `drawing.max_objects` | 40 | 5 to 200 | **Most engine operations or items one lesson may draw.** More makes long lessons the canvas has to shrink to fit; fewer cuts examples short. Sorting and trees get slow to follow past about 30. |
+| `drawing.max_beats` | 14 | 2 to 40 | **Most steps a single lesson is split into.** Every beat is a model call for its caption, so this bounds how long a lesson takes to prepare on a local model. |
+| `drawing.max_array_shown` | 40 | 8 to 400 | **Array items drawn before the middle is shown as an ellipsis.** Past this, cells get too small to read; the first and last items stay visible either way. |
+| `drawing.call_timeout_s` | 180.0 | 10.0 to 1800.0 | **Seconds one lesson-planning model call may take.** Gemma 4 on a 16 GB card partly runs on the CPU; a short timeout gives up on calls that would have finished, a long one holds a stuck lesson. |
+| `drawing.source_pages` | 3 | 1 to 8 | **Pages of a course's material a lesson started in it is given to quote.** Every planning call carries them, so more pages make each step slower to write on a local model; fewer leave a lesson little to cite. |
+| `drawing.ask_max_words` | 90 | 20 to 300 | **Longest answer to a question asked about the drawing.** Answers attach to a node on the board; long ones bury it and drift off the object asked about, short ones drop the reason. |
+
+## drift
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `drift.retries` | 1 | 0 to 3 | **Repairs a reply gets after a check fails, before the tutor falls back to the board's facts.** Each repair is one more local-model call and a second look at the answer. Zero means a reply that fails goes straight to the facts. Higher catches more drift and makes a bad question slower. |
+| `drift.brief_tokens` | 600 | 200 to 4000 | **Size of the brief a lesson question is answered from, in tokens (about 3.5 characters each).** The history of what happened and the facts on the board are cut to fit, oldest history first, and the facts for things the learner did not select. The goal, the step on screen, the question and the selected objects are never cut. Raising it lengthens every answer's prompt, which slows a small local model; lowering it can leave the model without the step it is asked about. |
+| `drift.judge_timeout_s` | 60.0 | 5.0 to 600.0 | **How long one judge call (does the reply answer the question, does it contradict the board) may take.** A judge that times out is recorded as not judged, and the reply is not failed for it. Raising it gives a slow local model time to judge; a judge that never answers means those checks never run. |
+| `drift.chat_checks` | 0 | 0 to 1 | **Check main-chat replies after each turn, and say when one may have drifted (0 off, 1 on).** Adds one local-model call per judged check after every reply, on a background thread, and a notice with Retry focused when a reply fails. The judge is your local model. Measured on 119 good replies (scripts/drift_chat_l3): Gemma 4 26B-A4B flagged none (about 3.6 s per turn); Gemma 4 E2B, plain or edited, flagged 6 to 8 % of them, mostly after a change of topic or a plain thanks. Off by default for that reason; turn it on with a 26B-class model. |
+| `drift.log_days` | 30 | 1 to 365 | **How many days of check results are kept for the diagnostics view.** Older results are soft-deleted when a new one is written. Nothing leaves the PC. |
+
+## chat
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `chat.smart_titles` | 1 | 0 to 1 | **Name a chat in a few words written by the model, after its first reply (0 off, 1 on).** Until then, and when off or when the model fails, a chat is named from its first message. Adds one short call to the active model after one of a chat's first three replies, on a background thread; never before a reply, never over a name you chose, never for an incognito chat. |
+
+## backup
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `backup.interval_hours` | 24 | 1 to 720 | **How often the encrypted backup is pushed to your GitHub repo, at most.** Every push uploads the whole encrypted database — there are no deltas — so a short interval on a large database spends bandwidth all day. A push is also skipped when nothing changed since the last one. |
+| `backup.retry_minutes` | 30 | 5 to 1440 | **How long a failed backup waits before trying again.** Short retries hammer GitHub while you are offline; long ones leave a day's work unbacked-up after a brief outage. |
