@@ -526,7 +526,7 @@ class TestWeakModelFailureModes:
         assert text.strip() == "It is 144."
 
     def test_a_model_that_stays_silent_fails_and_says_how_far_it_got(self, conversation, scripted):
-        scripted('<tool name="run_python">\n{"code": "print(1)"}\n</tool>', "\n\n", "\n", "\n\n", "late")
+        scripted('<tool name="run_python">\n{"code": "print(1)"}\n</tool>', "\n\n", "\n", "\n\n", "\n", "late")
         tid = run_turn(conversation, "compute something")
         assert wait_for_turn(tid, timeout=180) == "failed"
         row = db.connect().execute(
