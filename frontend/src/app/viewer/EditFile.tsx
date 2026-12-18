@@ -9,6 +9,7 @@ import { DocViewer } from './DocViewer';
 import { Editing, pickedIn } from './EditText';
 import { SheetViewer } from './SheetViewer';
 import { SlideViewer } from './SlideViewer';
+import { failed } from '../../lib/notice';
 
 const useStyles = makeStyles({
   root: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, gap: tokens.spacingVerticalS, containerType: 'inline-size' },
@@ -72,7 +73,7 @@ export function EditFile({ id, name, onDone, keeper }: { id: string; name: strin
       const it = open.current;
       open.current = null;
       // Another file was opened over this one: what was typed is kept, as a version.
-      if (it?.dirty && !left.current) void it.save().then((b) => api.saveEdited(id, b, name)).catch(() => undefined);
+      if (it?.dirty && !left.current) void it.save().then((b) => api.saveEdited(id, b, name)).catch(failed(`Your changes to ${name} were not saved.`));
       it?.close();
     };
   }, [id, name]);

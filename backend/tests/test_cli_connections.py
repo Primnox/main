@@ -6,6 +6,8 @@ rather than what happens to be installed on the machine running them.
 """
 from __future__ import annotations
 
+import time
+import types
 import io
 import json
 import sys
@@ -489,3 +491,37 @@ def test_a_bridge_running_older_code_is_asked_to_make_way(monkeypatch, tmp_path)
     monkeypatch.setattr(cc, "_bridge_code", lambda: None)
     cc._retire_stale_bridge()
     assert asked == [], "nothing is asked when no bridge is running"
+
+
+AGY_USAGE = json.dumps({"status": "SUCCESS", "command": {"name": "usage", "data": {"groups": [{
+    "name": "Gemini Models", "buckets": [
+        {"id": "gemini-weekly", "name": "Weekly Limit Remaining", "window": "weekly",
+         "remaining_fraction": 0.879, "reset_time": "2026-12-24T19:07:07Z"},
+        {"id": "gemini-5h", "name": "Five Hour Limit Remaining", "window": "5h",
+         "remaining_fraction": 0.944, "reset_time": "2026-12-18T22:01:25Z"},
+        {"id": "broken", "name": "No number"}]}]}}})
+
+
+def test_what_is_left_of_antigravity_is_read_from_its_usage_command():
+    """Nothing in Primnox asked, so the limits were shown nowhere."""
+    limits = cc.parse_agy_usage(AGY_USAGE)
+    assert [(l["name"], round(l["remaining"], 3), l["resets_at"]) for l in limits] == [
+        ("Weekly", 0.879, "2026-12-24T19:07:07Z"), ("Five-hour", 0.944, "2026-12-18T22:01:25Z")]
+    assert cc.parse_agy_usage("not json") == [] and cc.parse_agy_usage("{}") == []
+
+
+def test_the_quota_is_kept_and_an_old_one_is_given_while_a_new_one_is_asked(monkeypatch):
+    calls = []
+    monkeypatch.setattr(cc, "_quota_cache", {})
+    monkeypatch.setattr(cc, "find", lambda cli: "agy")
+    monkeypatch.setattr(cc, "_run", lambda argv: calls.append(argv) or types.SimpleNamespace(returncode=0, stdout=AGY_USAGE))
+    first = cc.quota("agy")
+    assert first and len(calls) == 1
+    assert cc.quota("agy") == first and len(calls) == 1, "kept, not asked again"
+    cc._quota_cache["agy"] = (time.monotonic() - cc.QUOTA_TTL_S - 1, first)
+    assert cc.quota("agy") == first, "an old answer is given at once"
+    deadline = time.monotonic() + 2
+    while len(calls) < 2 and time.monotonic() < deadline:
+        time.sleep(0.02)
+    assert len(calls) == 2, "and a new one asked for in the background"
+    assert cc.quota("claude") is None, "Claude Code has no command for it"

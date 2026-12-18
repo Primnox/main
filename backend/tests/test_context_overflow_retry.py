@@ -30,7 +30,7 @@ def test_a_turn_that_overflows_is_answered_on_the_second_try(monkeypatch):
 
     from primnox2.context import service as context
 
-    monkeypatch.setattr(context, "budget_for_model", lambda: 100_000)
+    monkeypatch.setattr(context, "budget_for_model", lambda *_a, **_k: 100_000)
     sizes = []
 
     def fake(messages, *args, **kwargs):

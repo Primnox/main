@@ -108,7 +108,7 @@ import { NameDialog } from '../NameDialog';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { SayContext } from '../ReplyCards';
 import { AllowMore } from '../settings/SpendSection';
-import { ModelPicker } from '../ModelPicker';
+import { MODEL_CHANGED, ModelPicker } from '../ModelPicker';
 import { useElementWidth } from '../useWidth';
 import { riskOf } from '../code/risk';
 import { ResizeHandle, usePaneWidth } from '../ResizeHandle';
@@ -1744,7 +1744,22 @@ function Session({
   /* How full the context is, from the newest turn that said. Older turns are
      already left out on their own when they stop fitting; this says so, and
      offers the summary that carries the session on without losing them. */
-  const ctx = useMemo(() => latestContext(turns), [turns]);
+  const lastCtx = useMemo(() => latestContext(turns), [turns]);
+  /* The meter read only the last reply's context.used, so after a switch to a
+     model with another window it showed the old one until the next reply. A
+     switch reads the window again; the next reply's own reading replaces it. */
+  const [ctxNow, setCtxNow] = useState<{ tokens: number; budget: number } | null>(null);
+  useEffect(() => {
+    const look = () =>
+      api.codeContext(session.id).then(
+        (d) => setCtxNow({ tokens: d.used, budget: d.budget }),
+        () => undefined,
+      );
+    window.addEventListener(MODEL_CHANGED, look);
+    return () => window.removeEventListener(MODEL_CHANGED, look);
+  }, [session.id]);
+  useEffect(() => setCtxNow(null), [session.id, lastCtx?.tokens, lastCtx?.budget]);
+  const ctx = useMemo(() => (lastCtx && ctxNow ? { ...lastCtx, ...ctxNow } : lastCtx), [lastCtx, ctxNow]);
   const ctxPct = ctx ? Math.min(100, Math.round((100 * ctx.tokens) / ctx.budget)) : 0;
   const ctxTight = !!ctx && (ctx.dropped > 0 || ctxPct >= 80);
   const ctxChip = ctx && (
@@ -1772,9 +1787,13 @@ function Session({
       <PopoverSurface className={mergeClasses(styles.ctxSurface, 'pnx-pop')}>
         <Body1Strong>Context {ctxPct}% full</Body1Strong>
         <Caption1>
-          {ctx.tokens > ctx.budget
-            ? `The last request was ${fmtTokens(ctx.tokens)} tokens, more than the ${fmtTokens(ctx.budget)} this model can read at once, so some of it was cut.`
-            : `The last request used ${fmtTokens(ctx.tokens)} of the ${fmtTokens(ctx.budget)} tokens this model can read at once.`}
+          {ctxNow
+            ? ctx.tokens > ctx.budget
+              ? `The next request would be ${fmtTokens(ctx.tokens)} tokens, more than the ${fmtTokens(ctx.budget)} this model can read at once, so the oldest turns will be left out or summarised.`
+              : `The next request would use ${fmtTokens(ctx.tokens)} of the ${fmtTokens(ctx.budget)} tokens this model can read at once.`
+            : ctx.tokens > ctx.budget
+              ? `The last request was ${fmtTokens(ctx.tokens)} tokens, more than the ${fmtTokens(ctx.budget)} this model can read at once, so some of it was cut.`
+              : `The last request used ${fmtTokens(ctx.tokens)} of the ${fmtTokens(ctx.budget)} tokens this model can read at once.`}
         </Caption1>
         {ctx.summarized > 0 ? (
           <Caption1>

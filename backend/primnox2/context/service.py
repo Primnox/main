@@ -186,8 +186,23 @@ class ContextBundle:
         }
 
 
-def budget_for_model() -> int:
-    provider, model = gateway.active_provider()
+def provider_for(model_profile: str | None = None) -> tuple:
+    """(provider, model) a reply will run on: the profile it asked for when that
+    resolves (routing.head_candidate_for), else the active one."""
+    if model_profile:
+        from ..models import routing
+        head = routing.head_candidate_for(model_profile)
+        if head is not None:
+            return head.provider, head.model
+    return gateway.active_provider()
+
+
+def budget_for_model(model_profile: str | None = None) -> int:
+    """The history budget for the model this reply runs on. It used to be the
+    active profile's whatever the reply used, so a chat or race on DeepSeek
+    (64K) was packed as for Gemini (1M), and the reverse left most of a large
+    window unused."""
+    provider, model = provider_for(model_profile)
     return max(1024, int(gateway.context_window_for(provider, model) * (1 - output_reserve())))
 
 
@@ -299,9 +314,10 @@ def build(
     system_prompt: str | None = None,
     extra_system: str | None = None,
     history_limit: int | None = None,
+    model_profile: str | None = None,
 ) -> ContextBundle:
     """Assemble everything the model will see for this turn."""
-    bundle = ContextBundle(budget=budget or budget_for_model())
+    bundle = ContextBundle(budget=budget or budget_for_model(model_profile))
     spent = 0
 
     system_text = system_prompt or _default_system()

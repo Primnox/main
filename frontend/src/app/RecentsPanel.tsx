@@ -38,6 +38,7 @@ import { offerUndo } from './undo';
 import { NameDialog } from './NameDialog';
 import { ProjectMenu } from './ProjectMenu';
 import { OverflowText } from './OverflowTooltip';
+import { failed, notice } from '../lib/notice';
 
 /* The backend names an untitled chat "New Chat" and retitles it from its
    first message (chat/turns.py DEFAULT_TITLE), so that value is a marker and
@@ -302,8 +303,8 @@ export function RecentsPanel({
   const actions: RowActions = {
     folders,
     onRename: setRenaming,
-    onPin: (c) => chat.setPinned(c.id, !c.pinned_at).catch(() => undefined),
-    onMove: (c, folderId) => chat.moveToFolder(c.id, folderId).catch(() => undefined),
+    onPin: (c) => chat.setPinned(c.id, !c.pinned_at).catch(failed(c.pinned_at ? 'Could not unpin that chat.' : 'Could not pin that chat.')),
+    onMove: (c, folderId) => chat.moveToFolder(c.id, folderId).catch(failed('Could not move that chat.')),
     onArchive: (c) => {
       const open = c.id === activeConversationId;
       chat.archiveConversation(c.id).then(
@@ -330,8 +331,11 @@ export function RecentsPanel({
     const ids = [...(selected ?? [])];
     setConfirmMany(false);
     setSelected(null);
-    // One at a time: a failure leaves that chat listed and does not stop the rest.
-    for (const id of ids) await Promise.resolve(chat.deleteConversation(id)).catch(() => undefined);
+    // One at a time: a failure leaves that chat listed and does not stop the rest,
+    // and is said at the end (it was silent: a chat still listed looked missed).
+    let missed = 0;
+    for (const id of ids) await Promise.resolve(chat.deleteConversation(id)).catch(() => (missed += 1));
+    if (missed) notice(`Could not delete ${missed} of the ${ids.length} chats; they are still listed.`);
   };
 
   const archiveSelected = async () => {
@@ -339,6 +343,7 @@ export function RecentsPanel({
     setSelected(null);
     const done: string[] = [];
     for (const id of ids) await Promise.resolve(chat.archiveConversation(id)).then(() => done.push(id), () => undefined);
+    if (done.length < ids.length) notice(`Could not archive ${ids.length - done.length} of the ${ids.length} chats; they are still listed.`);
     if (!done.length) return;
     offerUndo(`${done.length} ${done.length === 1 ? 'chat' : 'chats'} archived.`, async () => {
       for (const id of done) await api.updateConversation(id, { archived: false });
@@ -443,7 +448,7 @@ export function RecentsPanel({
               const id = e.dataTransfer.getData(CHAT_DRAG);
               if (!id) return;
               e.preventDefault();
-              if (!rows.some((c) => c.id === id)) chat.moveToFolder(id, f.id).catch(() => undefined);
+              if (!rows.some((c) => c.id === id)) chat.moveToFolder(id, f.id).catch(failed('Could not move that chat into the folder.'));
             }}
             className={mergeClasses(styles.folder, dropOn === f.id && styles.folderOver)}
           >
@@ -511,7 +516,7 @@ export function RecentsPanel({
       {!loaded && chat.listError && (
         <div className={styles.listError} role="alert">
           <Text className={styles.empty}>Couldn't load your chats.</Text>
-          <Button size="small" appearance="subtle" icon={<PnxRefresh />} onClick={() => chat.refreshList().catch(() => undefined)}>
+          <Button size="small" appearance="subtle" icon={<PnxRefresh />} onClick={() => chat.refreshList().catch(failed('Could not load the chats again.'))}>
             Try again
           </Button>
         </div>
@@ -519,7 +524,7 @@ export function RecentsPanel({
       <ArchivedChatsDialog
         open={archivedOpen}
         onClose={() => setArchivedOpen(false)}
-        onRestored={() => chat.refreshList().catch(() => undefined)}
+        onRestored={() => chat.refreshList().catch(failed('The chat is back, but the list could not be loaded again.'))}
         onOpen={onOpen}
       />
 
@@ -574,7 +579,7 @@ export function RecentsPanel({
                 className="pnx-danger" onClick={() => {
                   const target = deleting;
                   setDeleting(null);
-                  if (target) chat.deleteConversation(target.id).catch(() => undefined);
+                  if (target) chat.deleteConversation(target.id).catch(failed('Could not delete that chat.'));
                 }}
               >
                 Delete

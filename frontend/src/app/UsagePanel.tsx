@@ -2,6 +2,8 @@ import { Fragment, useEffect, useState } from 'react';
 import {
   Button,
   Caption1,
+  Caption1Strong,
+  ProgressBar,
   Dropdown,
   Option,
   Popover,
@@ -14,7 +16,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { GooSpinner, PnxThumbDown16, PnxThumbUp16, PnxUsage16 } from '@primnox/ui';
-import { api, friendlyError, type UsageCounts, type UsageModel, type UsageSummary } from '../lib/crs';
+import { api, friendlyError, type Limits, type UsageCounts, type UsageLimit, type UsageModel, type UsageSummary } from '../lib/crs';
 
 /* How much the models have been used: replies, tokens and what is known of
  * cost, by model and by chat. Read from what each finished reply stored
@@ -86,8 +88,68 @@ export function shortModel(name: string): string {
 const percent = (x: number) => `${Math.round(x * 100)}%`;
 const tokensOf = (c: UsageCounts) => c.input + c.output + c.cache_read + c.cache_write;
 
+/** "in 3 h 58 min", "in 6 days", or the date when it is further off. */
+export function refillsIn(at: string, now = Date.now()): string {
+  const ms = new Date(at).getTime() - now;
+  if (!Number.isFinite(ms)) return '';
+  if (ms <= 60_000) return 'any moment now';
+  const mins = Math.round(ms / 60_000);
+  if (mins < 60) return `in ${mins} min`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `in ${hours} h${mins % 60 ? ` ${mins % 60} min` : ''}`;
+  const days = Math.round(hours / 24);
+  if (days <= 7) return `in ${days} day${days === 1 ? '' : 's'}`;
+  return `on ${new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`;
+}
+
+const barColour = (left: number) => (left < 0.1 ? 'error' : left < 0.25 ? 'warning' : 'brand');
+const dollars = (n: number) => '$' + n.toFixed(2);
+
+/* The limits on what can be sent. A subscription's weekly and five-hour limits
+   (Antigravity says what is left) and today's limit for paid models were shown
+   nowhere in the usage panel: hitting one was the first anyone heard of it. */
+export function LimitsView({ limits }: { limits: Limits }) {
+  const styles = useStyles();
+  const rows: { key: string; title: string; left: number; line: string }[] = [];
+  for (const q of limits.quotas)
+    for (const l of q.limits as UsageLimit[])
+      rows.push({
+        key: `${q.profile}:${l.group}:${l.window}`,
+        title: `${q.profile} · ${l.name}`,
+        left: l.remaining,
+        line: `${Math.round(l.remaining * 100)}% left${l.resets_at ? ` · refills ${refillsIn(l.resets_at)}` : ''}`,
+      });
+  const s = limits.spend;
+  if (s && s.limit > 0) {
+    const left = s.allowed > 0 ? Math.max(0, 1 - s.spent / s.allowed) : 0;
+    rows.push({
+      key: 'spend',
+      title: 'Paid models today',
+      left,
+      line: `${dollars(s.spent)} of ${dollars(s.allowed)}${s.reached ? ' · used up until tomorrow' : ''}`,
+    });
+  }
+  if (!rows.length) return null;
+  return (
+    <div className={styles.limits} role="group" aria-label="Limits">
+      {rows.map((r) => (
+        <div key={r.key} className={styles.limit}>
+          <div className={styles.limitHead}>
+            <Caption1Strong>{r.title}</Caption1Strong>
+            <Caption1 className={styles.label}>{r.line}</Caption1>
+          </div>
+          <ProgressBar value={1 - r.left} max={1} thickness="medium" color={barColour(r.left)} aria-label={`${r.title}: ${r.line}`} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const useStyles = makeStyles({
   surface: { width: 'min(380px, calc(100vw - 32px))', padding: tokens.spacingHorizontalL },
+  limits: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, marginTop: tokens.spacingVerticalM },
+  limit: { display: 'flex', flexDirection: 'column', gap: '4px' },
+  limitHead: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
   head: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacingHorizontalS },
   period: { minWidth: '168px' },
   heading: { display: 'block', marginTop: tokens.spacingVerticalL, marginBottom: tokens.spacingVerticalXS },
@@ -294,6 +356,17 @@ export function UsageButton({ onOpenConversation }: { onOpenConversation?: (id: 
   const [period, setPeriod] = useState<Period>('session');
   const [summary, setSummary] = useState<UsageSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [limits, setLimits] = useState<Limits | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    // Its own request: a limit that can't be read must not hide the usage.
+    api.limits().then((l) => live && setLimits(l), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -339,6 +412,7 @@ export function UsageButton({ onOpenConversation }: { onOpenConversation?: (id: 
             ))}
           </Dropdown>
         </div>
+        {limits && <LimitsView limits={limits} />}
         {error ? (
           <Caption1 className={styles.empty}>{error}</Caption1>
         ) : summary === null ? (

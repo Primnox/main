@@ -117,6 +117,8 @@ const VIEW_TITLES: Record<RailView, string> = {
 import { AccountGate } from './account/AccountGate';
 import { UpdateButton } from './updates/UpdateButton';
 import { UsageButton } from './UsagePanel';
+import { NoticeHost } from './NoticeHost';
+import { failed } from '../lib/notice';
 import { UpdateProvider } from './updates/UpdateContext';
 import { useAccount } from './account/context';
 import { findWhenShown } from './findInTranscript';
@@ -719,6 +721,7 @@ function Shell() {
 
   return (
     <div className={styles.frame}>
+      <NoticeHost />
       <WellbeingReminder />
       {IS_WEB && <SavingNotice />}
       {IS_WEB && (
@@ -869,7 +872,7 @@ function Shell() {
                   accountName={accountName}
                   resumeTitle={resumeConversation?.title}
                   onResume={() => resumeConversation && openConversation(resumeConversation.id)}
-                  onEndIncognito={() => state.id && chat.deleteConversation(state.id).catch(() => undefined)}
+                  onEndIncognito={() => state.id && chat.deleteConversation(state.id).catch(failed('Could not end the incognito chat.'))}
                   onManageModels={() => {
                     setSettingsTab('Models');
                     setSettingsOpen(true);
@@ -883,7 +886,7 @@ function Shell() {
                     navigate('chats');
                     newChat(true);
                   }}
-                  onDeleteConversation={() => state.id && chat.deleteConversation(state.id).catch(() => undefined)}
+                  onDeleteConversation={() => state.id && chat.deleteConversation(state.id).catch(failed('Could not delete that chat.'))}
                   onSetMemoryOff={(off) => chat.setMemoryOff(off)}
                   /* Only when no rail is on screen: the icon rail carries its
                      own Show sidebar button, and the top bar repeated it. */

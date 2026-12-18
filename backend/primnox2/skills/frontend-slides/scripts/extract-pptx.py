@@ -81,6 +81,11 @@ if __name__ == "__main__":
         sys.exit(1)
 
     input_file = sys.argv[1]
+    # Titles are printed below. Run from a Code session (not the sandbox, which sets
+    # PYTHONIOENCODING), Python on Windows writes a pipe in cp1252, and a title with
+    # an emoji or non-Latin text raised UnicodeEncodeError after the work was done.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     output_dir = sys.argv[2] if len(sys.argv) > 2 else "."
 
     slides = extract_pptx(input_file, output_dir)

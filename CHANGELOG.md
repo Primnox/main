@@ -2,6 +2,19 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### 48 bugs fixed (2026-12-18)
+
+Each is listed in `docs/bug-hunt.md`. The ones you will notice:
+
+- **The context window follows the model.** A reply on another model is sized for that model's window, and Code's
+  context meter changes when you switch models.
+- **Usage limits are shown.** The usage panel has Antigravity's weekly and five-hour limits, with when each refills, and
+  today's spend on paid models.
+- **No more freezes from slow reads.** Twenty routes (the first health check, search, memory rechecks, the knowledge
+  graph…) held every other request while they ran; they run on worker threads.
+- **Failures say so.** Deleting, pinning, moving or archiving a chat, saving an edited file, and deleting in Study failed
+  in silence; a course or lesson even left the screen and came back. Each now says what failed and why.
+
 ### Antigravity answers in 2-4 seconds, not 8-13 (2026-12-18)
 
 - agy spent 6-7 s starting up before it read a word of the prompt, and Primnox started a new one for every

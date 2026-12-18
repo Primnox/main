@@ -31,6 +31,7 @@ import { snippetFor } from './study/codeSnippets';
 import { StudyCoursePage, StudyHome, lessonToContinue } from './study/StudyHome';
 import { StudyCourseForm } from './study/StudyCourseForm';
 import { StudyMaterialPicker } from './study/StudyMaterialPicker';
+import { failed } from '../../lib/notice';
 
 /* The Study screen: the design board's Home, then its lesson canvas, with
  * real lessons.
@@ -325,7 +326,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   const changeKeeping = (change: (id: string) => Promise<LessonState>) => {
     if (!detail) return;
     const id = detail.id;
-    change(id).then((d) => { if (detail?.id === id) setKeeping(d); }).catch(() => undefined);
+    change(id).then((d) => { if (detail?.id === id) setKeeping(d); }).catch(failed('Could not change what this lesson keeps.'));
   };
 
   const lesson = detail?.lesson ?? null;
@@ -517,7 +518,9 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   };
 
   const removeCourse = async (id: string) => {
-    await api.deleteCourse(id).catch(() => undefined);
+    // Taken off the screen only once it is gone: a failed delete vanished and came back later.
+    const gone = await api.deleteCourse(id).then(() => true, (e) => (failed('Could not delete that course.')(e), false));
+    if (!gone) return;
     setCourses((list) => list.filter((c) => c.id !== id));
     goHome();
   };
@@ -545,7 +548,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
     if (!detail) return;
     const old = detail;
     if (!(await start({ topic: old.topic, depth: old.depth })) || old.status !== 'failed') return;
-    await api.deleteLesson(old.id).catch(() => undefined);
+    await api.deleteLesson(old.id).catch(failed('The new lesson started, but the failed one could not be deleted.'));
     void refresh();
   };
 
@@ -628,8 +631,12 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
 
   const removeBranch = (branchId: string) => {
     if (!detail) return;
+    const before = detail;
     setDetail((d) => (d ? { ...d, branches: d.branches.filter((b) => b.id !== branchId) } : d));
-    api.deleteLessonBranch(detail.id, branchId).catch(() => undefined);
+    api.deleteLessonBranch(detail.id, branchId).catch((e) => {
+      setDetail((d) => (d?.id === before.id ? before : d));
+      failed('Could not remove that branch.')(e);
+    });
   };
 
   const tryValue = async (value: string) => {
@@ -668,8 +675,12 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
 
   const deleteNote = (noteId: string) => {
     if (!detail) return;
+    const before = detail;
     setDetail((d) => (d ? { ...d, objects: d.objects.filter((o) => o.id !== noteId) } : d));
-    api.deleteLessonObject(detail.id, noteId).catch(() => undefined);
+    api.deleteLessonObject(detail.id, noteId).catch((e) => {
+      setDetail((d) => (d?.id === before.id ? before : d));
+      failed('Could not delete that note.')(e);
+    });
   };
 
   /* Selecting on the drawing; in connect mode, the pick ends a connector. */
@@ -690,7 +701,8 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
 
   const removeLesson = async () => {
     if (!detail) return;
-    await api.deleteLesson(detail.id).catch(() => undefined);
+    const gone = await api.deleteLesson(detail.id).then(() => true, (e) => (failed('Could not delete that lesson.')(e), false));
+    if (!gone) return;
     setSelected(null);
     setStarting(true);
     void refresh();

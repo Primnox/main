@@ -40,7 +40,7 @@ def gated(monkeypatch):
 
     monkeypatch.setattr(gateway, "stream_completion", fake_stream)
     # The default model here is so small the system prompt leaves no room for history.
-    monkeypatch.setattr(context, "budget_for_model", lambda: 100_000)
+    monkeypatch.setattr(context, "budget_for_model", lambda *_a, **_k: 100_000)
     yield gate, holding, calls
     gate.set()
 

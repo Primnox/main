@@ -423,11 +423,12 @@ class Scheduler:
             + [s.body for s in chosen_skills]
             + focus_note)
         bundle = context.build(conversation_id, payload["text"],
-                               turn_id=turn_id, extra_system=preamble)
+                               turn_id=turn_id, extra_system=preamble,
+                               model_profile=payload.get("model_profile"))
         messages = list(bundle.messages)
         try:
             from ..models import gateway as _gw
-            _window_source = _gw.context_window_info(*_gw.active_provider())[1]
+            _window_source = _gw.context_window_info(*context.provider_for(payload.get("model_profile")))[1]
             bus.emit("context.used", {"tokens": bundle.tokens, "budget": bundle.budget,
                                       "window_source": _window_source,
                                       "dropped_turns": bundle.dropped_turns,

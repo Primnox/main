@@ -77,7 +77,7 @@ MAX_EVENTS = 20000
 
 
 @router.get("/code/sessions/{conversation_id}/events")
-async def session_events(conversation_id: str) -> dict:
+def session_events(conversation_id: str) -> dict:
     """The session's stored events, for drawing it again on reopen.
 
     The history route carries each turn's final text and files but not the
@@ -245,7 +245,7 @@ async def session_file(conversation_id: str, path: str) -> dict:
 
 
 @router.get("/code/sessions/{conversation_id}/instructions")
-async def session_instructions(conversation_id: str) -> dict:
+def session_instructions(conversation_id: str) -> dict:
     """Which instructions file the folder gives Primnox, if any."""
     folder = _session_folder(conversation_id)
     found = _tools.project_instructions(folder)
@@ -744,7 +744,7 @@ async def rewind_session(conversation_id: str, request: Request) -> dict:
 
 
 @router.get("/code/sessions/{conversation_id}/checkpoints")
-async def session_checkpoints(conversation_id: str) -> dict:
+def session_checkpoints(conversation_id: str) -> dict:
     """Which requests changed files that can be rewound."""
     from . import checkpoints
     _session_folder(conversation_id)

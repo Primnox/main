@@ -21,7 +21,7 @@ def test_a_turn_reports_its_context_size(scripted, conversation, monkeypatch):
     # A window of its own: the echo provider's 8k is smaller than today's
     # system prompt with every tool described, and the test passed only when an
     # earlier test happened to leave a bigger one set.
-    monkeypatch.setattr(context, "budget_for_model", lambda: 100_000)
+    monkeypatch.setattr(context, "budget_for_model", lambda *_a, **_k: 100_000)
     seen: list[dict] = []
     sid = bus.subscribe(lambda e: seen.append(e) if e.get("kind") == "context.used" else None)
     try:
@@ -39,7 +39,7 @@ def test_older_turns_left_out_are_counted(scripted, conversation, monkeypatch):
     for i in range(4):
         scripted(f"reply {i} " + "word " * 600)
         assert wait_for_turn(run_turn(conversation, f"question {i} " + "word " * 600)) == "completed"
-    monkeypatch.setattr(context, "budget_for_model", lambda: 3_000)
+    monkeypatch.setattr(context, "budget_for_model", lambda *_a, **_k: 3_000)
     seen: list[dict] = []
     sid = bus.subscribe(lambda e: seen.append(e) if e.get("kind") == "context.used" else None)
     try:

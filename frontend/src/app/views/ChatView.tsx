@@ -99,6 +99,7 @@ import {
   ToolCallRow,
   SHOWN_ELSEWHERE,
 } from '@primnox/ui';
+import { failed } from '../../lib/notice';
 
 /* The line a reply shows before its first word: the turn's own stage in
    plain words ("Queued", "Gathering context", "Thinking", "Running a tool")
@@ -2111,7 +2112,7 @@ export function ChatView({
                             setDraft((d) => [d.trim(), t.userText].filter(Boolean).join('\n\n'));
                             onCancel(t.id).catch(() => undefined);
                           }}
-                          onRemove={() => { onCancel(t.id).catch(() => undefined); }}
+                          onRemove={() => { onCancel(t.id).catch(failed('Could not take that message out of the queue.')); }}
                         />
                       )
                     ))

@@ -766,6 +766,10 @@ const putJson = <T>(url: string, body: unknown): Promise<T> =>
 
 /** What paid models cost today, and the most they may (backend models/spend.py). `limit` 0: none. */
 export type Spend = { limit: number; spent: number; requests: number; unpriced: number; allowed: number; reached: boolean };
+/** What is left of one subscription limit (backend settings/cli_connections.py): `remaining` 0-1. */
+export type UsageLimit = { group: string; name: string; window: string; remaining: number; resets_at: string | null };
+/** GET /limits: today's spend for paid models, and each connected subscription's limits. */
+export type Limits = { spend: Spend | null; quotas: { profile: string; limits: UsageLimit[] }[] };
 
 export type CodeHookRow = { event: string; matcher: string; command: string; timeout?: number; source: string; type?: 'command' | 'http' | 'prompt'; if?: string; async?: boolean };
 export type CodeDirs = { folders: { folder: string; exists: boolean }[] };
@@ -1605,6 +1609,7 @@ export const api = {
   removeCodeWorktree: (id: string, deleteBranch: boolean, force = false): Promise<{ ok: boolean; removed: string }> =>
     fetch(`${API}/code/sessions/${id}/worktree?delete_branch=${deleteBranch}&force=${force}`, { method: 'DELETE' }).then(json),
   spend: (): Promise<Spend> => fetch(`${API}/spend`).then(json),
+  limits: (): Promise<Limits> => fetch(`${API}/limits`).then(json),
   changeSpend: (to: { limit?: number }): Promise<Spend> => putJson<Spend>(`${API}/spend`, to),
   allowMoreSpend: (): Promise<Spend> => postJson(`${API}/spend/allow`),
   codeDirs: (id: string): Promise<CodeDirs> => fetch(`${API}/code/sessions/${id}/dirs`).then(json),

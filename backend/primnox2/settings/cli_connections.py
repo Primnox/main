@@ -19,6 +19,7 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -178,6 +179,97 @@ def list_models(cli_id: str) -> list[str]:
         return base
     slugs = [line.split("	")[0].strip() for line in done.stdout.splitlines() if "	" in line]
     return base + [m for m in slugs if m and m not in base]
+
+
+# ── How much of a subscription is left ──────────────────────────────────────
+# Antigravity says (`agy usage --json`: a weekly and a five-hour limit per group
+# of models, as the fraction left and when it refills). Nothing in Primnox asked,
+# so the limits were shown nowhere and a reply that hit one was the first sign.
+# Asking takes as long as agy's start-up (7 s measured), so the answer is kept
+# for a while and asked off the request path.
+QUOTA_TTL_S = 120.0
+_quota_cache: dict[str, tuple[float, list[dict] | None]] = {}
+
+_WINDOW_NAMES = {"weekly": "Weekly", "5h": "Five-hour", "daily": "Daily"}
+
+
+def parse_agy_usage(out: str) -> list[dict]:
+    """[{group, name, window, remaining, resets_at}] from `agy usage --json`."""
+    try:
+        data = json.loads(out)
+    except (json.JSONDecodeError, TypeError):
+        return []
+    groups = (((data or {}).get("command") or {}).get("data") or {}).get("groups") or []
+    found = []
+    for g in groups if isinstance(groups, list) else []:
+        for b in (g.get("buckets") or []) if isinstance(g, dict) else []:
+            if not isinstance(b, dict) or not isinstance(b.get("remaining_fraction"), (int, float)):
+                continue
+            window = str(b.get("window") or "")
+            found.append({
+                "group": str(g.get("name") or ""),
+                "name": _WINDOW_NAMES.get(window, str(b.get("name") or window or "Limit")),
+                "window": window,
+                "remaining": max(0.0, min(1.0, float(b["remaining_fraction"]))),
+                "resets_at": b.get("reset_time"),
+            })
+    return found
+
+
+_quota_refreshing: set[str] = set()
+
+
+def quota(cli_id: str, *, fresh: bool = False) -> list[dict] | None:
+    """What is left of this CLI's subscription, or None when it cannot say
+    (only Antigravity has a command for it). An answer older than QUOTA_TTL_S is
+    still given at once while a newer one is asked for in the background."""
+    if cli_id != "agy":
+        return None
+    cached = _quota_cache.get(cli_id)
+    if cached and not fresh:
+        if time.monotonic() - cached[0] >= QUOTA_TTL_S and cli_id not in _quota_refreshing:
+            _quota_refreshing.add(cli_id)
+
+            def again() -> None:
+                try:
+                    _ask_quota(cli_id)
+                finally:
+                    _quota_refreshing.discard(cli_id)
+            threading.Thread(target=again, name="agy-quota", daemon=True).start()
+        return cached[1]
+    return _ask_quota(cli_id)
+
+
+def _ask_quota(cli_id: str) -> list[dict] | None:
+    now = time.monotonic()
+    exe = find(_cli("agy"))
+    result: list[dict] | None = None
+    if exe:
+        try:
+            done = _run([exe, "usage", "--json"])
+            result = parse_agy_usage(done.stdout) if done.returncode == 0 else None
+        except (OSError, subprocess.SubprocessError, TimeoutError):
+            result = None
+    _quota_cache[cli_id] = (now, result)
+    return result
+
+
+def connected_quotas() -> list[dict]:
+    """[{profile, limits}] for each subscription CLI with a saved profile that
+    can say what is left."""
+    from . import models as store
+    try:
+        saved = {str(p.get("name") or "") for p in store.profiles()}
+    except Exception as exc:  # settings unreadable: no quotas rather than an error
+        log.warning("could not read the model profiles: %s", exc)
+        return []
+    out = []
+    for cli_id, name in _PROFILE_NAMES.items():
+        if name in saved:
+            limits = quota(cli_id)
+            if limits:
+                out.append({"profile": name, "limits": limits})
+    return out
 
 
 def _active_profile() -> str | None:
@@ -487,7 +579,10 @@ def warm_agy(model: str = "") -> None:
 
 def start_bridge_for_active(active_name: str | None) -> None:
     """At launch: if a CLI is the active model, its bridge has to be up before
-    the first message, or the first chat after every restart fails."""
+    the first message, or the first chat after every restart fails. Its quota is
+    read now too, so the usage panel has it when first opened."""
+    if active_name == _PROFILE_NAMES["agy"]:
+        threading.Thread(target=quota, args=("agy",), name="agy-quota", daemon=True).start()
     if is_cli_profile(active_name):
         if ensure_bridge() and active_name == _PROFILE_NAMES["agy"]:
             warm_agy(_chosen_model(active_name))

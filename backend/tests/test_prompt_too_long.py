@@ -52,7 +52,7 @@ def _notices(conversation_id: str, turn_id: str) -> list[dict]:
 
 
 def test_the_turn_says_how_much_of_the_message_was_sent(scripted, conversation, monkeypatch):
-    monkeypatch.setattr(context, "budget_for_model", lambda: 12_000)
+    monkeypatch.setattr(context, "budget_for_model", lambda *_a, **_k: 12_000)
     scripted("Here's the summary of what I could read.")
     turn_id = run_turn(conversation, "summarize\n" + _paste(4000))
     assert wait_for_turn(turn_id) == "completed"
@@ -79,7 +79,7 @@ def _history(bundle) -> list[dict]:
 
 
 def test_an_old_paste_too_big_to_resend_goes_as_its_start_and_end(scripted, conversation, monkeypatch):
-    monkeypatch.setattr(context, "budget_for_model", lambda: 12_000)
+    monkeypatch.setattr(context, "budget_for_model", lambda *_a, **_k: 12_000)
     scripted("I see a few timeouts.")
     log = "here's our log, whats wrong?\n" + _paste(4000) + "LAST LINE: PINEAPPLE"
     assert wait_for_turn(run_turn(conversation, log)) == "completed"
@@ -95,7 +95,7 @@ def test_an_old_paste_too_big_to_resend_goes_as_its_start_and_end(scripted, conv
 
 
 def test_an_old_reply_too_big_keeps_its_question(scripted, conversation, monkeypatch):
-    monkeypatch.setattr(context, "budget_for_model", lambda: 12_000)
+    monkeypatch.setattr(context, "budget_for_model", lambda *_a, **_k: 12_000)
     essay = "Containers standardised shipping. " * 3000 + "THE END"
     scripted(essay)
     assert wait_for_turn(run_turn(conversation, "write me a very long essay on containers")) == "completed"
@@ -109,7 +109,7 @@ def test_an_old_reply_too_big_keeps_its_question(scripted, conversation, monkeyp
 
 
 def test_with_no_real_room_left_the_old_message_is_left_out(scripted, conversation, monkeypatch):
-    monkeypatch.setattr(context, "budget_for_model", lambda: 12_000)
+    monkeypatch.setattr(context, "budget_for_model", lambda *_a, **_k: 12_000)
     scripted("ok")
     assert wait_for_turn(run_turn(conversation, "log:\n" + _paste(4000))) == "completed"
     filler = "x " * int((12_000 - context.HISTORY_CUT_MIN_TOKENS) * 1.6)

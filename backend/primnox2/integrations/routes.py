@@ -138,7 +138,7 @@ async def update_event(event_id: str, request: Request) -> dict:
 
 
 @router.delete("/calendar/events/{event_id}")
-async def delete_event(event_id: str) -> dict:
+def delete_event(event_id: str) -> dict:
     try:
         return agenda.delete(event_id)
     except agenda.EventError as exc:

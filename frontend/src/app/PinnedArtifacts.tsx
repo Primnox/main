@@ -4,6 +4,7 @@ import type { ArtifactRow } from '../lib/crs';
 import { ACCENT, kindIcon, kindLabel } from './artifactMeta';
 import { setPinned, usePins } from './data/pinnedArtifacts';
 import { OverflowText } from './OverflowTooltip';
+import { failed } from '../lib/notice';
 
 const useStyles = makeStyles({
   label: {
@@ -52,7 +53,7 @@ export function PinnedArtifacts({ activeId, onOpen, onOpenChat }: { activeId: st
               <MenuPopover>
                 <MenuList>
                   <MenuItem icon={<PnxChat />} onClick={() => onOpenChat(a)}>Open in its chat</MenuItem>
-                  <MenuItem icon={<PnxPinOff />} onClick={() => void setPinned(a, false).catch(() => undefined)}>Unpin</MenuItem>
+                  <MenuItem icon={<PnxPinOff />} onClick={() => void setPinned(a, false).catch(failed('Could not unpin that artifact.'))}>Unpin</MenuItem>
                 </MenuList>
               </MenuPopover>
             </Menu>

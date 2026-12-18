@@ -132,3 +132,21 @@ def test_other_providers_keep_the_registry_window(monkeypatch):
     monkeypatch.setattr(service, "output_reserve", lambda: 0.25)
     monkeypatch.setattr(gateway, "_ollama_context", lambda: 8192)
     assert service.budget_for_model() == 24576
+
+
+def test_a_reply_on_another_model_is_sized_for_that_model(monkeypatch):
+    """A chat or race reply can name its own model; its prompt used to be sized
+    for the active one whatever it ran on."""
+    from primnox2.context import service
+    from primnox2.models import routing
+
+    small = gateway.OpenAICompatProvider("https://api.example.com/v1", "k", "deepseek-chat", kind="cloud")
+    large = gateway.OpenAICompatProvider("https://api.example.com/v1", "k", "gemini-3-pro", kind="cloud")
+    monkeypatch.setattr(gateway, "active_provider", lambda: (large, "gemini-3-pro"))
+    monkeypatch.setattr(service, "output_reserve", lambda: 0.25)
+    head = routing.Candidate(label="DeepSeek", provider=small, model="deepseek-chat")
+    monkeypatch.setattr(routing, "head_candidate_for", lambda name: head if name == "DeepSeek" else None)
+
+    assert service.budget_for_model() == 750_000
+    assert service.budget_for_model("DeepSeek") == 48_000, "sized to DeepSeek's 64K, not Gemini's 1M"
+    assert service.budget_for_model("Gone") == 750_000, "a profile that no longer exists means the active one"

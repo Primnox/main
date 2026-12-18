@@ -22,6 +22,7 @@ import { Dialog } from '../Dialog';
 import { GooSpinner } from '@primnox/ui';
 import { api, type DownloadedSkill, type FoundSkill } from '../../lib/crs';
 import { useSettingsStyles } from './shared';
+import { failed } from '../../lib/notice';
 
 const edge = '1px solid var(--pnx-edge, rgba(255,255,255,.07))';
 
@@ -140,7 +141,7 @@ export function SkillsSection({ findOnly = false, onAdded }: { /** On the Skills
   };
 
   const remove = async (name: string) => {
-    await api.removeSkill(name).catch(() => undefined);
+    await api.removeSkill(name).catch(failed(`Could not remove the skill “${name}”.`));
     await load();
   };
 

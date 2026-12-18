@@ -60,6 +60,9 @@ const EFFORTS = [
   ['high', 'High'],
 ] as const;
 
+/** Fired on window when the model in use changes; `detail` is the profile's name. */
+export const MODEL_CHANGED = 'pnx:model-changed';
+
 export function ModelPicker({ onManage, withEffort = false }: { onManage?: () => void; withEffort?: boolean } = {}) {
   const styles = useStyles();
   const [profiles, setProfiles] = useState<ModelProfile[]>([]);
@@ -103,8 +106,15 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
     setBusy(name);
     try {
       await api.activateModel(name);
-      await refresh();
+      /* Said, so what depends on the model can look again: Code's context meter
+         kept the last reply's window, the old model's, until another reply came. */
+      window.dispatchEvent(new CustomEvent(MODEL_CHANGED, { detail: name }));
+    } catch {
+      /* A switch that failed was an unhandled rejection: the menu showed nothing
+         and the check stayed where you put it. The list is read again, so it
+         shows the model actually in use. */
     } finally {
+      await refresh();
       setBusy(null);
     }
   };

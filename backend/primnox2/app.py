@@ -601,8 +601,13 @@ async def ws_endpoint(ws: WebSocket) -> None:
 
 
 # ── Health ───────────────────────────────────────────────────────────────────
+# Plain `def`, as are the other routes here that only read and never await:
+# FastAPI runs them on a worker thread. As `async def` they ran on the event
+# loop, so the first /health (supervisor.available_backend runs icacls over the
+# whole interpreter tree), a search through every message or a memory recheck
+# held every stream and every other request until it finished.
 @app.get("/health")
-async def health() -> dict:
+def health() -> dict:
     from .models import gateway
 
     # While the warm thread is still inside provisioning, report that rather
@@ -640,7 +645,7 @@ async def waiting_conversations() -> dict:
 
 
 @app.get("/conversations")
-async def list_conversations(archived: bool = False, include_code: bool = False) -> dict:
+def list_conversations(archived: bool = False, include_code: bool = False) -> dict:
     # Code sessions have their own list in the Code tab (/code/sessions).
     # Shown here too, they filled Recents with "fix the failing test" beside
     # the chats, and opening one in the chat view hid its folder.
@@ -662,6 +667,19 @@ async def usage_summary(since: int | None = None, session: bool = False,
     return await run_in_threadpool(
         usage_stats.summary, since=usage_stats.STARTED_AT if session else since,
         conversation_id=conversation_id)
+
+
+@app.get("/limits")
+async def usage_limits() -> dict:
+    """Every limit on what can be sent: today's for paid models (models/spend.py)
+    and what is left of each connected subscription (settings/cli_connections.py)."""
+    def read() -> dict:
+        try:
+            today = spend.summary()
+        except Exception:                                     # noqa: BLE001 - no database yet
+            today = None
+        return {"spend": today, "quotas": cli_connections.connected_quotas()}
+    return await run_in_threadpool(read)
 
 
 @app.get("/spend")
@@ -688,7 +706,7 @@ async def allow_more_spend() -> dict:
 
 
 @app.get("/search")
-async def search(q: str = "") -> dict:
+def search(q: str = "") -> dict:
     """Chats and documents by what they SAY, not only by their titles."""
     return {"conversations": turns.search_conversations(q),
             "documents": workspaces.search(q)}
@@ -825,7 +843,7 @@ def _conversation_exists(conversation_id: str) -> bool:
 
 
 @app.get("/conversations/{conversation_id}/history")
-async def history(conversation_id: str) -> dict:
+def history(conversation_id: str) -> dict:
     # CRS §11.2.3 — an incognito conversation that the runtime no longer holds
     # is gone, and that has to be said. Returning an empty transcript would
     # render as a conversation the user simply had not spoken in yet, which is
@@ -1206,7 +1224,7 @@ async def upload_asset(
 
 
 @app.get("/assets")
-async def list_assets() -> dict:
+def list_assets() -> dict:
     return {"assets": assets.list_assets()}
 
 
@@ -1637,7 +1655,7 @@ async def benchmark_run(run_id: str) -> dict:
 
 
 @app.get("/benchmark/runs/{run_id}/report")
-async def benchmark_report(run_id: str):
+def benchmark_report(run_id: str):
     from .benchmark import service as benchmark
     try:
         path = benchmark.report_path(run_id)
@@ -1666,7 +1684,7 @@ async def benchmark_release(request: Request) -> dict:
 
 
 @app.get("/tools")
-async def list_tools() -> dict:
+def list_tools() -> dict:
     tools_out = []
     for s in tool_registry.all_specs():
         risk, note = tool_registry.shown_risk(s)
@@ -1839,7 +1857,7 @@ async def note_model_profile(name: str, request: Request) -> dict:
 
 
 @app.get("/models/health")
-async def model_health() -> dict:
+def model_health() -> dict:
     """What routing currently believes about every endpoint it has called.
 
     The first thing to look at when a turn went somewhere unexpected: which
@@ -1874,7 +1892,7 @@ async def model_telemetry() -> dict:
 
 
 @app.get("/models/capabilities")
-async def model_capabilities() -> dict:
+def model_capabilities() -> dict:
     """What each configured provider can actually do, side by side.
 
     Read from the capability registry the gateway already consults when it
@@ -2201,7 +2219,7 @@ async def vault_setup(request: Request) -> dict:
 
 
 @app.post("/vault/disable")
-async def vault_disable() -> dict:
+def vault_disable() -> dict:
     db_path = APPDATA / "primnox.db"
     if not vault.is_enabled(db_path):
         raise HTTPException(status_code=409, detail="Vault is not enabled")
@@ -2214,7 +2232,7 @@ async def vault_disable() -> dict:
 
 # ── Memory ───────────────────────────────────────────────────────────────────
 @app.get("/memories")
-async def list_memories(category: str | None = None, q: str | None = None) -> dict:
+def list_memories(category: str | None = None, q: str | None = None) -> dict:
     # The tab is a view of history, so its search keeps retired memories that
     # `recall_memory` (a question about now) leaves out.
     rows = memory.search(q, include_superseded=True) if q else memory.live(category)
@@ -2276,14 +2294,14 @@ def undo_organised(action_id: int) -> dict:
 
 
 @app.get("/memories/recheck")
-async def recheck_memories() -> dict:
+def recheck_memories() -> dict:
     """Which standing memories today's conflict rules would retire. Changes
     nothing: the list is for the user to see before anything leaves the prompt."""
     return {"proposals": memory.recheck_conflicts()}
 
 
 @app.post("/memories/recheck")
-async def apply_memory_recheck() -> dict:
+def apply_memory_recheck() -> dict:
     return {"applied": memory.recheck_conflicts(apply=True)}
 
 
@@ -2335,13 +2353,13 @@ async def delete_memory(memory_id: str) -> dict:
 
 
 @app.delete("/memories")
-async def delete_all_memories() -> dict:
+def delete_all_memories() -> dict:
     return {"forgotten": memory.forget_all()}
 
 
 # ── Knowledge graph ──────────────────────────────────────────────────────────
 @app.get("/knowledge/scopes")
-async def knowledge_scopes() -> dict:
+def knowledge_scopes() -> dict:
     """What can be viewed, with the user's own knowledge FIRST.
 
     Ordering is the product decision here. An indexed repository is a
@@ -2400,7 +2418,7 @@ async def knowledge_index(request: Request) -> dict:
 
 
 @app.get("/knowledge/graph")
-async def knowledge_graph(scope: str) -> dict:
+def knowledge_graph(scope: str) -> dict:
     return knowledge_service.graph_json(scope)
 
 
