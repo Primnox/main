@@ -96,6 +96,17 @@
   .fui-FluentProvider .pnx-composer.pnx-askbox textarea { font-size: 24px; min-height: 40px; }
   .pnx-ask-tile .pnx-pdrop-wrap { display: none; }
 }
+/* A phone (2026-12-18, 375 px): half-width tiles were 150 px high and their words ran into the drawing ("28 Aug"
+   over the orbits), a tile's line wrapped to three rows, and a fifth tile sat alone beside a gap. Taller rows, the
+   drawing kept to the foot, the line to two rows, and an odd last tile across the row. */
+@container pnx-desk (max-width: 520px) {
+  .pnx-board { grid-auto-rows: minmax(184px, auto); }
+  .pnx-tile-line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .pnx-slot.pnx-slot:nth-child(n + 3) .pnx-tile-art { height: 38%; }
+  .pnx-slot.pnx-slot:nth-child(n + 3) .pnx-tile-art.pnx-tile-scene { width: 52%; height: 40%; }
+  .pnx-slot.pnx-slot:nth-child(n + 3):last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .pnx-slot.pnx-slot:nth-child(n + 3):last-child:nth-child(odd) .pnx-tile-art { height: 50%; }
+}
 
 /* ── A chat: what you asked is its head ─────────────────────────────────── */
 .pnx-cover { position: relative; isolation: isolate; overflow: hidden; width: 100%; box-sizing: border-box; min-height: 190px; padding: 26px 30px; border-radius: 24px; color: var(--pnx-ink); display: flex; align-items: flex-start; }
