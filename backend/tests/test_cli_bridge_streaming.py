@@ -21,6 +21,7 @@ sys.path.insert(0, str(BACKEND))
 
 FAKE_AGY = r'''
 import json, os, sys, time
+time.sleep(float(os.environ.get("FAKE_AGY_START", "0")))  # the real one's init, before it reads stdin
 sys.stdin.read()
 mode = os.environ["FAKE_AGY_MODE"]
 if mode == "refuse":
@@ -44,7 +45,11 @@ def bridge(monkeypatch, tmp_path):
     script.write_text(FAKE_AGY, encoding="utf-8")
     monkeypatch.setattr(mod.clis, "find", lambda cli: "fake-agy")
     monkeypatch.setattr(mod.clis, "build_argv", lambda *a, **k: [sys.executable, str(script)])
-    return mod
+    # Each test runs its own event loop, which a waiting process cannot outlive;
+    # the tests that are about the waiting process turn it on themselves.
+    monkeypatch.setattr(mod, "WARM_ON", False)
+    yield mod
+    mod._WARM.close()
 
 
 def run_stream(bridge, monkeypatch, pieces, *, has_tools=False, mode="ok", pause="0.3"):
@@ -109,3 +114,136 @@ def test_without_tools_everything_streams_including_angle_brackets(bridge, monke
     chunks = run_stream(bridge, monkeypatch, ["if a ", "< b ", "then."], pause="0")
     shown = "".join(c["delta"].get("content") or "" for _, c in events(chunks))
     assert shown == "if a < b then."
+
+
+
+async def _first_text_after(bridge, started):
+    response = await bridge._chat_streaming_agy({}, "default", "", "hi", False)
+    async for raw in response.body_iterator:
+        raw = raw.decode() if isinstance(raw, bytes) else raw
+        if '"content": "OK"' in raw:
+            return time.monotonic() - started
+    raise AssertionError("no text came")
+
+
+def test_the_next_reply_meets_an_agy_that_has_already_started(bridge, monkeypatch):
+    """The real agy spends 6-7 s starting before it reads the prompt."""
+    monkeypatch.setattr(bridge, "WARM_ON", True)
+    monkeypatch.setenv("FAKE_AGY_MODE", "ok")
+    monkeypatch.setenv("FAKE_AGY_PIECES", json.dumps(["OK"]))
+    monkeypatch.setenv("FAKE_AGY_PAUSE", "0")
+    monkeypatch.setenv("FAKE_AGY_START", "1.0")
+
+    async def go():
+        cold = await _first_text_after(bridge, time.monotonic())
+        await asyncio.sleep(1.5)  # the one started for next time gets through its start
+        warm = await _first_text_after(bridge, time.monotonic())
+        await bridge._WARM.aclose()
+        return cold, warm
+
+    cold, warm = asyncio.run(go())
+    assert cold >= 1.0
+    assert warm < 0.6, f"a started agy should answer at once, took {warm:.2f}s"
+
+
+def test_a_waiting_agy_started_for_another_command_is_let_go(bridge, monkeypatch):
+    monkeypatch.setattr(bridge, "WARM_ON", True)
+    wait = [sys.executable, "-c", "import sys; sys.stdin.read()"]
+
+    async def go():
+        warm = bridge._WarmAgy()
+        warm.last = wait
+        warm.refill()
+        await warm._spawning
+        old = warm.proc
+        assert old is not None and warm.take([sys.executable, "-c", "print(1)"]) is None
+        await old.wait()
+        assert warm.proc is None and warm.last[-1] == "print(1)"
+        await warm.aclose()
+
+    asyncio.run(go())
+
+
+def test_a_waiting_agy_that_has_grown_old_is_not_used(bridge, monkeypatch):
+    monkeypatch.setattr(bridge, "WARM_ON", True)
+    wait = [sys.executable, "-c", "import sys; sys.stdin.read()"]
+
+    async def go():
+        warm = bridge._WarmAgy()
+        warm.last = wait
+        warm.refill()
+        await warm._spawning
+        warm.born -= bridge.WARM_MAX_AGE_S + 1
+        old = warm.proc
+        assert warm.take(wait) is None
+        await old.wait()
+        await warm.aclose()
+
+    asyncio.run(go())
+
+
+def test_nothing_is_kept_waiting_when_it_is_turned_off(bridge, monkeypatch):
+    async def go():
+        warm = bridge._WarmAgy()
+        warm.last = [sys.executable, "-c", "import sys; sys.stdin.read()"]
+        warm.refill()
+        return warm._spawning
+
+    assert asyncio.run(go()) is None
+
+
+
+def test_a_waiting_agy_is_let_go_after_a_long_idle(bridge, monkeypatch):
+    monkeypatch.setattr(bridge, "WARM_ON", True)
+    monkeypatch.setattr(bridge, "WARM_TEND_S", 0.05)
+    wait = [sys.executable, "-c", "import sys; sys.stdin.read()"]
+
+    async def go():
+        warm = bridge._WarmAgy()
+        warm.last = wait
+        warm.refill()
+        await warm._spawning
+        old = warm.proc
+        warm.used_at -= bridge.WARM_IDLE_S + 1
+        tending = asyncio.ensure_future(warm.tend())
+        await asyncio.sleep(0.3)
+        tending.cancel()
+        await old.wait()
+        assert warm.proc is None and warm.last is None
+        await warm.aclose()
+
+    asyncio.run(go())
+
+
+def test_primnox_can_have_one_started_before_the_first_reply(bridge, monkeypatch):
+    monkeypatch.setattr(bridge, "WARM_ON", True)
+    started = []
+    monkeypatch.setattr(bridge._WarmAgy, "refill", lambda self: started.append(list(self.last)))
+    assert bridge._WarmAgy().prime("default") is True
+    assert len(started) == 1
+    monkeypatch.setattr(bridge.clis, "find", lambda cli: None)
+    assert bridge._WarmAgy().prime("default") is False, "nothing to start when agy is not installed"
+    monkeypatch.setattr(bridge, "WARM_ON", False)
+    assert bridge._WarmAgy().prime("default") is False
+
+
+def test_asking_for_another_model_replaces_the_one_waiting(bridge, monkeypatch):
+    """Primnox warms for the chosen model; one waiting for another would make the next reply cold."""
+    monkeypatch.setattr(bridge, "WARM_ON", True)
+    old_cmd = [sys.executable, "-c", "import sys; sys.stdin.read()"]
+    new_cmd = [sys.executable, "-c", "import sys; sys.stdin.read() # other model"]
+
+    async def go():
+        warm = bridge._WarmAgy()
+        warm.last = old_cmd
+        warm.refill()
+        await warm._spawning
+        old = warm.proc
+        warm.last = new_cmd
+        warm.refill()
+        await old.wait()
+        await warm._spawning
+        assert warm.key == tuple(new_cmd)
+        await warm.aclose()
+
+    asyncio.run(go())

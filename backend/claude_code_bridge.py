@@ -14,6 +14,7 @@ Then: the "Claude Code (local)" profile at http://127.0.0.1:4119/v1
 """
 
 import asyncio
+import contextlib
 import json
 import logging
 import os
@@ -209,6 +210,161 @@ def _fail(status: int, detail: str):
     raise HTTPException(status, detail)
 
 
+# ── Antigravity, started before it is needed ────────────────────────────────
+# Measured 2026-12-18 (agy 1.6.0, "Reply with the single word OK."): a reply
+# took 9-13 s, and 6-7 s of it went before agy read a word of the prompt: its
+# "init" event came at 6.1-6.8 s whatever the prompt's size. A process started
+# ahead and handed the prompt later answered in 2.4-2.9 s (first text, then
+# done); one left waiting 90 s, in 4.3 s. A 30K-character prompt cost nothing
+# extra, and --effort low, --no-server and the shared server did not help
+# (--server is refused in print mode). So one agy process is kept started and
+# waiting: a reply takes it and starts the next, which also makes every tool
+# step after the first warm, since each step is a reply of its own.
+WARM_ON = os.getenv("PRIMNOX_AGY_WARM", "1") != "0"
+# Replaced after this long unused, so a sign-in that lapsed while it waited is
+# not what a reply meets.
+WARM_MAX_AGE_S = float(os.getenv("PRIMNOX_AGY_WARM_MAX_AGE", "900"))
+WARM_TEND_S = 60.0
+# Unused this long (another model chosen, say), nothing is kept waiting any more.
+WARM_IDLE_S = float(os.getenv("PRIMNOX_AGY_WARM_IDLE", "7200"))
+
+
+class _WarmAgy:
+    """At most one agy process, started with a reply's exact command and waiting
+    on stdin for the next one."""
+
+    def __init__(self) -> None:
+        self.proc = None
+        self.work: str | None = None
+        self.key: tuple | None = None
+        self.born = 0.0
+        self.last: list[str] | None = None  # the command to keep warm
+        self.used_at = 0.0
+        self._spawning: asyncio.Task | None = None
+
+    def _drop(self) -> None:
+        proc, work = self.proc, self.work
+        self.proc = self.work = self.key = None
+        if proc is not None and proc.returncode is None:
+            try:
+                proc.kill()
+            except ProcessLookupError:
+                pass
+        if work:
+            shutil.rmtree(work, ignore_errors=True)
+
+    def take(self, args: list[str]):
+        """(process, its folder) when one is waiting for exactly this command,
+        alive and not too old; else None, and whatever was waiting is let go."""
+        self.last = list(args)
+        self.used_at = time.monotonic()
+        if self.proc is None:
+            return None
+        ready = (self.key == tuple(args) and self.proc.returncode is None
+                 and time.monotonic() - self.born < WARM_MAX_AGE_S)
+        if not ready:
+            self._drop()
+            return None
+        got = (self.proc, self.work)
+        self.proc = self.work = self.key = None
+        return got
+
+    def refill(self) -> None:
+        """Start the next one in the background, unless one is waiting or starting."""
+        if not WARM_ON or not self.last:
+            return
+        if self.proc is not None:
+            if self.key == tuple(self.last):
+                return
+            # Waiting with another command (the model was changed): it would only
+            # be let go at the next reply, which would then start cold.
+            self._drop()
+        if self._spawning is not None and not self._spawning.done():
+            return
+        self._spawning = asyncio.ensure_future(self._spawn(list(self.last)))
+
+    async def _spawn(self, args: list[str]) -> None:
+        work = tempfile.mkdtemp(prefix="agy-bridge-")
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                *args, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE, env=_env(), cwd=work, limit=1 << 24,
+            )
+        except OSError as exc:  # the reply after this one simply starts cold
+            log.warning("could not start a waiting agy: %s", exc)
+            shutil.rmtree(work, ignore_errors=True)
+            return
+        self._drop()
+        self.proc, self.work, self.key, self.born = proc, work, tuple(args), time.monotonic()
+
+    async def tend(self) -> None:
+        """Replace a waiting process that died or grew old."""
+        while True:
+            await asyncio.sleep(WARM_TEND_S)
+            if self.last and time.monotonic() - self.used_at >= WARM_IDLE_S:
+                self.last = None
+                self._drop()
+                continue
+            if self.proc is not None and (self.proc.returncode is not None
+                                          or time.monotonic() - self.born >= WARM_MAX_AGE_S):
+                self._drop()
+            self.refill()
+
+    def prime(self, model: str) -> bool:
+        """Start one for the first reply too, which otherwise always met a cold
+        start. Primnox asks for this (POST /agy/warm) when Antigravity is the
+        model in use: the bridge cannot read the settings, which are encrypted."""
+        if not WARM_ON:
+            return False
+        exe = clis.find(next(c for c in clis.CLIS if c["id"] == "agy"))
+        if not exe:
+            return False
+        self.last = clis.build_argv("agy", exe, model or DEFAULT_MODEL["agy"] or clis.DEFAULT_MODEL)
+        self.used_at = time.monotonic()
+        self.refill()
+        return True
+
+    def close(self) -> None:
+        if self._spawning is not None:
+            self._spawning.cancel()
+        self._drop()
+
+    async def aclose(self) -> None:
+        """close(), then wait for the process to be gone, so its pipes are not
+        left to be cleaned up after the event loop has stopped."""
+        proc = self.proc
+        self.close()
+        if self._spawning is not None:
+            try:
+                await self._spawning
+            except (asyncio.CancelledError, Exception):
+                pass
+        if proc is not None:
+            await proc.wait()
+
+
+_WARM = _WarmAgy()
+
+
+async def _start_agy(args: list[str]):
+    """(process, its folder): the waiting one when it fits, else a new one."""
+    taken = _WARM.take(args)
+    if taken is None:
+        work = tempfile.mkdtemp(prefix="agy-bridge-")
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                *args, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE, env=_env(), cwd=work, limit=1 << 24,
+            )
+        except OSError as exc:
+            shutil.rmtree(work, ignore_errors=True)
+            log.warning("could not start agy: %s", exc)
+            _fail(502, "Antigravity could not be started. Reinstall it from Settings → Models, then try again.")
+        taken = (proc, work)
+    _WARM.refill()
+    return taken
+
+
 async def _run(model: str, system: str, prompt: str, cli_id: str = "claude") -> str:
     cli = next((c for c in clis.CLIS if c["id"] == cli_id), None)
     if cli is None:
@@ -224,20 +380,24 @@ async def _run(model: str, system: str, prompt: str, cli_id: str = "claude") -> 
         fd, sys_file = tempfile.mkstemp(prefix="claude-bridge-", suffix=".md")
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(system)
-    if cli_id != "claude":
+    if cli_id == "codex":
         # Codex and Antigravity are coding agents that look at their working
-        # folder. An empty one gives them nothing of the user's to read or change.
+        # folder. An empty one gives them nothing of the user's to read or change
+        # (Antigravity's comes with its process, _start_agy).
         work = tempfile.mkdtemp(prefix=f"{cli_id}-bridge-")
     args = clis.build_argv(cli_id, exe, model, system_file=sys_file)
     stdin = clis.stdin_for(cli_id, system, prompt)
     try:
-        try:
-            proc = await asyncio.create_subprocess_exec(
-                *args, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE, env=_env(), cwd=work or str(Path.home()),
-            )
-        except OSError as exc:
-            _fail(502, f"could not start {cli['name']}: {exc}")
+        if cli_id == "agy":
+            proc, work = await _start_agy(args)
+        else:
+            try:
+                proc = await asyncio.create_subprocess_exec(
+                    *args, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE, env=_env(), cwd=work or str(Path.home()),
+                )
+            except OSError as exc:
+                _fail(502, f"could not start {cli['name']}: {exc}")
         try:
             out, err = await asyncio.wait_for(proc.communicate(stdin.encode("utf-8")), TIMEOUT_S)
         except asyncio.TimeoutError:
@@ -255,7 +415,17 @@ async def _run(model: str, system: str, prompt: str, cli_id: str = "claude") -> 
         _fail(502, exc.message)
 
 
-app = FastAPI()
+@contextlib.asynccontextmanager
+async def _lifespan(_app):
+    tending = asyncio.ensure_future(_WARM.tend())
+    try:
+        yield
+    finally:
+        tending.cancel()
+        await _WARM.aclose()
+
+
+app = FastAPI(lifespan=_lifespan)
 
 
 DEFAULT_MODELS = {"claude": ["opus", "sonnet", "haiku"], "codex": ["default"], "agy": ["default"]}
@@ -275,16 +445,9 @@ async def _stream_agy(model: str, system: str, prompt: str):
     exe = clis.find(cli)
     if not exe:
         _fail(502, f"{cli['name']} is not installed. Install it from Settings → Models.")
-    work = tempfile.mkdtemp(prefix="agy-bridge-")
     args = clis.build_argv("agy", exe, model)
+    proc, work = await _start_agy(args)
     try:
-        try:
-            proc = await asyncio.create_subprocess_exec(
-                *args, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE, env=_env(), cwd=work, limit=1 << 24,
-            )
-        except OSError as exc:
-            _fail(502, f"could not start {cli['name']}: {exc}")
         proc.stdin.write(clis.stdin_for("agy", system, prompt).encode("utf-8"))
         await proc.stdin.drain()
         proc.stdin.close()
@@ -412,9 +575,34 @@ async def _chat(cli_id: str, request: Request):
     return StreamingResponse(gen(), media_type="text/event-stream")
 
 
+# Which copy of this file is running. The bridge is started detached and outlives
+# Primnox, so a changed bridge (the agy warm start of 2026-12-18) never ran until
+# the PC restarted: Primnox found the old one answering and kept it.
+CODE = str(Path(__file__).resolve().stat().st_mtime_ns)
+
+
+@app.post("/quit")
+async def quit_bridge():
+    """Primnox asks a bridge running older code to make way (cli_connections.ensure_bridge)."""
+    await _WARM.aclose()
+    asyncio.get_running_loop().call_later(0.2, os._exit, 0)
+    return {"ok": True}
+
+
+@app.post("/agy/warm")
+async def agy_warm(request: Request):
+    """Have an Antigravity process started and waiting for the next reply."""
+    try:
+        body = await request.json()
+    except ValueError:
+        body = {}
+    model = str(body.get("model") or "") if isinstance(body, dict) else ""
+    return {"warming": _WARM.prime(model)}
+
+
 @app.get("/health")
 async def health():
-    return {"ok": True, "clis": [c["id"] for c in clis.CLIS]}
+    return {"ok": True, "clis": [c["id"] for c in clis.CLIS], "code": CODE}
 
 
 # The old paths keep meaning Claude Code, so a profile saved before there were

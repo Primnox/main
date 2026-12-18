@@ -366,8 +366,40 @@ def bridge_healthy() -> bool:
         return False
 
 
+def _bridge_code() -> str | None:
+    """Which copy of the bridge's code is answering (its file's mtime), or None."""
+    try:
+        with urllib.request.urlopen(_bridge_base() + "/health", timeout=1.5) as r:
+            return str(json.loads(r.read()).get("code") or "")
+    except (OSError, urllib.error.URLError, ValueError):
+        return None
+
+
+def _retire_stale_bridge() -> None:
+    """A bridge answering with older code is asked to quit, and waited for. It is
+    started detached and outlives Primnox, so without this a changed bridge only
+    ran after the PC restarted. A bridge too old to know /quit is left running."""
+    running = _bridge_code()
+    try:
+        current = str(_BRIDGE_SCRIPT.stat().st_mtime_ns)
+    except OSError:
+        return
+    if running is None or running == current:
+        return
+    req = urllib.request.Request(_bridge_base() + "/quit", data=b"{}", headers={"Content-Type": "application/json"})
+    try:
+        urllib.request.urlopen(req, timeout=3).close()
+    except (OSError, urllib.error.URLError) as exc:
+        log.info("the running bridge could not be asked to make way: %s", exc)
+        return
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline and bridge_healthy():
+        time.sleep(0.2)
+
+
 def ensure_bridge() -> bool:
     """Start the bridge if it is not answering. True once it is."""
+    _retire_stale_bridge()
     if bridge_healthy():
         return True
     if not _BRIDGE_SCRIPT.is_file():
@@ -431,6 +463,8 @@ def use(cli_id: str) -> dict:
     profile["models"] = list_models(cli_id)
     store.save(profile)
     store.activate(profile["name"])
+    if cli_id == "agy":
+        warm_agy()
     return profile
 
 
@@ -438,11 +472,25 @@ def is_cli_profile(name: str | None) -> bool:
     return name in _PROFILE_NAMES.values()
 
 
+def warm_agy(model: str = "") -> None:
+    """Ask the bridge to start Antigravity before the first reply. agy spends
+    6-7 s starting before it reads a prompt (claude_code_bridge._WarmAgy);
+    without this the first reply after a launch always paid it."""
+    body = json.dumps({"model": model or profile_for("agy")["model"]}).encode()
+    req = urllib.request.Request(_bridge_base() + "/agy/warm", data=body,
+                                 headers={"Content-Type": "application/json"})
+    try:
+        urllib.request.urlopen(req, timeout=3).close()
+    except (OSError, urllib.error.URLError) as exc:  # only a speed-up: the reply starts cold instead
+        log.info("could not ask the bridge to start Antigravity early: %s", exc)
+
+
 def start_bridge_for_active(active_name: str | None) -> None:
     """At launch: if a CLI is the active model, its bridge has to be up before
     the first message, or the first chat after every restart fails."""
     if is_cli_profile(active_name):
-        ensure_bridge()
+        if ensure_bridge() and active_name == _PROFILE_NAMES["agy"]:
+            warm_agy(_chosen_model(active_name))
 
 
 def disconnect(cli_id: str) -> bool:

@@ -6,6 +6,7 @@ rather than what happens to be installed on the machine running them.
 """
 from __future__ import annotations
 
+import io
 import json
 import sys
 from pathlib import Path
@@ -446,3 +447,45 @@ def test_antigravity_is_told_to_do_the_work_instead_of_asking_to_proceed():
     sent = json.loads(cc.stdin_for("agy", "SYSTEM", "make a calculator"))["message"]["content"]
     assert "Do not write a plan" in sent
     assert "ask for permission to proceed" in sent
+
+
+def test_starting_primnox_with_antigravity_active_has_it_started_before_the_first_reply(monkeypatch):
+    """agy spends 6-7 s starting before it reads a prompt; the bridge can do that early."""
+    monkeypatch.setattr(cc, "ensure_bridge", lambda: True)
+    monkeypatch.setattr(cc, "_chosen_model", lambda name: "default")
+    warmed = []
+    monkeypatch.setattr(cc, "warm_agy", lambda model="": warmed.append(model))
+    cc.start_bridge_for_active("Codex")
+    assert warmed == []
+    cc.start_bridge_for_active("Antigravity")
+    assert warmed == ["default"]
+
+
+def test_asking_the_bridge_to_warm_never_stops_anything(monkeypatch):
+    def refuse(*a, **k):
+        raise OSError("connection refused")
+    monkeypatch.setattr(cc.urllib.request, "urlopen", refuse)
+    cc.warm_agy("default")  # a bridge that is not there only means a cold first reply
+
+
+def test_a_bridge_running_older_code_is_asked_to_make_way(monkeypatch, tmp_path):
+    """The bridge outlives Primnox; a changed one never ran until the PC restarted."""
+    script = tmp_path / "bridge.py"
+    script.write_text("# new", encoding="utf-8")
+    monkeypatch.setattr(cc, "_BRIDGE_SCRIPT", script)
+    asked = []
+    monkeypatch.setattr(cc.urllib.request, "urlopen", lambda req, timeout=0: asked.append(req.full_url) or io.BytesIO(b"{}"))
+    monkeypatch.setattr(cc, "bridge_healthy", lambda: False)
+
+    monkeypatch.setattr(cc, "_bridge_code", lambda: str(script.stat().st_mtime_ns))
+    cc._retire_stale_bridge()
+    assert asked == [], "the bridge running this very code stays"
+
+    monkeypatch.setattr(cc, "_bridge_code", lambda: "older")
+    cc._retire_stale_bridge()
+    assert asked and asked[0].endswith("/quit")
+
+    asked.clear()
+    monkeypatch.setattr(cc, "_bridge_code", lambda: None)
+    cc._retire_stale_bridge()
+    assert asked == [], "nothing is asked when no bridge is running"
