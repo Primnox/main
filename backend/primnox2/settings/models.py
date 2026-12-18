@@ -843,10 +843,15 @@ def discover(name: str) -> list[str]:
         key = get_key(name)
         headers = {}
         if key:
-            # Anthropic wants x-api-key; everyone else wants a bearer token.
-            # Sending both is harmless and avoids branching on a guess.
             headers["Authorization"] = f"Bearer {key}"
-            headers["x-api-key"] = key
+        if profile.get("api_type") == "anthropic":
+            # Anthropic wants x-api-key and its version header. Only it is sent
+            # them: OpenRouter answers `anthropic-version` with a list for Claude
+            # Code, every id as "anthropic/<id>[1m]", none of which a chat call
+            # accepts (2026-12-18: a saved "anthropic/deepseek/…[1m]" was refused
+            # with 400 on every message).
+            if key:
+                headers["x-api-key"] = key
             headers["anthropic-version"] = "2023-06-01"
         # Base URLs come in two shapes and the catalogue holds both: OpenAI-style
         # entries carry the version (`…/v1`), Anthropic-style ones do not. So

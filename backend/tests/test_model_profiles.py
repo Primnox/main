@@ -249,6 +249,35 @@ def test_discovery_asks_the_versioned_path_when_the_base_has_no_version():
     assert found == ["claude-opus-5", "claude-sonnet-5"]
 
 
+def test_discovery_sends_anthropic_headers_only_to_an_anthropic_api(monkeypatch):
+    """OpenRouter answers `anthropic-version` with ids for Claude Code
+    ("anthropic/deepseek/deepseek-v4.1-flash-1214[1m]") that a chat call
+    refuses with 400. An OpenAI-style profile is asked without it."""
+    sent: dict[str, dict] = {}
+
+    def fake_fetch(url, headers=None):
+        sent[url] = dict(headers or {})
+        return {"data": [{"id": "deepseek/deepseek-v4.1-flash-1214"}]}
+
+    monkeypatch.setattr(models, "get_key", lambda name: "sk-test")
+    original, models._fetch = models._fetch, fake_fetch
+    try:
+        models.save({"name": "Router", "base_url": "https://openrouter.ai/api/v1",
+                     "api_type": "openai", "model": "old", "models": ["old"]})
+        assert models.discover("Router") == ["deepseek/deepseek-v4.1-flash-1214"]
+        asked = sent["https://openrouter.ai/api/v1/models"]
+        assert asked.get("Authorization") == "Bearer sk-test"
+        assert "anthropic-version" not in asked and "x-api-key" not in asked
+
+        models.save({"name": "Claude", "base_url": "https://api.anthropic.com",
+                     "api_type": "anthropic", "model": "old", "models": ["old"]})
+        models.discover("Claude")
+        asked = sent["https://api.anthropic.com/v1/models"]
+        assert asked.get("anthropic-version") and asked.get("x-api-key") == "sk-test"
+    finally:
+        models._fetch = original
+
+
 def test_discovery_does_not_double_the_version_segment():
     """A base URL that already carries `/v1` must not be asked for
     `/v1/v1/models`."""
