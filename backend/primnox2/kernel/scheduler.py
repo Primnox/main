@@ -20,7 +20,7 @@ import traceback
 
 from ..chat import ephemeral, titles, turns
 from ..ids import JOB, new_id
-from ..models import gateway, jev, local_slots, spend
+from ..models import gateway, local_slots, spend
 from ..skills import loader as skills
 from ..tools import native_calls, observations
 from ..tools.registry import READING_TOOLS, SIGHT_TOOLS, get as get_tool
@@ -325,7 +325,7 @@ class Scheduler:
                 level = None
             # Not a Code session: the effort picked beside the model.
             level = level or os.getenv("PRIMNOX2_CHAT_EFFORT") or None
-        with gateway.effort(level), jev.turn(None):
+        with gateway.effort(level):
             handler(self, job)
 
     def _run_chat(self, job: dict) -> None:
@@ -389,10 +389,6 @@ class Scheduler:
         incognito = turns.is_incognito(conversation_id)
 
         from ..study import chat_offers
-
-        # Jev first: what it says picks the model, which decides how much fits,
-        # and whether the desktop tools are listed.
-        jev.use(_ask_jev(payload, conversation_id))
 
         # Skills that this request looks like it needs, inlined now rather than
         # fetched by the model. The model *can* fetch one — `read_skill` is a
@@ -1701,10 +1697,10 @@ def _strip_breadcrumbs(text: str) -> str:
 # claiming a screen action is only believed when one of the first ran.
 _SCREEN_ACTIONS = frozenset({
     "click_element", "type_into", "press_keys", "run_steps", "replay_workflow",
-    "drag_element", "scroll_window", "click_at", "click_seen", "undo_last",
+    "drag_element", "scroll_window", "click_at", "undo_last",
 })
 _DESKTOP_TOOLS = _SCREEN_ACTIONS | {"list_windows", "control_window", "read_window",
-                                    "end_control", "wait_for", "read_page", "look_at_window"}
+                                    "end_control", "wait_for", "read_page"}
 _SCREEN_CLAIM = re.compile(
     r"\b(?:has|have) been (?:pressed|paused|played|clicked|typed|entered|toggled|turned (?:on|off))\b|"
     r"\bi(?:'ve| have) (?:pressed|paused|clicked|typed|entered|toggled|turned (?:on|off))\b",
@@ -1948,32 +1944,6 @@ def _desktop_live(conversation_id: str) -> bool:
         return bool(sessions.live(conversation_id))
     except Exception:
         return False
-
-
-def _ask_jev(payload: dict, conversation_id: str) -> "jev.Turn":
-    """What Jev settled for this turn, or the defaults when it isn't the chosen
-    model. Nothing here may stop a reply."""
-    try:
-        at = jev.picked(payload.get("model_profile"))
-        if at is None:
-            return jev.Turn()
-        from ..context import service as context
-        base, key, model = at
-        earlier = [{"role": r["role"], "content": r["text"]}
-                   for r in reversed(context._history_rows(conversation_id, 2))]
-        controlling = False
-        try:
-            from ..computer import session as sessions
-            controlling = bool(sessions.live(conversation_id))
-        except Exception:                                     # noqa: BLE001 - no desktop here
-            pass
-        said = jev.decide(base, key, payload["text"], earlier, model=model)
-        settled = jev.settle(said, conversation_id, controlling=controlling)
-        _routing_log.info("Jev: %s -> %s%s", said, settled.level, " with the screen" if settled.screen else "")
-        return settled
-    except Exception:                                         # noqa: BLE001
-        _routing_log.warning("Jev could not be asked about this turn", exc_info=True)
-        return jev.Turn()
 
 
 def _has_workspace(conversation_id: str) -> bool:

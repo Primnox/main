@@ -204,7 +204,6 @@ DESKTOP_TOOLS = frozenset({
     "wait_for", "run_steps", "undo_last", "record_workflow",
     "replay_workflow", "end_control", "drag_element", "list_apps", "launch_app",
     "list_folder", "change_files", "drag_at", "draw", "open_item",
-    "click_seen", "look_at_window",
 })
 
 # The desktop tools that change something in the user's real applications.
@@ -212,7 +211,7 @@ DESKTOP_TOOLS = frozenset({
 # task, but the Tools page must not call typing into a window "low risk".
 ACTING_DESKTOP_TOOLS = frozenset({
     "click_element", "type_into", "click_at", "scroll_window", "press_keys",
-    "run_steps", "undo_last", "replay_workflow", "drag_at", "draw", "click_seen",
+    "run_steps", "undo_last", "replay_workflow", "drag_at", "draw",
 })
 
 

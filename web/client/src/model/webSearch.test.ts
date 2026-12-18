@@ -10,7 +10,7 @@ describe('web search on OpenRouter', () => {
     expect(isOpenRouter('not a url')).toBe(false);
   });
 
-  it('adds the tool beside what Jev already sends, keeping both', () => {
+  it('adds the tool beside what is already sent, keeping both', () => {
     expect(withWebSearch({ reasoning: { effort: 'low' } })).toEqual({ reasoning: { effort: 'low' }, tools: [WEB_SEARCH_TOOL] });
     expect(withWebSearch(undefined)).toEqual({ tools: [WEB_SEARCH_TOOL] });
   });

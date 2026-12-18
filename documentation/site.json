@@ -17,7 +17,7 @@
       { "title": "From a prompt", "pages": ["cli"] }
     ] },
     { "title": "Models", "groups": [
-      { "title": "Models", "pages": ["models", "local-models", "jev"] }
+      { "title": "Models", "pages": ["models", "local-models"] }
     ] },
     { "title": "Reference", "groups": [
       { "title": "In the app", "pages": ["commands", "shortcuts", "settings", "tuning"] },

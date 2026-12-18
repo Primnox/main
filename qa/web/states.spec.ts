@@ -115,7 +115,7 @@ for (const [name, w, h, light] of [['desk', 1280, 800, false], ['desk', 1280, 80
     await p.waitForTimeout(500);
 
     await step('01plus', () => p.getByRole('button', { name: 'Attach files' }).click({ noWaitAfter: true }));
-    await step('02model', () => p.locator('.pnx-composer').getByRole('button', { name: /Jev|model/i }).first().click());
+    await step('02model', () => p.locator('.pnx-composer').getByRole('button', { name: /DeepSeek|model/i }).first().click());
     await step('03slash', () => app.composer.fill('/'), async () => app.composer.fill(''));
     await step('04typed', () => app.composer.fill('A message long enough to wrap onto a second and even a third line of the box, so the box has to grow to hold all of it without hiding any words.'), async () => app.composer.fill(''));
     await step('05title', () => p.locator('main').getByRole('button', { name: /Make me a habit tracker/ }).first().click());

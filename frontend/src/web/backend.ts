@@ -43,20 +43,6 @@ import { CARDS_PROMPT } from './cardsPrompt';
 import { skillPrompt } from './skills';
 import * as spend from './spend';
 import { isOpenRouter, webSearchPrompt, withWebSearch } from '../../../web/client/src/model/webSearch';
-import {
-  FREE_BUSY_NO_BUDGET,
-  pressure,
-  JEV_MODEL,
-  retryAfterFree,
-  retryAfterJev,
-  askJev,
-  nudge,
-  type Decision,
-  route as jevRoute,
-  tierOf,
-  type FreeQuota,
-  type JevRoute,
-} from '../../../web/client/src/model/jev';
 export { toModelProfile };
 import { WebStore, type ChatStore, type ConversationRow, type FolderRow, type KV, type ProfileRow, type RemoteChange, type TurnRow } from './store';
 
@@ -154,20 +140,11 @@ export type BackendOptions = {
   /** Try the beta credit again when there is no model to answer with; returns
    *  why it failed in words for the person, or null. */
   claimCredit?: () => Promise<string | null>;
-  /** The free requests every tester shares, used today and this minute (server: /jev/status). */
-  jevStatus?: () => Promise<FreeQuota | null>;
-  /** Asks Jev about a message (jev.ts askJev); tests stand in for it. */
-  decide?: typeof askJev;
   /** How a reply on beta credit went, with no text in it (server: turn_stats). */
   reportTurn?: (stat: {
     model: string;
-    /** Jev's choice: free, low or medium; null when the person picked a model themselves. */
-    tier: 'free' | 'low' | 'medium' | null;
-    /** The free router couldn't take it and Jev switched to a paid tier. */
-    rerouted: boolean;
-    /** The model that actually answered (a router picks it). */
+    /** The model that actually answered, as the provider named it. */
     served_model: string | null;
-    reason: string | null;
     input_tokens: number | null;
     output_tokens: number | null;
     first_token_ms: number | null;
@@ -194,19 +171,13 @@ export class WebBackend {
   private sendSignInLink: BackendOptions['sendSignInLink'];
   private betaNotice: BackendOptions['betaNotice'];
   private reportTurn: BackendOptions['reportTurn'];
-  private jevStatus: BackendOptions['jevStatus'];
-  private decide: typeof askJev;
   private claimCredit: BackendOptions['claimCredit'];
-  /** The person's budget figures, for Jev: kept briefly, not fetched before every message. */
-  private budgetCache: { at: number; value: TesterUsage | null } | null = null;
 
   constructor(opts: BackendOptions) {
     this.admin = opts.admin;
     this.sendSignInLink = opts.sendSignInLink;
     this.betaNotice = opts.betaNotice;
     this.reportTurn = opts.reportTurn;
-    this.jevStatus = opts.jevStatus;
-    this.decide = opts.decide ?? askJev;
     this.claimCredit = opts.claimCredit;
     this.testerUsage = opts.testerUsage;
     this.files = opts.files;
@@ -1252,15 +1223,6 @@ export class WebBackend {
     return cut ? 'The artifact was cut off before the end; ask to finish it.' : null;
   }
 
-  /** The beta budget's figures for Jev, at most 30 s old. */
-  private async budget(): Promise<TesterUsage | null> {
-    const now = Date.now();
-    if (this.budgetCache && now - this.budgetCache.at < 30_000) return this.budgetCache.value;
-    const value = this.testerUsage ? await this.testerUsage().catch(() => null) : null;
-    this.budgetCache = { at: now, value };
-    return value;
-  }
-
   private async createTurn(cid: string, rawText: string, retryOf: string | null, profileName?: unknown, assetIds: unknown[] = [], note = '') {
     const text = rawText.trim();
     if (!text) throw new HttpError(400, 'Type a message first.');
@@ -1387,48 +1349,14 @@ export class WebBackend {
     clean.push({ role: 'user', content: turn.user_message.text });
     await this.attachFiles(asked, clean);
 
-    // Jev picks per message for the beta credit (web/client/src/model/jev.ts); a model the person chose is left alone.
-    const usesJev = profile.name === TESTER_PROFILE_NAME && profile.model === JEV_MODEL;
-    let route: JevRoute | null = null;
-    let budget: TesterUsage | null = null;
-    let rerouted = false;
     let servedModel: string | null = null;
-    let quota: FreeQuota | null = null;
-    let decision: Decision | null = null;
-    if (usesJev) {
-      const said = {
-        text: turn.user_message.text,
-        attachments: clean[clean.length - 1]?.attachments?.length ?? 0,
-        history: clean.slice(0, -1).filter((m): m is ChatMessage & { role: 'user' | 'assistant' } => m.role === 'user' || m.role === 'assistant'),
-      };
-      const titles = [...this.store.artifacts.values()].filter((a) => a.conversation_id === cid).map((a) => a.title);
-      const [b, free, d] = await Promise.all([
-        this.budget(),
-        this.jevStatus ? this.jevStatus().catch(() => null) : Promise.resolve(null),
-        this.decide({ baseUrl: profile.base_url, apiKey: profile.api_key, signal: ac.signal }, said, titles),
-      ]);
-      decision = d;
-      budget = b;
-      quota = free;
-      const before = list.filter((t) => t !== turn && t.seq < turn.seq);
-      route = jevRoute({
-        ...said,
-        decision,
-        // A failed reply has no model: the level comes from the last one that has.
-        lastTier: before.map((t) => tierOf(t.model)).filter(Boolean).pop() ?? null,
-        budget,
-        free,
-      });
-    }
     const base = toModelProfile(profile);
     const open = () =>
       this.router.stream(
         {
-          system: system + skillPrompt(turn.user_message.text, keeps && (decision?.artifact ?? 0) >= 0.6) + nudge(decision, { artifacts: keeps, web: searches }),
+          system: system + skillPrompt(turn.user_message.text),
           messages: clean,
-          profile: ((p) => (searches ? { ...p, extraBody: withWebSearch(p.extraBody) } : p))(
-            route ? { ...base, model: route.model, extraBody: route.extraBody } : base,
-          ),
+          profile: searches ? { ...base, extraBody: withWebSearch(base.extraBody) } : base,
           signal: ac.signal,
         },
         {},
@@ -1451,11 +1379,8 @@ export class WebBackend {
       if (profile.name !== TESTER_PROFILE_NAME || !this.reportTurn) return;
       try {
         this.reportTurn({
-          model: route?.label ?? profile.model,
-          tier: route?.tier ?? null,
-          rerouted,
+          model: profile.model,
           served_model: servedModel,
-          reason: route?.reason ?? null,
           input_tokens: tokensIn,
           output_tokens: tokensOut,
           first_token_ms: firstAt === null ? null : Math.round(firstAt - started),
@@ -1495,7 +1420,6 @@ export class WebBackend {
     // The reply is read as it streams: what's between <artifact> tags becomes
     // an artifact (artifacts.ts) and the rest is the reply. While one is being
     // written the person sees it as a step, as the desktop shows its tool call.
-    let gotAny = false;
     /** Anything but blanks arrived; a reply lost on the way is asked for once more. */
     let replied = false;
     let askedAgain = false;
@@ -1568,7 +1492,6 @@ export class WebBackend {
             firstAt = performance.now();
             setStatus('streaming');
           }
-          gotAny = true;
           if (ev.text.trim()) replied = true;
           const shown = arts ? arts.push(ev.text) : ev.text;
           if (shown) {
@@ -1580,28 +1503,6 @@ export class WebBackend {
           finish = ev.finishReason;
         } else if (ev.type === 'error') {
           if (ev.code === 'cancelled_by_user' || ac.signal.aborted) break;
-          // The free router couldn't take it and nothing was shown: one cheap paid try, budget allowing.
-          // The paid models couldn't take it and nothing was shown: one try on the free ones.
-          if (route && route.tier !== 'free' && !rerouted) {
-            const next = retryAfterJev(ev.code, gotAny, quota);
-            if (next) {
-              route = next;
-              rerouted = true;
-              servedModel = null;
-              source = open();
-              continue attempts;
-            }
-          }
-          if (route?.tier === 'free' && !rerouted) {
-            const next = retryAfterFree(ev.code, gotAny, budget);
-            if (next) {
-              route = next;
-              rerouted = true;
-              servedModel = null;
-              source = open();
-              continue attempts;
-            }
-          }
           await finishArtifacts();
           turn.assistant_message = text ? { text, partial: true, blocks: [], created_at: Date.now() } : null;
           // A paused or spent beta key looks like a refused key to OpenRouter's caller:
@@ -1614,8 +1515,6 @@ export class WebBackend {
               : null;
           report('failed', limit ? 'usage_limit' : ev.code);
           if (limit) await fail('usage_limit', limit, false);
-          else if (route?.tier === 'free' && ev.code === 'provider_rate_limited' && !text)
-            await fail(ev.code, pressure(budget) >= 0.8 ? FREE_BUSY_NO_BUDGET : 'The models are all busy right now. Try again in a minute.', true);
           else await fail(ev.code, friendlyModelError(ev.code, ev.message, !!text), ev.retryable || ev.code === 'internal');
           return;
         }
@@ -1677,8 +1576,7 @@ export class WebBackend {
       this.bus.emit(cid, tid, 'turn.notice', n);
     }
     turn.status = 'completed';
-    // "Jev · low": the next message in this chat reads it (jev.ts tierOf).
-    turn.model = route?.label ?? profile.model;
+    turn.model = profile.model;
     turn.assistant_message = { text, partial: false, blocks, created_at: Date.now() };
     await this.store.saveTurn(turn).catch(() => undefined);
     this.bus.emit(cid, tid, 'turn.completed', { assistant_message: { text } });

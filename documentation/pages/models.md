@@ -11,7 +11,7 @@ Everything here is in **Settings › Models**. Each thing you connect is saved u
 | Nothing to leave your computer | A [local model](local-models.html) |
 | The best answers | A hosted model with your own key |
 | To use what you already pay for | Claude Code, Codex or Antigravity on this computer |
-| Not to think about it | [Jev](jev.html), which picks a model for each message |
+| Not to think about it | OpenRouter with DeepSeek V4.1 Flash (`deepseek/deepseek-v4.1-flash-1214`), cheap and quick |
 
 ## A service you have a key for
 

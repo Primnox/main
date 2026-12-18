@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterator, Literal
 
-from . import failures, health, jev, local_slots, memory_probe, routing, spend, suppliers
+from . import failures, health, local_slots, memory_probe, routing, spend, suppliers
 
 log = logging.getLogger("primnox2.routing.gateway")
 
@@ -620,7 +620,7 @@ class OpenAICompatProvider:
         self.api_key = api_key
         self.model = model
         self.kind = kind
-        # OpenRouter's own list of stand-ins, for a model Jev chose (jev.py).
+        # Models OpenRouter may move to by itself when this one is busy or down (its `models`).
         self.backups: list[str] = []
         # None means "nobody said" — fall back to the URL heuristic. Set
         # explicitly for a gateway, whose address lies about its destination.
@@ -1244,11 +1244,8 @@ def active_provider():
         if api_type == "anthropic":
             return AnthropicProvider(base, key, model, on_device_for(kind, base),
                                      requires_key_for(kind, base)), model
-        # Jev only decides: a chat goes to the model it stands for this turn.
-        model, stand_ins = jev.writer(base, model)
         provider = OpenAICompatProvider(base, key, model, on_device_for(kind, base),
                                         requires_key_for(kind, base), kind=kind)
-        provider.backups = stand_ins
         try:
             provider.reply_timeout_s = float(os.getenv("PRIMNOX_REPLY_TIMEOUT_S") or 0)
         except ValueError:
@@ -1284,9 +1281,6 @@ def active_provider():
 def describe_active() -> dict:
     """What the UI shows in the context panel. Never includes the key."""
     provider, model = active_provider()
-    chosen = os.getenv("PRIMNOX_MODEL", "").strip()
-    if jev.is_jev(getattr(provider, "base_url", ""), chosen):
-        model = chosen      # what the person picked, not who answers for it this time
     return {
         "provider": type(provider).__name__.replace("Provider", ""),
         "model": model,

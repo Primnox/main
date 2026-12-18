@@ -22,7 +22,7 @@ import { WebGate, readRecovery } from './Gate';
 import { indexedDbKV, memoryKV, type KV } from './store';
 import { Files, memoryBlobs, supabaseBlobs } from './files';
 import { httpAdminApi, memoryAdminApi } from './admin';
-import { fetchJevStatus, httpNotice, memoryNotice, sendTurnStat } from './beta';
+import { httpNotice, memoryNotice, sendTurnStat } from './beta';
 
 // Some private windows have no IndexedDB; then nothing outlasts the tab.
 const hasIdb = () => typeof indexedDB !== 'undefined';
@@ -118,7 +118,6 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       sendSignInLink: (email) => auth.sendSignInLink(email, `${window.location.origin}/?invite=1`),
       betaNotice: mock ? memoryNotice() : httpNotice(config.renderApiBase, auth.accessToken),
       reportTurn: mock ? undefined : (stat) => void sendTurnStat(config.renderApiBase, auth.accessToken, stat),
-      jevStatus: mock ? undefined : () => fetchJevStatus(config.renderApiBase, auth.accessToken),
       claimCredit: async () => {
         const why = await session.claimBetaCredit();
         engine.reloadKeys();

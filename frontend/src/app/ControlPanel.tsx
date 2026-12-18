@@ -194,7 +194,7 @@ const OWN_ROW: Record<string, { running: (a: any) => string; done: (a: any) => s
 };
 const LOGGED_BY_WINDOW = new Set([
   'control_window', 'read_window', 'drag_element', 'click_element', 'read_page', 'wait_for',
-  'type_into', 'click_at', 'click_seen', 'drag_at', 'scroll_window', 'press_keys', 'run_steps', 'undo_last',
+  'type_into', 'click_at', 'drag_at', 'scroll_window', 'press_keys', 'run_steps', 'undo_last',
   'record_workflow', 'replay_workflow', 'end_control', 'draw',
 ]);
 

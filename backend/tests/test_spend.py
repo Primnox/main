@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from primnox2.chat import turns
 from primnox2.cognition.tool_domain import families
-from primnox2.models import gateway, jev, spend
+from primnox2.models import gateway, spend
 from primnox2.settings import models as profiles
 from primnox2.tools import registry, runtime
 from primnox2.tools.registry import ToolContext
@@ -108,14 +108,6 @@ def test_a_provider_that_gives_no_price_is_said_to(monkeypatch, client):
 def test_a_limit_that_makes_no_sense_is_refused_in_words(client, limit):
     r = client.put("/spend", json={"limit": limit})
     assert r.status_code == 400 and "dollars a day" in r.json()["detail"]
-
-
-def test_the_expensive_model_is_only_used_when_chosen():
-    at = ("https://openrouter.ai/api/v1", "~typesafe/jev-latest")
-    with jev.turn(jev.Turn(level="hard")):
-        assert jev.writer(*at)[0] == jev.WRITERS["easy"][0]
-        spend.change(strong=True)
-        assert jev.writer(*at)[0] == jev.WRITERS["hard"][0]
 
 
 # ── how much each question sends ─────────────────────────────────────────────

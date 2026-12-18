@@ -72,19 +72,20 @@ describe('beta credit keys', () => {
   });
 });
 
-describe('Jev for saved beta keys', () => {
-  it('a beta key saved on the old fixed model moves onto Jev; one the person changed stays', async () => {
+describe('the one model for saved beta keys', () => {
+  it('a beta key saved on an earlier default (a fixed model, the Auto Router, Jev) moves onto DeepSeek; one the person changed stays', async () => {
     server(true);
     const s = await open();
     await s.saveKeys([{ ...beta('sk-or-v1-live'), model: 'google/gemini-2.5-flash-lite' }], TESTER_PROFILE_NAME);
     await s.claimBetaCredit();
-    expect(s.loadKeys().profiles[0]!.model).toBe('typesafe/jev-router');
+    expect(s.loadKeys().profiles[0]!.model).toBe('deepseek/deepseek-v4.1-flash-1214');
 
-    // Saved while Jev was OpenRouter's Auto Router: moves onto TypeSafe's Jev too.
-    const u = await open();
-    await u.saveKeys([{ ...beta('sk-or-v1-live'), model: 'openrouter/auto' }], TESTER_PROFILE_NAME);
-    await u.claimBetaCredit();
-    expect(u.loadKeys().profiles[0]!.model).toBe('typesafe/jev-router');
+    for (const earlier of ['openrouter/auto', 'typesafe/jev-router']) {
+      const u = await open();
+      await u.saveKeys([{ ...beta('sk-or-v1-live'), model: earlier }], TESTER_PROFILE_NAME);
+      await u.claimBetaCredit();
+      expect(u.loadKeys().profiles[0]!.model).toBe('deepseek/deepseek-v4.1-flash-1214');
+    }
 
     const t = await open();
     await t.saveKeys([{ ...beta('sk-or-v1-live'), model: 'anthropic/claude-haiku' }], TESTER_PROFILE_NAME);

@@ -45,18 +45,16 @@ def settings() -> dict:
     saved = saved if isinstance(saved, dict) else {}
     limit = saved.get("limit", DEFAULT_LIMIT)
     ok = isinstance(limit, (int, float)) and not isinstance(limit, bool) and 0 <= limit <= MAX_LIMIT
-    return {"limit": float(limit) if ok else DEFAULT_LIMIT, "strong": saved.get("strong") is True}
+    return {"limit": float(limit) if ok else DEFAULT_LIMIT}
 
 
-def change(*, limit: "float | None" = None, strong: "bool | None" = None) -> dict:
+def change(*, limit: "float | None" = None) -> dict:
     """`limit` 0 means no limit."""
     now = settings()
     if limit is not None:
         if isinstance(limit, bool) or not isinstance(limit, (int, float)) or not 0 <= limit <= MAX_LIMIT:
             raise ValueError(f"Give the limit as dollars a day, from 0 (no limit) to {MAX_LIMIT:,.0f}.")
         now["limit"] = round(float(limit), 4)
-    if strong is not None:
-        now["strong"] = bool(strong)
     _store()._write(_KEY, now)
     return now
 
@@ -118,9 +116,3 @@ def is_free(model: "str | None") -> bool:
     name = (model or "").strip().lower()
     return name.endswith(":free") or name == "openrouter/free"
 
-
-def strong_model() -> bool:
-    try:
-        return settings()["strong"]
-    except Exception:                                         # noqa: BLE001
-        return False

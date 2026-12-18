@@ -1,7 +1,7 @@
 /* What paid models cost today and the most they may (backend models/spend.py), and the button
  * that goes past it for today. On 2026-12-17 $0.30 went and nothing in the app said on what. */
 import { useEffect, useState } from 'react';
-import { Button, Caption1, Input, MessageBar, MessageBarBody, Switch } from '@fluentui/react-components';
+import { Button, Caption1, Input, MessageBar, MessageBarBody } from '@fluentui/react-components';
 import { api, friendlyError, type Spend } from '../../lib/crs';
 import { IS_WEB } from '../../lib/platform';
 import { Section } from './shared';
@@ -42,7 +42,7 @@ export function SpendSection() {
     api.spend().then(show, () => undefined);
   }, []);
   if (!now) return null;
-  const change = (to: { limit?: number; strong?: boolean }) => api.changeSpend(to).then(show, (e) => setError(friendlyError(e, 'That could not be saved. Try again.')));
+  const change = (to: { limit?: number }) => api.changeSpend(to).then(show, (e) => setError(friendlyError(e, 'That could not be saved. Try again.')));
   const keep = () => {
     const typed = draft.trim().replace(/^\$/, '').replace(',', '.');
     const limit = typed ? Number(typed) : 0;
@@ -81,11 +81,6 @@ export function SpendSection() {
           </MessageBar>
         )}
       </Section>
-      {!IS_WEB && <Section
-        title="Stronger model for hard questions"
-        lead="When the model is Jev, let it give hard questions to a model that costs about ten times more. Off, every question goes to the cheap one."
-        control={<Switch checked={now.strong} onChange={(_, d) => void change({ strong: d.checked })} aria-label="Stronger model for hard questions" />}
-      />}
     </>
   );
 }

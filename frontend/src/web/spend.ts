@@ -46,7 +46,7 @@ export function summary(s: Settings): Spend {
   const t = today(s);
   const limit = limitOf(s);
   const allowed = limit ? limit + t.extra : 0;
-  return { limit, strong: false, spent: t.usd, requests: t.requests, unpriced: t.unpriced, allowed, reached: limit > 0 && t.usd >= allowed };
+  return { limit, spent: t.usd, requests: t.requests, unpriced: t.unpriced, allowed, reached: limit > 0 && t.usd >= allowed };
 }
 
 /** Why nothing may be sent, or null. */

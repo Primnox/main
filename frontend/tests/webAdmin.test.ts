@@ -143,7 +143,7 @@ describe('the full dashboard', () => {
       },
     };
     const b = new WebBackend({ kv: memoryKV(), router: router as never, flushMs: 1, reportTurn: (s) => stats.push(s) });
-    const beta = { name: TESTER_PROFILE_NAME, base_url: 'https://openrouter.ai/api/v1', api_type: 'openai', model: 'typesafe/jev-router', api_key: 'k' };
+    const beta = { name: TESTER_PROFILE_NAME, base_url: 'https://openrouter.ai/api/v1', api_type: 'openai', model: 'deepseek/deepseek-v4.1-flash-1214', api_key: 'k' };
     const own = { name: 'Mine', base_url: 'https://x.test/v1', api_type: 'openai', model: 'mine', api_key: 'k2' };
     await call(b, 'POST', '/models', own);
     await call(b, 'POST', '/models', beta);
@@ -153,8 +153,8 @@ describe('the full dashboard', () => {
     for (let i = 0; i < 100 && stats.length < 1; i++) await new Promise((r) => setTimeout(r, 5));
     await new Promise((r) => setTimeout(r, 30));
     expect(stats).toHaveLength(1);
-    // The beta profile is on Jev: every message goes to Jev on low.
-    expect(stats[0]).toMatchObject({ model: 'Jev · low', tier: 'low', rerouted: false, input_tokens: 12, output_tokens: 3, status: 'completed', error_code: null });
+    // Every message on the beta profile goes to its one model.
+    expect(stats[0]).toMatchObject({ model: 'deepseek/deepseek-v4.1-flash-1214', input_tokens: 12, output_tokens: 3, status: 'completed', error_code: null });
     expect(JSON.stringify(stats)).not.toContain('private');
   });
 });

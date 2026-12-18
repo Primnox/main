@@ -33,7 +33,6 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .. import paths
-from ..models import jev
 from ..storage import db
 
 now_ms = lambda: int(time.time() * 1000)
@@ -870,12 +869,6 @@ def discover(name: str) -> list[str]:
             if found:
                 break
 
-    # Chat models only are listed there, and Jev is a decision model. Without
-    # it here, a refresh would quietly move someone who chose it to another.
-    if found and (urlsplit(profile["base_url"]).hostname or "") == jev.HOST:
-        found.append(jev.JEV)
-        if jev.is_jev(profile["base_url"], profile.get("model") or ""):
-            found.append(profile["model"])      # an older Jev, chosen on purpose
     if found:
         profile["models"] = sorted(set(found))
         if profile.get("model") not in profile["models"]:

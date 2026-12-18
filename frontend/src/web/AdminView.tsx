@@ -242,66 +242,6 @@ function OverviewTab() {
       )}
       {r.turns === 0 && <Body1 className={s.dim}>No replies on beta credit this week yet.</Body1>}
 
-      {o.free && (
-        <>
-          <Subtitle1>Jev</Subtitle1>
-          <Caption1 className={s.dim}>
-            Jev (TypeSafe&rsquo;s decision model) judges how hard each message is, and Primnox sends it to the quick or the stronger model. Free models
-            are the backup: when those can&rsquo;t take a message, and for everything once a person has used 80% of a budget window. Free requests are shared by everyone on your OpenRouter account.
-          </Caption1>
-          <div className={s.tiles}>
-            <Tile
-              label="Free requests today (UTC)"
-              value={`${o.free.today} of ${o.free.dayLimit}`}
-              note={o.free.dayLimit <= 50 ? 'Buying $10 of OpenRouter credit, once, raises this to 1000 a day' : undefined}
-            />
-            <Tile label="Free requests this minute" value={`${o.free.lastMinute} of ${o.free.minuteLimit}`} />
-            {(['free', 'low', 'medium', 'chosen'] as const).map((t) => {
-              const row = o.jev?.find((j) => j.tier === t);
-              if (!row) return null;
-              const label = t === 'chosen' ? 'A model they picked' : t === 'free' ? 'Free' : t === 'low' ? 'Quick model' : 'Stronger model';
-              return (
-                <Tile
-                  key={t}
-                  label={`${label} (7 days)`}
-                  value={String(row.turns)}
-                  note={[row.rerouted ? `${row.rerouted} switched to a backup` : '', row.failed ? `${row.failed} failed` : '', row.first_token_ms !== null ? `first word ${secs(row.first_token_ms)}` : '']
-                    .filter(Boolean)
-                    .join(' · ') || undefined}
-                />
-              );
-            })}
-          </div>
-          {o.jev_people && o.jev_people.length > 0 && (
-            <div className={s.tableWrap}>
-              <Table size="small" aria-label="Jev by person">
-                <TableHeader>
-                  <TableRow>
-                    <TableHeaderCell>Person</TableHeaderCell>
-                    <TableHeaderCell>Free</TableHeaderCell>
-                    <TableHeaderCell>Paid, low</TableHeaderCell>
-                    <TableHeaderCell>Paid, medium</TableHeaderCell>
-                    <TableHeaderCell>Switched to a backup</TableHeaderCell>
-                    <TableHeaderCell>Free requests used</TableHeaderCell>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {o.jev_people.map((p) => (
-                    <TableRow key={p.email}>
-                      <TableCell>{p.email}</TableCell>
-                      <TableCell>{p.free}</TableCell>
-                      <TableCell>{p.low}</TableCell>
-                      <TableCell>{p.medium}</TableCell>
-                      <TableCell>{p.rerouted}</TableCell>
-                      <TableCell>{p.free_requests}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </>
-      )}
     </>
   );
 }

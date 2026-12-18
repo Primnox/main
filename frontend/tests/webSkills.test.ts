@@ -25,7 +25,7 @@ describe('skills on the web', () => {
     ['explain recursion', []],
     ['suit yourself', []],
   ])('%s', (text, want) => expect(names(text)).toEqual(want));
-  it('goes by Jev when the words name no page', () => {
+  it('goes by `making` when the words name no page', () => {
     expect(skillPrompt('something to track my water')).toBe('');
     expect(skillPrompt('something to track my water', true)).toContain('Designing a screen');
     expect(skillPrompt('write a poem about rain', true)).toBe('');
