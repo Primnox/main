@@ -138,9 +138,12 @@ def ids() -> set[str]:
     return {r["conversation_id"] for r in rows}
 
 
-def list_sessions(limit: int = 200) -> list[dict]:
+def list_sessions(limit: int = 200, archived: bool = False) -> list[dict]:
+    """The sessions in the Code list, newest first; `archived` lists the ones
+    put away instead, which had no way back: the chats' archive leaves Code
+    sessions out (app.list_conversations)."""
     rows = db.connect().execute(
-        "SELECT c.id, c.title, c.created_at, c.updated_at, c.pinned_at, s.folder,"
+        "SELECT c.id, c.title, c.created_at, c.updated_at, c.pinned_at, c.archived_at, s.folder,"
         "       COALESCE(st.mode, 'ask') AS mode,"
         "       COALESCE(e.effort, 'auto') AS effort,"
         "       (SELECT COUNT(*) FROM turns t WHERE t.conversation_id = c.id) AS turn_count,"
@@ -149,7 +152,7 @@ def list_sessions(limit: int = 200) -> list[dict]:
         "  FROM code_sessions s JOIN conversations c ON c.id = s.conversation_id"
         "  LEFT JOIN code_session_settings st ON st.conversation_id = s.conversation_id"
         "  LEFT JOIN code_session_effort e ON e.conversation_id = s.conversation_id"
-        " WHERE c.archived_at IS NULL"
+        f" WHERE c.archived_at IS {'NOT ' if archived else ''}NULL"
         " ORDER BY c.updated_at DESC LIMIT ?", (limit,)).fetchall()
     out = []
     for r in rows:

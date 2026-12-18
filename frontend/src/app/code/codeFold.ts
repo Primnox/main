@@ -109,8 +109,23 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
   const seq = e.sequence;
   const s = seq != null && seq > state.cursor ? { ...state, cursor: seq } : state;
   const id = e.turn_id;
-  if (!id) return s;
   const p = e.payload ?? {};
+  /* Deleting or renaming an artifact (from its panel, the library or a chat)
+     comes with no turn. Unheard, a deleted one kept its card, which opened
+     onto nothing, and a renamed one kept its old name. */
+  const gone = e.kind === 'artifact.deleted';
+  if ((gone || (e.kind === 'artifact.updated' && p.change === 'renamed')) && p.artifact_id) {
+    const mine = (it: Item) => it.k === 'artifact' && it.id === p.artifact_id;
+    return {
+      ...s,
+      turns: s.turns.map((t) =>
+        !t.items.some(mine)
+          ? t
+          : { ...t, items: gone ? t.items.filter((it) => !mine(it)) : t.items.map((it) => (mine(it) ? { ...it, title: String(p.title ?? (it as { title: string }).title) } : it)) },
+      ),
+    };
+  }
+  if (!id) return s;
 
   if (e.kind === 'turn.created') {
     if (s.turns.some((t) => t.id === id)) return s;
@@ -325,12 +340,53 @@ export function latestContext(turns: CodeTurn[]): TurnContext | null {
   return null;
 }
 
+/* ── Thinking, one row per request ────────────────────────────────────────
+   Thoughts come between nearly every step, and each was its own "Thinking"
+   row: Thinking, List, Thinking, Search, Thinking, down the whole request,
+   and the look-around steps between them never ran together to fold into one
+   "Explored" row. A request's thoughts are gathered into one, read from a
+   single row at its top; the steps are left to run on. */
+export function gatherThinking(items: Item[]): { items: Item[]; thoughts: string } {
+  const thoughts: string[] = [];
+  const out: Item[] = [];
+  for (const it of items) {
+    if (it.k !== 'thinking') out.push(it);
+    else if (it.text.trim()) thoughts.push(it.text.trim());
+  }
+  return { items: out, thoughts: thoughts.join('\n\n') };
+}
+
+/* ── Approvals, folded into what they let run ────────────────────────────
+   Every command that asked showed twice: "Allowed once · List project files"
+   and then the command itself. A step that ran is its own proof that it was
+   allowed, so a one-off yes goes into the step after it. "Always allowed"
+   stays, since it set a rule; so do a no, and a yes whose step never came. */
+const FOLDS = new Set(['allow_once', 'allow_turn', 'allow_auto']);
+
+export function foldAllowed(items: Item[]): Item[] {
+  const next = (from: number) => {
+    for (let j = from; j < items.length; j++) {
+      const it = items[j];
+      // A note you sent while it worked can land between the yes and its step.
+      if (it.k === 'note' || (it.k === 'text' && !it.text.replace(/`/g, '').trim())) continue;
+      return it;
+    }
+    return undefined;
+  };
+  return items.filter((it, i) => {
+    if (it.k !== 'permission' || !it.resolved || !FOLDS.has(it.resolved)) return true;
+    const after = next(i + 1);
+    return !(after?.k === 'tool' && after.name === it.action);
+  });
+}
+
 /* ── Exploration, folded ──────────────────────────────────────────────────
    A finished request that read twelve files before changing one showed
    twelve rows before the one that mattered. Three or more look-around steps
    in a row (read, list, search) that all worked become one "Explored" row;
    edits, writes, commands and anything that failed always stay in view. */
-export const EXPLORE_TOOLS = new Set(['code_read', 'code_list', 'code_search']);
+// code_map is look-around too (the backend's read-only helpers use these four, coding/agents.py).
+export const EXPLORE_TOOLS = new Set(['code_read', 'code_list', 'code_search', 'code_map']);
 const FOLD_MIN = 3;
 
 export type StepEntry =
@@ -341,13 +397,16 @@ export function exploredSummary(items: ToolItem[]): string {
   const files = new Set<string>();
   let searches = 0;
   let lists = 0;
+  let mapped = false;
   for (const it of items) {
     if (it.name === 'code_read') files.add(String(it.args?.path ?? it.path ?? ''));
     else if (it.name === 'code_search') searches++;
+    else if (it.name === 'code_map') mapped = true;
     else lists++;
   }
   const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
   const parts: string[] = [];
+  if (mapped) parts.push('mapped the project');
   if (files.size) parts.push(`read ${files.size} file${files.size === 1 ? '' : 's'}`);
   if (searches) parts.push(`searched ${times(searches)}`);
   if (lists) parts.push(`looked through ${lists} folder${lists === 1 ? '' : 's'}`);
@@ -368,6 +427,8 @@ export function foldExploration(items: Item[]): StepEntry[] {
     run = [];
   };
   items.forEach((it, index) => {
+    // A text that is only a stray ``` draws nothing (ItemView), so it does not end a run.
+    if (it.k === 'text' && !it.text.replace(/`/g, '').trim()) return;
     if (it.k === 'tool' && EXPLORE_TOOLS.has(it.name) && it.status === 'success') run.push({ item: it, index });
     else {
       flush();

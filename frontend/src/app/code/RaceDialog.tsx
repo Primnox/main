@@ -105,14 +105,23 @@ export function RaceDialog({
         setProfiles(m.profiles);
         setPicked(defaultRaceModels(m.profiles, m.favourites ?? []));
       })
-      .catch(() => setProfiles([]));
+      /* A list that failed to load was taken as an empty one, and the dialog
+         said to set up two models in Settings: wrong advice for a lost connection. */
+      .catch((e) => {
+        setProfiles([]);
+        setError(`Could not read your models. ${codeError(e)}`);
+      });
     api
       .codeRaces(folder)
       .then((r) => {
         const live = r.races.find((x) => !x.winner);
         return live ? api.codeRace(live.id).then(setRace) : setRace(null);
       })
-      .catch(() => setRace(null));
+      // Unsaid, a race still running here looked like none: one could be started over it.
+      .catch((e) => {
+        setRace(null);
+        setError(`Could not check for a race already running in this folder. ${codeError(e)}`);
+      });
   }, [open, folder, initialPrompt]);
 
   /* Follow the attempts while any is still working. */
@@ -209,10 +218,12 @@ export function RaceDialog({
                           <span className={s.del}>−{e.deletions}</span> · {e.branch}
                         </Caption1>
                       </div>
-                      <Button size="small" appearance="subtle" onClick={() => onOpenSession(e.conversation_id)}>
+                      {/* Every row's buttons had the same two names; each now says whose attempt it is. */}
+                      <Button size="small" appearance="subtle" aria-label={`Open ${e.model}'s attempt`} onClick={() => onOpenSession(e.conversation_id)}>
                         Open
                       </Button>
                       <Button size="small" appearance="primary" disabled={busy || !FINAL.has(e.status) || !e.exists}
+                        aria-label={`Keep this one: ${e.model}'s attempt`}
                         onClick={() => keep(e.conversation_id, e.model)}>
                         Keep this one
                       </Button>
@@ -232,7 +243,7 @@ export function RaceDialog({
                 <Field label={`Models (${picked.length} of 2–4)`}>
                   {profiles == null ? (
                     <GooSpinner size="small" />
-                  ) : profiles.length < 2 ? (
+                  ) : profiles.length < 2 && !error ? (
                     <Caption1 className={s.muted}>A race needs at least two models set up in Settings → Models.</Caption1>
                   ) : (
                     <div className={s.models}>

@@ -185,7 +185,7 @@ def install(source: str, *, subdir: str | None = None) -> dict:
 def info(name: str) -> dict:
     state = _state()
     if name not in state:
-        raise PluginError(f"No plugin called {name!r} is installed.")
+        raise PluginError(f"No plugin called “{name}” is installed. It may have been removed already.")
     root = _dir() / name
     return {"name": name, **{k: v for k, v in state[name].items() if k != "runs"},
             "folder": str(root), "contents": contents(root) if root.is_dir() else None}
@@ -199,7 +199,7 @@ def set_enabled(name: str, enabled: bool) -> dict:
     with _lock:
         state = _state()
         if name not in state:
-            raise PluginError(f"No plugin called {name!r} is installed.")
+            raise PluginError(f"No plugin called “{name}” is installed. It may have been removed already.")
         state[name]["enabled"] = bool(enabled)
         state[name]["runs"] = _runs_things(_dir() / name)
         _save_state(state)
@@ -210,7 +210,7 @@ def remove(name: str) -> None:
     with _lock:
         state = _state()
         if name not in state:
-            raise PluginError(f"No plugin called {name!r} is installed.")
+            raise PluginError(f"No plugin called “{name}” is installed. It may have been removed already.")
         state.pop(name)
         _save_state(state)
         shutil.rmtree(_dir() / name, ignore_errors=True)

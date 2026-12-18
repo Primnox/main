@@ -14,6 +14,12 @@ const nothing = { chats: [], files: [], code: [], notes: [], events: [] };
 const ago = (ms: number) => `at ${ms}`;
 const file = { id: 'f', conversation_id: 'a', title: 'Budget', kind: 'sheet', language: null, current_version: 2, bytes: 1, created_at: 1, updated_at: 9 } as const;
 const event = { id: 'e', source: 'local', calendar: null, title: 'Dentist', start: '2026-12-18T10:00:00', end: '2026-12-18T10:45:00', all_day: false, location: null, notes: null } as const;
+/* The rendered desk reads the real clock, so its event is tomorrow from now: a
+   fixed date stopped being "coming" once it passed, and the test failed from then on. */
+const local = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 19);
+const tomorrow = new Date(Date.now() + 86_400_000);
+tomorrow.setHours(10, 0, 0, 0);
+const soonEvent = { ...event, start: local(tomorrow), end: local(new Date(tomorrow.getTime() + 45 * 60_000)) };
 
 beforeEach(() => localStorage.clear());
 
@@ -67,7 +73,7 @@ it('opens what you press, and a starter writes in the box', async () => {
   vi.spyOn(api, 'artifacts').mockResolvedValue({ artifacts: [] });
   vi.spyOn(api, 'codeSessions').mockRejectedValue(new Error('off'));
   vi.spyOn(api, 'workspaces').mockResolvedValue({ workspaces: [] });
-  vi.spyOn(api, 'calendarEvents').mockResolvedValue({ events: [event], google: { connected: false } });
+  vi.spyOn(api, 'calendarEvents').mockResolvedValue({ events: [soonEvent], google: { connected: false } });
   const desk: DeskActions = { chats: [chat('a', 5)], openChat: vi.fn(() => Promise.resolve()), openFile: vi.fn(), openCode: vi.fn(), openNote: vi.fn(), go: vi.fn() };
   const onStart = vi.fn();
   render(<PrimnoxFluentProvider><DeskContext.Provider value={desk}><Desk onStart={onStart} /></DeskContext.Provider></PrimnoxFluentProvider>);

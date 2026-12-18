@@ -23,9 +23,10 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { ago } from '../../lib/ago';
-import { PnxBranch16, PnxChevronDown12, PnxFolder16, PnxFolderAdd16, PnxFolderOpen16, PnxHistory20, PnxTaskList16 } from '@primnox/ui';
+import { PnxBranch16, PnxChevronDown12, PnxFolder16, PnxFolderAdd16, PnxFolderOpen16, PnxHistory20 } from '@primnox/ui';
 import { api, type CodeMode, type CodeProject } from '../../lib/crs';
 import { codeError } from './errors';
+import { homeShort } from './paths';
 import { ModelPicker } from '../ModelPicker';
 import { CodeComposer } from './CodeComposer';
 import { COLOURS, dress, INK } from '../desk/colours';
@@ -43,14 +44,17 @@ import { homeMood } from '../dropMood';
 
 const baseName = (folder: string) => folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || folder;
 
+// Projects shown before "Show all": a long list pushed everything else off the screen.
+const PROJECTS_SHOWN = 6;
+
 const useStyles = makeStyles({
   head: {
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalS,
-    minHeight: '48px',
+    // As the session's bar: 56px and no rule under it.
+    minHeight: '56px',
     padding: `0 ${tokens.spacingHorizontalL}`,
-    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     flexShrink: 0,
   },
   scroll: { flex: 1, minHeight: 0, overflowY: 'auto' },
@@ -122,6 +126,7 @@ export function StartScreen({
   const page = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [allProjects, setAllProjects] = useState(false);
   const composer = useRef<import('./CodeComposer').ComposerHandle | null>(null);
 
   const pick = async () => {
@@ -180,7 +185,7 @@ export function StartScreen({
                 {projects.slice(0, 6).map((p) => (
                   <MenuItem key={p.folder} icon={<PnxFolder16 />} onClick={() => setFolder(p.folder)}>
                     {baseName(p.folder)}
-                    <span className={s.menuPath}>{p.folder}</span>
+                    <span className={s.menuPath} title={p.folder}>{homeShort(p.folder)}</span>
                   </MenuItem>
                 ))}
               </MenuGroup>
@@ -240,7 +245,7 @@ export function StartScreen({
             rows={3}
             dropDown
             autoFocus
-            placeholder={folder ? `Describe a task for ${baseName(folder)}…  (/ for commands)` : 'Describe a task, then choose the project it is in…'}
+            placeholder={folder ? `Describe a task for ${baseName(folder)}…${narrow ? '' : ' (/ for commands)'}` : 'Describe a task, then choose the project it is in…'}
             leading={projectButton}
             trailing={<ModelPicker onManage={onManageModels} />}
             footer={
@@ -277,7 +282,7 @@ export function StartScreen({
                 {folder && (
                   <div className={s.where}>
                     <Caption1 className={s.wherePath} title={folder}>
-                      {folder}
+                      {homeShort(folder)}
                     </Caption1>
                     <Tooltip
                       content="Work on a new branch in its own folder (a git worktree), so what you have checked out now is left alone."
@@ -306,7 +311,7 @@ export function StartScreen({
           </div>
           {projects.length ? (
             <div className={mergeClasses('pnx-stagger', s.grid)}>
-              {projects.map((p, i) => (
+              {(allProjects ? projects : projects.slice(0, PROJECTS_SHOWN)).map((p, i) => (
                 <button
                   key={p.folder}
                   type="button"
@@ -327,9 +332,16 @@ export function StartScreen({
                 </button>
               ))}
             </div>
-          ) : (
+          ) : null}
+          {projects.length > PROJECTS_SHOWN && (
+            <Button appearance="subtle" size="small" style={{ alignSelf: 'flex-start' }} aria-expanded={allProjects} onClick={() => setAllProjects((a) => !a)}>
+              {allProjects ? 'Show fewer' : `Show all ${projects.length} projects`}
+            </Button>
+          )}
+          {projects.length ? null : (
             <div className={s.emptyProjects}>
-              <PnxTaskList16 />
+              {/* Projects are folders; a task list here said something else. */}
+              <PnxFolder16 />
               <Body1 style={{ flex: 1 }}>Projects you work in show up here.</Body1>
               <Button size="small" icon={<PnxFolderOpen16 />} onClick={() => void pick()} disabled={busy !== null}>
                 Choose a folder…

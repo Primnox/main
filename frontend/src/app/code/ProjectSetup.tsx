@@ -40,6 +40,36 @@ import {
 } from '../../lib/crs';
 import { codeError } from './errors';
 
+/* Deleting a schedule (a prompt you wrote) or removing a plugin went on one
+   press, with no undo. The first press asks; the second does it; moving away
+   puts the button back. */
+function ConfirmDelete({ label, onConfirm, disabled }: { label: string; onConfirm: () => void; disabled?: boolean }) {
+  const [asking, setAsking] = useState(false);
+  return asking ? (
+    <Button
+      appearance="primary"
+      size="small"
+      className="pnx-danger"
+      autoFocus
+      disabled={disabled}
+      onBlur={() => setAsking(false)}
+      onClick={() => {
+        setAsking(false);
+        onConfirm();
+      }}
+    >
+      Delete?
+    </Button>
+  ) : (
+    <Tooltip content="Delete" relationship="description">
+      <Button appearance="subtle" size="small" icon={<PnxDelete16 />} disabled={disabled} aria-label={label} onClick={() => setAsking(true)} />
+    </Tooltip>
+  );
+}
+
+// A request's status in words: "last: completed" was the database's.
+const LAST: Record<string, string> = { completed: 'finished', failed: 'failed', cancelled: 'stopped', awaiting_input: 'waiting for you' };
+
 /* One place for what a project brings and what runs by itself: permission
    rules and hooks, MCP servers, named agents, schedules, plugins, the
    instructions files, and (for a worktree session) merging back. */
@@ -256,8 +286,8 @@ function McpTab({ sessionId }: { sessionId: string }) {
                 {m.error && <Caption1 style={{ color: tokens.colorPaletteRedForeground1 }}>{m.error}</Caption1>}
                 {m.tools.length > 0 && <Caption1 className={s.muted}>{m.tools.length} tools: {m.tools.slice(0, 8).join(', ')}{m.tools.length > 8 ? '…' : ''}</Caption1>}
               </div>
-              <Tooltip content="Restart" relationship="label">
-                <Button appearance="subtle" size="small" icon={<PnxRefresh16 />} disabled={busy}
+              <Tooltip content="Restart" relationship="description">
+                <Button appearance="subtle" size="small" icon={<PnxRefresh16 />} disabled={busy} aria-label={`Restart ${m.name}`}
                   onClick={() => act(api.restartCodeMcp(sessionId, m.name))} />
               </Tooltip>
             </div>
@@ -394,20 +424,19 @@ function SchedulesTab({ sessionId, initialPrompt }: { sessionId: string; initial
           {rows.map((t) => (
             <div key={t.id} className={s.row}>
               <Switch checked={t.enabled} onChange={(_, d) => act(api.updateCodeSchedule(t.id, { enabled: d.checked }))}
-                aria-label={t.enabled ? 'Pause' : 'Resume'} />
+                aria-label={`Run “${t.prompt}” on its schedule`} />
               <div className={s.grow}>
                 <span>{t.prompt}</span>
                 <Caption1 className={s.muted}>
-                  {describeSchedule(t)} · ran {t.runs}×{t.last_status ? ` · last: ${t.last_status}` : ''}
+                  {describeSchedule(t)} · ran {t.runs}×{t.last_status ? ` · last: ${LAST[t.last_status] ?? t.last_status}` : ''}
                   {t.ended ? ` · stopped: ${t.ended}` : ''}
                 </Caption1>
               </div>
-              <Tooltip content="Run now" relationship="label">
-                <Button appearance="subtle" size="small" icon={<PnxPlay16 />} onClick={() => act(api.updateCodeSchedule(t.id, { run_now: true }))} />
+              <Tooltip content="Run now" relationship="description">
+                <Button appearance="subtle" size="small" icon={<PnxPlay16 />} aria-label={`Run “${t.prompt}” now`}
+                  onClick={() => act(api.updateCodeSchedule(t.id, { run_now: true }))} />
               </Tooltip>
-              <Tooltip content="Delete" relationship="label">
-                <Button appearance="subtle" size="small" icon={<PnxDelete16 />} onClick={() => act(api.deleteCodeSchedule(t.id))} />
-              </Tooltip>
+              <ConfirmDelete label={`Delete the schedule “${t.prompt}”`} onConfirm={() => act(api.deleteCodeSchedule(t.id))} />
             </div>
           ))}
         </div>
@@ -521,13 +550,11 @@ function PluginsTab() {
                     <Caption1 key={`m${m.name}`} className={s.mono}>server {m.name}: {m.target}</Caption1>
                   ))}
                 </div>
-                <Tooltip content="Update" relationship="label">
-                  <Button appearance="subtle" size="small" icon={<PnxRefresh16 />} disabled={busy}
+                <Tooltip content="Update" relationship="description">
+                  <Button appearance="subtle" size="small" icon={<PnxRefresh16 />} disabled={busy} aria-label={`Update ${p.name}`}
                     onClick={() => act(api.setCodePlugin(p.name, { update: true }))} />
                 </Tooltip>
-                <Tooltip content="Remove" relationship="label">
-                  <Button appearance="subtle" size="small" icon={<PnxDelete16 />} disabled={busy} onClick={() => act(api.removeCodePlugin(p.name))} />
-                </Tooltip>
+                <ConfirmDelete label={`Remove ${p.name}`} disabled={busy} onConfirm={() => act(api.removeCodePlugin(p.name))} />
               </div>
             );
           })}

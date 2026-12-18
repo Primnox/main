@@ -82,7 +82,11 @@ def start(folder: str, prompt: str, models: list[str], mode: str = "edits") -> d
                 project.remove_worktree(wt, delete_branch=True, force=True)
             except project.GitError:
                 pass
-        raise RaceError(f"The race couldn't start: {exc}") from exc
+        # The exception itself ("[WinError 5] Access is denied: 'C:\\…'") is not a
+        # sentence for the person; a git refusal already is one, so it is kept.
+        why = str(exc).replace("fatal: ", "").strip() if isinstance(exc, project.GitError) else ""
+        raise RaceError("The race couldn't start: " + (why.rstrip(".") + "." if why else
+                        "making a worktree for each model failed. Nothing was left behind; try again.")) from exc
     race = {"id": race_id, "folder": str(real), "prompt": prompt, "mode": mode, "created_at": time.time(),
             "entries": entries, "winner": None}
     with _lock:

@@ -109,12 +109,13 @@ export function CheckDialog({
                 placeholder="npm run lint"
                 onChange={(_, d) => setValue(d.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && value.trim()) void save(value);
+                  // Not twice while saving, and not on the Enter that picks a word in an IME.
+                  if (e.key === "Enter" && value.trim() && !busy && !e.nativeEvent.isComposing) void save(value);
                 }}
               />
             </Field>
             {suggestions.length > 0 && (
-              <div className={s.chips} aria-label="This project already has">
+              <div className={s.chips} role="group" aria-label="This project already has">
                 {suggestions.map((c) => (
                   <Button
                     key={c}

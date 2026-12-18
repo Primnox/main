@@ -362,6 +362,16 @@ class GitError(RuntimeError):
     pass
 
 
+def init_repo(folder: Path) -> dict:
+    """Make the folder a git repository, so its changes can be seen, committed and
+    put back. The Changes pane's Uncommitted tab said "This folder isn't a git
+    repository." and offered nothing to do about it."""
+    if git_status(folder).get("repo"):
+        raise GitError("This folder is already a git repository.")
+    _run_git(folder, "init")
+    return git_status(folder)
+
+
 def _run_git(folder: Path, *args: str, timeout: int = GIT_TIMEOUT_S) -> str:
     exe = _git_exe()
     if exe is None:

@@ -7,6 +7,20 @@ import type { Item } from './codeFold';
 
 export type FileChange = { path: string; added: number; removed: number };
 
+/** Lines a diff adds and removes. A write's summary ("Wrote 24 lines") has no
+ *  "+3 −1", so a new file counted +0 −0 on its row and in the card. */
+export function diffCounts(diff: string | undefined | null): { added: number; removed: number } | null {
+  if (!diff) return null;
+  let added = 0;
+  let removed = 0;
+  for (const l of diff.split('\n')) {
+    if (l.startsWith('+++') || l.startsWith('---')) continue;
+    if (l[0] === '+') added++;
+    else if (l[0] === '-') removed++;
+  }
+  return added || removed ? { added, removed } : null;
+}
+
 export function turnChanges(items: Item[]): { files: FileChange[]; added: number; removed: number } {
   const byPath = new Map<string, FileChange>();
   for (const it of items) {
@@ -15,14 +29,16 @@ export function turnChanges(items: Item[]): { files: FileChange[]; added: number
     const path = String(it.args?.path ?? it.path ?? '').replace(/\\/g, '/');
     if (!path) continue;
     const m = it.summary?.match(/\+(\d+)\s*[−-](\d+)/);
+    const d = m ? { added: Number(m[1]), removed: Number(m[2]) } : diffCounts(it.diff);
     const f = byPath.get(path) ?? { path, added: 0, removed: 0 };
-    if (m) {
-      f.added += Number(m[1]);
-      f.removed += Number(m[2]);
+    if (d) {
+      f.added += d.added;
+      f.removed += d.removed;
     }
     byPath.set(path, f);
   }
-  const files = [...byPath.values()];
+  // The biggest change first: it is the one to look at.
+  const files = [...byPath.values()].sort((a, b) => b.added + b.removed - (a.added + a.removed));
   return {
     files,
     added: files.reduce((n, f) => n + f.added, 0),

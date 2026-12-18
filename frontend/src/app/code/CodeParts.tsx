@@ -224,6 +224,16 @@ export type HunkActions = {
 };
 
 /** Which hunk each shown line belongs to (-1 before the first @@). */
+/** "@@ -57,7 +56,7 @@ function onKey" reads as "Line 56 · function onKey". */
+export function hunkLabel(header: string): string {
+  const m = header.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@\s*(.*)$/);
+  if (!m) return header;
+  const from = Number(m[1]);
+  const count = m[2] === undefined ? 1 : Number(m[2]);
+  const where = count > 1 ? `Lines ${from}–${from + count - 1}` : `Line ${from}`;
+  return m[3] ? `${where} · ${m[3]}` : where;
+}
+
 export function hunkOfLines(lines: string[]): number[] {
   let h = -1;
   return lines.map((l) => (l.startsWith('@@') ? ++h : h));
@@ -259,7 +269,9 @@ export function DiffView({
       <pre className={mergeClasses(s.pre, tall && s.preTall)} aria-label="Changes">
         {lines.map((l, i) => {
           const kind = l.startsWith('@@') ? 'hunk' : l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : 'same';
-          const body = kind === 'hunk' ? l : l.slice(1) || ' ';
+          // A new file's only header ("@@ -0,0 +1,24 @@") says nothing a reader needs.
+          if (kind === 'hunk' && !hunks && /^@@ -0,0 /.test(l)) return null;
+          const body = kind === 'hunk' ? hunkLabel(l) : l.slice(1) || ' ';
           return (
             <div key={i}>
               <div
@@ -499,7 +511,7 @@ export function GitFile({
         <span className={s.chevron}>{open ? <PnxChevronDown16 /> : <PnxChevronRight16 />}</span>
         <StatusBadge status={file.status} />
         <span className={s.path} title={file.path}>
-          {file.path}
+          <SplitPath path={file.path} />
         </span>
       </button>
       </div>
@@ -536,6 +548,55 @@ export function GitFile({
   );
 }
 
+/* "This folder isn't a git repository." was a dead end: nothing in the pane
+   could change it. Now it can start one, when that is the reason. */
+function NotARepo({ reason, sessionId, onMade }: { reason?: string; sessionId: string; onMade: () => void }) {
+  const s = useStyles();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const canStart = !!reason && /isn't a git repository/i.test(reason);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: tokens.spacingVerticalS }}>
+      <Body1 className={s.lead}>
+        {reason}
+        {canStart && ' Start one to see what changed since the last commit, commit, and put files back.'}
+      </Body1>
+      {canStart && (
+        <Button
+          size="small"
+          appearance="primary"
+          icon={<PnxBranch16 />}
+          disabled={busy}
+          onClick={() => {
+            setBusy(true);
+            setError(null);
+            api
+              .codeGitInit(sessionId)
+              .then(onMade, (e) => setError(codeError(e)))
+              .finally(() => setBusy(false));
+          }}
+        >
+          Start a git repository here
+        </Button>
+      )}
+      {error && <Caption1 role="alert">{error}</Caption1>}
+    </div>
+  );
+}
+
+/* The folder dimmed and the file's name in full, as the changes card shows them:
+   in one weight, twenty paths starting "src/components/" all looked alike. */
+function SplitPath({ path }: { path: string }) {
+  const cut = path.replace(/\\/g, '/').lastIndexOf('/');
+  if (cut <= 0) return <>{path}</>;
+  return (
+    <>
+      <span style={{ color: tokens.colorNeutralForeground3 }}>{path.slice(0, cut + 1)}</span>
+      {path.slice(cut + 1)}
+    </>
+  );
+}
+
 function SessionFile({ change, onComment }: { change: FileChange; onComment?: (path: string, line: string, note: string) => void }) {
   const s = useStyles();
   const [open, setOpen] = useState(false);
@@ -544,7 +605,7 @@ function SessionFile({ change, onComment }: { change: FileChange; onComment?: (p
       <button type="button" className={s.fileRow} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <span className={s.chevron}>{open ? <PnxChevronDown16 /> : <PnxChevronRight16 />}</span>
         <span className={s.path} title={change.path}>
-          {change.path}
+          <SplitPath path={change.path} />
         </span>
         <span className={s.counts}>
           <span className={s.added}>+{change.added}</span> <span className={s.removed}>−{change.removed}</span>
@@ -649,7 +710,7 @@ export function ChangesDrawer({
         ) : !git ? (
           <GooSpinner size="small" label="Reading git…" />
         ) : !git.repo ? (
-          <Body1 className={s.lead}>{git.reason}</Body1>
+          <NotARepo reason={git.reason} sessionId={sessionId} onMade={onRefreshGit} />
         ) : (
           <>
             <div className={s.gitHead}>
@@ -712,7 +773,10 @@ export function ChangesButton({
         onClick={onOpen}
         aria-label={count ? `Changes: ${files}, ${added} lines added, ${removed} removed` : 'Changes'}
       >
-        {count ? (
+        {count && compact ? (
+          // On a phone "+6216 −193" pushed More off the bar; the count of files is enough there.
+          <span className={s.diffStat}>{count}</span>
+        ) : count ? (
           <span key={`${added}-${removed}`} className={mergeClasses(s.diffStat, 'pnx-pop')}>
             <span className={s.added}>+{added}</span>
             <span className={s.removed}>−{removed}</span>

@@ -6,6 +6,7 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
 import { API, api } from '../../lib/crs';
+import { homeShort } from './paths';
 
 /* The session's real terminal: PowerShell in a pseudo-console on this PC
  * (backend coding/pty.py), drawn by xterm.js. It keeps running when the pane
@@ -232,10 +233,11 @@ export function XtermPane({
       <div className={s.head}>
         {title ?? <Body1Strong>Terminal</Body1Strong>}
         <Caption1 className={s.where} title={folder}>
-          PowerShell · {folder}
+          PowerShell · {homeShort(folder)}
         </Caption1>
-        <Caption1 className={status === 'error' ? s.bad : s.status}>
-          {status === 'connecting' ? 'Starting…' : status === 'exited' ? 'Exited, restart to start again' : status === 'closed' ? 'Disconnected, restart to reconnect' : status === 'error' ? error : ''}
+        {/* Announced: "Disconnected" appeared silently, and typing went nowhere. */}
+        <Caption1 role="status" className={status === 'error' ? s.bad : s.status}>
+          {status === 'connecting' ? 'Starting…' : status === 'exited' ? 'The shell exited. Restart to open a new one.' : status === 'closed' ? 'Disconnected. Restart to reconnect.' : status === 'error' ? error : ''}
         </Caption1>
         <Tooltip content="Send the selection (or the last screen) to Primnox" relationship="label">
           <Button appearance="subtle" size="small" icon={<PnxSend16 />} onClick={sendToChat} />

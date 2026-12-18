@@ -35,6 +35,11 @@ async def list_code_sessions() -> dict:
             "projects": projects, "editors": await run_in_threadpool(project.editors)}
 
 
+@router.get("/code/sessions/archived")
+async def list_archived_code_sessions() -> dict:
+    return {"sessions": await run_in_threadpool(sessions.list_sessions, 200, True)}
+
+
 @router.get("/code/sessions/search")
 async def search_code_sessions(q: str = "", limit: int = 20, folder: str | None = None) -> dict:
     """Sessions whose requests or replies mention every word of q."""
@@ -622,6 +627,12 @@ async def session_checkout(conversation_id: str, request: Request) -> dict:
     body = await _body(request)
     return await run_in_threadpool(_git_call, project.checkout, folder, str(body.get("branch") or ""),
                                    bool(body.get("create")))
+
+
+@router.post("/code/sessions/{conversation_id}/git/init")
+async def session_git_init(conversation_id: str) -> dict:
+    folder = _session_folder(conversation_id)
+    return await run_in_threadpool(_git_call, project.init_repo, folder)
 
 
 @router.post("/code/sessions/{conversation_id}/git/commit")

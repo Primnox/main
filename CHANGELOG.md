@@ -2,6 +2,25 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Code looks like the rest of Primnox (2026-12-18)
+
+A sweep through Code fixed 106 issues, each listed in `docs/code-ui-sweep.md`. The ones you will notice:
+
+- **A session opens on its desk colour**, with its name as the cover when the first request is a long brief, and
+  that brief formatted and folded instead of raw markdown.
+- **A calmer transcript.** A request's thoughts are one Thinking row; look-around steps fold into one "Explored" row;
+  a one-off "Allowed once" folds into the command it let run; diffs open while a request runs and stay small after.
+  Written files count their lines, hunks read "Lines 56–62", and tool-result wording a model copied into its reply
+  is not shown.
+- **Artifacts** are one button away in the session bar. Deleting or renaming one elsewhere updates Code.
+- **Archived sessions come back** from Archived at the end of the session list (they had no way back), and the
+  Changes pane can start a git repository when the folder has none.
+- **On a phone** the session bar fits, with its tools in More; panes sit beside the session from 900px.
+- **Failures say so.** Stop, Retry, pin, archive, delete, rules, races and background commands no longer fail
+  silently, and raw exceptions became sentences. Rewind no longer opens on a greyed-out choice or loses focus.
+- **Screen readers** hear which request a Rewind or Fork is for, each row's own button names, task states, and
+  Find a file's highlighted file; Rewind, Fork and Undo are named by the words on them.
+
 ### One model instead of Jev (2026-12-18)
 
 - **Jev is gone.** It read each message and picked a model for it; now the model you choose answers, and nothing in

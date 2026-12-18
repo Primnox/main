@@ -33,6 +33,25 @@ import { Dialog } from '../Dialog';
 import { GooSpinner, PnxAdd16, PnxBranch16, PnxCheck16, PnxCheckCircleFilled16, PnxChevronDown12, PnxCircle16, PnxContrast16, PnxCopy16, PnxDelete16, PnxDismiss20, PnxDocument16, PnxMention16, PnxOpen16, PnxRefresh16, PnxSearch20, PnxSend16, PnxUpload16 } from '@primnox/ui';
 import { api, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';
+
+/* Copying a path said nothing, so a second press was the only way to be sure. */
+function CopyPath({ path }: { path: string | null | undefined }) {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!done) return;
+    const t = window.setTimeout(() => setDone(false), 1500);
+    return () => window.clearTimeout(t);
+  }, [done]);
+  return (
+    <Tooltip content={done ? 'Copied' : 'Copy path'} relationship="label">
+      <Button
+        appearance="subtle"
+        icon={done ? <PnxCheck16 /> : <PnxCopy16 />}
+        onClick={() => path && navigator.clipboard.writeText(path).then(() => setDone(true), () => undefined)}
+      />
+    </Tooltip>
+  );
+}
 import { CodeBlock } from '../CodeBlock';
 import type { CodeTurn } from './codeFold';
 import { ResizeHandle, usePaneWidth } from '../ResizeHandle';
@@ -49,12 +68,13 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground2,
   },
   /* Below the session's header, so its buttons stay reachable. */
-  tasksOverlay: { position: 'absolute', top: '49px', right: 0, bottom: 0, zIndex: 20, boxShadow: tokens.shadow28 },
+  tasksOverlay: { position: 'absolute', top: '56px', right: 0, bottom: 0, zIndex: 20, boxShadow: tokens.shadow28 },
   paneHead: {
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalS,
-    minHeight: '48px',
+    // The session bar's height, so a pane's title sits level with the session's.
+    minHeight: '56px',
     padding: `0 ${tokens.spacingHorizontalS} 0 ${tokens.spacingHorizontalL}`,
     flexShrink: 0,
   },
@@ -239,9 +259,10 @@ export function latestTasks(turns: CodeTurn[]): { tasks: Task[]; turnId: string 
 
 export function TaskIcon({ status, className }: { status: Task['status']; className?: string }) {
   const s = useStyles();
-  if (status === 'done') return <PnxCheckCircleFilled16 className={mergeClasses(s.taskIcon, s.taskDoneIcon, className)} />;
-  if (status === 'active') return <PnxContrast16 className={mergeClasses(s.taskIcon, s.taskActiveIcon, className)} />;
-  return <PnxCircle16 className={mergeClasses(s.taskIcon, className)} />;
+  // Named, so a task's state is heard and not only seen; every task read the same before.
+  if (status === 'done') return <PnxCheckCircleFilled16 aria-label="Done:" className={mergeClasses(s.taskIcon, s.taskDoneIcon, className)} />;
+  if (status === 'active') return <PnxContrast16 aria-label="Working on:" className={mergeClasses(s.taskIcon, s.taskActiveIcon, className)} />;
+  return <PnxCircle16 aria-label="To do:" className={mergeClasses(s.taskIcon, className)} />;
 }
 
 /** `animate`: a list that changes as you watch (the live one), where a
@@ -282,7 +303,7 @@ export function TasksPane({ turns, overlay, onClose }: { turns: CodeTurn[]; over
             <Caption1 className={s.muted}>
               {done} of {found.tasks.length} done
             </Caption1>
-            <ProgressBar value={found.tasks.length ? done / found.tasks.length : 0} thickness="medium" />
+            <ProgressBar value={found.tasks.length ? done / found.tasks.length : 0} thickness="medium" aria-label={`${done} of ${found.tasks.length} tasks done`} />
             <TaskList tasks={found.tasks} />
           </>
         ) : (
@@ -450,6 +471,25 @@ export function QuickOpen({ sessionId, open, onClose, onPick }: { sessionId: str
   const [files, setFiles] = useState<string[]>([]);
   const [active, setActive] = useState(0);
   const [loading, setLoading] = useState(false);
+  // A listing that failed read "No files match."; it says it could not look.
+  const [failed, setFailed] = useState<string | null>(null);
+  const list = useRef<HTMLDivElement>(null);
+  /* Opened from the keyboard there is no button for focus to go back to, so it
+     fell to the page: the Changes pane under it then no longer heard Escape. */
+  const before = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (open) {
+      before.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      return;
+    }
+    const back = before.current;
+    before.current = null;
+    if (back?.isConnected) window.setTimeout(() => back.focus(), 0);
+  }, [open]);
+  // Arrowing past the list's edge moved the highlight out of sight.
+  useEffect(() => {
+    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [active, files]);
   useEffect(() => {
     if (!open) return undefined;
     let live = true;
@@ -457,8 +497,8 @@ export function QuickOpen({ sessionId, open, onClose, onPick }: { sessionId: str
     const t = window.setTimeout(() => {
       api
         .codeFiles(sessionId, q, 40)
-        .then((r) => live && (setFiles(r.files), setActive(0)))
-        .catch(() => live && setFiles([]))
+        .then((r) => live && (setFiles(r.files), setActive(0), setFailed(null)))
+        .catch((e) => live && (setFiles([]), setFailed(codeError(e))))
         .finally(() => live && setLoading(false));
     }, 60);
     return () => {
@@ -484,6 +524,10 @@ export function QuickOpen({ sessionId, open, onClose, onPick }: { sessionId: str
             size="large"
             contentBefore={<PnxSearch20 />}
             placeholder="Find a file by name"
+            role="combobox"
+            aria-expanded
+            aria-controls="pnx-quick-files"
+            aria-activedescendant={files[active] ? `pnx-quick-${active}` : undefined}
             value={q}
             onChange={(_, d) => setQ(d.value)}
             onKeyDown={(e) => {
@@ -497,12 +541,14 @@ export function QuickOpen({ sessionId, open, onClose, onPick }: { sessionId: str
               }
             }}
           />
-          <div className={s.quickList} role="listbox" aria-label="Files">
+          <div className={s.quickList} role="listbox" aria-label="Files" id="pnx-quick-files" ref={list}>
             {files.map((f, i) => {
               const cut = f.lastIndexOf('/');
               return (
                 <button
                   key={f}
+                  id={`pnx-quick-${i}`}
+                  tabIndex={-1}
                   type="button"
                   role="option"
                   aria-selected={i === active}
@@ -516,7 +562,11 @@ export function QuickOpen({ sessionId, open, onClose, onPick }: { sessionId: str
                 </button>
               );
             })}
-            {!files.length && !loading && <Body1 className={s.muted} style={{ display: 'block', padding: tokens.spacingHorizontalM }}>No files match.</Body1>}
+            {!files.length && !loading && (
+              <Body1 className={s.muted} style={{ display: 'block', padding: tokens.spacingHorizontalM }}>
+                {failed ? `Could not list the files. ${failed}` : q.trim() ? `No file name has “${q.trim()}” in it.` : 'This folder has no files yet.'}
+              </Body1>
+            )}
           </div>
           <Caption1 className={s.quickFoot}>↑↓ to move · Enter to preview · Esc to close</Caption1>
         </DialogBody>
@@ -575,9 +625,7 @@ export function FilePreview({
               <Tooltip content="Mention in your message" relationship="label">
                 <Button appearance="subtle" icon={<PnxMention16 />} onClick={() => path && onMention(path)} />
               </Tooltip>
-              <Tooltip content="Copy path" relationship="label">
-                <Button appearance="subtle" icon={<PnxCopy16 />} onClick={() => path && navigator.clipboard.writeText(path).catch(() => undefined)} />
-              </Tooltip>
+              <CopyPath path={path} />
               <Button appearance="subtle" aria-label="Close" icon={<PnxDismiss20 />} onClick={onClose} />
             </div>
           }

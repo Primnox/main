@@ -9,11 +9,13 @@ export const wordCount = (text: string): 'few' | 'some' | 'many' =>
 
 const HIDDEN = { position: 'absolute', width: 1, height: 1, margin: -1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' } as const;
 
-export function Cover({ id, text }: { id: string; text: string }) {
+/** `titled`: the words are the thing's name, not something you said (a Code session whose first
+ *  request is too long to be its head), so they are not read out as yours. */
+export function Cover({ id, text, titled = false }: { id: string; text: string; titled?: boolean }) {
   return (
-    <div data-jump="prompt" className="pnx-cover" data-words={wordCount(text)} style={{ backgroundColor: colourOf(id) }}>
+    <div data-jump={titled ? undefined : 'prompt'} className="pnx-cover" data-words={wordCount(text)} style={{ backgroundColor: colourOf(id) }}>
       <DeskArt seed={id} drawn={(COLOURS as readonly string[]).indexOf(colourOf(id))} />
-      <span style={HIDDEN}>You:</span>
+      {!titled && <span style={HIDDEN}>You:</span>}
       <span className="pnx-cover-words" dir="auto">{text}</span>
     </div>
   );

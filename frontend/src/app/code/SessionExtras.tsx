@@ -42,7 +42,7 @@ const useStyles = makeStyles({
     borderLeft: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     backgroundColor: tokens.colorNeutralBackground2,
   },
-  paneOverlay: { position: 'absolute', top: '49px', right: 0, bottom: 0, width: 'min(100%, 560px)', zIndex: 20, boxShadow: tokens.shadow28 },
+  paneOverlay: { position: 'absolute', top: '56px', right: 0, bottom: 0, width: 'min(100%, 560px)', zIndex: 20, boxShadow: tokens.shadow28 },
   bar: {
     display: 'flex',
     alignItems: 'center',
@@ -170,7 +170,8 @@ function useNativeView(frame: React.RefObject<HTMLDivElement>, url: string, onNa
       return { x: r.left, y: r.top, width: r.width, height: r.height };
     };
     setError(null);
-    native.open(url, rectOf()).catch((e) => setError(String(e)));
+    // The raw exception ("Error: invoke failed …") read as a crash; say what to do instead.
+    native.open(url, rectOf()).catch(() => setError(`The browser could not open ${url}. Check the address, or open it in your own browser.`));
     let last = '';
     const sync = () => {
       const r = el.getBoundingClientRect();
@@ -356,6 +357,7 @@ export function RewindDialog({
 }) {
   const s = useStyles();
   const [what, setWhat] = useState<'code' | 'conversation' | 'both'>('code');
+  const group = useRef<HTMLDivElement>(null);
   const [files, setFiles] = useState<{ path: string; action: 'restore' | 'delete'; conflict: boolean }[] | null>(null);
   const [force, setForce] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -368,7 +370,21 @@ export function RewindDialog({
     if (!turnId) return;
     api
       .codeRewindPreview(sessionId, turnId)
-      .then((r) => setFiles(r.files))
+      .then((r) => {
+        setFiles(r.files);
+        /* With no files to put back, "Restore code" is greyed out; left chosen,
+           it greyed out the main button too, and the dialog looked broken. */
+        if (!r.files.length && onRestoreConversation) {
+          setWhat('conversation');
+          /* Focus was on "Restore code", which just became disabled: it fell to
+             the page, outside the dialog, and Escape and Tab stopped working. */
+          window.requestAnimationFrame(() => {
+            const here = document.activeElement;
+            if (!here || here === document.body || (here as HTMLInputElement).disabled)
+              group.current?.querySelector<HTMLInputElement>('input[value="conversation"]')?.focus();
+          });
+        }
+      })
       .catch((e) => setError(codeError(e)));
   }, [sessionId, turnId]);
   const conflicts = files?.filter((f) => f.conflict).length ?? 0;
@@ -399,13 +415,14 @@ export function RewindDialog({
           <DeskTitle small hue={3} drawn={0}>Rewind to before this request</DeskTitle>
           <DialogContent>
             {onRestoreConversation && (
-              <RadioGroup value={what} onChange={(_, d) => setWhat(d.value as typeof what)} aria-label="What to rewind">
+              <RadioGroup ref={group} value={what} onChange={(_, d) => setWhat(d.value as typeof what)} aria-label="What to rewind">
                 <Radio value="code" label="Restore code" disabled={!!files && !files.length} />
                 <Radio value="conversation" label="Restore conversation" />
                 <Radio value="both" label="Restore code and conversation" disabled={!!files && !files.length} />
               </RadioGroup>
             )}
-            <Body1 className={s.muted}>
+            {/* Each its own line: as inline spans they ran together ("…this way.Nothing to undo"). */}
+            <Body1 block className={s.muted}>
               {what === 'conversation'
                 ? 'Opens a new session that ends just before this request, with the request back in the box to change and send again. Files stay as they are; this session is kept.'
                 : 'Puts back every file Primnox edited in this request and the ones after it. Changes made by commands it ran can’t be undone this way.' +
@@ -413,7 +430,11 @@ export function RewindDialog({
             </Body1>
             {error && <Body1 className={s.warn}>{error}</Body1>}
             {!files && !error && <GooSpinner size="small" label="Checking the files…" />}
-            {files && !files.length && what !== 'conversation' && <Body1>Nothing to undo: Primnox didn't edit any files from here on.</Body1>}
+            {files && !files.length && (
+              <Body1 block style={{ marginTop: tokens.spacingVerticalS }}>
+                {what === 'conversation' ? 'Primnox didn’t edit any files from here on, so there is no code to put back.' : 'Nothing to undo: Primnox didn’t edit any files from here on.'}
+              </Body1>
+            )}
             {files && files.length > 0 && what !== 'conversation' && (
               <div className={s.list}>
                 {files.map((f) => (
@@ -746,8 +767,19 @@ export function StatusDialog({
 export function RulesDialog({ sessionId, open, onClose }: { sessionId: string; open: boolean; onClose: () => void }) {
   const s = useStyles();
   const [rules, setRules] = useState<string[] | null>(null);
+  /* A list that failed to load said "None yet. Every command asks first.",
+     which may be the opposite of true. */
+  const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    if (open) api.codeRules(sessionId).then((r) => setRules(r.rules)).catch(() => setRules([]));
+    if (!open) return;
+    setError(null);
+    api.codeRules(sessionId).then(
+      (r) => setRules(r.rules),
+      (e) => {
+        setRules([]);
+        setError(`Could not read the rules. ${codeError(e)}`);
+      },
+    );
   }, [open, sessionId]);
   return (
     <Dialog open={open} onOpenChange={(_, d) => !d.open && onClose()}>
@@ -759,19 +791,26 @@ export function RulesDialog({ sessionId, open, onClose }: { sessionId: string; o
               Added with “Always allow” on a command. Each covers that command with other arguments, never one chained to
               another. Every other command still asks.
             </Body1>
+            {error && <Body1 block className={s.warn} role="alert">{error}</Body1>}
             {rules == null ? (
-              <GooSpinner size="small" />
-            ) : rules.length ? (
+              <GooSpinner size="small" label="Reading the rules…" />
+            ) : error ? null : rules.length ? (
               <div className={s.list}>
                 {rules.map((r) => (
                   <div key={r} className={s.row}>
                     <span className={s.mono}>{r}</span>
-                    <Tooltip content="Ask again for this command" relationship="label">
+                    <Tooltip content="Ask again for this command" relationship="description">
                       <Button
                         appearance="subtle"
                         size="small"
                         icon={<PnxDelete16 />}
-                        onClick={() => api.deleteCodeRule(sessionId, r).then((x) => setRules(x.rules))}
+                        aria-label={`Ask again for ${r}`}
+                        onClick={() =>
+                          api.deleteCodeRule(sessionId, r).then(
+                            (x) => setRules(x.rules),
+                            (e) => setError(`Could not remove that rule. ${codeError(e)}`),
+                          )
+                        }
                       />
                     </Tooltip>
                   </div>

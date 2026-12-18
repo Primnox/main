@@ -352,3 +352,26 @@ def test_code_run_card_names_what_the_command_is_for():
     assert spec.prompt({"command": "pytest -q", "description": "Run the parser tests."}) == \
         "Run this command in the project folder: Run the parser tests"
     assert spec.prompt({"command": "pytest -q"}) == "Run this command in the project folder"
+
+
+def test_an_archived_session_can_be_found_again(folder):
+    """Archiving had no way back: the chats' archive leaves Code sessions out."""
+    from primnox2.chat import turns
+
+    row = sessions.create(str(folder))
+    turns.archive_conversation(row["id"], True)
+    assert all(s["id"] != row["id"] for s in sessions.list_sessions())
+    found = next(s for s in sessions.list_sessions(archived=True) if s["id"] == row["id"])
+    assert found["archived_at"]
+    turns.archive_conversation(row["id"], False)
+    assert any(s["id"] == row["id"] for s in sessions.list_sessions())
+
+
+def test_a_folder_can_be_made_a_repository(folder):
+    """The Changes pane offers this when it says the folder isn't one."""
+    if project._git_exe() is None:
+        pytest.skip("git is not installed")
+    assert project.git_status(folder)["repo"] is False
+    assert project.init_repo(folder)["repo"] is True
+    with pytest.raises(project.GitError):
+        project.init_repo(folder)

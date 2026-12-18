@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, makeStyles, mergeClasses, shorthands, tokens, Tooltip } from '@fluentui/react-components';
 import { PnxChevronRight12, PnxDismiss12, PnxGlobe16, PnxRecordStop16 } from '@primnox/ui';
+import { codeError } from './errors';
 import { api, type BackgroundJob } from '../../lib/crs';
 import { fmtElapsed } from './nowDoing';
 
@@ -111,6 +112,7 @@ export function BackgroundBar({
   const s = useStyles();
   const [jobs, setJobs] = useState<BackgroundJob[]>([]);
   const [open, setOpen] = useState<string | null>(null);
+  const [failedStop, setFailedStop] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now() / 1000);
   const alive = useRef(true);
 
@@ -143,14 +145,27 @@ export function BackgroundBar({
 
   if (!jobs.length) return null;
 
+  /* A stop that failed only reloaded the list, so a job still running looked
+     like the button had not been pressed. It says so now. */
   const act = (j: BackgroundJob) =>
     api
       .codeStopBackground(sessionId, j.id, !j.running)
-      .then((r) => setJobs(r.jobs))
-      .catch(() => load());
+      .then((r) => {
+        setJobs(r.jobs);
+        setFailedStop(null);
+      })
+      .catch((e) => {
+        setFailedStop(`Could not ${j.running ? 'stop' : 'remove'} “${j.description || j.command}”. ${codeError(e)}`);
+        load();
+      });
 
   return (
     <div className={s.bar} role="region" aria-label="Running in the background">
+      {failedStop && (
+        <span role="alert" className={s.meta} style={{ padding: '2px 8px' }}>
+          {failedStop}
+        </span>
+      )}
       {jobs.map((j) => {
         const isOpen = open === j.id;
         const secs = Math.max(0, Math.round((j.ended ?? now) - j.started));
@@ -158,7 +173,10 @@ export function BackgroundBar({
           ? fmtElapsed(secs)
           : j.stopped
             ? 'stopped'
-            : `exited ${j.exit_code ?? ''}`.trim();
+            : // "exited 1" read as a number, not as a failure.
+              (j.exit_code ?? 0) === 0
+              ? 'finished'
+              : `failed · exit ${j.exit_code}`;
         const failed = !j.running && !j.stopped && (j.exit_code ?? 0) !== 0;
         return (
           <div key={j.id} className={s.row}>
@@ -183,12 +201,12 @@ export function BackgroundBar({
                 </Button>
               )}
               {j.running ? (
-                <Button size="small" appearance="subtle" icon={<PnxRecordStop16 />} aria-label="Stop it" onClick={() => act(j)}>
+                <Button size="small" appearance="subtle" icon={<PnxRecordStop16 />} aria-label={`Stop ${j.description || j.command}`} onClick={() => act(j)}>
                   Stop
                 </Button>
               ) : (
-                <Tooltip content="Remove from the list" relationship="label">
-                  <Button size="small" appearance="subtle" icon={<PnxDismiss12 />} onClick={() => act(j)} />
+                <Tooltip content="Remove from the list" relationship="description">
+                  <Button size="small" appearance="subtle" icon={<PnxDismiss12 />} aria-label={`Remove ${j.description || j.command} from the list`} onClick={() => act(j)} />
                 </Tooltip>
               )}
             </div>

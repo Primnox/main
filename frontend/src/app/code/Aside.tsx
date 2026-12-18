@@ -109,6 +109,12 @@ export function AsideDialog({ sessionId, first, onClose }: { sessionId: string; 
               {asking !== null && <>{asking && <div className={s.asked}>{asking}</div>}<GooSpinner size="tiny" label="Reading the session…" /></>}
             </div>
             {error && <Caption1 role="alert" style={{ color: tokens.colorPaletteRedForeground1 }}>{error}</Caption1>}
+            {/* A recap that failed left only the error: there is no box to ask in again. */}
+            {error && first.recap && asking === null && (
+              <Button size="small" style={{ alignSelf: 'flex-start' }} onClick={() => void ask('', true)}>
+                Try again
+              </Button>
+            )}
             {!first.recap && (
               <form className={s.write} onSubmit={(e) => { e.preventDefault(); send(); }}>
                 <Textarea
@@ -148,7 +154,8 @@ export function ContextDialog({ sessionId, onClose, onCompact }: { sessionId: st
             {error && <Caption1 role="alert" style={{ color: tokens.colorPaletteRedForeground1 }}>{error}</Caption1>}
             {!data ? !error && <GooSpinner size="small" /> : (
               <>
-                <div>{count(data.used)} of {count(data.budget)} tokens, {Math.round((100 * data.used) / data.budget)}%</div>
+                {/* A model that reports no window size made this "NaN%". */}
+                <div>{count(data.used)} of {count(data.budget)} tokens{data.budget > 0 ? `, ${Math.round((100 * data.used) / data.budget)}%` : ''}</div>
                 <div className={s.meter} aria-hidden="true">{data.parts.map((p, i) => p.tokens > 0 && <span key={p.name} style={{ width: `${(100 * p.tokens) / whole}%`, backgroundColor: SHADES[i % SHADES.length] }} />)}</div>
                 <div className={s.rows}>
                   {data.parts.map((p, i) => (

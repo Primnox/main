@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { Cover, wordCount } from '../desk/Cover';
+import { colourOf } from '../desk/colours';
 import { useCallback, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FinishAnnouncer } from '../finishAnnounce';
 import {
@@ -36,12 +37,15 @@ import {
 } from '@fluentui/react-components';
 import { ago } from '../../lib/ago';
 import { Dialog } from '../Dialog';
-import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinFilled12, PnxPinOff16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxUsage16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
+import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinFilled12, PnxPinOff16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxSparkle16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxUsage16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
+import { kindIcon, kindLabel } from '../artifactMeta';
+import { stripToolEcho } from '../code/echo';
+import { diffCounts } from '../code/turnChanges';
 import { api, type CodeEffort, type CodeMode, type CodeSearchHit, type CodeSessionRow } from '../../lib/crs';
 import { codeError } from '../code/errors';
-import { foldExploration, isFinal, latestContext, readingFacts, type CodeTurn, type Item, type PermissionItem, type ToolItem } from '../code/codeFold';
+import { foldAllowed, foldExploration, isFinal, latestContext, gatherThinking, readingFacts, type CodeTurn, type Item, type PermissionItem, type ToolItem } from '../code/codeFold';
 import { useCodeSession, useCodeSessions } from '../code/useCode';
 import {
   ChangesButton,
@@ -146,6 +150,7 @@ const useStyles = makeStyles({
   railSearch: { paddingBottom: tokens.spacingVerticalS, '& > span': { width: '100%', borderRadius: tokens.borderRadiusLarge } },
   sideList: { flex: 1, overflowY: 'auto', padding: `0 ${tokens.spacingHorizontalS} ${tokens.spacingVerticalM}` },
   sideEmpty: { padding: tokens.spacingHorizontalL, color: tokens.colorNeutralForeground3 },
+  sideNote: { display: 'block', margin: `0 ${tokens.spacingHorizontalS} ${tokens.spacingVerticalS}`, padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS}`, borderRadius: tokens.borderRadiusMedium, backgroundColor: tokens.colorNeutralBackground3, color: tokens.colorNeutralForeground2 },
   row: {
     display: 'flex',
     flexDirection: 'column',
@@ -180,6 +185,9 @@ const useStyles = makeStyles({
     ':focus-visible': { opacity: 1 },
   },
   rowMoreOpen: { opacity: 1 },
+  /* An archived session's row: not a button, with Restore always in view beside it. */
+  rowArchived: { paddingRight: '84px', cursor: 'default', color: tokens.colorNeutralForeground2, ':hover': { backgroundColor: 'transparent' } },
+  restore: { position: 'absolute', top: '50%', right: tokens.spacingHorizontalXS, transform: 'translateY(-50%)' },
   rowTitleLine: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, width: '100%', minWidth: 0 },
   pin: { flexShrink: 0, color: tokens.colorNeutralForeground3 },
   /* The open session carries the rail's selection: a lilac wash and an edge
@@ -258,7 +266,16 @@ const useStyles = makeStyles({
 
   main: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0 },
   shell: { flex: 1, minWidth: 0, minHeight: 0, display: 'flex', position: 'relative' },
-  usage: { display: 'inline-flex', alignItems: 'center', gap: '4px', color: tokens.colorNeutralForeground3, padding: `0 ${tokens.spacingHorizontalXS}`, whiteSpace: 'nowrap' },
+  usage: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '4px',
+    color: tokens.colorNeutralForeground3,
+    padding: `0 ${tokens.spacingHorizontalXS}`,
+    whiteSpace: 'nowrap',
+    borderRadius: tokens.borderRadiusMedium,
+    ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '1px' },
+  },
   emptyTip: { color: tokens.colorNeutralForeground3 },
   composerNote: { maxWidth: '840px', margin: `0 auto ${tokens.spacingVerticalS}` },
   note: {
@@ -281,15 +298,17 @@ const useStyles = makeStyles({
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalS,
-    minHeight: '48px',
+    minHeight: '56px',
     padding: `0 ${tokens.spacingHorizontalL}`,
-    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     flexShrink: 0,
   },
+  /* The session's desk colour, so the bar says which thing this is (DESIGN.md, the desk). */
+  headDot: { width: '10px', height: '10px', borderRadius: '50%', flexShrink: 0, marginLeft: tokens.spacingHorizontalXS },
   // The title keeps room for a few words; the folder path gives way first.
-  headTitle: { minWidth: '120px', flexShrink: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  headTitle: { minWidth: '120px', flexShrink: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: tokens.fontWeightBold, letterSpacing: '-0.01em' },
   headTitleNarrow: { minWidth: '64px' },
-  headTools: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, marginLeft: 'auto', minWidth: 0, flexShrink: 1 },
+  // The tools keep their size and the title gives way: shrunk, the tools pushed More past a phone's edge.
+  headTools: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, marginLeft: 'auto', minWidth: 0, flexShrink: 0 },
   folderChip: {
     minWidth: '48px',
     maxWidth: '240px',
@@ -450,6 +469,8 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground2,
   },
   changedOfferText: { flex: 1, minWidth: '200px' },
+  // Yes and Not now stay side by side when the row wraps; on a phone "Not now" fell to a line of its own.
+  changedOfferActions: { display: 'flex', gap: '4px', marginLeft: 'auto' },
   removed: { color: tokens.colorPaletteRedForeground1 },
   chevron: { display: 'inline-flex', flexShrink: 0, color: tokens.colorNeutralForeground3 },
   stepBody: { marginTop: tokens.spacingVerticalXS, marginLeft: '24px' },
@@ -536,6 +557,15 @@ const useStyles = makeStyles({
   liveTasks: { paddingLeft: '30px', minHeight: 0, overflow: 'hidden' },
   liveHint: { paddingLeft: '30px', color: tokens.colorNeutralForeground4 },
   thinking: { color: tokens.colorNeutralForeground3, fontStyle: 'italic', whiteSpace: 'pre-wrap' },
+  request: { width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' },
+  requestBody: { width: '100%', minWidth: 0 },
+  requestFolded: {
+    maxHeight: '240px', // REQUEST_FOLD_PX: makeStyles runs before that is declared
+    overflow: 'hidden',
+    maskImage: 'linear-gradient(to bottom, #000 60%, transparent)',
+    WebkitMaskImage: 'linear-gradient(to bottom, #000 60%, transparent)',
+  },
+  requestMore: { padding: 0, minWidth: 0, marginTop: tokens.spacingVerticalXS, color: tokens.colorBrandForeground1, fontWeight: tokens.fontWeightSemibold },
 
   composerWrap: { flexShrink: 0, padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalXL} ${tokens.spacingVerticalL}` },
   hint: { display: 'block', textAlign: 'center', marginTop: tokens.spacingVerticalXS, color: tokens.colorNeutralForeground3 },
@@ -665,6 +695,36 @@ export function CodeView({
   const [renaming, setRenaming] = useState<CodeSessionRow | null>(null);
   const [deleting, setDeleting] = useState<CodeSessionRow | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  /* What a list action did or why it failed. Pinning, archiving, deleting and
+     starting a session here swallowed their errors (`.catch(() => undefined)`):
+     a failure looked like a button that did nothing. */
+  const [sideNote, setSideNote] = useState<string | null>(null);
+  useEffect(() => {
+    if (!sideNote) return;
+    const t = window.setTimeout(() => setSideNote(null), 6000);
+    return () => window.clearTimeout(t);
+  }, [sideNote]);
+  const failed = (what: string) => (e: unknown) => setSideNote(`${what} ${codeError(e)}`);
+  const [archivedOpen, setArchivedOpen] = useState(false);
+  const [archived, setArchived] = useState<CodeSessionRow[] | null>(null);
+  const showArchived = (open: boolean) => {
+    setArchivedOpen(open);
+    if (!open) return;
+    setArchived(null);
+    api.archivedCodeSessions().then((d) => setArchived(d.sessions), (e) => {
+      setArchived([]);
+      failed('Could not read the archived sessions.')(e);
+    });
+  };
+  const restore = (s: CodeSessionRow) =>
+    api
+      .updateConversation(s.id, { archived: false })
+      .then(async () => {
+        setArchived((rows) => rows?.filter((r) => r.id !== s.id) ?? null);
+        await list.refresh();
+        open(s.id);
+      })
+      .catch(failed('Could not bring that session back.'));
   /* Pinned sessions first, newest pin on top; the rest as the backend sends
      them, most recently worked on first. The filter matches the title and
      the folder. */
@@ -770,6 +830,11 @@ export function CodeView({
         </div>
       )}
       <div className={`pnx-stagger ${inRail ? styles.railList : styles.sideList}`}>
+        {sideNote && (
+          <Caption1 role="status" className={styles.sideNote}>
+            {sideNote}
+          </Caption1>
+        )}
         {list.error && <Caption1 className={styles.sideEmpty}>{list.error}</Caption1>}
         {/* The rail's own rows, so the list lands where its shape was. */}
         {!list.loaded && !list.error && <RailListSkeleton label="Loading sessions…" rows={5} groups={2} twoLine />}
@@ -795,7 +860,7 @@ export function CodeView({
                   <PnxChevronRight12 className={mergeClasses(styles.groupChevron, !isFolded && styles.groupChevronOpen)} />
                   {g.folder ? <PnxFolder16 className={styles.groupIcon} /> : <PnxPinFilled12 className={styles.groupIcon} />}
                   <Caption1Strong className={styles.groupName}>{g.folder ? baseName(g.folder) : 'Pinned'}</Caption1Strong>
-                  {isFolded && live ? <span className={mergeClasses('pnx-live-dot', styles.act_working)} aria-label="A session here is working" /> : null}
+                  {isFolded && live ? <span role="img" className={mergeClasses('pnx-live-dot', styles.act_working)} aria-label="A session here is working" /> : null}
                   <Caption1 key={g.rows.length} className={mergeClasses('pnx-bump', styles.groupCount)}>{g.rows.length}</Caption1>
                 </button>
                 {g.folder && (
@@ -805,7 +870,7 @@ export function CodeView({
                       size="small"
                       className={mergeClasses('pnx-row-more', styles.groupAdd)}
                       icon={<PnxAdd16 />}
-                      onClick={() => void list.create(g.folder!, {}).then((row) => open(row.id)).catch(() => undefined)}
+                      onClick={() => void list.create(g.folder!, {}).then((row) => open(row.id)).catch(failed('Could not start a session there.'))}
                     />
                   </Tooltip>
                 )}
@@ -853,17 +918,17 @@ export function CodeView({
                   </MenuItem>
                   <MenuItem
                     icon={s.pinned_at ? <PnxPinOff16 /> : <PnxPin16 />}
-                    onClick={() => void list.update(s.id, { pinned: !s.pinned_at }).catch(() => undefined)}
+                    onClick={() => void list.update(s.id, { pinned: !s.pinned_at }).catch(failed(s.pinned_at ? 'Could not unpin that session.' : 'Could not pin that session.'))}
                   >
                     {s.pinned_at ? 'Unpin' : 'Pin'}
                   </MenuItem>
                   <MenuItem
                     icon={<PnxAdd20 style={{ width: 16, height: 16 }} />}
-                    onClick={() => void list.create(s.folder, { mode: s.mode }).then((row) => open(row.id)).catch(() => undefined)}
+                    onClick={() => void list.create(s.folder, { mode: s.mode }).then((row) => open(row.id)).catch(failed('Could not start a session there.'))}
                   >
                     New session in this folder
                   </MenuItem>
-                  {/* An archived session comes back from Settings, with the archived chats. */}
+                  {/* An archived session comes back from Archived, at the end of this list. */}
                   <MenuItem
                     icon={<PnxArchive16 />}
                     onClick={() => {
@@ -874,7 +939,13 @@ export function CodeView({
                         setActiveId(next?.id ?? null);
                         setStarting(!next);
                       }
-                      list.update(s.id, { archived: true }).catch(() => undefined);
+                      list
+                        .update(s.id, { archived: true })
+                        .then(() => {
+                          setSideNote(`Archived “${titleOf(s)}”. Archived, at the end of this list, brings it back.`);
+                          if (archivedOpen) showArchived(true);
+                        })
+                        .catch(failed('Could not archive that session.'));
                     }}
                   >
                     Archive
@@ -893,6 +964,39 @@ export function CodeView({
             </div>
           );
         })}
+        {list.loaded && !filter.trim() && (
+          <div className={styles.group} role="group" aria-label="Archived sessions">
+            <div className={styles.groupHead}>
+              <button type="button" className={styles.groupToggle} aria-expanded={archivedOpen} onClick={() => showArchived(!archivedOpen)}>
+                <PnxChevronRight12 className={mergeClasses(styles.groupChevron, archivedOpen && styles.groupChevronOpen)} />
+                <PnxArchive16 className={styles.groupIcon} />
+                <Caption1Strong className={styles.groupName}>Archived</Caption1Strong>
+              </button>
+            </div>
+            {archivedOpen &&
+              (archived === null ? (
+                <Caption1 className={styles.sideEmpty}>Reading…</Caption1>
+              ) : !archived.length ? (
+                <Caption1 className={styles.sideEmpty}>Nothing archived. Archive a session from its menu to put it away here.</Caption1>
+              ) : (
+                archived.map((s) => (
+                  <div key={s.id} className={styles.rowWrap}>
+                    <div className={mergeClasses(styles.row, styles.rowArchived)}>
+                      <span className={styles.rowTitleLine}>
+                        <Body1 className={styles.rowTitle}>{titleOf(s)}</Body1>
+                      </span>
+                      <Caption1 className={styles.rowMeta}>
+                        {baseName(s.folder)} · {ago(s.updated_at)}
+                      </Caption1>
+                    </div>
+                    <Button size="small" appearance="subtle" className={styles.restore} onClick={() => void restore(s)} aria-label={`Restore ${titleOf(s)}`}>
+                      Restore
+                    </Button>
+                  </div>
+                ))
+              ))}
+          </div>
+        )}
         {deepShown.length > 0 && (
           <div className={styles.group} role="group" aria-label="Found inside sessions">
             <div className={styles.groupHead}>
@@ -978,7 +1082,7 @@ export function CodeView({
                     setActiveId(next?.id ?? null);
                     setStarting(!next);
                   }
-                  list.remove(s.id).catch(() => undefined);
+                  list.remove(s.id).catch(failed('Could not delete that session.'));
                 }}
               >
                 Delete
@@ -1015,7 +1119,7 @@ export function CodeView({
                   if (text) await api.send(row.id, text);
                   open(row.id);
                 })
-                .catch(() => undefined)
+                .catch(failed('Could not start the new session.'))
             }
             onOpenSession={(id) => void list.refresh().then(() => open(id))}
           />
@@ -1050,7 +1154,10 @@ function useSessionUsage(sessionId: string, settled: number) {
 
 const fmtTokens = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
 
-const PANE_INLINE_MIN = 1040;
+/* Below this the Tasks, Browser and similar panes lie over the session. At 1040
+   a 1280px window with the session list open (1016px left) laid Tasks over the
+   composer's send button; 900 leaves the transcript 600px beside a pane. */
+const PANE_INLINE_MIN = 900;
 
 /* The open session's folder, for the approval card's "in <folder>". */
 const FolderContext = createContext('');
@@ -1156,6 +1263,14 @@ function Session({
   const [quickOpen, setQuickOpen] = useState(false);
   const [preview, setPreview] = useState<{ path: string; line?: number } | null>(null);
   const [artifactId, setArtifactId] = useState<string | null>(null);
+  /* What the session made (pages, diagrams, documents), newest first. Only
+     each one's card in the transcript led to it, so a long session's first
+     artifact meant scrolling back to find it. */
+  const made = useMemo(() => {
+    const byId = new Map<string, Extract<Item, { k: 'artifact' }>>();
+    for (const t of turns) for (const it of t.items) if (it.k === 'artifact') byId.set(it.id, it);
+    return [...byId.values()].reverse();
+  }, [turns]);
   const [browserOpen, setBrowserOpen] = useState(false);
   const [rewindTurn, setRewindTurn] = useState<string | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -1677,7 +1792,7 @@ function Session({
         ) : null}
         {ctxTight && (
           <Button appearance="primary" size="small" disabled={!!running} onClick={() => command('compact')}>
-            Summarise and continue
+            Summarise into a fresh session
           </Button>
         )}
       </PopoverSurface>
@@ -1689,7 +1804,8 @@ function Session({
       content={`${usage.tokens.toLocaleString()} tokens in this session${usage.cost != null ? ` · $${usage.cost.toFixed(usage.cost < 1 ? 3 : 2)}${usage.known ? '' : ' or more'}` : ''}`}
       relationship="description"
     >
-      <Caption1 className={styles.usage}>
+      {/* Focusable, so the tooltip with the exact count and cost opens from the keyboard too. */}
+      <Caption1 className={styles.usage} tabIndex={0} aria-label={`${fmtTokens(usage.tokens)} tokens used in this session`}>
         <PnxUsage16 /> {fmtTokens(usage.tokens)}
       </Caption1>
     </Tooltip>
@@ -1706,6 +1822,7 @@ function Session({
               <Button appearance="subtle" icon={<PnxHistory20 />} onClick={onShowSessions} />
             </Tooltip>
           )}
+          {session.turn_count > 0 && <span className={styles.headDot} style={{ backgroundColor: colourOf(session.id) }} aria-hidden />}
           <Subtitle2 className={mergeClasses(styles.headTitle, narrow && styles.headTitleNarrow)}>
             {session.turn_count ? session.title : 'New session'}
           </Subtitle2>
@@ -1724,6 +1841,11 @@ function Session({
               compact={narrow}
               onOpen={() => openChanges('session')}
             />
+            {/* On a phone the bar held twelve buttons in 375px: the title was cut
+                to two words and five tools ran off the edge, out of reach. There
+                they are in More instead. */}
+            {!narrow && (
+              <>
             <Tooltip content={`Find a file (${keyHint(['Ctrl', 'P'])})`} relationship="label">
               <Button appearance="subtle" size="small" icon={<PnxDocumentSearch16 />} onClick={() => setQuickOpen(true)} />
             </Tooltip>
@@ -1747,6 +1869,28 @@ function Session({
                 {tasks ? `${tasks.tasks.filter((t) => t.status === 'done').length}/${tasks.tasks.length}` : null}
               </ToggleButton>
             </Tooltip>
+            <Menu>
+              <MenuTrigger disableButtonEnhancement>
+                <Tooltip content={made.length ? `Artifacts (${made.length})` : 'Artifacts (none yet)'} relationship="label">
+                  <ToggleButton appearance="subtle" size="small" checked={!!artifactId} icon={<PnxSparkle16 />}>
+                    {made.length ? made.length : null}
+                  </ToggleButton>
+                </Tooltip>
+              </MenuTrigger>
+              <MenuPopover>
+                <MenuList>
+                  {made.length ? (
+                    made.map((a) => (
+                      <MenuItem key={a.id} icon={kindIcon(a.kind)} secondaryContent={kindLabel(a.kind, a.language)} onClick={() => setArtifactId(a.id)}>
+                        {a.title}
+                      </MenuItem>
+                    ))
+                  ) : (
+                    <MenuItem disabled>Nothing made yet. Ask for a page, a diagram or a document and it opens here.</MenuItem>
+                  )}
+                </MenuList>
+              </MenuPopover>
+            </Menu>
             <Tooltip content={freshUrl ? `Browser · ${freshUrl.replace(/^https?:\/\//, '')} just started` : 'Browser'} relationship="label">
               <ToggleButton
                 appearance="subtle"
@@ -1763,6 +1907,8 @@ function Session({
                 }}
               />
             </Tooltip>
+              </>
+            )}
             <Menu>
               <MenuTrigger disableButtonEnhancement>
                 <Tooltip content="More" relationship="label">
@@ -1771,6 +1917,50 @@ function Session({
               </MenuTrigger>
               <MenuPopover>
                 <MenuList>
+                  {narrow && (
+                    <>
+                      <MenuItem icon={<PnxDocumentSearch16 />} onClick={() => setQuickOpen(true)}>
+                        Find a file
+                      </MenuItem>
+                      <MenuItem icon={<PnxTerminal20 style={{ width: 16, height: 16 }} />} onClick={() => setTermOpen((o) => !o)}>
+                        {termOpen ? 'Hide the terminal' : 'Terminal'}
+                      </MenuItem>
+                      <MenuItem icon={<PnxTaskList16 />} onClick={() => showTasks(!tasksOpen)}>
+                        {tasks ? `Tasks (${tasks.tasks.filter((t) => t.status === 'done').length}/${tasks.tasks.length})` : 'Tasks'}
+                      </MenuItem>
+                      <Menu>
+                        <MenuTrigger disableButtonEnhancement>
+                          <MenuItem icon={<PnxSparkle16 />}>{made.length ? `Artifacts (${made.length})` : 'Artifacts'}</MenuItem>
+                        </MenuTrigger>
+                        <MenuPopover>
+                          <MenuList>
+                            {made.length ? (
+                              made.map((a) => (
+                                <MenuItem key={a.id} icon={kindIcon(a.kind)} onClick={() => setArtifactId(a.id)}>
+                                  {a.title}
+                                </MenuItem>
+                              ))
+                            ) : (
+                              <MenuItem disabled>Nothing made yet.</MenuItem>
+                            )}
+                          </MenuList>
+                        </MenuPopover>
+                      </Menu>
+                      <MenuItem
+                        icon={<PnxGlobe16 />}
+                        onClick={() => {
+                          if (freshUrl) {
+                            setBrowserStart(freshUrl);
+                            setFreshUrl(null);
+                            showBrowser(true);
+                          } else showBrowser(!browserOpen);
+                        }}
+                      >
+                        {browserOpen ? 'Hide the browser' : freshUrl ? `Browser · ${freshUrl.replace(/^https?:\/\//, '')}` : 'Browser'}
+                      </MenuItem>
+                      <MenuDivider />
+                    </>
+                  )}
                   <MenuItem icon={<PnxBranch16 />} onClick={() => void fork()} disabled={!turns.length}>
                     Fork this session
                   </MenuItem>
@@ -1785,7 +1975,8 @@ function Session({
                     disabled={!turns.length || !!running}
                     onClick={() => void send(COMPACT_PROMPT).catch((e) => setActionError(codeError(e)))}
                   >
-                    Compact into a fresh session
+                    {/* One name for one action: it was also "Summarise and continue" and "Summarise into a fresh session". */}
+                    Summarise into a fresh session
                   </MenuItem>
                   <MenuItem icon={<PnxShield16 />} onClick={() => setRulesOpen(true)}>
                     Commands that run without asking…
@@ -1973,8 +2164,10 @@ function Session({
                 turn={t}
                 focused={focused}
                 coverId={i === 0 ? session.id : undefined}
+                coverTitle={i === 0 && session.turn_count ? session.title : undefined}
                 onAnswer={code.answer}
-                onRetry={() => code.retry(t.id).catch(() => undefined)}
+                onRetry={() => code.retry(t.id).catch((e) => setActionError(codeError(e)))}
+                newest={i === turns.length - 1}
                 onComment={comment}
                 onOpenFile={openFile}
                 onOpenArtifact={setArtifactId}
@@ -2109,7 +2302,8 @@ function Session({
                 .catch((e) => setActionError(codeError(e)))
             }
             running={!!running}
-            onStop={() => running && code.cancel(running.id).catch(() => undefined)}
+            // A stop that failed looked like one that worked while the request ran on.
+            onStop={() => running && code.cancel(running.id).catch((e) => setActionError(`Could not stop it. ${codeError(e)}`))}
             onRewind={() => {
               const last = [...turns].reverse().find((t) => isFinal(t.status));
               if (last) setRewindTurn(last.id);
@@ -2122,7 +2316,8 @@ function Session({
                 ? 'Primnox is working. Type to steer it…'
                 : mode === 'plan'
                   ? `Describe what to plan in ${baseName(session.folder)}…`
-                  : `Ask Primnox to work in ${baseName(session.folder)}…  (/ commands · @ files)`
+                  : // The hint wrapped onto a second line in a phone's box; the keys still work there.
+                    `Ask Primnox to work in ${baseName(session.folder)}…${narrow ? '' : ' (/ commands · @ files)'}`
             }
             leading={
               <FolderMenu sessionId={session.id} folder={session.folder} vscode={vscode} onError={setActionError}>
@@ -2246,6 +2441,7 @@ function YouText({ text, compact }: { text: string; compact: boolean }) {
   const [full, setFull] = useState(false);
   const label = useMemo(() => (compact ? null : commandLabel(text)), [text, compact]);
   if (compact) return <Body1 className={styles.you}>Summarise this session to continue in a fresh one.</Body1>;
+  if (!label && wordCount(text) === 'many') return <LongRequest text={text} />;
   if (!label) return <div className="pnx-you" data-words={wordCount(text)}><Body1 className="pnx-you-words" block style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{text}</Body1></div>;
   return (
     <div className={styles.you}>
@@ -2259,6 +2455,35 @@ function YouText({ text, compact }: { text: string; compact: boolean }) {
   );
 }
 
+/* A brief pasted into Code (a spec, a list of requirements) was set as raw
+   text in a grey box that filled the first screen: `# Build FREQUENCY` and
+   all. It reads as what it is, formatted, and folds to its first lines. */
+const REQUEST_FOLD_PX = 240;
+
+function LongRequest({ text }: { text: string }) {
+  const styles = useStyles();
+  const [full, setFull] = useState(false);
+  const [folds, setFolds] = useState(false);
+  const body = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = body.current;
+    if (el) setFolds(el.scrollHeight > REQUEST_FOLD_PX + 48);
+  }, [text]);
+  const folded = folds && !full;
+  return (
+    <div className={mergeClasses('pnx-you', styles.request)} data-words="many">
+      <div ref={body} className={mergeClasses(styles.requestBody, folded && styles.requestFolded)}>
+        <MarkdownMessage text={text} />
+      </div>
+      {folds && (
+        <Button appearance="transparent" size="small" className={styles.requestMore} aria-expanded={full} onClick={() => setFull((f) => !f)}>
+          {full ? 'Show less' : 'Show the whole request'}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 const FOCUS_KEY = 'primnox.code.focus';
 
 /** A worktree's project: a race, a batch or a session of its own is listed with the project it works on. */
@@ -2268,6 +2493,8 @@ function TurnBlock({
   turn,
   focused,
   coverId,
+  coverTitle,
+  newest = true,
   onAnswer,
   onRetry,
   onComment,
@@ -2285,6 +2512,10 @@ function TurnBlock({
   focused?: boolean;
   /** The session's first request, whose words are its head (desk/Cover.tsx). */
   coverId?: string;
+  /** The session's name: the head instead, when the first request is a long brief. */
+  coverTitle?: string;
+  /** The last request: only it offers to try a failure again; later ones went on without it. */
+  newest?: boolean;
   onAnswer: (jobId: string, choice: string, text?: string) => Promise<unknown>;
   onRetry: () => void;
   onComment: (path: string, line: string, note: string) => void;
@@ -2309,11 +2540,20 @@ function TurnBlock({
     (it) => (it.k === 'permission' && !it.resolved) || (it.k === 'question' && !it.answered),
   );
   const secs = Math.max(0, Math.round((Date.now() - (turn.startedAt || Date.now())) / 1000));
+  /* Which request a Rewind or Fork belongs to: a long session had a dozen
+     buttons all called "Rewind", the same to a screen reader. */
+  const gist = useMemo(() => {
+    const first = turn.userText.replace(/^#+\s*/, '').split('\n').find((l) => l.trim()) ?? '';
+    return first.length > 48 ? `${first.slice(0, 47).trimEnd()}…` : first.trim();
+  }, [turn.userText]);
   /* The task list is rewritten as the work goes; one row per rewrite was a
      column of "Tasks". Only the newest stays, and none while the live list
      under the working line shows it. */
   const lastPlan = turn.items.reduce((at, it, i) => (it.k === 'tool' && it.name === 'code_plan' ? i : at), -1);
-  const every = turn.items.filter((it, i) => !(it.k === 'tool' && it.name === 'code_plan') || (i === lastPlan && !live));
+  const { items: thought, thoughts } = gatherThinking(
+    turn.items.filter((it, i) => !(it.k === 'tool' && it.name === 'code_plan') || (i === lastPlan && !live)),
+  );
+  const every = foldAllowed(thought);
   const answer = every.reduce((at, it, i) => (it.k === 'text' ? i : at), -1);
   // What still needs an answer is never put away with the steps.
   const shown = focused
@@ -2326,23 +2566,36 @@ function TurnBlock({
     <article className={mergeClasses(styles.turn, fresh && 'pnx-reply-in')}>
       {turn.userText && (
         <div className={styles.youWrap} data-jump="prompt">
-          {coverId && !isCompactTurn(turn) && !commandLabel(turn.userText) && wordCount(turn.userText) !== 'many' ? (
-            <Cover id={coverId} text={turn.userText} />
-          ) : (
-            <YouText text={turn.userText} compact={isCompactTurn(turn)} />
-          )}
+          {(() => {
+            /* Every session opens on its desk colour. A short first request is
+               its head; a long brief (a pasted spec) is read below a head that
+               carries the session's name, as its tile on the desk does. */
+            const plain = !!coverId && !isCompactTurn(turn) && !commandLabel(turn.userText);
+            const long = wordCount(turn.userText) === 'many';
+            const title = coverTitle?.trim();
+            if (plain && !long) return <Cover id={coverId!} text={turn.userText} />;
+            const you = <YouText text={turn.userText} compact={isCompactTurn(turn)} />;
+            if (plain && title && wordCount(title) !== 'many')
+              return (
+                <>
+                  <Cover id={coverId!} text={title} titled />
+                  {you}
+                </>
+              );
+            return you;
+          })()}
           {(onFork || onRewind) && (
             <div className={mergeClasses('pnx-turn-actions', styles.turnActions)}>
               {onRewind && (
-                <Tooltip content="Go back to before this request: its file changes, the conversation, or both" relationship="label">
-                  <Button appearance="subtle" size="small" icon={<PnxUndo16 />} onClick={onRewind}>
+                <Tooltip content="Go back to before this request: its file changes, the conversation, or both" relationship="description">
+                  <Button appearance="subtle" size="small" icon={<PnxUndo16 />} onClick={onRewind} aria-label={`Rewind to before “${gist}”`}>
                     Rewind
                   </Button>
                 </Tooltip>
               )}
               {onFork && (
-                <Tooltip content="A new session with the conversation up to here" relationship="label">
-                  <Button appearance="subtle" size="small" icon={<PnxBranch16 />} onClick={onFork}>
+                <Tooltip content="A new session with the conversation up to here" relationship="description">
+                  <Button appearance="subtle" size="small" icon={<PnxBranch16 />} onClick={onFork} aria-label={`Fork from “${gist}”`}>
                     Fork
                   </Button>
                 </Tooltip>
@@ -2352,6 +2605,7 @@ function TurnBlock({
         </div>
       )}
       <div className={mergeClasses(styles.steps, fresh && 'pnx-flow')}>
+        {thoughts && !focused && <Thinking text={thoughts} />}
         {(live ? shown.map((item, index) => ({ kind: 'item' as const, item, index })) : foldExploration(shown)).map((e) =>
           e.kind === 'explored' ? (
             <ExploredRow key={`x${e.start}`} summary={e.summary} count={e.items.length}>
@@ -2414,7 +2668,7 @@ function TurnBlock({
           <MessageBar intent="error" layout="multiline" data-jump="error">
             <MessageBarBody>{turn.error.message}</MessageBarBody>
             {turn.error.code === 'spend_limit' && <AllowMore onAllowed={onRetry} />}
-            {turn.error.retryable && (
+            {turn.error.retryable && newest && (
               <Button size="small" icon={<PnxRefresh16 />} onClick={onRetry}>
                 Retry
               </Button>
@@ -2463,7 +2717,7 @@ function ChangesCard({
           </span>
         </span>
         {onUndo && (
-          <Tooltip content="Put these files back as they were before this request" relationship="label">
+          <Tooltip content="Put these files back as they were before this request" relationship="description">
             <Button size="small" appearance="subtle" icon={<PnxUndo16 />} onClick={onUndo}>
               Undo
             </Button>
@@ -2496,12 +2750,14 @@ function ChangesCard({
           <Caption1 className={styles.changedOfferText}>
             Run <code>{offer.command}</code> after every change, and fix what it reports?
           </Caption1>
-          <Button size="small" appearance="primary" onClick={offer.onYes}>
-            Yes
-          </Button>
-          <Button size="small" appearance="subtle" onClick={offer.onNo}>
-            Not now
-          </Button>
+          <span className={styles.changedOfferActions}>
+            <Button size="small" appearance="primary" onClick={offer.onYes}>
+              Yes
+            </Button>
+            <Button size="small" appearance="subtle" onClick={offer.onNo}>
+              Not now
+            </Button>
+          </span>
         </div>
       )}
     </section>
@@ -2529,12 +2785,12 @@ function ItemView({
 }) {
   const styles = useStyles();
   switch (item.k) {
-    case 'text':
+    case 'text': {
       /* Text around a tool block can be the block's own leftovers: a bare
          ``` the runtime did not strip drew as an empty code box. */
-      return item.text.replace(/`/g, '').trim() ? (
-        <MarkdownMessage text={item.text.trim()} streaming={live && last} />
-      ) : null;
+      const said = stripToolEcho(item.text);
+      return said.replace(/`/g, '').trim() ? <MarkdownMessage text={said.trim()} streaming={live && last} /> : null;
+    }
     case 'thinking':
       return <Thinking text={item.text} />;
     case 'tool':
@@ -2712,11 +2968,18 @@ function ToolStep({
   // A command the model described: the words are the title, the command is inside.
   const described = isRun && !!String(item.args?.description ?? '').trim();
   const hasBody = (isChange && !!item.diff) || (item.output.length > 0) || (isRun && item.status !== 'running');
-  /* Diffs open: they are what the reader wants to check. Command output opens
-     while it runs and when the command failed. */
+  /* Diffs open while the request runs: they are what the reader wants to
+     check. Opened later, a finished session was every file it ever wrote in
+     full, one after another (FREQUENCY: package.json, tsconfig.json, …), so
+     there only a small edit stays open; the rest are a press away, and the
+     changes card reviews them all. Command output opens while it runs, and
+     when it failed in the request still going. */
   const [open, setOpen] = useState<boolean | null>(null);
-  const shownOpen = open ?? (isChange || (isRun && (item.status === 'running' || item.status === 'error')));
-  const counts = item.summary?.match(/\+(\d+)\s*[−-](\d+)/);
+  const fromSummary = item.summary?.match(/\+(\d+)\s*[−-](\d+)/);
+  const counts = fromSummary ? { added: Number(fromSummary[1]), removed: Number(fromSummary[2]) } : isChange ? diffCounts(item.diff) : null;
+  const small = !!counts && counts.added + counts.removed <= 12;
+  const shownOpen =
+    open ?? ((isChange && (live || (item.name === 'code_edit' && small))) || (isRun && (item.status === 'running' || (live && item.status === 'error'))));
 
   // Animated while it runs (StepGlyph, per kind of step); then a check that
   // draws itself on, a cross that shakes, or a shield for a step a rule
@@ -2747,7 +3010,7 @@ function ToolStep({
       <span className={styles.summary}>
         {counts ? (
           <>
-            <span className={styles.added}>+{counts[1]}</span> <span className={styles.removed}>−{counts[2]}</span>
+            <span className={styles.added}>+{counts.added}</span> <span className={styles.removed}>−{counts.removed}</span>
           </>
         ) : isRun || !isChange ? (
           item.status === 'running' ? '' : shortSummary(item)

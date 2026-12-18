@@ -39,7 +39,9 @@ def models(monkeypatch):
             yield "Done."
             return
         value = {"model-a": "'A'", "model-b": "'B'"}.get(override_profile, "0")
-        yield f'<tool name="code_write">{json.dumps({"path": "a.py", "content": f"x = {value}\n"})}</tool>'
+        # Built first: a backslash inside an f-string's braces needs Python 3.12, and the venv is 3.11.
+        call = json.dumps({"path": "a.py", "content": f"x = {value}\n"})
+        yield f'<tool name="code_write">{call}</tool>'
     monkeypatch.setattr(gateway, "stream_completion", fake)
 
 

@@ -53,11 +53,33 @@ describe('commands left running in Code', () => {
     expect(screen.getByRole('button', { expanded: true })).toBeTruthy();
     expect(screen.getByText(/\$ npm run dev/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Stop it' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Stop Start the dev server' }));
     expect(await screen.findByText('stopped')).toBeTruthy();
     expect(stop).toHaveBeenCalledWith('s', 'bg1', false);
-    fireEvent.click(screen.getByRole('button', { name: 'Remove from the list' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Start the dev server from the list' }));
     await vi.waitFor(() => expect(stop).toHaveBeenLastCalledWith('s', 'bg1', true));
     await vi.waitFor(() => expect(screen.queryByText('Start the dev server')).toBeNull());
+  });
+});
+
+describe('a background command that ended', () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('says it failed rather than giving the exit code alone, and says when a stop fails', async () => {
+    const ended = { running: false, stopped: false, ended: Date.now() / 1000 };
+    vi.spyOn(api, 'codeBackground').mockResolvedValue({ jobs: [job({ ...ended, exit_code: 1 }), job({ ...ended, id: 'bg2', description: 'Build', exit_code: 0 })] });
+    vi.spyOn(api, 'codeStopBackground').mockRejectedValue(new Error('offline'));
+    render(
+      <FluentProvider theme={webLightTheme}>
+        <BackgroundBar sessionId="s" poke="0" onOpen={() => undefined} />
+      </FluentProvider>,
+    );
+    expect(await screen.findByText('failed · exit 1')).toBeTruthy();
+    expect(screen.getByText('finished')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Build from the list' }));
+    expect(await screen.findByRole('alert')).toBeTruthy();
   });
 });

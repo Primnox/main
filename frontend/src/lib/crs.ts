@@ -1468,6 +1468,9 @@ export const api = {
 
   /* The Code tab (backend primnox2/coding): conversations bound to a project
      folder, where the code_* tools read, edit and run in that folder. */
+  /** Code sessions put away; the chats' archive leaves them out (coding/routes.py). */
+  archivedCodeSessions: (): Promise<{ sessions: (CodeSessionRow & { archived_at: number })[] }> =>
+    fetch(`${API}/code/sessions/archived`).then(json),
   codeSessions: (): Promise<{
     sessions: CodeSessionRow[];
     recent_folders: string[];
@@ -1552,6 +1555,8 @@ export const api = {
     fetch(`${API}/code/sessions/${id}/git/commits`).then(json),
   codeCheckout: (id: string, branch: string, create = false): Promise<{ ok: boolean; branch: string }> =>
     postJson(`${API}/code/sessions/${id}/git/checkout`, { branch, create }),
+  /** `git init` in the session's folder; answers with its git status afterwards. */
+  codeGitInit: (id: string): Promise<CodeGitStatus> => postJson(`${API}/code/sessions/${id}/git/init`, {}),
   codeCommit: (id: string, message: string, paths?: string[]): Promise<{ ok: boolean; sha: string; output: string }> =>
     postJson(`${API}/code/sessions/${id}/git/commit`, { message, paths }),
   /** A suggested commit message for the uncommitted change; commits nothing. */

@@ -114,6 +114,8 @@
 .pnx-user-row { justify-content: flex-start !important; }
 .pnx-user-row > .fui-Button { order: 2; }
 .pnx-user-row > .pnx-cover { order: 0; }
+/* A Code session headed by its name: the brief it was given sits just under its cover, not on it. */
+.pnx-cover + .pnx-you { margin-top: 10px; }
 .pnx-turn:not(:first-child) { margin-top: 20px; }
 @container pnx-chat (max-width: 520px) {
   .pnx-cover { min-height: 150px; padding: 20px 22px; }
