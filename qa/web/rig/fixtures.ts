@@ -9,7 +9,6 @@ const ctl = async <T = Record<string, never>>(path: string, body: unknown): Prom
 
 export type RigState = {
   id: string;
-  decisions: { state: { message: string } }[];
   completions: { model: string; messages: { role: string; content: unknown }[]; provider?: unknown; at: number; aborted: boolean }[];
   hits: Record<string, number>;
   head: number;

@@ -29,7 +29,7 @@ export interface ModelProfile {
   baseUrl?: string;
   maxOutputTokens?: number;
   temperature?: number;
-  /** Provider-specific request fields (OpenRouter's router settings: jev.ts). */
+  /** Provider-specific request fields (OpenRouter's `models` backups, its web search). */
   extraBody?: Record<string, unknown>;
 }
 

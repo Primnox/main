@@ -35,7 +35,6 @@ type User = {
   files: Map<string, Buffer>;
   /** route name → fault */
   faults: Map<string, Fault>;
-  decisions: { state: { message: string } }[];
   completions: { model: string; messages: { role: string; content: unknown }[]; provider?: unknown; at: number; aborted: boolean }[];
   hits: Record<string, number>;
   telemetry: unknown[];
@@ -52,7 +51,7 @@ function user(email: string, password = 'correct horse'): User {
   if (!u) {
     u = {
       id: crypto.randomUUID(), email, password, tester: true, noticed: true, vault: null, rows: new Map(), head: 0,
-      files: new Map(), faults: new Map(), completions: [], decisions: [], hits: {}, telemetry: [], tokensRevoked: false, usage: null, script: {},
+      files: new Map(), faults: new Map(), completions: [], hits: {}, telemetry: [], tokensRevoked: false, usage: null, script: {},
     };
     users.set(email, u);
     byId.set(u.id, u);
@@ -116,20 +115,6 @@ async function faulted(u: User | null, name: string, res: http.ServerResponse): 
 
 const textOf = (c: unknown): string =>
   typeof c === 'string' ? c : Array.isArray(c) ? c.map((p) => (p as { text?: string }).text ?? '').join('\n') : '';
-
-/** Jev. [[level:2]], [[web:0.9]] and [[artifact:0.9]] in the message set its answers. */
-async function decisions(req: http.IncomingMessage, res: http.ServerResponse) {
-  const raw = JSON.parse((await read(req)).toString()) as { model: string; state: { message: string }; questions: Record<string, unknown> };
-  const u = byId.get(String(req.headers.authorization ?? '').replace('Bearer sk-or-', ''));
-  u?.decisions.push(raw);
-  if (await faulted(u ?? null, 'decisions', res)) return;
-  const of = (k: string, or: number) => Number(new RegExp(`\\[\\[${k}:([\\d.]+)\\]\\]`).exec(raw.state.message)?.[1] ?? or);
-  json(res, 200, {
-    id: 'gen-dec-1', model: 'typesafe/jev-1.14-20261014', provider: 'TypeSafe',
-    answers: { level: { type: 'score', score: of('level', 1), confidence: 0.9 }, web: { type: 'noul', noul: of('web', 0.05) }, artifact: { type: 'noul', noul: of('artifact', 0.05) } },
-    usage: { input_tokens: 480, output_tokens: 70, cost: 0.00002 },
-  });
-}
 
 /** [[say:…]] answers exactly that; [[b64:…]] the decoded text; [[slow:n,ms]] n words, one per ms;
  *  [[status:429]]; [[hang]] accepts, then nothing; [[stall:n]] n words, then nothing; [[cut:n]] n words, then the
@@ -308,8 +293,6 @@ async function render(p: string, url: URL, req: http.IncomingMessage, res: http.
     case 'POST /beta/notice':
       u.noticed = true;
       return json(res, 200, { ok: true });
-    case 'GET /jev/status':
-      return json(res, 200, { today: 0, dayLimit: 50, lastMinute: 0, minuteLimit: 20 });
     case 'POST /telemetry/turn':
       u.telemetry.push(b);
       return json(res, 200, { ok: true });
@@ -335,7 +318,7 @@ async function control(p: string, req: http.IncomingMessage, res: http.ServerRes
   }
   if (p === '/state')
     return json(res, 200, {
-      id: u.id, completions: u.completions, decisions: u.decisions, hits: u.hits, head: u.head, telemetry: u.telemetry, files: u.files.size, vault: u.vault,
+      id: u.id, completions: u.completions, hits: u.hits, head: u.head, telemetry: u.telemetry, files: u.files.size, vault: u.vault,
       rows: [...u.rows.values()].map((r) => ({ ...r, bytes: r.body?.length ?? 0, body: undefined })),
       bodies: [...u.rows.values()].map((r) => r.body ?? '').join('\n').slice(0, 2_000_000),
     });
@@ -358,8 +341,7 @@ const server = http.createServer((req, res) => {
     if (p.startsWith('/sb/')) return supabase(p.slice(3), url, req, res);
     if (p.startsWith('/api/')) return render(p.slice(4), url, req, res);
     if (p === '/or/api/v1/chat/completions') return model(req, res);
-    if (p === '/or/api/v1/decisions') return decisions(req, res);
-    if (p === '/or/api/v1/models') return json(res, 200, { data: [{ id: 'typesafe/jev-router' }, { id: 'rig/model' }] });
+    if (p === '/or/api/v1/models') return json(res, 200, { data: [{ id: 'deepseek/deepseek-v4.1-flash-1214' }, { id: 'rig/model' }] });
     if (p.startsWith('/ctl/')) return control(p.slice(4), req, res);
     let file = path.join(APP, decodeURIComponent(p));
     if (!file.startsWith(APP) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(APP, 'index.html');

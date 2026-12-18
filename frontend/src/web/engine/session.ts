@@ -28,7 +28,7 @@ import {
   type VaultBlob,
 } from '../../../../web/client/src/crypto';
 import { aadFor } from '../../../../web/client/src/crypto/aad';
-import { claimTesterKey, DEFAULT_MODEL, EARLIER_JEV_MODELS, fetchTesterStatus, TESTER_PROFILE_NAME } from '../../../../web/client/src/model/testerCredit';
+import { claimTesterKey, DEFAULT_MODEL, EARLIER_MODELS, fetchTesterStatus, TESTER_PROFILE_NAME } from '../../../../web/client/src/model/testerCredit';
 import { fetchVault, putVault } from '../../../../web/client/src/vault/remote';
 import { LocalStore } from '../../../../web/client/src/storage/idb';
 import type { ProfileRow } from '../store';
@@ -338,8 +338,9 @@ export class Session {
   /** Sets up the beta credit model when this person has a role. Returns why it
    *  couldn't, in words for them, or null (done, already there, or not a tester). */
   async claimBetaCredit(): Promise<string | null> {
-    // Saved on an earlier default (the one fixed model, or OpenRouter's Auto Router): move it onto Jev. A model the person chose stays.
-    const earlier = (p: { name: string; model: string }) => p.name === TESTER_PROFILE_NAME && EARLIER_JEV_MODELS.includes(p.model);
+    // Saved on an earlier default (the first fixed model, OpenRouter's Auto Router, or Jev): move it onto
+    // today's one. A model the person chose stays.
+    const earlier = (p: { name: string; model: string }) => p.name === TESTER_PROFILE_NAME && EARLIER_MODELS.includes(p.model);
     if (this.keys.profiles.some(earlier))
       await this.saveKeys(
         this.keys.profiles.map((p) => (earlier(p) ? { ...p, model: DEFAULT_MODEL } : p)),

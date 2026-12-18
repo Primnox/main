@@ -48,7 +48,7 @@ Everything that happens is an event with a number, kept in the database and then
 |---|---|
 | `kernel` | Turns, workers, events, failures |
 | `context` | What the model is sent, and summaries |
-| `models` | Services, choosing between them, the Privacy Mirror's gate, Jev |
+| `models` | Services, choosing between them, the Privacy Mirror's gate |
 | `tools` | Every [tool](tools.html), and asking |
 | `coding` | Code sessions, hooks, goals, schedules, rewind |
 | `mcp` | MCP servers |

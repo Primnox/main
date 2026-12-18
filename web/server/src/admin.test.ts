@@ -70,7 +70,7 @@ describe('credit, chats and reply stats', () => {
       served_model: null,
       reason: null,
     });
-    // Jev's own fields: its tier, a switch away from the free router, the model that answered.
+    // Fields older clients send (Jev's tier and switches, until 2026-12-18) are still read.
     expect(
       parseTurnStat({ model: 'Jev · low', status: 'completed', tier: 'low', rerouted: true, served_model: 'qwen/qwen3-32b', reason: 'free models busy', extra: 'x' }),
     ).toMatchObject({ tier: 'low', rerouted: true, served_model: 'qwen/qwen3-32b', reason: 'free models busy' });

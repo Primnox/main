@@ -216,35 +216,3 @@ test('NET-015 beta credit used up: says which limit and when it frees up', sev('
   await expect(app.error).toContainText(/5-hour.*frees up at/);
 });
 
-test('NET-016 the paid models are down: it answers from the free models instead', sev('S1'), async ({ app }) => {
-  await app.who.fault('model:anthropic/claude-haiku-5.5', { status: 404 });
-  await app.ask('plan b');
-  await expect(app.replies.last()).toContainText('Reply to: plan b');
-  expect((await app.who.state()).completions.map((c) => c.model)).toEqual(['anthropic/claude-haiku-5.5', 'openrouter/free']);
-});
-
-test('NET-017 Jev itself goes down with a server error: it should fall back too', sev('S2'), async ({ app }) => {
-  await app.who.fault('model:anthropic/claude-haiku-5.5', { status: 502 });
-  await app.send('plan c');
-  await app.settled();
-  await expect(app.replies.last()).toContainText('Reply to: plan c');
-});
-
-test('JEV-001 Jev decides and the chat never goes to a router: hard moves up and stays, simple moves down', sev('S1'), async ({ app }) => {
-  for (const t of ['hello [[level:0.1]]', 'design a platform [[level:1.9]]', 'now add a login [[level:1]]', 'thanks [[level:0.1]]']) await app.ask(t);
-  const s = await app.who.state();
-  expect(s.decisions).toHaveLength(4);
-  expect(s.telemetry.map((t) => t.tier)).toEqual(['low', 'medium', 'medium', 'low']);
-  // Hard ones think harder on the same model: the costly one is never asked for.
-  expect(new Set(s.completions.map((c) => c.model))).toEqual(new Set(['anthropic/claude-haiku-5.5']));
-});
-
-test('JEV-002 Jev down or hanging: the message is still answered, within two seconds', sev('S1'), async ({ app }) => {
-  await app.who.fault('decisions', { status: 500 });
-  await app.ask('jev is down');
-  await app.who.fault('decisions', { delayMs: 30_000 });
-  const t = Date.now();
-  await app.ask('jev is hanging');
-  expect(Date.now() - t).toBeLessThan(4000);
-  expect((await app.who.state()).completions).toHaveLength(2);
-});

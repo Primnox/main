@@ -2,6 +2,15 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### One model instead of Jev (2026-12-18)
+
+- **Jev is gone.** It read each message and picked a model for it; now the model you choose answers, and nothing in
+  between decides. On Primnox Web the beta credit answers with **DeepSeek V4.1 Flash**
+  (`deepseek/deepseek-v4.1-flash-1214`), and a beta key saved on Jev moves onto it by itself.
+- With it go the free-model fallback on the web, "Jev · low" under replies, the admin dashboard's Jev section,
+  **Stronger model for hard questions** in Settings, and clicking by sight in computer use (`click_seen`,
+  `look_at_window`), which looked through Jev. A window with nothing to read is worked from a screenshot, as before.
+
 ### The model designs your tiles (2026-12-18)
 
 - **A chat's tile on Home is designed by the model** that read it: a few words for what it is, in place of your first

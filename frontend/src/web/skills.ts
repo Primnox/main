@@ -47,7 +47,7 @@ export function pick(text: string): Skill[] {
   return best ? withCompanions(best, scored.slice(1).map((x) => x.s)) : [];
 }
 
-/** What to add to the system prompt for this message. `making`: Jev judged that the person wants a thing made. */
+/** What to add to the system prompt for this message. `making`: the person wants a thing made. */
 export function skillPrompt(text: string, making = false): string {
   const chosen = pick(text);
   // "Something to track my water" names no kind of page; what comes back is one all the same.

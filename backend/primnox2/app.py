@@ -672,12 +672,10 @@ async def spend_today() -> dict:
 
 @app.put("/spend")
 async def change_spend(request: Request) -> dict:
-    """{limit?, strong?}: dollars a day (0: no limit), and whether Jev may use its expensive model."""
+    """{limit}: dollars a day (0: no limit)."""
     body = await _json(request)
-    strong = body.get("strong")
     try:
-        await run_in_threadpool(lambda: spend.change(limit=body.get("limit"),
-                                                     strong=strong if isinstance(strong, bool) else None))
+        await run_in_threadpool(lambda: spend.change(limit=body.get("limit")))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     return await run_in_threadpool(spend.summary)

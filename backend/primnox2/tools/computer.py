@@ -831,19 +831,11 @@ def _blind_advice(target: targets.Target) -> str:
         f"\n{target.label()} exposes no operable accessibility elements. "
         f"{why} The window is NOT empty — it simply cannot be read as a list "
         "of controls, and reporting it to the user as blank would be wrong.\n"
-        + ("Work by sight instead: click_seen clicks what you describe, and "
-           "look_at_window checks what happened. Look after every click."
-           if _can_look() else
-        "Work from a screenshot instead: call read_window with screenshot "
+        + "Work from a screenshot instead: call read_window with screenshot "
         "true, look at where things are, and use click_at with coordinates "
         "measured from the window's top-left corner. Every click is a guess "
         "at that point, so take a fresh screenshot after each one rather than "
-        "assuming it landed."))
-
-
-def _can_look() -> bool:
-    from ..models import jev
-    return jev.connection() is not None
+        "assuming it landed.")
 
 
 def _tree_or_delta(active, snapshot, *, only: bool, full: bool,

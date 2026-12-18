@@ -26,7 +26,6 @@
   "Models/OmniRoute": "Whether OmniRoute is running, and the way to its own screen.",
   "Models/Routing": "What is tried next when a model fails, and how each has been doing.",
   "Models/Daily limit": "The most paid models may cost in a day, $0.25 until you change it. At the limit Primnox stops and asks. Empty means no limit.",
-  "Models/Stronger model for hard questions": "With Jev, lets hard questions go to a model that costs about ten times more. Off until you turn it on.",
   "Models/Compare": "What each provider can do, side by side, and how fast it begins to answer.",
   "Integrations/Integrations": "Connect GitHub, Google, Notion and Slack. See [Apps and the web](integrations.html).",
   "Integrations/Let Primnox search and read the web": "Whether Primnox may look things up online.",

@@ -5,7 +5,7 @@ import { AllowMore, SpendSection } from '../src/app/settings/SpendSection';
 import { replyPrice } from '../src/app/UsagePanel';
 import { api, type Spend } from '../src/lib/crs';
 
-const now = (more: Partial<Spend> = {}): Spend => ({ limit: 0.25, strong: false, spent: 0.031, requests: 12, unpriced: 0, allowed: 0.25, reached: false, ...more });
+const now = (more: Partial<Spend> = {}): Spend => ({ limit: 0.25, spent: 0.031, requests: 12, unpriced: 0, allowed: 0.25, reached: false, ...more });
 const show = (ui: React.ReactNode) => render(<FluentProvider theme={webLightTheme}>{ui}</FluentProvider>);
 beforeEach(() => vi.restoreAllMocks());
 
@@ -37,15 +37,6 @@ describe('the daily limit', () => {
     fireEvent.blur(box);
     expect(await screen.findByText(/as a number/)).toBeInTheDocument();
     expect(change).not.toHaveBeenCalled();
-  });
-  it('the expensive model is off until it is switched on', async () => {
-    vi.spyOn(api, 'spend').mockResolvedValue(now());
-    const change = vi.spyOn(api, 'changeSpend').mockResolvedValue(now({ strong: true }));
-    show(<SpendSection />);
-    const strong = await screen.findByRole('switch', { name: 'Stronger model for hard questions' });
-    expect(strong).not.toBeChecked();
-    fireEvent.click(strong);
-    expect(change).toHaveBeenCalledWith({ strong: true });
   });
   it('one press allows more and tries again', async () => {
     vi.spyOn(api, 'spend').mockResolvedValue(now({ reached: true }));

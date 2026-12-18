@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 280 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 281 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. A request that changes something must come from an origin Primnox knows, or with none at all; a web page you happen to have open is refused.
@@ -207,6 +207,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/conversations/{conversation_id}/established` | What this conversation has settled so far, in words. |
 | `GET` `/conversations/{conversation_id}/feedback` | Get feedback. |
 | `GET` `/conversations/{conversation_id}/history` | History. |
+| `POST` `/conversations/{conversation_id}/tile` | The chat's desk tile, designed by the model now if it has none yet (chat/tiles.py): the desk asks for one for a chat from before tiles were designed. |
 | `POST` `/conversations/{conversation_id}/turns` | Create turn. |
 
 ## courses
@@ -388,7 +389,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | Route | What it does |
 |---|---|
 | `GET` `/spend` | What paid models cost today, and the most they may (models/spend.py). |
-| `PUT` `/spend` | {limit?, strong?}: dollars a day (0: no limit), and whether Jev may use its expensive model. |
+| `PUT` `/spend` | {limit}: dollars a day (0: no limit). |
 | `POST` `/spend/allow` | As much again as the limit, for today only. |
 
 ## tasks

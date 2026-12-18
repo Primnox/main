@@ -765,7 +765,7 @@ const putJson = <T>(url: string, body: unknown): Promise<T> =>
   fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(json);
 
 /** What paid models cost today, and the most they may (backend models/spend.py). `limit` 0: none. */
-export type Spend = { limit: number; strong: boolean; spent: number; requests: number; unpriced: number; allowed: number; reached: boolean };
+export type Spend = { limit: number; spent: number; requests: number; unpriced: number; allowed: number; reached: boolean };
 
 export type CodeHookRow = { event: string; matcher: string; command: string; timeout?: number; source: string; type?: 'command' | 'http' | 'prompt'; if?: string; async?: boolean };
 export type CodeDirs = { folders: { folder: string; exists: boolean }[] };
@@ -1600,7 +1600,7 @@ export const api = {
   removeCodeWorktree: (id: string, deleteBranch: boolean, force = false): Promise<{ ok: boolean; removed: string }> =>
     fetch(`${API}/code/sessions/${id}/worktree?delete_branch=${deleteBranch}&force=${force}`, { method: 'DELETE' }).then(json),
   spend: (): Promise<Spend> => fetch(`${API}/spend`).then(json),
-  changeSpend: (to: { limit?: number; strong?: boolean }): Promise<Spend> => putJson<Spend>(`${API}/spend`, to),
+  changeSpend: (to: { limit?: number }): Promise<Spend> => putJson<Spend>(`${API}/spend`, to),
   allowMoreSpend: (): Promise<Spend> => postJson(`${API}/spend/allow`),
   codeDirs: (id: string): Promise<CodeDirs> => fetch(`${API}/code/sessions/${id}/dirs`).then(json),
   addCodeDir: (id: string, folder: string): Promise<CodeDirs> => postJson(`${API}/code/sessions/${id}/dirs`, { folder }),

@@ -4,14 +4,16 @@
    which follows the tester to their other devices. */
 
 import type { ProfileInput } from '../vault/keys';
-import { JEV_MODEL } from './jev';
 
 export const TESTER_PROFILE_NAME = 'Primnox beta credit';
-// Jev (jev.ts) picks per message: free models first, paid ones for hard work while the budget allows.
-export const DEFAULT_MODEL = JEV_MODEL;
-/** The one fixed model beta keys used before Jev; saved profiles move off it (engine/session.ts). */
-export const OLD_DEFAULT_MODEL = 'google/gemini-2.5-flash-lite';
-export { EARLIER_JEV_MODELS } from './jev';
+/** The one model every message on beta credit goes to. Until 2026-12-18 Jev, a decision model,
+ *  picked one per message from a list; the owner chose a single model instead. About $0.03 in and
+ *  $0.46 out per million tokens (openrouter.ai, 2026-12-18). */
+export const DEFAULT_MODEL = 'deepseek/deepseek-v4.1-flash-1214';
+/** Models beta profiles were saved with before: the first fixed one, OpenRouter's Auto Router, and
+ *  Jev (`typesafe/jev-router` meant "Jev picks"). Saved profiles move onto DEFAULT_MODEL
+ *  (engine/session.ts); a model the person chose themselves stays. */
+export const EARLIER_MODELS = ['google/gemini-2.5-flash-lite', 'openrouter/auto', 'typesafe/jev-router'];
 
 export interface TesterCreditDeps {
   base: string;

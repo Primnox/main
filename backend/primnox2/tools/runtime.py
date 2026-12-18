@@ -54,7 +54,6 @@ from ..agenda import tools as _agenda_tools  # noqa: F401  — the calendar
 # lose run_python too.
 try:
     from . import computer  # noqa: F401
-    from . import jev_eyes  # noqa: F401  — clicking by sight, through Jev
     COMPUTER_USE = True
     COMPUTER_USE_UNAVAILABLE = ""
 except Exception as _exc:                       # pragma: no cover - platform
@@ -312,8 +311,7 @@ def _focus(conversation_id: "str | None", user_text: "str | None" = None) -> "st
             return "desktop"
     except Exception:                                    # pragma: no cover
         return None
-    from ..models import jev
-    if user_text is not None and not jev.needs_screen():
+    if user_text is not None:
         from ..cognition.tool_domain import continues_desktop, names_open_window, wants_desktop
         if (not wants_desktop(user_text)
                 and not names_open_window(user_text, _open_window_titles())

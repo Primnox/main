@@ -14,8 +14,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { PnxChevronDown, PnxSettings } from '@primnox/ui';
+import { shownName } from '../lib/modelLabel';
 import { IS_WEB } from '../lib/platform';
-import { jevName } from '../lib/jevName';
 import { api } from '../lib/crs';
 
 interface ModelProfile {
@@ -97,8 +97,7 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
   };
 
   const active = profiles.find((p) => p.active);
-  // Testers see which model answers, not how it's paid for.
-  const shown = (p?: { name: string; model: string }) => (p && (jevName(p.model) ?? p.name));
+  const shown = (p?: { name: string; model: string }) => (p ? shownName(p) : undefined);
 
   const select = async (name: string) => {
     setBusy(name);
@@ -148,7 +147,6 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
               {shown(p)}
             </MenuItemRadio>
           ))}
-          {/* On the web Jev sets how hard to think, per message. */}
           {withEffort && !IS_WEB && (
             <>
               <MenuDivider />

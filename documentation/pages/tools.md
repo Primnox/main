@@ -4,7 +4,7 @@ lead: Everything the model can ask Primnox to do, and which of it asks you first
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-Primnox has 93 tools on Windows. The model asks for one, the app checks the request, asks you if it has to, runs it and hands back the result.
+Primnox has 91 tools on Windows. The model asks for one, the app checks the request, asks you if it has to, runs it and hands back the result.
 
 Under **Takes**, a `?` marks what can be left out. Under **Asks**: *every time* can't be switched off in Settings; *when set to* follows **Settings › Advanced › Permissions**; *no* only reads, or changes something inside Primnox that you can undo.
 
@@ -78,9 +78,7 @@ In a [Code session](code-permissions.html) the session's mode and the project's 
 | `end_control` | Lets go of a window | `window`?, `all`?, `reason`? | no |
 | `read_window` | Reads a window's controls and text | `window`?, `only_actionable`?, `full`?, `find`?, `screenshot`? | no |
 | `read_page` | Reads the web page in a controlled browser window | `window`?, `full`?, `find`? | no |
-| `look_at_window` | Checks a statement against a picture of the window | `window`?, `statement` | no |
 | `click_element` | Uses a control it read | `window`?, `ref`, `button`?, `action`? | no |
-| `click_seen` | Clicks something by how it looks | `window`?, `what`, `button`?, `double`? | no |
 | `click_at` | Clicks a point | `window`?, `x`, `y`, `button`?, `double`? | no |
 | `type_into` | Fills in a field | `window`?, `text`, `ref`?, `append`?, `take_focus`? | no |
 | `press_keys` | Presses keys | `window`?, `keys`, `take_focus`? | no |

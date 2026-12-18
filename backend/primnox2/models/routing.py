@@ -27,7 +27,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 
-from . import health, jev
+from . import health
 
 log = logging.getLogger("primnox2.routing")
 
@@ -241,8 +241,6 @@ def _candidate_from_row(row: dict, *, origin: str, preference: float,
                   name, base, model)
         return None
 
-    model, stand_ins = jev.writer(base, model)
-
     # `kind`, not the URL — a gateway listening on 127.0.0.1 is a cloud
     # destination wearing a local address, and treating it as on-device
     # here would let a local session fall back to it and skip scrubbing.
@@ -264,8 +262,7 @@ def _candidate_from_row(row: dict, *, origin: str, preference: float,
 
     return Candidate(
         label=name,
-        provider=_provider_for(base, str(row.get("api_type") or "openai"), key, model, kind,
-                               *([stand_ins] if stand_ins else [])),
+        provider=_provider_for(base, str(row.get("api_type") or "openai"), key, model, kind),
         # OmniRoute answers on its free tier with nothing configured, so a
         # keyless gateway belongs in the chain; a keyless cloud endpoint
         # does not, and was filtered out above.
