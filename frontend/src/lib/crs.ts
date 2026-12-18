@@ -1119,6 +1119,9 @@ export const api = {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(patch),
   }).then(json),
+  /** The chat's desk tile, designed by the model now if it has none (backend chat/tiles.py). */
+  designTile: (id: string): Promise<{ id: string; tile: unknown }> =>
+    fetch(`${API}/conversations/${id}/tile`, { method: 'POST' }).then(json),
   /** Permanent. Archiving is a PATCH; this is the one that does not come back. */
   closeConversation: (id: string) =>
     fetch(`${API}/conversations/${id}`, { method: 'DELETE' }).then(json),

@@ -39,6 +39,17 @@ export function colourOf(key: string): string {
   return COLOURS[known[key]] ?? COLOURS[0];
 }
 
+/** The colour the model chose for a thing's tile (tiles.ts). Kept like any other, so the chat it
+ *  opens into wears it too (Cover.tsx); a neighbour that already wears it still moves it on (dress). */
+export function prefer(key: string, colour: number): void {
+  const known = load();
+  if (colour < 0 || colour >= COLOURS.length || known[key] === colour) return;
+  // Re-added at the end: the next new thing then takes the colour after this one.
+  delete known[key];
+  known[key] = colour;
+  save();
+}
+
 /** Colours for a desk: what has one keeps it, unless a neighbour already wears it. */
 export function dress(keys: string[], keep: (key: string) => boolean = () => true): string[] {
   const known = load();

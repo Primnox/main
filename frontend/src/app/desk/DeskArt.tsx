@@ -80,7 +80,8 @@ function steps(r: () => number) {
     <circle cx={n(p[p.length - 1][0])} cy={n(p[p.length - 1][1])} r="17" fill="currentColor" stroke="none" />
   </>);
 }
-// In the order of the colours (colours.ts): five things on a desk are then never drawn alike.
+// In the order of the colours (colours.ts): five things on a desk are then never drawn alike. Named
+// in this order for the model in tiles.ts (TILE_PATTERNS).
 const DRAWN = [hills, orbits, steps, petals, tide, bars];
 
 export const DeskArt = memo(function DeskArt({ seed, drawn, className = 'pnx-tile-art' }: { seed: string; drawn: number; className?: string }) {

@@ -291,7 +291,8 @@ def list_conversations(limit: int = 100, archived: bool = False) -> list[dict]:
     rows = db.connect().execute(
         "SELECT c.*, (SELECT COUNT(*) FROM turns t WHERE t.conversation_id = c.id) AS turn_count,"
         "       (EXISTS(SELECT 1 FROM conversation_memory_off m WHERE m.conversation_id = c.id)"
-        "        OR EXISTS(SELECT 1 FROM folder_memory_off f WHERE f.folder_id = c.folder_id)) AS memory_off"
+        "        OR EXISTS(SELECT 1 FROM folder_memory_off f WHERE f.folder_id = c.folder_id)) AS memory_off,"
+        "       (SELECT tile FROM conversation_tiles d WHERE d.conversation_id = c.id) AS tile"
         "  FROM conversations c"
         f" WHERE c.archived_at IS {'NOT NULL' if archived else 'NULL'}"
         # `c.id DESC` is the tiebreak, and it is not cosmetic: two conversations
@@ -303,6 +304,10 @@ def list_conversations(limit: int = 100, archived: bool = False) -> list[dict]:
         (limit,),
     )
     listed = [dict(r) for r in rows]
+    # The desk's tile for each, as the model designed it (chat/tiles.py); None for one it hasn't.
+    from . import tiles
+    for c in listed:
+        c["tile"] = tiles.read(c.get("tile"))
     if not archived:
         listed += ephemeral.list_conversations()
 
@@ -466,6 +471,7 @@ def delete_conversation(conversation_id: str) -> dict:
         if cur.rowcount == 0:
             raise KeyError(conversation_id)
         c.execute("DELETE FROM conversation_memory_off WHERE conversation_id = ?", (conversation_id,))
+        c.execute("DELETE FROM conversation_tiles WHERE conversation_id = ?", (conversation_id,))
     return {"id": conversation_id, "deleted": True}
 
 

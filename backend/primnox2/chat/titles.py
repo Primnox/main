@@ -92,29 +92,58 @@ def _swap(conversation_id: str, expected: str, title: str) -> bool:
         return cur.rowcount == 1
 
 
+def _asks(want_title: bool, want_tile: bool) -> tuple[str, dict]:
+    """The system prompt and schema for what is wanted: a name, a tile (tiles.py), or both in one call."""
+    from . import tiles
+    props: dict = {}
+    if want_title:
+        props["title"] = {"type": "string"}
+    if want_tile:
+        props["tile"] = tiles.SCHEMA
+    if want_title and want_tile:
+        system = SYSTEM.replace('{\"title\": \"...\"}', '{\"title\": \"...\", \"tile\": {...}}') + " " + tiles.PROMPT
+    elif want_title:
+        system = SYSTEM
+    else:
+        system = tiles.SYSTEM
+    return system, {"type": "object", "properties": props, "required": list(props)}
+
+
 def name_conversation(conversation_id: str, question: str, reply: str, *,
-                      call: Callable | None = None) -> str | None:
-    """Ask for a title and store it if the derived one is still there.
+                      call: Callable | None = None, title: bool = True) -> str | None:
+    """Ask for a title, and the chat's desk tile while it has none (tiles.py),
+    in one call. Store the title if the derived one is still there, and the tile.
     Returns the new title, or None. Never raises."""
     try:
-        expected = still_derived(conversation_id)
-        if expected is None:
+        from . import tiles
+        expected = still_derived(conversation_id) if title else None
+        want_tile = tiles.wanted() and tiles.missing(conversation_id)
+        if expected is None and not want_tile:
             return None
         if call is None:
             from ..models import oneshot
             call = oneshot.complete_json_any
+        system, schema = _asks(expected is not None, want_tile)
         asked = f"User: {question[:QUESTION_EXCERPT]}\n\nAssistant: {reply[:REPLY_EXCERPT]}"
-        result = call([{"role": "system", "content": SYSTEM}, {"role": "user", "content": asked}],
-                      SCHEMA, max_tokens=60, timeout_s=60.0)
+        result = call([{"role": "system", "content": system}, {"role": "user", "content": asked}],
+                      schema, max_tokens=200 if want_tile else 60, timeout_s=60.0)
         data = getattr(result, "data", None)
-        title = clean((data or {}).get("title")) if isinstance(data, dict) else None
-        if not title or title == expected:
+        data = data if isinstance(data, dict) else {}
+        if want_tile:
+            tile = tiles.clean(data.get("tile"))
+            if tile is not None and tiles.put(conversation_id, tile) and expected is None:
+                tiles.announce(conversation_id)
+        if expected is None:
             return None
-        if not _swap(conversation_id, expected, title):
-            return None          # renamed while we asked: theirs stands
+        named = clean(data.get("title"))
+        if not named or named == expected or not _swap(conversation_id, expected, named):
+            # No name, or renamed while we asked (theirs stands): the tile may still be new.
+            if want_tile:
+                tiles.announce(conversation_id)
+            return None
         from ..kernel.events import bus
-        bus.emit("conversation.titled", {"title": title}, conversation_id=conversation_id)
-        return title
+        bus.emit("conversation.titled", {"title": named}, conversation_id=conversation_id)
+        return named
     except Exception:
         log.warning("naming conversation %s did not finish", conversation_id, exc_info=True)
         return None
@@ -125,13 +154,18 @@ def schedule(conversation_id: str, question: str, reply: str, *, incognito: bool
     """Start naming on a background thread when it is due. Returns whether it started."""
     if incognito or ephemeral.is_incognito(conversation_id) or not (reply or "").strip():
         return False
+    from . import tiles
     from ..settings import tunables
-    if int(tunables.get("chat.smart_titles")) != 1:
+    want_title = int(tunables.get("chat.smart_titles")) == 1
+    want_tile = tiles.wanted()
+    if not (want_title or want_tile):
         return False
     if turns.current_turn_number(conversation_id) > TRY_TURNS:
         return False
-    if still_derived(conversation_id) is None:
+    if not ((want_title and still_derived(conversation_id) is not None)
+            or (want_tile and tiles.missing(conversation_id))):
         return False
     threading.Thread(target=name_conversation, name="primnox2-title", daemon=True,
-                     args=(conversation_id, question, reply), kwargs={"call": call}).start()
+                     args=(conversation_id, question, reply),
+                     kwargs={"call": call, "title": want_title}).start()
     return True
