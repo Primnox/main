@@ -80,6 +80,14 @@ CREATE TABLE IF NOT EXISTS conversation_memory_off (
     conversation_id TEXT PRIMARY KEY
 );
 
+-- A chat's tile on the desk, designed by the model (chat/tiles.py): JSON of a
+-- few short strings. A side table for the same reason as above.
+CREATE TABLE IF NOT EXISTS conversation_tiles (
+    conversation_id TEXT    PRIMARY KEY,
+    tile            TEXT    NOT NULL,
+    made_at         INTEGER NOT NULL
+);
+
 -- Projects whose chats leave memory alone, both ways. Same reason as above for
 -- being a side table.
 CREATE TABLE IF NOT EXISTS folder_memory_off (

@@ -736,6 +736,19 @@ async def update_conversation(conversation_id: str, request: Request) -> dict:
     return result
 
 
+@app.post("/conversations/{conversation_id}/tile")
+def design_conversation_tile(conversation_id: str) -> dict:
+    """The chat's desk tile, designed by the model now if it has none yet
+    (chat/tiles.py): the desk asks for one for a chat from before tiles were
+    designed. Plain `def`: it waits on a model call, which belongs off the event
+    loop. `tile` is null when there is none to be had (smart titles off, an
+    incognito chat, nothing said yet, or the model didn't answer)."""
+    from .chat import tiles
+    if tiles.get(conversation_id) is None and not tiles.wanted():
+        return {"id": conversation_id, "tile": None}
+    return {"id": conversation_id, "tile": tiles.design(conversation_id)}
+
+
 def _code_session_ended(conversation_id: str, why: str) -> None:
     """A Code session is closed: its goal goes, and the project's SessionEnd hooks run."""
     from .coding import goals, hooks, sessions as code_sessions

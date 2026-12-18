@@ -47,6 +47,13 @@
 .pnx-tile-art { position: absolute; inset: auto 0 0 0; width: 100%; height: 72%; z-index: -1; }
 .pnx-slot:is([data-slot='3'], [data-slot='4']) .pnx-tile-art { height: 66%; }
 .pnx-slot[data-slot='1'] .pnx-tile-art { opacity: 0.85; }
+/* A tile the model designed (desk/tiles.ts): its one figure, between the headline and the line, to
+   read from across the room; and a picture of a thing set to the right, where the words aren't.
+   After the art rules above, which it narrows. */
+.pnx-tile-big { position: relative; z-index: 1; font-weight: 800; font-size: clamp(30px, 3.6cqi, 52px); line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+.pnx-slot[data-slot='0'] .pnx-tile-big { font-size: clamp(44px, 6cqi, 88px); }
+.pnx-tile .pnx-tile-art.pnx-tile-scene { inset: auto 0 0 auto; width: 62%; height: 70%; }
+.pnx-slot:is([data-slot='3'], [data-slot='4']) .pnx-tile-art.pnx-tile-scene { width: 60%; height: 62%; }
 .pnx-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pnx-draw 1.5s 0.35s var(--pnx-ease-out) forwards; }
 @keyframes pnx-draw { to { stroke-dashoffset: 0; } }
 .pnx-tile-live { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: currentColor; animation: pnx-tile-live 1.2s ease-in-out infinite; }

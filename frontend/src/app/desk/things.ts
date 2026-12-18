@@ -1,8 +1,9 @@
 /* What lies on the desk: the newest of your chats, files, Code sessions and notes, and what is
  * next in the calendar. All real; a desk with room left over offers things to start instead. */
 import type { ArtifactRow, CalendarEvent, CodeSessionRow, WorkspaceRow } from '../../lib/crs';
+import { readTile, type DeskTile } from './tiles';
 
-export type ChatRow = { id: string; title: string; updated_at?: number | null; turn_count?: number; incognito?: boolean };
+export type ChatRow = { id: string; title: string; updated_at?: number | null; turn_count?: number; incognito?: boolean; tile?: unknown };
 
 export type Thing = {
   key: string;
@@ -15,6 +16,8 @@ export type Thing = {
   /** A file's kind and version, for its picture. */
   file?: { kind: string; version: number; conversationId: string };
   live?: 'working' | 'waiting' | 'failed' | null;
+  /** How the model designed a chat's tile (tiles.ts); absent, the desk's own look. */
+  tile?: DeskTile;
   /** What a starter writes in the box, or the screen it opens. */
   starts?: { text?: string; view?: 'code' | 'study' | 'calendar' | 'library' };
 };
@@ -40,6 +43,13 @@ export function eventLine(e: CalendarEvent, now = new Date()): string {
   return `${when}${time}${e.location ? `, ${e.location}` : ''}`;
 }
 
+/** A chat, as the model designed its tile when it has: its headline, and its line before the time. */
+function chatThing(c: ChatRow, when: string, at: number): Thing {
+  const tile = readTile(c.tile);
+  if (!tile) return { key: c.id, kind: 'chat', id: c.id, title: c.title, line: when, at };
+  return { key: c.id, kind: 'chat', id: c.id, title: tile.headline, line: tile.line ? `${tile.line} · ${when}` : when, at, tile };
+}
+
 const doing = { working: 'Working now', waiting: 'Waiting for your answer', failed: 'Stopped with an error' } as const;
 
 /** Newest first, but never a desk of one kind while there is something else to show. */
@@ -59,7 +69,7 @@ export function arrange(
       const at = Math.max(c.updated_at ?? 0, f?.updated_at ?? 0);
       return f
         ? { key: c.id, kind: 'file', id: f.id, title: f.title, line: ago(at), at, file: { kind: f.kind, version: f.current_version, conversationId: c.id } }
-        : { key: c.id, kind: 'chat', id: c.id, title: c.title, line: ago(at), at };
+        : chatThing(c, ago(at), at);
     }),
     ...code.filter((s) => s.turn_count > 0).map((s): Thing => ({
       key: s.id, kind: 'code', id: s.id, title: s.title, line: `${base(s.folder)}, ${s.activity ? doing[s.activity].toLowerCase() : ago(s.updated_at)}`, at: s.updated_at, live: s.activity,

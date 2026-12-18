@@ -2,6 +2,13 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### The model designs your tiles (2026-12-18)
+
+- **A chat's tile on Home is designed by the model** that read it: a few words for what it is, in place of your first
+  message cut short; the colour and drawing that suit it; and, when it comes down to one figure ("₹80,000", "Fri 10:00"),
+  that figure, big. Asked in the same call that names the chat, so it costs nothing extra; older chats get theirs the
+  first time they are on the desk. The chat opens in the tile's colour. Follows Settings › smart titles.
+
 ### Costs less, and says what it costs (2026-12-17)
 
 - **A daily limit for paid models**, $0.25 until you change it (Settings › Models). At the limit Primnox stops and asks; one

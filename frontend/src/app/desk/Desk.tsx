@@ -9,9 +9,12 @@ import { api, type ArtifactRow, type CalendarEvent, type CodeSessionRow, type Wo
 import { openInto } from '../../lib/morph';
 import { IS_WEB } from '../../lib/platform';
 import { ArtifactThumb } from '../ArtifactThumb';
-import { COLOURS, dress, INK } from './colours';
+import { COLOURS, dress, INK, prefer } from './colours';
 import { DeskArt } from './DeskArt';
+import { Motif } from './Motif';
+import { Scene } from './Scene';
 import { arrange, STARTERS, type ChatRow, type Thing } from './things';
+import { designMissing } from './tiles';
 
 export type DeskActions = {
   chats: ChatRow[];
@@ -85,6 +88,16 @@ function Picture({ thing, big }: { thing: Thing; big: boolean }) {
   );
 }
 
+/** The drawing on a tile: what the model chose when it designed the tile (a picture of its topic,
+ *  mostly), else the colour's own pattern until it has. */
+function Art({ thing, colour }: { thing: Thing; colour: string }) {
+  const drawn = thing.tile?.drawing;
+  if (drawn === 'none') return null;
+  if (drawn && 'motif' in drawn) return <Motif name={drawn.motif} className="pnx-tile-art pnx-tile-scene" />;
+  if (drawn && 'scene' in drawn) return <Scene name={drawn.scene} className="pnx-tile-art pnx-tile-scene" />;
+  return <DeskArt seed={thing.key} drawn={drawn && 'pattern' in drawn ? drawn.pattern : (COLOURS as readonly string[]).indexOf(colour)} />;
+}
+
 export function Desk({ onStart }: { onStart: (text: string) => void }) {
   const desk = useContext(DeskContext);
   const found = useFound(desk?.chats ?? []);
@@ -92,7 +105,15 @@ export function Desk({ onStart }: { onStart: (text: string) => void }) {
     () => (desk && found ? arrange({ chats: desk.chats, ...found }, (ms) => ago(ms), { starters: IS_WEB ? STARTERS.filter((s) => s.id !== 'code') : STARTERS }) : []),
     [desk, found],
   );
-  const colours = useMemo(() => dress(things.map((t) => t.key), (k) => !k.startsWith('start-')), [things]);
+  const colours = useMemo(() => {
+    for (const t of things) if (t.tile?.colour !== undefined) prefer(t.key, t.tile.colour);
+    return dress(things.map((t) => t.key), (k) => !k.startsWith('start-'));
+  }, [things]);
+  // Chats from before tiles were designed get one, once (tiles.ts).
+  const undesigned = things.filter((t) => t.kind === 'chat' && !t.tile).map((t) => t.id).join(' ');
+  useEffect(() => {
+    if (undesigned) void designMissing(undesigned.split(' '));
+  }, [undesigned]);
   if (!desk) return null;
 
   const open = (t: Thing, tile: HTMLElement) => {
@@ -108,9 +129,10 @@ export function Desk({ onStart }: { onStart: (text: string) => void }) {
     <ul className="pnx-board" aria-label="On your desk" data-ready={found ? '' : undefined}>
       {things.map((t, i) => (
         <li key={t.key} className="pnx-slot" data-slot={i} style={{ animationDelay: `${i * 45}ms` }}>
-          <button type="button" className="pnx-tile" data-kind={t.kind} style={{ backgroundColor: colours[i], color: INK }} onClick={(e) => open(t, e.currentTarget)}>
-            {i < 2 && t.file && PICTURED.includes(t.file.kind) ? <Picture thing={t} big={i === 0} /> : i !== 2 && <DeskArt seed={t.key} drawn={(COLOURS as readonly string[]).indexOf(colours[i])} />}
+          <button type="button" className="pnx-tile" data-kind={t.kind} data-designed={t.tile ? '' : undefined} style={{ backgroundColor: colours[i], color: INK }} onClick={(e) => open(t, e.currentTarget)}>
+            {i < 2 && t.file && PICTURED.includes(t.file.kind) ? <Picture thing={t} big={i === 0} /> : i !== 2 && <Art thing={t} colour={colours[i]} />}
             <span className="pnx-tile-title">{t.title}</span>
+            {t.tile?.big && <span className="pnx-tile-big">{t.tile.big}</span>}
             <span className="pnx-tile-line">
               {t.live === 'working' && <i className="pnx-tile-live" aria-hidden="true" />}
               {t.line}
