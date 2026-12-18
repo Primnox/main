@@ -2,6 +2,16 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Antigravity answers in 2-4 seconds, not 8-13 (2026-12-18)
+
+- agy spent 6-7 s starting up before it read a word of the prompt, and Primnox started a new one for every
+  reply and every tool step. The bridge now keeps one started and waiting: measured on a one-word reply,
+  first text 7.4-9.1 s before, 1.5-4.0 s after, back to back or not.
+- The first reply after Primnox starts is warm too: Primnox asks the bridge to start one at launch when
+  Antigravity is the model in use. After two hours unused nothing is kept waiting.
+- A bridge left running older code (it outlives Primnox) is replaced when Primnox starts, so changes to it
+  arrive without restarting the PC.
+
 ### Code looks like the rest of Primnox (2026-12-18)
 
 A sweep through Code fixed 106 issues, each listed in `docs/code-ui-sweep.md`. The ones you will notice:
