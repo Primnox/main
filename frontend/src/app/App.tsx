@@ -47,7 +47,7 @@ const NotesView = screen(() => import('./views/NotesView').then((m) => m.NotesVi
 const CalendarView = screen(() => import('./views/CalendarView').then((m) => m.CalendarView));
 const ArtifactPanel = screen(() => import('./ArtifactPanel').then((m) => m.ArtifactPanel));
 const LibraryView = screen(() => import('./views/LibraryView').then((m) => m.LibraryView));
-// Primnox Web only, for admins and managers.
+// For admins and managers, in Primnox Web and on the desktop.
 const AdminView = screen(() => import('../web/AdminView').then((m) => m.AdminView));
 const StudyView = screen(() => import('./views/StudyView').then((m) => m.StudyView));
 const SettingsView = screen(() => import('./views/SettingsView').then((m) => m.SettingsView));
@@ -271,15 +271,18 @@ function Shell() {
   const { account } = useAccount();
   const accountName = account.user?.name || account.user?.email?.split('@')[0] || '';
   const [activeView, setActiveView] = useState<RailView>('chats');
-  /* Admins and managers get Admin in the sidebar (web only; the server checks again). */
+  /* Admins and managers get Admin in the sidebar: in Primnox Web, and on the desktop, whose backend asks
+     Primnox's server for it (account/admin_proxy.py). The server checks the role again on every call.
+     Asked again when someone else signs in. */
   const [staff, setStaff] = useState(false);
+  const signedInAs = account.user?.email ?? null;
   useEffect(() => {
-    if (!IS_WEB) return;
+    if (!signedInAs && !IS_WEB) { setStaff(false); return; }
     fetch(`${API}/web/admin/me`)
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { role?: string } | null) => setStaff(j?.role === 'admin' || j?.role === 'manager'))
       .catch(() => undefined);
-  }, []);
+  }, [signedInAs]);
   const [artifactRequest, setArtifactRequest] = useState<{ id: string; conversationId: string; ask?: string } | null>(null);
   /* A pinned artifact open on its own, filling the window beside the sidebar. */
   const [openArtifact, setOpenArtifact] = useState<string | null>(null);

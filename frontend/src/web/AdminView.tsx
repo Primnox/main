@@ -44,8 +44,8 @@ import {
 } from '@fluentui/react-components';
 import { PnxAdd, PnxBook, PnxDelete, PnxDismiss, PnxSearch, PnxSync } from '@primnox/ui';
 import { API } from '../lib/crs';
-import type { OpenedChat } from './adminChats';
-import type { LogEntry, Overview, Person, PersonDetail, Role } from './admin';
+import { openChats, type OpenedChat } from './adminChats';
+import type { LogEntry, Overview, Person, PersonDetail, Role, SealedChats } from './admin';
 
 const LABEL: Record<Role, string> = { admin: 'Admin', manager: 'Manager', beta_tester: 'Beta tester' };
 
@@ -719,8 +719,9 @@ function PersonPanel({
                           onClick={() => {
                             setBusy(true);
                             setError(null);
-                            call<{ chats: OpenedChat[] }>('GET', `${who(p.email)}/chats`)
-                              .then((r) => setChats(r.chats), (e: Error) => setError(e.message))
+                            call<{ chats?: OpenedChat[]; sealed?: SealedChats }>('GET', `${who(p.email)}/chats`)
+                              // Primnox Web's engine opens them; the desktop hands them over sealed, so they are opened here.
+                              .then(async (r) => setChats(r.chats ?? (r.sealed ? await openChats(r.sealed) : [])), (e: Error) => setError(e.message))
                               .finally(() => setBusy(false));
                           }}
                         >

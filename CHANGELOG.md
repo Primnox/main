@@ -2,6 +2,13 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Admin on the desktop too (2026-12-19)
+
+Admins and managers now see **Admin** in the desktop app, and in a browser using a PC through remote control. The
+desktop's backend asks Primnox's server for the dashboard as whoever is signed in (`/web/admin/*`,
+`account/admin_proxy.py`); the server checks the role on every call, as before. Opening a tester's chats, invites
+with their sign-in email, and the Docs button work there too.
+
 ### One account for the desktop and Primnox Web (2026-12-19)
 
 The desktop signed in to a Supabase project of its own, so the same person was two different users, and remote

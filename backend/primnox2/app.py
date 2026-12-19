@@ -145,6 +145,8 @@ app.include_router(study_routes.router)
 app.include_router(artifact_routes.router)
 from .remote import routes as remote_routes  # noqa: E402
 app.include_router(remote_routes.router)
+from .account import admin_proxy  # noqa: E402
+app.include_router(admin_proxy.router)
 
 # CSRF defense for every state-changing HTTP route. CORS above governs
 # whether a browser lets a page READ a cross-origin response; it does
