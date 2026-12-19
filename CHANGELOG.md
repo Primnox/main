@@ -7,7 +7,7 @@
 The page carried the answer as a fast hash, the whole scorer as WebAssembly, and a global function to call it: a
 brute force found the word in seconds, and the scorer answered the right word differently from all others. Now the
 Web server checks and scores each guess (`POST /p/guess`, thirty a minute from one address), and the page holds
-neither the word nor the rules (230 KB down to 97 KB). The word and the scorer live only in Render's settings.
+neither the word nor the rules (230 KB down to 97 KB). The word lives only in Render's settings, and the scorer is committed sealed (AES-256-GCM) with its key there too.
 
 ### primnox.tech, polished (2026-12-19)
 

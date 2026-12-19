@@ -5,14 +5,18 @@
  * fifteen seconds, and the scorer answered the right word differently from every other. Now the page
  * sends a guess and draws what comes back; nothing in it gives the word away.
  *
- * Neither the word nor the scorer is in this repository:
+ * Neither the word nor a readable scorer is in this repository:
  *   P_ANSWER        the word, set on Render
- *   P_SCORER_PATH   the compiled scorer, uploaded to Render as a secret file
- *                   (default /etc/secrets/project-p.wasm)
+ *   P_SCORER_KEY    the key that opens project-p-scorer.sealed (the compiled scorer, AES-256-GCM, committed
+ *                   beside this server: without the key it is noise). Two short settings, nothing to upload.
+ *   P_SCORER_PATH   or a plain compiled scorer at this path, for running it locally
  * The word is checked before the scorer runs, so the scorer's own way of answering it never shows.
  * Guesses aren't logged or kept. Thirty a minute from one address; a person types far fewer. */
 
+import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { RateLimiter } from './rate-limit.js';
 
@@ -108,14 +112,34 @@ export function registerProjectP(app: FastifyInstance, opts: ProjectPOptions): v
   });
 }
 
+export const SEALED_SCORER = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'project-p-scorer.sealed');
+
+/** Seals the compiled scorer: base64 of a 12-byte IV, the 16-byte tag, then the ciphertext. */
+export function sealScorer(bytes: Uint8Array, key: Buffer): string {
+  const iv = randomBytes(12);
+  const c = createCipheriv('aes-256-gcm', key, iv);
+  const ct = Buffer.concat([c.update(bytes), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64') + '\n';
+}
+
+/** Opens it again; throws on a wrong key or a changed file. */
+export function openScorer(sealed: string, key: Buffer): Buffer {
+  const all = Buffer.from(sealed.trim(), 'base64');
+  const d = createDecipheriv('aes-256-gcm', key, all.subarray(0, 12));
+  d.setAuthTag(all.subarray(12, 28));
+  return Buffer.concat([d.update(all.subarray(28)), d.final()]);
+}
+
 /** From the environment: null when Project P isn't set up on this server, so the route isn't added. */
 export async function projectPFromEnv(env = process.env): Promise<ProjectPOptions | null> {
   const answer = env.P_ANSWER ?? '';
   if (!answer) return null;
-  const path = env.P_SCORER_PATH || '/etc/secrets/project-p.wasm';
   let scorer: Scorer | null = null;
   try {
-    scorer = await loadScorer(readFileSync(path));
+    const bytes = env.P_SCORER_KEY
+      ? openScorer(readFileSync(env.P_SCORER_SEALED || SEALED_SCORER, 'utf8'), Buffer.from(env.P_SCORER_KEY, 'base64'))
+      : readFileSync(env.P_SCORER_PATH || '/etc/secrets/project-p.wasm');
+    scorer = await loadScorer(bytes);
   } catch {
     scorer = null; // the route still answers the word, and says the meter is resting for the rest
   }

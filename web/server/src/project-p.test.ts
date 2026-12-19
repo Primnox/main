@@ -1,6 +1,10 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { norm, projectPFromEnv, registerProjectP, type Scorer } from './project-p.js';
+import { randomBytes } from 'node:crypto';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { norm, openScorer, projectPFromEnv, registerProjectP, sealScorer, type Scorer } from './project-p.js';
 
 // A made-up word and a stand-in scorer: the real ones are never in this repository.
 const WORD = 'pumpkin';
@@ -96,5 +100,23 @@ describe('Project P guesses, on the server', () => {
 
   it('tidies like the page does', () => {
     expect(norm('  CAFÉ   au-lait! ')).toBe('cafe au-lait');
+  });
+
+  it('opens the sealed scorer only with its key', () => {
+    const key = randomBytes(32), bytes = randomBytes(5000);
+    const sealed = sealScorer(bytes, key);
+    expect(openScorer(sealed, key).equals(bytes)).toBe(true);
+    expect(() => openScorer(sealed, randomBytes(32))).toThrow();
+    const bent = Buffer.from(sealed.trim(), 'base64'); bent[40] ^= 1;
+    expect(() => openScorer(bent.toString('base64'), key)).toThrow();
+  });
+
+  it('with a wrong key the word still works and the meter rests', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'pp-'));
+    const file = path.join(dir, 's.sealed');
+    writeFileSync(file, sealScorer(randomBytes(100), randomBytes(32)));
+    const on = await projectPFromEnv({ P_ANSWER: 'pumpkin', P_SCORER_KEY: randomBytes(32).toString('base64'), P_SCORER_SEALED: file });
+    expect(on?.answer).toBe('pumpkin');
+    expect(on?.scorer).toBeNull();
   });
 });

@@ -42,8 +42,8 @@ The answer must never be written in Project P's page, comments included, nor any
 
 The page doesn't check guesses itself any more: it sends each one to the Web server (`web/server/src/project-p.ts`), which says whether it is the word and otherwise scores it, at most thirty a minute from one address. A page that carried the answer as a hash and the scorer as WebAssembly could be read in DevTools and brute-forced in seconds. The server needs two things that are kept on Render only:
 
-- `P_ANSWER`, the word, as an environment variable.
-- The compiled scorer, uploaded as a secret file named `project-p.wasm` (read from `/etc/secrets/project-p.wasm`, or `P_SCORER_PATH`).
+- `P_ANSWER`, the word.
+- `P_SCORER_KEY`, the key that opens `web/server/project-p-scorer.sealed`: the compiled scorer, sealed with AES-256-GCM and committed, so without the key it is noise. (`P_SCORER_PATH` takes a plain compiled scorer instead, for running it locally.)
 
 Without `P_ANSWER` the route isn't there at all. `P_ORIGINS` lists the pages allowed to ask (default: Project P's address on Render).
 
