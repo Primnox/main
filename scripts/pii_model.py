@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -49,7 +50,15 @@ def load_model(adapter: str | pathlib.Path | None = None):
 
 
 def load_pipeline(adapter: str | pathlib.Path | None = None):
-    """The pipeline exactly as mirror._load_model builds it on CPU."""
+    """The pipeline exactly as mirror._load_model builds it on CPU. A folder
+    holding model_int8.onnx (scripts/pii_onnx.py) loads the way the mirror
+    loads it too: through onnx_ner, so a quantized build is scored as shipped.
+    PII_ONNX_FILE picks another file in it (model.onnx, the fp32 export)."""
+    onnx_file = os.environ.get("PII_ONNX_FILE", "model_int8.onnx")
+    if adapter is None and (pathlib.Path(BASE_MODEL) / onnx_file).exists():
+        sys.path.insert(0, str(ROOT / "backend"))
+        from primnox2.privacy.onnx_ner import OnnxTokenClassifier
+        return OnnxTokenClassifier(BASE_MODEL, onnx_file)
     from transformers import pipeline as hf_pipeline
 
     model, tokenizer = load_model(adapter)

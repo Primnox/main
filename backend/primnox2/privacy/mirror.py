@@ -425,6 +425,18 @@ def _load_model() -> None:
     try:
         model_src = _resolve_model_source()
         log.info(f"Loading PII model ({model_src})…")
+        onnx_file = Path(model_src) / "model_int8.onnx"
+        if onnx_file.exists():
+            # The quantized ONNX build (scripts/pii_onnx.py): onnxruntime and the
+            # tokenizer, no torch, a third of the memory. onnx_ner reproduces the
+            # pipeline's "simple" aggregation, so the score gates read the same.
+            try:
+                from .onnx_ner import OnnxTokenClassifier
+                _pipeline = OnnxTokenClassifier(model_src)
+                log.info("PII model ready (onnx int8, cpu)")
+                return
+            except Exception as exc:
+                log.warning(f"ONNX PII model failed to load, trying transformers: {exc}")
         from transformers import (
             AutoModelForTokenClassification, AutoTokenizer, pipeline as hf_pipeline,
         )
