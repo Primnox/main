@@ -13,6 +13,7 @@ mirror.py already loads fp32 on CPU for its own reason (fp16 matmul raises).
 """
 from __future__ import annotations
 
+import os
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -22,6 +23,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 _LOCAL_MODEL = ROOT / "backend" / "models" / "pii"
 HUB_MODEL = "Isotonic/deberta-v3-base_finetuned_ai4privacy_v2"
 BASE_MODEL = str(_LOCAL_MODEL) if (_LOCAL_MODEL / "config.json").exists() else HUB_MODEL
+# PII_MODEL points every script here (red team, eval) at a different whole
+# model, such as a trained nym folder, without an adapter. PII_DEVICE=cuda runs
+# it on a GPU; the default stays CPU fp32, as the app runs it.
+BASE_MODEL = os.environ.get("PII_MODEL") or BASE_MODEL
+DEVICE = os.environ.get("PII_DEVICE", "cpu")
 
 
 def load_model(adapter: str | pathlib.Path | None = None):
@@ -37,6 +43,8 @@ def load_model(adapter: str | pathlib.Path | None = None):
         from peft import PeftModel
         model = PeftModel.from_pretrained(model, str(adapter)).merge_and_unload()
     model.eval()
+    if DEVICE != "cpu":
+        model.to(DEVICE)
     return model, tokenizer
 
 
@@ -46,4 +54,4 @@ def load_pipeline(adapter: str | pathlib.Path | None = None):
 
     model, tokenizer = load_model(adapter)
     return hf_pipeline("token-classification", model=model, tokenizer=tokenizer,
-                       aggregation_strategy="simple", device=-1)
+                       aggregation_strategy="simple", device=model.device)
