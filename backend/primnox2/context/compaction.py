@@ -119,7 +119,8 @@ def _render(t: dict) -> str:
     return f"[Turn {t['seq']}]\nPerson: {t['user'].strip()}\nAssistant: {t['assistant'].strip()}"
 
 
-def compact(conversation_id: str, budget: int, *, call: Callable | None = None) -> dict | None:
+def compact(conversation_id: str, budget: int, *, call: Callable | None = None,
+            model_profile: str | None = None) -> dict | None:
     """Fold the turns that have stopped fitting into the summary. Returns
     what was stored, or None when there was nothing to do or the model failed
     (then nothing changes)."""
@@ -167,8 +168,14 @@ def compact(conversation_id: str, budget: int, *, call: Callable | None = None) 
     asked = ((f"The summary so far:\n{prev_text}\n\n" if prev_text else "")
              + "The part of the conversation to fold in:\n\n" + "\n\n".join(chunk))
     if call is None:
+        # The chat's own model, by its own route, and `budget` is that model's
+        # window. The active model wrote every summary before: a local chat's
+        # turns went to the cloud when a cloud model was active, and a chat on
+        # a large window could overflow a small active model, leaving no summary.
+        from functools import partial
+
         from ..models import oneshot
-        call = oneshot.complete_json_any
+        call = partial(oneshot.complete_json_for, model_profile)
     try:
         result = call([{"role": "system", "content": SYSTEM}, {"role": "user", "content": asked}],
                       SCHEMA, max_tokens=900, timeout_s=120.0)
@@ -214,7 +221,7 @@ def compact(conversation_id: str, budget: int, *, call: Callable | None = None) 
 
 
 def schedule(conversation_id: str, tokens: int, budget: int, dropped: int, *, incognito: bool,
-             call: Callable | None = None, wait: bool = False) -> bool:
+             call: Callable | None = None, wait: bool = False, model_profile: str | None = None) -> bool:
     """After a reply: start a summary on a background thread when one is due.
     At most one at a time per conversation. Returns whether it started."""
     if incognito or ephemeral.is_incognito(conversation_id) or not due(tokens, budget, dropped):
@@ -226,7 +233,7 @@ def schedule(conversation_id: str, tokens: int, budget: int, dropped: int, *, in
 
     def run() -> None:
         try:
-            compact(conversation_id, budget, call=call)
+            compact(conversation_id, budget, call=call, model_profile=model_profile)
         finally:
             with _lock:
                 _running.discard(conversation_id)

@@ -132,6 +132,32 @@ def complete_json_any(messages: list[dict], schema: dict, **kw) -> JsonResult:
     return complete_json(messages, schema, allow_cloud=True, **kw)
 
 
+def complete_json_for(profile: str | None, messages: list[dict], schema: dict, **kw) -> JsonResult:
+    """complete_json on the model a conversation runs on, by the route its own
+    replies take.
+
+    For work done on a conversation's behalf (its summary). The active model
+    was used before, whatever the chat ran on: a chat on a local model, with a
+    cloud model active, had its older turns sent to the cloud to be summarised,
+    breaking "local never falls back to cloud". A named profile now goes
+    through gateway.stream_completion(override_profile=...), whose chain is the
+    one that chat's replies use, so it reaches nothing they would not; an
+    on-device one is asked directly, with the schema enforced.
+    `profile` None, or one that no longer resolves, is the active model, as
+    for a reply."""
+    if not profile:
+        return complete_json_any(messages, schema, **kw)
+    from . import routing
+    head = routing.head_candidate_for(profile)
+    if head is None:
+        return complete_json_any(messages, schema, **kw)
+    base_url = getattr(head.provider, "base_url", "") or ""
+    on_device = getattr(head.provider, "is_local", None)
+    if base_url and (on_device if isinstance(on_device, bool) else gateway.is_local_url(base_url)):
+        return complete_json(messages, schema, model=head.model, base_url=base_url, **kw)
+    return _complete_json_cloud(messages, schema, time.monotonic(), profile=profile, model=head.model)
+
+
 def complete_json(messages: list[dict], schema: dict, *, model: str | None = None,
                   base_url: str | None = None, max_tokens: int = 1024,
                   timeout_s: float = 180.0,
@@ -183,20 +209,23 @@ def _with_instruction(messages: list[dict], instruction: str) -> list[dict]:
     return [{"role": "system", "content": instruction}, *out]
 
 
-def _complete_json_cloud(messages: list[dict], schema: dict, started: float) -> JsonResult:
+def _complete_json_cloud(messages: list[dict], schema: dict, started: float, *,
+                         profile: str | None = None, model: str | None = None) -> JsonResult:
     """The active cloud model, through the gateway (failover, health, Privacy Mirror).
 
     A cloud API has no `format` to hold it to the schema, so the schema goes in
     the prompt; the reply is parsed and repaired exactly as Ollama's is.
     """
-    _, model = gateway.active_provider()
+    if model is None:
+        _, model = gateway.active_provider()
     msgs = _with_instruction(messages, (
         "Reply with only one JSON object that matches this JSON Schema: no prose before "
         "or after it, no code fence.\n" + json.dumps(schema, separators=(",", ":"))))
     raw = ""
     for attempt in (1, 2):
         try:
-            raw = "".join(gateway.stream_completion(msgs))
+            raw = "".join(gateway.stream_completion(msgs, override_profile=profile) if profile
+                          else gateway.stream_completion(msgs))
         except spend.LimitReached as e:      # already a sentence that says what to do
             return JsonResult(None, str(e), raw, attempt, _ms(started), model, "limit")
         except Exception as e:  # noqa: BLE001 — errors are values here, as for Ollama

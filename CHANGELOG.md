@@ -2,6 +2,13 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### A chat's summary is written by that chat's own model (2026-12-19)
+
+When a long chat nears its context limit, its older turns are summarised. The active model wrote every summary,
+whatever the chat ran on: a chat on a local model had its older turns sent to the cloud when a cloud model was active,
+breaking "local never falls back to cloud", and a chat on a large window could overflow a small active model and get
+no summary. The chat's own model writes it now, by the route its replies take (`oneshot.complete_json_for`).
+
 ### 102 bugs fixed (2026-12-18, 2026-12-19)
 
 Each is listed in `docs/bug-hunt.md`. The ones you will notice:

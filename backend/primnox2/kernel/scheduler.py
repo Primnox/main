@@ -1175,7 +1175,7 @@ class Scheduler:
         try:
             from ..context import compaction
             compaction.schedule(conversation_id, bundle.tokens, bundle.budget, bundle.dropped_turns,
-                                incognito=incognito)
+                                incognito=incognito, model_profile=payload.get("model_profile"))
         except Exception:
             logging.getLogger(__name__).warning("could not start summarising %s", conversation_id, exc_info=True)
         # Named the same way: after the reply, never before it (chat/titles.py).
