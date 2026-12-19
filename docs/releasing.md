@@ -108,6 +108,7 @@ by the workflow. The same steps, for when CI is not an option:
 |---|---|---|
 | 2.0.0-alpha | 2026-09-26 | First tester build, the first with the updater |
 | 2.0.0-alpha.1 | 2026-09-27 | Desktop control you can see and stop, fewer loops, `open_item`, Store apps start again |
+| 2.0.0-alpha.3 | 2026-12-20 | Signed-in devices, with sign out for any of them; the first update alpha.2 takes by itself |
 | 2.0.0-alpha.2 | 2026-12-19 | New signing key; the Desk look, Code redone, remote control, one account with Primnox Web, Admin on the desktop, 150+ fixes |
 
 ## What testers see

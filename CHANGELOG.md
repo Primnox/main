@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.0.0-alpha.3 — 2026-12-20
+
+The first update that reaches copies by itself since the new key: 2.0.0-alpha.2 offers it as **Update ready**.
+
 ### Signed-in devices (2026-12-20)
 
 **Settings › Account › Signed-in devices**, for everyone, on the desktop and on the web: every phone, browser and
