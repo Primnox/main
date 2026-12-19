@@ -26,7 +26,9 @@ node scripts/serve-site.mjs
 
 Then open `http://127.0.0.1:5295/` for the site and `http://127.0.0.1:5295/project-p/` for Project P. Here, a right guess in Project P goes to this copy of the site instead of the live one.
 
-`build-site.mjs` stops if a page links to a page or a file that isn't there.
+`build-site.mjs` stops if a page links to a page or a file that isn't there. It also writes `sitemap.xml` and `robots.txt` from the pages it finds.
+
+The tab icon, the phone home-screen icon and the manifest's icons are drawn from the mark by `python scripts/make-site-icons.py` (needs Pillow). Run it again if the mark changes.
 
 ## From Project P to Primnox
 

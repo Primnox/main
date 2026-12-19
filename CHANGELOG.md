@@ -2,6 +2,14 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### primnox.tech, polished (2026-12-19)
+
+The tab icon no longer vanishes on a light tab bar (its stem was near-white); there is now a `favicon.ico`, a
+home-screen icon, a web manifest, a sitemap, `robots.txt`, and structured data saying what Primnox is and that it is
+free in testing. On a phone, the head tile of each page is only as tall as its words, and the three "Ask for a file"
+cards sit side by side to swipe instead of filling three screens. Hover effects are for a mouse only, so a tap
+doesn't leave a card tilted. The first film's still is fetched first.
+
 ### The docs are for admins and managers (2026-12-19)
 
 The docs left primnox.tech. The Web server serves them at `/docs/`, and only to someone whose role is admin or

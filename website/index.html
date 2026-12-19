@@ -19,8 +19,9 @@
 <meta property="og:image:alt" content="Primnox: everything you’re working on, on one desk.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://www.primnox.tech/">
-<link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+<!-- part:icons -->
 <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/film/slides.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="/assets/site.css">
 <script>
   /* Before the first paint: the opening plays once a visit, and always for someone who has just
@@ -38,6 +39,13 @@
     }
     setTimeout(function () { if (!window.primnoxOpening) d.classList.remove('opening'); }, 4000);
   })(document.documentElement);
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Primnox","url":"https://www.primnox.tech/",
+ "description":"A personal AI that lives on your own computer. Ask for slides, a budget, a lesson or a working app, and it makes it.",
+ "applicationCategory":"ProductivityApplication","operatingSystem":"Windows 10, Windows 11",
+ "offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free while it is in testing."},
+ "image":"https://www.primnox.tech/assets/img/og.png"}
 </script>
 <script src="/assets/opening.js" defer></script>
 <script src="/assets/site.js" defer></script>

@@ -30,4 +30,10 @@ for (const page of pages) {
   }
 }
 if (broken.length) { console.error(`Links that go nowhere:\n${broken.join('\n')}`); process.exit(1); }
+
+// For search engines: every page but the 404, from the files themselves, so a new page is listed.
+const site = 'https://www.primnox.tech';
+const urls = pages.filter((p) => p !== '404.html').map((p) => `${site}/${p.replace(/index\.html$/, '')}`).sort();
+fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
 console.log(`${pages.length} pages -> website-dist`);
