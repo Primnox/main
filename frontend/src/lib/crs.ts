@@ -1526,14 +1526,20 @@ export const api = {
     }).then(json),
   createCodeSession: (
     folder: string,
-    opts: { mode?: CodeMode; worktree?: boolean; worktreeName?: string } = {},
+    opts: { mode?: CodeMode; worktree?: boolean; worktreeName?: string; branch?: string } = {},
   ): Promise<CodeSessionRow> =>
     postJson(`${API}/code/sessions`, {
       folder,
       mode: opts.mode,
       worktree: opts.worktree || undefined,
       worktree_name: opts.worktreeName,
+      branch: opts.branch || undefined,
     }),
+  /** A folder's branches before a session exists (the start screen's Branch menu). */
+  codeFolderBranches: (folder: string): Promise<{ branches: string[]; current: string | null; repo: boolean }> =>
+    fetch(`${API}/code/folder-branches?folder=${encodeURIComponent(folder)}`).then(json),
+  /** Start from scratch: a new empty folder under ~/Primnox projects. */
+  newCodeProject: (name = ''): Promise<{ folder: string }> => postJson(`${API}/code/new-project`, { name }),
   /* How hard the session's model thinks (tracker 9.16). */
   setCodeEffort: (id: string, effort: CodeEffort): Promise<{ id: string; mode: CodeMode; effort: CodeEffort }> =>
     fetch(`${API}/code/sessions/${id}`, {

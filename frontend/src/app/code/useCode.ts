@@ -44,7 +44,7 @@ export function useCodeSessions() {
   }, [busy, refresh]);
 
   const create = useCallback(
-    async (folder: string, opts: { mode?: CodeMode; worktree?: boolean; worktreeName?: string } = {}) => {
+    async (folder: string, opts: { mode?: CodeMode; worktree?: boolean; worktreeName?: string; branch?: string } = {}) => {
       const row = await api.createCodeSession(folder, opts);
       await refresh();
       return row;

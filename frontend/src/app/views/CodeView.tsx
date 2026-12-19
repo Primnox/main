@@ -70,7 +70,7 @@ import { FindBar } from '../findInTranscript';
 import { isMac, keyHint, pressed } from '../shortcuts';
 import { lastPrompt } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
-import { StartScreen } from '../code/StartScreen';
+import { StartScreen, type StartChoices } from '../code/StartScreen';
 import { TerminalTabs } from '../code/XtermPane';
 import {
   BrowserPane,
@@ -649,6 +649,7 @@ function useTick(active: boolean) {
  * while no sidebar is on screen) the list is drawn there and Code has no
  * panel of its own; left out, CodeView stands alone with its own panel. */
 export function CodeView({
+  accountName,
   onManageModels,
   railSlot,
   newSessionTick,
@@ -656,6 +657,8 @@ export function CodeView({
   onShowSessions,
   onSessionOpen,
 }: {
+  /** For the start screen's greeting. */
+  accountName?: string;
   onManageModels?: () => void;
   railSlot?: HTMLElement | null;
   /** Bumped by the sidebar's "New session": opens the start screen. */
@@ -808,8 +811,15 @@ export function CodeView({
     void list.refresh();
   };
 
-  const startIn = async (o: { folder: string; mode: CodeMode; text: string; assetIds: string[]; worktree: boolean }) => {
-    const row = await list.create(o.folder, { mode: o.mode, worktree: o.worktree, worktreeName: o.text.split(/\s+/).slice(0, 4).join('-') });
+  const startIn = async (o: StartChoices) => {
+    const row = await list.create(o.folder, {
+      mode: o.mode,
+      worktree: o.worktree,
+      worktreeName: o.text.split(/\s+/).slice(0, 4).join('-'),
+      branch: o.branch ?? undefined,
+    });
+    // Chosen before the first message, as the model is; a new session starts on "auto".
+    if (o.effort && o.effort !== 'auto') await api.setCodeEffort(row.id, o.effort).catch(failed('The session started, but its effort could not be set.'));
     if (o.text || o.assetIds.length) await api.send(row.id, o.text || 'Here are some files.', o.assetIds);
     open(row.id);
   };
@@ -1101,6 +1111,7 @@ export function CodeView({
             onShowSessions={onShowSessions && inRail ? onShowSessions : () => setSideOpen((v) => !v)}
             onStart={startIn}
             onManageModels={onManageModels}
+            accountName={accountName}
           />
         ) : active ? (
           <Session

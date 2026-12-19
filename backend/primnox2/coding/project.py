@@ -448,6 +448,39 @@ def commits(folder: Path, limit: int = 30) -> dict:
 _BRANCH_OK = re.compile(r"^(?!-)(?!.*\.\.)(?!.*//)[A-Za-z0-9._/-]{1,120}(?<![./])$")
 
 
+NEW_PROJECTS = Path.home() / "Primnox projects"
+
+
+def new_project(name: str = "") -> Path:
+    """An empty folder for "Start from scratch", made a git repository when git
+    is installed so the session's changes can be seen and put back. Under
+    ~/Primnox projects, named from `name` or the time, never reusing a folder."""
+    slug = re.sub(r"[^A-Za-z0-9._ -]+", "", (name or "").strip()).strip(" .-")[:60]
+    slug = slug or time.strftime("Untitled %Y-%m-%d %H%M")
+    target, n = NEW_PROJECTS / slug, 2
+    while target.exists():
+        target = NEW_PROJECTS / f"{slug} {n}"
+        n += 1
+    target.mkdir(parents=True)
+    try:
+        _run_git(target, "init")
+    except GitError:
+        pass          # no git: still a folder to work in, without changes to show
+    return target
+
+
+def folder_branches(folder: str) -> dict:
+    """Branches of a folder before any session exists, for the start screen.
+    A folder that isn't a repository, or a PC without git, has none."""
+    path = Path(folder or "")
+    if not folder or not path.is_dir():
+        return {"branches": [], "current": None, "repo": False}
+    try:
+        return {**branches(path), "repo": True}
+    except GitError:
+        return {"branches": [], "current": None, "repo": False}
+
+
 def checkout(folder: Path, branch: str, create: bool = False) -> dict:
     branch = (branch or "").strip()
     if not _BRANCH_OK.match(branch):
@@ -495,7 +528,7 @@ def tools() -> dict:
 
 
 # ── A worktree for a session of its own ─────────────────────────────────────
-def add_worktree(folder: Path, name: str) -> Path:
+def add_worktree(folder: Path, name: str, from_branch: str | None = None) -> Path:
     """A new branch checked out in its own folder beside the work, so a
     session can change files without touching what is checked out now.
 
@@ -523,7 +556,11 @@ def add_worktree(folder: Path, name: str) -> Path:
         # "invalid reference: HEAD".
         raise GitError("This repository has no commits yet, so there is nothing to start a worktree from. "
                        "Commit once, or turn off \u201cUse a new worktree\u201d.")
-    _run_git(top, "worktree", "add", "-b", branch, str(target), "HEAD", timeout=60)
+    # From the branch chosen on the start screen, or from what is checked out.
+    start = (from_branch or "").strip() or "HEAD"
+    if start != "HEAD" and not _BRANCH_OK.match(start):
+        raise GitError("That isn't a branch name git can use. Pick one from the list.")
+    _run_git(top, "worktree", "add", "-b", branch, str(target), start, timeout=60)
     try:
         exclude = Path(_run_git(top, "rev-parse", "--git-path", "info/exclude").strip())
         if not exclude.is_absolute():

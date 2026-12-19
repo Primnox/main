@@ -57,12 +57,25 @@ async def create_code_session(request: Request) -> dict:
         raise HTTPException(status_code=400, detail="Send {\"folder\": \"C:\\\\path\\\\to\\\\project\"}.")
     folder = str(body.get("folder") or "")
     mode = str(body.get("mode") or sessions.DEFAULT_MODE)
+    # The branch chosen on the start screen: a new worktree starts from it;
+    # without one, the folder switches to it (git refuses if that would lose
+    # uncommitted work, and the refusal is said below).
+    branch = str(body.get("branch") or "").strip() or None
     try:
+        if branch and not body.get("worktree"):
+            real = sessions._real_folder(folder)
+            if (await run_in_threadpool(project.folder_branches, str(real))).get("current") != branch:
+                try:
+                    await run_in_threadpool(project.checkout, real, branch)
+                except project.GitError:
+                    raise HTTPException(status_code=400, detail=(
+                        f"Couldn't switch {real.name} to {branch}. Commit or put away the changes in it first, "
+                        "or turn on Worktree to work on that branch in a folder of its own."))
         if body.get("worktree"):
             # A branch of its own in a folder of its own: the session works
             # there and what is checked out in `folder` is left alone.
             real = sessions._real_folder(folder)
-            folder = str(await run_in_threadpool(project.add_worktree, real, str(body.get("worktree_name") or "")))
+            folder = str(await run_in_threadpool(project.add_worktree, real, str(body.get("worktree_name") or ""), branch))
         return sessions.create(folder, mode)
     except sessions.FolderError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -140,6 +153,22 @@ def _pick() -> str | None:
         return None
     path = (done.stdout or "").strip()
     return path.replace("/", "\\") if path else None
+
+
+@router.get("/code/folder-branches")
+def folder_branches(folder: str = "") -> dict:
+    """A folder's branches before a session exists (the start screen's Branch menu)."""
+    return project.folder_branches(folder)
+
+
+@router.post("/code/new-project")
+async def new_project(request: Request) -> dict:
+    """Start from scratch: a new empty folder to work in."""
+    body = await _body(request)
+    try:
+        return {"folder": str(await run_in_threadpool(project.new_project, str(body.get("name") or "")))}
+    except OSError as exc:
+        raise HTTPException(status_code=400, detail=f"Couldn't make a new project folder. {_said(exc)}")
 
 
 @router.post("/code/pick-folder")

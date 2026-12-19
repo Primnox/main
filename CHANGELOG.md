@@ -2,6 +2,14 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Code's start screen: one question, and what the session needs under it (2026-12-19)
+
+"What's next, <name>?" over one box. Under it, left to right: the folder (search, recent folders, Start from
+scratch, which makes a new git repository under ~/Primnox projects, Open a folder), where it runs (this PC, which
+branch, a worktree or not), then the model and how hard it thinks (Auto, Low, Medium, High). A worktree starts
+from the chosen branch; without one the folder switches to it, and says what to do if that would lose work. The
+project cards under the box are gone: recent folders are in the folder menu.
+
 ### A chat's summary is written by that chat's own model (2026-12-19)
 
 The same holds now for everything else asked on a chat's behalf: its title and tile, a Code session's goal check,
