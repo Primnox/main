@@ -16,7 +16,9 @@ The updater installs only installers signed with Primnox's key. Whoever holds th
 key can ship code to every installed copy — keep it off shared drives, and out of this
 repository.
 
-The pair was generated on 2026-09-26, without a password:
+**The pair was made again on 2026-12-19**, without a password: the first one (2026-09-26) was lost, so builds up
+to 2.0.0-alpha.1 trust a key nobody holds and can't update themselves. Anyone on those installs 2.0.0-alpha.2 by
+hand once; every build from alpha.2 on trusts the new key. Same place as before:
 `%USERPROFILE%\.tauri\primnox-updater.key` (private) and `.key.pub` (public, already in
 `frontend/src-tauri/tauri.conf.json` at `plugins.updater.pubkey`). Every build since has
 that public key, so every installed copy trusts only installers signed with that private key.
@@ -106,6 +108,7 @@ by the workflow. The same steps, for when CI is not an option:
 |---|---|---|
 | 2.0.0-alpha | 2026-09-26 | First tester build, the first with the updater |
 | 2.0.0-alpha.1 | 2026-09-27 | Desktop control you can see and stop, fewer loops, `open_item`, Store apps start again |
+| 2.0.0-alpha.2 | 2026-12-19 | New signing key; the Desk look, Code redone, remote control, one account with Primnox Web, Admin on the desktop, 150+ fixes |
 
 ## What testers see
 

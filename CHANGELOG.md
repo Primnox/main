@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased (after 2.0.0-alpha.1)
+## Unreleased
+
+## 2.0.0-alpha.2 — 2026-12-19
+
+Signed with a new updater key (the old one was lost), so a copy of 2.0.0-alpha.1 can't update itself to this one:
+install it by hand, once. Everyone signs in again, now to the same account as Primnox Web.
 
 ### Admin on the desktop too (2026-12-19)
 
