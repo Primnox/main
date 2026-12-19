@@ -18,10 +18,14 @@
 <main id="main">
 <section class="tile lead" data-c="peri">
     <h1>There’s nothing on this part of the desk.</h1>
-    <p>The page has moved, or was never here.</p>
+    <p id="why">The page has moved, or was never here.</p>
     <a class="button ink" href="/">Go to the front page</a>
   </section>
 </main>
 <!-- part:foot -->
+<script>
+  // The docs were here until December 2026. They are for the Primnox team now, served by Primnox Web.
+  if (location.pathname.startsWith('/docs')) document.getElementById('why').textContent = 'The docs moved: they’re for the Primnox team now, inside Primnox Web.';
+</script>
 </body>
 </html>

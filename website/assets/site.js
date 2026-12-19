@@ -36,8 +36,10 @@
     at = n;
     picks.forEach((p, i) => p.setAttribute('aria-pressed', String(i === n)));
     const next = picks[(n + 1) % picks.length].dataset.show;
-    shots.find((s) => s.dataset.shot === next).querySelector('video').preload = 'auto';
-    video().preload = 'auto';
+    // A hidden film's still waits until its film is next (about 140 KB the first screen doesn't need).
+    const ready = (v) => { if (v.dataset.poster) { v.poster = v.dataset.poster; delete v.dataset.poster; } v.preload = 'auto'; };
+    ready(shots.find((s) => s.dataset.shot === next).querySelector('video'));
+    ready(video());
     if (!(await type(picks[n].dataset.say, mine))) return;
     const shot = video().closest('.shot');
     shots.forEach((s) => s.classList.remove('in'));

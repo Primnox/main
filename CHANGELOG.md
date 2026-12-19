@@ -8,7 +8,10 @@ The tab icon no longer vanishes on a light tab bar (its stem was near-white); th
 home-screen icon, a web manifest, a sitemap, `robots.txt`, and structured data saying what Primnox is and that it is
 free in testing. On a phone, the head tile of each page is only as tall as its words, and the three "Ask for a file"
 cards sit side by side to swipe instead of filling three screens. Hover effects are for a mouse only, so a tap
-doesn't leave a card tilted. The first film's still is fetched first.
+doesn't leave a card tilted. The first film's still is fetched first, and the other films' stills wait until their
+film is next: the front page's first load fell from 725 KB to 572 KB. An old link to /docs/ now says where the docs
+went. Checked: text contrast passes in light and dark, one h1 a page with no skipped levels, every image described,
+focus visible from the keyboard.
 
 ### The docs are for admins and managers (2026-12-19)
 
