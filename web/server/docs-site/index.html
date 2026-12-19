@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primnox overview · Primnox docs</title>
+<meta name="description" content="Primnox is an AI app for your own computer. It chats, remembers, makes documents, writes code in your folders and works your apps, and your data stays with you.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="index">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html" aria-current="true">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Getting started">
+<div class="side-sections"><a href="index.html" aria-current="true">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Start</h2><ul><li><a href="index.html" aria-current="page">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quickstart</a></li></ul>
+<h2>Your data</h2><ul><li><a href="privacy.html">Privacy</a></li><li><a href="files.html">Files and folders</a></li></ul>
+<h2>Help</h2><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="known-limits.html">Known limits</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Start</div>
+<div class="head"><h1>Primnox overview</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">Primnox is an AI app for your own computer. It chats, remembers, makes documents, writes code in your folders and works your apps, and your data stays with you.</p>
+<p>Everything you say to Primnox, and everything it remembers, is in one database on your machine. It can use a model running on your own computer, with nothing sent anywhere, or a hosted one, with names and other personal details swapped out first.</p>
+<aside class="callout warning"><strong>Careful</strong><div><p>Primnox is in alpha (2.0.0-alpha.1 and the unreleased work after it). These docs describe the code as it is today, and <a href="known-limits.html">Known limits</a> lists what doesn&#39;t work well enough yet.</p>
+</div></aside>
+
+
+<h2 id="where-you-can-use-it"><a class="anchor" href="#where-you-can-use-it" aria-label="Link to this heading">#</a>Where you can use it</h2>
+<div class="tabs"><div role="tablist"><button type="button" role="tab" id="t0-0" aria-controls="t0-p0" aria-selected="true" tabindex="0">Desktop app</button><button type="button" role="tab" id="t0-1" aria-controls="t0-p1" aria-selected="false" tabindex="-1">Terminal</button><button type="button" role="tab" id="t0-2" aria-controls="t0-p2" aria-selected="false" tabindex="-1">Web</button></div><div role="tabpanel" id="t0-p0" aria-labelledby="t0-0"><p>The whole of Primnox: chat, files, the workspace, Code, desktop control and local models. Windows is the main target. See <a href="install.html">Install</a>.</p>
+</div><div role="tabpanel" id="t0-p1" aria-labelledby="t0-1" hidden><p>The same assistant, memory and tools, from a prompt. It talks to the desktop app&#39;s engine, so that has to be running.</p>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>primnox <span class="token string">"summarise this week's changes"</span></code></pre></div>
+<p>See <a href="cli.html">Primnox in a terminal</a>.</p>
+</div><div role="tabpanel" id="t0-p2" aria-labelledby="t0-2" hidden><p>Chat and the workspace in a browser, with your chats encrypted before they leave the page. No Code, no desktop control and no local models. See <a href="web.html">Primnox Web</a>.</p>
+</div></div>
+
+
+<h2 id="what-you-can-do"><a class="anchor" href="#what-you-can-do" aria-label="Link to this heading">#</a>What you can do</h2>
+<div class="cards"><a class="card" href="chat.html"><strong>Chat</strong><span>Ask, attach files, branch, go back, and keep chats in folders and projects.</span></a><a class="card" href="workspace.html"><strong>Work beside the chat</strong><span>Documents, sheets, slides, designs and whiteboards you and Primnox both edit.</span></a><a class="card" href="code.html"><strong>Code in your folders</strong><span>Read, change and run a project, with your say over every step.</span></a><a class="card" href="memory.html"><strong>Remember</strong><span>Facts about you that last across chats, which you can see and delete.</span></a><a class="card" href="study.html"><strong>Learn something</strong><span>Lessons that are drawn as they are explained.</span></a><a class="card" href="computer-control.html"><strong>Use your apps</strong><span>Let Primnox work a window for you, and take it back with Esc.</span></a></div>
+
+
+<h2 id="where-to-go-next"><a class="anchor" href="#where-to-go-next" aria-label="Link to this heading">#</a>Where to go next</h2>
+<ul>
+<li>New here? <a href="install.html">Install</a>, then the <a href="quickstart.html">Quickstart</a>.</li>
+<li>Choosing a model? <a href="models.html">Connect a model</a>.</li>
+<li>Want to know what leaves your computer? <a href="privacy.html">Privacy</a>.</li>
+<li>Building on it? <a href="architecture.html">How a reply is made</a> and <a href="build-from-source.html">Build from source</a>.</li>
+</ul>
+
+<nav class="around" aria-label="Next and previous"><span></span><a class="next" href="install.html"><span>Next</span>Install</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#where-you-can-use-it">Where you can use it</a></li><li class="d2"><a href="#what-you-can-do">What you can do</a></li><li class="d2"><a href="#where-to-go-next">Where to go next</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Primnox overview\n\nPrimnox is an AI app for your own computer. It chats, remembers, makes documents, writes code in your folders and works your apps, and your data stays with you.\n\nEverything you say to Primnox, and everything it remembers, is in one database on your machine. It can use a model running on your own computer, with nothing sent anywhere, or a hosted one, with names and other personal details swapped out first.\n\n:::warning\nPrimnox is in alpha (2.0.0-alpha.1 and the unreleased work after it). These docs describe the code as it is today, and [Known limits](known-limits.html) lists what doesn't work well enough yet.\n:::\n\n## Where you can use it\n\n:::tabs\n== Desktop app\nThe whole of Primnox: chat, files, the workspace, Code, desktop control and local models. Windows is the main target. See [Install](install.html).\n\n== Terminal\nThe same assistant, memory and tools, from a prompt. It talks to the desktop app's engine, so that has to be running.\n\n```powershell\nprimnox \"summarise this week's changes\"\n```\n\nSee [Primnox in a terminal](cli.html).\n\n== Web\nChat and the workspace in a browser, with your chats encrypted before they leave the page. No Code, no desktop control and no local models. See [Primnox Web](web.html).\n:::\n\n## What you can do\n\n:::cards\n- [Chat](chat.html): Ask, attach files, branch, go back, and keep chats in folders and projects.\n- [Work beside the chat](workspace.html): Documents, sheets, slides, designs and whiteboards you and Primnox both edit.\n- [Code in your folders](code.html): Read, change and run a project, with your say over every step.\n- [Remember](memory.html): Facts about you that last across chats, which you can see and delete.\n- [Learn something](study.html): Lessons that are drawn as they are explained.\n- [Use your apps](computer-control.html): Let Primnox work a window for you, and take it back with Esc.\n:::\n\n## Where to go next\n\n- New here? [Install](install.html), then the [Quickstart](quickstart.html).\n- Choosing a model? [Connect a model](models.html).\n- Want to know what leaves your computer? [Privacy](privacy.html).\n- Building on it? [How a reply is made](architecture.html) and [Build from source](build-from-source.html)."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

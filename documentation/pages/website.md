@@ -11,15 +11,15 @@ The public site is plain files: no framework and no build server. It lives in `w
 |---|---|---|
 | `/` | The desk: pick a request and the app's own footage answers | `website/index.html`, `assets/site.js` |
 | `/pricing/`, `/download/`, `/whats-new/`, `/privacy/` | One tile at the head, plain words below | `website/<page>/index.html` |
-| `/docs/` | These docs | `documentation/site/`, copied in |
 | Project P | The guessing game | `project-p/index.html`, on its own host |
+
+These docs are not on it. They are for Primnox's admins and managers, and the Web server serves them: `node documentation/build.mjs` copies the built pages into `web/server/docs-site/`, which is committed and goes out with the server. In Primnox Web, **Admin › Docs** opens them; the server checks the person's role on every page.
 
 The top bar and the foot are written once, in `website/_parts/`, and filled into every page when the site is put together.
 
 ## Look at it before it goes out
 
 ```powershell
-node documentation/build.mjs
 node scripts/build-site.mjs
 node scripts/serve-site.mjs
 ```

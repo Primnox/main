@@ -2,6 +2,14 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### The docs are for admins and managers (2026-12-19)
+
+The docs left primnox.tech. The Web server serves them at `/docs/`, and only to someone whose role is admin or
+manager: **Admin › Docs** in Primnox Web asks the server for a ticket that works once within a minute, the new tab
+trades it for a cookie good for eight hours, and every page checks the role again (cached for a minute, so taking a
+role away shuts the docs within the minute). `node documentation/build.mjs` now also copies the built site into
+`web/server/docs-site/`, which goes out with the server. The public site lost its Docs links.
+
 ### Primnox Web checked against ten common attacks on web apps (2026-12-19)
 
 Mass sign-ups, finding who has an account, reading the database or a storage bucket with the public key, making

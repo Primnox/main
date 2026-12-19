@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Primnox docs</title>
+<meta name="description" content="What leaves your computer, when, and what never does.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="privacy">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html" aria-current="true">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Getting started">
+<div class="side-sections"><a href="index.html" aria-current="true">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Start</h2><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quickstart</a></li></ul>
+<h2>Your data</h2><ul><li><a href="privacy.html" aria-current="page">Privacy</a></li><li><a href="files.html">Files and folders</a></li></ul>
+<h2>Help</h2><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="known-limits.html">Known limits</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Your data</div>
+<div class="head"><h1>Privacy</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">What leaves your computer, when, and what never does.</p>
+<h2 id="in-short"><a class="anchor" href="#in-short" aria-label="Link to this heading">#</a>In short</h2>
+<div class="table" tabindex="0"><table><thead><tr><th></th><th>Leaves your computer?</th></tr></thead><tbody><tr><td>Your chats, memory, files and settings</td><td>No</td></tr><tr><td>What you send to a <strong>local</strong> model</td><td>No</td></tr><tr><td>What you send to a <strong>hosted</strong> model</td><td>Yes, to that service, with personal details swapped out where they were found</td></tr><tr><td>Web searches and pages you ask for</td><td>Yes, to the search service and that site</td></tr><tr><td>An encrypted backup, if you turn it on</td><td>Yes, to your own GitHub</td></tr><tr><td>Signing in</td><td>Yes, your email address, to Primnox&#39;s account service</td></tr><tr><td>The beta check-in</td><td>Yes: your account, the version, the operating system and the time. Nothing about what you did. Switch it off in <strong>Settings › Account › Beta</strong>.</td></tr></tbody></table></div>
+<p>The engine listens only on your own computer and can&#39;t be reached from your network.</p>
+<h2 id="the-privacy-mirror"><a class="anchor" href="#the-privacy-mirror" aria-label="Link to this heading">#</a>The Privacy Mirror</h2>
+<p>Before a request goes to a hosted model, Primnox looks for names, email addresses, phone numbers, card numbers, keys and addresses, and puts a placeholder in place of each. When the reply comes back it puts the real ones in again, so you see an ordinary answer. You can see what was swapped under a reply.</p>
+<p>This happens on your computer, with a small model made for finding personal details, and patterns behind it.</p>
+<aside class="callout warning"><strong>Careful</strong><div><p>It misses some. In our own test of hard cases about one in five got through. <a href="known-limits.html#privacy-mirror">Known limits</a> says which kinds. For something that must not leave, use a <a href="local-models.html">local model</a>.</p>
+</div></aside>
+
+
+<p>It&#39;s on by default. The switch is in <strong>Settings › Privacy &amp; Security</strong>.</p>
+<h2 id="encrypt-the-database"><a class="anchor" href="#encrypt-the-database" aria-label="Link to this heading">#</a>Encrypt the database</h2>
+<p><strong>Settings › Privacy &amp; Security › Encrypted database</strong> encrypts everything Primnox keeps, with a key made from 12 words. It is off until you turn it on. Write the words on paper: they are the only way in, and Primnox can&#39;t recover them.</p>
+<p>It stays encrypted on the disk while the app is open as well. The key is held in your computer&#39;s keychain, so you don&#39;t type the words each time.</p>
+<h2 id="back-up"><a class="anchor" href="#back-up" aria-label="Link to this heading">#</a>Back up</h2>
+<p>Primnox can keep an encrypted copy of your chats, memory and settings in a private repository in your own GitHub account. It needs the encrypted database, so only scrambled data is ever uploaded. Files you attached and files Primnox made <strong>aren&#39;t in it yet</strong>.</p>
+<h2 id="take-it-with-you-or-delete-it"><a class="anchor" href="#take-it-with-you-or-delete-it" aria-label="Link to this heading">#</a>Take it with you, or delete it</h2>
+<p><strong>Export your chats</strong> saves all of them as one Markdown file. To remove everything, close Primnox and delete <a href="files.html">the data folder</a>.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="quickstart.html"><span>Previous</span>Quickstart</a><a class="next" href="files.html"><span>Next</span>Files and folders</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#in-short">In short</a></li><li class="d2"><a href="#the-privacy-mirror">The Privacy Mirror</a></li><li class="d2"><a href="#encrypt-the-database">Encrypt the database</a></li><li class="d2"><a href="#back-up">Back up</a></li><li class="d2"><a href="#take-it-with-you-or-delete-it">Take it with you, or delete it</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Privacy\n\nWhat leaves your computer, when, and what never does.\n\n## In short\n\n| | Leaves your computer? |\n|---|---|\n| Your chats, memory, files and settings | No |\n| What you send to a **local** model | No |\n| What you send to a **hosted** model | Yes, to that service, with personal details swapped out where they were found |\n| Web searches and pages you ask for | Yes, to the search service and that site |\n| An encrypted backup, if you turn it on | Yes, to your own GitHub |\n| Signing in | Yes, your email address, to Primnox's account service |\n| The beta check-in | Yes: your account, the version, the operating system and the time. Nothing about what you did. Switch it off in **Settings › Account › Beta**. |\n\nThe engine listens only on your own computer and can't be reached from your network.\n\n## The Privacy Mirror\n\nBefore a request goes to a hosted model, Primnox looks for names, email addresses, phone numbers, card numbers, keys and addresses, and puts a placeholder in place of each. When the reply comes back it puts the real ones in again, so you see an ordinary answer. You can see what was swapped under a reply.\n\nThis happens on your computer, with a small model made for finding personal details, and patterns behind it.\n\n:::warning\nIt misses some. In our own test of hard cases about one in five got through. [Known limits](known-limits.html#privacy-mirror) says which kinds. For something that must not leave, use a [local model](local-models.html).\n:::\n\nIt's on by default. The switch is in **Settings › Privacy & Security**.\n\n## Encrypt the database\n\n**Settings › Privacy & Security › Encrypted database** encrypts everything Primnox keeps, with a key made from 12 words. It is off until you turn it on. Write the words on paper: they are the only way in, and Primnox can't recover them.\n\nIt stays encrypted on the disk while the app is open as well. The key is held in your computer's keychain, so you don't type the words each time.\n\n## Back up\n\nPrimnox can keep an encrypted copy of your chats, memory and settings in a private repository in your own GitHub account. It needs the encrypted database, so only scrambled data is ever uploaded. Files you attached and files Primnox made **aren't in it yet**.\n\n## Take it with you, or delete it\n\n**Export your chats** saves all of them as one Markdown file. To remove everything, close Primnox and delete [the data folder](files.html)."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Let Primnox use your apps · Primnox docs</title>
+<meta name="description" content="Primnox can work a window for you, after you say yes to that window.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="computer-control">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html">Getting started</a><a href="chat.html" aria-current="true">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Using Primnox">
+<div class="side-sections"><a href="index.html">Getting started</a><a href="chat.html" aria-current="true">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Chat</h2><ul><li><a href="chat.html">Chat</a></li><li><a href="memory.html">Memory</a></li><li><a href="files-and-library.html">Files and the Library</a></li><li><a href="integrations.html">Apps and the web</a></li></ul>
+<h2>The workspace</h2><ul><li><a href="workspace.html">The workspace</a></li><li><a href="documents.html">Docs</a></li><li><a href="sheets.html">Sheets and data</a></li><li><a href="slides.html">Slides and designs</a></li><li><a href="whiteboard.html">Whiteboard</a></li><li><a href="artifacts.html">Artifacts</a></li></ul>
+<h2>More</h2><ul><li><a href="study.html">Study</a></li><li><a href="notes-and-calendar.html">Notes, calendar and projects</a></li><li><a href="computer-control.html" aria-current="page">Use your apps</a></li><li><a href="skills.html">Skills</a></li></ul>
+<h2>Other ways in</h2><ul><li><a href="web.html">Primnox Web</a></li><li><a href="remote-control.html">Remote control</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">More</div>
+<div class="head"><h1>Let Primnox use your apps</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">Primnox can work a window for you, after you say yes to that window.</p>
+<aside class="callout warning"><strong>Careful</strong><div><p>This is experimental and Windows only. Watch it the first few times.</p>
+</div></aside>
+
+
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>In the open Excel window, sort the table by date and tell me the newest row.</code></pre></div>
+<h2 id="what-happens"><a class="anchor" href="#what-happens" aria-label="Link to this heading">#</a>What happens</h2>
+<div class="steps"><ol>
+<li>Primnox asks for <strong>one window</strong>, and says why. Nothing is read or clicked before you answer.</li>
+<li>It reads the window&#39;s controls and works them, the way a screen reader does. Most of the time your mouse and keyboard stay yours.</li>
+<li>If it needs the real mouse, the edge of the screen glows and says so.</li>
+<li>When it&#39;s done it lets the window go.</li>
+</ol>
+</div>
+
+
+<p><strong>Hold <kbd>Esc</kbd></strong> to stop it at any time.</p>
+<h2 id="what-always-asks"><a class="anchor" href="#what-always-asks" aria-label="Link to this heading">#</a>What always asks</h2>
+<p>Taking control of a window, starting an app, opening something on your screen, changing your files and drawing with the mouse ask every time. No setting turns that off, because here there is no sandbox to catch a mistake.</p>
+<h2 id="windows-it-cant-read"><a class="anchor" href="#windows-it-cant-read" aria-label="Link to this heading">#</a>Windows it can&#39;t read</h2>
+<p>Some programs show nothing a screen reader could see. Primnox can then look at a picture of the window. The first picture in a chat asks you, because a picture can&#39;t be checked for personal details before it is sent to a hosted model.</p>
+<h2 id="do-it-again"><a class="anchor" href="#do-it-again" aria-label="Link to this heading">#</a>Do it again</h2>
+<p>Ask Primnox to record what it does, and it can do the same steps another time.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="notes-and-calendar.html"><span>Previous</span>Notes, calendar and projects</a><a class="next" href="skills.html"><span>Next</span>Skills</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#what-happens">What happens</a></li><li class="d2"><a href="#what-always-asks">What always asks</a></li><li class="d2"><a href="#windows-it-cant-read">Windows it can&#39;t read</a></li><li class="d2"><a href="#do-it-again">Do it again</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Let Primnox use your apps\n\nPrimnox can work a window for you, after you say yes to that window.\n\n:::warning\nThis is experimental and Windows only. Watch it the first few times.\n:::\n\n```text\nIn the open Excel window, sort the table by date and tell me the newest row.\n```\n\n## What happens\n\n:::steps\n1. Primnox asks for **one window**, and says why. Nothing is read or clicked before you answer.\n2. It reads the window's controls and works them, the way a screen reader does. Most of the time your mouse and keyboard stay yours.\n3. If it needs the real mouse, the edge of the screen glows and says so.\n4. When it's done it lets the window go.\n:::\n\n**Hold \u003ckbd>Esc\u003c/kbd>** to stop it at any time.\n\n## What always asks\n\nTaking control of a window, starting an app, opening something on your screen, changing your files and drawing with the mouse ask every time. No setting turns that off, because here there is no sandbox to catch a mistake.\n\n## Windows it can't read\n\nSome programs show nothing a screen reader could see. Primnox can then look at a picture of the window. The first picture in a chat asks you, because a picture can't be checked for personal details before it is sent to a hosted model.\n\n## Do it again\n\nAsk Primnox to record what it does, and it can do the same steps another time."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

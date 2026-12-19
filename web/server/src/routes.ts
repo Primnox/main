@@ -17,7 +17,8 @@ import { bootstrapUserRepo, resolveInstallation } from './github-connection.js';
 import { config } from './config.js';
 import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps } from './tester-keys.js';
 import { isPaused, nudge, usageFor } from './tester-limits-db.js';
-import { registerAdmin } from './admin.js';
+import { registerAdmin, roleOf } from './admin.js';
+import { DocsGate, registerDocsSite, registerDocsTicket } from './docs.js';
 
 export interface RouteDeps {
   sync: SyncQueue;
@@ -134,10 +135,14 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.get('/health', async () => ({ ok: true, ts: Date.now() }));
 
   const limiter = new RateLimiter(config.rateLimitPerMin);
+  // The docs: pages checked by cookie, out here; the ticket that sets it, inside (docs.ts).
+  const docs = new DocsGate({ secret: config.docsSecret || undefined, roleOf, webUrl: config.webUrl });
+  registerDocsSite(app, docs, { webUrl: config.webUrl });
   app.register(async (r) => {
     r.addHook('preHandler', requireAuth);
     r.addHook('preHandler', rateLimitHook(limiter));
     registerAdmin(r);
+    registerDocsTicket(r, docs);
 
     // CRS/1.0-W §4.3 — open a new turn; return before any model work.
     r.post<{ Params: { id: string }; Body: StartTurnBody }>(

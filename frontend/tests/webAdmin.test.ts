@@ -157,4 +157,24 @@ describe('the full dashboard', () => {
     expect(stats[0]).toMatchObject({ model: 'deepseek/deepseek-v4.1-flash-1214', input_tokens: 12, output_tokens: 3, status: 'completed', error_code: null });
     expect(JSON.stringify(stats)).not.toContain('private');
   });
+
+  it('opens the docs through a one-use ticket from Primnox’s server', async () => {
+    const seen: { url: string; method: string; auth: string | null }[] = [];
+    const f = (async (url: string, init?: RequestInit) => {
+      seen.push({ url, method: init?.method ?? 'GET', auth: new Headers(init?.headers).get('authorization') });
+      return new Response(JSON.stringify({ path: '/docs/enter?t=abc.def' }), { status: 200 });
+    }) as typeof fetch;
+    const b = new WebBackend({ kv: memoryKV(), admin: httpAdminApi('https://srv.test', async () => 'tok', f) });
+    const out = await call(b, 'POST', '/web/admin/docs');
+    expect(out.json).toEqual({ url: 'https://srv.test/docs/enter?t=abc.def' });
+    expect(seen).toEqual([{ url: 'https://srv.test/docs/ticket', method: 'POST', auth: 'Bearer tok' }]);
+  });
+
+  it('a tester asking for the docs gets the server’s refusal in words', async () => {
+    const f = (async () => new Response(JSON.stringify({ error: 'The docs are for Primnox’s admins and managers.' }), { status: 403 })) as typeof fetch;
+    const b = new WebBackend({ kv: memoryKV(), admin: httpAdminApi('https://srv.test', async () => 'tok', f) });
+    const out = await call(b, 'POST', '/web/admin/docs');
+    expect(out.status).toBe(403);
+    expect(JSON.stringify(out.json)).toContain('admins and managers');
+  });
 });

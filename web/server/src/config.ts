@@ -30,6 +30,11 @@ export const config = {
   rateLimitPerMin: num('RATE_LIMIT_PER_MIN', 600),
   syncDebounceMs: num('SYNC_DEBOUNCE_MS', 5000),
   clientOrigin: process.env.CLIENT_ORIGIN ?? '*',
+  // Where pages served from here (the docs, docs.ts) send people back to.
+  webUrl: process.env.WEB_URL || (process.env.CLIENT_ORIGIN && process.env.CLIENT_ORIGIN !== '*' ? process.env.CLIENT_ORIGIN : 'https://tester.primnox.tech'),
+  // Signs the docs' tickets and cookies. Unset: a new one at each start, which only
+  // means people open the docs again from Primnox Web after a deploy.
+  docsSecret: process.env.DOCS_SECRET ?? '',
   githubAppId: process.env.GITHUB_APP_ID ?? '',
   githubAppPrivateKey: pem(process.env.GITHUB_APP_PRIVATE_KEY),
   githubAppClientId: process.env.GITHUB_APP_CLIENT_ID ?? '',

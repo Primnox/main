@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modes and permissions · Primnox docs</title>
+<meta name="description" content="What Primnox may do in a project without asking, and what it never may.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="code-permissions">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html" aria-current="true">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Code">
+<div class="side-sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html" aria-current="true">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Primnox Code</h2><ul><li><a href="code.html">Overview</a></li><li><a href="code-workflows.html">Ways to work</a></li><li><a href="code-permissions.html" aria-current="page">Modes and permissions</a></li><li><a href="goals.html">Keep going until it's done</a></li><li><a href="code-rewind.html">Go back</a></li></ul>
+<h2>Make it yours</h2><ul><li><a href="code-instructions.html">Project instructions</a></li><li><a href="code-customise.html">Commands and skills</a></li><li><a href="hooks.html">Hooks</a></li><li><a href="agents.html">Agents</a></li><li><a href="mcp.html">MCP servers</a></li><li><a href="plugins.html">Plugins</a></li></ul>
+<h2>From a prompt</h2><ul><li><a href="cli.html">Terminal</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Primnox Code</div>
+<div class="head"><h1>Modes and permissions</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">What Primnox may do in a project without asking, and what it never may.</p>
+<h2 id="modes"><a class="anchor" href="#modes" aria-label="Link to this heading">#</a>Modes</h2>
+<p><kbd>Shift</kbd> <kbd>Tab</kbd> goes round the four. Each session has its own.</p>
+<div class="table" tabindex="0"><table><thead><tr><th>Mode</th><th>Reading</th><th>Editing</th><th>Commands</th></tr></thead><tbody><tr><td><strong>Ask before edits</strong></td><td>goes ahead</td><td>asks, showing the change</td><td>ask</td></tr><tr><td><strong>Edit automatically</strong></td><td>goes ahead</td><td>goes ahead</td><td>ask</td></tr><tr><td><strong>Auto</strong></td><td>goes ahead</td><td>goes ahead</td><td>go ahead, with the stops below</td></tr><tr><td><strong>Plan mode</strong></td><td>goes ahead</td><td>not possible</td><td>only to look</td></tr></tbody></table></div>
+<p>When it asks, you see the exact change or the exact command, and a warning on commands that delete, publish or reach outside the project. If you say <strong>no</strong>, Primnox goes on without it. Tell it what to do instead in your next message.</p>
+<p><strong>Always allow</strong> on a command remembers it for that session. <code>/permissions</code> lists those and takes them back.</p>
+<h2 id="auto"><a class="anchor" href="#auto" aria-label="Link to this heading">#</a>Auto</h2>
+<p>Primnox works through the task by itself. It still stops for a command that:</p>
+<ul>
+<li>deletes files, or throws away work or changes the history in git</li>
+<li>sends something out: <code>git push</code>, <code>npm publish</code>, a deploy, <code>ssh</code></li>
+<li>reaches the internet with <code>curl</code> and the like (package installs go ahead)</li>
+<li>changes the computer: programs, services, the registry, global installs</li>
+<li>may show a password or key</li>
+<li>reaches outside the project folder</li>
+<li>hides what it runs, or may change a file that runs by itself later</li>
+</ul>
+<p>It says which of these it was. Your project&#39;s <code>deny</code> and <code>ask</code> rules hold as well.</p>
+<p>This reads the command, not what a script does once it is running, so use Auto in a project you trust and have in git. A session starts in <strong>Auto</strong> only if you pick it.</p>
+<h2 id="rules-for-a-project"><a class="anchor" href="#rules-for-a-project" aria-label="Link to this heading">#</a>Rules for a project</h2>
+<p>Write rules in <code>.primnox/settings.json</code> in the project, or in your own <code>code_settings.json</code> for every project. Primnox reads <code>.claude/settings.json</code> as well, so rules you already have work.</p>
+<div class="code"><div class="code-title">.primnox/settings.json</div><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code><span class="token punctuation">{</span>
+  <span class="token property">"permissions"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token property">"allow"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"Bash(npm test:*)"</span><span class="token punctuation">,</span> <span class="token string">"Bash(git status)"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+    <span class="token property">"ask"</span><span class="token operator">:</span>   <span class="token punctuation">[</span><span class="token string">"Bash(git push:*)"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+    <span class="token property">"deny"</span><span class="token operator">:</span>  <span class="token punctuation">[</span><span class="token string">"Read(.env)"</span><span class="token punctuation">,</span> <span class="token string">"Edit(migrations/**)"</span><span class="token punctuation">,</span> <span class="token string">"Bash(rm:*)"</span><span class="token punctuation">]</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre></div>
+<div class="table" tabindex="0"><table><thead><tr><th>List</th><th>What it does</th></tr></thead><tbody><tr><td><code>deny</code></td><td>Refused, always. Nothing overrides it.</td></tr><tr><td><code>ask</code></td><td>Asks every time, whatever the mode, an allow rule or a hook says.</td></tr><tr><td><code>allow</code></td><td>Goes ahead without asking.</td></tr></tbody></table></div>
+<p>They are looked at in that order: deny, then ask, then allow.</p>
+<h3 id="how-to-write-one"><a class="anchor" href="#how-to-write-one" aria-label="Link to this heading">#</a>How to write one</h3>
+<div class="table" tabindex="0"><table><thead><tr><th>Rule</th><th>Covers</th></tr></thead><tbody><tr><td><code>Bash</code></td><td>Every command</td></tr><tr><td><code>Bash(npm test:*)</code></td><td><code>npm test</code> and anything after it, but not <code>npm testing</code></td></tr><tr><td><code>Bash(git status)</code></td><td>Exactly that</td></tr><tr><td><code>Edit(src/**)</code></td><td>Changing files under <code>src</code></td></tr><tr><td><code>Read(.env)</code></td><td>Reading any file named <code>.env</code>, in any folder</td></tr><tr><td><code>mcp__github</code></td><td>Every tool of the <code>github</code> <a href="mcp.html">server</a></td></tr></tbody></table></div>
+<p>Tools go by their names here (<code>code_run</code>, <code>code_edit</code>) or by Claude Code&#39;s (<code>Bash</code>, <code>Edit</code>, <code>Write</code>, <code>Read</code>, <code>Grep</code>, <code>Glob</code>).</p>
+<p>A command joined to another (<code>npm test; rm -rf x</code>) is never covered by an allow rule, while a deny or ask rule sees every part of it.</p>
+<h3 id="rules-that-come-with-a-project"><a class="anchor" href="#rules-that-come-with-a-project" aria-label="Link to this heading">#</a>Rules that come with a project</h3>
+<p>Deny and ask rules in a project&#39;s files apply at once, because they only make Primnox more careful. <strong>Allow</strong> rules wait for you: the session shows them, and they do nothing until you approve them. If the file changes, they wait again.</p>
+<h2 id="files-that-always-ask"><a class="anchor" href="#files-that-always-ask" aria-label="Link to this heading">#</a>Files that always ask</h2>
+<p>Some files can run code or hold secrets. Changing one asks every time, in every mode: <code>.git</code>, <code>.env</code> files, keys and certificates, <code>.npmrc</code>, <code>.mcp.json</code>, agents, GitHub workflows, VS Code&#39;s tasks and settings, and the permission files themselves.</p>
+<h2 id="commands-from-a-chat"><a class="anchor" href="#commands-from-a-chat" aria-label="Link to this heading">#</a>Commands from a chat</h2>
+<p>Outside a Code session, Primnox runs code in a <a href="security.html#the-sandbox">sandbox</a> that can&#39;t see your files. How much it asks there is in <strong>Settings › Advanced › Permissions</strong>.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="code-workflows.html"><span>Previous</span>Ways to work</a><a class="next" href="goals.html"><span>Next</span>Keep going until it's done</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#modes">Modes</a></li><li class="d2"><a href="#auto">Auto</a></li><li class="d2"><a href="#rules-for-a-project">Rules for a project</a></li><li class="d3"><a href="#how-to-write-one">How to write one</a></li><li class="d3"><a href="#rules-that-come-with-a-project">Rules that come with a project</a></li><li class="d2"><a href="#files-that-always-ask">Files that always ask</a></li><li class="d2"><a href="#commands-from-a-chat">Commands from a chat</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Modes and permissions\n\nWhat Primnox may do in a project without asking, and what it never may.\n\n## Modes\n\n\u003ckbd>Shift\u003c/kbd> \u003ckbd>Tab\u003c/kbd> goes round the four. Each session has its own.\n\n| Mode | Reading | Editing | Commands |\n|---|---|---|---|\n| **Ask before edits** | goes ahead | asks, showing the change | ask |\n| **Edit automatically** | goes ahead | goes ahead | ask |\n| **Auto** | goes ahead | goes ahead | go ahead, with the stops below |\n| **Plan mode** | goes ahead | not possible | only to look |\n\nWhen it asks, you see the exact change or the exact command, and a warning on commands that delete, publish or reach outside the project. If you say **no**, Primnox goes on without it. Tell it what to do instead in your next message.\n\n**Always allow** on a command remembers it for that session. `/permissions` lists those and takes them back.\n\n## Auto\n\nPrimnox works through the task by itself. It still stops for a command that:\n\n- deletes files, or throws away work or changes the history in git\n- sends something out: `git push`, `npm publish`, a deploy, `ssh`\n- reaches the internet with `curl` and the like (package installs go ahead)\n- changes the computer: programs, services, the registry, global installs\n- may show a password or key\n- reaches outside the project folder\n- hides what it runs, or may change a file that runs by itself later\n\nIt says which of these it was. Your project's `deny` and `ask` rules hold as well.\n\nThis reads the command, not what a script does once it is running, so use Auto in a project you trust and have in git. A session starts in **Auto** only if you pick it.\n\n## Rules for a project\n\nWrite rules in `.primnox/settings.json` in the project, or in your own `code_settings.json` for every project. Primnox reads `.claude/settings.json` as well, so rules you already have work.\n\n```json title=\".primnox/settings.json\"\n{\n  \"permissions\": {\n    \"allow\": [\"Bash(npm test:*)\", \"Bash(git status)\"],\n    \"ask\":   [\"Bash(git push:*)\"],\n    \"deny\":  [\"Read(.env)\", \"Edit(migrations/**)\", \"Bash(rm:*)\"]\n  }\n}\n```\n\n| List | What it does |\n|---|---|\n| `deny` | Refused, always. Nothing overrides it. |\n| `ask` | Asks every time, whatever the mode, an allow rule or a hook says. |\n| `allow` | Goes ahead without asking. |\n\nThey are looked at in that order: deny, then ask, then allow.\n\n### How to write one\n\n| Rule | Covers |\n|---|---|\n| `Bash` | Every command |\n| `Bash(npm test:*)` | `npm test` and anything after it, but not `npm testing` |\n| `Bash(git status)` | Exactly that |\n| `Edit(src/**)` | Changing files under `src` |\n| `Read(.env)` | Reading any file named `.env`, in any folder |\n| `mcp__github` | Every tool of the `github` [server](mcp.html) |\n\nTools go by their names here (`code_run`, `code_edit`) or by Claude Code's (`Bash`, `Edit`, `Write`, `Read`, `Grep`, `Glob`).\n\nA command joined to another (`npm test; rm -rf x`) is never covered by an allow rule, while a deny or ask rule sees every part of it.\n\n### Rules that come with a project\n\nDeny and ask rules in a project's files apply at once, because they only make Primnox more careful. **Allow** rules wait for you: the session shows them, and they do nothing until you approve them. If the file changes, they wait again.\n\n## Files that always ask\n\nSome files can run code or hold secrets. Changing one asks every time, in every mode: `.git`, `.env` files, keys and certificates, `.npmrc`, `.mcp.json`, agents, GitHub workflows, VS Code's tasks and settings, and the permission files themselves.\n\n## Commands from a chat\n\nOutside a Code session, Primnox runs code in a [sandbox](security.html#the-sandbox) that can't see your files. How much it asks there is in **Settings › Advanced › Permissions**."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

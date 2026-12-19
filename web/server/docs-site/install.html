@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Primnox · Primnox docs</title>
+<meta name="description" content="Get the app, sign in once, and keep it up to date.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="install">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html" aria-current="true">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Getting started">
+<div class="side-sections"><a href="index.html" aria-current="true">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Start</h2><ul><li><a href="index.html">Overview</a></li><li><a href="install.html" aria-current="page">Install</a></li><li><a href="quickstart.html">Quickstart</a></li></ul>
+<h2>Your data</h2><ul><li><a href="privacy.html">Privacy</a></li><li><a href="files.html">Files and folders</a></li></ul>
+<h2>Help</h2><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="known-limits.html">Known limits</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Start</div>
+<div class="head"><h1>Install Primnox</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">Get the app, sign in once, and keep it up to date.</p>
+<h2 id="what-you-need"><a class="anchor" href="#what-you-need" aria-label="Link to this heading">#</a>What you need</h2>
+<ul>
+<li>Windows 10 or 11. Linux and macOS run from source, without the desktop tools; see <a href="known-limits.html#linux-and-macos">what is missing there</a>.</li>
+<li>An internet connection for the first sign-in. After that Primnox opens without one.</li>
+<li>A model. That can be one on your own computer, a service you have a key for, or a subscription you already pay for. See <a href="models.html">Connect a model</a>.</li>
+</ul>
+<h2 id="install-the-app"><a class="anchor" href="#install-the-app" aria-label="Link to this heading">#</a>Install the app</h2>
+<div class="steps"><ol>
+<li>Download the installer from <a href="https://github.com/Primnox/public/releases">the releases page</a>.</li>
+<li>Run it and open Primnox.</li>
+<li>Sign in with your email address or with GitHub. You do this once.</li>
+<li>Choose a model in <strong>Settings › Models</strong>.</li>
+</ol>
+</div>
+
+
+<p>To run it from its source code instead, see <a href="build-from-source.html">Build from source</a>.</p>
+<h2 id="keep-it-up-to-date"><a class="anchor" href="#keep-it-up-to-date" aria-label="Link to this heading">#</a>Keep it up to date</h2>
+<p>Primnox looks for a new version when it starts and every six hours. When there is one, <strong>Update ready</strong> shows in the title bar. Nothing is installed until you say so, and an installer that isn&#39;t signed with Primnox&#39;s key is refused.</p>
+<p>Turn the checking off in <strong>Settings › About</strong>.</p>
+<h2 id="where-your-data-is"><a class="anchor" href="#where-your-data-is" aria-label="Link to this heading">#</a>Where your data is</h2>
+<p>In <code>Documents\Primnox2</code>, unless you set <code>PRIMNOX2_HOME</code> to another place. <a href="files.html">Files and folders</a> says what each thing in there is.</p>
+<p>Uninstalling the app leaves that folder alone. Delete it yourself if you want everything gone.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="index.html"><span>Previous</span>Overview</a><a class="next" href="quickstart.html"><span>Next</span>Quickstart</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#what-you-need">What you need</a></li><li class="d2"><a href="#install-the-app">Install the app</a></li><li class="d2"><a href="#keep-it-up-to-date">Keep it up to date</a></li><li class="d2"><a href="#where-your-data-is">Where your data is</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Install Primnox\n\nGet the app, sign in once, and keep it up to date.\n\n## What you need\n\n- Windows 10 or 11. Linux and macOS run from source, without the desktop tools; see [what is missing there](known-limits.html#linux-and-macos).\n- An internet connection for the first sign-in. After that Primnox opens without one.\n- A model. That can be one on your own computer, a service you have a key for, or a subscription you already pay for. See [Connect a model](models.html).\n\n## Install the app\n\n:::steps\n1. Download the installer from [the releases page](https://github.com/Primnox/public/releases).\n2. Run it and open Primnox.\n3. Sign in with your email address or with GitHub. You do this once.\n4. Choose a model in **Settings › Models**.\n:::\n\nTo run it from its source code instead, see [Build from source](build-from-source.html).\n\n## Keep it up to date\n\nPrimnox looks for a new version when it starts and every six hours. When there is one, **Update ready** shows in the title bar. Nothing is installed until you say so, and an installer that isn't signed with Primnox's key is refused.\n\nTurn the checking off in **Settings › About**.\n\n## Where your data is\n\nIn `Documents\\Primnox2`, unless you set `PRIMNOX2_HOME` to another place. [Files and folders](files.html) says what each thing in there is.\n\nUninstalling the app leaves that folder alone. Delete it yourself if you want everything gone."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

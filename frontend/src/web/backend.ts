@@ -402,6 +402,7 @@ export class WebBackend {
         );
       }
     });
+    this.on('POST', '/web/admin/docs', async () => ({ url: await admin((a) => a.docsLink()) }));
     this.on('GET', '/web/admin/log', async ({ query }) => ({ log: await admin((a) => a.log(Number(query.get('before') ?? 0) || undefined)) }));
     this.on('GET', '/web/admin/people/{email}/chats', async (_r, p) => ({
       chats: await admin(async (a) => openChats(await a.chats(person(p)))),

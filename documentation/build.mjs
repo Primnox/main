@@ -1,6 +1,8 @@
 /* Builds the documentation site:  node documentation/build.mjs
  *
- * pages/*.md + site.json -> site/*.html, all of it static: it opens from a folder, with no server
+ * pages/*.md + site.json -> site/*.html, and a copy in web/server/docs-site/, which the Web server
+ * serves to admins and managers only (web/server/src/docs.ts); the docs are no longer public.
+ * Commit that copy: the server's deploy doesn't build the docs. All of it is static: it opens from a folder, with no server
  * and nothing fetched from anywhere else. Three pages (commands, shortcuts, settings) are written
  * from the app's own source first, so they list what the app has. reference.py does the same for
  * the backend. A link to a page or a heading that isn't there stops the build.
@@ -224,3 +226,8 @@ const index = pages.flatMap((p) => {
 // A script and not a JSON file: a page opened straight from a folder may not fetch one.
 writeFileSync(path.join(out, 'assets/search.js'), `window.DOCS_INDEX=${JSON.stringify(index).replace(/</g, '\\u003c')};`);
 console.log(`${pages.length} pages, ${index.length} parts to search, ${pages.reduce((n, p) => n + p.md.split(/\s+/).length, 0).toLocaleString('en')} words -> ${path.relative(process.cwd(), out)}`);
+
+// The Web server's copy (see the top). Replaced whole, so a page taken out here is gone there too.
+const served = path.join(here, '..', 'web', 'server', 'docs-site');
+rmSync(served, { recursive: true, force: true });
+cpSync(out, served, { recursive: true });

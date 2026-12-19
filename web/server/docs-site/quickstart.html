@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quickstart · Primnox docs</title>
+<meta name="description" content="Ten minutes: a chat, a document, and a change to some code.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="quickstart">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html" aria-current="true">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Getting started">
+<div class="side-sections"><a href="index.html" aria-current="true">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Start</h2><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html" aria-current="page">Quickstart</a></li></ul>
+<h2>Your data</h2><ul><li><a href="privacy.html">Privacy</a></li><li><a href="files.html">Files and folders</a></li></ul>
+<h2>Help</h2><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="known-limits.html">Known limits</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Start</div>
+<div class="head"><h1>Quickstart</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">Ten minutes: a chat, a document, and a change to some code.</p>
+<p>This assumes Primnox is <a href="install.html">installed</a> and a <a href="models.html">model is connected</a>.</p>
+<h2 id="ask-something"><a class="anchor" href="#ask-something" aria-label="Link to this heading">#</a>Ask something</h2>
+<p>Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>O</kbd> for a new chat, type, and press <kbd>Enter</kbd>.</p>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>What's a sensible way to split rent when the rooms are different sizes?</code></pre></div>
+<p>While a reply is being written you can keep typing. <kbd>Enter</kbd> puts your message in line; <kbd>Ctrl</kbd> <kbd>Enter</kbd> stops the reply and sends it now.</p>
+<h2 id="give-it-a-file"><a class="anchor" href="#give-it-a-file" aria-label="Link to this heading">#</a>Give it a file</h2>
+<p>Drop a PDF, a spreadsheet or a picture on the window, and ask about it:</p>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>Which months went over budget, and by how much?</code></pre></div>
+<p>The file is kept in your <strong>Library</strong>, so you can ask about it in another chat later.</p>
+<h2 id="make-something-youll-keep"><a class="anchor" href="#make-something-youll-keep" aria-label="Link to this heading">#</a>Make something you&#39;ll keep</h2>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>Make a one-page brief for the move: dates, costs, who does what.</code></pre></div>
+<p>It opens in a panel beside the chat. Click into the page and type; it saves by itself. Select a sentence and ask Primnox to change only that. Every change is a version you can go back to. See <a href="workspace.html">The workspace</a>.</p>
+<h2 id="change-some-code"><a class="anchor" href="#change-some-code" aria-label="Link to this heading">#</a>Change some code</h2>
+<div class="steps"><ol>
+<li>Choose <strong>Code</strong> at the top of the sidebar, and pick a project folder.</li>
+<li>Press <kbd>Shift</kbd> <kbd>Tab</kbd> until the box says <strong>Plan mode</strong>, and describe a change. Primnox reads the code and answers with a plan. It can&#39;t change anything in this mode.</li>
+<li>Press the button under the plan to have it built. It shows you each change and asks before it runs a command.</li>
+<li>Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd> to look over everything that changed, and commit from there.</li>
+</ol>
+</div>
+
+
+<p>Changed your mind? Press <kbd>Esc</kbd> twice in an empty box to <a href="code-rewind.html">put the files back</a>.</p>
+<h2 id="tell-it-something-worth-keeping"><a class="anchor" href="#tell-it-something-worth-keeping" aria-label="Link to this heading">#</a>Tell it something worth keeping</h2>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>Remember that I'm allergic to peanuts and I prefer short answers.</code></pre></div>
+<p>You can see, change and delete what it knows under <strong>Memory</strong>.</p>
+<h2 id="next"><a class="anchor" href="#next" aria-label="Link to this heading">#</a>Next</h2>
+<div class="cards"><a class="card" href="chat.html"><strong>Chat</strong><span>Everything the chat screen does.</span></a><a class="card" href="code.html"><strong>Primnox Code</strong><span>Working in a project folder.</span></a><a class="card" href="privacy.html"><strong>Privacy</strong><span>What leaves your computer, and what never does.</span></a><a class="card" href="shortcuts.html"><strong>Shortcuts</strong><span>Every key.</span></a></div>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="install.html"><span>Previous</span>Install</a><a class="next" href="privacy.html"><span>Next</span>Privacy</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#ask-something">Ask something</a></li><li class="d2"><a href="#give-it-a-file">Give it a file</a></li><li class="d2"><a href="#make-something-youll-keep">Make something you&#39;ll keep</a></li><li class="d2"><a href="#change-some-code">Change some code</a></li><li class="d2"><a href="#tell-it-something-worth-keeping">Tell it something worth keeping</a></li><li class="d2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Quickstart\n\nTen minutes: a chat, a document, and a change to some code.\n\nThis assumes Primnox is [installed](install.html) and a [model is connected](models.html).\n\n## Ask something\n\nPress \u003ckbd>Ctrl\u003c/kbd> \u003ckbd>Shift\u003c/kbd> \u003ckbd>O\u003c/kbd> for a new chat, type, and press \u003ckbd>Enter\u003c/kbd>.\n\n```text\nWhat's a sensible way to split rent when the rooms are different sizes?\n```\n\nWhile a reply is being written you can keep typing. \u003ckbd>Enter\u003c/kbd> puts your message in line; \u003ckbd>Ctrl\u003c/kbd> \u003ckbd>Enter\u003c/kbd> stops the reply and sends it now.\n\n## Give it a file\n\nDrop a PDF, a spreadsheet or a picture on the window, and ask about it:\n\n```text\nWhich months went over budget, and by how much?\n```\n\nThe file is kept in your **Library**, so you can ask about it in another chat later.\n\n## Make something you'll keep\n\n```text\nMake a one-page brief for the move: dates, costs, who does what.\n```\n\nIt opens in a panel beside the chat. Click into the page and type; it saves by itself. Select a sentence and ask Primnox to change only that. Every change is a version you can go back to. See [The workspace](workspace.html).\n\n## Change some code\n\n:::steps\n1. Choose **Code** at the top of the sidebar, and pick a project folder.\n2. Press \u003ckbd>Shift\u003c/kbd> \u003ckbd>Tab\u003c/kbd> until the box says **Plan mode**, and describe a change. Primnox reads the code and answers with a plan. It can't change anything in this mode.\n3. Press the button under the plan to have it built. It shows you each change and asks before it runs a command.\n4. Press \u003ckbd>Ctrl\u003c/kbd> \u003ckbd>Shift\u003c/kbd> \u003ckbd>D\u003c/kbd> to look over everything that changed, and commit from there.\n:::\n\nChanged your mind? Press \u003ckbd>Esc\u003c/kbd> twice in an empty box to [put the files back](code-rewind.html).\n\n## Tell it something worth keeping\n\n```text\nRemember that I'm allergic to peanuts and I prefer short answers.\n```\n\nYou can see, change and delete what it knows under **Memory**.\n\n## Next\n\n:::cards\n- [Chat](chat.html): Everything the chat screen does.\n- [Primnox Code](code.html): Working in a project folder.\n- [Privacy](privacy.html): What leaves your computer, and what never does.\n- [Shortcuts](shortcuts.html): Every key.\n:::"</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

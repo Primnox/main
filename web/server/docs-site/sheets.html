@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheets and data · Primnox docs</title>
+<meta name="description" content="A spreadsheet beside the chat, and dashboards made from your numbers.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="sheets">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html">Getting started</a><a href="chat.html" aria-current="true">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Using Primnox">
+<div class="side-sections"><a href="index.html">Getting started</a><a href="chat.html" aria-current="true">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Chat</h2><ul><li><a href="chat.html">Chat</a></li><li><a href="memory.html">Memory</a></li><li><a href="files-and-library.html">Files and the Library</a></li><li><a href="integrations.html">Apps and the web</a></li></ul>
+<h2>The workspace</h2><ul><li><a href="workspace.html">The workspace</a></li><li><a href="documents.html">Docs</a></li><li><a href="sheets.html" aria-current="page">Sheets and data</a></li><li><a href="slides.html">Slides and designs</a></li><li><a href="whiteboard.html">Whiteboard</a></li><li><a href="artifacts.html">Artifacts</a></li></ul>
+<h2>More</h2><ul><li><a href="study.html">Study</a></li><li><a href="notes-and-calendar.html">Notes, calendar and projects</a></li><li><a href="computer-control.html">Use your apps</a></li><li><a href="skills.html">Skills</a></li></ul>
+<h2>Other ways in</h2><ul><li><a href="web.html">Primnox Web</a></li><li><a href="remote-control.html">Remote control</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">The workspace</div>
+<div class="head"><h1>Sheets and data</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">A spreadsheet beside the chat, and dashboards made from your numbers.</p>
+<h2 id="sheets"><a class="anchor" href="#sheets" aria-label="Link to this heading">#</a>Sheets</h2>
+<p>Type in a cell; start with <code>=</code> for a formula. Formulas follow when you copy them, and can point at another sheet: <code>=SUM(Costs!B2:B14)</code>.</p>
+<p><img src="assets/img/sheet-typed.png" alt="A sheet with formulas, a checkbox and a chart of the costs"></p>
+<ul>
+<li><strong>Formats:</strong> number, money, percent, date, and cells that are a checkbox, a dropdown, a date or a person</li>
+<li><strong>Looks:</strong> bold, italic, underline, strikethrough, alignment, text and fill colour, borders</li>
+<li><strong>Shape:</strong> insert and delete rows and columns, change widths, sort, freeze the top rows</li>
+<li><strong>Charts</strong> from the cells you select</li>
+<li><strong>Several sheets</strong> in one file: add, rename, move, delete</li>
+</ul>
+<p>Primnox works in the same grid. Ask for a column, a total or a chart and it makes it with formulas, so it goes on being right when you change a number.</p>
+<h2 id="open-an-excel-or-csv-file"><a class="anchor" href="#open-an-excel-or-csv-file" aria-label="Link to this heading">#</a>Open an Excel or CSV file</h2>
+<p>Choose <strong>+ › Sheets</strong> and pick the file, or drop it in. The first 2,000 rows come in, with formats and formulas. Charts are left behind.</p>
+<h2 id="save-as-excel"><a class="anchor" href="#save-as-excel" aria-label="Link to this heading">#</a>Save as Excel</h2>
+<p>Formats, colours, widths and formulas travel. Charts don&#39;t.</p>
+<h2 id="data"><a class="anchor" href="#data" aria-label="Link to this heading">#</a>Data</h2>
+<p><strong>+ › Data</strong> starts from rows you paste or a file you choose. Pick what to make:</p>
+<div class="table" tabindex="0"><table><thead><tr><th></th><th>What you get</th></tr></thead><tbody><tr><td><strong>Dashboard</strong></td><td>Figures and charts on one page</td></tr><tr><td><strong>Visual analysis</strong></td><td>The questions your data answers, each with its chart</td></tr><tr><td><strong>Scrollyteller</strong></td><td>A story that moves through the numbers as you scroll</td></tr><tr><td><strong>Visual short</strong></td><td>One small thing, made to be shared</td></tr></tbody></table></div>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="documents.html"><span>Previous</span>Docs</a><a class="next" href="slides.html"><span>Next</span>Slides and designs</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#sheets">Sheets</a></li><li class="d2"><a href="#open-an-excel-or-csv-file">Open an Excel or CSV file</a></li><li class="d2"><a href="#save-as-excel">Save as Excel</a></li><li class="d2"><a href="#data">Data</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Sheets and data\n\nA spreadsheet beside the chat, and dashboards made from your numbers.\n\n## Sheets\n\nType in a cell; start with `=` for a formula. Formulas follow when you copy them, and can point at another sheet: `=SUM(Costs!B2:B14)`.\n\n![A sheet with formulas, a checkbox and a chart of the costs](assets/img/sheet-typed.png)\n\n- **Formats:** number, money, percent, date, and cells that are a checkbox, a dropdown, a date or a person\n- **Looks:** bold, italic, underline, strikethrough, alignment, text and fill colour, borders\n- **Shape:** insert and delete rows and columns, change widths, sort, freeze the top rows\n- **Charts** from the cells you select\n- **Several sheets** in one file: add, rename, move, delete\n\nPrimnox works in the same grid. Ask for a column, a total or a chart and it makes it with formulas, so it goes on being right when you change a number.\n\n## Open an Excel or CSV file\n\nChoose **+ › Sheets** and pick the file, or drop it in. The first 2,000 rows come in, with formats and formulas. Charts are left behind.\n\n## Save as Excel\n\nFormats, colours, widths and formulas travel. Charts don't.\n\n## Data\n\n**+ › Data** starts from rows you paste or a file you choose. Pick what to make:\n\n| | What you get |\n|---|---|\n| **Dashboard** | Figures and charts on one page |\n| **Visual analysis** | The questions your data answers, each with its chart |\n| **Scrollyteller** | A story that moves through the numbers as you scroll |\n| **Visual short** | One small thing, made to be shared |"</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>
