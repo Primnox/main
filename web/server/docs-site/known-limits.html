@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known limits · Primnox docs</title>
+<meta name="description" content="What doesn't work, or not well enough, said plainly.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="known-limits">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html" aria-current="true">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Getting started">
+<div class="side-sections"><a href="index.html" aria-current="true">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Start</h2><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quickstart</a></li></ul>
+<h2>Your data</h2><ul><li><a href="privacy.html">Privacy</a></li><li><a href="files.html">Files and folders</a></li></ul>
+<h2>Help</h2><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="known-limits.html" aria-current="page">Known limits</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Help</div>
+<div class="head"><h1>Known limits</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">What doesn't work, or not well enough, said plainly.</p>
+<h2 id="privacy-mirror"><a class="anchor" href="#privacy-mirror" aria-label="Link to this heading">#</a>Privacy Mirror</h2>
+<p>Before a request goes to a hosted model, Primnox swaps personal details for placeholders. It misses some.</p>
+<ul>
+<li>On a test of 560 hard cases, <strong>130 of 633 personal details got through</strong>. Phone numbers, Indian ID numbers (PAN, UPI), names in Indian scripts and names split by invisible characters are the weak ones.</li>
+<li>In Hindi and Telugu written in Latin letters, <strong>about half</strong> of them get through, and greetings such as &quot;namaste&quot; are taken for names.</li>
+<li>Pictures can&#39;t be checked this way, so Primnox asks before it sends one to a model that isn&#39;t on your computer.</li>
+</ul>
+<p>If something must not leave your computer, use a <a href="local-models.html">local model</a>. Then nothing is sent at all.</p>
+<h2 id="the-sandbox"><a class="anchor" href="#the-sandbox" aria-label="Link to this heading">#</a>The sandbox</h2>
+<ul>
+<li>On Windows, code in the sandbox can still read parts of the registry that every program can read.</li>
+<li>The limit on disk space is checked every moment or so, and a very quick burst can go past it.</li>
+</ul>
+<h2 id="encryption"><a class="anchor" href="#encryption" aria-label="Link to this heading">#</a>Encryption</h2>
+<p>If you encrypt the database and your computer&#39;s keychain loses the key, the app has no screen for getting back in with your 12 words yet. Keep a copy of what matters.</p>
+<h2 id="using-your-apps"><a class="anchor" href="#using-your-apps" aria-label="Link to this heading">#</a>Using your apps</h2>
+<p>Letting Primnox work a window is experimental. It does best with ordinary apps and web pages, and worst with games and programs that draw everything themselves.</p>
+<h2 id="code"><a class="anchor" href="#code" aria-label="Link to this heading">#</a>Code</h2>
+<ul>
+<li>Going back to an earlier point restores files Primnox edited. What a <strong>command</strong> changed isn&#39;t recorded and can&#39;t be put back.</li>
+<li>Schedules and goals run only while Primnox is open.</li>
+<li>A session has one folder. Other folders can&#39;t be added to it.</li>
+</ul>
+<h2 id="the-workspace"><a class="anchor" href="#the-workspace" aria-label="Link to this heading">#</a>The workspace</h2>
+<ul>
+<li>Charts don&#39;t travel: they are left out of a saved Excel file, and left behind when you open one.</li>
+<li>Two people can&#39;t edit one file together, and there are no share links. Primnox has no server that could read your files.</li>
+</ul>
+<h2 id="linux-and-macos"><a class="anchor" href="#linux-and-macos" aria-label="Link to this heading">#</a>Linux and macOS</h2>
+<p>Chat, the workspace and the parts of Code that don&#39;t need a terminal work from source. Missing: desktop control, your-files tools, the built-in terminal, and, on macOS, the sandbox, so code won&#39;t run there.</p>
+<h2 id="remote-control"><a class="anchor" href="#remote-control" aria-label="Link to this heading">#</a>Remote control</h2>
+<ul>
+<li>The PC has to be on, awake, with Primnox open and signed in.</li>
+<li>Anyone who can sign in to your account can use a PC with the switch on; there is no second code.</li>
+<li>Some things can only be done at the PC: see <a href="remote-control.html#what-stays-on-the-pc">what stays on the PC</a>.</li>
+</ul>
+<h2 id="signing-in"><a class="anchor" href="#signing-in" aria-label="Link to this heading">#</a>Signing in</h2>
+<p>The first sign-in needs the internet. After it, Primnox opens and works offline with a local model.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="troubleshooting.html"><span>Previous</span>Troubleshooting</a><a class="next" href="chat.html"><span>Next</span>Chat</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#privacy-mirror">Privacy Mirror</a></li><li class="d2"><a href="#the-sandbox">The sandbox</a></li><li class="d2"><a href="#encryption">Encryption</a></li><li class="d2"><a href="#using-your-apps">Using your apps</a></li><li class="d2"><a href="#code">Code</a></li><li class="d2"><a href="#the-workspace">The workspace</a></li><li class="d2"><a href="#linux-and-macos">Linux and macOS</a></li><li class="d2"><a href="#remote-control">Remote control</a></li><li class="d2"><a href="#signing-in">Signing in</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Known limits\n\nWhat doesn't work, or not well enough, said plainly.\n\n## Privacy Mirror\n\nBefore a request goes to a hosted model, Primnox swaps personal details for placeholders. It misses some.\n\n- On a test of 560 hard cases, **130 of 633 personal details got through**. Phone numbers, Indian ID numbers (PAN, UPI), names in Indian scripts and names split by invisible characters are the weak ones.\n- In Hindi and Telugu written in Latin letters, **about half** of them get through, and greetings such as \"namaste\" are taken for names.\n- Pictures can't be checked this way, so Primnox asks before it sends one to a model that isn't on your computer.\n\nIf something must not leave your computer, use a [local model](local-models.html). Then nothing is sent at all.\n\n## The sandbox\n\n- On Windows, code in the sandbox can still read parts of the registry that every program can read.\n- The limit on disk space is checked every moment or so, and a very quick burst can go past it.\n\n## Encryption\n\nIf you encrypt the database and your computer's keychain loses the key, the app has no screen for getting back in with your 12 words yet. Keep a copy of what matters.\n\n## Using your apps\n\nLetting Primnox work a window is experimental. It does best with ordinary apps and web pages, and worst with games and programs that draw everything themselves.\n\n## Code\n\n- Going back to an earlier point restores files Primnox edited. What a **command** changed isn't recorded and can't be put back.\n- Schedules and goals run only while Primnox is open.\n- A session has one folder. Other folders can't be added to it.\n\n## The workspace\n\n- Charts don't travel: they are left out of a saved Excel file, and left behind when you open one.\n- Two people can't edit one file together, and there are no share links. Primnox has no server that could read your files.\n\n## Linux and macOS\n\nChat, the workspace and the parts of Code that don't need a terminal work from source. Missing: desktop control, your-files tools, the built-in terminal, and, on macOS, the sandbox, so code won't run there.\n\n## Remote control\n\n- The PC has to be on, awake, with Primnox open and signed in.\n- Anyone who can sign in to your account can use a PC with the switch on; there is no second code.\n- Some things can only be done at the PC: see [what stays on the PC](remote-control.html#what-stays-on-the-pc).\n\n## Signing in\n\nThe first sign-in needs the internet. After it, Primnox opens and works offline with a local model."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

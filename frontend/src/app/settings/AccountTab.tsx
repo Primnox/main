@@ -31,8 +31,10 @@ import { BackupSetup } from '../account/BackupSetup';
 import { useAccount } from '../account/context';
 import { CONNECT_ENDINGS, DeviceCodePanel } from '../account/DeviceCodePanel';
 import { Section, useSettingsStyles } from './shared';
-import { IS_WEB } from '../../lib/platform';
+import { IS_REMOTE, IS_WEB } from '../../lib/platform';
 import { BetaCreditSection } from '../../web/BetaCreditSection';
+import { YourPcsSection } from '../../web/remote/YourPcsSection';
+import { RemoteControlSection } from './RemoteControlSection';
 
 const useStyles = makeStyles({
   who: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM },
@@ -161,7 +163,9 @@ export function AccountTab() {
       <Caption1 className={s.lead}>
         {IS_WEB
           ? 'Your Primnox account. Your chats are kept in it, encrypted, so they follow you to any browser. Your own passphrase is in Privacy & Security.'
-          : 'Your Primnox account, the GitHub connection backup uses, and the encrypted backup.'}
+          : IS_REMOTE
+            ? 'The Primnox account this PC is signed in to.'
+            : 'Your Primnox account, the GitHub connection backup uses, and the encrypted backup.'}
       </Caption1>
       <br />
 
@@ -193,17 +197,24 @@ export function AccountTab() {
               <Caption1 className={s.sub}>Signed in with {PROVIDER_LABEL[user.provider] ?? user.provider}</Caption1>
             )}
           </div>
-          <Button disabled={busy} onClick={() => setConfirmSignOut(true)}>
-            Sign out
-          </Button>
+          {/* From a browser using this PC, signing the PC out is one of the things left to the PC (remote/policy.py). */}
+          {!IS_REMOTE && (
+            <Button disabled={busy} onClick={() => setConfirmSignOut(true)}>
+              Sign out
+            </Button>
+          )}
         </div>
       </Section>
 
       {IS_WEB && <BetaCreditSection />}
 
+      {/* Remote control: on the web, this account's PCs; on a PC, its switch. */}
+      {IS_WEB ? <YourPcsSection /> : <RemoteControlSection />}
+
       {/* GitHub backup and the beta check-in belong to the desktop app: the web
-          account is already the encrypted copy, kept by Primnox Web's server. */}
-      {!IS_WEB && (
+          account is already the encrypted copy, kept by Primnox Web's server.
+          From a browser using a PC they are left out too: they change only at the PC. */}
+      {!IS_WEB && !IS_REMOTE && (
         <>
       <Section boxed title="GitHub for backup" lead="Backup writes to one private repository in your GitHub account. This isn't how you sign in.">
         {gh.connected ? (

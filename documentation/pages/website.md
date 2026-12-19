@@ -11,22 +11,24 @@ The public site is plain files: no framework and no build server. It lives in `w
 |---|---|---|
 | `/` | The desk: pick a request and the app's own footage answers | `website/index.html`, `assets/site.js` |
 | `/pricing/`, `/download/`, `/whats-new/`, `/privacy/` | One tile at the head, plain words below | `website/<page>/index.html` |
-| `/docs/` | These docs | `documentation/site/`, copied in |
 | Project P | The guessing game | `project-p/index.html`, on its own host |
+
+These docs are not on it. They are for Primnox's admins and managers, and the Web server serves them: `node documentation/build.mjs` copies the built pages into `web/server/docs-site/`, which is committed and goes out with the server. In Primnox Web, **Admin › Docs** opens them; the server checks the person's role on every page.
 
 The top bar and the foot are written once, in `website/_parts/`, and filled into every page when the site is put together.
 
 ## Look at it before it goes out
 
 ```powershell
-node documentation/build.mjs
 node scripts/build-site.mjs
 node scripts/serve-site.mjs
 ```
 
 Then open `http://127.0.0.1:5295/` for the site and `http://127.0.0.1:5295/project-p/` for Project P. Here, a right guess in Project P goes to this copy of the site instead of the live one.
 
-`build-site.mjs` stops if a page links to a page or a file that isn't there.
+`build-site.mjs` stops if a page links to a page or a file that isn't there. It also writes `sitemap.xml` and `robots.txt` from the pages it finds.
+
+The tab icon, the phone home-screen icon and the manifest's icons are drawn from the mark by `python scripts/make-site-icons.py` (needs Pillow). Run it again if the mark changes.
 
 ## From Project P to Primnox
 
@@ -35,8 +37,15 @@ Guessing the P right drains Project P's ink into the P like water down a drain: 
 The site's first frame is Project P's last one: the same mark and the same name, in the same place. "Project" falls away, the P grows the rest of its name, and the mark's panel opens into the first tile (`assets/opening.js`). People who arrive any other way see a shorter version, once a visit. A key, a click or a scroll skips it, and it ends by itself after nine seconds whatever happens.
 
 :::warning
-The answer must never be written in Project P's page, comments included. The page keeps only a number made from it, and builds the address to go to from the guess itself.
+The answer must never be written in Project P's page, comments included, nor anywhere in this repository.
 :::
+
+The page doesn't check guesses itself any more: it sends each one to the Web server (`web/server/src/project-p.ts`), which says whether it is the word and otherwise scores it, at most thirty a minute from one address. A page that carried the answer as a hash and the scorer as WebAssembly could be read in DevTools and brute-forced in seconds. The server needs two things that are kept on Render only:
+
+- `P_ANSWER`, the word.
+- `P_SCORER_KEY`, the key that opens `web/server/project-p-scorer.sealed`: the compiled scorer, sealed with AES-256-GCM and committed, so without the key it is noise. (`P_SCORER_PATH` takes a plain compiled scorer instead, for running it locally.)
+
+Without `P_ANSWER` the route isn't there at all. `P_ORIGINS` lists the pages allowed to ask (default: Project P's address on Render).
 
 ## Publish
 

@@ -24,9 +24,17 @@ export const config = {
   supabaseJwksUrl: req('SUPABASE_JWKS_URL'),
   supabaseJwtIss: process.env.SUPABASE_JWT_ISS ?? '',
   originGraceSeconds: num('ORIGIN_GRACE_SECONDS', 45),
-  rateLimitPerMin: num('RATE_LIMIT_PER_MIN', 120),
+  // Per signed-in account (rate-limit.ts). A streaming reply saves about once a
+  // second and a person may have several tabs open, so this leaves room for real
+  // use and stops a flood. 0 turns it off.
+  rateLimitPerMin: num('RATE_LIMIT_PER_MIN', 600),
   syncDebounceMs: num('SYNC_DEBOUNCE_MS', 5000),
   clientOrigin: process.env.CLIENT_ORIGIN ?? '*',
+  // Where pages served from here (the docs, docs.ts) send people back to.
+  webUrl: process.env.WEB_URL || (process.env.CLIENT_ORIGIN && process.env.CLIENT_ORIGIN !== '*' ? process.env.CLIENT_ORIGIN : 'https://tester.primnox.tech'),
+  // Signs the docs' tickets and cookies. Unset: a new one at each start, which only
+  // means people open the docs again from Primnox Web after a deploy.
+  docsSecret: process.env.DOCS_SECRET ?? '',
   githubAppId: process.env.GITHUB_APP_ID ?? '',
   githubAppPrivateKey: pem(process.env.GITHUB_APP_PRIVATE_KEY),
   githubAppClientId: process.env.GITHUB_APP_CLIENT_ID ?? '',

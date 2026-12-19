@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting · Primnox docs</title>
+<meta name="description" content="What to check when something doesn't work, in the order that finds it fastest.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="troubleshooting">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html" aria-current="true">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Getting started">
+<div class="side-sections"><a href="index.html" aria-current="true">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Start</h2><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quickstart</a></li></ul>
+<h2>Your data</h2><ul><li><a href="privacy.html">Privacy</a></li><li><a href="files.html">Files and folders</a></li></ul>
+<h2>Help</h2><ul><li><a href="troubleshooting.html" aria-current="page">Troubleshooting</a></li><li><a href="known-limits.html">Known limits</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Help</div>
+<div class="head"><h1>Troubleshooting</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">What to check when something doesn't work, in the order that finds it fastest.</p>
+<h2 id="check-the-engine-first"><a class="anchor" href="#check-the-engine-first" aria-label="Link to this heading">#</a>Check the engine first</h2>
+<p>Primnox is two parts: the window, and an engine on your computer that does the work. If the window says it can&#39;t reach it, ask the engine how it is:</p>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>curl<span class="token punctuation">.</span>exe http:<span class="token operator">/</span><span class="token operator">/</span>127<span class="token punctuation">.</span>0<span class="token punctuation">.</span>0<span class="token punctuation">.</span>1:4109/health</code></pre></div>
+<p>An answer with <code>&quot;ok&quot;:true</code> means it is running, and names the model, the sandbox and the tools it has. No answer means it isn&#39;t: close Primnox and open it again. Its log is <code>logs\backend.log</code> in <a href="files.html">the data folder</a>.</p>
+<p>With the terminal client, <code>primnox doctor</code> checks the engine and the model services it needs.</p>
+<h2 id="the-model-doesnt-answer"><a class="anchor" href="#the-model-doesnt-answer" aria-label="Link to this heading">#</a>The model doesn&#39;t answer</h2>
+<div class="table" tabindex="0"><table><thead><tr><th>What you see</th><th>What it means</th></tr></thead><tbody><tr><td><strong>That API key was rejected</strong></td><td>The key is wrong or was withdrawn. Put it in again in <strong>Settings › Models</strong>.</td></tr><tr><td><strong>This chat is too long for the model</strong></td><td>Start a new chat, remove files, or choose a model with a larger window.</td></tr><tr><td>A countdown</td><td>The service limited you. Short limits are waited out by themselves; a daily one says so.</td></tr><tr><td><strong>Waiting for the local model</strong></td><td>Another reply is using it. Yours is next in line.</td></tr><tr><td><strong>The model declined to answer</strong></td><td>Rewording, or another model, may help.</td></tr></tbody></table></div>
+<p>To find out whether the fault is Primnox&#39;s or the service&#39;s, switch on <strong>Settings › Advanced › Use the echo provider</strong>. It needs no network and no key: if a message comes back, Primnox works and the service doesn&#39;t.</p>
+<h2 id="code-wont-run"><a class="anchor" href="#code-wont-run" aria-label="Link to this heading">#</a>Code won&#39;t run</h2>
+<p>The sandbox needs Windows, or Linux with <code>bubblewrap</code> installed. Without either, Primnox refuses to run code and doesn&#39;t run it unprotected. <strong>Settings › General › Code sandbox</strong> says which one you have.</p>
+<p>Code in the sandbox has no network and can&#39;t see your folders. That is on purpose: use <a href="code.html">Code</a> for work on your own files.</p>
+<h2 id="a-hook-or-a-rule-doesnt-apply"><a class="anchor" href="#a-hook-or-a-rule-doesnt-apply" aria-label="Link to this heading">#</a>A hook or a rule doesn&#39;t apply</h2>
+<p>In a Code session, <code>/hooks</code> shows what is in force. A project&#39;s own allow rules, hooks and servers wait for your approval, and wait again whenever their text changes. See <a href="hooks.html">Hooks</a>.</p>
+<h2 id="a-chat-is-missing"><a class="anchor" href="#a-chat-is-missing" aria-label="Link to this heading">#</a>A chat is missing</h2>
+<ul>
+<li>Incognito chats are never saved, and end when Primnox closes.</li>
+<li>Archived chats are out of the sidebar, not gone. The <strong>…</strong> menu beside <strong>Chats</strong> shows them.</li>
+</ul>
+<h2 id="report-a-problem"><a class="anchor" href="#report-a-problem" aria-label="Link to this heading">#</a>Report a problem</h2>
+<p>Say what you did, what happened and what you expected, and add the end of <code>backend.log</code>. Read it before you send it: it can name your files.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="files.html"><span>Previous</span>Files and folders</a><a class="next" href="known-limits.html"><span>Next</span>Known limits</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#check-the-engine-first">Check the engine first</a></li><li class="d2"><a href="#the-model-doesnt-answer">The model doesn&#39;t answer</a></li><li class="d2"><a href="#code-wont-run">Code won&#39;t run</a></li><li class="d2"><a href="#a-hook-or-a-rule-doesnt-apply">A hook or a rule doesn&#39;t apply</a></li><li class="d2"><a href="#a-chat-is-missing">A chat is missing</a></li><li class="d2"><a href="#report-a-problem">Report a problem</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Troubleshooting\n\nWhat to check when something doesn't work, in the order that finds it fastest.\n\n## Check the engine first\n\nPrimnox is two parts: the window, and an engine on your computer that does the work. If the window says it can't reach it, ask the engine how it is:\n\n```powershell\ncurl.exe http://127.0.0.1:4109/health\n```\n\nAn answer with `\"ok\":true` means it is running, and names the model, the sandbox and the tools it has. No answer means it isn't: close Primnox and open it again. Its log is `logs\\backend.log` in [the data folder](files.html).\n\nWith the terminal client, `primnox doctor` checks the engine and the model services it needs.\n\n## The model doesn't answer\n\n| What you see | What it means |\n|---|---|\n| **That API key was rejected** | The key is wrong or was withdrawn. Put it in again in **Settings › Models**. |\n| **This chat is too long for the model** | Start a new chat, remove files, or choose a model with a larger window. |\n| A countdown | The service limited you. Short limits are waited out by themselves; a daily one says so. |\n| **Waiting for the local model** | Another reply is using it. Yours is next in line. |\n| **The model declined to answer** | Rewording, or another model, may help. |\n\nTo find out whether the fault is Primnox's or the service's, switch on **Settings › Advanced › Use the echo provider**. It needs no network and no key: if a message comes back, Primnox works and the service doesn't.\n\n## Code won't run\n\nThe sandbox needs Windows, or Linux with `bubblewrap` installed. Without either, Primnox refuses to run code and doesn't run it unprotected. **Settings › General › Code sandbox** says which one you have.\n\nCode in the sandbox has no network and can't see your folders. That is on purpose: use [Code](code.html) for work on your own files.\n\n## A hook or a rule doesn't apply\n\nIn a Code session, `/hooks` shows what is in force. A project's own allow rules, hooks and servers wait for your approval, and wait again whenever their text changes. See [Hooks](hooks.html).\n\n## A chat is missing\n\n- Incognito chats are never saved, and end when Primnox closes.\n- Archived chats are out of the sidebar, not gone. The **…** menu beside **Chats** shows them.\n\n## Report a problem\n\nSay what you did, what happened and what you expected, and add the end of `backend.log`. Read it before you send it: it can name your files."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

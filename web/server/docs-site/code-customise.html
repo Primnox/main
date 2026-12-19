@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commands and skills · Primnox docs</title>
+<meta name="description" content="Turn something you ask for often into a command.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="code-customise">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html" aria-current="true">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Code">
+<div class="side-sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html" aria-current="true">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Primnox Code</h2><ul><li><a href="code.html">Overview</a></li><li><a href="code-workflows.html">Ways to work</a></li><li><a href="code-permissions.html">Modes and permissions</a></li><li><a href="goals.html">Keep going until it's done</a></li><li><a href="code-rewind.html">Go back</a></li></ul>
+<h2>Make it yours</h2><ul><li><a href="code-instructions.html">Project instructions</a></li><li><a href="code-customise.html" aria-current="page">Commands and skills</a></li><li><a href="hooks.html">Hooks</a></li><li><a href="agents.html">Agents</a></li><li><a href="mcp.html">MCP servers</a></li><li><a href="plugins.html">Plugins</a></li></ul>
+<h2>From a prompt</h2><ul><li><a href="cli.html">Terminal</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Make it yours</div>
+<div class="head"><h1>Commands and skills</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">Turn something you ask for often into a command.</p>
+<h2 id="a-command"><a class="anchor" href="#a-command" aria-label="Link to this heading">#</a>A command</h2>
+<p>Make a Markdown file. Its name is the command.</p>
+<div class="code"><div class="code-title">.primnox/commands/fix-issue.md</div><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code><span class="token front-matter-block"><span class="token punctuation">---</span>
+<span class="token front-matter yaml language-yaml"><span class="token key atrule">description</span><span class="token punctuation">:</span> Fix a GitHub issue and add a test
+<span class="token key atrule">argument-hint</span><span class="token punctuation">:</span> issue number</span>
+<span class="token punctuation">---</span></span>
+Read issue $ARGUMENTS on GitHub. Find the cause, write a test that fails, fix it,
+and show me the change before you commit.</code></pre></div>
+<p>Now <code>/fix-issue 142</code> sends it. <code>$ARGUMENTS</code> is everything after the command; <code>$0</code> and <code>$1</code> are single words, and quotes keep words together.</p>
+<div class="table" tabindex="0"><table><thead><tr><th>Put it in</th><th>And it works in</th></tr></thead><tbody><tr><td><code>.primnox/commands/</code> or <code>.claude/commands/</code></td><td>This project</td></tr><tr><td>A folder inside those: <code>frontend/component.md</code></td><td>This project, as <code>/frontend:component</code></td></tr><tr><td>A <a href="plugins.html">plugin</a></td><td>Every project</td></tr></tbody></table></div>
+<p>A command file is sent as text. Shell lines inside it are not run by themselves, so opening someone&#39;s project can&#39;t run anything.</p>
+<h2 id="a-skill"><a class="anchor" href="#a-skill" aria-label="Link to this heading">#</a>A skill</h2>
+<p>A skill is a folder with a <code>SKILL.md</code>, and works as a command as well:</p>
+<div class="code"><div class="code-title">.primnox/skills/release/SKILL.md</div><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code><span class="token front-matter-block"><span class="token punctuation">---</span>
+<span class="token front-matter yaml language-yaml"><span class="token key atrule">name</span><span class="token punctuation">:</span> release
+<span class="token key atrule">description</span><span class="token punctuation">:</span> Cut a release the way this team does it</span>
+<span class="token punctuation">---</span></span>
+<span class="token list punctuation">1.</span> Check that main is green.
+<span class="token list punctuation">2.</span> Bump the version in the three files that hold it.</code></pre></div>
+<p>With <code>user-invocable: false</code> it stays out of the command list.</p>
+<h2 id="yours-in-every-project"><a class="anchor" href="#yours-in-every-project" aria-label="Link to this heading">#</a>Yours, in every project</h2>
+<p>Put commands in <code>commands</code> and skills in <code>code-skills</code>, in Primnox&#39;s data folder. A project&#39;s own command of the same name wins.</p>
+<h2 id="how-it-answers"><a class="anchor" href="#how-it-answers" aria-label="Link to this heading">#</a>How it answers</h2>
+<p><code>/output-style</code> changes how Primnox talks in this project: <strong>proactive</strong>, <strong>concise</strong>, <strong>explanatory</strong> or <strong>learning</strong>, which leaves small pieces for you to write. It changes no permission.</p>
+<p>Write your own in Markdown:</p>
+<div class="code"><div class="code-title">.primnox/output-styles/mentor.md</div><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code><span class="token front-matter-block"><span class="token punctuation">---</span>
+<span class="token front-matter yaml language-yaml"><span class="token key atrule">name</span><span class="token punctuation">:</span> mentor
+<span class="token key atrule">description</span><span class="token punctuation">:</span> Asks before it tells</span>
+<span class="token punctuation">---</span></span>
+Ask me one question that leads to the answer before you give it.</code></pre></div>
+<h2 id="bring-it-from-another-app"><a class="anchor" href="#bring-it-from-another-app" aria-label="Link to this heading">#</a>Bring it from another app</h2>
+<p><code>/import</code> finds what you already set up in Claude Code, Codex, Gemini CLI or Cursor: instructions, commands, skills, agents, styles, rules, hooks and MCP servers. Pick what to copy. Their files are not changed, and nothing of yours is replaced.</p>
+<p>Hooks and servers run programs by themselves, so those are not ticked for you.</p>
+<h2 id="commands-in-a-chat"><a class="anchor" href="#commands-in-a-chat" aria-label="Link to this heading">#</a>Commands in a chat</h2>
+<p>Those are separate: <strong>Settings › General › Your commands</strong>.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="code-instructions.html"><span>Previous</span>Project instructions</a><a class="next" href="hooks.html"><span>Next</span>Hooks</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#a-command">A command</a></li><li class="d2"><a href="#a-skill">A skill</a></li><li class="d2"><a href="#yours-in-every-project">Yours, in every project</a></li><li class="d2"><a href="#how-it-answers">How it answers</a></li><li class="d2"><a href="#bring-it-from-another-app">Bring it from another app</a></li><li class="d2"><a href="#commands-in-a-chat">Commands in a chat</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Commands and skills\n\nTurn something you ask for often into a command.\n\n## A command\n\nMake a Markdown file. Its name is the command.\n\n```markdown title=\".primnox/commands/fix-issue.md\"\n---\ndescription: Fix a GitHub issue and add a test\nargument-hint: issue number\n---\nRead issue $ARGUMENTS on GitHub. Find the cause, write a test that fails, fix it,\nand show me the change before you commit.\n```\n\nNow `/fix-issue 142` sends it. `$ARGUMENTS` is everything after the command; `$0` and `$1` are single words, and quotes keep words together.\n\n| Put it in | And it works in |\n|---|---|\n| `.primnox/commands/` or `.claude/commands/` | This project |\n| A folder inside those: `frontend/component.md` | This project, as `/frontend:component` |\n| A [plugin](plugins.html) | Every project |\n\nA command file is sent as text. Shell lines inside it are not run by themselves, so opening someone's project can't run anything.\n\n## A skill\n\nA skill is a folder with a `SKILL.md`, and works as a command as well:\n\n```markdown title=\".primnox/skills/release/SKILL.md\"\n---\nname: release\ndescription: Cut a release the way this team does it\n---\n1. Check that main is green.\n2. Bump the version in the three files that hold it.\n```\n\nWith `user-invocable: false` it stays out of the command list.\n\n## Yours, in every project\n\nPut commands in `commands` and skills in `code-skills`, in Primnox's data folder. A project's own command of the same name wins.\n\n## How it answers\n\n`/output-style` changes how Primnox talks in this project: **proactive**, **concise**, **explanatory** or **learning**, which leaves small pieces for you to write. It changes no permission.\n\nWrite your own in Markdown:\n\n```markdown title=\".primnox/output-styles/mentor.md\"\n---\nname: mentor\ndescription: Asks before it tells\n---\nAsk me one question that leads to the answer before you give it.\n```\n\n## Bring it from another app\n\n`/import` finds what you already set up in Claude Code, Codex, Gemini CLI or Cursor: instructions, commands, skills, agents, styles, rules, hooks and MCP servers. Pick what to copy. Their files are not changed, and nothing of yours is replaced.\n\nHooks and servers run programs by themselves, so those are not ticked for you.\n\n## Commands in a chat\n\nThose are separate: **Settings › General › Your commands**."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

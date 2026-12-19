@@ -42,7 +42,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxAdd, PnxDelete, PnxDismiss, PnxSearch, PnxSync } from '@primnox/ui';
+import { PnxAdd, PnxBook, PnxDelete, PnxDismiss, PnxSearch, PnxSync } from '@primnox/ui';
 import { API } from '../lib/crs';
 import type { OpenedChat } from './adminChats';
 import type { LogEntry, Overview, Person, PersonDetail, Role } from './admin';
@@ -805,9 +805,26 @@ function ActivityTab() {
 
 // ── the page ────────────────────────────────────────────────────────────────
 
+/** Opens the docs, which only admins and managers may read (web/server/src/docs.ts). The tab
+ * opens on the click itself, before the server answers, or a popup blocker would stop it. */
+export async function openDocs(): Promise<string | null> {
+  const w = window.open('', '_blank');
+  if (w) w.opener = null;
+  try {
+    const { url } = await call<{ url: string }>('POST', '/docs');
+    if (w) w.location.href = url;
+    else window.location.assign(url);
+    return null;
+  } catch (e) {
+    w?.close();
+    return e instanceof Error ? e.message : 'The docs didn’t open. Try again.';
+  }
+}
+
 export function AdminView() {
   const s = useStyles();
   const [tab, setTab] = useState<'overview' | 'people' | 'activity'>('overview');
+  const [docsError, setDocsError] = useState<string | null>(null);
   const [me, setMe] = useState<{ role: Role | null; email: string | null } | null>(null);
   useEffect(() => {
     call<{ role: Role | null; email: string | null }>('GET', '/me').then(setMe, () => setMe({ role: null, email: null }));
@@ -827,7 +844,12 @@ export function AdminView() {
         <Badge appearance="tint" color={me.role === 'admin' ? 'brand' : 'informative'}>
           {LABEL[me.role]}
         </Badge>
+        <span className={s.grow} />
+        <Button appearance="subtle" icon={<PnxBook />} onClick={() => void openDocs().then(setDocsError)}>
+          Docs
+        </Button>
       </div>
+      <Problem text={docsError} />
       <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as typeof tab)} aria-label="Admin">
         <Tab value="overview">Overview</Tab>
         <Tab value="people">People</Tab>

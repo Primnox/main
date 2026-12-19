@@ -19,8 +19,9 @@
 <meta property="og:image:alt" content="Primnox: everything you’re working on, on one desk.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://www.primnox.tech/">
-<link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+<!-- part:icons -->
 <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/film/slides.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="/assets/site.css">
 <script>
   /* Before the first paint: the opening plays once a visit, and always for someone who has just
@@ -38,6 +39,13 @@
     }
     setTimeout(function () { if (!window.primnoxOpening) d.classList.remove('opening'); }, 4000);
   })(document.documentElement);
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Primnox","url":"https://www.primnox.tech/",
+ "description":"A personal AI that lives on your own computer. Ask for slides, a budget, a lesson or a working app, and it makes it.",
+ "applicationCategory":"ProductivityApplication","operatingSystem":"Windows 10, Windows 11",
+ "offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free while it is in testing."},
+ "image":"https://www.primnox.tech/assets/img/og.png"}
 </script>
 <script src="/assets/opening.js" defer></script>
 <script src="/assets/site.js" defer></script>
@@ -77,9 +85,9 @@
 
     <div class="stage" role="group" aria-label="The app doing it">
       <div class="shot on" data-c="amber" data-shot="slides" data-near="3.7"><div class="film"><video muted playsinline preload="auto" poster="/assets/film/slides.webp" src="/assets/film/slides.mp4" aria-label="Primnox makes three slides about why bees dance, then presents them."></video></div></div>
-      <div class="shot" data-c="bone" data-shot="app"><div class="film"><video muted playsinline preload="none" poster="/assets/film/app.webp" src="/assets/film/app.mp4" aria-label="Primnox builds a habit tracker beside the chat. Days are tapped and the count goes up."></video></div></div>
-      <div class="shot" data-c="teal" data-shot="lesson"><div class="film"><video muted playsinline preload="none" poster="/assets/film/lesson.webp" src="/assets/film/lesson.mp4" aria-label="Primnox draws a search tree step by step, and asks which move would fix it."></video></div></div>
-      <div class="shot" data-c="clay" data-shot="code"><div class="film"><video muted playsinline preload="none" poster="/assets/film/code.webp" src="/assets/film/code.mp4" aria-label="Primnox edits a line of code, asks to run the tests, and they pass."></video></div></div>
+      <div class="shot" data-c="bone" data-shot="app"><div class="film"><video muted playsinline preload="none" data-poster="/assets/film/app.webp" src="/assets/film/app.mp4" aria-label="Primnox builds a habit tracker beside the chat. Days are tapped and the count goes up."></video></div></div>
+      <div class="shot" data-c="teal" data-shot="lesson"><div class="film"><video muted playsinline preload="none" data-poster="/assets/film/lesson.webp" src="/assets/film/lesson.mp4" aria-label="Primnox draws a search tree step by step, and asks which move would fix it."></video></div></div>
+      <div class="shot" data-c="clay" data-shot="code"><div class="film"><video muted playsinline preload="none" data-poster="/assets/film/code.webp" src="/assets/film/code.mp4" aria-label="Primnox edits a line of code, asks to run the tests, and they pass."></video></div></div>
     </div>
 
     <div class="ask">

@@ -22,7 +22,8 @@ import { useLivePins } from './data/pinnedArtifacts';
 import { PinnedArtifacts } from './PinnedArtifacts';
 import { DeskContext, type DeskActions } from './desk/Desk';
 import { API, api } from '../lib/crs';
-import { IS_WEB } from '../lib/platform';
+import { IS_REMOTE, IS_WEB } from '../lib/platform';
+import { RemoteBar } from '../web/remote/RemoteBar';
 import { ControlPanel } from './ControlPanel';
 import { useControlMode, useMissedNotes, useShellRegistration } from './useControlMode';
 import { GlobalSearch } from './GlobalSearch';
@@ -723,6 +724,7 @@ function Shell() {
     <div className={styles.frame}>
       <NoticeHost />
       <WellbeingReminder />
+      {IS_REMOTE && <RemoteBar />}
       {IS_WEB && <SavingNotice />}
       {IS_WEB && (
         <BetaNotice

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use your PC from the web · Primnox docs</title>
+<meta name="description" content="Open Primnox Web anywhere and use the Primnox on your PC: its chats, its models, its files and Primnox Code.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="remote-control">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html">Getting started</a><a href="chat.html" aria-current="true">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Using Primnox">
+<div class="side-sections"><a href="index.html">Getting started</a><a href="chat.html" aria-current="true">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Chat</h2><ul><li><a href="chat.html">Chat</a></li><li><a href="memory.html">Memory</a></li><li><a href="files-and-library.html">Files and the Library</a></li><li><a href="integrations.html">Apps and the web</a></li></ul>
+<h2>The workspace</h2><ul><li><a href="workspace.html">The workspace</a></li><li><a href="documents.html">Docs</a></li><li><a href="sheets.html">Sheets and data</a></li><li><a href="slides.html">Slides and designs</a></li><li><a href="whiteboard.html">Whiteboard</a></li><li><a href="artifacts.html">Artifacts</a></li></ul>
+<h2>More</h2><ul><li><a href="study.html">Study</a></li><li><a href="notes-and-calendar.html">Notes, calendar and projects</a></li><li><a href="computer-control.html">Use your apps</a></li><li><a href="skills.html">Skills</a></li></ul>
+<h2>Other ways in</h2><ul><li><a href="web.html">Primnox Web</a></li><li><a href="remote-control.html" aria-current="page">Remote control</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Other ways in</div>
+<div class="head"><h1>Use your PC from the web</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">Open Primnox Web anywhere and use the Primnox on your PC: its chats, its models, its files and Primnox Code.</p>
+<p>With remote control on, a browser signed in to <a href="web.html">Primnox Web</a> can become your PC&#39;s own Primnox. Everything you see is the desktop app, and the PC does the work: local models, your files, Code sessions and their terminals.</p>
+<h2 id="turn-it-on"><a class="anchor" href="#turn-it-on" aria-label="Link to this heading">#</a>Turn it on</h2>
+<div class="steps"><ol>
+<li>On the PC, sign in to your Primnox account.</li>
+<li>Open <strong>Settings › Account › Remote control</strong> and turn it on. The PC&#39;s name is what your browser will show; change it there if you like.</li>
+<li>In Primnox Web, open <strong>Settings › Account › Your PCs</strong>. Your PC is listed while it is online. Choose <strong>Use this PC</strong>.</li>
+</ol>
+</div>
+
+
+<p>A bar across the top says which PC you are using, and whether it can be reached. <strong>Back to Primnox Web</strong> returns you to the web app.</p>
+<p>The PC has to be on, with Primnox open and signed in. Close it, or turn the switch off, and the bar says it isn&#39;t online; it picks up again by itself when the PC is back.</p>
+<h2 id="who-can-use-it"><a class="anchor" href="#who-can-use-it" aria-label="Link to this heading">#</a>Who can use it</h2>
+<p>Only you. A browser is linked only to a PC signed in to <strong>the same Primnox account</strong>, so there are no codes to pair. The flip side: anyone who can sign in to your account can use a PC that has remote control on. Keep your password to yourself, and turn the switch off on a PC you don&#39;t want reached.</p>
+<p>On the PC, <strong>Settings › Account › Remote control</strong> shows how many browsers are using it. <strong>Disconnect them</strong> closes every one at once.</p>
+<h2 id="what-the-server-sees"><a class="anchor" href="#what-the-server-sees" aria-label="Link to this heading">#</a>What the server sees</h2>
+<p>Nothing it can read. The browser and the PC agree on keys of their own when they connect, and everything between them is encrypted with those keys. The Primnox server only passes the pieces along, and keeps none of them.</p>
+<h2 id="what-stays-on-the-pc"><a class="anchor" href="#what-stays-on-the-pc" aria-label="Link to this heading">#</a>What stays on the PC</h2>
+<p>A browser using your PC can&#39;t change:</p>
+<ul>
+<li>remote control itself</li>
+<li>your account: signing out, backup, GitHub</li>
+<li>the encrypted database and its twelve words</li>
+<li>exporting or importing your model keys</li>
+<li>installing or signing in to Claude Code, Codex or Antigravity</li>
+<li>signing in to Google</li>
+</ul>
+<p>Those are hidden in the browser, and the PC refuses them even if asked. Do them at the PC.</p>
+<p>Anything that asks before it acts, such as running a command in a Code session, still asks, in the browser.</p>
+<h2 id="the-terminal"><a class="anchor" href="#the-terminal" aria-label="Link to this heading">#</a>The terminal</h2>
+<p>A Code session&#39;s terminal works from the browser. If the connection drops, it says <strong>Disconnected. Reconnecting…</strong> and comes back by itself, with what it printed meanwhile.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="web.html"><span>Previous</span>Primnox Web</a><a class="next" href="code.html"><span>Next</span>Overview</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#turn-it-on">Turn it on</a></li><li class="d2"><a href="#who-can-use-it">Who can use it</a></li><li class="d2"><a href="#what-the-server-sees">What the server sees</a></li><li class="d2"><a href="#what-stays-on-the-pc">What stays on the PC</a></li><li class="d2"><a href="#the-terminal">The terminal</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Use your PC from the web\n\nOpen Primnox Web anywhere and use the Primnox on your PC: its chats, its models, its files and Primnox Code.\n\nWith remote control on, a browser signed in to [Primnox Web](web.html) can become your PC's own Primnox. Everything you see is the desktop app, and the PC does the work: local models, your files, Code sessions and their terminals.\n\n## Turn it on\n\n:::steps\n1. On the PC, sign in to your Primnox account.\n2. Open **Settings › Account › Remote control** and turn it on. The PC's name is what your browser will show; change it there if you like.\n3. In Primnox Web, open **Settings › Account › Your PCs**. Your PC is listed while it is online. Choose **Use this PC**.\n:::\n\nA bar across the top says which PC you are using, and whether it can be reached. **Back to Primnox Web** returns you to the web app.\n\nThe PC has to be on, with Primnox open and signed in. Close it, or turn the switch off, and the bar says it isn't online; it picks up again by itself when the PC is back.\n\n## Who can use it\n\nOnly you. A browser is linked only to a PC signed in to **the same Primnox account**, so there are no codes to pair. The flip side: anyone who can sign in to your account can use a PC that has remote control on. Keep your password to yourself, and turn the switch off on a PC you don't want reached.\n\nOn the PC, **Settings › Account › Remote control** shows how many browsers are using it. **Disconnect them** closes every one at once.\n\n## What the server sees\n\nNothing it can read. The browser and the PC agree on keys of their own when they connect, and everything between them is encrypted with those keys. The Primnox server only passes the pieces along, and keeps none of them.\n\n## What stays on the PC\n\nA browser using your PC can't change:\n\n- remote control itself\n- your account: signing out, backup, GitHub\n- the encrypted database and its twelve words\n- exporting or importing your model keys\n- installing or signing in to Claude Code, Codex or Antigravity\n- signing in to Google\n\nThose are hidden in the browser, and the PC refuses them even if asked. Do them at the PC.\n\nAnything that asks before it acts, such as running a command in a Code session, still asks, in the browser.\n\n## The terminal\n\nA Code session's terminal works from the browser. If the connection drops, it says **Disconnected. Reconnecting…** and comes back by itself, with what it printed meanwhile."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

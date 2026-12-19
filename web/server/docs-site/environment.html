@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Environment variables · Primnox docs</title>
+<meta name="description" content="What you can set outside the app.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="environment">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html" aria-current="true">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Reference">
+<div class="side-sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html" aria-current="true">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>In the app</h2><ul><li><a href="commands.html">Commands</a></li><li><a href="shortcuts.html">Keyboard shortcuts</a></li><li><a href="settings.html">Settings</a></li><li><a href="tuning.html">Tuning</a></li></ul>
+<h2>Underneath</h2><ul><li><a href="tools.html">Tools</a></li><li><a href="environment.html" aria-current="page">Environment variables</a></li><li><a href="http-api.html">HTTP API</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Underneath</div>
+<div class="head"><h1>Environment variables</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">What you can set outside the app.</p>
+<p>Set these before Primnox starts. Every <a href="tuning.html">tuning</a> number can be set this way as well.</p>
+<h2 id="where-things-are"><a class="anchor" href="#where-things-are" aria-label="Link to this heading">#</a>Where things are</h2>
+<div class="table" tabindex="0"><table><thead><tr><th>Variable</th><th>What it does</th></tr></thead><tbody><tr><td><code>PRIMNOX2_HOME</code></td><td>The data folder. Default: <code>Documents/Primnox2</code> in your user folder.</td></tr><tr><td><code>PRIMNOX2_PORT</code></td><td>The port of the installed app&#39;s engine. The app itself expects 4109.</td></tr><tr><td><code>PRIMNOX_URL</code></td><td>Where the <a href="cli.html">terminal client</a> looks for the engine.</td></tr><tr><td><code>PRIMNOX_SAVE_DIR</code></td><td>Where the terminal client saves files Primnox makes.</td></tr></tbody></table></div>
+<h2 id="the-model"><a class="anchor" href="#the-model" aria-label="Link to this heading">#</a>The model</h2>
+<div class="table" tabindex="0"><table><thead><tr><th>Variable</th><th>What it does</th></tr></thead><tbody><tr><td><code>PRIMNOX_PROVIDER</code></td><td><code>echo</code> answers with a built-in stand-in: no network, no key.</td></tr><tr><td><code>PRIMNOX_BASE_URL</code></td><td>The address of the model service. Together with <code>PRIMNOX_MODEL</code> it wins over Settings.</td></tr><tr><td><code>PRIMNOX_MODEL</code></td><td>The model&#39;s name.</td></tr><tr><td><code>PRIMNOX_API_KEY</code></td><td>The key for that service.</td></tr><tr><td><code>PRIMNOX_API_TYPE</code></td><td><code>openai</code> (the default) or <code>anthropic</code>.</td></tr><tr><td><code>PRIMNOX_REPLY_TIMEOUT_S</code></td><td>How long to wait for a model to start answering.</td></tr><tr><td><code>PRIMNOX2_CHAT_EFFORT</code></td><td>How hard the model thinks in chats.</td></tr></tbody></table></div>
+<h2 id="safety"><a class="anchor" href="#safety" aria-label="Link to this heading">#</a>Safety</h2>
+<div class="table" tabindex="0"><table><thead><tr><th>Variable</th><th>What it does</th></tr></thead><tbody><tr><td><code>PRIMNOX2_AUTO_APPROVE</code></td><td>What runs without asking: <code>all</code>, <code>safe</code> or <code>off</code>. Tools that always ask still ask.</td></tr><tr><td><code>PRIMNOX2_ALLOW_UNSANDBOXED</code></td><td><code>1</code> lets code run where no sandbox is available. Off, it is refused.</td></tr><tr><td><code>PRIMNOX2_PRIVACY_MIRROR</code></td><td>Whether personal details are swapped out before a request leaves.</td></tr></tbody></table></div>
+<h2 id="for-finding-faults"><a class="anchor" href="#for-finding-faults" aria-label="Link to this heading">#</a>For finding faults</h2>
+<div class="table" tabindex="0"><table><thead><tr><th>Variable</th><th>What it does</th></tr></thead><tbody><tr><td><code>PRIMNOX2_TRACE</code></td><td><code>1</code> keeps a trace of every turn on disk, with what was sent to the model.</td></tr><tr><td><code>PRIMNOX_COMPUTER_BACKEND</code></td><td>Which way desktop control reads windows.</td></tr><tr><td><code>PRIMNOX_OCR_PATH</code></td><td>Where Tesseract is, for reading text in pictures.</td></tr></tbody></table></div>
+<h2 id="remote-control"><a class="anchor" href="#remote-control" aria-label="Link to this heading">#</a>Remote control</h2>
+<div class="table" tabindex="0"><table><thead><tr><th>Variable</th><th>What it does</th></tr></thead><tbody><tr><td><code>PRIMNOX2_REMOTE_SERVER</code></td><td>The Primnox Web server whose relay remote control connects to. For testing a relay of your own.</td></tr><tr><td><code>PRIMNOX2_REMOTE_LOCAL</code></td><td>Where the relayed requests are sent on this PC. Default: <code>http://127.0.0.1:4109</code>.</td></tr></tbody></table></div>
+<h2 id="set-by-primnox-for-hooks-and-plugins"><a class="anchor" href="#set-by-primnox-for-hooks-and-plugins" aria-label="Link to this heading">#</a>Set by Primnox for hooks and plugins</h2>
+<div class="table" tabindex="0"><table><thead><tr><th>Variable</th><th>What it does</th></tr></thead><tbody><tr><td><code>PRIMNOX_PROJECT_DIR</code></td><td>The session&#39;s folder. <code>CLAUDE_PROJECT_DIR</code> holds the same.</td></tr><tr><td><code>PRIMNOX_PLUGIN_ROOT</code></td><td>The plugin&#39;s folder, in its hooks and servers.</td></tr></tbody></table></div>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="tools.html"><span>Previous</span>Tools</a><a class="next" href="http-api.html"><span>Next</span>HTTP API</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#where-things-are">Where things are</a></li><li class="d2"><a href="#the-model">The model</a></li><li class="d2"><a href="#safety">Safety</a></li><li class="d2"><a href="#for-finding-faults">For finding faults</a></li><li class="d2"><a href="#remote-control">Remote control</a></li><li class="d2"><a href="#set-by-primnox-for-hooks-and-plugins">Set by Primnox for hooks and plugins</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Environment variables\n\nWhat you can set outside the app.\n\nSet these before Primnox starts. Every [tuning](tuning.html) number can be set this way as well.\n\n## Where things are\n\n| Variable | What it does |\n|---|---|\n| `PRIMNOX2_HOME` | The data folder. Default: `Documents/Primnox2` in your user folder. |\n| `PRIMNOX2_PORT` | The port of the installed app's engine. The app itself expects 4109. |\n| `PRIMNOX_URL` | Where the [terminal client](cli.html) looks for the engine. |\n| `PRIMNOX_SAVE_DIR` | Where the terminal client saves files Primnox makes. |\n\n## The model\n\n| Variable | What it does |\n|---|---|\n| `PRIMNOX_PROVIDER` | `echo` answers with a built-in stand-in: no network, no key. |\n| `PRIMNOX_BASE_URL` | The address of the model service. Together with `PRIMNOX_MODEL` it wins over Settings. |\n| `PRIMNOX_MODEL` | The model's name. |\n| `PRIMNOX_API_KEY` | The key for that service. |\n| `PRIMNOX_API_TYPE` | `openai` (the default) or `anthropic`. |\n| `PRIMNOX_REPLY_TIMEOUT_S` | How long to wait for a model to start answering. |\n| `PRIMNOX2_CHAT_EFFORT` | How hard the model thinks in chats. |\n\n## Safety\n\n| Variable | What it does |\n|---|---|\n| `PRIMNOX2_AUTO_APPROVE` | What runs without asking: `all`, `safe` or `off`. Tools that always ask still ask. |\n| `PRIMNOX2_ALLOW_UNSANDBOXED` | `1` lets code run where no sandbox is available. Off, it is refused. |\n| `PRIMNOX2_PRIVACY_MIRROR` | Whether personal details are swapped out before a request leaves. |\n\n## For finding faults\n\n| Variable | What it does |\n|---|---|\n| `PRIMNOX2_TRACE` | `1` keeps a trace of every turn on disk, with what was sent to the model. |\n| `PRIMNOX_COMPUTER_BACKEND` | Which way desktop control reads windows. |\n| `PRIMNOX_OCR_PATH` | Where Tesseract is, for reading text in pictures. |\n\n## Remote control\n\n| Variable | What it does |\n|---|---|\n| `PRIMNOX2_REMOTE_SERVER` | The Primnox Web server whose relay remote control connects to. For testing a relay of your own. |\n| `PRIMNOX2_REMOTE_LOCAL` | Where the relayed requests are sent on this PC. Default: `http://127.0.0.1:4109`. |\n\n## Set by Primnox for hooks and plugins\n\n| Variable | What it does |\n|---|---|\n| `PRIMNOX_PROJECT_DIR` | The session's folder. `CLAUDE_PROJECT_DIR` holds the same. |\n| `PRIMNOX_PLUGIN_ROOT` | The plugin's folder, in its hooks and servers. |"</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

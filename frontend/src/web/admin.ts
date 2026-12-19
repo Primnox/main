@@ -89,6 +89,8 @@ export interface AdminApi {
   invite(email: string, role: Role): Promise<void>;
   log(before?: number): Promise<LogEntry[]>;
   chats(email: string): Promise<SealedChats>;
+  /** A one-use address that opens the docs (staff only; web/server/src/docs.ts). */
+  docsLink(): Promise<string>;
 }
 
 export class AdminError extends Error {
@@ -131,6 +133,7 @@ export function httpAdminApi(base: string, accessToken: () => Promise<string>, f
     },
     log: async (before) => (await call<{ log: LogEntry[] }>('GET', `/admin/log${before ? `?before=${before}` : ''}`)).log ?? [],
     chats: (email) => call<SealedChats>('GET', `${p(email)}/chats`),
+    docsLink: async () => `${base}${(await call<{ path: string }>('POST', '/docs/ticket', {})).path}`,
   };
 }
 
@@ -225,6 +228,9 @@ export function memoryAdminApi(myEmail: () => string | null): AdminApi {
     },
     async chats() {
       throw new AdminError(404, 'The local mock keeps no one else’s chats.');
+    },
+    async docsLink() {
+      throw new AdminError(404, 'The docs open from Primnox’s server, which the local mock doesn’t have.');
     },
   };
 }

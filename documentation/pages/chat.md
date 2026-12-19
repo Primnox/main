@@ -55,7 +55,7 @@ An **incognito** chat is never written to disk: no messages, no files, no memory
 
 ## Long conversations
 
-When a chat nearly fills what the model can read, Primnox writes a summary of the oldest part and sends that in its place. You still see every message. If a message is too long by itself, Primnox says how much of it was sent.
+When a chat nearly fills what the model can read, Primnox writes a summary of the oldest part and sends that in its place. The chat's own model writes it, so a chat on a local model stays on your computer. You still see every message. If a message is too long by itself, Primnox says how much of it was sent.
 
 ## What it checks before you see a reply
 

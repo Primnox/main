@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files and folders · Primnox docs</title>
+<meta name="description" content="Everything Primnox writes on your computer, and the files you can write for it.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="files">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html" aria-current="true">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Getting started">
+<div class="side-sections"><a href="index.html" aria-current="true">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Start</h2><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quickstart</a></li></ul>
+<h2>Your data</h2><ul><li><a href="privacy.html">Privacy</a></li><li><a href="files.html" aria-current="page">Files and folders</a></li></ul>
+<h2>Help</h2><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="known-limits.html">Known limits</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Your data</div>
+<div class="head"><h1>Files and folders</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">Everything Primnox writes on your computer, and the files you can write for it.</p>
+<h2 id="the-data-folder"><a class="anchor" href="#the-data-folder" aria-label="Link to this heading">#</a>The data folder</h2>
+<p><code>Documents\Primnox2</code>, unless <code>PRIMNOX2_HOME</code> says otherwise.</p>
+<div class="table" tabindex="0"><table><thead><tr><th>Name</th><th>What it is</th></tr></thead><tbody><tr><td><code>primnox.db</code></td><td>Chats, memory, notes, the calendar and settings</td></tr><tr><td><code>primnox.db.vault</code></td><td>The sealed copy, when the database is encrypted</td></tr><tr><td><code>assets\</code></td><td>Files you attached and files Primnox made</td></tr><tr><td><code>workspaces\</code></td><td>Projects of files Primnox wrote in chats</td></tr><tr><td><code>logs\backend.log</code></td><td>What the engine did. Look here first when something fails.</td></tr><tr><td><code>traces\</code></td><td>What was sent to the model, only if you turned traces on</td></tr><tr><td><code>PRIMNOX.md</code></td><td>Your own instructions for every Code project</td></tr><tr><td><code>code_settings.json</code></td><td>Your own rules, hooks and helper model for Code</td></tr><tr><td><code>mcp.json</code></td><td>Your own MCP servers</td></tr><tr><td><code>agents\</code></td><td>Your own agents</td></tr><tr><td><code>plugins\</code></td><td>Installed plugins</td></tr></tbody></table></div>
+<aside class="callout warning"><strong>Careful</strong><div><p>Don&#39;t edit <code>primnox.db</code> while Primnox is open, and don&#39;t keep the folder where two computers sync it at once.</p>
+</div></aside>
+
+
+<p>Keys aren&#39;t in here. They are in Windows Credential Manager, or your system&#39;s keychain.</p>
+<h2 id="in-a-project"><a class="anchor" href="#in-a-project" aria-label="Link to this heading">#</a>In a project</h2>
+<div class="table" tabindex="0"><table><thead><tr><th>Name</th><th>What it is</th></tr></thead><tbody><tr><td><code>PRIMNOX.md</code></td><td><a href="code-instructions.html">Instructions</a></td></tr><tr><td><code>.primnox\settings.json</code></td><td><a href="code-permissions.html">Rules</a> and <a href="hooks.html">hooks</a> for everyone</td></tr><tr><td><code>.primnox\settings.local.json</code></td><td>The same, only for you</td></tr><tr><td><code>.primnox\rules\</code>, <code>commands\</code>, <code>skills\</code>, <code>agents\</code></td><td><a href="code-instructions.html#rules-for-part-of-a-project">Rules for a part</a>, <a href="code-customise.html">commands and skills</a>, <a href="agents.html">agents</a></td></tr><tr><td><code>.mcp.json</code></td><td><a href="mcp.html">Servers</a></td></tr></tbody></table></div>
+<p>The same names under <code>.claude</code> are read too.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="privacy.html"><span>Previous</span>Privacy</a><a class="next" href="troubleshooting.html"><span>Next</span>Troubleshooting</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#the-data-folder">The data folder</a></li><li class="d2"><a href="#in-a-project">In a project</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Files and folders\n\nEverything Primnox writes on your computer, and the files you can write for it.\n\n## The data folder\n\n`Documents\\Primnox2`, unless `PRIMNOX2_HOME` says otherwise.\n\n| Name | What it is |\n|---|---|\n| `primnox.db` | Chats, memory, notes, the calendar and settings |\n| `primnox.db.vault` | The sealed copy, when the database is encrypted |\n| `assets\\` | Files you attached and files Primnox made |\n| `workspaces\\` | Projects of files Primnox wrote in chats |\n| `logs\\backend.log` | What the engine did. Look here first when something fails. |\n| `traces\\` | What was sent to the model, only if you turned traces on |\n| `PRIMNOX.md` | Your own instructions for every Code project |\n| `code_settings.json` | Your own rules, hooks and helper model for Code |\n| `mcp.json` | Your own MCP servers |\n| `agents\\` | Your own agents |\n| `plugins\\` | Installed plugins |\n\n:::warning\nDon't edit `primnox.db` while Primnox is open, and don't keep the folder where two computers sync it at once.\n:::\n\nKeys aren't in here. They are in Windows Credential Manager, or your system's keychain.\n\n## In a project\n\n| Name | What it is |\n|---|---|\n| `PRIMNOX.md` | [Instructions](code-instructions.html) |\n| `.primnox\\settings.json` | [Rules](code-permissions.html) and [hooks](hooks.html) for everyone |\n| `.primnox\\settings.local.json` | The same, only for you |\n| `.primnox\\rules\\`, `commands\\`, `skills\\`, `agents\\` | [Rules for a part](code-instructions.html#rules-for-part-of-a-project), [commands and skills](code-customise.html), [agents](agents.html) |\n| `.mcp.json` | [Servers](mcp.html) |\n\nThe same names under `.claude` are read too."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

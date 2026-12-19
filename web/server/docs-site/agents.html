@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents · Primnox docs</title>
+<meta name="description" content="Helpers with a job, their own instructions and only the tools you give them.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="agents">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html" aria-current="true">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Code">
+<div class="side-sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html" aria-current="true">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Primnox Code</h2><ul><li><a href="code.html">Overview</a></li><li><a href="code-workflows.html">Ways to work</a></li><li><a href="code-permissions.html">Modes and permissions</a></li><li><a href="goals.html">Keep going until it's done</a></li><li><a href="code-rewind.html">Go back</a></li></ul>
+<h2>Make it yours</h2><ul><li><a href="code-instructions.html">Project instructions</a></li><li><a href="code-customise.html">Commands and skills</a></li><li><a href="hooks.html">Hooks</a></li><li><a href="agents.html" aria-current="page">Agents</a></li><li><a href="mcp.html">MCP servers</a></li><li><a href="plugins.html">Plugins</a></li></ul>
+<h2>From a prompt</h2><ul><li><a href="cli.html">Terminal</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Make it yours</div>
+<div class="head"><h1>Agents</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">Helpers with a job, their own instructions and only the tools you give them.</p>
+<p>When a question needs a lot of reading, Primnox can send <strong>helpers</strong>: up to three at once, each reading on its own and reporting back. Your session gets the answer and not the twenty files.</p>
+<p>A <strong>named agent</strong> is a helper you describe.</p>
+<div class="code"><div class="code-title">.primnox/agents/reviewer.md</div><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code><span class="token front-matter-block"><span class="token punctuation">---</span>
+<span class="token front-matter yaml language-yaml"><span class="token key atrule">name</span><span class="token punctuation">:</span> reviewer
+<span class="token key atrule">description</span><span class="token punctuation">:</span> Reviews a change for bugs and missing tests
+<span class="token key atrule">tools</span><span class="token punctuation">:</span> Read<span class="token punctuation">,</span> Grep<span class="token punctuation">,</span> Glob<span class="token punctuation">,</span> Bash
+<span class="token key atrule">model</span><span class="token punctuation">:</span> My fast model</span>
+<span class="token punctuation">---</span></span>
+You review code. Report each problem with the file and line, what goes wrong,
+and how sure you are. Say so when you find nothing.</code></pre></div>
+<p>Primnox picks one by its description, or when you name it: &quot;have the reviewer look at this&quot;.</p>
+<div class="table" tabindex="0"><table><thead><tr><th>Line</th><th>What it does</th></tr></thead><tbody><tr><td><code>description</code></td><td>When to use it. Write this one carefully: it is how Primnox chooses.</td></tr><tr><td><code>tools</code></td><td>What it may use. Without this line it can only look.</td></tr><tr><td><code>model</code></td><td>One of your saved models. Without it, the session&#39;s.</td></tr></tbody></table></div>
+<p>Put agents in <code>.primnox/agents</code> or <code>.claude/agents</code> in a project, or in <code>agents</code> in <a href="files.html">the data folder</a> for every project. <code>/agents</code> lists them.</p>
+<h2 id="what-they-may-do"><a class="anchor" href="#what-they-may-do" aria-label="Link to this heading">#</a>What they may do</h2>
+<p>An agent that can edit or run commands asks exactly as the session would, and follows the same rules and hooks. In plan mode it can&#39;t edit either.</p>
+<h2 id="a-cheaper-model-for-looking-around"><a class="anchor" href="#a-cheaper-model-for-looking-around" aria-label="Link to this heading">#</a>A cheaper model for looking around</h2>
+<p><code>&quot;helperModel&quot;: &quot;My fast model&quot;</code> in your own <code>code_settings.json</code> uses that model for ordinary helpers.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="hooks.html"><span>Previous</span>Hooks</a><a class="next" href="mcp.html"><span>Next</span>MCP servers</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#what-they-may-do">What they may do</a></li><li class="d2"><a href="#a-cheaper-model-for-looking-around">A cheaper model for looking around</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Agents\n\nHelpers with a job, their own instructions and only the tools you give them.\n\nWhen a question needs a lot of reading, Primnox can send **helpers**: up to three at once, each reading on its own and reporting back. Your session gets the answer and not the twenty files.\n\nA **named agent** is a helper you describe.\n\n```markdown title=\".primnox/agents/reviewer.md\"\n---\nname: reviewer\ndescription: Reviews a change for bugs and missing tests\ntools: Read, Grep, Glob, Bash\nmodel: My fast model\n---\nYou review code. Report each problem with the file and line, what goes wrong,\nand how sure you are. Say so when you find nothing.\n```\n\nPrimnox picks one by its description, or when you name it: \"have the reviewer look at this\".\n\n| Line | What it does |\n|---|---|\n| `description` | When to use it. Write this one carefully: it is how Primnox chooses. |\n| `tools` | What it may use. Without this line it can only look. |\n| `model` | One of your saved models. Without it, the session's. |\n\nPut agents in `.primnox/agents` or `.claude/agents` in a project, or in `agents` in [the data folder](files.html) for every project. `/agents` lists them.\n\n## What they may do\n\nAn agent that can edit or run commands asks exactly as the session would, and follows the same rules and hooks. In plan mode it can't edit either.\n\n## A cheaper model for looking around\n\n`\"helperModel\": \"My fast model\"` in your own `code_settings.json` uses that model for ordinary helpers."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

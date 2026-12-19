@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build from source · Primnox docs</title>
+<meta name="description" content="Run Primnox from its code, and change it.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="build-from-source">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html" aria-current="true">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Building Primnox">
+<div class="side-sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html" aria-current="true">Building Primnox</a></div>
+<h2>Inside</h2><ul><li><a href="architecture.html">How it works</a></li><li><a href="security.html">Security</a></li></ul>
+<h2>Working on it</h2><ul><li><a href="build-from-source.html" aria-current="page">Build from source</a></li><li><a href="testing.html">Tests</a></li><li><a href="releasing.html">Releases</a></li><li><a href="website.html">The website</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Working on it</div>
+<div class="head"><h1>Build from source</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">Run Primnox from its code, and change it.</p>
+<h2 id="what-you-need"><a class="anchor" href="#what-you-need" aria-label="Link to this heading">#</a>What you need</h2>
+<p>Python 3, Node 20 or newer, and git. The desktop window also needs Rust; without it, the interface runs in a browser.</p>
+<h2 id="run-it"><a class="anchor" href="#run-it" aria-label="Link to this heading">#</a>Run it</h2>
+<div class="steps"><ol>
+<li><p><strong>The engine</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>cd backend
+pip install <span class="token operator">-</span>r requirements<span class="token punctuation">.</span>txt
+python run<span class="token punctuation">.</span>py</code></pre></div>
+</li>
+<li><p><strong>The interface</strong>, in another terminal</p>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>cd frontend
+npm install
+npm run dev</code></pre></div>
+<p>Open <code>http://localhost:5273</code>.</p>
+</li>
+<li><p><strong>Or the desktop window</strong>, instead of step 2</p>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>npm run tauri:dev</code></pre></div>
+</li>
+</ol>
+</div>
+
+
+<p>No model to hand? <code>python run_echo.py</code> starts the engine with a stand-in that repeats what you say. It shows whether a fault is Primnox&#39;s or a service&#39;s.</p>
+<h2 id="where-things-are"><a class="anchor" href="#where-things-are" aria-label="Link to this heading">#</a>Where things are</h2>
+<div class="table" tabindex="0"><table><thead><tr><th>Folder</th><th>What it is</th></tr></thead><tbody><tr><td><code>frontend/</code></td><td>The interface, and the window in <code>src-tauri/</code></td></tr><tr><td><code>packages/ui/</code></td><td>Parts shared by screens, and the icons</td></tr><tr><td><code>backend/primnox2/</code></td><td><a href="architecture.html">The engine</a></td></tr><tr><td><code>web/</code></td><td>Primnox Web&#39;s server, encryption and database</td></tr><tr><td><code>design-system/</code></td><td>How it should look, and the icon family</td></tr><tr><td><code>documentation/</code></td><td>These pages</td></tr><tr><td><code>docs/</code></td><td>Specifications and records of decisions</td></tr></tbody></table></div>
+<h2 id="house-rules"><a class="anchor" href="#house-rules" aria-label="Link to this heading">#</a>House rules</h2>
+<ul>
+<li>What people read is a sentence that says what happened and what to do next.</li>
+<li>Comments say <strong>why</strong>, with the measurement or the bug behind a choice.</li>
+<li>Icons come from Primnox&#39;s own family. Colours come from the theme.</li>
+<li>Something slow never runs on the engine&#39;s main loop.</li>
+<li>A change comes with a test.</li>
+</ul>
+<p><code>CLAUDE.md</code> in the source has all of them, with a list of safety rules that must not be weakened.</p>
+<h2 id="change-these-docs"><a class="anchor" href="#change-these-docs" aria-label="Link to this heading">#</a>Change these docs</h2>
+<p>Pages are in <code>documentation/pages</code>. Tools, settings, shortcuts, commands, tuning and routes are written from the code:</p>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>python documentation/reference<span class="token punctuation">.</span>py</code></pre></div>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>node documentation/build<span class="token punctuation">.</span>mjs</code></pre></div>
+<p>The result is in <code>documentation/site</code>. A link that goes nowhere stops the build, and so does a tool or a setting with no words here.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="security.html"><span>Previous</span>Security</a><a class="next" href="testing.html"><span>Next</span>Tests</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#what-you-need">What you need</a></li><li class="d2"><a href="#run-it">Run it</a></li><li class="d2"><a href="#where-things-are">Where things are</a></li><li class="d2"><a href="#house-rules">House rules</a></li><li class="d2"><a href="#change-these-docs">Change these docs</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Build from source\n\nRun Primnox from its code, and change it.\n\n## What you need\n\nPython 3, Node 20 or newer, and git. The desktop window also needs Rust; without it, the interface runs in a browser.\n\n## Run it\n\n:::steps\n1. **The engine**\n\n   ```powershell\n   cd backend\n   pip install -r requirements.txt\n   python run.py\n   ```\n\n2. **The interface**, in another terminal\n\n   ```powershell\n   cd frontend\n   npm install\n   npm run dev\n   ```\n\n   Open `http://localhost:5273`.\n\n3. **Or the desktop window**, instead of step 2\n\n   ```powershell\n   npm run tauri:dev\n   ```\n:::\n\nNo model to hand? `python run_echo.py` starts the engine with a stand-in that repeats what you say. It shows whether a fault is Primnox's or a service's.\n\n## Where things are\n\n| Folder | What it is |\n|---|---|\n| `frontend/` | The interface, and the window in `src-tauri/` |\n| `packages/ui/` | Parts shared by screens, and the icons |\n| `backend/primnox2/` | [The engine](architecture.html) |\n| `web/` | Primnox Web's server, encryption and database |\n| `design-system/` | How it should look, and the icon family |\n| `documentation/` | These pages |\n| `docs/` | Specifications and records of decisions |\n\n## House rules\n\n- What people read is a sentence that says what happened and what to do next.\n- Comments say **why**, with the measurement or the bug behind a choice.\n- Icons come from Primnox's own family. Colours come from the theme.\n- Something slow never runs on the engine's main loop.\n- A change comes with a test.\n\n`CLAUDE.md` in the source has all of them, with a list of safety rules that must not be weakened.\n\n## Change these docs\n\nPages are in `documentation/pages`. Tools, settings, shortcuts, commands, tuning and routes are written from the code:\n\n```powershell\npython documentation/reference.py\n```\n\n```powershell\nnode documentation/build.mjs\n```\n\nThe result is in `documentation/site`. A link that goes nowhere stops the build, and so does a tool or a setting with no words here."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

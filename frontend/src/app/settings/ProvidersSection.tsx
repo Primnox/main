@@ -29,7 +29,7 @@ import {
 import { Dialog } from '../Dialog';
 import { BusyIcon, GooSpinner, onDeviceFor, PnxAdd, PnxCheckCircleFilled, PnxDelete, PnxDownload, PnxEdit, PnxMore, PnxNote, PnxPin, PnxPinFilled, PnxPinOff, PnxPlug, PnxRefresh, PnxUpload } from '@primnox/ui';
 import { api, type ConnectionTest, type ModelHealth, type ModelProfileRow, type ModelProfiles, errorText } from '../../lib/crs';
-import { IS_WEB } from '../../lib/platform';
+import { IS_REMOTE, IS_WEB } from '../../lib/platform';
 import { GuideInline } from './GuideInline';
 import { ProfileDialog } from './ProfileDialog';
 import { Section, StatusDot, useSettingsStyles, type Tone } from './shared';
@@ -194,12 +194,17 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
               onClick={() => act('__discover__', () => api.discoverAllModels())}
             />
           </Tooltip>
-          <Tooltip content="Copy an export (no keys)" relationship="label">
-            <Button appearance="subtle" size="small" icon={<PnxDownload />} disabled={profiles.length === 0} onClick={exportProfiles} />
-          </Tooltip>
-          <Tooltip content="Import from a file" relationship="label">
-            <Button appearance="subtle" size="small" icon={<PnxUpload />} onClick={() => fileInput.current?.click()} />
-          </Tooltip>
+          {/* Export and import happen on the PC itself (remote/policy.py). */}
+          {!IS_REMOTE && (
+            <>
+              <Tooltip content="Copy an export (no keys)" relationship="label">
+                <Button appearance="subtle" size="small" icon={<PnxDownload />} disabled={profiles.length === 0} onClick={exportProfiles} />
+              </Tooltip>
+              <Tooltip content="Import from a file" relationship="label">
+                <Button appearance="subtle" size="small" icon={<PnxUpload />} onClick={() => fileInput.current?.click()} />
+              </Tooltip>
+            </>
+          )}
           <input
             ref={fileInput}
             type="file"

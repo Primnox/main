@@ -764,6 +764,20 @@ const postJson = (url: string, body: unknown = {}) =>
 const putJson = <T>(url: string, body: unknown): Promise<T> =>
   fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(json);
 
+/** Remote control on this PC (backend remote/routes.py): Primnox Web using it. */
+export type RemoteControl = {
+  enabled: boolean;
+  signed_in: boolean;
+  name: string;
+  server: string;
+  connection: {
+    state: 'off' | 'signed_out' | 'connecting' | 'online';
+    error: string | null;
+    online_since: number | null;
+    browsers_connected: number;
+  };
+};
+
 /** What paid models cost today, and the most they may (backend models/spend.py). `limit` 0: none. */
 export type Spend = { limit: number; spent: number; requests: number; unpriced: number; allowed: number; reached: boolean };
 /** What is left of one subscription limit (backend settings/cli_connections.py): `remaining` 0-1. */
@@ -1905,6 +1919,11 @@ export const api = {
      GET never reaches GitHub, so it answers instantly offline — it is what
      the sign-in gate asks on every launch. */
   account: (): Promise<Account> => fetch(`${API}/account`).then(json),
+
+  remoteControl: (): Promise<RemoteControl> => fetch(`${API}/remote`).then(json),
+  setRemoteControl: (on: boolean): Promise<RemoteControl> => postJson(`${API}/remote/${on ? 'enable' : 'disable'}`),
+  renameRemotePc: (name: string): Promise<RemoteControl> => postJson(`${API}/remote/name`, { name }),
+  disconnectRemoteBrowsers: (): Promise<RemoteControl> => postJson(`${API}/remote/disconnect`),
   /* The password goes to the local backend and on to Supabase over TLS; the
      backend never stores it and no response carries it back. */
   signinPassword: (email: string, password: string) => post('/account/signin/password', { email, password }),

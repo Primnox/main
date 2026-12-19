@@ -140,6 +140,10 @@ ENV = [
         ("PRIMNOX_COMPUTER_BACKEND", "Which way desktop control reads windows."),
         ("PRIMNOX_OCR_PATH", "Where Tesseract is, for reading text in pictures."),
     ]),
+    ("Remote control", [
+        ("PRIMNOX2_REMOTE_SERVER", "The Primnox Web server whose relay remote control connects to. For testing a relay of your own."),
+        ("PRIMNOX2_REMOTE_LOCAL", "Where the relayed requests are sent on this PC. Default: `http://127.0.0.1:4109`."),
+    ]),
     ("Set by Primnox for hooks and plugins", [
         ("PRIMNOX_PROJECT_DIR", "The session's folder. `CLAUDE_PROJECT_DIR` holds the same."),
         ("PRIMNOX_PLUGIN_ROOT", "The plugin's folder, in its hooks and servers."),

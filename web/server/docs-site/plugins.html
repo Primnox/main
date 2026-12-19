@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plugins · Primnox docs</title>
+<meta name="description" content="Commands, agents, skills, hooks and servers in one folder you can install.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="plugins">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html" aria-current="true">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Code">
+<div class="side-sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html" aria-current="true">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Primnox Code</h2><ul><li><a href="code.html">Overview</a></li><li><a href="code-workflows.html">Ways to work</a></li><li><a href="code-permissions.html">Modes and permissions</a></li><li><a href="goals.html">Keep going until it's done</a></li><li><a href="code-rewind.html">Go back</a></li></ul>
+<h2>Make it yours</h2><ul><li><a href="code-instructions.html">Project instructions</a></li><li><a href="code-customise.html">Commands and skills</a></li><li><a href="hooks.html">Hooks</a></li><li><a href="agents.html">Agents</a></li><li><a href="mcp.html">MCP servers</a></li><li><a href="plugins.html" aria-current="page">Plugins</a></li></ul>
+<h2>From a prompt</h2><ul><li><a href="cli.html">Terminal</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Make it yours</div>
+<div class="head"><h1>Plugins</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">Commands, agents, skills, hooks and servers in one folder you can install.</p>
+<p><code>/plugins</code> installs one from a git address or a folder on your computer. Plugins made for Claude Code work as they are.</p>
+<p>A plugin is installed <strong>turned off</strong>. You see what it brings, its hooks and servers above all, because those run programs. Then you turn it on, for every Code session. If an update changes its hooks or servers, it is turned off again until you have looked.</p>
+<h2 id="make-one"><a class="anchor" href="#make-one" aria-label="Link to this heading">#</a>Make one</h2>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>my-plugin/
+  .primnox-plugin/plugin.json   (or .claude-plugin/plugin.json)
+  commands/deploy.md            /my-plugin:deploy
+  agents/reviewer.md            my-plugin:reviewer
+  skills/release/SKILL.md       /my-plugin:release
+  hooks/hooks.json
+  .mcp.json</code></pre></div>
+<div class="code"><div class="code-title">plugin.json</div><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"my-plugin"</span><span class="token punctuation">,</span> <span class="token property">"version"</span><span class="token operator">:</span> <span class="token string">"1.0.0"</span><span class="token punctuation">,</span> <span class="token property">"description"</span><span class="token operator">:</span> <span class="token string">"How our team ships"</span> <span class="token punctuation">}</span></code></pre></div>
+<p>In a hook or a server&#39;s command, <code>${PRIMNOX_PLUGIN_ROOT}</code> is the plugin&#39;s own folder.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="mcp.html"><span>Previous</span>MCP servers</a><a class="next" href="cli.html"><span>Next</span>Terminal</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#make-one">Make one</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Plugins\n\nCommands, agents, skills, hooks and servers in one folder you can install.\n\n`/plugins` installs one from a git address or a folder on your computer. Plugins made for Claude Code work as they are.\n\nA plugin is installed **turned off**. You see what it brings, its hooks and servers above all, because those run programs. Then you turn it on, for every Code session. If an update changes its hooks or servers, it is turned off again until you have looked.\n\n## Make one\n\n```text\nmy-plugin/\n  .primnox-plugin/plugin.json   (or .claude-plugin/plugin.json)\n  commands/deploy.md            /my-plugin:deploy\n  agents/reviewer.md            my-plugin:reviewer\n  skills/release/SKILL.md       /my-plugin:release\n  hooks/hooks.json\n  .mcp.json\n```\n\n```json title=\"plugin.json\"\n{ \"name\": \"my-plugin\", \"version\": \"1.0.0\", \"description\": \"How our team ships\" }\n```\n\nIn a hook or a server's command, `${PRIMNOX_PLUGIN_ROOT}` is the plugin's own folder."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

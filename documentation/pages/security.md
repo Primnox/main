@@ -28,6 +28,14 @@ Primnox opens only public addresses, checks each redirect again, and connects to
 
 It listens on `127.0.0.1` only. A request that would change something has to come from an origin Primnox knows, so a website you have open can't use it.
 
+## Remote control
+
+A browser reaches your PC only when the PC has [remote control](remote-control.html) on and both are signed in to the same account. What passes between them is encrypted end to end with keys they agree on; the server in between can't read it. Account, backup, encryption, key export and sign-in changes are refused from a browser, by the PC itself.
+
+## Primnox Web
+
+Each account's rows in the database can be read only by that account. Users can't write the tables the server keeps (roles, beta credit, GitHub connections, sync state); only the server writes them. The server answers at most 600 requests a minute per account. Attachments are capped at 25 MB, and private to their owner.
+
 ## A project you didn't write
 
 Opening a folder runs nothing. Its instructions are read. Its allow rules, hooks and servers do nothing until you approve them, and approval is for that exact text.

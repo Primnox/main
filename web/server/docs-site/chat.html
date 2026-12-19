@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat · Primnox docs</title>
+<meta name="description" content="Everything you can do in a conversation.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="chat">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html">Getting started</a><a href="chat.html" aria-current="true">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Using Primnox">
+<div class="side-sections"><a href="index.html">Getting started</a><a href="chat.html" aria-current="true">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Chat</h2><ul><li><a href="chat.html" aria-current="page">Chat</a></li><li><a href="memory.html">Memory</a></li><li><a href="files-and-library.html">Files and the Library</a></li><li><a href="integrations.html">Apps and the web</a></li></ul>
+<h2>The workspace</h2><ul><li><a href="workspace.html">The workspace</a></li><li><a href="documents.html">Docs</a></li><li><a href="sheets.html">Sheets and data</a></li><li><a href="slides.html">Slides and designs</a></li><li><a href="whiteboard.html">Whiteboard</a></li><li><a href="artifacts.html">Artifacts</a></li></ul>
+<h2>More</h2><ul><li><a href="study.html">Study</a></li><li><a href="notes-and-calendar.html">Notes, calendar and projects</a></li><li><a href="computer-control.html">Use your apps</a></li><li><a href="skills.html">Skills</a></li></ul>
+<h2>Other ways in</h2><ul><li><a href="web.html">Primnox Web</a></li><li><a href="remote-control.html">Remote control</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Chat</div>
+<div class="head"><h1>Chat</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">Everything you can do in a conversation.</p>
+<h2 id="send-a-message"><a class="anchor" href="#send-a-message" aria-label="Link to this heading">#</a>Send a message</h2>
+<p><kbd>Enter</kbd> sends and <kbd>Shift</kbd> <kbd>Enter</kbd> starts a new line. <kbd>↑</kbd> in an empty box brings your last message back. Type <code>/</code> for <a href="commands.html#in-a-chat">commands</a>.</p>
+<p>While a reply is being written:</p>
+<ul>
+<li><kbd>Enter</kbd> puts your next message in line. You can take it out again.</li>
+<li><kbd>Ctrl</kbd> <kbd>Enter</kbd> stops the reply and sends now.</li>
+<li>The line under your message says what is happening: gathering what it needs, thinking, running a tool, waiting for you.</li>
+</ul>
+<p>A message you were writing is still there after a restart.</p>
+<h2 id="attach-files"><a class="anchor" href="#attach-files" aria-label="Link to this heading">#</a>Attach files</h2>
+<p>Use the paperclip, paste, or drop files on the window: up to 20 in one message, 500 MB each. Primnox reads PDF, Word, Excel, PowerPoint, text, code and pictures. What it can&#39;t read it says so about, rather than guessing.</p>
+<h2 id="change-your-mind"><a class="anchor" href="#change-your-mind" aria-label="Link to this heading">#</a>Change your mind</h2>
+<div class="table" tabindex="0"><table><thead><tr><th>To</th><th>Do this</th></tr></thead><tbody><tr><td>Fix a message you sent</td><td>Edit it. The old version stays, and arrows move between the two.</td></tr><tr><td>Get another answer</td><td>Retry, with the same model or another one you have saved.</td></tr><tr><td>Try a different direction</td><td>Branch from that point into a new chat.</td></tr><tr><td>Carry on a reply that was cut off</td><td>Press <strong>Continue</strong>.</td></tr></tbody></table></div>
+<h2 id="answer-its-questions"><a class="anchor" href="#answer-its-questions" aria-label="Link to this heading">#</a>Answer its questions</h2>
+<p>Primnox asks when it needs to: to run something, or because your request could mean two things. Press a number to pick an answer. A question that gets no answer in ten minutes counts as no.</p>
+<h2 id="cards"><a class="anchor" href="#cards" aria-label="Link to this heading">#</a>Cards</h2>
+<p>When an answer is better seen than read (a time, an amount, next steps, a few choices), Primnox designs a card for it: what it says, its colour, its drawing and its buttons. Pressing a button sends those words as your next message.</p>
+<p>Copying the reply gives you the same thing in plain words. A model with a small context window (under 12,000 tokens) goes without cards.</p>
+<h2 id="keep-chats-in-order"><a class="anchor" href="#keep-chats-in-order" aria-label="Link to this heading">#</a>Keep chats in order</h2>
+<p>Rename, pin, archive or delete a chat from its <strong>…</strong> menu, or put it in a folder. A <strong>project</strong> groups chats, notes and files about one thing; Primnox then looks for past chats inside the project first.</p>
+<p><kbd>Ctrl</kbd> <kbd>K</kbd> searches everything: chats, files, notes and settings. <kbd>Ctrl</kbd> <kbd>F</kbd> searches the conversation you are in.</p>
+<p>Deleting a chat deletes its messages and the files made in it. Files you uploaded stay in the Library, and facts Primnox remembered stay in Memory.</p>
+<h2 id="chat-without-keeping-anything"><a class="anchor" href="#chat-without-keeping-anything" aria-label="Link to this heading">#</a>Chat without keeping anything</h2>
+<p>An <strong>incognito</strong> chat is never written to disk: no messages, no files, no memory. It can&#39;t read your memory either. When Primnox closes, it is gone.</p>
+<h2 id="instructions-for-every-chat"><a class="anchor" href="#instructions-for-every-chat" aria-label="Link to this heading">#</a>Instructions for every chat</h2>
+<p><strong>Settings › General › Instructions for every chat</strong> holds what Primnox should always know: how you like answers, what you work on. It is read with every message, so keep it short.</p>
+<h2 id="long-conversations"><a class="anchor" href="#long-conversations" aria-label="Link to this heading">#</a>Long conversations</h2>
+<p>When a chat nearly fills what the model can read, Primnox writes a summary of the oldest part and sends that in its place. The chat&#39;s own model writes it, so a chat on a local model stays on your computer. You still see every message. If a message is too long by itself, Primnox says how much of it was sent.</p>
+<h2 id="what-it-checks-before-you-see-a-reply"><a class="anchor" href="#what-it-checks-before-you-see-a-reply" aria-label="Link to this heading">#</a>What it checks before you see a reply</h2>
+<ul>
+<li>A reply that says &quot;saved&quot; or &quot;added to your calendar&quot; when nothing was saved is caught and corrected.</li>
+<li>If text you pasted contains instructions, Primnox points them out and doesn&#39;t follow them quietly.</li>
+</ul>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="known-limits.html"><span>Previous</span>Known limits</a><a class="next" href="memory.html"><span>Next</span>Memory</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#send-a-message">Send a message</a></li><li class="d2"><a href="#attach-files">Attach files</a></li><li class="d2"><a href="#change-your-mind">Change your mind</a></li><li class="d2"><a href="#answer-its-questions">Answer its questions</a></li><li class="d2"><a href="#cards">Cards</a></li><li class="d2"><a href="#keep-chats-in-order">Keep chats in order</a></li><li class="d2"><a href="#chat-without-keeping-anything">Chat without keeping anything</a></li><li class="d2"><a href="#instructions-for-every-chat">Instructions for every chat</a></li><li class="d2"><a href="#long-conversations">Long conversations</a></li><li class="d2"><a href="#what-it-checks-before-you-see-a-reply">What it checks before you see a reply</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Chat\n\nEverything you can do in a conversation.\n\n## Send a message\n\n\u003ckbd>Enter\u003c/kbd> sends and \u003ckbd>Shift\u003c/kbd> \u003ckbd>Enter\u003c/kbd> starts a new line. \u003ckbd>↑\u003c/kbd> in an empty box brings your last message back. Type `/` for [commands](commands.html#in-a-chat).\n\nWhile a reply is being written:\n\n- \u003ckbd>Enter\u003c/kbd> puts your next message in line. You can take it out again.\n- \u003ckbd>Ctrl\u003c/kbd> \u003ckbd>Enter\u003c/kbd> stops the reply and sends now.\n- The line under your message says what is happening: gathering what it needs, thinking, running a tool, waiting for you.\n\nA message you were writing is still there after a restart.\n\n## Attach files\n\nUse the paperclip, paste, or drop files on the window: up to 20 in one message, 500 MB each. Primnox reads PDF, Word, Excel, PowerPoint, text, code and pictures. What it can't read it says so about, rather than guessing.\n\n## Change your mind\n\n| To | Do this |\n|---|---|\n| Fix a message you sent | Edit it. The old version stays, and arrows move between the two. |\n| Get another answer | Retry, with the same model or another one you have saved. |\n| Try a different direction | Branch from that point into a new chat. |\n| Carry on a reply that was cut off | Press **Continue**. |\n\n## Answer its questions\n\nPrimnox asks when it needs to: to run something, or because your request could mean two things. Press a number to pick an answer. A question that gets no answer in ten minutes counts as no.\n\n## Cards\n\nWhen an answer is better seen than read (a time, an amount, next steps, a few choices), Primnox designs a card for it: what it says, its colour, its drawing and its buttons. Pressing a button sends those words as your next message.\n\nCopying the reply gives you the same thing in plain words. A model with a small context window (under 12,000 tokens) goes without cards.\n\n## Keep chats in order\n\nRename, pin, archive or delete a chat from its **…** menu, or put it in a folder. A **project** groups chats, notes and files about one thing; Primnox then looks for past chats inside the project first.\n\n\u003ckbd>Ctrl\u003c/kbd> \u003ckbd>K\u003c/kbd> searches everything: chats, files, notes and settings. \u003ckbd>Ctrl\u003c/kbd> \u003ckbd>F\u003c/kbd> searches the conversation you are in.\n\nDeleting a chat deletes its messages and the files made in it. Files you uploaded stay in the Library, and facts Primnox remembered stay in Memory.\n\n## Chat without keeping anything\n\nAn **incognito** chat is never written to disk: no messages, no files, no memory. It can't read your memory either. When Primnox closes, it is gone.\n\n## Instructions for every chat\n\n**Settings › General › Instructions for every chat** holds what Primnox should always know: how you like answers, what you work on. It is read with every message, so keep it short.\n\n## Long conversations\n\nWhen a chat nearly fills what the model can read, Primnox writes a summary of the oldest part and sends that in its place. The chat's own model writes it, so a chat on a local model stays on your computer. You still see every message. If a message is too long by itself, Primnox says how much of it was sent.\n\n## What it checks before you see a reply\n\n- A reply that says \"saved\" or \"added to your calendar\" when nothing was saved is caught and corrected.\n- If text you pasted contains instructions, Primnox points them out and doesn't follow them quietly."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

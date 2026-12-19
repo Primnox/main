@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ways to work · Primnox docs</title>
+<meta name="description" content="What to ask for, and what makes the result better.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="code-workflows">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html" aria-current="true">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Code">
+<div class="side-sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html" aria-current="true">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Primnox Code</h2><ul><li><a href="code.html">Overview</a></li><li><a href="code-workflows.html" aria-current="page">Ways to work</a></li><li><a href="code-permissions.html">Modes and permissions</a></li><li><a href="goals.html">Keep going until it's done</a></li><li><a href="code-rewind.html">Go back</a></li></ul>
+<h2>Make it yours</h2><ul><li><a href="code-instructions.html">Project instructions</a></li><li><a href="code-customise.html">Commands and skills</a></li><li><a href="hooks.html">Hooks</a></li><li><a href="agents.html">Agents</a></li><li><a href="mcp.html">MCP servers</a></li><li><a href="plugins.html">Plugins</a></li></ul>
+<h2>From a prompt</h2><ul><li><a href="cli.html">Terminal</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Primnox Code</div>
+<div class="head"><h1>Ways to work</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">What to ask for, and what makes the result better.</p>
+<h2 id="get-to-know-a-project"><a class="anchor" href="#get-to-know-a-project" aria-label="Link to this heading">#</a>Get to know a project</h2>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>How does a request get from the button to the database? Name the files.</code></pre></div>
+<p>For a broad question Primnox can send up to three helpers to look around at once. They can only read, and what they read doesn&#39;t fill your session.</p>
+<p><code>/init</code> writes a <code>PRIMNOX.md</code> with how the project is built, run and tested, so the next session starts knowing it.</p>
+<h2 id="plan-then-build"><a class="anchor" href="#plan-then-build" aria-label="Link to this heading">#</a>Plan, then build</h2>
+<p>Use <strong>Plan mode</strong> for anything you would want to think about first. Primnox reads, then answers with a checklist that names the files each step touches. Change it in words until it&#39;s right, then have it built.</p>
+<h2 id="fix-a-bug"><a class="anchor" href="#fix-a-bug" aria-label="Link to this heading">#</a>Fix a bug</h2>
+<p>Give it what you have: the error, how to make it happen, when it started.</p>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>Saving a profile with no photo gives a 500. Here's the log. Make a test that fails first, then fix it.</code></pre></div>
+<p>A test that fails first is the best thing you can ask for. It proves the bug was found, and then that it is gone.</p>
+<h2 id="have-it-check-itself"><a class="anchor" href="#have-it-check-itself" aria-label="Link to this heading">#</a>Have it check itself</h2>
+<p>Set <strong>Check after changes</strong> in the folder menu under the box: <code>npm run lint</code>, <code>python -m pytest -q</code>, whatever your project has. Primnox runs it when it is about to finish, fixes what it broke, and says plainly what still fails.</p>
+<h2 id="review"><a class="anchor" href="#review" aria-label="Link to this heading">#</a>Review</h2>
+<p><code>/review</code> looks for bugs in uncommitted changes, a branch, one commit, or whatever you describe. <code>/security-review</code> looks for security problems only. <code>/simplify</code> makes the change smaller without changing what it does.</p>
+<p>To review every commit before it is made:</p>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>primnox review <span class="token operator">--</span><span class="token function">install-hook</span></code></pre></div>
+<h2 id="see-it-working"><a class="anchor" href="#see-it-working" aria-label="Link to this heading">#</a>See it working</h2>
+<p><code>/run</code> starts your app, opens it in the browser beside the session, and checks that the change works there and not only in the tests.</p>
+<h2 id="commit-and-open-a-pull-request"><a class="anchor" href="#commit-and-open-a-pull-request" aria-label="Link to this heading">#</a>Commit and open a pull request</h2>
+<p>In <strong>Changes</strong>, tick the files and press <strong>Commit</strong>. A message is drafted in your repository&#39;s own style for you to edit. From there you can push and open a pull request; it uses your GitHub command-line sign-in.</p>
+<h2 id="ask-without-disturbing-it"><a class="anchor" href="#ask-without-disturbing-it" aria-label="Link to this heading">#</a>Ask without disturbing it</h2>
+<p><code>/btw why did we drop the cache?</code> answers from the session and adds nothing to it. <code>/recap</code> says where the session is in a sentence or two.</p>
+<h2 id="one-big-change-many-sessions"><a class="anchor" href="#one-big-change-many-sessions" aria-label="Link to this heading">#</a>One big change, many sessions</h2>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>/batch move every form to the new input</code></pre></div>
+<p>Primnox looks around, splits the change into 2 to 20 parts, and shows you them. If you agree, each part gets a session and a copy of the project of its own. They work at the same time, and a board in your session shows how they do.</p>
+<p>Nothing reaches your project until you press <strong>Merge</strong>, for one part or for all. A part that clashes with another is named and kept, so you can open it. This needs a git repository, and your own changes committed before you merge.</p>
+<h2 id="work-across-two-folders"><a class="anchor" href="#work-across-two-folders" aria-label="Link to this heading">#</a>Work across two folders</h2>
+<p><code>/add-dir ../shared-library</code> lets this session read and change files there too, with the same approvals. The other folder&#39;s own hooks and servers are not started.</p>
+<h2 id="two-things-at-once"><a class="anchor" href="#two-things-at-once" aria-label="Link to this heading">#</a>Two things at once</h2>
+<p>Start a second session on a branch of its own. The two work in separate folders. <code>/worktree</code> merges the branch back or removes it.</p>
+<h2 id="look-back-and-fix-the-setup"><a class="anchor" href="#look-back-and-fix-the-setup" aria-label="Link to this heading">#</a>Look back, and fix the setup</h2>
+<ul>
+<li><code>/doctor</code> checks what Code needs here (model, git, instructions, rules, hooks, servers) and offers a fix for each thing that is wrong.</li>
+<li><code>/insights</code> shows how you used Code in the last 7, 30 or 90 days, counted on your computer, and what would help.</li>
+<li><code>/fewer-permission-prompts</code> lists commands you keep approving, so you can stop being asked.</li>
+<li><code>/focus</code> hides the steps and shows only requests and answers.</li>
+</ul>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="code.html"><span>Previous</span>Overview</a><a class="next" href="code-permissions.html"><span>Next</span>Modes and permissions</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#get-to-know-a-project">Get to know a project</a></li><li class="d2"><a href="#plan-then-build">Plan, then build</a></li><li class="d2"><a href="#fix-a-bug">Fix a bug</a></li><li class="d2"><a href="#have-it-check-itself">Have it check itself</a></li><li class="d2"><a href="#review">Review</a></li><li class="d2"><a href="#see-it-working">See it working</a></li><li class="d2"><a href="#commit-and-open-a-pull-request">Commit and open a pull request</a></li><li class="d2"><a href="#ask-without-disturbing-it">Ask without disturbing it</a></li><li class="d2"><a href="#one-big-change-many-sessions">One big change, many sessions</a></li><li class="d2"><a href="#work-across-two-folders">Work across two folders</a></li><li class="d2"><a href="#two-things-at-once">Two things at once</a></li><li class="d2"><a href="#look-back-and-fix-the-setup">Look back, and fix the setup</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Ways to work\n\nWhat to ask for, and what makes the result better.\n\n## Get to know a project\n\n```text\nHow does a request get from the button to the database? Name the files.\n```\n\nFor a broad question Primnox can send up to three helpers to look around at once. They can only read, and what they read doesn't fill your session.\n\n`/init` writes a `PRIMNOX.md` with how the project is built, run and tested, so the next session starts knowing it.\n\n## Plan, then build\n\nUse **Plan mode** for anything you would want to think about first. Primnox reads, then answers with a checklist that names the files each step touches. Change it in words until it's right, then have it built.\n\n## Fix a bug\n\nGive it what you have: the error, how to make it happen, when it started.\n\n```text\nSaving a profile with no photo gives a 500. Here's the log. Make a test that fails first, then fix it.\n```\n\nA test that fails first is the best thing you can ask for. It proves the bug was found, and then that it is gone.\n\n## Have it check itself\n\nSet **Check after changes** in the folder menu under the box: `npm run lint`, `python -m pytest -q`, whatever your project has. Primnox runs it when it is about to finish, fixes what it broke, and says plainly what still fails.\n\n## Review\n\n`/review` looks for bugs in uncommitted changes, a branch, one commit, or whatever you describe. `/security-review` looks for security problems only. `/simplify` makes the change smaller without changing what it does.\n\nTo review every commit before it is made:\n\n```powershell\nprimnox review --install-hook\n```\n\n## See it working\n\n`/run` starts your app, opens it in the browser beside the session, and checks that the change works there and not only in the tests.\n\n## Commit and open a pull request\n\nIn **Changes**, tick the files and press **Commit**. A message is drafted in your repository's own style for you to edit. From there you can push and open a pull request; it uses your GitHub command-line sign-in.\n\n## Ask without disturbing it\n\n`/btw why did we drop the cache?` answers from the session and adds nothing to it. `/recap` says where the session is in a sentence or two.\n\n## One big change, many sessions\n\n```text\n/batch move every form to the new input\n```\n\nPrimnox looks around, splits the change into 2 to 20 parts, and shows you them. If you agree, each part gets a session and a copy of the project of its own. They work at the same time, and a board in your session shows how they do.\n\nNothing reaches your project until you press **Merge**, for one part or for all. A part that clashes with another is named and kept, so you can open it. This needs a git repository, and your own changes committed before you merge.\n\n## Work across two folders\n\n`/add-dir ../shared-library` lets this session read and change files there too, with the same approvals. The other folder's own hooks and servers are not started.\n\n## Two things at once\n\nStart a second session on a branch of its own. The two work in separate folders. `/worktree` merges the branch back or removes it.\n\n## Look back, and fix the setup\n\n- `/doctor` checks what Code needs here (model, git, instructions, rules, hooks, servers) and offers a fix for each thing that is wrong.\n- `/insights` shows how you used Code in the last 7, 30 or 90 days, counted on your computer, and what would help.\n- `/fewer-permission-prompts` lists commands you keep approving, so you can stop being asked.\n- `/focus` hides the steps and shows only requests and answers."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

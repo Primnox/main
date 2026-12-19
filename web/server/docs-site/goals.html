@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goals, schedules and races · Primnox docs</title>
+<meta name="description" content="Let Primnox work without you pressing Enter each time.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="goals">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html" aria-current="true">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Code">
+<div class="side-sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html" aria-current="true">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Primnox Code</h2><ul><li><a href="code.html">Overview</a></li><li><a href="code-workflows.html">Ways to work</a></li><li><a href="code-permissions.html">Modes and permissions</a></li><li><a href="goals.html" aria-current="page">Keep going until it's done</a></li><li><a href="code-rewind.html">Go back</a></li></ul>
+<h2>Make it yours</h2><ul><li><a href="code-instructions.html">Project instructions</a></li><li><a href="code-customise.html">Commands and skills</a></li><li><a href="hooks.html">Hooks</a></li><li><a href="agents.html">Agents</a></li><li><a href="mcp.html">MCP servers</a></li><li><a href="plugins.html">Plugins</a></li></ul>
+<h2>From a prompt</h2><ul><li><a href="cli.html">Terminal</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Primnox Code</div>
+<div class="head"><h1>Goals, schedules and races</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">Let Primnox work without you pressing Enter each time.</p>
+<h2 id="work-until-something-is-true"><a class="anchor" href="#work-until-something-is-true" aria-label="Link to this heading">#</a>Work until something is true</h2>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>/goal every test in tests/auth passes and the types are clean</code></pre></div>
+<p>After each reply, Primnox checks whether the goal is met. It looks at what the tools really returned: a claim that the tests pass, with no test run behind it, doesn&#39;t count. If something is missing, it goes on, and you see each round as an ordinary message.</p>
+<p><img src="assets/img/goal.png" alt="A Code session with a goal above the message box. It is checking whether the goal is met."></p>
+<p>The line above the box shows the goal, the round and what is still missing. It stops by itself when:</p>
+<ul>
+<li>the goal is met</li>
+<li>you stop a reply, or a reply fails. <strong>Go on</strong> picks it up again.</li>
+<li>it has been 20 rounds</li>
+<li>the model can&#39;t tell whether it is met</li>
+</ul>
+<p><code>/goal</code> alone says where it is, and <code>/goal clear</code> ends it.</p>
+<aside class="callout tip"><strong>Tip</strong><div><p>Write a goal something can prove: &quot;<code>npm test</code> passes&quot;, not &quot;the code is good&quot;. Say what must not happen as well: &quot;without deleting any tests&quot;.</p>
+</div></aside>
+
+
+<p>A goal gives no extra permission. A command that asks still asks, so for a long run choose <a href="code-permissions.html#auto"><strong>Auto</strong></a>, or allow your test command in <a href="code-permissions.html#rules-for-a-project">the project&#39;s rules</a>.</p>
+<h2 id="run-something-again-and-again"><a class="anchor" href="#run-something-again-and-again" aria-label="Link to this heading">#</a>Run something again and again</h2>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>/loop 15m run the tests and fix what fails
+/loop 1h check the open pull request until &quot;ALL GREEN&quot;</code></pre></div>
+<p>The second one stops when a reply contains those words. <code>/schedules</code> lists what is running and can also:</p>
+<ul>
+<li>start when files change (<code>src/**</code>), a few seconds after the last save</li>
+<li>stop after a number of runs</li>
+</ul>
+<p>The shortest interval is one minute and the longest a week. A run never starts while the session is busy. Schedules work only while Primnox is open; one that came due while it was closed runs once when you open it.</p>
+<h2 id="race-a-few-models"><a class="anchor" href="#race-a-few-models" aria-label="Link to this heading">#</a>Race a few models</h2>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>/race rewrite the importer to stream the file</code></pre></div>
+<p>Two to four of your models get the same request, each on a branch in a folder of its own. Compare what each changed, open any of them and go on with it, then keep one: it is merged, and the others are removed. The project has to be a git repository with at least one commit.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="code-permissions.html"><span>Previous</span>Modes and permissions</a><a class="next" href="code-rewind.html"><span>Next</span>Go back</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#work-until-something-is-true">Work until something is true</a></li><li class="d2"><a href="#run-something-again-and-again">Run something again and again</a></li><li class="d2"><a href="#race-a-few-models">Race a few models</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Goals, schedules and races\n\nLet Primnox work without you pressing Enter each time.\n\n## Work until something is true\n\n```text\n/goal every test in tests/auth passes and the types are clean\n```\n\nAfter each reply, Primnox checks whether the goal is met. It looks at what the tools really returned: a claim that the tests pass, with no test run behind it, doesn't count. If something is missing, it goes on, and you see each round as an ordinary message.\n\n![A Code session with a goal above the message box. It is checking whether the goal is met.](assets/img/goal.png)\n\nThe line above the box shows the goal, the round and what is still missing. It stops by itself when:\n\n- the goal is met\n- you stop a reply, or a reply fails. **Go on** picks it up again.\n- it has been 20 rounds\n- the model can't tell whether it is met\n\n`/goal` alone says where it is, and `/goal clear` ends it.\n\n:::tip\nWrite a goal something can prove: \"`npm test` passes\", not \"the code is good\". Say what must not happen as well: \"without deleting any tests\".\n:::\n\nA goal gives no extra permission. A command that asks still asks, so for a long run choose [**Auto**](code-permissions.html#auto), or allow your test command in [the project's rules](code-permissions.html#rules-for-a-project).\n\n## Run something again and again\n\n```text\n/loop 15m run the tests and fix what fails\n/loop 1h check the open pull request until \"ALL GREEN\"\n```\n\nThe second one stops when a reply contains those words. `/schedules` lists what is running and can also:\n\n- start when files change (`src/**`), a few seconds after the last save\n- stop after a number of runs\n\nThe shortest interval is one minute and the longest a week. A run never starts while the session is busy. Schedules work only while Primnox is open; one that came due while it was closed runs once when you open it.\n\n## Race a few models\n\n```text\n/race rewrite the importer to stream the file\n```\n\nTwo to four of your models get the same request, each on a branch in a folder of its own. Compare what each changed, open any of them and go on with it, then keep one: it is merged, and the others are removed. The project has to be a git repository with at least one commit."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

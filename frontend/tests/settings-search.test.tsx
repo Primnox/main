@@ -8,7 +8,7 @@ import { SETTINGS_TABS } from '../src/app/views/SettingsView';
 
 // Where each tab's words are written.
 const FILES: Record<string, string[]> = {
-  Account: ['settings/AccountTab.tsx'],
+  Account: ['settings/AccountTab.tsx', 'settings/RemoteControlSection.tsx', '../web/remote/YourPcsSection.tsx'],
   General: ['views/SettingsView.tsx', 'settings/WellbeingSection.tsx', 'settings/NotificationsSection.tsx', 'settings/PagesSection.tsx', 'settings/InstructionsSection.tsx', 'settings/CommandsSection.tsx'],
   Appearance: ['views/SettingsView.tsx'],
   Models: ['settings/SpendSection.tsx', 'settings/OmniRouteSection.tsx', 'settings/ProvidersSection.tsx', 'settings/CompareSection.tsx', 'settings/RoutingSection.tsx'],

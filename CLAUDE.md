@@ -82,6 +82,9 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   or is refused unless `PRIMNOX2_ALLOW_UNSANDBOXED=1`.
 - **Incognito** chats write nothing: no artifacts, uploads, memories or drafts.
 - **Backup** uploads only ciphertext, and only to a private repository.
+- **Remote control** (`backend/primnox2/remote/`, `web/server/src/relay.ts`): a browser reaches a PC only on
+  the same account and while the PC's switch is on; the relay carries only sealed frames; `remote/policy.py` keeps
+  the account, backup, vault, key export and the switch itself on the PC (`docs/remote-control.md`).
 
 ## graphify
 

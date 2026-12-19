@@ -27,6 +27,7 @@ import { GooSpinner, PnxChatMultiple, PnxGlobe, PnxLock } from '@primnox/ui';
 import { api, type Integration } from '../../lib/crs';
 import { StatusDot, useSettingsStyles } from './shared';
 import { isComposing } from '../../lib/keys';
+import { IS_REMOTE } from '../../lib/platform';
 
 const LOGOS: Record<string, string[]> = {
   github: ['/integrations/github.png'],
@@ -392,11 +393,14 @@ function ConnectDialog({
               <div ref={feedback} />
             </form>
           </DialogContent>
+          {IS_REMOTE && isGoogle && (
+            <Caption1>Signing in to Google opens a page on the PC, so connect it there.</Caption1>
+          )}
           <DialogActions>
             <Button appearance="secondary" onClick={onClose}>
               Cancel
             </Button>
-            <Button appearance="primary" disabled={missing || submitting} onClick={submit}>
+            <Button appearance="primary" disabled={missing || submitting || (IS_REMOTE && isGoogle)} onClick={submit}>
               {submitting && !authUrl ? 'Checking…' : isGoogle ? 'Sign in with Google' : isWeb ? 'Save' : 'Connect'}
             </Button>
           </DialogActions>

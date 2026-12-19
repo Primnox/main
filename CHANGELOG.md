@@ -2,6 +2,71 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Project P's guesses are checked on the server (2026-12-19)
+
+The page carried the answer as a fast hash, the whole scorer as WebAssembly, and a global function to call it: a
+brute force found the word in seconds, and the scorer answered the right word differently from all others. Now the
+Web server checks and scores each guess (`POST /p/guess`, thirty a minute from one address), and the page holds
+neither the word nor the rules (230 KB down to 97 KB). The word lives only in Render's settings, and the scorer is committed sealed (AES-256-GCM) with its key there too.
+
+### primnox.tech, polished (2026-12-19)
+
+The tab icon no longer vanishes on a light tab bar (its stem was near-white); there is now a `favicon.ico`, a
+home-screen icon, a web manifest, a sitemap, `robots.txt`, and structured data saying what Primnox is and that it is
+free in testing. On a phone, the head tile of each page is only as tall as its words, and the three "Ask for a file"
+cards sit side by side to swipe instead of filling three screens. Hover effects are for a mouse only, so a tap
+doesn't leave a card tilted. The first film's still is fetched first, and the other films' stills wait until their
+film is next: the front page's first load fell from 725 KB to 572 KB. An old link to /docs/ now says where the docs
+went. Checked: text contrast passes in light and dark, one h1 a page with no skipped levels, every image described,
+focus visible from the keyboard.
+
+### The docs are for admins and managers (2026-12-19)
+
+The docs left primnox.tech. The Web server serves them at `/docs/`, and only to someone whose role is admin or
+manager: **Admin › Docs** in Primnox Web asks the server for a ticket that works once within a minute, the new tab
+trades it for a cookie good for eight hours, and every page checks the role again (cached for a minute, so taking a
+role away shuts the docs within the minute). `node documentation/build.mjs` now also copies the built site into
+`web/server/docs-site/`, which goes out with the server. The public site lost its Docs links.
+
+### Primnox Web checked against ten common attacks on web apps (2026-12-19)
+
+Mass sign-ups, finding who has an account, reading the database or a storage bucket with the public key, making
+yourself admin, unlocking paid features from the browser, reusing a reset link, a 2 GB upload, published source
+maps, and old keys. Two were open, both fixed:
+
+- **Another person's backup could be written to.** A signed-in person could edit their own `github_connection` row
+  through Supabase's public API and point it at someone else's GitHub installation (the ids count up); the sync
+  job would then commit into that person's backup repository, over its key files. Owners now only read their rows
+  (migration `0011`); the server, which writes them, isn't held by these rules. `devices` and `beta_key_escrow`
+  stay writable: the desktop app writes them as the signed-in person.
+- **No rate limit.** `RATE_LIMIT_PER_MIN` was read by nothing. It now limits each signed-in account (600 a minute by
+  default), answering 429 with a sentence and `Retry-After` (`web/server/src/rate-limit.ts`).
+
+Sound already: sign-in says the same for a wrong email or password; beta credit and admin go only to emails on the
+server-side roles list, with a capped key and replacements disabling the old one; attachments are private per
+person and capped at 25 MB, the public bucket can't be written; no source maps are published; no real key is in
+the repository's history. Two depend on Supabase settings outside the repository: **Confirm email** must stay on
+(otherwise anyone can register an invited email, an admin's included, and take its role) and sign-up rate limits
+or a CAPTCHA keep mass sign-ups out.
+
+### Use your PC from Primnox Web (2026-12-19)
+
+Turn on **Settings › Account › Remote control** on a PC, and Primnox Web lists it under **Settings › Account › Your
+PCs** in any browser signed in to the same account. **Use this PC** turns the tab into that PC's own Primnox: its
+chats, Code sessions, terminal and models, everything running on the PC. A bar across the top says which PC it is,
+goes red while the PC is unreachable, and has the way back to Primnox Web. There is nothing to pair: the account says
+who, the PC's switch says whether.
+
+The PC keeps one connection to the Web server's new relay (`web/server/src/relay.ts`), which joins a browser to a PC
+only on the same account. Each link makes its own keys (P-256, then AES-256-GCM with counters), so the relay carries
+only sealed frames. Permissions still ask, in the browser. The account, its backup, encryption, exporting model keys
+and remote control's own switch stay on the PC (`remote/policy.py`, checked by the connector and again by the
+server). Design: `docs/remote-control.md`.
+
+From a browser using a PC, Settings leaves out what the PC would refuse (signing out, GitHub, backup, encryption, key
+export, installing or signing in to coding tools, connecting Google) and says to change it on the PC. A Code terminal
+whose connection drops, here or on the desktop after a backend restart, connects again by itself, without typing the
+terminal's own replies to old queries into the shell as its history comes back.
 ### Code's start screen: one question, and what the session needs under it (2026-12-19)
 
 "What's next, <name>?" over one box. Under it, left to right: the folder (search, recent folders, Start from

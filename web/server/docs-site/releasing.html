@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Releases and updates · Primnox docs</title>
+<meta name="description" content="How a new version reaches people, and why they can trust it.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="releasing">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html" aria-current="true">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Building Primnox">
+<div class="side-sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html" aria-current="true">Building Primnox</a></div>
+<h2>Inside</h2><ul><li><a href="architecture.html">How it works</a></li><li><a href="security.html">Security</a></li></ul>
+<h2>Working on it</h2><ul><li><a href="build-from-source.html">Build from source</a></li><li><a href="testing.html">Tests</a></li><li><a href="releasing.html" aria-current="page">Releases</a></li><li><a href="website.html">The website</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Working on it</div>
+<div class="head"><h1>Releases and updates</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">How a new version reaches people, and why they can trust it.</p>
+<p>Each installed copy reads one small file, <code>latest.json</code>, from <a href="https://github.com/Primnox/public/releases">the public releases</a>. If it names a newer version, the installer is downloaded, its signature is checked against the key built into the app, and <strong>Update ready</strong> appears. Without a matching signature it is thrown away.</p>
+<h2 id="make-one"><a class="anchor" href="#make-one" aria-label="Link to this heading">#</a>Make one</h2>
+<div class="steps"><ol>
+<li>Put the same version in three files: <code>frontend/src-tauri/tauri.conf.json</code>, <code>frontend/src-tauri/Cargo.toml</code> and <code>frontend/package.json</code>.</li>
+<li>Move the changelog&#39;s <strong>Unreleased</strong> part under the new version.</li>
+<li>Build the engine, start the packaged one with an empty data folder, and check that it answers.</li>
+<li>Build and sign the installer.</li>
+<li>Publish the installer and <code>latest.json</code> as a draft, and make it public only when both are up.</li>
+<li>Check that <code>latest.json</code> names the new version and that its address works.</li>
+</ol>
+</div>
+
+
+<p>The commands, and what goes wrong with each, are in <code>docs/releasing.md</code> in the source.</p>
+<aside class="callout warning"><strong>Careful</strong><div><p>Never mark a release as a pre-release. Installed copies would not see it.</p>
+</div></aside>
+
+
+<h2 id="the-signing-key"><a class="anchor" href="#the-signing-key" aria-label="Link to this heading">#</a>The signing key</h2>
+<p>Whoever holds it can put code on every installed copy. It is never in the repository. If it is lost, no installed copy can be updated again, so there has to be a backup only the owner can read.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="testing.html"><span>Previous</span>Tests</a><a class="next" href="website.html"><span>Next</span>The website</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#make-one">Make one</a></li><li class="d2"><a href="#the-signing-key">The signing key</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Releases and updates\n\nHow a new version reaches people, and why they can trust it.\n\nEach installed copy reads one small file, `latest.json`, from [the public releases](https://github.com/Primnox/public/releases). If it names a newer version, the installer is downloaded, its signature is checked against the key built into the app, and **Update ready** appears. Without a matching signature it is thrown away.\n\n## Make one\n\n:::steps\n1. Put the same version in three files: `frontend/src-tauri/tauri.conf.json`, `frontend/src-tauri/Cargo.toml` and `frontend/package.json`.\n2. Move the changelog's **Unreleased** part under the new version.\n3. Build the engine, start the packaged one with an empty data folder, and check that it answers.\n4. Build and sign the installer.\n5. Publish the installer and `latest.json` as a draft, and make it public only when both are up.\n6. Check that `latest.json` names the new version and that its address works.\n:::\n\nThe commands, and what goes wrong with each, are in `docs/releasing.md` in the source.\n\n:::warning\nNever mark a release as a pre-release. Installed copies would not see it.\n:::\n\n## The signing key\n\nWhoever holds it can put code on every installed copy. It is never in the repository. If it is lost, no installed copy can be updated again, so there has to be a backup only the owner can read."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

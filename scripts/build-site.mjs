@@ -1,6 +1,7 @@
 /* Puts the public site together in website-dist/, exactly as it is published:
- *   node documentation/build.mjs && node scripts/build-site.mjs
- * website/ with its shared top and foot filled in, and the documentation under /docs/.
+ *   node scripts/build-site.mjs
+ * website/ with its shared top and foot filled in. The docs are not part of it: they are
+ * for admins and managers, served by the Web server (web/server/src/docs.ts).
  * A link to a page or a file that isn't there stops the build. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,10 +14,9 @@ const part = (name) => fs.readFileSync(path.join(from, '_parts', `${name}.html`)
 fs.rmSync(out, { recursive: true, force: true });
 // The word list is the vault's, kept in website/ for the backend's build. It is not part of the site.
 fs.cpSync(from, out, { recursive: true, filter: (f) => !/[\\/](_parts|wordlist\.txt)$/.test(f) });
-fs.cpSync(path.join(root, 'documentation', 'site'), path.join(out, 'docs'), { recursive: true });
 
 const files = fs.readdirSync(out, { recursive: true }).map((f) => f.replaceAll('\\', '/'));
-const pages = files.filter((f) => f.endsWith('.html') && !f.startsWith('docs/'));
+const pages = files.filter((f) => f.endsWith('.html'));
 const broken = [];
 for (const page of pages) {
   const at = path.join(out, page);
@@ -30,4 +30,10 @@ for (const page of pages) {
   }
 }
 if (broken.length) { console.error(`Links that go nowhere:\n${broken.join('\n')}`); process.exit(1); }
-console.log(`${pages.length} pages and the docs -> website-dist`);
+
+// For search engines: every page but the 404, from the files themselves, so a new page is listed.
+const site = 'https://www.primnox.tech';
+const urls = pages.filter((p) => p !== '404.html').map((p) => `${site}/${p.replace(/index\.html$/, '')}`).sort();
+fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
+console.log(`${pages.length} pages -> website-dist`);

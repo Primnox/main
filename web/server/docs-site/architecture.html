@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a reply is made · Primnox docs</title>
+<meta name="description" content="The parts of Primnox, and what happens between Enter and the last word.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="architecture">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.1</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html" aria-current="true">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Building Primnox">
+<div class="side-sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html" aria-current="true">Building Primnox</a></div>
+<h2>Inside</h2><ul><li><a href="architecture.html" aria-current="page">How it works</a></li><li><a href="security.html">Security</a></li></ul>
+<h2>Working on it</h2><ul><li><a href="build-from-source.html">Build from source</a></li><li><a href="testing.html">Tests</a></li><li><a href="releasing.html">Releases</a></li><li><a href="website.html">The website</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Inside</div>
+<div class="head"><h1>How a reply is made</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">The parts of Primnox, and what happens between Enter and the last word.</p>
+<h2 id="the-parts"><a class="anchor" href="#the-parts" aria-label="Link to this heading">#</a>The parts</h2>
+<div class="table" tabindex="0"><table><thead><tr><th>Part</th><th>What it is</th><th>Where</th></tr></thead><tbody><tr><td>The window</td><td>Tauri, in Rust: windows, updates, the built-in browser</td><td><code>frontend/src-tauri</code></td></tr><tr><td>The interface</td><td>React and Fluent UI</td><td><code>frontend/src</code>, <code>packages/ui</code></td></tr><tr><td>The engine</td><td>Python and FastAPI on <code>127.0.0.1:4109</code></td><td><code>backend/primnox2</code></td></tr><tr><td>The data</td><td>One SQLite database</td><td><a href="files.html">the data folder</a></td></tr></tbody></table></div>
+<p>The window starts the engine and shows the interface. The interface asks the engine over HTTP and hears what happens over one socket.</p>
+<h2 id="from-enter-to-an-answer"><a class="anchor" href="#from-enter-to-an-answer" aria-label="Link to this heading">#</a>From Enter to an answer</h2>
+<div class="steps"><ol>
+<li><strong>Your message is written down.</strong> The answer to the request is a turn&#39;s id, before any model is asked. If the app closes now, the message isn&#39;t lost.</li>
+<li><strong>The context is gathered.</strong> Your message comes first, then as much of the rest as fits: the rules, the tools, the skills this needs, memory, what your documents say about it, and the conversation, newest first.</li>
+<li><strong>Personal details are swapped out,</strong> if the model isn&#39;t on this computer.</li>
+<li><strong>The model writes.</strong> Words are stored, then sent to the screen.</li>
+<li><strong>If it asks for a tool,</strong> the request is checked, you are asked if need be, the tool runs, and the result goes back to the model. This repeats until it has an answer.</li>
+<li><strong>The reply is checked.</strong> If it says something was saved and nothing was, the model is told to do it or to say that it didn&#39;t.</li>
+<li><strong>The turn ends</strong> as completed, failed or cancelled, and says why.</li>
+</ol>
+</div>
+
+
+<p>Afterwards, out of your way, the chat gets its name, long conversations are summarised and new facts are filed.</p>
+<h2 id="states"><a class="anchor" href="#states" aria-label="Link to this heading">#</a>States</h2>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>queued → building_context → thinking → streaming → completed
+                               ↕ tool_running, awaiting_input
+                                                  → failed, cancelled</code></pre></div>
+<p>Three replies can be written at once. One conversation writes one at a time.</p>
+<h2 id="events"><a class="anchor" href="#events" aria-label="Link to this heading">#</a>Events</h2>
+<p>Everything that happens is an event with a number, kept in the database and then sent. If the window loses the connection, it asks for everything after the last number it saw. That&#39;s why a reply goes on where it was after a reload, with nothing missing or doubled.</p>
+<h2 id="the-engines-folders"><a class="anchor" href="#the-engines-folders" aria-label="Link to this heading">#</a>The engine&#39;s folders</h2>
+<div class="table" tabindex="0"><table><thead><tr><th>Folder</th><th>What&#39;s in it</th></tr></thead><tbody><tr><td><code>kernel</code></td><td>Turns, workers, events, failures</td></tr><tr><td><code>context</code></td><td>What the model is sent, and summaries</td></tr><tr><td><code>models</code></td><td>Services, choosing between them, the Privacy Mirror&#39;s gate</td></tr><tr><td><code>tools</code></td><td>Every <a href="tools.html">tool</a>, and asking</td></tr><tr><td><code>coding</code></td><td>Code sessions, hooks, goals, schedules, rewind</td></tr><tr><td><code>mcp</code></td><td>MCP servers</td></tr><tr><td><code>memory</code>, <code>knowledge</code></td><td>Facts about you; the map of your documents</td></tr><tr><td><code>artifacts</code>, <code>workspaces</code>, <code>assets</code></td><td>What you and Primnox make and keep</td></tr><tr><td><code>sandbox</code></td><td>Running code shut in</td></tr><tr><td><code>computer</code></td><td>Reading and working windows</td></tr><tr><td><code>study</code></td><td>Lessons and the code that draws them</td></tr><tr><td><code>storage</code>, <code>account</code></td><td>The database, encryption, signing in, backup</td></tr></tbody></table></div>
+<p>The full rules a turn follows are in <code>docs/CONVERSATION_RUNTIME_SPEC.md</code> in the source.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="http-api.html"><span>Previous</span>HTTP API</a><a class="next" href="security.html"><span>Next</span>Security</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#the-parts">The parts</a></li><li class="d2"><a href="#from-enter-to-an-answer">From Enter to an answer</a></li><li class="d2"><a href="#states">States</a></li><li class="d2"><a href="#events">Events</a></li><li class="d2"><a href="#the-engines-folders">The engine&#39;s folders</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# How a reply is made\n\nThe parts of Primnox, and what happens between Enter and the last word.\n\n## The parts\n\n| Part | What it is | Where |\n|---|---|---|\n| The window | Tauri, in Rust: windows, updates, the built-in browser | `frontend/src-tauri` |\n| The interface | React and Fluent UI | `frontend/src`, `packages/ui` |\n| The engine | Python and FastAPI on `127.0.0.1:4109` | `backend/primnox2` |\n| The data | One SQLite database | [the data folder](files.html) |\n\nThe window starts the engine and shows the interface. The interface asks the engine over HTTP and hears what happens over one socket.\n\n## From Enter to an answer\n\n:::steps\n1. **Your message is written down.** The answer to the request is a turn's id, before any model is asked. If the app closes now, the message isn't lost.\n2. **The context is gathered.** Your message comes first, then as much of the rest as fits: the rules, the tools, the skills this needs, memory, what your documents say about it, and the conversation, newest first.\n3. **Personal details are swapped out,** if the model isn't on this computer.\n4. **The model writes.** Words are stored, then sent to the screen.\n5. **If it asks for a tool,** the request is checked, you are asked if need be, the tool runs, and the result goes back to the model. This repeats until it has an answer.\n6. **The reply is checked.** If it says something was saved and nothing was, the model is told to do it or to say that it didn't.\n7. **The turn ends** as completed, failed or cancelled, and says why.\n:::\n\nAfterwards, out of your way, the chat gets its name, long conversations are summarised and new facts are filed.\n\n## States\n\n```text\nqueued → building_context → thinking → streaming → completed\n                               ↕ tool_running, awaiting_input\n                                                  → failed, cancelled\n```\n\nThree replies can be written at once. One conversation writes one at a time.\n\n## Events\n\nEverything that happens is an event with a number, kept in the database and then sent. If the window loses the connection, it asks for everything after the last number it saw. That's why a reply goes on where it was after a reload, with nothing missing or doubled.\n\n## The engine's folders\n\n| Folder | What's in it |\n|---|---|\n| `kernel` | Turns, workers, events, failures |\n| `context` | What the model is sent, and summaries |\n| `models` | Services, choosing between them, the Privacy Mirror's gate |\n| `tools` | Every [tool](tools.html), and asking |\n| `coding` | Code sessions, hooks, goals, schedules, rewind |\n| `mcp` | MCP servers |\n| `memory`, `knowledge` | Facts about you; the map of your documents |\n| `artifacts`, `workspaces`, `assets` | What you and Primnox make and keep |\n| `sandbox` | Running code shut in |\n| `computer` | Reading and working windows |\n| `study` | Lessons and the code that draws them |\n| `storage`, `account` | The database, encryption, signing in, backup |\n\nThe full rules a turn follows are in `docs/CONVERSATION_RUNTIME_SPEC.md` in the source."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

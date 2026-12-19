@@ -402,6 +402,7 @@ export class WebBackend {
         );
       }
     });
+    this.on('POST', '/web/admin/docs', async () => ({ url: await admin((a) => a.docsLink()) }));
     this.on('GET', '/web/admin/log', async ({ query }) => ({ log: await admin((a) => a.log(Number(query.get('before') ?? 0) || undefined)) }));
     this.on('GET', '/web/admin/people/{email}/chats', async (_r, p) => ({
       chats: await admin(async (a) => openChats(await a.chats(person(p)))),
@@ -1676,7 +1677,13 @@ function friendlyModelError(code: string, raw: string, started = false): string 
 
 /** Answer the interface's requests to WEB_API from `backend`, in this page. */
 /** What install() routes to: the full backend, or sign-in only before the vault opens. */
-export type Handles = Pick<WebBackend, 'handle' | 'bus'>;
+export type Handles = Pick<WebBackend, 'handle' | 'bus'> & {
+  /* Remote control (web/remote/backend.ts) takes a request whole, body and
+     all, to send on to the PC; null leaves it to handle(). */
+  passThrough?: (url: URL, method: string, init: RequestInit | undefined, input: RequestInfo | URL) => Promise<Response> | null;
+  /** A socket of its own for this address, or null for the page's event bus. */
+  socket?: (url: string) => WebSocket | null;
+};
 
 export function install(backend: Handles): void {
   const realFetch = window.fetch.bind(window);
@@ -1685,6 +1692,8 @@ export function install(backend: Handles): void {
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, window.location.href);
     if (url.origin !== WEB_API) return realFetch(input as RequestInfo, init);
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
+    const through = backend.passThrough?.(url, method, init, input);
+    if (through) return through;
     let body: unknown = undefined;
     const raw = init?.body;
     if (typeof raw === 'string' && raw) {
@@ -1705,7 +1714,7 @@ export function install(backend: Handles): void {
   const RealWS = window.WebSocket;
   const wsOrigin = WEB_API.replace(/^http/, 'ws');
   const Patched = function (this: unknown, url: string | URL, protocols?: string | string[]) {
-    if (String(url).startsWith(wsOrigin)) return new FakeSocket(backend.bus);
+    if (String(url).startsWith(wsOrigin)) return backend.socket?.(String(url)) ?? new FakeSocket(backend.bus);
     return new RealWS(url, protocols);
   } as unknown as typeof WebSocket;
   Object.assign(Patched, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 });
