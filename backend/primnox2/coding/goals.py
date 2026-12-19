@@ -115,11 +115,13 @@ def _evidence(turn_id: str) -> str:
     return "\n".join(out)[-8000:]
 
 
-def judge(condition: str, reply: str, evidence: str, *, call: Callable | None = None) -> dict | None:
+def judge(condition: str, reply: str, evidence: str, *, call: Callable | None = None,
+          conversation_id: str | None = None) -> dict | None:
     """{"met", "missing"}, or None when the model couldn't say."""
     if call is None:
+        # The session's own model reads its reply and evidence, not the active one.
         from ..models import oneshot
-        call = oneshot.complete_json_any
+        call = oneshot.for_conversation(conversation_id)
     result = call([
         {"role": "system", "content":
          "You check whether a goal has been met. Judge by what the tools returned; a claim in the reply with "
@@ -150,7 +152,7 @@ def after_reply(conversation_id: str, turn_id: str, reply: str, *, call: Callabl
     goal = get(conversation_id)
     if not goal or goal["state"] != "working":
         return goal
-    verdict = judge(goal["condition"], reply, _evidence(turn_id), call=call)
+    verdict = judge(goal["condition"], reply, _evidence(turn_id), call=call, conversation_id=conversation_id)
     if verdict is None:
         return _update(conversation_id, goal["set_at"], state="paused",
                        missing="The model couldn't tell whether the goal is met. Look at the last reply.")

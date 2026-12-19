@@ -209,8 +209,10 @@ def _http(hook: dict, payload: dict) -> tuple[int | None, str, str]:
 # ── A question to the model ──────────────────────────────────────────────────
 def _prompt(hook: dict, event: str, payload: dict, call=None) -> tuple[int | None, str, str]:
     if call is None:
+        # The session's own model (`session_id` is its conversation): a prompt
+        # hook's input is that session's tool calls and files.
         from ..models import oneshot
-        call = oneshot.complete_json_any
+        call = oneshot.for_conversation(payload.get("session_id"))
     seen = json.dumps(payload, ensure_ascii=False, default=str)[:MAX_INPUT]
     asked = hook["prompt"]
     asked = asked.replace("$ARGUMENTS", seen) if "$ARGUMENTS" in asked else f"{asked}\n\nThe event:\n{seen}"

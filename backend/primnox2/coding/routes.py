@@ -672,7 +672,8 @@ async def session_draft_message(conversation_id: str, request: Request) -> dict:
     body = await _body(request)
     paths = body.get("paths")
     paths = [str(p) for p in paths] if isinstance(paths, list) and paths else None
-    return await run_in_threadpool(_git_call, commit_message.draft, folder, paths)
+    return await run_in_threadpool(_git_call, commit_message.draft, folder, paths,
+                                   conversation_id=conversation_id)
 
 
 @router.post("/code/sessions/{conversation_id}/git/draft-pr")
@@ -681,7 +682,7 @@ async def session_draft_pr(conversation_id: str) -> dict:
     (coding/pr_message.py). A suggestion only: nothing is opened."""
     from . import pr_message
     folder = _session_folder(conversation_id)
-    return await run_in_threadpool(_git_call, pr_message.draft, folder)
+    return await run_in_threadpool(_git_call, pr_message.draft, folder, conversation_id=conversation_id)
 
 
 @router.post("/code/sessions/{conversation_id}/git/push")

@@ -91,7 +91,7 @@ def _branch_story(folder: Path) -> tuple[str, str, list[str], str]:
     return branch, base, commits, stat + "\n" + diff
 
 
-def draft(folder: Path, *, call: Callable | None = None) -> dict:
+def draft(folder: Path, *, call: Callable | None = None, conversation_id: str | None = None) -> dict:
     """{"title", "body", "base"} or {"title": "", "body": "", "base", "reason"}.
     Raises GitError only when there is nothing to describe."""
     branch, base, commits, diff = _branch_story(folder)
@@ -102,8 +102,9 @@ def draft(folder: Path, *, call: Callable | None = None) -> dict:
     )
     try:
         if call is None:
+            # The session's own model, as for commit messages.
             from ..models import oneshot
-            call = oneshot.complete_json_any
+            call = oneshot.for_conversation(conversation_id)
         result = call([{"role": "system", "content": SYSTEM}, {"role": "user", "content": asked}],
                       SCHEMA, max_tokens=700, timeout_s=60.0)
         data = getattr(result, "data", None)

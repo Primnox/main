@@ -158,6 +158,15 @@ def complete_json_for(profile: str | None, messages: list[dict], schema: dict, *
     return _complete_json_cloud(messages, schema, time.monotonic(), profile=profile, model=head.model)
 
 
+def for_conversation(conversation_id: str | None) -> Callable[..., JsonResult]:
+    """complete_json_for, bound to the model this conversation's replies use:
+    for anything a chat or a Code session asks a model on its own behalf."""
+    from functools import partial
+
+    from ..chat import turns
+    return partial(complete_json_for, turns.model_profile_of(conversation_id))
+
+
 def complete_json(messages: list[dict], schema: dict, *, model: str | None = None,
                   base_url: str | None = None, max_tokens: int = 1024,
                   timeout_s: float = 180.0,

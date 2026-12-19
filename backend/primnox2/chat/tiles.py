@@ -201,8 +201,9 @@ def design(conversation_id: str, *, call: Callable | None = None) -> dict | None
         from .titles import QUESTION_EXCERPT, REPLY_EXCERPT
         question, reply = opening
         if call is None:
+            # The chat's own model, as for its title (titles.py).
             from ..models import oneshot
-            call = oneshot.complete_json_any
+            call = oneshot.for_conversation(conversation_id)
         asked = f"User: {question[:QUESTION_EXCERPT]}\n\nAssistant: {reply[:REPLY_EXCERPT]}"
         result = call([{"role": "system", "content": SYSTEM}, {"role": "user", "content": asked}],
                       {"type": "object", "properties": {"tile": SCHEMA}, "required": ["tile"]},

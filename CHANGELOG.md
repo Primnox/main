@@ -4,6 +4,11 @@
 
 ### A chat's summary is written by that chat's own model (2026-12-19)
 
+The same holds now for everything else asked on a chat's behalf: its title and tile, a Code session's goal check,
+prompt hooks, and commit and pull-request messages (which carry the diff). Each went to the active model; a chat kept
+on a local model had them sent to the cloud. And a compacted tool history keeps its links to the full results: they
+were the first thing cut when the summary ran long.
+
 When a long chat nears its context limit, its older turns are summarised. The active model wrote every summary,
 whatever the chat ran on: a chat on a local model had its older turns sent to the cloud when a cloud model was active,
 breaking "local never falls back to cloud", and a chat on a large window could overflow a small active model and get

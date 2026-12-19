@@ -173,10 +173,15 @@ def summarize_region(messages: list[dict], *, budget_tokens: int = DEFAULT_SUMMA
     lines += block("Asked:", asks, 3)
     lines += block("Did:", did, 8)
     lines += block("Errors:", errors, 4)
-    if refs:
-        lines.append(f"Full results: {', '.join(refs[:10])}")
+    # The handles to the full results are kept whole and the rest is trimmed
+    # around them. Appended last, they were the first thing the cut below took
+    # whenever the summary ran long: the evidence was not referenced, it was
+    # lost (test_v2_scenarios' test_27, which passed only when an earlier test
+    # had switched to a cheaper token estimator).
+    tail = f"\nFull results: {', '.join(refs[:10])}" if refs else ""
 
     text = "\n".join(lines)
+    budget_tokens = max(1, budget_tokens - estimate_tokens(tail)) if tail else budget_tokens
     if estimate_tokens(text) > budget_tokens:
         # Trim until it actually fits, measured with the estimator in use,
         # rather than cutting at a fixed 4-chars-per-token guess and trusting
@@ -194,7 +199,7 @@ def summarize_region(messages: list[dict], *, budget_tokens: int = DEFAULT_SUMMA
             keep -= max(1, keep // 10)
         else:
             text = suffix.strip()
-    return text, refs
+    return text + tail, refs
 
 
 def compact(

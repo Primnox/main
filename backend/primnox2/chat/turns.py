@@ -278,6 +278,30 @@ def search_conversations(q: str, limit: int = 20) -> list[dict]:
              "folder_id": r["folder_id"],
              "snippet": snippet(r["hit"], q) if r["hit"] else ""} for r in rows]
 
+def model_profile_of(conversation_id: str | None) -> str | None:
+    """The model profile the conversation's latest reply was asked of, or None
+    for the active model.
+
+    A per-turn choice travels in the job's payload, not on the conversation
+    (app.py's send_message), so work done on a chat's behalf later (its title,
+    its tile, a commit message from its session) had no way to know it and
+    went to the active model: a chat kept on a local model had its words sent
+    to whatever cloud model was active."""
+    if not conversation_id:
+        return None
+    import json
+    try:
+        row = db.connect().execute(
+            "SELECT j.payload FROM jobs j JOIN turns t ON t.id = j.turn_id"
+            " WHERE t.conversation_id = ? AND j.kind = 'chat.reply'"
+            " ORDER BY t.seq_in_conversation DESC, j.created_at DESC LIMIT 1",
+            (conversation_id,)).fetchone()
+        profile = json.loads(row["payload"] or "{}").get("model_profile") if row else None
+    except Exception:
+        return None
+    return profile.strip() or None if isinstance(profile, str) else None
+
+
 def folder_of(conversation_id: str | None) -> str | None:
     """The project (folder) a chat is filed in, or None for a plain chat."""
     if not conversation_id:

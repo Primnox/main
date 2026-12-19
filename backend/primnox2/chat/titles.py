@@ -121,8 +121,10 @@ def name_conversation(conversation_id: str, question: str, reply: str, *,
         if expected is None and not want_tile:
             return None
         if call is None:
+            # The chat's own model: the active one, when it was elsewhere,
+            # was sent the first question and reply of a local chat.
             from ..models import oneshot
-            call = oneshot.complete_json_any
+            call = oneshot.for_conversation(conversation_id)
         system, schema = _asks(expected is not None, want_tile)
         asked = f"User: {question[:QUESTION_EXCERPT]}\n\nAssistant: {reply[:REPLY_EXCERPT]}"
         result = call([{"role": "system", "content": system}, {"role": "user", "content": asked}],

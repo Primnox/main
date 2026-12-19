@@ -99,7 +99,8 @@ def _recent_subjects(folder: Path) -> list[str]:
     return [l for l in out.splitlines() if l.strip()]
 
 
-def draft(folder: Path, paths: list[str] | None, *, call: Callable | None = None) -> dict:
+def draft(folder: Path, paths: list[str] | None, *, call: Callable | None = None,
+          conversation_id: str | None = None) -> dict:
     """{"message": draft} or {"message": "", "reason": why}. Raises GitError
     only when there is nothing to draft for (no repo, nothing changed)."""
     diff = _diff(folder, paths)
@@ -108,8 +109,10 @@ def draft(folder: Path, paths: list[str] | None, *, call: Callable | None = None
              if recent else "") + "The change:\n" + diff
     try:
         if call is None:
+            # The session's own model: the diff went to the active one, so a
+            # session kept on a local model sent its code to the cloud.
             from ..models import oneshot
-            call = oneshot.complete_json_any
+            call = oneshot.for_conversation(conversation_id)
         result = call([{"role": "system", "content": SYSTEM}, {"role": "user", "content": asked}],
                       SCHEMA, max_tokens=300, timeout_s=60.0)
         data = getattr(result, "data", None)
