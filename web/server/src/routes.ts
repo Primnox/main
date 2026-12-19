@@ -8,6 +8,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { requireAuth } from './auth.js';
+import { RateLimiter, rateLimitHook } from './rate-limit.js';
 import { appendEvent, replayAfter, type EventPayload } from './events.js';
 import { pool, tx } from './db.js';
 import { BadBatch, putRecords, syncAfter, validateBatch } from './records.js';
@@ -132,8 +133,10 @@ function testerKeyDeps(): TesterKeyDeps {
 export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.get('/health', async () => ({ ok: true, ts: Date.now() }));
 
+  const limiter = new RateLimiter(config.rateLimitPerMin);
   app.register(async (r) => {
     r.addHook('preHandler', requireAuth);
+    r.addHook('preHandler', rateLimitHook(limiter));
     registerAdmin(r);
 
     // CRS/1.0-W §4.3 — open a new turn; return before any model work.

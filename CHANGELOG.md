@@ -2,6 +2,46 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Primnox Web checked against ten common attacks on web apps (2026-12-19)
+
+Mass sign-ups, finding who has an account, reading the database or a storage bucket with the public key, making
+yourself admin, unlocking paid features from the browser, reusing a reset link, a 2 GB upload, published source
+maps, and old keys. Two were open, both fixed:
+
+- **Another person's backup could be written to.** A signed-in person could edit their own `github_connection` row
+  through Supabase's public API and point it at someone else's GitHub installation (the ids count up); the sync
+  job would then commit into that person's backup repository, over its key files. Owners now only read their rows
+  (migration `0011`); the server, which writes them, isn't held by these rules. `devices` and `beta_key_escrow`
+  stay writable: the desktop app writes them as the signed-in person.
+- **No rate limit.** `RATE_LIMIT_PER_MIN` was read by nothing. It now limits each signed-in account (600 a minute by
+  default), answering 429 with a sentence and `Retry-After` (`web/server/src/rate-limit.ts`).
+
+Sound already: sign-in says the same for a wrong email or password; beta credit and admin go only to emails on the
+server-side roles list, with a capped key and replacements disabling the old one; attachments are private per
+person and capped at 25 MB, the public bucket can't be written; no source maps are published; no real key is in
+the repository's history. Two depend on Supabase settings outside the repository: **Confirm email** must stay on
+(otherwise anyone can register an invited email, an admin's included, and take its role) and sign-up rate limits
+or a CAPTCHA keep mass sign-ups out.
+
+### Use your PC from Primnox Web (2026-12-19)
+
+Turn on **Settings › Account › Remote control** on a PC, and Primnox Web lists it under **Settings › Account › Your
+PCs** in any browser signed in to the same account. **Use this PC** turns the tab into that PC's own Primnox: its
+chats, Code sessions, terminal and models, everything running on the PC. A bar across the top says which PC it is,
+goes red while the PC is unreachable, and has the way back to Primnox Web. There is nothing to pair: the account says
+who, the PC's switch says whether.
+
+The PC keeps one connection to the Web server's new relay (`web/server/src/relay.ts`), which joins a browser to a PC
+only on the same account. Each link makes its own keys (P-256, then AES-256-GCM with counters), so the relay carries
+only sealed frames. Permissions still ask, in the browser. The account, its backup, encryption, exporting model keys
+and remote control's own switch stay on the PC (`remote/policy.py`, checked by the connector and again by the
+server). Design: `docs/remote-control.md`.
+
+From a browser using a PC, Settings leaves out what the PC would refuse (signing out, GitHub, backup, encryption, key
+export, installing or signing in to coding tools, connecting Google) and says to change it on the PC. A Code terminal
+whose connection drops, here or on the desktop after a backend restart, connects again by itself, without typing the
+terminal's own replies to old queries into the shell as its history comes back.
+
 ### A chat's summary is written by that chat's own model (2026-12-19)
 
 The same holds now for everything else asked on a chat's behalf: its title and tile, a Code session's goal check,
