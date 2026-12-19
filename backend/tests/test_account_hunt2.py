@@ -309,9 +309,13 @@ def test_h11_escrow_blames_the_ended_session_not_the_network(home, monkeypatch):
     sb = FakeGitHub().install(monkeypatch, module=supabase)
     sb.on("POST", f"{TOKEN}?grant_type=refresh_token", (400, {"error_code": "refresh_token_not_found"}))
     escrow.set_enabled(True, home)
-    err = _beta(home)["escrow_error"]
+    # An ended session now signs this PC out (identity.access_token, 2026-12-19: Settings › Account ›
+    # Signed-in devices can end it from elsewhere), so the screen says "signed out" rather than an
+    # escrow error. Whatever is left must never blame the network.
+    from primnox2.account import state
+    assert state.load(home).get("account") is None
+    err = _beta(home).get("escrow_error") or ""
     assert "internet" not in err.lower()
-    assert "sign in" in err.lower()
 
 
 def test_h33_escrow_does_not_say_encryption_is_off_when_it_is_on(home, monkeypatch):

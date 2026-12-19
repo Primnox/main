@@ -1,4 +1,4 @@
-"""/web/admin/*: Primnox Web's admin dashboard, in the desktop app too.
+"""/web/admin/* and /web/devices: Primnox Web's admin dashboard and signed-in devices, in the desktop app too.
 
 The dashboard (frontend/src/web/AdminView.tsx) asks for /web/admin/... In Primnox Web its engine in the
 page answers, from Primnox's server. Since the desktop signs in to the same account base (supabase.py,
@@ -41,7 +41,7 @@ def _my_email() -> str | None:
 def _call(method: str, path: str, body: dict | None = None) -> dict:
     token = identity.access_token()
     if not token:
-        raise HTTPException(401, "Sign in to your Primnox account on this PC to see the admin dashboard.")
+        raise HTTPException(401, "Sign in to your Primnox account on this PC first.")
     try:
         with httpx.Client(timeout=_TIMEOUT) as c:
             r = c.request(method, f"{_server()}{path}", json=body,
@@ -159,3 +159,28 @@ def send_sign_in_link(email: str) -> None:
     """Supabase's one-time sign-in link, as Primnox Web's invite sends it (signInWithOtp)."""
     supabase._post(f"/auth/v1/otp?redirect_to={quote(INVITE_RETURN, safe='')}",
                    {"email": email, "create_user": True, "data": {}})
+
+
+# ── Settings › Account › Signed-in devices (web/server/src/devices.ts) ──────────────────────────────
+# Every device signed in to this account, and signing one out. From a browser using this PC, "this
+# device" is the PC: its own sign-in is the one these calls carry.
+_SESSION = re.compile(r"^[0-9a-fA-F-]{36}$")
+
+
+@router.get("/web/devices")
+def devices() -> dict:
+    return {"devices": _call("GET", "/account/devices").get("devices", [])}
+
+
+@router.delete("/web/devices/{session_id}")
+def device_sign_out(session_id: str) -> dict:
+    if not _SESSION.match(session_id):
+        raise HTTPException(400, "That isn’t a device of this account.")
+    _call("DELETE", f"/account/devices/{session_id}")
+    return {"ok": True}
+
+
+@router.post("/web/devices/sign-out-others")
+def devices_sign_out_others() -> dict:
+    return {"signed_out": _call("POST", "/account/devices/sign-out-others", {}).get("signed_out", 0)}
+

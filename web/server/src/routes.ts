@@ -19,6 +19,7 @@ import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps } f
 import { isPaused, nudge, usageFor } from './tester-limits-db.js';
 import { registerAdmin, roleOf } from './admin.js';
 import { DocsGate, registerDocsSite, registerDocsTicket } from './docs.js';
+import { pgDevicesDb, registerDevices, watchSessions } from './devices.js';
 
 export interface RouteDeps {
   sync: SyncQueue;
@@ -138,10 +139,13 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
   // The docs: pages checked by cookie, out here; the ticket that sets it, inside (docs.ts).
   const docs = new DocsGate({ secret: config.docsSecret || undefined, roleOf, webUrl: config.webUrl });
   registerDocsSite(app, docs, { webUrl: config.webUrl });
+  const devices = pgDevicesDb(pool);
+  watchSessions((id) => devices.exists(id));
   app.register(async (r) => {
     r.addHook('preHandler', requireAuth);
     r.addHook('preHandler', rateLimitHook(limiter));
     registerAdmin(r);
+    registerDevices(r, devices);
     registerDocsTicket(r, docs);
 
     // CRS/1.0-W §4.3 — open a new turn; return before any model work.

@@ -35,6 +35,7 @@ import { IS_REMOTE, IS_WEB } from '../../lib/platform';
 import { BetaCreditSection } from '../../web/BetaCreditSection';
 import { YourPcsSection } from '../../web/remote/YourPcsSection';
 import { RemoteControlSection } from './RemoteControlSection';
+import { DevicesSection } from './DevicesSection';
 
 const useStyles = makeStyles({
   who: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM },
@@ -205,6 +206,8 @@ export function AccountTab() {
           )}
         </div>
       </Section>
+
+      <DevicesSection />
 
       {IS_WEB && <BetaCreditSection />}
 

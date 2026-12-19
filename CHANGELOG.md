@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Signed-in devices (2026-12-20)
+
+**Settings › Account › Signed-in devices**, for everyone, on the desktop and on the web: every phone, browser and
+computer signed in to the account, when each was last used, **Sign out** for any of them, and **Sign out everywhere
+else**. A device signed out there is refused by Primnox's server and the relay within a minute (the server now asks
+whether a token's session still exists, cached for a minute), and a desktop whose session was ended elsewhere shows
+itself as signed out instead of staying "signed in" with a dead session. The desktop names itself to the account
+("Primnox on Cyanexani").
+
 ## 2.0.0-alpha.2 — 2026-12-19
 
 Signed with a new updater key (the old one was lost), so a copy of 2.0.0-alpha.1 can't update itself to this one:

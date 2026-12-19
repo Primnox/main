@@ -118,3 +118,56 @@ def test_the_sign_in_link_is_supabases_one_time_link(monkeypatch):
     path, body = calls[0]
     assert path.startswith("/auth/v1/otp?redirect_to=https%3A%2F%2Ftester.primnox.tech")
     assert body == {"email": "n@example.com", "create_user": True, "data": {}}
+
+
+# ── Signed-in devices ────────────────────────────────────────────────────────
+
+def test_lists_devices_and_signs_one_out(server):
+    seen, answers = server
+    answers[("GET", "/account/devices")] = (200, {"devices": [{"id": "x", "name": "Chrome on Android"}]})
+    c = TestClient(app)
+    assert c.get("/web/devices").json() == {"devices": [{"id": "x", "name": "Chrome on Android"}]}
+    sid = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+    assert c.delete(f"/web/devices/{sid}", headers=ORIGIN).json() == {"ok": True}
+    assert seen[-1][:2] == ("DELETE", f"/account/devices/{sid}")
+    assert c.delete("/web/devices/..%2Fadmin", headers=ORIGIN).status_code in (400, 404)
+    answers[("POST", "/account/devices/sign-out-others")] = (200, {"signed_out": 2})
+    assert c.post("/web/devices/sign-out-others", headers=ORIGIN).json() == {"signed_out": 2}
+
+
+def test_the_servers_refusal_to_sign_out_this_device_comes_through_in_words(server):
+    _, answers = server
+    sid = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+    answers[("DELETE", f"/account/devices/{sid}")] = (409, {"error": "That’s the device you’re using. Use Sign out to sign it out."})
+    r = TestClient(app).delete(f"/web/devices/{sid}", headers=ORIGIN)
+    assert r.status_code == 409 and "Use Sign out" in r.json()["detail"]
+
+
+def test_the_desktop_names_itself_to_supabase(monkeypatch):
+    import platform
+    monkeypatch.setattr(platform, "node", lambda: "Cyan(exani);")
+    monkeypatch.setattr(platform, "system", lambda: "Windows")
+    assert supabase._agent() == "Primnox desktop (Windows; Cyanexani)"
+
+
+def test_a_session_ended_elsewhere_signs_this_pc_out(monkeypatch):
+    from primnox2.account import identity, state, tokens
+    signed_out = []
+    monkeypatch.setattr(identity, "sign_out", lambda home=None: signed_out.append(True))
+    monkeypatch.setattr(identity.state, "load", lambda home=None: {"account": {"user_id": "u1"}})
+    monkeypatch.setattr(identity.tokens, "load", lambda which: tokens.Tokens(access_token="", refresh_token="r"))
+    identity._access_tokens.pop("u1", None)
+
+    def ended(_r):
+        raise supabase.AuthError("session_ended", "Your Primnox session has ended. Sign in again.", 401)
+    monkeypatch.setattr(identity.supabase, "refresh", ended)
+    assert identity.access_token() == ""
+    assert signed_out == [True]
+
+    # No internet is not a sign-out.
+    signed_out.clear()
+    def offline(_r):
+        raise supabase.AuthError("auth_unreachable", "Can't reach Primnox's sign-in service.", 502)
+    monkeypatch.setattr(identity.supabase, "refresh", offline)
+    assert identity.access_token() == ""
+    assert signed_out == []

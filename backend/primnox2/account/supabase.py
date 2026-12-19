@@ -65,9 +65,17 @@ _KNOWN: dict[str, tuple[str, str, int]] = {
 }
 
 
+def _agent() -> str:
+    # Settings › Account › Signed-in devices shows each sign-in by where it came from
+    # (web/server/src/devices.ts reads this back): "Primnox desktop (Windows; Cyanexani)".
+    import platform
+    name = "".join(ch for ch in platform.node() if ch.isprintable() and ch not in "();")[:60]
+    return f"Primnox desktop ({platform.system() or 'unknown'}; {name or 'this PC'})"
+
+
 def _client() -> httpx.Client:
     return httpx.Client(transport=_transport, timeout=_TIMEOUT,
-                        headers={"apikey": ANON_KEY, "Content-Type": "application/json"})
+                        headers={"apikey": ANON_KEY, "Content-Type": "application/json", "User-Agent": _agent()})
 
 
 def _post(path: str, body: dict, *, bearer: str | None = None) -> dict:

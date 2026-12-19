@@ -22,6 +22,7 @@ import { WebGate, readRecovery } from './Gate';
 import { indexedDbKV, memoryKV, type KV } from './store';
 import { Files, memoryBlobs, supabaseBlobs } from './files';
 import { httpAdminApi, memoryAdminApi } from './admin';
+import { httpDevicesApi, memoryDevicesApi } from './devices';
 import { httpNotice, memoryNotice, sendTurnStat } from './beta';
 import { IS_REMOTE } from '../lib/platform';
 import { configureRemote, relay, setUsing } from './remote/hub';
@@ -143,6 +144,7 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       admin: mock
         ? memoryAdminApi(() => auth.getSnapshot().session?.email ?? null)
         : httpAdminApi(config.renderApiBase, auth.accessToken),
+      devices: mock ? memoryDevicesApi() : httpDevicesApi(config.renderApiBase, auth.accessToken),
       sendSignInLink: (email) => auth.sendSignInLink(email, `${window.location.origin}/?invite=1`),
       betaNotice: mock ? memoryNotice() : httpNotice(config.renderApiBase, auth.accessToken),
       reportTurn: mock ? undefined : (stat) => void sendTurnStat(config.renderApiBase, auth.accessToken, stat),

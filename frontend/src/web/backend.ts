@@ -15,6 +15,7 @@ import { ModelRouter, type ChatMessage } from '../../../web/client/src/model';
 import type { Attachment } from '../../../web/client/src/model/types';
 import { AdminError, type AdminApi, type Limits, type Role } from './admin';
 import { openChats } from './adminChats';
+import { DevicesError, type DevicesApi } from './devices';
 import { applyEdits, editsIn } from '../lib/patchText';
 import { FileMissing, Files, KEEP_VERSIONS, MAX_FILE_BYTES, isOffice, kindOf, readBytes, toBase64, type FileMeta } from './files';
 import { EventBus, FakeSocket } from './bus';
@@ -133,6 +134,8 @@ export type BackendOptions = {
   files?: Files;
   /** Roles and the admin dashboard (admin.ts). */
   admin?: AdminApi;
+  /** Settings › Account › Signed-in devices (devices.ts). */
+  devices?: DevicesApi;
   /** Email someone a link that signs them in (an invitation). */
   sendSignInLink?: (email: string) => Promise<void>;
   /** The beta condition (BetaNotice.tsx): whether to show it, and that it was. */
@@ -168,6 +171,7 @@ export class WebBackend {
   private testerUsage: BackendOptions['testerUsage'];
   private files: Files | undefined;
   private admin: AdminApi | undefined;
+  private devices: DevicesApi | undefined;
   private sendSignInLink: BackendOptions['sendSignInLink'];
   private betaNotice: BackendOptions['betaNotice'];
   private reportTurn: BackendOptions['reportTurn'];
@@ -175,6 +179,7 @@ export class WebBackend {
 
   constructor(opts: BackendOptions) {
     this.admin = opts.admin;
+    this.devices = opts.devices;
     this.sendSignInLink = opts.sendSignInLink;
     this.betaNotice = opts.betaNotice;
     this.reportTurn = opts.reportTurn;
@@ -407,6 +412,23 @@ export class WebBackend {
     this.on('GET', '/web/admin/people/{email}/chats', async (_r, p) => ({
       chats: await admin(async (a) => openChats(await a.chats(person(p)))),
     }));
+
+    // Settings › Account › Signed-in devices: every device on this account, on Primnox's server.
+    const devices = async <T,>(fn: (d: DevicesApi) => Promise<T>): Promise<T> => {
+      if (!this.devices) throw new HttpError(404, 'Sign in to Primnox to see your devices.');
+      try {
+        return await fn(this.devices);
+      } catch (e) {
+        if (e instanceof DevicesError) throw new HttpError(e.status, e.message);
+        throw new HttpError(503, 'Primnox\u2019s server didn\u2019t answer. Check your connection, then try again.');
+      }
+    };
+    this.on('GET', '/web/devices', async () => ({ devices: await devices((d) => d.list()) }));
+    this.on('DELETE', '/web/devices/{id}', async (_r, p) => {
+      await devices((d) => d.signOut(p.id ?? ''));
+      return { ok: true };
+    });
+    this.on('POST', '/web/devices/sign-out-others', async () => ({ signed_out: await devices((d) => d.signOutOthers()) }));
 
     // The beta condition, shown once to people on beta credit (BetaNotice.tsx).
     this.on('GET', '/web/beta/notice', async () => ({ show: this.betaNotice ? await this.betaNotice.needed().catch(() => false) : false }));

@@ -328,6 +328,11 @@ def access_token(home: Path | None = None) -> str:
         except supabase.AuthError as exc:
             log.info("couldn't refresh the Primnox session (%s)", exc.code)
             last_session_problem = exc.code
+            if exc.code == "session_ended":
+                # Signed out from another device (Settings › Account › Signed-in devices), or the
+                # session was revoked: say so here too. Keeping the account on screen as "signed in"
+                # with a session Supabase has ended left remote control failing with no reason given.
+                sign_out(home)
             return ""
         return _keep_rotation(uid, pair, session, home)
 

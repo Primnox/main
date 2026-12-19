@@ -297,8 +297,10 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
       let userId: string;
       try {
         ({ userId } = await verify(token));
-      } catch {
-        send(ws, { t: 'error', message: 'Your sign-in has expired. Sign in to Primnox again.' });
+      } catch (e) {
+        // A refusal may carry its own words (auth.ts SignedOut); otherwise the token didn't check out.
+        const said = (e as { said?: unknown } | null)?.said;
+        send(ws, { t: 'error', message: typeof said === 'string' ? said : 'Your sign-in has expired. Sign in to Primnox again.' });
         ws.close(4004, 'sign-in expired');
         return;
       }
