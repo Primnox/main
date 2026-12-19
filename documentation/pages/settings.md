@@ -15,6 +15,8 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | **Your 12 recovery words** | Shows the words that open your encrypted database. Keep them on paper. |
 | **GitHub for backup** | Which GitHub account the backup is written to. It isn't how you sign in. |
 | **Beta** | The two things the beta may send, each with its own switch. |
+| **Remote control** | Lets Primnox Web use this PC, in any browser signed in to the same account. Everything still runs here. |
+| **Your PCs** | On Primnox Web: your PCs that are online, and a button to use one from this browser. |
 
 ## General
 

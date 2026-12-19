@@ -9,7 +9,7 @@
       { "title": "Chat", "pages": ["chat", "memory", "files-and-library", "integrations"] },
       { "title": "The workspace", "pages": ["workspace", "documents", "sheets", "slides", "whiteboard", "artifacts"] },
       { "title": "More", "pages": ["study", "notes-and-calendar", "computer-control", "skills"] },
-      { "title": "Other ways in", "pages": ["web"] }
+      { "title": "Other ways in", "pages": ["web", "remote-control"] }
     ] },
     { "title": "Code", "groups": [
       { "title": "Primnox Code", "pages": ["code", "code-workflows", "code-permissions", "goals", "code-rewind"] },

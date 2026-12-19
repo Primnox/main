@@ -11,13 +11,15 @@ Primnox Web is in testing. It is the desktop app's own screens, with an engine t
 |---|---|---|
 | Chat, files, artifacts and the workspace | Yes | Yes |
 | Design, backend and diagram skills | Yes | Yes |
-| Primnox Code and the terminal | Yes | No |
+| Primnox Code and the terminal | Yes | Through your PC |
 | Desktop control, files on your computer | Yes | No |
-| Local models | Yes | No |
+| Local models | Yes | Through your PC |
 | Memory | Yes | No |
 | Swapping out personal details before sending | Yes | No |
 
 That last line matters: on the web, what you type goes to the model as you typed it.
+
+With [remote control](remote-control.html) the browser can instead become the Primnox on your PC, with everything the desktop has.
 
 ## How your chats are kept
 

@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 281 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 289 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. A request that changes something must come from an origin Primnox knows, or with none at all; a web page you happen to have open is refused.
@@ -117,6 +117,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `PATCH` `/code/schedules/{task_id}` | Update schedule. |
 | `GET` `/code/sessions` | List code sessions. |
 | `POST` `/code/sessions` | Create code session. |
+| `GET` `/code/sessions/archived` | List archived code sessions. |
 | `GET` `/code/sessions/search` | Sessions whose requests or replies mention every word of q. |
 | `PATCH` `/code/sessions/{conversation_id}` | The session's own settings: its mode (ask / edits / plan) and effort (auto / low / medium / high). |
 | `GET` `/code/sessions/{conversation_id}/agents` | The named agents this project's sessions can hand a task to. |
@@ -147,6 +148,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/code/sessions/{conversation_id}/git/diff` | One file's uncommitted change, as a unified diff. |
 | `POST` `/code/sessions/{conversation_id}/git/draft-message` | A commit message for the uncommitted change (coding/commit_message.py). |
 | `POST` `/code/sessions/{conversation_id}/git/draft-pr` | A pull request title and description for the branch (coding/pr_message.py). |
+| `POST` `/code/sessions/{conversation_id}/git/init` | Session git init. |
 | `POST` `/code/sessions/{conversation_id}/git/pr` | Session pr. |
 | `POST` `/code/sessions/{conversation_id}/git/push` | Session push. |
 | `POST` `/code/sessions/{conversation_id}/git/revert-hunk` | Reject one hunk of a file's uncommitted change (tracker 9.4). |
@@ -308,6 +310,12 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/lessons/{lesson_id}/state/restore` | Restore state. |
 | `POST` `/lessons/{lesson_id}/step` | Set step. |
 
+## limits
+
+| Route | What it does |
+|---|---|
+| `GET` `/limits` | Every limit on what can be sent: today's for paid models (models/spend.py) and what is left of each connected subscription (settings/cli_connections.py). |
+
 ## memories
 
 | Route | What it does |
@@ -356,6 +364,16 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | Route | What it does |
 |---|---|
 | `POST` `/permissions/{request_id}` | The answer to a `permission.request`. |
+
+## remote
+
+| Route | What it does |
+|---|---|
+| `GET` `/remote` | Remote control on this PC: whether it is on, its name, whether the relay is reached, and how many browsers are using it. |
+| `POST` `/remote/disable` | Turn remote control off; every browser using this PC is cut off. |
+| `POST` `/remote/disconnect` | Close every browser's link now. |
+| `POST` `/remote/enable` | Turn remote control on and connect to the relay. |
+| `POST` `/remote/name` | Rename this PC as browsers see it (an empty name goes back to the computer's own). |
 
 ## search
 

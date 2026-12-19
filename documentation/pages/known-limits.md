@@ -40,6 +40,12 @@ Letting Primnox work a window is experimental. It does best with ordinary apps a
 
 Chat, the workspace and the parts of Code that don't need a terminal work from source. Missing: desktop control, your-files tools, the built-in terminal, and, on macOS, the sandbox, so code won't run there.
 
+## Remote control
+
+- The PC has to be on, awake, with Primnox open and signed in.
+- Anyone who can sign in to your account can use a PC with the switch on; there is no second code.
+- Some things can only be done at the PC: see [what stays on the PC](remote-control.html#what-stays-on-the-pc).
+
 ## Signing in
 
 The first sign-in needs the internet. After it, Primnox opens and works offline with a local model.

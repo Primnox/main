@@ -41,11 +41,13 @@ def view(home: Path) -> dict:
 
 @router.get("/remote")
 def remote_view() -> dict:
+    """Remote control on this PC: whether it is on, its name, whether the relay is reached, and how many browsers are using it."""
     return view(_home())
 
 
 @router.post("/remote/enable")
 def remote_enable() -> dict:
+    """Turn remote control on and connect to the relay. Refused until this PC is signed in to a Primnox account."""
     home = _home()
     if not _signed_in(home):
         raise HTTPException(400, "Sign in to your Primnox account on this PC first (Settings → Account), "
@@ -57,6 +59,7 @@ def remote_enable() -> dict:
 
 @router.post("/remote/disable")
 def remote_disable() -> dict:
+    """Turn remote control off; every browser using this PC is cut off."""
     home = _home()
     store.set_enabled(home, False)
     connector.apply(home)
@@ -69,6 +72,7 @@ class NameBody(BaseModel):
 
 @router.post("/remote/name")
 def remote_name(body: NameBody) -> dict:
+    """Rename this PC as browsers see it (an empty name goes back to the computer's own)."""
     home = _home()
     store.set_name(home, body.name)
     connector.restart(home)

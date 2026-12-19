@@ -29,6 +29,8 @@ The date picker is a day off for people west of London. Find out why, fix it, an
 
 The line under your request says what is happening right now, and for how long.
 
+If a terminal loses its connection, it says **Disconnected. Reconnecting…** and comes back by itself.
+
 ## While it works
 
 Type to steer it: your message reaches Primnox during the same task, without stopping it. <kbd>Esc</kbd> stops it.
