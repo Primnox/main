@@ -27,8 +27,12 @@ from urllib.parse import urlencode
 
 import httpx
 
-URL = os.getenv("PRIMNOX2_SUPABASE_URL", "https://uqtxpqkoembjeomqxtgf.supabase.co").rstrip("/")
-ANON_KEY = os.getenv("PRIMNOX2_SUPABASE_ANON_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVxdHhwcWtvZW1iamVvbXF4dGdmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgyNjg2MTIsImV4cCI6MjEwMzg0NDYxMn0.N6zAq5B_u0Ak5iBAi6WpJ2iNwzvG_STJ77bIvIMpZ4U")
+# One account base for the desktop and Primnox Web (2026-12-19). The desktop had a Supabase project of
+# its own, so the same person was two users with two ids, and remote control's relay, which knows only
+# Primnox Web's sign-ins, turned every PC away. Its devices and beta_key_escrow tables were already
+# here (web/supabase/migrations 0001, 0003), made for the desktop. The anon key is public by design.
+URL = os.getenv("PRIMNOX2_SUPABASE_URL", "https://fygjbinnsaujjwaiuiox.supabase.co").rstrip("/")
+ANON_KEY = os.getenv("PRIMNOX2_SUPABASE_ANON_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ5Z2piaW5uc2F1amp3YWl1aW94Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NDA2MTgsImV4cCI6MjExMjQxNjYxOH0.kWMCZIErp-Z-K4LtgKiDZc6c63qgYZgePdb0LOWNSqI")
 
 _TIMEOUT = httpx.Timeout(20.0)
 _transport: httpx.BaseTransport | None = None      # tests swap in a MockTransport

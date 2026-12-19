@@ -2,6 +2,14 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### One account for the desktop and Primnox Web (2026-12-19)
+
+The desktop signed in to a Supabase project of its own, so the same person was two different users, and remote
+control's relay, which checks Primnox Web's sign-ins, turned every PC away as "sign-in expired". The desktop now
+signs in to Primnox Web's project: the same email and password work in both. That project only offers email sign-in
+for now; GitHub sign-in comes back once it is switched on there. Someone already signed in on the desktop signs in
+once more.
+
 ### Project P's guesses are checked on the server (2026-12-19)
 
 The page carried the answer as a fast hash, the whole scorer as WebAssembly, and a global function to call it: a
