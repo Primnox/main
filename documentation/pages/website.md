@@ -37,8 +37,15 @@ Guessing the P right drains Project P's ink into the P like water down a drain: 
 The site's first frame is Project P's last one: the same mark and the same name, in the same place. "Project" falls away, the P grows the rest of its name, and the mark's panel opens into the first tile (`assets/opening.js`). People who arrive any other way see a shorter version, once a visit. A key, a click or a scroll skips it, and it ends by itself after nine seconds whatever happens.
 
 :::warning
-The answer must never be written in Project P's page, comments included. The page keeps only a number made from it, and builds the address to go to from the guess itself.
+The answer must never be written in Project P's page, comments included, nor anywhere in this repository.
 :::
+
+The page doesn't check guesses itself any more: it sends each one to the Web server (`web/server/src/project-p.ts`), which says whether it is the word and otherwise scores it, at most thirty a minute from one address. A page that carried the answer as a hash and the scorer as WebAssembly could be read in DevTools and brute-forced in seconds. The server needs two things that are kept on Render only:
+
+- `P_ANSWER`, the word, as an environment variable.
+- The compiled scorer, uploaded as a secret file named `project-p.wasm` (read from `/etc/secrets/project-p.wasm`, or `P_SCORER_PATH`).
+
+Without `P_ANSWER` the route isn't there at all. `P_ORIGINS` lists the pages allowed to ask (default: Project P's address on Render).
 
 ## Publish
 

@@ -15,6 +15,7 @@ import { SyncQueue, type PendingRow, type VaultRow } from './sync.js';
 import { githubClientFor } from './github-connection.js';
 import { attachRelay } from './relay.js';
 import { verifyBearer } from './auth.js';
+import { projectPFromEnv, registerProjectP } from './project-p.js';
 
 const app = Fastify({
   logger: { level: process.env.LOG_LEVEL ?? 'info' },
@@ -99,6 +100,13 @@ async function main() {
   };
   process.on('SIGTERM', shutdown);
   process.on('SIGINT', shutdown);
+
+  // Project P's guesses (project-p.ts): only when P_ANSWER is set, so a server without it has no such route.
+  const projectP = await projectPFromEnv();
+  if (projectP) {
+    registerProjectP(app, projectP);
+    app.log.info(`[project-p] guesses on; scorer ${projectP.scorer ? 'loaded' : 'missing, so the meter rests'}`);
+  }
 
   await app.listen({ port: config.port, host: '0.0.0.0' });
   app.log.info(`primnox-web coordination plane on :${config.port}`);

@@ -2,6 +2,13 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+### Project P's guesses are checked on the server (2026-12-19)
+
+The page carried the answer as a fast hash, the whole scorer as WebAssembly, and a global function to call it: a
+brute force found the word in seconds, and the scorer answered the right word differently from all others. Now the
+Web server checks and scores each guess (`POST /p/guess`, thirty a minute from one address), and the page holds
+neither the word nor the rules (230 KB down to 97 KB). The word and the scorer live only in Render's settings.
+
 ### primnox.tech, polished (2026-12-19)
 
 The tab icon no longer vanishes on a light tab bar (its stem was near-white); there is now a `favicon.ico`, a
