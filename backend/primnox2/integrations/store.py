@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import time
 
-from ..settings.models import KEYRING_SERVICE, _keyring
+from ..settings.models import KEYRING_SERVICE, _keyring, forget_secret
 from ..storage import db
 
 
@@ -47,14 +47,12 @@ def get_secret(integration: str, field: str) -> str:
         return ""
 
 
-def delete_secret(integration: str, field: str) -> None:
+def delete_secret(integration: str, field: str) -> bool:
+    """Whether the secret is gone (or was never stored)."""
     kr = _keyring()
     if kr is None:
-        return
-    try:
-        kr.delete_password(KEYRING_SERVICE, _slot(integration, field))
-    except Exception:
-        pass          # removing one that was never stored is not an error
+        return True
+    return forget_secret(kr, KEYRING_SERVICE, _slot(integration, field))
 
 
 # ── rows ─────────────────────────────────────────────────────────────────────

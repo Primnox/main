@@ -23,6 +23,7 @@ import { useLive } from './useLive';
 import { useSteps } from './useSteps';
 import type { Marks } from './useWorkFile';
 import './sheet.css';
+import { isComposing } from '../../lib/keys';
 
 const ROW = 29;
 const HEAD = 28;
@@ -361,7 +362,7 @@ export function SheetEditor({ id, title, content, version, newest, bar, note, pr
   const onEditKey = (e: React.KeyboardEvent) => {
     if (e.nativeEvent.isComposing) return;
     const stop = () => { e.preventDefault(); e.stopPropagation(); };
-    if (e.key === 'Enter') { stop(); commit(e.shiftKey ? -1 : 1, 0); }
+    if (e.key === 'Enter' && !isComposing(e)) { stop(); commit(e.shiftKey ? -1 : 1, 0); }
     else if (e.key === 'Tab') { stop(); commit(0, e.shiftKey ? -1 : 1); }
     else if (e.key === 'Escape') { stop(); point.current = null; setEdit(null); back(); }
     // Typing over a cell, an arrow goes on to the next one; changing what is there, it moves in the words.
@@ -681,7 +682,7 @@ export function SheetEditor({ id, title, content, version, newest, bar, note, pr
             if (e.key !== 'Enter' && e.key !== 'Escape') return;
             e.preventDefault();
             e.stopPropagation();
-            const a = e.key === 'Enter' ? readArea(goTo ?? '') : null;
+            const a = e.key === 'Enter' && !isComposing(e) ? readArea(goTo ?? '') : null;
             if (a && a.r2 <= page.rows && a.c2 <= page.cols) {
               setSel({ r: a.r1, c: a.c1, r2: a.r2, c2: a.c2 });
               reveal(a.r1, a.c1);

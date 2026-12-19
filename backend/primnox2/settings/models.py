@@ -205,6 +205,26 @@ def keyring_available() -> bool:
     return _keyring() is not None
 
 
+def forget_secret(kr, service: str, user: str) -> bool:
+    """Delete one secret from the keychain; whether it is gone.
+
+    Each caller caught every exception as "it was never stored", which is the
+    one failure that is fine. A locked or unreachable keychain was swallowed
+    the same way, so a removed key or a sign-out left the secret behind while
+    the app said it was gone."""
+    try:
+        kr.delete_password(service, user)
+        return True
+    except Exception as exc:
+        import logging
+        from keyring.errors import PasswordDeleteError
+        if isinstance(exc, PasswordDeleteError):
+            return True
+        logging.getLogger("primnox2.secrets").warning(
+            f"The keychain would not delete a saved secret ({type(exc).__name__}); it may still be there.")
+        return False
+
+
 def set_key(profile: str, key: str) -> bool:
     kr = _keyring()
     if kr is None:
@@ -213,10 +233,7 @@ def set_key(profile: str, key: str) -> bool:
         if key.strip():
             kr.set_password(KEYRING_SERVICE, f"profile:{profile}", key.strip())
         else:
-            try:
-                kr.delete_password(KEYRING_SERVICE, f"profile:{profile}")
-            except Exception:
-                pass          # deleting one that was never set is not an error
+            return forget_secret(kr, KEYRING_SERVICE, f"profile:{profile}")
         return True
     except Exception:
         return False

@@ -641,15 +641,25 @@ export function StatusDialog({
   const [commands, setCommands] = useState<string[] | null>(null);
   useEffect(() => {
     if (!open) return;
+    // Answers for a session left behind are dropped: they could land after this
+    // one's and show its instruction files, rules and commands here.
+    let live = true;
     api
       .codeInstructions(sessionId)
       .then((r) => {
+        if (!live) return;
         setFiles(r.files ?? (r.file ? [{ name: r.file, chars: 0 }] : []));
         if (r.limit) setLimit(r.limit);
       })
-      .catch(() => setFiles([]));
-    api.codeRules(sessionId).then((r) => setRules(r.rules.length)).catch(() => setRules(0));
-    api.codeCommands(sessionId).then((r) => setCommands(r.commands.map((c) => c.name))).catch(() => setCommands([]));
+      .catch(() => live && setFiles([]));
+    api.codeRules(sessionId).then((r) => live && setRules(r.rules.length)).catch(() => live && setRules(0));
+    api
+      .codeCommands(sessionId)
+      .then((r) => live && setCommands(r.commands.map((c) => c.name)))
+      .catch(() => live && setCommands([]));
+    return () => {
+      live = false;
+    };
   }, [open, sessionId]);
   const total = files?.reduce((n, f) => n + f.chars, 0) ?? 0;
   const pct = context ? Math.min(100, Math.round((100 * context.tokens) / context.budget)) : 0;
@@ -773,13 +783,18 @@ export function RulesDialog({ sessionId, open, onClose }: { sessionId: string; o
   useEffect(() => {
     if (!open) return;
     setError(null);
+    let live = true;
     api.codeRules(sessionId).then(
-      (r) => setRules(r.rules),
+      (r) => live && setRules(r.rules),
       (e) => {
+        if (!live) return;
         setRules([]);
         setError(`Could not read the rules. ${codeError(e)}`);
       },
     );
+    return () => {
+      live = false;
+    };
   }, [open, sessionId]);
   return (
     <Dialog open={open} onOpenChange={(_, d) => !d.open && onClose()}>

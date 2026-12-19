@@ -281,13 +281,20 @@ def get_run(run_id: str) -> dict:
             "has_report": (path / "report.html").exists() or _scorecard(path) is not None}
 
 
+def _scripts_importable() -> None:
+    # Once: each report built put the folder at the front of sys.path again,
+    # so the path grew by one entry per report for the life of the app.
+    if str(SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(SCRIPTS))
+
+
 def report_path(run_id: str) -> Path:
     path = _safe_run_dir(run_id)
     report = path / "report.html"
     if not report.exists():
         if _scorecard(path) is None:
             raise KeyError(run_id)
-        sys.path.insert(0, str(SCRIPTS))
+        _scripts_importable()
         from cua_bench.html import build
         build(path)
     return report
@@ -311,7 +318,7 @@ def set_guard(conversation_id: str, name: str | None) -> None:
 
 def _guard_function(name: str):
     if str(SCRIPTS) not in sys.path:
-        sys.path.insert(0, str(SCRIPTS))
+        _scripts_importable()
     from cua_bench import guards
     guard = getattr(guards, name, None)
     if guard is None or name not in guards.GUARDS:

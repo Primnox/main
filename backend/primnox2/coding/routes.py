@@ -70,7 +70,26 @@ async def create_code_session(request: Request) -> dict:
         if "not a git repository" in str(exc).lower():
             raise HTTPException(status_code=400, detail="This folder isn't a git repository, so it can't have a "
                                 "worktree. Turn off “Use a new worktree”, or run git init in it first.")
-        raise HTTPException(status_code=400, detail=f"Couldn't make a worktree: {exc}")
+        # GitError text is either our own sentence or git's last stderr line;
+        # the person sees `detail` as-is, so git's own words are not passed on.
+        said = str(exc)
+        if said.startswith(("fatal:", "error:", "warning:")) or "\n" in said:
+            said = "Git refused to make it. Check that the folder is a working git repository, then try again."
+        raise HTTPException(status_code=400, detail=f"Couldn't make a worktree. {said}")
+
+
+def _said(exc: Exception) -> str:
+    """An error as a sentence for `detail`, which the person sees as-is. Our own
+    ValueError and PluginError are already sentences; an OSError's text is
+    "[Errno 13] Permission denied: 'C:\\…'", which is not."""
+    if isinstance(exc, PermissionError):
+        return ("Primnox isn't allowed to change that file. Check it isn't read-only or open in another "
+                "program, then try again.")
+    if isinstance(exc, FileNotFoundError):
+        return "That file or folder isn't there any more. It may have been moved or deleted."
+    if isinstance(exc, OSError):
+        return "Windows couldn't read or write that file. Try again."
+    return str(exc)
 
 
 MAX_EVENTS = 20000
@@ -264,7 +283,7 @@ async def session_remember(conversation_id: str, request: Request) -> dict:
         name = await run_in_threadpool(_tools.remember, folder, str(body.get("text") or ""),
                                        str(body.get("scope") or "project"))
     except (ValueError, OSError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        raise HTTPException(status_code=400, detail=_said(exc))
     return {"file": name}
 
 
@@ -276,7 +295,7 @@ async def session_memory(conversation_id: str, scope: str = "project") -> dict:
     try:
         return await run_in_threadpool(_tools.read_memory, folder, scope)
     except (ValueError, OSError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        raise HTTPException(status_code=400, detail=_said(exc))
 
 
 @router.put("/code/sessions/{conversation_id}/memory")
@@ -289,7 +308,7 @@ async def set_session_memory(conversation_id: str, request: Request) -> dict:
         return await run_in_threadpool(_tools.write_memory, folder, body["text"],
                                        str(body.get("scope") or "project"))
     except (ValueError, OSError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        raise HTTPException(status_code=400, detail=_said(exc))
 
 
 @router.get("/code/sessions/{conversation_id}/check")
@@ -456,7 +475,7 @@ async def install_code_plugin(request: Request) -> dict:
         return await run_in_threadpool(lambda: plugins.install(str(body.get("source") or ""),
                                                                subdir=body.get("subdir") or None))
     except (plugins.PluginError, OSError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        raise HTTPException(status_code=400, detail=_said(exc))
 
 
 @router.patch("/code/plugins/{name}")
@@ -471,7 +490,7 @@ async def update_code_plugin(name: str, request: Request) -> dict:
             raise HTTPException(status_code=400, detail="Say enabled: true or false, or update: true.")
         return await run_in_threadpool(plugins.set_enabled, name, bool(body["enabled"]))
     except (plugins.PluginError, OSError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        raise HTTPException(status_code=400, detail=_said(exc))
 
 
 @router.delete("/code/plugins/{name}")

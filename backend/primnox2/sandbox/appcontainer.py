@@ -838,8 +838,13 @@ def run(session_dir: Path, runtime: str, code: str, *, timeout_s: float,
         if timed_out or cancelled or disk_exceeded or hung:
             if job:
                 _k32.TerminateJobObject(job, 1)
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(pi.dwProcessId)],
-                           capture_output=True)
+            try:
+                # The job above has already ended it; this is a second try and
+                # must not become a wait of its own.
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(pi.dwProcessId)],
+                               capture_output=True, timeout=15)
+            except subprocess.TimeoutExpired:
+                pass
 
         # A final check after exit, because polling alone cannot catch a
         # BURST: measured, a script wrote 40MB against a 16MB limit in 0.1s

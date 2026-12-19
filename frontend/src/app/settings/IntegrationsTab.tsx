@@ -26,6 +26,7 @@ import { Dialog } from '../Dialog';
 import { GooSpinner, PnxChatMultiple, PnxGlobe, PnxLock } from '@primnox/ui';
 import { api, type Integration } from '../../lib/crs';
 import { StatusDot, useSettingsStyles } from './shared';
+import { isComposing } from '../../lib/keys';
 
 const LOGOS: Record<string, string[]> = {
   github: ['/integrations/github.png'],
@@ -322,7 +323,7 @@ function ConnectDialog({
                 if (!missing && !submitting) submit();
               }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') {
+                if (e.key === 'Enter' && !isComposing(e) && (e.target as HTMLElement).tagName === 'INPUT') {
                   e.preventDefault();
                   if (!missing && !submitting) submit();
                 }

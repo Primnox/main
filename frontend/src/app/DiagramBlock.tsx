@@ -19,6 +19,7 @@ import { GooSpinner, PnxSparkle20, PnxBranch20, PnxCheck20, PnxCode20, PnxCopy20
 import { api } from '../lib/crs';
 import { saveArtifact } from './artifactMeta';
 import { svgToPng } from '../lib/svgImage';
+import { failed as sayFailed } from '../lib/notice';
 
 const useStyles = makeStyles({
   card: {
@@ -203,7 +204,13 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
   };
 
   const copy = async () => {
-    await navigator.clipboard.writeText(source);
+    // A refused copy was an unhandled rejection, and nothing said it failed.
+    try {
+      await navigator.clipboard.writeText(source);
+    } catch (e) {
+      sayFailed('Could not copy the diagram.')(e);
+      return;
+    }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1500);
   };

@@ -73,3 +73,12 @@ describe('the timeline', () => {
     expect(pick).toHaveBeenLastCalledWith(1);
   });
 });
+
+describe('when a version was made', () => {
+  it('names the year when it is not this one', async () => {
+    const { since } = await import('../src/app/artifact/ArtifactTimeline');
+    const now = new Date(2026, 11, 19, 12).getTime();
+    expect(since(new Date(2026, 11, 3).getTime(), now)).not.toMatch(/2026/);
+    expect(since(new Date(2025, 11, 3).getTime(), now)).toMatch(/2025/);
+  });
+});

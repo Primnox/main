@@ -21,6 +21,7 @@ import { PnxCopy } from '@primnox/ui';
 import { api, type ModelProfiles, type OmniRouteStatus, errorText } from '../../lib/crs';
 import { GuideInline } from './GuideInline';
 import { Section, StatusDot, useSettingsStyles } from './shared';
+import { failed } from '../../lib/notice';
 
 const useStyles = makeStyles({
   card: { gap: tokens.spacingVerticalS },
@@ -152,7 +153,13 @@ export function OmniRouteSection({ refreshKey, onChanged }: { refreshKey: number
                 appearance="subtle"
                 icon={copied ? <PnxCheck className="pnx-pop" /> : <PnxCopy />}
                 onClick={async () => {
-                  await navigator.clipboard.writeText(status?.install ?? 'npm install -g omniroute && omniroute');
+                  // A refused copy was an unhandled rejection, and nothing said it failed.
+                  try {
+                    await navigator.clipboard.writeText(status?.install ?? 'npm install -g omniroute && omniroute');
+                  } catch (e) {
+                    failed('Could not copy the command.')(e);
+                    return;
+                  }
                   setCopied(true);
                   window.setTimeout(() => setCopied(false), 1800);
                 }}

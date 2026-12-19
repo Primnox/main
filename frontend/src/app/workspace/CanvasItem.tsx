@@ -2,6 +2,7 @@
  * the picture saved from it agree. */
 import { memo, useLayoutEffect, useRef } from 'react';
 import { LEAD, head, linePath, lookOf, padOf, penPath, shapePath, sizeOf, type Item, type Theme } from '../../lib/canvas';
+import { isComposing } from '../../lib/keys';
 
 const SIDE = { l: 'left', c: 'center', r: 'right' } as const;
 const STAND = { t: 'flex-start', m: 'center', b: 'flex-end' } as const;
@@ -35,10 +36,10 @@ function Words({ it, writing, onText, onDone, className }: { it: Item; writing: 
       onKeyDown={(e) => {
         if (!writing) return;
         e.stopPropagation();
-        if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey || className === 'label writing'))) {
+        if (e.key === 'Escape' || (e.key === 'Enter' && !isComposing(e) && (e.ctrlKey || e.metaKey || className === 'label writing'))) {
           e.preventDefault();
           e.currentTarget.blur();
-        } else if (e.key === 'Enter' && !e.shiftKey) {
+        } else if (e.key === 'Enter' && !isComposing(e) && !e.shiftKey) {
           // A bulleted line goes on to another; Enter on an empty one ends the list.
           const s = window.getSelection();
           const r = s?.rangeCount ? s.getRangeAt(0).cloneRange() : null;

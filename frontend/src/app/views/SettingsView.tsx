@@ -54,6 +54,7 @@ import { useElementWidth } from '../useWidth';
 import { usePageIn } from '../../lib/morph';
 import { SkillsSection } from '../settings/SkillsSection';
 import { AREA_ORDER, toolInfo, toolRank } from '../settings/toolInfo';
+import { isComposing } from '../../lib/keys';
 
 /* Every tab reads or writes something the backend actually has.
  *
@@ -432,7 +433,7 @@ export function SettingsView({
             e.preventDefault();
             const step = e.key === 'ArrowDown' ? 1 : -1;
             setFindActive((i) => (i + step + found.length) % found.length);
-          } else if (e.key === 'Enter') {
+          } else if (e.key === 'Enter' && !isComposing(e)) {
             e.preventDefault();
             goTo(found[Math.min(findActive, found.length - 1)]);
           }

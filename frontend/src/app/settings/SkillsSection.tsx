@@ -23,6 +23,7 @@ import { GooSpinner } from '@primnox/ui';
 import { api, type DownloadedSkill, type FoundSkill } from '../../lib/crs';
 import { useSettingsStyles } from './shared';
 import { failed } from '../../lib/notice';
+import { isComposing } from '../../lib/keys';
 
 const edge = '1px solid var(--pnx-edge, rgba(255,255,255,.07))';
 
@@ -195,7 +196,7 @@ export function SkillsSection({ findOnly = false, onAdded }: { /** On the Skills
           aria-label="Find a skill"
           value={query}
           onChange={(_, d) => setQuery(d.value)}
-          onKeyDown={(e) => e.key === 'Enter' && void search()}
+          onKeyDown={(e) => e.key === 'Enter' && !isComposing(e) && void search()}
         />
         <Button appearance="secondary" disabled={!query.trim() || searching} onClick={() => void search()}>
           {searching ? 'Looking…' : 'Find'}

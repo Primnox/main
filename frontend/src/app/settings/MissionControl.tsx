@@ -101,7 +101,7 @@ export function MissionControl({ refreshKey, onMeasured }: { refreshKey: number;
       const { results } = await api.testAllProfiles();
       const lines = results.flatMap((r) =>
         r.ok
-          ? [`${r.profile}: reachable in ${Math.round(r.latency_ms)} ms, ${r.models.length} models offered.`, memoryLine(r)]
+          ? [`${r.profile}: reachable in ${Math.round(r.latency_ms)} ms, ${r.models.length} ${r.models.length === 1 ? 'model' : 'models'} offered.`, memoryLine(r)]
           : [`${r.profile}: ${r.reason.replace(/_/g, ' ')} — ${r.error.slice(0, 120)}`],
       ).filter((l): l is string => !!l);
       setLog([...lines, `${results.filter((r) => r.ok).length} of ${results.length} answered.`]);

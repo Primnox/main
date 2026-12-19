@@ -334,7 +334,7 @@ export function BenchmarkTab() {
           <div className={styles.progress}>
             <div className={styles.progressLine}>
               <Text>
-                {live.total ? `${live.done} of ${live.total} tasks` : 'Setting up…'}
+                {live.total ? `${live.done} of ${live.total} ${live.total === 1 ? 'task' : 'tasks'}` : 'Setting up…'}
                 {liveScored > 0 && ` · ${livePassed} of ${liveScored} passed`}
                 {live.composite && ` · score ${live.composite}`}
               </Text>

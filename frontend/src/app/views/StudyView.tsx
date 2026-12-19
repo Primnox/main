@@ -303,15 +303,24 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   const stillReading = (material ?? []).some((m) => m.state === 'waiting' || m.state === 'reading');
   useEffect(() => {
     if (!materialFor) return;
+    // The last course's material could land after this one's and be listed under it.
+    let live = true;
     setMaterial(null);
-    api.courseSources(materialFor).then((r) => setMaterial(r.sources)).catch(() => setMaterial([]));
+    api.courseSources(materialFor).then((r) => live && setMaterial(r.sources)).catch(() => live && setMaterial([]));
+    return () => {
+      live = false;
+    };
   }, [materialFor]);
   useEffect(() => {
     if (!materialFor || !stillReading) return;
+    let live = true;
     const timer = window.setInterval(() => {
-      api.courseSources(materialFor).then((r) => setMaterial(r.sources)).catch(() => undefined);
+      api.courseSources(materialFor).then((r) => live && setMaterial(r.sources)).catch(() => undefined);
     }, 2000);
-    return () => window.clearInterval(timer);
+    return () => {
+      live = false;
+      window.clearInterval(timer);
+    };
   }, [materialFor, stillReading]);
 
   const keepingFor = starting ? null : detail?.id ?? null;

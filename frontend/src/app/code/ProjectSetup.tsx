@@ -307,7 +307,18 @@ function AgentsTab({ sessionId }: { sessionId: string }) {
   const [agents, setAgents] = useState<CodeAgent[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    api.codeAgents(sessionId).then((r) => setAgents(r.agents)).catch((e) => setError(codeError(e)));
+    // Another session's answer, landing after this one's, showed its agents here;
+    // and the last session's list stayed up until the new one came.
+    let live = true;
+    setAgents(null);
+    setError(null);
+    api.codeAgents(sessionId).then(
+      (r) => live && setAgents(r.agents),
+      (e) => live && setError(codeError(e)),
+    );
+    return () => {
+      live = false;
+    };
   }, [sessionId]);
   if (!agents) return error ? <ErrorBar error={error} /> : <GooSpinner size="small" />;
   return (

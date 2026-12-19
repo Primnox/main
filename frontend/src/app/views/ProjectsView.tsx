@@ -28,6 +28,7 @@ import type { ChatApi } from '../data/useChat';
 import { NameDialog } from '../NameDialog';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
 import { errorText } from '../../lib/crs';
+import { ago } from '../../lib/ago';
 
 const useStyles = makeStyles({
   grid: {
@@ -63,15 +64,9 @@ const useStyles = makeStyles({
   convoTitle: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
 });
 
-const relative = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
-
-function ago(ms: number): string {
-  const minutes = Math.round((ms - Date.now()) / 60000);
-  if (Math.abs(minutes) < 60) return relative.format(minutes, 'minute');
-  const hours = Math.round(minutes / 60);
-  if (Math.abs(hours) < 24) return relative.format(hours, 'hour');
-  return relative.format(Math.round(hours / 24), 'day');
-}
+/* lib/ago, as the rest of the app. This page had its own, which said "in 3
+ * minutes" when the clock was a little behind the server's, "this minute" for
+ * a change just made, and "340 days ago" where a date can be placed. */
 
 /* Projects are the backend's folders: a named group of conversations.
  *

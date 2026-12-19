@@ -16,6 +16,7 @@ import {
 import { GooSpinner, PnxFolderAdd, PnxRefresh } from '@primnox/ui';
 import { EmptyState } from '../PageChrome';
 import { api, type KnowledgeScope } from '../../lib/crs';
+import { isComposing } from '../../lib/keys';
 
 const useStyles = makeStyles({
   root: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM, height: '100%', minHeight: '520px' },
@@ -174,7 +175,7 @@ export function KnowledgeGraph({ initialScope, compact = false }: { initialScope
                 placeholder="Folder to index, e.g. C:\notes"
                 value={target}
                 onChange={(_, d) => setTarget(d.value)}
-                onKeyDown={(e) => e.key === 'Enter' && index()}
+                onKeyDown={(e) => e.key === 'Enter' && !isComposing(e) && index()}
                 aria-label="Folder to index"
               />
               <Button size="small" icon={indexing ? <GooSpinner size="extra-tiny" /> : <PnxFolderAdd />} disabled={indexing || !target.trim()} onClick={index}>

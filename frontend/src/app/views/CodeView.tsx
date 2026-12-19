@@ -1750,13 +1750,18 @@ function Session({
      switch reads the window again; the next reply's own reading replaces it. */
   const [ctxNow, setCtxNow] = useState<{ tokens: number; budget: number } | null>(null);
   useEffect(() => {
+    let live = true;
     const look = () =>
       api.codeContext(session.id).then(
-        (d) => setCtxNow({ tokens: d.used, budget: d.budget }),
+        (d) => live && setCtxNow({ tokens: d.used, budget: d.budget }),
         () => undefined,
       );
     window.addEventListener(MODEL_CHANGED, look);
-    return () => window.removeEventListener(MODEL_CHANGED, look);
+    return () => {
+      // A switch of session mid-request would put the old one's figures on the new one's meter.
+      live = false;
+      window.removeEventListener(MODEL_CHANGED, look);
+    };
   }, [session.id]);
   useEffect(() => setCtxNow(null), [session.id, lastCtx?.tokens, lastCtx?.budget]);
   const ctx = useMemo(() => (lastCtx && ctxNow ? { ...lastCtx, ...ctxNow } : lastCtx), [lastCtx, ctxNow]);

@@ -12,6 +12,7 @@ import {
 } from '@fluentui/react-components';
 import { formatElapsed, GooSpinner, PermissionPrompt, PnxCheckCircleFilled16, PnxErrorCircleFilled16, PnxExpand20, PnxPerson16, PnxRecordStopFilled20, PnxSendFilled20, PrimnoxMark, QuestionPrompt, TERMINAL, type ComputerSession, type ConversationState, type Turn, useElapsed } from '@primnox/ui';
 import { api } from '../lib/crs';
+import { isComposing } from '../lib/keys';
 
 /* The window while Primnox works in another one: small, on top, and showing
    each step as it lands in the application behind it — the picture of
@@ -418,7 +419,7 @@ export function ControlPanel({
           value={draft}
           onChange={(_, d) => setDraft(d.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
+            if (e.key === 'Enter' && !isComposing(e) && !e.shiftKey) {
               e.preventDefault();
               void send();
             }

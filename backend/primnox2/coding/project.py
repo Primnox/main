@@ -507,11 +507,22 @@ def add_worktree(folder: Path, name: str) -> Path:
     top = Path(_run_git(folder, "rev-parse", "--show-toplevel").strip())
     base = top / ".primnox" / "worktrees"
     target = base / slug
+    # A deleted worktree folder leaves its branch behind, so a name is free only
+    # when both are: checking the folder alone failed with git's "a branch named
+    # 'primnox/…' already exists" for the second session of the same name.
+    taken = set(_run_git(top, "branch", "--list", "primnox/*", "--format=%(refname:short)").split())
     n = 2
-    while target.exists():
+    while target.exists() or f"primnox/{target.name}" in taken:
         target = base / f"{slug}-{n}"
         n += 1
     branch = f"primnox/{target.name}"
+    try:
+        _run_git(top, "rev-parse", "--verify", "--quiet", "HEAD")
+    except GitError:
+        # A repository with no commits has no HEAD to branch from; git said only
+        # "invalid reference: HEAD".
+        raise GitError("This repository has no commits yet, so there is nothing to start a worktree from. "
+                       "Commit once, or turn off \u201cUse a new worktree\u201d.")
     _run_git(top, "worktree", "add", "-b", branch, str(target), "HEAD", timeout=60)
     try:
         exclude = Path(_run_git(top, "rev-parse", "--git-path", "info/exclude").strip())
@@ -656,9 +667,19 @@ def run_command(folder: Path, command: str) -> dict:
         out, _ = proc.communicate(timeout=TERMINAL_TIMEOUT_S)
     except subprocess.TimeoutExpired:
         timed_out = True
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True,
-                       creationflags=_NO_WINDOW)
-        out, _ = proc.communicate()
+        try:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True,
+                           creationflags=_NO_WINDOW, timeout=15)
+        except subprocess.TimeoutExpired:
+            pass
+        # Bounded too: a process started detached escapes /T, keeps the output
+        # pipe open, and an unbounded communicate() then waited on it forever,
+        # holding the request and its worker thread.
+        try:
+            out, _ = proc.communicate(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            out = b""
     text = (out or b"").decode("utf-8", "replace").replace("\r\n", "\n")
     cut = len(text) > MAX_TERMINAL_CHARS
     if cut:

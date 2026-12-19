@@ -122,10 +122,8 @@ def clear(slot: str = GITHUB) -> None:
         kr = _keyring()
         if kr is None:
             return
-        try:
-            kr.delete_password(SERVICE, slot)
-        except Exception:
-            pass          # deleting one that was never stored is not an error
+        from ..settings.models import forget_secret
+        forget_secret(kr, SERVICE, slot)
 
 
 def forget_memory() -> None:

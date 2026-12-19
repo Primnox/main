@@ -1379,9 +1379,16 @@ async def get_workspace(workspace_id: str, version: int | None = None) -> dict:
 @app.post("/workspaces/{workspace_id}/revert")
 async def revert_workspace(workspace_id: str, request: Request) -> dict:
     body = await _json(request)
+    # A version that isn't a number was an HTTP 500 here, where the file revert
+    # below says what to send.
     try:
-        return workspaces.revert(workspace_id, int(body.get("version", 1)),
-                                 conversation_id=body.get("conversation_id"))
+        version = int(body.get("version", 1))
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="Pick a version number to restore.")
+    try:
+        # It rewrites the workspace's files: off the event loop.
+        return await run_in_threadpool(workspaces.revert, workspace_id, version,
+                                       conversation_id=body.get("conversation_id"))
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="That workspace or version no longer exists.")
 
@@ -2205,8 +2212,11 @@ async def vault_setup(request: Request) -> dict:
     body = await _json(request)
     mnemonic = _text_field(body, "mnemonic") or None
     try:
-        phrase = vault.setup_vault(db_path, mnemonic,
-                                   keep_phrase=account_escrow.enabled(APPDATA))
+        # Off the event loop: it derives the key with 600,000 rounds of PBKDF2
+        # (about a second) and talks to the keychain, and every reply's stream
+        # stopped while it did.
+        phrase = await run_in_threadpool(vault.setup_vault, db_path, mnemonic,
+                                         keep_phrase=account_escrow.enabled(APPDATA))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     # Beta only, and only for someone who switched it on: the words exist as

@@ -463,6 +463,11 @@ def delete_conversation(conversation_id: str) -> dict:
     # from the conversation row anyway; this also clears the in-memory copy, and
     # covers incognito, which has no row to cascade from.
     live.drop(conversation_id)
+    # And what the chat established (cognition/session.py). Its row cascades,
+    # but the copy held in memory did not: a closed incognito chat's context
+    # stayed in the running app, and a dirty one was written back later.
+    from ..cognition import session as session_context
+    session_context.drop(conversation_id)
     if ephemeral.is_incognito(conversation_id):
         ephemeral.forget_conversation(conversation_id)
         return {"id": conversation_id, "deleted": True}

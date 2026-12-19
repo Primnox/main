@@ -11,6 +11,7 @@ import { DeskArt } from '../desk/DeskArt';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { Page, PageHeader } from '../PageChrome';
 import { SkillsSection } from '../settings/SkillsSection';
+import { isComposing } from '../../lib/keys';
 
 const IDEAS = ['Write my captions the way I talk', 'Mark my answers like a strict teacher', 'Turn my rambling into a to-do list', 'Reply to customers politely in Kannada'];
 const TEAL = COLOURS[0];
@@ -41,7 +42,7 @@ function Words({ value, onChange }: { value: string[]; onChange: (next: string[]
         onChange={(e) => setNext(e.target.value)}
         onBlur={add}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ',') {
+          if (e.key === 'Enter' && !isComposing(e) || e.key === ',') {
             e.preventDefault();
             add();
           }

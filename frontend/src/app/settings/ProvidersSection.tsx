@@ -33,6 +33,7 @@ import { IS_WEB } from '../../lib/platform';
 import { GuideInline } from './GuideInline';
 import { ProfileDialog } from './ProfileDialog';
 import { Section, StatusDot, useSettingsStyles, type Tone } from './shared';
+import { isComposing } from '../../lib/keys';
 
 const useStyles = makeStyles({
   modelPicker: { minWidth: '160px', maxWidth: '240px' },
@@ -355,7 +356,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
                   placeholder="Which account does this bill to?"
                   onChange={(_, d) => setNoteDraft(d.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
+                    if (e.key === 'Enter' && !isComposing(e)) {
                       act(p.name, async () => {
                         const { notes: next } = await api.noteProfile(p.name, noteDraft);
                         setData((d) => (d ? { ...d, notes: next } : d));

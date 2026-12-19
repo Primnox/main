@@ -2,7 +2,7 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
-### 48 bugs fixed (2026-12-18)
+### 102 bugs fixed (2026-12-18, 2026-12-19)
 
 Each is listed in `docs/bug-hunt.md`. The ones you will notice:
 
@@ -14,6 +14,12 @@ Each is listed in `docs/bug-hunt.md`. The ones you will notice:
   graph…) held every other request while they ran; they run on worker threads.
 - **Failures say so.** Deleting, pinning, moving or archiving a chat, saving an edited file, and deleting in Study failed
   in silence; a course or lesson even left the screen and came back. Each now says what failed and why.
+- **Typing in Japanese, Chinese or Korean.** The Enter that confirms a word no longer sends, saves or opens anything
+  in eighteen boxes that acted on it (search, memories, calendar events, sheet cells, renames…).
+- **Switching sessions or courses mid-load** no longer shows the one you left: its late answer is dropped.
+- **Secrets go when you remove them.** A keychain that refused to delete a key, a token or the vault's words was
+  taken as success; it is reported now.
+- **Code worktrees** work for a name used before and say what to do in a repository with no commits.
 
 ### Antigravity answers in 2-4 seconds, not 8-13 (2026-12-18)
 

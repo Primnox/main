@@ -17,6 +17,7 @@ import { Dialog } from './Dialog';
 import { GooSpinner } from '@primnox/ui';
 import { PnxCopy } from '@primnox/ui';
 import { api } from '../lib/crs';
+import { failed } from '../lib/notice';
 
 const useStyles = makeStyles({
   surface: { width: 'min(960px, 92vw)', maxWidth: 'none' },
@@ -46,6 +47,7 @@ export function TraceDialog({ turnId, onClose }: { turnId: string | null; onClos
   const [trace, setTrace] = useState<Trace | null>(null);
   const [missing, setMissing] = useState<string | null>(null);
   const [view, setView] = useState<'timeline' | 'raw'>('timeline');
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!turnId) return;
@@ -105,8 +107,20 @@ export function TraceDialog({ turnId, onClose }: { turnId: string | null; onClos
           </DialogContent>
           <DialogActions>
             {trace && (
-              <Button icon={<PnxCopy />} onClick={() => navigator.clipboard.writeText(text)}>
-                Copy
+              <Button
+                icon={<PnxCopy />}
+                onClick={() =>
+                  // It said nothing either way, and a refused copy was an unhandled rejection.
+                  navigator.clipboard.writeText(text).then(
+                    () => {
+                      setCopied(true);
+                      window.setTimeout(() => setCopied(false), 1500);
+                    },
+                    failed('Could not copy the trace.'),
+                  )
+                }
+              >
+                {copied ? 'Copied' : 'Copy'}
               </Button>
             )}
             <Button appearance="primary" onClick={onClose}>

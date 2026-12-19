@@ -2084,8 +2084,17 @@ HOOK_MARK = "# primnox review"
 
 
 def _git_out(folder: str, *args: str) -> str:
-    done = subprocess.run(["git", "-C", folder, *args], capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
+    # Callers handle LookupError. Without git installed this raised
+    # FileNotFoundError past them, and with no timeout a git waiting on a lock
+    # or a credential held the review hook (and the commit behind it) forever.
+    try:
+        done = subprocess.run(["git", "-C", folder, *args], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=60,
+                              env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+    except FileNotFoundError:
+        raise LookupError("Git isn't installed on this PC.")
+    except subprocess.TimeoutExpired:
+        raise LookupError(f"git {args[0] if args else ''} took too long to answer.")
     if done.returncode != 0:
         raise LookupError((done.stderr or "git failed").strip().splitlines()[-1])
     return done.stdout

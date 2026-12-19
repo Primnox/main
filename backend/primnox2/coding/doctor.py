@@ -14,6 +14,11 @@ from pathlib import Path
 
 from . import agents, checks, dirs, hook_kinds, hooks, project, styles
 
+
+
+def _count(n: int, one: str, many: str | None = None) -> str:
+    """'1 rule', '2 rules'. The doctor said '1 rules, 1 hooks in force.'"""
+    return f"{n} {one if n == 1 else (many or one + 's')}"
 
 def _row(state: str, title: str, detail: str = "", command: str | None = None) -> dict:
     return {"state": state, "title": title, "detail": detail, "command": command}
@@ -100,9 +105,9 @@ def _rules(folder: Path) -> list[dict]:
     cfg = hooks.load(folder)
     if cfg.waiting:
         n = len(cfg.waiting_allow) + len(cfg.waiting_hooks)
-        out.append(_row("warn", "Waiting for you", f"This project adds {n} rule{'s' if n != 1 else ''} or hooks that don't apply until you approve them.", "permissions"))
+        out.append(_row("warn", "Waiting for you", f"This project adds {_count(n, 'rule or hook', 'rules or hooks')} that don't apply until you approve them.", "permissions"))
     if not out:
-        out.append(_row("ok", "Rules and hooks", f"{len(cfg.deny) + len(cfg.ask) + len(cfg.allow)} rules, {len(cfg.hooks)} hooks in force."))
+        out.append(_row("ok", "Rules and hooks", f"{_count(len(cfg.deny) + len(cfg.ask) + len(cfg.allow), 'rule')}, {_count(len(cfg.hooks), 'hook')} in force."))
     return out
 
 

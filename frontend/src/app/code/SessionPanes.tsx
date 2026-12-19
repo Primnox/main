@@ -55,6 +55,7 @@ function CopyPath({ path }: { path: string | null | undefined }) {
 import { CodeBlock } from '../CodeBlock';
 import type { CodeTurn } from './codeFold';
 import { ResizeHandle, usePaneWidth } from '../ResizeHandle';
+import { isComposing } from '../../lib/keys';
 
 const useStyles = makeStyles({
   /* ── Tasks ── */
@@ -535,7 +536,7 @@ export function QuickOpen({ sessionId, open, onClose, onPick }: { sessionId: str
                 e.preventDefault();
                 const n = files.length || 1;
                 setActive((a) => (a + (e.key === 'ArrowDown' ? 1 : n - 1)) % n);
-              } else if (e.key === 'Enter') {
+              } else if (e.key === 'Enter' && !isComposing(e)) {
                 e.preventDefault();
                 choose(files[active]);
               }
@@ -811,7 +812,13 @@ export function GitActions({
   const [prTitle, setPrTitle] = useState('');
   const [prBody, setPrBody] = useState('');
   useEffect(() => {
-    api.codeBranches(sessionId).then((r) => setGh(r.gh)).catch(() => setGh(false));
+    // The last session's answer could land after this one's and decide whether
+    // the pull-request button shows here.
+    let live = true;
+    api.codeBranches(sessionId).then((r) => live && setGh(r.gh)).catch(() => live && setGh(false));
+    return () => {
+      live = false;
+    };
   }, [sessionId]);
 
   /* The PR form fills itself (coding/pr_message.py) when it opens, from the

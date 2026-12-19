@@ -32,6 +32,7 @@ import { api, type MemoryList, type MemoryRow, type OrganisedAction, errorText }
 import { EmptyState, Page, PageHeader } from '../PageChrome';
 import { FactList } from '../knowledge/FactList';
 import { KnowledgeGraph } from '../knowledge/KnowledgeGraph';
+import { isComposing } from '../../lib/keys';
 
 type MemoryTab = 'memories' | 'observed' | 'graph';
 
@@ -340,7 +341,7 @@ export function MemoryView() {
           value={draft}
           onChange={(_, d) => setDraft(d.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
+            if (e.key === 'Enter' && !isComposing(e) && !e.shiftKey) {
               e.preventDefault();
               add();
             }
@@ -422,7 +423,7 @@ export function MemoryView() {
                   value={editText}
                   onChange={(_, d) => setEditText(d.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
+                    if (e.key === 'Enter' && !isComposing(e) && !e.shiftKey) {
                       e.preventDefault();
                       saveEdit(m.id);
                     }

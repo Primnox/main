@@ -16,6 +16,7 @@ import {
 } from '@fluentui/react-components';
 import { GooSpinner, PnxCheckCircle, PnxCircle, PnxClock, PnxEdit, PnxErrorCircle, PnxTaskList, PnxWarning } from '@primnox/ui';
 import { api, type TaskRecord } from '../lib/crs';
+import { isComposing } from '../lib/keys';
 
 const POLL_MS = 5000;
 
@@ -167,7 +168,7 @@ export function TaskIndicator() {
                         value={goal}
                         onChange={(_, d) => setGoal(d.value)}
                         onKeyDown={(e) => {
-                          if (e.key === 'Enter' && goal.trim()) {
+                          if (e.key === 'Enter' && !isComposing(e) && goal.trim()) {
                             act(task.id, () => api.retargetTask(task.id, goal.trim())).then(() => setEditing(null));
                           }
                           if (e.key === 'Escape') setEditing(null);

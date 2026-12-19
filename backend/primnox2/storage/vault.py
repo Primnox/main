@@ -253,12 +253,24 @@ def _keychain_load() -> Optional[bytes]:
         return None
 
 
-def _keychain_clear() -> None:
+def _keychain_forget(user: str) -> None:
+    # Only "nothing stored" is fine to ignore: a keychain that refuses leaves
+    # the vault key or phrase on this PC after the vault is turned off.
     try:
         import keyring
-        keyring.delete_password(_KEYRING_SERVICE, _KEYRING_USER)
+        from keyring.errors import PasswordDeleteError
     except Exception:
+        return
+    try:
+        keyring.delete_password(_KEYRING_SERVICE, user)
+    except PasswordDeleteError:
         pass
+    except Exception as e:
+        log.warning(f"Could not remove the vault's secret from the keychain ({type(e).__name__}); it may still be there.")
+
+
+def _keychain_clear() -> None:
+    _keychain_forget(_KEYRING_USER)
 
 
 def _keychain_store_phrase(mnemonic: str) -> None:
@@ -278,11 +290,7 @@ def _keychain_load_phrase() -> Optional[str]:
 
 
 def _keychain_clear_phrase() -> None:
-    try:
-        import keyring
-        keyring.delete_password(_KEYRING_SERVICE, _KEYRING_USER_PHRASE)
-    except Exception:
-        pass
+    _keychain_forget(_KEYRING_USER_PHRASE)
 
 
 # ── File encryption helpers ─────────────────────────────────────────────────

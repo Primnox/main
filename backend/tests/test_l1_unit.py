@@ -540,7 +540,7 @@ class TestPermissionBroker:
         turn_id = turns.create_turn(conversation, "run something")["turn_id"]
         broker_mod, thread, _ = self._ask(conversation, turn_id, monkeypatch)
 
-        rows = asyncio.run(app_module.history(conversation))["turns"]
+        rows = app_module.history(conversation)["turns"]
         row = next(r for r in rows if r["turn_id"] == turn_id)
         assert row["status"] == "awaiting_input"
         assert row.get("permission"), \
@@ -550,7 +550,7 @@ class TestPermissionBroker:
         broker_mod.broker.resolve("req_test_1", "deny")
         thread.join(timeout=5)
 
-        rows = asyncio.run(app_module.history(conversation))["turns"]
+        rows = app_module.history(conversation)["turns"]
         row = next(r for r in rows if r["turn_id"] == turn_id)
         assert not row.get("permission"), \
             "an answered question is still shown as pending"

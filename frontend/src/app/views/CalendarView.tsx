@@ -30,6 +30,7 @@ import { useElementWidth } from '../useWidth';
 import { INK } from '../desk/colours';
 import { EmptyState } from '../PageChrome';
 import { api, type CalendarEvent, type CalendarEventInput, errorText } from '../../lib/crs';
+import { isComposing } from '../../lib/keys';
 
 const MAX_CHIPS = 3;
 const DAY_MS = 86_400_000;
@@ -541,7 +542,7 @@ function EventDialog({
               onKeyDown={(e) => {
                 // A form with date and time fields never submits on Enter by
                 // itself, so Enter in any single-line field saves explicitly.
-                if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') {
+                if (e.key === 'Enter' && !isComposing(e) && (e.target as HTMLElement).tagName === 'INPUT') {
                   e.preventDefault();
                   if (title.trim() && !busy && !endsBeforeStart) save();
                 }

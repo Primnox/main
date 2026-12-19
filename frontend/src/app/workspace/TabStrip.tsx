@@ -6,6 +6,7 @@ import {
 import { PnxAdd, PnxCopy, PnxDelete, PnxDismiss, PnxEdit, PnxMore, PnxPin, PnxPinFilled, PnxUpload } from '@primnox/ui';
 import { kindColor, kindIcon } from '../artifactMeta';
 import { NEW_FILES, SHEET_FILES, type NewFile } from './newFiles';
+import { isComposing } from '../../lib/keys';
 
 export type TabFile = { id: string; title: string; kind: string; language?: string | null };
 
@@ -87,7 +88,7 @@ export function TabStrip({ tabs, active, others, pinned, busy, onOpen, onClose, 
                   size="small" autoFocus className={s.rename} aria-label="Artifact name" value={name} maxLength={120}
                   onChange={(_, d) => setName(d.value)} onBlur={save}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') { e.preventDefault(); save(); }
+                    if (e.key === 'Enter' && !isComposing(e)) { e.preventDefault(); save(); }
                     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setName(null); }
                   }}
                 />

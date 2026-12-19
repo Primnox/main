@@ -43,7 +43,10 @@ export function since(ms: number, now = Date.now()): string {
   if (s < 60) return 'just now';
   if (s < 3600) return `${Math.floor(s / 60)} min ago`;
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
-  return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(ms);
+  // With the year when it isn't this one: a version from last December read
+  // "3 Dec", the same as one from this December.
+  const sameYear = new Date(ms).getFullYear() === new Date(now).getFullYear();
+  return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) }).format(ms);
 }
 
 /** What made a version, in words a person would use. */

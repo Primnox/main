@@ -18,6 +18,7 @@ import { fileIcon } from './fileIcons';
 import { shownTitle } from './RecentsPanel';
 import { IS_WEB } from '../lib/platform';
 import { searchSettings, type SettingEntry } from './settings/settingsIndex';
+import { isComposing } from '../lib/keys';
 
 const PER_GROUP = 5;
 
@@ -451,7 +452,7 @@ export function GlobalSearch({
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setActive((i) => (i - 1 + flat.length) % flat.length);
-    } else if (e.key === 'Enter' && activeItem) {
+    } else if (e.key === 'Enter' && !isComposing(e) && activeItem) {
       e.preventDefault();
       activeItem.run();
     }
