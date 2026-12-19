@@ -7,13 +7,13 @@
  * blob: URL, which also keeps the decrypted bytes inside this tab. */
 import { createContext, useContext, useEffect, useState, type ImgHTMLAttributes, type MouseEvent } from 'react';
 import { API, api } from './crs';
-import { IS_WEB } from './platform';
+import { IN_BROWSER } from './platform';
 
 /** A URL to show the file at, or undefined while it loads (web) or if it can't. */
 export function useAssetUrl(id: string | null | undefined, inline = false): string | undefined {
   const [blobUrl, setBlobUrl] = useState<string>();
   useEffect(() => {
-    if (!IS_WEB || !id) return;
+    if (!IN_BROWSER || !id) return;
     let live = true;
     let made: string | undefined;
     setBlobUrl(undefined);
@@ -31,7 +31,7 @@ export function useAssetUrl(id: string | null | undefined, inline = false): stri
     };
   }, [id, inline]);
   if (!id) return undefined;
-  return IS_WEB ? blobUrl : api.assetUrl(id, inline);
+  return IN_BROWSER ? blobUrl : api.assetUrl(id, inline);
 }
 
 /** An <img> of a stored picture. */
@@ -57,7 +57,7 @@ export async function downloadAsset(id: string, name: string): Promise<void> {
 
 /** Props for a download link: a plain href on desktop, a fetch-then-save on the web. */
 export function assetLinkProps(id: string, name: string): { href: string; download: string; onClick?: (e: MouseEvent) => void } {
-  if (!IS_WEB) return { href: api.assetUrl(id), download: name };
+  if (!IN_BROWSER) return { href: api.assetUrl(id), download: name };
   return {
     href: '#',
     download: name,
@@ -94,7 +94,7 @@ export function useInnerPicture(id: string, ref: number | undefined): string | u
     };
   }, [open, version, ref]);
   useEffect(() => {
-    if (!IS_WEB || open || ref === undefined) return undefined;
+    if (!IN_BROWSER || open || ref === undefined) return undefined;
     let live = true;
     if (taken.id !== id) {
       for (const u of taken.urls.values()) void u.then((x) => x && URL.revokeObjectURL(x));
@@ -109,7 +109,7 @@ export function useInnerPicture(id: string, ref: number | undefined): string | u
     };
   }, [id, ref, open]);
   if (ref === undefined) return undefined;
-  return IS_WEB || open ? url : `${API}/assets/${id}/slide-image/${ref}`;
+  return IN_BROWSER || open ? url : `${API}/assets/${id}/slide-image/${ref}`;
 }
 
 /** An <img> of one. Kinds a browser can't draw (EMF, TIFF) leave their words, not a broken picture. */

@@ -20,6 +20,8 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'Account', label: 'Your 12 recovery words', words: 'recovery phrase seed words lost' },
   { tab: 'Account', label: 'GitHub for backup', words: 'github repository backup' },
   { tab: 'Account', label: 'Beta', words: 'beta tester check in' },
+  { tab: 'Account', label: 'Remote control', words: 'use this pc from primnox web browser phone away remotely connect' },
+  { tab: 'Account', label: 'Your PCs', words: 'remote control use my pc computer desktop laptop code connect' },
   // General
   { tab: 'General', label: 'Service', words: 'backend engine running status port' },
   { tab: 'General', label: 'Answering with', words: 'current model provider' },
@@ -80,16 +82,20 @@ export const SETTINGS_INDEX: SettingEntry[] = [
 const DESKTOP_ONLY = new Set([
   'Encrypted backup', 'Your 12 recovery words', 'GitHub for backup', 'Beta', 'Service', 'Answering with', 'Code sandbox', 'Database', 'OmniRoute', 'Compare', 'Routing',
   'Privacy Mirror', 'Detection model', 'Encrypted database', 'What leaves this device', 'Check for updates automatically', 'Stronger model for hard questions',
+  'Remote control',
 ]);
+/* And what only the web build has: a PC lists the browsers' way in under its own name. */
+const WEB_ONLY = new Set(['Your PCs']);
 const DESKTOP_TABS = new Set<SettingsTab>(['Integrations', 'Tuning', 'Benchmark', 'Tools', 'Advanced', 'Help']);
 export const WEB_SETTINGS = SETTINGS_INDEX.filter((e) => !DESKTOP_ONLY.has(e.label) && !DESKTOP_TABS.has(e.tab));
+export const DESKTOP_SETTINGS = SETTINGS_INDEX.filter((e) => !WEB_ONLY.has(e.label));
 
 const norm = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 /** Settings matching every word of the query, best first: a label that starts
  *  with the query, then a label containing it, then the tab's name or the
  *  extra words. An empty query matches nothing (the search is not a menu). */
-export function searchSettings(query: string, index = IS_WEB ? WEB_SETTINGS : SETTINGS_INDEX, limit = 8): SettingEntry[] {
+export function searchSettings(query: string, index = IS_WEB ? WEB_SETTINGS : DESKTOP_SETTINGS, limit = 8): SettingEntry[] {
   const q = norm(query);
   if (!q) return [];
   const parts = q.split(' ');

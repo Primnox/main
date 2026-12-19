@@ -4,6 +4,7 @@ import { PnxCheck, PnxCheckCircleFilled, PnxCopy, PnxRefresh } from '@primnox/ui
 import { GooSpinner } from '@primnox/ui';
 import { api, errorText, type SubscriptionCli } from '../../lib/crs';
 import { Section, StatusDot, type Tone } from './shared';
+import { IS_REMOTE } from '../../lib/platform';
 
 const useStyles = makeStyles({
   grid: {
@@ -186,19 +187,25 @@ export function CliConnectionsSection({ refreshKey }: { refreshKey: number }) {
             {c.state === 'not_installed' && (
               <>
                 <CopyCommand command={c.install_command} />
-                <Button
-                  appearance="primary"
-                  disabled={busy !== null}
-                  icon={busy === `${c.id}:install` ? <GooSpinner size="extra-tiny" /> : undefined}
-                  onClick={() => void act(c.id, 'install')}
-                >
-                  Install in a terminal
-                </Button>
+                {IS_REMOTE ? (
+                  <Caption1>Installing opens a terminal on the PC, so do that there.</Caption1>
+                ) : (
+                  <Button
+                    appearance="primary"
+                    disabled={busy !== null}
+                    icon={busy === `${c.id}:install` ? <GooSpinner size="extra-tiny" /> : undefined}
+                    onClick={() => void act(c.id, 'install')}
+                  >
+                    Install in a terminal
+                  </Button>
+                )}
               </>
             )}
             {c.state === 'needs_sign_in' && (
               <>
-                {signingIn === c.id ? (
+                {IS_REMOTE ? (
+                  <Caption1>Signing in opens a window on the PC, so do that there.</Caption1>
+                ) : signingIn === c.id ? (
                   <Caption1>
                     <GooSpinner size="extra-tiny" /> Finish signing in in the window that opened.
                   </Caption1>

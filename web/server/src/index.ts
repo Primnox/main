@@ -13,6 +13,8 @@ import { startWatchdog } from './watchdog.js';
 import { startLimitWatcher } from './tester-limits-db.js';
 import { SyncQueue, type PendingRow, type VaultRow } from './sync.js';
 import { githubClientFor } from './github-connection.js';
+import { attachRelay } from './relay.js';
+import { verifyBearer } from './auth.js';
 
 const app = Fastify({
   logger: { level: process.env.LOG_LEVEL ?? 'info' },
@@ -81,7 +83,14 @@ async function main() {
   const watchdog = startWatchdog(config.originGraceSeconds);
   const limits = startLimitWatcher(config.testerUsageCheckMs, (msg, e) => app.log.warn({ err: e }, `[limits] ${msg}`));
 
+  // Remote control (relay.ts): the desktop app and Primnox Web meet here, on the same port.
+  const relay = attachRelay(app.server, verifyBearer, {
+    clientOrigin: config.clientOrigin,
+    log: (msg) => app.log.info(msg),
+  });
+
   const shutdown = async () => {
+    relay.close();
     watchdog.stop();
     limits.stop();
     await app.close();

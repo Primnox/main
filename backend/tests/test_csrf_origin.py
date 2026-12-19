@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from primnox2.app import ALLOWED_ORIGINS, app  # noqa: E402
+from primnox2.app import _REMOTE_ORIGINS, ALLOWED_ORIGINS, app  # noqa: E402
 
 
 @pytest.fixture
@@ -47,7 +47,9 @@ def test_attacker_origin_on_vault_disable_is_rejected(client):
     assert resp.status_code == 403
 
 
-@pytest.mark.parametrize("origin", sorted(ALLOWED_ORIGINS))
+# Not remote control's connector: /vault is one of the routes it is refused on
+# purpose (remote/policy.py; test_remote_control.py checks that refusal).
+@pytest.mark.parametrize("origin", sorted(ALLOWED_ORIGINS - _REMOTE_ORIGINS))
 def test_legitimate_frontend_origin_is_not_blocked(client, origin):
     """The check must not collateral-damage the app's own frontends. Uses
     /vault/disable rather than /vault/setup deliberately: setup has a real

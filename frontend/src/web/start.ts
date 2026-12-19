@@ -23,6 +23,10 @@ import { indexedDbKV, memoryKV, type KV } from './store';
 import { Files, memoryBlobs, supabaseBlobs } from './files';
 import { httpAdminApi, memoryAdminApi } from './admin';
 import { httpNotice, memoryNotice, sendTurnStat } from './beta';
+import { IS_REMOTE } from '../lib/platform';
+import { configureRemote, relay, setUsing } from './remote/hub';
+import { RemoteBackend } from './remote/backend';
+import { browserLabel, switchTo, usingNow } from './remote/using';
 
 // Some private windows have no IndexedDB; then nothing outlasts the tab.
 const hasIdb = () => typeof indexedDB !== 'undefined';
@@ -75,12 +79,36 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
     get bus() {
       return current.bus;
     },
+    passThrough: (url, method, init, input) => current.passThrough?.(url, method, init, input) ?? null,
+    socket: (url) => current.socket?.(url) ?? null,
   });
   await session.init();
 
   const onUnlocked = async () => {
-    await session.claimBetaCredit();
     const uid = session.userId ?? 'anon';
+    // Remote control (web/remote/): the relay is where this account's PCs are
+    // found. VITE_RELAY_BASE points a local build at `npm run dev:relay`.
+    configureRemote({
+      base: (import.meta.env.VITE_RELAY_BASE as string | undefined) || (mock ? '' : config.renderApiBase),
+      token: auth.accessToken,
+      uid,
+    });
+    if (IS_REMOTE) {
+      // This tab shows a PC: everything the interface asks goes to it, and
+      // Primnox Web's own chats aren't opened at all.
+      const using = usingNow();
+      const through = relay();
+      if (!using || using.uid !== uid || !through) {
+        switchTo(null);
+        return;
+      }
+      const remote = new RemoteBackend(through, using.device, using.name, browserLabel());
+      setUsing(remote);
+      current = remote;
+      void remote.ensure().catch(() => undefined);
+      return;
+    }
+    await session.claimBetaCredit();
     const engine = new Engine({
       dek: session.key,
       api: mockServer?.api ?? new HttpRecordsApi(config.renderApiBase, auth.accessToken),

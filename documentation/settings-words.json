@@ -4,6 +4,8 @@
   "Account/Your 12 recovery words": "Shows the words that open your encrypted database. Keep them on paper.",
   "Account/GitHub for backup": "Which GitHub account the backup is written to. It isn't how you sign in.",
   "Account/Beta": "The two things the beta may send, each with its own switch.",
+  "Account/Remote control": "Lets Primnox Web use this PC, in any browser signed in to the same account. Everything still runs here.",
+  "Account/Your PCs": "On Primnox Web: your PCs that are online, and a button to use one from this browser.",
   "General/Service": "Whether the engine is running.",
   "General/Answering with": "The model that answers now.",
   "General/Code sandbox": "What runs code safely on this computer: AppContainer, bubblewrap or nothing.",

@@ -83,10 +83,17 @@ _DEV_ORIGINS = {
 # Origin it liked, so admitting this one widens nothing.
 _CLI_ORIGINS = {"primnox-cli://localhost"}
 
+# Remote control's connector (remote/connector.py) makes the requests of a
+# browser using this PC over loopback under this name, so the routes see them the way they
+# see the window's own and the middleware below can hold them to
+# remote/policy.py. Like the CLI's, no page can send it.
+from .remote import policy as remote_policy  # noqa: E402
+_REMOTE_ORIGINS = {remote_policy.ORIGIN}
+
 
 def allowed_origins(frozen: bool) -> set[str]:
     base = set(_APP_ORIGINS) if frozen else _APP_ORIGINS | _DEV_ORIGINS
-    return base | _CLI_ORIGINS
+    return base | _CLI_ORIGINS | _REMOTE_ORIGINS
 
 
 def allowed_hosts(testing: bool) -> list[str]:
@@ -136,6 +143,8 @@ app.add_middleware(
 app.include_router(account_routes.router)
 app.include_router(study_routes.router)
 app.include_router(artifact_routes.router)
+from .remote import routes as remote_routes  # noqa: E402
+app.include_router(remote_routes.router)
 
 # CSRF defense for every state-changing HTTP route. CORS above governs
 # whether a browser lets a page READ a cross-origin response; it does
@@ -164,10 +173,17 @@ _UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 @app.middleware("http")
 async def _verify_origin(request: Request, call_next):
+    origin = request.headers.get("origin")
     if request.method in _UNSAFE_METHODS:
-        origin = request.headers.get("origin")
         if origin is not None and origin not in ALLOWED_ORIGINS:
             return JSONResponse({"detail": "Origin not allowed"}, status_code=403)
+    # The second check of what a browser using this PC may ask (the connector
+    # made the first): reads included, since some of what stays on the PC is a read.
+    if origin in _REMOTE_ORIGINS:
+        path = request.url.path + (f"?{request.url.query}" if request.url.query else "")
+        why = remote_policy.refused(request.method, path)
+        if why:
+            return JSONResponse({"detail": why}, status_code=403)
     return await call_next(request)
 
 
@@ -269,6 +285,14 @@ async def _startup() -> None:
         threading.Thread(target=computer_cursor.clear_leftover, name="primnox2-cursor-clear",
                          daemon=True).start()
 
+    # Remote control (remote/): connects to the relay only if it was switched
+    # on, and on its own thread, so a slow network never holds up start-up.
+    try:
+        from .remote import connector as remote_connector
+        remote_connector.apply(APPDATA)
+    except Exception as exc:
+        print(f"[boot] remote control not started: {exc}")
+
     # Code sessions' schedules and watchers (coding/schedules.py): one that
     # came due while Primnox was closed runs once, now.
     try:
@@ -302,6 +326,11 @@ async def _shutdown() -> None:
     try:
         from .coding import schedules as _code_schedules
         _code_schedules.stop()
+    except Exception:
+        pass
+    try:
+        from .remote import connector as remote_connector
+        remote_connector.shutdown()
     except Exception:
         pass
     global _loop, _push_sub_id

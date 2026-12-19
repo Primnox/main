@@ -28,7 +28,7 @@ import { useAccount } from '../account/context';
 import { RecoveryWords } from '../account/RecoveryWords';
 import { GuideInline } from './GuideInline';
 import { Section, useSettingsStyles } from './shared';
-import { IS_WEB } from '../../lib/platform';
+import { IS_REMOTE, IS_WEB } from '../../lib/platform';
 import { EncryptionSection } from '../../web/EncryptionSection';
 
 const useStyles = makeStyles({
@@ -289,7 +289,10 @@ export function PrivacyTab() {
         {exportDone && <ProgressBar value={exportDone.done} max={exportDone.total} aria-label="Export progress" />}
       </Section>
 
-      {!IS_WEB && (
+      {!IS_WEB && IS_REMOTE && (
+        <Section title="Encrypted database" lead="Encryption, and the twelve words that open it, can only be changed on the PC itself." />
+      )}
+      {!IS_WEB && !IS_REMOTE && (
       <Section title="Encrypted database" lead="Encrypts primnox.db at rest with a key derived from twelve words only you hold.">
         {vaultError && (
           <MessageBar intent="error" layout="multiline">

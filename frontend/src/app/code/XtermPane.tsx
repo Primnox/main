@@ -64,7 +64,12 @@ function themeFrom(el: HTMLElement) {
   };
 }
 
-type Status = 'connecting' | 'live' | 'exited' | 'closed' | 'error';
+type Status = 'connecting' | 'live' | 'exited' | 'reconnecting' | 'closed' | 'error';
+
+/* A dropped connection is tried again this many times, backing off, before the
+   pane asks for Restart: enough to ride out a backend restart or a PC used from
+   Primnox Web waking from sleep, not so many that a session that is gone keeps trying. */
+const RECONNECT_TRIES = 8;
 
 export function XtermPane({
   sessionId,
@@ -97,6 +102,7 @@ export function XtermPane({
   const [error, setError] = useState<string | null>(null);
   /* Bumped to connect again after the backend went away (it restarted). */
   const [generation, setGeneration] = useState(0);
+  const retries = useRef(0);
   const urlCb = useRef(onLocalUrl);
   urlCb.current = onLocalUrl;
 
@@ -126,8 +132,20 @@ export function XtermPane({
       `${API.replace(/^http/, 'ws')}/code/sessions/${encodeURIComponent(sessionId)}/pty?tab=${tab}&cols=${t.cols}&rows=${t.rows}`,
     );
     socket.current = ws;
+    let disposed = false;
+    let ended = false;
+    /* A connection after the first gets the shell's history back as its first
+       output. Questions the shell asked the terminal long ago are in it (\e[c,
+       "what are you?"), and xterm answers them as if typed: "[?1;2c" landed on
+       the prompt after every reconnect. While that history is written, what
+       xterm says back is dropped. */
+    let replaying = generation > 0;
+    let retry: ReturnType<typeof setTimeout> | undefined;
     const send = (msg: object) => ws.readyState === WebSocket.OPEN && ws.send(JSON.stringify(msg));
     ws.onopen = () => {
+      retries.current = 0;
+      // A shell with no history sends none: typing must not stay dropped waiting for it.
+      if (replaying) setTimeout(() => (replaying = false), 2000);
       setStatus('live');
       send({ type: 'resize', cols: t.cols, rows: t.rows });
       t.focus();
@@ -135,20 +153,35 @@ export function XtermPane({
     ws.onmessage = (e) => {
       const msg = JSON.parse(e.data);
       if (msg.type === 'output') {
-        t.write(msg.data);
+        if (replaying) t.write(msg.data, () => (replaying = false));
+        else t.write(msg.data);
         /* Colour codes split an address, so they come out before matching. */
         const plain = String(msg.data).replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '');
         for (const m of plain.match(/\bhttps?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(?::\d{2,5})?(?:\/[^\s'"`)]*)?/g) ?? [])
           urlCb.current?.(m.replace('0.0.0.0', 'localhost').replace(/[.,]$/, ''));
       }
-      else if (msg.type === 'exit') setStatus('exited');
-      else if (msg.type === 'error') {
+      else if (msg.type === 'exit') {
+        ended = true;
+        setStatus('exited');
+      } else if (msg.type === 'error') {
+        ended = true;
         setError(msg.message);
         setStatus('error');
       }
     };
-    ws.onclose = () => setStatus((st) => (st === 'error' || st === 'exited' ? st : 'closed'));
-    const input = t.onData((data) => send({ type: 'input', data }));
+    ws.onclose = () => {
+      if (disposed || ended) return;
+      // Dropped, not finished: connect again by itself (the backend keeps the shell and sends its scrollback).
+      if (retries.current >= RECONNECT_TRIES) {
+        setStatus('closed');
+        return;
+      }
+      setStatus('reconnecting');
+      retry = setTimeout(() => setGeneration((g) => g + 1), Math.min(1000 * 2 ** retries.current++, 15_000));
+    };
+    const input = t.onData((data) => {
+      if (!replaying) send({ type: 'input', data });
+    });
 
     /* Ctrl+C copies when there is a selection (and interrupts when not);
        Ctrl+V pastes, as in Windows Terminal. */
@@ -184,6 +217,8 @@ export function XtermPane({
     });
     ro.observe(el);
     return () => {
+      disposed = true;
+      if (retry) clearTimeout(retry);
       ro.disconnect();
       input.dispose();
       ws.close();
@@ -205,6 +240,7 @@ export function XtermPane({
          restarts the terminal itself). */
       setStatus('connecting');
       setError(null);
+      retries.current = 0;
       setGeneration((g) => g + 1);
       return;
     }
@@ -237,7 +273,7 @@ export function XtermPane({
         </Caption1>
         {/* Announced: "Disconnected" appeared silently, and typing went nowhere. */}
         <Caption1 role="status" className={status === 'error' ? s.bad : s.status}>
-          {status === 'connecting' ? 'Starting…' : status === 'exited' ? 'The shell exited. Restart to open a new one.' : status === 'closed' ? 'Disconnected. Restart to reconnect.' : status === 'error' ? error : ''}
+          {status === 'connecting' ? 'Starting…' : status === 'exited' ? 'The shell exited. Restart to open a new one.' : status === 'reconnecting' ? 'Disconnected. Reconnecting…' : status === 'closed' ? 'Disconnected. Restart to reconnect.' : status === 'error' ? error : ''}
         </Caption1>
         <Tooltip content="Send the selection (or the last screen) to Primnox" relationship="label">
           <Button appearance="subtle" size="small" icon={<PnxSend16 />} onClick={sendToChat} />
