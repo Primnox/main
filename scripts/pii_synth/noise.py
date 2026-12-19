@@ -21,9 +21,9 @@ INVISIBLE = ["\u200b", "\u200c", "\u200d", "\u2060", "\ufeff", "\u00ad"]
 SPACES = ["\u00a0", "\u202f", "\u2009"]
 # Postpositions and case suffixes that get written glued to a name or place.
 GLUE = {
-    "hi-Latn": ["ko", "ka", "ki", "ke", "se", "ne", "me", "ji", "bhai", "wala"],
-    "te-Latn": ["ki", "ni", "lo", "garu", "tho", "ku", "di", "ne"],
-    "ta-Latn": ["ku", "la", "kitta", "oda", "ya", "um", "sir"],
+    "hi-Latn": ["ko", "ka", "ki", "ke", "se", "ne", "me", "ji", "bhai", "wala", "di", "bhaiya", "sahab", "par", "tak"],
+    "te-Latn": ["ki", "ni", "lo", "garu", "tho", "ku", "di", "ne", "anna", "akka", "ra", "gaaru", "nunchi"],
+    "ta-Latn": ["ku", "la", "kitta", "oda", "ya", "um", "sir", "ukku", "anna", "akka", "kooda", "ta"],
     "bn-Latn": ["ke", "er", "r", "da", "di", "babu"],
     "en-IN": ["ji", "bhai"],
 }
@@ -64,7 +64,8 @@ def apply(segs: list[Seg], lang: str, rng: random.Random) -> tuple[list[Seg], li
         for s in out:
             s[0] = s[0].lower()
         done.append("lower")
-    elif r() < 0.03:
+    elif r() < 0.08:
+        # Shouted: r1 leaked "ALL CAPS NAME CALLED…" shapes the base model caught.
         for s in out:
             s[0] = s[0].upper()
         done.append("upper")
@@ -76,6 +77,11 @@ def apply(segs: list[Seg], lang: str, rng: random.Random) -> tuple[list[Seg], li
                     s[0] = s[0].lower()
             done.append("lower_values")
 
+    if r() < 0.04:   # sarcastic case on the whole text: "pLs AsK rAvI"
+        k = rng.randint(0, 1)
+        for s in out:
+            s[0] = "".join(c.upper() if (i + k) % 2 == 0 else c.lower() for i, c in enumerate(s[0]))
+        done.append("alt_case")
     if r() < 0.20:
         for s in out:
             if s[1] is None:
@@ -108,7 +114,7 @@ def apply(segs: list[Seg], lang: str, rng: random.Random) -> tuple[list[Seg], li
         done.append("leading_invisible")
 
     # Glue a postposition onto a name or place: "Srikanth ki" -> "Srikanthki".
-    if lang in GLUE and r() < 0.35:
+    if lang in GLUE and r() < 0.45:
         for i, s in enumerate(out[:-1]):
             if s[1] in NAMEISH and out[i + 1][1] is None:
                 nxt = out[i + 1][0]
@@ -117,7 +123,7 @@ def apply(segs: list[Seg], lang: str, rng: random.Random) -> tuple[list[Seg], li
                         out[i + 1][0] = nxt[1:]
                         done.append("glued")
                         break
-        if "glued" not in done and r() < 0.3:
+        if "glued" not in done and r() < 0.45:
             # No postposition after the name: append one to the plain text.
             for i, s in enumerate(out[:-1]):
                 if s[1] == "FIRSTNAME" and out[i + 1][1] is None and out[i + 1][0].startswith(" "):

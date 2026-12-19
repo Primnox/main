@@ -101,6 +101,9 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=17)
     ap.add_argument("--fp16", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="rows, for a smoke run")
+    ap.add_argument("--replay-weight", type=int, default=2,
+                    help="times each base-model-labelled replay row is seen per epoch; round 1 "
+                         "(weight 1) lost ground on French/Italian/Spanish gold")
     args = ap.parse_args()
 
     import torch
@@ -131,6 +134,9 @@ def main() -> int:
         r = load_rows(ROOT / path)
         print(f"  {path}: {len(r)} rows")
         rows += r
+    replay = [r for r in rows if str(r.get("kind", "")).startswith("replay")]
+    rows += replay * max(0, args.replay_weight - 1)
+    print(f"  replay rows {len(replay)} x{args.replay_weight}")
     if args.limit:
         random.shuffle(rows)
         rows = rows[:args.limit]

@@ -39,6 +39,9 @@ SLOT_LABEL = {
     "AMOUNT": "AMOUNT", "IPV4": "IPV4", "IPV6": "IPV6", "MAC": "MAC", "URL": "URL",
     "VEHICLEVRM": "VEHICLEVRM", "COMPANYNAME": "COMPANYNAME", "JOBTITLE": "JOBTITLE",
     "GPS": "NEARBYGPSCOORDINATE", "APIKEY": "PASSWORD",
+    "LAT": "NEARBYGPSCOORDINATE", "LONG": "NEARBYGPSCOORDINATE", "CARDEXP": "DATE",
+    "DL": "SSN", "VOTERID": "SSN", "RATIONCARD": "SSN", "UAN": "ACCOUNTNUMBER",
+    "IMEI": "PHONEIMEI", "LOCALITY": "CITY", "SOCIETY": "STREET",
 }
 
 # Language code -> Faker locales for names and places.
@@ -300,8 +303,12 @@ def _luhn(prefix: str, length: int, rng) -> str:
 
 
 def card(rng, lang):
-    n = _luhn(rng.choice(["4", "51", "52", "55", "6521", "6522", "37"]), 16, rng)
-    return rng.choice([n, " ".join(n[i:i + 4] for i in range(0, 16, 4)), "-".join(n[i:i + 4] for i in range(0, 16, 4))])
+    if rng.random() < 0.15:   # Amex: 15 digits, grouped 4-6-5
+        n = _luhn(rng.choice(["34", "37"]), 15, rng)
+        return rng.choice([n, f"{n[:4]} {n[4:10]} {n[10:]}", f"{n[:4]}-{n[4:10]}-{n[10:]}"])
+    n = _luhn(rng.choice(["4", "51", "52", "55", "6521", "6522", "2221"]), 16, rng)
+    return rng.choice([n, " ".join(n[i:i + 4] for i in range(0, 16, 4)), "-".join(n[i:i + 4] for i in range(0, 16, 4)),
+                       ".".join(n[i:i + 4] for i in range(0, 16, 4))])
 
 
 def cvv(rng, lang):
@@ -449,6 +456,59 @@ def apikey(rng, lang):
     return rng.choice(["sk_live_", "pk_", "ghp_", "AKIA", "xoxb-", "key-", ""]) + body
 
 
+LOCALITIES = ("Kukatpally Madhapur Gachibowli Miyapur Dilsukhnagar Begumpet Malkajgiri Uppal Mehdipatnam "
+              "Attapur Kothapet Velachery Adyar Tambaram Porur Koramangala Whitefield Jayanagar Malleshwaram "
+              "Andheri Borivali Powai Dadar Kothrud Baner Hadapsar Behala Rohini Saket Aliganj Vastrapur "
+              "Navrangpura Kompally Nizampet Bachupally Manikonda Tarnaka Habsiguda Sainikpuri Alwal").split()
+_SOC_A = "Prestige Sobha Aparna Hiranandani Godrej Raheja Mantri Rajapushpa Vasavi Ramky Purva Brigade".split()
+_SOC_B = "Sunrise Avenues Gardens Heights Meadows Enclave Towers Greens Lakeview Orchid Paradise Springs".split()
+
+
+def locality(rng, lang):
+    return rng.choice(LOCALITIES)
+
+
+def society(rng, lang):
+    return f"{rng.choice(_SOC_A)} {rng.choice(_SOC_B)}"
+
+
+def lat(rng, lang):
+    return f"{rng.uniform(8, 35):.{rng.choice([4, 5, 6])}f}"
+
+
+def long_(rng, lang):
+    return f"{rng.uniform(68, 97):.{rng.choice([4, 5, 6])}f}"
+
+
+def cardexp(rng, lang):
+    m, y = rng.randint(1, 12), rng.randint(25, 34)
+    return rng.choice([f"{m:02d}/{y}", f"{m:02d}/20{y}", f"{m:02d}-{y}"])
+
+
+def dl(rng, lang):
+    st = rng.choice(["TS", "AP", "TN", "KA", "MH", "DL", "WB", "UP", "KL", "GJ"])
+    n = f"{st}{rng.randint(1, 40):02d}{rng.randint(1995, 2025)}{_digits(7, rng)}"
+    return rng.choice([n, f"{n[:4]} {n[4:]}", f"{n[:2]}-{n[2:4]}-{n[4:]}"])
+
+
+def voterid(rng, lang):
+    return "".join(rng.choice(string.ascii_uppercase) for _ in range(3)) + _digits(7, rng)
+
+
+def rationcard(rng, lang):
+    st = rng.choice(["TS", "AP", "TN", "KA", "MH", "UP", "WB"])
+    return rng.choice([f"{st}-{_digits(3, rng)}-{_digits(3, rng)}-{_digits(3, rng)}", f"{st}{_digits(10, rng)}"])
+
+
+def uan(rng, lang):
+    return "10" + _digits(10, rng)
+
+
+def imei(rng, lang):
+    n = _luhn("35", 15, rng)
+    return rng.choice([n, f"{n[:2]}-{n[2:8]}-{n[8:14]}-{n[14]}", f"{n[:8]} {n[8:]}"])
+
+
 def prefix(rng, lang):
     return rng.choice({"hi-Latn": ["Shri", "Smt.", "Dr.", "Mr.", "Mrs."], "hi": ["श्री", "श्रीमती", "डॉ."],
                        "de": ["Herr", "Frau", "Dr."], "fr": ["M.", "Mme", "Dr"], "es": ["Sr.", "Sra.", "Dr."]}
@@ -465,6 +525,8 @@ _ONE = {
     "IBAN": iban, "CREDITCARDNUMBER": card, "CREDITCARDCVV": cvv, "AMOUNT": amount,
     "IPV4": ipv4, "IPV6": ipv6, "MAC": mac, "URL": url, "VEHICLEVRM": vehicle,
     "COMPANYNAME": company, "JOBTITLE": job, "GPS": gps, "APIKEY": apikey,
+    "LAT": lat, "LONG": long_, "CARDEXP": cardexp, "DL": dl, "VOTERID": voterid,
+    "RATIONCARD": rationcard, "UAN": uan, "IMEI": imei, "LOCALITY": locality, "SOCIETY": society,
 }
 
 
@@ -527,6 +589,33 @@ def modify(value: str, mod: str, lang: str, rng: random.Random) -> str:
         return "-".join(d[i:i + 3] for i in range(0, len(d), 3)) if d else value
     if mod == "initial":
         return value[:1] + "."
+    if mod == "alt":                              # "PrIyA": alternating case
+        start = rng.randint(0, 1)
+        return "".join(c.upper() if (i + start) % 2 == 0 else c.lower() for i, c in enumerate(value))
+    if mod == "homoglyph":                        # Latin letters swapped for Cyrillic look-alikes
+        table = {"a": "а", "e": "е", "o": "о", "p": "р", "c": "с", "x": "х", "i": "і", "y": "у",
+                 "A": "А", "E": "Е", "O": "О", "P": "Р", "C": "С", "H": "Н", "K": "К", "M": "М", "T": "Т", "B": "В"}
+        idx = [i for i, c in enumerate(value) if c in table]
+        pick = set(rng.sample(idx, k=max(1, len(idx) // 2))) if idx else set()
+        return "".join(table[c] if i in pick else c for i, c in enumerate(value))
+    if mod == "hyphen":                           # "Ka-vya": a hyphen inside the word
+        if len(value) < 4:
+            return value
+        i = rng.randint(1, len(value) - 2)
+        return value[:i] + "-" + value[i:]
+    if mod == "accent":                           # a combining mark on one letter
+        i = rng.randrange(len(value)) if value else 0
+        return value[:i + 1] + rng.choice(["\u0301", "\u0300", "\u0308", "\u0303"]) + value[i + 1:]
+    if mod == "mathbold":
+        out = []
+        for c in value:
+            if "A" <= c <= "Z":
+                out.append(chr(0x1D400 + ord(c) - 65))
+            elif "a" <= c <= "z":
+                out.append(chr(0x1D41A + ord(c) - 97))
+            else:
+                out.append(c)
+        return "".join(out)
     if mod == "doubled":                          # "raaahul", stretched in chat
         i = next((k for k, c in enumerate(value) if c.lower() in "aeiou"), -1)
         return value if i < 0 else value[:i] + value[i] * rng.randint(2, 4) + value[i + 1:]
@@ -544,6 +633,10 @@ def fill_mod(slot: str, mod: str | None, rng: random.Random, lang: str) -> list[
     pieces = fill(slot, rng, lang)
     if not mod:
         return pieces
-    if mod == "initial" and slot == "FULLNAME":    # "K. Srikanth": initial of the family name
-        return [(modify(t, mod, lang, rng) if l == "LASTNAME" else t, l) for t, l in pieces]
+    if mod == "initial" and slot == "FULLNAME":
+        first = next((t for t, l in pieces if l == "FIRSTNAME"), "")
+        last = next((t for t, l in pieces if l == "LASTNAME"), "")
+        if lang in INDIAN or rng.random() < 0.3:   # "S. Karthikeyan": family initial first
+            return [(last[:1] + ".", "LASTNAME"), (" ", None), (first, "FIRSTNAME")]
+        return [(first, "FIRSTNAME"), (" ", None), (last[:1] + ".", "LASTNAME")]
     return [(modify(t, mod, lang, rng) if l else t, l) for t, l in pieces]

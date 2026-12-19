@@ -61,6 +61,18 @@ def main() -> int:
             run(KAGGLE + ["datasets", "version", "-p", str(ds), "-m", "update", "-r", "zip", "-q"])
         else:
             run(KAGGLE + ["datasets", "create", "-p", str(ds), "-r", "zip", "-q"])
+        # A kernel pushed while the new version is still processing runs on the
+        # old one (or, for a new dataset, with no data at all): wait for "ready".
+        import time
+        time.sleep(10)
+        for _ in range(80):
+            status = subprocess.run(KAGGLE + ["datasets", "status", f"{args.user}/{args.dataset}"],
+                                    capture_output=True, text=True).stdout.strip().splitlines()
+            if status and status[-1].strip() == "ready":
+                break
+            time.sleep(15)
+        else:
+            raise SystemExit("the dataset never became ready; push the kernel with --skip-data later")
 
     kd = tmp / "kernel"
     kd.mkdir()

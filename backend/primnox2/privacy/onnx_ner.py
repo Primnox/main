@@ -33,9 +33,6 @@ class OnnxTokenClassifier:
         opts = ort.SessionOptions()
         if threads:
             opts.intra_op_num_threads = threads
-        # Memory-map the weights instead of copying them into the heap: most of
-        # the file is the embedding table, and only the rows a text uses are read.
-        opts.add_session_config_entry("session.use_ort_model_bytes_directly", "1")
         self.session = ort.InferenceSession(str(folder / file), sess_options=opts,
                                             providers=["CPUExecutionProvider"])
         self._inputs = {i.name for i in self.session.get_inputs()}

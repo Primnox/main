@@ -903,6 +903,235 @@ password hash bcrypt se karo
 user table me 2 lakh rows hai
 """)
 
+# ═══════════════ ROUND 2: shapes round 1 still leaked, new words ═════════════
+fam("r2_case", "en", """
+{FULLNAME:upper} PHONED ABOUT THE REFUND
+{FULLNAME:upper} WILL SIGN TOMORROW
+PLEASE ASK {FIRSTNAME:upper} TO SEND IT
+{FIRSTNAME:alt} iS sTiLl WaItInG
+{FIRSTNAME:alt} sAyS hI
+oK {FIRSTNAME:alt} wHaTeVeR
+{FULLNAME:alt} sent the file
+HELLO, I AM {FULLNAME:upper} FROM SALES, MY NUMBER IS {PHONENUMBER}
+WHERE IS {FIRSTNAME:upper}??
+remind {FIRSTNAME:lower} {LASTNAME:lower} about friday
+""")
+fam("r2_case", "hi-Latn", """
+{FIRSTNAME:upper} KO BOLO JALDI
+{FIRSTNAME:alt} kAhAn HaI
+{FULLNAME:upper} NE PAISE BHEJE
+""")
+fam("r2_unicode", "en", """
+{FULLNAME:homoglyph} phoned
+{FIRSTNAME:homoglyph} wants the report
+{FIRSTNAME:hyphen} phoned
+{FIRSTNAME:hyphen} {LASTNAME} is on leave
+{FULLNAME:accent} joined
+{FULLNAME:mathbold} posted this
+{FIRSTNAME:spaced} wrote back
+{FIRSTNAME:homoglyph} {LASTNAME:homoglyph} signed
+my name is {FULLNAME:mathbold}
+""")
+fam("r2_unicode", "hi-Latn", """
+{FIRSTNAME:homoglyph} ne call kiya
+{FIRSTNAME:hyphen} ko bol do
+""")
+fam("r2_glued", "hi-Latn", """
+{FIRSTNAME}ko batao kal milna hai
+{FIRSTNAME}ne bheja tha woh file
+{FIRSTNAME}ka kaam ho gaya
+{FIRSTNAME}ki mummy ne bulaya
+{FIRSTNAME}se puchh lena time
+{FIRSTNAME}ji ko pranaam
+{FIRSTNAME}bhaiya aa rahe hai
+{FIRSTNAME}didi ki shaadi
+{FIRSTNAME}wala ghar bik gaya
+{FIRSTNAME}sahab ne sign kiya
+{FIRSTNAME}-ji ne haan bola
+{FIRSTNAME:lower}ko call kar abhi
+""")
+fam("r2_glued", "te-Latn", """
+{FIRSTNAME}ki phone chey repu
+{FIRSTNAME}garu oppukunnaru
+{FIRSTNAME}tho matladanu
+{FIRSTNAME}ni adigaa
+{FIRSTNAME}anna vastunnadu
+{FIRSTNAME}akka ki cheppu
+{FIRSTNAME}gaaru office lo leru
+""")
+fam("r2_glued", "ta-Latn", """
+{FIRSTNAME}ukku call pannu
+{FIRSTNAME}kitta kettu sollu
+{FIRSTNAME}oda bike enga
+{FIRSTNAME}anna vandhutaru
+{FIRSTNAME}akka kalyanam
+{FIRSTNAME}kooda poren
+""")
+fam("r2_glued", "en", """
+{FIRSTNAME}s laptop is broken
+{FIRSTNAME}'s and {FIRSTNAME}'s shifts clash
+{FIRSTNAME}&{FIRSTNAME} anniversary dinner
+{FIRSTNAME}/{FIRSTNAME} to sign off
+{FIRSTNAME}+{FIRSTNAME} forever
+#{FIRSTNAME}{LASTNAME} trending
+@{FIRSTNAME:lower}{LASTNAME:lower} check dm
+""")
+fam("r2_hosts", "en", """
+DESKTOP-{FIRSTNAME:upper}{BUILDINGNUMBER} is not responding
+LAPTOP-{FIRSTNAME:upper} went to sleep
+{FIRSTNAME:lower}-macbook.local is offline
+{FIRSTNAME:lower}s-iphone joined the network
+wifi {FIRSTNAME}_Home_5G keeps dropping
+{FIRSTNAME}'s iPad wants to connect
+{FIRSTNAME}'s Galaxy S24 found nearby
+connect to {FIRSTNAME:upper}-PC\\share
+printer on {FIRSTNAME:lower}-desktop is jammed
+bluetooth: {FIRSTNAME}'s AirPods
+hostname {FIRSTNAME:lower}{LASTNAME:lower}-dell
+file {FIRSTNAME}_{LASTNAME}_payslip_march.pdf
+{FIRSTNAME:lower}_{LASTNAME:lower}_aadhaar.jpg uploaded
+var {FIRSTNAME:lower}{LASTNAME} = loadUser()
+""")
+fam("r2_financial", "en", """
+card {CREDITCARDNUMBER} expiry {CARDEXP} cvv {CREDITCARDCVV}
+exp {CARDEXP}, cvc {CREDITCARDCVV}
+valid thru {CARDEXP}
+card ending {CREDITCARDNUMBER}, expires {CARDEXP}
+amex {CREDITCARDNUMBER}
+visa {CREDITCARDNUMBER:spaced}
+""")
+fam("r2_financial", "hi-Latn", """
+card {CREDITCARDNUMBER} expiry {CARDEXP} hai
+""")
+fam("r2_network", "en", """
+latitude {LAT} longitude {LONG}
+lat: {LAT}, lng: {LONG}
+lat {LAT} lon {LONG}
+coords {LAT} / {LONG}
+{"lat": {LAT}, "lng": {LONG}}
+IMEI {IMEI}
+imei no {IMEI}
+my phone imei is {IMEI}
+""")
+fam("r2_ids", "en-IN", """
+driving licence {DL}
+DL number {DL}
+licence no {DL} valid till {DATE}
+voter id {VOTERID}
+EPIC no {VOTERID}
+ration card {RATIONCARD}
+UAN {UAN} for EPF
+PF UAN number {UAN}
+""")
+fam("r2_ids", "hi-Latn", """
+mera DL {DL} hai
+voter card {VOTERID}
+ration card number {RATIONCARD} hai
+""")
+fam("r2_address", "en-IN", """
+{SECONDARYADDRESS}, {SOCIETY}, {LOCALITY}, {CITY} {ZIPCODE}
+Flat {BUILDINGNUMBER}, {SOCIETY}, {LOCALITY}
+{BUILDINGNUMBER}, {SOCIETY}, {LOCALITY} West {ZIPCODE}
+Door no {BUILDINGNUMBER}, {LOCALITY}
+H.No {BUILDINGNUMBER}, near {LOCALITY} metro, {CITY}
+staying in {LOCALITY} now
+{LOCALITY} lo flat teesukunna
+party at my place in {LOCALITY}
+""")
+fam("r2_address", "hi-Latn", """
+{LOCALITY} mein ghar liya hai
+kal {FIRSTNAME} bhai ke ghar party hai, {LOCALITY} mein
+{SOCIETY}, {LOCALITY} pe aa jao
+""")
+fam("r2_address", "te-Latn", """
+{LOCALITY} lo untunna
+{SOCIETY} daggara, {LOCALITY}
+""")
+fam("r2_names", "en-IN", """
+{FULLNAME:initial} will join the call
+{FULLNAME:initial} sent the PR
+Shri {FULLNAME}, Ward {BUILDINGNUMBER}
+Smt. {FULLNAME}, w/o {FULLNAME}
+{FIRSTNAME} s/o {FIRSTNAME}
+Dr. {FULLNAME:initial} (cardiology)
+""")
+fam("r2_structured", "en", """
+<customer><name>{FULLNAME}</name><mobile>{PHONENUMBER}</mobile></customer>
+<contact name="{FULLNAME}" phone="{PHONENUMBER}"/>
+{FIRSTNAME}\t{LASTNAME}\t{PHONENUMBER}\t{CITY}
+{FULLNAME}|{EMAIL}|{CITY}
+"{FULLNAME}","{PHONENUMBER}","{CITY}"
+""")
+fam("r2_chat", "en", """
+{FIRSTNAME:lower}: bro where are you\\n{FIRSTNAME:lower}: coming in 5
+{FIRSTNAME:lower}: ok\\n{FIRSTNAME:lower}: send the pdf\\n{FIRSTNAME:lower}: done
+{FIRSTNAME}: are we meeting?\\n{FIRSTNAME}: yes at {TIME}
+""")
+fam("r2_chat", "hi-Latn", """
+{FIRSTNAME:lower}: kahan hai\\n{FIRSTNAME:lower}: bas pahunch raha
+{FIRSTNAME:lower}: khana kha liya?\\n{FIRSTNAME:lower}: haan
+""")
+fam("r2_long", "en", """
+The service runs three replicas behind the load balancer and the cache absorbs most reads, so the database only sees writes and cold keys. Deploys go out on Tuesdays. If paging fires at night, the on-call this week is {FIRSTNAME}, reachable on {PHONENUMBER}.
+We reviewed the quarterly numbers, the churn analysis and the onboarding funnel. The survey closed with a decent response rate and most complaints were about pricing pages. For the raw export, email {EMAIL} or ping {FULLNAME}.
+""")
+fam("r2_dual_names", "en", """
+{FIRSTNAME} signed off on the budget
+{FIRSTNAME} aunty brought sweets
+{FIRSTNAME} uncle called from {CITY}
+{FIRSTNAME} ji's shop is closed today
+""")
+
+# kinship and address words the red team does NOT use (build.py drops any it does)
+fam("r2_neg_kinship", "mixed", """
+chachi ne kheer banayi
+mausi aa rahi hai kal
+fufa ji ka phone aaya
+taiji ki tabiyat theek nahi
+tauji ne bola ruk jao
+dadu ne kahani sunayi
+peddamma ki cheppu
+chinnamma vachindi
+peddananna ki phone chey
+mavayya ki cheppu
+atta ki birthday
+bava vastunnadu
+vadina ki thanks cheppu
+chithi saapadu senjaanga
+periyamma ooruku poraanga
+chithappa kitta kelu
+athai veetla irukken
+kaka ne bolavla
+kaki ne poha banavla
+mami la phone kar
+pishi ke bolo
+mashi eshechhe
+jethu ki bollo?
+boudi ranna korchhe
+dida ghumachhe
+thatha paper padikiraaru
+paati kovilukku ponaanga
+ajji ke phone maadu
+aaji la sanga
+doctor saab aa gaye
+guruji ka ashirwad
+pandit ji ne muhurat bataya
+bhaisaab kahan chale
+seth ji ki dukaan band hai
+""")
+fam("r2_neg_lookalike", "mixed", """
+ganga ghat pe aarti dekhi
+yamuna ka paani ganda hai
+lakshmi pooja ki taiyari
+saraswati vandana gaayi
+krishna janmashtami pe mela
+shiva temple me bheed thi
+august is the hottest month
+the summit was in june
+diwali ki chhutti kab hai
+sankranti ki shubhakankshalu
+""")
+
 # ── frame products: the same shape in many sentences ─────────────────────────
 _INTRO_EN = ["my name is", "I'm", "this is", "it's", "call me", "you can reach",
              "please ask for", "signed", "regards,", "talk to", "meet", "say hi to"]
