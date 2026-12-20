@@ -14,6 +14,13 @@ upcast back to fp32 in RAM at load time (transformers' default), so CPU inferenc
 is unaffected — this only shrinks the shipped bundle, not runtime precision.
 
 Skips framework duplicates (TF/Flax/ONNX) to keep the bundle lean.
+
+    python fetch_pii_model.py --nym
+
+fetches the multilingual model instead (mirror v2: nym trained on the
+mirror's own labels, ONNX, 250 MB; docs/PII_NYM.md), from the private Kaggle
+dataset it is kept in. That needs the Kaggle CLI signed in (KAGGLE_API_TOKEN).
+mirror.py loads it through onnx_ner because the folder holds model_int8.onnx.
 """
 
 import json
@@ -43,7 +50,39 @@ def _dir_mb() -> float:
     return sum(p.stat().st_size for p in DEST.rglob("*") if p.is_file()) / 1e6
 
 
+NYM_DATASET = "anikethpani/primnox-pii-nym-onnx"
+NYM_FILES = {"model_int8.onnx", "config.json", "tokenizer.json", "tokenizer_config.json"}
+
+
+def fetch_nym() -> None:
+    import shutil
+    import subprocess
+    import sys
+    import tempfile
+
+    if (DEST / "model_int8.onnx").exists():
+        print(f"ONNX model already at {DEST} ({_dir_mb():.0f} MB) - nothing to do.")
+        return
+    tmp = Path(tempfile.mkdtemp())
+    subprocess.run([sys.executable, "-m", "kaggle", "datasets", "download", NYM_DATASET,
+                    "-p", str(tmp), "--unzip"], check=True)
+    if DEST.exists():
+        shutil.rmtree(DEST)        # a DeBERTa copy here would be bundled alongside
+    DEST.mkdir(parents=True)
+    for f in tmp.rglob("*"):
+        if f.name in NYM_FILES:
+            shutil.copy2(f, DEST / f.name)
+    missing = NYM_FILES - {p.name for p in DEST.iterdir()}
+    if missing:
+        raise SystemExit(f"the dataset is missing {sorted(missing)}")
+    print(f"Done. ONNX bundle: {_dir_mb():.0f} MB at {DEST}")
+
+
 def main() -> None:
+    import sys
+    if "--nym" in sys.argv:
+        fetch_nym()
+        return
     # Idempotent: if the on-disk copy is already fp16, don't re-pull the fp32 file.
     if _already_fp16():
         print(f"Model already fp16 at {DEST} ({_dir_mb():.0f} MB) — nothing to do.")
