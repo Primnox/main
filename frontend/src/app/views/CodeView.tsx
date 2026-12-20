@@ -59,6 +59,7 @@ import {
 } from '../code/CodeParts';
 import { commandLabel } from '../code/commandLabel';
 import { BackgroundBar } from '../code/BackgroundBar';
+import { escapeStopsReply } from '../code/escape';
 import { turnChanges } from '../code/turnChanges';
 import { fmtElapsed, nowDoing, runningKind, stepKind, turnTasks } from '../code/nowDoing';
 import { COMMANDS, MODES, CodeComposer, EffortPicker, type ComposerHandle } from '../code/CodeComposer';
@@ -1536,6 +1537,20 @@ function Session({
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  /* Esc stops the running reply wherever the focus is (code/escape.ts). */
+  const runningId = running?.id;
+  useEffect(() => {
+    if (!runningId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!escapeStopsReply(e)) return;
+      e.preventDefault();
+      code.cancel(runningId).catch((err) => setActionError(`Could not stop it. ${codeError(err)}`));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- code.cancel is stable per session
+  }, [runningId]);
+
   /* Follow the newest step while the reader is at the bottom; stop following
      as soon as they scroll up to read something. */
   const onScroll = () => {
@@ -2918,6 +2933,8 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
       };
     case 'code_batch':
       return { verb: 'Split into parts', target: String(a.goal ?? ''), icon: <PnxPeople16 /> };
+    case 'code_add_folder':
+      return { verb: 'Add folder', target: String(a.folder ?? ''), icon: <PnxFolder16 /> };
     case 'code_agent': {
       const tasks: string[] = Array.isArray(a.tasks) ? a.tasks.map(String) : a.tasks ? [String(a.tasks)] : [];
       return {
@@ -3155,7 +3172,9 @@ export function PermissionCard({
         ? `${item.detail || 'Change a file'}?`
         : item.action === 'code_batch'
           ? `${item.detail.replace(/ at once for: [\s\S]*$/, '') || 'Start these sessions'}?`
-          : `Allow ${item.action.replace(/_/g, ' ')}?`;
+          : item.action === 'code_add_folder'
+            ? 'Add this folder to the session?'
+            : `Allow ${item.action.replace(/_/g, ' ')}?`;
   const isDiff = !!item.code && /^(---|\+\+\+|@@)/m.test(item.code);
   const folder = useContext(FolderContext);
   const risk = item.action === 'code_run' && item.code ? riskOf(item.code) : null;

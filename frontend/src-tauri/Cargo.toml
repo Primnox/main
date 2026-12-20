@@ -45,7 +45,8 @@ base64 = "0.22"
 # the computer-use panel can sit clear of it (src/presence.rs). Already in the
 # tree through Tauri; only these two features are added.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
+# Win32_UI_Shell: ShellExecuteW opens a link in the default browser (src/links.rs).
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 [profile.release]
 codegen-units = 1

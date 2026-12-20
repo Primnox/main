@@ -9,6 +9,7 @@
  *              for people shown the beta condition) their chats
  *   Activity   who changed what, and who opened whose chats */
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { inTauri } from '../lib/updates';
 import {
   Badge,
   Body1,
@@ -806,14 +807,19 @@ function ActivityTab() {
 
 // ── the page ────────────────────────────────────────────────────────────────
 
-/** Opens the docs, which only admins and managers may read (web/server/src/docs.ts). The tab
- * opens on the click itself, before the server answers, or a popup blocker would stop it. */
-export async function openDocs(): Promise<string | null> {
-  const w = window.open('', '_blank');
+/** Opens the docs, which only admins and managers may read (web/server/src/docs.ts). In a
+ * browser the tab opens on the click itself, before the server answers, or a popup blocker would
+ * stop it. The desktop app has no popup blocker: its shell hands the address to the system browser
+ * (src-tauri/src/links.rs) and window.open returns null by design. Either way the app's own window
+ * is never sent to the docs: it has no back button there (reported 2026-12-20). */
+export async function openDocs(desktop: boolean = inTauri()): Promise<string | null> {
+  const w = desktop ? null : window.open('', '_blank');
   if (w) w.opener = null;
   try {
     const { url } = await call<{ url: string }>('POST', '/docs');
     if (w) w.location.href = url;
+    else if (desktop) window.open(url, '_blank', 'noopener,noreferrer');
+    // A browser that blocked the tab still has its own back button.
     else window.location.assign(url);
     return null;
   } catch (e) {

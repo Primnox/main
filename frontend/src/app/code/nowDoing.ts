@@ -64,6 +64,8 @@ function toolPhrase(t: ToolItem): string | null {
       const tasks = Array.isArray(a.tasks) ? a.tasks : a.tasks ? [a.tasks] : [];
       return tasks.length > 1 ? `Sending ${tasks.length} helpers to look around` : `Sending a helper: ${clip(String(tasks[0] ?? ''), 50)}`;
     }
+    case 'code_add_folder':
+      return a.folder ? `Asking to add ${clip(String(a.folder), 60)}` : 'Asking for another folder';
     case 'code_output':
       return `Checking on ${a.id ?? 'a command'}`;
     case 'code_stop':

@@ -104,6 +104,44 @@ def test_folders_that_cannot_be_added_say_why(client, tmp_path):
         assert r.status_code == 400 and why in r.json()["detail"], folder
 
 
+def test_the_model_asks_for_a_folder_and_works_there_once_the_user_agrees(tmp_path):
+    """Before code_add_folder the model could only tell the user to add a folder
+    themselves, and the request ended there (reported 2026-12-20)."""
+    app, lib = tmp_path / "app", tmp_path / "lib"
+    _put(app / "a.txt", "app")
+    _put(lib / "f.txt", "in lib")
+    conv = sessions.create(str(app))["id"]
+    ctx = ToolContext(conversation_id=conv, turn_id="t")
+    with pytest.raises(code_tools.Refused, match="code_add_folder"):
+        code_tools._inside(app.resolve(), str(lib / "f.txt"), ctx)
+
+    spec = registry.get("code_add_folder")
+    # It asks every time: no mode, rule or auto-approve setting answers for the user.
+    assert spec.always_ask and spec.danger == registry.HIGH
+    assert spec.precheck({"folder": str(lib)}, ctx) is None
+    assert "Read the other project" in spec.prompt({"folder": str(lib), "reason": "Read the other project."})
+
+    out = spec.handler({"folder": str(lib)}, ctx)
+    assert out["status"] == "success" and str(lib.resolve()) in out["output"]
+    assert code_tools._inside(app.resolve(), str(lib / "f.txt"), ctx) == (lib / "f.txt").resolve()
+
+
+def test_the_model_cannot_ask_for_primnox_own_data(tmp_path):
+    app = tmp_path / "app"
+    app.mkdir()
+    conv = sessions.create(str(app))["id"]
+    ctx = ToolContext(conversation_id=conv, turn_id="t")
+    check = registry.get("code_add_folder").precheck
+    data = paths.root().resolve()
+    (data / "assets").mkdir(parents=True, exist_ok=True)
+    for folder in (data, data / "assets", data.parent):
+        assert "Primnox's own data" in (check({"folder": str(folder)}, ctx) or ""), folder
+    assert "whole drive" in check({"folder": tmp_path.anchor}, ctx)
+    assert "does not exist" in check({"folder": str(tmp_path / "nope")}, ctx)
+    # Refused before the user is ever asked, and nothing was added.
+    assert dirs.listed(conv) == []
+
+
 # ── output styles ────────────────────────────────────────────────────────────
 def test_a_style_is_chosen_for_the_project_and_reaches_the_prompt(client, tmp_path):
     _put(tmp_path / ".claude/output-styles/pirate.md", "---\nname: Pirate\ndescription: Arr\n---\nTalk like a pirate.")

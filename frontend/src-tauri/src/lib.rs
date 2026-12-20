@@ -21,6 +21,7 @@
 pub mod backend;
 pub mod browser;
 pub mod presence;
+pub mod links;
 pub mod updater;
 pub mod window_state;
 
@@ -76,7 +77,13 @@ pub fn run() {
                 .find(|w| w.label == "main")
                 .cloned()
                 .ok_or("tauri.conf.json has no main window")?;
-            let mut builder = WebviewWindowBuilder::from_config(handle, &config)?;
+            let mut builder = WebviewWindowBuilder::from_config(handle, &config)?
+                // A link meant for a new window opens in the browser (links.rs);
+                // the app's own window never becomes a page it can't leave.
+                .on_new_window(|url, _features| {
+                    links::open_outside(&url);
+                    tauri::webview::NewWindowResponse::Deny
+                });
             if let Some(port) = port {
                 builder = builder.initialization_script(backend::api_script(port));
             }

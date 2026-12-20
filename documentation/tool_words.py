@@ -12,6 +12,7 @@ TOOLS = {
         "code_run": "Runs a command in the project folder, or starts one in the background",
         "code_output": "Reads what a background command printed since last time",
         "code_stop": "Stops a background command it started",
+        "code_add_folder": "Asks you to add a folder outside the project to the session, so it can work there too",
         "code_batch": "Splits one large change into parts done at the same time. You see the parts first",
         "code_check": "Runs the check you set for the project",
         "code_plan": "Shows and updates the task list",

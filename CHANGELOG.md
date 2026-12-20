@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### Code asks for a folder instead of giving up (2026-12-20)
+
+When you ask about files outside a Code session's folder, Primnox now asks "Let Primnox read and change
+files in this folder too" and carries on once you agree, as Claude Code does. Before, it could only tell
+you to add the folder yourself and ask again. It asks every time, whatever the mode, and it can never be
+given Primnox's own data folder (your chats, account and keys).
+
+### Esc stops a reply from anywhere in Code (2026-12-20)
+
+Esc stopped the running reply only while the cursor was in the message box; after a click on a step or
+the transcript it did nothing. It now stops it from anywhere in the session, except in a text field or an
+open dialog or menu, where Esc already means something. Background commands (a dev server) still stop with
+their own Stop button.
+
+### Links open in your browser, and Docs no longer takes over the window (2026-12-20)
+
+On the desktop, links meant for a new window (Admin's Docs, web pages in the side panel) did nothing, and
+Docs then loaded in the app's own window, with no title bar or way back but Alt+F4. They now open in your
+default browser. Only web and mail addresses leave the app.
+
 ### Primnox Web signs in like the desktop app (2026-12-20)
 
 Primnox Web's sign-in is now the desktop's: the drop and "Who are you?" on one side, email and password

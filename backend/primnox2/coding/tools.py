@@ -108,7 +108,8 @@ def _inside(root: Path, rel: str | None, ctx: "ToolContext | None" = None) -> Pa
         return real
     also = f", or a full path inside {', '.join(map(str, added))}" if added else ""
     raise Refused(f"{raw} is outside the project folder ({root}). Use a path inside it, "
-                  f"relative to the folder{also}.")
+                  f"relative to the folder{also}. If the user wants you to work outside it, ask to add "
+                  f"that folder with code_add_folder: the user is asked, and you can go on once they agree.")
 
 
 def _rel(root: Path, path: Path) -> str:
@@ -635,6 +636,50 @@ _spec(name="code_agent",
                                            "to a named agent of this project, give {\"agent\": name, "
                                            "\"task\": question} instead of a string"}},
       handler=_agent, danger=LOW)
+
+@_guard
+def _add_folder(args: dict, ctx: ToolContext) -> dict:
+    """Runs only after the person said yes (always_ask): the folder joins the session."""
+    _root(ctx)
+    try:
+        folders = dirs.add(ctx.conversation_id, str(args.get("folder") or ""), asked_by_model=True)
+    except sessions.FolderError as exc:
+        raise Refused(str(exc))
+    real = str(dirs.check(ctx.conversation_id, str(args.get("folder") or ""), asked_by_model=True))
+    return _result("success", f"added {real}",
+                   f"The user added {real} to this session. Name files there by their full path, and give "
+                   f"code_search, code_list and code_map that path: a search with no path looks only in "
+                   f"the project folder.", folders=folders)
+
+
+def _add_folder_precheck(args: dict, ctx: ToolContext) -> str | None:
+    """Said before the user is asked: a folder that can't be added is not put to them."""
+    if sessions.folder_for(ctx.conversation_id) is None:
+        return "The code_* tools work only in a Code session, and this conversation is not one."
+    try:
+        dirs.check(ctx.conversation_id, str(args.get("folder") or ""), asked_by_model=True)
+    except sessions.FolderError as exc:
+        return str(exc)
+    return None
+
+
+# Claude Code asks "allow access to this folder?" when it needs one outside its
+# own; before this the model could only tell the person to go and add it, and
+# a request to look at another project from a session opened elsewhere
+# ended there (reported 2026-12-20). Always asks, whatever the mode or rules:
+# the folder boundary is the question.
+_spec(name="code_add_folder",
+      description="Ask the user to add a folder outside the project to this session, so the code_* tools can "
+                  "read, search and change files there. Use it when the user asks about files in another "
+                  "folder; the user approves each one. Give the full path.",
+      parameters={"folder": {"type": "string", "required": True, "description": "Full path of the folder"},
+                  "reason": {"type": "string", "required": False,
+                             "description": "Why, in a few plain words the user reads, e.g. \"Read the "
+                                            "Primnox code you asked about\""}},
+      handler=_add_folder, danger=HIGH, always_ask=True, precheck=_add_folder_precheck,
+      preview=lambda a, ctx: str(a.get("folder") or ""),
+      prompt=lambda a: ("Let Primnox read and change files in this folder too"
+                        + (f": {str(a['reason']).strip().rstrip('.')}" if str(a.get("reason") or "").strip() else "")))
 
 _spec(name="code_check",
       description="Run the project's own check (lint, typecheck or tests) that the user set for this "

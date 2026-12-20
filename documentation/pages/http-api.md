@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 289 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 305 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. A request that changes something must come from an origin Primnox knows, or with none at all; a web page you happen to have open is refused.
@@ -100,9 +100,11 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 |---|---|
 | `POST` `/code/batches/{batch_id}/discard` | {conversation_id}: throw one part away. |
 | `POST` `/code/batches/{batch_id}/merge` | {conversation_id}: keep one finished part. |
+| `GET` `/code/folder-branches` | A folder's branches before a session exists (the start screen's Branch menu). |
 | `GET` `/code/import` | What other coding apps on this PC have that Primnox can use. |
 | `POST` `/code/import` | {ids}: copy these. |
 | `GET` `/code/insights` | How Code was used lately, counted on this machine. |
+| `POST` `/code/new-project` | Start from scratch: a new empty folder to work in. |
 | `POST` `/code/pick-folder` | Blocks until the person chooses or cancels; null when they cancel. |
 | `GET` `/code/plugins` | Code plugins. |
 | `POST` `/code/plugins` | {source: a git URL (…#branch) or a folder, subdir?}. |
@@ -463,6 +465,25 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/vault/disable` | Vault disable. |
 | `POST` `/vault/phrase` | A phrase to show, with nothing switched on yet. |
 | `POST` `/vault/setup` | Vault setup. |
+
+## web
+
+| Route | What it does |
+|---|---|
+| `POST` `/web/admin/docs` | Admin docs. |
+| `POST` `/web/admin/invite` | Admin invite. |
+| `GET` `/web/admin/log` | Admin log. |
+| `GET` `/web/admin/me` | Admin me. |
+| `GET` `/web/admin/overview` | Admin overview. |
+| `GET` `/web/admin/people` | Admin people. |
+| `GET` `/web/admin/people/{email}` | Admin person. |
+| `PUT` `/web/admin/people/{email}` | Admin set role. |
+| `GET` `/web/admin/people/{email}/chats` | Admin chats. |
+| `PUT` `/web/admin/people/{email}/credit` | Admin set credit. |
+| `POST` `/web/admin/people/{email}/fresh-key` | Admin fresh key. |
+| `GET` `/web/devices` | Devices. |
+| `POST` `/web/devices/sign-out-others` | Devices sign out others. |
+| `DELETE` `/web/devices/{session_id}` | Device sign out. |
 
 ## workspaces
 

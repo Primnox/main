@@ -4,7 +4,7 @@ lead: Everything the model can ask Primnox to do, and which of it asks you first
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-Primnox has 91 tools on Windows. The model asks for one, the app checks the request, asks you if it has to, runs it and hands back the result.
+Primnox has 92 tools on Windows. The model asks for one, the app checks the request, asks you if it has to, runs it and hands back the result.
 
 Under **Takes**, a `?` marks what can be left out. Under **Asks**: *every time* can't be switched off in Settings; *when set to* follows **Settings › Advanced › Permissions**; *no* only reads, or changes something inside Primnox that you can undo.
 
@@ -25,6 +25,7 @@ In a [Code session](code-permissions.html) the session's mode and the project's 
 | `code_run` | Runs a command in the project folder, or starts one in the background | `command`, `description`?, `background`? | every time |
 | `code_output` | Reads what a background command printed since last time | `id`, `wait`? | no |
 | `code_stop` | Stops a background command it started | `id` | no |
+| `code_add_folder` | Asks you to add a folder outside the project to the session, so it can work there too | `folder`, `reason`? | every time |
 | `code_batch` | Splits one large change into parts done at the same time. You see the parts first | `goal`, `parts` | every time |
 | `code_check` | Runs the check you set for the project | nothing | no |
 | `code_plan` | Shows and updates the task list | `steps` | no |
