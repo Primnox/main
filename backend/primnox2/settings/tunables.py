@@ -375,6 +375,17 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "was stopped fourteen files into an app (2026-12-17). What keeps a long job "
        "in hand is the daily limit, the Stop button, and the check for a model "
        "repeating itself."),
+    _t("tools.native_calls", 1, int, 0, 1,
+       "Send the tools to a cloud model in the request, so it calls them in its own format (1), "
+       "or only describe them in the prompt (0).",
+       "Off, every call is written as text and read back: DeepSeek through OpenRouter then "
+       "lost 7 replies in 20 to suppliers that lift its own call out and send nothing. On, "
+       "the tool list is sent each step (cached with the rest of the prompt). Models on this "
+       "computer always use the text form."),
+    _t("tools.calls_per_reply", 8, int, 1, 20,
+       "Tool calls the model may make in one reply, when each only reads.",
+       "At 1 every read is its own round trip that re-sends the conversation: an 84-slide "
+       "deck took 30 steps. Calls that change something still run one at a time."),
     _t("tools.inline_output_chars", 2_000, int, 200, 200_000,
        "Characters of tool output shown to the model inline.",
        "The remainder is stored as an asset and referenced instead. Raising "

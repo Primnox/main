@@ -28,6 +28,8 @@ It misses some. In our own test of hard cases about one in five got through. [Kn
 
 It's on by default. The switch is in **Settings › Privacy & Security**.
 
+While it's on, pictures you attach stay on your computer: a placeholder can go in place of a name, but not in place of a face or a photographed letter. A hosted model gets the text Primnox read in the picture, checked like the rest. With it off, a model that can see gets the picture itself.
+
 ## Encrypt the database
 
 **Settings › Privacy & Security › Encrypted database** encrypts everything Primnox keeps, with a key made from 12 words. It is off until you turn it on. Write the words on paper: they are the only way in, and Primnox can't recover them.

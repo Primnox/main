@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+### How Primnox talks to a model, brought level with Claude Code (2026-12-21)
+
+Compared line by line with Claude Code (`docs/claude-code-parity.md`), the gaps were underneath the screens:
+
+- **Native tool calls.** A cloud model is now sent the tools in the request on every step and calls them
+  in its own format; they were sent only as a retry after a silent reply, and every call was otherwise
+  written as text and parsed back. DeepSeek through OpenRouter lost 7 replies in 20 that way. The direct
+  Anthropic route sends them too and reads `tool_use` back. Models on this computer keep the text form.
+  A model with no tool support is asked again without them. `tools.native_calls` switches it.
+- **Several calls in one reply.** The prompt said "One tool call per reply" and only the first ran; the
+  rest were dropped without a word. Calls that only read (files, lists, searches) now run together, up to
+  `tools.calls_per_reply` (8); one that changes something runs alone and the model is told what didn't run.
+- **Caching for every provider.** Only the direct Anthropic route asked for it. Through OpenRouter, Claude,
+  Gemini and Qwen now get `cache_control` on the fixed preamble and the end of the conversation, and every
+  conversation sends a `session_id` (a hash) so OpenRouter keeps it with one provider and its cache.
+- **Cache counted.** `prompt_tokens_details.cached_tokens`, `cache_write_tokens` and DeepSeek's
+  `prompt_cache_hit_tokens` are read; Usage showed 0 cache reads for DeepSeek, where caching happens on
+  every step.
+- **Pictures to models that can see.** A picture reached the model only as OCR text. Claude, GPT, Gemini,
+  Grok, Qwen-VL, Pixtral and the like now get it (resized to 1568 px, four a message); others get the text.
+  With the Privacy Mirror on, pictures stay on the PC: a picture can't be scrubbed.
+- **Helpers' cost.** Code helper agents threw their usage away; each one's tokens and cost are now counted
+  into the turn and shown in its summary.
+- **Code:** `!npm test` runs a command as typed with its output kept in the session; a status line of your
+  own from `statusLine` in `code_settings.json` (never a project's); "think hard" and "ultrathink" raise the
+  effort for one request.
+
 ### Decks look like Primnox, and fit (2026-12-20)
 
 A deck from DeepSeek Flash was 13 slides of text boxes in Cambria and Calibri: the PowerPoint skill was

@@ -52,6 +52,9 @@ then ask. It reads, edits and runs commands in that folder.
   ("Running the tests… 1m 12s · 2/3"); click it for the task list.
 - Panes: Changes (diff, revert a part, commit, push, pull request), Terminal,
   Browser beside the session, Tasks.
+- "!npm test" runs a command as typed, no model; its output stays in the session.
+  A status line of your own: "statusLine" in code_settings.json (your own only).
+  "think hard" / "ultrathink" raise the effort for one request.
 - Typing while it works steers it after its current step. A message it never
   read is sent next, or put back in the box if the request was stopped.
 - Esc stops a running request from anywhere in the session (not while

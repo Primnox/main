@@ -288,7 +288,33 @@ def _run_tool(name: str, args: dict, ctx: ToolContext, allowed: tuple[str, ...] 
     return f"[tool {name}] {res.get('status', 'success')}: {res.get('summary', '')}\n{out}"
 
 
-def _one(task: str, folder: str, ctx: ToolContext, no: int, total: int, agent: "Agent | None" = None) -> str:
+# What one helper spent. Until 2026-12-21 every helper call passed `usage={}` and
+# threw the count away: a Code turn that sent three helpers off reading showed
+# only its own tokens, and nothing said what each helper cost.
+_USAGE_FIELDS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+
+
+def _add_usage(spent: dict, step: dict) -> None:
+    for key in _USAGE_FIELDS:
+        spent[key] = spent.get(key, 0) + int(step.get(key) or 0)
+    if step.get("cost_usd") is not None:
+        spent["cost_usd"] = spent.get("cost_usd", 0.0) + float(step["cost_usd"])
+    spent["model_calls"] = spent.get("model_calls", 0) + 1
+    spent["model"] = step.get("model") or spent.get("model")
+
+
+def total_usage(spent: "list[dict]") -> dict:
+    out: dict = {}
+    for one in spent:
+        for key in (*_USAGE_FIELDS, "model_calls"):
+            out[key] = out.get(key, 0) + int(one.get(key) or 0)
+        if one.get("cost_usd") is not None:
+            out["cost_usd"] = out.get("cost_usd", 0.0) + float(one["cost_usd"])
+    return out
+
+
+def _one(task: str, folder: str, ctx: ToolContext, no: int, total: int, agent: "Agent | None" = None,
+         spent: "dict | None" = None) -> str:
     """One helper, with the project's SubagentStart and SubagentStop hooks either side of it."""
     from . import hooks
     kind = agent.name if agent else "helper"
@@ -302,12 +328,13 @@ def _one(task: str, folder: str, ctx: ToolContext, no: int, total: int, agent: "
         return f"(not started: {begun.reason})"
     if begun.context:
         task += "\n\nFrom this project's hooks:\n" + "\n".join(begun.context)
-    report = _work(task, folder, ctx, no, total, agent)
+    report = _work(task, folder, ctx, no, total, agent, spent)
     hooks.tell("SubagentStop", folder, ctx.conversation_id, {**about, "last_message": report[:2000]}, name=kind)
     return report
 
 
-def _work(task: str, folder: str, ctx: ToolContext, no: int, total: int, agent: "Agent | None" = None) -> str:
+def _work(task: str, folder: str, ctx: ToolContext, no: int, total: int, agent: "Agent | None" = None,
+          spent: "dict | None" = None) -> str:
     from ..tools import runtime
 
     tag = f"[{no}{' ' + agent.name if agent else ''}] " if total > 1 else (f"[{agent.name}] " if agent else "")
@@ -327,7 +354,10 @@ def _work(task: str, folder: str, ctx: ToolContext, no: int, total: int, agent: 
             return "(stopped)"
         if step == limit:
             messages.append({"role": "user", "content": "[helper] No more tool calls. Report what you found now."})
-        reply = "".join(gateway.stream_completion(messages, usage={}, **model_kw)).strip()
+        step_usage: dict = {}
+        reply = "".join(gateway.stream_completion(messages, usage=step_usage, **model_kw)).strip()
+        if spent is not None:
+            _add_usage(spent, step_usage)
         calls = [] if step == limit else runtime.parse_calls(reply)
         if not calls:
             _say(ctx, f"{tag}Reported back")
@@ -348,16 +378,24 @@ def run(tasks: list[str], folder: str, ctx: ToolContext,
         agents: "list[Agent | None] | None" = None) -> list[tuple[str, str]]:
     """Each task with its helper's report, in the order given. They run at once.
     `agents`, when given, names the agent for each task (None: a plain helper)."""
+    return [(task, report) for task, report, _ in run_counted(tasks, folder, ctx, agents)]
+
+
+def run_counted(tasks: list[str], folder: str, ctx: ToolContext,
+                agents: "list[Agent | None] | None" = None) -> list[tuple[str, str, dict]]:
+    """`run`, with what each helper spent: tokens, cache, cost and model calls."""
     pairs = [(t.strip(), (agents[i] if agents and i < len(agents) else None))
              for i, t in enumerate(tasks) if str(t).strip()][:MAX_TASKS]
     tasks = [t for t, _ in pairs]
     chosen = [a for _, a in pairs]
+    spent: list[dict] = [{} for _ in tasks]
     if len(tasks) == 1:
-        return [(tasks[0], _one(tasks[0], folder, ctx, 1, 1, chosen[0]))]
+        return [(tasks[0], _one(tasks[0], folder, ctx, 1, 1, chosen[0], spent[0]), spent[0])]
     # Each thread gets this call's context (the turn's effort level, its
     # model pin) as it stood when the helpers were started.
     with ThreadPoolExecutor(max_workers=len(tasks), thread_name_prefix="code-helper") as pool:
-        futures = [pool.submit(contextvars.copy_context().run, _one, t, folder, ctx, i + 1, len(tasks), chosen[i])
+        futures = [pool.submit(contextvars.copy_context().run, _one, t, folder, ctx, i + 1, len(tasks), chosen[i],
+                               spent[i])
                    for i, t in enumerate(tasks)]
         reports = []
         for f in futures:
@@ -365,7 +403,7 @@ def run(tasks: list[str], folder: str, ctx: ToolContext,
                 reports.append(f.result())
             except Exception as exc:                                # noqa: BLE001
                 reports.append(f"(the helper failed: {exc})")
-    return list(zip(tasks, reports))
+    return list(zip(tasks, reports, spent))
 
 
 def as_text(found: list[tuple[str, str]]) -> str:

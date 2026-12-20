@@ -1,5 +1,8 @@
 # Primnox against Claude Code: what is missing
 
+**Update 2026-12-21:** engine gaps 1-4, the Code items and per-helper cost are built (see CHANGELOG,
+"How Primnox talks to a model"). Still open: a real-model test set, a local failure report, a release.
+
 2026-12-20. Checked in the code, not from memory of what was built. The earlier `claude-parity.md`
 compared Primnox with the Claude **app** and filed prompt caching, MCP and the computer-use API under
 "not applicable", which is how the gaps below went unnoticed. This one compares with **Claude Code**, and

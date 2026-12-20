@@ -61,6 +61,8 @@ import { commandLabel } from '../code/commandLabel';
 import { BackgroundBar } from '../code/BackgroundBar';
 import { escapeStopsReply } from '../code/escape';
 import { takeMissedNotes, withRestored } from '../missedNotes';
+import { typedCommand } from '../code/typedCommand';
+import { useStatusLine } from '../code/useStatusLine';
 import { turnChanges } from '../code/turnChanges';
 import { fmtElapsed, nowDoing, runningKind, stepKind, turnTasks } from '../code/nowDoing';
 import { COMMANDS, MODES, CodeComposer, EffortPicker, type ComposerHandle } from '../code/CodeComposer';
@@ -1214,6 +1216,7 @@ function Session({
   };
   /* Kept across restarts as well (data/draftStore.ts). */
   usePersistedDraft(session.id, false, draft, setDraft);
+  const statusLine = useStatusLine(session.id, turns.filter((t) => isFinal(t.status)).length);
   /* A message typed while a request ran that it never read (missedNotes.ts): sent on after a
      request that finished by itself, handed back to the box after one that was stopped. */
   const missedHandled = useRef(new Set<string>());
@@ -1634,6 +1637,14 @@ function Session({
     stick.current = true;
     setAwayFromEnd(false);
     sessionReadingAt.delete(session.id);
+    /* `!npm test` runs the command as typed, with no model, and its output stays in the
+       session for the next request (Claude Code's `!`). Only between requests. */
+    const typed = typedCommand(text);
+    if (typed !== null && !assetIds.length && !running) {
+      await api.codeShell(session.id, typed);
+      setDraft('');
+      return true;
+    }
     if (running && !assetIds.length) {
       const r = await api.sendNote(running.id, text).catch(() => 'finished' as const);
       if (r === 'accepted') {
@@ -2398,6 +2409,9 @@ function Session({
               </>
             }
           />
+          {statusLine && (
+            <Caption1 className={styles.hint} data-testid="code-status-line">{statusLine}</Caption1>
+          )}
           {/* Keys are worth saying once, on a fresh session; after that the
               line is clutter (and Ctrl+/ lists them all). */}
           {!narrow && !session.turn_count && (

@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 307 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 309 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. A request that changes something must come from an origin Primnox knows, or with none at all; a web page you happen to have open is refused.
@@ -177,6 +177,8 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/code/sessions/{conversation_id}/rules` | Commands this session runs without asking. |
 | `GET` `/code/sessions/{conversation_id}/schedules` | Session schedules. |
 | `POST` `/code/sessions/{conversation_id}/schedules` | {prompt, every: "10m"} or {prompt, watch: "src/**"}, with optional until (words that end it) and times. |
+| `POST` `/code/sessions/{conversation_id}/shell` | Session shell. |
+| `GET` `/code/sessions/{conversation_id}/status-line` | The person's own status line for this session (coding/status_line.py). |
 | `GET` `/code/sessions/{conversation_id}/style` | How Primnox answers here, and the styles there are. |
 | `PUT` `/code/sessions/{conversation_id}/style` | Set session style. |
 | `POST` `/code/sessions/{conversation_id}/terminal` | Run a command the person typed in the session's folder. |

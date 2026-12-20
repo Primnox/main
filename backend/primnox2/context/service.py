@@ -382,6 +382,7 @@ def build(
 
     # ── assets, only what the graph did not already cover ─────────────────
     asset_block = ""
+    pictures: list[dict] = []
     if turn_id:
         bundle.pending_assets = assets.pending_for_turn(turn_id)
         attached = [a for a in assets.for_turn(turn_id) if a["status"] == "ready"]
@@ -391,6 +392,13 @@ def build(
         indexed = _indexed_assets({a["id"] for a in attached})
         unindexed = [a for a in attached if a["id"] not in indexed]
         bundle.asset_ids = [a["id"] for a in attached]
+        # The pictures themselves, for a model that can see (context/images.py);
+        # their OCR text still comes below, for one that can't.
+        try:
+            from . import images as _images
+            pictures = _images.for_assets(attached)
+        except Exception:                                      # noqa: BLE001 - text still goes
+            pictures = []
         if indexed:
             bundle.retrieved.append(f"assets_via_graph:{len(indexed)}")
         if unindexed:
@@ -520,7 +528,8 @@ def build(
     if summary_block:
         messages.append({"role": "system", "content": summary_block})
     messages.extend({"role": m["role"], "content": m["content"]} for m in selected)
-    messages.append({"role": "user", "content": user_text})
+    messages.append({"role": "user", "content": user_text,
+                     **({"images": pictures} if pictures else {})})
 
     bundle.messages = messages
     bundle.tokens = spent

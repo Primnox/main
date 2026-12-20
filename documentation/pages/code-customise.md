@@ -44,6 +44,18 @@ With `user-invocable: false` it stays out of the command list.
 
 Put commands in `commands` and skills in `code-skills`, in Primnox's data folder. A project's own command of the same name wins.
 
+## A status line
+
+A command of your own can write a line under the box: the branch, the time, what the session has cost. Put it in your `code_settings.json`, in Primnox's data folder, the way Claude Code takes it:
+
+```json title="code_settings.json"
+{ "statusLine": { "type": "command", "command": "python C:/Users/me/status.py" } }
+```
+
+It gets the session as JSON (`cwd`, `model`, `workspace`, `cost`, `effort`) and its first line is shown, asked again when a request ends and every 15 seconds. It must finish in 3 seconds.
+
+Only your own settings are read for this, never a project's: a project's command would run by itself for anyone who opened it.
+
 ## How it answers
 
 `/output-style` changes how Primnox talks in this project: **proactive**, **concise**, **explanatory** or **learning**, which leaves small pieces for you to write. It changes no permission.

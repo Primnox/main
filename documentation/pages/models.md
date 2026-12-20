@@ -68,8 +68,20 @@ DeepSeek models have no limit on steps. Others stop after 30 in a chat and 150 i
 
 ### Why one question can cost more than another
 
-A reply that uses tools is several requests, and each sends the conversation again. Primnox describes only the tools a chat looks like it needs, and names the rest, so a simple question sends about a third less.
+A reply that uses tools is several requests, and each sends the conversation again. Primnox keeps that cheap in three ways:
+
+- **It asks for less.** Only the tools a chat looks like it needs are described, and calls that only read (files, searches) go several to a request.
+- **The repeated part is cached.** The start of every request (Primnox's instructions, the tools, the conversation so far) stays the same from step to step, so the service reads it from its cache at a fraction of the price. DeepSeek, OpenAI, Grok and Gemini do this by themselves; Primnox marks the request for Claude and Qwen, which need asking. Through OpenRouter, each conversation also stays with one provider, so its cache is there next time.
+- **Old turns are summarised** once a conversation passes 80% of the model's window.
+
+The usage panel shows how much came from the cache.
+
+### How it calls tools
+
+A model in the cloud is sent Primnox's tools in the request and calls them in its own format, which is more reliable than writing calls as text. Models on this computer write them as text, which small models were measured to do better. Switch it with `tools.native_calls` in [Tuning](tuning.html).
 
 ## How hard it thinks
 
 In a Code session, **Effort** is auto, low, medium or high. Higher is slower and costs more, and helps with problems that have several steps.
+
+For one request, say so in words: **think hard** asks for medium, **think harder** or **ultrathink** for high. It never lowers what you picked.

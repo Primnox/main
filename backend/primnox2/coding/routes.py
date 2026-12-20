@@ -316,6 +316,54 @@ async def session_remember(conversation_id: str, request: Request) -> dict:
     return {"file": name}
 
 
+def run_typed_command(conversation_id: str, command: str) -> dict:
+    """`!npm test`: a command the person typed, run in the project as it is, and
+    kept in the conversation as an exchange of its own so the next request can
+    use its output. No model is asked, and nothing is approved: the person typed
+    it, as in the Terminal pane. Claude Code's `!` does the same."""
+    from ..chat import turns
+    from ..storage import db
+    from ..tools.registry import ToolContext
+
+    command = command.strip()
+    if not command:
+        raise ValueError("Type a command after the !, like !npm test.")
+    busy = db.connect().execute(
+        "SELECT 1 FROM turns WHERE conversation_id = ? AND status NOT IN ('completed','failed','cancelled')",
+        (conversation_id,)).fetchone()
+    if busy:
+        raise ValueError("Primnox is still working on a request here. Wait for it, or run the command "
+                         "in the Terminal pane.")
+    turn = turns.create_turn(conversation_id, f"!{command}")
+    ctx = ToolContext(conversation_id=conversation_id, turn_id=turn["turn_id"])
+    try:
+        result = _tools._run({"command": command}, ctx)
+    except _tools.Refused as exc:
+        result = {"status": "error", "summary": str(exc), "output": ""}
+    output = str(result.get("output") or "").rstrip()
+    text = (f"Ran `{command}` ({result.get('summary', '')}):\n\n```\n{output or '(no output)'}\n```")
+    turns.complete(turn["turn_id"], text)
+    return {"turn_id": turn["turn_id"], "status": result.get("status", "success"),
+            "summary": result.get("summary", ""), "exit_code": result.get("exit_code")}
+
+
+@router.get("/code/sessions/{conversation_id}/status-line")
+def session_status_line(conversation_id: str) -> dict:
+    """The person's own status line for this session (coding/status_line.py)."""
+    from . import status_line
+    return status_line.render(conversation_id)
+
+
+@router.post("/code/sessions/{conversation_id}/shell")
+async def session_shell(conversation_id: str, request: Request) -> dict:
+    _session_folder(conversation_id)
+    body = await _body(request)
+    try:
+        return await run_in_threadpool(run_typed_command, conversation_id, str(body.get("command") or ""))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=_said(exc))
+
+
 @router.get("/code/sessions/{conversation_id}/memory")
 async def session_memory(conversation_id: str, scope: str = "project") -> dict:
     """The instructions file "#" writes to (scope=project), or the person's own

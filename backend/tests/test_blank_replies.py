@@ -111,7 +111,9 @@ def test_the_second_try_offers_the_tools_in_the_request(monkeypatch):
     wait_for_turn(run_turn(conv, "Give me dinner ideas with eggs"))
     turn = turns.get_history(conv)[-1]
     assert turn["status"] == "completed" and turn["assistant_message"]["text"] == "Egg curry."
-    assert ["tools" in s for s in sent] == [False, True, True]
+    # Every step, the first too, since 2026-12-21: a cloud model calls natively
+    # by default, not only on the retry after a blank (gateway.offering).
+    assert ["tools" in s for s in sent] == [True, True, True]
     offered = {t["function"]["name"]: t["function"] for t in sent[1]["tools"]}
     assert "recall_memory" in offered and offered["recall_memory"]["parameters"]["required"] == [
         k for k, p in registry.get("recall_memory").parameters.items() if p.get("required")]
@@ -227,7 +229,7 @@ def test_a_long_job_survives_a_blank_between_every_step(monkeypatch):
     wait_for_turn(run_turn(conv, "Look through everything you know about my food"))
     turn = turns.get_history(conv)[-1]
     assert turn["status"] == "completed" and turn["assistant_message"]["text"] == "All done."
-    assert "tools" not in sent[0] and all("tools" in s for s in sent[1:])
+    assert all("tools" in s for s in sent)          # native from the first step (2026-12-21)
 
 
 def test_a_model_silent_three_times_in_a_row_is_given_up_on(monkeypatch):

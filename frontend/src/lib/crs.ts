@@ -1525,6 +1525,12 @@ export const api = {
   codeTerminals: (id: string): Promise<{ tabs: { tab: number; exited: boolean }[]; max: number }> =>
     fetch(`${API}/code/sessions/${encodeURIComponent(id)}/terminals`).then(json),
   /* "# a line": added to the project's instructions file; says which. */
+  /** `!npm test`: runs the command in the project and keeps its output in the session (coding/routes.py). */
+  codeShell: (id: string, command: string): Promise<{ turn_id: string; status: string; summary: string; exit_code?: number }> =>
+    postJson(`${API}/code/sessions/${encodeURIComponent(id)}/shell`, { command }),
+  /** The person's own status line for a Code session; line null when no command is set. */
+  codeStatusLine: (id: string): Promise<{ line: string | null; error: string }> =>
+    fetch(`${API}/code/sessions/${encodeURIComponent(id)}/status-line`).then(json),
   codeRemember: (id: string, text: string): Promise<{ file: string }> =>
     postJson(`${API}/code/sessions/${encodeURIComponent(id)}/remember`, { text }),
   /* The project's check after changes, and commands it already has. */

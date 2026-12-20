@@ -93,3 +93,17 @@ def test_the_session_prompt_offers_helpers(ctx):
     from primnox2.tools.runtime import system_prompt
     prompt = system_prompt(conversation_id=ctx.conversation_id)
     assert '<tool name="code_agent">' in prompt and "send code_agent" in prompt
+
+
+def test_what_each_helper_spent_is_counted(ctx, monkeypatch):
+    """2026-12-21: every helper call passed usage={} and its tokens were lost."""
+    def stream(messages, usage=None, **_):
+        if usage is not None:
+            usage.update({"input_tokens": 100, "output_tokens": 10, "cache_read_input_tokens": 900,
+                          "cost_usd": 0.001, "model": "deepseek"})
+        yield "Report." if len(messages) > 2 else '<tool name="code_search">{"pattern": "CACHE"}</tool>'
+    monkeypatch.setattr(gateway, "stream_completion", stream)
+    out = code_tools._agent({"tasks": ["Where is auth?", "What writes the cache?"]}, ctx)
+    assert out["summary"].startswith("2 helpers reported back · 4,040 tokens · $0.0040")
+    assert out["usage"]["model_calls"] == 4 and out["usage"]["cache_read_input_tokens"] == 3600
+    assert [h["usage"]["model_calls"] for h in out["helpers"]] == [2, 2]

@@ -17,6 +17,7 @@ import itertools
 import json
 import logging
 import os
+import hashlib
 import re
 import socket
 import sys
@@ -93,6 +94,44 @@ def effort(value: str | None):
         yield
     finally:
         _effort.reset(token)
+
+
+# The conversation the calls inside belong to (kernel/scheduler.py `_run`). OpenRouter
+# keeps one session on one provider when told which session it is (its `session_id`),
+# and a provider only reads back what it cached itself: without it, a conversation
+# could move between providers from step to step and miss the cache every time.
+_conversation: ContextVar[str] = ContextVar("primnox_conversation", default="")
+
+
+@contextmanager
+def conversation(conversation_id: str | None):
+    token = _conversation.set(conversation_id or "")
+    try:
+        yield
+    finally:
+        _conversation.reset(token)
+
+
+def _session_key() -> str:
+    """The conversation as OpenRouter's session id: a hash, so no Primnox id leaves the PC."""
+    cid = _conversation.get()
+    return hashlib.sha256(f"primnox:{cid}".encode()).hexdigest()[:32] if cid else ""
+
+
+# Words that ask for more thought, as Claude Code reads them. Only phrases a person
+# writes on purpose: "what do you think" must not change anything.
+_THINK_HIGH = re.compile(r"\b(?:ultrathink|think (?:harder|really hard|very hard|super hard|as hard as you can)"
+                         r"|think long and hard)\b", re.I)
+_THINK_MEDIUM = re.compile(r"\b(?:think hard|think deeply|think carefully|think it through|think step by step)\b", re.I)
+_EFFORT_RANK = {"auto": 0, "low": 1, "medium": 2, "high": 3}
+
+
+def effort_from_words(text: str, current: str | None) -> str | None:
+    """The effort a message asks for in words, never lower than `current`."""
+    asked = "high" if _THINK_HIGH.search(text or "") else "medium" if _THINK_MEDIUM.search(text or "") else None
+    if asked is None:
+        return current
+    return asked if _EFFORT_RANK[asked] > _EFFORT_RANK.get(current or "auto", 0) else current
 
 
 def _ollama_think(model: str | None, base: object) -> object:
@@ -283,6 +322,18 @@ class Capabilities:
 # is anywhere in the string. First hit wins, so order the entries most-specific
 # first where two could both match.
 _REGISTRY: list[tuple[str, Capabilities]] = [
+    # Families that see pictures, ahead of the general entries they would
+    # otherwise match ("qwen", "llama", "kimi"): context/images.py sends them
+    # the picture itself, everyone else its OCR text.
+    ("qwen2.5-vl", Capabilities("emulated", "native", True, True, 32_768, 8_192, False)),
+    ("qwen3-vl",  Capabilities("emulated", "native", True, True, 128_000, 16_384, False)),
+    ("kimi-vl",   Capabilities("emulated", "native", True, True, 128_000, 16_384, False)),
+    ("llava",     Capabilities("emulated", "native", False, True, 32_768, 4_096, False)),
+    ("vision",    Capabilities("native", "native", True, True, 128_000, 8_192, False)),
+    ("pixtral",   Capabilities("native", "native", True, True, 128_000, 16_384, False)),
+    ("gemma-3",   Capabilities("emulated", "native", True, True, 128_000, 8_192, False)),
+    ("gemma3",    Capabilities("emulated", "native", True, True, 128_000, 8_192, False)),
+    ("grok-4",    Capabilities("native", "native", True, True, 256_000, 32_768, True)),
     ("gpt-oss",   Capabilities("native", "none", True, True, 128_000, 32_768, True)),
     ("gpt-4",     Capabilities("native", "native", True, True, 128_000, 16_384, True)),
     ("gpt-5",     Capabilities("native", "native", True, True, 400_000, 128_000, True)),
@@ -564,19 +615,37 @@ _offered: "ContextVar[list | None]" = ContextVar("primnox_offered_tools", defaul
 
 
 @contextmanager
-def offering(tools: "list | None"):
+def offering(tools: "list | None", forced: bool = False):
+    """Offer `tools` in the request. A cloud model gets them on every step unless
+    `tools.native_calls` is 0; a model on this computer only when `forced` (the
+    retry after a silent reply), because small local models were measured to
+    call worse in their own format than in Primnox's text one."""
     token = _offered.set(tools or None)
+    forced_token = _offer_forced.set(forced)
     try:
         yield
     finally:
         _offered.reset(token)
+        _offer_forced.reset(forced_token)
+
+
+_offer_forced: ContextVar[bool] = ContextVar("primnox_offer_forced", default=False)
+
+
+def _native_tools_on() -> bool:
+    from ..settings import tunables
+    try:
+        return bool(tunables.get("tools.native_calls"))
+    except Exception:                                       # noqa: BLE001 - no settings yet
+        return True
 
 
 class _StructuredCalls:
-    """Tool calls a server sent in their own field, put back into the reply as the
-    text Primnox reads. No tools are ever passed in the request, but some servers
-    still recognise the model's own call markup and lift it out of the text:
-    the reply then looked empty and the turn failed."""
+    """Tool calls a model made natively (OpenAI's `tool_calls`, Anthropic's
+    `tool_use`), put back into the reply as the text Primnox reads, in order.
+    Cloud models are offered the tools in the request (`offering`); even when
+    they are not, some servers lift the model's own call markup out of the
+    text, and without this the reply looked empty and the turn failed."""
 
     def __init__(self) -> None:
         self._calls: dict[int, list[str]] = {}
@@ -597,8 +666,55 @@ class _StructuredCalls:
     def as_text(self) -> Iterator[str]:
         for _, (name, args) in sorted(self._calls.items()):
             if name:
-                yield f'\n<tool name="{name.removeprefix("functions.")}">\n{args.strip() or "{}"}\n</tool>'
+                # "</" escaped as "<\/", which JSON reads back as the same text: a file
+                # whose content holds "</tool>" would otherwise end the block early.
+                body = (args.strip() or "{}").replace("</", "<\\/")
+                yield f'\n<tool name="{name.removeprefix("functions.")}">\n{body}\n</tool>'
         self._calls.clear()
+
+
+def _without_images(messages: list[dict]) -> list[dict]:
+    return [{k: v for k, v in m.items() if k != "images"} if "images" in m else m for m in messages]
+
+
+def _with_images(messages: list[dict], can_see: bool, style: str) -> list[dict]:
+    """Pictures beside a message (context/images.py) as the provider's own image
+    parts when the model can see; otherwise dropped, the OCR text being there."""
+    if not any(m.get("images") for m in messages):
+        return _without_images(messages)
+    if not can_see:
+        return _without_images(messages)
+    out = []
+    for m in messages:
+        pics = m.get("images")
+        if not pics:
+            out.append(_without_images([m])[0])
+            continue
+        text = m.get("content")
+        parts = list(text) if isinstance(text, list) else ([{"type": "text", "text": text}] if text else [])
+        if style == "anthropic":
+            images = [{"type": "image", "source": {"type": "base64", "media_type": p["mime"], "data": p["data"]}}
+                      for p in pics]
+        else:
+            images = [{"type": "image_url", "image_url": {"url": f'data:{p["mime"]};base64,{p["data"]}'}}
+                      for p in pics]
+        out.append({**{k: v for k, v in m.items() if k != "images"}, "content": images + parts})
+    return out
+
+
+def _can_see(base_url: str, model: str) -> bool:
+    return capabilities_for(base_url, model).vision != "none"
+
+
+def _anthropic_tools(offered: "list | None") -> list[dict]:
+    """The OpenAI-style tool list (tools/runtime.py `schemas_in`) as Anthropic's API takes it."""
+    out = []
+    for t in offered or ():
+        fn = t.get("function") if isinstance(t, dict) else None
+        if isinstance(fn, dict) and fn.get("name"):
+            out.append({"name": fn["name"], "description": fn.get("description") or fn["name"],
+                        "input_schema": fn.get("parameters") or {"type": "object", "properties": {}}})
+    return out
 
 
 class OpenAICompatProvider:
@@ -673,15 +789,20 @@ class OpenAICompatProvider:
         # instructions and the model stopped emitting tool calls. The native
         # route is the one that honours `num_ctx`. It takes a string per
         # message, so structured content keeps the route that understands it.
+        messages = _with_images(messages, _can_see(self.base_url, model or self.model), "openai")
         if self.is_ollama and all(isinstance(m.get("content"), str) for m in messages):
             yield from self._stream_ollama(messages, model, usage, on_thinking)
             return
 
         on_openrouter = suppliers.is_openrouter(self.base_url)
         skip = suppliers.to_skip(model or self.model) if on_openrouter else []
+        if on_openrouter and needs_cache_markers(model or self.model):
+            messages = _mark_for_cache(messages)
+        session = _session_key() if on_openrouter else ""
         body = json.dumps({
             "model": model or self.model,
             "messages": messages,
+            **({"session_id": session} if session else {}),
             "stream": True,
             # Sent explicitly rather than left to the provider. Omitting it
             # inherits whatever the server prefers -- ~0.8 on Ollama -- and
@@ -698,7 +819,8 @@ class OpenAICompatProvider:
             # The turn's effort (9.16), for servers with reasoning models.
             **({"reasoning_effort": turn_effort()} if turn_effort() != "auto" else {}),
             **({"models": self.backups} if self.backups else {}),
-            **({"tools": _offered.get()} if _offered.get() else {}),
+            **({"tools": _offered.get()} if _offered.get() and (
+                _offer_forced.get() or (not self.is_local and _native_tools_on())) else {}),
             **({"provider": {"ignore": skip}} if skip else {}),
         }).encode()
 
@@ -722,7 +844,10 @@ class OpenAICompatProvider:
             # tools offered in the request, and for passing suppliers over when
             # that leaves the model with none (404).
             plain = json.loads(body)
-            extras = {"reasoning_effort", "tools"} & set(plain) if exc.code == 400 else {"provider"} & set(plain)
+            # A model with no tool support: OpenRouter answers 404 ("no endpoints
+            # found that support tool use") where others say 400.
+            extras = ({"reasoning_effort", "tools", "session_id"} & set(plain) if exc.code == 400
+                      else {"provider", "tools"} & set(plain))
             if exc.code not in (400, 404) or not extras:
                 raise
             for extra in extras:
@@ -763,8 +888,7 @@ class OpenAICompatProvider:
                     spend.record(chunk["usage"].get("cost"))
                 if usage is not None and chunk.get("usage"):
                     u = chunk["usage"]
-                    usage["input_tokens"] = u.get("prompt_tokens")
-                    usage["output_tokens"] = u.get("completion_tokens")
+                    _absorb_usage(usage, _openai_usage(u))
                     usage["model"] = chunk.get("model")
                     # What the call cost, when the provider says (OpenRouter
                     # does). Never estimated: chat/usage.py shows unknown as
@@ -895,6 +1019,85 @@ def _absorb_usage(sink: dict, reported: dict) -> None:
         + (sink.get("cache_creation_input_tokens") or 0)
         + (sink.get("cache_read_input_tokens") or 0)
     )
+
+def _openai_usage(u: dict) -> dict:
+    """An OpenAI-style usage block in Primnox's terms, cache reads and writes apart.
+
+    `prompt_tokens` counts the whole prompt, cached or not. What came from the
+    cache is `prompt_tokens_details.cached_tokens` (OpenAI, OpenRouter for every
+    provider, and DeepSeek's own API as `prompt_cache_hit_tokens`); what was
+    written to it, where writing is billed, is `cache_write_tokens` (OpenRouter).
+    Until 2026-12-21 only `prompt_tokens` was read, so Usage showed no cache
+    reads for DeepSeek at all, where caching happens on every step."""
+    details = u.get("prompt_tokens_details") if isinstance(u.get("prompt_tokens_details"), dict) else {}
+    read = details.get("cached_tokens") or u.get("prompt_cache_hit_tokens") or 0
+    written = details.get("cache_write_tokens") or 0
+    prompt = u.get("prompt_tokens")
+    out = {"output_tokens": u.get("completion_tokens")}
+    if isinstance(prompt, (int, float)):
+        out["input_tokens"] = max(0, int(prompt) - int(read) - int(written))
+    if read:
+        out["cache_read_input_tokens"] = int(read)
+    if written:
+        out["cache_creation_input_tokens"] = int(written)
+    return out
+
+
+# Model families that cache only where a request marks it, through OpenRouter.
+# Measured from OpenRouter's caching guide, 2026-12-21: Anthropic and Alibaba's Qwen
+# need `cache_control` on a content part (Anthropic: at most four); Gemini caches by
+# itself from 2.5 on and honours the last marker before that. OpenAI, DeepSeek, Grok,
+# Moonshot and Groq cache on their own and need nothing. Before this, only the direct
+# Anthropic route was marked, so Claude through OpenRouter re-bought the whole
+# conversation at full price on every step.
+_EXPLICIT_CACHE = ("anthropic/", "google/gemini", "qwen/qwen3-coder-plus", "qwen/qwen-plus", "qwen/qwen-max")
+
+
+def needs_cache_markers(model: str | None) -> bool:
+    name = (model or "").lower().split(":")[0]
+    return name.startswith(_EXPLICIT_CACHE) or name.startswith("~anthropic/")
+
+
+def _with_marker(content):
+    """Message content with a cache marker on its last text part, or None if it has none."""
+    marker = {"type": "ephemeral"}
+    if isinstance(content, str):
+        return [{"type": "text", "text": content, "cache_control": marker}] if content else None
+    if isinstance(content, list) and content:
+        parts = [dict(p) if isinstance(p, dict) else p for p in content]
+        for i in range(len(parts) - 1, -1, -1):
+            if isinstance(parts[i], dict) and parts[i].get("type") == "text" and parts[i].get("text"):
+                parts[i]["cache_control"] = marker
+                return parts
+    return None
+
+
+def _mark_for_cache(messages: list[dict]) -> list[dict]:
+    """Two breakpoints, the ones `_cacheable_system` and `_cacheable_conversation` set on
+    the direct route: the end of the fixed preamble (the first system message, the
+    same on every turn) and the end of the conversation so far (so the next step of
+    the tool loop reads all of it back). Nothing that changes between steps is ever
+    rewritten, which is what makes the second one collectable. Below the smallest
+    size a provider caches, no marker: it would be ignored or charged for nothing."""
+    from ..context.service import estimate_tokens
+
+    if not messages or sum(estimate_tokens(str(m.get("content", ""))) for m in messages) < MIN_CACHEABLE_TOKENS:
+        return messages
+    out = [dict(m) for m in messages]
+    first_system = next((i for i, m in enumerate(out) if m.get("role") == "system"), None)
+    if first_system is not None and estimate_tokens(str(out[first_system].get("content", ""))) >= MIN_CACHEABLE_TOKENS:
+        marked = _with_marker(out[first_system].get("content"))
+        if marked is not None:
+            out[first_system]["content"] = marked
+    # Only once there is an earlier step to read back: the first call of a turn
+    # would pay the write (1.25x) for a turn that may never take a second step.
+    later = [i for i, m in enumerate(out) if m.get("role") != "system"]
+    if len(later) >= 2 and later[-1] != first_system:
+        marked = _with_marker(out[later[-1]].get("content"))
+        if marked is not None:
+            out[later[-1]]["content"] = marked
+    return out
+
 
 # Anthropic's minimum cacheable prefix. Below this the API ignores the marker,
 # so sending it is pointless rather than harmful — but checking first keeps the
@@ -1049,6 +1252,7 @@ class AnthropicProvider:
         import urllib.request
 
         # Anthropic takes the system prompt as a top-level field, not a message.
+        messages = _with_images(messages, _can_see(self.base_url, model or self.model), "anthropic")
         system = [m["content"] for m in messages if m["role"] == "system"]
         convo = [m for m in messages if m["role"] != "system"]
 
@@ -1063,7 +1267,10 @@ class AnthropicProvider:
         elif e in _ANTHROPIC_THINKING:
             thinking, budget = True, _ANTHROPIC_THINKING[e]
 
-        def request(reply_tokens: int):
+        offered = _offered.get() if (_offer_forced.get() or _native_tools_on()) else None
+        native = _anthropic_tools(offered)
+
+        def request(reply_tokens: int, with_tools: bool = True):
             total = reply_tokens + (budget if thinking else 0)
             body = json.dumps({
                 "model": model or self.model,
@@ -1072,6 +1279,7 @@ class AnthropicProvider:
                 **({"system": _cacheable_system(system)} if system else {}),
                 "messages": _cacheable_conversation(convo),
                 **({"thinking": {"type": "enabled", "budget_tokens": budget}} if thinking else {}),
+                **({"tools": native} if native and with_tools else {}),
             }).encode()
             return urllib.request.Request(
                 f"{self.base_url}/v1/messages",
@@ -1087,11 +1295,14 @@ class AnthropicProvider:
         try:
             opened = _open(request(REPLY_TOKENS), timeout=120)
         except urllib.error.HTTPError as exc:
-            # An older model allows less and refuses the request outright.
+            # An older model allows less and refuses the request outright; so
+            # may one given a tool schema it won't take. Asked again without both.
             if exc.code != 400:
                 raise
-            opened = _open(request(SMALL_REPLY_TOKENS), timeout=120)
+            opened = _open(request(SMALL_REPLY_TOKENS, with_tools=False), timeout=120)
         finished = False
+        calls = _StructuredCalls()
+        block_index = -1
         with opened as resp:
             for raw in _bounded_stream(resp):
                 line = raw.decode("utf-8", "replace").strip()
@@ -1130,6 +1341,19 @@ class AnthropicProvider:
                         (event.get("delta") or {}).get("stop_reason") == "refusal"):
                     usage["refused"] = True
 
+                # A native call: its name opens the block, its input arrives as
+                # pieces of JSON, and it becomes the text form when the reply ends.
+                if event.get("type") == "content_block_start":
+                    block_index = event.get("index", block_index + 1)
+                    block = event.get("content_block") or {}
+                    if block.get("type") == "tool_use":
+                        calls.add([{"index": block_index, "function": {"name": block.get("name"), "arguments": ""}}])
+                    continue
+                if event.get("type") == "content_block_delta" and (event.get("delta") or {}).get("type") == "input_json_delta":
+                    calls.add([{"index": event.get("index", block_index),
+                                "function": {"arguments": event["delta"].get("partial_json") or ""}}])
+                    continue
+
                 if event.get("type") == "content_block_delta":
                     delta = event.get("delta", {})
                     # A thinking block streams as `thinking_delta` (payload
@@ -1145,6 +1369,8 @@ class AnthropicProvider:
                     text = delta.get("text")
                     if text:
                         yield text
+        if finished:              # a dropped connection leaves half a call
+            yield from calls.as_text()
         if usage is not None and not finished:
             usage["cut_off"] = "dropped"
 
@@ -1776,6 +2002,10 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
     from ..settings import service as settings_service
     if settings_service.get("privacy.mirror_enabled", "on") != "on":
         return None, messages
+    # Pictures stay on this PC while the Mirror is on: it scrubs personal details
+    # out of text, and a picture can't be scrubbed. The OCR text in the message
+    # goes, scrubbed like the rest (context/images.py).
+    messages = _without_images(messages)
 
     try:
         from ..privacy.mirror import ScrubSession, ensure_model_ready

@@ -316,16 +316,21 @@ class Scheduler:
         # A Code session's effort (tracker 9.16) applies to every model call
         # of this turn and to nothing else (models/gateway.py `effort`).
         level = None
+        cid = None
         if job["kind"] == "chat.reply":
             try:
                 from ..coding import sessions as code_sessions
-                cid = json.loads(job["payload"]).get("conversation_id")
+                payload = json.loads(job["payload"])
+                cid = payload.get("conversation_id")
                 level = code_sessions.effort_for(cid) if cid else None
             except Exception:
-                level = None
+                payload, level = {}, None
             # Not a Code session: the effort picked beside the model.
             level = level or os.getenv("PRIMNOX2_CHAT_EFFORT") or None
-        with gateway.effort(level):
+            # "think hard", "ultrathink": more effort for this request only, as
+            # in Claude Code. Never less than the session's own.
+            level = gateway.effort_from_words(str(payload.get("text") or ""), level)
+        with gateway.effort(level), gateway.conversation(cid):
             handler(self, job)
 
     def _run_chat(self, job: dict) -> None:
@@ -569,7 +574,7 @@ class Scheduler:
             step_scrub_map: list = []
             step_thinking: list[str] = []
             shown_before = len(visible_total)
-            with gateway.offering(tools.schemas_in(preamble) if offer_next else None):
+            with gateway.offering(tools.schemas_in(preamble), forced=offer_next):
                 reply, stopped = self._stream_once(job, turn_id, conversation_id,
                                                    messages, visible_total, totals,
                                                    scrub_map_out=step_scrub_map,
@@ -616,6 +621,10 @@ class Scheduler:
             call = ask if ask is not None else (calls[0] if calls else None)
             skipped_for_answer = ([c["name"] for c in calls if c is not ask]
                                   if ask is not None else [])
+            # More calls in the same reply. Ones that only read run in this same
+            # step, after the first (`_batch`); anything else waits, and the
+            # model is told so. They used to be dropped without a word.
+            batch, not_run = _batch(call, calls) if ask is None else ([], [])
             if call is None and step_thinking:
                 # gpt-oss on Groq ends its REASONING with the tool block and then
                 # replies "Your mom's birthday has been saved." with nothing run.
@@ -885,6 +894,18 @@ class Scheduler:
                 result["output"] = ((result.get("output") or "") + "\n\nskipped: "
                                     + ", ".join(skipped_for_answer)
                                     + " - depends on the user's answer, call again after it").strip()
+            if isinstance(result.get("usage"), dict) and totals is not None:
+                # What helper agents spent inside this tool (coding/agents.py), counted
+                # with the turn's own: they were model calls too, and Usage left them out.
+                for field in ("input_tokens", "output_tokens", "cache_creation_input_tokens",
+                              "cache_read_input_tokens", "model_calls"):
+                    totals[field] = totals.get(field, 0) + int(result["usage"].get(field) or 0)
+                totals["prompt_tokens_total"] = totals.get("prompt_tokens_total", 0) + sum(
+                    int(result["usage"].get(f) or 0) for f in ("input_tokens", "cache_creation_input_tokens",
+                                                              "cache_read_input_tokens"))
+                if result["usage"].get("cost_usd") is not None:
+                    totals["cost_usd"] = (totals.get("cost_usd") or 0.0) + float(result["usage"]["cost_usd"])
+                totals["helper_calls"] = totals.get("helper_calls", 0) + int(result["usage"].get("model_calls") or 0)
             fingerprint = _result_fingerprint(result, earlier)
             streak = (earlier.get("streak", 1) + 1
                       if earlier is not None and earlier.get("hash") == fingerprint else 1)
@@ -1008,6 +1029,34 @@ class Scheduler:
                 sent_text += (f"\n\n{call['name']} has now failed {failing_streak[call['name']]} "
                               "times in a row. Trying more variations will not help: answer "
                               "the user with what failed and why, or use a different tool.")
+            extra_texts: list[str] = []
+            for extra in batch:
+                # Reads asked for together, run in this step: Claude Code reads five
+                # files at once, and here each was its own round trip that re-sent
+                # the whole conversation (an 84-slide deck took 30 of them).
+                if cancelled():
+                    break
+                extra_key = _call_key(extra)
+                if extra_key == key or extra_key in seen_calls:
+                    continue
+                totals["tool_calls"] += 1
+                extra_result = tools.execute(extra["name"], extra["arguments"], ctx)
+                seen_calls[extra_key] = {"status": extra_result.get("status", "success"),
+                                         "summary": extra_result.get("summary", ""),
+                                         "hash": _result_fingerprint(extra_result, None), "streak": 1}
+                if extra_result.get("status", "success") == "success":
+                    any_tool_succeeded = True
+                if extra["name"] == "read_file" and isinstance(extra.get("arguments"), dict):
+                    unread = _NOT_READ_YET.search(extra_result.get("output") or "")
+                    if unread:
+                        read_next[str(extra["arguments"].get("path") or "")] = int(unread.group(1))
+                extra_texts.append(ledger.record(
+                    tools.format_result(extra_result, reading=extra["name"] in READING_TOOLS,
+                                        request=payload["text"]),
+                    extra_result, whole=_sent_whole(extra["name"])))
+            if not_run:
+                sent_text += ("\n\nNot run: " + ", ".join(not_run) + ". Only calls that just read run "
+                              "together; one that changes something runs alone. Send it again on its own.")
             # What the user typed while this step ran (steering.py). After the
             # result, so the model reads what happened and then the correction.
             notes = steering.take(turn_id)
@@ -1035,6 +1084,7 @@ class Scheduler:
             messages.append({
                 "role": "user",
                 "content": ledger.record(sent_text, sent, whole=_sent_whole(call["name"]))
+                           + "".join("\n\n" + t for t in extra_texts)
                            + (steering.wrap(notes) if notes else ""),
             })
 
@@ -1591,6 +1641,40 @@ def _sent_whole(name: str) -> bool:
 # "Observation R2 … read_result it": it told the user "the second read returned
 # only a cached reference" and never found the commissioning year on line 513.
 _FILE_WHOLE = frozenset({"read_file", "search_files"})
+
+
+# Tools that only read: several of them in one reply run in the same step.
+_BATCHABLE = frozenset({
+    "read_file", "search_files", "list_folder", "search_assets", "read_asset", "read_result",
+    "read_workspace", "read_skill", "artifact_read", "recall_memory", "recall_conversation",
+    "search_past_chats", "graph_query", "fetch_url", "web_search", "system_info",
+    "code_read", "code_list", "code_search", "code_map",
+})
+
+
+def _calls_per_reply() -> int:
+    from ..settings import tunables
+    try:
+        return int(tunables.get("tools.calls_per_reply"))
+    except Exception:                                        # noqa: BLE001
+        return 8
+
+
+def _batch(call: "dict | None", calls: list[dict]) -> "tuple[list[dict], list[str]]":
+    """The calls after `call` that run in the same step, and the names of those that don't.
+
+    Together only when every call in the reply just reads: a write or a command
+    may depend on what an earlier call returns, and an approval is asked one at a
+    time. Malformed ones are left to the first call's correction."""
+    if call is None or len(calls) < 2:
+        return [], []
+    rest = [c for c in calls if c is not call and not c.get("malformed")]
+    reads = (not call.get("malformed") and call["name"] in _BATCHABLE
+             and all(c["name"] in _BATCHABLE for c in rest))
+    if not reads:
+        return [], [c["name"] for c in rest]
+    room = max(0, _calls_per_reply() - 1)
+    return rest[:room], [c["name"] for c in rest[room:]]
 
 
 # Tools that watch something change. Calling one twice with the same arguments
