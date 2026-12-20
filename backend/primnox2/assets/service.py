@@ -213,27 +213,25 @@ def _extract_text(path: Path, kind: str) -> tuple[str | None, dict]:
         # run styling) and returns a rich per-shape structure built for
         # that, not for a model. Re-flattening it back to text would carry
         # geometry this call has no use for.
+        #
+        # The same text read_file gives (tools/pptx_text.py): grouped shapes,
+        # charts, picture alt text and speaker notes too. Measured 2026-12-20
+        # on an 84-slide lecture deck: the topics sat in grouped shapes and the
+        # notes, so the model wrote 30 python-pptx scripts to dig them out.
         try:
             from pptx import Presentation
+            from ..tools import pptx_text
         except ImportError:
             return None, {"unsupported": True, "reason": "python-pptx not installed"}
         try:
             deck = Presentation(str(path))
-            slides = []
-            for i, slide in enumerate(deck.slides, 1):
-                parts = []
-                for shape in slide.shapes:
-                    if shape.has_text_frame and shape.text_frame.text.strip():
-                        parts.append(shape.text_frame.text.strip())
-                    if shape.has_table:
-                        for row in shape.table.rows:
-                            cells = [c.text.strip() for c in row.cells]
-                            if any(cells):
-                                parts.append(" | ".join(cells))
-                if parts:
-                    slides.append(f"--- Slide {i} ---\n" + "\n".join(parts))
             meta["slide_count"] = len(deck.slides)
-            text = "\n\n".join(slides).strip()
+            # Under the Library's own "--- Slide N ---" headers, which study
+            # (study/material.py) and retrieval below count on; a slide with
+            # nothing on it gets none, as before.
+            slides = re.split(r"(?m)^<!-- Slide number: (\d+) -->$", pptx_text.deck_text(path))
+            text = "\n\n".join(f"--- Slide {n} ---\n{body.strip()}"
+                                for n, body in zip(slides[1::2], slides[2::2]) if body.strip()).strip()
             if not text:
                 # Slides with only images and no text frame — a photo deck,
                 # not a scan, but the same honest answer applies: there is
@@ -702,6 +700,8 @@ _STOPWORDS = {
 # "slide" turned out to be across one conversation's decks.
 _STRUCTURAL_WORDS = {
     "slide", "slides", "deck", "decks", "page", "pages",
+    # A deck's speaker notes come under "### Notes:" on every slide that has them.
+    "notes",
     "file", "files", "document", "documents", "attachment", "attachments",
     "attached", "upload", "uploaded", "read", "say", "says", "said",
     "tell", "show", "presentation", "pptx", "docx", "xlsx",

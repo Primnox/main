@@ -59,6 +59,10 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
 - **Slow work off the event loop**: heavy work in an `async def` route goes through
   `run_in_threadpool` (or make the route a plain `def`).
 - Add or update a test with each change; run typecheck and the touched tests before committing.
+- **Docs move with the change.** Something a user can see or do differently gets its words in
+  `documentation/pages/` (and in `skills/primnox-help/SKILL.md` when the app should know it), then
+  `python documentation/reference.py` (with the backend's venv) and `node documentation/build.mjs`;
+  commit the rebuilt `web/server/docs-site/`. A `CHANGELOG.md` line under Unreleased too.
 
 ## Invariants: do not weaken
 

@@ -27,6 +27,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'General', label: 'Service', words: 'backend engine running status port' },
   { tab: 'General', label: 'Answering with', words: 'current model provider' },
   { tab: 'General', label: 'Code sandbox', words: 'python node shell docker sandbox' },
+  { tab: 'General', label: 'Python libraries', words: 'pdf word excel chart charts video pandas pillow matplotlib install packages libraries pip' },
   { tab: 'General', label: 'Database', words: 'schema storage' },
   // Appearance
   { tab: 'Appearance', label: 'Appearance', words: 'theme dark mode light mode system' },

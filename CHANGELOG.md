@@ -2,6 +2,95 @@
 
 ## Unreleased
 
+### Decks look like Primnox, and fit (2026-12-20)
+
+A deck from DeepSeek Flash was 13 slides of text boxes in Cambria and Calibri: the PowerPoint skill was
+written for a model that can see its slides, and here nothing renders. Decks are now built with a deck kit
+(`skills/pptx/scripts/kit.js`): the model writes what each slide says and picks one of 13 slide types
+(cover, statement, stats, section, points, cards, steps, timeline, compare, chart, table, quote, closing),
+and the kit lays it out, sizes the type to fit, and says which words are too long. The default look is
+Primnox's own Desk: black slides, solid teal, periwinkle, bone, amber and clay tiles, big bold type. A look the
+user describes becomes its own theme, and Paper, Boardroom, Midnight and Mono are there for something plain.
+Samples are in `docs/deck-kit-samples/`.
+
+The skill now opens with the steps in order: who the deck is for, an outline of one point per slide with
+titles that say the point, a slide type for each, build, check what the kit and the review report, and a
+short reply. A follow-up that asks for a change ("make it warmer", "change slide 3", "rebuild it") keeps the
+skill the turn before used; it used to arrive with none, and the model edited the deck blind.
+
+"Deck" means PowerPoint: "make me a pitch deck", "a deck about our Q3 numbers", "keynote slides" now build a
+.pptx. An HTML or animated deck is still there when asked for in those words ("an html deck", "animated
+slides").
+
+### PDFs, charts and video work on a plain Python (2026-12-20)
+
+The installed app runs code with the computer's own Python, and a python.org install has none of the
+libraries documents, charts, data and video are made with: on the packaged alpha.3 all 13 were missing.
+The model wasn't told, so it wrote `from PIL import ImageFont` and failed. Now it is told which are missing
+and what to use instead, and **Settings › General › Python libraries** installs them once, about 330 MB,
+into `%LOCALAPPDATA%\Primnox2\pylibs`, never into the user's Python. The sandbox reads that folder
+read-only. The install page now says Primnox needs Python for this.
+
+### A long attached deck is read whole, in minutes less (2026-12-20)
+
+"Explain each topic" on an 84-slide lecture deck ran 10 minutes and 30 tool steps, then answered from part
+of it. `read_asset` gave the first 2,000 characters and no way on, so the model wrote a python-pptx script
+for every few slides and needed a `read_result` after each. Now a document comes a page at a time (up to
+24,000 characters) with where to go on, and `find` jumps to a word. An uploaded deck is also read like
+`read_file` reads one: grouped shapes, charts, picture alt text and speaker notes, which that deck kept
+its topics in (60,773 characters before, 75,531 now).
+
+Stopping that turn kept a reply of 31 blank lines, shown as a blank reply "incomplete". A reply of line
+breaks alone now reads as "Stopped before replying", with Try again.
+
+### A workspace edit finds its file (2026-12-20)
+
+Fixing a deck, the model named the file in its edits as `"file": "deck.js"`, then not at all, and each edit
+was refused as "no file ''" until it guessed `path`. Other names for the key (`file`, `filename`, `name`) now
+work, and an edit with no file goes to the one file that holds its old text. When it can't tell, it says
+which key to add and lists the files.
+
+### What you type while Code works is no longer lost (2026-12-20)
+
+A message typed while a request ran is read after the current step. In Code, one that arrived too late
+was marked missed and dropped: "the project is PRIMNOX" and its path, typed during a minutes-long scan of
+the user folder, were gone once the request was stopped. Now a request that ends by itself sends them on as
+the next message, as chat already did, and one that is stopped puts them back in the box. Opening a chat or
+session no longer sends an old missed message again.
+
+### A Code reply that only says what it will do goes on to do it (2026-12-20)
+
+DeepSeek Flash answered a Code request with "I'll map the project first, then dig into what it actually
+does." and no tool call, and the turn ended there. "First", "start by" and "begin with" are now caught like
+"next I'll": the model is told once to do it.
+
+### The docs catch up (2026-12-20)
+
+Slides says what a deck request gets now (PowerPoint in Primnox's look, other looks by asking, an HTML deck
+by name); Sheets has asking for a CSV; Code has Esc from anywhere and Primnox asking to add an outside folder;
+Artifacts says what Primnox checks before you see it. The skills table, the settings list (signed-in
+devices) and the version on every page (it still said alpha.1) are rebuilt from the code, and the in-app
+help knows about decks, CSVs, Esc and outside folders.
+
+### A deck script can load the rest of its workspace (2026-12-20)
+
+Running one file of a workspace sent only that file to the sandbox, so `run.js` doing
+`require('./deck.js')` (or a Python file importing its neighbour) failed with "Cannot find module".
+Building a deck failed this way twice in a row. The workspace's other files now go along, beside it.
+Also, a long `files` or `edits` value sent with a stray closing bracket at the end is no longer refused
+whole.
+
+### SVGs are checked before the reply (2026-12-20)
+
+An SVG with a colour that isn't one (`stop-color="#553venue"`), a gradient or filter that doesn't exist, or
+markup that won't open is now sent back to the model to fix in the same turn, instead of shipped with "say
+the word and I'll fix it". A change to an artifact is told only what that change broke.
+
+### Security updates for Primnox Web's server (2026-12-20)
+
+Fastify 5.12.10 and its `fast-uri` and `semver` fix two high and one moderate published vulnerabilities,
+among them a crash on a malformed request. DOMPurify, used through Mermaid, moves to 3.5.2.
+
 ### Models load in the installed app again (2026-12-20)
 
 In 2.0.0-alpha.3 the packaged engine left out a data file the `kernels` library reads as it is

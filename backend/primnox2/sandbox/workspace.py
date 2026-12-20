@@ -132,6 +132,29 @@ def write_script(directory: Path, runtime: str, code: str) -> Path:
     return path
 
 
+def write_siblings(directory: Path, files: dict[str, str]) -> list[str]:
+    """The other files of a stored workspace, beside the script, under their own names.
+
+    A workspace's run.js did `require('./deck.js')` and failed with "Cannot find
+    module": only the script that was run reached the sandbox (2026-12-20, a deck
+    built twice in a row). Names that would climb out of the folder, or land on
+    the script itself or a helper already there, are left out."""
+    written: list[str] = []
+    root = directory.resolve()
+    taken = set(SCRIPT_NAMES.values())
+    for name, text in (files or {}).items():
+        rel = str(name or "").replace("\\", "/").strip().lstrip("/")
+        if not rel or rel in taken or not isinstance(text, str):
+            continue
+        target = (root / rel).resolve()
+        if root not in target.parents or target.exists():
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8", newline="")
+        written.append(rel)
+    return written
+
+
 def destroy(directory: Path) -> bool:
     """Remove an ephemeral directory. Never raises — cleanup failing must not
     fail the execution that already produced a result."""

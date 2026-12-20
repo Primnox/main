@@ -201,6 +201,12 @@ describe('the composer', () => {
 
 // ── how a turn ended ─────────────────────────────────────────────────────────
 describe('turn endings', () => {
+  it('a stopped turn of blank lines reads as stopped before replying (2026-12-20)', () => {
+    renderChat(chatState([turn('t1', { status: 'cancelled', assistantText: '\n'.repeat(31), partial: true })]));
+    expect(screen.getByText(/Stopped before replying/)).toBeInTheDocument();
+    expect(screen.queryByText(/this reply is incomplete/)).not.toBeInTheDocument();
+  });
+
   it('a stopped reply says it is incomplete', () => {
     renderChat(chatState([turn('t1', { status: 'cancelled', assistantText: 'The early machines we', partial: true })]));
     expect(screen.getByText(/Stopped — this reply is incomplete/)).toBeInTheDocument();

@@ -32,7 +32,7 @@ Every skill has a switch and, on its tile, something to try. One that is off is 
 | `deep-research` | A thorough, sourced report on a topic | “deep research”, “research this”, “research report” |
 | `design-routes` | Composing slides by routing through a design system, not writing code | “compose slides”, “slide layout”, “presentation layout” |
 | `diagrams` | Drawing a flowchart or diagram that explains something | “flowchart”, “flow chart”, “diagram” |
-| `frontend-slides` | Building a presentation as an animated HTML deck, or converting a .pptx into one | “html slides”, “html deck”, “web deck” |
+| `frontend-slides` | Building a presentation as an animated HTML deck, or converting a .pptx into one | “html deck”, “animated slides”, “html slides” |
 | `hard-choices` | Thinking through a choice and coming out with an answer | “should i take”, “should i buy”, “should i quit” |
 | `interactive-apps` | Building a small app, page, tool or game the user keeps | “build an app”, “make an app”, “web app” |
 | `interview-practice` | A practice interview that asks like a real one | “interview me”, “mock interview”, “practice interview” |
@@ -42,7 +42,7 @@ Every skill has a switch and, on its tile, something to try. One that is off is 
 | `memory-and-recall` | Saving or finding what is known about the user, this chat, or the corpus | “remember”, “remind me”, “don't forget” |
 | `motion-graphics` | Animated explainers and motion graphics that play in the panel and save as a video | “motion graphics”, “motion graphic”, “make a video” |
 | `music` | Music, beats and songs made as code that play in the panel and save as an audio file | “make music”, “make some music”, “make me music” |
-| `pptx` | Making, reading or editing a PowerPoint deck (.pptx) | “slide deck”, “deck of slides”, “slides on” |
+| `pptx` | Making, reading or editing a PowerPoint deck (.pptx) | “pitch deck”, “slide deck”, “powerpoint” |
 | `primnox-help` | Questions about Primnox itself: what it can do, where things are, how to set them up | “primnox”, “this app”, “what can you do” |
 | `running-commands` | Running code or a command, and what the sandbox cannot reach | “run the tests”, “pytest”, “git status” |
 | `spreadsheets` | Making an Excel file people can use and change | “excel file”, “excel sheet”, “excel template” |

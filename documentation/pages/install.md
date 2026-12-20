@@ -8,6 +8,7 @@ lead: Get the app, sign in once, and keep it up to date.
 - Windows 10 or 11. Linux and macOS run from source, without the desktop tools; see [what is missing there](known-limits.html#linux-and-macos).
 - An internet connection for the first sign-in. After that Primnox opens without one.
 - A model. That can be one on your own computer, a service you have a key for, or a subscription you already pay for. See [Connect a model](models.html).
+- For code Primnox runs for you, such as PDFs, Word and Excel files, charts, data and video: Python 3.10 or newer from [python.org](https://www.python.org/downloads/). Then **Settings › General › Python libraries** installs what those need, once, about 330 MB, into Primnox's own folder. Your Python is left as it is.
 
 ## Install the app
 

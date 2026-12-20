@@ -132,7 +132,7 @@ def test_cpu_cores_is_a_real_cap():
     assert r["stdout"].strip() == "1", r
 
 
-@pytest.mark.skipif(os.getuid() == 0, reason="the kernel exempts root from RLIMIT_NPROC")
+@pytest.mark.skipif(getattr(os, "getuid", lambda: 1)() == 0, reason="the kernel exempts root from RLIMIT_NPROC")
 def test_a_fork_bomb_is_capped():
     r = run("import os, time\n"
             "n = 0\n"

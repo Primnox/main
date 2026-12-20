@@ -16,7 +16,7 @@ A message you were writing is still there after a restart.
 
 ## Attach files
 
-Use the paperclip, paste, or drop files on the window: up to 20 in one message, 500 MB each. Primnox reads PDF, Word, Excel, PowerPoint, text, code and pictures. What it can't read it says so about, rather than guessing.
+Use the paperclip, paste, or drop files on the window: up to 20 in one message, 500 MB each. Primnox reads PDF, Word, Excel, PowerPoint (with speaker notes), text, code and pictures, all of a long one, a part at a time. What it can't read it says so about, rather than guessing.
 
 ## Change your mind
 

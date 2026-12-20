@@ -33,7 +33,7 @@ If a terminal loses its connection, it says **Disconnected. Reconnecting…** an
 
 ## While it works
 
-Type to steer it: your message reaches Primnox during the same task, without stopping it. <kbd>Esc</kbd> stops it.
+Type to steer it: your message reaches Primnox during the same task, without stopping it. Primnox reads it after the step it is on, so a long command finishes first. If the task ends before reading it, your message goes out as the next request. If you stop the task, it comes back into the box for you to change or send. <kbd>Esc</kbd> stops it, wherever you are in the session, unless you are typing in a field or a menu or dialog is open.
 
 A dev server or a watcher runs in the background, up to four at once. Each one shows above the box with its address, its last lines and a **Stop** button. They end with the session or the app.
 

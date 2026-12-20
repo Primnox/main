@@ -318,3 +318,37 @@ def select(text: str, limit: int = 2) -> list[Skill]:
                 chosen.append(extra)
                 spent += len(extra.body)
     return chosen
+
+
+# A change asked for in the next message ("make slide 3 about pricing", "make it warmer",
+# "rebuild it") names no trigger, so it came with no skill, and the model edited the deck
+# blind: a 2026-12-20 rebuild failed twice that way. Words that ask for a change keep what
+# the turn before used; anything else (a thank-you, a new subject) lets it go.
+_CHANGE = re.compile(
+    r"\b(?:change|make|turn|switch|swap|add|remove|delete|drop|move|put|replace|rebuild|rebulid|redo|"
+    r"rewrite|fix|update|edit|shorten|cut|split|merge|rename|reorder|bigger|smaller|darker|lighter|"
+    r"warmer|cooler|plain|simpler|bolder|colou?rs?|fonts?|theme|look|style|slides?|deck|title|again|"
+    r"more|less|instead)\b", re.IGNORECASE)
+
+
+def carried(conversation_id: str | None, text: str) -> list[Skill]:
+    """The skills the previous turn of this chat used, when this message asks to change what it made."""
+    if not conversation_id or not _CHANGE.search(text or ""):
+        return []
+    from ..storage import db
+    import json as _json
+    row = db.connect().execute(
+        "SELECT turn_id FROM events WHERE conversation_id=? AND kind='turn.created' ORDER BY sequence DESC LIMIT 1 OFFSET 1",
+        (conversation_id,)).fetchone()
+    if row is None:
+        return []
+    names = []
+    for e in db.connect().execute("SELECT payload FROM events WHERE turn_id=? AND kind='job.progress'", (row["turn_id"],)):
+        try:
+            name = _json.loads(e["payload"]).get("skill")
+        except (ValueError, AttributeError):
+            continue
+        if name and name not in names:
+            names.append(name)
+    known = active_skills()
+    return [known[n] for n in names if n in known]

@@ -30,6 +30,8 @@ To find out whether the fault is Primnox's or the service's, switch on **Setting
 
 The sandbox needs Windows, or Linux with `bubblewrap` installed. Without either, Primnox refuses to run code and doesn't run it unprotected. **Settings › General › Code sandbox** says which one you have.
 
+If a PDF, Word file, chart, data or video request fails, or Primnox says a library isn't installed, open **Settings › General › Python libraries** and press **Install**. It needs Python from python.org with pip, which the python.org installer includes.
+
 Code in the sandbox has no network and can't see your folders. That is on purpose: use [Code](code.html) for work on your own files.
 
 ## A hook or a rule doesn't apply

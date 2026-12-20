@@ -457,6 +457,94 @@ def review_docx(path: Path) -> list[str]:
     return notes
 
 
+# ── SVG ──────────────────────────────────────────────────────────────────────
+# Measured 2026-12-20 on DeepSeek Flash (Primnox Web): a "more realistic" SVG
+# shipped with stop-color="#553venue", and the reply told the user about it
+# and asked them to say the word, instead of fixing it. Nothing looked at an
+# SVG beyond "it has an <svg> in it". These are the mistakes a machine can
+# be sure of: a colour that isn't one, a url(#id) with no such id (the shape
+# is then painted with nothing), and markup that won't open as an .svg file.
+_CSS_NAMES = frozenset("""
+aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown
+burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan
+darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid
+darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet
+deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro
+ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki
+lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow
+lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray
+lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine
+mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen
+mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace
+olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred
+papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue
+saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey
+snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow
+yellowgreen none transparent currentcolor inherit initial unset context-fill context-stroke
+""".split())
+_PAINTS = ("fill", "stroke", "stop-color", "flood-color", "lighting-color", "color")
+_REFS = ("fill", "stroke", "filter", "clip-path", "mask", "marker-start", "marker-mid", "marker-end")
+_FUNC = re.compile(r"(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)", re.I)
+_URL = re.compile(r"url\(\s*['\"]?#([^'\")\s]+)['\"]?\s*\)", re.I)
+
+
+def _is_colour(value: str) -> bool:
+    v = value.strip()
+    low = v.lower()
+    if not v or low in _CSS_NAMES or low.startswith("var("):
+        return True
+    if _URL.match(v):
+        rest = _URL.sub("", v, count=1).strip()     # url(#g) and a fallback colour after it
+        return not rest or _is_colour(rest)
+    if re.fullmatch(r"#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})", low):
+        return True
+    return bool(_FUNC.fullmatch(v))
+
+
+def review_svg(content: str) -> list[str]:
+    import xml.etree.ElementTree as ET
+    notes: list[str] = []
+    text = content[content.lower().find("<svg"):] if "<svg" in content.lower() else content
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError as exc:
+        line, col = getattr(exc, "position", (0, 0))
+        return [f"The SVG is not well-formed (line {line}, column {col}: {str(exc).split(':')[0]}), so it "
+                "won't open as an .svg file and may not draw at all."]
+    ids: set[str] = set()
+    used: list[tuple[str, str]] = []                 # (where, id)
+    bad: dict[str, str] = {}                         # value -> where it is
+    for el in root.iter():
+        tag = el.tag.rsplit("}", 1)[-1]
+        if el.get("id"):
+            ids.add(el.get("id"))
+        props = {k.rsplit("}", 1)[-1]: v for k, v in el.attrib.items()}
+        for decl in (props.get("style") or "").split(";"):
+            if ":" in decl:
+                k, v = decl.split(":", 1)
+                props.setdefault(k.strip().lower(), v.strip())
+        for name in _PAINTS:
+            value = props.get(name)
+            if value is not None and not _is_colour(value) and value not in bad:
+                bad[value] = f'{name}="{value}" on a <{tag}>'
+        for name in _REFS:
+            for ref in _URL.findall(props.get(name) or ""):
+                used.append((f'{name}="url(#{ref})" on a <{tag}>', ref))
+        href = props.get("href") or ""
+        if tag in ("use", "textPath") and href.startswith("#"):
+            used.append((f'href="{href}" on a <{tag}>', href[1:]))
+    for where in list(bad.values())[:3]:
+        notes.append(f"{where} is not a colour, so the browser ignores it. Use #rrggbb, rgb(), or a colour name.")
+    missing = [(w, ref) for w, ref in used if ref not in ids]
+    seen: set[str] = set()
+    for where, ref in missing:
+        if ref in seen or len(seen) >= 3:
+            continue
+        seen.add(ref)
+        notes.append(f'{where} points at "#{ref}", and nothing in the SVG has that id, so it draws with nothing.')
+    return notes
+
+
 # ── What the tools call ──────────────────────────────────────────────────────
 def _said(notes: list[str], how: str) -> str:
     if not notes:
@@ -466,13 +554,30 @@ def _said(notes: list[str], how: str) -> str:
 
 
 def of_artifact(kind: str, content: str) -> str:
-    """What to add to the tool's result for an artifact just made; "" when there is nothing."""
-    if kind != "html" or len(content) > 1_000_000:
+    """What to add to the tool's result for an artifact just made or changed; "" when there is nothing."""
+    review = {"html": review_html, "svg": review_svg}.get(kind)
+    if review is None or len(content) > 1_000_000:
         return ""
     try:
-        return _said(review_html(content), "with artifact_update")
+        return _said(review(content), "with artifact_update")
     except Exception:                                             # noqa: BLE001
         log.exception("could not review an artifact")
+        return ""
+
+
+def of_change(kind: str, before: str, after: str) -> str:
+    """For a change: only what the change itself broke. What was there before was
+    said when it was made, and saying it again would send a small model round for
+    ever; a new break was never said at all (2026-12-20: a rewritten SVG came
+    back with stop-color="#553venue", and nothing looked)."""
+    review = {"html": review_html, "svg": review_svg}.get(kind)
+    if review is None or len(after) > 1_000_000:
+        return ""
+    try:
+        old = set(review(before)) if before else set()
+        return _said([n for n in review(after) if n not in old], "with artifact_update")
+    except Exception:                                             # noqa: BLE001
+        log.exception("could not review a changed artifact")
         return ""
 
 

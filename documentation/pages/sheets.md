@@ -16,6 +16,14 @@ Type in a cell; start with `=` for a formula. Formulas follow when you copy them
 
 Primnox works in the same grid. Ask for a column, a total or a chart and it makes it with formulas, so it goes on being right when you change a number.
 
+## Ask for a CSV or Excel file
+
+```text
+Make me a CSV of the planets with their size and distance from the sun.
+```
+
+You get a sheet in the panel, which you can check and change, and save as Excel or CSV.
+
 ## Open an Excel or CSV file
 
 Choose **+ › Sheets** and pick the file, or drop it in. The first 2,000 rows come in, with formats and formulas. Charts are left behind.

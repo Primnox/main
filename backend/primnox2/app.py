@@ -660,6 +660,29 @@ def health() -> dict:
     }
 
 
+@app.get("/sandbox/libraries")
+def sandbox_libraries() -> dict:
+    """Which of the document, chart, data and video libraries the sandbox's
+    Python has, and the install started from Settings (sandbox/pylibs.py).
+    A plain def: the first call probes inside the sandbox."""
+    from .sandbox import capabilities, pylibs
+    state = pylibs.status()
+    try:
+        state["available"] = capabilities.available_names()
+        state["missing"] = capabilities.missing_names()
+    except Exception:                                         # noqa: BLE001 - no sandbox here
+        state["available"], state["missing"] = [], []
+    return state
+
+
+@app.post("/sandbox/libraries/install")
+def install_sandbox_libraries() -> dict:
+    """Download the libraries into Primnox's own folder, never the user's
+    Python. Runs in the background; GET /sandbox/libraries reports how it went."""
+    from .sandbox import pylibs
+    return pylibs.install()
+
+
 # ── Conversations and turns ──────────────────────────────────────────────────
 CHAT_LIST_LIMIT = 2000
 

@@ -3,7 +3,7 @@ name: pptx
 description: making, reading or editing a PowerPoint deck (.pptx)
 title: PowerPoint
 example: Make a 6 slide PowerPoint on why bees matter
-triggers: slide deck, deck of slides, slides on, slides about, slides for, slide presentation, presentation, ppt, powerpoint, pptx, potx, make slides, make a deck, make me a deck, make a presentation, create a presentation, build a slide deck, create a slideshow, design a presentation, powerpoint presentation, pptx file, ppt file, as a ppt, as a pptx, in powerpoint
+triggers: pitch deck, slide deck, powerpoint, deck on, deck about, deck for, deck explaining, build a deck, create a deck, a deck on, slides, investor deck, sales deck, keynote, beautiful slides, slides for a talk, deck of slides, slides on, slides about, slides for, slide presentation, presentation, ppt, pptx, potx, make slides, make a deck, make me a deck, make a presentation, create a presentation, build a slide deck, create a slideshow, design a presentation, powerpoint presentation, pptx file, ppt file, as a ppt, as a pptx, in powerpoint
 ---
 
 ## Running this skill in Primnox
@@ -16,10 +16,78 @@ onto Primnox, which has no shell, no `npm` and no network in the sandbox.
   using a slide-deck artifact type or a separate slides skill instead: there is
   none to defer to here, unless the user asked for an animated or HTML deck.
 
+### How to make a deck, in order
+
+1. **Who and what for.** Work out the audience and what the deck must do (pitch,
+   lesson, report, decision) from what the user said. Do not ask; decide, and say
+   what you assumed in one line at the end.
+2. **Outline first.** One message per slide, 8 to 14 slides for most requests.
+   Write each title as the point itself: "Error drops once scale is pinned", never
+   "Results" or "Overview". Open with a cover and a one-line statement of the whole
+   deck; end with a closing slide that says what to do next.
+3. **A type for each message.** Numbers → `stats`. A process → `steps`. Dates →
+   `timeline`. Two options → `compare`. Figures → `chart` with a takeaway. Several
+   ideas → `cards`. Use `points` only when nothing else fits, and never three of one
+   type in a row.
+4. **Build it with the kit** (below), in a workspace, in one run.
+5. **Check.** Read what the run printed: the kit's report and Primnox's review of the
+   file. If either names a problem (words too long, a run of one type, faint text),
+   change those lines of `deck.js` with `update_workspace` and run it again. Stop when
+   both are clean.
+6. **Reply in two or three sentences:** what the deck covers, that the file is on the
+   run card, and that they can ask for another look or a change to any slide.
+
+To change a deck you made ("make slide 3 about pricing", "make it warmer", "plain for
+my boss"): `read_workspace`, edit only the lines of `deck.js` that change (a slide's
+object, or the `theme`), and run it again. Never retype the whole deck.
+
+- **A new deck is built with the deck kit, not by placing boxes.** You write
+  what each slide says; the kit lays it out, sizes the type to fit, and keeps
+  colours and spacing the same on every slide. In `deck.js`:
+
+  ```js
+  const { buildDeck } = require("./pptx_skill/scripts/kit.js");
+  buildDeck({ file: "deck.pptx", theme: "primnox", title: "Why bees matter", slides: [
+    { type: "cover", kicker: "Biology club", title: "Why bees matter", subtitle: "One line on what the deck is for" },
+    { type: "statement", kicker: "The short version", text: "The one sentence to remember." },
+    { type: "stats", title: "A title that says the point", items: [{ value: "75%", label: "of crops need pollinators" }] },
+    { type: "section", number: 1, title: "Where they are struggling", subtitle: "optional" },
+    { type: "points", title: "...", points: ["...", "..."], aside: { value: "3x", label: "..." } },
+    { type: "cards", title: "...", cards: [{ title: "...", text: "..." }] },      // 2 to 6
+    { type: "steps", title: "...", steps: [{ title: "...", text: "..." }] },      // 2 to 5
+    { type: "timeline", title: "...", events: [{ when: "2024", title: "...", text: "..." }] }, // up to 6
+    { type: "compare", title: "...", left: { title: "...", points: [] }, right: { title: "...", points: [] } },
+    { type: "chart", title: "...", chart: { kind: "bar", labels: ["A", "B"], series: [{ name: "...", values: [1, 2] }] }, takeaway: "What the chart shows" },
+    { type: "table", title: "...", rows: [["Header", "Header"], ["cell", "cell"]] },
+    { type: "quote", quote: "...", by: "..." },
+    { type: "closing", title: "...", text: "..." },
+  ] }).then((r) => console.log(r.report));
+  ```
+
+  Chart kinds: bar, line, area, pie, doughnut. Any slide can have `notes` (what to say).
+  **Print `r.report` and act on it**: it names any text too long for its place and
+  any run of three slides of one type. Cut the words or change the type, and run again.
+- **Themes.** Use `"primnox"` (Primnox's own look: black slides, solid colour tiles,
+  big bold type) unless the user says otherwise. `"primnox-light"` is the same on
+  white. If the user describes a look ("warm and minimal", "our colours are navy and
+  gold", "serif titles"), pass an object instead:
+  `theme: { name: "Navy and gold", bg: "FFFFFF", ink: "14213D", accents: ["14213D", "C9A227", "DCE5F5"], head: "Georgia" }`.
+  Six hex digits, no `#`; the kit works out the rest and keeps text readable. If they
+  just want something standard, the plain ones are `"paper"`, `"boardroom"`,
+  `"midnight"` and `"mono"`. Fonts must be ones Windows has (Segoe UI, Georgia,
+  Bahnschrift, Arial, Calibri, Cambria).
+- **Write like a deck, not a document.** Each title says the point ("Error drops once
+  scale is pinned", not "Results"). Points stay under about 12 words. Vary the types:
+  numbers go in `stats`, a process in `steps`, dates in `timeline`, two options in
+  `compare`, figures in `chart`. Use `points` sparingly.
+- **Only if the user wants something the kit has no type for** (their own layout, a
+  picture they gave you), write that slide with pptxgenjs directly, following the
+  rest of this file.
 - **Build a new deck in a workspace** so it can be changed later:
   `create_workspace` kind `node` with the script as `deck.js`, then
   `run_workspace_script` with that workspace_id. Do not answer in prose and do
-  not ask first: build it, then offer to adjust.
+  not ask first: build it, then offer to adjust, and say they can describe another
+  look.
 - **`pptxgenjs` and `jszip` are already installed** in the working directory:
   `require('pptxgenjs')` works. Never run `npm install`.
 - **"This skill's directory" is `pptx_skill/`** in the working directory. Its
@@ -43,9 +111,12 @@ onto Primnox, which has no shell, no `npm` and no network in the sandbox.
 - **To change part of a deck you made** ("make slide 3 about X"): `read_workspace`,
   then `update_workspace` with `edits` that replace only those lines of
   `deck.js`, then `run_workspace_script` again. Never rebuild it from memory.
-- **A `.pptx` the user has** is read with `read_file`, which returns the same
-  markdown as `slide_text.py`. Editing one of their files in place is not
-  possible from the sandbox: build a new deck from its content instead.
+- **A `.pptx` the user has** is read with `read_file`, or with `read_asset` when
+  it was attached in this chat. Both return the same markdown as `slide_text.py`
+  (every slide's text and speaker notes, marked by slide number), a page
+  at a time: go on with `start_line`, or jump with `find`. Never write python-pptx
+  scripts to read a deck. Editing one of their files in place is not possible
+  from the sandbox: build a new deck from its content instead.
 - **If the run fails because Node is not installed**, build the deck in Python
   instead: `read_skill` with name `themed-documents` and file `layouts.md`.
 - Facts the user did not give (their numbers, names, prices) go in [brackets];

@@ -44,7 +44,10 @@ def test_the_always_on_index_stays_small():
 # ── selection ────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("request_text, expected", [
     ("make me an animated html deck about mars", "frontend-slides"),
-    ("create a pitch deck for investors", "frontend-slides"),
+    # A deck is PowerPoint unless HTML or animation is asked for (2026-12-20).
+    ("create a pitch deck for investors", "pptx"),
+    ("make an html deck about AI", "frontend-slides"),
+    ("can you do a deck about our Q3 numbers", "pptx"),
     ("convert pptx to html", "frontend-slides"),
     ("build a pptx report", "pptx"),
     ("write a pdf briefing", "themed-documents"),

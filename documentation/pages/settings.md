@@ -15,6 +15,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | **Your 12 recovery words** | Shows the words that open your encrypted database. Keep them on paper. |
 | **GitHub for backup** | Which GitHub account the backup is written to. It isn't how you sign in. |
 | **Beta** | The two things the beta may send, each with its own switch. |
+| **Signed-in devices** | Every phone, browser and computer signed in to your account. Sign out any of them, or every one but this. |
 | **Remote control** | Lets Primnox Web use this PC, in any browser signed in to the same account. Everything still runs here. |
 | **Your PCs** | On Primnox Web: your PCs that are online, and a button to use one from this browser. |
 
@@ -25,6 +26,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | **Service** | Whether the engine is running. |
 | **Answering with** | The model that answers now. |
 | **Code sandbox** | What runs code safely on this computer: AppContainer, bubblewrap or nothing. |
+| **Python libraries** | Whether the libraries for PDFs, Word and Excel files, charts, data and video are there. **Install** downloads them once, about 330 MB, into Primnox's own folder, not your Python. |
 | **Database** | The database's version. |
 | **Instructions for every chat** | What Primnox reads with every message: how you like answers, what you work on. |
 | **Your commands** | Your own `/` commands: a name, and the words it puts in the box. |

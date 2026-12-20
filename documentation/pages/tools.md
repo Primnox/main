@@ -112,7 +112,7 @@ In a [Code session](code-permissions.html) the session's mode and the project's 
 | Tool | What it does | Takes | Asks |
 |---|---|---|---|
 | `search_assets` | Finds documents in your Library | `query`, `limit`? | no |
-| `read_asset` | Reads one | `asset_id` | no |
+| `read_asset` | Reads one | `asset_id`, `start_line`?, `find`? | no |
 | `graph_query` | Asks the knowledge graph over your documents and code | `question`, `depth`?, `relation`?, `scope`?, `token_budget`? | no |
 
 ## Calendar

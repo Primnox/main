@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 305 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 307 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. A request that changes something must come from an origin Primnox knows, or with none at all; a web page you happen to have open is refused.
@@ -376,6 +376,13 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/remote/disconnect` | Close every browser's link now. |
 | `POST` `/remote/enable` | Turn remote control on and connect to the relay. |
 | `POST` `/remote/name` | Rename this PC as browsers see it (an empty name goes back to the computer's own). |
+
+## sandbox
+
+| Route | What it does |
+|---|---|
+| `GET` `/sandbox/libraries` | Which of the document, chart, data and video libraries the sandbox's Python has, and the install started from Settings (sandbox/pylibs.py). |
+| `POST` `/sandbox/libraries/install` | Download the libraries into Primnox's own folder, never the user's Python. |
 
 ## search
 

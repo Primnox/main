@@ -2045,7 +2045,10 @@ export function ChatView({
                     />
                   ))}
 
-                  {t.assistantText ? (
+                  {/* Line breaks alone are no reply: measured 2026-12-20, a deck explanation stopped
+                      after 11 minutes had kept 31 of them, shown as a blank reply "incomplete"
+                      instead of "Stopped before replying" with Try again. */}
+                  {t.assistantText.trim() ? (
                     <>
                       <SayContext.Provider value={askFromArtifact}>
                         <MarkdownMessage text={t.assistantText} turnId={t.id} streaming={!TERMINAL.includes(t.status)} />

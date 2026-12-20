@@ -12,6 +12,8 @@ When Primnox makes something you'd want to keep, it opens in the panel instead o
 
 Each change is a new version. **Show changes** compares two, and **Undo** appears right after a change.
 
+Primnox checks what it makes before you see it: a page that won't open, a drawing with a broken colour or a missing part. It fixes what it finds once, and checks a change only for what the change broke.
+
 If a page breaks as it opens, Primnox asks your model for one fix. You have five seconds to say no, and can switch this off in **Settings › General › Fix broken pages**.
 
 ## Video, animation and music

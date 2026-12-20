@@ -52,6 +52,11 @@ then ask. It reads, edits and runs commands in that folder.
   ("Running the tests… 1m 12s · 2/3"); click it for the task list.
 - Panes: Changes (diff, revert a part, commit, push, pull request), Terminal,
   Browser beside the session, Tasks.
+- Typing while it works steers it after its current step. A message it never
+  read is sent next, or put back in the box if the request was stopped.
+- Esc stops a running request from anywhere in the session (not while
+  typing in a field or with a menu open). If it needs a folder outside the
+  session it asks to add it, every time; /add-dir adds one yourself.
 - Rewind (on each request, or Esc Esc in an empty box) puts back files,
   goes back in the conversation, or both. Fork copies the conversation
   into a new session.
@@ -82,6 +87,17 @@ file in the sandbox and attaches it to the reply, where it plays.
 The + in the panel beside a chat starts a Doc, Slides, a Design, a Sheet, Data or
 a Whiteboard, which the user and Primnox both edit. Comments and Suggesting are at
 the top of the panel; Share saves as Word, PowerPoint, Excel, CSV, PNG or SVG.
+
+Asked for a deck (pitch deck, keynote, "a deck about…"), Primnox makes a
+PowerPoint file, in its own dark periwinkle look unless the user describes
+another (colours, fonts) or names a ready one: light, paper, boardroom,
+midnight, mono. "HTML deck" or "animated slides" gets a web deck instead.
+Asked for a CSV or Excel file, it makes a Sheet that saves as either.
+
+Code in a chat runs with the computer's own Python (python.org, 3.10 or newer).
+PDFs, Word and Excel files made by code, charts, data and video need libraries:
+Settings › General › Python libraries installs them once (about 330 MB) into
+Primnox's own folder, leaving the user's Python alone.
 
 ## Library
 

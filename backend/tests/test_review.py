@@ -168,3 +168,39 @@ def test_a_mistake_in_a_sheet_says_what_to_do(tmp_path, bad, said):
     with pytest.raises(ValueError) as e:
         bad(doc_themes.Sheet(str(tmp_path / "a.xlsx")))
     assert said in str(e.value)
+
+
+# ── SVG ──────────────────────────────────────────────────────────────────────
+GOOD_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>
+<radialGradient id="skin"><stop offset="0" stop-color="#f6d3b8"/><stop offset="1" stop-color="rgb(200,150,120)"/></radialGradient>
+<filter id="soft"><feGaussianBlur stdDeviation="2"/></filter></defs>
+<circle cx="50" cy="50" r="40" fill="url(#skin)" filter="url(#soft)" stroke="currentColor"/>
+<rect width="10" height="10" style="fill:none;stroke:#abcd"/><use href="#skin"/></svg>"""
+
+
+def test_a_good_svg_gets_no_notes():
+    assert review.review_svg(GOOD_SVG) == []
+
+
+def test_an_svg_with_a_broken_colour_or_a_missing_gradient_is_told():
+    """2026-12-20, DeepSeek Flash on Primnox Web: stop-color="#553venue" shipped,
+    and the reply asked the user to say the word to fix it."""
+    bad = GOOD_SVG.replace('stop-color="#f6d3b8"', 'stop-color="#553venue"').replace('filter="url(#soft)"', 'filter="url(#blur)"')
+    notes = review.review_svg(bad)
+    assert any("#553venue" in n and "not a colour" in n for n in notes)
+    assert any('"#blur"' in n and "draws with nothing" in n for n in notes)
+    assert "not well-formed" in review.review_svg("<svg><g></svg>")[0]
+
+
+def test_a_change_is_told_only_what_it_broke():
+    cid = turns.create_conversation("svg review")["id"]
+    ctx = registry.ToolContext(conversation_id=cid)
+    made = registry.get("artifact_create").handler({"title": "Banana", "kind": "svg", "content": GOOD_SVG}, ctx)
+    assert "found things" not in made["output"]
+    update = registry.get("artifact_update").handler
+    broke = update({"id": made["artifact_id"], "content": GOOD_SVG.replace("#f6d3b8", "#553venue")}, ctx)
+    assert "#553venue" in broke["output"] and "found things to put right" in broke["output"]
+    # A try that leaves the same break is not told again, so nothing goes round for ever.
+    again = update({"id": made["artifact_id"], "content": GOOD_SVG.replace("#f6d3b8", "#553venue") + " "}, ctx)
+    assert "found things" not in again["output"]
+    turns.delete_conversation(cid)

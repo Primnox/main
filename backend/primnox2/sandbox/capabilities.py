@@ -79,9 +79,12 @@ def _packages_stamp() -> str:
     build's sandbox interpreter is another install, so it is not stamped here."""
     import sys
     import sysconfig
+    from . import pylibs
+    # The libraries installed from Settings count for every build, frozen too.
+    libs = pylibs.stamp()
     if getattr(sys, "frozen", False):
-        return ""
-    stamps = []
+        return libs
+    stamps = [libs] if libs else []
     for key in ("purelib", "platlib"):
         try:
             stamps.append(str(int(Path(sysconfig.get_paths()[key]).stat().st_mtime)))
@@ -155,6 +158,20 @@ def available_names() -> list[str]:
     return [label for mod, label in PROBES.items() if detect().get(mod)]
 
 
+def missing_names() -> list[str]:
+    return [label for mod, label in PROBES.items() if not detect().get(mod)]
+
+
+def forget() -> None:
+    """Drop the cached answer, after an install, so the next turn probes again."""
+    global _memo
+    _memo = None
+    try:
+        _cache_path().unlink()
+    except OSError:
+        pass
+
+
 # How long a turn waits for a first probe once the sandbox itself is ready.
 PROBE_WAIT_S = 3.0
 _probe: threading.Thread | None = None
@@ -206,9 +223,20 @@ def describe() -> str:
         if not _answered():
             return ""
     names = available_names()
-    if not names:
-        return ""
-    return (
-        "Libraries already installed in the sandbox — use them directly, and do "
-        "not claim you cannot produce these formats:\n  " + ", ".join(names)
-    )
+    missing = missing_names()
+    lines = []
+    if names:
+        lines.append(
+            "Libraries already installed in the sandbox — use them directly, and do "
+            "not claim you cannot produce these formats:\n  " + ", ".join(names))
+    if missing:
+        # Measured 2026-12-20, packaged alpha.3 on a plain python.org install:
+        # nothing was installed, the prompt said nothing, and the model wrote
+        # `from PIL import ImageFont` and failed. Saying so lets it choose a way
+        # that works (the deck kit is Node, a sheet is an artifact).
+        lines.append(
+            "NOT installed in the sandbox, so do not import them: " + ", ".join(missing) + ". "
+            "Use the standard library, Node (pptxgenjs is there for decks), or an artifact "
+            "instead (kind \"sheet\" for a table). If a request needs one of these, tell the user "
+            "they can add them in Settings › General › Python libraries.")
+    return "\n".join(lines)

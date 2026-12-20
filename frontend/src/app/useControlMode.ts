@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComputerSession, ConversationState } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { controlMode, hwndOf, shellWindow } from '../lib/presence';
+import { takeMissedNotes } from './missedNotes';
 
 /* After the last window is let go, the panel stays this long before the
    window grows back, so the last step's tick is seen rather than jumped over —
@@ -71,16 +72,14 @@ export function useShellRegistration(connected: boolean) {
 }
 
 /* A correction that reached its turn too late — the model had stopped taking
-   steps — goes out as an ordinary message, once, so nothing typed is lost. */
+   steps — goes out as an ordinary message, once, so nothing typed is lost.
+   Only for a turn seen running here (missedNotes.ts): opening a chat replays
+   its events, and an old missed note was sent again. */
 export function useMissedNotes(state: ConversationState, send: (text: string) => Promise<void>) {
   const handled = useRef(new Set<string>());
+  const seenRunning = useRef(new Set<string>());
   useEffect(() => {
-    for (const t of state.turns) {
-      for (const n of t.notes ?? []) {
-        if (n.status !== 'missed' || handled.current.has(n.id)) continue;
-        handled.current.add(n.id);
-        send(n.text).catch(() => undefined);
-      }
-    }
+    const { send: out, restore } = takeMissedNotes(state.turns, seenRunning.current, handled.current);
+    for (const text of [...out, ...restore]) send(text).catch(() => undefined);
   }, [state.turns, send]);
 }

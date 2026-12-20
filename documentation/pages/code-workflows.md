@@ -66,6 +66,8 @@ Nothing reaches your project until you press **Merge**, for one part or for all.
 
 `/add-dir ../shared-library` lets this session read and change files there too, with the same approvals. The other folder's own hooks and servers are not started.
 
+If Primnox needs a folder outside the session, it asks you to add it, naming the folder, whatever your approval mode. It never asks for the folder where Primnox keeps its own data.
+
 ## Two things at once
 
 Start a second session on a branch of its own. The two work in separate folders. `/worktree` merges the branch back or removes it.

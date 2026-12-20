@@ -60,6 +60,7 @@ import {
 import { commandLabel } from '../code/commandLabel';
 import { BackgroundBar } from '../code/BackgroundBar';
 import { escapeStopsReply } from '../code/escape';
+import { takeMissedNotes, withRestored } from '../missedNotes';
 import { turnChanges } from '../code/turnChanges';
 import { fmtElapsed, nowDoing, runningKind, stepKind, turnTasks } from '../code/nowDoing';
 import { COMMANDS, MODES, CodeComposer, EffortPicker, type ComposerHandle } from '../code/CodeComposer';
@@ -1213,6 +1214,18 @@ function Session({
   };
   /* Kept across restarts as well (data/draftStore.ts). */
   usePersistedDraft(session.id, false, draft, setDraft);
+  /* A message typed while a request ran that it never read (missedNotes.ts): sent on after a
+     request that finished by itself, handed back to the box after one that was stopped. */
+  const missedHandled = useRef(new Set<string>());
+  const missedSeenRunning = useRef(new Set<string>());
+  const draftNow = useRef(draft);
+  draftNow.current = draft;
+  useEffect(() => {
+    const { send: out, restore } = takeMissedNotes(turns, missedSeenRunning.current, missedHandled.current);
+    if (restore.length) setDraft(withRestored(draftNow.current, restore));
+    for (const text of out) code.send(text).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [turns]);
   const scroller = useRef<HTMLDivElement>(null);
   const jumped = useTranscriptJumps(scroller);
   const stick = useRef(!sessionReadingAt.has(session.id));

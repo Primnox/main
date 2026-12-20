@@ -243,6 +243,8 @@ def _site_packages_stamp() -> str:
             stamps.append(str(int(sp.stat().st_mtime)))
         except OSError:
             continue
+    from . import pylibs
+    stamps.append(pylibs.stamp())
     return ",".join(stamps)
 
 
@@ -345,6 +347,12 @@ def _interpreter_dirs() -> list[Path]:
         base = Path(getattr(sys, "base_prefix", sys.prefix))
     if base is not None and base.exists() and base not in dirs:
         dirs.append(base)
+    # The libraries installed from Settings (pylibs.py): read-only, like the
+    # interpreter, and in the fingerprint so an install is granted again.
+    from . import pylibs
+    libs = pylibs.installed_folder()
+    if libs is not None:
+        dirs.append(libs)
     return dirs
 
 
@@ -543,8 +551,10 @@ def build_command(runtime: str, code: str, session_dir: Path) -> str:
         script = session_dir / "main.py"
         script.write_text(code, encoding="utf-8", newline="")
         wrapper = session_dir / WRAPPER_PY
+        from . import pylibs
         wrapper.write_text(
             "import sys\n"
+            + pylibs.preamble() +
             f"sys.stdout = open(r'{stdout_path}', 'w', encoding='utf-8')\n"
             f"sys.stderr = open(r'{stderr_path}', 'w', encoding='utf-8')\n"
             "try:\n"

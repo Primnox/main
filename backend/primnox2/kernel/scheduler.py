@@ -395,7 +395,7 @@ class Scheduler:
         # tool — but a round trip on the local 7B costs ~8s and carries the
         # tool-loop risk, and a turn that says "make me a deck" does not need
         # to be asked whether it meant it.
-        chosen_skills = skills.select(payload["text"])
+        chosen_skills = skills.select(payload["text"]) or skills.carried(conversation_id, payload["text"])
         for skill in chosen_skills:
             bus.emit("job.progress", {"job_id": job["id"], "skill": skill.name},
                      conversation_id=conversation_id, turn_id=turn_id)
@@ -1903,6 +1903,13 @@ _PROMISE = re.compile(
     r"(?!know\b|be\b|keep\b|remember\b|remind\b)\w+"
     r"|\b(?:i'?ll|i will|let me)\s+(?:now|next|then|go ahead and|start by|begin by)\s+\w+"
     r"|\b(?:i'?ll|i will)\s+(?!be\b|keep\b|remember\b|remind\b)\w+(?:\s+[\w'-]+){0,4}\s+(?:next|now)\b"  # "I'll read it next"
+    # Measured 2026-12-20 (DeepSeek Flash in Code): the whole reply was "I'll map
+    # the project first, then dig into what it actually does." with no call, and
+    # the turn ended. "First", "start by" and "begin with" announce the same thing.
+    r"|\b(?:i'?ll|i will|let me|i'?m going to)\s+(?!be\b|keep\b|remember\b|remind\b|need\b)\w+(?:\s+[\w'-]+){0,4}"
+    r"\s+first\b(?!\s+(?:time|thing|step|of)\b)"
+    r"|\bfirst,?\s+(?:i'?ll|i will|let me|i'?m going to)\s+\w+"
+    r"|\b(?:i'?ll|i will|let me)\s+(?:start|begin)\s+(?:with|by)\s+\w+"
     r"|(?:^|[.!?\n]\s*)let me (?!know\b)\w+"
     r"|\bi haven'?t (?:read|opened|checked|looked at|run|copied|moved|made|created|written|searched)\b"
     r"[^!?\n]{0,60}?\byet\b"  # file names have dots: "I haven't read part3.txt yet"

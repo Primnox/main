@@ -1131,6 +1131,15 @@ const PREFETCH_MAX_AGE_MS = 3000;
 const prefetched = new Map<string, { at: number; read: Promise<any> }>();
 const unanswered = new Map<string, string>();
 
+export interface SandboxLibraries {
+  installing: boolean;
+  error: string;
+  folder: string;
+  about_mb: number;
+  available?: string[];
+  missing?: string[];
+}
+
 export const api = {
   listConversations: () => fetch(`${API}/conversations`).then(json),
   createConversation: (title = 'New Chat', incognito = false) =>
@@ -1258,6 +1267,11 @@ export const api = {
     fetch(`${API}/turns/${turnId}/retry-focused`, { method: 'POST' }).then(json),
 
   health: () => fetch(`${API}/health`).then(json),
+  /** The sandbox's document, chart, data and video libraries (backend sandbox/pylibs.py). */
+  sandboxLibraries: (): Promise<SandboxLibraries> => fetch(`${API}/sandbox/libraries`).then(json),
+  /** Downloads them into Primnox's own folder, in the background. */
+  installSandboxLibraries: (): Promise<SandboxLibraries> =>
+    fetch(`${API}/sandbox/libraries/install`, { method: 'POST' }).then(json),
 
   /** Returns as soon as the bytes are hashed; extraction is a job (§2.5). */
   upload: (file: File, conversationId?: string) => {

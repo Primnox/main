@@ -107,6 +107,7 @@ def execute(
     conversation_id: str | None = None,
     should_cancel: Callable[[], bool] | None = None,
     keep_workspace: bool = False,
+    siblings: dict[str, str] | None = None,
 ) -> dict:
     """Run code under the Sandbox Manager and return a structured result.
 
@@ -135,8 +136,12 @@ def execute(
     session._insert()
 
     try:
-        workspace.install_helpers(directory, runtime, code)
+        # The neighbours count too: run.js that only requires deck.js still needs
+        # what deck.js names (pptxgenjs, the skill's scripts).
+        workspace.install_helpers(directory, runtime, "\n".join([code, *(siblings or {}).values()]))
         workspace.write_script(directory, runtime, code)
+        # Before the snapshot, so they don't come back as files the run made.
+        workspace.write_siblings(directory, siblings or {})
     except (OSError, ValueError) as exc:
         session._update(status="failed", error=str(exc), finished_at=now_ms())
         session.emit("sandbox.failed", {"reason": "workspace_unavailable", "message": str(exc)})

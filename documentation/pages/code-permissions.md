@@ -78,6 +78,8 @@ Deny and ask rules in a project's files apply at once, because they only make Pr
 
 Some files can run code or hold secrets. Changing one asks every time, in every mode: `.git`, `.env` files, keys and certificates, `.npmrc`, `.mcp.json`, agents, GitHub workflows, VS Code's tasks and settings, and the permission files themselves.
 
+Adding a folder outside the session asks every time too, in every mode. See [Work across two folders](code-workflows.html#work-across-two-folders).
+
 ## Commands from a chat
 
 Outside a Code session, Primnox runs code in a [sandbox](security.html#the-sandbox) that can't see your files. How much it asks there is in **Settings › Advanced › Permissions**.

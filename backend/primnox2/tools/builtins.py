@@ -60,12 +60,13 @@ _NO_NETWORK_RE = re.compile(
     r"|NewConnectionError|socket\.gaierror|WinError 10013|WinError 10051")
 
 
-def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str) -> dict:
+def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str,
+                  siblings: "dict[str, str] | None" = None) -> dict:
     manifest = sandbox_permissions.manifest_for(runtime, tier)
     result = manager.execute(
         code=code, runtime=runtime, manifest=manifest,
         job_id=ctx.job_id, turn_id=ctx.turn_id, conversation_id=ctx.conversation_id,
-        should_cancel=ctx.should_cancel,
+        should_cancel=ctx.should_cancel, siblings=siblings,
     )
 
     stdout = result.get("stdout") or ""
@@ -166,7 +167,8 @@ def _run_workspace_script(args: dict, ctx: ToolContext) -> dict:
                if not path else f"There is no {path!r} in this workspace; it has {', '.join(files)}.")
         return {"status": "error", "summary": "which file?", "output": msg}
     runtime = "node" if path.endswith(".js") else "python"
-    result = _execute_code(runtime, files[path], ctx, sandbox_permissions.SAFE)
+    # The whole workspace goes along, so one file can require or import another.
+    result = _execute_code(runtime, files[path], ctx, sandbox_permissions.SAFE, siblings=files)
     result["summary"] = f"{path} (v{ws['version']}): {result['summary']}"
     return result
 
@@ -316,13 +318,65 @@ def _read_asset(args: dict, ctx: ToolContext) -> dict:
         why = "needs OCR" if asset["metadata"].get("ocr_required") else "no extractable text"
         return {"status": "error", "summary": why,
                 "output": f'"{asset["original_name"]}" has no text ({why}).'}
-    return {"status": "success", "summary": f'{len(text)} characters', "output": _clip(text)}
+    return _document_page(text, asset["original_name"], args)
+
+
+# A document is read in pages like read_file's, not clipped like tool output.
+# Measured 2026-12-20: an 84-slide lecture deck (76,000 characters) came back as
+# its first 2,000 and "stored as an asset", with no way on, so the model wrote 30
+# python-pptx scripts, each followed by read_result, hit the step limit after 10
+# minutes and answered from part of the deck.
+_DOC_LINES = 400
+_DOC_CHARS = 24_000
+_FIND_HITS = 40
+
+
+def _document_page(text: str, name: str, args: dict) -> dict:
+    lines = text.splitlines()
+    needle = str(args.get("find") or "").strip().lower()
+    if needle:
+        hits = [n for n, line in enumerate(lines, 1) if needle in line.lower()]
+        out, last = [], 0
+        for n in hits[:_FIND_HITS]:
+            for k in range(max(n - 2, last + 1), min(n + 2, len(lines)) + 1):
+                out.append(f"{k:>5}| {lines[k - 1]}")
+                last = k
+        head = f"{name}: {len(hits)} line(s) mention {needle!r}" + (
+            f", the first {_FIND_HITS} shown" if len(hits) > _FIND_HITS else "")
+        return {"status": "success", "summary": head,
+                "output": head + " (each line starts with its number and '| ')\n" + ("\n".join(out) or "(none)")
+                + ("\nRead around one with start_line." if hits else "")}
+    start = max(1, int(args.get("start_line") or 1))
+    chunk, used = [], 0
+    for n in range(start, len(lines) + 1):
+        line = f"{n:>5}| {lines[n - 1]}"
+        if len(chunk) >= _DOC_LINES or used + len(line) > _DOC_CHARS:
+            break
+        chunk.append(line)
+        used += len(line) + 1
+    end = start + len(chunk) - 1
+    more = ""
+    if end < len(lines):
+        more = (f"\n\nNOT READ YET: lines {end + 1}-{len(lines)} of {len(lines)}. Before saying the document "
+                f"does not contain something, read on with read_asset and \"start_line\": {end + 1}, or jump to it "
+                f"with \"find\" and a word to look for.")
+    head = (f"{name}: {len(text)} characters, {len(lines)} line(s)"
+            + (f", showing {start}-{end}" if more or start > 1 else "")
+            + " (each line starts with its number and '| ', which is not part of the document)")
+    return {"status": "success", "summary": head.split(" (each line")[0],
+            "output": head + "\n" + ("\n".join(chunk) or "(empty)") + more}
 
 
 register(ToolSpec(
     name="read_asset",
-    description="Read the extracted text of one document by its asset id.",
-    parameters={"asset_id": {"type": "string", "required": True, "description": "The asset id."}},
+    description=("Read the text of one document by its asset id: an upload or a file Primnox saved. "
+                 "Decks come with every slide's text and speaker notes, marked by slide number. "
+                 "Long ones come in pages: go on with start_line, or use find to jump to a word."),
+    parameters={"asset_id": {"type": "string", "required": True, "description": "The asset id."},
+                "start_line": {"type": "integer", "required": False,
+                               "description": "Line to start from, for a long document."},
+                "find": {"type": "string", "required": False,
+                         "description": "Show only the lines that mention this, with the lines around them."}},
     danger=LOW,
     handler=_read_asset,
 ))
@@ -1157,12 +1211,53 @@ register(ToolSpec(
 ))
 
 
+def _json_arg(text: str):
+    """A JSON value a model sent as text, forgiving stray closing brackets after it.
+
+    2026-12-20, DeepSeek Flash building a deck: a 21,000-character `files`
+    string ended "...})();\\n"}}}" -- one brace too many -- and the whole call was
+    refused, costing a retry of all 21,000 characters. Anything else after the
+    value is still an error. Raises json.JSONDecodeError like json.loads."""
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        value, end = json.JSONDecoder().raw_decode(text.strip())
+        rest = text.strip()[end:]
+        if rest.strip(" \t\r\n}]"):
+            raise
+        return value
+
+
+_EDIT_PATH_KEYS = ("path", "file", "filename", "file_path", "name")
+
+
+def _edit_path(edit: dict, current: dict, files: dict) -> str:
+    """Which workspace file one edit is for.
+
+    2026-12-20, DeepSeek Flash fixing a deck: its edits said `"file": "deck.js"`,
+    then nothing at all, and each was refused as "no file ''" until it guessed
+    `path` on the third try. Other names for the key are taken, and with none,
+    the one file whose text holds the edit's `old` is."""
+    for key in _EDIT_PATH_KEYS:
+        value = edit.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    if len(current) == 1:
+        return next(iter(current))
+    old = str(edit.get("old") or "")
+    if old:
+        holding = [p for p in current if old in files.get(p, current[p])]
+        if len(holding) == 1:
+            return holding[0]
+    return ""
+
+
 # ── Workspaces ───────────────────────────────────────────────────────────────
 def _create_workspace(args: dict, ctx: ToolContext) -> dict:
     files = args["files"]
     if isinstance(files, str):
         try:
-            files = json.loads(files)
+            files = _json_arg(files)
         except json.JSONDecodeError:
             return {"status": "error", "summary": "files must be a JSON object of path → content",
                     "output": ""}
@@ -1325,13 +1420,13 @@ def _update_workspace(args: dict, ctx: ToolContext) -> dict:
     files = args.get("files") or {}
     if isinstance(files, str):
         try:
-            files = json.loads(files)
+            files = _json_arg(files)
         except json.JSONDecodeError:
             return {"status": "error", "summary": "files must be a JSON object", "output": ""}
     edits = args.get("edits") or []
     if isinstance(edits, str):
         try:
-            edits = json.loads(edits)
+            edits = _json_arg(edits)
         except json.JSONDecodeError:
             return {"status": "error", "summary": "edits must be a JSON array", "output": ""}
     if isinstance(edits, dict):
@@ -1352,10 +1447,12 @@ def _update_workspace(args: dict, ctx: ToolContext) -> dict:
                 continue
             if not isinstance(edit, dict):
                 return {"status": "error", "summary": f"edit {i} is not an object", "output": ""}
-            path = edit.get("path") or (next(iter(current)) if len(current) == 1 else "")
+            path = _edit_path(edit, current, files)
             text = files.get(path, current.get(path))
             if text is None:
-                msg = f"edit {i}: no file {path!r} in this workspace; it has {', '.join(current)}."
+                msg = (f"edit {i}: no file {path!r} in this workspace; it has {', '.join(current)}." if path else
+                       f"edit {i} names no file, and its old text isn't in exactly one of them. "
+                       f'Add "path", one of: {", ".join(current)}.')
                 return {"status": "error", "summary": msg, "output": msg}
             try:
                 files[path], _ = patching.apply(text, str(edit.get("old") or ""), str(edit.get("new") or ""),
@@ -1535,6 +1632,10 @@ register(ToolSpec(
 
 def _artifact_update(args: dict, ctx: ToolContext) -> dict:
     try:
+        before = (artifacts.get(args["id"]) or {}).get("content") or ""
+    except (KeyError, TypeError):
+        before = ""
+    try:
         res = artifacts.update(args["id"], content=args.get("content"), edits=args.get("edits"),
                                turn_id=ctx.turn_id, summary=args.get("summary"),
                                conversation_id=ctx.conversation_id)
@@ -1546,8 +1647,11 @@ def _artifact_update(args: dict, ctx: ToolContext) -> dict:
                            "right, move on and answer; if something must change, send an edit whose "
                            "new text differs from the current text."),
                 "artifact_id": res["id"]}
+    # Told only what this change broke (review.of_change).
+    now = artifacts.get(res["id"]) or {}
     return {"status": "success", "summary": f'{res["title"]} is now v{res["version"]}',
-            "output": f'artifact {res["id"]} is now v{res["version"]}; the panel beside the chat shows it.',
+            "output": (f'artifact {res["id"]} is now v{res["version"]}; the panel beside the chat shows it.'
+                       + review.of_change(now.get("kind") or "", before, now.get("content") or "")),
             "artifact_id": res["id"]}
 
 
