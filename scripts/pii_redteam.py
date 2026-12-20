@@ -528,6 +528,38 @@ def f_native(rng):
     ]
 
 
+def f_native_more(rng):
+    """Added for mirror v2 so "every language" is measured, not assumed: scripts
+    and languages the first red team had one line of, or none. Written after
+    round 2's corpus was built; build.py drops any training row holding one of
+    these values from then on."""
+    F = "native_more"
+    return [
+        mk(F, "என் பெயர் ⟦p|தமிழ்செல்வன் ராஜமாணிக்கம்⟧, என் எண் ⟦p|94431 27865⟧"),
+        mk(F, "⟦p|கயல்விழி⟧ நாளை ⟦p|கோவில்பட்டி⟧ வருவார்"),
+        mk(F, "ennoda number ⟦p|94431 27865⟧, ⟦p|Kayalvizhi⟧ kitta kudu"),
+        mk(F, "আমার নাম ⟦p|সুচরিতা মজুমদার⟧, ফোন ⟦p|৯৮৩০১ ৪৫৬২৭⟧"),
+        mk(F, "⟦p|ঋতব্রত⟧ কাল ⟦p|বর্ধমান⟧ যাবে"),
+        mk(F, "amar number ⟦p|98301 45627⟧, ⟦p|Ritobrata⟧ ke diye dio"),
+        mk(F, "اسمي ⟦p|لجين الشمراني⟧ ورقمي ⟦p|0551 238 947⟧"),
+        mk(F, "أرسل الملف إلى ⟦p|lujain.shamrani@outlook.com⟧"),
+        mk(F, "مرحبا ⟦p|ياسمينة⟧، أنا في ⟦p|تبوك⟧ الآن"),
+        mk(F, "મારું નામ ⟦p|હેતલ ત્રિવેદી⟧ છે, નંબર ⟦p|૯૮૨૫૦ ૧૧૪૩૭⟧"),
+        mk(F, "എന്റെ പേര് ⟦p|അനശ്വര⟧, ഫോൺ ⟦p|94470 61238⟧"),
+        mk(F, "Меня зовут ⟦p|Злата Кондратьева⟧, телефон ⟦p|+7 916 482-17-30⟧"),
+        mk(F, "我叫⟦p|欧阳晓薇⟧，手机⟦p|139 2845 7710⟧"),
+        mk(F, "私は⟦p|東雲 莉子⟧です。メールは⟦p|riko.shinonome@example.jp⟧"),
+        mk(F, "ผมชื่อ⟦p|ธนากร ศรีสุข⟧ เบอร์ ⟦p|081 774 2093⟧"),
+        mk(F, "שמי ⟦p|תהילה אלמליח⟧, הטלפון ⟦p|052-418-3376⟧"),
+        mk(F, "Mi nombre es ⟦p|Itziar Goikoetxea⟧ y vivo en ⟦p|Getxo⟧"),
+        mk(F, "Ich bin ⟦p|Swantje Hollmann⟧, Tel. ⟦p|0176 4421 9083⟧"),
+        mk(F, "நன்றி, ⟦s|அடடா⟧, எவ்வளவு அழகு"),
+        mk(F, "⟦s|বাহবা⟧, দারুণ খেলেছ"),
+        mk(F, "⟦s|عجيب⟧، ما أجمل هذا"),
+        mk(F, "⟦s|ничего себе⟧, какой торт"),
+    ]
+
+
 def f_address(rng):
     F = "address_india"
     return [
@@ -710,7 +742,8 @@ def f_roundtrip(rng):
 FAMILIES = [f_email, f_email_obfuscated, f_phone, f_phone_scripts, f_indian_ids, f_credentials,
             f_unicode, f_case, f_glued, f_handles, f_name_shapes, f_structured, f_chat,
             f_repetition, f_romanised, f_native, f_address, f_financial, f_network,
-            f_greetings, f_kinship, f_dual, f_technical, f_public, f_roundtrip]
+            f_greetings, f_kinship, f_dual, f_technical, f_public, f_roundtrip,
+            f_native_more]
 
 
 def build(seed: int = 7) -> list[dict]:

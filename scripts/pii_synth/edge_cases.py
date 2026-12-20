@@ -1132,6 +1132,62 @@ diwali ki chhutti kab hai
 sankranti ki shubhakankshalu
 """)
 
+# ═══════════════ ROUND 3: model misses left after the mirror fixes ═══════════
+fam("r3_placeholders", "en", """
+§FIRSTNAME_1§ is a placeholder. {FIRSTNAME} wrote this.
+the {FIRSTNAME} in §4 of the agreement is my landlord
+see §12 - {FULLNAME} signs for the company
+§PHONENUMBER_2§ came back in the log, my real one is {PHONENUMBER}
+why does it say §EMAIL_1§? send it to {EMAIL}
+{FIRSTNAME} said §CITY_1§ broke the report
+""")
+fam("r3_placeholders", "hi-Latn", """
+§FIRSTNAME_1§ dikh raha hai, asli naam {FIRSTNAME} hai
+section §3 me {FULLNAME} ka naam hai
+""")
+fam("r3_dual_names", "hi-Latn", """
+{DUALNAME} ka phone aaya
+{DUALNAME} aunty ka ghar paas me hai
+{DUALNAME} bhaiya ne bola
+{DUALNAME} ki shaadi hai
+{DUALNAME}ji aaye the
+""")
+fam("r3_dual_names", "en", """
+{DUALNAME} runs the team
+{DUALNAME} fixed the build last night
+ask {DUALNAME} about the invoice
+{DUALNAME} signed off on it
+{DUALNAME} and {DUALNAME} are on leave
+{DUALNAME}'s laptop is with IT
+""")
+fam("r3_dual_names", "te-Latn", """
+{DUALNAME} garu vacharu
+{DUALNAME} ki phone chey
+""")
+fam("r3_address", "en-IN", """
+Flat {BUILDINGNUMBER}, {SOCIETY}, {LOCALITY}, {CITY} {ZIPCODE}
+H.No. {BUILDINGNUMBER}, {STREET}, {CITY} {ZIPCODE}
+#{BUILDINGNUMBER}, {STREET}, {LOCALITY}, {CITY}
+Door no {BUILDINGNUMBER}, {LOCALITY}
+Plot {BUILDINGNUMBER}, {ROADNO}, {LOCALITY}
+{QUARTER}, Sector {BUILDINGNUMBER}, {CITY}
+{BUILDINGNUMBER}, {ROADNO}, {ROADNO}, {LOCALITY}, {CITY} {ZIPCODE}
+{QUARTER}, {LOCALITY}, {CITY}
+H.No {BUILDINGNUMBER}, {ROADNO}, near {LOCALITY} bus stop
+{BUILDINGNUMBER}, {SOCIETY}, {LOCALITY} {ZIPCODE}
+ghar ka pata: {BUILDINGNUMBER}, {STREET}, {CITY} {ZIPCODE}
+House {BUILDINGNUMBER}, Street {BUILDINGNUMBER}, {LOCALITY}
+""")
+fam("r3_financial", "en", """
+card {CREDITCARDNUMBER} exp {CARDEXP} cvv {CREDITCARDCVV}
+exp {CARDEXP}
+expiry date {CARDEXP}
+{CREDITCARDNUMBER} {CARDEXP} {CREDITCARDCVV}
+IBAN {IBAN:group4}
+iban: {IBAN:group4}, BIC {IFSC}
+transfer to {IBAN:group4} by friday
+""")
+
 # ── frame products: the same shape in many sentences ─────────────────────────
 _INTRO_EN = ["my name is", "I'm", "this is", "it's", "call me", "you can reach",
              "please ask for", "signed", "regards,", "talk to", "meet", "say hi to"]

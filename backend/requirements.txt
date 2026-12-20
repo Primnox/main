@@ -37,6 +37,9 @@ torch
 transformers>=4.40.0
 sentencepiece
 numpy
+# The quantized multilingual PII model (privacy/onnx_ner.py) runs on this,
+# without torch; transformers still supplies its tokenizer.
+onnxruntime>=1.20
 
 # Study's maths engine (study/engines/maths.py) works every line of algebra and
 # every point of a plot. torch already pulls it in; listed because Study

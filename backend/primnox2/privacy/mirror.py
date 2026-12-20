@@ -780,7 +780,44 @@ def _is_word_fragment(text: str, start: int, end: int) -> bool:
     """
     before_is_letter = start > 0 and text[start - 1].isalpha()
     after_is_letter = end < len(text) and text[end].isalpha()
+    # A case change is a word boundary in a handle or an identifier:
+    # '#RahulSharma', 'rahulSharma'. Measured (mirror v2 red team): the model
+    # tagged both halves at 1.0 and this check threw both away.
+    if before_is_letter and text[start].isupper() and text[start - 1].islower():
+        before_is_letter = False
+    if after_is_letter and text[end].isupper() and text[end - 1].islower():
+        after_is_letter = False
+    # A name with a postposition or honorific written onto it: 'Rahulko',
+    # 'Sameertho', 'Priyaoda'. The rest of the word is one of a closed set of
+    # case markers and honorifics, not an open vocabulary like greetings, so
+    # a list is the right tool here. Only for the HEAD of a word: a piece
+    # with letters before it ('dy' in 'howdy') is still a fragment.
+    if after_is_letter and not before_is_letter:
+        word_end = end
+        while word_end < len(text) and text[word_end].isalpha():
+            word_end += 1
+        if text[end:word_end].lower() in _GLUED_SUFFIXES and end - start >= 2:
+            after_is_letter = False
     return before_is_letter or after_is_letter
+
+
+# Case markers, postpositions and honorifics written onto a name in romanised
+# Hindi, Telugu, Tamil, Bengali and Indian English. Measured (mirror v2 red
+# team): 'Rahulko', 'Sameertho', 'Priyaoda', 'Ananyaanna', 'Tenzingaru' were
+# all tagged FIRSTNAME at 1.0 by the model and dropped here as fragments.
+_GLUED_SUFFIXES = {
+    # Hindi / Urdu
+    "ko", "ka", "ki", "ke", "se", "ne", "me", "mein", "par", "pe", "tak", "ji", "jee", "bhai",
+    "bhaiya", "bhaiyya", "didi", "di", "wala", "wali", "wale", "waala", "sahab", "saab", "sir",
+    # Telugu
+    "garu", "gaaru", "tho", "ni", "lo", "ku", "ki", "anna", "akka", "ra", "nunchi", "gari",
+    # Tamil
+    "ukku", "kku", "kitta", "oda", "ode", "la", "le", "um", "ta", "kooda", "thambi", "amma",
+    # Bengali
+    "er", "r", "ke", "da", "dada", "babu", "ra", "der",
+    # English
+    "s",
+}
 
 
 # Measured 2026-08-30 against a plain-language explanation of TCP slow start
@@ -1278,6 +1315,37 @@ def _is_code_expression(span: str) -> bool:
     return not stack
 
 
+def _luhn_ok(token: str) -> bool:
+    digits = [int(c) for c in token if c.isdigit()]
+    if not 13 <= len(digits) <= 19:
+        return False
+    total = 0
+    for i, d in enumerate(reversed(digits)):
+        if i % 2:
+            d *= 2
+            d -= 9 if d > 9 else 0
+        total += d
+    return total % 10 == 0
+
+
+_COORD_LABEL_RE = re.compile(r"(?i)\b(?:lat|latitude|lng|lon|long|longitude)\b\W{0,3}$")
+
+
+def _is_labelled_coordinate(text: str, start: int, end: int, stripped: str) -> bool:
+    """One decimal number right after 'lat', 'lng', 'long' and the like:
+    'lat 17.4486 long 78.3908'. The pair rule below needs both numbers in one
+    span, and here the model labels each on its own; the word before it is the
+    evidence the pair would have been. Measured (mirror v2): both at 1.0, both
+    dropped."""
+    m = re.fullmatch(r"[-+]?\d{1,3}\.\d{2,}", stripped)
+    if not m:
+        return False
+    s = start
+    while s < end and not (text[s].isdigit() or text[s] in "+-"):
+        s += 1
+    return abs(float(stripped)) <= 180 and bool(_COORD_LABEL_RE.search(text[max(0, s - 14):s]))
+
+
 def _is_false_positive_by_shape(text: str, start: int, end: int, label: str) -> bool:
     span = text[start:end]
     stripped = span.strip()
@@ -1385,6 +1453,10 @@ def _is_false_positive_by_shape(text: str, start: int, end: int, label: str) -> 
     while te < len(text) and (text[te].isdigit() or text[te] == "."):
         te += 1
     token = text[ts:te].strip(".")
+    if label == "CREDITCARDNUMBER" and _luhn_ok(token):
+        # '4111.1111.1111.1111' has a version's shape and a card's checksum.
+        # Measured (mirror v2): tagged at 1.0, dropped here as a version.
+        return False
     if _VERSION_RE.fullmatch(token) and not _parses_as_ip(token) and (
             _VERSION_CONTEXT_RE.search(text[max(0, ts - 24):ts])
             or token.count(".") >= 3):
@@ -1415,6 +1487,8 @@ def _is_false_positive_by_shape(text: str, start: int, end: int, label: str) -> 
         if len(dashed) >= 3 and any(p.isdigit() for p in dashed[1:]):
             return True
 
+    if label == "NEARBYGPSCOORDINATE" and _is_labelled_coordinate(text, start, end, stripped):
+        return False
     if label == "NEARBYGPSCOORDINATE":
         found = _FLOAT_RE.findall(stripped)
         nums = [float(n) for n in found]

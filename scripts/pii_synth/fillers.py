@@ -41,7 +41,8 @@ SLOT_LABEL = {
     "GPS": "NEARBYGPSCOORDINATE", "APIKEY": "PASSWORD",
     "LAT": "NEARBYGPSCOORDINATE", "LONG": "NEARBYGPSCOORDINATE", "CARDEXP": "DATE",
     "DL": "SSN", "VOTERID": "SSN", "RATIONCARD": "SSN", "UAN": "ACCOUNTNUMBER",
-    "IMEI": "PHONEIMEI", "LOCALITY": "CITY", "SOCIETY": "STREET",
+    "IMEI": "PHONEIMEI", "LOCALITY": "CITY", "SOCIETY": "STREET", "DUALNAME": "FIRSTNAME",
+    "ROADNO": "STREET", "QUARTER": "SECONDARYADDRESS",
 }
 
 # Language code -> Faker locales for names and places.
@@ -375,8 +376,15 @@ def street(rng, lang):
 
 
 def building(rng, lang):
+    """The number alone. The word before it ("Flat", "H.No.", "Door no") is the
+    template's: round 2 sometimes put "Flat 437" here, so "Flat {BUILDINGNUMBER}"
+    became "Flat Flat 437" and the model learned to tag the word, not the number."""
     n = str(rng.randint(1, 999))
-    return rng.choice([n, f"{n}{rng.choice('ABC')}", f"{rng.randint(1, 20)}-{rng.randint(1, 9)}-{n}", f"Flat {n}", f"H.No. {n}"]) if lang in INDIAN else n
+    if lang not in INDIAN:
+        return n
+    return rng.choice([n, n, f"{n}{rng.choice('ABC')}", f"{rng.randint(1, 20)}-{rng.randint(1, 9)}-{n}",
+                       f"{rng.randint(1, 12)}-{rng.randint(1, 9)}-{rng.randint(1, 99)}/{rng.randint(1, 9)}",
+                       f"{rng.choice('ABCDE')}-{rng.randint(101, 1204)}", f"#{n}", f"{rng.choice('ABCD')}{rng.randint(101, 904)}"])
 
 
 def zipcode(rng, lang):
@@ -464,8 +472,33 @@ _SOC_A = "Prestige Sobha Aparna Hiranandani Godrej Raheja Mantri Rajapushpa Vasa
 _SOC_B = "Sunrise Avenues Gardens Heights Meadows Enclave Towers Greens Lakeview Orchid Paradise Springs".split()
 
 
+# Names that are also ordinary words. build.py drops any the red team or the
+# held-out eval uses (Chand, Ganga, Cash, Will, May…), so these teach the shape.
+DUAL_NAMES = ("Suraj Kiran Asha Sundar Roshni Jyoti Usha Basant Sagar Moti Heera Sona Chandni Barkha "
+              "Megha Varsha Prem Shanti Sapna Kamal Anand Vijay Raja Pushpa Kusum Nirmal Mohan Sitara "
+              "Hunter Grant Sky River Autumn Forrest Dawn Rocky Sunny Brandy Penny Dusty Holly Ivy Daisy "
+              "Ruby Amber Jasper Reed Wade Chase Cliff Lance Miles Neil Rich Gene Frank Rusty").split()
+
+
+def roadno(rng, lang):
+    """In Indian addresses a numbered road is the street's name: 'Road No. 12'."""
+    n = rng.randint(1, 45)
+    return rng.choice([f"Road No. {n}", f"Road No {n}", f"Street No. {n}", f"Lane No. {n}", f"{n}th Cross",
+                       f"{n}th Main", f"Gali No. {n}", f"Rd. No. {n}", f"Line {n}"])
+
+
+def quarter(rng, lang):
+    n = rng.randint(1, 400)
+    return rng.choice([f"Qtr No. {n}", f"Quarter No. {n}", f"Qr. {n}", f"Type-II/{n}", f"Block {rng.choice('ABCDEFG')}-{n}"])
+
+
+def dualname(rng, lang):
+    return rng.choice(DUAL_NAMES)
+
+
 def locality(rng, lang):
-    return rng.choice(LOCALITIES)
+    place = rng.choice(LOCALITIES)
+    return place + rng.choice(["", "", "", " West", " East", " North", " South"])
 
 
 def society(rng, lang):
@@ -527,6 +560,7 @@ _ONE = {
     "COMPANYNAME": company, "JOBTITLE": job, "GPS": gps, "APIKEY": apikey,
     "LAT": lat, "LONG": long_, "CARDEXP": cardexp, "DL": dl, "VOTERID": voterid,
     "RATIONCARD": rationcard, "UAN": uan, "IMEI": imei, "LOCALITY": locality, "SOCIETY": society,
+    "DUALNAME": dualname, "ROADNO": roadno, "QUARTER": quarter,
 }
 
 
@@ -589,6 +623,9 @@ def modify(value: str, mod: str, lang: str, rng: random.Random) -> str:
         return "-".join(d[i:i + 3] for i in range(0, len(d), 3)) if d else value
     if mod == "initial":
         return value[:1] + "."
+    if mod == "group4":                           # "GB82 WEST 1234 5698": blocks of four
+        compact = value.replace(" ", "")
+        return " ".join(compact[i:i + 4] for i in range(0, len(compact), 4))
     if mod == "alt":                              # "PrIyA": alternating case
         start = rng.randint(0, 1)
         return "".join(c.upper() if (i + start) % 2 == 0 else c.lower() for i, c in enumerate(value))

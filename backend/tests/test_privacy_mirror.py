@@ -1020,3 +1020,70 @@ def test_real_pii_is_still_scrubbed(monkeypatch, text, value, label):
     out = _tag_once(monkeypatch, text, value, label)
     assert value not in out
     assert "§" in out
+
+
+# ── mirror v2: correct detections the mirror used to throw away ─────────────
+# Each was tagged at 1.0 by the multilingual model and then dropped by a
+# check meant for something else (mirror v2 red team, 2026-12-20).
+
+def _fake(spans):
+    def pipe(chunk, **_):
+        out = []
+        for value, label in spans:
+            i = chunk.find(value)
+            if i >= 0:
+                out.append({"entity_group": label, "start": i, "end": i + len(value), "score": 1.0})
+        return out
+    return pipe
+
+
+@pytest.mark.parametrize("text,name", [
+    ("Rahulko bol do kal aana hai", "Rahul"),
+    ("Sameertho cheppu repu vastanu ani", "Sameer"),
+    ("Priyaoda sollu naalaiku varen", "Priya"),
+    ("Tenzingaru cheppu", "Tenzin"),
+    ("Varunbhai bol do", "Varun"),
+])
+def test_a_name_with_a_postposition_glued_on_is_scrubbed(monkeypatch, text, name):
+    monkeypatch.setattr(mirror, "_pipeline", _fake([(name, "FIRSTNAME")]))
+    assert name not in mirror.ScrubSession().scrub(text)
+
+
+def test_the_tail_of_a_word_is_still_a_fragment(monkeypatch):
+    """The case the fragment check exists for: 'dy' in 'howdy' stays."""
+    monkeypatch.setattr(mirror, "_pipeline", _fake([("dy", "FIRSTNAME")]))
+    assert mirror.ScrubSession().scrub("howdy, can you help me?") == "howdy, can you help me?"
+
+
+def test_an_ordinary_word_starting_with_a_name_is_not_cut(monkeypatch):
+    """'Rajkot' is not 'Raj' + a postposition: 'kot' is not in the set."""
+    monkeypatch.setattr(mirror, "_pipeline", _fake([("Raj", "FIRSTNAME")]))
+    assert "Rajkot" in mirror.ScrubSession().scrub("the train to Rajkot is late")
+
+
+def test_camel_case_name_parts_are_scrubbed(monkeypatch):
+    monkeypatch.setattr(mirror, "_pipeline", _fake([("Rahul", "FIRSTNAME"), ("Sharma", "LASTNAME")]))
+    out = mirror.ScrubSession().scrub("trending: #RahulSharma")
+    assert "Rahul" not in out and "Sharma" not in out
+
+
+def test_a_dotted_card_number_is_not_a_version(monkeypatch):
+    monkeypatch.setattr(mirror, "_pipeline", _fake([("4111.1111.1111.1111", "CREDITCARDNUMBER")]))
+    assert "4111" not in mirror.ScrubSession().scrub("card 4111.1111.1111.1111")
+
+
+def test_a_dotted_version_is_still_a_version(monkeypatch):
+    monkeypatch.setattr(mirror, "_pipeline", _fake([("10.0.26300.9457", "CREDITCARDNUMBER")]))
+    assert "10.0.26300.9457" in mirror.ScrubSession().scrub("windows version 10.0.26300.9457")
+
+
+def test_lat_and_long_written_apart_are_scrubbed(monkeypatch):
+    monkeypatch.setattr(mirror, "_pipeline", _fake([("17.4486", "NEARBYGPSCOORDINATE"),
+                                                    ("78.3908", "NEARBYGPSCOORDINATE")]))
+    out = mirror.ScrubSession().scrub("lat 17.4486 long 78.3908")
+    assert "17.4486" not in out and "78.3908" not in out
+
+
+def test_a_lone_decimal_without_a_coordinate_word_is_kept(monkeypatch):
+    monkeypatch.setattr(mirror, "_pipeline", _fake([("17.4486", "NEARBYGPSCOORDINATE")]))
+    assert "17.4486" in mirror.ScrubSession().scrub("the ratio was 17.4486 overall")

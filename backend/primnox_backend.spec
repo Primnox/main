@@ -87,6 +87,17 @@ datas += pkg_datas
 binaries += pkg_binaries
 hiddenimports += pkg_hidden + ["sqlcipher3.dbapi2"]
 
+# onnxruntime: the quantized PII model (privacy/onnx_ner.py) when the bundled
+# models/pii holds model_int8.onnx. Imported lazily inside _load_model, so it
+# is named here; without it the mirror falls back to the transformers path.
+try:
+    pkg_datas, pkg_binaries, pkg_hidden = collect_all("onnxruntime")
+    datas += pkg_datas
+    binaries += pkg_binaries
+    hiddenimports += pkg_hidden + ["primnox2.privacy.onnx_ner"]
+except Exception:
+    print("WARNING: onnxruntime missing - an ONNX PII model would not load in this build.")
+
 # pywinpty: the Code tab's terminal (coding/pty.py). It carries the native
 # pseudo-console bindings, and it is imported lazily, so it is named here. A
 # build machine without it still builds; the terminal falls back to one

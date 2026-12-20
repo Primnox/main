@@ -12191,3 +12191,752 @@
 {"key": "zh|chat|0", "lang": "zh", "register": "chat", "negative": false, "template": "用户名 {USERNAME} 被锁定了。"}
 {"key": "zh|chat|0", "lang": "zh", "register": "chat", "negative": false, "template": "紧急联系人：{FULLNAME}，电话 {PHONENUMBER}。"}
 {"key": "zh|chat|0", "lang": "zh", "register": "chat", "negative": false, "template": "优惠券代码 {OTP} 可用一次。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "亲爱的{FIRSTNAME}，你的账户登录异常，请立即点击链接重置密码。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "请确认以下交易：金额{AMOUNT}元，收款人{FULLNAME}。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "我的手机号是{PHONENUMBER}，有问题随时联系。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "发送至{EMAIL}的邮件已过期，请重新发送验证码{OTP}。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "地址为{STATE}{CITY}{STREET}{BUILDINGNUMBER}号，邮编{ZIPCODE}。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "用户名为{USERNAME}，密码为{PASSWORD}，请勿泄露。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "出生日期：{DOB}，年龄：{AGE}岁。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "车牌号：{VEHICLEVRM}，请于今日{TIME}前到达。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "身份证号：{SSN}，仅限内部核实使用。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "护照号码：{PASSPORT}，有效期至{DATE}。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "银行卡号：{ACCOUNTNUMBER}，开户行IFSC代码：{IFSC}。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "信用卡号：{CREDITCARDNUMBER}，CVV：{CREDITCARDCVV}。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "API密钥：{APIKEY}，用于访问后端服务。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "GPS坐标：{GPS}，导航至此位置。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "IP地址：{IPV4}，检测到异常登录行为。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "MAC地址：{MAC}，设备已连接网络。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "URL：{URL}，请访问此链接下载文档。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "UPI ID：{UPI}，请扫码支付{AMOUNT}元。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "Aadhaar编号：{AADHAAR}，用于身份验证。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "PAN卡号：{PAN}，税务申报需填写。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "IBAN：{IBAN}，国际汇款请使用此账号。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "姓名：{PREFIX}{FIRSTNAME} {LASTNAME}，职务：{JOBTITLE}。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "次要地址：{SECONDARYADDRESS}，包裹可寄至此。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "验证码：{PIN}，5分钟内有效。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "中名：{MIDDLENAME}，全名见证件。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "日期：{DATE}，时间：{TIME}，会议开始。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "状态：{STATE}，城市：{CITY}，天气晴朗。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "用户名：{USERNAME}，邮箱：{EMAIL}，请激活账户。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "密码：{PASSWORD}，首次登录请修改。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "金额：{AMOUNT}美元，汇率波动需注意。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "IPv6地址：{IPV6}，用于内网通信。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "车辆注册码：{VEHICLEVRM}，保险已生效。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "公司名称：{COMPANYNAME}，联系人：{FULLNAME}。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "职位：{JOBTITLE}，汇报对象：{FIRSTNAME}。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "坐标：{GPS}，救援队已出发。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "身份证：{SSN}，复印件已归档。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "护照：{PASSPORT}，签证页清晰可见。"}
+{"key": "zh|email|0", "lang": "zh", "register": "email", "negative": false, "template": "信用卡：{CREDITCARDNUMBER}，额度充足。"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "姓名：{FULLNAME}　手机：{PHONENUMBER}　邮箱：{EMAIL}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "身份证件号（Aadhaar）：{AADHAAR}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "收货地址：{CITY}{STREET}{BUILDINGNUMBER}号，邮编 {ZIPCODE}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "银行卡号：{CREDITCARDNUMBER}　有效期：{DATE}　CVV：{CREDITCARDCVV}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "登录用户名：{USERNAME}\n登录密码：{PASSWORD}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "验证码已发送至 {PHONENUMBER}，请于 {TIME} 前输入 {OTP}。"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "出生日期：{DOB}　年龄：{AGE}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "护照号码：{PASSPORT}　签发地：{CITY}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "公司名称：{COMPANYNAME}　职位：{JOBTITLE}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "UPI 账号：{UPI}　本次收款金额：{AMOUNT}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "IFSC 代码：{IFSC}　账户号码：{ACCOUNTNUMBER}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "汇款账户 IBAN：{IBAN}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "社会保障号：{SSN}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "税号 PAN：{PAN}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "客户端 IP：{IPV4}　网卡 MAC：{MAC}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "访问日志：{IPV6} 于 {TIME} 通过验证"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "车牌号码：{VEHICLEVRM}　登记城市：{CITY}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "设备定位坐标：{GPS}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "接口密钥：{APIKEY}　请妥善保管，不得外传。"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "官网地址：{URL}　业务联系人：{FIRSTNAME}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "客户档案　姓：{LASTNAME}　名：{FIRSTNAME}　中间名：{MIDDLENAME}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "称谓：{PREFIX}　客户姓名：{FULLNAME}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "id,name,email,city\n1,{FULLNAME},{EMAIL},{CITY}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "地址第二行：{SECONDARYADDRESS}　街道：{STREET}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "州/省：{STATE}　城市：{CITY}　邮政编码：{ZIPCODE}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "交易时间 {DATE} {TIME}　交易金额 {AMOUNT}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "借记卡号 {CREDITCARDNUMBER}，安全码 {CREDITCARDCVV}，请勿告知他人。"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "开户申请表：姓名 {FULLNAME}，职业 {JOBTITLE}，年收入 {AMOUNT}。"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "KYC 表：护照 {PASSPORT}，出生日期 {DOB}，现居 {CITY}{STREET}。"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "预留手机号 {PHONENUMBER}，绑定邮箱 {EMAIL}。"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "重置密码链接：{URL}，有效期至 {TIME}。"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "交易密码（PIN）：{PIN}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "动态口令 {OTP} 已失效，请重新获取。"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "员工账号 {USERNAME}，所属单位 {COMPANYNAME}。"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "快递面单　收件人：{FULLNAME}　电话：{PHONENUMBER}　地址：{SECONDARYADDRESS}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "车辆保险单：车牌 {VEHICLEVRM}，投保人 {LASTNAME}。"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "账单地址：{BUILDINGNUMBER} 号 {STREET}，{CITY}"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "服务器指纹 MAC {MAC}，内网地址 {IPV4}，回调地址 {URL}。"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "会员资料：昵称 {USERNAME}，生日 {DOB}，所在州 {STATE}。"}
+{"key": "zh|form|0", "lang": "zh", "register": "form", "negative": false, "template": "预订信息：入住人 {FULLNAME}，入住日期 {DATE}。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "我的名字是{FIRSTNAME} {LASTNAME}，请帮我预约下周三的医生。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "发送验证码到{EMAIL}以完成注册流程。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "我的银行卡号是{CREDITCARDNUMBER}，CVV是{CREDITCARDCVV}，快帮我查一下余额。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "我叫{FULLNAME}，住在{CITY}的{STREET} {BUILDINGNUMBER}号，邮编{ZIPCODE}。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "我的出生日期是{DOB}，年龄{AGE}岁，请更新我的会员档案。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "账户密码是{PASSWORD}，用户名是{USERNAME}，请重置我的登录权限。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "请查询车牌号为{VEHICLEVRM}的车辆违章记录。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "我的身份证号码是{SSN}，护照号{PASSPORT}，用于办理签证。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "转账金额{AMOUNT}元到账号{ACCOUNTNUMBER}，开户行IFSC码{IFSC}。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "当前GPS位置：纬度{GPS}，经度{GPS}，派个骑手过来。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "我的手机号是{PHONENUMBER}，请发送短信确认订单。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "姓名{FIRSTNAME}，姓氏{LASTNAME}，中间名{MIDDLENAME}，全部填在这里。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "前缀{PREFIX}，比如Mr.或Dr.，加上我的全名{FULLNAME}。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "API密钥{APIKEY}泄露了，请立即轮换新的密钥。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "我住在新德里，Aadhaar卡号{AADHAAR}，PAN卡号{PAN}，需要验证身份。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "UPI支付ID是{UPI}，请向这个地址汇款。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "我的邮箱{EMAIL}收到了垃圾邮件，IP地址显示为{IPV4}。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "手机MAC地址是{MAC}，WiFi信号弱，请检查路由器配置。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "IPv6地址{IPV6}连接失败，请网络管理员协助修复。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "URL链接{URL}被标记为不安全，请加入白名单。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "我叫{FIRSTNAME}，住在{STATE}省，{CITY}市，{SECONDARYADDRESS}公寓。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "今天的时间是{TIME}，日期{DATE}，请安排会议提醒。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "PIN码{PIN}已遗忘，需要通过生物识别重新设置。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "OTP一次性验证码是{OTP}，有效期五分钟，请查收。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "公司名为{COMPANYNAME}，我的职位是{JOBTITLE}，需开具在职证明。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "信用卡号{CREDITCARDNUMBER}即将到期，请提供新卡信息以便自动续费。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "IBAN国际银行账户{IBAN}，用于接收海外汇款。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "我的车在{GPS}坐标附近丢失，请调取监控录像。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "用户名{USERNAME}无法登录，错误提示密码过期。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "姓名{LASTNAME}，名字{FIRSTNAME}，拼写要正确，不要弄反了。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "我的居住地址详细为：{STREET}，{BUILDINGNUMBER}室，{CITY}。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "发送加密消息给{EMAIL}，内容涉及商业机密。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "车辆登记号{VEHICLEVRM}属于{FULLNAME}，请更新保险单。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "我的出生日期{DOB}与身份证不符，请更正系统数据。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "密码{PASSWORD}包含特殊字符，是否符合安全规范？"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "电话号码{PHONENUMBER}占线，请尝试拨打备用号码。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "城市{CITY}的天气恶劣，请取消今天的户外配送任务。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "邮政编码{ZIPCODE}对应的区域目前暂停服务。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "API调用频率过高，请检查{APIKEY}的使用限额。"}
+{"key": "zh|assistant|0", "lang": "zh", "register": "assistant", "negative": false, "template": "社保号{SSN}和护照{PASSPORT}信息已上传至后台。"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "[2024-05-11 09:32:11] WARN auth: 用户 {USERNAME} 从 {IPV4} 连续登录失败，已临时锁定账号"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "SMTP_HOST=smtp.internal\nSMTP_USER={EMAIL}\nSMTP_PASS={PASSWORD}\nSENTRY_KEY={APIKEY}"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "java.lang.NullPointerException: null token for session owner {USERNAME}\n\tat com.shop.auth.TokenFilter.doFilter(TokenFilter.java:64)"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "INSERT INTO users (full_name, email, birth) VALUES ('{FULLNAME}', '{EMAIL}', '{DOB}');"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "git commit -m \"fix: 修正 {FIRSTNAME} 反馈的发票导出乱码问题\""}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "工单 #4471：客户来电称账户 {ACCOUNTNUMBER} 扣款两次，回拨号码 {PHONENUMBER}，请财务核实。"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "company:\n  legal_name: {COMPANYNAME}\n  contact_title: {JOBTITLE}\n  billing_email: {EMAIL}"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "INFO tracker: device ping 上报坐标 {GPS}，定位精度正常，心跳间隔 30s"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "INSERT INTO kyc (aadhaar_no, pan_no, verified_at) VALUES ('{AADHAAR}', '{PAN}', '{DATE}');"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "退货地址确认：{STATE}{CITY}{STREET}{BUILDINGNUMBER}号，邮编 {ZIPCODE}。"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "dhcpd: lease assigned mac={MAC} ipv6={IPV6} host=printer-3f"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "PAYMENT_UPI={UPI}\nPAYMENT_IFSC={IFSC}\nSETTLEMENT_CYCLE=T+1"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "短信网关返回：验证码 {OTP} 已下发，有效期 300 秒，请勿转发给他人。"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "门禁配置：admin_pin={PIN}，刷卡日志保留 30 天"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "git commit -m \"chore: 按 {LASTNAME} 的评审意见把构建缓存目录迁到 /tmp\""}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "工单 #5120：地下车库道闸识别不出 {VEHICLEVRM}，车主称已缴费，需现场排查摄像头。"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "INSERT INTO payout (iban, acct_no, ssn_last) VALUES ('{IBAN}', '{ACCOUNTNUMBER}', '{SSN}');"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "GET {URL} 返回 302，重定向次数超限，抓取任务已中止"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "工单 #3362：{PREFIX}{LASTNAME} 希望把订阅从月付改为年付，确认邮件已发出。"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "[{DATE} {TIME}] ERROR cron: 历史数据清理任务执行超时，跳过本轮"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "GRAFANA_USER={USERNAME}\nGRAFANA_TOKEN={APIKEY}\nGRAFANA_ORG=ops"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "Caused by: javax.mail.AuthenticationFailedException: 535 auth failed for {EMAIL}\n\tat MailSender.connect(MailSender.java:112)"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "INSERT INTO staff (mid_name, title) VALUES ('{MIDDLENAME}', '{JOBTITLE}');"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "通知：绑定手机 {PHONENUMBER} 已解绑，如需恢复请提交工单。"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "工单 #6008：{COMPANYNAME} 的 {JOBTITLE} 反馈 SSO 登录返回 500，日志见附件。"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "BANK_IBAN={IBAN}\nBANK_BIC=XXXXCNSH\nRECONCILE_DAILY=true"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "地址补全失败：{SECONDARYADDRESS} 无法解析为行政区，请人工核对后重试。"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "INSERT INTO refund (upi_id, amount) VALUES ('{UPI}', '{AMOUNT}');"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "git commit -m \"test: 补充 {FIRSTNAME} 提出的空数组边界用例\""}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "OTP {OTP} 校验失败：已过期，剩余重试次数 2"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "[WARN] pii-scanner: 检测到疑似 {SSN} 格式字符串，已阻断本次上传"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "region: {STATE}\npostal_code: {ZIPCODE}\nfallback_city: {CITY}"}
+{"key": "zh|tech|0", "lang": "zh", "register": "tech", "negative": false, "template": "at io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: /{IPV4}:443"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "我叫{FULLNAME}手机号是{PHONENUMBER}你记一下"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "快递寄到{CITY}{STREET}{BUILDINGNUMBER}号那个门"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "验证码是{OTP}快点我等着用呢"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "我的邮箱是{EMAIL}密码是{PASSWORD}"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "我在{COMPANYNAME}上班职位是{JOBTITLE}"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "我生日是{DOB}今年{AGE}岁了"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "卡号{CREDITCARDNUMBER}背面三位是{CREDITCARDCVV}"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "我的{AADHAAR}号你抄一下别抄错"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "钱直接转到我{UPI}就行"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "车牌{VEHICLEVRM}停在地下车库负二层"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "家里无线密码是{PASSWORD}别跟外人说"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "我姓{LASTNAME}名字是{FIRSTNAME}"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "从{CITY}到{STATE}坐高铁两个多小时"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "服务器内网地址{IPV4}端口没改"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "护照号{PASSPORT}下个月就到期了"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "这次金额是{AMOUNT}你确认一下"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "会议改到{TIME}了别忘了"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "我的用户名是{USERNAME}现在登录不上去"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "我现在在{GPS}附近你过来吧"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "社保号{SSN}填表的时候要用"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "公司就在{CITY}的{SECONDARYADDRESS}那栋楼"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "链接是{URL}你打开看看"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "我的税号{PAN}记一下"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "跨境汇款用{IBAN}手续费贵一点"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "账户{ACCOUNTNUMBER}开户行编号是{IFSC}"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "门禁密码{PIN}就四位"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "网卡地址{MAC}你帮我查一下"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "接口密钥是{APIKEY}千万别传到仓库里"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "我{AGE}岁了一个人住在{CITY}"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "收件人写{LASTNAME}电话留{PHONENUMBER}"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "日期就定在{DATE}你看行不行"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "我中间名是{MIDDLENAME}平时基本不用"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "称呼我{PREFIX}就好别叫错"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "新机房的地址是{IPV6}走的是专线"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "先转{AMOUNT}过去剩下的回头再说"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "验证码发到{EMAIL}了你看看收到没"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "我住的那一片邮编是{ZIPCODE}"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "公司全称{COMPANYNAME}注册在{STATE}"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "一次性密码{OTP}三十秒就失效"}
+{"key": "zh|voice|0", "lang": "zh", "register": "voice", "negative": false, "template": "还有个英文名{FIRSTNAME}姓是{LASTNAME}"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "妈妈，你最近身体好吗？"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "叔叔好！祝您天天开心！"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "哥哥，吃饭了吗？记得按时休息。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "哎呀，今天天气真不错啊！"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "谢谢阿姨的关心，我很好。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "大姐，好久不见，甚是想念。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "恭喜发财，万事如意！"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "嘿，你在干嘛呢？"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "婆婆，您辛苦了，多保重身体。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "哇，这花真漂亮！"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "小姑子，周末有空聚聚吗？"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "祝你生日快乐，健康平安。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "哎哟，真是麻烦你了。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "舅舅，过年好！给您拜年了。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "嫂子，孩子听话吗？"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "天哪，太不可思议了！"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "爸妈，我爱你们。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "嗨，老同学，别来无恙啊。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "奶奶，我想吃您做的饭了。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "哈哈，笑死我了。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "大伯，注意保暖哦。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "妹妹，学习加油！"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "哟，这不是小李吗？（注：无具体名字，仅用称谓）"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "婶婶，节日快乐！"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "嘘，小声点。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "姐夫，喝酒小心胃。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "姥姥，想您啦。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "啧啧，真好看。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "姑姑，家里一切都好吧？"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "兄弟，义气！"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "妈，早点睡。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "爸，少抽烟。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "姨父，保重。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "堂哥，顺利！"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "表妹，可爱！"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "侄女，乖。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "长辈，安好。"}
+{"key": "zh|neg-greetings|0", "lang": "zh", "register": "neg-greetings", "negative": true, "template": "亲友，常联系。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "五月的风里带着青草和泥土的味道。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "梅花开了，院子里一片清香。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "做人讲究一个信字，说来简单做来难。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "天哪，这雨下得也太大了。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "巴黎是很多游客向往的城市。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "麻婆豆腐要趁热吃才香。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "红色在中国文化里象征喜庆。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "竹子长得很快，一场雨就能蹿高一截。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "雷声从远处滚过来，狗都躲进屋里了。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "东京的地铁线路复杂得让人头晕。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "这道东坡肉炖了整整三个小时。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "春天种下的兰草已经抽了新叶。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "义字当头，说起来容易做起来难。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "霜降之后，早晚凉得厉害。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "我的老天，这价格也太离谱了。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "蓝色让人安静，也容易让人犯困。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "宫保鸡丁里的花生米要最后放。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "十二月的北方早已冰天雪地。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "菊花开在秋天，颜色最杂。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "北京是座有历史的城市，胡同里故事很多。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "礼多人不怪，这话放在哪儿都合适。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "雪落在屋檐上，积了厚厚一层。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "菩萨保佑这种话，老人常挂在嘴边。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "红烧狮子头是道功夫菜，火候差一点都不行。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "紫色在古时候是贵族的颜色。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "清明前后，种瓜点豆。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "竹篮打水一场空，这话真不假。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "上海的老弄堂里晾着衣服，很有烟火气。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "智和勇，缺一样都不成事。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "一阵风吹过，麦田像海浪一样起伏。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "佛跳墙的汤底要熬一整天。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "玉皇大帝在民间故事里管着天庭。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "七月流火，说的其实是天气转凉。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "桂花开了，做成糖桂花拌在粥里很香。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "蚂蚁搬家蛇过道，大雨不久就来到。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "天啊，这队伍排得看不到头。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "纽约的冬天风大，街上的人都走得很快。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "仁者爱人，这是很老的说法了。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "黑白灰是最好搭衣服的三种颜色。"}
+{"key": "zh|neg-lookalikes|0", "lang": "zh", "register": "neg-lookalikes", "negative": true, "template": "春卷炸得金黄，咬一口咔嚓响。"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "git log --oneline HEAD~5..HEAD"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "npm install lodash@4.17.21"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "pip3 show requests==2.28.1"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "docker ps -a | grep nginx"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "kubectl get pods -n production"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "mvn clean package -DskipTests"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "gradle build --info"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "cargo test --lib"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "rustc --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "python3 --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "java -version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "go version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "ruby -v"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "php -v"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "node -v"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "yarn --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "pnpm --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "bun --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "deno --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "swc --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "esbuild --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "rollup --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "webpack --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "vite --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "next --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "nuxt --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "gatsby --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "astro --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "svelte-kit --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "remix --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "turborepo --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "nx --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "lerna --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "changesets --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "semantic-release --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "husky --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "lint-staged --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "prettier --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "eslint --version"}
+{"key": "zh|neg-tech|0", "lang": "zh", "register": "neg-tech", "negative": true, "template": "stylelint --version"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "北京是中国的首都，位于华北平原。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "埃菲尔铁塔是巴黎的标志性建筑。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "苹果公司由史蒂夫·乔布斯创立。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "水在零摄氏度时会结冰。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "地球围绕太阳公转一圈需要一年。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "可口可乐是一种流行的碳酸饮料。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "李白是唐代著名的浪漫主义诗人。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "珠穆朗玛峰是世界最高峰。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "互联网极大地改变了人们的沟通方式。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "莎士比亚写了《哈姆雷特》等经典戏剧。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "亚马逊雨林被称为地球之肺。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "第一次世界大战爆发于1914年。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "牛顿发现了万有引力定律。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "长城是中国古代的军事防御工程。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "奥运会每四年举办一次。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "日本的主要出口产品包括汽车和电子产品。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "贝多芬是德国著名的古典音乐作曲家。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "金字塔是古埃及法老的陵墓。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "全球变暖导致极端天气事件增多。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "梵高的代表作有《星夜》。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "丝绸之路连接了中国和欧洲。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "特斯拉是电动汽车行业的领先公司。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "拿破仑曾统治法国。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "量子力学是物理学的分支学科。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "好莱坞位于美国洛杉矶。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "爱因斯坦提出了相对论。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "尼罗河是世界上最长的河流之一。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "文艺复兴始于意大利。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "微软是一家知名的软件科技公司。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "莫扎特是奥地利天才作曲家。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "工业革命改变了全球的生产模式。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "达芬奇创作了《蒙娜丽莎》。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "澳大利亚以袋鼠和考拉闻名。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "阿波罗登月计划成功将人类送上月球。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "卢浮宫是世界上最大的艺术博物馆之一。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "居里夫人因放射性研究获得诺贝尔奖。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "巴西以足球运动著称于世。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "蒸汽机的发明推动了工业发展。"}
+{"key": "zh|neg-public|0", "lang": "zh", "register": "neg-public", "negative": true, "template": "自由女神像是美国的象征之一。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "明日の待ち合わせ、{TIME}に{CITY}駅でいい？🙂"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "{LASTNAME}さんに用事あるんだけど、{PHONENUMBER}教えて！"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "宅配便、{STREET}{BUILDINGNUMBER}に届いたよ📦"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "パスワード忘れた…{PASSWORD}だっけ？😅"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "カードのCVV、{CREDITCARDCVV}で合ってる？"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "今日の会議、{TIME}からだって。{JOBTITLE}の人が来るらしい。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "新しいAPIキー、{APIKEY}にしといた。共有しないでね🔑"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "私の誕生日、{DOB}だよ。プレゼント待ってる🎁"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "彼の年齢、{AGE}歳なんだって。びっくり！"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "会社の住所、{CITY}{STATE}の{STREET}にあるよ。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "駅から{GPS}のとこにあるカフェ、知ってる？"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "あのURL、{URL}だよ。見てみて👀"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "銀行の口座、{ACCOUNTNUMBER}に振り込んでおいた。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "IFSCコード必要？{IFSC}らしいよ。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "UPIで払うね、{UPI}宛てでいい？"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "パスポート番号、{PASSPORT}だったはず。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "Aadhaarの下4桁、{AADHAAR}？違う？"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "PANカードの番号、{PAN}で登録したよ。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "家のWi-Fi、MACアドレスは{MAC}だよ。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "サーバーのIP、{IPV4}になってた。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "IPv6は{IPV6}らしい。難しい…"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "車のナンバー、{VEHICLEVRM}だっけ？🚗"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "会社名、{COMPANYNAME}に変わったって。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "あの人のフルネーム、{FULLNAME}だよ。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "ミドルネームって{MIDDLENAME}なの？長いね。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "敬称は{PREFIX}でいい？失礼かな。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "ユーザー名、{USERNAME}で登録したよ。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "OTPが{OTP}に届いた。入力して！"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "PINコード、{PIN}に変えたよ。忘れないで。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "クレカ番号、{CREDITCARDNUMBER}で合ってる？"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "送金、{AMOUNT}円でいい？💸"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "郵便番号、{ZIPCODE}で合ってる？"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "住所の2行目、{SECONDARYADDRESS}だよ。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "SSNの書類、{SSN}って書いてあった。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "IBAN、{IBAN}に送ってください。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "明日の{DATE}、空いてる？"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "私の名前、{FIRSTNAME}って呼んでね。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "名字は{LASTNAME}だけど、下の名前で呼んで。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "会社の近くの建物、{BUILDINGNUMBER}番だよ。"}
+{"key": "ja|chat|0", "lang": "ja", "register": "chat", "negative": false, "template": "あの件、{EMAIL}に送っといたよ。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "お世話になっております。{COMPANYNAME}の{LASTNAME}と申します。明日の打ち合わせ、{TIME}開始でよろしいでしょうか。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "{FIRSTNAME}さん、お疲れさまです。先日の件、{DATE}までにご返信いただけますと助かります。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "いつもお世話になっております。パスワードの再設定はこちらの{URL}からお手続きください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "ご連絡ありがとうございます。{CITY}の会場は駅から徒歩5分です。当日は{PHONENUMBER}までお電話ください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "{LASTNAME}様、はじめまして。{COMPANYNAME}の採用担当です。面接日程を調整させてください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "登録住所の変更をお願いします。新しい住所は〒{ZIPCODE}、{CITY}です。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "{FULLNAME}です。ログインIDは{USERNAME}のままで大丈夫でしょうか。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "認証コードは{OTP}です。10分以内に入力してください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "決済に失敗しました。{CREDITCARDNUMBER}の有効期限をご確認のうえ、再度お試しください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "お振込先はIFSC {IFSC}、口座番号{ACCOUNTNUMBER}です。{AMOUNT}をお振込みください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "領収書の送付先を{EMAIL}に変更していただけますか。よろしくお願いいたします。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "{FIRSTNAME}さん、お誕生日おめでとうございます！{AGE}歳の一年が素敵なものになりますように。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "本人確認のため、生年月日{DOB}とご住所の{CITY}をご記入ください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "明日は{TIME}に{CITY}駅の改札前でお願いします。遅れる場合はご連絡ください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "初回ログイン情報です。ID {USERNAME}、パスワード{PASSWORD}。ログイン後に変更してください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "社内システムのIPアドレスが{IPV4}に変わりました。接続設定をご確認ください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "新しいAPIキーを発行しました。{APIKEY}は外部に漏らさないようご注意ください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "駐車場の登録のため、車両ナンバー{VEHICLEVRM}をお知らせください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "{PREFIX}{LASTNAME}様、ご予約ありがとうございます。日時は{DATE} {TIME}で承りました。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "お世話になります。画面に表示された{PIN}を入力して承認してください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "パスポート番号{PASSPORT}の更新が完了しました。新しい旅券は来週お届けします。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "インド拠点の担当者のPANは{PAN}です。請求書に記載をお願いします。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "送金は{UPI}宛てでお願いします。確認でき次第ご連絡します。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "欧州口座への送金先IBANは{IBAN}です。念のためご確認ください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "米国オフィスへの手続きでは、SSNは{SSN}とご記入ください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "現場の座標は{GPS}です。到着したら{PHONENUMBER}までご連絡ください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "社内ネットワークへの接続には{MAC}の登録が必要です。申請をお願いします。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "拠点ルーターのアドレスは{IPV6}です。設定後に再起動してください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "今月のご請求額は{AMOUNT}です。{DATE}までにお支払いください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "{FULLNAME}さんのご紹介でご連絡しました。お電話は{PHONENUMBER}までお願いします。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "配送先の建物名{SECONDARYADDRESS}もご記入ください。番地は{STREET}です。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "米国倉庫は{STATE}州にあります。到着予定は{DATE}です。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "航空券のご予約にはミドルネーム{MIDDLENAME}の入力が必要です。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "{FIRSTNAME}さん、{DOB}がお誕生日でしたね。おめでとうございます。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "{DATE} {TIME}よりオンライン面接を実施します。接続URLは{URL}です。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "{COMPANYNAME}の{LASTNAME}です。{AMOUNT}の請求書を再送いたします。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "一時パスワード{PASSWORD}でログイン後、必ず変更してください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "給与振込先に口座番号{ACCOUNTNUMBER}を登録しました。ご確認ください。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "{PREFIX}{FULLNAME}でご登録いただいております。変更はございますか。"}
+{"key": "ja|email|0", "lang": "ja", "register": "email", "negative": false, "template": "{FIRSTNAME}さんへ。{DATE}のイベントは{CITY}で開催します。参加費は{AMOUNT}です。"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "会員登録シート ─ 姓: {LASTNAME} / 名: {FIRSTNAME} / メールアドレス: {EMAIL}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "請求書 第2041号\n請求元: {COMPANYNAME}\n振込先口座: {ACCOUNTNUMBER}\nご請求額: {AMOUNT}円"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "本人確認書類（KYC）\n氏名: {FULLNAME}\n生年月日: {DOB}\nパスポート番号: {PASSPORT}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "id,username,city\n1,{USERNAME},{CITY}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "お届け先: 〒{ZIPCODE} {STATE}{CITY}{STREET}{BUILDINGNUMBER}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "ログイン情報\nユーザー名: {USERNAME}\nパスワード: {PASSWORD}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "認証コード {OTP} を入力してください。有効期限は {TIME} です。"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "社員プロフィール\n役職: {JOBTITLE}\n連絡先: {PHONENUMBER}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "カード決済情報\nカード番号: {CREDITCARDNUMBER}\nセキュリティコード: {CREDITCARDCVV}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "顧客台帳\n識別番号（Aadhaar）: {AADHAAR}\n年齢: {AGE}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "送金依頼: {UPI} 宛に {AMOUNT}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "支店コード（IFSC）: {IFSC} / 受取人名: {FULLNAME}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "海外送金\nIBAN: {IBAN}\n宛名: {LASTNAME} {FIRSTNAME}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "社会保障番号: {SSN}\n勤務先: {COMPANYNAME}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "車両登録\nナンバープレート: {VEHICLEVRM}\n所有者: {FULLNAME}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "位置情報ログ: {GPS} 付近で停車を検知"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "アクセス履歴\n送信元IP: {IPV4}\n日時: {DATE} {TIME}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "接続端末のアドレス: {IPV6}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "無線LAN登録機器 MACアドレス: {MAC}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "参照URL: {URL}\n最終更新: {DATE}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "開発者設定\nAPIキー: {APIKEY}\n担当: {USERNAME}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "患者カルテ\n氏名: {FULLNAME}\n年齢: {AGE}歳\n住所: {CITY}{STREET}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "予約票\n日付: {DATE}\n開始時刻: {TIME}\nお名前: {LASTNAME}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "パスポート申請\nミドルネーム: {MIDDLENAME}\n出生地: {CITY}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "宛名: {PREFIX} {LASTNAME} 様"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "ATM暗証番号（PIN）: {PIN} に変更しました"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "集合住宅の部屋番号: {SECONDARYADDRESS} / 建物番号: {BUILDINGNUMBER}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "都道府県: {STATE}\n市区町村: {CITY}\n番地: {STREET}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "取引先マスタ\n会社名: {COMPANYNAME}\n担当者: {FULLNAME}\n電話: {PHONENUMBER}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "問い合わせフォーム\nお名前: {FIRSTNAME}\n返信先: {EMAIL}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "配送伝票\n送り主: {LASTNAME}\n連絡先電話番号: {PHONENUMBER}\n郵便番号: {ZIPCODE}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "アカウント復旧\n登録メール: {EMAIL}\n生年月日: {DOB}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "銀行口座\n口座番号: {ACCOUNTNUMBER}\n支店: {CITY}支店\n名義: {FULLNAME}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "クレジットカード限度額: {AMOUNT}円 / カード番号は登録済み"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "社内システム\nログインID: {USERNAME}\n初期パスワード: {PASSWORD}\n種別: {JOBTITLE}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "宅配ボックス暗証番号: {PIN}\n受取人: {LASTNAME}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "IPアドレス割当表\n{IPV4} - {MAC}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "決済代行の通知\n取引日: {DATE}\n金額: {AMOUNT}\nカード: {CREDITCARDNUMBER}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "海外赴任届\n氏名: {FULLNAME}\n赴任先: {CITY}, {STATE}\n緊急連絡先: {PHONENUMBER}"}
+{"key": "ja|form|0", "lang": "ja", "register": "form", "negative": false, "template": "予約確認: {PREFIX} {FIRSTNAME} 様、{DATE} {TIME} に {CITY} 店舗にてお待ちしております。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{LASTNAME}と申します。{DATE}の{TIME}に予約したテーブルを翌日へ変更したいので、手続きを教えてください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{FULLNAME}名義で{COMPANYNAME}に応募した書類が通ったかどうか、{EMAIL}に届いた返信から読み取ってください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "請求書のPDFが{EMAIL}に届いたので、支払期日を三行でまとめて。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{COMPANYNAME}の口座から意図しない{AMOUNT}の引き落としがありました。{ACCOUNTNUMBER}の明細を精査してください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{USERNAME}でログインできないため、{PASSWORD}を再設定する手順を{TIME}以内に教えてください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{STREET}{BUILDINGNUMBER}へ転居するので、新しい{ZIPCODE}を調べて転居届の作成もお願いします。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "今いる場所は{GPS}近辺です。最寄りの薬局まで歩いて何分かかるか教えてください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{AGE}歳の子ども連れで{CITY}を回れます。雨でも遊べる場所を{TIME}分以内の移動で絞ってください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "去年の冬に{CITY}で泊まった宿を、{FULLNAME}と一緒に{DATE}の{TIME}から予約したいのですが、空室を照会してください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{PAN}を登録済みなのに{AMOUNT}の送金が却下されました。{COMPANYNAME}へ質問する文面を書いてください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{IFSC}の桁数が正しいか検証し、{ACCOUNTNUMBER}への振込を実行できるか確認してもらえますか。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{PIN}と{OTP}を交互に求められるのに、{TIME}ごとに失敗します。{USERNAME}の設定を{COMPANYNAME}に確認してください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{FULLNAME}の印鑑証明を{CITY}の窓口で取るのに必要な書類と往復の{TIME}を整理してください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{JOBTITLE}として{STATE}で取得できる資格と、その{AMOUNT}の費用を一覧にしてください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{URL}の記事を要約して{EMAIL}へ転送してください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{APIKEY}が外部に漏れた可能性があるため、{COMPANYNAME}の管理画面で無効化する手順を示してください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{VEHICLEVRM}の車検更新日を{DATE}から逆算し、併せて払う{AMOUNT}の費用も確認してください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{PHONENUMBER}からくる営業の不在着信を{TIME}ごとに止める設定を教えてください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "名刺には{FIRSTNAME}だけを使い、{FULLNAME}を併記しない宛名ラベルを作ってください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{CREDITCARDNUMBER}の請求が二重に来ている気がするのですが、{AMOUNT}の明細を{COMPANYNAME}に問い合わせてもらえますか。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{CREDITCARDCVV}をどう保存すれば安全か、{AGE}歳の親にも分かる言葉で説明してください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{IPV4}の端末から社内サーバーに入れません。{TIME}からのログを見て原因を切り分けてください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{MAC}のプリンタが{TIME}以降接続されず、{COMPANYNAME}のアプリも固まります。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{IPV6}アドレスを{COMPANYNAME}の申込フォームに入れると弾かれます。入力形式を直してください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{IBAN}での入金に{FULLNAME}の署名が必要だと言われました。付随する{AMOUNT}の手数料も教えてください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{PASSPORT}の更新予約を{CITY}の窓口で{DATE}に取ってください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{SSN}を{FULLNAME}名義で報告する書類のひな形と、{DATE}締切の注意書きを作ってください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{AADHAAR}と{PHONENUMBER}を紐づける手数料が{AMOUNT}かかると聞きました。本当にそうか確認してください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{UPI}へ{AMOUNT}送金しようとしたのに{USERNAME}が一致しません。直し方を{TIME}で案内してください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "申請書に{MIDDLENAME}を入れるべきか、{PREFIX}を付けるべきか判断に迷っています。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{PREFIX}{FULLNAME}宛ての謝罪文を、{COMPANYNAME}名義の文書として{TIME}以内に仕上げてください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{TIME}にすっきり起きられるよう、{AGE}歳の生活に合う朝の習慣へ組み替えてください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{STREET}の交差点で{AMOUNT}分ほど渋滞しており、{TIME}の会議に遅れそうです。{CITY}内の代替ルートを探してください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{BUILDINGNUMBER}号室に荷物が届きましたが、{SECONDARYADDRESS}を書き加えるべきか{COMPANYNAME}に確認してください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{COMPANYNAME}宛に{FULLNAME}名義で領収書を再発行したいです。{AMOUNT}の分を{DATE}までにお願いします。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{AGE}歳の親に{COMPANYNAME}の使い方を{TIME}分で覚えられるよう、一枚のメモを書いてください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{DOB}から数えると今年{AGE}歳になります。祝う短いメッセージを三案ください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{JOBTITLE}の求人ページに、{COMPANYNAME}の{FULLNAME}として載せる紹介文を{TIME}行以内で書いてください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{URL}のページを{EMAIL}に添付して送る方法と、{APIKEY}を同時に共有してよいかを教えてください。"}
+{"key": "ja|assistant|0", "lang": "ja", "register": "assistant", "negative": false, "template": "{USERNAME}と{APIKEY}を{COMPANYNAME}でローテーションしたいので、{TIME}の作業枠で問題ないか確認してください。"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "ユーザー名は{USERNAME}、パスワードは{PASSWORD}です。"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "メール:{EMAIL} | 電話:{PHONENUMBER}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "住所: {FIRSTNAME} {LASTNAME} さん, {STREET} {BUILDINGNUMBER}, {CITY}, {ZIPCODE}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "SQL: INSERT INTO users (first_name, last_name) VALUES ('{FIRSTNAME}', '{LASTNAME}');"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "git commit -m \"更新: {COMPANYNAME} の担当者 {JOBTITLE} を変更\""}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "APIキー: {APIKEY} は無効になりました。"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "クレジットカード番号: {CREDITCARDNUMBER}, CVV: {CREDITCARDCVV}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "口座番号: {ACCOUNTNUMBER}, IBAN: {IBAN}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "氏名: {FULLNAME}, 生年月日: {DOB}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "IPアドレス: {IPV4} または {IPV6}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "MACアドレス: {MAC}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "GPS座標: {GPS}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "車両登録番号: {VEHICLEVRM}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "マイナンバー: {SSN}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "パスポート番号: {PASSPORT}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "UPID: {UPI}, IFSC: {IFSC}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "OTPコード: {OTP}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "PIN番号: {PIN}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "年齢: {AGE}歳"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "時刻: {TIME}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "日付: {DATE}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "補足住所: {SECONDARYADDRESS}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "州/県: {STATE}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "企業名: {COMPANYNAME}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "職種: {JOBTITLE}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "金額: {AMOUNT}円"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "ログイン試行: ユーザー {USERNAME}, IP {IPV4}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "設定ファイル: DB_HOST={IPV4}, DB_USER={USERNAME}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "ログ: [ERROR] User {FIRSTNAME} {LASTNAME} failed login."}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "チケット#: 12345, 顧客: {FULLNAME}, 内容: 故障報告"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "環境変数: API_KEY={APIKEY}, SECRET={PASSWORD}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "連絡先: {EMAIL}, 携帯: {PHONENUMBER}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "配送先: {STREET} {BUILDINGNUMBER}, {CITY}, {ZIPCODE}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "銀行情報: {ACCOUNTNUMBER}, {IFSC}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "資格情報: ユーザー {USERNAME}, PIN {PIN}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "識別情報: {AADHAAR}, {PAN}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "セッション: OTP {OTP} 確認済み"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "デバイス: MAC {MAC}, IPv6 {IPV6}"}
+{"key": "ja|tech|0", "lang": "ja", "register": "tech", "negative": false, "template": "車両: {VEHICLEVRM}, 所有者 {FULLNAME}"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "こんにちは私の名前は{FIRSTNAME}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "電話番号は{PHONENUMBER}になります"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "住所は東京都{CITY}区{STREET}{BUILDINGNUMBER}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "生年月日は{DOB}で年齢は{AGE}歳です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "メールアドレスは{EMAIL}に送ってください"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "パスワードは強力な{PASSWORD}を使用しています"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "クレジットカード番号は{CREDITCARDNUMBER}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "銀行口座番号は{ACCOUNTNUMBER}番です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "運転免許証の番号は{SSN}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "パスポート番号は{PASSPORT}となっています"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "マイナンバーカードの個人識別番号は{AADHAAR}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "金融機関コードは{IFSC}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "アップルペイの設定で{UPI}を登録しました"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "国際銀行口座番号は{IBAN}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "車のナンバープレートは{VEHICLEVRM}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "会社の名前を{COMPANYNAME}と入力してください"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "役職は{JOBTITLE}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "現在地はGPS座標{GPS}にあります"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "WiFiのAPIキーは{APIKEY}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "One-Time Passwordは{OTP}でした"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "暗証番号は4桁の{PIN}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "インターネットプロトコルバージョン4アドレスは{IPV4}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "インターネットプロトコルバージョン6アドレスは{IPV6}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "メディアアクセスコントロールアドレスは{MAC}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "ウェブサイトURLは{URL}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "宛先の都道府県は{STATE}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "郵便番号は{ZIPCODE}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "階室番号などの二次住所は{SECONDARYADDRESS}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "現在の時刻は{TIME}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "今日の日付は{DATE}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "取引金額は{AMOUNT}円です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "クレジットカードのセキュリティコードは{CREDITCARDCVV}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "ユーザー名は{USERNAME}に設定されています"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "氏名全体を{FULLNAME}としています"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "敬称として{PREFIX}を使っています"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "中名を含むフルネームは{FULLNAME}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "住所は{CITY}の{STREET}通り{BUILDINGNUMBER}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "連絡先電話番号は{PHONENUMBER}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "電子メール送信先は{EMAIL}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "ログイン情報は{USERNAME}と{PASSWORD}です"}
+{"key": "ja|voice|0", "lang": "ja", "register": "voice", "negative": false, "template": "本人確認書類の番号は{PASSPORT}です"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "おはようございます。今日もいい天気ですね。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "ありがとうございます！本当に助かりました。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "お母さん、元気にしてる？たまには電話してね。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "やったー！とうとう試験に受かったよ！"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "おじさん、久しぶり！お元気でしたか。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "ごめんね、遅れちゃって。待たせてごめんね。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "いただきます！とてもおいしそうですね。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "お疲れさまでした。どうぞゆっくり休んでください。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "えっ、本当に？ちょっと信じられない！"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "おばあちゃんの作ったおにぎり、最高だったなあ。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "兄弟で山登りに行く約束をしたんだ。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "おめでとうございます！心からお祝い申し上げます。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "うわあ、きれいな夕焼け。思わず見とれちゃう。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "お義姉さん、いつもよくしてもらって感謝しています。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "お先に失礼します。お疲れさまでした。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "あらまあ、それは大変でしたね。どうぞお大事に。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "いってきます！ちゃんと鍵をかけてね。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "ただいま。今日はいい一日だったよ。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "おやすみなさい。いい夢を見てね。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "そうなんだ、それは良かったね！安心したよ。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "おじいちゃん、またゆっくり将棋を指そうね。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "ごちそうさまでした。とてもおいしかったです。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "お世話になっております。いつもありがとうございます。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "わあ、すごい！よく頑張ったね。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "いらっしゃいませ。どうぞお上がりください。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "お兄ちゃん、ちょっと宿題を教えてくれる？"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "残念だなあ。また今度にしようね。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "お誕生日おめでとう。素敵な一年になりますように。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "お父さんそっくりの笑い方だね、と言われた。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "おかげさまで無事に終わりました。本当に感謝しています。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "ほら、見て見て！空に虹が出てるよ。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "おばさんに会えてうれしかった。また遊びに来てね。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "どうぞお大事になさってください。お見舞い申し上げます。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "ふう、やっと終わった。ちょっとひと休みしようか。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "どういたしまして。お役に立てて何よりです。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "おめでたい話だね。家族みんな喜んでいるよ。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "おいおい、そんなに慌てないで。落ち着いて。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "ごぶさたしております。お変わりありませんか。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "妹がね、新しい仕事を始めたって喜んでいたよ。"}
+{"key": "ja|neg-greetings|0", "lang": "ja", "register": "neg-greetings", "negative": true, "template": "ありがとう、お姉さん。いつも話を聞いてくれて。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "五月の風はやわらかい。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "正直は美徳だ。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "茜色の夕焼けが空を染める。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "百合の花が庭で咲いている。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "夕立が来そうだから傘を持とう。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "親子丼を昼に食べた。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "ああ、神様、なんという偶然。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "フランスはワインの産地として知られる。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "京都の寺を巡る旅は静かだった。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "四月は新しい年度の始まりだ。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "忍耐は大切な徳の一つだ。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "藍色の布が棚に畳んである。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "向日葵は夏の花として親しまれる。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "時雨のあと、石畳が光った。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "味噌汁と焼き魚の朝食。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "南無阿弥陀仏、と口に出した。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "ロンドンは霧の都と呼ばれたことがある。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "白は喪の色にも祝いの色にもなる。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "菊の花を一輪だけ花瓶に挿した。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "晴れの日は洗濯物がよく乾く。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "天ぷらそばを駅前で注文した。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "ああ、神も仏もあるものか。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "イタリアは芸術の国として有名だ。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "奈良の大仏は観光名所だ。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "睦月は正月の別名だ。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "勇気は時に沈黙より難しい。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "緑の葉が風に揺れている。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "薔薇には棘がある。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "雷雨のあとは空気が澄む。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "寿司は祝いの席にもよく出る。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "おや、神様、これは驚いた。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "スペインは乾いた大地とオリーブで知られる。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "パリは芸術と歴史の街だ。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "師走は忙しい月だ。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "礼は人を敬う心の表れだ。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "灰色の空が一日続いた。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "菫の花が道端に咲いていた。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "霧が深くて前が見えない。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "カレーライスは家庭の味だ。"}
+{"key": "ja|neg-lookalikes|0", "lang": "ja", "register": "neg-lookalikes", "negative": true, "template": "日本は四季の変化に富む国だ。"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "APIリクエストのタイムアウトを30秒に設定し、retry_countを3に更新した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "関数fetchUserDataは未使用のため削除し、v2.4.1にマージされた"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "エラーコードE4042が発生した場合、ログに詳細を出力して再試行する"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "ライブラリaxiosのバージョンを0.28.0にアップグレードし、bundleサイズを確認した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "commit a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0 をリリースブランチに統合"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "変数maxRetryLimitを5から10へ変更し、テストスイートを再実行した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "デプロイメントステータスがsuccessを返したため、本番環境への反映を完了した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "JSONレスポンスのパースエラーをキャッチし、fallback値を返すように修正した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "モジュールauthLibをインポートし、トークンの有効期限をチェックする関数を追加した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "timestamp 2024-03-15T14:22:08Z に記録されたリクエストIDを追跡した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "データベース接続プールの上限を50に引き上げ、パフォーマンステストを実施した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "関数calculateTaxは小数点以下の丸め処理を修正し、リグレッションテストに合格した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "warning code WRN-1092 が出力されたため、設定ファイルのパスを確認した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "protobufシリアライズのバグを修正し、v3.1.0-betaリリースに含めた"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "環境変数DATABASE_URLが未定義のため、デフォルト値を設定してデバッグした"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "レートリミッターのスロットリングアルゴリズムをトークンバケット方式に変更した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "エラーコードERR-5001が発生した際のフォールバック処理を追加した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "git hash 9f8e7d6c5b4a3920f1e2d3c4b5a6978f0e1d2c3b の変更点をレビューした"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "TypeScriptの型定義ファイルを更新し、strictモードでコンパイルエラーを解消した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "メモリリークを検出するため、heap snapshotを取得して差分分析を実施した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "関数parseCSVの区切り文字をカンマからタブに変更し、テストデータを更新した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "リバースプロキシのキャッシュTTLを3600秒に設定し、ベンチマークを実施した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "エラーログのフォーマットをJSONに統一し、ELKスタックとの互換性を確保した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "バージョン番号をsemver形式に準拠させ、major.minor.patchの順序を正しくした"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "非同期処理のPromiseチェーンをasync/await構文にリファクタリングした"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "HTTPステータスコード503が返却された場合のエラーハンドリングを強化した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "ライブラリmoment.jsをdayjsに置き換え、バンドルサイズを40%削減した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "トランザクションの分離レベルをREAD COMMITTEDに設定し、デッドロックを回避した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "関数validateEmailの正規表現をRFC 5322準拠に修正してユニットテストを追加した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "ダッシュボードのレイアウトをレスポンシブデザインに変更し、ビューポート幅を調整した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "ログローテーションの設定を1日あたり50MBに制限し、古いログを自動削除するようにした"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "エラーコードFATAL-9001が検出された場合、即座にアラートを送信するフックを追加した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "WebSocket接続の再接続ロジックを指数バックオフアルゴリズムで実装した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "CIパイプラインのビルドステップでlintエラーをゼロにし、品質ゲートを通過した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "環境変数API_KEYのマスキング処理を追加し、ログ出力時の情報漏洩を防止した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "GraphQLスキーマをv4.2.0に更新し、ネストされたクエリの深さ制限を設定した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "ファイルアップロードの最大サイズを10MBに制限し、クライアント側の検証を追加した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "分散ロックの実装をRedisベースに変更し、競合状態を解消した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "メトリクス収集のサンプリングレートを0.1に設定し、オーバーヘッドを低減した"}
+{"key": "ja|neg-tech|0", "lang": "ja", "register": "neg-tech", "negative": true, "template": "SSL証明書の有効期限を監視するスクリプトを追加し、30日前に通知するようにした"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "東京は日本の首都です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "エッフェル塔はパリにある有名な観光地です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "りんごはビタミンCが豊富な果物です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "太陽系で最も大きい惑星は木星です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "シャネルはフランスの高級ファッションブランドです。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "富士山は日本の最高峰です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "東京オリンピックは1964年に開催されました。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "コカ・コーラは世界的な炭酸飲料メーカーです。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "アインシュタインは相対性理論を提唱した物理学者です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "バチカン市国は世界最小の国です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "寿司は日本の伝統的な食文化です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "マイクロソフトはワシントン州レドモンドに本社を置く企業です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "モナリザはレオナルド・ダ・ヴィンチの絵画です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "大阪は日本の主要な商業都市の一つです。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "ナイキはスポーツ用品の世界的ブランドです。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "青森県はりんごの産地として有名です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "ローマ帝国は古代ヨーロッパの强大な国家でした。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "トヨタ自動車は世界最大の自動車メーカーの一つです。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "カリフォルニア州はアメリカの西海岸に位置しています。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "ダヴィンチ・コードはダン・ブラウンの小説です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "北海道は日本最北の主要島です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "サッカーのワールドカップは4年ごとに開催されます。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "ゴールドマン・サックスはアメリカの大手投資銀行です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "奈良の鹿は日本の有名な観光スポットです。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "アマゾン川は世界最大の川の一つです。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "スターバックスはアメリカ発のカフェチェーンです。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "ピタゴラスは古代ギリシャの数学者です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "シンガポールは東南アジアの都市国家です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "ハリー・ポッターはJ・K・ローリングの小説シリーズです。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "クリスマスはキリスト教の重要な祝日です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "メルセデス・ベンツはドイツの高級車ブランドです。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "イタリアはエッフェル塔とは別の国です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "日本の国技は相撲です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "グーグルはインターネット検索エンジンのリーディングカンパニーです。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "パリはフランスの首都でエッフェル塔があります。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "マラソンは古代ギリシャの戦いに由来しています。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "スイスは時計製造で有名な国です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "ディズニーはアニメーションとテーマパークの世界的企業です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "ガリレオ・ガリレイは天文学の発展に貢献した科学者です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "シドニーはオーストラリアの主要都市です。"}
+{"key": "ja|neg-public|0", "lang": "ja", "register": "neg-public", "negative": true, "template": "バレエはフランス発祥の舞踊芸術です。"}
