@@ -19,6 +19,8 @@ Press **Add provider**, choose the kind, put in its address, the model's name an
 
 The key goes into your computer's keychain, not into a file. If a service sends Primnox on to another address, the key isn't sent along.
 
+Through OpenRouter, Primnox reads OpenRouter's own list of models, once a day, for how much each one can take at once, whether it sees pictures and whether it takes tools. That's how DeepSeek V4.1 Flash gets its full window of about a million tokens and is sent your pictures. For other services Primnox asks the service, or goes by what it knows of the model's family.
+
 ## A subscription you already pay for
 
 If you are signed in to one of these command-line apps, Primnox can send its requests through it:

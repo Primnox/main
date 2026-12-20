@@ -1,7 +1,11 @@
 # Primnox against Claude Code: what is missing
 
 **Update 2026-12-21:** engine gaps 1-4, the Code items and per-helper cost are built (see CHANGELOG,
-"How Primnox talks to a model"). Still open: a real-model test set, a local failure report, a release.
+"How Primnox talks to a model") and were checked the same night against real models through OpenRouter
+(DeepSeek V4.1 Flash, Claude Haiku 5.5, GPT-5.6 Luna, Gemini 4 Hydrogen), which also found and fixed the
+64,000-token window and the dropped pictures. Released in 2.0.0-alpha.4. Still open: the real-model checks
+as a repeatable test set (the scripts were throwaway), a local failure report, and the inference gaps in
+`docs/inference-audit.md`.
 
 2026-12-20. Checked in the code, not from memory of what was built. The earlier `claude-parity.md`
 compared Primnox with the Claude **app** and filed prompt caching, MCP and the computer-use API under

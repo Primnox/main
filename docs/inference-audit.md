@@ -83,3 +83,5 @@ tool results kept in the conversation but compacted at append time and stored ou
 | Priority queues, circuit breakers, request de-duplication | Has them: job priority, `models/health.py`, `client_message_id`. |
 | Warm connections | Each model call opens a new HTTPS connection (urllib). A pooled client would save a handshake per step, roughly 100 to 300 ms. Small, worth doing. |
 | Backpressure, distributed locks, adaptive batching | One user, one PC: not needed. |
+
+The wider map, all sixteen areas with done and to do: `docs/research-map.md`.

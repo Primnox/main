@@ -8,7 +8,8 @@ Before a request goes to a hosted model, Primnox swaps personal details for plac
 
 - On a test of 560 hard cases, **130 of 633 personal details got through**. Phone numbers, Indian ID numbers (PAN, UPI), names in Indian scripts and names split by invisible characters are the weak ones.
 - In Hindi and Telugu written in Latin letters, **about half** of them get through, and greetings such as "namaste" are taken for names.
-- Pictures can't be checked this way, so Primnox asks before it sends one to a model that isn't on your computer.
+- Pictures can't be checked this way, so while it's on they stay on your computer: a hosted model gets the text Primnox read in them, not the picture.
+- It also takes ordinary words for personal details, most of all in code: in one test it swapped "sans" (from `sans-serif`) as a gender and "Pomodoro" as a first name. The reply comes back right, but a model building code with the Mirror on works with some odd placeholders.
 
 If something must not leave your computer, use a [local model](local-models.html). Then nothing is sent at all.
 
