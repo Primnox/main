@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### The app no longer fights a dev backend for its port (2026-12-20)
+
+The installed app used to kill whatever Python program held port 4109 when it opened, so a dev
+backend (Primnox Code working on Primnox's own source, say) died the moment Primnox started. Now
+the shell starts its backend on 4109 when that's free and on a free port when it isn't, and tells
+the window which before the page loads. Only a leftover backend of its own is still cleared away.
+On the other port, signing in through a browser (GitHub, Google) doesn't come back, because those
+services only know 4109; email sign-in works either way.
+
 ## 2.0.0-alpha.3 — 2026-12-20
 
 The first update that reaches copies by itself since the new key: 2.0.0-alpha.2 offers it as **Update ready**.

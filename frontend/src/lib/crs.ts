@@ -7,12 +7,20 @@
  * turn it belongs to instead of landing in one global buffer.
  */
 
-/* The backend's address. The desktop build pins 4109 (run.py and the Tauri
-   shell agree on it); VITE_PRIMNOX_API points a dev build somewhere else — a
-   second checkout's backend on another port — without editing this file. */
-export const API: string =
-  ((import.meta as { env?: Record<string, string | undefined> }).env?.VITE_PRIMNOX_API ?? '').replace(/\/+$/, '') ||
-  'http://127.0.0.1:4109';
+/* The backend's address. The installed app's shell starts the backend on 4109,
+   or on a free port when another program holds 4109 (a dev backend, say), and
+   says which in window.__PRIMNOX_API__ before this runs (src-tauri/src/backend.rs
+   `api_script`). Without it: VITE_PRIMNOX_API, which points a dev build at a
+   second checkout's backend, else 4109. */
+export function backendAddress(
+  injected: unknown = (globalThis as { __PRIMNOX_API__?: unknown }).__PRIMNOX_API__,
+  configured: string | undefined = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_PRIMNOX_API,
+): string {
+  // Only a loopback address is taken from the window: the backend never lives anywhere else.
+  if (typeof injected === 'string' && /^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(injected)) return injected;
+  return (configured ?? '').replace(/\/+$/, '') || 'http://127.0.0.1:4109';
+}
+export const API: string = backendAddress();
 const WS = `${API.replace(/^http/, 'ws')}/ws`;
 
 /* The conversation vocabulary moved to @primnox/ui, because the components

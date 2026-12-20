@@ -303,7 +303,7 @@ async def _startup() -> None:
     except Exception as exc:
         print(f"[boot] schedules not started: {exc}")
 
-    print(f"[boot] Primnox V2 ({CRS_VERSION}) on 127.0.0.1:4109 · db={APPDATA / 'primnox.db'}")
+    print(f"[boot] Primnox V2 ({CRS_VERSION}) on 127.0.0.1:{os.getenv('PRIMNOX2_PORT') or 4109} · db={APPDATA / 'primnox.db'}")
 
 
 @app.on_event("shutdown")

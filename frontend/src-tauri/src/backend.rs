@@ -8,15 +8,64 @@
 //! must not be spawned twice.
 
 use std::io::{Read, Write};
-use std::net::{SocketAddr, TcpStream};
+use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::sync::atomic::{AtomicU16, Ordering};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
 use std::sync::Mutex;
 use std::time::Duration;
 
-/// Port the Python backend binds. Kept in sync with `src/lib/crs.ts`'s `API`
-/// and `WS` constants.
+/// The port the backend prefers. Sign-in callbacks registered with GitHub,
+/// Google and the account service name it, so it is used whenever it is free;
+/// `src/lib/crs.ts` falls back to it when the shell says nothing (dev builds).
 pub const BACKEND_PORT: u16 = 4109;
+
+/// The port this launch's backend was started on: BACKEND_PORT, or a free one
+/// when something else holds it (`choose_port`). The window is told it
+/// (`api_script`), and quitting asks the backend on it to let go of windows.
+static PORT: AtomicU16 = AtomicU16::new(BACKEND_PORT);
+
+pub fn port() -> u16 {
+    PORT.load(Ordering::Relaxed)
+}
+
+/// Is `port` free on loopback? Something answering there is a no, and so is a
+/// bind that fails. Both are asked because on Windows a listener on 0.0.0.0
+/// and one on 127.0.0.1 can share a port without either erroring (OmniRoute
+/// once sat on 0.0.0.0:4109 beside the backend: settings/models.py), so a
+/// successful bind alone proved nothing.
+pub fn port_is_free(port: u16) -> bool {
+    let address = SocketAddr::from(([127, 0, 0, 1], port));
+    if TcpStream::connect_timeout(&address, Duration::from_millis(300)).is_ok() {
+        return false;
+    }
+    TcpListener::bind(address).is_ok()
+}
+
+/// The preferred port if it is free, else one the system hands out. Before
+/// this the port was fixed, and the shell killed whatever Python held it: a
+/// dev backend (Primnox Code working on Primnox's own source, say) died the
+/// moment the installed app opened. Now the installed app moves aside instead.
+pub fn choose_port(preferred: u16, is_free: impl Fn(u16) -> bool, any_free: impl FnOnce() -> Option<u16>) -> u16 {
+    if is_free(preferred) {
+        return preferred;
+    }
+    any_free().unwrap_or(preferred)
+}
+
+fn any_free_port() -> Option<u16> {
+    TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], 0)))
+        .and_then(|l| l.local_addr())
+        .map(|a| a.port())
+        .ok()
+}
+
+/// Run in the window before any of the page's own scripts, so `crs.ts` knows
+/// the backend's address from its first line. A number only: nothing here
+/// comes from outside the shell.
+pub fn api_script(port: u16) -> String {
+    format!("window.__PRIMNOX_API__ = 'http://127.0.0.1:{port}';")
+}
 
 /// Handle to the spawned backend, so it can be killed on quit.
 pub static BACKEND_CHILD: Mutex<Option<Child>> = Mutex::new(None);
@@ -39,13 +88,15 @@ pub fn backend_path(resource_dir: &Path) -> PathBuf {
 
 /// Would we kill this process to reclaim the backend port?
 ///
-/// Only reclaim the port from our own backend or a bare Python interpreter
-/// (dev mode), never from an unrelated process that happens to hold 4109.
+/// Only reclaim the port from our own bundled backend, left over from a run
+/// that didn't close cleanly. Never from anything else, Python included: that
+/// was a dev backend, which the installed app used to kill on opening. Now the
+/// app starts its own backend on another port instead (`choose_port`).
 /// `primnox2_backend` is the name earlier V2 builds gave it; an orphan of one
 /// holds the port just the same.
 pub fn is_our_backend_process(image_name: &str) -> bool {
     let name = image_name.trim().to_ascii_lowercase();
-    name.contains("primnox_backend") || name.contains("primnox2_backend") || name.starts_with("python")
+    name.contains("primnox_backend") || name.contains("primnox2_backend")
 }
 
 /// Extract listening PIDs for `port` from Windows `netstat -ano -p tcp` output.
@@ -98,7 +149,7 @@ pub fn free_port(port: u16) {
 
     #[cfg(not(target_os = "windows"))]
     {
-        // `lsof -ti tcp:PORT` prints one PID per line; kill each.
+        // `lsof -ti tcp:PORT` prints one PID per line; kill each that is ours.
         let Ok(out) = Command::new("lsof")
             .args(["-ti", &format!("tcp:{port}")])
             .output()
@@ -107,31 +158,46 @@ pub fn free_port(port: u16) {
         };
         for line in String::from_utf8_lossy(&out.stdout).lines() {
             if let Ok(pid) = line.trim().parse::<u32>() {
-                let _ = Command::new("kill").args(["-9", &pid.to_string()]).output();
+                let name = Command::new("ps")
+                    .args(["-p", &pid.to_string(), "-o", "comm="])
+                    .output()
+                    .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+                    .unwrap_or_default();
+                if is_our_backend_process(&name) {
+                    let _ = Command::new("kill").args(["-9", &pid.to_string()]).output();
+                }
             }
         }
     }
 }
 
-/// Spawn the bundled backend. No-op in dev, where it is already running.
-pub fn start(resource_dir: &Path, is_dev: bool, version: &str) {
+/// Spawn the bundled backend, and return the port it was started on. In dev
+/// it is already running (on 4109, or where VITE_PRIMNOX_API says), so nothing
+/// is spawned and None comes back: the page keeps its own idea of the address.
+pub fn start(resource_dir: &Path, is_dev: bool, version: &str) -> Option<u16> {
     if is_dev {
         println!("Dev mode: using already-running backend on http://127.0.0.1:{BACKEND_PORT}");
-        return;
+        return None;
     }
 
     free_port(BACKEND_PORT);
+    let port = choose_port(BACKEND_PORT, port_is_free, any_free_port);
+    PORT.store(port, Ordering::Relaxed);
+    if port != BACKEND_PORT {
+        eprintln!("Port {BACKEND_PORT} is in use by another program; the backend starts on {port}.");
+    }
 
     let exe = backend_path(resource_dir);
     if !exe.exists() {
         eprintln!("Backend binary not found at {}", exe.display());
-        return;
+        return Some(port);
     }
 
     let cwd = exe.parent().map(Path::to_path_buf).unwrap_or_default();
     match Command::new(&exe)
         .current_dir(cwd)
         .env("PRIMNOX2_APP_VERSION", version)
+        .env("PRIMNOX2_PORT", port.to_string())
         .spawn()
     {
         Ok(child) => {
@@ -141,6 +207,7 @@ pub fn start(resource_dir: &Path, is_dev: bool, version: &str) {
         }
         Err(e) => eprintln!("Backend spawn error: {e}"),
     }
+    Some(port)
 }
 
 /// The request that asks the backend to let go of every window it controls.
@@ -181,7 +248,7 @@ pub fn stop() {
         return;
     };
     if let Some(mut child) = slot.take() {
-        release_computer_control(BACKEND_PORT);
+        release_computer_control(port());
         #[cfg(target_os = "windows")]
         {
             // kill() only signals the direct child; PyInstaller leaves
@@ -214,8 +281,6 @@ mod tests {
     fn recognises_our_own_backend() {
         assert!(is_our_backend_process("primnox_backend.exe"));
         assert!(is_our_backend_process("PRIMNOX2_BACKEND.EXE"));
-        assert!(is_our_backend_process("python.exe"));
-        assert!(is_our_backend_process("python3.11"));
     }
 
     #[test]
@@ -223,9 +288,36 @@ mod tests {
         assert!(!is_our_backend_process("node.exe"));
         assert!(!is_our_backend_process("postgres.exe"));
         assert!(!is_our_backend_process(""));
-        // A process merely *containing* "python" late in the name is still ours
-        // only if it starts with it — matches V1's guard.
-        assert!(!is_our_backend_process("mypython.exe"));
+        // A dev backend: the installed app moves to another port rather than kill it.
+        assert!(!is_our_backend_process("python.exe"));
+        assert!(!is_our_backend_process("python3.11"));
+    }
+
+    #[test]
+    fn keeps_the_usual_port_when_it_is_free() {
+        assert_eq!(choose_port(4109, |_| true, || Some(51234)), 4109);
+    }
+
+    #[test]
+    fn moves_aside_when_the_usual_port_is_taken() {
+        assert_eq!(choose_port(4109, |p| p != 4109, || Some(51234)), 51234);
+        // With nowhere else to go it tries the usual port anyway, as before.
+        assert_eq!(choose_port(4109, |_| false, || None), 4109);
+    }
+
+    #[test]
+    fn a_port_someone_is_listening_on_is_not_free() {
+        let held = TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], 0))).unwrap();
+        let port = held.local_addr().unwrap().port();
+        assert!(!port_is_free(port));
+        drop(held);
+        assert!(port_is_free(port));
+        assert!(port_is_free(any_free_port().unwrap()));
+    }
+
+    #[test]
+    fn tells_the_page_the_address() {
+        assert_eq!(api_script(51234), "window.__PRIMNOX_API__ = 'http://127.0.0.1:51234';");
     }
 
     #[test]

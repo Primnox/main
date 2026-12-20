@@ -36,9 +36,11 @@ from . import github_connect, state, supabase, tokens
 
 log = logging.getLogger("primnox2.account")
 
-# The loopback server's own address. run.py pins 4109; the env override exists
-# for the same reason the client-id one does — a fork on another port.
-CALLBACK_URL = f"http://127.0.0.1:{os.getenv('PRIMNOX2_PORT', '4109')}/account/oauth/callback"
+# The loopback server's own address: 4109, or the port the shell picked when
+# another program held 4109 (PRIMNOX2_PORT). A browser sign-in coming back to
+# any port but 4109 is refused by the sign-in service's redirect list, which
+# names 4109 only.
+CALLBACK_URL = f"http://127.0.0.1:{os.getenv('PRIMNOX2_PORT') or '4109'}/account/oauth/callback"
 # A browser sign-in left open longer than this is abandoned; Supabase's own
 # flow state expires on its side too.
 OAUTH_TTL_S = 600.0

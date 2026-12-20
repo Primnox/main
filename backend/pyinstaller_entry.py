@@ -54,6 +54,6 @@ import uvicorn  # noqa: E402 — after the streams exist; its logging reads them
 from primnox2.app import app  # noqa: E402
 
 if __name__ == "__main__":
-    # 4109 is what the shell and the frontend expect; PRIMNOX2_PORT is for
-    # running a second copy beside it (a smoke test of a fresh build).
+    # The shell sets PRIMNOX2_PORT: 4109, or a free port when another program
+    # holds 4109 (frontend/src-tauri/src/backend.rs `choose_port`).
     uvicorn.run(app, host="127.0.0.1", port=int(os.getenv("PRIMNOX2_PORT") or 4109), log_level="info")

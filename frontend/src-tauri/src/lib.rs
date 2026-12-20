@@ -24,15 +24,16 @@ pub mod presence;
 pub mod updater;
 pub mod window_state;
 
-use tauri::{Manager, RunEvent, WindowEvent};
+use tauri::{Manager, RunEvent, WebviewWindowBuilder, WindowEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
         // First, so a second launch exits before its setup() runs: that setup
-        // would reclaim port 4109 by killing the running app's backend, and
-        // every turn in flight in the first window died with it. Instead the
-        // existing window is brought forward.
+        // would start a second backend over the same data folder, and in the
+        // days of the fixed port it killed the running one, with every turn in
+        // flight in the first window. Instead the existing window is brought
+        // forward.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();
@@ -63,12 +64,26 @@ pub fn run() {
             // The backend can't know which build it shipped in; tell it, so the
             // beta roster reports the real version instead of a guess.
             let version = handle.package_info().version.to_string();
-            backend::start(&resource_dir, cfg!(debug_assertions), &version);
+            let port = backend::start(&resource_dir, cfg!(debug_assertions), &version);
+            // The window is made here rather than from tauri.conf.json ("create":
+            // false there), because only here can it be told, before the page's
+            // first script runs, which port this launch's backend is on.
+            let config = app
+                .config()
+                .app
+                .windows
+                .iter()
+                .find(|w| w.label == "main")
+                .cloned()
+                .ok_or("tauri.conf.json has no main window")?;
+            let mut builder = WebviewWindowBuilder::from_config(handle, &config)?;
+            if let Some(port) = port {
+                builder = builder.initialization_script(backend::api_script(port));
+            }
+            let window = builder.build()?;
             // Where it was left (window_state.rs). The window starts hidden
             // (tauri.conf.json) so it doesn't jump from the centre; this shows it.
-            if let Some(window) = app.get_webview_window("main") {
-                window_state::restore(&window);
-            }
+            window_state::restore(&window);
             Ok(())
         })
         .on_window_event(|window, event| {

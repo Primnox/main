@@ -28,7 +28,14 @@ from . import crypto, policy, store
 log = logging.getLogger("primnox2.remote")
 
 DEFAULT_SERVER = "https://main-2ubb.onrender.com"
-LOCAL = os.getenv("PRIMNOX2_REMOTE_LOCAL", "http://127.0.0.1:4109").rstrip("/")
+
+
+def local_address(env=os.environ) -> str:
+    """This PC's own backend, on whichever port the shell started it (PRIMNOX2_PORT)."""
+    return (env.get("PRIMNOX2_REMOTE_LOCAL") or f"http://127.0.0.1:{env.get('PRIMNOX2_PORT') or 4109}").rstrip("/")
+
+
+LOCAL = local_address()
 # A reply bigger than this is refused with a sentence rather than sealed:
 # the relay closes a socket on a frame past 16 MiB, and base64 adds a third.
 MAX_REPLY_BYTES = 10 * 1024 * 1024
