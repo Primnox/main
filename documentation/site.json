@@ -3,7 +3,7 @@
     { "title": "Getting started", "groups": [
       { "title": "Start", "pages": ["index", "install", "quickstart"] },
       { "title": "Your data", "pages": ["privacy", "files"] },
-      { "title": "Help", "pages": ["troubleshooting", "known-limits"] }
+      { "title": "Help", "pages": ["troubleshooting", "known-limits", "yet-to-be-done"] }
     ] },
     { "title": "Using Primnox", "groups": [
       { "title": "Chat", "pages": ["chat", "memory", "files-and-library", "integrations"] },

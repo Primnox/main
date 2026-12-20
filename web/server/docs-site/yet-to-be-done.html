@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yet to be done · Primnox docs</title>
+<meta name="description" content="What's being built next, in order. None of it is in a download yet.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="yet-to-be-done">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://www.primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.4</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html" aria-current="true">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Getting started">
+<div class="side-sections"><a href="index.html" aria-current="true">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Start</h2><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quickstart</a></li></ul>
+<h2>Your data</h2><ul><li><a href="privacy.html">Privacy</a></li><li><a href="files.html">Files and folders</a></li></ul>
+<h2>Help</h2><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="known-limits.html">Known limits</a></li><li><a href="yet-to-be-done.html" aria-current="page">Yet to be done</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Help</div>
+<div class="head"><h1>Yet to be done</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">What's being built next, in order. None of it is in a download yet.</p>
+<h2 id="next"><a class="anchor" href="#next" aria-label="Link to this heading">#</a>Next</h2>
+<ul>
+<li><strong>A real-model test set.</strong> The checks run against DeepSeek, Claude, GPT and Gemini before 2.0.0-alpha.4 (a deck, a CSV, an 84-slide deck, a picture, a PDF, data, an app, memory, the web, a Code fix, a <code>!</code> command), made into one script that can be run again before every release.</li>
+<li><strong>A stronger model when it counts.</strong> When a Code fix still fails its tests twice, Primnox offers the same turn on a stronger model.</li>
+<li><strong>Thinking matched to the task.</strong> Quick edits and questions get quick answers; plans and changes across many files get more thought, without &quot;think hard&quot;.</li>
+<li><strong>Faster steps.</strong> One connection kept open per model, instead of a new one every step.</li>
+<li><strong>Exact search</strong> over all your chats and documents.</li>
+</ul>
+<h2 id="then"><a class="anchor" href="#then" aria-label="Link to this heading">#</a>Then</h2>
+<ul>
+<li><strong>What a task really cost.</strong> Primnox records whether a turn worked (tests passed, you corrected it, it was retried), so Usage can show the cost of each finished task, and retries and tool descriptions apart.</li>
+<li><strong>Long chats that keep the thread.</strong> When older messages are summarised, the goal, the decisions, the files changed and what&#39;s left are kept as a list beside the summary.</li>
+<li><strong>Tools that say what they touch.</strong> Each tool names its effects (reads files, writes files, uses the network, sends something), and permission rules can match on them.</li>
+<li><strong>Reads side by side.</strong> Several reads in one step run at the same time.</li>
+<li><strong>Fewer Privacy Mirror mistakes in code.</strong> Words like &quot;sans&quot; and &quot;Pomodoro&quot; left alone.</li>
+</ul>
+<h2 id="later"><a class="anchor" href="#later" aria-label="Link to this heading">#</a>Later</h2>
+<ul>
+<li><strong>Plans Primnox runs itself</strong>, with helpers that wait on each other, priorities and a budget set aside per task.</li>
+<li><strong>Learning which model does what best</strong>, from how past turns went.</li>
+<li><strong>Each helper given only the evidence it needs</strong>, not whole documents.</li>
+<li><strong>Videos checked frame by frame</strong> before they&#39;re saved.</li>
+<li><strong>Desktop control that looks only at what changed</strong> on screen.</li>
+<li><strong>An interrupted turn picked up</strong> where it stopped.</li>
+<li><strong>A smaller installer</strong>, with models downloaded on first launch.</li>
+</ul>
+<p>Some speed-ups only apply when Primnox runs a model on your own graphics card (a smaller cache per token, a draft model proposing words for a bigger one to check). They come with Primnox&#39;s own model serving, not before. What already exists is in <a href="known-limits.html">Known limits</a> and the CHANGELOG.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="known-limits.html"><span>Previous</span>Known limits</a><a class="next" href="chat.html"><span>Next</span>Chat</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#next">Next</a></li><li class="d2"><a href="#then">Then</a></li><li class="d2"><a href="#later">Later</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Yet to be done\n\nWhat's being built next, in order. None of it is in a download yet.\n\n## Next\n\n- **A real-model test set.** The checks run against DeepSeek, Claude, GPT and Gemini before 2.0.0-alpha.4 (a deck, a CSV, an 84-slide deck, a picture, a PDF, data, an app, memory, the web, a Code fix, a `!` command), made into one script that can be run again before every release.\n- **A stronger model when it counts.** When a Code fix still fails its tests twice, Primnox offers the same turn on a stronger model.\n- **Thinking matched to the task.** Quick edits and questions get quick answers; plans and changes across many files get more thought, without \"think hard\".\n- **Faster steps.** One connection kept open per model, instead of a new one every step.\n- **Exact search** over all your chats and documents.\n\n## Then\n\n- **What a task really cost.** Primnox records whether a turn worked (tests passed, you corrected it, it was retried), so Usage can show the cost of each finished task, and retries and tool descriptions apart.\n- **Long chats that keep the thread.** When older messages are summarised, the goal, the decisions, the files changed and what's left are kept as a list beside the summary.\n- **Tools that say what they touch.** Each tool names its effects (reads files, writes files, uses the network, sends something), and permission rules can match on them.\n- **Reads side by side.** Several reads in one step run at the same time.\n- **Fewer Privacy Mirror mistakes in code.** Words like \"sans\" and \"Pomodoro\" left alone.\n\n## Later\n\n- **Plans Primnox runs itself**, with helpers that wait on each other, priorities and a budget set aside per task.\n- **Learning which model does what best**, from how past turns went.\n- **Each helper given only the evidence it needs**, not whole documents.\n- **Videos checked frame by frame** before they're saved.\n- **Desktop control that looks only at what changed** on screen.\n- **An interrupted turn picked up** where it stopped.\n- **A smaller installer**, with models downloaded on first launch.\n\nSome speed-ups only apply when Primnox runs a model on your own graphics card (a smaller cache per token, a draft model proposing words for a bigger one to check). They come with Primnox's own model serving, not before. What already exists is in [Known limits](known-limits.html) and the CHANGELOG."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>
