@@ -94,6 +94,9 @@ DatabaseError = tuple(m.DatabaseError for m in _drivers)
 write_lock = threading.RLock()
 
 
+
+INTERRUPTED = "This reply was interrupted when Primnox closed. Retry to carry on."
+
 def configure(path: str | Path, key: bytes | None = None) -> None:
     """Point the runtime at a database file — a SQLCipher one when `key` is
     given (the 32-byte vault key; see storage/vault.py's prepare()).
@@ -722,18 +725,20 @@ def sweep_on_boot() -> dict:
         for row in doomed:
             _keep_partial_reply(c, row["id"], now)
 
+        # The same words the live event carries: a chat opened after the restart
+        # read the stored "interrupted by shutdown" instead (seen 2026-12-20).
         failed_turns = c.execute(
             "UPDATE turns SET status='failed', error_code='internal', "
-            "       error_message='interrupted by shutdown', error_retryable=1, completed_at=? "
+            "       error_message=?, error_retryable=1, completed_at=? "
             " WHERE status NOT IN ('completed','failed','cancelled')",
-            (now,),
+            (INTERRUPTED, now),
         ).rowcount
 
         for row in doomed:
             pending.append(bus.emit(
                 "turn.failed",
                 {"code": "internal",
-                 "message": "This reply was interrupted when Primnox restarted.",
+                 "message": INTERRUPTED,
                  "retryable": True},
                 conversation_id=row["conversation_id"], turn_id=row["id"], conn=c,
             ))

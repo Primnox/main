@@ -173,7 +173,11 @@ class TestBackendCrash:
         failures = events.of_kind("turn.failed", turn["turn_id"])
         assert failures, "the sweep failed a turn without announcing it"
         assert failures[0]["payload"]["retryable"] is True
-        assert "restart" in failures[0]["payload"]["message"].lower()
+        assert failures[0]["payload"]["message"] == db.INTERRUPTED
+        # The chat opened later reads the stored words: the same sentence, not
+        # "interrupted by shutdown" (2026-12-20).
+        stored = db.connect().execute("SELECT error_message FROM turns WHERE id=?", (turn["turn_id"],)).fetchone()
+        assert stored[0] == db.INTERRUPTED and "Retry" in db.INTERRUPTED
 
     def test_sweep_is_idempotent(self, tmp_path):
         """Running recovery twice must not change anything the second time."""

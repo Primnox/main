@@ -69,11 +69,26 @@ binaries = []
 # transformers and tokenizers ship data files and resolve a lot dynamically;
 # sentencepiece carries a native extension. collect_all is the blunt but
 # correct tool for all three.
-for pkg in ("transformers", "tokenizers", "sentencepiece", "safetensors"):
+#
+# kernels: transformers imports it whenever it is installed, while loading any
+# model, and it reads kernels/_internals/python_depends.json as it is imported.
+# Static analysis took its code and not that file, so in 2.0.0-alpha.3 every
+# model failed to load: the tool shortlist showed every tool, memory search
+# fell back to words, and the Privacy Mirror ran on its patterns alone
+# (found in a tester's backend.log, 2026-12-20).
+for pkg in ("transformers", "tokenizers", "sentencepiece", "safetensors", "kernels"):
     pkg_datas, pkg_binaries, pkg_hidden = collect_all(pkg)
     datas += pkg_datas
     binaries += pkg_binaries
     hiddenimports += pkg_hidden
+
+# Files a library opens as it is imported: missing one breaks every model load,
+# and nothing says so until someone reads a log. Refused here instead.
+_must_ship = ["kernels/_internals/python_depends.json"]
+_shipped = {Path(dest, Path(src).name).as_posix() for src, dest in datas}
+_missing = [f for f in _must_ship if f not in _shipped]
+if _missing:
+    raise SystemExit(f"These data files would not ship, and every model load would fail: {_missing}")
 
 # SQLCipher (storage/db.py): primnox.db itself when encryption is on. Its
 # native extension is the database driver, so unlike pywinpty there is no

@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Models load in the installed app again (2026-12-20)
+
+In 2.0.0-alpha.3 the packaged engine left out a data file the `kernels` library reads as it is
+imported, so every model failed to load: every tool was offered on every turn, memory search matched
+words only, and the Privacy Mirror ran on its patterns alone. The file ships now, and the build stops if
+it is ever left out again.
+
+### Ask for a CSV or Excel file and get a spreadsheet (2026-12-20)
+
+"Generate an excel csv for a house pricing dataset" got a web page that generated the rows, editable only
+after a second request. A request for a CSV, an Excel file or a table of data now gets a spreadsheet beside
+the chat, with the rows in it, to edit there and download as .xlsx or .csv.
+
+### A reply cut off by closing Primnox says so in words (2026-12-20)
+
+After a restart, a reply that was being written showed "interrupted by shutdown". It now says "This reply
+was interrupted when Primnox closed. Retry to carry on.", the same words it shows at the moment it happens.
+
 ### Code asks for a folder instead of giving up (2026-12-20)
 
 When you ask about files outside a Code session's folder, Primnox now asks "Let Primnox read and change

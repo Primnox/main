@@ -26,9 +26,12 @@ from conftest import run_turn, wait_for_turn
     ("put it on my calendar for friday", "calendar_add"),
     ("add milk eggs n bread to my shopping list", "create_workspace"),
     ("start a note for my trip ideas", "create_workspace"),
-    ("make me a csv of the 10 biggest countries by area", "run_python"),
+    ("make me a csv of the 10 biggest countries by area", "artifact_create"),
+    ("generate an excel csv for a house pricing dataset", "artifact_create"),
+    ("make an excel sheet of my expenses", "artifact_create"),
+    ("give me a spreadsheet of my workouts", "artifact_create"),
     ("can u turn this into a pdf", "run_python"),
-    ("make an excel sheet of my expenses", "run_python"),
+    ("export it as a word document", "run_python"),
 ])
 def test_a_plain_request_with_no_tool_is_challenged(text, tool):
     assert scheduler._unmet_request(text, "Noted.", incognito=False, saved_memory=False,
@@ -54,6 +57,21 @@ def test_a_plain_request_with_no_tool_is_challenged(text, tool):
 def test_questions_that_mention_these_words_are_left_alone(text):
     assert scheduler._unmet_request(text, "Here you go.", incognito=False, saved_memory=False,
                                     changed_agenda=False, changed_document=False) is None
+
+
+def test_a_sheet_answers_a_request_for_a_csv_or_excel_file():
+    """A sheet downloads as .xlsx or .csv: "generate an excel csv for a house
+    pricing dataset" got an HTML page that generated the rows (2026-12-20)."""
+    ask = "generate an excel csv for a house pricing dataset"
+    common = dict(incognito=False, saved_memory=False, changed_agenda=False)
+    # An HTML page is a document, but not the file asked for.
+    assert scheduler._unmet_request(ask, "Here it is.", changed_document=True, **common) == "artifact_create"
+    assert scheduler._unmet_request(ask, "Here it is.", changed_document=True, made_sheet=True, **common) is None
+    # A .csv written with Python is a fair answer as well.
+    assert scheduler._unmet_request(ask, "Saved.", changed_document=False, made_file=True, **common) is None
+    # A sheet is not a PDF.
+    assert scheduler._unmet_request("turn this into a pdf", "Done.", changed_document=True, made_sheet=True,
+                                    **common) == "run_python"
 
 
 def test_asking_back_is_a_fair_answer():

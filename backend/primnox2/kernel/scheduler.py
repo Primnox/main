@@ -501,6 +501,7 @@ class Scheduler:
         acted_on_screen = False
         used_desktop = False
         changed_document = False
+        made_sheet = False
         saved_memory = False
         changed_agenda = False
         any_tool_succeeded = False
@@ -725,16 +726,22 @@ class Scheduler:
                 unmet = (None if claim_challenged or step >= max_steps
                          else _unmet_request(payload["text"], reply, incognito=incognito,
                                              saved_memory=saved_memory, changed_agenda=changed_agenda,
-                                             changed_document=changed_document, made_file=bool(sandbox_made)))
+                                             changed_document=changed_document, made_file=bool(sandbox_made),
+                                             made_sheet=made_sheet))
                 if unmet:
                     claim_challenged = True
                     del visible_total[shown_before:]
                     messages.append({"role": "assistant", "content": reply})
-                    messages.append({"role": "user", "content":
-                                     f"[check] The user asked for this, and `{unmet}` does it, but no "
-                                     "tool was called in this turn, so it has not happened. Call it now, "
-                                     "or tell the user plainly that it was not done. The user did not "
-                                     "see your reply above, so do not refer to it."
+                    messages.append({"role": "user", "content": (
+                        "[check] The user asked for a file of data, and none was made in this turn. Make it "
+                        "now with artifact_create, kind \"sheet\", with the rows themselves in it (not a page "
+                        "that generates them): the user edits it beside the chat and downloads it as .xlsx "
+                        "or .csv from its menu. Or tell the user plainly that it was not done."
+                        if unmet == "artifact_create" else
+                        f"[check] The user asked for this, and `{unmet}` does it, but no "
+                        "tool was called in this turn, so it has not happened. Call it now, "
+                        "or tell the user plainly that it was not done.")
+                                     + " The user did not see your reply above, so do not refer to it."
                                      + "\n\nThe request is still: " + payload["text"]})
                     _routing_log.info("turn %s asked for %s and got no tool call; challenged", turn_id, unmet)
                     continue
@@ -887,6 +894,10 @@ class Scheduler:
                 acted_on_screen = True
             if call["name"] in _DOCUMENT_ACTIONS and result.get("status", "success") == "success":
                 changed_document = True
+                args_made = call.get("arguments")
+                if (call["name"] == "artifact_create" and isinstance(args_made, dict)
+                        and str(args_made.get("kind") or "").lower() == "sheet"):
+                    made_sheet = True
             if result.get("status", "success") == "success":
                 any_tool_succeeded = True
                 if call["name"] in _MEMORY_ACTIONS:
@@ -1769,6 +1780,9 @@ _AGENDA_CLAIM = re.compile(
 # knew nothing. These key on the request instead.
 _LEAD = (r"^\W*(?:(?:pls|please|plz|hey|ok|okay|also|and|so|yo|oh)\W+)*"
          r"(?:(?:can|could|would|will) (?:you|u)\W+(?:pls\W+|please\W+)?)?")
+# "give me a spreadsheet formula", "turn off excel autosave": about the app, not a file.
+_NOT_ABOUT_THE_APP = (r"(?!\s+(?:formulas?|functions?|shortcuts?|settings?|macros?|tips?|tricks?"
+                      r"|templates? (?:site|website)))")
 _ASKED_FOR = (
     # The message's own first words only: a pasted email's "Remember the
     # meeting moved to 3pm" is the email talking, not a request to save it.
@@ -1790,13 +1804,19 @@ _ASKED_FOR = (
         re.IGNORECASE)),
     # "make me a csv of …" answered with the rows typed into the chat: nothing
     # to download. The file has to be the thing asked for, not a formula or a
-    # setting in the app.
+    # setting in the app. A table of data is a sheet artifact: it downloads as
+    # .xlsx or .csv and is edited where it is. Counting only a file Python made
+    # pushed "generate an excel csv for a house pricing dataset" into an HTML
+    # page that generated the rows, editable only after a second request
+    # (2026-12-20).
+    ("artifact_create", re.compile(
+        _LEAD + r"(?:make|create|give|generate|export|save|turn|put|convert)\b[^.!?\n]{0,50}"
+        r"\b(?:a|an|as|into|to|in|the) (?:(?:excel |xlsx )?csv|xlsx|excel(?: (?:file|sheet|spreadsheet))?|spreadsheet)\b"
+        + _NOT_ABOUT_THE_APP, re.IGNORECASE)),
     ("run_python", re.compile(
         _LEAD + r"(?:make|create|give|generate|export|save|turn|put|convert)\b[^.!?\n]{0,50}"
-        r"\b(?:a|an|as|into|to|in|the) (?:csv|xlsx|excel (?:file|sheet|spreadsheet)|spreadsheet|pdf|docx|"
-        r"word (?:doc|document|file)|pptx|powerpoint)\b"
-        r"(?!\s+(?:formulas?|functions?|shortcuts?|settings?|macros?|tips?|tricks?|templates? (?:site|website)))",
-        re.IGNORECASE)),
+        r"\b(?:a|an|as|into|to|in|the) (?:pdf|docx|word (?:doc|document|file)|pptx|powerpoint)\b"
+        + _NOT_ABOUT_THE_APP, re.IGNORECASE)),
 )
 # A question about these things is not a request to do them.
 _QUESTION_LEAD = re.compile(
@@ -1804,14 +1824,17 @@ _QUESTION_LEAD = re.compile(
 
 
 def _unmet_request(user_text: str, reply: str, *, incognito: bool, saved_memory: bool,
-                   changed_agenda: bool, changed_document: bool, made_file: bool = False) -> "str | None":
+                   changed_agenda: bool, changed_document: bool, made_file: bool = False,
+                   made_sheet: bool = False) -> "str | None":
     """The tool for something the person plainly asked for, when no tool of that kind
     succeeded this turn. None in incognito (those tools are not offered) and when the
     reply ends by asking the person something, which is a fair answer to any of them."""
     if incognito or (reply or "").rstrip().endswith("?") or _QUESTION_LEAD.match(user_text or ""):
         return None
     done = {"remember": saved_memory, "calendar_add": changed_agenda, "create_workspace": changed_document,
-            "run_python": made_file}
+            "run_python": made_file,
+            # A .csv or .xlsx made with Python is a fair answer too.
+            "artifact_create": made_sheet or made_file}
     for tool, asked in _ASKED_FOR:
         if not done[tool] and asked.search(user_text or "") and get_tool(tool) is not None:
             return tool
