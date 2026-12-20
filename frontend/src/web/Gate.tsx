@@ -5,6 +5,9 @@
  *   Welcome back.     holds while the account opens, then the camera pushes
  *                     in through it and the letterbox opens onto the app
  *
+ * The first question is asked on a page laid out as the desktop app's sign-in
+ * (WebSignIn.tsx, 2026-12-20); the film is for what follows.
+ *
  * Black, moving grain, a vignette and letterbox bars (stage.css). The bars
  * open once and stay for the whole sequence; cards fade up out of black and
  * leave by a hard cut. Under each title one plain line says what it is for, and
@@ -24,6 +27,7 @@ import './stage.css';
 import { Drop } from '../app/Drop';
 import { happened, type Mood } from '../app/dropMood';
 import { wokeUp } from '../app/HomeDrop';
+import { WebSignIn, MIN_SECRET } from './WebSignIn';
 
 /** What went wrong opening or saving the vault, as something to act on. */
 export function vaultError(e: unknown): string {
@@ -60,7 +64,6 @@ const clearRecoveryUrl = () => {
 const resetRedirect = () => `${window.location.origin}/?reset=1`;
 const EXPIRED_LINK = 'That link has expired or was already used. Type your email, then press Forgot your password? for a new one.';
 
-const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const later = (ms: number, fn: () => void) => setTimeout(fn, reducedMotion() ? 0 : ms);
 
@@ -202,241 +205,6 @@ function Typed(props: {
         </div>
       )}
     </div>
-  );
-}
-
-type Step = 'email' | 'secret' | 'sent';
-const MIN_SECRET = 8;
-
-function SignIn({ client, onDone, note }: { client: Session; onDone: (isNew: boolean) => void; note?: string }) {
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
-  const [step, setStep] = useState<Step>('email');
-  const [cut, setCut] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [bad, setBad] = useState(false);
-  const [sub, setSub] = useState<{ kind: 'err' | 'note'; text: string } | null>(note ? { kind: 'note', text: note } : null);
-
-  // The same answer whether or not there's an account for that email.
-  const forgot = async () => {
-    if (busy) return;
-    setBusy(true);
-    setSub(null);
-    try {
-      await client.auth.requestPasswordReset(email.trim(), resetRedirect());
-      if (step === 'sent') setSub({ kind: 'note', text: 'Sent again.' });
-      else cutTo('sent');
-    } catch (err) {
-      const m = err instanceof Error ? err.message : '';
-      setSub(
-        /after \d+ seconds|rate limit|too many/i.test(m)
-          ? { kind: 'note', text: 'A link was sent a moment ago. Wait a minute before asking for another.' }
-          : { kind: 'err', text: 'That didn\u2019t go through. Check your connection, then try again.' },
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const cutTo = (next: Step | null, then?: () => void) => {
-    setSub(null);
-    setBad(false);
-    setCut(true);
-    later(CUT_MS, () => {
-      if (next) setStep(next);
-      setCut(false);
-      then?.();
-    });
-  };
-  const nudge = (text: string) => {
-    setSub({ kind: 'err', text });
-    happened('error', 1800);
-    setBad(true);
-    setTimeout(() => setBad(false), 460);
-  };
-
-  const submit = async (e?: FormEvent) => {
-    e?.preventDefault();
-    if (busy || cut) return;
-    if (step === 'sent') return cutTo('secret');
-    if (step === 'email') {
-      if (!looksLikeEmail(email)) return nudge('That doesn’t look like an email address.');
-      return cutTo('secret');
-    }
-    if (!password) return nudge('Type your password.');
-    if (mode === 'signup' && password.length < MIN_SECRET) return nudge('That’s a little short. Use at least 8 characters.');
-    setBusy(true);
-    setSub(null);
-    try {
-      if (mode === 'signin') await client.auth.signInWithPassword(email.trim(), password);
-      else await client.auth.signUpWithPassword(email.trim(), password);
-      setCut(true);
-      later(CUT_MS, () => onDone(mode === 'signup'));
-    } catch (err) {
-      setBusy(false);
-      const m = err instanceof Error ? err.message : '';
-      if (mode === 'signup' && /check your email/i.test(m)) {
-        setMode('signin');
-        setPassword('');
-        cutTo('email', () => setSub({ kind: 'note', text: `Check ${email.trim()}. The link in that email signs you in.` }));
-        return;
-      }
-      setPassword('');
-      // Wrong email or wrong password read the same: nothing here says which accounts exist.
-      nudge(/invalid login credentials/i.test(m) ? 'That email and password don’t match. Try again.' : signInError(err));
-    }
-  };
-
-  const title =
-    step === 'email' ? (
-      mode === 'signin' ? (
-        <>
-          Who are <em>you</em>?
-        </>
-      ) : (
-        <>
-          Nice to <em>meet</em> you.
-        </>
-      )
-    ) : mode === 'signin' ? (
-      <>
-        Your <em>secret</em>?
-      </>
-    ) : (
-      <>
-        Choose a <em>secret</em>.
-      </>
-    );
-  const plain = step === 'email' ? (mode === 'signin' ? 'Who are you?' : 'Nice to meet you.') : mode === 'signin' ? 'Your secret?' : 'Choose a secret.';
-
-  const lead =
-    step === 'email' ? (
-      mode === 'signin' ? 'Sign in to Primnox with your email.' : 'Make your Primnox account. Your email first.'
-    ) : (
-      <>
-        {mode === 'signin' ? 'Password for ' : 'Pick a password for '}
-        <b>{email.trim()}</b>.
-      </>
-    );
-
-  if (cut) return null;
-  if (step === 'sent')
-    return (
-      <form onSubmit={submit} noValidate>
-        <Card
-          key="sent"
-          title={
-            <>
-              Check your <em>email</em>.
-            </>
-          }
-          plain="Check your email."
-          delay={0.15}
-          lead={
-            <>
-              If there’s a Primnox account for <b>{email.trim()}</b>, a link to choose a new password is on its way. It can take a minute, and it may be in spam.
-            </>
-          }
-          sub={sub}
-          next={
-            <button type="submit" className="go">
-              Back to sign in
-            </button>
-          }
-          actions={
-            <>
-              <button type="button" disabled={busy} onClick={() => void forgot()}>
-                {busy ? 'One moment' : 'Send it again'}
-              </button>
-              <button type="button" onClick={() => cutTo('email')}>
-                Use another email
-              </button>
-            </>
-          }
-        />
-      </form>
-    );
-  return (
-    <form onSubmit={submit} noValidate>
-      <Card
-        key={`${step}-${mode}`}
-        lead={lead}
-        title={title}
-        plain={plain}
-        sub={sub}
-        delay={0.15}
-        next={
-          <button type="submit" className="go" disabled={busy}>
-            {busy ? 'One moment' : step === 'email' ? 'Continue' : mode === 'signup' ? 'Create account' : 'Sign in'}
-          </button>
-        }
-        actions={
-          step === 'email' ? (
-            <button
-              type="button"
-              onClick={() => {
-                setMode(mode === 'signin' ? 'signup' : 'signin');
-                setSub(null);
-              }}
-            >
-              {mode === 'signin' ? 'New here? Make an account' : 'Have an account? Sign in'}
-            </button>
-          ) : (
-            <>
-              <button type="button" disabled={busy} onClick={() => cutTo('email')}>
-                Use another email
-              </button>
-              {mode === 'signin' && (
-                <button type="button" disabled={busy} onClick={() => void forgot()}>
-                  Forgot your password?
-                </button>
-              )}
-            </>
-          )
-        }
-      >
-        {step === 'email' ? (
-          <Typed
-            key="email"
-            id="cine-email"
-            label="Email"
-            type="email"
-            value={email}
-            onChange={(v) => {
-              setEmail(v);
-              setSub(null);
-            }}
-            placeholder="email address"
-            autoComplete="username"
-            bad={bad}
-            busy={busy}
-          />
-        ) : (
-          <>
-          {/* For the password manager: which account this password is for. */}
-          <input className="cine-sr" type="email" name="username" autoComplete="username" value={email.trim()} readOnly tabIndex={-1} aria-hidden="true" />
-          <Typed
-            key="secret"
-            id="cine-password"
-            label="Password"
-            type="password"
-            value={password}
-            onChange={(v) => {
-              setPassword(v);
-              // What was wrong was the one before.
-              setSub((was) => (was?.kind === 'err' ? null : was));
-            }}
-            placeholder="password"
-            autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-            atLeast={mode === 'signup' ? MIN_SECRET : undefined}
-            bad={bad}
-            busy={busy}
-          />
-          </>
-        )}
-      </Card>
-    </form>
   );
 }
 
@@ -735,10 +503,12 @@ export function WebGate({
       />
     );
   else if (signingIn)
-    scene = (
-      <SignIn
+    // Laid out as the desktop's sign-in, not a film card (WebSignIn.tsx); the film takes over again for the welcome.
+    return (
+      <WebSignIn
         client={client}
         note={note}
+        resetRedirect={resetRedirect}
         onDone={(created) => {
           setIsNew(created);
           welcomedAt.current = performance.now();

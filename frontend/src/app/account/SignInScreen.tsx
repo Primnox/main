@@ -22,7 +22,8 @@ import { IS_WEB } from '../../lib/platform';
 import { Drop } from '../Drop';
 import { happened, homeMood } from '../dropMood';
 
-const useStyles = makeStyles({
+/* Shared with Primnox Web's sign-in (web/WebSignIn.tsx), so the two look the same. */
+export const useSignInStyles = makeStyles({
   /* Two halves with no box round them: the drop and a word of welcome, and the form beside
      it. One above the other where there isn't the width. */
   panel: {
@@ -85,7 +86,7 @@ function GitHubMark() {
  * The password leaves this component exactly once, in the request to the
  * local backend. It is cleared as soon as that request settles. */
 export function SignInScreen() {
-  const styles = useStyles();
+  const styles = useSignInStyles();
   const { account, setAccount } = useAccount();
   const [mode, setMode] = useState<Mode>('signin');
   const [email, setEmail] = useState('');

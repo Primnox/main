@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Primnox Web signs in like the desktop app (2026-12-20)
+
+Primnox Web's sign-in is now the desktop's: the drop and "Who are you?" on one side, email and password
+together on the other, with Create an account and Forgot your password? below. It used to ask for the
+email and the password on two separate cards. The desktop's Continue with GitHub isn't on the web yet,
+because GitHub sign-in isn't set up for the account service.
+
 ### The app no longer fights a dev backend for its port (2026-12-20)
 
 The installed app used to kill whatever Python program held port 4109 when it opened, so a dev

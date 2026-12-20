@@ -57,12 +57,12 @@ describe('Primnox Web sign-in and vault', () => {
       await client.init();
       show(client);
       const user = userEvent.setup();
-      // Who are you?  Your secret?  Welcome back.
-      expect(await screen.findByRole('heading', { name: 'Who are you?' })).toBeTruthy();
+      // The desktop's sign-in, email and password on one form; then Welcome back.
+      expect(await screen.findByRole('heading', { name: 'Sign in to Primnox' })).toBeTruthy();
+      expect(document.body.textContent).toContain('Who are you?');
+      expect(screen.queryByRole('button', { name: /GitHub/ })).toBeNull();   // not set up for the web yet
       await user.type(await screen.findByLabelText('Email'), 'someone@example.test');
-      await user.click(screen.getByRole('button', { name: 'Continue' }));
-      expect(await screen.findByRole('heading', { name: 'Your secret?' }, { timeout: 3000 })).toBeTruthy();
-      await user.type(await screen.findByLabelText('Password'), 'not-a-real-password');
+      await user.type(screen.getByLabelText('Password'), 'not-a-real-password');
       expect(screen.queryByText('not-a-real-password')).toBeNull();
       await user.click(screen.getByRole('button', { name: 'Sign in' }));
       expect(await screen.findByRole('heading', { name: 'Welcome back.' }, { timeout: 5000 })).toBeTruthy();
@@ -71,7 +71,7 @@ describe('Primnox Web sign-in and vault', () => {
     } finally {
       window.fetch = before;
     }
-    // Three questions, their transitions and the welcome's hold take ~5 s.
+    // The welcome's hold and the push into the app take a few seconds.
   }, 30_000);
 
   it('a standard account opens on another browser without asking; one with a passphrase asks', async () => {
@@ -166,12 +166,16 @@ describe('Forgot your password?', () => {
     const client = showWith(mock);
     await client.init();
     const user = userEvent.setup();
-    await user.type(await screen.findByLabelText('Email'), 'someone@example.test');
-    await user.click(screen.getByRole('button', { name: 'Continue' }));
-    await user.click(await screen.findByRole('button', { name: 'Forgot your password?' }, { timeout: 3000 }));
-    expect(await screen.findByRole('heading', { name: 'Check your email.' }, { timeout: 3000 })).toBeTruthy();
-    expect(document.querySelector('.cine-lead')?.textContent).toMatch(/^If there\u2019s a Primnox account for someone@example\.test,/);
+    // Without an email first, it says what to do.
+    await user.click(await screen.findByRole('button', { name: 'Forgot your password?' }));
+    expect(await screen.findByText(/Type your email above first/)).toBeTruthy();
+    expect(mock.resets).toEqual([]);
+    await user.type(screen.getByLabelText('Email'), 'someone@example.test');
+    await user.click(screen.getByRole('button', { name: 'Forgot your password?' }));
+    expect(await screen.findByText(/^If there\u2019s a Primnox account for someone@example\.test,/)).toBeTruthy();
     expect(mock.resets).toEqual(['someone@example.test']);
+    await user.click(screen.getByRole('button', { name: 'Send the link again' }));
+    expect(await screen.findByText('Sent again.')).toBeTruthy();
   }, 15_000);
 
   it('back from the email: choose a new secret, then the app', async () => {
@@ -195,6 +199,38 @@ describe('Forgot your password?', () => {
     const client = showWith(new MockAuthClient(), { active: true, expired: true });
     await client.init();
     expect(await screen.findByText(/That link has expired or was already used/)).toBeTruthy();
-    expect(await screen.findByRole('heading', { name: 'Who are you?' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Sign in to Primnox' })).toBeTruthy();
   }, 15_000);
+});
+
+describe('the web sign-in, laid out as the desktop one', () => {
+  it('a wrong password and a missing account read the same, and the password is cleared', async () => {
+    restore = servers();
+    const { client } = makeClient();
+    await client.init();
+    vi.spyOn(client.auth, 'signInWithPassword').mockRejectedValue(new Error('Invalid login credentials'));
+    show(client);
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Email'), 'nobody@example.test');
+    await user.type(screen.getByLabelText('Password'), 'guess');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByText('That email and password don\u2019t match. Try again.')).toBeTruthy();
+    expect((screen.getByLabelText('Password') as HTMLInputElement).value).toBe('');
+  });
+
+  it('making an account asks for 8 characters before sending anything', async () => {
+    restore = servers();
+    const { client } = makeClient();
+    await client.init();
+    const up = vi.spyOn(client.auth, 'signUpWithPassword');
+    show(client);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Create an account' }));
+    expect(screen.getByRole('heading', { name: 'Create your Primnox account' })).toBeTruthy();
+    await user.type(screen.getByLabelText('Email'), 'new@example.test');
+    await user.type(screen.getByLabelText(/^Password/), 'short');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText(/Use at least 8 characters/)).toBeTruthy();
+    expect(up).not.toHaveBeenCalled();
+  });
 });
