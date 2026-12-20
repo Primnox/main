@@ -171,3 +171,5 @@ Providers are already interchangeable: nothing outside `models/` knows which one
 4. **Later:** plans as a structure the runtime executes (DAG), budgets per task, learned routing,
    small predictive models.
 5. **Only with own serving:** the inference-engine techniques in 1.
+
+The open items from this and the research map, in order: `docs/todo.md`.
