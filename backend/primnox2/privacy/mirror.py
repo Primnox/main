@@ -78,6 +78,10 @@ _REGEX_PATTERNS: dict[str, str] = {
     # after the shape rules), so the backstop takes them whatever it thinks.
     "PIN":         (r'(?i)(?<![A-Za-z])(?:pin|otp|cvv|cvc|passcode|(?:door|access|security|lock|locker|gate'
                     r'|verification|confirmation|login|wifi)\s*code)["\']?\s*(?:is|:|=)?\s*["\']?(\d{3,8})\b'),
+    # A month/year right after "exp", "expiry" or "valid thru" is a card's expiry
+    # date. The model misses it (mirror v2 red team: 'card … exp 09/28'), and the
+    # word before it is all the evidence there is, so it is matched on that.
+    "CARDEXPIRY":  r'(?i)\b(?:exp(?:iry|ires|iration)?(?:\s*date)?|valid\s*(?:thru|through|till|upto)|good\s*thru)\.?\s*[:=]?\s*((?:0[1-9]|1[0-2])\s*[/-]\s*(?:\d{4}|\d{2}))(?!\d)',
     "GENERIC_KEY": r'\b[a-zA-Z0-9]{32,}\b',
     # Longest-first so "New Delhi" wins over "Delhi".
     "CITY":        r'\b(?:' + '|'.join(
@@ -1033,7 +1037,7 @@ def _detect_spans(text: str, trouble: "list[str] | None" = None) -> list[dict]:
     regex_spans: list[dict] = []
     for label, pattern in _REGEX_PATTERNS.items():
         for m in re.finditer(pattern, text):
-            if label in ("API_KEY", "PIN") and m.groups():
+            if label in ("API_KEY", "PIN", "CARDEXPIRY") and m.groups():
                 s, en = m.start(1), m.end(1)
             else:
                 s, en = m.start(), m.end()
@@ -1541,6 +1545,53 @@ def _is_arithmetic_expression(text: str, start: int, end: int) -> bool:
     return bool(_ARITHMETIC_RE.search(text[s:en]))
 
 
+_EMAIL_DOMAIN_AFTER_RE = re.compile(r"\s{0,3}([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)")
+_IBAN_RUN_CHARS = set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ")
+
+
+def _whole_values(text: str, merged: list[dict]) -> list[dict]:
+    """Grow a piece the model found to the whole value it belongs to, where
+    the value's shape says exactly where that is, and absorb the pieces inside.
+
+    Measured (mirror v2 red team): 'rahul.sharma@\noutlook.com' came back as
+    'rahul.sharma@' and 'com' - the domain sat on the next line, so it did not
+    merge, and 'outlook' alone is in _NEVER_SCRUB; and 'GB82 WEST 1234 5698
+    7654 32' came back as two IBAN pieces, each of which then failed the IBAN
+    shape check and was dropped, so the whole number leaked."""
+    grown = []
+    for sp in merged:
+        sp = dict(sp)
+        if sp["label"] == "EMAIL" and text[sp["start"]:sp["end"]].rstrip().endswith("@"):
+            m = _EMAIL_DOMAIN_AFTER_RE.match(text, sp["end"])
+            if m:
+                sp["end"] = m.end(1)
+        elif sp["label"] == "IBAN":
+            s, en = sp["start"], sp["end"]
+            while s > 0 and text[s - 1] in _IBAN_RUN_CHARS:
+                s -= 1
+            while en < len(text) and text[en] in _IBAN_RUN_CHARS:
+                en += 1
+            run = text[s:en].strip()
+            lead = text[s:en].find(run)
+            # The run can start with the word before it ("IBAN GB82…"): try
+            # each start a country code could have, longest valid IBAN wins.
+            for k in range(len(run)):
+                tail = run[k:]
+                if (k == 0 or run[k - 1] == " ") and _IBAN_RE.fullmatch(tail.replace(" ", "")):
+                    sp["start"], sp["end"] = s + lead + k, s + lead + len(run)
+                    break
+        if grown and sp["start"] < grown[-1]["end"] and grown[-1]["label"] == sp["label"]:
+            grown[-1]["end"] = max(grown[-1]["end"], sp["end"])
+            grown[-1]["score"] = max(grown[-1]["score"], sp["score"])
+            continue
+        if grown and sp["end"] <= grown[-1]["end"]:
+            continue                      # inside a value already grown
+        if grown and sp["start"] < grown[-1]["end"]:
+            sp["start"] = grown[-1]["end"]
+        grown.append(sp)
+    return grown
+
+
 def _merge_and_gate(text: str, spans: list[dict]) -> list[dict]:
     """Coalesce raw subword spans into entities and apply every gate."""
     if not spans:
@@ -1571,6 +1622,7 @@ def _merge_and_gate(text: str, spans: list[dict]) -> list[dict]:
         merged.append({"start": sp["start"], "end": sp["end"],
                        "label": sp["label"], "score": sp["score"]})
 
+    merged = _whole_values(text, merged)
     out: list[dict] = []
     for sp in merged:
         s, en = sp["start"], sp["end"]

@@ -1087,3 +1087,28 @@ def test_lat_and_long_written_apart_are_scrubbed(monkeypatch):
 def test_a_lone_decimal_without_a_coordinate_word_is_kept(monkeypatch):
     monkeypatch.setattr(mirror, "_pipeline", _fake([("17.4486", "NEARBYGPSCOORDINATE")]))
     assert "17.4486" in mirror.ScrubSession().scrub("the ratio was 17.4486 overall")
+
+
+def test_an_email_broken_across_a_line_is_scrubbed_whole(monkeypatch):
+    """'outlook' alone is in _NEVER_SCRUB; after an '@' it is a domain."""
+    monkeypatch.setattr(mirror, "_pipeline", _fake([("rahul.sharma@", "EMAIL"), ("outlook", "EMAIL")]))
+    out = mirror.ScrubSession().scrub("email rahul.sharma@\noutlook.com")
+    assert "outlook" not in out and "sharma" not in out
+
+
+def test_outlook_the_app_is_still_left_alone(monkeypatch):
+    monkeypatch.setattr(mirror, "_pipeline", _fake([("outlook", "EMAIL")]))
+    assert "outlook" in mirror.ScrubSession().scrub("open outlook and check mail")
+
+
+def test_an_iban_in_pieces_is_scrubbed_whole(monkeypatch):
+    monkeypatch.setattr(mirror, "_pipeline", _fake([("GB82", "IBAN"), ("5698 7654 32", "IBAN")]))
+    out = mirror.ScrubSession().scrub("IBAN GB82 WEST 1234 5698 7654 32")
+    assert out == "IBAN §IBAN_1§"
+
+
+def test_a_card_expiry_is_scrubbed_and_a_ratio_is_not(monkeypatch):
+    monkeypatch.setattr(mirror, "_pipeline", None)
+    assert "09/28" not in mirror.ScrubSession().scrub("card exp 09/28")
+    assert "09/28" not in mirror.ScrubSession().scrub("valid thru 09/2028")
+    assert "09/28" in mirror.ScrubSession().scrub("the experiment ran 09/28 times")

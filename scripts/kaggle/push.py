@@ -21,7 +21,7 @@ FILES = [
     "scripts/pii_redteam.py", "scripts/pii_edge_cases.py", "scripts/pii_nym_train.py",
     "scripts/pii_synth", "backend/primnox2/__init__.py", "backend/primnox2/privacy",
     "backend/bench_scrubber.py", "data/pii_eval.jsonl", "data/pii_adapter.jsonl",
-    "data/pii_synth/train.jsonl", "data/pii_synth/val.jsonl",
+    "data/pii_synth/train.jsonl", "data/pii_synth/val.jsonl", "data/pii_replay_more.jsonl",
 ]
 KAGGLE = [sys.executable, str(ROOT / "scripts" / "kaggle" / "kgl.py")]
 
@@ -46,6 +46,9 @@ def main() -> int:
         bundle = ds / "bundle"
         for f in FILES:
             src = ROOT / f
+            if not src.exists():
+                print(f"  (not built, skipped: {f})")
+                continue
             dst = bundle / f
             dst.parent.mkdir(parents=True, exist_ok=True)
             if src.is_dir():
