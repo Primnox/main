@@ -318,3 +318,43 @@ def test_attached_pictures_are_resized_and_capped(tmp_path):
     import io as _io
     with Image.open(_io.BytesIO(base64.b64decode(out[0]["data"]))) as im:
         assert max(im.size) == images.MAX_SIDE
+
+
+# ── OpenRouter's own list of what each model takes ─────────────────────────
+def test_openrouters_list_decides_who_sees_pictures(sent, monkeypatch):
+    """2026-12-21, a real call: DeepSeek V4.1 Flash takes images on OpenRouter, the
+    family table said it didn't, and a picture of "ERROR 418" got "Hello, World!"."""
+    from primnox2.models import or_catalogue
+    monkeypatch.setattr(or_catalogue, "_ensure", lambda: None)
+    monkeypatch.setattr(or_catalogue, "_models", or_catalogue._absorb([
+        {"id": "deepseek/deepseek-v4.1-flash-1214", "architecture": {"input_modalities": ["text", "image"]},
+         "supported_parameters": ["tools"]},
+        {"id": "mistralai/pixtral-large-2502", "architecture": {"input_modalities": ["text", "image"]},
+         "supported_parameters": ["temperature"]}]))
+    bodies, _ = sent
+    list(_openrouter("deepseek/deepseek-v4.1-flash-1214").stream(_with_picture()))
+    assert bodies[0]["messages"][-1]["content"][0]["type"] == "image_url"
+    with gateway.offering(TOOLS):
+        list(_openrouter("mistralai/pixtral-large-2502").stream(_conversation()))
+    assert "tools" not in bodies[1]                       # no 404 round trip
+    assert or_catalogue.takes_images("deepseek/deepseek-v4.1-flash-1214:free") is True
+    assert or_catalogue.takes_images("unknown/model") is None
+
+
+def test_the_window_comes_from_openrouters_list(monkeypatch):
+    """2026-12-21: DeepSeek V4.1 Flash ran at the table's 64,000 tokens; it takes 1,048,576."""
+    from primnox2.models import or_catalogue
+    monkeypatch.setattr(or_catalogue, "_ensure", lambda: None)
+    monkeypatch.setattr(or_catalogue, "_models", or_catalogue._absorb([
+        {"id": "deepseek/deepseek-v4.1-flash-1214", "context_length": 1048576}]))
+    p = _openrouter("deepseek/deepseek-v4.1-flash-1214")
+    assert gateway.context_window_info(p, p.model) == (1048576, "provider")
+
+
+def test_openrouter_is_not_sent_anthropic_headers():
+    """Given anthropic-version, OpenRouter lists models in Anthropic's format under other names."""
+    from primnox2.settings.connections import _headers
+    to_or = _headers("k", "https://openrouter.ai/api/v1")
+    assert to_or["Authorization"] == "Bearer k" and "anthropic-version" not in to_or and "x-api-key" not in to_or
+    elsewhere = _headers("k", "https://api.anthropic.com")
+    assert elsewhere["x-api-key"] == "k" and elsewhere["anthropic-version"]

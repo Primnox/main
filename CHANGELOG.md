@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 2.0.0-alpha.4 — 2026-12-21
+
+Everything below, down to 2.0.0-alpha.3, plus the fix for models that did not load in the packaged
+engine (kernels). Checked against real models before release: DeepSeek V4.1 Flash, Claude Haiku 5.5,
+GPT-5.6 Luna and Gemini 4 Hydrogen through OpenRouter.
+
 ### How Primnox talks to a model, brought level with Claude Code (2026-12-21)
 
 Compared line by line with Claude Code (`docs/claude-code-parity.md`), the gaps were underneath the screens:
@@ -23,6 +29,13 @@ Compared line by line with Claude Code (`docs/claude-code-parity.md`), the gaps 
 - **Pictures to models that can see.** A picture reached the model only as OCR text. Claude, GPT, Gemini,
   Grok, Qwen-VL, Pixtral and the like now get it (resized to 1568 px, four a message); others get the text.
   With the Privacy Mirror on, pictures stay on the PC: a picture can't be scrubbed.
+- **Which models see, from OpenRouter itself.** A real test on 2026-12-21 sent DeepSeek V4.1 Flash a picture
+  of "ERROR 418 TEAPOT" and got "Hello, World!": Primnox's table said DeepSeek can't see, OpenRouter's model
+  list says it can, so the picture was dropped. Primnox now reads that list (public, once a day, in the
+  background) for which models take pictures and which take tools, and falls back to its table without it.
+  Checked against real models the same night: DeepSeek made two reads in one reply natively, read 2,048
+  tokens from cache on a repeat (about 6x cheaper), Claude through OpenRouter wrote then read its cache
+  (about 11x cheaper), and GPT, Gemini and DeepSeek all read the picture.
 - **Helpers' cost.** Code helper agents threw their usage away; each one's tokens and cost are now counted
   into the turn and shown in its summary.
 - **Code:** `!npm test` runs a command as typed with its output kept in the session; a status line of your

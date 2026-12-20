@@ -65,6 +65,9 @@ object, or the `theme`), and run it again. Never retype the whole deck.
   ```
 
   Chart kinds: bar, line, area, pie, doughnut. Any slide can have `notes` (what to say).
+  **That is everything the kit takes: never open or search `kit.js`.** Measured 2026-12-21,
+  DeepSeek spent six steps reading its source for the field names listed here. Write
+  `deck.js` straight from the block above; if a field is wrong, the report says which.
   **Print `r.report` and act on it**: it names any text too long for its place and
   any run of three slides of one type. Cut the words or change the type, and run again.
 - **Themes.** Use `"primnox"` (Primnox's own look: black slides, solid colour tiles,

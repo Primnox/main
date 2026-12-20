@@ -52,16 +52,21 @@ def _candidate_urls(base_url: str) -> list[str]:
     return urls
 
 
-def _headers(api_key: str) -> dict:
+def _headers(api_key: str, base_url: str = "") -> dict:
     from ..models.gateway import USER_AGENT
+    from ..models import suppliers
 
     headers = {"User-Agent": USER_AGENT, "Content-Type": "application/json"}
     if api_key:
         # Anthropic wants x-api-key, everyone else a bearer token. Sending both
-        # is harmless and avoids branching on a guess about which this is.
+        # avoids a guess about which this is, except to OpenRouter: given
+        # `anthropic-version` it answers GET /models with its Anthropic-format
+        # list, 20 models named like "anthropic/deepseek/…[1m]", so the model
+        # picker and the context-window probe found nothing (2026-12-21).
         headers["Authorization"] = f"Bearer {api_key}"
-        headers["x-api-key"] = api_key
-        headers["anthropic-version"] = "2023-06-01"
+        if not suppliers.is_openrouter(base_url):
+            headers["x-api-key"] = api_key
+            headers["anthropic-version"] = "2023-06-01"
     return headers
 
 
@@ -73,7 +78,7 @@ def probe(base_url: str, api_key: str = "") -> dict:
         return {"ok": False, "reason": "no_endpoint", "error": "No base URL to test.",
                 "latency_ms": 0, "models": [], "status": None}
 
-    headers = _headers(api_key)
+    headers = _headers(api_key, base_url)
     last: dict | None = None
 
     for url in _candidate_urls(base_url):

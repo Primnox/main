@@ -1030,15 +1030,19 @@ class Scheduler:
                               "times in a row. Trying more variations will not help: answer "
                               "the user with what failed and why, or use a different tool.")
             extra_texts: list[str] = []
+            in_this_reply = {key}
             for extra in batch:
                 # Reads asked for together, run in this step: Claude Code reads five
                 # files at once, and here each was its own round trip that re-sent
                 # the whole conversation (an 84-slide deck took 30 of them).
                 if cancelled():
                     break
+                # The same read twice in one reply runs once. One made in an earlier
+                # step runs again: re-reading a file after editing it is the work.
                 extra_key = _call_key(extra)
-                if extra_key == key or extra_key in seen_calls:
+                if extra_key in in_this_reply:
                     continue
+                in_this_reply.add(extra_key)
                 totals["tool_calls"] += 1
                 extra_result = tools.execute(extra["name"], extra["arguments"], ctx)
                 seen_calls[extra_key] = {"status": extra_result.get("status", "success"),

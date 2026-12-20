@@ -92,3 +92,11 @@ def test_batch_rules():
     assert scheduler._batch(write, [write, read]) == ([], ["read_file"])
     other = {"name": "code_read", "arguments": {}}
     assert scheduler._batch(read, [read, other]) == ([other], [])
+
+
+def test_a_read_from_an_earlier_step_runs_again_in_a_batch(conversation, model):
+    """Re-reading a file after editing it is the work: skipped, the model got nothing back for it."""
+    seen = model(_call("probe_read", "a.md"),
+                 _call("probe_read", "b.md") + _call("probe_read", "a.md"), "Done.")
+    assert wait_for_turn(run_turn(conversation, "read a, then b and a again"), timeout=60) == "completed"
+    assert RAN == ["probe_read:a.md", "probe_read:b.md", "probe_read:a.md"]

@@ -475,13 +475,13 @@ def unlock_vault(db_path: Path, mnemonic: Optional[str] = None) -> None:
     else:
         key = _keychain_load()
         if key is None:
-            raise PermissionError("Vault is locked and no key in keychain — mnemonic required")
+            raise PermissionError("Your database is locked and this computer has no key saved for it. Enter your 12 recovery words to open it.")
 
     blob = vp.read_bytes()
     try:
         data = _decrypt_bytes(blob, key)
     except Exception:
-        raise PermissionError("Incorrect mnemonic — could not decrypt vault")
+        raise PermissionError("Those recovery words don't open this database. Check each word and try again.")
 
     if data:
         db_path.write_bytes(data)
@@ -774,12 +774,12 @@ def _tidy(db_path: Path) -> None:
 def _require_key(db_path: Path) -> bytes:
     key = _keychain_load()
     if key is None:
-        raise PermissionError("Vault is locked and no key in keychain — mnemonic required")
+        raise PermissionError("Your database is locked and this computer has no key saved for it. Enter your 12 recovery words to open it.")
     if is_encrypted_db(db_path):
         try:
             _cipher_connect(db_path, key).close()
         except Exception:
-            raise PermissionError("The key in this computer's keychain does not open primnox.db")
+            raise PermissionError("The key saved on this computer doesn't open your database. Enter your 12 recovery words instead.")
     return key
 
 
@@ -842,4 +842,4 @@ def _read_vault(db_path: Path, key: bytes) -> bytes:
     try:
         return _decrypt_bytes(vault_path(db_path).read_bytes(), key)
     except Exception:
-        raise PermissionError("The key in this computer's keychain does not open primnox.db.vault")
+        raise PermissionError("The key saved on this computer doesn't open your encrypted database. Enter your 12 recovery words instead.")

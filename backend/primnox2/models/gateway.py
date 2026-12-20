@@ -381,9 +381,18 @@ def context_window_info(provider, model: str) -> tuple[int, str]:
     (models/context_probe.py), "estimate" when it is the registry's guess."""
     from . import context_probe
 
-    window = capabilities_for(getattr(provider, "base_url", "local"), model).context_window
+    base = getattr(provider, "base_url", "local")
+    window = capabilities_for(base, model).context_window
     source = "estimate"
-    found = context_probe.detected(provider, model)
+    # OpenRouter's public list first (models/or_catalogue.py): the probe below
+    # asked with Anthropic-style headers and got another list, so DeepSeek V4.1
+    # Flash ran at the table's 64,000 tokens instead of 1,048,576, and long
+    # chats were summarised sixteen times too early (2026-12-21).
+    listed = None
+    if suppliers.is_openrouter(base):
+        from . import or_catalogue
+        listed = or_catalogue.window(model)
+    found = (listed, "provider") if listed else context_probe.detected(provider, model)
     if found:
         window, source = found
     if getattr(provider, "is_ollama", False):
@@ -703,7 +712,22 @@ def _with_images(messages: list[dict], can_see: bool, style: str) -> list[dict]:
 
 
 def _can_see(base_url: str, model: str) -> bool:
+    """OpenRouter's own word when it has one (models/or_catalogue.py), else the table."""
+    if suppliers.is_openrouter(base_url):
+        from . import or_catalogue
+        said = or_catalogue.takes_images(model)
+        if said is not None:
+            return said
     return capabilities_for(base_url, model).vision != "none"
+
+
+def _takes_tools(base_url: str, model: str) -> bool:
+    """False only when OpenRouter says the model takes no tools: sent anyway, it
+    answers 404 and the request is made twice."""
+    if suppliers.is_openrouter(base_url):
+        from . import or_catalogue
+        return or_catalogue.takes_tools(model) is not False
+    return True
 
 
 def _anthropic_tools(offered: "list | None") -> list[dict]:
@@ -819,7 +843,7 @@ class OpenAICompatProvider:
             # The turn's effort (9.16), for servers with reasoning models.
             **({"reasoning_effort": turn_effort()} if turn_effort() != "auto" else {}),
             **({"models": self.backups} if self.backups else {}),
-            **({"tools": _offered.get()} if _offered.get() and (
+            **({"tools": _offered.get()} if _offered.get() and _takes_tools(self.base_url, model or self.model) and (
                 _offer_forced.get() or (not self.is_local and _native_tools_on())) else {}),
             **({"provider": {"ignore": skip}} if skip else {}),
         }).encode()

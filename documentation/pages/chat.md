@@ -18,7 +18,7 @@ A message you were writing is still there after a restart.
 
 Use the paperclip, paste, or drop files on the window: up to 20 in one message, 500 MB each. Primnox reads PDF, Word, Excel, PowerPoint (with speaker notes), text, code and pictures, all of a long one, a part at a time. What it can't read it says so about, rather than guessing.
 
-A model that can see (Claude, GPT, Gemini, Grok and others) gets the picture itself, up to four in a message, so it can tell what's wrong in a screenshot or read a chart. Others get the text Primnox found in it. With the [Privacy Mirror](privacy.html#the-privacy-mirror) on, a hosted model gets only the text.
+A model that can see (Claude, GPT, Gemini, DeepSeek V4.1 and others; through OpenRouter, its own list says which) gets the picture itself, up to four in a message, so it can tell what's wrong in a screenshot or read a chart. Others get the text Primnox found in it. With the [Privacy Mirror](privacy.html#the-privacy-mirror) on, a hosted model gets only the text.
 
 ## Change your mind
 

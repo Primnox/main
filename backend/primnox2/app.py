@@ -2254,7 +2254,7 @@ async def vault_phrase() -> dict:
     """
     db_path = APPDATA / "primnox.db"
     if vault.is_enabled(db_path):
-        raise HTTPException(status_code=409, detail="Vault is already enabled")
+        raise HTTPException(status_code=409, detail="Encryption is already on.")
     return {"mnemonic": vault.generate_mnemonic()}
 
 
@@ -2262,7 +2262,7 @@ async def vault_phrase() -> dict:
 async def vault_setup(request: Request) -> dict:
     db_path = APPDATA / "primnox.db"
     if vault.is_enabled(db_path):
-        raise HTTPException(status_code=409, detail="Vault is already enabled")
+        raise HTTPException(status_code=409, detail="Encryption is already on.")
     body = await _json(request)
     mnemonic = _text_field(body, "mnemonic") or None
     try:
@@ -2286,7 +2286,7 @@ async def vault_setup(request: Request) -> dict:
 def vault_disable() -> dict:
     db_path = APPDATA / "primnox.db"
     if not vault.is_enabled(db_path):
-        raise HTTPException(status_code=409, detail="Vault is not enabled")
+        raise HTTPException(status_code=409, detail="Encryption is already off.")
     try:
         vault.disable_vault(db_path)
     except PermissionError as exc:

@@ -117,7 +117,7 @@ def _ask(provider, model: str) -> tuple[int | None, str]:
     from ..settings.connections import _candidate_urls, _headers
 
     base = (getattr(provider, "base_url", "") or "").rstrip("/")
-    headers = _headers(getattr(provider, "api_key", "") or "")
+    headers = _headers(getattr(provider, "api_key", "") or "", base)
     if getattr(provider, "is_ollama", False):
         root = re.sub(r"/v1$", "", base)
         try:
