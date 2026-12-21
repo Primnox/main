@@ -234,7 +234,7 @@ function sceneOpen(t,U){
   // impact rings
   [[1.0,1],[1.08,.6],[1.5,.5]].forEach(([t0,a])=>{ if(t>t0&&t<t0+1.2){ const p=prog(t,t0,t0+1.2);
     ctx.strokeStyle=hex(PAL.lav[1],a*(1-p)); ctx.lineWidth=3*(1-p)+.5; ctx.beginPath(); ctx.ellipse(W/2,cy,eo3(p)*1100,eo3(p)*1100*.28,0,0,7); ctx.stroke(); }});
-  if(t>=1.0 && t<1.12) U.flash = .25*(1-prog(t,1.0,1.12));
+  if(t>=1.0 && t<1.12) U.flash = .12*(1-prog(t,1.0,1.12));
 
   // PRIMNOX
   if(t>=1.0 && t<2.5){
@@ -266,8 +266,10 @@ function sceneOpen(t,U){
           ctx.fillStyle=hex(PAL.sea[1],.8); ctx.fillText(ch,dx+10*glitch,0);
           ctx.globalCompositeOperation='source-over'; ctx.fillStyle='#fff'; ctx.globalAlpha=.85; ctx.fillText(ch,dx,0); ctx.restore(); }
       } else {
-        ctx.fillStyle = cp>0.5? hex('#ffffff',1) : '#fff';
-        ctx.fillText(ch,0,dy);
+        // variable weight: each letter lands thin and thickens to Black
+        const wt = 100+Math.round(eo(prog(t,1.02+i*.035,1.62+i*.035))*8)*100;
+        font(wt,size); const cw=ctx.measureText(ch).width;
+        ctx.fillStyle='#fff'; ctx.fillText(ch,(w-cw)/2,dy); font(900,size);
         // light sweep on the 1.5 beat
         if(t>1.45&&t<1.95){ const sp=prog(t,1.45,1.95), sx2=lerp(-400,W+400,eio(sp))-x;
           ctx.save(); ctx.globalCompositeOperation='source-atop';
@@ -604,34 +606,129 @@ function hud(t,dark){
   ctx.globalAlpha=1;
 }
 
+/* ---------- Camera, light and lens ---------- */
+// Every hit on the score kicks the camera: a zoom punch, a decaying shake, a
+// hair of roll, and a colour split. [time, strength]
+const HITS=[[1.0,1],[1.5,.35],[2.0,.6],[2.5,.35],[3.5,.5],[4.5,.9],[5.0,.45],[5.5,.45],[6.0,.45],[6.5,.45],
+  [7.0,.8],[9.5,1.1],[10.25,.55],[11.0,.55],[12.0,.7],[13.0,1]];
+function camera(t){
+  let x=0,y=0,z=1.045,r=0,ca=0;
+  for(const [h,a] of HITS){ const d=t-h; if(d<0||d>.9) continue;
+    const k=Math.exp(-d*8)*a;
+    x += (Math.sin(d*61+h*7)+.6*Math.sin(d*97+h))*k*20;
+    y += (Math.cos(d*53+h*3)+.6*Math.sin(d*89+h*5))*k*11;
+    r += Math.sin(d*43+h)*k*.006;
+    z += .07*a*Math.exp(-d*7);
+    ca += a*Math.exp(-d*11);
+  }
+  // the whip out of the tunnel into the ink
+  if(t>12.0&&t<12.7) z += .35*(1-eo(prog(t,12.0,12.7)));
+  // a slow breathing push so nothing is ever quite still
+  z += .012*Math.sin(t*.9);
+  return {x,y,z,r,ca};
+}
+// Sparks thrown off the big impacts.
+const SPARK_HITS=[[1.0,W/2,H/2+40,.8],[7.0,W/2,H/2,.7],[9.5,W/2,H/2,1],[13.0,W/2-330,H/2-10,.8]];
+function sparks(t){
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.lineCap='round';
+  for(const [h,ox,oy,s] of SPARK_HITS){ const d=t-h; if(d<0||d>.8) continue;
+    for(let k=0;k<46;k++){
+      const a=hash(k*1.7+h)*6.283, sp=(500+1500*hash(k*3.1+h))*s;
+      const px=(dd)=>[ox+Math.cos(a)*sp*dd*(1-dd*.6), oy+Math.sin(a)*sp*dd*(1-dd*.6)+500*dd*dd];
+      const [x1,y1]=px(d), [x0,y0]=px(Math.max(0,d-.035));
+      const life=1-d/(.4+.4*hash(k+h*9));
+      if(life<=0) continue;
+      ctx.strokeStyle=hex(k%3?PAL.lav[2]:'#ffffff',life*.9); ctx.lineWidth=1+2.2*life*hash(k*5.3);
+      ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+// Dust: slow bokeh drifting in the dark scenes, with parallax.
+function dust(t,a){
+  if(a<=0) return;
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  for(let k=0;k<70;k++){
+    const z=.3+hash(k*2.3)*.7, sz=1+z*3.5;
+    const x=((hash(k)*W + t*(20+40*z)*(hash(k*7)-.5)*2) % W + W)%W;
+    const y=((hash(k*4.4)*H - t*(8+26*z)) % H + H)%H;
+    const tw=.5+.5*Math.sin(t*2+k);
+    ctx.fillStyle=hex(PAL.lav[2],a*(.08+.22*z)*tw); ctx.beginPath(); ctx.arc(x,y,sz,0,7); ctx.fill();
+  }
+  ctx.restore();
+}
+// Light rays behind the mark at the end.
+function rays(t){
+  const a=prog(t,12.9,13.2)*(1-prog(t,14.5,15))*.9; if(a<=0) return;
+  const cx=W/2-330, cy=H/2-10;
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.translate(cx,cy); ctx.rotate(t*.08);
+  for(let k=0;k<22;k++){ const ang=k/22*6.283+hash(k)*.2, wdt=.02+.05*hash(k*3), len=700+700*hash(k*7);
+    const g=ctx.createRadialGradient(0,0,0,0,0,len); g.addColorStop(0,hex(PAL.lav[1],.1*a)); g.addColorStop(1,hex(PAL.lav[1],0));
+    ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,len,ang-wdt,ang+wdt); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+
 /* ---------- Frame ---------- */
-function renderFrame(t){
+const mk=()=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; return c; };
+const C = { ov:mk(), comp:mk(), lens:mk(), acc:mk(), chan:[mk(),mk(),mk()], bloom:Object.assign(document.createElement('canvas'),{width:480,height:270}) };
+
+// One instant of the film, camera and lens included, into C.lens.
+function renderInstant(t){
   const U={time:t,pal:PAL.lav,bg:1,fluid:0,swirl:0,tunnel:0,tunT:0,blobA:0,flash:0,blobs:[],center:[W/2,H/2]};
-  ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
-  ctx.clearRect(0,0,W,H);
-  // 2D first into an overlay, because scenes also fill U for the GL pass
-  const overlay = renderFrame.ov || (renderFrame.ov = Object.assign(document.createElement('canvas'),{width:W,height:H}));
-  const real = ctx; const octx = overlay.getContext('2d');
-  octx.setTransform(1,0,0,1,0,0); octx.clearRect(0,0,W,H);
-  ctx = octx;
-  let dark=false;
+  const real=ctx;
+  ctx=C.ov.getContext('2d'); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; ctx.clearRect(0,0,W,H);
+  const darkScene = !(t>=4.5&&t<6.95);
+  dust(t, darkScene? .8*(1-prog(t,9.5,9.7)+prog(t,12.2,12.8)) : 0);
+  rays(t);
   if(t<2.5) sceneOpen(t,U);
   else if(t<4.5) sceneMark(t,U);
-  else if(t<7.0){ sceneCards(t,U); dark = t<6.86; }
+  else if(t<7.0) sceneCards(t,U);
   else if(t<9.5) scenePipeline(t,U);
   else if(t<12.0) sceneTunnel(t,U);
   if(t>=11.85) sceneLogo(t,U);
-  hud(t,dark);
-  ctx = real;
+  sparks(t);
   drawGL(U);
-  ctx.drawImage(glc,0,0);
-  ctx.drawImage(overlay,0,0);
-  // film grain over everything
+  // composite GL + 2D
+  ctx=C.comp.getContext('2d'); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+  ctx.drawImage(glc,0,0); ctx.drawImage(C.ov,0,0);
+  // bloom: a blurred, shrunken copy screened back on
+  const b=C.bloom.getContext('2d'); b.filter='brightness(.75) contrast(2.8) blur(8px)';  // only the bright parts bloom b.clearRect(0,0,480,270); b.drawImage(C.comp,0,0,480,270); b.filter='none';
+  ctx.globalCompositeOperation='screen'; ctx.globalAlpha=darkScene? .7 : .15; ctx.drawImage(C.bloom,0,0,W,H);
+  ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
+  // camera
+  const cam=camera(t);
+  ctx=C.lens.getContext('2d'); ctx.setTransform(1,0,0,1,0,0); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
+  ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
+  const place=(c,dx)=>{ c.setTransform(1,0,0,1,0,0); c.translate(W/2+cam.x+dx,H/2+cam.y); c.rotate(cam.r); c.scale(cam.z,cam.z); c.translate(-W/2,-H/2); };
+  const split = cam.ca*9;
+  if(split>.6){
+    // colour split: each channel isolated by multiply, then added back offset
+    const cols=['#ff0000','#00ff00','#0000ff'], offs=[-split,0,split];
+    for(let k=0;k<3;k++){ const cc=C.chan[k].getContext('2d'); cc.setTransform(1,0,0,1,0,0); cc.globalCompositeOperation='source-over';
+      place(cc,offs[k]); cc.drawImage(C.comp,0,0); cc.setTransform(1,0,0,1,0,0); cc.globalCompositeOperation='multiply'; cc.fillStyle=cols[k]; cc.fillRect(0,0,W,H); }
+    ctx.globalCompositeOperation='lighter'; for(let k=0;k<3;k++) ctx.drawImage(C.chan[k],0,0); ctx.globalCompositeOperation='source-over';
+  } else { place(ctx,0); ctx.drawImage(C.comp,0,0); ctx.setTransform(1,0,0,1,0,0); }
+  ctx=real;
+}
+
+// A frame: SUB instants across a 180° shutter averaged for motion blur, then
+// the steady layers (HUD, grain, fade) on top.
+const SUB = 6, SHUTTER = .5/60;
+function renderFrame(t){
+  const a=C.acc.getContext('2d'); a.setTransform(1,0,0,1,0,0); a.globalCompositeOperation='source-over';
+  for(let i=0;i<SUB;i++){
+    const ts = Math.max(0, t + (i/(SUB-1)-.5)*SHUTTER);
+    renderInstant(ts);
+    a.globalAlpha = 1/(i+1); a.drawImage(C.lens,0,0);
+  }
+  a.globalAlpha=1;
+  ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+  ctx.drawImage(C.acc,0,0);
+  hud(t, t>=4.5&&t<6.86);
   ctx.globalAlpha=.06; ctx.globalCompositeOperation='overlay';
   const tile=noiseTiles[Math.floor(t*60)%3], ox=Math.floor(hash(t*60)*256), oy=Math.floor(hash(t*60+7)*256);
   ctx.fillStyle=ctx.createPattern(tile,'repeat'); ctx.translate(-ox,-oy); ctx.fillRect(0,0,W+512,H+512); ctx.setTransform(1,0,0,1,0,0);
   ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
-  // fade out at the very end
   if(t>14.65){ ctx.fillStyle=`rgba(0,0,0,${eio(prog(t,14.65,15.0))})`; ctx.fillRect(0,0,W,H); }
 }
 </script>

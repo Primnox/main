@@ -23,7 +23,7 @@ async function worker() {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => console.error('page error:', e.message));
   await page.goto('file://' + path.join(here, 'reel.html'));
-  await page.evaluate(() => Promise.all([document.fonts.load('900 100px "Inter Display"'), document.fonts.load('700 100px "Inter Display"'),
+  await page.evaluate(() => Promise.all([...[100,200,300,400,500,600,900].map((w) => document.fonts.load(`${w} 100px "Inter Display"`)), document.fonts.load('700 100px "Inter Display"'),
     document.fonts.load('800 100px "Inter Display"'), document.fonts.load('500 30px "JetBrains Mono"'), document.fonts.load('700 30px "JetBrains Mono"')]));
   const el = await page.$('#out');
   while (next < jobs.length) {

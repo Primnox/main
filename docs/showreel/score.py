@@ -248,6 +248,15 @@ for i, n in enumerate([74, 76, 78, 81, 86]):                             # the n
     put(13.0 + i * 0.1, pluck(n, 0.7, 4200), g=0.12, pan=-0.4 + i * 0.2)
 put(14.0, sweep(500, 2600, 0.6, g=0.05, curve=1.0), pan=0.3)             # the sheen
 
+# ---------- extra weight for the camera hits ----------
+put(12.0, kick(big=1.3, d=0.5), g=0.8)                                   # the whip into the ink
+put(12.0, sweep(1400, 90, 0.35, g=0.18, curve=0.6))
+put(9.5, sweep(60, 30, 1.2, g=0.35, curve=1.0))                          # sub drop under the tunnel
+put(4.5, sweep(70, 35, 0.8, g=0.3, curve=1.0))                           # and under the first card
+for h in (1.0, 7.0, 9.5, 13.0):                                          # sparks: tiny bright ticks
+    for k in range(10):
+        put(h + 0.02 + k * 0.028 * (1 + (k % 3) * 0.4), drip(2400 + 300 * (k % 4), 4200, 0.025, 0.05), pan=((k * 37) % 20 - 10) / 10)
+
 # ---------- master ----------
 mix = np.stack([L, Rr])
 # a short room so it sounds like one space: two decorrelated decaying noise tails
