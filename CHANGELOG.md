@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Long jobs in chat finish.** Asked for a 60-second video of the whole app, DeepSeek wrote a
+  renderer, tested it and fixed it over 50 steps, and twice the turn was ended as "repeating" after
+  one stray repeat early and one late. In chat, as in Code, a new call that works now resets that count.
+- **Skill names a letter off still load.** DeepSeek reads "primnox-help" and writes "prinox-help";
+  a name within two letters of exactly one skill loads that skill.
+
 ## 2.0.0-alpha.4 — 2026-12-21
 
 Everything below, down to 2.0.0-alpha.3, plus the fix for models that did not load in the packaged

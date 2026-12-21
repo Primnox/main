@@ -100,3 +100,13 @@ def test_a_read_from_an_earlier_step_runs_again_in_a_batch(conversation, model):
                  _call("probe_read", "b.md") + _call("probe_read", "a.md"), "Done.")
     assert wait_for_turn(run_turn(conversation, "read a, then b and a again"), timeout=60) == "completed"
     assert RAN == ["probe_read:a.md", "probe_read:b.md", "probe_read:a.md"]
+
+
+def test_in_chat_two_stray_repeats_with_progress_between_are_not_a_loop(conversation, model):
+    """2026-12-21: a video turn was ended as "repeating" after one stray repeat early
+    and one late, with real work between; Code already reset the count, chat didn't."""
+    model(_call("probe_write", "a.md"), _call("probe_write", "a.md"),
+          _call("probe_write", "b.md"), _call("probe_write", "b.md"),
+          _call("probe_write", "c.md"), "Done.")
+    assert wait_for_turn(run_turn(conversation, "write a, b and c"), timeout=60) == "completed"
+    assert RAN == ["probe_write:a.md", "probe_write:b.md", "probe_write:c.md"]

@@ -1718,10 +1718,32 @@ register(ToolSpec(
 
 
 # ── Skills ───────────────────────────────────────────────────────────────────
+def _near_skill(name: str, active: dict):
+    """The one skill a misspelt name plainly means, or None.
+
+    Measured 2026-12-21: DeepSeek V4.1 Flash read "primnox-help" in the list and
+    wrote "prinox-help" twice (its tokens for the word drop the m). The second
+    identical call tripped the repeat guard and the turn ended with nothing made.
+    A name within two letters of exactly one skill is that skill; two close
+    matches stay an error, since guessing between them could load the wrong one."""
+    import difflib
+
+    wanted = (name or "").strip().lower()
+    if not wanted:
+        return None
+    close = [n for n in active
+             if difflib.SequenceMatcher(None, wanted, n.lower()).ratio() >= 0.85
+             or wanted.replace("-", "").replace("_", "").replace(" ", "")
+             == n.lower().replace("-", "").replace("_", "")]
+    return active[close[0]] if len(close) == 1 else None
+
+
 def _read_skill(args: dict, ctx: ToolContext) -> dict:
     from ..skills import loader as skills
 
     skill = skills.get(args["name"])
+    if skill is None:
+        skill = _near_skill(args["name"], skills.active_skills())
     if skill is None:
         known = ", ".join(skills.active_skills()) or "none"
         return {"status": "error",

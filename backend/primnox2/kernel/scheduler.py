@@ -955,6 +955,13 @@ class Scheduler:
                 break
             if in_code and earlier is None and result.get("status", "success") == "success":
                 corrections = blocked_repeats = 0
+            elif earlier is None and result.get("status", "success") == "success":
+                # Chat too: a new call that worked is progress, so two repeats an
+                # hour apart aren't a loop. Measured 2026-12-21: a 60-second video
+                # (skill, fonts, a 30,000-character renderer, a test render, a fix)
+                # was ended as "repeating" twice, each time after one stray repeat
+                # early on and one late, with the MP4 not yet made.
+                blocked_repeats = 0
             if call["name"] in _WRITE_TOOLS and result.get("summary") == "no changes":
                 no_change_streak += 1
             elif call["name"] in _WRITE_TOOLS:
