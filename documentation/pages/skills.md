@@ -37,10 +37,10 @@ Every skill has a switch and, on its tile, something to try. One that is off is 
 | `interactive-apps` | Building a small app, page, tool or game the user keeps | “build an app”, “make an app”, “web app” |
 | `interview-practice` | A practice interview that asks like a real one | “interview me”, “mock interview”, “practice interview” |
 | `learn-anything` | Explaining so it sticks, and making a plan to learn it | “teach me”, “explain like”, “eli5” |
-| `make-video` | A video FILE (MP4 or GIF) drawn frame by frame in the sandbox and attached to the reply | “render a video”, “render it as a video”, “as an mp4” |
+| `make-video` | An animated GIF or short clip drawn in the sandbox and attached to the reply | “animated gif”, “an animated gif”, “make a gif” |
 | `meal-planning` | What to cook, from what you have and how long you have | “what can i cook”, “what should i cook”, “what can i make with” |
 | `memory-and-recall` | Saving or finding what is known about the user, this chat, or the corpus | “remember”, “remind me”, “don't forget” |
-| `motion-graphics` | Animated explainers and motion graphics that play in the panel and save as a video | “motion graphics”, “motion graphic”, “make a video” |
+| `motion-graphics` | Fast-cut videos with music, cut on the beat, that play in the panel and save as MP4 | “motion graphics”, “motion graphic”, “make a video” |
 | `music` | Music, beats and songs made as code that play in the panel and save as an audio file | “make music”, “make some music”, “make me music” |
 | `pptx` | Making, reading or editing a PowerPoint deck (.pptx) | “pitch deck”, “slide deck”, “powerpoint” |
 | `primnox-help` | Questions about Primnox itself: what it can do, where things are, how to set them up | “primnox”, “this app”, “what can you do” |

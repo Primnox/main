@@ -54,7 +54,7 @@ def contrast(a: str, b: str) -> float | None:
 # ── Pages ────────────────────────────────────────────────────────────────────
 # Scripts Primnox swaps for its own offline copies (packages/ui artifactLibs.ts).
 _KNOWN_SCRIPTS = ("cdn.tailwindcss.com", "cdn.jsdelivr.net/npm/chart.js", "cdn.jsdelivr.net/npm/d3", "unpkg.com/react",
-                  "unpkg.com/react-dom", "unpkg.com/@babel/standalone")
+                  "unpkg.com/react-dom", "unpkg.com/@babel/standalone", "primnox.tech/kit/motion")
 _EMOJI = re.compile("[\U0001F300-\U0001FAFF\U00002600-\U000026FF\U00002705\U0000274C\U00002728\U0001F000-\U0001F2FF]")
 _PX = re.compile(r"^(-?[\d.]+)(px|rem|em)$")
 

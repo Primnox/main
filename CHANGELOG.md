@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **Videos with fast cuts.** A video is now a list of scenes for Primnox's motion kit
+  (`frontend/src/app/kits/motion.js`, inlined into the page like Chart.js): big type that
+  lands word by word, a word on every beat with the colours flipping, a chat that types and
+  streams, a terminal, count-up numbers, before and after, cards, an end card, and punch,
+  whip, flash, wipe and zoom cuts, every one on the beat of its own music. Landscape,
+  vertical (kept clear of Reels and Shorts buttons) or square. Measured with DeepSeek on
+  2026-12-21: "a launch video for Primnox with fast cuts" took 20 seconds and $0.004; the
+  same request before took three tries, $0.11 and 55 steps of hand-written drawing code.
+  Creative rules adapted from /brag (MIT). "As an MP4" now goes to this too; `make-video`
+  keeps GIFs and short clips.
+
 - **Long jobs in chat finish.** Asked for a 60-second video of the whole app, DeepSeek wrote a
   renderer, tested it and fixed it over 50 steps, and twice the turn was ended as "repeating" after
   one stray repeat early and one late. In chat, as in Code, a new call that works now resets that count.

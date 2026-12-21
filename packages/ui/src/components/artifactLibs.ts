@@ -17,15 +17,17 @@ import { useEffect, useState } from 'react';
  * node_modules), so the app registers a source with setArtifactLibrarySource.
  * It loads each file lazily, which keeps ~3 MB of Babel out of the main bundle. */
 
-export type ArtifactLib = 'tailwind' | 'chart' | 'd3' | 'react' | 'react-dom' | 'babel';
+export type ArtifactLib = 'tailwind' | 'chart' | 'd3' | 'react' | 'react-dom' | 'babel' | 'motion';
 
 /** Order matters: React before ReactDOM before Babel. */
-const ORDER: ArtifactLib[] = ['tailwind', 'chart', 'd3', 'react', 'react-dom', 'babel'];
+const ORDER: ArtifactLib[] = ['tailwind', 'chart', 'd3', 'react', 'react-dom', 'babel', 'motion'];
 
 /** Which library a script URL is, if it is a CDN URL for one we bundle. */
 function classify(url: string): ArtifactLib | null {
   if (!/^(https?:)?\/\//i.test(url.trim())) return null;
   const u = url.toLowerCase();
+  // Primnox's own motion kit (frontend/src/app/kits/motion.js): fast-cut video on one canvas.
+  if (/primnox\.tech\/kit\/motion(\.min)?\.js/.test(u)) return 'motion';
   if (/cdn\.tailwindcss\.com|@tailwindcss\/browser/.test(u)) return 'tailwind';
   if (/chart\.?js|chartjs/.test(u)) return 'chart';
   if (/(^|[/@.])d3(@|\/|\.js|\.min|\.v\d)|d3js\.org/.test(u)) return 'd3';

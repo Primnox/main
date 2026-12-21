@@ -14,6 +14,7 @@ const LOADERS: Record<ArtifactLib, () => Promise<{ default: string }>> = {
   react: () => import('../../node_modules/react/umd/react.production.min.js?raw'),
   'react-dom': () => import('../../node_modules/react-dom/umd/react-dom.production.min.js?raw'),
   babel: () => import('../../node_modules/@babel/standalone/babel.min.js?raw'),
+  motion: () => import('./kits/motion.js?raw'),
 };
 
 setArtifactLibrarySource(async (lib) => (await LOADERS[lib]()).default);

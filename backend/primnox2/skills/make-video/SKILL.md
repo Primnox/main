@@ -1,9 +1,9 @@
 ---
 name: make-video
-description: a video FILE (MP4 or GIF) drawn frame by frame in the sandbox and attached to the reply
+description: an animated GIF or short clip drawn in the sandbox and attached to the reply
 title: Video files
 example: Make a short clip of a rocket taking off, as an MP4
-triggers: render a video, render it as a video, as an mp4, an mp4, mp4 file, video file, as a video file, animated gif, an animated gif, make a gif, as a gif, short clip
+triggers: animated gif, an animated gif, make a gif, as a gif, gif of, short clip
 ---
 
 Make videos the way an artist with code would: plan a few short scenes, draw

@@ -75,15 +75,16 @@ comments or logs, fix bugs, port code to another language), and a list of
 the chat's other artifacts. Select text in an artifact to Edit or Explain
 just that part. After a change, "Updated to version N" offers Undo.
 
-Ask for a video or an animation ("make a video about how DNS works") and it
-makes an animated piece that plays in the panel, with music and sound effects
+Ask for a video or an animation ("make a video about how DNS works", "a launch
+video for my app with fast cuts") and it makes a fast-cut piece, cut on the beat
+of its own music, that plays in the panel, with music and sound effects
 it makes as it plays (the speaker button in the play bar turns sound on), and
 a play bar to pause and scrub. Its Save video button plays it once while
 recording, sound included, and saves an MP4 to your downloads. Ask for music
 ("make me a lofi beat") and it makes a song the same way: a player with a
 visualiser and the song's sections, and Save audio. It is synth music made
-as code, with no singing. Ask for "an mp4" or "a gif" instead and it renders the
-file in the sandbox and attaches it to the reply, where it plays.
+as code, with no singing. Ask for "a gif" instead and it renders the file in
+the sandbox and attaches it to the reply, where it plays.
 
 ## The workspace
 

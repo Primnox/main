@@ -19,9 +19,12 @@ If a page breaks as it opens, Primnox asks your model for one fix. You have five
 ## Video, animation and music
 
 ```text
-Make a short video about how DNS works.
+Make a launch video for my app with fast cuts.
+Make a short video about how DNS works, vertical for Reels.
 Make me a slow lofi beat.
 ```
+
+A video is cut on the beat of its own music: big type that lands word by word, punch-ins, whips, flashes and wipes, a chat that types and streams, a terminal fixing a bug, numbers that count up, and an end card. 15 to 25 seconds unless you ask for longer; landscape, vertical (Reels, TikTok, Shorts) or square. Ask for changes in plain words ("shorter hook", "calmer music", "vertical").
 
 These play in the panel. **Save video** records it once as MP4, with sound. **Save audio** does the same for music. Both are drawn and played by code, so there is no singing and no filmed footage.
 

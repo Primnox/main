@@ -18,7 +18,8 @@ from primnox2.skills import loader
     ("motion graphics for our launch", "motion-graphics"),
     ("an animated explainer of TCP", "motion-graphics"),
     ("make a video about DNS with music", "motion-graphics"),
-    ("render it as an mp4", "make-video"),
+    ("render it as an mp4", "motion-graphics"),   # the kit's Save video makes the MP4
+    ("make a launch video for my app", "motion-graphics"),
     ("make me a lofi beat", "music"),
     ("make a song for a rainy evening", "music"),
     ("make a jingle for my podcast", "music"),
@@ -36,11 +37,27 @@ def test_talk_about_video_or_music_loads_none(ask):
     assert not {"motion-graphics", "make-video", "music"} & set(names)
 
 
-def test_motion_graphics_carries_a_working_template():
+def test_motion_graphics_uses_the_kit_and_the_kit_has_the_engine():
+    """2026-12-21: the skill carried a 400-line template and, asked for an MP4, sent the
+    model to write Pillow code (30,000 characters, a slide show). Now the page names
+    the kit and writes scenes; the engine lives in frontend/src/app/kits/motion.js."""
+    import re
+    from pathlib import Path
+
     body = loader.get("motion-graphics").body
-    for part in ("const SCENES", "function render(t)", "MediaRecorder", "pnxVideo",
-                 "captureStream", "artifact_create"):
-        assert part in body, part
+    assert "https://primnox.tech/kit/motion.js" in body and "Motion.film" in body and "artifact_create" in body
+    kit = (Path(__file__).parents[2] / "frontend" / "src" / "app" / "kits" / "motion.js").read_text(encoding="utf-8")
+    for part in ("MediaRecorder", "captureStream", "pnxVideo", "audioWav", "window.Motion"):
+        assert part in kit, part
+    # Every scene type the skill's table names is one the kit draws.
+    table = re.findall(r"^\| `(\w+)`(?: / `(\w+)`)? \|", body, re.M)
+    names = {n for pair in table for n in pair if n}
+    assert {"hook", "words", "chat", "code", "list", "cards", "stat", "split", "logo"} <= names
+    for name in names:
+        assert re.search(rf"\bR\.{name}\s*=", kit), name
+    # And every cut the skill offers.
+    for cut in ("punch", "whip", "flash", "wipe", "zoom"):
+        assert f"'{cut}'" in kit, cut
 
 
 @pytest.mark.parametrize("name, kind", [
