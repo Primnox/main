@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Primnox motion reel</title>
+<!-- A 15 s motion reel for Primnox, drawn in code: a WebGL layer for light and
+     liquid (metaball drops, the tunnel, fluid ink), a 2D layer for type and
+     vectors. Every frame is a pure function of time, so render.mjs can step it
+     frame by frame. 120 BPM: one beat = 0.5 s, and every cut lands on one. -->
+<style>
+  html,body{margin:0;background:#000;overflow:hidden}
+  #out{display:block;width:1920px;height:1080px}
+</style>
+</head>
+<body>
+<canvas id="out" width="1920" height="1080"></canvas>
+<script>
+const W = 1920, H = 1080;
+const out = document.getElementById('out');
+let ctx = out.getContext('2d');
+
+/* ---------- Brand ---------- */
+// The five palettes from DESIGN.md: deep (90), main (120), light (150).
+const PAL = {
+  lav:    ['#676CA3', '#8E95E1', '#C2C4EF'],
+  dusk:   ['#7A4650', '#D9826C', '#F0B49A'],
+  merc:   ['#4A4D55', '#A9ACB4', '#E4E2DC'],
+  sea:    ['#145A63', '#3FB8AE', '#A8EDE4'],
+  candle: ['#7A4A1E', '#E0A85C', '#F6D9A8'],
+};
+const INK = '#0B0B10', PAPER = '#EEEEF6';
+// The mark, from packages/ui/src/components/PrimnoxMark.tsx (viewBox 48x56).
+const MARK_STEM = 'M22 8 C22 6.3 20.6 5 18.9 5.4 L15.2 6.3 C13.8 6.6 12.8 7.9 12.8 9.3 L12.8 42.5 C12.8 44.6 15.3 45.7 16.8 44.2 L21.4 39.6 C21.8 39.2 22 38.7 22 38.1 Z';
+const MARK_FLAG = 'M26 3.6 C26 2.1 27.6 1.1 28.9 1.8 L34.3 4.6 C35.3 5.1 36 6.2 36 7.4 L36 24.6 C36 25.8 35.3 26.9 34.3 27.4 L28.9 30.2 C27.6 30.9 26 29.9 26 28.4 Z';
+const stemP = new Path2D(MARK_STEM), flagP = new Path2D(MARK_FLAG);
+function pathLen(d){ const p=document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('d',d); return p.getTotalLength(); }
+const STEM_LEN = pathLen(MARK_STEM), FLAG_LEN = pathLen(MARK_FLAG);
+
+/* ---------- Maths ---------- */
+const clamp = (x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp = (a,b,t)=>a+(b-a)*t;
+const prog = (t,a,b)=>clamp((t-a)/(b-a));
+// The app's --pnx-ease-out (0.23,1,0.32,1) is close to a quint out.
+const eo = t=>1-Math.pow(1-t,5);
+const eo3 = t=>1-Math.pow(1-t,3);
+const eio = t=>t<.5?16*t*t*t*t*t:1-Math.pow(-2*t+2,5)/2;
+const ei = t=>t*t*t;
+const expoIn = t=>t<=0?0:Math.pow(2,10*t-10);
+function hash(n){ const s=Math.sin(n*127.1+311.7)*43758.5453; return s-Math.floor(s); }
+function hex(h,a=1){ const n=parseInt(h.slice(1),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
+function rgb01(h){ const n=parseInt(h.slice(1),16); return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]; }
+
+/* ---------- WebGL layer ---------- */
+const glc = document.createElement('canvas'); glc.width=W; glc.height=H;
+const gl = glc.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false});
+const VS = `#version 300 es
+in vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }`;
+const FS = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform vec2 R; uniform float T;
+uniform vec3 cDeep, cMain, cLight;
+uniform float uBg, uFluid, uSwirl, uTunnel, uTunT, uBlobA, uFlash, uBlobN;
+uniform vec4 uBlobs[24];
+uniform vec2 uCenter;
+
+float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
+float fbm(vec2 p){ float v=0., a=.5; mat2 m=mat2(1.6,1.2,-1.2,1.6);
+  for(int i=0;i<5;i++){ v+=a*vnoise(p); p=m*p; a*=.5; } return v; }
+
+void main(){
+  vec2 px = vec2(gl_FragCoord.x, R.y-gl_FragCoord.y);
+  vec2 uv = (px-.5*R)/R.y;
+  vec3 col = vec3(.012,.012,.02);
+
+  // Dark gradient: a deep pool of the palette low in the frame.
+  float g = exp(-2.2*length(uv-vec2(.0,.55))) * .55 + exp(-3.*length(uv-vec2(-.6,-.4)))*.25;
+  col += cDeep * g * .28 * uBg;
+
+  // Fluid ink: domain-warped noise, swirled toward the centre.
+  if(uFluid>.001){
+    vec2 q = (px-uCenter)/R.y;
+    float r = length(q);
+    float ang = uSwirl/(r+.18);
+    q = mat2(cos(ang),-sin(ang),sin(ang),cos(ang))*q;
+    vec2 w = vec2(fbm(q*2.2+vec2(0.,T*.15)), fbm(q*2.2+vec2(5.2,1.3)-T*.12));
+    float f = fbm(q*2.6 + 2.4*w + T*.08);
+    float vein = smoothstep(.45,.85,f);
+    vec3 ink = mix(cDeep*.55, cMain, smoothstep(.55,.8,f));
+    ink = mix(ink, cLight, smoothstep(.78,.95,f));
+    float fall = smoothstep(1.35,.05,r);
+    col = mix(col, ink, vein*uFluid*fall);
+    col += cMain*.06*uFluid*fall;
+  }
+
+  // Tunnel: rings rushing at the camera plus streaks.
+  if(uTunnel>.001){
+    vec2 d = (px-uCenter)/R.y;
+    float r = max(length(d),1e-3), a = atan(d.y,d.x);
+    float z = .35/r;
+    float rings = smoothstep(.43,.5,abs(fract(z*.9 - uTunT*2.2)-.5));
+    float spokes = smoothstep(.485,.5,abs(fract(a/6.2831*24.)-.5));
+    float seg = floor(a/6.2831*96.);
+    float s = fract(z*.25 + h21(vec2(seg,3.)) - uTunT*1.3);
+    float streak = smoothstep(.0,.02,s)*smoothstep(.12,.02,s) * step(.55,h21(vec2(seg,9.)));
+    float depth = smoothstep(.02,.5,r);
+    vec3 tc = cMain*(rings*.45+spokes*.12)*depth*depth + mix(cMain,cLight,.6)*streak*depth*1.4;
+    tc += cDeep*.25*smoothstep(.25,0.,r);
+    col += tc*uTunnel;
+  }
+
+  // Metaballs: glossy drops that merge.
+  if(uBlobA>.001){
+    float f=0.; vec2 gr=vec2(0.);
+    for(int i=0;i<24;i++){
+      if(float(i)>=uBlobN) break;
+      vec2 c=uBlobs[i].xy; float rr=uBlobs[i].z*uBlobs[i].z;
+      vec2 dd=px-c; float d2=dot(dd,dd)+1.;
+      f += rr/d2; gr += -2.*rr*dd/(d2*d2);
+    }
+    float aa = max(length(gr),1e-4);
+    float inside = clamp((f-1.)/aa + .5, 0., 1.);
+    vec2 n2 = -gr/aa;
+    float th = clamp(1.-1./f, 0., 1.);        // 0 at the edge, toward 1 deep inside
+    vec3 nrm = normalize(vec3(n2*(1.-th)*1.4, .6+th));
+    vec3 L = normalize(vec3(-.45,-.6,.75));
+    float dif = clamp(dot(nrm,L),0.,1.);
+    float spec = pow(clamp(dot(reflect(-L,nrm),vec3(0,0,1)),0.,1.),28.);
+    vec3 bc = mix(cDeep, cMain, .35+.65*dif);
+    bc = mix(bc, cLight, smoothstep(.75,1.,dif)*.6);
+    bc += spec*.9;
+    // soft halo
+    col += cMain*.18*smoothstep(.35,1.,f)*uBlobA*(1.-inside);
+    col = mix(col, bc, inside*uBlobA);
+  }
+
+  col += vec3(uFlash);
+  float vig = smoothstep(1.25,.35,length(uv*vec2(.9,1.1)));
+  col *= mix(.55,1.,vig);
+  o = vec4(col,1.);
+}`;
+function sh(type,src){ const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+const prog_ = gl.createProgram();
+gl.attachShader(prog_, sh(gl.VERTEX_SHADER,VS)); gl.attachShader(prog_, sh(gl.FRAGMENT_SHADER,FS));
+gl.linkProgram(prog_); gl.useProgram(prog_);
+const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog_,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const UL = {}; ['R','T','cDeep','cMain','cLight','uBg','uFluid','uSwirl','uTunnel','uTunT','uBlobA','uFlash','uBlobN','uBlobs','uCenter']
+  .forEach(n=>UL[n]=gl.getUniformLocation(prog_,n));
+gl.viewport(0,0,W,H);
+
+function drawGL(U){
+  gl.uniform2f(UL.R,W,H); gl.uniform1f(UL.T,U.time);
+  const p = U.pal; gl.uniform3fv(UL.cDeep,rgb01(p[0])); gl.uniform3fv(UL.cMain,rgb01(p[1])); gl.uniform3fv(UL.cLight,rgb01(p[2]));
+  gl.uniform1f(UL.uBg,U.bg); gl.uniform1f(UL.uFluid,U.fluid); gl.uniform1f(UL.uSwirl,U.swirl);
+  gl.uniform1f(UL.uTunnel,U.tunnel); gl.uniform1f(UL.uTunT,U.tunT); gl.uniform1f(UL.uBlobA,U.blobA);
+  gl.uniform1f(UL.uFlash,U.flash); gl.uniform2f(UL.uCenter,U.center[0],U.center[1]);
+  const b = new Float32Array(24*4); U.blobs.slice(0,24).forEach((q,i)=>{ b[i*4]=q[0]; b[i*4+1]=q[1]; b[i*4+2]=q[2]; });
+  gl.uniform4fv(UL.uBlobs,b); gl.uniform1f(UL.uBlobN,Math.min(24,U.blobs.length));
+  gl.drawArrays(gl.TRIANGLES,0,3);
+}
+
+/* ---------- 2D helpers ---------- */
+const FD = '"Inter Display", Inter, sans-serif', FM = '"JetBrains Mono", monospace';
+function font(w,s,f=FD){ ctx.font = `${w} ${s}px ${f}`; }
+function rrect(c,x,y,w,h,r){ r=Math.min(r,w/2,h/2); c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r);
+  c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+// Text that rises out of a mask line: the reveal every title uses.
+function maskText(str,x,y,p,{align='left',col='#fff',size=100,weight=900,fam=FD,stagger=0,ls=0}={}){
+  font(weight,size,fam); ctx.letterSpacing = ls+'px';
+  const total = ctx.measureText(str).width;
+  let cx = align==='center'? x-total/2 : align==='right'? x-total : x;
+  const chars=[...str];
+  for(let i=0;i<chars.length;i++){
+    const ch=chars[i], w=ctx.measureText(ch).width + ls;
+    const lp = stagger? clamp((p*(1+stagger*chars.length) - i*stagger)) : p;
+    const e = eo(lp);
+    ctx.save(); ctx.beginPath(); ctx.rect(cx-20,y-size*1.05,w+40,size*1.32); ctx.clip();
+    ctx.fillStyle=col; ctx.globalAlpha*=clamp(lp*3);
+    ctx.fillText(ch,cx,y+(1-e)*size*1.15);
+    ctx.restore(); cx+=w;
+  }
+  ctx.letterSpacing='0px';
+  return total;
+}
+const noiseTiles = [0,1,2].map(k=>{ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d');
+  const d=x.createImageData(256,256); for(let i=0;i<d.data.length;i+=4){ const v=hash(i*.37+k*999)*255; d.data[i]=d.data[i+1]=d.data[i+2]=v; d.data[i+3]=255; }
+  x.putImageData(d,0,0); return c; });
+
+/* ---------- Scenes ---------- */
+const MARK_C = [24.4, 23.4]; // centre of the mark's drawing in its viewBox
+
+function drawMark(cx,cy,s,{stemCol=PAPER,flagCol=PAL.lav[1],alpha=1,glow=0}={}){
+  ctx.save(); ctx.globalAlpha*=alpha; ctx.translate(cx,cy); ctx.scale(s,s); ctx.translate(-MARK_C[0],-MARK_C[1]);
+  if(glow){ ctx.shadowColor=hex(PAL.lav[1],.8); ctx.shadowBlur=glow; }
+  ctx.fillStyle=stemCol; ctx.fill(stemP); ctx.fillStyle=flagCol; ctx.fill(flagP);
+  ctx.restore();
+}
+
+// 0 – 2.5 s: the drop falls onto a line, splashes, and PRIMNOX rises out of the splash.
+function sceneOpen(t,U){
+  const cy = H/2+40;
+  // horizon line draws out from the centre
+  const lp = eo(prog(t,.15,.9));
+  if(t<2.3){
+    const imp = t-1.0;
+    ctx.save(); ctx.strokeStyle=hex(PAL.lav[2], .5*(1-prog(t,1.6,2.2))); ctx.lineWidth=1.5; ctx.beginPath();
+    for(let x=-1;x<=1.001;x+=.005){
+      const X = W/2 + x*W*.45*lp;
+      let dy = 0;
+      if(imp>0){ const d=Math.abs(x*W*.45); const k = Math.sin((d*.045) - imp*30)*Math.exp(-imp*4)*Math.exp(-d*.004)*28*(d<imp*1600?1:0); dy=k; }
+      x<=-1? ctx.moveTo(X,cy+dy) : ctx.lineTo(X,cy+dy);
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  // the falling drop (shader blobs)
+  if(t<1.0){
+    const fp = prog(t,.3,1.0), y = lerp(-90, cy-26, fp*fp);
+    const v = fp; // speed, for the stretch
+    U.blobs.push([W/2,y,26],[W/2,y-30-60*v,14*v+4],[W/2,y-60-120*v,8*v]);
+    U.blobA=1;
+  } else if(t<1.45){
+    const k = t-1.0;
+    const sq = Math.max(0,1-k*3.2);
+    U.blobs.push([W/2-20*(1-sq),cy-10*sq,26*sq],[W/2+20*(1-sq),cy-10*sq,24*sq]);
+    for(let i=0;i<9;i++){ const a = -Math.PI*(.1+.8*hash(i+3)); const sp = 380+420*hash(i+11);
+      const x=W/2+Math.cos(a)*sp*k, y=cy+Math.sin(a)*sp*k+900*k*k; U.blobs.push([x,y,(7+7*hash(i))*(1-k/.45)]); }
+    U.blobA=1;
+  }
+  // impact rings
+  [[1.0,1],[1.08,.6],[1.5,.5]].forEach(([t0,a])=>{ if(t>t0&&t<t0+1.2){ const p=prog(t,t0,t0+1.2);
+    ctx.strokeStyle=hex(PAL.lav[1],a*(1-p)); ctx.lineWidth=3*(1-p)+.5; ctx.beginPath(); ctx.ellipse(W/2,cy,eo3(p)*1100,eo3(p)*1100*.28,0,0,7); ctx.stroke(); }});
+  if(t>=1.0 && t<1.12) U.flash = .25*(1-prog(t,1.0,1.12));
+
+  // PRIMNOX
+  if(t>=1.0 && t<2.5){
+    const word='PRIMNOX', size=270; font(900,size); ctx.letterSpacing='-6px';
+    const widths=[...word].map(c=>ctx.measureText(c).width-6), total=widths.reduce((a,b)=>a+b,0);
+    let x0=W/2-total/2; const by=cy+size*.36-40;
+    const glitch = t>2.0 && t<2.14 ? 1-prog(t,2.0,2.14) : 0;
+    const collapse = prog(t,2.14,2.48);
+    // echo outlines on the 1.5 hit
+    if(t>1.5 && t<2.1){ const p=prog(t,1.5,2.1);
+      for(let k=1;k<=3;k++){ const s=1+eo3(p)*.09*k; ctx.save(); ctx.translate(W/2,by-size*.35); ctx.scale(s,s); ctx.translate(-W/2,-(by-size*.35));
+        ctx.strokeStyle=hex(PAL.lav[1],(1-p)*.55/k); ctx.lineWidth=2/s; ctx.strokeText(word,x0,by); ctx.restore(); } }
+    let x=x0;
+    for(let i=0;i<word.length;i++){
+      const lp2 = prog(t,1.0+i*.035,1.45+i*.035), e=eo(lp2);
+      const ch=word[i], w=widths[i], mid=x+w/2;
+      // collapse: outer letters go first, each squeezes into the centre line
+      const order = Math.abs(i-3)/3, cp = eio(clamp(collapse*1.6 - (1-order)*.6));
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x-30,by-size*.95,w+60,size*1.2); if(collapse<=0) ctx.clip();
+      const nx = lerp(mid, W/2, cp), sx = lerp(1, .02, cp);
+      ctx.translate(nx, by); ctx.scale(sx,1); ctx.translate(-w/2, 0);
+      const dy = (1-e)*size*1.05;
+      if(glitch>0){
+        for(let s=0;s<9;s++){ const y0=-size*.78+s*size*.1, dx=(hash(s*7+i+Math.floor(t*60))-.5)*90*glitch;
+          ctx.save(); ctx.beginPath(); ctx.rect(-40,y0,w+80,size*.1); ctx.clip();
+          ctx.globalCompositeOperation='lighter';
+          ctx.fillStyle=hex(PAL.dusk[1],.8); ctx.fillText(ch,dx-10*glitch,0);
+          ctx.fillStyle=hex(PAL.sea[1],.8); ctx.fillText(ch,dx+10*glitch,0);
+          ctx.globalCompositeOperation='source-over'; ctx.fillStyle='#fff'; ctx.globalAlpha=.85; ctx.fillText(ch,dx,0); ctx.restore(); }
+      } else {
+        ctx.fillStyle = cp>0.5? hex('#ffffff',1) : '#fff';
+        ctx.fillText(ch,0,dy);
+        // light sweep on the 1.5 beat
+        if(t>1.45&&t<1.95){ const sp=prog(t,1.45,1.95), sx2=lerp(-400,W+400,eio(sp))-x;
+          ctx.save(); ctx.globalCompositeOperation='source-atop';
+          const gr=ctx.createLinearGradient(sx2-160,0,sx2+160,0); gr.addColorStop(0,'rgba(142,149,225,0)'); gr.addColorStop(.5,'rgba(142,149,225,.95)'); gr.addColorStop(1,'rgba(142,149,225,0)');
+          ctx.fillStyle=gr; ctx.fillRect(-50,-size,w+100,size*1.3); ctx.restore(); }
+      }
+      ctx.restore(); x+=w;
+    }
+    ctx.letterSpacing='0px';
+    // the line the word collapses into
+    if(collapse>.5){ const a=prog(t,2.3,2.5); ctx.fillStyle='#fff'; ctx.fillRect(W/2-2,by-size*.75 - a*120, 4, size*.75+a*240); }
+    // small kicker under the word
+    if(t>1.25 && collapse<.2){ ctx.globalAlpha=1-collapse*5; maskText('A PERSONAL AI ON YOUR OWN COMPUTER',W/2,by+70,prog(t,1.25,1.7),{align:'center',size:22,weight:500,fam:FM,col:hex(PAL.lav[2],.8),ls:6,stagger:.02}); ctx.globalAlpha=1; }
+  }
+}
+
+// 2.5 – 4.5 s: the mark is constructed with guides, fills, then the camera flies into the flag.
+function sceneMark(t,U){
+  const s=13, cx=W/2, cy=H/2;
+  const ox = cx - MARK_C[0]*s, oy = cy - MARK_C[1]*s;
+  const toS = (x,y)=>[ox+x*s, oy+y*s];
+  const fly = prog(t,4.0,4.5);
+  const guideA = (1-prog(t,3.45,3.8)) * prog(t,2.5,2.7);
+  // construction guides
+  if(guideA>0 && fly<=0){
+    ctx.save(); ctx.globalAlpha=guideA;
+    ctx.strokeStyle=hex(PAL.lav[2],.16); ctx.lineWidth=1;
+    for(let i=0;i<=12;i++){ const gp=eo(prog(t,2.5+i*.02,2.9+i*.02)); const [x]=toS(i*4,0);
+      ctx.beginPath(); ctx.moveTo(x,cy-H*.5*gp); ctx.lineTo(x,cy+H*.5*gp); ctx.stroke(); }
+    for(let j=0;j<=14;j++){ const gp=eo(prog(t,2.55+j*.02,2.95+j*.02)); const [,y]=toS(0,j*4);
+      ctx.beginPath(); ctx.moveTo(cx-W*.5*gp,y); ctx.lineTo(cx+W*.5*gp,y); ctx.stroke(); }
+    // golden circles spinning round the flag and stem
+    const rot = (t-2.5)*1.2;
+    [[31,16,12.5],[17.4,25,22],[31,16,7]].forEach(([x,y,r],k)=>{ const [X,Y]=toS(x,y); const cp=eo(prog(t,2.6+k*.08,3.2+k*.08));
+      ctx.strokeStyle=hex(k===1?PAL.lav[2]:PAL.lav[1],.5); ctx.setLineDash([6,8]); ctx.lineDashOffset=-rot*40;
+      ctx.beginPath(); ctx.arc(X,Y,r*s,rot+k,rot+k+Math.PI*2*cp); ctx.stroke(); });
+    ctx.setLineDash([]);
+    // bezier handles on the flag's corners
+    [[26,3.6,26,2.1],[28.9,1.8,27.6,1.1],[36,7.4,36,6.2],[36,24.6,36,25.8],[28.9,30.2,27.6,30.9],[12.8,42.5,12.8,44.6],[22,8,22,6.3]].forEach((q,k)=>{
+      const hp=eo(prog(t,2.9+k*.04,3.2+k*.04)); if(hp<=0) return;
+      const [a,b]=toS(q[0],q[1]), [c,d]=toS(q[2],q[3]);
+      const ex=lerp(a,c+(c-a)*2.2,hp), ey=lerp(b,d+(d-b)*2.2,hp);
+      ctx.strokeStyle=hex(PAL.lav[1],.9); ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(a,b); ctx.lineTo(ex,ey); ctx.stroke();
+      ctx.fillStyle=INK; ctx.strokeStyle='#fff'; ctx.beginPath(); ctx.rect(a-5,b-5,10,10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle=PAL.lav[1]; ctx.beginPath(); ctx.arc(ex,ey,4.5,0,7); ctx.fill(); });
+    // dimension lines
+    font(500,17,FM); ctx.fillStyle=hex(PAL.lav[2],.85);
+    const dp=eo(prog(t,3.0,3.35));
+    { const [x1,y1]=toS(12.8,49), [x2]=toS(36,49); ctx.strokeStyle=hex(PAL.lav[2],.6);
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(lerp(x1,x2,dp),y1); ctx.stroke();
+      ctx.fillText('23.2', (x1+x2)/2-20, y1+28); }
+    { const [x1,y1]=toS(40,1.1), [,y2]=toS(40,30.9);
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x1,lerp(y1,y2,dp)); ctx.stroke();
+      ctx.fillText('29.8', x1+14, (y1+y2)/2); }
+    ctx.fillText('R 2.1', ...toS(37,4)); ctx.fillText('nib 45°', ...toS(22.5,44));
+    font(500,15,FM); ctx.fillStyle=hex(PAL.lav[2],.5);
+    ctx.fillText('MARK / CONSTRUCTION', 120, 140); ctx.fillText('stem: ink   flag: --pnx-mark #8E95E1', 120, 165);
+    ctx.restore();
+  }
+  // strokes drawing, then the fill rising
+  const sp = eio(prog(t,2.48,3.2)), fpp = eio(prog(t,2.6,3.35));
+  const fill = eo(prog(t,3.35,3.6));
+  if(fly<=0){
+    ctx.save(); ctx.translate(ox,oy); ctx.scale(s,s);
+    ctx.lineWidth=2.2/s; ctx.lineJoin='round';
+    ctx.setLineDash([STEM_LEN,STEM_LEN]); ctx.lineDashOffset=STEM_LEN*(1-sp); ctx.strokeStyle='#fff'; ctx.stroke(stemP);
+    ctx.setLineDash([FLAG_LEN,FLAG_LEN]); ctx.lineDashOffset=FLAG_LEN*(1-fpp); ctx.strokeStyle=PAL.lav[1]; ctx.stroke(flagP);
+    ctx.setLineDash([]);
+    if(fill>0){ ctx.save(); ctx.beginPath(); ctx.rect(0,56-56*fill,48,56); ctx.clip();
+      if(t>3.6){ ctx.shadowColor=hex(PAL.lav[1],.6); ctx.shadowBlur=60*prog(t,3.6,4.0); }
+      ctx.fillStyle=PAPER; ctx.fill(stemP); ctx.fillStyle=PAL.lav[1]; ctx.fill(flagP); ctx.restore(); }
+    ctx.restore();
+    if(t>3.35&&t<3.5) U.flash=.08*(1-prog(t,3.35,3.5));
+    // label
+    if(t>3.55){ const a = prog(t,3.55,3.75)*(1-prog(t,3.85,4.0));
+      ctx.globalAlpha=a; maskText('THE MARK: TWO PANELS, ONE P',cx,cy+s*30,prog(t,3.55,3.85),{align:'center',size:20,weight:500,fam:FM,ls:6,col:hex(PAL.lav[2],.9),stagger:.02}); ctx.globalAlpha=1; }
+  } else {
+    // fly into the flag: exponential zoom about the flag's centre
+    const z = Math.exp(expoIn(fly)*Math.log(70)) * (1+ fly*.0);
+    const fc = [31,16];
+    ctx.save(); ctx.translate(cx,cy);
+    const k = s*z; const drift = eio(fly);
+    // keep the flag's centre moving toward the screen centre
+    const ax = lerp((fc[0]-MARK_C[0])*s, 0, drift), ay = lerp((fc[1]-MARK_C[1])*s, 0, drift);
+    ctx.translate(ax,ay); ctx.scale(k,k); ctx.translate(-fc[0],-fc[1]);
+    ctx.shadowColor=hex(PAL.lav[1],.6); ctx.shadowBlur=40/k*s;
+    ctx.fillStyle=PAPER; ctx.globalAlpha=1-fly; ctx.fill(stemP); ctx.globalAlpha=1;
+    ctx.fillStyle=PAL.lav[1]; ctx.fill(flagP);
+    ctx.restore();
+    if(fly>.92){ ctx.fillStyle=hex(PAL.lav[1],prog(fly,.92,1)); ctx.fillRect(0,0,W,H); }
+  }
+}
+
+// 4.5 – 7.0 s: five beats, five palettes, five things Primnox does.
+const CARDS = [
+  {pal:'lav',    head:'Local.',     sub:'Runs on your own computer.'},
+  {pal:'dusk',   head:'Private.',   sub:'Names become placeholders before anything leaves.'},
+  {pal:'merc',   head:'Remembers.', sub:'A memory that stays on your desk.'},
+  {pal:'sea',    head:'Acts.',      sub:'Uses your mouse and keyboard when you allow it.'},
+  {pal:'candle', head:'Builds.',    sub:'Slides, budgets, lessons, working apps.'},
+];
+function cardBG(i){ return PAL[CARDS[i].pal][1]; }
+function wipeClip(i,p){ // each card arrives with its own wipe
+  ctx.beginPath();
+  const e=eio(p);
+  if(i===1){ ctx.arc(1380,540,e*2300,0,7); }
+  else if(i===2){ for(let k=0;k<6;k++){ const q=eio(clamp(p*1.6-k*.12)); ctx.rect(k*W/6,0,W/6+1,H*q); } }
+  else if(i===3){ ctx.moveTo(-W,H); ctx.lineTo(lerp(-W*.2,W*1.6,e),H); ctx.lineTo(lerp(-W*.2,W*1.6,e)-H*.6,0); ctx.lineTo(-W,0); }
+  else if(i===4){ const w=lerp(80,W,e), h=lerp(80,H,e); rrect(ctx,W/2-w/2,H/2-h/2,w,h,lerp(40,0,e)); }
+  else ctx.rect(0,0,W,H);
+}
+function cardContent(i,u,cardT){
+  const c=CARDS[i], P=PAL[c.pal];
+  ctx.fillStyle=cardBG(i); ctx.fillRect(0,0,W,H);
+  // index + kicker
+  font(600,20,FM); ctx.fillStyle=hex(INK,.75); ctx.letterSpacing='4px';
+  ctx.fillText(`0${i+1} / 05`,140,200); ctx.letterSpacing='0px';
+  ctx.fillStyle=hex(INK,.75); ctx.fillRect(140,222,lerp(0,90,eo(prog(u,0,.3))),3);
+  maskText(c.head,132,560,prog(u,.02,.3),{size:200,weight:900,col:INK,stagger:.05,ls:-6});
+  maskText(c.sub,140,650,prog(u,.1,.36),{size:34,weight:500,col:hex(INK,.8),stagger:.008});
+  // the icon, right side
+  ctx.save(); ctx.translate(1480,520); if(i===2){ ctx.translate(90,0); ctx.scale(.78,.78); } ctx.strokeStyle=INK; ctx.fillStyle=INK; ctx.lineWidth=7; ctx.lineCap='round'; ctx.lineJoin='round';
+  const q=u/0.5;
+  if(i===0){ // monitor with a local address typing in
+    const d=eo(prog(q,.0,.5)); rrect(ctx,-230,-170,460,290,24); ctx.setLineDash([1500,1500]); ctx.lineDashOffset=1500*(1-d); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha=prog(q,.3,.5); ctx.beginPath(); ctx.moveTo(-60,190); ctx.lineTo(60,190); ctx.moveTo(0,120); ctx.lineTo(0,190); ctx.stroke(); ctx.globalAlpha=1;
+    const s='127.0.0.1:4109', n=Math.floor(s.length*prog(q,.25,.85)); font(700,40,FM); ctx.fillText(s.slice(0,n),-170,-15);
+    if(Math.floor(cardT*8)%2===0) ctx.fillRect(-170+ctx.measureText(s.slice(0,n)).width+4,-48,18,42);
+    ctx.fillStyle=P[2]; ctx.beginPath(); ctx.arc(-170,60,10+4*Math.sin(cardT*20),0,7); ctx.fill();
+    font(600,24,FM); ctx.fillStyle=INK; ctx.fillText('offline ok',-145,69);
+  } else if(i===1){ // a name scrambling into a placeholder
+    const from='Jane Doe', to='§FIRSTNAME_1§', p=prog(q,.15,.8), glyphs='§#%&@*?!01ABXZ';
+    const L=Math.round(lerp(from.length,to.length,p)); let s='';
+    for(let k=0;k<L;k++){ const done=k< to.length*eio(p); s+= done? to[k] : (p<.05&&k<from.length? from[k] : glyphs[Math.floor(hash(k*13+Math.floor(cardT*40))*glyphs.length)]); }
+    font(700,46,FM); const w=ctx.measureText(s).width;
+    rrect(ctx,-w/2-40,-60,w+80,110,55); ctx.fillStyle=INK; ctx.fill(); ctx.fillStyle=P[2]; ctx.fillText(s,-w/2,12);
+    font(600,22,FM); ctx.fillStyle=INK; ctx.fillText('Privacy Mirror',-100,120);
+    ctx.lineWidth=5; ctx.beginPath(); ctx.arc(0,0,250,-1.2,-1.2+eo(prog(q,0,.6))*Math.PI*1.4); ctx.stroke();
+  } else if(i===2){ // a small memory graph growing
+    const N=[[0,0],[-200,-120],[180,-150],[230,80],[-160,150],[40,200],[-260,10]];
+    const E=[[0,1],[0,2],[0,3],[0,4],[4,5],[3,5],[1,6],[6,4],[2,3]];
+    ctx.lineWidth=4; E.forEach(([a,b],k)=>{ const p=eo(prog(q,.1+k*.04,.45+k*.04)); if(p<=0) return; ctx.beginPath(); ctx.moveTo(...N[a]); ctx.lineTo(lerp(N[a][0],N[b][0],p),lerp(N[a][1],N[b][1],p)); ctx.stroke(); });
+    N.forEach((n,k)=>{ const p=eo(prog(q,k*.06,.3+k*.06)); ctx.fillStyle=k===0?INK:P[2]; ctx.beginPath(); ctx.arc(n[0],n[1],(k===0?44:22)*p,0,7); ctx.fill(); if(k){ ctx.lineWidth=4; ctx.stroke(); } });
+  } else if(i===3){ // a window with the control glow, and a cursor that clicks
+    rrect(ctx,-260,-180,520,340,20); ctx.lineWidth=6; ctx.stroke();
+    ctx.save(); ctx.shadowColor=P[2]; ctx.shadowBlur=40; ctx.strokeStyle=P[2]; ctx.lineWidth=6*prog(q,.2,.4); rrect(ctx,-275,-195,550,370,28); ctx.stroke(); ctx.restore();
+    ctx.fillRect(-260,-180,520,44);
+    rrect(ctx,40,60,170,60,30); ctx.lineWidth=5; ctx.stroke();
+    const mp=eio(prog(q,.1,.6)); const mx=lerp(-180,125,mp), my=lerp(-60,92,mp);
+    if(q>.62){ const r=prog(q,.62,1); ctx.strokeStyle=hex(INK,1-r); ctx.lineWidth=4; ctx.beginPath(); ctx.arc(125,90,20+r*70,0,7); ctx.stroke(); }
+    ctx.save(); ctx.translate(mx,my); const sc=q>.6&&q<.7?.85:1; ctx.scale(sc,sc); ctx.fillStyle=INK; ctx.strokeStyle=P[2]; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,56); ctx.lineTo(14,43); ctx.lineTo(25,66); ctx.lineTo(35,61); ctx.lineTo(24,39); ctx.lineTo(42,39); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  } else { // code building up, then a tick
+    const rows=[[0,220],[40,160],[40,260],[80,120],[40,200],[0,90]];
+    rows.forEach(([ind,w],k)=>{ const p=eo(prog(q,k*.07,.25+k*.07)); rrect(ctx,-230+ind,-170+k*55,w*p,22,11); ctx.fillStyle=k%3===1?P[0]:INK; ctx.fill(); });
+    const tp=eo(prog(q,.55,.85)); if(tp>0){ ctx.save(); ctx.translate(170,110); ctx.fillStyle=INK; ctx.beginPath(); ctx.arc(0,0,70*tp,0,7); ctx.fill();
+      ctx.strokeStyle=P[2]; ctx.lineWidth=10; ctx.setLineDash([120,120]); ctx.lineDashOffset=120*(1-eo(prog(q,.65,.95)));
+      ctx.beginPath(); ctx.moveTo(-28,2); ctx.lineTo(-6,24); ctx.lineTo(32,-20); ctx.stroke(); ctx.restore(); }
+  }
+  ctx.restore();
+}
+function sceneCards(t,U){
+  const i=Math.min(4,Math.floor((t-4.5)/.5)), u=t-4.5-i*.5;
+  if(t>=7.0) return;
+  const collapse = prog(t,6.86,7.0);
+  // previous card underneath while the next one wipes in
+  const wp = prog(u,0,.2);
+  if(i>0 && wp<1) cardContent(i-1, .5+u, t);
+  ctx.save(); wipeClip(i, i===0?1:wp); ctx.clip();
+  if(collapse>0){ // the last card folds into a drop
+    ctx.restore(); ctx.save();
+    const e=ei(collapse), w=lerp(W,64,e), h=lerp(H,64,e); rrect(ctx,W/2-w/2,H/2-h/2,w,h,lerp(0,32,e)); ctx.clip();
+  }
+  cardContent(i,u,t);
+  ctx.restore();
+}
+
+// 7.0 – 9.5 s: one drop moves through a reply's states, like the app's liquid selection.
+const STATES=['queued','building context','thinking','streaming','completed'];
+const WORDS=['Queued.','Gathering.','Thinking.','Streaming.','Done.'];
+function scenePipeline(t,U){
+  const ty=700, nx=k=>360+k*300, T0=7.2, step=.4;
+  const end = prog(t,9.05,9.4);
+  const intro = prog(t,7.0,7.2);
+  // track and nodes
+  ctx.globalAlpha=1-end;
+  ctx.strokeStyle=hex(PAL.lav[2],.25); ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(nx(0),ty); ctx.lineTo(lerp(nx(0),nx(4),eo(prog(t,7.05,7.45))),ty); ctx.stroke();
+  for(let k=0;k<5;k++){
+    const a=eo(prog(t,7.1+k*.05,7.4+k*.05));
+    ctx.fillStyle=hex(PAL.lav[2],.35*a); ctx.beginPath(); ctx.arc(nx(k),ty,8*a,0,7); ctx.fill();
+    const active = t>=T0+k*step;
+    maskText(STATES[k],nx(k),ty+80,a,{align:'center',size:22,weight:500,fam:FM,col:active?PAL.lav[2]:hex(PAL.lav[2],.4),ls:2});
+  }
+  // the moving drop: a lead and a lagging tail, so it stretches then settles
+  let k=Math.floor((t-T0)/step); k=clamp(k,-1,4);
+  const local = t-T0-k*step;
+  let lead, tail;
+  if(t<T0){ const p=eo(intro); lead=lerp(W/2,nx(0),eio(prog(t,7.0,7.2))); tail=lead; }
+  else { const from=nx(Math.max(0,k)), to=nx(Math.min(4,k+1));
+    const mp = k<4? prog(local,.22,.4):0;
+    lead = lerp(from,to,eio(clamp(mp*1.6)));
+    tail = lerp(from,to,eio(clamp(mp*1.25-.25)));
+  }
+  let bx=(lead+tail)/2, by=ty, R=34;
+  if(end>0){ bx=lerp(nx(4),W/2,eio(end)); by=lerp(ty,H/2,eio(end)); R=lerp(34,150,eio(end)); lead=tail=bx; }
+  if(t<7.1){ R=lerp(26,34,intro); by=lerp(H/2,ty,eio(intro)); }
+  const implode = prog(t,9.4,9.5);
+  R*=1-ei(implode);
+  U.blobs.push([lead,by,R*.82],[tail,by,R*.82],[bx,by,R*.6]);
+  // per-state flourishes
+  const sk = Math.floor((t-T0)/step);
+  if(end<=0 && sk>=0 && sk<=4){
+    const ls=t-T0-sk*step, X=nx(sk);
+    if(sk===0){ U.blobs.push([X+Math.sin(t*9)*22,ty-50+Math.cos(t*7)*10,14],[X-Math.sin(t*8)*26,ty+46,12]); }
+    if(sk===1){ for(let j=0;j<6;j++){ const a=j/6*6.283+ls*9, r=lerp(150,10,eo(clamp(ls/.35))); U.blobs.push([X+Math.cos(a)*r,ty+Math.sin(a)*r,9]); } }
+    if(sk===2){ const fp=prog(ls,0,.18); if(fp<1) U.blobs.push([X,lerp(ty-260,ty-30,fp*fp),14]);
+      [0,.06].forEach(o=>{ const rp=prog(ls,.18+o,.4+o); if(rp>0&&rp<1){ ctx.strokeStyle=hex(PAL.lav[1],1-rp); ctx.lineWidth=3; ctx.beginPath(); ctx.arc(X,ty,40+rp*110,0,7); ctx.stroke(); } }); }
+    if(sk===3){ const s='Here is your plan', n=Math.floor(s.length*clamp(ls/.32)); font(500,24,FM); ctx.fillStyle=PAL.lav[2];
+      const w=ctx.measureText(s.slice(0,n)).width; ctx.fillText(s.slice(0,n),X-110,ty-80);
+      const sq=1+.4*Math.sin(t*40); ctx.fillRect(X-106+w,ty-102+(22-22/sq)/2,10*sq,22/sq); }
+    if(sk===4){ const cp=eo(prog(ls,.02,.25)); ctx.save(); ctx.strokeStyle='#fff'; ctx.lineWidth=7; ctx.lineCap='round'; ctx.setLineDash([80,80]); ctx.lineDashOffset=80*(1-cp);
+      ctx.beginPath(); ctx.moveTo(X-14,ty+1); ctx.lineTo(X-3,ty+12); ctx.lineTo(X+16,ty-11); ctx.stroke(); ctx.restore();
+      const rp=prog(ls,0,.4); ctx.strokeStyle=hex(PAL.lav[2],1-rp); ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,ty,40+rp*200,0,7); ctx.stroke(); }
+  }
+  ctx.globalAlpha=1;
+  // big word rolling with the state
+  if(end<1){
+    const wi=clamp(Math.floor((t-T0)/step),0,4), wl=t-T0-wi*step;
+    ctx.save(); ctx.globalAlpha=(1-end)*prog(t,7.1,7.3);
+    ctx.beginPath(); ctx.rect(0,230,W,230); ctx.clip();
+    const inP = t<T0? prog(t,7.05,7.3) : (wi===0? 1 : prog(wl,0,.2));
+    if(wi>0 && inP<1){ font(800,170); ctx.letterSpacing='-4px'; ctx.fillStyle='#fff'; const w=ctx.measureText(WORDS[wi-1]).width; ctx.fillText(WORDS[wi-1],W/2-w/2,420-eo(inP)*220); }
+    font(800,170); ctx.letterSpacing='-4px'; ctx.fillStyle= wi===4? PAL.lav[2] : '#fff';
+    const w=ctx.measureText(WORDS[wi]).width; ctx.fillText(WORDS[wi],W/2-w/2,420+(1-eo(inP))*220);
+    ctx.letterSpacing='0px'; ctx.restore();
+    ctx.globalAlpha=(1-end)*prog(t,7.2,7.4); font(500,18,FM); ctx.fillStyle=hex(PAL.lav[2],.6); ctx.letterSpacing='5px';
+    const k2='ONE DROP, EVERY STATE OF A REPLY'; ctx.fillText(k2,W/2-ctx.measureText(k2).width/2,200); ctx.letterSpacing='0px'; ctx.globalAlpha=1;
+  }
+  U.blobA=1;
+  if(t>9.45&&t<9.6) U.flash=.5*(1-prog(t,9.45,9.6));
+}
+
+// 9.5 – 12.0 s: through the tunnel; "YOUR ..." cuts on the beat.
+const SNIPS=['Summarise my notes','Plan the week','§EMAIL_1§','Run the tests','✓ 42 passed','Make me slides','Budget for March','Remember this','Draw the chart','Open Excel','Teach me fractions','Fix the bug','Back up, encrypted','Local model ready'];
+function sceneTunnel(t,U){
+  const p=prog(t,9.5,12.0);
+  U.tunnel = prog(t,9.5,9.6)*(1-prog(t,11.9,12.4));
+  // speed ramps hard in, then brakes: the tunnel clock is the integral of speed
+  const tt=t-9.5; U.tunT = tt*.9 + .6*(1-Math.exp(-tt*4));
+  U.center=[W/2+Math.sin(t*1.7)*40, H/2+Math.cos(t*1.3)*24];
+  // cards flying past
+  SNIPS.forEach((s,k)=>{
+    const t0=9.45+k*.17, life=1.1, q=(t-t0)/life; if(q<0||q>1) return;
+    const z = lerp(4.5,.18,ei(q)*.6+q*.4);
+    const a = hash(k*3.3)*6.283, rr = 280+260*hash(k*5.1);
+    const x=U.center[0]+Math.cos(a)*rr/z, y=U.center[1]+Math.sin(a)*rr*.7/z, sc=1/z;
+    ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc); ctx.globalAlpha=clamp(q*4)*(1-prog(q,.8,1));
+    font(500,30,FM); const w=ctx.measureText(s).width+64;
+    rrect(ctx,-w/2,-34,w,68,34); ctx.fillStyle='rgba(18,18,30,.82)'; ctx.fill(); ctx.strokeStyle=hex(PAL.lav[1],.7); ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle= s.startsWith('§')? PAL.dusk[2] : s.startsWith('✓')? PAL.sea[2] : PAPER; ctx.fillText(s,-w/2+32,11);
+    ctx.restore();
+  });
+  // YOUR + rolling word
+  const words=['AI.','FILES.','COMPUTER.'], times=[9.5,10.25,11.0];
+  const wi = t<10.25?0: t<11.0?1:2, lt=t-times[wi];
+  const outA = 1-prog(t,11.75,11.95);
+  if(outA>0){
+    ctx.save(); ctx.globalAlpha=outA;
+    const size=190; font(900,size); ctx.letterSpacing='-6px';
+    const yw=ctx.measureText('YOUR ').width; const ww=ctx.measureText(words[wi]).width;
+    const pw= wi>0? ctx.measureText(words[wi-1]).width : ww;
+    const wNow = lerp(pw, ww, eio(clamp(lt/.25)));
+    const x0 = W/2-(yw+wNow)/2, by=H/2+size*.35;
+    const pop = 1+ .12*(1-eo(clamp(lt/.3)));
+    ctx.translate(W/2,H/2); ctx.scale(pop,pop); ctx.translate(-W/2,-H/2);
+    // dark plate so the type reads over the tunnel
+    const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,900); g.addColorStop(0,'rgba(3,3,8,.75)'); g.addColorStop(1,'rgba(3,3,8,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    const yp = eo(prog(t,9.5,9.75));
+    ctx.save(); ctx.beginPath(); ctx.rect(0,by-size,W,size*1.25); ctx.clip();
+    ctx.fillStyle='#fff'; ctx.fillText('YOUR',x0,by+(1-yp)*size*1.1);
+    const wx=x0+yw;
+    if(wi>0 && lt<.25){ ctx.fillStyle=PAL.lav[1]; ctx.fillText(words[wi-1],wx,by-eo(lt/.25)*size*1.1); }
+    ctx.fillStyle=PAL.lav[1]; ctx.fillText(words[wi],wx,by+(1-eo(wi===0?prog(t,9.6,9.85):clamp(lt/.25)))*size*1.1);
+    ctx.restore(); ctx.letterSpacing='0px'; ctx.restore();
+  }
+}
+
+// 12.0 – 15.0 s: fluid ink swirls in and leaves the mark, then the name.
+function sceneLogo(t,U){
+  U.fluid = prog(t,11.85,12.5) * lerp(1,.45,prog(t,13.0,14.0));
+  U.swirl = 6*(1-eo(prog(t,12.0,13.2))) + .4;
+  U.center=[W/2,H/2];
+  const mx=W/2-330, my=H/2-10, s=4.4;
+  const rev = eo(prog(t,12.55,13.05));
+  if(rev>0){
+    ctx.save();
+    ctx.beginPath(); ctx.arc(mx,my,rev*260,0,7); ctx.clip();
+    const sc = s*lerp(1.5,1,eo(prog(t,12.55,13.3)));
+    drawMark(mx,my,sc,{glow:40+30*(1-prog(t,13,13.6))});
+    ctx.restore();
+  }
+  if(t>13.0&&t<13.15) U.flash=.12*(1-prog(t,13.0,13.15));
+  // ring on the landing
+  if(t>13.0&&t<13.8){ const p=prog(t,13.0,13.8); ctx.strokeStyle=hex(PAL.lav[2],.6*(1-p)); ctx.lineWidth=2; ctx.beginPath(); ctx.arc(mx,my,120+eo3(p)*600,0,7); ctx.stroke(); }
+  // wordmark
+  const wx = mx+150, by=H/2+55;
+  maskText('Primnox', wx, by, prog(t,13.0,13.5), {size:190,weight:700,col:'#fff',stagger:.07,ls:-5});
+  maskText('A personal AI on your own computer.', wx+8, by+80, prog(t,13.45,13.9), {size:30,weight:500,fam:FM,col:hex(PAL.lav[2],.9),stagger:.01});
+  // sheen across the mark
+  if(t>14.0&&t<14.6){ const sp=eio(prog(t,14.0,14.6));
+    ctx.save(); ctx.translate(mx,my); ctx.scale(s,s); ctx.translate(-MARK_C[0],-MARK_C[1]);
+    const p2=new Path2D(); p2.addPath(stemP); p2.addPath(flagP); ctx.clip(p2);
+    const x=lerp(0,48,sp); const g=ctx.createLinearGradient(x-8,0,x+8,0); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(.5,'rgba(255,255,255,.7)'); g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=g; ctx.fillRect(0,0,48,56); ctx.restore(); }
+}
+
+/* ---------- HUD: the reel's frame ---------- */
+function hud(t,dark){
+  const a = prog(t,.2,.6)*(1-prog(t,11.8,12.2));
+  if(a<=0) return;
+  const c = dark? hex(INK,.7*a) : hex(PAL.lav[2],.55*a);
+  ctx.strokeStyle=c; ctx.fillStyle=c; ctx.lineWidth=2;
+  const m=56, L=26;
+  [[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]].forEach(([x,y,sx,sy])=>{ ctx.beginPath(); ctx.moveTo(x,y+L*sy); ctx.lineTo(x,y); ctx.lineTo(x+L*sx,y); ctx.stroke(); });
+  font(500,15,FM); ctx.letterSpacing='3px';
+  ctx.fillText('PRIMNOX — MOTION REEL',m+40,m+6);
+  const r='1920×1080 · 60 FPS · 120 BPM'; ctx.fillText(r,W-m-40-ctx.measureText(r).width,m+6);
+  const f=Math.floor(t*60), tc=`00:00:${String(Math.floor(t)).padStart(2,'0')}:${String(f%60).padStart(2,'0')}`;
+  ctx.fillText(tc,m+40,H-m+5);
+  ctx.letterSpacing='0px';
+  const beat=Math.floor(t*2);
+  for(let k=0;k<8;k++){ const on=k===beat%8; ctx.globalAlpha=a*(on?1:.3); ctx.fillRect(W-m-40-(8-k)*18,H-m-6,10,on?14:6); }
+  ctx.globalAlpha=1;
+}
+
+/* ---------- Frame ---------- */
+function renderFrame(t){
+  const U={time:t,pal:PAL.lav,bg:1,fluid:0,swirl:0,tunnel:0,tunT:0,blobA:0,flash:0,blobs:[],center:[W/2,H/2]};
+  ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+  ctx.clearRect(0,0,W,H);
+  // 2D first into an overlay, because scenes also fill U for the GL pass
+  const overlay = renderFrame.ov || (renderFrame.ov = Object.assign(document.createElement('canvas'),{width:W,height:H}));
+  const real = ctx; const octx = overlay.getContext('2d');
+  octx.setTransform(1,0,0,1,0,0); octx.clearRect(0,0,W,H);
+  ctx = octx;
+  let dark=false;
+  if(t<2.5) sceneOpen(t,U);
+  else if(t<4.5) sceneMark(t,U);
+  else if(t<7.0){ sceneCards(t,U); dark = t<6.86; }
+  else if(t<9.5) scenePipeline(t,U);
+  else if(t<12.0) sceneTunnel(t,U);
+  if(t>=11.85) sceneLogo(t,U);
+  hud(t,dark);
+  ctx = real;
+  drawGL(U);
+  ctx.drawImage(glc,0,0);
+  ctx.drawImage(overlay,0,0);
+  // film grain over everything
+  ctx.globalAlpha=.06; ctx.globalCompositeOperation='overlay';
+  const tile=noiseTiles[Math.floor(t*60)%3], ox=Math.floor(hash(t*60)*256), oy=Math.floor(hash(t*60+7)*256);
+  ctx.fillStyle=ctx.createPattern(tile,'repeat'); ctx.translate(-ox,-oy); ctx.fillRect(0,0,W+512,H+512); ctx.setTransform(1,0,0,1,0,0);
+  ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+  // fade out at the very end
+  if(t>14.65){ ctx.fillStyle=`rgba(0,0,0,${eio(prog(t,14.65,15.0))})`; ctx.fillRect(0,0,W,H); }
+}
+</script>
+
+</body>
+</html>
