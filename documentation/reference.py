@@ -102,8 +102,10 @@ def http_api() -> None:
     total = sum(len(v) for v in rows.values())
     parts = [f"The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its {total} routes, read from the "
              "source.\n\n:::warning\nThis is how the app talks to its own engine, not a public API: routes change between "
-             "versions without notice. A request that changes something must come from an origin Primnox knows, or with none "
-             "at all; a web page you happen to have open is refused.\n:::\n\nErrors come back as `{\"detail\": \"a sentence "
+             "versions without notice. The installed app's engine answers only a request that carries "
+             "the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with "
+             "`python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, "
+             "or with none at all.\n:::\n\nErrors come back as `{\"detail\": \"a sentence "
              "for a person\"}`. Replies stream over the socket at `/ws`: see [How a reply is made](architecture.html).\n"]
     for group in sorted(rows):
         parts.append(f"## {group}\n\n| Route | What it does |\n|---|---|")

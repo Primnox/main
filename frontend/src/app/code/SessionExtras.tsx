@@ -9,6 +9,7 @@ import {
   DialogContent,
   DialogSurface,
   Input,
+  Link,
   Tooltip,
   makeStyles,
   mergeClasses,
@@ -117,7 +118,11 @@ export function browserCallsIn(turns: CodeTurn[]): string[] {
   for (const t of turns)
     for (const it of t.items)
       if (it.k === 'tool' && it.name === 'code_browser') {
-        const url = normalise(String((it.args as Record<string, unknown>)?.url ?? ''));
+        const asked = String((it.args as Record<string, unknown>)?.url ?? '').trim();
+        /* "index.html", "pages/a.html": a file it looked at by itself. As an address it opened
+           https://index.html in the pane. */
+        if (/\.html?$/i.test(asked) && !/^([a-z]+:|localhost\b|127\.0\.0\.1\b|:?\d{2,5}\/)/i.test(asked)) continue;
+        const url = normalise(asked);
         if (/^https?:\/\//i.test(url)) out.push(url);
       }
   return out;
@@ -190,6 +195,8 @@ function useNativeView(frame: React.RefObject<HTMLDivElement>, url: string, onNa
   }, [frame, url]);
   return error;
 }
+
+const LOOPBACK = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?:[/?#]|$)/i;
 
 export function BrowserPane({
   overlay,
@@ -303,6 +310,14 @@ export function BrowserPane({
               <Body1>{nativeError}</Body1>
             </div>
           ) : null
+        ) : url && !LOOPBACK.test(url) ? (
+          // Without the desktop's real browser this is a frame, and frames stay on this computer (index.html).
+          <div className={s.blank}>
+            <PnxGlobe16 style={{ width: 28, height: 28 }} />
+            <Body1>
+              This page is on the internet, so it opens in your own browser: <Link href={url} target="_blank" rel="noreferrer">{url}</Link>
+            </Body1>
+          </div>
         ) : url ? (
           <iframe
             key={`${url}#${nonce}`}

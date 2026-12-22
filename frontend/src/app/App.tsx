@@ -1,6 +1,6 @@
 import { matches } from './shortcutPrefs';
 import { useNoFileNavigation } from '../lib/useNoFileNavigation';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Button,
   MessageBar,
@@ -53,7 +53,7 @@ const AdminView = screen(() => import('../web/AdminView').then((m) => m.AdminVie
 const StudyView = screen(() => import('./views/StudyView').then((m) => m.StudyView));
 const SettingsView = screen(() => import('./views/SettingsView').then((m) => m.SettingsView));
 import { useWindowWidth } from './useWidth';
-import { foldInto, glide, usePageIn } from '../lib/morph';
+import { foldInto, glide, settleGlide, usePageIn } from '../lib/morph';
 import { preloadWhenIdle, screen } from '../lib/screen';
 import { inTauri } from '../lib/updates';
 
@@ -445,8 +445,11 @@ function Shell() {
      a ref so the listener, added once, never calls a stale navigate. */
   const startNewChat = useRef<() => void>(() => undefined);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  useEffect(() => {
+  // As the window is drawn, not after: a shortcut in the 50 ms between was lost.
+  useLayoutEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      // Settings and the rest open at once, so a screen still on its way must land first or it closes them.
+      if (e.ctrlKey || e.metaKey || e.altKey) settleGlide();
       if (matches(e, 'search')) {
         e.preventDefault();
         returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -515,6 +518,8 @@ function Shell() {
       setActiveView(view);
       setRailOverlay(false);
     };
+    // Before the comparison's answer is used: a screen still gliding in isn't `activeView` yet.
+    settleGlide();
     // The same screen again (another chat) has its own, smaller motion.
     if (settingsOpen || openArtifact || view !== activeView) glide(go);
     else go();
@@ -710,7 +715,8 @@ function Shell() {
   // The two screens everyone opens, fetched once the chats are up (lib/screen.tsx).
   useEffect(() => (conversationsLoaded ? preloadWhenIdle([SettingsView, LibraryView]) : undefined), [conversationsLoaded]);
   const openedPlace = useRef(false);
-  useEffect(() => {
+  // With the shortcuts above, so that nothing can be asked for before the page's own address is.
+  useLayoutEffect(() => {
     if (!IS_WEB || openedPlace.current) return;
     openedPlace.current = true;
     if (openedAt && !openedAt.chat && (openedAt.settings || openedAt.artifact || openedAt.view !== 'chats')) showPlace(openedAt);

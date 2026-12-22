@@ -3,6 +3,8 @@ import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import { attachRelay } from './relay.js';
+import { onSessionGone, registerDevices, sessionAlive, watchSessions } from './devices.js';
+import Fastify from 'fastify';
 
 /* Real sockets against a real server on a free port: what the relay decides
    (who sees which PC, who may send on a link) only matters on the wire. */
@@ -182,5 +184,87 @@ describe('relay', () => {
     const [d] = (await browser.next('desks')).desks as { name: string }[];
     expect(d!.name.length).toBeLessThanOrEqual(60);
     expect(d!.name).not.toMatch(/\u0000/);
+  });
+});
+
+/* A socket was checked once, when it opened, so a browser signed out from Signed-in devices kept
+   using the PC for as long as its tab stayed open. */
+describe('a sign-in that ends while its socket is open', () => {
+  const PHONE = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+  const PC = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+  const live = new Set<string>();
+  const TOK: Record<string, { sessionId?: string; expiresAt?: number }> = {
+    pc: { sessionId: PC },
+    // Its token has run out already; its sign-in hasn't ended.
+    phone: { sessionId: PHONE, expiresAt: Date.now() - 1000 },
+    nosession: { expiresAt: Date.now() - 1000 },
+  };
+  let clock = 0;
+
+  beforeEach(async () => {
+    relay.close();
+    live.clear();
+    live.add(PC).add(PHONE);
+    clock = 0;
+    watchSessions(async (id) => live.has(id), () => clock);
+    relay = attachRelay(server, async (t) => ({ userId: 'user-a', ...TOK[t] }), { recheckMs: 40, sessionAlive, onSessionGone });
+  });
+
+  async function linked() {
+    const pc = await desk('pc');
+    const phone = await web('phone');
+    say(phone.ws, { t: 'open', device: 'pc-000000001' });
+    const link = (await phone.next('opened')).link;
+    return { pc, phone, link };
+  }
+
+  it('is cut off at once when it is signed out here, and its frames reach nobody', async () => {
+    const { pc, phone, link } = await linked();
+    const app = Fastify();
+    app.addHook('onRequest', async (req) => {
+      req.principal = { userId: 'user-a', sessionId: PC };
+    });
+    registerDevices(app, { list: async () => [], remove: async () => 1, removeOthers: async () => 0, exists: async () => true });
+    expect((await app.inject({ method: 'DELETE', url: `/account/devices/${PHONE}` })).statusCode).toBe(200);
+    say(phone.ws, { t: 'to', link, data: 'SEALED' });
+    expect(String((await phone.next('error')).message)).toMatch(/signed out/);
+    expect(await phone.closed).toBe(4004);
+    expect((await pc.next('closed')).link).toBe(link);
+    await expect(pc.next('from', 100)).rejects.toThrow();
+    expect(relay.hub.counts()).toEqual({ desks: 1, webs: 0, links: 0 });
+    await app.close();
+  });
+
+  it('is cut off when it was signed out somewhere else, once the check notices', async () => {
+    const { pc, phone } = await linked();
+    live.delete(PHONE);
+    clock = 61_000; // past devices.ts's minute of memory
+    expect(await phone.closed).toBe(4004);
+    await pc.next('closed');
+    expect(relay.hub.counts()).toEqual({ desks: 1, webs: 0, links: 0 });
+  });
+
+  it('stays while the sign-in lives, though the token it opened with ran out', async () => {
+    const { pc, phone, link } = await linked();
+    await new Promise((r) => setTimeout(r, 150));
+    say(phone.ws, { t: 'to', link, data: 'SEALED' });
+    expect((await pc.next('from')).data).toBe('SEALED');
+  });
+
+  it('goes by the token when it names no session', async () => {
+    const c = await web('nosession');
+    expect(await c.closed).toBe(4004);
+  });
+
+  it('takes one sign-in per socket, however many are sent at once', async () => {
+    const c = await client();
+    for (let i = 0; i < 3; i++) say(c.ws, { t: 'auth', token: 'phone', role: 'web' });
+    await c.next('ready');
+    await new Promise((r) => setTimeout(r, 60));
+    expect(relay.hub.counts().webs).toBe(1);
+    c.ws.close();
+    await c.closed;
+    await new Promise((r) => setTimeout(r, 60));
+    expect(relay.hub.counts().webs).toBe(0);
   });
 });

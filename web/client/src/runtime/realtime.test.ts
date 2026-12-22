@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createVault } from '../crypto/vault';
 import { ModelRouter } from '../model';
 import type { ModelRequest, Provider, ProviderId, StreamEvent } from '../model';
@@ -59,11 +59,10 @@ describe('EventFeed', () => {
       { conversationId: 'conv_1', userText: 'go', context: { systemPrompt: 's', history: [] } },
     );
     for (const row of transport.rows.slice(before)) realtime.emit(row);
-    await new Promise((r) => setTimeout(r, 0));
 
-    const [t] = turnsOf(store.getState(), 'conv_1');
-    expect(t!.assistantText).toBe('AB');
-    expect(t!.status).toBe('completed');
+    // Each row is really decrypted, off this thread: one tick was too short in 2 of 8 full runs.
+    await vi.waitFor(() => expect(turnsOf(store.getState(), 'conv_1')[0]?.status).toBe('completed'));
+    expect(turnsOf(store.getState(), 'conv_1')[0]!.assistantText).toBe('AB');
   });
 
   it('skips an undecryptable row without stalling the cursor', async () => {

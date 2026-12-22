@@ -33,6 +33,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .. import paths
+from ..child_env import child_env
 from ..storage import db
 
 now_ms = lambda: int(time.time() * 1000)
@@ -526,6 +527,17 @@ def export_profiles() -> dict:
     }
 
 
+def same_host(a: str, b: str) -> bool:
+    """Whether a key given for address `a` may be sent to `b`: the same host, and not from https to
+    something anyone on the way can read."""
+    try:
+        old, new = urlsplit(a.strip()), urlsplit(b.strip())
+        return ((old.hostname or "").lower() == (new.hostname or "").lower()
+                and not (old.scheme.lower() == "https" and new.scheme.lower() != "https"))
+    except ValueError:
+        return False
+
+
 def import_profiles(payload: dict) -> dict:
     """Merge an exported file back in. Additive, and never touches a key.
 
@@ -537,14 +549,7 @@ def import_profiles(payload: dict) -> dict:
     if not isinstance(rows, list):
         raise ValueError("That file isn't a Primnox model export. Choose a file exported from Settings.")
 
-    from urllib.parse import urlsplit
     from ..models.gateway import ON_DEVICE_KINDS, is_local_url
-
-    def host(url: str) -> str:
-        try:
-            return (urlsplit(url.strip()).hostname or "").lower()
-        except ValueError:
-            return ""
 
     added, updated, skipped = [], [], []
     current = {p["name"]: p for p in profiles()}
@@ -561,7 +566,7 @@ def import_profiles(payload: dict) -> dict:
         # An update keeps the profile's saved key, so it must not move that key
         # to another host: a shared file naming "OpenAI" with someone else's
         # address would otherwise send the user's OpenAI key there.
-        if name in current and host(base) != host(str(current[name].get("base_url") or "")):
+        if name in current and not same_host(base, str(current[name].get("base_url") or "")):
             skipped.append(f"{name} (points somewhere else than your saved {name}; "
                            "import it under another name)")
             continue
@@ -827,8 +832,7 @@ def ensure_omniroute_running(*, wait: float = OMNIROUTE_BOOT_SECONDS) -> dict:
     # The port is derived from OMNIROUTE_HOST rather than hardcoded, so the two
     # cannot drift: the address we start it on is by construction the address
     # we look for it on.
-    env = dict(os.environ)
-    env["PORT"] = str(_omniroute_port())
+    env = child_env(PORT=str(_omniroute_port()))
     kwargs["env"] = env
 
     try:
@@ -925,6 +929,11 @@ def save(profile: dict) -> dict:
     The key travels in the same call for convenience but is split out here and
     never written to `settings` — a caller cannot accidentally persist it by
     passing the whole form object through.
+
+    A saved key stays with the host it was given for: an edit that moves the
+    profile to another one and brings no key leaves it with none. Kept, it went
+    to whatever address the edit named at the next model list, and a browser
+    using this PC could make that edit though it may not export a key.
     """
     name = (profile.get("name") or "").strip()
     if not name:
@@ -943,6 +952,15 @@ def save(profile: dict) -> dict:
         record["models"] = sorted(set(record["models"] + [record["model"]]))
     if not record["model"] and record["models"]:
         record["model"] = record["models"][0]
+
+    moved = bool(existing) and not same_host(str(existing.get("base_url") or ""), record["base_url"])
+    # Before the new address is saved, so there is no moment with both.
+    if moved and profile.get("api_key") is None and has_key(name):
+        if not set_key(name, ""):
+            raise ValueError("The key saved for the old address couldn't be removed, so the address wasn't changed. "
+                             "Enter the key for the new address, or remove this provider and add it again.")
+        if active_name() == name:
+            os.environ.pop("PRIMNOX_API_KEY", None)
 
     rows = [p for p in profiles() if p["name"] != name]
     rows.append(record)
@@ -1009,8 +1027,16 @@ def activate(name: str) -> dict:
     return profile
 
 
+# Read as this file loads: later the same variables are written by the settings and the profiles.
+_GIVEN = bool(os.getenv("PRIMNOX_BASE_URL", "").strip() and os.getenv("PRIMNOX_MODEL", "").strip())
+
+
 def apply_active() -> str | None:
     """Re-apply the active profile at boot. Returns its name, or None."""
+    if _GIVEN:
+        # Someone started this engine with a model of their own (documentation: environment.md). It
+        # held on the first start only: from the second, the saved profile replaced it.
+        return None
     name = active_name()
     if not name:
         return None

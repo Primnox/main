@@ -50,6 +50,7 @@ import { api, type CodeEffort, type CodeMode, type CodeSearchHit, type CodeSessi
 import { codeError } from '../code/errors';
 import { foldAllowed, foldExploration, isFinal, latestContext, gatherThinking, readingFacts, type CodeTurn, type Item, type PermissionItem, type ToolItem } from '../code/codeFold';
 import { useCodeSession, useCodeSessions } from '../code/useCode';
+import { FIX_CHECK_PROMPT, StrongerModel } from '../code/StrongerModel';
 import {
   ChangesButton,
   ChangesDrawer,
@@ -2202,6 +2203,11 @@ function Session({
                 onAnswer={code.answer}
                 onRetry={() => code.retry(t.id).catch((e) => setActionError(codeError(e)))}
                 newest={i === turns.length - 1}
+                onOtherModel={
+                  i === turns.length - 1 && !running
+                    ? (profile) => void api.send(session.id, FIX_CHECK_PROMPT, [], profile).catch((e) => setActionError(codeError(e)))
+                    : undefined
+                }
                 onComment={comment}
                 onOpenFile={openFile}
                 onOpenArtifact={setArtifactId}
@@ -2506,6 +2512,7 @@ function TurnBlock({
   newest = true,
   onAnswer,
   onRetry,
+  onOtherModel,
   onComment,
   onOpenFile,
   onOpenArtifact,
@@ -2527,6 +2534,8 @@ function TurnBlock({
   newest?: boolean;
   onAnswer: (jobId: string, choice: string, text?: string) => Promise<unknown>;
   onRetry: () => void;
+  /** Set on the last request, once finished: goes on with another saved model. */
+  onOtherModel?: (profile: string) => void;
   onComment: (path: string, line: string, note: string) => void;
   onOpenFile: (path: string, line?: number) => void;
   onOpenArtifact: (id: string) => void;
@@ -2673,6 +2682,7 @@ function TurnBlock({
             )}
           </div>
         )}
+        {onOtherModel && !live && turn.items.some((it) => it.k === 'notice' && it.code === 'check_failing') && <StrongerModel onChoose={onOtherModel} />}
         {turn.status === 'failed' && turn.error && (
           <MessageBar intent="error" layout="multiline" data-jump="error">
             <MessageBarBody>{turn.error.message}</MessageBarBody>
@@ -2910,6 +2920,8 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
     case 'code_stop':
       return { verb: 'Stop', target: String(a.id ?? ''), icon: <PnxTerminal20 style={{ width: 16, height: 16 }} /> };
     case 'code_browser':
+      if (/\.html?$/i.test(String(a.url ?? '')) && !/^([a-z]+:|localhost|127\.|:?\d{2,5}\/)/i.test(String(a.url)))
+        return { verb: 'Look at', target: String(a.url), icon: <PnxGlobe16 /> };
       return { verb: 'Open in browser', target: String(a.url ?? '').replace(/^https?:\/\//, ''), icon: <PnxGlobe16 /> };
     default: {
       const first = Object.values(a).find((v) => typeof v === 'string') as string | undefined;

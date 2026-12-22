@@ -272,11 +272,53 @@ def _planning(chars):
 
 def test_a_code_session_that_only_plans_is_told_to_act(monkeypatch, tmp_path):
     write = [{"index": 0, "function": {"name": "code_write", "arguments": json.dumps({"path": "a.txt", "content": "hello"})}}]
-    sent, turn = _code_turn(monkeypatch, tmp_path, _planning(60_000), _reply(calls=write), _reply("Wrote it."))
+    sent, turn = _code_turn(monkeypatch, tmp_path, _planning(120_000), _reply(calls=write), _reply("Wrote it."))
     assert (tmp_path / "a.txt").read_text() == "hello"
     assert turn["status"] == "completed" and turn["assistant_message"]["text"] == "Wrote it."
+    # The step it was sent back to thinks as little as it can, and only until it has written something.
+    assert [b.get("reasoning_effort") for b in sent] == [None, "low", None]
     told = sent[1]["messages"][-1]["content"]
     assert "Act now" in told and "The end of your planning" in told and "Build the app" in told
+
+
+def _writing(text, piece=500):
+    """A reply that is one code_write call, `text` its content, arriving in pieces."""
+    args = json.dumps({"path": "long.txt", "content": text})
+    calls = [{"index": 0, "function": {"name": "code_write", "arguments": args[:piece]}}]
+    pieces = [{"choices": [{"delta": {"tool_calls": calls}}]}]
+    pieces += [{"choices": [{"delta": {"tool_calls": [{"index": 0, "function": {"arguments": args[i:i + piece]}}]}}]}
+               for i in range(piece, len(args), piece)]
+    return io.BytesIO(b"".join(b"data: " + json.dumps(p).encode() + b"\n" for p in pieces) + _reply("", thinking="").getvalue())
+
+
+@pytest.mark.parametrize("text", ["SELECT DISTINCT a FROM x UNION ALL SELECT DISTINCT a FROM y GROUP BY a, 3;\n" * 2_000,
+                                  "".join(f"case {n}: {n * 7919 % 10_007}\n" for n in range(20_000 * 3))])
+def test_a_call_that_never_ends_is_stopped_and_told_to_be_short(monkeypatch, tmp_path, text):
+    """2026-12-22: one command reached 409,306 characters, and a test file 27,857 lines."""
+    sent, turn = _code_turn(monkeypatch, tmp_path, _writing(text), _reply("Short this time.", thinking=""))
+    assert not (tmp_path / "long.txt").exists() and turn["assistant_message"]["text"] == "Short this time."
+    assert "not coming to an end" in sent[1]["messages"][-1]["content"]
+
+
+def test_a_long_file_that_does_end_is_written(monkeypatch, tmp_path):
+    """An illustrated page is this long, and one was stopped at 120,426 characters."""
+    text = "".join(f"def f{n}(x):\n    return x + {n * 31}\n\n\n" for n in range(5_500))
+    assert 200_000 < len(text) < 280_000
+    _code_turn(monkeypatch, tmp_path, _writing(text), _reply("Written.", thinking=""))
+    assert (tmp_path / "long.txt").read_text() == text
+
+
+def test_code_leaves_a_hosted_model_its_own_temperature(monkeypatch, tmp_path):
+    sent, _turn = _code_turn(monkeypatch, tmp_path, _reply("Hi.", thinking=""))
+    assert "temperature" not in sent[0]
+    monkeypatch.setenv("PRIMNOX2_MODELS_TEMPERATURE", "0.4")          # the person's own choice
+    (tmp_path / "b").mkdir()
+    sent, _turn = _code_turn(monkeypatch, tmp_path / "b", _reply("Hi.", thinking=""))
+    assert sent[0]["temperature"] == 0.4
+    monkeypatch.delenv("PRIMNOX2_MODELS_TEMPERATURE")
+    sent, provider = _serve(monkeypatch, _reply("Hi."))
+    _ask(provider)
+    assert sent[0]["temperature"] == 0
 
 
 def test_a_code_session_may_think_for_a_while(monkeypatch, tmp_path):
@@ -333,16 +375,14 @@ def test_a_code_job_gets_more_steps_than_a_chat(monkeypatch, tmp_path):
     assert turn["assistant_message"]["text"].endswith("Built.")
 
 
-def test_deepseek_has_no_step_limit_unless_the_person_set_one(monkeypatch):
+def test_every_model_has_500_steps_in_chat_and_in_code(monkeypatch):
     from primnox2.settings import tunables
     for code in (False, True):
-        assert runtime.max_tool_steps(code, "deepseek/deepseek-v4.1-flash-1214") == runtime.NO_LIMIT
-        assert runtime.max_tool_steps(code, "deepseek-chat") == runtime.NO_LIMIT
-    assert runtime.max_tool_steps(True, "openai/gpt-6-luna") == 150 and runtime.max_tool_steps(False, "") == 30
-    assert runtime.max_tool_steps(True, "someone/not-deepseek") == 150
+        for model in ("deepseek/deepseek-v4.1-flash-1214", "deepseek-chat", "openai/gpt-6-luna", "qwen2.5:7b", ""):
+            assert runtime.max_tool_steps(code, model) == 500
     real = tunables.get
     monkeypatch.setattr(tunables, "get", lambda k: 12 if k == "tools.code_max_steps" else real(k))
-    assert runtime.max_tool_steps(True, "deepseek/deepseek-v4.1-flash") == 12
+    assert runtime.max_tool_steps(True, "deepseek/deepseek-v4.1-flash") == 12 and runtime.max_tool_steps(False, "deepseek-chat") == 500
 
 
 def _write_call(n, text=None):

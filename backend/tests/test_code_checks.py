@@ -118,3 +118,46 @@ def test_remember_adds_a_line_to_the_file_primnox_reads(tmp_path):
     assert (tmp_path / "CLAUDE.md").read_text() == "# Rules\nBe brief.\n- tabs, not spaces\n"
     with pytest.raises(ValueError):
         code_tools.remember(tmp_path, "   ")
+
+
+def test_one_that_never_passes_offers_another_model_and_one_that_is_fixed_does_not(session, model):
+    from conftest import run_turn, wait_for_turn
+    from primnox2.kernel.events import bus
+    conv, folder = session
+    checks.set_command(folder, CHECK)
+
+    def said(tid):
+        return [e["payload"]["code"] for e in bus.replay(0, [conv]) if e["kind"] == "turn.notice" and e["turn_id"] == tid]
+    bad = _block("code_write", {"path": "a.py", "content": "x = 'BAD'\n"})
+    worse = _block("code_write", {"path": "a.py", "content": "x = 'BAD' + ''\n"})
+    model(bad, "Done.", worse, "Done now.", bad, "Really done.", "It still fails: BAD is needed.")
+    tid = run_turn(conv, "change x")
+    assert wait_for_turn(tid) == "completed"
+    assert said(tid) == ["check_failing"], [(e["kind"], str(e["payload"])[:80]) for e in bus.replay(0, [conv]) if e["kind"] != "token"]
+
+    model(bad, "Done.", _block("code_write", {"path": "a.py", "content": "x = 'GOOD'\n"}), "Fixed.")
+    tid = run_turn(conv, "change x again")
+    assert wait_for_turn(tid) == "completed" and said(tid) == []
+    checks.set_command(folder, None)
+
+
+def test_a_failed_check_makes_the_rest_of_the_turn_think_harder(session, monkeypatch):
+    from conftest import run_turn, wait_for_turn
+    conv, folder = session
+    checks.set_command(folder, CHECK)
+    replies = [_block("code_write", {"path": "a.py", "content": "x = 'BAD'\n"}), "Done.",
+               _block("code_write", {"path": "a.py", "content": "x = 'GOOD'\n"}), "Fixed."]
+    levels = []
+
+    def stream(messages, usage=None, **_):
+        levels.append(gateway.effort_for_request(is_local=False))
+        yield replies[len(levels) - 1]
+    monkeypatch.setattr(gateway, "stream_completion", stream)
+    wait_for_turn(run_turn(conv, "make x good"))
+    assert levels == ["auto", "auto", "medium", "medium"]
+    # Chosen by the person: left alone.
+    sessions.set_effort(conv, "low")
+    levels.clear()
+    wait_for_turn(run_turn(conv, "make x good"))
+    assert set(levels) == {"low"}
+    checks.set_command(folder, None)

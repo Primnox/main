@@ -2713,6 +2713,7 @@ name = "primnox2"
 version = "2.0.0-alpha.4"
 dependencies = [
  "base64 0.22.1",
+ "getrandom 0.3.4",
  "serde",
  "serde_json",
  "tauri",

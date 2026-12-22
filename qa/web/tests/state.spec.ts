@@ -184,3 +184,22 @@ test('ST-012 a chat can be linked to: its address is its own', sev('S3'), async 
   await expect(asks).toHaveCount(1);
   expect((await asks.first().textContent())!.endsWith('link me')).toBe(true);
 });
+
+test('ST-030 a shortcut pressed while a screen is still opening is not undone', sev('S2'), async ({ app }) => {
+  const p = app.page;
+  // The browser holds a screen's change until it has a picture of the old one: usually a frame, here long enough to press in.
+  await p.addInitScript(() => {
+    (document as unknown as { startViewTransition: unknown }).startViewTransition = (update: () => void) => {
+      setTimeout(update, 1500);
+      return { ready: Promise.resolve(), finished: new Promise((r) => setTimeout(r, 1500)) };
+    };
+  });
+  for (const [keys, there] of [['Control+Shift+o', app.composer], ['Control+,', p.getByRole('tab', { name: 'Account', exact: true })]] as const) {
+    await p.goto('/#/library');
+    await p.reload();
+    await expect(p.locator('#root button').first()).toBeVisible();
+    await p.keyboard.press(keys);
+    await p.waitForTimeout(2500);
+    await expect(there, `${keys} was undone`).toBeVisible();
+  }
+});

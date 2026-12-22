@@ -1029,17 +1029,7 @@ def _detect_spans(text: str, trouble: "list[str] | None" = None) -> list[dict]:
 
     # Regex backstop (also runs while the model loads — closes the startup gap
     # for the patterns it covers).
-    regex_spans: list[dict] = []
-    for label, pattern in _REGEX_PATTERNS.items():
-        for m in re.finditer(pattern, text):
-            if label in ("API_KEY", "PIN") and m.groups():
-                s, en = m.start(1), m.end(1)
-            else:
-                s, en = m.start(), m.end()
-            # Score 1.0: a regex match is deterministic, so it is never the
-            # thing a confidence gate should be second-guessing.
-            regex_spans.append({"start": s, "end": en, "label": label,
-                                "text": text[s:en], "score": 1.0})
+    regex_spans = _regex_matches(text)
     # A regex match is whole; the model's subword pieces over the same
     # characters are not. Measured 2026-11-24: "the server ip is 10.0.0.5"
     # came back from the model as ' 10' BUILDINGNUMBER, '.' AMOUNT, '0.0.5'
@@ -1064,6 +1054,26 @@ def _detect_spans(text: str, trouble: "list[str] | None" = None) -> list[dict]:
             found.append(sp)
 
     return _propagate_to_repeats(text, found)
+
+
+def _regex_matches(text: str) -> list[dict]:
+    found: list[dict] = []
+    for label, pattern in _REGEX_PATTERNS.items():
+        for m in re.finditer(pattern, text):
+            if label in ("API_KEY", "PIN") and m.groups():
+                s, en = m.start(1), m.end(1)
+            else:
+                s, en = m.start(), m.end()
+            # Score 1.0: a regex match is deterministic, so it is never the
+            # thing a confidence gate should be second-guessing.
+            found.append({"start": s, "end": en, "label": label,
+                          "text": text[s:en], "score": 1.0})
+    return found
+
+
+def _regex_spans(text: str) -> list[dict]:
+    """What the patterns alone find, judged and merged as the whole scan's are."""
+    return _merge_and_gate(text, _regex_matches(text))
 
 
 def _minus(span: dict, cover: list[dict], text: str) -> list[dict]:
@@ -1648,6 +1658,27 @@ def _pieces_of(words: str, text: str) -> list[tuple[int, int, int]]:
     return [(at, 0, head), (last, len(words) - size, size)]
 
 
+# Replies a hosted model wrote, by hash. Sent back to it with the next step they need no reading by the
+# model that finds personal details: every word of them was either its own or a value Primnox put in for
+# a placeholder, and those are known exactly. Reading them again, beside each new tool result, was 13.3 of
+# the 13.8 seconds of Primnox's own time in three Code requests (2026-12-22).
+_written_by_host: "OrderedDict[bytes, None]" = OrderedDict()
+_WRITTEN_MOST = 4096
+
+
+def _hash(text: str) -> bytes:
+    return hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest()
+
+
+def written_by_hosted_model(text: str) -> None:
+    """`text` is a whole reply as it came from a model off this computer. Never a local one's: what it
+    wrote was made from the real values, and may hold some that nothing else in the chat does."""
+    with _found_lock:
+        _written_by_host[_hash(text)] = None
+        while len(_written_by_host) > _WRITTEN_MOST:
+            _written_by_host.popitem(last=False)
+
+
 class ScrubSession:
     """Reversible PII scrubber with a per-session placeholder map."""
 
@@ -1753,6 +1784,27 @@ class ScrubSession:
                                 "placeholder": self._to_placeholder[sp["text"]]})
         return out
 
+    def scrub_reply(self, text: str) -> str:
+        """An assistant message. One a hosted model wrote has the known values put back to their
+        placeholders, and the patterns (keys, numbers, addresses) looked for; any other is read like
+        everything else."""
+        with _found_lock:
+            known = _hash(text) in _written_by_host
+        if not known:
+            return self.scrub(text)
+        for original in sorted(self._to_placeholder, key=len, reverse=True):
+            if original in text:
+                # Whole words, as when they were found: "Al" is not in "Also".
+                text = re.sub(r"(?<!\w)" + re.escape(original) + r"(?!\w)", lambda _m, ph=self._to_placeholder[original]: ph, text)
+        spans = _regex_spans(text)
+        if not spans:
+            return text
+        for sp in spans:
+            self._placeholder_for(sp["text"], sp["label"])
+        for sp in sorted(spans, key=lambda x: x["start"], reverse=True):
+            text = text[:sp["start"]] + self._to_placeholder[sp["text"]] + text[sp["end"]:]
+        return text
+
     def rehydrate(self, text: str) -> str:
         if not text:
             return text
@@ -1785,8 +1837,8 @@ class OwnWords:
     taken out of sight. Three things keep that true:
       - only a message whose request went through the Mirror is kept (gateway._emit),
       - it is known by its whole text: one that was changed in any way is read like any other,
-      - it lives as long as the one reply. An older reply may be a local model's, which sees the
-        person's words as they are, and is read in full.
+      - it lives as long as the one reply. An older one is looked over by `scrub_reply`: read in full
+        when a local model wrote it, which sees the person's words as they are.
     """
 
     def __init__(self) -> None:

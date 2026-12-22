@@ -137,7 +137,9 @@ def all_settings() -> dict:
 
 
 def get(key: str, default=None):
-    return all_settings().get(key, default)
+    """A setting as it is in force. Its environment variable counts, given or written by
+    `apply_to_environment`: read from the store alone, PRIMNOX2_PRIVACY_MIRROR=off changed nothing."""
+    return os.environ.get(ENV_KEYS.get(key, "")) or all_settings().get(key, default)
 
 
 def set_many(values: dict) -> dict:
@@ -167,6 +169,9 @@ def set_many(values: dict) -> dict:
             rejected[key] = f"must be one of {sorted(allowed)}"
             continue
         stored[key] = text
+
+    if "provider.base_url" in stored:
+        _key_stays_home(stored["provider.base_url"])
 
     if stored:
         ts = now_ms()
@@ -208,6 +213,22 @@ def apply_to_environment() -> list[str]:
 
 
 # ── The key ──────────────────────────────────────────────────────────────────
+def _key_stays_home(base_url: str) -> None:
+    """The key was given for the address in use now. Another host gets it only if the person enters it
+    again (the route saves a key sent along with the address after this). Out of .env as well, or the
+    next start would pair the two."""
+    from .models import same_host
+    if not has_api_key() or same_host(os.getenv("PRIMNOX_BASE_URL", ""), base_url):
+        return
+    try:
+        saved = "PRIMNOX_API_KEY=" in ENV_FILE.read_text(encoding="utf-8")
+    except OSError:
+        saved = False
+    if saved:
+        set_api_key("")
+    os.environ.pop("PRIMNOX_API_KEY", None)
+
+
 def has_api_key() -> bool:
     return bool(os.getenv("PRIMNOX_API_KEY", "").strip())
 

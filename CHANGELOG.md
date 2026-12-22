@@ -6,7 +6,9 @@
   a daily limit "in the next build" that had already shipped, and What's new promised news of a next build it didn't
   have. Pages that disagree about the download now stop the site from being put together. The big box on the first
   screen looked like one to type in and did nothing: a press on it now plays the next film, its buttons say "Watch it
-  make", and the first tile has a download button. On the smallest phones Download was cut off at the edge.
+  make", and the first tile has a download button. On the smallest phones Download was cut off at the edge. The examples are new: a
+  bakery's plan becomes a pitch deck, a trip's costs a bill splitter, a thrown ball a lesson, each starting on the desk.
+  The old slides, on why bees dance, had black words on black.
 - **What Primnox is doing, on one line.** While a reply is on its way, chat said "Running a tool…" for
   everything. It now says the step itself ("Searching the web for “goa trains”…", "Reading example.com…"),
   how long that step has taken, and › opens the steps so far. Four small drops beside it take a shape for
@@ -68,8 +70,7 @@
 - **See what stayed on your device.** When the Privacy Mirror keeps part of your message from the model,
   an ink bar slides over those words. Point at a bar or press it to see your words and what the model saw
   instead. The bars come from what was really sent, so a word that went out in the clear never has one, and
-  they are still there when you open the chat again. In Code as well; a long brief, which is set out as a
-  page, says how many details were kept back and shows where.
+  they are still there when you open the chat again. (Not in Code, which goes without the Privacy Mirror.)
 - **A chat keeps its colour in the sidebar.** A small square before each name is its tile on the desk.
   Empty screens answer the pointer as tiles do, and an event's time is clear of its drawing.
 - **Small things on Home and in Settings.** Pointing at a starter writes what it would ask in the message
@@ -78,6 +79,91 @@
 - **The desk answers you.** Point at a tile and ink runs along its drawing; an event within the hour
   counts down; a tile says when its chat is still writing or has a new reply; and a chat you leave with
   New chat folds back into its tile.
+- **The engine, measured and mended.** `python -m scripts.engine_bench` runs the real engine against a stand-in model with
+  exact timing: starting, a turn, many chats at once, a long chat, Stop, a crash, a dropped line, leaks. What it found:
+  - *A stumble no longer ends the reply.* A hosted model is asked again after a 5xx or a dropped connection. Ten of thirteen
+    ordinary connection failures weren't recognised as such, so none was retried or moved to another provider.
+  - *Eight chats at once* instead of three: the last of eight waited 4.3 s before its question was even sent, now 0.4 s.
+    Reading files and building indexes can't take the room.
+  - *The Privacy Mirror reads the same text once.* A 300-line file read again after a change took 9.4 s, now 0.6 s.
+  - *Code takes fewer steps.* Run beside Claude Code on the same model and tasks (`scripts/agent_bench`), Primnox did as
+    many and took 8.7 model calls to its 5.5. Edits that need no approval now go together, with the command that checks
+    them; the project map arrives whole; the model isn't sent back what it just wrote. 6.7 calls and 23% fewer tokens.
+  - *Search in Code shows the code*, not only the line numbers, so what it finds needs no second step to read. And each
+    tool is described once in a request, not twice; the ones Code seldom needs are named until you ask for something like
+    them. A Code request starts 43% shorter, and a task takes about 55,000 tokens where it took 106,000.
+  - *A hosted model's own replies* aren't searched for personal details again: 97% of Primnox's own time in a Code request
+    went on that check. `PRIMNOX2_PRIVACY_MIRROR=off` works; it did nothing.
+  - *Code remembers what it was thinking* from one step to the next (models through OpenRouter). It started each step
+    without its own plan. It may also plan three times as long before it is told to act, and is told once that it is going
+    in circles before the request ends. One large task was cut off 12 times and never got a file written.
+  - *A tool call that never ends is stopped.* A model wrote one command 409,306 characters long, and a test file of 27,857
+    near-identical lines. Past 300,000 characters, or going round in circles, it is stopped and told to be short. Code also
+    lets a hosted model use its own temperature: ours, 0, invites such loops.
+  - *A command PowerShell can't read* comes back with the form that works, for a model that writes for another shell.
+  - *Code is quicker.* Its steps go back to a hosted model as real tool calls instead of text in our own form, which it
+    mixed up; on OpenRouter it asks for the quickest company at about the usual price (`models.speed`: 0 leaves it to
+    OpenRouter, 2 takes the quickest at any price); a command that does nothing for a minute is stopped; and after 30
+    calls with nothing changed it is asked to read your request again. On hard tasks it now takes about half the time.
+  - *Code sees the pages it builds.* The browser gave the model a page's words; now it also gets pictures at desktop and
+    phone size and a list of what is broken, cut off, overlapping, too faint or out of line (made by the Edge or Chrome on
+    the computer, without your sign-ins; `code.look` 0 switches it off). A page nobody has looked at isn't called done, and
+    looking again after a fix is no longer refused as a repeat.
+  - *500 steps in a request, for every model*, in a chat and in Code. It was 30 and 150, and no limit for DeepSeek.
+  - *Big pages get written.* A reply in Code was cut off after three minutes, in the middle of a long page; it now has
+    twenty. And a model stopped for planning without end thinks as little as it can in the next step, so it writes.
+  - *A bolder design guide.* It asked for quiet pages, and got plain ones. It now asks for something drawn that only the
+    subject could have, what people expect of the best app of its kind, and a second pass after looking. Made-up reviews
+    and user counts stay out.
+  - *Code sessions go without the Privacy Mirror.* It was busy two thirds of the time on a large project and took words in
+    code for names. A hosted model now gets a Code session's files, output and pictures as they are; chats are unchanged.
+  - *Edits land whole or not at all*, and one that breaks a Python, JSON or TOML file is said at once.
+  - *Deleting a chat* no longer reads the whole event log.
+  - *A summary that keeps failing* is tried less and less, not after every message.
+  - *A model given by `PRIMNOX_BASE_URL` and `PRIMNOX_MODEL`* holds on every start, not only the first.
+- **Long jobs in parts.** Each run of code starts with the files the answer's earlier runs made. A video rendered in six
+  parts was in six folders, and the step that joins them found none.
+- **Search finds every word, in any order**, and `"a quoted phrase"` exactly; what you typed word for word comes first. It
+  looks inside Library files too. Before, "invoice zebra" missed the chat about the zebra invoice.
+- **Thinking matched to the task.** With effort on auto, a hosted model thinks less about a rename or a typo and more
+  about a plan, a refactor or a long brief, and more again once a project's check has failed. What you choose wins;
+  `models.auto_effort` 0 switches it off. A model that refuses the setting is asked with it once, not at every step.
+- **Another model when a fix won't take.** When a project's check still fails after two tries, Code offers to go on with
+  another of your models. It asks nothing of one until you press.
+- **One connection per model service**, kept between steps instead of opened again for each one. A request that may
+  have been heard is never sent twice.
+- **Code can't bring back a file from outside the sandbox.** A script could leave a link to one of your files and have
+  Primnox collect it as its own output. Code run without a sandbox (`PRIMNOX2_ALLOW_UNSANDBOXED`) isn't given your model key.
+- **Nine security holes closed** (a full audit on 2026-12-22; each was shown working first where it could be, and has a test).
+  - *Primnox Web:* connecting GitHub accepts only an installation the signed-in GitHub account can use; another person's
+    number was accepted before, and gave access to their backup repository. The database's three sequence tables are
+    closed to users: **apply `web/supabase/migrations/0012_sequence_tables_server_only.sql`**. Signing out ends
+    remote control within half a minute; a socket kept working for as long as it stayed open.
+  - *Opening a project runs nothing it brought.* Its own git config could name a program that ran as soon as a Code
+    session looked at the git status.
+  - *A saved key stays with its host.* Changing a provider's address to another host forgets the key, and the keys set
+    for an MCP server don't follow a redirect to another host.
+  - *Programs Primnox starts aren't given the model key*: Code commands, hooks, git, MCP servers and the rest had it in
+    their environment.
+  - *The engine answers only Primnox's own window*, by a key made at each start. Any program on the PC could ask it for
+    anything, a command run in Auto included. The terminal client reads the key from the data folder.
+  - *Auto asks about more ways out*: code given to `python -c` or `node -e` that opens a connection, `git clone`,
+    `npx -y`, packages from an address, name lookups, .NET sockets, and Primnox's own address.
+  - *An artifact can't send data out through a frame inside itself* or a peer connection. A flowchart's frame is
+    sandboxed too, and in Primnox Web the Code browser links to internet pages instead of framing them.
+
+- **Refreshing Primnox Web early in a reply keeps its words.** They were first saved a second in, so a refresh before that
+  lost all of them. Now they are saved from the first word.
+- **A shortcut pressed while a screen is still opening isn't undone.** Ctrl+Shift+O just after the page loaded could land
+  back on the Library.
+- **The browser tests (`qa/web`) work again.** They looked for the old sign-in page. The freeze test no longer needs Edge.
+- **A broken character in a formula no longer breaks the chat.** Half an emoji inside maths threw while the message was
+  drawn (parse5 before 8.1.1). KaTeX is 0.19.1 as well, and PyPDF2, long unmaintained and only a fallback for pypdf,
+  is gone. Pillow has a warning with no fix released yet.
+- **Building needs Node 22.22 or newer** (24.15 on Node 24). Vite is 8, Vitest 5 and jsdom 31, for the security warnings
+  the older ones had; `npm audit` finds nothing in any of the four packages. The browsers the app is built for are the
+  same as before: Vite 8 alone would have dropped Safari before 16.4 and Chrome before 111. The web server still runs on
+  Node 20; only its tests need 22.12.
 
 - **Videos with fast cuts.** A video is now a list of scenes for Primnox's motion kit
   (`frontend/src/app/kits/motion.js`, inlined into the page like Chart.js): big type that

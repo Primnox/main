@@ -36,6 +36,9 @@ import sys
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import primnox_key  # noqa: F401,E402  - sends the app's key to it
+
 # packages/ui/src/study/shapes.tsx
 ROUND = {"tree_node", "graph_node"}
 BOXED = {"array_cell", "queue_slot", "stack_frame", "part", "actor", "box", "callout",

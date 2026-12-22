@@ -48,6 +48,12 @@ SYSTEM = (
 SCHEMA = {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"]}
 
 _running: set[str] = set()
+# A model that can't write a summary (a small one that won't answer in JSON) was asked for one after
+# every reply, for as long as the chat went on: every message cost two calls. Each failure in a row
+# now lets twice as many replies go by before the next try.
+_failed: dict[str, int] = {}
+_rest: dict[str, int] = {}
+MOST_REST = 16
 _lock = threading.Lock()
 
 
@@ -119,6 +125,12 @@ def _render(t: dict) -> str:
     return f"[Turn {t['seq']}]\nPerson: {t['user'].strip()}\nAssistant: {t['assistant'].strip()}"
 
 
+def _give_it_a_rest(conversation_id: str) -> None:
+    with _lock:
+        n = _failed[conversation_id] = _failed.get(conversation_id, 0) + 1
+        _rest[conversation_id] = min(2 ** n, MOST_REST)
+
+
 def compact(conversation_id: str, budget: int, *, call: Callable | None = None,
             model_profile: str | None = None) -> dict | None:
     """Fold the turns that have stopped fitting into the summary. Returns
@@ -181,12 +193,15 @@ def compact(conversation_id: str, budget: int, *, call: Callable | None = None,
                       SCHEMA, max_tokens=900, timeout_s=120.0)
     except Exception:
         log.warning("summarising %s did not finish", conversation_id, exc_info=True)
+        _give_it_a_rest(conversation_id)
         return None
     data = getattr(result, "data", None)
     text = str(data.get("summary") or "").strip() if isinstance(data, dict) else ""
     if not text:
         log.info("summarising %s gave nothing: %s", conversation_id, getattr(result, "error", None))
+        _give_it_a_rest(conversation_id)
         return None
+    _failed.pop(conversation_id, None)
     text = text[:SUMMARY_MAX_CHARS]
     # The fingerprint of the turns as they were read. Rewound, edited or
     # deleted while the model was writing: what it read is gone, so nothing
@@ -228,6 +243,9 @@ def schedule(conversation_id: str, tokens: int, budget: int, dropped: int, *, in
         return False
     with _lock:
         if conversation_id in _running:
+            return False
+        if _rest.get(conversation_id, 0) > 0:
+            _rest[conversation_id] -= 1
             return False
         _running.add(conversation_id)
 

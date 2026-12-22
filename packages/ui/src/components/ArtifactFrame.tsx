@@ -20,6 +20,14 @@ import { stripArtifactLibTags, useArtifactLibScripts } from './artifactLibs';
  *      artifact behave the same with the network unplugged.
  *   3. No allow-popups, allow-top-navigation, allow-forms or allow-modals, so
  *      the page cannot open a window, take over the tab or submit anywhere.
+ *
+ * A CSP has two gaps, both measured in Chromium (2026-12-22) with a page that
+ * sent a secret to a listener, and both closed elsewhere:
+ *
+ *   - It doesn't govern the frame going somewhere itself (location.href, a meta
+ *     refresh). Only the page that holds the frame can say where a frame may go:
+ *     frame-src in frontend/index.html.
+ *   - It doesn't govern WebRTC. NO_WAY_OUT below takes that away.
  */
 export const ARTIFACT_CSP = [
   "default-src 'none'",
@@ -87,8 +95,25 @@ get length(){return m.size}};Object.defineProperty(window,'localStorage',{value:
  * page's own handlers: a page that uses Escape itself (closing its own dialog)
  * calls preventDefault, and the app leaves it alone. */
 const ESCAPE_SHIM = `<script>window.addEventListener('keydown',function(e){if(e.key==='Escape'&&!e.defaultPrevented)parent.postMessage({pnxEscape:true},'*')});</script>`;
+/* What no CSP directive covers. WebRTC sends packets to any address the page names (connect-src
+ * doesn't apply and Chromium has no `webrtc` directive), so it is removed. A frame inside the page
+ * would bring a fresh copy of it, and `frame-src 'none'` stops neither srcdoc nor javascript:
+ * frames, so frames are taken out as they appear: a MutationObserver runs before the frame's own
+ * document can. Shadow trees are watched as they are made; the ways to make one from markup, which
+ * nothing can watch, are off (withArtifactCsp drops the attribute). The natives it uses are kept
+ * first and called through Reflect.apply, so the page can't swap them. */
+const NO_WAY_OUT = `<script>(function(){['RTCPeerConnection','webkitRTCPeerConnection','RTCDataChannel','RTCIceTransport'].forEach(function(n){try{delete window[n]}catch(e){}});
+var apply=Reflect.apply,remove=Element.prototype.remove,MO=MutationObserver,observe=MO.prototype.observe,
+inDoc=Document.prototype.querySelectorAll,inTree=DocumentFragment.prototype.querySelectorAll,shadow=Element.prototype.attachShadow;
+function watch(root,all){function sweep(){var l=apply(all,root,['iframe,frame,object,embed,fencedframe,portal']);for(var i=0;l[i];i++)apply(remove,l[i],[])}
+apply(observe,new MO(sweep),[root,{childList:true,subtree:true}]);sweep()}
+watch(document,inDoc);
+Element.prototype.attachShadow=function(o){var r=apply(shadow,this,[o]);watch(r,inTree);return r};
+[[Element.prototype,'setHTMLUnsafe'],[ShadowRoot.prototype,'setHTMLUnsafe'],[Document,'parseHTMLUnsafe']].forEach(function(p){try{delete p[0][p[1]]}catch(e){}})})();</script>`;
 const MAX_DOWNLOAD_BYTES = 50 * 1024 * 1024;
-const FIRST = META + STORAGE_SHIM + DOWNLOAD_SHIM + ESCAPE_SHIM;
+/* Looking a name up is a message too, and no CSP directive covers it. Once off, a page can't turn it on. */
+const NO_LOOKUPS = '<meta http-equiv="x-dns-prefetch-control" content="off">';
+const SHIMS = NO_LOOKUPS + STORAGE_SHIM + DOWNLOAD_SHIM + ESCAPE_SHIM + NO_WAY_OUT;
 
 /* `allow-forms` on top of the preview sandbox. Without it the browser never
  * fires `submit`, so every "type and press Add" page was dead. Nothing can be
@@ -96,8 +121,13 @@ const FIRST = META + STORAGE_SHIM + DOWNLOAD_SHIM + ESCAPE_SHIM;
 export const ARTIFACT_SANDBOX = `${PREVIEW_SANDBOX} allow-forms`;
 
 /** The page with the CSP as the very first thing in it. A meta policy only
- *  governs what comes after it, so it goes straight after `<head>` (or
- *  `<html>`, or the doctype) and before anything the model wrote. Existing
+ *  governs what comes after it, so it goes before everything the model wrote:
+ *  nothing here looks for the page's own `<head>`. It used to, and the first
+ *  `<head` in the text could be inside a comment (the policy landed there and
+ *  did nothing) or come after a script that had already run. The parser folds
+ *  the page's own `<html>` and `<head>` tags into the ones opened here, their
+ *  attributes included; only its doctype is repeated in front, so that a page
+ *  in standards mode stays in it. Existing
  *  `<base>` tags are dropped: a base could point relative URLs anywhere, and
  *  `base-uri 'none'` only stops a base the CSP can see being SET.
  *
@@ -106,15 +136,11 @@ export const ARTIFACT_SANDBOX = `${PREVIEW_SANDBOX} allow-forms`;
  *  is still governed by the CSP and is ready before the page's own scripts. The
  *  CDN tags it replaces are removed from the page. */
 export function withArtifactCsp(html: string, libs = '', stored?: Record<string, string> | null): string {
-  const source = stripArtifactLibTags(html.replace(/<base\b[^>]*>/gi, ''));
-  const first = (stored ? META + persistentShim(stored) + STORAGE_SHIM + DOWNLOAD_SHIM + ESCAPE_SHIM : FIRST) + libs;
-  const head = /<head\b[^>]*>/i.exec(source);
-  if (head) return source.slice(0, head.index + head[0].length) + first + source.slice(head.index + head[0].length);
-  const root = /<html\b[^>]*>/i.exec(source);
-  if (root) return source.slice(0, root.index + root[0].length) + `<head>${first}</head>` + source.slice(root.index + root[0].length);
-  const doctype = /^\s*<!doctype[^>]*>/i.exec(source);
-  if (doctype) return doctype[0] + `<head>${first}</head>` + source.slice(doctype[0].length);
-  return `<head>${first}</head>` + source;
+  const source = stripArtifactLibTags(
+    html.replace(/^\uFEFF/, '').replace(/<base\b[^>]*>/gi, '').replace(/\bshadowrootmode\b/gi, 'pnxshadowmode'),
+  );
+  const doctype = /^\s*(?:<!--[\s\S]*?-->\s*)*(<!doctype[^>]*>)/i.exec(source)?.[1] ?? '';
+  return `${doctype}<head>${META}${stored ? persistentShim(stored) : ''}${SHIMS}${libs}${source}`;
 }
 
 /** An SVG as an image URL. Shown through <img>, a browser runs no script in it

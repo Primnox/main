@@ -46,6 +46,14 @@ FLUSH_TOKENS = 5
 # ingestion does not hold a conversation open indefinitely.
 ASSET_WAIT_S = 120
 
+# Replies being written at once, across chats and Code sessions. A reply holds a worker for as long as
+# the model takes, so at three the fourth chat's question wasn't sent until one of the others had ended:
+# 8 chats with 2-second replies left the last waiting 4.3 s, and real replies take a minute (2026-12-22).
+# A model on this computer has a line of its own (models/local_slots.py).
+CHATS_AT_ONCE = 8
+# Reading files and building indexes is work for this computer's processor, so not more of that than before.
+BACKGROUND_AT_ONCE = 3
+
 
 def _predicted_steps(question: str) -> int:
     """How many tool steps this question looks like it needs.
@@ -138,7 +146,7 @@ def enqueue(turn_id: str | None, kind: str, payload: dict, *, idempotent: bool =
 
 
 class Scheduler:
-    def __init__(self, workers: int = 3) -> None:
+    def __init__(self, workers: int = CHATS_AT_ONCE) -> None:
         self.workers = workers
         self._threads: list[threading.Thread] = []
         self._stop = threading.Event()
@@ -232,6 +240,9 @@ class Scheduler:
         if job is not None:
             return job
 
+        # Most looks find nothing. This one takes no lock; BEGIN IMMEDIATE below takes the only writer's.
+        if db.connect().execute("SELECT 1 FROM jobs WHERE status='queued' LIMIT 1").fetchone() is None:
+            return None
         with db.tx() as c:
             # One reply at a time per conversation (tracker 2.7). With several
             # workers, a second message sent while the first reply streamed
@@ -241,7 +252,9 @@ class Scheduler:
             # a job a handler forgot to finish can't hold the conversation
             # forever.
             row = c.execute(
-                "SELECT j.* FROM jobs j WHERE j.status='queued' AND NOT ("
+                "SELECT j.* FROM jobs j WHERE j.status='queued'"
+                "  AND (j.kind GLOB 'chat.*' OR (SELECT COUNT(*) FROM jobs b WHERE b.status='running'"
+                f"        AND b.kind NOT GLOB 'chat.*') < {BACKGROUND_AT_ONCE}) AND NOT ("
                 "  j.kind='chat.reply' AND EXISTS ("
                 "    SELECT 1 FROM jobs r"
                 "      JOIN turns rt ON rt.id = r.turn_id"
@@ -267,6 +280,9 @@ class Scheduler:
                     _wake.wait(timeout=0.5)
                     _wake.clear()
                     continue
+                # Two jobs that arrive together are one wake-up, and the first worker to see it clears
+                # it. Passed on, so the second isn't left for the next look.
+                _wake.set()
                 try:
                     self._run(job)
                 except Exception:
@@ -332,7 +348,7 @@ class Scheduler:
             # "think hard", "ultrathink": more effort for this request only, as
             # in Claude Code. Never less than the session's own.
             level = gateway.effort_from_words(str(payload.get("text") or ""), level)
-        with gateway.effort(level), gateway.conversation(cid):
+        with gateway.effort(level, _automatic_effort(cid, payload) if cid else None), gateway.conversation(cid):
             handler(self, job)
 
     def _run_chat(self, job: dict) -> None:
@@ -503,6 +519,10 @@ class Scheduler:
         # guard, yet does nothing each time (RV-032, 2026-11-24: seven in a row).
         no_change_streak = 0
         blocked_repeats = 0
+        circling_told = False
+        quiet_calls, next_think = 0, _THINK_AGAIN_AT
+        unseen_pages: set[str] = set()          # .html files changed and not looked at since
+        told_to_look = False
         # Whether a tool actually acted on a window this turn, and whether an
         # unbacked "it has been done" has already been challenged once.
         acted_on_screen = False
@@ -524,6 +544,7 @@ class Scheduler:
         # how many times it has run by itself this turn (coding/checks.py).
         edited_since_check = False
         auto_checks = 0
+        check_beaten = False            # the last time it ran it failed, and not for the first time
         stop_hooks = 0
         # Why the loop ended early, when it did. Decides whether the model gets
         # one last call to answer from what it has, and what the turn says
@@ -579,12 +600,16 @@ class Scheduler:
                 bus.emit("token", {"text": "\n\n"},
                          conversation_id=conversation_id, turn_id=turn_id)
 
+            # A step cut short that others followed left nothing out: one long request said twice that
+            # its reply "stops partway", above an answer that was whole (2026-12-22).
+            totals.pop("cut_off_why", None)
             step_scrub_map: list = []
             step_thinking: list[str] = []
             shown_before = len(visible_total)
             # The first step sends the message itself; later ones send it again.
             hears = gateway.telling_hidden(payload["text"], say_hidden) if step == 0 else nullcontext()
-            with hears, gateway.same_reply(own_words), gateway.offering(tools.schemas_in(preamble), forced=offer_next):
+            with (hears, gateway.same_reply(own_words), gateway.offering(tools.schemas_in(preamble), forced=offer_next),
+                  gateway.act_now(bool(totals.get("plans_stopped")))):
                 reply, stopped = self._stream_once(job, turn_id, conversation_id,
                                                    messages, visible_total, totals,
                                                    scrub_map_out=step_scrub_map,
@@ -634,7 +659,8 @@ class Scheduler:
             # More calls in the same reply. Ones that only read run in this same
             # step, after the first (`_batch`); anything else waits, and the
             # model is told so. They used to be dropped without a word.
-            batch, not_run = _batch(call, calls) if ask is None else ([], [])
+            batch, not_run = (_batch(call, calls, edits=len(calls) > 1 and _edits_go_together(conversation_id))
+                              if ask is None else ([], []))
             if call is None and step_thinking:
                 # gpt-oss on Groq ends its REASONING with the tool block and then
                 # replies "Your mom's birthday has been saved." with nothing run.
@@ -678,7 +704,8 @@ class Scheduler:
             lost = (not totals["tool_calls"] and not silences and not totals.get("refused")
                     and bool("".join(step_thinking).strip() or totals.get("output_tokens")))
             overthought = totals.pop("overthought", False)
-            if (call is None and (totals["tool_calls"] or lost or overthought) and silences < _MAX_SILENCES
+            runaway = totals.pop("runaway", 0)
+            if (call is None and (totals["tool_calls"] or lost or overthought or runaway) and silences < _MAX_SILENCES
                     and step < max_steps
                     and not _strip_breadcrumbs("".join(visible_total[shown_before:])).strip()):
                 # Measured 2026-12-17 (a Downloads tidy through Jev Router): four
@@ -691,8 +718,18 @@ class Scheduler:
                 del visible_total[shown_before:]
                 step_prose.pop()
                 thought = "".join(step_thinking).strip()[-(4000 if overthought else 400):]
-                messages.append({"role": "assistant", "content": reply.strip() or "(no reply)"})
+                messages.append({"role": "assistant", "content": reply.strip() or "(no reply)",
+                                 **(gateway.own_thinking("".join(step_thinking)) if overthought else {})})
+                if runaway:
+                    messages.append({"role": "user", "content":
+                                     f"[check] You were stopped: your last tool call had grown to {runaway:,} characters and was "
+                                     "not coming to an end, so it did not run and nothing in it was kept. Do it again, short: "
+                                     "a few cases, not every one, and a long file in parts."
+                                     + "\n\nThe request is still: " + payload["text"]})
+                    _routing_log.warning("turn %s: a tool call ran away at %d characters; told to be short", turn_id, runaway)
+                    continue
                 if overthought:
+                    totals["plans_stopped"] = True
                     messages.append({"role": "user", "content":
                                      "[check] You were stopped: you planned for a long time and nothing was saved, "
                                      "because only what a tool writes is kept. Act now. Make the next tool call, for "
@@ -785,8 +822,22 @@ class Scheduler:
                                      + "\n\nThe request is still: " + payload["text"]})
                     _routing_log.info("turn %s ended on a promise %r; challenged", turn_id, promise)
                     continue
+                if unseen_pages and not told_to_look and step < max_steps and _can_look():
+                    told_to_look = True
+                    del visible_total[shown_before:]
+                    step_prose.pop()
+                    messages.append({"role": "assistant", "content": reply})
+                    messages.append({"role": "user", "content":
+                                     f"[check] You changed {', '.join(sorted(unseen_pages)[:3])} and have not looked at it since. Open it "
+                                     "with code_browser (its path is enough), look at the pictures as the person will, and put right "
+                                     "what is broken, cramped, empty or dull. Then finish. The user did not see your reply above, so "
+                                     "do not refer to it." + "\n\nThe request is still: " + payload["text"]})
+                    _routing_log.info("turn %s: a page was changed and not looked at", turn_id)
+                    continue
                 failed_check = (None if not edited_since_check or step >= max_steps
                                 else _project_check(ctx, auto_checks))
+                if edited_since_check and auto_checks < _code_checks().MAX_AUTO:
+                    check_beaten = failed_check is not None and auto_checks > 0
                 edited_since_check = False
                 if failed_check is not None:
                     # The project's own check (Aider's lint-and-fix loop, Claude
@@ -794,6 +845,7 @@ class Scheduler:
                     # the turn goes on with the output, twice to fix it and a
                     # third time only to say plainly what still fails.
                     auto_checks += 1
+                    gateway.think_harder()
                     del visible_total[shown_before:]
                     step_prose.pop()
                     messages.append({"role": "assistant", "content": reply})
@@ -882,17 +934,32 @@ class Scheduler:
                     call = {**call, "arguments": {**args, "start_line": resume}}
             key = _call_key(call)
             earlier = seen_calls.get(key)
+            answered: list[tuple[dict, str]] = []           # calls of this reply that need no running
+            if in_code and earlier is not None and _repeat_is_pointless(call["name"], earlier):
+                # An edit sent again together with the command that checks it: the edit is passed over and
+                # the command runs. Measured 2026-12-22: both were refused, twice, and the request ended
+                # with the work half done.
+                fresh = [c for c in calls if c is not call and not c.get("malformed") and not (
+                    _call_key(c) in seen_calls and _repeat_is_pointless(c["name"], seen_calls[_call_key(c)]))]
+                if fresh:
+                    answered = [(c, _repeat_note(c["name"], seen_calls[_call_key(c)])) for c in calls
+                                if not c.get("malformed") and c not in fresh and _call_key(c) in seen_calls]
+                    call = fresh[0]
+                    batch, not_run = _batch(call, fresh, edits=len(fresh) > 1 and _edits_go_together(conversation_id))
+                    key = _call_key(call)
+                    earlier = seen_calls.get(key)
             if earlier is not None and _repeat_is_pointless(call["name"], earlier):
                 # Not run again: it would fail the same way, or do the same
                 # thing twice. The model is told so, with the result it
                 # already has, instead of a second identical side effect.
                 blocked_repeats += 1
-                if blocked_repeats > 1:
+                if blocked_repeats > (3 if in_code else 1):
                     ended_early = "repeating"
                     break
-                messages.append({"role": "assistant", "content": reply})
-                messages.append({"role": "user", "content": _repeat_note(call["name"], earlier)
-                                 + f'\n\nThe request is still: {payload["text"]}'})
+                note = _repeat_note(call["name"], earlier) + f'\n\nThe request is still: {payload["text"]}'
+                as_call, as_answer = gateway.step_record([(call, note)])
+                messages.append({"role": "assistant", "content": reply, **gateway.own_thinking("".join(step_thinking)), **as_call})
+                messages.append({"role": "user", "content": note, **as_answer})
                 continue
 
             turns.set_status(turn_id, "tool_running")
@@ -947,11 +1014,19 @@ class Scheduler:
                     read_next[path_arg] = int(unread.group(1))
                 else:
                     read_next.pop(path_arg, None)
+            circling = ""
             if call["name"] in _OBSERVING and streak >= _REPEAT_END_AT:
                 # The same read, with the same answer, five times over: the
                 # model is circling, not looking.
-                ended_early = "repeating"
-                break
+                if not in_code or circling_told:
+                    ended_early = "repeating"
+                    break
+                # In Code it is told first, once. Measured 2026-12-22: the model listed the
+                # project five times with no path, thinking "I need to pass path", and a large
+                # task ended after nine seconds.
+                circling_told = True
+                seen_calls[key]["streak"] = 1
+                circling = _circling_note(call["name"], call.get("arguments"), streak)
             # The same tool failing again and again with DIFFERENT arguments
             # slips past the identical-call guard above. Measured 2026-11-21:
             # list_folder refused 19 times in a row ("outside the folders I can
@@ -1056,8 +1131,15 @@ class Scheduler:
                               "times in a row. Trying more variations will not help: answer "
                               "the user with what failed and why, or use a different tool.")
             extra_texts: list[str] = []
+            exchange = [(call, "")]
+            extra_results: list[dict] = []
             in_this_reply = {key}
-            for extra in batch:
+            why_not = ("Only calls that just read run together; one that changes something runs alone. "
+                       "Send it again on its own.")
+            if batch and call["name"] in _EDITS and result.get("status", "success") != "success":
+                not_run, batch = [c["name"] for c in batch] + not_run, []
+                why_not = "The edit before them failed. Put that right first, then send them again."
+            for n, extra in enumerate(batch):
                 # Reads asked for together, run in this step: Claude Code reads five
                 # files at once, and here each was its own round trip that re-sent
                 # the whole conversation (an 84-slide deck took 30 of them).
@@ -1076,6 +1158,10 @@ class Scheduler:
                                          "hash": _result_fingerprint(extra_result, None), "streak": 1}
                 if extra_result.get("status", "success") == "success":
                     any_tool_succeeded = True
+                if extra["name"] in _EDITS and extra_result.get("status", "success") == "success":
+                    edited_since_check = True
+                elif extra["name"] == "code_check":
+                    edited_since_check = False
                 if extra["name"] == "read_file" and isinstance(extra.get("arguments"), dict):
                     unread = _NOT_READ_YET.search(extra_result.get("output") or "")
                     if unread:
@@ -1084,9 +1170,14 @@ class Scheduler:
                     tools.format_result(extra_result, reading=extra["name"] in READING_TOOLS,
                                         request=payload["text"]),
                     extra_result, whole=_sent_whole(extra["name"])))
+                exchange.append((extra, extra_texts[-1]))
+                extra_results.append(extra_result)
+                if extra["name"] in _EDITS and extra_result.get("status", "success") != "success" and batch[n + 1:]:
+                    not_run = [c["name"] for c in batch[n + 1:]] + not_run
+                    why_not = "The edit before them failed. Put that right first, then send them again."
+                    break
             if not_run:
-                sent_text += ("\n\nNot run: " + ", ".join(not_run) + ". Only calls that just read run "
-                              "together; one that changes something runs alone. Send it again on its own.")
+                sent_text += "\n\nNot run: " + ", ".join(not_run) + ". " + why_not
             # What the user typed while this step ran (steering.py). After the
             # result, so the model reads what happened and then the correction.
             notes = steering.take(turn_id)
@@ -1094,7 +1185,22 @@ class Scheduler:
                 bus.emit("turn.note", {"note_id": note["id"], "text": note["text"],
                                        "status": "delivered"},
                          conversation_id=conversation_id, turn_id=turn_id)
-            messages.append({"role": "assistant", "content": reply})
+            if in_code:
+                for c, r in ((call, result), *zip([c for c, _ in exchange[1:]], extra_results)):
+                    if r.get("status", "success") == "success":
+                        if c["name"] == "code_browser":
+                            unseen_pages.clear()
+                        elif c["name"] in _EDITS and re.search(r"\.html?$", str((c.get("arguments") or {}).get("path") or ""), re.I):
+                            unseen_pages.add(str(c["arguments"]["path"]))
+                if any(c["name"] in _EDITS and (seen_calls.get(_call_key(c)) or {}).get("status") == "success"
+                       for c, _ in exchange):
+                    quiet_calls, next_think = 0, _THINK_AGAIN_AT
+                    totals.pop("plans_stopped", None)       # it acted: the next hard part may be thought about
+                else:
+                    quiet_calls += len(exchange)
+                if quiet_calls >= next_think:
+                    next_think = quiet_calls + _THINK_AGAIN_AT
+                    circling += _THINK_AGAIN.format(n=quiet_calls) + (_ASK_OTHERS if quiet_calls >= 2 * _THINK_AGAIN_AT else "")
             # The ledger decides ONCE, here, whether this result is sent whole
             # or as a compact observation, and the decision is never revisited.
             #
@@ -1111,11 +1217,26 @@ class Scheduler:
             # that growing.
             # A note goes after the ledger's decision, never into it: a result
             # compacted to a stub would have taken the user's words with it.
+            first = ledger.record(sent_text, sent, whole=_sent_whole(call["name"]))
+            typed = steering.wrap(notes) if notes else ""
+            exchange[0] = (call, first)
+            ran = [c for c, _ in exchange]
+            exchange = answered + exchange + [(c, f"Not run. {why_not}") for c in calls
+                                              if not c.get("malformed") and c not in ran and c not in [a for a, _ in answered]]
+            as_call, as_answer = gateway.step_record(
+                [*exchange[:-1], (exchange[-1][0], exchange[-1][1] + circling)], typed)
+            messages.append({"role": "assistant", "content": reply, **gateway.own_thinking("".join(step_thinking)), **as_call})
+            seen = [p for r in (result, *extra_results) for p in r.get("pictures") or []] if in_code else []
+            pictured = _pictures(seen)
+            if pictured:
+                # Two looks are kept: with every one, each step would upload megabytes again.
+                for old in [m for m in messages if m.get("images") and m.get("pictured")][:-1]:
+                    old.pop("images")
             messages.append({
                 "role": "user",
-                "content": ledger.record(sent_text, sent, whole=_sent_whole(call["name"]))
-                           + "".join("\n\n" + t for t in extra_texts)
-                           + (steering.wrap(notes) if notes else ""),
+                "content": "".join(note + "\n\n" for _, note in answered) + first
+                           + "".join("\n\n" + t for t in extra_texts) + circling + typed,
+                **as_answer, **pictured,
             })
 
         if ended_early in ("step_limit", "repeating") and not cancelled():
@@ -1251,12 +1372,21 @@ class Scheduler:
                 "unreadable_call": "A tool call in this reply couldn't be read, so "
                                    "it was not run.",
             }[ended_early])
+        if check_beaten:
+            # Said by the app, with a way on: the window offers the same request on another model
+            # (CodeView, `check_failing`). Never done unasked: that model costs more, or is another company's.
+            turns.add_notice(turn_id, "check_failing",
+                             "The project's check still fails after trying to fix it. "
+                             "A stronger model may find what this one missed.")
         sandboxed = _sandbox_notice(sandbox_made, final)
         if sandboxed:
             turns.add_notice(turn_id, "sandbox_files", sandboxed)
         # A reply that taught gets "Open as a lesson" under it.
         chat_offers.on_reply(conversation_id, turn_id, payload["text"], final,
                              incognito=incognito, messages=messages)
+        totals.pop("plans_stopped", None)
+        if (why := totals.pop("cut_off_why", None)):
+            turns.add_notice(turn_id, "reply_cut_off", why)
         turns.complete(turn_id, final, usage=totals)
         # The reply is finished; checking it happens in the background and never
         # holds the turn up (cognition/drift.py).
@@ -1381,6 +1511,10 @@ class Scheduler:
 
         thinking_tail, looping = [""], [False]
         thought_chars, room = [0], _planning_room(conversation_id)
+        if totals is not None and totals.get("plans_stopped"):
+            # It has its plan (own_thinking) and was told to act on it. Given the whole room again, it wrote
+            # a page out in its thoughts a second time: 266,000 characters, ten minutes, no file (2026-12-22).
+            room //= 3
 
         def on_thinking(piece: str) -> None:
             nonlocal thinking_last_flush
@@ -1494,13 +1628,18 @@ class Scheduler:
                 turns.add_notice(turn_id, "model_refused",
                                  "The model declined to answer this. Rewording it, or "
                                  "switching model, may help.")
+            if usage.get("runaway") and totals is not None:
+                totals["runaway"] = usage["runaway"]
             if usage.get("cut_off"):
                 # Said, not left to be noticed: a reply that stops partway
                 # otherwise looks like a short, finished one.
                 why = ("The connection to the model dropped before this reply finished."
                        if usage["cut_off"] == "dropped" else
                        "This reply hit the model's length limit and stops partway.")
-                turns.add_notice(turn_id, "reply_cut_off", why)
+                if totals is None:
+                    turns.add_notice(turn_id, "reply_cut_off", why)
+                else:
+                    totals["cut_off_why"] = why         # said at the end, if this was the last word
             if len(route) > 1:
                 notice = gateway.failover_notice(route)
                 if notice:
@@ -1620,6 +1759,21 @@ def _stop_hook(ctx: ToolContext, again: bool = False, reply: str = "") -> "str |
         return None
 
 
+def _automatic_effort(cid: str, payload: dict) -> "str | None":
+    """What auto comes to for this request (models/auto_effort.py)."""
+    try:
+        from ..coding import sessions as code_sessions
+        from ..models import auto_effort
+        from ..settings import tunables
+        if not tunables.get("models.auto_effort"):
+            return None
+        code = code_sessions.effort_for(cid) is not None
+        return auto_effort.choose(str(payload.get("text") or ""), code=code,
+                                  mode=code_sessions.mode_for(cid) if code else None)
+    except Exception:                                      # pragma: no cover - a guess never holds up a reply
+        return None
+
+
 def _project_check(ctx: ToolContext, already: int) -> "dict | None":
     """Run the Code session's check, as a step the person sees; the failure, or None."""
     from ..coding import sessions as code_sessions
@@ -1691,17 +1845,37 @@ def _calls_per_reply() -> int:
         return 8
 
 
-def _batch(call: "dict | None", calls: list[dict]) -> "tuple[list[dict], list[str]]":
+_EDITS = frozenset({"code_edit", "code_write"})
+
+
+def _edits_go_together(conversation_id: str | None) -> bool:
+    """Whether this is a Code session whose edits apply without asking."""
+    try:
+        from ..coding import sessions as code_sessions
+        return (code_sessions.folder_for(conversation_id) is not None
+                and code_sessions.mode_for(conversation_id) in ("edits", "auto"))
+    except Exception:                                      # pragma: no cover - then one at a time, as ever
+        return False
+
+
+def _batch(call: "dict | None", calls: list[dict], edits: bool = False) -> "tuple[list[dict], list[str]]":
     """The calls after `call` that run in the same step, and the names of those that don't.
 
     Together only when every call in the reply just reads: a write or a command
     may depend on what an earlier call returns, and an approval is asked one at a
-    time. Malformed ones are left to the first call's correction."""
+    time. Malformed ones are left to the first call's correction.
+
+    With `edits`, a Code session's edits too, and one command after them. They run in the order they
+    were sent and stop at the first that fails, so nothing goes on from an edit that didn't happen.
+    Measured 2026-12-22 against Claude Code on the same model: renaming a function in five files was
+    seven one-line edits and seven model calls here, each re-sending the conversation; there, one or two."""
     if call is None or len(calls) < 2:
         return [], []
     rest = [c for c in calls if c is not call and not c.get("malformed")]
-    reads = (not call.get("malformed") and call["name"] in _BATCHABLE
-             and all(c["name"] in _BATCHABLE for c in rest))
+    may = _BATCHABLE | (_EDITS if edits else frozenset())
+    body, last = ([call, *rest][:-1], rest[-1:]) if rest else ([call], [])
+    reads = (not call.get("malformed") and all(c["name"] in may for c in body)
+             and all(c["name"] in may or (edits and c["name"] in ("code_run", "code_check")) for c in last))
     if not reads:
         return [], [c["name"] for c in rest]
     room = max(0, _calls_per_reply() - 1)
@@ -1717,10 +1891,16 @@ _OBSERVING = frozenset({
     # Code sessions: re-reading a file after editing it, and running the same
     # tests again after a fix, are the work, not a loop.
     "code_read", "code_list", "code_search", "code_run",
+    # And looking at a page again, or asking a check or a server again. Refused as repeats, a model
+    # added "?v=2" to the address to see its own fix (2026-12-22).
+    "code_browser", "code_check", "code_output",
 })
 
-_CODE_WHOLE = frozenset({"code_read", "code_list", "code_search", "code_run",
-                         "code_edit", "code_write"})
+# The map as well: sent as a reference, it was fetched with read_result in the very next call, every time.
+_CODE_WHOLE = frozenset({"code_read", "code_list", "code_search", "code_run", "code_map",
+                         "code_edit", "code_write",
+                         # What is wrong with a page: as a reference it was fetched in the next call, every time.
+                         "code_browser"})
 
 
 def _call_key(call: dict) -> str:
@@ -1799,6 +1979,47 @@ def _final_reply(step_prose: list[str]) -> str:
         if text:
             return scrub_orphan_tags(text).strip()
     return ""
+
+
+def _pictures(shown: list) -> dict:
+    """What a tool saw (coding/look.py: [what it shows, file]), ready to go beside a message."""
+    if not shown:
+        return {}
+    from pathlib import Path
+
+    from ..context import images
+    ready = [{**encoded, "name": says} for says, path in shown[:images.MAX_IMAGES] if (encoded := images._encode(Path(path)))]
+    return {"images": ready, "pictured": "; ".join(p["name"] for p in ready)} if ready else {}
+
+
+def _can_look() -> bool:
+    from ..coding import look
+    from ..settings import tunables
+    return bool(tunables.get("code.look")) and look.browser() is not None
+
+
+# Calls in a Code request, since a file last changed, before the model is asked to look at the request
+# again. Measured 2026-12-22: a one-line bug took 16 calls in one run and 185 in another, which had read
+# "swapped for new ones" as a clause of SQL and went looking for that clause for ten minutes.
+_THINK_AGAIN_AT = 30
+_THINK_AGAIN = (
+    "\n\n[check] That is {n} tool calls since a file last changed. Stop and read the request again, word for word: it "
+    "may mean something plainer than what you have been looking for. Say in one or two lines what you have shown to be "
+    "true and what you only assumed. If this project is a library, the person calls it from code of their own: name the "
+    "public functions that do what the request says in plain words, and try those first, a few lines each. If you know "
+    "enough, make the change or answer now.")
+# The second time, other eyes: a helper starts from the request, without the path this one is on.
+_ASK_OTHERS = (" You are still on it, so ask others: send code_agent three questions, each the request in the person's own "
+               "words with a different reading of it to check, and none of what you have tried.")
+
+
+def _circling_note(name: str, arguments: object, times: int) -> str:
+    from ..tools.registry import get
+    spec = get(name)
+    takes = ", ".join(spec.parameters) if spec is not None and spec.parameters else ""
+    return (f"\n\n[tool note] That is {times} times {name} with exactly {json.dumps(arguments or {})}, and the same answer. "
+            + (f"It takes: {takes}. " if takes else "")
+            + "Send different arguments, use another tool, or start on the work. Once more the same way ends this request.")
 
 
 def _repeat_note(name: str, earlier: dict) -> str:
@@ -1976,8 +2197,12 @@ _LOOP_WINDOW, _LOOP_PROBE, _LOOP_TIMES = 6000, 120, 5
 # In a Code session, how many characters a step may think before it does anything.
 # Recorded 2026-12-17, DeepSeek Flash told to go on building an app: 138,000
 # characters of it written out in its thoughts, not one file saved, and the reply cut
-# off. About 8,000 tokens, or 40 seconds; three times that when the effort is high.
-_PLANNING_ROOM = 30_000
+# off. It was 30,000 until 2026-12-22, when the same model was stopped 12 times in one
+# large task (a new SQL dialect), its plan thrown away each time, with nothing written in
+# 15 minutes; another agent, letting it think, finished in 7. About 25,000 tokens, and
+# what it thought goes back to it (gateway.own_thinking).
+_PLANNING_ROOM = 90_000
+_PLANNING_ROOM_HIGH = 150_000
 
 
 def _planning_room(conversation_id: "str | None") -> int:
@@ -1986,7 +2211,7 @@ def _planning_room(conversation_id: "str | None") -> int:
     try:
         if code_sessions.folder_for(conversation_id) is None:
             return 0
-        return _PLANNING_ROOM * (3 if code_sessions.effort_for(conversation_id) == "high" else 1)
+        return _PLANNING_ROOM_HIGH if code_sessions.effort_for(conversation_id) == "high" else _PLANNING_ROOM
     except Exception:                                         # noqa: BLE001
         return 0
 

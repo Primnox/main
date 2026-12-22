@@ -9,16 +9,28 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
 import httpx
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from primnox2 import local_key  # noqa: E402
+
+
+def _client(base_url: str) -> httpx.AsyncClient:
+    """The installed app answers only who has its key; one started with run.py asks for none."""
+    home = Path(os.getenv("PRIMNOX2_HOME") or Path.home() / "Documents" / "Primnox2")
+    at = httpx.URL(base_url)
+    ours = at.host in ("127.0.0.1", "localhost")
+    return httpx.AsyncClient(headers=local_key.headers(local_key.read(home, at.port or 80)) if ours else {})
+
 
 async def inject_conversations(base_url: str, chats: list[dict],
                                emails: list[dict]) -> dict:
     """Create conversations from chats and emails."""
-    async with httpx.AsyncClient() as client:
+    async with _client(base_url) as client:
         created: dict[str, str] = {}  # chat_id -> conversation_id
         stats = {"conversations": 0, "turns": 0, "errors": 0}
 
@@ -63,7 +75,7 @@ async def inject_conversations(base_url: str, chats: list[dict],
 async def inject_assets(base_url: str, documents: list[dict],
                         notes: list[dict], photos: list[dict]) -> dict:
     """Create assets from documents, notes and photos."""
-    async with httpx.AsyncClient() as client:
+    async with _client(base_url) as client:
         created: dict[str, str] = {}  # doc_id -> asset_id
         stats = {"assets": 0, "errors": 0}
 

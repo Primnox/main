@@ -1,7 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
-import { bot, expect, sev, test, type App } from '../rig/fixtures';
+import { type App, bot, emailBox, expect, sev, test } from '../rig/fixtures';
 
 const axe = async (app: App, where: string) => {
+  // A tile fading in is measured half see-through, and its contrast with it (4.37 for ink on the accent, which is 7).
+  await app.page.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity));
   const r = await new AxeBuilder({ page: app.page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).exclude('iframe')
     .exclude('[data-tabster-dummy]') // Fluent's focus library puts these in; they pass focus on, by design
     .analyze();
@@ -14,7 +16,7 @@ const sideways = (app: App) => app.page.evaluate(() => Math.max(0, document.docu
 test('A11Y-001 sign-in page passes the accessibility scan', sev('S1'), async ({ open }) => {
   const app = await open();
   await app.page.goto('/');
-  await expect(app.page.getByPlaceholder('email address')).toBeVisible();
+  await expect(emailBox(app.page)).toBeVisible();
   await app.page.waitForTimeout(3500);
   expect(await axe(app, 'sign-in')).toEqual([]);
 });

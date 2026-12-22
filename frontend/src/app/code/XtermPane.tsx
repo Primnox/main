@@ -5,7 +5,7 @@ import { PnxAdd16, PnxDismiss12, PnxDismiss20, PnxRefresh16, PnxSend16 } from '@
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
-import { API, api } from '../../lib/crs';
+import { api, openSocket } from '../../lib/crs';
 import { homeShort } from './paths';
 
 /* The session's real terminal: PowerShell in a pseudo-console on this PC
@@ -128,9 +128,7 @@ export function XtermPane({
     }
     term.current = t;
 
-    const ws = new WebSocket(
-      `${API.replace(/^http/, 'ws')}/code/sessions/${encodeURIComponent(sessionId)}/pty?tab=${tab}&cols=${t.cols}&rows=${t.rows}`,
-    );
+    const ws = openSocket(`/code/sessions/${encodeURIComponent(sessionId)}/pty?tab=${tab}&cols=${t.cols}&rows=${t.rows}`);
     socket.current = ws;
     let disposed = false;
     let ended = false;

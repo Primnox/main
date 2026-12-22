@@ -1,4 +1,4 @@
-import { bot, expect, sev, test, type App } from '../rig/fixtures';
+import { type App, bot, expect, sev, signInForm, test } from '../rig/fixtures';
 
 type F = { name: string; mimeType: string; buffer: Buffer };
 async function attach(app: App, files: F[]) {
@@ -290,10 +290,7 @@ test('SET-005 turning on your own passphrase: new device needs it, old chats sti
   await wire(ctx);
   const b = await open(app.who, ctx);
   await b.page.goto('/');
-  await b.page.getByPlaceholder('email address').fill(app.who.email);
-  await b.page.keyboard.press('Enter');
-  await b.page.locator('input[type=password]').fill(app.who.password);
-  await b.page.keyboard.press('Enter');
+  await signInForm(b.page, app.who.email, app.who.password);
   await b.page.waitForTimeout(4000);
   await expect(b.composer, 'opened without the passphrase').toHaveCount(0);
   await b.page.locator('input[type=password]').last().fill('my very own phrase 42');

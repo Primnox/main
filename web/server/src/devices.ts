@@ -106,8 +106,17 @@ export function watchSessions(exists: (id: string) => Promise<boolean>, clock: (
   seen.clear();
 }
 
+/* Who else wants to know at once: the relay, whose sockets are checked when they open and then
+ * stay open for days. */
+const onGone = new Set<(id: string) => void>();
+export function onSessionGone(tell: (id: string) => void): () => void {
+  onGone.add(tell);
+  return () => onGone.delete(tell);
+}
+
 function sessionGone(id: string): void {
   seen.set(id, { alive: false, at: now() });
+  for (const tell of onGone) tell(id);
 }
 
 /** True unless the session is known to be signed out. A failed lookup lets the token through: the

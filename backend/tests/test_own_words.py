@@ -212,8 +212,10 @@ def test_a_whole_reply_hands_its_page_back(conversation, reader, use, monkeypatc
         assert not any("--accent" in t for t in reader.read)
         cloud.sent.clear()
         assert wait_for_turn(run_turn(conversation, "And now?")) == "completed"
-        # Said in an earlier reply: read now, like everything older.
-        assert any("Here it is" in t for t in reader.read)
-        assert "Assam" not in " ".join(m["content"] for m in cloud.sent[0][1:])
+        # Said in an earlier reply: a hosted model's, so known for its own (mirror.written_by_hosted_model) and
+        # not read either; the details the person gave are still hidden in it.
+        assert not any("Here it is" in t for t in reader.read)
+        sent = " ".join(m["content"] for m in cloud.sent[0][1:])
+        assert "Assam" in sent and not re.search("Meera|Mysuru", sent)
     finally:
         settings.set_many({"sandbox.auto_approve": ""})

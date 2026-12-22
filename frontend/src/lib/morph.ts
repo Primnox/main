@@ -87,12 +87,23 @@ export function usePageIn(key: string): string {
   return was.current.cls;
 }
 
+let waiting: (() => void) | null = null;
+
+/** Make the change a glide is still holding, now. The browser takes its picture of the old screen
+ *  first, so a glide's change lands a frame or more after it was asked for; anything done straight
+ *  away in that gap was then undone by it. Ctrl+Shift+O just after Primnox Web opened on the
+ *  Library went to a new chat and back to the Library (about 1 try in 100, 2026-12-22). */
+export function settleGlide(): void {
+  waiting?.();
+}
+
 /* The whole window going from one layout to another: the sidebar folding, a
  * screen opening, a panel closing. The sidebar and the page beside it keep their
  * places in the picture and stretch to the new size (motion.css, "Glide");
  * changing the width itself would re-wrap every line of a long chat on each frame. */
 export function glide(update: () => void, kind: 'screen' | 'fold' = 'screen'): void {
   const doc = document as Doc;
+  settleGlide();
   // A shortcut goes straight there: someone flicking between screens with Alt+1 and Alt+2 was
   // waiting 300 ms for each.
   if (!doc.startViewTransition || prefersReducedMotion() || byShortcut() || document.visibilityState === 'hidden') {
@@ -104,11 +115,18 @@ export function glide(update: () => void, kind: 'screen' | 'fold' = 'screen'): v
   gliding++;
   root.dataset.pnxGlide = kind;
   let done = false;
+  const now = () => {
+    waiting = null;
+    done = true;
+    update();
+  };
   const run = () => {
+    if (waiting === now) waiting = null; // not a newer glide's
     if (done) return;
     done = true;
     flushSync(update);
   };
+  waiting = now;
   const end = () => {
     if (--gliding === 0) delete root.dataset.pnxGlide;
   };

@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 
 /* The package has no build of its own — both apps compile `src` from source
    through their own Vite. So the test runner uses the same transform they do
-   (esbuild for TS, the React plugin for JSX) rather than a second toolchain
+   (Vite's own for TS, the React plugin for JSX) rather than a second toolchain
    that could accept code Vite would reject.
 
    No `resolve.alias` for `react`: the package now carries its own copy in

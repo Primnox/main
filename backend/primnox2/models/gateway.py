@@ -13,6 +13,7 @@ call tools natively.
 """
 from __future__ import annotations
 
+import functools
 import itertools
 import json
 import logging
@@ -30,7 +31,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterator, Literal
 
-from . import failures, health, local_slots, memory_probe, routing, spend, suppliers
+from . import failures, health, keep_alive, local_slots, memory_probe, routing, spend, suppliers
 
 log = logging.getLogger("primnox2.routing.gateway")
 
@@ -63,7 +64,7 @@ class _KeySafeRedirect(urllib.request.HTTPRedirectHandler):
         return new
 
 
-urllib.request.install_opener(urllib.request.build_opener(_KeySafeRedirect))
+urllib.request.install_opener(urllib.request.build_opener(_KeySafeRedirect, keep_alive.Https, keep_alive.Http))
 
 
 # ── Effort (tracker 9.16) ────────────────────────────────────────────────────
@@ -86,14 +87,57 @@ def turn_effort() -> str:
     return value if value in EFFORTS else "auto"
 
 
+# What `auto` comes to for this request (auto_effort.py), or "" for the model's own default. Apart from
+# the chosen effort, because only a hosted model gets it: on this computer Settings has a thinking
+# switch, and thinking there can take minutes.
+_auto_effort: ContextVar[str] = ContextVar("primnox_auto_effort", default="")
+# (server, model) that answered 400 to `reasoning_effort` and then answered without it. Asked with it
+# at every step, each step was two requests.
+_no_effort: "set[tuple[str, str]]" = set()
+
+
+# Set for the step after one that was stopped for planning without end.
+_act_now: ContextVar[bool] = ContextVar("primnox_act_now", default=False)
+
+
 @contextmanager
-def effort(value: str | None):
-    """Run the calls inside at this effort (None or unknown: auto)."""
+def act_now(value: bool):
+    """Run the calls inside with as little thought as the service allows, whatever was chosen: the plan is
+    made and is sent back with them. Told in words to act, the model planned again, three times over, and
+    two pages in three were never written (2026-12-22). "low" and not off: with thinking off, DeepSeek is
+    not shown its earlier thoughts either, and the plan is lost."""
+    token = _act_now.set(bool(value))
+    try:
+        yield
+    finally:
+        _act_now.reset(token)
+
+
+def effort_for_request(is_local: bool) -> str:
+    if _act_now.get() and not is_local:
+        return "low"
+    chosen = turn_effort()
+    return chosen if chosen != "auto" or is_local else _auto_effort.get() or "auto"
+
+
+def think_harder() -> None:
+    """The work turned out difficult (a project's check failed): more thought for the rest of this turn,
+    unless the person chose how much."""
+    from ..settings import tunables
+    if turn_effort() == "auto" and tunables.get("models.auto_effort"):
+        _auto_effort.set("medium")
+
+
+@contextmanager
+def effort(value: str | None, automatic: str | None = None):
+    """Run the calls inside at this effort (None or unknown: auto, which comes to `automatic`)."""
     token = _effort.set(value if value in EFFORTS else "auto")
+    auto = _auto_effort.set(automatic if automatic in EFFORTS else "")
     try:
         yield
     finally:
         _effort.reset(token)
+        _auto_effort.reset(auto)
 
 
 # The conversation the calls inside belong to (kernel/scheduler.py `_run`). OpenRouter
@@ -110,6 +154,107 @@ def conversation(conversation_id: str | None):
         yield
     finally:
         _conversation.reset(token)
+
+
+def _is_code_session() -> bool:
+    """Whether this request is a Code session's work, which goes out without the Privacy Mirror.
+
+    The owner's decision, 2026-12-22. On large projects the Mirror was busy in two of every three
+    samples of a request, at about a millisecond a word-piece of new code, and it took words of
+    code for people ("sans", "Pomodoro"). Chats, and what memory reads from any conversation, still
+    pass it. In doubt, no: the request is scrubbed."""
+    cid = _conversation.get()
+    if not cid:
+        return False
+    try:
+        from ..coding import sessions
+        return sessions.folder_for(cid) is not None
+    except Exception:                                       # noqa: BLE001 - then it is scrubbed
+        return False
+
+
+# The end of one step's thinking, where its conclusions are: about 8,000 tokens.
+KEEP_THINKING = 32_000
+
+
+def own_thinking(text: str) -> dict:
+    """What a step thought, to sit beside its reply in the messages ({"thinking": …}), or nothing.
+
+    Without it the model started every step of a request not knowing what it had worked out in the one
+    before. Measured 2026-12-22 on DeepSeek V4.1 Flash, adding a dialect to a large project: up to 91,000
+    characters of planning in a step, again and again, and no file written in 15 minutes. Code sessions
+    only: elsewhere it would be more text for the Privacy Mirror to read."""
+    text = (text or "").strip()
+    return {"thinking": text[-KEEP_THINKING:]} if text and _is_code_session() else {}
+
+
+def step_record(exchange: "list[tuple[dict, str]]", after: str = "") -> "tuple[dict, dict]":
+    """What one step called and what each call answered, to sit beside the text of its two messages
+    (the model's and the results'), so that a hosted model can be sent them as calls (`_as_calls`).
+    `after`: words that follow the results and are no tool's, such as a note the person typed."""
+    if not exchange or not _is_code_session():
+        return {}, {}
+    return ({"calls": [{"name": c["name"], "arguments": c.get("arguments") or {}} for c, _ in exchange]},
+            {"results": [text for _, text in exchange], "after": after})
+
+
+_OWN_FIELDS = ("thinking", "calls", "results", "after", "pictured")
+_CALL_BLOCK = re.compile(r'\s*<tool\s+name="[^"]*"\s*>.*?</tool>\s*', re.S)
+
+
+def _with_thinking(messages: list[dict], base_url: str) -> list[dict]:
+    """`own_thinking` under the name the service reads it by, and our other fields taken out: a service
+    may refuse one it doesn't know. Checked with a word only the thinking held: through OpenRouter
+    the model recalls it from `reasoning` and not from `reasoning_content`."""
+    if not any(k in m for m in messages for k in _OWN_FIELDS):
+        return messages
+    name = "reasoning" if suppliers.is_openrouter(base_url) else ""
+    return [{**{k: v for k, v in m.items() if k not in _OWN_FIELDS}, **({name: m["thinking"]} if name and m.get("thinking") else {})}
+            for m in messages]
+
+
+def _as_calls(messages: list[dict]) -> list[dict]:
+    """The steps of a Code request in the service's own form: `tool_calls`, and a `tool` message for each
+    answer. As text, in our form, the model saw one way of calling in its history and used another
+    itself, and mixed them: 62 of 2,259 calls came with the end of a JSON object in the command
+    ('pytest -q", "description": "Run the tests"}'), 2026-12-22."""
+    out: list[dict] = []
+    made = 0
+    for i, m in enumerate(messages):
+        answers = messages[i + 1].get("results") if i + 1 < len(messages) else None
+        if m.get("role") == "assistant" and m.get("calls") and answers and len(answers) == len(m["calls"]):
+            ids = [f"call_{made + n}" for n in range(len(answers))]
+            made += len(answers)
+            out.append({**m, "content": _CALL_BLOCK.sub("\n", m.get("content") or "").strip(),
+                        "tool_calls": [{"id": at, "type": "function", "function": {
+                            "name": c["name"], "arguments": json.dumps(c["arguments"], ensure_ascii=False)}}
+                            for at, c in zip(ids, m["calls"])]})
+            out += [{"role": "tool", "tool_call_id": at, "content": text} for at, text in zip(ids, answers)]
+        elif m.get("results") and i and messages[i - 1].get("calls") and len(messages[i - 1]["calls"]) == len(m["results"]):
+            # A tool's answer is words only, so what it saw comes after it.
+            said = "\n\n".join(x for x in (
+                f"[the pictures: {m['pictured']}]" if m.get("images") else
+                "[pictures of an earlier version, no longer sent]" if m.get("pictured") else "", (m.get("after") or "").strip()) if x)
+            if said:
+                out.append({"role": "user", "content": said, **({"images": m["images"]} if m.get("images") else {})})
+        else:
+            out.append(m)
+    return out
+
+
+@functools.lru_cache(maxsize=32)
+def _without_our_grammar(prompt: str) -> str:
+    """The prompt without how to write a call as text, for a model that is given the tools as its own."""
+    start, end = prompt.find("You can use tools. To call one, reply with exactly this block"), prompt.find("Rules:\n- Calls that only read")
+    if start < 0 or end < start:
+        return prompt
+    said = prompt[:start] + "You can use tools: call them as functions, never as text in your reply.\n\n" + prompt[end:]
+    for line in ("- The JSON must be valid and on its own lines.\n", "- Always close the block with </tool>. An unclosed block is discarded.\n"):
+        said = said.replace(line, "", 1)
+    # One whose description is too long to send beside the request stays here, by name.
+    said = re.sub(r'^<tool name="([\w.-]+)">(\{.*\})</tool>', r"\1 \2", said, flags=re.M)
+    return said.replace("each in its own block", "each its own call").replace(
+        'Ask for one with <tool name="read_skill">{"name": "…"}</tool> if', "Ask for one with read_skill if")
 
 
 def _session_key() -> str:
@@ -154,6 +299,20 @@ def _temperature() -> float:
     """
     from ..settings import tunables
     return float(tunables.get("models.temperature"))
+
+
+def _hosted_temperature() -> dict:
+    """The temperature for a hosted model; in a Code session its own, unless the person set one.
+
+    Our default is 0, which was measured on a very small local model. At 0 a thinking model can fall
+    into writing the same thing for ever. Measured 2026-12-22, DeepSeek V4.1 Flash in Code sessions:
+    a command 409,306 characters long (415 s), and a test file of 27,857 near-identical lines."""
+    from ..settings import tunables
+    value = _temperature()
+    if value == tunables.REGISTRY["models.temperature"].default and _is_code_session():
+        return {}
+    return {"temperature": value}
+
 
 def _ollama_context() -> int:
     from ..settings import tunables
@@ -463,6 +622,7 @@ def _open(req, timeout: float):
     send nothing, not even headers, until the model's first word (the CLI
     bridge does), and the read cannot be interrupted before there is one. So it
     waits on another thread, which closes whatever arrives too late."""
+    keep_alive.keep(req)
     asked = _stop_asked.get()
     if asked is None:
         return urllib.request.urlopen(req, timeout=timeout)
@@ -680,6 +840,15 @@ def _native_tools_on() -> bool:
         return True
 
 
+# About 75,000 tokens in one call. It was 120,000 characters for a few hours, and stopped a real page at
+# 120,426; a whole illustrated page is 100,000 to 400,000. Going in circles is caught long before.
+LONGEST_CALL = 300_000
+_CALL_LOOP_WINDOW, _CALL_LOOP_TIMES = 12_000, 20
+
+
+CODE_STREAM_DEADLINE_S = 1200.0
+
+
 class _StructuredCalls:
     """Tool calls a model made natively (OpenAI's `tool_calls`, Anthropic's
     `tool_use`), put back into the reply as the text Primnox reads, in order.
@@ -689,6 +858,19 @@ class _StructuredCalls:
 
     def __init__(self) -> None:
         self._calls: dict[int, list[str]] = {}
+        self._checked = 0
+
+    def runaway(self) -> int:
+        """How long the call being written is, when it is not going to end: past the length any real file
+        written in one piece has, or the same words over and over. 0 while it is fine."""
+        args = next(reversed(self._calls.values()))[1] if self._calls else ""
+        if len(args) < self._checked + 4_000:
+            self._checked = min(self._checked, len(args))
+            return 0
+        self._checked = len(args)
+        tail = args[-_CALL_LOOP_WINDOW:]
+        looping = len(tail) == _CALL_LOOP_WINDOW and tail.count(tail[-120:]) >= _CALL_LOOP_TIMES
+        return len(args) if looping or len(args) > LONGEST_CALL else 0
 
     def __bool__(self) -> bool:
         return bool(self._calls)
@@ -761,6 +943,31 @@ def _takes_tools(base_url: str, model: str) -> bool:
     return True
 
 
+# OpenAI refuses a request whose tool description is over 1,024 characters. One cut to this length
+# keeps its place in the prompt, where it is whole.
+LONGEST_DESCRIPTION = 1000
+
+
+def _without_catalogue(messages: list[dict], offered: "list | None") -> list[dict]:
+    """The messages with the prompt's own description of each offered tool taken out.
+
+    Every tool was described twice in every request that offered them: 14,000 characters in the prompt
+    and 18,000 beside it (2026-12-22). For a request that goes without `tools` (a model on this
+    computer, one that refuses them) the prompt's list is the only one, so the caller keeps `messages`."""
+    names = tuple(t["function"]["name"] for t in offered or () if isinstance(t, dict) and t.get("function")
+                  and len(t["function"].get("description") or "") < LONGEST_DESCRIPTION)
+    if not names or not messages or messages[0].get("role") != "system" or not isinstance(messages[0].get("content"), str):
+        return messages
+    return [{**messages[0], "content": _slim(messages[0]["content"], names)}, *messages[1:]]
+
+
+@functools.lru_cache(maxsize=32)
+def _slim(prompt: str, names: tuple) -> str:
+    entry = re.compile(r'^<tool name="(?:' + "|".join(map(re.escape, names)) + r')">\{[^\n]*\n(?:[ \t]+[^\n]*\n)*', re.M)
+    slim = entry.sub("", prompt)
+    return slim.replace("Available tools:\n", "Available tools: the ones listed with this request.\n", 1) if slim != prompt else prompt
+
+
 def _anthropic_tools(offered: "list | None") -> list[dict]:
     """The OpenAI-style tool list (tools/runtime.py `schemas_in`) as Anthropic's API takes it."""
     out = []
@@ -821,7 +1028,10 @@ class OpenAICompatProvider:
         # and the user got "Something went wrong".
         if self.reply_timeout_s:
             return self.reply_timeout_s, self.reply_timeout_s + 60.0
-        return 120.0, _STREAM_DEADLINE_S
+        # A page thought out and written in one reply is six minutes at an ordinary speed. In Code a
+        # reply that is going nowhere is stopped for that, not for its length (2026-12-22: a page was cut
+        # off while it was being written, and the request failed).
+        return 120.0, CODE_STREAM_DEADLINE_S if _is_code_session() else _STREAM_DEADLINE_S
 
     @property
     def is_ollama(self) -> bool:
@@ -844,16 +1054,27 @@ class OpenAICompatProvider:
         # instructions and the model stopped emitting tool calls. The native
         # route is the one that honours `num_ctx`. It takes a string per
         # message, so structured content keeps the route that understands it.
-        messages = _with_images(messages, _can_see(self.base_url, model or self.model), "openai")
+        steps = messages
+        messages = _with_images(_with_thinking(messages, self.base_url), _can_see(self.base_url, model or self.model), "openai")
         if self.is_ollama and all(isinstance(m.get("content"), str) for m in messages):
             yield from self._stream_ollama(messages, model, usage, on_thinking)
             return
 
         on_openrouter = suppliers.is_openrouter(self.base_url)
         skip = suppliers.to_skip(model or self.model) if on_openrouter else []
+        route = {**({"ignore": skip} if skip else {}),
+                 **(suppliers.quick(model or self.model) if on_openrouter and _is_code_session() else {})}
+        offered = _offered.get() if _offered.get() and _takes_tools(self.base_url, model or self.model) and (
+            _offer_forced.get() or (not self.is_local and _native_tools_on())) else None
+        whole, messages = messages, _without_catalogue(messages, offered)
+        if offered and messages is not whole and _is_code_session() and not needs_cache_markers(model or self.model):
+            messages = _with_images(_with_thinking(_as_calls(_without_catalogue(steps, offered)), self.base_url),
+                                    _can_see(self.base_url, model or self.model), "openai")
+            messages[0] = {**messages[0], "content": _without_our_grammar(messages[0]["content"])}
         if on_openrouter and needs_cache_markers(model or self.model):
-            messages = _mark_for_cache(messages)
+            whole, messages = _mark_for_cache(whole), _mark_for_cache(messages)
         session = _session_key() if on_openrouter else ""
+        level = effort_for_request(self.is_local)
         body = json.dumps({
             "model": model or self.model,
             "messages": messages,
@@ -867,16 +1088,15 @@ class OpenAICompatProvider:
             # Only on this path: the Anthropic route below enables thinking,
             # and that API requires temperature 1, so pinning it there would
             # trade a real capability for a knob Claude does not need.
-            "temperature": _temperature(),
+            **_hosted_temperature(),
             # Most OpenAI-compatible servers honour this and send a final
             # usage-only chunk; the ones that don't simply omit it.
             "stream_options": {"include_usage": True},
             # The turn's effort (9.16), for servers with reasoning models.
-            **({"reasoning_effort": turn_effort()} if turn_effort() != "auto" else {}),
+            **({"reasoning_effort": level} if level != "auto" and (self.base_url, model or self.model) not in _no_effort else {}),
             **({"models": self.backups} if self.backups else {}),
-            **({"tools": _offered.get()} if _offered.get() and _takes_tools(self.base_url, model or self.model) and (
-                _offer_forced.get() or (not self.is_local and _native_tools_on())) else {}),
-            **({"provider": {"ignore": skip}} if skip else {}),
+            **({"tools": offered} if offered else {}),
+            **({"provider": route} if route else {}),
         }).encode()
 
         def request(data: bytes):
@@ -905,9 +1125,32 @@ class OpenAICompatProvider:
                       else {"provider", "tools"} & set(plain))
             if exc.code not in (400, 404) or not extras:
                 raise
-            for extra in extras:
-                plain.pop(extra)
-            opened = _open(request(json.dumps(plain).encode()), timeout=read_timeout)
+            opened = None
+            if exc.code == 404 and extras == {"provider", "tools"}:
+                # Which companies may answer, first and alone: the model may well take tools.
+                plain.pop("provider")
+                extras = {"tools"}
+                try:
+                    opened = _open(request(json.dumps(plain).encode()), timeout=read_timeout)
+                except urllib.error.HTTPError as again:
+                    if again.code != 404:
+                        raise
+            if exc.code == 400 and "reasoning_effort" in extras:
+                # The likeliest culprit alone first, so tools aren't lost for its sake.
+                plain.pop("reasoning_effort")
+                extras = extras - {"reasoning_effort"}
+                try:
+                    opened = _open(request(json.dumps(plain).encode()), timeout=read_timeout)
+                    _no_effort.add((self.base_url, model or self.model))
+                except urllib.error.HTTPError as again:
+                    if again.code != 400 or not extras:
+                        raise
+            if opened is None:
+                for extra in extras:
+                    plain.pop(extra)
+                if "tools" in extras:
+                    plain["messages"] = whole           # the prompt's own list is the only one now
+                opened = _open(request(json.dumps(plain).encode()), timeout=read_timeout)
         finished = False
         structured = _StructuredCalls()
         priced = self.is_local
@@ -976,6 +1219,11 @@ class OpenAICompatProvider:
                     said = said or bool(content.strip())
                     yield content
                 structured.add(delta_obj.get("tool_calls"))
+                if delta_obj.get("tool_calls") and (size := structured.runaway()):
+                    log.warning("%s stopped: one call had grown to %d characters", model or self.model, size)
+                    if usage is not None:
+                        usage["runaway"] = size
+                    return
         if finished:              # a connection that dropped leaves half a call
             yield from last()
         # Reached only without "[DONE]". Some servers never send it, but one
@@ -1307,7 +1555,7 @@ class AnthropicProvider:
         import urllib.request
 
         # Anthropic takes the system prompt as a top-level field, not a message.
-        messages = _with_images(messages, _can_see(self.base_url, model or self.model), "anthropic")
+        messages = _with_images(_with_thinking(messages, ""), _can_see(self.base_url, model or self.model), "anthropic")
         system = [m["content"] for m in messages if m["role"] == "system"]
         convo = [m for m in messages if m["role"] != "system"]
 
@@ -1316,7 +1564,7 @@ class AnthropicProvider:
         # REPLY_TOKENS on top of it: at the old 4096 a long page or file was
         # chopped partway. Only what is actually written is billed.
         budget = 1024
-        e = turn_effort()
+        e = effort_for_request(False)
         if e == "low":
             thinking = False
         elif e in _ANTHROPIC_THINKING:
@@ -1324,6 +1572,7 @@ class AnthropicProvider:
 
         offered = _offered.get() if (_offer_forced.get() or _native_tools_on()) else None
         native = _anthropic_tools(offered)
+        slim = [m["content"] for m in _without_catalogue(messages, offered if native else None) if m["role"] == "system"]
 
         def request(reply_tokens: int, with_tools: bool = True):
             total = reply_tokens + (budget if thinking else 0)
@@ -1331,7 +1580,7 @@ class AnthropicProvider:
                 "model": model or self.model,
                 "max_tokens": total,
                 "stream": True,
-                **({"system": _cacheable_system(system)} if system else {}),
+                **({"system": _cacheable_system(slim if native and with_tools else system)} if system else {}),
                 "messages": _cacheable_conversation(convo),
                 **({"thinking": {"type": "enabled", "budget_tokens": budget}} if thinking else {}),
                 **({"tools": native} if native and with_tools else {}),
@@ -1671,7 +1920,7 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
 
     Local providers skip scrubbing entirely — nothing leaves the device, so
     there is nothing to pseudonymize. Cloud providers get the Privacy Mirror
-    applied here, at this one boundary — both directions of it: outbound
+    applied here (but for a Code session: `_is_code_session`), at this one boundary — both directions of it: outbound
     messages are pseudonymized before `provider.stream()` ever sees them, and
     the reply is rehydrated before a single token leaves this function. That
     is what makes this the one gate rather than half of one: a caller that
@@ -1743,6 +1992,7 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
                  if override_profile else routing.chain(policy.max_attempts))
     queue = list(_pinned_first(chain_call, pin_label))
     waited_out: set = set()
+    asked_again: dict = {}
     while queue:
         cand = queue.pop(0)
         if tried >= policy.max_attempts:
@@ -1787,10 +2037,10 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         # the scrubbed payload too; pseudonymized text is never the wrong thing
         # to send somewhere that was already allowed to see the real thing.
         if not cand.is_local and not scrubbed_for_cloud:
-            sess, outbound = _scrub_outbound(messages)
+            sess, outbound = (None, messages) if _is_code_session() else _scrub_outbound(messages)
             scrubbed_for_cloud = True
             log.debug("outbound payload %s for the cloud leg of this chain",
-                      "scrubbed" if sess is not None else "NOT scrubbed (mirror off or failed)")
+                      "scrubbed" if sess is not None else "NOT scrubbed (Code session, mirror off or failed)")
 
         tried += 1
         started = time.time()
@@ -1848,6 +2098,21 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
             failure = failures.from_exception(exc, cand.label, cand.model)
             # The body is read once, above; the turn's error message needs what it said.
             exc.primnox_failure = failure
+            # A provider's stumble (a 502, a dropped line) is asked again first, on the model the
+            # person chose. With one provider, which most people have, one 500 used to end the turn
+            # (2026-12-22), and two in a row paused the provider for half a minute. Not counted
+            # against its health until it has had its tries.
+            pauses = AGAIN_AFTER_S if not queue else AGAIN_AFTER_S[:1]
+            asked = asked_again.get(cand.key, 0)
+            if (failure.type in (failures.PROVIDER_5XX, failures.NETWORK_ERROR) and not cand.is_local
+                    and asked < len(pauses)):
+                asked_again[cand.key] = asked + 1
+                log.warning("%s stumbled (%s); asking it again in %.1fs", cand.label, failure.summary, pauses[asked])
+                note(provider=cand.label, model=cand.model, status="again", reason=failure.type, ms=round(elapsed))
+                if _wait_out(pauses[asked] - 0.5, on_wait):
+                    tried -= 1
+                    queue.insert(0, cand)
+                    continue
             health.record_failure(cand.key, failure, lockout)
             note(provider=cand.label, model=cand.model, status="failed",
                  reason=failure.type, retryable=failure.retryable,
@@ -1893,7 +2158,13 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         else:
             log.info("%s answered, first token in %dms", cand.label, round(elapsed))
         _commit_scrub_map(sess, scrub_map)
-        yield from _emit(first, stream, sess)
+        said: list[str] = []
+        for tok in _emit(first, stream, sess):
+            said.append(tok)
+            yield tok
+        if not cand.is_local and sess is not None:
+            from ..privacy.mirror import written_by_hosted_model
+            written_by_hosted_model("".join(said))
         log.debug("turn complete in %.1fs via %s",
                   time.time() - turn_started, cand.label)
         return
@@ -1956,6 +2227,10 @@ def human_wait(seconds: float) -> str:
 # clear in seconds; anything longer is a daily cap or an outage, and the turn
 # says so instead of hanging.
 SHORT_RATE_WAIT_S = 30.0
+
+# Before asking a hosted model again after its server or the line failed: twice when there is no
+# other to go to, once when there is.
+AGAIN_AFTER_S = (0.6, 2.5)
 
 
 def _wait_out(seconds: float, on_wait: "Callable[[int], bool] | None") -> bool:
@@ -2080,7 +2355,7 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
     # Pictures stay on this PC while the Mirror is on: it scrubs personal details
     # out of text, and a picture can't be scrubbed. The OCR text in the message
     # goes, scrubbed like the rest (context/images.py).
-    messages = _without_images(messages)
+    messages = _with_thinking(_without_images(messages), "")
 
     try:
         from ..privacy.mirror import ScrubSession, ensure_model_ready
@@ -2097,7 +2372,7 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
             if wrote is not None:
                 back.append((i, wrote))
             elif isinstance(content, str) and not (i == 0 and m.get("role") == "system"):
-                m = {**m, "content": sess.scrub(content)}
+                m = {**m, "content": sess.scrub_reply(content) if m.get("role") == "assistant" else sess.scrub(content)}
             scrubbed.append(m)
         # Last, when every detail in the rest of the request is known.
         for i, wrote in back:

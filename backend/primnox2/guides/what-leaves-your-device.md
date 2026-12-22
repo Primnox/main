@@ -39,6 +39,11 @@ Both directions happen at one place in the code, deliberately. A caller that
 scrubbed the request and rehydrated the reply itself would be a second
 implementation that could drift out of sync with the first.
 
+Code sessions are the exception. What they send to a hosted model (your request,
+the files read, attached pictures, command output, and any remembered facts
+added to it) goes unchanged. For a project with private data in it, use a local
+model.
+
 You can see exactly what was substituted for any turn: the reveal appears in the
 conversation itself, on the machine, and is sent nowhere.
 

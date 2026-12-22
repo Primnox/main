@@ -31,6 +31,7 @@ import threading
 import time
 from pathlib import Path
 
+from .. import local_key
 from .. import paths
 
 SCRIPTS = Path(__file__).resolve().parents[3] / "scripts"
@@ -128,9 +129,12 @@ def start(agent: str, scope: str, self_url: str) -> dict:
         run_id = f"{stamp}-{'oracle' if agent == 'reference' else 'primnox'}-{scope}"
         out = results_dir() / run_id
         command = [sys.executable, "-m", "cua_bench", "--agent", AGENTS[agent], *SCOPES[scope], "--out", str(out)]
+        ours = {}
         if agent == "primnox":
             command += ["--backend-url", self_url]
-        env = {k: v for k, v in os.environ.items() if k not in ("PRIMNOX2_HOME",)}
+            # It drives this very app, which answers only who has the key of this launch (local_key.py).
+            ours = {"PRIMNOX2_LOCAL_KEY": k for k in local_key.headers().values()}
+        env = {k: v for k, v in os.environ.items() if k not in ("PRIMNOX2_HOME",)} | ours
         env["PYTHONIOENCODING"] = "utf-8"
         env["PYTHONUNBUFFERED"] = "1"
         process = subprocess.Popen(

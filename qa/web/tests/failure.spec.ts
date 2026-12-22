@@ -1,4 +1,4 @@
-import { bot, expect, sev, test } from '../rig/fixtures';
+import { bot, expect, sev, signInForm, test } from '../rig/fixtures';
 import type { App } from '../rig/fixtures';
 
 /** What a person sees must read as a sentence, not as a program's output. */
@@ -152,18 +152,14 @@ test('NET-012 sign-in server is down: a plain sentence, and trying again works',
   await person.fault('signin', { status: 500 });
   const p = app.page;
   await p.goto('/');
-  await p.getByPlaceholder('email address').fill(person.email);
-  await p.keyboard.press('Enter');
-  await p.locator('input[type=password]').fill(person.password);
-  await p.keyboard.press('Enter');
+  await signInForm(p, person.email, person.password);
   await p.waitForTimeout(3000);
   const t = await p.locator('body').innerText();
   test.info().annotations.push({ type: 'saw', description: t.replace(/\s+/g, ' ') });
   expect(t).not.toMatch(/TypeError|Failed to fetch|\{"|undefined/);
   expect(t).toMatch(/try again|problem|server/i);
   await person.fault('signin', null);
-  await p.locator('input[type=password]').fill(person.password);
-  await p.keyboard.press('Enter');
+  await signInForm(p, person.email, person.password);
   await app.ready();
 });
 
@@ -176,10 +172,7 @@ test('NET-013 the save server is down at sign-in: it does not wipe or hide an ex
   const b = await open(app.who, ctx);
   const p = b.page;
   await p.goto('/');
-  await p.getByPlaceholder('email address').fill(app.who.email);
-  await p.keyboard.press('Enter');
-  await p.locator('input[type=password]').fill(app.who.password);
-  await p.keyboard.press('Enter');
+  await signInForm(p, app.who.email, app.who.password);
   await p.waitForTimeout(5000);
   test.info().annotations.push({ type: 'saw', description: (await p.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 300) });
   await app.who.fault('vault', { status: 500, times: 1 }); // fails once more, then the server is back

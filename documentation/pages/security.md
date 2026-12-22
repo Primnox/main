@@ -8,6 +8,8 @@ The model is treated as someone who means well and can be fooled. A web page or 
 
 Code the model writes in a chat runs shut in by the operating system: an **AppContainer** on Windows, **bubblewrap** on Linux. It has no network, sees none of your folders, and has limits on time, memory and disk.
 
+What a run leaves in its folder is all that comes back from it; a link to a file somewhere else isn't followed.
+
 Where neither exists, the code isn't run. `PRIMNOX2_ALLOW_UNSANDBOXED=1` overrides that, and you shouldn't need it.
 
 ## Asking
@@ -18,7 +20,7 @@ A Code session works on your real files without a sandbox. There the safety is [
 
 ## Pages Primnox makes
 
-An artifact runs in a frame that is cut off from Primnox and has no network, so a page can't send your data anywhere. Downloads and saved data go through a narrow door that Primnox watches.
+An artifact runs in a frame that is cut off from Primnox and has no network, so a page can't send your data anywhere. It can't open a frame of its own inside itself either, which was a way round that. Downloads and saved data go through a narrow door that Primnox watches.
 
 ## Reading the web
 
@@ -26,7 +28,9 @@ Primnox opens only public addresses, checks each redirect again, and connects to
 
 ## The engine
 
-It listens on `127.0.0.1` only. A request that would change something has to come from an origin Primnox knows, so a website you have open can't use it.
+It listens on `127.0.0.1` only, and answers only Primnox's own window. The app makes a new key each time it starts and sends it with every request; a request without it is refused, so a website you have open can't use the engine, and neither can a command a Code session runs.
+
+The [terminal client](cli.html) reads the key from a file in your data folder that only your account can open. So this doesn't stop a program you run yourself that looks for that file. An engine you start by hand with `python run.py` has no key and asks for none.
 
 ## Remote control
 
@@ -38,11 +42,11 @@ Each account's rows in the database can be read only by that account. Users can'
 
 ## A project you didn't write
 
-Opening a folder runs nothing. Its instructions are read. Its allow rules, hooks and servers do nothing until you approve them, and approval is for that exact text.
+Opening a folder runs nothing. Its instructions are read. Programs named in its own git settings (a file watcher, a filter, a diff tool) aren't run when Primnox looks at the project; its git hooks do run when you commit or push, as they would in a terminal. Its allow rules, hooks and servers do nothing until you approve them, and approval is for that exact text.
 
 ## Keys
 
-API keys and tokens are in your system's keychain. A key belongs to one host: if a service redirects a request elsewhere, the key is dropped.
+API keys and tokens are in your system's keychain. A key belongs to one host: if a service or an MCP server redirects a request elsewhere, the key is dropped, and if you change a provider's address to another host, the saved key is forgotten and you enter the one for the new address. Programs Primnox starts, such as a Code command, a hook, git or an MCP server, aren't given your model key.
 
 ## Found a hole?
 

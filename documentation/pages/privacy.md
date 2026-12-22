@@ -20,7 +20,7 @@ The engine listens only on your own computer and can't be reached from your netw
 
 Before a request goes to a hosted model, Primnox looks for names, email addresses, phone numbers, card numbers, keys and addresses, and puts a placeholder in place of each. When the reply comes back it puts the real ones in again, so you see an ordinary answer. You can see what was swapped under a reply. The model doesn't know what it can't see: ask for a price list for a shop in a town it wasn't shown, and it is told to leave **[price]** for you to fill in rather than guess a currency.
 
-Within one reply, what the model has just written goes back to it as it wrote it, stand-ins and all, so a long page isn't searched for details it was never shown. Everything else is checked every time: your messages, files, what a tool reads, and older replies.
+Within one reply, what the model has just written goes back to it as it wrote it, stand-ins and all, so a long page isn't searched for details it was never shown. A hosted model's older replies are gone over only for details already known and for keys, numbers and addresses. Everything else is checked every time: your messages, files, what a tool reads, and replies a model on this computer wrote.
 
 This happens on your computer, with a small model made for finding personal details, and patterns behind it.
 
@@ -30,7 +30,9 @@ In your message, an ink bar covers each part the model never saw. Point at a bar
 It misses some. In our own test of hard cases about one in five got through. [Known limits](known-limits.html#privacy-mirror) says which kinds. For something that must not leave, use a [local model](local-models.html).
 :::
 
-It's on by default. The switch is in **Settings › Privacy & Security**.
+**Code doesn't use it.** In a [Code session](code.html) a hosted model gets your request, the files it reads, attached pictures and what commands print exactly as they are, along with anything Primnox remembers about you that it adds. Checking every new file made Code several times slower, and it took words in code for names. Keep real customer data and keys out of the project folder, or use a [local model](local-models.html) for that project.
+
+In chats it's on by default. The switch is in **Settings › Privacy & Security**.
 
 While it's on, pictures you attach stay on your computer: a placeholder can go in place of a name, but not in place of a face or a photographed letter. A hosted model gets the text Primnox read in the picture, checked like the rest. With it off, a model that can see gets the picture itself.
 

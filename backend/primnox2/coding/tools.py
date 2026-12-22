@@ -15,20 +15,24 @@ Approvals follow from what each tool can do:
 """
 from __future__ import annotations
 
+import ast
 import contextvars
 import difflib
 import fnmatch
+import json
 import os
 import re
 import shutil
 import subprocess
 import threading
 import time
+import tomllib
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from ..child_env import child_env
 from ..kernel.events import bus
 from ..tools.registry import HIGH, LOW, MEDIUM, ToolContext, ToolSpec, register
 from . import background, checks, checkpoints, dirs, sessions
@@ -43,6 +47,30 @@ ACTIVE: "contextvars.ContextVar[Path | None]" = contextvars.ContextVar("primnox_
 # measured on a real repo, the first call of the first turn was read_file on
 # README.md, which failed, then the model corrected itself to code_read.
 HIDDEN_IN_CODE = frozenset({"list_folder", "read_file", "search_files", "change_files", "open_study"})
+
+# Tools a Code session seldom needs: named, not described, until the session has been about them. A tool
+# named only is still called by its name (tools/registry.py named_only).
+RARE_IN_CODE: dict[str, tuple[re.Pattern, frozenset[str]]] = {
+    "running code away from the project, and this computer's state": (
+        re.compile(r"\b(?:sandbox|calculat\w*|chart|plot|csv|my (?:pc|computer|machine)|memory usage|cpu|disk|battery)\b", re.I),
+        frozenset({"run_python", "run_node", "run_shell", "system_info"})),
+    "the user's documents and other chats": (
+        re.compile(r"\b(?:pdf|docx?|document|deck|slides?|spreadsheet|xlsx|attach\w*|upload\w*|library|asset|earlier|last (?:time|week|chat)|"
+                   r"other chat|previous\w*|we (?:discussed|decided|agreed)|forget)\b", re.I),
+        frozenset({"search_assets", "read_asset", "search_past_chats", "recall_conversation", "forget_memory"})),
+    "work split between sessions, repeated, or in another folder": (
+        re.compile(r"\b(?:every (?:\w+ )?\w+|schedul\w*|repeat\w*|watch\w*|whenever|keep running|parallel|batch|split|worktree|"
+                   r"(?:other|another|outside|sibling|different) (?:folder|project|repo\w*|director\w+)|folders?)\b", re.I),
+        frozenset({"code_schedule", "code_batch", "code_add_folder"})),
+    "skills and notes": (
+        re.compile(r"\b(?:skills?|goal|assum\w+|note)\b", re.I), frozenset({"find_skill", "session_note"})),
+}
+
+
+def rare_now(said: str) -> "dict[str, frozenset[str]]":
+    """What each group is about, and its tools, for the groups nothing in `said` calls for."""
+    return {about: names for about, (signs, names) in RARE_IN_CODE.items() if not signs.search(said or "")}
+
 
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "env", "__pycache__", ".mypy_cache",
              ".pytest_cache", ".ruff_cache", "dist", "build", ".next", "target", ".idea", ".vs",
@@ -142,8 +170,49 @@ def _text(path: Path) -> tuple[str, bool]:
 
 def _write(path: Path, text: str, crlf: bool) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    data = text.replace("\n", "\r\n") if crlf else text
-    path.write_bytes(data.encode("utf-8"))
+    data = (text.replace("\n", "\r\n") if crlf else text).encode("utf-8")
+    # Whole or not at all: written in place, a crash or a full disk half way left the person's own
+    # file cut short. The old one stays until the new one is complete.
+    beside = path.with_name(f".{path.name}.primnox-new")
+    try:
+        beside.write_bytes(data)
+        if path.exists():
+            shutil.copymode(path, beside)
+        os.replace(beside, path)
+    except OSError:
+        beside.unlink(missing_ok=True)
+        path.write_bytes(data)              # a folder that lets files be changed but not made, or one held open
+
+
+# What the model is told of a change it made. The diff was sent back to it, which for a new file is the
+# whole file it had just written: read for personal details, then paid for with every later step. The
+# person still sees the diff (`diff=`).
+_AS_SENT = "The file now has your change, exactly as sent."
+
+
+def _broke(rel: str, before: str | None, after: str) -> str:
+    """Said with the edit when it left a file that no longer parses, so it isn't found out a step
+    later by running something. Only what is certain: a file that didn't parse before is left alone,
+    since this is the app's own Python and may be older than the project's."""
+    kind = Path(rel).suffix.lower()
+
+    def wrong(text: str) -> str | None:
+        try:
+            if kind == ".py":
+                compile(text, rel, "exec", dont_inherit=True, flags=ast.PyCF_ONLY_AST)
+            elif kind == ".json" and text.strip():
+                json.loads(text)
+            elif kind == ".toml":
+                tomllib.loads(text)
+        except SyntaxError as exc:
+            return f"line {exc.lineno}: {exc.msg}"
+        except (ValueError, RecursionError, MemoryError) as exc:
+            return str(exc)[:200]
+        return None
+    now = wrong(after)
+    if not now or (before is not None and wrong(before)):
+        return ""
+    return f"\n\nThis file no longer parses ({now}). Fix that before going on."
 
 
 def _diff(rel: str, before: str, after: str) -> tuple[str, int, int]:
@@ -236,6 +305,7 @@ def _search(args: dict, ctx: ToolContext) -> dict:
         raise Refused(f"That pattern is not a valid regular expression: {exc}")
     glob = (args.get("glob") or "").strip()
     hits: list[str] = []
+    where: list[tuple[str, list[str], list[int]]] = []
     files = 0
     for f in _walk(start):
         if glob and not fnmatch.fnmatch(f.name, glob):
@@ -246,19 +316,58 @@ def _search(args: dict, ctx: ToolContext) -> dict:
             text, _ = _text(f)
         except (OSError, Refused):
             continue
-        found = False
-        for n, ln in enumerate(text.split("\n"), start=1):
+        lines, at = text.split("\n"), []
+        for n, ln in enumerate(lines, start=1):
             if rx.search(ln):
                 hits.append(f"{_rel(root, f)}:{n}: {ln.strip()[:200]}")
-                found = True
+                at.append(n)
                 if len(hits) >= MAX_MATCHES:
                     break
-        files += found
+        if at:
+            files += 1
+            where.append((_rel(root, f), lines, at))
         if len(hits) >= MAX_MATCHES:
             break
     more = "\n… more matches not shown; narrow the pattern or path" if len(hits) >= MAX_MATCHES else ""
+    shown = _around(where) if 0 < len(hits) <= SHOWN_MATCHES else ""
     return _result("success", f"{len(hits)} match(es) in {files} file(s)",
-                   ("\n".join(hits) or "no matches") + more)
+                   shown or ("\n".join(hits) or "no matches") + more)
+
+
+# Up to this many matches come with their code; more is a list to narrow down.
+SHOWN_MATCHES = 40
+SHOWN_LINES = 240
+SMALL_FILE = 60
+AROUND = 8
+
+
+def _around(where: "list[tuple[str, list[str], list[int]]]") -> str:
+    """The matches with the lines around them, numbered as code_read numbers them; a small file whole.
+
+    A list of file:line was always followed by reading those files, one model call later with the whole
+    conversation sent again (2026-12-22, beside Claude Code, which greps and reads in one command).
+    Past SHOWN_LINES the rest are listed as before."""
+    out: list[str] = []
+    room = SHOWN_LINES
+    for rel, lines, at in where:
+        count = len(lines) - (1 if lines and not lines[-1] else 0)
+        spans: list[list[int]] = [[1, count]] if count <= SMALL_FILE else []
+        if not spans:
+            for n in at:
+                a, b = max(1, n - AROUND), min(count, n + AROUND)
+                if spans and a <= spans[-1][1] + 1:
+                    spans[-1][1] = b
+                else:
+                    spans.append([a, b])
+        size = sum(b - a + 1 for a, b in spans)
+        if size > room:
+            out.append(f"{rel}, not shown for length:\n" + "\n".join(f"  {n}: {lines[n - 1].strip()[:200]}" for n in at))
+            continue
+        room -= size
+        for a, b in spans:
+            head = f"{rel}, the whole file:" if (a, b) == (1, count) else f"{rel}, lines {a}–{b} of {count}:"
+            out.append(head + "\n" + "\n".join(f"{n:>5}  {lines[n - 1][:400]}" for n in range(a, b + 1)))
+    return "\n\n".join(out)
 
 
 # ── Changing files ───────────────────────────────────────────────────────────
@@ -307,7 +416,7 @@ def _edit(args: dict, ctx: ToolContext) -> dict:
     _write(path, after, crlf)
     checkpoints.record(ctx.conversation_id, ctx.turn_id, rel, old_bytes, path.read_bytes())
     diff, added, removed = _diff(rel, before, after)
-    return _result("success", f"Edited {rel} (+{added} −{removed})", diff, diff=diff, path=rel)
+    return _result("success", f"Edited {rel} (+{added} −{removed})", _AS_SENT + _broke(rel, before, after), diff=diff, path=rel)
 
 
 def _plan_write(args: dict, ctx: ToolContext) -> tuple[Path, str, str | None, str, bool]:
@@ -348,7 +457,7 @@ def _write_file(args: dict, ctx: ToolContext) -> dict:
         summary = f"Created {rel} ({after.count(chr(10)) + (0 if after.endswith(chr(10)) else 1)} lines)"
     else:
         summary = f"Rewrote {rel} (+{added} −{removed})"
-    return _result("success", summary, diff, diff=diff, path=rel)
+    return _result("success", summary, _AS_SENT + _broke(rel, before, after), diff=diff, path=rel)
 
 
 # ── Running commands ─────────────────────────────────────────────────────────
@@ -367,6 +476,44 @@ def _script(command: str) -> str:
             "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; " + command)
 
 
+IDLE_S = 60
+
+
+class _Idle:
+    """Whether a command has stopped doing anything: no output and no processor time, its children's
+    included. Measured 2026-12-22: a test suite that waited for a server for ever took the whole 300 s,
+    nearly half of that request. A silent build is busy, and is left alone."""
+
+    def __init__(self, pid: int) -> None:
+        self.pid, self.next, self.since, self.last = pid, time.monotonic() + 5, time.monotonic(), (0, 0.0)
+
+    def _used(self) -> float:
+        import psutil
+        total = 0.0
+        try:
+            top = psutil.Process(self.pid)
+            for p in [top, *top.children(recursive=True)]:
+                try:
+                    t = p.cpu_times()
+                    total += t.user + t.system
+                except psutil.Error:
+                    pass
+        except psutil.Error:
+            pass
+        return total
+
+    def too_long(self, printed: int) -> bool:
+        now = time.monotonic()
+        if now < self.next:
+            return False
+        self.next = now + 5
+        used = self._used()
+        # A child that ended takes its time out of the sum, which is doing something too.
+        if printed != self.last[0] or abs(used - self.last[1]) > 0.05:
+            self.last, self.since = (printed, used), now
+        return now - self.since >= IDLE_S
+
+
 @_guard
 def _run(args: dict, ctx: ToolContext) -> dict:
     root = _root(ctx)
@@ -380,7 +527,7 @@ def _run(args: dict, ctx: ToolContext) -> dict:
     started = time.monotonic()
     proc = subprocess.Popen(_shell() + [script], cwd=str(root), stdin=subprocess.DEVNULL,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            env={**os.environ, "PRIMNOX_CODE": "1"}, creationflags=flags)
+                            env=child_env(PRIMNOX_CODE="1"), creationflags=flags)
     tail: deque[str] = deque(maxlen=2000)
     streamed = [0]
 
@@ -402,9 +549,14 @@ def _run(args: dict, ctx: ToolContext) -> dict:
     reader = threading.Thread(target=pump, name="code-run-output", daemon=True)
     reader.start()
     stopped = ""
+    idle = _Idle(proc.pid)
     while proc.poll() is None:
         if ctx.should_cancel():
             stopped = "cancelled"
+        elif idle.too_long(len(tail) + streamed[0]):
+            stopped = (f"stopped after {time.monotonic() - started:.0f}s: for {IDLE_S}s it printed nothing and used no "
+                       "processor, so it was waiting for something (input, a server, a network it can't reach). The same "
+                       "command will do the same: run the part you need")
         elif time.monotonic() - started > RUN_TIMEOUT_S:
             stopped = f"stopped after {RUN_TIMEOUT_S}s"
         if stopped:
@@ -427,8 +579,21 @@ def _run(args: dict, ctx: ToolContext) -> dict:
     # test run is information, not a broken tool, and the scheduler refuses
     # to repeat an identical call whose last status was "error" — which
     # blocked re-running the tests after a fix. The exit code says how it went.
-    return _result("success", f"exit {code} · {secs:.1f}s", output or "(no output)",
+    return _result("success", f"exit {code} · {secs:.1f}s", (output or "(no output)") + _unread_command(code, output),
                    exit_code=code, output_tail=shown)
+
+
+_PARSER_ERROR = re.compile(r"ParserError\b|ParentContainsErrorRecordException")
+
+
+def _unread_command(code: "int | None", output: str) -> str:
+    """How to write a command PowerShell couldn't read. Measured 2026-12-22: in one task 16 of 69 commands
+    were Python in several lines, quoted for another shell, each tried again a little differently."""
+    if not code or not _PARSER_ERROR.search(output):
+        return ""
+    return ("\n\n[tool note] PowerShell could not read that command, so nothing in it ran. It has no `<<EOF`. "
+            "Several lines of Python go like this, with '@ at the very start of its line:\n"
+            "@'\nprint(\"any quotes\")\n'@ | python -")
 
 
 def _run_background(root: Path, command: str, script: str, flags: int, args: dict, ctx: ToolContext) -> dict:
@@ -436,7 +601,7 @@ def _run_background(root: Path, command: str, script: str, flags: int, args: dic
     try:
         job = background.start(ctx.conversation_id, root, _shell() + [script], command,
                                str(args.get("description") or ""),
-                               env={**os.environ, "PRIMNOX_CODE": "1"}, creationflags=flags)
+                               env=child_env(PRIMNOX_CODE="1"), creationflags=flags)
     except RuntimeError as exc:
         raise Refused(str(exc))
     background.settle(job)
@@ -585,8 +750,9 @@ _spec(name="code_read",
       handler=_read, danger=LOW)
 
 _spec(name="code_search",
-      description="Search file contents in the project with a regular expression. Returns "
-                  "file:line: text for each match.",
+      description="Search the project with a regular expression, and see the code around each match, "
+                  "numbered as code_read numbers it (a small file whole). What it shows needs no reading "
+                  "afterwards. Several names at once: a|b|c. Many matches come as a list to narrow down.",
       parameters={"pattern": {"type": "string", "required": True, "description": "Regular expression"},
                   "path": {"type": "string", "description": "Folder or file to search (default: whole project)"},
                   "glob": {"type": "string", "description": "Only files whose name matches, e.g. \"*.py\""},
@@ -842,8 +1008,10 @@ def _page_text(html: str) -> tuple[str, str]:
 
 @_guard
 def _browser(args: dict, ctx: ToolContext) -> dict:
-    _root(ctx)
+    root = _root(ctx)
     raw = str(args.get("url") or "").strip()
+    if re.search(r"\.html?$", raw, re.I) and not re.match(r"^\w+:|^(localhost|127\.0\.0\.1)\b", raw, re.I):
+        return _look_at_file(root, raw, ctx)
     if re.fullmatch(r":?\d{2,5}(/.*)?", raw):
         port, _, rest = raw.lstrip(":").partition("/")
         raw = f"http://localhost:{port}/{rest}"
@@ -865,16 +1033,56 @@ def _browser(args: dict, ctx: ToolContext) -> dict:
         lines.append(f"The page did not load: {type(e).__name__}: {e}. If it is a dev server, start it "
                      "first with code_run and try again once it prints its address.")
         status, summary = "error", f"Could not load {raw}"
-    return _result(status, summary, "\n".join(lines), url=raw)
+    pictures: list = []
+    if status == "success" and re.match(r"^https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(/|$)", raw, re.I):
+        seen, pictures = _looked(raw)
+        lines.insert(2, seen)
+    return _result(status, summary, "\n".join(x for x in lines if x), url=raw, pictures=pictures)
+
+
+def _look_at_file(root: Path, raw: str, ctx: ToolContext) -> dict:
+    """An .html file of the project, looked at without a server. The person isn't shown it: the browser
+    beside the session opens addresses."""
+    path = _inside(root, raw, ctx)
+    rel = _rel(root, path)
+    if not path.is_file():
+        raise Refused(f"{rel} does not exist.")
+    title, words = _page_text(_text(path)[0])
+    seen, pictures = _looked(path.as_uri())
+    return _result("success", f"Looked at {rel}", "\n".join(x for x in (
+        f"{rel}" + (f" · title: {title}" if title else ""), seen or "No browser was found on this computer to look at it with.",
+        f"The user has not seen it. To show them, serve the folder with code_run in the background and open its port.",
+        "Words in the file:\n" + words[:1500] if words and not pictures else "") if x), pictures=pictures)
+
+
+def _looked(address: str) -> "tuple[str, list]":
+    """What a page looks like (look.py): what to tell the model, and the pictures."""
+    from ..settings import tunables
+    from . import look
+    found = look.look(address) if tunables.get("code.look") else None
+    if not found:
+        return "", []
+    lines = []
+    if found["pictures"]:
+        lines.append("Pictures of it follow: " + "; ".join(says for says, _ in found["pictures"]) + "."
+                     + (f" The page goes on to {found['wide_height']} px." if found.get("wide_height", 0) > look.SLICE * look.WIDE_SLICES else ""))
+    lines += [f"- {x}" for x in found["errors"]]
+    for kind, where in (("wide", "On a desktop"), ("phone", "On a phone")):
+        lines += [f"- {where}: {x}" for x in found[kind] if kind == "wide" or x not in found["wide"]]
+    if len(lines) > 1:
+        lines.insert(1, "Measured, and worth a look (some may be meant):")
+    lines.append("Look at the pictures as the person will: what is broken, cramped, empty, or dull? Put that right, then open it again.")
+    return "\n".join(lines), [list(p) for p in found["pictures"]]
 
 
 _spec(name="code_browser",
       description="Open a web page in Primnox's built-in browser, beside this session, where the user "
-                  "sees it, and read it back: HTTP status, title and visible text. Use it to show the "
-                  "user what you built (a dev server, e.g. \"5173\" or http://localhost:5173) and to "
-                  "check that it loads, or to read a docs page. Start dev servers with code_run first.",
+                  "sees it, and read it back. A page on this computer (a dev server, e.g. \"5173\") you also see: "
+                  "pictures at desktop and phone size, script errors, and what is cut off, overlapping, too faint or "
+                  "out of line. An .html file of the project can be looked at by its path, with no server. Use it "
+                  "after building or changing anything people see, until it looks right. Start dev servers with code_run first.",
       parameters={"url": {"type": "string", "required": True,
-                          "description": "An http(s) address, or just a port on this computer"}},
+                          "description": "An http(s) address, just a port on this computer, or the path of an .html file in the project"}},
       handler=_browser, danger=LOW)
 
 
@@ -1151,9 +1359,13 @@ def prompt_block(folder: Path, mode: "str | None" = None, conversation_id: "str 
         f"  {folder}\n"
         "Work on it with the code_* tools. They act on the real files; the sandbox "
         "(run_python, run_shell) cannot see this folder, so do not use it for project work.\n"
-        "- Look before you change anything: code_map (where things are), code_list, code_search, code_read.\n"
+        "- Look before you change anything. Start with code_search when the request names something: it shows "
+        "the code as well, so don't read those files again. code_map says where things are, code_read opens a file.\n"
         "- Change files with code_edit (exact text, enough context to match once) or code_write "
         "for new files.\n"
+        + ("- Send every edit you already know how to make in one reply, each in its own block, and the "
+           "command that checks them after the last: they run in order and stop at the first that fails. "
+           "Read everything you need in one reply too.\n" if mode in ("edits", "auto") else "") +
         "- Run tests, builds and git with code_run (PowerShell, in the project folder). The user "
         "approves each command, so run what is needed, not exploratory one-liners.\n"
         "- Think briefly, then act. Never draft a file in your thoughts: write it with code_write, one "
@@ -1163,7 +1375,8 @@ def prompt_block(folder: Path, mode: "str | None" = None, conversation_id: "str 
         + ("- After changing code, check it: run the tests or the program if there is a way to.\n" if coding else "") +
         "- Primnox has its own browser, built in beside this session. To show the user a page "
         "or check that one works (a dev server you started, a local file served over http, "
-        "docs), call code_browser: it opens the page there and gives you its status and text. "
+        "docs), call code_browser: it opens the page there, and for a page on this computer shows you "
+        "pictures of it and lists what is wrong. A page you built is not done until you have seen it. "
         "Do not tell the user to open a browser themselves, and do not try to launch one with "
         "code_run.\n"
         "- For work with three or more steps, keep a task list with code_plan and update it "

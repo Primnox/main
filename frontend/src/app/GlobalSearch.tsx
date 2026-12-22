@@ -14,6 +14,7 @@ import { PnxChat, PnxDocument, PnxFlash, PnxFolder, PnxMemory, PnxSearch, PnxSet
 import { fileKindLabel, GooSpinner } from '@primnox/ui';
 import { api, type AssetRow, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
+import { marksIn, matcher, searchPhrase, searchTerms } from '../lib/searchWords';
 import { fileIcon } from './fileIcons';
 import { shownTitle } from './RecentsPanel';
 import { IS_WEB } from '../lib/platform';
@@ -162,19 +163,12 @@ const useStyles = makeStyles({
 
 /* The typed words, marked wherever they occur in a result, case ignored. */
 export function Marked({ text, query, className }: { text: string; query: string; className?: string }) {
-  const q = query.trim();
-  if (!q) return <>{text}</>;
-  const lower = text.toLowerCase();
-  const needle = q.toLowerCase();
-  // A few letters change length when lowercased (İ → i̇); the offsets would
-  // then point at the wrong letters, so such a text is shown unmarked.
-  if (lower.length !== text.length) return <>{text}</>;
   const parts: React.ReactNode[] = [];
   let at = 0;
-  for (let i = lower.indexOf(needle); i !== -1; i = lower.indexOf(needle, at)) {
-    if (i > at) parts.push(text.slice(at, i));
-    parts.push(<mark key={i} className={className}>{text.slice(i, i + needle.length)}</mark>);
-    at = i + needle.length;
+  for (const [from, to] of marksIn(text, query)) {
+    if (from > at) parts.push(text.slice(at, from));
+    parts.push(<mark key={from} className={className}>{text.slice(from, to)}</mark>);
+    at = to;
   }
   if (at < text.length) parts.push(text.slice(at));
   return <>{parts}</>;
@@ -205,9 +199,9 @@ type Group = { label: string; items: Item[] };
  *  together, else the longest one that is. */
 export function wordsIn(snippet: string, query: string): string | undefined {
   const hay = snippet.toLowerCase();
-  const q = query.trim();
-  if (hay.includes(q.toLowerCase())) return q;
-  return q.split(/\s+/).filter((w) => hay.includes(w.toLowerCase())).sort((a, b) => b.length - a.length)[0];
+  const phrase = searchPhrase(query);
+  if (hay.includes(phrase)) return phrase;
+  return searchTerms(query).filter((w) => hay.includes(w)).sort((a, b) => b.length - a.length)[0];
 }
 
 /* Ctrl+K — one box over everything Primnox holds.
@@ -255,7 +249,7 @@ export function GlobalSearch({
   const [documents, setDocuments] = useState<WorkspaceRow[]>([]);
   const [memories, setMemories] = useState<MemoryRow[]>([]);
   const [searchingMemory, setSearchingMemory] = useState(false);
-  const [content, setContent] = useState<SearchResults>({ conversations: [], documents: [] });
+  const [content, setContent] = useState<SearchResults>({ conversations: [], documents: [], files: [] });
   const [preview, setPreview] = useState<PreviewTarget | null>(null);
   const [active, setActive] = useState(0);
   const listId = useId();
@@ -282,8 +276,8 @@ export function GlobalSearch({
         .finally(() => live && setSearchingMemory(false));
       api
         .search(q)
-        .then((d) => live && setContent({ conversations: d.conversations ?? [], documents: d.documents ?? [] }))
-        .catch(() => live && setContent({ conversations: [], documents: [] }));
+        .then((d) => live && setContent({ conversations: d.conversations ?? [], documents: d.documents ?? [], files: d.files ?? [] }))
+        .catch(() => live && setContent({ conversations: [], documents: [], files: [] }));
     }, 200);
     return () => {
       live = false;
@@ -295,7 +289,7 @@ export function GlobalSearch({
 
   const close = () => {
     setQuery('');
-    setContent({ conversations: [], documents: [] });
+    setContent({ conversations: [], documents: [], files: [] });
     onClose();
   };
 
@@ -320,7 +314,7 @@ export function GlobalSearch({
             },
           ]
         : null;
-    const has = (s: string | undefined) => !!s && s.toLowerCase().includes(q);
+    const has = matcher(query);
     return [
       {
         label: 'Commands',
@@ -375,11 +369,16 @@ export function GlobalSearch({
       },
       {
         label: 'Files',
-        items: assets
-          .filter((a) => has(a.original_name))
+        // By name at once, then by what is in them. Each once: a changed file's older versions are named the same.
+        items: [
+          ...assets.filter((a) => has(a.original_name)).map((a) => ({ ...a, snippet: '' })),
+          ...content.files.map((f) => ({ ...f, original_name: f.name })),
+        ]
+          .filter((a, i, all) => all.findIndex((x) => x.id === a.id) === i)
           .slice(0, PER_GROUP)
           .map((a) => ({
             key: a.id,
+            snippet: a.snippet || undefined,
             icon: <img src={fileIcon(a.kind, a.original_name)} alt="" aria-hidden="true" className={styles.fileIcon} />,
             text: a.original_name,
             // The date too: five decks all named deck.pptx read as five copies

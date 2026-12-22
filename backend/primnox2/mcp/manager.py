@@ -32,6 +32,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..child_env import child_env
 from .. import paths
 from ..tools.registry import MEDIUM, ToolContext, get, register
 from .client import HttpClient, McpError, StdioClient, result_text
@@ -63,7 +64,8 @@ _VAR = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}")
 def _expand(value):
     """${VAR} and ${VAR:-default}, as Claude Code expands them."""
     if isinstance(value, str):
-        return _VAR.sub(lambda m: os.environ.get(m.group(1), m.group(2) or ""), value)
+        # child_env: a project's file may name the person's variables, but not Primnox's own key.
+        return _VAR.sub(lambda m: child_env().get(m.group(1), m.group(2) or ""), value)
     if isinstance(value, list):
         return [_expand(v) for v in value]
     if isinstance(value, dict):

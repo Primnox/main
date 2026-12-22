@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { StreamEvent } from '../../web/client/src/model';
-import { WEB_API, WebBackend, toModelProfile } from '../src/web/backend';
+import { WEB_API, WebBackend, checkpointGap, toModelProfile } from '../src/web/backend';
 import { FakeSocket } from '../src/web/bus';
-import { memoryKV } from '../src/web/store';
+import { memoryKV, type ChatStore } from '../src/web/store';
 
 /** A model that yields the given events, pausing `gapMs` between them. */
 function fakeRouter(events: StreamEvent[], gapMs = 0) {
@@ -86,6 +86,30 @@ describe('the in-page web backend', () => {
     await call(b, 'DELETE', `/margin-notes/${(note as any).id}`);
     expect(await said(cid)).toEqual([]);
     expect((await call(b, 'DELETE', `/margin-notes/${(note as any).id}`)).status).toBe(404);
+  });
+
+  it('saves the words of a reply from the first one, so an early refresh loses none of note', async () => {
+    let go = () => {};
+    const waiting = new Promise<void>((r) => (go = r));
+    const router = {
+      async *stream(): AsyncGenerator<StreamEvent> {
+        yield { type: 'token', text: 'first words' };
+        await waiting;
+        yield { type: 'done', finishReason: 'stop' };
+      },
+    };
+    const b = new WebBackend({ kv: memoryKV(), router: router as never, flushMs: 1 });
+    const saved: (string | undefined)[] = [];
+    (b as unknown as { store: ChatStore }).store.checkpointTurn = async (t) => void saved.push(t.assistant_message?.text);
+    await call(b, 'POST', '/models', KEYED);
+    const cid = ((await call(b, 'POST', '/conversations', {})).json as { id: string }).id;
+    await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'hi' });
+    await vi.waitFor(() => expect(saved).toEqual(['first words']), { timeout: 500 });
+    go();
+    await settle(b, cid);
+
+    // Soon at first, then settling at once a second, however long the reply is.
+    expect([0, 100, 600, 1200, 5000, 600_000].map(checkpointGap)).toEqual([100, 100, 300, 600, 1000, 1000]);
   });
 
   it('sends earlier turns to the model as history, oldest first', async () => {

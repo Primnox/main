@@ -48,6 +48,15 @@ export async function wire(ctx: BrowserContext) {
   await ctx.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
 }
 
+/** The sign-in page's email box: also how a test knows it is on that page. */
+export const emailBox = (p: Page) => p.getByRole('textbox', { name: 'Email', exact: true });
+/** Email and password are on one form (frontend/src/web/WebSignIn.tsx). Kept here so a change to it is one edit. */
+export async function signInForm(p: Page, email: string, password: string) {
+  await emailBox(p).fill(email);
+  await p.getByLabel('Password', { exact: true }).fill(password);
+  await p.keyboard.press('Enter');
+}
+
 export class App {
   readonly errors: string[] = [];
   constructor(readonly page: Page, readonly who: Person) {
@@ -60,10 +69,9 @@ export class App {
   async signIn() {
     const p = this.page;
     await p.goto('/');
-    await p.getByPlaceholder('email address').fill(this.who.email);
-    await p.keyboard.press('Enter');
-    await p.locator('input[type=password]').fill(this.who.password);
-    await p.keyboard.press('Enter');
+    // The mouse starts in the top left corner, where resting it opens the sidebar's preview over the buttons.
+    await p.mouse.move(700, 300);
+    await signInForm(p, this.who.email, this.who.password);
     await this.ready();
   }
   get asks() {

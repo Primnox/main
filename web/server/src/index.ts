@@ -14,7 +14,8 @@ import { startLimitWatcher } from './tester-limits-db.js';
 import { SyncQueue, type PendingRow, type VaultRow } from './sync.js';
 import { githubClientFor } from './github-connection.js';
 import { attachRelay } from './relay.js';
-import { verifyBearer } from './auth.js';
+import { SignedOut, verifyBearer } from './auth.js';
+import { onSessionGone, sessionAlive } from './devices.js';
 import { projectPFromEnv, registerProjectP } from './project-p.js';
 
 const app = Fastify({
@@ -88,6 +89,9 @@ async function main() {
   const relay = attachRelay(app.server, verifyBearer, {
     clientOrigin: config.clientOrigin,
     log: (msg) => app.log.info(msg),
+    sessionAlive,
+    onSessionGone,
+    signedOutWords: new SignedOut().said,
   });
 
   const shutdown = async () => {

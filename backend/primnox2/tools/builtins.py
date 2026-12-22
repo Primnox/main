@@ -125,6 +125,10 @@ def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str,
             "a result you have not seen."
         )
 
+    if result.get("left_behind"):
+        output += ("\n\nToo big to bring into this run from your earlier ones: " + ", ".join(result["left_behind"][:10])
+                   + ". Make them smaller, or do that part in the run that makes them.")
+
     if result["ok"]:
         # A deck, sheet or document is looked over before the model says it is done.
         output += review.of_files(result.get("workspace"), created + (changes.get("modified") or []))
@@ -143,7 +147,8 @@ def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str,
 # ── Code execution ───────────────────────────────────────────────────────────
 register(ToolSpec(
     name="run_python",
-    description="Execute Python code in an isolated sandbox and return its output.",
+    description="Execute Python code in an isolated sandbox and return its output. "
+                "Files your earlier runs in this answer made are in the working folder.",
     parameters={"code": {"type": "string", "required": True,
                          "description": "The Python source to run."}},
     danger=MEDIUM,

@@ -14,7 +14,8 @@ node report.mjs out/report.html out/results.json
 - `[[marks]]` in a message steer the fake model: `[[slow:200,20]]`, `[[cut:40]]`, `[[hang]]`, `[[status:429]]`… (`rig/server.ts`, `model()`).
 - `person.fault('records', { status: 500 })` breaks one server route for one person.
 - `/records` is checked by the real server's own `validateBatch`.
-- `freeze.spec.ts` needs Microsoft Edge: Playwright's Chromium runs sandboxed frames in the page's process.
+- `freeze.spec.ts` starts Chromium with site isolation on, as real browsers have it.
+- A change to the sign-in page is one edit here: `emailBox` and `signInForm` in `rig/fixtures.ts`.
 - `findings.json` is what `report.mjs` lists as found and fixed.
 
 ## Other runs

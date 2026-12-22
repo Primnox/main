@@ -154,7 +154,8 @@ def execute(
         "ephemeral": ephemeral,
     })
 
-    brought = _bring_files(session, directory, code)
+    carried, left_behind = _from_earlier_runs(session, directory)
+    brought = _bring_files(session, directory, code, carried)
     before = snapshots.snapshot(directory)
     session._update(status="running", started_at=now_ms())
     session.emit("sandbox.progress", {"phase": "running"})
@@ -218,7 +219,7 @@ def execute(
         exit_code=result.exit_code, changes=changes, backend=result.backend,
         duration_ms=result.duration_ms, error=result.error,
         code=None if status == "completed" else _reason_for(result),
-        destroyed=destroyed,
+        destroyed=destroyed, carried=carried, left_behind=left_behind,
     )
 
 
@@ -251,7 +252,20 @@ def _reason_for(r: supervisor.ExecResult) -> str:
 MAX_ARTIFACT_BYTES = 64 * 1024 * 1024
 
 
-def _bring_files(session: "ExecutionSession", directory: Path, code: str) -> dict[str, str]:
+def _from_earlier_runs(session: "ExecutionSession", directory: Path) -> tuple[list[str], list[str]]:
+    """The files this answer's earlier runs made, copied in (workspace.carry_over)."""
+    if not session.turn_id or not session.ephemeral:
+        return [], []           # a stored workspace keeps its own files already
+    rows = db.connect().execute(
+        "SELECT session_dir, snapshot FROM execution_sessions WHERE turn_id=? AND id<>?"
+        "   AND workspace_id IS NULL AND session_dir IS NOT NULL AND snapshot IS NOT NULL"
+        " ORDER BY created_at, rowid", (session.turn_id, session.id)).fetchall()
+    earlier = [(Path(r["session_dir"]), json.loads(r["snapshot"])) for r in rows]
+    # Half the run's disk limit: the other half is for what it makes from them.
+    return workspace.carry_over(directory, earlier, int(session.manifest.disk_mb) * 1024 * 1024 // 2)
+
+
+def _bring_files(session: "ExecutionSession", directory: Path, code: str, carried: list[str] = ()) -> dict[str, str]:
     """Put the chat's files that the code names where it can open them, newest version of each.
 
     An execution starts in an empty folder, so "change the second slide" could only be done by
@@ -265,6 +279,8 @@ def _bring_files(session: "ExecutionSession", directory: Path, code: str) -> dic
         files = versions.chat_files(session.conversation_id)
     except Exception:
         return out
+    # Changed again, a carried file is a new version of the one in the chat, not a second one.
+    out.update({Path(rel).name: files[Path(rel).name]["id"] for rel in carried if Path(rel).name in files})
     for name, asset in files.items():
         # The stored name may be anything an upload was called; only a plain one is used.
         if name not in code or Path(name).name != name or (directory / name).exists():

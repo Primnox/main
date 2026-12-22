@@ -88,6 +88,7 @@ _CLI_ORIGINS = {"primnox-cli://localhost"}
 # see the window's own and the middleware below can hold them to
 # remote/policy.py. Like the CLI's, no page can send it.
 from .remote import policy as remote_policy  # noqa: E402
+from . import local_key  # noqa: E402
 _REMOTE_ORIGINS = {remote_policy.ORIGIN}
 
 
@@ -173,8 +174,14 @@ app.include_router(admin_proxy.router)
 _UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 
+#
+# That leaves every program on this PC, which sends whatever Origin it likes or
+# none: a command the model ran could curl this API as the person. local_key.py
+# is what tells those from the window; reads need it as much as writes do.
 @app.middleware("http")
 async def _verify_origin(request: Request, call_next):
+    if not local_key.allows(request.method, request.url.path, request.headers):
+        return JSONResponse({"detail": local_key.REFUSED}, status_code=401)
     origin = request.headers.get("origin")
     if request.method in _UNSAFE_METHODS:
         if origin is not None and origin not in ALLOWED_ORIGINS:
@@ -201,6 +208,7 @@ async def _startup() -> None:
     bus.bind_loop(_loop)
 
     paths.configure(APPDATA)
+    local_key.leave(APPDATA, int(os.getenv("PRIMNOX2_PORT") or 4109))
     from .tools import user_tools
     user_tools.load_saved()
 
@@ -320,6 +328,7 @@ async def _shutdown() -> None:
     torn write mid-encrypt — the plaintext is left as-is, exactly V1's own
     documented fallback for a shutdown it cannot cleanly complete.
     """
+    local_key.forget(APPDATA)
     try:
         from .mcp import manager as _mcp_servers
         _mcp_servers.close_all()
@@ -574,11 +583,11 @@ async def ws_endpoint(ws: WebSocket) -> None:
     # the caller is not one of them. Trusting the anonymous case more than the
     # named one is backwards.
     origin = ws.headers.get("origin")
-    if origin not in ALLOWED_ORIGINS:
+    if origin not in ALLOWED_ORIGINS or not local_key.allows_socket(ws.headers):
         await ws.close(code=1008)
         return
 
-    await ws.accept()
+    await ws.accept(subprotocol=local_key.chosen(ws.headers))
     _clients.add(ws)
     try:
         while True:
@@ -761,9 +770,10 @@ async def allow_more_spend() -> dict:
 
 @app.get("/search")
 def search(q: str = "") -> dict:
-    """Chats and documents by what they SAY, not only by their titles."""
+    """Chats, documents and files by what they SAY, not only by their titles."""
     return {"conversations": turns.search_conversations(q),
-            "documents": workspaces.search(q)}
+            "documents": workspaces.search(q),
+            "files": assets.find(q)}
 
 
 @app.post("/conversations")

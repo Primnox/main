@@ -43,6 +43,8 @@ import {
 import { CARDS_PROMPT } from './cardsPrompt';
 import { skillPrompt } from './skills';
 import * as spend from './spend';
+import { sameHost } from '../lib/sameHost';
+import { matcher, searchPhrase, searchTerms } from '../lib/searchWords';
 import { isOpenRouter, webSearchPrompt, withWebSearch } from '../../../web/client/src/model/webSearch';
 export { toModelProfile };
 import { WebStore, type ChatStore, type ConversationRow, type FolderRow, type KV, type ProfileRow, type RemoteChange, type TurnRow } from './store';
@@ -58,6 +60,10 @@ const FINISHED = new Set(['completed', 'failed', 'cancelled']);
 /** A reply on another device that has said nothing for this long is taken as left behind. */
 const FOREIGN_QUIET_MS = 150_000;
 const CHECKPOINT_MS = 1000;
+/** How long to wait before a reply's words are next saved in this browser, `writing` ms into it. A refresh loses what
+ *  came since the last save, and the first save used to be a whole second in: refreshing before that lost every word
+ *  (18 of 30 tries). So: at once, then a little less often each time, then every second. */
+export const checkpointGap = (writing: number) => Math.min(CHECKPOINT_MS, Math.max(100, writing / 2));
 
 /** This browser, so a reply it started and never finished can be told from one another device is writing. */
 const DEVICE = (() => {
@@ -843,8 +849,10 @@ export class WebBackend {
     });
 
     this.on('GET', '/search', async ({ query }) => {
-      const q = (query.get('q') ?? '').trim().toLowerCase();
-      if (!q) return { conversations: [], documents: [] };
+      const typed = query.get('q') ?? '';
+      const terms = searchTerms(typed);
+      if (!terms.length) return { conversations: [], documents: [], files: [] };
+      const has = matcher(typed);
       const all = [...this.listConversations(false), ...this.listConversations(true)].filter((c) => !c.incognito);
       const conversations: { id: string; title: string; archived: boolean; snippet: string }[] = [];
       // Opened a few at a time: the words are decrypted here, in this browser, the first time they're searched.
@@ -852,16 +860,18 @@ export class WebBackend {
         const found = await Promise.all(
           all.slice(i, i + 16).map(async (c) => {
             const text = (await this.store.textOf?.(c.id)) ?? '';
-            const at = text.toLowerCase().indexOf(q);
-            if (at < 0 && !c.title.toLowerCase().includes(q)) return null;
+            if (!has(`${c.title} ${text}`)) return null;
+            const low = text.toLowerCase();
+            const needle = [searchPhrase(typed), ...terms].find((n) => low.includes(n)) ?? '';
+            const at = needle ? low.indexOf(needle) : -1;
             const from = Math.max(0, at - 40);
-            const snippet = at < 0 ? '' : `${from ? '…' : ''}${text.slice(from, at + q.length + 80).replace(/\s+/g, ' ').trim()}…`;
+            const snippet = at < 0 ? '' : `${from ? '…' : ''}${text.slice(from, at + needle.length + 80).replace(/\s+/g, ' ').trim()}…`;
             return { id: c.id, title: c.title, archived: !!c.archived_at, snippet };
           }),
         );
         conversations.push(...found.filter((f): f is NonNullable<typeof f> => !!f));
       }
-      return { conversations, documents: [] };
+      return { conversations, documents: [], files: [] };
     });
 
     // Models: the person's own provider profiles. Phase 1 keeps the key in this
@@ -877,7 +887,8 @@ export class WebBackend {
         api_type: body?.api_type === 'anthropic' ? 'anthropic' : 'openai',
         model: String(body?.model ?? prev?.model ?? ''),
         kind: String(body?.kind ?? prev?.kind ?? 'cloud'),
-        api_key: typeof body?.api_key === 'string' && body.api_key ? body.api_key : prev?.api_key ?? '',
+        api_key: typeof body?.api_key === 'string' && body.api_key ? body.api_key
+          : prev && sameHost(prev.base_url, String(body?.base_url ?? prev.base_url)) ? prev.api_key : '',
       };
       this.store.profiles = [...this.store.profiles.filter((p) => p.name !== name), row];
       if (body?.activate || !this.store.activeProfile) this.store.activeProfile = name;
@@ -1400,7 +1411,7 @@ export class WebBackend {
     // Held while this runs: how other tabs know a reply is alive (runningHere).
     let release = () => {};
     void navigator.locks?.request(turnLock(tid), () => new Promise<void>((r) => (release = r))).catch(() => undefined);
-    let checkpointed = performance.now();
+    let checkpointed = -Infinity;
     setStatus('thinking');
     // Other tabs and devices see the question now, and the reply as it streams.
     this.store.liveTurn?.(turn, 0, '');
@@ -1484,7 +1495,7 @@ export class WebBackend {
       if (pending) this.bus.emit(cid, tid, 'token', { text: pending });
       pending = '';
       if (last || performance.now() - sharedAt >= this.flushMs) share();
-      if (performance.now() - checkpointed > CHECKPOINT_MS) {
+      if (text && performance.now() - checkpointed > checkpointGap(performance.now() - (firstAt ?? started))) {
         checkpointed = performance.now();
         void this.store.checkpointTurn?.({ ...turn, assistant_message: { text, partial: true, blocks: [], created_at: Date.now() } }).catch(() => undefined);
       }

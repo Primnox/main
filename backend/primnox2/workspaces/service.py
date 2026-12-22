@@ -220,28 +220,22 @@ def list_workspaces(limit: int = 100) -> list[dict]:
 
 
 def search(q: str, limit: int = 20) -> list[dict]:
-    """Documents whose title or current text contains `q`."""
-    from ..chat.turns import _like, snippet
+    """Documents whose title and current text have every word of `q` (chat/words.py)."""
+    from ..chat import words
+    from ..chat.turns import snippet
 
-    q = (q or "").strip()
-    if not q:
+    wanted, whole = words.terms(q), words.phrase(q)
+    if not wanted:
         return []
-    like = _like(q)
     rows = db.connect().execute(
-        "SELECT w.id, w.title, w.kind, w.updated_at,"
-        "       (SELECT f.content FROM workspace_files f"
-        "         WHERE f.workspace_id = w.id AND f.version = w.current_version"
-        "           AND f.content LIKE ? ESCAPE '\\' LIMIT 1) AS hit"
-        "  FROM workspaces w"
-        " WHERE w.title LIKE ? ESCAPE '\\'"
-        "    OR EXISTS (SELECT 1 FROM workspace_files f"
-        "                WHERE f.workspace_id = w.id AND f.version = w.current_version"
-        "                  AND f.content LIKE ? ESCAPE '\\')"
-        " ORDER BY w.updated_at DESC LIMIT ?",
-        (like, like, like, limit),
-    ).fetchall()
+        "SELECT w.id, w.title, w.kind, COALESCE(group_concat(f.content, char(10)), '') AS text"
+        "  FROM workspaces w LEFT JOIN workspace_files f"
+        "    ON f.workspace_id = w.id AND f.version = w.current_version"
+        " GROUP BY w.id ORDER BY w.updated_at DESC").fetchall()
+    found = [r for r in rows if words.has_all(f"{r['title']} {r['text']}", wanted)]
+    found.sort(key=lambda r: not words.has_all(f"{r['title']} {r['text']}", [whole]))
     return [{"id": r["id"], "title": r["title"], "kind": r["kind"],
-             "snippet": snippet(r["hit"], q) if r["hit"] else ""} for r in rows]
+             "snippet": snippet(*words.best_line([r["text"]], q))} for r in found[:limit]]
 
 
 def in_chat(conversation_id: str) -> list[dict]:

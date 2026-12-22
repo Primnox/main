@@ -1,4 +1,4 @@
-import { bot, expect, sev, test, type App } from '../rig/fixtures';
+import { type App, bot, emailBox, expect, sev, test } from '../rig/fixtures';
 
 const note = (d: string) => test.info().annotations.push({ type: 'measured', description: d });
 const heapMB = async (app: App) => {
@@ -26,7 +26,7 @@ test('PERF-001 first paint, layout shift and download size on an ordinary laptop
   });
   const t0 = Date.now();
   await app.page.goto('/');
-  await expect(app.page.getByPlaceholder('email address')).toBeEditable();
+  await expect(emailBox(app.page)).toBeEditable();
   const usable = Date.now() - t0;
   await app.page.waitForTimeout(3500);
   const v = await app.page.evaluate(() => (window as unknown as { __v: { lcp: number; cls: number; long: number } }).__v);

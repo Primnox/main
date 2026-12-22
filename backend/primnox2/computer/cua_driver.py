@@ -56,6 +56,8 @@ import threading
 import time
 from pathlib import Path
 
+from ..child_env import child_env
+
 # Where the driver lives. PATH first, because an installation that put it there
 # is the one the user manages; the venv path second, because the canonical
 # Windows installer drops it in a dedicated environment that is deliberately not
@@ -128,7 +130,7 @@ def _run(args: list[str], stdin: str = "") -> str:
             f"{DRIVER_ENV} at an existing cua-driver.exe.")
     try:
         done = subprocess.run(
-            [exe, *args], input=stdin, capture_output=True, text=True,
+            [exe, *args], input=stdin, capture_output=True, text=True, env=child_env(),
             # The driver writes UTF-8. Left to the default, Windows decodes it
             # with the ANSI code page (cp1252 here), and a byte that page does
             # not define kills subprocess's reader thread: measured, the emoji

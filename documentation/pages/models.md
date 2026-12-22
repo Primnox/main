@@ -17,7 +17,7 @@ Everything here is in **Settings › Models**. Each thing you connect is saved u
 
 Press **Add provider**, choose the kind, put in its address, the model's name and your key, then **Test**. Anything that speaks OpenAI's or Anthropic's API works.
 
-The key goes into your computer's keychain, not into a file. If a service sends Primnox on to another address, the key isn't sent along.
+The key goes into your computer's keychain, not into a file. If a service sends Primnox on to another address, the key isn't sent along. If you change the address to another host, the saved key is forgotten: put in the one for the new address.
 
 Through OpenRouter, Primnox reads OpenRouter's own list of models, once a day, for how much each one can take at once, whether it sees pictures and whether it takes tools. That's how DeepSeek V4.1 Flash gets its full window of about a million tokens and is sent your pictures. For other services Primnox asks the service, or goes by what it knows of the model's family.
 
@@ -66,7 +66,7 @@ The price of each reply is under it, beside the time.
 
 ### How long a job may run
 
-DeepSeek models have no limit on steps. Others stop after 30 in a chat and 150 in a Code session; say **continue** to go on. Set your own number under [Tuning](tuning.html), and it holds for every model. The daily limit, **Stop**, and the check for a model going in circles work either way.
+One request may take 500 steps, in a chat and in a Code session, whatever the model; say **continue** to go on after that. Set your own number under [Tuning](tuning.html). The daily limit, **Stop**, and the check for a model going in circles work either way.
 
 ### Why one question can cost more than another
 
@@ -82,8 +82,14 @@ The usage panel shows how much came from the cache.
 
 A model in the cloud is sent Primnox's tools in the request and calls them in its own format, which is more reliable than writing calls as text. Models on this computer write them as text, which small models were measured to do better. Switch it with `tools.native_calls` in [Tuning](tuning.html).
 
+## How fast it answers in Code
+
+Many companies run the same model on OpenRouter, and some are three times as fast as others. A Code session asks for the quickest one that charges about the usual price. Set `models.speed` in [Tuning](tuning.html) to 0 to leave the choice to OpenRouter, which is a little cheaper, or to 2 for the quickest at any price. That was about twice as fast again when we measured it, and cost about ten times as much, so keep an eye on today's limit.
+
 ## How hard it thinks
 
 In a Code session, **Effort** is auto, low, medium or high. Higher is slower and costs more, and helps with problems that have several steps.
+
+On **auto**, a hosted model thinks less about a plainly small request (a rename, a typo, a translation) and more about a plainly big one (a plan, a refactor, a long brief). It also thinks more for the rest of a Code request once the project's check has failed. Everything else is left to the model, and what you choose yourself always wins. Models on your computer follow **Settings** instead. To switch it off, set `models.auto_effort` to 0 in [Tuning](tuning.html).
 
 For one request, say so in words: **think hard** asks for medium, **think harder** or **ultrathink** for high. It never lowers what you picked.

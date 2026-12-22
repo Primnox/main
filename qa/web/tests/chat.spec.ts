@@ -150,10 +150,17 @@ test('CHAT-011 the model is told the whole conversation, corrections included', 
 test('CHAT-012 a question whose reply failed is not asked twice on Retry', sev('S2'), async ({ app }) => {
   await app.who.fault('model', { status: 500, times: 2 });
   await app.ask('flaky question');
-  await app.page.getByRole('button', { name: 'Retry' }).click();
+  const asked = async () => (await app.who.state()).completions;
+  // One press, one request. The first Retry fails too: a failed reply that is tried again and fails is where a second copy would creep in.
+  for (const n of [2, 3]) {
+    await app.page.getByRole('button', { name: 'Retry' }).click();
+    await expect.poll(async () => (await asked()).length).toBe(n);
+    await app.settled();
+  }
   await expect(app.replies.last()).toContainText('Reply to: flaky question');
-  const last = (await app.who.state()).completions.at(-1)!;
-  expect(last.messages.filter((m) => m.role === 'user')).toHaveLength(1);
+  const all = await asked();
+  expect(all).toHaveLength(3);
+  for (const c of all) expect(c.messages.filter((m) => m.role === 'user')).toHaveLength(1);
 });
 
 test('CHAT-013 an unsent draft survives switching chats and a reload', sev('S2'), async ({ app }) => {

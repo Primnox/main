@@ -10,6 +10,9 @@ const repoRoot = path.resolve(here, '..')
 // servers fighting over one port is a needless way to lose an afternoon.
 export default defineConfig({
   plugins: [react()],
+  // The browsers vite 4 and 5 built for. Vite 8's own default starts at Chrome 111 and Safari 16.4,
+  // so taking the upgrade alone would have left people on an older one with a blank page.
+  build: { target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'] },
   // The shared components are consumed from source, not from a built artifact:
   // one dev server, one HMR graph, no build step between editing a component
   // and seeing it. The alias points at the entry barrel; the `/*` sibling in

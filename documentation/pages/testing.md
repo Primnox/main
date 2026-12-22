@@ -12,6 +12,7 @@ lead: What is checked, and how to run it.
 | The interface | `frontend/`, `packages/ui/` | `npx vitest run` |
 | Whole pages in real browsers | `qa/web/` | `npx playwright test` |
 | The app itself, doing whole jobs | the top folder | `python -m scripts.harness` |
+| The engine's own speed and how it holds up, with a stand-in model | the top folder | `python -m scripts.engine_bench` |
 
 On Windows, leave out two files that need Linux or a long race:
 
@@ -25,4 +26,4 @@ On Linux a handful fail on purpose: they need PowerShell, Windows folders or bub
 
 It checks what a person would notice, and it fails without the change. Many carry the date and the measurement of the fault they came from; keep that when you change one.
 
-No test uses a real model or a key. Anything that asks one is given a scripted answer.
+No test uses a real model or a key. Anything that asks one is given a scripted answer. The one thing that does is `python -m scripts.agent_bench --yes`, which runs Primnox and Claude Code on the same small projects and the same model, and costs a few cents; what it and the engine bench found is in `docs/engineering-audit.md`.

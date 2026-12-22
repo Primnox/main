@@ -1,0 +1,68 @@
+"""How a Code session's edits land on disk, and what is said when one breaks a file."""
+from __future__ import annotations
+
+import contextvars
+import os
+import re
+import stat
+from pathlib import Path
+
+import pytest
+
+from primnox2.coding import checks, sessions
+from primnox2.coding import tools as code_tools
+from primnox2.tools import runtime
+
+
+def test_a_write_that_fails_half_way_leaves_the_old_file(tmp_path, monkeypatch):
+    target = tmp_path / "a.py"
+    target.write_text("the person's work\n")
+    real = Path.write_bytes
+
+    def full(self, data):
+        real(self, data[:3])
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(Path, "write_bytes", full)
+    # With the disk full the fallback fails as well; what matters is the first try, which must not touch the file.
+    seen = []
+    monkeypatch.setattr(os, "replace", lambda *a: seen.append(a))
+    with pytest.raises(OSError):
+        code_tools._write(tmp_path / "new.py", "x" * 100, False)
+    assert target.read_text() == "the person's work\n" and not seen
+    assert [p.name for p in tmp_path.iterdir() if "primnox-new" in p.name] == []
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX permissions")
+def test_a_script_stays_runnable_and_nothing_is_left_beside_it(tmp_path):
+    target = tmp_path / "run.sh"
+    target.write_text("old\n")
+    target.chmod(0o755)
+    code_tools._write(target, "new\n", False)
+    assert target.read_text() == "new\n" and stat.S_IMODE(target.stat().st_mode) == 0o755
+    assert [p.name for p in tmp_path.iterdir()] == ["run.sh"]
+
+
+@pytest.mark.parametrize("name,before,after,said", [
+    ("a.py", "x = 1\n", "x = (1\n", True), ("a.py", "x = 1\n", "x = 2\n", False), ("a.py", None, "def f(:\n", True),
+    ("a.py", "print 'python 2'\n", "print 'still python 2'\n", False),     # not ours to say
+    ("p.json", "{}", '{"a": 1,}', True), ("p.json", "// a comment\n{}", "// a comment\n{\"a\": 1}", False),
+    ("p.toml", "a = 1\n", "a = \n", True), ("a.ts", "let x = 1", "let x = (", False), ("e.json", None, "", False)])
+def test_an_edit_that_breaks_a_file_is_told_with_the_edit(name, before, after, said):
+    assert ("no longer parses" in code_tools._broke(name, before, after)) is said
+
+
+def test_a_check_is_offered_only_where_there_is_one(tmp_path):
+    contextvars.copy_context().run(_offered_or_not, tmp_path)
+
+
+def _offered_or_not(tmp_path):
+    conv = sessions.create(str(tmp_path), mode="auto")["id"]
+    code_tools.ACTIVE.set(tmp_path)
+    offered = lambda: runtime._system_prompt(conversation_id=conv, request="fix the bug", user_text="fix the bug", code_folder=tmp_path)       # noqa: E731
+    assert [offered()[m.start() - 90:m.end() + 60] for m in re.finditer("code_check", offered())] == []
+    assert "code_edit" in offered()
+    checks.set_command(tmp_path, "python -m pytest -q")
+    try:
+        assert "code_check" in offered()
+    finally:
+        checks.set_command(tmp_path, None)

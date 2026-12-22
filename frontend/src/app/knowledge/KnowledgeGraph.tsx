@@ -126,6 +126,25 @@ export function KnowledgeGraph({ initialScope, compact = false }: { initialScope
   };
 
   const current = scopes?.find((s) => s.scope === scope);
+  const shown = current?.scope;
+  const [view, setView] = useState<string | null>(null);
+  useEffect(() => {
+    if (!shown) return undefined;
+    let live = true;
+    setView(null);
+    api.knowledgeView(shown, all).then(
+      (html) => live && setView(html),
+      (e) => {
+        if (!live) return;
+        setView('');
+        setError(e instanceof Error ? e.message : 'The graph couldn’t be drawn. Press Refresh to try again.');
+      },
+    );
+    return () => {
+      live = false;
+    };
+    // `scopes` too, so Refresh draws it again.
+  }, [shown, all, scopes]);
   const labelOf = (s: KnowledgeScope) => `${s.label ?? s.scope} · ${s.nodes} node${s.nodes === 1 ? "" : "s"}`;
 
   return (
@@ -203,7 +222,12 @@ export function KnowledgeGraph({ initialScope, compact = false }: { initialScope
       {scopes === null ? (
         <GooSpinner size="small" />
       ) : current ? (
-        <iframe key={`${current.scope}-${all}`} src={api.knowledgeViewUrl(current.scope, all)} title="Knowledge graph" className={styles.frame} />
+        view === null ? (
+          <GooSpinner size="small" />
+        ) : (
+          // The sandbox the backend's own headers give this page: srcDoc arrives without them.
+          <iframe key={`${current.scope}-${all}`} srcDoc={view} sandbox="allow-scripts allow-popups allow-downloads" title="Knowledge graph" className={styles.frame} />
+        )
       ) : (
         <div className={styles.empty}>
           <EmptyState scene="graph" title="Nothing to draw yet">

@@ -50,7 +50,6 @@ graphifyy
 # Document generation and reading (skills/themed-documents, PDF/PPTX/XLSX
 # assets, chart rendering for slides).
 pypdf
-PyPDF2
 python-docx
 python-pptx
 openpyxl

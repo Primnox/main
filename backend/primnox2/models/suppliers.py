@@ -71,6 +71,24 @@ def blank(model: str, supplier: "str | None") -> None:
         log.debug("a blank reply was not kept", exc_info=True)
 
 
+def quick(model: str) -> dict:
+    """OpenRouter's `provider` settings that ask for a quick company to run the model (models.speed).
+
+    Left to itself OpenRouter weighs the price and passes over speed. Measured 2026-12-22 on DeepSeek
+    V4.1 Flash, where 60 companies offer it: 108 to 356 tokens a second from one conversation to the
+    next. The quickest of those that charge about the usual price: 160 to 370, with the prompt cache
+    kept from step to step. The quickest of all: 455 to 750, for about ten times as much."""
+    from ..settings import tunables
+    from . import or_catalogue
+    speed = tunables.get("models.speed")
+    if speed == 2:
+        return {"sort": "throughput"}
+    usual = or_catalogue.usual_price(model) if speed == 1 else None
+    if not usual:
+        return {}
+    return {"sort": "throughput", "max_price": {"prompt": usual[0], "completion": usual[1]}}
+
+
 def to_skip(model: str) -> list[str]:
     known = [s for start, names in KNOWN.items() if (model or "").lower().lstrip("~").startswith(start) for s in names]
     try:

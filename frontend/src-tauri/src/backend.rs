@@ -12,7 +12,7 @@ use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicU16, Ordering};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
 /// The port the backend prefers. Sign-in callbacks registered with GitHub,
@@ -60,11 +60,38 @@ fn any_free_port() -> Option<u16> {
         .ok()
 }
 
+/// This launch's key (backend/primnox2/local_key.py): what tells a request from
+/// Primnox's own window from one any other program on the PC makes to the same
+/// port. Kept for `release_computer_control`.
+static KEY: OnceLock<String> = OnceLock::new();
+
+/// 32 random bytes from the system, in hex. None if the system has none to
+/// give, which it always has; then the backend asks for no key, as in dev.
+pub fn new_key() -> Option<String> {
+    let mut bytes = [0u8; 32];
+    getrandom::fill(&mut bytes).ok()?;
+    Some(bytes.iter().map(|b| format!("{b:02x}")).collect())
+}
+
+pub fn key() -> Option<&'static str> {
+    KEY.get().map(String::as_str)
+}
+
 /// Run in the window before any of the page's own scripts, so `crs.ts` knows
-/// the backend's address from its first line. A number only: nothing here
-/// comes from outside the shell.
-pub fn api_script(port: u16) -> String {
-    format!("window.__PRIMNOX_API__ = 'http://127.0.0.1:{port}';")
+/// the backend's address, and the key it asks for, from its first line. A
+/// number and hex only: nothing here comes from outside the shell.
+///
+/// On Windows such a script runs in every frame of the page, and an artifact is
+/// a frame with a model's scripts in it. So the key is for the top one, and only
+/// while that is the app itself.
+pub fn api_script(port: u16, key: Option<&str>) -> String {
+    let mut script = format!("window.__PRIMNOX_API__ = 'http://127.0.0.1:{port}';");
+    if let Some(key) = key {
+        script.push_str(&format!(
+            "if (window.top === window && (location.protocol === 'tauri:' || location.hostname === 'tauri.localhost')) window.__PRIMNOX_KEY__ = '{key}';"
+        ));
+    }
+    script
 }
 
 /// Handle to the spawned backend, so it can be killed on quit.
@@ -194,12 +221,15 @@ pub fn start(resource_dir: &Path, is_dev: bool, version: &str) -> Option<u16> {
     }
 
     let cwd = exe.parent().map(Path::to_path_buf).unwrap_or_default();
-    match Command::new(&exe)
+    let mut command = Command::new(&exe);
+    command
         .current_dir(cwd)
         .env("PRIMNOX2_APP_VERSION", version)
-        .env("PRIMNOX2_PORT", port.to_string())
-        .spawn()
-    {
+        .env("PRIMNOX2_PORT", port.to_string());
+    if let Some(key) = new_key() {
+        command.env("PRIMNOX2_LOCAL_KEY", KEY.get_or_init(|| key));
+    }
+    match command.spawn() {
         Ok(child) => {
             if let Ok(mut slot) = BACKEND_CHILD.lock() {
                 *slot = Some(child);
@@ -211,13 +241,14 @@ pub fn start(resource_dir: &Path, is_dev: bool, version: &str) -> Option<u16> {
 }
 
 /// The request that asks the backend to let go of every window it controls.
-pub fn release_request() -> &'static str {
-    concat!(
-        "POST /computer/release HTTP/1.1\r\n",
-        "Host: 127.0.0.1\r\n",
-        "Content-Length: 0\r\n",
-        "Connection: close\r\n",
-        "\r\n",
+pub fn release_request(key: Option<&str>) -> String {
+    let key = key.map(|k| format!("X-Primnox-Key: {k}\r\n")).unwrap_or_default();
+    format!(
+        "POST /computer/release HTTP/1.1\r\n\
+         Host: 127.0.0.1\r\n\
+         Content-Length: 0\r\n\
+         {key}Connection: close\r\n\
+         \r\n"
     )
 }
 
@@ -235,7 +266,7 @@ pub fn release_computer_control(port: u16) -> bool {
     };
     let _ = stream.set_write_timeout(Some(Duration::from_secs(1)));
     let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
-    if stream.write_all(release_request().as_bytes()).is_err() {
+    if stream.write_all(release_request(key()).as_bytes()).is_err() {
         return false;
     }
     let mut reply = [0u8; 64];
@@ -317,7 +348,33 @@ mod tests {
 
     #[test]
     fn tells_the_page_the_address() {
-        assert_eq!(api_script(51234), "window.__PRIMNOX_API__ = 'http://127.0.0.1:51234';");
+        assert_eq!(api_script(51234, None), "window.__PRIMNOX_API__ = 'http://127.0.0.1:51234';");
+    }
+
+    #[test]
+    fn tells_only_the_apps_own_top_page_the_key() {
+        let script = api_script(51234, Some("ab12"));
+        let (_, keyed) = script.split_once("if (").unwrap();
+        // An artifact is a frame, and on Windows this script runs in frames too.
+        assert!(keyed.starts_with("window.top === window && ("));
+        assert!(keyed.ends_with("window.__PRIMNOX_KEY__ = 'ab12';"));
+        assert_eq!(script.matches("ab12").count(), 1);
+    }
+
+    #[test]
+    fn makes_a_new_key_each_time() {
+        let (a, b) = (new_key().unwrap(), new_key().unwrap());
+        assert_eq!(a.len(), 64);
+        assert!(a.bytes().all(|c| c.is_ascii_hexdigit()));
+        assert_ne!(a, b);
+    }
+
+    #[test]
+    fn says_the_key_when_asking_the_backend_to_let_go() {
+        assert_eq!(
+            release_request(Some("ab12")),
+            "POST /computer/release HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 0\r\nX-Primnox-Key: ab12\r\nConnection: close\r\n\r\n"
+        );
     }
 
     #[test]

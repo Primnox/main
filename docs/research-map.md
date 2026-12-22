@@ -59,7 +59,7 @@ Providers are already interchangeable: nothing outside `models/` knows which one
 | Durable state, event log | **Done**: SQLite, every event in `events`, turns replayable |
 | Content-addressed storage | **Done** for uploads and generated files (stored by sha256, duplicates kept once, `assets/service.py`) |
 | Vector index | **Done** (memory embeddings, `memory/embeddings.py`) |
-| Full-text index | **To do**: search is by words and embeddings; SQLite FTS5 would make exact search over chats and documents fast |
+| Full-text index | **Decided against** (2026-12-22): reading all of 40,000 messages takes 20 to 60 ms (130 to 200 encrypted); an FTS5 trigram index is a fifth more database and about 1 ms on every write. What was missing was matching each word, which search does now (`chat/words.py`) |
 | Graph | **Done** (`knowledge/graph.py`) |
 | Memory as a hierarchy (active, hot, episodic, cold) | **Partly**: working set, memory, past chats and the library exist; promotion and demotion between them don't |
 
@@ -86,7 +86,7 @@ Providers are already interchangeable: nothing outside `models/` knows which one
 | Idea | Status |
 |---|---|
 | Streaming, adaptive timeouts, circuit breakers, retry classification | **Done** (`models/gateway.py`, `models/health.py`, `models/failures.py`) |
-| Connection pooling, keep-alive | **To do** (small): every model call opens a new HTTPS connection |
+| Connection pooling, keep-alive | **Done** (2026-12-22): `models/keep_alive.py` keeps one per provider between steps |
 | Latency-aware routing | **Partly**: health scores include latency for fallbacks; the chosen model is always tried first |
 
 ## 8. Distributed computing
@@ -165,7 +165,7 @@ Providers are already interchangeable: nothing outside `models/` knows which one
 1. **Now (done 2026-12-21):** provider-aware caching, cache and cost accounting, native tool calls,
    reads together, pictures, the right window per model.
 2. **Next:** a repeatable real-model task set; escalation to a stronger model on a measurable failure;
-   automatic effort; connection pooling; FTS5 search.
+   automatic effort. (Connection pooling and search by words: done 2026-12-22.)
 3. **Then:** outcomes recorded per turn (tests passed, corrections), cost per verified outcome;
    a task state kept beside the compaction summary; effects named on tools.
 4. **Later:** plans as a structure the runtime executes (DAG), budgets per task, learned routing,

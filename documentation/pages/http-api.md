@@ -7,7 +7,7 @@ lead: Every route the local engine answers.
 The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 314 routes, read from the source.
 
 :::warning
-This is how the app talks to its own engine, not a public API: routes change between versions without notice. A request that changes something must come from an origin Primnox knows, or with none at all; a web page you happen to have open is refused.
+This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
 :::
 
 Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over the socket at `/ws`: see [How a reply is made](architecture.html).
@@ -399,7 +399,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 
 | Route | What it does |
 |---|---|
-| `GET` `/search` | Chats and documents by what they SAY, not only by their titles. |
+| `GET` `/search` | Chats, documents and files by what they SAY, not only by their titles. |
 
 ## settings
 

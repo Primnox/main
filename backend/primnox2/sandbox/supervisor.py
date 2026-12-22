@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from ..child_env import child_env
 from . import appcontainer, bubblewrap
 from .interpreter import python_executable
 from .permissions import Manifest
@@ -313,7 +314,8 @@ def _supervise(cmd: list[str], directory: Path, manifest: Manifest, *, backend: 
     started = time.time()
     try:
         proc = subprocess.Popen(
-            cmd, cwd=str(directory), env=env,
+            # None means the caller built none (_run_plain): then everything but Primnox's own keys.
+            cmd, cwd=str(directory), env=child_env() if env is None else env,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL,
             text=True, encoding="utf-8", errors="replace", bufsize=1,
             **({} if os.name == "nt" else {"start_new_session": True}),

@@ -30,6 +30,8 @@ A test that fails first is the best thing you can ask for. It proves the bug was
 
 Set **Check after changes** in the folder menu under the box: `npm run lint`, `python -m pytest -q`, whatever your project has. Primnox runs it when it is about to finish, fixes what it broke, and says plainly what still fails.
 
+If the check still fails after two tries to fix it, Primnox says so and offers to go on with another of your models.
+
 ## Review
 
 `/review` looks for bugs in uncommitted changes, a branch, one commit, or whatever you describe. `/security-review` looks for security problems only. `/simplify` makes the change smaller without changing what it does.

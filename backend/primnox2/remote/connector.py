@@ -23,6 +23,7 @@ import threading
 import time
 from pathlib import Path
 
+from .. import local_key
 from . import crypto, policy, store
 
 log = logging.getLogger("primnox2.remote")
@@ -149,7 +150,7 @@ class Connector:
 
         self._http = httpx.AsyncClient(
             base_url=self.local, timeout=httpx.Timeout(REQUEST_TIMEOUT_S, connect=10.0),
-            headers={"Origin": policy.ORIGIN})
+            headers={"Origin": policy.ORIGIN, **local_key.headers()})
         delay = 1.0
         try:
             while not self._stop.is_set():
@@ -334,7 +335,8 @@ class Connector:
         link.tunnels[tid] = q
         local = "ws" + self.local[len("http"):] + path
         try:
-            async with connect(local, origin=policy.ORIGIN, max_size=MAX_FRAME, open_timeout=10) as lws:
+            async with connect(local, origin=policy.ORIGIN, subprotocols=local_key.protocols(),
+                               max_size=MAX_FRAME, open_timeout=10) as lws:
                 await self._send(ws, link, {"t": "ws_open", "id": tid})
 
                 async def up() -> None:

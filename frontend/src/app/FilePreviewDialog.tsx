@@ -309,7 +309,12 @@ export function FilePreviewDialog({
       </div>
     );
   } else if (preview.kind === 'pdf') {
-    content = <PdfViewer key={target.id} url={inlineSrc} name={target.name} fallback={<iframe src={inlineSrc} title={target.name} className={styles.frame} />} />;
+    content = <PdfViewer key={target.id} url={inlineSrc} name={target.name} fallback={
+      // Primnox Web's files are blob: addresses, which no frame may open (index.html's frame-src).
+      inlineSrc.startsWith('blob:')
+        ? <div className={styles.center}><Caption1>This PDF couldn’t be shown here. Download it to read it.</Caption1></div>
+        : <iframe src={inlineSrc} title={target.name} className={styles.frame} />
+    } />;
   } else if (preview.kind === 'image') {
     const img = (
       <img

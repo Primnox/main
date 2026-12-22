@@ -25,7 +25,11 @@ failure is still recorded, still logged, and still surfaced in `route`.
 from __future__ import annotations
 
 import logging
+import errno
+import http.client
 import re
+import socket
+import ssl
 from dataclasses import dataclass, field
 
 log = logging.getLogger("primnox2.routing.failures")
@@ -59,6 +63,22 @@ _BILLING_RE = re.compile(r"no active (free )?usage|add balance|buy a plan|paymen
 _INVALID_RE = re.compile(r"invalid request|malformed|unsupported parameter")
 _MODEL_RE = re.compile(r"model unavailable|model not found|unknown model")
 _NETWORK_RE = re.compile(r"network|econnreset|econnrefused|enotfound|fetch failed|socket")
+# Said in the middle of a stream, after a 200, so with no status to go by.
+_SERVER_RE = re.compile(r"overloaded|internal server error|server[_ ]error|api_error|bad gateway|service unavailable")
+
+
+def _line_failed(exc: BaseException | None) -> bool:
+    """Whether the connection failed, by what kind of error it is. The words above are Node's (this
+    was ported from it): Python says "Connection reset by peer", "Remote end closed connection
+    without response", "getaddrinfo failed", and in the person's own language on Windows. Ten of
+    thirteen ordinary failures came out as "unknown", so none was asked again (2026-12-22)."""
+    if isinstance(exc, ssl.SSLCertVerificationError):
+        return False                # the same next time, and not a thing to go round
+    return isinstance(exc, (ConnectionError, socket.gaierror, http.client.IncompleteRead, ssl.SSLEOFError)) or (
+        isinstance(exc, OSError) and exc.errno in _UNREACHABLE)
+
+
+_UNREACHABLE = {errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ENETDOWN, errno.EHOSTDOWN, 10051, 10065}
 
 
 @dataclass
@@ -118,6 +138,8 @@ def classify(provider: str, model: str = "", status: int | None = None,
         kind = MODEL_UNAVAILABLE
     elif _NETWORK_RE.search(normalized):
         kind, retryable = NETWORK_ERROR, True
+    elif _SERVER_RE.search(normalized):
+        kind, retryable = PROVIDER_5XX, True
 
     failure = Failure(type=kind, retryable=retryable, provider=provider, model=model,
                       status=status, retry_after_s=retry_after_s, message=text[:500])
@@ -166,6 +188,8 @@ def from_exception(exc: BaseException, provider: str, model: str = "") -> Failur
         code = f"{code} {type(exc.reason).__name__}"
     else:
         message = str(exc)
+    if status is None and _line_failed(getattr(exc, "reason", None) if isinstance(exc, urllib.error.URLError) else exc):
+        code = f"network {code}"
 
     return classify(provider, model, status=status, code=code, message=message,
                     retry_after_s=retry_after)

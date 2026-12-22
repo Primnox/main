@@ -316,13 +316,11 @@ FAMILIES: dict[str, tuple[str, frozenset[str]]] = {
 
 
 def named_only(families: "set[str] | frozenset[str]", *, exclude_persistent: bool = False,
-               exclude: "frozenset[str] | None" = None) -> str:
-    """The families not described this turn, one line each."""
+               exclude: "frozenset[str] | None" = None,
+               others: "dict[str, frozenset[str]] | None" = None) -> str:
+    """The families not described this turn, one line each; `others` the same, by what they are about."""
     lines = []
-    for family in FAMILIES:
-        if family not in families:
-            continue
-        about, names = FAMILIES[family]
+    for about, names in [*(FAMILIES[f] for f in FAMILIES if f in families), *(others or {}).items()]:
         here = [s.name for s in all_specs() if s.name in names and s.is_available()
                 and not (exclude_persistent and s.persistent) and not (exclude and s.name in exclude)]
         if here:

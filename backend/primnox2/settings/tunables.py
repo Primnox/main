@@ -324,6 +324,18 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "modest, and it is not the whole story — one of the three requests "
        "failed at every temperature tried, which is a prompting problem rather "
        "than a sampling one. Raise it if replies feel flat."),
+    _t("models.auto_effort", 1, int, 0, 1,
+       "Whether a hosted model thinks less about a plainly small request and more about a plainly big one, "
+       "when the effort is on auto.",
+       "The rules are in models/auto_effort.py: a rename or a typo gets low, a plan, a refactor or a long "
+       "brief gets medium, and so does the rest of a Code request whose check has failed. Everything else "
+       "is left to the model. 0 leaves everything to it."),
+    _t("models.speed", 1, int, 0, 2,
+       "How a Code session picks among the companies that run a model on OpenRouter: 0 leaves it to "
+       "OpenRouter, 1 the quickest at about the usual price, 2 the quickest at any price.",
+       "One model ran at 108 to 356 tokens a second from one conversation to the next when it was left to "
+       "OpenRouter, and 160 to 370 at 1. At 2 it was 455 to 750, for about ten times the money, so watch "
+       "today's limit."),
     _t("models.ollama_context", 32_768, int, 2_048, 262_144,
        "Context window, in tokens, Ollama loads a model with.",
        "Ollama's default is 4,096, and the desktop system prompt alone is "
@@ -361,18 +373,20 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
     # answer" ran out at step 16 mid-number. A loop no longer needs this
     # ceiling to stop it: the result-hash repeat guard ends one at the 5th
     # identical read.
-    _t("tools.max_steps", 30, int, 1, 100,
+    _t("tools.max_steps", 500, int, 1, 500,
        "Tool calls the model may chain inside one turn.",
        "Each step is a full model round-trip. Too low and a multi-step task "
        "stops half-finished; too high and a model stuck in a loop spends the "
        "whole turn before answering. It was 8, which is fewer than a desktop "
        "task needs before anything goes wrong: find the window, control it, "
        "read it, act, read again to check. Measured on the computer-use "
-       "benchmark, 8 ended 7 of 12 real-app tasks mid-way."),
-    _t("tools.code_max_steps", 150, int, 1, 500,
+       "benchmark, 8 ended 7 of 12 real-app tasks mid-way. It was 30 until 2026-12-22. A model going "
+       "in circles is stopped well before, and today's limit bounds what a hosted one can spend."),
+    _t("tools.code_max_steps", 500, int, 1, 500,
        "Tool calls the model may chain inside one turn of a Code session.",
        "Building something writes a file a step. With a chat's 30, DeepSeek Flash "
-       "was stopped fourteen files into an app (2026-12-17). What keeps a long job "
+       "was stopped fourteen files into an app (2026-12-17); it was 150 until 2026-12-22, "
+       "when a hard bug in a large project took 191. What keeps a long job "
        "in hand is the daily limit, the Stop button, and the check for a model "
        "repeating itself."),
     _t("tools.native_calls", 1, int, 0, 1,
@@ -386,6 +400,11 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Tool calls the model may make in one reply, when each only reads.",
        "At 1 every read is its own round trip that re-sends the conversation: an 84-slide "
        "deck took 30 steps. Calls that change something still run one at a time."),
+    _t("code.look", 1, int, 0, 1,
+       "Whether Code takes pictures of a page it built, for the model to look at (1), or only reads its words (0).",
+       "Without them a table row that had fallen apart was handed over as finished. The pictures are made by the Edge "
+       "or Chrome on this computer, with none of your sign-ins, take about four seconds, and go to the model like the "
+       "project's files do."),
     _t("tools.inline_output_chars", 2_000, int, 200, 200_000,
        "Characters of tool output shown to the model inline.",
        "The remainder is stored as an asset and referenced instead. Raising "

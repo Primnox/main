@@ -4,7 +4,7 @@ lead: Every number in Primnox you can change, with what it costs to move it.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-There are 84. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
+There are 87. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
 
 ## context
 
@@ -100,6 +100,8 @@ There are 84. Change them in **Settings › Advanced › Tuning**, or with an en
 | Key | Default | Range | What it is, and what moving it costs |
 |---|---|---|---|
 | `models.temperature` | 0.0 | 0.0 to 2.0 | **Sampling temperature sent to OpenAI-compatible providers.** Nothing was sent before, so the provider's own default applied — about 0.8 on Ollama. A tool call is structured output: there is one correct token sequence, and temperature is an instruction to wander off it. Measured on qwen2.5:0.5b, 5 runs per cell across three desktop requests: the provider default picked the right tool 8 times in 15, 0.0 managed 10, and 0.2 and 0.5 both managed 8. The effect is real but modest, and it is not the whole story — one of the three requests failed at every temperature tried, which is a prompting problem rather than a sampling one. Raise it if replies feel flat. |
+| `models.auto_effort` | 1 | 0 to 1 | **Whether a hosted model thinks less about a plainly small request and more about a plainly big one, when the effort is on auto.** The rules are in models/auto_effort.py: a rename or a typo gets low, a plan, a refactor or a long brief gets medium, and so does the rest of a Code request whose check has failed. Everything else is left to the model. 0 leaves everything to it. |
+| `models.speed` | 1 | 0 to 2 | **How a Code session picks among the companies that run a model on OpenRouter: 0 leaves it to OpenRouter, 1 the quickest at about the usual price, 2 the quickest at any price.** One model ran at 108 to 356 tokens a second from one conversation to the next when it was left to OpenRouter, and 160 to 370 at 1. At 2 it was 455 to 750, for about ten times the money, so watch today's limit. |
 | `models.ollama_context` | 32768 | 2048 to 262144 | **Context window, in tokens, Ollama loads a model with.** Ollama's default is 4,096, and the desktop system prompt alone is 4,318 — so a local model lost its tool instructions on every Computer Use turn and answered in prose. Larger costs memory while the model is loaded; a model's own maximum still caps it. |
 | `models.ollama_parallel` | 0 | 0 to 8 | **Replies the local model works on at once ("split KV"): 0 auto, or 1-8.** Each slot is its own KV cache on one shared copy of the weights, so it costs memory per slot, not another model. Ollama answers one at a time unless told otherwise (measured on 0.40.14), so a second chat waited behind the first without saying so. Applied when Primnox starts Ollama itself; auto measures how many still fit in VRAM. An Ollama started elsewhere keeps its own OLLAMA_NUM_PARALLEL. |
 | `models.ollama_kv_cache` | 0 | 0 to 2 | **KV cache precision for an Ollama Primnox starts: 0 default (f16), 1 q8_0, 2 q4_0.** 1 halves the memory each slot's cache needs and 2 quarters it, so more slots fit. Costs a little accuracy on long contexts; needs flash attention, which Primnox turns on with it. |
@@ -115,11 +117,17 @@ There are 84. Change them in **Settings › Advanced › Tuning**, or with an en
 
 | Key | Default | Range | What it is, and what moving it costs |
 |---|---|---|---|
-| `tools.max_steps` | 30 | 1 to 100 | **Tool calls the model may chain inside one turn.** Each step is a full model round-trip. Too low and a multi-step task stops half-finished; too high and a model stuck in a loop spends the whole turn before answering. It was 8, which is fewer than a desktop task needs before anything goes wrong: find the window, control it, read it, act, read again to check. Measured on the computer-use benchmark, 8 ended 7 of 12 real-app tasks mid-way. |
-| `tools.code_max_steps` | 150 | 1 to 500 | **Tool calls the model may chain inside one turn of a Code session.** Building something writes a file a step. With a chat's 30, DeepSeek Flash was stopped fourteen files into an app (2026-12-17). What keeps a long job in hand is the daily limit, the Stop button, and the check for a model repeating itself. |
+| `tools.max_steps` | 500 | 1 to 500 | **Tool calls the model may chain inside one turn.** Each step is a full model round-trip. Too low and a multi-step task stops half-finished; too high and a model stuck in a loop spends the whole turn before answering. It was 8, which is fewer than a desktop task needs before anything goes wrong: find the window, control it, read it, act, read again to check. Measured on the computer-use benchmark, 8 ended 7 of 12 real-app tasks mid-way. It was 30 until 2026-12-22. A model going in circles is stopped well before, and today's limit bounds what a hosted one can spend. |
+| `tools.code_max_steps` | 500 | 1 to 500 | **Tool calls the model may chain inside one turn of a Code session.** Building something writes a file a step. With a chat's 30, DeepSeek Flash was stopped fourteen files into an app (2026-12-17); it was 150 until 2026-12-22, when a hard bug in a large project took 191. What keeps a long job in hand is the daily limit, the Stop button, and the check for a model repeating itself. |
 | `tools.native_calls` | 1 | 0 to 1 | **Send the tools to a cloud model in the request, so it calls them in its own format (1), or only describe them in the prompt (0).** Off, every call is written as text and read back: DeepSeek through OpenRouter then lost 7 replies in 20 to suppliers that lift its own call out and send nothing. On, the tool list is sent each step (cached with the rest of the prompt). Models on this computer always use the text form. |
 | `tools.calls_per_reply` | 8 | 1 to 20 | **Tool calls the model may make in one reply, when each only reads.** At 1 every read is its own round trip that re-sends the conversation: an 84-slide deck took 30 steps. Calls that change something still run one at a time. |
 | `tools.inline_output_chars` | 2000 | 200 to 200000 | **Characters of tool output shown to the model inline.** The remainder is stored as an asset and referenced instead. Raising it puts a long log straight into the context window — what storing it separately is there to prevent. |
+
+## code
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `code.look` | 1 | 0 to 1 | **Whether Code takes pictures of a page it built, for the model to look at (1), or only reads its words (0).** Without them a table row that had fallen apart was handed over as finished. The pictures are made by the Edge or Chrome on this computer, with none of your sign-ins, take about four seconds, and go to the model like the project's files do. |
 
 ## skills
 

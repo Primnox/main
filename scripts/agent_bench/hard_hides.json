@@ -1,0 +1,73 @@
+{
+ "wrong_rows": [
+  "tests/test_optimizer.py::TestOptimizer::test_optimize",
+  "tests/test_optimizer.py::TestOptimizer::test_simplify_outer_join"
+ ],
+ "wrong_choice": [
+  "networkx/algorithms/connectivity/tests/test_connectivity.py::test_average_connectivity",
+  "networkx/algorithms/connectivity/tests/test_connectivity.py::test_brandes_erlebach",
+  "networkx/algorithms/connectivity/tests/test_connectivity.py::test_complete_graphs",
+  "networkx/algorithms/connectivity/tests/test_connectivity.py::test_cutoff",
+  "networkx/algorithms/connectivity/tests/test_connectivity.py::test_directed_edge_connectivity",
+  "networkx/algorithms/connectivity/tests/test_connectivity.py::test_directed_node_connectivity_both_orders_strongly_connected",
+  "networkx/algorithms/connectivity/tests/test_connectivity.py::test_dodecahedral",
+  "networkx/algorithms/connectivity/tests/test_connectivity.py::test_icosahedral",
+  "networkx/algorithms/connectivity/tests/test_connectivity.py::test_octahedral",
+  "networkx/algorithms/connectivity/tests/test_connectivity.py::test_petersen",
+  "networkx/algorithms/connectivity/tests/test_connectivity.py::test_tutte",
+  "networkx/algorithms/connectivity/tests/test_connectivity.py::test_white_harary_1",
+  "networkx/algorithms/connectivity/tests/test_cuts.py::test_brandes_erlebach_book",
+  "networkx/algorithms/connectivity/tests/test_cuts.py::test_directed_minimum_node_cut_both_orders",
+  "networkx/algorithms/connectivity/tests/test_cuts.py::test_edge_cutset_random_graphs",
+  "networkx/algorithms/connectivity/tests/test_cuts.py::test_node_cutset_random_graphs",
+  "networkx/algorithms/connectivity/tests/test_cuts.py::test_node_edge_cutsets",
+  "networkx/algorithms/connectivity/tests/test_cuts.py::test_unbounded",
+  "networkx/algorithms/connectivity/tests/test_cuts.py::test_white_harary_paper",
+  "networkx/algorithms/connectivity/tests/test_cuts.py::tests_min_cut_complete",
+  "networkx/algorithms/connectivity/tests/test_disjoint_paths.py::test_cutoff_disjoint_paths",
+  "networkx/algorithms/connectivity/tests/test_disjoint_paths.py::test_florentine_families",
+  "networkx/algorithms/connectivity/tests/test_disjoint_paths.py::test_graph_from_pr_2053",
+  "networkx/algorithms/connectivity/tests/test_disjoint_paths.py::test_icosahedral_disjoint_paths",
+  "networkx/algorithms/connectivity/tests/test_disjoint_paths.py::test_karate",
+  "networkx/algorithms/connectivity/tests/test_disjoint_paths.py::test_octahedral_disjoint_paths",
+  "networkx/algorithms/connectivity/tests/test_disjoint_paths.py::test_petersen_disjoint_paths",
+  "networkx/algorithms/connectivity/tests/test_kcutsets.py::test_alternative_flow_functions",
+  "networkx/algorithms/flow/tests/test_gomory_hu.py::TestGomoryHuTree::test_davis_southern_women_graph",
+  "networkx/algorithms/flow/tests/test_gomory_hu.py::TestGomoryHuTree::test_florentine_families_graph",
+  "networkx/algorithms/flow/tests/test_gomory_hu.py::TestGomoryHuTree::test_karate_club_graph",
+  "networkx/algorithms/flow/tests/test_maxflow.py::TestCutoff::test_complete_graph_cutoff",
+  "networkx/algorithms/flow/tests/test_maxflow.py::TestCutoff::test_cutoff",
+  "networkx/algorithms/flow/tests/test_maxflow.py::TestMaxflowMinCutCommon::test_digraph1",
+  "networkx/algorithms/flow/tests/test_maxflow.py::TestMaxflowMinCutCommon::test_digraph_infcap_edges",
+  "networkx/algorithms/flow/tests/test_maxflow.py::TestMaxflowMinCutCommon::test_graph_infcap_edges",
+  "networkx/algorithms/flow/tests/test_maxflow.py::TestMaxflowMinCutCommon::test_wikipedia_dinitz_example",
+  "networkx/algorithms/flow/tests/test_maxflow_large_graph.py::TestMaxflowLargeGraph::test_complete_graph",
+  "networkx/algorithms/flow/tests/test_maxflow_large_graph.py::TestMaxflowLargeGraph::test_pyramid"
+ ],
+ "slow_job": [
+  "networkx/utils/tests/test_unionfind.py::test_unbalanced_merge_weights"
+ ],
+ "wrong_column": [
+  "tests/test_expressions.py::TestExprs::test_arg_deletion",
+  "tests/test_expressions.py::TestExprs::test_transform_node_removal",
+  "tests/test_optimizer.py::TestOptimizer::test_merge_subqueries_copy_budget",
+  "tests/test_optimizer.py::TestOptimizer::test_optimize",
+  "tests/test_optimizer.py::TestOptimizer::test_simplify_outer_join",
+  "tests/test_optimizer.py::TestOptimizer::test_table_argument_sources"
+ ],
+ "hidden_edges": [],
+ "false_cycle": [
+  "networkx/algorithms/tests/test_dag.py::TestDAG::test_antichain_width_multidigraph",
+  "networkx/algorithms/tests/test_dag.py::TestDagLongestPath::test_multigraph_unweighted",
+  "networkx/algorithms/tests/test_dag.py::TestDagLongestPath::test_multigraph_weighted",
+  "networkx/algorithms/tests/test_dag.py::TestDagLongestPath::test_multigraph_weighted_default_weight",
+  "networkx/algorithms/tests/test_dag.py::TestDagLongestPathLength::test_multigraph_unweighted",
+  "networkx/algorithms/tests/test_dag.py::TestDagLongestPathLength::test_multigraph_weighted",
+  "networkx/algorithms/tests/test_dag.py::test_topological_generations"
+ ],
+ "resumed_download": [
+  "tests/test_wsgi.py::test_range_wrapper"
+ ],
+ "matched_nothing": [],
+ "many_groups": []
+}

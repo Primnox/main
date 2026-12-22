@@ -18,6 +18,8 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as Late
 from pathlib import Path
 
+from ..child_env import child_env
+
 MAX_OUTPUT = 4000
 MAX_INPUT = 12_000            # of the event, as a model reads it
 KINDS = ("command", "http", "prompt")
@@ -142,7 +144,7 @@ def _line(hook: dict, folder: Path) -> tuple[list[str] | str, bool]:
 
 
 def _command(hook: dict, folder: Path, payload: dict) -> tuple[int | None, str, str]:
-    env = {**os.environ, "PRIMNOX_PROJECT_DIR": str(folder), "CLAUDE_PROJECT_DIR": str(folder)}
+    env = child_env(PRIMNOX_PROJECT_DIR=str(folder), CLAUDE_PROJECT_DIR=str(folder))
     # Output is read as UTF-8; without this a Python hook on Windows writes the
     # legacy code page and dies on the first symbol it has no letter for.
     env.setdefault("PYTHONIOENCODING", "utf-8")
@@ -180,7 +182,7 @@ def _headers(hook: dict) -> dict[str, str]:
 
     def fill(m: re.Match) -> str:
         name = m.group(1) or m.group(2)
-        return os.environ.get(name, "") if name in allowed else ""
+        return child_env().get(name, "") if name in allowed else ""
     return {k: _VAR.sub(fill, v) for k, v in (hook.get("headers") or {}).items()}
 
 

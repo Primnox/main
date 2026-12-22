@@ -15,11 +15,12 @@ test('film of signing in', async ({ browser }) => {
   await p.waitForTimeout(4800);
   await p.keyboard.type(who.email, { delay: 70 });
   await p.waitForTimeout(500);
-  await p.keyboard.press('Enter');
-  await p.waitForTimeout(1300);
+  await p.keyboard.press('Tab');
+  await p.waitForTimeout(500);
   await p.keyboard.type('not this', { delay: 70 });
   await p.keyboard.press('Enter');
   await p.waitForTimeout(2300);
+  await p.getByLabel('Password', { exact: true }).focus();
   await p.keyboard.type(who.password, { delay: 70 });
   await p.waitForTimeout(400);
   await p.keyboard.press('Enter');

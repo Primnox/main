@@ -157,6 +157,7 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 
 CREATE INDEX IF NOT EXISTS idx_messages_turn ON messages(turn_id);
+CREATE INDEX IF NOT EXISTS idx_turns_retry ON turns(retry_of_turn_id) WHERE retry_of_turn_id IS NOT NULL;
 
 -- ── Assets ──────────────────────────────────────────────────────────────────
 -- Content-addressed. Ingestion is a job, not inline work in an HTTP handler.
@@ -232,6 +233,7 @@ CREATE TABLE IF NOT EXISTS asset_versions (
 -- Asset → lineage. Not unique: an asset appears twice in its lineage once it
 -- has been reverted to.
 CREATE INDEX IF NOT EXISTS idx_asset_versions_asset ON asset_versions(asset_id);
+CREATE INDEX IF NOT EXISTS idx_asset_versions_turn ON asset_versions(created_by_turn_id);
 
 -- Turn ↔ asset references. A turn references assets; it does not own them.
 CREATE TABLE IF NOT EXISTS turn_assets (
@@ -308,6 +310,10 @@ CREATE TABLE IF NOT EXISTS events (
 -- to the conversations this client has open.
 CREATE INDEX IF NOT EXISTS idx_events_replay
     ON events(sequence, conversation_id);
+-- Deleting a chat takes its events with it, and SQLite looks for them by this column: without an index
+-- each delete read the whole log (80 ms at 800,000 events, 2 ms with it). The other foreign keys that
+-- a deleted chat or turn is looked up by are indexed for the same reason, beside their tables.
+CREATE INDEX IF NOT EXISTS idx_events_conversation ON events(conversation_id);
 CREATE INDEX IF NOT EXISTS idx_events_turn
     ON events(turn_id) WHERE turn_id IS NOT NULL;
 
@@ -582,6 +588,8 @@ CREATE TABLE IF NOT EXISTS memories (
     deleted_at      INTEGER
 );
 
+CREATE INDEX IF NOT EXISTS idx_memories_turn ON memories(turn_id) WHERE turn_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_memories_conversation ON memories(conversation_id) WHERE conversation_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_memories_live
     ON memories(created_at DESC) WHERE deleted_at IS NULL;
 

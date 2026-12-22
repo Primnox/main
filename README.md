@@ -50,7 +50,7 @@ GitHub, Google, Notion, Slack and the web.
 
 ## Privacy and security
 
-- **Privacy Mirror.** Before anything goes to a cloud model, names, emails, phone numbers, cards, keys and addresses are swapped for placeholders on your computer, and swapped back in the reply you see.
+- **Privacy Mirror.** Before anything goes to a cloud model, names, emails, phone numbers, cards, keys and addresses are swapped for placeholders on your computer, and swapped back in the reply you see. Code sessions don't use it: there a cloud model gets your files as they are.
 - **Encrypted at rest.** The database is encrypted with a key derived from a 12-word recovery phrase (AES-256-GCM). Only you hold the phrase.
 - **Loopback only.** The backend listens on your own machine and nowhere else.
 - **One account, one sign-in.** You sign in once (email or GitHub). After that Primnox opens straight into your chats, even offline. Backup to your own GitHub repository is optional and encrypted.

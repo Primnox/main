@@ -20,6 +20,7 @@ import re
 import subprocess
 from pathlib import Path
 
+from ..child_env import child_env
 from . import hooks, sessions
 
 TIMEOUT_S = 3
@@ -74,7 +75,7 @@ def render(conversation_id: str) -> dict:
         # shell=True: Python quotes the whole line for cmd.exe; passed as /s /c it
         # lost the quotes around a path with spaces ("C:\Program Files\...").
         proc = subprocess.Popen(cmd, shell=True, cwd=str(folder), stdin=subprocess.PIPE,
-                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=child_env(),
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
                                 | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
                                 start_new_session=os.name != "nt")

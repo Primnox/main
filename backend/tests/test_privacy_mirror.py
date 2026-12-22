@@ -1106,3 +1106,111 @@ def test_a_different_message_with_the_same_beginning_is_not_taken_for_this_one()
     sess = mirror.ScrubSession()
     sess.scrub("Please write the weekly report and send it to ada@example.com before noon.")
     assert sess.hidden_in("Please write the weekly report and keep it short, one page, no charts at all.") == []
+
+
+def test_the_same_text_is_read_by_the_model_once(monkeypatch):
+    """A file read again after a change took as long as the first time: 9.4 s for 300 lines (2026-12-22)."""
+    from primnox2.privacy import mirror
+
+    class Reader:
+        tokenizer = None
+
+        def __init__(self):
+            self.read = []
+
+        def __call__(self, x, batch_size=1):
+            self.read += [x] if isinstance(x, str) else x
+            found = lambda t: [{"entity_group": "FIRSTNAME", "start": t.index("Priya"), "end": t.index("Priya") + 5, "score": 0.99}] if "Priya" in t else []
+            return found(x) if isinstance(x, str) else [found(t) for t in x]
+    reader = Reader()
+    monkeypatch.setattr(mirror, "_pipeline", reader)
+    text = "Priya wrote this line.\nthe same line\nthe same line\nthe same line\nPriya again."
+    first = mirror._detect_spans(text)
+    assert [text[s["start"]:s["end"]] for s in first] == ["Priya", "Priya"]
+    assert len(reader.read) == len(set(reader.read))
+    n = len(reader.read)
+    assert mirror._detect_spans(text) == first and len(reader.read) == n
+    mirror._detect_spans(text + "\nthe one new line")
+    assert len(reader.read) == n + 2                # the whole, and the new line
+
+    # Another model's word is not this one's.
+    other = Reader()
+    monkeypatch.setattr(mirror, "_pipeline", other)
+    mirror._detect_spans(text)
+    assert other.read
+
+
+# ── A hosted model's own words (written_by_hosted_model) ─────────────────────
+def _names_model(*names):
+    """Finds these names, once each, wherever they are; and says what it was given to read."""
+    class Reader:
+        tokenizer = None
+        read: list = []
+
+        def __call__(self, x, batch_size=1):
+            def one(t):
+                self.read.append(t)
+                return [{"entity_group": "FIRSTNAME", "start": m.start(), "end": m.end(), "score": 0.99}
+                        for n in names for m in __import__("re").finditer(rf"\b{n}\b", t)]
+            return one(x) if isinstance(x, str) else [one(t) for t in x]
+    r = Reader()
+    r.read = []
+    return r
+
+
+@pytest.fixture
+def reader(monkeypatch):
+    from primnox2.privacy import mirror
+    r = _names_model("Priya", "Al", "Marcus")
+    monkeypatch.setattr(mirror, "_pipeline", r)
+    monkeypatch.setattr(mirror, "ensure_model_ready", lambda timeout=0: True)
+    mirror._written_by_host.clear()
+    mirror._read.clear()
+    mirror._found.clear()
+    return r
+
+
+def test_a_hosted_models_reply_goes_back_without_being_read_and_without_the_names(reader):
+    from primnox2.models import gateway
+    from primnox2.privacy import mirror
+    reply = "Priya and Al asked. Also, I wrote to priya@example.com for Priya."
+    msgs = [{"role": "system", "content": "s"}, {"role": "user", "content": "I'm Priya, with Al"}, {"role": "assistant", "content": reply}]
+    mirror.written_by_hosted_model(reply)
+    sess, out = gateway._scrub_outbound(msgs)
+    assert reply not in reader.read
+    said = out[2]["content"]
+    assert "Priya" not in said and "Al " not in said and "priya@example.com" not in said and "Also" in said
+    # The same placeholders the person's own message has, and back again exactly.
+    assert said.split()[0] in out[1]["content"] and sess.rehydrate(said) == reply
+
+
+def test_a_reply_nobody_vouched_for_is_read_like_the_rest(reader):
+    """A local model's, say: made from the real values, it may hold a name nothing else does."""
+    from primnox2.models import gateway
+    msgs = [{"role": "user", "content": "who called?"}, {"role": "assistant", "content": "Marcus called."}]
+    _sess, out = gateway._scrub_outbound(msgs)
+    assert "Marcus called." in reader.read and "Marcus" not in out[-1]["content"]
+
+
+def test_only_a_hosted_model_is_vouched_for(reader, monkeypatch):
+    from primnox2.models import gateway, health, routing
+    from primnox2.privacy import mirror
+    from test_model_failover import FakeProvider
+    for local, vouched in ((True, 0), (False, 1)):
+        health.reset()
+        p = FakeProvider(tokens=("Marcus ", "called."))
+        p.is_local = local
+        monkeypatch.setattr(routing, "chain", lambda *a, _p=p, **k: [routing.Candidate(provider=_p, model="m", label="p")])
+        assert "".join(gateway.stream_completion([{"role": "user", "content": "who?"}])) == "Marcus called."
+        assert len(mirror._written_by_host) == vouched
+    # Stopped half way: only whole replies are known.
+    mirror._written_by_host.clear()
+    next(iter(gateway.stream_completion([{"role": "user", "content": "who?"}])))
+    assert not mirror._written_by_host
+
+
+def test_the_switch_works_from_the_environment(monkeypatch):
+    from primnox2.models import gateway
+    monkeypatch.setenv("PRIMNOX2_PRIVACY_MIRROR", "off")
+    msgs = [{"role": "user", "content": "I'm Priya"}]
+    assert gateway._scrub_outbound(msgs) == (None, msgs)

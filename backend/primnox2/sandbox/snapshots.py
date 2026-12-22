@@ -12,6 +12,7 @@ its mtime moving at all.
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 
 # Files bigger than this are identified by (size, mtime) rather than content.
@@ -50,13 +51,29 @@ def _fingerprint(path: Path) -> str:
         return "unreadable"
 
 
+def really_inside(path: Path, real_root: str) -> bool:
+    """Whether `path` is a file of the run's own, and not a link to somewhere else.
+
+    What a snapshot lists is read by the backend, outside the sandbox, and given to the chat. Code
+    that can't open ~/.ssh/id_rsa could still leave a link to it called notes.txt, and got the file
+    back as its own output (shown working, 2026-12-22). Resolved whole, so a linked folder counts."""
+    real = os.path.realpath(path)
+    return not path.is_symlink() and os.path.commonpath([real_root, real]) == real_root
+
+
 def snapshot(root: Path) -> dict[str, str]:
     """Map every file under `root` to a content fingerprint."""
     out: dict[str, str] = {}
     if not root.exists():
         return out
+    real_root = os.path.realpath(root)
     for p in root.rglob("*"):
         if not p.is_file() or p.name in _IGNORED:
+            continue
+        try:
+            if not really_inside(p, real_root):
+                continue
+        except ValueError:          # another drive
             continue
         try:
             rel = p.relative_to(root).as_posix()

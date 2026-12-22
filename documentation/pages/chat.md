@@ -66,7 +66,7 @@ Copying the reply gives you the same thing in plain words. A model with a small 
 
 Rename, pin, archive or delete a chat from its **…** menu, or put it in a folder. A **project** groups chats, notes and files about one thing; Primnox then looks for past chats inside the project first.
 
-<kbd>Ctrl</kbd> <kbd>K</kbd> searches everything: chats, files, notes and settings. <kbd>Ctrl</kbd> <kbd>F</kbd> searches the conversation you are in.
+<kbd>Ctrl</kbd> <kbd>K</kbd> searches everything: chats, files, notes and settings. It finds every word you type, in any order, also inside files; put words in "quotes" to find exactly those. <kbd>Ctrl</kbd> <kbd>F</kbd> searches the conversation you are in.
 
 Deleting a chat deletes its messages and the files made in it. Files you uploaded stay in the Library, and facts Primnox remembered stay in Memory.
 

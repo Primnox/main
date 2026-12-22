@@ -3,6 +3,9 @@
   "private": true,
   "version": "2.0.0-alpha.4",
   "type": "module",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
   "scripts": {
     "dev": "vite",
     "dev:web": "vite --mode web",
@@ -34,11 +37,11 @@
     "chart.js": "^4.6.3",
     "d3": "^7.9.2",
     "hash-wasm": "^4.13.0",
-    "katex": "^0.16.47",
-    "mermaid": "^12.0.0",
+    "katex": "^0.19.1",
     "mdast-util-gfm": "^2.0.2",
     "mdast-util-math": "^2.0.2",
     "mdast-util-to-markdown": "^1.5.0",
+    "mermaid": "^12.0.0",
     "motion": "^12.39.0",
     "pdfjs-dist": "^4.10.38",
     "prism-react-renderer": "^2.4.1",
@@ -63,15 +66,20 @@
     "@testing-library/user-event": "^14.6.7",
     "@types/react": "^18.2.15",
     "@types/react-dom": "^18.2.7",
-    "@vitejs/plugin-react": "^4.0.3",
+    "@vitejs/plugin-react": "^6.3.1",
     "autoprefixer": "^10.4.14",
-    "jsdom": "^25.0.1",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
     "postcss": "^8.5.18",
     "typescript": "^5.0.2",
-    "vite": "^4.4.5",
-    "vitest": "^3.2.7"
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   },
   "overrides": {
-    "lodash-es": "^4.18.1"
+    "lodash-es": "^4.18.1",
+    "katex": "$katex",
+    "hast-util-from-html": {
+      "parse5": "^8.1.1"
+    }
   }
 }

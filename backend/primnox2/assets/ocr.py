@@ -13,6 +13,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from ..child_env import child_env
+
 log = logging.getLogger("primnox2.assets.ocr")
 
 TIMEOUT_SECONDS = 40
@@ -52,7 +54,7 @@ def read_text(path: Path) -> str:
     smaller: Path | None = None
     try:
         smaller = _shrunk(path)
-        env = {**os.environ, "PRIMNOX_OCR_PATH": str((smaller or path).resolve())}
+        env = child_env(PRIMNOX_OCR_PATH=str((smaller or path).resolve()))
         done = subprocess.run(
             ["powershell.exe", "-NoProfile", "-NonInteractive", "-EncodedCommand",
              base64.b64encode(_SCRIPT.encode("utf-16-le")).decode("ascii")],

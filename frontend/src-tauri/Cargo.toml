@@ -40,6 +40,8 @@ tauri-plugin-updater = "2"
 # whose backend start kills the first one's (both want port 4109).
 tauri-plugin-single-instance = "2"
 base64 = "0.22"
+# The key of each launch (src/backend.rs `new_key`). Already in the tree through Tauri.
+getrandom = "0.3"
 
 # The target window's rectangle, read in this process's own DPI-aware pixels so
 # the computer-use panel can sit clear of it (src/presence.rs). Already in the

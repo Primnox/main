@@ -21,7 +21,11 @@ export function backendAddress(
   return (configured ?? '').replace(/\/+$/, '') || 'http://127.0.0.1:4109';
 }
 export const API: string = backendAddress();
-const WS = `${API.replace(/^http/, 'ws')}/ws`;
+/* Here, before anything can ask for something: every module that calls the backend imports this one. */
+const KEY = takeKey();
+addKey(API, KEY);
+/** A socket to the backend, `path` from its root. */
+export const openSocket = (path: string): WebSocket => new WebSocket(`${API.replace(/^http/, 'ws')}${path}`, socketProtocols(KEY));
 
 /* The conversation vocabulary moved to @primnox/ui, because the components
    that render it are shared with the web client now and a type cannot live
@@ -54,6 +58,7 @@ export type {
    and the two return types below. */
 import type { AssetVersionsData, ConversationState, StudyLesson, StudyStyle, Turn, TurnStatus } from '@primnox/ui';
 import { TERMINAL as TERMINAL_STATUS } from '@primnox/ui';
+import { addKey, socketProtocols, takeKey } from './localKey';
 
 /** Mirrors v2/task_state.py. `partial` and `unknown` are load-bearing: an
  *  action whose tool died mid-flight is not a failure and not a success, and
@@ -491,7 +496,7 @@ export class CrsSocket {
 
   connect() {
     this.closed = false;
-    const ws = new WebSocket(WS);
+    const ws = openSocket('/ws');
     this.ws = ws;
 
     ws.onopen = () => {
@@ -1075,6 +1080,8 @@ export type ToolSpec = {
 export type SearchResults = {
   conversations: { id: string; title: string; archived: boolean; snippet: string }[];
   documents: { id: string; title: string; kind: string; snippet: string }[];
+  /** Library files, by name and by what is in them. */
+  files: { id: string; name: string; kind: string; created_at: number; snippet: string }[];
 };
 
 /** A connectable service from GET /integrations. Credentials never come back. */
@@ -1212,15 +1219,16 @@ export const api = {
     read.catch(() => prefetched.delete(id));
     prefetched.set(id, { at: Date.now(), read });
   },
-  send: (conversationId: string, text: string, assetIds: string[] = []) => {
+  /** `modelProfile`: this message only, on another saved model. */
+  send: (conversationId: string, text: string, assetIds: string[] = [], modelProfile?: string) => {
     // The same id is used until a send is answered, so pressing Send again
     // after a lost response cannot ask the model twice.
-    const key = JSON.stringify([conversationId, text, assetIds]);
+    const key = JSON.stringify([conversationId, text, assetIds, modelProfile]);
     const id = unanswered.get(key) ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
     unanswered.set(key, id);
     return fetch(`${API}/conversations/${conversationId}/turns`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, asset_ids: assetIds, client_message_id: id }),
+      body: JSON.stringify({ text, asset_ids: assetIds, client_message_id: id, ...(modelProfile ? { model_profile: modelProfile } : {}) }),
     }).then(json).then((turn) => {
       unanswered.delete(key);
       return turn;
@@ -1999,9 +2007,10 @@ export const api = {
 
   /* ── Knowledge ─────────────────────────────────────────────────────────── */
   knowledgeScopes: (): Promise<{ scopes: KnowledgeScope[] }> => fetch(`${API}/knowledge/scopes`).then(json),
-  /** A page, not data — Graphify's own self-contained viewer, for a frame. */
-  knowledgeViewUrl: (scope: string, all = false) =>
-    `${API}/knowledge/view?scope=${encodeURIComponent(scope)}${all ? '&limit=0' : ''}`,
+  /** A page, not data: Graphify's own self-contained viewer, for a frame's srcDoc. Fetched rather than
+      framed by its address, because a frame can't say the key (lib/localKey.ts). */
+  knowledgeView: (scope: string, all = false): Promise<string> =>
+    fetch(`${API}/knowledge/view?scope=${encodeURIComponent(scope)}${all ? '&limit=0' : ''}`).then(async (r) => (r.ok ? r.text() : json(r))),
   indexFolder: (target: string): Promise<{ job_id: string; scope: string; target: string }> =>
     fetch(`${API}/knowledge/index`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
