@@ -3,10 +3,12 @@
  * Direction chosen by the user on 2026-12-17 from three drawn ones (Page, Liquid, Desk). The tiles
  * are solid colour with ink on them; pressing one opens it, and the tile becomes the head of what it
  * opened (lib/morph.ts, openInto). */
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type AnimationEvent as ReactAnimationEvent, type CSSProperties } from 'react';
+import { Menu, MenuDivider, MenuGroup, MenuGroupHeader, MenuItem, MenuList, MenuPopover, Tooltip, useAnnounce } from '@fluentui/react-components';
+import { PnxPin, PnxPinFilled, PnxPinOff } from '@primnox/ui';
 import { ago } from '../../lib/ago';
 import { api, type ArtifactRow, type CalendarEvent, type CodeSessionRow, type WorkspaceRow } from '../../lib/crs';
-import { openInto } from '../../lib/morph';
+import { openInto, tradePlaces } from '../../lib/morph';
 import { IS_WEB } from '../../lib/platform';
 import { useMinute } from '../../lib/useMinute';
 import { ArtifactThumb } from '../ArtifactThumb';
@@ -14,10 +16,12 @@ import { useReplyMarks } from '../data/replyMarks';
 import { COLOURS, dress, INK, prefer } from './colours';
 import { DeskArt } from './DeskArt';
 import { Motif } from './Motif';
+import { placeOf, togglePin, trade, useDeskPins } from './pins';
 import { Rolling } from './Rolling';
 import { Scene } from './Scene';
-import { arrange, STARTERS, type ChatRow, type Thing } from './things';
+import { arrange, newsOf, pinKey, STARTERS, type ChatRow, type Thing } from './things';
 import { designMissing } from './tiles';
+import { useTileDrag } from './useTileDrag';
 
 export type DeskActions = {
   chats: ChatRow[];
@@ -106,9 +110,10 @@ export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onH
   const found = useFound(desk?.chats ?? []);
   // "2m ago" and "48 min" stay true while you look at them.
   const minute = useMinute();
+  const pinned = useDeskPins();
   const things = useMemo(
-    () => (desk && found ? arrange({ chats: desk.chats, ...found }, (ms) => ago(ms, minute), { starters: IS_WEB ? STARTERS.filter((s) => s.id !== 'code') : STARTERS, now: new Date(minute) }) : []),
-    [desk, found, minute],
+    () => (desk && found ? arrange({ chats: desk.chats, ...found }, (ms) => ago(ms, minute), { starters: IS_WEB ? STARTERS.filter((s) => s.id !== 'code') : STARTERS, now: new Date(minute), pinned }) : []),
+    [desk, found, minute, pinned],
   );
   // A chat you left while it was answering says so, and then that it has (data/replyMarks.ts).
   const marks = useReplyMarks();
@@ -118,13 +123,39 @@ export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onH
   useEffect(() => () => onHint?.(null), [onHint]);
   const colours = useMemo(() => {
     for (const t of things) if (t.tile?.colour !== undefined) prefer(t.key, t.tile.colour);
-    return dress(things.map((t) => t.key), (k) => !k.startsWith('start-'));
-  }, [things]);
+    // A starter wears whatever is left over, unless you gave it a place of its own.
+    return dress(things.map((t) => t.key), (k) => !k.startsWith('start-') || placeOf(pinned.pins, k) !== undefined);
+  }, [things, pinned]);
   // Chats from before tiles were designed get one, once (tiles.ts).
   const undesigned = things.filter((t) => t.kind === 'chat' && !t.tile).map((t) => t.id).join(' ');
   useEffect(() => {
     if (undesigned) void designMissing(undesigned.split(' '));
   }, [undesigned]);
+
+  const board = useRef<HTMLUListElement>(null);
+  /* A tile arrives, and its line draws itself, once. When tiles trade places the browser takes some of
+     them out of the page and puts them back, which began both again for the whole desk. */
+  const arrived = (e: ReactAnimationEvent<HTMLLIElement>) => {
+    if (e.animationName === 'pnx-tile-in') e.currentTarget.dataset.landed = '';
+    if (e.animationName === 'pnx-draw') e.currentTarget.dataset.drawn = '';
+  };
+  const { announce } = useAnnounce();
+  const [menu, setMenu] = useState<{ key: string; x: number; y: number } | null>(null);
+  const order = things.map(pinKey);
+  const news = () => newsOf({ chats: desk?.chats ?? [], ...found! }, new Date(minute));
+  const slotAt = (i: number) => board.current?.querySelectorAll<HTMLElement>('.pnx-slot')[i];
+  /** `letGo`: what puts a carried tile down, in the same moment as it gets its new place. */
+  const move = (from: number, to: number, letGo?: () => void) => {
+    // Both keep the colours they have: a starter's would otherwise stay behind at its old place.
+    for (const i of [from, to]) if (things[i].kind === 'start') prefer(things[i].key, (COLOURS as readonly string[]).indexOf(colours[i]));
+    tradePlaces([slotAt(from), slotAt(to)], () => {
+      letGo?.();
+      trade(order, news(), from, to);
+    });
+    announce(`${things[from].title} and ${things[to].title} traded places. ${things[from].title} is pinned.`);
+  };
+  const pin = (i: number) => togglePin(order, news(), i);
+  const pickUp = useTileDrag(board, move);
   if (!desk) return null;
 
   const open = (t: Thing, tile: HTMLElement) => {
@@ -137,13 +168,15 @@ export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onH
     else desk.go('calendar');
   };
   return (
-    <ul className="pnx-board" aria-label="On your desk" data-ready={found ? '' : undefined}>
+    <>
+    <ul ref={board} className="pnx-board" aria-label="On your desk" data-ready={found ? '' : undefined} onPointerDown={pickUp}>
       {things.map((t, i) => {
         const mark = t.kind === 'chat' || t.kind === 'file' ? marks.get(t.key) : undefined;
         const working = t.live === 'working' || mark === 'writing';
         const hint = t.starts?.hint;
+        const isPinned = placeOf(pinned.pins, pinKey(t)) !== undefined;
         return (
-          <li key={t.key} className="pnx-slot" data-slot={i} style={landing === t.key ? { animation: 'none' } : { animationDelay: `${i * 45}ms` }}>
+          <li key={t.key} className="pnx-slot" data-slot={i} data-pinned={isPinned ? '' : undefined} onAnimationEnd={arrived} style={landing === t.key ? { animation: 'none' } : { animationDelay: `${i * 45}ms` }}>
             <button
               type="button"
               className="pnx-tile"
@@ -154,22 +187,55 @@ export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onH
               data-big={t.big || t.tile?.big ? '' : undefined}
               style={{ backgroundColor: colours[i], color: INK, '--pnx-thing': colours[i] } as CSSProperties}
               onClick={(e) => open(t, e.currentTarget)}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                // The context-menu key gives no pointer: open at the tile's own corner.
+                const r = e.currentTarget.getBoundingClientRect();
+                const fromKey = e.clientX === 0 && e.clientY === 0;
+                setMenu({ key: t.key, x: fromKey ? r.left + 24 : e.clientX, y: fromKey ? r.top + 48 : e.clientY });
+              }}
               onPointerEnter={hint ? (e) => e.pointerType !== 'touch' && onHint?.(hint) : undefined}
               onPointerLeave={hint ? () => onHint?.(null) : undefined}
               onFocus={hint ? () => onHint?.(hint) : undefined}
               onBlur={hint ? () => onHint?.(null) : undefined}
             >
               {i < 2 && t.file && PICTURED.includes(t.file.kind) ? <Picture thing={t} big={i === 0} /> : <Art thing={t} colour={colours[i]} />}
-              <span className="pnx-tile-title">{t.title}</span>
+              <span className="pnx-tile-title" id={`pnx-on-desk-${i}`}>{t.title}</span>
               {t.big ? <Rolling className="pnx-tile-big" text={t.big} /> : t.tile?.big && <span className="pnx-tile-big">{t.tile.big}</span>}
               <span className="pnx-tile-line">
                 {working && <i className="pnx-tile-live" aria-hidden="true" />}
                 {mark === 'writing' ? 'Writing now' : mark === 'new' ? 'New reply' : t.line}
               </span>
             </button>
+            <Tooltip content={isPinned ? 'Unpin' : 'Pin here'} relationship="inaccessible">
+              <button type="button" className="pnx-tile-pin" aria-label="Pin here" aria-describedby={`pnx-on-desk-${i}`} aria-pressed={isPinned} onClick={() => pin(i)}>
+                {isPinned ? <PnxPinFilled fontSize={16} className="pnx-pop" /> : <PnxPin fontSize={16} />}
+              </button>
+            </Tooltip>
           </li>
         );
       })}
     </ul>
+    {(() => {
+      const i = menu ? things.findIndex((t) => t.key === menu.key) : -1;
+      if (!menu || i < 0) return null;
+      const at = { x: menu.x, y: menu.y, left: menu.x, top: menu.y, right: menu.x, bottom: menu.y, width: 0, height: 0 } as DOMRect;
+      const isPinned = placeOf(pinned.pins, order[i]) !== undefined;
+      return (
+        <Menu open onOpenChange={(_, d) => !d.open && setMenu(null)} positioning={{ target: { getBoundingClientRect: () => at }, position: 'below', align: 'start' }}>
+          <MenuPopover>
+            <MenuList>
+              <MenuItem icon={isPinned ? <PnxPinOff /> : <PnxPin />} onClick={() => pin(i)}>{isPinned ? 'Unpin' : 'Pin here'}</MenuItem>
+              <MenuDivider />
+              <MenuGroup>
+                <MenuGroupHeader>Trade places with</MenuGroupHeader>
+                {things.map((t, to) => (to === i ? null : <MenuItem key={t.key} onClick={() => move(i, to)}>{t.title}</MenuItem>))}
+              </MenuGroup>
+            </MenuList>
+          </MenuPopover>
+        </Menu>
+      );
+    })()}
+    </>
   );
 }

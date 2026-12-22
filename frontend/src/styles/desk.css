@@ -70,6 +70,41 @@
 .pnx-tile-picture:is([data-of='slides'], [data-of='design'], [data-of='board']) img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
 .pnx-tile-picture[data-of='board'] img { inset: 14px; width: calc(100% - 14px); }
 
+/* ── Pinning and moving (desk/pins.ts, desk/useTileDrag.ts) ─────────────
+   A pin in the corner: there while a tile is pinned, otherwise when you point at it. Picked up, a tile
+   comes off the desk a little and leans the way it goes; the one it would trade with makes way. */
+.pnx-slot { position: relative; transition: translate 320ms var(--pnx-ease-out), rotate 180ms var(--pnx-ease-out), scale 220ms var(--pnx-ease-out); }
+/* Arrived once is arrived (Desk.tsx). */
+.pnx-slot[data-landed] { animation: none; }
+.pnx-slot[data-drawn] .pnx-draw { animation: none; stroke-dashoffset: 0; }
+.pnx-slot[data-lifted] { z-index: 5; scale: 1.03; transition: rotate 180ms var(--pnx-ease-out), scale 220ms var(--pnx-ease-out); }
+.pnx-slot[data-lifted] .pnx-tile { box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.55); }
+.pnx-slot[data-aimed] { scale: 0.95; }
+.pnx-slot[data-aimed] .pnx-tile { outline: 3px solid var(--colorNeutralForeground1); outline-offset: 3px; }
+html[data-pnx-carrying], html[data-pnx-carrying] * { cursor: grabbing !important; user-select: none; }
+.pnx-tile-pin { position: absolute; z-index: 2; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--pnx-ink); color: #fff; cursor: pointer; opacity: 0; scale: 0.8; transition: opacity 160ms ease-out, scale 160ms var(--pnx-ease-out), background-color 160ms ease-out; }
+.pnx-slot[data-pinned] .pnx-tile-pin { opacity: 1; scale: 1; background: transparent; color: var(--pnx-ink); }
+.pnx-tile-pin:focus-visible { opacity: 1; scale: 1; outline: 3px solid var(--colorNeutralForeground1); outline-offset: 2px; }
+.pnx-tile-pin:active { scale: 0.9; }
+@media (hover: hover) {
+  .pnx-slot:hover .pnx-tile-pin { opacity: 1; scale: 1; }
+  .pnx-slot .pnx-tile-pin:hover { background: var(--pnx-ink); color: #fff; }
+  /* Out of the way while something is carried. */
+  html[data-pnx-carrying] .pnx-slot:not([data-pinned]) .pnx-tile-pin { opacity: 0; }
+}
+/* No pointing on a touch screen, so it is always there, quietly. */
+@media (hover: none) { .pnx-tile-pin { opacity: 0.55; scale: 1; background: transparent; color: var(--pnx-ink); } }
+/* The words keep clear of a pin that stays. */
+.pnx-slot[data-pinned] .pnx-tile-title { padding-right: 34px; }
+/* Two tiles going to each other's places (lib/morph.ts, tradePlaces). The tile's own way back stands
+   still meanwhile: both at once, and it swung past its place. */
+html[data-pnx-trade] .pnx-slot, html[data-pnx-trade] .pnx-slot .pnx-tile { transition: none; }
+html[data-pnx-trade]::view-transition-group(pnx-trade-0),
+html[data-pnx-trade]::view-transition-group(pnx-trade-1) { animation-duration: 420ms; animation-timing-function: var(--pnx-ease-out); }
+html[data-pnx-trade]::view-transition-group(pnx-trade-0) { z-index: 1; }
+html[data-pnx-trade]::view-transition-old(pnx-trade-0), html[data-pnx-trade]::view-transition-new(pnx-trade-0),
+html[data-pnx-trade]::view-transition-old(pnx-trade-1), html[data-pnx-trade]::view-transition-new(pnx-trade-1) { width: 100%; height: 100%; object-fit: cover; object-position: left top; border-radius: 24px; animation-duration: 260ms; }
+
 /* ── Ink ────────────────────────────────────────────────────────────────
    Point at a tile and a bead of its own colour runs along the heavy line while one part of the
    drawing gives (desk/ink.tsx). Transitions, not keyframes: leave half way and both go back the way
@@ -95,6 +130,11 @@
 /* A digit that changed rolls up into its place (desk/Rolling.tsx). */
 .pnx-roll { display: inline-block; animation: pnx-roll 320ms var(--pnx-ease-out) backwards; }
 @keyframes pnx-roll { from { opacity: 0; translate: 0 0.4em; } }
+
+/* Stacked, the third tile is as tall as the others, so its words go to the top like theirs, clear of its
+   drawing. On a phone a tile with a figure has room for the words alone. */
+@container pnx-desk (max-width: 860px) { .pnx-slot.pnx-slot[data-slot='2'] .pnx-tile { justify-content: flex-start; } }
+@container pnx-desk (max-width: 520px) { .pnx-tile[data-big] .pnx-tile-art.pnx-tile-art:not(.pnx-tile-scene) { display: none; } }
 
 /* The box: the widest tile there is. */
 .pnx-ask-tile { position: relative; flex: none; }
@@ -185,7 +225,7 @@ html:is([data-pnx-open], [data-pnx-fold])::view-transition-new(pnx-morph) { anim
 @media (prefers-reduced-motion: reduce) {
   .pnx-slot, .pnx-tile-live, .pnx-empty { animation: none; }
   .pnx-draw { animation: none; stroke-dashoffset: 0; }
-  .pnx-tile, .pnx-give, .pnx-tile-picture > * { transition: none; }
+  .pnx-tile, .pnx-give, .pnx-tile-picture > *, .pnx-slot, .pnx-slot[data-lifted], .pnx-tile-pin { transition: none; }
   .pnx-bead { display: none; }
   .pnx-roll, .pnx-hello { animation: none; }
 }

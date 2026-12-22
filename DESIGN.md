@@ -262,6 +262,9 @@ Home is a desk, not an empty chat: up to five tiles of what you are working on, 
 - **Pictures are real.** A tile shows the first slide, the page or the sheet's own figures; anything else gets a line
   drawing grown from its id, so it is the same drawing every time.
 - **Opening** a tile grows it into the chat's cover (`lib/morph.ts`). With reduced motion it simply opens.
+- **Your places** (`desk/pins.ts`). A tile you move is pinned and trades with the one it lands on; every other tile
+  stays exactly where it was until something new happens (`newsOf`), then the unpinned ones arrange themselves again.
+  Pinned things don't count against the newest ones. Everything dragging does, the tile's menu does too.
 - **The main button is the lightest thing on a dark page**, with ink on it. Brand colour marks what is switched on.
 
 ### Drawings and file icons (2026-12-17)

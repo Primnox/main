@@ -21,6 +21,7 @@ import { useChat } from './data/useChat';
 import { useLivePins } from './data/pinnedArtifacts';
 import { PinnedArtifacts } from './PinnedArtifacts';
 import { DeskContext, type DeskActions } from './desk/Desk';
+import { placeOf, useDeskPins } from './desk/pins';
 import { API, api } from '../lib/crs';
 import { IS_REMOTE, IS_WEB } from '../lib/platform';
 import { RemoteBar } from '../web/remote/RemoteBar';
@@ -562,8 +563,10 @@ function Shell() {
     navigate('chats');
     newChat().then(() => setToTry(text), () => undefined);
   };
+  const { pins } = useDeskPins();
   const desk: DeskActions = {
-    chats: byRecency(conversations).slice(0, 12),
+    // The newest, and those pinned to the desk however old.
+    chats: byRecency(conversations).filter((c, i) => i < 12 || placeOf(pins, c.id) !== undefined),
     openChat: (id) => openConversation(id).catch(() => undefined),
     openFile: (id) => {
       api.artifact(id).then((a) => {

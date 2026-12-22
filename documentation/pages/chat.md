@@ -14,6 +14,19 @@ While a reply is being written:
 
 A message you were writing is still there after a restart.
 
+## Your desk
+
+Home shows five tiles: your newest chats, files, Code sessions and notes, and what is next in your calendar. They arrange themselves, newest largest, until you say otherwise.
+
+| To | Do this |
+|---|---|
+| Move a tile | Drag it onto another. They trade places, and the one you moved is pinned there. <kbd>Esc</kbd> puts it back. |
+| Keep a tile where it is | Point at it and press the pin. Press it again to let it go. |
+| Move one without dragging | Right-click it (or press the menu key, or hold a finger on it) and choose what it trades places with. |
+| Bring back an older chat | In the sidebar, open the chat's menu and choose **Keep on the desk**. |
+
+Only what you pin stays put; newer things go on filling the other places. The next event can be pinned too: its place then shows whichever event is next. Your places are kept on this device.
+
 ## Attach files
 
 Use the paperclip, paste, or drop files on the window: up to 20 in one message, 500 MB each. Primnox reads PDF, Word, Excel, PowerPoint (with speaker notes), text, code and pictures, all of a long one, a part at a time. What it can't read it says so about, rather than guessing.

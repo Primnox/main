@@ -48,6 +48,33 @@ export function morph(from: HTMLElement | null, to: string, update: () => void):
   }
 }
 
+/** Things trading places: each goes from where it is to where it will be, and grows or shrinks to
+ *  fit on the way. The first is the one in hand, and passes over the others. */
+export function tradePlaces(els: (HTMLElement | null | undefined)[], update: () => void): void {
+  const doc = document as Doc;
+  const moving = els.filter((el): el is HTMLElement => !!el);
+  if (!doc.startViewTransition || !moving.length || prefersReducedMotion() || isSafari()) {
+    update();
+    return;
+  }
+  const root = document.documentElement;
+  const name = (on: boolean) => moving.forEach((el, i) => (on ? el.style.setProperty('view-transition-name', `pnx-trade-${i}`) : el.style.removeProperty('view-transition-name')));
+  name(true);
+  root.dataset.pnxTrade = '';
+  const end = () => {
+    name(false);
+    delete root.dataset.pnxTrade;
+  };
+  try {
+    const t = doc.startViewTransition(() => flushSync(update));
+    t.ready.catch(calledOff);
+    t.finished.then(end, end);
+  } catch {
+    end();
+    update();
+  }
+}
+
 let gliding = 0;
 
 /** The screen's own way in (.pnx-page), or nothing while the window glides: the glide

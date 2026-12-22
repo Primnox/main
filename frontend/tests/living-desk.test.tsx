@@ -28,7 +28,8 @@ it('a starter pointed at is written in the box, and what you typed is never touc
   const el = () => screen.getByRole<HTMLTextAreaElement>('textbox');
   expect(el().placeholder).toBe('Ask anything…');
   rerender(box('Plan a weekend…', 'my own words'));
-  await vi.waitFor(() => expect(el().placeholder).toBe('Plan a weekend…'));
+  // Written a letter at a time, which a busy machine does slowly.
+  await vi.waitFor(() => expect(el().placeholder).toBe('Plan a weekend…'), { timeout: 8000 });
   expect(el().value).toBe('my own words');
   rerender(box(null));
   expect(el().placeholder).toBe('Ask anything…');

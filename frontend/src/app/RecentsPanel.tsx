@@ -25,8 +25,9 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { Dialog } from './Dialog';
-import { PnxArchive, PnxArchive20, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxFolderAdd20, PnxList, PnxMore, PnxPin, PnxPinFilled, PnxPinOff, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
+import { PnxArchive, PnxArchive20, PnxBoard, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxFolderAdd20, PnxList, PnxMore, PnxPin, PnxPinFilled, PnxPinOff, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
 import { knownColour, onColours } from './desk/colours';
+import { PLACES, placeOf, putOnDesk, takeOffDesk, useDeskPins } from './desk/pins';
 import { useWaitingChats } from './data/waitingChats';
 import { useReplyMarks } from './data/replyMarks';
 import { api } from '../lib/crs';
@@ -711,6 +712,9 @@ function RowMenu({
   onClosed: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const { pins } = useDeskPins();
+  const onDesk = placeOf(pins, c.id) !== undefined;
+  const deskFull = !onDesk && Object.keys(pins).length >= PLACES;
   // A zero-size box at the pointer for the popover to sit against.
   const point = useMemo(
     () =>
@@ -749,6 +753,12 @@ function RowMenu({
           <MenuItem icon={c.pinned_at ? <PnxPinOff /> : <PnxPin />} onClick={() => actions.onPin(c)}>
             {c.pinned_at ? 'Unpin' : 'Pin'}
           </MenuItem>
+          {/* Home's tiles (desk/pins.ts). Not for an incognito chat, or one with nothing in it: neither is ever a tile. */}
+          {!c.incognito && ((c.turn_count ?? 0) > 0 || chatHasFiles(c.id)) && (
+            <MenuItem icon={<PnxBoard />} disabled={deskFull} secondaryContent={deskFull ? 'Every place is pinned' : undefined} onClick={() => (onDesk ? takeOffDesk(c.id) : putOnDesk(c.id))}>
+              {onDesk ? 'Take off the desk' : 'Keep on the desk'}
+            </MenuItem>
+          )}
           {!c.incognito && (
             <Menu>
               <MenuTrigger disableButtonEnhancement>

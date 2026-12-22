@@ -107,6 +107,14 @@ PDFs, Word and Excel files made by code, charts, data and video need libraries:
 Settings › General › Python libraries installs them once (about 330 MB) into
 Primnox's own folder, leaving the user's Python alone.
 
+## Home (the desk)
+
+Five tiles of the newest chats, files, Code sessions, notes and the next event.
+Dragging a tile onto another trades their places and pins the moved one; the pin
+in a tile's corner, or its right-click menu, does it without dragging. An older
+chat comes back with "Keep on the desk" in its menu in the sidebar. Places are
+kept on this device; unpinned tiles go on arranging themselves, newest largest.
+
 ## Library
 
 Tabs: Files (uploads), Notes (Ctrl+S saves), Projects, Calendar, Lessons

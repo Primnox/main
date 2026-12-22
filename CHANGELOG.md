@@ -7,6 +7,9 @@
   how long that step has taken, and › opens the steps so far. Four small drops beside it take a shape for
   each kind of work. When the reply is done, three steps or more become one sentence that opens
   ("Searched the web twice, read 3 pages"). Code uses the same line.
+- **Arrange your desk.** Drag a tile onto another and they trade places; the one you moved is pinned there while
+  newer things fill the rest. Or press the pin in a tile's corner, or right-click it to trade places without
+  dragging. "Keep on the desk" in a chat's menu brings an older chat back. The next event keeps the place you give it.
 - **See what stayed on your device.** When the Privacy Mirror keeps part of your message from the model,
   an ink bar slides over those words. Point at a bar or press it to see your words and what the model saw
   instead. The bars come from what was really sent, so a word that went out in the clear never has one, and
