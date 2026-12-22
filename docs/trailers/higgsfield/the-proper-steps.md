@@ -21,7 +21,7 @@ is lit. The next two are only outlines. The river is the goal, and they don't re
 | 7 | 0:45 | The lamp is raised higher. A third step, fainter still. | *(no voice, only footsteps)* |
 | 8 | 0:50 | They keep walking. Behind them, a second lamp. Then a third. | We're not there yet. |
 | 9 | 0:55 | First light. Hundreds of lamps, all the way up the steps. The river is still below. | We can't promise you the future. / But what's yours should stay yours. / And we'll keep walking until it does. |
-| 10 | 1:06 | They set the lamp down on a step, with more steps ahead. It becomes the light of the real Primnox desk. | *(no voice)* On screen: Primnox. One proper step at a time. |
+| 10 | 1:06 | They set the lamp down on a step, with more steps ahead. It becomes the light of the real Primnox desk. | *(no voice)* On screen: Primnox. |
 
 **Sound:** breath, wind, bare feet on stone, water far off. One low string note from shot 3. Nothing under shot 5.
 A choir, no words, only at dawn.
