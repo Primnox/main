@@ -40,7 +40,7 @@ describe('StartCheck', () => {
     expect(done).not.toHaveBeenCalled();
     from(frame, { pnxStart: { name: 'Start', drawing: true } });
     expect(done).toHaveBeenCalledWith(stuckMessage('Start', true));
-    expect(stuckMessage('Start', true)).toMatch(/keeps drawing.*nothing in it moved/);
+    expect(stuckMessage('Start', true)).toMatch(/keeps drawing, but nothing in it moves/);
     expect(stuckMessage('Play', false)).toMatch(/Pressing "Play" does nothing/);
   });
 

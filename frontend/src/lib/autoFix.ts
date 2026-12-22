@@ -23,8 +23,11 @@ export const setFixesPages = (on: boolean): void => {
 
 const SAID = /^The artifact ".*" \(version \d+\) shows (?:this error|these errors) when it runs:/;
 
+/** Where to look, for the one fault a list of errors can't name: a loop that runs and gets nowhere. */
+const LOOP = '\n\nLook first at how time passes in its loop: a clock set back on every frame never reaches the next step.';
+
 export const fixMessage = (title: string, version: number, errors: string[]): string =>
-  `The artifact "${title}" (version ${version}) shows ${errors.length === 1 ? 'this error' : 'these errors'} when it runs:\n\n${errors.map((m) => `- ${m}`).join('\n')}\n\nPlease fix it.`;
+  `The artifact "${title}" (version ${version}) shows ${errors.length === 1 ? 'this error' : 'these errors'} when it runs:\n\n${errors.map((m) => `- ${m}`).join('\n')}${errors.some((m) => /keeps drawing, but nothing/.test(m)) ? LOOP : ''}\n\nPlease fix it.`;
 
 type Turn = { status: string; userText?: string; artifacts?: { id: string; version?: number }[] };
 

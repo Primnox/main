@@ -201,3 +201,11 @@ describe('in the panel', () => {
     expect(worthFixing(undefined, 'a', 2)).toBe(false);
   });
 });
+
+it('a Start that starts nothing is told plainly to the person, and with where to look to the model', () => {
+  const said = 'Pressing "Start" starts nothing. The page keeps drawing, but nothing in it moves, by itself or when a key is pressed.';
+  expect(fixMessage('Snake', 1, [said])).toMatch(/keeps drawing[^]*Look first at how time passes in its loop[^]*Please fix it\.$/);
+  expect(fixMessage('Snake', 1, ['x is not defined'])).not.toContain('Look first');
+  // It counts as a fix like any other, so it is never sent twice.
+  expect(worthFixing({ status: 'completed', userText: fixMessage('Snake', 1, [said]), artifacts: [{ id: 'a', version: 2 }] }, 'a', 2)).toBe(false);
+});

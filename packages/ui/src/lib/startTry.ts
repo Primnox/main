@@ -13,11 +13,11 @@
 export const mayStart = (html: string): boolean =>
   /<canvas|requestAnimationFrame|setInterval/i.test(html) && /\b(?:start|play|begin|new game)\b/i.test(html) && html.length < 1_500_000;
 
-/** What the person's model is told. */
+/** What was seen, in words for the person whose page it is. (The hint for the model is in the app's autoFix.ts.) */
 export const stuckMessage = (name: string, drawing: boolean): string =>
   drawing
-    ? `Pressing "${name}" starts nothing: the page keeps drawing, but for several seconds nothing in it moved, not by itself, not after the arrow keys and not after a click. Check how time passes in its loop (a clock set back on every frame never reaches the next step).`
-    : `Pressing "${name}" does nothing: nothing on the page changed, not by itself, not after the arrow keys and not after a click.`;
+    ? `Pressing "${name}" starts nothing. The page keeps drawing, but nothing in it moves, by itself or when a key is pressed.`
+    : `Pressing "${name}" does nothing.`;
 
 /* Runs first in the page. "Keeps drawing" is counted in strokes on a canvas, not in timers: a memory
  * game with an idle one is only waiting to be played. Frames come from a timer, since a browser may hold back animation frames
