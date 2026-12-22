@@ -9,9 +9,9 @@
 
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
-use std::sync::atomic::{AtomicU16, Ordering};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
+use std::sync::atomic::{AtomicU16, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
@@ -46,7 +46,11 @@ pub fn port_is_free(port: u16) -> bool {
 /// this the port was fixed, and the shell killed whatever Python held it: a
 /// dev backend (Primnox Code working on Primnox's own source, say) died the
 /// moment the installed app opened. Now the installed app moves aside instead.
-pub fn choose_port(preferred: u16, is_free: impl Fn(u16) -> bool, any_free: impl FnOnce() -> Option<u16>) -> u16 {
+pub fn choose_port(
+    preferred: u16,
+    is_free: impl Fn(u16) -> bool,
+    any_free: impl FnOnce() -> Option<u16>,
+) -> u16 {
     if is_free(preferred) {
         return preferred;
     }
@@ -211,7 +215,9 @@ pub fn start(resource_dir: &Path, is_dev: bool, version: &str) -> Option<u16> {
     let port = choose_port(BACKEND_PORT, port_is_free, any_free_port);
     PORT.store(port, Ordering::Relaxed);
     if port != BACKEND_PORT {
-        eprintln!("Port {BACKEND_PORT} is in use by another program; the backend starts on {port}.");
+        eprintln!(
+            "Port {BACKEND_PORT} is in use by another program; the backend starts on {port}."
+        );
     }
 
     let exe = backend_path(resource_dir);
@@ -242,7 +248,9 @@ pub fn start(resource_dir: &Path, is_dev: bool, version: &str) -> Option<u16> {
 
 /// The request that asks the backend to let go of every window it controls.
 pub fn release_request(key: Option<&str>) -> String {
-    let key = key.map(|k| format!("X-Primnox-Key: {k}\r\n")).unwrap_or_default();
+    let key = key
+        .map(|k| format!("X-Primnox-Key: {k}\r\n"))
+        .unwrap_or_default();
     format!(
         "POST /computer/release HTTP/1.1\r\n\
          Host: 127.0.0.1\r\n\
@@ -348,7 +356,10 @@ mod tests {
 
     #[test]
     fn tells_the_page_the_address() {
-        assert_eq!(api_script(51234, None), "window.__PRIMNOX_API__ = 'http://127.0.0.1:51234';");
+        assert_eq!(
+            api_script(51234, None),
+            "window.__PRIMNOX_API__ = 'http://127.0.0.1:51234';"
+        );
     }
 
     #[test]
@@ -408,7 +419,8 @@ mod tests {
             let (mut conn, _) = listener.accept().unwrap();
             let mut request = [0u8; 256];
             let n = conn.read(&mut request).unwrap();
-            conn.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}").unwrap();
+            conn.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}")
+                .unwrap();
             String::from_utf8_lossy(&request[..n]).to_string()
         });
         assert!(release_computer_control(port));
@@ -422,7 +434,11 @@ mod tests {
     #[test]
     fn a_backend_that_is_not_there_does_not_hold_up_quitting() {
         // Bind then drop: a port nothing is listening on.
-        let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        let port = std::net::TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap()
+            .port();
         let started = std::time::Instant::now();
         assert!(!release_computer_control(port));
         assert!(started.elapsed() < Duration::from_secs(2));

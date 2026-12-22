@@ -113,7 +113,12 @@ fn screens(window: &WebviewWindow) -> Vec<Rect> {
         .iter()
         .map(|m| {
             let (p, s) = (m.position(), m.size());
-            Rect { x: p.x, y: p.y, w: s.width, h: s.height }
+            Rect {
+                x: p.x,
+                y: p.y,
+                w: s.width,
+                h: s.height,
+            }
         })
         .collect()
 }
@@ -139,13 +144,21 @@ pub fn restore(window: &WebviewWindow) {
 
 /// On every move and resize: keep the geometry if it is a normal one.
 pub fn track(window: &WebviewWindow, in_panel: bool) {
-    if in_panel || window.is_minimized().unwrap_or(false) || window.is_maximized().unwrap_or(false) {
+    if in_panel || window.is_minimized().unwrap_or(false) || window.is_maximized().unwrap_or(false)
+    {
         return;
     }
-    let (Ok(p), Ok(s)) = (window.outer_position(), window.outer_size()) else { return };
+    let (Ok(p), Ok(s)) = (window.outer_position(), window.outer_size()) else {
+        return;
+    };
     if let Some(n) = window.try_state::<Normal>() {
         if let Ok(mut slot) = n.0.lock() {
-            *slot = Some(Rect { x: p.x, y: p.y, w: s.width, h: s.height });
+            *slot = Some(Rect {
+                x: p.x,
+                y: p.y,
+                w: s.width,
+                h: s.height,
+            });
         }
     }
 }
@@ -156,9 +169,14 @@ pub fn remember(window: &WebviewWindow, panel: Option<(Rect, bool)>) {
     let stored = if let Some((rect, maximized)) = panel {
         Stored { rect, maximized }
     } else {
-        let normal = window.try_state::<Normal>().and_then(|n| n.0.lock().ok().and_then(|s| *s));
+        let normal = window
+            .try_state::<Normal>()
+            .and_then(|n| n.0.lock().ok().and_then(|s| *s));
         let Some(rect) = normal else { return };
-        Stored { rect, maximized: window.is_maximized().unwrap_or(false) }
+        Stored {
+            rect,
+            maximized: window.is_maximized().unwrap_or(false),
+        }
     };
     write(&window.app_handle(), &stored);
 }
@@ -167,62 +185,171 @@ pub fn remember(window: &WebviewWindow, panel: Option<(Rect, bool)>) {
 mod tests {
     use super::*;
 
-    const LAPTOP: Rect = Rect { x: 0, y: 0, w: 1920, h: 1080 };
-    const RIGHT: Rect = Rect { x: 1920, y: 0, w: 2560, h: 1440 };
+    const LAPTOP: Rect = Rect {
+        x: 0,
+        y: 0,
+        w: 1920,
+        h: 1080,
+    };
+    const RIGHT: Rect = Rect {
+        x: 1920,
+        y: 0,
+        w: 2560,
+        h: 1440,
+    };
 
     #[test]
     fn a_window_on_screen_opens_where_it_was() {
-        let r = Rect { x: 200, y: 100, w: 1280, h: 800 };
+        let r = Rect {
+            x: 200,
+            y: 100,
+            w: 1280,
+            h: 800,
+        };
         assert_eq!(place(r, &[LAPTOP]), Some(r));
     }
 
     #[test]
     fn on_the_second_screen_it_stays_there() {
-        let r = Rect { x: 2200, y: 300, w: 1400, h: 900 };
+        let r = Rect {
+            x: 2200,
+            y: 300,
+            w: 1400,
+            h: 900,
+        };
         assert_eq!(place(r, &[LAPTOP, RIGHT]), Some(r));
     }
 
     #[test]
     fn the_screen_it_was_on_is_gone_so_it_is_centred_on_the_first() {
-        let r = Rect { x: 2200, y: 300, w: 1400, h: 900 };
-        assert_eq!(place(r, &[LAPTOP]), Some(Rect { x: 260, y: 90, w: 1400, h: 900 }));
+        let r = Rect {
+            x: 2200,
+            y: 300,
+            w: 1400,
+            h: 900,
+        };
+        assert_eq!(
+            place(r, &[LAPTOP]),
+            Some(Rect {
+                x: 260,
+                y: 90,
+                w: 1400,
+                h: 900
+            })
+        );
     }
 
     #[test]
     fn bigger_than_the_screen_is_shrunk_to_fit_and_kept_inside() {
-        let r = Rect { x: 100, y: 50, w: 2560, h: 1440 };
-        assert_eq!(place(r, &[LAPTOP]), Some(Rect { x: 0, y: 0, w: 1920, h: 1080 }));
+        let r = Rect {
+            x: 100,
+            y: 50,
+            w: 2560,
+            h: 1440,
+        };
+        assert_eq!(
+            place(r, &[LAPTOP]),
+            Some(Rect {
+                x: 0,
+                y: 0,
+                w: 1920,
+                h: 1080
+            })
+        );
     }
 
     #[test]
     fn half_off_the_edge_is_nudged_back_in() {
-        let r = Rect { x: 1500, y: 600, w: 1000, h: 700 };
-        assert_eq!(place(r, &[LAPTOP]), Some(Rect { x: 920, y: 380, w: 1000, h: 700 }));
+        let r = Rect {
+            x: 1500,
+            y: 600,
+            w: 1000,
+            h: 700,
+        };
+        assert_eq!(
+            place(r, &[LAPTOP]),
+            Some(Rect {
+                x: 920,
+                y: 380,
+                w: 1000,
+                h: 700
+            })
+        );
     }
 
     #[test]
     fn the_minimised_parking_spot_is_never_restored() {
-        let r = Rect { x: -32000, y: -32000, w: 1280, h: 800 };
+        let r = Rect {
+            x: -32000,
+            y: -32000,
+            w: 1280,
+            h: 800,
+        };
         let placed = place(r, &[LAPTOP]).unwrap();
         assert!(placed.x >= 0 && placed.y >= 0);
     }
 
     #[test]
     fn a_title_bar_above_the_screen_is_unreachable_and_recentred() {
-        let r = Rect { x: 300, y: -500, w: 1280, h: 800 };
-        assert_eq!(place(r, &[LAPTOP]), Some(Rect { x: 320, y: 140, w: 1280, h: 800 }));
+        let r = Rect {
+            x: 300,
+            y: -500,
+            w: 1280,
+            h: 800,
+        };
+        assert_eq!(
+            place(r, &[LAPTOP]),
+            Some(Rect {
+                x: 320,
+                y: 140,
+                w: 1280,
+                h: 800
+            })
+        );
     }
 
     #[test]
     fn tiny_or_no_screens_mean_the_default_window() {
-        assert_eq!(place(Rect { x: 0, y: 0, w: 400, h: 640 }, &[LAPTOP]), None); // the panel's size
-        assert_eq!(place(Rect { x: 0, y: 0, w: 1280, h: 800 }, &[]), None);
+        assert_eq!(
+            place(
+                Rect {
+                    x: 0,
+                    y: 0,
+                    w: 400,
+                    h: 640
+                },
+                &[LAPTOP]
+            ),
+            None
+        ); // the panel's size
+        assert_eq!(
+            place(
+                Rect {
+                    x: 0,
+                    y: 0,
+                    w: 1280,
+                    h: 800
+                },
+                &[]
+            ),
+            None
+        );
     }
 
     #[test]
     fn a_screen_left_of_the_main_one_works() {
-        let left = Rect { x: -1920, y: 0, w: 1920, h: 1080 };
-        let r = Rect { x: -1700, y: 100, w: 1280, h: 800 };
+        let left = Rect {
+            x: -1920,
+            y: 0,
+            w: 1920,
+            h: 1080,
+        };
+        let r = Rect {
+            x: -1700,
+            y: 100,
+            w: 1280,
+            h: 800,
+        };
         assert_eq!(place(r, &[LAPTOP, left]), Some(r));
     }
 
@@ -230,6 +357,9 @@ mod tests {
     fn nonsense_in_the_file_is_not_a_crash() {
         assert!(serde_json::from_str::<Stored>("{\"rect\":{\"x\":1}}").is_err());
         assert!(serde_json::from_str::<Stored>("not json").is_err());
-        assert!(serde_json::from_str::<Stored>("{\"rect\":{\"x\":1,\"y\":2,\"w\":-5,\"h\":3},\"maximized\":false}").is_err());
+        assert!(serde_json::from_str::<Stored>(
+            "{\"rect\":{\"x\":1,\"y\":2,\"w\":-5,\"h\":3},\"maximized\":false}"
+        )
+        .is_err());
     }
 }

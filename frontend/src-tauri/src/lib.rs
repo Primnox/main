@@ -20,8 +20,8 @@
 
 pub mod backend;
 pub mod browser;
-pub mod presence;
 pub mod links;
+pub mod presence;
 pub mod updater;
 pub mod window_state;
 
@@ -95,7 +95,9 @@ pub fn run() {
         })
         .on_window_event(|window, event| {
             let webview = window.app_handle().get_webview_window(window.label());
-            let panel = window.try_state::<presence::Saved>().and_then(|s| s.before_panel());
+            let panel = window
+                .try_state::<presence::Saved>()
+                .and_then(|s| s.before_panel());
             match event {
                 WindowEvent::Moved(_) | WindowEvent::Resized(_) => {
                     if let Some(w) = &webview {

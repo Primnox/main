@@ -33,7 +33,11 @@ fn open(address: &str) {
     use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
     // ShellExecute, not `cmd /c start`: cmd would read the & in a query
     // string as the start of another command.
-    let wide = |s: &str| s.encode_utf16().chain(std::iter::once(0)).collect::<Vec<u16>>();
+    let wide = |s: &str| {
+        s.encode_utf16()
+            .chain(std::iter::once(0))
+            .collect::<Vec<u16>>()
+    };
     let (verb, file) = (wide("open"), wide(address));
     unsafe {
         ShellExecuteW(
@@ -67,7 +71,9 @@ mod tests {
 
     #[test]
     fn web_and_mail_addresses_leave_the_app() {
-        assert!(opens_outside(&url("https://main-2ubb.onrender.com/docs/?t=abc&x=1")));
+        assert!(opens_outside(&url(
+            "https://main-2ubb.onrender.com/docs/?t=abc&x=1"
+        )));
         assert!(opens_outside(&url("http://127.0.0.1:5273/")));
         assert!(opens_outside(&url("mailto:someone@example.com")));
     }
