@@ -17,6 +17,10 @@ from __future__ import annotations
 
 import ipaddress
 import socket
+import threading
+import time
+import zlib
+from collections.abc import Iterable, Iterator
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 import httpx
@@ -27,6 +31,9 @@ USER_AGENT = "Primnox/2.0 (+https://github.com/Primnox)"
 BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
 TIMEOUT_S = 20.0
+# TIMEOUT_S is how long a site may say nothing. One that sends a byte every few seconds never says
+# nothing, and held the tool (and the turn waiting on it) for good, so a whole fetch has a limit too.
+TOTAL_S = 60.0
 MAX_REDIRECTS = 5
 
 
@@ -157,6 +164,87 @@ def _check_public(url: str) -> str:
     return infos[0][4][0].split("%")[0]
 
 
+class _Cutoff:
+    """Ends a fetch when its time is up, whatever it is waiting for. A site can also drip its headers,
+    which httpx reads inside one call that never comes back to be asked the time; closing the
+    connection from outside is what ends that."""
+
+    def __init__(self, seconds: float):
+        self.seconds = seconds
+        self.ends = time.monotonic() + seconds
+        self._socket: socket.socket | None = None
+        self._timer = threading.Timer(seconds, self._close)
+        self._timer.daemon = True
+
+    def __enter__(self) -> "_Cutoff":
+        self._timer.start()
+        return self
+
+    def __exit__(self, *_exc) -> None:
+        self._timer.cancel()
+
+    @property
+    def passed(self) -> bool:
+        return time.monotonic() >= self.ends
+
+    def trace(self, _event: str, info: dict) -> None:
+        """httpx's "trace" extension: how the connection in use is learned (again after TLS wraps it)."""
+        extra = getattr(info.get("return_value"), "get_extra_info", None)
+        if extra is not None and (found := extra("socket")) is not None:
+            self._socket = found
+            if self.passed:
+                self._close()
+
+    def _close(self) -> None:
+        try:
+            if self._socket is not None:
+                # The plain socket's own: an SSLSocket's shutdown also drops its TLS state, under
+                # the thread that is reading through it.
+                socket.socket.shutdown(self._socket, socket.SHUT_RDWR)
+        except OSError:
+            pass  # already closed
+
+
+# How a page may be packed. httpx unpacks each piece it receives whole, however much comes out: 3 MB
+# of zeros packed twice became 1.2 GB in memory within 12 seconds and was still growing, on a fetch
+# told to keep 3 MB. Here no step makes more than _STEP, and reading stops at the caller's limit.
+_PACKINGS = {"gzip": 31, "x-gzip": 31, "deflate": 15}
+_STEP = 256 * 1024
+MAX_PACKINGS = 5
+
+
+def _unpacked(pieces: Iterable[bytes], encoding: str) -> Iterator[bytes]:
+    packings = [p for p in (part.strip().lower() for part in encoding.split(",")) if p in _PACKINGS]
+    if len(packings) > MAX_PACKINGS:
+        raise zlib.error("packed too many times over")
+    for packing in reversed(packings):
+        pieces = _inflated(pieces, packing)
+    return iter(pieces)
+
+
+def _inflated(pieces: Iterable[bytes], packing: str) -> Iterator[bytes]:
+    unpack = zlib.decompressobj(_PACKINGS[packing])
+    first = True
+    for piece in pieces:
+        while piece:
+            try:
+                out = unpack.decompress(piece, _STEP)
+            except zlib.error:
+                if packing != "deflate" or not first:
+                    raise
+                # "deflate" is sent with and without its wrapper; browsers take both.
+                unpack = zlib.decompressobj(-15)
+                out = unpack.decompress(piece, _STEP)
+            first = False
+            if out:
+                yield out
+            if unpack.eof:
+                return
+            piece = unpack.unconsumed_tail
+    if rest := unpack.flush():
+        yield rest
+
+
 def fetch_public(url: str, *, max_bytes: int) -> tuple[httpx.Response, bytes]:
     """GET a public URL, following redirects one checked hop at a time.
 
@@ -168,18 +256,25 @@ def fetch_public(url: str, *, max_bytes: int) -> tuple[httpx.Response, bytes]:
     string and 200 (1.3 MB) with USER_AGENT. This identifies honestly; it does
     not get past a bot check, which is reported as one (web.is_bot_check).
     """
-    resp, body = _fetch_as(url, BROWSER_UA, max_bytes)
-    if resp.status_code == 403:
-        honest, honest_body = _fetch_as(url, USER_AGENT, max_bytes)
-        if honest.status_code < 400:
-            return honest, honest_body
-    return resp, body
+    with _Cutoff(TOTAL_S) as cutoff:
+        resp, body = _fetch_as(url, BROWSER_UA, max_bytes, cutoff)
+        if resp.status_code == 403:
+            honest, honest_body = _fetch_as(url, USER_AGENT, max_bytes, cutoff)
+            if honest.status_code < 400:
+                return honest, honest_body
+        return resp, body
 
 
-def _fetch_as(url: str, user_agent: str, max_bytes: int) -> tuple[httpx.Response, bytes]:
+def _too_slow(url: str, cutoff: _Cutoff) -> IntegrationError:
+    return IntegrationError(f"{urlsplit(url).hostname} was still sending after {int(cutoff.seconds)} seconds, "
+                            "so the fetch was stopped.")
+
+
+def _fetch_as(url: str, user_agent: str, max_bytes: int, cutoff: _Cutoff) -> tuple[httpx.Response, bytes]:
     current = url
     with httpx.Client(timeout=TIMEOUT_S, follow_redirects=False,
-                      headers={"User-Agent": user_agent, "Accept-Language": "en"}) as client:
+                      headers={"User-Agent": user_agent, "Accept-Language": "en",
+                               "Accept-Encoding": "gzip, deflate"}) as client:
         for _ in range(MAX_REDIRECTS + 1):
             # Connect to the address that was checked, not to whatever the name
             # resolves to a moment later: a name answering "public" to the check
@@ -187,11 +282,15 @@ def _fetch_as(url: str, user_agent: str, max_bytes: int) -> tuple[httpx.Response
             # otherwise reach this computer or its network. The Host header and
             # TLS name stay the real ones, so the certificate is still verified.
             ip = _check_public(current)
+            if cutoff.passed:
+                raise _too_slow(current, cutoff)
             parts = urlsplit(current)
             ip_host = f"[{ip}]" if ":" in ip else ip
             pinned = urlunsplit((parts.scheme, ip_host + (f":{parts.port}" if parts.port else ""),
                                  parts.path or "/", parts.query, ""))
-            extensions = {"sni_hostname": parts.hostname} if parts.scheme == "https" else {}
+            extensions: dict = {"trace": cutoff.trace}
+            if parts.scheme == "https":
+                extensions["sni_hostname"] = parts.hostname
             try:
                 with client.stream("GET", pinned, headers={"Host": parts.netloc},
                                    extensions=extensions) as resp:
@@ -204,13 +303,22 @@ def _fetch_as(url: str, user_agent: str, max_bytes: int) -> tuple[httpx.Response
                         current = urljoin(current, location)
                         continue
                     body = bytearray()
-                    for chunk in resp.iter_bytes():
+                    for chunk in _unpacked(resp.iter_raw(), resp.headers.get("content-encoding", "")):
                         body.extend(chunk)
                         if len(body) > max_bytes:
                             break
+                        if cutoff.passed:
+                            raise _too_slow(current, cutoff)
+                    # A connection the cutoff closed can read like a page that simply ended.
+                    if cutoff.passed and len(body) <= max_bytes:
+                        raise _too_slow(current, cutoff)
                     return resp, bytes(body[:max_bytes])
+            except zlib.error as exc:
+                raise IntegrationError(f"{urlsplit(current).hostname} sent a page that couldn't be unpacked.") from exc
             except httpx.TimeoutException as exc:
                 raise IntegrationError(f"{urlsplit(current).hostname} didn't answer within {int(TIMEOUT_S)} seconds.") from exc
             except httpx.HTTPError as exc:
+                if cutoff.passed:
+                    raise _too_slow(current, cutoff) from exc
                 raise IntegrationError(f"Couldn't fetch {current} ({type(exc).__name__}).") from exc
     raise IntegrationError(f"{url} redirected more than {MAX_REDIRECTS} times.")

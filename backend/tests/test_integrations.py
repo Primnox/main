@@ -223,7 +223,7 @@ def test_fetch_url_reads_the_article_not_the_chrome(http):
     page = ("<html><head><title>Release notes</title><script>track()</script></head><body>"
             "<nav>Home · About</nav><article><h1>Version 2</h1><p>Adds <b>calendars</b>.</p>"
             "<ul><li>One</li><li>Two</li></ul></article><footer>© 2026</footer></body></html>")
-    http.add("GET", "http://8.8.8.8/", httpx.Response(200, content=page.encode(),
+    http.add("GET", "http://8.8.8.8/", httpx.Response(200, stream=httpx.ByteStream(page.encode()),
                                                      headers={"content-type": "text/html; charset=utf-8"}))
     result = runtime.execute("fetch_url", {"url": "http://8.8.8.8/notes"}, CTX)
     out = result["output"]

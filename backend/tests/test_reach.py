@@ -64,7 +64,10 @@ class Routes:
         for method, prefix, handler in sorted(self.handlers, key=lambda h: -len(h[1])):
             if request.method == method and url.startswith(prefix):
                 result = handler(request) if callable(handler) else handler
-                return result if isinstance(result, httpx.Response) else httpx.Response(200, json=result)
+                result = result if isinstance(result, httpx.Response) else httpx.Response(200, json=result)
+                # Handed over unread, as a network's answer is: one built here has been read already.
+                return httpx.Response(result.status_code, headers=result.headers,
+                                      stream=httpx.ByteStream(result.content))
         return httpx.Response(599, json={"message": f"unrouted {request.method} {url}"})
 
 

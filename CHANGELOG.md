@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fixed: a web page could hang Primnox or fill its memory.** Reading a page now stops after a minute however slowly it
+  is sent, and a small page packed to unfold into gigabytes is read only up to the usual limit.
 - **Small things on phones and tablets.** The model menu keeps each name on one line and off the screen's edge, search has
   a Close button where there is no Esc key, and Primnox Web's search no longer offers a setting only the PC app has.
 - **Videos no longer come out black.** One field a model got wrong (a line of text where a list belongs, a colour that
