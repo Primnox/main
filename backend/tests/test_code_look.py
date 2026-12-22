@@ -22,7 +22,7 @@ BROKEN = """<!doctype html><title>Till</title><style>body{margin:20px;font:16px 
 <p class="pale">Counted at half past five</p><div class="cut">A very long name for a drink</div><button></button>
 <details><summary>Closed question</summary><p>An answer nobody sees yet</p></details><div style="width:1800px;height:4px;background:red"></div>
 <script>nothing.here()</script>"""
-FINE = """<!doctype html><meta name="viewport" content="width=device-width"><title>Fine</title><style>body{margin:20px;font:16px/1.5 sans-serif;color:#222;background:#fff}</style>
+FINE = """<!doctype html><meta name="viewport" content="width=device-width"><title>Fine</title><style>body{margin:20px;font:16px/1.5 sans-serif;color:#222;background:#fff} button{padding:10px 16px}</style>
 <h1>All is well</h1><p>Every word can be read.</p><details><summary>Why?</summary><p>Because.</p></details><button>Go on</button>"""
 
 CHROMIUM = next((p for p in ("/opt/pw-browsers/chromium",) if Path(p).is_file()), None) or look.browser()

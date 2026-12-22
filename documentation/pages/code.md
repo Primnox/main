@@ -35,6 +35,8 @@ If a terminal loses its connection, it says **Disconnected. Reconnecting…** an
 
 Type to steer it: your message reaches Primnox during the same task, without stopping it. Primnox reads it after the step it is on, so a long command finishes first. If the task ends before reading it, your message goes out as the next request. If you stop the task, it comes back into the box for you to change or send. <kbd>Esc</kbd> stops it, wherever you are in the session, unless you are typing in a field or a menu or dialog is open.
 
+When it builds a page, it looks at it: Primnox opens the page in the Edge or Chrome on your computer, out of sight and without your sign-ins, takes pictures at desktop and phone size, and gives them to the model with a list of what is broken, cut off or hard to read. The pictures go to a hosted model like the project's files do. To have it read only the page's words, set `code.look` to 0 in [Tuning](tuning.html).
+
 ## Run a command yourself
 
 Start a message with `!` to run it in the project as you typed it, with no model: `!npm test`, `!git log -5`. The output appears in the session and stays in it, so your next request can use it ("fix what failed"). It runs between requests, not during one.

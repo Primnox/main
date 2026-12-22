@@ -4,7 +4,7 @@ lead: Every number in Primnox you can change, with what it costs to move it.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-There are 86. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
+There are 87. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
 
 ## context
 
@@ -122,6 +122,12 @@ There are 86. Change them in **Settings › Advanced › Tuning**, or with an en
 | `tools.native_calls` | 1 | 0 to 1 | **Send the tools to a cloud model in the request, so it calls them in its own format (1), or only describe them in the prompt (0).** Off, every call is written as text and read back: DeepSeek through OpenRouter then lost 7 replies in 20 to suppliers that lift its own call out and send nothing. On, the tool list is sent each step (cached with the rest of the prompt). Models on this computer always use the text form. |
 | `tools.calls_per_reply` | 8 | 1 to 20 | **Tool calls the model may make in one reply, when each only reads.** At 1 every read is its own round trip that re-sends the conversation: an 84-slide deck took 30 steps. Calls that change something still run one at a time. |
 | `tools.inline_output_chars` | 2000 | 200 to 200000 | **Characters of tool output shown to the model inline.** The remainder is stored as an asset and referenced instead. Raising it puts a long log straight into the context window — what storing it separately is there to prevent. |
+
+## code
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `code.look` | 1 | 0 to 1 | **Whether Code takes pictures of a page it built, for the model to look at (1), or only reads its words (0).** Without them a table row that had fallen apart was handed over as finished. The pictures are made by the Edge or Chrome on this computer, with none of your sign-ins, take about four seconds, and go to the model like the project's files do. |
 
 ## skills
 
