@@ -10,7 +10,7 @@ export default defineConfig({
   workers: Number(process.env.WORKERS ?? 4),
   retries: 0,
   reporter: [['list'], ['json', { outputFile: process.env.RESULTS ?? 'out/results.json' }]],
-  use: { baseURL: url, screenshot: 'only-on-failure', trace: 'retain-on-failure', actionTimeout: 10_000, viewport: { width: 1280, height: 800 } },
+  use: { baseURL: url, screenshot: 'only-on-failure', trace: 'retain-on-failure', actionTimeout: 10_000, viewport: { width: 1280, height: 800 }, ...(process.env.CHROMIUM && { launchOptions: { executablePath: process.env.CHROMIUM } }) },
   webServer: { command: 'npx tsx rig/server.ts', stdout: 'pipe', stderr: 'pipe', url, reuseExistingServer: true, timeout: 30_000 },
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' } },

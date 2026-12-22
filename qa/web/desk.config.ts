@@ -20,7 +20,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   workers: 1,
   reporter: 'list',
-  use: { baseURL: `http://localhost:${port}`, screenshot: 'only-on-failure', trace: 'retain-on-failure', actionTimeout: 10_000, viewport: { width: 1280, height: 800 } },
+  use: { baseURL: `http://localhost:${port}`, screenshot: 'only-on-failure', trace: 'retain-on-failure', actionTimeout: 10_000, viewport: { width: 1280, height: 800 }, ...(process.env.CHROMIUM && { launchOptions: { executablePath: process.env.CHROMIUM } }) },
   webServer: [
     {
       command: `"${process.env.PY ?? 'python'}" -m uvicorn primnox2.app:app --host 127.0.0.1 --port 4199 --log-level warning`,

@@ -17,6 +17,7 @@ node report.mjs out/report.html out/results.json
 - `freeze.spec.ts` starts Chromium with site isolation on, as real browsers have it.
 - A change to the sign-in page is one edit here: `emailBox` and `signInForm` in `rig/fixtures.ts`.
 - `findings.json` is what `report.mjs` lists as found and fixed.
+- `CHROMIUM=/path/to/chrome` uses a browser that is already there instead of Playwright's own download.
 
 ## Other runs
 
