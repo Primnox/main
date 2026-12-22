@@ -1094,6 +1094,8 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
               disabled={!playable || starting}
               returnTo={returnTarget}
               onReturn={() => { if (returnTarget) goToStep(returnTarget.step); }}
+              lessonId={detail?.id}
+              onHear={detail ? (wav) => api.hearQuestion(detail.id, wav) : undefined}
             />
           </>
         }

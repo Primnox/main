@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 327 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 330 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -306,6 +306,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `DELETE` `/lessons/{lesson_id}/branches/{branch_id}` | Delete branch. |
 | `POST` `/lessons/{lesson_id}/continue` | Have the model write the steps a lesson is missing, or still has in Primnox's own words. |
 | `POST` `/lessons/{lesson_id}/course` | Set lesson course. |
+| `POST` `/lessons/{lesson_id}/hear` | What was asked out loud: 16 kHz sound in, words out. |
 | `POST` `/lessons/{lesson_id}/insert` | Try value. |
 | `POST` `/lessons/{lesson_id}/objects` | Save objects. |
 | `DELETE` `/lessons/{lesson_id}/objects/{object_id}` | Delete object. |
@@ -502,6 +503,13 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/vault/disable` | Vault disable. |
 | `POST` `/vault/phrase` | A phrase to show, with nothing switched on yet. |
 | `POST` `/vault/setup` | Vault setup. |
+
+## voice
+
+| Route | What it does |
+|---|---|
+| `GET` `/voice` | Whether speech recognition is on this computer, and how much of it has arrived. |
+| `POST` `/voice/prepare` | Download it if it isn't here yet, and start it. |
 
 ## web
 

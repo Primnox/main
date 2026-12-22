@@ -66,7 +66,7 @@ Checked against the code or the running app. "Matches" means every concrete beha
 | Report part | Result |
 |---|---|
 | FE 1 Composer: shortcuts, drafts, long paste, attach limits, Esc order, queued sends | Matches |
-| FE 1.8-1.9 Dictation and voice mode | **Missing, needs a decision**: browser speech recognition sends audio to a cloud service, and a local model means a download |
+| FE 1.8-1.9 Dictation and voice mode | Partly: a lesson's questions can be asked out loud, turned into words on this computer (`voice/hearing.py`, one 300 MB download). The chat composer has no microphone yet, and there is no voice mode |
 | FE 2 Chat screen: thinking timer, streaming, jump button, message actions, branches, math, feedback, read aloud | Matches |
 | FE 2 "A dismissed notice stays dismissed" | Fixed (was missing) |
 | FE 3 Artifacts: panel, versions, Duplicate, error fix-up | Matches. Publishing and sharing roles are Anthropic-server features and not applicable |

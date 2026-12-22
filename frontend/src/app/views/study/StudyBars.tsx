@@ -1,10 +1,11 @@
-import { forwardRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Tooltip, makeStyles, mergeClasses } from '@fluentui/react-components';
-import { STUDY_FONT, STUDY_MONO, splitLead, studyVar as v, type StudyLesson } from '@primnox/ui';
+import { PnxRecordStop20, STUDY_FONT, STUDY_MONO, splitLead, studyVar as v, type StudyLesson } from '@primnox/ui';
 import type { CanvasTool } from './StudyCanvas';
 import { markedLines, snippetFor } from './codeSnippets';
 import { citationOf } from './StudyCards';
 import { errorText } from '../../../lib/crs';
+import { useListening, whyNotListen, type Heard } from '../../listening';
 
 /* The lesson canvas's floating controls (tool bar, ask bar) and its two other
  * formats (Text, Code), drawn as the design board draws them. */
@@ -105,7 +106,16 @@ const useStyles = makeStyles({
   voice: {
     width: '36px', height: '36px', borderRadius: '12px', border: 0, backgroundColor: 'transparent', color: v('text3'),
     display: 'grid', placeItems: 'center',
-    ':disabled': { opacity: 0.5 },
+    cursor: 'pointer',
+    ':hover': { color: v('text') },
+    ':disabled': { opacity: 0.5, cursor: 'default', ':hover': { color: v('text3') } },
+    ':focus-visible': { outline: `2px solid ${v('brand')}`, outlineOffset: '2px' },
+  },
+  /* The ring is how loud it hears you: proof that the right microphone is on. */
+  voiceOn: {
+    backgroundColor: v('brandSoft'), color: v('brand'),
+    boxShadow: `0 0 0 calc(1px + var(--level, 0) * 7px) ${v('brandSoft')}`,
+    ':hover': { color: v('brand') },
   },
   send: {
     width: '36px', height: '36px', borderRadius: '12px', border: 0, backgroundColor: v('brand'), color: v('onBrand'),
@@ -238,14 +248,21 @@ export const AskBar = forwardRef<HTMLInputElement, {
      it from the bar. Null when there is nothing to return to. */
   returnTo?: { step: number; caption: string } | null;
   onReturn?: () => void;
-}>(function AskBar({ selection, onRemove, onAsk, disabled, returnTo, onReturn }, ref) {
+  /* Turns a recording into words. Without it there is no microphone. */
+  onHear?: (wav: ArrayBuffer) => Promise<Heard>;
+  /* The lesson asked about: a question half said about one isn't asked of the next. */
+  lessonId?: string;
+}>(function AskBar({ selection, onRemove, onAsk, disabled, returnTo, onReturn, onHear, lessonId }, ref) {
   const s = useStyles();
   const [question, setQuestion] = useState('');
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const submit = async () => {
-    const q = question.trim();
+  const [check, setCheck] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => input.current as HTMLInputElement, []);
+  const submit = async (q = question.trim()) => {
     if (!q || asking) return;
+    setCheck(false);
     setAsking(true);
     setError(null);
     try {
@@ -257,8 +274,28 @@ export const AskBar = forwardRef<HTMLInputElement, {
       setAsking(false);
     }
   };
+  const voice = useListening({
+    hear: onHear ?? (() => Promise.reject(new Error('This can’t be asked by voice. Type your question instead.'))),
+    onHeard: ({ text, sure }) => {
+      const typed = question.trim();
+      setQuestion(typed ? `${typed} ${text}` : text);
+      // Heard clearly, it is asked: speaking and then having to press Send is
+      // half a voice. A doubtful one, or one that joins words already typed, is
+      // left to be looked at.
+      if (sure && !typed && !disabled) { void submit(text); return; }
+      setCheck(true);
+      requestAnimationFrame(() => input.current?.focus());
+    },
+  });
+  const { cancel } = voice;
+  useEffect(() => { if (disabled) cancel(); }, [disabled, cancel]);
+  useEffect(() => cancel, [lessonId, cancel]);
+  const on = voice.now.state;
+  const cannot = useMemo(whyNotListen, []);
+  const trouble = error ?? voice.error;
   return (
-    <form className={s.ask} aria-label="Ask" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+    <form className={s.ask} aria-label="Ask" onSubmit={(e) => { e.preventDefault(); void submit(); }}
+      onKeyDown={(e) => { if (e.key === 'Escape' && on !== 'off') { e.preventDefault(); e.stopPropagation(); cancel(); } }}>
       <div className={s.askChips}>
         <span className={s.askLbl}>{selection.length ? 'Asking about' : 'Asking about this step'}</span>
         {selection.map((sel) => (
@@ -274,24 +311,41 @@ export const AskBar = forwardRef<HTMLInputElement, {
           </button>
         )}
         {asking && <span className={s.askStatus} role="status">Answering from what the drawing shows…</span>}
-        {error && <span className={s.askError} role="alert">{error}</span>}
+        {on !== 'off' && (
+          <span className={s.askStatus} role="status">
+            {on === 'asking' ? 'Waiting for the microphone…'
+              : on === 'listening' ? 'Listening. It ends when you stop speaking; Esc cancels.'
+                : voice.now.state === 'getting' ? `Getting speech recognition, only this once: ${voice.now.got} of ${voice.now.size} MB. Your question waits.`
+                  : 'Working out what you said…'}
+          </span>
+        )}
+        {check && on === 'off' && !asking && !trouble && <span className={s.askStatus} role="status">Check the words, then send.</span>}
+        {trouble && <span className={s.askError} role="alert">{trouble}</span>}
       </div>
       <div className={s.askRow}>
         <input
-          ref={ref}
+          ref={input}
           className={s.askInput}
           value={question}
-          onChange={(e) => setQuestion(e.target.value)}
+          onChange={(e) => { setQuestion(e.target.value); setCheck(false); voice.clearError(); }}
           placeholder="Ask about what’s selected, or click anything on the drawing"
           aria-label="Ask about what’s selected"
           maxLength={500}
           disabled={disabled || asking}
         />
-        <Tooltip content="Asking by voice isn’t in this version yet" relationship="label" withArrow>
-          <span><button type="button" className={s.voice} disabled aria-label="Ask by voice">
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="6.5" y="2" width="5" height="9" rx="2.5" /><path d="M3.5 8.5a5.5 5.5 0 0011 0M9 14v2" /></svg>
-          </button></span>
-        </Tooltip>
+        {onHear && (
+          <Tooltip content={cannot ?? (on === 'off' ? 'What you say stays on your computer' : on === 'listening' ? 'Asks what you said so far' : 'Doesn’t ask it')} relationship="description" withArrow>
+            <span>
+              <button ref={voice.meter} type="button" className={mergeClasses(s.voice, on === 'listening' && s.voiceOn)}
+                aria-label={on === 'off' ? 'Ask by voice' : on === 'listening' ? 'Stop and ask' : 'Cancel'}
+                disabled={!!cannot || disabled || asking} onClick={() => { setError(null); if (on === 'off' || on === 'listening') voice.start(); else cancel(); }}>
+                {on !== 'off' ? <PnxRecordStop20 /> : (
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="6.5" y="2" width="5" height="9" rx="2.5" /><path d="M3.5 8.5a5.5 5.5 0 0011 0M9 14v2" /></svg>
+                )}
+              </button>
+            </span>
+          </Tooltip>
+        )}
         <button type="submit" className={s.send} aria-label="Send" disabled={disabled || asking || !question.trim()}>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" /></svg>
         </button>

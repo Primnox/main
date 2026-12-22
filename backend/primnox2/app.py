@@ -53,6 +53,7 @@ from .account import checkin as account_checkin
 from .account import escrow as account_escrow
 from .account import routes as account_routes
 from .study import routes as study_routes
+from .voice import routes as voice_routes
 from .artifacts import routes as artifact_routes
 from .artifacts import service as artifacts
 from .tools import registry as tool_registry
@@ -143,6 +144,7 @@ app.add_middleware(
 )
 app.include_router(account_routes.router)
 app.include_router(study_routes.router)
+app.include_router(voice_routes.router)
 app.include_router(artifact_routes.router)
 from .remote import routes as remote_routes  # noqa: E402
 app.include_router(remote_routes.router)

@@ -12,9 +12,11 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, StrictInt, StrictStr
 
+from ..voice import hearing
 from . import chat_offers, courses, lessons, material, review, simulate, state, story
 
 log = logging.getLogger(__name__)
@@ -300,6 +302,33 @@ def ask(lesson_id: str, body: AskBody) -> dict:
         return _found(lessons.ask(lesson_id, body.question, body.selected, body.step))
     except lessons.LessonError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/lessons/{lesson_id}/hear")
+async def hear(lesson_id: str, request: Request, languages: str = "") -> dict:
+    """What was asked out loud: 16 kHz sound in, words out. It is worked out on
+    this computer and kept nowhere, which is why it is read from the request
+    itself: a form upload is written to a temporary file past a megabyte."""
+    sound = bytearray()
+    async for part in request.stream():
+        sound += part
+        if len(sound) > hearing.MAX_BYTES:
+            raise HTTPException(status_code=413, detail=hearing.TOO_LONG)
+    known = tuple(code.split("-")[0].strip().lower() for code in languages.split(",")[:10] if code.strip())
+
+    def work() -> dict:
+        words = lessons.words_to_listen_for(lesson_id)
+        if words is None:
+            raise HTTPException(status_code=404, detail="That lesson doesn't exist any more.")
+        try:
+            said = hearing.hear(bytes(sound), hint=words, languages=known)
+        except hearing.NotReady as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        except hearing.HearingError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"text": said.text, "sure": said.sure, "language": said.language}
+
+    return await run_in_threadpool(work)
 
 
 class TryBody(BaseModel):

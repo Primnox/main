@@ -130,6 +130,9 @@ as a story, with something the person likes if they type it), Text, Code, and
 Simulate (try it out: own numbers for sorting, searching, trees, stacks, graphs,
 curves and diagrams, or sliders for twelve science topics such as throws,
 pendulums, circuits, gases and outbreaks, with goals to tick off).
+A question about a lesson can be asked out loud with the microphone beside Send
+(not on a Mac yet). It ends when the person stops speaking. Speech is turned
+into words on this computer and never kept; the first use downloads about 300 MB.
 In a lesson, "Keeping in mind" is what the tutor answers from: goal, level,
 earlier questions and facts can be reworded, removed or put back there. A
 lesson cut short (the app closed, the day's limit, no model) goes on when it

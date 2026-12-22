@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Ask a lesson out loud.** The microphone in a lesson was greyed out. Press it and ask: it notices when you have
+  finished, and answers. If it isn't sure what it heard, it shows you the words first. Your voice is turned into words on
+  your computer and kept nowhere. Browsers' own speech recognition sends it to Microsoft or Google, so Primnox doesn't use
+  it. The first use downloads about 300 MB. Not on a Mac yet.
 - **Simulate: try it out instead of reading about it.** The button in a lesson was greyed out. Now you put your own
   numbers through what the lesson taught: grow a tree and watch it rotate, sort your own list five ways, rewire a graph,
   move a curve, take a part out of a diagram. A lesson on one of twelve science topics (throws, pendulums, springs, waves,

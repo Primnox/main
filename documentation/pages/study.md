@@ -18,6 +18,14 @@ Sorting, searching, stacks, queues and lists, binary search trees and their rota
 
 Go forward and back through the steps (the `←` and `→` keys work too), answer the questions along the way, and ask about what you see. Lessons are written in the language you ask in, and wait for you under **Library › Lessons**.
 
+### Ask out loud
+
+Press the microphone beside **Send** and ask. It ends by itself when you stop speaking, and your question is answered. Press it again to finish sooner, or <kbd>Esc</kbd> to drop it. If Primnox isn't sure of a word, it leaves the question in the box for you to check first.
+
+What you say is turned into words on your computer. The recording isn't sent anywhere or saved, only the words are used, like a question you typed. Primnox listens for the lesson's own words, so names like Dijkstra come out right more often.
+
+The first time, Primnox downloads speech recognition (about 300 MB, once). A question can be up to 30 seconds long, in the language you like. Windows may ask whether Primnox can use the microphone. It isn't ready on a Mac yet.
+
 ### Five ways to see it
 
 The buttons above a lesson show the same lesson another way:

@@ -126,7 +126,7 @@ def test_what_the_learner_did_meanwhile_stays(client):
     client.post(f"/lessons/{cut['id']}/step", json={"step": step})
     client.post(f"/lessons/{cut['id']}/predict", json={"step": step, "choice": 0})
     client.post(f"/lessons/{cut['id']}/objects",
-                json={"objects": [{"id": "co_1", "kind": "note", "x": 0, "y": 0, "w": 9, "h": 9, "data": {"text": "hm"}}]})
+                json={"objects": [{"id": "co_meanwhile", "kind": "note", "x": 0, "y": 0, "w": 9, "h": 9, "data": {"text": "hm"}}]})
     done = lessons.resume(cut["id"], background=False, call=Model())
     assert done["current_step"] == step and len(done["attempts"]) == 1 and len(done["objects"]) == 1
 

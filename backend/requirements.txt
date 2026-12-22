@@ -32,7 +32,8 @@ feedparser
 youtube-transcript-api
 
 # Privacy Mirror (privacy/mirror.py) — regex fallback needs nothing extra;
-# the DeBERTa PII model needs the rest of this block.
+# the DeBERTa PII model needs the rest of this block. So does speech
+# recognition (voice/hearing.py).
 torch
 transformers>=4.40.0
 sentencepiece

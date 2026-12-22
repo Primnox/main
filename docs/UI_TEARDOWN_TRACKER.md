@@ -82,7 +82,7 @@ in the Done log at the end).
 | 3.9 | Up arrow in an empty composer recalls the last prompt | ✅ `promptRecall.ts` |
 | 3.10 | Says when it is reconnecting | ✅ pass 22 |
 | 3.11 | Over-long paste: says how much was sent | ✅ |
-| 3.12 | Voice input (dictation) | ⏭️ deliberately left out (see `ComposerActions.tsx`) |
+| 3.12 | Voice input (dictation) | ⏭️ left out of the chat composer (see `ComposerActions.tsx`); lessons have it (`listening.ts`) |
 
 ## 4. Sidebar and navigation
 

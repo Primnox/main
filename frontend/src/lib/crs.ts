@@ -2069,6 +2069,14 @@ export const api = {
     fetch(`${API}/lessons/${encodeURIComponent(id)}/simulate`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ inputs }),
     }).then(json),
+  /** Speech recognition: whether it is here, and how much of its one download has arrived. */
+  voice: (): Promise<VoiceStatus> => fetch(`${API}/voice`).then(json),
+  prepareVoice: (): Promise<VoiceStatus> => fetch(`${API}/voice/prepare`, { method: 'POST' }).then(json),
+  /** What was asked out loud, as words. `sure` is false when they should be looked at first. */
+  hearQuestion: (id: string, wav: ArrayBuffer): Promise<{ text: string; sure: boolean; language: string }> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/hear?languages=${encodeURIComponent((navigator.languages ?? []).join(','))}`, {
+      method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: wav,
+    }).then(json),
   setLessonStep: (id: string, step: number): Promise<LessonDetail> =>
     fetch(`${API}/lessons/${encodeURIComponent(id)}/step`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step }),
@@ -2342,6 +2350,11 @@ export type LessonStory = {
 };
 
 /** The settings of a lesson's engine in Simulate (study/simulate.py), those the engine has. */
+export type VoiceStatus = {
+  state: 'off' | 'getting' | 'ready' | 'failed';
+  downloading: boolean; got_mb: number; size_mb: number; reason: string | null;
+};
+
 export type SimulateInputs = {
   ops?: [string, string | number | null][];
   balanced?: boolean;

@@ -79,9 +79,10 @@ const TOOL_PROMPTS: { tool: string; label: string; prompt: string; icon: React.R
  * incognito conversation promises not to write, and the server refuses it
  * anyway.
  *
- * The reference's microphone and web-search pill are not here: there is no
- * speech capture behind them, web search is reached by asking for it, and a
- * control that looks live but does nothing is worse than its absence.
+ * The reference's microphone and web-search pill are not here: speech is only
+ * wired to a lesson's questions so far (listening.ts), web search is reached by
+ * asking for it, and a control that looks live but does nothing is worse than
+ * its absence.
  *
  * While a turn is running the send button becomes Stop, because that is the
  * one thing worth doing with it then.

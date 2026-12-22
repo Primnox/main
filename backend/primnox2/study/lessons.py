@@ -741,6 +741,22 @@ def ask(lesson_id: str, question: str, selected: list[str], step: int, *, call=N
     return _branch(row)
 
 
+def words_to_listen_for(lesson_id: str) -> str | None:
+    """What a question about this lesson is likely to be made of, for
+    `voice/hearing.py`: names like Dijkstra are misheard without it. Only the end
+    of a long text is used, so what is on screen comes last."""
+    row = _row(lesson_id)
+    if row is None:
+        return None
+    lesson = json.loads(row["lesson_json"]) if row["lesson_json"] else {}
+    beats = lesson.get("beats") or []
+    here = min(row["current_step"], len(beats) - 1)
+    said = [" ".join(b["beat"].get("say", "").split()) for b in beats]
+    order = [i for i in range(len(said)) if i != here] + ([here] if said else [])
+    parts = [*(said[i] for i in order), ", ".join(lesson.get("concepts") or []), lesson.get("title") or row["title"]]
+    return " ".join(p if p[-1] in ".!?…。" else p + "." for p in parts if p)
+
+
 def delete_branch(lesson_id: str, branch_id: str) -> bool:
     ts = service.now_ms()
     with db.tx() as c:
@@ -873,8 +889,9 @@ def save_objects(lesson_id: str, objects: list[dict]) -> dict | None:
     with db.tx() as c:
         for o in objects:
             oid = str(o.get("id") or new_id("co"))
-            exists = c.execute("SELECT 1 FROM study_canvas_objects WHERE id = ? AND lesson_id = ?",
-                               (oid, lesson_id)).fetchone()
+            exists = c.execute("SELECT lesson_id FROM study_canvas_objects WHERE id = ?", (oid,)).fetchone()
+            if exists and exists["lesson_id"] != lesson_id:
+                raise LessonError("That note is on another lesson, so it wasn’t saved here. Add it again.")
             vals = (float(o.get("x", 0)), float(o.get("y", 0)), float(o.get("w", 150)),
                     float(o.get("h", 110)), json.dumps(_note_data(o.get("data"))))
             if exists:

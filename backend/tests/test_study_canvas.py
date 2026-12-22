@@ -90,6 +90,16 @@ def test_a_note_is_saved_moved_reworded_and_deleted(client):
     assert client.get(f"/lessons/{lesson['id']}").json()["objects"] == []
 
 
+def test_a_note_belongs_to_one_lesson(client):
+    # Its id is the window's to choose. One already used elsewhere came back as a raw database error.
+    note = {"id": "co_theirs", "kind": "note", "x": 0, "y": 0, "w": 150, "h": 110, "data": {"text": "mine"}}
+    one, two = (client.post("/lessons", json={"topic": "bfs", "quick": True}).json()["id"] for _ in range(2))
+    assert client.post(f"/lessons/{one}/objects", json={"objects": [note]}).status_code == 200
+    refused = client.post(f"/lessons/{two}/objects", json={"objects": [{**note, "data": {"text": "changed"}}]})
+    assert refused.status_code == 400 and refused.json()["detail"].startswith("That note is on another lesson")
+    assert client.get(f"/lessons/{one}").json()["objects"][0]["data"]["text"] == "mine"
+
+
 def test_only_notes_can_be_saved(client):
     lesson = quick(client, "AVL rotations")
     r = client.post(f"/lessons/{lesson['id']}/objects", json={"objects": [{"kind": "engine", "x": 0, "y": 0}]})
