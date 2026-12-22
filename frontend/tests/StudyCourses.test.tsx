@@ -7,7 +7,7 @@ import { PrimnoxFluentProvider } from '@primnox/ui';
 import { StudyCoursePage, StudyHome, examLabel } from '../src/app/views/study/StudyHome';
 import { StudyCourseForm } from '../src/app/views/study/StudyCourseForm';
 import { StartLessonCard } from '../src/app/views/study/StudyCards';
-import type { LessonSummary, StudyCourse } from '../src/lib/crs';
+import type { LessonSummary, ReviewCourse, ReviewOverview, StudyCourse } from '../src/lib/crs';
 
 const wrap = (ui: ReactElement) => render(<PrimnoxFluentProvider>{ui}</PrimnoxFluentProvider>);
 const DAY = 86400000;
@@ -114,5 +114,46 @@ describe('courses', () => {
   it('a course card counts the documents its lessons can quote', () => {
     wrap(<StudyHome {...home} rows={[]} courses={[course({ documents: 3 })]} onNewCourse={vi.fn()} />);
     expect(within(screen.getByRole('region', { name: 'Your courses' })).getByText(/No lessons yet · 3 documents/)).toBeInTheDocument();
+  });
+});
+
+describe('how ready a course is', () => {
+  const ready = (over: Partial<ReviewCourse> = {}): ReviewCourse => ({ course_id: 'crs_1', cards: 8, due: 0, asked: 8, exam_days: 12, ready: 0.62, ...over });
+  const page = (r: ReviewCourse | null, onReview = vi.fn()) => {
+    wrap(<StudyCoursePage course={course({ exam_at: Date.now() + 12 * DAY })} rows={[]} onOpen={vi.fn()} onNewLesson={vi.fn()} onEdit={vi.fn()} onDelete={vi.fn()}
+      {...noMaterial} ready={r} onReview={onReview} />);
+    return onReview;
+  };
+
+  it('with an exam: what would be right on the day, and practice for it', () => {
+    const onReview = page(ready());
+    const card = screen.getByRole('region', { name: 'Ready for the exam' });
+    expect(within(card).getByRole('img', { name: 'You would remember about 62 percent on exam day' })).toBeInTheDocument();
+    fireEvent.click(within(card).getByRole('button', { name: 'Practise for the exam' }));
+    expect(onReview).toHaveBeenCalledWith(true);
+  });
+
+  it('what is due comes first', () => {
+    const onReview = page(ready({ due: 3, asked: 5 }));
+    expect(screen.getByText(/3 of 8 questions are still to come\./)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Review 3 due' }));
+    expect(onReview).toHaveBeenCalledWith(false);
+  });
+
+  it('without an exam it is about today, and before any lesson is finished it says what to do', () => {
+    page(ready({ exam_days: null }));
+    expect(screen.getByRole('region', { name: 'What has stuck' })).toHaveTextContent('About what you’d get right today, from 8 questions.');
+    page(null);
+    expect(screen.getAllByRole('region', { name: 'What has stuck' })[1]).toHaveTextContent('Finish a lesson in this course');
+  });
+
+  it('the course card on the home carries it once something has been asked', () => {
+    const show = (r: ReviewCourse) => wrap(<StudyHome {...home} rows={[lesson({})]} courses={[course({ exam_at: Date.now() + 12 * DAY })]} onNewCourse={vi.fn()} onOpenCourse={vi.fn()}
+      review={{ courses: [r] } as unknown as ReviewOverview} />);
+    const first = show(ready());
+    expect(screen.getByRole('button', { name: /Discrete maths/ })).toHaveTextContent('62% ready');
+    first.unmount();
+    show(ready({ asked: 0, ready: 0 }));
+    expect(screen.getByRole('button', { name: /Discrete maths/ })).not.toHaveTextContent('% ready');
   });
 });

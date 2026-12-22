@@ -130,7 +130,7 @@ describe('on the desk itself', () => {
     vi.spyOn(api, 'codeSessions').mockRejectedValue(new Error('off'));
     vi.spyOn(api, 'workspaces').mockResolvedValue({ workspaces: [] });
     vi.spyOn(api, 'calendarEvents').mockResolvedValue({ events: [], google: { connected: false } });
-    act = { chats, openChat: vi.fn(() => Promise.resolve()), openFile: vi.fn(), openCode: vi.fn(), openNote: vi.fn(), go: vi.fn() };
+    act = { chats, openChat: vi.fn(() => Promise.resolve()), openFile: vi.fn(), openCode: vi.fn(), openNote: vi.fn(), go: vi.fn(), review: vi.fn() };
     render(<PrimnoxFluentProvider><DeskContext.Provider value={act}><Desk onStart={vi.fn()} /></DeskContext.Provider></PrimnoxFluentProvider>);
     await screen.findByRole('button', { name: /Chat t5/ });
     // Five places side by side, 100 wide.

@@ -56,7 +56,7 @@ export type {
 
 /* The four this file itself speaks in — the fold's state, the turns it folds,
    and the two return types below. */
-import type { AssetVersionsData, ConversationState, StudyLesson, StudyStyle, Turn, TurnStatus } from '@primnox/ui';
+import type { AssetVersionsData, ConversationState, StudyFrame, StudyLesson, StudyStyle, Turn, TurnStatus } from '@primnox/ui';
 import { TERMINAL as TERMINAL_STATUS } from '@primnox/ui';
 import { addKey, socketProtocols, takeKey } from './localKey';
 
@@ -2121,6 +2121,38 @@ export const api = {
     fetch(`${API}/lessons/${encodeURIComponent(id)}/objects/${encodeURIComponent(objectId)}`, {
       method: 'DELETE',
     }).then(json),
+  /* Review (study/review.py): what is due, one round of it, and the answers. */
+  review: (): Promise<ReviewOverview> => fetch(`${API}/review`).then(json),
+  reviewSession: (what: ReviewScope): Promise<{ questions: ReviewQuestion[]; left: number; writing: number }> => {
+    const q = new URLSearchParams();
+    if (what.course_id) q.set('course_id', what.course_id);
+    if (what.lesson_id) q.set('lesson_id', what.lesson_id);
+    if (what.ahead) q.set('ahead', 'true');
+    return fetch(`${API}/review/session?${q}`).then(json);
+  },
+  /** `choice` null is "I don't know". */
+  answerReview: (cardId: string, seed: number, choice: number | null): Promise<ReviewResult> =>
+    fetch(`${API}/review/cards/${encodeURIComponent(cardId)}/answer`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seed, choice }),
+    }).then(json),
+  revealReview: (cardId: string, typed: string): Promise<ReviewReveal> =>
+    fetch(`${API}/review/cards/${encodeURIComponent(cardId)}/reveal`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ typed }),
+    }).then(json),
+  judgeReview: (cardId: string, typed: string): Promise<{ verdict: 'right' | 'partly' | 'wrong' | null; missing: string }> =>
+    fetch(`${API}/review/cards/${encodeURIComponent(cardId)}/judge`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ typed }),
+    }).then(json),
+  gradeReview: (cardId: string, knew: boolean): Promise<ReviewGrade> =>
+    fetch(`${API}/review/cards/${encodeURIComponent(cardId)}/grade`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ knew }),
+    }).then(json),
+  guessedReview: (reviewId: string): Promise<ReviewGrade> =>
+    fetch(`${API}/review/answers/${encodeURIComponent(reviewId)}/guessed`, { method: 'POST' }).then(json),
+  removeReview: (cardId: string): Promise<{ deleted: boolean }> =>
+    fetch(`${API}/review/cards/${encodeURIComponent(cardId)}`, { method: 'DELETE' }).then(json),
+  restoreReview: (cardId: string): Promise<{ deleted: boolean }> =>
+    fetch(`${API}/review/cards/${encodeURIComponent(cardId)}/restore`, { method: 'POST' }).then(json),
   deleteLessonBranch: (id: string, branchId: string): Promise<{ deleted: boolean }> =>
     fetch(`${API}/lessons/${encodeURIComponent(id)}/branches/${encodeURIComponent(branchId)}`, {
       method: 'DELETE',
@@ -2146,6 +2178,8 @@ export type LessonSummary = {
   limit_reached?: boolean;
   /** The engine that draws it ("avl", "search", ...), or null for a plain lesson. */
   engine: string | null;
+  /** Which of its engine's subjects: "merge", "bfs", "queue"… */
+  engine_kind?: string | null;
   /** Reading time left from the current step, by each step's timing. */
   minutes_left: number;
   predictions: number;
@@ -2190,6 +2224,72 @@ export type CourseSource = {
   pages: number;
   added_at: number;
 };
+
+/** Which questions a round of Review asks: what is due (or, `ahead`, whatever is
+    weakest) from everything, one course or one lesson. */
+export type ReviewScope = { course_id?: string; lesson_id?: string; ahead?: boolean };
+
+/** GET /review: what the Study home and a course page say about Review. */
+export type ReviewOverview = {
+  /** Questions to answer today, `new` of them for the first time. */
+  due: number;
+  new: number;
+  total: number;
+  /** What today's questions are about, in the order they come up. */
+  about: string[];
+  /** The most one round asks. */
+  session: number;
+  /** Days until the next ones, when there are any (null: nothing is planned). */
+  next_day: string | null;
+  next_days: number | null;
+  answered_today: number;
+  right_today: number;
+  /** Finished lessons whose questions the model is still writing. */
+  writing: number;
+  courses: ReviewCourse[];
+  lessons: { lesson_id: string; cards: number; due: number; strength: number }[];
+};
+
+export type ReviewCourse = {
+  course_id: string;
+  cards: number;
+  due: number;
+  /** How many have been asked at least once. */
+  asked: number;
+  exam_days: number | null;
+  /** The share the learner would get right on the exam day with no more review,
+      or today when no exam is coming. Null with nothing to ask. */
+  ready: number | null;
+};
+
+export type ReviewQuestion = {
+  card_id: string;
+  /** practice: made fresh by Primnox. predict: one the lesson asked. recall: answered from memory. */
+  kind: 'practice' | 'predict' | 'recall';
+  /** Names this question to the backend, which makes it again to check the answer. */
+  seed: number;
+  new: boolean;
+  about: string;
+  lesson_id: string;
+  lesson_title: string;
+  step: number | null;
+  question: string;
+  /** Null for a question answered from memory. */
+  choices: string[] | null;
+  frame: StudyFrame | null;
+};
+
+export type ReviewGrade = {
+  review_id: string;
+  correct: boolean;
+  next: { days: number; due_at: number; for_exam: boolean };
+  /** After a miss, the same thing asked again, for later in the round. */
+  again: ReviewQuestion | null;
+};
+
+export type ReviewReveal = { answer_text: string; why: string; after: StudyFrame | null; matches: boolean };
+
+export type ReviewResult = ReviewGrade & Omit<ReviewReveal, 'matches'> & { answer: number };
 
 /** A question asked about the drawing and its answer (study/ask.py). */
 export type LessonBranch = {

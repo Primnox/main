@@ -20,6 +20,26 @@ Go forward and back through the steps (the `←` and `→` keys work too), answe
 
 If the daily limit for paid models runs out while a lesson is being written, the steps left use simpler wording from Primnox and the lesson says so. **Allow more today** writes it again.
 
+## Review
+
+Finish a lesson and it becomes a few questions, by itself: there are no cards to make. They come back just before you'd forget them, first after a day or three, then after weeks. **Library › Lessons** says how many wait today, and so does a tile on Home.
+
+| Kind of question | Where it comes from |
+|---|---|
+| New example each time | Primnox makes it as it asks: a new tree, a new list, new numbers. It works out the answer with the same code that draws lessons, so you practise the method and can't learn the answer by heart. |
+| From your lesson | A prediction the lesson asked you. |
+| From memory | Your model writes it from what the lesson said. Type your answer or just think of it, look, and say whether you knew it. Your model says how close you were; you decide. |
+
+Numbers pick an answer and <kbd>Enter</kbd> goes on. A question you miss comes round again before the end. **I guessed** takes a lucky answer back, **See the lesson** opens the step it is from, and **Never ask this again** puts it away.
+
+To be asked about a lesson at once, press **Quiz me on it now** at its end. **Practise anyway** asks what isn't due yet.
+
+### Before an exam
+
+Give a course its exam date. Everything in it then gets one last look in the three days before, and the course page shows what you'd get right on the day if you stopped now. Move the date and the plan moves with it.
+
+A study day ends at four in the morning, so working past midnight still counts as the same evening. How many questions a round asks, how many new ones a day brings and how sure you want to be are in [Tuning](tuning.html).
+
 ## From a chat
 
 A plain request to be taught opens a lesson straight away. When a reply turns into teaching, Primnox offers to open it as one. Say **Not now** and it goes on as a chat.

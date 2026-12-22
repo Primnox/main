@@ -10,10 +10,14 @@ is what the front end's request helper already shows.
 """
 from __future__ import annotations
 
+import logging
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, StrictInt, StrictStr
 
-from . import chat_offers, courses, lessons, material, state
+from . import chat_offers, courses, lessons, material, review, state
+
+log = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -214,7 +218,15 @@ def restore_state(lesson_id: str, body: StateKeyBody) -> dict:
 
 @router.post("/lessons/{lesson_id}/step")
 def set_step(lesson_id: str, body: StepBody) -> dict:
-    return _found(lessons.set_step(lesson_id, body.step))
+    found = _found(lessons.set_step(lesson_id, body.step))
+    if found["beats"] and found["current_step"] >= found["beats"] - 1:
+        # Finished: its questions are ready, or being written, by the time the
+        # learner is back on the Study home. The step is saved either way.
+        try:
+            review.catch_up()
+        except Exception:
+            log.exception("couldn't add lesson %s to review", lesson_id)
+    return found
 
 
 @router.post("/lessons/{lesson_id}/settings")
@@ -287,3 +299,91 @@ def delete_lesson(lesson_id: str) -> dict:
     if not lessons.delete(lesson_id):
         raise HTTPException(status_code=404, detail="That lesson doesn't exist any more.")
     return {"deleted": True}
+
+
+# ── review (study/review.py) ─────────────────────────────────────────────────
+class ReviewAnswerBody(BaseModel):
+    seed: StrictInt = Field(ge=0, le=review.SEEDS)
+    choice: StrictInt | None = None      # None: "I don't know"
+
+
+class TypedBody(BaseModel):
+    typed: str = Field(default="", max_length=review.TYPED_MAX_CHARS * 2)
+
+
+class GradeBody(BaseModel):
+    knew: bool
+
+
+def _reviewed(work, *args) -> dict:
+    try:
+        return work(*args)
+    except review.ReviewError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail="That question is gone. Its lesson may have been "
+                                                    "deleted. Skip it to carry on.") from exc
+
+
+@router.get("/review")
+def review_overview() -> dict:
+    """What is due today, for the home and each course. Lessons finished since last time are taken in first, and
+    `writing` says how many are still having questions written."""
+    writing = review.catch_up()
+    return {**review.overview(), "writing": writing}
+
+
+@router.get("/review/session")
+def review_session(course_id: str | None = None, lesson_id: str | None = None, ahead: bool = False) -> dict:
+    """The next round of questions. `writing` as in /review: a lesson just finished may
+    still be having its questions written."""
+    writing = review.catch_up()
+    return {**_reviewed(lambda: review.session(course_id, lesson_id=lesson_id, ahead=ahead)), "writing": writing}
+
+
+@router.post("/review/cards/{card_id}/answer")
+def review_answer(card_id: str, body: ReviewAnswerBody) -> dict:
+    """Mark a choice, and say when the question comes back. No choice means "I don't know"."""
+    return _reviewed(review.answer, card_id, body.seed, body.choice)
+
+
+@router.post("/review/cards/{card_id}/reveal")
+def review_reveal(card_id: str, body: TypedBody) -> dict:
+    """The answer to a question asked from memory. Nothing is saved yet."""
+    return _reviewed(review.reveal, card_id, body.typed)
+
+
+@router.post("/review/cards/{card_id}/judge")
+def review_judge(card_id: str, body: TypedBody) -> dict:
+    """What the model makes of a typed answer; the learner still decides.
+    Plain def: a model call, on the thread pool. The screen shows the answer
+    from /reveal meanwhile and never waits on this."""
+    return _reviewed(review.judge, card_id, body.typed)
+
+
+@router.post("/review/cards/{card_id}/grade")
+def review_grade(card_id: str, body: GradeBody) -> dict:
+    """Whether the learner says they knew it."""
+    return _reviewed(review.grade, card_id, body.knew)
+
+
+@router.post("/review/answers/{review_id}/guessed")
+def review_guessed(review_id: str) -> dict:
+    """Take back a right answer that was a guess."""
+    return _reviewed(review.guessed, review_id)
+
+
+@router.delete("/review/cards/{card_id}")
+def review_remove(card_id: str) -> dict:
+    """Never ask a question again."""
+    if not review.remove(card_id):
+        raise HTTPException(status_code=404, detail="That question is already gone.")
+    return {"deleted": True}
+
+
+@router.post("/review/cards/{card_id}/restore")
+def review_restore(card_id: str) -> dict:
+    """Bring back a question that was put away."""
+    if not review.restore(card_id):
+        raise HTTPException(status_code=404, detail="That question is still there, or its lesson was deleted.")
+    return {"deleted": False}

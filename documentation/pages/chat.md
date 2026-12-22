@@ -16,7 +16,7 @@ A message you were writing is still there after a restart.
 
 ## Your desk
 
-Home shows five tiles: your newest chats, files, Code sessions and notes, and what is next in your calendar. They arrange themselves, newest largest, until you say otherwise.
+Home shows five tiles: your newest chats, files, Code sessions and notes, what is next in your calendar, and the questions due from your lessons. They arrange themselves, newest largest, until you say otherwise.
 
 | To | Do this |
 |---|---|

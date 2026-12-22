@@ -10,10 +10,13 @@
  * A prediction holds the lesson: Next and Play stop at it until the learner
  * answers or skips, because the beat after it is the reveal.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button, Tooltip, makeStyles, mergeClasses } from '@fluentui/react-components';
 import { GooSpinner } from '../components/GooSpinner';
 import { BOARD, StudyLinkLine, StudyShape } from './shapes';
+import { StudyChoices } from './StudyChoices';
+import { CARD_W, fitFrame } from './StudyFigure';
+import { usePrefersReducedMotion } from './motion';
 import { STUDY_FONT, STUDY_MONO, useStudyVars, v } from './palette';
 import type { StudyFrame, StudyLesson, StudyObject, StudyStyle } from './types';
 
@@ -53,17 +56,10 @@ export function splitLead(text: string): [string, string] {
   return m ? [m[1], m[2]] : [text, ''];
 }
 
-const CARD_W = 520;
 const DRAWING_H = 228;
 /* A hand-drawn lesson keeps every picture on the board as it builds up, so
    it gets a taller board: at 228 six sketches shrank to thumbnails. */
 const SKETCH_DRAWING_H = 340;
-/* Room kept around the drawing, and for what sticks out of a shape's box:
-   a balance badge to the right, a pointer's label below. */
-const FIT_PAD = 18;
-const BADGE_ROOM = 30;
-const LABEL_ROOM = 16;
-
 const useStyles = makeStyles({
   root: {
     width: `${CARD_W}px`,
@@ -186,6 +182,7 @@ const useStyles = makeStyles({
     '::placeholder': { color: v('text3') },
   },
   note: { padding: '0 18px 14px', fontSize: '12px', color: v('text3'), display: 'flex', alignItems: 'center', columnGap: '8px' },
+  ending: { padding: '0 18px 16px', fontSize: '13px', lineHeight: '19px', color: v('text2') },
   held: { padding: '0 18px 14px', fontSize: '12px', color: v('brandText') },
   tryGo: {
     minWidth: 0, height: '30px', padding: '0 10px', borderRadius: '8px', border: `1px solid ${v('line')}`,
@@ -200,55 +197,6 @@ const useStyles = makeStyles({
   predictNote: { fontSize: '12px', color: v('text3') },
   predictRight: { display: 'flex', alignItems: 'center', columnGap: '4px' },
   question: { marginTop: '4px', fontSize: '13px', color: v('text2') },
-  options: { marginTop: '12px', display: 'flex', flexDirection: 'column', rowGap: '8px' },
-  opt: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    columnGap: '12px',
-    width: '100%',
-    minHeight: '46px',
-    padding: '12px 14px',
-    borderRadius: '12px',
-    border: `1px solid ${v('line')}`,
-    backgroundColor: v('opt'),
-    color: v('text'),
-    fontFamily: STUDY_FONT,
-    fontSize: '14px',
-    fontWeight: 500,
-    textAlign: 'left',
-    ':hover': { backgroundColor: v('optOn'), color: v('text'), border: `1px solid ${v('brandLine')}` },
-    ':hover:active': { backgroundColor: v('optOn'), color: v('text') },
-    ':disabled': { backgroundColor: v('opt'), color: v('text'), cursor: 'default' },
-    ':disabled:hover': { backgroundColor: v('opt'), color: v('text'), border: `1px solid ${v('line')}` },
-  },
-  optOn: {
-    border: `1px solid ${v('brand')}`,
-    backgroundColor: v('optOn'),
-    ':disabled': { backgroundColor: v('optOn'), border: `1px solid ${v('brand')}` },
-    ':disabled:hover': { backgroundColor: v('optOn'), border: `1px solid ${v('brand')}` },
-  },
-  optWrong: {
-    border: `1px solid ${v('alert')}`,
-    backgroundColor: v('alertSoft'),
-    ':disabled': { backgroundColor: v('alertSoft'), border: `1px solid ${v('alert')}` },
-    ':disabled:hover': { backgroundColor: v('alertSoft'), border: `1px solid ${v('alert')}` },
-  },
-  key: {
-    width: '24px',
-    height: '24px',
-    flex: 'none',
-    borderRadius: '8px',
-    display: 'grid',
-    placeItems: 'center',
-    backgroundColor: v('chip'),
-    color: v('text2'),
-    fontFamily: STUDY_MONO,
-    fontWeight: 600,
-    fontSize: '12px',
-  },
-  keyOn: { backgroundColor: v('brand'), color: v('onBrand') },
-  keyWrong: { backgroundColor: v('alert'), color: v('onBrand') },
   predictFoot: { marginTop: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', columnGap: '12px', minHeight: '24px' },
   feedback: { fontSize: '13px', color: v('text2') },
   skip: {
@@ -266,20 +214,6 @@ const useStyles = makeStyles({
   },
   empty: { color: v('text3'), fontFamily: STUDY_FONT, fontSize: '14px' },
 });
-
-function usePrefersReducedMotion(): boolean {
-  const query = '(prefers-reduced-motion: reduce)';
-  const [reduced, setReduced] = useState(() =>
-    typeof window !== 'undefined' && !!window.matchMedia?.(query).matches);
-  useEffect(() => {
-    const mql = window.matchMedia?.(query);
-    if (!mql) return;
-    const onChange = () => setReduced(mql.matches);
-    mql.addEventListener?.('change', onChange);
-    return () => mql.removeEventListener?.('change', onChange);
-  }, []);
-  return reduced;
-}
 
 const PrevIcon = () => (
   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>
@@ -323,12 +257,14 @@ export interface StudyStageProps {
   onTryValue?: (value: string) => Promise<void>;
   /* Beside the prediction's title; true to what the app does with answers. */
   predictionNote?: string;
+  /* Under the last step, once it is reached: what comes after the lesson. */
+  ending?: ReactNode;
 }
 
 export function StudyStage({
   lesson, style = 'clean', initialBeat = 0, autoPlay = false, onBeatChange,
   initialAnswers, onAnswer, pending = false, selected = [], onSelect, pins = [],
-  tryLabel = null, onTryValue, predictionNote = 'Saved to your progress',
+  tryLabel = null, onTryValue, predictionNote = 'Saved to your progress', ending,
 }: StudyStageProps) {
   const s = useStyles();
   const vars = useStudyVars();
@@ -363,35 +299,9 @@ export function StudyStage({
   const atEnd = beatIndex >= beats.length - 1 && stepIndex >= frames.length - 1;
   const heldAtPrediction = waiting && stepIndex >= frames.length - 1;
 
-  /* Each frame is fitted to the card: shown at full size when it fits, as the
-     board draws it, scaled down only when a tree outgrows the card, and
-     centred so a growing tree grows from the middle. The fit glides between
-     frames with everything else, so a rescale reads as a camera move. */
-  const fit = useMemo(() => {
-    const objs = frame?.objects ?? [];
-    if (!objs.length) return { k: 1, tx: 0, ty: 0 };
-    let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
-    for (const o of objs) {
-      x0 = Math.min(x0, o.x);
-      y0 = Math.min(y0, o.y);
-      x1 = Math.max(x1, o.x + o.w + (o.badge ? BADGE_ROOM : 0));
-      y1 = Math.max(y1, o.y + o.h + (o.shape === 'pointer' ? LABEL_ROOM : 0));
-    }
-    const bw = Math.max(x1 - x0, 1);
-    const bh = Math.max(y1 - y0, 1);
-    const k = Math.min(1, (CARD_W - FIT_PAD * 2) / bw, (drawH - FIT_PAD * 2) / bh);
-    const root = objs.filter((o) => o.shape === 'tree_node').sort((a, b) => a.y - b.y)[0];
-    if (root) {
-      // A tree hangs from the top with its root on the card's centre line, as
-      // the board draws it, so the root stays put while the tree grows; it
-      // only slides sideways when a lopsided tree would leave the card.
-      const centred = CARD_W / 2 - (root.x + root.w / 2) * k;
-      const leftmost = FIT_PAD - x0 * k; // any further left and the left edge leaves the card
-      const rightmost = CARD_W - FIT_PAD - x1 * k;
-      return { k, tx: Math.min(Math.max(centred, leftmost), rightmost), ty: FIT_PAD - y0 * k };
-    }
-    return { k, tx: (CARD_W - bw * k) / 2 - x0 * k, ty: (drawH - bh * k) / 2 - y0 * k };
-  }, [frame, drawH]);
+  /* The fit glides between frames with everything else, so a rescale reads as
+     a camera move. */
+  const fit = useMemo(() => fitFrame(frame?.objects ?? [], CARD_W, drawH), [frame, drawH]);
   const dx = Math.round(fit.tx);
   const fitKey = `${Math.round(fit.tx)},${Math.round(fit.ty)},${fit.k.toFixed(3)}`;
 
@@ -471,25 +381,6 @@ export function StudyStage({
     setAnswers({ ...answers, [beatIndex]: i });
     onAnswer?.(beatIndex, i);
   };
-
-  /* The number badges on the options are real shortcuts while a prediction
-     waits, unless the learner is typing somewhere. */
-  useEffect(() => {
-    if (!waiting || !predict) return;
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const n = Number(e.key);
-      if (Number.isInteger(n) && n >= 1 && n <= predict.choices.length) {
-        e.preventDefault();
-        answer(n - 1);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [waiting, predict, beatIndex, answers]);
 
   const byId = useMemo(() => {
     const map = new Map<string, StudyObject>();
@@ -681,6 +572,7 @@ export function StudyStage({
         {heldAtPrediction && !pending && (
           <div className={s.held}>Answer the prediction below, or skip it, to go on.</div>
         )}
+        {atEnd && !pending && !heldAtPrediction && ending && <div className={s.ending}>{ending}</div>}
         {trying && (
           <div className={s.note} role="status"><GooSpinner size="extra-tiny" />Working out the new steps…</div>
         )}
@@ -703,26 +595,14 @@ export function StudyStage({
               </span>
             </div>
             <div className={s.question}>{predict.question}</div>
-            <div className={s.options}>
-              {predict.choices.map((c, i) => {
-                const chosen = answered === i;
-                const wrong = chosen && i !== correct;
-                const showRight = answered !== undefined && i === correct;
-                return (
-                  <Button
-                    key={c.text}
-                    className={mergeClasses(s.opt, (chosen && !wrong) || showRight ? s.optOn : undefined, wrong && s.optWrong)}
-                    aria-pressed={chosen}
-                    aria-keyshortcuts={String(i + 1)}
-                    disabled={answered !== undefined}
-                    onClick={() => answer(i)}
-                  >
-                    <span aria-hidden="true" className={mergeClasses(s.key, ((chosen && !wrong) || showRight) && s.keyOn, wrong && s.keyWrong)}>{i + 1}</span>
-                    {c.text}
-                  </Button>
-                );
-              })}
-            </div>
+            <StudyChoices
+              key={beatIndex}
+              choices={predict.choices.map((c) => c.text)}
+              picked={typeof answered === 'number' ? answered : undefined}
+              answer={answered !== undefined ? correct : undefined}
+              locked={answered !== undefined}
+              onPick={answer}
+            />
             {answered !== undefined && (
               <div className={s.predictFoot}>
                 <span className={s.feedback} aria-live="polite">

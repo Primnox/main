@@ -156,6 +156,7 @@ def _summary(row, answers: list[tuple[int, bool, bool]] | None = None,
     counts; a miss stays a weak spot only until they get it right."""
     lesson = json.loads(row["lesson_json"]) if row["lesson_json"] else None
     beats = sorted(lesson["beats"], key=lambda b: b["index"]) if lesson else []
+    engine = (lesson or {}).get("engine") or {}
     step = row["current_step"]
     left_s = sum(b.get("duration_s", 0) for b in beats if b["index"] >= step)
     predict_steps = [b["index"] for b in beats if b["beat"].get("predict")]
@@ -164,7 +165,8 @@ def _summary(row, answers: list[tuple[int, bool, bool]] | None = None,
             "style": row["style"], "status": row["status"], "current_step": step,
             "beats": len(beats), "reason": row["reason"],
             "limit_reached": spend.LIMIT_WORDS in (row["reason"] or ""),
-            "engine": ((lesson or {}).get("engine") or {}).get("name"),
+            "engine": engine.get("name"),
+            "engine_kind": _engine_kind(engine),
             "minutes_left": int(-(-left_s // 60)) if beats else 0,
             "predictions": len(predict_steps),
             "answered": len(answers),
@@ -173,6 +175,17 @@ def _summary(row, answers: list[tuple[int, bool, bool]] | None = None,
             "waiting_at_prediction": step in predict_steps and step not in {s for s, _, _ in answers},
             "course_id": course_id,
             "created_at": row["created_at"], "updated_at": row["updated_at"]}
+
+
+def _engine_kind(engine: dict) -> str | None:
+    """Which of its engine's subjects a lesson is on: the sort, the traversal,
+    stack or queue. Without it every sort was listed as an insertion sort."""
+    ops = engine.get("ops") or [{}]
+    if engine.get("name") == "sorting":
+        return (ops[0].get("args") or {}).get("algorithm")
+    if engine.get("name") == "graph":
+        return ops[0].get("op")
+    return (engine.get("params") or {}).get("kind") if engine.get("name") == "linear" else None
 
 
 def _first_answers() -> dict[str, list[tuple[int, bool, bool]]]:
@@ -191,13 +204,14 @@ ACTIVITY_MS = 8 * 24 * 3600 * 1000
 
 
 def recent_answers() -> list[int]:
-    """When the learner answered predictions lately (UTC ms); the screen
-    groups them into its own local days."""
+    """When the learner answered something lately, in a lesson or in Review
+    (UTC ms); the screen groups them into its own local days."""
     since = service.now_ms() - ACTIVITY_MS
-    return [r["created_at"] for r in db.connect().execute(
-        "SELECT a.created_at FROM study_attempts a JOIN study_lessons l ON l.id = a.lesson_id"
+    return [r[0] for r in db.connect().execute(
+        "SELECT a.created_at AS at FROM study_attempts a JOIN study_lessons l ON l.id = a.lesson_id"
         " WHERE a.deleted_at IS NULL AND l.deleted_at IS NULL AND a.created_at >= ?"
-        " ORDER BY a.created_at", (since,))]
+        " UNION ALL SELECT created_at FROM study_reviews WHERE created_at >= ?"
+        " ORDER BY at", (since, since))]
 
 
 def _row(lesson_id: str):
@@ -376,7 +390,7 @@ def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = 
     sources = _material(course_id, topic)
     # The pages it was given go with the lesson, so the canvas can say which
     # document and page each citation came from.
-    saved: dict = {"title": topic[:120], "level": depth, "engine": None, "beats": [],
+    saved: dict = {"title": topic[:120], "level": depth, "engine": None, "concepts": [], "beats": [],
                    "material": sources}
 
     def cancelled() -> bool:
@@ -384,7 +398,8 @@ def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = 
 
     def emit(kind: str, payload: dict) -> None:
         if kind == "lesson.plan_ready":
-            saved.update(title=payload["title"], level=payload["level"], engine=payload["engine"])
+            saved.update(title=payload["title"], level=payload["level"], engine=payload["engine"],
+                         concepts=payload["concepts"])
             _update(lesson_id, title=payload["title"][:120], lesson_json=json.dumps(saved))
         elif kind == "lesson.beat":
             beat = {k: payload[k] for k in ("index", "beat", "frames", "duration_s", "step_offsets")}

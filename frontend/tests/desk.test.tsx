@@ -32,6 +32,17 @@ describe('what is on the desk', () => {
     expect(some[0].id).toBe('a');
     expect(some).toHaveLength(SLOTS);
   });
+  it('questions due from your lessons have the last place, whatever is newer, and are gone once answered', () => {
+    const chats = ['a', 'b', 'c', 'd', 'e', 'f'].map((id, i) => chat(id, i + 1));
+    const due = { due: 5, about: ['Merge sort', 'Stacks', 'Photosynthesis'] };
+    const t = arrange({ ...nothing, chats, events: [event], due }, ago, { now });
+    expect(t).toHaveLength(SLOTS);
+    expect(t.map((x) => x.kind)).toEqual(['chat', 'chat', 'chat', 'event', 'review']);
+    expect(t[4]).toMatchObject({ title: '5 questions to review', line: 'Merge sort, Stacks, Photosynthesis' });
+    expect(arrange({ ...nothing, chats, due: { due: 0, about: [] } }, ago, { now }).some((x) => x.kind === 'review')).toBe(false);
+    // On an empty desk it takes the place of the offer to learn something.
+    expect(arrange({ ...nothing, due: { due: 1, about: ['Stacks'] } }, ago, { now }).map((x) => x.id)).toEqual(['plan', 'make', 'code', 'day', 'review']);
+  });
   it('leaves out empty chats and incognito ones', () => {
     const t = arrange({ ...nothing, chats: [chat('empty', 9, { turn_count: 0 }), chat('secret', 8, { incognito: true })] }, ago, { now });
     expect(t.some((x) => x.kind === 'chat')).toBe(false);
@@ -82,7 +93,7 @@ it('opens what you press, and a starter writes in the box', async () => {
   vi.spyOn(api, 'codeSessions').mockRejectedValue(new Error('off'));
   vi.spyOn(api, 'workspaces').mockResolvedValue({ workspaces: [] });
   vi.spyOn(api, 'calendarEvents').mockResolvedValue({ events: [soonEvent], google: { connected: false } });
-  const desk: DeskActions = { chats: [chat('a', 5)], openChat: vi.fn(() => Promise.resolve()), openFile: vi.fn(), openCode: vi.fn(), openNote: vi.fn(), go: vi.fn() };
+  const desk: DeskActions = { chats: [chat('a', 5)], openChat: vi.fn(() => Promise.resolve()), openFile: vi.fn(), openCode: vi.fn(), openNote: vi.fn(), go: vi.fn(), review: vi.fn() };
   const onStart = vi.fn();
   render(<PrimnoxFluentProvider><DeskContext.Provider value={desk}><Desk onStart={onStart} /></DeskContext.Provider></PrimnoxFluentProvider>);
   fireEvent.click(await screen.findByRole('button', { name: /Chat a/ }));

@@ -3,7 +3,7 @@ name: primnox-help
 description: questions about Primnox itself: what it can do, where things are, how to set them up
 title: Ask about Primnox
 example: What can you do?
-triggers: primnox, this app, what can you do, what are your features, your features, your skills, what skills, can you code, keyboard shortcut, shortcuts, slash command, code tab, the code tab, lessons tab, the library tab, where is the, how do i change the model, switch model, change the model, accent colour, accent color, dark mode, light mode, incognito, artifact panel, export the artifact, download the artifact, save as pdf, artifact as pdf, artifact to pdf, save video, save the video, save audio, settings tab, connect gmail, connect github, connect notion, connect slack, rewind, undo the changes
+triggers: primnox, this app, what can you do, what are your features, your features, your skills, what skills, can you code, keyboard shortcut, shortcuts, slash command, code tab, the code tab, lessons tab, review questions, spaced repetition, the library tab, where is the, how do i change the model, switch model, change the model, accent colour, accent color, dark mode, light mode, incognito, artifact panel, export the artifact, download the artifact, save as pdf, artifact as pdf, artifact to pdf, save video, save the video, save audio, settings tab, connect gmail, connect github, connect notion, connect slack, rewind, undo the changes
 ---
 
 Answer questions about Primnox from this page. Name the exact place ("Settings ›
@@ -120,7 +120,11 @@ kept on this device; unpinned tiles go on arranging themselves, newest largest.
 ## Library
 
 Tabs: Files (uploads), Notes (Ctrl+S saves), Projects, Calendar, Lessons
-(step-by-step lessons that open from a chat).
+(step-by-step lessons that open from a chat). A finished lesson turns into
+review questions by itself: they come back before they are forgotten, and
+Library › Lessons and a tile on Home say how many are due. A course with an
+exam date gets a last look at everything before it, and its page shows how
+ready you are. "Quiz me on it now" at a lesson's end asks at once.
 
 ## Settings
 

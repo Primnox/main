@@ -2,6 +2,7 @@
  * an answer lands late, a load fails, or a lesson is written again. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useState, type ReactNode } from 'react';
 import { PrimnoxFluentProvider, sampleAvlLesson } from '@primnox/ui';
 import { StudyView } from '../src/app/views/StudyView';
 import { NOTICE } from '../src/lib/notice';
@@ -53,6 +54,11 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); });
 
 const show = (props: Any = {}) => render(<PrimnoxFluentProvider><StudyView {...props} /></PrimnoxFluentProvider>);
+/* With the app's title bar, which is where the way back to Study is. */
+function WithBar() {
+  const [bar, setBar] = useState<ReactNode>(null);
+  return <PrimnoxFluentProvider>{bar}<StudyView onTitle={setBar} /></PrimnoxFluentProvider>;
+}
 const openFromHome = async (title: string) => {
   const list = await screen.findByRole('region', { name: 'Your lessons' });
   fireEvent.click(within(list).getByRole('button', { name: new RegExp(title) }));
@@ -126,5 +132,86 @@ describe('the Study screen', () => {
       expect(saved).toBeGreaterThan(-1);
       expect(calls.map((c) => c.path).lastIndexOf('/lessons/ls_a/state')).toBeGreaterThan(saved);
     }, { timeout: 3000 });
+  });
+
+  it('a lesson resumed after reading on opens where it was left, not at a step picked earlier', async () => {
+    lessons = [make('ls_a', 'First', { beats: 9 })];
+    render(<WithBar />);
+    await openFromHome('First');
+    fireEvent.click(await screen.findByRole('radio', { name: 'Text' }));
+    const text = await stage('First');
+    // Picked from the text, then read on by one in the lesson.
+    fireEvent.click(within(text).getAllByRole('button')[1]);
+    fireEvent.click(await screen.findByRole('radio', { name: 'Visual' }));
+    const at = async () => (await screen.findByText(/^step \d+ \/ 9$/)).textContent;
+    const before = await at();
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
+    const left = await at();
+    expect(left).not.toBe(before);
+    fireEvent.click(screen.getByRole('button', { name: 'Study' }));
+    await openFromHome('First');
+    await waitFor(async () => expect(await at()).toBe(left));
+  });
+
+  it('a prediction answered in this visit is still answered when the lesson is opened again', async () => {
+    lessons = [make('ls_a', 'First', { current_step: 2 })];
+    hook = (m, p, b) => {
+      if (m !== 'POST' || !p.endsWith('/predictions')) return undefined;
+      lessons[0].attempts = [{ step: b!.step, choice: b!.choice, correct: true, created_at: 5 }];
+      return ok({ correct: true, answer: 0, attempts: lessons[0].attempts });
+    };
+    render(<WithBar />);
+    await openFromHome('First');
+    fireEvent.click(await screen.findByRole('button', { name: 'Next step' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Rotate right at 30' }));
+    await screen.findByText(/Right\. Watch it happen next\./);
+    fireEvent.click(screen.getByRole('button', { name: 'Study' }));
+    await openFromHome('First');
+    fireEvent.click(await screen.findByRole('button', { name: 'Next step' }));
+    expect(await screen.findByRole('button', { name: 'Rotate right at 30' })).toBeDisabled();
+  });
+
+  it('"Quiz me on it now" saves the last step first, asks about that lesson, and goes back to it', async () => {
+    lessons = [make('ls_a', 'First', { lesson: { ...sampleAvlLesson, title: 'First', beats: sampleAvlLesson.beats.slice(0, 2) }, beats: 2 })];
+    hook = (m, p) => (p === '/review/session' ? ok({ questions: [], left: 0, writing: 0 }) : undefined);
+    show();
+    await openFromHome('First');
+    fireEvent.click(await screen.findByRole('button', { name: 'Next step' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Quiz me on it now' }));
+    expect(await screen.findByRole('heading', { name: 'Nothing to ask yet' })).toBeInTheDocument();
+    const paths = calls.map((c) => c.path);
+    expect(calls.find((c) => c.path === '/lessons/ls_a/step')?.body).toEqual({ step: 1 });
+    expect(paths.indexOf('/lessons/ls_a/step')).toBeLessThan(paths.indexOf('/review/session'));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Study' }));
+    expect(await screen.findByRole('button', { name: 'Quiz me on it now' })).toBeInTheDocument();
+  });
+
+  it('what is due shows on the home, opens as a round, and is counted again after it', async () => {
+    lessons = [make('ls_a', 'First')];
+    let waiting = 2;
+    hook = (m, p) => {
+      if (p === '/review/session') return ok({ questions: [], left: 0, writing: 0 });
+      if (p !== '/review') return undefined;
+      return ok({ due: waiting, new: 0, total: 2, about: ['First'], session: 20, next_day: null, next_days: 1, answered_today: 2, right_today: 2, writing: 0, courses: [], lessons: [] });
+    };
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Start review' }));
+    await screen.findByRole('heading', { name: 'Nothing is due today' });
+    waiting = 0;
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Study' }));
+    expect(await screen.findByText('Nothing left to review today')).toBeInTheDocument();
+  });
+
+  it('opened from Home’s tile, it starts in the round, once', async () => {
+    lessons = [make('ls_a', 'First')];
+    hook = (m, p) => (p === '/review/session' ? ok({ questions: [], left: 0, writing: 0 }) : undefined);
+    const used = vi.fn();
+    const { rerender } = show({ startReview: true, onStartReviewUsed: used });
+    await screen.findByRole('heading', { name: 'Nothing is due today' });
+    expect(used).toHaveBeenCalledTimes(1);
+    rerender(<PrimnoxFluentProvider><StudyView startReview={false} onStartReviewUsed={used} /></PrimnoxFluentProvider>);
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Study' }));
+    expect(await screen.findByRole('region', { name: 'Your lessons' })).toBeInTheDocument();
   });
 });

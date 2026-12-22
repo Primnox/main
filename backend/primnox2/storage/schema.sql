@@ -1100,6 +1100,60 @@ CREATE TABLE IF NOT EXISTS study_chat_offers (
     updated_at      INTEGER NOT NULL
 );
 
+-- Review (study/review.py): the questions a finished lesson leaves behind, and
+-- when to ask each one again. Pure table additions, like study_chat_offers.
+--
+-- A finished lesson, with the skills Primnox can make fresh questions on and
+-- how writing its other questions went: 'none' needed, 'waiting' for a model,
+-- 'written' by it, or 'basic' ones made from the captions without it.
+CREATE TABLE IF NOT EXISTS study_review_lessons (
+    lesson_id   TEXT    PRIMARY KEY,
+    skills_json TEXT    NOT NULL DEFAULT '[]',
+    recall      TEXT    NOT NULL DEFAULT 'none' CHECK (recall IN ('none', 'waiting', 'written', 'basic')),
+    tries       INTEGER NOT NULL DEFAULT 0,
+    created_at  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL
+);
+-- One thing to remember. `card_key` says what it is (practice:avl:rotation,
+-- predict:<lesson>:<step>, recall:<lesson>:<n>), so finishing a lesson twice,
+-- or two lessons on one skill, never asks it twice; a deleted card keeps its
+-- key, so it stays gone. `stability` and `difficulty` are study/schedule.py's,
+-- NULL until the first answer.
+CREATE TABLE IF NOT EXISTS study_cards (
+    id            TEXT    PRIMARY KEY,
+    card_key      TEXT    NOT NULL UNIQUE,
+    kind          TEXT    NOT NULL CHECK (kind IN ('practice', 'predict', 'recall')),
+    skill         TEXT,
+    lesson_id     TEXT,
+    step          INTEGER,
+    question_json TEXT,
+    stability     REAL,
+    difficulty    REAL,
+    answered_at   INTEGER,
+    last_rating   INTEGER,
+    due_at        INTEGER NOT NULL,
+    reps          INTEGER NOT NULL DEFAULT 0,
+    lapses        INTEGER NOT NULL DEFAULT 0,
+    created_at    INTEGER NOT NULL,
+    updated_at    INTEGER NOT NULL,
+    deleted_at    INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_study_cards_lesson ON study_cards(lesson_id) WHERE deleted_at IS NULL;
+-- Every answer. `before_json` is the card's schedule before it, so "I guessed"
+-- can take a right answer back and grade it again as a miss.
+CREATE TABLE IF NOT EXISTS study_reviews (
+    id          TEXT    PRIMARY KEY,
+    card_id     TEXT    NOT NULL,
+    seed        INTEGER,
+    choice      INTEGER,
+    rating      INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 4),
+    guessed     INTEGER NOT NULL DEFAULT 0 CHECK (guessed IN (0, 1)),
+    before_json TEXT    NOT NULL,
+    created_at  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_study_reviews_card ON study_reviews(card_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_study_reviews_created ON study_reviews(created_at);
+
 -- Artifacts (artifacts/service.py): a standalone thing a chat produced that the
 -- user opens beside it — a page, a document, a diagram, a file. Unlike a
 -- workspace (one or more files, kept after its chat is gone) an artifact

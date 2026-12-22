@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 314 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 323 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -387,6 +387,20 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/remote/disconnect` | Close every browser's link now. |
 | `POST` `/remote/enable` | Turn remote control on and connect to the relay. |
 | `POST` `/remote/name` | Rename this PC as browsers see it (an empty name goes back to the computer's own). |
+
+## review
+
+| Route | What it does |
+|---|---|
+| `GET` `/review` | What is due today, for the home and each course. |
+| `POST` `/review/answers/{review_id}/guessed` | Take back a right answer that was a guess. |
+| `DELETE` `/review/cards/{card_id}` | Never ask a question again. |
+| `POST` `/review/cards/{card_id}/answer` | Mark a choice, and say when the question comes back. |
+| `POST` `/review/cards/{card_id}/grade` | Whether the learner says they knew it. |
+| `POST` `/review/cards/{card_id}/judge` | What the model makes of a typed answer; the learner still decides. |
+| `POST` `/review/cards/{card_id}/restore` | Bring back a question that was put away. |
+| `POST` `/review/cards/{card_id}/reveal` | The answer to a question asked from memory. |
+| `GET` `/review/session` | The next round of questions. |
 
 ## sandbox
 

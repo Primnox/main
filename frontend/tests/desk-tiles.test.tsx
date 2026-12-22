@@ -70,7 +70,7 @@ function show(chats: ReturnType<typeof chat>[]) {
   vi.spyOn(api, 'workspaces').mockResolvedValue({ workspaces: [] });
   vi.spyOn(api, 'calendarEvents').mockResolvedValue({ events: [], google: { connected: false } });
   const design = vi.spyOn(api, 'designTile').mockResolvedValue({ id: 'x', tile: null });
-  const desk: DeskActions = { chats, openChat: vi.fn(() => Promise.resolve()), openFile: vi.fn(), openCode: vi.fn(), openNote: vi.fn(), go: vi.fn() };
+  const desk: DeskActions = { chats, openChat: vi.fn(() => Promise.resolve()), openFile: vi.fn(), openCode: vi.fn(), openNote: vi.fn(), go: vi.fn(), review: vi.fn() };
   render(<PrimnoxFluentProvider><DeskContext.Provider value={desk}><Desk onStart={vi.fn()} /></DeskContext.Provider></PrimnoxFluentProvider>);
   return design;
 }

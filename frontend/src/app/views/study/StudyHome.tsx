@@ -10,16 +10,15 @@ import {
   studyVar as v,
   type StudyLesson,
 } from '@primnox/ui';
-import type { CourseSource, LessonDetail, LessonSummary, StudyCourse } from '../../../lib/crs';
+import type { CourseSource, LessonDetail, LessonSummary, ReviewCourse, ReviewOverview, StudyCourse } from '../../../lib/crs';
 import { startedLabel } from './StudyCards';
+import { aboutLine } from '../../desk/things';
+import { inDays } from './StudyReview';
 import { EmptyState } from '../../PageChrome';
 
 /* The Study home, as the design board's Home screen draws it, from what
- * Primnox actually knows: your lessons, how far along each is, and how your
- * predictions went. Where the board shows things the app doesn't have yet
- * (courses, exams, review cards), the same places show their real
- * counterparts: lessons instead of courses, your predictions instead of a
- * midterm, your answers instead of review cards. */
+ * Primnox actually knows: what is due for review, your lessons and courses,
+ * how far along each is, and how your predictions went. */
 
 const DISPLAY = 'var(--fontFamilyBase)';
 const WEEK = 7;
@@ -93,6 +92,13 @@ const useStyles = makeStyles({
   bar: { flex: 1, height: '4px', borderRadius: '2px', backgroundColor: v('line') },
   barOn: { backgroundColor: v('brand') },
   actions: { display: 'flex', columnGap: '10px', rowGap: '10px', flexWrap: 'wrap', marginTop: '4px' },
+  // ── review ──
+  review: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: '18px', rowGap: '14px', padding: '18px 22px' },
+  reviewDue: { border: `1px solid ${v('brandLine')}`, backgroundColor: v('brandChip') },
+  reviewText: { flex: '1 1 260px', minWidth: 0 },
+  reviewTitle: { fontSize: '18px', lineHeight: '24px', fontWeight: 600 },
+  reviewSub: { marginTop: '3px', fontSize: '13px', lineHeight: '19px', color: v('text2') },
+  readyActions: { marginTop: '16px' },
   // ── up next ──
   secHead: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', columnGap: '12px', flexWrap: 'wrap' },
   h2: { margin: 0, fontSize: '18px', fontWeight: 600 },
@@ -377,7 +383,9 @@ function LessonCard({ r, rows, course, onOpen }: {
   );
 }
 
-function CourseCard({ course, lessons, onOpen }: { course: StudyCourse; lessons: LessonSummary[]; onOpen: () => void }) {
+function CourseCard({ course, lessons, ready, onOpen }: {
+  course: StudyCourse; lessons: LessonSummary[]; ready?: ReviewCourse; onOpen: () => void;
+}) {
   const s = useStyles();
   const made = lessons.filter((r) => r.beats > 0);
   const pct = made.length ? Math.round(made.reduce((n, r) => n + through(r), 0) / made.length) : 0;
@@ -400,10 +408,105 @@ function CourseCard({ course, lessons, onOpen }: { course: StudyCourse; lessons:
             {lessons.length ? `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} · ${pct}% through` : 'No lessons yet'}
             {course.documents ? ` · ${course.documents} document${course.documents === 1 ? '' : 's'}` : ''}
           </span>
-          <span>{exam}</span>
+          <span>{exam}{ready?.exam_days && ready.asked > 0 && ready.ready !== null ? ` · ${Math.round(ready.ready * 100)}% ready` : ''}</span>
         </div>
       </div>
     </button>
+  );
+}
+
+/* A ring with a number in it: how much is right, and how much was missed. */
+function Ring({ good, bad = 0, text, note, label }: { good: number; bad?: number; text: string; note: string; label: string }) {
+  const C = 2 * Math.PI * 46;
+  return (
+    <svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label={label} style={{ flex: 'none' }}>
+      <circle cx="56" cy="56" r="46" fill="none" stroke={v('track')} strokeWidth="10" />
+      {good > 0 && (
+        <circle cx="56" cy="56" r="46" fill="none" stroke={v('brand')} strokeWidth="10" strokeLinecap="round"
+          strokeDasharray={`${good * C} ${C}`} transform="rotate(-90 56 56)" />
+      )}
+      {bad > 0 && (
+        <circle cx="56" cy="56" r="46" fill="none" stroke={v('amber')} strokeWidth="10"
+          strokeDasharray={`${bad * C} ${C}`} strokeDashoffset={-(good * C + 4)} transform="rotate(-90 56 56)" />
+      )}
+      <text x="56" y="54" textAnchor="middle" fill={v('text')} style={{ font: `600 24px ${STUDY_FONT}` }}>{text}</text>
+      <text x="56" y="73" textAnchor="middle" fill={v('text3')} style={{ font: `11px ${STUDY_FONT}` }}>{note}</text>
+    </svg>
+  );
+}
+
+/* ── review ──────────────────────────────────────────────────────────────── */
+const SECONDS_EACH = 20;
+
+/* What is due, first on the home because it is the one thing here that can't
+   wait: everything else is as good tomorrow. Quiet once it is done, and absent
+   until a lesson has been finished. */
+function ReviewCard({ review, onReview }: { review: ReviewOverview; onReview: (ahead: boolean) => void }) {
+  const s = useStyles();
+  if (!review.total) {
+    if (!review.writing) return null;
+    return (
+      <section className={mergeClasses(s.card, s.review)} aria-label="Review" role="status">
+        <div className={s.reviewText}>
+          <div className={s.reviewTitle}>Writing your first questions</div>
+          <div className={s.reviewSub}>Your model is turning the lesson you finished into a few questions. They’re ready in a moment.</div>
+        </div>
+      </section>
+    );
+  }
+  if (!review.due) {
+    const today = review.answered_today ? `${review.right_today} of ${review.answered_today} right today. ` : '';
+    return (
+      <section className={mergeClasses(s.card, s.review)} aria-label="Review">
+        <div className={s.reviewText}>
+          <div className={s.reviewTitle}>Nothing left to review today</div>
+          <div className={s.reviewSub}>{today}{review.next_days !== null ? `The next questions come ${inDays(review.next_days)}.` : ''}</div>
+        </div>
+        <button type="button" className={s.btn} onClick={() => onReview(true)}>Practise anyway</button>
+      </section>
+    );
+  }
+  const minutes = Math.max(1, Math.round((review.due * SECONDS_EACH) / 60));
+  return (
+    <section className={mergeClasses(s.card, s.review, s.reviewDue)} aria-label="Review">
+      <div className={s.reviewText}>
+        <div className={s.reviewTitle}>{review.due} question{review.due === 1 ? '' : 's'} to review</div>
+        <div className={s.reviewSub}>About {minutes} min · {aboutLine(review.about)}</div>
+      </div>
+      <button type="button" className={mergeClasses(s.btn, s.primary)} onClick={() => onReview(false)}>Start review</button>
+    </section>
+  );
+}
+
+/* How much of a course would still be there on the exam day. */
+function ReadyCard({ ready, onReview }: { ready: ReviewCourse | null; onReview: (ahead: boolean) => void }) {
+  const s = useStyles();
+  const exam = ready?.exam_days ?? null;
+  const share = ready?.ready ?? null;
+  const pct = share === null ? null : Math.round(share * 100);
+  return (
+    <section className={mergeClasses(s.card, s.pad)} aria-label={exam === null ? 'What has stuck' : 'Ready for the exam'}>
+      <div className={s.lbl}>{exam === null ? 'What has stuck' : 'Ready for the exam'}</div>
+      {ready === null || pct === null ? (
+        <div className={s.empty}>Finish a lesson in this course, and this shows how much of it you’d remember{exam === null ? '' : ' on exam day'}.</div>
+      ) : (
+        <>
+          <div className={s.ringRow}>
+            <Ring good={share ?? 0} text={`${pct}%`} note={exam === null ? 'today' : 'on the day'}
+              label={exam === null ? `You would remember about ${pct} percent today` : `You would remember about ${pct} percent on exam day`} />
+            <div className={s.bigSub} style={{ marginTop: 0 }}>
+              {ready.asked === 0 ? 'Nothing asked yet. The first review shows where you stand.'
+                : exam === null ? `About what you’d get right today, from ${ready.cards} question${ready.cards === 1 ? '' : 's'}.`
+                  : exam === 0 ? 'About what you’d get right today. Good luck!'
+                    : `About what you’d get right on exam day if you stopped now. ${ready.asked < ready.cards ? `${ready.cards - ready.asked} of ${ready.cards} questions are still to come.` : 'Each review raises it.'}`}
+            </div>
+          </div>
+          <button type="button" className={mergeClasses(s.btn, s.readyActions, ready.due > 0 && s.primary)} onClick={() => onReview(!ready.due)}>
+            {ready.due ? `Review ${ready.due} due` : exam === null ? 'Practise this course' : 'Practise for the exam'}
+          </button>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -419,7 +522,12 @@ function titleFor(r: LessonSummary): string {
   if (r.engine === 'diagram') return 'Diagram';
   if (r.engine === 'sequence') return 'Sequence';
   if (r.engine === 'maths') return 'Maths';
-  return r.engine ? engineTitle({ title: r.title, level: 'beginner', engine: { name: r.engine }, beats: [] } as StudyLesson) : 'Lesson';
+  if (r.engine === 'graph') return r.engine_kind === 'bfs' ? 'Breadth-first search' : r.engine_kind === 'dfs' ? 'Depth-first search' : 'Graph';
+  if (r.engine === 'sorting' && !r.engine_kind) return 'Sorting';
+  return r.engine ? engineTitle({
+    title: r.title, level: 'beginner', beats: [],
+    engine: { name: r.engine, params: { kind: r.engine_kind }, ops: [{ op: '', args: { algorithm: r.engine_kind } }] },
+  } as unknown as StudyLesson) : 'Lesson';
 }
 
 /* Right out of what was answered, and what's still to answer: an unanswered
@@ -449,8 +557,11 @@ function weekOf(answers: number[]): { label: string; count: number; today: boole
 
 export function StudyHome({
   rows, recentAnswers, continueDetail, onOpen, onNew,
-  courses = [], onOpenCourse, onNewCourse,
+  courses = [], onOpenCourse, onNewCourse, review = null, onReview,
 }: {
+  /* What is due for review; null until it is known. */
+  review?: ReviewOverview | null;
+  onReview?: (ahead: boolean) => void;
   courses?: StudyCourse[];
   onOpenCourse?: (id: string) => void;
   onNewCourse?: () => void;
@@ -476,9 +587,6 @@ export function StudyHome({
   const finished = rows.filter((r) => r.beats > 0 && !unfinished(r) && r.status !== 'generating' && r.status !== 'failed').length;
   const answered = right + wrong;
   const pct = answered ? Math.round((right / answered) * 100) : 0;
-  const C = 2 * Math.PI * 46;
-  const rightLen = total ? (right / total) * C : 0;
-  const wrongLen = total ? (wrong / total) * C : 0;
 
   const week = weekOf(recentAnswers);
   const maxDay = Math.max(1, ...week.map((d) => d.count));
@@ -491,6 +599,8 @@ export function StudyHome({
           <div className={s.date}>{date}</div>
           <h1 className={s.h1}>{cont ? 'Pick up where you left off' : 'What do you want to learn?'}</h1>
         </div>
+
+        {review && onReview && <ReviewCard review={review} onReview={onReview} />}
 
         {cont ? (
           <section className={mergeClasses(s.card, s.cont)} aria-label="Continue">
@@ -549,7 +659,8 @@ export function StudyHome({
             </div>
             <div className={mergeClasses(s.grid, 'pnx-stagger')}>
               {courses.map((c) => (
-                <CourseCard key={c.id} course={c} lessons={rows.filter((r) => r.course_id === c.id)} onOpen={() => onOpenCourse?.(c.id)} />
+                <CourseCard key={c.id} course={c} lessons={rows.filter((r) => r.course_id === c.id)}
+                  ready={review?.courses.find((x) => x.course_id === c.id)} onOpen={() => onOpenCourse?.(c.id)} />
               ))}
               {courses.length === 0 && (
                 <button type="button" className={s.newCourse} onClick={onNewCourse}>
@@ -582,20 +693,8 @@ export function StudyHome({
         <section className={mergeClasses(s.card, s.pad)} aria-label="Your predictions">
           <div className={s.lbl}>Your predictions</div>
           <div className={s.ringRow}>
-            <svg width="112" height="112" viewBox="0 0 112 112" role="img"
-              aria-label={answered ? `${pct} percent of your answers right` : 'No predictions answered yet'}>
-              <circle cx="56" cy="56" r="46" fill="none" stroke={v('track')} strokeWidth="10" />
-              {rightLen > 0 && (
-                <circle cx="56" cy="56" r="46" fill="none" stroke={v('brand')} strokeWidth="10" strokeLinecap="round"
-                  strokeDasharray={`${rightLen} ${C}`} transform="rotate(-90 56 56)" />
-              )}
-              {wrongLen > 0 && (
-                <circle cx="56" cy="56" r="46" fill="none" stroke={v('amber')} strokeWidth="10"
-                  strokeDasharray={`${wrongLen} ${C}`} strokeDashoffset={-(rightLen + 4)} transform="rotate(-90 56 56)" />
-              )}
-              <text x="56" y="54" textAnchor="middle" fill={v('text')} style={{ font: `600 24px ${STUDY_FONT}` }}>{answered ? `${pct}%` : '–'}</text>
-              <text x="56" y="73" textAnchor="middle" fill={v('text3')} style={{ font: `11px ${STUDY_FONT}` }}>{answered ? 'right' : 'no answers'}</text>
-            </svg>
+            <Ring good={total ? right / total : 0} bad={total ? wrong / total : 0} text={answered ? `${pct}%` : '–'}
+              note={answered ? 'right' : 'no answers'} label={answered ? `${pct} percent of your answers right` : 'No predictions answered yet'} />
             <div>
               <div className={s.big}>{finished} lesson{finished === 1 ? '' : 's'}</div>
               <div className={s.bigSub}>
@@ -666,8 +765,11 @@ function materialState(m: CourseSource): string {
 }
 
 export function StudyCoursePage({
-  course, rows, onOpen, onNewLesson, onEdit, onDelete, material, onAddMaterial, onRemoveMaterial,
+  course, rows, onOpen, onNewLesson, onEdit, onDelete, material, onAddMaterial, onRemoveMaterial, ready = null, onReview,
 }: {
+  /* How this course's review stands; null before any of its lessons is finished. */
+  ready?: ReviewCourse | null;
+  onReview?: (ahead: boolean) => void;
   course: StudyCourse;
   /* This course's lessons. */
   rows: LessonSummary[];
@@ -722,6 +824,8 @@ export function StudyCoursePage({
       </div>
 
       <aside className={s.aside}>
+        {onReview && <ReadyCard ready={ready} onReview={onReview} />}
+
         <section className={mergeClasses(s.card, s.pad)} aria-label="Course material">
           <div className={s.lbl}>Course material</div>
           {material === null ? (

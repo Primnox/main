@@ -60,7 +60,7 @@ describe('pencil', () => {
     vi.spyOn(api, 'codeSessions').mockRejectedValue(new Error('off'));
     vi.spyOn(api, 'workspaces').mockResolvedValue({ workspaces: [] });
     vi.spyOn(api, 'calendarEvents').mockResolvedValue({ events: [], google: { connected: false } });
-    const desk: DeskActions = { chats: [{ id: 'old', title: 'Old plan', updated_at: Date.now() - 30 * DAY, turn_count: 1 }], openChat: vi.fn(() => Promise.resolve()), openFile: vi.fn(), openCode: vi.fn(), openNote: vi.fn(), go: vi.fn() };
+    const desk: DeskActions = { chats: [{ id: 'old', title: 'Old plan', updated_at: Date.now() - 30 * DAY, turn_count: 1 }], openChat: vi.fn(() => Promise.resolve()), openFile: vi.fn(), openCode: vi.fn(), openNote: vi.fn(), go: vi.fn(), review: vi.fn() };
     const { container } = render(<PrimnoxFluentProvider><div className="pnx-desk"><DeskContext.Provider value={desk}><Desk onStart={vi.fn()} /></DeskContext.Provider></div></PrimnoxFluentProvider>);
     const tile = await screen.findByRole('button', { name: /Old plan/ });
     expect(tile.style.getPropertyValue('--pnx-ink-left')).toBe('0.5');

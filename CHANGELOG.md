@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Lessons that stick.** Finish a lesson and it turns into questions by itself, with no cards to make. They come back
+  just before you'd forget them. Where Primnox does the working (sorting, searching, trees, graphs, stacks and queues,
+  maths) every question is a new example, so there is no answer to learn by heart. For the rest your model writes a few
+  from the lesson, and you say whether you knew it. What is due waits at the top of Lessons and on a tile on Home. A miss
+  comes round again before the round ends. A course with an exam date gets one last look at everything in the three days before, and
+  shows what you'd get right on the day. **Quiz me on it now** at the end of a lesson doesn't wait.
+- **Lessons open where you left them.** One resumed from the Lessons page could go back to a step picked earlier, and
+  asked again what you had just answered. The list also called every sort an insertion sort.
 - **Study, put right.** A value of your own works in a lesson that quotes your course's material: every one was refused.
   A note's line to the drawing is still there tomorrow, a deleted note stays deleted, and moving a note while its words
   are being saved no longer snaps it back. A lesson being written can't take the place of the one you opened since, nor

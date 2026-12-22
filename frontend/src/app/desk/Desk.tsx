@@ -20,7 +20,7 @@ import { placeOf, togglePin, trade, useDeskPins } from './pins';
 import { Rolling } from './Rolling';
 import { Scene } from './Scene';
 import { inkOf } from './age';
-import { arrange, newsOf, pinKey, STARTERS, type ChatRow, type Thing } from './things';
+import { arrange, newsOf, pinKey, STARTERS, type ChatRow, type Due, type Thing } from './things';
 import { designMissing } from './tiles';
 import { useTileDrag } from './useTileDrag';
 
@@ -32,11 +32,13 @@ export type DeskActions = {
   openCode: (id: string) => void;
   openNote: (id: string) => void;
   go: (view: 'code' | 'study' | 'calendar' | 'library') => void;
+  /** Straight into the questions that are due. */
+  review: () => void;
 };
 /** Given by the app; without it (a test, an incognito chat) Home is the box alone. */
 export const DeskContext = createContext<DeskActions | null>(null);
 
-type Found = { files: ArtifactRow[]; code: CodeSessionRow[]; notes: WorkspaceRow[]; events: CalendarEvent[] };
+type Found = { files: ArtifactRow[]; code: CodeSessionRow[]; notes: WorkspaceRow[]; events: CalendarEvent[]; due: Due | null };
 // Shown again at once when you come back; looked up afresh behind it.
 let last: Found | null = null;
 
@@ -55,8 +57,9 @@ function useFound(chats: ChatRow[]): Found | null {
         IS_WEB ? [] : or(api.codeSessions(), (r) => r.sessions),
         or(api.workspaces(), (r) => r.workspaces),
         or(api.calendarEvents(now, week), (r) => r.events),
-      ]).then(([files, code, notes, events]) => {
-        last = { files, code, notes, events };
+        IS_WEB ? null : api.review().then((r) => r, () => null),
+      ]).then(([files, code, notes, events, due]) => {
+        last = { files, code, notes, events, due };
         if (live) setFound(last);
       });
     look();
@@ -175,6 +178,7 @@ export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onH
     else if (t.kind === 'file') desk.openFile(t.id);
     else if (t.kind === 'code') desk.openCode(t.id);
     else if (t.kind === 'note') desk.openNote(t.id);
+    else if (t.kind === 'review') desk.review();
     else desk.go('calendar');
   };
   return (

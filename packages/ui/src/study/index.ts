@@ -1,4 +1,6 @@
 export { StudyStage, engineTitle, splitLead, type StudyStageProps } from './StudyStage';
+export { StudyChoices, type StudyChoicesProps } from './StudyChoices';
+export { StudyFigure, figureHeight, fitFrame } from './StudyFigure';
 export { STUDY_FONT, STUDY_HAND, STUDY_MONO, studyVars, useStudyVars, v as studyVar } from './palette';
 export { StudyLinkLine, StudyShape, objectLabel, wrapText } from './shapes';
 export { StudySketchShape } from './StudySketchShape';

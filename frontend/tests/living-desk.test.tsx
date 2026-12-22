@@ -37,7 +37,7 @@ it('a starter pointed at is written in the box, and what you typed is never touc
 
 describe('the desk', () => {
   const chat = { id: 'a', title: 'Goa trip', updated_at: Date.now(), turn_count: 1 };
-  const desk = (): DeskActions => ({ chats: [chat], openChat: vi.fn(() => Promise.resolve()), openFile: vi.fn(), openCode: vi.fn(), openNote: vi.fn(), go: vi.fn() });
+  const desk = (): DeskActions => ({ chats: [chat], openChat: vi.fn(() => Promise.resolve()), openFile: vi.fn(), openCode: vi.fn(), openNote: vi.fn(), go: vi.fn(), review: vi.fn() });
   const lay = (onHint = vi.fn()) => {
     vi.spyOn(api, 'artifacts').mockResolvedValue({ artifacts: [] });
     vi.spyOn(api, 'codeSessions').mockRejectedValue(new Error('off'));

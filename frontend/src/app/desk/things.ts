@@ -1,6 +1,6 @@
 /* What lies on the desk: the newest of your chats, files, Code sessions and notes, and what is
- * next in the calendar. All real; a desk with room left over offers things to start instead. */
-import type { ArtifactRow, CalendarEvent, CodeSessionRow, WorkspaceRow } from '../../lib/crs';
+ * next in the calendar, and the questions due from your lessons. All real; a desk with room left over offers things to start instead. */
+import type { ArtifactRow, CalendarEvent, CodeSessionRow, ReviewOverview, WorkspaceRow } from '../../lib/crs';
 import type { DeskPins } from './pins';
 import { readTile, type DeskTile } from './tiles';
 
@@ -8,7 +8,7 @@ export type ChatRow = { id: string; title: string; updated_at?: number | null; t
 
 export type Thing = {
   key: string;
-  kind: 'chat' | 'file' | 'code' | 'event' | 'note' | 'start';
+  kind: 'chat' | 'file' | 'code' | 'event' | 'note' | 'review' | 'start';
   id: string;
   title: string;
   /** The line at the tile's foot. */
@@ -71,7 +71,21 @@ const doing = { working: 'Working now', waiting: 'Waiting for your answer', fail
 export const pinKey = (t: Thing): string => (t.kind === 'event' ? 'event' : t.key);
 
 const SCRIPTS = new Set(['node', 'python', 'shell']);
-type Lying = { chats: ChatRow[]; files: ArtifactRow[]; code: CodeSessionRow[]; notes: WorkspaceRow[]; events: CalendarEvent[] };
+/** What Study wants to ask today. */
+export type Due = Pick<ReviewOverview, 'due' | 'about'>;
+type Lying = { chats: ChatRow[]; files: ArtifactRow[]; code: CodeSessionRow[]; notes: WorkspaceRow[]; events: CalendarEvent[]; due?: Due | null };
+
+/** "Merge sort, Stacks and 2 more": what a round of review is about. */
+export function aboutLine(about: readonly string[]): string {
+  if (about.length <= 3) return about.join(', ');
+  return `${about.slice(0, 2).join(', ')} and ${about.length - 2} more`;
+}
+
+function reviewThing(due: Due | null | undefined): Thing | null {
+  if (!due?.due) return null;
+  const title = `${due.due} question${due.due === 1 ? '' : 's'} to review`;
+  return { key: 'review', kind: 'review', id: 'review', title, line: aboutLine(due.about), at: 0, tile: { headline: title, drawing: { scene: 'lessons' } } };
+}
 
 const nextEvent = (events: readonly CalendarEvent[], now: Date): CalendarEvent | undefined =>
   events
@@ -80,13 +94,13 @@ const nextEvent = (events: readonly CalendarEvent[], now: Date): CalendarEvent |
 
 /** The newest thing that happened, in a word. While it is the same nothing on the desk moves by
  *  itself after you have moved something (pins.ts, Settled). */
-export const newsOf = ({ chats, files, code, notes, events }: Lying, now = new Date()): string =>
-  `${Math.max(0, ...[...chats.filter((c) => !c.incognito && (c.turn_count ?? 0) > 0), ...files, ...code, ...notes].map((x) => x.updated_at ?? 0))} ${nextEvent(events, now)?.id ?? ''}`;
+export const newsOf = ({ chats, files, code, notes, events, due }: Lying, now = new Date()): string =>
+  `${Math.max(0, ...[...chats.filter((c) => !c.incognito && (c.turn_count ?? 0) > 0), ...files, ...code, ...notes].map((x) => x.updated_at ?? 0))} ${nextEvent(events, now)?.id ?? ''}${due?.due ? ' review' : ''}`;
 
 /** Newest first, but never a desk of one kind while there is something else to show. What you pinned
  *  is in its place; the rest is arranged around it. */
 export function arrange(
-  { chats, files, code, notes, events }: Lying,
+  { chats, files, code, notes, events, due }: Lying,
   ago: (ms: number) => string,
   { starters = STARTERS, now = new Date(), pinned }: { starters?: Thing[]; now?: Date; pinned?: DeskPins } = {},
 ): Thing[] {
@@ -113,8 +127,10 @@ export function arrange(
   const next = nextEvent(events, now);
   const event: Thing | null = next ? { key: next.id, kind: 'event', id: next.id, title: next.title, line: eventLine(next, now), big: eventBig(next, now), at: 0 } : null;
 
+  const review = reviewThing(due);
+
   const places: (Thing | undefined)[] = Array.from({ length: SLOTS });
-  const all = [...things, ...(event ? [event] : []), ...starters];
+  const all = [...things, ...(event ? [event] : []), ...(review ? [review] : []), ...starters];
   const hold = (place: number, key: string) => {
     const t = all.find((x) => pinKey(x) === key);
     if (t && !places[place] && !places.includes(t)) places[place] = t;
@@ -122,20 +138,21 @@ export function arrange(
   for (const [place, key] of Object.entries(pinned?.pins ?? {})) hold(Number(place), key);
   // Just moved, and nothing new since: everything else is where it was, whatever the rules below
   // would now choose. Pinning a chat makes room for one more of them, and it came in at once.
-  if (pinned?.settled?.was === newsOf({ chats, files, code, notes, events }, now)) for (const [key, place] of Object.entries(pinned.settled.at)) hold(place, key);
+  if (pinned?.settled?.was === newsOf({ chats, files, code, notes, events, due }, now)) for (const [key, place] of Object.entries(pinned.settled.at)) hold(place, key);
   const held = places.filter((t): t is Thing => !!t);
   const showEvent = !!event && !held.includes(event) && held.length < SLOTS;
+  const showReview = !!review && !held.includes(review) && held.length + (showEvent ? 1 : 0) < SLOTS;
 
   // Counted without what is pinned: two pinned chats must not keep the newest ones off.
   const free = things.filter((t) => !held.includes(t));
-  const room = SLOTS - held.length - (showEvent ? 1 : 0);
+  const room = SLOTS - held.length - (showEvent ? 1 : 0) - (showReview ? 1 : 0);
   const picked: Thing[] = [];
   const count = (k: Thing['kind']) => picked.filter((t) => t.kind === k).length;
   for (const t of free) if (picked.length < room && count(t.kind) < 2) picked.push(t);
   for (const t of free) if (picked.length < room && !picked.includes(t)) picked.push(t);
   picked.sort((a, b) => things.indexOf(a) - things.indexOf(b));
   const hasCode = count('code') > 0 || held.some((t) => t.kind === 'code');
-  for (const t of starters) if (picked.length < room && !held.includes(t) && !(t.id === 'code' && hasCode) && !(t.id === 'day' && next)) picked.push(t);
+  for (const t of starters) if (picked.length < room && !held.includes(t) && !(t.id === 'code' && hasCode) && !(t.id === 'day' && next) && !(t.id === 'learn' && review)) picked.push(t);
 
   const put = (t: Thing, from = 0) => {
     let place = places.findIndex((p, i) => i >= from && !p);
@@ -144,6 +161,8 @@ export function arrange(
   };
   // The next event is by the clock, not by how new it is: the fourth place, or the nearest after it.
   if (showEvent) put(event, 3);
+  // Waiting on you, but not the newest thing: the last place.
+  if (showReview) put(review, SLOTS - 1);
   picked.forEach((t) => put(t));
   // Fewer than five things (the web has no Code to offer): no gaps.
   return places.filter((t): t is Thing => !!t);

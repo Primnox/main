@@ -248,6 +248,14 @@ describe('StudyStage', () => {
     expect(screen.getByRole('button', { name: 'Next step' })).not.toBeDisabled();
   });
 
+  it('says what comes after the lesson at its last step, and not before', () => {
+    const last = { ...sampleAvlLesson, beats: sampleAvlLesson.beats.slice(0, 2) };
+    wrap(<StudyStage lesson={last} ending="That’s the whole lesson." />);
+    expect(screen.queryByText('That’s the whole lesson.')).toBeNull();
+    next();
+    expect(screen.getByText('That’s the whole lesson.')).toBeInTheDocument();
+  });
+
   it('Play steps through the real wire data on its timing and stops at a prediction', () => {
     vi.useFakeTimers();
     try {

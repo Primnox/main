@@ -486,6 +486,23 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Pages of a course's material a lesson started in it is given to quote.",
        "Every planning call carries them, so more pages make each step slower "
        "to write on a local model; fewer leave a lesson little to cite."),
+    # ── Review (study/review.py) ────────────────────────────────────────────
+    _t("review.retention", 0.9, float, 0.7, 0.97,
+       "Chance of remembering at which a lesson's question is asked again.",
+       "Higher asks sooner and more often: 0.95 is about twice the questions of 0.9. Lower means "
+       "fewer questions and more of them forgotten by the time they come."),
+    _t("review.session", 20, int, 5, 100,
+       "Most questions in one review.",
+       "A question takes ten to thirty seconds. What doesn't fit is offered as another review "
+       "straight after, so nothing is lost by keeping it short."),
+    _t("review.new_per_day", 10, int, 1, 100,
+       "Questions from finished lessons asked for the first time in one day.",
+       "Each new question comes back several times in its first weeks, so many at once make heavy "
+       "days later. When an exam is close, enough are added to ask every one before it."),
+    _t("review.questions", 5, int, 1, 10,
+       "Questions the model writes about a finished lesson that Primnox can't compute.",
+       "One model call writes them all when the lesson is finished. More covers the lesson better "
+       "and takes more days to learn."),
     # ── Anti-drift (cognition/drift.py) ─────────────────────────────────────
     _t("drift.retries", 1, int, 0, 3,
        "Repairs a reply gets after a check fails, before the tutor falls back to the board's facts.",

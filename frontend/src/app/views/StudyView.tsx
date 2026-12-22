@@ -8,7 +8,7 @@ import '@fontsource/geist-mono/600.css';
 import '@fontsource/geist-mono/700.css';
 import '@fontsource/patrick-hand/400.css';
 import { objectLabel, onDeviceFor, PnxSearch20, SkeletonRows, STUDY_FONT, StudyStage, studyVar as v, type StudyObject, useStudyVars } from '@primnox/ui';
-import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState, ApiError, errorText } from '../../lib/crs';
+import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState, type ReviewOverview, type ReviewScope, ApiError, errorText } from '../../lib/crs';
 import { StudyKeeping } from './study/StudyKeeping';
 import { AllowMore } from '../settings/SpendSection';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
@@ -30,6 +30,7 @@ import { AskBar, CanvasToolbar, CodeLesson, TextLesson, type LessonFormat } from
 import { snippetFor } from './study/codeSnippets';
 import { StudyCoursePage, StudyHome, lessonToContinue } from './study/StudyHome';
 import { StudyCourseForm } from './study/StudyCourseForm';
+import { StudyReview } from './study/StudyReview';
 import { StudyMaterialPicker } from './study/StudyMaterialPicker';
 import { failed } from '../../lib/notice';
 
@@ -48,6 +49,7 @@ import { failed } from '../../lib/notice';
 
 const POLL_MS = 1500;
 const STEP_SAVE_MS = 500;
+const REVIEW_POLL_MS = 4000;
 const LAST_LESSON_KEY = 'primnox.study.lastLesson';
 
 /* What the quiet save status says. A saved change says nothing. */
@@ -92,6 +94,12 @@ const useStyles = makeStyles({
     pointerEvents: 'auto', border: 0, padding: '2px 4px', margin: '0 -4px', borderRadius: '4px', background: 'transparent',
     color: v('text3'), font: 'inherit', cursor: 'pointer',
     ':hover': { color: v('text') },
+    ':focus-visible': { outline: `2px solid ${v('brand')}` },
+  },
+  quiz: {
+    border: 0, padding: '2px 4px', margin: '0 -4px', borderRadius: '4px', backgroundColor: 'transparent', color: v('brandText'),
+    font: 'inherit', fontWeight: 600, cursor: 'pointer',
+    ':hover': { textDecorationLine: 'underline' },
     ':focus-visible': { outline: `2px solid ${v('brand')}` },
   },
   /* Model chip, then search at the bar's end, where the top bar keeps search. */
@@ -154,7 +162,7 @@ function refreshed(here: LessonDetail, next: LessonDetail): LessonDetail {
 
 const at = (x: number, y: number, w: number): CSSProperties => ({ left: x, top: y, width: w });
 
-export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito = false, startTopic = null, onStartTopicUsed }: {
+export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito = false, startTopic = null, onStartTopicUsed, startReview = false, onStartReviewUsed }: {
   /* An incognito chat is open: lessons are saved, so Study is not offered there. */
   incognito?: boolean;
   onTitle?: (node: ReactNode | null) => void;
@@ -168,15 +176,21 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
      opens, or is started if there is none yet. Reported used once acted on. */
   startTopic?: string | null;
   onStartTopicUsed?: () => void;
+  /* Asked for from Home: open in the round of what is due. */
+  startReview?: boolean;
+  onStartReviewUsed?: () => void;
 } = {}) {
   const s = useStyles();
   const vars = useStudyVars();
   const canvas = useRef<CanvasApi | null>(null);
   const askInput = useRef<HTMLInputElement>(null);
-  const [screen, setScreen] = useState<'home' | 'course' | 'lesson'>('home');
+  const [screen, setScreen] = useState<'home' | 'course' | 'lesson' | 'review'>('home');
   const screenNow = useRef(screen);
   screenNow.current = screen;
   const [courses, setCourses] = useState<StudyCourse[]>([]);
+  // What is due, and the round that is open: what it asks about, and the screen it goes back to.
+  const [due, setDue] = useState<ReviewOverview | null>(null);
+  const [round, setRound] = useState<{ scope: ReviewScope; title: string | null; from: 'home' | 'course' | 'lesson' } | null>(null);
   const [subjects, setSubjects] = useState<{ key: string; label: string }[]>([]);
   // The course page open, and the course a new lesson is started in.
   const [courseId, setCourseId] = useState<string | null>(null);
@@ -209,8 +223,10 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   const [selection, setSelection] = useState<string[]>([]);
   const [connectFrom, setConnectFrom] = useState<string | null>(null);
   const [models, setModels] = useState<ModelProfiles | null>(null);
-  // Bumped to remount the card at a beat picked from elsewhere on the canvas.
-  const [jump, setJump] = useState<{ beat: number; n: number } | null>(null);
+  // Bumped to remount the card at the lesson's step, when that was picked from
+  // elsewhere on the canvas. The step itself is only in `detail`: kept here too,
+  // it was the one last picked, and the card went back to it when reopened.
+  const [jump, setJump] = useState(0);
   const stepSave = useRef<{ id: string; index: number; timer: number } | null>(null);
   // Counts the steps the backend has kept, which is what "Keeping in mind" is read from.
   const [stepsSaved, setStepsSaved] = useState(0);
@@ -239,7 +255,12 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   useEffect(() => () => { void notesSaver.current?.flush(); }, []);
   const [now, setNow] = useState(() => Date.now());
 
+  const refreshDue = useCallback(() => {
+    // Without it the home is as it was before Review: nothing to say about it.
+    api.review().then(setDue).catch(() => undefined);
+  }, []);
   const refresh = useCallback(async () => {
+    refreshDue();
     try {
       const out = await api.lessons();
       setRows(out.lessons);
@@ -253,13 +274,22 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
       // had a chat's topic written a second time.
       setLoadError(errorText(e, 'Your lessons couldn’t be read. Try again.'));
     }
-  }, []);
+  }, [refreshDue]);
 
   useEffect(() => { void refresh(); }, [refresh]);
   useEffect(() => { api.models().then(setModels).catch(() => undefined); }, []);
+  /* While the model writes a finished lesson's questions, and when the window
+     is looked at again: left open overnight, it said nothing was due. */
+  const showsDue = screen === 'home' || screen === 'course';
+  useEffect(() => {
+    if (!showsDue) return;
+    const timer = due?.writing ? window.setInterval(refreshDue, REVIEW_POLL_MS) : undefined;
+    window.addEventListener('focus', refreshDue);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', refreshDue); };
+  }, [showsDue, due?.writing, refreshDue]);
 
   useEffect(() => {
-    setJump(null);
+    setJump(0);
     setSelection([]);
     setConnectFrom(null);
     remember(selected);
@@ -273,7 +303,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
         if (at !== null && at !== d.current_step) {
           api.setLessonStep(d.id, at).catch(() => undefined);
           setDetail({ ...d, current_step: at });
-          setJump({ beat: at, n: 1 });
+          setJump(1);
         } else {
           setDetail(d);
         }
@@ -425,6 +455,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
                 : <button type="button" className={s.crumbBack} onClick={() => openCourse(crumbCourse.id)}>{crumbCourse.code || crumbCourse.name}</button>}
             </>
           )}
+          {screen === 'review' && <><span aria-hidden="true">›</span><span className={s.crumbNow}>Review</span></>}
           {screen === 'lesson' && detail && !starting && <><span aria-hidden="true">›</span><span className={s.crumbNow}>{detail.title}</span></>}
         </nav>
         {saveState && saveState !== 'saved' && (
@@ -470,13 +501,11 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
 
   const predictionBeats = beats.filter((b) => b.beat.predict);
   const answeredSteps = new Set((detail?.attempts ?? []).map((a) => a.step));
-  const initialAnswers = useMemo(() => {
-    const out: Record<number, number> = {};
-    for (const a of detail?.attempts ?? []) if (out[a.step] === undefined) out[a.step] = a.choice;
-    return out;
-    // Per lesson and per remount; the card already holds answers given since.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [detail?.id, jump?.n]);
+  /* The answers so far, for whenever the card is put back on screen. Worked out
+     once per lesson, it left out the ones given since, and a lesson resumed
+     from the home asked them again. */
+  const initialAnswers: Record<number, number> = {};
+  for (const a of detail?.attempts ?? []) initialAnswers[a.step] ??= a.choice;
 
   // What the caption at this step quotes, each with the document and page it is from.
   const cited = (beats.find((b) => b.index === step)?.beat.sources ?? []).slice(0, 3);
@@ -637,31 +666,56 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   const goToStep = (index: number) => {
     if (!detail) return;
     saveStep(index);
-    setJump({ beat: index, n: (jump?.n ?? 0) + 1 });
+    setJump((n) => n + 1);
+  };
+
+  const sendStep = (lessonId: string, to: number): Promise<void> => {
+    if (stepSave.current) window.clearTimeout(stepSave.current.timer);
+    stepSave.current = null;
+    return api.setLessonStep(lessonId, to)
+      .then((d) => {
+        setRows((r) => r?.map((x) => (x.id === lessonId ? { ...x, current_step: d.current_step } : x)) ?? r);
+        setStepsSaved((n) => n + 1);
+      })
+      .catch(() => undefined);
   };
 
   const saveStep = (index: number) => {
     if (!detail) return;
     const id = detail.id;
-    const send = (lessonId: string, to: number) => {
-      stepSave.current = null;
-      api.setLessonStep(lessonId, to)
-        .then((d) => {
-          setRows((r) => r?.map((x) => (x.id === lessonId ? { ...x, current_step: d.current_step } : x)) ?? r);
-          setStepsSaved((n) => n + 1);
-        })
-        .catch(() => undefined);
-    };
     const waiting = stepSave.current;
     if (waiting) {
       window.clearTimeout(waiting.timer);
       // Another lesson's step, opened from within the wait: it is still sent.
-      if (waiting.id !== id) send(waiting.id, waiting.index);
+      if (waiting.id !== id) void sendStep(waiting.id, waiting.index);
     }
-    stepSave.current = { id, index, timer: window.setTimeout(() => send(id, index), STEP_SAVE_MS) };
+    stepSave.current = { id, index, timer: window.setTimeout(() => void sendStep(id, index), STEP_SAVE_MS) };
     if (detail.current_step !== index) setSelection([]);
     setDetail((d) => (d && d.id === id ? { ...d, current_step: index } : d));
   };
+
+  /* A round of review. A step still waiting to be saved goes first: it may be
+     the one that finishes the lesson the round is about. */
+  const openReview = async (scope: ReviewScope, title: string | null = null) => {
+    const waiting = stepSave.current;
+    if (waiting) await sendStep(waiting.id, waiting.index);
+    const from = screenNow.current === 'review' ? 'home' : screenNow.current;
+    setRound({ scope, title, from });
+    setScreen('review');
+  };
+  const closeReview = () => {
+    const from = round?.from ?? 'home';
+    if (from === 'home') goHome();
+    else { setScreen(from); void refresh(); }
+  };
+  // From Home's tile. The parent clears it after its next render, as with a topic.
+  useEffect(() => {
+    if (!startReview || incognito) return;
+    onStartReviewUsed?.();
+    void openReview({});
+    // Acts on the ask alone.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startReview]);
 
   const answer = (beat: number, choice: number) => {
     if (!detail) return;
@@ -697,7 +751,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
     const next = await api.tryLessonValue(id, value);
     if (openId.current === id) {
       setDetail((d) => (d?.id === id ? { ...refreshed(d, next), current_step: next.current_step } : d));
-      setJump((j) => ({ beat: next.current_step, n: (j?.n ?? 0) + 1 }));
+      setJump((n) => n + 1);
     }
     void refresh();
   };
@@ -828,10 +882,10 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
     else {
       middle = (
         <StudyStage
-          key={`${detail.id}:${jump?.n ?? 0}`}
+          key={`${detail.id}:${jump}`}
           lesson={playable}
           style="clean"
-          initialBeat={jump?.beat ?? detail.current_step}
+          initialBeat={detail.current_step}
           onBeatChange={saveStep}
           initialAnswers={initialAnswers}
           onAnswer={answer}
@@ -841,6 +895,12 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
           pins={pins}
           tryLabel={detail.try_value}
           onTryValue={tryValue}
+          ending={(
+            <>
+              That’s the whole lesson. Its questions come back in Review before you’d forget them.{' '}
+              <button type="button" className={s.quiz} onClick={() => void openReview({ lesson_id: detail.id, ahead: true }, detail.title)}>Quiz me on it now</button>
+            </>
+          )}
         />
       );
     }
@@ -889,6 +949,13 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
       </div>
     );
   }
+  if (screen === 'review' && round) {
+    return (
+      <div className={s.page} style={vars}>
+        <StudyReview scope={round.scope} title={round.title} onDone={closeReview} onOpenLesson={openLesson} />
+      </div>
+    );
+  }
   if (screen === 'course' && openedCourse) {
     return (
       <div className={s.page} style={vars}>
@@ -902,6 +969,8 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
           material={material}
           onAddMaterial={() => setPicking(true)}
           onRemoveMaterial={removeMaterial}
+          ready={due?.courses.find((c) => c.course_id === openedCourse.id && c.cards > 0) ?? null}
+          onReview={(ahead) => void openReview({ course_id: openedCourse.id, ahead }, openedCourse.name)}
         />
         <StudyMaterialPicker
           open={picking}
@@ -929,6 +998,8 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
             courses={courses}
             onOpenCourse={openCourse}
             onNewCourse={() => setCourseForm({ course: null, open: true })}
+            review={due}
+            onReview={(ahead) => void openReview({ ahead })}
           />
         ) : loadError ? (
           <div className={s.loading}>
@@ -950,7 +1021,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
         tool={tool}
         apiRef={canvas}
         connectors={connectors}
-        layoutKey={[detail?.id, detail?.updated_at, step, format, branches.length, notes.map((n) => `${n.id}${n.x},${n.y}`).join('|'), jump?.n].join(':')}
+        layoutKey={[detail?.id, detail?.updated_at, step, format, branches.length, notes.map((n) => `${n.id}${n.x},${n.y}`).join('|'), jump].join(':')}
         onBackgroundClick={() => { setSelection([]); setConnectFrom(null); }}
         overlays={
           <>

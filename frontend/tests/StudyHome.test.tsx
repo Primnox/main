@@ -5,7 +5,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { PrimnoxFluentProvider, sampleAvlLesson } from '@primnox/ui';
 import { StudyHome, lessonToContinue } from '../src/app/views/study/StudyHome';
-import type { LessonDetail, LessonSummary } from '../src/lib/crs';
+import type { LessonDetail, LessonSummary, ReviewOverview } from '../src/lib/crs';
 
 const wrap = (ui: ReactElement) => render(<PrimnoxFluentProvider>{ui}</PrimnoxFluentProvider>);
 
@@ -105,5 +105,48 @@ describe('study home', () => {
     const kickers = within(screen.getByRole('region', { name: 'Your lessons' })).getAllByText(/^AVL tree · /).map((e) => e.textContent);
     expect(new Set(kickers).size).toBe(2);
     expect(kickers.every((k) => /\d:\d\d/.test(k ?? ''))).toBe(true);
+  });
+});
+
+const due = (over: Partial<ReviewOverview> = {}): ReviewOverview => ({
+  due: 5, new: 2, total: 9, about: ['Merge sort', 'Stacks', 'Photosynthesis', 'AVL rotations'], session: 20, next_day: null, next_days: null,
+  answered_today: 0, right_today: 0, writing: 0, courses: [], lessons: [], ...over,
+});
+
+describe('review on the study home', () => {
+  const card = () => screen.queryByRole('region', { name: 'Review' }) ?? screen.queryByRole('status', { name: 'Review' });
+  const home = (review: ReviewOverview | null, onReview = vi.fn()) => {
+    wrap(<StudyHome {...props} rows={[lesson({})]} review={review} onReview={onReview} />);
+    return onReview;
+  };
+
+  it('says how many questions wait, how long they take and what they are about', () => {
+    const onReview = home(due());
+    expect(card()).toHaveTextContent('5 questions to review');
+    expect(card()).toHaveTextContent('About 2 min · Merge sort, Stacks and 2 more');
+    fireEvent.click(screen.getByRole('button', { name: 'Start review' }));
+    expect(onReview).toHaveBeenCalledWith(false);
+  });
+
+  it('once done, says how it went and when the next come', () => {
+    const onReview = home(due({ due: 0, answered_today: 5, right_today: 4, next_days: 3 }));
+    expect(card()).toHaveTextContent('Nothing left to review today');
+    expect(card()).toHaveTextContent('4 of 5 right today. The next questions come in 3 days.');
+    fireEvent.click(screen.getByRole('button', { name: 'Practise anyway' }));
+    expect(onReview).toHaveBeenCalledWith(true);
+  });
+
+  it('is not there before a lesson has been finished, and says when the first questions are being written', () => {
+    home(due({ due: 0, total: 0, about: [] }));
+    expect(card()).toBeNull();
+    home(due({ due: 0, total: 0, about: [], writing: 1 }));
+    expect(card()).toHaveTextContent('Writing your first questions');
+  });
+
+  it('calls each lesson by what it draws, not by its engine', () => {
+    const of = (id: string, engine: string, engine_kind: string | null) => lesson({ id, title: id, engine, engine_kind });
+    wrap(<StudyHome {...props} rows={[of('a', 'sorting', 'merge'), of('b', 'graph', 'bfs'), of('c', 'linear', 'queue'), of('d', 'sorting', null)]} />);
+    const grid = screen.getByRole('region', { name: 'Your lessons' });
+    for (const name of ['Merge sort', 'Breadth-first search', 'Queue', 'Sorting']) expect(within(grid).getByText(new RegExp(`^${name} ·`))).toBeInTheDocument();
   });
 });

@@ -57,6 +57,7 @@ def assemble(plan: dict, sources: list[dict] | None = None) -> dict:
         plan, sources, generate.Limits.from_tunables(),
         int(tunables.get("drawing.max_array_shown")), int(tunables.get("drawing.words_per_minute")))
     return {"title": plan["title"], "level": plan["level"], "engine": plan.get("engine"),
+            "concepts": plan.get("concepts") or [],
             "beats": [beat_payload(i, plan, frames, durations) for i in range(len(plan["beats"]))]}
 
 

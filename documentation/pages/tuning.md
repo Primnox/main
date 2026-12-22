@@ -4,7 +4,7 @@ lead: Every number in Primnox you can change, with what it costs to move it.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-There are 87. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
+There are 91. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
 
 ## context
 
@@ -149,6 +149,15 @@ There are 87. Change them in **Settings › Advanced › Tuning**, or with an en
 | `drawing.call_timeout_s` | 180.0 | 10.0 to 1800.0 | **Seconds one lesson-planning model call may take.** Gemma 4 on a 16 GB card partly runs on the CPU; a short timeout gives up on calls that would have finished, a long one holds a stuck lesson. |
 | `drawing.source_pages` | 3 | 1 to 8 | **Pages of a course's material a lesson started in it is given to quote.** Every planning call carries them, so more pages make each step slower to write on a local model; fewer leave a lesson little to cite. |
 | `drawing.ask_max_words` | 90 | 20 to 300 | **Longest answer to a question asked about the drawing.** Answers attach to a node on the board; long ones bury it and drift off the object asked about, short ones drop the reason. |
+
+## review
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `review.retention` | 0.9 | 0.7 to 0.97 | **Chance of remembering at which a lesson's question is asked again.** Higher asks sooner and more often: 0.95 is about twice the questions of 0.9. Lower means fewer questions and more of them forgotten by the time they come. |
+| `review.session` | 20 | 5 to 100 | **Most questions in one review.** A question takes ten to thirty seconds. What doesn't fit is offered as another review straight after, so nothing is lost by keeping it short. |
+| `review.new_per_day` | 10 | 1 to 100 | **Questions from finished lessons asked for the first time in one day.** Each new question comes back several times in its first weeks, so many at once make heavy days later. When an exam is close, enough are added to ask every one before it. |
+| `review.questions` | 5 | 1 to 10 | **Questions the model writes about a finished lesson that Primnox can't compute.** One model call writes them all when the lesson is finished. More covers the lesson better and takes more days to learn. |
 
 ## drift
 

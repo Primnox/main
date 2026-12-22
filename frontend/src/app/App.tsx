@@ -509,6 +509,8 @@ function Shell() {
   // A lesson topic for Study to open as it mounts: a chat that asked to be
   // taught, or its "Open as a lesson". Cleared once Study has used it.
   const [studyTopic, setStudyTopic] = useState<string | null>(null);
+  // Home's "5 questions to review": Study opens in the round itself.
+  const [studyReview, setStudyReview] = useState(false);
   const studyOpened = useRef(new Set<string>());
   const navigate = (view: RailView) => {
     const go = () => {
@@ -585,6 +587,10 @@ function Shell() {
     openCode: (id) => {
       setCodeOpen((o) => ({ id, n: (o?.n ?? 0) + 1 }));
       navigate('code');
+    },
+    review: () => {
+      setStudyReview(true);
+      navigate('study');
     },
     openNote: (id) => {
       setDocumentId(id);
@@ -982,6 +988,8 @@ function Shell() {
                   homeSignal={studyHome}
                   startTopic={studyTopic}
                   onStartTopicUsed={() => setStudyTopic(null)}
+                  startReview={studyReview}
+                  onStartReviewUsed={() => setStudyReview(false)}
                 />}
             </>
           )}
