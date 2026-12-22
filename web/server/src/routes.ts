@@ -22,6 +22,7 @@ import { DocsGate, registerDocsSite, registerDocsTicket } from './docs.js';
 import { pgDevicesDb, registerDevices, watchSessions } from './devices.js';
 import { measureR2, r2FromEnv, registerFileLinks } from './r2.js';
 import { Room, measureIn, roomHook } from './room.js';
+import { emptyBody } from './errors.js';
 
 export interface RouteDeps {
   sync: SyncQueue;
@@ -150,6 +151,7 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     r.addHook('preHandler', requireAuth);
     r.addHook('preHandler', rateLimitHook(limiter));
     r.addHook('preHandler', roomHook(room));
+    r.addHook('preHandler', emptyBody);
     registerAdmin(r);
     registerDevices(r, devices);
     registerDocsTicket(r, docs);
@@ -315,7 +317,7 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     }>('/vault', async (req, reply) => {
       const userId = req.principal!.userId;
       const b = req.body;
-      if (!b.kdf || !b.wrapped_dek || typeof b.key_version !== 'number') {
+      if (!b.kdf || !b.wrapped_dek || !Number.isSafeInteger(b.key_version)) {
         return reply.code(400).send({ error: 'incomplete vault blob' });
       }
       await pool.query(

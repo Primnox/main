@@ -67,13 +67,20 @@ export interface ProjectPOptions {
   scorer: Scorer | null;
   origins: string[];
   perMinute?: number;
+  /** From everybody together: an address can be made up (clientIp), and one with thirty words tried thirty. */
+  perMinuteAll?: number;
   now?: () => number;
 }
 
 const MAX_GUESS = 200;
+const MAX_WORDS = 5;
 
 function clientIp(req: FastifyRequest): string {
-  // Render puts the visitor's address first in X-Forwarded-For.
+  // Cloudflare, in front of Render, writes True-Client-IP itself. X-Forwarded-For is only added to, by most
+  // reports, so its first address may be whatever the visitor typed: a person is told apart by it, but it
+  // stops nobody who means to get round it. perMinuteAll does.
+  const real = req.headers['true-client-ip'];
+  if (typeof real === 'string' && real) return real;
   const fwd = req.headers['x-forwarded-for'];
   const first = (Array.isArray(fwd) ? fwd[0] : fwd)?.split(',')[0]?.trim();
   return first || req.ip;
@@ -82,6 +89,7 @@ function clientIp(req: FastifyRequest): string {
 export function registerProjectP(app: FastifyInstance, opts: ProjectPOptions): void {
   const answer = norm(opts.answer);
   const limiter = new RateLimiter(opts.perMinute ?? 30, opts.now);
+  const everyone = new RateLimiter(opts.perMinuteAll ?? 300, opts.now);
   const allowed = new Set(opts.origins);
 
   const cors = (req: FastifyRequest, reply: FastifyReply) => {
@@ -102,9 +110,15 @@ export function registerProjectP(app: FastifyInstance, opts: ProjectPOptions): v
       reply.header('retry-after', String(wait));
       return reply.code(429).send({ code: -2, line: `Slow down: thirty guesses a minute. Try again in ${wait} seconds.` });
     }
+    const all = everyone.hit('all');
+    if (!all.ok) {
+      reply.header('retry-after', String(all.retryAfterS));
+      return reply.code(429).send({ code: -2, line: `A lot of people are guessing. Try again in ${all.retryAfterS} seconds.` });
+    }
     const raw = typeof req.body === 'string' ? req.body : '';
     if (raw.length > MAX_GUESS) return reply.code(400).send({ code: -2, line: 'That’s a lot of words. Try one.' });
     const g = norm(raw);
+    if (g.split(/[^a-z0-9]+/).filter(Boolean).length > MAX_WORDS) return reply.code(400).send({ code: -2, line: 'That’s a lot of words. Try one.' });
     if (answer && g.split(/[^a-z0-9]+/).includes(answer)) return { code: 100, line: 'That is it.', word: answer };
     if (!opts.scorer || !answer) return reply.code(503).send({ code: -2, line: 'The meter is resting. Try again in a minute.' });
     const [code, line] = opts.scorer.guess(g);

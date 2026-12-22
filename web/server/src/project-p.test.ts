@@ -71,6 +71,20 @@ describe('Project P guesses, on the server', () => {
     expect((await guess('pear')).statusCode).toBe(200);
   });
 
+  it('holds everybody to a limit too, for a guesser who makes up an address each time', async () => {
+    let refused = 0;
+    for (let i = 0; i < 310; i++) refused += Number((await guess('pear', { 'x-forwarded-for': `198.51.${i >> 8}.${i & 255}` })).statusCode === 429);
+    expect(refused).toBe(10);
+    now += 60_000;
+    expect((await guess('pear')).statusCode).toBe(200);
+  });
+
+  it('takes one guess at a time, not a word list', async () => {
+    const r = await guess('apple pear plum grape pumpkin melon');
+    expect(r.statusCode).toBe(400);
+    expect(r.json().line).toBe('That’s a lot of words. Try one.');
+  });
+
   it('answers Project P’s own pages, and no others', async () => {
     const ok = await guess('pear', { origin: 'https://guess.example' });
     expect(ok.headers['access-control-allow-origin']).toBe('https://guess.example');

@@ -13,6 +13,7 @@ import { startWatchdog } from './watchdog.js';
 import { startLimitWatcher } from './tester-limits-db.js';
 import { SyncQueue, type PendingRow, type VaultRow } from './sync.js';
 import { githubClientFor } from './github-connection.js';
+import { answerFor } from './errors.js';
 import { attachRelay } from './relay.js';
 import { SignedOut, verifyBearer } from './auth.js';
 import { onSessionGone, sessionAlive } from './devices.js';
@@ -76,8 +77,8 @@ registerRoutes(app, { sync });
 
 app.setErrorHandler((err: FastifyError, req, reply) => {
   req.log.error({ err }, 'request failed');
-  const status = err.statusCode ?? 500;
-  reply.code(status).send({ error: status === 500 ? 'internal' : err.message });
+  const { status, error } = answerFor(err);
+  reply.code(status).send({ error });
 });
 
 async function main() {

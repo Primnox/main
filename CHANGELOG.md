@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Primnox Web's server says what was wrong with a request.** An empty or unreadable one was answered "internal" in seven
+  places. Guesses at Project P are limited for everybody together too, and a guess is five words at most.
 - **Primnox Web's server can't be stopped by one bad request.** A connection to an address it couldn't read ended the whole
   server, for everybody, and nobody had to be signed in to send it. One to any other address stayed open for good. Both
   get a plain "not found" now, and an end that stops reading is let go instead of filling the server's memory.
