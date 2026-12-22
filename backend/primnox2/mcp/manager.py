@@ -333,7 +333,11 @@ def status(folder: Path | str | None) -> dict:
 
 # ── Tools ────────────────────────────────────────────────────────────────────
 def tool_name(server: str, tool: str) -> str:
-    return f"mcp__{safe_name(server)}__{safe_name(tool)}"[:NAME_LIMIT]
+    name = f"mcp__{safe_name(server)}__{safe_name(tool)}"
+    if len(name) <= NAME_LIMIT:
+        return name
+    # Cut short, two long names that start alike were one tool, and the model's call went to the last.
+    return f"{name[:NAME_LIMIT - 9]}_{hashlib.sha256(name.encode()).hexdigest()[:8]}"
 
 
 def _parameters(schema) -> dict[str, dict]:

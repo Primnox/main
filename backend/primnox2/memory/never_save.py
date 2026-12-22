@@ -11,15 +11,26 @@ The checks are deliberately narrow. A number is refused only when its own
 arithmetic says it is that kind of number (a card passes the Luhn check, an IBAN
 passes mod 97) or a label says so ("account number: 123456"), so an order
 number or a phone number is not caught.
+
+People don't write these the way a form does. Tried 2026-12-22 with 67 plain sentences, 51 were kept: "my PAN is
+ABCPE1234F", "the wifi password is sunshine", "he went to prison". The sentences are in
+tests/test_memory_never_save_plain.py, beside ordinary ones ("the password is required") that must still be kept.
 """
 from __future__ import annotations
 
 import re
 
 _CARD = re.compile(r"(?<![\d-])(?:\d[ -]?){12,18}\d(?![\d-])")
+# Dots or long dashes between fours, as a phone's keyboard writes them. Not dots anywhere: 3.14159… is a number.
+_CARD_IN_FOURS = re.compile(r"(?<!\d)\d{4}([.\u2010-\u2015])\d{4}\1\d{4}\1\d{4}(?!\d)")
+_CVV = re.compile(r"\b(?:cvv|cvc)2?\b\D{0,10}\d{3,4}\b", re.IGNORECASE)
+# India's tax number: the fourth letter says what kind of holder it is.
+_PAN = re.compile(r"\b[A-Z]{3}[ABCFGHJLPT][A-Z]\d{4}[A-Z]\b|(?i:\bpan\b.{0,20}?\b[a-z]{5}\d{4}[a-z]\b)")
+# One unbroken run of five digits or more: "my licence expires 12-03-2027" has none.
+_DOCUMENT = re.compile(r"\b(?:passport|driver'?s? licen[cs]e|driving licen[cs]e)\b[^.\n]{0,20}?\b[A-Z]{0,3}\d{5,}[A-Z0-9]*\b", re.IGNORECASE)
 _SSN = re.compile(r"(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)")
 _AADHAAR = re.compile(r"(?<!\d)[2-9]\d{3}[ -]\d{4}[ -]\d{4}(?!\d)")
-_IBAN = re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]){11,30}\b")
+_IBAN = re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]){11,30}\b|\b(?i:[a-z]{2}\d{2}[a-z0-9]{11,30})\b")
 _LABELLED_NUMBER = re.compile(
     r"\b(?:bank |savings |checking |current )?account (?:number|no\.?|#)|routing (?:number|no\.?)|"
     r"\bifsc\b|\bsort code\b|\bswift\b|\bcvv\b|\bcard (?:number|no\.?)|"
@@ -30,10 +41,27 @@ _LABELLED_NUMBER = re.compile(
 _HAS_LONG_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9 -]{5,}")
 _CRIMINAL = re.compile(
     r"\b(?:criminal (?:history|record)|criminal conviction|convicted of|has a record for|arrest record|"
-    r"served time|was in prison|sentenced to)\b", re.IGNORECASE)
+    r"served time|sentenced to|(?:went|been|sent|goes|going) to (?:prison|jail)|"
+    r"(?:was|were|is|am|are|been|(?:spent|did) [\w ]{1,20}) in (?:prison|jail)|"
+    r"(?:was|were|been|got|is|am|are) (?:arrested|jailed|imprisoned|incarcerated)|"
+    r"(?:is|am|was|are|a) (?:an? )?(?:convicted (?:felon|criminal)|felon|ex-con(?:vict)?)(?! character)|"
+    r"(?:has|have|had|got) (?:\w+ ){0,2}(?:felony|felonies|misdemeanou?rs?|dui|dwi)|(?:on|out on) parole|"
+    r"charged with (?:an? )?(?:assault|battery|theft|fraud|murder|manslaughter|robbery|burglary|possession|arson|"
+    r"shoplifting|trespassing|dui|dwi|felony|crime))\b", re.IGNORECASE)
+_WHOSE = r"(?:an? |my |his |her |their |our )?"
+_VISA = r"(?:h-?1b|h-?4|l-?1|o-?1|f-?1|j-?1)"
 _IMMIGRATION = re.compile(
-    r"\b(?:immigration status|visa status|citizenship status|undocumented|asylum (?:seeker|claim|case)|"
-    r"green card (?:status|application)|work permit status|overstayed (?:a |their |his |her )?visa)\b",
+    r"\b(?:immigration status|visa status|citizenship status|refugee status|"
+    r"asylum (?:seeker|claim|case)|(?:applying|applied|seeking|sought|claimed|granted) (?:for )?asylum|"
+    # "The API is undocumented" is about an API.
+    r"undocumented (?:immigrant|migrant|worker|person|people|resident)s?|"
+    r"(?:i am|i'm|user is|he is|he's|she is|she's|they are|they're|(?:mother|father|parents?|wife|husband|partner|brother|"
+    r"sister|friend|family) (?:is|are|was|were)) undocumented|"
+    r"green card (?:status|application)|(?:has|have|got|holds?|(?:applied|applying) for) " + _WHOSE + r"green card|"
+    r"work permit status|overstayed " + _WHOSE + r"visa|(?:my|his|her|their|our|user's) (?:\w+ )?visa (?:expires?|expired|runs out|"
+    r"was (?:denied|rejected|revoked))|(?:on|has|have|holds?|got) " + _WHOSE + r"(?:(?:student|work|spouse|dependent) visa|h-?1b)|"
+    + _VISA + r" (?:visa|status)|(?:here|in the (?:us|uk|usa|country)) illegally|illegal (?:immigrant|alien)|"
+    r"(?:was|were|been|being|got) deported|(?:is|am|are|was|became) an? (?:lawful |legal )?permanent resident)\b",
     re.IGNORECASE)
 
 # Passwords and keys: a memory is replayed into every prompt and shown on the
@@ -43,6 +71,9 @@ _IMMIGRATION = re.compile(
 # password" and "the password is on the fridge" have no such value.
 _KEY_FORMAT = re.compile(
     r"\b(?:sk-(?:ant-|proj-)?[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|"
+    r"[rs]k_(?:live|test)_[A-Za-z0-9]{10,}|whsec_[A-Za-z0-9+/]{16,}|(?:hf|gsk|npm|rnd|r8)_[A-Za-z0-9]{20,}|glpat-[\w-]{16,}|"
+    r"(?:xai|pplx|tvly)-[A-Za-z0-9-]{20,}|sbp_[0-9a-f]{30,}|sb_secret_[\w-]{16,}|shpat_[0-9a-f]{20,}|dop_v1_[0-9a-f]{30,}|"
+    r"SG\.[\w-]{16,}\.[\w-]{16,}|ya29\.[\w-]{20,}|AGE-SECRET-KEY-1[0-9A-Z]{20,}|"
     r"xox[abpr]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|"
     r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})|"
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----")
@@ -54,6 +85,45 @@ _SECRET_LABEL = re.compile(
     r"(?:\s+(?:for|to|of|on|at)\s+(?:the\s+|my\s+|our\s+)?[\w.'-]+)?"
     r"\s*(?:\bis\b|:|=)\s*(?P<value>[\"'`][^\"'`\n]{3,}[\"'`]|\S{4,})",
     re.IGNORECASE)
+
+
+_PASSWORD = r"\b(?:pass(?:word|code|phrase)|pwd)(?:['’]s)?"
+# No "is" between them, but the next word has a digit in it: "Netflix password hunter2".
+_PASSWORD_NEXT = re.compile(_PASSWORD + r"\s+(?=\S*\d)\S{5,}", re.IGNORECASE)
+# An ordinary word can be a password too. Only where it ends the clause, and not one that says something about a
+# password: "is required", "is weak", "is changed every month".
+_PASSWORD_WORD = re.compile(
+    _PASSWORD + r"(?:\s+(?:for|to|of|on|at)\s+(?:the\s+|my\s+|our\s+)?[\w.'-]+)?\s*(?:\bis\b|\bwas\b|:|=|(?<=['’]s))\s*"
+    r"(?P<word>[A-Za-z]{4,})\s*(?:[.!,;]|$)", re.IGNORECASE)
+_ABOUT_A_PASSWORD = frozenset("""
+    required expired wrong weak strong secure insecure long short lost missing optional mandatory invalid valid correct incorrect
+    different unknown private secret safe unsafe empty blank broken forgotten stolen temporary permanent unique random complex
+    simple easy hard same written there here this that nothing none null what important hidden visible stuck good fine okay
+    annoying outdated necessary good better known kept never always public plain text undefined false true
+""".split())
+_PIN_NUMBER = re.compile(r"\b(?:atm|upi|card|debit|credit|sim|phone|bank|lock|door|gate|alarm|safe)(?: \w+)? pin\b\D{0,12}\d{4,8}\b", re.IGNORECASE)
+# "PIN code" is also India's postcode: six digits, the first never 0.
+_POSTCODE = re.compile(r"pin code\W+(?:is\W+)?[1-9]\d{5}\b", re.IGNORECASE)
+_LOGIN = re.compile(r"\b(?:log-?in|credentials?)\s*(?:\bis\b|\bare\b|:)\s*\S+\s+/\s+(?=\S*[^\sA-Za-z])\S{4,}", re.IGNORECASE)
+_URL_LOGIN = re.compile(r"\b[a-z][a-z0-9+.-]{0,20}://[^\s:/@]+:[^\s@/]+@", re.IGNORECASE)
+_BACKUP_CODE = re.compile(
+    r"\b(?:backup|recovery|2fa|mfa|one[- ]time|otp|authenticator|verification) (?:codes?|keys?)\b(?:\s+(?:is|are)\b|:|=)?\s*"
+    r"(?=(?:[A-Z0-9-]*\d){4})[A-Z0-9-]{6,}", re.IGNORECASE)
+_SEED = re.compile(r"\b(?:seed|recovery|backup|mnemonic|wallet) (?:phrase|words?)\s*(?:\bis\b|\bare\b|:|=)\s*"
+                   r"(?P<words>[a-z]{3,8}(?:[ ,]+[a-z]{3,8}){5,})", re.IGNORECASE)
+_SMALL_WORDS = frozenset("the and for that this with from your you are was not has have will shown after when where they".split())
+
+
+def _secret(text: str) -> bool:
+    """A password or key said in plain words, with nothing about its shape to go by."""
+    if any(p.search(text) for p in (_KEY_FORMAT, _PASSWORD_NEXT, _PIN_NUMBER, _LOGIN, _URL_LOGIN, _BACKUP_CODE)):
+        return True
+    for m in _PASSWORD_WORD.finditer(text):
+        word = m.group("word").lower()
+        if word not in _ABOUT_A_PASSWORD and not word.endswith(("ed", "ing")):
+            return True
+    # Twelve words from a list, not a sentence about them.
+    return any(not _SMALL_WORDS & set(re.split(r"[ ,]+", m.group("words").lower())) for m in _SEED.finditer(text))
 
 
 # Sensitive, but not forbidden: kept only when the person opts in (Memory screen
@@ -121,20 +191,23 @@ def _iban_ok(raw: str) -> bool:
 
 def reason(text: str) -> str | None:
     """Why this text may not be stored, or None when it may."""
-    if _KEY_FORMAT.search(text):
+    text = _POSTCODE.sub("postcode", text)
+    if _secret(text):
         return "a password or access key"
     for m in _SECRET_LABEL.finditer(text):
         value = m.group("value").rstrip(".,;)")
         if value[:1] in "\"'`" or re.search(r"[\d\W_]", value):
             return "a password or access key"
-    for m in _CARD.finditer(text):
+    for m in (*_CARD.finditer(text), *_CARD_IN_FOURS.finditer(text)):
         digits = re.sub(r"\D", "", m.group())
         if 13 <= len(digits) <= 19 and _luhn(digits):
             return "a payment card number"
+    if _CVV.search(text):
+        return "a payment card number"
     for m in _IBAN.finditer(text):
-        if _iban_ok(m.group()):
+        if _iban_ok(m.group().upper()):
             return "a bank account number"
-    if _SSN.search(text) or _AADHAAR.search(text):
+    if _SSN.search(text) or _AADHAAR.search(text) or _PAN.search(text) or _DOCUMENT.search(text):
         return "a government ID number"
     for label in _LABELLED_NUMBER.finditer(text):
         # A label alone ("I have an Aadhaar card") is fine; the label followed

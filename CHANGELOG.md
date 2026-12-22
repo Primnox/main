@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A misbehaving tool server costs only its own call.** One (MCP) that kept a connection open was waited for without
+  end, one that never stopped sending took all the memory, and one that had been restarted stayed broken until Primnox
+  was too. Two tools with long names that start alike no longer become one.
+- **Memory turns down secrets however they are said.** "The wifi password is sunshine", a PAN or passport number, a
+  recovery phrase, a database address with its password, most services' keys, and prison or visa facts in plain words were
+  kept. A postal PIN code no longer counts as a password.
 - **An artifact can no longer reach the internet through a prerender link.** The browser fetched one whatever the page's
   policy said, so a page could carry what it held out in the address. A page made to go elsewhere is still stopped before it
   sends anything, though the browser may already have looked up the host's name.

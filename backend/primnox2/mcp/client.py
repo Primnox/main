@@ -9,7 +9,9 @@ sizeable dependency for the packaged app.
 """
 from __future__ import annotations
 
+import codecs
 import collections
+import io
 import json
 import logging
 import os
@@ -26,10 +28,17 @@ PROTOCOL_VERSION = "2025-06-18"
 CLIENT_INFO = {"name": "primnox", "version": "2"}
 START_TIMEOUT_S = 30
 CALL_TIMEOUT_S = 120
+# The most taken in for one answer. The model reads 20,000 characters of it; a server that never stopped
+# sending took all the memory it was let have (2026-12-22).
+MAX_ANSWER_BYTES = 16 * 1024 * 1024
 
 
 class McpError(RuntimeError):
     pass
+
+
+class _SessionGone(McpError):
+    """The server no longer knows our session: it was restarted, or let it lapse."""
 
 
 class _Base:
@@ -102,8 +111,19 @@ def _answer_server_request(msg: dict, roots: list[str]) -> dict:
 
 
 def _rpc_error(msg: dict) -> McpError:
-    err = msg.get("error") or {}
-    return McpError(str(err.get("message") or err or "error"))
+    err = msg.get("error")
+    return McpError(str((err.get("message") if isinstance(err, dict) else None) or err or "error"))
+
+
+def _result(name: str, msg: dict) -> dict:
+    """What the server answered, or what it said went wrong. It is somebody else's program: an answer
+    of the wrong shape is its mistake to be told of, not a crash of ours."""
+    if "error" in msg:
+        raise _rpc_error(msg)
+    result = msg.get("result")
+    if result is not None and not isinstance(result, dict):
+        raise McpError(f"{name} sent an answer that is not in the protocol's form")
+    return result or {}
 
 
 class StdioClient(_Base):
@@ -114,6 +134,7 @@ class StdioClient(_Base):
         super().__init__(name)
         self.roots = roots or []
         self._pending: dict[int, dict] = {}
+        self._waiting: set[int] = set()
         self._cond = threading.Condition()
         self.stderr_tail: collections.deque[str] = collections.deque(maxlen=40)
         kw = ({"creationflags": subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP}
@@ -147,7 +168,13 @@ class StdioClient(_Base):
         return (f"exit {code}" if code is not None else "not answering") + (f": {last[-1][:300]}" if last else "")
 
     def _read_out(self) -> None:
-        for raw in iter(self.proc.stdout.readline, b""):
+        # The pipe itself has no buffer, and reading a line of it was a call to the system for each byte.
+        out = io.BufferedReader(self.proc.stdout)
+        for raw in iter(lambda: out.readline(MAX_ANSWER_BYTES), b""):
+            if len(raw) >= MAX_ANSWER_BYTES:
+                self.stderr_tail.append(f"it sent more than {MAX_ANSWER_BYTES // (1024 * 1024)} MB in one message")
+                self.proc.kill()
+                break
             line = raw.decode("utf-8", errors="replace").strip()
             if not line:
                 continue
@@ -166,8 +193,10 @@ class StdioClient(_Base):
                 continue
             if "id" in msg and ("result" in msg or "error" in msg):
                 with self._cond:
-                    self._pending[msg["id"]] = msg
-                    self._cond.notify_all()
+                    # One that comes after we stopped waiting, or that nobody asked for, isn't kept.
+                    if isinstance(msg["id"], int) and msg["id"] in self._waiting:
+                        self._pending[msg["id"]] = msg
+                        self._cond.notify_all()
         with self._cond:
             self._cond.notify_all()
 
@@ -177,21 +206,26 @@ class StdioClient(_Base):
 
     def request(self, method: str, params: dict | None = None, timeout: float = CALL_TIMEOUT_S) -> dict:
         rid = self._id()
-        self._send({"jsonrpc": "2.0", "id": rid, "method": method, "params": params or {}})
-        deadline = time.monotonic() + timeout
         with self._cond:
-            while rid not in self._pending:
-                left = deadline - time.monotonic()
-                if not self.alive:
-                    raise McpError(f"{self.name} has stopped ({self._why()})")
-                if left <= 0:
-                    self._cancel(rid)
-                    raise McpError(f"{self.name} did not answer {method} within {int(timeout)}s")
-                self._cond.wait(min(left, 0.5))
-            msg = self._pending.pop(rid)
-        if "error" in msg:
-            raise _rpc_error(msg)
-        return msg.get("result") or {}
+            self._waiting.add(rid)
+        try:
+            self._send({"jsonrpc": "2.0", "id": rid, "method": method, "params": params or {}})
+            deadline = time.monotonic() + timeout
+            with self._cond:
+                while rid not in self._pending:
+                    left = deadline - time.monotonic()
+                    if not self.alive:
+                        raise McpError(f"{self.name} has stopped ({self._why()})")
+                    if left <= 0:
+                        self._cancel(rid)
+                        raise McpError(f"{self.name} did not answer {method} within {int(timeout)}s")
+                    self._cond.wait(min(left, 0.5))
+                msg = self._pending.pop(rid)
+        finally:
+            with self._cond:
+                self._waiting.discard(rid)
+                self._pending.pop(rid, None)
+        return _result(self.name, msg)
 
     def _cancel(self, rid: int) -> None:
         try:
@@ -259,6 +293,8 @@ class HttpClient(_Base):
 
     def _post(self, msg: dict, timeout: float) -> list[dict]:
         import httpx
+        deadline = time.monotonic() + timeout
+        had_session = bool(self.session_id)
         try:
             with self._http.stream("POST", self.url, json=msg, headers=self._headers(),
                                    timeout=httpx.Timeout(timeout, connect=15)) as resp:
@@ -268,13 +304,15 @@ class HttpClient(_Base):
                 if resp.status_code == 202:
                     return []
                 if resp.status_code >= 400:
-                    body = resp.read().decode("utf-8", errors="replace")[:300]
+                    if resp.status_code == 404 and had_session:
+                        raise _SessionGone(f"{self.name} no longer knows this session")
+                    body = b"".join(self._pieces(resp, deadline)).decode("utf-8", errors="replace")[:300]
                     hint = " (it may need a key in its headers)" if resp.status_code in (401, 403) else ""
                     raise McpError(f"{self.name} answered HTTP {resp.status_code}{hint}: {body}")
                 kind = resp.headers.get("content-type", "")
                 if "text/event-stream" in kind:
-                    return list(self._events(resp, msg.get("id")))
-                text = resp.read().decode("utf-8", errors="replace")
+                    return list(self._events(resp, msg.get("id"), deadline))
+                text = b"".join(self._pieces(resp, deadline)).decode("utf-8", errors="replace")
         except httpx.HTTPError as exc:
             raise McpError(f"could not reach {self.name}: {exc}") from exc
         if not text.strip():
@@ -283,11 +321,34 @@ class HttpClient(_Base):
             data = json.loads(text)
         except ValueError as exc:
             raise McpError(f"{self.name} sent something that is not JSON") from exc
-        return data if isinstance(data, list) else [data]
+        return [m for m in (data if isinstance(data, list) else [data]) if isinstance(m, dict)]
 
-    def _events(self, resp, want_id):
+    def _pieces(self, resp, deadline: float):
+        """The answer as it arrives, until the time or the room for it is gone. httpx's own timeout is for
+        each piece, so a server that kept saying it was still there was waited for without end."""
+        size = 0
+        for piece in resp.iter_bytes():
+            size += len(piece)
+            if size > MAX_ANSWER_BYTES:
+                raise McpError(f"{self.name} sent more than {MAX_ANSWER_BYTES // (1024 * 1024)} MB in one answer")
+            if time.monotonic() > deadline:
+                raise McpError(f"{self.name} did not finish its answer in time")
+            yield piece
+
+    def _lines(self, resp, deadline: float):
+        decode = codecs.getincrementaldecoder("utf-8")("replace").decode
+        start: list[str] = []
+        for piece in self._pieces(resp, deadline):
+            first, *more = decode(piece).split("\n")
+            start.append(first)
+            if more:
+                yield "".join(start).rstrip("\r")
+                yield from (line.rstrip("\r") for line in more[:-1])
+                start = [more[-1]]
+
+    def _events(self, resp, want_id, deadline: float):
         data: list[str] = []
-        for line in resp.iter_lines():
+        for line in self._lines(resp, deadline):
             if line.startswith("data:"):
                 data.append(line[5:].lstrip())
             elif line == "" and data:
@@ -309,11 +370,18 @@ class HttpClient(_Base):
 
     def request(self, method: str, params: dict | None = None, timeout: float = CALL_TIMEOUT_S) -> dict:
         rid = self._id()
-        for msg in self._post({"jsonrpc": "2.0", "id": rid, "method": method, "params": params or {}}, timeout):
+        asked = {"jsonrpc": "2.0", "id": rid, "method": method, "params": params or {}}
+        try:
+            answers = self._post(asked, timeout)
+        except _SessionGone:
+            # The protocol's own way back (a 404 for a session means start another). Without it a server
+            # that was restarted stayed broken here until Primnox was too.
+            self.session_id = None
+            self.initialize()
+            answers = self._post(asked, timeout)
+        for msg in answers:
             if msg.get("id") == rid:
-                if "error" in msg:
-                    raise _rpc_error(msg)
-                return msg.get("result") or {}
+                return _result(self.name, msg)
         raise McpError(f"{self.name} sent no answer to {method}")
 
     def notify(self, method: str, params: dict | None = None) -> None:
@@ -331,7 +399,8 @@ class HttpClient(_Base):
 def result_text(result: dict, limit: int = 20_000) -> tuple[str, bool]:
     """(what the model reads, whether the server said it failed)."""
     parts: list[str] = []
-    for item in result.get("content") or []:
+    content = result.get("content") or []
+    for item in [{"type": "text", "text": content}] if isinstance(content, str) else content if isinstance(content, list) else []:
         if not isinstance(item, dict):
             continue
         kind = item.get("type")

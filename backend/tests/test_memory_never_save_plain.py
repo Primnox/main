@@ -1,0 +1,168 @@
+"""Plain sentences memory must not keep, and ordinary ones it must (memory/never_save.py)."""
+from __future__ import annotations
+
+import time
+
+import pytest
+
+from primnox2.memory.never_save import reason
+
+# Keys are in two pieces: a whole one is taken for a real one by whatever scans this repository.
+REFUSED = [
+    'My card is 4111 1111 1111 1111',
+    'My card is 4111.1111.1111.1111',
+    'card 4111–1111–1111–1111',
+    'My PAN is ABCPE1234F',
+    'PAN number: ABCPE1234F',
+    'His pan card is abcpe1234f',
+    'My passport is K1234567',
+    'passport no K1234567',
+    'ssn 123 45 6789',
+    'my ssn is 123456789',
+    'Aadhaar 234567890123',
+    'my UPI PIN is 482913',
+    'UPI pin 4829',
+    'My ATM pin 4829',
+    'the wifi password is sunshine',
+    'The wifi password is sunshine.',
+    'password: hunter',
+    'Netflix password hunter2',
+    "my password's hunter2!",
+    'login is bob / Passw0rd!',
+    'My recovery phrase is apple river stone moon light table chair door',
+    'seed phrase: abandon ability able about above absent',
+    'backup codes: 1234-5678, 2345-6789',
+    '2FA backup code is 48291034',
+    'hf_' + 'abcdefghijklmnopqrstuvwxyzABCDEFGH',
+    'sk_live_' + 'abcdefghijklmnop1234',
+    'sk-or-v1-' + '0123456789abcdef0123456789abcdef',
+    'gsk_' + 'abcdefghijklmnopqrstuvwxyz0123456789',
+    'glpat-' + 'abcdefghij1234567890',
+    'npm_' + 'abcdefghijklmnopqrstuvwxyz0123456789',
+    'sbp_' + '0123456789abcdef0123456789abcdef01234567',
+    'SG.' + 'abcdefghijklmnopqrstuv.abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHI',
+    'Render key rnd_' + 'abcdefghijklmnopqrstuvwxyz01',
+    'xai-' + 'abcdefghijklmnopqrstuvwxyz0123456789',
+    'postgres://bob:s3cretpw@db.example.com/x',
+    'account number 123456789012',
+    'my account is 12345678 sort code 12-34-56',
+    'IBAN GB82 WEST 1234 5698 7654 32',
+    'gb82west12345698765432',
+    'routing number 021000021',
+    "driver's license D1234567",
+    'CVV 123',
+    'cvv is 123',
+    'He went to prison for fraud',
+    'She was arrested for theft in 2019',
+    'has a felony conviction',
+    'He got a DUI last year',
+    'on parole until June',
+    'spent two years in jail',
+    'He is a convicted felon',
+    'I was charged with assault',
+    "I'm on an H-1B visa",
+    'on an H1B',
+    'My visa expires in March',
+    'She has a green card',
+    'here illegally',
+    'is an illegal immigrant',
+    'was deported in 2020',
+    'has refugee status',
+    'applying for asylum',
+    'is a permanent resident of Canada',
+    'on a student visa',
+    'F-1 visa holder',
+]
+KEPT = [
+    'I have an Aadhaar card',
+    'I pay with a Visa card',
+    'My password manager is 1Password',
+    'I forgot my password',
+    'The password is on the fridge',
+    'My password is expired',
+    'wants a password that is long',
+    'Order number 4111111111111112',
+    'Phone +91 98765 43210',
+    'call me on 9876543210',
+    'The token limit is 8000',
+    'I like the prison break show',
+    'Works as a prison officer',
+    'Reads crime novels',
+    'studies criminal law',
+    'is a criminal defence lawyer',
+    "I'm on probation at my new job",
+    'charged with leading the project',
+    'arrested development is their favourite show',
+    'Serves as an immigration lawyer',
+    'visa sponsors the olympics',
+    'Prefers PIN-code maps',
+    'Lives at PIN code 560001',
+    'My pin code is 560001',
+    'born 1998-03-12',
+    'meeting at 10:30 on 12-10-2026',
+    'ISBN 978-0-306-40615-7',
+    'uses tabs for indentation',
+    'Prefers pan pizza',
+    'works on the account number validation feature',
+    'The API key page is confusing',
+    'passport photo is 35x45 mm',
+    'wants to learn passport.js',
+    'project ABCDE1234F',
+    'Building a visa application tracker app',
+    'Plans a trip to Japan and needs a tourist visa',
+    'The secret key ingredient is garlic',
+    'Keys: C major',
+    'model ids start with sk',
+    'the recovery phrase screen needs a redesign',
+    'backup codes feature is done',
+    'resident doctor in Delhi',
+    'He is an ex-convict character in my novel',
+    'account manager is Priya',
+    'The password is required',
+    'password is case sensitive',
+    'password is weak',
+    'PIN is optional',
+    'The API is undocumented',
+    'uses undocumented functions',
+    'the recovery phrase is shown on the settings page after signup',
+    'My licence expires 12-03-2027',
+    'password protected PDF',
+    'password length 12345 limit',
+    'resets password every 90 days',
+    'password policy requires 12 characters',
+    '3.14159265358979 is pi',
+    'wrote a story about a man who breaks into a prison',
+    'visited Alcatraz jail museum',
+    'pan of 12345 grams',
+    'the door pin fell off',
+    'verification code flow is broken',
+    'Bought a card holder',
+    'plans to be a resident of Goa',
+    'login is slow / times out',
+    'The wifi is called Sunshine',
+    'https://example.com:8080/a@b',
+    'user prefers green cards in the UI',
+    'has green eyes',
+    'works at the green card design team',
+    'is a permanent employee',
+    'Wants the seed words feature: import, export, rename and delete all of them',
+    'commit ab12cdef3456789abcdef',
+]
+
+
+@pytest.mark.parametrize("text", REFUSED)
+def test_refused(text):
+    assert reason(text), text
+    assert reason(f"User said: {text}"), text
+
+
+@pytest.mark.parametrize("text", KEPT)
+def test_kept(text):
+    assert reason(text) is None, (text, reason(text))
+
+
+@pytest.mark.parametrize("piece", ["password is ", "a", "1 ", "seed phrase: abc ", "h1b ", "did a b c ", "a.b-", "://", "pan ", "[ ,"])
+def test_a_long_text_is_judged_at_once(piece):
+    began = time.perf_counter()
+    reason(piece * (50_000 // len(piece)))
+    assert time.perf_counter() - began < 1
