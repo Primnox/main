@@ -141,7 +141,7 @@ not for speed.
 
 | | What | Why | Size |
 |---|---|---|---|
-| 1 | **CI**: run the tests on Windows and Linux at every push | 7,000 tests exist and nothing runs them by itself | Small |
+| 1 | **CI**: run the tests on Windows and Linux at every push | Over 8,000 tests exist and nothing runs them by itself | Small |
 | 2 | **Fix the versions** of Python packages | Two builds a week apart can differ; a bad release of any of 33 packages is picked up unseen | Small |
 | 3 | **The Mirror on new text**: 1 ms a word-piece, 9 s for 300 new lines | Most of Primnox's own time. A smaller model trained for the job, or a GPU where there is one. Not int8 | Large |
 | 4 | **Load the Mirror's model only when a hosted model is used** | 700 MB saved for people on local models | Small |
