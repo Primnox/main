@@ -728,6 +728,7 @@ def branch_before(turn_id: str, *, including: bool = False) -> str:
     behind, as they are for the model.
     """
     from ..context.service import _replaced
+    from . import margin
 
     if ephemeral.has_turn(turn_id):
         raise ValueError("Incognito chats can't be branched.")
@@ -770,6 +771,7 @@ def branch_before(turn_id: str, *, including: bool = False) -> str:
                      m["blocks"], m["usage"], m["created_at"]))
             c.execute("INSERT INTO turn_assets (turn_id, asset_id)"
                       " SELECT ?, asset_id FROM turn_assets WHERE turn_id = ?", (tid, old["id"]))
+            margin.copy(c, old["id"], tid)
     return new_conv
 
 

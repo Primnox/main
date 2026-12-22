@@ -49,6 +49,7 @@ import { Frozen } from '../../lib/Frozen';
 import { dayMarks } from '../../lib/dayMarks';
 import { addMark, markAt, placeOfPoint, placeOfRange, rangeOfPlace, removeMark, useMarks, type Mark } from '../../lib/marks';
 import { canMark, drawOver, useMarkers } from '../markers';
+import { MarginNotes, useMargin, type NoteDraft } from '../MarginNotes';
 import { knownColour } from '../desk/colours';
 import { replyTitle } from '../../lib/replyTitle';
 import { chatAsMarkdown } from '../../lib/exportChat';
@@ -1513,9 +1514,18 @@ export function ChatView({
      the exact sentence instead of describing where it was. Replies only: the
      person's own words are already theirs to retype. */
   /* The same pill marks the words, or takes a mark off again (lib/marks.ts). */
-  const [quoteAt, setQuoteAt] = useState<{ x: number; y: number; below: boolean; text: string; turn?: string; place?: Mark; range?: Range; marked?: Mark } | null>(null);
+  const [quoteAt, setQuoteAt] = useState<{ x: number; y: number; below: boolean; text: string; turn?: string; place?: Mark; range?: Range; marked?: Mark; note?: string } | null>(null);
   const onMark = useRef(false);
-  useMarkers(transcriptRef, state.id, !isHome, state.id ? knownColour(state.id) : undefined);
+  const margin = useMargin(state.id, !!state.incognito);
+  const notesNow = useRef(margin.notes);
+  notesNow.current = margin.notes;
+  const [noteDraft, setNoteDraft] = useState<NoteDraft | null>(null);
+  const [openNote, setOpenNote] = useState<string | null>(null);
+  useEffect(() => {
+    setNoteDraft(null);
+    setOpenNote(null);
+  }, [state.id]);
+  useMarkers(transcriptRef, state.id, !isHome, state.id ? knownColour(state.id) : undefined, margin.notes);
   useEffect(() => {
     const read = (e?: MouseEvent) => {
       const sel = window.getSelection();
@@ -1523,11 +1533,11 @@ export function ChatView({
       onMark.current = false;
       const inReply = (n: Node | null) => (n instanceof Element ? n : n?.parentElement)?.closest('[data-reply]');
       const turnOf = (reply: Element) => reply.closest<HTMLElement>('[data-turn]')?.dataset.turn;
-      const pill = (reply: Element, range: Range, words: string, marked?: Mark) => {
+      const pill = (reply: Element, range: Range, words: string, marked?: Mark, note?: string) => {
         const rect = range.getBoundingClientRect();
         const below = rect.top < 96;          // no room above, under the top bar
         const turn = canMark() && !state.incognito && !reply.classList.contains('pnx-streaming') ? turnOf(reply) : undefined;
-        setQuoteAt({ x: rect.left + rect.width / 2, y: below ? rect.bottom + 8 : rect.top - 8, below, text: words, turn, range, marked, place: turn ? marked ?? placeOfRange(reply, range) ?? undefined : undefined });
+        setQuoteAt({ x: rect.left + rect.width / 2, y: below ? rect.bottom + 8 : rect.top - 8, below, text: words, turn, range, marked, note, place: turn ? marked ?? placeOfRange(reply, range) ?? undefined : undefined });
       };
       if (!sel || sel.isCollapsed || !text.trim() || sel.rangeCount === 0) {
         // A press on marked words: the pill for that mark.
@@ -1535,12 +1545,13 @@ export function ChatView({
         const turn = reply && turnOf(reply);
         const here = turn && sel?.rangeCount ? placeOfPoint(reply, sel.getRangeAt(0)) : null;
         const mark = turn && here ? markAt(turn, here.at, here.of) : undefined;
-        const range = mark && reply ? rangeOfPlace(reply, mark) : null;
+        const note = here && notesNow.current.find((n) => n.turn_id === turn && n.of === here.of && here.at >= n.at && here.at < n.at + n.size);
+        const range = reply && (mark || note) ? rangeOfPlace(reply, mark ?? note!) : null;
         // Only where the press was on the words, not on the empty end of their line.
         const on = range && e && [...range.getClientRects()].some((r) => e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom);
         if (!reply || !range || !on) return setQuoteAt(null);
         onMark.current = true;
-        return pill(reply, range, range.toString(), mark);
+        return pill(reply, range, range.toString(), mark, note?.id);
       }
       const reply = inReply(sel.anchorNode);
       if (!reply || reply !== inReply(sel.focusNode)) return setQuoteAt(null);
@@ -1818,8 +1829,8 @@ export function ChatView({
   const days = useMemo(() => dayMarks(state.turns.filter((t) => !otherVersions.has(t.id))), [state.turns, otherVersions]);
   const marks = useMarks();
   const mapItems = useMemo(
-    () => state.turns.filter((t) => !otherVersions.has(t.id) && t.userText.trim()).map((t) => ({ id: t.id, text: t.userText, marked: !!marks[t.id] })),
-    [state.turns, otherVersions, marks],
+    () => state.turns.filter((t) => !otherVersions.has(t.id) && t.userText.trim()).map((t) => ({ id: t.id, text: t.userText, marked: !!marks[t.id] || margin.notes.some((n) => n.turn_id === t.id) })),
+    [state.turns, otherVersions, marks, margin.notes],
   );
 
   /* Whether a message is done changing, and everything its drawing reads (lib/Frozen.tsx).
@@ -1911,6 +1922,7 @@ export function ChatView({
         {frameWidth >= 860 && !artifactId && !dockedFile && !(contextOpen && !contextOverlay) && <ChatMap scroller={transcriptRef} items={mapItems} />}
         <SaveAsArtifactContext.Provider value={state.incognito ? null : saveAsArtifact}>
         <div className={mergeClasses('pnx-fade-edges', styles.transcript, narrow && styles.transcriptNarrow)} ref={transcriptRef} onScroll={onTranscriptScroll}>
+          <MarginNotes scroller={transcriptRef} margin={margin} draft={noteDraft} onDraft={setNoteDraft} open={openNote} onOpen={setOpenNote} />
           {retryableFailed.length > 1 && (
             <MessageBar intent="warning" layout="multiline" className={styles.retryAll}>
               <MessageBarBody>
@@ -2685,6 +2697,23 @@ export function ChatView({
           {quoteAt.turn && quoteAt.place && (
             <Button size="small" shape="circular" icon={<PnxPaintbrush />} onMouseDown={(e) => e.preventDefault()} onClick={markSelection}>
               {quoteAt.marked ? 'Take the mark off' : 'Mark'}
+            </Button>
+          )}
+          {quoteAt.turn && quoteAt.place && (
+            <Button
+              size="small"
+              shape="circular"
+              icon={<PnxEdit />}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                const { turn, place, note } = quoteAt;
+                setQuoteAt(null);
+                window.getSelection()?.removeAllRanges();
+                if (note) setOpenNote(note);
+                else setNoteDraft({ turn: turn!, place: place! });
+              }}
+            >
+              {quoteAt.note ? 'Your note' : 'Note'}
             </Button>
           )}
         </div>

@@ -47,6 +47,8 @@ export type TurnRow = {
   /** The browser running it (backend.ts DEVICE), so a reply left behind by a closed page is recognised. */
   origin?: string;
   feedback?: { rating: 1 | -1; reason: string | null } | null;
+  /** What the person wrote beside this reply (desktop: chat/margin.py). Sealed with the rest of the turn. */
+  margin?: { id: string; at: number; size: number; of: number; text: string; created_at: number; updated_at: number }[];
 };
 
 export type ProfileRow = {

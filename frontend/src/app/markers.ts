@@ -1,11 +1,14 @@
 /* Drawing the marks (lib/marks.ts) in a chat. Like find, with the browser's own highlights, which
  * colour a passage without touching the page: a finished reply is never drawn again for it. */
 import { useEffect, type RefObject } from 'react';
+import type { MarginNote } from '../lib/crs';
 import { prefersReducedMotion } from '../lib/motionPrefs';
 import { marksOf, rangeOfPlace, useMarks } from '../lib/marks';
 
 type Registry = { set: (name: string, h: unknown) => void; delete: (name: string) => void };
 const NAME = 'pnx-marker';
+/** Words with a note beside them: a line under them, in pencil. */
+const NOTED = 'pnx-noted';
 const registry = (): Registry | null => {
   const r = typeof CSS !== 'undefined' ? (CSS as unknown as { highlights?: Registry }).highlights : undefined;
   return r && typeof (window as unknown as { Highlight?: unknown }).Highlight === 'function' ? r : null;
@@ -16,12 +19,12 @@ export const canMark = (): boolean => !!registry();
 const replyOf = (turn: Element) => turn.querySelector('[data-reply]');
 
 /** `shown`: the chat's messages are on the page (Home has none). */
-export function useMarkers(scroller: RefObject<HTMLElement>, chatId: string | null, shown: boolean, colour: string | undefined): void {
+export function useMarkers(scroller: RefObject<HTMLElement>, chatId: string | null, shown: boolean, colour: string | undefined, notes: readonly MarginNote[] = []): void {
   const all = useMarks();
   useEffect(() => {
     const root = document.documentElement;
-    if (colour) root.style.setProperty('--pnx-marker', colour);
-    return () => void root.style.removeProperty('--pnx-marker');
+    if (colour) root.style.setProperty('--pnx-marker-given', colour);
+    return () => void root.style.removeProperty('--pnx-marker-given');
   }, [colour]);
   useEffect(() => {
     const box = scroller.current;
@@ -30,18 +33,24 @@ export function useMarkers(scroller: RefObject<HTMLElement>, chatId: string | nu
     let timer = 0;
     const draw = () => {
       const ranges: Range[] = [];
+      const noted: Range[] = [];
       for (const turn of box.querySelectorAll<HTMLElement>('[data-turn]')) {
         const marks = marksOf(turn.dataset.turn ?? '');
-        const reply = marks.length ? replyOf(turn) : null;
-        if (reply) for (const m of marks) ranges.push(...[rangeOfPlace(reply, m)].filter((r): r is Range => !!r));
+        const beside = notes.filter((n) => n.turn_id === turn.dataset.turn);
+        const reply = marks.length || beside.length ? replyOf(turn) : null;
+        if (!reply) continue;
+        for (const m of marks) ranges.push(...[rangeOfPlace(reply, m)].filter((r): r is Range => !!r));
+        for (const n of beside) noted.push(...[rangeOfPlace(reply, n)].filter((r): r is Range => !!r));
       }
-      if (!ranges.length) {
-        to.delete(NAME);
-        return;
+      for (const [name, all] of [[NAME, ranges], [NOTED, noted]] as const) {
+        if (!all.length) {
+          to.delete(name);
+          continue;
+        }
+        const h = new (window as unknown as { Highlight: new (...r: Range[]) => { priority: number } }).Highlight(...all);
+        h.priority = -1; // what you are looking for shows over what you marked
+        to.set(name, h);
       }
-      const h = new (window as unknown as { Highlight: new (...r: Range[]) => { priority: number } }).Highlight(...ranges);
-      h.priority = -1; // what you are looking for shows over what you marked
-      to.set(NAME, h);
     };
     draw();
     // Older messages coming in, a diagram that has just been drawn: looked at again once it is quiet.
@@ -49,13 +58,14 @@ export function useMarkers(scroller: RefObject<HTMLElement>, chatId: string | nu
       window.clearTimeout(timer);
       timer = window.setTimeout(draw, 250);
     });
-    if (Object.keys(all).length) watch.observe(box, { childList: true, subtree: true, characterData: true });
+    if (Object.keys(all).length || notes.length) watch.observe(box, { childList: true, subtree: true, characterData: true });
     return () => {
       window.clearTimeout(timer);
       watch.disconnect();
       to.delete(NAME);
+      to.delete(NOTED);
     };
-  }, [scroller, chatId, shown, all]);
+  }, [scroller, chatId, shown, all, notes]);
 }
 
 const LINE_MS = 230;

@@ -1667,6 +1667,52 @@ async def get_feedback(conversation_id: str) -> dict:
     return {"feedback": feedback.for_conversation(conversation_id)}
 
 
+# ── Margin notes (chat/margin.py) ────────────────────────────────────────────
+NOTE_GONE = "That note no longer exists. It may have been deleted."
+
+
+@app.get("/conversations/{conversation_id}/margin-notes")
+def get_margin_notes(conversation_id: str) -> dict:
+    """What the person wrote beside the replies of a chat, in reading order."""
+    from .chat import margin
+    return {"notes": margin.for_conversation(conversation_id)}
+
+
+@app.post("/turns/{turn_id}/margin-notes")
+async def add_margin_note(turn_id: str, request: Request) -> dict:
+    """A note beside some words of a saved reply: {"at", "size", "of", "text"}."""
+    from .chat import margin
+    try:
+        return margin.add(turn_id, await _json(request))
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Notes can only be written beside a saved reply. An incognito chat keeps nothing.")
+    except margin.MarginError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.patch("/margin-notes/{note_id}")
+async def change_margin_note(note_id: str, request: Request) -> dict:
+    """Change what a margin note says: {"text"}."""
+    from .chat import margin
+    try:
+        return margin.change(note_id, await _json(request))
+    except KeyError:
+        raise HTTPException(status_code=404, detail=NOTE_GONE)
+    except margin.MarginError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.delete("/margin-notes/{note_id}")
+def delete_margin_note(note_id: str) -> dict:
+    """Delete a margin note."""
+    from .chat import margin
+    try:
+        margin.remove(note_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=NOTE_GONE)
+    return {"id": note_id, "deleted": True}
+
+
 # ── Permissions ──────────────────────────────────────────────────────────────
 @app.post("/permissions/{request_id}")
 async def resolve_permission(request_id: str, request: Request) -> dict:

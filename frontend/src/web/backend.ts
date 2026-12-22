@@ -588,6 +588,53 @@ export class WebBackend {
       await this.store.saveTurn(found.turn);
       return { feedback: found.turn.feedback };
     });
+    /* Margin notes (desktop: chat/margin.py). They are part of their turn, so they are sealed, synced,
+       copied and deleted with it. */
+    const NOTE_GONE = 'That note no longer exists. It may have been deleted.';
+    const noteText = (body: any): string => {
+      const text = typeof body?.text === 'string' ? body.text.trim() : '';
+      if (!text) throw new HttpError(400, 'Write something in the note first.');
+      if (text.length > 4000) throw new HttpError(400, 'A margin note can be 4,000 characters long at most. For more than that, make a note in Notes.');
+      return text;
+    };
+    const findNote = async (id: string): Promise<{ turn: TurnRow; note: NonNullable<TurnRow['margin']>[number] }> => {
+      for (const cid of this.store.conversations.keys()) {
+        for (const turn of await this.store.turnsOf(cid)) {
+          const note = turn.margin?.find((n) => n.id === id);
+          if (note) return { turn, note };
+        }
+      }
+      throw new HttpError(404, NOTE_GONE);
+    };
+    this.on('GET', '/conversations/{id}/margin-notes', async (_r, { id }) => ({
+      notes: (this.store.conversations.has(id) ? await this.store.turnsOf(id) : []).flatMap((t) => [...(t.margin ?? [])].sort((a, b) => a.at - b.at).map((n) => ({ ...n, turn_id: t.turn_id }))),
+    }));
+    this.on('POST', '/turns/{id}/margin-notes', async ({ body }, { id }) => {
+      const found = await this.findTurn(id);
+      if (!found || this.store.conversations.get(found.turn.conversation_id)?.incognito) throw new HttpError(404, 'Notes can only be written beside a saved reply. An incognito chat keeps nothing.');
+      const text = noteText(body);
+      const { at, size, of } = (body ?? {}) as { at?: unknown; size?: unknown; of?: unknown };
+      if (![at, size, of].every(Number.isInteger) || (at as number) < 0 || (size as number) < 1 || (at as number) + (size as number) > (of as number)) throw new HttpError(400, 'Select the words the note is about, then try again.');
+      if ((found.turn.margin?.length ?? 0) >= 100) throw new HttpError(400, 'This reply already has 100 notes. Delete one to add another.');
+      const now = Date.now();
+      const note = { id: `mnote_${crypto.randomUUID()}`, at: at as number, size: size as number, of: of as number, text, created_at: now, updated_at: now };
+      found.turn.margin = [...(found.turn.margin ?? []), note];
+      await this.store.saveTurn(found.turn);
+      return { ...note, turn_id: id };
+    });
+    this.on('PATCH', '/margin-notes/{id}', async ({ body }, { id }) => {
+      const text = noteText(body);
+      const { turn, note } = await findNote(id);
+      Object.assign(note, { text, updated_at: Date.now() });
+      await this.store.saveTurn(turn);
+      return { ...note, turn_id: turn.turn_id };
+    });
+    this.on('DELETE', '/margin-notes/{id}', async (_r, { id }) => {
+      const { turn } = await findNote(id);
+      turn.margin = turn.margin!.filter((n) => n.id !== id);
+      await this.store.saveTurn(turn);
+      return { id, deleted: true };
+    });
     // An edit of an older message: a new chat holding what came before it, asking
     // the new words. The original isn't touched (desktop: chat/turns.py branch_before).
     const copyChat = async (found: { turn: TurnRow; list: TurnRow[] }, including: boolean): Promise<ConversationRow> => {
@@ -611,6 +658,8 @@ export class WebBackend {
       const into = await this.store.turnsOf(c.id);
       for (const [i, old] of keep.entries()) {
         const t: TurnRow = { ...structuredClone(old), turn_id: `turn_${crypto.randomUUID()}`, conversation_id: c.id, seq: i + 1, retry_of: null };
+        // Notes of its own: with the same ids, deleting one here deleted it in the first chat.
+        if (t.margin) t.margin = t.margin.map((n) => ({ ...n, id: `mnote_${crypto.randomUUID()}` }));
         into.push(t);
         await this.store.saveTurn(t);
       }

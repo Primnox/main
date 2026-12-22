@@ -59,6 +59,35 @@ describe('the in-page web backend', () => {
     expect((list as any).conversations[0]).toMatchObject({ id: cid, title: 'hi there', turn_count: 1 });
   });
 
+  it('keeps margin notes with their reply, copies them on, and never sends one to the model', async () => {
+    const router = fakeRouter([{ type: 'token', text: 'Take the train.' }, { type: 'done', finishReason: 'stop' }]);
+    const b = new WebBackend({ kv: memoryKV(), router: router as never, flushMs: 1 });
+    await call(b, 'POST', '/models', KEYED);
+    const cid = ((await call(b, 'POST', '/conversations', {})).json as { id: string }).id;
+    await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'how?' });
+    const tid = (await settle(b, cid)).turns[0].turn_id as string;
+    const place = { at: 9, size: 5, of: 15 };
+    const said = async (id: string) => ((await call(b, 'GET', `/conversations/${id}/margin-notes`)).json as any).notes.map((n: any) => n.text);
+
+    const { status, json: note } = await call(b, 'POST', `/turns/${tid}/margin-notes`, { ...place, text: ' ask zanzibar ' });
+    expect(status).toBe(200);
+    expect(note).toMatchObject({ ...place, text: 'ask zanzibar', turn_id: tid });
+    await call(b, 'PATCH', `/margin-notes/${(note as any).id}`, { text: 'ask zanzibar again' });
+    expect(await said(cid)).toEqual(['ask zanzibar again']);
+    expect((await call(b, 'POST', `/turns/${tid}/margin-notes`, { ...place, text: ' ' })).status).toBe(400);
+    expect((await call(b, 'POST', `/turns/${tid}/margin-notes`, { at: 14, size: 5, of: 15, text: 'x' })).status).toBe(400);
+
+    const on = ((await call(b, 'POST', `/turns/${tid}/fork`)).json as any).conversation_id;
+    expect(await said(on)).toEqual(['ask zanzibar again']);
+    await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'and back?' });
+    await settle(b, cid);
+    expect(JSON.stringify(router.seen)).not.toContain('zanzibar');
+
+    await call(b, 'DELETE', `/margin-notes/${(note as any).id}`);
+    expect(await said(cid)).toEqual([]);
+    expect((await call(b, 'DELETE', `/margin-notes/${(note as any).id}`)).status).toBe(404);
+  });
+
   it('sends earlier turns to the model as history, oldest first', async () => {
     const router = fakeRouter([{ type: 'token', text: 'ok' }, { type: 'done', finishReason: 'stop' }]);
     const b = new WebBackend({ kv: memoryKV(), router: router as never, flushMs: 1 });

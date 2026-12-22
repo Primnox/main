@@ -7,6 +7,9 @@
   how long that step has taken, and › opens the steps so far. Four small drops beside it take a shape for
   each kind of work. When the reply is done, three steps or more become one sentence that opens
   ("Searched the web twice, read 3 pages"). Code uses the same line.
+- **Write in the margin.** Select words in a reply and press Note: what you write stands beside them, in handwriting,
+  with a pencil line under the words. Where there's no room, a small pencil opens it. Notes are kept with the chat
+  (encrypted and backed up where it is, copied when you carry it on, deleted with it), and the model never reads them.
 - **Mark what matters.** Select words in a reply and press Mark: a marker goes over them in the chat's own colour, and
   stays. Press a mark to take it off. Marked replies stand out in the map beside a long chat. Only the place is kept,
   on this device, never a copy of the words.

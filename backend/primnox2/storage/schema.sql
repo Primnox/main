@@ -711,6 +711,21 @@ CREATE TABLE IF NOT EXISTS turn_feedback (
     created_at INTEGER NOT NULL
 );
 
+-- What a person wrote in the margin of a reply (chat/margin.py): where in the
+-- reply's words, and the note. A side table, so an older build still opens the
+-- database. Goes with its turn.
+CREATE TABLE IF NOT EXISTS margin_notes (
+    id         TEXT    PRIMARY KEY,
+    turn_id    TEXT    NOT NULL REFERENCES turns(id) ON DELETE CASCADE,
+    place      INTEGER NOT NULL,
+    size       INTEGER NOT NULL,
+    length     INTEGER NOT NULL,
+    text       TEXT    NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS margin_notes_turn ON margin_notes(turn_id);
+
 -- The running summary of a long conversation's older turns (tracker 9.12,
 -- context/compaction.py): sent to the model in place of turns that no longer
 -- fit. One per conversation; thrown away when a turn it covers changes

@@ -293,6 +293,9 @@ Home is a desk, not an empty chat: up to five tiles of what you are working on, 
 - **One line says what is being done** (`app/WorkLine.tsx`), in Chat and Code.
 - **Marks** (`lib/marks.ts`, `app/markers.ts`). A marker in the colour of the chat's tile. A mark is a place in a reply
   of a known length, never its words, so nothing leaves the chat; where the length differs it is not drawn.
+- **Margin notes** (`app/MarginNotes.tsx`, backend `chat/margin.py`). In a hand (Patrick Hand), with no box: a short line
+  in the chat's colour joins one to its passage. They hold words, so unlike marks they are kept with the chat. A note
+  whose words can't be found stands at the top of its reply: it is never lost from sight.
 - **The stamp** (`app/stamp.tsx`) is for what has left Primnox, after it has: never on the press.
 - **Light that follows the day** (`packages/ui/src/lib/daylight.ts`) is a background to choose. The ground takes the
   light by a few points; text and accents never do, and every quarter of an hour is tested for contrast.
@@ -303,7 +306,7 @@ Home is a desk, not an empty chat: up to five tiles of what you are working on, 
 These are decided, but none of them exists in the code today.
 
 **Notebook features**, as recorded in the design notes: colour that means memory,
-pen versus pencil, a pencil that fades, margin notes, a living
+pen versus pencil, a pencil that fades, a living
 logo, and a colour of the user's own.
 
 ## Legacy still in the tree

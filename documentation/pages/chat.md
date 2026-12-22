@@ -31,6 +31,12 @@ Only what you pin stays put; newer things go on filling the other places. The ne
 
 Select words in a reply and press **Mark**. A marker goes over them in the chat's own colour and stays there. Press a mark to take it off. In a long chat, replies with marks stand out in the map at the side. Marks are kept on this device, as places and not as words, and there are none in an incognito chat.
 
+## Write in the margin
+
+Select words in a reply and press **Note**. What you write stands beside them, with a line under the words it is about. <kbd>Enter</kbd> keeps it, <kbd>Shift</kbd> <kbd>Enter</kbd> starts a new line and <kbd>Esc</kbd> leaves it as it was. Press a note to change it. In a narrow window a small pencil stands at the end of the line instead, and opens the note.
+
+Notes are yours: the model never reads them, and exporting a chat leaves them out. They are kept with the chat and deleted with it. An incognito chat has none.
+
 ## Attach files
 
 Use the paperclip, paste, or drop files on the window: up to 20 in one message, 500 MB each. Primnox reads PDF, Word, Excel, PowerPoint (with speaker notes), text, code and pictures, all of a long one, a part at a time. What it can't read it says so about, rather than guessing.

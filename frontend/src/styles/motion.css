@@ -335,7 +335,37 @@ button:not([class*='fui-']):active:not(:disabled):not([aria-disabled='true']),
 
 /* What you marked in a reply (app/markers.ts): a marker in the colour of the chat's tile. The strokes
    are laid over the words while it is drawn; then the browser's own highlight takes over. */
+/* The chat's colour as given is for a dark page. On a light one it takes some ink: bone was not seen on white. */
+[data-pnx-mode='dark'] { --pnx-marker: var(--pnx-marker-given); }
+[data-pnx-mode='light'] { --pnx-marker: color-mix(in srgb, var(--pnx-marker-given) 68%, #0c0c14); }
 ::highlight(pnx-marker) { background-color: color-mix(in srgb, var(--pnx-marker, var(--pnx-main, #8e95e1)) 40%, transparent); }
+::highlight(pnx-noted) { text-decoration: underline 2px color-mix(in srgb, var(--pnx-marker, var(--pnx-main, #8e95e1)) 75%, transparent); }
+
+/* ── Margin notes (app/MarginNotes.tsx) ─────────────────────────────────────
+   In your hand, beside the words. No box: a short line in the chat's colour joins one to its passage. */
+.pnx-margin { position: relative; height: 0; flex: none; z-index: 3; margin-bottom: calc(-1 * var(--spacingVerticalL)); }
+.pnx-margin + .pnx-turn { margin-top: 0; }
+html[data-pnx-reading='easy'] .pnx-note-words { font-family: var(--fontFamilyBase); font-size: 16px; }
+.pnx-note { position: absolute; left: calc(50% + 408px); width: min(230px, calc(50% - 408px - 18px)); display: flex; flex-direction: column; align-items: flex-start; animation: pnx-note-in 320ms var(--pnx-ease-out) backwards; transition: top 260ms var(--pnx-ease-out); }
+@keyframes pnx-note-in { from { opacity: 0; translate: -8px 0; } }
+.pnx-note::before { content: ''; position: absolute; left: -26px; top: 14px; width: 18px; height: 2px; border-radius: 2px; background: var(--pnx-marker, var(--pnx-main, #8e95e1)); }
+.pnx-note-words { width: 100%; box-sizing: border-box; margin: 0; padding: 0 26px 0 0; border: 0; background: none; color: var(--colorNeutralForeground1); font: 400 19px/1.35 'Patrick Hand', var(--fontFamilyBase); text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; border-radius: 4px; }
+textarea.pnx-note-words { resize: none; overflow: hidden; outline: none; padding-right: 0; caret-color: var(--pnx-main, #8e95e1); }
+textarea.pnx-note-words::placeholder { color: var(--colorNeutralForeground3); }
+button.pnx-note-words:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 3px; }
+.pnx-note-loose { font-size: 12px; line-height: 16px; color: var(--colorNeutralForeground3); }
+.fui-FluentProvider .pnx-note-delete.fui-Button { position: absolute; right: 0; top: 0; min-width: 24px; width: 24px; height: 24px; padding: 0; opacity: 0; }
+.pnx-note:hover .pnx-note-delete.fui-Button, .pnx-note-delete.fui-Button:focus-visible { opacity: 1; }
+@media (hover: none) { .fui-FluentProvider .pnx-note-delete.fui-Button { opacity: 0.7; } }
+/* No room beside the words: a pencil at the end of the line, and the note opens over the page. */
+.pnx-margin:not([data-wide]) .pnx-note { left: auto; right: max(8px, calc(50% - 412px)); width: 250px; margin-top: 30px; padding: 12px 14px; border-radius: 16px; background: var(--colorNeutralBackground4); box-shadow: 0 16px 36px -14px rgb(0 0 0 / 0.55); z-index: 2; }
+.pnx-margin:not([data-wide]) .pnx-note::before { display: none; }
+.pnx-margin:not([data-wide]) .pnx-note[data-closed] { width: 24px; margin-top: 0; padding: 0; background: none; box-shadow: none; z-index: 1; }
+.pnx-margin[data-tight] .pnx-note { right: 0; }
+.pnx-note-pencil { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: var(--pnx-marker, var(--pnx-main, #8e95e1)); color: var(--pnx-ink); cursor: pointer; }
+.pnx-note-pencil:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .pnx-note { animation: none; transition: none; } }
+
 .pnx-marker-stroke { position: fixed; z-index: 30; pointer-events: none; border-radius: 3px; transform-origin: left; background: color-mix(in srgb, var(--pnx-marker, var(--pnx-main, #8e95e1)) 40%, transparent); animation: pnx-marker linear both; }
 @keyframes pnx-marker { from { transform: scaleX(0); } }
 
