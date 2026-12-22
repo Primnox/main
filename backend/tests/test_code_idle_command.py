@@ -35,3 +35,13 @@ def test_one_that_waits_is_stopped_and_says_why(run):
 def test_a_silent_one_that_works_is_left_alone(run):
     out = run("import time\nt = time.time()\nwhile time.time() - t < 13: sum(range(1000))\nprint('built')")
     assert out["summary"].startswith("exit 0") and "built" in out["output"]
+
+
+def test_what_it_started_is_stopped_with_it(run, tmp_path):
+    import psutil
+    out = run("import subprocess, sys\np = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(120)'])\n"
+              "print(p.pid, flush=True)\np.wait()")
+    assert out["status"] == "error"
+    pid = int(out["output"].split()[0])
+    time.sleep(1)
+    assert not psutil.pid_exists(pid) or psutil.Process(pid).status() == psutil.STATUS_ZOMBIE

@@ -11,6 +11,7 @@ them all (atexit), and so does deleting the session.
 """
 from __future__ import annotations
 
+import os
 import atexit
 import re
 import subprocess
@@ -33,14 +34,29 @@ _ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
 def kill_tree(proc: subprocess.Popen) -> None:
     """Stop a process and its children (a dev server forks its own)."""
-    try:
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, timeout=10)
-    except (OSError, subprocess.SubprocessError):
-        pass
+    below: list = []
+    if os.name == "nt":
+        try:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, timeout=10)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    else:
+        # Listed before the shell goes: a child of a process that ended is nobody's child. There is no
+        # taskkill here, so a stopped test run went on by itself (2026-12-22).
+        import psutil
+        try:
+            below = psutil.Process(proc.pid).children(recursive=True)
+        except psutil.Error:
+            pass
     if proc.poll() is None:
         try:
             proc.kill()
         except OSError:
+            pass
+    for child in below:
+        try:
+            child.kill()
+        except Exception:                                   # noqa: BLE001 - already gone
             pass
 
 
