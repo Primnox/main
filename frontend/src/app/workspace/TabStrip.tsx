@@ -1,5 +1,5 @@
 /* The files open beside a chat, along the top of the panel: one tab each, and + for another. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   Button, Input, Menu, MenuDivider, MenuGroup, MenuGroupHeader, MenuItem, MenuList, MenuPopover, MenuTrigger, Tooltip, makeStyles, mergeClasses, tokens,
 } from '@fluentui/react-components';
@@ -48,6 +48,8 @@ export function TabStrip({ tabs, active, others, pinned, busy, onOpen, onClose, 
   onDelete: () => void;
 }) {
   const s = useStyles();
+  const own = useId();
+  const tabId = (id: string) => `${own}tab-${id}`;
   const strip = useRef<HTMLDivElement>(null);
   const chooser = useRef<HTMLInputElement>(null);
   const [name, setName] = useState<string | null>(null);
@@ -68,8 +70,11 @@ export function TabStrip({ tabs, active, others, pinned, busy, onOpen, onClose, 
   };
   return (
     <div className={s.strip} ref={strip}>
+      {/* A tab list may hold only tabs, and the open one has its own menu and × beside it. So the list is this
+          empty box, and names its tabs: a screen reader counts "1 of 3" and not five. */}
+      <div role="tablist" aria-label="Open files" aria-owns={tabs.filter((t) => t.id !== active || name === null).map((t) => tabId(t.id)).join(' ') || undefined} />
       <div
-        role="tablist" aria-label="Open files" style={{ display: 'contents' }}
+        style={{ display: 'contents' }}
         onKeyDown={(e) => {
           const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
           if (!step || (e.target as HTMLElement).getAttribute('role') !== 'tab' || !onOpen) return;
@@ -82,7 +87,7 @@ export function TabStrip({ tabs, active, others, pinned, busy, onOpen, onClose, 
         {tabs.map((t) => {
           const on = t.id === active;
           return (
-            <div key={t.id} role="presentation" className={mergeClasses(s.tab, on && s.on)} onAuxClick={(e) => e.button === 1 && onClose(t.id)}>
+            <div key={t.id} className={mergeClasses(s.tab, on && s.on)} onAuxClick={(e) => e.button === 1 && onClose(t.id)}>
               {on && name !== null ? (
                 <Input
                   size="small" autoFocus className={s.rename} aria-label="Artifact name" value={name} maxLength={120}
@@ -93,7 +98,7 @@ export function TabStrip({ tabs, active, others, pinned, busy, onOpen, onClose, 
                   }}
                 />
               ) : (
-                <button type="button" role="tab" data-tab={t.id} aria-selected={on} tabIndex={on ? 0 : -1} className={s.open} title={on ? `${t.title}. Double-click to rename` : t.title} onClick={() => !on && onOpen?.(t.id)} onDoubleClick={() => on && setName(t.title)}>
+                <button type="button" role="tab" id={tabId(t.id)} data-tab={t.id} aria-selected={on} tabIndex={on ? 0 : -1} className={s.open} title={on ? `${t.title}. Double-click to rename` : t.title} onClick={() => !on && onOpen?.(t.id)} onDoubleClick={() => on && setName(t.title)}>
                   <span className={s.icon} style={{ color: kindColor(t.kind) }} aria-hidden="true">{kindIcon(t.kind)}</span>
                   <span className={s.name}>{t.title}</span>
                 </button>

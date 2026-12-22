@@ -39,7 +39,7 @@ const measure = (p: Page, touch: boolean) =>
       if (!label) out.push(`unnamed ${name(e)}`);
       if (r.right > innerWidth + 1 || r.left < -1) out.push(`offscreen ${name(e)}`);
     }
-    const radii = new Set(['0px', '2px', '4px', '6px', '8px', '12px', '16px', '24px', '50%', '999px', '9999px', '10000px', '100%']);
+    const radii = new Set(['0px', '2px', '4px', '6px', '8px', '12px', '16px', '24px', '50%', '99px', '999px', '9999px', '10000px', '100%']);
     for (const e of document.querySelectorAll('body *')) {
       const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
       const c = getComputedStyle(e);
@@ -123,7 +123,7 @@ for (const [name, w, h, light] of [['desk', 1280, 800, false], ['desk', 1280, 80
     await step('07copymenu', () => p.locator('.pnx-turn-footer').last().getByRole('button').nth(1).click());
     await step('08artifact', () => p.getByText('Web page', { exact: true }).last().click(), async () => undefined);
     await step('09artcode', () => p.getByRole('tab', { name: 'Code' }).or(p.getByRole('radio', { name: 'Code' })).first().click(), async () => undefined);
-    await step('10artmore', () => p.getByRole('button', { name: 'More ways to save' }).click());
+    await step('10artmore', () => p.getByRole('button', { name: 'Options for Habit tracker' }).click());
     await step('11artclose', () => p.getByRole('button', { name: 'Close artifact' }).click());
     await step('12user', () => app.asks.last().hover());
     await rail();
@@ -161,8 +161,8 @@ for (const [name, w, h, light] of [['desk', 1280, 800, false], ['desk', 1280, 80
     await rail();
     await step('40library', () => p.getByRole('button', { name: 'Library', exact: true }).first().click(), async () => undefined);
     await step('41artifacts', () => p.getByRole('tab', { name: 'Artifacts' }).click(), async () => undefined);
-    await step('42artopen', () => p.getByText('Habit tracker').first().click(), async () => { const c = p.getByRole('button', { name: 'Close artifact' }); if (await c.count()) await c.click(); });
-    await step('43preview', async () => { await p.getByRole('tab', { name: 'All', exact: true }).click(); await p.getByText('holiday.png').first().click(); });
+    await step('42artopen', () => p.locator('main').getByText('Habit tracker', { exact: true }).first().click(), async () => { const c = p.getByRole('button', { name: 'Close artifact' }); if (await c.count()) await c.click(); });
+    await step('43preview', async () => { await p.getByRole('tab', { name: 'All', exact: true }).click(); await p.locator('main').getByText('holiday.png').first().click(); });
     await rail();
     await step('44incognito', async () => { await p.getByRole('button', { name: 'Chat list options' }).click(); await p.getByRole('menuitem', { name: /incognito/i }).click(); }, async () => undefined);
     await rail();

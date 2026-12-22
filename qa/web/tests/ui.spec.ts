@@ -246,3 +246,30 @@ test('PHONE-003 an artifact opens over the chat and its Close button is on the s
     }
   }
 });
+
+for (const [name, size] of [['desk', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844 }]] as const)
+  test(`A11Y-009 ${name}: closing Rename or Delete gives focus back to the chat it was about`, sev('S2'), async ({ app }) => {
+    const page = app.page;
+    for (const q of ['First question', 'Second question']) {
+      await app.newChat();
+      await app.ask(q);
+    }
+    await page.setViewportSize(size);
+    const sidebar = page.getByRole('dialog', { name: 'Sidebar' });
+    if (name === 'phone') await page.getByRole('button', { name: 'Show sidebar' }).first().click();
+    const options = page.getByRole('button', { name: 'Options for First question' });
+    for (const what of ['Rename', 'Delete']) {
+      await app.menu('First question');
+      await page.getByRole('menuitem', { name: what, exact: true }).focus();
+      await page.keyboard.press('Enter');
+      await page.getByRole('button', { name: 'Cancel' }).click();
+      await expect(options).toBeFocused();
+      // Hidden from a screen reader while focus was lost behind it.
+      if (name === 'phone') await expect(sidebar).toBeVisible();
+    }
+    await app.menu('First question');
+    await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).last().click();
+    await expect(options).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('.pnx-rail'))).toBe(true);
+  });

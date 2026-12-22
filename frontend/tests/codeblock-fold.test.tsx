@@ -23,4 +23,18 @@ describe('code block folding', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show less' }));
     expect(screen.getByRole('button', { name: /Show all/ })).toBeTruthy();
   });
+
+  it('is a Tab stop only when a line runs past its edge', () => {
+    const { container, unmount } = show('short = 1');
+    expect(container.querySelector('pre')!.hasAttribute('tabindex')).toBe(false);
+    unmount();
+    const width = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollWidth')!;
+    Object.defineProperty(Element.prototype, 'scrollWidth', { configurable: true, get: () => 900 });
+    try {
+      show('a_very_long_line = 1');
+      expect(screen.getByRole('group', { name: 'python, wider than the chat' }).tabIndex).toBe(0);
+    } finally {
+      Object.defineProperty(Element.prototype, 'scrollWidth', width);
+    }
+  });
 });

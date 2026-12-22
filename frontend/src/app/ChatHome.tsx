@@ -73,16 +73,16 @@ const useStyles = makeStyles({
     margin: 0,
     fontSize: '32px',
     lineHeight: '40px',
-    /* A light serif, as Claude's greeting: the one display line on the page. */
-    fontFamily: "Georgia, 'Iowan Old Style', 'Times New Roman', serif",
-    fontWeight: tokens.fontWeightRegular,
-    letterSpacing: '-0.3px',
+    // The face of every other heading (desk.css .pnx-desk-head). It was Georgia, from before Home had a desk,
+    // and Times wherever Georgia isn't installed.
+    fontWeight: tokens.fontWeightBold,
+    letterSpacing: '-0.04em',
     color: tokens.colorNeutralForeground1,
   },
   // The name is the one brand-coloured element on an otherwise neutral screen,
   // so it reads as "this is yours" rather than as decoration.
   name: { color: tokens.colorBrandForeground1 },
-  titleNarrow: { fontSize: tokens.fontSizeHero800, lineHeight: tokens.lineHeightHero800, letterSpacing: '-0.3px' },
+  titleNarrow: { fontSize: tokens.fontSizeHero800, lineHeight: tokens.lineHeightHero800 },
   composerSlot: { width: '100%' },
   incogMark: {
     display: 'flex',

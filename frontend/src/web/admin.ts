@@ -1,6 +1,7 @@
 /* The admin dashboard's data (AdminView.tsx). Everything lives on Primnox's
  * server (web/server/src/admin.ts); this calls it as the signed-in person. The
  * local mock gets an in-memory twin in which the person signed in is an admin. */
+import { said } from './said';
 
 export type Role = 'admin' | 'manager' | 'beta_tester';
 export type Limits = { five_hour_usd: number | null; week_usd: number | null; month_usd: number | null };
@@ -110,7 +111,7 @@ export function httpAdminApi(base: string, accessToken: () => Promise<string>, f
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
-    if (!res.ok) throw new AdminError(res.status, json.error || 'Primnox’s server didn’t take that. Try again.');
+    if (!res.ok) throw new AdminError(res.status, said(json, 'Primnox’s server didn’t take that. Try again.'));
     return json as T;
   };
   const p = (email: string) => `/admin/people/${encodeURIComponent(email)}`;

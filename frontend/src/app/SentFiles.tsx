@@ -5,7 +5,7 @@ import { fileIcon } from './fileIcons';
 const PICTURE = /\.(png|jpe?g|gif|webp|avif|bmp)$/i;
 
 const useStyles = makeStyles({
-  row: { display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'flex-end', gap: tokens.spacingHorizontalS, marginTop: `calc(-1 * ${tokens.spacingVerticalM})` },
+  row: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: tokens.spacingHorizontalS, marginTop: `calc(-1 * ${tokens.spacingVerticalM})` },
   /* A picture is shown as itself; anything else by its icon and name. */
   picture: {
     display: 'block',

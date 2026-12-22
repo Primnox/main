@@ -41,6 +41,7 @@ const useStyles = makeStyles({
     '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'border-color, background-color', ':hover': { transform: 'none' } },
   },
   active: { ...shorthands.borderColor(ACCENT), backgroundColor: tokens.colorNeutralBackground1Selected },
+  metaActive: { color: tokens.colorNeutralForeground2 },
   text: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px', paddingRight: '36px' },
   title: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   meta: { display: 'flex', alignItems: 'center', gap: '6px', color: tokens.colorNeutralForeground3 },
@@ -106,7 +107,7 @@ export function ArtifactCard({
       <ArtifactThumb id={id} kind={kind} version={version} title={title} width={88} height={60} />
       <span className={styles.text}>
         <Body1Strong className={styles.title}>{title}</Body1Strong>
-        <Caption1 className={styles.meta}>
+        <Caption1 className={mergeClasses(styles.meta, active && styles.metaActive)}>
           {kindLabel(kind, language, flavor)}
           {/* A first and only version needs no number. */}
           {version > 1 || (latest && latest > version) ? ` · Version ${version}` : ''}

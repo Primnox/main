@@ -82,7 +82,7 @@ test('WS-002 a new file from +, named by its title, in a tab that is there when 
   await app.ask(`write it ${bot(`<artifact title="Trip" kind="markdown">\n${DOC}</artifact>`)}`);
   await app.settled();
   const panel = p.getByRole('complementary', { name: /^Artifact panel/ });
-  const tabs = panel.getByRole('tablist', { name: 'Open files' }).getByRole('tab');
+  const tabs = panel.locator('[role=tab][data-tab]');
   await panel.getByRole('button', { name: 'Open or make a file' }).click();
   await shot(p, 'frame-new');
   await p.getByRole('menuitem', { name: 'Docs' }).click();
@@ -469,7 +469,7 @@ test('WS-010 the model makes slides, a board and a sheet, and they open to be wo
   await expect(panel.getByRole('application').locator('.ci.note')).toHaveCount(2);
   await make('sheet', 'Money', { sheets: [{ name: 'Costs', rows: [['Item', 'Cost'], ['Bus', 1200], ['Total', '=SUM(B2:B2)']] }] });
   await expect(panel.getByRole('grid').locator('[aria-rowindex="3"] [aria-colindex="2"]')).toHaveText('1200');
-  await expect(panel.getByRole('tablist', { name: 'Open files' }).getByRole('tab')).toHaveText(['Deck', 'Ideas', 'Money']);
+  await expect(panel.locator('[role=tab][data-tab]')).toHaveText(['Deck', 'Ideas', 'Money']);
   await shot(p, 'model-made');
 });
 
@@ -598,7 +598,7 @@ test('WS-013 an Excel file opens as a sheet, and the ask is about the cells chos
   const p = app.page;
   const panel = p.getByRole('complementary', { name: /^Artifact panel/ });
   await p.getByLabel('Open a spreadsheet').setInputFiles({ name: 'costs.csv', mimeType: 'text/csv', buffer: Buffer.from('Item,Cost\nBus,"1,200"\nTent,800\n') });
-  await expect(panel.getByRole('tablist', { name: 'Open files' }).getByRole('tab', { name: 'costs' })).toBeVisible();
+  await expect(panel.locator('[role=tab][data-tab]', { hasText: 'costs' })).toBeVisible();
   const grid = panel.getByRole('grid');
   const cell = (r: number, c: number) => grid.locator(`[aria-rowindex="${r}"] [aria-colindex="${c}"]`);
   await expect(cell(2, 2)).toHaveText('1,200');

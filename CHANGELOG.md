@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Closing a box puts you back where you were.** After Rename, Delete and most other boxes opened from a menu, someone
+  working by keyboard started again from the top of the page, and on a phone the open sidebar went silent for a screen
+  reader. Focus now goes back to what opened the box, or to its neighbour if that was deleted.
+- **Easier to read and to press.** Words on a highlighted row in the / menu and on an open artifact's card were too faint;
+  the links under Sign in were 16 px tall; a wide block of code could not be moved with the arrow keys. Files you send
+  line up under your message, and "Incognito chat" is in the same type as every other heading.
+- **No raw server words in Settings.** Signed-in devices and Admin could show "not found" in a red box. They say what
+  happened and to try again.
 - **Primnox Web: one account can't fill the database.** Each has room for about 50 MB of chats (`ACCOUNT_ROOM_MB`). A full one is
   told so at once, keeps new messages in the browser, and saves them when some chats are deleted. Attached files have a limit
   too, wherever they are kept (migration 0013, `ACCOUNT_FILES_MB`).

@@ -2,6 +2,7 @@
  * and signing one out. Primnox's server keeps the list (web/server/src/devices.ts); this asks it as the
  * signed-in person. On the desktop the PC's backend asks instead (account/admin_proxy.py). The local
  * mock gets a made-up list. */
+import { said } from './said';
 
 export type Device = {
   id: string;
@@ -31,7 +32,7 @@ export function httpDevicesApi(base: string, accessToken: () => Promise<string>,
   const call = async <T>(method: string, path: string): Promise<T> => {
     const res = await f(`${base}${path}`, { method, headers: { authorization: `Bearer ${await accessToken()}` } });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
-    if (!res.ok) throw new DevicesError(res.status, json.error || 'Primnox’s server didn’t take that. Try again.');
+    if (!res.ok) throw new DevicesError(res.status, said(json, 'Primnox’s server didn’t take that. Try again.'));
     return json as T;
   };
   return {

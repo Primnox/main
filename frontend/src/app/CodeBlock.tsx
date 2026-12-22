@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Highlight, Prism, type PrismTheme } from 'prism-react-renderer';
 import { Button, Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PnxCheck20, PnxChevronDown16, PnxChevronUp16, PnxCopy20 } from '@primnox/ui';
@@ -41,6 +41,7 @@ const useStyles = makeStyles({
     fontSize: tokens.fontSizeBase200,
     lineHeight: tokens.lineHeightBase300,
     backgroundColor: 'transparent',
+    ':focus-visible': { outline: `2px solid ${tokens.colorBrandStroke1}`, outlineOffset: '-2px' },
   },
   line: { display: 'table-row' },
   gutter: {
@@ -110,6 +111,19 @@ export function CodeBlock({ language, code, whole = false }: { language: string;
   const [open, setOpen] = useState(false);
   const folded = foldable && !open;
   const preRef = useRef<HTMLPreElement | null>(null);
+  // A line that runs past the edge: Tab reaches the block, so the arrow keys can move it. Only then, or every
+  // short block in a chat would be one more stop on the way.
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const pre = preRef.current;
+    if (!pre) return;
+    const look = () => setWide(pre.scrollWidth > pre.clientWidth + 1);
+    look();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(look);
+    watch.observe(pre);
+    return () => watch.disconnect();
+  }, [code]);
   const still = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   /* max-height can't animate to or from "none", so each move runs between
@@ -169,7 +183,11 @@ export function CodeBlock({ language, code, whole = false }: { language: string;
         {({ tokens: lines, getLineProps, getTokenProps }) => {
           const numbered = lines.length > 1;
           return (
-            <pre ref={preRef} className={mergeClasses(styles.pre, foldable && styles.pre_motion, folded && styles.folded)}>
+            <pre
+              ref={preRef}
+              {...(wide && { tabIndex: 0, role: 'group', 'aria-label': `${language || 'Code'}, wider than the chat` })}
+              className={mergeClasses(styles.pre, foldable && styles.pre_motion, folded && styles.folded)}
+            >
               <code>
                 {lines.map((line, i) => {
                   const { className: _lineClass, ...lineProps } = getLineProps({ line });

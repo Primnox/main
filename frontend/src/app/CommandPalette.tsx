@@ -78,6 +78,8 @@ const useStyles = makeStyles({
   },
   rowActive: { backgroundColor: tokens.colorNeutralBackground1Hover },
   desc: { color: tokens.colorNeutralForeground3, marginLeft: 'auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  // On the raised row the quiet grey is 4.15 to 1, too faint to read for many; the next one up is over 7.
+  descActive: { color: tokens.colorNeutralForeground2 },
   label: { flex: 'none' },
 });
 
@@ -133,7 +135,7 @@ export function CommandPalette({
         >
           {c.icon}
           <Text weight="semibold" className={styles.label}>{c.label}</Text>
-          <Text size={200} className={styles.desc}>
+          <Text size={200} className={mergeClasses(styles.desc, i === activeIndex && styles.descActive)}>
             {c.description}
           </Text>
         </button>

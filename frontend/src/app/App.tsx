@@ -127,6 +127,7 @@ import { findWhenShown } from './findInTranscript';
 import { useLiveMark } from './liveMark';
 import { StampLayer } from './stamp';
 import { UndoBar } from './undo';
+import { keepFocus } from './focusReturn';
 import { useSwipeDrawer } from '../lib/useSwipeDrawer';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { opensShortcuts } from './shortcuts';
@@ -297,6 +298,7 @@ function Shell() {
   /* A setting picked in search: the tab and the label to land on. `n` makes
      picking the same one twice land twice. */
   const [settingLand, setSettingLand] = useState<{ tab: SettingsTab; label: string; n: number } | null>(null);
+  useEffect(() => keepFocus(), []);
   // Forgotten once Settings closes, or opening it later from the Models button
   // would land on the old search result instead.
   useEffect(() => {

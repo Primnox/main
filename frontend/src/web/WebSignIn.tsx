@@ -40,7 +40,11 @@ const useFrame = makeStyles({
     padding: `${tokens.spacingVerticalXXXL} ${tokens.spacingHorizontalXXL}`,
     boxSizing: 'border-box',
   },
-  quiet: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalL },
+  // The links in it were 16 px tall: hard to hit with a thumb. The padding is taken back outside, so nothing moves.
+  quiet: {
+    display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalL,
+    '& button': { paddingBlock: '12px', marginBlock: '-12px' },
+  },
 });
 
 export const MIN_SECRET = 8;
