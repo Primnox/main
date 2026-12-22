@@ -34,7 +34,7 @@
     "chart.js": "^4.6.3",
     "d3": "^7.9.2",
     "hash-wasm": "^4.13.0",
-    "katex": "^0.16.47",
+    "katex": "^0.19.1",
     "mermaid": "^12.0.0",
     "mdast-util-gfm": "^2.0.2",
     "mdast-util-math": "^2.0.2",
@@ -72,6 +72,10 @@
     "vitest": "^3.2.7"
   },
   "overrides": {
-    "lodash-es": "^4.18.1"
+    "lodash-es": "^4.18.1",
+    "katex": "$katex",
+    "hast-util-from-html": {
+      "parse5": "^8.1.1"
+    }
   }
 }

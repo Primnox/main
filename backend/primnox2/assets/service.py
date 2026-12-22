@@ -180,10 +180,7 @@ def _extract_text(path: Path, kind: str) -> tuple[str | None, dict]:
         try:
             from pypdf import PdfReader
         except ImportError:
-            try:
-                from PyPDF2 import PdfReader  # type: ignore
-            except ImportError:
-                return None, {"ocr_required": True, "reason": "no pdf extractor installed"}
+            return None, {"ocr_required": True, "reason": "no pdf extractor installed"}
         try:
             reader = PdfReader(str(path))
             pages = [(p.extract_text() or "") for p in reader.pages]

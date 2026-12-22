@@ -20,6 +20,11 @@
   - *An artifact can't send data out through a frame inside itself* or a peer connection. A flowchart's frame is
     sandboxed too, and in Primnox Web the Code browser links to internet pages instead of framing them.
 
+- **A broken character in a formula no longer breaks the chat.** Half an emoji inside maths threw while the message was
+  drawn (parse5 before 8.1.1). KaTeX is 0.19.1 as well, and PyPDF2, long unmaintained and only a fallback for pypdf,
+  is gone. `npm audit --omit=dev` finds nothing in the desktop app; vite, vitest and jsdom still have warnings that
+  need a new major version, and Pillow has one with no fix released yet.
+
 - **Videos with fast cuts.** A video is now a list of scenes for Primnox's motion kit
   (`frontend/src/app/kits/motion.js`, inlined into the page like Chart.js): big type that
   lands word by word, a word on every beat with the colours flipping, a chat that types and

@@ -186,10 +186,7 @@ def _clean(text: str) -> str:
 
 def _read(asset: dict) -> list[tuple[int, str]]:
     if asset["kind"] == "pdf":
-        try:
-            from pypdf import PdfReader
-        except ImportError:  # pragma: no cover - the same fallback assets/service.py has
-            from PyPDF2 import PdfReader  # type: ignore
+        from pypdf import PdfReader
         return [(n, _clean(p.extract_text() or "")) for n, p in enumerate(PdfReader(asset["path"]).pages, 1)]
     text = asset.get("extracted_text") or ""
     if asset["kind"] == "pptx":
