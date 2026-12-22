@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A broken request to the app's own service is answered as one.** Twelve routes (skills, calendar, notes, integrations,
+  chat offers, usage) told you to restart Primnox when the request was empty or unreadable, or the chat was gone.
 - **Primnox Web's server says what was wrong with a request.** An empty or unreadable one was answered "internal" in seven
   places. Guesses at Project P are limited for everybody together too, and a guess is five words at most.
 - **Primnox Web's server can't be stopped by one bad request.** A connection to an address it couldn't read ended the whole

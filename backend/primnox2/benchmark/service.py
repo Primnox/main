@@ -310,7 +310,7 @@ _guards: dict[str, str] = {}
 
 def set_guard(conversation_id: str, name: str | None) -> None:
     if not conversation_id:
-        raise BenchmarkError("conversation_id is required")
+        raise BenchmarkError("Say which chat this is for.")
     if name is None:
         _guards.pop(conversation_id, None)
         return

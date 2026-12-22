@@ -22,6 +22,10 @@ except ImportError:  # pragma: no cover - exercised only where it is missing
 
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 
+# The largest whole number SQLite holds. A route that takes one checks it first:
+# past this the query fails as an OverflowError, an HTTP 500.
+MAX_INT = 2**63 - 1
+
 # CRS §4.4 — bump when schema.sql changes, and add a migration below.
 #
 # v3 adds `execution_sessions`. Pure table additions need no migration entry:

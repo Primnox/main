@@ -49,10 +49,12 @@ def _write(conversation_id: str, count: int, pending: str | None) -> None:
     with db.tx() as c:
         c.execute(
             "INSERT INTO study_chat_offers (conversation_id, declines, pending_turn, updated_at)"
-            " VALUES (?,?,?,?) ON CONFLICT(conversation_id) DO UPDATE SET"
+            # A chat deleted while its offer was still on screen has nothing left to count.
+            " SELECT ?,?,?,? WHERE EXISTS (SELECT 1 FROM conversations WHERE id = ?)"
+            " ON CONFLICT(conversation_id) DO UPDATE SET"
             " declines = excluded.declines, pending_turn = excluded.pending_turn,"
             " updated_at = excluded.updated_at",
-            (conversation_id, count, pending, _now()))
+            (conversation_id, count, pending, _now(), conversation_id))
 
 
 def accepted(conversation_id: str) -> None:

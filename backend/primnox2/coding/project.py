@@ -474,7 +474,11 @@ def folder_branches(folder: str) -> dict:
     """Branches of a folder before any session exists, for the start screen.
     A folder that isn't a repository, or a PC without git, has none."""
     path = Path(folder or "")
-    if not folder or not path.is_dir():
+    try:
+        there = bool(folder) and path.is_dir()
+    except (OSError, ValueError):       # a name too long for the disk, or one with a NUL in it
+        there = False
+    if not there:
         return {"branches": [], "current": None, "repo": False}
     try:
         return {**branches(path), "repo": True}

@@ -17,6 +17,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
 from ..agenda import service as agenda
+from ..request_body import json_object
 from ..workspaces import service as workspaces
 from . import catalog, google
 from .net import IntegrationError
@@ -37,7 +38,7 @@ def list_integrations() -> dict:
 
 @router.post("/integrations/{integration_id}/connect")
 async def connect_integration(integration_id: str, request: Request) -> dict:
-    body = await request.json() if await request.body() else {}
+    body = await json_object(request)
     return await _run(lambda: catalog.connect(integration_id, body.get("fields") or {}))
 
 
@@ -64,7 +65,7 @@ async def _run(fn):
 
 @router.post("/integrations/google/authorize")
 async def google_authorize(request: Request) -> dict:
-    body = await request.json() if await request.body() else {}
+    body = await json_object(request)
     # Google accepts any port on the loopback address for a Desktop client, so
     # the redirect is built from whatever port this backend is actually on.
     port = request.url.port or 4109
@@ -118,7 +119,7 @@ def calendar_events(start: str, end: str, q: str | None = None) -> dict:
 
 @router.post("/calendar/events")
 async def create_event(request: Request) -> dict:
-    body = await request.json()
+    body = await json_object(request)
     try:
         return agenda.create(body.get("title") or "", body.get("start"), body.get("end"),
                              all_day=bool(body.get("all_day")), location=body.get("location"), notes=body.get("notes"))
@@ -128,7 +129,7 @@ async def create_event(request: Request) -> dict:
 
 @router.patch("/calendar/events/{event_id}")
 async def update_event(event_id: str, request: Request) -> dict:
-    body = await request.json()
+    body = await json_object(request)
     if event_id.startswith("google:"):
         _fail(IntegrationError("Google Calendar events are read-only in Primnox."), 403)
     try:
@@ -153,7 +154,7 @@ NOTE_PATH = "note.md"
 
 @router.post("/workspaces")
 async def create_note(request: Request) -> dict:
-    body = await request.json()
+    body = await json_object(request)
     title = str(body.get("title") or "").strip() or "Untitled note"
     content = str(body.get("content") or "")
     result = workspaces.create("markdown", title, {NOTE_PATH: content}, summary="created in Notes")
@@ -162,10 +163,10 @@ async def create_note(request: Request) -> dict:
 
 @router.post("/workspaces/{workspace_id}/files")
 async def save_workspace_files(workspace_id: str, request: Request) -> dict:
-    body = await request.json()
+    body = await json_object(request)
     files = body.get("files")
     if not isinstance(files, dict) or not files or not all(isinstance(v, str) for v in files.values()):
-        _fail(ValueError("files must be an object of path → text."))
+        _fail(ValueError("There was nothing to save in that note."))
     try:
         result = workspaces.update(workspace_id, files, summary=str(body.get("summary") or "edited in Notes"))
     except KeyError as exc:

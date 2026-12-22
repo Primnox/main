@@ -19,7 +19,7 @@ import shutil
 import threading
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, File, Form, HTTPException, Path as PathParam, Query, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -47,6 +47,7 @@ from .settings import tunables
 from .sandbox import manager as sandbox
 from .sandbox import supervisor
 from .kernel.trace import recorder
+from .request_body import json_object
 from .storage import db, vault
 from .account import backup as account_backup
 from .account import checkin as account_checkin
@@ -721,7 +722,7 @@ def list_conversations(archived: bool = False, include_code: bool = False) -> di
 
 
 @app.get("/usage")
-async def usage_summary(since: int | None = None, session: bool = False,
+async def usage_summary(since: int | None = Query(None, ge=0, le=db.MAX_INT), session: bool = False,
                         conversation_id: str | None = None) -> dict:
     """Tokens, replies and known cost, by model and by chat (chat/usage.py).
     `session` counts from when this backend started."""
@@ -2169,7 +2170,7 @@ async def preview_skill(request: Request) -> dict:
     """What adding would save: the user reads this before Add."""
     from .skills import finder
 
-    body = await request.json()
+    body = await json_object(request)
     try:
         p = await run_in_threadpool(finder.preview, str(body.get("url") or ""))
     except ValueError as exc:
@@ -2181,7 +2182,7 @@ async def preview_skill(request: Request) -> dict:
 async def install_skill(request: Request) -> dict:
     from .skills import finder
 
-    body = await request.json()
+    body = await json_object(request)
     try:
         return await run_in_threadpool(finder.install, str(body.get("url") or ""))
     except ValueError as exc:
@@ -2193,7 +2194,7 @@ async def design_skill(request: Request) -> dict:
     """The model writes a skill for what the user asked. A draft: nothing is saved."""
     from .skills import maker
 
-    body = await request.json()
+    body = await json_object(request)
     current = body.get("current")
     try:
         return await run_in_threadpool(maker.design, str(body.get("ask") or ""),
@@ -2207,7 +2208,7 @@ async def save_skill(request: Request) -> dict:
     """Keep a skill the user made, or their changes to it (`name`)."""
     from .skills import maker
 
-    body = await request.json()
+    body = await json_object(request)
     try:
         return await run_in_threadpool(maker.save, body, str(body.get("name") or "") or None)
     except ValueError as exc:
@@ -2228,7 +2229,7 @@ async def read_one_skill(name: str) -> dict:
 async def switch_skill(name: str, request: Request) -> dict:
     from .skills import maker
 
-    body = await request.json()
+    body = await json_object(request)
     if not await run_in_threadpool(maker.detail, name):
         raise HTTPException(status_code=404, detail="That skill is no longer here.")
     await run_in_threadpool(maker.switch, name, bool(body.get("on")))
@@ -2412,7 +2413,7 @@ def recently_organised(days: int = 7, limit: int = 50) -> dict:
 
 
 @app.post("/memories/organised/{action_id}/undo")
-def undo_organised(action_id: int) -> dict:
+def undo_organised(action_id: int = PathParam(le=db.MAX_INT)) -> dict:
     from .memory import folders
     if not folders.undo(action_id):
         raise HTTPException(
