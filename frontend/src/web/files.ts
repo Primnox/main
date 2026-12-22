@@ -118,6 +118,13 @@ export class FileMissing extends Error {
   }
 }
 
+/** The account keeps as many files as it may (web/server/src/r2.ts, migration 0013). */
+export class FilesFull extends Error {
+  constructor() {
+    super('Your file storage is full. Delete files you don\u2019t need in the Library to make room.');
+  }
+}
+
 /** Supabase Storage's REST API, as the signed-in person (their own folder only). */
 export function supabaseBlobs(opts: {
   url: string;
@@ -147,6 +154,8 @@ export function supabaseBlobs(opts: {
         headers: await headers({ 'content-type': 'application/octet-stream', 'x-upsert': 'true' }),
         body: sealed as unknown as BodyInit,
       });
+      // It is always this person's own folder, so the only rule that can refuse it is the one about room.
+      if (!res.ok && /row-level security/i.test(await res.text().catch(() => ''))) throw new FilesFull();
       if (!res.ok) throw new Error(`storage put ${res.status}`);
     },
     async get(id) {
@@ -175,6 +184,7 @@ export function r2Blobs(opts: { api: string; accessToken: () => Promise<string>;
       headers: { authorization: `Bearer ${await opts.accessToken()}`, 'content-type': 'application/json' },
       body: JSON.stringify({ action, size }),
     });
+    if (res.status === 507) throw new FilesFull();
     if (!res.ok) throw new Error(`storage link ${res.status}`);
     return ((await res.json()) as { url: string }).url;
   };

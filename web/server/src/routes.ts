@@ -20,7 +20,7 @@ import { isPaused, nudge, usageFor } from './tester-limits-db.js';
 import { registerAdmin, roleOf } from './admin.js';
 import { DocsGate, registerDocsSite, registerDocsTicket } from './docs.js';
 import { pgDevicesDb, registerDevices, watchSessions } from './devices.js';
-import { r2FromEnv, registerFileLinks } from './r2.js';
+import { measureR2, r2FromEnv, registerFileLinks } from './r2.js';
 import { Room, measureIn, roomHook } from './room.js';
 
 export interface RouteDeps {
@@ -153,7 +153,7 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     registerAdmin(r);
     registerDevices(r, devices);
     registerDocsTicket(r, docs);
-    registerFileLinks(r, r2);
+    registerFileLinks(r, r2, r2 ? new Room(config.accountFilesMb * 1024 * 1024, measureR2(r2)) : undefined);
 
     // CRS/1.0-W §4.3 — open a new turn; return before any model work.
     r.post<{ Params: { id: string }; Body: StartTurnBody }>(

@@ -1,16 +1,17 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { MAX_OBJECT_BYTES, presign, r2FromEnv, registerFileLinks, type R2Config } from './r2.js';
+import { MAX_OBJECT_BYTES, measureR2, presign, r2FromEnv, registerFileLinks, type R2Config } from './r2.js';
+import { Room } from './room.js';
 
 const ME = '11111111-1111-1111-1111-111111111111';
 const R2: R2Config = { accountId: 'acct', accessKeyId: 'id', secretAccessKey: 'shh-secret', bucket: 'files' };
 const NOW = new Date('2026-12-22T10:00:00Z');
 
-async function server(r2: R2Config | null): Promise<FastifyInstance> {
+async function server(r2: R2Config | null, room?: Room): Promise<FastifyInstance> {
   const app = Fastify();
   app.register(async (r) => {
     r.addHook('preHandler', async (req) => { req.principal = { userId: ME }; });
-    registerFileLinks(r, r2, () => NOW);
+    registerFileLinks(r, r2, room, () => NOW);
   });
   await app.ready();
   return app;
@@ -58,5 +59,31 @@ describe('links to files in R2', () => {
     const off = await server(r2FromEnv({}));
     expect((await off.inject({ method: 'POST', url: '/files/asset_1/link', payload: { action: 'get' } })).statusCode).toBe(503);
     expect(() => r2FromEnv({ R2_BUCKET: 'files' })).toThrow('R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY');
+  });
+
+  it('adds up a folder page by page, asking only about that person', async () => {
+    const asked: URL[] = [];
+    const page = (sizes: number[], next = '') =>
+      new Response(`<ListBucketResult>${sizes.map((n) => `<Contents><Key>k</Key><Size>${n}</Size></Contents>`).join('')}${next && `<NextContinuationToken>${next}</NextContinuationToken>`}</ListBucketResult>`);
+    const used = await measureR2(R2, () => NOW, (async (url: string) => {
+      asked.push(new URL(url));
+      return asked.length === 1 ? page([100, 20], 'a&amp;b=') : page([3]);
+    }) as unknown as typeof fetch)(ME);
+    expect(used).toBe(123);
+    expect(asked.map((u) => [u.pathname, u.searchParams.get('prefix'), u.searchParams.get('continuation-token')])).toEqual([['/files', `${ME}/`, null], ['/files', `${ME}/`, 'a&b=']]);
+    // Signed in alphabetical order, or R2 refuses it.
+    const names = [...asked[1]!.searchParams.keys()].filter((k) => k !== 'X-Amz-Signature');
+    expect(names).toEqual([...names].sort());
+  });
+
+  it('stops signing uploads for a full account, and says so when R2 can’t be asked', async () => {
+    const put = (a: FastifyInstance, size: number) => a.inject({ method: 'POST', url: '/files/asset_1/link', payload: { action: 'put', size } });
+    const full = await server(R2, new Room(1000, async () => 900));
+    expect((await put(full, 100)).statusCode).toBe(200);
+    const no = await put(full, 100);
+    expect([no.statusCode, no.json().error]).toEqual([507, 'Your file storage is full. Delete files you don’t need to make room.']);
+    expect((await full.inject({ method: 'POST', url: '/files/asset_1/link', payload: { action: 'delete' } })).statusCode).toBe(200);
+    const down = await server(R2, new Room(1000, async () => { throw new Error('no'); }));
+    expect((await put(down, 1)).statusCode).toBe(502);
   });
 });

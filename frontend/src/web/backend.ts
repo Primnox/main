@@ -17,7 +17,7 @@ import { AdminError, type AdminApi, type Limits, type Role } from './admin';
 import { openChats } from './adminChats';
 import { DevicesError, type DevicesApi } from './devices';
 import { applyEdits, editsIn } from '../lib/patchText';
-import { FileMissing, Files, KEEP_VERSIONS, MAX_FILE_BYTES, isOffice, kindOf, readBytes, toBase64, type FileMeta } from './files';
+import { FileMissing, Files, FilesFull, KEEP_VERSIONS, MAX_FILE_BYTES, isOffice, kindOf, readBytes, toBase64, type FileMeta } from './files';
 import { EventBus, FakeSocket } from './bus';
 import { toModelProfile } from './profiles';
 import { TESTER_PROFILE_NAME, limitMessage, type TesterUsage } from '../../../web/client/src/model/testerCredit';
@@ -1082,7 +1082,8 @@ export class WebBackend {
       };
       try {
         await this.files.put(f.id, await readBytes(file));
-      } catch {
+      } catch (e) {
+        if (e instanceof FilesFull) throw new HttpError(507, e.message);
         throw new HttpError(503, `${name} couldn\u2019t be uploaded. Check your connection, then try again.`);
       }
       this.store.files.unshift(f);
@@ -1126,8 +1127,9 @@ export class WebBackend {
     this.on('DELETE', '/assets/{id}', async (_r, { id }) => {
       const f = this.store.files.find((x) => x.id === id);
       if (!f) return { deleted: true };
-      // As on desktop: a file sent in a chat stays with that chat.
-      if (f.sent) return { deleted: false };
+      // As on desktop: a file sent in a chat stays with that chat, for as long as there is one. `sent` alone kept
+      // the files of deleted chats for good, with no way to remove them.
+      if (f.sent && (await this.inAChat(id))) return { deleted: false };
       this.store.files = this.store.files.filter((x) => x.id !== id);
       await this.store.saveFiles();
       for (const b of [f.blob ?? id, ...(f.past ?? []).map((p) => p.blob)]) await this.files?.del(b).catch(() => undefined);
@@ -1140,7 +1142,8 @@ export class WebBackend {
       const blob = `asset_${crypto.randomUUID()}`;
       try {
         await this.files!.put(blob, bytes);
-      } catch {
+      } catch (e) {
+        if (e instanceof FilesFull) throw new HttpError(507, e.message);
         throw new HttpError(503, 'Your changes couldn\u2019t be saved. Check your connection, then try again.');
       }
       const past = [...(f.past ?? []), { blob: f.blob ?? f.id, version: number(f), bytes: f.bytes, at: f.changed_at ?? f.created_at, summary: f.summary ?? 'created' }];
@@ -1169,6 +1172,13 @@ export class WebBackend {
       if (!was || !this.files) throw new HttpError(404, 'That file or version no longer exists.');
       return keep(f, await this.files.get(was.blob), `reverted to v${was.version}`);
     });
+  }
+
+  /** Whether a message in any chat still has this file. */
+  private async inAChat(id: string): Promise<boolean> {
+    for (const c of this.store.conversations.values())
+      if ((await this.store.turnsOf(c.id)).some((t) => t.assets?.some((a) => a.id === id))) return true;
+    return false;
   }
 
   private async fileBytes(f: FileMeta): Promise<Uint8Array> {

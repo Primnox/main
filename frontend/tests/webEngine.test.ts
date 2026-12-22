@@ -38,7 +38,7 @@ function router(reply: string, gapMs = 0) {
 type World = { dek: CryptoKey; api: MemoryRecordsApi; hub: MemoryLiveHub };
 const world = async (): Promise<World> => ({ dek: await newKey(), api: new MemoryRecordsApi(), hub: new MemoryLiveHub() });
 
-async function device(w: World, opts: { cache?: Cache; api?: RecordsApi; reply?: string; gapMs?: number } = {}) {
+async function device(w: World, opts: { cache?: Cache; api?: RecordsApi; reply?: string; gapMs?: number; batchMs?: number } = {}) {
   let keys = { profiles: [MODEL], active: MODEL.name as string | null };
   const engine = new Engine({
     dek: w.dek,
@@ -47,7 +47,7 @@ async function device(w: World, opts: { cache?: Cache; api?: RecordsApi; reply?:
     cache: opts.cache ?? memoryCache(),
     kv: memoryKV(),
     keys: { load: () => keys, save: async (profiles, active) => void (keys = { profiles, active }) },
-    batchMs: 5,
+    batchMs: opts.batchMs ?? 5,
   });
   const backend = new WebBackend({ store: engine, router: router(opts.reply ?? 'Hello there friend', opts.gapMs), flushMs: 5 });
   const seen: { kind: string; payload: any; conversation_id: string | null }[] = [];
@@ -76,7 +76,8 @@ async function chat(d: Awaited<ReturnType<typeof device>>, text: string) {
 describe('engine v2', () => {
   it('an exchange is two rows and two requests, sealed', async () => {
     const w = await world();
-    const a = await device(w);
+    // Requests are counted here: on a busy machine 5 ms was too short to gather a new chat's two rows.
+    const a = await device(w, { batchMs: 100 });
     await a.call('GET', '/health');
     const putsBefore = w.api.puts;
     const id = await chat(a, 'Plan a weekend in Lisbon');

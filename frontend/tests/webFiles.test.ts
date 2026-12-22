@@ -184,4 +184,41 @@ describe('Primnox Web attachments', () => {
     expect(old.size()).toBe(0);
     await expect(s.get('asset_old')).rejects.toThrow('no longer stored');
   });
+
+  it('a sent file stays with its chat, and can go once every chat with it is deleted', async () => {
+    const { b, blobs, cid } = await setup();
+    const { json } = await upload(b, new File(['the plan'], 'plan.txt', { type: 'text/plain' }), cid);
+    const id = (json as { id: string }).id;
+    await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'Read this', asset_ids: [id] });
+    await settle(b, cid);
+    const other = ((await call(b, 'POST', '/conversations', { title: 'Second' })).json as { id: string }).id;
+    await call(b, 'POST', `/conversations/${other}/turns`, { text: 'And here', asset_ids: [id] });
+    await settle(b, other);
+
+    const remove = async () => (await call(b, 'DELETE', `/assets/${id}`)).json;
+    expect(await remove()).toEqual({ deleted: false });
+    await call(b, 'DELETE', `/conversations/${cid}`);
+    expect(await remove()).toEqual({ deleted: false }); // the second chat still has it
+    await call(b, 'DELETE', `/conversations/${other}`);
+    expect(blobs.size()).toBe(1); // deleting a chat keeps its files, as on desktop
+    expect(await remove()).toEqual({ deleted: true });
+    expect(blobs.size()).toBe(0);
+  });
+
+  it('says the storage is full, from either place files are kept', async () => {
+    const dek = await dekP;
+    const full = /storage is full\. Delete files you don.t need in the Library/;
+    const supabase = supabaseBlobs({
+      url: 'https://x.supabase.co', anonKey: 'anon', userId: () => 'u1', accessToken: async () => 't',
+      fetchImpl: (async () => Response.json({ statusCode: '403', message: 'new row violates row-level security policy' }, { status: 400 })) as unknown as typeof fetch,
+    });
+    const r2 = r2Blobs({ api: 'https://api.test', accessToken: async () => 't', fetchImpl: (async () => Response.json({}, { status: 507 })) as unknown as typeof fetch });
+    for (const where of [supabase, r2]) {
+      const b = new WebBackend({ kv: memoryKV(), router: router() as never, files: new Files(where, () => dek) });
+      const res = await upload(b, new File(['x'], 'x.txt', { type: 'text/plain' }));
+      expect(res.status).toBe(507);
+      expect((res.json as { detail: string }).detail).toMatch(full);
+      expect(((await call(b, 'GET', '/assets')).json as { assets: unknown[] }).assets).toEqual([]);
+    }
+  });
 });

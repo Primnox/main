@@ -19,6 +19,7 @@ const ROW = 250;
 const DELETE_SLACK = 1.1;
 /** Accounts whose sum is remembered. Forgetting one costs one more measurement. */
 const MOST = 5000;
+const FULL_MS = 3000;
 
 export type Measure = (userId: string) => Promise<number>;
 
@@ -26,10 +27,13 @@ export class Room {
   private used = new Map<string, number>();
   /** Let in and not yet in the database, so a measurement misses it: many requests at once would each find the account empty. */
   private coming = new Map<string, number>();
+  /** When an account was last measured and found full. */
+  private fullAt = new Map<string, number>();
 
   constructor(
     private limit: number,
     private measure: Measure,
+    private now: () => number = Date.now,
   ) {}
 
   /** Whether `bytes` more fit. Counted as kept when they do. */
@@ -38,12 +42,17 @@ export class Room {
     const limit = deleting ? this.limit * DELETE_SLACK : this.limit;
     let used = this.used.get(userId);
     if (used === undefined || used + bytes > limit) {
+      // Found full a moment ago: somebody asking 600 times a minute isn't measured 600 times.
+      if (!deleting && this.now() - (this.fullAt.get(userId) ?? -Infinity) < FULL_MS) return false;
       const stored = await this.measure(userId);
       used = stored + (this.coming.get(userId) ?? 0); // read after the wait, when the others have been counted
     }
     const fits = used + bytes <= limit;
     this.used.delete(userId); // to the end, so the first key is the one quiet longest
     this.used.set(userId, fits ? used + bytes : used);
+    if (fits || deleting) this.fullAt.delete(userId);
+    else this.fullAt.set(userId, this.now());
+    if (this.fullAt.size > MOST) this.fullAt.delete(this.fullAt.keys().next().value!);
     if (this.used.size > MOST) this.used.delete(this.used.keys().next().value!);
     if (fits) this.coming.set(userId, (this.coming.get(userId) ?? 0) + bytes);
     return fits;

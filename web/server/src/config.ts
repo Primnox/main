@@ -30,6 +30,8 @@ export const config = {
   rateLimitPerMin: num('RATE_LIMIT_PER_MIN', 600),
   // What one account may keep in the shared database (room.ts). 0 turns it off.
   accountRoomMb: num('ACCOUNT_ROOM_MB', 50),
+  // And in files, once they are in R2 (r2.ts). Supabase's bucket has its own limit, in migration 0013.
+  accountFilesMb: num('ACCOUNT_FILES_MB', 1000),
   syncDebounceMs: num('SYNC_DEBOUNCE_MS', 5000),
   clientOrigin: process.env.CLIENT_ORIGIN ?? '*',
   // Where pages served from here (the docs, docs.ts) send people back to.

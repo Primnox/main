@@ -33,6 +33,22 @@ describe('room for each account', () => {
     expect(await room.take('a', 200, true)).toBe(false);
   });
 
+  it('a full account isn’t measured over and over, and is let in soon after it makes room', async () => {
+    let t = 0, asked = 0, stored = 100;
+    const room = new Room(100, async () => { asked++; return stored; }, () => t);
+    for (let i = 0; i < 50; i++) expect(await room.take('a', 10)).toBe(false);
+    expect(asked).toBe(1);
+    expect(await room.take('a', 1, true)).toBe(true); // a deletion, after which it is worth asking again
+    stored = 50;
+    expect(await room.take('a', 10)).toBe(true);
+    stored = 100;
+    expect(await room.take('a', 90)).toBe(false);
+    stored = 0;
+    room.done('a', 11);
+    t = 3000;
+    expect(await room.take('a', 90)).toBe(true);
+  });
+
   it('0 turns it off', async () => {
     const room = new Room(0, async () => { throw new Error('not asked'); });
     expect(await room.take('a', 1e12)).toBe(true);

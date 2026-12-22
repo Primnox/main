@@ -67,3 +67,23 @@ describe('row-level security', () => {
     expect(all).not.toMatch(/create policy \S+ on (event_seq|min_retained_seq|schema_migrations)\b/i);
   });
 });
+
+/* What a person writes straight to Supabase never passes the server's own limit (room.ts). */
+describe('what can be written without the server', () => {
+  const fix = read('0013_room_for_direct_writes.sql');
+
+  it('has a limit on every table and bucket still open to it', () => {
+    for (const t of ['devices', 'beta_key_escrow']) {
+      expect(fix).toMatch(new RegExp(`create trigger \\S+ before insert on ${t}\\b`));
+      expect(fix).toMatch(new RegExp(`alter table ${t} add constraint`));
+    }
+    const adds = fix.split(/create policy/).filter((p) => /on storage\.objects\s+for (insert|update)/.test(p));
+    expect(adds).toHaveLength(2);
+    for (const p of adds) expect(p).toContain('private.room_for_files()');
+  });
+
+  it('leaves the passphrase copies to the server', () => {
+    expect(fix).toMatch(/drop policy if exists beta_passphrase_escrow_owner/);
+    expect(fix).toMatch(/create policy beta_passphrase_escrow_read_own on beta_passphrase_escrow\s+for select/);
+  });
+});

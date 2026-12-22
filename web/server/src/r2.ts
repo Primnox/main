@@ -15,6 +15,7 @@
 
 import { createHash, createHmac } from 'node:crypto';
 import type { FastifyInstance, FastifyReply } from 'fastify';
+import { Room, type Measure } from './room.js';
 
 export interface R2Config {
   accountId: string;
@@ -46,6 +47,8 @@ export function presign(o: {
   now: Date;
   /** Headers the request must carry exactly as signed, besides host. */
   headers?: Record<string, string>;
+  /** Other things the address asks for, signed with the rest. */
+  query?: Record<string, string>;
 }): string {
   const stamp = o.now.toISOString().replace(/[-:]|\.\d{3}/g, '');
   const day = stamp.slice(0, 8);
@@ -60,8 +63,10 @@ export function presign(o: {
     ['X-Amz-Date', stamp],
     ['X-Amz-Expires', String(o.expires)],
     ['X-Amz-SignedHeaders', signed],
+    ...Object.entries(o.query ?? {}),
   ]
     .map(([k, v]) => `${enc(k!)}=${enc(v!)}`)
+    .sort() // SigV4 signs them in order
     .join('&');
   const path = o.path.split('/').map(enc).join('/');
   const canonical = [o.method, path, query, ...headers.map(([k, v]) => `${k}:${v}`), '', signed, 'UNSIGNED-PAYLOAD'].join('\n');
@@ -84,11 +89,41 @@ export function r2FromEnv(env: NodeJS.ProcessEnv = process.env): R2Config | null
   };
 }
 
+/** What a person's folder holds, added up from R2's own list. Supabase's bucket has a policy for this
+    (migration 0013); R2 takes whatever a link allows, and past 10 GB it is paid for. */
+export function measureR2(r2: R2Config, now: () => Date = () => new Date(), fetchImpl: typeof fetch = fetch): Measure {
+  return async (userId) => {
+    let used = 0;
+    let more = '';
+    do {
+      const res = await fetchImpl(
+        presign({
+          method: 'GET',
+          host: `${r2.accountId}.r2.cloudflarestorage.com`,
+          path: `/${r2.bucket}`,
+          accessKeyId: r2.accessKeyId,
+          secretAccessKey: r2.secretAccessKey,
+          region: 'auto',
+          expires: 60,
+          now: now(),
+          query: { 'list-type': '2', prefix: `${userId}/`, ...(more ? { 'continuation-token': more } : {}) },
+        }),
+        { signal: AbortSignal.timeout(10_000) },
+      );
+      if (!res.ok) throw new Error(`R2 list ${res.status}`);
+      const xml = await res.text();
+      for (const m of xml.matchAll(/<Size>(\d+)<\/Size>/g)) used += Number(m[1]);
+      more = (/<NextContinuationToken>([^<]+)</.exec(xml)?.[1] ?? '').replace(/&amp;/g, '&');
+    } while (more);
+    return used;
+  };
+}
+
 const FILE_ID = /^[a-z]{2,8}_[0-9a-z-]{1,80}$/i;
 const refuse = (reply: FastifyReply, code: number, error: string) => reply.code(code).send({ error });
 
 /** Inside the signed-in scope (routes.ts). */
-export function registerFileLinks(r: FastifyInstance, r2: R2Config | null, now: () => Date = () => new Date()): void {
+export function registerFileLinks(r: FastifyInstance, r2: R2Config | null, room?: Room, now: () => Date = () => new Date()): void {
   r.post<{ Params: { id: string }; Body: { action?: unknown; size?: unknown } | null }>('/files/:id/link', async (req, reply) => {
     reply.header('cache-control', 'no-store');
     if (!r2) return refuse(reply, 503, 'File storage isn’t set up on this server yet.');
@@ -102,6 +137,17 @@ export function registerFileLinks(r: FastifyInstance, r2: R2Config | null, now: 
       if (!Number.isInteger(size) || (size as number) <= 0) return refuse(reply, 400, 'Say how big the file is before uploading it.');
       if ((size as number) > MAX_OBJECT_BYTES) return refuse(reply, 413, 'That file is too big. Files can be up to 20 MB.');
       headers['content-length'] = String(size);
+      const who = req.principal!.userId;
+      let fits: boolean;
+      try {
+        fits = room ? await room.take(who, size as number) : true;
+      } catch {
+        req.log.warn('R2 could not be asked how much an account keeps');
+        return refuse(reply, 502, 'File storage didn’t answer. Try again in a minute.');
+      }
+      if (!fits) return refuse(reply, 507, 'Your file storage is full. Delete files you don’t need to make room.');
+      // The upload goes to R2, not through here, so it counts as on its way for as long as the link works.
+      setTimeout(() => room?.done(who, size as number), LINK_SECONDS * 1000).unref();
     }
     return {
       url: presign({

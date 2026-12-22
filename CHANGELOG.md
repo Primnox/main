@@ -3,7 +3,9 @@
 ## Unreleased
 
 - **Primnox Web: one account can't fill the database.** Each has room for about 50 MB of chats (`ACCOUNT_ROOM_MB`). A full one is
-  told so at once, keeps new messages in the browser, and saves them when some chats are deleted.
+  told so at once, keeps new messages in the browser, and saves them when some chats are deleted. Attached files have a limit
+  too, wherever they are kept (migration 0013, `ACCOUNT_FILES_MB`).
+- **Primnox Web: files of a deleted chat can be deleted.** They stayed in storage for good, and the Library refused to remove them.
 - **A tester's credit key is always switched off.** If OpenRouter was down when somebody's role was removed, the page said to
   try again, but trying again did nothing and the key went on working. It is now retried.
 - **Web fetches can't be pointed inward by an unusual address.** Private addresses written inside certain IPv6 ones passed as public.
