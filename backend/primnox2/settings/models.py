@@ -1027,8 +1027,16 @@ def activate(name: str) -> dict:
     return profile
 
 
+# Read as this file loads: later the same variables are written by the settings and the profiles.
+_GIVEN = bool(os.getenv("PRIMNOX_BASE_URL", "").strip() and os.getenv("PRIMNOX_MODEL", "").strip())
+
+
 def apply_active() -> str | None:
     """Re-apply the active profile at boot. Returns its name, or None."""
+    if _GIVEN:
+        # Someone started this engine with a model of their own (documentation: environment.md). It
+        # held on the first start only: from the second, the saved profile replaced it.
+        return None
     name = active_name()
     if not name:
         return None

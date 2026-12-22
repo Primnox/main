@@ -44,6 +44,14 @@ FLUSH_TOKENS = 5
 # ingestion does not hold a conversation open indefinitely.
 ASSET_WAIT_S = 120
 
+# Replies being written at once, across chats and Code sessions. A reply holds a worker for as long as
+# the model takes, so at three the fourth chat's question wasn't sent until one of the others had ended:
+# 8 chats with 2-second replies left the last waiting 4.3 s, and real replies take a minute (2026-12-22).
+# A model on this computer has a line of its own (models/local_slots.py).
+CHATS_AT_ONCE = 8
+# Reading files and building indexes is work for this computer's processor, so not more of that than before.
+BACKGROUND_AT_ONCE = 3
+
 
 def _predicted_steps(question: str) -> int:
     """How many tool steps this question looks like it needs.
@@ -136,7 +144,7 @@ def enqueue(turn_id: str | None, kind: str, payload: dict, *, idempotent: bool =
 
 
 class Scheduler:
-    def __init__(self, workers: int = 3) -> None:
+    def __init__(self, workers: int = CHATS_AT_ONCE) -> None:
         self.workers = workers
         self._threads: list[threading.Thread] = []
         self._stop = threading.Event()
@@ -230,6 +238,9 @@ class Scheduler:
         if job is not None:
             return job
 
+        # Most looks find nothing. This one takes no lock; BEGIN IMMEDIATE below takes the only writer's.
+        if db.connect().execute("SELECT 1 FROM jobs WHERE status='queued' LIMIT 1").fetchone() is None:
+            return None
         with db.tx() as c:
             # One reply at a time per conversation (tracker 2.7). With several
             # workers, a second message sent while the first reply streamed
@@ -239,7 +250,9 @@ class Scheduler:
             # a job a handler forgot to finish can't hold the conversation
             # forever.
             row = c.execute(
-                "SELECT j.* FROM jobs j WHERE j.status='queued' AND NOT ("
+                "SELECT j.* FROM jobs j WHERE j.status='queued'"
+                "  AND (j.kind GLOB 'chat.*' OR (SELECT COUNT(*) FROM jobs b WHERE b.status='running'"
+                f"        AND b.kind NOT GLOB 'chat.*') < {BACKGROUND_AT_ONCE}) AND NOT ("
                 "  j.kind='chat.reply' AND EXISTS ("
                 "    SELECT 1 FROM jobs r"
                 "      JOIN turns rt ON rt.id = r.turn_id"
@@ -265,6 +278,9 @@ class Scheduler:
                     _wake.wait(timeout=0.5)
                     _wake.clear()
                     continue
+                # Two jobs that arrive together are one wake-up, and the first worker to see it clears
+                # it. Passed on, so the second isn't left for the next look.
+                _wake.set()
                 try:
                     self._run(job)
                 except Exception:

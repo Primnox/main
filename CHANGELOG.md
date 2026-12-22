@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **The engine, measured and mended.** `python -m scripts.engine_bench` runs the real engine against a stand-in model with
+  exact timing: starting, a turn, many chats at once, a long chat, Stop, a crash, a dropped line, leaks. What it found:
+  - *A stumble no longer ends the reply.* A hosted model is asked again after a 5xx or a dropped connection. Ten of thirteen
+    ordinary connection failures weren't recognised as such, so none was retried or moved to another provider.
+  - *Eight chats at once* instead of three: the last of eight waited 4.3 s before its question was even sent, now 0.4 s.
+    Reading files and building indexes can't take the room.
+  - *The Privacy Mirror reads the same text once.* A 300-line file read again after a change took 9.4 s, now 0.6 s.
+  - *A summary that keeps failing* is tried less and less, not after every message.
+  - *A model given by `PRIMNOX_BASE_URL` and `PRIMNOX_MODEL`* holds on every start, not only the first.
 - **Long jobs in parts.** Each run of code starts with the files the answer's earlier runs made. A video rendered in six
   parts was in six folders, and the step that joins them found none.
 - **Search finds every word, in any order**, and `"a quoted phrase"` exactly; what you typed word for word comes first. It

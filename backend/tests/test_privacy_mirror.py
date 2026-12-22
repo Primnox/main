@@ -1020,3 +1020,35 @@ def test_real_pii_is_still_scrubbed(monkeypatch, text, value, label):
     out = _tag_once(monkeypatch, text, value, label)
     assert value not in out
     assert "§" in out
+
+
+def test_the_same_text_is_read_by_the_model_once(monkeypatch):
+    """A file read again after a change took as long as the first time: 9.4 s for 300 lines (2026-12-22)."""
+    from primnox2.privacy import mirror
+
+    class Reader:
+        tokenizer = None
+
+        def __init__(self):
+            self.read = []
+
+        def __call__(self, x, batch_size=1):
+            self.read += [x] if isinstance(x, str) else x
+            found = lambda t: [{"entity_group": "FIRSTNAME", "start": t.index("Priya"), "end": t.index("Priya") + 5, "score": 0.99}] if "Priya" in t else []
+            return found(x) if isinstance(x, str) else [found(t) for t in x]
+    reader = Reader()
+    monkeypatch.setattr(mirror, "_pipeline", reader)
+    text = "Priya wrote this line.\nthe same line\nthe same line\nthe same line\nPriya again."
+    first = mirror._detect_spans(text)
+    assert [text[s["start"]:s["end"]] for s in first] == ["Priya", "Priya"]
+    assert len(reader.read) == len(set(reader.read))
+    n = len(reader.read)
+    assert mirror._detect_spans(text) == first and len(reader.read) == n
+    mirror._detect_spans(text + "\nthe one new line")
+    assert len(reader.read) == n + 2                # the whole, and the new line
+
+    # Another model's word is not this one's.
+    other = Reader()
+    monkeypatch.setattr(mirror, "_pipeline", other)
+    mirror._detect_spans(text)
+    assert other.read

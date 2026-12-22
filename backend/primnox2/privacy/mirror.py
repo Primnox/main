@@ -544,6 +544,12 @@ _SENTENCE_END_RE = re.compile(r"[.!?]+(?=\s)|\n")
 # batched at 32 — less than the 4.6s of the single full pass itself.
 _ISOLATION_BATCH_SIZE = 32
 
+# What the model said about a piece of text, by the piece. A file read again after a change is mostly the
+# same lines and the same stretches, and at about 1 ms a word-piece 300 lines of code take 9 s (2026-12-22).
+_said_of: "OrderedDict[str, list[dict]]" = OrderedDict()
+_said_by: object = None
+_SAID_MOST = 8192
+
 
 def _token_windows(text: str) -> "list[tuple[int, str]]":
     """Split `text` into (char_offset, chunk) windows that fit the model.
@@ -957,7 +963,7 @@ def _detect_spans(text: str, trouble: "list[str] | None" = None) -> list[dict]:
     if _pipeline is not None:
         for i, chunk in _token_windows(text):
             try:
-                entities = _pipeline(chunk)  # type: ignore[misc]
+                entities = _said([chunk], 1)[0]
             except Exception as exc:
                 # Still swallowed — a redactor that raises would cost the user
                 # their turn — but no longer silent. This branch means the
@@ -1050,14 +1056,38 @@ def _entity_spans(text: str, offset: int, entities: list[dict]) -> list[dict]:
     return spans
 
 
+def _said(chunks: list[str], batch_size: int) -> "list[list[dict]]":
+    """The model's word on each of these by itself. Each different one is read once, and beside others
+    of its length: a batch is filled up to its longest, so short lines were paying for a long one."""
+    global _said_by
+    pipeline = _pipeline
+    with _found_lock:
+        if _said_by is not pipeline:
+            _said_of.clear()
+            _said_by = pipeline
+        known = {c: _said_of[c] for c in chunks if c in _said_of}
+        for c in known:
+            _said_of.move_to_end(c)
+    new = sorted({c for c in chunks if c not in known}, key=lambda c: (len(c), c))
+    if new:
+        answers = (list(pipeline(new, batch_size=batch_size)) if batch_size > 1  # type: ignore[misc]
+                   else [pipeline(c) for c in new])  # type: ignore[misc]
+        known.update(zip(new, answers))
+        with _found_lock:
+            if _said_by is pipeline:
+                _said_of.update(zip(new, answers))
+                while len(_said_of) > _SAID_MOST:
+                    _said_of.popitem(last=False)
+    return [known[c] for c in chunks]
+
+
 def _isolation_spans(text: str, trouble: "list[str] | None" = None) -> list[dict]:
     """Raw spans from running the model over each sentence on its own."""
     windows = _isolation_windows(text)
     if not windows:
         return []
     try:
-        results = _pipeline([chunk for _, chunk in windows],  # type: ignore[misc]
-                            batch_size=_ISOLATION_BATCH_SIZE)
+        results = _said([chunk for _, chunk in windows], _ISOLATION_BATCH_SIZE)
     except Exception as exc:
         # The full pass has already run, so this leaves exactly the
         # pre-isolation behaviour — which leaks repeated values. Loud for the

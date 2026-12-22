@@ -12,6 +12,7 @@ lead: What is checked, and how to run it.
 | The interface | `frontend/`, `packages/ui/` | `npx vitest run` |
 | Whole pages in real browsers | `qa/web/` | `npx playwright test` |
 | The app itself, doing whole jobs | the top folder | `python -m scripts.harness` |
+| The engine's own speed and how it holds up, with a stand-in model | the top folder | `python -m scripts.engine_bench` |
 
 On Windows, leave out two files that need Linux or a long race:
 

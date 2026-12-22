@@ -1750,6 +1750,7 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
                  if override_profile else routing.chain(policy.max_attempts))
     queue = list(_pinned_first(chain_call, pin_label))
     waited_out: set = set()
+    asked_again: dict = {}
     while queue:
         cand = queue.pop(0)
         if tried >= policy.max_attempts:
@@ -1855,6 +1856,21 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
             failure = failures.from_exception(exc, cand.label, cand.model)
             # The body is read once, above; the turn's error message needs what it said.
             exc.primnox_failure = failure
+            # A provider's stumble (a 502, a dropped line) is asked again first, on the model the
+            # person chose. With one provider, which most people have, one 500 used to end the turn
+            # (2026-12-22), and two in a row paused the provider for half a minute. Not counted
+            # against its health until it has had its tries.
+            pauses = AGAIN_AFTER_S if not queue else AGAIN_AFTER_S[:1]
+            asked = asked_again.get(cand.key, 0)
+            if (failure.type in (failures.PROVIDER_5XX, failures.NETWORK_ERROR) and not cand.is_local
+                    and asked < len(pauses)):
+                asked_again[cand.key] = asked + 1
+                log.warning("%s stumbled (%s); asking it again in %.1fs", cand.label, failure.summary, pauses[asked])
+                note(provider=cand.label, model=cand.model, status="again", reason=failure.type, ms=round(elapsed))
+                if _wait_out(pauses[asked] - 0.5, on_wait):
+                    tried -= 1
+                    queue.insert(0, cand)
+                    continue
             health.record_failure(cand.key, failure, lockout)
             note(provider=cand.label, model=cand.model, status="failed",
                  reason=failure.type, retryable=failure.retryable,
@@ -1963,6 +1979,10 @@ def human_wait(seconds: float) -> str:
 # clear in seconds; anything longer is a daily cap or an outage, and the turn
 # says so instead of hanging.
 SHORT_RATE_WAIT_S = 30.0
+
+# Before asking a hosted model again after its server or the line failed: twice when there is no
+# other to go to, once when there is.
+AGAIN_AFTER_S = (0.6, 2.5)
 
 
 def _wait_out(seconds: float, on_wait: "Callable[[int], bool] | None") -> bool:

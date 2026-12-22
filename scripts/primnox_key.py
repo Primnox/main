@@ -32,4 +32,8 @@ class _WithKey(urllib.request.BaseHandler):
         return req
 
 
-urllib.request.install_opener(urllib.request.build_opener(_WithKey))
+# Added to whatever this program already uses. Put in its place, it took away the engine's own handlers
+# (keys dropped on a redirect, connections kept) from a program that had both.
+_opener = urllib.request._opener or urllib.request.build_opener()
+_opener.add_handler(_WithKey())
+urllib.request.install_opener(_opener)

@@ -80,3 +80,11 @@ def test_the_benchmark_that_drives_the_app_is_given_the_key_and_the_reference_ru
             if t.name == "primnox2-benchmark":
                 t.join(5)
     assert started == ["k" * 64, None]
+
+
+def test_loading_it_leaves_a_programs_own_handlers_in_place():
+    code = ("import urllib.request, sys\nfrom primnox2.models import gateway, keep_alive\nsys.path.insert(0, '../scripts')\nimport primnox_key\n"
+            "kinds = [type(h).__name__ for h in urllib.request._opener.handlers]\n"
+            "print({'_KeySafeRedirect', 'Https', '_WithKey'} <= set(kinds))")
+    out = subprocess.run([sys.executable, "-c", code], cwd=REPO / "backend", capture_output=True, text=True)
+    assert out.stdout.strip() == "True", out.stderr

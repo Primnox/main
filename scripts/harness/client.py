@@ -9,13 +9,16 @@ tree next to it.
 from __future__ import annotations
 
 import json
+import sys
 import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Callable
 
-from scripts import primnox_key  # noqa: F401  - sends the app's key to it
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import primnox_key  # noqa: F401,E402  - sends the app's key to it
 
 TERMINAL = ("completed", "failed", "cancelled")
 
