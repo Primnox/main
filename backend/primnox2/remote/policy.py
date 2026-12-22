@@ -18,6 +18,7 @@ middleware in app.py for anything that arrives with the remote origin.
 from __future__ import annotations
 
 import re
+from urllib.parse import unquote
 
 # The Origin the connector's requests carry. No browser can send it (no page
 # is served from a primnox-remote: scheme), so it names the connector and
@@ -52,9 +53,11 @@ def _clean(path: str) -> str | None:
     bare = path.split("?", 1)[0].split("#", 1)[0]
     if "//" in bare or "\\" in bare or any(seg in (".", "..") for seg in bare.split("/")):
         return None
-    if "%2e" in bare.lower() or "%2f" in bare.lower() or "%5c" in bare.lower():
+    if any(code in bare.lower() for code in ("%2e", "%2f", "%5c")):
         return None
-    return bare
+    # The rules read what the backend will: it answers /%76ault/words as /vault/words, and this
+    # check, looking at the letters as sent, let that through to the second one in app.py.
+    return unquote(bare)
 
 
 def refused(method: str, path: str) -> str | None:

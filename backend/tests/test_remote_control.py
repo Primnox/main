@@ -83,6 +83,9 @@ def test_both_ends_of_a_key_exchange_reach_the_same_secret():
     ("POST", "/models/clis/claude/install"), ("POST", "/integrations/google/authorize"),
     ("GET", "/conversations/../remote"), ("GET", "/code//x"), ("GET", "/x/%2e%2e/remote"),
     ("TRACE", "/health"), ("GET", "relative"),
+    # The same addresses with letters written as codes, which the backend reads as the letters.
+    ("GET", "/%76ault/words"), ("GET", "/remot%65"), ("POST", "/account/%62ackup/disable"),
+    ("GET", "/models/expor%74"), ("GET", "/%2E%2E/remote"),
 ])
 def test_what_stays_on_the_pc(method, path):
     why = policy.refused(method, path)
@@ -93,7 +96,7 @@ def test_what_stays_on_the_pc(method, path):
     ("GET", "/conversations"), ("POST", "/conversations/c1/turns"), ("GET", "/code/sessions"),
     ("POST", "/code/sessions"), ("POST", "/permissions/req_1"), ("GET", "/account"),
     ("GET", "/vault"), ("GET", "/models"), ("POST", "/models/OpenRouter/activate"),
-    ("GET", "/search?q=a%2Fb"),
+    ("GET", "/search?q=a%2Fb"), ("POST", "/models/My%20model%20100%25/activate"),
 ])
 def test_what_a_browser_using_this_pc_can_do(method, path):
     assert policy.refused(method, path) is None

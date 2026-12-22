@@ -107,6 +107,28 @@ class BlockedAddress(IntegrationError):
     pass
 
 
+# IPv6 addresses that stand for an IPv4 one, which `is_global` doesn't look inside: NAT64's prefix and
+# the old "IPv4-compatible" form. 64:ff9b::7f00:1 is 127.0.0.1 behind a NAT64 gateway, and passed as
+# public. The prefix can't simply be refused: on an IPv6-only network (phone hotspots) every ordinary
+# IPv4 site resolves to one, so what counts is the address inside.
+_NAT64 = ipaddress.ip_network("64:ff9b::/96")
+_V4_COMPATIBLE = ipaddress.ip_network("::/96")
+# 6to4 relays, retired (RFC 7526): never a website.
+_RELAY_6TO4 = ipaddress.ip_network("192.88.99.0/24")
+
+
+def _is_public(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    if not ip.is_global or ip.is_multicast:
+        return False
+    if ip.version == 4:
+        return ip not in _RELAY_6TO4
+    if ip.is_site_local or ip in _V4_COMPATIBLE:
+        return False
+    if ip in _NAT64:
+        return _is_public(ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF))
+    return True
+
+
 def _check_public(url: str) -> str:
     """Refuse anything not on the public internet; return the address checked,
     which the request then connects to (see _fetch_as)."""
@@ -127,7 +149,7 @@ def _check_public(url: str) -> str:
         raise IntegrationError(f"Couldn't find {host} — the name doesn't resolve.") from exc
     for info in infos:
         ip = ipaddress.ip_address(info[4][0].split("%")[0])
-        if not ip.is_global or ip.is_multicast:
+        if not _is_public(ip):
             raise BlockedAddress(
                 f"{host} points inside this computer or its local network, which web fetches "
                 "are not allowed to reach."
