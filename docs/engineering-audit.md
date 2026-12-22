@@ -31,7 +31,7 @@ My judgement from the evidence below, out of 10, with the weights proposed. Not 
 |---|---|---|---|
 | Architecture and code quality | 25% | 7 | 254 modules, no import-time cycles; but 77 of them depend on each other in a ring once late imports count, and `_run_chat` is 941 lines with 201 paths through it |
 | Runtime and performance | 20% | 7 | Very low overhead and no leaks; 820 MB at rest, and the Mirror's cost on new text |
-| Agent intelligence | 25% | 7 | Same results as Claude Code on the same model, in about as many calls, on small tasks; on hard ones 8 or 9 of 10 against 10 of 10, and slower |
+| Agent intelligence | 25% | 7 | Same results as Claude Code on the same model, in about as many calls, on small tasks; on 16 hard ones 15 done against 16, and quicker on nine |
 | Reliability and security | 20% | 8 | Survives a kill, a cut line, a refused model; 5,655 tests pass. Until today most dropped connections weren't recognised |
 | Developer experience | 10% | 5 | Unusually good comments and tests; no CI, unpinned builds |
 | **Weighted** | | **7.0** | |
@@ -101,8 +101,46 @@ What was wrong in Primnox, from its traces:
 | 16 of 69 commands in one task were written for another shell, not PowerShell | The answer shows the form that works |
 | A limit of $0.25 a day is used up by about six large tasks | Unchanged: the person's to set |
 
-**Still open:** a request the model misreads is followed down the wrong path for minutes; there is no moment where it is asked
-to stop and think again. And finding callers and definitions (5 below) would shorten the looking around.
+#### After a second round of changes
+
+One run each. Claude Code's times for the first ten are the ones above, from earlier the same day; the last six were run side
+by side. Those six (`--fresh`) were written after the changes, and neither had seen them.
+
+| Task | Primnox | Claude Code | |
+|---|---|---|---|
+| Wrong rows from a query | 49 s | 121 s | Primnox |
+| A new SQL dialect | 359 s | 424 s | Primnox |
+| An optimiser rule | 112 s | 221 s | Primnox |
+| Wrong minimum cut | 87 s | 39 s | Claude Code |
+| NaN weights in every path function | 143 s | 249 s | Primnox |
+| A job that became slow | 16 s | 24 s | Primnox |
+| The wrong column replaced | 567 s | 177 s | Claude Code |
+| Hidden edges listed | 25 s | 27 s | about even |
+| Uploads damaged at the end | **not done**: right for one kind of line ending, wrong for the other | 356 s | Claude Code |
+| Several byte ranges | 112 s | 142 s | Primnox |
+| *New:* a cycle that isn't there | 18 s | 40 s | Primnox |
+| *New:* resumed downloads broken | 25 s | 42 s | Primnox |
+| *New:* empty keys joined | 99 s | 74 s | Claude Code |
+| *New:* many small groups slow | 44 s | 13 s | Claude Code |
+| *New:* compressed request bodies | 130 s | 328 s | Primnox |
+| *New:* earliest arrival | 44 s | 38 s | Claude Code |
+| **Done** | **15 of 16** | **16 of 16** | |
+| **Middle time** | **93 s** | 98 s | |
+
+On the six new ones Primnox took 60 s and $0.0087 a task, Claude Code 89 s and $0.0127. Part of the speed is the company that
+runs the model: Primnox now asks OpenRouter for a quick one, and Claude Code took what it was given. Primnox's bad cases are
+worse than Claude Code's. One run a task: a second round of both, side by side, has not been made.
+
+| Found | Now |
+|---|---|
+| Steps went back to the model as text in our own form while it called in its own: 62 of 2,259 calls came mixed up | They go back as calls and answers; none of the calls since came mixed up |
+| The company running the model was left to chance: 108 to 356 tokens a second | The quickest at about the usual price (`models.speed`) |
+| An edit sent twice refused the command sent with it, and ended the request | The edit is passed over and the command runs |
+| A hung command was waited for until the limit, and what it had started was left running outside Windows | Stopped after a minute of doing nothing, with all it started |
+| Nothing asked the model to step back | After 30 calls with nothing changed it is, and after 60 it asks helpers |
+
+**Still open:** a request the model misreads is followed down the wrong path for minutes: asking it to step back did not help in the
+one case seen, and sending helpers has not been measured. And finding callers and definitions (5 below) would shorten the looking around.
 
 Codex, Cursor, Aider and OpenHands were **not run**. Cursor and Codex can't be pointed at the same model here; Aider and
 OpenHands could be, and `scripts/agent_bench` takes another agent in about thirty lines.
@@ -188,7 +226,7 @@ not for speed.
 | 3 | **The Mirror on new text**: 1 ms a word-piece, 9 s for 300 new lines | Most of Primnox's own time. A smaller model trained for the job, or a GPU where there is one. Not int8 | Large |
 | 4 | **Load the Mirror's model only when a hosted model is used** | 700 MB saved for people on local models | Small |
 | 5 | **Find callers and definitions** (a language server, or tree-sitter) | The clearest gap to Claude Code and Cursor in big projects | Medium |
-| 6 | **Stop and think again**: after many steps with nothing changed, ask the model to go back to the request | One bug took 185 calls down the wrong path | Small |
+| 6 | **A second round of the hard tasks**, both side by side | One run a task can be luck | Small, about $1 |
 | 7 | **Trim the event log**: join the word-by-word events of old replies | It only grows | Medium |
 | 8 | **Task state beside the summary**, then resuming a cut-off turn | Long jobs | Medium |
 | 9 | **Split `_run_chat`** | 201 paths can't be held in anyone's head; do it behind the tests there are | Medium |
