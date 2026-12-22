@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SETTINGS_INDEX, landOnSetting, searchSettings } from '../src/app/settings/settingsIndex';
+import { SETTINGS_INDEX, WEB_SETTINGS, landOnSetting, searchSettings } from '../src/app/settings/settingsIndex';
 import { SETTINGS_TABS } from '../src/app/views/SettingsView';
 
 /* Tracker 4.11 / 11.3: settings found from Ctrl+K and from Settings' own box. */
@@ -31,6 +31,9 @@ describe('the settings index', () => {
   it('every tab has at least one entry and no entry names a tab that does not exist', () => {
     for (const t of SETTINGS_TABS) expect(SETTINGS_INDEX.some((e) => e.tab === t)).toBe(true);
     for (const e of SETTINGS_INDEX) expect(SETTINGS_TABS).toContain(e.tab);
+  });
+  it('the web offers nothing that needs a PC’s own Python', () => {
+    expect(searchSettings('python', WEB_SETTINGS)).toEqual([]);     // the rest: qa/web UI-004, in the app itself
   });
   it('no two entries are the same setting', () => {
     const keys = SETTINGS_INDEX.map((e) => `${e.tab}:${e.label}`);

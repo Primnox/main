@@ -11,6 +11,7 @@ import {
   MenuTrigger,
   Text,
   makeStyles,
+  shorthands,
   tokens,
 } from '@fluentui/react-components';
 import { PnxChevronDown, PnxSettings } from '@primnox/ui';
@@ -43,7 +44,17 @@ const useStyles = makeStyles({
   // ellipsis with the full name on hover (main's fix, same aim).
   triggerLabel: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   chevron: { flex: 'none' },
+  // Fluent stops a menu at 300px, and a model's name beside its provider's broke both over two lines.
+  // The edge: it opens over the message box, which in the dark is the same colour.
+  popover: { maxWidth: 'min(440px, calc(100vw - 24px))', ...shorthands.borderColor(tokens.colorNeutralStroke2) },
+  itemName: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  // The provider gives way first: the model is what is being chosen.
   itemModel: {
+    minWidth: '4em',
+    flexShrink: 1000,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
     color: tokens.colorNeutralForeground3,
     fontSize: tokens.fontSizeBase200,
   },
@@ -128,6 +139,7 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
   return (
     <Menu
       hasCheckmarks
+      positioning={{ overflowBoundaryPadding: 8 }}
       checkedValues={{ model: active ? [active.name] : [], effort: [effort] }}
       onCheckedValueChange={(_, data) => {
         if (data.name === 'effort') {
@@ -144,7 +156,7 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
           <PnxChevronDown fontSize={12} className={styles.chevron} />
         </button>
       </MenuTrigger>
-      <MenuPopover>
+      <MenuPopover className={styles.popover}>
         <MenuList>
           {profiles.map((p) => (
             <MenuItemRadio
@@ -152,7 +164,9 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
               name="model"
               value={p.name}
               disabled={busy === p.name}
-              secondaryContent={<span className={styles.itemModel}>{shown(p) === p.name ? p.model : p.name}</span>}
+              title={`${shown(p)}, ${shown(p) === p.name ? p.model : p.name}`}
+              content={{ className: styles.itemName }}
+              secondaryContent={{ className: styles.itemModel, children: shown(p) === p.name ? p.model : p.name }}
             >
               {shown(p)}
             </MenuItemRadio>

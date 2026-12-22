@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import {
+  Button,
   DialogBody,
   DialogContent,
   DialogSurface,
@@ -10,7 +11,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { Dialog } from './Dialog';
-import { PnxChat, PnxDocument, PnxFlash, PnxFolder, PnxMemory, PnxSearch, PnxSettings } from '@primnox/ui';
+import { PnxChat, PnxDismiss, PnxDocument, PnxFlash, PnxFolder, PnxMemory, PnxSearch, PnxSettings } from '@primnox/ui';
 import { fileKindLabel, GooSpinner } from '@primnox/ui';
 import { api, type AssetRow, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
@@ -37,11 +38,12 @@ const useStyles = makeStyles({
     boxShadow: `0 24px 80px -12px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05)`,
   },
   inputRow: {
+    flex: 1,
+    minWidth: 0,
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalM,
     padding: '14px 18px',
-    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     color: tokens.colorNeutralForeground3,
   },
   input: {
@@ -72,6 +74,10 @@ const useStyles = makeStyles({
     backgroundColor: 'color-mix(in srgb, currentColor 9%, transparent)',
     boxShadow: 'inset 0 -1px 0 color-mix(in srgb, currentColor 14%, transparent)',
   },
+  // Where there is no keyboard: the way out of the box, as something to press.
+  top: { display: 'flex', alignItems: 'center', borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}` },
+  close: { display: 'none', '@media (pointer: coarse) and (hover: none)': { display: 'inline-flex', minWidth: '44px', height: '44px', marginRight: '4px' } },
+  escape: { '@media (pointer: coarse) and (hover: none)': { display: 'none' } },
   footer: {
     display: 'flex',
     alignItems: 'center',
@@ -467,6 +473,7 @@ export function GlobalSearch({
                 aria-labelledby at a title that was never rendered. */}
             <DialogTitle className={styles.srOnly}>Search</DialogTitle>
             <DialogContent className={styles.body}>
+              <div className={styles.top}>
               <label className={styles.inputRow}>
                 <PnxSearch fontSize={20} aria-hidden="true" />
                 <input
@@ -483,8 +490,10 @@ export function GlobalSearch({
                   spellCheck={false}
                   autoComplete="off"
                 />
-                <kbd className={styles.kbd}>Esc</kbd>
+                <kbd className={mergeClasses(styles.kbd, styles.escape)}>Esc</kbd>
               </label>
+              <Button className={styles.close} appearance="subtle" icon={<PnxDismiss />} aria-label="Close search" onClick={close} />
+              </div>
               {groups && (
                 <div className={styles.results} id={listId} {...(groups.length ? { role: 'listbox', 'aria-label': 'Results' } : { role: 'status' })}>
                   {groups.length === 0 &&

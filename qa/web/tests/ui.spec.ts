@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
 import { type App, bot, emailBox, expect, sev, test } from '../rig/fixtures';
 
 const axe = async (app: App, where: string) => {
@@ -273,3 +274,23 @@ for (const [name, size] of [['desk', { width: 1280, height: 800 }], ['phone', { 
     await expect(options).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('.pnx-rail'))).toBe(true);
   });
+test('UI-004 every setting the search offers is there when you open it', sev('S2'), async ({ app }) => {
+  test.setTimeout(180_000);
+  // The list itself, read as text: importing it would bring the app's build settings along.
+  const file = readFileSync(new URL('../../../frontend/src/app/settings/settingsIndex.ts', import.meta.url), 'utf8');
+  const named = (after: string) => new Set([...file.slice(file.indexOf(after)).split(');')[0]!.matchAll(/'([^']+)'/g)].map((m) => m[1]!));
+  const [hidden, tabs] = [named('const DESKTOP_ONLY'), named('const DESKTOP_TABS')];
+  const offered = [...file.matchAll(/\{ tab: '([^']+)', label: '([^']+)'/g)].map((m) => ({ tab: m[1]!, label: m[2]! })).filter((e) => !hidden.has(e.label) && !tabs.has(e.tab));
+  expect(offered.length).toBeGreaterThan(15);
+  await app.settings();
+  const find = app.page.getByPlaceholder('Find a setting');
+  const nowhere: string[] = [];
+  for (const { tab, label } of offered) {
+    await find.fill(label);
+    const hit = app.page.getByRole('option').filter({ hasText: label }).first();
+    if (!(await hit.click({ timeout: 3000 }).then(() => true, () => false))) { nowhere.push(`${tab} › ${label}: not offered`); continue; }
+    if (!(await app.page.locator('.pnx-landed').first().waitFor({ state: 'attached', timeout: 3000 }).then(() => true, () => false))) nowhere.push(`${tab} › ${label}: nothing to land on`);
+    await app.page.waitForFunction(() => !document.querySelector('.pnx-landed'));
+  }
+  expect(nowhere).toEqual([]);
+});

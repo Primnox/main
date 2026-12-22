@@ -82,7 +82,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
 
 /* What the web build leaves out of Settings, so a search there never lands on nothing. */
 const DESKTOP_ONLY = new Set([
-  'Encrypted backup', 'Your 12 recovery words', 'GitHub for backup', 'Beta', 'Service', 'Answering with', 'Code sandbox', 'Database', 'OmniRoute', 'Compare', 'Routing',
+  'Encrypted backup', 'Your 12 recovery words', 'GitHub for backup', 'Beta', 'Service', 'Answering with', 'Code sandbox', 'Python libraries', 'Database', 'OmniRoute', 'Compare', 'Routing',
   'Privacy Mirror', 'Detection model', 'Encrypted database', 'What leaves this device', 'Check for updates automatically', 'Stronger model for hard questions',
   'Remote control',
 ]);

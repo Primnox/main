@@ -139,9 +139,10 @@ for (const [name, w, h, light] of [['desk', 1280, 800, false], ['desk', 1280, 80
     await rail();
     await step('25archived', async () => { await p.getByRole('button', { name: 'Chat list options' }).click(); await p.getByRole('menuitem', { name: /archived/i }).click(); });
     await rail();
-    await step('27search', async () => { await p.getByRole('button', { name: 'Search', exact: true }).first().click(); await p.waitForTimeout(300); await p.keyboard.type('pack'); });
+    // last(): the open sidebar's own, not the icon strip's under it.
+    await step('27search', async () => { await p.getByRole('button', { name: 'Search', exact: true }).last().click(); await p.waitForTimeout(300); await p.keyboard.type('pack'); });
     await rail();
-    await step('28nothing', async () => { await p.getByRole('button', { name: 'Search', exact: true }).first().click(); await p.waitForTimeout(300); await p.keyboard.type('zzzqqq'); });
+    await step('28nothing', async () => { await p.getByRole('button', { name: 'Search', exact: true }).last().click(); await p.waitForTimeout(300); await p.keyboard.type('zzzqqq'); });
     await rail();
     await step('29keys', async () => { await p.getByRole('button', { name: /account menu/ }).click(); await p.getByRole('menuitem', { name: /shortcuts/i }).click(); });
     await rail();

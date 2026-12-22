@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Small things on phones and tablets.** The model menu keeps each name on one line and off the screen's edge, search has
+  a Close button where there is no Esc key, and Primnox Web's search no longer offers a setting only the PC app has.
 - **Videos no longer come out black.** One field a model got wrong (a line of text where a list belongs, a colour that
   isn't one, `bpm: "fast"`) stopped the whole film. Now every film plays, a chat or a terminal scene runs until its
   words have been shown, Japanese, Chinese and Thai titles wrap, Arabic and Hebrew read from the right, joined scripts
