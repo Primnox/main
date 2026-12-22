@@ -26,7 +26,9 @@ This happens on your computer, with a small model made for finding personal deta
 It misses some. In our own test of hard cases about one in five got through. [Known limits](known-limits.html#privacy-mirror) says which kinds. For something that must not leave, use a [local model](local-models.html).
 :::
 
-It's on by default. The switch is in **Settings › Privacy & Security**.
+**Code doesn't use it.** In a [Code session](code.html) a hosted model gets your request, the files it reads, attached pictures and what commands print exactly as they are, along with anything Primnox remembers about you that it adds. Checking every new file made Code several times slower, and it took words in code for names. Keep real customer data and keys out of the project folder, or use a [local model](local-models.html) for that project.
+
+In chats it's on by default. The switch is in **Settings › Privacy & Security**.
 
 While it's on, pictures you attach stay on your computer: a placeholder can go in place of a name, but not in place of a face or a photographed letter. A hosted model gets the text Primnox read in the picture, checked like the rest. With it off, a model that can see gets the picture itself.
 

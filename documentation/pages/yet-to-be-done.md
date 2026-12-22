@@ -12,7 +12,7 @@ lead: What's being built next, in order. None of it is in a download yet.
 - **Long chats that keep the thread.** When older messages are summarised, the goal, the decisions, the files changed and what's left are kept as a list beside the summary.
 - **Tools that say what they touch.** Each tool names its effects (reads files, writes files, uses the network, sends something), and permission rules can match on them.
 - **Reads side by side.** Several reads in one step run at the same time.
-- **Fewer Privacy Mirror mistakes in code.** Words like "sans" and "Pomodoro" left alone.
+- **Fewer Privacy Mirror mistakes in code.** Words like "sans" and "Pomodoro" left alone when a chat writes code. (Code sessions no longer use the Mirror.)
 
 ## Later
 

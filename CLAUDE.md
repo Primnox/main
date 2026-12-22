@@ -71,7 +71,8 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   Libraries, saved data, downloads and Escape go through the shims there, not by loosening it.
 - **Local never falls back to cloud.** `models/routing.py` keeps a local session's
   fallbacks on-device; `gateway.is_local_url` judges the parsed host. Off-device requests
-  pass the Privacy Mirror.
+  pass the Privacy Mirror, but for a Code session's own (`gateway._is_code_session`, the owner's decision of
+  2026-12-22): chats, and memory's reading of any conversation, always do.
 - **Keys stay with their host.** The redirect handler in `models/gateway.py` drops key
   headers on a cross-host redirect; profile import never moves a saved profile to another host.
 - **Web fetches** (`integrations/net.py`) reach only public addresses and connect to the

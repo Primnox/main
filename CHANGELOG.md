@@ -17,6 +17,8 @@
     them. A Code request starts 43% shorter, and a task takes about 55,000 tokens where it took 106,000.
   - *A hosted model's own replies* aren't searched for personal details again: 97% of Primnox's own time in a Code request
     went on that check. `PRIMNOX2_PRIVACY_MIRROR=off` works; it did nothing.
+  - *Code sessions go without the Privacy Mirror.* It was busy two thirds of the time on a large project and took words in
+    code for names. A hosted model now gets a Code session's files, output and pictures as they are; chats are unchanged.
   - *Edits land whole or not at all*, and one that breaks a Python, JSON or TOML file is said at once.
   - *Deleting a chat* no longer reads the whole event log.
   - *A summary that keeps failing* is tried less and less, not after every message.

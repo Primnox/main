@@ -248,7 +248,8 @@ export function PrivacyTab() {
               Replace names, emails, phone numbers, addresses, cards, keys and more with placeholders before a turn leaves this
               device, and swap them back before you see the reply. Only turns that go to a cloud model or a gateway are
               scrubbed — a model on this machine is never sent anything to replace. What was replaced appears in the turn
-              while it's on screen; the map of real values is never written to disk.
+              while it's on screen; the map of real values is never written to disk. Code sessions don't use it: a cloud model
+              gets your files and commands' output there as they are.
             </Caption1>
           </div>
           <Switch

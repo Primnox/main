@@ -162,7 +162,7 @@ import sqlglot
 from sqlglot import exp
 from sqlglot.dialects import Quill
 def t(sql, read="quill", write=""):
-    return sqlglot.transpile(sql, read=read or None, write=write or None)[0]
+    return sqlglot.parse_one(sql, read=read or None).sql(write or None)
 assert t("SELECT `my col` FROM t") == 'SELECT "my col" FROM t'
 assert t('SELECT "my col" FROM t', "", "quill") == "SELECT `my col` FROM t"
 assert t("SELECT `a``b`") == 'SELECT "a`b"' and t('SELECT "a`b"', "", "quill") == "SELECT `a``b`"

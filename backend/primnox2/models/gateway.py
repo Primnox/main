@@ -137,6 +137,23 @@ def conversation(conversation_id: str | None):
         _conversation.reset(token)
 
 
+def _is_code_session() -> bool:
+    """Whether this request is a Code session's work, which goes out without the Privacy Mirror.
+
+    The owner's decision, 2026-12-22. On large projects the Mirror was busy in two of every three
+    samples of a request, at about a millisecond a word-piece of new code, and it took words of
+    code for people ("sans", "Pomodoro"). Chats, and what memory reads from any conversation, still
+    pass it. In doubt, no: the request is scrubbed."""
+    cid = _conversation.get()
+    if not cid:
+        return False
+    try:
+        from ..coding import sessions
+        return sessions.folder_for(cid) is not None
+    except Exception:                                       # noqa: BLE001 - then it is scrubbed
+        return False
+
+
 def _session_key() -> str:
     """The conversation as OpenRouter's session id: a hash, so no Primnox id leaves the PC."""
     cid = _conversation.get()
@@ -1709,7 +1726,7 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
 
     Local providers skip scrubbing entirely — nothing leaves the device, so
     there is nothing to pseudonymize. Cloud providers get the Privacy Mirror
-    applied here, at this one boundary — both directions of it: outbound
+    applied here (but for a Code session: `_is_code_session`), at this one boundary — both directions of it: outbound
     messages are pseudonymized before `provider.stream()` ever sees them, and
     the reply is rehydrated before a single token leaves this function. That
     is what makes this the one gate rather than half of one: a caller that
@@ -1826,10 +1843,10 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         # the scrubbed payload too; pseudonymized text is never the wrong thing
         # to send somewhere that was already allowed to see the real thing.
         if not cand.is_local and not scrubbed_for_cloud:
-            sess, outbound = _scrub_outbound(messages)
+            sess, outbound = (None, messages) if _is_code_session() else _scrub_outbound(messages)
             scrubbed_for_cloud = True
             log.debug("outbound payload %s for the cloud leg of this chain",
-                      "scrubbed" if sess is not None else "NOT scrubbed (mirror off or failed)")
+                      "scrubbed" if sess is not None else "NOT scrubbed (Code session, mirror off or failed)")
 
         tried += 1
         started = time.time()
