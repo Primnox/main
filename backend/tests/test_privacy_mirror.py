@@ -1075,3 +1075,34 @@ def test_hidden_positions_are_kept_with_the_turn():
     span = {"start": 3, "end": 18, "label": "EMAIL", "placeholder": "§EMAIL_1§"}
     turns._record({"kind": "privacy.hidden", "turn_id": "turn_hidden_test", "payload": {"spans": [span]}})
     assert turns._take_blocks("turn_hidden_test") == [{"type": "hidden", "spans": [span]}]
+
+
+def test_a_message_too_long_for_the_model_still_says_what_was_hidden_in_the_ends_it_sent(monkeypatch):
+    """Only the start and the end go (context/service.py). What was in the middle was never sent,
+    so nothing is claimed about it."""
+    monkeypatch.setattr(mirror, "_pipeline", None)
+    said = ("Email ada@example.com first. " + "Then go through the list. " * 20
+            + "Skip cut@example.com here. " + "And check it all again. " * 20 + "Then call 10.0.0.42 at the end.")
+    head, tail = 200, 180
+    sess = mirror.ScrubSession()
+    sess.scrub(f"{said[:head]}\n\n[… left out here …]\n\n{said[-tail:]}\n\n[From this project's hooks]\nnone")
+    assert [_at(said, s) for s in sess.hidden_in(said)] == ["ada@example.com", "10.0.0.42"]
+
+
+def test_a_message_cut_to_its_start_says_what_was_hidden_there(monkeypatch):
+    """The real cut (context/service.py), at both sizes it can be."""
+    from primnox2.context import service
+    monkeypatch.setattr(mirror, "_pipeline", None)
+    said = "Write to ada@example.com about the invoice. " + "Add every line item in full. " * 60 + "Call 10.0.0.42 last."
+    for room, found in ((10, ["ada@example.com"]), (200, ["ada@example.com", "10.0.0.42"])):
+        sent, kept = service._fit_prompt(said, room)
+        assert kept < len(said)
+        sess = mirror.ScrubSession()
+        sess.scrub(sent)
+        assert [_at(said, s) for s in sess.hidden_in(said)] == found, room
+
+
+def test_a_different_message_with_the_same_beginning_is_not_taken_for_this_one():
+    sess = mirror.ScrubSession()
+    sess.scrub("Please write the weekly report and send it to ada@example.com before noon.")
+    assert sess.hidden_in("Please write the weekly report and keep it short, one page, no charts at all.") == []

@@ -56,6 +56,9 @@
 .pnx-slot[data-slot='0'] .pnx-tile-big { font-size: clamp(44px, 6cqi, 88px); }
 .pnx-tile .pnx-tile-art.pnx-tile-scene { inset: auto 0 0 auto; width: 62%; height: 70%; }
 .pnx-slot:is([data-slot='3'], [data-slot='4']) .pnx-tile-art.pnx-tile-scene { width: 60%; height: 62%; }
+/* With a figure there is a line more of words, and the pattern ran behind the last of them. It keeps to
+   the right, as a chat's cover has it, and fades in from the words' side. */
+.pnx-tile[data-big] .pnx-tile-art:not(.pnx-tile-scene) { inset: auto 0 0 auto; width: 54%; height: 60%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
 .pnx-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pnx-draw 1.5s 0.35s var(--pnx-ease-out) forwards; }
 @keyframes pnx-draw { to { stroke-dashoffset: 0; } }
 .pnx-tile-live { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: currentColor; animation: pnx-tile-live 1.2s ease-in-out infinite; }
@@ -75,8 +78,8 @@
 .pnx-bead { stroke: var(--pnx-thing, transparent); stroke-width: 3; stroke-dasharray: 0.16 3; stroke-dashoffset: 0.24; transition: stroke-dashoffset 1100ms var(--pnx-ease-inout); }
 .pnx-tile-picture > * { transition: translate 420ms var(--pnx-ease-out), rotate 420ms var(--pnx-ease-out); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .pnx-tile:hover .pnx-give { translate: var(--by, none); rotate: var(--turn, none); scale: var(--grow, none); }
-  .pnx-tile:hover .pnx-bead { stroke-dashoffset: -1.08; }
+  :is(.pnx-tile, .pnx-empty):hover .pnx-give { translate: var(--by, none); rotate: var(--turn, none); scale: var(--grow, none); }
+  :is(.pnx-tile, .pnx-empty):hover .pnx-bead { stroke-dashoffset: -1.08; }
   /* The sheet is picked up a little, and straightens. */
   .pnx-tile:hover .pnx-tile-picture > * { translate: 0 -8px; rotate: 1.2deg; }
 }

@@ -248,6 +248,10 @@ button:not([class*='fui-']):active:not(:disabled):not([aria-disabled='true']),
   from { transform: scale(0.8); opacity: 0.4; }
 }
 
+/* A chat's tile, very small, before its name in the sidebar. The hairline is for bone on a light rail. */
+.pnx-mini-tile { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 3px; vertical-align: 0; background: var(--colorNeutralStroke1); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorNeutralForeground1) 14%, transparent); transition: background-color 240ms ease-out, scale 220ms var(--pnx-ease-out); }
+@media (hover: hover) { .pnx-nudge-row:hover .pnx-mini-tile { scale: 1.25; } }
+
 /* A row nudges toward you under the pointer. */
 @media (hover: hover) {
   .pnx-nudge-row > * { transition: translate 220ms var(--pnx-ease-spring); }
@@ -313,7 +317,7 @@ button:not([class*='fui-']):active:not(:disabled):not([aria-disabled='true']),
     animation: none !important;
   }
   .pnx-ripple-drop { display: none; }
-  .pnx-nudge-row > *,
+  .pnx-nudge-row > *, .pnx-mini-tile,
   .pnx-mark-flag,
   .pnx-mark-stem { transition: none !important; translate: none !important; transform: none !important; }
   .pnx-mark,
@@ -379,6 +383,7 @@ button:not([class*='fui-']):active:not(:disabled):not([aria-disabled='true']),
 .pnx-cover .pnx-hid { --bar: 75%; }
 .pnx-hid[data-slides] { animation: pnx-hid 460ms var(--pnx-ease-inout) calc(120ms + var(--n) * 110ms) backwards; }
 @keyframes pnx-hid { from { background-size: 0% var(--bar, 84%); } }
+.pnx-hid-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; color: var(--colorNeutralForeground3); }
 /* It sinks to a thin line under the words, so you still see which they are. */
 .pnx-hid[aria-pressed='true'] { background-position: 100% 100%; background-size: 100% 0.09em; }
 .pnx-hid:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 2px; background-position: 100% 100%; background-size: 100% 0.09em; }

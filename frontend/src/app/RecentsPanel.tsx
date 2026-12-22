@@ -1,5 +1,5 @@
 import { chatHasFiles, useTabsChanged } from './workspace/tabs';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Button,
   Checkbox,
@@ -26,6 +26,7 @@ import {
 } from '@fluentui/react-components';
 import { Dialog } from './Dialog';
 import { PnxArchive, PnxArchive20, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxFolderAdd20, PnxList, PnxMore, PnxPin, PnxPinFilled, PnxPinOff, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
+import { knownColour, onColours } from './desk/colours';
 import { useWaitingChats } from './data/waitingChats';
 import { useReplyMarks } from './data/replyMarks';
 import { api } from '../lib/crs';
@@ -209,6 +210,14 @@ interface Folder {
   instructions?: string;
   memory_off?: number | boolean;
   conversation_count?: number;
+}
+
+/* The chat's tile on the desk, very small, before its name: a thing keeps its colour wherever it is
+   shown. A square, not a dot: the round drop at the row's end already means a reply. Grey until the
+   chat has been on the desk or opened, which is when it is given a colour. */
+function ChatTile({ id }: { id: string }) {
+  const colour = useSyncExternalStore(onColours, () => knownColour(id));
+  return <i className="pnx-mini-tile" aria-hidden="true" style={colour ? { backgroundColor: colour } : undefined} />;
 }
 
 /* The open chat's plate: one plate that slides to the chat you pick, as the rail's
@@ -647,7 +656,7 @@ function ConvoList({
               them Fluent logged a warning per row on every render (82+) and a
               screen reader heard rows with nothing in them. */}
           <OverflowText role="gridcell" className={styles.convoTitle} dir="auto" text={shownTitle(c.title)} positioning={ROW_TIP} suppressed={menuAt?.id === c.id}>
-            {c.incognito ? <PnxEyeOff fontSize={12} /> : null} {shownTitle(c.title)}
+            {c.incognito ? <PnxEyeOff fontSize={12} /> : <ChatTile id={c.id} />} {shownTitle(c.title)}
           </OverflowText>
           {/* Waiting on you here, a permission or a question, while you
               were in another chat. Said in words, not only a dot. */}

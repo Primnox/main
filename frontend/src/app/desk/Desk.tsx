@@ -151,6 +151,7 @@ export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onH
               data-thing={t.key}
               data-working={working ? '' : undefined}
               data-designed={t.tile ? '' : undefined}
+              data-big={t.big || t.tile?.big ? '' : undefined}
               style={{ backgroundColor: colours[i], color: INK, '--pnx-thing': colours[i] } as CSSProperties}
               onClick={(e) => open(t, e.currentTarget)}
               onPointerEnter={hint ? (e) => e.pointerType !== 'touch' && onHint?.(hint) : undefined}

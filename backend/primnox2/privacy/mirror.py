@@ -1568,6 +1568,39 @@ _CASE_INSENSITIVE_LABELS = {
 }
 
 
+_ENDS = 24      # characters at each end that say a cut message is this one
+
+
+def _pieces_of(words: str, text: str) -> list[tuple[int, int, int]]:
+    """Where `words` stands in `text`, as [(place in text, place in words, length)].
+
+    One piece when it is there whole. Two when it was too long for the model and
+    went as its start and its end (context/service.py cuts out the middle), or one
+    when only its start went: each is followed character by character for as long as it is the same, so a place is
+    never a guess. None when it isn't there."""
+    at = text.rfind(words)
+    if at >= 0:
+        return [(at, 0, len(words))]
+    if len(words) < 2 * _ENDS:
+        return []
+    at = text.rfind(words[:_ENDS])
+    if at < 0:
+        return []
+    head = _ENDS
+    while head < len(words) and at + head < len(text) and text[at + head] == words[head]:
+        head += 1
+    last = text.rfind(words[-_ENDS:], at + head)
+    if last < 0:
+        # With hardly any room only the start goes. Then the text stops there (or a
+        # bracketed note follows); one that carries on differently is another message.
+        stops = at + head == len(text) or text.startswith("\n\n[", at + head)
+        return [(at, 0, head)] if stops else []
+    size = _ENDS
+    while size < len(words) - head and last > at + head and text[last - 1] == words[-size - 1]:
+        last, size = last - 1, size + 1
+    return [(at, 0, head), (last, len(words) - size, size)]
+
+
 class ScrubSession:
     """Reversible PII scrubber with a per-session placeholder map."""
 
@@ -1635,14 +1668,16 @@ class ScrubSession:
         themselves are not in it, so storing it copies nothing private."""
         if not words.strip():
             return []
-        at, spans = next(((t.rfind(words), s) for t, s in reversed(self.replaced) if words in t), (0, []))
+        pieces, spans = next(((p, s) for t, s in reversed(self.replaced) if (p := _pieces_of(words, t))), ([], []))
         units = lambda n: len(words[:n].encode("utf-16-le", "surrogatepass")) // 2   # noqa: E731
         out = []
         for sp in sorted(spans, key=lambda x: x["start"]):
-            start, end = max(sp["start"] - at, 0), min(sp["end"] - at, len(words))
-            if start < end:
-                out.append({"start": units(start), "end": units(end), "label": sp["label"],
-                            "placeholder": self._to_placeholder[sp["text"]]})
+            for in_text, in_words, size in pieces:
+                start = max(sp["start"] - in_text, 0) + in_words
+                end = min(sp["end"] - in_text, size) + in_words
+                if start < end:
+                    out.append({"start": units(start), "end": units(end), "label": sp["label"],
+                                "placeholder": self._to_placeholder[sp["text"]]})
         return out
 
     def rehydrate(self, text: str) -> str:

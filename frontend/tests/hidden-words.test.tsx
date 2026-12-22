@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { PrimnoxFluentProvider } from '@primnox/ui';
-import { HiddenWords, kindOf, tidy } from '../src/app/HiddenWords';
+import { HiddenNote, HiddenWords, kindOf, tidy } from '../src/app/HiddenWords';
+import { emptyCode, foldCode, mergeHistory } from '../src/app/code/codeFold';
 import { reduce, turnsFromHistory, type ConversationState } from '../src/lib/crs';
 
 const TEXT = '😀 write to ada@example.com today';
@@ -41,7 +42,24 @@ describe('the bars', () => {
   });
 });
 
+describe('words not shown as they were sent (a long brief, a command)', () => {
+  it('say how many there are, and offer to show where', () => {
+    const { rerender } = render(<PrimnoxFluentProvider><HiddenNote hidden={[span, span]} open={false} onToggle={() => undefined} /></PrimnoxFluentProvider>);
+    expect(screen.getByText('2 private details in this were kept from the model.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show where' }).getAttribute('aria-expanded')).toBe('false');
+    rerender(<PrimnoxFluentProvider><HiddenNote hidden={[]} open={false} onToggle={() => undefined} /></PrimnoxFluentProvider>);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+});
+
 describe('where they come from', () => {
+  it('in Code too: the live event, and a session read from its history', () => {
+    const turn = { id: 't', userText: TEXT, status: 'running', items: [], error: null, startedAt: 1 };
+    const live = foldCode({ ...emptyCode(), turns: [turn] }, { kind: 'privacy.hidden', scope: 'conversation', conversation_id: 'c', turn_id: 't', payload: { spans: [span] } } as never);
+    expect(live.turns[0].hidden).toEqual([span]);
+    const read = mergeHistory(emptyCode(), [{ turn_id: 'old', status: 'completed', user_message: { text: TEXT, created_at: 1 }, assistant_message: { text: 'ok', blocks: [{ type: 'hidden', spans: [span] }] } }]);
+    expect(read.turns[0].hidden).toEqual([span]);
+  });
   it('the live event, and the stored reply', () => {
     const row = { turn_id: 't', status: 'completed', user_message: { text: TEXT, created_at: 1 }, assistant_message: { text: 'ok', blocks: [{ type: 'hidden', spans: [span] }] } };
     const [turn] = turnsFromHistory([row]);

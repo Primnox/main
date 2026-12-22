@@ -10,7 +10,10 @@
 - **See what stayed on your device.** When the Privacy Mirror keeps part of your message from the model,
   an ink bar slides over those words. Point at a bar or press it to see your words and what the model saw
   instead. The bars come from what was really sent, so a word that went out in the clear never has one, and
-  they are still there when you open the chat again.
+  they are still there when you open the chat again. In Code as well; a long brief, which is set out as a
+  page, says how many details were kept back and shows where.
+- **A chat keeps its colour in the sidebar.** A small square before each name is its tile on the desk.
+  Empty screens answer the pointer as tiles do, and an event's time is clear of its drawing.
 - **Small things on Home and in Settings.** Pointing at a starter writes what it would ask in the message
   box; the greeting arrives word by word, and knows late nights and New Year; a new theme or colour pours
   out of the button you pressed; a chat's cover drifts as you scroll past it.

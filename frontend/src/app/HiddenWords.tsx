@@ -5,7 +5,7 @@
  * told. Point at it, or press it, and it sinks to a line: the words are yours, and were always there. They
  * stay in the page, so copying, finding and a screen reader work as before. */
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
-import { Tooltip } from '@fluentui/react-components';
+import { Button, Caption1, Tooltip } from '@fluentui/react-components';
 import type { HiddenSpan } from '@primnox/ui';
 
 const KINDS: [RegExp, string][] = [
@@ -72,4 +72,17 @@ export function HiddenWords({ text, hidden }: { text: string; hidden?: readonly 
     at = s.end;
   });
   return <>{out}{text.slice(at)}</>;
+}
+
+/** For words that aren't shown as they were sent (a long brief set out as a page, a command by its
+ *  name): the positions fit only the exact words, so it says how many there are and opens those. */
+export function HiddenNote({ hidden, open, onToggle }: { hidden?: readonly HiddenSpan[]; open: boolean; onToggle: () => void }) {
+  if (!hidden?.length) return null;
+  const n = hidden.length;
+  return (
+    <span className="pnx-hid-note">
+      <Caption1>{n === 1 ? 'One private detail in this was kept from the model.' : `${n} private details in this were kept from the model.`}</Caption1>
+      <Button appearance="transparent" size="small" aria-expanded={open} onClick={onToggle}>{open ? 'Hide' : 'Show where'}</Button>
+    </span>
+  );
 }

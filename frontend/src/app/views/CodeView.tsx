@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { Cover, wordCount } from '../desk/Cover';
+import { HiddenNote, HiddenWords } from '../HiddenWords';
 import { WorkLine } from '../WorkLine';
 import { colourOf } from '../desk/colours';
 import { useCallback, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -2438,13 +2439,13 @@ function LiveLine({ loader, label, secs, tasks }: { loader: JSX.Element; label: 
 
 /* What you asked. A slash command's request shows as the command, with the
    prompt it sent behind "Show prompt". */
-function YouText({ text, compact }: { text: string; compact: boolean }) {
+function YouText({ text, compact, hidden }: { text: string; compact: boolean; hidden?: CodeTurn['hidden'] }) {
   const styles = useStyles();
   const [full, setFull] = useState(false);
   const label = useMemo(() => (compact ? null : commandLabel(text)), [text, compact]);
   if (compact) return <Body1 className={styles.you}>Summarise this session to continue in a fresh one.</Body1>;
-  if (!label && wordCount(text) === 'many') return <LongRequest text={text} />;
-  if (!label) return <div className="pnx-you" data-words={wordCount(text)}><Body1 className="pnx-you-words" block style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{text}</Body1></div>;
+  if (!label && wordCount(text) === 'many') return <LongRequest text={text} hidden={hidden} />;
+  if (!label) return <div className="pnx-you" data-words={wordCount(text)}><Body1 className="pnx-you-words" block style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><HiddenWords text={text} hidden={hidden} /></Body1></div>;
   return (
     <div className={styles.you}>
       <span className={styles.youCmd}>/{label.name}</span>
@@ -2452,7 +2453,8 @@ function YouText({ text, compact }: { text: string; compact: boolean }) {
       <Button appearance="transparent" size="small" className={styles.youMore} aria-expanded={full} onClick={() => setFull((f) => !f)}>
         {full ? 'Hide prompt' : 'Show prompt'}
       </Button>
-      {full && <Caption1 className={styles.youFull}>{text}</Caption1>}
+      {!full && <HiddenNote hidden={hidden} open={false} onToggle={() => setFull(true)} />}
+      {full && <Caption1 className={styles.youFull}><HiddenWords text={text} hidden={hidden} /></Caption1>}
     </div>
   );
 }
@@ -2462,22 +2464,25 @@ function YouText({ text, compact }: { text: string; compact: boolean }) {
    all. It reads as what it is, formatted, and folds to its first lines. */
 const REQUEST_FOLD_PX = 240;
 
-function LongRequest({ text }: { text: string }) {
+function LongRequest({ text, hidden }: { text: string; hidden?: CodeTurn['hidden'] }) {
   const styles = useStyles();
   const [full, setFull] = useState(false);
   const [folds, setFolds] = useState(false);
+  // As it was typed, with its bars, in place of the page it is set out as.
+  const [exact, setExact] = useState(false);
   const body = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = body.current;
     if (el) setFolds(el.scrollHeight > REQUEST_FOLD_PX + 48);
   }, [text]);
-  const folded = folds && !full;
+  const folded = folds && !full && !exact;
   return (
     <div className={mergeClasses('pnx-you', styles.request)} data-words="many">
       <div ref={body} className={mergeClasses(styles.requestBody, folded && styles.requestFolded)}>
-        <MarkdownMessage text={text} />
+        {exact ? <Body1 block style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><HiddenWords text={text} hidden={hidden} /></Body1> : <MarkdownMessage text={text} />}
       </div>
-      {folds && (
+      <HiddenNote hidden={hidden} open={exact} onToggle={() => setExact((x) => !x)} />
+      {folds && !exact && (
         <Button appearance="transparent" size="small" className={styles.requestMore} aria-expanded={full} onClick={() => setFull((f) => !f)}>
           {full ? 'Show less' : 'Show the whole request'}
         </Button>
@@ -2575,8 +2580,8 @@ function TurnBlock({
             const plain = !!coverId && !isCompactTurn(turn) && !commandLabel(turn.userText);
             const long = wordCount(turn.userText) === 'many';
             const title = coverTitle?.trim();
-            if (plain && !long) return <Cover id={coverId!} text={turn.userText} />;
-            const you = <YouText text={turn.userText} compact={isCompactTurn(turn)} />;
+            if (plain && !long) return <Cover id={coverId!} text={turn.userText} hidden={turn.hidden} />;
+            const you = <YouText text={turn.userText} compact={isCompactTurn(turn)} hidden={turn.hidden} />;
             if (plain && title && wordCount(title) !== 'many')
               return (
                 <>

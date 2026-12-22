@@ -7,7 +7,9 @@ import { api } from '../src/lib/crs';
 import { greeting } from '../src/app/ChatHome';
 import { noteReplyEvent, resetReplyMarks } from '../src/app/data/replyMarks';
 import { Desk, DeskContext, type DeskActions } from '../src/app/desk/Desk';
+import { COLOURS, colourOf, knownColour, onColours, prefer } from '../src/app/desk/colours';
 import { Motif, MOTIF_NAMES } from '../src/app/desk/Motif';
+import { Scene, SCENE_NAMES } from '../src/app/desk/Scene';
 import { SmoothTextarea } from '../src/app/SmoothTextarea';
 import { foldInto } from '../src/lib/morph';
 
@@ -70,6 +72,41 @@ describe('the desk', () => {
       expect(container.querySelector('.pnx-give'), name).not.toBeNull();
       unmount();
     }
+  });
+});
+
+it('so does every empty place, and one part of it that gives', () => {
+  for (const name of SCENE_NAMES) {
+    const { container, unmount } = render(<Scene name={name} />);
+    expect(container.querySelectorAll('.pnx-bead').length, name).toBe(container.querySelectorAll('.pnx-draw').length);
+    expect(container.querySelector('.pnx-give'), name).not.toBeNull();
+    unmount();
+  }
+});
+
+describe('a chat’s small tile in the sidebar', () => {
+  it('asks for a colour without giving one, so old chats don’t use up the newest five', () => {
+    const before = colourOf('tile-first');
+    expect(knownColour('tile-never-seen')).toBeUndefined();
+    expect(knownColour('tile-first')).toBe(before);
+    const next = colourOf('tile-second');
+    expect(next).not.toBe(before);
+  });
+  it('hears when a colour is given or changed, once, and not in the middle of a drawing', async () => {
+    const heard = vi.fn();
+    const stop = onColours(heard);
+    colourOf('tile-heard-a');
+    colourOf('tile-heard-b');
+    expect(heard).not.toHaveBeenCalled();
+    await Promise.resolve();
+    expect(heard).toHaveBeenCalledOnce();
+    // Whichever it was given, another one.
+    const other = ((COLOURS as readonly string[]).indexOf(knownColour('tile-heard-a')!) + 1) % COLOURS.length;
+    prefer('tile-heard-a', other);
+    await Promise.resolve();
+    expect(heard).toHaveBeenCalledTimes(2);
+    expect(knownColour('tile-heard-a')).toBe(COLOURS[other]);
+    stop();
   });
 });
 

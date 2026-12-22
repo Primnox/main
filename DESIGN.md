@@ -279,6 +279,11 @@ Home is a desk, not an empty chat: up to five tiles of what you are working on, 
   claim**, so it comes only from what was really sent (`privacy.hidden`: positions from `ScrubSession.hidden_in`),
   never from looking for the value again; a word that went out in the clear has no bar. Positions are stored with the
   reply, never the words. Your words are yours: pointing or pressing shows them, and copying and finding work through it.
+- **What can't be placed is counted.** A brief set out as a page, or a command shown by its name, says how many
+  details were kept back and opens the exact words with their bars. A message cut to fit the model has bars only in
+  the parts that were sent (`_pieces_of`).
+- **The sidebar shows a chat's colour** as a small square tile. Round means something else there: a reply. It never
+  gives a colour out (`knownColour`), so a chat that has had none yet is grey.
 - **A tile answers the pointer** (`desk/ink.tsx`): a bead runs along its line, one part gives, and it rests. Only work
   keeps it running.
 - **The desk is true while you look at it**: "8m ago", "48 min", "Writing now" and "New reply" change as they happen.

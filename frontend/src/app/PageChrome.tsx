@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Body1, Caption1, Subtitle1, Title2, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 
 /* The frame every full-page screen shares: Projects, Library, Memory.
@@ -134,7 +134,7 @@ export function EmptyState({
   const styles = useStyles();
   if (scene) {
     return (
-      <div className="pnx-empty" data-compact={compact || undefined} style={{ backgroundColor: sceneColour(scene), color: INK }} role="status">
+      <div className="pnx-empty" data-compact={compact || undefined} style={{ backgroundColor: sceneColour(scene), color: INK, '--pnx-thing': sceneColour(scene) } as CSSProperties} role="status">
         <div className="pnx-empty-words">
           <p className="pnx-empty-title">{title}</p>
           {children && <p className="pnx-empty-body">{children}</p>}

@@ -18,7 +18,22 @@ function load(): Record<string, number> {
   return map;
 }
 
+const listeners = new Set<() => void>();
+let told = false;
+/** Hear when a thing is given its colour. After the drawing that gave it, never in the middle of one. */
+export const onColours = (f: () => void) => {
+  listeners.add(f);
+  return () => void listeners.delete(f);
+};
+
 function save() {
+  if (!told) {
+    told = true;
+    queueMicrotask(() => {
+      told = false;
+      listeners.forEach((f) => f());
+    });
+  }
   map = Object.fromEntries(Object.entries(map ?? {}).slice(-MAX));
   try {
     localStorage.setItem(KEY, JSON.stringify(map));
@@ -38,6 +53,10 @@ export function colourOf(key: string): string {
   }
   return COLOURS[known[key]] ?? COLOURS[0];
 }
+
+/** The colour a thing has been given, if it has been: asking gives it none, so a long list of old
+ *  chats doesn't use up the turns that keep the newest five different. */
+export const knownColour = (key: string): string | undefined => COLOURS[load()[key]];
 
 /** The colour the model chose for a thing's tile (tiles.ts). Kept like any other, so the chat it
  *  opens into wears it too (Cover.tsx); a neighbour that already wears it still moves it on (dress). */

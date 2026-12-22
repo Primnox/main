@@ -1,3 +1,4 @@
+import type { HiddenSpan } from '@primnox/ui';
 import type { CrsEvent } from '../../lib/crs';
 
 /* A Code session's transcript as ordered steps, the way it happened.
@@ -60,6 +61,8 @@ export type CodeTurn = {
   items: Item[];
   error: { code?: string; message: string; retryable: boolean } | null;
   startedAt: number;
+  /** The parts of your request the model never saw (app/HiddenWords.tsx). */
+  hidden?: HiddenSpan[];
   /** How much of the model's window this turn's context took (context.used). */
   context?: TurnContext;
 };
@@ -263,6 +266,8 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
           },
         };
       }
+      case 'privacy.hidden':
+        return Array.isArray(p.spans) ? { ...t, hidden: p.spans } : t;
       case 'turn.notice':
       case 'drift.notice':
         return p.message ? { ...t, items: [...items, { k: 'notice', text: String(p.message) }] } : t;
@@ -300,10 +305,12 @@ export function mergeHistory(state: CodeState, rows: any[]): CodeState {
         items.push({ k: 'artifact', id: a.id, title: a.title, kind: a.kind, language: a.language ?? null, version: a.version ?? 1 });
       }
       if (r.assets?.length) items.push({ k: 'files', files: r.assets });
+      const hidden = (r.assistant_message?.blocks ?? []).filter((b: any) => b?.type === 'hidden').flatMap((b: any) => b.spans ?? []);
       return {
         id: r.turn_id, userText: r.user_message?.text ?? '', status: r.status, items,
         error: r.error ? { code: r.error.code, message: r.error.message, retryable: !!r.error.retryable } : null,
         startedAt: r.user_message?.created_at ?? 0,
+        ...(hidden.length ? { hidden } : {}),
       };
     });
   if (!missing.length) return state;
