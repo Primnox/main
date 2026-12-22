@@ -187,6 +187,8 @@ export type Turn = {
      leaves the machine. Empty means nothing matched, which is a different
      statement from "the mirror was off"; the composer badge carries that one. */
   privacyScrub: ScrubItem[];
+  /** What this exchange put into permanent memory, in the words it was kept in. */
+  remembered?: { id: string; text: string }[];
   /** The bars over your message (app/HiddenWords.tsx); absent when nothing in it was hidden. */
   hidden?: HiddenSpan[];
   /* How the turn ended when that is not the reply itself — it hit the step

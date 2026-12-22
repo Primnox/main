@@ -30,7 +30,7 @@ function Words({ value, onChange }: { value: string[]; onChange: (next: string[]
   return (
     <div className="pnx-words">
       {value.map((w) => (
-        <button key={w} type="button" className="pnx-word" onClick={() => onChange(value.filter((x) => x !== w))} aria-label={`Remove “${w}”`}>
+        <button key={w} type="button" className="pnx-trigger-word" onClick={() => onChange(value.filter((x) => x !== w))} aria-label={`Remove “${w}”`}>
           {w}
           <PnxDismiss fontSize={12} />
         </button>

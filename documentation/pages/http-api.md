@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 309 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 314 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. A request that changes something must come from an origin Primnox knows, or with none at all; a web page you happen to have open is refused.
@@ -213,6 +213,8 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/conversations/{conversation_id}/established` | What this conversation has settled so far, in words. |
 | `GET` `/conversations/{conversation_id}/feedback` | Get feedback. |
 | `GET` `/conversations/{conversation_id}/history` | History. |
+| `GET` `/conversations/{conversation_id}/margin-notes` | What the person wrote beside the replies of a chat, in reading order. |
+| `GET` `/conversations/{conversation_id}/remembered` | What was saved to memory from a chat and is still there, with the reply it came from. |
 | `POST` `/conversations/{conversation_id}/tile` | The chat's desk tile, designed by the model now if it has none yet (chat/tiles.py): the desk asks for one for a chat from before tiles were designed. |
 | `POST` `/conversations/{conversation_id}/turns` | Create turn. |
 
@@ -319,6 +321,13 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | Route | What it does |
 |---|---|
 | `GET` `/limits` | Every limit on what can be sent: today's for paid models (models/spend.py) and what is left of each connected subscription (settings/cli_connections.py). |
+
+## margin-notes
+
+| Route | What it does |
+|---|---|
+| `DELETE` `/margin-notes/{note_id}` | Delete a margin note. |
+| `PATCH` `/margin-notes/{note_id}` | Change what a margin note says: {"text"}. |
 
 ## memories
 
@@ -454,6 +463,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/turns/{turn_id}/executions` | Turn executions. |
 | `PUT` `/turns/{turn_id}/feedback` | Thumbs up (1), down (-1) or cleared (null) on a finished reply, with an optional reason for a thumbs down (chat/feedback.py). |
 | `POST` `/turns/{turn_id}/fork` | "Continue in a new chat": everything up to and including this reply, in a chat of its own. |
+| `POST` `/turns/{turn_id}/margin-notes` | A note beside some words of a saved reply: {"at", "size", "of", "text"}. |
 | `POST` `/turns/{turn_id}/notes` | A correction typed while a turn is working, delivered into that turn with its next tool result (kernel/steering.py). |
 | `POST` `/turns/{turn_id}/retry` | CRS §5.2.3 — retry makes a new turn, it never reopens the failed one. |
 | `POST` `/turns/{turn_id}/retry-focused` | The same question again, held to what was asked (cognition/drift.py). |

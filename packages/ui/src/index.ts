@@ -68,6 +68,7 @@ export * from './lib/fluent-theme';
 export * from './lib/theme-mode';
 export * from './icons';
 export * from './lib/palettes';
+export { wasMoved } from './lib/ownColour';
 export * from './lib/palette';
 export * from './lib/backdrop';
 export * from './lib/status';

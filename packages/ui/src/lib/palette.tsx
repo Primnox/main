@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 import { pour, type At } from './pour';
-import { DEFAULT_PALETTE, isPaletteName, type PaletteName } from './palettes';
+import { DEFAULT_PALETTE, isPaletteName, ownPalette, setOwnColour, type PaletteName } from './palettes';
 
 /* The user's palette: which of the five colour sets the whole app is drawn in.
  * Lives beside the light/dark mode (lib/theme-mode.tsx) and works the same
@@ -13,6 +13,9 @@ interface PaletteContextValue {
   palette: PaletteName;
   /** `at`: where it was asked for, which the colour spreads from (lib/pour.ts). */
   setPalette: (name: PaletteName, at?: At) => void;
+  /** Your own colour, as chosen; and choosing it, which also turns to it. */
+  own: string;
+  setOwn: (hex: string) => void;
 }
 
 export const PaletteContext = createContext<PaletteContextValue | null>(null);
@@ -44,5 +47,18 @@ export function usePaletteState(initial: PaletteName = DEFAULT_PALETTE): Palette
     }
   };
 
-  return useMemo(() => ({ palette, setPalette }), [palette]);
+  const [own, setOwnState] = useState(() => ownPalette().picked!);
+  /* No pouring here: it is dragged through, and each colour is on at once. */
+  const setOwn = (hex: string) => {
+    setOwnColour(hex);
+    setOwnState(ownPalette().picked!);
+    setState('own');
+    try {
+      window.localStorage?.setItem(STORAGE_KEY, 'own');
+    } catch {
+      // As above.
+    }
+  };
+
+  return useMemo(() => ({ palette, setPalette, own, setOwn }), [palette, own]);
 }

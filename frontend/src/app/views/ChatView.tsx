@@ -50,6 +50,7 @@ import { dayMarks } from '../../lib/dayMarks';
 import { addMark, markAt, placeOfPoint, placeOfRange, rangeOfPlace, removeMark, useMarks, type Mark } from '../../lib/marks';
 import { canMark, drawOver, useMarkers } from '../markers';
 import { MarginNotes, useMargin, type NoteDraft } from '../MarginNotes';
+import { Remembered, useRemembered } from '../Remembered';
 import { knownColour } from '../desk/colours';
 import { replyTitle } from '../../lib/replyTitle';
 import { chatAsMarkdown } from '../../lib/exportChat';
@@ -1517,6 +1518,7 @@ export function ChatView({
   const [quoteAt, setQuoteAt] = useState<{ x: number; y: number; below: boolean; text: string; turn?: string; place?: Mark; range?: Range; marked?: Mark; note?: string } | null>(null);
   const onMark = useRef(false);
   const margin = useMargin(state.id, !!state.incognito);
+  const keptBefore = useRemembered(state.id, !!state.incognito);
   const notesNow = useRef(margin.notes);
   notesNow.current = margin.notes;
   const [noteDraft, setNoteDraft] = useState<NoteDraft | null>(null);
@@ -1871,6 +1873,7 @@ export function ChatView({
         copied === t.id ? (copiedPlain ? 2 : 1) : copied === `you-${t.id}` ? 3 : 0,
         copyFailed === t.id,
         historyRuns[t.id],
+        keptBefore[t.id],
         arts.map((a) => artifactLatest(a.id)).join(),
         arts.some((a) => a.id === artifactId) && artifactId,
         studyAnswers[t.id],
@@ -2199,6 +2202,8 @@ export function ChatView({
                       )
                     ))
                   )}
+
+                  <Remembered before={keptBefore[t.id]} now={t.remembered} onOpenMemory={onOpenMemory} />
 
                   {/* A reply that is running but has shown nothing for two minutes. */}
                   <QuietNotice

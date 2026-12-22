@@ -19,6 +19,7 @@ import { Motif } from './Motif';
 import { placeOf, togglePin, trade, useDeskPins } from './pins';
 import { Rolling } from './Rolling';
 import { Scene } from './Scene';
+import { inkOf } from './age';
 import { arrange, newsOf, pinKey, STARTERS, type ChatRow, type Thing } from './things';
 import { designMissing } from './tiles';
 import { useTileDrag } from './useTileDrag';
@@ -154,6 +155,15 @@ export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onH
     });
     announce(`${things[from].title} and ${things[to].title} traded places. ${things[from].title} is pinned.`);
   };
+  /* The drop beside the message box takes a little of the colour being pointed at, as anything glossy
+     would (desk.css, "The drop catches"). Straight on the element: nothing is drawn again for it. */
+  const caught = (from: EventTarget | null) => {
+    const home = board.current?.closest<HTMLElement>('.pnx-desk');
+    const colour = from instanceof Element ? from.closest<HTMLElement>('.pnx-tile')?.style.getPropertyValue('--pnx-thing') : '';
+    if (!home) return;
+    if (colour) home.style.setProperty('--pnx-catch', colour);
+    home.toggleAttribute('data-catching', !!colour);
+  };
   const pin = (i: number) => togglePin(order, news(), i);
   const pickUp = useTileDrag(board, move);
   if (!desk) return null;
@@ -169,7 +179,7 @@ export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onH
   };
   return (
     <>
-    <ul ref={board} className="pnx-board" aria-label="On your desk" data-ready={found ? '' : undefined} onPointerDown={pickUp}>
+    <ul ref={board} className="pnx-board" aria-label="On your desk" data-ready={found ? '' : undefined} onPointerDown={pickUp} onPointerOver={(e) => caught(e.target)} onPointerLeave={() => caught(null)} onFocus={(e) => caught(e.target)} onBlur={() => caught(null)}>
       {things.map((t, i) => {
         const mark = t.kind === 'chat' || t.kind === 'file' ? marks.get(t.key) : undefined;
         const working = t.live === 'working' || mark === 'writing';
@@ -185,7 +195,7 @@ export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onH
               data-working={working ? '' : undefined}
               data-designed={t.tile ? '' : undefined}
               data-big={t.big || t.tile?.big ? '' : undefined}
-              style={{ backgroundColor: colours[i], color: INK, '--pnx-thing': colours[i] } as CSSProperties}
+              style={{ backgroundColor: colours[i], color: INK, '--pnx-thing': colours[i], '--pnx-ink-left': isPinned ? 1 : inkOf(t.at, minute) } as CSSProperties}
               onClick={(e) => open(t, e.currentTarget)}
               onContextMenu={(e) => {
                 e.preventDefault();

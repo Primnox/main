@@ -385,7 +385,7 @@ export function ContextPanel({
             {memories?.length === 0 && !memoryError && <Text className={styles.empty}>Nothing remembered yet.</Text>}
             {memories?.slice(0, MEMORY_PREVIEW).map((m) => (
               <div key={m.id} className={styles.item}>
-                <PnxMemory fontSize={16} className={styles.itemIcon} />
+                <PnxMemory fontSize={16} className={mergeClasses(styles.itemIcon, 'pnx-memory')} />
                 <div className={styles.itemText}>
                   <Text size={200}>{m.text}</Text>
                 </div>

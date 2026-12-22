@@ -19,7 +19,7 @@
  * theme below is built from whichever ramp is chosen.
  */
 import { createDarkTheme, createLightTheme, type BrandVariants, type Theme } from '@fluentui/react-components';
-import { DEFAULT_PALETTE, PALETTES, getPalette, type PaletteName } from './palettes';
+import { DEFAULT_PALETTE, getPalette, isPaletteName, type PaletteName } from './palettes';
 import { DEFAULT_BACKDROP, type Backdrop } from './backdrop';
 import { daylight, daylightStep } from './daylight';
 
@@ -260,10 +260,17 @@ export function createPrimnoxLightTheme(name: PaletteName = DEFAULT_PALETTE): Th
 /* Built once each, on first use: switching palette or background swaps
    between these, it does not rebuild. The background only changes dark. */
 const built = new Map<string, Theme>();
+let ownBuilt = '';
 
 /** `step`: the time of day (lib/daylight.ts), for the background that follows it. */
 export function primnoxTheme(name: PaletteName, mode: 'light' | 'dark', backdrop: Backdrop = DEFAULT_BACKDROP, step = daylightStep()): Theme {
-  const palette = PALETTES.some((p) => p.name === name) ? name : DEFAULT_PALETTE;
+  const palette = isPaletteName(name) ? name : DEFAULT_PALETTE;
+  // Your own colour can be any of millions, and is dragged through many while it is chosen.
+  if (palette === 'own') {
+    const { main } = getPalette('own');
+    if (main !== ownBuilt) for (const k of [...built.keys()]) if (k.startsWith('own/')) built.delete(k);
+    ownBuilt = main;
+  }
   const key = mode === 'dark' ? `${palette}/dark/${backdrop}${backdrop === 'day' ? `/${step}` : ''}` : `${palette}/light`;
   let theme = built.get(key);
   if (!theme) {

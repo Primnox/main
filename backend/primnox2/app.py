@@ -1667,6 +1667,15 @@ async def get_feedback(conversation_id: str) -> dict:
     return {"feedback": feedback.for_conversation(conversation_id)}
 
 
+@app.get("/conversations/{conversation_id}/remembered")
+def get_remembered(conversation_id: str) -> dict:
+    """What was saved to memory from a chat and is still there, with the reply it came from."""
+    rows = db.connect().execute(
+        "SELECT id, text, turn_id FROM memories WHERE conversation_id = ? AND turn_id IS NOT NULL"
+        " AND deleted_at IS NULL AND superseded_by IS NULL ORDER BY created_at", (conversation_id,))
+    return {"remembered": [dict(r) for r in rows]}
+
+
 # ── Margin notes (chat/margin.py) ────────────────────────────────────────────
 NOTE_GONE = "That note no longer exists. It may have been deleted."
 

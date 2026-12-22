@@ -14,8 +14,9 @@
  * every step). To change a palette, edit its three colours in that script and
  * paste all 16 steps back here; do not hand-edit single steps. */
 import type { BrandVariants } from '@fluentui/react-components';
+import { isHex, ownRamp, whiteOn } from './ownColour';
 
-export type PaletteName = 'lavender' | 'dusk' | 'mercury' | 'deepsea' | 'candlelight' | 'rose' | 'forest' | 'ocean' | 'violet';
+export type PaletteName = 'lavender' | 'dusk' | 'mercury' | 'deepsea' | 'candlelight' | 'rose' | 'forest' | 'ocean' | 'violet' | 'own';
 
 export interface Palette {
   name: PaletteName;
@@ -29,6 +30,8 @@ export interface Palette {
      70, the others 100 (4.69 to 5.30) to 80. */
   drop: readonly [string, string];
   ramp: BrandVariants;
+  /** Your own colour as you chose it; `main` is that, moved if it had to be to be readable. */
+  picked?: string;
 }
 
 const lavender: BrandVariants = {
@@ -90,10 +93,44 @@ export const PALETTES: readonly Palette[] = [
 
 export const DEFAULT_PALETTE: PaletteName = 'lavender';
 
+/* The tenth: a colour of the person's own (lib/ownColour.ts). Not in the list above, which is drawn
+   the same for everybody. Kept here and not passed about, since a palette is asked for by its name all
+   over; lib/palette.tsx says when it changes. */
+const OWN_KEY = 'primnox.ownColour';
+export const ownFirst = '#4FB3BF';
+let own: Palette | null = null;
+const makeOwn = (hex: string): Palette => {
+  const ramp = ownRamp(hex);
+  // Green is brighter to the eye than another hue as light: its white label needs the darker step.
+  return { ...make('own', 'Your own', ramp, whiteOn(ramp[100]!) >= 4.5 ? 100 : 90), picked: hex.toUpperCase() };
+};
+export function ownPalette(): Palette {
+  if (!own) {
+    let kept: string | null = null;
+    try {
+      kept = typeof window === 'undefined' ? null : window.localStorage?.getItem(OWN_KEY);
+    } catch {
+      /* the first colour, then */
+    }
+    own = makeOwn(isHex(kept) ? kept : ownFirst);
+  }
+  return own;
+}
+export function setOwnColour(hex: string): void {
+  if (!isHex(hex)) return;
+  own = makeOwn(hex);
+  try {
+    window.localStorage?.setItem(OWN_KEY, own.picked!);
+  } catch {
+    /* until the app is closed */
+  }
+}
+
 export function isPaletteName(value: unknown): value is PaletteName {
-  return typeof value === 'string' && PALETTES.some((p) => p.name === value);
+  return value === 'own' || (typeof value === 'string' && PALETTES.some((p) => p.name === value));
 }
 
 export function getPalette(name: PaletteName): Palette {
+  if (name === 'own') return ownPalette();
   return PALETTES.find((p) => p.name === name) ?? PALETTES[0];
 }

@@ -169,6 +169,13 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
     // Replace rather than append: the runtime emits the whole map once, after
     // the turn's last model call, so a second event is a corrected view of the
     // same turn rather than more reveals to add to it.
+    // Said by the backend since the beginning, on a real write only, and shown nowhere until 2026-12-22.
+    case 'memory.written': {
+      const { memory_id, text } = e.payload ?? {};
+      if (typeof memory_id !== 'string' || typeof text !== 'string') return s;
+      return { ...s, turns: upsert(s.turns, id, t => ({ ...t, remembered: [...(t.remembered ?? []).filter(m => m.id !== memory_id), { id: memory_id, text }] })) };
+    }
+
     case 'privacy.hidden':
       return { ...s, turns: upsert(s.turns, id, t => ({ ...t, hidden: e.payload?.spans ?? [] })) };
 
@@ -1266,6 +1273,8 @@ export const api = {
     }).then(json),
   conversationFeedback: (cid: string): Promise<{ feedback: Record<string, TurnFeedback> }> =>
     fetch(`${API}/conversations/${cid}/feedback`).then(json),
+  /** What was kept in memory from a chat, by the reply it came from. */
+  remembered: (cid: string): Promise<{ remembered: { id: string; text: string; turn_id: string }[] }> => fetch(`${API}/conversations/${cid}/remembered`).then(json),
   /** What you wrote beside the replies of a chat. The model never reads it. */
   marginNotes: (cid: string): Promise<{ notes: MarginNote[] }> => fetch(`${API}/conversations/${cid}/margin-notes`).then(json),
   addMarginNote: (turnId: string, note: { at: number; size: number; of: number; text: string }): Promise<MarginNote> =>

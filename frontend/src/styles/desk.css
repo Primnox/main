@@ -2,6 +2,9 @@
  * colour that belongs to a thing and stays with it. Over fluid-surfaces.css, which it flattens:
  * depth here is a step of grey or a whole tile of colour, never a gradient or a hairline. */
 
+/* Memory's own colour, wherever something came from it or went into it, on every palette. */
+:root { --pnx-memory: #b98cf0; }
+[data-pnx-mode='light'] { --pnx-memory: #6d43b8; }
 :root { --pnx-desk: #181818; --pnx-desk-up: #262626; --pnx-ink: #0c0c14; }
 [data-pnx-mode='dark'] {
   --pnx-glass: none;
@@ -50,7 +53,6 @@
 .pnx-tile-line { position: relative; z-index: 1; font-size: 15px; line-height: 1.35; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; }
 .pnx-tile-art { position: absolute; inset: auto 0 0 0; width: 100%; height: 72%; z-index: -1; }
 .pnx-slot:is([data-slot='3'], [data-slot='4']) .pnx-tile-art { height: 66%; }
-.pnx-slot[data-slot='1'] .pnx-tile-art { opacity: 0.85; }
 /* A tile the model designed (desk/tiles.ts): its one figure, between the headline and the line, to
    read from across the room; and a picture of a thing set to the right, where the words aren't.
    After the art rules above, which it narrows. */
@@ -106,6 +108,21 @@ html[data-pnx-trade]::view-transition-group(pnx-trade-1) { animation-duration: 4
 html[data-pnx-trade]::view-transition-group(pnx-trade-0) { z-index: 1; }
 html[data-pnx-trade]::view-transition-old(pnx-trade-0), html[data-pnx-trade]::view-transition-new(pnx-trade-0),
 html[data-pnx-trade]::view-transition-old(pnx-trade-1), html[data-pnx-trade]::view-transition-new(pnx-trade-1) { width: 100%; height: 100%; object-fit: cover; object-position: left top; border-radius: 24px; animation-duration: 260ms; }
+
+/* In pencil until it is pinned, and pencil fades (desk/age.ts). The words are not part of the drawing. */
+.pnx-tile .pnx-tile-art { opacity: var(--pnx-ink-left, 1); transition: opacity 600ms ease-out; }
+.pnx-slot[data-slot='1'] .pnx-tile-art { opacity: calc(0.85 * var(--pnx-ink-left, 1)); }
+.pnx-tile:hover .pnx-tile-art { opacity: 1; }
+
+/* The drop catches a little of the tile that is pointed at. The palette's own colours are named again
+   on the page, or a colour here mixed from itself would be none at all. */
+:root { --pnx-main-page: var(--pnx-main); --pnx-light-page: var(--pnx-light); --pnx-deep-page: var(--pnx-deep); }
+.pnx-desk[data-catching] .pnx-pdrop-wrap:not([data-mood='error'], [data-mood='proud']) {
+  /* As a reflection, not a mixture: the lit side takes it and the body stays its own. Mixed all through,
+     amber on lavender came out mud. */
+  --pnx-light: color-mix(in oklab, var(--pnx-catch) 82%, var(--pnx-light-page));
+  --pnx-main: color-mix(in oklab, var(--pnx-catch) 16%, var(--pnx-main-page));
+}
 
 /* ── Ink ────────────────────────────────────────────────────────────────
    Point at a tile and a bead of its own colour runs along the heavy line while one part of the
@@ -252,6 +269,11 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .fui-FluentProvider .fui-Button { border-radius: 99px; }
 .fui-FluentProvider :is(.pnx-rail .fui-Button, .fui-Button.fui-Button[class*='pnx-row']) { border-radius: 14px; }
 
+/* Any colour: the system's picker covers the card, unseen, so the whole card opens it. */
+.pnx-own-colour { position: relative; }
+.pnx-own-colour > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.pnx-own-colour:has(> input:focus-visible) { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 2px; }
+
 /* Replies: a step larger than the controls round them. */
 .pnx-panel-in, .pnx-artifact-panel { border-radius: 24px; }
 
@@ -284,7 +306,7 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .pnx-skill-ask:focus-within { box-shadow: 0 0 0 3px var(--colorNeutralBackground3), 0 0 0 6px var(--colorNeutralForeground1); }
 .pnx-skill-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
 .pnx-skill-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
-.pnx-skill-ideas button, .pnx-word { border: 0; border-radius: 99px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; color: inherit; background: rgba(12, 12, 20, 0.12); transition: background-color 160ms, transform 300ms var(--pnx-ease-spring); }
+.pnx-skill-ideas button, .pnx-trigger-word { border: 0; border-radius: 99px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; color: inherit; background: rgba(12, 12, 20, 0.12); transition: background-color 160ms, transform 300ms var(--pnx-ease-spring); }
 .pnx-skill-ideas button:hover { background: rgba(12, 12, 20, 0.22); }
 .pnx-skill-ideas button:active { transform: scale(0.96); }
 .pnx-skill-ideas button:focus-visible { outline: 2px solid var(--pnx-ink); outline-offset: 2px; }
@@ -315,9 +337,9 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .fui-FluentProvider .pnx-draft-part .fui-Textarea::after { display: none; }
 .fui-FluentProvider .pnx-draft-part textarea { max-height: 60vh; padding: 16px 18px; font-size: 16px; line-height: 1.55; }
 .pnx-words { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.pnx-word { display: inline-flex; align-items: center; gap: 8px; background: var(--pnx-desk-up); color: var(--colorNeutralForeground1); }
-.pnx-word:hover { text-decoration: line-through; }
-.pnx-word:focus-visible { outline: 2px solid var(--colorStrokeFocus2); }
+.pnx-trigger-word { display: inline-flex; align-items: center; gap: 8px; background: var(--pnx-desk-up); color: var(--colorNeutralForeground1); }
+.pnx-trigger-word:hover { text-decoration: line-through; }
+.pnx-trigger-word:focus-visible { outline: 2px solid var(--colorStrokeFocus2); }
 .pnx-words input { width: 130px; border: 0; outline: none; background: none; color: var(--colorNeutralForeground1); font: inherit; font-size: 14px; padding: 8px 6px; }
 .pnx-words input:focus-visible { box-shadow: 0 2px 0 var(--pnx-main); }
 .pnx-draft-change { display: flex; gap: 8px; padding: 16px 30px 0; }

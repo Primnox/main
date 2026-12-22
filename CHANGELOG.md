@@ -7,6 +7,16 @@
   how long that step has taken, and › opens the steps so far. Four small drops beside it take a shape for
   each kind of work. When the reply is done, three steps or more become one sentence that opens
   ("Searched the web twice, read 3 pages"). Code uses the same line.
+- **Replies stream as plain words again.** Each word of a reply arrived in a grey pill, because the Skills page's
+  trigger words shared its name in the stylesheet.
+- **See what Primnox remembers, as it happens.** When a reply saves something to memory, a line under it says what
+  ("Remembered: Lives in Pune"), with Forget beside it. Until now it was saved without a word. Memory has its own
+  violet everywhere, on every colour.
+- **Any colour you like.** Settings › Appearance › Colour › Your own. A colour too dark or too pale to read is moved
+  just enough, and it says so.
+- **Small signs of life.** The logo's flag moves while something is being written, hangs when Primnox can't reach its
+  service, and furls late at night. The drop on Home catches a little of the tile you point at. A tile's drawing fades
+  as the thing gets old, unless you pin it: pencil fades, pen doesn't.
 - **Write in the margin.** Select words in a reply and press Note: what you write stands beside them, in handwriting,
   with a pencil line under the words. Where there's no room, a small pencil opens it. Notes are kept with the chat
   (encrypted and backed up where it is, copied when you carry it on, deleted with it), and the model never reads them.

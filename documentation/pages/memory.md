@@ -15,6 +15,8 @@ Forget what I said about the Berlin trip.
 
 Or open **Memory** and add, change or delete facts yourself. Each one says where it came from and when. What Primnox filed or replaced in the last week is listed there too, with **Undo**.
 
+When a reply saves something, a line under it says what: **Remembered**: Lives in Pune. Press **Forget** beside it to take it out at once, or **Remembered** to open Memory.
+
 ## What it never keeps
 
 However you ask, Primnox doesn't save:

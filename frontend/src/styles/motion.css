@@ -262,6 +262,8 @@ button:not([class*='fui-']):active:not(:disabled):not([aria-disabled='true']),
    Primnox's signature: the bowl of the P is hinged on its flat edge and
    swings like a page turning; the stem is a pen stroke that can be drawn.
      hover   the bowl swings open and back
+     working its flag moves while anything is being written; offline it hangs, and late at
+             night it is half furled (app/liveMark.ts, on <html>)
      nod     each time a reply finishes, every mark on screen (the one in the
              rail, mostly) gives one small nod and a glow (PrimnoxMark listens
              for pnx:reply-done, which FinishAnnouncer sends)
@@ -271,6 +273,12 @@ button:not([class*='fui-']):active:not(:disabled):not([aria-disabled='true']),
 .pnx-mark-stem { transform-box: fill-box; }
 .pnx-mark-flag { transform-origin: left center; }
 .pnx-mark-stem { transform-origin: center bottom; }
+.pnx-mark-flag { transition: transform 900ms var(--pnx-ease-out), opacity 900ms ease-out; }
+html[data-pnx-mark='night'] .pnx-mark-flag { transform: scaleX(0.5); }
+/* Hung down along the stem, as a flag does with no wind. */
+html[data-pnx-mark='offline'] .pnx-mark-flag { transform: skewY(38deg) scaleX(0.72); opacity: 0.5; }
+html[data-pnx-mark='working'] .pnx-mark:not(.pnx-mark-nod, .pnx-mark-intro) .pnx-mark-flag { animation: pnx-mark-wave 2.6s ease-in-out infinite; }
+@keyframes pnx-mark-wave { 50% { transform: perspective(40px) rotateY(-30deg); } }
 @media (hover: hover) {
   .pnx-mark:hover .pnx-mark-flag { animation: pnx-mark-swing 720ms var(--pnx-ease-out); }
 }
@@ -340,6 +348,16 @@ button:not([class*='fui-']):active:not(:disabled):not([aria-disabled='true']),
 [data-pnx-mode='light'] { --pnx-marker: color-mix(in srgb, var(--pnx-marker-given) 68%, #0c0c14); }
 ::highlight(pnx-marker) { background-color: color-mix(in srgb, var(--pnx-marker, var(--pnx-main, #8e95e1)) 40%, transparent); }
 ::highlight(pnx-noted) { text-decoration: underline 2px color-mix(in srgb, var(--pnx-marker, var(--pnx-main, #8e95e1)) 75%, transparent); }
+
+/* What a reply put into memory (app/Remembered.tsx), and every other sign of memory, in its colour. */
+.pnx-kept { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; color: var(--colorNeutralForeground3); }
+.pnx-kept-one { display: flex; align-items: center; gap: 8px; min-width: 0; animation: pnx-rise 340ms var(--pnx-ease-out) both; }
+.pnx-kept-one > svg, .pnx-memory { flex: none; color: var(--pnx-memory); }
+.pnx-kept .pnx-kept-word.fui-Link { font-size: inherit; line-height: inherit; font-weight: 600; color: var(--pnx-memory); }
+.fui-FluentProvider .pnx-kept-forget.fui-Button { min-width: 0; padding: 0 6px; font-size: 12px; opacity: 0; color: var(--colorNeutralForeground3); }
+.pnx-kept-one:hover .pnx-kept-forget.fui-Button, .pnx-kept-forget.fui-Button:focus-visible { opacity: 1; }
+@media (hover: none) { .fui-FluentProvider .pnx-kept-forget.fui-Button { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pnx-kept-one { animation: none; } }
 
 /* ── Margin notes (app/MarginNotes.tsx) ─────────────────────────────────────
    In your hand, beside the words. No box: a short line in the chat's colour joins one to its passage. */

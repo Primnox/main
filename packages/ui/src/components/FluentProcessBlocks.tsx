@@ -168,7 +168,7 @@ export function ToolCallRow({ call }: { call: ToolCall }) {
   return (
     <div className={styles.toolRow} title={[call.name, call.summary].filter(Boolean).join(' · ')}>
       <StatusIcon status={call.status} />
-      <span className={mergeClasses(styles.muted, styles.toolIcon)} aria-hidden="true">{TOOL_ICONS[icon]}</span>
+      <span className={mergeClasses(icon === 'memory' ? 'pnx-memory' : styles.muted, styles.toolIcon)} aria-hidden="true">{TOOL_ICONS[icon]}</span>
       <Caption1 className={mergeClasses(styles.toolText, styles.truncate)}>{text}</Caption1>
       {call.status === 'error' && call.summary && (
         <Caption1 className={mergeClasses(styles.muted, styles.truncate)}>{call.summary}</Caption1>

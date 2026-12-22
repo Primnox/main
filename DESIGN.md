@@ -299,15 +299,22 @@ Home is a desk, not an empty chat: up to five tiles of what you are working on, 
 - **The stamp** (`app/stamp.tsx`) is for what has left Primnox, after it has: never on the press.
 - **Light that follows the day** (`packages/ui/src/lib/daylight.ts`) is a background to choose. The ground takes the
   light by a few points; text and accents never do, and every quarter of an hour is tested for contrast.
+- **Pen and pencil** (`desk/age.ts`). What isn't pinned is in pencil: its drawing fades with age, never to nothing, and
+  its words never. What is pinned is in pen.
+- **Memory is violet** (`--pnx-memory`, `#B98CF0`, `#6D43B8` in light), on every palette: a memory step, a memory in the
+  context panel, and "Remembered: …" under the reply that caused it (`app/Remembered.tsx`), which can be forgotten there.
+- **The mark lives** (`app/liveMark.ts`): working, offline, night. Facts only.
+- **The drop catches** a little of the colour of the tile pointed at, on Home alone. The one place the drop leaves the
+  palette without a mood to show; the owner asked for it.
+- **Any colour** (`packages/ui/src/lib/ownColour.ts`): one colour makes a whole ramp, its lightness held to where it can
+  be read. Tested on 461 colours in both modes.
 - **The greeting keeps to the clock and the calendar** ("Still up", "Happy New Year"), never a guess at your mood.
 
 ## Direction, not built yet
 
-These are decided, but none of them exists in the code today.
-
-**Notebook features**, as recorded in the design notes: colour that means memory,
-pen versus pencil, a pencil that fades, a living
-logo, and a colour of the user's own.
+Nothing at the moment. The notebook features recorded in the design notes were all built by 2026-12-22: redaction
+bars, marks, margin notes, the stamp, light that follows the day, the living mark, pen and pencil, a colour for memory
+and a colour of the person's own (see "Things that answer you").
 
 ## Legacy still in the tree
 

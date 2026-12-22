@@ -124,6 +124,7 @@ import { failed } from '../lib/notice';
 import { UpdateProvider } from './updates/UpdateContext';
 import { useAccount } from './account/context';
 import { findWhenShown } from './findInTranscript';
+import { useLiveMark } from './liveMark';
 import { StampLayer } from './stamp';
 import { UndoBar } from './undo';
 import { useSwipeDrawer } from '../lib/useSwipeDrawer';
@@ -335,6 +336,7 @@ function Shell() {
      any action that had to take it. */
   const control = useControlMode(state);
   useShellRegistration(state.connected);
+  useLiveMark(state.connected);
   useMissedNotes(state, chat.sendMessage);
   const listFailed = !!listError && !conversationsLoaded;
   const retryOpen = () => {

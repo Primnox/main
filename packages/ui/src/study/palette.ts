@@ -239,6 +239,9 @@ export function studyVars(mode: 'light' | 'dark', paletteName: PaletteName = DEF
    Study: a loop). */
 export function useStudyVars(): CSSProperties {
   const mode = useContext(ThemeModeContext)?.effectiveMode === 'light' ? 'light' : 'dark';
-  const palette = useContext(PaletteContext)?.palette ?? DEFAULT_PALETTE;
-  return useMemo(() => studyVars(mode, palette), [mode, palette]);
+  const chosen = useContext(PaletteContext);
+  const palette = chosen?.palette ?? DEFAULT_PALETTE;
+  // `own` is what the tenth palette is made of: another colour, another set.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => studyVars(mode, palette), [mode, palette, chosen?.own]);
 }

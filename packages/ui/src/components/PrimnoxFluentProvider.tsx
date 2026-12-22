@@ -54,11 +54,11 @@ export function PrimnoxFluentProvider({
   const { backdrop } = backdropState;
   const step = useDaylightStep(backdrop === 'day');
   const { effectiveMode } = themeModeState;
-  const { palette } = paletteState;
+  const { palette, own } = paletteState;
 
   // Layout effect: set before paint, so a palette change and a cross-fade
   // snapshot never catch the loaders a frame behind the Fluent surfaces.
-  useLayoutEffect(() => publishPaletteVars(palette, effectiveMode), [palette, effectiveMode]);
+  useLayoutEffect(() => publishPaletteVars(palette, effectiveMode), [palette, effectiveMode, own]);
   useLayoutEffect(() => {
     if (typeof document !== 'undefined') document.documentElement.dataset.pnxBackdrop = backdrop;
   }, [backdrop]);

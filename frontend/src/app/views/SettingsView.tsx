@@ -29,7 +29,7 @@ import { PagesSection } from '../settings/PagesSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
 import { LibrariesSection } from '../settings/LibrariesSection';
 import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
-import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxCheckCircleFilled, PnxChevronDown, PnxChevronRight, PnxDesktop, PnxDismissCircleFilled, PnxMoon, PnxSun, pressedAt, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
+import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxCheckCircleFilled, PnxChevronDown, PnxChevronRight, PnxDesktop, PnxDismissCircleFilled, PnxMoon, PnxSun, pressedAt, wasMoved, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
 import { Drop } from '../Drop';
 import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
 import { IS_WEB } from '../../lib/platform';
@@ -292,6 +292,9 @@ const useStyles = makeStyles({
   updates: { alignSelf: 'stretch', marginTop: tokens.spacingVerticalXL },
 });
 
+/** Darker than the middle: what was done to it is then "lighter". */
+const hexIsDark = (hex: string) => [1, 3, 5].reduce((n, i, k) => n + parseInt(hex.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][k], 0) < 150;
+
 export function SettingsView({
   initialTab = 'General',
   landOn = null,
@@ -305,7 +308,8 @@ export function SettingsView({
   const { currentVersion } = useUpdates();
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const { mode, setMode, effectiveMode } = useThemeMode();
-  const { palette, setPalette } = usePalette();
+  const { palette, setPalette, own, setOwn } = usePalette();
+  const picking = useRef(0);
   const { backdrop, setBackdrop } = useBackdrop();
   const [density, setDensity] = useDensity();
   const [textSize, setTextSize] = useTextSize();
@@ -631,7 +635,29 @@ export function SettingsView({
                     {palette === p.name && <PnxCheck fontSize={16} className={mergeClasses('pnx-pop', styles.cardCheck)} />}
                   </button>
                 ))}
+                {/* The tenth is any colour. The system's own picker, laid over the card. */}
+                <label className={mergeClasses('pnx-sheen', 'pnx-own-colour', styles.themeCard, styles.paletteCard, palette === 'own' && styles.themeCardActive)}>
+                  <span aria-hidden="true" className={styles.swatch} style={{ background: palette === 'own' ? own : 'conic-gradient(from 90deg, #e07faf, #e0a85c, #6cc183, #3fb8ae, #5ea2eb, #b08af0, #e07faf)' }} />
+                  <Text weight="semibold">Your own</Text>
+                  <input
+                    type="color"
+                    aria-label="Your own colour"
+                    value={own.toLowerCase()}
+                    // Chosen before: a press goes back to it, and the picker opens to change it.
+                    onClick={() => palette !== 'own' && setPalette('own')}
+                    // Dragged through many: one a frame is all that can be seen.
+                    onChange={(e) => {
+                      const hex = e.target.value;
+                      cancelAnimationFrame(picking.current);
+                      picking.current = requestAnimationFrame(() => setOwn(hex));
+                    }}
+                  />
+                  {palette === 'own' && <PnxCheck fontSize={16} className={mergeClasses('pnx-pop', styles.cardCheck)} />}
+                </label>
               </div>
+              {palette === 'own' && wasMoved(own) && (
+                <Caption1 className={s.sub} role="status">Made a little {hexIsDark(own) ? 'lighter' : 'softer'} than you picked, so text in it can be read.</Caption1>
+              )}
               </Section>
               <Section
                 title="Background"
