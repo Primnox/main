@@ -98,6 +98,8 @@ html[data-pnx-carrying], html[data-pnx-carrying] * { cursor: grabbing !important
 }
 /* No pointing on a touch screen, so it is always there, quietly. */
 @media (hover: none) { .pnx-tile-pin { opacity: 0.55; scale: 1; background: transparent; color: var(--pnx-ink); } }
+/* The pin is always there for a finger, so the words keep clear of it. */
+@media (hover: none) { .pnx-slot .pnx-tile-title { padding-right: 30px; } }
 /* The words keep clear of a pin that stays. */
 .pnx-slot[data-pinned] .pnx-tile-title { padding-right: 34px; }
 /* Two tiles going to each other's places (lib/morph.ts, tradePlaces). The tile's own way back stands
@@ -180,7 +182,11 @@ html[data-pnx-trade]::view-transition-old(pnx-trade-1), html[data-pnx-trade]::vi
   .pnx-tile { padding: 16px 18px; }
   .pnx-slot.pnx-slot .pnx-tile-art { height: 54%; }
   .pnx-tile-line { white-space: normal; }
-  .pnx-ask-tile { position: sticky; bottom: -20px; padding-bottom: 20px; margin-bottom: -20px; background: var(--colorNeutralBackground3); border-radius: 24px 24px 0 0; z-index: 3; }
+  /* Two to a row: a second line ran into the drawing, and so did the first under a title of two. */
+  .pnx-slot.pnx-slot:not([data-slot='0'], [data-slot='1']) .pnx-tile-art { height: 38%; }
+  .pnx-slot.pnx-slot:not([data-slot='0'], [data-slot='1']) .pnx-tile-line { display: block; white-space: nowrap; }
+  /* A pixel past the tiles that slide under it: on a screen of 2.6 dots to a pixel their edge showed as a line. */
+  .pnx-ask-tile { box-shadow: -1.5px 0 0 var(--colorNeutralBackground3), 1.5px 0 0 var(--colorNeutralBackground3); position: sticky; bottom: -20px; padding-bottom: 20px; margin-bottom: -20px; background: var(--colorNeutralBackground3); border-radius: 24px 24px 0 0; z-index: 3; }
   .fui-FluentProvider .pnx-composer.pnx-askbox { min-height: 0; padding: 14px 12px 10px 20px; }
   .fui-FluentProvider .pnx-composer.pnx-askbox .fui-Textarea { max-width: none; }
   .fui-FluentProvider .pnx-composer.pnx-askbox textarea { font-size: 24px; min-height: 40px; }
@@ -299,7 +305,7 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 
 /* ── Skills ─────────────────────────────────────────────────────────────── */
 .pnx-skill-ask { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: 6px; min-height: 290px; box-sizing: border-box; padding: 30px 32px 24px; border-radius: 24px; animation: pnx-tile-in 620ms var(--pnx-ease-spring) both; }
-.pnx-skill-ask .pnx-tile-art { inset: 0 0 0 auto; width: 52%; height: 100%; opacity: 0.5; }
+.pnx-skill-ask .pnx-tile-art { inset: 0 0 auto auto; z-index: -1; width: 52%; height: calc(100% - 84px); opacity: 0.5; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); } /* Above the ideas and the button, never across them. */
 .pnx-skill-q { font-size: 17px; font-weight: 600; }
 .pnx-skill-ask textarea { flex: 1; width: 100%; min-height: 96px; resize: none; border: 0; outline: none; padding: 0; background: none; color: inherit; font: inherit; font-size: clamp(28px, 4.4vw, 48px); line-height: 1.08; font-weight: 700; letter-spacing: -0.046em; field-sizing: content; max-height: 40vh; }
 .pnx-skill-ask textarea::placeholder { color: inherit; opacity: 0.62; }

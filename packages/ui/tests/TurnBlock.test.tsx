@@ -316,7 +316,7 @@ describe('TurnBlock — thinking, plan and privacy', () => {
     renderTurn(makeTurn({
       privacyScrub: [makeScrubItem(), makeScrubItem({ placeholder: '[PHONE_1]', label: 'phone' })],
     }));
-    expect(screen.getByText(/2 scrubbed/)).toBeInTheDocument();
+    expect(screen.getByText(/hid 2 details/)).toBeInTheDocument();
   });
 
   it('keeps the real scrubbed values behind a press', () => {
@@ -328,7 +328,7 @@ describe('TurnBlock — thinking, plan and privacy', () => {
 
   it('renders no privacy block when nothing was scrubbed', () => {
     renderTurn(makeTurn({ privacyScrub: [] }));
-    expect(screen.queryByText(/scrubbed/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Privacy Mirror hid/)).not.toBeInTheDocument();
   });
 });
 

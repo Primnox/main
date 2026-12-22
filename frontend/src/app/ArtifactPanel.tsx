@@ -1746,7 +1746,7 @@ export function ArtifactPanel({
       {loaded && runtime.length > 0 && looking && (
         <MessageBar intent="error" layout="multiline" role="alert">
           <MessageBarBody>
-            <MessageBarTitle>{runtime[0]!.startsWith('The page opened') ? 'This page is blank' : 'This page hit an error'}</MessageBarTitle>
+            <MessageBarTitle>{runtime[0]!.startsWith('The page opened') ? 'This page is blank' : runtime[0]!.startsWith('Pressing ') ? 'This page doesn’t start' : 'This page hit an error'}</MessageBarTitle>
             {fixIn !== null ? `Primnox will fix it in ${fixIn} ${fixIn === 1 ? 'second' : 'seconds'}. ` : ''}
             {runtime[0]}
             {runtime.length > 1 ? ` (and ${runtime.length - 1} more)` : ''}

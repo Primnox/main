@@ -372,12 +372,17 @@ export function chartData(f: SheetFile, n: number, ch: SheetChart, colors: strin
   const named = a.c2 > a.c1 && typeof v(r1, a.c1) !== 'number';
   const c1 = a.c1 + (named ? 1 : 0);
   const rows = Array.from({ length: a.r2 - r1 + 1 }, (_, i) => r1 + i);
-  const series = Array.from({ length: a.c2 - c1 + 1 }, (_, i) => c1 + i).slice(0, ch.kind === 'pie' ? 1 : 8).map((c, i) => ({
+  // A column with no numbers in it is no series: "Category" beside "Planned" took half the room of every bar
+  // and a line in the key, for nothing. Unless none has any, when an empty chart says so.
+  const all = Array.from({ length: a.c2 - c1 + 1 }, (_, i) => c1 + i);
+  const told = all.filter((c) => rows.some((r) => typeof v(r, c) === 'number'));
+  const from = (told.length ? told : all).slice(0, ch.kind === 'pie' ? 1 : 8);
+  const series = from.map((c, i) => ({
     name: head ? say(a.r1, c) : letters(c), color: colors[i % colors.length]!,
     values: rows.map((r) => { const x = v(r, c); return typeof x === 'number' ? x : null; }),
     ...(ch.kind === 'pie' ? { colors: rows.map((_, k) => colors[k % colors.length]!) } : {}),
   }));
-  return { kind: ch.kind, cats: rows.map((r) => (named ? say(r, a.c1) : String(r - r1 + 1))), series, title: ch.title, stacked: false, fmt: f.sheets[n]!.cells[at(r1, c1)]?.s?.f };
+  return { kind: ch.kind, cats: rows.map((r) => (named ? say(r, a.c1) : String(r - r1 + 1))), series, title: ch.title, stacked: false, fmt: f.sheets[n]!.cells[at(r1, from[0]!)]?.s?.f };
 }
 
 const quote = (t: string, by: string) => (t.includes(by) || /["\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t);
@@ -387,15 +392,29 @@ export function asText(f: SheetFile, n: number, a: Area, by: string): string {
 }
 
 /** The top-left corner of a sheet, worked out, for a picture of it. */
-export function firstCells(text: string, rows = 7, cols = 3): { text: string; look: { fontWeight?: number; backgroundColor?: string; color?: string } }[][] {
+/** Words that can be read on a colour. */
+export const inkOn = (bg: string): string => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16)) as [number, number, number];
+  return 0.299 * r + 0.587 * g + 0.114 * b > 140 ? '#15151a' : '#ffffff';
+};
+/** The top of a sheet, to be seen small: the names and the numbers beside them. "Category" between the two was
+ *  "C…", "S…", "F…" on a phone, and told nobody anything. */
+export function firstCells(text: string, rows = 7, cols = 3): { text: string; num?: boolean; look: { fontWeight?: number; backgroundColor?: string; color?: string } }[][] {
   const f = readSheet(text);
-  const page = f.sheets[0];
+  const page = f.sheets[0]!;
   const [h, w] = size(page);
   const work = worker(f);
-  return Array.from({ length: Math.min(h, rows) }, (_, r) =>
-    Array.from({ length: Math.max(1, Math.min(w, cols)) }, (_x, c) => {
-      const s = page.cells[at(r + 1, c + 1)]?.s;
-      return { text: work.show(page.name, r + 1, c + 1).text, look: { ...(s?.b ? { fontWeight: 700 } : {}), ...(s?.bg ? { backgroundColor: s.bg } : {}), ...(s?.fg ? { color: s.fg } : {}) } };
+  const down = Array.from({ length: Math.min(h, rows) }, (_, r) => r + 1);
+  const across = Array.from({ length: Math.min(w, 12) }, (_, c) => c + 1);
+  // A column still all noughts (nothing spent yet) says no more than words would.
+  const counts = across.slice(1).filter((c) => down.some((r) => { const x = work.value(page.name, r, c); return typeof x === 'number' && x !== 0; }));
+  const picked = [1, ...(counts.length ? counts : across.slice(1))].slice(0, Math.max(1, cols)).sort((a, b) => a - b);
+  return down.map((r) =>
+    picked.map((c) => {
+      const s = page.cells[at(r, c)]?.s;
+      const shows = work.show(page.name, r, c);
+      const ink = s?.fg ?? (s?.bg ? inkOn(s.bg) : undefined);
+      return { text: shows.text, ...(shows.num ? { num: true } : {}), look: { ...(s?.b ? { fontWeight: 700 } : {}), ...(s?.bg ? { backgroundColor: s.bg } : {}), ...(ink ? { color: ink } : {}) } };
     }),
   );
 }

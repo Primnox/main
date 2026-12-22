@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ShieldCheck, ChevronRight } from '../lib/icons';
 import { Collapsible } from '@base-ui-components/react/collapsible';
+import { hidSaid } from '../lib/hidden';
 import type { ScrubItem } from '../types';
 
 /* What the Privacy Mirror swapped out before this turn left the device.
@@ -31,7 +32,7 @@ export function PrivacyMirrorBlock({ items }: { items: ScrubItem[] }) {
         className="px-interactive w-full flex items-center gap-2.5 px-3.5 py-3 text-left">
         <ShieldCheck size={13} className="shrink-0 text-on-surface/50" aria-hidden="true" />
         <span className="px-label flex-1">
-          Privacy Mirror · {items.length} scrubbed
+          {hidSaid(items.length)}
         </span>
         <ChevronRight size={12} aria-hidden="true"
           className={`shrink-0 text-on-surface/50 transition-transform duration-150 ${open ? 'rotate-90' : ''}`} />

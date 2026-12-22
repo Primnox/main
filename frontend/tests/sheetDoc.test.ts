@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { sheetAsXlsx } from '../src/lib/sheetXlsx';
-import { BLANK_SHEET, SHEET, asText, chartData, fill, moved, readSheet, renameSheet, setBorders, setCells, setLook, shift, sortRows, worker, writeSheet, type SheetChart } from '../src/lib/sheetDoc';
+import { BLANK_SHEET, SHEET, asText, chartData, fill, firstCells, moved, readSheet, renameSheet, setBorders, setCells, setLook, shift, sortRows, worker, writeSheet, type SheetChart } from '../src/lib/sheetDoc';
 
 const F = () => readSheet(JSON.stringify({ sheets: [{ name: 'Trip', rows: [['Item', 'Cost'], ['Bus', '₹1,200'], ['Rope', '₹2,500'], ['Total', '=SUM(B2:B3)']] }, { name: 'Two', rows: [['=Trip!B4*2']] }] }));
 const show = (f = F(), s = 'Trip') => (ref: [number, number]) => worker(f).show(s, ...ref).text;
@@ -101,5 +101,32 @@ describe('a sheet as a model wrote it', () => {
   it('keeps a chart where a clear place was given, or where the person put it', () => {
     expect(page({ charts: [{ ...chart, x: 900, y: 60 }] }).charts![0]).toMatchObject({ x: 900, y: 60 });
     expect(page({ charts: [{ ...chart, id: 'k3x', x: 50, y: 40 }] }).charts![0]).toMatchObject({ x: 50, y: 40 });
+  });
+});
+
+describe('a sheet seen small, and its chart', () => {
+  const file = JSON.stringify({ sheets: [{ name: 'Costs', rows: [[{ t: 'Item', s: { bg: '#d9dbf7', b: 1 } }, { t: 'Kind', s: { bg: '#20263a' } }, 'Planned'], ['Stay', 'Bed', { t: '18000', s: { f: '₹#,##0' } }], ['Food', 'Meals', 14000]] }] });
+  it('has words that can be read on the colour of their cell', () => {
+    const [head, row] = firstCells(file);
+    expect(head!.map((c) => c.text)).toEqual(['Item', 'Planned']);
+    expect(row!.map((c) => !!c.num)).toEqual([false, true]);
+    expect(head![0]!.look).toMatchObject({ backgroundColor: '#d9dbf7', color: '#15151a' });
+    // Only words: the first of them. Dark cells get light ones.
+    const words = firstCells(JSON.stringify({ sheets: [{ rows: [['A', { t: 'B', s: { bg: '#20263a' } }, 'C', 'D']] }] }));
+    expect(words[0]!.map((c) => c.text)).toEqual(['A', 'B', 'C']);
+    expect(words[0]![1]!.look.color).toBe('#ffffff');
+  });
+  it('shows the names and the numbers beside them, and not a column still at nought', () => {
+    const trip = JSON.stringify({ sheets: [{ rows: [['Item', 'Kind', 'Planned', 'Spent', 'Left'], ['Stay', 'Bed', 18000, 0, '=C2-D2']] }] });
+    expect(firstCells(trip)[0]!.map((c) => c.text)).toEqual(['Item', 'Planned', 'Left']);
+    expect(firstCells(trip, 7, 2)[1]!.map((c) => c.text)).toEqual(['Stay', '18000']);
+  });
+  it('draws no bar for a column of words', () => {
+    const f = readSheet(file);
+    const drawn = chartData(f, 0, { id: 'a', kind: 'bar', range: 'A1:C3', title: '', x: 0, y: 0 }, ['#f00', '#0f0']);
+    expect(drawn.series).toEqual([{ name: 'Planned', color: '#f00', values: [18000, 14000] }]);
+    expect(drawn).toMatchObject({ cats: ['Stay', 'Food'], fmt: '₹#,##0' });
+    // Nothing but words: still a chart to look at, not a crash.
+    expect(chartData(f, 0, { id: 'b', kind: 'column', range: 'A1:B3', title: '', x: 0, y: 0 }, ['#f00']).series).toHaveLength(1);
   });
 });

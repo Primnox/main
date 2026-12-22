@@ -7,6 +7,11 @@
   how long that step has taken, and › opens the steps so far. Four small drops beside it take a shape for
   each kind of work. When the reply is done, three steps or more become one sentence that opens
   ("Searched the web twice, read 3 pages"). Code uses the same line.
+- **Polish.** A sheet's preview on Home can be read in the dark, and shows the names and the numbers beside them. A
+  chart gives its bars the room an empty column was taking, names more of what it shows, and fits a phone. Running
+  code is told in words ("Ran JavaScript, made deck.pptx"), and so is what the Privacy Mirror hid. Words you find are
+  marked in ink on a coloured tile. Search lists no empty chats, pins keep off titles on a phone, and drawings keep off
+  words and buttons.
 - **A game that doesn't start is noticed.** Primnox tries the Start button of a page it has just made, out of sight, and
   asks the model for one fix if nothing moves. Settings › General › Fix broken pages switches it off.
 - **Tidier sheets, decks and replies.** A new sheet's columns fit their words, a long note runs on over empty cells, and

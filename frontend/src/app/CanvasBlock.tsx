@@ -60,7 +60,7 @@ const useStyles = makeStyles({
     borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     backgroundColor: tokens.colorNeutralBackground2,
   },
-  behind: { display: 'flex', width: 'fit-content', maxWidth: '100%', marginTop: tokens.spacingVerticalXS, paddingLeft: tokens.spacingHorizontalXS, color: tokens.colorNeutralForeground3, fontWeight: tokens.fontWeightRegular },
+  behind: { display: 'flex', width: 'fit-content', maxWidth: '100%', marginTop: tokens.spacingVerticalXS, marginLeft: '-6px', paddingLeft: tokens.spacingHorizontalXS, color: tokens.colorNeutralForeground3, fontWeight: tokens.fontWeightRegular },
   title: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   meta: { color: tokens.colorNeutralForeground3 },
   body: { padding: tokens.spacingHorizontalM, maxHeight: '420px', overflowY: 'auto' },

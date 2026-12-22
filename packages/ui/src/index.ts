@@ -50,6 +50,8 @@ export type { ArtifactLib } from './components/artifactLibs';
 export type { FrameHandle, PageEdit, PickedElement } from './components/ArtifactFrame';
 export { StartCheck } from './components/StartCheck';
 export { mayStart } from './lib/startTry';
+export { hiddenKind } from './lib/hidden';
+export { pastRuns, runSaid, type PastRun } from './lib/runs';
 
 // ── Primitives ──────────────────────────────────────────────────────────────
 export * from './components/ui';

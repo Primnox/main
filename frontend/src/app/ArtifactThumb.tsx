@@ -208,17 +208,19 @@ export function ArtifactThumb({
     }
   }, [content, kind]);
 
+  // Two columns are read where three were cut to their first letters.
+  const narrow = boxW < 300;
   /* A sheet as its first cells, worked out: it was the JSON it is kept as. */
   const [cells, setCells] = useState<ReturnType<typeof FirstCells> | null>(null);
   useEffect(() => {
     if (!content || kind !== 'sheet') return;
     let live = true;
     // The sums are a large file that most chats never need.
-    import('../lib/sheetDoc').then((m) => live && setCells(m.firstCells(content))).catch(() => undefined);
+    import('../lib/sheetDoc').then((m) => live && setCells(m.firstCells(content, 7, narrow ? 2 : 3))).catch(() => undefined);
     return () => {
       live = false;
     };
-  }, [content, kind]);
+  }, [content, kind, narrow]);
 
   let body: JSX.Element;
   let fade = false;
@@ -246,8 +248,8 @@ export function ArtifactThumb({
     body = <span className={styles.icon} style={{ backgroundColor: kindTile(kind, flavor) }}>{kindIcon(kind, flavor)}</span>;
   } else if (cells?.length) {
     body = (
-      <span className={styles.cells} style={{ gridTemplateColumns: `1.6fr repeat(${Math.max(1, cells[0].length - 1)}, 1fr)` }}>
-        {cells.flatMap((row, r) => row.map((c, i) => <span key={`${r}-${i}`} className={styles.cell} style={{ textAlign: i ? 'right' : 'left', ...c.look }}>{c.text}</span>))}
+      <span className={styles.cells} style={{ gridTemplateColumns: cells[0].map((_, i) => (cells.some((r) => r[i]?.num) ? 'max-content' : i ? 'minmax(0, 1fr)' : 'minmax(0, 1.8fr)')).join(' ') }}>
+        {cells.flatMap((row, r) => row.map((c, i) => <span key={`${r}-${i}`} className={styles.cell} style={{ textAlign: c.num ? 'right' : 'left', ...c.look }}>{c.text}</span>))}
       </span>
     );
   } else if (kind === 'markdown') {

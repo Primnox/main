@@ -396,6 +396,9 @@ button.pnx-note-words:focus-visible { outline: 2px solid var(--colorStrokeFocus2
   background-color: var(--pnx-main, #8e95e1);
   color: #101018;
 }
+/* On a coloured tile the accent is lost, or is the tile: ink, as everything drawn there is. */
+.pnx-cover ::highlight(pnx-find) { background-color: rgba(12, 12, 20, 0.18); }
+.pnx-cover ::highlight(pnx-find-current) { background-color: #0c0c14; color: #fff; }
 
 /* Code's live line (CodeView LiveLine): the words slide up when what it is
    doing changes, and a soft light passes across them while it works. */

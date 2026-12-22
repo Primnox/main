@@ -1,8 +1,8 @@
 /* The bars over what the model never saw (app/HiddenWords.tsx), told by position (privacy.hidden). */
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { PrimnoxFluentProvider } from '@primnox/ui';
-import { HiddenNote, HiddenWords, kindOf, tidy } from '../src/app/HiddenWords';
+import { PrimnoxFluentProvider, hiddenKind } from '@primnox/ui';
+import { HiddenNote, HiddenWords, tidy } from '../src/app/HiddenWords';
 import { emptyCode, foldCode, mergeHistory } from '../src/app/code/codeFold';
 import { reduce, turnsFromHistory, type ConversationState } from '../src/lib/crs';
 
@@ -38,7 +38,7 @@ describe('the bars', () => {
     expect(tidy([span, { ...span, start: at + 3 }, { ...span, start: 90, end: 99 }, { ...span, start: 2, end: 2 }], TEXT.length)).toEqual([span]);
   });
   it('say what kind of thing it is, in words', () => {
-    expect([kindOf('EMAIL'), kindOf('FIRSTNAME'), kindOf('CITY'), kindOf('SOMETHING_NEW')]).toEqual(['An email address', 'A name', 'A place', 'A private detail']);
+    expect([hiddenKind('EMAIL'), hiddenKind('FIRSTNAME'), hiddenKind('CITY'), hiddenKind('SOMETHING_NEW')]).toEqual(['An email address', 'A name', 'A place', 'A private detail']);
   });
 });
 

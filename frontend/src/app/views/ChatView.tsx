@@ -33,7 +33,7 @@ import {
 } from '@fluentui/react-components';
 import { PnxArrowDown, PnxBookmark, PnxBranch, PnxCheck, PnxCollapse, PnxExpand, PnxLightbulb, PnxPaintbrush, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxDocumentSearch, PnxEdit, PnxQuote, PnxRecord, PnxRefresh, PnxSpeaker, PnxTextLines, PnxThumbDown, PnxThumbDownFilled, PnxThumbUp, PnxThumbUpFilled, PnxWarning } from '@primnox/ui';
 import { quoteForReply } from '../../lib/quote';
-import { STATUS_COPY, useElapsed, GooSpinner, busyButtonClass, toolWords, WorkMark, workKindOf, type ToolCall, type WorkKind } from '@primnox/ui';
+import { STATUS_COPY, pastRuns, type PastRun, useElapsed, GooSpinner, busyButtonClass, toolWords, WorkMark, workKindOf, type ToolCall, type WorkKind } from '@primnox/ui';
 
 import { api, errorText, type Adjust, type ConversationState, type TurnFeedback } from '../../lib/crs';
 import { IS_WEB } from '../../lib/platform';
@@ -432,15 +432,7 @@ const useStyles = makeStyles({
      overflow: hidden let flexbox squash it to one line, and Retry all hung
      outside the bar, on top of the first message. */
   retryAll: { maxWidth: '760px', width: '100%', marginLeft: 'auto', marginRight: 'auto', flexShrink: 0 },
-  runRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalS,
-    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS}`,
-    borderRadius: tokens.borderRadiusMedium,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    color: tokens.colorNeutralForeground2,
-  },
+  runRow: { marginTop: tokens.spacingVerticalXS, color: tokens.colorNeutralForeground3 },
   runFailed: { color: tokens.colorPaletteRedForeground1 },
   failedTag: { color: tokens.colorPaletteRedForeground1 },
   /* A correction sent from the computer-use panel while the turn worked. */
@@ -456,12 +448,9 @@ const NOTE_FATE: Record<string, string> = {
 /* An attachment is on the server the moment it is chosen (upload returns as
    soon as the bytes are hashed; extraction is a job). `localId` keys the chip
    before the server has named it. */
-/* A stored run from GET /turns/{id}/executions — the durable record, without
+/* A stored run from GET /turns/{id}/executions: the durable record, without
    the output the live event carried. */
-type HistoryRun = { id: string; runtime: string; status: string; exit_code: number | null; backend: string | null };
 const HISTORY_RUN_TURNS = 30;
-/* "destroyed" is the sandbox's word for a normal teardown after the run. */
-const RUN_STATUS: Record<string, string> = { destroyed: 'finished', completed: 'finished' };
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 const dayTimeFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -897,14 +886,14 @@ export function ChatView({
      a reopened conversation lost every run it had made. For finished turns
      that show no live runs, ask the backend what ran. Only the latest turns,
      since each is its own request. */
-  const [historyRuns, setHistoryRuns] = useState<Record<string, HistoryRun[]>>({});
+  const [historyRuns, setPastRuns] = useState<Record<string, PastRun[]>>({});
   /* Turns already asked about, for this conversation. The effect below runs on
      every token of a streaming reply; without this it threw away the answers
      in flight and asked again for every finished turn — up to thirty requests
      per token, for the whole length of the reply. */
   const askedRuns = useRef<{ conversation: string | null; ids: Set<string> }>({ conversation: null, ids: new Set() });
   useEffect(() => {
-    setHistoryRuns({});
+    setPastRuns({});
     askedRuns.current = { conversation: state.id, ids: new Set() };
   }, [state.id]);
   useEffect(() => {
@@ -919,13 +908,13 @@ export function ChatView({
       candidates.map((t) =>
         api
           .executions(t.id)
-          .then((d: { executions?: HistoryRun[] }) => [t.id, d.executions ?? []] as const)
-          .catch(() => [t.id, [] as HistoryRun[]] as const),
+          .then((d: { executions?: PastRun[] }) => [t.id, d.executions ?? []] as const)
+          .catch(() => [t.id, [] as PastRun[]] as const),
       ),
     ).then((pairs) => {
       // Still the same conversation? Then the answers are still wanted.
       if (askedRuns.current.conversation === conversation) {
-        setHistoryRuns((prev) => ({ ...prev, ...Object.fromEntries(pairs) }));
+        setPastRuns((prev) => ({ ...prev, ...Object.fromEntries(pairs) }));
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2085,14 +2074,10 @@ export function ChatView({
                       }}
                     />
                   ))}
-                  {(historyRuns[t.id] ?? []).map((run) => (
-                    <div key={run.id} className={mergeClasses(styles.runRow, run.status === 'failed' && styles.runFailed)}>
-                      <Caption1>
-                        {run.runtime} run · {RUN_STATUS[run.status] ?? run.status}
-                        {run.exit_code != null ? ` · exit ${run.exit_code}` : ''}
-                        {run.backend ? ` · ${run.backend}` : ''}
-                      </Caption1>
-                    </div>
+                  {pastRuns(historyRuns[t.id] ?? [], t.toolCalls.length > 0).map((run) => (
+                    <Caption1 key={run.key} block title={run.detail || undefined} className={mergeClasses(styles.runRow, run.failed && styles.runFailed)}>
+                      {run.text}
+                    </Caption1>
                   ))}
                   {/* The files you sent sit with your message, above. */}
                   <AssetChips

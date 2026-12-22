@@ -37,7 +37,7 @@ const QUESTION: UserQuestion = {
 describe('PrivacyMirror', () => {
   it('reports how many values were replaced', () => {
     wrap(<PrivacyMirror items={SCRUBBED} />);
-    expect(screen.getByText(/2 scrubbed/)).toBeInTheDocument();
+    expect(screen.getByText(/hid 2 details/)).toBeInTheDocument();
   });
 
   /* The values are the sensitive thing this block exists to show; showing them
@@ -49,7 +49,7 @@ describe('PrivacyMirror', () => {
 
   it('reveals the original and its placeholder on expand', async () => {
     wrap(<PrivacyMirror items={SCRUBBED} />);
-    await userEvent.click(screen.getByText(/2 scrubbed/));
+    await userEvent.click(screen.getByText(/hid 2 details/));
     await waitFor(() => expect(screen.getByText('aniketh@example.com')).toBeInTheDocument());
     expect(screen.getByText('<EMAIL_1>')).toBeInTheDocument();
     expect(screen.getByText('+91 98765 43210')).toBeInTheDocument();
@@ -59,7 +59,7 @@ describe('PrivacyMirror', () => {
      Rendering a 0-count badge would assert the first while meaning neither. */
   it('renders nothing when no value was replaced', () => {
     wrap(<PrivacyMirror items={[]} />);
-    expect(screen.queryByText(/scrubbed/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Privacy Mirror hid/)).not.toBeInTheDocument();
   });
 });
 

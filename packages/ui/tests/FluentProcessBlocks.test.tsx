@@ -35,7 +35,7 @@ const execution = (over: Partial<Execution> = {}): Execution => ({
   id: 'x1',
   runtime: 'python',
   status: 'completed',
-  summary: 'Ran analysis script',
+  summary: 'python (safe tier) · network: offline',
   output: ['loaded 42 rows', 'mean = 3.14'],
   changes: { created: ['out.csv'], modified: [], deleted: ['tmp.txt'] },
   artifacts: [{ asset_id: 'as1', name: 'out.csv', path: 'out.csv', bytes: 100 }],
@@ -98,23 +98,24 @@ describe('ToolCallRow', () => {
 });
 
 describe('ExecutionRun', () => {
-  it('summarises the run and how many files changed', () => {
+  it('says in words what was run and what came of it, and keeps what the sandbox allowed inside', async () => {
     wrap(<ExecutionRun execution={execution()} />);
-    expect(screen.getByText('Ran analysis script')).toBeInTheDocument();
-    expect(screen.getByText(/2 files changed/)).toBeInTheDocument();
+    expect(screen.queryByText(/safe tier/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText(/^Ran Python code, made /));
+    expect(await screen.findByText(/safe tier/)).toBeInTheDocument();
   });
 
   it('keeps output collapsed until opened, then shows it', async () => {
     wrap(<ExecutionRun execution={execution()} />);
     expect(screen.queryByText(/mean = 3.14/)).not.toBeInTheDocument();
-    await userEvent.click(screen.getByText('Ran analysis script'));
+    await userEvent.click(screen.getByText(/^Ran Python code/));
     expect(await screen.findByText(/mean = 3.14/)).toBeInTheDocument();
   });
 
   it('opens an artifact by id', async () => {
     const onOpenArtifact = vi.fn();
     wrap(<ExecutionRun execution={execution()} onOpenArtifact={onOpenArtifact} />);
-    await userEvent.click(screen.getByText('Ran analysis script'));
+    await userEvent.click(screen.getByText(/^Ran Python code/));
     await userEvent.click(await screen.findByText('out.csv'));
     expect(onOpenArtifact).toHaveBeenCalledWith('as1', 'out.csv');
   });

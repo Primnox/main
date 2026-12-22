@@ -118,7 +118,7 @@ export function Section({
       </section>
     );
   return (
-    <section className={boxed ? mergeClasses(s.panel, s.boxed) : s.section}>
+    <section className={boxed ? mergeClasses(s.panel, s.boxed) : mergeClasses('pnx-set-open', s.section)}>
       <div className={s.sectionHead}>
         <Subtitle2>{title}</Subtitle2>
         {actions && <div className={s.sectionActions}>{actions}</div>}

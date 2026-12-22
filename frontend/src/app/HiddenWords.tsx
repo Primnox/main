@@ -6,20 +6,7 @@
  * stay in the page, so copying, finding and a screen reader work as before. */
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { Button, Caption1, Tooltip } from '@fluentui/react-components';
-import type { HiddenSpan } from '@primnox/ui';
-
-const KINDS: [RegExp, string][] = [
-  [/^(FIRST|LAST|MIDDLE|USER|ACCOUNT)NAME$/, 'A name'],
-  [/^EMAIL$/, 'An email address'],
-  [/^PHONE/, 'A phone number'],
-  [/^(CITY|STATE|COUNTY|STREET|ZIPCODE|BUILDINGNUMBER|SECONDARYADDRESS|NEARBYGPSCOORDINATE)$/, 'A place'],
-  [/^(CREDITCARD|IBAN|BIC|ACCOUNTNUMBER|MASKEDNUMBER|AMOUNT|BITCOIN|ETHEREUM|LITECOIN)/, 'A money detail'],
-  [/^(PASSWORD|PIN|API_KEY|SECRET|TOKEN)/, 'A secret'],
-  [/^(DATE|DOB|AGE)$/, 'A date or an age'],
-  [/^(IP|IPV4|IPV6|MAC|URL|USERAGENT)$/, 'A web or network address'],
-  [/^(COMPANYNAME|JOB)/, 'A detail about work'],
-];
-export const kindOf = (label: string): string => KINDS.find(([re]) => re.test(label))?.[1] ?? 'A private detail';
+import { hiddenKind, type HiddenSpan } from '@primnox/ui';
 
 /** The parts in order, none over another and none outside the words. */
 export function tidy(spans: readonly HiddenSpan[], length: number): HiddenSpan[] {
@@ -38,7 +25,7 @@ function Bar({ words, span, nth, slides }: { words: string; span: HiddenSpan; nt
   const sent = span.placeholder.replace(/§/g, '');
   const flip = () => setOff((o) => !o);
   return (
-    <Tooltip content={`${kindOf(span.label)}, kept on this device. The model saw ${sent} instead.`} relationship="description">
+    <Tooltip content={`${hiddenKind(span.label)}, kept on this device. The model saw ${sent} instead.`} relationship="description">
       {/* Not a <button>: a long address has to wrap with the words around it. */}
       <span
         role="button"

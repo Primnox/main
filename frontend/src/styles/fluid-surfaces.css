@@ -431,6 +431,8 @@
 .pnx-settings .pnx-set-row + .pnx-set-row { background-image: none; }
 .pnx-settings .pnx-set-row:has(+ .pnx-set-row) { margin-bottom: 0; border-bottom: none; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .pnx-settings .pnx-set-row + .pnx-set-row { position: relative; border-top: none; border-top-left-radius: 0; border-top-right-radius: 0; box-shadow: none; }
+/* A heading of its own after a card stands off from it, as it does after another heading. */
+.pnx-settings .pnx-set-row + .pnx-set-open { margin-top: 32px; }
 .pnx-settings .pnx-set-row + .pnx-set-row::before { content: ''; position: absolute; top: 0; left: 20px; right: 0; height: 1px; background: var(--colorNeutralStroke2); }
 
 /* A row of tabs that runs off the side fades where there is more, at whichever end there is.

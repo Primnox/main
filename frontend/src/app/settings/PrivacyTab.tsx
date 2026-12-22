@@ -246,9 +246,9 @@ export function PrivacyTab() {
           <div className={s.rowText}>
             <Caption1 className={s.sub}>
               Replace names, emails, phone numbers, addresses, cards, keys and more with placeholders before a turn leaves this
-              device, and swap them back before you see the reply. Only turns that go to a cloud model or a gateway are
-              scrubbed — a model on this machine is never sent anything to replace. What was replaced appears in the turn
-              while it's on screen; the map of real values is never written to disk.
+              device, and swap them back before you see the reply. It is only for cloud models and gateways: a model on this
+              computer reads your words as they are, because they never leave. Under a reply you can see what was hidden,
+              while it's on screen; the list of what stood for what is never saved.
             </Caption1>
           </div>
           <Switch

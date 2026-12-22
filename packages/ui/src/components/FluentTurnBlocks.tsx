@@ -17,12 +17,13 @@ import {
 import { PnxHelp, PnxShield } from '../icons';
 import { WaitingPip } from './FluidLoaders';
 import type { PermissionRequest, ScrubItem, UserQuestion } from '../types';
+import { hidSaid, hiddenKind } from '../lib/hidden';
 
 const useStyles = makeStyles({
   block: { marginTop: tokens.spacingVerticalM },
   scrubList: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, margin: 0, padding: 0, listStyle: 'none' },
   scrubRow: { display: 'flex', alignItems: 'baseline', gap: tokens.spacingHorizontalS },
-  scrubLabel: { flex: 'none', width: '84px', color: tokens.colorNeutralForeground3, overflow: 'hidden', textOverflow: 'ellipsis' },
+  scrubLabel: { flex: 'none', width: '150px', color: tokens.colorNeutralForeground3, overflow: 'hidden', textOverflow: 'ellipsis' },
   scrubOriginal: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   scrubArrow: { flex: 'none', color: tokens.colorNeutralForeground3 },
   scrubPlaceholder: { flex: 'none', fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200, color: tokens.colorBrandForeground1 },
@@ -76,17 +77,17 @@ export function PrivacyMirror({ items }: { items: ScrubItem[] }) {
     <Accordion collapsible className={styles.block}>
       <AccordionItem value="privacy">
         <AccordionHeader icon={<PnxShield />}>
-          <Caption1>Privacy Mirror · {items.length} scrubbed</Caption1>
+          <Caption1>{hidSaid(items.length)}</Caption1>
         </AccordionHeader>
         <AccordionPanel>
           <Caption1 className={styles.note}>
-            Stayed on this device — the model saw the placeholder on the right.
+            These stayed on this device. The model saw the stand-ins on the right.
           </Caption1>
           <ul className={styles.scrubList}>
             {items.map((it, i) => (
               <li key={`${it.placeholder}-${i}`} className={styles.scrubRow}>
-                <Caption1 className={styles.scrubLabel} title={it.label}>
-                  {it.label}
+                <Caption1 className={styles.scrubLabel} title={hiddenKind(it.label)}>
+                  {hiddenKind(it.label)}
                 </Caption1>
                 <Caption1 className={styles.scrubOriginal} title={it.original}>
                   {it.original}

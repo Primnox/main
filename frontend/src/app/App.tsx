@@ -987,7 +987,7 @@ function Shell() {
         open={searchOpen}
         onClose={closeSearch}
         conversations={conversations}
-        recent={byRecency(conversations.filter((c) => !c.incognito)).slice(0, 5)}
+        recent={byRecency(conversations.filter((c) => !c.incognito && (c.turn_count ?? 1) > 0)).slice(0, 5)}
         folders={folders}
         onOpenConversation={(id, words) => {
           if (id !== state.id || activeView !== 'chats' || settingsOpen) {

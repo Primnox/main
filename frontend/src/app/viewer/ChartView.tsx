@@ -30,6 +30,8 @@ export function unitOf(fmt = ''): { before: string; after: string; times: number
 const brief = (v: number) =>
   Math.abs(v) >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : Math.abs(v) >= 1e4 ? `${+(v / 1e3).toFixed(1)}K` : v.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
+/** Letters of a name beside a bar. */
+const NAME = 28;
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, Math.max(1, n - 1))}…` : s);
 
 /** `ink` is the colour of the words on what it is drawn on; `font` their size in the drawing's own units. */
@@ -97,7 +99,7 @@ export function ChartView({ chart, ink, w = 640, h = 360, font = 13 }: { chart: 
     const ticks = steps(Math.min(filled ? 0 : Infinity, ...(sums.length ? sums : [0])), Math.max(filled ? 0 : -Infinity, ...(sums.length ? sums : [1])), across ? 4 : 5);
     const lo = ticks[0]!;
     const hi = ticks[ticks.length - 1]!;
-    const left = across ? Math.min(w * 0.32, Math.max(...cats.map((c) => Math.min(c.length, 20)), 3) * font * 0.56 + 12) : Math.max(...ticks.map((t) => short(t).length)) * font * 0.6 + 12;
+    const left = across ? Math.min(w * 0.4, Math.max(...cats.map((c) => Math.min(c.length, NAME)), 3) * font * 0.54 + 12) : Math.max(...ticks.map((t) => short(t).length)) * font * 0.6 + 12;
     const apart = series.filter((s) => s.own);
     const second = apart.length ? steps(Math.min(0, ...numbers(apart)), Math.max(...numbers(apart), 0), 4) : [];
     const right = w - font - (second.length ? Math.max(...second.map((t) => short2(t).length)) * font * 0.6 + 8 : 0);
@@ -120,7 +122,7 @@ export function ChartView({ chart, ink, w = 640, h = 360, font = 13 }: { chart: 
       cats.forEach((c, i) => {
         if (i % every) return;
         const mid = start + band * (i + 0.5);
-        parts.push(<text key={`c${i}`} x={across ? left - 8 : mid} y={across ? mid + font * 0.35 : base + font * 1.4} textAnchor={across ? 'end' : 'middle'} {...text} opacity={0.8}>{clip(c, across ? 20 : Math.max(4, Math.floor((band * every) / (font * 0.56))))}</text>);
+        parts.push(<text key={`c${i}`} x={across ? left - 8 : mid} y={across ? mid + font * 0.35 : base + font * 1.4} textAnchor={across ? 'end' : 'middle'} {...text} opacity={0.8}>{clip(c, across ? NAME : Math.max(4, Math.floor((band * every) / (font * 0.56))))}</text>);
       });
     if (kind === 'line' || kind === 'area' || kind === 'scatter') {
       series.forEach((s, k) => {

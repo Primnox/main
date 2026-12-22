@@ -16,6 +16,7 @@ import { QueuedLoader, ThinkLoader, ToolOrbit } from './FluidLoaders';
 import { PnxArrowDown, PnxBook, PnxBookmark, PnxCheck, PnxCode, PnxCursor, PnxDesktop, PnxDocument, PnxEye, PnxFolder, PnxGlobe, PnxHand, PnxHistory, PnxInfo, PnxKeyboard, PnxLightbulb, PnxOpen, PnxPaintbrush, PnxRefreshBack, PnxSearch, PnxSlides, PnxTaskList, PnxTextT, PnxWarning, PnxWrench } from '../icons';
 import { SHOWN_ELSEWHERE, toolWords, type ToolIcon } from './toolWords';
 import type { ComputerAction, ComputerSession, Execution, ToolCall } from '../types';
+import { runSaid } from '../lib/runs';
 
 const useStyles = makeStyles({
   card: {
@@ -197,15 +198,11 @@ export function ExecutionRun({
         <AccordionHeader icon={<StatusIcon status={execution.status} />}>
           <div className={styles.row}>
             <PnxCode className={styles.muted} />
-            <Caption1>{execution.summary || `${execution.runtime} run`}</Caption1>
-            {changeCount > 0 && (
-              <Caption1 className={styles.muted}>
-                · {changeCount} file{changeCount === 1 ? '' : 's'} changed
-              </Caption1>
-            )}
+            <Caption1 title={execution.summary || undefined}>{runSaid(execution.runtime, execution.status, c)}</Caption1>
           </div>
         </AccordionHeader>
         <AccordionPanel>
+          {execution.summary && <Caption1 block className={mergeClasses(styles.muted, styles.pad)}>{execution.summary}</Caption1>}
           {c && changeCount > 0 && (
             <div className={mergeClasses(styles.changes, styles.pad)}>
               {c.created.length > 0 && <Caption1>+{c.created.length} created</Caption1>}

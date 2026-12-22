@@ -12,7 +12,7 @@ import {
 } from '@primnox/ui';
 import { letters } from '../../web/office/sheet';
 import {
-  SHEET, addSheet, areaName, asText, at, chartData, fill, moved, readArea, readSheet, renameSheet, setBorders, setCells, setLook, shift, size, sortRows, widthFor, worker, writeSheet,
+  SHEET, addSheet, areaName, asText, at, chartData, fill, inkOn, moved, readArea, readSheet, renameSheet, setBorders, setCells, setLook, shift, size, sortRows, widthFor, worker, writeSheet,
   type Area, type CellLook, type SheetCell, type SheetChart, type SheetPage,
 } from '../../lib/sheetDoc';
 import { ChartView } from '../viewer/ChartView';
@@ -54,11 +54,6 @@ const useStyles = makeStyles({
   swatch: { width: '28px', height: '28px', borderRadius: '8px', border: `1px solid ${tokens.colorNeutralStroke1}`, cursor: 'pointer', padding: 0, color: tokens.colorNeutralForeground2, backgroundColor: 'transparent', ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '2px' } },
 });
 
-/** Words that can be read on a colour. */
-const inkOn = (bg: string) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16)) as [number, number, number];
-  return 0.299 * r + 0.587 * g + 0.114 * b > 140 ? '#15151a' : '#ffffff';
-};
 type Sel = { r: number; c: number; r2: number; c2: number };
 const areaOf = (s: Sel): Area => ({ r1: Math.min(s.r, s.r2), r2: Math.max(s.r, s.r2), c1: Math.min(s.c, s.c2), c2: Math.max(s.c, s.c2) });
 /** Follows the pointer until it is let go. */
@@ -474,6 +469,9 @@ export function SheetEditor({ id, title, content, version, newest, bar, note, pr
     if (mine?.cut) setCopied(null);
   };
 
+  /** A phone: the chart takes the width there is, or half of it was off the screen. */
+  const tight = view.w < NUMS + SHEET.chart.w + 16;
+
   // ── charts ───────────────────────────────────────────────────────────────
   const setChart = (cid: string, c: Partial<SheetChart> | null, tag = '') => {
     setPage((p) => ({ ...p, charts: p.charts?.flatMap((x) => (x.id !== cid ? [x] : c ? [{ ...x, ...c }] : [])) }), tag);
@@ -755,7 +753,7 @@ export function SheetEditor({ id, title, content, version, newest, bar, note, pr
           )}
           {page.charts?.map((ch) => (
             <div
-              key={ch.id} className={`pnx-sheet-chart${chosen === ch.id ? ' on' : ''}`} role="group" aria-label={`Chart of ${ch.range}`} style={{ left: ch.x + NUMS, top: ch.y }}
+              key={ch.id} className={`pnx-sheet-chart${chosen === ch.id ? ' on' : ''}`} role="group" aria-label={`Chart of ${ch.range}`} style={{ left: (tight ? Math.min(ch.x, 8) : ch.x) + NUMS, top: ch.y, width: tight ? Math.max(240, view.w - NUMS - 16) : undefined }}
               onPointerDown={(e) => {
                 e.stopPropagation();
                 if ((e.target as HTMLElement).closest('button')) return;

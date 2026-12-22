@@ -70,6 +70,7 @@ const doing = { working: 'Working now', waiting: 'Waiting for your answer', fail
 /** What a thing is pinned as. The next event is pinned as that, whichever it is by then. */
 export const pinKey = (t: Thing): string => (t.kind === 'event' ? 'event' : t.key);
 
+const SCRIPTS = new Set(['node', 'python', 'shell']);
 type Lying = { chats: ChatRow[]; files: ArtifactRow[]; code: CodeSessionRow[]; notes: WorkspaceRow[]; events: CalendarEvent[] };
 
 const nextEvent = (events: readonly CalendarEvent[], now: Date): CalendarEvent | undefined =>
@@ -105,7 +106,8 @@ export function arrange(
     ...code.filter((s) => s.turn_count > 0).map((s): Thing => ({
       key: s.id, kind: 'code', id: s.id, title: s.title, line: `${base(s.folder)}, ${s.activity ? doing[s.activity].toLowerCase() : ago(s.updated_at)}`, at: s.updated_at, live: s.activity,
     })),
-    ...notes.map((n): Thing => ({ key: n.id, kind: 'note', id: n.id, title: n.title, line: ago(n.updated_at), at: n.updated_at })),
+    // A script is how something in a chat was made, and the chat is here already.
+    ...notes.filter((n) => !SCRIPTS.has(n.kind)).map((n): Thing => ({ key: n.id, kind: 'note', id: n.id, title: n.title, line: ago(n.updated_at), at: n.updated_at })),
   ].sort((a, b) => Number(!!b.live) - Number(!!a.live) || b.at - a.at);
 
   const next = nextEvent(events, now);
