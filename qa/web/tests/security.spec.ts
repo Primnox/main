@@ -1,4 +1,4 @@
-import { Person, bot, expect, sev, test, wire } from '../rig/fixtures';
+import { bot, emailBox, expect, Person, sev, signInForm, test, wire } from '../rig/fixtures';
 
 const PAYLOADS = [
   '<img src=x onerror="window.__xss=1">', '<script>window.__xss=1</script>', '<svg onload="window.__xss=1"></svg>',
@@ -73,10 +73,10 @@ test('SES-001 after signing out, nothing is readable, also with Back or a reload
   await app.page.getByRole('button', { name: 'Sign out' }).click();
   const sure = app.page.getByRole('dialog').getByRole('button', { name: /sign out/i });
   if (await sure.isVisible({ timeout: 1500 }).catch(() => false)) await sure.click();
-  await expect(app.page.getByPlaceholder('email address')).toBeVisible();
+  await expect(emailBox(app.page)).toBeVisible();
   await app.page.goBack().catch(() => null);
   await app.page.goto('/');
-  await expect(app.page.getByPlaceholder('email address')).toBeVisible();
+  await expect(emailBox(app.page)).toBeVisible();
   await expect(app.page.getByText('LYCHEE')).toHaveCount(0);
   const left = await app.page.evaluate(async () => {
     const dump: string[] = [JSON.stringify(localStorage)];
@@ -104,7 +104,7 @@ test('SES-002 signing out in one tab closes the other', sev('S1'), async ({ app,
   await app.page.getByRole('button', { name: 'Sign out' }).click();
   const sure = app.page.getByRole('dialog').getByRole('button', { name: /sign out/i });
   if (await sure.isVisible({ timeout: 1500 }).catch(() => false)) await sure.click();
-  await expect(app.page.getByPlaceholder('email address')).toBeVisible();
+  await expect(emailBox(app.page)).toBeVisible();
   await expect(b.page.getByText('GUAVA'), 'chats still readable in the other tab').toHaveCount(0, { timeout: 10_000 });
 });
 
@@ -117,14 +117,11 @@ test('SES-003 a second person on the same browser sees none of the first one’s
   await app.page.getByRole('button', { name: 'Sign out' }).click();
   const sure = app.page.getByRole('dialog').getByRole('button', { name: /sign out/i });
   if (await sure.isVisible({ timeout: 1500 }).catch(() => false)) await sure.click();
-  await expect(app.page.getByPlaceholder('email address')).toBeVisible();
+  await expect(emailBox(app.page)).toBeVisible();
   const two = new Person(`two.${Date.now()}@rig.test`);
   await two.set();
   const p = app.page;
-  await p.getByPlaceholder('email address').fill(two.email);
-  await p.keyboard.press('Enter');
-  await p.locator('input[type=password]').fill(two.password);
-  await p.keyboard.press('Enter');
+  await signInForm(p, two.email, two.password);
   await app.ready();
   await p.waitForTimeout(1500);
   await expect(p.getByText('PERSON-ONE')).toHaveCount(0);
@@ -142,10 +139,7 @@ test('SES-004 a wrong password never opens the account, and says so', sev('S0'),
   const app = await open();
   const p = app.page;
   await p.goto('/');
-  await p.getByPlaceholder('email address').fill(person.email);
-  await p.keyboard.press('Enter');
-  await p.locator('input[type=password]').fill('wrong');
-  await p.keyboard.press('Enter');
+  await signInForm(p, person.email, 'wrong');
   await p.waitForTimeout(2500);
   await expect(app.composer).toHaveCount(0);
   await expect(p.getByText(/match|wrong|incorrect|didn.t work|try again/i).first()).toBeVisible();

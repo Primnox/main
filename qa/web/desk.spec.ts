@@ -7,10 +7,10 @@ mkdirSync(DIR, { recursive: true });
 const errors: string[] = [];
 const box = (p: Page) => p.getByRole('textbox', { name: 'Message' });
 const ask = async (p: Page, text: string) => {
-  const n = await p.locator('.pnx-you').count();
+  const n = await p.locator('.pnx-you, .pnx-cover').count();
   await box(p).fill(text);
   await box(p).press('Enter');
-  await expect(p.locator('.pnx-you')).toHaveCount(n + 1);
+  await expect(p.locator('.pnx-you, .pnx-cover')).toHaveCount(n + 1);
   await expect(p.getByRole('button', { name: /Ask again for a new reply|^Retry$/ }).last()).toBeVisible({ timeout: 60_000 });
   await expect(p.getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0);
 };
@@ -18,6 +18,7 @@ const open = async (p: Page) => {
   p.on('pageerror', (e) => errors.push(String(e)));
   p.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 300)));
   await p.goto('/?guest=1');
+  await p.mouse.move(700, 300); // off the sidebar, whose preview opens over its buttons
   await expect(box(p)).toBeEnabled({ timeout: 60_000 });
 };
 const snap = async (p: Page, name: string) => {
@@ -35,7 +36,7 @@ test('chat features on the desktop service', async ({ page: p }) => {
   await expect(p.getByLabel('Version 2 of 2')).toBeVisible({ timeout: 30_000 });
   await p.locator('.pnx-turn').nth(1).hover();
   await p.getByRole('button', { name: 'Continue in a new chat from here' }).nth(1).click();
-  await expect(p.locator('.pnx-you')).toHaveCount(2);
+  await expect(p.locator('.pnx-you, .pnx-cover')).toHaveCount(2);
   await expect(p.getByRole('gridcell', { name: 'one (continued)', exact: true })).toBeVisible();
   await box(p).fill('/new');
   await p.getByRole('option', { name: /New command/ }).click();
@@ -75,7 +76,8 @@ test('every screen opens, and nothing breaks', async ({ page: p }) => {
     await tab.click();
     await snap(p, `2set-${t.trim().toLowerCase().replace(/\W+/g, '-')}`);
   }
-  console.log('errors:', JSON.stringify([...new Set(errors)], null, 1));
+  // It only used to print these. A refused request is told in words on the page (nobody is signed in here); anything else is a break.
+  expect([...new Set(errors)].filter((e) => !e.startsWith('Failed to load resource'))).toEqual([]);
 });
 
 test('a document is changed by hand, kept as a version, and its card opens the newest', async ({ page: p }) => {

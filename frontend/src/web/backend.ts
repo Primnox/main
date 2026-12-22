@@ -59,6 +59,10 @@ const FINISHED = new Set(['completed', 'failed', 'cancelled']);
 /** A reply on another device that has said nothing for this long is taken as left behind. */
 const FOREIGN_QUIET_MS = 150_000;
 const CHECKPOINT_MS = 1000;
+/** How long to wait before a reply's words are next saved in this browser, `writing` ms into it. A refresh loses what
+ *  came since the last save, and the first save used to be a whole second in: refreshing before that lost every word
+ *  (18 of 30 tries). So: at once, then a little less often each time, then every second. */
+export const checkpointGap = (writing: number) => Math.min(CHECKPOINT_MS, Math.max(100, writing / 2));
 
 /** This browser, so a reply it started and never finished can be told from one another device is writing. */
 const DEVICE = (() => {
@@ -1353,7 +1357,7 @@ export class WebBackend {
     // Held while this runs: how other tabs know a reply is alive (runningHere).
     let release = () => {};
     void navigator.locks?.request(turnLock(tid), () => new Promise<void>((r) => (release = r))).catch(() => undefined);
-    let checkpointed = performance.now();
+    let checkpointed = -Infinity;
     setStatus('thinking');
     // Other tabs and devices see the question now, and the reply as it streams.
     this.store.liveTurn?.(turn, 0, '');
@@ -1437,7 +1441,7 @@ export class WebBackend {
       if (pending) this.bus.emit(cid, tid, 'token', { text: pending });
       pending = '';
       if (last || performance.now() - sharedAt >= this.flushMs) share();
-      if (performance.now() - checkpointed > CHECKPOINT_MS) {
+      if (text && performance.now() - checkpointed > checkpointGap(performance.now() - (firstAt ?? started))) {
         checkpointed = performance.now();
         void this.store.checkpointTurn?.({ ...turn, assistant_message: { text, partial: true, blocks: [], created_at: Date.now() } }).catch(() => undefined);
       }

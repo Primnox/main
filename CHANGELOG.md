@@ -20,6 +20,11 @@
   - *An artifact can't send data out through a frame inside itself* or a peer connection. A flowchart's frame is
     sandboxed too, and in Primnox Web the Code browser links to internet pages instead of framing them.
 
+- **Refreshing Primnox Web early in a reply keeps its words.** They were first saved a second in, so a refresh before that
+  lost all of them. Now they are saved from the first word.
+- **A shortcut pressed while a screen is still opening isn't undone.** Ctrl+Shift+O just after the page loaded could land
+  back on the Library.
+- **The browser tests (`qa/web`) work again.** They looked for the old sign-in page. The freeze test no longer needs Edge.
 - **A broken character in a formula no longer breaks the chat.** Half an emoji inside maths threw while the message was
   drawn (parse5 before 8.1.1). KaTeX is 0.19.1 as well, and PyPDF2, long unmaintained and only a fallback for pypdf,
   is gone. Pillow has a warning with no fix released yet.
