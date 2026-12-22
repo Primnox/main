@@ -33,6 +33,7 @@ import time
 from pathlib import Path
 
 from .. import paths
+from ..child_env import child_env
 
 MANIFESTS = (".claude-plugin/plugin.json", ".primnox-plugin/plugin.json")
 MAX_PLUGINS = 100
@@ -123,7 +124,7 @@ def _git(*args: str, cwd: Path | None = None, timeout: int = 120) -> str:
     if exe is None:
         raise PluginError("Git isn't installed, so a plugin can't be fetched from a URL.")
     done = subprocess.run([exe, *args], cwd=str(cwd) if cwd else None, capture_output=True, text=True,
-                          timeout=timeout, env={"GIT_TERMINAL_PROMPT": "0", **__import__("os").environ})
+                          timeout=timeout, env={"GIT_TERMINAL_PROMPT": "0", **child_env()})
     if done.returncode != 0:
         raise PluginError((done.stderr or done.stdout or "git failed").strip().splitlines()[-1][:300])
     return done.stdout

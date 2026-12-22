@@ -168,6 +168,9 @@ def set_many(values: dict) -> dict:
             continue
         stored[key] = text
 
+    if "provider.base_url" in stored:
+        _key_stays_home(stored["provider.base_url"])
+
     if stored:
         ts = now_ms()
         with db.tx() as c:
@@ -208,6 +211,22 @@ def apply_to_environment() -> list[str]:
 
 
 # ── The key ──────────────────────────────────────────────────────────────────
+def _key_stays_home(base_url: str) -> None:
+    """The key was given for the address in use now. Another host gets it only if the person enters it
+    again (the route saves a key sent along with the address after this). Out of .env as well, or the
+    next start would pair the two."""
+    from .models import same_host
+    if not has_api_key() or same_host(os.getenv("PRIMNOX_BASE_URL", ""), base_url):
+        return
+    try:
+        saved = "PRIMNOX_API_KEY=" in ENV_FILE.read_text(encoding="utf-8")
+    except OSError:
+        saved = False
+    if saved:
+        set_api_key("")
+    os.environ.pop("PRIMNOX_API_KEY", None)
+
+
 def has_api_key() -> bool:
     return bool(os.getenv("PRIMNOX_API_KEY", "").strip())
 

@@ -29,6 +29,14 @@ def _any(pattern: str) -> re.Pattern:
     return re.compile(pattern, re.I)
 
 
+# Code given on the command line, or a program told to fetch what it runs.
+_INLINE = _any(r"\b(?:python[\d.]*|py|node|bun|deno|ruby|perl|php)(?:\.exe)?\b[^;|&\n]*?\s(?:-c|-e|-p|-pe|-r|--eval|--print|eval)\b")
+# What such code reaches out with, or goes round this check with. `python -c "print(1+1)"` is ordinary
+# work; one line that opens a socket is a curl by another name (all of these ran unasked, 2026-12-22).
+_INLINE_REACHES = _any(r"\b(?:urllib|requests|httpx|aiohttp|socket|http\.client|ftplib|smtplib|xmlrpc|fetch\s*\(|https?\s*\.\s*(?:get|request)|net\.(?:connect|createconnection)|"
+                       r"websocket|xmlhttprequest|dgram|dns|subprocess|child_process|popen|os\.system|importlib|__import__|getattr|b64decode|atob|exec\s*\(|eval\s*\()"
+                       r"|require\(\s*['\"](?:node:)?(?:https?|net|tls|dgram|dns|child_process)['\"]")
+
 _REASONS: list[tuple[str, tuple[re.Pattern, ...]]] = [
     ("it hides what it runs", (
         _any(r"\b(?:iex|invoke-expression)\b"), _any(r"\s-e(?:nc|ncodedcommand|c)?\s+[A-Za-z0-9+/=]{16,}"),
@@ -38,7 +46,7 @@ _REASONS: list[tuple[str, tuple[re.Pattern, ...]]] = [
     )),
     ("it deletes files", (
         _cmd("remove-item", "rm", "del", "erase", "rd", "rmdir", "ri", "unlink", "rimraf", "clear-content", "clc", "shred", "del-cli"),
-        _any(r"\brmtree\b|\bos\.(?:remove|unlink|rmdir)\b|\b(?:unlink|rm|rmdir)(?:sync)?\s*\(|\.delete\s*\(|-delete\b|\brobocopy\b.*/(?:mir|purge|move)\b"),
+        _any(r"::delete\s*\(|\brmtree\b|\bos\.(?:remove|unlink|rmdir)\b|\b(?:unlink|rm|rmdir)(?:sync)?\s*\(|\.delete\s*\(|-delete\b|\brobocopy\b.*/(?:mir|purge|move)\b"),
     )),
     ("it throws away work or changes the history in git", (
         _any(r"\bgit\b[^;|&\n]*\s(?:reset\b[^;|&\n]*--(?:hard|merge|keep)|clean\b|restore\b|rebase\b|filter-branch\b|filter-repo\b|gc\b|reflog\s+(?:expire|delete)|update-ref\b|worktree\s+remove\b|stash\s+(?:drop|clear)\b|rm\b)"),
@@ -48,6 +56,10 @@ _REASONS: list[tuple[str, tuple[re.Pattern, ...]]] = [
     )),
     ("it sends something out of this computer", (
         _any(r"\bgit\b[^;|&\n]*\s(?:push|send-email|remote\s+(?:add|set-url))\b"),
+        # A name looked up is a message to whoever answers for it.
+        _cmd("nslookup", "resolve-dnsname", "dig", "ping", "test-connection", "test-netconnection", "tnc", "tracert", "traceroute"),
+        # PowerShell's own ways to a socket.
+        _any(r"\bnet\.(?:webclient|webrequest|httpwebrequest|sockets|websockets|http|mail|dns)\b|\b(?:tcpclient|udpclient|httpclient|webclient)\b|\b(?:msxml2|winhttp|microsoft)\.\w*xmlhttp|winhttprequest"),
         _any(r"\bgh\s+(?!(?:\w+\s+)?(?:view|list|status|diff|checks)\b)\w"),
         _any(r"\b(?:npm|pnpm|yarn|bun|cargo|poetry|uv|gem|dotnet\s+nuget|docker|podman)\s+(?:run\s+)?(?:publish|push|login|adduser|unpublish|deprecate)\b"),
         _cmd("twine", "vercel", "netlify", "wrangler", "cf", "flyctl", "fly", "heroku", "firebase", "supabase", "aws", "gcloud", "az", "terraform",
@@ -60,18 +72,31 @@ _REASONS: list[tuple[str, tuple[re.Pattern, ...]]] = [
              "start-process", "saps", "start", "explorer", "invoke-item", "ii", "winget", "choco", "scoop", "apt", "apt-get", "brew", "dism",
              "set-executionpolicy", "set-service", "stop-service", "start-service", "new-service", "remove-service", "register-scheduledtask", "new-localuser",
              "mklink", "set-acl", "set-clipboard", "invoke-command", "icm", "enter-pssession", "new-pssession", "invoke-wmimethod", "invoke-cimmethod"),
+        # Windows programs whose use here is running something else.
+        _cmd("mshta", "rundll32", "regsvr32", "wscript", "cscript", "installutil", "regasm", "odbcconf", "forfiles", "wsl"),
+        # A container that is handed part of this disk, or all of the machine.
+        _any(r"\b(?:docker|podman)\b[^;|&\n]*\s(?:-v|--volume|--mount|--privileged|--pid|--network[= ]host|--net[= ]host)\b"),
         _any(r"\bhk(?:lm|cu|cr|u)(?::|\\)|\bhkey_\w+|\bregistry::"), _any(r"setenvironmentvariable"),
         _any(r"\b(?:npm|pnpm|yarn|bun)\b[^;|&\n]*\s(?:-g|--global|global)\b"), _any(r"\b(?:npm|pnpm|yarn)\s+config\s+set\b"),
     )),
     ("it may show a password or key", (
         _any(r"(?<![\w$])\.env(?![\w(])|\bid_(?:rsa|ed25519|ecdsa)\b|\.(?:pem|pfx|p12|key)\b(?!\s*=)|[\\/]\.(?:ssh|aws|gnupg|kube|azure|docker)\b|\.(?:npmrc|pypirc|netrc|git-credentials)\b"),
         _any(r"\bcmdkey\b|\bvaultcmd\b|get-credential|get-secret|convertfrom-securestring|credential\s+fill|login\s+data"),
-        _any(r"\b(?:get-childitem|gci|ls|dir|get-item)\s+env:|\$env:\w*(?:key|token|secret|pass|pwd\b)\w*|^\s*(?:set|printenv|env)\s*$"),
+        _any(r"\b(?:get-childitem|gci|ls|dir|get-item)\s+env:|\$env:\w*(?:key|token|secret|pass|pwd\b)\w*|(?:^|[;|&]|\bcmd(?:\.exe)?\s+/[ck])\s*['\"]?\s*(?:set|printenv|env)\s*(?:['\"]?\s*$|[;|&>])"),
+        # The whole environment at once, or a variable named for what it holds. One plain variable is fine.
+        _any(r"getenvironmentvariables\b|\bprocess\.env\b(?!\s*(?:\.|\[))|\bos\.environ\b(?!\s*(?:\.get\b|\[))"
+             r"|\b(?:process\.env|os\.environ|getenv|getenvironmentvariable)\b[^;\n]{0,12}?\w*(?:key|token|secret|passw)"),
     )),
 ]
 
 _WEB = _any(r"\b(?:invoke-webrequest|iwr|invoke-restmethod|irm|start-bitstransfer|curl|wget|aria2c|certutil|bitsadmin)\b")
+# Fetching a program and running it, whatever fetches it.
+_FETCHES_CODE = _any(r"\bnpx\b[^;|&\n]*\s(?:-y|--yes)\b|\b(?:pnpm|yarn|bun)\s+(?:dlx|x)\b|\b(?:bunx|uvx|pipx)\b"
+                     r"|\bgit\b[^;|&\n]*\s(?:clone|ls-remote|submodule\s+(?:add|update))\b")
+# These take an address as happily as a name: a package, a script, a remote.
+_TAKES_ADDRESS = _any(r"\b(?:npm|pnpm|yarn|bun|npx|pip[\d.]*|uv|poetry|cargo|go|gem|composer|dotnet|deno|node|python[\d.]*|git)(?:\.exe|\.cmd)?\b[^;|&\n]*?\s['\"]?(?:git\+|github:|git@|(?:https?|ssh|git|ftp)://(?!(?:localhost|127\.0\.0\.1|\[::1\])[:/]))")
 _LOCAL_URL = _any(r"https?://(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?=[/\s'\"?#)]|$)")
+_MESSAGE = re.compile(r"\s(?:-m|--message)[= ]\s*(['\"]).*?\1", re.I | re.S)
 _URL = _any(r"\b(?:https?|ftp|file|wss?)://[^\s'\")]+")
 
 # Files that run by themselves later, or say what may run (coding/hooks.py PROTECTED).
@@ -84,6 +109,8 @@ _QUOTED = re.compile(r"(['\"])([A-Za-z]:[\\/].*?)\1")
 _UP = re.compile(r"(?:^|[\s'\"=\\/(,])\.\.(?:[\\/]|$|[\s'\",;)|])")
 _HOME = _any(r"(?:^|[\s'\"=(,])~(?:[\\/]|$|\s)|\$home\b|\$env:(?:userprofile|appdata|localappdata|programdata|programfiles|systemroot|windir|temp|tmp|public|onedrive|homepath)\b"
              r"|%(?:userprofile|appdata|localappdata|programdata|programfiles|systemroot|windir|temp|tmp|public|homepath)%|getfolderpath")
+# "\\Users\\me" with no drive letter is on this drive all the same.
+_ROOTED = _any(r"(?:^|[\s'\"=(,])\\(?:users|windows|programdata|program files(?: \(x86\))?)(?:\\|['\"\s]|$)")
 _UNC = re.compile(r"(?:^|[\s'\"=(,])\\\\[\w.$?-]+\\")
 
 # What a name is compared with is a pattern, not a place: '\\\\node_modules\\\\' read as a network share.
@@ -103,7 +130,11 @@ def _leaves(command: str, folder: Path) -> bool:
     quoted = [m[1] for m in _QUOTED.findall(command)]
     paths = quoted + _DRIVE.findall(_QUOTED.sub(" ", command))
     return (any(not _inside(p, folder) for p in paths) or bool(_UP.search(command)) or bool(_HOME.search(command))
-            or bool(_UNC.search(command)))
+            or bool(_UNC.search(command)) or bool(_ROOTED.search(command)))
+
+
+def _own_port() -> re.Pattern:
+    return re.compile(rf"(?<!\d){re.escape(os.getenv('PRIMNOX2_PORT') or '4109')}(?!\d)")
 
 
 def reason_to_ask(command: str, folder: "Path | None") -> str | None:
@@ -117,6 +148,14 @@ def reason_to_ask(command: str, folder: "Path | None") -> str | None:
     for why, patterns in _REASONS:
         if any(p.search(text) for p in patterns):
             return why
+    # Primnox's own service: its settings, memories and sessions. local_key.py refuses it; this says so sooner.
+    if _own_port().search(text) and re.search(r"localhost|127\.|0\.0\.0\.0|::1|\[::\]", text, re.I):
+        return "it talks to Primnox itself"
+    # Without its plain words, `git commit -m "see https://…"` reads as an address to fetch.
+    if _FETCHES_CODE.search(text) or _TAKES_ADDRESS.search(_MESSAGE.sub(" ", text)):
+        return "it downloads something from the internet"
+    if _INLINE.search(text) and (_INLINE_REACHES.search(text) or any(not _LOCAL_URL.match(u) for u in _URL.findall(text))):
+        return "it has code in it that reaches past this check"
     if _WEB.search(text):
         urls = _URL.findall(text)
         if not urls or any(not _LOCAL_URL.match(u) for u in urls):

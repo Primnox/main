@@ -43,3 +43,27 @@ describe('who may write the user tables', () => {
     expect(later).not.toMatch(/github_connection[\s\S]{0,200}for (all|insert|update)/i);
   });
 });
+
+/* Three tables have no user_id, so 0001's list of user tables missed them and row-level security
+   stayed off. Supabase grants the anon key everything on a new table in public and leaves the
+   keeping-out to RLS: anybody could set the global event counter to its largest value, and no
+   event was saved after that, for anyone. Every table in every migration, so the next one is caught. */
+describe('row-level security', () => {
+  const all = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().map(read).join('\n');
+  const tables = [...all.matchAll(/create table (?:if not exists )?(?:public\.)?"?([a-z_]+)"?/gi)].map((m) => m[1]!);
+  const init = read('0001_init.sql');
+  const listed = listIn(init, 'enable row level security');
+  const named = [...all.matchAll(/alter table (?:public\.)?"?([a-z_]+)"?\s+enable row level security/gi)].map((m) => m[1]!);
+
+  it('is on for every table', () => {
+    expect(tables).toContain('event_seq');
+    expect(tables.length).toBeGreaterThan(20);
+    expect(tables.filter((t) => !listed.includes(t) && !named.includes(t))).toEqual([]);
+  });
+
+  it('leaves the server’s own tables to the server, grants and all', () => {
+    const fix = read('0012_sequence_tables_server_only.sql');
+    expect(fix).toMatch(/revoke all on event_seq, min_retained_seq, schema_migrations from anon, authenticated/);
+    expect(all).not.toMatch(/create policy \S+ on (event_seq|min_retained_seq|schema_migrations)\b/i);
+  });
+});

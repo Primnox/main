@@ -16,6 +16,8 @@ export interface Principal {
   sessionId?: string;
   /** From the verified token; used only to check the beta tester list. */
   email?: string;
+  /** When the token runs out, in ms. */
+  expiresAt?: number;
 }
 
 declare module 'fastify' {
@@ -48,6 +50,7 @@ export async function verifyBearer(token: string): Promise<Principal> {
     userId: payload.sub,
     sessionId: typeof payload.session_id === 'string' ? payload.session_id : undefined,
     email: typeof payload.email === 'string' ? payload.email : undefined,
+    expiresAt: typeof payload.exp === 'number' ? payload.exp * 1000 : undefined,
   };
 }
 

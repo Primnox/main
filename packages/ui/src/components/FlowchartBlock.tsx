@@ -57,8 +57,10 @@ export function FlowchartBlock({ source }: { source: string }) {
             </button>
           </header>
           {/* srcDoc, not a URL: the page is already rendered and holding it in
-              memory avoids a second round trip and a temporary file. */}
-          <iframe srcDoc={html} title="Flowchart" className="flex-1 w-full border-0" />
+              memory avoids a second round trip and a temporary file. Sandboxed, as
+              the desktop's DiagramBlock shows the same page: srcDoc alone would run
+              it as the app itself, and its labels are a model's words. */}
+          <iframe srcDoc={html} sandbox="allow-scripts" title="Flowchart" className="flex-1 w-full border-0" />
         </div>, document.body)}
     </>
   );

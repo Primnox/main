@@ -34,6 +34,8 @@ import threading
 import time
 import urllib.request
 
+from ..child_env import child_env
+
 log = logging.getLogger("primnox2.ollama_server")
 
 MAX_AUTO_SLOTS = 4
@@ -77,8 +79,8 @@ def _start(slots: int) -> None:
         raise RuntimeError("ollama is not installed or not on PATH")
     ctx, kv = _settings()
     base = host()
-    env = dict(os.environ, OLLAMA_HOST=base.split("://", 1)[-1], OLLAMA_NUM_PARALLEL=str(slots),
-               OLLAMA_CONTEXT_LENGTH=str(ctx))
+    env = child_env(OLLAMA_HOST=base.split("://", 1)[-1], OLLAMA_NUM_PARALLEL=str(slots),
+                    OLLAMA_CONTEXT_LENGTH=str(ctx))
     if kv:
         # Ollama quantises the KV cache only with flash attention on.
         env.update(OLLAMA_KV_CACHE_TYPE=kv, OLLAMA_FLASH_ATTENTION="1")

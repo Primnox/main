@@ -15,6 +15,9 @@ import subprocess
 import time
 from pathlib import Path
 
+from ..child_env import child_env
+from . import safe_git
+
 GIT_TIMEOUT_S = 15
 MAX_FILES = 500
 # An untracked file's "diff" is its whole text; past this it is described,
@@ -50,9 +53,9 @@ def _git(folder: Path, *args: str) -> subprocess.CompletedProcess:
         raise FileNotFoundError("git")
     # Optional locks off: a status that refreshes the index would otherwise
     # take index.lock and fail a commit the person runs at the same moment.
-    env = {**os.environ, "GIT_OPTIONAL_LOCKS": "0", "GIT_TERMINAL_PROMPT": "0"}
-    return subprocess.run([exe, "-c", "core.quotepath=false", "-C", str(folder), *args],
-                          capture_output=True, text=True, encoding="utf-8", errors="replace",
+    argv, env = safe_git.prepare(exe, folder, args, timeout=GIT_TIMEOUT_S, flags=_NO_WINDOW)
+    env["GIT_OPTIONAL_LOCKS"] = "0"
+    return subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace",
                           timeout=GIT_TIMEOUT_S, env=env, creationflags=_NO_WINDOW)
 
 
@@ -175,10 +178,9 @@ def _diff_bytes(folder: Path, rel: str) -> bytes:
     exe = _git_exe()
     if exe is None:
         raise PathError("Git isn't installed on this PC.")
-    env = {**os.environ, "GIT_OPTIONAL_LOCKS": "0", "GIT_TERMINAL_PROMPT": "0"}
     for args in (("diff", "HEAD", "--no-color", "--", rel), ("diff", "--cached", "--no-color", "--", rel)):
-        done = subprocess.run([exe, "-c", "core.quotepath=false", "-C", str(folder), *args],
-                              capture_output=True, timeout=GIT_TIMEOUT_S, env=env, creationflags=_NO_WINDOW)
+        argv, env = safe_git.prepare(exe, folder, args, timeout=GIT_TIMEOUT_S, flags=_NO_WINDOW)
+        done = subprocess.run(argv, capture_output=True, timeout=GIT_TIMEOUT_S, env=env, creationflags=_NO_WINDOW)
         if done.returncode == 0:
             return done.stdout
     raise PathError("Git couldn't read the change.")
@@ -259,7 +261,7 @@ def open_folder(folder: Path, target: str) -> None:
         exe = _vscode()
         if exe is None:
             raise PathError("VS Code isn't installed on this PC.")
-        subprocess.Popen([exe, str(folder)], creationflags=_NO_WINDOW,
+        subprocess.Popen([exe, str(folder)], creationflags=_NO_WINDOW, env=child_env(),
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return
     raise PathError(f"Can't open the folder in {target!r}.")
@@ -376,10 +378,9 @@ def _run_git(folder: Path, *args: str, timeout: int = GIT_TIMEOUT_S) -> str:
     exe = _git_exe()
     if exe is None:
         raise GitError("Git isn't installed on this PC.")
-    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
     try:
-        done = subprocess.run([exe, "-c", "core.quotepath=false", "-C", str(folder), *args],
-                              capture_output=True, text=True, encoding="utf-8", errors="replace",
+        argv, env = safe_git.prepare(exe, folder, args, timeout=timeout, flags=_NO_WINDOW)
+        done = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace",
                               timeout=timeout, env=env, creationflags=_NO_WINDOW)
     except subprocess.TimeoutExpired:
         raise GitError(f"git {args[0]} took too long to answer.")
@@ -514,7 +515,7 @@ def create_pr(folder: Path, title: str, body: str = "", draft: bool = False) -> 
     try:
         done = subprocess.run(args, cwd=str(folder), capture_output=True, text=True, encoding="utf-8",
                               errors="replace", timeout=PUSH_TIMEOUT_S, creationflags=_NO_WINDOW,
-                              env={**os.environ, "GH_PROMPT_DISABLED": "1"})
+                              env=child_env(GH_PROMPT_DISABLED="1"))
     except subprocess.TimeoutExpired:
         raise GitError("gh took too long to answer.")
     if done.returncode != 0:
@@ -698,7 +699,7 @@ def run_command(folder: Path, command: str) -> dict:
     started = time.time()
     proc = subprocess.Popen([shell, "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", command],
                             cwd=str(folder), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            stdin=subprocess.DEVNULL, creationflags=_NO_WINDOW)
+                            stdin=subprocess.DEVNULL, creationflags=_NO_WINDOW, env=child_env())
     timed_out = False
     try:
         out, _ = proc.communicate(timeout=TERMINAL_TIMEOUT_S)
@@ -737,5 +738,5 @@ def open_file(folder: Path, rel: str, line: int | None = None, also: "list[Path]
         return
     where = f"{target}:{max(1, int(line))}" if line else str(target)
     # The folder first, so the file opens in that project's window.
-    subprocess.Popen([exe, str(folder), "--goto", where], creationflags=_NO_WINDOW,
+    subprocess.Popen([exe, str(folder), "--goto", where], creationflags=_NO_WINDOW, env=child_env(),
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

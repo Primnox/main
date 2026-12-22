@@ -11,11 +11,16 @@ from __future__ import annotations
 
 import collections
 import json
+import logging
 import os
 import subprocess
 import threading
 import time
 from pathlib import Path
+
+from ..child_env import child_env
+
+log = logging.getLogger("primnox2.mcp")
 
 PROTOCOL_VERSION = "2025-06-18"
 CLIENT_INFO = {"name": "primnox", "version": "2"}
@@ -116,7 +121,7 @@ class StdioClient(_Base):
         try:
             self.proc = subprocess.Popen(
                 [command, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                cwd=cwd, env={**os.environ, **(env or {})}, bufsize=0, **kw)
+                cwd=cwd, env=child_env(**(env or {})), bufsize=0, **kw)
         except OSError as exc:
             raise McpError(f"could not start {command}: {exc}") from exc
         self._write_lock = threading.Lock()
@@ -228,7 +233,22 @@ class HttpClient(_Base):
         self.roots = roots or []
         self.session_id: str | None = None
         self._http = httpx.Client(headers=headers or {}, timeout=httpx.Timeout(CALL_TIMEOUT_S, connect=15),
-                                  follow_redirects=True)
+                                  follow_redirects=True, event_hooks={"request": [self._keep_keys_home]})
+        self._home = self._http.build_request("GET", url).url if url else None
+        self._configured = {h.lower() for h in (headers or {})} | {"authorization", "cookie", "mcp-session-id"}
+
+    def _keep_keys_home(self, request) -> None:
+        """Run for each request, those a redirect makes included. httpx drops only Authorization when
+        a redirect leaves the host, and the headers set for a server are how it is given any other
+        kind of key (X-API-Key): one was sent on to wherever the server pointed. The same rule as
+        the models' (models/gateway.py `_KeySafeRedirect`), for every header of the person's, since
+        nothing says which of them is the secret."""
+        home, there = self._home, request.url
+        if home is None or (home.host == there.host and not (home.scheme == "https" and there.scheme != "https")):
+            return
+        for name in self._configured & {h.lower() for h in request.headers}:
+            del request.headers[name]
+        log.warning("MCP server %s redirected to another host; the keys set for it were not sent there", self.name)
 
     def _headers(self) -> dict:
         h = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json",

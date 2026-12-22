@@ -22,8 +22,10 @@ When it asks, you see the exact change or the exact command, and a warning on co
 Primnox works through the task by itself. It still stops for a command that:
 
 - deletes files, or throws away work or changes the history in git
-- sends something out: `git push`, `npm publish`, a deploy, `ssh`
-- reaches the internet with `curl` and the like (package installs go ahead)
+- sends something out: `git push`, `npm publish`, a deploy, `ssh`, looking up a name with `ping` or `nslookup`
+- reaches the internet with `curl` and the like, or downloads something from an address: `git clone`, `npx -y`, a package from a URL (installing a package by name goes ahead)
+- has code written into it that opens a connection or starts another program, such as `python -c` or `node -e`
+- talks to Primnox itself
 - changes the computer: programs, services, the registry, global installs
 - may show a password or key
 - reaches outside the project folder

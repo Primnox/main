@@ -41,6 +41,9 @@ from rich.table import Table
 from websockets.exceptions import ConnectionClosed, InvalidStatus
 from websockets.sync.client import connect as ws_connect
 
+from . import local_key
+from .coding import safe_git
+
 try:                                    # Windows: single-key prompts and paste detection.
     import msvcrt
 except ImportError:                     # pragma: no cover - POSIX
@@ -239,10 +242,19 @@ class BackendError(Exception):
         self.detail = detail
 
 
+def _local_key(port: int) -> str:
+    home = os.getenv("PRIMNOX2_HOME") or Path.home() / "Documents" / "Primnox2"
+    return local_key.read(Path(home), port)
+
+
 class Backend:
     def __init__(self, url: str) -> None:
         self.url = url.rstrip("/")
-        self.http = httpx.Client(base_url=self.url, timeout=httpx.Timeout(30.0, connect=3.0))
+        # Only for this PC's own backend (local_key.py): a --url elsewhere is told nothing.
+        at = urlparse(self.url)
+        self.key = _local_key(at.port or 80) if at.hostname in ("127.0.0.1", "localhost", "::1") else ""
+        self.http = httpx.Client(base_url=self.url, timeout=httpx.Timeout(30.0, connect=3.0),
+                                 headers=local_key.headers(self.key))
 
     def call(self, method: str, path: str, body: dict | None = None,
              params: dict | None = None, timeout: float | None = None) -> dict:
@@ -360,6 +372,7 @@ class EventStream:
         while not self._stop.is_set():
             try:
                 with ws_connect(self.backend.ws_url, origin=CLI_ORIGIN, open_timeout=5,
+                                subprotocols=local_key.protocols(self.backend.key),
                                 max_size=None, close_timeout=1) as ws:
                     self._ws = ws
                     retry = 0
@@ -1669,7 +1682,8 @@ def run_doctor(con: Console, backend: Backend) -> int:
     ok(f"backend at {backend.url}", f"{h.get('crs')} · head {h.get('head')}")
 
     try:
-        with ws_connect(backend.ws_url, origin=CLI_ORIGIN, open_timeout=4, close_timeout=1) as ws:
+        with ws_connect(backend.ws_url, origin=CLI_ORIGIN, open_timeout=4, close_timeout=1,
+                        subprotocols=local_key.protocols(backend.key)) as ws:
             ws.send(json.dumps({"type": "hello", "last_event_seen": int(h.get("head") or 0),
                                 "conversations": [], "want_ambient": False}))
             got = json.loads(ws.recv(timeout=4))
@@ -2088,9 +2102,10 @@ def _git_out(folder: str, *args: str) -> str:
     # FileNotFoundError past them, and with no timeout a git waiting on a lock
     # or a credential held the review hook (and the commit behind it) forever.
     try:
-        done = subprocess.run(["git", "-C", folder, *args], capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", timeout=60,
-                              env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+        # Only ever reads, so nothing the folder's own git config names gets to run.
+        argv, env = safe_git.prepare("git", folder, args, timeout=60)
+        done = subprocess.run(argv, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=60, env=env)
     except FileNotFoundError:
         raise LookupError("Git isn't installed on this PC.")
     except subprocess.TimeoutExpired:

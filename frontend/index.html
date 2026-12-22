@@ -3,6 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <!-- Where a frame in Primnox may go. An artifact runs in one, under a policy that blocks its every
+         request, but no policy of its own can stop it going somewhere: `location.href = 'https://…?' + data`
+         left the PC. Only the page holding the frame can, here. This PC's own addresses are the previews
+         (files, the knowledge graph, a dev server); no blob: or data:, which an artifact could make a page
+         of its own from (frontend/tests/artifact-escape.test.ts). -->
+    <meta http-equiv="Content-Security-Policy" content="frame-src 'self' http://127.0.0.1:* http://localhost:*" />
     <!-- The bars a phone draws round the page take its colour (theme-mode.tsx keeps it in step). -->
     <meta name="theme-color" content="#000000" />
     <link rel="manifest" href="/manifest.json" />

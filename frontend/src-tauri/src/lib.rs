@@ -85,7 +85,7 @@ pub fn run() {
                     tauri::webview::NewWindowResponse::Deny
                 });
             if let Some(port) = port {
-                builder = builder.initialization_script(backend::api_script(port));
+                builder = builder.initialization_script(backend::api_script(port, backend::key()));
             }
             let window = builder.build()?;
             // Where it was left (window_state.rs). The window starts hidden

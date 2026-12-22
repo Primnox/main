@@ -21,7 +21,11 @@ export function backendAddress(
   return (configured ?? '').replace(/\/+$/, '') || 'http://127.0.0.1:4109';
 }
 export const API: string = backendAddress();
-const WS = `${API.replace(/^http/, 'ws')}/ws`;
+/* Here, before anything can ask for something: every module that calls the backend imports this one. */
+const KEY = takeKey();
+addKey(API, KEY);
+/** A socket to the backend, `path` from its root. */
+export const openSocket = (path: string): WebSocket => new WebSocket(`${API.replace(/^http/, 'ws')}${path}`, socketProtocols(KEY));
 
 /* The conversation vocabulary moved to @primnox/ui, because the components
    that render it are shared with the web client now and a type cannot live
@@ -54,6 +58,7 @@ export type {
    and the two return types below. */
 import type { AssetVersionsData, ConversationState, StudyLesson, StudyStyle, Turn, TurnStatus } from '@primnox/ui';
 import { TERMINAL as TERMINAL_STATUS } from '@primnox/ui';
+import { addKey, socketProtocols, takeKey } from './localKey';
 
 /** Mirrors v2/task_state.py. `partial` and `unknown` are load-bearing: an
  *  action whose tool died mid-flight is not a failure and not a success, and
@@ -481,7 +486,7 @@ export class CrsSocket {
 
   connect() {
     this.closed = false;
-    const ws = new WebSocket(WS);
+    const ws = openSocket('/ws');
     this.ws = ws;
 
     ws.onopen = () => {
@@ -1980,9 +1985,10 @@ export const api = {
 
   /* ── Knowledge ─────────────────────────────────────────────────────────── */
   knowledgeScopes: (): Promise<{ scopes: KnowledgeScope[] }> => fetch(`${API}/knowledge/scopes`).then(json),
-  /** A page, not data — Graphify's own self-contained viewer, for a frame. */
-  knowledgeViewUrl: (scope: string, all = false) =>
-    `${API}/knowledge/view?scope=${encodeURIComponent(scope)}${all ? '&limit=0' : ''}`,
+  /** A page, not data: Graphify's own self-contained viewer, for a frame's srcDoc. Fetched rather than
+      framed by its address, because a frame can't say the key (lib/localKey.ts). */
+  knowledgeView: (scope: string, all = false): Promise<string> =>
+    fetch(`${API}/knowledge/view?scope=${encodeURIComponent(scope)}${all ? '&limit=0' : ''}`).then(async (r) => (r.ok ? r.text() : json(r))),
   indexFolder: (target: string): Promise<{ job_id: string; scope: string; target: string }> =>
     fetch(`${API}/knowledge/index`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },

@@ -22,7 +22,7 @@ import type { IncomingMessage, Server } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, type RawData, type WebSocket } from 'ws';
 
-export type Verify = (token: string) => Promise<{ userId: string }>;
+export type Verify = (token: string) => Promise<{ userId: string; sessionId?: string; expiresAt?: number }>;
 
 export interface RelayOptions {
   /** The address the relay answers at. */
@@ -34,6 +34,13 @@ export interface RelayOptions {
   /** How often both ends are pinged, which also keeps proxies from closing a quiet socket. */
   pingMs?: number;
   log?: (msg: string) => void;
+  /** Whether a sign-in still exists (devices.ts). Asked again for as long as a socket is open. */
+  sessionAlive?: (sessionId: string) => Promise<boolean>;
+  /** Tells of a sign-in ended here, so its sockets close at once. Returns how to stop listening. */
+  onSessionGone?: (tell: (sessionId: string) => void) => () => void;
+  /** How often open sockets are checked against their sign-in. */
+  recheckMs?: number;
+  signedOutWords?: string;
 }
 
 /* A request or a reply carries a file at most a few megabytes large, sealed and
@@ -53,6 +60,9 @@ interface Conn {
   role: Role;
   userId: string;
   alive: boolean;
+  /** The sign-in it was opened with, and when its token runs out. */
+  sessionId?: string;
+  expiresAt?: number;
 }
 
 interface DeskConn extends Conn {
@@ -267,6 +277,7 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
 
   function accept(ws: WebSocket, req: IncomingMessage): void {
     let conn: Conn | null = null;
+    let signingIn = false;
     // A socket that never says who it is is closed, so a scan can't hold sockets open.
     const timer = setTimeout(() => {
       if (!conn) ws.close(4001, 'sign in first');
@@ -280,7 +291,10 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
         hub.handle(conn, msg);
         return;
       }
-      if (msg.t !== 'auth') return;
+      // One sign-in per socket. A second sent while the first was being checked made two
+      // connections of one socket, and closing it only took the later one off the list.
+      if (msg.t !== 'auth' || signingIn) return;
+      signingIn = true;
       // The token goes in the first message, never the address: an address is
       // written to proxy and server logs, and a browser can't set headers on a
       // WebSocket.
@@ -295,8 +309,10 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
         return;
       }
       let userId: string;
+      let sessionId: string | undefined;
+      let expiresAt: number | undefined;
       try {
-        ({ userId } = await verify(token));
+        ({ userId, sessionId, expiresAt } = await verify(token));
       } catch (e) {
         // A refusal may carry its own words (auth.ts SignedOut); otherwise the token didn't check out.
         const said = (e as { said?: unknown } | null)?.said;
@@ -313,7 +329,7 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
           return;
         }
         const name = (str(msg.name, 500) ?? 'PC').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, NAME_MAX) || 'PC';
-        const d: DeskConn = { ws, role, userId, alive: true, device, name, since: Date.now() };
+        const d: DeskConn = { ws, role, userId, sessionId, expiresAt, alive: true, device, name, since: Date.now() };
         const refused = hub.addDesk(d);
         if (refused) {
           send(ws, { t: 'error', message: refused });
@@ -322,7 +338,7 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
         }
         conn = d;
       } else {
-        const w: WebConn = { ws, role, userId, alive: true, links: new Set() };
+        const w: WebConn = { ws, role, userId, sessionId, expiresAt, alive: true, links: new Set() };
         const refused = hub.addWeb(w);
         if (refused) {
           send(ws, { t: 'error', message: refused });
@@ -372,10 +388,42 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
   }, opts.pingMs ?? 25_000);
   ping.unref?.();
 
+  /* The sign-in is checked when a socket opens, but a socket stays open for days: a browser signed
+     out from Signed-in devices went on using the PC until its tab closed. So each open socket is
+     asked about again, and one whose sign-in is gone is closed, which closes its links too. A token
+     that merely ran out is not the end (the person is still signed in, and closing would cut a reply
+     off every hour), except when it names no session to ask about: then it is all there is to go by. */
+  const signOut = (ws: WebSocket, why: string) => {
+    send(ws, { t: 'error', message: why });
+    ws.close(4004, 'signed out');
+    // Off the lists now, not when the other end gets round to closing.
+    const c = alive.get(ws)?.();
+    if (c?.role === 'desk') hub.removeDesk(c as DeskConn, 'closed');
+    else if (c) hub.removeWeb(c as WebConn);
+  };
+  const signedOut = opts.signedOutWords ?? 'This device was signed out of Primnox. Sign in again to use it.';
+  const unlisten = opts.onSessionGone?.((id) => {
+    for (const ws of sockets) if (alive.get(ws)?.()?.sessionId === id) signOut(ws, signedOut);
+  });
+  const recheck = setInterval(() => {
+    for (const ws of sockets) {
+      const c = alive.get(ws)?.();
+      if (!c) continue;
+      if (c.sessionId) {
+        void opts.sessionAlive?.(c.sessionId).then((ok) => ok || signOut(ws, signedOut), () => undefined);
+      } else if (c.expiresAt !== undefined && c.expiresAt <= Date.now()) {
+        signOut(ws, 'Your sign-in has expired. Sign in to Primnox again.');
+      }
+    }
+  }, opts.recheckMs ?? 30_000);
+  recheck.unref?.();
+
   return {
     hub,
     close: () => {
       clearInterval(ping);
+      clearInterval(recheck);
+      unlisten?.();
       server.off('upgrade', onUpgrade);
       for (const ws of sockets) ws.terminate();
       wss.close();

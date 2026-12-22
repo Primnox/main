@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from ..child_env import child_env
 from ..kernel.events import bus
 from ..tools.registry import HIGH, LOW, MEDIUM, ToolContext, ToolSpec, register
 from . import background, checks, checkpoints, dirs, sessions
@@ -380,7 +381,7 @@ def _run(args: dict, ctx: ToolContext) -> dict:
     started = time.monotonic()
     proc = subprocess.Popen(_shell() + [script], cwd=str(root), stdin=subprocess.DEVNULL,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            env={**os.environ, "PRIMNOX_CODE": "1"}, creationflags=flags)
+                            env=child_env(PRIMNOX_CODE="1"), creationflags=flags)
     tail: deque[str] = deque(maxlen=2000)
     streamed = [0]
 
@@ -436,7 +437,7 @@ def _run_background(root: Path, command: str, script: str, flags: int, args: dic
     try:
         job = background.start(ctx.conversation_id, root, _shell() + [script], command,
                                str(args.get("description") or ""),
-                               env={**os.environ, "PRIMNOX_CODE": "1"}, creationflags=flags)
+                               env=child_env(PRIMNOX_CODE="1"), creationflags=flags)
     except RuntimeError as exc:
         raise Refused(str(exc))
     background.settle(job)

@@ -25,6 +25,8 @@ import sys
 import threading
 from pathlib import Path
 
+from ..child_env import child_env
+
 # What the probes in capabilities.py look for, as pip names them.
 PACKAGES = [
     "pillow", "numpy", "pandas", "matplotlib", "reportlab", "pypdf",
@@ -117,7 +119,7 @@ def _install() -> None:
             [exe, "-m", "pip", "install", "--target", str(target), "--upgrade",
              "--only-binary=:all:", "--disable-pip-version-check", "--no-input",
              "--no-warn-script-location", *PACKAGES],
-            capture_output=True, text=True, timeout=1800,
+            capture_output=True, text=True, timeout=1800, env=child_env(),
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         log = (out.stdout + out.stderr)[-4000:]
         if out.returncode != 0:

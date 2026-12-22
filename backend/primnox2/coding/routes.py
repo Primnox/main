@@ -875,15 +875,17 @@ async def session_pty(ws: WebSocket, conversation_id: str) -> None:
     import asyncio
     import json as _json
 
+    from .. import local_key
     from ..app import _CLI_ORIGINS, ALLOWED_ORIGINS
     from . import pty
 
     origin = ws.headers.get("origin")
     folder = sessions.folder_for(conversation_id)
-    if origin not in ALLOWED_ORIGINS or origin in _CLI_ORIGINS or folder is None:
+    if (origin not in ALLOWED_ORIGINS or origin in _CLI_ORIGINS or folder is None
+            or not local_key.allows_socket(ws.headers)):
         await ws.close(code=1008)
         return
-    await ws.accept()
+    await ws.accept(subprotocol=local_key.chosen(ws.headers))
     try:
         tab = pty.check_tab(ws.query_params.get("tab") or 1)
     except pty.TabError as exc:

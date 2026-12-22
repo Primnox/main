@@ -19,6 +19,8 @@ import shutil
 import threading
 from pathlib import Path
 
+from ..child_env import child_env
+
 MAX_SCROLLBACK = 200_000
 MAX_TABS = 6
 READ_CHUNK = 4096
@@ -35,7 +37,7 @@ class Terminal:
         except ImportError as exc:  # pragma: no cover - depends on the machine
             raise Unavailable("The terminal needs pywinpty (pip install pywinpty).") from exc
         shell = shutil.which("pwsh") or shutil.which("powershell") or "powershell.exe"
-        self.proc = PtyProcess.spawn([shell, "-NoLogo"], cwd=str(folder), dimensions=(rows, cols))
+        self.proc = PtyProcess.spawn([shell, "-NoLogo"], cwd=str(folder), dimensions=(rows, cols), env=child_env())
         self.folder = folder
         self.scrollback = ""
         self.exited = False

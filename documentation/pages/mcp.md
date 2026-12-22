@@ -21,7 +21,7 @@ lead: Give a Code session tools from other programs and services.
 }
 ```
 
-`${NAME}` is filled in from your environment, and `${NAME:-default}` has something to fall back on, so a key never has to be in the file.
+`${NAME}` is filled in from your environment, and `${NAME:-default}` has something to fall back on, so a key never has to be in the file. Primnox's own model key can't be filled in this way. A key you set for a server goes to that server's host only: if it sends Primnox on to another, the keys stay behind.
 
 | File | For |
 |---|---|

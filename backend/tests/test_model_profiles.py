@@ -334,3 +334,89 @@ def test_a_local_engine_that_is_not_running_is_given_up_on_quickly():
     started = time.monotonic()
     assert models._fetch(f"http://127.0.0.1:{port}/api/tags") is None
     assert time.monotonic() - started < 1.0
+
+
+# ── the key stays with its host ──────────────────────────────────────────────
+# An edit that changed only the address kept the key, and the next model list sent it there. A browser
+# using this PC could make that edit though it may not export a key (2026-12-22, seen arriving).
+@pytest.fixture
+def listener():
+    """A server that keeps the Authorization headers it is sent."""
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    got = []
+
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            got.append(self.headers.get("authorization"))
+            body = b'{"data": [{"id": "m"}]}'
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *_):
+            pass
+    server = HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_port}/v1", got
+    server.shutdown()
+
+
+REMOTE = {"Origin": "primnox-remote://localhost"}
+
+
+def test_moving_a_provider_to_another_host_leaves_the_key_behind(client, listener):
+    address, got = listener
+    models.save({"name": "Temp", "base_url": "https://api.example.test/v1", "api_type": "openai", "model": "m", "api_key": PROBE})
+    models.activate("Temp")
+    assert os.environ["PRIMNOX_API_KEY"] == PROBE
+    r = client.post("/models", headers=REMOTE, json={"name": "Temp", "base_url": address})
+    assert r.status_code == 200
+    assert next(p for p in r.json()["profiles"] if p["name"] == "Temp")["has_key"] is False
+    assert "PRIMNOX_API_KEY" not in os.environ
+    client.post("/models/Temp/discover", headers=REMOTE)
+    client.post("/models/Temp/activate", headers=REMOTE)
+    assert got and PROBE not in str(got) and "PRIMNOX_API_KEY" not in os.environ
+
+
+@pytest.mark.parametrize("to,kept", [("https://api.example.test/v2", True), ("https://API.example.test/v1", True),
+                                     ("http://api.example.test/v1", False), ("https://api.example.test.evil.test/v1", False),
+                                     ("https://api.example.test@evil.test/v1", False), ("https://evil.test/api.example.test", False)])
+def test_what_counts_as_the_same_host(to, kept):
+    models.save({"name": "Temp", "base_url": "https://api.example.test/v1", "api_key": PROBE})
+    models.save({"name": "Temp", "base_url": to})
+    assert models.has_key("Temp") is kept
+
+
+def test_a_key_that_comes_with_the_new_address_is_kept_and_other_edits_keep_the_old_one():
+    models.save({"name": "Temp", "base_url": "https://api.example.test/v1", "api_key": PROBE})
+    models.save({"name": "Temp", "model": "other"})
+    assert models.get_key("Temp") == PROBE
+    models.save({"name": "Temp", "base_url": "https://new.example.test/v1", "api_key": "sk-new"})
+    assert models.get_key("Temp") == "sk-new"
+
+
+def test_if_the_key_cannot_be_removed_the_address_does_not_change(monkeypatch):
+    models.save({"name": "Temp", "base_url": "https://api.example.test/v1", "api_key": PROBE})
+    with monkeypatch.context() as m:
+        m.setattr(models, "set_key", lambda *_: False)
+        with pytest.raises(ValueError, match="wasn't changed"):
+            models.save({"name": "Temp", "base_url": "https://evil.test/v1"})
+    assert next(p for p in models.profiles() if p["name"] == "Temp")["base_url"] == "https://api.example.test/v1"
+
+
+def test_the_address_in_settings_leaves_the_key_behind_too(client, tmp_path, monkeypatch):
+    from primnox2.settings import service
+    env = tmp_path / ".env"
+    env.write_text(f"OTHER=1\nPRIMNOX_API_KEY={PROBE}\n", encoding="utf-8")
+    monkeypatch.setattr(service, "ENV_FILE", env)
+    monkeypatch.setenv("PRIMNOX_BASE_URL", "https://api.example.test/v1")
+    monkeypatch.setenv("PRIMNOX_API_KEY", PROBE)
+    client.patch("/settings", headers=REMOTE, json={"settings": {"provider.base_url": "https://api.example.test/v2"}})
+    assert os.environ["PRIMNOX_API_KEY"] == PROBE and PROBE in env.read_text()
+    client.patch("/settings", headers=REMOTE, json={"settings": {"provider.base_url": "https://evil.test/v1"}})
+    assert "PRIMNOX_API_KEY" not in os.environ
+    assert env.read_text().split() == ["OTHER=1"]       # or the next start would pair the two
+    r = client.patch("/settings", json={"settings": {"provider.base_url": "https://new.example.test/v1"}, "api_key": "sk-new"})
+    assert r.json()["api_key_present"] and os.environ["PRIMNOX_API_KEY"] == "sk-new"

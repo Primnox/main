@@ -43,6 +43,7 @@ import {
 import { CARDS_PROMPT } from './cardsPrompt';
 import { skillPrompt } from './skills';
 import * as spend from './spend';
+import { sameHost } from '../lib/sameHost';
 import { isOpenRouter, webSearchPrompt, withWebSearch } from '../../../web/client/src/model/webSearch';
 export { toModelProfile };
 import { WebStore, type ChatStore, type ConversationRow, type FolderRow, type KV, type ProfileRow, type RemoteChange, type TurnRow } from './store';
@@ -828,7 +829,8 @@ export class WebBackend {
         api_type: body?.api_type === 'anthropic' ? 'anthropic' : 'openai',
         model: String(body?.model ?? prev?.model ?? ''),
         kind: String(body?.kind ?? prev?.kind ?? 'cloud'),
-        api_key: typeof body?.api_key === 'string' && body.api_key ? body.api_key : prev?.api_key ?? '',
+        api_key: typeof body?.api_key === 'string' && body.api_key ? body.api_key
+          : prev && sameHost(prev.base_url, String(body?.base_url ?? prev.base_url)) ? prev.api_key : '',
       };
       this.store.profiles = [...this.store.profiles.filter((p) => p.name !== name), row];
       if (body?.activate || !this.store.activeProfile) this.store.activeProfile = name;

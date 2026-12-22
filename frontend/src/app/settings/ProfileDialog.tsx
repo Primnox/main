@@ -20,6 +20,7 @@ import { Dialog } from '../Dialog';
 import { GooSpinner } from '@primnox/ui';
 import { api, type ConnectionTest, type ModelProfileRow, type ModelProfiles } from '../../lib/crs';
 import { IS_WEB } from '../../lib/platform';
+import { sameHost } from '../../lib/sameHost';
 
 const useStyles = makeStyles({
   form: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
@@ -94,7 +95,7 @@ export function ProfileDialog({
     setTest('running');
     try {
       // Probing a saved profile uses its stored key when none was typed.
-      const result = editing && !key.trim() ? await api.testProfile(editing.name) : await api.testConnection(baseUrl.trim(), key.trim());
+      const result = editing && !key.trim() && !keyGoes ? await api.testProfile(editing.name) : await api.testConnection(baseUrl.trim(), key.trim());
       setTest(result);
       if (result.ok && !model && result.models.length) setModel(result.models[0]);
     } catch (e) {
@@ -128,6 +129,8 @@ export function ProfileDialog({
     }
   };
 
+  // A saved key stays with the host it was given for (settings/models.py `save`), so say so before it goes.
+  const keyGoes = !!editing?.has_key && !sameHost(editing.base_url, baseUrl);
   const models = test && test !== 'running' && test.ok ? test.models : editing?.models ?? [];
   const kindHint = KINDS.find((k) => k.value === kind)?.hint;
 
@@ -175,14 +178,16 @@ export function ProfileDialog({
             <Field
               label="API key"
               hint={
-                editing?.has_key
+                keyGoes
+                  ? 'The saved key was for the old address and won’t be sent to this one. Enter the key for this address, if it needs one.'
+                  : editing?.has_key
                   ? 'A key is stored. Leave this blank to keep it.'
                   : IS_WEB
                     ? 'Kept in this browser, and never shown again.'
                     : 'Kept in the OS keyring, never in the database, and never shown again.'
               }
             >
-              <Input type="password" value={key} onChange={(_, d) => setKey(d.value)} placeholder={editing?.has_key ? '•••••••• stored' : ''} />
+              <Input type="password" value={key} onChange={(_, d) => setKey(d.value)} placeholder={editing?.has_key && !keyGoes ? '•••••••• stored' : ''} />
             </Field>
             <Field label="Model" hint={models.length ? `${models.length} offered by this endpoint` : 'Test the connection to list what it offers.'}>
               {models.length ? (

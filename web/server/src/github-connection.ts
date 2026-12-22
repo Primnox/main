@@ -36,7 +36,7 @@ export async function getConnection(userId: string): Promise<ConnectionRow | nul
 }
 
 /** Mint an installation token and confirm the single repo the App can see. */
-export async function resolveInstallation(installationId: string): Promise<{
+export async function resolveInstallation(installationId: string, repoId: number): Promise<{
   token: string;
   repoFullName: string;
   repoId: number;
@@ -48,11 +48,13 @@ export async function resolveInstallation(installationId: string): Promise<{
     appId: config.githubAppId,
     privateKey: config.githubAppPrivateKey,
   });
-  const { token } = await auth({ type: 'installation', installationId: Number(installationId) });
+  // For the one repository that was connected, not everything the installation covers: an
+  // "all repositories" install listed its repositories here and the first one was written to.
+  const { token } = await auth({ type: 'installation', installationId: Number(installationId), repositoryIds: [repoId] });
 
   const kit = new Octokit({ auth: token });
   const { data } = await kit.apps.listReposAccessibleToInstallation({ per_page: 2 });
-  const repo = data.repositories[0];
+  const repo = data.repositories.find((r) => r.id === repoId);
   if (!repo) throw new Error('the installation grants access to no repository');
   return { token, repoFullName: repo.full_name, repoId: repo.id };
 }
@@ -83,11 +85,36 @@ async function exchangeUserCode(code: string): Promise<string> {
   return body.access_token;
 }
 
+/** Said to the person as it is. */
+export const NOT_YOUR_INSTALLATION =
+  'That GitHub installation isn’t one your GitHub account can use. Connect GitHub again from Settings.';
+
+/** The installation of this app to use, out of those GitHub says the person can use.
+
+    `asked` comes from the request, and installation ids are small sequential numbers: taken as
+    given, anybody could name somebody else's, and this server (which holds the App key) would
+    write their events and vault files into that person's repository. Migration 0011 closed the
+    same hole on the REST side. So GitHub is asked, as the person, and an id it doesn't list
+    is refused. */
+export function pickInstallation(
+  theirs: { id: number; app_id: number }[],
+  appId: string,
+  asked: string | undefined,
+): string {
+  const ours = theirs.filter((i) => String(i.app_id) === appId);
+  if (asked) {
+    if (!ours.some((i) => String(i.id) === asked)) throw new Error(NOT_YOUR_INSTALLATION);
+    return asked;
+  }
+  if (!ours[0]) throw new Error('Primnox is authorized but not installed — accept the install prompt');
+  return String(ours[0].id);
+}
+
 /** First-run: create the user's private `primnox-data` repo if absent and make
     sure the installation can see it. `installationId` is optional — when the
     connect flow came through `/login/oauth/authorize` without an install step,
-    it's derived from the user's installations. Returns what
-    `github_connection` needs. */
+    it's derived from the user's installations; given, it must be one of them.
+    Returns what `github_connection` needs. */
 export async function bootstrapUserRepo(
   code: string,
   installationId?: string,
@@ -98,17 +125,8 @@ export async function bootstrapUserRepo(
   const { data: me } = await asUser.users.getAuthenticated();
   const owner = me.login;
 
-  let installId = installationId ?? '';
-  if (!installId) {
-    const { data } = await asUser.apps.listInstallationsForAuthenticatedUser();
-    const mine = data.installations.find(
-      (i) => String(i.app_id) === String(config.githubAppId),
-    );
-    if (!mine) {
-      throw new Error('Primnox is authorized but not installed — accept the install prompt');
-    }
-    installId = String(mine.id);
-  }
+  const theirs = await asUser.paginate(asUser.apps.listInstallationsForAuthenticatedUser, { per_page: 100 });
+  const installId = pickInstallation(theirs, String(config.githubAppId), installationId);
 
   let repoId: number;
   let repoFullName: string;
@@ -143,9 +161,9 @@ export async function bootstrapUserRepo(
 /** A GitHubClient for the user's connected repo, or null if not connected. */
 export async function githubClientFor(userId: string): Promise<GitHubClient | null> {
   const conn = await getConnection(userId);
-  if (!conn || conn.status !== 'connected' || !conn.repo_full_name) return null;
+  if (!conn || conn.status !== 'connected' || !conn.repo_full_name || !conn.repo_id) return null;
 
-  const { token, repoFullName } = await resolveInstallation(conn.installation_id);
+  const { token, repoFullName } = await resolveInstallation(conn.installation_id, Number(conn.repo_id));
   const [owner, repo] = repoFullName.split('/');
   if (!owner || !repo) return null;
   return new OctokitGitHubClient({ token, owner, repo });

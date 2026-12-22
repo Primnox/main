@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- **Nine security holes closed** (a full audit on 2026-12-22; each was shown working first where it could be, and has a test).
+  - *Primnox Web:* connecting GitHub accepts only an installation the signed-in GitHub account can use; another person's
+    number was accepted before, and gave access to their backup repository. The database's three sequence tables are
+    closed to users: **apply `web/supabase/migrations/0012_sequence_tables_server_only.sql`**. Signing out ends
+    remote control within half a minute; a socket kept working for as long as it stayed open.
+  - *Opening a project runs nothing it brought.* Its own git config could name a program that ran as soon as a Code
+    session looked at the git status.
+  - *A saved key stays with its host.* Changing a provider's address to another host forgets the key, and the keys set
+    for an MCP server don't follow a redirect to another host.
+  - *Programs Primnox starts aren't given the model key*: Code commands, hooks, git, MCP servers and the rest had it in
+    their environment.
+  - *The engine answers only Primnox's own window*, by a key made at each start. Any program on the PC could ask it for
+    anything, a command run in Auto included. The terminal client reads the key from the data folder.
+  - *Auto asks about more ways out*: code given to `python -c` or `node -e` that opens a connection, `git clone`,
+    `npx -y`, packages from an address, name lookups, .NET sockets, and Primnox's own address.
+  - *An artifact can't send data out through a frame inside itself* or a peer connection. A flowchart's frame is
+    sandboxed too, and in Primnox Web the Code browser links to internet pages instead of framing them.
+
 - **Videos with fast cuts.** A video is now a list of scenes for Primnox's motion kit
   (`frontend/src/app/kits/motion.js`, inlined into the page like Chart.js): big type that
   lands word by word, a word on every beat with the colours flipping, a chat that types and

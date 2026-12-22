@@ -13,7 +13,7 @@ import { appendEvent, replayAfter, type EventPayload } from './events.js';
 import { pool, tx } from './db.js';
 import { BadBatch, putRecords, syncAfter, validateBatch } from './records.js';
 import type { SyncQueue } from './sync.js';
-import { bootstrapUserRepo, resolveInstallation } from './github-connection.js';
+import { bootstrapUserRepo } from './github-connection.js';
 import { config } from './config.js';
 import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps } from './tester-keys.js';
 import { isPaused, nudge, usageFor } from './tester-limits-db.js';
@@ -388,32 +388,28 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     });
 
     // CRS/1.0-W §8, §W2 — record a GitHub App installation for this user.
-    // With `code`, this is a first-run install+authorize: create the user's
-    // private primnox-data repo and attach it (§3.5). Without, it's a manual
-    // install on a repo the user already picked.
+    // `code` is GitHub's word for who this is: it lets the server ask, as them,
+    // which installations are theirs, create the private primnox-data repo and
+    // attach it (§3.5). An installation id alone proves nothing (anyone can type
+    // a number), so without a code there is nothing to connect.
     r.post<{ Body: { installation_id?: string; code?: string } }>(
       '/github/connect',
       async (req, reply) => {
         const userId = req.principal!.userId;
         const bodyInstall = String(req.body.installation_id ?? '');
         const code = typeof req.body.code === 'string' ? req.body.code : '';
-        if (!code && !/^\d+$/.test(bodyInstall)) {
-          return reply.code(400).send({ error: 'code or numeric installation_id required' });
+        if (!code) {
+          return reply.code(400).send({ error: 'GitHub didn’t say who you are. Connect GitHub again from Settings.' });
         }
 
         let repoFullName: string;
         let repoId: number;
         let installationId: string;
         try {
-          if (code) {
-            ({ repoFullName, repoId, installationId } = await bootstrapUserRepo(
-              code,
-              /^\d+$/.test(bodyInstall) ? bodyInstall : undefined,
-            ));
-          } else {
-            ({ repoFullName, repoId } = await resolveInstallation(bodyInstall));
-            installationId = bodyInstall;
-          }
+          ({ repoFullName, repoId, installationId } = await bootstrapUserRepo(
+            code,
+            /^\d+$/.test(bodyInstall) ? bodyInstall : undefined,
+          ));
         } catch (e) {
           return reply.code(400).send({ error: (e as Error).message });
         }

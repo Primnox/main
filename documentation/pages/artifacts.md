@@ -34,4 +34,4 @@ A page can keep data between visits, such as a habit tracker's ticks. The data s
 
 ## What a page can't do
 
-Every page runs shut in a frame: **no network**, no access to Primnox, your files or other pages. A page that needs live data from a website won't work here, and one that tries to send your data out can't.
+Every page runs shut in a frame: **no network**, no access to Primnox, your files or other pages. A page that needs live data from a website won't work here, and one that tries to send your data out can't. Nor can it put another page in a frame.

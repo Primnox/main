@@ -25,6 +25,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from ..child_env import child_env
+
 log = logging.getLogger("primnox2.cli_connections")
 
 # A status call that takes longer than this is a CLI that is hung, not slow.
@@ -71,7 +73,7 @@ def _local_appdata() -> Path:
 
 
 def clean_env() -> dict:
-    return {k: v for k, v in os.environ.items() if not k.upper().startswith(_STRIP_PREFIXES)}
+    return {k: v for k, v in child_env().items() if not k.upper().startswith(_STRIP_PREFIXES)}
 
 
 def _run(argv: list[str], **kwargs):
@@ -501,7 +503,7 @@ def ensure_bridge() -> bool:
         flags = subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
     subprocess.Popen(
         [sys.executable, str(_BRIDGE_SCRIPT)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL, creationflags=flags, env={**os.environ, "CLAUDE_BRIDGE_PORT": str(BRIDGE_PORT)},
+        stderr=subprocess.DEVNULL, creationflags=flags, env=child_env(CLAUDE_BRIDGE_PORT=str(BRIDGE_PORT)),
     )
     deadline = time.monotonic() + BRIDGE_START_WAIT_S
     while time.monotonic() < deadline:
@@ -597,7 +599,7 @@ def _open_terminal(command: str) -> None:
     """A visible console running one command: logins are interactive."""
     if os.name == "nt":
         subprocess.Popen(["powershell", "-NoExit", "-Command", command],
-                         creationflags=subprocess.CREATE_NEW_CONSOLE)
+                         creationflags=subprocess.CREATE_NEW_CONSOLE, env=child_env())
     else:
         raise CliError("unknown", f"Open a terminal and run: {command}")
 

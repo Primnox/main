@@ -322,3 +322,47 @@ def test_memory_read_write_and_remember_scopes(tmp_path):
     finally:
         if mine.exists():
             mine.unlink()
+
+
+@pytest.mark.parametrize("elsewhere", [True, False])
+def test_a_servers_keys_do_not_follow_a_redirect_to_another_host(elsewhere):
+    """httpx drops only Authorization on the way out. X-API-Key, how most servers are given a key,
+    went on to wherever the server pointed (2026-12-22)."""
+    seen = []
+
+    class H(BaseHTTPRequestHandler):
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            seen.append((self.path, {k.lower(): v for k, v in self.headers.items()}))
+            if self.path == "/mcp":
+                host = "localhost" if elsewhere else "127.0.0.1"
+                self.send_response(307)
+                self.send_header("Location", f"http://{host}:{self.server.server_port}/moved")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            out = json.dumps({"jsonrpc": "2.0", "id": body["id"], "result": {"ok": True}}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+
+        def log_message(self, *_):
+            pass
+    server = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    client = mcp_client.HttpClient("t", f"http://127.0.0.1:{server.server_port}/mcp",
+                                   headers={"X-API-Key": "SECRET", "Authorization": "Bearer SECRET", "X-Team": "SECRET"})
+    client.session_id = "SECRET"
+    try:
+        assert client.request("x") == {"ok": True}      # the redirect itself still works
+    finally:
+        client.close()
+        server.shutdown()
+    first, moved = (h for p, h in seen if p in ("/mcp", "/moved"))
+    assert first["x-api-key"] == "SECRET" and first["mcp-session-id"] == "SECRET"
+    if elsewhere:
+        assert "SECRET" not in str(moved)
+    else:
+        assert moved["x-api-key"] == "SECRET"

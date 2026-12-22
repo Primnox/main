@@ -9,6 +9,7 @@ import {
   DialogContent,
   DialogSurface,
   Input,
+  Link,
   Tooltip,
   makeStyles,
   mergeClasses,
@@ -191,6 +192,8 @@ function useNativeView(frame: React.RefObject<HTMLDivElement>, url: string, onNa
   return error;
 }
 
+const LOOPBACK = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?:[/?#]|$)/i;
+
 export function BrowserPane({
   overlay,
   suggestions,
@@ -303,6 +306,14 @@ export function BrowserPane({
               <Body1>{nativeError}</Body1>
             </div>
           ) : null
+        ) : url && !LOOPBACK.test(url) ? (
+          // Without the desktop's real browser this is a frame, and frames stay on this computer (index.html).
+          <div className={s.blank}>
+            <PnxGlobe16 style={{ width: 28, height: 28 }} />
+            <Body1>
+              This page is on the internet, so it opens in your own browser: <Link href={url} target="_blank" rel="noreferrer">{url}</Link>
+            </Body1>
+          </div>
         ) : url ? (
           <iframe
             key={`${url}#${nonce}`}
