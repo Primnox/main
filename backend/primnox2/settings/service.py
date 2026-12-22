@@ -137,7 +137,9 @@ def all_settings() -> dict:
 
 
 def get(key: str, default=None):
-    return all_settings().get(key, default)
+    """A setting as it is in force. Its environment variable counts, given or written by
+    `apply_to_environment`: read from the store alone, PRIMNOX2_PRIVACY_MIRROR=off changed nothing."""
+    return os.environ.get(ENV_KEYS.get(key, "")) or all_settings().get(key, default)
 
 
 def set_many(values: dict) -> dict:

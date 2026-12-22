@@ -15,15 +15,18 @@ Approvals follow from what each tool can do:
 """
 from __future__ import annotations
 
+import ast
 import contextvars
 import difflib
 import fnmatch
+import json
 import os
 import re
 import shutil
 import subprocess
 import threading
 import time
+import tomllib
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
@@ -143,8 +146,49 @@ def _text(path: Path) -> tuple[str, bool]:
 
 def _write(path: Path, text: str, crlf: bool) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    data = text.replace("\n", "\r\n") if crlf else text
-    path.write_bytes(data.encode("utf-8"))
+    data = (text.replace("\n", "\r\n") if crlf else text).encode("utf-8")
+    # Whole or not at all: written in place, a crash or a full disk half way left the person's own
+    # file cut short. The old one stays until the new one is complete.
+    beside = path.with_name(f".{path.name}.primnox-new")
+    try:
+        beside.write_bytes(data)
+        if path.exists():
+            shutil.copymode(path, beside)
+        os.replace(beside, path)
+    except OSError:
+        beside.unlink(missing_ok=True)
+        path.write_bytes(data)              # a folder that lets files be changed but not made, or one held open
+
+
+# What the model is told of a change it made. The diff was sent back to it, which for a new file is the
+# whole file it had just written: read for personal details, then paid for with every later step. The
+# person still sees the diff (`diff=`).
+_AS_SENT = "The file now has your change, exactly as sent."
+
+
+def _broke(rel: str, before: str | None, after: str) -> str:
+    """Said with the edit when it left a file that no longer parses, so it isn't found out a step
+    later by running something. Only what is certain: a file that didn't parse before is left alone,
+    since this is the app's own Python and may be older than the project's."""
+    kind = Path(rel).suffix.lower()
+
+    def wrong(text: str) -> str | None:
+        try:
+            if kind == ".py":
+                compile(text, rel, "exec", dont_inherit=True, flags=ast.PyCF_ONLY_AST)
+            elif kind == ".json" and text.strip():
+                json.loads(text)
+            elif kind == ".toml":
+                tomllib.loads(text)
+        except SyntaxError as exc:
+            return f"line {exc.lineno}: {exc.msg}"
+        except (ValueError, RecursionError, MemoryError) as exc:
+            return str(exc)[:200]
+        return None
+    now = wrong(after)
+    if not now or (before is not None and wrong(before)):
+        return ""
+    return f"\n\nThis file no longer parses ({now}). Fix that before going on."
 
 
 def _diff(rel: str, before: str, after: str) -> tuple[str, int, int]:
@@ -308,7 +352,7 @@ def _edit(args: dict, ctx: ToolContext) -> dict:
     _write(path, after, crlf)
     checkpoints.record(ctx.conversation_id, ctx.turn_id, rel, old_bytes, path.read_bytes())
     diff, added, removed = _diff(rel, before, after)
-    return _result("success", f"Edited {rel} (+{added} −{removed})", diff, diff=diff, path=rel)
+    return _result("success", f"Edited {rel} (+{added} −{removed})", _AS_SENT + _broke(rel, before, after), diff=diff, path=rel)
 
 
 def _plan_write(args: dict, ctx: ToolContext) -> tuple[Path, str, str | None, str, bool]:
@@ -349,7 +393,7 @@ def _write_file(args: dict, ctx: ToolContext) -> dict:
         summary = f"Created {rel} ({after.count(chr(10)) + (0 if after.endswith(chr(10)) else 1)} lines)"
     else:
         summary = f"Rewrote {rel} (+{added} −{removed})"
-    return _result("success", summary, diff, diff=diff, path=rel)
+    return _result("success", summary, _AS_SENT + _broke(rel, before, after), diff=diff, path=rel)
 
 
 # ── Running commands ─────────────────────────────────────────────────────────
@@ -1155,6 +1199,9 @@ def prompt_block(folder: Path, mode: "str | None" = None, conversation_id: "str 
         "- Look before you change anything: code_map (where things are), code_list, code_search, code_read.\n"
         "- Change files with code_edit (exact text, enough context to match once) or code_write "
         "for new files.\n"
+        + ("- Send every edit you already know how to make in one reply, each in its own block, and the "
+           "command that checks them after the last: they run in order and stop at the first that fails. "
+           "Read everything you need in one reply too.\n" if mode in ("edits", "auto") else "") +
         "- Run tests, builds and git with code_run (PowerShell, in the project folder). The user "
         "approves each command, so run what is needed, not exploratory one-liners.\n"
         "- Think briefly, then act. Never draft a file in your thoughts: write it with code_write, one "

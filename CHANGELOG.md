@@ -9,6 +9,13 @@
   - *Eight chats at once* instead of three: the last of eight waited 4.3 s before its question was even sent, now 0.4 s.
     Reading files and building indexes can't take the room.
   - *The Privacy Mirror reads the same text once.* A 300-line file read again after a change took 9.4 s, now 0.6 s.
+  - *Code takes fewer steps.* Run beside Claude Code on the same model and tasks (`scripts/agent_bench`), Primnox did as
+    many and took 8.7 model calls to its 5.5. Edits that need no approval now go together, with the command that checks
+    them; the project map arrives whole; the model isn't sent back what it just wrote. 6.7 calls and 23% fewer tokens.
+  - *A hosted model's own replies* aren't searched for personal details again: 97% of Primnox's own time in a Code request
+    went on that check. `PRIMNOX2_PRIVACY_MIRROR=off` works; it did nothing.
+  - *Edits land whole or not at all*, and one that breaks a Python, JSON or TOML file is said at once.
+  - *Deleting a chat* no longer reads the whole event log.
   - *A summary that keeps failing* is tried less and less, not after every message.
   - *A model given by `PRIMNOX_BASE_URL` and `PRIMNOX_MODEL`* holds on every start, not only the first.
 - **Long jobs in parts.** Each run of code starts with the files the answer's earlier runs made. A video rendered in six

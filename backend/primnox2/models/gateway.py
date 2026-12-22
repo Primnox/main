@@ -1916,7 +1916,13 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         else:
             log.info("%s answered, first token in %dms", cand.label, round(elapsed))
         _commit_scrub_map(sess, scrub_map)
-        yield from _emit(first, stream, sess)
+        said: list[str] = []
+        for tok in _emit(first, stream, sess):
+            said.append(tok)
+            yield tok
+        if not cand.is_local and sess is not None:
+            from ..privacy.mirror import written_by_hosted_model
+            written_by_hosted_model("".join(said))
         log.debug("turn complete in %.1fs via %s",
                   time.time() - turn_started, cand.label)
         return
@@ -2100,7 +2106,7 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
         for i, m in enumerate(messages):
             content = m.get("content")
             if isinstance(content, str) and not (i == 0 and m.get("role") == "system"):
-                m = {**m, "content": sess.scrub(content)}
+                m = {**m, "content": sess.scrub_reply(content) if m.get("role") == "assistant" else sess.scrub(content)}
             scrubbed.append(m)
         if sess.to_original:
             scrubbed = _with_placeholder_note(scrubbed)

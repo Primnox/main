@@ -110,3 +110,69 @@ def test_in_chat_two_stray_repeats_with_progress_between_are_not_a_loop(conversa
           _call("probe_write", "c.md"), "Done.")
     assert wait_for_turn(run_turn(conversation, "write a, b and c"), timeout=60) == "completed"
     assert RAN == ["probe_write:a.md", "probe_write:b.md", "probe_write:c.md"]
+
+
+def test_edits_go_together_only_where_they_need_no_asking():
+    edit = lambda n: {"name": "code_edit", "arguments": {"path": n}}     # noqa: E731
+    run = {"name": "code_run", "arguments": {}}
+    read = {"name": "code_read", "arguments": {}}
+    first = edit("a")
+    assert scheduler._batch(first, [first, edit("b"), run]) == ([], ["code_edit", "code_run"])
+    assert [c["name"] for c in scheduler._batch(first, [first, edit("b"), read, run], edits=True)[0]] == ["code_edit", "code_read", "code_run"]
+    # A command with something after it, or by itself first, may be what the rest depends on.
+    assert scheduler._batch(first, [first, run, edit("b")], edits=True) == ([], ["code_run", "code_edit"])
+    assert scheduler._batch(run, [run, first], edits=True) == ([], ["code_edit"])
+
+
+@pytest.fixture
+def session(tmp_path, monkeypatch):
+    import sys as _sys
+
+    from primnox2.coding import sessions
+    from primnox2.coding import tools as code_tools
+    monkeypatch.setattr(code_tools, "_shell", lambda: [_sys.executable, "-c"])
+    monkeypatch.setattr(code_tools, "_script", lambda command: command)
+    for n in "abc":
+        (tmp_path / f"{n}.py").write_text(f"{n} = 'old'\n")
+    return sessions.create(str(tmp_path), mode="auto")["id"], tmp_path
+
+
+def _edit(path, old, new):
+    import json
+    return f'<tool name="code_edit">{json.dumps({"path": path, "old_text": old, "new_text": new})}</tool>\n'
+
+
+def test_three_edits_and_the_command_that_checks_them_are_one_step(session, model):
+    conv, folder = session
+    seen = model("".join(_edit(f"{n}.py", "old", "new") for n in "abc")
+                 + '<tool name="code_run">{"command": "print(open(\'c.py\').read())"}</tool>', "All renamed.")
+    assert wait_for_turn(run_turn(conv, "rename old to new"), timeout=60) == "completed"
+    assert [(folder / f"{n}.py").read_text() for n in "abc"] == [f"{n} = 'new'\n" for n in "abc"]
+    assert len(seen) == 2 and "c = 'new'" in seen[1][-1]["content"]
+
+
+def test_nothing_goes_on_from_an_edit_that_failed(session, model):
+    conv, folder = session
+    seen = model(_edit("a.py", "old", "new") + _edit("b.py", "not there", "x") + _edit("c.py", "old", "new"), "Stopped.")
+    assert wait_for_turn(run_turn(conv, "edit"), timeout=60) == "completed"
+    assert (folder / "a.py").read_text() == "a = 'new'\n" and (folder / "c.py").read_text() == "c = 'old'\n"
+    assert "Not run: code_edit. The edit before them failed" in seen[1][-1]["content"]
+
+    (folder / "a.py").write_text("a = 'old'\n")
+    seen.clear()
+    model(_edit("a.py", "not there", "x") + _edit("c.py", "old", "new"), "Stopped.")
+    assert wait_for_turn(run_turn(conv, "edit again"), timeout=60) == "completed"
+    assert (folder / "c.py").read_text() == "c = 'old'\n"
+
+
+def test_in_ask_mode_they_are_still_one_at_a_time(session, model):
+    from primnox2.coding import sessions
+    conv, _folder = session
+    sessions.set_mode(conv, "ask")
+    assert not scheduler._edits_go_together(conv)
+    sessions.set_mode(conv, "edits")
+    assert scheduler._edits_go_together(conv)
+
+
+def test_the_map_arrives_whole():
+    assert scheduler._sent_whole("code_map")

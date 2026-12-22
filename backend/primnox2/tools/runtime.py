@@ -507,6 +507,10 @@ def _system_prompt(*, incognito: bool = False,
         from ..coding.sessions import mode_for
         from ..coding.tools import HIDDEN_IN_CODE, PLAN_HIDDEN
         hidden = HIDDEN_IN_CODE | (PLAN_HIDDEN if mode_for(conversation_id) == "plan" else frozenset())
+        from ..coding import checks
+        if not checks.get(code_folder):
+            # There is none to run: offered anyway, it was called, and answered with an error.
+            hidden = hidden | {"code_check"}
         only = [s.name for s in all_specs()
                 if s.name not in hidden and (only is None or s.name in only)]
     # Said every turn, either way. The memory guide warns that "an incognito
@@ -536,7 +540,7 @@ def _system_prompt(*, incognito: bool = False,
         "Rules:\n"
         "- Calls that only read (read a file, list, search, recall) may go several in one reply, "
         "each in its own block: they run together. Anything that changes something, runs code "
-        "or asks the user: one call per reply, and wait for its result.\n"
+        "or asks the user: one call per reply, and wait for its result, unless a Code session says otherwise below.\n"
         "- The JSON must be valid and on its own lines.\n"
         "- Always close the block with </tool>. An unclosed block is discarded.\n"
         "- Code is a script, not a REPL. Nothing is shown unless you print() it.\n"

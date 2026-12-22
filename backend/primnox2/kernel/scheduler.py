@@ -641,7 +641,8 @@ class Scheduler:
             # More calls in the same reply. Ones that only read run in this same
             # step, after the first (`_batch`); anything else waits, and the
             # model is told so. They used to be dropped without a word.
-            batch, not_run = _batch(call, calls) if ask is None else ([], [])
+            batch, not_run = (_batch(call, calls, edits=len(calls) > 1 and _edits_go_together(conversation_id))
+                              if ask is None else ([], []))
             if call is None and step_thinking:
                 # gpt-oss on Groq ends its REASONING with the tool block and then
                 # replies "Your mom's birthday has been saved." with nothing run.
@@ -1058,7 +1059,12 @@ class Scheduler:
                               "the user with what failed and why, or use a different tool.")
             extra_texts: list[str] = []
             in_this_reply = {key}
-            for extra in batch:
+            why_not = ("Only calls that just read run together; one that changes something runs alone. "
+                       "Send it again on its own.")
+            if batch and call["name"] in _EDITS and result.get("status", "success") != "success":
+                not_run, batch = [c["name"] for c in batch] + not_run, []
+                why_not = "The edit before them failed. Put that right first, then send them again."
+            for n, extra in enumerate(batch):
                 # Reads asked for together, run in this step: Claude Code reads five
                 # files at once, and here each was its own round trip that re-sent
                 # the whole conversation (an 84-slide deck took 30 of them).
@@ -1077,6 +1083,10 @@ class Scheduler:
                                          "hash": _result_fingerprint(extra_result, None), "streak": 1}
                 if extra_result.get("status", "success") == "success":
                     any_tool_succeeded = True
+                if extra["name"] in _EDITS and extra_result.get("status", "success") == "success":
+                    edited_since_check = True
+                elif extra["name"] == "code_check":
+                    edited_since_check = False
                 if extra["name"] == "read_file" and isinstance(extra.get("arguments"), dict):
                     unread = _NOT_READ_YET.search(extra_result.get("output") or "")
                     if unread:
@@ -1085,9 +1095,12 @@ class Scheduler:
                     tools.format_result(extra_result, reading=extra["name"] in READING_TOOLS,
                                         request=payload["text"]),
                     extra_result, whole=_sent_whole(extra["name"])))
+                if extra["name"] in _EDITS and extra_result.get("status", "success") != "success" and batch[n + 1:]:
+                    not_run = [c["name"] for c in batch[n + 1:]] + not_run
+                    why_not = "The edit before them failed. Put that right first, then send them again."
+                    break
             if not_run:
-                sent_text += ("\n\nNot run: " + ", ".join(not_run) + ". Only calls that just read run "
-                              "together; one that changes something runs alone. Send it again on its own.")
+                sent_text += "\n\nNot run: " + ", ".join(not_run) + ". " + why_not
             # What the user typed while this step ran (steering.py). After the
             # result, so the model reads what happened and then the correction.
             notes = steering.take(turn_id)
@@ -1712,17 +1725,37 @@ def _calls_per_reply() -> int:
         return 8
 
 
-def _batch(call: "dict | None", calls: list[dict]) -> "tuple[list[dict], list[str]]":
+_EDITS = frozenset({"code_edit", "code_write"})
+
+
+def _edits_go_together(conversation_id: str | None) -> bool:
+    """Whether this is a Code session whose edits apply without asking."""
+    try:
+        from ..coding import sessions as code_sessions
+        return (code_sessions.folder_for(conversation_id) is not None
+                and code_sessions.mode_for(conversation_id) in ("edits", "auto"))
+    except Exception:                                      # pragma: no cover - then one at a time, as ever
+        return False
+
+
+def _batch(call: "dict | None", calls: list[dict], edits: bool = False) -> "tuple[list[dict], list[str]]":
     """The calls after `call` that run in the same step, and the names of those that don't.
 
     Together only when every call in the reply just reads: a write or a command
     may depend on what an earlier call returns, and an approval is asked one at a
-    time. Malformed ones are left to the first call's correction."""
+    time. Malformed ones are left to the first call's correction.
+
+    With `edits`, a Code session's edits too, and one command after them. They run in the order they
+    were sent and stop at the first that fails, so nothing goes on from an edit that didn't happen.
+    Measured 2026-12-22 against Claude Code on the same model: renaming a function in five files was
+    seven one-line edits and seven model calls here, each re-sending the conversation; there, one or two."""
     if call is None or len(calls) < 2:
         return [], []
     rest = [c for c in calls if c is not call and not c.get("malformed")]
-    reads = (not call.get("malformed") and call["name"] in _BATCHABLE
-             and all(c["name"] in _BATCHABLE for c in rest))
+    may = _BATCHABLE | (_EDITS if edits else frozenset())
+    body, last = ([call, *rest][:-1], rest[-1:]) if rest else ([call], [])
+    reads = (not call.get("malformed") and all(c["name"] in may for c in body)
+             and all(c["name"] in may or (edits and c["name"] in ("code_run", "code_check")) for c in last))
     if not reads:
         return [], [c["name"] for c in rest]
     room = max(0, _calls_per_reply() - 1)
@@ -1740,7 +1773,8 @@ _OBSERVING = frozenset({
     "code_read", "code_list", "code_search", "code_run",
 })
 
-_CODE_WHOLE = frozenset({"code_read", "code_list", "code_search", "code_run",
+# The map as well: sent as a reference, it was fetched with read_result in the very next call, every time.
+_CODE_WHOLE = frozenset({"code_read", "code_list", "code_search", "code_run", "code_map",
                          "code_edit", "code_write"})
 
 
