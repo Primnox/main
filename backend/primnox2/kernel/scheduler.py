@@ -17,6 +17,7 @@ import re
 import threading
 import time
 import traceback
+from contextlib import nullcontext
 
 from ..chat import ephemeral, titles, turns
 from ..ids import JOB, new_id
@@ -560,6 +561,10 @@ class Scheduler:
         _routing_log.debug("turn %s compaction: %s", turn_id, turn_strategy["why"])
         sandbox_made: list[str] = []
 
+        def say_hidden(spans: list[dict]) -> None:
+            bus.emit("privacy.hidden", {"spans": spans},
+                     conversation_id=conversation_id, turn_id=turn_id)
+
         for step in range(max_steps + 1):
             # Each model call in a turn writes its own prose, and joining them
             # with nothing between runs one into the next. Measured live: a
@@ -574,7 +579,9 @@ class Scheduler:
             step_scrub_map: list = []
             step_thinking: list[str] = []
             shown_before = len(visible_total)
-            with gateway.offering(tools.schemas_in(preamble), forced=offer_next):
+            # The first step sends the message itself; later ones send it again.
+            hears = gateway.telling_hidden(payload["text"], say_hidden) if step == 0 else nullcontext()
+            with hears, gateway.offering(tools.schemas_in(preamble), forced=offer_next):
                 reply, stopped = self._stream_once(job, turn_id, conversation_id,
                                                    messages, visible_total, totals,
                                                    scrub_map_out=step_scrub_map,

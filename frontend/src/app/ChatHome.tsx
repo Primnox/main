@@ -1,4 +1,4 @@
-import { useContext, useRef } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Body1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PnxEyeOff24 } from '@primnox/ui';
 import { IS_WEB } from '../lib/platform';
@@ -7,12 +7,18 @@ import { HomeDrop } from './HomeDrop';
 import { useElementWidth } from './useWidth';
 
 
-function greeting(now = new Date()): string {
+/** By the clock and the calendar, which are facts; never by a guess at how you are. */
+export function greeting(now = new Date()): string {
   const h = now.getHours();
+  if (now.getMonth() === 0 && now.getDate() === 1) return 'Happy New Year';
+  if (h < 5) return 'Still up';
   if (h < 12) return 'Good morning';
   if (h < 17) return 'Good afternoon';
   return 'Good evening';
 }
+
+/* Its words rise in one after another as the app opens; after that they are simply there. */
+let greeted = false;
 
 /** First name only — "Good evening, Ada Lovelace." reads like a form letter.
  *  An account with no name gives its email's first part ("ada.l92"), which is an
@@ -186,6 +192,7 @@ export function ChatHome({
   composer,
   incognito = false,
   onPickSuggestion,
+  onHint,
 }: {
   accountName?: string;
   /** The project this new chat belongs to. */
@@ -196,6 +203,8 @@ export function ChatHome({
   resumeTitle?: string;
   onResume: () => void;
   onPickSuggestion: (prompt: string) => void;
+  /** What the starter being pointed at would write in the box. */
+  onHint?: (text: string | null) => void;
   disabled?: boolean;
   composer: React.ReactNode;
 }) {
@@ -204,16 +213,19 @@ export function ChatHome({
   const rootRef = useRef<HTMLDivElement>(null);
   const narrow = useElementWidth(rootRef) < NARROW_MAX;
 
+  const [first] = useState(() => !greeted);
+  useEffect(() => {
+    greeted = true;
+  }, []);
+  const words = `${greeting()}${name ? ',' : '.'}`.split(' ');
   const hello = (
     <>
-      {greeting()}
-      {name ? (
-        <>
-          , <span className={styles.name}>{name}.</span>
-        </>
-      ) : (
-        '.'
-      )}
+      {[...words, ...(name ? [`${name}.`] : [])].map((w, i) => (
+        <span key={`${i}${w}`}>
+          {i > 0 && ' '}
+          <span className={mergeClasses(first && 'pnx-hello', i === words.length && styles.name)} style={first ? { animationDelay: `${120 + i * 90}ms` } : undefined}>{w}</span>
+        </span>
+      ))}
     </>
   );
   const desk = useContext(DeskContext);
@@ -228,7 +240,7 @@ export function ChatHome({
             {projectName ? `New chat in ${projectName}` : today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
           </time>
         </header>
-        <Desk onStart={onPickSuggestion} />
+        <Desk onStart={onPickSuggestion} onHint={onHint} />
         <div className="pnx-ask-tile">
           <HomeDrop root={rootRef} />
           {composer}

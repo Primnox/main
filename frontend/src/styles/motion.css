@@ -370,6 +370,24 @@ button:not([class*='fui-']):active:not(:disabled):not([aria-disabled='true']),
   .pnx-live-label { animation: none; -webkit-text-fill-color: currentColor; background-image: none; }
 }
 
+/* ── Hidden words (app/HiddenWords.tsx) ─────────────────────────────────────
+   Ink over what the model never saw. The bar is the words' own colour behind them, so it covers them
+   exactly, wraps with them, and needs no colour of its own in either theme or on a tile. Square, and
+   from above the capitals to below the tails, but clear of the lines above and below. */
+.pnx-hid { cursor: pointer; padding: 0 0.1em; margin: 0 -0.02em; -webkit-box-decoration-break: clone; box-decoration-break: clone; background: linear-gradient(currentColor, currentColor) 0 81% / 100% var(--bar, 84%) no-repeat; transition: background-size 320ms var(--pnx-ease-out), background-position 320ms var(--pnx-ease-out); }
+/* A cover's lines are set closer: a shorter bar, or two of them ran together. */
+.pnx-cover .pnx-hid { --bar: 75%; }
+.pnx-hid[data-slides] { animation: pnx-hid 460ms var(--pnx-ease-inout) calc(120ms + var(--n) * 110ms) backwards; }
+@keyframes pnx-hid { from { background-size: 0% var(--bar, 84%); } }
+/* It sinks to a thin line under the words, so you still see which they are. */
+.pnx-hid[aria-pressed='true'] { background-position: 100% 100%; background-size: 100% 0.09em; }
+.pnx-hid:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 2px; background-position: 100% 100%; background-size: 100% 0.09em; }
+.pnx-cover .pnx-hid:focus-visible { outline-color: var(--pnx-ink); }
+@media (hover: hover) { .pnx-hid:hover { background-position: 100% 100%; background-size: 100% 0.09em; } }
+@media (prefers-reduced-motion: reduce) { .pnx-hid { transition: none; } .pnx-hid[data-slides] { animation: none; } }
+/* No ink in forced colours: the words are read, and marked. */
+@media (forced-colors: active) { .pnx-hid { background: none; outline: 1px dashed ButtonText; } }
+
 /* ── What it is doing now (app/WorkLine.tsx) ────────────────────────────────
    [mark] Searching the web for “goa trains”…  6s ›
    The words before leave upward as the next come in from below. */
@@ -424,6 +442,11 @@ button.pnx-work-line:focus-visible { outline: 2px solid var(--colorStrokeFocus2)
   ::view-transition-old(*),
   ::view-transition-new(*) { animation: none !important; }
 }
+
+/* The app's colours pouring from the button that changed them (packages/ui lib/pour.ts, which moves
+   the edge): the new page lies whole over the old one, neither fading. */
+html[data-pnx-pour]::view-transition-old(root),
+html[data-pnx-pour]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* The message box eases to its new height (lib/useAutoGrow.ts). */
 .pnx-composer textarea {

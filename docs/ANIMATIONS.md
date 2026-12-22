@@ -61,6 +61,10 @@ marks `<html>` for a moment and the motion is left out. Nothing grows from a poi
 | Jump to latest | `.pnx-jump` | 420 ms, spring | A glass drop rises 8 px and grows from 0.85 over the composer when you scroll up from the end of a chat. Still under reduced motion | `ChatView.tsx` |
 | Drop target | `.pnx-composer[data-dropping]` | 300 ms, the composer's own border and shadow transition | Files held over the composer brighten its ring and tint it | `ChatView.tsx` |
 | Ask about this | `.pnx-quote` | 360 ms, spring | Selecting text inside a reply raises a small glass pill above it; clicking quotes the passage into the composer. Still under reduced motion | `ChatView.tsx` |
+| Greeting | `.pnx-hello` | 620 ms, out, words 90 ms apart | The greeting's words rise in one after another, once per opening of the app | `ChatHome.tsx` |
+| Hidden words | `.pnx-hid` | 460 ms, inout, bars 110 ms apart; off 320 ms, out | An ink bar slides over each part of your message the model never saw, as the backend tells it. Pointing at it or pressing it sinks it to a thin line under the words. Already on in a chat opened again | `HiddenWords.tsx` |
+| Chat to tile | `foldInto` in `lib/morph.ts` | 560 ms, out | A chat you leave with New chat goes back to being its tile. Nothing for a shortcut, for one scrolled away, or for one not on the desk | `App.tsx` |
+| Changed digit | `.pnx-roll` | 320 ms, out | Only the digits that changed roll up ("48 min" to "47 min") | `desk/Rolling.tsx` |
 | Study links | Griffel in `StudyStage.tsx` | 250 ms after a 400 ms delay | Links on a lesson board fade in after a shape moves | Study |
 
 ## 2. Feedback — answering what you did
@@ -83,6 +87,11 @@ marks `<html>` for a moment and the motion is left out. Nothing grows from a poi
 | Incognito home | `.pnx-pop` on the eye-off mark, `.pnx-flow` rise on the note | 460 ms pop / 380 ms out | The mark pops in where the Primnox drop would breathe; the note rises under the heading. Both off under reduced motion | `ChatHome.tsx` |
 | Note opens (narrow) | `.pnx-page` | 380 ms, out | At phone width an opened note rises in over where the list was. Off under reduced motion | `NotesView.tsx` |
 | Settings tab scroll | native `scrollTo` smooth | browser | The chosen tab glides to the middle of the narrow tab row. Instant under reduced motion | `SettingsView.tsx` |
+| Ink on a tile | `.pnx-bead`, `.pnx-give` | bead 1100 ms, inout; the give 700 ms, out | Point at a tile: a bead of its colour runs along the drawing's heavy line and one part gives (a wheel turns, steam rises, the plane climbs). Both go back the way they came. The bead repeats (2 s) only while the tile's chat or session is at work | `desk/ink.tsx`, `DeskArt`, `Motif` |
+| Paper on a tile | `.pnx-tile-picture` | 420 ms, out | The page on a tile lifts 8 px and straightens | `Desk.tsx` |
+| Starter in the box | `useGhost` | 14 ms a letter | Pointing at a starter writes what it would put in the message box, as its placeholder; gone at once when you leave | `SmoothTextarea.tsx` |
+| Colours pour | `pour` in `packages/ui/src/lib/pour.ts` | 700 ms, inout | Light, dark, a palette or a background spreads from the button that chose it. At once under reduced motion | Settings › Appearance |
+| Cover drift | `pnx-cover-drift` | with the scroll | A chat's cover drawing goes a little slower than its words as it leaves | `desk.css` |
 | Picture zoom | `.pnx-zoom` | 280 ms, out | Switching a preview between fitted and full size eases the picture in from 0.94 scale. Full size scrolls so the clicked point stays under the pointer. Still under reduced motion | `FilePreviewDialog.tsx` |
 
 ## 3. Ambient — the app being alive

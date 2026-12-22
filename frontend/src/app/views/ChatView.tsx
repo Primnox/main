@@ -57,6 +57,7 @@ import { DeskContext } from '../desk/Desk';
 import { SmoothTextarea } from '../SmoothTextarea';
 import { ComposerActions } from '../ComposerActions';
 import { ChatDrop } from '../ChatDrop';
+import { HiddenWords } from '../HiddenWords';
 import { StepsDone, WorkLine } from '../WorkLine';
 import { stepsSaid } from '../../lib/stepsSaid';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
@@ -1267,6 +1268,8 @@ export function ChatView({
   };
 
   const isHome = !state.id || state.turns.length === 0;
+  /* What a starter on the desk would write, while it is pointed at. */
+  const [ghost, setGhost] = useState<string | null>(null);
   const onDesk = !!useContext(DeskContext) && isHome && !state.incognito;
 
   /* The artifact open beside the chat. A different conversation starts without
@@ -1680,6 +1683,7 @@ export function ChatView({
             }
           }}
           placeholder={state.id ? (isHome || narrow ? 'Ask anything…' : 'Ask anything… (try / for commands)') : 'Start a new chat to begin…'}
+          ghost={isHome ? ghost : null}
           rows={isHome ? 2 : 1}
           resize="none"
           appearance="filled-lighter"
@@ -1853,6 +1857,7 @@ export function ChatView({
           resumeTitle={resumeTitle}
           onResume={onResume}
           onPickSuggestion={insertLeadIn}
+          onHint={setGhost}
           disabled={!state.id}
           composer={composer}
         />
@@ -1943,12 +1948,12 @@ export function ChatView({
                   );
                 })()}
                 {i === 0 && !state.incognito && wordCount(t.userText) !== 'many' ? (
-                  <Cover id={state.id ?? t.id} text={t.userText} />
+                  <Cover id={state.id ?? t.id} text={t.userText} hidden={t.hidden} />
                 ) : (
                 <div data-jump="prompt" data-words={wordCount(t.userText)} className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
                   <span className={styles.speaker}>You:</span>
                   <Body1 className={mergeClasses('pnx-you-words', styles.userText)} dir="auto">
-                    {t.userText}
+                    <HiddenWords text={t.userText} hidden={t.hidden} />
                   </Body1>
                 </div>
                 )}

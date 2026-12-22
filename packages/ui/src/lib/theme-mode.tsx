@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { pour, type At } from './pour';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
@@ -7,7 +8,8 @@ const STORAGE_KEY = 'primnox.theme-mode';
 interface ThemeModeContextValue {
   mode: ThemeMode;
   effectiveMode: 'light' | 'dark';
-  setMode: (mode: ThemeMode) => void;
+  /** `at`: where it was asked for, which the new light spreads from (lib/pour.ts). */
+  setMode: (mode: ThemeMode, at?: At) => void;
 }
 
 export const ThemeModeContext = createContext<ThemeModeContextValue | null>(null);
@@ -44,8 +46,11 @@ export function useThemeModeState(initial: ThemeMode): ThemeModeContextValue {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  const setMode = (next: ThemeMode) => {
-    setModeState(next);
+  const setMode = (next: ThemeMode, at?: At) => {
+    const looks = next === 'system' ? (systemDark ? 'dark' : 'light') : next;
+    // System to Dark on a dark system changes nothing to look at.
+    if (looks === effectiveMode) setModeState(next);
+    else pour(() => setModeState(next), at);
     try {
       window.localStorage?.setItem(STORAGE_KEY, next);
     } catch {
@@ -67,5 +72,5 @@ export function useThemeModeState(initial: ThemeMode): ThemeModeContextValue {
     }
   }, [effectiveMode]);
 
-  return useMemo(() => ({ mode, effectiveMode, setMode }), [mode, effectiveMode]);
+  return useMemo(() => ({ mode, effectiveMode, setMode }), [mode, effectiveMode, systemDark]);
 }

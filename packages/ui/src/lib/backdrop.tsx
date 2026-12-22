@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useState } from 'react';
+import { pour, type At } from './pour';
 
 /* The user's background: what the dark theme's surfaces are made of.
  *
@@ -33,7 +34,7 @@ export function isBackdrop(value: unknown): value is Backdrop {
 
 interface BackdropContextValue {
   backdrop: Backdrop;
-  setBackdrop: (name: Backdrop) => void;
+  setBackdrop: (name: Backdrop, at?: At) => void;
 }
 
 export const BackdropContext = createContext<BackdropContextValue | null>(null);
@@ -55,9 +56,9 @@ export function useBackdropState(initial: Backdrop = DEFAULT_BACKDROP): Backdrop
     }
   });
 
-  const setBackdrop = (next: Backdrop) => {
+  const setBackdrop = (next: Backdrop, at?: At) => {
     if (!isBackdrop(next)) return;
-    setState(next);
+    if (next !== backdrop) pour(() => setState(next), at);
     try {
       window.localStorage?.setItem(STORAGE_KEY, next);
     } catch {

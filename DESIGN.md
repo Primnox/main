@@ -273,13 +273,24 @@ Home is a desk, not an empty chat: up to five tiles of what you are working on, 
 - **A file with no picture** is a solid tile of its kind's colour (`kindTile`) with the icon in ink.
 - **In light mode the main button is ink**, the mirror of dark.
 
+### Things that answer you (2026-12-22)
+
+- **Redaction bars** (`app/HiddenWords.tsx`). Ink over each part of your message the model never saw. **A bar is a
+  claim**, so it comes only from what was really sent (`privacy.hidden`: positions from `ScrubSession.hidden_in`),
+  never from looking for the value again; a word that went out in the clear has no bar. Positions are stored with the
+  reply, never the words. Your words are yours: pointing or pressing shows them, and copying and finding work through it.
+- **A tile answers the pointer** (`desk/ink.tsx`): a bead runs along its line, one part gives, and it rests. Only work
+  keeps it running.
+- **The desk is true while you look at it**: "8m ago", "48 min", "Writing now" and "New reply" change as they happen.
+- **One line says what is being done** (`app/WorkLine.tsx`), in Chat and Code.
+- **The greeting keeps to the clock and the calendar** ("Still up", "Happy New Year"), never a guess at your mood.
+
 ## Direction, not built yet
 
 These are decided, but none of them exists in the code today.
 
 **Notebook features**, as recorded in the design notes: colour that means memory,
-highlighter marks, pen versus pencil, redaction bars for what the Privacy Mirror
-hid, a pencil that fades, margin notes, a stamp when something is sent, a living
+highlighter marks, pen versus pencil, a pencil that fades, margin notes, a stamp when something is sent, a living
 logo, light that follows the room, and a colour of the user's own.
 
 ## Legacy still in the tree

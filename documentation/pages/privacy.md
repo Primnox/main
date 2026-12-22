@@ -23,6 +23,8 @@ Before a request goes to a hosted model, Primnox looks for names, email addresse
 This happens on your computer, with a small model made for finding personal details, and patterns behind it.
 
 :::warning
+In your message, an ink bar covers each part the model never saw. Point at a bar, or press it, to see your words and what was sent instead. The bars come from what was really sent: a word without one went out as you wrote it.
+
 It misses some. In our own test of hard cases about one in five got through. [Known limits](known-limits.html#privacy-mirror) says which kinds. For something that must not leave, use a [local model](local-models.html).
 :::
 

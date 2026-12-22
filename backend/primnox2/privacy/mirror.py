@@ -1577,6 +1577,7 @@ class ScrubSession:
         self.to_original: dict[str, str] = {}        # §LABEL_n§ -> original
         self._counters: dict[str, int] = {}
         self.events: list[dict] = []                 # ordered unique reveals
+        self.replaced: list[tuple[str, list[dict]]] = []  # each text scrubbed, and where
 
     def _placeholder_for(self, original: str, label: str) -> str:
         existing = self._to_placeholder.get(original)
@@ -1608,6 +1609,9 @@ class ScrubSession:
         if not text:
             return text
         spans = _spans_of(text)  # left-to-right (reading order)
+        # Kept even when nothing was found: "nothing here was hidden" is what
+        # stops an older text that quotes this one from answering for it.
+        self.replaced.append((text, spans))
         if not spans:
             return text
         # Assign placeholders in reading order so numbering reads naturally…
@@ -1618,6 +1622,28 @@ class ScrubSession:
         for sp in sorted(spans, key=lambda x: x["start"], reverse=True):
             chars[sp["start"]:sp["end"]] = list(self._to_placeholder[sp["text"]])
         return "".join(chars)
+
+    def hidden_in(self, words: str) -> list[dict]:
+        """Where in `words`, the person's own message, something was replaced:
+        [{start, end, label, placeholder}], left to right.
+
+        Read off what was really sent, never by looking for the values again: a
+        value can be caught in one place and missed in another, and a bar drawn
+        over a word that went out in the clear would be a lie. The newest text
+        that carries the message is the message itself; an older one may quote
+        it. Offsets count UTF-16 units, as the interface's strings do. The words
+        themselves are not in it, so storing it copies nothing private."""
+        if not words.strip():
+            return []
+        at, spans = next(((t.rfind(words), s) for t, s in reversed(self.replaced) if words in t), (0, []))
+        units = lambda n: len(words[:n].encode("utf-16-le", "surrogatepass")) // 2   # noqa: E731
+        out = []
+        for sp in sorted(spans, key=lambda x: x["start"]):
+            start, end = max(sp["start"] - at, 0), min(sp["end"] - at, len(words))
+            if start < end:
+                out.append({"start": units(start), "end": units(end), "label": sp["label"],
+                            "placeholder": self._to_placeholder[sp["text"]]})
+        return out
 
     def rehydrate(self, text: str) -> str:
         if not text:

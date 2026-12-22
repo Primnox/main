@@ -64,6 +64,10 @@ export type AssetVersions = {
    saw in its place, and what kind of thing it was. */
 export type ScrubItem = { original: string; placeholder: string; label: string };
 
+/** A part of your own message that the model never saw: where it is, in UTF-16 units, and what was
+ *  sent in its place. Positions only, from what was really sent (backend privacy/mirror.py). */
+export type HiddenSpan = { start: number; end: number; label: string; placeholder: string };
+
 /** One sandbox run. A turn may own several (§ExecutionSession). */
 export type Artifact = { asset_id: string; name: string; path: string; bytes: number };
 
@@ -183,6 +187,8 @@ export type Turn = {
      leaves the machine. Empty means nothing matched, which is a different
      statement from "the mirror was off"; the composer badge carries that one. */
   privacyScrub: ScrubItem[];
+  /** The bars over your message (app/HiddenWords.tsx); absent when nothing in it was hidden. */
+  hidden?: HiddenSpan[];
   /* How the turn ended when that is not the reply itself — it hit the step
      limit, or stopped a repeated tool call. Said beside the reply rather than
      inside it, so it is not copied as the assistant's words. */

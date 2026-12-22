@@ -1020,3 +1020,58 @@ def test_real_pii_is_still_scrubbed(monkeypatch, text, value, label):
     out = _tag_once(monkeypatch, text, value, label)
     assert value not in out
     assert "§" in out
+
+
+# ── Which of the person's own words were hidden (the bars over their message) ─
+
+def _at(text: str, span: dict) -> str:
+    """The words a span covers, counted the way the interface counts (UTF-16)."""
+    raw = text.encode("utf-16-le")
+    return raw[span["start"] * 2:span["end"] * 2].decode("utf-16-le")
+
+
+def test_hidden_words_are_told_by_position_and_never_by_value(gateway_module, monkeypatch):
+    monkeypatch.setattr(mirror, "_pipeline", None)
+    provider = _RecordingProvider()
+    monkeypatch.setattr(gateway_module, "active_provider", lambda: (provider, "fake-model"))
+    said = "\U0001F600 write to ada@example.com from 10.0.0.42"
+    told: list = []
+    with gateway_module.telling_hidden(said, told.append):
+        stream = gateway_module.stream_completion([
+            {"role": "system", "content": "You are Primnox."},
+            {"role": "user", "content": f"Attached: notes.txt\n\n{said}"}])
+        next(stream)
+        assert len(told) == 1, "told as soon as the supplier has the scrubbed request, not when it ends"
+        list(stream)
+    assert [_at(said, s) for s in told[0]] == ["ada@example.com", "10.0.0.42"]
+    assert "ada@example.com" not in repr(told) and "10.0.0.42" not in repr(told)
+    sent = provider.received_messages[-1]["content"]
+    assert all(s["placeholder"] in sent for s in told[0])
+
+
+def test_a_word_that_went_out_in_the_clear_is_never_called_hidden():
+    """The older text quotes the message and had the address caught; the message itself did not."""
+    said = "is ada@example.com right?"
+    sess = mirror.ScrubSession()
+    sess.scrub(f"Earlier: {said}")
+    assert sess.hidden_in(said)
+    sess.replaced.append((said, []))          # sent as it was
+    assert sess.hidden_in(said) == []
+    assert sess.hidden_in("something never sent") == []
+
+
+def test_nothing_is_told_for_a_local_model_or_a_message_with_nothing_private(gateway_module, monkeypatch):
+    monkeypatch.setattr(mirror, "_pipeline", None)
+    told: list = []
+    for provider, said in ((_LocalRecordingProvider(), "ada@example.com"), (_RecordingProvider(), "what is a prime number?")):
+        monkeypatch.setattr(gateway_module, "active_provider", lambda p=provider: (p, "m"))
+        with gateway_module.telling_hidden(said, told.append):
+            list(gateway_module.stream_completion([{"role": "user", "content": said}]))
+    assert told == []
+
+
+def test_hidden_positions_are_kept_with_the_turn():
+    from primnox2.chat import turns
+    span = {"start": 3, "end": 18, "label": "EMAIL", "placeholder": "§EMAIL_1§"}
+    turns._record({"kind": "privacy.hidden", "turn_id": "turn_hidden_test", "payload": {"spans": [span]}})
+    assert turns._take_blocks("turn_hidden_test") == [{"type": "hidden", "spans": [span]}]

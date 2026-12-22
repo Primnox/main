@@ -310,6 +310,7 @@ adding kinds backward-compatible.
 | `workspace.created` | `{workspace_id, kind, title}` | |
 | `workspace.updated` | `{workspace_id, version, changed_paths}` | |
 | `privacy.scrub` | `{mapping, model}` | unchanged semantics |
+| `privacy.hidden` | `{spans: [{start, end, label, placeholder}]}` | where in the person's own message something was replaced, in UTF-16 units; positions only, stored with the reply |
 | `memory.written` | `{memory_id, text}` | |
 
 Errors are a **first-class event type with a `retryable` flag**, not a

@@ -7,6 +7,13 @@
   how long that step has taken, and › opens the steps so far. Four small drops beside it take a shape for
   each kind of work. When the reply is done, three steps or more become one sentence that opens
   ("Searched the web twice, read 3 pages"). Code uses the same line.
+- **See what stayed on your device.** When the Privacy Mirror keeps part of your message from the model,
+  an ink bar slides over those words. Point at a bar or press it to see your words and what the model saw
+  instead. The bars come from what was really sent, so a word that went out in the clear never has one, and
+  they are still there when you open the chat again.
+- **Small things on Home and in Settings.** Pointing at a starter writes what it would ask in the message
+  box; the greeting arrives word by word, and knows late nights and New Year; a new theme or colour pours
+  out of the button you pressed; a chat's cover drifts as you scroll past it.
 - **The desk answers you.** Point at a tile and ink runs along its drawing; an event within the hour
   counts down; a tile says when its chat is still writing or has a new reply; and a chat you leave with
   New chat folds back into its tile.

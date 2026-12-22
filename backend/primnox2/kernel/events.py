@@ -33,6 +33,10 @@ CONVERSATION_KINDS = {
     "tool.call", "tool.result", "permission.request", "permission.resolved",
     "asset.ready", "asset.failed", "workspace.created", "workspace.updated",
     "privacy.scrub", "memory.written",
+    # Which parts of the person's own message the model never saw:
+    # {"spans": [{start, end, label, placeholder}]}, positions only. Stored
+    # with the turn (chat/turns.py).
+    "privacy.hidden",
     # How a turn ended when that is not the reply itself — a step limit, a
     # tool call that could not be read. Stored with the turn (chat/turns.py).
     "turn.notice",

@@ -49,7 +49,7 @@ now_ms = lambda: int(time.time() * 1000)
 # assistant message (`messages.blocks`) when the turn ends — the history read
 # stays a state read, and nothing is replayed.
 _RECORDED = {"tool.call", "tool.result", "thinking", "permission.request",
-             "permission.resolved", "turn.notice"}
+             "permission.resolved", "turn.notice", "privacy.hidden"}
 _ARG_CHARS = 2000        # a run_python body is already stored with its execution
 _DETAIL_CHARS = 4000
 _MAX_OPEN = 500          # turns whose worker died never collect theirs
@@ -77,7 +77,7 @@ def _record(event: dict) -> None:
         if rec is None:
             if len(_steps) >= _MAX_OPEN:
                 _steps.pop(next(iter(_steps)))
-            rec = _steps[turn_id] = {"tools": [], "thinking": [], "permissions": {}, "notices": []}
+            rec = _steps[turn_id] = {"tools": [], "thinking": [], "permissions": {}, "notices": [], "hidden": []}
         if kind == "tool.call":
             rec["tools"].append({"type": "tool_call", "name": p.get("name"), "status": "running",
                                  "arguments": _clip(p.get("arguments"), _ARG_CHARS)})
@@ -103,6 +103,9 @@ def _record(event: dict) -> None:
             rec["permissions"][p["job_id"]]["resolved"] = p.get("choice")
         elif kind == "turn.notice":
             rec["notices"].append({"type": "notice", "code": p.get("code"), "message": p.get("message")})
+        elif kind == "privacy.hidden":
+            # Positions in the message, never the words: this copies nothing private.
+            rec["hidden"] = [{"type": "hidden", "spans": p.get("spans") or []}]
 
 
 bus.subscribe(_record)
@@ -120,6 +123,7 @@ def _take_blocks(turn_id: str) -> list[dict]:
     blocks.extend(rec["permissions"].values())
     blocks.extend(rec["tools"])
     blocks.extend(rec["notices"])
+    blocks.extend(rec["hidden"])
     return blocks
 
 

@@ -8,10 +8,12 @@
  * Short chats skip all of that and behave as a plain controlled box. */
 import { forwardRef, startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Textarea, useMergedRefs, type TextareaProps } from '@fluentui/react-components';
+import { useGhost } from '../lib/useGhost';
 
-type Props = Omit<TextareaProps, 'value' | 'onChange' | 'defaultValue'> & { value: string; onText: (text: string) => void; smooth: boolean };
+type Props = Omit<TextareaProps, 'value' | 'onChange' | 'defaultValue'> & { value: string; onText: (text: string) => void; smooth: boolean; /** Words shown in the empty box for now, in place of its placeholder. */ ghost?: string | null };
 
-export const SmoothTextarea = forwardRef<HTMLTextAreaElement, Props>(function SmoothTextarea({ value, onText, smooth, ...rest }, ref) {
+export const SmoothTextarea = forwardRef<HTMLTextAreaElement, Props>(function SmoothTextarea({ value, onText, smooth, ghost, ...rest }, ref) {
+  const placeholder = useGhost(ghost, rest.placeholder);
   const [local, setLocal] = useState(value);
   const shown = useRef(value);
   /** What was typed and is still on its way round: not news when it comes back. */
@@ -80,6 +82,7 @@ export const SmoothTextarea = forwardRef<HTMLTextAreaElement, Props>(function Sm
   return (
     <Textarea
       {...rest}
+      placeholder={placeholder}
       ref={useMergedRefs(ref, box)}
       value={smooth ? local : value}
       onChange={(_, d) => {

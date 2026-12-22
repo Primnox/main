@@ -29,7 +29,7 @@ import { PagesSection } from '../settings/PagesSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
 import { LibrariesSection } from '../settings/LibrariesSection';
 import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
-import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxCheckCircleFilled, PnxChevronDown, PnxChevronRight, PnxDesktop, PnxDismissCircleFilled, PnxMoon, PnxSun, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
+import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxCheckCircleFilled, PnxChevronDown, PnxChevronRight, PnxDesktop, PnxDismissCircleFilled, PnxMoon, PnxSun, pressedAt, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
 import { Drop } from '../Drop';
 import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
 import { IS_WEB } from '../../lib/platform';
@@ -598,7 +598,7 @@ export function SettingsView({
                     key={opt.mode}
                     type="button"
                     className={mergeClasses('pnx-sheen', styles.themeCard, mode === opt.mode && styles.themeCardActive)}
-                    onClick={() => setMode(opt.mode)}
+                    onClick={(e) => setMode(opt.mode, pressedAt(e))}
                     aria-pressed={mode === opt.mode}
                   >
                     {opt.icon}
@@ -619,7 +619,7 @@ export function SettingsView({
                     key={p.name}
                     type="button"
                     className={mergeClasses('pnx-sheen', styles.themeCard, styles.paletteCard, palette === p.name && styles.themeCardActive)}
-                    onClick={() => setPalette(p.name)}
+                    onClick={(e) => setPalette(p.name, pressedAt(e))}
                     aria-pressed={palette === p.name}
                   >
                     <span
@@ -651,7 +651,7 @@ export function SettingsView({
                         role="radio"
                         aria-checked={backdrop === b.name}
                         className={mergeClasses('pnx-sheen', styles.themeCard, styles.paletteCard, backdrop === b.name && styles.themeCardActive)}
-                        onClick={() => setBackdrop(b.name)}
+                        onClick={(e) => setBackdrop(b.name, pressedAt(e))}
                       >
                         <span
                           aria-hidden="true"

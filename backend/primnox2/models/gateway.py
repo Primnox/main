@@ -641,6 +641,22 @@ def offering(tools: "list | None", forced: bool = False):
 _offer_forced: ContextVar[bool] = ContextVar("primnox_offer_forced", default=False)
 
 
+# The person's own message, and who to tell which parts of it were hidden.
+_own_words: "ContextVar[tuple[str, Callable[[list[dict]], None]] | None]" = ContextVar("primnox_own_words", default=None)
+
+
+@contextmanager
+def telling_hidden(words: str, tell: "Callable[[list[dict]], None]"):
+    """While a request is made, `tell` hears where in `words` the Privacy Mirror
+    replaced something (ScrubSession.hidden_in), once a supplier has taken the
+    scrubbed request. It is not called when nothing was replaced."""
+    token = _own_words.set((words, tell))
+    try:
+        yield
+    finally:
+        _own_words.reset(token)
+
+
 def _native_tools_on() -> bool:
     from ..settings import tunables
     try:
@@ -1951,6 +1967,14 @@ def _commit_scrub_map(sess, scrub_map: list | None) -> None:
     if sess is not None and scrub_map is not None:
         scrub_map.extend(sess.mapping)
         log.debug("published a reveal map of %d entry(ies)", len(sess.mapping))
+    own = _own_words.get()
+    if sess is not None and own is not None:
+        try:
+            hidden = sess.hidden_in(own[0])
+            if hidden:
+                own[1](hidden)
+        except Exception:                                  # noqa: BLE001
+            log.exception("could not say which of the person's words were hidden")  # the reply goes on
 
 
 def _emit(first: str, rest: Iterator[str], sess) -> Iterator[str]:

@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { pour, type At } from './pour';
 import { DEFAULT_PALETTE, isPaletteName, type PaletteName } from './palettes';
 
 /* The user's palette: which of the five colour sets the whole app is drawn in.
@@ -11,7 +11,8 @@ const STORAGE_KEY = 'primnox.palette';
 
 interface PaletteContextValue {
   palette: PaletteName;
-  setPalette: (name: PaletteName) => void;
+  /** `at`: where it was asked for, which the colour spreads from (lib/pour.ts). */
+  setPalette: (name: PaletteName, at?: At) => void;
 }
 
 export const PaletteContext = createContext<PaletteContextValue | null>(null);
@@ -20,24 +21,6 @@ export function usePalette() {
   const ctx = useContext(PaletteContext);
   if (!ctx) throw new Error('usePalette must be used inside a PrimnoxFluentProvider');
   return ctx;
-}
-
-type ViewTransitionDocument = Document & { startViewTransition?: (update: () => void) => { ready: Promise<void>; finished: Promise<void> } };
-
-/* A palette change cross-fades where the webview can (WebView2 can), so the
- * loaders, the aurora and every brand surface change colour together instead
- * of snapping. Skipped when the user asks for less motion. */
-function withCrossFade(update: () => void) {
-  const doc = typeof document === 'undefined' ? null : (document as ViewTransitionDocument);
-  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (doc?.startViewTransition && !reduce) {
-    // Called off by a resize, the change is still made: nothing to report.
-    const t = doc.startViewTransition(update);
-    t?.ready?.catch(() => undefined);
-    t?.finished?.catch(() => undefined);
-  } else {
-    update();
-  }
 }
 
 export function usePaletteState(initial: PaletteName = DEFAULT_PALETTE): PaletteContextValue {
@@ -51,11 +34,9 @@ export function usePaletteState(initial: PaletteName = DEFAULT_PALETTE): Palette
     }
   });
 
-  const setPalette = (next: PaletteName) => {
+  const setPalette = (next: PaletteName, at?: At) => {
     if (!isPaletteName(next)) return;
-    // flushSync: the transition snapshots the page when the callback returns,
-    // so React has to have painted the new palette by then.
-    withCrossFade(() => flushSync(() => setState(next)));
+    if (next !== palette) pour(() => setState(next), at);
     try {
       window.localStorage?.setItem(STORAGE_KEY, next);
     } catch {

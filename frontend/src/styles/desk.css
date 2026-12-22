@@ -22,6 +22,8 @@
 .pnx-desk { container: pnx-desk / inline-size; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 20px; overflow-y: auto; overflow-x: hidden; }
 .pnx-desk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 0 4px 4px; flex: none; }
 .pnx-desk-head h1 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.04em; color: var(--colorNeutralForeground1); }
+.pnx-hello { display: inline-block; animation: pnx-hello 620ms var(--pnx-ease-out) backwards; }
+@keyframes pnx-hello { from { opacity: 0; translate: 0 0.45em; } }
 .pnx-desk-head time { font-size: 16px; color: var(--colorNeutralForeground3); white-space: nowrap; }
 .pnx-board { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; min-height: 400px; display: grid; gap: 12px; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); }
 .pnx-slot { display: flex; min-width: 0; min-height: 0; animation: pnx-tile-in 620ms var(--pnx-ease-spring) both; }
@@ -85,6 +87,7 @@
 @container pnx-desk (min-width: 861px) {
   .pnx-slot[data-slot='2'] .pnx-tile-art.pnx-tile-art { inset: 0 0 0 auto; width: 38%; height: 100%; }
   .pnx-slot[data-slot='2'] :is(.pnx-tile-title, .pnx-tile-line) { max-width: 66%; }
+  .pnx-slot[data-slot='2'] .pnx-tile-line { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 }
 /* A digit that changed rolls up into its place (desk/Rolling.tsx). */
 .pnx-roll { display: inline-block; animation: pnx-roll 320ms var(--pnx-ease-out) backwards; }
@@ -127,6 +130,15 @@
 .pnx-cover .pnx-cover-words { max-width: 78%; font-weight: 700; font-size: clamp(30px, 5cqi, 50px); line-height: 1.02; letter-spacing: -0.05em; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: balance; padding-bottom: 0.08em; }
 .pnx-cover[data-words='some'] .pnx-cover-words { font-size: 26px; line-height: 1.18; letter-spacing: -0.035em; text-wrap: pretty; }
 .pnx-cover .pnx-tile-art { color: inherit; inset: 0 0 0 auto; width: 46%; height: 100%; }
+/* Scrolled away, its drawing goes a little slower than its words: the one is behind the other. The
+   timeline is the cover's own; its `overflow` would make it the scroller if the drawing asked. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pnx-cover { view-timeline: --pnx-cover block; }
+    .pnx-cover .pnx-tile-art { animation: pnx-cover-drift linear both; animation-timeline: --pnx-cover; animation-range: exit 0% exit 100%; }
+  }
+}
+@keyframes pnx-cover-drift { to { translate: 0 56px; } }
 .pnx-user-row:has(> .pnx-cover) { position: relative; }
 .pnx-user-row:has(> .pnx-cover) > .fui-Button { position: absolute; right: 12px; bottom: 12px; z-index: 2; background: var(--pnx-ink); color: #fff; border-radius: 99px; }
 .pnx-user-row:has(> .pnx-cover) > .fui-Button + .fui-Button { right: 48px; }
@@ -172,7 +184,7 @@ html:is([data-pnx-open], [data-pnx-fold])::view-transition-new(pnx-morph) { anim
   .pnx-draw { animation: none; stroke-dashoffset: 0; }
   .pnx-tile, .pnx-give, .pnx-tile-picture > * { transition: none; }
   .pnx-bead { display: none; }
-  .pnx-roll { animation: none; }
+  .pnx-roll, .pnx-hello { animation: none; }
 }
 @media (forced-colors: active) { .pnx-tile, .pnx-cover, .pnx-empty { border: 2px solid ButtonText; } }
 

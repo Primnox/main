@@ -169,6 +169,9 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
     // Replace rather than append: the runtime emits the whole map once, after
     // the turn's last model call, so a second event is a corrected view of the
     // same turn rather than more reveals to add to it.
+    case 'privacy.hidden':
+      return { ...s, turns: upsert(s.turns, id, t => ({ ...t, hidden: e.payload?.spans ?? [] })) };
+
     case 'privacy.scrub':
       return {
         ...s,
@@ -2482,6 +2485,7 @@ function fromBlocks(blocks: any[], turn: Turn): Partial<Turn> {
     // A question still parked comes from the history row itself; keep it.
     permissions: [...stored, ...turn.permissions.filter(p => !stored.some(s => s.id === p.id))],
     notices: pick('notice').map((b: any) => ({ code: b.code, message: b.message })),
+    ...(pick('hidden').length ? { hidden: pick('hidden').flatMap((b: any) => b.spans ?? []) } : {}),
   };
 }
 
