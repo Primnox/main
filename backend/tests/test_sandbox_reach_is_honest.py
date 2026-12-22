@@ -37,7 +37,8 @@ def _run(runtime: str, code: str, tier: str = "limited") -> dict:
 def test_a_shell_run_captures_every_command_not_just_the_last():
     """Measured: `echo one & echo two` came back as 'two', and a two-line
     script as nothing at all, followed by advice to use print()."""
-    assert "one" in _run("shell", "echo one & echo two")["output"]
+    then = "&" if os.name == "nt" else ";"         # in sh, & leaves the first running behind
+    assert "one" in _run("shell", f"echo one {then} echo two")["output"]
     both = _run("shell", "echo one\r\necho two")["output"]
     assert "one" in both and "two" in both, both
 

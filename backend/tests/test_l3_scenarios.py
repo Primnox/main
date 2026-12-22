@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import threading
 import time
+from pathlib import Path
 
 import pytest
 from conftest import run_turn, wait_for_turn, wait_until
@@ -196,11 +197,11 @@ class TestScenario029RunEditRerun:
 
     def test_executions_are_isolated_from_each_other(self, conversation, scripted,
                                                      sandbox_ready):
-        """Two runs in one turn must not see each other's files. (A file the code names is brought
-        in as a copy, so "change slide 2" works: test_office_edited.py. This one isn't named.)"""
+        """Two runs in one answer share files by copies (workspace.carry_over, test_runs_share_files.py): what the
+        second does to its copy must not reach the first's. A run in another answer sees none of them."""
         scripted(
             '<tool name="run_python">\n{"code": "open(\'leak.txt\',\'w\').write(\'first run\')\\nprint(\'wrote\')"}\n</tool>',
-            '<tool name="run_python">\n{"code": "import os; print(any(f.startswith(\'leak\') for f in os.listdir(\'.\')))"}\n</tool>',
+            '<tool name="run_python">\n{"code": "print(open(\'leak.txt\').read()); open(\'leak.txt\',\'w\').write(\'second run\')"}\n</tool>',
             "Each run had its own directory.",
         )
         tid = run_turn(conversation, "write a file then check for it")
@@ -210,9 +211,19 @@ class TestScenario029RunEditRerun:
         assert len(sessions) == 2, f"expected two execution sessions, got {len(sessions)}"
 
         second = sandbox.get(sessions[1]["id"])
-        assert "False" in (second["stdout"] or ""), \
-            "the second execution could see the first execution's files"
+        assert "first run" in (second["stdout"] or ""), "the second run was not given what the first made"
 
         # Different directories, so nothing leaks between sessions.
         first = sandbox.get(sessions[0]["id"])
         assert first["session_dir"] != second["session_dir"]
+        assert (Path(first["session_dir"]) / "leak.txt").read_text() == "first run", \
+            "the second run changed the first run's file"
+
+        scripted(
+            '<tool name="run_python">\n{"code": "import os; print(any(f.startswith(\'leak\') for f in os.listdir(\'.\')))"}\n</tool>',
+            "Nothing there.",
+        )
+        later = run_turn(conversation, "is anything left over?")
+        assert wait_for_turn(later, timeout=240) == "completed"
+        [third] = sandbox.for_turn(later)
+        assert "False" in (sandbox.get(third["id"])["stdout"] or ""), "a later answer could see an earlier one's files"
