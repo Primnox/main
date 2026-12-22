@@ -17,6 +17,9 @@ def open_pair(source: bytes | str | Path):
     """(values workbook, formulas workbook), both read-only. Close both."""
     import openpyxl
 
+    from . import unpacked
+    unpacked.check(source, sheets=True)
+
     def opened(data_only: bool):
         handle = io.BytesIO(source) if isinstance(source, (bytes, bytearray)) else str(source)
         return openpyxl.load_workbook(handle, read_only=True, data_only=data_only)

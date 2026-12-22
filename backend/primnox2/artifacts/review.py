@@ -359,7 +359,9 @@ def review_pptx(path: Path) -> list[str]:
 def review_xlsx(path: Path) -> list[str]:
     import openpyxl
 
+    from ..assets import unpacked
     data = path.read_bytes()
+    unpacked.check(data, sheets=True)
     import io
     values = openpyxl.load_workbook(io.BytesIO(data), data_only=True)
     wb = openpyxl.load_workbook(io.BytesIO(data))

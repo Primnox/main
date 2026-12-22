@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A booby-trapped Word, Excel or PowerPoint file stays closed.** A 2 MB one could unpack to gigabytes and take all the
+  computer's memory. Primnox measures a file before opening it, and says why it left one closed.
 - **Code in the Linux sandbox can no longer write outside its folder.** It could leave a link where Primnox writes a
   run's log, and Primnox wrote the script's own output over the file the link named.
 - **A script that prints for ever can't use up the computer's memory.** Output without a line break was read whole: 8 GB

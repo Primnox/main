@@ -221,6 +221,8 @@ def _extract_text(path: Path, kind: str) -> tuple[str | None, dict]:
         except ImportError:
             return None, {"unsupported": True, "reason": "python-pptx not installed"}
         try:
+            from . import unpacked
+            unpacked.check(path)
             deck = Presentation(str(path))
             meta["slide_count"] = len(deck.slides)
             # Under the Library's own "--- Slide N ---" headers, which study
@@ -245,6 +247,8 @@ def _extract_text(path: Path, kind: str) -> tuple[str | None, dict]:
         except ImportError:
             return None, {"unsupported": True, "reason": "python-docx not installed"}
         try:
+            from . import unpacked
+            unpacked.check(path)
             document = docx.Document(str(path))
             parts = [p.text.strip() for p in document.paragraphs if p.text.strip()]
             for table in document.tables:

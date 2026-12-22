@@ -15,6 +15,8 @@ import re
 import zipfile
 from pathlib import Path
 
+from ..assets import unpacked
+
 SUFFIXES = {".pptx", ".pptm", ".potx", ".ppsx"}
 
 
@@ -115,6 +117,7 @@ def deck_text(path: Path) -> str:
     if not zipfile.is_zipfile(path):
         raise ValueError("it is corrupt, password-protected, or an old .ppt file "
                          "(only .pptx can be read; open it in PowerPoint and save as .pptx)")
+    unpacked.check(path)
     try:
         deck = getattr(Package.open(str(path)).main_document_part, "presentation", None)
     except Exception as e:

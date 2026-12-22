@@ -21,6 +21,8 @@ import io
 import json
 from pathlib import Path
 
+from . import unpacked
+
 # Generous enough for a real document, bounded enough that a pathological file
 # cannot hand the client a hundred megabytes of JSON.
 MAX_TEXT_CHARS = 200_000
@@ -32,6 +34,7 @@ MAX_SLIDES = 200
 # Formats, widths and charts mean reading a workbook whole. Past this it is read row by row
 # without them: 40,000 rows (1 MB) took 4.7 s with its look, and only the first are shown.
 MAX_STYLED_BYTES = 1024 * 1024
+MAX_STYLED_XML = 40 * 1024 * 1024     # and unpacked: rows that are all alike shrink to almost nothing
 
 TEXTUAL = {".txt", ".md", ".markdown", ".log", ".py", ".js", ".ts", ".tsx", ".jsx",
            ".json", ".html", ".htm", ".css", ".xml", ".yml", ".yaml", ".ini",
@@ -104,7 +107,8 @@ def describe(asset: dict) -> dict:
     except Exception as exc:
         # A file that cannot be parsed is still a file the user may download.
         # Reporting why beats rendering an empty viewer.
-        return {**base, "kind": "unreadable", "error": f"{type(exc).__name__}: {exc}", "reason": _why(path)}
+        return {**base, "kind": "unreadable", "error": f"{type(exc).__name__}: {exc}",
+                "reason": str(exc) if isinstance(exc, unpacked.TooLarge) else _why(path)}
 
     return {**base, "kind": "unsupported"}
 
@@ -180,7 +184,7 @@ def _spreadsheet(path: Path) -> dict:
     from .sheet_rows import open_pair, sheet_rows
     data = path.read_bytes()
     grids: list = []
-    if len(data) <= MAX_STYLED_BYTES:
+    if len(data) <= MAX_STYLED_BYTES and unpacked.check(data, sheets=True) <= MAX_STYLED_XML:
         from . import office_view
         try:
             grids = office_view.workbook(data, MAX_ROWS_PER_SHEET, MAX_COLS)

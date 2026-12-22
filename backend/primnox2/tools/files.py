@@ -32,6 +32,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
+from ..assets import unpacked
 from . import pptx_text
 from .registry import HIGH, LOW, ToolContext, ToolSpec, register
 
@@ -429,6 +430,7 @@ def _docx_text(path: Path) -> str:
     import docx
     from docx.table import Table
     from docx.text.paragraph import Paragraph
+    unpacked.check(path)
     document = docx.Document(str(path))
     out: list[str] = []
     for child in document.element.body.iterchildren():
@@ -452,6 +454,8 @@ def _sheet_text(path: Path) -> str:
     from ..assets.sheet_rows import open_pair, sheet_rows
     try:
         book, formulas = open_pair(path)
+    except unpacked.TooLarge:
+        raise
     except Exception as e:
         raise Refused(f"{shown(path)} cannot be read as a spreadsheet ({type(e).__name__}).") from e
     out: list[str] = []
@@ -485,6 +489,8 @@ def _file_text(path: Path) -> str:
     if suffix in pptx_text.SUFFIXES:
         try:
             return pptx_text.deck_text(path)
+        except unpacked.TooLarge:
+            raise
         except ValueError as e:
             raise Refused(f"{shown(path)} cannot be read: {e}.") from e
     raw = path.read_bytes()
@@ -498,7 +504,10 @@ def _read_file(args: dict, ctx: ToolContext) -> dict:
         path, _ = resolve(args.get("path") or "")
         if not path.is_file():
             raise Refused(f"{shown(path)} is not a file. list_folder shows what is in a folder.")
-        text = _file_text(path)
+        try:
+            text = _file_text(path)
+        except unpacked.TooLarge as exc:
+            raise Refused(f"{shown(path)} was not opened. {exc}") from exc
     except Refused as exc:
         return {"status": "error", "summary": str(exc), "output": str(exc)}
     except Exception as exc:

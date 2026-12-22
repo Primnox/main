@@ -14,6 +14,8 @@ import datetime as dt
 import re
 from pathlib import Path
 
+from . import unpacked
+
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -401,6 +403,7 @@ def deck(path: Path, max_slides: int) -> tuple[list[dict], list[dict], float, fl
     from pptx import Presentation
     from pptx.enum.shapes import MSO_SHAPE_TYPE
 
+    unpacked.check(path)
     show = Presentation(str(path))
     sw, sh = int(show.slide_width or 0), int(show.slide_height or 0)
     pictures: list[dict] = []
@@ -929,6 +932,7 @@ def document(path: Path, max_blocks: int) -> tuple[list[dict], list[dict]]:
     from docx.table import Table
     from docx.text.paragraph import Paragraph
 
+    unpacked.check(path)
     d = docx.Document(str(path))
     pictures: list[dict] = []
     blocks: list[dict] = []
