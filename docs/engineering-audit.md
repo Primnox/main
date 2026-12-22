@@ -142,6 +142,24 @@ worse than Claude Code's. One run a task: a second round of both, side by side, 
 **Still open:** a request the model misreads is followed down the wrong path for minutes: asking it to step back did not help in the
 one case seen, and sending helpers has not been measured. And finding callers and definitions (5 below) would shorten the looking around.
 
+### Pages people look at
+
+Three short requests (a landing page, a coffee shop's dashboard, a kanban board), one try each, the same model. Before the
+changes the first ones were scored without knowing whose was whose, and Claude Code's were preferred all three times; one of
+Primnox's had a table row fallen apart. Afterwards a neutral judge (the model itself, shown the pairs unlabelled, both ways
+round, six times each) gave:
+
+| | Primnox before | Primnox now | Claude Code | Now, votes |
+|---|---|---|---|---|
+| Landing page | 8.3 | **8.6** | 8.1 | 4 of 6 |
+| Dashboard | 7.3 | **9.1** | 7.8 | 6 of 6 |
+| Kanban board | 6.3 | 7.7 | **8.6** | 1 of 6 |
+
+What changed: Code sees the pages it builds, in pictures and with a list of what is broken (`coding/look.py`); the design guide
+asks for something drawn, for the features people expect, and for a second pass; and a model that was stopped for planning gets
+less room to plan again. It is slower than it was: 4 to 10 minutes a page against 3 to 5. Claude Code hadn't finished any of
+the three at 10 minutes. The landing page was still being polished at 10.
+
 Codex, Cursor, Aider and OpenHands were **not run**. Cursor and Codex can't be pointed at the same model here; Aider and
 OpenHands could be, and `scripts/agent_bench` takes another agent in about thirty lines.
 
