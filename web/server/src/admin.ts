@@ -232,7 +232,7 @@ export function registerAdmin(r: FastifyInstance): void {
   r.get<{ Params: { email: string } }>('/admin/people/:email', async (req, reply) => {
     const me = await who(req);
     if (!isStaff(me.role)) return refuse(reply, 403, 'Only admins and managers can see this.');
-    const email = normEmail(decodeURIComponent(req.params.email));
+    const email = normEmail(req.params.email);
     if (!email) return refuse(reply, 400, 'That doesn’t look like an email address.');
     const [person] = await people(email);
     if (!person) return refuse(reply, 404, 'There’s no one with that email.');
@@ -260,7 +260,7 @@ export function registerAdmin(r: FastifyInstance): void {
 
   r.put<{ Params: { email: string }; Body: { role?: unknown } }>('/admin/people/:email', async (req, reply) => {
     const me = await who(req);
-    const email = normEmail(decodeURIComponent(req.params.email));
+    const email = normEmail(req.params.email);
     if (!email) return refuse(reply, 400, 'That doesn’t look like an email address.');
     const raw = req.body?.role;
     if (raw !== null && !isRole(raw)) return refuse(reply, 400, 'Choose admin, manager, beta tester or no role.');
@@ -268,10 +268,14 @@ export function registerAdmin(r: FastifyInstance): void {
     const current = await roleOf(email);
     const ok = mayChange(me, { email, current }, next);
     if (!ok.ok) return refuse(reply, 403, ok.reason);
-    if (current === next) return { email, role: next };
+    // Removing a role that is already gone still sees to the key: that is what "try again" below
+    // comes back as, and stopping here told the admin it had worked while the key went on spending.
+    if (current === next && next !== null) return { email, role: next };
     if (next === null) {
-      await pool.query(`DELETE FROM roles WHERE email = $1`, [email]);
-      await log(me.email, 'role.removed', email, { from: current });
+      if (current !== null) {
+        await pool.query(`DELETE FROM roles WHERE email = $1`, [email]);
+        await log(me.email, 'role.removed', email, { from: current });
+      }
       try {
         await retireKey(email);
       } catch {
@@ -295,7 +299,7 @@ export function registerAdmin(r: FastifyInstance): void {
     async (req, reply) => {
       const me = await who(req);
       if (!isAdmin(me.role)) return refuse(reply, 403, 'Only admins can change someone’s credit.');
-      const email = normEmail(decodeURIComponent(req.params.email));
+      const email = normEmail(req.params.email);
       if (!email) return refuse(reply, 400, 'That doesn’t look like an email address.');
       if (!(await roleOf(email))) return refuse(reply, 400, 'Give them a role first: credit comes with a role.');
       const b = req.body ?? {};
@@ -339,7 +343,7 @@ export function registerAdmin(r: FastifyInstance): void {
   r.post<{ Params: { email: string } }>('/admin/people/:email/fresh-key', async (req, reply) => {
     const me = await who(req);
     if (!isAdmin(me.role)) return refuse(reply, 403, 'Only admins can give someone a fresh key.');
-    const email = normEmail(decodeURIComponent(req.params.email));
+    const email = normEmail(req.params.email);
     if (!email) return refuse(reply, 400, 'That doesn’t look like an email address.');
     if (!(await roleOf(email))) return refuse(reply, 400, 'Give them a role first: credit comes with a role.');
     try {
@@ -386,7 +390,7 @@ export function registerAdmin(r: FastifyInstance): void {
   r.get<{ Params: { email: string } }>('/admin/people/:email/chats', async (req, reply) => {
     const me = await who(req);
     if (!isAdmin(me.role)) return refuse(reply, 403, 'Only admins can open someone’s chats.');
-    const email = normEmail(decodeURIComponent(req.params.email));
+    const email = normEmail(req.params.email);
     if (!email) return refuse(reply, 400, 'That doesn’t look like an email address.');
     const uid = await userIdOf(email);
     if (!uid) return refuse(reply, 404, 'They haven’t signed up yet, so there are no chats.');

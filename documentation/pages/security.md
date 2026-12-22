@@ -38,7 +38,7 @@ A browser reaches your PC only when the PC has [remote control](remote-control.h
 
 ## Primnox Web
 
-Each account's rows in the database can be read only by that account. Users can't write the tables the server keeps (roles, beta credit, GitHub connections, sync state); only the server writes them. The server answers at most 600 requests a minute per account. Attachments are capped at 25 MB, and private to their owner.
+Each account's rows in the database can be read only by that account. Users can't write the tables the server keeps (roles, beta credit, GitHub connections, sync state); only the server writes them. The server answers at most 600 requests a minute per account, and keeps at most about 50 MB of chats for each, so no one account can fill the database for everyone. Attachments are capped at 25 MB, and private to their owner.
 
 ## A project you didn't write
 

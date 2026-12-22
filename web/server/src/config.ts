@@ -28,6 +28,8 @@ export const config = {
   // second and a person may have several tabs open, so this leaves room for real
   // use and stops a flood. 0 turns it off.
   rateLimitPerMin: num('RATE_LIMIT_PER_MIN', 600),
+  // What one account may keep in the shared database (room.ts). 0 turns it off.
+  accountRoomMb: num('ACCOUNT_ROOM_MB', 50),
   syncDebounceMs: num('SYNC_DEBOUNCE_MS', 5000),
   clientOrigin: process.env.CLIENT_ORIGIN ?? '*',
   // Where pages served from here (the docs, docs.ts) send people back to.

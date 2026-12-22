@@ -21,6 +21,7 @@ import { registerAdmin, roleOf } from './admin.js';
 import { DocsGate, registerDocsSite, registerDocsTicket } from './docs.js';
 import { pgDevicesDb, registerDevices, watchSessions } from './devices.js';
 import { r2FromEnv, registerFileLinks } from './r2.js';
+import { Room, measureIn, roomHook } from './room.js';
 
 export interface RouteDeps {
   sync: SyncQueue;
@@ -140,6 +141,7 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
   // The docs: pages checked by cookie, out here; the ticket that sets it, inside (docs.ts).
   const docs = new DocsGate({ secret: config.docsSecret || undefined, roleOf, webUrl: config.webUrl });
   registerDocsSite(app, docs, { webUrl: config.webUrl });
+  const room = new Room(config.accountRoomMb * 1024 * 1024, measureIn(pool));
   // Attachments on Cloudflare R2 (r2.ts): off, and Supabase Storage used, until its four settings are there.
   const r2 = r2FromEnv();
   const devices = pgDevicesDb(pool);
@@ -147,6 +149,7 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.register(async (r) => {
     r.addHook('preHandler', requireAuth);
     r.addHook('preHandler', rateLimitHook(limiter));
+    r.addHook('preHandler', roomHook(room));
     registerAdmin(r);
     registerDevices(r, devices);
     registerDocsTicket(r, docs);
@@ -272,8 +275,8 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
         );
         await c.query(
           `UPDATE jobs SET cancel_requested = true
-           WHERE turn_id = $1 AND status IN ('queued','running')`,
-          [turnId],
+           WHERE turn_id = $1 AND user_id = $2 AND status IN ('queued','running')`,
+          [turnId, userId],
         );
       });
       return reply.send({ ok: true });

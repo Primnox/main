@@ -23,18 +23,22 @@ const useStyles = makeStyles({
 
 export function SavingNotice() {
   const styles = useStyles();
-  const [ok, setOk] = useState(true);
+  const [saving, setSaving] = useState<'ok' | 'waiting' | 'full'>('ok');
   useEffect(() => {
-    const on = (e: Event) => setOk((e as CustomEvent<boolean>).detail);
+    const on = (e: Event) => setSaving((e as CustomEvent<'ok' | 'waiting' | 'full'>).detail);
     window.addEventListener('primnox:saving', on);
     return () => window.removeEventListener('primnox:saving', on);
   }, []);
   // The region is always there: one that arrives with its words isn't read out.
   return (
     <div role="status">
-      {!ok && (
+      {saving !== 'ok' && (
         <div className={styles.note}>
-          <Caption1>Not saved to your account yet. Your chats are safe in this browser, and Primnox keeps trying.</Caption1>
+          <Caption1>
+            {saving === 'full'
+              ? 'Your account’s storage is full, so new messages are kept only in this browser. Delete chats you don’t need to make room.'
+              : 'Not saved to your account yet. Your chats are safe in this browser, and Primnox keeps trying.'}
+          </Caption1>
         </div>
       )}
     </div>

@@ -29,6 +29,9 @@ export interface RecordsApi {
   sync(after: number): Promise<Page>;
 }
 
+/** What the server answers when the account's storage is full (web/server/src/room.ts). */
+export const ACCOUNT_FULL = 507;
+
 /** The server answered, and said no. */
 export class HttpFail extends Error {
   constructor(readonly status: number) {

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Primnox Web: one account can't fill the database.** Each has room for about 50 MB of chats (`ACCOUNT_ROOM_MB`). A full one is
+  told so at once, keeps new messages in the browser, and saves them when some chats are deleted.
+- **A tester's credit key is always switched off.** If OpenRouter was down when somebody's role was removed, the page said to
+  try again, but trying again did nothing and the key went on working. It is now retried.
+- **Web fetches can't be pointed inward by an unusual address.** Private addresses written inside certain IPv6 ones passed as public.
 - **Primnox Web can keep attachments in Cloudflare R2** (`web/deploy/r2.md`): off until its settings are there. Still sealed in
   the browser; the server only signs a five-minute link to the person's own file. Older files stay where they are and still open.
 - **The website agrees with itself.** Home gave the download 650 MB where the download page said 560, Pricing promised

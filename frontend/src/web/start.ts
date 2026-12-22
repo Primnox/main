@@ -116,7 +116,7 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       live: mockServer ? mockServer.hub.channel() : supabaseLive(supabase(), uid),
       cache: mock || !hasIdb() ? memoryCache() : idbCache(uid),
       kv: accountKV(browserKV(), uid),
-      onSaving: (ok) => window.dispatchEvent(new CustomEvent('primnox:saving', { detail: ok })),
+      onSaving: (ok, full) => window.dispatchEvent(new CustomEvent('primnox:saving', { detail: ok ? 'ok' : full ? 'full' : 'waiting' })),
       keys: { load: () => session.loadKeys(), save: (p, a) => session.saveKeys(p, a) },
     });
     // Signed out in another tab (or the session was ended): close this one too, so

@@ -20,7 +20,7 @@
  * is no second format to translate. */
 import type { ArtifactRec } from '../artifacts';
 import type { ChatStore, ConversationRow, FolderRow, KV, ProfileRow, RemoteChange, TurnRow } from '../store';
-import { HttpFail, type Cache, type Live, type RecordsApi, type Row } from './io';
+import { ACCOUNT_FULL, HttpFail, type Cache, type Live, type RecordsApi, type Row } from './io';
 import type { FileMeta } from '../files';
 import { openLive, openRecord, sealLive, sealRecord, type Kind } from './seal';
 
@@ -51,7 +51,7 @@ export type EngineDeps = {
   pollMs?: number;
   now?: () => number;
   /** Saving to the account has been failing (false), or works again (true). */
-  onSaving?: (ok: boolean) => void;
+  onSaving?: (ok: boolean, full?: boolean) => void;
 };
 
 const SETTINGS_ID = 'set_main';
@@ -394,9 +394,11 @@ export class Engine implements ChatStore {
           this.scheduleSave();
           if (head) void this.ping(head);
         }
-      } catch {
+      } catch (e) {
         this.failingSince ??= this.now();
-        if (this.now() - this.failingSince >= SAY_UNSAVED_MS) this.d.onSaving?.(false);
+        // Being full doesn't pass by itself, so it is said at once.
+        const full = e instanceof HttpFail && e.status === ACCOUNT_FULL;
+        if (full || this.now() - this.failingSince >= SAY_UNSAVED_MS) this.d.onSaving?.(false, full);
         // Offline or the server is down: keep the outbox and try again later.
         this.retryMs = Math.min(this.retryMs ? this.retryMs * 2 : 1000, 30_000);
         this.scheduleFlush(this.retryMs);
@@ -417,6 +419,13 @@ export class Engine implements ChatStore {
     try {
       head = (await this.d.api.put(batch)).head;
     } catch (e) {
+      // The account is full (web/server/src/room.ts). Deleted chats still go, and make room for the rest.
+      if (e instanceof HttpFail && e.status === ACCOUNT_FULL) {
+        const gone = batch.filter((r) => r.deleted);
+        if (!gone.length || gone.length === batch.length) throw e;
+        head = await this.send(gone);
+        return Math.max(head, await this.send(batch.filter((r) => !r.deleted)));
+      }
       if (!(e instanceof HttpFail) || (e.status !== 400 && e.status !== 413)) throw e;
       if (batch.length > 1) {
         const half = batch.length >> 1;

@@ -29,6 +29,8 @@ Your browser encrypts them, and the server keeps what it can't read. The key is 
 Forget both and nobody can open your chats, Primnox included.
 :::
 
+Each account has room for about 50 MB of chats, which is a great many: a long conversation is a few hundred KB. If yours fills up, Primnox says so, keeps new messages in that browser, and saves them once you delete chats you don't need.
+
 During the beta a tester can be asked to agree to something different, such as letting the team read feedback chats. It is said before you agree, and off unless you turn it on.
 
 ## Use it like an app

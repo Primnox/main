@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { StreamEvent } from '../../web/client/src/model';
 import { WebBackend } from '../src/web/backend';
 import { Engine } from '../src/web/engine/engine';
-import { MemoryLiveHub, MemoryRecordsApi, memoryCache, type Cache, type RecordsApi } from '../src/web/engine/io';
+import { HttpFail, MemoryLiveHub, MemoryRecordsApi, memoryCache, type Cache, type RecordsApi } from '../src/web/engine/io';
 import { openRecord, sealRecord } from '../src/web/engine/seal';
 import { memoryKV, type ProfileRow } from '../src/web/store';
 
@@ -257,5 +257,38 @@ describe('engine v2', () => {
     expect(d.engine.stats.decrypted).toBe(2000); // titles only, not the 20,000 turns
     console.info(`[bench] opened 2,000 chats / 22,000 rows from cache in ${d.engine.stats.openMs} ms`);
     expect(d.engine.stats.openMs).toBeLessThan(3000);
+  });
+});
+
+describe('an account whose storage is full', () => {
+  it('says so at once, still deletes, and saves what waited once there is room', async () => {
+    const w = await world();
+    let full = false;
+    const api: RecordsApi = {
+      put: async (rows) => {
+        if (full && !rows.every((r) => r.deleted)) throw new HttpFail(507);
+        return w.api.put(rows);
+      },
+      sync: (after) => w.api.sync(after),
+    };
+    const d = await device(w, { api });
+    const told: [boolean, boolean | undefined][] = [];
+    (d.engine as any).d.onSaving = (ok: boolean, f?: boolean) => told.push([ok, f]);
+    const old = await d.call('POST', '/conversations', { title: 'Old' });
+    await d.engine.flush();
+    full = true;
+    const fresh = await d.call('POST', '/conversations', { title: 'New' });
+    await d.engine.flush();
+    expect(told.at(-1)).toEqual([false, true]);
+    expect(w.api.rows.has(fresh.id)).toBe(false);
+
+    await d.call('DELETE', `/conversations/${old.id}`);
+    await d.engine.flush();
+    expect(w.api.rows.get(old.id)?.deleted).toBe(true);
+
+    full = false;
+    await d.engine.flush();
+    expect(w.api.rows.has(fresh.id)).toBe(true);
+    expect(told.at(-1)![0]).toBe(true);
   });
 });
