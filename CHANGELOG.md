@@ -22,8 +22,11 @@
 
 - **A broken character in a formula no longer breaks the chat.** Half an emoji inside maths threw while the message was
   drawn (parse5 before 8.1.1). KaTeX is 0.19.1 as well, and PyPDF2, long unmaintained and only a fallback for pypdf,
-  is gone. `npm audit --omit=dev` finds nothing in the desktop app; vite, vitest and jsdom still have warnings that
-  need a new major version, and Pillow has one with no fix released yet.
+  is gone. Pillow has a warning with no fix released yet.
+- **Building needs Node 22.22 or newer** (24.15 on Node 24). Vite is 8, Vitest 5 and jsdom 31, for the security warnings
+  the older ones had; `npm audit` finds nothing in any of the four packages. The browsers the app is built for are the
+  same as before: Vite 8 alone would have dropped Safari before 16.4 and Chrome before 111. The web server still runs on
+  Node 20; only its tests need 22.12.
 
 - **Videos with fast cuts.** A video is now a list of scenes for Primnox's motion kit
   (`frontend/src/app/kits/motion.js`, inlined into the page like Chart.js): big type that

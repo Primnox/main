@@ -19,6 +19,9 @@ const repoRoot = path.resolve(dir, '../..');
 export default defineConfig({
   base: process.env.VITE_BASE_PATH ?? '/',
   plugins: [react()],
+  // The browsers vite 4 and 5 built for. Vite 8's own default starts at Chrome 111 and Safari 16.4,
+  // so taking the upgrade alone would have left people on an older one with a blank page.
+  build: { target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'] },
   // The shared components are consumed as SOURCE, not as a built package: one
   // alias, no build step between editing a component and seeing it here. There
   // is no npm workspace linking `@primnox/ui` into node_modules, so this alias

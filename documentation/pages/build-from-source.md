@@ -4,7 +4,7 @@ lead: Run Primnox from its code, and change it.
 ---
 ## What you need
 
-Python 3, Node 20 or newer, and git. The desktop window also needs Rust; without it, the interface runs in a browser.
+Python 3, Node 22.22 or newer (on Node 24, 24.15 or newer), and git. The desktop window also needs Rust; without it, the interface runs in a browser.
 
 ## Run it
 
