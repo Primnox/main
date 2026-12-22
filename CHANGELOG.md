@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Primnox Web's server can't be stopped by one bad request.** A connection to an address it couldn't read ended the whole
+  server, for everybody, and nobody had to be signed in to send it. One to any other address stayed open for good. Both
+  get a plain "not found" now, and an end that stops reading is let go instead of filling the server's memory.
+- **Using your PC from the browser: a big file no longer cuts the connection.** Over about 9 MB, either way, everything
+  dropped with no word about size. It now says 8 MB is the most, and the connection stays.
 - **Auto mode catches more of what can't be undone.** A delete inside another shell (`cmd /q /c del`, `bash -c "rm -rf"`), kept
   in a variable, under a new name or spelled with backticks ran without asking. So did git told to run another program,
   `git checkout` of a changed file, and `type D:a.txt`. A command padded with thousands of spaces no longer stops the app.

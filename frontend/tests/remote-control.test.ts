@@ -199,6 +199,16 @@ describe('the page’s backend while using a PC', () => {
     expect(backend.status.state).toBe('online');
   });
 
+  it('says a file is too large instead of cutting the connection to the PC', async () => {
+    const { relay, seen } = world({ answer: (m) => ({ t: 'res', id: m.id, status: 201, ctype: 'application/json', body: b64(new TextEncoder().encode('{}')) }) });
+    const backend = new RemoteBackend(relay, 'pc-1', 'Study PC', 'Chrome');
+    const url = new URL('https://backend.primnox.invalid/assets');
+    const res = await backend.passThrough(url, 'POST', { method: 'POST', body: new Uint8Array(9 * 1024 * 1024) }, url);
+    expect(res.status).toBe(413);
+    expect((await res.json()).detail).toBe('That’s too large to send to your PC from here: the most is 8 MB. Add it in Primnox on the PC instead.');
+    expect(seen.pc.some((m) => m.t === 'req')).toBe(false);
+  });
+
   it('says in a sentence when the PC can’t be reached', async () => {
     // A PC that is off never finishes a link; the wait for it is cut short here.
     const silent = new RelayClient('ws://relay.test/relay', async () => '', WebSocket);

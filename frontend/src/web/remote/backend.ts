@@ -114,6 +114,7 @@ export class RemoteBackend {
 
   private async forward(url: URL, method: string, init: RequestInit | undefined, input: RequestInfo | URL): Promise<Response> {
     const { body, ctype } = await bodyOf(url, method, init, input);
+    if (body && body.length > MAX_SEND) return sentence(413, 'That’s too large to send to your PC from here: the most is 8 MB. Add it in Primnox on the PC instead.');
     const link = await this.waitForLink();
     if (!link) return sentence(503, this.status.message ?? unreachable(this.status.name));
     try {
@@ -152,6 +153,10 @@ export class RemoteBackend {
 function sentence(status: number, detail: string): Response {
   return new Response(JSON.stringify({ detail }), { status, headers: { 'Content-Type': 'application/json' } });
 }
+
+/** The relay closes a socket on a frame past 16 MiB, and a body is base64 twice over by then: a larger file
+ *  cut the connection to the PC and said nothing about size. The PC's own limit is the same (connector.py). */
+const MAX_SEND = 8 * 1024 * 1024;
 
 /** The request's body as bytes, and its type: FormData keeps its boundary this way. */
 async function bodyOf(url: URL, method: string, init: RequestInit | undefined, input: RequestInfo | URL) {

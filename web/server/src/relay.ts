@@ -46,6 +46,11 @@ export interface RelayOptions {
 /* A request or a reply carries a file at most a few megabytes large, sealed and
    base64'd; past this the socket is closed rather than buffered. */
 export const MAX_FRAME_BYTES = 16 * 1024 * 1024;
+/* A sign-in is a token and a name. Nobody is known before it, so nothing bigger is read from them. */
+const MAX_SIGN_IN_BYTES = 32 * 1024;
+/* What may wait here for an end that isn't reading. Without a limit, one that never reads while the
+   other keeps sending fills this server's memory, and everybody's connection goes with it. */
+export const MAX_WAITING_BYTES = 3 * MAX_FRAME_BYTES;
 export const MAX_DESKS_PER_USER = 4;
 export const MAX_WEBS_PER_USER = 8;
 export const MAX_LINKS_PER_WEB = 8;
@@ -91,7 +96,9 @@ export interface DeskView {
 }
 
 function send(ws: WebSocket, msg: object): void {
-  if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
+  if (ws.readyState !== ws.OPEN) return;
+  if (ws.bufferedAmount > MAX_WAITING_BYTES) ws.terminate();
+  else ws.send(JSON.stringify(msg));
 }
 
 function parse(raw: RawData): Record<string, unknown> | null {
@@ -269,8 +276,14 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
   const allowAnyOrigin = !opts.clientOrigin || opts.clientOrigin === '*';
 
   const onUpgrade = (req: IncomingMessage, socket: Duplex, head: Buffer) => {
-    const url = new URL(req.url ?? '/', 'http://relay.invalid');
-    if (url.pathname !== path) return; // another upgrade handler's, or nobody's
+    /* Compared as text. `new URL` throws on an address like "//" or "http://[", and here, outside any
+       request, that stopped the whole server: one such request from anybody, signed in or not. */
+    if ((req.url ?? '').split('?', 1)[0] !== path) {
+      // This is the only thing that answers upgrades, and one nobody answers stays open for good.
+      socket.on('error', () => socket.destroy());
+      socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
+      return;
+    }
     wss.handleUpgrade(req, socket, head, (ws) => accept(ws, req));
   };
   server.on('upgrade', onUpgrade);
@@ -284,6 +297,10 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
     }, opts.authTimeoutMs ?? 10_000);
 
     ws.on('message', async (raw) => {
+      if (!conn && (raw as Buffer).length > MAX_SIGN_IN_BYTES) {
+        ws.close(4002, 'bad sign-in');
+        return;
+      }
       const msg = parse(raw);
       if (!msg) return;
       if (conn) {

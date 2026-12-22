@@ -1,8 +1,8 @@
 import { createServer, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
+import { connect, type AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
-import { attachRelay } from './relay.js';
+import { attachRelay, MAX_WAITING_BYTES, RelayHub } from './relay.js';
 import { onSessionGone, registerDevices, sessionAlive, watchSessions } from './devices.js';
 import Fastify from 'fastify';
 
@@ -166,6 +166,42 @@ describe('relay', () => {
     const badDevice = await client();
     say(badDevice.ws, { t: 'auth', token: 'tokA', role: 'desk', device: '../x' });
     expect(await badDevice.closed).toBe(4002);
+  });
+
+  it('answers an address it can’t read, or that isn’t its own, and goes on running', async () => {
+    const ask = (path: string) =>
+      new Promise<string>((done, fail) => {
+        const c = connect((server.address() as AddressInfo).port, '127.0.0.1', () =>
+          c.write(`GET ${path} HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n`));
+        let got = '';
+        c.on('data', (d) => (got += d));
+        c.on('close', () => done(got.split('\r\n')[0]!));
+        c.on('error', fail);
+      });
+    for (const path of ['//', 'http://[', '//relay', '/other', '/relay/x', '*']) expect(await ask(path)).toBe('HTTP/1.1 404 Not Found');
+    await desk();
+    expect(relay.hub.counts().desks).toBe(1);
+  });
+
+  it('reads no more than a sign-in from somebody it doesn’t know yet', async () => {
+    const c = await client();
+    say(c.ws, { t: 'auth', token: 'tokA', role: 'web', more: 'x'.repeat(40_000) });
+    expect(await c.closed).toBe(4002);
+  });
+
+  it('lets go of an end that stops reading, rather than keep what it is sent', () => {
+    const said: string[] = [];
+    const ws = { OPEN: 1, readyState: 1, bufferedAmount: 0, send: (m: string) => said.push(m), terminate: () => said.push('ended') };
+    const hub = new RelayHub();
+    hub.addDesk({ ws, role: 'desk', userId: 'u', alive: true, device: 'pc-000000001', name: 'PC', since: 0 } as never);
+    const web = { ws: { ...ws, send: () => undefined }, role: 'web', userId: 'u', alive: true, links: new Set<string>() } as never;
+    hub.open(web, 'pc-000000001');
+    const link = JSON.parse(said.pop()!).link as string;
+    hub.forward(web, link, 'one');
+    expect(JSON.parse(said.pop()!).data).toBe('one');
+    ws.bufferedAmount = MAX_WAITING_BYTES + 1;
+    hub.forward(web, link, 'two');
+    expect(said).toEqual(['ended']);
   });
 
   it('ignores everything before sign-in', async () => {

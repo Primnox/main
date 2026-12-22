@@ -38,8 +38,10 @@ def local_address(env=os.environ) -> str:
 
 LOCAL = local_address()
 # A reply bigger than this is refused with a sentence rather than sealed:
-# the relay closes a socket on a frame past 16 MiB, and base64 adds a third.
-MAX_REPLY_BYTES = 10 * 1024 * 1024
+# the relay closes a socket on a frame past 16 MiB, and base64 adds a third,
+# twice (the body, then the sealed frame around it). At 10 MiB, one reply of
+# 9.5 came to 17 and cut every browser off this PC.
+MAX_REPLY_BYTES = 8 * 1024 * 1024
 MAX_FRAME = 16 * 1024 * 1024
 REQUEST_TIMEOUT_S = 300.0
 MAX_TUNNELS_PER_LINK = 12
