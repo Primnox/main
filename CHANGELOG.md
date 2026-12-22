@@ -24,6 +24,10 @@
     near-identical lines. Past 120,000 characters, or going round in circles, it is stopped and told to be short. Code also
     lets a hosted model use its own temperature: ours, 0, invites such loops.
   - *A command PowerShell can't read* comes back with the form that works, for a model that writes for another shell.
+  - *Code is quicker.* Its steps go back to a hosted model as real tool calls instead of text in our own form, which it
+    mixed up; on OpenRouter it asks for the quickest company at about the usual price (`models.speed`: 0 leaves it to
+    OpenRouter, 2 takes the quickest at any price); a command that does nothing for a minute is stopped; and after 30
+    calls with nothing changed it is asked to read your request again. On hard tasks it now takes about half the time.
   - *Code sessions go without the Privacy Mirror.* It was busy two thirds of the time on a large project and took words in
     code for names. A hosted model now gets a Code session's files, output and pictures as they are; chats are unchanged.
   - *Edits land whole or not at all*, and one that breaks a Python, JSON or TOML file is said at once.

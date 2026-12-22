@@ -82,6 +82,10 @@ The usage panel shows how much came from the cache.
 
 A model in the cloud is sent Primnox's tools in the request and calls them in its own format, which is more reliable than writing calls as text. Models on this computer write them as text, which small models were measured to do better. Switch it with `tools.native_calls` in [Tuning](tuning.html).
 
+## How fast it answers in Code
+
+Many companies run the same model on OpenRouter, and some are three times as fast as others. A Code session asks for the quickest one that charges about the usual price. Set `models.speed` in [Tuning](tuning.html) to 0 to leave the choice to OpenRouter, which is a little cheaper, or to 2 for the quickest at any price. That was about twice as fast again when we measured it, and cost about ten times as much, so keep an eye on today's limit.
+
 ## How hard it thinks
 
 In a Code session, **Effort** is auto, low, medium or high. Higher is slower and costs more, and helps with problems that have several steps.

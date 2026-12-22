@@ -476,7 +476,7 @@ def _script(command: str) -> str:
             "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; " + command)
 
 
-IDLE_S = 90
+IDLE_S = 60
 
 
 class _Idle:
@@ -555,7 +555,8 @@ def _run(args: dict, ctx: ToolContext) -> dict:
             stopped = "cancelled"
         elif idle.too_long(len(tail) + streamed[0]):
             stopped = (f"stopped after {time.monotonic() - started:.0f}s: for {IDLE_S}s it printed nothing and used no "
-                       "processor, so it was waiting for something (input, a server, a network it can't reach)")
+                       "processor, so it was waiting for something (input, a server, a network it can't reach). The same "
+                       "command will do the same: run the part you need")
         elif time.monotonic() - started > RUN_TIMEOUT_S:
             stopped = f"stopped after {RUN_TIMEOUT_S}s"
         if stopped:

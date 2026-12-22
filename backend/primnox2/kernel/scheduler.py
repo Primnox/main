@@ -590,6 +590,9 @@ class Scheduler:
                 bus.emit("token", {"text": "\n\n"},
                          conversation_id=conversation_id, turn_id=turn_id)
 
+            # A step cut short that others followed left nothing out: one long request said twice that
+            # its reply "stops partway", above an answer that was whole (2026-12-22).
+            totals.pop("cut_off_why", None)
             step_scrub_map: list = []
             step_thinking: list[str] = []
             shown_before = len(visible_total)
@@ -1153,7 +1156,7 @@ class Scheduler:
                     quiet_calls += len(exchange)
                 if quiet_calls >= next_think:
                     next_think = quiet_calls + _THINK_AGAIN_AT
-                    circling += _THINK_AGAIN.format(n=quiet_calls)
+                    circling += _THINK_AGAIN.format(n=quiet_calls) + (_ASK_OTHERS if quiet_calls >= 2 * _THINK_AGAIN_AT else "")
             # The ledger decides ONCE, here, whether this result is sent whole
             # or as a compact observation, and the decision is never revisited.
             #
@@ -1330,6 +1333,8 @@ class Scheduler:
         # A reply that taught gets "Open as a lesson" under it.
         chat_offers.on_reply(conversation_id, turn_id, payload["text"], final,
                              incognito=incognito, messages=messages)
+        if (why := totals.pop("cut_off_why", None)):
+            turns.add_notice(turn_id, "reply_cut_off", why)
         turns.complete(turn_id, final, usage=totals)
         # The reply is finished; checking it happens in the background and never
         # holds the turn up (cognition/drift.py).
@@ -1575,7 +1580,10 @@ class Scheduler:
                 why = ("The connection to the model dropped before this reply finished."
                        if usage["cut_off"] == "dropped" else
                        "This reply hit the model's length limit and stops partway.")
-                turns.add_notice(turn_id, "reply_cut_off", why)
+                if totals is None:
+                    turns.add_notice(turn_id, "reply_cut_off", why)
+                else:
+                    totals["cut_off_why"] = why         # said at the end, if this was the last word
             if len(route) > 1:
                 notice = gateway.failover_notice(route)
                 if notice:
@@ -1919,8 +1927,12 @@ _THINK_AGAIN_AT = 30
 _THINK_AGAIN = (
     "\n\n[check] That is {n} tool calls since a file last changed. Stop and read the request again, word for word: it "
     "may mean something plainer than what you have been looking for. Say in one or two lines what you have shown to be "
-    "true and what you only assumed. Then try the most literal reading in the shortest script that could show it, or, "
-    "if you know enough, make the change or answer now.")
+    "true and what you only assumed. If this project is a library, the person calls it from code of their own: name the "
+    "public functions that do what the request says in plain words, and try those first, a few lines each. If you know "
+    "enough, make the change or answer now.")
+# The second time, other eyes: a helper starts from the request, without the path this one is on.
+_ASK_OTHERS = (" You are still on it, so ask others: send code_agent three questions, each the request in the person's own "
+               "words with a different reading of it to check, and none of what you have tried.")
 
 
 def _circling_note(name: str, arguments: object, times: int) -> str:

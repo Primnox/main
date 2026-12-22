@@ -153,3 +153,29 @@ def test_prices_are_never_waited_for(monkeypatch):
     time.sleep(0.2)
     assert asked == ["maker/model-1"]
     or_catalogue._asking.clear()
+
+
+# ── What is said about a step that was cut ───────────────────────────────────
+
+def _cut(**kw):
+    import io
+    return io.BytesIO(_reply(**kw).getvalue().replace(b'"finish_reason": "stop"', b'"finish_reason": "length"'))
+
+
+def test_only_the_last_step_cut_short_is_told(monkeypatch, tmp_path):
+    (tmp_path / "a.py").write_text("x = 1\n")
+    read = [_call(0, "code_read", path="a.py")]
+    codes = lambda turn: [b.get("code") for b in turn["assistant_message"]["blocks"] if b["type"] == "notice"]   # noqa: E731
+    _sent, turn = _code_turn(monkeypatch, tmp_path, _cut(thinking="", calls=read), _reply("All of it.", thinking=""))
+    assert codes(turn) == [] and "cut_off_why" not in json.dumps(turn)
+    (tmp_path / "b").mkdir()
+    _sent, turn = _code_turn(monkeypatch, tmp_path / "b", _cut(text="Only the beg", thinking=""))
+    assert codes(turn) == ["reply_cut_off"]
+
+
+def test_the_second_look_sends_for_other_eyes(monkeypatch, tmp_path):
+    (tmp_path / "a.py").write_text("x = 1\n")
+    looks = [_reply("", thinking="", calls=[_call(0, "code_search", pattern=f"p{n}")]) for n in range(61)]
+    sent, _turn = _code_turn(monkeypatch, tmp_path, *looks, _reply("Done.", thinking=""))
+    last = [str(body["messages"][-1]["content"]) for body in sent]
+    assert "public functions" in last[30] and "code_agent" not in last[30] and "code_agent" in last[60]
