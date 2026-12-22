@@ -2,7 +2,18 @@
 from __future__ import annotations
 
 import re
+import time
 from datetime import datetime, timezone
+from functools import lru_cache
+
+# Pages come from anywhere, and one can be built to be slow to read. Two things keep it from holding
+# the app: no pattern here (or in markdownify, hence _shorten_gaps) looks at a run of spaces again
+# from each of its positions, since a pattern at work stops every other thread too (2 MB of spaces in
+# a <pre> froze the whole service), and markdown stops after this long, leaving the plain words.
+MARKDOWN_S = 10.0
+_LONG_GAP = re.compile(r"(?<![ \t\r\n])[ \t\r\n]{300,}")
+_LINE_END_SPACES = re.compile(r"(?<![ \t])[ \t]+\n")
+_BLANK_LINES = re.compile(r"\n{3,}")
 
 # Enough for an email thread, a README or an article; a result beyond this is
 # almost always a page of navigation chrome or a log, and the model is better
@@ -27,6 +38,7 @@ def html_to_text(html: str, *, markdown: bool = True) -> tuple[str, str]:
     """
     from bs4 import BeautifulSoup
 
+    until = time.monotonic() + MARKDOWN_S
     soup = BeautifulSoup(html, "lxml")
     title = (soup.title.get_text(strip=True) if soup.title else "") or ""
     for tag in soup(["script", "style", "noscript", "template", "svg", "iframe", "form",
@@ -34,24 +46,58 @@ def html_to_text(html: str, *, markdown: bool = True) -> tuple[str, str]:
         tag.decompose()
     for tag in soup.select('[role="navigation"], [role="banner"], [role="search"], [role="contentinfo"]'):
         tag.decompose()
-    _drop_language_menus(soup)
-    roots = _content_roots(soup)
+    _shorten_gaps(soup)
+    _drop_language_menus(soup, until)
+    roots = _content_roots(soup, until)
     if markdown:
-        from markdownify import markdownify
-
         # Underscores unescaped: "with\_suffix" is how markdownify writes the
         # identifier, so searching a docs page for with_suffix missed its own
         # heading and a #fragment could not be found (2026-11-23).
-        text = "\n\n---\n\n".join(markdownify(str(r), heading_style="ATX", strip=["img"],
-                                              escape_underscores=False) for r in roots)
+        text = "\n\n---\n\n".join(_markdown(r, until, escape_underscores=False) for r in roots)
     else:
         text = "\n\n".join(r.get_text("\n") for r in roots)
-    text = re.sub(r"[ \t]+\n", "\n", text)
-    text = re.sub(r"\n{3,}", "\n\n", text)
-    return title, text.strip()
+    return title, _tidy(text)
 
 
-def _drop_language_menus(soup) -> None:
+def _tidy(text: str) -> str:
+    return _BLANK_LINES.sub("\n\n", _LINE_END_SPACES.sub("\n", text)).strip()
+
+
+def _shorten_gaps(soup) -> None:
+    for words in soup.find_all(string=_LONG_GAP):
+        words.replace_with(type(words)(_LONG_GAP.sub(lambda gap: gap[0][:300], words)))
+
+
+class _TookTooLong(Exception):
+    pass
+
+
+@lru_cache(maxsize=1)
+def _converter():
+    from markdownify import MarkdownConverter
+
+    class Converter(MarkdownConverter):
+        until = 0.0
+
+        def process_tag(self, node, parent_tags=None):
+            if time.monotonic() > self.until:
+                raise _TookTooLong
+            return super().process_tag(node, parent_tags=parent_tags)
+
+    return Converter
+
+
+def _markdown(node, until: float, **options) -> str:
+    """`node` as markdown, or as its bare words when it is nested too deeply or takes too long."""
+    converter = _converter()(heading_style="ATX", strip=["img"], **options)
+    converter.until = until
+    try:
+        return converter.convert_soup(node)
+    except (_TookTooLong, RecursionError):
+        return node.get_text("\n")
+
+
+def _drop_language_menus(soup, until: float) -> None:
     """Remove "read this page in another language" menus.
 
     Measured 2026-11-22: fetch_url on en.wikipedia.org/wiki/Alan_Turing showed
@@ -61,18 +107,24 @@ def _drop_language_menus(soup) -> None:
     do not. Dropping link-dense lists in general was tried and rejected: on
     "List of programming languages" it removed the E, O and S sections.
     """
+    # Counted from the links up: asking every list for its links read lists nested 3,000 deep 3,000 times.
+    counts: dict[int, list[int]] = {}
+    for a in soup.find_all("a"):
+        if time.monotonic() > until:
+            return
+        tagged = bool(a.get("hreflang") or a.get("lang"))
+        for block in a.parents:
+            if block.name in ("ul", "ol"):
+                count = counts.setdefault(id(block), [0, 0])
+                count[0] += 1
+                count[1] += tagged
     for block in soup.find_all(["ul", "ol"]):
-        if getattr(block, "decomposed", False):
-            continue
-        links = block.find_all("a")
-        if len(links) < 10:
-            continue
-        tagged = sum(1 for a in links if a.get("hreflang") or a.get("lang"))
-        if tagged / len(links) >= 0.8:
+        links, tagged = counts.get(id(block), (0, 0))
+        if links >= 10 and tagged / links >= 0.8 and not getattr(block, "decomposed", False):
             block.decompose()
 
 
-def _content_roots(soup) -> list:
+def _content_roots(soup, until: float) -> list:
     """Where the page's own words are.
 
     A forum thread (XDA, XenForo, Discourse) marks every post as its own
@@ -92,6 +144,8 @@ def _content_roots(soup) -> list:
         return [main]
     best, best_len = None, 0
     for block in soup.find_all(["div", "section", "td"]):
+        if time.monotonic() > until:
+            break
         length = sum(len(p.get_text(" ", strip=True)) for p in block.find_all("p", recursive=False))
         if length > best_len:
             best, best_len = block, length
@@ -104,11 +158,11 @@ def fragment_to_markdown(html: str) -> str:
     """A fragment of HTML — an answer's body, a feed entry — as markdown."""
     if not html:
         return ""
-    from markdownify import markdownify
+    from bs4 import BeautifulSoup
 
-    text = markdownify(html, heading_style="ATX", strip=["img"])
-    text = re.sub(r"[ \t]+\n", "\n", text)
-    return re.sub(r"\n{3,}", "\n\n", text).strip()
+    soup = BeautifulSoup(html, "html.parser")
+    _shorten_gaps(soup)
+    return _tidy(_markdown(soup, time.monotonic() + MARKDOWN_S))
 
 
 def is_bot_check(title: str, body: str, headers) -> bool:

@@ -688,11 +688,41 @@ def looks_like_feed(ctype: str, body: bytes) -> bool:
     return False
 
 
+_FEED_ROOT = re.compile(rb"<(?:[\w-]{1,20}:)?(?:rss|feed|rdf|channel)\b", re.I)
+_XML_ENCODING = re.compile(rb"""encoding=["']([\w.-]{1,40})["']""")
+_WIDE = ((b"\xff\xfe\0\0", "utf-32"), (b"\0\0\xfe\xff", "utf-32"), (b"\xff\xfe", "utf-16"), (b"\xfe\xff", "utf-16"),
+         (b"<\0\0\0", "utf-32-le"), (b"\0\0\0<", "utf-32-be"), (b"<\0", "utf-16-le"), (b"\0<", "utf-16-be"))
+
+
+def _from_its_root(body: bytes) -> bytes:
+    """A feed from its first element on, saying only which encoding it is in; empty if it has none.
+
+    What stands before that (declarations, a doctype, entities) feedparser reads with patterns that
+    go over it again from every position. A 2 MB feed made of them held Python for hours, and with it
+    every other request, since a pattern at work lets no other thread run.
+    """
+    body = body.lstrip()
+    for mark, encoding in _WIDE:
+        if body.startswith(mark):
+            body = body.decode(encoding, "replace").lstrip("\ufeff").encode()
+            named = b"utf-8"
+            break
+    else:
+        body = body.removeprefix(b"\xef\xbb\xbf")
+        found = _XML_ENCODING.search(body[:300]) if body.startswith(b"<?") else None
+        named = found[1] if found else b""
+    root = _FEED_ROOT.search(body)
+    if root is None:
+        return b""
+    says = b' encoding="' + named + b'"' if named else b""
+    return b'<?xml version="1.0"' + says + b"?>\n" + body[root.start():]
+
+
 def read_feed(body: bytes, url: str) -> dict:
     import feedparser
 
-    feed = feedparser.parse(body)
-    if not feed.entries and feed.bozo:
+    feed = feedparser.parse(_from_its_root(body))
+    if not feed.entries and (feed.bozo or not feed.feed):
         return _err("not a readable feed", f"{url} looked like a feed but couldn't be parsed.")
     title = htmllib.unescape(feed.feed.get("title", "") or url)
     lines = [f"# {title}", feed.feed.get("link", url), feed.feed.get("subtitle", ""), ""]

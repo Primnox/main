@@ -11,6 +11,7 @@ doesn't break when a scraped page changes shape.
 """
 from __future__ import annotations
 
+import codecs
 import json
 import logging
 import re
@@ -168,6 +169,10 @@ def _off() -> dict:
                       "page would say."}
 
 
+# Codecs Python has that no page is written in. Reading 5 MB as punycode takes over an hour.
+_NEVER_A_PAGE = {"punycode", "idna", "unicode-escape", "raw-unicode-escape", "undefined"}
+
+
 def _charset(resp) -> str:
     # Read from the header, not `resp.encoding`: on a streamed response httpx
     # would sniff the body to guess, and the body was already consumed.
@@ -176,9 +181,11 @@ def _charset(resp) -> str:
         if key.lower() == "charset" and value:
             try:
                 "".encode(value.strip('"'))
-                return value.strip('"')
-            except LookupError:
-                break
+                if codecs.lookup(value.strip('"')).name not in _NEVER_A_PAGE:
+                    return value.strip('"')
+            except (LookupError, UnicodeError, ValueError):
+                pass
+            break
     return "utf-8"
 
 
@@ -214,7 +221,7 @@ def _fetch_url(args: dict, ctx: ToolContext) -> dict:
         page = body.decode(_charset(resp), "replace") if body else ""
         title = ""
         if "html" in ctype:
-            title = (re.search(r"<title[^>]*>(.*?)</title>", page, re.I | re.S) or [None, ""])[1].strip()
+            title = (re.search(r"<title[^>]*>(.*?)</title>", page[:20_000], re.I | re.S) or [None, ""])[1].strip()
         if is_bot_check(title, page, resp.headers):
             return _bot_check(final)
         return {"status": "error", "summary": f"HTTP {resp.status_code}",
