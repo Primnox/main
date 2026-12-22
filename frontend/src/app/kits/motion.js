@@ -53,8 +53,28 @@
     return sz;
   }
 
-  function wrap(s, maxW, size, weight = 700, family = FONT, tr = 0) {
-    const words = String(s).split(/\s+/).filter(Boolean), lines = [];
+  // Thai, Lao, Burmese, Khmer, Japanese and Chinese are written without spaces, so splitting at spaces gave one line
+  // for a whole sentence, shrunk to the smallest size and still off the screen.
+  const UNSPACED = /[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff]/;
+  const RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
+  const graphemes = (s) => (window.Intl && Intl.Segmenter ? [...new Intl.Segmenter().segment(s)].map((x) => x.segment) : [...s]);
+  /** `word` in pieces no wider than maxW. */
+  function pieces(word, maxW, size, weight, family, tr) {
+    const out = []; let cur = '';
+    // Between words where the script marks none, between letters only for a single word that is too long.
+    const units = UNSPACED.test(word) && window.Intl && Intl.Segmenter
+      ? [...new Intl.Segmenter(undefined, { granularity: 'word' }).segment(word)].flatMap(({ segment: w }) => (measure(w, size, weight, family, tr) > maxW ? graphemes(w) : [w]))
+      : graphemes(word);
+    for (const g of units) {
+      if (cur && measure(cur + g, size, weight, family, tr) > maxW) { out.push(cur); cur = g; } else cur += g;
+    }
+    return cur ? [...out, cur] : out;
+  }
+  // `whole`: leave a word too wide for the line as it is, for fit() to try a smaller size before cutting one.
+  function wrap(s, maxW, size, weight = 700, family = FONT, tr = 0, whole = false) {
+    const words = String(s).split(/\s+/).filter(Boolean).flatMap((w) =>
+      (whole && !UNSPACED.test(w)) || measure(w, size, weight, family, tr) <= maxW ? [w] : pieces(w, maxW, size, weight, family, tr));
+    const lines = [];
     let cur = '';
     for (const w of words) {
       const next = cur ? cur + ' ' + w : w;
@@ -67,13 +87,13 @@
   // The largest size at which `s` fits in maxW on at most maxLines lines.
   function fit(s, maxW, maxSize, maxLines = 2, weight = 800, minSize = 40) {
     for (let size = maxSize; size >= minSize; size -= 4) {
-      const lines = wrap(s, maxW, size, weight, FONT, -size * 0.02);
+      const lines = wrap(s, maxW, size, weight, FONT, -size * 0.02, true);
       if (lines.length <= maxLines && lines.every((l) => measure(l, size, weight, FONT, -size * 0.02) <= maxW)) {
         // Balance the lines: the narrowest width that still needs no more lines, so a
         // title never ends on one stranded word ("Your AI. On your / PC.").
         let lo = maxW * .4, hi = maxW, best = lines;
         if (lines.length > 1) for (let k = 0; k < 12; k++) {
-          const mid = (lo + hi) / 2, l2 = wrap(s, mid, size, weight, FONT, -size * 0.02);
+          const mid = (lo + hi) / 2, l2 = wrap(s, mid, size, weight, FONT, -size * 0.02, true);
           if (l2.length <= lines.length && l2.every((l) => measure(l, size, weight, FONT, -size * 0.02) <= mid)) { best = l2; hi = mid; } else lo = mid;
         }
         return { size, lines: best };
@@ -92,12 +112,13 @@
       const widths = words.map((w) => measure(w, size, weight, FONT, tr));
       const total = widths.reduce((a, b) => a + b, 0) + space * (words.length - 1);
       let wx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
-      const by = y + li * size * lh;
-      ctx.save(); ctx.beginPath(); ctx.rect(wx - size, by - size * 1.0, total + size * 2, size * 1.32); ctx.clip();
+      const by = y + li * size * lh, rtl = RTL.test(line);
+      if (rtl) wx += total;                                  // Arabic and Hebrew: the first word is at the right
+      ctx.save(); ctx.beginPath(); ctx.rect((rtl ? wx - total : wx) - size, by - size * 1.0, total + size * 2, size * 1.32); ctx.clip();
       words.forEach((w, wi) => {
         const e = expo((t - start - j * stagger) / len);
-        if (e > 0) text(w, wx, by + (1 - e) * size * 1.1, { size, weight, color, align: 'left', tr, alpha: alpha * Math.min(1, e * 1.6) });
-        wx += widths[wi] + space; j++;
+        if (e > 0) text(w, rtl ? wx - widths[wi] : wx, by + (1 - e) * size * 1.1, { size, weight, color, align: 'left', tr, alpha: alpha * Math.min(1, e * 1.6) });
+        wx += (widths[wi] + space) * (rtl ? -1 : 1); j++;
       });
       ctx.restore();
     });
@@ -164,7 +185,8 @@
   R.words = (S, t, d) => {
     const list = (S.words || []).map(String), n = Math.max(1, list.length);
     const per = d / n, i = Math.min(n - 1, Math.floor(t / per)), tl = t - i * per;
-    const flip = S.flip !== false && i % 2 === 1;
+    // Never more than two and a half full-screen changes a second: faster is a strobe, and that can set off a seizure.
+    const flip = S.flip !== false && i % 2 === 1 && per >= .4;
     if (flip) inverse(() => paintBg(true));
     const draw = () => {
       const { size, lines } = fit(list[i], W * .86, S.size || (narrow() ? 230 : 280), 2, 900, 60);
@@ -216,7 +238,9 @@
       reveal(lines, W * .08, H / 2 - (lines.length * size * 1.04) / 2 + size * .8, size, t, 0, { align: 'left' });
       ix = W * .5; iw = W * .42;
     }
-    const ih = n ? 112 : 96, gap = n ? 26 : 20, total = items.length * ih + (items.length - 1) * gap;
+    let ih = n ? 112 : 96, gap = n ? 26 : 20, total = items.length * ih + (items.length - 1) * gap;
+    const k0 = Math.min(1, (n ? H * .8 - iy : H * .84) / Math.max(1, total));     // more than a screen holds: smaller, not cut off
+    ih *= k0; gap *= k0; total *= k0;
     if (!n) iy = H / 2 - total / 2;
     let latest = -1;
     items.forEach((it, k) => {
@@ -225,8 +249,8 @@
       latest = k;
       const x = ix + (1 - e) * 220, y = iy + k * (ih + gap);
       box(x, y, iw, ih, ih / 2, { fill: C.panel2, stroke: C.line, alpha: e });
-      dot(x + ih / 2, y + ih / 2, 11, C.accent, e);
-      text(it, x + ih / 2 + 34, y + ih / 2 + (n ? 15 : 13), { size: n ? 44 : 38, weight: 600, align: 'left', alpha: e, maxW: iw - ih - 50 });
+      dot(x + ih / 2, y + ih / 2, 11 * k0, C.accent, e);
+      text(it, x + ih / 2 + 34, y + ih / 2 + (n ? 15 : 13) * k0, { size: (n ? 44 : 38) * k0, weight: 600, align: 'left', alpha: e, maxW: iw - ih - 50 });
     });
     if (latest >= 0) {
       const y = iy + latest * (ih + gap);
@@ -280,7 +304,7 @@
       const len = you ? Math.max(.35, body.length / 48) : Math.max(.4, body.split(' ').length / 13);
       if (you && t >= at && t < at + len) {
         const k = Math.floor(body.length * (t - at) / len);
-        text(body.slice(0, k) + ((t * 2) % 1 < .5 ? '|' : ''), comp.x + 32, comp.y + 52, { size: fs * .9, weight: 500, align: 'left', alpha: a, maxW: comp.w - 64 });
+        text(body.slice(0, k).replace(/[\ud800-\udbff]$/, '') + ((t * 2) % 1 < .5 ? '|' : ''), comp.x + 32, comp.y + 52, { size: fs * .9, weight: 500, align: 'left', alpha: a, maxW: comp.w - 64 });
       }
       if (t >= at + (you ? len : 0)) shown.push({ you, body: you ? body : body.split(' ').slice(0, Math.max(1, Math.floor((t - at) * 13))).join(' ') });
       at += len + .2;
@@ -346,8 +370,9 @@
     const n = narrow(), cy = H / 2 - (n ? 160 : 120), s = (n ? 110 : 96) * (1 + .06 * pulse());
     glow(W / 2, cy, s * 6, C.accent, .18 + .12 * pulse());
     mark(W / 2, cy, s, t);
-    const name = String(S.name || 'Primnox'), size = n ? 170 : 168;
-    const letters = name.split(''), tw = measure(name, size, 800, FONT, -size * .02);
+    const name = String(S.name || 'Primnox'), size = fit(name, W * .88, n ? 170 : 168, 1, 800, 48).size;
+    // Letter by letter only where letters stand alone: in Arabic, Hindi or Kannada they join, and an emoji is several.
+    const letters = /[^\u0020-\u058f]/.test(name) ? [name] : name.split(''), tw = measure(name, size, 800, FONT, -size * .02);
     let lx = W / 2 - tw / 2;
     ctx.save(); ctx.beginPath(); ctx.rect(0, cy + s + 40, W, size * 1.3); ctx.clip();
     letters.forEach((ch, i) => {
@@ -356,7 +381,8 @@
       lx += measure(ch, size, 800, FONT, -size * .02);
     });
     ctx.restore();
-    const ly = cy + s + 40 + size * 1.5;
+    // Clear of the name whatever its size, and of the marks that hang below a line of Kannada or Hindi.
+    const ly = cy + s + 40 + Math.max(size * 1.5, size * .95 + 84) + (letters.length === 1 && name.length > 1 ? size * .16 : 0);
     if (S.line) text(S.line, W / 2, ly, { size: n ? 48 : 44, weight: 500, color: C.muted, alpha: appear(t, .25 + letters.length * .035 + .2, .35), maxW: W * .84 });
     if (S.url) text(S.url, W / 2, ly + (S.line ? 80 : 0), { size: n ? 46 : 40, weight: 700, color: C.accent, tr: 2, alpha: appear(t, .25 + letters.length * .035 + .45, .35) });
   };
@@ -401,8 +427,14 @@
       paintBg(inv);
       const z = 1 + (S.push ?? .04) * easeInOut(t / S.dur);           // a slow push in keeps every hold alive
       ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);
-      const draw = S.draw || R[S.type] || R.title;
-      draw(S, t, S.dur, Motion);
+      const draw = (!S.broken && S.draw) || R[S.type] || R.title;
+      try { draw(S, t, S.dur, Motion); } catch (e) {
+        // One scene's drawing code failing stopped the whole film on a black frame. It is still an error, said once
+        // so it can be put right; the scene shows its words, or its background, and the film goes on.
+        for (let i = 0; i < 40; i++) ctx.restore();          // whatever it had saved, clips above all
+        if (!S.broken) setTimeout(() => { throw e; });
+        S.broken = true;
+      }
     };
     if (inv) inverse(body); else body();
     ctx.restore();
@@ -594,33 +626,83 @@ input[type=range]{flex:1;accent-color:var(--accent)}#time{font-variant-numeric:t
     off: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>',
   };
 
+  // ── The film as written, made usable ──────────────────────────────────────
+  // A model writes it, and small ones put a line of text where a list belongs. Each of these was a black film
+  // (2026-12-22: 28 kinds of trouble in 515 made-up films).
+  const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const words = (v) => (v == null || typeof v === 'object' || typeof v === 'boolean' ? '' : String(v));
+  const said = (v) => (isObj(v) ? words(v.text ?? v.title ?? v.label ?? v.name ?? v.word) : words(v));
+  const listOf = (v, split) => (Array.isArray(v) ? v : typeof v === 'string' ? v.split(split) : v == null ? [] : isObj(v) ? Object.values(v) : [v]);
+  const plus = (v, or) => (Number(v) > 0 && Number.isFinite(Number(v)) ? Number(v) : or);
+  function isColour(v) {
+    try { document.createElement('canvas').getContext('2d').createLinearGradient(0, 0, 1, 1).addColorStop(0, v); return true; } catch { return false; }
+  }
+  function tidy(S) {
+    const out = isObj(S) ? { ...S } : { type: 'hook', text: words(S) };
+    for (const k of ['text', 'kicker', 'sub', 'caption', 'title', 'app', 'label', 'name', 'line', 'url', 'placeholder']) if (k in out) out[k] = said(out[k]);
+    if (typeof out.draw !== 'function') delete out.draw;
+    if (!Number.isFinite(out.push)) delete out.push;
+    out.size = plus(out.size, 0);
+    if (!out.draw && (!R[out.type] || R[out.type] === R.title)) out.text = out.text || out.title || out.name || out.caption || '';
+    if (out.type === 'words') out.words = (out.words === undefined ? [out.text] : listOf(out.words, /\s+/)).map(said).filter(Boolean).slice(0, 12);
+    if (out.type === 'list') out.items = listOf(out.items, '\n').map(said).filter(Boolean).slice(0, 12);
+    if (out.type === 'cards') out.items = listOf(out.items, '\n').map((it) => (isObj(it) ? { title: said(it.title ?? it.name ?? it.label), text: said(it.text ?? it.description) } : { title: words(it), text: '' }))
+      .filter((it) => it.title || it.text).slice(0, 4);
+    if (out.type === 'code') out.lines = listOf(out.lines, '\n').map(said);
+    if (out.type === 'stat') out.value = said(out.value ?? out.text);
+    if (out.type === 'split') for (const k of ['left', 'right']) out[k] = isObj(out[k]) ? { label: said(out[k].label), title: said(out[k].title), text: said(out[k].text) } : { title: words(out[k]) };
+    if (out.type === 'chat') out.messages = listOf(out.messages, '\n').map((m, i) => (isObj(m)
+      ? { from: /^(ai|assistant|bot|model|primnox)$/i.test(m.from ?? m.role) || (out.app && m.from === out.app) ? 'ai' : 'you', text: said(m.text ?? m.content) }
+      : { from: i % 2 ? 'ai' : 'you', text: words(m) })).filter((m) => m.text);
+    return out;
+  }
+  /** Seconds a scene needs to show all it has: a chat cut off before its reply says nothing. */
+  function needs(S) {
+    if (S.draw) return 0;
+    if (S.type === 'words') return S.words.length * BEAT / 2;
+    if (S.type === 'list' || S.type === 'cards') return BEAT * .5 + S.items.length * BEAT / 2 + .6;
+    if (S.type === 'code') return .2 + S.lines.reduce((sum, l) => sum + (/^[>$]\s/.test(l) ? Math.max(.25, l.length / 40) + .12 : .1 + BEAT / 4), 0) + .5;
+    if (S.type === 'chat') return .3 + S.messages.reduce((sum, m) => sum + .2 + (m.from === 'ai' ? Math.max(.4, m.text.split(' ').length / 13) : Math.max(.35, m.text.length / 48)), 0) + .3;
+    return 0;
+  }
+
   function build(spec) {
-    F = spec || {};
+    F = isObj(spec) ? { ...spec } : {};
     [W, H] = SIZES[F.format] || SIZES.landscape;
-    BEAT = 60 / Math.max(60, Math.min(180, F.bpm || 124));
-    if (F.colors) Object.assign(BASE, F.colors), (C = { ...BASE });
-    if (F.music === undefined) F.music = { sections: [{ bars: 8, chords: ['Am7', 'Fmaj7', 'C', 'G'], beat: 'drive' }] };
+    BEAT = 60 / Math.max(60, Math.min(180, plus(F.bpm, 124)));
+    for (const [k, v] of Object.entries(isObj(F.colors) ? F.colors : {})) if (k in BASE && isColour(v)) BASE[k] = v;
+    C = { ...BASE };
+    if (F.music === false) F.music = null;
+    if (F.music !== null) {
+      const parts = Array.isArray(F.music?.sections) ? F.music.sections.filter(isObj) : [];
+      F.music = { ...(isObj(F.music) ? F.music : {}), sections: parts.length ? parts.map((x) => ({ ...x, bars: Math.round(plus(x.bars, 4)) || 1, chords: listOf(x.chords, /[\s,|]+/).map(words).filter(Boolean) }))
+        : [{ bars: 8, chords: ['Am7', 'Fmaj7', 'C', 'G'], beat: 'drive' }] };
+    }
+    F.cues = Array.isArray(F.cues) ? F.cues.filter((c) => isObj(c) && Number.isFinite(c.at)) : [];
+    const cuts = Array.isArray(F.cuts) && F.cuts.some((c) => c in CUT_LEN) ? F.cuts.filter((c) => c in CUT_LEN) : CUTS;
     let at = 0;
-    SCENES = (F.scenes || []).map((S, i) => {
-      const dur = Math.max(BEAT, (S.beats || (S.dur ? S.dur / BEAT : 4)) * BEAT);
-      const cut = i === 0 ? 'cut' : (S.cut || (F.cuts || CUTS)[(i - 1) % (F.cuts || CUTS).length]);
+    SCENES = (Array.isArray(F.scenes) ? F.scenes : []).filter((S) => S != null && S !== '').map((raw, i) => {
+      const S = tidy(raw);
+      const asked = plus(S.beats, plus(S.dur, 0) / BEAT) || Math.max(4, S.type === 'words' ? S.words.length : 0);
+      const dur = Math.max(1, asked, Math.ceil(needs(S) / BEAT - .01)) * BEAT;                // whole beats, so what follows still lands on one
+      const cut = i === 0 ? 'cut' : S.cut in CUT_LEN ? S.cut : cuts[(i - 1) % cuts.length];
       const out = { ...S, start: at, dur, cut }; at += dur; return out;
     });
     if (!SCENES.length) SCENES = [{ type: 'title', text: 'Add scenes', start: 0, dur: 4 * BEAT, cut: 'cut' }];
     TOTAL = at || 4 * BEAT;
-    CUES = F.sfx === false ? (F.cues || []) : autoCues().concat(F.cues || []);
+    CUES = F.sfx === false ? F.cues : autoCues().concat(F.cues);
   }
 
   function film(spec) {
     if (!document.body) { document.addEventListener('DOMContentLoaded', () => film(spec)); return; }
     build(spec);
-    if (spec && spec.title) document.title = spec.title;
+    const title = words(F.title); if (title) document.title = title;
     const headless = /render/.test(location.hash);
     const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
     document.body.insertAdjacentHTML('beforeend', `<div id="stage"><canvas id="c" width="${W}" height="${H}"></canvas></div>`);
     main = document.getElementById('c');
     // Not in the markup above: a quote in the title ended the label there, and the rest became attributes.
-    main.setAttribute('aria-label', (spec && spec.title) || 'Animation'); ctx = main.getContext('2d');
+    main.setAttribute('aria-label', title || 'Animation'); ctx = main.getContext('2d');
     off = document.createElement('canvas'); off.width = W; off.height = H;
     const fitCanvas = () => { const s = Math.min(innerWidth / W, innerHeight / H); main.style.width = W * s + 'px'; main.style.height = H * s + 'px'; };
     fitCanvas(); addEventListener('resize', fitCanvas);

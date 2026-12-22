@@ -27,5 +27,5 @@ node report.mjs out/report.html out/results.json
 | A film of the app | `FILM=1 npx playwright test -c look.config.ts` |
 | Where the time goes when a message is sent | `PROF=1 npx playwright test -c look.config.ts` |
 | The desktop app on its real Python service, in a throwaway data folder | `PY=<python> npx playwright test -c desk.config.ts` |
-| What a page a model wrote can send out, and that its libraries still work | `npx playwright test -c leaks.config.ts` |
+| What a page a model wrote can send out, that its libraries still work, and that every film plays | `npx playwright test -c leaks.config.ts` |
 | Random clicks, keys and typing, looking for crashes (`SEED=n` repeats one) | `MONKEY=9 npx playwright test -c look.config.ts` |

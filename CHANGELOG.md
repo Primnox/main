@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Videos no longer come out black.** One field a model got wrong (a line of text where a list belongs, a colour that
+  isn't one, `bpm: "fast"`) stopped the whole film. Now every film plays, a chat or a terminal scene runs until its
+  words have been shown, Japanese, Chinese and Thai titles wrap, Arabic and Hebrew read from the right, joined scripts
+  such as Kannada stay joined, long lists shrink to fit, and fast word cuts never strobe.
 - **Primnox Web says when "start over" couldn't delete everything.** It said it had, whatever happened. Now the vault
   stays until the rest is gone, and you can ask again.
 - **A plugin update can't slip in a new program.** Only the text of its hooks was compared, so an update that changed the

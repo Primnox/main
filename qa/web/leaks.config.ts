@@ -1,10 +1,11 @@
 import { defineConfig } from '@playwright/test';
 
 /* What a page a model wrote can send out, and that such pages still work: no server, no app, only the frame.
+ * film.spec.ts: the motion kit draws whatever a model gives it.
  * `npx playwright test -c leaks.config.ts` */
 export default defineConfig({
   testDir: '.',
-  testMatch: 'leaks.spec.ts',
+  testMatch: ['leaks.spec.ts', 'film.spec.ts'],
   outputDir: './out/leaks',
   timeout: 180_000,
   // One listener hears everything, so the tests take turns.

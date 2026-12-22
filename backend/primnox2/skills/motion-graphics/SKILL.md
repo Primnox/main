@@ -59,7 +59,8 @@ That block shows every field the kit takes; **never open or search the kit's sou
 Every scene takes `beats` (its length: 2 beats is a fast cut, 8 a long hold),
 `cut` (how it comes in: `punch`, `whip`, `flash`, `wipe`, `zoom` or `cut`; leave
 it out and the kit varies them), `inverse: true` (accent background, dark text)
-and `push` (the slow camera push, default 0.04; 0 for none).
+and `push` (the slow camera push, default 0.04; 0 for none). A scene with more in it than its
+beats can show (a long `chat`, many `lines`) runs on until it has shown it.
 
 Film fields: `bpm` (110 to 128 for punchy, 90 to 100 for calm), `format`
 (`landscape` 1920x1080, `vertical` 1080x1920 for Reels and Shorts, `square`),
