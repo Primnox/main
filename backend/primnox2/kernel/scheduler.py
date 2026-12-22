@@ -687,7 +687,8 @@ class Scheduler:
             lost = (not totals["tool_calls"] and not silences and not totals.get("refused")
                     and bool("".join(step_thinking).strip() or totals.get("output_tokens")))
             overthought = totals.pop("overthought", False)
-            if (call is None and (totals["tool_calls"] or lost or overthought) and silences < _MAX_SILENCES
+            runaway = totals.pop("runaway", 0)
+            if (call is None and (totals["tool_calls"] or lost or overthought or runaway) and silences < _MAX_SILENCES
                     and step < max_steps
                     and not _strip_breadcrumbs("".join(visible_total[shown_before:])).strip()):
                 # Measured 2026-12-17 (a Downloads tidy through Jev Router): four
@@ -702,6 +703,14 @@ class Scheduler:
                 thought = "".join(step_thinking).strip()[-(4000 if overthought else 400):]
                 messages.append({"role": "assistant", "content": reply.strip() or "(no reply)",
                                  **(gateway.own_thinking("".join(step_thinking)) if overthought else {})})
+                if runaway:
+                    messages.append({"role": "user", "content":
+                                     f"[check] You were stopped: your last tool call had grown to {runaway:,} characters and was "
+                                     "not coming to an end, so it did not run and nothing in it was kept. Do it again, short: "
+                                     "a few cases, not every one, and a long file in parts."
+                                     + "\n\nThe request is still: " + payload["text"]})
+                    _routing_log.warning("turn %s: a tool call ran away at %d characters; told to be short", turn_id, runaway)
+                    continue
                 if overthought:
                     messages.append({"role": "user", "content":
                                      "[check] You were stopped: you planned for a long time and nothing was saved, "
@@ -1523,6 +1532,8 @@ class Scheduler:
                 turns.add_notice(turn_id, "model_refused",
                                  "The model declined to answer this. Rewording it, or "
                                  "switching model, may help.")
+            if usage.get("runaway") and totals is not None:
+                totals["runaway"] = usage["runaway"]
             if usage.get("cut_off"):
                 # Said, not left to be noticed: a reply that stops partway
                 # otherwise looks like a short, finished one.

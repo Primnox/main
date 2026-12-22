@@ -20,6 +20,9 @@
   - *Code remembers what it was thinking* from one step to the next (models through OpenRouter). It started each step
     without its own plan. It may also plan three times as long before it is told to act, and is told once that it is going
     in circles before the request ends. One large task was cut off 12 times and never got a file written.
+  - *A tool call that never ends is stopped.* A model wrote one command 409,306 characters long, and a test file of 27,857
+    near-identical lines. Past 120,000 characters, or going round in circles, it is stopped and told to be short. Code also
+    lets a hosted model use its own temperature: ours, 0, invites such loops.
   - *Code sessions go without the Privacy Mirror.* It was busy two thirds of the time on a large project and took words in
     code for names. A hosted model now gets a Code session's files, output and pictures as they are; chats are unchanged.
   - *Edits land whole or not at all*, and one that breaks a Python, JSON or TOML file is said at once.

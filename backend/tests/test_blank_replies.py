@@ -279,6 +279,45 @@ def test_a_code_session_that_only_plans_is_told_to_act(monkeypatch, tmp_path):
     assert "Act now" in told and "The end of your planning" in told and "Build the app" in told
 
 
+def _writing(text, piece=500):
+    """A reply that is one code_write call, `text` its content, arriving in pieces."""
+    args = json.dumps({"path": "long.txt", "content": text})
+    calls = [{"index": 0, "function": {"name": "code_write", "arguments": args[:piece]}}]
+    pieces = [{"choices": [{"delta": {"tool_calls": calls}}]}]
+    pieces += [{"choices": [{"delta": {"tool_calls": [{"index": 0, "function": {"arguments": args[i:i + piece]}}]}}]}
+               for i in range(piece, len(args), piece)]
+    return io.BytesIO(b"".join(b"data: " + json.dumps(p).encode() + b"\n" for p in pieces) + _reply("", thinking="").getvalue())
+
+
+@pytest.mark.parametrize("text", ["SELECT DISTINCT a FROM x UNION ALL SELECT DISTINCT a FROM y GROUP BY a, 3;\n" * 2_000,
+                                  "".join(f"case {n}: {n * 7919 % 10_007}\n" for n in range(20_000))])
+def test_a_call_that_never_ends_is_stopped_and_told_to_be_short(monkeypatch, tmp_path, text):
+    """2026-12-22: one command reached 409,306 characters, and a test file 27,857 lines."""
+    sent, turn = _code_turn(monkeypatch, tmp_path, _writing(text), _reply("Short this time.", thinking=""))
+    assert not (tmp_path / "long.txt").exists() and turn["assistant_message"]["text"] == "Short this time."
+    assert "not coming to an end" in sent[1]["messages"][-1]["content"]
+
+
+def test_a_long_file_that_does_end_is_written(monkeypatch, tmp_path):
+    text = "".join(f"def f{n}(x):\n    return x + {n * 31}\n\n\n" for n in range(2_000))
+    assert 70_000 < len(text) < 110_000
+    _code_turn(monkeypatch, tmp_path, _writing(text), _reply("Written.", thinking=""))
+    assert (tmp_path / "long.txt").read_text() == text
+
+
+def test_code_leaves_a_hosted_model_its_own_temperature(monkeypatch, tmp_path):
+    sent, _turn = _code_turn(monkeypatch, tmp_path, _reply("Hi.", thinking=""))
+    assert "temperature" not in sent[0]
+    monkeypatch.setenv("PRIMNOX2_MODELS_TEMPERATURE", "0.4")          # the person's own choice
+    (tmp_path / "b").mkdir()
+    sent, _turn = _code_turn(monkeypatch, tmp_path / "b", _reply("Hi.", thinking=""))
+    assert sent[0]["temperature"] == 0.4
+    monkeypatch.delenv("PRIMNOX2_MODELS_TEMPERATURE")
+    sent, provider = _serve(monkeypatch, _reply("Hi."))
+    _ask(provider)
+    assert sent[0]["temperature"] == 0
+
+
 def test_a_code_session_may_think_for_a_while(monkeypatch, tmp_path):
     sent, turn = _code_turn(monkeypatch, tmp_path, _planning(9_000))
     assert turn["assistant_message"]["text"] == "Too late." and len(sent) == 1

@@ -223,6 +223,20 @@ def _temperature() -> float:
     from ..settings import tunables
     return float(tunables.get("models.temperature"))
 
+
+def _hosted_temperature() -> dict:
+    """The temperature for a hosted model; in a Code session its own, unless the person set one.
+
+    Our default is 0, which was measured on a very small local model. At 0 a thinking model can fall
+    into writing the same thing for ever. Measured 2026-12-22, DeepSeek V4.1 Flash in Code sessions:
+    a command 409,306 characters long (415 s), and a test file of 27,857 near-identical lines."""
+    from ..settings import tunables
+    value = _temperature()
+    if value == tunables.REGISTRY["models.temperature"].default and _is_code_session():
+        return {}
+    return {"temperature": value}
+
+
 def _ollama_context() -> int:
     from ..settings import tunables
     return int(tunables.get("models.ollama_context"))
@@ -718,6 +732,11 @@ def _native_tools_on() -> bool:
         return True
 
 
+# About 30,000 tokens in one call: the most another agent lets a whole reply be.
+LONGEST_CALL = 120_000
+_CALL_LOOP_WINDOW, _CALL_LOOP_TIMES = 12_000, 20
+
+
 class _StructuredCalls:
     """Tool calls a model made natively (OpenAI's `tool_calls`, Anthropic's
     `tool_use`), put back into the reply as the text Primnox reads, in order.
@@ -727,6 +746,19 @@ class _StructuredCalls:
 
     def __init__(self) -> None:
         self._calls: dict[int, list[str]] = {}
+        self._checked = 0
+
+    def runaway(self) -> int:
+        """How long the call being written is, when it is not going to end: past the length any real file
+        written in one piece has, or the same words over and over. 0 while it is fine."""
+        args = next(reversed(self._calls.values()))[1] if self._calls else ""
+        if len(args) < self._checked + 4_000:
+            self._checked = min(self._checked, len(args))
+            return 0
+        self._checked = len(args)
+        tail = args[-_CALL_LOOP_WINDOW:]
+        looping = len(tail) == _CALL_LOOP_WINDOW and tail.count(tail[-120:]) >= _CALL_LOOP_TIMES
+        return len(args) if looping or len(args) > LONGEST_CALL else 0
 
     def __bool__(self) -> bool:
         return bool(self._calls)
@@ -934,7 +966,7 @@ class OpenAICompatProvider:
             # Only on this path: the Anthropic route below enables thinking,
             # and that API requires temperature 1, so pinning it there would
             # trade a real capability for a knob Claude does not need.
-            "temperature": _temperature(),
+            **_hosted_temperature(),
             # Most OpenAI-compatible servers honour this and send a final
             # usage-only chunk; the ones that don't simply omit it.
             "stream_options": {"include_usage": True},
@@ -1056,6 +1088,11 @@ class OpenAICompatProvider:
                     said = said or bool(content.strip())
                     yield content
                 structured.add(delta_obj.get("tool_calls"))
+                if delta_obj.get("tool_calls") and (size := structured.runaway()):
+                    log.warning("%s stopped: one call had grown to %d characters", model or self.model, size)
+                    if usage is not None:
+                        usage["runaway"] = size
+                    return
         if finished:              # a connection that dropped leaves half a call
             yield from last()
         # Reached only without "[DONE]". Some servers never send it, but one
