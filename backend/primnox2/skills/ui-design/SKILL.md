@@ -24,6 +24,12 @@ Settle these, then tell the user the direction in one sentence:
 
 Plain is as much a fault as gaudy. If nobody would want to show the page to a friend, it is not done.
 
+**Work in passes, not in your head.** Settle the direction, the colours and the sections in a few lines of thought, then write a
+first version at once: real words, the signature, the main thing working. Look at it. Then add the rest in one or two passes of
+edits: more features, the four states, long and empty input. Do not draft the file or its edge cases in your thoughts: only what
+is written can be seen, and a page planned to the last detail and never written is worth nothing. Do no sums by hand either: keep
+one list of sample data and let the page work out every total from it.
+
 ## 2. Directions to start from
 
 Take the closest, then move the accent to a colour that belongs to the subject. Keep the contrast.

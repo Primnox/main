@@ -718,6 +718,7 @@ class Scheduler:
                     _routing_log.warning("turn %s: a tool call ran away at %d characters; told to be short", turn_id, runaway)
                     continue
                 if overthought:
+                    totals["plans_stopped"] = True
                     messages.append({"role": "user", "content":
                                      "[check] You were stopped: you planned for a long time and nothing was saved, "
                                      "because only what a tool writes is kept. Act now. Make the next tool call, for "
@@ -1174,6 +1175,7 @@ class Scheduler:
                 if any(c["name"] in _EDITS and (seen_calls.get(_call_key(c)) or {}).get("status") == "success"
                        for c, _ in exchange):
                     quiet_calls, next_think = 0, _THINK_AGAIN_AT
+                    totals.pop("plans_stopped", None)       # it acted: the next hard part may be thought about
                 else:
                     quiet_calls += len(exchange)
                 if quiet_calls >= next_think:
@@ -1361,6 +1363,7 @@ class Scheduler:
         # A reply that taught gets "Open as a lesson" under it.
         chat_offers.on_reply(conversation_id, turn_id, payload["text"], final,
                              incognito=incognito, messages=messages)
+        totals.pop("plans_stopped", None)
         if (why := totals.pop("cut_off_why", None)):
             turns.add_notice(turn_id, "reply_cut_off", why)
         turns.complete(turn_id, final, usage=totals)
@@ -1487,6 +1490,10 @@ class Scheduler:
 
         thinking_tail, looping = [""], [False]
         thought_chars, room = [0], _planning_room(conversation_id)
+        if totals is not None and totals.get("plans_stopped"):
+            # It has its plan (own_thinking) and was told to act on it. Given the whole room again, it wrote
+            # a page out in its thoughts a second time: 266,000 characters, ten minutes, no file (2026-12-22).
+            room //= 3
 
         def on_thinking(piece: str) -> None:
             nonlocal thinking_last_flush

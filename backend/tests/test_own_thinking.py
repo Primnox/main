@@ -106,3 +106,12 @@ def test_going_in_circles_is_said_once_before_it_ends_the_request(tmp_path, mode
     seen = model(("", LIST))
     _turn(tmp_path, ends="failed")             # it never says a word, even when asked to wrap up
     assert 9 <= len(seen) <= 11 and sum("ends this request" in m["content"] for m in seen[-1]) == 1
+
+
+def test_after_a_plan_was_stopped_the_next_step_has_less_room(tmp_path, model):
+    """2026-12-22: told to act, the model planned the whole page a second time, and no file was written."""
+    edit = '<tool name="code_edit">\n{"path": "a.py", "old_text": "x = 1", "new_text": "x = 2"}\n</tool>'
+    seen = model((_plan(120_000), "never sent"), (_plan(50_000), "nor this"), ("", edit), (_plan(80_000), "Done."))
+    _turn(tmp_path)
+    stopped = [n for n, body in enumerate(seen) if "You were stopped" in body[-1]["content"]]
+    assert stopped == [1, 2] and len(seen) == 4             # 120,000 is over 90,000; 50,000 over a third of it; 80,000 isn't, once it acted
