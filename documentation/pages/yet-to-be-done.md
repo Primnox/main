@@ -5,8 +5,6 @@ lead: What's being built next, in order. None of it is in a download yet.
 ## Next
 
 - **A real-model test set.** The checks run against DeepSeek, Claude, GPT and Gemini before 2.0.0-alpha.4 (a deck, a CSV, an 84-slide deck, a picture, a PDF, data, an app, memory, the web, a Code fix, a `!` command), made into one script that can be run again before every release.
-- **A stronger model when it counts.** When a Code fix still fails its tests twice, Primnox offers the same turn on a stronger model.
-- **Thinking matched to the task.** Quick edits and questions get quick answers; plans and changes across many files get more thought, without "think hard".
 
 ## Then
 

@@ -6,6 +6,11 @@
   parts was in six folders, and the step that joins them found none.
 - **Search finds every word, in any order**, and `"a quoted phrase"` exactly; what you typed word for word comes first. It
   looks inside Library files too. Before, "invoice zebra" missed the chat about the zebra invoice.
+- **Thinking matched to the task.** With effort on auto, a hosted model thinks less about a rename or a typo and more
+  about a plan, a refactor or a long brief, and more again once a project's check has failed. What you choose wins;
+  `models.auto_effort` 0 switches it off. A model that refuses the setting is asked with it once, not at every step.
+- **Another model when a fix won't take.** When a project's check still fails after two tries, Code offers to go on with
+  another of your models. It asks nothing of one until you press.
 - **One connection per model service**, kept between steps instead of opened again for each one. A request that may
   have been heard is never sent twice.
 - **Code can't bring back a file from outside the sandbox.** A script could leave a link to one of your files and have

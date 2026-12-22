@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import pytest
 
 from primnox2.coding import sessions
-from primnox2.models import gateway
+from primnox2.models import auto_effort, gateway
 
 
 # ── The session's setting ────────────────────────────────────────────────────
@@ -212,3 +212,57 @@ def test_a_code_session_turn_runs_at_its_effort_and_a_chat_at_auto(session, monk
     chat = turns.create_conversation("plain")["id"]
     assert wait_for_turn(run_turn(chat, "hi")) == "completed"
     assert seen[0] == "high" and seen[-1] == "auto"
+
+
+# ── What auto comes to (models/auto_effort.py) ───────────────────────────────
+
+@pytest.mark.parametrize("text,level", [
+    ("rename getUser to fetchUser", "low"), ("Fix the typo in README", "low"), ("where is the login form?", "low"),
+    ("please bump the version to 1.2.0", "low"), ("change the button label to Save", "low"),
+    ("add a dark mode toggle", None), ("the login button does nothing when I click it", None),
+    ("rename getUser to fetchUser, then work out why the tests fail", "medium"),
+    ("rename x and explain how it is used", None), ("fix the typo\nand add retries to the client", None),
+    ("refactor the auth module", "medium"), ("why does the sync job hang on Mondays", "medium"),
+    ("update a.py, b.py, src/c.ts and d.css to match", "medium"), ("word " * 300, "medium"), ("", None)])
+def test_only_the_plainly_small_and_the_plainly_big_are_told_apart_in_code(text, level):
+    assert auto_effort.choose(text, code=True) == level
+
+
+@pytest.mark.parametrize("text,level", [
+    ("translate this to French: good morning", "low"), ("thanks!", "low"), ("fix my grammar: he go home", "low"),
+    ("how many primes are below 100?", None), ("what should I cook tonight", None), ("rename getUser to fetchUser", None),
+    ("prove that the square root of 2 is irrational", "medium"), ("hello, can you check my tax return for mistakes in it", None)])
+def test_a_chat_has_its_own_small_things(text, level):
+    assert auto_effort.choose(text, code=False) == level
+
+
+def test_a_plan_is_thought_about():
+    assert auto_effort.choose("add a dark mode toggle", code=True, mode="plan") == "medium"
+
+
+def test_automatic_reaches_a_hosted_model_only_and_never_beats_a_choice(fake, monkeypatch):
+    with gateway.effort(None, "medium"):
+        assert gateway.effort_for_request(is_local=False) == "medium"
+        assert gateway.effort_for_request(is_local=True) == "auto"
+        "".join(_ollama(fake).stream(MSGS))
+        assert "think" not in fake.requests[-1][1]
+    with gateway.effort("low", "medium"):
+        assert gateway.effort_for_request(is_local=False) == "low"
+        gateway.think_harder()
+        assert gateway.effort_for_request(is_local=False) == "low"
+    with gateway.effort(None, "low"):
+        gateway.think_harder()
+        assert gateway.effort_for_request(is_local=False) == "medium"
+    assert gateway.effort_for_request(is_local=False) == "auto"
+
+
+def test_a_model_that_refuses_the_level_is_not_asked_with_it_again():
+    f = _Fake(refuse_reasoning=True)
+    try:
+        p = gateway.OpenAICompatProvider(f"{f.url}/v1", "k", "plain-model", kind="openai")
+        for _ in range(3):
+            with gateway.effort("medium"):
+                assert "".join(p.stream(MSGS)) == "ok"
+        assert ["reasoning_effort" in body for _path, body in f.requests] == [True, False, False, False]
+    finally:
+        f.server.shutdown()

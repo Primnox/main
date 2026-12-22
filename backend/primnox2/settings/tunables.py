@@ -324,6 +324,12 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "modest, and it is not the whole story — one of the three requests "
        "failed at every temperature tried, which is a prompting problem rather "
        "than a sampling one. Raise it if replies feel flat."),
+    _t("models.auto_effort", 1, int, 0, 1,
+       "Whether a hosted model thinks less about a plainly small request and more about a plainly big one, "
+       "when the effort is on auto.",
+       "The rules are in models/auto_effort.py: a rename or a typo gets low, a plan, a refactor or a long "
+       "brief gets medium, and so does the rest of a Code request whose check has failed. Everything else "
+       "is left to the model. 0 leaves everything to it."),
     _t("models.ollama_context", 32_768, int, 2_048, 262_144,
        "Context window, in tokens, Ollama loads a model with.",
        "Ollama's default is 4,096, and the desktop system prompt alone is "

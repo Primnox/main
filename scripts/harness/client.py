@@ -15,6 +15,8 @@ import urllib.request
 from dataclasses import dataclass, field
 from typing import Callable
 
+from scripts import primnox_key  # noqa: F401  - sends the app's key to it
+
 TERMINAL = ("completed", "failed", "cancelled")
 
 

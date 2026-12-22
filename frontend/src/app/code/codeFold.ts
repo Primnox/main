@@ -46,7 +46,7 @@ export type Item =
   | ToolItem
   | PermissionItem
   | QuestionItem
-  | { k: 'notice'; text: string }
+  | { k: 'notice'; text: string; code?: string }
   /* Something the person typed while the turn was working (POST /turns/{id}/notes). */
   | { k: 'note'; id: string; text: string; delivered: boolean }
   | { k: 'files'; files: { id: string; name: string; kind: string }[] }
@@ -265,7 +265,7 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
       }
       case 'turn.notice':
       case 'drift.notice':
-        return p.message ? { ...t, items: [...items, { k: 'notice', text: String(p.message) }] } : t;
+        return p.message ? { ...t, items: [...items, { k: 'notice', text: String(p.message), code: p.code }] } : t;
       case 'turn.completed': {
         const final = p.assistant_message?.text ?? '';
         const hasText = items.some((it) => it.k === 'text' && it.text.trim());

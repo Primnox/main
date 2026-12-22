@@ -27,9 +27,13 @@ import difflib
 import json
 import re
 import sqlite3
+import sys
 import time
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import primnox_key  # noqa: F401,E402  - sends the app's key to it
 
 HERE = Path(__file__).parent
 BACKEND = "http://127.0.0.1:4109"

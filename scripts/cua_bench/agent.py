@@ -33,6 +33,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 
+from primnox2 import local_key
 from primnox2.chat import turns
 from primnox2.computer import session as sessions
 from primnox2.tools import runtime
@@ -426,7 +427,9 @@ class Backend:
     def _call(self, method: str, path: str, body: dict | None = None, timeout: float = 30.0) -> dict:
         data = json.dumps(body).encode() if body is not None else None
         request = urllib.request.Request(f"{self.base}{path}", data=data, method=method,
-                                         headers={"Content-Type": "application/json"})
+                                         headers={"Content-Type": "application/json",
+                                                  # The app that started this run gave it the key it answers to.
+                                                  **(local_key.headers() if self.url else {})})
         with urllib.request.urlopen(request, timeout=timeout) as response:
             raw = response.read()
             return json.loads(raw) if raw else {}
@@ -452,7 +455,8 @@ class Backend:
         # `websockets` is in requirements.txt; websocket-client is not, and the
         # interpreter serving the app may not have it.
         from websockets.sync.client import connect
-        stream = connect(self.base.replace("http://", "ws://", 1) + "/ws", origin=self.ORIGIN, open_timeout=10)
+        stream = connect(self.base.replace("http://", "ws://", 1) + "/ws", origin=self.ORIGIN, open_timeout=10,
+                         subprotocols=local_key.protocols() if self.url else None)
         head = self.get(f"/conversations/{conversation_id}/history").get("head", 0)
         stream.send(json.dumps({"type": "hello", "last_event_seen": head, "conversations": [conversation_id]}))
         return stream

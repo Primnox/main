@@ -86,14 +86,38 @@ def turn_effort() -> str:
     return value if value in EFFORTS else "auto"
 
 
+# What `auto` comes to for this request (auto_effort.py), or "" for the model's own default. Apart from
+# the chosen effort, because only a hosted model gets it: on this computer Settings has a thinking
+# switch, and thinking there can take minutes.
+_auto_effort: ContextVar[str] = ContextVar("primnox_auto_effort", default="")
+# (server, model) that answered 400 to `reasoning_effort` and then answered without it. Asked with it
+# at every step, each step was two requests.
+_no_effort: "set[tuple[str, str]]" = set()
+
+
+def effort_for_request(is_local: bool) -> str:
+    chosen = turn_effort()
+    return chosen if chosen != "auto" or is_local else _auto_effort.get() or "auto"
+
+
+def think_harder() -> None:
+    """The work turned out difficult (a project's check failed): more thought for the rest of this turn,
+    unless the person chose how much."""
+    from ..settings import tunables
+    if turn_effort() == "auto" and tunables.get("models.auto_effort"):
+        _auto_effort.set("medium")
+
+
 @contextmanager
-def effort(value: str | None):
-    """Run the calls inside at this effort (None or unknown: auto)."""
+def effort(value: str | None, automatic: str | None = None):
+    """Run the calls inside at this effort (None or unknown: auto, which comes to `automatic`)."""
     token = _effort.set(value if value in EFFORTS else "auto")
+    auto = _auto_effort.set(automatic if automatic in EFFORTS else "")
     try:
         yield
     finally:
         _effort.reset(token)
+        _auto_effort.reset(auto)
 
 
 # The conversation the calls inside belong to (kernel/scheduler.py `_run`). OpenRouter
@@ -824,6 +848,7 @@ class OpenAICompatProvider:
         if on_openrouter and needs_cache_markers(model or self.model):
             messages = _mark_for_cache(messages)
         session = _session_key() if on_openrouter else ""
+        level = effort_for_request(self.is_local)
         body = json.dumps({
             "model": model or self.model,
             "messages": messages,
@@ -842,7 +867,7 @@ class OpenAICompatProvider:
             # usage-only chunk; the ones that don't simply omit it.
             "stream_options": {"include_usage": True},
             # The turn's effort (9.16), for servers with reasoning models.
-            **({"reasoning_effort": turn_effort()} if turn_effort() != "auto" else {}),
+            **({"reasoning_effort": level} if level != "auto" and (self.base_url, model or self.model) not in _no_effort else {}),
             **({"models": self.backups} if self.backups else {}),
             **({"tools": _offered.get()} if _offered.get() and _takes_tools(self.base_url, model or self.model) and (
                 _offer_forced.get() or (not self.is_local and _native_tools_on())) else {}),
@@ -875,9 +900,21 @@ class OpenAICompatProvider:
                       else {"provider", "tools"} & set(plain))
             if exc.code not in (400, 404) or not extras:
                 raise
-            for extra in extras:
-                plain.pop(extra)
-            opened = _open(request(json.dumps(plain).encode()), timeout=read_timeout)
+            opened = None
+            if exc.code == 400 and "reasoning_effort" in extras:
+                # The likeliest culprit alone first, so tools aren't lost for its sake.
+                plain.pop("reasoning_effort")
+                extras = extras - {"reasoning_effort"}
+                try:
+                    opened = _open(request(json.dumps(plain).encode()), timeout=read_timeout)
+                    _no_effort.add((self.base_url, model or self.model))
+                except urllib.error.HTTPError as again:
+                    if again.code != 400 or not extras:
+                        raise
+            if opened is None:
+                for extra in extras:
+                    plain.pop(extra)
+                opened = _open(request(json.dumps(plain).encode()), timeout=read_timeout)
         finished = False
         structured = _StructuredCalls()
         priced = self.is_local
@@ -1286,7 +1323,7 @@ class AnthropicProvider:
         # REPLY_TOKENS on top of it: at the old 4096 a long page or file was
         # chopped partway. Only what is actually written is billed.
         budget = 1024
-        e = turn_effort()
+        e = effort_for_request(False)
         if e == "low":
             thinking = False
         elif e in _ANTHROPIC_THINKING:

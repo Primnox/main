@@ -1209,15 +1209,16 @@ export const api = {
     read.catch(() => prefetched.delete(id));
     prefetched.set(id, { at: Date.now(), read });
   },
-  send: (conversationId: string, text: string, assetIds: string[] = []) => {
+  /** `modelProfile`: this message only, on another saved model. */
+  send: (conversationId: string, text: string, assetIds: string[] = [], modelProfile?: string) => {
     // The same id is used until a send is answered, so pressing Send again
     // after a lost response cannot ask the model twice.
-    const key = JSON.stringify([conversationId, text, assetIds]);
+    const key = JSON.stringify([conversationId, text, assetIds, modelProfile]);
     const id = unanswered.get(key) ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
     unanswered.set(key, id);
     return fetch(`${API}/conversations/${conversationId}/turns`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, asset_ids: assetIds, client_message_id: id }),
+      body: JSON.stringify({ text, asset_ids: assetIds, client_message_id: id, ...(modelProfile ? { model_profile: modelProfile } : {}) }),
     }).then(json).then((turn) => {
       unanswered.delete(key);
       return turn;

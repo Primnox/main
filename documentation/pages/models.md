@@ -86,4 +86,6 @@ A model in the cloud is sent Primnox's tools in the request and calls them in it
 
 In a Code session, **Effort** is auto, low, medium or high. Higher is slower and costs more, and helps with problems that have several steps.
 
+On **auto**, a hosted model thinks less about a plainly small request (a rename, a typo, a translation) and more about a plainly big one (a plan, a refactor, a long brief). It also thinks more for the rest of a Code request once the project's check has failed. Everything else is left to the model, and what you choose yourself always wins. Models on your computer follow **Settings** instead. To switch it off, set `models.auto_effort` to 0 in [Tuning](tuning.html).
+
 For one request, say so in words: **think hard** asks for medium, **think harder** or **ultrathink** for high. It never lowers what you picked.

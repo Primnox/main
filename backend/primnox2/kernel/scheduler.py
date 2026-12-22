@@ -330,7 +330,7 @@ class Scheduler:
             # "think hard", "ultrathink": more effort for this request only, as
             # in Claude Code. Never less than the session's own.
             level = gateway.effort_from_words(str(payload.get("text") or ""), level)
-        with gateway.effort(level), gateway.conversation(cid):
+        with gateway.effort(level, _automatic_effort(cid, payload) if cid else None), gateway.conversation(cid):
             handler(self, job)
 
     def _run_chat(self, job: dict) -> None:
@@ -522,6 +522,7 @@ class Scheduler:
         # how many times it has run by itself this turn (coding/checks.py).
         edited_since_check = False
         auto_checks = 0
+        check_beaten = False            # the last time it ran it failed, and not for the first time
         stop_hooks = 0
         # Why the loop ended early, when it did. Decides whether the model gets
         # one last call to answer from what it has, and what the turn says
@@ -777,6 +778,8 @@ class Scheduler:
                     continue
                 failed_check = (None if not edited_since_check or step >= max_steps
                                 else _project_check(ctx, auto_checks))
+                if edited_since_check and auto_checks < _code_checks().MAX_AUTO:
+                    check_beaten = failed_check is not None and auto_checks > 0
                 edited_since_check = False
                 if failed_check is not None:
                     # The project's own check (Aider's lint-and-fix loop, Claude
@@ -784,6 +787,7 @@ class Scheduler:
                     # the turn goes on with the output, twice to fix it and a
                     # third time only to say plainly what still fails.
                     auto_checks += 1
+                    gateway.think_harder()
                     del visible_total[shown_before:]
                     step_prose.pop()
                     messages.append({"role": "assistant", "content": reply})
@@ -1231,6 +1235,12 @@ class Scheduler:
                 "unreadable_call": "A tool call in this reply couldn't be read, so "
                                    "it was not run.",
             }[ended_early])
+        if check_beaten:
+            # Said by the app, with a way on: the window offers the same request on another model
+            # (CodeView, `check_failing`). Never done unasked: that model costs more, or is another company's.
+            turns.add_notice(turn_id, "check_failing",
+                             "The project's check still fails after trying to fix it. "
+                             "A stronger model may find what this one missed.")
         sandboxed = _sandbox_notice(sandbox_made, final)
         if sandboxed:
             turns.add_notice(turn_id, "sandbox_files", sandboxed)
@@ -1597,6 +1607,21 @@ def _stop_hook(ctx: ToolContext, again: bool = False, reply: str = "") -> "str |
         return hooks.stop_gate(code_sessions.folder_for(ctx.conversation_id), ctx.conversation_id,
                                 again=again, turn_id=ctx.turn_id, reply=reply)
     except Exception:  # pragma: no cover - a broken hook must not hold the turn
+        return None
+
+
+def _automatic_effort(cid: str, payload: dict) -> "str | None":
+    """What auto comes to for this request (models/auto_effort.py)."""
+    try:
+        from ..coding import sessions as code_sessions
+        from ..models import auto_effort
+        from ..settings import tunables
+        if not tunables.get("models.auto_effort"):
+            return None
+        code = code_sessions.effort_for(cid) is not None
+        return auto_effort.choose(str(payload.get("text") or ""), code=code,
+                                  mode=code_sessions.mode_for(cid) if code else None)
+    except Exception:                                      # pragma: no cover - a guess never holds up a reply
         return None
 
 
