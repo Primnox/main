@@ -598,7 +598,7 @@ class Scheduler:
             step_scrub_map: list = []
             step_thinking: list[str] = []
             shown_before = len(visible_total)
-            with gateway.offering(tools.schemas_in(preamble), forced=offer_next):
+            with gateway.offering(tools.schemas_in(preamble), forced=offer_next), gateway.act_now(bool(totals.get("plans_stopped"))):
                 reply, stopped = self._stream_once(job, turn_id, conversation_id,
                                                    messages, visible_total, totals,
                                                    scrub_map_out=step_scrub_map,

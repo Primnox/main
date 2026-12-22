@@ -96,7 +96,26 @@ _auto_effort: ContextVar[str] = ContextVar("primnox_auto_effort", default="")
 _no_effort: "set[tuple[str, str]]" = set()
 
 
+# Set for the step after one that was stopped for planning without end.
+_act_now: ContextVar[bool] = ContextVar("primnox_act_now", default=False)
+
+
+@contextmanager
+def act_now(value: bool):
+    """Run the calls inside with as little thought as the service allows, whatever was chosen: the plan is
+    made and is sent back with them. Told in words to act, the model planned again, three times over, and
+    two pages in three were never written (2026-12-22). "low" and not off: with thinking off, DeepSeek is
+    not shown its earlier thoughts either, and the plan is lost."""
+    token = _act_now.set(bool(value))
+    try:
+        yield
+    finally:
+        _act_now.reset(token)
+
+
 def effort_for_request(is_local: bool) -> str:
+    if _act_now.get() and not is_local:
+        return "low"
     chosen = turn_effort()
     return chosen if chosen != "auto" or is_local else _auto_effort.get() or "auto"
 
@@ -790,9 +809,13 @@ def _native_tools_on() -> bool:
         return True
 
 
-# About 30,000 tokens in one call: the most another agent lets a whole reply be.
-LONGEST_CALL = 120_000
+# About 75,000 tokens in one call. It was 120,000 characters for a few hours, and stopped a real page at
+# 120,426; a whole illustrated page is 100,000 to 400,000. Going in circles is caught long before.
+LONGEST_CALL = 300_000
 _CALL_LOOP_WINDOW, _CALL_LOOP_TIMES = 12_000, 20
+
+
+CODE_STREAM_DEADLINE_S = 1200.0
 
 
 class _StructuredCalls:
@@ -974,7 +997,10 @@ class OpenAICompatProvider:
         # and the user got "Something went wrong".
         if self.reply_timeout_s:
             return self.reply_timeout_s, self.reply_timeout_s + 60.0
-        return 120.0, _STREAM_DEADLINE_S
+        # A page thought out and written in one reply is six minutes at an ordinary speed. In Code a
+        # reply that is going nowhere is stopped for that, not for its length (2026-12-22: a page was cut
+        # off while it was being written, and the request failed).
+        return 120.0, CODE_STREAM_DEADLINE_S if _is_code_session() else _STREAM_DEADLINE_S
 
     @property
     def is_ollama(self) -> bool:

@@ -21,7 +21,7 @@
     without its own plan. It may also plan three times as long before it is told to act, and is told once that it is going
     in circles before the request ends. One large task was cut off 12 times and never got a file written.
   - *A tool call that never ends is stopped.* A model wrote one command 409,306 characters long, and a test file of 27,857
-    near-identical lines. Past 120,000 characters, or going round in circles, it is stopped and told to be short. Code also
+    near-identical lines. Past 300,000 characters, or going round in circles, it is stopped and told to be short. Code also
     lets a hosted model use its own temperature: ours, 0, invites such loops.
   - *A command PowerShell can't read* comes back with the form that works, for a model that writes for another shell.
   - *Code is quicker.* Its steps go back to a hosted model as real tool calls instead of text in our own form, which it
@@ -32,6 +32,8 @@
     phone size and a list of what is broken, cut off, overlapping, too faint or out of line (made by the Edge or Chrome on
     the computer, without your sign-ins; `code.look` 0 switches it off). A page nobody has looked at isn't called done, and
     looking again after a fix is no longer refused as a repeat.
+  - *Big pages get written.* A reply in Code was cut off after three minutes, in the middle of a long page; it now has
+    twenty. And a model stopped for planning without end thinks as little as it can in the next step, so it writes.
   - *A bolder design guide.* It asked for quiet pages, and got plain ones. It now asks for something drawn that only the
     subject could have, what people expect of the best app of its kind, and a second pass after looking. Made-up reviews
     and user counts stay out.

@@ -275,6 +275,8 @@ def test_a_code_session_that_only_plans_is_told_to_act(monkeypatch, tmp_path):
     sent, turn = _code_turn(monkeypatch, tmp_path, _planning(120_000), _reply(calls=write), _reply("Wrote it."))
     assert (tmp_path / "a.txt").read_text() == "hello"
     assert turn["status"] == "completed" and turn["assistant_message"]["text"] == "Wrote it."
+    # The step it was sent back to thinks as little as it can, and only until it has written something.
+    assert [b.get("reasoning_effort") for b in sent] == [None, "low", None]
     told = sent[1]["messages"][-1]["content"]
     assert "Act now" in told and "The end of your planning" in told and "Build the app" in told
 
@@ -290,7 +292,7 @@ def _writing(text, piece=500):
 
 
 @pytest.mark.parametrize("text", ["SELECT DISTINCT a FROM x UNION ALL SELECT DISTINCT a FROM y GROUP BY a, 3;\n" * 2_000,
-                                  "".join(f"case {n}: {n * 7919 % 10_007}\n" for n in range(20_000))])
+                                  "".join(f"case {n}: {n * 7919 % 10_007}\n" for n in range(20_000 * 3))])
 def test_a_call_that_never_ends_is_stopped_and_told_to_be_short(monkeypatch, tmp_path, text):
     """2026-12-22: one command reached 409,306 characters, and a test file 27,857 lines."""
     sent, turn = _code_turn(monkeypatch, tmp_path, _writing(text), _reply("Short this time.", thinking=""))
@@ -299,8 +301,9 @@ def test_a_call_that_never_ends_is_stopped_and_told_to_be_short(monkeypatch, tmp
 
 
 def test_a_long_file_that_does_end_is_written(monkeypatch, tmp_path):
-    text = "".join(f"def f{n}(x):\n    return x + {n * 31}\n\n\n" for n in range(2_000))
-    assert 70_000 < len(text) < 110_000
+    """An illustrated page is this long, and one was stopped at 120,426 characters."""
+    text = "".join(f"def f{n}(x):\n    return x + {n * 31}\n\n\n" for n in range(5_500))
+    assert 200_000 < len(text) < 280_000
     _code_turn(monkeypatch, tmp_path, _writing(text), _reply("Written.", thinking=""))
     assert (tmp_path / "long.txt").read_text() == text
 
