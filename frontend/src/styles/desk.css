@@ -65,6 +65,31 @@
 .pnx-tile-picture:is([data-of='slides'], [data-of='design'], [data-of='board']) img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
 .pnx-tile-picture[data-of='board'] img { inset: 14px; width: calc(100% - 14px); }
 
+/* ── Ink ────────────────────────────────────────────────────────────────
+   Point at a tile and a bead of its own colour runs along the heavy line while one part of the
+   drawing gives (desk/ink.tsx). Transitions, not keyframes: leave half way and both go back the way
+   they came. The bead waits just off the line's end, where its round cap can't be seen. */
+.pnx-give { transform-box: view-box; transition: translate 700ms var(--pnx-ease-out) var(--after, 0ms), rotate 700ms var(--pnx-ease-out) var(--after, 0ms), scale 700ms var(--pnx-ease-out) var(--after, 0ms); }
+.pnx-bead { stroke: var(--pnx-thing, transparent); stroke-width: 3; stroke-dasharray: 0.16 3; stroke-dashoffset: 0.24; transition: stroke-dashoffset 1100ms var(--pnx-ease-inout); }
+.pnx-tile-picture > * { transition: translate 420ms var(--pnx-ease-out), rotate 420ms var(--pnx-ease-out); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pnx-tile:hover .pnx-give { translate: var(--by, none); rotate: var(--turn, none); scale: var(--grow, none); }
+  .pnx-tile:hover .pnx-bead { stroke-dashoffset: -1.08; }
+  /* The sheet is picked up a little, and straightens. */
+  .pnx-tile:hover .pnx-tile-picture > * { translate: 0 -8px; rotate: 1.2deg; }
+}
+/* Its chat or session is at work: the only time the bead keeps running. */
+.pnx-tile[data-working] .pnx-bead { animation: pnx-bead 2s var(--pnx-ease-inout) infinite; }
+@keyframes pnx-bead { from { stroke-dashoffset: 0.24; } to { stroke-dashoffset: -1.08; } }
+/* The wide, low tile has its drawing to the right, as its chat's cover does. */
+@container pnx-desk (min-width: 861px) {
+  .pnx-slot[data-slot='2'] .pnx-tile-art.pnx-tile-art { inset: 0 0 0 auto; width: 38%; height: 100%; }
+  .pnx-slot[data-slot='2'] :is(.pnx-tile-title, .pnx-tile-line) { max-width: 66%; }
+}
+/* A digit that changed rolls up into its place (desk/Rolling.tsx). */
+.pnx-roll { display: inline-block; animation: pnx-roll 320ms var(--pnx-ease-out) backwards; }
+@keyframes pnx-roll { from { opacity: 0; translate: 0 0.4em; } }
+
 /* The box: the widest tile there is. */
 .pnx-ask-tile { position: relative; flex: none; }
 .fui-FluentProvider .pnx-composer.pnx-askbox { max-width: none; min-height: clamp(150px, 24vh, 230px); margin: 0; padding: 22px 22px 16px 30px; gap: 8px; justify-content: space-between; border: 0 !important; background: var(--pnx-desk); box-shadow: none; }
@@ -127,9 +152,9 @@
 [data-said].fui-Button { gap: 0; min-width: 0; }
 
 /* A tile opening: it keeps its corners and springs a little as it lands. */
-html[data-pnx-open]::view-transition-group(pnx-morph) { animation-duration: 560ms; animation-timing-function: var(--pnx-ease-spring); border-radius: 24px; }
-html[data-pnx-open]::view-transition-old(pnx-morph),
-html[data-pnx-open]::view-transition-new(pnx-morph) { animation-duration: 260ms; object-position: left top; }
+html:is([data-pnx-open], [data-pnx-fold])::view-transition-group(pnx-morph) { animation-duration: 560ms; animation-timing-function: var(--pnx-ease-spring); border-radius: 24px; }
+html:is([data-pnx-open], [data-pnx-fold])::view-transition-old(pnx-morph),
+html:is([data-pnx-open], [data-pnx-fold])::view-transition-new(pnx-morph) { animation-duration: 260ms; object-position: left top; }
 
 /* ── The rest of the window ─────────────────────────────────────────────── */
 .pnx-rail.fui-NavDrawer, .pnx-panel-card { border-radius: 24px; border: 0 !important; background: var(--pnx-desk) !important; }
@@ -145,7 +170,9 @@ html[data-pnx-open]::view-transition-new(pnx-morph) { animation-duration: 260ms;
 @media (prefers-reduced-motion: reduce) {
   .pnx-slot, .pnx-tile-live, .pnx-empty { animation: none; }
   .pnx-draw { animation: none; stroke-dashoffset: 0; }
-  .pnx-tile { transition: none; }
+  .pnx-tile, .pnx-give, .pnx-tile-picture > * { transition: none; }
+  .pnx-bead { display: none; }
+  .pnx-roll { animation: none; }
 }
 @media (forced-colors: active) { .pnx-tile, .pnx-cover, .pnx-empty { border: 2px solid ButtonText; } }
 

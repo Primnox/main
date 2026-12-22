@@ -12,21 +12,23 @@ export type Thing = {
   title: string;
   /** The line at the tile's foot. */
   line?: string;
+  /** One figure to read from across the room: the minutes to something that is nearly here. */
+  big?: string;
   at: number;
   /** A file's kind and version, for its picture. */
   file?: { kind: string; version: number; conversationId: string };
   live?: 'working' | 'waiting' | 'failed' | null;
   /** How the model designed a chat's tile (tiles.ts); absent, the desk's own look. */
   tile?: DeskTile;
-  /** What a starter writes in the box, or the screen it opens. */
-  starts?: { text?: string; view?: 'code' | 'study' | 'calendar' | 'library' };
+  /** What a starter writes in the box (`hint` shows there while you point at it), or the screen it opens. */
+  starts?: { text?: string; hint?: string; view?: 'code' | 'study' | 'calendar' | 'library' };
 };
 
 export const SLOTS = 5;
 
 export const STARTERS: Thing[] = [
-  { key: 'start-plan', kind: 'start', id: 'plan', title: 'Plan something', line: 'A trip, a week, a budget', at: 0, starts: { text: 'Plan ' } },
-  { key: 'start-make', kind: 'start', id: 'make', title: 'Make a file', line: 'Slides, a sheet, a document', at: 0, starts: { text: 'Make a presentation about ' } },
+  { key: 'start-plan', kind: 'start', id: 'plan', title: 'Plan something', line: 'A trip, a week, a budget', at: 0, starts: { text: 'Plan ', hint: 'Plan a weekend by the sea…' } },
+  { key: 'start-make', kind: 'start', id: 'make', title: 'Make a file', line: 'Slides, a sheet, a document', at: 0, starts: { text: 'Make a presentation about ', hint: 'Make a presentation about…' } },
   { key: 'start-code', kind: 'start', id: 'code', title: 'Work on code', line: 'Open a folder and say what to change', at: 0, starts: { view: 'code' } },
   { key: 'start-learn', kind: 'start', id: 'learn', title: 'Learn a topic', line: 'Drawn while it is explained', at: 0, starts: { view: 'study' } },
   { key: 'start-day', kind: 'start', id: 'day', title: 'See your week', line: 'Events and reminders', at: 0, starts: { view: 'calendar' } },
@@ -34,12 +36,24 @@ export const STARTERS: Thing[] = [
 
 const base = (folder: string) => folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || folder;
 
+const clock = (d: Date) => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+
+/** An event within the hour counts down, then says "Now" until it is over. */
+export function eventBig(e: CalendarEvent, now = new Date()): string | undefined {
+  if (e.all_day) return undefined;
+  const mins = Math.ceil((new Date(e.start).getTime() - now.getTime()) / 60_000);
+  if (mins > 60) return undefined;
+  if (mins > 0) return `${mins} min`;
+  return now.getTime() < new Date(e.end).getTime() ? 'Now' : undefined;
+}
+
 export function eventLine(e: CalendarEvent, now = new Date()): string {
   const start = new Date(e.start);
+  if (eventBig(e, now) === 'Now') return `Until ${clock(new Date(e.end))}${e.location ? `, ${e.location}` : ''}`;
   const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const days = Math.round((day(start) - day(now)) / 86_400_000);
   const when = days <= 0 ? 'Today' : days === 1 ? 'Tomorrow' : start.toLocaleDateString(undefined, { weekday: 'long' });
-  const time = e.all_day ? '' : ` at ${start.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
+  const time = e.all_day ? '' : ` at ${clock(start)}`;
   return `${when}${time}${e.location ? `, ${e.location}` : ''}`;
 }
 
@@ -87,6 +101,6 @@ export function arrange(
   for (const t of things) if (picked.length < room && !picked.includes(t)) picked.push(t);
   picked.sort((a, b) => things.indexOf(a) - things.indexOf(b));
   for (const t of starters) if (picked.length < room && !(t.id === 'code' && count('code')) && !(t.id === 'day' && next)) picked.push(t);
-  if (next) picked.splice(Math.min(3, picked.length), 0, { key: next.id, kind: 'event', id: next.id, title: next.title, line: eventLine(next, now), at: 0 });
+  if (next) picked.splice(Math.min(3, picked.length), 0, { key: next.id, kind: 'event', id: next.id, title: next.title, line: eventLine(next, now), big: eventBig(next, now), at: 0 });
   return picked;
 }

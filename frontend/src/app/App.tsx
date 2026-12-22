@@ -52,7 +52,7 @@ const AdminView = screen(() => import('../web/AdminView').then((m) => m.AdminVie
 const StudyView = screen(() => import('./views/StudyView').then((m) => m.StudyView));
 const SettingsView = screen(() => import('./views/SettingsView').then((m) => m.SettingsView));
 import { useWindowWidth } from './useWidth';
-import { glide, usePageIn } from '../lib/morph';
+import { foldInto, glide, usePageIn } from '../lib/morph';
 import { preloadWhenIdle, screen } from '../lib/screen';
 import { inTauri } from '../lib/updates';
 
@@ -592,8 +592,11 @@ function Shell() {
   const openTitle = conversations.find((c) => c.id === state.id)?.title ?? (state.id ? titles.current.get(state.id) ?? '' : '');
 
   startNewChat.current = () => {
+    // The chat you are leaving goes back to being its tile.
+    const head = activeView === 'chats' && !settingsOpen && !openArtifact && !state.incognito ? document.querySelector<HTMLElement>('.pnx-cover') : null;
     navigate('chats');
-    newChat();
+    if (head && state.id) void foldInto(head, state.id, () => newChat()).catch(() => undefined);
+    else newChat();
   };
   /* Code's session list is drawn by CodeView (it owns the sessions' state)
      into this slot in the rail. */

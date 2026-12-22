@@ -112,16 +112,30 @@ export function travel(el: HTMLElement | null | undefined, from: DOMRect | null,
  *  The picture of the old screen holds until `to` is there, or briefly: never longer than
  *  OPEN_WAIT_MS, since nothing on the page answers meanwhile. */
 const OPEN_WAIT_MS = 450;
-export function openInto(from: HTMLElement | null, to: string, update: () => Promise<unknown>): Promise<unknown> {
+export const openInto = (from: HTMLElement | null, to: string, update: () => Promise<unknown>): Promise<unknown> =>
+  become(from, to, update, 'pnxOpen', '');
+
+/** The way back: a chat you leave for Home becomes its tile on the desk again. One that isn't on
+ *  the desk (an old chat) just leaves, and nothing waits for it. A shortcut goes straight there. */
+export function foldInto(from: HTMLElement | null, key: string, update: () => Promise<unknown>): Promise<unknown> {
+  const box = from?.getBoundingClientRect();
+  // Scrolled away, there is nothing on screen to come from.
+  const seen = !!box && box.bottom > 48 && box.top < window.innerHeight;
+  if (!seen || byShortcut()) return update();
+  return become(from, `.pnx-tile[data-thing="${CSS.escape(key)}"]`, update, 'pnxFold', key, '.pnx-board[data-ready]');
+}
+
+/** `settled`: once this is on the page, what isn't there isn't coming. */
+function become(from: HTMLElement | null, to: string, update: () => Promise<unknown>, mark: 'pnxOpen' | 'pnxFold', value: string, settled?: string): Promise<unknown> {
   const doc = document as unknown as { startViewTransition?: (update: () => Promise<void>) => VT };
   if (!doc.startViewTransition || !from || prefersReducedMotion() || isSafari()) return update();
   from.style.setProperty('view-transition-name', NAME);
-  document.documentElement.dataset.pnxOpen = '';
+  document.documentElement.dataset[mark] = value;
   gliding++;
   let opened: Promise<unknown> = Promise.resolve();
   const end = () => {
     gliding--;
-    delete document.documentElement.dataset.pnxOpen;
+    delete document.documentElement.dataset[mark];
     from.style.removeProperty('view-transition-name');
     document.querySelector<HTMLElement>(to)?.style.removeProperty('view-transition-name');
   };
@@ -131,7 +145,7 @@ export function openInto(from: HTMLElement | null, to: string, update: () => Pro
     from.style.removeProperty('view-transition-name');
     const until = Date.now() + OPEN_WAIT_MS;
     // Frames do not run while the picture holds, so this counts time instead.
-    while (!document.querySelector(to) && Date.now() < until) await new Promise((r) => window.setTimeout(r, 16));
+    while (!document.querySelector(to) && !(settled && document.querySelector(settled)) && Date.now() < until) await new Promise((r) => window.setTimeout(r, 16));
     document.querySelector<HTMLElement>(to)?.style.setProperty('view-transition-name', NAME);
   });
   t.ready.catch(calledOff);

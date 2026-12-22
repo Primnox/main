@@ -3,15 +3,18 @@
  * Direction chosen by the user on 2026-12-17 from three drawn ones (Page, Liquid, Desk). The tiles
  * are solid colour with ink on them; pressing one opens it, and the tile becomes the head of what it
  * opened (lib/morph.ts, openInto). */
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ago } from '../../lib/ago';
 import { api, type ArtifactRow, type CalendarEvent, type CodeSessionRow, type WorkspaceRow } from '../../lib/crs';
 import { openInto } from '../../lib/morph';
 import { IS_WEB } from '../../lib/platform';
+import { useMinute } from '../../lib/useMinute';
 import { ArtifactThumb } from '../ArtifactThumb';
+import { useReplyMarks } from '../data/replyMarks';
 import { COLOURS, dress, INK, prefer } from './colours';
 import { DeskArt } from './DeskArt';
 import { Motif } from './Motif';
+import { Rolling } from './Rolling';
 import { Scene } from './Scene';
 import { arrange, STARTERS, type ChatRow, type Thing } from './things';
 import { designMissing } from './tiles';
@@ -98,13 +101,21 @@ function Art({ thing, colour }: { thing: Thing; colour: string }) {
   return <DeskArt seed={thing.key} drawn={drawn && 'pattern' in drawn ? drawn.pattern : (COLOURS as readonly string[]).indexOf(colour)} />;
 }
 
-export function Desk({ onStart }: { onStart: (text: string) => void }) {
+export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onHint?: (text: string | null) => void }) {
   const desk = useContext(DeskContext);
   const found = useFound(desk?.chats ?? []);
+  // "2m ago" and "48 min" stay true while you look at them.
+  const minute = useMinute();
   const things = useMemo(
-    () => (desk && found ? arrange({ chats: desk.chats, ...found }, (ms) => ago(ms), { starters: IS_WEB ? STARTERS.filter((s) => s.id !== 'code') : STARTERS }) : []),
-    [desk, found],
+    () => (desk && found ? arrange({ chats: desk.chats, ...found }, (ms) => ago(ms, minute), { starters: IS_WEB ? STARTERS.filter((s) => s.id !== 'code') : STARTERS, now: new Date(minute) }) : []),
+    [desk, found, minute],
   );
+  // A chat you left while it was answering says so, and then that it has (data/replyMarks.ts).
+  const marks = useReplyMarks();
+  /* The chat being folded back into its tile (lib/morph.ts, foldInto): that tile is already
+     arriving, and rising in as well made it land twice. Asked once, as the desk appears. */
+  const [landing] = useState(() => document.documentElement.dataset.pnxFold);
+  useEffect(() => () => onHint?.(null), [onHint]);
   const colours = useMemo(() => {
     for (const t of things) if (t.tile?.colour !== undefined) prefer(t.key, t.tile.colour);
     return dress(things.map((t) => t.key), (k) => !k.startsWith('start-'));
@@ -127,19 +138,37 @@ export function Desk({ onStart }: { onStart: (text: string) => void }) {
   };
   return (
     <ul className="pnx-board" aria-label="On your desk" data-ready={found ? '' : undefined}>
-      {things.map((t, i) => (
-        <li key={t.key} className="pnx-slot" data-slot={i} style={{ animationDelay: `${i * 45}ms` }}>
-          <button type="button" className="pnx-tile" data-kind={t.kind} data-designed={t.tile ? '' : undefined} style={{ backgroundColor: colours[i], color: INK }} onClick={(e) => open(t, e.currentTarget)}>
-            {i < 2 && t.file && PICTURED.includes(t.file.kind) ? <Picture thing={t} big={i === 0} /> : i !== 2 && <Art thing={t} colour={colours[i]} />}
-            <span className="pnx-tile-title">{t.title}</span>
-            {t.tile?.big && <span className="pnx-tile-big">{t.tile.big}</span>}
-            <span className="pnx-tile-line">
-              {t.live === 'working' && <i className="pnx-tile-live" aria-hidden="true" />}
-              {t.line}
-            </span>
-          </button>
-        </li>
-      ))}
+      {things.map((t, i) => {
+        const mark = t.kind === 'chat' || t.kind === 'file' ? marks.get(t.key) : undefined;
+        const working = t.live === 'working' || mark === 'writing';
+        const hint = t.starts?.hint;
+        return (
+          <li key={t.key} className="pnx-slot" data-slot={i} style={landing === t.key ? { animation: 'none' } : { animationDelay: `${i * 45}ms` }}>
+            <button
+              type="button"
+              className="pnx-tile"
+              data-kind={t.kind}
+              data-thing={t.key}
+              data-working={working ? '' : undefined}
+              data-designed={t.tile ? '' : undefined}
+              style={{ backgroundColor: colours[i], color: INK, '--pnx-thing': colours[i] } as CSSProperties}
+              onClick={(e) => open(t, e.currentTarget)}
+              onPointerEnter={hint ? (e) => e.pointerType !== 'touch' && onHint?.(hint) : undefined}
+              onPointerLeave={hint ? () => onHint?.(null) : undefined}
+              onFocus={hint ? () => onHint?.(hint) : undefined}
+              onBlur={hint ? () => onHint?.(null) : undefined}
+            >
+              {i < 2 && t.file && PICTURED.includes(t.file.kind) ? <Picture thing={t} big={i === 0} /> : <Art thing={t} colour={colours[i]} />}
+              <span className="pnx-tile-title">{t.title}</span>
+              {t.big ? <Rolling className="pnx-tile-big" text={t.big} /> : t.tile?.big && <span className="pnx-tile-big">{t.tile.big}</span>}
+              <span className="pnx-tile-line">
+                {working && <i className="pnx-tile-live" aria-hidden="true" />}
+                {mark === 'writing' ? 'Writing now' : mark === 'new' ? 'New reply' : t.line}
+              </span>
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }

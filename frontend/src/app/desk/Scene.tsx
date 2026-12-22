@@ -2,6 +2,7 @@
  * tiles (DeskArt.tsx): ink on solid colour, faint lines behind, and one heavy line that draws itself. */
 import type { ReactNode } from 'react';
 import { COLOURS } from './colours';
+import { inked } from './ink';
 
 const [TEAL, PERI, BONE, AMBER, CLAY] = COLOURS;
 const faint = { strokeWidth: 2, opacity: 0.28 };
@@ -91,7 +92,7 @@ export const sceneColour = (name: SceneName): string => SCENES[name][0];
 export function Scene({ name, className }: { name: SceneName; className?: string }) {
   return (
     <svg className={className} viewBox="20 10 370 290" fill="none" stroke="currentColor" aria-hidden="true">
-      {SCENES[name][1]}
+      {inked(SCENES[name][1])}
     </svg>
   );
 }
