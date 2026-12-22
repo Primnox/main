@@ -21,6 +21,7 @@
 import { createDarkTheme, createLightTheme, type BrandVariants, type Theme } from '@fluentui/react-components';
 import { DEFAULT_PALETTE, PALETTES, getPalette, type PaletteName } from './palettes';
 import { DEFAULT_BACKDROP, type Backdrop } from './backdrop';
+import { daylight, daylightStep } from './daylight';
 
 /* Lavender's ramp, kept under its old name for the prototype gallery. */
 export const primnoxBrandRamp: BrandVariants = getPalette(DEFAULT_PALETTE).ramp;
@@ -96,8 +97,19 @@ const tintedNeutrals = (r: BrandVariants): Neutrals => ({
   colorNeutralStroke2: mix(darkNeutrals.colorNeutralStroke2, r[50], 0.35),
 });
 
-const neutralsFor = (backdrop: Backdrop, r: BrandVariants): Neutrals =>
-  backdrop === 'charcoal' ? charcoalNeutrals : backdrop === 'tinted' ? tintedNeutrals(r) : darkNeutrals;
+/* Follows the day: between black and charcoal by how light it is, with a little of the light's
+ * colour in each plane. At night it is the black one exactly. */
+const dayNeutrals = (step: number): Neutrals => {
+  const { lift, tint, amount } = daylight(step);
+  const out = { ...TEXT } as Neutrals;
+  for (const k of Object.keys(darkNeutrals) as (keyof Neutrals)[]) {
+    if (!(k in TEXT)) out[k] = mix(mix(darkNeutrals[k], charcoalNeutrals[k], lift), hex([...tint]), amount);
+  }
+  return out;
+};
+
+const neutralsFor = (backdrop: Backdrop, r: BrandVariants, step: number): Neutrals =>
+  backdrop === 'day' ? dayNeutrals(step) : backdrop === 'charcoal' ? charcoalNeutrals : backdrop === 'tinted' ? tintedNeutrals(r) : darkNeutrals;
 
 /* Only the neutral steps are read from this: they do not depend on the ramp. */
 const stockDark = createDarkTheme(primnoxBrandRamp);
@@ -231,9 +243,9 @@ const TYPE: Partial<Theme> = {
   fontFamilyBase: "'DM Sans', 'Segoe UI Variable Text', 'Segoe UI', 'Nirmala UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif",
 };
 
-export function createPrimnoxDarkTheme(name: PaletteName = DEFAULT_PALETTE, backdrop: Backdrop = DEFAULT_BACKDROP): Theme {
+export function createPrimnoxDarkTheme(name: PaletteName = DEFAULT_PALETTE, backdrop: Backdrop = DEFAULT_BACKDROP, step = daylightStep()): Theme {
   const { ramp } = getPalette(name);
-  const n = neutralsFor(backdrop, ramp);
+  const n = neutralsFor(backdrop, ramp, step);
   return { ...createDarkTheme(ramp), ...n, ...darkInteraction(n), ...darkStatus, ...darkBrandText(ramp), ...darkPrimary(ramp), ...focusRing(ramp, 'dark'), ...READABLE, ...SHAPE, ...TYPE };
 }
 
@@ -249,12 +261,13 @@ export function createPrimnoxLightTheme(name: PaletteName = DEFAULT_PALETTE): Th
    between these, it does not rebuild. The background only changes dark. */
 const built = new Map<string, Theme>();
 
-export function primnoxTheme(name: PaletteName, mode: 'light' | 'dark', backdrop: Backdrop = DEFAULT_BACKDROP): Theme {
+/** `step`: the time of day (lib/daylight.ts), for the background that follows it. */
+export function primnoxTheme(name: PaletteName, mode: 'light' | 'dark', backdrop: Backdrop = DEFAULT_BACKDROP, step = daylightStep()): Theme {
   const palette = PALETTES.some((p) => p.name === name) ? name : DEFAULT_PALETTE;
-  const key = mode === 'dark' ? `${palette}/dark/${backdrop}` : `${palette}/light`;
+  const key = mode === 'dark' ? `${palette}/dark/${backdrop}${backdrop === 'day' ? `/${step}` : ''}` : `${palette}/light`;
   let theme = built.get(key);
   if (!theme) {
-    theme = mode === 'dark' ? createPrimnoxDarkTheme(palette, backdrop) : createPrimnoxLightTheme(palette);
+    theme = mode === 'dark' ? createPrimnoxDarkTheme(palette, backdrop, step) : createPrimnoxLightTheme(palette);
     built.set(key, theme);
   }
   return theme;

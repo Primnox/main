@@ -124,6 +124,7 @@ import { failed } from '../lib/notice';
 import { UpdateProvider } from './updates/UpdateContext';
 import { useAccount } from './account/context';
 import { findWhenShown } from './findInTranscript';
+import { StampLayer } from './stamp';
 import { UndoBar } from './undo';
 import { useSwipeDrawer } from '../lib/useSwipeDrawer';
 import { ShortcutsDialog } from './ShortcutsDialog';
@@ -1021,6 +1022,7 @@ function Shell() {
         }}
       />
       <UndoBar />
+      <StampLayer />
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   );

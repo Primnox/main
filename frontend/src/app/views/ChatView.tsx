@@ -31,7 +31,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxArrowDown, PnxBookmark, PnxBranch, PnxCheck, PnxCollapse, PnxExpand, PnxLightbulb, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxDocumentSearch, PnxEdit, PnxQuote, PnxRecord, PnxRefresh, PnxSpeaker, PnxTextLines, PnxThumbDown, PnxThumbDownFilled, PnxThumbUp, PnxThumbUpFilled, PnxWarning } from '@primnox/ui';
+import { PnxArrowDown, PnxBookmark, PnxBranch, PnxCheck, PnxCollapse, PnxExpand, PnxLightbulb, PnxPaintbrush, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxDocumentSearch, PnxEdit, PnxQuote, PnxRecord, PnxRefresh, PnxSpeaker, PnxTextLines, PnxThumbDown, PnxThumbDownFilled, PnxThumbUp, PnxThumbUpFilled, PnxWarning } from '@primnox/ui';
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, useElapsed, GooSpinner, busyButtonClass, toolWords, WorkMark, workKindOf, type ToolCall, type WorkKind } from '@primnox/ui';
 
@@ -47,6 +47,9 @@ import { unsentFiles } from '../../lib/unsentFiles';
 import { retryVersions } from '../../lib/retryVersions';
 import { Frozen } from '../../lib/Frozen';
 import { dayMarks } from '../../lib/dayMarks';
+import { addMark, markAt, placeOfPoint, placeOfRange, rangeOfPlace, removeMark, useMarks, type Mark } from '../../lib/marks';
+import { canMark, drawOver, useMarkers } from '../markers';
+import { knownColour } from '../desk/colours';
 import { replyTitle } from '../../lib/replyTitle';
 import { chatAsMarkdown } from '../../lib/exportChat';
 import { saveArtifact } from '../artifactMeta';
@@ -1509,22 +1512,47 @@ export function ChatView({
      It quotes the selection into the composer, so a follow-up can point at
      the exact sentence instead of describing where it was. Replies only: the
      person's own words are already theirs to retype. */
-  const [quoteAt, setQuoteAt] = useState<{ x: number; y: number; below: boolean; text: string } | null>(null);
+  /* The same pill marks the words, or takes a mark off again (lib/marks.ts). */
+  const [quoteAt, setQuoteAt] = useState<{ x: number; y: number; below: boolean; text: string; turn?: string; place?: Mark; range?: Range; marked?: Mark } | null>(null);
+  const onMark = useRef(false);
+  useMarkers(transcriptRef, state.id, !isHome, state.id ? knownColour(state.id) : undefined);
   useEffect(() => {
-    const read = () => {
+    const read = (e?: MouseEvent) => {
       const sel = window.getSelection();
       const text = sel?.toString() ?? '';
-      if (!sel || sel.isCollapsed || !text.trim() || sel.rangeCount === 0) return setQuoteAt(null);
+      onMark.current = false;
       const inReply = (n: Node | null) => (n instanceof Element ? n : n?.parentElement)?.closest('[data-reply]');
+      const turnOf = (reply: Element) => reply.closest<HTMLElement>('[data-turn]')?.dataset.turn;
+      const pill = (reply: Element, range: Range, words: string, marked?: Mark) => {
+        const rect = range.getBoundingClientRect();
+        const below = rect.top < 96;          // no room above, under the top bar
+        const turn = canMark() && !state.incognito && !reply.classList.contains('pnx-streaming') ? turnOf(reply) : undefined;
+        setQuoteAt({ x: rect.left + rect.width / 2, y: below ? rect.bottom + 8 : rect.top - 8, below, text: words, turn, range, marked, place: turn ? marked ?? placeOfRange(reply, range) ?? undefined : undefined });
+      };
+      if (!sel || sel.isCollapsed || !text.trim() || sel.rangeCount === 0) {
+        // A press on marked words: the pill for that mark.
+        const reply = e && !(e.target as Element).closest?.('a,button,[role="button"]') ? inReply(sel?.anchorNode ?? null) : null;
+        const turn = reply && turnOf(reply);
+        const here = turn && sel?.rangeCount ? placeOfPoint(reply, sel.getRangeAt(0)) : null;
+        const mark = turn && here ? markAt(turn, here.at, here.of) : undefined;
+        const range = mark && reply ? rangeOfPlace(reply, mark) : null;
+        // Only where the press was on the words, not on the empty end of their line.
+        const on = range && e && [...range.getClientRects()].some((r) => e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom);
+        if (!reply || !range || !on) return setQuoteAt(null);
+        onMark.current = true;
+        return pill(reply, range, range.toString(), mark);
+      }
       const reply = inReply(sel.anchorNode);
       if (!reply || reply !== inReply(sel.focusNode)) return setQuoteAt(null);
-      const rect = sel.getRangeAt(0).getBoundingClientRect();
-      const below = rect.top < 96;          // no room above, under the top bar
-      setQuoteAt({ x: rect.left + rect.width / 2, y: below ? rect.bottom + 8 : rect.top - 8, below, text });
+      return pill(reply, sel.getRangeAt(0).cloneRange(), text);
     };
-    const onUp = () => window.setTimeout(read, 0);   // after the browser settles the selection
+    // After the browser settles the selection. A press on the pill itself is not a press on the page.
+    const onUp = (e: MouseEvent | KeyboardEvent) => {
+      if ((e.target as Element | null)?.closest?.('.pnx-quote')) return;
+      window.setTimeout(() => read(e instanceof MouseEvent ? e : undefined), 0);
+    };
     const onChange = () => {
-      if (window.getSelection()?.isCollapsed) setQuoteAt(null);
+      if (window.getSelection()?.isCollapsed && !onMark.current) setQuoteAt(null);
     };
     document.addEventListener('mouseup', onUp);
     document.addEventListener('keyup', onUp);
@@ -1534,7 +1562,16 @@ export function ChatView({
       document.removeEventListener('keyup', onUp);
       document.removeEventListener('selectionchange', onChange);
     };
-  }, []);
+  }, [state.incognito]);
+  const markSelection = () => {
+    if (!quoteAt?.turn || !quoteAt.place) return;
+    const { turn, place, range, marked } = quoteAt;
+    setQuoteAt(null);
+    window.getSelection()?.removeAllRanges();
+    if (marked) removeMark(turn, marked);
+    else if (range) drawOver(range, () => addMark(turn, place));
+    else addMark(turn, place);
+  };
   const askAboutSelection = () => {
     if (!quoteAt) return;
     const quote = quoteForReply(quoteAt.text);
@@ -1779,9 +1816,10 @@ export function ChatView({
     />
   );
   const days = useMemo(() => dayMarks(state.turns.filter((t) => !otherVersions.has(t.id))), [state.turns, otherVersions]);
+  const marks = useMarks();
   const mapItems = useMemo(
-    () => state.turns.filter((t) => !otherVersions.has(t.id) && t.userText.trim()).map((t) => ({ id: t.id, text: t.userText })),
-    [state.turns, otherVersions],
+    () => state.turns.filter((t) => !otherVersions.has(t.id) && t.userText.trim()).map((t) => ({ id: t.id, text: t.userText, marked: !!marks[t.id] })),
+    [state.turns, otherVersions, marks],
   );
 
   /* Whether a message is done changing, and everything its drawing reads (lib/Frozen.tsx).
@@ -2644,6 +2682,11 @@ export function ChatView({
           >
             Ask about this
           </Button>
+          {quoteAt.turn && quoteAt.place && (
+            <Button size="small" shape="circular" icon={<PnxPaintbrush />} onMouseDown={(e) => e.preventDefault()} onClick={markSelection}>
+              {quoteAt.marked ? 'Take the mark off' : 'Mark'}
+            </Button>
+          )}
         </div>
       )}
       <FilePreviewDialog

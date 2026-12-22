@@ -7,6 +7,14 @@
   how long that step has taken, and › opens the steps so far. Four small drops beside it take a shape for
   each kind of work. When the reply is done, three steps or more become one sentence that opens
   ("Searched the web twice, read 3 pages"). Code uses the same line.
+- **Mark what matters.** Select words in a reply and press Mark: a marker goes over them in the chat's own colour, and
+  stays. Press a mark to take it off. Marked replies stand out in the map beside a long chat. Only the place is kept,
+  on this device, never a copy of the words.
+- **A stamp when it's done.** A file exported, a commit made, a branch pushed, a pull request opened: a stamp comes
+  down where you pressed, once it has really happened.
+- **A background that follows the day.** Settings › Appearance › Background: black at night, a little rose at dawn,
+  cool in the morning, amber by evening. Pitch black is still the default. The sidebar and message box now take the
+  colour of any background you choose; they stayed grey.
 - **Arrange your desk.** Drag a tile onto another and they trade places; the one you moved is pinned there while
   newer things fill the rest. Or press the pin in a tile's corner, or right-click it to trade places without
   dragging. "Keep on the desk" in a chat's menu brings an older chat back. The next event keeps the place you give it.

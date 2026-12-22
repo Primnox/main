@@ -13,6 +13,7 @@ import { AriaLiveAnnouncer, FluentProvider } from '@fluentui/react-components';
 import { ThemeModeContext, useThemeModeState, type ThemeMode } from '../lib/theme-mode';
 import { PaletteContext, usePaletteState } from '../lib/palette';
 import { BackdropContext, useBackdropState } from '../lib/backdrop';
+import { useDaylightStep } from '../lib/daylight';
 import { getPalette, type PaletteName } from '../lib/palettes';
 import { primnoxTheme } from '../lib/fluent-theme';
 
@@ -51,6 +52,7 @@ export function PrimnoxFluentProvider({
   const paletteState = usePaletteState();
   const backdropState = useBackdropState();
   const { backdrop } = backdropState;
+  const step = useDaylightStep(backdrop === 'day');
   const { effectiveMode } = themeModeState;
   const { palette } = paletteState;
 
@@ -69,7 +71,7 @@ export function PrimnoxFluentProvider({
               nothing unless this provider is mounted — without it every error and
               warning in the app is silent to a screen reader. */}
           <AriaLiveAnnouncer>
-            <FluentProvider theme={primnoxTheme(palette, effectiveMode, backdrop)}>{children}</FluentProvider>
+            <FluentProvider theme={primnoxTheme(palette, effectiveMode, backdrop, step)}>{children}</FluentProvider>
           </AriaLiveAnnouncer>
         </BackdropContext.Provider>
       </PaletteContext.Provider>

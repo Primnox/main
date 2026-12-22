@@ -1,6 +1,7 @@
 import { Children, createContext, isValidElement, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button, Table, TableBody, TableHeaderCell, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
 import { PnxCheck, PnxCopy, PnxDownload } from '@primnox/ui';
+import { stamp } from './stamp';
 
 /* A table in a reply you can use: click a heading to sort by it, copy it into a
  * spreadsheet, or save it as CSV. The rows are only drawn in another order; the
@@ -99,6 +100,7 @@ export function ReplyTable({ wrapClass, className, children }: { wrapClass: stri
     a.click();
     a.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    stamp('Exported', 'table.csv exported.');
   };
   return (
     <div className={s.root} ref={root}>

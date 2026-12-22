@@ -31,6 +31,7 @@ import {
 } from '@fluentui/react-components';
 import { Dialog } from '../Dialog';
 import { GooSpinner, PnxAdd16, PnxBranch16, PnxCheck16, PnxCheckCircleFilled16, PnxChevronDown12, PnxCircle16, PnxContrast16, PnxCopy16, PnxDelete16, PnxDismiss20, PnxDocument16, PnxMention16, PnxOpen16, PnxRefresh16, PnxSearch20, PnxSend16, PnxUpload16 } from '@primnox/ui';
+import { stamp } from '../stamp';
 import { api, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';
 
@@ -868,9 +869,11 @@ export function GitActions({
         setMessage('');
         setDrafted(null);
         setResult({ ok: true, text: `Committed ${r.sha}.` });
+        stamp('Committed');
       } else if (kind === 'push') {
         const r = await api.codePush(sessionId);
         setResult({ ok: true, text: `Pushed ${r.branch}.` });
+        stamp('Pushed');
       } else {
         const r = await api.codePr(sessionId, prTitle, prBody);
         setPrOpen(false);
@@ -878,6 +881,7 @@ export function GitActions({
         setPrBody('');
         setPrDrafted(null);
         setResult({ ok: true, text: 'Pull request opened.', url: r.url });
+        stamp('Sent');
       }
       onDone();
     } catch (e) {

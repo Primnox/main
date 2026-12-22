@@ -21,6 +21,7 @@ import { PnxDocument } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { CompareVersionsDialog } from './CompareVersionsDialog';
 import { MarkdownMessage } from './MarkdownMessage';
+import { stamp } from './stamp';
 
 interface Workspace {
   id: string;
@@ -159,6 +160,7 @@ export function CanvasBlock({
     a.click();
     a.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    stamp('Exported', `${name} exported.`);
   };
 
   return (

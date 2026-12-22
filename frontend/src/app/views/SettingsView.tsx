@@ -638,7 +638,7 @@ export function SettingsView({
                 lead={
                   effectiveMode === 'light'
                     ? 'What the dark theme is made of. Switch to Dark to see it; light mode keeps its own white.'
-                    : 'What everything sits on in the dark theme. Tinted takes a little of the colour above.'
+                    : 'What everything sits on in the dark theme. Tinted takes a little of the colour above. Follows the day is black at night, cool in the morning and warm by evening.'
                 }
               >
                 <div className={styles.paletteCards} role="radiogroup" aria-label="Background">

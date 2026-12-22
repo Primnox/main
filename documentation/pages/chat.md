@@ -27,6 +27,10 @@ Home shows five tiles: your newest chats, files, Code sessions and notes, and wh
 
 Only what you pin stays put; newer things go on filling the other places. The next event can be pinned too: its place then shows whichever event is next. Your places are kept on this device.
 
+## Mark what matters
+
+Select words in a reply and press **Mark**. A marker goes over them in the chat's own colour and stays there. Press a mark to take it off. In a long chat, replies with marks stand out in the map at the side. Marks are kept on this device, as places and not as words, and there are none in an incognito chat.
+
 ## Attach files
 
 Use the paperclip, paste, or drop files on the window: up to 20 in one message, 500 MB each. Primnox reads PDF, Word, Excel, PowerPoint (with speaker notes), text, code and pictures, all of a long one, a part at a time. What it can't read it says so about, rather than guessing.

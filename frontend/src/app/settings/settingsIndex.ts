@@ -32,7 +32,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   // Appearance
   { tab: 'Appearance', label: 'Appearance', words: 'theme dark mode light mode system' },
   { tab: 'Appearance', label: 'Colour', words: 'color accent palette' },
-  { tab: 'Appearance', label: 'Background', words: 'backdrop black charcoal tinted dark surface' },
+  { tab: 'Appearance', label: 'Background', words: 'backdrop black charcoal tinted dark surface day light time evening dusk warm' },
   { tab: 'Appearance', label: 'Density', words: 'compact spacious spacing padding' },
   { tab: 'Appearance', label: 'Text size', words: 'font size bigger larger smaller zoom letters accessibility' },
   { tab: 'Appearance', label: 'Easier reading', words: 'dyslexia dyslexic font legible letters spacing accessibility' },

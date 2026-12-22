@@ -74,6 +74,7 @@ export * from './lib/status';
 export * from './lib/md';
 export * from './lib/useElapsed';
 export { pour, pressedAt, type At } from './lib/pour';
+export { daySteps, daylight, daylightStep } from './lib/daylight';
 export * from './lib/groupByDay';
 export * from './lib/error_classifier';
 export * from './lib/outline';

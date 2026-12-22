@@ -12,16 +12,19 @@ import { pour, type At } from './pour';
  *              in a bright room, and planes separate more clearly.
  *  - tinted:   near-black with the palette's own hue in every plane, so
  *              Lavender reads as midnight blue, Dusk as plum, and so on.
+ *  - day:      the light in the room, by the clock (lib/daylight.ts): black at
+ *              night, rose at dawn, cool in the morning, amber by evening.
  *
  * Dark mode only: light mode keeps Fluent's own neutrals. Saved in the
  * browser and read before the first render, like the palette and the mode. */
 
-export type Backdrop = 'black' | 'charcoal' | 'tinted';
+export type Backdrop = 'black' | 'charcoal' | 'tinted' | 'day';
 
 export const BACKDROPS: readonly { name: Backdrop; label: string }[] = [
   { name: 'black', label: 'Pitch black' },
   { name: 'charcoal', label: 'Charcoal' },
   { name: 'tinted', label: 'Tinted' },
+  { name: 'day', label: 'Follows the day' },
 ];
 
 export const DEFAULT_BACKDROP: Backdrop = 'black';
@@ -29,7 +32,7 @@ export const DEFAULT_BACKDROP: Backdrop = 'black';
 const STORAGE_KEY = 'primnox.background';
 
 export function isBackdrop(value: unknown): value is Backdrop {
-  return value === 'black' || value === 'charcoal' || value === 'tinted';
+  return BACKDROPS.some((b) => b.name === value);
 }
 
 interface BackdropContextValue {

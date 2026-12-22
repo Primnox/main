@@ -1,6 +1,7 @@
 import { PnxBoard, PnxBranch, PnxCode, PnxDocument, PnxGlobe, PnxImage, PnxMusic, PnxPalette, PnxSlides, PnxTable, PnxVideo } from '@primnox/ui';
 import type { ArtifactKind } from '../lib/crs';
 import { COLOURS } from './desk/colours';
+import { stamp } from './stamp';
 
 /* What each kind is called, drawn as, and saved as. One place, so the card in
    the transcript, the panel and the Library list never disagree. */
@@ -126,6 +127,7 @@ export function saveArtifact(title: string, kind: string, language: string | nul
   a.click();
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  stamp('Exported', `${a.download} exported.`);
 }
 
 const escapeHtml = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);

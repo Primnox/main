@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom';
 import { Cover, wordCount } from '../desk/Cover';
 import { HiddenNote, HiddenWords } from '../HiddenWords';
 import { WorkLine } from '../WorkLine';
+import { stamp } from '../stamp';
 import { colourOf } from '../desk/colours';
 import { useCallback, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FinishAnnouncer } from '../finishAnnounce';
@@ -1444,6 +1445,7 @@ function Session({
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setInfo(`Saved as ${a.download}.`);
+    stamp('Exported');
   };
   const openFile = (path: string, line?: number) => setPreview({ path, line });
 

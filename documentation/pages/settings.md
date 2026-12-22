@@ -41,7 +41,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 |---|---|
 | **Appearance** | Dark, light or the same as your system. |
 | **Colour** | The colour of what moves and what is selected. Lavender is the default. |
-| **Background** | How dark the dark look is. Pure black is the default. |
+| **Background** | How dark the dark look is. Pure black is the default. Follows the day is black at night, cool in the morning and warm by evening. |
 | **Density** | How much room there is between things. Text keeps its size. |
 | **Text size** | How big the words in a chat are. |
 | **Easier reading** | A clearer font with more space: Atkinson Hyperlegible, OpenDyslexic or Verdana. |

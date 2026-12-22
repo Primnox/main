@@ -291,6 +291,11 @@ Home is a desk, not an empty chat: up to five tiles of what you are working on, 
   keeps it running.
 - **The desk is true while you look at it**: "8m ago", "48 min", "Writing now" and "New reply" change as they happen.
 - **One line says what is being done** (`app/WorkLine.tsx`), in Chat and Code.
+- **Marks** (`lib/marks.ts`, `app/markers.ts`). A marker in the colour of the chat's tile. A mark is a place in a reply
+  of a known length, never its words, so nothing leaves the chat; where the length differs it is not drawn.
+- **The stamp** (`app/stamp.tsx`) is for what has left Primnox, after it has: never on the press.
+- **Light that follows the day** (`packages/ui/src/lib/daylight.ts`) is a background to choose. The ground takes the
+  light by a few points; text and accents never do, and every quarter of an hour is tested for contrast.
 - **The greeting keeps to the clock and the calendar** ("Still up", "Happy New Year"), never a guess at your mood.
 
 ## Direction, not built yet
@@ -298,8 +303,8 @@ Home is a desk, not an empty chat: up to five tiles of what you are working on, 
 These are decided, but none of them exists in the code today.
 
 **Notebook features**, as recorded in the design notes: colour that means memory,
-highlighter marks, pen versus pencil, a pencil that fades, margin notes, a stamp when something is sent, a living
-logo, light that follows the room, and a colour of the user's own.
+pen versus pencil, a pencil that fades, margin notes, a living
+logo, and a colour of the user's own.
 
 ## Legacy still in the tree
 

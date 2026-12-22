@@ -65,6 +65,9 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralForeground4,
     transition: 'width 200ms var(--pnx-ease-out), background-color 200ms',
   },
+  /* In the chat's own colour, as the marks in it are. */
+  marked: { height: '5px', backgroundColor: 'var(--pnx-marker, var(--pnx-main))' },
+  said: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)' },
   here: { color: tokens.colorNeutralForeground1 },
   /* One drop that slides from mark to mark. */
   drop: {
@@ -87,7 +90,7 @@ export function readingIndex(tops: number[], viewHeight: number): number {
   return at;
 }
 
-export function ChatMap({ scroller, items }: { scroller: RefObject<HTMLElement>; items: { id: string; text: string }[] }) {
+export function ChatMap({ scroller, items }: { scroller: RefObject<HTMLElement>; items: { id: string; text: string; /** Something in its reply is marked (lib/marks.ts). */ marked?: boolean }[] }) {
   const s = useStyles();
   const [here, setHere] = useState(0);
   const list = useRef<HTMLElement>(null);
@@ -154,7 +157,8 @@ export function ChatMap({ scroller, items }: { scroller: RefObject<HTMLElement>;
               onClick={() => go(item.id)}
             >
               <span className={mergeClasses('pnx-map-words', s.words)} dir="auto">{item.text.replace(/\s+/g, ' ').slice(0, 90)}</span>
-              <span className={mergeClasses('pnx-map-mark', s.mark)} aria-hidden="true" />
+              {item.marked && <span className={s.said}>Marked</span>}
+              <span className={mergeClasses('pnx-map-mark', s.mark, item.marked && s.marked)} aria-hidden="true" />
             </button>
           ))}
           <span className={s.drop} style={{ translate: `0 ${here * ROW}px` }} aria-hidden="true" />

@@ -333,6 +333,12 @@ button:not([class*='fui-']):active:not(:disabled):not([aria-disabled='true']),
   }
 }
 
+/* What you marked in a reply (app/markers.ts): a marker in the colour of the chat's tile. The strokes
+   are laid over the words while it is drawn; then the browser's own highlight takes over. */
+::highlight(pnx-marker) { background-color: color-mix(in srgb, var(--pnx-marker, var(--pnx-main, #8e95e1)) 40%, transparent); }
+.pnx-marker-stroke { position: fixed; z-index: 30; pointer-events: none; border-radius: 3px; transform-origin: left; background: color-mix(in srgb, var(--pnx-marker, var(--pnx-main, #8e95e1)) 40%, transparent); animation: pnx-marker linear both; }
+@keyframes pnx-marker { from { transform: scaleX(0); } }
+
 /* Find in the conversation (findInTranscript.tsx): every match a soft lilac,
    the current one the full accent. */
 ::highlight(pnx-find) {
@@ -392,6 +398,17 @@ button:not([class*='fui-']):active:not(:disabled):not([aria-disabled='true']),
 @media (prefers-reduced-motion: reduce) { .pnx-hid { transition: none; } .pnx-hid[data-slides] { animation: none; } }
 /* No ink in forced colours: the words are read, and marked. */
 @media (forced-colors: active) { .pnx-hid { background: none; outline: 1px dashed ButtonText; } }
+
+/* ── The stamp (app/stamp.tsx) ──────────────────────────────────────────────
+   Comes down from a little above, stays to be read, and dries away. */
+.pnx-stamp { position: fixed; z-index: 70; pointer-events: none; translate: -50% -50%; rotate: -8deg; padding: 9px 18px; border: 3px solid currentColor; border-radius: 10px; outline: 1.5px solid currentColor; outline-offset: 3px; color: var(--pnx-main, #8e95e1); background: var(--colorNeutralBackground3); font-family: var(--fontFamilyBase); font-size: 24px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; animation: pnx-stamp 1900ms var(--pnx-ease-out) both; }
+@keyframes pnx-stamp {
+  0% { opacity: 0; scale: 1.45; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  10%, 78% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .pnx-stamp { animation: none; } }
+html[data-pnx-motion='reduced'] .pnx-stamp { animation: none !important; }
 
 /* ── What it is doing now (app/WorkLine.tsx) ────────────────────────────────
    [mark] Searching the web for “goa trains”…  6s ›

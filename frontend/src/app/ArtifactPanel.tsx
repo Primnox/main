@@ -70,6 +70,7 @@ import { readingTime, slidesOf, wordCount } from '../lib/docSlides';
 import { canDo, editElement, numberElements, unnumbered, type ElementChange } from '../lib/elementEdit';
 import { svgToPng } from '../lib/svgImage';
 import { prefersReducedMotion } from '../lib/motionPrefs';
+import { stamp as bringStampDown } from './stamp';
 
 const useStyles = makeStyles({
   root: {
@@ -610,6 +611,7 @@ export function ArtifactPanel({
       a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
       setSavedVideo(`Saved ${name} (${(video.size / 1024 / 1024).toFixed(1)} MB) to your downloads.`);
+      bringStampDown('Exported');
     },
     [loaded?.title],
   );
@@ -628,6 +630,7 @@ export function ArtifactPanel({
     window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
     const size = file.size < 1024 * 1024 ? `${Math.max(1, Math.round(file.size / 1024))} KB` : `${(file.size / 1024 / 1024).toFixed(1)} MB`;
     setSavedVideo(`Saved ${safe} (${size}) to your downloads.`);
+    bringStampDown('Exported');
   }, []);
 
   /* Word and PowerPoint, made by the backend from the document's Markdown

@@ -1,0 +1,93 @@
+/* Drawing the marks (lib/marks.ts) in a chat. Like find, with the browser's own highlights, which
+ * colour a passage without touching the page: a finished reply is never drawn again for it. */
+import { useEffect, type RefObject } from 'react';
+import { prefersReducedMotion } from '../lib/motionPrefs';
+import { marksOf, rangeOfPlace, useMarks } from '../lib/marks';
+
+type Registry = { set: (name: string, h: unknown) => void; delete: (name: string) => void };
+const NAME = 'pnx-marker';
+const registry = (): Registry | null => {
+  const r = typeof CSS !== 'undefined' ? (CSS as unknown as { highlights?: Registry }).highlights : undefined;
+  return r && typeof (window as unknown as { Highlight?: unknown }).Highlight === 'function' ? r : null;
+};
+/** Where the browser can't draw them there is no way to make one. */
+export const canMark = (): boolean => !!registry();
+
+const replyOf = (turn: Element) => turn.querySelector('[data-reply]');
+
+/** `shown`: the chat's messages are on the page (Home has none). */
+export function useMarkers(scroller: RefObject<HTMLElement>, chatId: string | null, shown: boolean, colour: string | undefined): void {
+  const all = useMarks();
+  useEffect(() => {
+    const root = document.documentElement;
+    if (colour) root.style.setProperty('--pnx-marker', colour);
+    return () => void root.style.removeProperty('--pnx-marker');
+  }, [colour]);
+  useEffect(() => {
+    const box = scroller.current;
+    const to = registry();
+    if (!box || !to) return undefined;
+    let timer = 0;
+    const draw = () => {
+      const ranges: Range[] = [];
+      for (const turn of box.querySelectorAll<HTMLElement>('[data-turn]')) {
+        const marks = marksOf(turn.dataset.turn ?? '');
+        const reply = marks.length ? replyOf(turn) : null;
+        if (reply) for (const m of marks) ranges.push(...[rangeOfPlace(reply, m)].filter((r): r is Range => !!r));
+      }
+      if (!ranges.length) {
+        to.delete(NAME);
+        return;
+      }
+      const h = new (window as unknown as { Highlight: new (...r: Range[]) => { priority: number } }).Highlight(...ranges);
+      h.priority = -1; // what you are looking for shows over what you marked
+      to.set(NAME, h);
+    };
+    draw();
+    // Older messages coming in, a diagram that has just been drawn: looked at again once it is quiet.
+    const watch = new MutationObserver(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(draw, 250);
+    });
+    if (Object.keys(all).length) watch.observe(box, { childList: true, subtree: true, characterData: true });
+    return () => {
+      window.clearTimeout(timer);
+      watch.disconnect();
+      to.delete(NAME);
+    };
+  }, [scroller, chatId, shown, all]);
+}
+
+const LINE_MS = 230;
+/** The marker going over the words, a line at a time; `done` when it has. The highlight itself can't
+ *  be animated, so this is laid over it and taken away. */
+export function drawOver(range: Range, done: () => void): void {
+  const lines: { left: number; right: number; top: number; bottom: number }[] = [];
+  for (const r of prefersReducedMotion() || !range.getClientRects ? [] : range.getClientRects()) {
+    if (r.width < 1) continue;
+    const last = lines[lines.length - 1];
+    if (last && Math.abs(last.top - r.top) < 6) {
+      last.left = Math.min(last.left, r.left);
+      last.right = Math.max(last.right, r.right);
+      last.bottom = Math.max(last.bottom, r.bottom);
+    } else lines.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+  }
+  if (!lines.length || lines.length > 12) {
+    done();
+    return;
+  }
+  const over = document.createElement('div');
+  over.setAttribute('aria-hidden', 'true');
+  const each = Math.min(LINE_MS, 700 / lines.length);
+  lines.forEach((l, i) => {
+    const s = document.createElement('i');
+    s.className = 'pnx-marker-stroke';
+    s.style.cssText = `left:${l.left}px;top:${l.top}px;width:${l.right - l.left}px;height:${l.bottom - l.top}px;animation-duration:${each}ms;animation-delay:${i * each}ms`;
+    over.append(s);
+  });
+  document.body.append(over);
+  window.setTimeout(() => {
+    done();
+    over.remove();
+  }, lines.length * each + 30);
+}

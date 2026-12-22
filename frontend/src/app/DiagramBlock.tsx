@@ -20,6 +20,7 @@ import { api } from '../lib/crs';
 import { saveArtifact } from './artifactMeta';
 import { svgToPng } from '../lib/svgImage';
 import { failed as sayFailed } from '../lib/notice';
+import { stamp } from './stamp';
 
 const useStyles = makeStyles({
   card: {
@@ -196,6 +197,7 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
         a.remove();
         window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         setImageNote('Saved as Diagram.png');
+        stamp('Exported');
       }
     } catch (e) {
       setImageNote(e instanceof Error ? e.message : 'Could not make an image.');

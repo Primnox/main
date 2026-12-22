@@ -181,7 +181,9 @@
 
 /* Ask about this: rises out of the selected words. The wrapper owns the
    position (left/top/translate), so the button animates on its own. */
+.pnx-quote { display: flex; gap: 6px; }
 .pnx-quote .fui-Button {
+  white-space: nowrap;
   background-color: var(--colorNeutralBackground4);
   background-image: var(--pnx-glass);
   border-color: color-mix(in srgb, var(--pnx-main, #8e95e1) 35%, transparent);
