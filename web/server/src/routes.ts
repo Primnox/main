@@ -20,6 +20,7 @@ import { isPaused, nudge, usageFor } from './tester-limits-db.js';
 import { registerAdmin, roleOf } from './admin.js';
 import { DocsGate, registerDocsSite, registerDocsTicket } from './docs.js';
 import { pgDevicesDb, registerDevices, watchSessions } from './devices.js';
+import { r2FromEnv, registerFileLinks } from './r2.js';
 
 export interface RouteDeps {
   sync: SyncQueue;
@@ -139,6 +140,8 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
   // The docs: pages checked by cookie, out here; the ticket that sets it, inside (docs.ts).
   const docs = new DocsGate({ secret: config.docsSecret || undefined, roleOf, webUrl: config.webUrl });
   registerDocsSite(app, docs, { webUrl: config.webUrl });
+  // Attachments on Cloudflare R2 (r2.ts): off, and Supabase Storage used, until its four settings are there.
+  const r2 = r2FromEnv();
   const devices = pgDevicesDb(pool);
   watchSessions((id) => devices.exists(id));
   app.register(async (r) => {
@@ -147,6 +150,7 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     registerAdmin(r);
     registerDevices(r, devices);
     registerDocsTicket(r, docs);
+    registerFileLinks(r, r2);
 
     // CRS/1.0-W §4.3 — open a new turn; return before any model work.
     r.post<{ Params: { id: string }; Body: StartTurnBody }>(

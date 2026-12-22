@@ -4,8 +4,8 @@
  * key, bound to the file's id) and only the ciphertext is uploaded, to a
  * private Supabase Storage bucket where each person can reach only their own
  * folder (web/supabase/migrations/0007_storage.sql). Primnox never holds a
- * readable copy. Storage speaks the S3 API, so moving to Cloudflare R2 later
- * is a change of address and keys, not of format.
+ * readable copy. With VITE_FILES=r2 the same sealed bytes go to
+ * Cloudflare R2 instead (r2Blobs; web/deploy/r2.md).
  *
  * What a file is called, its type and size live in a sealed list synced like
  * the chats (ChatStore.files). Incognito chats keep nothing, so they can't
@@ -158,6 +158,45 @@ export function supabaseBlobs(opts: {
     async del(id) {
       const res = await f(`${base}/storage/v1/object/${bucket}/${path(id)}`, { method: 'DELETE', headers: await headers() });
       if (!res.ok && res.status !== 404 && res.status !== 400) throw new Error(`storage delete ${res.status}`);
+    },
+  };
+}
+
+/** Cloudflare R2, through links the Render service signs for this person's own folder (web/server/src/r2.ts).
+ *
+ * `old` is where files were kept before. One that isn't in R2 is looked for there, so nothing has to be moved for
+ * the switch, and deleting a file deletes it in both. */
+export function r2Blobs(opts: { api: string; accessToken: () => Promise<string>; old?: FileBlobs; fetchImpl?: typeof fetch }): FileBlobs {
+  const f = opts.fetchImpl ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
+  const base = opts.api.replace(/\/+$/, '');
+  const link = async (id: string, action: 'put' | 'get' | 'delete', size?: number): Promise<string> => {
+    const res = await f(`${base}/files/${encodeURIComponent(id)}/link`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${await opts.accessToken()}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ action, size }),
+    });
+    if (!res.ok) throw new Error(`storage link ${res.status}`);
+    return ((await res.json()) as { url: string }).url;
+  };
+  return {
+    async put(id, sealed) {
+      // No sign-in header on the way to R2: the link is the permission, and the token is nobody else's business.
+      const res = await f(await link(id, 'put', sealed.length), { method: 'PUT', body: sealed as unknown as BodyInit });
+      if (!res.ok) throw new Error(`storage put ${res.status}`);
+    },
+    async get(id) {
+      const res = await f(await link(id, 'get'));
+      if (res.status === 404) {
+        if (opts.old) return opts.old.get(id);
+        throw new FileMissing();
+      }
+      if (!res.ok) throw new Error(`storage get ${res.status}`);
+      return new Uint8Array(await res.arrayBuffer());
+    },
+    async del(id) {
+      const res = await f(await link(id, 'delete'), { method: 'DELETE' });
+      if (!res.ok && res.status !== 404) throw new Error(`storage delete ${res.status}`);
+      await opts.old?.del(id);
     },
   };
 }

@@ -15,6 +15,9 @@ interface Config {
       locked-out tester can be recovered. Breaks zero-knowledge for opted-in
       accounts; removed at GA. */
   betaEscrow: boolean;
+  /** Where attachments are kept: Supabase Storage, or Cloudflare R2 through
+      links the Render service signs (web/deploy/r2.md). */
+  files: 'supabase' | 'r2';
 }
 
 const env = import.meta.env;
@@ -26,6 +29,7 @@ export const config: Config = {
   githubAppSlug: env.VITE_GITHUB_APP_SLUG ?? 'primnox-data',
   githubClientId: env.VITE_GITHUB_APP_CLIENT_ID ?? '',
   betaEscrow: env.VITE_BETA_ESCROW === '1',
+  files: env.VITE_FILES === 'r2' ? 'r2' : 'supabase',
 };
 
 export const isConfigured = (): boolean =>

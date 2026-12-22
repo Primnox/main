@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Primnox Web can keep attachments in Cloudflare R2** (`web/deploy/r2.md`): off until its settings are there. Still sealed in
+  the browser; the server only signs a five-minute link to the person's own file. Older files stay where they are and still open.
 - **The website agrees with itself.** Home gave the download 650 MB where the download page said 560, Pricing promised
   a daily limit "in the next build" that had already shipped, and What's new promised news of a next build it didn't
   have. Pages that disagree about the download now stop the site from being put together. The big box on the first

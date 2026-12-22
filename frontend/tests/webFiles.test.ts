@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { StreamEvent } from '../../web/client/src/model';
 import { WEB_API, WebBackend } from '../src/web/backend';
-import { Files, kindOf, memoryBlobs, openFile, sealFile, supabaseBlobs } from '../src/web/files';
+import { Files, kindOf, memoryBlobs, openFile, r2Blobs, sealFile, supabaseBlobs } from '../src/web/files';
 import { memoryKV } from '../src/web/store';
 
 const KEYED = { name: 'OpenRouter', base_url: 'https://openrouter.ai/api/v1', api_type: 'openai', model: 'm', api_key: 'k' };
@@ -156,5 +156,32 @@ describe('Primnox Web attachments', () => {
       'DELETE https://x.supabase.co/storage/v1/object/attachments/u1/asset_1',
     ]);
     expect(calls.every((c) => c.auth === 'Bearer t')).toBe(true);
+  });
+
+  it('talks to R2 through a link from the server, and never shows R2 the sign-in', async () => {
+    const calls: { line: string; auth: string | null; body: unknown }[] = [];
+    const stored = new Set(['asset_new']);
+    const fake = (async (url: string, init?: RequestInit) => {
+      calls.push({ line: `${init?.method ?? 'GET'} ${url}`, auth: new Headers(init?.headers).get('authorization'), body: init?.body });
+      if (url.startsWith('https://api.test/')) return Response.json({ url: `https://r2.test/${url.split('/')[4]}?signed` });
+      return new Response(new Uint8Array([1]), { status: stored.has(url.split(/[/?]/)[3]!) || init?.method ? 200 : 404 });
+    }) as unknown as typeof fetch;
+    const old = memoryBlobs();
+    await old.put('asset_old', new Uint8Array([7]));
+    const s = r2Blobs({ api: 'https://api.test/', accessToken: async () => 't', old, fetchImpl: fake });
+
+    await s.put('asset_new', new Uint8Array([9, 9]));
+    expect(calls.map((c) => [c.line, c.auth])).toEqual([
+      ['POST https://api.test/files/asset_new/link', 'Bearer t'],
+      ['PUT https://r2.test/asset_new?signed', null],
+    ]);
+    expect(JSON.parse(calls[0]!.body as string)).toEqual({ action: 'put', size: 2 });
+
+    expect([...(await s.get('asset_new'))]).toEqual([1]);
+    // Kept before the switch: found where it was, and gone from there when deleted.
+    expect([...(await s.get('asset_old'))]).toEqual([7]);
+    await s.del('asset_old');
+    expect(old.size()).toBe(0);
+    await expect(s.get('asset_old')).rejects.toThrow('no longer stored');
   });
 });

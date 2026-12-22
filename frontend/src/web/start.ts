@@ -20,7 +20,7 @@ import { HttpRecordsApi, MemoryLiveHub, MemoryRecordsApi, idbCache, memoryCache,
 import { Session, httpVaultApi, memoryVaultApi } from './engine/session';
 import { WebGate, readRecovery } from './Gate';
 import { indexedDbKV, memoryKV, type KV } from './store';
-import { Files, memoryBlobs, supabaseBlobs } from './files';
+import { Files, memoryBlobs, r2Blobs, supabaseBlobs } from './files';
 import { httpAdminApi, memoryAdminApi } from './admin';
 import { httpDevicesApi, memoryDevicesApi } from './devices';
 import { httpNotice, memoryNotice, sendTurnStat } from './beta';
@@ -127,6 +127,12 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       leaving = true;
       void engine.persist().finally(() => window.location.reload());
     });
+    const inSupabase = supabaseBlobs({
+      url: config.supabaseUrl,
+      anonKey: config.supabaseAnonKey,
+      userId: () => session.userId,
+      accessToken: auth.accessToken,
+    });
     const backend = new WebBackend({
       store: engine,
       account: { email: () => auth.getSnapshot().session?.email ?? null, signOut: async () => {
@@ -153,17 +159,8 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
         engine.reloadKeys();
         return why;
       },
-      // Sealed here, stored in Supabase Storage (the person's own folder).
-      files: new Files(
-        mockServer?.blobs ??
-          supabaseBlobs({
-            url: config.supabaseUrl,
-            anonKey: config.supabaseAnonKey,
-            userId: () => session.userId,
-            accessToken: auth.accessToken,
-          }),
-        () => session.key,
-      ),
+      // Sealed here, stored in the person's own folder: Supabase Storage, or Cloudflare R2 when the build asks for it.
+      files: new Files(mockServer?.blobs ?? (config.files === 'r2' ? r2Blobs({ api: config.renderApiBase, accessToken: auth.accessToken, old: inSupabase }) : inSupabase), () => session.key),
     });
     current = backend;
     await backend.handle('GET', new URL('https://backend.primnox.invalid/health'), undefined);
