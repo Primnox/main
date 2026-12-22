@@ -9,6 +9,7 @@ before a handler runs, so a tool cannot forget to ask.
 """
 from __future__ import annotations
 
+import html
 import json
 import re
 
@@ -1294,7 +1295,7 @@ def _create_workspace(args: dict, ctx: ToolContext) -> dict:
 
     try:
         ws = workspaces.create(
-            args["kind"], args["title"], files,
+            args["kind"], _plain_title(args["title"]), files,
             origin_turn_id=ctx.turn_id, conversation_id=ctx.conversation_id,
         )
     except ValueError as exc:
@@ -1305,7 +1306,7 @@ def _create_workspace(args: dict, ctx: ToolContext) -> dict:
     # what let update_workspace start carrying it too (see that module's
     # docstring for why it had been missing there).
     return {"status": "success",
-            "summary": f'created workspace "{args["title"]}" with {len(files)} file(s)',
+            "summary": f'created workspace "{ws["title"]}" with {len(files)} file(s)',
             "output": f'workspace {ws["workspace_id"]} v1: {", ".join(ws["paths"])}',
             "workspace_id": ws["workspace_id"]}
 
@@ -1558,6 +1559,12 @@ def _artifact_refusal(exc: Exception) -> dict:
     return {"status": "error", "summary": msg.split(". ")[0][:160], "output": msg}
 
 
+def _plain_title(title) -> str:
+    """A name as words. A model writing a page writes its title as HTML too: the card and the tab said
+    "Kettle &amp; Leaf" (2026-12-22). Only what a model names; a name a person types is theirs."""
+    return html.unescape(str(title or ""))
+
+
 def _artifact_create(args: dict, ctx: ToolContext) -> dict:
     if not ctx.conversation_id:
         return {"status": "error", "summary": "no conversation",
@@ -1572,7 +1579,7 @@ def _artifact_create(args: dict, ctx: ToolContext) -> dict:
                            "a page or code, or the text itself for a document. If the person wants "
                            "to keep it as an artifact, they can ask again in an ordinary chat.")}
     try:
-        art = artifacts.create(ctx.conversation_id, args.get("title"), args.get("kind"),
+        art = artifacts.create(ctx.conversation_id, _plain_title(args.get("title")), args.get("kind"),
                                args.get("content"), language=args.get("language"),
                                turn_id=ctx.turn_id)
     except (ValueError, KeyError) as exc:
@@ -1611,7 +1618,7 @@ register(ToolSpec(
                  "visits (up to 5 MB), so trackers and tools can save their data there, and a "
                  "download link or button (an <a download> with a blob: or data: URL) saves the "
                  "file for the user when they click it. "
-                 'A spreadsheet is kind="sheet", and it is the answer to any request for a CSV, an Excel file or a table of data to keep: the user edits it beside the chat and downloads it as .xlsx or .csv from its menu, so put the rows themselves in it, never a page that generates them. It is a JSON object, {"sheets":[{"name":"Budget","rows":[["Item","Cost"],["Bus","₹1,200"],["Total","=SUM(B2:B2)"]]}]}. Use Excel formulas for anything worked out, never the answer typed in. A cell may be an object to style it: {"t":"Total","s":{"b":1,"bg":"#d9dbf7","f":"#,##0.00"}}; {"t":"FALSE","k":"check"} is a box to tick, {"t":"Doing","k":"list","o":["To do","Doing"]} a dropdown. "freeze":1 keeps the first row in view; "charts":[{"kind":"column","range":"A1:B9","title":"Cost","x":300,"y":60}] draws one (column, bar, line, area, pie). '
+                 'A spreadsheet is kind="sheet", and it is the answer to any request for a CSV, an Excel file or a table of data to keep: the user edits it beside the chat and downloads it as .xlsx or .csv from its menu, so put the rows themselves in it, never a page that generates them. It is a JSON object, {"sheets":[{"name":"Budget","rows":[["Item","Cost"],["Bus","₹1,200"],["Total","=SUM(B2:B2)"]]}]}. Use Excel formulas for anything worked out, never the answer typed in. A cell may be an object to style it: {"t":"Total","s":{"b":1,"bg":"#d9dbf7","f":"#,##0.00"}}; {"t":"FALSE","k":"check"} is a box to tick, {"t":"Doing","k":"list","o":["To do","Doing"]} a dropdown. "freeze":1 keeps the first row in view; "charts":[{"kind":"column","range":"A1:B9","title":"Cost"}] draws one (column, bar, line, area, pie), placed clear of the table. '
                  'slides, board (a whiteboard) and design (screens, posters) are JSON too: {"theme":"Paper","pages":[{"name":"Title","notes":"what to say","items":[{"k":"text","x":92,"y":72,"w":1090,"t":"Key points","fs":48,"b":1}]}]}. A slide is 1280 by 720: keep everything inside it with about 90 to spare at the sides, and nothing over anything else. Themes: Paper, Night, Sand, Forest, Ocean, Ink. k is text, rect, ellipse, diamond, tri, note (a sticky note), frame (a section of a board or an artboard of a design, its name in t; what is placed over it is on it), line (an arrow; "from" and "to" the ids of two things join them) or stamp (one emoji in t). Each has x, y, w, h, and if wanted t words, fs their size, b bold, a l|c|r, c fill, s outline, ink word colour, rd corners, id. Colours: #hex, yellow, orange, red, pink, purple, blue, teal, green, grey, white, black, none, and in slides and designs ink, soft, accent, accent2, bg, which follow the theme. Start a line with "• " for a bullet. Change one with edits to the lines of the things that change.'),
     parameters={
         "title": {"type": "string", "required": True, "description": "A short name, e.g. 'Budget tracker'."},

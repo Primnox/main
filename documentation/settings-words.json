@@ -14,7 +14,7 @@
   "General/Database": "The database's version.",
   "General/Instructions for every chat": "What Primnox reads with every message: how you like answers, what you work on.",
   "General/Your commands": "Your own `/` commands: a name, and the words it puts in the box.",
-  "General/Fix broken pages": "When a page Primnox just made breaks as it opens, ask the model for one fix.",
+  "General/Fix broken pages": "When a page Primnox just made breaks as it opens, or its Start button starts nothing, ask the model for one fix.",
   "General/Notifications": "Tells you when a reply is ready, fails or needs you while Primnox is in the background. It shows the chat's title and never the reply.",
   "General/Break reminders": "A gentle note after a while of use. It never stops anything.",
   "General/Quiet hours": "Hours you'd rather not be working. One reminder when they begin.",

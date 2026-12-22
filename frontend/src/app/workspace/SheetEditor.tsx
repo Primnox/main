@@ -12,7 +12,7 @@ import {
 } from '@primnox/ui';
 import { letters } from '../../web/office/sheet';
 import {
-  addSheet, areaName, asText, at, chartData, fill, moved, readArea, readSheet, renameSheet, setBorders, setCells, setLook, shift, size, sortRows, worker, writeSheet,
+  SHEET, addSheet, areaName, asText, at, chartData, fill, moved, readArea, readSheet, renameSheet, setBorders, setCells, setLook, shift, size, sortRows, widthFor, worker, writeSheet,
   type Area, type CellLook, type SheetCell, type SheetChart, type SheetPage,
 } from '../../lib/sheetDoc';
 import { ChartView } from '../viewer/ChartView';
@@ -25,10 +25,10 @@ import type { Marks } from './useWorkFile';
 import './sheet.css';
 import { isComposing } from '../../lib/keys';
 
-const ROW = 29;
-const HEAD = 28;
+const ROW = SHEET.row;
+const HEAD = SHEET.head;
 const NUMS = 46;
-const WIDE = 108;
+const WIDE = SHEET.wide;
 export const INKS = ['#5b9bf0', '#e8804d', '#43a860', '#8e95e1', '#d6a92f', '#e5646a', '#3fa9a5', '#e070a8', '#8a93a6'];
 const FILLS = ['#f6c9cb', '#f8d6c2', '#f5e6b0', '#c5e8cf', '#c2e6e4', '#cde0fb', '#d9dbf7', '#f6cfe2', '#d9dce3'];
 const FORMATS: { label: string; f?: string; eg: string }[] = [
@@ -496,13 +496,23 @@ export function SheetEditor({ id, title, content, version, newest, bar, note, pr
     const shows = its ? work.show(page.name, r, c) : null;
     const l = its?.s;
     const line = (side: string) => (l?.bd?.includes(side) ? '1px solid currentColor' : undefined);
+    // Words too long for their cell run on over the empty ones to the right, as in any spreadsheet.
+    let wide = widthOf(c);
+    if (shows?.text && !shows.num && !its?.k && (!l?.a || l.a === 'l')) {
+      const need = widthFor(shows.text);
+      for (let n = c + 1; wide < need && n <= page.cols; n++) {
+        const next = page.cells[at(r, n)];
+        if (next && (next.t !== undefined || next.k || next.s?.bg || next.s?.bd)) break;
+        wide += widthOf(n);
+      }
+    }
     return (
       <div
         key={c} role="gridcell" aria-colindex={c} aria-selected={r >= area.r1 && r <= area.r2 && c >= area.c1 && c <= area.c2}
         aria-label={its?.k === 'check' ? (its.t === 'TRUE' ? 'Ticked' : 'Not ticked') : undefined}
-        className={`c${shows?.num ? ' num' : ''}${shows?.bad ? ' bad' : ''}${said.has(at(r, c)) ? ' said' : ''}`} title={shows?.bad}
+        className={`c${wide > widthOf(c) ? ' over' : ''}${shows?.num ? ' num' : ''}${shows?.bad ? ' bad' : ''}${said.has(at(r, c)) ? ' said' : ''}`} title={shows?.bad}
         style={{
-          left: lefts[c]! + NUMS, width: widthOf(c), height: ROW, fontWeight: l?.b ? 650 : undefined, fontStyle: l?.i ? 'italic' : undefined,
+          left: lefts[c]! + NUMS, width: wide, height: ROW, fontWeight: l?.b ? 650 : undefined, fontStyle: l?.i ? 'italic' : undefined,
           textDecoration: l?.u || l?.x ? `${l.u ? 'underline ' : ''}${l.x ? 'line-through' : ''}` : undefined, justifyContent: l?.a && { l: 'flex-start', c: 'center', r: 'flex-end' }[l.a],
           background: l?.bg, color: l?.fg ?? (l?.bg ? inkOn(l.bg) : undefined),
           ...(l?.bd ? { borderTop: line('t'), borderRight: line('r') ?? '1px solid var(--line)', borderBottom: line('b') ?? '1px solid var(--line)', borderLeft: line('l') } : {}),

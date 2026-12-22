@@ -156,17 +156,25 @@ function linesFor(text, sizePt, widthIn, face, bold, tightPt = 0) {
 	}
 	return lines;
 }
-function fit(text, box, { max, min, face, bold, leading = 1.12, tight = 0, oneLine = false }) {
+// A line's height is written in points and measured with the same number. "98%" means 98% of the font's own
+// line, which is 1.33 times the letter for Segoe UI and 1.2 for others, while this counted 1.04: a title that
+// "fits" stood over the label above it, or ran off the top of the slide (2026-12-22).
+const LINE = 1.2;
+const pitch = (size, leading) => Math.round(size * leading * LINE * 10) / 10;
+// `spare`: the share of the width counted on. A heading's wide face is missing on a phone, a Mac or in Google
+// Slides, and what stands in for it can take a line more.
+function fit(text, given, { max, min, face, bold, leading = 1.12, tight = 0, oneLine = false, spare = 1 }) {
+	const box = { ...given, w: given.w * spare };
 	// A big number reads as one thing: "30 fps" on two lines does not. Prefer the largest
 	// size that keeps it on one line (with 8% to spare), and only then let it wrap.
 	if (oneLine && !String(text).includes("\n")) {
 		for (let s = max; s >= min; s -= s > 28 ? 2 : 1) {
-			if (linesFor(text, s, box.w * 0.92, face, bold, tight) === 1 && s * leading * 1.04 <= box.h * 72) return { size: s, fits: true, lines: 1 };
+			if (linesFor(text, s, box.w * 0.92, face, bold, tight) === 1 && pitch(s, leading) <= box.h * 72) return { size: s, fits: true, lines: 1 };
 		}
 	}
 	for (let s = max; s >= min; s -= s > 28 ? 2 : 1) {
 		const n = linesFor(text, s, box.w, face, bold, tight);
-		if (n * s * leading * 1.04 <= box.h * 72) return { size: s, fits: true, lines: n };
+		if (n * pitch(s, leading) <= box.h * 72) return { size: s, fits: true, lines: n };
 	}
 	return { size: min, fits: false, lines: linesFor(text, min, box.w, face, bold, tight) };
 }
@@ -188,12 +196,12 @@ class Kit {
 		if (str === undefined || str === null || str === "") return null;
 		const s = String(str);
 		const face = o.face || this.T.body;
-		const f = fit(s, box, { max: o.max, min: o.min, face, bold: o.bold, leading: o.leading || 1.12, tight: o.tight || 0, oneLine: o.oneLine });
+		const f = fit(s, box, { max: o.max, min: o.min, face, bold: o.bold, leading: o.leading || 1.12, tight: o.tight || 0, oneLine: o.oneLine, spare: o.valign === "bottom" && o.name === "title" ? 0.9 : 1 });
 		if (!f.fits) this.warn(`"${s.slice(0, 48)}${s.length > 48 ? "…" : ""}" is too long for its place even at ${o.min}pt; cut it to about ${Math.max(8, Math.round(s.length * 0.7))} characters or split the slide.`);
 		slide.addText(s, {
 			x: box.x, y: box.y, w: box.w, h: box.h, fontFace: face, fontSize: f.size, bold: !!o.bold, italic: !!o.italic,
 			color: o.color || this.T.ink, align: o.align || "left", valign: o.valign || "top", margin: 0, isTextBox: true,
-			lineSpacingMultiple: o.leading || 1.12, charSpacing: o.tight || undefined, paraSpaceAfter: o.after || 0,
+			lineSpacing: pitch(f.size, o.leading || 1.12), charSpacing: o.tight || undefined, paraSpaceAfter: o.after || 0,
 			objectName: o.name,
 		});
 		return f;
@@ -241,11 +249,11 @@ class Kit {
 		const joined = list.join("\n");
 		const f = fit(joined, { ...box, w: box.w - 0.1 }, { max: o.max || 22, min: 14, face: this.T.body, leading: 1.18 });
 		const gap = Math.round(f.size * 0.55);
-		const fitsWithGaps = (f.lines * f.size * 1.18 + gap * (list.length - 1)) * 1.04 <= box.h * 72;
+		const fitsWithGaps = f.lines * pitch(f.size, 1.18) + gap * (list.length - 1) <= box.h * 72;
 		const size = fitsWithGaps ? f.size : Math.max(14, f.size - 2);
 		if (!f.fits || !fitsWithGaps && size === 14) this.warn(`${list.length} points are too many words for one slide; keep each to about 12 words or split the slide.`);
 		slide.addText(list.map((t, i) => ({ text: t, options: { bullet: { code: "25CF", indent: Math.round(size * 1.1) }, color: o.color || this.T.ink, breakLine: i < list.length - 1, paraSpaceAfter: i < list.length - 1 ? gap : 0 } })), {
-			x: box.x, y: box.y, w: box.w, h: box.h, fontFace: this.T.body, fontSize: size, valign: "top", margin: 0, isTextBox: true, lineSpacingMultiple: 1.18, objectName: "points",
+			x: box.x, y: box.y, w: box.w, h: box.h, fontFace: this.T.body, fontSize: size, valign: "top", margin: 0, isTextBox: true, lineSpacing: pitch(size, 1.18), objectName: "points",
 		});
 	}
 }
@@ -257,7 +265,9 @@ const TYPES = {
 		const right = { x: W * 0.56, y: M, w: W * 0.44 - M, h: H - 2 * M };
 		k.rect(s, right, t.fill, T.radius * 2, "cover tile");
 		k.drawing(s, right, d.title, t.on);
-		k.kicker(s, d.kicker, { x: M, y: 1.35, w: W * 0.5 - M }, T.faint);
+		// At the top, not on the title: the title stands on its last line and grows upward, and where the
+		// theme's font is missing (a phone, a Mac, Google Slides) it takes a line more than was measured.
+		k.kicker(s, d.kicker, { x: M, y: M, w: W * 0.5 - M }, T.faint);
 		k.text(s, d.title, { x: M, y: 1.8, w: W * 0.5 - M, h: 3.4 }, { face: T.display, bold: true, max: 66, min: 36, tight: T.tight * 1.5, valign: "bottom", leading: 0.98, name: "title" });
 		k.text(s, d.subtitle, { x: M, y: 5.35, w: W * 0.48 - M, h: 1.2 }, { max: 20, min: 14, color: T.muted, name: "subtitle" });
 	},
@@ -265,14 +275,14 @@ const TYPES = {
 		const T = k.T, t = k.nextTile();
 		s.background = { color: t.fill };
 		k.drawing(s, { x: W * 0.55, y: 0.6, w: W * 0.4, h: H - 1.2 }, d.title, t.on);
-		if (d.number !== undefined) s.addText(String(d.number).padStart(2, "0"), { x: M, y: 0.9, w: 3, h: 1.1, fontFace: T.display, fontSize: 54, bold: true, color: t.on, margin: 0, isTextBox: true });
+		if (d.number !== undefined) s.addText(String(d.number).padStart(2, "0"), { x: M, y: M, w: 3, h: 0.9, fontFace: T.display, fontSize: 54, bold: true, color: t.on, margin: 0, isTextBox: true });
 		k.text(s, d.title, { x: M, y: 2.4, w: W * 0.52, h: 2.8 }, { face: T.display, bold: true, max: 60, min: 34, tight: T.tight * 1.5, color: t.on, valign: "bottom", leading: 0.98, name: "title" });
 		k.text(s, d.subtitle, { x: M, y: 5.4, w: W * 0.5, h: 1 }, { max: 20, min: 14, color: t.on, name: "subtitle" });
 		return { plain: true };
 	},
 	statement(k, s, d) {
 		const T = k.T;
-		k.kicker(s, d.kicker, { x: M, y: 1.0, w: 8 });
+		k.kicker(s, d.kicker, { x: M, y: M, w: 8 });
 		k.text(s, d.text || d.title, { x: M, y: 1.5, w: W - 2 * M - 1.2, h: 4.6 }, { face: T.display, bold: true, max: 54, min: 28, tight: T.tight * 1.3, valign: "middle", leading: 1.02, name: "statement" });
 		k.text(s, d.subtitle, { x: M, y: 6.05, w: W - 2 * M, h: 0.7 }, { max: 18, min: 13, color: T.muted });
 	},

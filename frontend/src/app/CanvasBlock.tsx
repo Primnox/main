@@ -16,7 +16,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxDownload, PnxOpen, PnxRefreshBack } from '@primnox/ui';
+import { GooSpinner, PnxChevronRight, PnxDownload, PnxOpen, PnxRefreshBack } from '@primnox/ui';
 import { PnxDocument } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { CompareVersionsDialog } from './CompareVersionsDialog';
@@ -60,6 +60,7 @@ const useStyles = makeStyles({
     borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     backgroundColor: tokens.colorNeutralBackground2,
   },
+  behind: { display: 'flex', width: 'fit-content', maxWidth: '100%', marginTop: tokens.spacingVerticalXS, paddingLeft: tokens.spacingHorizontalXS, color: tokens.colorNeutralForeground3, fontWeight: tokens.fontWeightRegular },
   title: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   meta: { color: tokens.colorNeutralForeground3 },
   body: { padding: tokens.spacingHorizontalM, maxHeight: '420px', overflowY: 'auto' },
@@ -96,6 +97,7 @@ export function CanvasBlock({
   version,
   fill = false,
   pinned = false,
+  behind,
   onOpen,
 }: {
   id: string;
@@ -106,6 +108,8 @@ export function CanvasBlock({
      loaded the latest, so after a revision the first turn's card showed the
      second draft beneath the words describing the first. */
   pinned?: boolean;
+  /** The file this script made: the file is the answer, so the script waits behind one line. */
+  behind?: string;
   /** Open the document where it can be read in full (Notes). */
   onOpen?: () => void;
 }) {
@@ -114,6 +118,8 @@ export function CanvasBlock({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [comparing, setComparing] = useState<number | null>(null);
+  const [shownScript, setShownScript] = useState(false);
+  const folded = !!behind && !shownScript;
 
   const load = (v?: number) => {
     setError(null);
@@ -124,11 +130,12 @@ export function CanvasBlock({
   };
 
   useEffect(() => {
+    if (folded) return;
     load(pinned ? version : undefined);
     // Reload when the turn reports a new version, so an update to a document
     // already on screen is not left showing the superseded text.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, version]);
+  }, [id, version, folded]);
 
   /* Throws so the comparison dialog can keep itself open and say why. */
   const revert = async (to: number) => {
@@ -163,6 +170,14 @@ export function CanvasBlock({
     stamp('Exported', `${name} exported.`);
   };
 
+  if (folded) {
+    return (
+      <Button className={styles.behind} appearance="subtle" size="small" icon={<PnxChevronRight />} aria-expanded={false} onClick={() => setShownScript(true)}>
+        How {behind} was made
+      </Button>
+    );
+  }
+
   return (
     <div className={mergeClasses(styles.root, fill && styles.rootFill)}>
       <div className={styles.bar}>
@@ -180,6 +195,11 @@ export function CanvasBlock({
         {onOpen && (
           <Button appearance="subtle" size="small" icon={<PnxOpen />} onClick={onOpen}>
             Open
+          </Button>
+        )}
+        {behind && (
+          <Button appearance="subtle" size="small" onClick={() => setShownScript(false)}>
+            Hide
           </Button>
         )}
         {!pinned && versions.length > 1 && (

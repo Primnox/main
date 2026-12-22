@@ -1,0 +1,407 @@
+{
+ "kind": "slides",
+ "slides": [
+  {
+   "index": 1,
+   "title": "Laundry pickup for college hostels",
+   "lines": [
+    "PITCH",
+    "Clean clothes in two days"
+   ],
+   "shapes": [
+    {
+     "type": "box",
+     "box": {
+      "x": 0.55999,
+      "y": 0.09333,
+      "w": 0.38749,
+      "h": 0.81333
+     },
+     "fill": "#3FB8AE",
+     "radius": 40.32
+    },
+    {
+     "type": "box",
+     "box": {
+      "x": 0.62045,
+      "y": 0.21542,
+      "w": 0.28519,
+      "h": 0.50701
+     },
+     "line": {
+      "color": "rgba(12,12,20,0.45)",
+      "w": 1.25
+     },
+     "geom": "ellipse"
+    },
+    {
+     "type": "box",
+     "box": {
+      "x": 0.65753,
+      "y": 0.28133,
+      "w": 0.21104,
+      "h": 0.37519
+     },
+     "line": {
+      "color": "rgba(12,12,20,0.45)",
+      "w": 1.25
+     },
+     "geom": "ellipse"
+    },
+    {
+     "type": "box",
+     "box": {
+      "x": 0.6946,
+      "y": 0.34725,
+      "w": 0.13689,
+      "h": 0.24336
+     },
+     "line": {
+      "color": "rgba(12,12,20,0.45)",
+      "w": 1.25
+     },
+     "geom": "ellipse"
+    },
+    {
+     "type": "box",
+     "box": {
+      "x": 0.78844,
+      "y": 0.37146,
+      "w": 0.021,
+      "h": 0.03733
+     },
+     "fill": "#0C0C14",
+     "geom": "ellipse"
+    },
+    {
+     "type": "box",
+     "box": {
+      "x": 0.83069,
+      "y": 0.49828,
+      "w": 0.0255,
+      "h": 0.04533
+     },
+     "fill": "#0C0C14",
+     "geom": "ellipse"
+    },
+    {
+     "type": "box",
+     "box": {
+      "x": 0.61332,
+      "y": 0.3295,
+      "w": 0.29945,
+      "h": 0.27885
+     },
+     "line": {
+      "color": "#0C0C14",
+      "w": 7.0
+     },
+     "geom": "line",
+     "flip": true
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.0525,
+      "y": 0.09333,
+      "w": 0.44749,
+      "h": 0.04267
+     },
+     "text": "PITCH",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "PITCH",
+         "size": 12.0,
+         "b": true,
+         "color": "#8A8A96",
+         "font": "Segoe UI"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 12.0,
+     "bold": true,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.0525,
+      "y": 0.24,
+      "w": 0.44749,
+      "h": 0.45333
+     },
+     "text": "Laundry pickup for college hostels",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Laundry pickup for college hostels",
+         "size": 54.0,
+         "b": true,
+         "color": "#F2F2F5",
+         "font": "Segoe UI Black"
+        }
+       ],
+       "align": "left",
+       "lh": 0.98
+      }
+     ],
+     "title": false,
+     "size": 54.0,
+     "bold": true,
+     "align": "left",
+     "anchor": "b",
+     "inset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.0525,
+      "y": 0.71333,
+      "w": 0.42749,
+      "h": 0.16
+     },
+     "text": "Clean clothes in two days",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Clean clothes in two days",
+         "size": 20.0,
+         "color": "#C8C8D0",
+         "font": "Segoe UI"
+        }
+       ],
+       "align": "left",
+       "lh": 1.121
+      }
+     ],
+     "title": false,
+     "size": 20.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "t",
+     "inset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "notes": "",
+   "bg": "#000000",
+   "ink": "#000000"
+  },
+  {
+   "index": 2,
+   "title": "Why now",
+   "lines": [
+    "Queues every Sunday",
+    "Machines that stop",
+    "Exams",
+    "Camera to 3D",
+    "2"
+   ],
+   "shapes": [
+    {
+     "type": "text",
+     "box": {
+      "x": 0.0525,
+      "y": 0.08,
+      "w": 0.89497,
+      "h": 0.16667
+     },
+     "text": "Why now",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Why now",
+         "size": 40.0,
+         "b": true,
+         "color": "#F2F2F5",
+         "font": "Segoe UI"
+        }
+       ],
+       "align": "left",
+       "lh": 1.021
+      }
+     ],
+     "title": false,
+     "size": 40.0,
+     "bold": true,
+     "align": "left",
+     "anchor": "b",
+     "inset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.0525,
+      "y": 0.29333,
+      "w": 0.78247,
+      "h": 0.58
+     },
+     "text": "Queues every Sunday\nMachines that stop\nExams",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Queues every Sunday",
+         "size": 22.0,
+         "color": "#F2F2F5",
+         "font": "Segoe UI"
+        }
+       ],
+       "align": "left",
+       "bullet": "●",
+       "left": 24.0,
+       "indent": -24.0,
+       "after": 12.0,
+       "lh": 1.182
+      },
+      {
+       "runs": [
+        {
+         "t": "Machines that stop",
+         "size": 22.0,
+         "color": "#F2F2F5",
+         "font": "Segoe UI"
+        }
+       ],
+       "align": "left",
+       "bullet": "●",
+       "left": 24.0,
+       "indent": -24.0,
+       "after": 12.0,
+       "lh": 1.182
+      },
+      {
+       "runs": [
+        {
+         "t": "Exams",
+         "size": 22.0,
+         "color": "#F2F2F5",
+         "font": "Segoe UI"
+        }
+       ],
+       "align": "left",
+       "bullet": "●",
+       "left": 24.0,
+       "indent": -24.0,
+       "lh": 1.182
+      }
+     ],
+     "title": false,
+     "size": 22.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "t",
+     "inset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.0525,
+      "y": 0.936,
+      "w": 0.6,
+      "h": 0.04
+     },
+     "text": "Camera to 3D",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "Camera to 3D",
+         "size": 10.0,
+         "color": "#8A8A96",
+         "font": "Segoe UI"
+        }
+       ],
+       "align": "left"
+      }
+     ],
+     "title": false,
+     "size": 10.0,
+     "bold": false,
+     "align": "left",
+     "anchor": "ctr",
+     "inset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "text",
+     "box": {
+      "x": 0.87247,
+      "y": 0.936,
+      "w": 0.075,
+      "h": 0.04
+     },
+     "text": "2",
+     "paras": [
+      {
+       "runs": [
+        {
+         "t": "2",
+         "size": 10.0,
+         "color": "#8A8A96",
+         "font": "Segoe UI"
+        }
+       ],
+       "align": "right"
+      }
+     ],
+     "title": false,
+     "size": 10.0,
+     "bold": false,
+     "align": "right",
+     "anchor": "ctr",
+     "inset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "notes": "",
+   "bg": "#000000",
+   "ink": "#000000"
+  }
+ ],
+ "aspect": 1.77778,
+ "width_pt": 960.0,
+ "images": 0
+}

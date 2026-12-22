@@ -18,7 +18,7 @@ The engine listens only on your own computer and can't be reached from your netw
 
 ## The Privacy Mirror
 
-Before a request goes to a hosted model, Primnox looks for names, email addresses, phone numbers, card numbers, keys and addresses, and puts a placeholder in place of each. When the reply comes back it puts the real ones in again, so you see an ordinary answer. You can see what was swapped under a reply.
+Before a request goes to a hosted model, Primnox looks for names, email addresses, phone numbers, card numbers, keys and addresses, and puts a placeholder in place of each. When the reply comes back it puts the real ones in again, so you see an ordinary answer. You can see what was swapped under a reply. The model doesn't know what it can't see: ask for a price list for a shop in a town it wasn't shown, and it is told to leave **[price]** for you to fill in rather than guess a currency.
 
 This happens on your computer, with a small model made for finding personal details, and patterns behind it.
 

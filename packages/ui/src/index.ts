@@ -48,6 +48,8 @@ export { ArtifactFrame, ARTIFACT_CSP, MAX_VIDEO_BYTES, withArtifactCsp, withPick
 export { setArtifactLibrarySource, useArtifactLibScripts, neededArtifactLibs } from './components/artifactLibs';
 export type { ArtifactLib } from './components/artifactLibs';
 export type { FrameHandle, PageEdit, PickedElement } from './components/ArtifactFrame';
+export { StartCheck } from './components/StartCheck';
+export { mayStart } from './lib/startTry';
 
 // ── Primitives ──────────────────────────────────────────────────────────────
 export * from './components/ui';

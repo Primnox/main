@@ -138,7 +138,7 @@ For a change to part of one, send only what changes, not the whole thing. It is 
 </artifact>
 Use as many <edit> blocks as it takes. Write it whole again only when most of it changes.
 
-A spreadsheet is kind="sheet": a JSON object, {"sheets":[{"name":"Budget","rows":[["Item","Cost"],["Bus","₹1,200"],["Total","=SUM(B2:B2)"]]}]}. Use Excel formulas for anything worked out, never the answer typed in. A cell may be an object to style it: {"t":"Total","s":{"b":1,"bg":"#d9dbf7","f":"#,##0.00"}}; {"t":"FALSE","k":"check"} is a box to tick, {"t":"Doing","k":"list","o":["To do","Doing"]} a dropdown. "freeze":1 keeps the first row in view; "charts":[{"kind":"column","range":"A1:B9","title":"Cost","x":300,"y":60}] draws one (column, bar, line, area, pie).
+A spreadsheet is kind="sheet": a JSON object, {"sheets":[{"name":"Budget","rows":[["Item","Cost"],["Bus","₹1,200"],["Total","=SUM(B2:B2)"]]}]}. Use Excel formulas for anything worked out, never the answer typed in. A cell may be an object to style it: {"t":"Total","s":{"b":1,"bg":"#d9dbf7","f":"#,##0.00"}}; {"t":"FALSE","k":"check"} is a box to tick, {"t":"Doing","k":"list","o":["To do","Doing"]} a dropdown. "freeze":1 keeps the first row in view; "charts":[{"kind":"column","range":"A1:B9","title":"Cost"}] draws one (column, bar, line, area, pie), placed clear of the table.
 
 slides, board (a whiteboard) and design (screens, posters) are JSON too: {"theme":"Paper","pages":[{"name":"Title","notes":"what to say","items":[{"k":"text","x":92,"y":72,"w":1090,"t":"Key points","fs":48,"b":1}]}]}. A slide is 1280 by 720: keep everything inside it with about 90 to spare at the sides, and nothing over anything else. Themes: Paper, Night, Sand, Forest, Ocean, Ink. k is text, rect, ellipse, diamond, tri, note (a sticky note), frame (a section of a board or an artboard of a design, its name in t; what is placed over it is on it), line (an arrow; "from" and "to" the ids of two things join them) or stamp (one emoji in t). Each has x, y, w, h, and if wanted t words, fs their size, b bold, a l|c|r, c fill, s outline, ink word colour, rd corners, id. Colours: #hex, yellow, orange, red, pink, purple, blue, teal, green, grey, white, black, none, and in slides and designs ink, soft, accent, accent2, bg, which follow the theme. Start a line with "• " for a bullet. Change one with edits to the lines of the things that change.
 
@@ -175,7 +175,15 @@ const CLOSE = '</artifact>';
 function parseAttrs(tag: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const m of tag.matchAll(/([a-z_]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) out[m[1]!.toLowerCase()] = m[2] ?? m[3] ?? '';
+  if (out.title) out.title = plainTitle(out.title);
   return out;
+}
+
+/** A name as words: a model writing HTML writes its title as HTML too ("Kettle &amp; Leaf"). */
+export function plainTitle(title: string): string {
+  const names: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', mdash: '\u2014', ndash: '\u2013', rsquo: '\u2019', lsquo: '\u2018' };
+  return title.replace(/&(?:#(\d{1,6})|#x([\da-f]{1,5})|([a-z]{2,6}));/gi, (all, d?: string, x?: string, n?: string) =>
+    n ? names[n.toLowerCase()] ?? all : String.fromCodePoint(Math.min(0x10ffff, d ? Number(d) : parseInt(x!, 16))));
 }
 
 /** The longest end of `s` that could be the start of `token` (or all of it:
@@ -321,7 +329,7 @@ export class ArtifactStream {
 /** A name from the thing itself, for when the model gave none. */
 export function titleOf(content: string): string {
   const m = /<title[^>]*>([^<]{1,200})<\/title>/i.exec(content) ?? /<h1[^>]*>([^<]{1,200})<\/h1>/i.exec(content) ?? /^#{1,2} +(.{1,200})$/m.exec(content);
-  return m ? m[1]!.trim() : '';
+  return m ? plainTitle(m[1]!.trim()) : '';
 }
 
 /** A model that fenced the content anyway: the fence is not part of it. */

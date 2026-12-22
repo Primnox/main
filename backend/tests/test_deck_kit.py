@@ -5,7 +5,9 @@ boxes, 5 shapes, no chart and no picture. The kit (skills/pptx/scripts/kit.js)
 takes the layout away from the model: it writes what each slide says."""
 from __future__ import annotations
 
+import io
 import json
+from pathlib import Path
 
 from primnox2.chat import turns
 from primnox2.tools import registry
@@ -80,3 +82,30 @@ def test_a_change_asked_for_next_keeps_the_deck_skill():
         assert loader.carried(cid, "what's the capital of Peru?") == []
     finally:
         turns.delete_conversation(cid)
+
+
+def _tops(slide):
+    """Each text on a slide: its top and bottom in inches and, for the title, a line in points, which must be
+    written as points: a percentage is of the font's own line, and that is another size on every computer."""
+    return {s.text_frame.text: (s.top / 914400, (s.top + s.height) / 914400,
+                                next(p.line_spacing.pt for p in s.text_frame.paragraphs if p.line_spacing is not None)
+                                if s.name == "title" else 0)
+            for s in slide.shapes if s.has_text_frame and s.text_frame.text}
+
+
+def test_a_title_that_takes_a_line_more_does_not_reach_the_label(sandbox_ready):
+    """2026-12-22: without Segoe UI the cover's title took four lines, not three, and "PITCH" was under it."""
+    from pptx import Presentation
+
+    from primnox2.storage import db
+    title = "Laundry pickup for college hostels"
+    out = _build("primnox", [{"type": "cover", "kicker": "Pitch", "title": title, "subtitle": "x"},
+                             {"type": "section", "number": 2, "title": title}])
+    assert out["status"] == "success", out
+    path = db.connect().execute("SELECT path FROM assets WHERE original_name = 'deck.pptx'"
+                                " ORDER BY created_at DESC, rowid DESC LIMIT 1").fetchone()["path"]
+    for slide, label in zip(Presentation(io.BytesIO(Path(path).read_bytes())).slides, ("PITCH", "02")):
+        at = _tops(slide)
+        _, foot, line = at[title]
+        lines = 4 if label == "PITCH" else 3
+        assert foot - lines * line / 72 >= at[label][0] + 0.25, (label, at)

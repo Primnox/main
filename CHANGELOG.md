@@ -7,6 +7,13 @@
   how long that step has taken, and › opens the steps so far. Four small drops beside it take a shape for
   each kind of work. When the reply is done, three steps or more become one sentence that opens
   ("Searched the web twice, read 3 pages"). Code uses the same line.
+- **A game that doesn't start is noticed.** Primnox tries the Start button of a page it has just made, out of sight, and
+  asks the model for one fix if nothing moves. Settings › General › Fix broken pages switches it off.
+- **Tidier sheets, decks and replies.** A new sheet's columns fit their words, a long note runs on over empty cells, and
+  a chart no longer sits on the numbers. A deck's lines are as tall as they were measured on every
+  computer, so a title no longer covers the label above it or runs off the slide. Under a reply you see the file it made, once: the script is behind "How deck.pptx was made", and what
+  tools handed the model isn't listed. Names say "Kettle & Leaf", not "Kettle &amp; Leaf". When the Privacy Mirror has
+  hidden the place, the model is told to leave a price open instead of guessing pounds for a shop in Mysuru.
 - **Decks get finished.** A deck that was changed after it was built was refused its second build as "the same call",
   so the file kept the old slides; some models' calls were thrown away for a stray closing tag, and the deck was never
   built at all. A script now runs again once it has changed, and a run that doesn't say which one uses the chat's only one.

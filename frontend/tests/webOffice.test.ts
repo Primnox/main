@@ -20,7 +20,7 @@ function differences(want: any, got: any, where = ''): string[] {
 }
 
 describe('Office files on the web', () => {
-  it.each(['real.pptx', 'dark.pptx', 'orders.xlsx', 'trip.xlsx', 'notes.docx'])('reads %s as the desktop does', async (name) => {
+  it.each(['real.pptx', 'dark.pptx', 'kit.pptx', 'orders.xlsx', 'trip.xlsx', 'notes.docx'])('reads %s as the desktop does', async (name) => {
     const want = JSON.parse(readFileSync(at(`${name}.json`), 'utf8'));
     const got = JSON.parse(JSON.stringify(await officePreview(kind(name), bytes(name))));
     // The plain rows are the desktop's fallback for huge workbooks; the outline lines are only its own.

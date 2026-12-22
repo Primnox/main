@@ -7,6 +7,7 @@
 .pnx-sheet .row { position: absolute; left: 0; }
 .pnx-sheet .row > .h { position: sticky; left: 0; z-index: 2; }
 .pnx-sheet .c { position: absolute; top: 0; box-sizing: border-box; display: flex; align-items: center; padding: 0 7px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: pre; overflow: hidden; }
+.pnx-sheet .c.over { z-index: 1; background: var(--colorNeutralBackground2); }
 .pnx-sheet .c > span { overflow: hidden; text-overflow: ellipsis; }
 .pnx-sheet .c.num { justify-content: flex-end; font-variant-numeric: tabular-nums; }
 .pnx-sheet .c.bad { color: var(--colorPaletteRedForeground1); }

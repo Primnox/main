@@ -67,7 +67,7 @@ import { StepsDone, WorkLine } from '../WorkLine';
 import { stepsSaid } from '../../lib/stepsSaid';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fixesPages, worthFixing } from '../../lib/autoFix';
-import { newFilesToOpen } from '../../lib/autoOpenFiles';
+import { madeByScript, madeFiles, newFilesToOpen } from '../../lib/autoOpenFiles';
 import { SaveAsArtifactContext } from '../saveAsArtifact';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { SayContext } from '../ReplyCards';
@@ -2096,7 +2096,7 @@ export function ChatView({
                   ))}
                   {/* The files you sent sit with your message, above. */}
                   <AssetChips
-                    assets={t.assets.filter((a) => !wasSent(a))}
+                    assets={madeFiles(t.assets.filter((a) => !wasSent(a)))}
                     onOpen={(id, name) => {
                       filesShown.current.add(id);
                       setArtifactId(null);
@@ -2123,6 +2123,7 @@ export function ChatView({
                       title={w.title}
                       version={w.version}
                       pinned
+                      behind={w.kind === 'node' || w.kind === 'python' ? madeByScript(t) : undefined}
                       onOpen={onOpenDocument ? () => onOpenDocument(w.id) : undefined}
                     />
                   ))}

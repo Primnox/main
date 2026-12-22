@@ -2010,7 +2010,9 @@ PLACEHOLDER_NOTE = (
     "hidden from you on purpose. It is not a mistake by the user. Use a placeholder exactly as "
     "written, inside tool arguments too: it is swapped back for the real value before any tool "
     "runs and before the user sees your reply. Never ask the user for the real value and never "
-    "say they sent a placeholder.")
+    "say they sent a placeholder. When what is hidden would decide something, such as the currency "
+    "of a price, the language or a local rule, don't guess: leave it in [brackets], like [price], "
+    "and say so.")
 
 
 def _with_placeholder_note(messages: list[dict]) -> list[dict]:

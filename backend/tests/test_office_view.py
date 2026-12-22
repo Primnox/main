@@ -117,7 +117,7 @@ def test_a_broken_file_says_so(tmp_path):
 SHARED = Path(__file__).resolve().parents[2] / "frontend" / "tests" / "fixtures" / "office"
 
 
-@pytest.mark.parametrize("name", ["real.pptx", "dark.pptx", "orders.xlsx", "trip.xlsx", "notes.docx"])
+@pytest.mark.parametrize("name", ["real.pptx", "dark.pptx", "kit.pptx", "orders.xlsx", "trip.xlsx", "notes.docx"])
 def test_the_web_and_the_desktop_read_a_file_the_same(name):
     got = {k: v for k, v in described(SHARED / name).items() if k not in ("asset_id", "name", "bytes", "mime")}
     got = json.loads(json.dumps(got))

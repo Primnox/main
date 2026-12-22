@@ -607,3 +607,30 @@ def test_user_edits_and_data_round_trip(client, conv):
     assert client.get(f"/artifacts/{aid}/data").json()["data"] == {"count": "4"}
     client.delete(f"/artifacts/{aid}")
     assert client.get(f"/artifacts/{aid}/data").status_code == 404
+
+
+def test_a_name_a_model_wrote_as_html_is_kept_as_words():
+    """The card and the tab said "Kettle &amp; Leaf" (2026-12-22)."""
+    from primnox2.chat import turns
+    from primnox2.tools import builtins
+    from primnox2.tools.registry import ToolContext
+    ctx = ToolContext(conversation_id=turns.create_conversation()["id"])
+    made = builtins._artifact_create({"title": "Kettle &amp; Leaf", "kind": "html", "content": "<p>Tea</p>"}, ctx)
+    assert 'artifact "Kettle & Leaf"' in made["summary"]
+    kept = builtins._create_workspace({"kind": "markdown", "title": "Salt &amp; Pepper", "files": {"a.md": "x"}}, ctx)
+    assert 'workspace "Salt & Pepper"' in kept["summary"]
+    # A name with an ampersand of its own is left alone, and no name is still no name.
+    assert builtins._plain_title("R&D; AT&T") == "R&D; AT&T"
+    assert builtins._artifact_create({"title": None, "kind": "html", "content": "<p>x</p>"}, ctx)["status"] == "error"
+
+
+def test_a_model_is_not_shown_a_place_to_put_a_chart():
+    """The example said x 300, y 60, on top of the table beside it, and models copied it."""
+    from primnox2.tools import registry
+    said = registry.get("artifact_create").description
+    assert '"charts":[{"kind":"column","range":"A1:B9","title":"Cost"}]' in said and '"y":60' not in said
+
+
+def test_a_hidden_place_is_not_a_reason_to_guess():
+    from primnox2.models import gateway
+    assert "[price]" in gateway.PLACEHOLDER_NOTE and "don't guess" in gateway.PLACEHOLDER_NOTE

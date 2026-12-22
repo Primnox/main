@@ -30,7 +30,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | **Database** | The database's version. |
 | **Instructions for every chat** | What Primnox reads with every message: how you like answers, what you work on. |
 | **Your commands** | Your own `/` commands: a name, and the words it puts in the box. |
-| **Fix broken pages** | When a page Primnox just made breaks as it opens, ask the model for one fix. |
+| **Fix broken pages** | When a page Primnox just made breaks as it opens, or its Start button starts nothing, ask the model for one fix. |
 | **Notifications** | Tells you when a reply is ready, fails or needs you while Primnox is in the background. It shows the chat's title and never the reply. |
 | **Break reminders** | A gentle note after a while of use. It never stops anything. |
 | **Quiet hours** | Hours you'd rather not be working. One reminder when they begin. |

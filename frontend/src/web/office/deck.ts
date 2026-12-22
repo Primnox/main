@@ -135,6 +135,8 @@ function paragraphs(body: Element | null, styles: Styles | null, theme: Theme, l
     }
     const line = spacing('lnSpc');
     if (line?.[0] === 'x') para.lh = round(line[1], 3);
+    // An exact height, as our own decks have it: told as the share of a single line, 1.2 of the letter.
+    else if (line?.[1]) para.lh = round(line[1] / (1.2 * (Math.max(0, ...runs.map((r) => r.size ?? 0)) || 18)), 3);
     out.push(para);
   }
   return out;

@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { sheetAsXlsx } from '../src/lib/sheetXlsx';
-import { BLANK_SHEET, asText, chartData, fill, moved, readSheet, renameSheet, setBorders, setCells, setLook, shift, sortRows, worker, writeSheet, type SheetChart } from '../src/lib/sheetDoc';
+import { BLANK_SHEET, SHEET, asText, chartData, fill, moved, readSheet, renameSheet, setBorders, setCells, setLook, shift, sortRows, worker, writeSheet, type SheetChart } from '../src/lib/sheetDoc';
 
 const F = () => readSheet(JSON.stringify({ sheets: [{ name: 'Trip', rows: [['Item', 'Cost'], ['Bus', '₹1,200'], ['Rope', '₹2,500'], ['Total', '=SUM(B2:B3)']] }, { name: 'Two', rows: [['=Trip!B4*2']] }] }));
 const show = (f = F(), s = 'Trip') => (ref: [number, number]) => worker(f).show(s, ...ref).text;
@@ -60,5 +60,46 @@ describe('saved as Excel', () => {
     const b = await new Promise<Uint8Array>((ok) => { void sheetAsXlsx(f).then((x) => { const r = new FileReader(); r.onload = () => ok(new Uint8Array(r.result as ArrayBuffer)); r.readAsArrayBuffer(x); }); });
     expect(String.fromCharCode(b[0]!, b[1]!)).toBe('PK');
     if (process.env.OFFICE_OUT) writeFileSync(`${process.env.OFFICE_OUT}/made-sheet.xlsx`, b);
+  });
+});
+
+describe('a sheet as a model wrote it', () => {
+  const rows = [['Item', 'Category', 'Planned'], ['Stay, 3 nights, 1,200 a head a night', 'Stay', 18000], ['Food', 'Food', 14000], [], ['Every figure is an estimate for five people over four days, and none is a quote.']];
+  const page = (more: object = {}) => readSheet(JSON.stringify({ sheets: [{ name: 'Costs', rows, ...more }] })).sheets[0]!;
+  const chart = { kind: 'bar', range: 'A1:C3', title: 'Where it goes' };
+  /** Whether the chart lies on a cell with something in it. */
+  const covers = (p: ReturnType<typeof page>) => {
+    const lefts = [0, 0];
+    for (let c = 1; c <= p.cols; c++) lefts[c + 1] = lefts[c]! + (p.w?.[c] ?? SHEET.wide);
+    return Object.keys(p.cells).some((ref) => {
+      const [c, r] = [ref.charCodeAt(0) - 64, Number(ref.slice(1))];
+      return p.charts!.some((ch) => lefts[c]! < ch.x + SHEET.chart.w && lefts[c + 1]! > ch.x && SHEET.head + (r - 1) * SHEET.row < ch.y + SHEET.chart.h && SHEET.head + r * SHEET.row > ch.y);
+    });
+  };
+
+  it('gives a long name the width it needs, and a note by itself none', () => {
+    const p = page();
+    expect(p.w![1]).toBeGreaterThan(250);
+    expect(p.w![1]).toBeLessThanOrEqual(360);
+    expect(p.w![2]).toBeUndefined();
+  });
+  it('leaves the widths of a sheet a person has saved', () => {
+    const saved = JSON.parse(writeSheet(readSheet(JSON.stringify({ sheets: [{ name: 'A', cells: { A1: { t: rows[1]![0] }, B1: { t: 'x' } } }] }))));
+    expect(readSheet(JSON.stringify(saved)).sheets[0]!.w).toBeUndefined();
+    expect(page({ w: { 1: 90 } }).w).toEqual({ 1: 90 });
+  });
+  it('moves a chart off the numbers, and puts one where there is room when no place is given', () => {
+    expect(covers(page({ charts: [{ ...chart, x: 320, y: 40 }] }))).toBe(false);
+    const two = page({ charts: [chart, chart] });
+    expect(covers(two)).toBe(false);
+    expect(two.charts![1]!.y).toBeGreaterThanOrEqual(two.charts![0]!.y + SHEET.chart.h);
+    // Beside a long table, not two screens below it.
+    const long = readSheet(JSON.stringify({ sheets: [{ name: 'L', rows: Array.from({ length: 60 }, (_, i) => [`Row ${i}`, i]), charts: [{ ...chart, range: 'A1:B60' }] }] })).sheets[0]!;
+    expect(long.charts![0]!.y).toBeLessThan(100);
+    expect(long.charts![0]!.x).toBeGreaterThan(200);
+  });
+  it('keeps a chart where a clear place was given, or where the person put it', () => {
+    expect(page({ charts: [{ ...chart, x: 900, y: 60 }] }).charts![0]).toMatchObject({ x: 900, y: 60 });
+    expect(page({ charts: [{ ...chart, id: 'k3x', x: 50, y: 40 }] }).charts![0]).toMatchObject({ x: 50, y: 40 });
   });
 });

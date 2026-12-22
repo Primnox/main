@@ -93,7 +93,7 @@ const FIRST = META + STORAGE_SHIM + DOWNLOAD_SHIM + ESCAPE_SHIM;
 /* `allow-forms` on top of the preview sandbox. Without it the browser never
  * fires `submit`, so every "type and press Add" page was dead. Nothing can be
  * sent anywhere: the policy above says form-action 'none'. */
-const ARTIFACT_SANDBOX = `${PREVIEW_SANDBOX} allow-forms`;
+export const ARTIFACT_SANDBOX = `${PREVIEW_SANDBOX} allow-forms`;
 
 /** The page with the CSP as the very first thing in it. A meta policy only
  *  governs what comes after it, so it goes straight after `<head>` (or

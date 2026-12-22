@@ -14,7 +14,7 @@ Type in a cell; start with `=` for a formula. Formulas follow when you copy them
 - **Charts** from the cells you select
 - **Several sheets** in one file: add, rename, move, delete
 
-Primnox works in the same grid. Ask for a column, a total or a chart and it makes it with formulas, so it goes on being right when you change a number.
+Primnox works in the same grid. Ask for a column, a total or a chart and it makes it with formulas, so it goes on being right when you change a number. A new sheet's columns are as wide as their words, and a chart stands clear of the numbers until you move it.
 
 ## Ask for a CSV or Excel file
 

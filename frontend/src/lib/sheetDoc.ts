@@ -35,6 +35,53 @@ export function readArea(text: string): Area | null {
 const blank = (name: string): SheetPage => ({ name, cells: {}, rows: 100, cols: 26 });
 export const BLANK_SHEET = JSON.stringify({ v: 1, sheets: [{ name: 'Sheet1', cells: {} }] });
 
+/** What the editor draws with: a row, the letters above them, a column nobody has sized, a chart. */
+export const SHEET = { row: 29, head: 28, wide: 108, chart: { w: 440, h: 300 } } as const;
+/** About what `text` takes in the sheet's type, with the room at its sides. */
+export const widthFor = (text: string): number => Math.ceil(text.length * 7.3) + 18;
+
+/* A model gives a table and no widths, and "Stay, 3 nights, ₹1,200 a head" was cut at "Stay, 3 nigh…".
+ * Only what it wrote as `rows`: a sheet a person has saved keeps the widths they left. */
+function natural(page: SheetPage): Record<string, number> {
+  const inRow = new Map<number, number>();
+  const all = Object.entries(page.cells).map(([ref, c]) => ({ at: place(ref), c }));
+  for (const { at: [r] } of all) inRow.set(r, (inRow.get(r) ?? 0) + 1);
+  const w: Record<string, number> = {};
+  for (const { at: [r, c], c: cell } of all) {
+    // A line by itself is a note: it runs on over the empty cells beside it (SheetEditor).
+    if (!cell.t || cell.t.startsWith('=') || inRow.get(r) === 1) continue;
+    const need = Math.min(360, widthFor(cell.t) + (cell.s?.b || r === 1 ? 6 : 0));
+    if (need > (w[c] ?? SHEET.wide)) w[c] = need;
+  }
+  return w;
+}
+
+/* Where a chart goes when nobody has said, or when a model said a place that is on the numbers (it
+ * can't see the sheet; ours was "x 300, y 60" in the example it was given, and it was copied). Under a
+ * short table, where a narrow panel shows it; beside a long one. A chart the editor has saved has an
+ * `id`, and is left where the person put it. */
+function placeCharts(page: SheetPage, raw: Partial<SheetChart>[]): SheetChart[] {
+  const lefts = [0, 0];
+  for (let c = 1; c <= page.cols; c++) lefts[c + 1] = lefts[c]! + (page.w?.[c] ?? SHEET.wide);
+  const { row, head, chart } = SHEET;
+  const filled = Object.entries(page.cells).filter(([, c]) => c.t !== undefined || c.k).map(([ref]) => place(ref));
+  const [h, w] = size(page);
+  const done: SheetChart[] = [];
+  const free = (x: number, y: number) =>
+    !filled.some(([r, c]) => lefts[c]! < x + chart.w && lefts[c + 1]! > x && head + (r - 1) * row < y + chart.h && head + r * row > y)
+    && !done.some((d) => d.x < x + chart.w && d.x + chart.w > x && d.y < y + chart.h && d.y + chart.h > y);
+  for (const [i, c] of raw.entries()) {
+    const given = typeof c.x === 'number' && typeof c.y === 'number';
+    let [x, y] = [Number(c.x) || 40, Number(c.y) || 40];
+    if (c.id === undefined && !(given && free(x, y))) {
+      [x, y] = h <= 18 ? [24, head + (h + 1) * row] : [(lefts[w + 1] ?? 0) + 24, head + 12];
+      while (!free(x, y)) y += chart.h + 16;
+    }
+    done.push({ id: String(c.id ?? i), kind: c.kind ?? 'column', range: c.range!, title: c.title ?? '', x, y });
+  }
+  return done;
+}
+
 /** A sheet as it was saved, or as a model wrote it: `rows` of plain values will do. */
 export function readSheet(text: string): SheetFile {
   const raw = JSON.parse(text || '{}') as { sheets?: unknown };
@@ -58,8 +105,13 @@ export function readSheet(text: string): SheetFile {
       page.rows = Math.max(100, h + 20, typeof s?.rows === 'number' ? s.rows : 0);
       page.cols = Math.max(26, w + 4, typeof s?.cols === 'number' ? s.cols : 0);
       if (s?.w && typeof s.w === 'object') page.w = s.w as Record<string, number>;
+      else if (Array.isArray(s?.rows)) {
+        const w = natural(page);
+        if (Object.keys(w).length) page.w = w;
+      }
       if (typeof s?.freeze === 'number' && s.freeze > 0) page.freeze = Math.min(10, s.freeze);
-      if (Array.isArray(s?.charts)) page.charts = (s.charts as SheetChart[]).filter((c) => c && readArea(c.range ?? '')).map((c, i) => ({ id: String(c.id ?? i), kind: c.kind ?? 'column', range: c.range, title: c.title ?? '', x: Number(c.x) || 40, y: Number(c.y) || 40 }));
+      if (Array.isArray(s?.charts)) page.charts = (s.charts as SheetChart[]).filter((c) => c && readArea(c.range ?? ''));
+      if (page.charts) page.charts = placeCharts(page, page.charts);
       return page;
     }),
   };

@@ -30,7 +30,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { PnxDocument, PnxSlides, PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxDesktop, PnxImage, PnxMinus, PnxAdd, PnxOptions, PnxCollapse, PnxComment, PnxNote, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxEye, PnxGlobe, PnxHistory, PnxList, PnxPhone,  PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxTextLines, PnxUndo, PnxUpload, PnxWand, PnxWrench } from '@primnox/ui';
-import { ArtifactFrame, CardLinesSkeleton, svgDataUrl, type FrameHandle, type PickedElement } from '@primnox/ui';
+import { createPortal } from 'react-dom';
+import { ArtifactFrame, CardLinesSkeleton, StartCheck, mayStart, svgDataUrl, type FrameHandle, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
 import { DiagramBlock } from './DiagramBlock';
@@ -370,6 +371,9 @@ export function ArtifactPanel({
   /** Seconds until a broken page is sent back to be fixed; null when nothing is on its way. */
   const [fixIn, setFixIn] = useState<number | null>(null);
   const brokeEarly = useRef(false);
+  /** The version whose Start is to be tried: only one a reply has just made, and once. */
+  const [tryStart, setTryStart] = useState('');
+  const triedStart = useRef('');
   const fixOffered = useRef('');
   const [full, setFull] = useState(false);
   /* Restarts a page from its first line without fetching it again. */
@@ -732,6 +736,11 @@ export function ArtifactPanel({
   /* Broken as it opened, and just made: count down, then ask. Once for a version, and only
      when the answer that made it is finished. */
   const fixKey = `${id}@${shown}`;
+  useEffect(() => {
+    if (!autoFix || working || !onAsk || loaded?.kind !== 'html' || triedStart.current === fixKey || !mayStart(loaded.content)) return;
+    triedStart.current = fixKey;
+    setTryStart(fixKey);
+  }, [autoFix, working, onAsk, loaded, fixKey]);
   useEffect(() => {
     if (!autoFix || working || !onAsk || !runtime.length || !brokeEarly.current || fixOffered.current === fixKey) return;
     fixOffered.current = fixKey;
@@ -1464,6 +1473,17 @@ export function ArtifactPanel({
       }}
     >
       {resizable && !full && <ResizeHandle pane={pane} edge="left" label="Resize artifact panel" />}
+      {tryStart === fixKey && loaded?.kind === 'html' &&
+        createPortal(
+          <StartCheck
+            html={loaded.content}
+            onDone={(stuck) => {
+              setTryStart('');
+              if (stuck) onRuntimeError(stuck, true);
+            }}
+          />,
+          document.body,
+        )}
       <div className={styles.header} ref={headerRef}>
         {loaded ? (
           <TabStrip

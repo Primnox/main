@@ -327,6 +327,9 @@ def _paragraphs(body, styles: _Styles | None, theme: Theme) -> list[dict]:
         line = spacing("lnSpc")
         if line and line[0] == "x":
             para["lh"] = round(line[1], 3)
+        elif line and line[1]:
+            # An exact height, as our own decks have it: told as the share of a single line, 1.2 of the letter.
+            para["lh"] = round(line[1] / (1.2 * (max((r.get("size", 0) for r in runs), default=0) or 18)), 3)
         out.append(para)
     return out
 
