@@ -186,6 +186,8 @@ interface ShapeProps {
 }
 
 const SELECT_PAD = 6;
+/* Taken out, in Simulate: still there to put back, but not part of it. */
+const OFF = 0.3;
 const PIN_R = 9;
 const GLOW_PAD = 3;
 const BADGE_GAP = 6;
@@ -255,6 +257,7 @@ export function StudyShape({ obj, style, highlighted, appearing, reduced, onTogg
       style={{
         transform: `translate(${obj.x}px, ${obj.y}px)`,
         transition: reduced ? undefined : 'transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+        opacity: obj.tone === 'off' ? OFF : undefined,
       }}
       {...(onToggle ? {
         role: 'button',
@@ -399,7 +402,7 @@ export function StudyLinkLine({ link, from, to, style }: {
       + `L${x2 - ARROW * Math.cos(angle + 0.45)},${y2 - ARROW * Math.sin(angle + 0.45)} Z`
     : null;
   return (
-    <g data-link={`${link.src}>${link.dst}`} data-directed={link.directed ? 'true' : undefined} data-tone={link.tone || undefined}>
+    <g opacity={link.tone === 'off' ? OFF : undefined} data-link={`${link.src}>${link.dst}`} data-directed={link.directed ? 'true' : undefined} data-tone={link.tone || undefined}>
       <path d={d} className={cls} />
       {head && <path d={head} className={mergeClasses(board ? s.arrowBoard : s.arrowClean, now && (board ? s.nowArrowBoard : s.nowArrowClean))} />}
       {link.label && (

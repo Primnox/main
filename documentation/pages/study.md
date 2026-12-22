@@ -18,6 +18,29 @@ Sorting, searching, stacks, queues and lists, binary search trees and their rota
 
 Go forward and back through the steps (the `←` and `→` keys work too), answer the questions along the way, and ask about what you see. Lessons are written in the language you ask in, and wait for you under **Library › Lessons**.
 
+### Five ways to see it
+
+The buttons above a lesson show the same lesson another way:
+
+| Way | What you get |
+|---|---|
+| **Visual** | The drawing, step by step. |
+| **Story** | The lesson told as a story, a scene for each step, with the drawing above it and a list of what stands for what. Type something you like, such as football or cooking, and press **Tell another** to have it told with that. |
+| **Text** | All of it to read, with its pictures. |
+| **Code** | The method in Python, on the line this step is at. |
+| **Simulate** | Something to try out yourself. |
+
+A greyed-out button means this lesson doesn't have that one.
+
+### Simulate
+
+Change something and see what happens. Under each one is a short list of things to manage ("Fit 7 keys into 3 levels", "Trap the light: make all of it bounce back"), ticked off as you get there.
+
+- **What Primnox can draw** runs on your own numbers: add and delete keys in a tree, sort your own list and compare five sorts on it, search it, fill a stack or a queue, rewire a graph, stretch and move a curve, take a part out of a diagram to see what depended on it.
+- **Twelve science models** move as you drag a slider: a throw, a pendulum, a spring, two waves, a ray of light, two resistors, a gas, radioactive decay, a growing population, an outbreak, a market price, and money earning interest. A lesson on one of these has it by itself.
+
+The results are worked out by code, not by the model. Each science model says under it what it leaves out.
+
 ### Keeping in mind
 
 The card on the left is what your tutor answers from: your goal, the step you are on, your level, the questions you asked and the facts on the drawing. Change it and the next answer follows.

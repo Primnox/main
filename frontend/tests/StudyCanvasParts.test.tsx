@@ -95,18 +95,18 @@ describe('ask bar', () => {
 });
 
 describe('tool bar', () => {
-  it('offers the formats this version has and says which are coming', () => {
+  it('offers every format', () => {
     const onFormat = vi.fn();
-    wrap(<CanvasToolbar tool="select" onTool={vi.fn()} format="visual" onFormat={onFormat} onAddNote={vi.fn()} onBranch={vi.fn()} codeAvailable />);
+    wrap(<CanvasToolbar tool="select" onTool={vi.fn()} format="visual" onFormat={onFormat} onAddNote={vi.fn()} onBranch={vi.fn()} />);
     expect(screen.getByRole('radio', { name: 'Visual' })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('radio', { name: 'Story' })).toBeDisabled();
-    expect(screen.getByRole('radio', { name: 'Simulate' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('radio', { name: 'Code' }));
-    expect(onFormat).toHaveBeenCalledWith('code');
+    for (const [name, id] of [['Story', 'story'], ['Text', 'text'], ['Code', 'code'], ['Simulate', 'simulate']]) {
+      fireEvent.click(screen.getByRole('radio', { name }));
+      expect(onFormat).toHaveBeenLastCalledWith(id);
+    }
   });
 
   it('a lesson without code can\'t switch to Code', () => {
-    wrap(<CanvasToolbar tool="select" onTool={vi.fn()} format="visual" onFormat={vi.fn()} onAddNote={vi.fn()} onBranch={vi.fn()} codeAvailable={false} />);
+    wrap(<CanvasToolbar tool="select" onTool={vi.fn()} format="visual" onFormat={vi.fn()} onAddNote={vi.fn()} onBranch={vi.fn()} missing={{ code: 'This lesson has no code to show' }} />);
     expect(screen.getByRole('radio', { name: 'Code' })).toBeDisabled();
   });
 });

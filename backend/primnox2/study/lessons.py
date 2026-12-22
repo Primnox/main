@@ -27,7 +27,7 @@ from ..ids import new_id
 from ..storage import db
 from ..cognition import drift
 from ..models import oneshot, spend
-from . import ask as asking, courses, engines, generate, material, service, skeleton, validate
+from . import ask as asking, courses, engines, generate, material, service, simulate, skeleton, validate
 from .plan_schema import LEVELS, SCHEMA_VERSION
 
 log = logging.getLogger(__name__)
@@ -274,7 +274,8 @@ def get(lesson_id: str) -> dict | None:
             "objects": [_object(o) for o in db.connect().execute(
                 "SELECT * FROM study_canvas_objects WHERE lesson_id = ? AND deleted_at IS NULL"
                 " ORDER BY created_at", (lesson_id,)).fetchall()],
-            "try_value": None if (lesson or {}).get("rest") else _try_value_kind(lesson)}
+            "try_value": None if (lesson or {}).get("rest") else _try_value_kind(lesson),
+            "simulate": simulate.available((lesson or {}).get("engine"))}
 
 
 def _object(row) -> dict:

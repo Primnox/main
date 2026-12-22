@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Simulate: try it out instead of reading about it.** The button in a lesson was greyed out. Now you put your own
+  numbers through what the lesson taught: grow a tree and watch it rotate, sort your own list five ways, rewire a graph,
+  move a curve, take a part out of a diagram. A lesson on one of twelve science topics (throws, pendulums, springs, waves,
+  light, circuits, gases, decay, populations, outbreaks, prices, interest) has a model with sliders that moves as you drag.
+  Each comes with a few things to manage, ticked off as you do. Code works out every result, not the model.
+- **Story: the same lesson, told as one.** Also greyed out before. Each step becomes a scene, with the drawing above it
+  and a list of what stands for what. Type something you like and it is told with that. A scene that gets a number wrong
+  or gives away a question's answer is written again.
 - **"Keeping in mind" is what your tutor keeps in mind.** The card in a lesson listed your goal, your level and what you
   had asked, but an answer never read it: you could reword or remove anything and nothing changed. Now the next answer
   follows it, and a follow-up like "and why is that?" knows what you asked before.

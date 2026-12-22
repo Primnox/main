@@ -152,16 +152,16 @@ const icon = (d: string) => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d={d} /></svg>
 );
 
-const FORMATS: { id: LessonFormat; label: string; ready: boolean }[] = [
-  { id: 'visual', label: 'Visual', ready: true },
-  { id: 'story', label: 'Story', ready: false },
-  { id: 'text', label: 'Text', ready: true },
-  { id: 'code', label: 'Code', ready: true },
-  { id: 'simulate', label: 'Simulate', ready: false },
+const FORMATS: { id: LessonFormat; label: string }[] = [
+  { id: 'visual', label: 'Visual' },
+  { id: 'story', label: 'Story' },
+  { id: 'text', label: 'Text' },
+  { id: 'code', label: 'Code' },
+  { id: 'simulate', label: 'Simulate' },
 ];
 
 export function CanvasToolbar({
-  tool, onTool, format, onFormat, onAddNote, onBranch, codeAvailable,
+  tool, onTool, format, onFormat, onAddNote, onBranch, missing = {},
 }: {
   tool: CanvasTool;
   onTool: (t: CanvasTool) => void;
@@ -169,7 +169,8 @@ export function CanvasToolbar({
   onFormat: (f: LessonFormat) => void;
   onAddNote: () => void;
   onBranch: () => void;
-  codeAvailable: boolean;
+  /* The formats this lesson can't be shown in, and why. */
+  missing?: Partial<Record<LessonFormat, string>>;
 }) {
   const s = useStyles();
   const toolBtn = (t: CanvasTool, label: string, d: string) => (
@@ -196,7 +197,7 @@ export function CanvasToolbar({
       <div className={s.sep} aria-hidden="true" />
       <div role="radiogroup" aria-label="Lesson format" style={{ display: 'flex', columnGap: 4 }}>
         {FORMATS.map((f) => {
-          const usable = f.ready && (f.id !== 'code' || codeAvailable);
+          const usable = !missing[f.id];
           const button = (
             <button
               key={f.id}
@@ -211,7 +212,7 @@ export function CanvasToolbar({
             </button>
           );
           return usable ? button : (
-            <Tooltip key={f.id} content={f.ready ? 'This lesson has no code to show' : 'Not in this version yet'} relationship="description" withArrow>
+            <Tooltip key={f.id} content={missing[f.id] ?? ''} relationship="description" withArrow>
               <span>{button}</span>
             </Tooltip>
           );

@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 324 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 327 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -311,11 +311,14 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `DELETE` `/lessons/{lesson_id}/objects/{object_id}` | Delete object. |
 | `POST` `/lessons/{lesson_id}/predict` | Predict. |
 | `POST` `/lessons/{lesson_id}/settings` | Set settings. |
+| `POST` `/lessons/{lesson_id}/simulate` | Run the lesson's engine on the learner's own settings, or on the lesson's with none: frames to play, what was counted and the goals reached. |
 | `GET` `/lessons/{lesson_id}/state` | Get state. |
 | `POST` `/lessons/{lesson_id}/state/edit` | Edit state. |
 | `POST` `/lessons/{lesson_id}/state/remove` | Remove state. |
 | `POST` `/lessons/{lesson_id}/state/restore` | Restore state. |
 | `POST` `/lessons/{lesson_id}/step` | Set step. |
+| `GET` `/lessons/{lesson_id}/story` | The lesson told as a story, a scene for each step, or how far along it is. |
+| `POST` `/lessons/{lesson_id}/story` | Have the model write the lesson as a story, set in the world `about` names if it names one. |
 
 ## limits
 

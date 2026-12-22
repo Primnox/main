@@ -93,7 +93,7 @@ Measured on a fixed set of 20 CS topic prompts (trees, sorting, searching, stack
 
 - **Local voice narration:** Kokoro-82M (Apache-2.0, CPU-friendly) with word timestamps. Maths symbols are rewritten to spoken form first.
 - A comic style.
-- **Simulate:** physics templates on a permissive engine (Matter.js or Rapier, MIT and Apache-2.0). Not PhET, which went non-commercial in March 2026.
+- **Simulate:** built without a physics engine: the lesson's own engines run on the learner's inputs, and twelve closed-form or stepped models in `frontend/src/app/views/study/models/`. The first idea was physics templates on a permissive engine (Matter.js or Rapier, MIT and Apache-2.0). Not PhET, which went non-commercial in March 2026.
 
 ### Out of scope
 

@@ -30,7 +30,11 @@ import { AskBar, CanvasToolbar, CodeLesson, TextLesson, type LessonFormat } from
 import { snippetFor } from './study/codeSnippets';
 import { StudyCoursePage, StudyHome, lessonToContinue } from './study/StudyHome';
 import { StudyCourseForm } from './study/StudyCourseForm';
+import { StudyStory } from './study/StudyStory';
 import { StudyReview } from './study/StudyReview';
+import { EngineSimulator } from './study/EngineSimulator';
+import { ModelSimulator } from './study/ModelSimulator';
+import { modelFor } from './study/models/models';
 import { StudyMaterialPicker } from './study/StudyMaterialPicker';
 import { failed } from '../../lib/notice';
 
@@ -219,7 +223,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   const [busy, setBusy] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
   const [tool, setTool] = useState<CanvasTool>('select');
-  const [format, setFormat] = useState<LessonFormat>('visual');
+  const [wanted, setWanted] = useState<LessonFormat>('visual');
   const [selection, setSelection] = useState<string[]>([]);
   const [connectFrom, setConnectFrom] = useState<string | null>(null);
   const [models, setModels] = useState<ModelProfiles | null>(null);
@@ -536,7 +540,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
 
   const openLesson = (id: string, at?: number) => {
     setStarting(false);
-    setFormat('visual');
+    setWanted('visual');
     setScreen('lesson');
     if (id === selected && detail?.id === id) {
       if (at !== undefined && at !== detail.current_step) goToStep(at);
@@ -666,7 +670,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
     }
     setStartCourse(null);
     setStarting(false);
-    setFormat('visual');
+    setWanted('visual');
     setScreen('lesson');
     setSelected(null); // not the last lesson while this one is made
     setBusy(true);
@@ -848,6 +852,22 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
     void refresh();
   };
 
+  /* What the lesson can be tried out on. An algorithm is its own engine; a
+     topic a science model covers is better served by it than by moving the
+     lesson's formula or taking a part out of its diagram. */
+  const engineRuns = detail?.simulate ?? null;
+  const model = engineRuns && !['maths', 'diagram'].includes(engineRuns) ? null : modelFor(detail?.title, detail?.topic);
+  const simulator = !detail || !playable ? null
+    : model ? <ModelSimulator key={detail.id} lessonId={detail.id} model={model} />
+      : engineRuns ? <EngineSimulator key={detail.id} lessonId={detail.id} engine={engineRuns} /> : null;
+  // Known only once the lesson is here: until then nothing is said to be missing.
+  const missing: Partial<Record<LessonFormat, string>> = playable ? {
+    ...(snippetFor(playable) ? {} : { code: 'This lesson has no code to show' }),
+    ...(simulator ? {} : { simulate: 'This lesson has nothing to try out' }),
+  } : {};
+  // The way last picked, or the drawing where this lesson doesn't have it.
+  const format = missing[wanted] ? 'visual' : wanted;
+
   // ── connectors ────────────────────────────────────────────────────────────
   const lessonCard = '[data-canvas-part="lesson"]';
   const connectors: ConnectorSpec[] = [];
@@ -900,8 +920,10 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
       />
     );
   } else if (playable && beats.length > 0) {
-    if (format === 'text') middle = <TextLesson lesson={playable} step={step} onStep={goToStep} />;
-    else if (format === 'code' && snippetFor(playable)) middle = <CodeLesson lesson={playable} step={step} onStep={goToStep} />;
+    if (format === 'simulate') middle = simulator;
+    else if (format === 'text') middle = <TextLesson lesson={playable} step={step} onStep={goToStep} />;
+    else if (format === 'code') middle = <CodeLesson lesson={playable} step={step} onStep={goToStep} />;
+    else if (format === 'story') middle = <StudyStory lessonId={detail.id} lesson={playable} step={step} answers={initialAnswers} onStep={goToStep} onAnswer={answer} />;
     else {
       middle = (
         <StudyStage
@@ -1054,10 +1076,10 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
               tool={tool}
               onTool={(t) => { setTool(t); setConnectFrom(null); }}
               format={format}
-              onFormat={setFormat}
+              onFormat={setWanted}
               onAddNote={addNote}
               onBranch={() => askInput.current?.focus()}
-              codeAvailable={!!playable && !!snippetFor(playable)}
+              missing={missing}
             />
             {tool === 'connect' && (
               <div className={s.hint} role="status">
@@ -1090,7 +1112,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
               onDelete={() => void removeLesson()}
               onCheckpoint={() => {
                 const open = predictionBeats.find((b) => !answeredSteps.has(b.index)) ?? predictionBeats[0];
-                if (open) { setFormat('visual'); goToStep(open.index); }
+                if (open) { setWanted('visual'); goToStep(open.index); }
               }}
             />
           </div>

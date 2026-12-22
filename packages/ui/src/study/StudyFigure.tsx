@@ -68,7 +68,13 @@ const useStyles = makeStyles({
   },
 });
 
-export function StudyFigure({ frame, label, height = MIN_H }: { frame: StudyFrame; label: string; height?: number }) {
+export function StudyFigure({ frame, label, height = MIN_H, onPick }: {
+  frame: StudyFrame;
+  label: string;
+  height?: number;
+  /* Clicking an object: in Simulate, the graph node to start at or the part to take out. */
+  onPick?: (id: string) => void;
+}) {
   const s = useStyles();
   const vars = useStudyVars();
   const reduced = usePrefersReducedMotion();
@@ -85,7 +91,7 @@ export function StudyFigure({ frame, label, height = MIN_H }: { frame: StudyFram
   const before = previous.current ? new Set(previous.current.objects.map((o) => o.id)) : null;
   useEffect(() => () => { previous.current = null; }, []);
   return (
-    <svg className={s.svg} viewBox={`0 0 ${CARD_W} ${height}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={label} style={vars}>
+    <svg className={s.svg} viewBox={`0 0 ${CARD_W} ${height}`} preserveAspectRatio="xMidYMid meet" role={onPick ? 'group' : 'img'} aria-label={label} style={vars}>
       <g
         style={{
           transform: `translate(${fit.tx}px, ${fit.ty}px) scale(${fit.k})`,
@@ -103,7 +109,7 @@ export function StudyFigure({ frame, label, height = MIN_H }: { frame: StudyFram
         </g>
         {frame.objects.map((obj) => (
           <StudyShape key={obj.id} obj={obj} style="clean" highlighted={highlighted.has(obj.id)}
-            appearing={!!before && !before.has(obj.id)} reduced={reduced} drawSeconds={1.5} />
+            appearing={!!before && !before.has(obj.id)} reduced={reduced} drawSeconds={1.5} onToggle={onPick} />
         ))}
       </g>
     </svg>

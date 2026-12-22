@@ -486,6 +486,10 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Pages of a course's material a lesson started in it is given to quote.",
        "Every planning call carries them, so more pages make each step slower "
        "to write on a local model; fewer leave a lesson little to cite."),
+    _t("drawing.story_max_words", 70, int, 25, 160,
+       "Longest scene when a lesson is told as a story.",
+       "There is a scene for each step, all written in one call, so longer scenes make the whole "
+       "story slower to arrive; very short ones lose why a thing happens."),
     # ── Review (study/review.py) ────────────────────────────────────────────
     _t("review.retention", 0.9, float, 0.7, 0.97,
        "Chance of remembering at which a lesson's question is asked again.",

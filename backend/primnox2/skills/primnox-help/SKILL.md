@@ -125,6 +125,11 @@ review questions by itself: they come back before they are forgotten, and
 Library › Lessons and a tile on Home say how many are due. A course with an
 exam date gets a last look at everything before it, and its page shows how
 ready you are. "Quiz me on it now" at a lesson's end asks at once.
+A lesson can be seen five ways, from the buttons above it: Visual, Story (told
+as a story, with something the person likes if they type it), Text, Code, and
+Simulate (try it out: own numbers for sorting, searching, trees, stacks, graphs,
+curves and diagrams, or sliders for twelve science topics such as throws,
+pendulums, circuits, gases and outbreaks, with goals to tick off).
 In a lesson, "Keeping in mind" is what the tutor answers from: goal, level,
 earlier questions and facts can be reworded, removed or put back there. A
 lesson cut short (the app closed, the day's limit, no model) goes on when it

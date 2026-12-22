@@ -17,7 +17,7 @@ export interface StudyObject {
   /* What the engine knows beyond the label: a tree node's balance ("+2"),
      a graph node's visit order. Drawn beside the object. */
   badge?: string;
-  tone?: 'alert' | 'visited' | 'frontier' | '' | string;
+  tone?: 'alert' | 'visited' | 'frontier' | 'off' | '' | string;
   /* Maths only: the line as LaTeX, typeset by KaTeX (text keeps the readable
      form), and a plot's grid, axes or curve as SVG path data in the object's
      own coordinates. */
@@ -49,7 +49,8 @@ export interface StudyLink {
   label: string;
   kind: 'edge' | 'connect' | string;
   directed?: boolean;
-  /* "now": the arrow this step added (a diagram's newest, a sequence's latest message). */
+  /* "now": the arrow this step added (a diagram's newest, a sequence's latest message).
+     "off": from or to a part taken out in Simulate. */
   tone?: string;
 }
 

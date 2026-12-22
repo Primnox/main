@@ -2057,6 +2057,18 @@ export const api = {
     fetch(`${API}/lessons/${encodeURIComponent(id)}/continue`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ auto }),
     }).then(json),
+  lessonStory: (id: string): Promise<LessonStory> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/story`).then(json),
+  /** Have the lesson told as a story, if it isn't yet or `again` is set. */
+  tellLessonStory: (id: string, what: { about?: string; again?: boolean }): Promise<LessonStory> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/story`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(what),
+    }).then(json),
+  /** The lesson's engine run on the learner's own settings, or on the lesson's with none. */
+  simulateLesson: (id: string, inputs: SimulateInputs | null): Promise<SimulateRun> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/simulate`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ inputs }),
+    }).then(json),
   setLessonStep: (id: string, step: number): Promise<LessonDetail> =>
     fetch(`${API}/lessons/${encodeURIComponent(id)}/step`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step }),
@@ -2312,6 +2324,53 @@ export type LessonBranch = {
   created_at: number;
 };
 
+/** A lesson told as a story (study/story.py): a scene for each step. */
+export type LessonStory = {
+  /** waiting: for the lesson itself to be written. */
+  status: 'none' | 'waiting' | 'writing' | 'ready' | 'failed';
+  story: {
+    title: string;
+    /** The world the learner asked for, or ''. */
+    about: string;
+    cast: { in_story: string; in_lesson: string }[];
+    /** plain: the lesson's own words, where no scene passed the checks. */
+    scenes: { text: string; plain: boolean }[];
+  } | null;
+  /** Why there is none, or why telling it again didn't work. */
+  reason: string | null;
+  limit_reached: boolean;
+};
+
+/** The settings of a lesson's engine in Simulate (study/simulate.py), those the engine has. */
+export type SimulateInputs = {
+  ops?: [string, string | number | null][];
+  balanced?: boolean;
+  array?: number[];
+  algorithm?: string;
+  target?: number;
+  kind?: 'stack' | 'queue' | 'both';
+  nodes?: string[];
+  edges?: [string, string][];
+  directed?: boolean;
+  start?: string;
+  expression?: string;
+  stretch?: number;
+  right?: number;
+  up?: number;
+  removed?: string[];
+};
+export type SimulateEngine = 'avl' | 'sorting' | 'search' | 'linear' | 'graph' | 'maths' | 'diagram';
+export type SimulateRun = {
+  engine: SimulateEngine;
+  inputs: SimulateInputs;
+  frames: { frame: StudyFrame; event: string }[];
+  counts: { label: string; value: string }[];
+  /** Sorting only: every sort's comparisons and moves on the same list. */
+  table: { label: string; values: number[]; now: boolean }[];
+  note: string;
+  goals: { id: string; text: string; done: boolean }[];
+};
+
 /** Something the learner put on the canvas: a sticky note, for now. */
 export type LessonCanvasObject = {
   id: string;
@@ -2354,6 +2413,8 @@ export type LessonDetail = LessonSummary & {
       at all (the rest have Primnox's own wording), and whether to go on with it
       by itself when the lesson is opened. Null when it is all written. */
   unwritten?: { steps: number; missing: number; auto: boolean } | null;
+  /** The engine Simulate can run for this lesson, or null. */
+  simulate?: SimulateEngine | null;
 };
 
 export type ModelProfileRow = {

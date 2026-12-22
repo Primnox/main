@@ -259,4 +259,30 @@ describe('the Study screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back to Study' }));
     expect(await screen.findByRole('region', { name: 'Your lessons' })).toBeInTheDocument();
   });
+
+  it('a lesson its engine can run is tried in Simulate, one on a science topic gets its model, and any other says so', async () => {
+    lessons = [
+      make('ls_sim1', 'Growing trees', { simulate: 'avl' }),
+      make('ls_sim2', 'Projectile motion', { engine: null }),
+      make('ls_sim3', 'The French Revolution', { engine: null }),
+    ];
+    hook = (m, p) => (p.endsWith('/simulate') ? ok({
+      engine: 'avl', inputs: { ops: [['insert', 30]], balanced: true }, counts: [], table: [], note: '', goals: [],
+      frames: [{ frame: sampleAvlLesson.beats[2].frames[0], event: 'Insert 30.' }],
+    }) : undefined);
+    show();
+    await openFromHome('Growing trees');
+    fireEvent.click(await screen.findByRole('radio', { name: 'Simulate' }));
+    expect(await screen.findByText('Grow the tree yourself')).toBeInTheDocument();
+    const path = () => within(screen.getByRole('region', { name: 'Lesson path' }));
+    fireEvent.click(path().getByRole('button', { name: /Projectile motion/ }));
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Visual' })).toHaveAttribute('aria-checked', 'true'));
+    fireEvent.click(screen.getByRole('radio', { name: 'Simulate' }));
+    expect(await screen.findByRole('region', { name: 'Throw something, a simulation' })).toBeInTheDocument();
+    expect(calls.filter((c) => c.path.endsWith('/simulate'))).toHaveLength(1);   // the model asks nobody
+    fireEvent.click(path().getByRole('button', { name: /French Revolution/ }));
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Simulate' })).toBeDisabled());
+    expect(screen.getByRole('radio', { name: 'Visual' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.queryByRole('region', { name: /a simulation/ })).toBeNull();
+  });
 });

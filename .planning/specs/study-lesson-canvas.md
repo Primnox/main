@@ -76,7 +76,7 @@ Success, measured on the same 20 CS topics as the pipeline, on Gemma 4 26B-A4B (
    - **Text:** the same plan as prose with the static figures.
    - **Code:** Python for the engine's operation, line-aligned with the current step, read-only.
 
-   Story and Simulate are out of scope.
+   Story and Simulate were out of scope for V1. Both exist now: `study/story.py`, `study/simulate.py` and `frontend/src/app/views/study/models/`.
 9. **Depth and style switches.** Beginner or Detailed, and whiteboard or clean diagram, through the pipeline's reuse rules. The learner's own notes and object positions are kept.
 10. **Persistence.**
     - Lessons, plans, canvas objects (positions included), branches, notes, current step and attempts are saved in `primnox.db`.
@@ -102,7 +102,7 @@ Success, measured on the same 20 CS topics as the pipeline, on Gemma 4 26B-A4B (
 - Subjects other than CS.
 - Primnox Web.
 - Collaboration.
-- Story and Simulate formats.
+- Story and Simulate formats (added since).
 
 ## Data model
 

@@ -47,6 +47,10 @@ const DARK = {
   alertText: '#F2B8B3',
   alertGlow: 'rgba(229,115,107,.12)',
   amber: '#E8B44A',
+  // Lines of a chart after the first, which is `brand`. Checked together on the
+  // card: told apart with every common colour blindness, 3:1 against it.
+  series2: '#C4831F',
+  series3: '#2F9C86',
   input: '#111111',
   askBorder: '#303030',
   askShadow: '0 24px 60px rgba(0,0,0,.6)',
@@ -109,6 +113,8 @@ const LIGHT: Palette = {
   alertText: '#9B2E29',
   alertGlow: 'rgba(194,69,63,.12)',
   amber: '#B7791F',
+  series2: '#C77D0A',
+  series3: '#168A6E',
   input: '#FFFFFF',
   askBorder: '#D4D6EE',
   askShadow: '0 16px 40px rgba(20,20,40,.14)',

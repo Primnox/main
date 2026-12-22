@@ -51,6 +51,19 @@ describe('StudyFigure', () => {
     expect(node('n20')).toHaveAttribute('data-animate', 'true');
   });
 
+  it('says which part was clicked, and shows one that was taken out as faint', () => {
+    const picked: string[] = [];
+    const off = frame(1);
+    const { container } = wrap(<StudyFigure frame={{ ...off, objects: off.objects.map((o) => (o.id === 'n20' ? { ...o, tone: 'off' as const } : o)) }}
+      label="Pick one" onPick={(id) => picked.push(id)} />);
+    // A picture's contents aren't read out, so one with things to press is a group.
+    expect(screen.getByRole('group', { name: 'Pick one' })).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Pick one' })).toBeNull();
+    fireEvent.click(container.querySelector('[data-object-id="n20"]')!);
+    expect(picked).toEqual(['n20']);
+    expect(container.querySelectorAll('[opacity="0.3"], [style*="opacity: 0.3"]').length).toBeGreaterThan(0);
+  });
+
   it('is as tall as its drawing needs, within reason, and nothing with nothing to draw', () => {
     const at = (h: number, shape = 'array_cell'): StudyFrame =>
       ({ objects: [{ ...frame(0).objects[0], shape, x: 0, y: 0, w: 60, h }], links: [], highlight: [] }) as unknown as StudyFrame;

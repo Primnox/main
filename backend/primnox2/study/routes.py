@@ -15,7 +15,7 @@ import logging
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, StrictInt, StrictStr
 
-from . import chat_offers, courses, lessons, material, review, state
+from . import chat_offers, courses, lessons, material, review, simulate, state, story
 
 log = logging.getLogger(__name__)
 
@@ -60,6 +60,15 @@ class SettingsBody(BaseModel):
 
 class ContinueBody(BaseModel):
     auto: bool = False
+
+
+class StoryBody(BaseModel):
+    about: str = Field(default="", max_length=story.ABOUT_MAX_CHARS * 2)
+    again: bool = False
+
+
+class SimulateBody(BaseModel):
+    inputs: dict | None = None
 
 
 class StateKeyBody(BaseModel):
@@ -187,6 +196,33 @@ def continue_lesson(lesson_id: str, body: ContinueBody) -> dict:
     """Have the model write the steps a lesson is missing, or still has in Primnox's own words. `auto`
     is the screen going on by itself, which only happens where the model never answered."""
     return _found(lessons.resume(lesson_id, auto=body.auto))
+
+
+@router.get("/lessons/{lesson_id}/story")
+def get_story(lesson_id: str) -> dict:
+    """The lesson told as a story, a scene for each step, or how far along it is."""
+    return _found(story.get(lesson_id))
+
+
+@router.post("/lessons/{lesson_id}/story")
+def tell_story(lesson_id: str, body: StoryBody) -> dict:
+    """Have the model write the lesson as a story, set in the world `about` names if it names one. Returns at
+    once with status `writing`, or with the story there is unless `again` asks for another."""
+    try:
+        return _found(story.tell(lesson_id, body.about, again=body.again))
+    except story.StoryError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/lessons/{lesson_id}/simulate")
+def simulate_lesson(lesson_id: str, body: SimulateBody) -> dict:
+    """Run the lesson's engine on the learner's own settings, or on the lesson's with none: frames to play, what
+    was counted and the goals reached. Nothing is saved."""
+    lesson = (_found(lessons.get(lesson_id)) or {}).get("lesson") or {}
+    try:
+        return simulate.run(lesson.get("engine"), body.inputs)
+    except simulate.SimulateError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.get("/drift/summary")
