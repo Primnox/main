@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import { FinishAnnouncer, endedSay } from '../src/app/finishAnnounce';
+import { WorkLine } from '../src/app/WorkLine';
 
 /* Tracker 2.8: a reply's words are never announced as they stream; its end
    is announced once. */
@@ -56,12 +57,18 @@ describe('FinishAnnouncer', () => {
 });
 
 describe('nothing counts out loud', () => {
-  it("Code's working line keeps its seconds out of the status region", () => {
-    const src = readFileSync(resolve(__dirname, '../src/app/views/CodeView.tsx'), 'utf8');
-    // The live line: only the words are a live region; the timer sits beside it, hidden.
-    const block = src.slice(src.indexOf('function LiveLine'));
-    const status = block.slice(block.indexOf('role="status"'), block.indexOf('className={styles.liveTime}'));
-    expect(status).not.toMatch(/secs/);
-    expect(block).toMatch(/<span className=\{styles\.liveTime\} aria-hidden="true">\s*\{fmtElapsed\(secs\)\}/);
+  it('the working line, in Chat and in Code, keeps its seconds out of the status region', () => {
+    const { container } = render(<WorkLine mark={null} label="Running the tests…" secs={42} note="2/5" />);
+    // Only the words are a live region; the timer sits beside it, hidden.
+    const status = container.querySelector('[role="status"]')!;
+    expect(status.textContent).toBe('Running the tests…');
+    const time = container.querySelector('.pnx-work-time')!;
+    expect(time.textContent).toBe('42s · 2/5');
+    expect(time.getAttribute('aria-hidden')).toBe('true');
+    expect(status.contains(time)).toBe(false);
+    // Both draw it with this one component.
+    for (const view of ['ChatView', 'CodeView']) {
+      expect(readFileSync(resolve(__dirname, `../src/app/views/${view}.tsx`), 'utf8')).toMatch(/<WorkLine\b/);
+    }
   });
 });

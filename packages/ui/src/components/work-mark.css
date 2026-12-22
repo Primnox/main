@@ -1,0 +1,80 @@
+/* WorkMark: four drops in a 20px box. A shape is only where each drop sits (--x, --y) and how big it
+ * is (--s), so going from one kind of work to the next is four short moves. translate, scale, rotate
+ * and opacity throughout: nothing here is redrawn (DESIGN.md, "Motion that costs nothing"). */
+.pnx-wm { position: relative; display: inline-block; flex: none; width: 20px; height: 20px; }
+.pnx-wm > b {
+  position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px;
+  translate: var(--x, 0) var(--y, 0); scale: var(--s, 1);
+  transition: translate 460ms var(--pnx-ease-out), scale 460ms var(--pnx-ease-out);
+}
+.pnx-wm > b:nth-child(2) { transition-delay: 30ms; }
+.pnx-wm > b:nth-child(3) { transition-delay: 60ms; }
+.pnx-wm > b:nth-child(4) { transition-delay: 90ms; }
+.pnx-wm i { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--pnx-main, #8e95e1); }
+.pnx-wm > b:first-child i { background: var(--pnx-light, #c2c4ef); }
+
+/* Waiting its turn: three in a row, one after another, slowly. */
+.pnx-wm[data-kind='wait'] > b { --s: 0.8; }
+.pnx-wm[data-kind='wait'] > :nth-child(1) { --x: -6px; }
+.pnx-wm[data-kind='wait'] > :nth-child(3) { --x: 6px; }
+.pnx-wm[data-kind='wait'] > :nth-child(4) { --s: 0; }
+.pnx-wm[data-kind='wait'] i { animation: pnx-wm-dim 2.4s ease-in-out infinite; }
+
+/* Thinking: one drop, breathing. */
+.pnx-wm[data-kind='think'] > b { --s: 0; }
+.pnx-wm[data-kind='think'] > :first-child { --s: 1.5; }
+.pnx-wm[data-kind='think'] i { animation: pnx-wm-breathe 1.8s ease-in-out infinite; }
+
+/* Looking something up: a comet going round. */
+.pnx-wm[data-kind='look'] { animation: pnx-wm-turn 1.5s linear infinite; }
+.pnx-wm[data-kind='look'] > :nth-child(1) { --x: 0; --y: -6.5px; --s: 1.1; }
+.pnx-wm[data-kind='look'] > :nth-child(2) { --x: -5.2px; --y: -3.9px; --s: 0.85; }
+.pnx-wm[data-kind='look'] > :nth-child(3) { --x: -6.4px; --y: 1.6px; --s: 0.62; }
+.pnx-wm[data-kind='look'] > :nth-child(4) { --x: -3.2px; --y: 5.7px; --s: 0.42; }
+
+/* Reading: four on two lines, moving along them. */
+.pnx-wm[data-kind='read'] > b { --s: 0.8; }
+.pnx-wm[data-kind='read'] > :nth-child(1) { --x: -5px; --y: -3.5px; }
+.pnx-wm[data-kind='read'] > :nth-child(2) { --x: 2px; --y: -3.5px; }
+.pnx-wm[data-kind='read'] > :nth-child(3) { --x: -5px; --y: 3.5px; }
+.pnx-wm[data-kind='read'] > :nth-child(4) { --x: 2px; --y: 3.5px; }
+.pnx-wm[data-kind='read'] i { animation: pnx-wm-along 1.6s var(--pnx-ease-inout) infinite; }
+
+/* Running something: stairs, each hopping in turn. */
+.pnx-wm[data-kind='run'] > b { --s: 0.85; }
+.pnx-wm[data-kind='run'] > :nth-child(1) { --x: -6.5px; --y: -4.5px; }
+.pnx-wm[data-kind='run'] > :nth-child(2) { --x: -2.2px; --y: -1.5px; }
+.pnx-wm[data-kind='run'] > :nth-child(3) { --x: 2.2px; --y: 1.5px; }
+.pnx-wm[data-kind='run'] > :nth-child(4) { --x: 6.5px; --y: 4.5px; }
+.pnx-wm[data-kind='run'] i { animation: pnx-wm-hop 1.2s ease-in-out infinite; }
+
+/* Making something: a square that turns a quarter at a time. */
+.pnx-wm[data-kind='make'] { animation: pnx-wm-quarter 1.6s var(--pnx-ease-inout) infinite; }
+.pnx-wm[data-kind='make'] > :nth-child(1) { --x: -4px; --y: -4px; }
+.pnx-wm[data-kind='make'] > :nth-child(2) { --x: 4px; --y: -4px; }
+.pnx-wm[data-kind='make'] > :nth-child(3) { --x: 4px; --y: 4px; }
+.pnx-wm[data-kind='make'] > :nth-child(4) { --x: -4px; --y: 4px; }
+
+/* Gathering what is known: three come in to the one in the middle. */
+.pnx-wm[data-kind='gather'] > :nth-child(1) { --s: 1.15; }
+.pnx-wm[data-kind='gather'] > :nth-child(2) { --y: -7px; --s: 0.7; --in: 0 6px; }
+.pnx-wm[data-kind='gather'] > :nth-child(3) { --x: 6.2px; --y: 3.8px; --s: 0.7; --in: -6px -3.6px; }
+.pnx-wm[data-kind='gather'] > :nth-child(4) { --x: -6.2px; --y: 3.8px; --s: 0.7; --in: 6px -3.6px; }
+.pnx-wm[data-kind='gather'] > :not(:first-child) i { animation: pnx-wm-in 1.8s var(--pnx-ease-inout) infinite; }
+
+.pnx-wm > b:nth-child(2) i { animation-delay: 0.14s !important; }
+.pnx-wm > b:nth-child(3) i { animation-delay: 0.28s !important; }
+.pnx-wm > b:nth-child(4) i { animation-delay: 0.42s !important; }
+
+@keyframes pnx-wm-dim { 0%, 70%, 100% { opacity: 0.35; } 35% { opacity: 1; } }
+@keyframes pnx-wm-breathe { 0%, 100% { scale: 0.7; opacity: 0.6; } 50% { scale: 1; opacity: 1; } }
+@keyframes pnx-wm-turn { to { rotate: 360deg; } }
+@keyframes pnx-wm-along { 0%, 100% { translate: 0 0; } 50% { translate: 4px 0; } }
+@keyframes pnx-wm-hop { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 0 -4px; } }
+@keyframes pnx-wm-quarter { 60%, 100% { rotate: 90deg; } }
+@keyframes pnx-wm-in { 0% { translate: 0 0; opacity: 0.4; } 55% { opacity: 1; } 80%, 100% { translate: var(--in); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pnx-wm, .pnx-wm i { animation: none !important; }
+  .pnx-wm > b { transition: none; }
+}

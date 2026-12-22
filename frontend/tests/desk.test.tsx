@@ -6,7 +6,7 @@ import { api } from '../src/lib/crs';
 import { Desk, DeskContext, type DeskActions } from '../src/app/desk/Desk';
 import { COLOURS, colourOf, dress } from '../src/app/desk/colours';
 import { wordCount } from '../src/app/desk/Cover';
-import { arrange, eventLine, SLOTS } from '../src/app/desk/things';
+import { arrange, eventBig, eventLine, SLOTS } from '../src/app/desk/things';
 
 const now = new Date(2026, 11, 17, 12);
 const chat = (id: string, at: number, extra = {}) => ({ id, title: `Chat ${id}`, updated_at: at, turn_count: 1, ...extra });
@@ -51,6 +51,14 @@ describe('what is on the desk', () => {
   it('says when an event is the way you would', () => {
     expect(eventLine(event, now)).toMatch(/^Tomorrow at 10/);
     expect(eventLine({ ...event, all_day: true, location: 'Mysuru' }, now)).toBe('Tomorrow, Mysuru');
+  });
+  it('counts down to an event within the hour, then says Now until it ends', () => {
+    const at = (h: number, m: number) => new Date(2026, 11, 18, h, m);
+    expect(eventBig(event, at(8, 59))).toBeUndefined();
+    expect(eventBig(event, at(9, 12))).toBe('48 min');
+    expect(eventBig(event, at(10, 5))).toBe('Now');
+    expect(eventLine(event, at(10, 5))).toMatch(/^Until 10:45/);
+    expect(eventBig({ ...event, all_day: true }, at(9, 12))).toBeUndefined();
   });
 });
 

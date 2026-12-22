@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **What Primnox is doing, on one line.** While a reply is on its way, chat said "Running a tool…" for
+  everything. It now says the step itself ("Searching the web for “goa trains”…", "Reading example.com…"),
+  how long that step has taken, and › opens the steps so far. Four small drops beside it take a shape for
+  each kind of work. When the reply is done, three steps or more become one sentence that opens
+  ("Searched the web twice, read 3 pages"). Code uses the same line.
+- **The desk answers you.** Point at a tile and ink runs along its drawing; an event within the hour
+  counts down; a tile says when its chat is still writing or has a new reply; and a chat you leave with
+  New chat folds back into its tile.
+
 - **Videos with fast cuts.** A video is now a list of scenes for Primnox's motion kit
   (`frontend/src/app/kits/motion.js`, inlined into the page like Chart.js): big type that
   lands word by word, a word on every beat with the colours flipping, a chat that types and

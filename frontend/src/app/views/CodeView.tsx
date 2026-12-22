@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { Cover, wordCount } from '../desk/Cover';
+import { WorkLine } from '../WorkLine';
 import { colourOf } from '../desk/colours';
 import { useCallback, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FinishAnnouncer } from '../finishAnnounce';
@@ -64,7 +65,7 @@ import { takeMissedNotes, withRestored } from '../missedNotes';
 import { typedCommand } from '../code/typedCommand';
 import { useStatusLine } from '../code/useStatusLine';
 import { turnChanges } from '../code/turnChanges';
-import { fmtElapsed, nowDoing, runningKind, stepKind, turnTasks } from '../code/nowDoing';
+import { nowDoing, runningKind, stepKind, turnTasks } from '../code/nowDoing';
 import { COMMANDS, MODES, CodeComposer, EffortPicker, type ComposerHandle } from '../code/CodeComposer';
 import { startIdeas } from '../code/startIdeas';
 import { markdownFileName, sessionMarkdown } from '../code/sessionMarkdown';
@@ -512,52 +513,8 @@ const useStyles = makeStyles({
   resolved: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, color: tokens.colorNeutralForeground3 },
   notice: { display: 'flex', alignItems: 'flex-start', gap: tokens.spacingHorizontalXS, color: tokens.colorPaletteDarkOrangeForeground1 },
   files: { display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
-  working: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground3, minWidth: 0 },
   live: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, minWidth: 0 },
-  liveButton: {
-    alignSelf: 'flex-start',
-    maxWidth: '100%',
-    border: 'none',
-    background: 'none',
-    padding: `2px ${tokens.spacingHorizontalXS} 2px 0`,
-    font: 'inherit',
-    cursor: 'pointer',
-    borderRadius: tokens.borderRadiusMedium,
-    ':hover': { color: tokens.colorNeutralForeground2 },
-    ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '2px' },
-  },
-  liveLabel: {
-    display: 'inline-block',
-    fontSize: tokens.fontSizeBase300,
-    color: tokens.colorNeutralForeground2,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    minWidth: 0,
-  },
-  liveTime: { fontSize: tokens.fontSizeBase300, color: tokens.colorNeutralForeground3, fontVariantNumeric: 'tabular-nums', flex: 'none' },
-  liveChevron: {
-    display: 'inline-flex',
-    color: tokens.colorNeutralForeground3,
-    flex: 'none',
-    transitionProperty: 'transform',
-    transitionDuration: '220ms',
-    transitionTimingFunction: 'var(--pnx-ease-out)',
-    '@media (prefers-reduced-motion: reduce)': { transitionDuration: '0ms' },
-  },
-  liveChevronOpen: { transform: 'rotate(90deg)' },
   liveGlyph: { width: '18px', height: '18px' },
-  /* The list folds by its own height: 0fr to 1fr rows animate smoothly. */
-  liveFold: {
-    display: 'grid',
-    gridTemplateRows: '0fr',
-    opacity: 0,
-    transitionProperty: 'grid-template-rows, opacity',
-    transitionDuration: '260ms',
-    transitionTimingFunction: 'var(--pnx-ease-out)',
-    '@media (prefers-reduced-motion: reduce)': { transitionDuration: '0ms' },
-  },
-  liveFoldOpen: { gridTemplateRows: '1fr', opacity: 1 },
   liveTasks: { paddingLeft: '30px', minHeight: 0, overflow: 'hidden' },
   liveHint: { paddingLeft: '30px', color: tokens.colorNeutralForeground4 },
   thinking: { color: tokens.colorNeutralForeground3, fontStyle: 'italic', whiteSpace: 'pre-wrap' },
@@ -2460,50 +2417,18 @@ const CONTINUE_PROMPT = 'Continue from where you stopped.';
 
 function LiveLine({ loader, label, secs, tasks }: { loader: JSX.Element; label: string; secs: number; tasks: Task[] }) {
   const styles = useStyles();
-  const [open, setOpen] = useState(true);
   const done = tasks.filter((t) => t.status === 'done').length;
-  const words = (
-    <>
-      <span key={label} className={mergeClasses(styles.liveLabel, 'pnx-live-label')} role="status">
-        {label}
-        {/* the ellipsis reads as "still going" without a second word */}
-        <span aria-hidden="true">…</span>
-      </span>
-      <span className={styles.liveTime} aria-hidden="true">
-        {fmtElapsed(secs)}
-        {tasks.length > 0 && ` · ${done}/${tasks.length}`}
-      </span>
-    </>
-  );
   return (
     <div className={styles.live}>
-      {tasks.length ? (
-        <button
-          type="button"
-          className={mergeClasses(styles.working, styles.liveButton)}
-          aria-expanded={open}
-          aria-label={`${label}. ${open ? 'Hide' : 'Show'} the task list`}
-          onClick={() => setOpen((o) => !o)}
-        >
-          {loader}
-          {words}
-          <span className={mergeClasses(styles.liveChevron, open && styles.liveChevronOpen)}>
-            <PnxChevronRight16 />
-          </span>
-        </button>
-      ) : (
-        <div className={styles.working}>
-          {loader}
-          {words}
-        </div>
-      )}
-      {tasks.length > 0 && (
-        <div className={mergeClasses(styles.liveFold, open && styles.liveFoldOpen)} aria-hidden={!open}>
-          <div className={styles.liveTasks}>
-            <TaskList tasks={tasks} animate />
-          </div>
-        </div>
-      )}
+      <WorkLine
+        mark={loader}
+        label={`${label}…`}
+        secs={secs}
+        note={tasks.length ? `${done}/${tasks.length}` : undefined}
+        steps={tasks.length ? <div className={styles.liveTasks}><TaskList tasks={tasks} animate /></div> : undefined}
+        stepsName="the task list"
+        startOpen
+      />
       <Caption1 className={styles.liveHint} aria-hidden="true">
         Esc to stop
       </Caption1>

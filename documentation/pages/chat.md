@@ -10,7 +10,7 @@ While a reply is being written:
 
 - <kbd>Enter</kbd> puts your next message in line. You can take it out again.
 - <kbd>Ctrl</kbd> <kbd>Enter</kbd> stops the reply and sends now.
-- The line under your message says what is happening: gathering what it needs, thinking, running a tool, waiting for you.
+- The line under your message says what is happening: thinking, the step it is on (searching the web, reading a page, running code) and how long that step has taken. Press it to see the steps so far. When the reply is done, three steps or more stay as one sentence that opens.
 
 A message you were writing is still there after a restart.
 

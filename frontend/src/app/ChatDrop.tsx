@@ -6,17 +6,13 @@ import { paceOf, turnMood, type Mood } from './dropMood';
 
 type Turn = { id: string; status: string; assistantText: string; toolCalls: { name: string; status: string }[] };
 
-/* One body for the waiting line and the foot of the chat: it is the same drop, moving. */
+/* One body for every chat, so it carries on when you go from one to another. The words for what is
+ * being done are on their own line, with their own mark (WorkLine.tsx). */
 const body = new DropBody();
 const SIZE = 44;
 
 /* How long it stays in a mood that ends, before it rests. */
 const ENDS: Partial<Record<Mood, number>> = { done: 2000, stopped: 3000, error: 3000 };
-
-/** Beside "Thinking" and the other waiting words. */
-export function WaitingDrop({ status, toolCalls }: { status: string; toolCalls: { name: string; status: string }[] }) {
-  return <Drop body={body} mood={turnMood({ status, toolCalls }, !IS_WEB)} size={SIZE} className="pnx-chat-drop" />;
-}
 
 /** The drop at the foot of a chat, doing what the newest reply is doing. A chat opened with
  *  everything long finished finds it resting: it only celebrates what it was there for. */

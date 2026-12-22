@@ -33,7 +33,7 @@ import {
 } from '@fluentui/react-components';
 import { PnxArrowDown, PnxBookmark, PnxBranch, PnxCheck, PnxCollapse, PnxExpand, PnxLightbulb, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxDocumentSearch, PnxEdit, PnxQuote, PnxRecord, PnxRefresh, PnxSpeaker, PnxTextLines, PnxThumbDown, PnxThumbDownFilled, PnxThumbUp, PnxThumbUpFilled, PnxWarning } from '@primnox/ui';
 import { quoteForReply } from '../../lib/quote';
-import { STATUS_COPY, formatElapsed, useElapsed, GooSpinner, QueuedLoader, TurnLoader, busyButtonClass } from '@primnox/ui';
+import { STATUS_COPY, useElapsed, GooSpinner, busyButtonClass, toolWords, WorkMark, workKindOf, type ToolCall, type WorkKind } from '@primnox/ui';
 
 import { api, errorText, type Adjust, type ConversationState, type TurnFeedback } from '../../lib/crs';
 import { IS_WEB } from '../../lib/platform';
@@ -56,7 +56,9 @@ import { Cover, wordCount } from '../desk/Cover';
 import { DeskContext } from '../desk/Desk';
 import { SmoothTextarea } from '../SmoothTextarea';
 import { ComposerActions } from '../ComposerActions';
-import { ChatDrop, WaitingDrop } from '../ChatDrop';
+import { ChatDrop } from '../ChatDrop';
+import { StepsDone, WorkLine } from '../WorkLine';
+import { stepsSaid } from '../../lib/stepsSaid';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fixesPages, worthFixing } from '../../lib/autoFix';
 import { newFilesToOpen } from '../../lib/autoOpenFiles';
@@ -134,7 +136,7 @@ function PendingStatus({
   onRemove,
 }: {
   status: string;
-  toolCalls: { name: string; status: string }[];
+  toolCalls: ToolCall[];
   since: number;
   waitingAhead?: number;
   behindReply?: boolean;
@@ -145,7 +147,16 @@ function PendingStatus({
   onRemove?: () => void;
 }) {
   const styles = useStyles();
-  const seconds = useElapsed(since, true);
+  const running = [...toolCalls].reverse().find((c) => c.status === 'running');
+  const doing = running && toolWords(running.name, 'running', running.arguments);
+  /* The time is this step's own, as the words are: "Searching the web… 6s". A step says when it began
+     (`at`, in seconds, live only); what comes between two steps began when the last one arrived or,
+     seen from here, when the stage changed. */
+  const stage = running ? `step-${toolCalls.length}` : `${status}-${toolCalls.length}`;
+  const lastStep = Math.max(0, ...toolCalls.map((c) => (c.at ?? 0) * 1000));
+  const began = useRef({ stage, at: Math.max(since, lastStep) });
+  if (began.current.stage !== stage) began.current = { stage, at: running?.at ? running.at * 1000 : Date.now() };
+  const seconds = useElapsed(began.current.at, true);
   /* Waiting for a free slot on the local model is said as such, with the
      length of the line: "Thinking…" there was the one state where nothing at
      all was happening yet. */
@@ -153,29 +164,33 @@ function PendingStatus({
     ? 'Waiting for the reply above…'
     : waitingAhead > 0
       ? `Waiting for the local model · ${waitingAhead} ${waitingAhead === 1 ? 'reply' : 'replies'} ahead`
-      : `${STATUS_COPY[status] ?? 'Working'}…`;
+      // A long search is already cut short with dots: not twice.
+      : doing?.text.replace(/…”…$/, '…”') ?? `${STATUS_COPY[status] ?? 'Working'}…`;
+  const kind: WorkKind = waitingAhead > 0 || behindReply || status === 'queued'
+    ? 'wait'
+    : doing ? workKindOf(doing.icon) : status === 'building_context' ? 'gather' : status === 'tool_running' ? 'run' : 'think';
+  const steps = toolCalls.filter((c) => stepShown(c));
   return (
     <div className={styles.pending}>
-      {/* Each stage has its own loader (Q2, G1b, T4, R1 from the user's picks). */}
-      {waitingAhead > 0 || behindReply ? (
-        <QueuedLoader />
-      ) : prefersReducedMotion() ? (
-        <TurnLoader status={status} />
-      ) : (
-        <WaitingDrop status={status} toolCalls={toolCalls} />
-      )}
-      <Caption1 aria-live="polite">{label}</Caption1>
-      {seconds > 0 && (
-        <Caption1 aria-hidden="true" className={styles.elapsed}>{formatElapsed(seconds)}</Caption1>
-      )}
-      {behindReply && onSendNow && (
-        <Button size="small" appearance="subtle" aria-label="Send now, stopping the reply above" onClick={onSendNow}>Send now</Button>
-      )}
-      {behindReply && onEdit && (
-        <Button size="small" appearance="subtle" aria-label="Edit waiting message" onClick={onEdit}>Edit</Button>
-      )}
-      {behindReply && onRemove && (
-        <Button size="small" appearance="subtle" aria-label="Remove waiting message" onClick={onRemove}>Remove</Button>
+      <WorkLine
+        mark={<WorkMark kind={kind} />}
+        label={label}
+        vague={status === 'tool_running' && !doing}
+        secs={seconds}
+        steps={steps.length ? <div className="pnx-thread">{steps.map((c, i) => <ToolCallRow key={`${c.name}-${i}`} call={c} />)}</div> : undefined}
+      />
+      {behindReply && (onSendNow || onEdit || onRemove) && (
+        <span className={styles.pendingActs}>
+          {onSendNow && (
+            <Button size="small" appearance="subtle" aria-label="Send now, stopping the reply above" onClick={onSendNow}>Send now</Button>
+          )}
+          {onEdit && (
+            <Button size="small" appearance="subtle" aria-label="Edit waiting message" onClick={onEdit}>Edit</Button>
+          )}
+          {onRemove && (
+            <Button size="small" appearance="subtle" aria-label="Remove waiting message" onClick={onRemove}>Remove</Button>
+          )}
+        </span>
       )}
     </div>
   );
@@ -291,8 +306,9 @@ const useStyles = makeStyles({
   messageTime: { whiteSpace: 'nowrap', color: tokens.colorNeutralForeground3, marginLeft: tokens.spacingHorizontalXS },
   assistantBody: { position: 'relative', minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
   assistantText: { whiteSpace: 'pre-wrap' },
-  pending: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
-  elapsed: { color: tokens.colorNeutralForeground3, fontVariantNumeric: 'tabular-nums' },
+  // From the top: the steps open under the line, and the buttons stay beside it, or go under it on a phone.
+  pending: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: tokens.spacingHorizontalS, minWidth: 0 },
+  pendingActs: { display: 'flex', gap: tokens.spacingHorizontalXS, '& > .fui-Button': { whiteSpace: 'nowrap' } },
   composerWrap: { padding: `0 ${tokens.spacingHorizontalXXXL} ${tokens.spacingVerticalL}` },
   composerWrapNarrow: { padding: `0 ${tokens.spacingHorizontalM} ${tokens.spacingVerticalM}` },
   composer: {
@@ -1983,15 +1999,23 @@ export function ChatView({
                     </Caption1>
                   ))}
                   {/* The steps hang on a thin liquid thread (fluid-surfaces.css). */}
-                  {t.toolCalls.some((c) => stepShown(c)) && (
-                    <div className="pnx-thread" data-jump="tool">
-                      {t.toolCalls
-                        .filter((c) => stepShown(c))
-                        .map((c, i) => (
-                          <ToolCallRow key={`${c.name}-${i}`} call={c} />
-                        ))}
-                    </div>
-                  )}
+                  {/* Until the reply's first word they are behind the line that says what it is doing
+                      (PendingStatus), then here: two rows, or one line that opens. */}
+                  {(() => {
+                    const steps = t.toolCalls.filter((c) => stepShown(c));
+                    const live = !TERMINAL.includes(t.status);
+                    if (!steps.length || (live && !t.error && !t.assistantText.trim())) return null;
+                    // Back at work after some words: the same line, where the steps are.
+                    if (live && steps.some((c) => c.status === 'running')) {
+                      return <div data-jump="tool"><PendingStatus status={t.status} toolCalls={t.toolCalls} since={t.createdAt} /></div>;
+                    }
+                    const rows = (jump?: 'tool') => (
+                      <div className="pnx-thread" data-jump={jump}>
+                        {steps.map((c, i) => <ToolCallRow key={`${c.name}-${i}`} call={c} />)}
+                      </div>
+                    );
+                    return steps.length < 3 ? rows('tool') : <div data-jump="tool"><StepsDone said={stepsSaid(steps)}>{rows()}</StepsDone></div>;
+                  })()}
                   {t.executions.map((x) => (
                     <ExecutionRun
                       key={x.id}
@@ -2503,11 +2527,8 @@ export function ChatView({
             </>)} />
           ))}
           </WebSourcesContext.Provider>
-          {/* Not while the waiting line has it, beside its words. */}
-          {!state.turns.some((t) => !TERMINAL.includes(t.status) && !t.assistantText) && (
-            /* Not a div: the newest reply's buttons are kept in view by being in the last of those (reset.css). */
-            <section className={mergeClasses(styles.turn, styles.dropRow)}><ChatDrop turn={state.turns[state.turns.length - 1]} /></section>
-          )}
+          {/* Not a div: the newest reply's buttons are kept in view by being in the last of those (reset.css). */}
+          <section className={mergeClasses(styles.turn, styles.dropRow)}><ChatDrop turn={state.turns[state.turns.length - 1]} /></section>
         </div>
         </SaveAsArtifactContext.Provider>
         <div className={styles.jumpDock}>

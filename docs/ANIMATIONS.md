@@ -104,7 +104,27 @@ announced. All loaders draw from three colour slots: `--ld-1` (brand tone 120),
 
 ### A reply's stages
 
-`TurnLoader({ status })` picks the loader for a chat reply. `streaming` and
+**The line that says what is being done** (2026-12-22, `app/WorkLine.tsx`, `.pnx-work` in `motion.css`), shared by
+Chat and Code: *[mark] Searching the web for “goa trains”… 6s ›*. The words before leave upward (200 ms) as the next
+rise in (320 ms) with a light passing over them; each is held at least 500 ms, so quick steps don't flicker. Words too
+long for the line fade out before the time. › opens the steps so far (260 ms). In Chat the time is the step's own.
+
+Its mark in Chat is `WorkMark` (`packages/ui`, `work-mark.css`): four small drops that run (460 ms) from one shape to
+the next as the work changes. Transform and opacity only; under reduced motion each shape is held still.
+
+| Shape | Kind of work |
+|---|---|
+| Three in a row, dimming in turn | waiting its turn |
+| One drop, breathing | thinking |
+| A comet going round | searching the web or your files |
+| Two rows, moving along | reading a page, file or folder |
+| Stairs, hopping in turn | running code, apps, other tools |
+| A square turning by quarters | making slides, drawings, documents |
+| Three coming in to one | memory, context, skills |
+
+Code passes its own marks (C1–C5, `StepGlyph`). The Primnox drop stays at the foot of the chat, in its moods.
+
+`TurnLoader({ status })` picks a loader for a reply's stage outside the chat. `streaming` and
 `awaiting_input` show nothing here, because the caret and the waiting drop take
 over.
 

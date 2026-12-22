@@ -370,6 +370,35 @@ button:not([class*='fui-']):active:not(:disabled):not([aria-disabled='true']),
   .pnx-live-label { animation: none; -webkit-text-fill-color: currentColor; background-image: none; }
 }
 
+/* ── What it is doing now (app/WorkLine.tsx) ────────────────────────────────
+   [mark] Searching the web for “goa trains”…  6s ›
+   The words before leave upward as the next come in from below. */
+.pnx-work { min-width: 0; max-width: 100%; }
+.pnx-work-line { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; min-height: 28px; margin: 0; padding: 0; border: 0; background: none; color: var(--colorNeutralForeground3); font: inherit; font-size: 15px; line-height: 22px; text-align: left; border-radius: 8px; }
+button.pnx-work-line { cursor: pointer; }
+button.pnx-work-line:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 3px; }
+/* The fade is over the box's own end padding, so words that fit are never touched by it. */
+.pnx-work-words { position: relative; flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; padding-right: 24px; margin-right: -14px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent calc(100% - 4px)); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent calc(100% - 4px)); }
+.pnx-work-words > .pnx-live-label { animation-delay: 90ms, 410ms; }
+.pnx-work-words[data-was]::before { content: attr(data-was) / ''; position: absolute; left: 0; top: 0; animation: pnx-work-out 200ms var(--pnx-ease-out) both; }
+@keyframes pnx-work-out { from { opacity: 0.8; } to { opacity: 0; translate: 0 -6px; } }
+.pnx-work-time { flex: none; font-variant-numeric: tabular-nums; color: var(--colorNeutralForeground3); }
+.pnx-work-said { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pnx-work-more { display: inline-flex; flex: none; margin-left: -4px; transition: rotate 220ms var(--pnx-ease-out), translate 220ms var(--pnx-ease-out); }
+[aria-expanded='true'] > .pnx-work-more { rotate: 90deg; }
+@media (hover: hover) {
+  button.pnx-work-line:hover { color: var(--colorNeutralForeground1); }
+  button.pnx-work-line[aria-expanded='false']:hover > .pnx-work-more { translate: 2px 0; }
+}
+.pnx-work-fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 260ms var(--pnx-ease-out), opacity 200ms ease-out; }
+.pnx-work-fold[data-open] { grid-template-rows: 1fr; opacity: 1; }
+.pnx-work-fold > div { min-height: 0; overflow: hidden; }
+.pnx-work-fold .pnx-thread { margin: 6px 0 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .pnx-work-words[data-was]::before { content: none; }
+  .pnx-work-more, .pnx-work-fold { transition: none; }
+}
+
 /* ── Morph ──────────────────────────────────────────────────────────────────
    A card grows into the panel it opens (lib/morph.ts). The rest of the
    window cross-fades quickly underneath, so only the card is seen moving. */
