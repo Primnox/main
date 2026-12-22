@@ -3,6 +3,7 @@
 The commands here are only read by reason_to_ask, never run."""
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 import pytest
@@ -36,6 +37,11 @@ FINE = [
     'git commit -m "Follow https://example.com/spec"', "git fetch", "git pull", "npx prettier --check .", "docker build -t app .", "docker compose up -d",
     "python manage.py runserver 8000", "curl http://localhost:41090/health", "npm run test -- --port 4109", "deno run main.ts", "Select-String 'ping' src/a.ts",
     "Get-Content src/requests.py", "python -m http.server 8000", "node server.js http://localhost:3000",
+    # What the wider net of 2026-12-22 must not catch.
+    "Select-String -Pattern '/users' -Path src/*.ts", "Select-String '\\d+' src/a.ts", "grep -rn '/home' src", 'Write-Output "one`ntwo`tthree"', "git -c core.pager=cat log -3", "git -c core.quotepath=off status",
+    "$start = Get-Date; npm test; (Get-Date) - $start", "$env:PORT=3000; npm start", "$env:GIT_PAGER='cat'; git log", "Set-Content a.yml 'a: 1'", "dir /s /b", "timeout 60 npm test", "bash scripts/start.sh",
+    "make test", "git checkout main", "git checkout feature/x", "Get-ChildItem -Path src -Filter *.ts", "cd src; ls", "Copy-Item a.txt b.txt", "find . -name '*.py' -exec wc -l {} +", "time npm run build",
+    "node -e \"console.log(`a ${1+1}`)\"",
 ]
 
 
@@ -77,6 +83,16 @@ STOPS = {
                         "node -e \"console.log(process.env.API_KEY)\"", "python -c \"import os; print(os.environ['GH_TOKEN'])\"", "set | findstr x"],
     "it deletes": ["[IO.File]::Delete('a.txt')", "[System.IO.Directory]::Delete('src', $true)"],
     "reaches outside": ["type \\Users\\me\\notes.txt", "Get-Content '\\Windows\\win.ini'"],
+    # A command inside another, kept in a variable or under a new name (all ran unasked until 2026-12-22).
+    "it deletes files": ['cmd.exe /s /c "del x"', "cmd /q /c del x", "cmd /cdel x", 'bash -c "rm -rf x"', "sh -c 'rm x'", "$a = Remove-Item x", "$null = rm x", "ls | xargs -n1 rm", "time rm x", "env rm x",
+                         "eval \"rm x\"", "timeout 5 rm x", "nohup rm x", "find . -name '*.py' -exec rm {} \\;", "truncate -s 0 a.db"],
+    "it hides what": ["r`m x", "Re`move-Item x", "i`ex $x", "& \"r`m\" x", "Set-Alias zz rm; zz x", "sal zz Remove-Item"],
+    "git run something": ["git -c alias.x=!calc x", "git -c core.pager=calc log", 'git -c core.sshCommand="calc" fetch', "git --exec-path=. status", "git fetch --upload-pack=calc origin",
+                          "$env:GIT_SSH_COMMAND='calc'; git fetch"],
+    "it reaches outside": ["cd \\", "cd D:", "D:", "dir D:", "type D:secret.txt", "Get-Content \\secret.txt", "Get-Content /Users/me/x.txt", "cat ${HOME}\\x", "cat ${env:USERPROFILE}\\x", "copy a.txt D:"],
+    "may show a password": ["Get-Content .en*", "gc Env:OPENAI_API_KEY", "Set-Location Env:; ls"],
+    "computer, not the project": ["(Get-Process node).Kill()", "Restart-Service x"],
+    "something out of": ["make deploy", "gradlew publish"],
     "too long": ["echo " + "x" * 5000],
 }
 
@@ -85,6 +101,32 @@ STOPS = {
 def test_what_cannot_be_taken_back_still_asks(why, command):
     got = reason_to_ask(command, PROJECT)
     assert got and why in got, got
+
+
+def test_a_file_put_back_to_its_last_commit_asks_and_a_branch_does_not(tmp_path):
+    (tmp_path / "a.py").write_text("x = 1", encoding="utf-8")
+    assert "throws away work" in reason_to_ask("git checkout a.py", tmp_path)
+    assert "throws away work" in reason_to_ask("git checkout HEAD~2 'a.py'", tmp_path)
+    assert reason_to_ask("git checkout feature/a", tmp_path) is None
+
+
+def test_paths_as_macos_and_linux_write_them():
+    here = Path("/home/me/proj")
+    assert "outside the project" in reason_to_ask("python run.py /etc/passwd", here)
+    assert "outside the project" in reason_to_ask("python run.py /home/me/project2/a", here)
+    assert reason_to_ask("npm test > /dev/null", here) is None
+
+
+@pytest.mark.parametrize("piece", [" ", "\n", "\t ", "git checkout ", "cmd /a ", "$a=", "x ", "& ", "bash -a ", "copy x ", "`a", "{ "])
+def test_a_padded_command_does_not_stop_the_app(piece):
+    """4,000 spaces took minutes to read, on the thread everything else waits for."""
+    began = time.perf_counter()
+    reason_to_ask("echo" + (piece * 4000)[:3990] + "!", PROJECT)
+    assert time.perf_counter() - began < 1.5
+
+
+def test_spaces_do_not_hide_a_command():
+    assert "deletes" in reason_to_ask("echo a;" + " " * 3000 + "rm   -r   src", PROJECT)
 
 
 def test_with_no_folder_it_asks():

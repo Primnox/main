@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Auto mode catches more of what can't be undone.** A delete inside another shell (`cmd /q /c del`, `bash -c "rm -rf"`), kept
+  in a variable, under a new name or spelled with backticks ran without asking. So did git told to run another program,
+  `git checkout` of a changed file, and `type D:a.txt`. A command padded with thousands of spaces no longer stops the app.
 - **Closing a box puts you back where you were.** After Rename, Delete and most other boxes opened from a menu, someone
   working by keyboard started again from the top of the page, and on a phone the open sidebar went silent for a screen
   reader. Focus now goes back to what opened the box, or to its neighbour if that was deleted.

@@ -16,9 +16,15 @@ import re
 from pathlib import Path
 
 MAX_CHARS = 4000
+# More than a person's or a model's command has, and enough of them made the git patterns take minutes.
+MAX_GIT = 30
 
 # A word that starts a command: at the start, or after something that begins a new one.
-_AT = r"(?:^|[;|&({\n`]|\b(?:do|then|else|cmd(?:\.exe)?\s+/[ck]|powershell(?:\.exe)?(?:\s+-\w+)*|pwsh(?:\s+-\w+)*|npx|sudo|xargs|foreach-object|%)\s)\s*['\"]?\s*(?:&\s*)?"
+# That includes a command handed to another shell, to a program that only runs what follows it, or kept in a
+# variable: `cmd /q /c del x`, `bash -c "rm -rf x"` and `$a = Remove-Item x` ran unasked until 2026-12-22.
+_AT = (r"(?:^|[;|&({\n`]|\bcmd(?:\.exe)?(?:\s+/[a-z](?::\w+)?)*?\s+/[ck]|\$[\w:]+\s*[+]?=(?!=)"
+       r"|\b(?:do|then|else|powershell(?:\.exe)?(?:\s+-\w+)*|pwsh(?:\s+-\w+)*|(?:ba|z|da)?sh(?:\.exe)?(?:\s+-\w+)*|npx|sudo|xargs(?:\s+-\w+(?:\s+\d+)?)*|foreach-object|%"
+       r"|time|nohup|command|exec|eval|env|nice|timeout\s+\S+|-exec(?:dir)?|-ok(?:dir)?)\s)\s*['\"]?\s*(?:&\s*)?")
 
 
 def _cmd(*names: str) -> re.Pattern:
@@ -42,11 +48,19 @@ _REASONS: list[tuple[str, tuple[re.Pattern, ...]]] = [
         _any(r"\b(?:iex|invoke-expression)\b"), _any(r"\s-e(?:nc|ncodedcommand|c)?\s+[A-Za-z0-9+/=]{16,}"),
         _any(r"frombase64string|\badd-type\b|\[(?:system\.)?reflection\.|downloadstring|downloadfile|scriptblock\]::create"),
         # A program whose name is worked out as it runs.
+        # `r`m x` is rm to PowerShell, and a new name for a command is the same trick.
+        _cmd("set-alias", "new-alias", "sal", "nal"), _any(r"&\s*\"[^\"`]*`"),
         _any(r"(?:^|[;|\n{(])\s*[&.]\s*[\(\$]"), _any(r"\|\s*(?:sh|bash|zsh|powershell|pwsh|cmd|python3?|node)(?:\.exe)?\b"),
     )),
     ("it deletes files", (
-        _cmd("remove-item", "rm", "del", "erase", "rd", "rmdir", "ri", "unlink", "rimraf", "clear-content", "clc", "shred", "del-cli"),
+        _cmd("remove-item", "rm", "del", "erase", "rd", "rmdir", "ri", "unlink", "rimraf", "clear-content", "clc", "shred", "del-cli", "truncate", "dd"),
         _any(r"::delete\s*\(|\brmtree\b|\bos\.(?:remove|unlink|rmdir)\b|\b(?:unlink|rm|rmdir)(?:sync)?\s*\(|\.delete\s*\(|-delete\b|\brobocopy\b.*/(?:mir|purge|move)\b"),
+    )),
+    # Git's own settings can name a program, and it runs it: `git -c alias.x=!calc x`, `git -c core.pager=calc log`.
+    ("it has git run something else", (
+        _any(r"\bgit\b[^;|&\n]*\s(?:-c\s*['\"]?(?:core\.(?:sshcommand|pager=(?!['\"]?(?:cat|less)?\b['\"]?(?:\s|$))|editor|fsmonitor|hookspath|gitproxy|askpass|worktree)|alias\.|pager\.|credential\.|diff\.(?:external|\w+\.)|difftool\.|merge\.\w+\.|"
+             r"mergetool\.|filter\.|gpg\.|sequence\.|include\.|includeif\.|protocol\.|ssh\.|url\.|http\.)|--config-env\b|--exec-path=|--upload-pack\b|--receive-pack\b)"),
+        _any(r"\bgit_(?:ssh|ssh_command|external_diff|askpass|editor|sequence_editor|exec_path|proxy_command|config\w*|dir)\s*="),
     )),
     ("it throws away work or changes the history in git", (
         _any(r"\bgit\b[^;|&\n]*\s(?:reset\b[^;|&\n]*--(?:hard|merge|keep)|clean\b|restore\b|rebase\b|filter-branch\b|filter-repo\b|gc\b|reflog\s+(?:expire|delete)|update-ref\b|worktree\s+remove\b|stash\s+(?:drop|clear)\b|rm\b)"),
@@ -65,13 +79,15 @@ _REASONS: list[tuple[str, tuple[re.Pattern, ...]]] = [
         _cmd("twine", "vercel", "netlify", "wrangler", "cf", "flyctl", "fly", "heroku", "firebase", "supabase", "aws", "gcloud", "az", "terraform",
              "kubectl", "helm", "ssh", "scp", "sftp", "ftp", "rsync", "rclone", "ngrok", "cloudflared", "nc", "ncat", "telnet", "send-mailmessage"),
         _any(r"\b(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?(?:deploy|release)\b"),
+        _any(r"\b(?:make|just|rake|task|nx|turbo|gradlew?|mvnw?|invoke)\b[^;|&\n]*\s(?:deploy|release|publish|upload)\b"),
     )),
     ("it changes this computer, not the project", (
         _cmd("shutdown", "restart-computer", "stop-computer", "stop-process", "spps", "kill", "pkill", "taskkill", "reg", "regedit", "sc", "netsh", "schtasks",
              "setx", "icacls", "takeown", "attrib", "cacls", "chmod", "chown", "format", "diskpart", "bcdedit", "cipher", "wmic", "msiexec", "runas", "sudo",
              "start-process", "saps", "start", "explorer", "invoke-item", "ii", "winget", "choco", "scoop", "apt", "apt-get", "brew", "dism",
-             "set-executionpolicy", "set-service", "stop-service", "start-service", "new-service", "remove-service", "register-scheduledtask", "new-localuser",
+             "set-executionpolicy", "set-service", "stop-service", "start-service", "restart-service", "suspend-service", "new-service", "remove-service", "register-scheduledtask", "new-localuser",
              "mklink", "set-acl", "set-clipboard", "invoke-command", "icm", "enter-pssession", "new-pssession", "invoke-wmimethod", "invoke-cimmethod"),
+        _any(r"\)\s*\.\s*kill\s*\("),
         # Windows programs whose use here is running something else.
         _cmd("mshta", "rundll32", "regsvr32", "wscript", "cscript", "installutil", "regasm", "odbcconf", "forfiles", "wsl"),
         # A container that is handed part of this disk, or all of the machine.
@@ -80,9 +96,9 @@ _REASONS: list[tuple[str, tuple[re.Pattern, ...]]] = [
         _any(r"\b(?:npm|pnpm|yarn|bun)\b[^;|&\n]*\s(?:-g|--global|global)\b"), _any(r"\b(?:npm|pnpm|yarn)\s+config\s+set\b"),
     )),
     ("it may show a password or key", (
-        _any(r"(?<![\w$])\.env(?![\w(])|\bid_(?:rsa|ed25519|ecdsa)\b|\.(?:pem|pfx|p12|key)\b(?!\s*=)|[\\/]\.(?:ssh|aws|gnupg|kube|azure|docker)\b|\.(?:npmrc|pypirc|netrc|git-credentials)\b"),
+        _any(r"(?<![\w$])\.env(?![\w(])|(?<![\w$])\.en?[*?\[]|\bid_(?:rsa|ed25519|ecdsa)\b|\.(?:pem|pfx|p12|key)\b(?!\s*=)|[\\/]\.(?:ssh|aws|gnupg|kube|azure|docker)\b|\.(?:npmrc|pypirc|netrc|git-credentials)\b"),
         _any(r"\bcmdkey\b|\bvaultcmd\b|get-credential|get-secret|convertfrom-securestring|credential\s+fill|login\s+data"),
-        _any(r"\b(?:get-childitem|gci|ls|dir|get-item)\s+env:|\$env:\w*(?:key|token|secret|pass|pwd\b)\w*|(?:^|[;|&]|\bcmd(?:\.exe)?\s+/[ck])\s*['\"]?\s*(?:set|printenv|env)\s*(?:['\"]?\s*$|[;|&>])"),
+        _any(r"\b(?:get-childitem|gci|ls|dir|get-item)\s+env:|\b(?:cd|sl|set-location|push-location|pushd)\s+env:|\benv:[\\/]?\w*(?:key|token|secret|pass|pwd\b)\w*|(?:^|[;|&]|\bcmd(?:\.exe)?\s+/[ck])\s*['\"]?\s*(?:set|printenv|env)\s*(?:['\"]?\s*$|[;|&>])"),
         # The whole environment at once, or a variable named for what it holds. One plain variable is fine.
         _any(r"getenvironmentvariables\b|\bprocess\.env\b(?!\s*(?:\.|\[))|\bos\.environ\b(?!\s*(?:\.get\b|\[))"
              r"|\b(?:process\.env|os\.environ|getenv|getenvironmentvariable)\b[^;\n]{0,12}?\w*(?:key|token|secret|passw)"),
@@ -111,10 +127,22 @@ _HOME = _any(r"(?:^|[\s'\"=(,])~(?:[\\/]|$|\s)|\$home\b|\$env:(?:userprofile|app
              r"|%(?:userprofile|appdata|localappdata|programdata|programfiles|systemroot|windir|temp|tmp|public|homepath)%|getfolderpath")
 # "\\Users\\me" with no drive letter is on this drive all the same.
 _ROOTED = _any(r"(?:^|[\s'\"=(,])\\(?:users|windows|programdata|program files(?: \(x86\))?)(?:\\|['\"\s]|$)")
+# The same with no letter, another drive with no slash ("type D:a.txt" is wherever D: was last), or a folder as
+# other systems write it. Only as what a file command opens: elsewhere "\\d", "x:" and "/users" are ordinary text.
+_NAMED = r"/(?:users|windows|programdata|program files|home|root|etc|var|tmp|usr|opt|mnt|media|srv|proc|private|library|system|applications|volumes)(?![\w-])"
+_OPENS = (r"(?:^|[\s;|&({\"'])(?:cd|chdir|sl|set-location|push-location|pushd|dir|ls|gci|get-childitem|get-item|gi|type|cat|gc|get-content|more|head|tail|copy|cp|cpi|copy-item|move|mv|mi|move-item|"
+          r"set-content|add-content|out-file|new-item|ni|mkdir|md|tar|expand-archive|robocopy|xcopy)")
+_ELSEWHERE = _any(_OPENS + r"\s+(?:-\w+\s+)*['\"]?(?:\\(?!\\)|[a-z]:(?![\\/])|" + _NAMED + ")")
+_OTHER_DRIVE = _any(r"(?:^|[;&|\n])\s*[a-z]:\s*(?:$|[;&|\n])|\b(?:copy|cp|cpi|copy-item|move|mv|mi|move-item)\s[^;|&\n]*\s['\"]?[a-z]:(?=[\w.$]|['\"]?(?:\s|$))")
+_POSIX = _any(r"(?:^|[\s'\"=(,])(" + _NAMED + r"[^\s'\"`;|<>,)]*)")
 _UNC = re.compile(r"(?:^|[\s'\"=(,])\\\\[\w.$?-]+\\")
 
 # What a name is compared with is a pattern, not a place: '\\\\node_modules\\\\' read as a network share.
 _PATTERN = re.compile(r"(-[ci]?(?:not)?(?:match|like|replace|split|contains)\s+)(['\"]).*?\2", re.I)
+
+
+# "${env:APPDATA}" is $env:APPDATA.
+_BRACED = re.compile(r"\$\{(\w+(?::\w+)?)\}")
 
 
 def _inside(path: str, folder: Path) -> bool:
@@ -129,7 +157,9 @@ def _inside(path: str, folder: Path) -> bool:
 def _leaves(command: str, folder: Path) -> bool:
     quoted = [m[1] for m in _QUOTED.findall(command)]
     paths = quoted + _DRIVE.findall(_QUOTED.sub(" ", command))
-    return (any(not _inside(p, folder) for p in paths) or bool(_UP.search(command)) or bool(_HOME.search(command))
+    if str(folder).startswith("/"):
+        paths += _POSIX.findall(command)
+    return (any(not _inside(p, folder) for p in paths) or bool(_ELSEWHERE.search(command)) or bool(_OTHER_DRIVE.search(command)) or bool(_UP.search(command)) or bool(_HOME.search(command))
             or bool(_UNC.search(command)) or bool(_ROOTED.search(command)))
 
 
@@ -137,17 +167,42 @@ def _own_port() -> re.Pattern:
     return re.compile(rf"(?<!\d){re.escape(os.getenv('PRIMNOX2_PORT') or '4109')}(?!\d)")
 
 
+_IN_QUOTES = re.compile(r"\"[^\"]*\"|'[^']*'")
+_CHECKOUT = _any(r"\bgit\b[^;|&\n]*?\scheckout\s+([^;|&\n]*)")
+
+
+def _undoes_a_file(command: str, folder: Path) -> bool:
+    """`git checkout src/a.py` drops what was changed in that file; `git checkout feature` moves to a branch."""
+    for rest in _CHECKOUT.findall(command):
+        for word in rest.split():
+            word = word.strip("'\"")
+            try:
+                if word and not word.startswith("-") and (Path(folder) / word).exists():
+                    return True
+            except (OSError, ValueError):
+                return True
+    return False
+
+
 def reason_to_ask(command: str, folder: "Path | None") -> str | None:
     """Why Auto mode puts `command` to the person, as the end of "Auto mode stops here because …"."""
     text = command or ""
     if folder is None or not text.strip():
         return "there is no project folder to run it in"
-    if len(text) > MAX_CHARS:
+    if len(text) > MAX_CHARS or len(re.findall(r"\bgit\b", text, re.I)) > MAX_GIT:
         return "it is too long to check"
+    # One space means what a thousand do, but a thousand stopped the whole app for as long as this read them.
+    text = re.sub(r"[^\S\n]+", " ", re.sub(r"\s*\n\s*", "\n", text))
+    text = _BRACED.sub(r"$\1", text)
     plain = _URL.sub(" ", text)
     for why, patterns in _REASONS:
         if any(p.search(text) for p in patterns):
             return why
+    # `r`m x` is rm to PowerShell. In quotes a backtick is a new line or a tab, and ordinary.
+    if re.search(r"\w`\w", _IN_QUOTES.sub(" ", text)):
+        return "it hides what it runs"
+    if _undoes_a_file(text, folder):
+        return "it throws away work or changes the history in git"
     # Primnox's own service: its settings, memories and sessions. local_key.py refuses it; this says so sooner.
     if _own_port().search(text) and re.search(r"localhost|127\.|0\.0\.0\.0|::1|\[::\]", text, re.I):
         return "it talks to Primnox itself"
