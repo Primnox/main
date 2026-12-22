@@ -519,6 +519,8 @@ class Scheduler:
         blocked_repeats = 0
         circling_told = False
         quiet_calls, next_think = 0, _THINK_AGAIN_AT
+        unseen_pages: set[str] = set()          # .html files changed and not looked at since
+        told_to_look = False
         # Whether a tool actually acted on a window this turn, and whether an
         # unbacked "it has been done" has already been challenged once.
         acted_on_screen = False
@@ -807,6 +809,18 @@ class Scheduler:
                                      "so do not refer to it."
                                      + "\n\nThe request is still: " + payload["text"]})
                     _routing_log.info("turn %s ended on a promise %r; challenged", turn_id, promise)
+                    continue
+                if unseen_pages and not told_to_look and step < max_steps and _can_look():
+                    told_to_look = True
+                    del visible_total[shown_before:]
+                    step_prose.pop()
+                    messages.append({"role": "assistant", "content": reply})
+                    messages.append({"role": "user", "content":
+                                     f"[check] You changed {', '.join(sorted(unseen_pages)[:3])} and have not looked at it since. Open it "
+                                     "with code_browser (its path is enough), look at the pictures as the person will, and put right "
+                                     "what is broken, cramped, empty or dull. Then finish. The user did not see your reply above, so "
+                                     "do not refer to it." + "\n\nThe request is still: " + payload["text"]})
+                    _routing_log.info("turn %s: a page was changed and not looked at", turn_id)
                     continue
                 failed_check = (None if not edited_since_check or step >= max_steps
                                 else _project_check(ctx, auto_checks))
@@ -1097,6 +1111,7 @@ class Scheduler:
                               "the user with what failed and why, or use a different tool.")
             extra_texts: list[str] = []
             exchange = [(call, "")]
+            extra_results: list[dict] = []
             in_this_reply = {key}
             why_not = ("Only calls that just read run together; one that changes something runs alone. "
                        "Send it again on its own.")
@@ -1135,6 +1150,7 @@ class Scheduler:
                                         request=payload["text"]),
                     extra_result, whole=_sent_whole(extra["name"])))
                 exchange.append((extra, extra_texts[-1]))
+                extra_results.append(extra_result)
                 if extra["name"] in _EDITS and extra_result.get("status", "success") != "success" and batch[n + 1:]:
                     not_run = [c["name"] for c in batch[n + 1:]] + not_run
                     why_not = "The edit before them failed. Put that right first, then send them again."
@@ -1149,6 +1165,12 @@ class Scheduler:
                                        "status": "delivered"},
                          conversation_id=conversation_id, turn_id=turn_id)
             if in_code:
+                for c, r in ((call, result), *zip([c for c, _ in exchange[1:]], extra_results)):
+                    if r.get("status", "success") == "success":
+                        if c["name"] == "code_browser":
+                            unseen_pages.clear()
+                        elif c["name"] in _EDITS and re.search(r"\.html?$", str((c.get("arguments") or {}).get("path") or ""), re.I):
+                            unseen_pages.add(str(c["arguments"]["path"]))
                 if any(c["name"] in _EDITS and (seen_calls.get(_call_key(c)) or {}).get("status") == "success"
                        for c, _ in exchange):
                     quiet_calls, next_think = 0, _THINK_AGAIN_AT
@@ -1182,11 +1204,17 @@ class Scheduler:
             as_call, as_answer = gateway.step_record(
                 [*exchange[:-1], (exchange[-1][0], exchange[-1][1] + circling)], typed)
             messages.append({"role": "assistant", "content": reply, **gateway.own_thinking("".join(step_thinking)), **as_call})
+            seen = [p for r in (result, *extra_results) for p in r.get("pictures") or []] if in_code else []
+            pictured = _pictures(seen)
+            if pictured:
+                # Two looks are kept: with every one, each step would upload megabytes again.
+                for old in [m for m in messages if m.get("images") and m.get("pictured")][:-1]:
+                    old.pop("images")
             messages.append({
                 "role": "user",
                 "content": "".join(note + "\n\n" for _, note in answered) + first
                            + "".join("\n\n" + t for t in extra_texts) + circling + typed,
-                **as_answer,
+                **as_answer, **pictured,
             })
 
         if ended_early in ("step_limit", "repeating") and not cancelled():
@@ -1835,6 +1863,9 @@ _OBSERVING = frozenset({
     # Code sessions: re-reading a file after editing it, and running the same
     # tests again after a fix, are the work, not a loop.
     "code_read", "code_list", "code_search", "code_run",
+    # And looking at a page again, or asking a check or a server again. Refused as repeats, a model
+    # added "?v=2" to the address to see its own fix (2026-12-22).
+    "code_browser", "code_check", "code_output",
 })
 
 # The map as well: sent as a reference, it was fetched with read_result in the very next call, every time.
@@ -1918,6 +1949,23 @@ def _final_reply(step_prose: list[str]) -> str:
         if text:
             return scrub_orphan_tags(text).strip()
     return ""
+
+
+def _pictures(shown: list) -> dict:
+    """What a tool saw (coding/look.py: [what it shows, file]), ready to go beside a message."""
+    if not shown:
+        return {}
+    from pathlib import Path
+
+    from ..context import images
+    ready = [{**encoded, "name": says} for says, path in shown[:images.MAX_IMAGES] if (encoded := images._encode(Path(path)))]
+    return {"images": ready, "pictured": "; ".join(p["name"] for p in ready)} if ready else {}
+
+
+def _can_look() -> bool:
+    from ..coding import look
+    from ..settings import tunables
+    return bool(tunables.get("code.look")) and look.browser() is not None
 
 
 # Calls in a Code request, since a file last changed, before the model is asked to look at the request

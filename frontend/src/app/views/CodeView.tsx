@@ -2988,6 +2988,8 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
     case 'code_stop':
       return { verb: 'Stop', target: String(a.id ?? ''), icon: <PnxTerminal20 style={{ width: 16, height: 16 }} /> };
     case 'code_browser':
+      if (/\.html?$/i.test(String(a.url ?? '')) && !/^([a-z]+:|localhost|127\.|:?\d{2,5}\/)/i.test(String(a.url)))
+        return { verb: 'Look at', target: String(a.url), icon: <PnxGlobe16 /> };
       return { verb: 'Open in browser', target: String(a.url ?? '').replace(/^https?:\/\//, ''), icon: <PnxGlobe16 /> };
     default: {
       const first = Object.values(a).find((v) => typeof v === 'string') as string | undefined;

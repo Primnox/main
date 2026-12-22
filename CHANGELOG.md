@@ -28,6 +28,13 @@
     mixed up; on OpenRouter it asks for the quickest company at about the usual price (`models.speed`: 0 leaves it to
     OpenRouter, 2 takes the quickest at any price); a command that does nothing for a minute is stopped; and after 30
     calls with nothing changed it is asked to read your request again. On hard tasks it now takes about half the time.
+  - *Code sees the pages it builds.* The browser gave the model a page's words; now it also gets pictures at desktop and
+    phone size and a list of what is broken, cut off, overlapping, too faint or out of line (made by the Edge or Chrome on
+    the computer, without your sign-ins; `code.look` 0 switches it off). A page nobody has looked at isn't called done, and
+    looking again after a fix is no longer refused as a repeat.
+  - *A bolder design guide.* It asked for quiet pages, and got plain ones. It now asks for something drawn that only the
+    subject could have, what people expect of the best app of its kind, and a second pass after looking. Made-up reviews
+    and user counts stay out.
   - *Code sessions go without the Privacy Mirror.* It was busy two thirds of the time on a large project and took words in
     code for names. A hosted model now gets a Code session's files, output and pictures as they are; chats are unchanged.
   - *Edits land whole or not at all*, and one that breaks a Python, JSON or TOML file is said at once.

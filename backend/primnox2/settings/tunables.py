@@ -398,6 +398,11 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Tool calls the model may make in one reply, when each only reads.",
        "At 1 every read is its own round trip that re-sends the conversation: an 84-slide "
        "deck took 30 steps. Calls that change something still run one at a time."),
+    _t("code.look", 1, int, 0, 1,
+       "Whether Code takes pictures of a page it built, for the model to look at (1), or only reads its words (0).",
+       "Without them a table row that had fallen apart was handed over as finished. The pictures are made by the Edge "
+       "or Chrome on this computer, with none of your sign-ins, take about four seconds, and go to the model like the "
+       "project's files do."),
     _t("tools.inline_output_chars", 2_000, int, 200, 200_000,
        "Characters of tool output shown to the model inline.",
        "The remainder is stored as an asset and referenced instead. Raising "

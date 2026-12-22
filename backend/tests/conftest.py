@@ -82,6 +82,7 @@ os.environ["PRIMNOX2_HOME"] = str(TEST_HOME)
 # No background memory probes against whatever provider a test configures
 # (models/memory_probe.py) — tests that want one call probe() directly.
 os.environ["PRIMNOX2_MEMORY_PROBE"] = "0"
+os.environ["PRIMNOX2_CODE_LOOK"] = "0"               # coding/look.py: tests that want a browser switch it on
 os.environ["PRIMNOX2_OPENROUTER_CATALOGUE"] = "0"   # models/or_catalogue.py: no network in tests
 # Memory's meaning-based arms are on by default and load a real sentence encoder
 # on first use. The suite pins them off, so no test pays for a model or depends on

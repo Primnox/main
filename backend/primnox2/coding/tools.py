@@ -1008,8 +1008,10 @@ def _page_text(html: str) -> tuple[str, str]:
 
 @_guard
 def _browser(args: dict, ctx: ToolContext) -> dict:
-    _root(ctx)
+    root = _root(ctx)
     raw = str(args.get("url") or "").strip()
+    if re.search(r"\.html?$", raw, re.I) and not re.match(r"^\w+:|^(localhost|127\.0\.0\.1)\b", raw, re.I):
+        return _look_at_file(root, raw, ctx)
     if re.fullmatch(r":?\d{2,5}(/.*)?", raw):
         port, _, rest = raw.lstrip(":").partition("/")
         raw = f"http://localhost:{port}/{rest}"
@@ -1031,16 +1033,56 @@ def _browser(args: dict, ctx: ToolContext) -> dict:
         lines.append(f"The page did not load: {type(e).__name__}: {e}. If it is a dev server, start it "
                      "first with code_run and try again once it prints its address.")
         status, summary = "error", f"Could not load {raw}"
-    return _result(status, summary, "\n".join(lines), url=raw)
+    pictures: list = []
+    if status == "success" and re.match(r"^https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(/|$)", raw, re.I):
+        seen, pictures = _looked(raw)
+        lines.insert(2, seen)
+    return _result(status, summary, "\n".join(x for x in lines if x), url=raw, pictures=pictures)
+
+
+def _look_at_file(root: Path, raw: str, ctx: ToolContext) -> dict:
+    """An .html file of the project, looked at without a server. The person isn't shown it: the browser
+    beside the session opens addresses."""
+    path = _inside(root, raw, ctx)
+    rel = _rel(root, path)
+    if not path.is_file():
+        raise Refused(f"{rel} does not exist.")
+    title, words = _page_text(_text(path)[0])
+    seen, pictures = _looked(path.as_uri())
+    return _result("success", f"Looked at {rel}", "\n".join(x for x in (
+        f"{rel}" + (f" · title: {title}" if title else ""), seen or "No browser was found on this computer to look at it with.",
+        f"The user has not seen it. To show them, serve the folder with code_run in the background and open its port.",
+        "Words in the file:\n" + words[:1500] if words and not pictures else "") if x), pictures=pictures)
+
+
+def _looked(address: str) -> "tuple[str, list]":
+    """What a page looks like (look.py): what to tell the model, and the pictures."""
+    from ..settings import tunables
+    from . import look
+    found = look.look(address) if tunables.get("code.look") else None
+    if not found:
+        return "", []
+    lines = []
+    if found["pictures"]:
+        lines.append("Pictures of it follow: " + "; ".join(says for says, _ in found["pictures"]) + "."
+                     + (f" The page goes on to {found['wide_height']} px." if found.get("wide_height", 0) > look.SLICE * look.WIDE_SLICES else ""))
+    lines += [f"- {x}" for x in found["errors"]]
+    for kind, where in (("wide", "On a desktop"), ("phone", "On a phone")):
+        lines += [f"- {where}: {x}" for x in found[kind] if kind == "wide" or x not in found["wide"]]
+    if len(lines) > 1:
+        lines.insert(1, "Measured, and worth a look (some may be meant):")
+    lines.append("Look at the pictures as the person will: what is broken, cramped, empty, or dull? Put that right, then open it again.")
+    return "\n".join(lines), [list(p) for p in found["pictures"]]
 
 
 _spec(name="code_browser",
       description="Open a web page in Primnox's built-in browser, beside this session, where the user "
-                  "sees it, and read it back: HTTP status, title and visible text. Use it to show the "
-                  "user what you built (a dev server, e.g. \"5173\" or http://localhost:5173) and to "
-                  "check that it loads, or to read a docs page. Start dev servers with code_run first.",
+                  "sees it, and read it back. A page on this computer (a dev server, e.g. \"5173\") you also see: "
+                  "pictures at desktop and phone size, script errors, and what is cut off, overlapping, too faint or "
+                  "out of line. An .html file of the project can be looked at by its path, with no server. Use it "
+                  "after building or changing anything people see, until it looks right. Start dev servers with code_run first.",
       parameters={"url": {"type": "string", "required": True,
-                          "description": "An http(s) address, or just a port on this computer"}},
+                          "description": "An http(s) address, just a port on this computer, or the path of an .html file in the project"}},
       handler=_browser, danger=LOW)
 
 
@@ -1333,7 +1375,8 @@ def prompt_block(folder: Path, mode: "str | None" = None, conversation_id: "str 
         + ("- After changing code, check it: run the tests or the program if there is a way to.\n" if coding else "") +
         "- Primnox has its own browser, built in beside this session. To show the user a page "
         "or check that one works (a dev server you started, a local file served over http, "
-        "docs), call code_browser: it opens the page there and gives you its status and text. "
+        "docs), call code_browser: it opens the page there, and for a page on this computer shows you "
+        "pictures of it and lists what is wrong. A page you built is not done until you have seen it. "
         "Do not tell the user to open a browser themselves, and do not try to launch one with "
         "code_run.\n"
         "- For work with three or more steps, keep a task list with code_plan and update it "

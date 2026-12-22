@@ -179,7 +179,7 @@ def step_record(exchange: "list[tuple[dict, str]]", after: str = "") -> "tuple[d
             {"results": [text for _, text in exchange], "after": after})
 
 
-_OWN_FIELDS = ("thinking", "calls", "results", "after")
+_OWN_FIELDS = ("thinking", "calls", "results", "after", "pictured")
 _CALL_BLOCK = re.compile(r'\s*<tool\s+name="[^"]*"\s*>.*?</tool>\s*', re.S)
 
 
@@ -212,8 +212,12 @@ def _as_calls(messages: list[dict]) -> list[dict]:
                             for at, c in zip(ids, m["calls"])]})
             out += [{"role": "tool", "tool_call_id": at, "content": text} for at, text in zip(ids, answers)]
         elif m.get("results") and i and messages[i - 1].get("calls") and len(messages[i - 1]["calls"]) == len(m["results"]):
-            if (m.get("after") or "").strip():
-                out.append({"role": "user", "content": m["after"].strip()})
+            # A tool's answer is words only, so what it saw comes after it.
+            said = "\n\n".join(x for x in (
+                f"[the pictures: {m['pictured']}]" if m.get("images") else
+                "[pictures of an earlier version, no longer sent]" if m.get("pictured") else "", (m.get("after") or "").strip()) if x)
+            if said:
+                out.append({"role": "user", "content": said, **({"images": m["images"]} if m.get("images") else {})})
         else:
             out.append(m)
     return out

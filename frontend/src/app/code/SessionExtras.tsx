@@ -118,7 +118,11 @@ export function browserCallsIn(turns: CodeTurn[]): string[] {
   for (const t of turns)
     for (const it of t.items)
       if (it.k === 'tool' && it.name === 'code_browser') {
-        const url = normalise(String((it.args as Record<string, unknown>)?.url ?? ''));
+        const asked = String((it.args as Record<string, unknown>)?.url ?? '').trim();
+        /* "index.html", "pages/a.html": a file it looked at by itself. As an address it opened
+           https://index.html in the pane. */
+        if (/\.html?$/i.test(asked) && !/^([a-z]+:|localhost\b|127\.0\.0\.1\b|:?\d{2,5}\/)/i.test(asked)) continue;
+        const url = normalise(asked);
         if (/^https?:\/\//i.test(url)) out.push(url);
       }
   return out;

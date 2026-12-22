@@ -17,7 +17,7 @@ TOOLS = {
         "code_check": "Runs the check you set for the project",
         "code_plan": "Shows and updates the task list",
         "code_agent": "Sends up to three helpers to look around at once",
-        "code_browser": "Opens a page in the browser beside the session and reads it",
+        "code_browser": "Opens a page in the browser beside the session. One on your computer it also looks at, at desktop and phone size",
         "code_schedule": "Runs a prompt again later, or when files change",
     },
     "Running code": {
