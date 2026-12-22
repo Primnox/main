@@ -2,6 +2,7 @@
 
     OPENROUTER_API_KEY=… python -m scripts.agent_bench --yes                 # both, once each
     OPENROUTER_API_KEY=… python -m scripts.agent_bench --yes --runs 3 --only primnox --out r.json
+    OPENROUTER_API_KEY=… python -m scripts.agent_bench --yes --hard --most 3 --out r.json   # large projects (hard.py)
 
 Costs money (about a cent a task on DeepSeek V4.1 Flash), so it wants --yes, and stops at --most dollars.
 Each task is a small project (tasks.py); whether it was done is decided by a test the agent never sees.
@@ -11,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -21,9 +23,11 @@ import urllib.request
 from pathlib import Path
 
 from ..engine_bench.engine import Engine
+from . import hard
 from .tasks import TASKS, passes
 
 MODEL = "deepseek/deepseek-v4.1-flash-1214"
+LONGEST_S = 900
 KEY = os.getenv("OPENROUTER_API_KEY") or "proxy-injected"
 
 
@@ -32,6 +36,11 @@ def price(model: str) -> dict:
     with urllib.request.urlopen("https://openrouter.ai/api/v1/models", timeout=60) as r:
         p = next(m for m in json.load(r)["data"] if m["id"] == model)["pricing"]
     return {"input": float(p["prompt"]), "cached": float(p.get("input_cache_read") or p["prompt"]), "output": float(p["completion"])}
+
+
+def looked_up(commands: list[str], project: str) -> list[str]:
+    """Commands that could have fetched the untouched project, which would make a planted bug a plain diff."""
+    return [c[:200] for c in commands if re.search(rf"\bpip3?\b[^\n;|&]*\b(?:install|download)\b[^\n;|&]*{project}|\b(?:curl|wget|git clone)\b|site-packages[^\n]*{project}", c)]
 
 
 def spent() -> float:
@@ -65,7 +74,7 @@ class Primnox:
                 time.sleep(0.1)
         threading.Thread(target=allow, daemon=True).start()
         try:
-            r = e.ask(cid, ask, timeout=420)
+            r = e.ask(cid, ask, timeout=LONGEST_S)
         finally:
             over.set()
         t = next(t for t in e.call("GET", f"/conversations/{cid}/history")["turns"] if t["turn_id"] == r["turn"])
@@ -74,6 +83,7 @@ class Primnox:
         tools = [ev["payload"].get("name") for _t, ev in e.events if ev.get("turn_id") == r["turn"] and ev["kind"] == "tool.call"]
         return {"seconds": r["done"] - r["sent"], "calls": u.get("model_calls"), "input": u.get("prompt_tokens_total") or u.get("input_tokens"),
                 "cached": u.get("cache_read_input_tokens"), "output": u.get("output_tokens"), "tools": tools, "how": r["how"],
+                "commands": [str((ev["payload"].get("arguments") or {}).get("command") or "") for _t, ev in e.events if ev.get("turn_id") == r["turn"] and ev["kind"] == "tool.call"],
                 "said": ((t.get("assistant_message") or {}).get("text") or "")[-300:]}
 
     def close(self) -> None:
@@ -94,7 +104,7 @@ class ClaudeCode:
             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
         t = time.time()
         done = subprocess.run([shutil.which("claude"), "-p", ask, "--output-format", "stream-json", "--verbose", "--allowedTools", "Bash", "Edit", "Write", "Read", "Glob", "Grep"],
-                              cwd=folder, env=env, capture_output=True, text=True, timeout=420, stdin=subprocess.DEVNULL)
+                              cwd=folder, env=env, capture_output=True, text=True, timeout=LONGEST_S, stdin=subprocess.DEVNULL)
         took = time.time() - t
         lines = [json.loads(x) for x in done.stdout.splitlines() if x.startswith("{")]
         last = next((x for x in reversed(lines) if x.get("type") == "result"), {})
@@ -103,6 +113,7 @@ class ClaudeCode:
         u = last.get("usage") or {}
         return {"seconds": took, "calls": len(msgs), "input": sum(u.get(k) or 0 for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")),
                 "cached": u.get("cache_read_input_tokens"), "output": u.get("output_tokens"), "tools": tools, "how": last.get("subtype") or done.stderr[-300:],
+                "commands": [str(c["input"].get("command") or "") for x in lines if x.get("type") == "assistant" for c in x["message"]["content"] if c["type"] == "tool_use"],
                 "said": str(last.get("result"))[-300:]}
 
     def close(self) -> None:
@@ -114,8 +125,9 @@ AGENTS = {"primnox": Primnox, "claude": ClaudeCode}
 
 def main() -> int:
     ap = argparse.ArgumentParser(prog="python -m scripts.agent_bench", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("tasks", nargs="*", help=", ".join(TASKS))
+    ap.add_argument("tasks", nargs="*", help=", ".join([*TASKS, *hard.TASKS]))
     ap.add_argument("--yes", action="store_true", help="yes, spend the money")
+    ap.add_argument("--hard", action="store_true", help="the tasks in large projects (hard.py)")
     ap.add_argument("--only", choices=list(AGENTS))
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--model", default=MODEL)
@@ -130,8 +142,9 @@ def main() -> int:
             continue
         a = agent(args.model)
         try:
-            for name in args.tasks or TASKS:
-                make, ask, check = TASKS[name]
+            for name in args.tasks or (hard.TASKS if args.hard else TASKS):
+                big = hard.TASKS.get(name)
+                make, ask, check = (hard.make(name), big.ask, big) if big else TASKS[name]
                 for run in range(args.runs):
                     if max(spent() - began, sum(r["dollars"] for r in rows)) > args.most:
                         print(f"stopped: ${args.most} spent")
@@ -143,16 +156,18 @@ def main() -> int:
                         r = a.run(folder, ask)
                     except Exception as exc:                   # noqa: BLE001 - counted as not done
                         r = {"seconds": 0, "calls": 0, "how": f"{type(exc).__name__}: {exc}"[:200], "tools": []}
-                    ok, why = passes(folder, check)
+                    ok, why = (hard.passes if big else passes)(folder, check)
                     r |= {"agent": a.name, "task": name, "run": run, "passed": ok, "why_not": why, "dollars": round(
                         ((r.get("input") or 0) - (r.get("cached") or 0)) * costs["input"] + (r.get("cached") or 0) * costs["cached"] + (r.get("output") or 0) * costs["output"], 6)}
+                    if big and (found := looked_up(r.get("commands") or [], big.project)):
+                        r["looked_up"] = found
                     rows.append(r)
+                    if args.out:                               # as it goes: a stopped run keeps what it paid for
+                        Path(args.out).write_text(json.dumps(rows, indent=1), encoding="utf-8")
                     shutil.rmtree(folder, ignore_errors=True)
                     print(f"{a.name:12} {name:12} {'done  ' if ok else 'FAILED'} {r['seconds']:6.1f}s  {r.get('calls')} calls  {len(r['tools'])} tools  in {r.get('input')} (cached {r.get('cached')})  out {r.get('output')}  ${r['dollars']:.5f}  {'' if ok else (why or r['how'])[:160]!r}", flush=True)
         finally:
             a.close()
-    if args.out:
-        Path(args.out).write_text(json.dumps(rows, indent=1), encoding="utf-8")
     for name in {r["agent"]: 0 for r in rows}:
         mine = [r for r in rows if r["agent"] == name]
         total = lambda k: sum(r.get(k) or 0 for r in mine)     # noqa: E731
