@@ -1877,7 +1877,9 @@ _OBSERVING = frozenset({
 
 # The map as well: sent as a reference, it was fetched with read_result in the very next call, every time.
 _CODE_WHOLE = frozenset({"code_read", "code_list", "code_search", "code_run", "code_map",
-                         "code_edit", "code_write"})
+                         "code_edit", "code_write",
+                         # What is wrong with a page: as a reference it was fetched in the next call, every time.
+                         "code_browser"})
 
 
 def _call_key(call: dict) -> str:

@@ -132,6 +132,16 @@ def test_the_model_is_shown_the_page_after_the_tools_answer(seen, monkeypatch, t
     assert "pictured" not in json.dumps(sent[1])
 
 
+def test_what_is_wrong_arrives_whole(seen, monkeypatch, tmp_path):
+    """Kept back as a reference, it cost another step after every look."""
+    (tmp_path / "index.html").write_text(FINE)
+    many = [f"Text too faint: <p.n{n}> and a good deal more about it, so that this is long" for n in range(60)]
+    first = look.look("")["pictures"]
+    monkeypatch.setattr(look, "look", lambda url: {"pictures": first, "wide": many, "phone": [], "errors": []})
+    sent, _turn = _code_turn(monkeypatch, tmp_path, _reply("", thinking="", calls=_call("code_browser", url="index.html")), _reply("Done.", thinking=""))
+    assert "<p.n59>" in sent[1]["messages"][-2]["content"]
+
+
 def test_only_the_last_two_looks_are_sent_again(seen, monkeypatch, tmp_path):
     (tmp_path / "index.html").write_text(FINE)
     looks = [_reply("", thinking=f"look {n}", calls=_call("code_browser", url="index.html")) for n in range(4)]

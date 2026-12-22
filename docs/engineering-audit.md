@@ -160,6 +160,12 @@ asks for something drawn, for the features people expect, and for a second pass;
 less room to plan again. It is slower than it was: 4 to 10 minutes a page against 3 to 5. Claude Code hadn't finished any of
 the three at 10 minutes. The landing page was still being polished at 10.
 
+Three stranger ideas, thirteen minutes at most (a museum of lost sounds that makes its sounds in code, the ocean as one scroll, a
+baker's page that changes with the hour): Primnox wrote one of three, stopped by its own limits: a call of 120,426 characters, a
+reply of more than three minutes, and three rounds of planning. With those put right it wrote the other two, in one more try each;
+every play button of the museum makes a sound. Claude Code wrote two of three in one try each, its ocean ending at 78 metres when
+the time was up, and never got to the museum.
+
 Codex, Cursor, Aider and OpenHands were **not run**. Cursor and Codex can't be pointed at the same model here; Aider and
 OpenHands could be, and `scripts/agent_bench` takes another agent in about thirty lines.
 
