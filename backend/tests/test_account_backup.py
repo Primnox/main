@@ -39,6 +39,10 @@ def env(monkeypatch, tmp_path):
                                     github={"github_id": 7, "login": "octo"}, last_owner_id="u-7"), tmp_path)
     device = state.load(tmp_path)["device_id"]
 
+    # An earlier test's TestClient, closing, told backups to stop as the app's shutdown does, and
+    # every push here was then quietly refused (2026-12-22: eight failures, only in the full run).
+    backup.resume()
+
     gh = FakeGitHub().install(monkeypatch)
     blobs: list[bytes] = []
     commits: list[dict] = []

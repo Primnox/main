@@ -183,6 +183,21 @@ def workers_running():
     yield
 
 
+@pytest.fixture(autouse=True)
+def default_tunables():
+    """A tunable one test stores is gone before the next.
+
+    They live in the session's one database. test_tunables.py left
+    context.chars_per_token at 6, so test_token_estimate.py failed whenever the
+    same worker ran it afterwards, and passed on its own (2026-12-22).
+    """
+    yield
+    from primnox2.settings import tunables
+
+    if db.connect().execute("SELECT 1 FROM settings WHERE key LIKE 'tunable.%' LIMIT 1").fetchone():
+        tunables.reset()
+
+
 @pytest.fixture(scope="session", autouse=True)
 def no_beta_network():
     """A test run must never reach Supabase.

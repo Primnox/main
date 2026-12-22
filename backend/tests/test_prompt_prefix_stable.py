@@ -33,6 +33,10 @@ def test_each_step_extends_the_last_one(conversation, probe_tool, monkeypatch):
                     "All three are noted."])
 
     def fake_stream(messages, **_):
+        # Another test's background work can still ask a model, and took one of these replies.
+        if "note a, b and c" not in _flat(messages):
+            yield "Nothing to add."
+            return
         sent.append(_flat(messages))
         yield next(replies)
 
