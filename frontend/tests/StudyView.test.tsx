@@ -95,11 +95,56 @@ describe('the Study screen', () => {
     await stage('Other');
   });
 
-  it('Try again writes a failed lesson again in the course it was in', async () => {
-    lessons = [make('ls_a', 'Photosynthesis', { status: 'failed', lesson: null, beats: 0, course_id: 'crs_1', reason: 'No answer.' })];
+  it('Try again writes a failed lesson in its own place', async () => {
+    lessons = [make('ls_a', 'Photosynthesis', { status: 'failed', lesson: null, beats: 0, course_id: 'crs_1', reason: 'No answer.', unwritten: { steps: 0, missing: 0, auto: false } })];
+    hook = (m, p) => (p.endsWith('/continue') ? (lessons[0] = { ...lessons[0], status: 'generating', reason: null, unwritten: null }, ok(lessons[0])) : undefined);
     show();
     await openFromHome('Photosynthesis');
     fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Planning this lesson')).toBeInTheDocument();
+    expect(calls.filter((c) => c.path === '/lessons/ls_a/continue').map((c) => c.body)).toEqual([{ auto: false }]);
+    expect(calls.some((c) => c.method === 'DELETE' || (c.method === 'POST' && c.path === '/lessons'))).toBe(false);
+  });
+
+  it('a lesson the app was closed on goes on when it is opened, once, and says how far it is', async () => {
+    const cut = { status: 'partial', reason: 'Primnox closed while this lesson was being written.', unwritten: { steps: 3, missing: 3, auto: true } };
+    lessons = [make('ls_a', 'Cut short', cut)];
+    hook = (m, p) => (p.endsWith('/continue')
+      ? (lessons[0] = { ...lessons[0], status: 'generating', reason: null, unwritten: { steps: 3, missing: 3, auto: false }, updated_at: 5 }, ok(lessons[0])) : undefined);
+    show();
+    await screen.findByRole('region', { name: 'Your lessons' });
+    expect(calls.some((c) => c.path.endsWith('/continue'))).toBe(false); // not for being on the list
+    await openFromHome('Cut short');
+    expect(await screen.findByRole('status', { name: 'Writing the rest of this lesson' })).toHaveTextContent('3 steps to go');
+    expect(calls.filter((c) => c.path.endsWith('/continue')).map((c) => c.body)).toEqual([{ auto: true }]);
+  });
+
+  it('one that stopped a moment ago waits for the button, and a step taken meanwhile stays', async () => {
+    lessons = [make('ls_a', 'Stopped', { reason: '2 of 9 steps use simpler wording from Primnox. The model is gone.', unwritten: { steps: 2, missing: 0, auto: false } })];
+    hook = (m, p) => (p.endsWith('/continue')
+      ? (lessons[0] = { ...lessons[0], status: 'generating', reason: null, unwritten: { steps: 2, missing: 0, auto: false }, updated_at: 5 }, ok({ ...lessons[0], current_step: 0 })) : undefined);
+    show();
+    await openFromHome('Stopped');
+    fireEvent.click(await screen.findByRole('button', { name: 'Next step' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Try those steps again' }));
+    expect(await screen.findByRole('status', { name: 'Finishing this lesson' })).toHaveTextContent('2 steps to go');
+    expect(calls.filter((c) => c.path.endsWith('/continue')).map((c) => c.body)).toEqual([{ auto: false }]);
+  });
+
+  it('with the day’s money allowed, the same lesson goes on rather than a new one', async () => {
+    lessons = [make('ls_a', 'Out of money', { reason: 'Today\'s limit of $1.00 for paid models is used up.', limit_reached: true, unwritten: { steps: 2, missing: 0, auto: false } })];
+    show();
+    await openFromHome('Out of money');
+    fireEvent.click(await screen.findByRole('button', { name: /^Allow/ }));
+    await waitFor(() => expect(calls.some((c) => c.path === '/lessons/ls_a/continue')).toBe(true));
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/lessons')).toBe(false);
+  });
+
+  it('a built-in lesson that stood in for the model’s can be asked for again', async () => {
+    lessons = [make('ls_a', 'Binary search', { status: 'fallback', reason: 'The model couldn’t write this lesson, so this is the built-in one.', course_id: 'crs_1' })];
+    show();
+    await openFromHome('Binary search');
+    fireEvent.click(await screen.findByRole('button', { name: 'Ask the model again' }));
     await waitFor(() => expect(calls.find((c) => c.method === 'POST' && c.path === '/lessons')?.body?.course_id).toBe('crs_1'));
   });
 
@@ -173,7 +218,7 @@ describe('the Study screen', () => {
   });
 
   it('"Quiz me on it now" saves the last step first, asks about that lesson, and goes back to it', async () => {
-    lessons = [make('ls_a', 'First', { lesson: { ...sampleAvlLesson, title: 'First', beats: sampleAvlLesson.beats.slice(0, 2) }, beats: 2 })];
+    lessons = [make('ls_quiz', 'First', { lesson: { ...sampleAvlLesson, title: 'First', beats: sampleAvlLesson.beats.slice(0, 2) }, beats: 2 })];
     hook = (m, p) => (p === '/review/session' ? ok({ questions: [], left: 0, writing: 0 }) : undefined);
     show();
     await openFromHome('First');
@@ -181,8 +226,8 @@ describe('the Study screen', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Quiz me on it now' }));
     expect(await screen.findByRole('heading', { name: 'Nothing to ask yet' })).toBeInTheDocument();
     const paths = calls.map((c) => c.path);
-    expect(calls.find((c) => c.path === '/lessons/ls_a/step')?.body).toEqual({ step: 1 });
-    expect(paths.indexOf('/lessons/ls_a/step')).toBeLessThan(paths.indexOf('/review/session'));
+    expect(calls.find((c) => c.path === '/lessons/ls_quiz/step')?.body).toEqual({ step: 1 });
+    expect(paths.indexOf('/lessons/ls_quiz/step')).toBeLessThan(paths.indexOf('/review/session'));
     fireEvent.click(screen.getByRole('button', { name: 'Back to Study' }));
     expect(await screen.findByRole('button', { name: 'Quiz me on it now' })).toBeInTheDocument();
   });

@@ -71,6 +71,8 @@ _FINISHED = ("SELECT l.id, l.title, l.lesson_json FROM study_lessons l"
              " WHERE l.deleted_at IS NULL AND r.lesson_id IS NULL AND l.lesson_json IS NOT NULL"
              " AND l.status IN ('ready', 'partial', 'fallback')"
              " AND json_array_length(l.lesson_json, '$.beats') > 0"
+             # The last step so far isn't the end while there are more to write.
+             " AND COALESCE(json_array_length(l.lesson_json, '$.rest'), 0) = 0"
              " AND l.current_step >= json_array_length(l.lesson_json, '$.beats') - 1")
 
 

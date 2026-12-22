@@ -13,6 +13,9 @@ The flow, and why each step is where it is:
    model. Each beat is validated with the whole plan; failures go back with
    the validator's exact messages, up to `repair_rounds`, after which the beat
    keeps its computed caption.
+
+A beat left on its computed caption is named, with why (`SILENT`, `REFUSED`),
+so `continue_plan` can go back for just those.
 """
 from __future__ import annotations
 
@@ -55,6 +58,12 @@ class Limits:
                    timeout_s=tunables.get("drawing.call_timeout_s"))
 
 
+# Why a beat still has Primnox's wording: nobody answered (the app closed, the
+# money ran out, the model was gone), or the answers didn't pass the checks.
+# The first is worth asking again without being told to; the second only if asked.
+SILENT, REFUSED = "silent", "refused"
+
+
 @dataclass
 class GenerationResult:
     outcome: str                       # ok | fallback | partial | failed
@@ -68,6 +77,8 @@ class GenerationResult:
     # Steps the model gave no answer for, and the last reason why.
     unanswered: int = 0
     stopped_by: str | None = None
+    # Each beat left on its computed caption, and why.
+    left: dict[int, str] = field(default_factory=dict)
 
 
 def _page_resolver(sources: list[dict] | None):
@@ -159,13 +170,15 @@ ARROW_ONLY_GOAL = ("only the new arrow: say what this link means and why it happ
 def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
              sources: list[dict] | None, limits: Limits, call: Callable, call_kw: dict,
              on_beat: Callable | None, cancelled: Callable | None,
-             result: GenerationResult) -> dict:
+             result: GenerationResult, only: set[int] | None = None) -> dict:
     page_text = _page_resolver(sources)
     report = validate.validate(plan, page_text=page_text, max_words=limits.max_words)
     name = plan["engine"]["name"] if plan.get("engine") else None
     can_draw = name not in engines.NO_NOTES
     silent = 0          # steps in a row with no answer
     for i, beat in enumerate(plan["beats"]):
+        if only is not None and i not in only:
+            continue
         if cancelled and cancelled():
             result.outcome = "partial"
             break
@@ -187,6 +200,7 @@ def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
         # With the money spent or the model gone, the rest keep the computed wording:
         # asking for each of fourteen steps meant fourteen waits for the same refusal.
         given_up = silent >= GIVE_UP_AFTER
+        why = SILENT if given_up else REFUSED
         if given_up:
             result.unanswered += 1
         for attempt in range(0 if given_up else limits.repair_rounds + 1):
@@ -195,6 +209,7 @@ def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
             if not res.ok:
                 result.failures.append(f"Beat {i + 1}: {res.error}")
                 if getattr(res, "unanswered", None):
+                    why = SILENT
                     result.unanswered += 1
                     result.stopped_by = res.error
                     silent = GIVE_UP_AFTER if res.unanswered == "limit" else silent + 1
@@ -219,8 +234,9 @@ def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
                 result.failures.extend(problems)
         if not accepted:
             result.fallback_beats += 1
+            result.left[i] = why
         if on_beat:
-            on_beat(i, plan)
+            on_beat(i, plan, result.left.get(i))
     result.plan = plan
     result.report = validate.validate(plan, page_text=page_text, max_words=limits.max_words)
     if result.outcome != "partial":
@@ -269,6 +285,24 @@ def generate_plan(topic: str, *, level: str = "beginner", brief: str | None = No
     _narrate(plan, goals if not engine else [], level=level, brief=brief, sources=sources,
              limits=limits, call=call, call_kw=call_kw, on_beat=on_beat, cancelled=cancelled,
              result=result)
+    return result
+
+
+def continue_plan(plan: dict, only: set[int], *, level: str, brief: str | None = None,
+                  sources: list[dict] | None = None, limits: Limits | None = None,
+                  call: Callable = oneshot.complete_json_any, on_beat: Callable | None = None,
+                  cancelled: Callable | None = None, model: str | None = None,
+                  base_url: str | None = None) -> GenerationResult:
+    """The model's narration for the beats in `only`, in a plan that already
+    has the rest. A lesson with no engine was built from its goals, and a beat
+    the model hasn't written still says its goal, so that is where it is read."""
+    limits = limits or Limits()
+    plan = copy.deepcopy(plan)
+    goals = [] if plan.get("engine") else [b["say"] if i in only else "" for i, b in enumerate(plan["beats"])]
+    result = GenerationResult(outcome="ok", model=model)
+    _narrate(plan, goals, level=level, brief=brief, sources=sources, limits=limits, call=call,
+             call_kw={"model": model, "base_url": base_url, "timeout_s": limits.timeout_s},
+             on_beat=on_beat, cancelled=cancelled, result=result, only=only)
     return result
 
 

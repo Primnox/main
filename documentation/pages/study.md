@@ -18,7 +18,21 @@ Sorting, searching, stacks, queues and lists, binary search trees and their rota
 
 Go forward and back through the steps (the `←` and `→` keys work too), answer the questions along the way, and ask about what you see. Lessons are written in the language you ask in, and wait for you under **Library › Lessons**.
 
-If the daily limit for paid models runs out while a lesson is being written, the steps left use simpler wording from Primnox and the lesson says so. **Allow more today** writes it again.
+### Keeping in mind
+
+The card on the left is what your tutor answers from: your goal, the step you are on, your level, the questions you asked and the facts on the drawing. Change it and the next answer follows.
+
+- **Edit** the goal or the level to say it your way: "Pass Friday's exam", "I know plain search trees already".
+- **Remove** what is in the way. Take out this step's prediction and the tutor stops holding back its answer.
+- **Put back** undoes either.
+
+Ask "and why is that?" and it knows what you asked before.
+
+### If a lesson is cut short
+
+Close Primnox while a lesson is being written, or lose the model halfway, and the lesson goes on when you next open it, from the step it was at. Your answers and notes stay. Steps the model never wrote have simpler wording from Primnox until then, and the lesson says so.
+
+If the daily limit for paid models ran out, **Allow more today** has the rest written. If the model's wording didn't pass its accuracy checks, **Try those steps again** asks for just those.
 
 ## Review
 

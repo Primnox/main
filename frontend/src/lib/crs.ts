@@ -2052,6 +2052,11 @@ export const api = {
     fetch(`${API}/chat-offers/${encodeURIComponent(conversationId)}/decline`, { method: 'POST' }).then(json),
   lesson: (id: string): Promise<LessonDetail> =>
     fetch(`${API}/lessons/${encodeURIComponent(id)}`).then(json),
+  /** Have the model write what a lesson is missing. `auto`: opening it did, not the learner. */
+  continueLesson: (id: string, auto: boolean): Promise<LessonDetail> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/continue`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ auto }),
+    }).then(json),
   setLessonStep: (id: string, step: number): Promise<LessonDetail> =>
     fetch(`${API}/lessons/${encodeURIComponent(id)}/step`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step }),
@@ -2191,6 +2196,8 @@ export type LessonSummary = {
   waiting_at_prediction: boolean;
   /** The course the lesson belongs to, if any (study/courses.py). */
   course_id: string | null;
+  /** When the model started on it this time, while it is being written. */
+  writing_since?: number | null;
   created_at: number;
   updated_at: number;
 };
@@ -2343,6 +2350,10 @@ export type LessonDetail = LessonSummary & {
   objects: LessonCanvasObject[];
   /** The label of the lesson's "try your own value" box, or null when its engine takes none. */
   try_value: string | null;
+  /** What the model hasn't written: `steps` in all, `missing` of them not there
+      at all (the rest have Primnox's own wording), and whether to go on with it
+      by itself when the lesson is opened. Null when it is all written. */
+  unwritten?: { steps: number; missing: number; auto: boolean } | null;
 };
 
 export type ModelProfileRow = {

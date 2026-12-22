@@ -351,8 +351,9 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, [detail?.status]);
-  const elapsed = detail?.status === 'generating' && detail.created_at
-    ? (() => { const s = Math.max(0, Math.round((now - detail.created_at) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; })()
+  const since = detail?.writing_since ?? detail?.created_at;
+  const elapsed = detail?.status === 'generating' && since
+    ? (() => { const s = Math.max(0, Math.round((now - since) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; })()
     : null;
 
   // A course's documents are read after they're added; the card says how far
@@ -612,14 +613,36 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
     }
   };
 
-  /* Written afresh. One that never got written has nothing in it to keep. */
-  const again = async () => {
-    if (!detail) return;
-    const old = detail;
-    if (busy || !(await start({ topic: old.topic, depth: old.depth }, old.course_id)) || old.status !== 'failed') return;
-    await api.deleteLesson(old.id).catch(failed('The new lesson started, but the failed one could not be deleted.'));
-    void refresh();
+  /* Written afresh, beside this one: it is a built-in lesson, or nobody knows
+     what its other steps were to be. */
+  const again = () => {
+    if (detail && !busy) void start({ topic: detail.topic, depth: detail.depth }, detail.course_id);
   };
+
+  /* What the model hasn't written of this lesson, in its own place: the steps
+     after the app was closed, the ones it never answered for, or all of it. */
+  const goOn = (auto = false) => {
+    if (!detail) return;
+    const id = detail.id;
+    api.continueLesson(id, auto)
+      .then((next) => {
+        setDetail((d) => (d?.id === id ? refreshed(d, next) : d));
+        if (next.status === 'generating') void refresh();
+      })
+      .catch(auto ? () => undefined : failed('The rest of that lesson could not be started.'));
+  };
+  // Opening it is enough, when the backend says it is worth asking again. Once
+  // for each time it was cut short: a step taken in it doesn't ask twice.
+  const wentOn = useRef('');
+  const cutShort = screen === 'lesson' && !starting && detail?.unwritten?.auto ? `${detail.id}:${detail.reason}` : '';
+  useEffect(() => {
+    if (!cutShort) { wentOn.current = ''; return; }
+    if (wentOn.current === cutShort) return;
+    wentOn.current = cutShort;
+    goOn(true);
+    // Acts on a lesson being opened; goOn reads the one that is.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cutShort]);
 
   // A topic from a chat. Waits for the lesson list, so a lesson already made
   // on the same topic (the chat's button pressed twice) is reopened, not remade.
@@ -889,7 +912,9 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
           onBeatChange={saveStep}
           initialAnswers={initialAnswers}
           onAnswer={answer}
-          pending={generating}
+          // Only when there are steps to come: the last one is the end of a
+          // lesson that is only having its wording finished.
+          pending={generating && (detail.unwritten?.missing ?? 1) > 0}
           selected={selection}
           onSelect={onDrawingSelect}
           pins={pins}
@@ -918,8 +943,8 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
       <StatusCard
         title="This lesson couldn’t be written"
         body={detail.reason ?? 'The model didn’t produce a lesson.'}
-        action={detail.limit_reached ? undefined : { label: 'Try again', run: () => void again() }}
-        extra={detail.limit_reached && <AllowMore onAllowed={() => void again()} />}
+        action={detail.limit_reached ? undefined : { label: 'Try again', run: () => goOn() }}
+        extra={detail.limit_reached && <AllowMore onAllowed={() => goOn()} />}
       />
     );
   }
@@ -1070,7 +1095,27 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
             />
           </div>
           {detail?.reason && !generating && detail.status !== 'failed' && (
-            <div data-canvas-item="info"><StatusCard title="About this lesson" body={detail.reason} extra={detail.limit_reached && <AllowMore onAllowed={() => void again()} />} /></div>
+            <div data-canvas-item="info">
+              <StatusCard
+                title="About this lesson"
+                body={detail.reason}
+                action={detail.limit_reached ? undefined
+                  : detail.unwritten ? { label: detail.unwritten.missing ? 'Write the rest' : detail.unwritten.steps === 1 ? 'Try that step again' : 'Try those steps again', run: () => goOn() }
+                    : detail.status === 'fallback' ? { label: 'Ask the model again', run: again }
+                      : detail.status === 'partial' ? { label: 'Write it again', run: again } : undefined}
+                extra={detail.limit_reached && <AllowMore onAllowed={() => (detail.unwritten ? goOn() : again())} />}
+              />
+            </div>
+          )}
+          {generating && beats.length > 0 && !!detail?.unwritten?.steps && (
+            <div data-canvas-item="info">
+              <StatusCard
+                title={detail.unwritten.missing ? 'Writing the rest of this lesson' : 'Finishing this lesson'}
+                busy
+                body={`${detail.unwritten.steps} ${detail.unwritten.steps === 1 ? 'step' : 'steps'} to go${elapsed !== null ? `, ${elapsed} so far` : ''}. ${
+                  detail.unwritten.missing ? 'You can start on the ones that are here.' : 'You can read on; its wording changes as it’s written.'}`}
+              />
+            </div>
           )}
           {keeping && (
             <div data-canvas-item="keeping">

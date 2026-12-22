@@ -200,3 +200,112 @@ def test_before_the_prediction_is_answered_the_tutor_gives_a_hint_not_the_answer
     client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": 0})
     client.post(f"/lessons/{lesson['id']}/ask", json={"question": "which rotation?", "selected": [], "step": step})
     assert "Don't give its answer away" not in model.calls[1][0]["content"]
+
+
+# ── what "Keeping in mind" holds is what the tutor is told ───────────────────
+@pytest.fixture
+def asking(client, monkeypatch):
+    """Ask at the unbalanced step and get back the two messages the model was sent."""
+    lesson = avl_lesson()
+    step = unbalanced_step(lesson)
+    client.post(f"/lessons/{lesson['id']}/step", json={"step": step})
+
+    class Ask:
+        id, at = lesson["id"], step
+
+        def __call__(self, question="why?", selected=(), step=step, answer="Its left side is taller."):
+            model = Script(reply(answer, refers_to=selected or ["n30"]))
+            monkeypatch.setattr(ask.oneshot, "complete_json", answers_only(model))
+            r = client.post(f"/lessons/{self.id}/ask",
+                            json={"question": question, "selected": list(selected), "step": step})
+            assert r.status_code == 200, r.text
+            self.branch = r.json()
+            return model.calls[0][0]["content"], model.calls[0][1]["content"]
+
+        def change(self, what, key, **more):
+            r = client.post(f"/lessons/{self.id}/state/{what}", json={"key": key, **more})
+            assert r.status_code == 200, r.text
+    return Ask()
+
+
+def test_the_learners_own_goal_and_level_reach_the_tutor(asking):
+    asking.change("edit", "goal", text="Pass Friday's exam on rotations")
+    asking.change("edit", "level", text="I know plain search trees already")
+    system, user = asking()
+    assert "The learner's goal: Pass Friday's exam on rotations" in user
+    assert "I know plain search trees already" in system and "new to this" not in system
+
+
+def test_taking_the_level_or_the_step_out_takes_it_out_of_the_question(asking):
+    system, user = asking()
+    assert "new to this" in system and "The step on screen:" in user
+    asking.change("remove", "level")
+    asking.change("remove", "focus")
+    system, user = asking()
+    assert "new to this" not in system and "The step on screen:" not in user
+    asking.change("restore", "level")
+    asking.change("restore", "focus")
+    system, user = asking()
+    assert "new to this" in system and "The step on screen:" in user
+
+
+def test_a_reworded_focus_is_about_the_step_it_was_reworded_at(client, asking):
+    asking.change("edit", "focus", text="why 30 leans left")
+    assert "What the learner is on: why 30 leans left" in asking()[1]
+    client.post(f"/lessons/{asking.id}/step", json={"step": 0})
+    focus = next(i for i in client.get(f"/lessons/{asking.id}/state").json()["items"] if i["key"] == "focus")
+    assert focus["status"] == "open" and focus["text"].startswith("Step 1 of ")
+    assert "why 30 leans left" not in asking(step=0)[1]
+
+
+def test_a_fact_taken_out_is_not_told_unless_the_learner_points_at_it(asking):
+    assert "- n20: key 20" in asking()[1]
+    asking.change("remove", "fact:n20")
+    assert "n20: key 20" not in asking()[1]
+    assert "The learner selected:\n- n20: key 20" in asking(selected=["n20"])[1]
+
+
+def test_a_follow_up_is_asked_with_the_questions_before_it(asking):
+    asking("why is 30 out of balance?", answer="Its left side is two levels taller.")
+    earlier = asking.branch["id"]
+    _, user = asking("and what fixes it?")
+    assert (f"At step {asking.at + 1} they asked “why is 30 out of balance?” and were told: "
+            "Its left side is two levels taller.") in user
+    asking.change("remove", f"question:{earlier}")
+    assert "why is 30 out of balance?" not in asking("and then?")[1]
+
+
+def test_an_answer_that_was_only_the_facts_is_not_built_on(asking, client, monkeypatch):
+    monkeypatch.setattr(ask.oneshot, "complete_json", answers_only(Script("connection refused")))
+    client.post(f"/lessons/{asking.id}/ask", json={"question": "why +2?", "selected": [], "step": asking.at})
+    _, user = asking("and now?")
+    assert "they asked “why +2?”" in user and "couldn't answer just now" not in user
+
+
+def test_a_question_outside_the_lesson_is_not_kept_in_mind(client, monkeypatch):
+    lesson = avl_lesson()
+    monkeypatch.setattr(ask.oneshot, "complete_json",
+                        answers_only(Script(reply("That's outside this lesson.", on_topic=False))))
+    client.post(f"/lessons/{lesson['id']}/ask", json={"question": "will it rain?", "selected": [], "step": 0})
+    assert not [i for i in client.get(f"/lessons/{lesson['id']}/state").json()["items"]
+                if i["key"].startswith("question:")]
+
+
+def test_taking_out_the_prediction_lets_the_tutor_answer_it(asking):
+    assert "Don't give its answer away" in asking()[0]
+    asking.change("remove", f"predict:{asking.at}")
+    assert "Don't give its answer away" not in asking()[0]
+
+
+def test_what_the_lesson_worked_out_can_be_removed_but_not_reworded(client, asking):
+    for key in ("fact:n30", f"predict:{asking.at}"):
+        r = client.post(f"/lessons/{asking.id}/state/edit", json={"key": key, "text": "node 30 is fine"})
+        assert r.status_code == 400 and "remove it instead" in r.json()["detail"]
+
+
+def test_earlier_questions_give_way_first_when_the_brief_is_full(board, monkeypatch):
+    kept = ask.Kept(asked=tuple(ask.Asked(0, f"question {n}", "x" * 400) for n in range(6)))
+    monkeypatch.setattr(ask, "_budget_chars", lambda: 1500)
+    steps, others, asked = ask._fit(board, ["n30"], 300, kept)
+    assert len(asked) < 6 and others == [v for k, v in board.facts.items() if k != "n30"]
+    assert not asked or asked[-1].startswith("At step 1 they asked “question 5”")

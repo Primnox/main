@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 323 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 324 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -304,6 +304,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/lessons/{lesson_id}` | Get lesson. |
 | `POST` `/lessons/{lesson_id}/ask` | Plain def on purpose: the model call takes seconds and runs on the thread pool, so the socket streaming a chat reply never waits on it. |
 | `DELETE` `/lessons/{lesson_id}/branches/{branch_id}` | Delete branch. |
+| `POST` `/lessons/{lesson_id}/continue` | Have the model write the steps a lesson is missing, or still has in Primnox's own words. |
 | `POST` `/lessons/{lesson_id}/course` | Set lesson course. |
 | `POST` `/lessons/{lesson_id}/insert` | Try value. |
 | `POST` `/lessons/{lesson_id}/objects` | Save objects. |

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **"Keeping in mind" is what your tutor keeps in mind.** The card in a lesson listed your goal, your level and what you
+  had asked, but an answer never read it: you could reword or remove anything and nothing changed. Now the next answer
+  follows it, and a follow-up like "and why is that?" knows what you asked before.
+- **A lesson that was cut short goes on.** Close Primnox while one is being written, run out of the day's money or lose
+  the model halfway, and the only way on was a new lesson from the start. It now picks up by itself when you open it,
+  from the step it was at, with your answers and notes where they were.
 - **Lessons that stick.** Finish a lesson and it turns into questions by itself, with no cards to make. They come back
   just before you'd forget them. Where Primnox does the working (sorting, searching, trees, graphs, stacks and queues,
   maths) every question is a new example, so there is no answer to learn by heart. For the rest your model writes a few

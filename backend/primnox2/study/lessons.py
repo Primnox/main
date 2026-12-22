@@ -20,13 +20,15 @@ import json
 import logging
 import re
 import threading
+from functools import partial
+from typing import Callable
 
 from ..ids import new_id
 from ..storage import db
 from ..cognition import drift
 from ..models import oneshot, spend
-from . import ask as asking, courses, engines, material, service, skeleton, validate
-from .plan_schema import LEVELS
+from . import ask as asking, courses, engines, generate, material, service, skeleton, validate
+from .plan_schema import LEVELS, SCHEMA_VERSION
 
 log = logging.getLogger(__name__)
 
@@ -40,7 +42,8 @@ QUESTION_MAX_CHARS = 500
 # lesson that is wholly the built-in one.
 _OUTCOME_STATUS = {"ok": "ready", "fallback": "ready", "partial": "partial", "failed": "failed"}
 
-_running: set[str] = set()
+# The lessons a thread here is writing, and since when.
+_running: dict[str, int] = {}
 _running_lock = threading.Lock()
 
 
@@ -137,6 +140,15 @@ def match_built_in(topic: str) -> str | None:
     return None
 
 
+def _skeleton(engine: dict, lesson: dict, row, *, max_beats: int | None = None) -> dict:
+    """The lesson its engine gives by itself, every caption computed."""
+    from ..settings import tunables
+    return skeleton.build(engine["name"], engine, beat_goals=[], level=lesson.get("level", row["depth"]),
+                          title=lesson.get("title", row["title"]), concepts=lesson.get("concepts") or [],
+                          max_beats=max_beats or int(tunables.get("drawing.max_beats")),
+                          max_words=int(tunables.get("drawing.max_words_per_beat")))
+
+
 def built_in_plan(key: str, level: str) -> dict:
     spec = BUILT_IN[key]
     from ..settings import tunables
@@ -144,6 +156,9 @@ def built_in_plan(key: str, level: str) -> dict:
                           title=spec["title"], concepts=spec["concepts"],
                           max_beats=int(tunables.get("drawing.max_beats")),
                           max_words=int(tunables.get("drawing.max_words_per_beat")))
+
+
+CLOSED = "Primnox closed while this lesson was being written."
 
 
 # ── rows ─────────────────────────────────────────────────────────────────────
@@ -174,6 +189,7 @@ def _summary(row, answers: list[tuple[int, bool, bool]] | None = None,
             "missed_steps": [s for s, _, fixed in answers if not fixed],
             "waiting_at_prediction": step in predict_steps and step not in {s for s, _, _ in answers},
             "course_id": course_id,
+            "writing_since": _running.get(row["id"]),
             "created_at": row["created_at"], "updated_at": row["updated_at"]}
 
 
@@ -241,6 +257,7 @@ def get(lesson_id: str) -> dict | None:
     row = _row(lesson_id)
     if row is None:
         return None
+    lesson = json.loads(row["lesson_json"]) if row["lesson_json"] else None
     attempts = db.connect().execute(
         "SELECT step, choice, correct, created_at, memory_entry_id FROM study_attempts"
         " WHERE lesson_id = ? AND deleted_at IS NULL ORDER BY created_at", (lesson_id,)).fetchall()
@@ -248,7 +265,8 @@ def get(lesson_id: str) -> dict | None:
         "SELECT * FROM study_branches WHERE lesson_id = ? AND deleted_at IS NULL ORDER BY created_at",
         (lesson_id,)).fetchall()
     return {**_summary(row, _first_answers().get(lesson_id), courses.course_ids().get(lesson_id)),
-            "lesson": json.loads(row["lesson_json"]) if row["lesson_json"] else None,
+            "lesson": {k: v for k, v in lesson.items() if k not in ("rest", "left")} if lesson else None,
+            "unwritten": _to_finish(row, lesson),
             "attempts": [{"step": a["step"], "choice": a["choice"], "correct": bool(a["correct"]),
                           "created_at": a["created_at"], "memory_entry_id": a["memory_entry_id"]}
                          for a in attempts],
@@ -256,7 +274,7 @@ def get(lesson_id: str) -> dict | None:
             "objects": [_object(o) for o in db.connect().execute(
                 "SELECT * FROM study_canvas_objects WHERE lesson_id = ? AND deleted_at IS NULL"
                 " ORDER BY created_at", (lesson_id,)).fetchall()],
-            "try_value": _try_value_kind(json.loads(row["lesson_json"]) if row["lesson_json"] else None)}
+            "try_value": None if (lesson or {}).get("rest") else _try_value_kind(lesson)}
 
 
 def _object(row) -> dict:
@@ -291,7 +309,7 @@ def _settle_orphans() -> None:
             c.execute("UPDATE study_lessons SET status = ?, reason = ?, updated_at = ?"
                       " WHERE id = ? AND status = 'generating' AND deleted_at IS NULL",
                       ("partial" if has_beats else "failed",
-                       "Primnox closed while this lesson was being written.", service.now_ms(), r["id"]))
+                       CLOSED, service.now_ms(), r["id"]))
 
 
 # ── creating ─────────────────────────────────────────────────────────────────
@@ -327,7 +345,7 @@ def create(topic: str, *, depth: str = "beginner", style: str = "whiteboard",
     # the new lesson for one left behind by a closed app, and marked it failed
     # while it was being written.
     with _running_lock:
-        _running.add(lesson_id)
+        _running[lesson_id] = ts
     handed_over = False
     try:
         with db.tx() as c:
@@ -349,7 +367,7 @@ def create(topic: str, *, depth: str = "beginner", style: str = "whiteboard",
     finally:
         if not handed_over:
             with _running_lock:
-                _running.discard(lesson_id)
+                _running.pop(lesson_id, None)
     return get(lesson_id)
 
 
@@ -392,41 +410,56 @@ def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = 
     # document and page each citation came from.
     saved: dict = {"title": topic[:120], "level": depth, "engine": None, "concepts": [], "beats": [],
                    "material": sources}
+    _write(lesson_id, topic, depth, saved,
+           lambda **kw: service.build_plan(topic, level=depth, sources=sources or None, brief=brief,
+                                           call=call, **kw))
 
+
+def _write(lesson_id: str, topic: str, depth: str, saved: dict, run) -> None:
+    """Run the model over a lesson, saving each beat as it arrives. What is
+    still to come is saved with them (`rest`, the beats as Primnox computed
+    them; `left`, the ones whose words are still Primnox's), so a lesson cut
+    short by anything can be gone on with."""
     def cancelled() -> bool:
         return _row(lesson_id) is None  # deleted while it was being written
 
     def emit(kind: str, payload: dict) -> None:
         if kind == "lesson.plan_ready":
             saved.update(title=payload["title"], level=payload["level"], engine=payload["engine"],
-                         concepts=payload["concepts"])
+                         concepts=payload["concepts"], rest=list(payload["computed"]), left={})
             _update(lesson_id, title=payload["title"][:120], lesson_json=json.dumps(saved))
         elif kind == "lesson.beat":
             beat = {k: payload[k] for k in ("index", "beat", "frames", "duration_s", "step_offsets")}
+            arrived = all(b["index"] != beat["index"] for b in saved["beats"])
             saved["beats"] = [b for b in saved["beats"] if b["index"] != beat["index"]] + [beat]
+            if arrived:
+                saved["rest"] = saved["rest"][1:]
+            saved["left"].pop(str(beat["index"]), None)
+            if payload["left"]:
+                saved["left"][str(beat["index"])] = payload["left"]
             _update(lesson_id, lesson_json=json.dumps(saved))
 
     try:
-        out = service.build_plan(topic, level=depth, sources=sources or None, brief=brief,
-                                 lesson_id=lesson_id, emit=emit, cancelled=cancelled, call=call)
+        out = run(lesson_id=lesson_id, emit=emit, cancelled=cancelled)
         if cancelled():
             return
         if out["plan"] is not None:
             # Rebuilt from the final plan: a beat repaired after it was first
             # saved, or a step offset that changed, is now what is stored.
+            total = len(out["plan"]["beats"])
+            left = saved["left"]
             reason = out["reason"]
             if out["unanswered"]:
                 why = out["stopped_by"] or "The model didn't answer."
-                reason = (f"{out['fallback_beats']} of {len(out['plan']['beats'])} steps use simpler "
-                          f"wording from Primnox. {why}")
-            elif out["fallback_beats"]:
-                reason = (f"{out['fallback_beats']} of {len(out['plan']['beats'])} steps use "
-                          f"simpler wording from Primnox, because the model's own didn't pass "
-                          f"its accuracy checks.")
+                reason = f"{len(left)} of {total} steps use simpler wording from Primnox. {why}"
+            elif left:
+                reason = (f"{len(left)} of {total} steps use simpler wording from Primnox, because "
+                          f"the model's own didn't pass its accuracy checks.")
+            sources = saved["material"]
             _update(lesson_id, title=out["plan"]["title"][:120],
                     status=_OUTCOME_STATUS[out["outcome"]], reason=reason,
                     lesson_json=json.dumps({**service.assemble(out["plan"], sources or None),
-                                            "material": sources}))
+                                            "material": sources, "left": left, "rest": []}))
             return
         key = match_built_in(topic)
         # No model to call is a setting to change, said on its own; a local
@@ -443,12 +476,142 @@ def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = 
             _update(lesson_id, status="failed",
                     reason=(out["reason"] if setup else
                             f"The model couldn't write this lesson ({str(out['reason']).rstrip('.')}).{check}"))
-    except Exception as exc:
+    except Exception:
         log.exception("lesson %s failed", lesson_id)
-        _update(lesson_id, status="failed", reason="Something went wrong writing this lesson. Try again.")
+        # What was saved is still a lesson; only one with nothing in it has failed.
+        _update(lesson_id, status="partial" if saved["beats"] else "failed",
+                reason="Something went wrong writing this lesson." + ("" if saved["beats"] else " Try again."))
     finally:
+        _asked_at[lesson_id] = service.now_ms()
         with _running_lock:
-            _running.discard(lesson_id)
+            _running.pop(lesson_id, None)
+
+
+# ── finishing one that was cut short ─────────────────────────────────────────
+# When the model was last asked about each lesson in this run of the app: one
+# it stopped answering is gone on with when it is next opened, but a stopped
+# Ollama isn't asked again every time it is.
+_asked_at: dict[str, int] = {}
+RETRY_MS = 10 * 60 * 1000
+
+
+def _unwritten(row, lesson: dict | None) -> tuple[dict, dict[int, str]] | None:
+    """The whole plan (each beat as written, else as Primnox computed it) and
+    the steps the model hasn't written, with why. None when there are none."""
+    if not lesson or row["status"] in ("generating", "fallback"):
+        return None
+    beats = sorted(lesson.get("beats") or [], key=lambda b: b["index"])
+    rest, left = lesson.get("rest"), lesson.get("left")
+    if rest is None and left is None:
+        rest, left = _worked_out(row, lesson, beats) if row["reason"] else ([], {})
+    whole = [b["beat"] for b in beats] + list(rest or [])
+    todo = {int(k): why for k, why in (left or {}).items()}
+    todo |= {i: generate.SILENT for i in range(len(beats), len(whole))}
+    if not todo:
+        return None
+    return {"schema_version": SCHEMA_VERSION, "title": lesson.get("title") or row["title"],
+            "level": lesson.get("level") or row["depth"], "concepts": lesson.get("concepts") or [],
+            "engine": lesson.get("engine"), "beats": whole}, todo
+
+
+def _worked_out(row, lesson: dict, beats: list[dict]) -> tuple[list[dict], dict[str, str]]:
+    """The same for a lesson made before what was missing was saved with it:
+    its engine is run again, and a step that says what the engine says was
+    never written. One with no engine was built from goals nobody kept."""
+    engine = lesson.get("engine")
+    if not engine:
+        return [], {}
+    try:
+        computed = _skeleton(engine, lesson, row)["beats"]
+    except Exception:
+        log.warning("lesson %s can't be worked out again", row["id"], exc_info=True)
+        return [], {}
+    have = [b["beat"] for b in beats]
+    if [b["steps"] for b in computed[:len(have)]] != [b.get("steps") for b in have]:
+        return [], {}
+    silent = row["status"] == "partial" or spend.LIMIT_WORDS in row["reason"]
+    return computed[len(have):], {str(i): generate.SILENT if silent else generate.REFUSED
+                                  for i, b in enumerate(have) if b.get("say") == computed[i]["say"]}
+
+
+def _to_finish(row, lesson: dict | None) -> dict | None:
+    """What the screen says about finishing a lesson: how many steps the model
+    still has to write, how many of those aren't there at all, and whether to
+    go on without being asked."""
+    reason = row["reason"] or ""
+    missing = len((lesson or {}).get("rest") or [])
+    if row["status"] == "generating":
+        return {"steps": missing + len(lesson.get("left") or {}), "missing": missing, "auto": False} if lesson else None
+    if row["status"] == "failed":
+        # Where nothing was sent at all, there is no answer to have been no use.
+        steps, waiting = 0, reason in {CLOSED, *oneshot.SETUP_ERRORS} or spend.LIMIT_WORDS in reason
+    elif found := _unwritten(row, lesson):
+        plan, todo = found
+        steps, waiting = len(todo), generate.SILENT in todo.values()
+        missing = len(plan["beats"]) - len(lesson.get("beats") or [])
+    else:
+        return None
+    if waiting:
+        waiting = service.now_ms() - _asked_at.get(row["id"], 0) >= RETRY_MS and not (
+            spend.LIMIT_WORDS in reason and spend.summary()["reached"]
+            and not oneshot.active_is_local())
+    return {"steps": steps, "missing": missing, "auto": waiting}
+
+
+def resume(lesson_id: str, *, auto: bool = False, background: bool = True, call=None) -> dict | None:
+    """Have the model write what a lesson is still missing. `auto` is the
+    screen going on by itself: only where the model was never heard from, and
+    not again and again. A lesson with nothing in it is written from the start."""
+    _settle_orphans()
+    with _running_lock:
+        taken = lesson_id in _running
+        if not taken:
+            _running[lesson_id] = service.now_ms()
+    if taken:                          # and not from inside the lock: reading takes it
+        return get(lesson_id)
+    handed_over = False
+    try:
+        # Read once it is ours, so it can't have been finished in between.
+        row = _row(lesson_id)
+        lesson = json.loads(row["lesson_json"]) if row is not None and row["lesson_json"] else None
+        todo = _to_finish(row, lesson) if row is not None else None
+        if todo is not None and (todo["auto"] or not auto):
+            work = _what_is_left(row, lesson, auto, call)
+            _update(lesson_id, status="generating", reason=None)
+            if background:
+                threading.Thread(target=work, name=f"primnox2-lesson-{lesson_id}", daemon=True).start()
+                handed_over = True
+            else:
+                work()
+    finally:
+        if not handed_over:
+            with _running_lock:
+                _running.pop(lesson_id, None)
+    return get(lesson_id)
+
+
+def _what_is_left(row, lesson: dict | None, auto: bool, call) -> Callable[[], None]:
+    lesson_id, topic, depth = row["id"], row["topic"], row["depth"]
+    course_id = courses.course_ids().get(lesson_id)
+    brief = _brief(lesson_id, course_id)
+    found = _unwritten(row, lesson)
+    if found is None:
+        return partial(_generate, lesson_id, topic, depth, call, brief, course_id)
+    plan, todo = found
+    only = {i for i, why in todo.items() if not auto or why == generate.SILENT}
+    here = len(lesson["beats"])
+    saved = {**lesson, "material": lesson.get("material") or [], "rest": plan["beats"][here:],
+             "left": {str(i): why for i, why in todo.items() if i < here}}
+    return partial(_write, lesson_id, topic, depth, saved,
+                   partial(service.continue_plan, topic, plan, only, level=plan["level"], brief=brief,
+                           sources=saved["material"] or None, call=call))
+
+
+def _brief(lesson_id: str, course_id: str | None) -> str | None:
+    """What to write the rest with in mind: the course, and what the learner
+    has said about themselves since ("Keeping in mind")."""
+    from . import state
+    return "\n".join(x for x in (courses.brief(course_id), *state.in_their_words(lesson_id)) if x) or None
 
 
 # ── using a lesson ───────────────────────────────────────────────────────────
@@ -549,13 +712,13 @@ def ask(lesson_id: str, question: str, selected: list[str], step: int, *, call=N
     unknown = [s for s in selected if s not in board.facts]
     if unknown:
         raise LessonError("Select objects that are on the drawing at this step.")
-    predict = next(b for b in lesson["beats"] if b["index"] == step)["beat"].get("predict")
-    answered = db.connect().execute(
-        "SELECT 1 FROM study_attempts WHERE lesson_id = ? AND step = ? AND deleted_at IS NULL",
-        (lesson_id, step)).fetchone()
     from ..settings import tunables
-    result = asking.answer(board, question, selected,
-                           open_prediction=predict["question"] if predict and not answered else None,
+    from . import state                # it reads lessons, so it can't be imported above
+    detail = get(lesson_id)
+    if detail is None:
+        return None
+    kept, open_prediction = state.kept(detail, step)
+    result = asking.answer(board, question, selected, kept=kept, open_prediction=open_prediction,
                            max_words=int(tunables.get("drawing.ask_max_words")),
                            repair_rounds=int(tunables.get("drift.retries")),
                            timeout_s=float(tunables.get("drawing.call_timeout_s")), call=call,
@@ -617,6 +780,8 @@ def try_value(lesson_id: str, value) -> dict | None:
     if row["status"] == "generating":
         raise LessonError("Wait until the lesson has finished being written.")
     lesson = json.loads(row["lesson_json"]) if row["lesson_json"] else None
+    if (lesson or {}).get("rest"):
+        raise LessonError("This lesson isn’t finished. Have the rest written first, then try your own value.")
     kind = _try_value_kind(lesson)
     if kind is None:
         raise LessonError("This lesson doesn't take a value of your own.")
@@ -654,10 +819,7 @@ def try_value(lesson_id: str, value) -> dict | None:
         raise LessonError(steps.message)
     # A whole skeleton for the longer run, then only the beats that start at
     # the first new step: partitioning is local, so the earlier ones match.
-    full = skeleton.build(name, engine, beat_goals=[], level=lesson.get("level", row["depth"]),
-                          title=lesson.get("title", row["title"]), concepts=lesson.get("concepts") or [],
-                          max_beats=len(steps) + 1,
-                          max_words=int(tunables.get("drawing.max_words_per_beat")))
+    full = _skeleton(engine, lesson, row, max_beats=len(steps) + 1)
     new_beats = [b for b in full["beats"] if b["steps"] and b["steps"][0] >= len(old_steps)]
     old_beats = [b["beat"] for b in sorted(lesson["beats"], key=lambda b: b["index"])]
     plan = {"schema_version": full["schema_version"], "title": lesson.get("title", row["title"]),
@@ -674,7 +836,8 @@ def try_value(lesson_id: str, value) -> dict | None:
         raise LessonError("That value couldn't be added to this lesson.")
     pages = lesson.get("material") or []
     _update(lesson_id, current_step=len(old_beats),
-            lesson_json=json.dumps({**service.assemble(plan, pages or None), "material": pages}))
+            lesson_json=json.dumps({**service.assemble(plan, pages or None), "material": pages,
+                                    **{k: lesson[k] for k in ("left", "rest") if k in lesson}}))
     return get(lesson_id)
 
 

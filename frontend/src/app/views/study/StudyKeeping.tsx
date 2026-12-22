@@ -51,11 +51,14 @@ const KIND_LABEL: Record<LessonStateItem['kind'], string> = {
   question: 'Questions',
   fact: 'Facts on the drawing',
 };
+/* What the lesson worked out itself: it can be left out, but not reworded. */
+const computed = (item: LessonStateItem) => item.kind === 'fact' || item.key.startsWith('predict:');
 const KIND_ORDER: LessonStateItem['kind'][] = ['goal', 'focus', 'level', 'question', 'fact'];
 
 /* "Keeping in mind" for a lesson: what the tutor is working from, grouped,
    each with where it came from. The learner can change the wording, remove an
-   item, or put a removed one back. Nothing here is deleted. */
+   item, or put a removed one back, and the next answer is built from what is
+   left (study/state.py `kept`). Nothing here is deleted. */
 export function StudyKeeping({ state, onEdit, onRemove, onRestore }: {
   state: LessonState | null;
   onEdit: (key: string, text: string) => void;
@@ -76,6 +79,8 @@ export function StudyKeeping({ state, onEdit, onRemove, onRestore }: {
         <span className={s.title}>Keeping in mind</span>
         <Caption1 className={s.muted}>{state.items.length} {state.items.length === 1 ? 'item' : 'items'}</Caption1>
       </div>
+
+      <Caption1 className={s.muted}>What your tutor answers from. Change something here and the next answer follows it.</Caption1>
 
       {groups.length === 0 && <Caption1 className={s.empty}>Nothing yet. It fills in as you go.</Caption1>}
 
@@ -108,7 +113,7 @@ export function StudyKeeping({ state, onEdit, onRemove, onRestore }: {
                     {item.status === 'answered' && <span className={s.origin}>answered</span>}
                     {item.status === 'edited' && <span className={s.origin}>your wording</span>}
                     <span className={s.actions}>
-                      {item.kind !== 'fact' && (
+                      {!computed(item) && (
                         <Button size="small" appearance="subtle" onClick={() => setEditing({ key: item.key, text: item.text })}>
                           Edit
                         </Button>

@@ -58,6 +58,10 @@ class SettingsBody(BaseModel):
     style: str
 
 
+class ContinueBody(BaseModel):
+    auto: bool = False
+
+
 class StateKeyBody(BaseModel):
     key: str = Field(max_length=160)
 
@@ -176,6 +180,13 @@ def set_lesson_course(lesson_id: str, body: LessonCourseBody) -> dict:
 @router.get("/lessons/{lesson_id}")
 def get_lesson(lesson_id: str) -> dict:
     return _found(lessons.get(lesson_id))
+
+
+@router.post("/lessons/{lesson_id}/continue")
+def continue_lesson(lesson_id: str, body: ContinueBody) -> dict:
+    """Have the model write the steps a lesson is missing, or still has in Primnox's own words. `auto`
+    is the screen going on by itself, which only happens where the model never answered."""
+    return _found(lessons.resume(lesson_id, auto=body.auto))
 
 
 @router.get("/drift/summary")

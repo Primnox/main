@@ -104,7 +104,7 @@ def _board(steps, facts_count=3):
 def test_a_long_history_is_cut_oldest_first_and_the_selected_facts_survive(monkeypatch):
     monkeypatch.setattr(ask, "_budget_chars", lambda: 300)
     board = _board([f"step {i} " + "x" * 80 for i in range(12)])
-    steps, others = ask._fit(board, ["n30"], fixed_chars=40)
+    steps, others, _ = ask._fit(board, ["n30"], fixed_chars=40)
     assert len(steps) < 12 and steps[-1] == board.steps_so_far[-1]     # the newest steps are the ones kept
     chosen = board.facts["n30"]
     assert chosen not in others                                        # selected facts are not in the cut list
@@ -113,7 +113,7 @@ def test_a_long_history_is_cut_oldest_first_and_the_selected_facts_survive(monke
 def test_facts_for_unselected_objects_are_cut_before_the_history_is_gone_entirely(monkeypatch):
     monkeypatch.setattr(ask, "_budget_chars", lambda: 100)
     board = _board(["a short step"], facts_count=6)
-    steps, others = ask._fit(board, ["n30"], fixed_chars=30)
+    steps, others, _ = ask._fit(board, ["n30"], fixed_chars=30)
     assert steps == ["a short step"]          # the history is the last thing to go, and it fits
     assert 0 < len(others) < 5                # unselected facts are cut, from the end
 

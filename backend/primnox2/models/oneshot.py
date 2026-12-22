@@ -177,7 +177,7 @@ def complete_json(messages: list[dict], schema: dict, *, model: str | None = Non
     if allow_cloud and target == CLOUD_IS_ACTIVE:
         return _complete_json_cloud(messages, schema, started)
     if isinstance(target, str):
-        return JsonResult(None, target, "", 0, 0, model)
+        return JsonResult(None, target, "", 0, 0, model, "error")
     root, model = target
     post = post or _http_post
     from ..settings import tunables

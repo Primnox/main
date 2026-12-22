@@ -7,8 +7,10 @@ stored; here `emit` is just a callable, so the suite and tests can collect
 events without a socket.
 
 Events:
-  lesson.plan_ready  the skeleton exists: title, level, engine, beat count
-  lesson.beat        one beat: its plan entry, frames, duration, step offsets
+  lesson.plan_ready  the skeleton exists: title, level, engine, beat count, and
+                     every beat as computed, so a run that is cut short can go on
+  lesson.beat        one beat: its plan entry, frames, duration, step offsets,
+                     and why it still has the computed caption, if it does
   lesson.fallback    no plan could be made at all, with the reason
 """
 from __future__ import annotations
@@ -66,6 +68,25 @@ def build_plan(topic: str, *, level: str = "beginner", sources: list[dict] | Non
                emit: Callable[[str, dict], None] | None = None,
                cancelled: Callable[[], bool] | None = None, call: Callable | None = None,
                model: str | None = None, base_url: str | None = None) -> dict:
+    return _run(lambda **kw: generate.generate_plan(topic, level=level, brief=brief, sources=sources, **kw),
+                topic, sources=sources, lesson_id=lesson_id, emit=emit,
+                cancelled=cancelled, call=call, model=model, base_url=base_url)
+
+
+def continue_plan(topic: str, plan: dict, only: set[int], *, level: str, sources: list[dict] | None = None,
+                  brief: str | None = None, lesson_id: str | None = None,
+                  emit: Callable[[str, dict], None] | None = None,
+                  cancelled: Callable[[], bool] | None = None, call: Callable | None = None) -> dict:
+    """The beats in `only` of a lesson that has the rest: streamed, laid out
+    and recorded as a first run is."""
+    def carry_on(on_plan, **kw):
+        return generate.continue_plan(plan, only, level=level, brief=brief, sources=sources, **kw)
+    return _run(carry_on, topic, sources=sources, lesson_id=lesson_id, emit=emit, cancelled=cancelled, call=call)
+
+
+def _run(work: Callable[..., generate.GenerationResult], topic: str, *, sources: list[dict] | None,
+         lesson_id: str | None, emit: Callable | None, cancelled: Callable | None, call: Callable | None,
+         model: str | None = None, base_url: str | None = None) -> dict:
     from ..settings import tunables
     started = time.monotonic()
     limits = generate.Limits.from_tunables()
@@ -78,16 +99,14 @@ def build_plan(topic: str, *, level: str = "beginner", sources: list[dict] | Non
     def on_plan(plan: dict) -> None:
         emit("lesson.plan_ready", {**base, "title": plan["title"], "level": plan["level"],
                                    "concepts": plan["concepts"], "engine": plan["engine"],
-                                   "beats": len(plan["beats"])})
+                                   "beats": len(plan["beats"]), "computed": plan["beats"]})
 
-    def on_beat(index: int, plan: dict) -> None:
+    def on_beat(index: int, plan: dict, left: str | None) -> None:
         frames, durations = _frames_and_times(plan, sources, limits, max_array_shown, wpm)
-        emit("lesson.beat", {**base, **beat_payload(index, plan, frames, durations)})
+        emit("lesson.beat", {**base, **beat_payload(index, plan, frames, durations), "left": left})
 
-    result = generate.generate_plan(
-        topic, level=level, brief=brief, sources=sources, limits=limits,
-        call=call or oneshot.complete_json_any, on_plan=on_plan, on_beat=on_beat,
-        cancelled=cancelled, model=model, base_url=base_url)
+    result = work(limits=limits, call=call or oneshot.complete_json_any, on_plan=on_plan, on_beat=on_beat,
+                  cancelled=cancelled, model=model, base_url=base_url)
 
     frames: list = []
     durations: list = []
@@ -106,7 +125,7 @@ def build_plan(topic: str, *, level: str = "beginner", sources: list[dict] | Non
     return {**base, "outcome": result.outcome, "plan": result.plan, "frames": frames,
             "durations": durations, "reason": result.reason, "repairs": result.repairs,
             "fallback_beats": result.fallback_beats, "unanswered": result.unanswered,
-            "stopped_by": result.stopped_by, "failures": result.failures}
+            "stopped_by": result.stopped_by, "failures": result.failures, "left": result.left}
 
 
 def _record(run_id: str, lesson_id: str | None, topic: str,

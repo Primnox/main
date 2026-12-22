@@ -125,6 +125,10 @@ review questions by itself: they come back before they are forgotten, and
 Library › Lessons and a tile on Home say how many are due. A course with an
 exam date gets a last look at everything before it, and its page shows how
 ready you are. "Quiz me on it now" at a lesson's end asks at once.
+In a lesson, "Keeping in mind" is what the tutor answers from: goal, level,
+earlier questions and facts can be reworded, removed or put back there. A
+lesson cut short (the app closed, the day's limit, no model) goes on when it
+is next opened.
 
 ## Settings
 

@@ -105,7 +105,7 @@ def test_a_good_run_produces_a_valid_plan_and_streams_every_beat():
     script = Script([AVL_OUTLINE], [narration(f"Narrated beat {i}.") for i in range(4)])
     seen = []
     result = generate.generate_plan("AVL rotations", limits=limits(), call=script,
-                                    on_beat=lambda i, plan: seen.append(i))
+                                    on_beat=lambda i, plan, left: seen.append(i))
     assert result.outcome == "ok" and result.report.ok
     assert len(result.plan["beats"]) == 4 and seen == [0, 1, 2, 3]
     assert result.plan["beats"][0]["say"] == "Narrated beat 0."
