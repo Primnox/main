@@ -467,6 +467,14 @@ export function StickyNote({
   const area = useRef<HTMLTextAreaElement>(null);
   const timer = useRef<number | null>(null);
   const drag = useRef<{ x: number; y: number; ox: number; oy: number; moved: boolean; id: number } | null>(null);
+  // Read when the words are saved, a moment after typing: by then the note may
+  // have been moved or connected, and saving it as it was undid that.
+  const latest = useRef({ note, pos });
+  latest.current = { note, pos };
+  const stopTimer = () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = null;
+  };
 
   useEffect(() => { setPos({ x: note.x, y: note.y }); }, [note.x, note.y]);
   // Grow with the text, as paper would.
@@ -477,8 +485,12 @@ export function StickyNote({
 
   const changeText = (value: string) => {
     setText(value);
-    if (timer.current !== null) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => onSave({ ...note, x: pos.x, y: pos.y, data: { ...note.data, text: value } }), NOTE_SAVE_MS);
+    stopTimer();
+    timer.current = window.setTimeout(() => {
+      timer.current = null;
+      const { note: n, pos: p } = latest.current;
+      onSave({ ...n, x: p.x, y: p.y, data: { ...n.data, text: value } });
+    }, NOTE_SAVE_MS);
   };
 
   const down = (e: ReactPointerEvent) => {
@@ -501,6 +513,7 @@ export function StickyNote({
     drag.current = null;
     if (d?.moved) {
       e.preventDefault();
+      stopTimer(); // the words go with the move
       onSave({ ...note, x: pos.x, y: pos.y, data: { ...note.data, text } });
     }
   };
@@ -529,7 +542,7 @@ export function StickyNote({
         onChange={(e) => changeText(e.target.value)}
       />
       <Tooltip content="Delete note" relationship="label" withArrow>
-        <button type="button" className={s.stickyDelete} onClick={onDelete}>
+        <button type="button" className={s.stickyDelete} onClick={() => { stopTimer(); onDelete(); }}>
           <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg>
         </button>
       </Tooltip>

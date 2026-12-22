@@ -538,6 +538,15 @@ export function StudyStage({
         className={mergeClasses(s.card, s.lesson)}
         aria-label={`${title}, step ${beatIndex + 1} of ${beats.length}`}
         data-canvas-part="lesson"
+        /* On the whole card, not the drawing alone: after a click on Next the
+           button has the focus, and the arrow its own label promises did nothing. */
+        onKeyDown={(e) => {
+          const target = e.target as HTMLElement;
+          if (target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+          if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); previous(); }
+          if (e.key === 'Escape' && onSelect && selected.length) { e.preventDefault(); onSelect([]); }
+        }}
       >
         <div className={s.head}>
           <div className={s.headLeft}>
@@ -557,11 +566,6 @@ export function StudyStage({
           role="group"
           aria-label="Drawing. Use the left and right arrow keys to step through the lesson."
           aria-keyshortcuts="ArrowLeft ArrowRight"
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
-            if (e.key === 'ArrowLeft') { e.preventDefault(); previous(); }
-            if (e.key === 'Escape' && onSelect && selected.length) { e.preventDefault(); onSelect([]); }
-          }}
         >
           <svg
             className={s.svg}

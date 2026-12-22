@@ -8,7 +8,7 @@ import '@fontsource/geist-mono/600.css';
 import '@fontsource/geist-mono/700.css';
 import '@fontsource/patrick-hand/400.css';
 import { objectLabel, onDeviceFor, PnxSearch20, SkeletonRows, STUDY_FONT, StudyStage, studyVar as v, type StudyObject, useStudyVars } from '@primnox/ui';
-import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState, errorText } from '../../lib/crs';
+import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState, ApiError, errorText } from '../../lib/crs';
 import { StudyKeeping } from './study/StudyKeeping';
 import { AllowMore } from '../settings/SpendSection';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
@@ -145,6 +145,13 @@ function remember(id: string | null) {
   }
 }
 
+/* The lesson as the backend has it now, with what the learner has done here
+   kept as it is on screen: their step, answers, questions and notes are saved a
+   moment after they are made, so a copy read in between is behind on them. */
+function refreshed(here: LessonDetail, next: LessonDetail): LessonDetail {
+  return { ...next, current_step: here.current_step, attempts: here.attempts, branches: here.branches, objects: here.objects };
+}
+
 const at = (x: number, y: number, w: number): CSSProperties => ({ left: x, top: y, width: w });
 
 export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito = false, startTopic = null, onStartTopicUsed }: {
@@ -167,6 +174,8 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   const canvas = useRef<CanvasApi | null>(null);
   const askInput = useRef<HTMLInputElement>(null);
   const [screen, setScreen] = useState<'home' | 'course' | 'lesson'>('home');
+  const screenNow = useRef(screen);
+  screenNow.current = screen;
   const [courses, setCourses] = useState<StudyCourse[]>([]);
   const [subjects, setSubjects] = useState<{ key: string; label: string }[]>([]);
   // The course page open, and the course a new lesson is started in.
@@ -184,7 +193,14 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   const pendingStep = useRef<number | null>(null);
   const [builtIn, setBuiltIn] = useState<{ key: string; title: string }[]>([]);
   const [selected, setSelected] = useState<string | null>(remembered);
-  const [detail, setDetail] = useState<LessonDetail | null>(null);
+  const [loaded, setDetail] = useState<LessonDetail | null>(null);
+  // Only ever the lesson that is open: while another loads, the last one is not
+  // shown in its place, nor asked about or answered by mistake.
+  const detail = loaded && loaded.id === selected ? loaded : null;
+  // The open lesson for work that ends later, when another may have been opened.
+  const openId = useRef(selected);
+  openId.current = selected;
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
@@ -195,7 +211,9 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   const [models, setModels] = useState<ModelProfiles | null>(null);
   // Bumped to remount the card at a beat picked from elsewhere on the canvas.
   const [jump, setJump] = useState<{ beat: number; n: number } | null>(null);
-  const stepTimer = useRef<number | null>(null);
+  const stepSave = useRef<{ id: string; index: number; timer: number } | null>(null);
+  // Counts the steps the backend has kept, which is what "Keeping in mind" is read from.
+  const [stepsSaved, setStepsSaved] = useState(0);
   // "Keeping in mind" for the open lesson, read again when the step or the
   // lesson's questions and answers change.
   const [keeping, setKeeping] = useState<LessonState | null>(null);
@@ -227,10 +245,13 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
       setRows(out.lessons);
       setBuiltIn(out.built_in);
       setRecentAnswers(out.recent_answers ?? []);
+      setLoadError(null);
       api.courses().then((c) => { setCourses(c.courses); setSubjects(c.subjects); }).catch(() => undefined);
       if (!out.lessons.length) setStarting(true);
-    } catch {
-      setRows([]);
+    } catch (e) {
+      // Not an empty list: that told someone with lessons they had none, and
+      // had a chat's topic written a second time.
+      setLoadError(errorText(e, 'Your lessons couldn’t be read. Try again.'));
     }
   }, []);
 
@@ -258,7 +279,13 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
         }
         setStarting(false);
       })
-      .catch(() => { if (live) { setDetail(null); setSelected(null); } });
+      .catch((e) => {
+        if (!live) return;
+        setDetail(null);
+        setSelected(null);
+        // At startup it is only the lesson remembered from last time, which may be gone.
+        if (screenNow.current === 'lesson') failed('Could not open that lesson.')(e);
+      });
     return () => { live = false; };
   }, [selected]);
 
@@ -277,7 +304,8 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
     const timer = window.setInterval(async () => {
       try {
         const next = await api.lesson(id);
-        setDetail((prev) => (prev && prev.id === id && prev.updated_at === next.updated_at ? prev : next));
+        // An answer that lands after another lesson was opened is not that lesson's.
+        setDetail((prev) => (prev?.id !== id || prev.updated_at === next.updated_at ? prev : refreshed(prev, next)));
         if (next.status !== 'generating') void refresh();
       } catch {
         // A missed poll is retried on the next tick.
@@ -324,18 +352,19 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   }, [materialFor, stillReading]);
 
   const keepingFor = starting ? null : detail?.id ?? null;
-  const keepingStep = detail?.current_step ?? 0;
-  const keepingCount = `${detail?.attempts.length ?? 0}:${detail?.branches.length ?? 0}`;
+  const keepingCount = `${detail?.attempts.length ?? 0}:${detail?.branches.length ?? 0}:${detail?.lesson?.beats.length ?? 0}`;
   useEffect(() => {
     if (!keepingFor) { setKeeping(null); return; }
     let live = true;
     api.lessonState(keepingFor).then((d) => { if (live) setKeeping(d); }).catch(() => { if (live) setKeeping(null); });
     return () => { live = false; };
-  }, [keepingFor, keepingStep, keepingCount]);
+    // The backend reads it at the step it has saved, so it is asked again once
+    // a step is kept: asked as the step changed, it was always one behind.
+  }, [keepingFor, stepsSaved, keepingCount]);
   const changeKeeping = (change: (id: string) => Promise<LessonState>) => {
     if (!detail) return;
     const id = detail.id;
-    change(id).then((d) => { if (detail?.id === id) setKeeping(d); }).catch(failed('Could not change what this lesson keeps.'));
+    change(id).then((d) => { if (openId.current === id) setKeeping(d); }).catch(failed('Could not change what this lesson keeps.'));
   };
 
   const lesson = detail?.lesson ?? null;
@@ -534,11 +563,11 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
     goHome();
   };
 
-  const start = async (body: { topic: string; quick?: boolean; depth: LessonDepth }) => {
+  const start = async (body: { topic: string; quick?: boolean; depth: LessonDepth }, inCourse: string | null = startCourse) => {
     setBusy(true);
     setStartError(null);
     try {
-      const made = await api.createLesson({ ...body, style: 'clean', course_id: startCourse });
+      const made = await api.createLesson({ ...body, style: 'clean', course_id: inCourse });
       setDetail(made);
       setSelected(made.id);
       setStarting(false);
@@ -546,6 +575,8 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
       return true;
     } catch (e) {
       setStartError(errorText(e, 'Couldn’t start that lesson.'));
+      // The start card says so itself; from "Try again" there is no card to say it.
+      if (!starting) failed('Could not start that lesson.')(e);
       return false;
     } finally {
       setBusy(false);
@@ -556,7 +587,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   const again = async () => {
     if (!detail) return;
     const old = detail;
-    if (!(await start({ topic: old.topic, depth: old.depth })) || old.status !== 'failed') return;
+    if (busy || !(await start({ topic: old.topic, depth: old.depth }, old.course_id)) || old.status !== 'failed') return;
     await api.deleteLesson(old.id).catch(failed('The new lesson started, but the failed one could not be deleted.'));
     void refresh();
   };
@@ -585,6 +616,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
     setStarting(false);
     setFormat('visual');
     setScreen('lesson');
+    setSelected(null); // not the last lesson while this one is made
     setBusy(true);
     setStartError(null);
     api.createLesson({ topic, depth: 'beginner', style: 'clean', course_id: null })
@@ -611,13 +643,22 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   const saveStep = (index: number) => {
     if (!detail) return;
     const id = detail.id;
-    if (stepTimer.current !== null) window.clearTimeout(stepTimer.current);
-    stepTimer.current = window.setTimeout(() => {
-      stepTimer.current = null;
-      api.setLessonStep(id, index)
-        .then((d) => setRows((r) => r?.map((x) => (x.id === id ? { ...x, current_step: d.current_step } : x)) ?? r))
+    const send = (lessonId: string, to: number) => {
+      stepSave.current = null;
+      api.setLessonStep(lessonId, to)
+        .then((d) => {
+          setRows((r) => r?.map((x) => (x.id === lessonId ? { ...x, current_step: d.current_step } : x)) ?? r);
+          setStepsSaved((n) => n + 1);
+        })
         .catch(() => undefined);
-    }, STEP_SAVE_MS);
+    };
+    const waiting = stepSave.current;
+    if (waiting) {
+      window.clearTimeout(waiting.timer);
+      // Another lesson's step, opened from within the wait: it is still sent.
+      if (waiting.id !== id) send(waiting.id, waiting.index);
+    }
+    stepSave.current = { id, index, timer: window.setTimeout(() => send(id, index), STEP_SAVE_MS) };
     if (detail.current_step !== index) setSelection([]);
     setDetail((d) => (d && d.id === id ? { ...d, current_step: index } : d));
   };
@@ -629,13 +670,15 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
       .then((r) => setDetail((d) => (d && d.id === id
         ? { ...d, attempts: [...d.attempts, { step: beat, choice, correct: r.correct, created_at: Date.now() }] }
         : d)))
-      .catch(() => undefined);
+      .catch(failed('Your answer could not be saved.'));
   };
 
   const ask = async (question: string) => {
     if (!detail) return;
-    const branch = await api.askLesson(detail.id, { question, selected: selection, step });
-    setDetail((d) => (d ? { ...d, branches: [...d.branches, branch] } : d));
+    const id = detail.id;
+    const branch = await api.askLesson(id, { question, selected: selection, step });
+    // The model takes seconds; the answer belongs to the lesson it was asked in.
+    setDetail((d) => (d?.id === id ? { ...d, branches: [...d.branches, branch] } : d));
   };
 
   const removeBranch = (branchId: string) => {
@@ -650,9 +693,12 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
 
   const tryValue = async (value: string) => {
     if (!detail) return;
-    const next = await api.tryLessonValue(detail.id, value);
-    setDetail(next);
-    setJump({ beat: next.current_step, n: (jump?.n ?? 0) + 1 });
+    const id = detail.id;
+    const next = await api.tryLessonValue(id, value);
+    if (openId.current === id) {
+      setDetail((d) => (d?.id === id ? { ...refreshed(d, next), current_step: next.current_step } : d));
+      setJump((j) => ({ beat: next.current_step, n: (j?.n ?? 0) + 1 }));
+    }
     void refresh();
   };
 
@@ -684,10 +730,18 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
 
   const deleteNote = (noteId: string) => {
     if (!detail) return;
-    const before = detail;
-    setDetail((d) => (d ? { ...d, objects: d.objects.filter((o) => o.id !== noteId) } : d));
-    api.deleteLessonObject(detail.id, noteId).catch((e) => {
-      setDetail((d) => (d?.id === before.id ? before : d));
+    const id = detail.id;
+    const note = detail.objects.find((o) => o.id === noteId);
+    setDetail((d) => (d?.id === id ? { ...d, objects: d.objects.filter((o) => o.id !== noteId) } : d));
+    // Nothing may save it again after it is gone.
+    const dropped = notesSaver.current?.drop(noteId) ?? Promise.resolve();
+    dropped.then(() => api.deleteLessonObject(id, noteId)).catch((e) => {
+      // Deleted before it was ever saved: there is nothing to delete there.
+      if (e instanceof ApiError && e.status === 404) return;
+      if (note) {
+        setDetail((d) => (d?.id === id ? { ...d, objects: [...d.objects, note] } : d));
+        notesSaver.current?.queue({ ...note, lessonId: id });
+      }
       failed('Could not delete that note.')(e);
     });
   };
@@ -753,7 +807,9 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
 
   // ── the middle of the canvas ──────────────────────────────────────────────
   let middle: ReactNode;
-  if (starting || !detail) {
+  if (!starting && (busy || (selected && !detail))) {
+    middle = <StatusCard busy title={busy ? 'Starting this lesson' : 'Opening this lesson'} body="It opens here in a moment." />;
+  } else if (starting || !detail) {
     middle = (
       <StartLessonCard
         courses={courses}
@@ -874,6 +930,10 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
             onOpenCourse={openCourse}
             onNewCourse={() => setCourseForm({ course: null, open: true })}
           />
+        ) : loadError ? (
+          <div className={s.loading}>
+            <StatusCard title="Your lessons couldn’t be loaded" body={loadError} action={{ label: 'Try again', run: () => void refresh() }} />
+          </div>
         ) : (
           <div className={s.loading} role="status">
             <SkeletonRows rows={3} label="Loading your lessons…" />
@@ -929,7 +989,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
               step={step}
               beats={beats.length}
               predictions={{ total: predictionBeats.length, answered: predictionBeats.filter((b) => answeredSteps.has(b.index)).length }}
-              onOpen={(id) => { setStarting(false); setSelected(id); }}
+              onOpen={(id) => openLesson(id)}
               onNew={() => newLesson(detail?.course_id ?? null)}
               onDelete={() => void removeLesson()}
               onCheckpoint={() => {

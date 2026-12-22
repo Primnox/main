@@ -96,7 +96,10 @@ def items(lesson_id: str) -> dict | None:
     return {"items": shown, "removed": removed, "step": detail.get("current_step") or 0}
 
 
-_KEY = re.compile(r"^(goal|focus|level|(question|predict|fact):[A-Za-z0-9_\-]{1,100})$")
+# A fact is named by its drawn object, and those ids carry colons, and names a
+# person can read ("v:a", "p:mid", "s:Web server"): letters and digits alone
+# refused to remove most of what is on a graph, a queue or a sequence.
+_KEY = re.compile(r"(goal|focus|level|(question|predict):[A-Za-z0-9_\-]{1,100}|fact:[^\x00-\x1f\x7f]{1,150})")
 
 
 def _now() -> int:
@@ -104,7 +107,7 @@ def _now() -> int:
 
 
 def _check_key(key: str) -> None:
-    if not isinstance(key, str) or not _KEY.match(key):
+    if not isinstance(key, str) or not _KEY.fullmatch(key):
         raise StateError("That item isn't one Primnox keeps in mind.")
 
 

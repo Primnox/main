@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Study, put right.** A value of your own works in a lesson that quotes your course's material: every one was refused.
+  A note's line to the drawing is still there tomorrow, a deleted note stays deleted, and moving a note while its words
+  are being saved no longer snaps it back. A lesson being written can't take the place of the one you opened since, nor
+  an answer land in it. **Try again** keeps the lesson in its course. "Keeping in mind" follows the step you are on
+  instead of the one before, and lets go of everything it lists. The arrow keys work after a click on Next. Lessons that
+  can't be loaded say so instead of looking like none.
 - **The website agrees with itself.** Home gave the download 650 MB where the download page said 560, Pricing promised
   a daily limit "in the next build" that had already shipped, and What's new promised news of a next build it didn't
   have. Pages that disagree about the download now stop the site from being put together. The big box on the first

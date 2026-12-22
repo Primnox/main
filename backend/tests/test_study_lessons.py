@@ -401,6 +401,32 @@ def test_keys_the_learner_could_not_have_been_shown_are_refused(client):
                        json={"key": "goal", "text": "x" * 301}).status_code == 400
 
 
+@pytest.mark.parametrize("topic", ["Binary search", "Breadth-first search", "Stack vs queue", "AVL rotations"])
+def test_every_item_shown_can_be_removed(client, topic):
+    """Facts are named by their drawn objects ("v:a", "p:mid"), and the colon was refused."""
+    lesson = client.post("/lessons", json={"topic": topic, "quick": True}).json()
+    client.post(f"/lessons/{lesson['id']}/step", json={"step": len(lesson["lesson"]["beats"]) - 1})
+    for key in _keys(client, lesson["id"]):
+        assert client.post(f"/lessons/{lesson['id']}/state/remove", json={"key": key}).status_code == 200, key
+
+
+def test_a_list_read_while_a_lesson_is_being_made_does_not_fail_it(client, monkeypatch):
+    """The row was there before the lesson counted as running, so a list read
+    between the two marked it "Primnox closed while this lesson was being written"."""
+    course = lessons.courses.create("Botany")["id"]
+    assign = lessons.courses.assign
+    monkeypatch.setattr(lessons.courses, "assign", lambda a, b: (assign(a, b), lessons.list_lessons()))
+    seen = []
+
+    def call(*_a, **_k):
+        seen.append(db.connect().execute("SELECT status FROM study_lessons ORDER BY created_at DESC, rowid DESC"
+                                         " LIMIT 1").fetchone()["status"])
+        return JsonResult(None, "down", "", 0, 0)
+    made = lessons.create("photosynthesis", course_id=course, call=call, background=False)
+    assert seen[0] == "generating"
+    assert made["id"] not in lessons._running
+
+
 def test_state_of_an_unknown_lesson_is_not_found(client):
     assert client.get("/lessons/ls_missing/state").status_code == 404
     assert client.post("/lessons/ls_missing/state/remove", json={"key": "goal"}).status_code == 404

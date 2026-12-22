@@ -5,6 +5,8 @@ as beats; the beats before must come back unchanged, narration and all.
 """
 from __future__ import annotations
 
+import json
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -99,3 +101,36 @@ def test_a_long_note_is_cut_to_the_limit(client):
     out = client.post(f"/lessons/{lesson['id']}/objects", json={"objects": [
         {"kind": "note", "x": 0, "y": 0, "data": {"text": "x" * 2000}}]}).json()
     assert len(out["objects"][0]["data"]["text"]) == lessons.NOTE_MAX_CHARS
+
+
+def test_a_note_keeps_what_it_is_joined_to(client):
+    lesson = quick(client, "AVL rotations")
+    note = {"id": "co_links", "kind": "note", "x": 0, "y": 0,
+            "data": {"text": "the root", "links": ["n30", "n30", 7, ""]}}
+    client.post(f"/lessons/{lesson['id']}/objects", json={"objects": [note]})
+    [kept] = client.get(f"/lessons/{lesson['id']}").json()["objects"]
+    assert kept["data"] == {"text": "the root", "links": ["n30"]}
+
+
+def test_a_save_that_lands_after_the_delete_does_not_bring_the_note_back(client):
+    lesson = quick(client, "AVL rotations")
+    note = {"id": "co_gone", "kind": "note", "x": 0, "y": 0, "data": {"text": "hi"}}
+    client.post(f"/lessons/{lesson['id']}/objects", json={"objects": [note]})
+    client.delete(f"/lessons/{lesson['id']}/objects/co_gone")
+    assert client.post(f"/lessons/{lesson['id']}/objects", json={"objects": [note]}).json()["objects"] == []
+
+
+def test_a_lesson_that_quotes_its_material_still_takes_a_value(client):
+    """Its pages were not there when the new steps were checked, so every value
+    was refused, and the pages would have been lost from the lesson."""
+    made = quick(client, "AVL rotations")
+    text = "An AVL tree rebalances itself with rotations after every insert."
+    lesson = made["lesson"]
+    lesson["material"] = [{"asset_id": "as_1", "page": 2, "text": text, "name": "Book.pdf", "unit": "page"}]
+    lesson["beats"][0]["beat"]["sources"] = [{"asset_id": "as_1", "page": 2, "quote": text}]
+    lessons._update(made["id"], lesson_json=json.dumps(lesson))
+    r = client.post(f"/lessons/{made['id']}/insert", json={"value": 25})
+    assert r.status_code == 200, r.text
+    after = r.json()["lesson"]
+    assert after["material"] == lesson["material"]
+    assert after["beats"][0]["beat"]["sources"] == lesson["beats"][0]["beat"]["sources"]

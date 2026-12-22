@@ -107,4 +107,22 @@ describe('autosave', () => {
     expect(save).not.toHaveBeenCalled();
     expect(a.pending()).toBe(0);
   });
+
+  it('a deleted note is dropped, even from a save on its way that fails and would be retried', async () => {
+    let fail: (e: Error) => void = () => undefined;
+    const save = vi.fn().mockImplementationOnce(() => new Promise<void>((_, reject) => { fail = reject; })).mockResolvedValue(undefined);
+    const seen: SaveStatus[] = [];
+    const a = createAutosaver<Note>({ save, delayMs: 100, retryMs: [100], onStatus: (x) => seen.push(x) });
+    a.queue({ id: 'n1', text: 'hi' });
+    await vi.advanceTimersByTimeAsync(100);
+    let gone = false;
+    const dropped = a.drop('n1').then(() => { gone = true; });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(gone).toBe(false); // the save carrying it has not come back yet
+    fail(new Error('down'));
+    await dropped;
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(seen[seen.length - 1]).toBe('saved');
+  });
 });

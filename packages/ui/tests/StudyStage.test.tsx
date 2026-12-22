@@ -180,6 +180,17 @@ describe('StudyStage', () => {
     expect(caption()).toBe('Insert 30. It becomes the root.');
   });
 
+  it('the arrow keys still work after a click on Next, and leave the value box alone', () => {
+    wrap(<StudyStage lesson={sampleAvlLesson} tryLabel="Insert" onTryValue={async () => {}} />);
+    const next = screen.getByRole('button', { name: 'Next step' });
+    fireEvent.click(next);
+    expect(caption()).toBe('Insert 20. Walk 30, then place it.');
+    fireEvent.keyDown(next, { key: 'ArrowLeft' });
+    expect(caption()).toBe('Insert 30. It becomes the root.');
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Insert a value of your own' }), { key: 'ArrowRight' });
+    expect(caption()).toBe('Insert 30. It becomes the root.');
+  });
+
   it('the arrow keys work before anything is clicked, and leave a field alone', () => {
     wrap(<><StudyStage lesson={sampleAvlLesson} /><input aria-label="ask" /></>);
     fireEvent.keyDown(document.body, { key: 'ArrowRight' });

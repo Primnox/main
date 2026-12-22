@@ -23,6 +23,8 @@ export type Autosaver<T extends { id: string }> = {
   queue: (item: T) => void;
   /** Sends whatever is waiting now, without the debounce. */
   flush: () => Promise<void>;
+  /** Forgets one note (it was deleted). Resolves once no save already on its way still carries it. */
+  drop: (id: string) => Promise<void>;
   /** Drops everything waiting (the lesson was closed). */
   cancel: () => void;
   pending: () => number;
@@ -89,6 +91,17 @@ export function createAutosaver<T extends { id: string }>(opts: AutosaveOptions<
     async flush() {
       clearTimer();
       await run();
+    },
+    async drop(id) {
+      waiting.delete(id);
+      if (running) await running;
+      // A save that failed meanwhile put it back among what is waiting.
+      waiting.delete(id);
+      if (waiting.size === 0 && !running) {
+        clearTimer();
+        attempt = 0;
+        report('saved');
+      }
     },
     cancel() {
       clearTimer();

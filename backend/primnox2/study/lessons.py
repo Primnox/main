@@ -260,18 +260,24 @@ def _branch(row) -> dict:
 def _settle_orphans() -> None:
     """A lesson left `generating` by a run this process doesn't own (the app
     closed mid-generation) keeps the beats it saved: it becomes partial, or
-    failed if nothing arrived. Without this it would spin forever."""
-    with _running_lock:
-        live = set(_running)
+    failed if nothing arrived. Without this it would spin forever.
+
+    The rows are read before the live set, and only a row still `generating` is
+    written: a lesson that starts or finishes in between is never settled."""
     rows = db.connect().execute(
         "SELECT id, lesson_json FROM study_lessons WHERE status = 'generating' AND deleted_at IS NULL"
     ).fetchall()
+    with _running_lock:
+        live = set(_running)
     for r in rows:
         if r["id"] in live:
             continue
         has_beats = bool(r["lesson_json"]) and bool(json.loads(r["lesson_json"]).get("beats"))
-        _update(r["id"], status="partial" if has_beats else "failed",
-                reason="Primnox closed while this lesson was being written.")
+        with db.tx() as c:
+            c.execute("UPDATE study_lessons SET status = ?, reason = ?, updated_at = ?"
+                      " WHERE id = ? AND status = 'generating' AND deleted_at IS NULL",
+                      ("partial" if has_beats else "failed",
+                       "Primnox closed while this lesson was being written.", service.now_ms(), r["id"]))
 
 
 # ── creating ─────────────────────────────────────────────────────────────────
@@ -303,26 +309,33 @@ def create(topic: str, *, depth: str = "beginner", style: str = "whiteboard",
 
     lesson_id = new_id("ls")
     ts = service.now_ms()
-    with db.tx() as c:
-        c.execute(
-            "INSERT INTO study_lessons (id, title, topic, depth, style, status, current_step,"
-            " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
-            (lesson_id, BUILT_IN[key]["title"] if quick else topic[:120], topic, depth, style,
-             "generating", 0, ts, ts))
-    if course_id is not None:
-        courses.assign(lesson_id, course_id)
-
-    if quick:
-        _finish_built_in(lesson_id, key, depth, reason=None, status="ready")
-    elif background:
-        with _running_lock:
-            _running.add(lesson_id)
-        threading.Thread(target=_generate, args=(lesson_id, topic, depth, call, brief, course_id),
-                         name=f"primnox2-lesson-{lesson_id}", daemon=True).start()
-    else:
-        with _running_lock:
-            _running.add(lesson_id)
-        _generate(lesson_id, topic, depth, call, brief, course_id)
+    # Known as running before its row exists: a list read between the two took
+    # the new lesson for one left behind by a closed app, and marked it failed
+    # while it was being written.
+    with _running_lock:
+        _running.add(lesson_id)
+    handed_over = False
+    try:
+        with db.tx() as c:
+            c.execute(
+                "INSERT INTO study_lessons (id, title, topic, depth, style, status, current_step,"
+                " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                (lesson_id, BUILT_IN[key]["title"] if quick else topic[:120], topic, depth, style,
+                 "generating", 0, ts, ts))
+        if course_id is not None:
+            courses.assign(lesson_id, course_id)
+        if quick:
+            _finish_built_in(lesson_id, key, depth, reason=None, status="ready")
+        elif background:
+            threading.Thread(target=_generate, args=(lesson_id, topic, depth, call, brief, course_id),
+                             name=f"primnox2-lesson-{lesson_id}", daemon=True).start()
+            handed_over = True  # _generate lets go of it when it is done
+        else:
+            _generate(lesson_id, topic, depth, call, brief, course_id)
+    finally:
+        if not handed_over:
+            with _running_lock:
+                _running.discard(lesson_id)
     return get(lesson_id)
 
 
@@ -635,21 +648,44 @@ def try_value(lesson_id: str, value) -> dict | None:
     plan = {"schema_version": full["schema_version"], "title": lesson.get("title", row["title"]),
             "level": lesson.get("level", row["depth"]), "concepts": lesson.get("concepts") or [],
             "engine": engine, "beats": old_beats + new_beats}
-    report = validate.validate(plan)
-    if not report.ok:
-        log.warning("try_value %s produced an invalid plan: %s", lesson_id, report.findings[:3])
+    # Only the new beats are judged: the ones before were checked when they were
+    # written, and judging them again without their pages refused every value in
+    # a lesson that quotes its course's material.
+    report = validate.validate(plan, max_words=int(tunables.get("drawing.max_words_per_beat")))
+    wrong = [f for f in report.findings
+             if f.severity == "error" and (f.beat is None or f.beat > len(old_beats))]
+    if wrong:
+        log.warning("try_value %s produced an invalid plan: %s", lesson_id, wrong[:3])
         raise LessonError("That value couldn't be added to this lesson.")
-    _update(lesson_id, lesson_json=json.dumps(service.assemble(plan)), current_step=len(old_beats))
+    pages = lesson.get("material") or []
+    _update(lesson_id, current_step=len(old_beats),
+            lesson_json=json.dumps({**service.assemble(plan, pages or None), "material": pages}))
     return get(lesson_id)
 
 
 # ── canvas objects ───────────────────────────────────────────────────────────
 NOTE_MAX_CHARS = 500
+NOTE_MAX_LINKS = 40
+
+
+def _note_data(data) -> dict:
+    """What is kept of a note: its words, and the drawn objects it is joined to."""
+    data = data if isinstance(data, dict) else {}
+    kept: dict = {"text": str(data.get("text", ""))[:NOTE_MAX_CHARS]}
+    links = data.get("links")
+    if isinstance(links, list):
+        links = [x for x in dict.fromkeys(i for i in links if isinstance(i, str)) if 0 < len(x) <= 200]
+        if links:
+            kept["links"] = links[:NOTE_MAX_LINKS]
+    return kept
 
 
 def save_objects(lesson_id: str, objects: list[dict]) -> dict | None:
     """Create or update the learner's notes. Unknown ids are created; known
-    ones are moved or re-worded. Engine objects are never stored here."""
+    ones are moved or re-worded. Engine objects are never stored here.
+
+    A deleted note stays deleted: a save still on its way when the learner
+    deleted it used to bring it back."""
     if _row(lesson_id) is None:
         return None
     if any(o.get("kind") != "note" for o in objects):
@@ -657,15 +693,14 @@ def save_objects(lesson_id: str, objects: list[dict]) -> dict | None:
     ts = service.now_ms()
     with db.tx() as c:
         for o in objects:
-            text = str((o.get("data") or {}).get("text", ""))[:NOTE_MAX_CHARS]
             oid = str(o.get("id") or new_id("co"))
             exists = c.execute("SELECT 1 FROM study_canvas_objects WHERE id = ? AND lesson_id = ?",
                                (oid, lesson_id)).fetchone()
             vals = (float(o.get("x", 0)), float(o.get("y", 0)), float(o.get("w", 150)),
-                    float(o.get("h", 110)), json.dumps({"text": text}))
+                    float(o.get("h", 110)), json.dumps(_note_data(o.get("data"))))
             if exists:
                 c.execute("UPDATE study_canvas_objects SET x = ?, y = ?, w = ?, h = ?, data_json = ?,"
-                          " updated_at = ?, deleted_at = NULL WHERE id = ? AND lesson_id = ?",
+                          " updated_at = ? WHERE id = ? AND lesson_id = ? AND deleted_at IS NULL",
                           (*vals, ts, oid, lesson_id))
             else:
                 c.execute("INSERT INTO study_canvas_objects (id, lesson_id, kind, x, y, w, h, data_json,"
