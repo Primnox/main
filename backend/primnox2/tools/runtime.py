@@ -108,21 +108,13 @@ _VARIANTS: list[re.Pattern] | None = None
 _VARIANT_NAMES: list[str] = []
 
 # A model that emits tool blocks forever is a loop, not a conversation.
-# Models whose turns have no step limit (the owner's choice, 2026-12-18): cheap enough
-# that the daily limit is what should end a job. Still in place for them: that limit,
-# Stop, and the checks for a model going round in circles.
-_NO_STEP_LIMIT = re.compile(r"(?:^|/)deepseek", re.I)
-NO_LIMIT = 1_000_000
-
-
+# One number for every model, 500 in a chat and in Code (the owner's choice, 2026-12-22; DeepSeek had none
+# from 2026-12-18, others 30 and 150). What usually ends a job sooner: the daily limit, Stop, and the
+# checks for a model going round in circles.
 def max_tool_steps(code: bool = False, model: str = "") -> int:
     from ..settings import tunables
     key = "tools.code_max_steps" if code else "tools.max_steps"
-    steps = tunables.get(key)
-    # A number the person set themselves is kept, whatever the model.
-    if _NO_STEP_LIMIT.search(model or "") and steps == tunables.REGISTRY[key].default:
-        return NO_LIMIT
-    return steps
+    return tunables.get(key)
 
 
 MAX_TOOL_STEPS = 8   # default; the live value comes from max_tool_steps()

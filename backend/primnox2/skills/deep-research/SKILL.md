@@ -27,7 +27,7 @@ Work in four passes, and do not write the report until the third is done.
 For a report the user will keep, make it a file: `themed-documents` for a PDF or
 Word document, or a markdown workspace they can edit.
 
-You have about 30 tool steps. Spend them on the sub-questions that matter most
+Plan for about 30 tool steps. Spend them on the sub-questions that matter most
 rather than a little on all of them, and tell the user where you stopped if you
 ran out.
 
