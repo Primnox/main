@@ -617,8 +617,10 @@ input[type=range]{flex:1;accent-color:var(--accent)}#time{font-variant-numeric:t
     if (spec && spec.title) document.title = spec.title;
     const headless = /render/.test(location.hash);
     const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
-    document.body.insertAdjacentHTML('beforeend', `<div id="stage"><canvas id="c" width="${W}" height="${H}" aria-label="${(spec && spec.title) || 'Animation'}"></canvas></div>`);
-    main = document.getElementById('c'); ctx = main.getContext('2d');
+    document.body.insertAdjacentHTML('beforeend', `<div id="stage"><canvas id="c" width="${W}" height="${H}"></canvas></div>`);
+    main = document.getElementById('c');
+    // Not in the markup above: a quote in the title ended the label there, and the rest became attributes.
+    main.setAttribute('aria-label', (spec && spec.title) || 'Animation'); ctx = main.getContext('2d');
     off = document.createElement('canvas'); off.width = W; off.height = H;
     const fitCanvas = () => { const s = Math.min(innerWidth / W, innerHeight / H); main.style.width = W * s + 'px'; main.style.height = H * s + 'px'; };
     fitCanvas(); addEventListener('resize', fitCanvas);

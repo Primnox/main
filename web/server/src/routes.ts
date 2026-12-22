@@ -369,8 +369,10 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     // Start over — a lost passphrase with no recovery phrase. Drops the vault
     // row and this user's runtime content so first-run can build a new one.
     // The GitHub connection is intentionally left alone (the repo stays; a new
-    // vault re-syncs into it). Per-statement best-effort, no transaction: a wipe
-    // does not need atomicity and a missing column must not abort the rest.
+    // vault re-syncs into it). Each table by itself, no transaction: one that fails
+    // must not bring the others back. But it is said: this answered "ok" whatever
+    // happened, and a person who asked for everything to be deleted was told it was.
+    // The vault goes last and only after the rest, so "start over" can be asked again.
     r.delete('/vault', async (req, reply) => {
       const userId = req.principal!.userId;
       const tables = [
@@ -390,8 +392,18 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
         'record_heads',
         'vault',
       ];
+      const left: string[] = [];
       for (const t of tables) {
-        await pool.query(`DELETE FROM ${t} WHERE user_id = $1`, [userId]).catch(() => undefined);
+        if (t === 'vault' && left.length) break;
+        await pool.query(`DELETE FROM ${t} WHERE user_id = $1`, [userId]).catch((e: { code?: string }) => {
+          // No such table or column: a database with fewer migrations, and nothing of theirs there.
+          if (e?.code === '42P01' || e?.code === '42703') return;
+          left.push(t);
+          req.log.error({ err: e, table: t }, 'start over: could not delete');
+        });
+      }
+      if (left.length) {
+        return reply.code(500).send({ error: 'Some of your data couldn’t be deleted, so your vault is still here. Try again in a minute.' });
       }
       return reply.send({ ok: true });
     });

@@ -75,12 +75,20 @@ export async function fetchVault(deps: VaultRemoteDeps): Promise<RemoteVault> {
     vault row + runtime state for this user. Used by "start over" when a
     passphrase is lost and there is no recovery phrase. */
 export async function deleteVault(deps: VaultRemoteDeps): Promise<void> {
-  await deps.store.del(VAULT_CACHE);
-  await deps.store.del(KEYS_CACHE);
-  await fetch(`${deps.base}/vault`, {
+  const res = await fetch(`${deps.base}/vault`, {
     method: 'DELETE',
     headers: { authorization: `Bearer ${await deps.accessToken()}` },
-  });
+  }).catch(() => null);
+  if (!res?.ok) {
+    const body = (await res?.json().catch(() => null)) as { error?: string } | null | undefined;
+    // The server's own code words ("internal") are not a sentence for a person.
+    const said = body?.error?.includes(' ') ? body.error : null;
+    throw new Error(said ?? 'Nothing was deleted: the server didn’t answer. Check your connection and try again.');
+  }
+  // After the server, for putVault's reason: a device that forgot a vault the server
+  // still has offers to make a new one over it.
+  await deps.store.del(VAULT_CACHE);
+  await deps.store.del(KEYS_CACHE);
 }
 
 /* The server write happens BEFORE the local cache, and the order is

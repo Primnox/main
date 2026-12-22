@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Primnox Web says when "start over" couldn't delete everything.** It said it had, whatever happened. Now the vault
+  stays until the rest is gone, and you can ask again.
 - **A plugin update can't slip in a new program.** Only the text of its hooks was compared, so an update that changed the
   script a hook runs stayed on. Links in a plugin no longer copy in files from elsewhere on the computer, and an update
   that fails leaves the old version whole.

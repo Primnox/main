@@ -151,6 +151,30 @@ describe('PrimnoxClient', () => {
     expect(client.getSnapshot().vault).toBe('unlocked');
   });
 
+  it('forgetVault keeps the vault, and says so, when the server could not delete it', async () => {
+    mockVaultServer();
+    const { client, auth, store } = make();
+    await client.init();
+    await auth.signInWithPassword('a@b.co', 'pw');
+    await client.refreshVault();
+    await client.createVault('pp');
+    const works = globalThis.fetch;
+    const answers: [() => Promise<Response>, RegExp][] = [
+      [async () => new Response(JSON.stringify({ error: 'Some of your data couldn’t be deleted.' }), { status: 500 }), /Some of your data/],
+      [async () => new Response('{"error":"internal"}', { status: 500 }), /Nothing was deleted.*try again/],
+      [async () => { throw new TypeError('Failed to fetch'); }, /Nothing was deleted.*try again/],
+    ];
+    for (const [answer, said] of answers) {
+      globalThis.fetch = answer as typeof fetch;
+      await expect(client.forgetVault()).rejects.toThrow(said);
+      expect(client.getSnapshot().vault).toBe('unlocked');
+      expect(await store.get('vaultBlob')).toBeDefined();
+    }
+    globalThis.fetch = works;
+    await client.forgetVault();
+    expect(client.getSnapshot().vault).toBe('no-vault');
+  });
+
   it('stores a provider key in the vault and uses it to run a turn', async () => {
     mockVaultServer();
     const { client, auth, transport } = make();
